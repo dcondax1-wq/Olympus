@@ -56,6 +56,8 @@
     <a class="attrib" id="chartAttrib" href="https://www.tradingview.com/" target="_blank" rel="noopener">Chart: TradingView Lightweight Charts™, © TradingView, Inc.</a>
   </section>
 
+  <section id="litRegime" hidden></section>
+
   <section class="ag-card card sr-card" id="sigCard" aria-labelledby="sigH">
     <div class="row"><h2 id="sigH">Today's signals</h2><span class="sr-chip" id="sigChip">-</span></div>
     <ol class="sr-sigs" id="sigList"></ol>
@@ -98,6 +100,7 @@
 
   <p class="sr-foot" id="srFoot"></p>
 </main>
+<script>(function(){if (/[?&]s=lit\b/.test(location.search) || !/[?&]s=/.test(location.search)) { var s = document.createElement("script"); s.src = "lit_regime.js?v=1"; document.body.appendChild(s); document.getElementById("litRegime").hidden = false; }})();</script>
 <script type="module" src="strat.js?v=1"></script>
 <script type="module" src="nqchartfeed.js?v=1"></script>
 </body>
