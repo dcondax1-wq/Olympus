@@ -136,7 +136,17 @@ def build_daily(sym: str, out_dir: str = HERE) -> int:
     if not len(h):
         return 0
     days = sorted(h["day"].unique())
-    done = [x for i, x in enumerate(days) if i < len(days) - 1 or (h.loc[h["day"] == x, "hr"] == 16).any()]
+    # a day is finished when a later day is on file, or its 16:00 ET hour is, or it is a holiday early close (its LAST bar is 12 or 13 ET:
+    # Thanksgiving / the day after close 13:00-13:15, so a 16:00 hour never comes) and 17:00 ET of that day has passed
+    # (team-datatruth 2026-11-28: NQ_1d / ES_1d sat a day short after the Nov 27 half day until Monday's bars arrived).
+    now = pd.Timestamp.now(tz="UTC")
+
+    def finished(x):
+        sub = h[h["day"] == x]
+        if (sub["hr"] == 16).any():
+            return True
+        return int(sub.sort_values("time")["hr"].iloc[-1]) in (12, 13) and now > pd.Timestamp(x).tz_localize("America/New_York") + pd.Timedelta(hours=17)
+    done = [x for i, x in enumerate(days) if i < len(days) - 1 or finished(x)]
     h = h[h["day"].isin(done)]
     if not len(h):
         return 0
