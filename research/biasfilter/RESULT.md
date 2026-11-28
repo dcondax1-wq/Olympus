@@ -6,9 +6,9 @@ Picked 2026 Jan-Jun, checked Jul-Nov, plus 2021-25. Eval column = Builder 50K pl
 | What | Result |
 |---|---|
 | Skip counter-bias trades (any bias, any strategy) | Loses money in 2026 H1 or H2 in 11 of 12 cases; BLITZ-B +$406 / +$15 but -$523 in 2021-25 |
-| 1.5x with / 0.5x counter | Only 2 of 12 beat the baseline in H1, H2 AND 2021-25: BLITZ B (overnight direction) and none other |
+| 1.5x with / 0.5x counter | Only 1 of 12 beats the baseline in H1, H2 AND 2021-25: BLITZ B (overnight direction) |
 | LIT trend-MA sizing (best raw p 0.049) | H1 +$13.7k, but H2 -$3.6k (Jul-Nov $9.1k -> $5.4k): fails the check half; Holm p 1.0 |
-| BLITZ B 1.5x/0.5x | H1 +$3.3k, H2 +$1.9k, 2021-25 +$1.4k, all 3 splits better, p 0.011, Holm 0.26 (not significant). It is a momentum effect: BLITZ enters after the move, so 92% of its trades already "agree" with the overnight direction; only 184 counter trades. Eval: 2021-25 max DD -$5.5k -> -$10.0k, 2-week eval pass 0 -> 4% / fail 100 -> 96%: no safer. BLITZ is 8 trades/wk, outside the 2-4 band anyway. Paper watch only. |
+| BLITZ B 1.5x/0.5x | H1 +$3.3k, H2 +$1.9k, 2021-25 +$1.4k, all 3 splits better, p 0.011, Holm 0.26 (not significant). It is a momentum effect: BLITZ enters after the move, so 92% of its trades already "agree" with the overnight direction; only 184 counter trades. Eval: 2021-25 max DD -$5.5k -> -$10.0k, 60-session eval pass 0 -> 4% / fail 100 -> 96%: no safer. BLITZ is 8 trades/wk, outside the 2-4 band anyway. Paper watch only. |
 | Cards for the owner | **0** (1.2 would pass by luck at 24 tries) |
 
 Plain verdict: a simple pre-9:30 bias does not make LIT, ATLAS or BLITZ better. Counter-bias trades are as good as with-bias trades (LIT's big winners often fade the overnight move; that is what a sweep is). Skipping them throws away money in 2026. Matches the 2026-11-25 ICT lab (bias gates, 0 cards). Add to TESTED_AND_REJECTED (lead to wire).
