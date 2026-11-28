@@ -386,9 +386,10 @@ def part_g(tmp, dd_c):
     P = LN.plan(a)
     check("g. plan: pull (data_pull --latest), edge_health, cost_alarm, anatomy build/explain/page, zeus_lab run --publish, learned, decide",
           [s for s, _ in P] == ["pull", "backfill", "oos", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "oflearn", "nqsite"]
-          and P[0][1] == [["tools/data_pull.py", "--latest", "--wait", "0.0"]] and P[6][1] == [["tools/zeus_lab.py", "run", "--publish"]]
+          and P[0][1] == [["tools/data_pull.py", "--latest", "--wait", "0.0"]] and P[7][1] == [["tools/zeus_lab.py", "run", "--publish"]]
           and P[1][1] == [["tools/of_backfill.py", "--push", "--wait", "0.0"]]          # night-of-backfill
-          and P[2][1] == [["tools/livegap_daily.py"]] and P[4][1] == [["tools/cost_alarm.py"]] and [c[1] for c in P[5][1]] == ["build", "explain", "page"], P)
+          and P[2][1] == [["tools/of_oos_night.py"]]                                    # day-hygiene
+          and P[3][1] == [["tools/livegap_daily.py"]] and P[5][1] == [["tools/cost_alarm.py"]] and [c[1] for c in P[6][1]] == ["build", "explain", "page"], P)
     root = os.path.join(tmp, "groot")
     for rel in ("tools/web_public/business/decisions.json", "live_model.json", "live_model_lit.json", "dashboard_view.json"):
         os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
