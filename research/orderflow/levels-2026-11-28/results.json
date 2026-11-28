@@ -1,0 +1,915 @@
+{
+ "source": "after-fix first-of-day E5 book, 1 micro, costs in",
+ "label": "IN-SAMPLE, 43 days / 39 trades; no rule change",
+ "total": {
+  "n": 39,
+  "win_pct": 51.3,
+  "mean_R": 0.51,
+  "usd": 2931,
+  "usd_per_trade": 75,
+  "pf": 2.4
+ },
+ "by_level": {
+  "onh": {
+   "n": 9,
+   "win_pct": 44.4,
+   "mean_R": 0.32,
+   "usd": 841,
+   "usd_per_trade": 93,
+   "pf": 3.84
+  },
+  "onl": {
+   "n": 9,
+   "win_pct": 66.7,
+   "mean_R": 1.0,
+   "usd": 748,
+   "usd_per_trade": 83,
+   "pf": 1.78
+  },
+  "orh": {
+   "n": 10,
+   "win_pct": 70.0,
+   "mean_R": 1.09,
+   "usd": 1816,
+   "usd_per_trade": 182,
+   "pf": 16.62
+  },
+  "orl": {
+   "n": 5,
+   "win_pct": 40.0,
+   "mean_R": 0.04,
+   "usd": -64,
+   "usd_per_trade": -13,
+   "pf": 0.76
+  },
+  "pdh": {
+   "n": 3,
+   "win_pct": 33.3,
+   "mean_R": -0.01,
+   "usd": -175,
+   "usd_per_trade": -58,
+   "pf": 0.24
+  },
+  "pdl": {
+   "n": 3,
+   "win_pct": 0.0,
+   "mean_R": -1.02,
+   "usd": -236,
+   "usd_per_trade": -79,
+   "pf": 0.0
+  }
+ },
+ "by_level_type": {
+  "Globex H/L": {
+   "n": 18,
+   "win_pct": 55.6,
+   "mean_R": 0.66,
+   "usd": 1589,
+   "usd_per_trade": 88,
+   "pf": 2.27
+  },
+  "ORB H/L": {
+   "n": 15,
+   "win_pct": 60.0,
+   "mean_R": 0.74,
+   "usd": 1752,
+   "usd_per_trade": 117,
+   "pf": 5.61
+  },
+  "PDH/PDL": {
+   "n": 6,
+   "win_pct": 16.7,
+   "mean_R": -0.51,
+   "usd": -410,
+   "usd_per_trade": -68,
+   "pf": 0.12
+  }
+ },
+ "by_side": {
+  "long": {
+   "n": 17,
+   "win_pct": 47.1,
+   "mean_R": 0.36,
+   "usd": 449,
+   "usd_per_trade": 26,
+   "pf": 1.31
+  },
+  "short": {
+   "n": 22,
+   "win_pct": 54.5,
+   "mean_R": 0.62,
+   "usd": 2482,
+   "usd_per_trade": 113,
+   "pf": 4.87
+  }
+ },
+ "by_time": {
+  "09:30-10:30": {
+   "n": 34,
+   "win_pct": 50.0,
+   "mean_R": 0.47,
+   "usd": 2538,
+   "usd_per_trade": 75,
+   "pf": 2.26
+  },
+  "10:30-12:00": {
+   "n": 5,
+   "win_pct": 60.0,
+   "mean_R": 0.79,
+   "usd": 393,
+   "usd_per_trade": 79,
+   "pf": 6.08
+  }
+ },
+ "by_stop": {
+  "mid 18-74pt": {
+   "n": 13,
+   "win_pct": 46.2,
+   "mean_R": 0.32,
+   "usd": 362,
+   "usd_per_trade": 28,
+   "pf": 1.74
+  },
+  "small <18pt": {
+   "n": 13,
+   "win_pct": 53.8,
+   "mean_R": 0.59,
+   "usd": 244,
+   "usd_per_trade": 19,
+   "pf": 3.43
+  },
+  "wide >=74pt": {
+   "n": 13,
+   "win_pct": 53.8,
+   "mean_R": 0.61,
+   "usd": 2325,
+   "usd_per_trade": 179,
+   "pf": 2.54
+  }
+ },
+ "stop_cuts_pts": [
+  18.25,
+  74.5
+ ],
+ "by_volz": {
+  "volume z high": {
+   "n": 20,
+   "win_pct": 45.0,
+   "mean_R": 0.34,
+   "usd": 188,
+   "usd_per_trade": 9,
+   "pf": 1.2
+  },
+  "volume z low": {
+   "n": 19,
+   "win_pct": 57.9,
+   "mean_R": 0.69,
+   "usd": 2743,
+   "usd_per_trade": 144,
+   "pf": 3.32
+  }
+ },
+ "by_deltaz": {
+  "|delta z| high": {
+   "n": 20,
+   "win_pct": 45.0,
+   "mean_R": 0.34,
+   "usd": 408,
+   "usd_per_trade": 20,
+   "pf": 1.32
+  },
+  "|delta z| low": {
+   "n": 19,
+   "win_pct": 57.9,
+   "mean_R": 0.69,
+   "usd": 2523,
+   "usd_per_trade": 133,
+   "pf": 4.04
+  }
+ },
+ "vz_median": 54,
+ "absdz_median": 29,
+ "by_level_type_side": {
+  "Globex H/L long": {
+   "n": 9,
+   "win_pct": 66.7,
+   "mean_R": 1.0,
+   "usd": 748,
+   "usd_per_trade": 83,
+   "pf": 1.78
+  },
+  "Globex H/L short": {
+   "n": 9,
+   "win_pct": 44.4,
+   "mean_R": 0.32,
+   "usd": 841,
+   "usd_per_trade": 93,
+   "pf": 3.84
+  },
+  "ORB H/L long": {
+   "n": 5,
+   "win_pct": 40.0,
+   "mean_R": 0.04,
+   "usd": -64,
+   "usd_per_trade": -13,
+   "pf": 0.76
+  },
+  "ORB H/L short": {
+   "n": 10,
+   "win_pct": 70.0,
+   "mean_R": 1.09,
+   "usd": 1816,
+   "usd_per_trade": 182,
+   "pf": 16.62
+  },
+  "PDH/PDL long": {
+   "n": 3,
+   "win_pct": 0.0,
+   "mean_R": -1.02,
+   "usd": -236,
+   "usd_per_trade": -79,
+   "pf": 0.0
+  },
+  "PDH/PDL short": {
+   "n": 3,
+   "win_pct": 33.3,
+   "mean_R": -0.01,
+   "usd": -175,
+   "usd_per_trade": -58,
+   "pf": 0.24
+  }
+ },
+ "by_exit": {
+  "flat 15:55": {
+   "n": 1,
+   "win_pct": 100.0,
+   "mean_R": 1.23,
+   "usd": 144,
+   "usd_per_trade": 144,
+   "pf": null
+  },
+  "stop": {
+   "n": 19,
+   "win_pct": 0.0,
+   "mean_R": -1.02,
+   "usd": -2098,
+   "usd_per_trade": -110,
+   "pf": 0.0
+  },
+  "target": {
+   "n": 19,
+   "win_pct": 100.0,
+   "mean_R": 2.0,
+   "usd": 4885,
+   "usd_per_trade": 257,
+   "pf": null
+  }
+ },
+ "by_entry": {
+  "level": {
+   "n": 27,
+   "win_pct": 44.4,
+   "mean_R": 0.32,
+   "usd": -256,
+   "usd_per_trade": -9,
+   "pf": 0.82
+  },
+  "market+18": {
+   "n": 12,
+   "win_pct": 66.7,
+   "mean_R": 0.93,
+   "usd": 3187,
+   "usd_per_trade": 266,
+   "pf": 5.52
+  }
+ },
+ "trades": [
+  {
+   "day": "2026-09-28",
+   "level": "orl",
+   "lvtype": "ORB H/L",
+   "side": "long",
+   "time": "10:20",
+   "mod": 620,
+   "stop_pts": 29.75,
+   "vz": 81,
+   "dz": -21,
+   "R": -1.008,
+   "usd": -61.9,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-09-29",
+   "level": "orl",
+   "lvtype": "ORB H/L",
+   "side": "long",
+   "time": "11:25",
+   "mod": 685,
+   "stop_pts": 14.5,
+   "vz": 69,
+   "dz": -49,
+   "R": 2.0,
+   "usd": 56.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-09-30",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 5.75,
+   "vz": 123,
+   "dz": 31,
+   "R": 2.0,
+   "usd": 21.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-01",
+   "level": "pdl",
+   "lvtype": "PDH/PDL",
+   "side": "long",
+   "time": "10:05",
+   "mod": 605,
+   "stop_pts": 91.0,
+   "vz": 56,
+   "dz": -40,
+   "R": -1.003,
+   "usd": -184.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-02",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "10:05",
+   "mod": 605,
+   "stop_pts": 37.5,
+   "vz": 87,
+   "dz": 71,
+   "R": -1.007,
+   "usd": -77.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-05",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 64.25,
+   "vz": 53,
+   "dz": 43,
+   "R": -1.004,
+   "usd": -130.9,
+   "how": "market+18",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-06",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:10",
+   "mod": 610,
+   "stop_pts": 17.0,
+   "vz": 54,
+   "dz": 54,
+   "R": 2.0,
+   "usd": 66.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-07",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:50",
+   "mod": 590,
+   "stop_pts": 31.75,
+   "vz": 128,
+   "dz": -50,
+   "R": 2.0,
+   "usd": 125.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-08",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:50",
+   "mod": 650,
+   "stop_pts": 15.75,
+   "vz": 241,
+   "dz": 95,
+   "R": 2.0,
+   "usd": 61.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-09",
+   "level": "orl",
+   "lvtype": "ORB H/L",
+   "side": "long",
+   "time": "10:10",
+   "mod": 610,
+   "stop_pts": 59.25,
+   "vz": 39,
+   "dz": -25,
+   "R": 1.232,
+   "usd": 144.1,
+   "how": "market+18",
+   "why": "flat 15:55"
+  },
+  {
+   "day": "2026-10-13",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 8.75,
+   "vz": 295,
+   "dz": 109,
+   "R": 2.0,
+   "usd": 33.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-14",
+   "level": "pdl",
+   "lvtype": "PDH/PDL",
+   "side": "long",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 13.0,
+   "vz": 68,
+   "dz": -14,
+   "R": -1.019,
+   "usd": -28.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-15",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 144.0,
+   "vz": 35,
+   "dz": -11,
+   "R": 2.0,
+   "usd": 574.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-16",
+   "level": "orl",
+   "lvtype": "ORB H/L",
+   "side": "long",
+   "time": "10:10",
+   "mod": 610,
+   "stop_pts": 74.5,
+   "vz": 36,
+   "dz": -22,
+   "R": -1.003,
+   "usd": -151.4,
+   "how": "market+18",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-19",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:10",
+   "mod": 610,
+   "stop_pts": 2.75,
+   "vz": 65,
+   "dz": 63,
+   "R": -1.091,
+   "usd": -7.9,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-20",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 139.25,
+   "vz": 68,
+   "dz": -14,
+   "R": 2.0,
+   "usd": 555.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-21",
+   "level": "pdh",
+   "lvtype": "PDH/PDL",
+   "side": "short",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 14.25,
+   "vz": 50,
+   "dz": 18,
+   "R": 2.0,
+   "usd": 55.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-22",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 99.25,
+   "vz": 32,
+   "dz": 32,
+   "R": 2.0,
+   "usd": 395.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-23",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 18.25,
+   "vz": 54,
+   "dz": 22,
+   "R": 2.0,
+   "usd": 71.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-26",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "10:20",
+   "mod": 620,
+   "stop_pts": 29.0,
+   "vz": 88,
+   "dz": 18,
+   "R": 2.0,
+   "usd": 114.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-27",
+   "level": "pdh",
+   "lvtype": "PDH/PDL",
+   "side": "short",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 106.0,
+   "vz": 32,
+   "dz": 16,
+   "R": -1.002,
+   "usd": -214.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-28",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 68.0,
+   "vz": 29,
+   "dz": -29,
+   "R": 2.0,
+   "usd": 270.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-10-29",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:55",
+   "mod": 595,
+   "stop_pts": 178.0,
+   "vz": 96,
+   "dz": -30,
+   "R": -1.001,
+   "usd": -358.4,
+   "how": "market+18",
+   "why": "stop"
+  },
+  {
+   "day": "2026-10-30",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:50",
+   "mod": 590,
+   "stop_pts": 13.5,
+   "vz": 51,
+   "dz": -23,
+   "R": 2.0,
+   "usd": 52.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-02",
+   "level": "pdh",
+   "lvtype": "PDH/PDL",
+   "side": "short",
+   "time": "10:20",
+   "mod": 620,
+   "stop_pts": 6.5,
+   "vz": 103,
+   "dz": 35,
+   "R": -1.038,
+   "usd": -15.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-03",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:40",
+   "mod": 640,
+   "stop_pts": 31.25,
+   "vz": 70,
+   "dz": 32,
+   "R": -1.008,
+   "usd": -64.9,
+   "how": "market+18",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-04",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 20.5,
+   "vz": 103,
+   "dz": 31,
+   "R": -1.012,
+   "usd": -43.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-05",
+   "level": "orl",
+   "lvtype": "ORB H/L",
+   "side": "long",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 24.0,
+   "vz": 107,
+   "dz": -57,
+   "R": -1.01,
+   "usd": -50.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-06",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "10:05",
+   "mod": 605,
+   "stop_pts": 29.75,
+   "vz": 42,
+   "dz": 26,
+   "R": -1.008,
+   "usd": -61.9,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-10",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:15",
+   "mod": 615,
+   "stop_pts": 126.25,
+   "vz": 35,
+   "dz": 13,
+   "R": 2.0,
+   "usd": 503.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-11",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "10:35",
+   "mod": 635,
+   "stop_pts": 5.0,
+   "vz": 25,
+   "dz": 11,
+   "R": -1.05,
+   "usd": -12.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-12",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 5.5,
+   "vz": 49,
+   "dz": 13,
+   "R": -1.045,
+   "usd": -13.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-17",
+   "level": "pdl",
+   "lvtype": "PDH/PDL",
+   "side": "long",
+   "time": "09:45",
+   "mod": 585,
+   "stop_pts": 10.25,
+   "vz": 71,
+   "dz": -41,
+   "R": -1.024,
+   "usd": -22.9,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-18",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:50",
+   "mod": 590,
+   "stop_pts": 141.5,
+   "vz": 20,
+   "dz": -10,
+   "R": -1.002,
+   "usd": -285.4,
+   "how": "level",
+   "why": "stop"
+  },
+  {
+   "day": "2026-11-19",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "09:50",
+   "mod": 590,
+   "stop_pts": 162.75,
+   "vz": 52,
+   "dz": 30,
+   "R": 2.0,
+   "usd": 649.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-20",
+   "level": "orh",
+   "lvtype": "ORB H/L",
+   "side": "short",
+   "time": "10:00",
+   "mod": 600,
+   "stop_pts": 201.0,
+   "vz": 45,
+   "dz": 21,
+   "R": 2.0,
+   "usd": 802.1,
+   "how": "market+18",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-23",
+   "level": "onh",
+   "lvtype": "Globex H/L",
+   "side": "short",
+   "time": "10:45",
+   "mod": 645,
+   "stop_pts": 88.75,
+   "vz": 15,
+   "dz": 11,
+   "R": 2.0,
+   "usd": 353.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-24",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "10:25",
+   "mod": 625,
+   "stop_pts": 32.5,
+   "vz": 42,
+   "dz": -14,
+   "R": 2.0,
+   "usd": 128.1,
+   "how": "level",
+   "why": "target"
+  },
+  {
+   "day": "2026-11-25",
+   "level": "onl",
+   "lvtype": "Globex H/L",
+   "side": "long",
+   "time": "09:55",
+   "mod": 595,
+   "stop_pts": 155.25,
+   "vz": 37,
+   "dz": -33,
+   "R": -1.002,
+   "usd": -312.9,
+   "how": "level",
+   "why": "stop"
+  }
+ ],
+ "concentration": {
+  "top3_usd": 2025,
+  "net_without_top3": 906,
+  "top5_usd": 3084,
+  "net_without_top5": -153,
+  "best": 802,
+  "worst": -358
+ },
+ "halves": {
+  "older_half": {
+   "n": 21,
+   "usd": 1415
+  },
+  "newer_half": {
+   "n": 18,
+   "usd": 1516
+  },
+  "Globex H/L older": {
+   "n": 7,
+   "usd": 1181
+  },
+  "Globex H/L newer": {
+   "n": 11,
+   "usd": 408
+  },
+  "ORB H/L older": {
+   "n": 10,
+   "usd": 606
+  },
+  "ORB H/L newer": {
+   "n": 5,
+   "usd": 1146
+  },
+  "PDH/PDL older": {
+   "n": 4,
+   "usd": -372
+  },
+  "PDH/PDL newer": {
+   "n": 2,
+   "usd": -38
+  }
+ }
+}
