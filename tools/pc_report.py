@@ -925,10 +925,10 @@ def _life(b) -> dict | None:
 
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
-    steps = [lambda o: _d(o.get("board")).pop("lines", None),
+    steps = [lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
+             lambda o: _d(o.get("board")).pop("lines", None),
              lambda o: [_d(_d(o.get("board")).get(k)).pop("waiting", None) for k in ("lit", "atlas", "blitz")],
              lambda o: [_d(_d(o.get("board")).get(k)).pop("window", None) for k in ("atlas", "blitz")],
-             lambda o: o.pop("df", None),            # day-answerfix: the data channel's health goes before the edge chip + accounts
              lambda o: o.pop("eh", None),            # the edge chip (tiny) goes before the accounts block
              lambda o: o.pop("accounts", None)]
     for st in steps:

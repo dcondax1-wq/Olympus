@@ -84,10 +84,12 @@ def main():
         core, ext = PR.split(out)
         check("b. df rides the CORE (every 15-min post), not an ext", core.get("df") == t and not any("df" in (e.get("x") or {}) for e in ext),
               (core.get("df"), [list((e.get("x") or {})) for e in ext]))
-    big = {"v": 1, "kind": "le-live", "t": 1, "accounts": {"x": "y" * 200}, "df": {"p": [1, 1, 1], "h": "z" * 50}, "pc": {"n": ""}}
-    big["pc"]["n"] = "w" * (3800 - PR._size({k: v for k, v in big.items() if k != "df"}) - 20)   # fits only without df
-    fit = PR._fit_core(json.loads(json.dumps(big)), 3800)
-    check("b. a core over the limit drops df BEFORE the accounts block", "df" not in fit and "accounts" in fit, list(fit))
+        base = dict(core, accounts=[{"name": "acct", "pad": ""}])      # red team #48: a core just over the cap because of df
+        room = PR.MAX_STATUS_BYTES - PR._size(base) + 10
+        base["accounts"][0]["pad"] = "x" * max(0, room)
+        fit = PR._fit_core(json.loads(json.dumps(base)), PR.MAX_STATUS_BYTES)
+        check("b. rt: a core over the cap drops df first and keeps the accounts block", "df" not in fit and "accounts" in fit
+              and PR._size(fit) <= PR.MAX_STATUS_BYTES, (list(fit), PR._size(base)))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 
