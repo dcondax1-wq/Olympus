@@ -675,6 +675,14 @@ def _broker_net(ad) -> tuple[int, list]:
         for kind, name in insts.items():
             if name and same_instrument(p["instrument"], name):
                 mult = 10 if kind == "mini" else 1
+        if mult is None:
+            # roll: a micro / mini left on the OLD contract (MNQ 12-26 on Thu 12-10) is still the account's risk
+            from .ninjatrader import inst_key
+            kp = inst_key(p["instrument"])
+            for kind, name in insts.items():
+                kn = inst_key(name) if name else None
+                if kp and kn and kp[0] == kn[0] and kp[1:] != kn[1:]:
+                    mult = 10 if kind == "mini" else 1
         if mult is None or p.get("side") not in ("LONG", "SHORT"):
             continue
         q = int(p.get("qty") or 0) * mult
