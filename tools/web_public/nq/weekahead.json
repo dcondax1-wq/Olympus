@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "kind": "weekahead",
+ "start": "2026-11-30",
+ "end": "2026-12-04",
+ "made": "2026-11-28 23:17 UTC",
+ "bars_to": 1795803000,
+ "paper_only": true,
+ "note": "A plan to read: nothing here changes a bot, a size or an account.",
+ "days": [
+  {
+   "day": "2026-11-30",
+   "wd": "Mon",
+   "events": [],
+   "quiet": true
+  },
+  {
+   "day": "2026-12-01",
+   "wd": "Tue",
+   "events": [
+    {
+     "emoji": "🔑",
+     "t": "15:33",
+     "what": "Keep-alive: the bot trades 1 micro on any account whose 7-day clock is short",
+     "lit": "Needs the PC on and KEEP ALIVE ON"
+    }
+   ],
+   "quiet": false
+  },
+  {
+   "day": "2026-12-02",
+   "wd": "Wed",
+   "events": [
+    {
+     "emoji": "⚠️",
+     "t": "",
+     "what": "LAST DAY of the MFFU 7-day clock (no fill since Nov 25): trade today or the account closes",
+     "lit": ""
+    }
+   ],
+   "quiet": false
+  },
+  {
+   "day": "2026-12-03",
+   "wd": "Thu",
+   "events": [],
+   "quiet": true
+  },
+  {
+   "day": "2026-12-04",
+   "wd": "Fri",
+   "events": [
+    {
+     "emoji": "📰",
+     "t": "08:30",
+     "what": "Non-Farm Payrolls (jobs report)",
+     "lit": "LIT is flat 5 min before; it trades again after (CME rule, no news block)"
+    }
+   ],
+   "quiet": false
+  }
+ ],
+ "bots": [
+  {
+   "id": "lit",
+   "name": "LIT (Zlarior)",
+   "emoji": "⚡",
+   "state": "ok",
+   "need": "5m ATR now 58.48 pts; a stop over 80 pts is skipped. A sweep + 5m CISD needs a stop of 8-80 pts.",
+   "atr": 58.48,
+   "cap": 80.0
+  },
+  {
+   "id": "atlas",
+   "name": "ATLAS",
+   "emoji": "🏛️",
+   "state": "ok",
+   "need": "Trend says longs only: waits for a pullback to the 5m EMA 50, a swept swing and a 5m close back",
+   "side": "long"
+  },
+  {
+   "id": "poseidon",
+   "name": "POSEIDON",
+   "emoji": "🔱",
+   "state": "practice",
+   "need": "Practice only: records order flow, places no trades"
+  },
+  {
+   "id": "blitz",
+   "name": "BLITZ",
+   "emoji": "🌩️",
+   "state": "paper",
+   "need": "Paper lane only (needs 40 trades before any money)"
+  }
+ ],
+ "reminders": [
+  {
+   "emoji": "🔄",
+   "day": "2026-12-10",
+   "what": "Roll day: MNQ 12-26 -> 03-27, the bot switches by itself"
+  }
+ ],
+ "keepalive": {
+  "day": "2026-12-01",
+  "t": "15:33",
+  "last_day": "2026-12-02"
+ }
+}
