@@ -35,8 +35,8 @@ import(process.argv[2]).then((M) => {
   const biz = { accounts: [{ key: 'atlas', pc: ['atlas', 'acct_b'], name: 'ATLAS', plan: 'MFFU Builder 25K (funded)', stage: 'funded' },
     { key: 'zlarior', pc: ['mffu50k_eval'], plan: 'MFFU Builder 50K', stage: 'eval' }, { key: 'rapid1', pc: ['rapid'], plan: 'MFFU Rapid EOD 25K', stage: 'funded' },
     { key: 'blitz', pc: ['blitz'], stage: 'funded' }] };
-  const lite = (bal, f, eq, extra) => ({ board: { atlas: { status: 'funded', balance: bal, room: 887, mll: 1000, plan: 'MFFU Builder 25K funded' } },
-    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', l4: '6018', lt: '2026-11-19', eq, ...(f ? { f } : {}) }, { id: 'mffu50k_eval', nm: 'Zlarior 50K', eq: [1, 2] }] }, ...(extra || {}) });
+  const lite = (bal, f, eq, extra, sd) => ({ board: { atlas: { status: 'funded', balance: bal, room: 887, mll: 1000, plan: 'MFFU Builder 25K funded' } },
+    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', l4: '6018', sd: sd || '2026-11-17', lt: '2026-11-19', eq, ...(f ? { f } : {}) }, { id: 'mffu50k_eval', nm: 'Zlarior 50K', eq: [1, 2] }] }, ...(extra || {}) });
   const o = {};
   // 1. today: ATLAS funded since Nov 17, balance $24,887 (-$113), no traded day in its cycle yet
   const A = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, st: 'building', ft: '2026-11-19' }, [0, -60, -113]), null, biz, coach, today);
@@ -44,7 +44,8 @@ import(process.argv[2]).then((M) => {
   // 2. ready: $27,250, cycle +$2,250, best day $600, 5 days, first trade long ago
   o.ready = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5, ef: '2026-11-21', pn: 0, mr: 1000, ft: '2026-11-03' }, [400, 900, 1500, 2250]), null, biz, coach, today)[0];
   // 3. allowed but smaller: $26,500 (+$400 above the buffer), consistency fine -> MFFU pays $400, the plan waits for $1,000; pace +$200 a day
-  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03' }, [700, 900, 1100, 1300, 1500]), null, biz, coach, today)[0];
+  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03' }, [700, 900, 1100, 1300, 1500], null, '2026-11-10'), null, biz, coach, today)[0];
+  o.losing = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, ft: '2026-11-11' }, [0, -60, -113], null, '2026-11-10'), null, biz, coach, today)[0];
   // 4. consistency broken: best day $1,400 of a $2,300 cycle (61%)
   o.cons = M.model(lite(27300, { cp: 2300, bd: 1400, cd: 3, pn: 0, ft: '2026-11-03' }, [1400, 1800, 2300]), null, biz, coach, today)[0];
   // 5. no tracker block yet: says what is missing, never invents
@@ -53,6 +54,7 @@ import(process.argv[2]).then((M) => {
   // TODAY (2026-11-20 10:20 ET, the PC's post): ATLAS won +$514.18 -> $25,401.38, room $1,401.38; cycle +$401, best day $514, 2 days
   o.today = M.model(lite(25401.38, { cp: 401, bd: 514, cd: 2, ef: '2026-11-20', pn: 0, mr: 0, st: 'consistency' }, [0, -113, 401]), null, biz, coach, today)[0];
   o.pace = [M.pace([0, 100, 300]), M.pace([1, 2]), M.pace(null)];
+  o.sp = [M.sessionPace(401.38, '2026-11-17', '2026-11-30'), M.sessionPace(401, '2026-11-17', '2026-11-20'), M.sessionPace(null, '2026-11-17', '2026-11-30')];
   o.td = [M.addTradingDays('2026-11-20', 1), M.addTradingDays('2026-11-20', 6)];
   o.junk = [null, undefined, 5, 'x', {}, { mf: { a: [null, 4, { id: 'atlas', f: 'x' }] }, board: 7 }].map((j) => { try { return M.model(j, j, j, coach, today).length; } catch (e) { return 'THROW ' + e.message; } });
   o.nocoach = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5 }, [1, 2, 3]), null, biz, null, today)[0].verdict;
@@ -99,16 +101,21 @@ def test_core():
     check("b. ... '$1,463 more / 1 more traded day until MFFU allows a payout' (= the coach's need_more, the same 'to payout' every page shows); every rule row has its number",
           a[3] == "$1,463 more / 1 more traded day until MFFU allows a payout" and a[4] == 1463 and a[5] == 1
           and chk["days"][2] == "1 (2 needed)" and chk["profit"][2] == "-$113" and chk["buffer"][2].startswith("$0 (minimum request $250)") and chk["max"][2] == "$0", a)
-    check("b. ... losing pace: the projection says so instead of a date; the 5 MFFU steps are there", a[6].startswith("not at the recent pace: -$56 a day") and a[8] == 5, a[6])
+    check("b. ... 3 sessions since the start (< 5): no pace from 2 points, the payout study's estimate instead; the 5 MFFU steps are there",
+          a[6].startswith("about Dec 18-31 (the payout study") and a[8] == 5, a[6])
+    lo = o["losing"]
+    check("b. ... a losing pace over 8 sessions: the projection says so instead of a date", lo["proj"]["date"] is None
+          and lo["proj"]["text"].startswith("not at the pace since Tue, Nov 10: -$14 a session"), lo["proj"])
     r = o["ready"]
     check("b. PAYOUT READY at $27,250: request $1,000 today, $800 to you, $560 after the tax pot; every rule ticked; projected today; the PC's max shown",
           r["verdict"] == "PAYOUT READY" and r["reason"] == "Request $1,000 today: $800 to you (80%), $560 after the 30% tax pot." and all(c["ok"] for c in r["checks"])
           and r["proj"]["text"] == "today" and r["need"]["text"] == "Ready to ask for $1,000" and "(the PC says $1,000)" in r["checks"][5]["text"]
           and "ending 6018" in r["steps"][1], r)
     w = o["allowed"]
-    check("b. allowed but smaller at $26,500: MFFU would pay $400, the plan waits for $1,000 ($600 more); at +$200 a day -> 3 trading days -> Wed, Nov 25",
+    check("b. allowed but smaller at $26,500: MFFU would pay $400, the plan waits for $1,000 ($600 more); +$1,500 over 8 sessions since Nov 10 = $188 a "
+          "session -> 4 sessions -> Fri, Nov 27 (Thanksgiving Nov 26 is no session)",
           w["verdict"] == "Allowed (smaller)" and "MFFU would pay $400 today" in w["reason"] and w["need"]["usd"] == 600
-          and w["proj"]["date"] == "2026-11-25" and "3 trading days at $200 a day" in w["proj"]["text"], (w["verdict"], w["reason"], w["need"], w["proj"]))
+          and w["proj"]["date"] == "2026-11-27" and "4 sessions at $188 a session, the pace since Tue, Nov 10" in w["proj"]["text"], (w["verdict"], w["reason"], w["need"], w["proj"]))
     c = o["cons"]
     cc = {x["k"]: x for x in c["checks"]}
     check("b. consistency broken (best day $1,400 of $2,300 = 60.9%): Not yet, '$500 more on other days', the cons row red",
@@ -123,7 +130,10 @@ def test_core():
           and next(x for x in t["checks"] if x["k"] == "cons")["ok"] is False and "$1,699 more" in t["need"]["planText"] and "$27,100" in t["need"]["planText"], (t["need"], t["checks"]))
     check("b. the Rapid: says its payout rules are not coded yet (no guess)", o["now"][1][1] == "Not coded yet", o["now"][1])
     check("b. the bot's own ping ($750 above the buffer) and the open card payout-ping-1000 are named", "payout-ping-1000" in r["ping"] and "$750" in r["ping"], r["ping"])
-    check("b. pace and trading days", o["pace"] == [{"per": 150, "days": 2}, None, None] and o["td"] == ["2026-11-23", "2026-11-30"], (o["pace"], o["td"]))
+    check("b. pace and trading days (CME holidays skipped: Nov 26)", o["pace"] == [{"per": 150, "days": 2}, None, None] and o["td"] == ["2026-11-23", "2026-12-01"], (o["pace"], o["td"]))
+    check("b. the session pace (day-payoutready): ATLAS funded's real $401 over the 8 sessions Nov 17-27 = $50 a session (was '$201 a day' from 2 points); "
+          "under 5 sessions / no profit -> None", o["sp"][0] == {"per": 50.17, "days": 8, "sessions": True, "since": "2026-11-17"} and o["sp"][1] is None
+          and o["sp"][2] is None, o["sp"])
     check("c. junk never throws; no coach -> says so", all(isinstance(j, int) for j in o["junk"]) and o["nocoach"] == "No coach", (o["junk"], o["nocoach"]))
 
 

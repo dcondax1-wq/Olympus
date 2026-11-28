@@ -16,7 +16,9 @@ const arr = (x) => (Array.isArray(x) ? x : []);
 const usd = (v) => { const n = num(v); return n === null ? '-' : (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 const day = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
 const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-const isWeekday = (d) => ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay());
+// CME full closures (engine/payout_engine CME_CLOSED): never counted as a trading day
+const CME_CLOSED = new Set(['2025-12-25', '2026-01-01', '2026-04-03', '2026-11-26', '2026-12-25', '2027-01-01', '2027-03-26']);
+const isWeekday = (d) => ![0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay()) && !CME_CLOSED.has(d);
 /** the n-th weekday after d (n = 1: the next trading day) */
 export function addTradingDays(d, n) { let x = d, k = 0; while (k < n) { x = addDays(x, 1); if (isWeekday(x)) k++; } return x; }
 export function nice(d) { const t = Date.parse((d || '') + 'T12:00:00Z'); return isNaN(t) ? String(d || '') : new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
@@ -30,6 +32,20 @@ function planOf(row, card, bizRow) {
   return 'builder25k';
 }
 
+// day-payoutready (2026-11-28): the date used the $ per TRADED day of the last 2-3 points ("Mon, Dec 7 at $201 a day" for ATLAS funded,
+// which trades on about half the sessions). The pace is now $ per SESSION since the account's start (mf "sd"), from >= MIN_SESSIONS
+// sessions; under that, the payout study's estimate (research/payout/results.json + the ATLAS cost study, as nqgoals.js STUDY).
+export const MIN_SESSIONS = 5;
+export const STUDY = { builder25k: 'about Dec 18-31 (the payout study: a first payout after ~20-23 funded sessions in a 2026-like market; an estimate)' };
+/** $ a SESSION from the account's profit since its start day sd to today (sessions sd .. the day before today), null under MIN_SESSIONS */
+export function sessionPace(profit, sd, today) {
+  const p = num(profit), a = day(sd), b = day(today);
+  if (p === null || !a || !b || a >= b) return null;
+  let n = 0;
+  for (let x = a; x < b; x = addDays(x, 1)) if (isWeekday(x)) n++;
+  if (n < MIN_SESSIONS) return null;
+  return { per: Math.round((p / n) * 100) / 100, days: n, sessions: true, since: a };
+}
 /** the bot's recent pace: $ a traded day from the end-of-day P&L points (mf eq, oldest first). null when there are fewer than 3 points */
 export function pace(eq) {
   const e = arr(eq).map(num).filter((x) => x !== null);
@@ -88,12 +104,12 @@ export function model(lite, home, biz, coach, today) {
     const allowUsd = c.eligible ? 0 : Math.max(0, Math.round((c.need_more || 0) * 100) / 100);
     const usdMore = Math.max(0, Math.round((askBal - bal) * 100) / 100, c.cycle_profit > 0 && !c.cons_ok ? c.cons_need : 0);
     const daysMore = Math.max(0, c.cycle_days_need - c.cycle_days);
-    const pc = pace(row && row.eq);
+    const pc = sessionPace(bal - P.start, row && row.sd, today);   // $ a SESSION since the start (never the traded-day pace of 2 points)
     const projFor = (need) => {
       if (need <= 0 && daysMore <= 0) return { date: today, text: 'today' };
-      if (pc && pc.per > 0) { const n = Math.max(daysMore, Math.ceil(need / pc.per)), d0 = ef && ef > today ? ef : today, d = addTradingDays(d0, Math.max(1, n)); return { date: d, n, text: `${nice(d)} (${n} trading day${n === 1 ? '' : 's'} at ${usd(pc.per)} a day, the last ${pc.days} days' pace)` }; }
-      if (pc) return { date: null, text: `not at the recent pace: ${usd(pc.per)} a day over the last ${pc.days} days` };
-      return { date: null, text: 'not enough days yet to measure a pace' };
+      if (pc && pc.per > 0) { const n = Math.max(daysMore, Math.ceil(need / pc.per)), d0 = ef && ef > today ? ef : today, d = addTradingDays(d0, Math.max(1, n)); return { date: d, n, text: `about ${nice(d)} (${n} sessions at ${usd(pc.per)} a session, the pace since ${nice(pc.since)}; an estimate)` }; }
+      if (pc) return { date: null, text: `not at the pace since ${nice(pc.since)}: ${usd(pc.per)} a session` };
+      return { date: null, text: STUDY[pk] || 'not enough sessions yet to measure a pace' };
     };
     const proj = c.eligible ? projFor(usdMore) : projFor(Math.max(allowUsd, 0));
     const dd = daysMore > 0 ? `${daysMore} more traded day${daysMore === 1 ? '' : 's'}` : '';
