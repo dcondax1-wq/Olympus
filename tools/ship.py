@@ -93,6 +93,14 @@ def main(argv=None) -> int:
     dirty = [ln for ln in sh("git", "status", "--porcelain").splitlines() if not ln.startswith("??")]
     if dirty:
         raise SystemExit("[STOP] uncommitted changes: commit first\n  " + "\n  ".join(dirty[:10]))
+    try:                                       # day-hygiene: a test-written result file (battery_results / blitz_rehearsal) never ships by accident
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import results_guard
+        rp = results_guard.problem("origin/pc")
+    except Exception:  # noqa: BLE001
+        rp = None
+    if rp:
+        raise SystemExit(rp)
     sh(sys.executable, "tools/model_versions.py", "--check")
     vault_sync()
     if subprocess.run([sys.executable, "tools/win_paths.py"], cwd=ROOT).returncode != 0:   # even with --no-tests: a bad name

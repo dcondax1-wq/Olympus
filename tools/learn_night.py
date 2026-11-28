@@ -60,8 +60,8 @@ WHY = os.path.join(ROOT, "tools", "web_public", "why", "why.json")
 LAB = os.path.join(ROOT, "tools", "web_public", "business", "lab.json")
 REPORT = os.path.join(ROOT, "research", "learn", "night_cloud.json")
 PROTECTED = ("live_model.json", "live_model_lit.json", "live_model_engine.json", "second_model.json", "data/account_b.json")
-STEPS = ("pull", "backfill", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
-LIMIT_S = {"pull": 1500, "backfill": 1800, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
+STEPS = ("pull", "backfill", "oos", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
+LIMIT_S = {"pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
 CARD_MAX_BYTES = 6000
 DECIDE_MAX_NEW = 3                       # proposals added per night at most (the owner's card stays short)
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{1,39}")
@@ -172,6 +172,8 @@ def plan(a) -> list:
         out.append(("pull", [["tools/data_pull.py", "--latest"] + (["--wait", str(a.wait)] if a.wait is not None else [])]))
     if "backfill" not in skip and not a.no_pull:   # night-of-backfill: the PC's missing order-flow days by ntfy's own count
         out.append(("backfill", [["tools/of_backfill.py", "--push", "--wait", str(25 if a.wait is None else a.wait)]]))
+    if "oos" not in skip:                  # day-hygiene 2026-11-28: POSEIDON's full-year out-of-sample check, only when new OF days came in
+        out.append(("oos", [["tools/of_oos_night.py"]]))     # -> research/orderflow/oos/result.json (the OF room reads it; paper only)
     if "livegap" not in skip:              # day-batch6 2026-11-26: live vs twin per account / day -> research/livegap/daily.json + journal.jsonl
         out.append(("livegap", [["tools/livegap_daily.py"]]))   # read only: never trades, sizes or edits a live file
     if "edge" not in skip:

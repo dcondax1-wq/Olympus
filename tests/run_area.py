@@ -440,6 +440,7 @@ AREAS["pc"].append("of_lane_ready")       # night-of-lane-ready 2026-11-27: /ofl
 AREAS["pc"].append("blitz_paper")          # day-blitzready 2026-11-27: the BLITZ paper lane (never an order), paper = backtest, the kick, p4 BLITZ = paper (~30 s)
 AREAS["pc"].append("blitz_paper_rt")   # red team #40: one BLITZ paper runner (OS lock), nothing that can trade is imported
 AREAS["pc"].append("of_lane_ready_rt")    # red team #34 2026-11-27: one runner (OS lock), no start from 16:00, never a real account, /oflane owner-only, Sim101 only when free (~10 s)
+AREAS["pc"].append("hygiene")             # day-hygiene 2026-11-28: test-written result files never ship; POSEIDON oos runs nightly
 AREAS["pc"].append("of_dryrun")            # day-ofready2 2026-11-27: the Monday DRY RUN on replayed REAL days (fake NT + Telegram, ~9 min; SKIP without data/pc_days)
 AREAS["pc"].append("answerfix")           # day-answerfix 2026-11-28: the ntfy day cap kept for the status (backfill reserve), the data channel health in the core
 AREAS["pc"].append("oflane_privacy_rt")   # red team #38: no account name / id in the lane refusal words
