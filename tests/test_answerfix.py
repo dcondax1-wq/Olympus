@@ -84,6 +84,10 @@ def main():
         core, ext = PR.split(out)
         check("b. df rides the CORE (every 15-min post), not an ext", core.get("df") == t and not any("df" in (e.get("x") or {}) for e in ext),
               (core.get("df"), [list((e.get("x") or {})) for e in ext]))
+    big = {"v": 1, "kind": "le-live", "t": 1, "accounts": {"x": "y" * 200}, "df": {"p": [1, 1, 1], "h": "z" * 50}, "pc": {"n": ""}}
+    big["pc"]["n"] = "w" * (3800 - PR._size({k: v for k, v in big.items() if k != "df"}) - 20)   # fits only without df
+    fit = PR._fit_core(json.loads(json.dumps(big)), 3800)
+    check("b. a core over the limit drops df BEFORE the accounts block", "df" not in fit and "accounts" in fit, list(fit))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 
