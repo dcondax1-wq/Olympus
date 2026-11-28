@@ -75,7 +75,14 @@
       if (a.n && a.note) kids.push(h('p', 'wk-acc-note', a.note));
       if (a.trades && a.trades.length) {
         var ol = h('ol', 'wk-trades');
-        a.trades.forEach(function (c) { ol.appendChild(tradeCard(c)); });
+        a.trades.forEach(function (c) {
+          var li = tradeCard(c);
+          if (a.id === 'atlas25' && c.mode === 'paper') {
+            var one = c.qty > 1 ? c.usd / c.qty : c.usd;
+            li.appendChild(h('p', 'wk-t-why', 'Missed (account was locked): ' + C.usd(one) + ' at funded size 1 micro; research size shown for reference. Not in the totals.'));
+          }
+          ol.appendChild(li);
+        });
         kids.push(ol);
       }
       var d = h('details', 'wk-acc ' + C.tone(a.usd));
