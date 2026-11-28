@@ -823,6 +823,11 @@ def summary(rows, bugs, out=None):
                                                                    f"${x['booked']:+.0f}" for x in tr))
     n_ok = sum(1 for x in RESULTS if x["ok"])
     print(f"\n{n_ok}/{len(RESULTS)} checks passed" + (f"; loop notes: {bugs[:5]}" if bugs else ""))
+    # day-hygiene 2026-11-28: a test run writes its results to a temp folder, never over the tracked research/scalp/blitz_rehearsal.json
+    # (the same accident as research/orderflow/battery_results.json); --save (or LE_REHEARSAL_SAVE=1) writes the tracked file on purpose
+    if out is None and not ("--save" in sys.argv or os.environ.get("LE_REHEARSAL_SAVE") == "1"):
+        import tempfile
+        out = os.path.join(tempfile.gettempdir(), "le_blitz_rehearsal.json")
     out = out or OUT
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
