@@ -111,8 +111,14 @@ def tracker_checks():
           "(engine/payout_autopilot sends the one 'do not take payout #5' alert)",
           t["payouts_n"] == 4 and t["status"] == "stop" and not t["ready"] and not n and "Do NOT take payout #5" in t["text"], (t["status"], n))
     t = FL.track({"2026-11-03": 1500.0, "2026-11-04": 100.0, "2026-11-05": 100.0}, {}, "builder50k", today="2026-11-05")
-    check("consistency below the buffer ($1,700 of $2,100): no consistency push (nothing to wait for yet)",
-          t["status"] == "consistency" and t["above_buffer"] < 0 and not FL.notices(t, 1), t)
+    check("consistency below the buffer ($1,700 of $2,100): status 'building' (the buffer holds the payout, day-quick2), no consistency push",
+          t["status"] == "building" and t["above_buffer"] < 0 and not FL.notices(t, 1), t)
+    t = FL.track({"2026-11-03": 2000.0, "2026-11-04": 400.0, "2026-11-05": 300.0}, {}, "builder50k", today="2026-11-05")
+    check("consistency above the buffer + the minimum ($2,700: $600 above $2,100): status 'consistency' (it is what holds it now)",
+          t["status"] == "consistency" and t["above_buffer"] >= 500 and not t["cons_ok"], (t["status"], t["above_buffer"], t["why"]))
+    t = FL.track({"2026-11-18": -112.8, "2026-11-20": 514.18}, {}, "builder25k", today="2026-11-28", start="2026-11-17")
+    check("ATLAS funded today (+$401, best day $514): 'building', not 'consistency' ($949 to the $1,350 MFFU minimum first)",
+          t["status"] == "building" and round(t["profit"]) == 401 and t["to_ask"] > 0, (t["status"], t["profit"], t["why"]))
     # lost / graduated
     t = FL.track({"2026-11-03": -2000.0}, {}, "builder50k", today="2026-11-03")
     check("room 0: lost + 'FUNDED ACCOUNT LOST' push", t["status"] == "lost" and FL.notices(t, 1)[0]["title"] == "FUNDED ACCOUNT LOST", t)

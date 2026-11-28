@@ -152,7 +152,41 @@
     if (rc) add('remote', 'Phone commands', rc.on ? (rc.st === 'refused' || rc.st === 'error' ? 'amber' : 'green') : 'amber',
       rc.on ? 'On. ' + (rc.last ? 'Last: ' + String(rc.last).replace(/^remote:\s*/i, '').replace(/^last\s+(cmd\s+)?/i, '') + '.' : '') : 'Off: Telegram / phone commands are not read.',
       rc.on && (rc.st === 'refused' || rc.st === 'error') ? 'Nothing to do if you meant it: a refused command changes nothing (wrong time or phrase). Send it again if needed.' : null);
-    // 12 not in the public post yet (honest): Telegram alerts, OneDrive, last update time
+    // 12 the data channel (day-quick2 2026-11-28, engine/datafeed.tiny "df" in the core: last poll [t, ok, n], held why, last error
+    // [t, why], last answer t, ntfy's own day count [used, reset_at] of the 250 a day)
+    const df = isObj(L.df) ? L.df : null;
+    if (!df) add('datach', 'Data channel', 'grey', 'The PC does not send its data channel\'s health yet (it comes with the next update).', null);
+    else {
+      const p = Array.isArray(df.p) ? df.p : null, pAge = p && num(p[0]) ? now - num(p[0]) : null;
+      const e = Array.isArray(df.e) ? df.e : null, eAge = e && num(e[0]) ? now - num(e[0]) : null;
+      const nu = Array.isArray(df.nu) ? df.nu : null, used = nu ? num(nu[0]) : null, reset = nu ? num(nu[1]) : null;
+      const recentErr = e && eAge != null && eAge < 6 * 3600, held = df.h ? String(df.h) : '';
+      const budget = used == null ? '' : ' ntfy budget: ' + used + ' of 250 messages used today' + (reset ? ' (resets in ' + ageText(Math.max(0, reset - now)) + ')' : '') + '.';
+      const state = !p ? 'amber' : (!p[1] || recentErr || held || (pAge != null && pAge > 3600) || (used != null && used >= 200)) ? ((used != null && used >= 245) || (pAge != null && pAge > LATE_S) ? 'red' : 'amber') : 'green';
+      add('datach', 'Data channel', state,
+        (p ? (p[1] ? 'Data channel OK: last check ' : 'The last data check FAILED ') + ageText(pAge) + ' ago.' : 'No data check recorded yet.') +
+          (held ? ' Held: ' + mask(held) + '.' : '') + (recentErr ? ' Last error ' + ageText(eAge) + ' ago: ' + mask(e[1]) + '.' : '') +
+          (num(df.s) ? ' Last answer sent ' + ageText(now - num(df.s)) + ' ago.' : '') + budget,
+        state === 'red' && used != null && used >= 245 ? 'Nothing to do: the budget resets by itself; trade alerts keep their own reserve.' : null);
+    }
+    // 13 ATLAS funded's own record (day-atlasmiss / day-moneyaudit "ab": o = an open entry, oc = its close not confirmed, h = today's newest
+    // skips [t, member, why], hn = today's count, cb = the combo switch's accounts (last 4), sc = the last stuck record cleared [t, entry_t])
+    const ab = isObj(L.ab) ? L.ab : null;
+    const etDay = (t) => new Date((num(t) + 6 * 3600) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });   // the CME day
+    if (!ab) add('atlasrec', 'ATLAS funded record', 'grey', 'The PC does not send ATLAS funded\'s record yet (it comes with the next update).', null);
+    else {
+      const o = num(ab.o), h = Array.isArray(ab.h) ? ab.h.filter((r) => Array.isArray(r)) : [], last = h.length ? h[h.length - 1] : null;
+      const stuck = o && etDay(o) !== etDay(now), dis = last && /^STARTUP DISARMED/.test(String(last[2] || ''));
+      const cb = Array.isArray(ab.cb) ? ab.cb.map((x) => '…' + String(x).slice(-4)) : null;
+      add('atlasrec', 'ATLAS funded record', stuck || dis ? 'red' : ab.oc ? 'amber' : 'green',
+        (o ? (stuck ? 'A trade of ' + etDay(o) + ' is still marked OPEN (a stuck record: it blocks new entries; the bot clears it once NinjaTrader shows the account flat).'
+          : 'One trade open now' + (ab.oc ? ', its close not confirmed yet' : '') + '.') : 'No open trade.') +
+          ' Today: ' + (num(ab.hn) || 0) + ' signal(s) not taken' + (last ? ', last: ' + mask(String(last[2] || '')) : '') + '.' +
+          (Array.isArray(ab.sc) && num(ab.sc[0]) ? ' Cleared a stuck record ' + ageText(now - num(ab.sc[0])) + ' ago.' : '') +
+          (cb ? (cb.length ? ' ATLAS combo on: ' + cb.join(', ') + '.' : ' ATLAS combo: off.') : ''),
+        dis ? 'Nothing to type: the bot clears the hold itself once NinjaTrader shows the account flat (about 5 minutes after the open).' : null);
+    }
+    // 14 not in the public post yet (honest): Telegram alerts, OneDrive, last update time
     const al = isObj(L.al) ? L.al : null;
     if (al && al.tg != null) add('alerts', 'Telegram alerts', al.tg ? 'green' : 'amber', al.tg ? 'Set up: alerts reach your Telegram.' : 'Not set up: alerts only reach the Olympus app.',
       al.tg ? null : 'On the PC: TRADE_HOME, press 5 (Phone alerts).');
