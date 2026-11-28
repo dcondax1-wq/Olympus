@@ -415,7 +415,7 @@ function renderV4(home, file, nowS) {
     else if (!V4.payP) {
       V4.payP = true;
       window.addEventListener('nq-payready', () => { V4.pay = window.NQ_PAYREADY || null; if (S.ready) renderDesk(); }, { once: true });
-      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=2', import.meta.url).href; document.head.appendChild(t);
+      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=3', import.meta.url).href; document.head.appendChild(t);
     }
   }
   const rows = (S.lite && S.lite.mf && Array.isArray(S.lite.mf.a)) ? S.lite.mf.a : [], eq = {};

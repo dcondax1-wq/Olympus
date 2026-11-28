@@ -28,6 +28,10 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
 ## NEXT (2026-11-28 Sat, session end; owner usage out until later)
+- (Sat 17:50 landing) day-answerfix 7b0a044d3 (PC ntfy budget: MIN_RATE 9/h, ALERT_RESERVE 40, DAY_MAX 30 backfill pages/UTC day; core "df" health block), day-mondayfix-rt d444b92c4 (account_b.stale_flat falls back to the account-row flat proof), day-payoutready 5820c67ee (payready pace = $ per session; ATLAS funded first payout needs $949 more, ~Dec 21-28) landed.
+- Sunday 18:00+ status must show ab.o null and no STARTUP DISARMED for ...6018 / the 25K #2 combo (if ...6018 has no row in accounts.csv, LE_BarFeed AccountNames must include it).
+- After the 19:00 ET Sat ntfy reset + answerfix on the PC, the POSEIDON year download resumes in daily batches (max 30 pages/UTC day); then run research/orderflow/oos/run.py. Do not send manual backfill asks.
+- Guard research/scalp/blitz_rehearsal.json like battery_results.json (test_rehearsal_blitz rewrites it).
 - PC DATA ANSWER channel silent since Fri 11-27: `data_pull --latest --of` and `of_backfill --wait 25` got no answer at 03:31 and 08:33 ET Sat, while the 15-min status is fresh (6d344ce, all 4 armed, OF recording 313 days). Find why (ntfy daily budget vs the answer task not running after the f80204f/6d344ce update), then run the POSEIDON full-year check: `research/orderflow/oos/run.py` (+ v5 run_oos.sh, of_realday_verdict), write research/orderflow/oos/result.json, red team #42.
 - of_ladder $50 cap fits only 16 of 39 lane A trades (median risk $63 at 1 micro): owner cap decision if POSEIDON passes the full year.
 - BLITZ on ATLAS funded (+$150/trade) = best all-strategies card (research/portfolio/allstrats-2026-11-28), only after BLITZ passes its 40-trade paper gate. Grades / BLITZ variants / LIT-on-MES: all rejected (TESTED_AND_REJECTED).
