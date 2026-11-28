@@ -834,6 +834,42 @@ def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_f
         return None
 
 
+def tiny(work: str | None = None, now=None) -> dict | None:
+    """day-answerfix 2026-11-28: the data channel's health for the 15-minute status CORE (tools/pc_report, "df", <= ~220 bytes),
+    so the cloud can read WHY the PC did not answer: {"p": last poll [t, ok, n], "h": held why, "e": last error [t, why], "s": last
+    answer t, "r": a running child [req, age s, alive], "nu": ntfy's own count at the last sample [used, reset_at] (the 250 a day)}.
+    No ids / names (the errors are scrubbed). None = the feed never ran on this PC. Never raises."""
+    try:
+        w = work or WORK
+        st = _state(w)
+        if not st:
+            return None
+        now = int(now or time.time())
+        lp = st.get("last_poll") if isinstance(st.get("last_poll"), dict) else {}
+        out = {"p": [int(_num(lp.get("t"))), 1 if lp.get("ok") else 0, int(_num(lp.get("n")))] if lp else None}
+        if st.get("held_why"):
+            out["h"] = str(st["held_why"])[:50]
+        le = st.get("last_error") if isinstance(st.get("last_error"), dict) else None
+        if le:
+            try:
+                from .datapipe import scrub_text
+                why = scrub_text(str(le.get("why") or ""))[:70]
+            except Exception:  # noqa: BLE001
+                why = re.sub(r"[A-Za-z]:\\\S+|/\S+", "<path>", str(le.get("why") or ""))[:70]
+            out["e"] = [int(_num(le.get("t"))), why]
+        if st.get("last_sent_t"):
+            out["s"] = int(_num(st["last_sent_t"]))
+        lk = _read_json(os.path.join(w, "running.json"), None)
+        if isinstance(lk, dict) and lk.get("t"):
+            out["r"] = [str(lk.get("req") or "")[:12], now - int(_num(lk.get("t"))), 1 if _pid_alive(lk.get("pid")) else 0]
+        sm = st.get("bf_sample") if isinstance(st.get("bf_sample"), dict) else None
+        if sm:
+            out["nu"] = [int(_num(sm.get("used"))), int(_num(sm.get("reset_at")))]
+        return out
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def status(work: str | None = None) -> dict:
     w = work or WORK
     st = _state(w)

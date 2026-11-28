@@ -41,8 +41,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ACCOUNT_PATH = "/v1/account"
 MAX_PAGES = 12                 # pages for one "bf" ask at most (20 MiB in flight = 10 full pages; the count decides first)
-DAY_MAX = 60                   # pages a UTC day at most (a stranger's asks on the public topic can never burn more)
-ALERT_RESERVE = 25             # messages always left for trade alerts / alarms on top of the projection (pc_report keeps 12)
+DAY_MAX = 30                   # pages a UTC day at most (a stranger's asks on the public topic can never burn more). day-answerfix
+                               # 2026-11-28: was 60; the PC went SILENT on ntfy (status + data answers) from 08:00 UTC Sat until the
+                               # 00:00 UTC reset after a night of backfill asks: the pages + the real post rate spent the 250 a day
+ALERT_RESERVE = 40             # messages always left for trade alerts / alarms on top of the projection (was 25; pc_report keeps 12)
 ANSWER_RESERVE = 3             # ... and for the normal bars / trades answers of the night (datafeed.OF_RESERVE = 2)
 STORE_KEEP = 2_500_000         # bytes of ntfy attachment room always left (chart / alert attachments)
 PAGE_GAP_S = 20                # between two pages
@@ -51,7 +53,8 @@ EST_RATIO = 0.6                # first guess of pack bytes / gzip bytes (then th
 BITMAP_DAYS = 420              # the "have" bitmap covers this many days back from its base day
 SAMPLE_GAP_S = 900             # ntfy count sampled at most every 15 min (outside the session, by the 5-min hook)
 SAFETY = 1.25                  # learned rates x this
-MIN_RATE = 4.0                 # the core status post every 15 min: never project less
+MIN_RATE = 9.0                 # never project fewer posts an hour than this (day-answerfix: was 4 = the core post alone; the
+                               # documented status budget is ~210 a day = 8.75/h: core + ext + bars + pulses + the other programs)
 # posts an hour by kind (documented budget: ~210 status posts a weekday, most in the bots' hours; weekends: core + few ext)
 DEFAULT_RATES = {"session": 11.0, "off": 5.8, "closed": 5.0}
 RATE_MIN_N = 4                 # samples of a kind before its learned rate is used

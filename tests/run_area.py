@@ -441,6 +441,7 @@ AREAS["pc"].append("blitz_paper")          # day-blitzready 2026-11-27: the BLIT
 AREAS["pc"].append("blitz_paper_rt")   # red team #40: one BLITZ paper runner (OS lock), nothing that can trade is imported
 AREAS["pc"].append("of_lane_ready_rt")    # red team #34 2026-11-27: one runner (OS lock), no start from 16:00, never a real account, /oflane owner-only, Sim101 only when free (~10 s)
 AREAS["pc"].append("of_dryrun")            # day-ofready2 2026-11-27: the Monday DRY RUN on replayed REAL days (fake NT + Telegram, ~9 min; SKIP without data/pc_days)
+AREAS["pc"].append("answerfix")           # day-answerfix 2026-11-28: the ntfy day cap kept for the status (backfill reserve), the data channel health in the core
 AREAS["pc"].append("oflane_privacy_rt")   # red team #38: no account name / id in the lane refusal words
 AREAS["pc"].append("of_monfix")           # night-of-monfix 2026-11-27: lane A prior day = last RTH file; Sunday evening joins the overnight
 AREAS["pc"].append("of_daycap")            # night-of-daycap 2026-11-27: the lane's max_per_day entry cap (default 1 = the tested first-of-day book; ~4 min)

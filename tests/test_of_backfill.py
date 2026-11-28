@@ -144,12 +144,15 @@ def budget_checks():
     q = {"remaining": 248, "used": 2, "limit": 250, "reset_at": reset, "att_left": 20_900_000, "att_file": 2_097_152}
     b = BF.budget(mon, q, {}, 1_850_000)
     m = b["math"]
-    check("c. weekday evening: projection = the PC's ~210-230 posts still ahead; a few pages only", 200 <= m["projected"] <= 235 and 1 <= b["pages"] <= 12, b)
-    check("c. weekday: pages never eat the alert + answer reserve", m["remaining"] - b["pages"] >= m["projected"] + BF.ALERT_RESERVE + BF.ANSWER_RESERVE, m)
+    # day-answerfix 2026-11-28: the real post rate (>= MIN_RATE 9/h) leaves a weekday NO room for pages: the old 4-5/h projection
+    # let the backfill spend what the status posts needed, and the PC went silent on ntfy (status + data answers) until the reset
+    check("c. weekday evening: projection = the PC's own ~230-260 posts still ahead -> no page (the status keeps its day)",
+          230 <= m["projected"] <= 260 and b["pages"] == 0 and "reserve" in b["why"], b)
+    check("c. weekday: pages never eat the alert + answer reserve", b["pages"] == 0 or m["remaining"] - b["pages"] >= m["projected"] + BF.ALERT_RESERVE + BF.ANSWER_RESERVE, m)
     sat = ts(2026, 11, 28, 2, 0)                   # Saturday 02:00 ET: market closed, ntfy day began Fri 19:00 ET
     q2 = {**q, "remaining": 230, "used": 20, "reset_at": ts(2026, 11, 28, 19, 0)}
     b2 = BF.budget(sat, q2, {}, 1_850_000)
-    check("c. weekend: the message count is wide, the 20 MiB attachment room binds (<= 10 pages)", b2["pages"] == min(BF.MAX_PAGES, (q2["att_left"] - BF.STORE_KEEP) // 1_850_000) and b2["math"]["msg_free"] > 50, b2)
+    check("c. weekend: the message count is wide, the 20 MiB attachment room binds (<= 10 pages)", b2["pages"] == min(BF.MAX_PAGES, (q2["att_left"] - BF.STORE_KEEP) // 1_850_000) and b2["math"]["msg_free"] > 20, b2)
     check("c. ntfy did not say its count -> 0 pages", BF.budget(mon, None, {}, 1_850_000)["pages"] == 0)
     low = BF.budget(mon, {**q, "remaining": 230}, {}, 1_850_000)
     check("c. remaining close to the projection -> 0 pages (trade alerts keep their room)", low["pages"] == 0 and "reserve" in low["why"], low)
@@ -166,7 +169,7 @@ def budget_checks():
         BF.sample(st, hub.now, hub.base, hub.http)
         hub.used += 1
     r = BF.rates(st)
-    check("d. learned rate from ntfy's own count (closed market: 4/h x 1.25 safety)", abs(r["closed"] - 5.0) < 0.01 and st["bf_rates"]["closed"]["n"] == 5, (r, st.get("bf_rates")))
+    check("d. learned rate from ntfy's own count (closed market: 4/h x 1.25 safety = 5, floored at MIN_RATE)", abs(r["closed"] - max(5.0, BF.MIN_RATE)) < 0.01 and st["bf_rates"]["closed"]["n"] == 5, (r, st.get("bf_rates")))
     st2 = {"bf_own": 0}
     hub2 = Hub(used=10, reset_at=ts(2026, 11, 29, 19, 0))
     for k in range(6):
@@ -188,7 +191,7 @@ def flow_checks(td):
     make_days(dp, days)
     one = sum(os.path.getsize(os.path.join(dp, "days", days[0], "of", f)) for f in DF.OF_FILES)
     max_zip = int(one * 3.2)                          # a small page in the test (real: 1.85 MB), so many pages are needed
-    hub = Hub(used=30, reset_at=ts(2026, 11, 28, 19, 0))
+    hub = Hub(limit=400, used=30, reset_at=ts(2026, 11, 28, 19, 0))   # day-answerfix: a roomier count (250 leaves no room now)
     hub.now = ts(2026, 11, 27, 20, 0)                 # Friday 20:00 ET: outside the session
     env = {"LE_DATAFEED_BASE": hub.base, "LE_DATAFEED_TOPIC": "bftest"}
     out = os.path.join(td, "cloud")
