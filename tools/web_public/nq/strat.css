@@ -88,3 +88,10 @@ main.sr { max-width: 1120px; margin: 0 auto; padding: 10px 16px calc(28px + env(
 @media (min-width: 720px) { .sr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } main.sr { gap: 16px; } }
 @media (max-width: 380px) { .sr-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sr-sig { grid-template-columns: 20px 1fr; } .sr-sig .sr-st { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sr * { animation: none !important; transition: none !important; } }
+
+/* day-roomslive 2026-11-28: the Today strip + the practice ledger */
+.sr-today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sr-tt2 { background: #16131e; border: 1px solid #3e255e; border-radius: 12px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.sr-tt2 span { font: 700 12px/1.2 var(--ag-sans); color: #9b8fb5; } .sr-tt2 b { font: 800 14px/1.3 var(--ag-sans); color: #f3eefc; overflow-wrap: anywhere; }
+.sr-tt2.wide { grid-column: 1 / -1; } .sr-tt2.ok b { color: #77db89; } .sr-tt2.warn b { color: #f1c14b; } .sr-tt2.pos b { color: #77db89; } .sr-tt2.neg b { color: #ff5d73; }
+@media (min-width: 720px) { .sr-today { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

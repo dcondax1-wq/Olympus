@@ -70,6 +70,8 @@ def test_static():
     check("a. strat.html: the 4 tabs, window.NQ_STRAT set before the chart modules, strat.js + nqchartfeed.js, the chart card ids nqchart.js needs",
           all(f'href="strat.html?s={s}"' in html for s in ("lit", "atlas", "blitz", "poseidon")) and html.index("window.NQ_STRAT") < html.index('src="nqchartfeed.js')
           and 'src="strat.js?v=' in html and all(f'id="{i}"' in html for i in ("chartCard", "chartBox", "chart", "chartChips", "chartTrades", "chartMsg", "brainMount")))
+    check("a. day-roomslive: honest 'starts Monday' states for the practice lanes before any trade, the Today strip + the practice card in the page",
+          js.count("starts Monday") >= 2 and 'id="srToday"' in html and 'id="pracCard"' in html)
     check("a. text only (no innerHTML / eval), GET only", not re.search(r"\.innerHTML|insertAdjacentHTML|\beval\s*\(|new Function|method:\s*['\"]POST", js))
     check("a. the Brain: brainview.js imported lazily (IntersectionObserver), mount(el, { s, getState }) and a plain sentence when it is missing",
           "import('./brainview.js?v=1')" in js and "IntersectionObserver" in js and "getState" in js and "not on this copy of the site yet" in js)
@@ -108,6 +110,11 @@ def test_page(shots=False):
     from tests import test_nq_page as NP
     post, info = T.fixture(NOW)
     lite, asia = LC.glance(info)
+    # day-roomslive: the feed's real-account trades ("at"), the practice lane ("ofl"), the pillars' words ("ck.pl")
+    lite["at"] = {"t": NOW - 60, "a": [{"id": "mffu50k_eval", "l4": "", "tr": [[NOW - 3600, NOW - 1800, -1, 6, 21550.0, 21568.5, 21490.0, "TARGET", 412.5, 1.6]]},
+                                       {"id": "atlas", "l4": "", "tr": [[NOW - 7200, NOW - 7000, 1, 2, 21500.0, 21490.0, 21540.0, "STOP", -44.0, -1.0]]}]}
+    lite["ofl"] = {"on": True, "account": "Sim102", "cap": 1, "used": 1, "day": "2026-11-27", "trades": [{"t": "11:10", "dir": "short", "qty": 1, "status": "closed", "pnl": 32.6, "why": "target"}]}
+    lite["ck"] = {"pl": [["LIT", "run", "running, armed"], ["ATLAS", "on", "running, NOT armed"], ["BLITZ", "paper", "paper lane: 2 trades today"], ["OF", "run", "recording"]]}
     real = NP.time.time
     NP.time.time = lambda: float(NOW)
     try:
@@ -139,6 +146,17 @@ def test_page(shots=False):
                     check(f"{tag}: the live layer = ATLAS's: its EMA 50, no Zlarior stage, no Zlarior levels", x["ema"] > 0 and not x["stage"] and "lit" not in x["levels"], x)
                 if s in ("blitz", "poseidon"):
                     check(f"{tag}: no Zlarior / ATLAS marks in a paper room", not x["stage"] and x["ema"] == 0 and "lit" not in x["levels"] and "atlas" not in x["levels"], x)
+                td = p.evaluate("() => [document.getElementById('srToday').textContent, document.getElementById('pracCard').hidden, document.getElementById('pracList').textContent]")
+                if s == "lit":
+                    check(f"{tag}: Today: armed, the Zlarior 50K's $ today from the feed (+$413, 1 trade), ATLAS's not counted, the next trigger",
+                          "Armed" in td[0] and "Zlarior 50K today+$413 · 1 trade" in td[0] and "ATLAS funded" not in td[0] and "Next trigger" in td[0] and "CISD" in td[0] and td[1], td)
+                if s == "atlas":
+                    check(f"{tag}: Today: ATLAS funded's -$44 today only", "ATLAS funded today-$44" in td[0] and "Zlarior" not in td[0], td)
+                if s == "poseidon":
+                    check(f"{tag}: the practice ledger: the Sim lane ON on Sim102, 1 of 1 today, its trade with simulation $; Today says so",
+                          not td[1] and "ON" in td[2] and "Sim102" in td[2] and "+$33 (sim)" in td[2] and "1 of 1 trade used" in td[0], td)
+                if s == "blitz":
+                    check(f"{tag}: the practice ledger: BLITZ's paper lane from the pillars ('paper lane: 2 trades today')", not td[1] and "paper lane: 2 trades today" in td[2] and "ON (paper)" in td[0], td)
                 check(f"{tag}: every trade drawn (one dot each), equity lines, 8 stat tiles, signals listed", x["dots"] == x["rows"] > 0 and x["eqLines"] >= 1 and x["tiles"] == 8 and x["sigs"] >= 1, x)
                 tap_dot(p, x["rows"] - 1)
                 c = p.evaluate(SNAP)["card"]

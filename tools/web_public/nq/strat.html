@@ -37,6 +37,13 @@
     <a href="strat.html?s=poseidon" data-s="poseidon"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>
   <p class="sr-what" id="srWhat"></p>
+  <!-- day-roomslive 2026-11-28: today at a glance (armed, today's $ per account for this strategy, the next trigger) -->
+  <section class="sr-today" id="srToday" aria-label="Today" aria-live="polite"></section>
+  <!-- the PRACTICE ledger (POSEIDON: the Sim lane "ofl" + the shipped lane day; BLITZ: its paper lane), honest until it starts -->
+  <section class="ag-card card sr-card" id="pracCard" aria-labelledby="pracH" hidden>
+    <div class="row"><h2 id="pracH">Practice ledger</h2><span class="sr-chip" id="pracChip">-</span></div>
+    <ol class="sr-sigs" id="pracList"></ol>
+  </section>
 
   <!-- (1) the live chart: nqchart.js with window.NQ_STRAT (this strategy's accounts, levels, thoughts, trade) -->
   <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
