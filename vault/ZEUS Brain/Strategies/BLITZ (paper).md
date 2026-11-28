@@ -106,6 +106,7 @@ _No trades in the published trade list._
 | Date | Write-up | Verdict |
 |---|---|---|
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
+| 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
 | 2026-11-27 | [[blitz-more-2026-11-27\|BLITZ more tests]] | rejected |
 | 2026-11-26 | [[blitz-v2-2026-11-26\|BLITZ v2]] | research |
 | 2026-11-26 | [[batch5-2026-11-26\|Batch 5]] | research |

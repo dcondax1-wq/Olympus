@@ -10,7 +10,7 @@ key: "rapid"
 # Rapid lanes
 
 > [!abstract] MFFU Rapid EOD accounts: Zlarior (LIT) and ATLAS together, one trade at a time.
-> Zlarior (LIT) and ATLAS trade the Rapid together, one trade at a time. Nothing trades until step 2. One Rapid at a time (a 25K or a 50K). Checked end to end on a test PC 2026-11-20 (night-rapidready).
+> Zlarior (LIT) and ATLAS trade the Rapid together, one trade at a time. Nothing trades until step 2. Two Rapid slots (engine/rapid.py SLOTS): the 25K that is already armed keeps slot 1; a Rapid EOD 50K bought now lands in slot 2 by itself and the window says `(Rapid #2)`. Both slots full = remove one first. Phone version: research/handoff/2026-11-28/rapid50/STEPS.md. Checked end to end on a test PC 2026-11-20 (night-rapidready); re-read against today's code 2026-11-28.
 
 ## Rules in plain words
 

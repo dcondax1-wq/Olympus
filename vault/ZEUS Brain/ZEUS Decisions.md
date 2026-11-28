@@ -6,7 +6,7 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 8 open
+> [!question] 9 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
 
 ## Open
@@ -58,6 +58,12 @@ type: "decisions"
 > **Impact:** $0: practice money only. It shows whether the real order path (limit at the level, stop, 2R target, 15:55 close) gets the fills the paper bot assumes. Those Sim fills are what the next step (one small eval test) waits for.
 > Added 2026-11-27 · id `oflane-sim`
 > Card: [[Decide oflane-sim|open the card note]]
+
+> [!question] Buy a Rapid EOD 50K ($165, your CLUB price) now, or wait until LIT is trading like 2026 again?
+> **Why:** It is the best earner per dollar in the plan when LIT trades like 2026, and it loses money when LIT trades like 2025. LIT is in a dry spell now (Zlarior 50K room about $1,300 on Nov 27), so buying today is a bet that 2026 comes back.
+> **Impact:** 6 months, after fees: +$13,100 in a Jul-Oct 2026-like market (pass 91% in about 23 sessions, first payout about 2.2 months), +$29,035 Jan-Jun 2026-like; -$607 in a 2021-25 mix and -$303 in a 2025-like market (pass only 14%, 75% blow, 92% never get paid).
+> Added 2026-11-28 · id `rapid-eod-50k`
+> Card: [[Decide rapid-eod-50k|open the card note]]
 
 ## Yes
 

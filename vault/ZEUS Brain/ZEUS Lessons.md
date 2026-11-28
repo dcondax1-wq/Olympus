@@ -173,6 +173,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 ## Rejected in the write-ups
 
 - 2026-11-28 [[setup-grades-2026-11-28|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] ([[Family other|other]])
+- 2026-11-27 [[orderflow-v5-2026-11-27|NQ order flow v5]] ([[Family lit|lit]])
 - 2026-11-27 [[lit-mes-2026-11-27|LIT wide-stop setups on MES]] ([[Family lit|lit]])
 - 2026-11-27 [[lit-drought-2026-11-27|LIT drought Oct 15]] ([[Family other|other]])
 - 2026-11-27 [[blitz-more-2026-11-27|BLITZ more tests]] ([[Family other|other]])
@@ -264,6 +265,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## What worked or looks promising
 
+- 2026-11-28 [[allstrats-2026-11-28|All strategies on our 4 accounts]] (promising)
 - 2026-11-22 [[edge-b-cross-2026-11-22|Edge hunt lane B]] (adopt-candidate)
 - 2026-11-19 [[atlas-more-money-2026-11-19|ATLAS more money]] (adopt-candidate)
 - 2026-11-17 [[rule-native-2026-11-17|Rule-native search]] (adopt-candidate)

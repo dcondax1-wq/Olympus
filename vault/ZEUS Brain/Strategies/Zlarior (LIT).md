@@ -262,6 +262,7 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | Date | Write-up | Verdict |
 |---|---|---|
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
+| 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
 | 2026-11-27 | [[lit-mes-2026-11-27\|LIT wide-stop setups on MES]] | rejected |
 | 2026-11-27 | [[lit-drought-2026-11-27\|LIT drought Oct 15]] | rejected |
 | 2026-11-26 | [[litasia-2026-11-26\|LIT's Asia slot at real Asia costs]] | research |
@@ -300,9 +301,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-17 | [[lit-walkforward-2026-11-17\|LIT walk-forward re-tuning]] | rejected |
 | 2026-11-17 | [[lit-smart-entries-2026-11-17\|LIT smart entries]] | rejected |
 | 2026-11-17 | [[lit-regime-sizing-2026-11-17\|LIT regime sizing]] | rejected |
-| 2026-11-17 | [[funded25-lit-atlas-2026-11-17\|ATLAS's funded Builder 25K]] | research |
 
-... and 86 older (see the families).
+... and 87 older (see the families).
 
 ## Links
 

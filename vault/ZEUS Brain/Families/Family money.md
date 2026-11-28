@@ -7,11 +7,14 @@ type: "family"
 
 # Research family: money
 
-> [!abstract] 20 write-ups
-> finding 1, info 4, rejected 2, research 13
+> [!abstract] 23 write-ups
+> finding 3, info 4, promising 1, rejected 2, research 13
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-11-28 | [[payout-ready-2026-11-28\|First payout, account by account]] | finding |
+| 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
+| 2026-11-27 | [[money-audit-2026-11-27\|Missed-money audit]] | finding |
 | 2026-11-26 | [[payout-year-2026-11-26\|Payout engine + 12-month request policy]] | research |
 | 2026-11-23 (night, run 2026-11-24 early ET) | [[four-pillars-2026-11-23\|The four pillars]] | research |
 | 2026-11-22 | [[rapid25-slot-2026-11-22\|Rapid 25K slot]] | rejected |
