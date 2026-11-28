@@ -35,6 +35,14 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## NEXT (2026-11-28 Sat, session end; owner usage out until later)
+- PC DATA ANSWER channel silent since Fri 11-27: `data_pull --latest --of` and `of_backfill --wait 25` got no answer at 03:31 and 08:33 ET Sat, while the 15-min status is fresh (6d344ce, all 4 armed, OF recording 313 days). Find why (ntfy daily budget vs the answer task not running after the f80204f/6d344ce update), then run the POSEIDON full-year check: `research/orderflow/oos/run.py` (+ v5 run_oos.sh, of_realday_verdict), write research/orderflow/oos/result.json, red team #42.
+- of_ladder $50 cap fits only 16 of 39 lane A trades (median risk $63 at 1 micro): owner cap decision if POSEIDON passes the full year.
+- BLITZ on ATLAS funded (+$150/trade) = best all-strategies card (research/portfolio/allstrats-2026-11-28), only after BLITZ passes its 40-trade paper gate. Grades / BLITZ variants / LIT-on-MES: all rejected (TESTED_AND_REJECTED).
+- ATLAS full size on the Zlarior 50K = owner "later": re-ask when the 50K room > $2,000.
+- Monday: confirm ATLAS funded ...6018 and the 25K #2 combo trade (both were STARTUP DISARMED Nov 26 22:01 - Nov 27; fix f80204f on the PC; feed ab.o None, hn 0 on Sat).
+- Old unlanded branches: day-unstick 6d9aa031f (11-26) + 11-20..23 research branches (caller, hunt, retest, money, books, confluence, litdeep, tradetypes, propecon): review or delete.
+
 ## Owner rule (2026-11-26)
 - Everything must reach the dashboard automatically: every landing ends with ship + publish; the owner never touches code or CMD (except the one-time unblock line on old PC code).
 
