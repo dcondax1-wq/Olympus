@@ -616,7 +616,7 @@ def contract_expiry(name):
     m = re.search(r"(\d{2})-(\d{2})$", str(name or "").strip())
     if m:
         return (int(m.group(2)), int(m.group(1)))
-    k = inst_key(name) if re.search(r"\s[A-Za-z]{3}\d{2}(\s|$)", str(name or "")) else None   # 'MNQ DEC26' display style
+    k = inst_key(name)       # red team #50: every NinjaTrader spelling ('MNQ DEC26', 'MNQ 12-26 Globex', 'MNQ 1226'), else None
     return (k[2], k[1]) if k else None
 
 

@@ -43,6 +43,9 @@ def main():
     check("G2. _broker_net sees the micro left on MNQ 12-26 after the roll", net == 1 and held, (net, held))
     ad.state_problem = {"since": w.now[0] - 600}
     check("G3. torn state + old-contract position: NOT resolved (entries stay off)", ad._state_problem_resolved() is False)
+    from engine.ninjatrader import contract_expiry as _ce     # red team #50: every spelling, the placeholder still None
+    got = [_ce(x) for x in ("MNQ 12-26", "MNQ DEC26", "MNQ Dec26 Globex", "MNQ 12-26 Globex", "MNQ 1226", "MNQ ##-##", "")]
+    check("G4. rt: contract_expiry reads every NinjaTrader spelling", got == [(26, 12)] * 5 + [None, None], got)
     n = sum(RES)
     print(f"\nroll gaps: {n}/{len(RES)} pass ({len(RES) - n} gaps)")
     return 0 if n == len(RES) else 1
