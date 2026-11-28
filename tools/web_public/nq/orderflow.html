@@ -15,7 +15,7 @@
 <!-- night-nq-of 2026-11-27 (owner: "make everything better, 3D, higher quality, effects, features"): the ORDER FLOW ROOM, phone first, OLYMPUS NIGHT.
      Read only: of_room.json (tools/build_of_room.py, cloud) + the PC's public status post (../pc_feed.js + the shared nqfeed.js: core "price", ext "ofp" = the paper bot
      today, engine/oflive.paper_tiny), polled every 30 s while on screen. Everything here is PAPER research: nothing trades. Text only via textContent. -->
-<link rel="stylesheet" href="orderflow.css?v=4">
+<link rel="stylesheet" href="orderflow.css?v=5">
 <link rel="stylesheet" href="ofstrip.css?v=1">
 <script src="../pc_feed.js?v=n10"></script><script src="nqfeed.js?v=2"></script>
 </head>
@@ -118,6 +118,15 @@
     <div class="of-row"><h2 id="verH">Real-data verdict</h2><span class="of-chip" id="verChip" data-level="warn">-</span></div>
     <dl class="of-vgrid" id="vgrid"></dl>
     <p class="of-note" id="verNote"></p>
+  </section>
+
+  <!-- day-poscap 2026-11-28: research/orderflow/poscap/results.json (made 2026-11-28), baked in; rerun run.py and update -->
+  <section class="of-card" id="capCard" aria-labelledby="capH">
+    <div class="of-row"><h2 id="capH">Risk cap options</h2><span class="of-chip" data-level="warn">research</span></div>
+    <p class="of-note">Lane A first-of-day, 1 micro, 43 real days (2026-09-28 to 2026-11-25), 39 trades. A trade whose stop costs more than the cap is skipped. Eval odds: lane A alone, up to 60 trading days, Builder rules.</p>
+    <div class="of-capwrap"><table class="of-cap"><thead><tr><th scope="col">cap</th><th scope="col">trades</th><th scope="col">net $</th><th scope="col">25K pass / blown</th><th scope="col">50K pass / blown</th></tr></thead>
+    <tbody><tr><th scope="row">$50</th><td>15</td><td>+$272</td><td>0% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$75</th><td>22</td><td>+$400</td><td>2% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$100</th><td>23</td><td>+$323</td><td>1% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">$150</th><td>26</td><td>+$606</td><td>17% / 0%</td><td>0% / 0%</td></tr><tr><th scope="row">none</th><td>39</td><td>+$2,931</td><td>91% / 7%</td><td>77% / 0%</td></tr></tbody></table></div>
+    <p class="of-note">The caps keep the safe trades and drop the money: lane A's big winners have wide stops. $50 stays while the forward ladder runs; a wider cap only makes sense once the edge is proven.</p>
   </section>
 
   <p class="of-foot">Paper research only: nothing on this page places, sizes or changes a trade. Rules frozen before the data

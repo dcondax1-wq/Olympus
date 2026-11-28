@@ -1,0 +1,143 @@
+{
+ "made": "2026-11-28",
+ "days": 43,
+ "first": "2026-09-28",
+ "last": "2026-11-25",
+ "book": "after|first|e5",
+ "trades": 39,
+ "stop_usd_median": 64.9,
+ "paths": 2000,
+ "max_days": 60,
+ "caps": {
+  "50": {
+   "cap": 50,
+   "trades": 15,
+   "per_week": 1.74,
+   "win_pct": 53.3,
+   "mean_R": 0.581,
+   "pf": 2.89,
+   "usd": 272.0,
+   "max_dd_usd": 107.0,
+   "plans": {
+    "Builder 25K": {
+     "pass_pct": 0.0,
+     "blown_pct": 0.0,
+     "open_pct": 100.0,
+     "median_days_to_pass": null,
+     "mean_end_usd": 382.0
+    },
+    "Builder 50K": {
+     "pass_pct": 0.0,
+     "blown_pct": 0.0,
+     "open_pct": 100.0,
+     "median_days_to_pass": null,
+     "mean_end_usd": 382.0
+    }
+   }
+  },
+  "75": {
+   "cap": 75,
+   "trades": 22,
+   "per_week": 2.56,
+   "win_pct": 50.0,
+   "mean_R": 0.486,
+   "pf": 2.05,
+   "usd": 400.0,
+   "max_dd_usd": 285.0,
+   "plans": {
+    "Builder 25K": {
+     "pass_pct": 2.1,
+     "blown_pct": 0.1,
+     "open_pct": 97.8,
+     "median_days_to_pass": 55,
+     "mean_end_usd": 563.0
+    },
+    "Builder 50K": {
+     "pass_pct": 0.0,
+     "blown_pct": 0.0,
+     "open_pct": 100.0,
+     "median_days_to_pass": null,
+     "mean_end_usd": 564.0
+    }
+   }
+  },
+  "100": {
+   "cap": 100,
+   "trades": 23,
+   "per_week": 2.67,
+   "win_pct": 47.8,
+   "mean_R": 0.421,
+   "pf": 1.7,
+   "usd": 323.0,
+   "max_dd_usd": 285.0,
+   "plans": {
+    "Builder 25K": {
+     "pass_pct": 1.1,
+     "blown_pct": 0.1,
+     "open_pct": 98.8,
+     "median_days_to_pass": 55,
+     "mean_end_usd": 455.0
+    },
+    "Builder 50K": {
+     "pass_pct": 0.0,
+     "blown_pct": 0.0,
+     "open_pct": 100.0,
+     "median_days_to_pass": null,
+     "mean_end_usd": 456.0
+    }
+   }
+  },
+  "150": {
+   "cap": 150,
+   "trades": 26,
+   "per_week": 3.02,
+   "win_pct": 50.0,
+   "mean_R": 0.458,
+   "pf": 2.03,
+   "usd": 606.0,
+   "max_dd_usd": 285.0,
+   "plans": {
+    "Builder 25K": {
+     "pass_pct": 17.0,
+     "blown_pct": 0.3,
+     "open_pct": 82.7,
+     "median_days_to_pass": 49,
+     "mean_end_usd": 798.0
+    },
+    "Builder 50K": {
+     "pass_pct": 0.1,
+     "blown_pct": 0.0,
+     "open_pct": 99.9,
+     "median_days_to_pass": 54,
+     "mean_end_usd": 832.0
+    }
+   }
+  },
+  "none": {
+   "cap": null,
+   "trades": 39,
+   "per_week": 4.53,
+   "win_pct": 51.3,
+   "mean_R": 0.51,
+   "pf": 2.4,
+   "usd": 2931.0,
+   "max_dd_usd": 542.0,
+   "plans": {
+    "Builder 25K": {
+     "pass_pct": 91.1,
+     "blown_pct": 7.3,
+     "open_pct": 1.6,
+     "median_days_to_pass": 18,
+     "mean_end_usd": 1534.0
+    },
+    "Builder 50K": {
+     "pass_pct": 77.0,
+     "blown_pct": 0.3,
+     "open_pct": 22.7,
+     "median_days_to_pass": 35,
+     "mean_end_usd": 2861.0
+    }
+   }
+  }
+ }
+}

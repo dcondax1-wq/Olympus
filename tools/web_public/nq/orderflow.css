@@ -191,3 +191,10 @@ main[data-state="live"] .of-orb { animation: orb 2.4s ease-in-out infinite; }
 .of-mark { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 0 10px rgba(157, 89, 238, .55)); }
 .of-name { letter-spacing: .06em; color: var(--gold, #f1c14b); text-shadow: 0 0 16px rgba(241, 193, 75, .35); }
 .of-name small { font-size: max(12px, .55em); letter-spacing: 0; color: var(--dim, #a99cc0); font-weight: 600; text-shadow: none; }
+
+/* day-poscap: the risk cap table (fits 390 px, no sideways scroll) */
+.of-capwrap { overflow-x: auto; }
+.of-cap { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.of-cap th, .of-cap td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--line, #3e255e); }
+.of-cap th:first-child { text-align: left; color: var(--gold, #f1c14b); }
+.of-cap thead th { font-size: 12px; color: var(--dim, #a99cc0); font-weight: 600; }
