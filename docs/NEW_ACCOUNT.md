@@ -8,8 +8,8 @@ One pasted line per account. It is added **NOT armed**. Nothing trades until STA
 |---|---|---|
 | Builder 25K | $63 | Zlarior (LIT). ATLAS $250 joins only once it is funded and you say yes |
 | Builder 50K | $91.80 | Zlarior (LIT). Next to Zlarior's eval: whichever passes first is kept |
-| Rapid EOD 50K | $165 ($275 list) | Zlarior + ATLAS together. One Rapid only |
-| Rapid EOD 25K | $97.20 ($162 list) | Zlarior + ATLAS ($250) together, same rules as the 50K at half size. One Rapid only (50K or 25K) |
+| Rapid EOD 50K | $165 ($275 list) | Zlarior + ATLAS together. Rapid slot 1 or 2 (two at once, 25K + 50K allowed) |
+| Rapid EOD 25K | $97.20 ($162 list) | Zlarior + ATLAS ($250) together, same rules as the 50K at half size. Rapid slot 1 or 2 |
 
 ## 1. Paste the line
 

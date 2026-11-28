@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-11-27",
+ "updated": "2026-11-28",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
  "items": [
   {
@@ -878,6 +878,35 @@
    "recommend": "later",
    "recommend_why": "With $1,313 of room one full-size ATLAS loss (~$700) is half the room; ask again above $2,000.",
    "risk": "Fails 6 -> 15% (Jan-Jun-like) and 14 -> 20% (Jul-Oct-like) from today's room; each fail $91.80 + ~3 weeks."
+  },
+  {
+   "id": "rapid-eod-50k",
+   "question": "Buy a Rapid EOD 50K ($165, your CLUB price) now, or wait until LIT is trading like 2026 again?",
+   "why": "It is the best earner per dollar in the plan when LIT trades like 2026, and it loses money when LIT trades like 2025. LIT is in a dry spell now (Zlarior 50K room about $1,300 on Nov 27), so buying today is a bet that 2026 comes back.",
+   "impact": "6 months, after fees: +$13,100 in a Jul-Oct 2026-like market (pass 91% in about 23 sessions, first payout about 2.2 months), +$29,035 Jan-Jun 2026-like; -$607 in a 2021-25 mix and -$303 in a 2025-like market (pass only 14%, 75% blow, 92% never get paid).",
+   "impact_usd": 2183,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "tools/roi_build.py -> nq/roi.html (research/evalroi/rapid50_y25.json for the 2025-like run)",
+   "applies": "YES = you buy it (Claude never buys); then the 5 steps in research/handoff/2026-11-28/rapid50/STEPS.md and docs/RAPID_EOD_SETUP.md: add it (slot 2, NOT armed), START BOT, you type the phrase. Related card plan-rapid50k-max2-rebuys (same purchase with a 2-re-buy stop): answer one, the other follows.",
+   "added": "2026-11-28",
+   "usd_month": 2183,
+   "usd_month_by": {
+    "jan_jun": 4839,
+    "jul_oct": 2183,
+    "y2021_25": -101,
+    "y2025": -50
+   },
+   "risk": "Worst case in a bad market: each failed eval costs $165 (about 3.9 evals bought in 6 months in a 2025-like market = $644 fees). Funded account lost within 6 months about 34-39% in a good market (then a re-buy). Any live move at MFFU pauses all sim accounts. One more account in the same market: bad weeks hit every account together.",
+   "recommend": "later",
+   "recommend_why": "Honest answer: yes only while LIT trades like 2026, and it is in a dry spell now. The kit is ready, so the buy takes about 15 minutes the day LIT shows a good stretch (for example Zlarior room back above $2,000). Buying into a 2025-like stretch loses about $300 to $600.",
+   "revisit": "when the Zlarior 50K room is back above $2,000 or LIT has two good weeks",
+   "valued": "2026-11-27 tools/roi_build.py (price $165, 6 months, 1,000 paths a market, fees counted; $ a month = net 6 months / 6)",
+   "answered": null
   }
  ],
  "triage_note": "2026-11-23 triage (research/handoff/2026-11-23/DECISIONS.md): 2 live decisions; 5 merged / retired (status superseded, superseded_by points to the card or study that replaced them), 3 waiting on an outside answer or an account stage, 2 later. Nothing deleted, nothing live changed."
