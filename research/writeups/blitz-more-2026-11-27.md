@@ -3,7 +3,7 @@ title: BLITZ more tests (2026-11-27 night) - 12 pre-registered variants + 1 comb
 family: other
 date: 2026-11-27
 status: rejected (no change) - research only, nothing live touched
-summary: Owner - "BLITZ, I want more tests". 12 single changes to today's BLITZ (fewer trades a day, loss-streak pause, time cutoffs, morning / afternoon only, daily-trend filter, VIX filter, stop cap, tighter / wider stop, 2R target, 60-minute hold) written down in research/blitzmore/DESIGN.md before the first run, judged pick Jan-Jun 2026, check Jul-Nov 2026 + 2021-25, costs in, Holm-corrected. 0 of 12 beat today on Jan-Jun, so none was picked; the best 2021-25 numbers cost 2026 money and are not significant (Holm p 1.0).
+summary: NO (BLITZ stays paper). 0 of 12 changes beat today's BLITZ on Jan-Jun ($912 a month); the best 2021-25 figure ($160 a month vs $89) gives up 2026 money and is not significant (Holm p 1.0). For you: nothing makes BLITZ hold up in older markets, so it stays a hidden paper lane; no change.
 runs: none (research/blitzmore/results.json, explore.json); code research/blitzmore/{blitzmore,explore,evals}.py on research/blitzv2 (parity 397/397 on 2026 1m, 2,304/2,304 on 5m)
 ---
 
