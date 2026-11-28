@@ -69,7 +69,7 @@
         var nb = [];
         if (a.now.balance != null) nb.push(a.id === 'atlas25' ? 'MFFU profit ' + C.usd(a.now.profit, false) : 'balance ' + C.usd(a.now.balance, false));
         if (a.now.room != null) nb.push('room ' + C.usd(a.now.room, false));
-        if (a.now.to_target) nb.push(C.usd(a.now.to_target, false) + ' to pass');
+        if (a.now.to_target) nb.push(C.usd(a.now.to_target, false) + (a.id === 'atlas25' ? ' to first payout' : ' to pass'));
         if (nb.length) kids.push(h('p', 'wk-acc-now', nb.join(' · ')));
       }
       if (a.n && a.note) kids.push(h('p', 'wk-acc-note', a.note));
