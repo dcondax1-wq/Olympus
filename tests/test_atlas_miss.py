@@ -239,6 +239,20 @@ def part3(tmp):
         never("NinjaTrader shows a LONG on MNQ", NTStub(pos="LONG"))
         never("a leg of the account is working", NTStub(legs=[{"instrument": "MNQ 12-26", "entry_t": OLD, "status": "protected"}]))
         never("no position file (a NinjaTrader restart proves nothing)", NTStub(files=False))
+        # red team Monday audit: no position file + the adapter's account-row proof says flat -> healed; says not flat -> kept
+        rowflat = NTStub(files=False)
+        rowflat._flat_by_account_row = lambda sp: True
+        _, Br = make(tmp, rowflat)
+        stick(Br)
+        Br.heal_stale(TB - 300)
+        Br.heal_stale(TB - 120)
+        check("3. rt: no position file, the account row proves flat (twice, 2 min apart) -> cleared", Br.open_t is None, Br.open_t)
+        rownot = NTStub(files=False)
+        rownot._flat_by_account_row = lambda sp: False
+        never("rt: no position file and the account row does not prove flat", rownot)
+        rowlong = NTStub(pos="LONG")
+        rowlong._flat_by_account_row = lambda sp: True
+        never("rt: a LONG position file beats an account row that says flat", rowlong)
         rolled = NTStub()
         rolled.old_contract = "LONG"
         never("rt: today's contracts FLAT but last quarter's MNQ still LONG (a record from before the roll)", rolled)

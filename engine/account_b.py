@@ -1950,10 +1950,25 @@ class AccountB:
             insts = sorted({str(v) for v in (self.adapter._instruments() or {}).values() if v})
             if not insts:
                 return None
-            for inst in insts:
-                p = self.adapter.position_for(inst)
-                if not p or p.get("side") != "FLAT" or int(p.get("qty") or 0) != 0:
-                    return None                       # no file never proves flat (NinjaTrader wipes outgoing\ on a restart)
+            files = [self.adapter.position_for(inst) for inst in insts]
+            if any(p and (p.get("side") != "FLAT" or int(p.get("qty") or 0) != 0) for p in files):
+                self._stale_rows = None
+                return None
+            how = f"NinjaTrader shows {', '.join(insts)} FLAT on this account and no order working"
+            if not all(files):
+                # red team Monday audit 2026-11-28: no file never proves flat, and NinjaTrader writes NONE for a flat account after
+                # its own restart, so a stuck record found after a NinjaTrader restart never healed. Second proof, the same one the
+                # adapter's torn-state hold uses (ninjatrader._flat_by_account_row: the account's own le_feed row at unrealized
+                # $0.00 on 5 reads over >= 5 min while the chart moves >= 2 pts over >= 3 distinct closes, no open leg)
+                fn = getattr(self.adapter, "_flat_by_account_row", None)
+                if not callable(fn):
+                    return None
+                if not isinstance(getattr(self, "_stale_rows", None), dict):
+                    self._stale_rows = {}
+                if not fn(self._stale_rows):
+                    return None
+                how = "NinjaTrader's own account row reads $0.00 open P&L on 5 reads while the price moved (no position file " \
+                      "since its restart), no order working"
             # red team #46: EVERY position file of this account must say FLAT too, so a record from before a contract roll (its
             # position in last quarter's MNQ, not today's front month) is never cleared while that old contract is still held
             allp = (self.adapter.positions() or {}).get("positions") if callable(getattr(self.adapter, "positions", None)) else None
@@ -1963,7 +1978,7 @@ class AccountB:
                 return None
         except Exception:
             return None
-        return f"NinjaTrader shows {', '.join(insts)} FLAT on this account and no order working"
+        return how
 
     def heal_stale(self, now):
         """day-atlasmiss (2026-11-27): B kept a position record NinjaTrader no longer has, so every new entry was skipped with no
