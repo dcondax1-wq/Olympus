@@ -2,7 +2,7 @@
 // post: pc.glance + glog, of_room.json for POSEIDON), every trade it ever took on a tappable chart (strats/<s>.json: REAL / PAPER / BACKTEST
 // tagged), equity live vs backtest by account, the numbers by period, and the Brain (brainview.js, loaded when its card nears the screen).
 // The live chart is nqchart.js (window.NQ_STRAT filters it). Read only; text only via textContent; SVG drawn with createElementNS.
-import { emoji } from './lcmodel.js?v=1';
+import { emoji, nextTrigger } from './lcmodel.js?v=1';
 
 const S = { s: window.NQ_STRAT || 'lit', d: null, lite: null, of: null, src: 'all', span: '2026', eq: '2026', stat: 0, sel: -1, rows: [], brain: null };
 const NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'POSEIDON' };
@@ -140,6 +140,84 @@ function seg(box, items, cur, on) {
     const b = el('button', 'sr-sb', label); b.type = 'button'; b.setAttribute('aria-pressed', String(k === cur));
     b.addEventListener('click', () => on(k)); box.appendChild(b);
   }
+}
+
+// ------------------------------------------------------------------------------------------------ day-roomslive: Today + the practice ledger
+const ACCT = { mffu50k_eval: ['Zlarior 50K', 'lit'], b25k_2: ['Zlarior 25K #2', 'lit'], atlas: ['ATLAS funded', 'atlas'] };
+const etDay = (t) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+function today() {
+  const box = $('srToday'); if (!box) return;
+  clear(box);
+  const L = S.lite || {}, g = (L.pc && L.pc.glance) || {}, bots = Array.isArray(g.bots) ? g.bots : [], now = Date.now() / 1000, day = etDay(now);
+  const tile = (k, v, cls) => { const t = el('div', 'sr-tt2' + (cls ? ' ' + cls : '')); t.append(el('span', null, k), el('b', null, v)); box.appendChild(t); };
+  if (!S.lite) { tile('Today', 'Waiting for the PC\'s post'); return; }
+  if (S.s === 'lit' || S.s === 'atlas') {
+    const b = bots.find((x) => x && x.id === S.s);
+    tile('Armed', b ? (b.on === false ? 'Off' : b.armed ? `Yes${b.mode ? ' · ' + b.mode : ''}` : `No${b.nar ? ' · ' + String(b.nar).slice(0, 60) : ''}`) : 'No word yet', b && b.armed ? 'ok' : 'warn');
+    const at = L.at && Array.isArray(L.at.a) ? L.at.a : [];
+    let any = false;
+    for (const a of at) {
+      const id = String(a.id || ''), m = ACCT[id] || (/^rapid/.test(id) ? ['Rapid (LIT lane)', 'lit'] : null);
+      if (!m || m[1] !== S.s) continue;
+      const tr = (Array.isArray(a.tr) ? a.tr : []).filter((r) => Array.isArray(r) && etDay(r[1] || r[0]) === day);
+      const usd = tr.reduce((x, r) => x + (num(r[8]) || 0), 0);
+      tile(m[0] + ' today', tr.length ? `${moneyS(usd)} · ${tr.length} trade${tr.length === 1 ? '' : 's'}` : '$0 · no trade', usd > 0 ? 'pos' : usd < 0 ? 'neg' : ''); any = true;
+    }
+    if (!any) tile('Today', 'No real trade in the PC\'s post');
+    const nx = nextTrigger(L);
+    const mine = nx && ((S.s === 'lit' && nx.bot === 'Zlarior') || (S.s === 'atlas' && nx.bot === 'ATLAS')) ? nx : null;
+    tile('Next trigger', mine ? `${mine.side ? mine.side + ': ' : ''}${mine.text}` : 'Nothing armed to fire', 'wide');
+  } else if (S.s === 'poseidon') {
+    const o = L.ofl && typeof L.ofl === 'object' ? L.ofl : null;
+    tile('Practice lane', o ? `${o.on ? 'ON' : 'OFF'} · ${o.account || 'Sim'}` : 'Starts Monday', o && o.on ? 'ok' : 'warn');
+    tile('Today', o ? `${o.used || 0} of ${o.cap || 1} trade${(o.cap || 1) === 1 ? '' : 's'} used` : 'No practice trade yet');
+    const usd = o && Array.isArray(o.trades) ? o.trades.reduce((x, t) => x + (num(t.pnl) || 0), 0) : 0;
+    tile('Practice $ today', o ? `${moneyS(usd)} (simulation)` : '-', usd > 0 ? 'pos' : usd < 0 ? 'neg' : '');
+  } else {
+    const st = blitzState(L);
+    tile('Paper lane', st.word, st.on ? 'ok' : 'warn');
+    tile('Today', st.line);
+  }
+}
+function blitzState(L) {
+  const pl = L.ck && Array.isArray(L.ck.pl) ? L.ck.pl.find((p) => Array.isArray(p) && p[0] === 'BLITZ') : null;
+  const p4 = Array.isArray(L.p4) ? L.p4[2] : null;
+  const state = pl ? pl[1] : p4;
+  if (state === 'paper' || state === 'run') return { on: true, word: 'ON (paper)', line: pl && pl[2] ? String(pl[2]) : 'Running on paper' };
+  return { on: false, word: state === 'off' ? 'Off' : 'Starts Monday', line: pl && pl[2] ? String(pl[2]) : 'Its paper lane reports here once the PC sends it.' };
+}
+function practice() {
+  const card = $('pracCard'); if (!card) return;
+  if (S.s !== 'poseidon' && S.s !== 'blitz') { card.hidden = true; return; }
+  card.hidden = false;
+  const list = $('pracList'); clear(list);
+  const L = S.lite || {};
+  let word = 'starts Monday';
+  if (S.s === 'poseidon') {
+    const o = L.ofl && typeof L.ofl === 'object' ? L.ofl : null;
+    if (o) {
+      word = `${o.on ? 'ON' : 'OFF'} · ${o.used || 0}/${o.cap || 1} today`;
+      sigRow(list, '', o.on ? '🔱' : '⏸️', o.account || 'Sim', `The practice lane is ${o.on ? 'ON' : 'OFF'} on ${o.account || 'the Sim account'} (simulation money): ${o.used || 0} of ${o.cap || 1} trade${(o.cap || 1) === 1 ? '' : 's'} today, ${o.day || ''}.`);
+      for (const t of Array.isArray(o.trades) ? o.trades : []) {
+        sigRow(list, t.t || '', t.status === 'open' ? '⏳' : num(t.pnl) != null && t.pnl > 0 ? '💰' : '🛑', (t.dir || '').toUpperCase(),
+          `${t.qty || ''} micro${t.qty === 1 ? '' : 's'} · ${t.status || ''}${num(t.pnl) != null ? ' · ' + moneyS(t.pnl) + ' (sim)' : ''}${t.why ? ' · ' + t.why : ''}`, t.status === 'open' ? 'arm' : '');
+      }
+    }
+    const lane = S.of && S.of.control && S.of.control.lane;
+    if (lane && typeof lane === 'object') {
+      const rows = Array.isArray(lane.rows) ? lane.rows : Array.isArray(lane.trades) ? lane.trades : [];
+      sigRow(list, '', '📒', 'Last day', String(lane.line || `${lane.day || 'the last recorded day'}: ${rows.length} practice trade${rows.length === 1 ? '' : 's'}`).slice(0, 220));
+      for (const r of rows.slice(-6)) sigRow(list, String(r.t || '').slice(0, 5), num(r.R) != null && r.R > 0 ? '💰' : '🛑', String(r.dir || r.side || '').toUpperCase() || 'Trade', `${num(r.R) != null ? rr(r.R) : ''} ${r.why || r.status || ''}`.trim());
+    }
+    if (!o && !(lane && typeof lane === 'object')) sigRow(list, '', '🗓️', 'POSEIDON', 'The practice lane starts Monday on a Sim account (1 trade a day, simulation money). Its trades show here from the first one; nothing is made up before.');
+  } else {
+    const st = blitzState(L);
+    word = st.on ? 'paper · on' : 'starts Monday';
+    sigRow(list, '', st.on ? '📄' : '🗓️', 'BLITZ', st.on ? `Paper lane on: ${st.line}.` : 'BLITZ\'s paper lane starts Monday on the PC (paper only, hidden on the dashboards). Its day shows here once the PC sends it.');
+    const p = (S.d && S.d.data_to && S.d.data_to.paper_summary) || null;
+    if (p) sigRow(list, '', '📊', 'So far', `Paper since Oct 19: ${p.n} trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (replayed on the PC's bars).`);
+  }
+  $('pracChip').textContent = word;
 }
 
 // ------------------------------------------------------------------------------------------------ (2) every trade
@@ -287,7 +365,7 @@ async function refresh() {
   if (document.hidden) return;
   const [l, of] = await Promise.all([lite(), S.s === 'poseidon' ? getJSON(new URL('./of_room.json', import.meta.url).href + '?t=' + Math.floor(Date.now() / 60000)) : null]);
   if (l) S.lite = l; if (of) S.of = of;
-  signals();
+  signals(); today(); practice();
   if (S.brain && S.brain.update) { try { S.brain.update(); } catch (e) { /* the card stays */ } }
 }
 async function boot() {
