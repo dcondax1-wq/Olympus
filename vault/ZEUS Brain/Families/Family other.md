@@ -7,12 +7,13 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 149 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 49
+> [!abstract] 150 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 39, research 50
 
 | Date | Write-up | Verdict |
 |---|---|---|
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
+| 2026-11-28 | [[payout-ready-2026-11-28\|First payout, account by account]] | research |
 | 2026-11-27 | [[ofexec-2026-11-27\|Lane A]] | research |
 | 2026-11-27 | [[money-audit-2026-11-27\|Missed-money audit]] | research |
 | 2026-11-27 | [[missed-trades-2026-11-27\|Every live-vs-twin gap, Oct 23]] | research |
