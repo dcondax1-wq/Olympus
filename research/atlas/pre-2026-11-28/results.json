@@ -1,0 +1,132 @@
+{
+ "base": {
+  "2021-25": {
+   "trades": 1125,
+   "tpw": 7.22,
+   "pf": 1.09,
+   "net": 15162,
+   "per_month": 409,
+   "max_dd": -12248,
+   "payout_day_idx_25K": 38
+  },
+  "Jan-Jun 2026": {
+   "trades": 112,
+   "tpw": 6.83,
+   "pf": 3.02,
+   "net": 25737,
+   "per_month": 6591,
+   "max_dd": -1533,
+   "payout_day_idx_25K": 25
+  },
+  "Jul-Oct 2026": {
+   "trades": 51,
+   "tpw": 6.89,
+   "pf": 2.73,
+   "net": 8228,
+   "per_month": 4670,
+   "max_dd": -1224,
+   "payout_day_idx_25K": 8
+  }
+ },
+ "V1": {
+  "2021-25": {
+   "trades": 1125,
+   "tpw": 7.22,
+   "pf": 1.08,
+   "net": 14260,
+   "per_month": 384,
+   "max_dd": -12567,
+   "payout_day_idx_25K": 41
+  },
+  "Jan-Jun 2026": {
+   "trades": 112,
+   "tpw": 6.83,
+   "pf": 3.01,
+   "net": 25671,
+   "per_month": 6574,
+   "max_dd": -1533,
+   "payout_day_idx_25K": 25
+  },
+  "Jul-Oct 2026": {
+   "trades": 51,
+   "tpw": 6.89,
+   "pf": 2.73,
+   "net": 8228,
+   "per_month": 4670,
+   "max_dd": -1224,
+   "payout_day_idx_25K": 8
+  }
+ },
+ "V2": {
+  "2021-25": {
+   "trades": 893,
+   "tpw": 6.48,
+   "pf": 1.04,
+   "net": 4939,
+   "per_month": 151,
+   "max_dd": -11175,
+   "payout_day_idx_25K": 45
+  },
+  "Jan-Jun 2026": {
+   "trades": 87,
+   "tpw": 5.72,
+   "pf": 2.74,
+   "net": 15982,
+   "per_month": 4416,
+   "max_dd": -1048,
+   "payout_day_idx_25K": 38
+  },
+  "Jul-Oct 2026": {
+   "trades": 40,
+   "tpw": 6.06,
+   "pf": 3.43,
+   "net": 7488,
+   "per_month": 4765,
+   "max_dd": -1098,
+   "payout_day_idx_25K": 11
+  }
+ },
+ "V3": {
+  "2021-25": {
+   "trades": 893,
+   "tpw": 6.48,
+   "pf": 1.03,
+   "net": 4037,
+   "per_month": 123,
+   "max_dd": -11542,
+   "payout_day_idx_25K": 45
+  },
+  "Jan-Jun 2026": {
+   "trades": 87,
+   "tpw": 5.72,
+   "pf": 2.72,
+   "net": 15916,
+   "per_month": 4398,
+   "max_dd": -1048,
+   "payout_day_idx_25K": 38
+  },
+  "Jul-Oct 2026": {
+   "trades": 40,
+   "tpw": 6.06,
+   "pf": 3.43,
+   "net": 7489,
+   "per_month": 4765,
+   "max_dd": -1098,
+   "payout_day_idx_25K": 11
+  }
+ },
+ "n_affected": {
+  "2021-25": {
+   "EMA_pre": 56,
+   "MACD_SR_london": 232
+  },
+  "Jan-Jun 2026": {
+   "EMA_pre": 3,
+   "MACD_SR_london": 25
+  },
+  "Jul-Oct 2026": {
+   "EMA_pre": 2,
+   "MACD_SR_london": 11
+  }
+ }
+}
