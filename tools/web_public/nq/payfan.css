@@ -1,0 +1,29 @@
+/* PAYOUT FAN CHART (team-payfan, nq/payfan.js). OLYMPUS NIGHT: cards #16131e, violet outlines + glow, gold accents, mint. 390 px first, >= 12 px. */
+.pf { --pf-card: #16131e; --pf-line: #3e255e; --pf-line2: #4d2e76; --pf-violet: #9d59ee; --pf-gold: #f1c14b; --pf-mint: #77db89; --pf-red: #ff5d6c; --pf-text: #f3eefc; --pf-soft: #b8aed0;
+  display: grid; gap: 12px; margin: 16px 0; padding: 0 16px; min-width: 0; color: var(--pf-text); }
+.pf-h { margin: 0; font: 700 20px/1.2 Georgia, serif; color: var(--pf-gold); }
+.pf-lab { margin: 0; font-size: 12px; line-height: 1.4; color: var(--pf-soft); }
+.pf-card { display: grid; gap: 8px; min-width: 0; padding: 12px; border-radius: 14px; background: var(--pf-card); border: 1px solid var(--pf-line2);
+  box-shadow: 0 10px 26px -14px #000, 0 0 18px rgba(157, 89, 238, .18); }
+.pf-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pf-name { flex: 1; margin: 0; min-width: 0; font: 700 16px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.pf-badge { flex: none; padding: 5px 10px; border-radius: 999px; font: 700 12px/1 system-ui, sans-serif; border: 1px solid currentColor; }
+.pf-badge.ok { color: var(--pf-mint); } .pf-badge.warn { color: var(--pf-gold); } .pf-badge.bad { color: var(--pf-red); }
+.pf-head { margin: 0; font: 700 20px/1.2 Georgia, serif; color: var(--pf-text); }
+.pf-sub { margin: 0; font-size: 12px; line-height: 1.4; color: var(--pf-soft); }
+.pf-svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.pf-svg text { font: 12px system-ui, sans-serif; }
+.pf-g { stroke: var(--pf-line); stroke-width: 1; opacity: .6; } .pf-a { fill: var(--pf-soft); }
+.pf-band { fill: rgba(157, 89, 238, .28); stroke: var(--pf-violet); stroke-width: 1; }
+.pf-med { fill: none; stroke: var(--pf-gold); stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .6)); }
+.pf-l { stroke-width: 1.5; stroke-dasharray: 5 4; } .pf-l.ok { stroke: var(--pf-mint); } .pf-l.gold { stroke: var(--pf-gold); } .pf-l.bad { stroke: var(--pf-red); }
+.pf-t.ok { fill: var(--pf-mint); } .pf-t.gold { fill: var(--pf-gold); } .pf-t.bad { fill: var(--pf-red); }
+.pf-m { stroke: var(--pf-text); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+.pf-key { margin: 0; font-size: 12px; line-height: 1.5; color: var(--pf-soft); }
+.pf-key i { display: inline-block; width: 12px; height: 8px; margin: 0 4px 0 6px; border-radius: 2px; vertical-align: middle; }
+.pf-key .k1 { background: rgba(157, 89, 238, .5); } .pf-key .k2 { background: var(--pf-gold); }
+.pf-dl { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 14px; }
+.pf-dl dt { color: var(--pf-soft); } .pf-dl dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.pf-dl small { font-size: 12px; font-weight: 400; color: var(--pf-soft); }
+@media (min-width: 720px) { .pf { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pf-h, .pf-lab { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: no-preference) { .pf-card { animation: pf-in .5s ease both; } @keyframes pf-in { from { opacity: 0; transform: translateY(8px); } } }
