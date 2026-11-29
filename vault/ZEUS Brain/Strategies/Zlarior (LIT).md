@@ -256,6 +256,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 > [!failure]- 2026-11-28 Setup GRADES A+/A/B/C + conviction sizing, every bot
 > 2026-11-28 Setup GRADES A+/A/B/C + conviction sizing, every bot (day-grades, pre-registered, research/grades-2026-11-28/): 16 entry facts (stop pts/ATR, RR, ATR regime, VIX, daily + 1h trend, range/ADR, news, session, weekday; LIT depth / displacement / inducements; ATLAS member), fitted grader on 2026 H1 + an unfitted trader's prior, maps 1.5/1.25/1/0.5, C skip, 2/1.5/1/0.5 vs an equal-risk flat control; LIT, ATLAS, BLITZ. 0 of 18 pass (Holm 1.0): LIT grade flips in Jul-Oct (A+ -0.73R, C +1.30R), ATLAS ranks weakly every period but 2021-25 A+ loses, BLITZ = leverage. Builder 50K combo: every map -$141..-$1,057/mo in Jul-Oct, more fails. POSEIDON not gradable (no H1 ticks). ...
 
+> [!failure]- 2026-11-28 bias as a filter
+> 2026-11-28 bias as a filter (research/biasfilter, 24 pre-registered tests): skipping counter-bias trades or 1.5x / 0.5x sizing: LIT loses a 2026 half in all 8, ATLAS all 3 splits, BLITZ overnight-dir sizing better in 3 splits but Holm 0.26 + 2021-25 DD -$5.5..10k (paper watch only): 0 cards. Counter-bias sweeps fade the overnight move as well as with-bias ones. The nq/bias card stays labelled "not a trade signal".
+
 
 ## Write-ups
 

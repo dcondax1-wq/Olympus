@@ -177,6 +177,12 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 > 13 books x 4 MFFU accounts (+ today = 53) on rank.py at real fills: first-come, LIT-priority 50% day budget, ATLAS NY-only / London-only / strict windows, ATLAS x0.5 eval, LIT eval then both funded, LIT x0.75 / x0.5, + BLITZ $300, ATLAS lane x2. Pick (Jan-Jun, eval fail <= LIT + 2 pts): Rapid EOD 50K LIT + ATLAS, LIT x0.5 in the eval $4,918 / $2,204 / -$88 a month vs today's 2 accounts $981 / $857 / -$62; paired 2021-25 -$156 (SE $32), 2022 -$781, Jul-Oct without ATLAS's 5 best days +$114 (SE $136): fails the 2021-25 bar, no card. Every mixing trick makes less than plain first-come in Jul-Oct (-$60 to -$1,352/mo); the gain is the Rapid 50K account (open card plan-rapid50k-max2-rebuys). ...
 > Write-ups: [[one-account-book-2026-11-22|One account, combined book]]
 
+> [!failure]- 2026-11-28 bias as a filter
+> 2026-11-28 bias as a filter (research/biasfilter, 24 pre-registered tests): skipping counter-bias trades or 1.5x / 0.5x sizing: LIT loses a 2026 half in all 8, ATLAS all 3 splits, BLITZ overnight-dir sizing better in 3 splits but Holm 0.26 + 2021-25 DD -$5.5..10k (paper watch only): 0 cards. Counter-bias sweeps fade the overnight move as well as with-bias ones. The nq/bias card stays labelled "not a trade signal".
+
+> [!failure]- 2026-11-28 ATLAS NY pre-market / London
+> 2026-11-28 ATLAS NY pre-market / London (research/atlas/pre-2026-11-28, 3 pre-registered): EMA x1.25 08:00-09:30, skip MACD+S/R in London, both: 0 of 3 (London skip -$6..10k across spans; funded first payout slower). ATLAS unchanged.
+
 
 ## Write-ups
 

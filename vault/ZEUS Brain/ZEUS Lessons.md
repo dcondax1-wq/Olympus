@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-96 entries from docs/TESTED_AND_REJECTED.md, newest first.
+99 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **Exit realism / touch-not-fill** · [[Zlarior (LIT)]], [[ATLAS]] · [[exitreal-2026-11-26|Exit + backtest realism]]
 - **LIT fragility audit** · [[Zlarior (LIT)]] · [[lit-fragility-2026-11-26|How fragile is LIT]]
@@ -169,6 +169,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-11-27 Builder 50K LIT room_f 0.5 / 0.6 / 0.7** · [[Zlarior (LIT)]], [[50K combo]]
 - **2026-11-28 Setup GRADES A+/A/B/C + conviction sizing, every bot** · [[Zlarior (LIT)]]
 - **2026-11-27 All strategies per account, fastest FIRST payout from today's ...**
+- **2026-11-28 BIAS MACHINE v1**
+- **2026-11-28 bias as a filter** · [[Zlarior (LIT)]], [[ATLAS]], [[BLITZ (paper)]]
+- **2026-11-28 ATLAS NY pre-market / London** · [[ATLAS]]
 
 ## Rejected in the write-ups
 
