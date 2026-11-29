@@ -82,7 +82,7 @@ def part_b():
           and acc["atlas25"]["n"] == 2 and round(acc["atlas25"]["usd"], 2) == 401.38 and acc["atlas25"].get("eval_usd") == 1791.89 and any(c.get("mode") == "paper" for c in acc["atlas25"]["trades"]), (acc["z50k"]["usd"], acc["atlas25"]["n"]))
     check("b. ATLAS cards carry entry / stop / target from the feed (at) and a WON line", any(c.get("target") and c["why"].startswith("WON") for c in acc["atlas25"]["trades"]))
     tw = {t["id"]: t for t in w1["twin"]}
-    check("b. bot = backtest: Zlarior 50K matched; Rapid EOD missed Nov 20 with the 'not armed' cause", tw["z50k"]["missed"] == 0 and tw["z50k"]["matched"] == 1 and tw["rapid"]["missed"] == 1 and "not armed" in tw["rapid"]["rows"][0]["text"], tw["rapid"]["rows"])
+    check("b. bot = backtest: Zlarior 50K matched; Rapid EOD Nov 20 skipped by design (best-day cap; money audit 11-27 corrected the old 'not armed')", tw["z50k"]["missed"] == 0 and tw["z50k"]["matched"] == 1 and tw["rapid"]["rows"] and any(k in tw["rapid"]["rows"][0]["text"].lower() for k in ("by design", "best-day")), tw["rapid"]["rows"])
     check("b. the 25K #2 / Rapid twin check starts at their own first day (nothing 'missed' before they existed)", tw["z25k2"]["expected"] == 0 or all(r["day"] >= "2026-11-18" for r in tw["z25k2"]["rows"]), tw["z25k2"]["rows"])
     check("b. the PC-off week (Nov 9-13) says why (bot not running) and the grade is not an A", "bot not running" in json.dumps(ws[2]["twin"]) and ws[2]["grade"]["letter"] != "A")
     check("b. this week's grade = process only: quiet + matching, Rapid's 7-day clock at 1 day = B (money is not in the letter)", w0["grade"]["letter"] == "B" and any(r["k"] == "Money" for r in w0["grade"]["rows"]))

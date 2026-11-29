@@ -20,7 +20,7 @@ function render() {
   const M = C.model(S.roi, S.lite);
   const best = $('best'); best.textContent = '';
   if (M.best) {
-    best.append(el('p', 'rb-k', 'Best next money move'), el('p', 'rb-line', 'Owner is holding 4 accounts. If buying again: Rapid EOD 50K is the best value (Decide card plan-rapid50k-max2-rebuys).'), el('p', 'rb-card', M.best.line));
+    best.append(el('p', 'rb-k', 'Best next money move'), el('p', 'rb-line', 'Owner is holding 4 accounts. If buying again: Rapid EOD 50K is the best value (Decide card rapid-eod-50k).'), el('p', 'rb-card', M.best.line));
     if (M.best.card) best.appendChild(el('p', 'rb-card', M.best.card));
   } else best.appendChild(el('p', 'rb-line', 'Every MFFU slot you can fund is in use: the next buy is a re-buy when an account fails.'));
   const so = $('sofar'); so.textContent = '';
