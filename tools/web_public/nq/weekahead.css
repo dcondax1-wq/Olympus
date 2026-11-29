@@ -1,0 +1,21 @@
+/* WEEK AHEAD card (team-weekahead). OLYMPUS NIGHT: black, cards #16131e, violet #9d59ee, gold #f1c14b, mint #77db89. 390 px first, text >= 12 px. */
+.wa{background:#16131e;border:1px solid #3e255e;border-radius:16px;padding:14px;box-shadow:0 0 18px rgba(157,89,238,.22);color:#ece8f5}
+.wa .wa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wa .wa-h{margin:0;font-size:18px;color:#f1c14b}
+.wa .wa-pill{font-size:12px;padding:2px 9px;border:1px solid #4d2e76;border-radius:99px;color:#77db89}
+.wa .wa-sub{margin:6px 0 10px;font-size:13px;color:#cfc6e4}
+.wa .wa-days{display:grid;gap:8px;grid-template-columns:1fr}
+.wa .wa-day{border:1px solid #3e255e;border-radius:12px;padding:10px;background:#0c0a12}
+.wa .wa-day.hot{border-color:#f1c14b;box-shadow:0 0 10px rgba(241,193,75,.25)}
+.wa .wa-dt{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#9d59ee}
+.wa .wa-ev{margin:6px 0 0;font-size:13px;line-height:1.4}
+.wa .wa-ev b{color:#f1c14b}
+.wa .wa-ev i{display:block;font-style:normal;font-size:12px;color:#cfc6e4}
+.wa .wa-q{margin:6px 0 0;font-size:13px;color:#cfc6e4}
+.wa .wa-bots{display:grid;gap:8px;margin-top:12px;grid-template-columns:1fr}
+.wa .wa-bot{border:1px solid #4d2e76;border-radius:12px;padding:10px;background:#0c0a12}
+.wa .wa-bot b{font-size:14px}
+.wa .wa-bot.ok b{color:#77db89}.wa .wa-bot.warn b{color:#f1c14b}
+.wa .wa-bot p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.wa .wa-rem{margin:12px 0 0;font-size:13px;color:#f1c14b}
+@media(min-width:700px){.wa .wa-days{grid-template-columns:repeat(5,1fr)}.wa .wa-bots{grid-template-columns:repeat(2,1fr)}}
