@@ -197,8 +197,10 @@ def track(day_pnl: dict, payouts: dict | None = None, plan: str | dict | None = 
            "payouts_n": n_pay, "payouts_max": int(P["max_payouts"]), "paid_gross": round(sum(pay.values()), 2),
            "paid_to_you": round(sum(pay.values()) * P["split"], 2), "graduated": graduated, "lost": lost, "why": why}
     out["stop4"] = stop4
+    # day-quick2 (2026-11-28): "consistency" only once the buffer + the minimum request is there; below it the buffer is what holds
+    # the payout (ATLAS funded: $401 of profit, best day $514 read "consistency" though $949 more was needed first)
     out["status"] = ("lost" if lost else "graduated" if graduated else "stop" if stop4 else "ready" if ready else "eligible" if eligible else
-                     "consistency" if (cprof > 0 and not cons_ok) else "building")
+                     "consistency" if (cprof > 0 and not cons_ok and above >= P["pay_min"]) else "building")
     out["text"] = sentence(out)
     return out
 
