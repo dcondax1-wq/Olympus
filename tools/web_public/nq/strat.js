@@ -90,7 +90,7 @@ function signals() {
   } else {
     const p = (S.d && S.d.data_to && S.d.data_to.paper_summary) || null;
     sigRow(list, '', '🙈', 'BLITZ', 'BLITZ is hidden on the dashboards by your rule and runs on PAPER on the PC only: its live signals are not in the public feed, so none are shown here.');
-    if (p) sigRow(list, '', '📄', 'Paper', `Since Oct 19: ${p.n} paper trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (about ${moneyS(p.usd_150)} at $150 a trade). Replayed on the PC's bars; the PC's own ledger is not in the cloud.`);
+    if (p) sigRow(list, '', '📄', 'Paper', `Backtest replay since Oct 19 (not the real paper lane, which starts Monday): ${p.n} trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (about ${moneyS(p.usd_150)} at $150 a trade). Replayed on the PC's bars.`);
     n = 0; word = 'paper · hidden';
   }
   $('sigChip').textContent = word;

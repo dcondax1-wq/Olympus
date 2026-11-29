@@ -69,13 +69,20 @@
         var nb = [];
         if (a.now.balance != null) nb.push(a.id === 'atlas25' ? 'MFFU profit ' + C.usd(a.now.profit, false) : 'balance ' + C.usd(a.now.balance, false));
         if (a.now.room != null) nb.push('room ' + C.usd(a.now.room, false));
-        if (a.now.to_target) nb.push(C.usd(a.now.to_target, false) + ' to pass');
+        if (a.now.to_target) nb.push(C.usd(a.now.to_target, false) + (a.id === 'atlas25' ? ' to first payout' : ' to pass'));
         if (nb.length) kids.push(h('p', 'wk-acc-now', nb.join(' · ')));
       }
       if (a.n && a.note) kids.push(h('p', 'wk-acc-note', a.note));
       if (a.trades && a.trades.length) {
         var ol = h('ol', 'wk-trades');
-        a.trades.forEach(function (c) { ol.appendChild(tradeCard(c)); });
+        a.trades.forEach(function (c) {
+          var li = tradeCard(c);
+          if (a.id === 'atlas25' && c.mode === 'paper') {
+            var one = c.qty > 1 ? c.usd / c.qty : c.usd;
+            li.appendChild(h('p', 'wk-t-why', 'Missed (account was locked): ' + C.usd(one) + ' at funded size 1 micro; research size shown for reference. Not in the totals.'));
+          }
+          ol.appendChild(li);
+        });
         kids.push(ol);
       }
       var d = h('details', 'wk-acc ' + C.tone(a.usd));

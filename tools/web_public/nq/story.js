@@ -17,6 +17,7 @@ const get = (u, ms) => { const ac = typeof AbortController === 'function' ? new 
   return fetch(u, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm)); };
 const PAGE = !!$('storyPage'), S = { ports: null, index: null, thIndex: null, replay: {}, pick: 'today', live: null, home: window.NQ_HOME || null, post: null, bars: null };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const etDate = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (_) { return ''; } };
 const dayName = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return `${WD[d.getUTCDay()]} ${MO[d.getUTCMonth()]} ${d.getUTCDate()}`; };
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -90,7 +91,7 @@ async function draw() {
   if (S.pick === 'today') S.live = st;
   clear(box); box.hidden = false;
   const hd = el('div', 'st-head'); const h2 = el('h2', 'st-title', PAGE ? 'The story of the session' : "Today's story"); h2.id = PAGE ? 'storyPageH' : 'storyH'; hd.appendChild(h2);
-  hd.appendChild(el('span', 'pill ' + (st.moments.length ? 'ok' : 'warn'), S.pick === 'today' ? `${dayName(st.day)} · live` : dayName(st.day)));
+  hd.appendChild(el('span', 'pill ' + (st.moments.length ? 'ok' : 'warn'), S.pick === 'today' ? `${dayName(st.day)} · ${st.day > etDate() ? 'next session' : 'live'}` : dayName(st.day)));
   box.appendChild(hd);
   chips(box, draw);
   timeline(box, st, PAGE ? 0 : 7);
