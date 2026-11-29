@@ -27,6 +27,11 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-11-29 Sunday landing (~14:45 ET, before the PC's 17:02 update + 18:00 open)
+- Landed: funded_life "building" label (red team #49), Dec 10 roll gaps (team-rollcheck-rt, #50: contract_expiry reads every spelling, _broker_net sees an old-contract position), Week Ahead card, LIT regime meter, P&L calendar, payout fan chart, Bias card ("not a trade signal"), site-sweep label fixes, research: ATLAS fresh (EMA carries; 4 trades = the window), POSEIDON levels (5 trades carry it; level fills lost, chase fills won), bias + biasfilter + ATLAS pre-market (all REJECTED, TESTED_AND_REJECTED). Nightly nqsite now also runs weekahead / lit_regime / payfan_build / bias_build.
+- Not landed: team-killdrill (POSEIDON Sim lane ignores pause + phone flatten: needs a fix branch + red team), team-speed (never pushed), team-bias research (never pushed). Telegram flatten stays refused unless the owner says "yes Telegram flatten".
+- Owner Sun 13:58 ET pressed START: all 4 armed, "TRADING YOUR EVAL". Still open: NinjaTrader Connect on startup, NinjaScript F5, /oflane on.
+
 ## NEXT (2026-11-28 Sat, session end; owner usage out until later)
 - (Sat 17:50 landing) day-answerfix 7b0a044d3 (PC ntfy budget: MIN_RATE 9/h, ALERT_RESERVE 40, DAY_MAX 30 backfill pages/UTC day; core "df" health block), day-mondayfix-rt d444b92c4 (account_b.stale_flat falls back to the account-row flat proof), day-payoutready 5820c67ee (payready pace = $ per session; ATLAS funded first payout needs $949 more, ~Dec 21-28) landed.
 - Sunday 18:00+ status must show ab.o null and no STARTUP DISARMED for ...6018 / the 25K #2 combo (if ...6018 has no row in accounts.csv, LE_BarFeed AccountNames must include it).
