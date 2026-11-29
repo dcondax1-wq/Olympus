@@ -614,7 +614,10 @@ def feed_roots(cfg: dict | None = None) -> dict:
 def contract_expiry(name):
     """(yy, mm) of a dated NinjaTrader contract name ("MNQ 12-26" -> (26, 12)), None for "MNQ ##-##" / unknown."""
     m = re.search(r"(\d{2})-(\d{2})$", str(name or "").strip())
-    return (int(m.group(2)), int(m.group(1))) if m else None
+    if m:
+        return (int(m.group(2)), int(m.group(1)))
+    k = inst_key(name)       # red team #50: every NinjaTrader spelling ('MNQ DEC26', 'MNQ 12-26 Globex', 'MNQ 1226'), else None
+    return (k[2], k[1]) if k else None
 
 
 def contract_problem(chart, insts) -> str | None:
