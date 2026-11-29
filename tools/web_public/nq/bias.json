@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "day": "2026-11-30",
+ "bias": "NEUTRAL",
+ "conf": 20,
+ "placeholder": true,
+ "note": "PLACEHOLDER rules (daily trend + overnight direction + overnight liquidity taken). Not researched. Not a trade signal.",
+ "reasons": [
+  {
+   "name": "Daily trend",
+   "says": "LONG",
+   "weight": 1,
+   "why": "closed 202 pts above its 10-day average"
+  },
+  {
+   "name": "Overnight direction",
+   "says": "NEUTRAL",
+   "weight": 1,
+   "why": "overnight moved -26 pts"
+  },
+  {
+   "name": "Overnight liquidity taken",
+   "says": "NEUTRAL",
+   "weight": 1,
+   "why": "overnight took no clean liquidity"
+  }
+ ],
+ "draw": {
+  "level": 26827.75,
+  "name": "PDH",
+  "side": "above",
+  "pts": 75
+ },
+ "made": "2026-11-28T23:26:03Z",
+ "data_through": "2026-11-27",
+ "track": {
+  "last20": {
+   "hit": 4,
+   "n": 6,
+   "days": 20
+  }
+ }
+}
