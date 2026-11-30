@@ -27,6 +27,15 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-11-30 Monday midday landing (pc, gate SAME 2,304 polls; PC applies at 16:00 ET "Update now" or 17:02)
+- Owner hand-closed ALL trades (50K ~08:25, ATLAS funded + 25K #2 ~10:05, about +$900 / +$180 / +$180): the bot never saw it -> "in trade · $0".
+  Fix day-handclose (LiveBot._hand_close_sync + AccountB.heal_hand_close, inherited by Rapid / combo25): books ~$ at the market,
+  frees the account, "✋ You closed ..." push, no order. RT #53/#53b PASS. Not covered: multi_account LIT lanes on extras (follow-up).
+- day-onesentence (on rt51): every push one sentence <= 110 chars. day-fastpost: event post within ~60 s of a money change,
+  core every 10 min in RTH, cap 218/day. day-oflane-kill. day-appqa site fixes published 10:2x ET.
+- Today's records stay wrong until the owner taps Remote Flatten (asked 11:00 ET) or 15:55; balances re-anchor to NinjaTrader at the close.
+- Empire results (3 PM report): news / breakout / fills / sizing / firms all NO; factory harness ready (land research-only).
+
 ## 2026-11-29 Sunday landing (~14:45 ET, before the PC's 17:02 update + 18:00 open)
 - Landed: funded_life "building" label (red team #49), Dec 10 roll gaps (team-rollcheck-rt, #50: contract_expiry reads every spelling, _broker_net sees an old-contract position), Week Ahead card, LIT regime meter, P&L calendar, payout fan chart, Bias card ("not a trade signal"), site-sweep label fixes, research: ATLAS fresh (EMA carries; 4 trades = the window), POSEIDON levels (5 trades carry it; level fills lost, chase fills won), bias + biasfilter + ATLAS pre-market (all REJECTED, TESTED_AND_REJECTED). Nightly nqsite now also runs weekahead / lit_regime / payfan_build / bias_build.
 - Not landed: team-killdrill (POSEIDON Sim lane ignores pause + phone flatten: needs a fix branch + red team), team-speed (never pushed), team-bias research (never pushed). Telegram flatten stays refused unless the owner says "yes Telegram flatten".
