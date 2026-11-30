@@ -1,15 +1,15 @@
 /* PAYOUT FAN CHART (team-payfan, nq/payfan.js). OLYMPUS NIGHT: cards #16131e, violet outlines + glow, gold accents, mint. 390 px first, >= 12 px. */
 .pf { --pf-card: #16131e; --pf-line: #3e255e; --pf-line2: #4d2e76; --pf-violet: #9d59ee; --pf-gold: #f1c14b; --pf-mint: #77db89; --pf-red: #ff5d6c; --pf-text: #f3eefc; --pf-soft: #b8aed0;
   display: grid; gap: 12px; margin: 16px 0; padding: 0 16px; min-width: 0; color: var(--pf-text); }
-.pf-h { margin: 0; font: 700 20px/1.2 Georgia, serif; color: var(--pf-gold); }
+.pf-h { margin: 0; font: 800 20px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pf-gold); }
 .pf-lab { margin: 0; font-size: 12px; line-height: 1.4; color: var(--pf-soft); }
 .pf-card { display: grid; gap: 8px; min-width: 0; padding: 12px; border-radius: 14px; background: var(--pf-card); border: 1px solid var(--pf-line2);
   box-shadow: 0 10px 26px -14px #000, 0 0 18px rgba(157, 89, 238, .18); }
 .pf-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pf-name { flex: 1; margin: 0; min-width: 0; font: 700 16px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.pf-name { flex: 1; margin: 0; min-width: 0; font: 800 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
 .pf-badge { flex: none; padding: 5px 10px; border-radius: 999px; font: 700 12px/1 system-ui, sans-serif; border: 1px solid currentColor; }
 .pf-badge.ok { color: var(--pf-mint); } .pf-badge.warn { color: var(--pf-gold); } .pf-badge.bad { color: var(--pf-red); }
-.pf-head { margin: 0; font: 700 20px/1.2 Georgia, serif; color: var(--pf-text); }
+.pf-head { margin: 0; font: 800 20px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pf-text); }
 .pf-sub { margin: 0; font-size: 12px; line-height: 1.4; color: var(--pf-soft); }
 .pf-svg { display: block; width: 100%; height: auto; max-width: 100%; }
 .pf-svg text { font: 12px system-ui, sans-serif; }

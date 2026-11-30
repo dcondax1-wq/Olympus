@@ -10,7 +10,7 @@ export function nice(d) {
   const t = Date.parse((d || '') + 'T12:00:00Z');
   return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
 }
-const W = 358, HT = 188, L = 46, R = 8, T = 10, B = 24;
+const W = 358, HT = 188, L = 54, R = 8, T = 10, B = 24;
 /** y scale over the fan and the lines: { lo, hi, y(v), x(i, n) } */
 export function scale(acct, n) {
   const f = acct.fan || {}, ln = acct.lines || {};
