@@ -1,0 +1,256 @@
+{
+ "X0": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 747,
+   "per_month": 15,
+   "max_dd": 19020,
+   "mean_r": 0.003,
+   "_days": 774
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.68,
+   "net": 22038,
+   "per_month": 3724,
+   "max_dd": 1344,
+   "mean_r": 0.848,
+   "_days": 82
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.43,
+   "net": 6945,
+   "per_month": 1974,
+   "max_dd": 1476,
+   "mean_r": 0.604,
+   "_days": 37
+  }
+ },
+ "Y1": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 721,
+   "per_month": 14,
+   "max_dd": 19020,
+   "mean_r": 0.003,
+   "_days": 774,
+   "limit_fill_pct": 0.1,
+   "missed_pct": 0.0,
+   "vs_X0_net": -26
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.51,
+   "net": 20734,
+   "per_month": 3503,
+   "max_dd": 1387,
+   "mean_r": 0.797,
+   "_days": 82,
+   "limit_fill_pct": 54.5,
+   "missed_pct": 0.0,
+   "vs_X0_net": -1304
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.34,
+   "net": 6757,
+   "per_month": 1921,
+   "max_dd": 1566,
+   "mean_r": 0.588,
+   "_days": 37,
+   "limit_fill_pct": 49.0,
+   "missed_pct": 0.0,
+   "vs_X0_net": -188
+  }
+ },
+ "Y2": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 618,
+   "per_month": 12,
+   "max_dd": 19020,
+   "mean_r": 0.002,
+   "_days": 774,
+   "limit_fill_pct": 0.2,
+   "missed_pct": 0.0,
+   "vs_X0_net": -129
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.52,
+   "net": 20560,
+   "per_month": 3474,
+   "max_dd": 1480,
+   "mean_r": 0.791,
+   "_days": 82,
+   "limit_fill_pct": 67.9,
+   "missed_pct": 0.0,
+   "vs_X0_net": -1478
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.24,
+   "net": 6424,
+   "per_month": 1826,
+   "max_dd": 1511,
+   "mean_r": 0.559,
+   "_days": 37,
+   "limit_fill_pct": 70.6,
+   "missed_pct": 0.0,
+   "vs_X0_net": -521
+  }
+ },
+ "Y3": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 728,
+   "per_month": 15,
+   "max_dd": 19020,
+   "mean_r": 0.003,
+   "_days": 774,
+   "limit_fill_pct": 0.3,
+   "missed_pct": 0.0,
+   "vs_X0_net": -19
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.57,
+   "net": 20701,
+   "per_month": 3498,
+   "max_dd": 1588,
+   "mean_r": 0.796,
+   "_days": 82,
+   "limit_fill_pct": 78.6,
+   "missed_pct": 0.0,
+   "vs_X0_net": -1337
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.31,
+   "net": 6637,
+   "per_month": 1886,
+   "max_dd": 1356,
+   "mean_r": 0.577,
+   "_days": 37,
+   "limit_fill_pct": 80.4,
+   "missed_pct": 0.0,
+   "vs_X0_net": -308
+  }
+ },
+ "Y4": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 618,
+   "per_month": 12,
+   "max_dd": 19020,
+   "mean_r": 0.002,
+   "_days": 774,
+   "limit_fill_pct": 0.2,
+   "missed_pct": 0.0,
+   "vs_X0_net": -129
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.48,
+   "net": 20281,
+   "per_month": 3427,
+   "max_dd": 1518,
+   "mean_r": 0.78,
+   "_days": 82,
+   "limit_fill_pct": 69.6,
+   "missed_pct": 0.0,
+   "vs_X0_net": -1757
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.21,
+   "net": 6340,
+   "per_month": 1802,
+   "max_dd": 1552,
+   "mean_r": 0.551,
+   "_days": 37,
+   "limit_fill_pct": 74.5,
+   "missed_pct": 0.0,
+   "vs_X0_net": -605
+  }
+ },
+ "Y5": {
+  "2021-25": {
+   "n": 994,
+   "tpw": 4.57,
+   "pf": 1.0,
+   "net": 720,
+   "per_month": 14,
+   "max_dd": 19020,
+   "mean_r": 0.003,
+   "_days": 774,
+   "limit_fill_pct": 0.3,
+   "missed_pct": 0.0,
+   "vs_X0_net": -27
+  },
+  "2026 H1": {
+   "n": 104,
+   "tpw": 4.04,
+   "pf": 2.53,
+   "net": 20413,
+   "per_month": 3449,
+   "max_dd": 1649,
+   "mean_r": 0.785,
+   "_days": 82,
+   "limit_fill_pct": 82.1,
+   "missed_pct": 0.0,
+   "vs_X0_net": -1625
+  },
+  "2026 Jul-Oct": {
+   "n": 46,
+   "tpw": 3.01,
+   "pf": 2.27,
+   "net": 6501,
+   "per_month": 1848,
+   "max_dd": 1420,
+   "mean_r": 0.565,
+   "_days": 37,
+   "limit_fill_pct": 82.4,
+   "missed_pct": 0.0,
+   "vs_X0_net": -444
+  }
+ },
+ "X1_ref": {
+  "2021-25": {
+   "tpw": 4.57,
+   "pf": 1.04,
+   "net": 5786
+  },
+  "2026 H1": {
+   "tpw": 4.04,
+   "pf": 2.78,
+   "net": 22727
+  },
+  "2026 Jul-Oct": {
+   "tpw": 3.01,
+   "pf": 2.55,
+   "net": 7209
+  }
+ }
+}
