@@ -80,9 +80,13 @@ function openBox(p) {
   const head = el('div', 'op-head');
   head.append(el('span', 'op-dot'), el('b', null, `${p.side || 'OPEN'} ${p.qty != null ? p.qty + ' MNQ' : ''}`.trim()),
     el('span', 'dim', p.entry != null ? `@ ${p.entry.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : ''));
+  if (p.nofill) {   // day-appqa: the PC lists a position with no fill price (e.g. closed by hand): no dashes of 'not sent'
+    w.append(head, el('p', 'dim', 'The PC still lists this position but sent no fill price, stop or target. If you closed it by hand, check NinjaTrader shows it flat.'));
+    return w;
+  }
   const g = el('div', 'op-grid');
   const cell = (lab, val, cls) => { const d = el('div', 'op-cell ' + (cls || '')); d.append(el('span', null, lab), el('b', null, val)); return d; };
-  g.append(cell('Live $ now', p.now === null ? 'not sent' : A.money(p.now, true) + (p.r !== null ? ` (${p.r >= 0 ? '+' : ''}${p.r.toFixed(2)}R)` : ''), p.now === null ? '' : p.now >= 0 ? 'ok live' : 'bad live'),
+  g.append(cell('Live $ now', p.now === null ? 'not sent' : A.money(p.now, true) + (p.r !== null ? ` (${p.r >= 0 ? '+' : ''}${p.r.toFixed(2)}R)` : '') + (p.calc ? ' at last price' : ''), p.now === null ? '' : p.now >= 0 ? 'ok live' : 'bad live'),
     cell('Risk to stop', p.risk === null ? 'not sent' : '-' + A.money(p.risk), 'bad'), cell('At target', p.tgt === null ? 'not sent' : A.money(p.tgt, true), 'ok'));
   w.append(head, g);
   return w;

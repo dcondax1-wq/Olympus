@@ -296,7 +296,7 @@ export function business(plan, lite) {
 export function extras(c, ctx) {
   const ids = idsOf({ key: c.key }, ctx.biz);
   const funded = c.stage === 'Funded';
-  return { ids, live: c.has ? liveOf(ids, ctx.lite) : { state: 'none', icon: '', line: '', pos: null }, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
+  return { ids, live: c.has || ctx.lite ? liveOf(ids, ctx.lite) : { state: 'none', icon: '', line: '', pos: null }, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
     seg: k7Segments(c.clock), ring: ringDash(c.roomFrac, 34) };
 }
 
@@ -335,11 +335,25 @@ function glanceOf(ids, lite) {
 export function liveOf(ids, lite) {
   const g = glanceOf(ids, lite);
   if (!g) return { state: 'none', icon: '', line: '', pos: null };
-  const p = isObj(g.pos) ? g.pos : null;
+  let p = isObj(g.pos) ? g.pos : null;
+  if (!p) {   // day-appqa: the glance has no position but the post's trade rows (lite.at) hold an open one with its prices (25K #2 on 11-30)
+    const at = arr(isObj(lite) && isObj(lite.at) ? lite.at.a : null).find((a) => isObj(a) && ids.includes(String(a.id)));
+    const r = at ? arr(at.tr).find((x) => Array.isArray(x) && x[1] == null && num(x[4]) !== null) : null;
+    if (r) p = { side: num(r[2]) === -1 ? 'SHORT' : 'LONG', qty: num(r[3]), entry: num(r[4]), stop: num(r[5]), target: num(r[6]),
+      risk_usd: num(r[5]) !== null && num(r[3]) ? Math.abs(num(r[4]) - num(r[5])) * num(r[3]) * 2 : null,
+      tgt_usd: num(r[6]) !== null && num(r[3]) ? Math.abs(num(r[6]) - num(r[4])) * num(r[3]) * 2 : null };
+  }
   if (p && (num(p.qty) || p.side)) {
-    const risk = num(p.risk_usd), now = num(p.now_usd);
-    const pos = { side: String(p.side || '').toUpperCase(), qty: num(p.qty), entry: num(p.entry), stop: num(p.stop), target: num(p.target), risk, now,
+    const risk = num(p.risk_usd), side = String(p.side || '').toUpperCase(), qty = num(p.qty), entry = num(p.entry);
+    // day-appqa: no live $ from the PC but its post has the price and the fill: compute it (MNQ $2 a point), labelled as such
+    const lp = isObj(lite) ? (num(lite.price) ?? (isObj(lite.price) ? num(lite.price.px) : null)) : null;
+    const calc = num(p.now_usd) === null && lp !== null && entry !== null && qty ? (lp - entry) * (side === 'SHORT' ? -1 : 1) * qty * 2 : null;
+    const now = num(p.now_usd) ?? calc;
+    const pos = { side, qty, entry, stop: num(p.stop), target: num(p.target), risk, now, calc: calc !== null && num(p.now_usd) === null,
       tgt: num(p.tgt_usd), r: risk && now !== null ? Math.round((now / risk) * 100) / 100 : null };
+    if (entry === null && num(p.stop) === null && risk === null) {   // the PC holds a position with no fill price: say so (11-30: a hand-closed 50K still reported)
+      return { state: 'in', icon: '\u{1F7E1}', line: `PC reports ${side} ${qty ?? ''} with no fill price: check NinjaTrader`.replace(/\s+/g, ' '), pos: { ...pos, nofill: true } };
+    }
     return { state: 'in', icon: '\u{1F7E2}', line: `In a trade: ${pos.side} ${pos.qty ?? ''}`.trim(), pos };
   }
   const wait = String(g.wait || '').trim(), stage = String(g.stage || '').trim();

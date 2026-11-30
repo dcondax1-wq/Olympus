@@ -250,7 +250,10 @@ export function replay(bot, lite, st, nowS) {
   for (const a of arr(isObj(lite) && isObj(lite.at) ? lite.at.a : null)) if (isObj(a) && ids.includes(String(a.id))) {
     for (const r of arr(a.tr)) if (Array.isArray(r) && etParts(num(r[0])).day === today) {
       const side = num(r[2]) < 0 ? 'Short' : 'Long';
-      frames.push({ t: num(r[0]), stage: bot === 'lit' ? 'entry' : 'trade', text: `${etParts(num(r[0])).hm} ET: ${side} ${r[3]} at ${num(r[4])} · stop ${num(r[5])} · target ${num(r[6])}` });
+      const px = (v) => (num(v) === null ? '?' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      frames.push({ t: num(r[0]), stage: bot === 'lit' ? 'entry' : 'trade', text: num(r[4]) === null   // day-appqa: no fill price = say so, never 'Long 3 at null'
+        ? `${etParts(num(r[0])).hm} ET: ${r[3] || ''} MNQ order with no fill price from the PC (hand-placed or hand-closed?): check NinjaTrader`
+        : `${etParts(num(r[0])).hm} ET: ${side} ${r[3]} at ${px(r[4])} · stop ${px(r[5])} · target ${px(r[6])}` });
       if (num(r[1])) frames.push({ t: num(r[1]), stage: 'done', text: `${etParts(num(r[1])).hm} ET: out (${str(r[7], 12).toLowerCase()}) ${usd(r[8], true)}${num(r[9]) !== null ? ` (${num(r[9]) >= 0 ? '+' : ''}${num(r[9]).toFixed(2)}R)` : ''}` });
     }
   }
