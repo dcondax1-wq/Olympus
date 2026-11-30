@@ -414,3 +414,4 @@ data/blitz_paper_kill
 data/blitz_paper_off
 # red team #44 (day-livefp): the live footprint's state + strip (rebuilt on the PC)
 data/livefp/
+data/of_lane_flatten.json

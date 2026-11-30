@@ -59,6 +59,7 @@ from . import of_paper as OP
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ET = ZoneInfo("America/New_York")
 CFG_NAME, STATE_NAME, NT_STATE_NAME, KILL_NAME = "of_lane.json", "of_lane_state.json", "ninjatrader_state_oflane.json", "of_lane_kill"
+FLATTEN_NAME = "of_lane_flatten.json"   # day-oflane-kill: the phone FLATTEN (engine/live.Bot.flatten_now) asks the lane to close today
 AUDIT_NAME = "ninjatrader_oif_oflane.log"           # engine.datapipe._lane_of -> lane "oflane"
 LANE = "oflane"
 ACCOUNT_HOWTO = "Accounts tab > Add Sim account"
@@ -317,6 +318,24 @@ def other_positions(ad) -> list:
 
 
 # ------------------------------------------------------------------------------------------------ guards
+def paused(root: str = ROOT, now=None) -> str | None:
+    """The owner's entry pause (engine/entry_pause: data/entry_pause.json, the same file LIT / ATLAS / BLITZ honour), else None."""
+    try:
+        from . import entry_pause as EP
+        d = EP.load(_p(root, "data", EP.NAME))
+        if d and float(now or time.time()) < float(d["until"]):
+            return f"new entries paused by you until {d.get('label') or 'later'} (resume_entries lifts it)"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def flatten_day(root: str = ROOT) -> str | None:
+    """The trading day the phone FLATTEN was pressed for (data/of_lane_flatten.json), else None."""
+    d = _rj(_p(root, "data", FLATTEN_NAME))
+    return str(d.get("day")) if isinstance(d, dict) and d.get("day") else None
+
+
 def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late: bool = False, self_entry_t=None) -> tuple[list, int, dict]:
     """(reasons not to route, micros, the firm check) for one taken paper row. Pure reads."""
     from . import cme_calendar as CAL, firms, guards, sizing
@@ -333,6 +352,12 @@ def entry_guards(S, cfg, ad, row, now, est, killed, news_events=None, skip_late:
         why.append(bad)
     if killed:
         why.append("kill switch on")
+    root = cfg.get("_root") or ROOT
+    pz = paused(root, now)                     # day-oflane-kill: the owner's PAUSE (phone / Telegram / PC) stops lane entries too
+    if pz:
+        why.append(pz)
+    if flatten_day(root) == day:
+        why.append("flattened by you today (phone FLATTEN): no new lane entry until the next trading day")
     if account_seen(cfg.get("account"), getattr(ad, "folder", None), now=now) is False:
         why.append(f"{cfg.get('account')} must exist in NinjaTrader ({ACCOUNT_HOWTO})")
     if e.weekday() >= 5 or CAL.full_closure(day):
@@ -534,6 +559,17 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
         x = x[x.t_ns <= int(now * 1e9)]
     last_px = _last_px(x)
     _sync_trades(S, ad, now, last_px)
+    fl = _rj(_p(root, "data", FLATTEN_NAME))          # day-oflane-kill: the phone FLATTEN, once per press
+    if isinstance(fl, dict) and fl.get("day") == day and int(fl.get("t") or 0) > int(S.get("flattened_t") or 0):
+        S["flattened_t"] = int(fl.get("t") or 0)
+        if ad.legs or any(t["status"] in ("open", "sending", "fallback") for t in S["trades"]):
+            r = ad.kill(scope="account")
+            _note(S, now, f"phone FLATTEN: lane closed on {cfg['account']} ({'confirmed' if r.get('ok') else r.get('error')}); "
+                          "no new lane entry today")
+            for t in S["trades"]:
+                if t["status"] == "fallback":
+                    t.update(status="refused", why="flattened by you (phone FLATTEN)")
+            _sync_trades(S, ad, now, last_px)
     if killed and (ad.legs or any(t["status"] == "open" for t in S["trades"])) and S.get("killed_day") != day:
         r = ad.kill(scope="account")
         S["killed_day"] = day

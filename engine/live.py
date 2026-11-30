@@ -881,6 +881,14 @@ class LiveBot:
                 extras.append({"id": "rapid2_blitz" if rb.slot == "rapid2" else "rapid_blitz", "ok": bool(r.get("ok")), "error": r.get("error")})
         if getattr(self, "fleet", None) is not None:                       # the fleet's followers (engine/fleet.py)
             extras.extend(self.fleet.flatten_all(reason, sym))
+        try:                                    # day-oflane-kill: the POSEIDON Sim lane (engine/of_lane.py, its own process) closes too:
+            fp = os.path.join(os.path.dirname(self.state_path) or DATA_DIR, "of_lane_flatten.json")   # its runner reads it every 15 s
+            with open(fp + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump({"t": int(self.clock()), "day": trading_day(self.clock()), "reason": str(reason)[:40]}, fh)
+            os.replace(fp + ".tmp", fp)
+            extras.append({"id": "of_lane", "ok": True, "note": "flatten asked (the Sim lane closes within 15 s)"})
+        except Exception as e:  # noqa: BLE001
+            extras.append({"id": "of_lane", "ok": False, "error": f"{e.__class__.__name__}"})
         self._log("risk", f"{reason}: " + ("position closed" if pos else "no open position") +
                   "; the bot keeps running, no new entries until the next trading day")
         self._save_state()
