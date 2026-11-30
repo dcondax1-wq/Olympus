@@ -3900,7 +3900,8 @@ class LiveBot:
             from . import push
             usd = float(tr.get("pnl") or 0) * qty / tr["qty"] if tr.get("qty") else float(tr.get("pnl") or 0)
             self._push_send(push.outcome_payload(self._push_account(), "LONG" if tr.get("dir") == 1 else "SHORT", tr.get("exit_reason"),
-                                                 usd, tr["entry_t"], tr.get("exit_t"), src="pc", R=tr.get("pnl_r"), qty=qty))
+                                                 usd, tr["entry_t"], tr.get("exit_t"), src="pc", R=tr.get("pnl_r"), qty=qty,
+                                                 entry=tr.get("entry"), exit_px=tr.get("exit_price")))   # day-notify2: "25,000 -> 25,150" (words only)
         except Exception as e:
             self._log("warn", f"phone notification failed: {e.__class__.__name__}")
 

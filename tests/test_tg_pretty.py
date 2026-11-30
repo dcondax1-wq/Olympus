@@ -82,19 +82,19 @@ def t_format():
             bad.append((name, s))
     check("all kinds: 1-3 lines, emoji first (one), each line short, the account id masked", not bad, bad)
     s = T.fmt(*events()[0][1:])
-    check("entry: '🟢 Zlarior 50K LONG in · risk $303 · target +$4,557' + size / levels + the reason",
-          s.splitlines()[0].startswith("\U0001F7E2 Zlarior 50K") and "LONG in · risk $303 · target +$4,557" in s
-          and "3 MNQ @ 25,650.00" in s and "swept London low" in s, s)
+    check("entry (day-notify2): '🟢 LONG 3 MNQ @ 25,650 · Zlarior 50K' / '✅ +$4,557 if it wins · 🛑 -$303 if it loses'",
+          s == "\U0001F7E2 LONG 3 MNQ @ 25,650 · Zlarior 50K\n✅ +$4,557 if it wins · \U0001F6D1 -$303 if it loses", s)
     s = T.fmt(*events()[1][1:])
-    check("target: '✅ Target hit +$1,240'", s.startswith("✅ Target hit +$1,240"), s)
+    check("win: '✅ WON +$1,240 · Zlarior 50K'", s.startswith("✅ WON +$1,240 · Zlarior 50K"), s)
     s = T.fmt(*events()[2][1:])
-    check("stop: '🛑 Stopped -$310'", s.startswith("\U0001F6D1 Stopped -$310"), s)
+    check("loss: '🛑 LOST -$310 · ATLAS 25K'", s.startswith("\U0001F6D1 LOST -$310 · ATLAS 25K"), s)
     s = T.fmt(*events()[4][1:])
-    check("setup: '👀 Setup forming LONG: swept London low (4/10)'", s.startswith("\U0001F440 Setup forming LONG: swept London low (4/10)"), s)
+    check("setup: '👀 Possible LONG trade forming (4 of 10 steps)', no jargon", s.startswith("\U0001F440 Possible LONG trade forming (4 of 10 steps)")
+          and "swept" not in s and "CISD" not in s, s)
     s = T.fmt(*events()[6][1:])
     check("no trade today: '⏸️ No trade today: …'", s.startswith("⏸️ No trade today"), s)
     s = T.fmt(*events()[7][1:])
-    check("PC silent: '🚨 PC silent 20 min'", s.startswith("\U0001F6A8 PC silent 20 min"), s)
+    check("PC silent: '🚨 Your PC has not reported for 20 min'", s.startswith("\U0001F6A8 Your PC has not reported for 20 min"), s)
     check("a broken event never raises (the old title, cut)", emoji_first(T.fmt(None, "x", "y")) and emoji_first(T.fmt({"kind": "entry", "qty": "?"})))
 
 
@@ -244,9 +244,9 @@ def t_preview():
     texts = [json.loads(b.decode())["text"] for op, b in sent if op == "sendMessage"]
     check(f"{n} preview messages: the head + {len(T.samples())} styles, each <= 3 lines, emoji first",
           n == len(T.samples()) + 1 and all(emoji_first(t) and len(t.splitlines()) <= 3 for t in texts), texts)
-    want = ("\U0001F7E2", "✅ Target hit", "\U0001F6D1 Stopped", "\U0001F440 Setup forming", "⏸️ No trade today",
-            "\U0001F6A8 PC silent", "\U0001F4CA Day")
-    check("the styles: entry, target, stop, setup, no trade, PC silent, day", all(any(t.startswith(w) for t in texts) for w in want), texts)
+    want = ("\U0001F7E2 LONG", "✅ WON", "\U0001F6D1 LOST", "⚪ EVEN", "\U0001F4CA Today", "⏸️ No trade today",
+            "\U0001F6A8 Your PC", "\U0001F4B0")
+    check("the styles: entry, won, lost, even, today, no trade, PC silent, payout", all(any(t.startswith(w) for t in texts) for w in want), texts)
     check("/preview is in /help", "/preview" in C.HELP)
     ok = C._preview_photo.__doc__ and "Never raises" in C._preview_photo.__doc__
     from engine import alert_bus as AB

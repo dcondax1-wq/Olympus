@@ -71,7 +71,7 @@ class Phone:
             j = json.loads(body)
             self.got.append(("discord", j["content"], j.get("flags") == 4096))
             return 200, json.dumps({"id": str(9000 + self.n)})
-        txt = f"{headers.get('Title', '')}\n{(body or b'').decode('utf-8')}"
+        txt = f"{_dec(headers.get('Title', ''))}\n{(body or b'').decode('utf-8')}"
         self.got.append(("ntfy", txt, str(headers.get("Priority")) in ("low", "min", "1", "2")))
         return 200, json.dumps({"id": f"n{self.n}"})
 
@@ -163,6 +163,15 @@ def chans(got):
     return [g[0] for g in got]
 
 
+def _dec(h) -> str:
+    """day-notify2: ntfy's Title is RFC 2047 UTF-8 when it has an emoji; the phone (ntfy) shows it decoded."""
+    import email.header
+    try:
+        return str(email.header.make_header(email.header.decode_header(str(h or ""))))
+    except Exception:
+        return str(h or "")
+
+
 def expect(b, name, got, words, dual=False, trade=False, both=False, soft=False):
     """The channel order per set-up, once per channel, and the words. both (night-notify 2026-11-22): a critical problem with no
     Telegram / Discord reaches ntfy AND the Olympus app (engine/alert_bus.send_critical), ntfy first; ALERTS_OFF = the old path."""
@@ -196,13 +205,13 @@ def drill(mode):
         t = DAY
         # 1 entry, 3a the report's copy of it
         got = run(b, lambda: P._pc_send(fill(t)))
-        expect(b, "1 trade entry", got, ["Zlarior 50K", "LONG", "21,034.25", "21,012.00", "$178"], dual=True, trade=True)
+        expect(b, "1 trade entry", got, ["Zlarior 50K", "LONG", "21,034.25", "+$450 if it wins", "-$178 if it loses"], trade=True)
         got = run(b, lambda: report_deliver(b, [{"key": f"open:lit:{int(t)}", "title": "Zlarior 50K LONG opened | risk $178",
                                                   "body": "x", "entry_t": t}], t + 900))
         check(f"[{mode}] 3 the 15-minute report's copy of that entry: dropped (never twice)", got == [], chans(got))
         # 2 exit with $, 3b its report copy
         got = run(b, lambda: P._pc_send(outcome(t, 312.0, "TARGET", R=1.6)))
-        expect(b, "2 exit with $", got, ["Zlarior 50K", "+$312", "target"], dual=True, trade=True)
+        expect(b, "2 exit with $", got, ["Zlarior 50K", "WON +$312"], trade=True)
         got = run(b, lambda: report_deliver(b, [{"key": f"close:lit:{int(t)}", "title": "Zlarior 50K closed +$312", "body": "x",
                                                   "entry_t": t}], t + 1800))
         check(f"[{mode}] 3 the report's copy of that exit: dropped", got == [], chans(got))
@@ -249,7 +258,7 @@ def drill(mode):
         expect(b, "9 hedge blocked", got, ["HEDGE BLOCKED", "skipped"], dual=True, both=True)
         # 10 price-limit block (a funded account flattened by MFFU's 2% rule)
         got = run(b, lambda: P._pc_send(outcome(t + 7200, -64.0, "PRICE LIMIT", R=-0.3, key_sfx="pl")))
-        expect(b, "10 price-limit block", got, ["-$64", "price-limit"], dual=True, trade=True)
+        expect(b, "10 price-limit block", got, ["LOST -$64", "price-limit"], trade=True)
         # 11 keep-alive: placed, failed, closed (the close = its trade alert + its own line: ONE alert, not two)
         ka = {"key": f"ka:entry:lit:{int(t)}", "code": "keepalive", "soft": True, "tags": "repeat", "bot": "lit",
               "title": "Keep-alive on Zlarior 50K: BUY 1 MNQ @ 21,040.00",
@@ -270,8 +279,8 @@ def drill(mode):
         got = run(b, lambda: (P._pc_send(ko), N.instant_problem(kr, now=t + 400)))
         cs = chans(got)
         if mode == "telegram":
-            check("[telegram] 11 keep-alive closed: ONE alert (its trade exit), never a second Telegram line",
-                  cs.count("telegram") == 1 and len(cs) == 2 and len(set(cs)) == 2, cs)
+            check("[telegram] 11 keep-alive closed: ONE alert (its trade exit on Telegram), nothing else (day-notify2: one event, one message)",
+                  cs == ["telegram"], cs)
         else:
             check(f"[{mode}] 11 keep-alive closed: the old path (app + ntfy exit + its ntfy line), as before",
                   "telegram" not in cs and "app" in cs and "ntfy" in cs, cs)

@@ -515,6 +515,15 @@ def send_discord(c: dict, title: str, body: str, silent: bool) -> tuple:
     return None, f"Discord answered {st or 'nothing'} {str(txt or '')[:80]}".strip()
 
 
+def _hdr(title) -> str:
+    """ntfy's Title header: ASCII as it is, else RFC 2047 UTF-8 (day-notify2: the emoji reaches the phone, never a '?')."""
+    try:
+        from . import msg_style
+        return msg_style.header(title)
+    except Exception:
+        return str(title or "").encode("ascii", "replace").decode("ascii")
+
+
 def send_ntfy(title: str, body: str, silent: bool, tags: str = "") -> tuple:
     try:
         from . import notify as N
@@ -523,7 +532,7 @@ def send_ntfy(title: str, body: str, silent: bool, tags: str = "") -> tuple:
         nc = {}
     if not nc.get("topic"):
         return None, "no private ntfy topic"
-    h = {"Content-Type": "text/plain; charset=utf-8", "Title": title.encode("ascii", "replace").decode("ascii"),
+    h = {"Content-Type": "text/plain; charset=utf-8", "Title": _hdr(title),
          "Priority": "low" if silent else "high"}
     if tags:
         h["Tags"] = tags
@@ -577,9 +586,29 @@ def _pretty_on() -> bool:
     return str(os.environ.get(PRETTY_OFF, "1")).strip() != "0"
 
 
+STRONG = ("telegram", "discord")      # a real read-receipt channel (a message id), not "a server took it"
+
+
+def one_message(s: dict | None = None) -> bool:
+    """day-notify2 (owner: one event = one message): an entry / exit that Telegram / Discord delivered is NOT also copied to ntfy /
+    the app. notify_settings.json "one_message": false = the old two-channel copy. Emergencies ("dual") always go twice."""
+    try:
+        from . import notify as N
+        return (s or N.settings()).get("one_message", True) is not False
+    except Exception:
+        return True
+
+
 def tg_text(ev: dict, title: str, body: str) -> str:
-    """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble."""
+    """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble.
+    day-notify2: deliver() already made the 2 lines (engine/msg_style) -> sent as they are."""
     if _pretty_on():
+        try:
+            from . import msg_style
+            if str(title or "").startswith(msg_style.EMOJIS):
+                return f"{title}\n{body}" if body else str(title)
+        except Exception:
+            pass
         try:
             from . import tg_pretty
             return tg_pretty.fmt(ev, title, body)
@@ -725,9 +754,16 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
         ev = dict(_d(ev))                                  # this delivery's own copy (the chart thread's "started" flag stays here)
         cfg = cfg if cfg is not None else config()
         title, body = text(ev)
+        if _pretty_on() and ev.get("kind") != "test":
+            try:                                           # day-notify2: ONE style, 2 lines, every channel (engine/msg_style)
+                from . import msg_style
+                title, body = msg_style.lines(ev, title, body)
+            except Exception:
+                pass
         silent = is_silent(ev, now=now, s=s)
         order = list(ev.get("only") or channels(cfg))
         dual = ev.get("kind") in DUAL or bool(ev.get("dual"))
+        one = _pretty_on() and ev.get("kind") in ("entry", "exit") and not ev.get("dual") and one_message()
         need = int(_f(ev.get("need")) or (2 if dual else 1))
         need = min(need, len(order)) or 1
         dual = dual or need > 1
@@ -749,6 +785,8 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                 if rid:
                     res["receipts"][ch] = rid
                     res["failed"].pop(ch, None)
+                    if one and ch in STRONG:
+                        need = len(res["receipts"])        # day-notify2: Telegram / Discord gave a real receipt: one event = one message
                 else:
                     res["failed"][ch] = why
             if len(res["receipts"]) >= need:

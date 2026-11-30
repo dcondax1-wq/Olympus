@@ -35,6 +35,7 @@ def main():
     sent = []
     tmp = tempfile.mkdtemp()
     sp = SP.SetupProgress(send=lambda ev: (sent.append(ev), "sent")[1], state_path=os.path.join(tmp, "sp.json"))
+    SP.enabled = lambda env=None: True                 # day-notify2: OFF by default now; these checks are the owner's "on" behaviour
     SP.atlas_keys = lambda bot: ["ema"]
     SP._open_hours = lambda now: True
     t0 = ts(2026, 11, 25, 9, 40)

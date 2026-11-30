@@ -269,7 +269,11 @@ def reporter():
         hb2["account_c"]["day_pnl"] = -430.0
         b.hb(hb2)
         h = FakeHTTP()
-        b.run(h, now + 4800)                   # 16:20 ET
+        os.environ["LE_TG_PRETTY"] = "0"       # day-notify2: these checks read the producer's own words (styling: tests/test_msg_style)
+        try:
+            b.run(h, now + 4800)               # 16:20 ET
+        finally:
+            os.environ.pop("LE_TG_PRETTY", None)
         titles = [c["h"].get("Title", "") for c in h.posts(cfg["topic"])]
         bodies = {c["h"].get("Title", ""): c["body"] for c in h.posts(cfg["topic"])}
         check("reporter at 16:20 ET: BLITZ 58% drawdown, its daily loss near ($430 of $600) and the day summary, from the real board",

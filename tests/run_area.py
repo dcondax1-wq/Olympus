@@ -615,5 +615,7 @@ AREAS["money"].append("nq_now"); AREAS["nq"].append("nq_now")   # day-widget 202
 AREAS["nq"].append("nq_brainview")   # day-brains 2026-11-27: the strategy brains (nq/brainviewcore.js, brainview.js, brains.html)
 AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray ext block "bx" (engine/brain_xray.py)
 
+AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
+
 if __name__ == "__main__":
     sys.exit(main())

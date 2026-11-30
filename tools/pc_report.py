@@ -192,6 +192,15 @@ def et_text(t) -> str:
         return dt.datetime.fromtimestamp(v, dt.timezone.utc).strftime("%a %H:%M UTC")
 
 
+def _title_header(s) -> str:
+    """day-notify2: the ntfy Title with its emoji (RFC 2047 UTF-8, ntfy decodes it); plain ASCII titles stay as they are."""
+    try:
+        from engine import msg_style
+        return msg_style.header(str(s or "")[:120])
+    except Exception:  # noqa: BLE001
+        return ascii_only(s)
+
+
 def ascii_only(s) -> str:
     """HTTP header values (the ntfy Title) must be plain ASCII."""
     return str(s or "").encode("ascii", "replace").decode("ascii").replace("?", "-")[:120]
@@ -343,7 +352,7 @@ def ntfy_post(base, topic, body, title=None, priority=None, tags=None, http=None
         return False, "no topic"
     h = {"Content-Type": "text/plain; charset=utf-8"}
     if title:
-        h["Title"] = ascii_only(title)
+        h["Title"] = _title_header(title)
     if priority:
         h["Priority"] = str(priority)
     if tags:
@@ -2355,7 +2364,15 @@ def _alert_app(m: dict, app_push, rec: dict, t) -> bool:
 
 def _alert_ntfy(m: dict, cfg: dict, rec: dict, t, http=None) -> bool:
     """One report alert to the private ntfy topic (run_once): True = ntfy took it; a refusal goes to rec["errors"]."""
-    ok, why = ntfy_post(cfg["ntfy"], cfg["topic"], m["body"], title=m["title"], priority=m.get("priority"), tags=m.get("tags"), http=http)
+    title, body = m["title"], m["body"]
+    try:                                              # day-notify2: the one 2-line style (engine/msg_style; LE_TG_PRETTY=0 = old words)
+        if str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":
+            from engine import msg_style
+            title, body = msg_style.lines({"kind": "report", "key": str(m.get("key") or ""), "notify_type": m.get("kind"),
+                                           "card": m.get("card")}, title, body)
+    except Exception:  # noqa: BLE001
+        pass
+    ok, why = ntfy_post(cfg["ntfy"], cfg["topic"], body, title=title, priority=m.get("priority"), tags=m.get("tags"), http=http)
     if ok:
         rec["alerts_last"] = {"t": t, "title": m["title"]}
     else:

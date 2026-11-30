@@ -1214,9 +1214,18 @@ def app_payload(p: dict, now=None) -> dict:
         elif str(q.get("url") or "").startswith("#/"):      # the old app's routes (#/activity, #/today ...): Olympus's Board
             q["url"] = "#board"
         q["key"] = notify.mask_ids(q.get("key"))           # an extra account's key can end in its id: only the last 4 travel
+        if style_on():
+            from . import msg_style                          # day-notify2: the one 2-line style (the same words as Telegram / ntfy)
+            q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key")))
+            q["key"] = notify.mask_ids(q.get("key"))
     except Exception:
         pass
     return q
+
+
+def style_on() -> bool:
+    """day-notify2: the one message style on every channel (engine/msg_style). LE_TG_PRETTY=0 = every channel's old words."""
+    return str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0"
 
 
 def report_payload(m: dict) -> dict:
@@ -1241,8 +1250,17 @@ def report_payload(m: dict) -> dict:
         wkey = _n.mask_ids(key)
     except Exception:
         wkey = re.sub(r"\d{5,}", "", key)
-    return {"kind": "report", "key": f"rep:{wkey}", "t": int((m or {}).get("t") or time.time()), "title": str(m.get("title") or "Olympus")[:120],
-            "body": str(m.get("body") or "")[:600], "tag": tag, "url": url, "silent": (m or {}).get("priority") in ("low", "min")}
+    out = {"kind": "report", "key": f"rep:{wkey}", "t": int((m or {}).get("t") or time.time()), "title": str(m.get("title") or "Olympus")[:120],
+           "body": str(m.get("body") or "")[:600], "tag": tag, "url": url, "silent": (m or {}).get("priority") in ("low", "min")}
+    if style_on() and not str(out["title"]).startswith(("TEST", "Test")):
+        try:                                                 # day-notify2: the one 2-line style
+            from . import msg_style
+            a, b = msg_style.lines({"kind": "report", "key": key, "notify_type": kind, "card": (m or {}).get("card")},
+                                   out["title"], out["body"])
+            out.update(title=a, body=b, styled=True)
+        except Exception:
+            pass
+    return out
 
 
 def app_send(payload: dict, cfg=None, sender=None, path: str | None = None) -> dict:
