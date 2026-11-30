@@ -365,6 +365,7 @@ export function build(input) {
     acct: t.acct, name: nameOf(t.acct, lite, cards), side: t.dir === -1 ? 'SHORT' : 'LONG', qty: t.qty, entry: t.entry, exit: t.exit ?? null, usd: t.usd, r: t.r,
     why: t.why, open: !!t.open, at: et(t.t) ? et(t.t).hm : '', xAt: t.xt && et(t.xt) ? et(t.xt).hm : '', member: t.member || '',
     t: t.t, xt: t.xt ?? null, key: `${t.acct}|${t.t}`,
+    nofill: !!t.open && num(t.entry) === null,   // day-appqa: an open row with no fill price (e.g. a hand-placed order): no side / OPEN claimed
   })).filter((t) => !HIDDEN.includes(t.acct));
   const P = periods(lite, cards, nowS, list);
   const inTrade = new Set(open ? open.accounts.map((a) => a.id) : []);

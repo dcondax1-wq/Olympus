@@ -563,7 +563,9 @@ export function hero(accts, goalList, bots, home, nowS, demo) {
       roomFrac: a.roomFrac, frac: g.has ? g.frac : null, goalBig: g.big, goalUnit: g.unit, goalKind: g.kind, goalLine: g.line,
       open: a.open ? { side: a.open.side, now: num(a.open.now) } : null };
   });
+  const opens = acc.filter((a) => a.open && a.open.now !== null), openUsd = opens.length ? opens.reduce((x, a) => x + a.open.now, 0) : null;   // day-appqa: open trades' $ now
   return {
+    openUsd, openN: opens.length,
     today, todayText: today === null ? '-' : money(today, true), tone: today === null ? 'none' : today > 0.5 ? 'up' : today < -0.5 ? 'down' : 'flat',
     ageText: demo ? 'example numbers (DEMO)' : age === null ? 'no PC report on this page yet' : updated(age), level, ageS: age === null ? null : num(age), nowS: num(nowS), demo: !!demo,
     nAcc: withNum.length, /* QA N4: an open window says so */ phase: { id: ph.id, label: ph.id === 'london' ? 'London open now' : ph.id === 'nyam' && ph.mod < 570 ? 'New York pre-open' : ph.label, who: ph.who }, next: nx, nextText: nx.label ? (nx.inS !== null ? `${nx.label} in ${mins(nx.inS)}` : nx.label) : '',
@@ -601,8 +603,8 @@ function drawHero(box, H) {
   const set = (id, t, cls) => { const e = q(id); if (e) { e.textContent = t; if (cls !== undefined) e.className = cls; } };
   set('today', H.today === null ? 'No report yet' : H.todayText, 'hx-big ag-num ' + H.tone + (H.today === null ? ' none' : ''));
   countUp(q('today'), H.today, box);
-  set('todayK', H.nAcc ? `TODAY · ${H.nAcc} account${H.nAcc === 1 ? '' : 's'}` : 'TODAY');
-  set('age', H.ageText, 'hx-age lv-' + H.level);
+  set('todayK', (H.openUsd !== null && H.openUsd !== undefined ? 'TODAY, CLOSED' : 'TODAY') + (H.nAcc ? ` · ${H.nAcc} account${H.nAcc === 1 ? '' : 's'}` : ''));
+  set('age', (H.openUsd !== null && H.openUsd !== undefined ? `${money(H.openUsd, true)} open now (${H.openN} trade${H.openN === 1 ? '' : 's'}) · ` : '') + H.ageText, 'hx-age lv-' + H.level);   // day-appqa: "$0" with +$672 open read as nothing happening
   set('phase', H.phase.label); set('who', H.phase.who || ''); set('next', H.nextText ? 'Next: ' + H.nextText : '');
   set('honest', H.honest); const hn = q('honestw'); if (hn) hn.hidden = !H.honest;
   box.dataset.tone = H.tone; box.dataset.level = H.level;
@@ -615,8 +617,10 @@ function drawHero(box, H) {
       if (!a.has) {                            // no numbers: one quiet line instead of a card of dashes
         const top = el('div', 'hx-acc-top'), d = el('i', 'dk-dot ' + a.dot); d.title = DOT[a.dot] || '';
         top.appendChild(d); top.appendChild(el('b', 'hx-acc-nm', a.name)); top.appendChild(el('span', 'hx-acc-st', a.stage));
-        t.appendChild(top); t.appendChild(el('span', 'hx-acc-age', a.ageText)); t.dataset.key = a.key;
-        t.setAttribute('aria-label', `${a.name}: no PC numbers yet`); ab.appendChild(t); continue;
+        t.appendChild(top);
+        if (a.open) t.appendChild(el('span', 'hx-open', `${a.open.side} ${a.open.qty || ''} open${a.open.now !== null ? ' ' + money(a.open.now, true) : ''}`));   // day-appqa: in a trade, even without a balance from the PC
+        t.appendChild(el('span', 'hx-acc-age', a.open ? 'balance not in the PC report yet' : a.ageText)); t.dataset.key = a.key;
+        t.setAttribute('aria-label', `${a.name}: ${a.open ? `${a.open.side} open, ` : ''}no PC numbers yet`); ab.appendChild(t); continue;
       }
       t.dataset.key = a.key; t.tabIndex = 0;
       t.setAttribute('aria-label', `${a.name}: ${a.has ? `${a.goalBig} ${a.goalUnit}, ${money(a.room)} room left, today ${money(a.today, true)}` : 'no PC numbers yet'}; ${a.ageText}`);

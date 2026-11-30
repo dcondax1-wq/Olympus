@@ -303,7 +303,20 @@ function chartOf(post) {
     return { opens: Array.isArray(post.open) ? post.open : [], last, t: +post.t || (b.length ? b[b.length - 1][0] + 300 : null) };
   } catch (_) { return null; }
 }
-function deskChart() { if (S.demo) return S.fixture && S.fixture.chart ? chartOf(demoHome({ home: S.fixture.chart }, Date.now(), S.silent)) : null; const C2 = window.NQCHART; return C2 && C2.S ? chartOf(C2.S.post) : null; }
+// day-appqa: an open trade the status post lists with its prices (lite.at) but the chart post does not (25K #2 on 11-30) joins the opens
+const AT_KEY = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid' };
+function withAtOpens(c) {
+  const at = S.lite && S.lite.at && Array.isArray(S.lite.at.a) ? S.lite.at.a : [];
+  if (!c || !at.length) return c;
+  const opens = c.opens.slice();
+  for (const a of at) {
+    const k = a && AT_KEY[a.id]; if (!k || opens.some((o) => o && o.k === k && o.e != null)) continue;
+    const r = (Array.isArray(a.tr) ? a.tr : []).find((x) => Array.isArray(x) && x[1] == null && typeof x[4] === 'number');
+    if (r) opens.push({ k, s: r[2] === -1 ? -1 : 1, q: r[3] || 1, t: r[0], e: r[4], sl: r[5], tp: r[6] });
+  }
+  return { ...c, opens };
+}
+function deskChart() { if (S.demo) return S.fixture && S.fixture.chart ? chartOf(demoHome({ home: S.fixture.chart }, Date.now(), S.silent)) : null; const C2 = window.NQCHART; return C2 && C2.S ? withAtOpens(chartOf(C2.S.post)) : null; }
 // Chronos: the past days list needs ../odeon/trades.json (~0.5 MB): fetched once, only when its card is about to show (no layout jump: the card keeps its height)
 function watchPast() {
   if (S.pastWatch) return; S.pastWatch = true;

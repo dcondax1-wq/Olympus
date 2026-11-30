@@ -191,6 +191,12 @@ function drawToday(M) {
   if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Waiting for the PC\'s report.'));
   for (const t of M.today) {
     const li = el('li'); li.dataset.open = t.open ? '1' : '0';
+    if (t.nofill) {   // day-appqa: the PC lists an order with no fill price (a hand-placed one?): say so, claim no side
+      li.appendChild(el('span', 'a', `${t.qty || ''} MNQ · ${t.name}`));
+      const u = el('span', 'u warn', 'CHECK'); u.appendChild(el('small', null, 'no fill price')); li.appendChild(u);
+      li.appendChild(el('span', 'm', `${t.at} ET: the PC lists an order here with no fill price (a hand-placed or hand-closed order?). Check NinjaTrader.`));
+      ol.appendChild(li); continue;
+    }
     li.appendChild(el('span', 'a', `${t.side} ${t.qty || ''} · ${t.name}${t.member ? ' · ' + t.member : ''}`));
     const u = el('span', 'u ' + (t.open ? 'warn' : signCls(t.usd)), t.open ? 'OPEN' : L.usd(t.usd, true)); u.appendChild(el('small', null, t.open ? 'see above' : L.rTxt(t.r))); li.appendChild(u);
     li.appendChild(el('span', 'm', `${t.at} ET in at ${L.pxTxt(t.entry)}${t.open ? '' : ` · out ${t.xAt ? t.xAt + ' ET' : ''}${t.exit !== null ? ' at ' + L.pxTxt(t.exit) : ''}${t.why ? ' · ' + t.why.toLowerCase() : ''}`}`));
