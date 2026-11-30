@@ -862,7 +862,7 @@ TOPICS = [   # (topic, window seconds, key / title words)
     ("ready", 3 * 3600, ("guard:ready", "guard:notready", "ready:ok", "ready:no", "guard:arm:", "not ready")),
     ("roll", 6 * 3600, ("guard:roll", "roll:", "ops:roll", "contract roll")),
     ("payout", 12 * 3600, ("payout:", "payout5:", "fleet:payout", "payout ready")),
-    ("passed", 12 * 3600, ("life:passed", "fleet:passed", "eval:passed", "profit target reached", " passed")),
+    ("passed", 12 * 3600, ("life:passed", "fleet:passed", "eval:passed", "profit target reached", "eval passed", "passed the eval")),
 ]
 BACK_WORDS = ("back:", ":back:", "hang:back", "crit_clear", "back to normal", "resolved", "answers again", "is back")
 
@@ -879,10 +879,14 @@ def topic_of(ev: dict) -> tuple:
         back = any(w in words for w in BACK_WORDS)
         title = str(ev.get("title") or "")
         who = title.split(":", 1)[0].strip().lower() if ":" in title and len(title.split(":", 1)[0]) <= 40 else ""
+        # red team #51: EVERY topic is per account (a second account's no-stop / not-armed / hedge is its own message, never a
+        # "repeat"): the title's "<who>:" prefix, else the key's last part when it names one (cond:no_stop:atlas -> "atlas")
+        tail = key.rsplit(":", 1)[-1] if ":" in key else ""
+        acct = who or (tail if tail and not tail.replace("-", "").replace(".", "").isdigit() and len(tail) <= 24 else "")
         for name, win, needles in TOPICS:
             if any(n in words for n in needles):
-                if name in ("room", "payout", "passed", "missed") and who:
-                    name = f"{name}|{who}"                # per account: a second account's low room is its own message
+                if acct:
+                    name = f"{name}|{acct}"
                 return name, win, back
         return None, 0, back
     except Exception:

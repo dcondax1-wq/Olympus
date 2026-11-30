@@ -40,7 +40,9 @@ JARGON = [
 ]
 JARGON_RX = [(re.compile(a, re.I), b) for a, b in JARGON]
 R_RX = re.compile(r"\s*\(?[+\-−]?\d+(?:\.\d+)?\s?R\b\)?(?:\s*multiple)?")         # "+1.6R", "(-1.0R)", "5.5R": the owner reads $
-ID_RX = re.compile(r"[\w-]*\d{5,}[\w-]*")                                      # account numbers / firm ids (any 5+ digit run)
+# account numbers / firm ids: letters + a 5+ digit run (MFFUEVBLDR1234567, FFN12345678) or a bare 7+ digit number. red team #51:
+# was any 5+ digit run, which also ate prices and $ ("Stop at 25630.25" -> "Stop at.25", "$10000" -> "$")
+ID_RX = re.compile(r"(?<![$\d.,])(?:[A-Za-z][\w-]*\d{5,}[\w-]*|\d{7,})(?![\d.,])")
 KEY_RX = re.compile(r"\b(?:cond|guard|fill|out|crit|back|auto|rep|ka|setup):[\w:.-]+")  # internal keys / codes
 ACTION_RX = re.compile(r"\b(place|press|request|run|wait|check|open|type|restart|start bot|stop bot|trade by|call|log in|tap|"
                        r"reply|send|do not|don't|double-click|click|install|buy|turn on|turn off|switch|connect|plug|"

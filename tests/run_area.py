@@ -616,6 +616,7 @@ AREAS["nq"].append("nq_brainview")   # day-brains 2026-11-27: the strategy brain
 AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray ext block "bx" (engine/brain_xray.py)
 
 AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
+AREAS["pc"].append("notify2_rt")    # red team #51: per-account topic gate, no "flat time passed" = passed, prices kept
 
 if __name__ == "__main__":
     sys.exit(main())
