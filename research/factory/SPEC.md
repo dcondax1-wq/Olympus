@@ -59,6 +59,9 @@ Rules the factory enforces (a broken rule = the spec gets verdict NO with the re
   same dir / stop / target. Use only bars `<= i` to decide.
 - Stop on the wrong side of the entry = trade skipped (counted). One position at a time per spec; entries while in a trade are skipped.
 - Same-bar stop + target touch = the STOP is taken (pessimistic).
+- Guards like `if len(bars) < N: return []` must not hide a signal that a cut day would still need: the check cuts the day at
+  every signal (the example `vwap_fade` tripped this with `< 8` where its first signal bar needs only 7).
+- Speed: the whole 2021-26 run of one spec takes ~1 s for a numpy spec; keep `signals()` vectorised or a short loop.
 
 ## 2. What the factory does (no knobs: same for every spec)
 - **Data:** futures only (`data/<SYM>_<tf>.csv`: TradingView NQ1!/ES1! exports, NinjaTrader bars). No Yahoo, no CFD.
@@ -73,7 +76,8 @@ Rules the factory enforces (a broken rule = the spec gets verdict NO with the re
 - **Placebo:** 500 runs that keep every trade's time, stop distance and target distance but flip the direction at random;
   p = share of placebo runs with net $ >= the real net on CHECK + REF (the hold-out). Holm across every spec in the batch.
 - **Portfolio:** correlation of the spec's daily $ with LIT, ATLAS and BLITZ daily $ (stored backtest books, fixed $ risk) on each
-  split, and whether LIT+ATLAS+spec has a better daily Sharpe and not a worse max DD than LIT+ATLAS ("adds").
+  split, and whether LIT+ATLAS+spec has a better daily Sharpe AND a better net / max DD than LIT+ATLAS on Jul-Nov and 2021-25
+  ("adds"). The books cache (`research/factory/_books.json`, rebuild `python tools/factory/books.py`, needs numba) ends 2026-10-16.
 
 ## 3. Verdict card (`research/factory/<name>/CARD.md` + `card.json` + `trades.csv`)
 - **PASS** = PICK net > 0 and PF >= 1.2, CHECK net > 0 and PF >= 1.1, REF net > 0 and PF >= 1.05 (if REF has bars),
@@ -98,4 +102,5 @@ def signals(day_bars, context, params):
     i = rth[0]
     return [{"i": int(i), "dir": 1, "stop": day_bars["l"][i] - 0.25, "target": None}]
 ```
-Tests for the factory: `python -m pytest tests/test_factory.py -q` (or `python tests/test_factory.py`).
+Tests for the factory: `python -X utf8 -m tests.test_factory` (or `python tests/run_area.py factory`).
+Example batch result: `research/factory/_batch/example.md` (ORB and VWAP fade: both NO, matching the earlier lane-A / idea-mill rejections).
