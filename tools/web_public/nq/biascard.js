@@ -23,7 +23,7 @@
       var s = /^(LONG|SHORT|NEUTRAL)$/.test(r.says) ? r.says : 'NEUTRAL';
       return '<li class="bm-chip"><i aria-hidden="true">' + (EMO[r.name] || '🔎') + '</i><div><b>' + esc(r.name) + '</b><br>' + esc(r.why || '') + '</div><em data-s="' + s + '">' + s + '</em></li>'; }).join('') + '</ul>';
     var w = d.draw;
-    if (w && isFinite(Number(w.level))) h += '<p class="bm-draw">🎯 Nearest liquidity: <b>' + esc(w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US') + '</b>, ' + num(w.pts, 0) + ' pts ' + esc(w.side) + ' the last price.</p>';
+    if (w && isFinite(Number(w.level))) h += '<p class="bm-draw">🎯 Nearest liquidity: <b>' + esc(w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US') + '</b>, ' + num(w.pts, 0) + ' pts ' + esc(w.side) + ' the ' + (d && d.data_through ? 'close of ' + esc(d.data_through) + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.</p>';   // day-appqa: it is not the live price
     var t = d.track && d.track.last20;
     if (t && num(t.n, 0) > 0) h += '<p class="bm-track">Last ' + num(t.days, 20) + ' days: <b>' + num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right</b> (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).</p>';
     else h += '<p class="bm-track">Record: no calls to score yet.</p>';

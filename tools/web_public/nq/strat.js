@@ -3,6 +3,10 @@
 // tagged), equity live vs backtest by account, the numbers by period, and the Brain (brainview.js, loaded when its card nears the screen).
 // The live chart is nqchart.js (window.NQ_STRAT filters it). Read only; text only via textContent; SVG drawn with createElementNS.
 import { emoji, nextTrigger } from './lcmodel.js?v=1';
+// day-appqa: the lanes were due Mon 2026-11-30; from that day "Starts Monday" reads wrong: say the PC has not reported it
+const LANE_DUE = '2026-11-30';
+const laneDue = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) >= LANE_DUE; } catch (_) { return false; } };
+const startsW = (cap) => (laneDue() ? (cap ? 'Not reported yet' : 'not reported yet') : (cap ? 'Starts Monday' : 'starts Monday'));
 
 const S = { s: window.NQ_STRAT || 'lit', d: null, lite: null, of: null, src: 'all', span: '2026', eq: '2026', stat: 0, sel: -1, rows: [], brain: null };
 const NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'POSEIDON' };
@@ -90,7 +94,7 @@ function signals() {
   } else {
     const p = (S.d && S.d.data_to && S.d.data_to.paper_summary) || null;
     sigRow(list, '', '🙈', 'BLITZ', 'BLITZ is hidden on the dashboards by your rule and runs on PAPER on the PC only: its live signals are not in the public feed, so none are shown here.');
-    if (p) sigRow(list, '', '📄', 'Paper', `Backtest replay since Oct 19 (not the real paper lane, which starts Monday): ${p.n} trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (about ${moneyS(p.usd_150)} at $150 a trade). Replayed on the PC's bars.`);
+    if (p) sigRow(list, '', '📄', 'Paper', `Backtest replay since Oct 19 (not the real paper lane): ${p.n} trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (about ${moneyS(p.usd_150)} at $150 a trade). Replayed on the PC's bars.`);
     n = 0; word = 'paper · hidden';
   }
   $('sigChip').textContent = word;
@@ -174,7 +178,7 @@ function today() {
     tile('Next trigger', mine ? `${mine.side ? mine.side + ': ' : ''}${mine.text}` : 'Nothing armed to fire', 'wide');
   } else if (S.s === 'poseidon') {
     const o = L.ofl && typeof L.ofl === 'object' ? L.ofl : null;
-    tile('Practice lane', o ? `${o.on ? 'ON' : 'OFF'} · ${o.account || 'Sim'}` : 'Starts Monday', o && o.on ? 'ok' : 'warn');
+    tile('Practice lane', o ? `${o.on ? 'ON' : 'OFF'} · ${o.account || 'Sim'}` : startsW(true), o && o.on ? 'ok' : 'warn');
     tile('Today', o ? `${o.used || 0} of ${o.cap || 1} trade${(o.cap || 1) === 1 ? '' : 's'} used` : 'No practice trade yet');
     const usd = o && Array.isArray(o.trades) ? o.trades.reduce((x, t) => x + (num(t.pnl) || 0), 0) : 0;
     tile('Practice $ today', o ? `${moneyS(usd)} (simulation)` : '-', usd > 0 ? 'pos' : usd < 0 ? 'neg' : '');
@@ -189,7 +193,7 @@ function blitzState(L) {
   const p4 = Array.isArray(L.p4) ? L.p4[2] : null;
   const state = pl ? pl[1] : p4;
   if (state === 'paper' || state === 'run') return { on: true, word: 'ON (paper)', line: pl && pl[2] ? String(pl[2]) : 'Running on paper' };
-  return { on: false, word: state === 'off' ? 'Off' : 'Starts Monday', line: pl && pl[2] ? String(pl[2]) : 'Its paper lane reports here once the PC sends it.' };
+  return { on: false, word: state === 'off' ? 'Off' : startsW(true), line: pl && pl[2] ? String(pl[2]) : 'Its paper lane reports here once the PC sends it.' };
 }
 function practice() {
   const card = $('pracCard'); if (!card) return;
@@ -197,7 +201,7 @@ function practice() {
   card.hidden = false;
   const list = $('pracList'); clear(list);
   const L = S.lite || {};
-  let word = 'starts Monday';
+  let word = startsW(false);
   if (S.s === 'poseidon') {
     const o = L.ofl && typeof L.ofl === 'object' ? L.ofl : null;
     if (o) {
@@ -214,11 +218,11 @@ function practice() {
       sigRow(list, '', '📒', 'Last day', String(lane.line || `${lane.day || 'the last recorded day'}: ${rows.length} practice trade${rows.length === 1 ? '' : 's'}`).slice(0, 220));
       for (const r of rows.slice(-6)) sigRow(list, String(r.t || '').slice(0, 5), num(r.R) != null && r.R > 0 ? '💰' : '🛑', String(r.dir || r.side || '').toUpperCase() || 'Trade', `${num(r.R) != null ? rr(r.R) : ''} ${r.why || r.status || ''}`.trim());
     }
-    if (!o && !(lane && typeof lane === 'object')) sigRow(list, '', '🗓️', 'POSEIDON', 'The practice lane starts Monday on a Sim account (1 trade a day, simulation money). Its trades show here from the first one; nothing is made up before.');
+    if (!o && !(lane && typeof lane === 'object')) sigRow(list, '', '🗓️', 'POSEIDON', laneDue() ? 'The practice lane was due to start Mon Nov 30 on a Sim account (1 trade a day, simulation money); the PC has not reported it yet. Its trades show here from the first one; nothing is made up before.' : 'The practice lane starts Monday on a Sim account (1 trade a day, simulation money). Its trades show here from the first one; nothing is made up before.');
   } else {
     const st = blitzState(L);
-    word = st.on ? 'paper · on' : 'starts Monday';
-    sigRow(list, '', st.on ? '📄' : '🗓️', 'BLITZ', st.on ? `Paper lane on: ${st.line}.` : 'BLITZ\'s paper lane starts Monday on the PC (paper only, hidden on the dashboards). Its day shows here once the PC sends it.');
+    word = st.on ? 'paper · on' : startsW(false);
+    sigRow(list, '', st.on ? '📄' : '🗓️', 'BLITZ', st.on ? `Paper lane on: ${st.line}.` : laneDue() ? 'BLITZ\'s paper lane was due to start Mon Nov 30 on the PC (paper only, hidden on the dashboards); the PC has not reported it yet.' : 'BLITZ\'s paper lane starts Monday on the PC (paper only, hidden on the dashboards). Its day shows here once the PC sends it.');
     const p = (S.d && S.d.data_to && S.d.data_to.paper_summary) || null;
     if (p) sigRow(list, '', '📊', 'So far', `Paper since Oct 19: ${p.n} trades, ${p.win_pct}% won, ${p.sum_r > 0 ? '+' : ''}${p.sum_r}R (replayed on the PC's bars).`);
   }
