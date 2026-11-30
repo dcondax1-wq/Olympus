@@ -263,14 +263,15 @@ def t_dups(tmp):
     P.pc_app_ok = lambda p: True
     try:
         P._bus_one = lambda: True
-        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key="crit:kill:1"))
+        u = int(time.time() * 1000)
+        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key=f"crit:kill:{u}"))
         a1 = (len(app), list(asked))
         P._bus_one = lambda: False
-        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key="crit:kill:2"))
+        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key=f"crit:kill:{u + 1}"))
     finally:
         P.app_send, P._crit_ntfy, P._bus_one, P.pc_app_ok = keep2
     check("a critical with Telegram set up: ONE copy (Telegram via its crit: alarm), no app copy / repeats; without Telegram: app + ntfy as before",
-          a1 == (0, ["crit:kill:1"]) and len(app) == 1 and asked == ["crit:kill:1", "crit:kill:2"], (a1, len(app), asked))
+          a1 == (0, [f"crit:kill:{u}"]) and len(app) == 1 and asked == [f"crit:kill:{u}", f"crit:kill:{u + 1}"], (a1, len(app), asked))
 
 
 def main():

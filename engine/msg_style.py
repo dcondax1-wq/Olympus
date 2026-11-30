@@ -43,7 +43,9 @@ R_RX = re.compile(r"\s*\(?[+\-−]?\d+(?:\.\d+)?\s?R\b\)?(?:\s*multiple)?")     
 ID_RX = re.compile(r"[\w-]*\d{5,}[\w-]*")                                      # account numbers / firm ids (any 5+ digit run)
 KEY_RX = re.compile(r"\b(?:cond|guard|fill|out|crit|back|auto|rep|ka|setup):[\w:.-]+")  # internal keys / codes
 ACTION_RX = re.compile(r"\b(place|press|request|run|wait|check|open|type|restart|start bot|stop bot|trade by|call|log in|tap|"
-                       r"reply|send|keep|do not|don't|never|look)\b", re.I)
+                       r"reply|send|do not|don't|double-click|click|install|buy|turn on|turn off|switch|connect|plug|"
+                       r"right-click|trade small|go to)\b", re.I)
+CALM = (E["info"], E["back"], E["goal"], E["up"], E["money"], E["upd"], E["sun"], E["test"])   # "Nothing to do." only on these
 MONEY_RX = re.compile(r"[+\-−]?\$\d")
 _WS = re.compile(r"\s+")
 _LEAD = re.compile(r"^[\W_]+", re.UNICODE)
@@ -321,7 +323,9 @@ def emoji_for(ev, title, body) -> str:
         return E["money"]
     if k.startswith("guard:quiet:") or "no trade for" in tl:
         return E["cal"]
-    if "no trade today" in t or "missed" in t or "skipped" in tl or "paused" in tl or "not placed" in tl:
+    if "missed trade" in tl:
+        return E["warn"]                                  # a fault cost a trade: a real problem
+    if "no trade today" in t or "held back" in tl or "missed" in t or "skipped" in tl or "paused" in tl or "not placed" in tl:
         return E["pause"]
     if re.search(r"did not go through|not confirmed|refused|rejected|failed|stuck", tl):
         return E["warn"]
@@ -341,11 +345,16 @@ def _jargony(s: str) -> bool:
     return any(rx.search(s) for rx, _b in JARGON_RX) or bool(ID_RX.search(s))      # an R multiple scrubs out cleanly
 
 
-def _action_or_money(body, title, have: str = "") -> str:
+def _end(s: str) -> str:
+    s = s.rstrip()
+    return s if not s or s[-1] in ".!?)" else s + "."
+
+
+def _action_or_money(body, title, have: str = "", calm: bool = True) -> str:
     """Line 2 of a notice: the $ (when the title has none) or the one sentence that explains it, then what to do, or
     'Nothing to do.' when there is nothing to do (and it fits)."""
     ss = [s for s in sentences(body) if scrub(s) and scrub(s) not in have and not _repeats(s, title)]
-    act = next((s for s in ss if ACTION_RX.search(s)), "")
+    act = next((s for s in ss if ACTION_RX.match(s.strip())), "") or next((s for s in ss if ACTION_RX.search(s)), "")
     mon = ""
     if not MONEY_RX.search(str(title or "")):
         mon = next((s for s in ss if MONEY_RX.search(s) and re.search(r"\b(at most|max|worst|up to|left|limit)\b", s, re.I)), "") \
@@ -353,11 +362,11 @@ def _action_or_money(body, title, have: str = "") -> str:
     rest = [s for s in ss if s not in (act, mon)]
     expl = next((s for s in rest if not _jargony(s)), "") or (rest[0] if rest else "")    # the plain-word sentence first
     lead = scrub(mon, L2_MAX) if mon and mon != act else scrub(expl, L2_MAX) if expl else ""
-    tail = scrub(act, L2_MAX) if act else NOTHING
-    both = f"{lead} {tail}".strip()
-    if len(both) <= L2_MAX:
+    tail = scrub(act, L2_MAX) if act else (NOTHING if calm else "")
+    both = f"{_end(lead)} {tail}".strip() if lead else tail
+    if both and len(both) <= L2_MAX:
         return both
-    return scrub(act, L2_MAX) if act else (lead or NOTHING)
+    return scrub(act, L2_MAX) if act else (_end(lead) if lead else (NOTHING if calm else "See the PC."))
 
 
 def notice_lines(ev, title, body) -> tuple:
@@ -365,7 +374,7 @@ def notice_lines(ev, title, body) -> tuple:
     t = _plain(title) or scrub((sentences(body) or [""])[0])
     if not t:
         t = "Olympus notice"
-    return f"{e} {t}", _action_or_money(body, t)
+    return f"{e} {t}", _action_or_money(body, t, calm=e in CALM)
 
 
 def special_lines(ev, title, body):

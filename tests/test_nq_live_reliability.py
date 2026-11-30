@@ -227,7 +227,7 @@ def t_missed_now():
         cfg = {"ntfy": "https://ntfy.invalid", "topic": "t"}
         r = NT.instant_problem({**mp}, now=now, path=path, cfg=cfg, poster=poster)
         check("instant_problem: sent to the private topic, high priority", r == "sent" and posts and posts[0]["priority"] == "high"
-              and posts[0]["title"].startswith("MISSED TRADE"), (r, posts))
+              and "MISSED TRADE" in posts[0]["title"][:16], (r, posts))   # day-notify2: an emoji in front
         r2 = NT.instant_problem({**mp}, now=now + 5, path=path, cfg=cfg, poster=poster)
         check("... once per key", r2 == "already sent" and len(posts) == 1, r2)
         check("... no topic on this PC: not sent", NT.instant_problem({**mp, "key": "x"}, path=path, cfg={}, poster=poster)
@@ -477,7 +477,7 @@ def t_rule_holds_quiet():
         mp = FA._missed_problem(FA.missed_payload(et_, "", why, None, et_ + 30))
         m = NT.problem_message(mp, now=et_ + 30, s=s)
         check(f"malfunction stays a loud MISSED TRADE that rings at 03:05 ET: {why[:40]}", not mp.get("soft")
-              and m["priority"] == "high" and m["title"].startswith("MISSED TRADE"), (mp, m))
+              and m["priority"] == "high" and "MISSED TRADE" in m["title"][:16], (mp, m))
 
 
 # ------------------------------------------------------------------------------------------------ 5. no update under ATLAS
