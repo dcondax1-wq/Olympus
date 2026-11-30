@@ -14,7 +14,7 @@ import * as NB from '../nq/nqbars.js?v=b2';
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || typeof v === 'boolean' || !Number.isFinite(+v) ? null : +v);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 240);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 240);
 export const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export const pts = (v) => (num(v) === null ? '-' : Math.abs(num(v)).toLocaleString('en-US', { maximumFractionDigits: 1 }));
 export const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const r = Math.sign(n) * Math.round(Math.abs(n)), a = '$' + Math.abs(r).toLocaleString('en-US'); return r < 0 ? '-' + a : sign && r > 0 ? '+' + a : a; };

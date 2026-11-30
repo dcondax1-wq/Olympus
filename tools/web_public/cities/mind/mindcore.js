@@ -15,7 +15,7 @@ export const FRESH_S = 20 * 60;           // the PC posts every 15 minutes (pc_f
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n || 240);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').slice(0, n || 240);
 
 /* ---------------- the lobes ---------------- */
 // kind 'strategy' = a strategy we trade (live chain + trades); kind 'research' = the findings of a Research Brain family.

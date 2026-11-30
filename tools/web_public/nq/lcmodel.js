@@ -4,7 +4,7 @@ import { et, px, ageWords, num } from './nqbars.js?v=b2';
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
 export const PRIV_FRESH_S = 20, PUB_FRESH_S = 20 * 60;
 
 // the bots' glance

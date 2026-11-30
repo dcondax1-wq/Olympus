@@ -12,7 +12,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => (v === null || v === undefined || v === '' || typeof v === 'boolean' || !Number.isFinite(+v) ? null : +v);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
 
 export const PT_USD = 2;                    // $ a point a contract: the bots trade MNQ micros (CLAUDE.md sizing; tests check a real row)
 export const FRESH_S = 20 * 60, OLD_S = 60 * 60;   // the PC posts every 15 min: <= 20 min green, <= 60 gold, older red (pc_feed / acctcore)

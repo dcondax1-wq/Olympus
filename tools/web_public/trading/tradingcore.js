@@ -33,7 +33,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => { const x = typeof v === 'string' ? parseFloat(v.replace(/[$,\s]/g, '')) : v; return typeof x === 'number' && Number.isFinite(x) ? x : null; };
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n || 80);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').slice(0, n || 80);
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const ATLAS_RX = /atlas|ema|macd|sr_/;

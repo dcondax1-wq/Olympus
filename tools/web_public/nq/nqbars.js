@@ -29,7 +29,7 @@ const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : null);
 const int = (v) => { const x = num(v); return x == null ? null : Math.round(x); };
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 // ------------------------------------------------------------------------------------------------ the feed
@@ -361,7 +361,7 @@ export function model(post, acct, nowS) {
   const sweeps = LS.sweeps.map((x) => ({ ...x, time: candles[x.i].time }));
   const message = state === 'ok' ? '' : `These are the PC's last bars (${hm(dataT, now)}, ${ageWords(age)} ago). ${EVERY}.`;
   const none = !op.length && !cl.length ? (want === 'all' ? 'No trade today yet. Quiet days are normal: the plan is 2 to 4 trades a week.'
-    : `No trade on ${A[want] ? A[want].name : 'this account'} today.`) : '';
+    : `The chart's post shows no trade on ${A[want] ? A[want].name : 'these accounts'} today (the trades list in the PC's status post can be newer).`) : '';   // day-appqa: never contradict the status tiles
   return { state, acct: want, chips, candles, markers, lines, extent, list, asOf, age, dataT, message, none, last: lastC, forming: num(post.f) === 1,
     view: { from, to: n - 1 }, n, first: bars[0][0], open: op.length, closed: cl.length, sessions: sess, levels: lvls, sweeps,
     zones: op.filter((r) => r.sl != null || r.tp != null).map((r) => ({ k: r.k, s: r.s, e: r.e, sl: r.sl, tp: r.tp, from: barIndex(bars, r.t) >= 0 ? candles[barIndex(bars, r.t)].time : candles[0].time })),

@@ -200,7 +200,7 @@ def test_node():
           at.get("mk") == [["entry", "atlas25f", "mauve", ""], ["exit", "atlas25f", "bad", money_s(cl["atlas25f"]["usd"])]] and at.get("lines") == 0
           and at["list"][0][:2] == ["atlas25f", money_s(cl["atlas25f"]["usd"])]
           and at["list"][0][2].startswith("Stop hit at ") and at.get("view") == {"from": 43, "to": 179}, at)
-    check("b. an account with no trade today: no markers, no rows, a plain sentence", o.get("rapid") == [0, 0, "No trade on this account today."], o.get("rapid"))
+    check("b. an account with no trade today: no markers, no rows, a plain sentence", o.get("rapid") == [0, 0, "The chart's post shows no trade on these accounts today (the trades list in the PC's status post can be newer)."], o.get("rapid"))
     old = o.get("old") or []
     check("b. three hours later the same post is 'old': the PC's last bars with their time and age (never shown as live)", old and old[0] == "old"
           and old[1].startswith("These are the PC's last bars (") and "3 hours" in old[1] and "about every hour while the bots trade" in old[1] and "ago" in old[2], old)

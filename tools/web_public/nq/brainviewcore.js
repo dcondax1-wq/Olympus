@@ -15,7 +15,7 @@
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const arr = (v) => (Array.isArray(v) ? v : []);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 240);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 240);
 const usd = (v) => (num(v) === null ? '-' : `${num(v) < 0 ? '-' : ''}$${Math.round(Math.abs(num(v))).toLocaleString('en-US')}`);
 const pxs = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pts = (v) => (num(v) === null ? '' : `${Math.round(Math.abs(num(v)) * 100) / 100} pts`);

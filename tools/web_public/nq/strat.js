@@ -161,7 +161,12 @@ function today() {
       if (!m || m[1] !== S.s) continue;
       const tr = (Array.isArray(a.tr) ? a.tr : []).filter((r) => Array.isArray(r) && etDay(r[1] || r[0]) === day);
       const usd = tr.reduce((x, r) => x + (num(r[8]) || 0), 0);
-      tile(m[0] + ' today', tr.length ? `${moneyS(usd)} · ${tr.length} trade${tr.length === 1 ? '' : 's'}` : '$0 · no trade', usd > 0 ? 'pos' : usd < 0 ? 'neg' : ''); any = true;
+      // day-appqa: say which are open (and which have no fill price) instead of "$0 · 1 trade" beside "No trade on this account today"
+      const op = tr.filter((r) => r[1] == null), nf = op.filter((r) => num(r[4]) === null).length, cl = tr.length - op.length;
+      const bits = [cl ? `${moneyS(usd)} · ${cl} closed` : '$0 closed'];
+      if (op.length - nf) bits.push(`${op.length - nf} open`);
+      if (nf) bits.push(`${nf} with no fill price (check NinjaTrader)`);
+      tile(m[0] + ' today', !tr.length ? '$0 · no trade' : !op.length ? `${moneyS(usd)} · ${tr.length} trade${tr.length === 1 ? '' : 's'}` : bits.join(' · '), usd > 0 ? 'pos' : usd < 0 ? 'neg' : ''); any = true;
     }
     if (!any) tile('Today', 'No real trade in the PC\'s post');
     const nx = nextTrigger(L);

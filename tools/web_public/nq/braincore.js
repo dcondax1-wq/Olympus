@@ -13,7 +13,7 @@ import { goals as goalTiles, clock } from './nqgoals.js?v=11';
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
-const str = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n || 240);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').slice(0, n || 240);
 const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const a = '$' + Math.abs(Math.round(n)).toLocaleString('en-US'); return n < 0 && Math.round(n) ? '-' + a : (sign && Math.round(n) > 0 ? '+' + a : a); };
 const pts = (v) => (num(v) === null ? '' : `${Math.abs(num(v)).toLocaleString('en-US', { maximumFractionDigits: 2 })} pts`);
 const MNQ = 2;                                  // $ per point per micro (MNQ)
