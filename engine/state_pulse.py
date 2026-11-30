@@ -13,11 +13,12 @@ What it does (a daemon thread of the bot server, read-only towards the bot):
     `tools/pc_report.py --pulse --quiet`: ONLY the core status post on the public ntfy topic (no ext, no chart, no alerts:
     the trade alerts already go at once from engine/notify.instant_*).
   * the regular cadence is unchanged (heartbeat 5 min, the report every 15 min).
-ntfy budget (ntfy.sh free: NTFY_DAY_CAP 250 messages a UTC day per IP), per UTC day at most:
-      96 core (15-min report; a repeat within pc_report.CORE_MIN_GAP_S with nothing changed is skipped)
-    + 66 ext  (2 parts every 44 min: pc_report.EXT_EVERY_S, EXT_PARTS)
+ntfy budget (ntfy.sh free: NTFY_DAY_CAP 250 messages a UTC day per IP), per weekday UTC day at most (day-fastpost 2026-11-30,
+tools/pc_report.day_budget simulates it):
+     110 core (RTH 09:25-16:10 ET every 10 min = 41, every other hour every 15 min = 69: pc_report.SCHEDULE)
+    + 52 ext  (2 parts, at most every 44 min in RTH / every 60-90 min otherwise)
     + 24 chart (pc_report.BARS_DAY_MAX)
-    + 24 pulse (DAY_MAX here; pc_report --pulse enforces the same count from data/pc_report/pulse.json)
+    + 24 pulse + event posts together (DAY_MAX here = pc_report.EVENT_DAY_MAX: the 60-s fast tick's event posts count in pulse.json too)
     = 210, + 12 kept for trade alerts (pc_report.TRADE_ALERT_RESERVE) = 222 <= 250 (budget(); tests/test_state_pulse.py).
   The pulse is also held when this PC's own count or ntfy's own count (GET /v1/account) leaves less than the reserve.
 Off: LE_STATE_PULSE=0, a dev / test server (LE_NO_AUTOSTART=1), the self-test's children (LE_SELFTEST_CHILD=1). Never raises.
@@ -34,13 +35,13 @@ WORK = os.path.join(ROOT, "data", "pc_report")
 STATE_FILE = "pulse.json"
 TICK_S = 10.0
 MIN_GAP_S = 30.0                 # debounce: never two pulses within 30 s
-DAY_MAX = 24                     # pulse posts a UTC day (ntfy budget above)
+DAY_MAX = 24                     # pulse + event posts a UTC day, shared with pc_report's fast tick (ntfy budget above)
 RUN_TIMEOUT_S = 120
 START_GRACE_S = 90.0             # the first 90 s of a server start: "stopped" is not posted (the autostart is bringing the bot up)
 BUSY_RC = 3                      # tools/pc_report.py --pulse: another report run holds the lock
 # the other posts of a day (tools/pc_report.py), for the budget proof
-CORE_DAY = 96
-EXT_DAY = 66
+CORE_DAY = 110                   # day-fastpost: pc_report.day_budget()["core"] (was 96: every 15 min all day)
+EXT_DAY = 52                     # pc_report.day_budget()["ext"] (was 66: every 44 min all day)
 BARS_DAY = 24
 NTFY_DAY_CAP = 250
 TRADE_ALERT_RESERVE = 12

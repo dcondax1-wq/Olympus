@@ -7,8 +7,10 @@ the repo's own engine code (read-only use: engine/live_publish.build, engine/go.
   2. status   the live.json the phone already reads (engine/live_publish.build: kind "le-live", pc, pc_verdict, board.lit /
               atlas / blitz, accounts), cut to a LITE copy under 4 KB, posted to the public ntfy status topic of
               tools/web_public/status_feed.json (the site reads it with tools/web_public/pc_feed.js). Split (2026-11-18): the core
-              (kind "le-live": heartbeat t, verdict, cards, accounts) every run; the extras (brd, life, mf, pc.glance,
-              kalshi_rewards, ...) in up to 2 "le-live-ext" posts just before it, every 2nd run or when their news changed;
+              (kind "le-live": heartbeat t, verdict, cards, accounts) on the hour's cadence; the extras (brd, life, mf, pc.glance,
+              kalshi_rewards, ...) in up to 2 "le-live-ext" posts just before it, when their news changed or to refresh them.
+              day-fastpost 2026-11-30 ("fast posts" below): a 60-s tick (--tick, from the bot server's report keeper) posts at
+              once when money changed (a position, today's $, armed, the bot stopped) and keeps the RTH core every 10 min;
               readers merge them (pc_feed.js / tools/pc_feed.py). PUBLIC: no PC name, no login,
               broker account ids cut to the last 4 digits, no folder, no email (public(), tools/site_privacy.py, docs/PRIVACY.md). Its "t" is the bot's own
               heartbeat time (never "now"), so an old report always looks old; "reporter" says what this PC saw just now.
@@ -38,6 +40,7 @@ soft (logged, exit 0). Tests: tests/test_bots_back.py (fake http, fake files, ne
   python tools/pc_report.py --dry-run    one run that sends nothing: prints what it would send
   python tools/pc_report.py --setup      make your alert topic when there is none, print it
   python tools/pc_report.py --test       send one test push to your alert topic
+  python tools/pc_report.py --tick       the 60-s fast tick: an event post when money changed, else the cadence post when due
   python tools/pc_report.py --bars       only the NQ chart post (from the last run's live.json; same pacing; for a 5-minute task)
 Local files (gitignored): data/pc_report/ (last.json, state.json, status.json, status_ext.json, live.json, bars.json, report_log.jsonl).
 """
@@ -2392,21 +2395,27 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
            "alerts_on": bool(cfg["topic"]) and bool(cfg["on"])}
     if "wp" in snap:                                # the routes a trade alert has (2026-11-20): Olympus phones + the private ntfy topic
         rec["alert_routes"] = {"phones": len(_d(snap.get("wp")).get("d") or []), "ntfy": rec["alerts_on"]}
-    status, exts = posts(snap)
+    out_full = full(snap)
+    status, exts = split(out_full)
+    fp = fingerprint(out_full)
     try:                                    # the trade alerts' account names (engine/mffu_view.push_name, engine/notify.entry_message)
         from engine import mffu_view
         mffu_view.save_names(mffu_view.compact(snap.get("live")), path=os.path.join(work, "names.json"))
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h"):
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t"):   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
     # status -> the public status topic (the site): the ext post(s) first when due, then the core (so since=latest is the core)
     if cfg["status_topic"] and status.get("t"):
         h = ext_hash(exts)
-        due = bool(exts) and (h != last.get("ext_h") or not num(last.get("ext_t")) or snap["t"] - float(last["ext_t"]) >= EXT_EVERY_S)
+        sig = core_sig(status)
+        # day-fastpost: the last core (this task's or a 60-s tick's) is younger than the hour's cadence and nothing a reader acts on
+        # changed: no core, no ext this run (the tick posts the next one on time)
+        quiet = core_fresh(last, snap["t"]) and last.get("core_sig") == sig and last.get("fp") == fp
+        due = bool(exts) and not quiet and ext_due(last, h, snap["t"])
         quota = None if dry else ntfy_quota(cfg["ntfy"], http=http)
         rec["ntfy_quota"] = quota
         if due and not dry and (day_used(work, snap["t"]) + len(exts) > NTFY_DAY_CAP - TRADE_ALERT_RESERVE or quota_holds(quota, len(exts))):
@@ -2429,21 +2438,18 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
         if num(rec.get("ext_t")):
             status["xt"] = int(rec["ext_t"])         # when the extras last went (readers merge the newest ext with this core)
         body = json.dumps(status, separators=(",", ":"), default=str, ensure_ascii=False)
-        sig = core_sig(status)
-        rec["core_sig"] = sig
-        repeat = (not due and num(last.get("status_t")) and snap["t"] - float(last["status_t"]) < CORE_MIN_GAP_S
-                  and last.get("core_sig") == sig)
+        repeat = not due and quiet                    # night-truth 2026-11-22 (pairs ~2 min apart), day-fastpost: the cadence's core is fresh
         if dry:
             say(f"[dry] status ({len(body.encode('utf-8'))} bytes) -> {cfg['ntfy']}/{cfg['status_topic']}"
-                + (" [would be skipped: same state posted under 5 min ago]" if repeat else ""))
-        elif repeat:                                  # night-truth 2026-11-22: a 2nd run minutes after the last post (two tasks on the PC:
-            rec["core_skipped"] = "same state posted under 5 min ago"   # posts came in pairs ~2 min apart) saves ntfy's day
+                + (" [would be skipped: same state posted inside the cadence]" if repeat else ""))
+        elif repeat:                                  # posts came in pairs ~2 min apart) saves ntfy's day
+            rec["core_skipped"] = "same state posted inside the cadence"
         else:
             ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, core=True, real=http is None), priority="min", http=http)
             if SIGN_STATE.get("why") and SIGN_STATE["why"] != "off (LE_STATUS_SIGN=0)":
                 rec["unsigned"] = SIGN_STATE["why"]  # posted all the same; the run record says why it went unsigned
             if ok:
-                rec["status_t"] = snap["t"]
+                rec["status_t"], rec["core_sig"], rec["fp"] = snap["t"], sig, fp
                 posted += 1
             else:
                 rec["errors"].append("status: " + why)
@@ -2530,7 +2536,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     return rec
 
 
-CORE_MIN_GAP_S = 300             # a core post with the same state (core_sig) as one under 5 min old is not sent again
+CORE_MIN_GAP_S = 300             # (until day-fastpost: a core with the same core_sig under 5 min old was skipped; now the cadence: core_fresh)
 
 
 def core_sig(status: dict) -> str:
@@ -2567,6 +2573,240 @@ def count_posts(work: str, now, n: int = 1, kind: str = "pulse") -> None:
         pass
 
 
+# ------------------------------------------------------------------------------------------------ fast posts (day-fastpost 2026-11-30)
+# The phone (tools/web_public/nq/nqfeed.js) probes the status topic every 60 s while visible, so a NEW post shows within ~1 minute.
+# Before this the PC posted every 15 minutes (3 messages: 2 ext + the core), so a trade opened / closed reached the page up to 15
+# minutes late. Now:
+#   event     the engine's tick (engine/report_keeper.py runs `pc_report.py --tick` every 60 s) posts the core AT ONCE (+ the ext
+#             when its news changed) when a money field changed: fingerprint() = the bot runs / the server answers, every account's
+#             armed / on, position side + qty (board cards, the brain glance's bots, the "at" account rows: an entry, an exit, a qty
+#             change), today's realized $ (whole dollars). At most one event post per EVENT_GAP_S (60 s); events + the bot server's
+#             state pulses (engine/state_pulse.py) share ONE daily count (data/pc_report/pulse.json, EVENT_DAY_MAX messages).
+#   cadence   weekdays 09:25-16:10 ET (RTH): the core every 10 min, the ext at most every 44 min; any other hour (overnight, the
+#             bots' early session, weekends): the core every 15 min (the phone calls a post older than 20 min stale: pc_feed.js
+#             FRESH_S), the ext on news at most every 60 min and refreshed every 90 min (pc_feed.js keeps an ext 2 h: EXT_MAX_S).
+#             The ext only rides a core post. A full run (the 15-minute task) skips its core when the last core is younger than the
+#             cadence and nothing a reader acts on changed (core_sig + fingerprint): the tick and the task never double up.
+#   hard cap  a tick post (event or cadence) is held once this PC counted FAST_DAY_CAP - TRADE_ALERT_RESERVE posts today
+#             (day_used: report + chart + pulses + events + instant trade alerts) or ntfy's own count (GET /v1/account) leaves
+#             fewer than FAST_RESERVE; the full run's core still goes (the PC's sign of life), as before.
+# The day (weekday, UTC day, worst case; day_budget() simulates it, tests/test_fastpost.py):
+#   core 41 (RTH 405 min / 10) + 69 (1,035 min / 15) = 110 | ext 2 parts x 26 runs = 52 | chart 24 | events + pulses 24
+#   = 210 report posts, + 8 data-feed answers (engine/datafeed.DAILY_CAP) = 218 <= FAST_DAY_CAP 230, + 12 kept for trade alerts
+#   = 230 of ntfy's 250. A weekend day: 96 + 48 + 24 + 24 + 8 = 200. (Before: 96 core + ~100 ext measured on the topic
+#   2026-11-30 (52 ext messages in 12 h: the ext's news moved on half the runs) + ~20 chart + pulses + answers ~ 225.)
+RTH_M = (565, 970)               # 09:25-16:10 ET, Monday-Friday
+SCHEDULE = {"rth": {"core": 600, "ext_news": EXT_EVERY_S, "ext_every": EXT_EVERY_S},
+            "off": {"core": 900, "ext_news": 3600, "ext_every": 5400}}
+TICK_SLACK_S = 30                # a cadence post may go this much early (the 60-s tick / the task's start jitter)
+EVENT_GAP_S = 60                 # at most one event post a minute (debounce)
+EVENT_DAY_MAX = 24               # event messages + state pulses a UTC day (shared count: engine/state_pulse.DAY_MAX)
+FAST_DAY_CAP = 230               # the whole PC's ntfy day the fast posts plan for (ntfy.sh free: NTFY_DAY_CAP 250)
+FAST_RESERVE = NTFY_DAY_CAP - FAST_DAY_CAP + TRADE_ALERT_RESERVE   # 32: ntfy's own "remaining" a tick post never goes under
+DATAFEED_DAY = 8                 # engine/datafeed.DAILY_CAP: the data channel's answers (same IP)
+
+
+def post_kind(now) -> str:
+    """'rth' (weekday 09:25-16:10 ET) or 'off' (every other hour, weekends too)."""
+    try:
+        from zoneinfo import ZoneInfo
+        t = dt.datetime.fromtimestamp(int(now), ZoneInfo("America/New_York"))
+    except Exception:  # noqa: BLE001  (no tzdata: New York winter time)
+        t = dt.datetime.fromtimestamp(int(now), dt.timezone.utc) - dt.timedelta(hours=5)
+    m = t.hour * 60 + t.minute
+    return "rth" if t.weekday() < 5 and RTH_M[0] <= m < RTH_M[1] else "off"
+
+
+def schedule(now) -> dict:
+    return {"kind": post_kind(now), **SCHEDULE[post_kind(now)]}
+
+
+def _pos2(p):
+    p = _d(p)
+    if not p:
+        return None
+    return [str(p.get("side") or p.get("dir") or "")[:1].upper() or None, num(p.get("qty"))]
+
+
+def _usd0(x):
+    v = num(x)
+    return None if v is None else int(round(v))
+
+
+def fingerprint(out: dict) -> str:
+    """The money state of one look (full(snap), uncut: the ext cuts never move it): the bot runs, the server answers, every
+    account's armed / on, position side + qty, its entries and exits (the "at" rows: entry / exit time, direction, qty), today's
+    realized $ in whole dollars. A live $ of an open trade, prices, texts and times never move it."""
+    o = _d(out)
+    pc, bd = _d(o.get("pc")), _d(o.get("board"))
+    key = {"run": bool(pc.get("running")), "pos": bool(pc.get("position")), "srv": _d(o.get("reporter")).get("server"),
+           "day": _usd0(o.get("day_pnl")),
+           "c": [[k, _pos2(_d(bd.get(k)).get("position")), _usd0(_d(bd.get(k)).get("today_pnl")), _d(bd.get(k)).get("trades_today"),
+                  _d(bd.get(k)).get("badge")] for k in ("lit", "atlas", "blitz") if bd.get(k)],
+           "acc": [[_d(a).get("id"), _pos2(_d(a).get("position")), _usd0(_d(a).get("today_pnl"))]
+                   for a in (o.get("accounts") or []) if isinstance(a, dict)],
+           "g": [[b.get("id"), bool(b.get("on")), bool(b.get("armed")), _pos2(b.get("pos")), _usd0(b.get("day"))]
+                 for b in (_d(pc.get("glance")).get("bots") or []) if isinstance(b, dict)],
+           "at": [[_d(r).get("id"), [list(x[:4]) for x in (_d(r).get("tr") or []) if isinstance(x, list)]]
+                  for r in (_d(o.get("at")).get("a") or [])]}
+    import hashlib
+    return hashlib.sha1(json.dumps(key, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
+
+
+def _age(last: dict, key: str, now) -> float:
+    t = num(_d(last).get(key))
+    return float(now) - float(t) if t else float("inf")
+
+
+def core_fresh(last: dict, now) -> bool:
+    """The last core post is younger than this hour's cadence (minus the tick slack)."""
+    return _age(last, "status_t", now) < schedule(now)["core"] - TICK_SLACK_S
+
+
+def ext_due(last: dict, h: str, now) -> bool:
+    """The ext may ride this core post: refreshed every ext_every, or its news changed and ext_news passed (both per hour kind)."""
+    s, a = schedule(now), _age(last, "ext_t", now)
+    return a >= s["ext_every"] - TICK_SLACK_S or (h != _d(last).get("ext_h") and a >= s["ext_news"] - TICK_SLACK_S)
+
+
+def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, used: int = 0, has_ext: bool = True) -> dict:
+    """What one tick posts: {"post": bool, "why": "event" | "cadence" | why held, "ext": bool, "n": messages}. Pure (tests)."""
+    from engine import state_pulse as SP
+    last, now = _d(last), int(now)
+    cadence = not core_fresh(last, now)
+    changed = bool(last.get("fp")) and fp != last.get("fp")
+    room = FAST_DAY_CAP - TRADE_ALERT_RESERVE - int(used or 0)
+    ext_c = bool(has_ext) and ext_due(last, h, now)
+    if changed:
+        ev_ago = now - max(int(num(last.get("ev_t")) or 0), int(num(_d(pulse_st).get("post_t")) or 0))
+        n_today = SP.day_count(_d(pulse_st), now)
+        held = (f"event debounce: next in {EVENT_GAP_S - ev_ago} s" if ev_ago < EVENT_GAP_S else
+                f"{EVENT_DAY_MAX} event posts today (the cadence carries it)" if n_today >= EVENT_DAY_MAX else None)
+        if not held:
+            ext = bool(has_ext) and (h != last.get("ext_h") or ext_c) and n_today + 1 + EXT_PARTS <= EVENT_DAY_MAX
+            n = 1 + (EXT_PARTS if ext else 0)
+            if room < n and ext:
+                ext, n = False, 1
+            if room >= n:
+                return {"post": True, "why": "event", "ext": ext, "n": n}
+            held = f"{FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the rest of the day is kept"
+        if not cadence:
+            return {"post": False, "why": held, "ext": False, "n": 0}
+    if not cadence:
+        return {"post": False, "why": "nothing new", "ext": False, "n": 0}
+    n = 1 + (EXT_PARTS if ext_c else 0)
+    if room < n and ext_c:
+        ext_c, n = False, 1
+    if room < n:
+        return {"post": False, "why": f"{FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the 15-minute task keeps the core going",
+                "ext": False, "n": 0}
+    return {"post": True, "why": "cadence", "ext": ext_c, "n": n}
+
+
+def day_budget(day: str = "2026-12-01", tick_s: int = 60) -> dict:
+    """The worst-case posts of one weekday UTC day under SCHEDULE (the ext's news changes every time), simulated on the tick:
+    {"core", "ext", "bars", "events", "report", "datafeed", "total", "cap", "holds"}."""
+    t0 = int(dt.datetime.fromisoformat(day + "T00:00:00+00:00").timestamp())
+    last, core = {}, 0
+    ext = 0
+    for t in range(t0, t0 + 86400, tick_s):
+        if core_fresh(last, t):
+            continue
+        core += 1
+        if ext_due(last, "news" + str(t), t):
+            ext += EXT_PARTS
+            last["ext_t"], last["ext_h"] = t, "news" + str(t)
+        last["status_t"] = t
+    report = core + ext + BARS_DAY_MAX + EVENT_DAY_MAX
+    total = report + DATAFEED_DAY
+    return {"core": core, "ext": ext, "bars": BARS_DAY_MAX, "events": EVENT_DAY_MAX, "report": report, "datafeed": DATAFEED_DAY,
+            "total": total, "cap": FAST_DAY_CAP, "holds": total <= FAST_DAY_CAP and total + TRADE_ALERT_RESERVE <= NTFY_DAY_CAP}
+
+
+def _post_status(cfg: dict, status: dict, exts: list, with_ext: bool, http=None) -> tuple:
+    """The ext part(s) (when with_ext) then the core, as run_once posts them. -> (posted, ext_posted, error or None)."""
+    posted = ext_n = 0
+    for e in exts if with_ext else []:
+        body = json.dumps(e, separators=(",", ":"), default=str, ensure_ascii=False)
+        ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, real=http is None), priority="min", http=http)
+        if not ok:
+            return posted, ext_n, "status ext: " + why
+        posted += 1
+        ext_n += 1
+    body = json.dumps(status, separators=(",", ":"), default=str, ensure_ascii=False)
+    ok, why = ntfy_post(cfg["ntfy"], cfg["status_topic"], _signed(body, core=True, real=http is None), priority="min", http=http)
+    return posted + int(ok), ext_n, (None if ok else "status: " + why)
+
+
+def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, now=None, root: str = ROOT, port=PORT_DEFAULT,
+              feed_problem=None, say=print, feed_path: str | None = None) -> dict:
+    """One 60-s tick (`--tick`, engine/report_keeper.py): an EVENT post at once when the money state changed (fingerprint), else the
+    hour's CADENCE post when due (fast_plan). Only the status topic: no alerts, no chart (the 15-minute run keeps those).
+    -> {"post", "why", "posted", "ext", "held"}. Never raises."""
+    res = {"post": False, "posted": 0, "ext": 0, "held": None}
+    try:
+        from engine import state_pulse as SP
+        cfg = load_cfg(env, feed_path)
+        if not cfg["status_topic"]:
+            res["held"] = "no status topic"
+            return res
+        snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+        t = snap["t"]
+        if http is None:
+            try:                                    # the phone app's push set-up rides every core post (as in run_once)
+                from engine import push as _push
+                snap["wp"] = _push.app_block()
+            except Exception:  # noqa: BLE001
+                pass
+        out = full(snap)
+        status, exts = split(out)
+        if not status.get("t"):
+            res["held"] = "the bot has never reported on this PC"
+            return res
+        last = read_json(os.path.join(work, "last.json"), {}) or {}
+        fp, h = fingerprint(out), ext_hash(exts)
+        pst = SP.read_state(work)
+        plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts))
+        res.update(post=plan["post"], why=plan["why"])
+        if not plan["post"]:
+            res["held"] = plan["why"]
+            return res
+        if not dry:
+            q = ntfy_quota(cfg["ntfy"], http=http)
+            if q and int(q.get("remaining") or 0) - plan["n"] < FAST_RESERVE:
+                res.update(post=False, held=f"ntfy says {q.get('remaining')} posts left today: kept for the full runs and trade alerts")
+                return res
+        ext_t = t if plan["ext"] else num(last.get("ext_t"))
+        if ext_t:
+            status["xt"] = int(ext_t)
+        if dry:
+            say(f"[dry] tick: {plan['why']} post ({'core + ext' if plan['ext'] else 'core'}) -> {cfg['ntfy']}/{cfg['status_topic']}")
+            return res
+        posted, ext_n, err = _post_status(cfg, status, exts, plan["ext"], http=http)
+        res.update(posted=posted, ext=ext_n)
+        if posted:
+            count_posts(work, t, posted, "event" if plan["why"] == "event" else "fast")
+        if plan["why"] == "event" and posted:
+            st = SP.read_state(work)
+            for _ in range(posted):
+                st = SP.count_one(st, t)
+            SP.write_state(st, work)
+        if err:
+            res["held"] = err
+        cur = read_json(os.path.join(work, "last.json"), {}) or {}   # the newest file (a full run may have finished meanwhile)
+        if ext_n == len(exts) and plan["ext"]:
+            cur.update(ext_t=t, ext_h=h)
+        if not err:
+            cur.update(status_t=t, core_sig=core_sig(status), fp=fp, tick_t=t)
+            if plan["why"] == "event":
+                cur["ev_t"] = t
+            write_json(os.path.join(work, "status.json"), status, compact=True)
+        write_json(os.path.join(work, "last.json"), cur)
+    except Exception as e:  # noqa: BLE001
+        res["held"] = f"tick failed softly: {e.__class__.__name__}"
+    return res
+
+
 def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=None, env=None, now=None, root: str = ROOT,
                port=PORT_DEFAULT, feed_problem=None, say=print, feed_path: str | None = None) -> dict:
     """A state-change post (engine/state_pulse.py, `--pulse`): ONLY the core status post, at once; no ext, no chart, no alerts
@@ -2599,7 +2839,8 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
             snap["wp"] = _push.app_block()
         except Exception:  # noqa: BLE001
             pass
-    status, _exts = posts(snap)
+    out_full = full(snap)
+    status, _exts = split(out_full)
     last = read_json(os.path.join(work, "last.json"), {}) or {}
     if num(last.get("ext_t")):
         status["xt"] = int(last["ext_t"])
@@ -2618,7 +2859,7 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
     res["posted"] = True
     SP.write_state({**SP.count_one(SP.read_state(work), t), "post_t": t, "post_why": str(why)[:120]}, work)
     count_posts(work, t, 1, "pulse")
-    last.update(status_t=snap["t"], core_sig=core_sig(status), pulse_t=snap["t"])   # "t" (the run's time) is kept: the cadence
+    last.update(status_t=snap["t"], core_sig=core_sig(status), fp=fingerprint(out_full), pulse_t=snap["t"])   # "t" (the run's time) is kept: the cadence
     write_json(os.path.join(work, "last.json"), last)
     write_json(os.path.join(work, "status.json"), status, compact=True)
     return res
@@ -2751,6 +2992,8 @@ def main(argv=None) -> int:
     ap.add_argument("--again", action="store_true", help="with --test: send the test push again")
     ap.add_argument("--bars", action="store_true", help="only the NQ chart post (le-bars), from the last run's live.json")
     ap.add_argument("--pulse", action="store_true", help="only the core status post, at once (a bot state change: engine/state_pulse.py)")
+    ap.add_argument("--tick", action="store_true", help="the 60-s fast tick (engine/report_keeper.py): an event post at once when an "
+                    "account's position / $ / armed changed, else the hour's cadence post when due (fast_tick)")
     ap.add_argument("--why", default="", help="with --pulse: what changed (plain words, for the record)")
     ap.add_argument("--by", default="?", help="who starts this run (task | keeper): logged in data/pc_report/runs.jsonl")
     ap.add_argument("--force", action="store_true", help="run even when the last full run started under 5 min ago")
@@ -2765,6 +3008,18 @@ def main(argv=None) -> int:
             run_unlock(lk)
         if not a.quiet:
             print("  [OK]  pulse posted" if r.get("posted") else f"  [..]  pulse not posted: {r.get('held')}")
+        return 0
+    if a.tick:                         # exit 3 = another report run is busy: the next tick tries again
+        lk = None if a.dry_run else run_lock(a.work)
+        if not a.dry_run and lk is None:
+            return 3
+        try:
+            r = fast_tick(work=a.work, dry=a.dry_run, port=a.port, say=(lambda *_: None) if a.quiet else print)
+        finally:
+            run_unlock(lk)
+        if not a.quiet:
+            print(f"  [OK]  tick: {r.get('why')} post sent ({r.get('posted')} messages)" if r.get("posted")
+                  else f"  [..]  tick: nothing posted ({r.get('held') or r.get('why')})")
         return 0
     if a.setup or a.test:
         try:

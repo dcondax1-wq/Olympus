@@ -15,6 +15,10 @@ What it does (a daemon thread of the bot server, started with the other watchers
      the keeper never send twice; when the task works, the keeper never runs anything.
   4. once per server start, on Windows: tools/task_audit.fix (night-tasks 2026-11-23: two schedulers posted the report
      every 15 min, 122 s apart): exactly one task runs the report; pc_report itself skips a full run within 5 min of the last.
+  5. every 60 s (day-fastpost 2026-11-30): `tools/pc_report.py --tick --quiet`, the fast tick: an EVENT post on the public status
+     topic at once when an account's position / today's $ / armed changed or the bot stopped (pc_report.fingerprint, debounced
+     60 s, its own daily cap), else the hour's cadence post when due (RTH 09:25-16:10 ET: the core every 10 min). The phone
+     probes ntfy every 60 s, so a trade shows there within ~1-2 minutes, not up to 15. Off alone: LE_FAST_TICK=0.
 Never arms, starts, stops or routes anything; never reads the private ntfy settings itself. Every failure is soft (one log line).
 Off: LE_REPORT_KEEPER=0, a dev / test server (LE_NO_AUTOSTART=1), the self-test's children (LE_SELFTEST_CHILD=1).
 Tests: tests/test_report_keeper.py.
@@ -37,6 +41,8 @@ FIRST_S = 120.0                  # after the server start (the bot's first heart
 EVERY_S = 300.0
 LATE_S = 20 * 60                 # the task runs every 15 minutes: older than this = the task is not doing its job
 RUN_TIMEOUT_S = 300
+TICK_S = 60.0                    # the fast tick (pc_report --tick): events at once, the RTH cadence
+TICK_TIMEOUT_S = 120
 
 
 def _kw() -> dict:
@@ -113,6 +119,11 @@ class Keeper:
         rc, _ = self.run([_python(), "-X", "utf8", REPORT, "--by", "keeper", "--quiet"], RUN_TIMEOUT_S)
         return rc == 0
 
+    def fast_tick(self) -> int:
+        """pc_report --tick once (a hidden child; exit 3 = a report run holds the lock: the next tick tries again)."""
+        rc, _ = self.run([_python(), "-X", "utf8", REPORT, "--tick", "--quiet"], TICK_TIMEOUT_S)
+        return rc
+
     def clean_tasks(self) -> dict:
         """Once per server start (the server restarts after every update): tools/task_audit.fix, ONE task runs the report
         (our own extra report tasks removed by exact name, a foreign one only named in logs/task_cleanup.log). Soft."""
@@ -159,9 +170,19 @@ class Keeper:
     def _loop(self):
         if self._stop.wait(FIRST_S):
             return
+        fast = os.environ.get("LE_FAST_TICK") != "0"
+        next_full = 0.0
         while True:
-            self.tick()
-            if self._stop.wait(EVERY_S):
+            now = self.clock()
+            if now >= next_full:
+                self.tick()
+                next_full = now + EVERY_S
+            elif fast:
+                try:
+                    self.last["fast_rc"] = self.fast_tick()
+                except Exception:  # noqa: BLE001
+                    pass
+            if self._stop.wait(TICK_S if fast else EVERY_S):
                 return
 
     def start(self):
