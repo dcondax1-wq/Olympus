@@ -158,3 +158,5 @@ main#app{--ag-fs-cap:12px}
 .hx-brief span.on{color:var(--ag-gold)}
 /* landing #2 (QA: no text under 12 px on NQ pages): the Four Pillars chips on the NQ page only (Olympus Home keeps its compact band) */
 #pillarsStrip.phero .pc b, #pillarsStrip.phero .pc span, #pillarsStrip.phero .pc small { font-size: 12px; }
+/* day-appqa: on a wide screen the 15 buttons wrap instead of hiding the last one ("Go to") behind a fade */
+@media (min-width: 900px){main#app > header.top > .tags{flex-wrap:wrap !important;overflow-x:visible;row-gap:8px;-webkit-mask-image:none;mask-image:none;}}
