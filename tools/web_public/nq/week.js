@@ -2,6 +2,7 @@
    no storage, no sends. The only request is the same-origin week_review.json (re-read every 5 min while visible). */
 (function () {
   'use strict';
+  var AT = (function () { try { var q = new URLSearchParams(location.search).get('at'), t = q ? Date.parse(q) : NaN; return isFinite(t) ? t : undefined; } catch (e) { return undefined; } })();   // day-appqa: ?at= pins the clock (tests)
   var C = window.WeekCore;
   var app = document.getElementById('app');
   var state = { doc: null, key: null, err: null };
@@ -23,7 +24,7 @@
 
   function picker(w) {
     var box = empty('#picker');
-    C.pickerRows(state.doc, state.key).forEach(function (p) {
+    C.pickerRows(state.doc, state.key, AT).forEach(function (p) {
       var b = h('button', 'wk-pick' + (p.active ? ' on' : ''), '', [h('b', '', p.label), h('span', 'wk-pick-sub ' + p.tone, p.sub)]);
       b.type = 'button';
       b.setAttribute('aria-pressed', p.active ? 'true' : 'false');
@@ -37,7 +38,7 @@
     var el = empty('#hero');
     el.setAttribute('data-tone', hv.tone);
     var top = h('div', 'wk-hero-top', '', [
-      h('div', '', '', [h('div', 'wk-label', w ? w.label + (w.current ? ' · so far' : '') : 'No week'), h('div', 'wk-big ' + hv.tone, hv.big), h('div', 'wk-sub', 'live net $ across the 4 accounts')]),
+      h('div', '', '', [h('div', 'wk-label', w ? w.label + (C.rel && C.rel(w, AT) === 'this' && !w.complete ? ' · so far' : C.rel && C.rel(w, AT) !== 'this' && w.current ? ' · the newest week in this file' : '') : 'No week'), h('div', 'wk-big ' + hv.tone, hv.big), h('div', 'wk-sub', 'live net $ across the 4 accounts')]),
       hv.grade ? (function () { var a = h('a', 'wk-gradechip', '', [h('b', '', hv.grade.letter), h('span', '', hv.grade.emoji)]); a.href = '#grade'; a.setAttribute('aria-label', 'Process grade ' + hv.grade.letter + ': jump to the Grade'); return a; })() : null
     ]);
     el.appendChild(top);

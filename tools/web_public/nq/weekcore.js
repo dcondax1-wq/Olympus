@@ -34,11 +34,23 @@
     for (var j = 0; j < ws.length; j++) if (ws[j].current) return ws[j];
     return ws[0];
   }
-  function pickerRows(doc, key) {
+  // day-appqa: "This week" / "Last week" follow TODAY's New York date, not the file's build day (Mon 11-30 showed Nov 23-27 as "This week")
+  function mondayOf(nowMs) {
+    var d;
+    try { d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs)); } catch (e) { d = new Date(nowMs).toISOString().slice(0, 10); }
+    var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), wd = new Date(t).getUTCDay();
+    return new Date(t - ((wd + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  }
+  function rel(w, nowMs) {
+    if (!w || !/^\d{4}-\d{2}-\d{2}$/.test(String(w.key || ''))) return w && w.current ? 'this' : '';
+    var m = mondayOf(nowMs === undefined ? Date.now() : nowMs), last = new Date(Date.parse(m + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+    return w.key === m ? 'this' : w.key === last ? 'last' : '';
+  }
+  function pickerRows(doc, key, nowMs) {
     var cur = pick(doc, key);
     return weeks(doc).map(function (w, i) {
-      var t = w.totals || {};
-      return { key: w.key, label: w.current ? 'This week' : (i === 1 ? 'Last week' : w.label), sub: w.current ? w.label : usd(t.usd), active: !!cur && cur.key === w.key, tone: tone(t.usd), grade: (w.grade || {}).letter || '' };
+      var t = w.totals || {}, r = rel(w, nowMs);
+      return { key: w.key, label: r === 'this' ? 'This week' : r === 'last' ? 'Last week' : w.label, sub: r === 'this' ? w.label : (r === 'last' ? w.label + ' · ' : '') + usd(t.usd), active: !!cur && cur.key === w.key, tone: tone(t.usd), grade: (w.grade || {}).letter || '' };
     });
   }
 
@@ -123,7 +135,7 @@
     return { empty: false, letter: g.letter, emoji: g.emoji, say: g.say, rows: g.rows || [], note: g.note || '' };
   }
 
-  return { usd: usd, r: r, tone: tone, plural: plural, age: age, pick: pick, pickerRows: pickerRows, dayDots: dayDots, hero: hero, accountLine: accountLine,
+  return { rel: rel, mondayOf: mondayOf, usd: usd, r: r, tone: tone, plural: plural, age: age, pick: pick, pickerRows: pickerRows, dayDots: dayDots, hero: hero, accountLine: accountLine,
            cardTitle: cardTitle, cardWhen: cardWhen, cardPrices: cardPrices, cardTag: cardTag, twinStatus: twinStatus, rejectedEmpty: rejectedEmpty, whyBar: whyBar,
            payoutPct: payoutPct, clockRows: clockRows, gradeView: gradeView };
 });

@@ -108,7 +108,7 @@ NODE = r"""
 const C = require(process.argv[2]); const doc = JSON.parse(require('fs').readFileSync(process.argv[3], 'utf8'));
 const out = {};
 out.emptyPick = C.pick({}, 'x'); out.emptyHero = C.hero(null); out.emptyGrade = C.gradeView(null); out.emptyRej = C.rejectedEmpty(null);
-out.def = C.pick(doc, 'nope').key; out.pk = C.pickerRows(doc, doc.weeks[1].key).map(p => [p.label, p.active]);
+out.def = C.pick(doc, 'nope').key; out.pk = C.pickerRows(doc, doc.weeks[1].key, Date.parse('2026-11-27T21:00:00Z')).map(p => [p.label, p.active]);
 out.usd = [C.usd(514.18), C.usd(-112.8), C.usd(0), C.usd(null), C.usd(-5, false), C.usd(1234567)]; out.r = [C.r(6.635), C.r(-1.04), C.r(null)];
 out.hero = C.hero(doc.weeks[0]); out.hero1 = C.hero(doc.weeks[1]); out.dots = C.dayDots(doc.weeks[0]).map(d => d.tone);
 out.pay = C.payoutPct(doc.weeks[0].payout); out.age = [C.age(1000, 1000 + 30).text, C.age(1000, 1000 + 7200).level, C.age(1000, 1000 + 200000).level];
@@ -158,7 +158,7 @@ def part_d(doc):
         try:
             with AK.browser() as br:
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h)
-                p.goto(f"{origin}/nq/week.html")
+                p.goto(f"{origin}/nq/week.html?at=2026-11-27T21:00:00Z")   # day-appqa: the fixture's Friday (This / Last week follow the clock)
                 p.wait_for_function("document.getElementById('app').dataset.state !== 'loading'", timeout=60000)
                 p.wait_for_timeout(500)
                 o = p.evaluate("""() => ({ state: document.getElementById('app').dataset.state, hero: document.getElementById('hero').textContent, picks: document.querySelectorAll('.wk-pick').length,
