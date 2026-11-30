@@ -41,10 +41,12 @@ function start() {
   let i = 0;
   const place = () => {
     const tgt = document.querySelector(stops[i].sel); if (!tgt) return;
-    const r = tgt.getBoundingClientRect(), pad = 6;
+    let r = tgt.getBoundingClientRect(); const pad = 6;
+    if (r.bottom < 8 || r.top > innerHeight - 8) { window.scrollTo({ top: Math.max(0, r.top + scrollY - 96), behavior: 'auto' }); r = tgt.getBoundingClientRect(); }   // day-appqa: the page moved under the tour (a late card): bring the stop back
     Object.assign(spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
     const ch = card.offsetHeight || 180, below = r.bottom + 14, above = r.top - 14 - ch;
-    card.style.top = `${Math.round(below + ch <= innerHeight - 8 ? below : above >= 8 ? above : Math.max(8, innerHeight - ch - 8))}px`;
+    const want = below + ch <= innerHeight - 8 ? below : above >= 8 ? above : innerHeight - ch - 8;
+    card.style.top = `${Math.round(Math.min(Math.max(8, want), Math.max(8, innerHeight - ch - 8)))}px`;   // day-appqa: never off the screen (mid-scroll the target can be above it)
   };
   const show = () => {
     const s = stops[i], tgt = document.querySelector(s.sel);

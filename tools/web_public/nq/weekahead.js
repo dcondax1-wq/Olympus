@@ -21,10 +21,11 @@ if (typeof document !== 'undefined') (function () {
   const box = document.getElementById('waCard'); if (!box) return;
   const k7 = () => { try { const F = window.NQ_FEED, l = F && (F.cached ? F.cached() : null); return l && l.k7 && Array.isArray(l.k7.a) ? l.k7.a : null; } catch (e) { return null; } };
   const waitK7 = () => new Promise((ok) => { let n = 0; const t = setInterval(() => { const k = k7(); if (k || ++n > 16) { clearInterval(t); ok(k); } }, 250); });
-  Promise.all([fetch('weekahead.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null), waitK7()]).then(([J, K]) => {
+  // draw at once with what is here (no late jump), redraw once when the PC's clocks arrive (only if they change the clock lines)
+  const draw = (J, K) => {
     const M = weekModel(J, new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), K);
     if (!M.has) return;
-    box.hidden = false;
+    box.textContent = ''; box.hidden = false;
     const hd = el('div', 'wa-head'), h = el('h2', 'wa-h', '📅 Week ahead'); h.id = 'waH'; hd.appendChild(h);
     hd.appendChild(el('span', 'wa-pill', 'paper · read only')); box.appendChild(hd);
     box.appendChild(el('p', 'wa-sub', `Mon-Fri ${M.range}. Times are New York.`));
@@ -41,5 +42,9 @@ if (typeof document !== 'undefined') (function () {
     for (const x of M.bots) { const c = el('article', 'wa-bot ' + (x.state || '')); c.appendChild(el('b', '', `${x.emoji} ${x.name}`)); c.appendChild(el('p', '', x.need)); b.appendChild(c); }
     box.appendChild(b);
     for (const r of M.reminders) box.appendChild(el('p', 'wa-rem', `${r.emoji} ${r.day.slice(5)}: ${r.what}`));
+  };
+  fetch('weekahead.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((J) => {
+    const K0 = k7(); draw(J, K0);
+    if (!K0) waitK7().then((K) => { if (K) draw(J, K); });
   });
 })();
