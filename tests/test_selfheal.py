@@ -136,7 +136,8 @@ def t_disk(tmp):
 def t_saves():
     print("4. state saves through fsutil.replace", flush=True)
     allow = {("ninjatrader.py", "os.replace(src, dst)"), ("ninjatrader.py", "os.replace(self.state_path, bad)"), ("fsutil.py", None),
-             ("blitz.py", None)}                         # BLITZ's paper shadow stays import-isolated (tests/test_blitz.py f)
+             ("blitz.py", None),                         # BLITZ's paper shadow stays import-isolated (tests/test_blitz.py f)
+             ("of_conflog.py", None)}                    # paper research log, import-isolated too (tests/test_of_conflog g)
     hits = []
     for p in sorted(glob.glob(os.path.join(ROOT, "engine", "*.py"))):
         b = os.path.basename(p)

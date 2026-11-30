@@ -885,7 +885,8 @@ class LiveBot:
             fp = os.path.join(os.path.dirname(self.state_path) or DATA_DIR, "of_lane_flatten.json")   # its runner reads it every 15 s
             with open(fp + ".tmp", "w", encoding="utf-8") as fh:
                 json.dump({"t": int(self.clock()), "day": trading_day(self.clock()), "reason": str(reason)[:40]}, fh)
-            os.replace(fp + ".tmp", fp)
+            from .fsutil import replace as _fs_replace   # Windows / OneDrive lock: retried (tests.test_selfheal)
+            _fs_replace(fp + ".tmp", fp)
             extras.append({"id": "of_lane", "ok": True, "note": "flatten asked (the Sim lane closes within 15 s)"})
         except Exception as e:  # noqa: BLE001
             extras.append({"id": "of_lane", "ok": False, "error": f"{e.__class__.__name__}"})
