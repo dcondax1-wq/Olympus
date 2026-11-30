@@ -22,6 +22,8 @@ import os
 import shutil
 import sys
 import tempfile
+if __name__ == "__main__":   # day-notify2 (only when this suite runs, never on import)
+    os.environ.setdefault("LE_TG_PRETTY", "0")   #: this suite checks the old words (switch off); the one style: tests/test_msg_style
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)

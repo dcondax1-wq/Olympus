@@ -44,9 +44,15 @@ QUIET = (23 * 60, 7 * 60)
 DEAD = ("rejected", "no_fill", "blocked")
 
 
+def running(env=None) -> bool:
+    """The step check runs (LE_SETUP_PROGRESS=0 = not at all). Whether it pushes or only fills the daily digest: enabled()."""
+    e = os.environ if env is None else env
+    return str(e.get("LE_SETUP_PROGRESS", "1")).strip() != "0"
+
+
 def enabled(env=None) -> bool:
     e = os.environ if env is None else env
-    if str(e.get("LE_SETUP_PROGRESS", "1")).strip() == "0":
+    if not running(e):
         return False
     try:
         from . import notify
@@ -284,8 +290,9 @@ class SetupProgress:
         now = float(self.clock() if now is None else now)
         done = []
         try:
-            if not enabled() or bot is None or not _live_bot(bot) or not _open_hours(now):
+            if not running() or bot is None or not _live_bot(bot) or not _open_hours(now):
                 return done
+            digest_only = not enabled()          # day-notify2 (owner: "way easier"): setup steps OFF by default -> the daily digest only
             day = _day(now)
             self._load(day)
             evs = lit_events(getattr(bot, "brain", None), self.sent, now)
@@ -300,7 +307,13 @@ class SetupProgress:
                 quiet = _quiet(now) and not e["entry"]
                 capped = (int(self.n.get(day) or 0) >= DAY_MAX or (str(e["key"]).startswith("setup:atlas:")
                           and int(self.n.get(day + ":atlas") or 0) >= ATLAS_MAX)) and not e["entry"]
-                if quiet or capped:
+                if digest_only:
+                    try:
+                        from . import alert_bus
+                        r = "digest" if alert_bus.digest_add(e["title"], e["body"].split(".")[0], key=e["key"]) else "digest: dup"
+                    except Exception as x:  # noqa: BLE001
+                        r = f"digest failed: {x.__class__.__name__}"
+                elif quiet or capped:
                     r = "held: quiet hours" if quiet else f"held: {DAY_MAX} today"
                 else:
                     r = self.send({"kind": "setup", "key": e["key"], "title": e["title"], "body": e["body"],

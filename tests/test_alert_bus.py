@@ -136,7 +136,7 @@ def part_a(b):
     check("a. Telegram first: one receipt (message_id), nothing else called", r["ok"] and list(r["receipts"]) == ["telegram"]
           and b.net.hit() == ["telegram"] and re.fullmatch(r"telegram:\d+", r["receipts"]["telegram"]), str(r))
     body = json.loads(b.net.calls[0][3])
-    check("a. sent to the owner's chat id only", body["chat_id"] == CHAT and "Day Fri Nov 20" in body["text"])
+    check("a. sent to the owner's chat id only", body["chat_id"] == CHAT and "\U0001F4CA Today +$" in body["text"], body)
     check("a. only sendMessage is ever called (inbound never read)", all("/sendMessage" in c[2] for c in b.net.calls if c[0] == "telegram"))
 
 
@@ -158,14 +158,27 @@ def part_b(b):
 
 def part_c(b):
     r = AB.deliver(dict(ENTRY))
-    check("c. entry: Telegram AND Discord", sorted(r["receipts"]) == ["discord", "telegram"], str(r))
-    for k in ("exit", "bot_stopped"):
-        r = AB.deliver({"kind": k, "key": f"{k}:1", "account": "ATLAS 25K", "usd": -120, "R": -1.0, "reason": "stop", "why": "Bot down"})
-        check(f"c. {k}: two channels", len(r["receipts"]) == 2, str(r))
-    b.net.mode["discord"] = 500
+    # day-notify2 (owner: one event = one message): Telegram's message id is a real receipt -> no second copy of a trade
+    check("c. entry: ONE message (Telegram's receipt, no Discord copy)", sorted(r["receipts"]) == ["telegram"], str(r))
+    r = AB.deliver({"kind": "exit", "key": "exit:1", "account": "ATLAS 25K", "usd": -120, "R": -1.0, "reason": "stop"})
+    check("c. exit: ONE message", list(r["receipts"]) == ["telegram"], str(r))
+    r = AB.deliver({"kind": "bot_stopped", "key": "bot_stopped:1", "why": "Bot down"})
+    check("c. bot_stopped (an emergency): still two channels", len(r["receipts"]) == 2, str(r))
+    from engine import notify as _N
+    keep_s = _N.settings
+    _N.settings = lambda *a, **k: dict(_N.merge({}), one_message=False)
+    try:
+        r = AB.deliver(dict(ENTRY, key="fill:1b"))
+        check("c. notify_settings one_message false: the old Telegram AND Discord copy", sorted(r["receipts"]) == ["discord", "telegram"], str(r))
+    finally:
+        _N.settings = keep_s
+    b.net.mode["telegram"] = 500
     b.net.calls.clear()
-    r = AB.deliver(dict(ENTRY, key="fill:2"))
-    check("c. Discord down: entry still on two channels (Telegram + ntfy)", sorted(r["receipts"]) == ["ntfy", "telegram"], str(r))
+    r = AB.deliver(dict(ENTRY, key="fill:2", backoff=()))
+    check("c. Telegram down: Discord takes the entry (its message id is a real receipt): still one message",
+          list(r["receipts"]) == ["discord"] and "telegram" in r["failed"], str(r))
+    b.net.mode["telegram"] = 200
+    b.net.mode["discord"] = 500
     r = AB.deliver(dict(REPORT, key="once"))
     check("c. a summary goes to ONE channel", len(r["receipts"]) == 1)
 
@@ -267,7 +280,7 @@ def part_g(b):
     b.net.mode["telegram"] = 500
     AB.deliver(dict(REPORT, key="g:3", kind="daily"), now=now, s=s)
     dc = [json.loads(c[3]) for c in b.net.calls if c[0] == "discord"]
-    day = [x for x in dc if "Day Fri Nov 20" in x["content"]]
+    day = [x for x in dc if "Today +$" in x["content"]]
     check("g. Discord: silent flag (4096) in quiet hours", day and day[-1].get("flags") == 4096, str(dc))
     s2 = N.merge({"quiet_hours": {"from": "00:00", "to": "00:00"}})
     check("g. outside quiet hours nothing is silent", not AB.is_silent({"kind": "daily"}, now=now, s=s2))

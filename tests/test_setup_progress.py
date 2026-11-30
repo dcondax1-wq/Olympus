@@ -195,13 +195,17 @@ def t_off(tmp):
         os.environ.pop("LE_SETUP_PROGRESS", None)
     orig = notify.on
     notify.on = lambda kind, s=None: kind != "setup_progress"
+    from engine import alert_bus as _ab
     try:
-        g.step(make_bot(br), t)
-        check("notify_settings alerts.setup_progress false -> nothing", not sent)
+        g2 = SP.SetupProgress(send=lambda e: sent.append(e) or "queued", state_path=os.path.join(tmp, "spo2.json"))
+        got = g2.step(make_bot(br), t)
+        dg = json.load(open(_ab.DIGEST_PATH)) if os.path.exists(_ab.DIGEST_PATH) else {}
+        check("day-notify2: alerts.setup_progress false -> no push, the steps go to the daily digest",
+              not sent and got and all(r in ("digest", "digest: dup") for _k, r in got) and dg.get("items"), (got, dg))
     finally:
         notify.on = orig
-    check("default ON: setup_progress is an IMPORTANT type and true in notify_settings.json",
-          "setup_progress" in notify.IMPORTANT and json.load(open(os.path.join(ROOT, "notify_settings.json")))["alerts"]["setup_progress"] is True)
+    check("day-notify2: default OFF (owner: 'way easier'): not an IMPORTANT type, false in notify_settings.json",
+          "setup_progress" not in notify.IMPORTANT and json.load(open(os.path.join(ROOT, "notify_settings.json")))["alerts"]["setup_progress"] is False)
     from engine import alert_bus
     check("alert_bus maps kind 'setup' to the setup_progress switch", alert_bus.NOTIFY_TYPE.get("setup") == "setup_progress")
 
@@ -224,6 +228,11 @@ def t_off(tmp):
 
 def main():
     tmp = tempfile.mkdtemp(prefix="sp_")
+    from engine import notify, alert_bus
+    keep_on, keep_dg = notify.on, alert_bus.DIGEST_PATH
+    # day-notify2: setup_progress is OFF by default now (steps -> the daily digest); these checks are the owner's "on" behaviour
+    notify.on = lambda kind, s=None, _o=keep_on: True if kind == "setup_progress" else _o(kind, s)
+    alert_bus.DIGEST_PATH = os.path.join(tmp, "digest.json")
     try:
         for f in (t_lit, t_atlas, t_off):
             try:
@@ -233,6 +242,7 @@ def main():
                 traceback.print_exc()
                 check(f"{f.__name__} ran", False, e)
     finally:
+        notify.on, alert_bus.DIGEST_PATH = keep_on, keep_dg
         shutil.rmtree(tmp, ignore_errors=True)
     n = sum(ok for _, ok in RESULTS)
     print(f"\nsetup progress: {n}/{len(RESULTS)} checks passed")

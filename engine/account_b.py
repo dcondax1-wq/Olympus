@@ -1350,6 +1350,7 @@ class AccountB:
             sub = {**scfg, "strategies": {k: {**scfg["strategies"][k], "route": True} for k in mk if k in (scfg.get("strategies") or {})}}
             last5 = int(df5["time"].max())
             self.settle_closing(sym, now)                 # unconfirmed closes first (re-sent / confirmed)
+            self.heal_hand_close(sym, now)                # day-handclose: the owner closed it by hand at the broker
             self.heal_stale(now)                          # day-atlasmiss: a stuck position record NinjaTrader shows flat
             # the strategies' view is only needed while a B trade is live (fill check, stop moves, cuts, exits); a flat
             # account B only probes at each 5m open (entry below)
@@ -1980,6 +1981,56 @@ class AccountB:
             return None
         return how
 
+    HAND_CLOSED = "closed outside the bot"          # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
+
+    def heal_hand_close(self, sym, now):
+        """day-handclose (2026-11-30): the owner closed this account's position by hand (NinjaTrader / the Tradovate app). The
+        adapter retired its leg "closed outside the bot" and cancelled the leftover stop / target, but open_t stayed set until
+        the model's exit (screens "in trade · $0", every new entry skipped "one position"). Now: the close is booked at the
+        market when seen (estimated; MFFU's own number is the truth), open_t freed, the record final; no order is sent (the
+        account is already flat) and the model's later exit is never sent or booked (final + seen). The adapter's history is
+        this process's only, so after a restart heal_stale still owns a stuck record. True = healed. Never raises."""
+        try:
+            if self.open_t is None or self.adapter is None:
+                return False
+            et_ = int(self.open_t)
+            hist = list(getattr(self.adapter, "history", None) or [])
+            if not hist:
+                return False
+            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
+            if any(ei(lg) == et_ for lg in list(getattr(self.adapter, "legs", None) or [])):
+                return False                              # a leg of ours is still open for it: not a hand close
+            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and lg.get("closed") == self.HAND_CLOSED), None)
+            if h is None:
+                return False
+            pv = self.prov.get(et_) or {}
+            if (pv.get("closing") or {}) and not pv["closing"].get("done"):
+                return False                              # our own close is in flight: settle_closing owns it
+            d = 1 if int(h.get("dir") or pv.get("dir") or 1) == 1 else -1
+            q = int(h.get("filled") or pv.get("qty") or 0)
+            entry = h.get("fill_px") or pv.get("fill") or pv.get("entry")
+            exit_t = int(h.get("closed_at") or now)
+            px, _ = self.mark(sym, now)
+            from .sizing import LIVE_COMM
+            pnl = round(q * (d * (float(px) - float(entry)) * 2.0 - LIVE_COMM), 2) if px is not None and entry is not None else 0.0
+            self.ledger.append({"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": et_,
+                                "exit_t": exit_t, "pnl": pnl, "pnl_est": True, "src": pv.get("key"), "strategy": pv.get("short"),
+                                "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}})
+            pv["final"] = True
+            pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
+            self.prov[et_] = pv
+            self.seen.add(("exit", pv.get("key"), et_))
+            self.open_t = None
+            self._stale_seen = None
+            self.log("risk", f"{self.label}: you closed the {'LONG' if d == 1 else 'SHORT'} {q} MNQ from {_et(et_):%H:%M} ET by hand: "
+                             f"booked ~${pnl:+,.0f} (estimated), new entries allowed again")
+            self._close(et_, exit_t, pnl, now)            # saves
+            self._push_outcome(pv, "HAND CLOSE", pnl, exit_t, q, et_)
+            return True
+        except Exception as e:
+            self.log("error", f"hand-close check failed: {e.__class__.__name__}: {e} (the record is kept)")
+            return False
+
     def heal_stale(self, now):
         """day-atlasmiss (2026-11-27): B kept a position record NinjaTrader no longer has, so every new entry was skipped with no
         reason. Cleared only on two stale_flat() reads STALE_CONFIRM_S apart for the same entry: open_t freed, the record
@@ -2103,7 +2154,8 @@ class AccountB:
             from . import push
             # a bracket exit: NinjaTrader's own notice (push_as) is usually first; this one, the same key, is then a duplicate that
             # engine/push drops; it still goes when the adapter never sent one (no push_as: a non-NinjaTrader adapter, a harness)
-            if getattr(self.adapter, "reports_fills", False) and reason not in ("HEDGE", "NO TRADE", "TIME", "CUT", "T15", "KILL SWITCH") \
+            if getattr(self.adapter, "reports_fills", False) and reason not in ("HEDGE", "NO TRADE", "TIME", "CUT", "T15", "KILL SWITCH",
+                                                                                "HAND CLOSE") \
                     and not self._adapter_pushes():
                 return
             p = push.outcome_payload(self.label, "LONG" if pv.get("dir") == 1 else "SHORT", reason, usd, int(et_), exit_t, src="pc",

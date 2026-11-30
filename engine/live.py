@@ -1520,6 +1520,7 @@ class LiveBot:
         self._emit_events(res, sym)
         self._eod_summary(res, sym, now)
         if model == "lit":
+            self._hand_close_sync(sym, int(now))   # a position the owner closed by hand: booked, the account freed (day-handclose)
             self._combo_sync()                # the owner's combo switch (OFF: no file = nothing changes)
             self._combo_x_sync()              # the same on the 25K #2 (engine/combo25.py; OFF: no lane = nothing changes)
             if self.combo is not None or self._combo_live() or self.acct_x:
@@ -2027,6 +2028,63 @@ class LiveBot:
                             r["pnl_model"] = True
                             break
             pv["final"] = True
+
+    HAND_CLOSED = "closed outside the bot"          # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
+
+    def _hand_close_sync(self, sym, now):
+        """The owner closed the routed position by hand (NinjaTrader / the Tradovate app): the adapter retired its leg
+        "closed outside the bot" and cancelled the leftover stop / target, but the bot still held _open_routed, so the
+        dashboards showed it open at $0 and, on the combo 50K, Zlarior's entries were skipped until ATLAS's model exit
+        (2026-11-30: the 50K closed by hand ~08:25 ET, still "SHORT 3 · $0" at 08:44). Now: book the close at the market
+        when it was seen (estimated; MFFU's own number is the truth), free the account, send no order (the account is
+        already flat) and never send the model's later exit for it (_flattened). Never raises."""
+        try:
+            et_ = self._open_routed
+            if et_ is None or int(et_) in self._flattened:
+                return
+            ad = self.adapter
+            hist = list(getattr(ad, "history", None) or [])
+            if not hist:
+                return
+            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
+            if any(ei(lg) == int(et_) for lg in list(getattr(ad, "legs", None) or [])):
+                return                                      # still an open leg of ours: not a hand close
+            h = next((lg for lg in reversed(hist) if ei(lg) == int(et_) and lg.get("closed") == self.HAND_CLOSED), None)
+            if h is None:
+                return
+            pv = self._second_prov.get(int(et_)) if self._open_src else None
+            pos = (self.state or {}).get("position") or {}
+            d = int(h.get("dir") or (pv or {}).get("dir") or pos.get("dir") or 1)
+            q = int(h.get("filled") or self._open_qty or (pv or {}).get("qty") or 0) + self._adds_qty(int(et_))
+            entry = h.get("fill_px") or (pv or {}).get("fill") or (pv or {}).get("entry") or pos.get("entry")
+            exit_t = int(h.get("closed_at") or now)
+            px, _ = self._second_mark(sym, now)
+            from .sizing import LIVE_COMM
+            pnl = round(q * (d * (float(px) - float(entry)) * 2.0 - LIVE_COMM), 2) if px is not None and entry is not None else 0.0
+            row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": int(et_),
+                   "exit_t": exit_t, "pnl": pnl, "pnl_est": True,
+                   "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}}
+            if pv:
+                row.update({"src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
+                pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
+                pv["final"] = True
+                self.seen.add(("s_exit", pv.get("key"), int(et_)))
+            self.ledger.append(row)
+            self._flattened.add(int(et_))
+            self._open_routed, self._open_src = None, None
+            side = "LONG" if d == 1 else "SHORT"
+            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked ~${pnl:+,.0f} "
+                              f"(estimated at {px if px is None else f'{px:,.2f}'}), the account is free for the next setup")
+            try:
+                from . import push
+                p = push.outcome_payload(self._push_account(), side, "HAND CLOSE", pnl, int(et_), exit_t, src="pc", qty=q,
+                                         strategy=(pv or {}).get("short"))
+                self._push_send(p)
+            except Exception as e:
+                self._log("warn", f"phone notification failed: {e.__class__.__name__}")
+            self._save_state()
+        except Exception as e:
+            self._note_error(f"hand-close sync failed: {e.__class__.__name__}: {e}")
 
     def _second_past_flat(self, pv, now):
         """15:55 ET of the trade's day reached (the research flat), or 5 min before a CME early close (cme_calendar)."""
@@ -3900,7 +3958,8 @@ class LiveBot:
             from . import push
             usd = float(tr.get("pnl") or 0) * qty / tr["qty"] if tr.get("qty") else float(tr.get("pnl") or 0)
             self._push_send(push.outcome_payload(self._push_account(), "LONG" if tr.get("dir") == 1 else "SHORT", tr.get("exit_reason"),
-                                                 usd, tr["entry_t"], tr.get("exit_t"), src="pc", R=tr.get("pnl_r"), qty=qty))
+                                                 usd, tr["entry_t"], tr.get("exit_t"), src="pc", R=tr.get("pnl_r"), qty=qty,
+                                                 entry=tr.get("entry"), exit_px=tr.get("exit_price")))   # day-notify2: "25,000 -> 25,150" (words only)
         except Exception as e:
             self._log("warn", f"phone notification failed: {e.__class__.__name__}")
 

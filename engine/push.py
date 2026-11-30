@@ -387,6 +387,8 @@ def outcome_payload(account: str, side: str, exit_reason: str, usd, entry_t, exi
     body = money(usd)
     if reason == "BE":
         body += " breakeven"
+    elif reason == "HAND CLOSE":
+        body += " closed by hand"
     elif reason in ("TIME", "EOD", "TIME SAFETY", "KILL"):
         body += f" closed {_hm(exit_t)}" if exit_t else " closed"
     return {"kind": "outcome", "key": f"out:{int(entry_t or 0)}", "t": int(exit_t or time.time()), "src": src, "account": account,
@@ -1214,9 +1216,18 @@ def app_payload(p: dict, now=None) -> dict:
         elif str(q.get("url") or "").startswith("#/"):      # the old app's routes (#/activity, #/today ...): Olympus's Board
             q["url"] = "#board"
         q["key"] = notify.mask_ids(q.get("key"))           # an extra account's key can end in its id: only the last 4 travel
+        if style_on():
+            from . import msg_style                          # day-onesentence: the one sentence (the same words as Telegram / ntfy)
+            q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key")))
+            q["key"] = notify.mask_ids(q.get("key"))
     except Exception:
         pass
     return q
+
+
+def style_on() -> bool:
+    """day-notify2: the one message style on every channel (engine/msg_style). LE_TG_PRETTY=0 = every channel's old words."""
+    return str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0"
 
 
 def report_payload(m: dict) -> dict:
@@ -1241,8 +1252,18 @@ def report_payload(m: dict) -> dict:
         wkey = _n.mask_ids(key)
     except Exception:
         wkey = re.sub(r"\d{5,}", "", key)
-    return {"kind": "report", "key": f"rep:{wkey}", "t": int((m or {}).get("t") or time.time()), "title": str(m.get("title") or "Olympus")[:120],
-            "body": str(m.get("body") or "")[:600], "tag": tag, "url": url, "silent": (m or {}).get("priority") in ("low", "min")}
+    out = {"kind": "report", "key": f"rep:{wkey}", "t": int((m or {}).get("t") or time.time()), "title": str(m.get("title") or "Olympus")[:120],
+           "body": str(m.get("body") or "")[:600], "tag": tag, "url": url, "silent": (m or {}).get("priority") in ("low", "min")}
+    if style_on():
+        try:                                                 # day-onesentence: the one sentence (a test keeps its words, one line)
+            from . import msg_style
+            test = str(out["title"]).startswith(("TEST", "Test"))
+            a, b = msg_style.lines({"kind": "test"} if test else {"kind": "report", "key": key, "notify_type": kind,
+                                                                   "card": (m or {}).get("card")}, out["title"], out["body"])
+            out.update(title=a, body=b, styled=True)
+        except Exception:
+            pass
+    return out
 
 
 def app_send(payload: dict, cfg=None, sender=None, path: str | None = None) -> dict:
@@ -1329,8 +1350,14 @@ def _pc_send(payload, sender=None, ntfy=None, ntfy_exit=None, retry_s=None) -> d
     except Exception as e:
         res, app_ok = {"sent": 0, "errors": [e.__class__.__name__]}, False
     if not trade:
-        if app_ok:
+        crit_once = critical(payload) and ntfy is None and sender is None and not payload.get("silent") and _bus_one()
+        if app_ok and not crit_once:
             res = _app()
+        elif crit_once:
+            # day-notify2 (owner: one event = one message): Telegram is set up, so a critical alarm goes there ONCE (its crit: copy
+            # below -> instant_problem -> the bus, which also drops the other watchers' copies of the same problem); no app copy and
+            # no 10-minute repeats on top. A silent "Resolved" still goes to the app (no sound).
+            res = {"sent": 0, "skipped": "critical: Telegram has it (one message)"}
         if critical(payload) and ntfy is None and sender is None:
             res["ntfy"] = _crit_ntfy(payload)
         if k == "risk" and str(payload.get("key") or "").startswith("hedge"):
@@ -1428,6 +1455,15 @@ def _trade_log(payload: dict, res: dict) -> None:
             fh.write(json.dumps(row, default=str) + "\n")
     except Exception:
         pass
+
+
+def _bus_one() -> bool:
+    """The alert bus is set up (Telegram / Discord) and one_message is on (notify_settings.json, default on). Never raises."""
+    try:
+        from . import alert_bus as AB
+        return AB.active() and AB.one_message()
+    except Exception:
+        return False
 
 
 def _bus_send(payload: dict) -> dict | None:

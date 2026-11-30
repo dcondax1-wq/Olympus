@@ -1456,7 +1456,15 @@ def _push(m: dict) -> bool:
     cfg = PR.load_cfg()
     if not cfg.get("topic") or not cfg.get("on"):
         return False
-    ok, _why = PR.ntfy_post(cfg["ntfy"], cfg["topic"], m["body"], title=m["title"], priority=m.get("priority"), tags=m.get("tags"))
+    title, body = m["title"], m["body"]
+    try:                                              # day-onesentence: one sentence here too (engine/msg_style; LE_TG_PRETTY=0 = old words)
+        if str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":
+            from engine import msg_style
+            title, body = msg_style.ntfy_parts(*msg_style.lines({"kind": "report", "key": str(m.get("key") or ""),
+                                                                 "notify_type": m.get("kind")}, title, body))
+    except Exception:
+        pass
+    ok, _why = PR.ntfy_post(cfg["ntfy"], cfg["topic"], body, title=title, priority=m.get("priority"), tags=m.get("tags"))
     return bool(ok)
 
 

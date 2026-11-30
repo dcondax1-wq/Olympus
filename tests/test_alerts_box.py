@@ -348,7 +348,8 @@ def main() -> int:
                   set(r.get("channels", {})) == {"telegram", "ntfy", "webpush"} and r["channels"]["telegram"] is True
                   and r["channels"]["ntfy"] is False and r["delivered"] == 2 and r["total"] == 3 and r["ok"] is True
                   and all(isinstance(v, bool) for v in r["channels"].values()), r)
-            check("g. the test text is TEST_ALERT's", tg.sent and tg.sent[-1]["text"].startswith(AB.TEST_TITLE))
+            check("g. the test text is TEST_ALERT's (one line: '🧪 TEST: …')", tg.sent and AB.TEST_TITLE in tg.sent[-1]["text"]
+                  and "\n" not in tg.sent[-1]["text"], tg.sent[-1:])
             AL._HITS.clear()
             codes = [post("/alerts/cancel", {}).status_code for _ in range(9)]
             check("b. rate limit: the 9th press in 10 minutes is refused", codes[:8] == [200] * 8 and codes[8] == 429, codes)

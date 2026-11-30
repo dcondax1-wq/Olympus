@@ -59,7 +59,9 @@ TYPES = ("trade_opened", "trade_closed", "eval_milestones", "account_status", "r
 # owner 2026-11-18 evening: "I want notifications when we get in a trade in any account" -> trade_opened ON, sent the moment the
 # bot routes the entry (instant_entry below, from engine/push.pc_notify), not at the next 15-minute report.
 IMPORTANT = ("trade_opened", "trade_closed", "account_status", "room_low", "daily_summary", "morning_brief", "pc_silent", "problems",
-             "setup_progress", "trade_cards", "weekly_report")   # problems = emergencies (bot down, NinjaTrader closed)
+             "trade_cards", "weekly_report")
+# day-notify2 2026-11-30 (owner: "all of the stuff it gives me is very confusing ... way easier"): setup_progress OFF by default;
+# its steps go to the daily digest only (engine/setup_progress.step). Back on = "setup_progress": true in notify_settings.json.   # problems = emergencies (bot down, NinjaTrader closed)
 # night-notify 2026-11-22 (owner: "every important event"): room_low ON = daily loss limit 70% used, max drawdown 50% / 75% used
 # (tools/pc_guard: once a day / once per level per eval). Before it was OFF, so "daily loss limit near" reached no phone.
 # A trade's entry and result in quiet hours (23:00-07:00 ET) come WITHOUT sound but still show (as before 2026-11-20). Putting
@@ -167,6 +169,8 @@ def merge(raw) -> dict:
         out["quiet_hours"]["off"] = True
     if isinstance(raw.get("ring_in_quiet_hours"), list):
         out["ring_in_quiet_hours"] = [str(x) for x in raw["ring_in_quiet_hours"] if str(x) in TYPES]
+    if isinstance(raw.get("one_message"), bool):
+        out["one_message"] = raw["one_message"]
     if str(raw.get("trade_routes") or "").strip().lower() in ROUTES:
         out["trade_routes"] = str(raw["trade_routes"]).strip().lower()
     for k in ("milestones_pct", "room_low_used_pct"):
@@ -756,7 +760,7 @@ EXIT_WORDS = {"TARGET": "target", "STOP": "stop", "BE": "breakeven", "TIME": "ti
               "KILL": "kill switch", "KILL SWITCH": "kill switch", "FLATTEN": "flattened", "LIT PRIORITY": "for a LIT entry",
               "HEDGE": "no-hedge rule", "NO TRADE": "not placed", "CUT": "cut early", "T15": "15-min rule", "TIME STOP": "time stop",
               "BANK": "banked", "BANK (BEST-DAY ROOM)": "banked (best-day room)", "NEWS": "news",
-              "PRICE LIMIT": "MFFU price-limit rule",
+              "PRICE LIMIT": "MFFU price-limit rule", "HAND CLOSE": "closed by hand",
               "KEEP-ALIVE": "keep-alive"}     # engine/keepalive.py: MFFU's 7-day keep-alive trade
 LIVE_SNAP = os.path.join(ROOT, "data", "pc_report", "live.json")   # tools/pc_report: the PC's last full live view (every 15 min)
 
@@ -894,6 +898,8 @@ def exit_message(p: dict, now=None, s: dict | None = None, ctx: dict | None = No
     body = " · ".join(x for x in [body, *tail] if x) + "."
     s = s or settings()
     night = quiet(now if now is not None else time.time(), s) and not rings("trade_closed", s)
+    if _style_on():
+        title, body = _styled(dict(p, today=c.get("day")), title, body)
     return {"title": mask_ids(title), "body": mask_ids(body), "priority": "low" if night else "default",
             "tags": "white_check_mark" if (usd or 0) > 0 else ("heavy_minus_sign" if usd is not None and abs(usd) < 0.5 else "x")}
 
@@ -921,8 +927,35 @@ def entry_message(p: dict, now=None, s: dict | None = None) -> dict:
         body = " · ".join(x for x in (body, _et(when).strftime("%I:%M %p ET").lstrip("0")) if x)
     s = s or settings()
     night = quiet(now if now is not None else time.time(), s) and not rings("trade_opened", s)
-    return {"title": mask_ids(title), "body": mask_ids((body or "Entered") + "."), "priority": "low" if night else "high",
+    body = (body or "Entered") + "."
+    if _style_on():
+        title, body = _styled(p, title, body)
+    return {"title": mask_ids(title), "body": mask_ids(body), "priority": "low" if night else "high",
             "tags": "chart_with_upwards_trend" if side == "LONG" else "chart_with_downwards_trend", "risk": risk, "gain": gain}
+
+
+def _hdr(title) -> str:
+    try:
+        from . import msg_style
+        return msg_style.header(title)
+    except Exception:
+        return str(title or "").encode("ascii", "replace").decode("ascii")
+
+
+def _style_on() -> bool:
+    """day-notify2: the one message style (engine/msg_style) on ntfy too. LE_TG_PRETTY=0 = the old words."""
+    return str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0"
+
+
+def _styled(p: dict, title: str, body: str) -> tuple:
+    try:
+        from . import msg_style
+        ev = msg_style.from_payload(p)
+        if p.get("today") is not None:
+            ev["today"] = p["today"]
+        return msg_style.lines(ev, title, body)
+    except Exception:
+        return title, body
 
 
 def _post(base, topic, msg, timeout=8) -> bool:
@@ -930,9 +963,16 @@ def _post(base, topic, msg, timeout=8) -> bool:
     from . import pc_identity                        # day-noleak: only the owner's PC (or the cloud monitor in Actions)
     if not pc_identity.may_post("ntfy alert", url=base):
         return False
-    h = {"Content-Type": "text/plain; charset=utf-8", "Title": msg["title"].encode("ascii", "replace").decode("ascii"),
-         "Priority": msg["priority"], "Tags": msg["tags"]}
-    req = urllib.request.Request(f"{base}/{topic}", data=msg["body"].encode("utf-8"), headers=h, method="POST")
+    title, body = str(msg.get("title") or ""), str(msg.get("body") or "")
+    try:                                              # day-onesentence: the one sentence is the message, no Title on top
+        from . import msg_style
+        title, body = msg_style.ntfy_parts(title, body)
+    except Exception:
+        pass
+    h = {"Content-Type": "text/plain; charset=utf-8", "Priority": msg["priority"], "Tags": msg["tags"]}
+    if title:
+        h["Title"] = _hdr(title)
+    req = urllib.request.Request(f"{base}/{topic}", data=body.encode("utf-8"), headers=h, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return 200 <= r.status < 300
 
@@ -952,7 +992,16 @@ def problem_message(p: dict, now=None, s: dict | None = None) -> dict:
     s = s or settings()
     soft = bool(p.get("soft"))
     night = quiet(now if now is not None else time.time(), s) and (soft or not rings("problems", s))
-    return {"title": mask_ids(str(p.get("title") or "Problem"))[:120], "body": mask_ids(str(p.get("body") or ""))[:600],
+    title, body = str(p.get("title") or "Problem"), str(p.get("body") or "")
+    if _style_on():
+        try:                                          # day-onesentence: the one sentence
+            from . import msg_style
+            title, body = msg_style.lines({"kind": "bot_stopped" if p.get("code") in ("bot_down", "bot_stopped") else "problem",
+                                           "key": str(p.get("key") or ""), "dual": p.get("code") in ("halt_open", "no_stop", "stop_missing")},
+                                          title, body)
+        except Exception:
+            pass
+    return {"title": mask_ids(title)[:120], "body": mask_ids(body)[:600],
             "priority": "low" if night else ("default" if soft else "high"), "tags": str(p.get("tags") or "rotating_light")}
 
 

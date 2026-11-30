@@ -62,7 +62,7 @@ def settings():
         check("a. no file: the defaults ('important only': trade results, pass/fail/locked/payout, daily summary, PC silent, problems; "
               "quiet 23:00-07:00, summary 16:15, silent after 20 min, reminder 2 h)",
               imp == {"trade_opened", "trade_closed", "account_status", "room_low", "daily_summary", "morning_brief", "pc_silent", "problems",
-                      "setup_progress", "trade_cards", "weekly_report"} and s["quiet_hours"] == {"from": "23:00", "to": "07:00"}
+                      "trade_cards", "weekly_report"} and s["quiet_hours"] == {"from": "23:00", "to": "07:00"}
               and s["daily_summary_at"] == "16:20" and s["morning_brief_at"] == "07:30"
               and s["pc_silent_after_min"] == 20 and s["pc_silent_remind_after_min"] == 120, s)
         p = os.path.join(tmp, "s.json")
@@ -526,8 +526,9 @@ def instant():
         why = N.instant_entry(p, now=day, path=path, cfg=cfg, poster=poster)
         msg = sent[0][2] if sent else {}
         check("g. a real entry goes out at once to the private topic, $ first, ids masked, sound on in the day",
-              why == "sent" and len(sent) == 1 and sent[0][1] == cfg["topic"] and msg["title"] == "Zlarior ...9998: LONG 6 MNQ @ 24,980.25"
-              and "MFFUEVBLDR" not in msg["title"] + msg["body"] and msg["body"].startswith("stop 24,955.00 (-$303), target 25,360.00 (+$4,557)") and msg["priority"] == "high", (why, msg))
+              why == "sent" and len(sent) == 1 and sent[0][1] == cfg["topic"] and msg["title"] == "\U0001F7E2 Long 6 MNQ @ 24,980.25 on Zlarior: +$4,557 if it wins, -$303 if it loses."
+              and "MFFUEVBLDR" not in msg["title"] + msg["body"] and "9998" not in msg["title"] + msg["body"]
+              and msg["body"] == "" and msg["priority"] == "high", (why, msg))
         check("g. the same entry twice: one push", N.instant_entry(p, now=day, path=path, cfg=cfg, poster=poster) == "already sent" and len(sent) == 1)
         check("g. the 15-minute report then skips that entry (90 s match), keeps other trades",
               N.instant_sent(1795050000 + 40, path=path) and not N.instant_sent(1795050000 + 400, path=path))
@@ -543,7 +544,7 @@ def instant():
               kept == ["open:atlas:1795059999", "close:lit:1795050030"], kept)
         atl = dict(p, key="fill:1795051000:acctb", t=1795051000, account="ATLAS 25K", body="Entered 2 MNQ (ATLAS)", side="SHORT")
         N.instant_entry(atl, now=day, path=path, cfg=cfg, poster=poster)
-        check("g. ATLAS's entry is named ATLAS, short arrow", len(sent) == 2 and sent[1][2]["title"].startswith("ATLAS 25K: SHORT 6 MNQ @ ")
+        check("g. ATLAS's entry is named ATLAS, short arrow", len(sent) == 2 and sent[1][2]["title"].startswith("\U0001F7E2 Short 6 MNQ @ ") and " on ATLAS 25K: " in sent[1][2]["title"]
               and sent[1][2]["tags"] == "chart_with_downwards_trend", sent[-1])
         night = at(2026, 11, 18, 3, 10)
         N.instant_entry(dict(p, key="fill:1795060000", t=1795060000), now=night, path=path, cfg=cfg, poster=poster)

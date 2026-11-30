@@ -295,12 +295,12 @@ def _room(ev) -> list:
 
 
 def fmt(ev: dict, title: str = "", body: str = "") -> str:
-    """The Telegram text for one bus event: <= 3 short lines, emoji first, ids masked. Never raises."""
+    """The Telegram text for one bus event: ONE sentence (engine/msg_style), emoji first, ids masked. Never raises."""
     try:
         ev = ev if isinstance(ev, dict) else {}
         k = ev.get("kind")
-        if k == "test":                                   # TEST_ALERT / the Alerts box: its own words, exactly (+ nothing in front)
-            return mask(f"{title}\n{body}".strip())
+        from . import msg_style                           # day-onesentence: ONE sentence, every kind (the test too: its own words, one line)
+        return mask(msg_style.text(ev, title, body))
         if k == "entry" and not ev.get("report"):
             ls = _entry(ev)
         elif k == "exit" and not ev.get("report"):
@@ -396,21 +396,28 @@ PREVIEW_HEAD = "\U0001F9EA Preview: how your alerts look now (examples, no trade
 
 
 def samples() -> list:
-    """[(ev, title, body)]: one of each style, with made-up example numbers (the owner's /preview). Never real accounts / ids."""
+    """[(ev, title, body)]: one of each style (day-notify2: the owner's 2-line messages), made-up example numbers (/preview). Never
+    real accounts / ids."""
     return [
-        ({"kind": "entry", "account": "Zlarior 50K", "side": "LONG", "qty": 3, "contract": "MNQ", "price": 25650.0, "stop": 25630.0,
-          "target": 25760.0, "risk": 120.0, "gain": 660.0, "more": "LIT: swept London low; CISD confirmed"}, "", ""),
-        ({"kind": "exit", "account": "Zlarior 50K", "side": "LONG", "usd": 660.0, "R": 5.5, "reason": "target",
-          "after": "today +$660, $1,540 to pass"}, "", ""),
-        ({"kind": "exit", "account": "ATLAS 25K", "side": "SHORT", "usd": -52.0, "R": -1.0, "reason": "stop", "after": "today -$52"}, "", ""),
-        ({"kind": "setup", "key": "setup:preview"}, "Zlarior LONG swept London low 4/10", "Waiting for the CISD on the 5-minute chart."),
-        ({"kind": "report", "key": "cond:preview:notrade", "notify_type": "problems"}, "No trade today: FOMC day",
+        ({"kind": "entry", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "contract": "MNQ", "price": 25000.0, "stop": 24900.0,
+          "target": 25150.0, "risk": 200.0, "gain": 300.0}, "", ""),
+        ({"kind": "exit", "account": "Zlarior 50K", "side": "LONG", "usd": 300.0, "reason": "target", "after": "today +$300",
+          "web": {"entry": 25000.0, "exit_px": 25150.0, "qty": 1, "side": "LONG"}}, "", ""),
+        ({"kind": "exit", "account": "Zlarior 50K", "side": "LONG", "usd": -200.0, "reason": "stop", "after": "today -$200",
+          "web": {"entry": 25000.0, "exit_px": 24900.0, "qty": 1, "side": "LONG"}}, "", ""),
+        ({"kind": "exit", "account": "ATLAS 25K", "side": "SHORT", "usd": 0.0, "reason": "breakeven", "after": "today $0",
+          "web": {"entry": 25000.0, "exit_px": 25000.0, "qty": 1, "side": "SHORT"}}, "", ""),
+        ({"kind": "exit", "account": "ATLAS 25K", "side": "SHORT", "qty": 1, "usd": 180.0, "reason": "closed by hand",
+          "web": {"exit": "HAND CLOSE", "qty": 1, "side": "SHORT"}}, "", ""),
+        ({"kind": "report", "key": "guard:day:preview", "notify_type": "daily_summary",
+          "card": {"rows": [{"name": "Zlarior 50K", "today": 300.0, "trades": 2}, {"name": "ATLAS 25K", "today": 0.0, "trades": 1}]}},
+         "Day Mon Nov 30: +$300", ""),
+        ({"kind": "report", "key": "cond:preview:notrade", "notify_type": "problems"}, "No trade today: big news day (FOMC)",
          "The bot sits out big news days by design."),
         ({"kind": "pc_silent", "minutes": 20}, "", ""),
-        ({"kind": "bot_stopped", "bot": "Zlarior", "why": "The server is not running in trading hours"}, "", ""),
+        ({"kind": "bot_stopped", "bot": "Zlarior"}, "", ""),
         ({"kind": "dll_near", "account": "ATLAS 25K", "limit": 500.0, "left": 100.0}, "", ""),
-        ({"kind": "report", "key": "guard:day:preview", "notify_type": "daily_summary"}, "Day Fri Nov 27: +$608",
-         "Zlarior 50K: +$660 today, $1,540 to pass\nATLAS 25K: -$52 today"),
+        ({"kind": "payout_ready", "account": "ATLAS 25K", "amount": 1000.0}, "", ""),
     ]
 
 

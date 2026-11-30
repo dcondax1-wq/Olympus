@@ -576,10 +576,17 @@ def t_misc():
     t_in = ts(2026, 11, 20, 15, 33, 2)
     p = push.outcome_payload("MFFU 50K", "LONG", "KEEP-ALIVE", -2.4, t_in, t_in + 30, src="pc", qty=1,
                              who="Keep-alive on Zlarior 50K")
-    m = notify.exit_message(p, now=t_in + 31, ctx={})
-    check("the phone's exit alert (whole dollars, as every exit alert): 'Keep-alive on Zlarior 50K: closed LONG -$2 "
+    os.environ["LE_TG_PRETTY"] = "0"
+    try:
+        m = notify.exit_message(p, now=t_in + 31, ctx={})
+    finally:
+        os.environ.pop("LE_TG_PRETTY", None)
+    check("the phone's exit alert, old words (switch off: whole dollars): 'Keep-alive on Zlarior 50K: closed LONG -$2 "
           "(keep-alive)' / '1 MNQ · 3:33 PM ET.'", m["title"] == "Keep-alive on Zlarior 50K: closed LONG −$2 (keep-alive)"
           or m["title"] == "Keep-alive on Zlarior 50K: closed LONG -$2 (keep-alive)", m)
+    m = notify.exit_message(p, now=t_in + 31, ctx={})
+    check("the phone's exit alert, one sentence (day-onesentence): '🛑 Keep-alive lost -$2.40 on Zlarior 50K (Long 1 MNQ).'",
+          m["title"] == "\U0001F6D1 Keep-alive lost -$2.40 on Zlarior 50K (Long 1 MNQ)." and m["body"] == "", m)
     check("a real-account alert (the phone gets it), never a Sim / paper one", notify.real_trade(p)
           and not notify.real_trade(dict(p, account="Sim101")))
 

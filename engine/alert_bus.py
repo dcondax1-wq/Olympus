@@ -504,7 +504,7 @@ def send_telegram_photo(c: dict, photo_path: str, caption: str, silent: bool) ->
 
 
 def send_discord(c: dict, title: str, body: str, silent: bool) -> tuple:
-    data = {"content": f"**{title}**\n{body}"[:1990], "allowed_mentions": {"parse": []}}
+    data = {"content": (f"**{title}**\n{body}" if str(body or "").strip() else str(title))[:1990], "allowed_mentions": {"parse": []}}
     if silent:
         data["flags"] = 4096                                    # SUPPRESS_NOTIFICATIONS: arrives without a ping
     st, txt = _http("POST", c["webhook"].split("?")[0] + "?wait=true", json.dumps(data).encode("utf-8"),
@@ -515,6 +515,15 @@ def send_discord(c: dict, title: str, body: str, silent: bool) -> tuple:
     return None, f"Discord answered {st or 'nothing'} {str(txt or '')[:80]}".strip()
 
 
+def _hdr(title) -> str:
+    """ntfy's Title header: ASCII as it is, else RFC 2047 UTF-8 (day-notify2: the emoji reaches the phone, never a '?')."""
+    try:
+        from . import msg_style
+        return msg_style.header(title)
+    except Exception:
+        return str(title or "").encode("ascii", "replace").decode("ascii")
+
+
 def send_ntfy(title: str, body: str, silent: bool, tags: str = "") -> tuple:
     try:
         from . import notify as N
@@ -523,8 +532,14 @@ def send_ntfy(title: str, body: str, silent: bool, tags: str = "") -> tuple:
         nc = {}
     if not nc.get("topic"):
         return None, "no private ntfy topic"
-    h = {"Content-Type": "text/plain; charset=utf-8", "Title": title.encode("ascii", "replace").decode("ascii"),
-         "Priority": "low" if silent else "high"}
+    try:                                                  # day-onesentence: the one sentence is the message, no Title on top
+        from . import msg_style
+        title, body = msg_style.ntfy_parts(title, body)
+    except Exception:
+        pass
+    h = {"Content-Type": "text/plain; charset=utf-8", "Priority": "low" if silent else "high"}
+    if title:
+        h["Title"] = _hdr(title)
     if tags:
         h["Tags"] = tags
     st, txt = _http("POST", f"{nc['ntfy']}/{nc['topic']}", body.encode("utf-8"), h)
@@ -577,9 +592,32 @@ def _pretty_on() -> bool:
     return str(os.environ.get(PRETTY_OFF, "1")).strip() != "0"
 
 
+STRONG = ("telegram", "discord")      # a real read-receipt channel (a message id), not "a server took it"
+
+
+def one_message(s: dict | None = None) -> bool:
+    """day-notify2 (owner: one event = one message): an entry / exit that Telegram / Discord delivered is NOT also copied to ntfy /
+    the app. notify_settings.json "one_message": false = the old two-channel copy. Emergencies ("dual") always go twice."""
+    try:
+        from . import notify as N
+        return (s or N.settings()).get("one_message", True) is not False
+    except Exception:
+        return True
+
+
+_one_message_real = one_message
+
+
 def tg_text(ev: dict, title: str, body: str) -> str:
-    """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble."""
+    """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble.
+    day-onesentence: deliver() already made the one sentence (engine/msg_style) -> sent as it is."""
     if _pretty_on():
+        try:
+            from . import msg_style
+            if str(title or "").startswith(msg_style.EMOJIS):
+                return f"{title}\n{body}" if body else str(title)
+        except Exception:
+            pass
         try:
             from . import tg_pretty
             return tg_pretty.fmt(ev, title, body)
@@ -725,9 +763,16 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
         ev = dict(_d(ev))                                  # this delivery's own copy (the chart thread's "started" flag stays here)
         cfg = cfg if cfg is not None else config()
         title, body = text(ev)
+        if _pretty_on():
+            try:                                           # day-onesentence: ONE sentence, every channel (engine/msg_style), the test too
+                from . import msg_style
+                title, body = msg_style.lines(ev, title, body)
+            except Exception:
+                pass
         silent = is_silent(ev, now=now, s=s)
         order = list(ev.get("only") or channels(cfg))
         dual = ev.get("kind") in DUAL or bool(ev.get("dual"))
+        one = _pretty_on() and ev.get("kind") in ("entry", "exit") and not ev.get("dual") and one_message()
         need = int(_f(ev.get("need")) or (2 if dual else 1))
         need = min(need, len(order)) or 1
         dual = dual or need > 1
@@ -749,6 +794,8 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                 if rid:
                     res["receipts"][ch] = rid
                     res["failed"].pop(ch, None)
+                    if one and ch in STRONG:
+                        need = len(res["receipts"])        # day-notify2: Telegram / Discord gave a real receipt: one event = one message
                 else:
                     res["failed"][ch] = why
             if len(res["receipts"]) >= need:
@@ -803,6 +850,93 @@ def _warn_down(res: dict, cfg: dict, path, log_path, now) -> None:
                 cfg=cfg, path=path, log_path=log_path, now=now)
 
 
+# day-notify2 (owner: "one event = one message"): the SAME condition seen by several watchers (engine/fast_alarm, the 15-minute
+# report's cond:, engine/alerts_plus crit:, engine/guards le-guard, engine/hang_guard, engine/readiness ...) reaches the phone once.
+# A topic = what happened (not who noticed it); a second message on the same topic inside its window goes to the daily digest
+# (no buzz). "Back to normal" / resolved clears the topic, so the next new problem rings again. Trades and summaries have no topic.
+TOPICS = [   # (topic, window seconds, key / title words)
+    ("no_stop", 3600, ("no_stop", "stop_missing", "unprotected", "guard:recon", "has no stop", "no stop")),
+    ("feed_stale", 3600, ("feed_stale", "feed stale")),
+    ("nt_down", 3600, ("nt_down", "ops:nt:down", "ninjatrader closed", "ninjatrader disconnected")),
+    ("bot_down", 3600, ("bot_down", "bot_stopped", "hang:open", "hang:loop", "hang:restart", "not polling", "bot stopped", "server hung")),
+    ("clock", 6 * 3600, ("guard:clock:", "crit:clock", "clock drift")),
+    ("update", 6 * 3600, ("auto:update:failed", "auto:crash", "post_update", "guard:upd", "crit:update", "update failed", "update stuck",
+                          "rolled back")),
+    ("missed", 1800, ("exec:miss", "guard:miss", ":missed", "missed trade")),
+    ("room", 3 * 3600, ("guard:room", "eval_floor", "guard:dd:", "guard:dll:", "guard:risk:", "daily loss limit near", "room getting low")),
+    ("hedge", 1800, ("hedge",)),
+    ("ready", 3 * 3600, ("guard:ready", "guard:notready", "ready:ok", "ready:no", "guard:arm:", "not ready")),
+    ("roll", 6 * 3600, ("guard:roll", "roll:", "ops:roll", "contract roll")),
+    ("payout", 12 * 3600, ("payout:", "payout5:", "fleet:payout", "payout ready")),
+    ("passed", 12 * 3600, ("life:passed", "fleet:passed", "eval:passed", "profit target reached", "eval passed", "passed the eval")),
+]
+BACK_WORDS = ("back:", ":back:", "hang:back", "crit_clear", "back to normal", "resolved", "answers again", "is back")
+
+
+def topic_of(ev: dict) -> tuple:
+    """(topic, window_s, is_back) of a problem / notice; (None, 0, False) for trades, summaries, tests, setups. Pure."""
+    try:
+        if str(ev.get("kind") or "") in ("entry", "exit", "test", "daily", "brief", "setup", "channel_down"):
+            return None, 0, False
+        key = str(ev.get("key") or "").lower()
+        if key.startswith(("guard:day:", "guard:week:", "guard:brief:", "digest:", "open:", "close:", "fill:", "out:")):
+            return None, 0, False
+        words = f"{key} {str(ev.get('title') or '').lower()}"
+        back = any(w in words for w in BACK_WORDS)
+        title = str(ev.get("title") or "")
+        who = title.split(":", 1)[0].strip().lower() if ":" in title and len(title.split(":", 1)[0]) <= 40 else ""
+        # red team #51: EVERY topic is per account (a second account's no-stop / not-armed / hedge is its own message, never a
+        # "repeat"): the title's "<who>:" prefix, else the key's last part when it names one (cond:no_stop:atlas -> "atlas")
+        tail = key.rsplit(":", 1)[-1] if ":" in key else ""
+        acct = who or (tail if tail and not tail.replace("-", "").replace(".", "").isdigit() and len(tail) <= 24 else "")
+        for name, win, needles in TOPICS:
+            if any(n in words for n in needles):
+                if acct:
+                    name = f"{name}|{acct}"
+                return name, win, back
+        return None, 0, back
+    except Exception:
+        return None, 0, False
+
+
+def _topic_release(name: str, path=None) -> None:
+    try:
+        with _LOCK:
+            st = _state(path)
+            if name in (st.get("topics") or {}):
+                st["topics"].pop(name, None)
+                _save_state(st, path)
+    except Exception:
+        pass
+
+
+def topic_gate(ev: dict, path=None, now=None) -> str | None:
+    """None = send. Else why it is held (the digest has it). A back-to-normal clears its topic and is sent. Never raises."""
+    try:
+        if not one_message() or ev.get("kind") == "test":
+            return None
+        name, win, back = topic_of(ev)
+        if not name:
+            return None
+        t = time.time() if now is None else now
+        with _LOCK:
+            st = _state(path)
+            tp = st.setdefault("topics", {})
+            if back:
+                tp.pop(name, None)
+                _save_state(st, path, t)
+                return None
+            last = _f(tp.get(name))
+            if last is not None and t - last < win:
+                return f"same problem as {int((t - last) // 60)} min ago ({name})"
+            tp[name] = t
+            _save_state(st, path, t)
+        ev["_topic"] = name
+        return None
+    except Exception:
+        return None
+
+
 def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _zero: bool = False) -> str:
     """THE call for every alert: queue one event, return at once ("queued" | "dup" | "off" | "bad"). A daemon thread delivers
     (deliver). on_done(result) runs on that thread after delivery (e.g. notify.instant_record). wait=True = deliver here (a
@@ -828,6 +962,11 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
         with _LOCK:
             if key and (key in _PENDING or was_sent(key)):
                 return "dup"
+        held = topic_gate(ev)
+        if held:                                          # day-notify2: one condition, one message; the repeat waits in the digest
+            digest_add(str(ev.get("title") or ""), str(ev.get("body") or "").split(". ")[0], key=key or str(ev.get("title") or ""))
+            return "dup"
+        with _LOCK:
             if key:
                 _PENDING.add(key)
 
@@ -835,6 +974,8 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
             r = {}
             try:
                 r = deliver(ev, cfg=c)
+                if ev.get("_topic") and not (r or {}).get("ok"):
+                    _topic_release(ev["_topic"])           # nothing reached the phone: the next watcher's copy may go
             finally:
                 with _LOCK:
                     _PENDING.discard(key)

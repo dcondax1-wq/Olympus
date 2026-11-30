@@ -31,6 +31,8 @@ if ROOT not in sys.path:
 os.environ["LE_PR_NO_NET"] = "1"                   # the real HTTP helper refuses: only the fakes answer
 
 from zoneinfo import ZoneInfo  # noqa: E402
+if __name__ == "__main__":   # day-notify2 (only when this suite runs, never on import)
+    os.environ.setdefault("LE_TG_PRETTY", "0")   #: this suite checks the old words (switch off); the one style: tests/test_msg_style
 
 from engine import notify as N  # noqa: E402
 from tools import pc_report as R  # noqa: E402
