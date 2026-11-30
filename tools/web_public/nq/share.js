@@ -65,7 +65,7 @@ export async function todaySource() {
   return { day: M.day, total: closed.length ? M.todayUsd : acc.reduce((s, a) => s + (a.usd || 0), 0), accounts: acc, source: 'live',
     trades: closed.map((x) => ({ name: x.name, side: x.side, usd: x.usd, r: x.r, t: x.t, xt: x.xt, entry: x.entry, exit: x.exit })),
     streak: M.streak && M.streak.kind ? { kind: M.streak.kind, n: M.streak.n } : null, week: week || null,
-    bars: s0 ? u.filter((r) => r[0] >= s0 && r[0] <= t) : u, postT: +lite.t || null };
+    bars: s0 ? u.filter((r) => r[0] >= s0 && r[0] <= t) : u, postT: +lite.t || null, openN: M.today.filter((x) => x.open && !x.nofill).length };
 }
 
 /** a past day from replay/<day>.json (the bots' backtest twins on the PC's bars): stamped BACKTEST */
@@ -93,7 +93,9 @@ function render() {
   cv.dataset.w = String(cv.width); cv.dataset.h = String(cv.height);
   cv.setAttribute('aria-label', textOf(S.M, S.opts).join(' · '));
   $('sum').textContent = S.M.source === 'backtest' ? `Backtest twin of ${S.M.date}: not a live result.` : `${S.M.date}: ${S.M.n} trade${S.M.n === 1 ? '' : 's'}.`;
-  $('redNote').hidden = S.M.green;
+  const rn = $('redNote');   // day-appqa: a $0 day is not red; open trades count once they close
+  rn.hidden = S.M.green;
+  rn.textContent = S.M.flat ? `No closed trade ${S.M.source === 'backtest' ? 'that day' : 'yet today'}${S.src && S.src.openN ? `: ${S.src.openN} trade${S.src.openN === 1 ? ' is' : 's are'} still open and count once closed` : ''}. The card shows closed trades only.` : 'A red day: there is no automatic button for it, but you can still make the card.';
   S.blob = null;
 }
 function setSeg(id, key, val) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === val)); S.opts[key] = val; render(); }

@@ -37,7 +37,7 @@ export function cardModel(src) {
   const rs = trades.map((t) => num(t.r)).filter((x) => x !== null);
   const st = S.streak && num(S.streak.n) ? S.streak : null;
   return {
-    day: S.day || '', date: niceDate(S.day || ''), total, green: total > 0, source: S.source === 'backtest' ? 'backtest' : 'live',
+    day: S.day || '', date: niceDate(S.day || ''), total, green: total > 0, flat: Math.abs(total) < 0.5,   /* day-appqa: $0 is not a red day */ source: S.source === 'backtest' ? 'backtest' : 'live',
     accounts, trades, n: trades.length, wins, losses, emoji: trades.map((t) => (Math.round(t.usd) > 0 ? '✅' : Math.round(t.usd) < 0 ? '❌' : '➖')).join(''),
     r: rs.length ? rs.reduce((s, x) => s + x, 0) : null,
     streak: st ? `${st.n} ${st.kind === 'W' ? 'win' : 'loss'}${st.n === 1 ? '' : st.kind === 'W' ? 's' : 'es'} in a row` : null,
@@ -49,7 +49,7 @@ export function cardModel(src) {
 export function textOf(M, opts) {
   const o = opts || {}, out = [];
   out.push('OLYMPUS · NQ', M.date);
-  out.push(o.hideUsd ? (M.r !== null ? rr(M.r) : (M.green ? 'GREEN DAY' : 'RED DAY')) : usd(M.total));
+  out.push(o.hideUsd ? (M.r !== null ? rr(M.r) : (M.green ? 'GREEN DAY' : M.flat ? 'FLAT DAY' : 'RED DAY')) : usd(M.total));
   out.push(o.hideUsd ? 'day result in R' : 'day P&L');
   if (M.source === 'backtest') out.push('BACKTEST · not a live result');
   for (const a of M.accounts) {
@@ -87,7 +87,7 @@ export function draw(canvas, M, opts) {
   const [W, H] = SIZES[o.size] || SIZES.post;
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d'), T = THEME[o.style] || THEME.neon, story = o.size === 'story';
-  const up = M.green, money = up ? C.mint : C.red, pad = 72;
+  const up = M.green, money = up ? C.mint : M.flat ? C.gold : C.red, pad = 72;
   T.bg(g, W, H);
   g.textBaseline = 'alphabetic';
   // brand + date
@@ -97,11 +97,11 @@ export function draw(canvas, M, opts) {
   if (M.source === 'backtest') { y += 54; g.fillStyle = C.gold; g.font = font(28, 800); g.textAlign = 'left'; g.fillText('BACKTEST · not a live result', pad, y); }
   // the big number
   y += story ? 270 : 210;
-  const big = o.hideUsd ? (M.r !== null ? rr(M.r) : (M.green ? 'GREEN DAY' : 'RED DAY')) : usd(M.total);
+  const big = o.hideUsd ? (M.r !== null ? rr(M.r) : (M.green ? 'GREEN DAY' : M.flat ? 'FLAT DAY' : 'RED DAY')) : usd(M.total);
   g.textAlign = 'center';
   let fs = story ? 230 : 196; g.font = font(fs, 900);
   while (g.measureText(big).width > W - 2 * pad && fs > 90) { fs -= 8; g.font = font(fs, 900); }
-  if (T.glow) { g.shadowColor = up ? 'rgba(119,219,137,.85)' : 'rgba(255,93,108,.8)'; g.shadowBlur = T.glow * 2.4; }
+  if (T.glow) { g.shadowColor = up ? 'rgba(119,219,137,.85)' : M.flat ? 'rgba(241,193,75,.6)' : 'rgba(255,93,108,.8)'; g.shadowBlur = T.glow * 2.4; }
   const grd = g.createLinearGradient(0, y - fs, 0, y); grd.addColorStop(0, o.style === 'clean' ? C.ink : C.gold); grd.addColorStop(1, money);
   g.fillStyle = grd; g.fillText(big, W / 2, y);
   g.shadowBlur = 0; g.shadowColor = 'transparent';
