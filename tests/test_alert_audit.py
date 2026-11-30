@@ -14,8 +14,11 @@ e. ATLAS on Zlarior 50K (combo).
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
+if __name__ == "__main__":   # day-notify2 (only when this suite runs, never on import)
+    os.environ.setdefault("LE_TG_PRETTY", "0")   # this audit checks the old words + R (switch off); the one style: tests/test_msg_style
 
 from tests import test_trade_alerts as T
 from engine import push as P
