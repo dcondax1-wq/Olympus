@@ -64,7 +64,9 @@ def main() -> int:
         P._crit_ntfy = saved_crit
         check("b. pc_send_now of a kill crit: sent > 0 (fake Web Push)", r.get("sent", 0) > 0 and sent, r)
         check("b. ... and its private ntfy copy is sent too (instant_problem)", asked == ["crit:kill:1"], asked)
-        # c
+        # c (delivery mechanics: day-notify2's "same problem = one message" rule is tested in tests/test_msg_style)
+        keep_one = AB.one_message
+        AB.one_message = lambda *a, **k: False
         from engine import readiness as R
         a = {"key": "ready:no:1", "title": "NOT READY: Zlarior is not armed", "body": "Fix: START BOT.", "quiet": False}
         P.app_send = lambda payload, **k: {"sent": 1}
@@ -115,6 +117,7 @@ def main() -> int:
     finally:
         AB.drain(5)
         AB.STATE_PATH, AB.LOG_PATH, AB._HTTP, N.INSTANT_PATH, P.app_send, P.pc_config, P.enabled, AB._SLEEP = saved
+        AB.one_message = getattr(AB, "_one_message_real", AB.one_message)
         if old_home is None:
             os.environ.pop("OLYMPUS_HOME", None)
         else:

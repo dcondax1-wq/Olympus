@@ -328,6 +328,12 @@ def quiet_part(b):
 def _quiet_part(b):
     """At 02:05 ET: an entry / exit arrive WITHOUT sound (the owner's TRADE_RING yes / no is open), a summary too; "bot
     stopped", a hedge block and a non-soft problem ring; a soft keep-alive line is silent like on the old path."""
+    try:                                                    # a new night: day-notify2's "same problem = one message" memory starts empty
+        st = AB._state()
+        st["topics"] = {}
+        AB._save_state(st)
+    except Exception:
+        pass
     t = NIGHT
     got = run(b, lambda: P._pc_send(fill(t, key_sfx="n")))
     check(f"[{b.mode}] quiet: a 02:05 ET entry arrives without sound on every channel", got and all(g[2] for g in got), got)

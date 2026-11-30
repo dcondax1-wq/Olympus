@@ -1347,8 +1347,14 @@ def _pc_send(payload, sender=None, ntfy=None, ntfy_exit=None, retry_s=None) -> d
     except Exception as e:
         res, app_ok = {"sent": 0, "errors": [e.__class__.__name__]}, False
     if not trade:
-        if app_ok:
+        crit_once = critical(payload) and ntfy is None and sender is None and not payload.get("silent") and _bus_one()
+        if app_ok and not crit_once:
             res = _app()
+        elif crit_once:
+            # day-notify2 (owner: one event = one message): Telegram is set up, so a critical alarm goes there ONCE (its crit: copy
+            # below -> instant_problem -> the bus, which also drops the other watchers' copies of the same problem); no app copy and
+            # no 10-minute repeats on top. A silent "Resolved" still goes to the app (no sound).
+            res = {"sent": 0, "skipped": "critical: Telegram has it (one message)"}
         if critical(payload) and ntfy is None and sender is None:
             res["ntfy"] = _crit_ntfy(payload)
         if k == "risk" and str(payload.get("key") or "").startswith("hedge"):
@@ -1446,6 +1452,15 @@ def _trade_log(payload: dict, res: dict) -> None:
             fh.write(json.dumps(row, default=str) + "\n")
     except Exception:
         pass
+
+
+def _bus_one() -> bool:
+    """The alert bus is set up (Telegram / Discord) and one_message is on (notify_settings.json, default on). Never raises."""
+    try:
+        from . import alert_bus as AB
+        return AB.active() and AB.one_message()
+    except Exception:
+        return False
 
 
 def _bus_send(payload: dict) -> dict | None:

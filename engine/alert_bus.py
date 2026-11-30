@@ -599,6 +599,9 @@ def one_message(s: dict | None = None) -> bool:
         return True
 
 
+_one_message_real = one_message
+
+
 def tg_text(ev: dict, title: str, body: str) -> str:
     """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble.
     day-notify2: deliver() already made the 2 lines (engine/msg_style) -> sent as they are."""
@@ -841,6 +844,89 @@ def _warn_down(res: dict, cfg: dict, path, log_path, now) -> None:
                 cfg=cfg, path=path, log_path=log_path, now=now)
 
 
+# day-notify2 (owner: "one event = one message"): the SAME condition seen by several watchers (engine/fast_alarm, the 15-minute
+# report's cond:, engine/alerts_plus crit:, engine/guards le-guard, engine/hang_guard, engine/readiness ...) reaches the phone once.
+# A topic = what happened (not who noticed it); a second message on the same topic inside its window goes to the daily digest
+# (no buzz). "Back to normal" / resolved clears the topic, so the next new problem rings again. Trades and summaries have no topic.
+TOPICS = [   # (topic, window seconds, key / title words)
+    ("no_stop", 3600, ("no_stop", "stop_missing", "unprotected", "guard:recon", "has no stop", "no stop")),
+    ("feed_stale", 3600, ("feed_stale", "feed stale")),
+    ("nt_down", 3600, ("nt_down", "ops:nt:down", "ninjatrader closed", "ninjatrader disconnected")),
+    ("bot_down", 3600, ("bot_down", "bot_stopped", "hang:open", "hang:loop", "hang:restart", "not polling", "bot stopped", "server hung")),
+    ("clock", 6 * 3600, ("guard:clock:", "crit:clock", "clock drift")),
+    ("update", 6 * 3600, ("auto:update:failed", "auto:crash", "post_update", "guard:upd", "crit:update", "update failed", "update stuck",
+                          "rolled back")),
+    ("missed", 1800, ("exec:miss", "guard:miss", ":missed", "missed trade")),
+    ("room", 3 * 3600, ("guard:room", "eval_floor", "guard:dd:", "guard:dll:", "guard:risk:", "daily loss limit near", "room getting low")),
+    ("hedge", 1800, ("hedge",)),
+    ("ready", 3 * 3600, ("guard:ready", "guard:notready", "ready:ok", "ready:no", "guard:arm:", "not ready")),
+    ("roll", 6 * 3600, ("guard:roll", "roll:", "ops:roll", "contract roll")),
+    ("payout", 12 * 3600, ("payout:", "payout5:", "fleet:payout", "payout ready")),
+    ("passed", 12 * 3600, ("life:passed", "fleet:passed", "eval:passed", "profit target reached", " passed")),
+]
+BACK_WORDS = ("back:", ":back:", "hang:back", "crit_clear", "back to normal", "resolved", "answers again", "is back")
+
+
+def topic_of(ev: dict) -> tuple:
+    """(topic, window_s, is_back) of a problem / notice; (None, 0, False) for trades, summaries, tests, setups. Pure."""
+    try:
+        if str(ev.get("kind") or "") in ("entry", "exit", "test", "daily", "brief", "setup", "channel_down"):
+            return None, 0, False
+        key = str(ev.get("key") or "").lower()
+        if key.startswith(("guard:day:", "guard:week:", "guard:brief:", "digest:", "open:", "close:", "fill:", "out:")):
+            return None, 0, False
+        words = f"{key} {str(ev.get('title') or '').lower()}"
+        back = any(w in words for w in BACK_WORDS)
+        title = str(ev.get("title") or "")
+        who = title.split(":", 1)[0].strip().lower() if ":" in title and len(title.split(":", 1)[0]) <= 40 else ""
+        for name, win, needles in TOPICS:
+            if any(n in words for n in needles):
+                if name in ("room", "payout", "passed", "missed") and who:
+                    name = f"{name}|{who}"                # per account: a second account's low room is its own message
+                return name, win, back
+        return None, 0, back
+    except Exception:
+        return None, 0, False
+
+
+def _topic_release(name: str, path=None) -> None:
+    try:
+        with _LOCK:
+            st = _state(path)
+            if name in (st.get("topics") or {}):
+                st["topics"].pop(name, None)
+                _save_state(st, path)
+    except Exception:
+        pass
+
+
+def topic_gate(ev: dict, path=None, now=None) -> str | None:
+    """None = send. Else why it is held (the digest has it). A back-to-normal clears its topic and is sent. Never raises."""
+    try:
+        if not one_message() or ev.get("kind") == "test":
+            return None
+        name, win, back = topic_of(ev)
+        if not name:
+            return None
+        t = time.time() if now is None else now
+        with _LOCK:
+            st = _state(path)
+            tp = st.setdefault("topics", {})
+            if back:
+                tp.pop(name, None)
+                _save_state(st, path, t)
+                return None
+            last = _f(tp.get(name))
+            if last is not None and t - last < win:
+                return f"same problem as {int((t - last) // 60)} min ago ({name})"
+            tp[name] = t
+            _save_state(st, path, t)
+        ev["_topic"] = name
+        return None
+    except Exception:
+        return None
+
+
 def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _zero: bool = False) -> str:
     """THE call for every alert: queue one event, return at once ("queued" | "dup" | "off" | "bad"). A daemon thread delivers
     (deliver). on_done(result) runs on that thread after delivery (e.g. notify.instant_record). wait=True = deliver here (a
@@ -866,6 +952,11 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
         with _LOCK:
             if key and (key in _PENDING or was_sent(key)):
                 return "dup"
+        held = topic_gate(ev)
+        if held:                                          # day-notify2: one condition, one message; the repeat waits in the digest
+            digest_add(str(ev.get("title") or ""), str(ev.get("body") or "").split(". ")[0], key=key or str(ev.get("title") or ""))
+            return "dup"
+        with _LOCK:
             if key:
                 _PENDING.add(key)
 
@@ -873,6 +964,8 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
             r = {}
             try:
                 r = deliver(ev, cfg=c)
+                if ev.get("_topic") and not (r or {}).get("ok"):
+                    _topic_release(ev["_topic"])           # nothing reached the phone: the next watcher's copy may go
             finally:
                 with _LOCK:
                     _PENDING.discard(key)

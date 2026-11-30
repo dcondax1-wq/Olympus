@@ -217,12 +217,69 @@ def t_setup_digest(tmp):
           notify.merge({}).get("one_message", True) is True)
 
 
+def t_dups(tmp):
+    print("5. one event = one message: the same problem from several watchers reaches the phone once", flush=True)
+    from engine import alert_bus as AB, push as P
+    sent = []
+    keep = (AB.STATE_PATH, AB.LOG_PATH, AB.DIGEST_PATH, AB._HTTP)
+    AB.STATE_PATH, AB.LOG_PATH, AB.DIGEST_PATH = (os.path.join(tmp, "ab.json"), os.path.join(tmp, "ab.jsonl"), os.path.join(tmp, "dg.json"))
+    AB._HTTP = lambda m, u, b, h, t: (sent.append(json.loads(b)["text"]) or (200, '{"ok": true, "result": {"message_id": 3}}'))
+    cfg = {"telegram": {"token": "123456:" + "A" * 35, "chat_id": "1"}, "ntfy": False, "webpush": False}
+    try:
+        evs = [{"kind": "problem", "key": "fast:feed_stale:1", "title": "FEED STALE", "body": "Bars 4 min old.", "report": True},
+               {"kind": "report", "key": "cond:feed_stale:2", "title": "FEED STALE (still)", "body": "Bars 9 min old.", "report": True},
+               {"kind": "problem", "key": "crit:feed_stale:2026-11-30", "title": "Feed stale", "body": "x", "report": True}]
+        rs = [AB.send(e, cfg=cfg, wait=True) for e in evs]
+        dg = json.load(open(AB.DIGEST_PATH)) if os.path.exists(AB.DIGEST_PATH) else {}
+        check("FEED STALE from fast_alarm, the report and alerts_plus: ONE Telegram, the others wait in the digest",
+              len(sent) == 1 and rs[1:] == ["dup", "dup"] and len(dg.get("items") or []) == 2, (rs, sent, dg))
+        AB.send({"kind": "problem", "key": "back:feed_stale:3", "title": "Back to normal", "body": "Bars fresh.", "report": True}, cfg=cfg, wait=True)
+        AB.send({"kind": "problem", "key": "fast:feed_stale:4", "title": "FEED STALE", "body": "Again.", "report": True}, cfg=cfg, wait=True)
+        check("'Back to normal' goes, and the NEXT time it happens rings again", len(sent) == 3 and "FEED STALE" in sent[-1], sent)
+        sent.clear()
+        AB.send({"kind": "report", "key": "guard:dll:a:1", "title": "ATLAS 25K: daily loss limit near (80%)", "body": "$100 left.", "report": True}, cfg=cfg, wait=True)
+        AB.send({"kind": "report", "key": "guard:dll:b:1", "title": "Zlarior 50K: daily loss limit near (75%)", "body": "$300 left.", "report": True}, cfg=cfg, wait=True)
+        AB.send({"kind": "report", "key": "guard:risk:a:150", "title": "ATLAS 25K: $150 left (floor)", "body": "x", "report": True}, cfg=cfg, wait=True)
+        check("room low is per account: ATLAS and Zlarior each get one, ATLAS's second watcher is held", len(sent) == 2
+              and "ATLAS" in sent[0] and "Zlarior" in sent[1], sent)
+        sent.clear()
+        AB._HTTP = lambda m, u, b, h, t: (0, "offline")
+        AB.send({"kind": "problem", "key": "fast:no_stop:1", "title": "TRADE HAS NO STOP", "body": "Place a stop now.", "report": True,
+                 "backoff": ()}, cfg=cfg, wait=True)
+        AB._HTTP = lambda m, u, b, h, t: (sent.append(json.loads(b)["text"]) or (200, '{"ok": true, "result": {"message_id": 4}}'))
+        AB.send({"kind": "problem", "key": "crit:unprotected:1", "title": "Unprotected position", "body": "Place a stop now.", "report": True},
+                cfg=cfg, wait=True)
+        check("nothing reached the phone the first time -> the next watcher's copy still goes", len(sent) == 1 and "stop" in sent[0].lower(), sent)
+        sent.clear()
+        AB.send({"kind": "entry", "key": "fill:1", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "price": 25000.0}, cfg=cfg, wait=True)
+        AB.send({"kind": "entry", "key": "fill:2", "account": "ATLAS 25K", "side": "LONG", "qty": 1, "price": 25000.0}, cfg=cfg, wait=True)
+        check("trades never fold together (each entry is its own message)", len(sent) == 2, sent)
+    finally:
+        AB.STATE_PATH, AB.LOG_PATH, AB.DIGEST_PATH, AB._HTTP = keep
+    app, asked = [], []
+    keep2 = (P.app_send, P._crit_ntfy, P._bus_one, P.pc_app_ok)
+    P.app_send = lambda payload, **k: (app.append(payload), {"sent": 1})[1]
+    P._crit_ntfy = lambda p: asked.append(p.get("key")) or "sent"
+    P.pc_app_ok = lambda p: True
+    try:
+        P._bus_one = lambda: True
+        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key="crit:kill:1"))
+        a1 = (len(app), list(asked))
+        P._bus_one = lambda: False
+        P._pc_send(P.text_payload("PC", "kill", "KILL SWITCH fired", "b", key="crit:kill:2"))
+    finally:
+        P.app_send, P._crit_ntfy, P._bus_one, P.pc_app_ok = keep2
+    check("a critical with Telegram set up: ONE copy (Telegram via its crit: alarm), no app copy / repeats; without Telegram: app + ntfy as before",
+          a1 == (0, ["crit:kill:1"]) and len(app) == 1 and asked == ["crit:kill:1", "crit:kill:2"], (a1, len(app), asked))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="msgstyle_")
     t_lines()
     t_channels(tmp)
     t_switch()
     t_setup_digest(tmp)
+    t_dups(tmp)
     n = sum(ok for _, ok in RESULTS)
     print(f"\nmsg style: {n}/{len(RESULTS)} " + ("ALL PASS" if n == len(RESULTS) else "FAILED"))
     return 0 if n == len(RESULTS) else 1
