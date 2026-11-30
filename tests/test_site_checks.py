@@ -39,9 +39,9 @@ GOOD = {
     "tools/web_public/kalshi/index.html": '<link rel="stylesheet" href="kalshi.css?v=k44"><script src="kalshi.js?v=k44"></script>\n',
     "tools/web_public/kalshi/kalshi.css": "a{}\n", "tools/web_public/kalshi/kalshi.js": "//k\n",
     "tools/web_public/kalshi/sw.js": "const CACHE = 'kalshi-k44';\nconst SHELL = ['./', './kalshi.css?v=k44', './kalshi.js?v=k44'];\n",
-    "tools/web_public/jarvis/index.html": '<script type="module" src="./portal.js?v=p2"></script>\n',
+    "tools/web_public/jarvis/index.html": '<script type="module" src="./portal.js?v=p3"></script>\n',
     "tools/web_public/jarvis/portal.js": "//p\n",
-    "tools/web_public/jarvis/sw.js": "const CACHE = 'jarvis-v9';\nconst SHELL = ['./', './portal.js?v=p2'];\n",
+    "tools/web_public/jarvis/sw.js": "const CACHE = 'jarvis-v9';\nconst SHELL = ['./', './portal.js?v=p3'];\n",
     "tools/web_public/launcher.js": "var x = 1;\n", "web_next/js/next/launcher.js": "var x = 1;\n",
 }
 
@@ -67,7 +67,7 @@ def main() -> int:
         w = [i for i in SC.worker_tags(r) if "kalshi.js" in i["text"]]
         check("b. ... and the worker precaching kalshi.js?v=k44 while the page loads k45 too", len(w) == 1 and "?v=k44" in w[0]["text"], SC.worker_tags(r))
         bad = dict(GOOD)
-        bad["tools/web_public/jarvis/sw.js"] = GOOD["tools/web_public/jarvis/sw.js"].replace("portal.js?v=p2", "portal.js?v=p1")
+        bad["tools/web_public/jarvis/sw.js"] = GOOD["tools/web_public/jarvis/sw.js"].replace("portal.js?v=p3", "portal.js?v=p1")
         r = site(bad); roots.append(r)
         w = SC.worker_tags(r)
         check("b. the Jarvis worker precaching portal.js?v=p1 while the page loads p2 is named", len(w) == 1 and "portal.js?v=p1" in w[0]["text"], w)

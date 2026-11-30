@@ -2,7 +2,7 @@
 // These skylines are illustrations. Counts and details always come from the catalogue / dataset.
 const NS = 'http://www.w3.org/2000/svg';
 import { cityRoutes } from './routes.js?v=r3';
-import { planCityNetwork } from './network-layout.js?v=n1';
+import { planCityNetwork } from './network-layout.js?v=n2';
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const svgNode = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 export const WORLDS = [

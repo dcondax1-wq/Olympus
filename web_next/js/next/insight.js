@@ -11,7 +11,7 @@ import { depth } from './depth.js';   // count-ups, play-in and the card tilt (p
 // ------------------------------------------------------------------ page shell (section + stylesheet)
 (function ensure() {
   if (!document.querySelector('link[href^="/css/insight.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/insight.css?v=2'; document.head.appendChild(l);   // v2: the 3D / glass look
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/insight.css?v=3'; document.head.appendChild(l);   // v2: the 3D / glass look
   }
   if (!document.getElementById('page-insight')) {
     const ref = document.getElementById('page-board') || document.querySelector('section.page');

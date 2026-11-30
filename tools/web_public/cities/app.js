@@ -8,9 +8,9 @@
 import { $, el, store, clamp, lerp, hash32, rng, cityOfDay, todayStr, seedOfDay, fmtField, plain } from './util.js';
 import { DATASETS, loadDataset, fieldMap } from './datasets.js?v=atlas2';
 import { generate, validateSpec, Picker, evalExpr, parseExpr } from './generator.js';
-import { mountWorld } from './world.js?v=w3';
+import { mountWorld } from './world.js?v=w4';
 import { cityRoutes } from './routes.js?v=r3';
-import { cityResultPage, planCityNetwork } from './network-layout.js?v=n1';
+import { cityResultPage, planCityNetwork } from './network-layout.js?v=n2';
 import { openDistrictWorld } from './district-world.js?v=d3';
 import { insight } from './insight.js';
 import { randomSpec, seedDataset, newSeed, cleanSeed } from './procedural.js';

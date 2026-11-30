@@ -1,5 +1,5 @@
 // Independent, GPU-free recovery if a cached 3D/controller module cannot load.
-import { mountWorld } from './world.js?v=w2';
+import { mountWorld } from './world.js?v=w4';
 import { openDistrictWorld } from './district-world.js?v=d3';
 import { loadDataset } from './datasets.js?v=atlas2';
 export async function recoverAtlas() {

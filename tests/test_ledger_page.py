@@ -61,7 +61,7 @@ def part_a():
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon, the fx library",
           '<link rel="stylesheet" href="../olympus/olympus.css?v=o7">' in html and 'src="../olympus/themes.js?v=o11"' in html and 'src="../olympus/olympus.js?v=o29" data-app="ledger"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html and 'rel="icon" href="icon.svg"' in html
-          and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f1" in html and "fx-text.js?v=f1" in html and 'data-oly-fx="odometer"' in html)
+          and 'rel="apple-touch-icon"' in html and "fx-core.js?v=f1" in html and "fx-text.js?v=f2" in html and 'data-oly-fx="odometer"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
     sc = js["ledgerscene.js"]
     check("a. 3D is Jarvis's three.js and the OLYMPUS render core + materials; no WebGLRenderer of its own; rc.render(); the core is disposed; the fx library's godRays",
