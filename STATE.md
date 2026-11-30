@@ -27,6 +27,9 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-11-30 strategy factory (branch empire-factory, research only, nothing live touched)
+- `tools/factory/run.py <specs> --batch <tag>`: spec (DESIGN + signals) -> pick Jan-Jun 2026, check Jul-Nov + 2021-25, costs in, MFFU 50K/25K evals, flip placebo + Holm, look-ahead cut check, corr with LIT/ATLAS/BLITZ -> `research/factory/<name>/CARD.md` (PASS / WATCH / NO). Contract `research/factory/SPEC.md`; tests `python -X utf8 -m tests.test_factory` (run_area area `factory`). Examples ORB + VWAP fade: both NO. Books cache ends 2026-10-16 (rebuild `python tools/factory/books.py`, needs numba).
+
 ## 2026-11-29 Sunday landing (~14:45 ET, before the PC's 17:02 update + 18:00 open)
 - Landed: funded_life "building" label (red team #49), Dec 10 roll gaps (team-rollcheck-rt, #50: contract_expiry reads every spelling, _broker_net sees an old-contract position), Week Ahead card, LIT regime meter, P&L calendar, payout fan chart, Bias card ("not a trade signal"), site-sweep label fixes, research: ATLAS fresh (EMA carries; 4 trades = the window), POSEIDON levels (5 trades carry it; level fills lost, chase fills won), bias + biasfilter + ATLAS pre-market (all REJECTED, TESTED_AND_REJECTED). Nightly nqsite now also runs weekahead / lit_regime / payfan_build / bias_build.
 - Not landed: team-killdrill (POSEIDON Sim lane ignores pause + phone flatten: needs a fix branch + red team), team-speed (never pushed), team-bias research (never pushed). Telegram flatten stays refused unless the owner says "yes Telegram flatten".
