@@ -1,20 +1,22 @@
 """ONE message style for every phone channel (day-notify2 2026-11-30, owner: "I need better notifications, all of the stuff it gives
 me is very confusing. Executions should be e.g. Long 1 MNQ @ 25000. +300 if won. -200 if loses, then the result should give me a
-clear result. Other notifications way easier too.").
+clear result. Other notifications way easier too."). day-onesentence (same day, owner: "Notifications should be a sentence only.
+They are coming like paragraphs, and as soon as I close trades I should get a notification."): ONE sentence, <= CAP (110) characters.
 
-lines(ev, title, body) -> (line1, line2): at most 2 short lines, emoji first, $ on every trade line, no ids, no jargon. Used by
-Telegram (engine/tg_pretty.fmt), the bus's Discord / ntfy / Olympus app copies (engine/alert_bus.deliver), the Olympus app's own
-trade notices (engine/push.app_payload / report_payload) and the private ntfy alerts (engine/notify.entry_message / exit_message /
-problem_message / _post). The same event reads the same everywhere.
+sentence(ev, title, body) -> one line, emoji first, $ on every trade message, no ids / e-mails / jargon. lines() = (sentence, "") is
+what every channel calls: Telegram (engine/tg_pretty.fmt), the bus's Discord / ntfy / Olympus app copies (engine/alert_bus.deliver),
+the Olympus app's own notices (engine/push.app_payload / report_payload), the private ntfy alerts (engine/notify entry_message /
+exit_message / problem_message) and tools/pc_report's ntfy alert. one() is THE cap they all end in (word boundary, never mid-number).
+ntfy gets the sentence as its message with no Title (ntfy_parts); the app gets it as the title with an empty body.
 
-  entry   "🟢 LONG 1 MNQ @ 25,000 · Zlarior 50K"      "✅ +$300 if it wins · 🛑 -$200 if it loses"
-  win     "✅ WON +$300 · Zlarior 50K"                "LONG 1 MNQ 25,000 → 25,150 · today +$300"
-  loss    "🛑 LOST -$200 · Zlarior 50K"               "LONG 1 MNQ 25,000 → 24,900 · today -$200"
-  even    "⚪ EVEN $0 · Zlarior 50K"                  "LONG 1 MNQ 25,000 → 25,000 · today +$0"
-  day     "📊 Today +$608 · 2 wins 1 loss"            "Zlarior 50K +$660 · ATLAS 25K -$52"
-  other   "<emoji> one plain sentence"                "what to do (or: Nothing to do.)"
-Pure (reads only notify's small instant-state file for the day's wins / losses and trade_card's saved entry); never raises: any
-trouble = the title and the first sentence, cut, with an emoji. Tests: python -X utf8 -m tests.test_msg_style
+  entry   "🟢 Short 1 MNQ @ 27,127 on ATLAS 25K: +$636 if it wins, -$80 if it loses."
+  win     "✅ Won +$300 on Zlarior 50K (Long 1 MNQ 25,000 → 25,150)."
+  loss    "🛑 Lost -$200 on Zlarior 50K (Long 1 MNQ 25,000 → 24,900)."
+  hand    "✋ You closed Short 1 MNQ on ATLAS 25K: about +$180."           (engine/live + account_b 'HAND CLOSE')
+  day     "📊 Today +$100: 1 win 1 loss (Zlarior 50K +$300, ATLAS 25K -$200)."
+  other   "<emoji> <plain title>: <what to do, or the $, or the one fact>."
+Pure (reads only notify's small instant-state file for the day's wins / losses and trade_card's saved entry); never raises.
+Tests: python -X utf8 -m tests.test_msg_style
 """
 from __future__ import annotations
 
@@ -43,6 +45,7 @@ R_RX = re.compile(r"\s*\(?[+\-−]?\d+(?:\.\d+)?\s?R\b\)?(?:\s*multiple)?")     
 # account numbers / firm ids: letters + a 5+ digit run (MFFUEVBLDR1234567, FFN12345678) or a bare 7+ digit number. red team #51:
 # was any 5+ digit run, which also ate prices and $ ("Stop at 25630.25" -> "Stop at.25", "$10000" -> "$")
 ID_RX = re.compile(r"(?<![$\d.,])(?:[A-Za-z][\w-]*\d{5,}[\w-]*|\d{7,})(?![\d.,])")
+EMAIL_RX = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 KEY_RX = re.compile(r"\b(?:cond|guard|fill|out|crit|back|auto|rep|ka|setup):[\w:.-]+")  # internal keys / codes
 ACTION_RX = re.compile(r"\b(place|press|request|run|wait|check|open|type|restart|start bot|stop bot|trade by|call|log in|tap|"
                        r"reply|send|do not|don't|double-click|click|install|buy|turn on|turn off|switch|connect|plug|"
@@ -92,6 +95,7 @@ def scrub(s, n: int = LINE_MAX) -> str:
     except Exception:
         pass
     s = re.sub(r"\.\.\.\d{2,}", "", s)
+    s = EMAIL_RX.sub("", s)                                     # day-onesentence: an e-mail address never reaches the phone
     s = ID_RX.sub("", s)
     s = KEY_RX.sub("", s)
     s = R_RX.sub("", s)
@@ -99,9 +103,10 @@ def scrub(s, n: int = LINE_MAX) -> str:
         s = rx.sub(b, s)
     s = s.replace("−", MINUS)
     s = re.sub(r"\(\s*[,·]?\s*\)", "", s)
+    s = re.sub(r"\s+(?:on|for|of)\s*(?=[:;,.)]|$)", "", s)          # "NO stop on <id>:" -> "NO stop:" (the id is gone)
     s = re.sub(r"\s+([,.;:])", r"\1", _WS.sub(" ", s)).strip(" ,;·")
     s = re.sub(r"[,;]\s*\.", ".", s)
-    return s if len(s) <= n else s[: n - 1].rstrip(" ,;:·-") + "…"
+    return s if len(s) <= n else one(s, n)                     # day-onesentence: the same word-boundary cut as the cap
 
 
 def _plain(s, n: int = LINE_MAX) -> str:
@@ -274,7 +279,8 @@ def day_lines(ev, title, body) -> tuple:
             tot = float(m.group(2).replace(",", "")) * (-1 if m.group(1) in ("-", "−") else 1)
     day = str(ev.get("key") or "").split(":")[-1] if str(ev.get("key") or "").startswith("guard:day:") else None
     w, l = _wins_losses(day if day and re.match(r"^\d{4}-\d{2}-\d{2}$", day) else None)
-    n = sum(int(_f(r.get("trades")) or 0) for r in rows or [] if isinstance(r, dict) and not r.get("sim")) if rows else None
+    n = sum(int(_f(r.get("trades")) or 0) for r in rows or [] if isinstance(r, dict) and not r.get("sim")) \
+        if rows and any(isinstance(r, dict) and r.get("trades") is not None for r in rows) else None
     if w is not None:
         score = f"{w} win{'s' if w != 1 else ''} {l} loss{'es' if l != 1 else ''}"
     elif n is not None:
@@ -297,7 +303,7 @@ def week_lines(ev, title, body) -> tuple:
     rows = card.get("rows") if isinstance(card.get("rows"), list) else None
     if rows:
         l2 = " · ".join(f"{scrub(r.get('name'), 28) or 'Account'} {usd(r.get('total', r.get('week', r.get('usd')))) or '$0'}"
-                        for r in rows if isinstance(r, dict) and not r.get("sim"))[:LINE_MAX]
+                        for r in rows if isinstance(r, dict) and not r.get("sim"))
     else:
         acc = [s for s in sentences(body) if MONEY_RX.search(s)]
         l2 = scrub(acc[0]) if acc else NOTHING
@@ -349,117 +355,318 @@ def _jargony(s: str) -> bool:
 
 def _end(s: str) -> str:
     s = s.rstrip()
-    return s if not s or s[-1] in ".!?)" else s + "."
+    return s if not s or s[-1] in ".!?…" else s + "."
 
 
-def _action_or_money(body, title, have: str = "", calm: bool = True) -> str:
-    """Line 2 of a notice: the $ (when the title has none) or the one sentence that explains it, then what to do, or
-    'Nothing to do.' when there is nothing to do (and it fits)."""
-    ss = [s for s in sentences(body) if scrub(s) and scrub(s) not in have and not _repeats(s, title)]
-    act = next((s for s in ss if ACTION_RX.match(s.strip())), "") or next((s for s in ss if ACTION_RX.search(s)), "")
-    mon = ""
-    if not MONEY_RX.search(str(title or "")):
-        mon = next((s for s in ss if MONEY_RX.search(s) and re.search(r"\b(at most|max|worst|up to|left|limit)\b", s, re.I)), "") \
-            or next((s for s in ss if MONEY_RX.search(s)), "")
-    rest = [s for s in ss if s not in (act, mon)]
-    expl = next((s for s in rest if not _jargony(s)), "") or (rest[0] if rest else "")    # the plain-word sentence first
-    lead = scrub(mon, L2_MAX) if mon and mon != act else scrub(expl, L2_MAX) if expl else ""
-    tail = scrub(act, L2_MAX) if act else (NOTHING if calm else "")
-    both = f"{_end(lead)} {tail}".strip() if lead else tail
-    if both and len(both) <= L2_MAX:
-        return both
-    return scrub(act, L2_MAX) if act else (_end(lead) if lead else (NOTHING if calm else "See the PC."))
+def _is_day(ev, title) -> bool:
+    k, key = ev.get("kind"), str(ev.get("key") or "")
+    return key.startswith("guard:day:") or (k == "daily" and not ev.get("report")) or \
+        (str(ev.get("notify_type")) == "daily_summary" and str(title or "").lower().startswith("day "))
 
 
-def notice_lines(ev, title, body) -> tuple:
-    e = emoji_for(ev, title, body)
-    t = _plain(title) or scrub((sentences(body) or [""])[0])
-    if not t:
-        t = "Olympus notice"
-    return f"{e} {t}", _action_or_money(body, t, calm=e in CALM)
+def _day_ev(ev) -> dict:
+    if ev.get("kind") == "daily" and ev.get("rows") is not None:
+        return dict(ev, card={"rows": [dict(r, today=_d(r).get("usd"), name=_d(r).get("name") or _d(r).get("account"))
+                                       for r in ev.get("rows") or []]})
+    return ev
 
 
-def special_lines(ev, title, body):
+# ------------------------------------------------------------------------------------------------ ONE sentence (day-onesentence)
+# Owner 2026-11-30: "Notifications should be a sentence only. They are coming like paragraphs." Every phone message is now ONE
+# line, emoji first, at most CAP characters. one() is THE cap: lines() (every channel's styling) ends in it.
+CAP = 110
+_TRIM_END = " ,;:·-–→(/&+"
+_NAMES = {"Zlarior", "Telegram", "Discord", "Olympus", "Tradovate", "Windows", "Atlas", "Zeus", "Insta", "Kalshi", "Rapid", "Builder",
+          "Apex", "Lucid", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Jan", "Feb", "Mar", "Apr",
+          "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "I"}
+HAND_WORDS = ("hand close", "closed by hand", "hand closed")
+
+
+def one(s, n: int = CAP) -> str:
+    """THE cap every channel's text passes through: one line, at most n characters, cut at a word boundary (a price or $ amount is
+    never split: '25,0…' cannot happen), an unclosed '(' part dropped, '…' when cut."""
+    s = _WS.sub(" ", str(s or "")).strip()
+    if len(s) <= n:
+        return s
+    cut = s[: n - 1]
+    if s[n - 1] != " ":                                   # cut inside a word / number: back to the last space
+        sp = cut.rfind(" ")
+        cut = cut[:sp] if sp > 0 else re.sub(r"[\d$,.+\-]+$", "", cut)
+    cut = cut.rstrip(_TRIM_END + ".")
+    if cut.count("(") > cut.count(")"):
+        cut = cut[: cut.rfind("(")].rstrip(_TRIM_END + ".")
+    return cut + "…"
+
+
+def _fit(*cands) -> str:
+    """The first candidate (most complete first) that fits CAP, else the last one, cut."""
+    cs = [_end(c) for c in cands if c]
+    for c in cs:
+        if len(c) <= CAP:
+            return c
+    return one(cs[-1]) if cs else ""
+
+
+def _side(s) -> str:
+    s = str(s or "").strip().upper()
+    return s.capitalize() if s in ("LONG", "SHORT") else ""
+
+
+def _on(who: str) -> str:
+    return f" on {who}" if who else ""
+
+
+def _lc(s: str) -> str:
+    """'Check the PC' after a colon reads 'check the PC'; names (NinjaTrader, MFFU, Zlarior) keep their capital."""
+    w = s.split(" ", 1)[0]
+    core = re.sub(r"[^A-Za-z]", "", w)
+    if core and core[0].isupper() and (len(core) == 1 or core[1:].islower()) and core not in _NAMES and core != "I":
+        return w[0].lower() + s[1:]
+    return s
+
+
+_KEEP_CAPS = {"MNQ", "NQ", "LIT", "ATLAS", "MFFU", "PC", "ZEUS", "BLITZ", "ET", "LONG", "SHORT", "BUY", "SELL", "CPI", "FOMC",
+              "STOP", "START", "BOT", "TEST", "OK", "AI"}
+
+
+def _calm_title(t: str) -> str:
+    """'MISSED TRADE' / 'FEED STALE: bars 6 min old' -> 'Missed trade' / 'Feed stale: bars 6 min old' (no shouting); names and
+    sizes ('ATLAS 25K') stay as they are."""
+    head, sep, rest = t.partition(":")
+    ws = head.split()
+    alpha = [w for w in ws if w.isalpha()]
+    if len(alpha) >= 2 and all(w.isupper() for w in alpha) and any(w not in _KEEP_CAPS for w in alpha):
+        out = []
+        for i, w in enumerate(ws):
+            if not w.isalpha() or w in _KEEP_CAPS:
+                out.append(w)
+            else:
+                out.append(w.capitalize() if i == 0 else w.lower())
+        head = " ".join(out)
+    return head + sep + rest
+
+
+def entry_sentence(ev) -> str:
+    w = _d(ev.get("web"))
+    side = _side(ev.get("side") or w.get("side")) or "Trade"
+    q = _f(ev.get("qty") if ev.get("qty") is not None else w.get("qty"))
+    c = str(ev.get("contract") or "MNQ")
+    p = _f(ev.get("price") if ev.get("price") is not None else w.get("entry"))
+    what = f"{side}" + (f" {int(q)}" if q else "") + f" {c}" + (f" @ {px(p)}" if p is not None else "")
+    who = _acct(ev)
+    _l1, l2 = entry_lines(ev)
+    m_win = re.search(r"\+\$[\d,.]+ if it wins", l2)
+    m_loss = re.search(r"-\$[\d,.]+ if it loses", l2)
+    money = ", ".join(m.group(0) for m in (m_win, m_loss) if m)
+    head = f"{E['entry']} {what}{_on(who)}"
+    return _fit(f"{head}: {money}" if money else f"{head}: no stop or target in this notice, check the NQ page",
+                f"{E['entry']} {what}: {money}" if money else "", head)
+
+
+def exit_sentence(ev) -> str:
+    w = _d(ev.get("web"))
+    v = _f(ev.get("usd") if ev.get("usd") is not None else w.get("usd"))
+    who = _acct(ev)
+    saved = _saved_entry(ev)
+    side = _side(ev.get("side") or w.get("side") or saved.get("side"))
+    q = _f(ev.get("qty") if ev.get("qty") is not None else w.get("qty")) or _f(saved.get("qty"))
+    size = " ".join(x for x in (side, f"{int(q)} MNQ" if q else "") if x)
+    raw = " ".join(str(x or "") for x in (w.get("exit"), ev.get("reason"))).strip().lower()
+    if any(h in raw for h in HAND_WORDS):                 # day-handclose: the owner closed it at the broker himself
+        what = f"{E['hand']} You closed {size or 'the trade'}{_on(who)}"
+        return _fit(f"{what}: about {usd(v) if abs(v) > 0.5 else '$0'}" if v is not None else what, what)
+    _l1, l2 = exit_lines(ev)
+    move = ""
+    e_ = _f(w.get("entry")) if _f(w.get("entry")) is not None else _f(saved.get("entry"))
+    x_ = _f(w.get("exit_px"))
+    if e_ is not None and x_ is not None and abs(x_ - e_) <= max(500.0, e_ * 0.05):
+        move = f"{px(e_)} → {px(x_)}"
+    elif e_ is not None:
+        move = f"in at {px(e_)}"
+    why = str(ev.get("reason") or w.get("exit") or "").strip().lower()
+    try:
+        from . import notify
+        why = notify.EXIT_WORDS.get(why.upper(), why).lower()
+    except Exception:
+        pass
+    note = EXIT_PLAIN.get(why, "") if why else ""
+    ka = who.lower().startswith("keep-alive on ")       # "🛑 Keep-alive lost -$2.40 on Zlarior 50K", not "Lost … on Keep-alive on …"
+    if ka:
+        who = who[len("keep-alive on "):]
+    if v is None:
+        head = f"{E['info']} {'Keep-alive' if ka else 'Trade'} closed{_on(who)}"
+    elif v > 0.5:
+        head = f"{E['win']} {'Keep-alive won' if ka else 'Won'} {usd(v)}{_on(who)}"
+    elif v < -0.5:
+        head = f"{E['loss']} {'Keep-alive lost' if ka else 'Lost'} {usd(v)}{_on(who)}"
+    else:
+        head = f"{E['even']} {'Keep-alive even' if ka else 'Even'} $0{_on(who)}"
+    full = " ".join(x for x in (size, move) if x)
+    par = lambda *xs: (f" ({', '.join(x for x in xs if x)})" if any(xs) else "")
+    return _fit(head + par(full, note), head + par(full), head + par(size, note), head + par(size), head)
+
+
+def day_sentence(ev, title, body) -> str:
+    l1, l2 = day_lines(_day_ev(ev), title, body)
+    head = l1.replace(" · ", ": ", 1)                     # "📊 Today +$100: 1 win 1 loss"
+    accts = [] if l2 == NOTHING else [x for x in l2.split(" · ") if x]
+    cands = [f"{head} ({', '.join(accts[:i])})" for i in range(len(accts), 0, -1)]
+    return _fit(*cands, head)
+
+
+def week_sentence(ev, title, body) -> str:
+    l1, l2 = week_lines(ev, title, body)
+    card = _d(ev.get("card"))
+    if isinstance(card.get("rows"), list) and l2 != NOTHING:
+        accts = [x for x in l2.split(" · ") if x]
+        return _fit(*[f"{l1} ({', '.join(accts[:i])})" for i in range(len(accts), 0, -1)], l1)
+    accts = []
+    for x in sentences(body):
+        m = re.match(r"^(.{2,40}?):\s*([+\-−]?\$[\d,]+(?:\.\d+)?)", scrub(x))
+        if m:
+            accts.append(f"{m.group(1)} {m.group(2)}")
+    if accts:
+        return _fit(*[f"{l1} ({', '.join(accts[:i])})" for i in range(len(accts), 0, -1)], l1)
+    return _fit(f"{l1}: {_lc(l2)}" if l2 != NOTHING else "", l1)
+
+
+def special_sentence(ev, title, body):
     k = ev.get("kind")
+    who = scrub(ev.get("account") or "Your account", 40)
     if k == "pc_silent":
         mins = _f(ev.get("minutes"))
-        return f"{E['alarm']} Your PC has not reported" + (f" for {int(mins)} min" if mins else ""), "Check the PC: press STOP BOT, then START BOT."
+        return _end(f"{E['alarm']} Your PC has not reported" + (f" for {int(mins)} min" if mins else "")
+                    + ": press STOP BOT, then START BOT")
     if k == "bot_stopped" and not str(title or "").strip():
-        return (f"{E['alarm']} {scrub(ev.get('bot') or 'Zlarior', 30)} stopped in trading hours",
-                "Open the PC and press START BOT.")
+        return _fit(f"{E['alarm']} {scrub(ev.get('bot') or 'Zlarior', 30)} stopped in trading hours: open the PC and press START BOT",
+                    f"{E['alarm']} {scrub(ev.get('bot') or 'Zlarior', 30)} stopped: press START BOT on the PC")
     if k in ("dll_near", "dd_near"):
         lim, left = _f(ev.get("limit")), _f(ev.get("left"))
-        what = "the daily loss limit" if k == "dll_near" else "the max loss limit"
-        who = scrub(ev.get("account") or "Your account", 40)
-        return (f"{E['warn']} {who}: {usd(left, False)} left before {what}" + (f" ({usd(lim, False)})" if lim else ""),
-                "The bot trades smaller. No hand trades today." if k == "dll_near" else "Trade small or not at all until it recovers.")
+        what = "its daily loss limit" if k == "dll_near" else "its max loss limit"
+        tail = "the bot trades smaller" if k == "dll_near" else "trade small or not at all"
+        base = f"{E['warn']} {who} has {usd(left, False) or 'little'} left before {what}"
+        return _fit(base + (f" ({usd(lim, False)})" if lim else "") + f"; {tail}", base + f"; {tail}", base)
     if k == "seven_day":
-        who = scrub(ev.get("account") or "Your account", 40)
         n = int(_f(ev.get("day")) or 5)
-        return f"{E['cal']} {who}: {n} days with no trade (MFFU closes it after 7)", f"Trade by {ev.get('deadline') or 'day 7'}: the bot will if it gets a setup."
+        by = str(ev.get("deadline") or "").strip()
+        base = f"{E['cal']} {who}: {n} days with no trade, MFFU closes it after 7"
+        return _fit(base + (f", trade by {by}" if by else ""), base)
     if k == "payout_ready":
-        who = scrub(ev.get("account") or "Your account", 40)
-        return f"{E['money']} {who}: payout ready, {usd(ev.get('amount') or 1000, False)}", "Request it on MFFU today."
+        return _fit(f"{E['money']} {who} payout ready: {usd(ev.get('amount') or 1000, False)}, request it on MFFU today")
     if k == "hedge_risk":
         nf = [scrub(x, 30) for x in ev.get("not_flat") or []]
         if nf:
-            return f"{E['hand']} Hand trade: wait", f"Not flat yet: {', '.join(nf)}. Wait until every account is flat."
-        return f"{E['hand']} {_plain(title) or 'Hand trade risk'}", _action_or_money(body, title)
+            return _fit(f"{E['hand']} Hand trade: wait until every account is flat (not flat: {', '.join(nf)})",
+                        f"{E['hand']} Hand trade: wait until every account is flat")
+        return None
     if k == "channel_down":
-        nm = {"telegram": "Telegram", "discord": "Discord", "ntfy": "ntfy", "webpush": "the Olympus app"}.get(ev.get("channel"), "One alert channel")
-        return f"{E['dish']} Alerts: {nm} is not delivering", "Your alerts come here instead. Run TEST_ALERT on the PC to check."
+        nm = {"telegram": "Telegram", "discord": "Discord", "ntfy": "ntfy", "webpush": "Olympus app"}.get(ev.get("channel"), "One channel's")
+        return _end(f"{E['dish']} {nm} alerts are not delivering, so they come here instead")
     if k == "setup":
         t = str(title or "")
         if "cancel" in t.lower():
-            return f"{E['cancel']} The possible trade was cancelled", NOTHING
+            return f"{E['cancel']} The possible trade was cancelled."
         if "armed" in t.lower():
-            return f"{E['armed']} {_plain(t)}: ready to enter", "Nothing to do: the bot enters by itself."
+            return _fit(f"{E['armed']} {_plain(t)}: ready, the bot enters by itself", f"{E['armed']} {_plain(t)}: ready to enter")
         m = re.search(r"(\d{1,2})/10", t)
         side = re.search(r"\b(LONG|SHORT)\b", t)
-        return (f"{E['setup']} Possible {side.group(1) + ' ' if side else ''}trade forming" + (f" ({m.group(1)} of 10 steps)" if m else ""),
-                "Nothing to do: the bot enters by itself if it completes.")
+        return _end(f"{E['setup']} Possible {side.group(1).capitalize() + ' ' if side else ''}trade forming"
+                    + (f" ({m.group(1)} of 10 steps)" if m else "") + ", the bot enters by itself")
+    if str(ev.get("key") or "").startswith("digest:"):
+        items = [x for x in sentences(body) if x]
+        names = []
+        for x in items:
+            for e in sorted(EMOJIS, key=len, reverse=True):
+                x = x[len(e):].strip() if x.startswith(e) else x
+            nm = _calm_title(_plain(re.split(r":\s", x, 1)[0], 40)).rstrip(" .")
+            if nm and nm not in names:
+                names.append(nm)
+        m = re.search(r"\((\d+)\)", str(title or ""))
+        n = int(m.group(1)) if m else len(items)
+        head = f"{E['info']} {n} quiet notice{'s' if n != 1 else ''} today"
+        return _fit(*[f"{head}: {', '.join(names[:i])}" for i in range(len(names), 0, -1)], head)
     return None
 
 
-def lines(ev: dict, title: str = "", body: str = "") -> tuple:
-    """(line1, line2) for one event, every channel. Never raises."""
+def _clause(x: str, money: bool = False) -> str:
+    """The short part of a long sentence: the part with the $ (money) or the first part, before a colon."""
+    parts = [p.strip() for p in re.split(r":\s+", x) if p.strip()]
+    if money:
+        return next((p for p in reversed(parts) if MONEY_RX.search(p)), "")
+    return parts[0] if parts and len(parts[0].split()) >= 3 else ""
+
+
+def notice_sentence(ev, title, body) -> str:
+    e = emoji_for(ev, title, body)
+    t = _calm_title(_plain(title) or scrub((sentences(body) or [""])[0])).rstrip(" .:;") or "Olympus notice"
+    t = t[0].upper() + t[1:]
+    if re.search(r"no trade for \d+ days?$", t) and "MFFU" not in t:
+        t += " (MFFU's limit is 7 days)"                 # the 7-day rule: the number that matters, in the sentence itself
+    ss = [scrub(s, L2_MAX) for s in sentences(body)]
+    ss = [s for s in ss if s and s != NOTHING and s not in t and not _repeats(s, t) and len(s.split()) >= 3]
+    act = next((s for s in ss if ACTION_RX.match(s)), "") or next((s for s in ss if ACTION_RX.search(s)), "")
+    mon = "" if MONEY_RX.search(t) else (next((s for s in ss if MONEY_RX.search(s) and re.search(r"\b(at most|max|worst|up to|left|limit)\b", s, re.I)), "")
+                                         or next((s for s in ss if MONEY_RX.search(s)), ""))
+    expl = next((s for s in ss if s not in (act, mon) and not _jargony(s)), "")
+    order = [mon, expl] if e in CALM else [act, mon, expl]          # a problem: what to do first; calm news: the $ first
+    sep = "; " if ":" in t else ": "
+    cands = []
+    for x in order:
+        bare = re.sub(r"\s*\([^)]*\)", "", x)                       # "(in and out, about -$2.40)" off when it does not fit
+        then = re.split(r",\s+then\s+", bare)[-1] if ", then " in bare else ""
+        short = re.split(r"\s+(?:while|because|so that|until|unless)\s+", then or bare)[0]
+        for y in (x, bare, then, short if short != (then or bare) else "", _clause(x, money=x == mon and x != act)):
+            if y and (x != mon or x == act or MONEY_RX.search(y)):
+                cands.append(f"{e} {t}{sep}{_lc(y.rstrip('.'))}")
+    return _fit(*cands, f"{e} {t}")
+
+
+def sentence(ev: dict, title: str = "", body: str = "") -> str:
+    """THE one sentence for one event, every channel: emoji first, $ on trades, no ids / jargon, <= CAP characters. Never raises."""
     try:
         ev = ev if isinstance(ev, dict) else {}
         k = ev.get("kind")
         key = str(ev.get("key") or "")
-        if k == "test":
-            return scrub(title, 140) or f"{E['test']} Test", scrub(body, 140) or NOTHING
+        t0 = str(title or "").strip()
+        if t0.startswith(EMOJIS) and not str(body or "").strip() and k not in ("entry", "exit"):
+            return one(t0)                                # already one sentence (a styled payload sent on): never restyled
+        if k == "test":                                   # TEST_ALERT: its own words, one line ("🧪 TEST: …, stop …, risk $228.")
+            t1 = t0 if t0.startswith(EMOJIS) else f"{E['test']} {t0 or 'Test'}"
+            b1 = re.split(r"(?<=[.!?])\s", _WS.sub(" ", str(body or "")).strip())[0].rstrip(".")
+            return one(_fit(f"{t1.rstrip('.')}, {b1}" if b1 else t1, t1))
         if k == "entry" and not ev.get("report"):
-            l1, l2 = entry_lines(ev)
+            s = entry_sentence(ev)
         elif k == "exit" and not ev.get("report"):
-            l1, l2 = exit_lines(ev)
-        elif key.startswith("guard:day:") or (k == "daily" and not ev.get("report")) or str(ev.get("notify_type")) == "daily_summary" and str(title or "").lower().startswith("day "):
-            if k == "daily" and ev.get("rows") is not None:
-                ev = dict(ev, card={"rows": [dict(r, today=_d(r).get("usd")) for r in ev.get("rows") or []]})
-            l1, l2 = day_lines(ev, title, body)
+            s = exit_sentence(ev)
+        elif _is_day(ev, title):
+            s = day_sentence(ev, title, body)
         elif key.startswith("guard:week:") or str(ev.get("notify_type")) == "weekly_report":
-            l1, l2 = week_lines(ev, title, body)
+            s = week_sentence(ev, title, body)
         else:
-            sp = special_lines(ev, title, body)
-            l1, l2 = sp if sp else notice_lines(ev, title, body)
-        l1 = _keep_emoji(l1)
-        l2 = scrub(l2, L2_MAX) or NOTHING
-        return l1, l2
+            s = special_sentence(ev, title, body) or notice_sentence(ev, title, body)
+        if not s.startswith(EMOJIS):
+            s = f"{E['info']} {s}"
+        return one(s)
     except Exception:
-        return f"{E['info']} {scrub(title, 100) or 'Olympus notice'}", NOTHING
+        return one(f"{E['info']} {_end(scrub(title, 100) or 'Olympus notice')}")
 
 
-def _keep_emoji(l1: str) -> str:
-    """Scrub line 1 but keep its leading emoji (and an emoji used as a label inside, e.g. the entry's ✅ / 🛑)."""
-    for e in sorted(EMOJIS, key=len, reverse=True):
-        if l1.startswith(e):
-            return e + " " + scrub(l1[len(e):], LINE_MAX)
-    return f"{E['info']} " + scrub(l1, LINE_MAX)
+def lines(ev: dict, title: str = "", body: str = "") -> tuple:
+    """(the one sentence, ""): every channel's styling goes through here (Telegram, the bus's Discord / ntfy / app copies, the app's
+    own notices, ntfy direct, pc_report). An empty body = the channel shows the sentence alone. Never raises."""
+    return sentence(ev, title, body), ""
 
 
 def text(ev: dict, title: str = "", body: str = "") -> str:
-    a, b = lines(ev, title, body)
-    return f"{a}\n{b}"
+    return sentence(ev, title, body)
+
+
+def ntfy_parts(title, body) -> tuple:
+    """ntfy refuses an empty message ('triggered'): the one sentence goes as the message, no Title header ("" = leave it out)."""
+    t, b = str(title or "").strip(), str(body or "").strip()
+    if t and not b:
+        return "", t
+    return t, b
 
 
 # ------------------------------------------------------------------------------------------------ the Olympus app / ntfy payloads
@@ -492,12 +699,14 @@ def from_payload(p: dict) -> dict:
 
 
 def styled(p: dict) -> dict:
-    """The payload with title / body in the one style (Olympus app + ntfy). A test notice keeps its words. Never raises."""
+    """The payload with title = the one sentence, body "" (Olympus app + ntfy). A test notice keeps its words, on one line. Never
+    raises."""
     try:
         q = dict(_d(p))
-        if q.get("kind") == "test" or q.get("styled"):
+        if q.get("styled"):
             return q
-        a, b = lines(from_payload(q), q.get("title") or "", q.get("body") or "")
+        ev = {"kind": "test"} if q.get("kind") == "test" else from_payload(q)
+        a, b = lines(ev, q.get("title") or "", q.get("body") or "")
         q.update(title=a, body=b, styled=True)
         return q
     except Exception:

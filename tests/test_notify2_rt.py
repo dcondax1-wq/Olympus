@@ -1,6 +1,7 @@
 """red team #51 (day-notify2 2026-11-30): (1) the one-message topic gate is per account for EVERY topic (a second account's no-stop /
 not-armed / hedge is never swallowed as a repeat); (2) "flat time passed" is not an "eval passed"; (3) scrub keeps prices and $
-amounts, still drops account ids.
+amounts, still drops account ids. day-onesentence: (4) the cap (msg_style.one) never cuts a number, fuzzed; (5) a hand close from the
+real payload path (push.outcome_payload -> alert_bus.from_trade -> lines) is the ✋ sentence; (6) ntfy gets the sentence as its message.
     python -X utf8 -m tests.test_notify2_rt
 """
 from __future__ import annotations
@@ -43,6 +44,30 @@ def main():
         check(f"scrub keeps '{keep}'", keep in scrub(s), scrub(s))
     for s, gone in (("account MFFUEVBLDR1234567 flat", "1234567"), ("firm FFN12345678", "12345678"), ("acct 98765432", "98765432")):
         check(f"scrub drops the id in '{s}'", gone not in scrub(s), scrub(s))
+    import random
+    import re
+    from engine import msg_style as M, push as P
+    rnd, bad = random.Random(51), []
+    num = re.compile(r"[+\-]?\$?\d[\d,]*(?:\.\d+)?")
+    for _ in range(400):
+        words = [rnd.choice(["Long", "MNQ", "on", "Zlarior", "50K", "@", "→", "(", ")", "and", "the", "stop"]) if rnd.random() < .6 else
+                 rnd.choice([f"{rnd.randint(1000, 99999):,}", f"{rnd.randint(1000, 30000):,}.{rnd.randint(0, 99):02d}",
+                             f"+${rnd.randint(1, 9999):,}", f"-${rnd.randint(1, 999)}.{rnd.randint(0, 99):02d}"]) for _ in range(40)]
+        s = "\u2705 " + " ".join(words)
+        n = rnd.randint(40, 110)
+        o = M.one(s, n)
+        whole = set(num.findall(s))
+        if len(o) > n or "\n" in o or any(t not in whole for t in num.findall(o.rstrip("…"))):
+            bad.append((n, o))
+    check("the cap: 400 random lines, every cut <= its cap, one line, never a number cut in two", not bad, bad[:2])
+    from engine import alert_bus as A2
+    p = P.outcome_payload("ATLAS 25K", "SHORT", "HAND CLOSE", 180.0, 1795050000, 1795050900, src="pc", qty=1)
+    ev = A2.from_trade(p, "exit")
+    a, b = M.lines(ev, *A2.text(ev))
+    check("a hand close through the bus: '✋ You closed Short 1 MNQ on ATLAS 25K: about +$180.'",
+          (a, b) == ("✋ You closed Short 1 MNQ on ATLAS 25K: about +$180.", ""), (a, b))
+    check("ntfy: the sentence is the message, no Title (never an empty 'triggered' post)",
+          M.ntfy_parts("✅ Won +$300.", "") == ("", "✅ Won +$300.") and M.ntfy_parts("T", "B") == ("T", "B"))
     n = sum(RES)
     print(f"\n{n}/{len(RES)} passed")
     return 0 if n == len(RES) else 1

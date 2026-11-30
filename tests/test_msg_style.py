@@ -1,4 +1,5 @@
-"""ONE message style on every channel (day-notify2 2026-11-30): <= 2 lines, emoji first, $ on every trade message, no ids, no jargon.
+"""ONE message style on every channel (day-notify2 2026-11-30; day-onesentence: ONE sentence, <= 110 characters): emoji first, $ on
+every trade message, no ids / e-mails, no jargon, prices keep their thousands separators.
 Telegram (engine/tg_pretty), the bus's ntfy / app / Discord copies (engine/alert_bus), the Olympus app's own notices
 (engine/push.app_payload / report_payload), the private ntfy alerts (engine/notify entry / exit / problem messages + the RFC 2047
 Title) and pc_report's ntfy alert. Fakes only; never the owner's phone.
@@ -22,6 +23,8 @@ os.environ.setdefault("LE_SELFTEST_CHILD", "1")
 
 RESULTS = []
 ID = "MFFUEVBLDR8812345"
+MAIL = "trader.owner@example.com"
+CAP = 110
 JARGON = re.compile(r"\b(CISD|ATR|lobe|FVG|IFVG|BOS|MSS|OIF|displacement|swept|heartbeat|watchdog)\b|[+\-]?\d+(?:\.\d+)?R\b", re.I)
 
 
@@ -38,8 +41,15 @@ def rules(s: str, trade: bool = False) -> list:
     """What is wrong with one message ([] = fine)."""
     bad = []
     ls = s.splitlines()
-    if not 1 <= len(ls) <= 2:
+    if len(ls) != 1:
         bad.append(f"{len(ls)} lines")
+    if len(s) > CAP:
+        bad.append(f"{len(s)} characters")
+    if "@" in s.replace(" @ ", " ") or MAIL in s:
+        bad.append("an e-mail")
+    m = re.search(r"(?:^|[\s@$(→])(\d{4,})(?:\.\d+)?\b", s)
+    if m:
+        bad.append(f"a price without its thousands separator {m.group(1)!r}")
     if not emoji_first(s):
         bad.append("no emoji first")
     if ID in s or re.search(r"\d{5,}", s.replace(",", "X")):
@@ -96,12 +106,34 @@ def corpus():
         ("setup", {"kind": "setup", "key": "setup:lit:1"}, "Zlarior LONG swept London low 4/10", "Waiting for the CISD.", False),
         ("channel down", {"kind": "channel_down", "channel": "discord"}, "", "", False),
         ("odd", {"kind": "report", "key": "zzz"}, f"\U0001F525 *** weird {ID}", long_body, False),
+        ("hand close", {"kind": "exit", "key": "out:9", "account": "ATLAS 25K", "side": "SHORT", "qty": 1, "usd": 180.0,
+                        "reason": "closed by hand", "web": {"exit": "HAND CLOSE"}}, "", "", True),
+        ("keep-alive exit", {"kind": "exit", "key": "out:8", "account": "Keep-alive on Zlarior 50K", "side": "LONG", "qty": 1, "usd": -2.4,
+                             "reason": "keep-alive"}, "", "", True),
+        ("dd near", {"kind": "dd_near", "account": "Zlarior 50K", "limit": 2000.0, "left": 310.0}, "", "", True),
+        ("seven day", {"kind": "seven_day", "account": "ATLAS 25K", "day": 5, "deadline": "Friday"}, "", "", False),
+        ("hedge not flat", {"kind": "hedge_risk", "not_flat": ["ATLAS 25K", "Zlarior 50K"]}, "", "", False),
+        ("armed", {"kind": "setup", "key": "setup:lit:2"}, "Zlarior LONG armed", "", False),
+        ("cancelled", {"kind": "setup", "key": "setup:lit:3"}, "Zlarior setup cancelled", "", False),
+        ("bot stopped bare", {"kind": "bot_stopped", "bot": "ATLAS"}, "", "", False),
+        ("armed live", {"kind": "problem", "key": "guard:arm:lit"}, "Zlarior armed for today",
+         "Armed until 16:00 ET with 1 MNQ. Nothing to do.", False),
+        ("disarmed", {"kind": "problem", "key": "guard:arm:off"}, "Zlarior is NOT armed at 09:25 ET",
+         "The bot will not trade today. Type the live phrase on the PC to arm it.", False),
+        ("error mail", {"kind": "problem", "key": "cond:login"}, f"Login failed for {MAIL}",
+         f"Tradovate refused {MAIL} on {ID}. Log in again in NinjaTrader.", False),
+        ("digest", {"kind": "report", "key": "digest:2026-11-29", "notify_type": "daily_summary"}, "Olympus daily digest (3)",
+         "- \u2139\ufe0f Bot updated to the newest code.\n- \u26a0\ufe0f Feed stale: bars 4 min old.\n- \u23f8\ufe0f No trade today: FOMC.", False),
+        ("long title", {"kind": "problem", "key": "cond:long"}, "NinjaTrader refused the order for " + "the account " * 12 + "at 25,630.25",
+         "Check the connection " * 10, False),
+        ("test", {"kind": "test", "key": "test:1"}, "TEST: Zlarior 50K LONG opened, 6 MNQ @ 21,555.50",
+         "stop 21,574.00, risk $228. This is a test from TEST_ALERT: no trade was placed.", False),
         ("empty", {"kind": "report"}, "", "", False),
     ]
 
 
 def t_lines():
-    print("1. every kind: <= 2 lines, emoji first, $ on trade messages, no ids, no jargon", flush=True)
+    print("1. every kind: ONE line <= 110 characters, emoji first, $ on trade messages, no ids / e-mails, no jargon", flush=True)
     from engine import msg_style as M
     bad = []
     for name, ev, title, body, trade in corpus():
@@ -111,26 +143,54 @@ def t_lines():
             bad.append((name, b, s))
     check(f"{len(corpus())} kinds through msg_style: all clean", not bad, bad)
     want = {
-        "entry": "\U0001F7E2 LONG 1 MNQ @ 25,000 · Zlarior 50K\n✅ +$300 if it wins · \U0001F6D1 -$200 if it loses",
-        "won": "✅ WON +$300 · Zlarior 50K\nLONG 1 MNQ 25,000 → 25,150 · today +$300",
-        "lost": "\U0001F6D1 LOST -$200 · Zlarior 50K\nLONG 1 MNQ 25,000 → 24,900 · today -$200",
+        "entry": "\U0001F7E2 Long 1 MNQ @ 25,000 on Zlarior 50K: +$300 if it wins, -$200 if it loses.",
+        "won": "✅ Won +$300 on Zlarior 50K (Long 1 MNQ 25,000 → 25,150).",
+        "lost": "\U0001F6D1 Lost -$200 on Zlarior 50K (Long 1 MNQ 25,000 → 24,900).",
+        "hand close": "✋ You closed Short 1 MNQ on ATLAS 25K: about +$180.",
     }
     got = {n: M.text(ev, t, b) for n, ev, t, b, _ in corpus() if n in want}
-    check("the owner's own examples, word for word (entry / won / lost)", got == want, got)
+    check("the owner's own examples, word for word (entry / won / lost / hand close)", got == want, got)
+    s = M.text({"kind": "entry", "account": "ATLAS 25K", "side": "SHORT", "qty": 1, "price": 27127.0, "gain": 636.0, "risk": 80.0})
+    check("entry: '🟢 Short 1 MNQ @ 27,127 on ATLAS 25K: +$636 if it wins, -$80 if it loses.'",
+          s == "\U0001F7E2 Short 1 MNQ @ 27,127 on ATLAS 25K: +$636 if it wins, -$80 if it loses.", s)
     s = M.text(*[c for c in corpus() if c[0] == "entry short no $"][0][1:4])
     check("an entry without $ computes them from the prices (2 MNQ, 10 pts stop = $40, 50 pts target = $200)",
           "+$200 if it wins" in s and "-$40 if it loses" in s, s)
     s = M.text(*[c for c in corpus() if c[0] == "even"][0][1:4])
-    check("even: '⚪ EVEN $0 · ATLAS 25K'", s.startswith("⚪ EVEN $0 · ATLAS 25K"), s)
+    check("even: '⚪ Even $0 on ATLAS 25K.'", s.startswith("⚪ Even $0 on ATLAS 25K"), s)
     s = M.text(*[c for c in corpus() if c[0] == "day"][0][1:4])
-    check("day: '📊 Today +$100 · …' + one line per account, BLITZ / Sim never in it",
-          s.startswith("\U0001F4CA Today +$100") and "Zlarior 50K +$300 · ATLAS 25K -$200" in s and "BLITZ" not in s and "999" not in s, s)
+    check("day: '📊 Today +$100: … (Zlarior 50K +$300, ATLAS 25K -$200).', BLITZ / Sim never in it",
+          s.startswith("\U0001F4CA Today +$100") and "(Zlarior 50K +$300, ATLAS 25K -$200)" in s and "BLITZ" not in s and "999" not in s, s)
+    s = M.text(*[c for c in corpus() if c[0] == "week"][0][1:4])
+    check("week: '🗓️ This week +$1,214 (Zlarior 50K +$900, ATLAS 25K +$314).'", "+$1,214 (Zlarior 50K +$900, ATLAS 25K +$314)" in s, s)
     s = M.text(*[c for c in corpus() if c[0] == "missed"][0][1:4])
-    check("a problem: one plain sentence + what to do", "Check NinjaTrader is connected." in s and "did not route" in s, s)
-    s = M.text(*[c for c in corpus() if c[0] == "update"][0][1:4])
-    check("nothing to do -> says so", s.endswith("Nothing to do."), s)
+    check("a problem: its plain title + what to do, in one sentence", s == "⚠️ Missed trade: check NinjaTrader is connected.", s)
     s = M.text(*[c for c in corpus() if c[0] == "keep-alive"][0][1:4])
-    check("a notice whose title has no $ gets the $ line (the cap first): 'at most -$23'", "at most -$23" in s, s)
+    check("a notice whose title has no $ gets the $ (the cap first): 'at most -$23'", "at most -$23" in s, s)
+    s = M.text(*[c for c in corpus() if c[0] == "dll"][0][1:4])
+    check("room low: '⚠️ ATLAS 25K has $90 left before its daily loss limit ($500); …'",
+          s.startswith("⚠️ ATLAS 25K has $90 left before its daily loss limit ($500)"), s)
+    s = M.text(*[c for c in corpus() if c[0] == "error mail"][0][1:4])
+    check("an e-mail address and an account id never reach the phone", MAIL not in s and "example.com" not in s and "8812345" not in s, s)
+    s = M.text(*[c for c in corpus() if c[0] == "digest"][0][1:4])
+    check("the digest is one sentence too: 'ℹ️ 3 quiet notices today: …'", s.startswith("ℹ️ 3 quiet notices today:"), s)
+    msgs = [M.text(ev, t, b) for _n, ev, t, b, _tr in corpus()]
+    check("no message ends in 'Nothing to do.' or carries a second line", not any("\n" in m or m.endswith("Nothing to do.") for m in msgs),
+          [m for m in msgs if "\n" in m or m.endswith("Nothing to do.")])
+    print("   the cap: one place (msg_style.one), word boundary, never mid-number", flush=True)
+    for base in ("\U0001F7E2 " + "word " * 19 + "Long 12 MNQ @ 25,630.25 risk -$1,240.50 then more words here",
+                 "\U0001F7E2 " + "x" * 98 + " 25,630.25 and $12,345 tail", "⚠️ " + "a" * 140):
+        for cut in range(60, 116, 3):
+            o = M.one(base, cut)
+            toks = set(re.findall(r"[+\-]?\$?[\d][\d,]*(?:\.\d+)?", base))
+            bad = [t for t in re.findall(r"[+\-]?\$?[\d][\d,]*(?:\.\d+)?", o.rstrip("…")) if t not in toks]
+            if len(o) > cut or "\n" in o or bad or (len(base) > cut and not o.endswith("…")):
+                check(f"one({cut}) of a long line: <= cap, '…', whole numbers", False, (o, bad))
+                break
+        else:
+            check(f"one() of '{base[:24]}…' at every cap 60-114: <= cap, ends '…', no number cut", True)
+    o = M.one("✅ Won +$300 on Zlarior 50K (Long 1 MNQ 25,000 → 25,150) and a very long tail of words that goes on", 50)
+    check("an unclosed '(' is dropped, not left hanging", "(" not in o and o.endswith("…"), o)
     check("a broken event never raises", emoji_first(M.text(None)) and emoji_first(M.text({"kind": "exit", "usd": "x"})))
     check("$2.50 stays $2.50 (cents under $100); $1,240 whole", M.usd(-2.5) == "-$2.50" and M.usd(1240.4) == "+$1,240")
 
@@ -156,27 +216,53 @@ def t_channels(tmp):
                     "only": ["telegram", "discord"], "need": 2}, cfg=cfg, path=os.path.join(tmp, "s.json"), log_path=os.path.join(tmp, "l.jsonl"))
         tg = [json.loads(b)["text"] for u, h, b in calls if "telegram" in u]
         dc = [json.loads(b)["content"] for u, h, b in calls if "discord" in u]
-        check("Telegram and Discord carry the same 2 lines", tg and dc and tg[0].splitlines() == dc[0].replace("**", "").splitlines()
-              and not rules(tg[0]), (tg, dc))
+        check("Telegram and Discord carry the same ONE sentence", tg and dc and tg[0] == dc[0] and not rules(tg[0]), (tg, dc))
     finally:
         AB._HTTP = old
     ap = P.app_payload({"kind": "fill", "key": "fill:1795050000", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "entry": 25000.0,
                         "stop": 24900.0, "target": 25150.0, "t": 1795050000})
-    check("the Olympus app's own entry notice: the same 2 lines", ap["title"] == "\U0001F7E2 LONG 1 MNQ @ 25,000 · Zlarior 50K"
-          and ap["body"] == "✅ +$300 if it wins · \U0001F6D1 -$200 if it loses" and ap.get("tag") and ap.get("url") == "#nq", ap)
+    check("the Olympus app's own entry notice: the same one sentence, as the title, no body",
+          ap["title"] == "\U0001F7E2 Long 1 MNQ @ 25,000 on Zlarior 50K: +$300 if it wins, -$200 if it loses." and ap["body"] == ""
+          and ap.get("tag") and ap.get("url") == "#nq", ap)
     ap = P.app_payload({"kind": "outcome", "key": "out:1795050000", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "usd": -200.0,
                         "exit": "STOP", "entry": 25000.0, "exit_px": 24900.0, "t": 1795050600})
-    check("... and its result notice", ap["title"].startswith("\U0001F6D1 LOST -$200 · Zlarior 50K") and "25,000 → 24,900" in ap["body"], ap)
+    check("... and its result notice", ap["title"] == "\U0001F6D1 Lost -$200 on Zlarior 50K (Long 1 MNQ 25,000 → 24,900)." and ap["body"] == "", ap)
+    ap = P.app_payload(P.outcome_payload("ATLAS 25K", "SHORT", "HAND CLOSE", 180.0, 1795050000, 1795050900, src="pc", qty=1))
+    check("a hand close at the broker (push.outcome_payload 'HAND CLOSE'): '✋ You closed Short 1 MNQ on ATLAS 25K: about +$180.'",
+          ap["title"] == "✋ You closed Short 1 MNQ on ATLAS 25K: about +$180." and ap["body"] == "", ap)
     rp = P.report_payload({"key": "cond:feed_stale", "title": "FEED STALE: bars 6 min old", "body": "Check NinjaTrader is open."})
-    check("a report notice on the app: styled, emoji first", not rules(f"{rp['title']}\n{rp['body']}") and rp["tag"], rp)
+    check("a report notice on the app: one sentence, emoji first", not rules(rp["title"]) and rp["body"] == "" and rp["tag"], rp)
     em = N.entry_message({"kind": "fill", "key": "fill:1", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "entry": 25000.0, "stop": 24900.0,
                           "target": 25150.0, "t": time.time()})
     xm = N.exit_message({"kind": "outcome", "key": "out:1", "account": "Zlarior 50K", "side": "LONG", "qty": 1, "usd": 300.0, "exit": "TARGET",
                          "entry": 25000.0, "exit_px": 25150.0, "t": time.time()}, ctx={"day": 300.0})
     pm = N.problem_message({"key": "cond:x", "title": "NinjaTrader closed", "body": "The bot cannot trade. Open NinjaTrader on the PC."})
-    check("ntfy direct (notify entry / exit / problem): the same style",
-          em["title"].startswith("\U0001F7E2 LONG 1 MNQ @ 25,000") and xm["title"].startswith("✅ WON +$300") and "today +$300" in xm["body"]
-          and not rules(f"{pm['title']}\n{pm['body']}"), (em, xm, pm))
+    check("ntfy direct (notify entry / exit / problem): the same one sentence",
+          em["title"].startswith("\U0001F7E2 Long 1 MNQ @ 25,000") and xm["title"].startswith("✅ Won +$300")
+          and em["body"] == xm["body"] == pm["body"] == "" and not rules(pm["title"]), (em, xm, pm))
+    posted = []
+
+    class _R:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    import urllib.request as UR
+    keep_open, keep_may = UR.urlopen, None
+    from engine import pc_identity as PI
+    keep_may = PI.may_post
+    UR.urlopen = lambda req, timeout=8: (posted.append(req), _R())[1]
+    PI.may_post = lambda *a, **k: True
+    try:
+        N._post("https://ntfy.example", "t", em)
+    finally:
+        UR.urlopen, PI.may_post = keep_open, keep_may
+    hd = {k.lower(): v for k, v in posted[0].header_items()} if posted else {}
+    check("ntfy direct posts the sentence as the message, no Title on top (ntfy never shows 'triggered')",
+          posted and posted[0].data.decode() == em["title"] and "title" not in hd, (hd, posted and posted[0].data))
     hd = M.header("\U0001F7E2 LONG 1 MNQ @ 25,000 · Zlarior 50K")
     dec = str(email.header.make_header(email.header.decode_header(hd)))
     check("ntfy's Title header: RFC 2047 UTF-8 (the emoji arrives), ASCII-safe, decodes back exactly",
@@ -187,9 +273,9 @@ def t_channels(tmp):
     rec = {"errors": []}
     R._alert_ntfy({"key": "guard:dll:a:1", "kind": "room_low", "title": "ATLAS 25K: daily loss limit near (82%)",
                    "body": "$90 left of $500 today. The bot sizes down; no hand trades today."}, {"ntfy": "https://ntfy.sh", "topic": "t"}, rec, 1, http=R_http)
-    t = str(email.header.make_header(email.header.decode_header(sent[0][1].get("Title", "")))) if sent else ""
-    check("pc_report's own ntfy alert: styled, the emoji in the Title", t.startswith("⚠️") and not rules(f"{t}\n{sent[0][2].decode()}"),
-          (t, sent[:1]))
+    msg = sent[0][2].decode() if sent else ""
+    check("pc_report's own ntfy alert: one sentence as the message (emoji first), no Title on top",
+          sent and "Title" not in sent[0][1] and msg.startswith("⚠️ ATLAS 25K") and not rules(msg), sent[:1])
 
 
 def t_switch():
@@ -235,7 +321,7 @@ def t_dups(tmp):
               len(sent) == 1 and rs[1:] == ["dup", "dup"] and len(dg.get("items") or []) == 2, (rs, sent, dg))
         AB.send({"kind": "problem", "key": "back:feed_stale:3", "title": "Back to normal", "body": "Bars fresh.", "report": True}, cfg=cfg, wait=True)
         AB.send({"kind": "problem", "key": "fast:feed_stale:4", "title": "FEED STALE", "body": "Again.", "report": True}, cfg=cfg, wait=True)
-        check("'Back to normal' goes, and the NEXT time it happens rings again", len(sent) == 3 and "FEED STALE" in sent[-1], sent)
+        check("'Back to normal' goes, and the NEXT time it happens rings again", len(sent) == 3 and "feed stale" in sent[-1].lower(), sent)
         sent.clear()
         AB.send({"kind": "report", "key": "guard:dll:a:1", "title": "ATLAS 25K: daily loss limit near (80%)", "body": "$100 left.", "report": True}, cfg=cfg, wait=True)
         AB.send({"kind": "report", "key": "guard:dll:b:1", "title": "Zlarior 50K: daily loss limit near (75%)", "body": "$300 left.", "report": True}, cfg=cfg, wait=True)

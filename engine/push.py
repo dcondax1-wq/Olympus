@@ -1217,7 +1217,7 @@ def app_payload(p: dict, now=None) -> dict:
             q["url"] = "#board"
         q["key"] = notify.mask_ids(q.get("key"))           # an extra account's key can end in its id: only the last 4 travel
         if style_on():
-            from . import msg_style                          # day-notify2: the one 2-line style (the same words as Telegram / ntfy)
+            from . import msg_style                          # day-onesentence: the one sentence (the same words as Telegram / ntfy)
             q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key")))
             q["key"] = notify.mask_ids(q.get("key"))
     except Exception:
@@ -1254,11 +1254,12 @@ def report_payload(m: dict) -> dict:
         wkey = re.sub(r"\d{5,}", "", key)
     out = {"kind": "report", "key": f"rep:{wkey}", "t": int((m or {}).get("t") or time.time()), "title": str(m.get("title") or "Olympus")[:120],
            "body": str(m.get("body") or "")[:600], "tag": tag, "url": url, "silent": (m or {}).get("priority") in ("low", "min")}
-    if style_on() and not str(out["title"]).startswith(("TEST", "Test")):
-        try:                                                 # day-notify2: the one 2-line style
+    if style_on():
+        try:                                                 # day-onesentence: the one sentence (a test keeps its words, one line)
             from . import msg_style
-            a, b = msg_style.lines({"kind": "report", "key": key, "notify_type": kind, "card": (m or {}).get("card")},
-                                   out["title"], out["body"])
+            test = str(out["title"]).startswith(("TEST", "Test"))
+            a, b = msg_style.lines({"kind": "test"} if test else {"kind": "report", "key": key, "notify_type": kind,
+                                                                   "card": (m or {}).get("card")}, out["title"], out["body"])
             out.update(title=a, body=b, styled=True)
         except Exception:
             pass

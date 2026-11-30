@@ -504,7 +504,7 @@ def send_telegram_photo(c: dict, photo_path: str, caption: str, silent: bool) ->
 
 
 def send_discord(c: dict, title: str, body: str, silent: bool) -> tuple:
-    data = {"content": f"**{title}**\n{body}"[:1990], "allowed_mentions": {"parse": []}}
+    data = {"content": (f"**{title}**\n{body}" if str(body or "").strip() else str(title))[:1990], "allowed_mentions": {"parse": []}}
     if silent:
         data["flags"] = 4096                                    # SUPPRESS_NOTIFICATIONS: arrives without a ping
     st, txt = _http("POST", c["webhook"].split("?")[0] + "?wait=true", json.dumps(data).encode("utf-8"),
@@ -532,8 +532,14 @@ def send_ntfy(title: str, body: str, silent: bool, tags: str = "") -> tuple:
         nc = {}
     if not nc.get("topic"):
         return None, "no private ntfy topic"
-    h = {"Content-Type": "text/plain; charset=utf-8", "Title": _hdr(title),
-         "Priority": "low" if silent else "high"}
+    try:                                                  # day-onesentence: the one sentence is the message, no Title on top
+        from . import msg_style
+        title, body = msg_style.ntfy_parts(title, body)
+    except Exception:
+        pass
+    h = {"Content-Type": "text/plain; charset=utf-8", "Priority": "low" if silent else "high"}
+    if title:
+        h["Title"] = _hdr(title)
     if tags:
         h["Tags"] = tags
     st, txt = _http("POST", f"{nc['ntfy']}/{nc['topic']}", body.encode("utf-8"), h)
@@ -604,7 +610,7 @@ _one_message_real = one_message
 
 def tg_text(ev: dict, title: str, body: str) -> str:
     """day-tgpretty: the short emoji text for Telegram (engine/tg_pretty.fmt); the old title + body when off / any trouble.
-    day-notify2: deliver() already made the 2 lines (engine/msg_style) -> sent as they are."""
+    day-onesentence: deliver() already made the one sentence (engine/msg_style) -> sent as it is."""
     if _pretty_on():
         try:
             from . import msg_style
@@ -757,8 +763,8 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
         ev = dict(_d(ev))                                  # this delivery's own copy (the chart thread's "started" flag stays here)
         cfg = cfg if cfg is not None else config()
         title, body = text(ev)
-        if _pretty_on() and ev.get("kind") != "test":
-            try:                                           # day-notify2: ONE style, 2 lines, every channel (engine/msg_style)
+        if _pretty_on():
+            try:                                           # day-onesentence: ONE sentence, every channel (engine/msg_style), the test too
                 from . import msg_style
                 title, body = msg_style.lines(ev, title, body)
             except Exception:

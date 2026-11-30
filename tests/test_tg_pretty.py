@@ -69,7 +69,7 @@ def events():
 
 
 def t_format():
-    print("1. every message: <= 3 short lines, emoji first, no ids", flush=True)
+    print("1. every message: ONE sentence (<= 110 characters), emoji first, no ids", flush=True)
     from engine import tg_pretty as T, alert_bus as AB
     bad = []
     for name, ev, title, body in events():
@@ -77,19 +77,19 @@ def t_format():
             title, body = AB.text(ev)
         s = T.fmt(ev, title, body)
         ls = s.splitlines()
-        if not (1 <= len(ls) <= 3 and emoji_first(s) and ID not in s and all(len(x) <= T.LINE_MAX + 6 for x in ls)
+        if not (len(ls) == 1 and emoji_first(s) and ID not in s and len(s) <= 110
                 and not emoji_first((ls[0].split(" ", 1) + [""])[1])):    # never two emojis in front
             bad.append((name, s))
-    check("all kinds: 1-3 lines, emoji first (one), each line short, the account id masked", not bad, bad)
+    check("all kinds: one line <= 110 characters, emoji first (one), the account id masked", not bad, bad)
     s = T.fmt(*events()[0][1:])
-    check("entry (day-notify2): '🟢 LONG 3 MNQ @ 25,650 · Zlarior 50K' / '✅ +$4,557 if it wins · 🛑 -$303 if it loses'",
-          s == "\U0001F7E2 LONG 3 MNQ @ 25,650 · Zlarior 50K\n✅ +$4,557 if it wins · \U0001F6D1 -$303 if it loses", s)
+    check("entry (day-onesentence): '🟢 Long 3 MNQ @ 25,650 on Zlarior 50K: +$4,557 if it wins, -$303 if it loses.'",
+          s == "\U0001F7E2 Long 3 MNQ @ 25,650 on Zlarior 50K: +$4,557 if it wins, -$303 if it loses.", s)
     s = T.fmt(*events()[1][1:])
-    check("win: '✅ WON +$1,240 · Zlarior 50K'", s.startswith("✅ WON +$1,240 · Zlarior 50K"), s)
+    check("win: '✅ Won +$1,240 on Zlarior 50K …'", s.startswith("✅ Won +$1,240 on Zlarior 50K"), s)
     s = T.fmt(*events()[2][1:])
-    check("loss: '🛑 LOST -$310 · ATLAS 25K'", s.startswith("\U0001F6D1 LOST -$310 · ATLAS 25K"), s)
+    check("loss: '🛑 Lost -$310 on ATLAS 25K …'", s.startswith("\U0001F6D1 Lost -$310 on ATLAS 25K"), s)
     s = T.fmt(*events()[4][1:])
-    check("setup: '👀 Possible LONG trade forming (4 of 10 steps)', no jargon", s.startswith("\U0001F440 Possible LONG trade forming (4 of 10 steps)")
+    check("setup: '👀 Possible Long trade forming (4 of 10 steps)', no jargon", s.startswith("\U0001F440 Possible Long trade forming (4 of 10 steps)")
           and "swept" not in s and "CISD" not in s, s)
     s = T.fmt(*events()[6][1:])
     check("no trade today: '⏸️ No trade today: …'", s.startswith("⏸️ No trade today"), s)
@@ -134,8 +134,9 @@ def t_bus(tmp):
         for name, ev, title, body in events():
             e = dict(ev, title=title or ev.get("title"), body=body or ev.get("body"))
             AB.deliver(dict(e, key=""), **kw)
-        bad = [x for x in fake.texts() if not (len(x.splitlines()) <= 3 and emoji_first(x) and ID not in x)]
-        check(f"{len(fake.texts())} Telegram texts through the bus: each <= 3 lines, emoji first, no id", len(fake.texts()) >= 20 and not bad, bad[:3])
+        bad = [x for x in fake.texts() if not (len(x.splitlines()) == 1 and len(x) <= 110 and emoji_first(x) and ID not in x)]
+        check(f"{len(fake.texts())} Telegram texts through the bus: each ONE line <= 110 characters, emoji first, no id",
+              len(fake.texts()) >= 20 and not bad, bad[:3])
         check("no token / chat id inside any text", not any("AAAAAAAA" in x or "777" in x for x in fake.texts()))
 
         fake.calls.clear()
@@ -242,11 +243,12 @@ def t_preview():
         return 200, '{"ok": true, "result": {"message_id": 1}}'
     n = C.preview_reply("TOKEN", "1", 5, http=http, photo=False)
     texts = [json.loads(b.decode())["text"] for op, b in sent if op == "sendMessage"]
-    check(f"{n} preview messages: the head + {len(T.samples())} styles, each <= 3 lines, emoji first",
-          n == len(T.samples()) + 1 and all(emoji_first(t) and len(t.splitlines()) <= 3 for t in texts), texts)
-    want = ("\U0001F7E2 LONG", "✅ WON", "\U0001F6D1 LOST", "⚪ EVEN", "\U0001F4CA Today", "⏸️ No trade today",
+    check(f"{n} preview messages: the head + {len(T.samples())} styles, each ONE line, emoji first",
+          n == len(T.samples()) + 1 and all(emoji_first(t) and len(t.splitlines()) == 1 and len(t) <= 110 for t in texts), texts)
+    want = ("\U0001F7E2 Long", "✅ Won", "\U0001F6D1 Lost", "⚪ Even", "✋ You closed", "\U0001F4CA Today", "⏸️ No trade today",
             "\U0001F6A8 Your PC", "\U0001F4B0")
-    check("the styles: entry, won, lost, even, today, no trade, PC silent, payout", all(any(t.startswith(w) for t in texts) for w in want), texts)
+    check("the styles: entry, won, lost, even, hand close, today, no trade, PC silent, payout",
+          all(any(t.startswith(w) for t in texts) for w in want), texts)
     check("/preview is in /help", "/preview" in C.HELP)
     ok = C._preview_photo.__doc__ and "Never raises" in C._preview_photo.__doc__
     from engine import alert_bus as AB

@@ -136,8 +136,8 @@ def t_bus(card):
               r.get("ok") and [c[0] for c in calls] == ["sendMessage", "sendPhoto"] and ph[0][1].startswith("multipart/form-data")
               and b"\x89PNG" in ph[0][2], (r, [c[:2] for c in calls]))
         txt = json.loads(calls[0][2].decode("utf-8"))["text"] if calls else ""
-        check("the text (day-notify2): '🟢 LONG 2 MNQ @ 25,500 · Zlarior 50K' / '✅ +$240 if it wins · 🛑 -$80 if it loses'",
-              txt == "\U0001F7E2 LONG 2 MNQ @ 25,500 · Zlarior 50K\n✅ +$240 if it wins · \U0001F6D1 -$80 if it loses", txt)
+        check("the text (day-onesentence): '🟢 Long 2 MNQ @ 25,500 on Zlarior 50K: +$240 if it wins, -$80 if it loses.'",
+              txt == "\U0001F7E2 Long 2 MNQ @ 25,500 on Zlarior 50K: +$240 if it wins, -$80 if it loses.", txt)
         cap = ph[0][2].split(b'name="caption"')[1].split(b"\r\n--")[0].decode("utf-8", "replace").strip() if ph else ""
         check("the picture's caption: one line, the colour legend", "mint = target" in cap and "\n" not in cap.strip(), cap)
         calls.clear()

@@ -295,13 +295,11 @@ def _room(ev) -> list:
 
 
 def fmt(ev: dict, title: str = "", body: str = "") -> str:
-    """The Telegram text for one bus event: <= 3 short lines, emoji first, ids masked. Never raises."""
+    """The Telegram text for one bus event: ONE sentence (engine/msg_style), emoji first, ids masked. Never raises."""
     try:
         ev = ev if isinstance(ev, dict) else {}
         k = ev.get("kind")
-        if k == "test":                                   # TEST_ALERT / the Alerts box: its own words, exactly (+ nothing in front)
-            return mask(f"{title}\n{body}".strip())
-        from . import msg_style                           # day-notify2: ONE style for every channel, 2 lines (engine/msg_style)
+        from . import msg_style                           # day-onesentence: ONE sentence, every kind (the test too: its own words, one line)
         return mask(msg_style.text(ev, title, body))
         if k == "entry" and not ev.get("report"):
             ls = _entry(ev)
@@ -409,6 +407,8 @@ def samples() -> list:
           "web": {"entry": 25000.0, "exit_px": 24900.0, "qty": 1, "side": "LONG"}}, "", ""),
         ({"kind": "exit", "account": "ATLAS 25K", "side": "SHORT", "usd": 0.0, "reason": "breakeven", "after": "today $0",
           "web": {"entry": 25000.0, "exit_px": 25000.0, "qty": 1, "side": "SHORT"}}, "", ""),
+        ({"kind": "exit", "account": "ATLAS 25K", "side": "SHORT", "qty": 1, "usd": 180.0, "reason": "closed by hand",
+          "web": {"exit": "HAND CLOSE", "qty": 1, "side": "SHORT"}}, "", ""),
         ({"kind": "report", "key": "guard:day:preview", "notify_type": "daily_summary",
           "card": {"rows": [{"name": "Zlarior 50K", "today": 300.0, "trades": 2}, {"name": "ATLAS 25K", "today": 0.0, "trades": 1}]}},
          "Day Mon Nov 30: +$300", ""),

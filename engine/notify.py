@@ -760,7 +760,7 @@ EXIT_WORDS = {"TARGET": "target", "STOP": "stop", "BE": "breakeven", "TIME": "ti
               "KILL": "kill switch", "KILL SWITCH": "kill switch", "FLATTEN": "flattened", "LIT PRIORITY": "for a LIT entry",
               "HEDGE": "no-hedge rule", "NO TRADE": "not placed", "CUT": "cut early", "T15": "15-min rule", "TIME STOP": "time stop",
               "BANK": "banked", "BANK (BEST-DAY ROOM)": "banked (best-day room)", "NEWS": "news",
-              "PRICE LIMIT": "MFFU price-limit rule",
+              "PRICE LIMIT": "MFFU price-limit rule", "HAND CLOSE": "closed by hand",
               "KEEP-ALIVE": "keep-alive"}     # engine/keepalive.py: MFFU's 7-day keep-alive trade
 LIVE_SNAP = os.path.join(ROOT, "data", "pc_report", "live.json")   # tools/pc_report: the PC's last full live view (every 15 min)
 
@@ -963,9 +963,16 @@ def _post(base, topic, msg, timeout=8) -> bool:
     from . import pc_identity                        # day-noleak: only the owner's PC (or the cloud monitor in Actions)
     if not pc_identity.may_post("ntfy alert", url=base):
         return False
-    h = {"Content-Type": "text/plain; charset=utf-8", "Title": _hdr(msg["title"]),
-         "Priority": msg["priority"], "Tags": msg["tags"]}
-    req = urllib.request.Request(f"{base}/{topic}", data=msg["body"].encode("utf-8"), headers=h, method="POST")
+    title, body = str(msg.get("title") or ""), str(msg.get("body") or "")
+    try:                                              # day-onesentence: the one sentence is the message, no Title on top
+        from . import msg_style
+        title, body = msg_style.ntfy_parts(title, body)
+    except Exception:
+        pass
+    h = {"Content-Type": "text/plain; charset=utf-8", "Priority": msg["priority"], "Tags": msg["tags"]}
+    if title:
+        h["Title"] = _hdr(title)
+    req = urllib.request.Request(f"{base}/{topic}", data=body.encode("utf-8"), headers=h, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return 200 <= r.status < 300
 
@@ -987,7 +994,7 @@ def problem_message(p: dict, now=None, s: dict | None = None) -> dict:
     night = quiet(now if now is not None else time.time(), s) and (soft or not rings("problems", s))
     title, body = str(p.get("title") or "Problem"), str(p.get("body") or "")
     if _style_on():
-        try:                                          # day-notify2: the one 2-line style
+        try:                                          # day-onesentence: the one sentence
             from . import msg_style
             title, body = msg_style.lines({"kind": "bot_stopped" if p.get("code") in ("bot_down", "bot_stopped") else "problem",
                                            "key": str(p.get("key") or ""), "dual": p.get("code") in ("halt_open", "no_stop", "stop_missing")},

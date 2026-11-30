@@ -2365,11 +2365,11 @@ def _alert_app(m: dict, app_push, rec: dict, t) -> bool:
 def _alert_ntfy(m: dict, cfg: dict, rec: dict, t, http=None) -> bool:
     """One report alert to the private ntfy topic (run_once): True = ntfy took it; a refusal goes to rec["errors"]."""
     title, body = m["title"], m["body"]
-    try:                                              # day-notify2: the one 2-line style (engine/msg_style; LE_TG_PRETTY=0 = old words)
+    try:                                              # day-onesentence: the one sentence (engine/msg_style; LE_TG_PRETTY=0 = old words)
         if str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":
             from engine import msg_style
-            title, body = msg_style.lines({"kind": "report", "key": str(m.get("key") or ""), "notify_type": m.get("kind"),
-                                           "card": m.get("card")}, title, body)
+            title, body = msg_style.ntfy_parts(*msg_style.lines({"kind": "report", "key": str(m.get("key") or ""),
+                                                                 "notify_type": m.get("kind"), "card": m.get("card")}, title, body))
     except Exception:  # noqa: BLE001
         pass
     ok, why = ntfy_post(cfg["ntfy"], cfg["topic"], body, title=title, priority=m.get("priority"), tags=m.get("tags"), http=http)
