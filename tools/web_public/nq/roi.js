@@ -20,8 +20,8 @@ function render() {
   const M = C.model(S.roi, S.lite);
   const best = $('best'); best.textContent = '';
   if (M.best) {
-    best.append(el('p', 'rb-k', 'Best next money move'), el('p', 'rb-line', 'Owner is holding 4 accounts. If buying again: Rapid EOD 50K is the best value (Decide card rapid-eod-50k).'), el('p', 'rb-card', M.best.line));
-    if (M.best.card) best.appendChild(el('p', 'rb-card', M.best.card));
+    best.append(el('p', 'rb-k', 'Best next money move'), el('p', 'rb-line', 'You hold 4 accounts now. If you buy again, a Rapid EOD 50K is the best value.'), el('p', 'rb-card', M.best.line));
+    if (M.best.card) best.appendChild(el('p', 'rb-card', String(M.best.card).replace(/Decide the '[^']+' card first \(the fleet plan's #1 move\)/, 'First decide the fleet plan (its card on the Decide page is the #1 move).')));   // day-appqa: no internal card ids
   } else best.appendChild(el('p', 'rb-line', 'Every MFFU slot you can fund is in use: the next buy is a re-buy when an account fails.'));
   const so = $('sofar'); so.textContent = '';
   const cell = (k, v, cls) => { const d = el('div', 'sf-cell'); d.append(el('span', null, k), el('b', cls || null, v)); return d; };

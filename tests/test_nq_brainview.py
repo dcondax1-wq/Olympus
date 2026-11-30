@@ -116,7 +116,7 @@ def core():
     check("d. POSEIDON (paper): 3 watched, 2 of 3 touched, 1 absorbed, 1 taken 1 skipped, +2.00R today; PDH 'absorbed (a trap: fade it)'",
           p == ["3 watched", "2 of 3", "1 absorbed", "1 taken, 1 skipped", "+2.00R today"] and o["pos"]["levels"][0]["text"] == "absorbed (a trap: fade it)", (p, o["pos"]["levels"]))
     check("e. no bx: the stages still from the glance + the honest note; no post: an honest first line; unknown strategy said so; junk never throws",
-          [f[1] for f in o["nobx"]["flow"]][:4] == ["pass", "pass", "pass", "now"] and any('"bx" block' in n for n in o["nobx"]["notes"])
+          [f[1] for f in o["nobx"]["flow"]][:4] == ["pass", "pass", "pass", "now"] and any('brains update on the PC' in n for n in o["nobx"]["notes"])
           and o["none"]["notes"][0].startswith("No PC report on this page yet") and o["zzz"] == ['No strategy called "zzz".'] and all(j == "ok" for j in o["junk"]), (o["nobx"]["notes"], o["none"]["notes"], o["junk"]))
 
 

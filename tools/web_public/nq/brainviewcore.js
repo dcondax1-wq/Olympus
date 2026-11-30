@@ -94,7 +94,7 @@ function litBrain(src, nowS) {
   const tg = fresh ? chk('target') : null; if (tg) { const f6 = flow[5]; f6.value = [f6.value, tg[2]].filter(Boolean).join(' · '); if (!tg[1] && f6.state === 'pass') f6.state = 'fail'; }
   if (last && !fresh && (last[2] === 'rejected' || last[2] === 'blocked')) notes.push(`The last setup (${last[0]} ${last[1] === 'L' ? 'long' : 'short'}) was ${last[2]}: see Skipped today. The pipeline shows where LIT is now.`);
   if (n === 10) for (const f of flow) if (f.state !== 'fail') f.state = f.state === 'wait' ? 'off' : f.state;
-  if (!X) notes.push('The PC has not sent the gate numbers yet (the "bx" block of the day-brains-feed update): stages from its glance only.');
+  if (!X) notes.push('The PC has not sent each gate\'s numbers yet (it needs the brains update on the PC): the steps below come from its short status.');
   // what would trigger a trade now
   const wait = str(gb && gb.wait, 260);
   const nowL = n === 10 ? { line: 'Done for today: one trade a day, or the entry window (02:00-15:30 ET) is over.', detail: [] }
@@ -139,7 +139,7 @@ function atlasBrain(src, nowS) {
     flow.push({ k: flow.length + 1, key: `${l[0]}:armed`, label: `${l[0]} · armed`, rule: 'entry, stop, target known', value: l[4] ? `${String(l[4][0]).toUpperCase()} ${pxs(l[4][1])}` : '', state: i >= 2 ? (i === 2 ? 'now' : 'pass') : 'wait', lobe: l[0] });
     flow.push({ k: flow.length + 1, key: `${l[0]}:trade`, label: `${l[0]} · trade`, rule: 'stop past the wick, VIX-band target', value: '', state: i === 3 ? 'now' : i === 4 ? 'pass' : 'wait', lobe: l[0] });
   }
-  if (!X) notes.push('The PC has not sent the lobes\' checks yet (the "bx" block of the day-brains-feed update).');
+  if (!X) notes.push('The PC has not sent each lobe\'s checks yet (it needs the brains update on the PC).');
   const armed = lobes.find((l) => Array.isArray(l[4]));
   const nowL = { line: armed ? `${armed[0]} is armed: ${String(armed[4][0]).toUpperCase()} at ${pxs(armed[4][1])}, stop ${pxs(armed[4][2])}, target ${pxs(armed[4][3])}.` : str(gb && gb.wait, 260) || 'No lobe reported.',
     detail: lobes.map((l) => `${l[0]}: ${l[1] || '?'}${l[2] ? ` · first failing: ${str(l[2], 80)}` : ''}`) };
