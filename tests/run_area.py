@@ -57,6 +57,7 @@ AREAS = {
     "board": ["board", "payout_coach", "bots_back", "live_link", "edge_chip", "zeus_hub", "help_page", "decide"],                                       # night-board 2026-11-17: the Board (docs/BOARD.md)
     "journal": ["journal_edge", "journal_build", "journal_page", "kronos_page", "apollo_page", "kratos_page", "kairos_page", "odeon_page"],   # night-botgap 2026-11-18: the trade-journal apps + Mnemosyne's "The bot's edge"
 }
+AREAS["factory"] = ["factory"]   # empire-factory 2026-11-30: the strategy factory (tools/factory, research/factory/SPEC.md)
 # audit D6 (2026-11-22): the PC self-test's suites that sat in no area (cloud landings never ran them)
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
                 "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename"]

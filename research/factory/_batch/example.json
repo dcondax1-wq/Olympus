@@ -1,0 +1,151 @@
+{
+ "tag": "example",
+ "run_at": "2026-11-30T08:47:19-05:00",
+ "errors": [],
+ "specs": [
+  {
+   "name": "orb_breakout",
+   "verdict": "NO",
+   "why": [
+    "CHECK Jul-Nov fails (net $124, PF 1.01)",
+    "2021-25 fails (net $-16,475, PF 0.89)",
+    "placebo p 0.7984 (Holm) not < 0.05",
+    "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+   ],
+   "holm_p": 0.7984,
+   "placebo": {
+    "p": 0.3992,
+    "n": 1047,
+    "real": -16351.2,
+    "placebo_median": -18634.45
+   },
+   "splits": {
+    "PICK": {
+     "sessions": 128,
+     "first": "2026-01-02",
+     "last": "2026-06-30",
+     "trades": 109,
+     "per_week": 4.26,
+     "win_pct": 33.9,
+     "pf": 1.22,
+     "net": 3304.9,
+     "per_month": 542.21,
+     "max_dd": -2322.1,
+     "avg_trade": 30.32,
+     "sharpe": 1.28,
+     "targets": 29,
+     "stops": 70
+    },
+    "CHECK": {
+     "sessions": 108,
+     "first": "2026-07-01",
+     "last": "2026-11-27",
+     "trades": 80,
+     "per_week": 3.7,
+     "win_pct": 27.5,
+     "pf": 1.01,
+     "net": 124.2,
+     "per_month": 24.15,
+     "max_dd": -2781.0,
+     "avg_trade": 1.55,
+     "sharpe": 0.06,
+     "targets": 19,
+     "stops": 56
+    },
+    "REF": {
+     "sessions": 1087,
+     "first": "2021-10-18",
+     "last": "2025-12-31",
+     "trades": 967,
+     "per_week": 4.45,
+     "win_pct": 27.3,
+     "pf": 0.89,
+     "net": -16475.4,
+     "per_month": -318.29,
+     "max_dd": -19415.0,
+     "avg_trade": -17.04,
+     "sharpe": -0.77,
+     "targets": 197,
+     "stops": 695
+    }
+   },
+   "picked": 3,
+   "params": {
+    "or_min": 30,
+    "r": 3.0
+   }
+  },
+  {
+   "name": "vwap_fade",
+   "verdict": "NO",
+   "why": [
+    "PICK Jan-Jun not good enough (net $-1,660, PF 0.87)",
+    "2021-25 fails (net $-21,254, PF 0.8)",
+    "placebo p 0.8483 (Holm) not < 0.05",
+    "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+   ],
+   "holm_p": 0.8483,
+   "placebo": {
+    "p": 0.8483,
+    "n": 881,
+    "real": -20226.75,
+    "placebo_median": -12795.44
+   },
+   "splits": {
+    "PICK": {
+     "sessions": 128,
+     "first": "2026-01-02",
+     "last": "2026-06-30",
+     "trades": 89,
+     "per_week": 3.48,
+     "win_pct": 32.6,
+     "pf": 0.87,
+     "net": -1660.0,
+     "per_month": -272.34,
+     "max_dd": -4550.36,
+     "avg_trade": -18.65,
+     "sharpe": -0.65,
+     "targets": 29,
+     "stops": 60
+    },
+    "CHECK": {
+     "sessions": 108,
+     "first": "2026-07-01",
+     "last": "2026-11-27",
+     "trades": 74,
+     "per_week": 3.43,
+     "win_pct": 45.9,
+     "pf": 1.13,
+     "net": 1027.37,
+     "per_month": 199.77,
+     "max_dd": -2583.01,
+     "avg_trade": 13.88,
+     "sharpe": 0.71,
+     "targets": 33,
+     "stops": 38
+    },
+    "REF": {
+     "sessions": 1087,
+     "first": "2021-10-18",
+     "last": "2025-12-31",
+     "trades": 807,
+     "per_week": 3.71,
+     "win_pct": 41.3,
+     "pf": 0.8,
+     "net": -21254.12,
+     "per_month": -410.61,
+     "max_dd": -24038.3,
+     "avg_trade": -26.34,
+     "sharpe": -1.29,
+     "targets": 318,
+     "stops": 470
+    }
+   },
+   "picked": 0,
+   "params": {
+    "k": 2.0,
+    "max_day": 1
+   }
+  }
+ ]
+}
