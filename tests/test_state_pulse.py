@@ -121,9 +121,10 @@ def pulse_tests():
         b = SP.budget()
         check(f"pulse: ntfy budget proof: {b['core']} core + {b['ext']} ext + {b['bars']} chart + {b['pulse']} pulse = {b['total']}, "
               f"+ {b['reserve']} reserve <= {b['cap']}", b["holds"] and b["total"] + b["reserve"] <= 250, b)
+        db = R.day_budget()            # day-fastpost: pc_report's own weekday simulation (RTH core every 10 min, ext 44 / 60-90 min)
         check("pulse: the budget's numbers are pc_report's own", SP.NTFY_DAY_CAP == R.NTFY_DAY_CAP and SP.TRADE_ALERT_RESERVE == R.TRADE_ALERT_RESERVE
-              and SP.BARS_DAY == R.BARS_DAY_MAX and SP.EXT_DAY >= R.EXT_PARTS * -(-86400 // R.EXT_EVERY_S)
-              and SP.CORE_DAY == 86400 // 900, (SP.EXT_DAY, R.EXT_PARTS, R.EXT_EVERY_S))
+              and SP.BARS_DAY == R.BARS_DAY_MAX and SP.EXT_DAY >= db["ext"] and SP.CORE_DAY >= db["core"] and SP.DAY_MAX == R.EVENT_DAY_MAX,
+              (SP.EXT_DAY, SP.CORE_DAY, db))
         # signature: extra accounts + ATLAS
         bot.acct_b = SimpleNamespace(disabled_reason=lambda: None, kind=lambda: "LIVE", position=lambda: None, lock=None,
                                      entries_today=lambda d: 0)
@@ -206,10 +207,11 @@ def report_tests():
             R.run_once(work=work, http=h6, root=root, now=now + 260, feed_problem=lambda: None, say=lambda *_: None, app_push=R._NO_BUS)
             n3 = sum(1 for c in h6.posts() if '"kind":"le-live"' in str(c[2]))
             check("pc_report: ... but a changed state (bot stopped) posts at once", n3 == 1, n3)
-            h7 = FakeHTTP()
-            R.run_once(work=work, http=h7, root=root, now=now + 260 + R.CORE_MIN_GAP_S + 1, feed_problem=lambda: None, say=lambda *_: None,
+            h7 = FakeHTTP()            # day-fastpost: the core's cadence is the hour's (RTH 10 min, else 15 min), not 5 min
+            due = R.schedule(now + 260)["core"] - R.TICK_SLACK_S
+            R.run_once(work=work, http=h7, root=root, now=now + 260 + due, feed_problem=lambda: None, say=lambda *_: None,
                        app_push=R._NO_BUS)
-            check("pc_report: ... and the same state again after 5 min posts (sign of life)",
+            check("pc_report: ... and the same state again after the hour's cadence posts (sign of life)",
                   sum(1 for c in h7.posts() if '"kind":"le-live"' in str(c[2])) == 1)
         finally:
             for k, v in old.items():
