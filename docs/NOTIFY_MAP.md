@@ -91,7 +91,7 @@ This table groups the ~85 types found (inventory 2026-11-30). Below, "EXTRA" mea
    then the app) still runs. Emergencies ("dual": bot stopped, no stop, an open trade at the halt) still go to two channels.
 2. **The same problem from several watchers sends one message** (`alert_bus.topic_gate`). Several watchers can report one problem:
    fast_alarm, the 15-minute report, alerts_plus repeats, guards, hang_guard and readiness. Within each topic's window, only the
-   first message rings. The others go to the daily digest. Topics and windows:
+   first message rings. The others go to the daily digest. Topics and windows (red team #51: EVERY topic is per account; the same account's repeat from another watcher is held):
 
    | Topic | Window |
    |---|---|
@@ -101,13 +101,13 @@ This table groups the ~85 types found (inventory 2026-11-30). Below, "EXTRA" mea
    | bot down | 1 h |
    | clock | 6 h |
    | update failed | 6 h |
-   | missed trade | 30 min, per account |
-   | room low | 3 h, per account |
+   | missed trade | 30 min |
+   | room low | 3 h |
    | hedge | 30 min |
    | ready / not ready | 3 h |
    | roll | 6 h |
    | payout | 12 h, per account |
-   | passed | 12 h, per account |
+   | passed | 12 h |
 
    "Back to normal" / "Resolved" always goes and clears its topic, so the next new problem rings. If nothing reached the phone,
    the topic is released and the next watcher's copy goes. Trades and summaries never fold together.
