@@ -67,6 +67,54 @@ def hist(tb, why="closed outside the bot"):
     return {"entry_t": tb, "dir": -1, "filled": 3, "fill_px": 27127.0, "closed": why, "closed_at": 1796045100}
 
 
+def lanes():
+    """ATLAS's own lanes (engine/account_b.AccountB: ATLAS funded; RapidAtlas / combo25.ComboAtlas inherit it): the same
+    hand close on ATLAS funded + the 25K #2 (both SHORT 1 @ 27,127 from 02:10 ET, closed by hand ~10:05 ET at ~27,035)."""
+    import shutil
+    from tests import test_atlas_miss as AM
+    tmp = tempfile.mkdtemp()
+    try:
+        et_ = 1796022600
+
+        def setup(hist_why="closed outside the bot", legs=None, closing=None):
+            ad = AM.NTStub(legs=legs)
+            bot, B = AM.make(tmp, ad, now=1796050000)
+            bot.state["price"] = 27035.0
+            B.open_t = et_
+            B.prov[et_] = {"key": "macd_sweep", "short": "MACD", "qty": 1, "dir": -1, "entry": 27127.0, "fill": 27127.0,
+                           "stop": 27166.75, "target": 26809.0, "day": "2026-11-30", **({"closing": closing} if closing else {})}
+            if hist_why:
+                ad.history.append({"entry_t": et_, "dir": -1, "filled": 1, "fill_px": 27127.0, "closed": hist_why,
+                                   "closed_at": 1796049900})
+            return bot, B, ad
+
+        bot, B, ad = setup()
+        ok = B.heal_hand_close("NQ", 1796050000)
+        want = round(1 * ((27127.0 - 27035.0) * 2.0 - 1.90), 2)
+        rows = [r for r in B.ledger if r.get("reason") == "HAND CLOSE"]
+        check("ATLAS lane: hand close booked once (est.), open_t freed, the record final, the close in its day's book",
+              ok and len(rows) == 1 and rows[0]["pnl"] == want and B.open_t is None and B.prov[et_]["final"]
+              and any(len(c) > 3 and int(c[3]) == et_ and abs(c[2] - want) < 0.01 for c in B.closes), (ok, rows, B.closes[-2:]))
+        check("ATLAS lane: no order sent", ad.sent == [], ad.sent)
+        check("ATLAS lane: one 'closed by hand' phone notice", any("closed by hand" in str(p.get("body")) for p in bot.pushed),
+              bot.pushed)
+        check("ATLAS lane: a second tick books nothing more", B.heal_hand_close("NQ", 1796050060) is False
+              and len([r for r in B.ledger if r.get("reason") == "HAND CLOSE"]) == 1)
+        for label, kw in (("a leg still open", {"legs": [{"entry_t": et_, "status": "protected"}]}),
+                          ("the bracket's stop filled", {"hist_why": "stop filled"}),
+                          ("no history (after a restart: heal_stale owns it)", {"hist_why": None}),
+                          ("our own close in flight", {"closing": {"reason": "TIME", "done": False}})):
+            _, Bx, adx = setup(**kw)
+            r = Bx.heal_hand_close("NQ", 1796050000)
+            check(f"ATLAS lane no-op: {label}", r is False and Bx.open_t == et_ and not Bx.ledger and adx.sent == [])
+        from engine import combo25, rapid
+        check("the 25K #2 lane (combo25.ComboAtlas) and Rapid's ATLAS (rapid.RapidAtlas) inherit it",
+              issubclass(combo25.ComboAtlas, rapid.RapidAtlas) and issubclass(rapid.RapidAtlas, B.__class__)
+              and combo25.ComboAtlas.heal_hand_close is B.__class__.heal_hand_close)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     tb = 1796022600
     ad = FakeAd(history=[hist(tb)])
@@ -105,6 +153,7 @@ def main():
           len(r) == 1 and r[0]["pnl"] == round(3 * ((27127.0 - 27000.0) * 2 - 1.90), 2) and b._open_routed is None and tb in b._flattened
           and "combo" not in r[0], r)
 
+    lanes()
     p = push.outcome_payload("Zlarior 50K", "SHORT", "HAND CLOSE", 906.3, tb, 1796045100)
     check("push text: '+$906 closed by hand'", p["body"].endswith("closed by hand") and "906" in p["body"], p["body"])
     print(f"\n{'ALL OK' if not FAILS else f'{len(FAILS)} FAILED'}")
