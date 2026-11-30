@@ -113,6 +113,9 @@ This table groups the ~85 types found (inventory 2026-11-30). Below, "EXTRA" mea
    the topic is released and the next watcher's copy goes. Trades and summaries never fold together.
 3. **A critical alarm comes once when Telegram is set up** (`push._pc_send`). It goes to Telegram once, through its `crit:` alarm.
    There is no extra Olympus-app copy and no 10-minute app repeats (alerts_plus). A silent "Resolved" still goes to the app.
+   Note (red team #51): that ONE ring has no repeat. Bot down / no stop are "dual" (two channels inside the bus: a failed Telegram
+   falls through to ntfy / the app), but if the owner misses the single ring, nothing rings again until the problem clears and
+   comes back. "one_message": false brings the 10-minute app repeats back.
    Without Telegram, the app + ntfy behave as before.
 4. **Setup steps** are off by default and go to the daily digest only (`notify_settings.json` `setup_progress: false`).
 
