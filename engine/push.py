@@ -387,6 +387,8 @@ def outcome_payload(account: str, side: str, exit_reason: str, usd, entry_t, exi
     body = money(usd)
     if reason == "BE":
         body += " breakeven"
+    elif reason == "HAND CLOSE":
+        body += " closed by hand"
     elif reason in ("TIME", "EOD", "TIME SAFETY", "KILL"):
         body += f" closed {_hm(exit_t)}" if exit_t else " closed"
     return {"kind": "outcome", "key": f"out:{int(entry_t or 0)}", "t": int(exit_t or time.time()), "src": src, "account": account,
