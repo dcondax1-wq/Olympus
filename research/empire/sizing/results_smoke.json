@@ -1,0 +1,1004 @@
+{
+ "n": 30,
+ "picks": {
+  "A2_sd_ref": {
+   "LIT": 2.398425217870901,
+   "ATLAS": 2.6060926058931972
+  },
+  "D1_by_window": {
+   "LIT": {
+    "2021-24": {
+     "LDN": {
+      "n": 319,
+      "r": 0.019
+     },
+     "NY": {
+      "n": 78,
+      "r": -0.028
+     }
+    },
+    "H1": {
+     "LDN": {
+      "n": 74,
+      "r": 0.833
+     },
+     "NY": {
+      "n": 6,
+      "r": 0.427
+     }
+    }
+   },
+   "ATLAS": {
+    "2021-24": {
+     "LDN": {
+      "n": 515,
+      "r": -0.168
+     },
+     "NY": {
+      "n": 257,
+      "r": -0.072
+     }
+    },
+    "H1": {
+     "LDN": {
+      "n": 74,
+      "r": 0.818
+     },
+     "NY": {
+      "n": 30,
+      "r": 0.654
+     }
+    }
+   }
+  },
+  "D1_pick": {
+   "LIT": "LDN",
+   "ATLAS": null
+  },
+  "n_days": 1283
+ },
+ "accounts": {
+  "Z50": {
+   "plan": "mffu_builder_50k",
+   "stage": "eval",
+   "bal": -523.0,
+   "room": 1309.0,
+   "s": 31,
+   "dtr": 16,
+   "book": "B08 ATLAS x0.5 in the eval, full funded"
+  },
+  "Z25": {
+   "plan": "mffu_builder_25k",
+   "stage": "eval",
+   "bal": 19.0,
+   "room": 996.0,
+   "s": 6,
+   "dtr": 1,
+   "book": "B08 ATLAS x0.5 in the eval, full funded"
+  },
+  "R25": {
+   "plan": "mffu_rapid_eod_25k",
+   "stage": "eval",
+   "bal": -5.0,
+   "room": 995.0,
+   "s": 6,
+   "dtr": 1,
+   "book": "B03 LIT + ATLAS first-come"
+  },
+  "A25": {
+   "plan": "mffu_builder_25k",
+   "stage": "funded",
+   "bal": 401.0,
+   "room": 1000.0,
+   "s": 9,
+   "dtr": 6,
+   "book": "B02 ATLAS only"
+  }
+ },
+ "res": {
+  "B1": {
+   "H1": {
+    "acct": {
+     "Z50": {
+      "net": 6735,
+      "owner": 6827,
+      "fees": 92,
+      "lost": 20.0,
+      "paid": 100.0,
+      "first_pay_med": 43.5,
+      "pass": 76.7,
+      "fail": 23.3,
+      "pass_med": 8.0
+     },
+     "Z25": {
+      "net": 3209,
+      "owner": 3253,
+      "fees": 44,
+      "lost": 20.0,
+      "paid": 96.7,
+      "first_pay_med": 38.5,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 10.0
+     },
+     "R25": {
+      "net": 9685,
+      "owner": 9724,
+      "fees": 39,
+      "lost": 40.0,
+      "paid": 93.3,
+      "first_pay_med": 64.0,
+      "pass": 100.0,
+      "fail": 0.0,
+      "pass_med": 45.5
+     },
+     "A25": {
+      "net": 2611,
+      "owner": 2640,
+      "fees": 29,
+      "lost": 16.7,
+      "paid": 86.7,
+      "first_pay_med": 19.0
+     }
+    },
+    "fleet": {
+     "net": 22240,
+     "p10": 11806,
+     "p_neg": 0.0,
+     "first_pay_any_med": 19.0,
+     "paid_any": 100.0,
+     "pass_mean": 91.1,
+     "fail_mean": 8.9,
+     "same_day_2plus": 10.0,
+     "within5_2plus": 13.3
+    }
+   },
+   "H2": {
+    "acct": {
+     "Z50": {
+      "net": 6320,
+      "owner": 6400,
+      "fees": 80,
+      "lost": 16.7,
+      "paid": 100.0,
+      "first_pay_med": 44.0,
+      "pass": 80.0,
+      "fail": 20.0,
+      "pass_med": 12.0
+     },
+     "Z25": {
+      "net": 2089,
+      "owner": 2133,
+      "fees": 44,
+      "lost": 33.3,
+      "paid": 70.0,
+      "first_pay_med": 51.5,
+      "pass": 90.0,
+      "fail": 6.7,
+      "pass_med": 14.0
+     },
+     "R25": {
+      "net": 3764,
+      "owner": 3835,
+      "fees": 71,
+      "lost": 50.0,
+      "paid": 90.0,
+      "first_pay_med": 63.0,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 30.0
+     },
+     "A25": {
+      "net": 1241,
+      "owner": 1253,
+      "fees": 13,
+      "lost": 16.7,
+      "paid": 73.3,
+      "first_pay_med": 42.5
+     }
+    },
+    "fleet": {
+     "net": 13414,
+     "p10": 6018,
+     "p_neg": 0.0,
+     "first_pay_any_med": 31.0,
+     "paid_any": 100.0,
+     "pass_mean": 88.9,
+     "fail_mean": 10.0,
+     "same_day_2plus": 13.3,
+     "within5_2plus": 30.0
+    }
+   },
+   "Y25": {
+    "acct": {
+     "Z50": {
+      "net": -327,
+      "owner": 0,
+      "fees": 327,
+      "lost": 43.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 13.3,
+      "fail": 86.7,
+      "pass_med": 11.5
+     },
+     "Z25": {
+      "net": -113,
+      "owner": 0,
+      "fees": 113,
+      "lost": 40.0,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 20.0,
+      "fail": 73.3,
+      "pass_med": 16.0
+     },
+     "R25": {
+      "net": -184,
+      "owner": 17,
+      "fees": 201,
+      "lost": 13.3,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 37.0
+     },
+     "A25": {
+      "net": -120,
+      "owner": 107,
+      "fees": 227,
+      "lost": 100.0,
+      "paid": 13.3,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -745,
+     "p10": -1257,
+     "p_neg": 93.3,
+     "first_pay_any_med": 127.0,
+     "paid_any": 16.7,
+     "pass_mean": 14.4,
+     "fail_mean": 83.3,
+     "same_day_2plus": 90.0,
+     "within5_2plus": 100.0
+    }
+   },
+   "REF": {
+    "acct": {
+     "Z50": {
+      "net": -232,
+      "owner": 160,
+      "fees": 392,
+      "lost": 50.0,
+      "paid": 10.0,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 6.0
+     },
+     "Z25": {
+      "net": -131,
+      "owner": 27,
+      "fees": 158,
+      "lost": 53.3,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 5.0
+     },
+     "R25": {
+      "net": -229,
+      "owner": 47,
+      "fees": 275,
+      "lost": 23.3,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 42.0
+     },
+     "A25": {
+      "net": -173,
+      "owner": 53,
+      "fees": 227,
+      "lost": 100.0,
+      "paid": 6.7,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -765,
+     "p10": -1444,
+     "p_neg": 83.3,
+     "first_pay_any_med": 127.0,
+     "paid_any": 20.0,
+     "pass_mean": 18.9,
+     "fail_mean": 81.1,
+     "same_day_2plus": 83.3,
+     "within5_2plus": 100.0
+    }
+   }
+  },
+  "B2": {
+   "H1": {
+    "acct": {
+     "Z50": {
+      "net": 6465,
+      "owner": 6560,
+      "fees": 95,
+      "lost": 23.3,
+      "paid": 100.0,
+      "first_pay_med": 47.0,
+      "pass": 76.7,
+      "fail": 23.3,
+      "pass_med": 8.0
+     },
+     "Z25": {
+      "net": 2869,
+      "owner": 2907,
+      "fees": 38,
+      "lost": 26.7,
+      "paid": 96.7,
+      "first_pay_med": 41.5,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 10.0
+     },
+     "R25": {
+      "net": 9696,
+      "owner": 9732,
+      "fees": 36,
+      "lost": 36.7,
+      "paid": 93.3,
+      "first_pay_med": 66.0,
+      "pass": 100.0,
+      "fail": 0.0,
+      "pass_med": 48.5
+     },
+     "A25": {
+      "net": 2611,
+      "owner": 2640,
+      "fees": 29,
+      "lost": 16.7,
+      "paid": 86.7,
+      "first_pay_med": 32.0
+     }
+    },
+    "fleet": {
+     "net": 21641,
+     "p10": 11846,
+     "p_neg": 0.0,
+     "first_pay_any_med": 26.0,
+     "paid_any": 100.0,
+     "pass_mean": 91.1,
+     "fail_mean": 8.9,
+     "same_day_2plus": 13.3,
+     "within5_2plus": 16.7
+    }
+   },
+   "H2": {
+    "acct": {
+     "Z50": {
+      "net": 5420,
+      "owner": 5493,
+      "fees": 73,
+      "lost": 16.7,
+      "paid": 100.0,
+      "first_pay_med": 45.5,
+      "pass": 80.0,
+      "fail": 20.0,
+      "pass_med": 12.0
+     },
+     "Z25": {
+      "net": 2034,
+      "owner": 2080,
+      "fees": 46,
+      "lost": 33.3,
+      "paid": 70.0,
+      "first_pay_med": 51.5,
+      "pass": 90.0,
+      "fail": 6.7,
+      "pass_med": 14.0
+     },
+     "R25": {
+      "net": 3590,
+      "owner": 3658,
+      "fees": 68,
+      "lost": 50.0,
+      "paid": 93.3,
+      "first_pay_med": 57.0,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 26.0
+     },
+     "A25": {
+      "net": 1401,
+      "owner": 1413,
+      "fees": 13,
+      "lost": 16.7,
+      "paid": 73.3,
+      "first_pay_med": 43.0
+     }
+    },
+    "fleet": {
+     "net": 12444,
+     "p10": 5075,
+     "p_neg": 0.0,
+     "first_pay_any_med": 34.5,
+     "paid_any": 100.0,
+     "pass_mean": 88.9,
+     "fail_mean": 10.0,
+     "same_day_2plus": 13.3,
+     "within5_2plus": 33.3
+    }
+   },
+   "Y25": {
+    "acct": {
+     "Z50": {
+      "net": -334,
+      "owner": 0,
+      "fees": 334,
+      "lost": 46.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 13.3,
+      "fail": 86.7,
+      "pass_med": 11.5
+     },
+     "Z25": {
+      "net": -85,
+      "owner": 27,
+      "fees": 111,
+      "lost": 40.0,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 20.0,
+      "fail": 73.3,
+      "pass_med": 16.0
+     },
+     "R25": {
+      "net": -201,
+      "owner": 0,
+      "fees": 201,
+      "lost": 13.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 37.0
+     },
+     "A25": {
+      "net": -81,
+      "owner": 133,
+      "fees": 214,
+      "lost": 93.3,
+      "paid": 16.7,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -700,
+     "p10": -1257,
+     "p_neg": 86.7,
+     "first_pay_any_med": 127.0,
+     "paid_any": 16.7,
+     "pass_mean": 14.4,
+     "fail_mean": 83.3,
+     "same_day_2plus": 90.0,
+     "within5_2plus": 100.0
+    }
+   },
+   "REF": {
+    "acct": {
+     "Z50": {
+      "net": -348,
+      "owner": 53,
+      "fees": 401,
+      "lost": 56.7,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 6.0
+     },
+     "Z25": {
+      "net": -160,
+      "owner": 0,
+      "fees": 160,
+      "lost": 53.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 6.0
+     },
+     "R25": {
+      "net": -282,
+      "owner": 0,
+      "fees": 282,
+      "lost": 26.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 35.0
+     },
+     "A25": {
+      "net": -190,
+      "owner": 27,
+      "fees": 216,
+      "lost": 100.0,
+      "paid": 3.3,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -979,
+     "p10": -1386,
+     "p_neg": 96.7,
+     "first_pay_any_med": 127.0,
+     "paid_any": 6.7,
+     "pass_mean": 18.9,
+     "fail_mean": 81.1,
+     "same_day_2plus": 83.3,
+     "within5_2plus": 100.0
+    }
+   }
+  },
+  "A2": {
+   "H1": {
+    "acct": {
+     "Z50": {
+      "net": 6848,
+      "owner": 6933,
+      "fees": 86,
+      "lost": 20.0,
+      "paid": 100.0,
+      "first_pay_med": 43.0,
+      "pass": 76.7,
+      "fail": 23.3,
+      "pass_med": 8.0
+     },
+     "Z25": {
+      "net": 3002,
+      "owner": 3040,
+      "fees": 38,
+      "lost": 20.0,
+      "paid": 96.7,
+      "first_pay_med": 37.5,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 10.0
+     },
+     "R25": {
+      "net": 8673,
+      "owner": 8699,
+      "fees": 26,
+      "lost": 26.7,
+      "paid": 90.0,
+      "first_pay_med": 67.5,
+      "pass": 100.0,
+      "fail": 0.0,
+      "pass_med": 48.0
+     },
+     "A25": {
+      "net": 2559,
+      "owner": 2587,
+      "fees": 27,
+      "lost": 16.7,
+      "paid": 86.7,
+      "first_pay_med": 19.0
+     }
+    },
+    "fleet": {
+     "net": 21083,
+     "p10": 11653,
+     "p_neg": 0.0,
+     "first_pay_any_med": 19.0,
+     "paid_any": 100.0,
+     "pass_mean": 91.1,
+     "fail_mean": 8.9,
+     "same_day_2plus": 10.0,
+     "within5_2plus": 13.3
+    }
+   },
+   "H2": {
+    "acct": {
+     "Z50": {
+      "net": 6264,
+      "owner": 6347,
+      "fees": 83,
+      "lost": 13.3,
+      "paid": 100.0,
+      "first_pay_med": 44.0,
+      "pass": 80.0,
+      "fail": 20.0,
+      "pass_med": 12.0
+     },
+     "Z25": {
+      "net": 2116,
+      "owner": 2160,
+      "fees": 44,
+      "lost": 33.3,
+      "paid": 70.0,
+      "first_pay_med": 51.5,
+      "pass": 90.0,
+      "fail": 6.7,
+      "pass_med": 14.0
+     },
+     "R25": {
+      "net": 3760,
+      "owner": 3825,
+      "fees": 65,
+      "lost": 50.0,
+      "paid": 93.3,
+      "first_pay_med": 58.0,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 26.0
+     },
+     "A25": {
+      "net": 1241,
+      "owner": 1253,
+      "fees": 13,
+      "lost": 16.7,
+      "paid": 73.3,
+      "first_pay_med": 42.5
+     }
+    },
+    "fleet": {
+     "net": 13381,
+     "p10": 7156,
+     "p_neg": 0.0,
+     "first_pay_any_med": 31.0,
+     "paid_any": 100.0,
+     "pass_mean": 88.9,
+     "fail_mean": 10.0,
+     "same_day_2plus": 13.3,
+     "within5_2plus": 30.0
+    }
+   },
+   "Y25": {
+    "acct": {
+     "Z50": {
+      "net": -330,
+      "owner": 0,
+      "fees": 330,
+      "lost": 46.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 13.3,
+      "fail": 86.7,
+      "pass_med": 11.5
+     },
+     "Z25": {
+      "net": -111,
+      "owner": 0,
+      "fees": 111,
+      "lost": 40.0,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 20.0,
+      "fail": 70.0,
+      "pass_med": 16.0
+     },
+     "R25": {
+      "net": -207,
+      "owner": 0,
+      "fees": 207,
+      "lost": 13.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 37.0
+     },
+     "A25": {
+      "net": -63,
+      "owner": 160,
+      "fees": 223,
+      "lost": 96.7,
+      "paid": 20.0,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -712,
+     "p10": -1257,
+     "p_neg": 83.3,
+     "first_pay_any_med": 127.0,
+     "paid_any": 20.0,
+     "pass_mean": 14.4,
+     "fail_mean": 82.2,
+     "same_day_2plus": 93.3,
+     "within5_2plus": 100.0
+    }
+   },
+   "REF": {
+    "acct": {
+     "Z50": {
+      "net": -294,
+      "owner": 107,
+      "fees": 401,
+      "lost": 53.3,
+      "paid": 6.7,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 6.0
+     },
+     "Z25": {
+      "net": -129,
+      "owner": 27,
+      "fees": 155,
+      "lost": 46.7,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 26.7,
+      "fail": 73.3,
+      "pass_med": 9.5
+     },
+     "R25": {
+      "net": -285,
+      "owner": 0,
+      "fees": 285,
+      "lost": 26.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 35.0
+     },
+     "A25": {
+      "net": -167,
+      "owner": 53,
+      "fees": 220,
+      "lost": 100.0,
+      "paid": 6.7,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -875,
+     "p10": -1383,
+     "p_neg": 93.3,
+     "first_pay_any_med": 127.0,
+     "paid_any": 10.0,
+     "pass_mean": 20.0,
+     "fail_mean": 80.0,
+     "same_day_2plus": 76.7,
+     "within5_2plus": 100.0
+    }
+   }
+  },
+  "C1": {
+   "H1": {
+    "acct": {
+     "Z50": {
+      "net": 5454,
+      "owner": 5493,
+      "fees": 40,
+      "lost": 13.3,
+      "paid": 100.0,
+      "first_pay_med": 48.0,
+      "pass": 90.0,
+      "fail": 10.0,
+      "pass_med": 13.0
+     },
+     "Z25": {
+      "net": 2664,
+      "owner": 2693,
+      "fees": 29,
+      "lost": 20.0,
+      "paid": 96.7,
+      "first_pay_med": 46.5,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 10.0
+     },
+     "R25": {
+      "net": 7069,
+      "owner": 7098,
+      "fees": 29,
+      "lost": 30.0,
+      "paid": 83.3,
+      "first_pay_med": 72.0,
+      "pass": 100.0,
+      "fail": 0.0,
+      "pass_med": 49.0
+     },
+     "A25": {
+      "net": 2486,
+      "owner": 2507,
+      "fees": 21,
+      "lost": 10.0,
+      "paid": 90.0,
+      "first_pay_med": 23.5
+     }
+    },
+    "fleet": {
+     "net": 17672,
+     "p10": 7096,
+     "p_neg": 0.0,
+     "first_pay_any_med": 23.5,
+     "paid_any": 100.0,
+     "pass_mean": 95.6,
+     "fail_mean": 4.4,
+     "same_day_2plus": 6.7,
+     "within5_2plus": 10.0
+    }
+   },
+   "H2": {
+    "acct": {
+     "Z50": {
+      "net": 5501,
+      "owner": 5547,
+      "fees": 46,
+      "lost": 13.3,
+      "paid": 96.7,
+      "first_pay_med": 48.0,
+      "pass": 83.3,
+      "fail": 16.7,
+      "pass_med": 14.0
+     },
+     "Z25": {
+      "net": 2360,
+      "owner": 2400,
+      "fees": 40,
+      "lost": 26.7,
+      "paid": 83.3,
+      "first_pay_med": 50.5,
+      "pass": 86.7,
+      "fail": 13.3,
+      "pass_med": 14.0
+     },
+     "R25": {
+      "net": 3479,
+      "owner": 3514,
+      "fees": 36,
+      "lost": 30.0,
+      "paid": 86.7,
+      "first_pay_med": 60.5,
+      "pass": 96.7,
+      "fail": 3.3,
+      "pass_med": 30.0
+     },
+     "A25": {
+      "net": 1510,
+      "owner": 1520,
+      "fees": 10,
+      "lost": 13.3,
+      "paid": 80.0,
+      "first_pay_med": 39.0
+     }
+    },
+    "fleet": {
+     "net": 12849,
+     "p10": 4769,
+     "p_neg": 0.0,
+     "first_pay_any_med": 31.5,
+     "paid_any": 100.0,
+     "pass_mean": 88.9,
+     "fail_mean": 11.1,
+     "same_day_2plus": 13.3,
+     "within5_2plus": 23.3
+    }
+   },
+   "Y25": {
+    "acct": {
+     "Z50": {
+      "net": -233,
+      "owner": 0,
+      "fees": 233,
+      "lost": 33.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 31.0
+     },
+     "Z25": {
+      "net": -97,
+      "owner": 0,
+      "fees": 97,
+      "lost": 26.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 73.3,
+      "pass_med": 17.0
+     },
+     "R25": {
+      "net": -162,
+      "owner": 0,
+      "fees": 162,
+      "lost": 16.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 86.7,
+      "pass_med": 47.0
+     },
+     "A25": {
+      "net": -148,
+      "owner": 27,
+      "fees": 174,
+      "lost": 96.7,
+      "paid": 3.3,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -639,
+     "p10": -948,
+     "p_neg": 96.7,
+     "first_pay_any_med": 127.0,
+     "paid_any": 3.3,
+     "pass_mean": 14.4,
+     "fail_mean": 83.3,
+     "same_day_2plus": 70.0,
+     "within5_2plus": 93.3
+    }
+   },
+   "REF": {
+    "acct": {
+     "Z50": {
+      "net": -266,
+      "owner": 0,
+      "fees": 266,
+      "lost": 43.3,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 13.3,
+      "fail": 86.7,
+      "pass_med": 22.0
+     },
+     "Z25": {
+      "net": -126,
+      "owner": 0,
+      "fees": 126,
+      "lost": 46.7,
+      "paid": 0.0,
+      "first_pay_med": 127.0,
+      "pass": 23.3,
+      "fail": 76.7,
+      "pass_med": 17.0
+     },
+     "R25": {
+      "net": -162,
+      "owner": 48,
+      "fees": 211,
+      "lost": 16.7,
+      "paid": 3.3,
+      "first_pay_med": 127.0,
+      "pass": 10.0,
+      "fail": 90.0,
+      "pass_med": 45.0
+     },
+     "A25": {
+      "net": -123,
+      "owner": 53,
+      "fees": 176,
+      "lost": 100.0,
+      "paid": 6.7,
+      "first_pay_med": 127.0
+     }
+    },
+    "fleet": {
+     "net": -678,
+     "p10": -1103,
+     "p_neg": 90.0,
+     "first_pay_any_med": 127.0,
+     "paid_any": 10.0,
+     "pass_mean": 15.5,
+     "fail_mean": 84.5,
+     "same_day_2plus": 76.7,
+     "within5_2plus": 100.0
+    }
+   }
+  }
+ }
+}
