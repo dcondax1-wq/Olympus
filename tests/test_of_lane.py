@@ -471,7 +471,10 @@ def main():
     check("f. the switch, the lane book, the adapter state and the order log are gitignored", ig)
     users = subprocess.run(["git", "grep", "-l", "of_lane", "--", "engine/live.py", "engine/lit_live.py", "server.py",
                             "engine/ninjatrader.py", "engine/account_b.py"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    check("f. nothing in the live bot imports the lane (it runs as its own process, OFF)", users == "", users)
+    imp = subprocess.run(["git", "grep", "-nE", r"import .*of_lane|from \.of_lane|engine\.of_lane", "--", "engine/live.py", "engine/lit_live.py",
+                          "server.py", "engine/ninjatrader.py", "engine/account_b.py"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    check("f. nothing in the live bot imports the lane (it runs as its own process, OFF); live.py only writes the FLATTEN flag file",
+          imp == "" and users in ("", "engine/live.py"), (imp, users))
     r = subprocess.run([sys.executable, "-X", "utf8", "-m", "engine.of_lane", "--sim", "status"], cwd=ROOT, capture_output=True, text=True,
                        timeout=120)
     check("f. CLI --sim status prints plain words", r.returncode == 0 and "Order-flow lane:" in r.stdout, (r.stdout, r.stderr[-300:]))
