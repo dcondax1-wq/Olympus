@@ -1,0 +1,102 @@
+[    4s] EMA 651 trades, identity mismatches 0
+[   11s] S/R 379 trades, identity mismatches 0
+[   15s] MACD 2631 candidates, identity mismatches 0
+[   16s] live done (0 pool maps)
+[   22s] A1.0 done (3187 pool maps)
+[   23s] A1.5 done (3187 pool maps)
+[   25s] B1.0 done (3187 pool maps)
+[   26s] B1.5 done (3187 pool maps)
+[   28s] C1.0 done (3187 pool maps)
+[   29s] C1.5 done (3187 pool maps)
+[   31s] D1.0 done (3187 pool maps)
+[   32s] D1.5 done (3187 pool maps)
+[   35s] E1.0 done (3187 pool maps)
+[   37s] E1.5 done (3187 pool maps)
+[   37s] wrapper identity mismatches (live lists): 0
+[   38s] EMA live   Jan-Jun 2026: 60 tr PF 1.98 $2,506/mo DD $-4,764 | Jul-Nov 2026: 36 tr PF 2.48 $2,338/mo DD $-2,791 | 2021-25: 550 tr PF 0.73 $-1,106/mo DD $-60,411 | p None
+[   38s] MD live    Jan-Jun 2026: 29 tr PF 3.21 $3,343/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 1.46 $591/mo DD $-2,247 | 2021-25: 338 tr PF 0.94 $-183/mo DD $-41,786 | p None
+[   38s] SR live    Jan-Jun 2026: 29 tr PF 3.32 $1,856/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.54 $529/mo DD $-3,143 | 2021-25: 327 tr PF 0.9 $-226/mo DD $-19,850 | p None
+[   38s] EMA A1.0   Jan-Jun 2026: 60 tr PF 1.42 $1,063/mo DD $-4,764 | Jul-Nov 2026: 36 tr PF 2.53 $2,425/mo DD $-2,959 | 2021-25: 550 tr PF 0.72 $-1,114/mo DD $-59,602 | p 0.4982
+[   38s] MD A1.0    Jan-Jun 2026: 29 tr PF 2.98 $3,004/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 1.22 $288/mo DD $-2,247 | 2021-25: 338 tr PF 0.77 $-597/mo DD $-48,617 | p 0.9517
+[   38s] SR A1.0    Jan-Jun 2026: 29 tr PF 2.37 $1,684/mo DD $-2,855 | Jul-Nov 2026: 21 tr PF 1.28 $357/mo DD $-4,223 | 2021-25: 327 tr PF 0.82 $-432/mo DD $-31,121 | p 0.8881
+[   38s] EMA A1.5   Jan-Jun 2026: 60 tr PF 1.56 $1,421/mo DD $-4,764 | Jul-Nov 2026: 36 tr PF 2.58 $2,517/mo DD $-2,959 | 2021-25: 550 tr PF 0.73 $-1,075/mo DD $-56,855 | p 0.4203
+[   38s] MD A1.5    Jan-Jun 2026: 29 tr PF 2.99 $3,020/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 1.22 $288/mo DD $-2,247 | 2021-25: 338 tr PF 0.82 $-473/mo DD $-45,940 | p 0.9095
+[   38s] SR A1.5    Jan-Jun 2026: 29 tr PF 2.37 $1,684/mo DD $-2,855 | Jul-Nov 2026: 21 tr PF 1.28 $357/mo DD $-4,223 | 2021-25: 327 tr PF 0.9 $-237/mo DD $-27,808 | p 0.5522
+[   38s] EMA B1.0   Jan-Jun 2026: 60 tr PF 1.1 $236/mo DD $-3,595 | Jul-Nov 2026: 36 tr PF 1.72 $1,068/mo DD $-2,751 | 2021-25: 550 tr PF 0.59 $-1,531/mo DD $-78,229 | p 0.9386
+[   38s] MD B1.0    Jan-Jun 2026: 29 tr PF 1.04 $52/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.66 $-405/mo DD $-2,837 | 2021-25: 338 tr PF 0.73 $-574/mo DD $-33,109 | p 0.9094
+[   38s] SR B1.0    Jan-Jun 2026: 29 tr PF 2.36 $1,086/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.15 $144/mo DD $-2,760 | 2021-25: 327 tr PF 0.75 $-522/mo DD $-28,032 | p 0.9986
+[   38s] EMA B1.5   Jan-Jun 2026: 60 tr PF 1.36 $870/mo DD $-4,037 | Jul-Nov 2026: 36 tr PF 1.82 $1,240/mo DD $-2,751 | 2021-25: 550 tr PF 0.65 $-1,345/mo DD $-69,982 | p 0.8417
+[   38s] MD B1.5    Jan-Jun 2026: 29 tr PF 1.44 $597/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.89 $-134/mo DD $-1,745 | 2021-25: 338 tr PF 0.76 $-560/mo DD $-34,459 | p 0.9029
+[   38s] SR B1.5    Jan-Jun 2026: 29 tr PF 2.74 $1,545/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.53 $519/mo DD $-3,143 | 2021-25: 327 tr PF 0.87 $-287/mo DD $-20,587 | p 0.759
+[   38s] EMA C1.0   Jan-Jun 2026: 60 tr PF 1.41 $1,001/mo DD $-4,037 | Jul-Nov 2026: 36 tr PF 1.75 $1,155/mo DD $-2,751 | 2021-25: 550 tr PF 0.64 $-1,390/mo DD $-70,598 | p 0.8867
+[   38s] MD C1.0    Jan-Jun 2026: 29 tr PF 1.55 $745/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.89 $-136/mo DD $-2,052 | 2021-25: 338 tr PF 0.78 $-511/mo DD $-34,120 | p 0.8877
+[   38s] SR C1.0    Jan-Jun 2026: 29 tr PF 2.48 $1,450/mo DD $-1,371 | Jul-Nov 2026: 21 tr PF 1.01 $15/mo DD $-4,223 | 2021-25: 327 tr PF 0.84 $-352/mo DD $-22,753 | p 0.9407
+[   38s] EMA C1.5   Jan-Jun 2026: 60 tr PF 1.54 $1,316/mo DD $-4,037 | Jul-Nov 2026: 36 tr PF 1.93 $1,425/mo DD $-2,751 | 2021-25: 550 tr PF 0.64 $-1,399/mo DD $-72,875 | p 0.8846
+[   38s] MD C1.5    Jan-Jun 2026: 29 tr PF 1.43 $620/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 1.07 $83/mo DD $-1,582 | 2021-25: 338 tr PF 0.8 $-472/mo DD $-32,335 | p 0.8343
+[   38s] SR C1.5    Jan-Jun 2026: 29 tr PF 1.97 $1,117/mo DD $-2,855 | Jul-Nov 2026: 21 tr PF 1.16 $190/mo DD $-4,223 | 2021-25: 327 tr PF 0.93 $-158/mo DD $-16,162 | p 0.3197
+[   38s] EMA D1.0   Jan-Jun 2026: 60 tr PF 1.1 $236/mo DD $-3,595 | Jul-Nov 2026: 36 tr PF 1.72 $1,068/mo DD $-2,751 | 2021-25: 550 tr PF 0.6 $-1,498/mo DD $-76,549 | p 0.9251
+[   38s] MD D1.0    Jan-Jun 2026: 29 tr PF 1.04 $52/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.66 $-405/mo DD $-2,837 | 2021-25: 338 tr PF 0.73 $-575/mo DD $-33,109 | p 0.9164
+[   38s] SR D1.0    Jan-Jun 2026: 29 tr PF 2.31 $1,053/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.15 $144/mo DD $-2,760 | 2021-25: 327 tr PF 0.75 $-522/mo DD $-29,255 | p 0.9997
+[   38s] EMA D1.5   Jan-Jun 2026: 60 tr PF 1.36 $870/mo DD $-4,037 | Jul-Nov 2026: 36 tr PF 1.82 $1,240/mo DD $-2,751 | 2021-25: 550 tr PF 0.66 $-1,317/mo DD $-68,547 | p 0.8232
+[   38s] MD D1.5    Jan-Jun 2026: 29 tr PF 1.44 $597/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.89 $-134/mo DD $-1,745 | 2021-25: 338 tr PF 0.76 $-560/mo DD $-34,459 | p 0.9035
+[   38s] SR D1.5    Jan-Jun 2026: 29 tr PF 3.01 $1,609/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.41 $406/mo DD $-3,143 | 2021-25: 327 tr PF 0.84 $-343/mo DD $-24,267 | p 1.0
+[   38s] EMA E1.0   Jan-Jun 2026: 60 tr PF 1.3 $736/mo DD $-3,786 | Jul-Nov 2026: 36 tr PF 2.01 $1,500/mo DD $-2,751 | 2021-25: 550 tr PF 0.63 $-1,403/mo DD $-71,426 | p 0.8898
+[   38s] MD E1.0    Jan-Jun 2026: 29 tr PF 1.28 $351/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 0.76 $-285/mo DD $-2,488 | 2021-25: 338 tr PF 0.74 $-559/mo DD $-35,132 | p 0.9103
+[   38s] SR E1.0    Jan-Jun 2026: 29 tr PF 2.65 $1,322/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.16 $161/mo DD $-2,951 | 2021-25: 327 tr PF 0.77 $-490/mo DD $-26,470 | p 0.9964
+[   38s] EMA E1.5   Jan-Jun 2026: 60 tr PF 1.61 $1,486/mo DD $-4,037 | Jul-Nov 2026: 36 tr PF 2.24 $1,860/mo DD $-2,751 | 2021-25: 550 tr PF 0.66 $-1,318/mo DD $-68,774 | p 0.8092
+[   38s] MD E1.5    Jan-Jun 2026: 29 tr PF 1.59 $790/mo DD $-3,107 | Jul-Nov 2026: 21 tr PF 1.04 $42/mo DD $-1,582 | 2021-25: 338 tr PF 0.74 $-607/mo DD $-38,617 | p 0.9241
+[   38s] SR E1.5    Jan-Jun 2026: 29 tr PF 2.61 $1,428/mo DD $-1,061 | Jul-Nov 2026: 21 tr PF 1.41 $404/mo DD $-3,143 | 2021-25: 327 tr PF 0.85 $-335/mo DD $-23,224 | p 0.8676
+[   38s] ALL A1.0   Jan-Jun 2026: 118 tr PF 2.09 $5,751/mo DD $-4,223 | Jul-Nov 2026: 78 tr PF 1.74 $3,071/mo DD $-4,176 | 2021-25: 1215 tr PF 0.76 $-2,144/mo DD $-124,873 | p 0.9355
+[   38s] ALL A1.5   Jan-Jun 2026: 118 tr PF 2.16 $6,125/mo DD $-4,223 | Jul-Nov 2026: 78 tr PF 1.76 $3,163/mo DD $-4,828 | 2021-25: 1215 tr PF 0.8 $-1,784/mo DD $-107,984 | p 0.7655
+[   38s] ALL B1.0   Jan-Jun 2026: 118 tr PF 1.31 $1,374/mo DD $-3,867 | Jul-Nov 2026: 78 tr PF 1.22 $806/mo DD $-4,429 | 2021-25: 1215 tr PF 0.67 $-2,627/mo DD $-135,645 | p 0.9938
+[   38s] ALL B1.5   Jan-Jun 2026: 118 tr PF 1.64 $3,012/mo DD $-4,223 | Jul-Nov 2026: 78 tr PF 1.44 $1,625/mo DD $-4,466 | 2021-25: 1215 tr PF 0.74 $-2,192/mo DD $-115,283 | p 0.9617
+[   38s] ALL C1.0   Jan-Jun 2026: 118 tr PF 1.67 $3,196/mo DD $-3,157 | Jul-Nov 2026: 78 tr PF 1.26 $1,034/mo DD $-4,329 | 2021-25: 1215 tr PF 0.74 $-2,254/mo DD $-117,662 | p 0.9771
+[   38s] ALL C1.5   Jan-Jun 2026: 118 tr PF 1.61 $3,053/mo DD $-4,204 | Jul-Nov 2026: 78 tr PF 1.43 $1,697/mo DD $-3,309 | 2021-25: 1215 tr PF 0.76 $-2,029/mo DD $-106,633 | p 0.9179
+[   38s] ALL D1.0   Jan-Jun 2026: 118 tr PF 1.3 $1,342/mo DD $-3,867 | Jul-Nov 2026: 78 tr PF 1.22 $806/mo DD $-4,429 | 2021-25: 1215 tr PF 0.67 $-2,594/mo DD $-133,989 | p 0.996
+[   38s] ALL D1.5   Jan-Jun 2026: 118 tr PF 1.67 $3,076/mo DD $-3,064 | Jul-Nov 2026: 78 tr PF 1.41 $1,512/mo DD $-4,466 | 2021-25: 1215 tr PF 0.73 $-2,219/mo DD $-116,363 | p 0.9658
+[   38s] ALL E1.0   Jan-Jun 2026: 118 tr PF 1.54 $2,409/mo DD $-3,393 | Jul-Nov 2026: 78 tr PF 1.38 $1,377/mo DD $-3,888 | 2021-25: 1215 tr PF 0.69 $-2,452/mo DD $-126,097 | p 0.9905
+[   38s] ALL E1.5   Jan-Jun 2026: 118 tr PF 1.79 $3,704/mo DD $-4,214 | Jul-Nov 2026: 78 tr PF 1.62 $2,306/mo DD $-3,366 | 2021-25: 1215 tr PF 0.73 $-2,259/mo DD $-118,530 | p 0.9692
+[   38s] ALL live   Jan-Jun 2026: 118 tr PF 2.58 $7,705/mo DD $-3,064 | Jul-Nov 2026: 78 tr PF 1.9 $3,459/mo DD $-5,367 | 2021-25: 1215 tr PF 0.83 $-1,514/mo DD $-94,660 | p None
+[   46s] ATLAS 25K scorer, 41 books ...
+  25K ATLAS live: Jan-Jun 2026 2w 57.1/3.4 1st pay 21.0 paid 96.9% $1652/mo | Jul-Nov 2026 2w 40.4/0.0 1st pay 20.5 paid 39.1% $1005/mo | 2021-25 2w 17.1/27.8 1st pay 16.0 paid 7.7% $-209/mo
+  25K EMA A1.0: Jan-Jun 2026 2w 53.8/3.4 1st pay 25.0 paid 96.9% $926/mo | Jul-Nov 2026 2w 32.3/0.0 1st pay 20.5 paid 43.5% $906/mo | 2021-25 2w 16.1/28.1 1st pay 24.0 paid 9.8% $-288/mo
+  25K MD A1.0: Jan-Jun 2026 2w 55.5/3.4 1st pay 22.0 paid 96.9% $1157/mo | Jul-Nov 2026 2w 38.4/0.0 1st pay 20.5 paid 39.1% $956/mo | 2021-25 2w 13.8/27.3 1st pay 16.5 paid 4.5% $-475/mo
+  25K SR A1.0: Jan-Jun 2026 2w 49.6/4.2 1st pay 19.5 paid 90.6% $1466/mo | Jul-Nov 2026 2w 32.3/0.0 1st pay 22.0 paid 23.9% $306/mo | 2021-25 2w 18.0/30.1 1st pay 13.0 paid 8.9% $-261/mo
+  25K ALL A1.0: Jan-Jun 2026 2w 47.9/4.2 1st pay 24.0 paid 88.3% $1167/mo | Jul-Nov 2026 2w 21.2/0.0 1st pay 20.0 paid 23.9% $977/mo | 2021-25 2w 13.5/29.8 1st pay 30.5 paid 8.2% $-391/mo
+  25K EMA A1.5: Jan-Jun 2026 2w 54.6/3.4 1st pay 24.5 paid 96.9% $717/mo | Jul-Nov 2026 2w 37.4/0.0 1st pay 20.0 paid 50.0% $961/mo | 2021-25 2w 16.5/27.6 1st pay 22.0 paid 10.3% $-341/mo
+  25K MD A1.5: Jan-Jun 2026 2w 57.1/3.4 1st pay 22.0 paid 96.9% $1164/mo | Jul-Nov 2026 2w 38.4/0.0 1st pay 20.5 paid 39.1% $956/mo | 2021-25 2w 15.9/28.0 1st pay 18.0 paid 6.6% $-332/mo
+  25K SR A1.5: Jan-Jun 2026 2w 49.6/4.2 1st pay 19.5 paid 90.6% $1466/mo | Jul-Nov 2026 2w 32.3/0.0 1st pay 22.0 paid 23.9% $306/mo | 2021-25 2w 18.5/30.3 1st pay 17.0 paid 11.8% $-191/mo
+  25K ALL A1.5: Jan-Jun 2026 2w 49.6/4.2 1st pay 21.0 paid 90.6% $1654/mo | Jul-Nov 2026 2w 31.3/0.0 1st pay 21.0 paid 32.6% $275/mo | 2021-25 2w 15.8/30.6 1st pay 29.5 paid 11.6% $-339/mo
+  25K EMA B1.0: Jan-Jun 2026 2w 42.0/3.4 1st pay 30.0 paid 92.2% $1193/mo | Jul-Nov 2026 2w 26.3/2.0 1st pay 26.5 paid 43.5% $341/mo | 2021-25 2w 11.6/26.9 1st pay 10.0 paid 1.9% $-599/mo
+  25K MD B1.0: Jan-Jun 2026 2w 38.7/3.4 1st pay 26.5 paid 87.5% $1625/mo | Jul-Nov 2026 2w 25.3/0.0 1st pay 61.0 paid 15.2% $372/mo | 2021-25 2w 11.6/25.0 1st pay 19.0 paid 3.3% $-583/mo
+  25K SR B1.0: Jan-Jun 2026 2w 49.6/3.4 1st pay 22.0 paid 96.9% $1221/mo | Jul-Nov 2026 2w 38.4/0.0 1st pay 23.5 paid 39.1% $1298/mo | 2021-25 2w 16.3/28.7 1st pay 13.0 paid 6.2% $-369/mo
+  25K ALL B1.0: Jan-Jun 2026 2w 17.6/3.4 1st pay 41.5 paid 48.4% $157/mo | Jul-Nov 2026 2w 14.1/0.0 1st pay 58.0 paid 2.2% $124/mo | 2021-25 2w 5.4/25.5 1st pay None paid 0.0% $-760/mo
+  25K EMA B1.5: Jan-Jun 2026 2w 44.5/3.4 1st pay 25.0 paid 89.8% $1501/mo | Jul-Nov 2026 2w 34.3/2.0 1st pay 36.0 paid 54.3% $459/mo | 2021-25 2w 13.1/26.2 1st pay 9.5 paid 2.1% $-454/mo
+  25K MD B1.5: Jan-Jun 2026 2w 45.4/3.4 1st pay 27.0 paid 89.8% $317/mo | Jul-Nov 2026 2w 28.3/0.0 1st pay 27.0 paid 41.3% $703/mo | 2021-25 2w 12.2/26.5 1st pay 18.0 paid 3.0% $-477/mo
+  25K SR B1.5: Jan-Jun 2026 2w 55.5/3.4 1st pay 21.0 paid 96.9% $1339/mo | Jul-Nov 2026 2w 39.4/0.0 1st pay 23.5 paid 39.1% $654/mo | 2021-25 2w 17.3/28.3 1st pay 15.0 paid 8.4% $-406/mo
+  25K ALL B1.5: Jan-Jun 2026 2w 30.3/3.4 1st pay 35.0 paid 89.1% $610/mo | Jul-Nov 2026 2w 16.2/0.0 1st pay 58.0 paid 15.2% $128/mo | 2021-25 2w 9.5/26.3 1st pay None paid 0.0% $-524/mo
+  25K EMA C1.0: Jan-Jun 2026 2w 48.7/3.4 1st pay 24.0 paid 89.8% $665/mo | Jul-Nov 2026 2w 29.3/2.0 1st pay 58.0 paid 56.5% $352/mo | 2021-25 2w 13.5/27.4 1st pay 8.0 paid 2.0% $-392/mo
+  25K MD C1.0: Jan-Jun 2026 2w 47.1/3.4 1st pay 26.0 paid 89.8% $1168/mo | Jul-Nov 2026 2w 29.3/0.0 1st pay 26.5 paid 39.1% $770/mo | 2021-25 2w 13.0/26.7 1st pay 18.0 paid 4.0% $-365/mo
+  25K SR C1.0: Jan-Jun 2026 2w 52.1/3.4 1st pay 22.0 paid 99.2% $1372/mo | Jul-Nov 2026 2w 32.3/0.0 1st pay 20.0 paid 23.9% $654/mo | 2021-25 2w 17.2/28.5 1st pay 16.0 paid 9.1% $-320/mo
+  25K ALL C1.0: Jan-Jun 2026 2w 32.8/3.4 1st pay 33.0 paid 90.6% $416/mo | Jul-Nov 2026 2w 11.1/0.0 1st pay None paid 0.0% $-177/mo | 2021-25 2w 10.2/27.8 1st pay 11.5 paid 0.4% $-680/mo
+  25K EMA C1.5: Jan-Jun 2026 2w 49.6/3.4 1st pay 22.0 paid 89.8% $915/mo | Jul-Nov 2026 2w 35.4/2.0 1st pay 59.0 paid 28.3% $1111/mo | 2021-25 2w 13.4/27.5 1st pay 9.0 paid 2.2% $-516/mo
+  25K MD C1.5: Jan-Jun 2026 2w 42.9/3.4 1st pay 26.0 paid 89.8% $1046/mo | Jul-Nov 2026 2w 34.3/0.0 1st pay 56.5 paid 73.9% $951/mo | 2021-25 2w 13.1/26.7 1st pay 19.5 paid 3.7% $-397/mo
+  25K SR C1.5: Jan-Jun 2026 2w 52.1/4.2 1st pay 21.0 paid 90.6% $1514/mo | Jul-Nov 2026 2w 32.3/0.0 1st pay 17.0 paid 23.9% $535/mo | 2021-25 2w 17.4/28.9 1st pay 16.0 paid 9.2% $-348/mo
+  25K ALL C1.5: Jan-Jun 2026 2w 31.9/5.0 1st pay 26.0 paid 63.3% $383/mo | Jul-Nov 2026 2w 14.1/0.0 1st pay 19.5 paid 8.7% $-52/mo | 2021-25 2w 11.2/28.1 1st pay 27.0 paid 1.5% $-522/mo
+  25K EMA D1.0: Jan-Jun 2026 2w 42.0/3.4 1st pay 30.0 paid 92.2% $1193/mo | Jul-Nov 2026 2w 26.3/2.0 1st pay 26.5 paid 43.5% $341/mo | 2021-25 2w 11.6/26.7 1st pay 10.0 paid 1.9% $-654/mo
+  25K MD D1.0: Jan-Jun 2026 2w 38.7/3.4 1st pay 26.5 paid 87.5% $1625/mo | Jul-Nov 2026 2w 25.3/0.0 1st pay 61.0 paid 15.2% $372/mo | 2021-25 2w 11.6/25.0 1st pay 19.0 paid 3.3% $-583/mo
+  25K SR D1.0: Jan-Jun 2026 2w 49.6/3.4 1st pay 22.5 paid 96.9% $1221/mo | Jul-Nov 2026 2w 38.4/0.0 1st pay 23.5 paid 39.1% $1298/mo | 2021-25 2w 16.4/27.9 1st pay 12.0 paid 5.6% $-434/mo
+  25K ALL D1.0: Jan-Jun 2026 2w 17.6/3.4 1st pay 41.5 paid 48.4% $149/mo | Jul-Nov 2026 2w 14.1/0.0 1st pay 58.0 paid 2.2% $124/mo | 2021-25 2w 4.9/24.8 1st pay None paid 0.0% $-763/mo
+  25K EMA D1.5: Jan-Jun 2026 2w 44.5/3.4 1st pay 25.0 paid 89.8% $1501/mo | Jul-Nov 2026 2w 34.3/2.0 1st pay 36.0 paid 54.3% $459/mo | 2021-25 2w 13.1/26.0 1st pay 9.5 paid 2.1% $-457/mo
+  25K MD D1.5: Jan-Jun 2026 2w 45.4/3.4 1st pay 27.0 paid 89.8% $317/mo | Jul-Nov 2026 2w 28.3/0.0 1st pay 27.0 paid 41.3% $703/mo | 2021-25 2w 12.2/26.5 1st pay 18.0 paid 3.0% $-477/mo
+  25K SR D1.5: Jan-Jun 2026 2w 55.5/3.4 1st pay 21.0 paid 96.9% $1368/mo | Jul-Nov 2026 2w 39.4/0.0 1st pay 23.5 paid 39.1% $642/mo | 2021-25 2w 16.6/27.5 1st pay 15.0 paid 7.4% $-237/mo
+  25K ALL D1.5: Jan-Jun 2026 2w 29.4/3.4 1st pay 36.0 paid 89.1% $145/mo | Jul-Nov 2026 2w 16.2/0.0 1st pay 58.0 paid 15.2% $148/mo | 2021-25 2w 8.3/25.1 1st pay None paid 0.0% $-628/mo
+  25K EMA E1.0: Jan-Jun 2026 2w 40.3/3.4 1st pay 27.0 paid 95.3% $1284/mo | Jul-Nov 2026 2w 27.3/2.0 1st pay 41.5 paid 78.3% $967/mo | 2021-25 2w 11.0/27.3 1st pay 14.5 paid 2.2% $-448/mo
+  25K MD E1.0: Jan-Jun 2026 2w 47.9/3.4 1st pay 25.0 paid 87.5% $1438/mo | Jul-Nov 2026 2w 28.3/0.0 1st pay 61.0 paid 15.2% $890/mo | 2021-25 2w 11.7/24.7 1st pay 20.0 paid 3.6% $-404/mo
+  25K SR E1.0: Jan-Jun 2026 2w 49.6/3.4 1st pay 22.0 paid 96.9% $1064/mo | Jul-Nov 2026 2w 38.4/0.0 1st pay 22.5 paid 34.8% $939/mo | 2021-25 2w 15.8/28.5 1st pay 14.0 paid 6.9% $-425/mo
+  25K ALL E1.0: Jan-Jun 2026 2w 19.3/3.4 1st pay 40.0 paid 86.7% $784/mo | Jul-Nov 2026 2w 13.1/0.0 1st pay 60.5 paid 13.0% $211/mo | 2021-25 2w 4.5/23.9 1st pay None paid 0.0% $-641/mo
+  25K EMA E1.5: Jan-Jun 2026 2w 44.5/3.4 1st pay 25.0 paid 96.9% $1801/mo | Jul-Nov 2026 2w 35.4/2.0 1st pay 38.0 paid 84.8% $795/mo | 2021-25 2w 12.1/25.9 1st pay 18.0 paid 4.1% $-396/mo
+  25K MD E1.5: Jan-Jun 2026 2w 46.2/3.4 1st pay 26.0 paid 89.8% $870/mo | Jul-Nov 2026 2w 31.3/0.0 1st pay 57.5 paid 69.6% $1218/mo | 2021-25 2w 12.6/24.9 1st pay 18.0 paid 2.8% $-391/mo
+  25K SR E1.5: Jan-Jun 2026 2w 48.7/3.4 1st pay 21.0 paid 96.9% $1188/mo | Jul-Nov 2026 2w 36.4/0.0 1st pay 17.5 paid 26.1% $1496/mo | 2021-25 2w 16.9/28.2 1st pay 16.0 paid 9.2% $-425/mo
+  25K ALL E1.5: Jan-Jun 2026 2w 26.9/3.4 1st pay 32.0 paid 95.3% $1451/mo | Jul-Nov 2026 2w 20.2/0.0 1st pay 37.0 paid 89.1% $511/mo | 2021-25 2w 7.4/23.7 1st pay 28.5 paid 1.1% $-603/mo
+[  119s] -> atlas_results.json
