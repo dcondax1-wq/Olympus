@@ -1561,9 +1561,19 @@ class LiveBot:
             self._account_b_tick(df_full, df1, sym, now)           # account B (OFF by default): its own account, after LIT
             self._fleet_tick(sym, now)                             # the fleet (OFF by default): copies of LIT / ATLAS / BLITZ
             self._keepalive_tick(df1, now)                         # MFFU 7-day keep-alive (OFF by default, engine/keepalive.py)
+            self._tp_alert_tick(df_full, df1, sym, now)            # "your call" alert at +2.5R and turning (read-only, engine/tp_alert.py)
             self._second_tick(df_full, df1, res, now)
             self._chart_tick(df_full, df1, res, now, brain_keep)  # trade pictures, background thread (read-only)
         return self.state
+
+    def _tp_alert_tick(self, df5, df1, sym, now):
+        """day-tpalert: one "your call" line per open trade (any account / lane) at >= +2.5R best and turning; logs the alert and
+        the trade's outcome (data/tp_alerts.jsonl). Read-only: never an order. Off: LE_TP_ALERT=0. Never raises."""
+        try:
+            from . import tp_alert
+            tp_alert.tick(self, df5, df1, sym, now)
+        except Exception as e:
+            self._note_error(f"tp alert failed: {e.__class__.__name__}: {e}")
 
     def _chart_tick(self, df5, df1, res, now, keep=None):
         """Trade pictures (engine/trade_chart.py, read-only): this poll's LIT trades and the ATLAS / candidate strategies'

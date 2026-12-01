@@ -882,7 +882,7 @@ BACK_WORDS = ("back:", ":back:", "hang:back", "crit_clear", "back to normal", "r
 def topic_of(ev: dict) -> tuple:
     """(topic, window_s, is_back) of a problem / notice; (None, 0, False) for trades, summaries, tests, setups. Pure."""
     try:
-        if str(ev.get("kind") or "") in ("entry", "exit", "test", "daily", "brief", "setup", "channel_down"):
+        if str(ev.get("kind") or "") in ("entry", "exit", "test", "daily", "brief", "setup", "channel_down", "tp_alert"):   # tp_alert: a trade alert
             return None, 0, False
         key = str(ev.get("key") or "").lower()
         if key.startswith(("guard:day:", "guard:week:", "guard:brief:", "digest:", "open:", "close:", "fill:", "out:")):

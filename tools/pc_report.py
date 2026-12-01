@@ -550,6 +550,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         except Exception:  # noqa: BLE001
             pass
     snap["nt_folder"] = _nt_folder(root, env)     # day-nttruth: NinjaTrader's own files for the "nt" block (None = the real folder, "" = none)
+    snap["tpa_path"] = os.path.join(root, "data", "tp_alerts.jsonl")   # day-tpalert: the "your call" alerts log (week block)
     snap["alerts_pc"] = _telegram_on(root)
     snap["alert_bus"] = _bus_active()       # Telegram / Discord through engine/alert_bus (ALERTS_SETUP.bat): a route of its own
     try:                                    # self-heal (engine/self_heal.py, night-selfheal): fixed / needs you + what grows on disk, <= 300 bytes
@@ -829,6 +830,14 @@ def full(snap: dict) -> dict:
         arm = _lg.arm_tiny()
         if arm:
             out["arm"] = arm
+    except Exception:  # noqa: BLE001
+        pass
+    try:                                     # day-tpalert: this week's "your call" alerts (engine/tp_alert.week_tiny, ~50 bytes, ext post):
+        from engine import tp_alert as _tpa  # n alerts, c closed, o open, hyp = $ if taken at the alert, act = $ held to the bot's exit
+        if snap.get("tpa_path"):             # gather() sets it (this root's log); a hand-made test snapshot: none
+            tpa = _tpa.week_tiny(snap.get("tpa_path"), now=snap.get("t"))
+            if tpa:
+                out["tpa"] = tpa
     except Exception:  # noqa: BLE001
         pass
     if isinstance(snap.get("tr"), dict):     # the order-flow tick count (engine/tickrec.tiny): gathered since day-pillars but never posted
