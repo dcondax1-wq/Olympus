@@ -152,7 +152,9 @@ def default_notify(title: str, body: str, key: str) -> None:
     try:
         from . import alert_bus
         if alert_bus.active():
-            alert_bus.send({"kind": "bot_stopped", "key": key, "title": title, "body": body}, wait=True)
+            # day-notify-fix: "restarted" (it fixed itself) is news, not an emergency: one channel, no forced ring at night
+            kind = "report" if str(title).rstrip().endswith(": restarted") else "bot_stopped"
+            alert_bus.send({"kind": kind, "key": key, "title": title, "body": body, "report": kind == "report"}, wait=True)
             return
     except Exception:  # noqa: BLE001
         pass

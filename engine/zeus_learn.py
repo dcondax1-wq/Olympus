@@ -785,7 +785,8 @@ def _push(text: str, title: str, now, env=None) -> tuple:
         cfg = PR.load_cfg(env)
         if not cfg.get("on") or not cfg.get("topic"):
             return False, "no private alert topic on this PC"
-        return PR.ntfy_post(cfg["ntfy"], cfg["topic"], text, title=title, priority="low" if N.quiet(now, s) else "default", tags="brain")
+        return PR.ntfy_post(cfg["ntfy"], cfg["topic"], text, title=title, priority="low" if N.quiet(now, s) else "default", tags="brain",
+                            style={"key": "learn:zeus", "notify_type": "daily_summary"})      # day-notify-fix: one sentence
     except Exception as ex:  # noqa: BLE001
         return False, f"{ex.__class__.__name__}: {str(ex)[:80]}"
 

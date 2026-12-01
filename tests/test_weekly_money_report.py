@@ -123,9 +123,14 @@ def main():
         c = net.calls[0] if net.calls else {}
         check("hook: the push goes to the PRIVATE alert topic (never the public status topic), POST, an ASCII title, the moneybag tag",
               c.get("method") == "POST" and c.get("url") == "https://ntfy.example/nq-test-topic-0000" and "public-status" not in c.get("url", "")
-              and c["headers"].get("Title", "").startswith("Money week to 2026-11-15") and c["headers"].get("Tags") == "moneybag", c)
+              and c["headers"].get("Tags") == "moneybag"
+              # day-notify-fix: the phone gets ONE sentence (engine/msg_style), no Title; LE_TG_PRETTY=0 = the old title + report
+              and (c["headers"].get("Title", "").startswith("Money week to 2026-11-15")
+                   or (not c["headers"].get("Title") and c.get("body", "").startswith("\U0001F4B0 Money week to 2026-11-15")
+                       and "\n" not in c.get("body", "") and len(c.get("body", "")) <= 110)), c)
         check("hook: the PC's report counts the owner's ledger (private: his own phone and file) and the site's Kalshi feed",
-              "+$800" in c.get("body", "") and "PRIVATE-NOTE" not in c.get("body", ""), c.get("body", "")[:300])
+              ("+$800" in c.get("body", "") or "net +$725" in c.get("body", "")) and "PRIVATE-NOTE" not in c.get("body", ""),
+              c.get("body", "")[:300])
         st = json.load(open(os.path.join(work, "state.json"), encoding="utf-8"))
         check("hook: state.json records the Sunday sent", st.get("sent_day") == "2026-11-15", st)
         net2, work2 = Net(status=500), os.path.join(tmp, "work2")

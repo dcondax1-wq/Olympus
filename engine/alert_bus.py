@@ -358,6 +358,7 @@ def from_report(m: dict) -> dict:
     ev = {"kind": kind, "key": k, "title": str(m.get("title") or "Olympus"), "body": str(m.get("body") or ""),
           "notify_type": nt, "priority": m.get("priority"), "report": True, "dual": crit}
     if isinstance(m.get("card"), dict):              # night-nq-cards: the day summary / week report as a picture on Telegram
+        ev["card"] = m["card"]                       # day-notify-fix: the one sentence reads the rows (real accounts only, no "today.")
         try:                                         # (any trouble: no photo = the text message, exactly as before)
             from . import trade_card as _tc
             ph = _tc.summary_photo(m["card"], k)
@@ -883,8 +884,16 @@ def topic_of(ev: dict) -> tuple:
             return None, 0, False
         words = f"{key} {str(ev.get('title') or '').lower()}"
         back = any(w in words for w in BACK_WORDS)
-        title = str(ev.get("title") or "")
+        if key.startswith("hang:restart") and re.search(r":\s*restarted\b", words) and "fail" not in words:
+            back = True                                   # day-notify-fix: "the bot froze and restarted itself" = fixed: it clears bot_down
+        title = re.sub(r"^[^\w(]+", "", str(ev.get("title") or ""))     # a styled title's leading emoji off
         who = title.split(":", 1)[0].strip().lower() if ":" in title and len(title.split(":", 1)[0]) <= 40 else ""
+        try:   # day-notify-fix: only a prefix that NAMES an account splits the topic. A styled sentence ("⚠️ Feed stale: ...", made by
+            from . import msg_style      # notify.problem_message before the bus) made "feed stale" its own "account": the fast alarm and
+            if who and not msg_style.ACCT_RX.search(who):                  # the 15-minute report then BOTH rang for one feed / no stop
+                who = ""
+        except Exception:
+            pass
         # red team #51: EVERY topic is per account (a second account's no-stop / not-armed / hedge is its own message, never a
         # "repeat"): the title's "<who>:" prefix, else the key's last part when it names one (cond:no_stop:atlas -> "atlas")
         tail = key.rsplit(":", 1)[-1] if ":" in key else ""

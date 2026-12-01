@@ -374,6 +374,32 @@ def bot_status_text(bot) -> str:
     return " · ".join(parts)
 
 
+def status_sentence(bot) -> str:
+    """day-notify-fix: the bot's status as ONE plain sentence for the phone (Telegram /status, 'PC is back up'): no account id, no
+    'ninjatrader', 'LIT stage' or version code. 'ℹ️ Bot status: running, flat, data 4 s old.' Never raises."""
+    try:
+        from .msg_style import E, one
+        st = getattr(bot, "state", None) or {}
+        if not getattr(bot, "running", False):
+            return one(f"{E['alarm']} Bot status: stopped, press START BOT on the PC.")
+        bits = []
+        pos = st.get("position")
+        if isinstance(pos, dict) and pos:
+            bits.append(f"in a {'Long' if pos.get('dir') == 1 else 'Short'} {pos.get('qty') or ''} MNQ".replace("  ", " "))
+        else:
+            bits.append("flat")
+        h = getattr(bot, "health", None) or {}
+        if h.get("entries_blocked"):
+            bits.append("data stale, no new entries")
+        elif h.get("data_age_s") is not None:
+            bits.append(f"data {int(h['data_age_s'])} s old")
+        if getattr(bot, "kill", False):
+            return one(f"{E['warn']} Bot status: running with the kill switch on, {', '.join(bits)}.")
+        return one(f"{E['info']} Bot status: running, {', '.join(bits)}.")
+    except Exception:
+        return "ℹ️ Bot status: unknown."
+
+
 class RemoteControl:
     """Daemon thread in server.py. hooks (server.py fills them; tests pass fakes):
       kill()      -> dict   the HOLD TO KILL path (auto-resume off, BOT.kill_switch, autostart cleared)
@@ -436,8 +462,16 @@ class RemoteControl:
         t, b, k = title or f"Remote {cmd}: {status}", str(msg)[:500], f"remote:{cid}:{status}"
         if reply is not None:                          # Telegram (engine/tg_cmd.py): the receipt is the reply to the owner's message
             ok = False
+            txt = f"{t}\n{b}"
+            try:                                       # day-notify-fix: ONE plain sentence (was "RUNNING · ninjatrader <account> · LIT stage ...")
+                if str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":
+                    from . import msg_style
+                    txt = status_sentence(self.bot) if cmd == "status" and status == "done" else \
+                        msg_style.sentence({"kind": "remote", "key": k, "report": True}, t, b)
+            except Exception:  # noqa: BLE001
+                pass
             try:
-                ok = bool(reply(f"{t}\n{b}"))
+                ok = bool(reply(txt))
             except Exception:  # noqa: BLE001
                 ok = False
             self._noticed(cid, {"ok": ok, "receipts": {"telegram": 1} if ok else {}, "failed": {} if ok else {"telegram": "reply"}})

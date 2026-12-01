@@ -38,10 +38,17 @@ Switch: `LE_TG_PRETTY=0` brings back every channel's old words.
 | Room low | `⚠️ ATLAS 25K has $90 left before its daily loss limit ($500); the bot trades smaller.` |
 | 7-day rule | `📅 Zlarior 50K: no trade for 6 days (MFFU's limit is 7 days); place 1 MNQ by hand today.` |
 | Payout ready | `💰 ATLAS 25K payout ready: $1,000, request it on MFFU today.` |
-| Hand trade / hedge | `✋ Hand trade: wait until every account is flat (not flat: ATLAS 25K).` |
+| Hand trade / hedge | `✋ Hand trade: wait until every account is flat (ATLAS 25K still open).` |
 | Setup forming (OFF by default) | `👀 Possible Long trade forming (4 of 10 steps), the bot enters by itself.` |
 | Digest (non-trading days) | `ℹ️ 3 quiet notices today: Bot updated to the newest code, Feed stale, No trade today.` |
 | TEST_ALERT | `🧪 TEST: Zlarior 50K LONG opened, 6 MNQ @ 21,555.50, stop 21,574.00, risk $228.` |
+| Report trade copy (`open:` / `close:`, only when the instant one failed) | the same Entry / Win / Loss / Hand close words (was `ℹ️ Zlarior 50K SHORT opened \| risk $84 \| ...`) |
+| Missed trade | `⚠️ Missed trade on Zlarior: the Long at 10:32 ET not placed (PC clock off), it would have made +$420.` |
+| Held back by a rule | `⏸️ Zlarior skipped a Short at 11:05 ET on purpose (news ban 14:00 ET), it would have lost -$80.` |
+| Self-heal needs you | `⚠️ PC needs you: only 1.4 GB free on the bot's drive after the clean; double-click Clean Storage.` |
+| Bot froze (hang guard) | `🔄 The bot froze for 6 min and restarted itself; it comes back armed on its own.` (one channel, clears "bot down") |
+| Morning brief | `☀️ Good morning: PC ok, yesterday +$1,172.` |
+| Telegram /status reply | `ℹ️ Bot status: running, flat, data 4 s old.` (was `RUNNING · ninjatrader <account> · LIT stage ...`) |
 | Everything else | `<emoji> <the producer's title, in plain words>: <what to do>` (a problem) or `: <the $ / the one fact>` (calm news); the title alone when nothing fits in 110 |
 
 The emoji for "everything else":
@@ -123,14 +130,33 @@ This table groups the ~85 types found (inventory 2026-11-30). Below, "EXTRA" mea
 
 `"one_message": false` in `notify_settings.json` brings back the old two-channel copies and repeats.
 
-## Not changed (still old words), next steps
+## day-notify-fix (2026-12-01, owner: "I want notifications fixed"): the audit
 
-- Raw ntfy posts outside the alert paths, all rare (they never pass through `msg_style`):
-  - zeus_learn and learn_loop;
-  - weekly_money_report, second_backup, kalshi_pc_link, me_hub.
-- The legacy chat path, `engine/alerts.send`: only with `LE_ALERTS_CHAT=1`, and it uses the old tg_pretty-short text.
-- Telegram's own command replies (`/status`, `/today`, `/help`, the "alerts are ON" pairing message): answers the owner asked
-  for, not notifications.
+`tests/test_notify_audit.py` builds every kind with its real producer and delivers it through the real bus on all four channels at
+once (http stubbed): each channel shows the same sentence, <= 110 characters, one line, one colon, emoji first, $ on money, no
+ids / internal codes / file names / git or python / jargon. It also checks the paths outside the bus and the duplicates.
+
+Fixed:
+- **Duplicates:** the fast alarm's styled title ("⚠️ Feed stale: ...") made "feed stale" look like an account, so the fast alarm
+  AND the 15-minute report both rang for one data-stale / no-stop / bot-down problem. Only a prefix that names an account
+  (Zlarior / ATLAS / Rapid / BLITZ / 50K / 25K / #2 / funded / eval) splits a topic now (`alert_bus.topic_of`). The hang guard's
+  "restarted itself" clears the bot-down topic and goes on one channel (it was an always-ring two-channel emergency).
+- **Report trade copies** spoke in pipes and codes (`ℹ️ ... | risk $84 | target +$396`, `TARGET`, `HAND CLOSE`, `micros`): now the
+  same Entry / Win / Loss / ✋ words (`msg_style.report_trade_sentence`).
+- **Code words that reached the phone:** `tools/bat/GO_LIVE_EVAL.bat` (now "START BOT"; other .bat names in plain words),
+  `LE_BarFeed`, `CLOSEPOSITION`, `STARTUP DISARMED`, `guards: clock`, `did not route`, `LIT` (now Zlarior), `ZEUS not polling` /
+  `ZEUS breaker`, `backtest twin`, snake_case codes, git / python / file-name sentences (dropped), shouting (`NOT READY`), a second
+  colon. The day summary from the report now reads its rows (real accounts only; was "+$180 today.," inside the ( )).
+- **Wrong emoji:** an account FAILED showed 💰, not ready / clock drift / "needs you" showed ℹ️ (now ⚠️).
+- **The app's keep-alive close** said "Lost -$2.40" where Telegram said "Keep-alive lost -$2.40" (now the same).
+- **Converted:** zeus_learn, learn_loop, weekly_money_report, second_backup and the ntfy test post (`pc_report.ntfy_post(style=)`),
+  the Telegram command receipts and `/status` + "PC is back up" replies (`remote_ctl.status_sentence`). The legacy `alerts.send`
+  chat text already went through `msg_style` (tg_pretty.fmt).
+
+## Not changed, next steps
+
+- kalshi_pc_link and me_hub ntfy posts (not NQ): their own words. They can opt in with `pc_report.ntfy_post(..., style={...})`.
+- Telegram's `/today`, `/help` and the pairing message: answers the owner asked for, several lines on purpose.
 - The chart picture after a trade (Telegram only, silent): its caption is one short line already (`tg_pretty.caption`).
 - The EXTRA notices are restyled when they do go out, but their duplicates are not merged: ops_checks `ops:eod`,
   eval_life / funded_life against lifecycle. They stay off by default.

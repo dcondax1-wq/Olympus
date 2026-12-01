@@ -222,7 +222,8 @@ def weekly_checks():
         check("weekly: the mirror has main, pc-snapshot and the tag", {"refs/heads/main", "refs/heads/pc-snapshot", "refs/tags/v1"} <= set(heads), heads)
         np = http.ntfy()
         check("weekly: one phone push 'Weekly backup OK' on the alert topic", len(np) == 1 and np[0]["url"].endswith("/nq-test-topic-1234")
-              and np[0]["h"].get("Title") == "Weekly backup OK", np)
+              and (np[0]["h"].get("Title") == "Weekly backup OK"                       # LE_TG_PRETTY=0: the old words
+                   or (not np[0]["h"].get("Title") and "Weekly backup OK" in np[0]["body"] and "\n" not in np[0]["body"])), np)
         last = json.load(open(SB.last_path()))
         check("weekly: the last run recorded outside the repo (backup_last.json)", last["ok"] is True and len(last["rows"]) == 3, last)
         out.clear()

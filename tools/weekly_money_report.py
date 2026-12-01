@@ -127,7 +127,8 @@ def push(rep: dict, http=None, env=None, feed_path=None) -> tuple:
     cfg = PR.load_cfg(env, feed_path)
     if not cfg["topic"] or not cfg["on"]:
         return False, "no private alert topic (python tools/pc_report.py --setup makes one)"
-    return PR.ntfy_post(cfg["ntfy"], cfg["topic"], rep["push"], title=rep["title"], priority="default", tags="moneybag", http=http)
+    return PR.ntfy_post(cfg["ntfy"], cfg["topic"], rep["push"], title=rep["title"], priority="default", tags="moneybag", http=http,
+                        style={"key": "money:week"})                                           # day-notify-fix: one sentence
 
 
 def run(now_s=None, site=None, ledger=None, out_dir=REPORTS, send=True, http=None, env=None, feed_path=None) -> dict:
