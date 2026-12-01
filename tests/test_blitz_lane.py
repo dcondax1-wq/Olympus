@@ -107,7 +107,7 @@ class Rig:
             sub = pd.concat([sub, pd.DataFrame([{"time": int(fo.time.iloc[0]), "open": o, "high": max(o, p), "low": min(o, p), "close": p}])],
                             ignore_index=True)
         r = self.L.tick(now=t, root=self.root, nd=self.nd, ad=self.ad, clock=lambda: self.now[0], df1=sub, wire=self._wire)
-        if r.get("ad") is not None:
+        if "ad" in r:                                     # as the runner does: None = the lane gave the adapter (its lock) back
             self.ad = r["ad"]
         self.routed += r.get("routed") or []
         self.fake.process()
@@ -413,8 +413,71 @@ def part_g():
     check("g3 the OF lane's Sim101 fallback sees the BLITZ practice lane", "BLITZ practice lane" in open(OL.__file__, encoding="utf-8").read())
 
 
+def part_r():
+    """red team (day-blitz-sim-rt): the lane gives Sim101 back when flat, a busy lock never disables it for the day, a 2nd kill the
+    same day still closes, the OF lane's fallback really sees the switch (behaviour, not a source grep)."""
+    from engine import blitz as B
+    from engine import blitz_lane as L
+    sigs = [r for r in B.backtest(bars()) if r["day"] == DAY]
+    s1, s2 = sigs[0], sigs[1]
+    with tempfile.TemporaryDirectory() as td:
+        R = Rig(td)
+        R.run(s1["entry_t"] - 600, s1["entry_t"] + 30, every=10)
+        held_open = R.ad is not None and bool(L._lock_held("Sim101", R.nd)) is False   # ours (same process): the probe opens a new fd
+        R.run(s1["entry_t"] + 30, s1["exit_t"] + 120, every=10)
+        tr = [x for x in R.S()["trades"] if x["entry_t"] == s1["entry_t"]]
+        check("r1 flat after a trade: the lane gives the Sim101 lock back (ATLAS's Sim week / a Sim check are not locked out)",
+              tr and tr[0]["status"] == "closed" and R.ad is None and L._lock_held("Sim101", R.nd) == [], (R.ad, tr and tr[0]["status"]))
+        # someone else holds Sim101 at the next signal: refused, and the lane keeps no disabled adapter (the next signal re-checks)
+        import fcntl
+        lp = os.path.join(R.nd, "le_locks", "Sim101.lock")
+        os.makedirs(os.path.dirname(lp), exist_ok=True)
+        other = open(lp, "a+")
+        try:
+            fcntl.flock(other.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            pass
+        R.run(s2["entry_t"] - 120, s2["entry_t"] + 30, every=10)
+        x = [t for t in R.S()["trades"] if t["entry_t"] == s2["entry_t"]]
+        check("r2 Sim101 locked by another process: the signal waits (busy), no disabled adapter is kept for the rest of the day",
+              x and x[0]["status"] == "refused" and ("busy" in x[0]["why"] or "another bot" in x[0]["why"]) and R.ad is None,
+              (x, R.ad))
+        fcntl.flock(other.fileno(), fcntl.LOCK_UN)
+        other.close()
+        if R.ad is not None:
+            R.ad.release_lock()
+    with tempfile.TemporaryDirectory() as td:
+        R = Rig(td)
+        R.run(s1["entry_t"] - 600, s1["entry_t"] + 30, every=10)
+        S = R.S()
+        S["killed_day"] = DAY                              # an earlier kill today (lifted since) must not disarm this one
+        json.dump(S, open(os.path.join(R.root, "data", L.STATE_NAME), "w"))
+        json.dump({"kill": True}, open(os.path.join(R.root, "data", "live_state.json"), "w"))
+        R.run(s1["entry_t"] + 30, s1["entry_t"] + 90, every=10)
+        tr = [x for x in R.S()["trades"] if x["entry_t"] == s1["entry_t"]]
+        check("r3 a 2nd kill the same day still closes the open Sim trade", tr and tr[0]["status"] == "closed" and "kill" in str(tr[0].get("why")),
+              tr)
+        if R.ad is not None:
+            R.ad.release_lock()
+    from engine import of_lane as OL
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "data"))
+        json.dump({"on": True, "account": "Sim101"}, open(os.path.join(td, "data", L.CFG_NAME), "w"))
+        old = OL.ROOT
+        OL.ROOT = td
+        try:
+            h = OL.sim101_holders(os.path.join(td, "nt"))
+            json.dump({"on": False, "account": "Sim101"}, open(os.path.join(td, "data", L.CFG_NAME), "w"))
+            h0 = OL.sim101_holders(os.path.join(td, "nt"))
+        finally:
+            OL.ROOT = old
+        check("r4 the OF lane's Sim101 fallback sees the BLITZ lane only while it is ON",
+              any("BLITZ practice lane" in w for w in h) and not any("BLITZ practice lane" in w for w in h0), (h, h0))
+    _ = held_open
+
+
 def main():
-    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_a, part_a2):
+    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_r, part_a, part_a2):
         try:
             f()
         except Exception as e:  # noqa: BLE001

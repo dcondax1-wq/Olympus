@@ -521,7 +521,7 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
     if sim_problem(acct):
         if ad is not None:
             ad.release_lock()
-        return {"refused": sim_problem(acct), "S": S, "routed": []}
+        return {"refused": sim_problem(acct), "S": S, "routed": [], "ad": None}
     if ad is not None and str(ad.account) != str(acct):
         ad.release_lock()
         ad = None
@@ -547,9 +547,10 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
             S["flattened_t"] = fp["t"]
             for tr in [t for t in S["trades"] if t["status"] == "open"]:
                 _close_one(S, ad, tr, now, last_px, "phone FLATTEN")
-        if kill and any(t["status"] == "open" for t in S["trades"]) and S.get("killed_day") != day:
-            S["killed_day"] = day
-            for tr in [t for t in S["trades"] if t["status"] == "open"]:
+        if kill:                         # red team: every open trade once (was once a DAY: a 2nd kill the same day closed nothing)
+            for tr in [t for t in S["trades"] if t["status"] == "open" and not t.get("kill_sent")]:
+                S["killed_day"] = day
+                tr["kill_sent"] = int(now)
                 _close_one(S, ad, tr, now, last_px, "kill switch")
         _manage(S, ad, now, last_px)
     # a new BLITZ signal: the Engine's pending entry (signal at the last closed bar, the model fills at the next bar's open)
@@ -568,7 +569,9 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
                   "stop_now": stop, "target": round(est + d * TGT_R * risk, 2) if risk > 0 else None, "qty": q,
                   "risk_usd": round(q * ((risk + TICK) * PV + COMM), 2) if q else None, "decided_t": int(now)}
             why = entry_guards(S, cfg, ad, pend, now, est, kill, root, have_adapter=ad is not None)
+            made = False
             if not why and ad is None:
+                made = True
                 ad = make_adapter(cfg, root, nd, clock=clock)
                 if wire:
                     wire(ad)
@@ -579,10 +582,19 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
                 tr.update(status="refused", why="; ".join(why))
                 S["trades"].append(tr)
                 _note(S, now, f"not routed {tid}: {tr['why']}")
+                if made and not ad.legs:     # red team: an adapter made for a refused signal (e.g. its lock was busy, so it is
+                    ad.release_lock()        # disabled for good) is dropped: the next signal re-checks with a fresh one
+                    ad = out["ad"] = None
             else:
                 S["trades"].append(tr)
                 _send(S, ad, tr, cfg, now, out, root)
                 _sync(S, ad, now, last_px)
+    # red team: flat with nothing of ours working = give the Sim account back (its NinjaTrader lock), so ATLAS's Sim week / a Sim
+    # check / the OF lane are not locked out until 16:10 after one practice trade; the next signal re-checks busy and makes a new one
+    if (ad is not None and not ad.legs and not getattr(ad, "watch", None) and not any(t["status"] in OPEN for t in S["trades"])
+            and not _nt_open(root)):
+        ad.release_lock()
+        out["ad"] = None
     _score(S)
     S["t"] = int(now)
     S["line"] = line(S, cfg)
@@ -792,7 +804,7 @@ def loop(root: str = ROOT, every: float = LOOP_S, clock=time.time, sleep=time.sl
             heartbeat(root, now, t0)
             try:
                 r = (tick_fn or tick)(now=now, root=root, ad=ad)
-                ad = r.get("ad") or ad
+                ad = r["ad"] if "ad" in r else ad          # red team: None = the run gave the adapter (and its lock) back
                 for tr in r.get("routed") or []:
                     print(_et(now).strftime("%H:%M:%S"), "routed", tr["id"], flush=True)
             except Exception as e:  # noqa: BLE001
