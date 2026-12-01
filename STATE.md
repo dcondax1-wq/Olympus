@@ -27,6 +27,13 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## Owner decisions 2026-12-01 (chat)
+- Decide fast-entry: YES. Not yet applied: the switch is PC-local (python -X utf8 -m engine.fast_entry --on at the PC); shipping it as a
+  tracked switch through the update was blocked by the session's safety check -> the owner runs the one line at the PC (or says so).
+- Dec 3: the owner buys 1-2 more accounts, NOT a 50K (25K size). Prepare the add-account steps + which plan (Builder 25K $63 vs the $43 one).
+- Insta card: no account rows (done, publishes 19:02 ET). Targets: keep far targets (closer / DOL / BE all NO, 4 studies); owner-discretion
+  take-profit alert (day-tpalert) building; missed-trade audit + fresh data (research-missed-audit) building.
+
 ## 2026-11-30 night landing (pc 47d9e5f2b, PC updated 23:24 ET by remote Update now; gate SAME 2,304; RT PASS all)
 - day-acctb-anchor-rt: funded books (ATLAS funded, Rapid/combo25/lit25 funded, funded extras) re-anchor to NinjaTrader cash at the
   day roll (first anchor = 12-01 close, 18:00 ET); profit-form cash ($580) handled. day-handclose-extras: hand close on multi_account
