@@ -229,7 +229,8 @@ def card_from_feed(feed) -> dict | None:
     b = feed.get("bzl") if isinstance(feed, dict) else None
     if not isinstance(b, dict) or b.get("g") != "graduated":
         return None
-    st = {"n": b.get("n"), "pf": b.get("pf"), "net": b.get("net") or 0, "dd": b.get("dd") or 0, "slip": b.get("slip"),
+    n = b.get("f") if b.get("f") is not None else b.get("n")   # "f" = forward (graduation) trades; "n" in lane_tiny is today's closes
+    st = {"n": n, "pf": b.get("pf"), "net": b.get("net") or 0, "dd": b.get("dd") or 0, "slip": b.get("slip"),
           "per_month": b.get("pm") or 0}
     return card(st, {"account": b.get("account"), "grad_account": b.get("ga"), "grad_size": b.get("gs")}, b.get("since"))
 

@@ -362,6 +362,9 @@ def part_e():
         items = json.load(open(p))["items"]
         check("e8 the cloud adds the card once from the status post", r1.get("added") and not r2.get("added")
               and [i["id"] for i in items] == ["x", "blitz-graduated"] and items[1]["status"] == "open", (r1, r2, items[-1].get("question")))
+        c2 = G.card_from_feed({"bzl": dict(feed["bzl"], n=2)})
+        check("e10 the card counts forward trades (f), not today's closes (n)", "41" in json.dumps(c2) and "2 trades" not in json.dumps(c2),
+              json.dumps(c2)[:200])
         check("e9 no card while not graduated", G.card_from_feed({"bzl": {"g": "collecting"}}) is None)
 
 
