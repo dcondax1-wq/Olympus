@@ -12,7 +12,8 @@ ntfy gets the sentence as its message with no Title (ntfy_parts); the app gets i
   entry   "🟢 Short 1 MNQ @ 27,127 on ATLAS 25K: +$636 if it wins, -$80 if it loses."
   win     "✅ Won +$300 on Zlarior 50K (Long 1 MNQ 25,000 → 25,150)."
   loss    "🛑 Lost -$200 on Zlarior 50K (Long 1 MNQ 25,000 → 24,900)."
-  hand    "✋ You closed Short 1 MNQ on ATLAS 25K: about +$180."           (engine/live + account_b 'HAND CLOSE')
+  hand    "✋ You closed Short 1 MNQ on ATLAS 25K: about +$180."           (engine/live + account_b 'HAND CLOSE'; the market estimate)
+          "✋ You closed Long 2 MNQ on MFFU 50K: +$662 (NinjaTrader)."     (NinjaTrader's own $: engine/hand_truth pnl_src)
   day     "📊 Today +$100: 1 win 1 loss (Zlarior 50K +$300, ATLAS 25K -$200)."
   other   "<emoji> <plain title>: <what to do, or the $, or the one fact>."
 Pure (reads only notify's small instant-state file for the day's wins / losses and trade_card's saved entry); never raises.
@@ -524,6 +525,8 @@ def exit_sentence(ev) -> str:
     raw = " ".join(str(x or "") for x in (w.get("exit"), ev.get("reason"))).strip().lower()
     if any(h in raw for h in HAND_WORDS):                 # day-handclose: the owner closed it at the broker himself
         what = f"{E['hand']} You closed {size or 'the trade'}{_on(who)}"
+        if v is not None and str(w.get("pnl_src") or ev.get("pnl_src") or "") in ("fill", "nt_realized"):
+            return _fit(f"{what}: {usd(v) if abs(v) > 0.5 else '$0'} (NinjaTrader)", f"{what}: {usd(v)}", what)   # handclose-truth
         return _fit(f"{what}: about {usd(v) if abs(v) > 0.5 else '$0'}" if v is not None else what, what)
     _l1, l2 = exit_lines(ev)
     move = ""

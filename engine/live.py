@@ -2061,6 +2061,12 @@ class LiveBot:
             et_ = self._open_routed
             if et_ is None or int(et_) in self._flattened:
                 return
+            from . import hand_truth as _ht
+            if getattr(self, "_hand_truth", None) is None:
+                self._hand_truth = _ht.Truth("live")
+            acct = self._broker_name()
+            brk = _ht.broker_for(self) if acct else None
+            self._hand_truth.watch(brk, acct, et_, now)    # NinjaTrader's realized $ while it is open (day-handclose-truth)
             ad = self.adapter
             hist = list(getattr(ad, "history", None) or [])
             if not hist:
@@ -2078,11 +2084,13 @@ class LiveBot:
             entry = h.get("fill_px") or (pv or {}).get("fill") or (pv or {}).get("entry") or pos.get("entry")
             exit_t = int(h.get("closed_at") or now)
             px, _ = self._second_mark(sym, now)
-            from .sizing import LIVE_COMM
-            pnl = round(q * (d * (float(px) - float(entry)) * 2.0 - LIVE_COMM), 2) if px is not None and entry is not None else 0.0
+            res = self._hand_truth.resolve(brk, acct, et_, h, q, d, entry, px, ad, now)
+            if res.get("wait"):
+                return                                      # NinjaTrader's accounts.csv not written since the close yet
+            pnl, src = res["pnl"], res["src"]
             row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": int(et_),
-                   "exit_t": exit_t, "pnl": pnl, "pnl_est": True,
-                   "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}}
+                   "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
+                   "result": {"ok": True, "note": _ht.NOTE[src]}}
             if pv:
                 row.update({"src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
                 pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
@@ -2092,12 +2100,13 @@ class LiveBot:
             self._flattened.add(int(et_))
             self._open_routed, self._open_src = None, None
             side = "LONG" if d == 1 else "SHORT"
-            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked ~${pnl:+,.0f} "
-                              f"(estimated at {px if px is None else f'{px:,.2f}'}), the account is free for the next setup")
+            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked "
+                              f"{_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
+                              + ", the account is free for the next setup")
             try:
                 from . import push
                 p = push.outcome_payload(self._push_account(), side, "HAND CLOSE", pnl, int(et_), exit_t, src="pc", qty=q,
-                                         strategy=(pv or {}).get("short"))
+                                         strategy=(pv or {}).get("short"), pnl_src=src)
                 self._push_send(p)
             except Exception as e:
                 self._log("warn", f"phone notification failed: {e.__class__.__name__}")

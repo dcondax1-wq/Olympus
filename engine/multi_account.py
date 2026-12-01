@@ -1039,6 +1039,12 @@ class Account:
             et_ = int(self.open_t)
             if et_ in self.flattened:
                 return False                              # our own close is out for it: not a hand close
+            from . import hand_truth as _ht
+            if getattr(self, "_hand_truth", None) is None:
+                self._hand_truth = _ht.Truth(f"x:{self.id}")
+            acct = self._broker_name()
+            brk = _ht.broker_for(getattr(self.router, "bot", None)) if acct else None
+            self._hand_truth.watch(brk, acct, et_, now)   # NinjaTrader's realized $ while it is open (day-handclose-truth)
             hist = list(getattr(self.adapter, "history", None) or [])
             if not hist:
                 return False
@@ -1054,23 +1060,25 @@ class Account:
             entry = _num(h.get("fill_px"), _num(e.get("entry")))
             exit_t = int(h.get("closed_at") or now)
             px = _num((st or {}).get("price"))
-            from . import lit as _lit
-            from .sizing import LIVE_COMM
-            pnl = round(q * (d * (float(px) - float(entry)) * _lit.PV - float(LIVE_COMM)), 2) \
-                if px is not None and entry is not None else 0.0
+            res = self._hand_truth.resolve(brk, acct, et_, h, q, d, entry, px, self.adapter, now)
+            if res.get("wait"):
+                return False                              # NinjaTrader's accounts.csv not written since the close yet
+            pnl, src = res["pnl"], res["src"]
             with self.mx:
                 self.ledger.append({"t": int(self.router.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE",
-                                    "entry_t": et_, "exit_t": exit_t, "pnl": pnl, "pnl_est": True,
-                                    "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}})
+                                    "entry_t": et_, "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
+                                    "result": {"ok": True, "note": _ht.NOTE[src]}})
             self.flattened.add(et_)
             self.open_t, self.open_qty = None, None
             self.provisional.pop(et_, None)
             self.bank.pop(et_, None)
             side = "LONG" if d == 1 else "SHORT"
-            self.log("risk", f"you closed the {side} {q} MNQ from {_et(et_):%H:%M} ET by hand: booked ~${pnl:+,.0f} (estimated at "
-                             f"{'?' if px is None else f'{px:,.2f}'}), the account is free for the next setup")
+            self.log("risk", f"you closed the {side} {q} MNQ from {_et(et_):%H:%M} ET by hand: booked "
+                             f"{_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
+                             + ", the account is free for the next setup")
             self._close(et_, exit_t, pnl, now, "HAND CLOSE")          # saves
-            self.router.notify_outcome(self, {"dir": d, "exit_reason": "HAND CLOSE", "entry_t": et_, "exit_t": exit_t}, q, pnl)
+            self.router.notify_outcome(self, {"dir": d, "exit_reason": "HAND CLOSE", "entry_t": et_, "exit_t": exit_t,
+                                              "pnl_src": src}, q, pnl)
             return True
         except Exception as e:
             self.log("error", f"hand-close check failed: {e.__class__.__name__}: {e} (the record is kept)")
@@ -1528,8 +1536,9 @@ class AccountRouter:
     def notify_outcome(self, acc, tr, qty, pnl):
         try:
             from . import push
+            extra = {"pnl_src": tr["pnl_src"]} if tr.get("pnl_src") else {}
             self._push(self._tag(push.outcome_payload(acc.name, "LONG" if tr.get("dir") == 1 else "SHORT", tr.get("exit_reason"),
-                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty), acc))
+                                                      pnl, tr["entry_t"], tr.get("exit_t"), src="pc", qty=qty, **extra), acc))
         except Exception:
             pass
 
