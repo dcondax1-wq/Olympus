@@ -144,6 +144,10 @@ def truth():
               "Zlarior 25K #2: +$335 (NinjaTrader)" in s_ and ad.sent == [], s_)
         a, r, st, ad, _ = setup(0.0)                       # accounts.csv not written since the close: wait, then the estimate
         w1 = a.heal_hand_close("NQ", NOW, st)
+        tr = {"entry_t": ET0, "exit_t": NOW, "exit_reason": "TIME", "pnl": -50.0, "qty": 1, "dir": -1}
+        a.process({**ctx(a, st, [tr]), "now": NOW + 1, "state": {**st, "position": {"entry_t": ET0}}})
+        check("red team: while the hand close waits, the model's exit is not sent or booked (still open, nothing in the book)",
+              ad.sent == [] and a.open_t == ET0 and not a.closes and ("exit", ET0) not in a.seen, (ad.sent, a.closes))
         w2 = a.heal_hand_close("NQ", NOW + int(HT.WAIT_S) + 1, st)
         rows = [x for x in a.ledger if x.get("reason") == "HAND CLOSE"]
         check("25K #2: NinjaTrader's realized $ unchanged -> waits, then books the market estimate (src mark, pnl_est)",

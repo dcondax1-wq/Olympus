@@ -975,6 +975,16 @@ class AccountC:
         self.log("system", f"warmed on {n} 1m bars ({len(E.s.get('hist') or [])} sessions of the noise band)")
 
     # ---- one poll
+    def _hand_seen(self, now):
+        """day-handclose-truth-rt: BLITZ's open NinjaTrader position is registered (engine/hand_truth.mark_open), so a hand close
+        of another lane on the same NinjaTrader account never books BLITZ's close as its own. Never raises."""
+        try:
+            if self.open_t is not None and getattr(self.adapter, "name", None) == "ninjatrader":
+                from . import hand_truth as _ht
+                _ht.mark_open(self.name, f"c:{getattr(self, 'label', 'C')}", self.open_t, now)
+        except Exception:
+            pass
+
     def tick(self, df1, sym, now):
         """Right after LIT's routing (before account B and the read-only work): C's poll. Feeds the closed 1m bars to BLITZ's Engine, routes its decisions,
         manages the open position. Never raises."""
@@ -982,6 +992,7 @@ class AccountC:
             return
         try:
             now = int(now)
+            self._hand_seen(now)
             self.reconcile_unplaced(now)
             self.settle_closing(sym, now)
             self._resume_check(now)

@@ -1109,6 +1109,9 @@ class Account:
         en = st.get("enter_now") if not pos else None
         start = ctx["start"]
         self.heal_hand_close(sym, now, st)           # day-handclose-extras: the owner closed it by hand at the broker
+        from . import hand_truth as _ht
+        if _ht.waiting(self, self.open_t, now):
+            return                                   # closed by hand, its $ being read from NinjaTrader: no flatten / exit / entry
         # the 1m CISD entry routed before its fill bar existed: once the model can check it, still its trade?
         pv = self.provisional.get(self.open_t) if self.open_t is not None else None
         if pv and not pv.get("done") and not (en and en.get("entry_t") == self.open_t):

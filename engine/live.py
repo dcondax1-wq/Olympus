@@ -1983,8 +1983,8 @@ class LiveBot:
         """The open routed second-strategy position (and the ones closed early, for their booked $): confirm the entry once
         its fill bar closed, route its stop moves / 15-minute cut / 15:55 flat / model exit, exactly once each."""
         for et_, pv in sorted(self._second_prov.items()):
-            if pv.get("final"):
-                continue
+            if pv.get("final") or self._hand_waiting(et_, now):
+                continue                                    # (a hand close waiting for NinjaTrader's $: no exit sent / booked)
             k = pv.get("key")
             is_open = self._open_routed is not None and int(self._open_routed) == int(et_) and self._open_src == k
             if is_open and self._second_past_flat(pv, now):
@@ -2049,6 +2049,15 @@ class LiveBot:
             pv["final"] = True
 
     HAND_CLOSED = "closed outside the bot"          # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
+
+    def _hand_waiting(self, et_, now) -> bool:
+        """A hand close of et_ is waiting for NinjaTrader's accounts.csv (engine/hand_truth.waiting): no model exit or safety
+        flatten is sent for it meanwhile (the account is flat already). Never raises."""
+        try:
+            from . import hand_truth as _ht
+            return _ht.waiting(self, et_, now)
+        except Exception:
+            return False
 
     def _hand_close_sync(self, sym, now):
         """The owner closed the routed position by hand (NinjaTrader / the Tradovate app): the adapter retired its leg
@@ -3483,7 +3492,7 @@ class LiveBot:
         if past_flat and self._lit_all_hours() and e.hour * 60 + e.minute >= 1080:
             past_flat = False                 # LIT all_hours: 18:00-24:00 is the start of the next trading day, not past its flat
         if self._open_routed is not None and past_flat and self._open_routed not in self._flattened \
-                and pos is not None and pos.get("entry_t") == self._open_routed:
+                and pos is not None and pos.get("entry_t") == self._open_routed and not self._hand_waiting(self._open_routed, now):
             self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and the model still shows "
                               f"the position (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
             self._flattened.add(self._open_routed)
@@ -3566,6 +3575,8 @@ class LiveBot:
             self._route_add(pos, sym)
         for tr in res["trades"]:
             if tr["exit_t"] >= start - secs and ("exit", tr["entry_t"]) not in self.seen:
+                if self._hand_waiting(tr["entry_t"], now):
+                    continue        # closed by hand, its $ being read from NinjaTrader: no order, no model row (next poll again)
                 self.seen.add(("exit", tr["entry_t"]))
                 if tr["entry_t"] in self._hedge_wait and ("entry", tr["entry_t"]) not in self.seen:
                     self._blocked_entries.add(tr["entry_t"])     # the trade ended while LIT waited for account B's close

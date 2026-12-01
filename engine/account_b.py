@@ -1438,7 +1438,8 @@ class AccountB:
         if self.problem or self.adapter is None:
             return
         try:                                              # MFFU's 2% price-limit rule, funded only: an open position is closed
-            pl = self._price_limit(now) if self.open_t is not None else None
+            from . import hand_truth as _ht
+            pl = self._price_limit(now) if self.open_t is not None and not _ht.waiting(self, self.open_t, now) else None
             if pl:
                 pv = self.prov.get(int(self.open_t)) or {}
                 if not ((pv.get("closing") or {}) and not pv["closing"].get("done")):
@@ -1847,9 +1848,12 @@ class AccountB:
             return "guards failed"
 
     def manage(self, view, sym, now, last5):
+        from . import hand_truth as _ht
         for et_, pv in sorted(self.prov.items()):
             if pv.get("final") or ((pv.get("closing") or {}) and not pv["closing"].get("done")):
                 continue                                  # a close in flight is handled by settle_closing
+            if _ht.waiting(self, et_, now):
+                continue                                  # closed by hand, its $ being read from NinjaTrader: no exit sent / booked
             k = pv.get("key")
             is_open = self.open_t is not None and int(self.open_t) == int(et_)
             if is_open and self._past_flat(pv, now):

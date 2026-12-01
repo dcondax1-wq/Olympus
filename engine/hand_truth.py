@@ -12,7 +12,13 @@ Sources, best first (pnl_src on the ledger row; pnl_est stays True only for "mar
                  position went flat; no other bot position on that NinjaTrader account (any lane in this process) was open from a
                  minute before the baseline to now (exactly one bot close explains the change); and it is within
                  max($100, 25 points x $2 x qty) of the market estimate (a NinjaTrader reset or the owner's own extra trade fails
-                 that). NinjaTrader writes accounts.csv within ~5 s of an account change, so the booking waits up to WAIT_S for it.
+                 that) and, when NinjaTrader's cash moved too, within $10 + $5 x qty of the cash change (a realized $ reset
+                 leaves the cash alone). The row must be written in a later second than the FLAT and show a changed realized $.
+                 LE_BarFeed.cs writes accounts.csv at most every 5 s on an account change and else once a minute (an update
+                 within 5 s of the last write is dropped; while a position is open the unrealized $ writes every ~5 s), so the
+                 close can take up to ~60 s to show: the booking waits up to WAIT_S. While it waits (waiting()) the lanes send
+                 no model exit / safety flatten for that entry (the account is already flat; a CLOSEPOSITION then could close
+                 a trade the owner opened by hand in that minute) and book nothing else for it.
   "mark"         the market price when the close was seen (the old rule), minus commissions; pnl_est True.
 
 Cost: watch() is dict work every poll; it reads accounts.csv (mtime-cached) only while an open position has no baseline yet, at
@@ -20,7 +26,11 @@ most once a minute. resolve() reads the position file and accounts.csv only whil
 """
 from __future__ import annotations
 
-WAIT_S = 20.0          # after the first booking attempt, wait this long for NinjaTrader's accounts.csv to show the close
+WAIT_S = 75.0          # after the first booking attempt, wait this long for NinjaTrader's accounts.csv to show the close
+#                        (LE_BarFeed.cs: a change within 5 s of the last write waits for the 60 s timer; red team 12-01: was 20)
+GUARD_S = WAIT_S + 30  # waiting() is True at most this long after the first attempt (never a stuck guard)
+CASH_TOL = 10.0        # |cash change - realized change| allowed: commissions + rounding (+ CASH_TOL_Q x qty)
+CASH_TOL_Q = 5.0
 RETRY_S = 60.0         # baseline read retry while accounts.csv is missing / stale
 MARGIN_S = 60.0        # another bot position on the account still open this close to the baseline: its close may not be in it
 TOL_MIN = 100.0        # nt_realized must be within max(TOL_MIN, TOL_PTS * $2 * qty) of the market estimate
@@ -31,8 +41,31 @@ NOTE = {"fill": "closed by hand at the broker: no order sent, $ from the closing
         "nt_realized": "closed by hand at the broker: no order sent, $ = NinjaTrader's realized today (its change)",
         "mark": "closed by hand at the broker: no order sent, $ estimated from the market"}
 
-# {NinjaTrader account: {(lane, entry_t): [first poll seen open, last poll seen open]}}: every bot position in this process
+# {NinjaTrader account (lower case): {(lane, entry_t): [first poll seen open, last poll seen open]}}: every bot position in this process
 _SEEN: dict = {}
+
+
+def _key(acct) -> str:
+    return str(acct or "").strip().lower()
+
+
+def mark_open(acct, lane, et_, now):
+    """Every poll while a lane holds a bot position on that NinjaTrader account (Truth.watch does it; account C / BLITZ, which
+    has no hand-close booking, calls it directly). Never raises."""
+    try:
+        if not acct or et_ is None:
+            return
+        et_, now = int(et_), float(now)
+        rec = _SEEN.setdefault(_key(acct), {})
+        k = (str(lane), et_)
+        if k in rec:
+            rec[k][1] = now
+        else:
+            rec[k] = [now, now]
+            for kk in [kk for kk, v in rec.items() if now - v[1] > 2 * 86400]:
+                rec.pop(kk, None)
+    except Exception:
+        pass
 
 
 def _num(x):
@@ -86,6 +119,16 @@ def flat_time(adapter, h) -> float | None:
     return None
 
 
+def waiting(lane, et_, now) -> bool:
+    """True while that lane's (LiveBot / AccountB / Account) hand close of et_ waits for NinjaTrader's accounts.csv: the lane then
+    sends no model exit / safety flatten for it and books nothing else for it. Bounded (GUARD_S). Never raises."""
+    try:
+        t = getattr(lane, "_hand_truth", None)
+        return et_ is not None and isinstance(t, Truth) and t.waiting(et_, now)
+    except Exception:
+        return False
+
+
 def describe(src, pnl, px=None) -> str:
     """'$+662 (NinjaTrader's realized)' / '$+650 (filled at 21,000.25)' / '~$+650 (estimated at 21,000.25)' for the log line."""
     if src == "nt_realized":
@@ -111,39 +154,45 @@ class Truth:
             if not acct or et_ is None:
                 return
             et_, now = int(et_), float(now)
-            rec = _SEEN.setdefault(str(acct).strip(), {})
-            k = (self.lane, et_)
-            if k in rec:
-                rec[k][1] = now
-            else:
-                rec[k] = [now, now]
-                for kk in [kk for kk, v in rec.items() if now - v[1] > 2 * 86400]:
-                    rec.pop(kk, None)
+            mark_open(acct, self.lane, et_, now)
             if et_ in self.base or broker is None or now - self._try.get(et_, -1e18) < RETRY_S:
                 return
             self._try[et_] = now
             row = _row(broker, acct, now)
             r = _num((row or {}).get("realized"))
             if r is not None and row.get("t") is not None:
-                self.base[et_] = {"r": r, "t": int(row["t"]), "day": _day(row["t"])}
+                self.base[et_] = {"r": r, "t": int(row["t"]), "day": _day(row["t"]), "c": _num(row.get("cash"))}
                 for old in sorted(self.base)[:-4]:
                     self.base.pop(old, None)
         except Exception:
             pass
 
     def _others(self, acct, et_, since) -> list:
-        rec = _SEEN.get(str(acct).strip()) or {}
+        rec = _SEEN.get(_key(acct)) or {}
         return [k for k, v in rec.items() if k != (self.lane, int(et_)) and v[1] >= since - MARGIN_S]
+
+    def waiting(self, et_, now) -> bool:
+        """True while this entry's hand close waits for accounts.csv (bounded by GUARD_S). Never raises."""
+        try:
+            w0 = self._wait.get(int(et_))
+            return w0 is not None and float(now) - w0 < GUARD_S
+        except Exception:
+            return False
 
     def resolve(self, broker, acct, et_, h, q, d, entry, px, adapter, now, comm=None) -> dict:
         """The $ of a hand close: {"wait": True} (accounts.csv not written since the close yet: try again next poll) or
         {"pnl", "src", "px", "why"}. Never raises (any error = the market estimate)."""
-        if comm is None:
-            from .sizing import LIVE_COMM as comm
-        q, d = int(q or 0), (1 if int(d or 1) == 1 else -1)
-        ent, mk = _num(entry), _num(px)
-        est = round(q * (d * (mk - ent) * PV - float(comm)), 2) if mk is not None and ent is not None else None
-        mark = {"pnl": est if est is not None else 0.0, "src": "mark", "px": mk, "why": ""}
+        mark = {"pnl": 0.0, "src": "mark", "px": _num(px), "why": ""}
+        try:
+            if comm is None:
+                from .sizing import LIVE_COMM as comm
+            q, d = int(_num(q) or 0), (1 if int(_num(d) or 1) == 1 else -1)
+            ent, mk = _num(entry), _num(px)
+            est = round(q * (d * (mk - ent) * PV - float(comm)), 2) if mk is not None and ent is not None else None
+            mark["pnl"] = est if est is not None else 0.0
+        except Exception as e:  # noqa: BLE001
+            self._done(et_)
+            return {**mark, "why": f"{e.__class__.__name__}"}
         try:
             et_ = int(et_)
             fx = _num((h or {}).get("exit_fill_px"))
@@ -165,7 +214,9 @@ class Truth:
             row = _row(broker, acct, now)
             r = _num((row or {}).get("realized"))
             rt = int(row["t"]) if row and row.get("t") is not None else None
-            ready = r is not None and rt is not None and ((rt >= int(ft)) if ft is not None else (rt > b["t"] and abs(r - b["r"]) > 1e-9))
+            # written in a LATER second than the FLAT (a row of the same second can still hold the old realized $: red team
+            # 12-01, booked $0 as NinjaTrader's) and the realized $ moved (a close always moves it, by its commission at least)
+            ready = r is not None and rt is not None and rt > (ft if ft is not None else b["t"]) and abs(r - b["r"]) > 1e-9
             if not ready:
                 w0 = self._wait.setdefault(et_, float(now))
                 if float(now) - w0 < WAIT_S:
@@ -179,11 +230,21 @@ class Truth:
             tol = max(TOL_MIN, TOL_PTS * PV * max(q, 1))
             if est is not None and abs(pnl - est) > tol:
                 return {**mark, "why": f"NinjaTrader's change ${pnl:+,.2f} is ${abs(pnl - est):,.0f} from the market estimate"}
+            c0, c1 = b.get("c"), _num((row or {}).get("cash"))
+            if c0 is not None and c1 is not None and abs(c1 - c0) > 1e-9 \
+                    and abs((c1 - c0) - pnl) > CASH_TOL + CASH_TOL_Q * max(q, 1):
+                return {**mark, "why": f"NinjaTrader's cash moved ${c1 - c0:+,.2f}, its realized ${pnl:+,.2f} (a reset?)"}
+            if est is None and not (c0 is not None and c1 is not None and abs(c1 - c0) > 1e-9):
+                return {**mark, "why": "no market price to check NinjaTrader's change against"}   # never an unchecked number
             return {"pnl": pnl, "src": "nt_realized", "px": mk, "why": ""}
         except Exception as e:  # noqa: BLE001
             return {**mark, "why": f"{e.__class__.__name__}"}
 
     def _done(self, et_):
+        try:
+            et_ = int(et_)
+        except Exception:
+            return
         self._wait.pop(et_, None)
         self.base.pop(et_, None)
         self._try.pop(et_, None)
