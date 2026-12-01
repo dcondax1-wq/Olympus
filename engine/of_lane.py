@@ -166,6 +166,9 @@ def sim101_holders(folder: str | None = None) -> list:
         out += [f"{w} trades {n}" for w, n in AX.lanes() if str(n or "").strip().lower() == FALLBACK.lower()]
     except Exception as e:  # noqa: BLE001
         out.append(f"the ATLAS lanes are unreadable ({e.__class__.__name__})")
+    bl = _rj(_p(ROOT, "data", "blitz_lane.json")) or {}        # day-blitz-sim: BLITZ's Sim practice lane (engine/blitz_lane.py)
+    if isinstance(bl, dict) and bl.get("on") is True and str(bl.get("account") or "Sim101").strip().lower() == FALLBACK.lower():
+        out.append(f"the BLITZ practice lane trades {FALLBACK}")
     try:
         from .ninjatrader import LOCK_DIR, default_folder
         lp = os.path.join(folder or default_folder(), LOCK_DIR, f"{FALLBACK}.lock")

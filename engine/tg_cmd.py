@@ -23,6 +23,9 @@ Telegram reply to the owner's message.
                      2026-11-27): on = the switch for Sim102 (or Sim101 when Sim102 is missing and Sim101 is free) + today's paper
                      stats, off = off, status = account, today's trades, the forward ladder step. Answered here (never the control
                      path); a real / MFFU account is always refused (it takes no account name at all)
+  /blitzlane on|off|status   BLITZ's practice lane on a NinjaTrader SIMULATION account (engine/blitz_lane; day-blitz-sim
+                     2026-12-01): on / off = its switch (the file's Sim account, Sim101 by default; takes no account name), status =
+                     today's practice trades + the graduation count. Answered here (never the control path)
   /preview           one example of each alert style (day-tgpretty: short, emoji first) + an example chart picture. Answered here,
                      read-only, examples only (no account, no trade)
   /insta [YYYY-MM-DD]   day-insta: re-send a green day's Insta card (1080 x 1350, engine/insta_card; default: the newest one).
@@ -54,7 +57,7 @@ TO_CMD = {"status": "status", "update": "update", "restart": "restart", "pause":
 REFUSED_WORDS = ("kill", "stop", "flatten", "start", "arm", "add_account", "switch", "present", "buy", "sell", "long", "short")
 PAUSE_ARG = re.compile(r"^(tomorrow|\d{1,2}:\d{2}|\d{4}-\d{2}-\d{2})$")
 HELP = ("PC commands (reply here):\n/status - how the bot is doing\n/oflane on|off|status - order flow on the practice (Sim) "
-        "account, no real money\n/today - where are we: accounts, $ today, $ left, payouts, open trade, "
+        "account, no real money\n/blitzlane on|off|status - BLITZ on the practice (Sim) account, no real money\n/today - where are we: accounts, $ today, $ left, payouts, open trade, "
         "setup, news\n/update - install the newest code now (outside 01:50-16:00 ET, "
         "flat)\n/restart - restart the PC server (your eval comes back armed by itself)\n/pause [HH:MM|tomorrow] - no new entries "
         "until then\n/resume - lift the pause\n/preview - one example of each alert style\n/insta [YYYY-MM-DD] - a green day's Insta card again\nTrading, arming, stop and flatten are never done from Telegram.")
@@ -101,6 +104,10 @@ def parse_text(text: str) -> tuple:
             return None, ("/oflane takes on, off or status. The account is chosen for you (Sim102, or Sim101 when it is free): "
                           "a real or MFFU account is never used.")
         return {"cmd": "oflane", "arg": args[0] if args else "status"}, None
+    if head == "blitzlane":                                   # day-blitz-sim: BLITZ's Sim practice lane (engine/blitz_lane)
+        if len(args) > 1 or (args and args[0] not in ("on", "off", "status")):
+            return None, "/blitzlane takes on, off or status. It only ever uses a practice (Sim) account: a real or MFFU account is never used."
+        return {"cmd": "blitzlane", "arg": args[0] if args else "status"}, None
     if head not in ALLOW:
         if head in REFUSED_WORDS:
             return None, f"'{head}' is never done from Telegram (only /status /update /restart /pause /resume)."
@@ -142,6 +149,15 @@ def oflane_reply(arg: str, root: str | None = None, now=None) -> str:
         return of_lane.tg_text(arg, root or of_lane.ROOT, now)[:3500]
     except Exception as e:  # noqa: BLE001
         return f"/oflane: error {e.__class__.__name__} (nothing was changed)."
+
+
+def blitzlane_reply(arg: str, root: str | None = None, now=None) -> str:
+    """/blitzlane on|off|status (engine/blitz_lane.tg_text: simulation accounts only). Never raises."""
+    try:
+        from . import blitz_lane
+        return blitz_lane.tg_text(arg, root or blitz_lane.ROOT, now)[:3500]
+    except Exception as e:  # noqa: BLE001
+        return f"/blitzlane: error {e.__class__.__name__} (nothing was changed)."
 
 
 def today_text() -> str:
@@ -377,6 +393,9 @@ class TgCommands:
                 continue
             if c.get("cmd") == "oflane":             # the Sim lane's own switch file: answered here, never the control path
                 send_reply(token, chat, oflane_reply(c["arg"], self.oflane_root, now), mid, self.http)
+                continue
+            if c.get("cmd") == "blitzlane":          # day-blitz-sim: BLITZ's Sim lane switch file, answered here, never the control path
+                send_reply(token, chat, blitzlane_reply(c["arg"], self.oflane_root, now), mid, self.http)
                 continue
             if c.get("cmd") == "insta":              # read-only: the saved card, answered here, never through the control path
                 insta_reply(token, chat, c.get("day"), mid, self.http)
