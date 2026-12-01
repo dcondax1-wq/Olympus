@@ -34,7 +34,7 @@ def test_static():
     css = open(os.path.join(NQ, "brainmind.css"), encoding="utf-8").read()
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", js + css, flags=re.S)
     check("a. brain.html loads the mind layer (brainmind.js / .css) after brain.js, which stays ?v=7; every mind card is in the page",
-          'src="brainmind.js?v=' in html and 'href="brainmind.css?v=' in html and 'src="brain.js?v=8"' in html
+          'src="brainmind.js?v=' in html and 'href="brainmind.css?v=' in html and 'src="brain.js?v=9"' in html
           and all(f'id="{i}"' in html for i in ("mindNow", "mindPipe", "mindAtlas", "mindTrial", "mindLessons", "mindGap", "mindHealth", "mPipe", "mPipeList")))
     check("a. OLYMPUS NIGHT palette (violet glow, gold accents, mint up), no cyan / brown / olive",
           all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89", "#16131e", "#3e255e", "#4d2e76"))

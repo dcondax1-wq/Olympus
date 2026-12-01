@@ -75,7 +75,7 @@ export function ntRows(nt) {
   if (!isObj(nt)) return [];
   const T = num(nt.t);
   return arr(nt.a).filter(Array.isArray).map((r) => ({ l4: /^\d{4}$/.test(String(r[0] || '')) ? String(r[0]) : null, id: r[1] ? String(r[1]) : null,
-    p: typeof r[2] === 'string' ? r[2] : null, u: num(r[3]), c: num(r[4]), r: num(r[5]), t: T !== null && num(r[6]) !== null ? T - num(r[6]) : null }));
+    p: typeof r[2] === 'string' ? r[2] : null, u: num(r[3]), c: num(r[4]), r: num(r[5]), t: T !== null ? T - (num(r[6]) !== null ? num(r[6]) : 0) : null }));   // 12-01: the PC's size trim (pc_report lean) drops the per-row age; NinjaTrader writes every account row in one file, so the block's time stands for it
 }
 /** NinjaTrader's row of an account by its PC ids (mffu50k_eval, b25k_2, atlas ...), else null */
 export function ntRowFor(nt, ids) { const want = arr(ids).map(String); return ntRows(nt).find((x) => x.id && want.includes(x.id)) || null; }

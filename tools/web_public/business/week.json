@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-11-30 21:24 ET",
+ "built": "2026-11-30 23:30 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-11-30",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 1
  },
- "pc": "PC last reported Nov 30 21:15 ET",
+ "pc": "PC last reported Nov 30 23:30 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 50401.0,
-   "src": "PC live, Nov 30 21:14 ET",
+   "src": "PC live, Nov 30 23:30 ET",
    "room": 2000.0,
    "to_pass": 2599.0,
    "trades": 1,
@@ -47,7 +47,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25319.48,
-   "src": "PC live, Nov 30 21:14 ET",
+   "src": "PC live, Nov 30 23:30 ET",
    "room": 918.1,
    "to_pass": null,
    "trades": 1,
@@ -70,43 +70,14 @@
    "status_line": "Payout: Not yet: need $1,031 more."
   },
   {
-   "key": "rapid1",
-   "name": "Rapid EOD 25K",
-   "plan": "MFFU Rapid EOD 25K",
-   "stage": "eval",
-   "end": 25132.48,
-   "src": "PC live, Nov 30 21:14 ET",
-   "room": 852.62,
-   "to_pass": 1367.52,
-   "trades": 1,
-   "win_pct": 0,
-   "usd_week": -140.4,
-   "best_day": {
-    "day": "2026-11-30",
-    "usd": -140.4
-   },
-   "strat": "Zlarior",
-   "start": 25272.88,
-   "wins": 0,
-   "losses": 1,
-   "r_week": null,
-   "room_start": 993.02,
-   "to_pass_start": 1227.12,
-   "consistency": {
-    "rule": "Rapid EOD eval: best day at most 30% of the profit",
-    "line": "No winning day this week."
-   },
-   "status_line": "$1,368 to pass, $853 of room above the floor"
-  },
-  {
    "key": "fresh25",
    "name": "Zlarior 25K #2",
    "plan": "MFFU Builder 25K",
    "stage": "eval",
-   "end": 25207.86,
-   "src": "PC live, Nov 30 21:14 ET",
-   "room": 1000.0,
-   "to_pass": 1292.14,
+   "end": null,
+   "src": "PC board, Nov 30 23:23 ET",
+   "room": null,
+   "to_pass": null,
    "trades": 1,
    "win_pct": 0,
    "usd_week": -81.9,
@@ -115,17 +86,15 @@
     "usd": -81.9
    },
    "strat": "Zlarior",
-   "start": 25289.76,
+   "start": null,
    "wins": 0,
    "losses": 1,
    "r_week": null,
-   "room_start": 1081.9,
-   "to_pass_start": 1210.24,
    "consistency": {
     "rule": "Builder eval: no best-day rule",
     "line": "No winning day this week."
    },
-   "status_line": "$1,292 to pass, $1,000 of room above the floor"
+   "status_line": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18"
   }
  ],
  "strategies": [
@@ -177,16 +146,16 @@
   "line": "Edge health: GREEN · last 40 sessions PF 4.62 vs 2026 H1 3.91 · data to Nov 19"
  },
  "changes": {
-  "n": 48,
+  "n": 61,
   "items": [
-   "bump versions for day-appqa2",
-   "NQ site vs the PC's fast post: Rapid / 25K #2 numbers, trading-day wording, journal dedupe, chart...",
-   "research: stop-hunt candidates re-check (sh_asia WATCH, sh_trend NO, v2 shadow NO)",
-   "research: multimarket (ATLAS on ES) + factory batch of 8 specs, all NO",
-   "factory: 8 pre-registered specs (research only)",
-   "research: multimarket DESIGN (pre-registered)",
-   "research: ATLAS MACD breakeven / lock - 0 of 6 pass, keep MACD without BE",
-   "research: pre-register ATLAS MACD breakeven / lock test (DESIGN.md, before any run)"
+   "landing night 11-30: version bumps vs pc (bump_versions --apply --base olympus/pc)",
+   "landing night 11-30: bump versions",
+   "red team #55: the topic gate drops a ' prefix :' only when it is a problem sentence (PROBLEM_RX /...",
+   "research: night edge hunt 2026-11-30 (12 agents, all NO after skeptics)",
+   "bump versions for day-nttruth",
+   "day-notify-fix: every phone message audited and fixed",
+   "tick retention: keep a full year of NQ ticks; deletions only under 2.5 GB free",
+   "red team (acctb-anchor): a zero-based funded day-close cash (MFFU shows profit as the balance)..."
   ]
  },
  "next": {
@@ -343,6 +312,6 @@
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-11-20",
-  "board_pc": "Nov 30 21:15 ET"
+  "board_pc": "Nov 30 23:30 ET"
  }
 }
