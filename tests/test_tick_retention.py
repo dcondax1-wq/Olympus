@@ -5,7 +5,7 @@
  a. compact: a day older than 3 days loses its ES rows (NQ rows identical), keeps its mtime, the manifest + the nq_days cache follow,
     a second run does nothing; the last 3 days and a file with no NQ rows stay as they are; a dry run changes nothing.
  b. depth older than 60 days goes, newer stays; the cap (400 days) removes only older day files and never the newest 70.
- c. emergency (disk under 5 GB): the oldest days beyond 270 days go, only as many as needed; with room nothing of that kind goes;
+ c. emergency (disk under 2.5 GB): the oldest days beyond 365 days go, only as many as needed; with room nothing of that kind goes;
     raw recorder csv older than 2 days goes only when its day is stored; today's raw file and an unstored one stay.
  d. never touched: data/*.json state, accounts, logs, NinjaTrader db / workspaces / templates, a day inside the window.
  e. self_heal.fix_disk: outside trading + flat = runs once, then waits 20 h; in trading or a trade open = does nothing / waits;
@@ -142,7 +142,7 @@ def test_low(tmp):
     root = os.path.join(tmp, "c")
     nt = os.path.join(tmp, "c_nt")
     ps = {}
-    for a in list(range(300, 270, -1)) + list(range(1, 80)):
+    for a in list(range(395, 365, -1)) + list(range(1, 80)):
         ps[a] = put(root, "ticks", a, frame(4))
     ok_free = TR.run(root, NOW, nt, apply=False, free_gb=50)
     check("c. with room: nothing 'cap_low'", "cap_low" not in ok_free["kinds"], ok_free)
@@ -156,19 +156,19 @@ def test_low(tmp):
         open(p, "w").write("t_ms,price,size,bid,ask\n" + "1,2,3,4,5\n" * 50)
         os.utime(p, (NOW - 3600 * 24, NOW - 3600 * 24))
     os.utime(ps[10], (NOW - 3600, NOW - 3600))                       # stored AFTER the raw file was last written
-    low = TR.run(root, NOW, nt, apply=False, free_gb=4.9)
-    check("c. emergency (under 5 GB): raw csv of a stored day older than 2 days is listed, the unstored and today's are not",
+    low = TR.run(root, NOW, nt, apply=False, free_gb=2.4)
+    check("c. emergency (under 2.5 GB): raw csv of a stored day older than 2 days is listed, the unstored and today's are not",
           low["kinds"].get("raw", 0) == os.path.getsize(raw_stored) and "cap_low" not in low["kinds"] or low["kinds"].get("raw") is not None, low)
-    pl = TR.plan(root, NOW, nt, 4.9)
+    pl = TR.plan(root, NOW, nt, 2.4)
     raws = {os.path.basename(p) for k, p, _ in pl if k == "raw"}
     check("c. exactly the stored raw file", raws == {os.path.basename(raw_stored)}, raws)
-    # cap_low: only as many old days as the missing room needs (~needs 0.1 GB: tiny files cover less -> takes all beyond 270)
-    low2 = [(k, os.path.basename(p)) for k, p, _ in TR.plan(root, NOW, nt, 4.9) if k == "cap_low"]
-    check("c. emergency: oldest days beyond 270 days, never newer", all(_age(n) > 270 for _k, n in low2) and low2, low2[:3])
+    # cap_low: only as many old days as the missing room needs (~needs 0.1 GB: tiny files cover less -> takes all beyond 365)
+    low2 = [(k, os.path.basename(p)) for k, p, _ in TR.plan(root, NOW, nt, 2.4) if k == "cap_low"]
+    check("c. emergency: oldest days beyond 365 days, never newer", all(_age(n) > 365 for _k, n in low2) and low2, low2[:3])
     sm = os.path.join(tmp, "c2")
     for a in list(range(300, 296, -1)) + list(range(1, 80)):
         put(sm, "ticks", a, frame(4))
-    none = [k for k, _p, _b in TR.plan(sm, NOW, None, 4.9) if k == "cap_low"]
+    none = [k for k, _p, _b in TR.plan(sm, NOW, None, 2.4) if k == "cap_low"]
     check("c. the emergency stops once the estimate meets the target", len(none) <= 4, len(none))
 
 
