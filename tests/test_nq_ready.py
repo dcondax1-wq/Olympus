@@ -89,6 +89,8 @@ const tk = cl(); tk.tpa = { n: 2, c: 2, o: 0, hyp: 600, act: 350 }; out.take = R
 const op = cl(); op.tpa = { n: 1, c: 0, o: 1, hyp: 0, act: 0 }; out.open = R.board(op, { now });
 const sl = cl(); sl.bzl.slip = 2.6; sl.bzl.dd = -1600; out.slip = R.board(sl, { now });
 const nn = cl(); delete nn.ck; nn.og = { on: 1, a: 'Sim102', n: 4, need: 30, pf: 0.8, usd: -150, dd: 1300, gap: 2.6, st: 'w', y: 'p' }; out.alias = R.board(nn, { now });
+const st = cl(); st.bzl.day = '2026-12-02'; st.ofl.day = '2026-12-02'; st.ck.og.td = 'won +2.0R'; st.t = now - 86400; st.reporter.t = now - 86400; out.stale = R.board(st, { now });   // yesterday's post
+const z = cl(); z.bzl.pf = 99.0; z.ck.og.pf = 99.0; out.noloss = R.board(z, { now });
 out.days = [R.tradingDays('2026-12-01', '2026-12-03'), R.tradingDays('2026-11-27', '2026-12-03'), R.tradingDays('2026-12-05', '2026-12-03'), R.tradingDays('x', 'y')];
 out.et = R.etDay(now);
 console.log(JSON.stringify(out));
@@ -164,6 +166,12 @@ def node():
           al["f"] == 4 and ab["pf"]["tone"] == "gold" and ab["dd"]["tone"] == "red" and ab["slip"]["tone"] == "red"
           and any("PF must be 1.20" in x for x in al["left"]) and any("Net must end above $0 (now -$150)" in x for x in al["left"])
           and any("Drawdown over $1,200" in x for x in al["left"]) and any("within 2 ticks" in x for x in al["left"]), al["left"])
+    st = o["stale"]["bots"]
+    check("b. red team: yesterday's bzl day / yesterday's post (og.td) never shows as 'Today'", st[0]["today"] is None and st[1]["today"] is None
+          and o["old"]["bots"][0]["today"] is None and o["old"]["bots"][1]["today"] is None, (st[0]["today"], st[1]["today"]))
+    zb = {x["id"]: x for x in o["noloss"]["bots"][0]["bars"]}
+    zo = {x["id"]: x for x in o["noloss"]["bots"][1]["bars"]}
+    check("b. red team: PF 99 (no loser yet) reads 'no loss yet' on both bots, never '99.00'", zb["pf"]["text"] == "no loss yet" and zo["pf"]["text"] == "no loss yet", (zb["pf"], zo["pf"]))
     og = o["ogoff"]["bots"][1]
     check("b. og lane OFF -> paper + '/oflane on (Sim only)'; today's words from og.td", og["status"] == "paper" and "/oflane on" in og["left"][0]
           and og["today"] == {"words": "skipped: news", "where": "Sim"}, og)

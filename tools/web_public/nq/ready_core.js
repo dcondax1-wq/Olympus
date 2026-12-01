@@ -87,17 +87,23 @@
       var p = pace(need - f, f > 0 && days >= 3 ? Math.min(6, f / days) : BZ_PACE); if (p && f < need) left.push(p);   // own pace after 3 days (the lane takes 6 a day at most)
     }
     var bars = [bar('trades', 'Forward trades', f, need, f + ' / ' + need, null, f >= need ? 'mint' : 'violet'),
-      bar('pf', 'Profit factor', pf == null ? 0 : pf, BZ_GATE.pf * 1.5, pf == null ? 'no trades yet' : pf.toFixed(2), 'gate ' + BZ_GATE.pf.toFixed(2),
+      bar('pf', 'Profit factor', pf == null ? 0 : pf, BZ_GATE.pf * 1.5, pf == null ? 'no trades yet' : pf >= 99 ? 'no loss yet' : pf.toFixed(2), 'gate ' + BZ_GATE.pf.toFixed(2),   // blitz_grad._pf: 99.0 = no loser yet
           pf == null ? 'grey' : pf >= BZ_GATE.pf ? 'mint' : 'gold', BZ_GATE.pf / (BZ_GATE.pf * 1.5)),
       bar('dd', 'Drawdown', dd == null ? 0 : Math.abs(dd), BZ_GATE.dd, dd == null ? '-' : usd(-Math.abs(dd)), 'max $' + BZ_GATE.dd.toLocaleString('en-US'),
           dd != null && Math.abs(dd) > BZ_GATE.dd ? 'red' : 'mint')];
     if (slip != null) bars.push(bar('slip', 'Slippage', slip, BZ_GATE.slip * 2, fx(slip, 1) + ' ticks', 'budget ' + BZ_GATE.slip, slip > BZ_GATE.slip ? 'red' : 'mint', 0.5));
-    var td = num(b.n) != null || num(b.o) ? { n: Math.round(num(b.n) || 0), usd: num(b.usd), o: Math.round(num(b.o) || 0), sk: Math.round(num(b.sk) || 0), day: b.day, where: 'Sim' } : null;
+    // red team 12-01: only TODAY's lane numbers (an old post from Friday must not read as 'Today' on Monday)
+    var td = b.day === today && (num(b.n) != null || num(b.o)) ? { n: Math.round(num(b.n) || 0), usd: num(b.usd), o: Math.round(num(b.o) || 0), sk: Math.round(num(b.sk) || 0), day: b.day, where: 'Sim' } : null;
     return Object.assign(out, { status: status, statusWord: WORDS[status], f: f, need: need, pf: pf, net: net, netText: net == null ? '-' : usd(net, true),
       dd: dd, slip: slip, bars: bars, left: left, today: td, account: sim ? b.account : null, pm: num(b.pm) });
   }
 
   // ------------------------------------------------------------------------------------------------ POSEIDON
+  /** the ET day the PC made this post (heartbeat t, else reporter t); null without a time */
+  function postDay(lite) {
+    var t = isObj(lite) ? num(lite.t) || (isObj(lite.reporter) ? num(lite.reporter.t) : null) : null;
+    return t ? etDay(t) : null;
+  }
   /** the graduation block: ck.og (day-of-ready, engine/of_grad.tiny: rides the never-cut checklist), else a top-level og / ofg copy */
   function ogOf(lite) {
     if (!isObj(lite)) return null;
@@ -111,7 +117,7 @@
                   : !!(l && l.on === true && /^(Sim|Playback)\d+$/.test(String(l.account || '')));
     var out = { id: 'of', name: 'POSEIDON', what: 'order flow · lane A', reported: !!o, days: days, gateN: OF_GATE.n };
     var td = null;
-    if (o && typeof o.td === 'string' && o.td) td = { words: o.td.slice(0, 40), where: 'Sim' };
+    if (o && typeof o.td === 'string' && o.td && postDay(lite) === today) td = { words: o.td.slice(0, 40), where: 'Sim' };   // og.td = the POST's day (no day key)
     else if (l && l.day === today) {
       var tr = Array.isArray(l.trades) ? l.trades : [], done = tr.filter(function (t) { return isObj(t) && t.status === 'closed' && num(t.pnl) != null; });
       td = { n: done.length, usd: done.length ? done.reduce(function (s, t) { return s + num(t.pnl); }, 0) : null,
