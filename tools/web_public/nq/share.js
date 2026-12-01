@@ -71,7 +71,7 @@ export async function todaySource() {
   const ntTotal = ntAcc.length ? ntAcc.reduce((s, a) => s + a.usd, 0) : null;
   if (ntTotal !== null && (Math.abs(ntTotal) >= 0.5 || !closed.length)) {
     return { day: M.day, total: ntTotal, accounts: ntAcc, source: 'live', nt: true, trades: closed.map((x) => ({ name: x.name, side: x.side, usd: x.usd, r: x.r, t: x.t, xt: x.xt, entry: x.entry, exit: x.exit })),
-      streak: null, week: week || null, bars: s0 ? u.filter((r) => r[0] >= s0 && r[0] <= t) : u, postT: +lite.t || null, openN: 0 };
+      streak: null, week: null /* the bot's week $ misses hand closes (11-30: -$550 vs ~+$1,120 real): not drawn next to NinjaTrader's day */, bars: s0 ? u.filter((r) => r[0] >= s0 && r[0] <= t) : u, postT: +lite.t || null, openN: 0 };
   }
   return { day: M.day, total: closed.length ? M.todayUsd : acc.reduce((s, a) => s + (a.usd || 0), 0), accounts: acc, source: 'live',
     trades: closed.map((x) => ({ name: x.name, side: x.side, usd: x.usd, r: x.r, t: x.t, xt: x.xt, entry: x.entry, exit: x.exit })),
