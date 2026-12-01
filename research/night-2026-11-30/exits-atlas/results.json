@@ -1,0 +1,3105 @@
+{
+ "made": "2026-12-01",
+ "design": "DESIGN.md",
+ "identity_mismatches": {
+  "EMA": 0,
+  "SR": 0
+ },
+ "ema_same_entries_as_trades_of": false,
+ "sessions_last": "2026-11-27",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_extra_pts": 2.75,
+  "stop_exit_extra_pts": 2.25,
+  "stress_pts": 0.5
+ },
+ "money_500": {
+  "E0 live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 20.0,
+    "pf": 1.98,
+    "net": 15276,
+    "per_month": 2506,
+    "max_dd": -4764,
+    "exits": {
+     "BE": 24,
+     "STOP": 24,
+     "TARGET": 11,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 2.48,
+    "net": 12024,
+    "per_month": 2338,
+    "max_dd": -2791,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 10.0,
+    "pf": 0.73,
+    "net": -56439,
+    "per_month": -1106,
+    "max_dd": -60411,
+    "exits": {
+     "BE": 213,
+     "STOP": 279,
+     "TARGET": 53,
+     "FLAT": 5
+    },
+    "partials": 0
+   }
+  },
+  "E1 partial 1/2 at +2R + runner": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 35.0,
+    "pf": 1.64,
+    "net": 9372,
+    "per_month": 1538,
+    "max_dd": -3848,
+    "exits": {
+     "BE": 24,
+     "STOP": 24,
+     "TARGET": 11,
+     "FLAT": 1
+    },
+    "partials": 21
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 41.7,
+    "pf": 2.18,
+    "net": 9182,
+    "per_month": 1785,
+    "max_dd": -2751,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 15
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 23.6,
+    "pf": 0.64,
+    "net": -71484,
+    "per_month": -1400,
+    "max_dd": -72872,
+    "exits": {
+     "BE": 213,
+     "STOP": 279,
+     "TARGET": 53,
+     "FLAT": 5
+    },
+    "partials": 128
+   }
+  },
+  "E2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 21.7,
+    "pf": 1.34,
+    "net": 4689,
+    "per_month": 769,
+    "max_dd": -5354,
+    "exits": {
+     "BE": 17,
+     "STOP": 17,
+     "TIME": 19,
+     "FLAT": 1,
+     "TARGET": 6
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 1.97,
+    "net": 7629,
+    "per_month": 1483,
+    "max_dd": -2717,
+    "exits": {
+     "BE": 12,
+     "STOP": 11,
+     "TARGET": 7,
+     "TIME": 6
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 13.8,
+    "pf": 0.6,
+    "net": -74356,
+    "per_month": -1457,
+    "max_dd": -80171,
+    "exits": {
+     "BE": 162,
+     "STOP": 209,
+     "TIME": 142,
+     "TARGET": 34,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 23.3,
+    "pf": 1.87,
+    "net": 13462,
+    "per_month": 2209,
+    "max_dd": -4037,
+    "exits": {
+     "BE": 22,
+     "STOP": 24,
+     "TARGET": 14
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 2.24,
+    "net": 10127,
+    "per_month": 1969,
+    "max_dd": -2791,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 12.7,
+    "pf": 0.7,
+    "net": -60957,
+    "per_month": -1194,
+    "max_dd": -61939,
+    "exits": {
+     "BE": 198,
+     "STOP": 279,
+     "TARGET": 70,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 26.7,
+    "pf": 2.23,
+    "net": 18428,
+    "per_month": 3023,
+    "max_dd": -2986,
+    "exits": {
+     "BE": 20,
+     "STOP": 24,
+     "TARGET": 16
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 30.6,
+    "pf": 2.44,
+    "net": 11601,
+    "per_month": 2256,
+    "max_dd": -2791,
+    "exits": {
+     "BE": 12,
+     "STOP": 13,
+     "TARGET": 10,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 12.7,
+    "pf": 0.72,
+    "net": -56433,
+    "per_month": -1105,
+    "max_dd": -58505,
+    "exits": {
+     "BE": 198,
+     "STOP": 279,
+     "TARGET": 69,
+     "FLAT": 4
+    },
+    "partials": 0
+   }
+  },
+  "E5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 28.3,
+    "pf": 1.75,
+    "net": 11520,
+    "per_month": 1890,
+    "max_dd": -4037,
+    "exits": {
+     "BE": 19,
+     "STOP": 24,
+     "TARGET": 17
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 38.9,
+    "pf": 2.76,
+    "net": 13863,
+    "per_month": 2696,
+    "max_dd": -2751,
+    "exits": {
+     "BE": 9,
+     "STOP": 13,
+     "TARGET": 14
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 15.5,
+    "pf": 0.61,
+    "net": -78858,
+    "per_month": -1545,
+    "max_dd": -79652,
+    "exits": {
+     "BE": 183,
+     "STOP": 279,
+     "TARGET": 85,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E6 giveback guard +4R -> +1.5R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 23.3,
+    "pf": 1.75,
+    "net": 11545,
+    "per_month": 1894,
+    "max_dd": -4078,
+    "exits": {
+     "BE": 22,
+     "STOP": 24,
+     "LOCK": 5,
+     "TARGET": 9
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 30.6,
+    "pf": 2.28,
+    "net": 10290,
+    "per_month": 2001,
+    "max_dd": -2791,
+    "exits": {
+     "BE": 12,
+     "STOP": 13,
+     "TARGET": 8,
+     "FLAT": 1,
+     "LOCK": 2
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 14.2,
+    "pf": 0.73,
+    "net": -54445,
+    "per_month": -1067,
+    "max_dd": -57529,
+    "exits": {
+     "BE": 190,
+     "STOP": 279,
+     "TARGET": 49,
+     "LOCK": 28,
+     "FLAT": 4
+    },
+    "partials": 0
+   }
+  },
+  "S0 live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.32,
+    "net": 11312,
+    "per_month": 1856,
+    "max_dd": -1061,
+    "exits": {
+     "TARGET": 19,
+     "STOP": 10
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.54,
+    "net": 2723,
+    "per_month": 529,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 9,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.9,
+    "net": -11531,
+    "per_month": -226,
+    "max_dd": -19850,
+    "exits": {
+     "TARGET": 112,
+     "FLAT": 8,
+     "T15": 26,
+     "STOP": 181
+    },
+    "partials": 0
+   }
+  },
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.59,
+    "net": 12629,
+    "per_month": 2072,
+    "max_dd": -1292,
+    "exits": {
+     "FLAT": 7,
+     "STOP": 10,
+     "BE": 9,
+     "TARGET": 3
+    },
+    "partials": 19
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.34,
+    "net": 1740,
+    "per_month": 338,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 2,
+     "BE": 5,
+     "FLAT": 3,
+     "T15": 2
+    },
+    "partials": 9
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.88,
+    "net": -13314,
+    "per_month": -261,
+    "max_dd": -25254,
+    "exits": {
+     "BE": 48,
+     "FLAT": 56,
+     "T15": 26,
+     "STOP": 181,
+     "TARGET": 16
+    },
+    "partials": 112
+   }
+  },
+  "S2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.41,
+    "net": 10865,
+    "per_month": 1783,
+    "max_dd": -1061,
+    "exits": {
+     "TARGET": 18,
+     "STOP": 9,
+     "TIME": 2
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.54,
+    "net": 2723,
+    "per_month": 529,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 9,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.8,
+    "pf": 0.9,
+    "net": -11217,
+    "per_month": -220,
+    "max_dd": -19590,
+    "exits": {
+     "TARGET": 108,
+     "TIME": 19,
+     "T15": 26,
+     "STOP": 171,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "S3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 44.8,
+    "pf": 2.45,
+    "net": 11713,
+    "per_month": 1922,
+    "max_dd": -4091,
+    "exits": {
+     "TARGET": 9,
+     "STOP": 16,
+     "FLAT": 4
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 38.1,
+    "pf": 1.09,
+    "net": 530,
+    "per_month": 103,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 11,
+     "TARGET": 4,
+     "T15": 2,
+     "FLAT": 4
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 28.1,
+    "pf": 0.86,
+    "net": -17159,
+    "per_month": -336,
+    "max_dd": -30881,
+    "exits": {
+     "FLAT": 41,
+     "T15": 26,
+     "STOP": 202,
+     "TARGET": 58
+    },
+    "partials": 0
+   }
+  },
+  "S4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 48.3,
+    "pf": 2.75,
+    "net": 13205,
+    "per_month": 2166,
+    "max_dd": -4091,
+    "exits": {
+     "TARGET": 11,
+     "STOP": 15,
+     "FLAT": 3
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 33.3,
+    "pf": 1.21,
+    "net": 1373,
+    "per_month": 267,
+    "max_dd": -4223,
+    "exits": {
+     "STOP": 12,
+     "TARGET": 1,
+     "FLAT": 6,
+     "T15": 2
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 29.1,
+    "pf": 0.89,
+    "net": -14004,
+    "per_month": -274,
+    "max_dd": -27601,
+    "exits": {
+     "FLAT": 30,
+     "T15": 26,
+     "TARGET": 72,
+     "STOP": 199
+    },
+    "partials": 0
+   }
+  },
+  "S5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 55.2,
+    "pf": 2.46,
+    "net": 9477,
+    "per_month": 1555,
+    "max_dd": -1363,
+    "exits": {
+     "TARGET": 16,
+     "STOP": 13
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 42.9,
+    "pf": 1.64,
+    "net": 3567,
+    "per_month": 694,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 10,
+     "TARGET": 8,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 32.7,
+    "pf": 0.94,
+    "net": -7407,
+    "per_month": -145,
+    "max_dd": -23636,
+    "exits": {
+     "TARGET": 101,
+     "FLAT": 11,
+     "T15": 26,
+     "STOP": 189
+    },
+    "partials": 0
+   }
+  },
+  "S6 = S1 + giveback guard": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.66,
+    "net": 12981,
+    "per_month": 2130,
+    "max_dd": -1292,
+    "exits": {
+     "FLAT": 7,
+     "STOP": 10,
+     "BE": 8,
+     "TARGET": 3,
+     "LOCK": 1
+    },
+    "partials": 19
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.34,
+    "net": 1740,
+    "per_month": 338,
+    "max_dd": -3143,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 2,
+     "BE": 5,
+     "FLAT": 3,
+     "T15": 2
+    },
+    "partials": 9
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.84,
+    "net": -17410,
+    "per_month": -341,
+    "max_dd": -28520,
+    "exits": {
+     "BE": 42,
+     "FLAT": 48,
+     "T15": 26,
+     "STOP": 181,
+     "TARGET": 15,
+     "LOCK": 15
+    },
+    "partials": 112
+   }
+  }
+ },
+ "money_500_stress": {
+  "E0 live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 20.0,
+    "pf": 1.93,
+    "net": 14776,
+    "per_month": 2424,
+    "max_dd": -4905,
+    "exits": {
+     "BE": 24,
+     "STOP": 24,
+     "TARGET": 11,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 2.41,
+    "net": 11764,
+    "per_month": 2287,
+    "max_dd": -2827,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 10.0,
+    "pf": 0.7,
+    "net": -63550,
+    "per_month": -1245,
+    "max_dd": -67076,
+    "exits": {
+     "BE": 213,
+     "STOP": 279,
+     "TARGET": 53,
+     "FLAT": 5
+    },
+    "partials": 0
+   }
+  },
+  "E1 partial 1/2 at +2R + runner": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 35.0,
+    "pf": 1.59,
+    "net": 8872,
+    "per_month": 1456,
+    "max_dd": -3988,
+    "exits": {
+     "BE": 24,
+     "STOP": 24,
+     "TARGET": 11,
+     "FLAT": 1
+    },
+    "partials": 21
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 41.7,
+    "pf": 2.12,
+    "net": 8922,
+    "per_month": 1735,
+    "max_dd": -2783,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 15
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 23.6,
+    "pf": 0.61,
+    "net": -78595,
+    "per_month": -1540,
+    "max_dd": -79921,
+    "exits": {
+     "BE": 213,
+     "STOP": 279,
+     "TARGET": 53,
+     "FLAT": 5
+    },
+    "partials": 128
+   }
+  },
+  "E2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 21.7,
+    "pf": 1.29,
+    "net": 4189,
+    "per_month": 687,
+    "max_dd": -5545,
+    "exits": {
+     "BE": 17,
+     "STOP": 17,
+     "TIME": 19,
+     "FLAT": 1,
+     "TARGET": 6
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 1.91,
+    "net": 7369,
+    "per_month": 1433,
+    "max_dd": -2756,
+    "exits": {
+     "BE": 12,
+     "STOP": 11,
+     "TARGET": 7,
+     "TIME": 6
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 13.8,
+    "pf": 0.57,
+    "net": -81467,
+    "per_month": -1596,
+    "max_dd": -85869,
+    "exits": {
+     "BE": 162,
+     "STOP": 209,
+     "TIME": 142,
+     "TARGET": 34,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 23.3,
+    "pf": 1.82,
+    "net": 12962,
+    "per_month": 2127,
+    "max_dd": -4155,
+    "exits": {
+     "BE": 22,
+     "STOP": 24,
+     "TARGET": 14
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 27.8,
+    "pf": 2.19,
+    "net": 9867,
+    "per_month": 1919,
+    "max_dd": -2827,
+    "exits": {
+     "BE": 13,
+     "STOP": 13,
+     "TARGET": 9,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 12.7,
+    "pf": 0.68,
+    "net": -68068,
+    "per_month": -1333,
+    "max_dd": -68988,
+    "exits": {
+     "BE": 198,
+     "STOP": 279,
+     "TARGET": 70,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 26.7,
+    "pf": 2.17,
+    "net": 17928,
+    "per_month": 2941,
+    "max_dd": -3050,
+    "exits": {
+     "BE": 20,
+     "STOP": 24,
+     "TARGET": 16
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 30.6,
+    "pf": 2.38,
+    "net": 11341,
+    "per_month": 2205,
+    "max_dd": -2827,
+    "exits": {
+     "BE": 12,
+     "STOP": 13,
+     "TARGET": 10,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 12.7,
+    "pf": 0.7,
+    "net": -63544,
+    "per_month": -1245,
+    "max_dd": -65454,
+    "exits": {
+     "BE": 198,
+     "STOP": 279,
+     "TARGET": 69,
+     "FLAT": 4
+    },
+    "partials": 0
+   }
+  },
+  "E5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 28.3,
+    "pf": 1.7,
+    "net": 11020,
+    "per_month": 1808,
+    "max_dd": -4155,
+    "exits": {
+     "BE": 19,
+     "STOP": 24,
+     "TARGET": 17
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 38.9,
+    "pf": 2.69,
+    "net": 13603,
+    "per_month": 2645,
+    "max_dd": -2783,
+    "exits": {
+     "BE": 9,
+     "STOP": 13,
+     "TARGET": 14
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 15.5,
+    "pf": 0.59,
+    "net": -85969,
+    "per_month": -1684,
+    "max_dd": -86701,
+    "exits": {
+     "BE": 183,
+     "STOP": 279,
+     "TARGET": 85,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "E6 giveback guard +4R -> +1.5R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 60,
+    "tpw": 2.34,
+    "win": 23.3,
+    "pf": 1.7,
+    "net": 11045,
+    "per_month": 1812,
+    "max_dd": -4218,
+    "exits": {
+     "BE": 22,
+     "STOP": 24,
+     "LOCK": 5,
+     "TARGET": 9
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 36,
+    "tpw": 1.67,
+    "win": 30.6,
+    "pf": 2.22,
+    "net": 10030,
+    "per_month": 1950,
+    "max_dd": -2827,
+    "exits": {
+     "BE": 12,
+     "STOP": 13,
+     "TARGET": 8,
+     "FLAT": 1,
+     "LOCK": 2
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 550,
+    "tpw": 2.57,
+    "win": 14.2,
+    "pf": 0.71,
+    "net": -61556,
+    "per_month": -1206,
+    "max_dd": -64367,
+    "exits": {
+     "BE": 190,
+     "STOP": 279,
+     "TARGET": 49,
+     "LOCK": 28,
+     "FLAT": 4
+    },
+    "partials": 0
+   }
+  },
+  "S0 live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.27,
+    "net": 11181,
+    "per_month": 1834,
+    "max_dd": -1070,
+    "exits": {
+     "TARGET": 19,
+     "STOP": 10
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.52,
+    "net": 2629,
+    "per_month": 511,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 9,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.88,
+    "net": -14046,
+    "per_month": -275,
+    "max_dd": -21708,
+    "exits": {
+     "TARGET": 112,
+     "FLAT": 8,
+     "T15": 26,
+     "STOP": 181
+    },
+    "partials": 0
+   }
+  },
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.54,
+    "net": 12498,
+    "per_month": 2050,
+    "max_dd": -1327,
+    "exits": {
+     "FLAT": 7,
+     "STOP": 10,
+     "BE": 9,
+     "TARGET": 3
+    },
+    "partials": 19
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.32,
+    "net": 1646,
+    "per_month": 320,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 2,
+     "BE": 5,
+     "FLAT": 3,
+     "T15": 2
+    },
+    "partials": 9
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.86,
+    "net": -15829,
+    "per_month": -310,
+    "max_dd": -27266,
+    "exits": {
+     "BE": 48,
+     "FLAT": 56,
+     "T15": 26,
+     "STOP": 181,
+     "TARGET": 16
+    },
+    "partials": 112
+   }
+  },
+  "S2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.36,
+    "net": 10734,
+    "per_month": 1761,
+    "max_dd": -1070,
+    "exits": {
+     "TARGET": 18,
+     "STOP": 9,
+     "TIME": 2
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.52,
+    "net": 2629,
+    "per_month": 511,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 9,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.87,
+    "net": -13732,
+    "per_month": -269,
+    "max_dd": -21602,
+    "exits": {
+     "TARGET": 108,
+     "TIME": 19,
+     "T15": 26,
+     "STOP": 171,
+     "FLAT": 3
+    },
+    "partials": 0
+   }
+  },
+  "S3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 44.8,
+    "pf": 2.42,
+    "net": 11582,
+    "per_month": 1900,
+    "max_dd": -4126,
+    "exits": {
+     "TARGET": 9,
+     "STOP": 16,
+     "FLAT": 4
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 38.1,
+    "pf": 1.07,
+    "net": 436,
+    "per_month": 85,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 11,
+     "TARGET": 4,
+     "T15": 2,
+     "FLAT": 4
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 28.1,
+    "pf": 0.84,
+    "net": -19674,
+    "per_month": -385,
+    "max_dd": -32647,
+    "exits": {
+     "FLAT": 41,
+     "T15": 26,
+     "STOP": 202,
+     "TARGET": 58
+    },
+    "partials": 0
+   }
+  },
+  "S4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 48.3,
+    "pf": 2.72,
+    "net": 13074,
+    "per_month": 2145,
+    "max_dd": -4126,
+    "exits": {
+     "TARGET": 11,
+     "STOP": 15,
+     "FLAT": 3
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 33.3,
+    "pf": 1.19,
+    "net": 1279,
+    "per_month": 249,
+    "max_dd": -4274,
+    "exits": {
+     "STOP": 12,
+     "TARGET": 1,
+     "FLAT": 6,
+     "T15": 2
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 29.1,
+    "pf": 0.87,
+    "net": -16518,
+    "per_month": -324,
+    "max_dd": -29477,
+    "exits": {
+     "FLAT": 30,
+     "T15": 26,
+     "TARGET": 72,
+     "STOP": 199
+    },
+    "partials": 0
+   }
+  },
+  "S5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 55.2,
+    "pf": 2.42,
+    "net": 9346,
+    "per_month": 1533,
+    "max_dd": -1398,
+    "exits": {
+     "TARGET": 16,
+     "STOP": 13
+    },
+    "partials": 0
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 42.9,
+    "pf": 1.62,
+    "net": 3473,
+    "per_month": 675,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 10,
+     "TARGET": 8,
+     "T15": 2,
+     "FLAT": 1
+    },
+    "partials": 0
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 32.7,
+    "pf": 0.92,
+    "net": -9922,
+    "per_month": -194,
+    "max_dd": -25648,
+    "exits": {
+     "TARGET": 101,
+     "FLAT": 11,
+     "T15": 26,
+     "STOP": 189
+    },
+    "partials": 0
+   }
+  },
+  "S6 = S1 + giveback guard": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 29,
+    "tpw": 1.13,
+    "win": 65.5,
+    "pf": 3.61,
+    "net": 12850,
+    "per_month": 2108,
+    "max_dd": -1327,
+    "exits": {
+     "FLAT": 7,
+     "STOP": 10,
+     "BE": 8,
+     "TARGET": 3,
+     "LOCK": 1
+    },
+    "partials": 19
+   },
+   "Jul-Nov 2026": {
+    "sessions": 108,
+    "trades": 21,
+    "tpw": 0.97,
+    "win": 47.6,
+    "pf": 1.32,
+    "net": 1646,
+    "per_month": 320,
+    "max_dd": -3180,
+    "exits": {
+     "STOP": 9,
+     "TARGET": 2,
+     "BE": 5,
+     "FLAT": 3,
+     "T15": 2
+    },
+    "partials": 9
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 327,
+    "tpw": 1.53,
+    "win": 35.5,
+    "pf": 0.82,
+    "net": -19925,
+    "per_month": -390,
+    "max_dd": -30532,
+    "exits": {
+     "BE": 42,
+     "FLAT": 48,
+     "T15": 26,
+     "STOP": 181,
+     "TARGET": 15,
+     "LOCK": 15
+    },
+    "partials": 112
+   }
+  }
+ },
+ "p": {
+  "E1 partial 1/2 at +2R + runner": 0.9776,
+  "E2 time stop 60 min if never +1R": 0.9591,
+  "E3 target prior-day H/L": 0.7473,
+  "E4 target opposite session pool": 0.5086,
+  "E5 target 0.3 x daily ATR": 0.9345,
+  "E6 giveback guard +4R -> +1.5R": 0.4899,
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": 0.6331,
+  "S2 time stop 60 min if never +1R": 0.4495,
+  "S3 target prior-day H/L": 0.756,
+  "S4 target opposite session pool": 0.6376,
+  "S5 target 0.3 x daily ATR": 0.2547,
+  "S6 = S1 + giveback guard": 0.862
+ },
+ "p_holm": {
+  "S5 target 0.3 x daily ATR": 1.0,
+  "S2 time stop 60 min if never +1R": 1.0,
+  "E6 giveback guard +4R -> +1.5R": 1.0,
+  "E4 target opposite session pool": 1.0,
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": 1.0,
+  "S4 target opposite session pool": 1.0,
+  "E3 target prior-day H/L": 1.0,
+  "S3 target prior-day H/L": 1.0,
+  "S6 = S1 + giveback guard": 1.0,
+  "E5 target 0.3 x daily ATR": 1.0,
+  "E2 time stop 60 min if never +1R": 1.0,
+  "E1 partial 1/2 at +2R + runner": 1.0
+ },
+ "atlas_lit_units": 631,
+ "atlas_25k": {
+  "ATLAS live": {
+   "Jan-Jun 2026": {
+    "p10": 57.1,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 73.4,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 82.8,
+    "f60": 15.6,
+    "fund_paid_3m": 1754,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "n": 85,
+    "tpw": 3.32,
+    "net": 10067,
+    "per_month": 1652,
+    "pf": 2.27,
+    "dd": -1252,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      46,
+      1637
+     ],
+     "MD": [
+      21,
+      5144
+     ],
+     "SR": [
+      18,
+      3286
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 40.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 6.5,
+    "p60": 65.3,
+    "f60": 14.3,
+    "fund_paid_3m": 473,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 39.1,
+    "first_pay_med_sessions": 20.5,
+    "n": 47,
+    "tpw": 2.18,
+    "net": 5167,
+    "per_month": 1005,
+    "pf": 2.18,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2669
+     ],
+     "MD": [
+      12,
+      1040
+     ],
+     "SR": [
+      12,
+      1458
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 17.1,
+    "f10": 0.0,
+    "s10": 27.8,
+    "dead10": 27.8,
+    "p20": 22.2,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 24.3,
+    "f60": 75.7,
+    "fund_paid_3m": 59,
+    "fund_lost_3m": 93.1,
+    "fund_paid_share_3m": 7.7,
+    "first_pay_med_sessions": 16.0,
+    "n": 770,
+    "tpw": 3.59,
+    "net": -10687,
+    "per_month": -209,
+    "pf": 0.88,
+    "dd": -18593,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      382,
+      -7046
+     ],
+     "MD": [
+      215,
+      428
+     ],
+     "SR": [
+      173,
+      -4068
+     ]
+    }
+   }
+  },
+  "E1 partial 1/2 at +2R + runner": {
+   "Jan-Jun 2026": {
+    "p10": 43.7,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 64.2,
+    "f20": 0.0,
+    "pass_med": 8.0,
+    "p60": 82.0,
+    "f60": 10.9,
+    "fund_paid_3m": 1523,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 100.0,
+    "first_pay_med_sessions": 22.0,
+    "n": 74,
+    "tpw": 2.89,
+    "net": 7438,
+    "per_month": 1220,
+    "pf": 2.08,
+    "dd": -1099,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      41,
+      4189
+     ],
+     "MD": [
+      16,
+      1360
+     ],
+     "SR": [
+      17,
+      1889
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 35.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 61.8,
+    "f20": 0.0,
+    "pass_med": 9.0,
+    "p60": 61.2,
+    "f60": 30.6,
+    "fund_paid_3m": 220,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 39.1,
+    "first_pay_med_sessions": 17.0,
+    "n": 48,
+    "tpw": 2.22,
+    "net": 4602,
+    "per_month": 895,
+    "pf": 2.1,
+    "dd": -912,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      1600
+     ],
+     "MD": [
+      13,
+      1398
+     ],
+     "SR": [
+      12,
+      1605
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 11.4,
+    "f10": 0.0,
+    "s10": 24.5,
+    "dead10": 24.5,
+    "p20": 15.9,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 17.0,
+    "f60": 81.8,
+    "fund_paid_3m": 27,
+    "fund_lost_3m": 94.3,
+    "fund_paid_share_3m": 4.9,
+    "first_pay_med_sessions": 14.0,
+    "n": 760,
+    "tpw": 3.54,
+    "net": -19104,
+    "per_month": -374,
+    "pf": 0.78,
+    "dd": -21283,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      378,
+      -12945
+     ],
+     "MD": [
+      209,
+      -756
+     ],
+     "SR": [
+      173,
+      -5403
+     ]
+    }
+   }
+  },
+  "E2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "p10": 55.5,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 65.1,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 88.3,
+    "f60": 6.2,
+    "fund_paid_3m": 1303,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 25.5,
+    "n": 74,
+    "tpw": 2.89,
+    "net": 5127,
+    "per_month": 841,
+    "pf": 1.84,
+    "dd": -1192,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      40,
+      -549
+     ],
+     "MD": [
+      20,
+      3515
+     ],
+     "SR": [
+      14,
+      2161
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 33.3,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 55.1,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 61.2,
+    "f60": 14.3,
+    "fund_paid_3m": 209,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 26.1,
+    "first_pay_med_sessions": 17.5,
+    "n": 60,
+    "tpw": 2.78,
+    "net": 4139,
+    "per_month": 805,
+    "pf": 1.79,
+    "dd": -908,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      28,
+      2447
+     ],
+     "MD": [
+      16,
+      1211
+     ],
+     "SR": [
+      16,
+      481
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 14.9,
+    "f10": 0.0,
+    "s10": 27.2,
+    "dead10": 27.2,
+    "p20": 19.4,
+    "f20": 0.0,
+    "pass_med": 4.0,
+    "p60": 20.4,
+    "f60": 79.5,
+    "fund_paid_3m": 63,
+    "fund_lost_3m": 95.2,
+    "fund_paid_share_3m": 8.2,
+    "first_pay_med_sessions": 19.0,
+    "n": 763,
+    "tpw": 3.56,
+    "net": -19183,
+    "per_month": -376,
+    "pf": 0.77,
+    "dd": -22984,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      375,
+      -11669
+     ],
+     "MD": [
+      206,
+      -5725
+     ],
+     "SR": [
+      182,
+      -1789
+     ]
+    }
+   }
+  },
+  "E3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "p10": 54.6,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 70.6,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 84.4,
+    "f60": 15.6,
+    "fund_paid_3m": 1406,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 23.0,
+    "n": 74,
+    "tpw": 2.89,
+    "net": 7177,
+    "per_month": 1177,
+    "pf": 2.01,
+    "dd": -1340,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      42,
+      662
+     ],
+     "MD": [
+      19,
+      3822
+     ],
+     "SR": [
+      13,
+      2693
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 39.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 59.6,
+    "f20": 0.0,
+    "pass_med": 6.5,
+    "p60": 65.3,
+    "f60": 14.3,
+    "fund_paid_3m": 368,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 26.1,
+    "first_pay_med_sessions": 17.5,
+    "n": 47,
+    "tpw": 2.18,
+    "net": 5167,
+    "per_month": 1005,
+    "pf": 2.18,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2669
+     ],
+     "MD": [
+      12,
+      1040
+     ],
+     "SR": [
+      12,
+      1458
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 16.9,
+    "f10": 0.0,
+    "s10": 28.0,
+    "dead10": 28.0,
+    "p20": 21.6,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 22.0,
+    "f60": 78.0,
+    "fund_paid_3m": 53,
+    "fund_lost_3m": 94.9,
+    "fund_paid_share_3m": 7.1,
+    "first_pay_med_sessions": 17.5,
+    "n": 751,
+    "tpw": 3.5,
+    "net": -15620,
+    "per_month": -306,
+    "pf": 0.83,
+    "dd": -20339,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      372,
+      -6292
+     ],
+     "MD": [
+      207,
+      -993
+     ],
+     "SR": [
+      172,
+      -8334
+     ]
+    }
+   }
+  },
+  "E4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "p10": 60.5,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 77.1,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 87.5,
+    "f60": 7.0,
+    "fund_paid_3m": 1768,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 100.0,
+    "first_pay_med_sessions": 20.0,
+    "n": 95,
+    "tpw": 3.71,
+    "net": 13462,
+    "per_month": 2209,
+    "pf": 2.4,
+    "dd": -1099,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      48,
+      3525
+     ],
+     "MD": [
+      25,
+      5298
+     ],
+     "SR": [
+      22,
+      4639
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 43.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 83.7,
+    "f60": 10.2,
+    "fund_paid_3m": 942,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 97.8,
+    "first_pay_med_sessions": 46.0,
+    "n": 47,
+    "tpw": 2.18,
+    "net": 6840,
+    "per_month": 1330,
+    "pf": 2.57,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      4342
+     ],
+     "MD": [
+      12,
+      1040
+     ],
+     "SR": [
+      12,
+      1458
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 16.6,
+    "f10": 0.0,
+    "s10": 26.5,
+    "dead10": 26.5,
+    "p20": 20.5,
+    "f20": 0.0,
+    "pass_med": 4.0,
+    "p60": 21.5,
+    "f60": 78.5,
+    "fund_paid_3m": 50,
+    "fund_lost_3m": 96.8,
+    "fund_paid_share_3m": 6.6,
+    "first_pay_med_sessions": 15.0,
+    "n": 753,
+    "tpw": 3.51,
+    "net": -16511,
+    "per_month": -323,
+    "pf": 0.82,
+    "dd": -19499,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      379,
+      -15033
+     ],
+     "MD": [
+      208,
+      -2665
+     ],
+     "SR": [
+      166,
+      1188
+     ]
+    }
+   }
+  },
+  "E5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "p10": 58.8,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 71.6,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 85.9,
+    "f60": 11.7,
+    "fund_paid_3m": 1531,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 22.0,
+    "n": 92,
+    "tpw": 3.59,
+    "net": 12857,
+    "per_month": 2109,
+    "pf": 2.37,
+    "dd": -1377,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      47,
+      2293
+     ],
+     "MD": [
+      24,
+      5178
+     ],
+     "SR": [
+      21,
+      5386
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 41.4,
+    "f10": 0.0,
+    "s10": 2.0,
+    "dead10": 2.0,
+    "p20": 64.0,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 71.4,
+    "f60": 10.2,
+    "fund_paid_3m": 699,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 93.5,
+    "first_pay_med_sessions": 44.0,
+    "n": 48,
+    "tpw": 2.22,
+    "net": 6223,
+    "per_month": 1210,
+    "pf": 2.47,
+    "dd": -908,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      3247
+     ],
+     "MD": [
+      12,
+      1727
+     ],
+     "SR": [
+      13,
+      1250
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 15.1,
+    "f10": 0.0,
+    "s10": 28.4,
+    "dead10": 28.4,
+    "p20": 18.7,
+    "f20": 0.0,
+    "pass_med": 4.0,
+    "p60": 19.7,
+    "f60": 79.8,
+    "fund_paid_3m": 25,
+    "fund_lost_3m": 95.3,
+    "fund_paid_share_3m": 3.5,
+    "first_pay_med_sessions": 12.0,
+    "n": 770,
+    "tpw": 3.59,
+    "net": -23797,
+    "per_month": -466,
+    "pf": 0.75,
+    "dd": -24910,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      378,
+      -16664
+     ],
+     "MD": [
+      214,
+      -2751
+     ],
+     "SR": [
+      178,
+      -4382
+     ]
+    }
+   }
+  },
+  "E6 giveback guard +4R -> +1.5R": {
+   "Jan-Jun 2026": {
+    "p10": 50.4,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 62.4,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 82.0,
+    "f60": 18.0,
+    "fund_paid_3m": 1428,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 24.5,
+    "n": 82,
+    "tpw": 3.2,
+    "net": 12451,
+    "per_month": 2043,
+    "pf": 2.57,
+    "dd": -1252,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      42,
+      2482
+     ],
+     "MD": [
+      22,
+      6189
+     ],
+     "SR": [
+      18,
+      3780
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 40.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 65.3,
+    "f60": 24.5,
+    "fund_paid_3m": 659,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 65.2,
+    "first_pay_med_sessions": 47.0,
+    "n": 47,
+    "tpw": 2.18,
+    "net": 5306,
+    "per_month": 1032,
+    "pf": 2.21,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2808
+     ],
+     "MD": [
+      12,
+      1040
+     ],
+     "SR": [
+      12,
+      1458
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 16.3,
+    "f10": 0.0,
+    "s10": 25.8,
+    "dead10": 25.8,
+    "p20": 21.2,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 21.8,
+    "f60": 77.9,
+    "fund_paid_3m": 57,
+    "fund_lost_3m": 95.6,
+    "fund_paid_share_3m": 7.5,
+    "first_pay_med_sessions": 17.0,
+    "n": 767,
+    "tpw": 3.58,
+    "net": -15311,
+    "per_month": -300,
+    "pf": 0.83,
+    "dd": -18875,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      388,
+      -6820
+     ],
+     "MD": [
+      207,
+      -1625
+     ],
+     "SR": [
+      172,
+      -6866
+     ]
+    }
+   }
+  },
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": {
+   "Jan-Jun 2026": {
+    "p10": 46.2,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 62.4,
+    "f20": 0.0,
+    "pass_med": 5.5,
+    "p60": 82.8,
+    "f60": 13.3,
+    "fund_paid_3m": 1682,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "n": 77,
+    "tpw": 3.01,
+    "net": 6500,
+    "per_month": 1066,
+    "pf": 1.83,
+    "dd": -1272,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      41,
+      -196
+     ],
+     "MD": [
+      21,
+      4076
+     ],
+     "SR": [
+      15,
+      2620
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 33.3,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 9.0,
+    "p60": 69.4,
+    "f60": 10.2,
+    "fund_paid_3m": 287,
+    "fund_lost_3m": 34.8,
+    "fund_paid_share_3m": 30.4,
+    "first_pay_med_sessions": 21.5,
+    "n": 48,
+    "tpw": 2.22,
+    "net": 4635,
+    "per_month": 901,
+    "pf": 2.08,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      3001
+     ],
+     "MD": [
+      12,
+      1398
+     ],
+     "SR": [
+      13,
+      236
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 16.1,
+    "f10": 0.0,
+    "s10": 27.9,
+    "dead10": 27.9,
+    "p20": 20.4,
+    "f20": 0.0,
+    "pass_med": 4.0,
+    "p60": 22.0,
+    "f60": 78.0,
+    "fund_paid_3m": 86,
+    "fund_lost_3m": 92.0,
+    "fund_paid_share_3m": 11.3,
+    "first_pay_med_sessions": 16.0,
+    "n": 756,
+    "tpw": 3.53,
+    "net": -8133,
+    "per_month": -159,
+    "pf": 0.91,
+    "dd": -12555,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      379,
+      -8079
+     ],
+     "MD": [
+      210,
+      3768
+     ],
+     "SR": [
+      167,
+      -3822
+     ]
+    }
+   }
+  },
+  "S2 time stop 60 min if never +1R": {
+   "Jan-Jun 2026": {
+    "p10": 56.3,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 73.4,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 82.8,
+    "f60": 15.6,
+    "fund_paid_3m": 1757,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "n": 85,
+    "tpw": 3.32,
+    "net": 8206,
+    "per_month": 1346,
+    "pf": 2.0,
+    "dd": -1252,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      46,
+      1398
+     ],
+     "MD": [
+      21,
+      4095
+     ],
+     "SR": [
+      18,
+      2714
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 40.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 6.5,
+    "p60": 65.3,
+    "f60": 14.3,
+    "fund_paid_3m": 473,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 39.1,
+    "first_pay_med_sessions": 20.5,
+    "n": 47,
+    "tpw": 2.18,
+    "net": 5167,
+    "per_month": 1005,
+    "pf": 2.18,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2669
+     ],
+     "MD": [
+      12,
+      1040
+     ],
+     "SR": [
+      12,
+      1458
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 17.1,
+    "f10": 0.0,
+    "s10": 27.0,
+    "dead10": 27.0,
+    "p20": 22.3,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 23.0,
+    "f60": 77.0,
+    "fund_paid_3m": 62,
+    "fund_lost_3m": 92.4,
+    "fund_paid_share_3m": 8.1,
+    "first_pay_med_sessions": 16.0,
+    "n": 757,
+    "tpw": 3.53,
+    "net": -14269,
+    "per_month": -280,
+    "pf": 0.84,
+    "dd": -19219,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      377,
+      -6049
+     ],
+     "MD": [
+      212,
+      -4030
+     ],
+     "SR": [
+      168,
+      -4190
+     ]
+    }
+   }
+  },
+  "S3 target prior-day H/L": {
+   "Jan-Jun 2026": {
+    "p10": 51.3,
+    "f10": 0.0,
+    "s10": 4.2,
+    "dead10": 4.2,
+    "p20": 66.1,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 82.8,
+    "f60": 16.4,
+    "fund_paid_3m": 1286,
+    "fund_lost_3m": 16.4,
+    "fund_paid_share_3m": 84.4,
+    "first_pay_med_sessions": 17.0,
+    "n": 67,
+    "tpw": 2.62,
+    "net": 9440,
+    "per_month": 1549,
+    "pf": 2.39,
+    "dd": -1119,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      36,
+      5410
+     ],
+     "MD": [
+      16,
+      1846
+     ],
+     "SR": [
+      15,
+      2184
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 33.3,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 52.8,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 69.4,
+    "f60": 12.2,
+    "fund_paid_3m": 191,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 23.9,
+    "first_pay_med_sessions": 23.0,
+    "n": 49,
+    "tpw": 2.27,
+    "net": 3885,
+    "per_month": 755,
+    "pf": 1.76,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2928
+     ],
+     "MD": [
+      14,
+      513
+     ],
+     "SR": [
+      12,
+      444
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 18.8,
+    "f10": 0.0,
+    "s10": 30.5,
+    "dead10": 30.5,
+    "p20": 24.1,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 25.6,
+    "f60": 74.4,
+    "fund_paid_3m": 108,
+    "fund_lost_3m": 92.3,
+    "fund_paid_share_3m": 14.3,
+    "first_pay_med_sessions": 18.0,
+    "n": 742,
+    "tpw": 3.46,
+    "net": -11309,
+    "per_month": -222,
+    "pf": 0.87,
+    "dd": -18496,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      371,
+      -8758
+     ],
+     "MD": [
+      207,
+      465
+     ],
+     "SR": [
+      164,
+      -3017
+     ]
+    }
+   }
+  },
+  "S4 target opposite session pool": {
+   "Jan-Jun 2026": {
+    "p10": 51.3,
+    "f10": 0.0,
+    "s10": 4.2,
+    "dead10": 4.2,
+    "p20": 70.6,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 83.6,
+    "f60": 13.3,
+    "fund_paid_3m": 1325,
+    "fund_lost_3m": 19.5,
+    "fund_paid_share_3m": 85.2,
+    "first_pay_med_sessions": 18.0,
+    "n": 85,
+    "tpw": 3.32,
+    "net": 10281,
+    "per_month": 1687,
+    "pf": 2.15,
+    "dd": -1581,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      46,
+      1985
+     ],
+     "MD": [
+      21,
+      5038
+     ],
+     "SR": [
+      18,
+      3257
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 31.3,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 46.1,
+    "f20": 0.0,
+    "pass_med": 5.5,
+    "p60": 55.1,
+    "f60": 20.4,
+    "fund_paid_3m": 191,
+    "fund_lost_3m": 30.4,
+    "fund_paid_share_3m": 23.9,
+    "first_pay_med_sessions": 22.0,
+    "n": 48,
+    "tpw": 2.22,
+    "net": 3068,
+    "per_month": 597,
+    "pf": 1.62,
+    "dd": -1470,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      2449
+     ],
+     "MD": [
+      12,
+      1030
+     ],
+     "SR": [
+      13,
+      -410
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 18.5,
+    "f10": 0.0,
+    "s10": 29.7,
+    "dead10": 29.7,
+    "p20": 23.8,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 24.6,
+    "f60": 75.4,
+    "fund_paid_3m": 111,
+    "fund_lost_3m": 92.8,
+    "fund_paid_share_3m": 14.3,
+    "first_pay_med_sessions": 20.0,
+    "n": 761,
+    "tpw": 3.55,
+    "net": -13409,
+    "per_month": -263,
+    "pf": 0.85,
+    "dd": -19315,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      382,
+      -7805
+     ],
+     "MD": [
+      209,
+      -3639
+     ],
+     "SR": [
+      170,
+      -1966
+     ]
+    }
+   }
+  },
+  "S5 target 0.3 x daily ATR": {
+   "Jan-Jun 2026": {
+    "p10": 47.9,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 70.6,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 86.7,
+    "f60": 11.7,
+    "fund_paid_3m": 1636,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 100.0,
+    "first_pay_med_sessions": 23.0,
+    "n": 79,
+    "tpw": 3.09,
+    "net": 8609,
+    "per_month": 1412,
+    "pf": 2.03,
+    "dd": -1350,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      43,
+      887
+     ],
+     "MD": [
+      20,
+      5030
+     ],
+     "SR": [
+      16,
+      2693
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 37.4,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 59.6,
+    "f20": 0.0,
+    "pass_med": 7.0,
+    "p60": 65.3,
+    "f60": 14.3,
+    "fund_paid_3m": 500,
+    "fund_lost_3m": 0.0,
+    "fund_paid_share_3m": 39.1,
+    "first_pay_med_sessions": 19.5,
+    "n": 56,
+    "tpw": 2.59,
+    "net": 5016,
+    "per_month": 975,
+    "pf": 1.9,
+    "dd": -1092,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      26,
+      3560
+     ],
+     "MD": [
+      16,
+      415
+     ],
+     "SR": [
+      14,
+      1041
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 17.4,
+    "f10": 0.0,
+    "s10": 28.0,
+    "dead10": 28.0,
+    "p20": 22.0,
+    "f20": 0.0,
+    "pass_med": 5.0,
+    "p60": 23.2,
+    "f60": 76.8,
+    "fund_paid_3m": 87,
+    "fund_lost_3m": 93.2,
+    "fund_paid_share_3m": 11.9,
+    "first_pay_med_sessions": 18.0,
+    "n": 756,
+    "tpw": 3.53,
+    "net": -14569,
+    "per_month": -285,
+    "pf": 0.84,
+    "dd": -18190,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      372,
+      -9452
+     ],
+     "MD": [
+      211,
+      -317
+     ],
+     "SR": [
+      173,
+      -4801
+     ]
+    }
+   }
+  },
+  "S6 = S1 + giveback guard": {
+   "Jan-Jun 2026": {
+    "p10": 46.2,
+    "f10": 0.0,
+    "s10": 3.4,
+    "dead10": 3.4,
+    "p20": 65.1,
+    "f20": 0.0,
+    "pass_med": 6.0,
+    "p60": 82.8,
+    "f60": 13.3,
+    "fund_paid_3m": 1685,
+    "fund_lost_3m": 3.1,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "n": 77,
+    "tpw": 3.01,
+    "net": 6500,
+    "per_month": 1066,
+    "pf": 1.83,
+    "dd": -1272,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      41,
+      -196
+     ],
+     "MD": [
+      21,
+      4076
+     ],
+     "SR": [
+      15,
+      2620
+     ]
+    }
+   },
+   "Jul-Nov 2026": {
+    "p10": 33.3,
+    "f10": 0.0,
+    "s10": 0.0,
+    "dead10": 0.0,
+    "p20": 60.7,
+    "f20": 0.0,
+    "pass_med": 9.0,
+    "p60": 69.4,
+    "f60": 10.2,
+    "fund_paid_3m": 287,
+    "fund_lost_3m": 34.8,
+    "fund_paid_share_3m": 30.4,
+    "first_pay_med_sessions": 21.5,
+    "n": 48,
+    "tpw": 2.22,
+    "net": 4635,
+    "per_month": 901,
+    "pf": 2.08,
+    "dd": -905,
+    "med_qty": 2.0,
+    "by_src": {
+     "EMA": [
+      23,
+      3001
+     ],
+     "MD": [
+      12,
+      1398
+     ],
+     "SR": [
+      13,
+      236
+     ]
+    }
+   },
+   "2021-25": {
+    "p10": 15.9,
+    "f10": 0.0,
+    "s10": 27.9,
+    "dead10": 27.9,
+    "p20": 20.3,
+    "f20": 0.0,
+    "pass_med": 4.0,
+    "p60": 21.9,
+    "f60": 78.1,
+    "fund_paid_3m": 74,
+    "fund_lost_3m": 92.2,
+    "fund_paid_share_3m": 9.7,
+    "first_pay_med_sessions": 17.0,
+    "n": 763,
+    "tpw": 3.56,
+    "net": -11691,
+    "per_month": -229,
+    "pf": 0.87,
+    "dd": -16113,
+    "med_qty": 3.0,
+    "by_src": {
+     "EMA": [
+      383,
+      -7502
+     ],
+     "MD": [
+      215,
+      578
+     ],
+     "SR": [
+      165,
+      -4767
+     ]
+    }
+   }
+  }
+ },
+ "verdict": {
+  "E1 partial 1/2 at +2R + runner": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $9,372 vs $15,276",
+    "stress Jan-Jun 2026 $8,872 vs $14,776",
+    "Jul-Nov 2026 $9,182 vs $12,024",
+    "stress Jul-Nov 2026 $8,922 vs $11,764",
+    "2021-25 $-71,484 vs $-56,439",
+    "stress 2021-25 $-78,595 vs $-63,550",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 43.7 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 35.4 vs 40.4"
+   ]
+  },
+  "E2 time stop 60 min if never +1R": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $4,689 vs $15,276",
+    "stress Jan-Jun 2026 $4,189 vs $14,776",
+    "Jul-Nov 2026 $7,629 vs $12,024",
+    "stress Jul-Nov 2026 $7,369 vs $11,764",
+    "2021-25 $-74,356 vs $-56,439",
+    "stress 2021-25 $-81,467 vs $-63,550",
+    "Holm p 1.0",
+    "25K 2-week pass Jul-Nov 2026 33.3 vs 40.4"
+   ]
+  },
+  "E3 target prior-day H/L": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $13,462 vs $15,276",
+    "stress Jan-Jun 2026 $12,962 vs $14,776",
+    "Jul-Nov 2026 $10,127 vs $12,024",
+    "stress Jul-Nov 2026 $9,867 vs $11,764",
+    "2021-25 $-60,957 vs $-56,439",
+    "stress 2021-25 $-68,068 vs $-63,550",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 54.6 vs 57.1"
+   ]
+  },
+  "E4 target opposite session pool": {
+   "pass": false,
+   "why": [
+    "Jul-Nov 2026 $11,601 vs $12,024",
+    "stress Jul-Nov 2026 $11,341 vs $11,764",
+    "Holm p 1.0"
+   ]
+  },
+  "E5 target 0.3 x daily ATR": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $11,520 vs $15,276",
+    "stress Jan-Jun 2026 $11,020 vs $14,776",
+    "2021-25 $-78,858 vs $-56,439",
+    "stress 2021-25 $-85,969 vs $-63,550",
+    "Holm p 1.0"
+   ]
+  },
+  "E6 giveback guard +4R -> +1.5R": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $11,545 vs $15,276",
+    "stress Jan-Jun 2026 $11,045 vs $14,776",
+    "Jul-Nov 2026 $10,290 vs $12,024",
+    "stress Jul-Nov 2026 $10,030 vs $11,764",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 50.4 vs 57.1"
+   ]
+  },
+  "S1 partial 1/2 at +2R + runner (VIX band, BE)": {
+   "pass": false,
+   "why": [
+    "Jul-Nov 2026 $1,740 vs $2,723",
+    "stress Jul-Nov 2026 $1,646 vs $2,629",
+    "2021-25 $-13,314 vs $-11,531",
+    "stress 2021-25 $-15,829 vs $-14,046",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 46.2 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 33.3 vs 40.4"
+   ]
+  },
+  "S2 time stop 60 min if never +1R": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $10,865 vs $11,312",
+    "stress Jan-Jun 2026 $10,734 vs $11,181",
+    "Jul-Nov 2026 $2,723 vs $2,723",
+    "stress Jul-Nov 2026 $2,629 vs $2,629",
+    "Holm p 1.0"
+   ]
+  },
+  "S3 target prior-day H/L": {
+   "pass": false,
+   "why": [
+    "Jul-Nov 2026 $530 vs $2,723",
+    "stress Jul-Nov 2026 $436 vs $2,629",
+    "2021-25 $-17,159 vs $-11,531",
+    "stress 2021-25 $-19,674 vs $-14,046",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 51.3 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 33.3 vs 40.4",
+    "25K 2-week fail+stuck 2021-25 30.5 vs 27.8"
+   ]
+  },
+  "S4 target opposite session pool": {
+   "pass": false,
+   "why": [
+    "Jul-Nov 2026 $1,373 vs $2,723",
+    "stress Jul-Nov 2026 $1,279 vs $2,629",
+    "2021-25 $-14,004 vs $-11,531",
+    "stress 2021-25 $-16,518 vs $-14,046",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 51.3 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 31.3 vs 40.4"
+   ]
+  },
+  "S5 target 0.3 x daily ATR": {
+   "pass": false,
+   "why": [
+    "Jan-Jun 2026 $9,477 vs $11,312",
+    "stress Jan-Jun 2026 $9,346 vs $11,181",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 47.9 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 37.4 vs 40.4"
+   ]
+  },
+  "S6 = S1 + giveback guard": {
+   "pass": false,
+   "why": [
+    "Jul-Nov 2026 $1,740 vs $2,723",
+    "stress Jul-Nov 2026 $1,646 vs $2,629",
+    "2021-25 $-17,410 vs $-11,531",
+    "stress 2021-25 $-19,925 vs $-14,046",
+    "Holm p 1.0",
+    "25K 2-week pass Jan-Jun 2026 46.2 vs 57.1",
+    "25K 2-week pass Jul-Nov 2026 33.3 vs 40.4"
+   ]
+  }
+ }
+}

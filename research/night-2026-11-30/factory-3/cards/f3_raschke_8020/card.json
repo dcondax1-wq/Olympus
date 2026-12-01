@@ -1,0 +1,235 @@
+{
+ "name": "f3_raschke_8020",
+ "spec": "../night-research/factory-3/specs/f3_raschke_8020.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 250,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "tgt": "mid"
+   },
+   {
+    "tgt": "2R"
+   }
+  ],
+  "expect_trades_week": 0.4,
+  "other_symbols": [],
+  "name": "f3_raschke_8020",
+  "hypothesis": "After an 80-20 one-way RTH day, a next-morning push beyond that day's extreme that fails back inside the range is exhaustion; fading it to the prior midpoint pays.",
+  "new_angle": "PDH/PDL sweeps and Turtle Soup were rejected unconditioned; this only trades the failed extension the day AFTER an 80-20 trend day (Raschke & Connors, Street Smarts)."
+ },
+ "design_hash": "aabc05ce8d61",
+ "run_at": "2026-11-30T22:44:55-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "tgt": "mid"
+   },
+   "pick_net": -1090.5,
+   "pick_pf": 0.05,
+   "pick_trades": 7,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "tgt": "2R"
+   },
+   "pick_net": -404.5,
+   "pick_pf": 0.56,
+   "pick_trades": 7,
+   "lookahead": 0
+  }
+ ],
+ "picked": 1,
+ "params": {
+  "tgt": "2R"
+ },
+ "counts": {
+  "signals": 116,
+  "invalid": 0,
+  "too_wide": 25,
+  "no_fill": 0,
+  "busy": 0,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 7,
+   "per_week": 0.27,
+   "win_pct": 28.6,
+   "pf": 0.56,
+   "net": -404.5,
+   "per_month": -66.36,
+   "max_dd": -542.2,
+   "avg_trade": -57.79,
+   "sharpe": -0.93,
+   "targets": 1,
+   "stops": 5
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 2,
+   "per_week": 0.09,
+   "win_pct": 0.0,
+   "pf": 0.0,
+   "net": -286.8,
+   "per_month": -55.77,
+   "max_dd": -286.8,
+   "avg_trade": -143.4,
+   "sharpe": -2.18,
+   "targets": 0,
+   "stops": 2
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 82,
+   "per_week": 0.38,
+   "win_pct": 37.8,
+   "pf": 0.87,
+   "net": -1209.0,
+   "per_month": -23.36,
+   "max_dd": -2265.0,
+   "avg_trade": -14.74,
+   "sharpe": -0.26,
+   "targets": 19,
+   "stops": 47
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 0.0,
+    "fail_pct": 12.2,
+    "open_pct": 87.8,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 3.0,
+    "fail_pct": 67.1,
+    "open_pct": 29.9,
+    "median_sessions_to_pass": 118.0,
+    "cost_per_pass": 2075.18
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.6527,
+  "n": 84,
+  "real": -1495.8,
+  "placebo_median": -549.55
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": -0.052,
+    "corr_ATLAS": 0.011,
+    "corr_BLITZ": -0.005,
+    "corr_LIT_ATLAS": -0.024,
+    "sharpe_base": 5.75,
+    "sharpe_with": 5.67,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 23.11,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": null,
+    "corr_ATLAS": null,
+    "corr_BLITZ": null,
+    "corr_LIT_ATLAS": null,
+    "sharpe_base": 5.42,
+    "sharpe_with": 5.42,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 11.29,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": -0.067,
+    "corr_ATLAS": -0.013,
+    "corr_BLITZ": 0.054,
+    "corr_LIT_ATLAS": -0.04,
+    "sharpe_base": 0.34,
+    "sharpe_with": 0.3,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 0.57,
+    "adds": false
+   }
+  },
+  "adds": false
+ },
+ "seconds": 1.2,
+ "verdict": "NO",
+ "why": [
+  "PICK Jan-Jun not good enough (net $-404, PF 0.56)",
+  "CHECK Jul-Nov fails (net $-287, PF 0.0)",
+  "2021-25 fails (net $-1,209, PF 0.87)",
+  "0.09 trades/week on CHECK (want 1.5-5, owner 2-4)",
+  "placebo p 1.0 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 1.0
+}

@@ -1,0 +1,234 @@
+{
+ "name": "f3_valentini_trend",
+ "spec": "../night-research/factory-3/specs/f3_valentini_trend.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 250,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "vol_gate": true
+   },
+   {
+    "vol_gate": false
+   }
+  ],
+  "expect_trades_week": 1.25,
+  "other_symbols": [],
+  "name": "f3_valentini_trend",
+  "hypothesis": "Once NQ is accepted outside the prior day's 70% value area (2 closes, volume on the break), the first shallow pullback that holds outside value continues toward the prior day's extreme (auction out of balance).",
+  "new_angle": "Value-area RE-ENTRY / 80% rule / VAH-VAL fades were rejected (the fade back into value); this is the opposite, continuation after acceptance OUT of value with a pullback entry (Fabio Valentini trend model)."
+ },
+ "design_hash": "0b2daeeb2eea",
+ "run_at": "2026-11-30T22:44:57-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "vol_gate": true
+   },
+   "pick_net": -1050.8,
+   "pick_pf": 0.91,
+   "pick_trades": 72,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "vol_gate": false
+   },
+   "pick_net": 258.6,
+   "pick_pf": 1.02,
+   "pick_trades": 75,
+   "lookahead": 0
+  }
+ ],
+ "picked": 1,
+ "params": {
+  "vol_gate": false
+ },
+ "counts": {
+  "signals": 809,
+  "invalid": 1,
+  "too_wide": 5,
+  "no_fill": 0,
+  "busy": 0,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 75,
+   "per_week": 2.93,
+   "win_pct": 26.7,
+   "pf": 1.02,
+   "net": 258.6,
+   "per_month": 42.43,
+   "max_dd": -4645.9,
+   "avg_trade": 3.45,
+   "sharpe": 0.1,
+   "targets": 20,
+   "stops": 54
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 66,
+   "per_week": 3.06,
+   "win_pct": 27.3,
+   "pf": 0.95,
+   "net": -565.5,
+   "per_month": -109.96,
+   "max_dd": -4253.5,
+   "avg_trade": -8.57,
+   "sharpe": -0.27,
+   "targets": 18,
+   "stops": 47
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 662,
+   "per_week": 3.05,
+   "win_pct": 20.2,
+   "pf": 0.47,
+   "net": -63954.5,
+   "per_month": -1235.55,
+   "max_dd": -63954.5,
+   "avg_trade": -96.61,
+   "sharpe": -4.2,
+   "targets": 126,
+   "stops": 527
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 10.2,
+    "fail_pct": 50.8,
+    "open_pct": 39.1,
+    "median_sessions_to_pass": 17.0,
+    "cost_per_pass": 903.88
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 13.3,
+    "fail_pct": 85.2,
+    "open_pct": 1.6,
+    "median_sessions_to_pass": 6.0,
+    "cost_per_pass": 474.35
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 10.2,
+    "fail_pct": 45.4,
+    "open_pct": 44.4,
+    "median_sessions_to_pass": 33.0,
+    "cost_per_pass": 901.31
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 9.3,
+    "fail_pct": 81.5,
+    "open_pct": 9.3,
+    "median_sessions_to_pass": 5.0,
+    "cost_per_pass": 680.4
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 0.0,
+    "fail_pct": 98.8,
+    "open_pct": 1.2,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 0.5,
+    "fail_pct": 99.1,
+    "open_pct": 0.5,
+    "median_sessions_to_pass": 10.0,
+    "cost_per_pass": 13696.2
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.9581,
+  "n": 728,
+  "real": -64520.0,
+  "placebo_median": -53175.75
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": -0.066,
+    "corr_ATLAS": 0.113,
+    "corr_BLITZ": 0.178,
+    "corr_LIT_ATLAS": 0.037,
+    "sharpe_base": 5.75,
+    "sharpe_with": 5.16,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 15.34,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": -0.015,
+    "corr_ATLAS": 0.178,
+    "corr_BLITZ": 0.183,
+    "corr_LIT_ATLAS": 0.104,
+    "sharpe_base": 5.42,
+    "sharpe_with": 3.68,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 5.42,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": -0.037,
+    "corr_ATLAS": -0.028,
+    "corr_BLITZ": -0.017,
+    "corr_LIT_ATLAS": -0.04,
+    "sharpe_base": 0.34,
+    "sharpe_with": -1.45,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": -0.91,
+    "adds": false
+   }
+  },
+  "adds": false
+ },
+ "seconds": 0.3,
+ "verdict": "NO",
+ "why": [
+  "PICK Jan-Jun not good enough (net $259, PF 1.02)",
+  "CHECK Jul-Nov fails (net $-566, PF 0.95)",
+  "2021-25 fails (net $-63,954, PF 0.47)",
+  "placebo p 1.0 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 1.0
+}
