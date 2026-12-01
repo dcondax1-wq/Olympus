@@ -1,0 +1,1227 @@
+{
+ "sessions_last": "2026-11-27",
+ "books_end": {
+  "LIT": "2026-11-16",
+  "ATLAS": "2026-11-20"
+ },
+ "stats": {
+  "sh_asia": {
+   "H1": {
+    "trades": 38,
+    "per_week": 1.48,
+    "win": 71.1,
+    "pf": 2.6,
+    "net": 8139,
+    "per_month": 1335,
+    "max_dd": -1431,
+    "sharpe": 3.1
+   },
+   "H2": {
+    "trades": 43,
+    "per_week": 1.99,
+    "win": 58.1,
+    "pf": 1.3,
+    "net": 2474,
+    "per_month": 481,
+    "max_dd": -2334,
+    "sharpe": 1.03
+   },
+   "2025": {
+    "trades": 104,
+    "per_week": 2.02,
+    "win": 56.7,
+    "pf": 1.51,
+    "net": 10990,
+    "per_month": 895,
+    "max_dd": -5005,
+    "sharpe": 1.72
+   },
+   "2021-24": {
+    "trades": 376,
+    "per_week": 2.3,
+    "win": 54.8,
+    "pf": 1.27,
+    "net": 22705,
+    "per_month": 582,
+    "max_dd": -6360,
+    "sharpe": 1.07
+   },
+   "2021-25": {
+    "trades": 480,
+    "per_week": 2.23,
+    "win": 55.2,
+    "pf": 1.32,
+    "net": 33695,
+    "per_month": 657,
+    "max_dd": -6360,
+    "sharpe": 1.22
+   },
+   "FWD": {
+    "trades": 3,
+    "per_week": 0.5,
+    "win": 66.7,
+    "pf": 0.0,
+    "net": -442,
+    "per_month": -309,
+    "max_dd": -442,
+    "sharpe": -2.94
+   }
+  },
+  "sh_trend": {
+   "H1": {
+    "trades": 35,
+    "per_week": 1.37,
+    "win": 65.7,
+    "pf": 2.18,
+    "net": 6536,
+    "per_month": 1072,
+    "max_dd": -1385,
+    "sharpe": 2.52
+   },
+   "H2": {
+    "trades": 30,
+    "per_week": 1.39,
+    "win": 63.3,
+    "pf": 1.82,
+    "net": 4273,
+    "per_month": 831,
+    "max_dd": -1027,
+    "sharpe": 2.05
+   },
+   "2025": {
+    "trades": 98,
+    "per_week": 1.9,
+    "win": 60.2,
+    "pf": 1.72,
+    "net": 13384,
+    "per_month": 1089,
+    "max_dd": -2342,
+    "sharpe": 2.14
+   },
+   "2021-24": {
+    "trades": 310,
+    "per_week": 1.89,
+    "win": 60.0,
+    "pf": 1.44,
+    "net": 26349,
+    "per_month": 676,
+    "max_dd": -4968,
+    "sharpe": 1.46
+   },
+   "2021-25": {
+    "trades": 408,
+    "per_week": 1.89,
+    "win": 60.0,
+    "pf": 1.51,
+    "net": 39733,
+    "per_month": 775,
+    "max_dd": -4968,
+    "sharpe": 1.64
+   },
+   "FWD": {
+    "trades": 6,
+    "per_week": 1.0,
+    "win": 50.0,
+    "pf": 0.55,
+    "net": -643,
+    "per_month": -450,
+    "max_dd": -998,
+    "sharpe": -1.38
+   }
+  },
+  "both": {
+   "H1": {
+    "trades": 68,
+    "per_week": 2.66,
+    "win": 69.1,
+    "pf": 2.33,
+    "net": 12883,
+    "per_month": 2114,
+    "max_dd": -1886,
+    "sharpe": 3.83
+   },
+   "H2": {
+    "trades": 68,
+    "per_week": 3.15,
+    "win": 60.3,
+    "pf": 1.47,
+    "net": 5856,
+    "per_month": 1139,
+    "max_dd": -1439,
+    "sharpe": 1.95
+   },
+   "2025": {
+    "trades": 184,
+    "per_week": 3.57,
+    "win": 58.2,
+    "pf": 1.66,
+    "net": 24175,
+    "per_month": 1968,
+    "max_dd": -3725,
+    "sharpe": 2.91
+   },
+   "2021-24": {
+    "trades": 638,
+    "per_week": 3.89,
+    "win": 56.6,
+    "pf": 1.3,
+    "net": 40848,
+    "per_month": 1047,
+    "max_dd": -6001,
+    "sharpe": 1.55
+   },
+   "2021-25": {
+    "trades": 822,
+    "per_week": 3.82,
+    "win": 56.9,
+    "pf": 1.38,
+    "net": 65023,
+    "per_month": 1268,
+    "max_dd": -6001,
+    "sharpe": 1.87
+   },
+   "FWD": {
+    "trades": 9,
+    "per_week": 1.5,
+    "win": 55.6,
+    "pf": 0.42,
+    "net": -1084,
+    "per_month": -759,
+    "max_dd": -1439,
+    "sharpe": -2.23
+   }
+  }
+ },
+ "stress": {
+  "sh_asia": {
+   "factory": {
+    "H1": {
+     "trades": 38,
+     "per_week": 1.48,
+     "win": 39.5,
+     "pf": 2.58,
+     "net": 8089,
+     "per_month": 1327,
+     "max_dd": -1437,
+     "sharpe": 3.08
+    },
+    "H2": {
+     "trades": 43,
+     "per_week": 1.99,
+     "win": 27.9,
+     "pf": 1.29,
+     "net": 2406,
+     "per_month": 468,
+     "max_dd": -2369,
+     "sharpe": 1.0
+    },
+    "2021-25": {
+     "trades": 480,
+     "per_week": 2.23,
+     "win": 31.5,
+     "pf": 1.3,
+     "net": 32247,
+     "per_month": 629,
+     "max_dd": -6482,
+     "sharpe": 1.17
+    },
+    "FWD": {
+     "trades": 3,
+     "per_week": 0.5,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -446,
+     "per_month": -313,
+     "max_dd": -446,
+     "sharpe": -2.97
+    }
+   },
+   "plus1": {
+    "H1": {
+     "trades": 38,
+     "per_week": 1.48,
+     "win": 39.5,
+     "pf": 2.54,
+     "net": 7959,
+     "per_month": 1306,
+     "max_dd": -1443,
+     "sharpe": 3.04
+    },
+    "H2": {
+     "trades": 43,
+     "per_week": 1.99,
+     "win": 27.9,
+     "pf": 1.27,
+     "net": 2286,
+     "per_month": 444,
+     "max_dd": -2411,
+     "sharpe": 0.95
+    },
+    "2021-25": {
+     "trades": 480,
+     "per_week": 2.23,
+     "win": 31.5,
+     "pf": 1.27,
+     "net": 29478,
+     "per_month": 575,
+     "max_dd": -6888,
+     "sharpe": 1.07
+    },
+    "FWD": {
+     "trades": 3,
+     "per_week": 0.5,
+     "win": 0.0,
+     "pf": 0.0,
+     "net": -452,
+     "per_month": -316,
+     "max_dd": -452,
+     "sharpe": -2.99
+    }
+   }
+  },
+  "sh_trend": {
+   "factory": {
+    "H1": {
+     "trades": 35,
+     "per_week": 1.37,
+     "win": 40.0,
+     "pf": 2.16,
+     "net": 6481,
+     "per_month": 1063,
+     "max_dd": -1396,
+     "sharpe": 2.5
+    },
+    "H2": {
+     "trades": 30,
+     "per_week": 1.39,
+     "win": 36.7,
+     "pf": 1.8,
+     "net": 4211,
+     "per_month": 819,
+     "max_dd": -1040,
+     "sharpe": 2.01
+    },
+    "2021-25": {
+     "trades": 408,
+     "per_week": 1.89,
+     "win": 32.6,
+     "pf": 1.48,
+     "net": 38136,
+     "per_month": 744,
+     "max_dd": -5132,
+     "sharpe": 1.57
+    },
+    "FWD": {
+     "trades": 6,
+     "per_week": 1.0,
+     "win": 16.7,
+     "pf": 0.55,
+     "net": -658,
+     "per_month": -461,
+     "max_dd": -1010,
+     "sharpe": -1.41
+    }
+   },
+   "plus1": {
+    "H1": {
+     "trades": 35,
+     "per_week": 1.37,
+     "win": 40.0,
+     "pf": 2.12,
+     "net": 6323,
+     "per_month": 1037,
+     "max_dd": -1409,
+     "sharpe": 2.45
+    },
+    "H2": {
+     "trades": 30,
+     "per_week": 1.39,
+     "win": 36.7,
+     "pf": 1.76,
+     "net": 4073,
+     "per_month": 792,
+     "max_dd": -1053,
+     "sharpe": 1.95
+    },
+    "2021-25": {
+     "trades": 408,
+     "per_week": 1.89,
+     "win": 32.6,
+     "pf": 1.43,
+     "net": 35236,
+     "per_month": 687,
+     "max_dd": -5318,
+     "sharpe": 1.45
+    },
+    "FWD": {
+     "trades": 6,
+     "per_week": 1.0,
+     "win": 16.7,
+     "pf": 0.54,
+     "net": -678,
+     "per_month": -475,
+     "max_dd": -1023,
+     "sharpe": -1.45
+    }
+   }
+  }
+ },
+ "fwd_trades": {
+  "sh_asia": [
+   [
+    "2026-10-27",
+    -1,
+    0.0,
+    0
+   ],
+   [
+    "2026-11-13",
+    1,
+    0.0,
+    0
+   ],
+   [
+    "2026-11-24",
+    -1,
+    -1.02,
+    -442
+   ]
+  ],
+  "sh_trend": [
+   [
+    "2026-10-22",
+    -1,
+    -1.03,
+    -442
+   ],
+   [
+    "2026-10-23",
+    -1,
+    1.98,
+    796
+   ],
+   [
+    "2026-10-28",
+    1,
+    -1.06,
+    -509
+   ],
+   [
+    "2026-10-28",
+    1,
+    -1.02,
+    -490
+   ],
+   [
+    "2026-11-02",
+    -1,
+    0.0,
+    1
+   ],
+   [
+    "2026-11-17",
+    -1,
+    0.0,
+    0
+   ]
+  ]
+ },
+ "evals": {
+  "sh_asia": {
+   "H1": {
+    "50K@$500": {
+     "pass": 59.4,
+     "fail": 0.0,
+     "open": 40.6,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 31.5
+    },
+    "25K@$250": {
+     "pass": 59.4,
+     "fail": 0.0,
+     "open": 40.6,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 31.5
+    }
+   },
+   "H2": {
+    "50K@$500": {
+     "pass": 15.7,
+     "fail": 26.9,
+     "open": 57.4,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 20.0
+    },
+    "25K@$250": {
+     "pass": 15.7,
+     "fail": 26.9,
+     "open": 57.4,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 20.0
+    }
+   },
+   "2021-25": {
+    "50K@$500": {
+     "pass": 59.2,
+     "fail": 39.2,
+     "open": 1.6,
+     "pass_2wk": 1.8,
+     "fail_2wk": 3.2,
+     "median_sessions": 37.0
+    },
+    "25K@$250": {
+     "pass": 59.1,
+     "fail": 39.3,
+     "open": 1.6,
+     "pass_2wk": 1.8,
+     "fail_2wk": 3.2,
+     "median_sessions": 37.0
+    }
+   }
+  },
+  "sh_trend": {
+   "H1": {
+    "50K@$500": {
+     "pass": 60.9,
+     "fail": 0.0,
+     "open": 39.1,
+     "pass_2wk": 1.6,
+     "fail_2wk": 0.0,
+     "median_sessions": 30.5
+    },
+    "25K@$250": {
+     "pass": 60.9,
+     "fail": 0.0,
+     "open": 39.1,
+     "pass_2wk": 1.6,
+     "fail_2wk": 0.0,
+     "median_sessions": 30.5
+    }
+   },
+   "H2": {
+    "50K@$500": {
+     "pass": 32.4,
+     "fail": 0.0,
+     "open": 67.6,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 21.0
+    },
+    "25K@$250": {
+     "pass": 32.4,
+     "fail": 0.0,
+     "open": 67.6,
+     "pass_2wk": 0.0,
+     "fail_2wk": 0.0,
+     "median_sessions": 21.0
+    }
+   },
+   "2021-25": {
+    "50K@$500": {
+     "pass": 64.0,
+     "fail": 32.0,
+     "open": 4.0,
+     "pass_2wk": 0.6,
+     "fail_2wk": 0.7,
+     "median_sessions": 43.0
+    },
+    "25K@$250": {
+     "pass": 63.3,
+     "fail": 32.7,
+     "open": 4.0,
+     "pass_2wk": 0.6,
+     "fail_2wk": 0.7,
+     "median_sessions": 42.0
+    }
+   }
+  },
+  "both": {
+   "H1": {
+    "50K@$500": {
+     "pass": 65.6,
+     "fail": 0.0,
+     "open": 34.4,
+     "pass_2wk": 10.2,
+     "fail_2wk": 0.0,
+     "median_sessions": 18.5
+    },
+    "25K@$250": {
+     "pass": 65.6,
+     "fail": 0.0,
+     "open": 34.4,
+     "pass_2wk": 10.2,
+     "fail_2wk": 0.0,
+     "median_sessions": 18.5
+    }
+   },
+   "H2": {
+    "50K@$500": {
+     "pass": 61.1,
+     "fail": 0.0,
+     "open": 38.9,
+     "pass_2wk": 6.5,
+     "fail_2wk": 0.0,
+     "median_sessions": 22.5
+    },
+    "25K@$250": {
+     "pass": 61.1,
+     "fail": 0.0,
+     "open": 38.9,
+     "pass_2wk": 6.5,
+     "fail_2wk": 0.0,
+     "median_sessions": 22.5
+    }
+   },
+   "2021-25": {
+    "50K@$500": {
+     "pass": 57.8,
+     "fail": 40.6,
+     "open": 1.6,
+     "pass_2wk": 6.0,
+     "fail_2wk": 8.6,
+     "median_sessions": 22.0
+    },
+    "25K@$250": {
+     "pass": 56.7,
+     "fail": 41.7,
+     "open": 1.6,
+     "pass_2wk": 6.0,
+     "fail_2wk": 8.6,
+     "median_sessions": 22.0
+    }
+   }
+  }
+ },
+ "corr": {
+  "sh_asia": {
+   "H1": {
+    "LIT": 0.081,
+    "ATLAS": -0.102,
+    "EMA": 0.0,
+    "MACD": -0.091,
+    "S/R": -0.113,
+    "other hunt": -0.027,
+    "hunt days that ATLAS also trades %": 73.7,
+    "hunt days that LIT also trades %": 73.7
+   },
+   "H2": {
+    "LIT": -0.02,
+    "ATLAS": 0.091,
+    "EMA": 0.071,
+    "MACD": 0.016,
+    "S/R": 0.067,
+    "other hunt": 0.016,
+    "hunt days that ATLAS also trades %": 53.5,
+    "hunt days that LIT also trades %": 62.8
+   },
+   "2021-25": {
+    "LIT": -0.009,
+    "ATLAS": -0.026,
+    "EMA": -0.041,
+    "MACD": -0.029,
+    "S/R": 0.056,
+    "other hunt": 0.021,
+    "hunt days that ATLAS also trades %": 71.0,
+    "hunt days that LIT also trades %": 50.8
+   }
+  },
+  "sh_trend": {
+   "H1": {
+    "LIT": 0.058,
+    "ATLAS": 0.081,
+    "EMA": 0.069,
+    "MACD": 0.047,
+    "S/R": -0.014,
+    "other hunt": -0.027,
+    "hunt days that ATLAS also trades %": 74.2,
+    "hunt days that LIT also trades %": 74.2
+   },
+   "H2": {
+    "LIT": -0.066,
+    "ATLAS": -0.034,
+    "EMA": 0.034,
+    "MACD": -0.106,
+    "S/R": -0.081,
+    "other hunt": 0.016,
+    "hunt days that ATLAS also trades %": 56.5,
+    "hunt days that LIT also trades %": 47.8
+   },
+   "2021-25": {
+    "LIT": 0.021,
+    "ATLAS": 0.037,
+    "EMA": 0.052,
+    "MACD": 0.003,
+    "S/R": -0.0,
+    "other hunt": 0.021,
+    "hunt days that ATLAS also trades %": 78.8,
+    "hunt days that LIT also trades %": 48.5
+   }
+  }
+ },
+ "combo": {
+  "ATLAS + none": {
+   "H1": {
+    "trades": 106,
+    "per_week": 4.14,
+    "win": 53.8,
+    "pf": 3.03,
+    "net": 49614,
+    "per_month": 8140,
+    "max_dd": -2556,
+    "sharpe": 5.12,
+    "base_trades_lost": 6,
+    "base_usd_lost": 1861,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 85.9,
+     "fail": 7.0,
+     "open": 7.0,
+     "pass_2wk": 60.2,
+     "fail_2wk": 7.0,
+     "median_sessions": 7.0
+    }
+   },
+   "H2": {
+    "trades": 64,
+    "per_week": 2.99,
+    "win": 51.6,
+    "pf": 2.5,
+    "net": 21582,
+    "per_month": 4236,
+    "max_dd": -2740,
+    "sharpe": 3.69,
+    "base_trades_lost": 7,
+    "base_usd_lost": 239,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 69.2,
+     "fail": 26.2,
+     "open": 4.7,
+     "pass_2wk": 33.6,
+     "fail_2wk": 7.5,
+     "median_sessions": 11.0
+    }
+   },
+   "2021-25": {
+    "trades": 1012,
+    "per_week": 4.7,
+    "win": 37.5,
+    "pf": 1.11,
+    "net": 32792,
+    "per_month": 639,
+    "max_dd": -24712,
+    "sharpe": 0.49,
+    "base_trades_lost": 108,
+    "base_usd_lost": -2794,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 29.4,
+     "fail": 69.8,
+     "open": 0.7,
+     "pass_2wk": 23.0,
+     "fail_2wk": 41.7,
+     "median_sessions": 5.0
+    }
+   },
+   "FWD": {
+    "trades": 18,
+    "per_week": 3.1,
+    "win": 38.9,
+    "pf": 2.13,
+    "net": 6388,
+    "per_month": 4626,
+    "max_dd": -2740,
+    "sharpe": 3.2,
+    "base_trades_lost": 2,
+    "base_usd_lost": -1025,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 24.1,
+     "fail": 58.6,
+     "open": 17.2,
+     "pass_2wk": 24.1,
+     "fail_2wk": 27.6,
+     "median_sessions": 2.0
+    }
+   }
+  },
+  "ATLAS + sh_asia": {
+   "H1": {
+    "trades": 133,
+    "per_week": 5.2,
+    "win": 59.4,
+    "pf": 3.24,
+    "net": 59850,
+    "per_month": 9819,
+    "max_dd": -1579,
+    "sharpe": 6.12,
+    "base_trades_lost": 17,
+    "base_usd_lost": -236,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 93.0,
+     "fail": 0.0,
+     "open": 7.0,
+     "pass_2wk": 68.8,
+     "fail_2wk": 0.0,
+     "median_sessions": 7.0
+    }
+   },
+   "H2": {
+    "trades": 105,
+    "per_week": 4.91,
+    "win": 55.2,
+    "pf": 2.13,
+    "net": 24814,
+    "per_month": 4870,
+    "max_dd": -3512,
+    "sharpe": 3.85,
+    "base_trades_lost": 9,
+    "base_usd_lost": -520,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 70.1,
+     "fail": 25.2,
+     "open": 4.7,
+     "pass_2wk": 41.1,
+     "fail_2wk": 13.1,
+     "median_sessions": 8.0
+    }
+   },
+   "2021-25": {
+    "trades": 1402,
+    "per_week": 6.51,
+    "win": 43.3,
+    "pf": 1.14,
+    "net": 53403,
+    "per_month": 1041,
+    "max_dd": -18183,
+    "sharpe": 0.79,
+    "base_trades_lost": 198,
+    "base_usd_lost": 10290,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 34.2,
+     "fail": 64.9,
+     "open": 0.9,
+     "pass_2wk": 26.4,
+     "fail_2wk": 43.3,
+     "median_sessions": 6.0
+    }
+   },
+   "FWD": {
+    "trades": 21,
+    "per_week": 3.62,
+    "win": 42.9,
+    "pf": 1.98,
+    "net": 5947,
+    "per_month": 4306,
+    "max_dd": -2739,
+    "sharpe": 2.96,
+    "base_trades_lost": 2,
+    "base_usd_lost": -1025,
+    "hunt_trades_skipped": 0,
+    "evals_25K@x0.5": {
+     "pass": 24.1,
+     "fail": 58.6,
+     "open": 17.2,
+     "pass_2wk": 24.1,
+     "fail_2wk": 27.6,
+     "median_sessions": 2.0
+    }
+   }
+  },
+  "ATLAS + sh_trend": {
+   "H1": {
+    "trades": 130,
+    "per_week": 5.08,
+    "win": 55.4,
+    "pf": 2.95,
+    "net": 55662,
+    "per_month": 9132,
+    "max_dd": -2068,
+    "sharpe": 5.47,
+    "base_trades_lost": 10,
+    "base_usd_lost": 2338,
+    "hunt_trades_skipped": 7,
+    "evals_25K@x0.5": {
+     "pass": 84.4,
+     "fail": 8.6,
+     "open": 7.0,
+     "pass_2wk": 62.5,
+     "fail_2wk": 7.0,
+     "median_sessions": 6.0
+    }
+   },
+   "H2": {
+    "trades": 89,
+    "per_week": 4.16,
+    "win": 56.2,
+    "pf": 2.4,
+    "net": 25363,
+    "per_month": 4978,
+    "max_dd": -3690,
+    "sharpe": 4.14,
+    "base_trades_lost": 9,
+    "base_usd_lost": 905,
+    "hunt_trades_skipped": 3,
+    "evals_25K@x0.5": {
+     "pass": 75.7,
+     "fail": 19.6,
+     "open": 4.7,
+     "pass_2wk": 40.2,
+     "fail_2wk": 7.5,
+     "median_sessions": 10.0
+    }
+   },
+   "2021-25": {
+    "trades": 1314,
+    "per_week": 6.1,
+    "win": 43.8,
+    "pf": 1.2,
+    "net": 71760,
+    "per_month": 1399,
+    "max_dd": -23598,
+    "sharpe": 1.04,
+    "base_trades_lost": 144,
+    "base_usd_lost": -10360,
+    "hunt_trades_skipped": 70,
+    "evals_25K@x0.5": {
+     "pass": 38.8,
+     "fail": 60.4,
+     "open": 0.7,
+     "pass_2wk": 26.3,
+     "fail_2wk": 40.7,
+     "median_sessions": 7.0
+    }
+   },
+   "FWD": {
+    "trades": 22,
+    "per_week": 3.79,
+    "win": 40.9,
+    "pf": 1.82,
+    "net": 5438,
+    "per_month": 3938,
+    "max_dd": -3690,
+    "sharpe": 2.66,
+    "base_trades_lost": 2,
+    "base_usd_lost": -1025,
+    "hunt_trades_skipped": 2,
+    "evals_25K@x0.5": {
+     "pass": 24.1,
+     "fail": 58.6,
+     "open": 17.2,
+     "pass_2wk": 24.1,
+     "fail_2wk": 27.6,
+     "median_sessions": 2.0
+    }
+   }
+  },
+  "ATLAS + both": {
+   "H1": {
+    "trades": 154,
+    "per_week": 6.02,
+    "win": 60.4,
+    "pf": 3.17,
+    "net": 64971,
+    "per_month": 10659,
+    "max_dd": -2570,
+    "sharpe": 6.44,
+    "base_trades_lost": 20,
+    "base_usd_lost": 241,
+    "hunt_trades_skipped": 11,
+    "evals_25K@x0.5": {
+     "pass": 87.5,
+     "fail": 5.5,
+     "open": 7.0,
+     "pass_2wk": 70.3,
+     "fail_2wk": 3.1,
+     "median_sessions": 6.0
+    }
+   },
+   "H2": {
+    "trades": 125,
+    "per_week": 5.84,
+    "win": 57.6,
+    "pf": 2.12,
+    "net": 27705,
+    "per_month": 5437,
+    "max_dd": -3690,
+    "sharpe": 4.11,
+    "base_trades_lost": 11,
+    "base_usd_lost": 147,
+    "hunt_trades_skipped": 8,
+    "evals_25K@x0.5": {
+     "pass": 67.3,
+     "fail": 28.0,
+     "open": 4.7,
+     "pass_2wk": 45.8,
+     "fail_2wk": 15.9,
+     "median_sessions": 7.5
+    }
+   },
+   "2021-25": {
+    "trades": 1655,
+    "per_week": 7.68,
+    "win": 46.4,
+    "pf": 1.19,
+    "net": 79996,
+    "per_month": 1560,
+    "max_dd": -18055,
+    "sharpe": 1.16,
+    "base_trades_lost": 228,
+    "base_usd_lost": 7984,
+    "hunt_trades_skipped": 125,
+    "evals_25K@x0.5": {
+     "pass": 42.2,
+     "fail": 57.0,
+     "open": 0.8,
+     "pass_2wk": 28.7,
+     "fail_2wk": 43.7,
+     "median_sessions": 7.0
+    }
+   },
+   "FWD": {
+    "trades": 25,
+    "per_week": 4.31,
+    "win": 44.0,
+    "pf": 1.71,
+    "net": 4997,
+    "per_month": 3618,
+    "max_dd": -3690,
+    "sharpe": 2.43,
+    "base_trades_lost": 2,
+    "base_usd_lost": -1025,
+    "hunt_trades_skipped": 2,
+    "evals_25K@x0.5": {
+     "pass": 24.1,
+     "fail": 58.6,
+     "open": 17.2,
+     "pass_2wk": 24.1,
+     "fail_2wk": 27.6,
+     "median_sessions": 2.0
+    }
+   }
+  },
+  "LIT + none": {
+   "H1": {
+    "trades": 80,
+    "per_week": 3.12,
+    "win": 58.8,
+    "pf": 3.38,
+    "net": 33839,
+    "per_month": 5552,
+    "max_dd": -3852,
+    "sharpe": 3.97,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   },
+   "H2": {
+    "trades": 47,
+    "per_week": 2.2,
+    "win": 46.8,
+    "pf": 2.13,
+    "net": 12786,
+    "per_month": 2509,
+    "max_dd": -2541,
+    "sharpe": 2.66,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   },
+   "2021-25": {
+    "trades": 511,
+    "per_week": 2.37,
+    "win": 53.8,
+    "pf": 1.03,
+    "net": 3649,
+    "per_month": 71,
+    "max_dd": -20843,
+    "sharpe": 0.1,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   },
+   "FWD": {
+    "trades": 7,
+    "per_week": 1.21,
+    "win": 28.6,
+    "pf": 0.05,
+    "net": -2088,
+    "per_month": -1512,
+    "max_dd": -2090,
+    "sharpe": -6.42,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   }
+  },
+  "LIT + sh_asia": {
+   "H1": {
+    "trades": 109,
+    "per_week": 4.26,
+    "win": 64.2,
+    "pf": 3.66,
+    "net": 44526,
+    "per_month": 7305,
+    "max_dd": -4014,
+    "sharpe": 4.91,
+    "base_trades_lost": 9,
+    "base_usd_lost": -2548,
+    "hunt_trades_skipped": 0
+   },
+   "H2": {
+    "trades": 88,
+    "per_week": 4.11,
+    "win": 52.3,
+    "pf": 1.68,
+    "net": 13058,
+    "per_month": 2563,
+    "max_dd": -3422,
+    "sharpe": 2.56,
+    "base_trades_lost": 2,
+    "base_usd_lost": 2202,
+    "hunt_trades_skipped": 0
+   },
+   "2021-25": {
+    "trades": 940,
+    "per_week": 4.36,
+    "win": 55.0,
+    "pf": 1.16,
+    "net": 33690,
+    "per_month": 657,
+    "max_dd": -10384,
+    "sharpe": 0.79,
+    "base_trades_lost": 51,
+    "base_usd_lost": 3654,
+    "hunt_trades_skipped": 0
+   },
+   "FWD": {
+    "trades": 10,
+    "per_week": 1.72,
+    "win": 40.0,
+    "pf": 0.04,
+    "net": -2529,
+    "per_month": -1832,
+    "max_dd": -2532,
+    "sharpe": -7.3,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   }
+  },
+  "LIT + sh_trend": {
+   "H1": {
+    "trades": 108,
+    "per_week": 4.22,
+    "win": 61.1,
+    "pf": 3.09,
+    "net": 38240,
+    "per_month": 6274,
+    "max_dd": -3535,
+    "sharpe": 4.35,
+    "base_trades_lost": 4,
+    "base_usd_lost": 788,
+    "hunt_trades_skipped": 3
+   },
+   "H2": {
+    "trades": 75,
+    "per_week": 3.5,
+    "win": 53.3,
+    "pf": 2.09,
+    "net": 17536,
+    "per_month": 3442,
+    "max_dd": -3088,
+    "sharpe": 3.44,
+    "base_trades_lost": 1,
+    "base_usd_lost": 4,
+    "hunt_trades_skipped": 1
+   },
+   "2021-25": {
+    "trades": 871,
+    "per_week": 4.04,
+    "win": 56.6,
+    "pf": 1.23,
+    "net": 42280,
+    "per_month": 824,
+    "max_dd": -14662,
+    "sharpe": 1.01,
+    "base_trades_lost": 26,
+    "base_usd_lost": 3413,
+    "hunt_trades_skipped": 22
+   },
+   "FWD": {
+    "trades": 13,
+    "per_week": 2.24,
+    "win": 38.5,
+    "pf": 0.25,
+    "net": -2731,
+    "per_month": -1978,
+    "max_dd": -3088,
+    "sharpe": -4.21,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   }
+  },
+  "LIT + both": {
+   "H1": {
+    "trades": 134,
+    "per_week": 5.23,
+    "win": 64.9,
+    "pf": 3.29,
+    "net": 46617,
+    "per_month": 7648,
+    "max_dd": -4467,
+    "sharpe": 5.07,
+    "base_trades_lost": 11,
+    "base_usd_lost": -1242,
+    "hunt_trades_skipped": 8
+   },
+   "H2": {
+    "trades": 111,
+    "per_week": 5.19,
+    "win": 55.0,
+    "pf": 1.73,
+    "net": 16918,
+    "per_month": 3320,
+    "max_dd": -3529,
+    "sharpe": 3.1,
+    "base_trades_lost": 3,
+    "base_usd_lost": 2206,
+    "hunt_trades_skipped": 6
+   },
+   "2021-25": {
+    "trades": 1241,
+    "per_week": 5.76,
+    "win": 56.0,
+    "pf": 1.24,
+    "net": 63618,
+    "per_month": 1240,
+    "max_dd": -10983,
+    "sharpe": 1.38,
+    "base_trades_lost": 73,
+    "base_usd_lost": 6417,
+    "hunt_trades_skipped": 85
+   },
+   "FWD": {
+    "trades": 16,
+    "per_week": 2.76,
+    "win": 43.8,
+    "pf": 0.22,
+    "net": -3172,
+    "per_month": -2297,
+    "max_dd": -3529,
+    "sharpe": -4.82,
+    "base_trades_lost": 0,
+    "base_usd_lost": 0,
+    "hunt_trades_skipped": 0
+   }
+  }
+ }
+}
