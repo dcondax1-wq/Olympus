@@ -329,6 +329,7 @@ def positions(bot) -> list:
     try:
         lanes = [x for x in [getattr(bot, "acct_b", None)] if x is not None]
         lanes += list(bot._rapid_atlases()) if hasattr(bot, "_rapid_atlases") else []
+        lanes += [x for x in (getattr(bot, "acct_x", None) or {}).values() if x is not None and x not in lanes]   # RT #57: combo25 lanes (25K #2's ATLAS)
     except Exception:
         pass
     for ab in lanes:
@@ -459,6 +460,7 @@ def _closed_finders(bot) -> dict:
     try:
         lanes = [x for x in [getattr(bot, "acct_b", None)] if x is not None]
         lanes += list(bot._rapid_atlases()) if hasattr(bot, "_rapid_atlases") else []
+        lanes += [x for x in (getattr(bot, "acct_x", None) or {}).values() if x is not None and x not in lanes]   # RT #57: combo25 lanes (25K #2's ATLAS)
     except Exception:
         pass
     for ab in lanes:
