@@ -254,6 +254,11 @@ def main():
             if f.endswith(os.path.join("engine", "of_lane.py")) or os.sep + "web_public" + os.sep in f:
                 continue
             src = open(f, encoding="utf-8", errors="replace").read()
+            own = re.search(r"^CFG_NAME\b.*?=\s*\"([^\"]+)\"", src, re.M)   # a lane with its OWN switch (engine/blitz_lane: blitz_lane.json)
+            if own and own.group(1) != "of_lane.json":   # its set_switch / CFG_NAME writes are its own: only a write of of_lane.json counts
+                if re.search(r"of_lane\.json[\"']\s*\)\s*,\s*[\"']w|of_lane\.set_switch\(|_ofl\w*\.set_switch\(", src):
+                    writers.append(os.path.relpath(f, ROOT))
+                continue
             if re.search(r"set_switch\(|of_lane\.json[\"']\s*\)\s*,\s*[\"']w|CFG_NAME\)\s*,\s*[\"']w", src):
                 writers.append(os.path.relpath(f, ROOT))
     check("i nothing but engine/of_lane (+ Telegram /oflane through it) writes the switch", writers == [], writers)
