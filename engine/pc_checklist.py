@@ -9,6 +9,7 @@ PC report (tools/pc_report.py) adds ONE small public block "ck" to its ext post;
   tr   [tick days, study days, recorder on 1/0] | None                bz   BLITZ "on" / "paper" / "off"
   clk  [ok 1/0/None, drift s]                                          pl   [[pillar, state, words], ...] LIT / ATLAS / BLITZ / OF
   need the ONE thing the owner must do AT THE PC (None = nothing) as {"k": key, "t": plain words}
+  og   POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny: on, a, n, need, pf, usd, dd, gap, st, y, last, run, td)
 
 Labels only (Zlarior 50K, ATLAS 25K, ...): never an account id, a name, a folder or a URL (the topic is public; the privacy pass
 runs on top). Read-only: it never arms, starts, opens or changes anything. Every reader is soft: a missing piece is None.
@@ -106,7 +107,7 @@ def _bots(glance) -> dict:
     return {str(b.get("id")): b for b in (glance or {}).get("bots") or [] if isinstance(b, dict) and b.get("id")}
 
 
-def pillars(glance, blitz, tr, running, bp=None) -> list:
+def pillars(glance, blitz, tr, running, bp=None, og=None) -> list:
     """[[pillar, state, words]] state: run (trading, armed) / on (running, not armed) / paper / off / wait."""
     bots = _bots(glance)
     out = []
@@ -135,6 +136,13 @@ def pillars(glance, blitz, tr, running, bp=None) -> list:
         out.append(["OF", "off", f"recorder off ({t.get('d', 0)} days on disk)"])
     else:
         out.append(["OF", "wait", "tick recorder not set up yet"])
+    try:                                    # day-of-ready: the POSEIDON Sim lane + its graduation progress (engine/of_grad, ck.og)
+        from .of_grad import pillar_words
+        lw = pillar_words(og)
+        if lw:
+            out[-1][2] = f"{out[-1][2]}; {lw}"
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -172,7 +180,8 @@ def need(b: dict) -> dict | None:
     return None
 
 
-def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None) -> dict:
+def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None,
+          og=None) -> dict:
     """The public "ck" block from this PC's local view + what the report already holds. Pure. <= ~600 bytes."""
     loc = loc or {}
     up = dict(loc.get("up") or {})
@@ -185,7 +194,8 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
     b = {"pc": 1, "srv": _i(server), "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
          "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
-         "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp)}
+         "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp, og),
+         "og": og if isinstance(og, dict) else None}   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)
     bz = next((p for p in b["pl"] if p[0] == "BLITZ"), None)
     b["bz"] = bz[1] if bz else "off"
     b["need"] = need(b)

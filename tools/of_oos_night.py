@@ -58,7 +58,8 @@ def result_of(lane: dict) -> dict:
     return {"made": lane.get("made"), "days": lane.get("trading_days"), "first": lane.get("first"), "last": lane.get("last"),
             "new_days": lane.get("new_days"), "verdict": v, "rule": RULE,
             "line": f"POSEIDON full-year check: {v.upper()} - {why} ({lane.get('trading_days')} trading days {lane.get('first')}..{lane.get('last')})",
-            "laneA": {**pick(new), "halves": {h: pick(f.get(h)) for h in ("h1_2026", "h2_2026", "dec_2025")}},
+            "laneA": {**pick(new), "halves": {h: pick(f.get(h)) for h in ("h1_2026", "h2_2026", "dec_2025")},
+                      "new_halves": f.get("new_halves")},   # day-of-ready: out-of-sample days in two by date (DESIGN_graduation.md)
             "books": {"first": {p: pick(f.get(p)) for p in ("in_sample", "new", "all")},
                       "one_at_a_time": {p: pick((books.get("onepos") or {}).get(p)) for p in ("in_sample", "new", "all")}},
             "eval": f.get("eval")}
