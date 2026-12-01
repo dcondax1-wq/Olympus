@@ -86,6 +86,11 @@ MERGED = [
     ("argo", "hera/", "Payout plan"),
     ("labyrinth", "pnyx/", "Rules and size calculator: eval sizing"),
 ]
+# pages inside the NQ app reached from a home button (not apps of their own, so not in apps.js): [name, site path, what is there + test]
+NQ_PAGES = [
+    ("Ready", "nq/ready.html", "NQ home \"Ready\" button: BLITZ (bzl) + POSEIDON (ck.og) progress to graduation, take-profit tally (tpa); `tests.test_nq_ready`"),
+    ("Draws", "nq/dol.html", "NQ home \"Draws\" button: where NQ wants to go (liquidity pools + chance), draw exits vs live $/month, what gets hit; reads `nq/dol_hub.json`; `tests.test_nq_dol`"),
+]
 MAX_DATA = 5
 
 
@@ -239,6 +244,9 @@ def arena_parts(apps, cat):
     for aid, where, what in MERGED:
         if aid in names:
             out.append(f"| {names[aid]} | {where} | {what} |")
+    out += ["", "## Pages inside the NQ app (home buttons)", "", "| Page | Where | What is there |", "|---|---|---|"]
+    for nm_, where, what in NQ_PAGES:
+        out.append(f"| {nm_} | {where} | {what} |")
     return "\n".join(out) + "\n"
 
 

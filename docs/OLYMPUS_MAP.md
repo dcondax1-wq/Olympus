@@ -101,7 +101,6 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Ares | nq/#gateCard | NQ page: GO / WAIT / HALT per account |
 | Kairos | nq/#dayCard | NQ page: the bots' day strip (windows, now line, trades) |
 | Chronos | nq/#pastCard | NQ page: the last 8 trading days, each opens its replay |
-| Ready | nq/ready.html | NQ home "Ready" button: BLITZ (bzl) + POSEIDON (ck.og) progress to graduation, take-profit tally (tpa); `tests.test_nq_ready` |
 | Odeon | trading/#reelsCard | Trading: 8 trade reels, live first |
 | Why | trading/#whyCard | Trading: why trades win and lose, per bot |
 | Sibyl | dionysus/ | Kalshi desk: paper picks |
@@ -117,6 +116,13 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Argo | hera/ | Payout plan |
 | Labyrinth | pnyx/ | Rules and size calculator: eval sizing |
 
+## Pages inside the NQ app (home buttons)
+
+| Page | Where | What is there |
+|---|---|---|
+| Ready | nq/ready.html | NQ home "Ready" button: BLITZ (bzl) + POSEIDON (ck.og) progress to graduation, take-profit tally (tpa); `tests.test_nq_ready` |
+| Draws | nq/dol.html | NQ home "Draws" button: where NQ wants to go (liquidity pools + chance), draw exits vs live $/month, what gets hit; reads `nq/dol_hub.json`; `tests.test_nq_dol` |
+
 ## Every app
 
 | App (id) | Arena | Group | What it is | Data it reads | Test |
@@ -126,7 +132,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Ares (`ares`) | NQ Bot | trading | The war room: GO, WAIT or HALT | `../data.json`, `jarvis.json`, `rules.json`, `../home.json` | `tests.test_ares_page` |
 | Argus (`argus`) | NQ Bot | trading | The hundred eyes: what to fix | bundled fixture / its own files | `tests.test_argus_page` |
 | Board (`board`) | NQ Bot | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../nq/fixture.json` | `tests.test_board` |
-| The Brain (`brain`) | NQ Bot | trading | Every bot as one 3D brain: next trade | `fixture.json` | `tests.test_brain` |
+| The Brain (`brain`) | NQ Bot | trading | Every bot as one 3D brain: next trade | `learn.json`, `fixture.json` | `tests.test_brain` |
 | Chronos (`chronos`) (retired) | NQ Bot | trading | Time and the session clock | `../odeon/trades.json`, `fixture.json` | `tests.test_chronos_page` |
 | Delphi (`delphi`) (retired) | NQ Bot | trading | The oracle's briefing: plan, target, go / no-go | `fixture.json`, `../home.json`, `../ledger/rules.json` | `tests.test_delphi_page` |
 | Demeter (`demeter`) | NQ Bot | trading | Account health: drawdown dials, payout rules | `fixture.json`, `../home.json`, `../ledger/rules.json`, `../plutus/roadmap.json` | `tests.test_demeter_page` |
@@ -140,7 +146,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Labyrinth (`labyrinth`) | NQ Bot | trading | The risk maze: size your eval | `../odeon/trades.json`, `../home.json`, `fixture.json` | `tests.test_labyrinth_page` |
 | Moirai (`moirai`) | NQ Bot | trading | The three fates: pass, bust and time of | `fixture.json`, `../ledger/rules.json` | `tests.test_moirai_page` |
 | Nemesis (`nemesis`) | NQ Bot | trading | The fallen trades: what went wrong | `../odeon/trades.json`, `../home.json`, `fixture.json` | `tests.test_nemesis_page` |
-| NQ (`nq`) | NQ Bot | trading | The NQ bots, right now: status, drawdown left | `../home.json`, `../business/accounts.json`, `../business/payday.json`, `../status_feed.json`, `../odeon/trades.json`, ... | `tests.test_nq_page` |
+| NQ (`nq`) | NQ Bot | trading | The NQ bots, right now: status, drawdown left | `../home.json`, `../business/accounts.json`, `../business/payday.json`, `../business/forecast.json`, `plan12.json`, ... | `tests.test_nq_page` |
 | Odeon (`odeon`) | NQ Bot | trading | Every trade, replayed in 3D | `trades.json` | `tests.test_odeon_page` |
 | Oracle (`oracle`) | NQ Bot | trading | The market radar, live | bundled fixture / its own files | `tests.test_oracle_page` |
 | Pantheon (`pantheon`) | NQ Bot | trading | The data gods: rates, liquidity, fear | `jarvis.json`, `pantheon.json`, `fixture.json` | `tests.test_pantheon` |
@@ -198,7 +204,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Kalshi City (`kalshicity`) (retired) | Kalshi | kalshi | The Kalshi bot's edges as a night city | `fixture.json`, `edges.json`, `learning_log.json`, `hypotheses.json`, `learned.json` | `tests.test_kalshicity_page` |
 | Sibyl (`sibyl`) | Kalshi | kalshi | Prediction-market edges after fees: paper picks, ruin odds | `fixture.json`, `../money/sibyl.json`, `../money/sibyl_forward.json`, `../kalshicity/suggestions.json`, `suggestions_fixture.json` | `tests.test_sibyl_page` |
 | Tyche (`tyche`) | Kalshi | kalshi | The Kalshi bets as a 3D fortune wheel | bundled fixture / its own files | `tests.test_tyche_page` |
-| Atlas (`atlas`) | Everything else | life | A fast map of every Olympus dashboard | bundled fixture / its own files | `tests.test_atlas_armed` |
+| Atlas (`atlas`) | Everything else | life | A fast map of every Olympus dashboard | bundled fixture / its own files | `tests.test_atlas2` |
 | Agora Gallery (`gallery`) (retired) | Everything else | life | Every 3D shape of the Agora on a | `fixture.json` | covered by `tests.test_olympus_kit` |
 | Settings (`settings`) | Everything else | life | Look, voice, storage and the tour | bundled fixture / its own files | `tests.test_settings_page` |
 
