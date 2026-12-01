@@ -60,7 +60,7 @@ export function textOf(M, opts) {
     out.push(o.hideUsd ? (a.usd > 0 ? 'green' : 'red') : usd(a.usd));
     if (!o.hideBalances && !o.hideUsd && a.balance !== null) out.push(`balance ${usd(a.balance, false)}`);
   }
-  out.push(`${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, M.emoji || '—');
+  out.push(M.unit === 'account' ? `${M.wins}/${M.n} accounts green` : `${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, M.emoji || '—');
   if (M.r !== null && !o.hideUsd) out.push(rr(M.r));
   if (M.streak) out.push(M.streak);
   if (M.week !== null) out.push(o.hideUsd ? (M.week > 0 ? 'week green' : 'week red') : `week ${usd(M.week)}`);
@@ -303,7 +303,7 @@ function drawPrime(canvas, M, o, W, H) {
     y += 54;
   }
   // 4. THE number: a soft bloom behind it, two glow passes, then the gold -> mint face (red: light red -> red; flat: gold)
-  let fs = story ? 250 : 212; g.font = font(fs, 900);
+  let fs = story ? 280 : 250; g.font = font(fs, 900);
   while (g.measureText(big).width > W - 2 * pad - 10 && fs > 90) { fs -= 6; g.font = font(fs, 900); }
   y += Math.round(fs * 0.73) + (story ? 70 : 40);
   const tw = g.measureText(big).width;
@@ -318,43 +318,39 @@ function drawPrime(canvas, M, o, W, H) {
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.16)'; g.strokeText(big, W / 2, y); g.restore();
   y += Math.round(fs * 0.26) + (story ? 46 : 40);
   g.fillStyle = C.dim; g.font = font(28, 700); spaced(g, o.hideUsd ? 'DAY RESULT IN R' : 'DAY P&L', W / 2, y, 9, 'center');
-  // 5. chips: N trades / accounts with a dot per result, R, streak, week
+  // 5. owner 12-01 "it doesn't need the accounts": the space goes to a big glowing session chart, then the stat chips under it
   const dots = [...(M.emoji || '')].filter((c) => /[✅❌➖]/.test(c)).slice(0, 8).map((c) => (c === '✅' ? C.mint : c === '❌' ? C.red : C.faint));
-  const chips = [{ t: `${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, c: C.ink, dots }];
+  const chips = [{ t: M.unit === 'account' ? `${M.wins}/${M.n} accounts green` : `${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, c: C.ink, dots }];
   if (M.r !== null && !o.hideUsd) chips.push({ t: rr(M.r), c: C.gold });
   if (M.streak) chips.push({ t: M.streak, c: M.green ? C.mint : C.ink });
   if (M.week !== null) chips.push({ t: o.hideUsd ? (M.week > 0 ? 'week green' : 'week red') : `week ${usd(M.week)}`, c: C.ink });
-  y += story ? 48 : 28;
-  g.font = font(28, 700);
-  const cws = chips.map((c) => g.measureText(c.t).width + 52 + (c.dots ? c.dots.length * 22 + 8 : 0));
+  const CH = story ? 84 : 76, CF = story ? 38 : 34;
+  g.font = font(CF, 800);
+  const cws = chips.map((c) => g.measureText(c.t).width + 64 + (c.dots ? c.dots.length * 28 + 10 : 0));
   const rows = [[]]; let rw = 0;
-  chips.forEach((c, i) => { if (rw && rw + 14 + cws[i] > W - 2 * pad) { rows.push([]); rw = 0; } rows[rows.length - 1].push(i); rw += (rw ? 14 : 0) + cws[i]; });
-  for (const r of rows) {
-    const tot = r.reduce((s, i) => s + cws[i], 0) + 14 * (r.length - 1); let cx = W / 2 - tot / 2;
-    for (const i of r) {
-      const c = chips[i];
-      pill(g, cx, y, cws[i], 58, 'rgba(157,89,238,.55)', 'rgba(22,19,30,.78)', null);
-      g.fillStyle = c.c; g.font = font(28, 700); g.textAlign = 'left'; g.fillText(c.t, cx + 26, y + 39);
-      if (c.dots) { let dx = cx + 26 + g.measureText(c.t).width + 20; for (const d of c.dots) { g.save(); g.fillStyle = d; g.shadowColor = d; g.shadowBlur = 10; g.beginPath(); g.arc(dx, y + 29, 7.5, 0, Math.PI * 2); g.fill(); g.restore(); dx += 22; } }
-      cx += cws[i] + 14;
-    }
-    y += 58 + 12;
-  }
-  // 6. the foot, then the space between: the session chart and the accounts share it
+  chips.forEach((c, i) => { if (rw && rw + 18 + cws[i] > W - 2 * pad) { rows.push([]); rw = 0; } rows[rows.length - 1].push(i); rw += (rw ? 18 : 0) + cws[i]; });
+  const chipsH = rows.length * CH + (rows.length - 1) * 16;
   const footY = H - (story ? 236 : 64), lineY = footY - 52;
   const hasBars = Array.isArray(M.bars) && M.bars.length >= 3;
-  const rowH = story ? 100 : 88;
-  let nAcc = Math.min(M.accounts.length, story ? 4 : 3);
-  const top = y + (story ? 40 : 18), bottom = lineY - (story ? 40 : 26);
-  const accH = (n) => (n ? 46 + n * rowH : 0);
-  let chH = hasBars ? bottom - top - accH(nAcc) - (nAcc ? 34 : 0) : 0;
-  while (hasBars && chH < 190 && nAcc > 1) { nAcc--; chH = bottom - top - accH(nAcc) - 34; }
-  const cap = story ? 640 : 420, top2 = top + (chH > cap ? (chH - cap) / 2 : 0);   // a quiet day: the chart keeps its shape, the block sits centred
+  const top = y + (story ? 70 : 44), chipY = lineY - (story ? 70 : 40) - chipsH;
+  let chH = hasBars ? chipY - (story ? 60 : 36) - top : 0;
+  const cap = story ? 760 : 520;
+  const top2 = top + (chH > cap ? (chH - cap) / 2 : 0);
   if (chH > cap) chH = cap;
-  let ay = top;
-  if (hasBars && chH > 120) { primeChart(g, M, pad, top2, W - 2 * pad, chH); ay = top2 + chH + 34; }
-  else if (!hasBars) ay = top + Math.max(0, (bottom - top - accH(nAcc)) / 2);
-  if (nAcc) primeAccounts(g, M.accounts.slice(0, nAcc), o, pad, ay, W - 2 * pad, rowH);
+  if (hasBars && chH > 140) primeChart(g, M, pad - 10, top2, W - 2 * pad + 20, chH);
+  let cyy = hasBars && chH > 140 ? chipY : top + Math.max(0, (lineY - top - chipsH) / 2);
+  for (const r of rows) {
+    const tot = r.reduce((s2, i) => s2 + cws[i], 0) + 18 * (r.length - 1); let cx = W / 2 - tot / 2;
+    for (const i of r) {
+      const c = chips[i];
+      pill(g, cx, cyy, cws[i], CH, 'rgba(157,89,238,.75)', 'rgba(22,19,30,.85)', 'rgba(157,89,238,.55)');
+      g.save(); g.fillStyle = c.c; g.font = font(CF, 800); g.textAlign = 'left'; if (c.c !== C.ink) { g.shadowColor = rgba(c.c, 0.6); g.shadowBlur = 14; }
+      g.fillText(c.t, cx + 32, cyy + CH / 2 + CF * 0.36); g.restore();
+      if (c.dots) { let dx = cx + 32 + (g.font = font(CF, 800), g.measureText(c.t).width) + 26; for (const d of c.dots) { g.save(); g.fillStyle = d; g.shadowColor = d; g.shadowBlur = 14; g.beginPath(); g.arc(dx, cyy + CH / 2, 10, 0, Math.PI * 2); g.fill(); g.restore(); dx += 28; } }
+      cx += cws[i] + 18;
+    }
+    cyy += CH + 16;
+  }
   const dl = g.createLinearGradient(pad, 0, W - pad, 0); dl.addColorStop(0, 'rgba(157,89,238,0)'); dl.addColorStop(0.5, 'rgba(157,89,238,.7)'); dl.addColorStop(1, 'rgba(157,89,238,0)');
   g.fillStyle = dl; g.fillRect(pad, lineY, W - 2 * pad, 2);
   g.save(); g.fillStyle = C.gold; g.shadowColor = C.gold; g.shadowBlur = 12; g.translate(W / 2, lineY + 1); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore();
@@ -363,9 +359,8 @@ function drawPrime(canvas, M, o, W, H) {
 }
 
 function primeChart(g, M, x, y, w, h) {
-  const B = M.bars;
-  g.fillStyle = C.faint; g.font = font(22, 800); spaced(g, 'SESSION · 5 MIN', x, y + 22, 4, 'left');
-  y += 36; h -= 36;
+  const B0 = M.bars;   // 12-01: a calm, smoothed line (display only: a 5-bar centred mean of the closes), no label, no grid
+  const B = B0.map((b, i) => { const w5 = B0.slice(Math.max(0, i - 2), i + 3); const c = w5.reduce((a, r) => a + r[4], 0) / w5.length; return [b[0], b[1], Math.max(b[2], c), Math.min(b[3], c), c]; });
   let lo = Infinity, hi = -Infinity;
   for (const b of B) { lo = Math.min(lo, b[4], b[3]); hi = Math.max(hi, b[4], b[2]); }
   for (const t of M.trades) for (const p of [t.entry, t.exit]) if (num(p) !== null) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
@@ -373,17 +368,16 @@ function primeChart(g, M, x, y, w, h) {
   const t0 = B[0][0], t1 = B[B.length - 1][0];
   const X = (t) => x + w * (t - t0) / Math.max(1, t1 - t0), Y = (p) => y + h * (1 - (p - lo) / (hi - lo));
   g.save();
-  g.strokeStyle = 'rgba(157,89,238,.10)'; g.lineWidth = 1;
-  for (let i = 0; i <= 3; i++) { const yy = Math.round(y + (h * i) / 3) + 0.5; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
   const o0 = Y(B[0][1]);   // the session's open: a dashed level
   g.setLineDash([6, 10]); g.strokeStyle = 'rgba(243,238,252,.22)'; g.beginPath(); g.moveTo(x, o0); g.lineTo(x + w, o0); g.stroke(); g.setLineDash([]);
-  const path = () => { g.beginPath(); B.forEach((b, i) => (i ? g.lineTo(X(b[0]), Y(b[4])) : g.moveTo(X(b[0]), Y(b[4])))); };
+  const P = B.map((b) => [X(b[0]), Y(b[4])]);
+  const path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length - 1; i++) { const mx = (P[i][0] + P[i + 1][0]) / 2, my = (P[i][1] + P[i + 1][1]) / 2; g.quadraticCurveTo(P[i][0], P[i][1], mx, my); } g.lineTo(P[P.length - 1][0], P[P.length - 1][1]); };
   path(); g.lineTo(X(t1), y + h); g.lineTo(X(t0), y + h); g.closePath();
-  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(157,89,238,.42)'); ag.addColorStop(0.7, 'rgba(157,89,238,.08)'); ag.addColorStop(1, 'rgba(157,89,238,0)');
+  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(157,89,238,.55)'); ag.addColorStop(0.6, 'rgba(157,89,238,.12)'); ag.addColorStop(1, 'rgba(157,89,238,0)');
   g.fillStyle = ag; g.fill();
-  const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, '#9d59ee'); lg.addColorStop(0.55, '#c39cff'); lg.addColorStop(1, C.gold);
+  const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, '#9d59ee'); lg.addColorStop(0.5, '#c39cff'); lg.addColorStop(0.8, C.gold); lg.addColorStop(1, M.green ? C.mint : M.flat ? C.gold : C.red);
   g.lineJoin = 'round'; g.lineCap = 'round';
-  path(); g.strokeStyle = lg; g.lineWidth = 5; g.shadowColor = 'rgba(157,89,238,.95)'; g.shadowBlur = 26; g.stroke();
+  path(); g.strokeStyle = lg; g.lineWidth = 7; g.shadowColor = 'rgba(157,89,238,.95)'; g.shadowBlur = 34; g.stroke();
   path(); g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.4; g.stroke();
   // trades: dashed entry -> exit, a gold arrow at the entry, a glowing dot at the exit
   for (const t of M.trades) {

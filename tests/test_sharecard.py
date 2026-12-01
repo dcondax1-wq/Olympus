@@ -104,8 +104,7 @@ def prime_node():
     alld = " | ".join(s for x in runs for s in x["drawn"])
     check("d. PRIME: no account number / firm id / e-mail drawn", not BAD.search(alld) and "99887766" not in alld and "1234567" not in alld, BAD.search(alld))
     check("d. PRIME Hide $: no '$' drawn; Hide balances: no balance drawn", all("$" not in s for x in runs if x["o"].get("hideUsd") for s in x["drawn"])
-          and all(not s.startswith("balance") for x in runs if x["o"].get("hideBalances") for s in x["drawn"])
-          and any(s.startswith("balance") for x in runs if not x["o"] for s in x["drawn"]))
+          and all(not s.startswith("balance") for x in runs for s in x["drawn"]))   # owner 12-01: PRIME draws no account rows (no balances at all)
     by = {(x["k"], x["size"]): x for x in runs if not x["o"]}
     check("d. PRIME badge + number: GREEN DAY +$1,330, RED DAY −$412, FLAT DAY $0; BACKTEST stamped; the footer kept",
           {"GREEN DAY", "+$1,330"} <= set(by[("green", "post")]["drawn"]) and {"RED DAY", "−$412"} <= set(by[("red", "story")]["drawn"])

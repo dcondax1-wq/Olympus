@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-01 06:50 ET",
+ "built": "2026-12-01 07:56 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-11-30",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 2
  },
- "pc": "PC last reported Dec 1 6:44 ET",
+ "pc": "PC last reported Dec 1 7:44 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 50401.0,
-   "src": "PC live, Dec 1 6:44 ET",
+   "src": "PC live, Dec 1 7:44 ET",
    "room": 2000.0,
    "to_pass": 2599.0,
    "trades": 1,
@@ -47,7 +47,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25319.48,
-   "src": "PC live, Dec 1 6:44 ET",
+   "src": "PC live, Dec 1 7:44 ET",
    "room": 918.1,
    "to_pass": null,
    "trades": 1,
@@ -75,7 +75,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 1 6:15 ET",
+   "src": "PC board, Dec 1 7:15 ET",
    "room": null,
    "to_pass": null,
    "trades": 1,
@@ -146,16 +146,16 @@
   "line": "Edge health: GREEN · last 40 sessions PF 4.62 vs 2026 H1 3.91 · data to Nov 19"
  },
  "changes": {
-  "n": 65,
+  "n": 67,
   "items": [
+   "bump versions for day-cardfx",
+   "Insta card: new PRIME style (default) + '📸 Share today's P&L' button on the NQ home hero",
    "Insta card: no week $ next to NinjaTrader's day (the bot's week misses hand closes)",
    "Insta card: today = NinjaTrader's own realized $ per account when its row is fresh (hand closes...",
    "NQ pages: NinjaTrader rows count as fresh by the block's time when the PC's size trim dropped the...",
    "landing night 11-30: version bumps vs pc (bump_versions --apply --base olympus/pc)",
    "landing night 11-30: bump versions",
-   "red team #55: the topic gate drops a ' prefix :' only when it is a problem sentence (PROBLEM_RX /...",
-   "research: night edge hunt 2026-11-30 (12 agents, all NO after skeptics)",
-   "bump versions for day-nttruth"
+   "red team #55: the topic gate drops a ' prefix :' only when it is a problem sentence (PROBLEM_RX /..."
   ]
  },
  "next": {
@@ -312,6 +312,6 @@
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-11-20",
-  "board_pc": "Dec 1 6:44 ET"
+  "board_pc": "Dec 1 7:44 ET"
  }
 }
