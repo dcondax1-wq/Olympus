@@ -241,8 +241,8 @@ def flow_checks(td):
         check("e. PC: pages carry ONLY the 34 days the cloud lacks, newest first, no day twice",
               sorted(sent_days) == sorted(missing) and len(set(sent_days)) == len(sent_days)
               and all(pages[k]["from"] > pages[k + 1]["to"] for k in range(len(pages) - 1)), [(p["page"], p["from"], p["to"]) for p in pages])
-        check("e. PC: every page <= the page size, packed (enc ofp1), with its sha256 + the PC's holdings",
-              all(p["bytes"] <= max_zip and p["enc"] == "ofp1" and len(p["sha256"]) == 64 and p["pc"].get("of_days") == 40 for p in pages), pages[:1])
+        check("e. PC: every page <= the page size, packed (enc ofp2: day-335-ofyear), with its sha256 + the PC's holdings",
+              all(p["bytes"] <= max_zip and p["enc"] == "ofp2" and len(p["sha256"]) == 64 and p["pc"].get("of_days") == 40 for p in pages), pages[:1])
         check("e. PC: answered under ntfy's limits (no 429 / 413)", all(p.get("bytes") for p in pages) and hub.used <= hub.limit)
         st = json.load(open(os.path.join(w, "state.json")))
         check("e. PC: bf pages kept apart from the bars answers' daily cap (state 'sent' untouched)",
@@ -373,7 +373,10 @@ def safety_checks():
 def real_checks(td):
     """5 REAL tick-summary days from branch of-days (market data only; skipped when this clone does not have it)."""
     from engine import ofpack
-    r = subprocess.run(["git", "archive", "origin/of-days", "research/orderflow/real_days"], cwd=ROOT, capture_output=True)
+    for ref in ("olympus/of-days", "origin/of-days", "refs/ofstore/seed"):     # day-335-ofyear: the Olympus remote first
+        r = subprocess.run(["git", "archive", ref, "research/orderflow/real_days"], cwd=ROOT, capture_output=True)
+        if r.returncode == 0:
+            break
     if r.returncode != 0:
         print("[SKIP] j. real days: branch of-days not fetched here")
         return
@@ -390,6 +393,9 @@ def real_checks(td):
     gz = sum(len(b) for b in files.values())
     check("j. REAL days (of-days): lossless and <= 0.5 of gzip", files and all(back[p] == (gzip.decompress(b) if p.endswith(".gz") else b)
                                                                      for p, b in files.items()) and len(blob) <= 0.5 * gz, (len(blob), gz))
+    v1 = ofpack.pack(files, v=1)
+    check("j. REAL days: OFP2 (varint columns) <= 0.92 x OFP1, and an OFP1 page still unpacks the same",
+          len(blob) <= 0.92 * len(v1) and ofpack.contents(v1) == back, (len(blob), len(v1)))
 
 
 def main():

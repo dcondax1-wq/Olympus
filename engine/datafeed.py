@@ -764,9 +764,37 @@ def of_answered_recently(st: dict, now) -> bool:
         return False
 
 
-def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_fn=None, http_fn=None) -> dict | None:
+def _lastcall(st: dict, now: int, w: str, e, say, spawn_fn, flat_fn) -> dict | None:
+    """day-335-ofyear: the backfill's standing order, sent in the hour before ntfy's own reset (engine/ofbackfill LAST CALL), when
+    no ask is waiting. Starts the same child as an ask (pending.json = the order, marked lc). None when not due. Never raises."""
+    try:
+        if str(e.get("LE_DATAFEED_BF", "")).strip() == "0":
+            return None
+        from . import ofbackfill as BF
+        due, _why = BF.lastcall_due(st, now, flat_fn)
+        if not due:
+            return None
+        req = BF.order_req(st["bf_order"])
+        st["bf_lc_t"] = now
+        _write_json(os.path.join(w, "state.json"), st)
+        _write_json(os.path.join(w, "pending.json"), {**req, "t_seen": now})
+        pid = (spawn_fn or spawn)(w)
+        if not pid:
+            log(f"last call {req['id']}: the child did not start", w)
+            return None
+        _write_json(os.path.join(w, "running.json"), {"pid": pid, "t": now, "req": req["id"]})
+        log(f"last call {req['id']}: the order-flow year's pages before ntfy's reset (pid {pid})", w)
+        say(f"  [OK]  data feed: order-flow backfill last call {req['id']} (pid {pid})")
+        return {"pid": pid, "req": req, "lc": True}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_fn=None, http_fn=None, flat_fn=None) -> dict | None:
     """The ops task's hook (every 5 min, from engine/datapipe.maybe_run): outside the session, one GET of the topic; a new
-    request starts the child once (limits: DAILY_CAP a day, MIN_GAP_S apart, MAX_TRIES per request). Never raises."""
+    request starts the child once (limits: DAILY_CAP a day, MIN_GAP_S apart, MAX_TRIES per request). Never raises.
+    day-335-ofyear: the newest "bf" ask on the topic becomes the backfill's standing order (even one answered already), and with
+    no ask waiting the order's LAST CALL may start the child (engine/ofbackfill: the hour before ntfy's reset, all flat)."""
     try:
         e = os.environ if env is None else env
         if str(e.get("LE_DATAFEED", "")).strip() == "0":
@@ -788,7 +816,15 @@ def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_f
                 ofbackfill.sample(st, now, base, http_fn)
             except Exception:  # noqa: BLE001
                 pass
-        visible = {r["id"] for r in (parse_request(m, now) for m in msgs) if r}
+        reqs = [r for r in (parse_request(m, now) for m in msgs) if r]
+        visible = {r["id"] for r in reqs}
+        bfs = [r for r in reqs if r.get("what") == "bf"]
+        if bfs and str(e.get("LE_DATAFEED_BF", "")).strip() != "0":   # day-335-ofyear: the newest bf ask = the standing order
+            try:
+                from . import ofbackfill
+                ofbackfill.adopt(st, bfs[-1], now)
+            except Exception:  # noqa: BLE001
+                pass
         st["tries"] = {k: v for k, v in (st.get("tries") or {}).items() if k in visible}   # forget asks gone from the topic
         todo = pending(msgs, now, st) if ok else []
         today = _et(now).date().isoformat()                         # day-ofmax: ONE "of" ask answered a night (red team)
@@ -807,8 +843,18 @@ def maybe_answer(now=None, env=None, say=print, work: str | None = None, spawn_f
                 st["held_why"] = why
                 log(f"request held: {why}", w)
             _write_json(os.path.join(w, "state.json"), st)
+            if not todo:
+                return _lastcall(st, now, w, e, say, spawn_fn, flat_fn)
             return None
         req = dict(todo[-1])                                        # the newest ask, from the earliest day any open ask wants
+        if req.get("what") == "bf":                                 # day-335-ofyear: an ask inside the hour before ntfy's reset
+            try:                                                    # (all flat) is answered as the last call itself
+                from . import ofbackfill as _bf
+                if _bf.lastcall_due(st, now, flat_fn)[0]:
+                    req["lc"] = True
+                    st["bf_lc_t"] = now
+            except Exception:  # noqa: BLE001
+                pass
         same = [r for r in todo if r.get("what", "all") == req.get("what", "all") and r.get("until") == req.get("until")]
         req["since"] = min(r["since"] for r in same)                # day-ofready: an "of" ask and a bars ask are answered apart
         req["also"] = [r["id"] for r in same[:-1]]

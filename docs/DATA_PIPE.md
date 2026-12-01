@@ -54,3 +54,20 @@ flight (each kept 3 h), 350 MiB bandwidth a day. A page = one message.
 - Every page is signed (datafeed.send), size + sha256 checked on download, every file checked by ofpack and datafeed.extract.
 - `python -X utf8 -m engine.ofbackfill budget` on the PC = tonight's page budget with the math (one GET, no message).
 Tests: `python -X utf8 -m tests.test_of_backfill` (fake ntfy with a live quota, fake git remote).
+
+## Last call: the year in 1-3 nights (day-335-ofyear 2026-12-01)
+Why nothing came after day-answerfix: an ask was answered once, when it arrived, and MIN_RATE 9/h x the hours left of ntfy's day
++ the 43 reserve is >= 250, so 0 pages every time; the PC's unused messages are only known at the END of ntfy's day (lost at reset).
+- PC: the newest "bf" ask is a STANDING ORDER (8 days; state `bf_order`, days sent remembered). In the LAST HOUR before ntfy's own
+  reset (`reset_at` of GET /v1/account), outside the session, only when EVERY account is flat (engine/autoupdate.files_flat_reason),
+  the 5-minute hook starts the child (every 10 min at most); before each page it keeps 32 (pc_report's status-tick floor) + 1.5 x
+  the projected posts + 3, in the final 15 min 12 (trade alerts' floor) + 1.5 x projection + 3. DAY_MAX 30, the 20 MiB
+  attachment room, MIN_RATE, ALERT_RESERVE (the rest of the day) unchanged. A last call with no room posts nothing.
+- Pages are OFP2 (engine/ofpack: varint integer columns, cheapest of raw / delta / delta inside a bar): 0.32 of gzip on the 53
+  real days (OFP1 0.37), ~43 days a 1.85 MB page: the ~315-day year = ~7-8 pages.
+- Cloud: `python tools/of_backfill.py --push` asks (one ask a week is enough; if the cloud's shared ntfy address is out of
+  messages the ask fails and the harvest still runs) and `python tools/of_backfill.py --harvest --push` collects EVERY signed bf
+  page on the topic with no ask. Pages live 3 h on ntfy: harvest within 3 h after the PC's reset (`--status` prints the window).
+  The store goes to the Olympus repo by URL (was the clone's `origin`); restore also seeds the 53 days of branch of-days.
+- `python -X utf8 -m engine.ofbackfill budget` (PC) shows the order, the last-call window in ET, flat, pages now.
+Tests: `python -X utf8 -m tests.test_of_lastcall`.

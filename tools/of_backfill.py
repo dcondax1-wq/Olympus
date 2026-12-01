@@ -6,6 +6,17 @@ yet, collect the pages, verify them, keep them for good. PC half + the quota mat
     python tools/of_backfill.py --push          # ... and commit the store to branch `of-store` (tools/learn_night step 'backfill')
     python tools/of_backfill.py --status        # what we hold, what the PC said it holds, the last pages
     python tools/of_backfill.py --restore-only  # only unpack branch `of-store` into data/pc_days (any session, before research)
+    python tools/of_backfill.py --harvest --push # day-335-ofyear: NO ask, only collect the signed pages on the topic (polls are
+                                                # free) + push the store; run it within 3 h after the PC's last call (below)
+
+day-335-ofyear 2026-12-01 (why the year never came, engine/ofbackfill LAST CALL): the PC now keeps the newest "bf" ask as a
+STANDING ORDER (8 days) and sends its pages in the LAST HOUR before ntfy's own reset (the day's unused messages), flat only. So:
+  * one ask a week is enough (an ask costs the CLOUD's ntfy message: the cloud's shared address can be out of them; then the
+    ask fails but the harvest still runs);
+  * ANY signed "bf" page on the topic is collected (whoever asked: the PC's signature + sha256 decide), so a harvest needs no ask;
+  * the PC's pages name its ntfy reset ("nr") and a held line its last-call window ("lcw"); --status prints them;
+  * the store's remote is the Olympus repo (by URL), never a clone's other `origin`; restore also seeds the 53 days of branch
+    of-days (research/orderflow/real_days), so the first ask does not ask for them again.
 
 Why a store: data/pc_days/ is gitignored and every cloud session starts empty, so the year would have to cross ntfy again each
 time. The store = one engine/ofpack file a month (data/of_store/<YYYY-MM>.ofp, ~2 MB a month, lossless, sha256 per file) on its
@@ -39,6 +50,9 @@ OUT = os.path.join(ROOT, "data", "pc_days")              # gitignored (tools/dat
 STORE = os.path.join(ROOT, "data", "of_store")           # gitignored; its copy lives on branch BRANCH
 BRANCH = "of-store"
 TIP = "refs/ofstore/tip"                                 # our local copy of the branch tip (any remote name / path)
+REMOTE = "https://github.com/dcondax1-wq/Olympus"        # day-335-ofyear: the one home (CLAUDE.md); was `origin` = an old repo here
+SEED_BRANCH, SEED_TIP, SEED_DIR = "of-days", "refs/ofstore/seed", "research/orderflow/real_days"
+_SEED_FILE = re.compile(r"^NQ_(?:bars5m|fp5m|depth5m)\.csv\.gz$|^NQ_meta\.json$")
 MARK = "_bf_ask.json"
 ASK_TTL_S = 3 * 3600                                      # an ask is reused this long (its pages are kept 3 h on ntfy)
 WAIT_MIN = 25.0
@@ -96,6 +110,53 @@ def _git(args, cwd=ROOT, env=None, inp=None, timeout=300):
     return r.returncode, r.stdout, r.stderr
 
 
+def remote_for(repo: str = ROOT) -> str:
+    """The git remote NAME whose URL is the Olympus repo, else the Olympus URL itself (never another repo's `origin`)."""
+    try:
+        c, o, _e = _git(["remote", "-v"], cwd=repo)
+        for ln in o.decode("utf-8", "replace").splitlines():
+            parts = ln.split()
+            if len(parts) >= 2 and re.search(r"github\.com[/:]dcondax1-wq/olympus(?:\.git)?/?$", parts[1], re.I):
+                return parts[0]
+    except Exception:  # noqa: BLE001
+        pass
+    return REMOTE
+
+
+def seed(out_dir: str = OUT, remote: str | None = None, repo: str = ROOT) -> int:
+    """The 53 real order-flow days of branch of-days (research/orderflow/real_days/<day>/) -> out_dir/<day>/of/ for days not held.
+    -> days written. Never raises."""
+    n = 0
+    try:
+        import tarfile
+        remote = remote or remote_for(repo)
+        c, _o, _e = _git(["fetch", "-q", "--depth", "1", remote, f"+refs/heads/{SEED_BRANCH}:{SEED_TIP}"], cwd=repo)
+        if c != 0:
+            return 0
+        c, tb, _e = _git(["archive", SEED_TIP, SEED_DIR], cwd=repo)
+        if c != 0:
+            return 0
+        have = set(of_days(out_dir))
+        got = {}
+        with tarfile.open(fileobj=io.BytesIO(tb)) as tf:
+            for m in tf.getmembers():
+                parts = m.name.split("/")
+                if m.isfile() and len(parts) == 5 and _DAY.match(parts[3]) and _SEED_FILE.match(parts[4]) and parts[3] not in have:
+                    got.setdefault(parts[3], {})[parts[4]] = tf.extractfile(m).read()
+        for d, fs in sorted(got.items()):
+            if not all(f in fs for f in ("NQ_bars5m.csv.gz", "NQ_fp5m.csv.gz", "NQ_meta.json")):
+                continue
+            base = os.path.join(out_dir, d, "of")
+            os.makedirs(base, exist_ok=True)
+            for f, b in fs.items():
+                with open(os.path.join(base, f), "wb") as fh:
+                    fh.write(b)
+            n += 1
+    except Exception:  # noqa: BLE001
+        pass
+    return n
+
+
 def save(out_dir: str = OUT, store: str = STORE) -> list:
     """Pack every order-flow day of out_dir into store/<YYYY-MM>.ofp (only months whose days changed). -> months written."""
     from engine import ofpack
@@ -135,9 +196,10 @@ def save(out_dir: str = OUT, store: str = STORE) -> list:
     return wrote
 
 
-def restore(out_dir: str = OUT, store: str = STORE, remote: str = "origin", repo: str = ROOT) -> int:
+def restore(out_dir: str = OUT, store: str = STORE, remote: str | None = None, repo: str = ROOT) -> int:
     """git fetch <remote> of-store -> store/ (its files) -> unpack the days out_dir lacks. -> days written. Never raises."""
     n = 0
+    remote = remote or remote_for(repo)
     try:
         c, _o, _e = _git(["fetch", "-q", "--depth", "1", remote, f"+refs/heads/{BRANCH}:{TIP}"], cwd=repo)
         if c == 0:
@@ -168,10 +230,11 @@ def restore(out_dir: str = OUT, store: str = STORE, remote: str = "origin", repo
     return n
 
 
-def push(store: str = STORE, remote: str = "origin", repo: str = ROOT, tries: int = 4, sleep=None) -> tuple:
+def push(store: str = STORE, remote: str | None = None, repo: str = ROOT, tries: int = 4, sleep=None) -> tuple:
     """Commit store/*.ofp + index.json as the next commit of branch of-store and push it (a temp index: the work tree and the
     current branch are never touched). -> (ok, why)."""
     sleep = sleep or time.sleep
+    remote = remote or remote_for(repo)
     try:
         files = sorted(f for f in os.listdir(store) if f.endswith(".ofp") or f == "index.json")
     except OSError:
@@ -227,41 +290,51 @@ def _mark(out_dir):
         return {}
 
 
-def ask_and_collect(out_dir: str = OUT, wait_min: float = WAIT_MIN, pages: int = 12, sleep=None, now_fn=None) -> dict:
-    """Post ONE "bf" ask (or reuse the one out < 3 h), collect its pages as they come, extract each. -> summary dict."""
+def ask_and_collect(out_dir: str = OUT, wait_min: float = WAIT_MIN, pages: int = 12, sleep=None, now_fn=None, ask: bool = True) -> dict:
+    """Post ONE "bf" ask (or reuse the one out < 3 h; ask=False: none, the harvest only), collect EVERY signed "bf" page on the topic
+    (whoever asked: day-335-ofyear, the PC's standing order answers asks of other sessions too), extract each. -> summary dict."""
     from engine import datafeed as DF, ofbackfill as BF
     sleep = sleep or time.sleep
     now_fn = now_fn or time.time
     os.makedirs(out_dir, exist_ok=True)
     have = of_days(out_dir)
     mk = _mark(out_dir)
-    res = {"before": len(have), "pages": 0, "got": [], "pc": None, "held": None, "rid": None}
-    if mk.get("rid") and now_fn() - float(mk.get("t") or 0) < ASK_TTL_S:
-        rid, t0 = mk["rid"], int(mk["t"])
+    res = {"before": len(have), "pages": 0, "got": [], "pc": None, "held": None, "rid": None, "nr": mk.get("nr"), "lcw": mk.get("lcw")}
+    rid, t0 = mk.get("rid"), int(mk.get("t") or 0)
+    if not ask:
+        say("Harvest only: no ask (the PC's standing order sends in the hour before its ntfy reset).")
+    elif rid and now_fn() - float(t0 or 0) < ASK_TTL_S:
         say(f"The backfill ask {rid} is still out ({int((now_fn() - t0) // 60)} min old): collecting its pages.")
     else:
         rid, t0 = "bf" + secrets.token_hex(4), int(now_fn())
         since = (dt.date.today() - dt.timedelta(days=DF.DAYS_BACK_OF - 5)).isoformat()
         extra = {**BF.have_bitmap(have), "pages": int(pages)}
         ok, why = DF.post_request(rid, since, t0, what="bf", extra=extra)
-        if not ok:
-            res["held"] = f"could not ask the PC: {why}"
-            say(res["held"])
-            return res
-        json.dump({"rid": rid, "t": t0, "have": len(have)}, open(os.path.join(out_dir, MARK), "w", encoding="utf-8"))
-        say(f"Asked the PC for every order-flow day we do not hold ({len(have)} here; request {rid}).")
+        if ok:
+            say(f"Asked the PC for every order-flow day we do not hold ({len(have)} here; request {rid}).")
+        else:                                           # the cloud's shared ntfy address can be out of messages: harvest anyway
+            res["ask_failed"] = f"could not ask the PC: {why}"
+            say(res["ask_failed"] + " (the PC's standing order from an earlier ask still sends; harvesting what is on the topic)")
+            rid, t0 = None, 0
+    if rid:
+        json.dump({**mk, "rid": rid, "t": t0, "have": len(have)}, open(os.path.join(out_dir, MARK), "w", encoding="utf-8"))
     res["rid"] = rid
     base, topic = DF.feed_cfg()
-    seen = set(mk.get("seen") or []) if mk.get("rid") == rid else set()
+    seen = set(mk.get("seen") or [])
     end = now_fn() + 60.0 * wait_min
     while True:
-        ok, msgs = DF.poll(base, topic, int(t0 - 60))
+        ok, msgs = DF.poll(base, topic, "12h")
         now = int(now_fn())
         done = False
         for m in msgs if ok else []:
             x = DF.parse_answer(m, now, base)
-            if not x or x.get("what") != "bf" or not (x.get("req") == rid or rid in (x.get("also") or [])):
+            if not x or x.get("what") != "bf":
                 continue
+            ours = bool(rid) and (x.get("req") == rid or rid in (x.get("also") or []))
+            if x.get("nr"):
+                res["nr"] = int(DF._num(x.get("nr")))
+            if x.get("lcw"):
+                res["lcw"] = x.get("lcw")
             if x.get("mid") in seen:
                 continue
             seen.add(x.get("mid"))
@@ -272,17 +345,18 @@ def ask_and_collect(out_dir: str = OUT, wait_min: float = WAIT_MIN, pages: int =
                     wrote = extract_bf(fetch_bundle(x), out_dir)
                     res["pages"] += 1
                     res["got"] += [d for d, _p in wrote]
-                    say(f"  page {x.get('page')}: {len(wrote)} days {x.get('from')} .. {x.get('to')} ({int(x.get('bytes') or 0):,} B, "
-                        f"x{x.get('ratio')} of gzip; messages free after it ~{x.get('left')})")
-                except ValueError as e:
+                    say(f"  page {x.get('page')}{' (last call)' if x.get('lc') else ''}: {len(wrote)} days {x.get('from')} .. "
+                        f"{x.get('to')} ({int(x.get('bytes') or 0):,} B, x{x.get('ratio')} of gzip; messages free after it ~{x.get('left')})")
+                except (ValueError, OSError) as e:
                     say(f"  page {x.get('page')} not usable: {e}")
-            if x.get("held"):
+            if ours and x.get("held"):
                 res["held"] = x["held"]
-            if not x.get("more") or x.get("more_tomorrow") or (not x.get("days") and x.get("held")):
+            if ours and (not x.get("more") or x.get("more_tomorrow") or (not x.get("days") and x.get("held"))):
                 done = True
                 res["more"] = bool(x.get("more"))
         try:
-            mk = {"rid": rid, "t": t0, "seen": sorted(s for s in seen if s)[-300:]}
+            mk = {**_mark(out_dir), **({"rid": rid, "t": t0} if rid else {}), "seen": sorted(s_ for s_ in seen if s_)[-300:],
+                  "nr": res.get("nr"), "lcw": res.get("lcw")}
             json.dump(mk, open(os.path.join(out_dir, MARK), "w", encoding="utf-8"))
         except OSError:
             pass
@@ -293,6 +367,20 @@ def ask_and_collect(out_dir: str = OUT, wait_min: float = WAIT_MIN, pages: int =
     return res
 
 
+def lastcall_line(nr) -> str:
+    """When the PC's standing order sends (the hour before its ntfy reset) and until when to harvest (pages live 3 h)."""
+    try:
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        r = dt.datetime.fromtimestamp(int(nr), et)
+        a = r - dt.timedelta(hours=1)
+        z = r + dt.timedelta(hours=2)
+        return (f"the PC's ntfy day resets {r:%a %H:%M} ET: its pages go {a:%H:%M}-{r:%H:%M} ET (flat only); "
+                f"harvest by {z:%H:%M} ET (tools/of_backfill.py --harvest --push)")
+    except (TypeError, ValueError, OSError):
+        return "the PC's ntfy reset is not known yet (it comes with its first page)"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Backfill the PC's order-flow summary year into the cloud (engine/ofbackfill.py)")
     ap.add_argument("--wait", type=float, default=WAIT_MIN, help="minutes to wait for the pages (0 = only ask)")
@@ -301,30 +389,35 @@ def main(argv=None) -> int:
     ap.add_argument("--restore-only", action="store_true")
     ap.add_argument("--no-restore", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--harvest", action="store_true", help="no ask: only collect the signed pages on the topic (day-335-ofyear)")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--store", default=STORE)
     a = ap.parse_args(argv)
     if a.status:
         ds = of_days(a.out)
+        mk = _mark(a.out)
         say(json.dumps({"days_here": len(ds), "first": ds[0] if ds else None, "last": ds[-1] if ds else None,
-                        "ask": {k: v for k, v in _mark(a.out).items() if k != "seen"}}, indent=1))
+                        "ask": {k: v for k, v in mk.items() if k != "seen"}, "last_call": lastcall_line(mk.get("nr"))}, indent=1))
         return 0
     if not a.no_restore:
         n = restore(a.out, a.store)
-        say(f"store: {n} day(s) restored from branch {BRANCH}; {len(of_days(a.out))} order-flow days here")
+        k = seed(a.out)
+        say(f"store: {n} day(s) restored from branch {BRANCH}, {k} seeded from branch {SEED_BRANCH}; "
+            f"{len(of_days(a.out))} order-flow days here")
     if a.restore_only:
         return 0
-    r = ask_and_collect(a.out, a.wait, a.pages)
+    r = ask_and_collect(a.out, a.wait, a.pages, ask=not a.harvest)
     wrote = save(a.out, a.store) if r["got"] else []
     pc = r.get("pc") or {}
     say(f"backfill: {r['before']} -> {r.get('after', r['before'])} days here (+{len(set(r['got']))} in {r['pages']} page(s)); "
         f"the PC holds {pc.get('of_days', '?')} summary days (oldest {pc.get('of_oldest', '?')}), "
         f"{pc.get('tick_days', '?')} tick days (oldest {pc.get('tick_oldest', '?')})"
         + (f"; held: {r['held']}" if r.get("held") else "") + ("; more next run" if r.get("more") else ""))
+    say("last call: " + lastcall_line(r.get("nr")))
     if a.push and (wrote or r["got"]):
         ok, why = push(a.store)
         say(f"store branch {BRANCH}: {'pushed ' + why if ok else why}")
-    return 0 if r["got"] or not (r.get("held") or "").startswith("could not") else 1
+    return 0 if r["got"] or not r.get("ask_failed") else 1
 
 
 if __name__ == "__main__":
