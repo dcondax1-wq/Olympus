@@ -27,6 +27,15 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-01 afternoon landing "ready wave" (pc, gate SAME; PC applies at 16:00+ when flat)
+- Hand close by NinjaTrader's Close button (OCO legs cancelled first) now booked as "closed outside the bot" after 2 flat polls (day-handclose-cancel-rt); tp_alert sees combo25 (day-tpalert).
+- BLITZ Sim practice lane (engine/blitz_lane.py, blitz_grad.py; OFF until owner `/blitzlane on`; Sim/Playback only; gate 40 trades PF 1.30, $1,500 DD, slip <= 2 ticks). Cloud job still to wire: `python -X utf8 -m engine.blitz_grad decide`.
+- POSEIDON graduation tracker (engine/of_grad.py, ck.og; 30 Sim trades from Nov 28, PF 1.20, $1,200 + full-year check) + one Decide card when it passes (tools/of_graduate.py).
+- Order-flow year to the cloud: PC "last call" pages in the last hour before ntfy reset, flat only (engine/ofbackfill.py, OFP2 packing ~43 days/page). Cloud: post one ask after 18:19 ET (`python tools/of_backfill.py --wait 0`), harvest nightly ~20:00 ET (`--harvest --push`). LC floor 12 kept in the final 15 min (status ticks may pause up to 15 min after hours).
+- Phone Ready board nq/ready.html (BLITZ + POSEIDON progress, Today only if the day matches).
+- Research NO: learned walk-forward exit (0 of 4 picks pass; misses the 5-8R runners). docs/TESTED_AND_REJECTED.md.
+- Lead fixes at landing: BLITZ card counts forward trades ("f"), bzl ahead of ofp/ofl in EXT_ORDER, test_of_grad writer check narrowed.
+
 ## Owner decisions 2026-12-01 (chat)
 - Decide fast-entry: YES. Not yet applied: the switch is PC-local (python -X utf8 -m engine.fast_entry --on at the PC); shipping it as a
   tracked switch through the update was blocked by the session's safety check -> the owner runs the one line at the PC (or says so).
