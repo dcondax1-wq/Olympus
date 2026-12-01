@@ -2622,7 +2622,9 @@ class NinjaTraderAdapter:
             return
         dead = [name for name, x in (("stop", s), ("target", t)) if x and x["state"] in DEAD]
         if dead:
-            if self._flat_since(lg["instrument"], (lg.get("fill_mtime") or 0) + 0.001):
+            # red team #56: only with a KNOWN fill time: without one, _flat_since(..., 0.001) accepts any old FLAT file, and a dead
+            # (rejected / cancelled) stop on a real position would then be retired with no flatten = a naked position
+            if lg.get("fill_mtime") and self._flat_since(lg["instrument"], float(lg["fill_mtime"]) + 0.001):
                 # 2026-12-01: NinjaTrader's Close / Flatten button closes the position AND cancels our stop / target, so the
                 # cancelled legs were seen before the two flat polls below: that is the owner's hand close, not a lost bracket.
                 # The position file (written after the fill) already says FLAT: nothing to flatten; retire it as closed outside
