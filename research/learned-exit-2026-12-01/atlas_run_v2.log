@@ -1,0 +1,39 @@
+[   15s] identity mismatches EMA 0 / 651, S/R 0 / 379, MACD 0 / 2631 candidates
+[   17s] record pass changes 0; rows 31193 from 1347 of 1423 trades; hold-worse share 0.604 (weighted 0.746)
+[  128s] GBT: 27454 rows predicted, last month 2026-11
+[  134s] LOGIT: 27454 rows predicted, last month 2026-11
+[  239s] v2 target dR: weighted mean -0.120 R, median -0.433 R
+[  343s] EVGBT: 27454 rows scored; share of rows with predicted dR < 0: 0.576
+[  344s] EVLIN: 27454 rows scored; share of rows with predicted dR < 0: 0.503
+[  449s] EVGBT m0.00  Jan-Jun 2026: PF 0.89 $-266/mo | Jul-Nov 2026: PF 0.79 $-438/mo | 2021-25: PF 0.49 $-2,361/mo | p 0.9748 | changed {'2021-25': 974, 'Jan-Jun 2026': 103, 'Jul-Nov 2026': 65}
+[  450s] EVGBT m0.10  Jan-Jun 2026: PF 0.96 $-108/mo | Jul-Nov 2026: PF 0.85 $-318/mo | 2021-25: PF 0.51 $-2,330/mo | p 0.973 | changed {'2021-25': 954, 'Jan-Jun 2026': 102, 'Jul-Nov 2026': 63}
+[  451s] EVGBT m0.25  Jan-Jun 2026: PF 1.13 $341/mo | Jul-Nov 2026: PF 1.19 $425/mo | 2021-25: PF 0.52 $-2,439/mo | p 0.9817 | changed {'2021-25': 873, 'Jan-Jun 2026': 95, 'Jul-Nov 2026': 58}
+[  452s] EVGBT m0.50  Jan-Jun 2026: PF 2.08 $3,424/mo | Jul-Nov 2026: PF 1.49 $1,693/mo | 2021-25: PF 0.65 $-2,420/mo | p 0.9856 | changed {'2021-25': 439, 'Jan-Jun 2026': 60, 'Jul-Nov 2026': 18}
+[  453s] EVLIN m0.00  Jan-Jun 2026: PF 0.87 $-315/mo | Jul-Nov 2026: PF 0.64 $-758/mo | 2021-25: PF 0.47 $-2,580/mo | p 0.9931 | changed {'2021-25': 947, 'Jan-Jun 2026': 104, 'Jul-Nov 2026': 67}
+[  453s] EVLIN m0.10  Jan-Jun 2026: PF 1.26 $639/mo | Jul-Nov 2026: PF 0.69 $-684/mo | 2021-25: PF 0.55 $-2,457/mo | p 0.9895 | changed {'2021-25': 830, 'Jan-Jun 2026': 95, 'Jul-Nov 2026': 63}
+[  454s] EVLIN m0.25  Jan-Jun 2026: PF 1.14 $408/mo | Jul-Nov 2026: PF 0.87 $-303/mo | 2021-25: PF 0.67 $-1,987/mo | p 0.9428 | changed {'2021-25': 677, 'Jan-Jun 2026': 83, 'Jul-Nov 2026': 56}
+[  455s] EVLIN m0.50  Jan-Jun 2026: PF 1.72 $3,163/mo | Jul-Nov 2026: PF 1.46 $1,610/mo | 2021-25: PF 0.79 $-1,685/mo | p 0.8439 | changed {'2021-25': 319, 'Jan-Jun 2026': 32, 'Jul-Nov 2026': 25}
+[  456s] GBT 0.85     Jan-Jun 2026: PF 1.04 $92/mo | Jul-Nov 2026: PF 1.35 $753/mo | 2021-25: PF 0.52 $-2,560/mo | p 0.9893 | changed {'2021-25': 859, 'Jan-Jun 2026': 98, 'Jul-Nov 2026': 61}
+[  457s] GBT 0.90     Jan-Jun 2026: PF 1.34 $1,124/mo | Jul-Nov 2026: PF 1.86 $2,342/mo | 2021-25: PF 0.62 $-2,650/mo | p 0.9926 | changed {'2021-25': 529, 'Jan-Jun 2026': 72, 'Jul-Nov 2026': 39}
+[  458s] GBT 0.95     Jan-Jun 2026: PF 2.58 $7,705/mo | Jul-Nov 2026: PF 1.9 $3,459/mo | 2021-25: PF 0.81 $-1,716/mo | p 0.8948 | changed {'2021-25': 12}
+[  459s] LOGIT 0.85   Jan-Jun 2026: PF 1.09 $281/mo | Jul-Nov 2026: PF 1.06 $159/mo | 2021-25: PF 0.6 $-2,431/mo | p 0.9844 | changed {'2021-25': 734, 'Jan-Jun 2026': 86, 'Jul-Nov 2026': 52}
+[  459s] LOGIT 0.90   Jan-Jun 2026: PF 1.58 $2,114/mo | Jul-Nov 2026: PF 0.95 $-154/mo | 2021-25: PF 0.65 $-2,465/mo | p 0.9955 | changed {'2021-25': 617, 'Jan-Jun 2026': 79, 'Jul-Nov 2026': 46}
+[  460s] LOGIT 0.95   Jan-Jun 2026: PF 2.76 $7,971/mo | Jul-Nov 2026: PF 1.81 $3,033/mo | 2021-25: PF 0.81 $-1,687/mo | p 0.8258 | changed {'2021-25': 167, 'Jan-Jun 2026': 22, 'Jul-Nov 2026': 9}
+[  461s] pick LOGIT 0.95; placebo @ 0.25: Jan-Jun 2026 $7,605/mo | Jul-Nov 2026 $3,466/mo | 2021-25 $-1,966/mo
+[  466s] ATLAS 25K scorer, 15 books ...
+  25K ATLAS live: Jan-Jun 2026 2w 57.1/3.4 1st pay 21.0 paid 96.9% $1652/mo | Jul-Nov 2026 2w 40.4/0.0 1st pay 20.5 paid 39.1% $1005/mo | 2021-25 2w 17.1/27.8 1st pay 16.0 paid 7.7% $-209/mo
+  25K EVGBT m0.00: Jan-Jun 2026 2w 0.8/0.0 1st pay None paid 0.0% $-253/mo | Jul-Nov 2026 2w 0.0/0.0 1st pay None paid 0.0% $-62/mo | 2021-25 2w 4.0/3.4 1st pay 17.5 paid 0.7% $-524/mo
+  25K EVGBT m0.10: Jan-Jun 2026 2w 0.8/0.0 1st pay None paid 0.0% $-177/mo | Jul-Nov 2026 2w 0.0/0.0 1st pay None paid 0.0% $139/mo | 2021-25 2w 4.0/4.4 1st pay 17.5 paid 0.7% $-541/mo
+  25K EVGBT m0.25: Jan-Jun 2026 2w 2.5/0.0 1st pay None paid 0.0% $-239/mo | Jul-Nov 2026 2w 10.1/0.0 1st pay None paid 0.0% $216/mo | 2021-25 2w 4.0/6.5 1st pay 17.5 paid 0.7% $-585/mo
+  25K EVGBT m0.50: Jan-Jun 2026 2w 37.8/0.0 1st pay 34.0 paid 86.7% $412/mo | Jul-Nov 2026 2w 24.2/0.0 1st pay 19.0 paid 32.6% $834/mo | 2021-25 2w 7.2/16.9 1st pay 47.5 paid 2.4% $-571/mo
+  25K EVLIN m0.00: Jan-Jun 2026 2w 0.8/0.0 1st pay None paid 0.0% $-180/mo | Jul-Nov 2026 2w 0.0/0.0 1st pay None paid 0.0% $-154/mo | 2021-25 2w 4.5/4.3 1st pay 17.5 paid 0.7% $-557/mo
+  25K EVLIN m0.10: Jan-Jun 2026 2w 2.5/0.0 1st pay None paid 0.0% $-35/mo | Jul-Nov 2026 2w 0.0/0.0 1st pay None paid 0.0% $-264/mo | 2021-25 2w 5.6/7.7 1st pay 17.5 paid 0.7% $-525/mo
+  25K EVLIN m0.25: Jan-Jun 2026 2w 2.5/0.0 1st pay None paid 0.0% $-157/mo | Jul-Nov 2026 2w 0.0/0.0 1st pay None paid 0.0% $-291/mo | 2021-25 2w 6.8/10.1 1st pay 16.0 paid 1.5% $-496/mo
+  25K EVLIN m0.50: Jan-Jun 2026 2w 24.4/0.0 1st pay 45.0 paid 90.6% $-72/mo | Jul-Nov 2026 2w 30.3/5.1 1st pay 17.0 paid 23.9% $751/mo | 2021-25 2w 13.2/21.9 1st pay 28.0 paid 3.6% $-405/mo
+  25K GBT 0.85: Jan-Jun 2026 2w 2.5/0.0 1st pay None paid 0.0% $-23/mo | Jul-Nov 2026 2w 10.1/0.0 1st pay None paid 0.0% $389/mo | 2021-25 2w 4.2/7.2 1st pay 17.5 paid 0.7% $-549/mo
+  25K GBT 0.90: Jan-Jun 2026 2w 15.1/0.0 1st pay 46.5 paid 1.6% $584/mo | Jul-Nov 2026 2w 28.3/0.0 1st pay 61.0 paid 19.6% $1404/mo | 2021-25 2w 7.0/16.7 1st pay 17.5 paid 0.7% $-536/mo
+  25K GBT 0.95: Jan-Jun 2026 2w 57.1/3.4 1st pay 21.0 paid 96.9% $1652/mo | Jul-Nov 2026 2w 40.4/0.0 1st pay 20.5 paid 39.1% $1005/mo | 2021-25 2w 16.8/29.2 1st pay 15.0 paid 7.4% $-313/mo
+  25K LOGIT 0.85: Jan-Jun 2026 2w 2.5/0.0 1st pay None paid 0.0% $-240/mo | Jul-Nov 2026 2w 8.1/0.0 1st pay None paid 0.0% $-121/mo | 2021-25 2w 4.3/12.2 1st pay 17.5 paid 0.7% $-502/mo
+  25K LOGIT 0.90: Jan-Jun 2026 2w 22.7/0.0 1st pay 52.0 paid 27.3% $-14/mo | Jul-Nov 2026 2w 12.1/0.0 1st pay None paid 0.0% $-38/mo | 2021-25 2w 7.9/16.8 1st pay 17.5 paid 1.1% $-454/mo
+  25K LOGIT 0.95: Jan-Jun 2026 2w 54.6/2.5 1st pay 22.0 paid 100.0% $1378/mo | Jul-Nov 2026 2w 40.4/4.0 1st pay 21.5 paid 43.5% $761/mo | 2021-25 2w 16.5/26.2 1st pay 23.0 paid 8.5% $-423/mo
+[  502s] -> atlas_results_v2.json
