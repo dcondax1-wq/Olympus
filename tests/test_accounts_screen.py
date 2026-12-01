@@ -90,6 +90,17 @@ def post(t=T, lts=None, on=None, ar=None):
     return core, [ext]
 
 
+def nt_post(age=20, glance=True):
+    """day-nttruth: post() + NinjaTrader's own rows (tools/pc_report.py "nt"): the 50K FLAT, up $1,120 today, while the bot's glance still
+    holds a SHORT 1 (+$420; the owner's 11-30 case); ATLAS SHORT 1 +$210 open in both; rows written `age` s before the PC looked"""
+    core, exts = post()
+    core["nt"] = {"t": core["reporter"]["t"] - age, "a": [["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6018", "atlas", "S1", 210, 25401, 0, 0]]}
+    if glance:
+        core["pc"]["glance"] = {"t": T, "bots": [{"id": "lit", "on": True, "armed": True, "pos": {"side": "SHORT", "qty": 1, "entry": 27420.0, "stop": 27440.0,
+                                                                                               "target": 27300.0, "risk_usd": 40.0, "now_usd": 420.0}}]}
+    return core, exts
+
+
 def ndjson(core, exts) -> str:
     lines = [{"event": "message", "time": e["rt"], "message": json.dumps(e)} for e in exts]
     lines.append({"event": "message", "time": core["reporter"]["t"], "message": json.dumps(core)})
@@ -126,7 +137,12 @@ const fs = require('fs'), path = require('path');
     const lite = sc.nd ? F.parseLatest(sc.nd) : null, now = sc.now;
     const h = lite ? F.homeOver({}, lite, now, null) : {};
     const e = et(now);
-    out[name] = A.build(D.accounts(h, IN.biz, now), K7.rows(lite, now), { lite, biz: IN.biz, payday: IN.payday, nowS: now, today: K7.tradingDay(now), minuteET: e.min, etDate: e.date });
+    const ctx = { ntTruth: D.ntTruth, lite, biz: IN.biz, payday: IN.payday, nowS: now, today: K7.tradingDay(now), minuteET: e.min, etDate: e.date };
+    out[name] = A.build(D.accounts(h, IN.biz, now), K7.rows(lite, now), ctx);
+    if (sc.nt) {                                        // day-nttruth: the page's extras (c.x.nt) + the strip's totals, as accounts.js draws them
+      out[name].nt = Object.fromEntries(out[name].cards.map((c) => [c.key, A.extras(c, ctx).nt]));
+      out[name].tot = A.totals(out[name].cards);
+    }
   }
   out.cme = IN.days.map((d) => [d, A.fullClosure(d), A.earlyClose(d)]);
   out.act = IN.acts.map(([b, t]) => { const e = et(t); return [b, t, A.actDay(b, K7.tradingDay(t), e.min, e.date)]; });
@@ -181,7 +197,9 @@ def part_b():
     calm = post(lts={"mffu50k_eval": "2026-11-23", "b25k_2": "2026-11-23", "atlas": "2026-11-20", "rapid": "2026-11-23", "rapid2": None})
     off = post(on={"lit": True, "atlas": True, "x:b25k_2": True}, ar={"lit": [1, 1], "atlas": [1, 1], "b25k_2": [1, 1], "rapid": [1, 1], "rapid2": [1, 0]})
     scen = {"today": {"nd": ndjson(c1, e1), "now": NOW}, "stale": {"nd": ndjson(*stale), "now": NOW}, "calm": {"nd": ndjson(*calm), "now": NOW},
-            "off": {"nd": ndjson(*off), "now": NOW}, "none": {"nd": None, "now": NOW}}
+            "off": {"nd": ndjson(*off), "now": NOW}, "none": {"nd": None, "now": NOW},
+            "nt": {"nd": ndjson(*nt_post()), "now": NOW, "nt": True}, "ntold": {"nd": ndjson(*nt_post(age=900)), "now": NOW, "nt": True},
+            "ntnone": {"nd": ndjson(c1, e1), "now": NOW, "nt": True}}
     r = node_run(scen, days, acts)
     if r is None:
         print("  (node not installed: part b skipped)")
@@ -236,6 +254,20 @@ def part_b():
     txt = json.dumps(r["today"])
     check("b. only the last 4 digits ever (no 5+ digit run that is not money / a date)", not re.search(r"(?<![\d$,.-])\d{5,}(?![\d,])", txt.replace("2026", "")), re.findall(r"\d{5,}", txt)[:4])
     check("b. safeName turns a broker id into its last 4", r["safe"] == ["··4567 x", "Rapid EOD 25K #2", "acct ··4321"], r["safe"])
+    # day-nttruth: NinjaTrader's own word on the cards
+    Nt, No, Nn = r["nt"], r["ntold"], r["ntnone"]
+    z, a = Nt["nt"].get("zlarior") or {}, Nt["nt"].get("atlas") or {}
+    check("b. NinjaTrader FLAT +$1,120 today on the 50K while the bot's glance holds SHORT 1: the plain differs line, NinjaTrader's today counted",
+          z.get("line") == "NinjaTrader: FLAT · +$1,120 today" and z.get("differs") is True and z.get("diffLine") == "Bot record differs from NinjaTrader — NinjaTrader is the truth"
+          and z.get("todayUsd") == 1120 and z.get("fresh") is True, z)
+    check("b. ATLAS: NinjaTrader SHORT 1 +$210 open, today $0 vs the bot's -$35 (under $50): no differs line", a.get("line") == "NinjaTrader: SHORT 1 · +$210 open"
+          and a.get("differs") is False, a)
+    check("b. accounts NinjaTrader does not name: nt null (nothing made up)", all(Nt["nt"].get(k) is None for k in ("fresh25", "rapid1", "rapid2")), Nt["nt"])
+    check("b. the strip's 'Today, all accounts' = NinjaTrader's +$1,120 (50K) + $0 (ATLAS) + the bot's $0s; no nt block = the bot's +$22 - $35",
+          Nt["tot"]["today"] == 1120 and Nn["tot"]["today"] == -13 and all(v is None for v in Nn["nt"].values()), (Nt["tot"], Nn["tot"]))
+    zo = No["nt"].get("zlarior") or {}
+    check("b. NinjaTrader's row 15 min older than the PC's look: its line says how old, never overrides or 'differs'",
+          zo.get("fresh") is False and zo.get("differs") is False and "(15 min old)" in zo.get("line", "") and No["tot"]["today"] == -13, (zo, No["tot"]))
     bad = [d for d, f, e in r["cme"] if f != CC.full_closure(d) or e != CC.early_close(d)]
     check("b. CME closures + early halts = engine/cme_calendar on every day of 2026-2027", not bad, bad[:5])
     mism = []
@@ -362,6 +394,27 @@ def part_d():
                         p.evaluate("document.getElementById('acct-rapid2').scrollIntoView({block: 'center'})")
                         p.screenshot(path=os.path.join(SHOTS, "accounts-390-new-rapid.png"), full_page=False)
                 ctx.close()
+            # day-nttruth: NinjaTrader flat + up $1,120 on the 50K while the bot's record still holds a SHORT
+            core, exts = nt_post()
+            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(core, exts)})
+            p.goto(f"{origin}/nq/accounts.html?at={at}")
+            p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
+            p.wait_for_timeout(700)
+            p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
+            o = p.evaluate("""() => { const z = document.getElementById('acct-zlarior'); return { nt: [...document.querySelectorAll('.ac-nt')].map((e) => e.textContent),
+                diff: [...document.querySelectorAll('.ac-ntdiff')].map((e) => e.textContent), zopen: !!z.querySelector('.ac-open'), znow: z.querySelector('.ac-now') ? z.querySelector('.ac-now').textContent : '',
+                ztoday: [...z.querySelectorAll('.ac-num')][1].textContent, tot: document.getElementById('tot').textContent }; }""")
+            check("d. 390 px, the 11-30 case: the 50K card says 'NinjaTrader: FLAT · +$1,120 today' + the plain differs line, no open-trade box, Today = NinjaTrader's",
+                  "NinjaTrader: FLAT · +$1,120 today" in o["nt"] and "NinjaTrader: SHORT 1 · +$210 open" in o["nt"]
+                  and o["diff"] == ["Bot record differs from NinjaTrader — NinjaTrader is the truth"] and not o["zopen"] and "In a trade" not in o["znow"]
+                  and o["ztoday"] == "Today · NinjaTrader+$1,120" and "+$1,120" in o["tot"], o)
+            check("d. nt: taps >= 44 px, no sideways scroll, nothing fetched off the site, no console error",
+                  not AK.taps(p) and AK.no_sideways(p) and not off and not errs and p.mocked, (AK.taps(p)[:4], off[:3], errs[:3]))
+            if shots:
+                os.makedirs(SHOTS, exist_ok=True)
+                p.evaluate("document.getElementById('acct-zlarior').scrollIntoView({block: 'start'})")
+                p.screenshot(path=os.path.join(SHOTS, "accounts-390-nt.png"), full_page=False)
+            ctx.close()
             # PC quiet 3 hours: honest stale header
             core, exts = post(t=NOW - 3 * 3600)
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(core, exts)})

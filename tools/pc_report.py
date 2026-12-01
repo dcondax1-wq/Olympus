@@ -77,7 +77,9 @@ EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", 
 EXT_LAST = ("bf", "glog", "bx")   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+# nt (day-nttruth 2026-12-01): NinjaTrader's OWN word per account (engine/nt_truth.tiny: position, unrealized / cash / today's realized $,
+#   last 4 digits only, <= 360 bytes) in the CORE: the phone shows it next to the bot's record and says so when the two differ
 # ab (day-atlasmiss 2026-11-27): ATLAS's account B position record + today's skip reasons (engine/account_b.status_tiny, <= ~320 bytes)
 #   in the CORE, so every 15-minute post says why ATLAS's own account did not take a member's signal
 # p4 (day-zerotouch2): the four pillars' states [LIT, ATLAS, BLITZ, Order Flow] in the CORE (~40 bytes: the phone always knows what runs)
@@ -539,6 +541,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
                 snap["live"], snap["live_t"] = lv, int(num(lv["t"]))
         except Exception:  # noqa: BLE001
             pass
+    snap["nt_folder"] = _nt_folder(root, env)     # day-nttruth: NinjaTrader's own files for the "nt" block (None = the real folder, "" = none)
     snap["alerts_pc"] = _telegram_on(root)
     snap["alert_bus"] = _bus_active()       # Telegram / Discord through engine/alert_bus (ALERTS_SETUP.bat): a route of its own
     try:                                    # self-heal (engine/self_heal.py, night-selfheal): fixed / needs you + what grows on disk, <= 300 bytes
@@ -866,6 +869,14 @@ def full(snap: dict) -> dict:
             out["fq"] = fq
     except Exception:  # noqa: BLE001
         pass
+    try:                                     # day-nttruth: NinjaTrader's own position + $ per account (core; None = NinjaTrader reports nothing)
+        if "nt_folder" in snap and snap["nt_folder"] != "":   # gather() sets it; "" = a test's own root: never this PC's NinjaTrader files
+            from engine import nt_truth as _ntt
+            ntb = _ntt.tiny(snap.get("nt_folder"), now=snap.get("t"), ids=_ntt.broker_ids(L))
+            if ntb:
+                out["nt"] = ntb
+    except Exception:  # noqa: BLE001
+        pass
     if isinstance(snap.get("kalshi_rewards"), dict):   # the Kalshi page's "Rewards test (paper)" card (tools/kalshi_rewards_paper.py)
         # only what the card reads (~180 bytes, no per-series rows); it rides an ext post (EXT_ORDER)
         out["kalshi_rewards"] = {k: snap["kalshi_rewards"].get(k) for k in KALSHI_RW_LITE if snap["kalshi_rewards"].get(k) is not None}
@@ -937,12 +948,15 @@ def _life(b) -> dict | None:
 
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
+    nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
     steps = [lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
              lambda o: _d(o.get("board")).pop("lines", None),
              lambda o: [_d(_d(o.get("board")).get(k)).pop("waiting", None) for k in ("lit", "atlas", "blitz")],
              lambda o: [_d(_d(o.get("board")).get(k)).pop("window", None) for k in ("atlas", "blitz")],
              lambda o: o.pop("eh", None),            # the edge chip (tiny) goes before the accounts block
-             lambda o: o.pop("accounts", None)]
+             lambda o: _nt_lean(o.get("nt")),        # day-nttruth: NinjaTrader's rows keep position + $ only (cash, ages go)
+             lambda o: o.pop("accounts", None),
+             lambda o: o.pop("nt", None)]            # NinjaTrader's truth goes after the bot's accounts block (it is what the phone trusts)
     for st in steps:
         if _size(out) <= max_bytes:
             break
@@ -954,10 +968,23 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
                "pc_verdict": {k: _d(out.get("pc_verdict")).get(k) for k in ("code", "label", "level")},
                "reporter": out.get("reporter"), **({"wp": out["wp"]} if out.get("wp") else {}),
                **({"ar": out["ar"]} if out.get("ar") else {}), **({"pulse": out["pulse"]} if out.get("pulse") else {}),
+               **({"nt": nt0} if isinstance(nt0, dict) else {}),
                "board": {"t": bb.get("t"), "data_t": bb.get("data_t"),
                          **{k: {x: _d(bb.get(k)).get(x) for x in ("id", "name", "room", "mll", "balance", "today_pnl", "status")}
                             for k in ("lit", "atlas", "blitz") if bb.get(k)}}}
     return out
+
+
+def _nt_lean(nt) -> None:
+    """The "nt" block's rows without the cash balance and the row ages, in place (engine/nt_truth: [l4, id, p, u, c, r, dt])."""
+    for r in _d(nt).get("a") or []:
+        if isinstance(r, list) and len(r) >= 7:
+            r[4] = r[6] = None
+
+
+def _nt_pos(o) -> list:
+    """[[l4, id, position], ...] of the "nt" block: what NinjaTrader says is open (fingerprint / core_sig)."""
+    return [list(r[:3]) for r in (_d(_d(o).get("nt")).get("a") or []) if isinstance(r, list) and len(r) >= 3]
 
 
 def _cuts(key: str) -> list:
@@ -2569,6 +2596,8 @@ def core_sig(status: dict) -> str:
                   bool(_d(bd.get(k)).get("position"))] for k in ("lit", "atlas")],
            "a": [[_d(a).get("id"), _d(a).get("badge"), _d(a).get("running"), _d(_d(a).get("eval")).get("status"),
                   bool(_d(a).get("position"))] for a in (st.get("accounts") or [])]}
+    if st.get("nt"):                                   # day-nttruth: NinjaTrader's own position per account
+        key["ntp"] = _nt_pos(st)
     import hashlib
     return hashlib.sha1(json.dumps(key, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
 
@@ -2666,6 +2695,8 @@ def fingerprint(out: dict) -> str:
                  for b in (_d(pc.get("glance")).get("bots") or []) if isinstance(b, dict)],
            "at": [[_d(r).get("id"), [list(x[:4]) for x in (_d(r).get("tr") or []) if isinstance(x, list)]]
                   for r in (_d(o.get("at")).get("a") or [])]}
+    if o.get("nt"):                                    # day-nttruth: NinjaTrader's own position changed (a hand close at the PC = an event post)
+        key["ntp"] = _nt_pos(o)
     import hashlib
     return hashlib.sha1(json.dumps(key, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:12]
 

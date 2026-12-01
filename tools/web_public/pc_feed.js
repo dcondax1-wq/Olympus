@@ -29,6 +29,7 @@
 //                                       cloud's paper twin last; a twin never lends trades / days / stats / position / orders)
 //   eval50(list) / payoutLines(...)  -> the real 50K in live.eval's keys / a funded card's payout coach line (business/payoutcoach.js)
 //   homeOver(home, lite, now, coach) -> all of it on one home.json, for the apps that read home.json alone (home_feed.js)
+//                                       (+ nt: NinjaTrader's own position / $ per account, day-nttruth, when the post has it)
 (function (root) {
   'use strict';
   const FRESH_S = 20 * 60;
@@ -523,7 +524,8 @@
       if (e) { if (paper) live.eval_paper = paper; live.eval = e; }
       if (okN(+lite.price) && now - lite.t < FRESH_S) live.price = +lite.price;
       payoutLines(board, accounts, lite, coach || root.PAYOUT_COACH || null, etParts(now).day);
-      return { ...h, live, board, accounts, pc_feed: { t: +lite.t, report_t: rtOf(lite) || null } };
+      // day-nttruth: NinjaTrader's own word per account (the core's "nt": position, open / today's $) rides along for the NQ pages (nqdesk.ntTruth)
+      return { ...h, live, board, accounts, pc_feed: { t: +lite.t, report_t: rtOf(lite) || null }, ...(isObj(lite.nt) ? { nt: copy(lite.nt) } : {}) };
     } catch (e) { return home; }
   }
 

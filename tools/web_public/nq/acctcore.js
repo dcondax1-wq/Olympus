@@ -181,6 +181,7 @@ export function card(a, ctx) {
     goal, eta, etaNote: P ? 'estimate from 1,000 replays, not a promise' : '',
     bots: botsOf(a, ids, lite, isObj(lite) && isObj(lite.pc) ? lite.pc.glance : null), clock,
     ageText: a.has ? `PC ${ago(ageS)}` : a.dot === 'plan' ? 'plan only: no PC numbers yet' : 'no PC numbers yet',
+    ntRow: isObj(a.ntRow) ? a.ntRow : null,   // day-nttruth: NinjaTrader's own row (nqdesk.ntRowFor); the page reads it with nqdesk.ntTruth
   };
 }
 
@@ -300,8 +301,14 @@ export function business(plan, lite) {
 export function extras(c, ctx) {
   const ids = idsOf({ key: c.key }, ctx.biz);
   const funded = c.stage === 'Funded';
-  return { ids, live: c.has || ctx.lite ? liveOf(ids, ctx.lite) : { state: 'none', icon: '', line: '', pos: null }, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
-    seg: k7Segments(c.clock), ring: ringDash(c.roomFrac, 34) };
+  const live = c.has || ctx.lite ? liveOf(ids, ctx.lite) : { state: 'none', icon: '', line: '', pos: null }, pos = live.pos;
+  // day-nttruth: NinjaTrader's own word next to the bot's (ctx.ntTruth = nqdesk.ntTruth, handed in by the page: this core imports no page module)
+  const lt = isObj(ctx.lite) ? num((isObj(ctx.lite.reporter) && ctx.lite.reporter.t) || ctx.lite.t) : null;
+  const nt = typeof ctx.ntTruth === 'function' && c.ntRow ? ctx.ntTruth(c.ntRow, { inTrade: live.state !== 'none' ? live.state === 'in' : null,
+    side: pos && pos.side, openUsd: pos && pos.now, today: c.todayN }, lt) : null;
+  if (nt && nt.todayUsd !== null) c.ntToday = nt.todayUsd;          // the strip's "Today, all accounts" counts NinjaTrader's (totals)
+  return { ids, live, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
+    seg: k7Segments(c.clock), ring: ringDash(c.roomFrac, 34), nt };
 }
 
 /** QA #4: the ONE payout / funded date forecast both nq/ and nq/accounts show (business/payday.json, 1,000 replays, the Jul-Oct-like row).
@@ -319,7 +326,9 @@ export function payoutEta(key, acct, biz, payday) {
 /** the strip on top: today's $ over every account the PC reported, the room left in all, how many accounts are live */
 export function totals(cards) {
   const live = arr(cards).filter((c) => isObj(c) && c.has);
-  const t = live.map((c) => c.todayN).filter((v) => v !== null), r = live.map((c) => c.roomN).filter((v) => v !== null);
+  // day-nttruth: a card whose NinjaTrader row is fresh counts NinjaTrader's today $ (ntToday, set by the page from nqdesk.ntTruth)
+  const t = arr(cards).filter((c) => isObj(c) && (c.has || num(c.ntToday) !== null)).map((c) => num(c.ntToday) ?? c.todayN).filter((v) => v !== null && v !== undefined),
+    r = live.map((c) => c.roomN).filter((v) => v !== null);
   const today = t.length ? t.reduce((a, b) => a + b, 0) : null, room = r.length ? r.reduce((a, b) => a + b, 0) : null;
   return { n: live.length, today, todayText: today === null ? '-' : money(today, true), todayLvl: today === null ? 'none' : today > 0 ? 'ok' : today < 0 ? 'bad' : 'none',
     room, roomText: room === null ? '-' : money(room), funded: live.filter((c) => c.stage === 'Funded').length };

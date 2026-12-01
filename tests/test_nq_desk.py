@@ -166,6 +166,23 @@ import(process.argv[2]).then((D) => {
       D.botState({ has: true, on: false, phase: 'before', before: {} }).word, D.botState(null).word,
       D.botState({ has: true, on: true, phase: 'after', after: { usd: -40, exit: 'STOP', at: '9:00 AM ET' }, before: {} }).tone];
     o.heroJunk = junk.map((j) => { try { D.hero(j, j, j, j, now, false); return 'ok'; } catch (e) { return 'THROW ' + e.message; } });
+    o.heroOpen = [H.openUsd, H.openN];
+    // day-nttruth: NinjaTrader's own rows (the PC's "nt", laid on home by pc_feed.homeOver). The owner's 11-30 case: the bot shows ATLAS short
+    // (+$194 open), NinjaTrader is FLAT everywhere and the 50K is up $1,120 today (the bot's ledger says -$50)
+    const ntHero = (age) => { const hn = JSON.parse(JSON.stringify(home)); hn.nt = { t: now - 240 - age, a: [['6016', 'mffu50k_eval', 'F', 0, 50334, 1120, 0], ['6018', 'atlas', 'F', 0, 25401, 0, 0]] };
+      const An = D.accounts(hn, biz, now, chart), Hx = D.hero(An, goalsL, D.thinking(hn, news, file, now, chart), hn, now, false);
+      return { today: Hx.today, ntN: Hx.ntN, open: Hx.openUsd, bots: Hx.bots.map((b) => [b.id, b.word, b.line]), nt: Object.fromEntries(Hx.accts.map((a) => [a.key, a.nt])),
+        acc: Object.fromEntries(An.map((a) => [a.key, a.nt])) }; };
+    o.ntFresh = ntHero(20); o.ntOld = ntHero(900);
+    const row = (p, u, c, r, dt) => ({ l4: '1234', id: 'x', p, u, c, r, t: dt === null ? null : 1000 - dt });
+    o.ntLines = [D.ntTruth(row('F', 0, 50000, 1120, 0), {}, 1000).line, D.ntTruth(row('S1', 210, 25000, 0, 0), {}, 1000).line,
+      D.ntTruth(row('L3', -55, 25000, -40, 0), {}, 1000).line, D.ntTruth(row(null, -35, 25000, 0, 0), {}, 1000).line, D.ntTruth(row('MIX', 5, null, null, 0), {}, 1000).line,
+      D.ntTruth(row('F', 0, 1, 1120, 600), {}, 1000).line, D.ntTruth(row('L2', 1, 1, null, null), {}, 1000).line];
+    const dif = (p, u, r, bot) => { const x = D.ntTruth(row(p, u, 1, r, 0), bot, 1000); return [x.differs, x.why]; };
+    o.ntDiff = [dif('F', 0, 1120, { inTrade: true, side: 'SHORT', openUsd: 420, today: 0 }), dif('S1', 210, 0, { inTrade: false, today: 0 }),
+      dif('S1', 210, 0, { inTrade: true, side: 'LONG' }), dif('S1', 210, 0, { inTrade: true, side: 'SHORT', openUsd: 150 }), dif('S1', 210, 0, { inTrade: true, side: 'SHORT', openUsd: 170, today: 30 }),
+      dif('F', 0, 1120, { inTrade: null, today: 1080 }), dif(null, -35, 0, { inTrade: true }), dif('F', 0, 1120, { inTrade: false, today: 1000 })];
+    o.ntJunk = [D.ntTruth(null), D.ntTruth('x'), D.ntRows(null).length, D.ntRows({ t: 'x', a: [null, 5, ['9', 7, 3]] }), D.ntRowFor({ t: 5, a: 'x' }, ['a']), D.reportT(null)];
   }
   console.log(JSON.stringify(o));
 }).catch((e) => { console.error(e); process.exit(1); });
@@ -285,6 +302,28 @@ def test_core():
     check("hero words: SETUP ARMED / SETUP FORMING / WATCHING / OFF / NO REPORT; a losing closed trade = down",
           o["words5"] == ["SETUP ARMED", "SETUP FORMING", "WATCHING", "OFF", "NO REPORT", "down"], o["words5"])
     check("hero: junk input never throws", all(x == "ok" for x in o["heroJunk"]), o["heroJunk"])
+    # day-nttruth
+    F, Od = o["ntFresh"], o["ntOld"]
+    check("nt hero (the 11-30 case): the big $ = NinjaTrader's +$1,120 on the 50K (not the bot's -$50) + ATLAS $0 + the others' own = +$1,220; 2 from NinjaTrader",
+          o["hero"]["today"] == 50 and F["today"] == 1220 and F["ntN"] == 2, (F["today"], F["ntN"]))
+    check("nt hero: no '$ open now' while NinjaTrader is flat (the bot's chart shows ATLAS +$194 open)", o["heroOpen"] == [194, 1] and F["open"] is None, (o["heroOpen"], F["open"]))
+    check("nt hero: ATLAS's IN TRADE becomes one plain line (FLAT IN NINJATRADER: Bot record differs ...); LIT unchanged",
+          F["bots"] == [["lit", "DONE TODAY", F["bots"][0][2]], ["atlas", "FLAT IN NINJATRADER", "Bot record differs from NinjaTrader — NinjaTrader is the truth"]], F["bots"])
+    check("nt hero cards: 50K 'NinjaTrader: FLAT · +$1,120 today' + differs (today: bot -$50); ATLAS differs (the bot's open trade); the others nt null",
+          F["nt"]["zlarior"]["line"] == "NinjaTrader: FLAT · +$1,120 today" and F["nt"]["zlarior"]["differs"] and F["nt"]["atlas"]["differs"]
+          and F["acc"]["atlas"]["why"] == "the bot shows a trade, NinjaTrader is flat" and F["nt"]["fresh25"] is None and F["nt"]["xtra9"] is None, F["nt"])
+    check("nt hero, a NinjaTrader row 15 min older than the PC's look: the bot's numbers stay (+$50, IN TRADE), the line says its age, no differs",
+          Od["today"] == 50 and Od["ntN"] == 0 and Od["bots"][1][1] == "IN TRADE" and "(15 min old)" in Od["nt"]["zlarior"]["line"] and not Od["nt"]["atlas"]["differs"], Od)
+    check("nt lines: FLAT +today / SHORT 1 +open / LONG 3 -$55 open -$40 today / side unknown -$35 open / both sides / 10 min old / no row time",
+          o["ntLines"] == ["NinjaTrader: FLAT · +$1,120 today", "NinjaTrader: SHORT 1 · +$210 open", "NinjaTrader: LONG 3 · -$55 open · -$40 today",
+                           "NinjaTrader: position not reported · -$35 open", "NinjaTrader: LONG + SHORT · +$5 open", "NinjaTrader: FLAT · +$1,120 today (10 min old)",
+                           "NinjaTrader: LONG 2 · +$1 open (age unknown)"], o["ntLines"])
+    d = [x[0] for x in o["ntDiff"]]
+    check("nt differs: bot in trade + NT flat / bot flat + NT short / sides / open $ 60 apart; not: $40 apart, unknown bot vs $40 today, NT side unknown; today $120 apart = differs",
+          d == [True, True, True, True, False, False, False, True], o["ntDiff"])
+    j = o["ntJunk"]
+    check("nt junk never throws, nothing made up", j[0] is None and j[1] is None and j[2] == 0 and j[3][0]["l4"] is None and j[3][0]["id"] == "7" and j[3][0]["t"] is None
+          and j[4] is None and j[5] is None, j)
     check("words: $ and R and ages", o["words"] == ["$0", "+$1,235", "+0.5R", "-1.0R", "just now", "4 min ago", "2 h 10 min ago", "25 min"], o["words"])
 
 

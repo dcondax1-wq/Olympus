@@ -160,3 +160,8 @@ main#app{--ag-fs-cap:12px}
 #pillarsStrip.phero .pc b, #pillarsStrip.phero .pc span, #pillarsStrip.phero .pc small { font-size: 12px; }
 /* day-appqa: on a wide screen the 15 buttons wrap instead of hiding the last one ("Go to") behind a fade */
 @media (min-width: 900px){main#app > header.top > .tags{flex-wrap:wrap !important;overflow-x:visible;row-gap:8px;-webkit-mask-image:none;mask-image:none;}}
+/* day-nttruth: NinjaTrader's own line under each account card + the plain "differs" line (NinjaTrader is the truth) */
+.hx-nt{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:var(--ag-soft);overflow-wrap:anywhere;}
+.hx-nt.old{color:var(--hx-faint);}
+.hx-ntdiff{display:block;margin-top:4px;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.35;color:var(--ag-gold);background:rgba(157,89,238,.14);border:1px solid rgba(157,89,238,.45);}
+.hx-bot-l.nt{display:block;-webkit-line-clamp:unset;overflow:visible;color:var(--ag-gold);font-weight:700;}

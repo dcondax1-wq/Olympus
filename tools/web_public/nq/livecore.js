@@ -379,11 +379,23 @@ export function build(input) {
     return { key: c.key, name: c.name, stage: c.stage, state: st, stateText: { armed: 'ARMED', on: 'ON · not armed', off: 'OFF', unknown: 'not reported' }[st],
       today: c.today, todayLvl: c.todayLvl, balance: c.balance, balanceNote: c.balanceNote, room: c.room, roomOf: c.roomOf, roomFrac: c.roomFrac, roomLvl: c.roomLvl,
       goal: c.goal, ageText: c.ageText, ageLvl: c.has ? lvlOf(c.ageS) : 'bad', has: c.has, planned: c.planned, inTrade: ids.some((i) => inTrade.has(i)),
-      week: p.week ?? null, month: p.month ?? null, monthN: p.monthN || 0, monthPartial: !!p.monthPartial, bots: bots.map((b) => b.name).join(' + ') };
+      week: p.week ?? null, month: p.month ?? null, monthN: p.monthN || 0, monthPartial: !!p.monthPartial, bots: bots.map((b) => b.name).join(' + '),
+      todayN: num(c.todayN), ntRow: isObj(c.ntRow) ? c.ntRow : null };   // day-nttruth: NinjaTrader's own row (live.js reads it with nqdesk.ntTruth)
   });
   const todayUsd = todayRows.filter((t) => !t.open && num(t.usd) !== null).reduce((s, t) => s + t.usd, 0);
   const J = journal(lite, bars, cards, 30);
-  return { pc: H.pc, health: H, accounts, open, setups: setups(lite, nowS, open), today: todayRows, todayUsd, day: today,
+  // day-nttruth (owner 11-30: "IN TRADE +$420" while NinjaTrader was flat, up ~$1,100): NinjaTrader's own word per account next to the bot's.
+  // I.ntTruth = nqdesk.ntTruth (handed in: this module imports nothing); a.nt = { line, fresh, flat, differs, diffLine, todayUsd } | null
+  const idsOf = (a) => IDS_OF[a.key] || [String(a.key)], rt = lite ? num((isObj(lite.reporter) && lite.reporter.t) || lite.t) : null;
+  for (const a of accounts) {
+    const mine = open && open.accounts.find((x) => idsOf(a).includes(x.id));
+    a.nt = typeof I.ntTruth === 'function' && a.ntRow ? I.ntTruth(a.ntRow, { inTrade: lite ? a.inTrade : null, side: mine ? open.side : null,
+      openUsd: mine ? mine.usd : null, today: a.todayN }, rt) : null;
+  }
+  const ntOf = (id) => { const a = accounts.find((x) => idsOf(x).includes(id)); return a ? a.nt : null; };
+  // the big trade card: every account of the bot's open trade is flat in NinjaTrader (fresh row) = no trade is claimed
+  const ntFlat = !!(open && open.accounts.length && open.accounts.every((x) => { const n = ntOf(x.id); return n && n.fresh && n.flat; }));
+  return { ntOf, ntFlat, pc: H.pc, health: H, accounts, open, setups: setups(lite, nowS, open), today: todayRows, todayUsd, day: today,
     opens: lite || bars ? openCards(lite, bars, cards, nowS) : [], journal: J, streak: streak(J), timeline: timeline(todayRows, nowS),
     fills: !!(lite && isObj(lite.fq) && arr(lite.fq.fc).length),
     rich: { bf: !!(lite && isObj(lite.bf)), ck: !!(lite && isObj(lite.ck)), bars: !!bars } };
