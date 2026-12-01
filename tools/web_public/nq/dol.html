@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draws Hub</title>
+<meta name="description" content="Draws hub: where NQ wants to go (liquidity pools above and below price with their learned chance, the most likely draw starred, clear paths outlined), whether draw-based exits beat what the bots run live in $ a month, and which pools get hit. Paper research only.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="dol.css?v=1">
+<!-- DRAWS HUB (day-dolhub 2026-12-01). Reads ONLY nq/dol_hub.json (GET); sends nothing, arms nothing, places nothing. Rules in dol_core.js
+     (node-tested, tests/test_nq_dol.py); every number set with textContent only. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Draws <b>Hub</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<p class="chip-sample" id="sampleTop" hidden>SAMPLE numbers</p>
+
+<section class="card where" id="where" aria-labelledby="whereH">
+  <h2 id="whereH">Where NQ wants to go</h2>
+  <p class="say" id="say" aria-live="polite">Loading the draw map...</p>
+  <p class="lean" id="lean"></p>
+  <div class="ladder" id="ladder" role="list" aria-label="Liquidity pools above and below price"></div>
+  <div class="pick" id="pick" aria-live="polite"></div>
+  <p class="key"><span class="k-star">&#9733; most likely</span><span class="k-clear">clear path</span><span class="k-dim">swept / weak</span><span>bar = chance</span></p>
+</section>
+
+<section class="card work" id="work" aria-labelledby="workH">
+  <h2 id="workH">Do draws work?</h2>
+  <p class="sub">Each bot's live exit vs the best exit at a liquidity draw, in $ a month. Jan-Jun picks it, Jul-Nov and 2021-25 check it.</p>
+  <div class="bots" id="bots"></div>
+</section>
+
+<section class="card hit" id="hit" aria-labelledby="hitH">
+  <h2 id="hitH">What gets hit</h2>
+  <p class="sub" id="hitSub">How often price reached each kind of pool, and the average result of trading to it.</p>
+  <div class="groups" id="groups"></div>
+</section>
+
+<footer class="foot">
+  <p class="banner" id="sampleBan" hidden>SAMPLE: made-up numbers so the page works. The real research file replaces them.</p>
+  <p id="asof">Loading...</p>
+  <p class="paper">Paper research &mdash; nothing here trades. A change to a live bot still needs the full proof test and your yes.</p>
+  <p class="links"><a href="index.html">NQ home</a> &middot; <a href="ready.html">Ready board</a> &middot; <a href="strat.html">Strategies</a></p>
+</footer>
+</main>
+<script src="dol_core.js?v=1"></script>
+<script src="dol.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>

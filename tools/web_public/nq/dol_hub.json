@@ -1,0 +1,348 @@
+{
+ "v": 1,
+ "asof": "2026-12-01T21:15:00Z",
+ "sample": true,
+ "note": "SAMPLE numbers so the page works before the research file is copied in. Not results.",
+ "variants": [
+  {
+   "id": "lit_live",
+   "name": "Live exit (VIX band, banked at 8R)",
+   "bot": "LIT",
+   "plain": "What Zlarior runs today on the Builder 50K.",
+   "h1_pm": 2140,
+   "h2_pm": 1890,
+   "y5_pm": 1320,
+   "pf": 1.86,
+   "dd": 2350,
+   "tpw": 2.6,
+   "pass_25k": true,
+   "verdict": "The yardstick."
+  },
+  {
+   "id": "lit_draw_next",
+   "name": "Exit at the next clear draw",
+   "bot": "LIT",
+   "plain": "Take the whole trade off at the first pool with a clear path.",
+   "h1_pm": 1710,
+   "h2_pm": 1420,
+   "y5_pm": 1180,
+   "pf": 1.71,
+   "dd": 2100,
+   "tpw": 2.6,
+   "pass_25k": true,
+   "verdict": "Smaller wins, same losses: less $ than live in every period."
+  },
+  {
+   "id": "lit_partial",
+   "name": "Half off at the first draw, rest to the high draw",
+   "bot": "LIT",
+   "plain": "Bank half at the nearest pool, let the rest run to the most likely big pool.",
+   "h1_pm": 2260,
+   "h2_pm": 1760,
+   "y5_pm": 1290,
+   "pf": 1.92,
+   "dd": 1900,
+   "tpw": 2.6,
+   "pass_25k": true,
+   "verdict": "Wins Jan-Jun, loses Jul-Nov and 2021-25: not proof."
+  },
+  {
+   "id": "lit_high_draw",
+   "name": "All to the most likely draw",
+   "bot": "LIT",
+   "plain": "One target: the pool with the highest learned chance.",
+   "h1_pm": 1980,
+   "h2_pm": 2010,
+   "y5_pm": 1150,
+   "pf": 1.79,
+   "dd": 2450,
+   "tpw": 2.6,
+   "pass_25k": true,
+   "verdict": "Wins Jul-Nov only."
+  },
+  {
+   "id": "atlas_live",
+   "name": "Live exit (fixed target)",
+   "bot": "ATLAS",
+   "plain": "What ATLAS runs today on the 25K.",
+   "h1_pm": 980,
+   "h2_pm": 760,
+   "y5_pm": 640,
+   "pf": 1.48,
+   "dd": 1600,
+   "tpw": 3.1,
+   "pass_25k": true,
+   "verdict": "The yardstick."
+  },
+  {
+   "id": "atlas_draw_clear",
+   "name": "Exit at the next clear draw",
+   "bot": "ATLAS",
+   "plain": "Target = the first pool with nothing in the way.",
+   "h1_pm": 1040,
+   "h2_pm": 830,
+   "y5_pm": 700,
+   "pf": 1.55,
+   "dd": 1500,
+   "tpw": 3.1,
+   "pass_25k": true,
+   "verdict": "Beat live in all three periods by $60-70 a month: next step is the full proof test."
+  },
+  {
+   "id": "atlas_partial",
+   "name": "Half off at the first draw, rest to the high draw",
+   "bot": "ATLAS",
+   "plain": "Bank half early, run the rest.",
+   "h1_pm": 890,
+   "h2_pm": 700,
+   "y5_pm": 610,
+   "pf": 1.44,
+   "dd": 1450,
+   "tpw": 3.1,
+   "pass_25k": true,
+   "verdict": "Less $ everywhere, a bit less drawdown."
+  },
+  {
+   "id": "blitz_live",
+   "name": "Paper exit (fixed ticks)",
+   "bot": "BLITZ",
+   "plain": "BLITZ on paper, hidden.",
+   "h1_pm": 540,
+   "h2_pm": 380,
+   "y5_pm": 350,
+   "pf": 1.31,
+   "dd": 1400,
+   "tpw": 4.0,
+   "pass_25k": false,
+   "verdict": "The yardstick."
+  },
+  {
+   "id": "blitz_draw_near",
+   "name": "Exit at the nearest draw",
+   "bot": "BLITZ",
+   "plain": "Scalp to the closest pool.",
+   "h1_pm": 300,
+   "h2_pm": -120,
+   "y5_pm": 90,
+   "pf": 1.08,
+   "dd": 1900,
+   "tpw": 4.0,
+   "pass_25k": false,
+   "verdict": "Worse in every period."
+  }
+ ],
+ "live_vs_best": {
+  "LIT": {
+   "live_pm": 2140,
+   "best_id": "lit_partial",
+   "best_pm": 2260
+  },
+  "ATLAS": {
+   "live_pm": 980,
+   "best_id": "atlas_draw_clear",
+   "best_pm": 1040
+  },
+  "BLITZ": {
+   "live_pm": 540,
+   "best_id": "blitz_draw_near",
+   "best_pm": 300
+  }
+ },
+ "draw_stats": {
+  "risk_usd": 250,
+  "by_pool_type": [
+   {
+    "type": "pdh",
+    "hit_rate": 0.71,
+    "avg_R": 1.6,
+    "n": 412
+   },
+   {
+    "type": "pdl",
+    "hit_rate": 0.68,
+    "avg_R": 1.5,
+    "n": 398
+   },
+   {
+    "type": "eqh",
+    "hit_rate": 0.64,
+    "avg_R": 1.3,
+    "n": 286
+   },
+   {
+    "type": "eql",
+    "hit_rate": 0.61,
+    "avg_R": 1.2,
+    "n": 271
+   },
+   {
+    "type": "asia_high",
+    "hit_rate": 0.58,
+    "avg_R": 0.9,
+    "n": 455
+   },
+   {
+    "type": "asia_low",
+    "hit_rate": 0.55,
+    "avg_R": 0.8,
+    "n": 449
+   },
+   {
+    "type": "london_high",
+    "hit_rate": 0.52,
+    "avg_R": 0.7,
+    "n": 430
+   },
+   {
+    "type": "onh",
+    "hit_rate": 0.49,
+    "avg_R": 0.5,
+    "n": 377
+   },
+   {
+    "type": "fvg",
+    "hit_rate": 0.38,
+    "avg_R": -0.3,
+    "n": 612
+   },
+   {
+    "type": "pwh",
+    "hit_rate": 0.27,
+    "avg_R": 2.4,
+    "n": 88
+   }
+  ],
+  "by_clear": [
+   {
+    "clear": true,
+    "hit_rate": 0.69,
+    "avg_R": 1.4,
+    "n": 980
+   },
+   {
+    "clear": false,
+    "hit_rate": 0.41,
+    "avg_R": 0.2,
+    "n": 1260
+   }
+  ],
+  "by_tier": [
+   {
+    "tier": "high",
+    "hit_rate": 0.74,
+    "avg_R": 1.7,
+    "n": 520
+   },
+   {
+    "tier": "mid",
+    "hit_rate": 0.55,
+    "avg_R": 0.8,
+    "n": 930
+   },
+   {
+    "tier": "low",
+    "hit_rate": 0.33,
+    "avg_R": -0.4,
+    "n": 790
+   }
+  ]
+ },
+ "latest_map": {
+  "asof": "2026-12-01T21:00:00Z",
+  "price": 25812.5,
+  "pools": [
+   {
+    "type": "pwh",
+    "side": "buy",
+    "price": 26020.0,
+    "dist_pts": 207.5,
+    "prob": 0.12,
+    "tier": "low",
+    "clear": false
+   },
+   {
+    "type": "eqh",
+    "side": "buy",
+    "price": 25904.0,
+    "dist_pts": 91.5,
+    "prob": 0.41,
+    "tier": "mid",
+    "clear": false
+   },
+   {
+    "type": "london_high",
+    "side": "buy",
+    "price": 25890.75,
+    "dist_pts": 78.25,
+    "prob": 0.35,
+    "tier": "mid",
+    "clear": true
+   },
+   {
+    "type": "pdh",
+    "side": "buy",
+    "price": 25868.25,
+    "dist_pts": 55.75,
+    "prob": 0.64,
+    "tier": "high",
+    "clear": true
+   },
+   {
+    "type": "asia_high",
+    "side": "buy",
+    "price": 25846.5,
+    "dist_pts": 34.0,
+    "prob": 0.22,
+    "tier": "low",
+    "clear": false,
+    "swept": true
+   },
+   {
+    "type": "onl",
+    "side": "sell",
+    "price": 25796.0,
+    "dist_pts": 16.5,
+    "prob": 0.18,
+    "tier": "low",
+    "clear": false,
+    "swept": true
+   },
+   {
+    "type": "asia_low",
+    "side": "sell",
+    "price": 25779.25,
+    "dist_pts": 33.25,
+    "prob": 0.52,
+    "tier": "mid",
+    "clear": true
+   },
+   {
+    "type": "pdl",
+    "side": "sell",
+    "price": 25741.0,
+    "dist_pts": 71.5,
+    "prob": 0.48,
+    "tier": "high",
+    "clear": true
+   },
+   {
+    "type": "eql",
+    "side": "sell",
+    "price": 25702.5,
+    "dist_pts": 110.0,
+    "prob": 0.31,
+    "tier": "mid",
+    "clear": false
+   },
+   {
+    "type": "pwl",
+    "side": "sell",
+    "price": 25560.0,
+    "dist_pts": 252.5,
+    "prob": 0.08,
+    "tier": "low",
+    "clear": false
+   }
+  ]
+ }
+}
