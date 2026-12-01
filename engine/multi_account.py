@@ -768,17 +768,13 @@ class Account:
             if st is None:
                 return
             led = start + float(st["balance"]) + float(st["cum"])
-            try:                                  # red team (anchor): a zero-based funded cash (MFFU shows profit) is compared as profit
-                r = b.row(self._broker_name(), self.rules, int(now), funded=True)
-                if r is not None and float(r["cash"]) < start * 0.5:
-                    led -= start
-            except Exception:  # noqa: BLE001
-                pass
+            # (row(funded=True) already reads a zero-based MFFU cash as start + cash: both sides are full balances)
             d = b.drift(self._broker_name(), led, self.rules, now=int(now), funded=True)
             if d:
+                from . import broker_balance as BB
                 self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
                 self.router.notify(f"{self.name} balance differs",
-                                   f"NinjaTrader ${d['real']:,.2f}, bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f})",
+                                   f"NinjaTrader ${d['real']:,.2f}" + (f" (MFFU shows {BB.signed(d['shown'])})" if d.get('shown') is not None else "") + f", bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f})",
                                    f"baldiff:{self._broker_name()}:{d['day']}")
         except Exception as e:
             self.log("error", f"real balance check failed: {e.__class__.__name__}: {e}")

@@ -1116,12 +1116,7 @@ class AccountB:
             if st is None:
                 return
             led = start + float(st["balance"]) + float(st["cum"])
-            try:                                  # red team (anchor): a zero-based funded cash (MFFU shows profit) is compared as profit
-                r = b.row(self.name, self.rules, int(now), funded=True)
-                if r is not None and float(r["cash"]) < start * 0.5:
-                    led -= start
-            except Exception:  # noqa: BLE001
-                pass
+            # (row(funded=True) already reads a zero-based MFFU cash as start + cash: both sides are full balances)
             d = b.drift(self.name, led, self.rules, now=int(now), funded=True)
             if d:
                 from . import broker_balance as BB

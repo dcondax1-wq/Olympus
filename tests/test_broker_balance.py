@@ -282,6 +282,22 @@ def funded_zero_checks(tmp):
           and near(h.get("2026-12-01"), 25880.37), (a, h))
     pa, corr = BB.funded_adjust(h, {"2026-12-01": 0.10}, None, 319.48, 25000.0, today="2026-12-02")
     check("funded_adjust then moves the book to the real $880.37 (book 319.58 + correction)", near(319.48 + 0.10 + pa + sum(corr.values()), 880.37), (pa, corr))
+    # red team (zero): an exact $0.00 (account not loaded / connection dropped) is never a fake $25,000 anchor
+    write(p, [(BNAME, clock.t - 20, 0.0, 0, 0, 0)])
+    check("funded: an exact $0.00 cash is refused (no fake start anchor)", b.row(BNAME, BB.R25K, clock.t, funded=True) is None)
+    write(p, [(BNAME, clock.t - 20, 880.37, 880.37, -40.0, 840.37)])
+    r4 = b.row(BNAME, BB.R25K, clock.t, funded=True)
+    check("funded zero-based netliq is shifted too ($840.37 -> $25,840.37)", r4 is not None and near(r4["netliq"], 25840.37)
+          and near(BB.real_equity(r4), 25840.37), r4)
+    b2 = BB.Broker(p, os.path.join(tmp, "bb_fz2.json"), clock=clock)
+    t0 = clock.t
+    b2.drift(BNAME, 25319.58, BB.R25K, now=t0, funded=True)
+    write(p, [(BNAME, t0 + 380, 880.37, 880.37, 0.0, 880.37)])
+    d = b2.drift(BNAME, 25319.58, BB.R25K, now=t0 + 400, funded=True)
+    body = BB.drift_payload("ATLAS", BNAME, d, t0 + 400)["body"] if d else ""
+    check("funded drift: full balances both sides, push names what MFFU shows, no 'eval anchor' wording",
+          d is not None and near(d["real"], 25880.37) and near(d["diff"], 560.79) and "MFFU shows +$880.37" in body
+          and "eval anchor" not in body, (d, body))
 
 def main():
     tmp = tempfile.mkdtemp(prefix="bb_test_")

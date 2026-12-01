@@ -206,8 +206,14 @@ class Broker:
             c = float(r["cash"]) if r.get("cash") is not None else None
         except (TypeError, ValueError):
             c = None
-        if funded and rules and c is not None and c < R["start"] * 0.5:
-            r = {**r, "cash": round(R["start"] + c, 2), "zero_based": True}
+        # red team (zero): an EXACT $0.00 is refused, never read as start + 0 = a fake anchor at the plan start (NinjaTrader
+        # writes 0.00 for an account it has not loaded yet / a dropped connection; a real funded book at exactly $0 profit
+        # loses nothing: no anchor that day, the ledger stands). netliq (zero-based too) is shifted the same way.
+        if funded and rules and c is not None and abs(c) >= 0.005 and c < R["start"] * 0.5:
+            nl = _f(r.get("netliq"))
+            r = {**r, "cash": round(R["start"] + c, 2), "zero_based": True, "shown": round(c, 2)}
+            if nl is not None and abs(nl) >= 0.005 and nl < R["start"] * 0.5:
+                r["netliq"] = round(R["start"] + nl, 2)
         return r if sane(r, R)[0] else None
 
     # ---- stored anchors
@@ -327,7 +333,12 @@ class Broker:
         if now - s["since"] < DRIFT_HOLD_S or s.get("pushed") == day:
             return None
         s["pushed"] = day
-        return {"real": round(float(r["cash"]), 2), "ledger": round(float(ledger_balance), 2), "diff": diff, "day": day}
+        out = {"real": round(float(r["cash"]), 2), "ledger": round(float(ledger_balance), 2), "diff": diff, "day": day}
+        if funded:
+            out["funded"] = True
+            if r.get("zero_based"):
+                out["shown"] = r.get("shown")      # what MFFU / NinjaTrader display (profit from $0)
+        return out
 
     def cap_state(self, st: dict | None, name: str | None, rules: dict | None = None, now=None) -> dict | None:
         """An eval sizing state with room = min(ledger room, real room); st["broker"] = what the bot read. No fresh sane
@@ -444,10 +455,22 @@ def for_bot(bot) -> Broker | None:
         return None
 
 
+def signed(v) -> str:
+    """+$880.37 / -$310.00 (a zero-based MFFU funded balance as the owner sees it)."""
+    v = float(v)
+    return f"{'-' if v < 0 else '+'}${abs(v):,.2f}"
+
+
 def drift_payload(label: str, name: str, d: dict, now) -> dict:
     from . import push
-    body = (f"NinjaTrader {name}: ${d['real']:,.2f}; bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f}). The bot "
-            "sizes from the lower room now and takes the real balance as the eval anchor at the day close.")
+    if d.get("funded"):
+        shown = f" (MFFU shows {signed(d['shown'])}: profit from $0)" if d.get("shown") is not None else ""
+        body = (f"NinjaTrader {name}: ${d['real']:,.2f}{shown}; bot ledger ${d['ledger']:,.2f} (difference "
+                f"${d['diff']:+,.2f}). The funded book (profit, room, payout progress) follows the real balance from the "
+                "day close.")
+    else:
+        body = (f"NinjaTrader {name}: ${d['real']:,.2f}; bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f}). "
+                "The bot sizes from the lower room now and takes the real balance as the eval anchor at the day close.")
     return push.text_payload("PC", "risk", f"{label} balance differs", body, key=f"baldiff:{name}:{d['day']}", t=int(now),
                              url="#/accounts")
 
