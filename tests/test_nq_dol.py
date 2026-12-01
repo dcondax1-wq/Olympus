@@ -28,6 +28,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
+SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "dol_hub_sample.json")   # the page's logic is checked on this fixed sample; the shipped nq/dol_hub.json is the real research export
 RESULTS = []
 NOW = 1796220000          # 2026-12-02 09:20 ET
 
@@ -62,8 +63,10 @@ def static():
     v = hub.get("variants") or []
     keys = {"id", "name", "bot", "plain", "h1_pm", "h2_pm", "y5_pm", "pf", "dd", "tpw", "pass_25k", "verdict"}
     pools = (hub.get("latest_map") or {}).get("pools") or []
-    check("a. dol_hub.json: v 1, sample true, every variant has the contract keys, live_vs_best per bot, the three stat lists, a pool map",
-          hub.get("v") == 1 and hub.get("sample") is True and v and all(keys <= set(x) for x in v) and set(hub["live_vs_best"]) >= {"LIT", "ATLAS"}
+    sm = json.load(open(SAMPLE, encoding="utf-8"))
+    check("a. the test sample is marked sample: true", sm.get("sample") is True)
+    check("a. dol_hub.json: v 1, every variant has the contract keys, live_vs_best per bot, the three stat lists, a pool map",
+          hub.get("v") == 1 and v and all(keys <= set(x) for x in v) and set(hub["live_vs_best"]) >= {"LIT", "ATLAS"}
           and all(hub["draw_stats"].get(k) for k in ("by_pool_type", "by_clear", "by_tier")) and len(pools) >= 6
           and all({"type", "side", "price", "dist_pts", "prob", "tier", "clear"} <= set(p) for p in pools), sorted(hub))
     raw = open(os.path.join(NQ, "dol_hub.json"), encoding="utf-8").read()
@@ -98,7 +101,7 @@ def node():
     if not shutil.which("node"):
         print("SKIP b. node part: no node here")
         return
-    hub = open(os.path.join(NQ, "dol_hub.json"), encoding="utf-8").read()
+    hub = open(SAMPLE, encoding="utf-8").read()
     p = subprocess.run(["node", "-e", NODE, os.path.join(NQ, "dol_core.js"), str(NOW), hub], capture_output=True, text=True)
     if p.returncode:
         check("b. dol_core runs under node", False, p.stderr[-600:])
@@ -209,6 +212,9 @@ def browser():
                 pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
                 if missing:
                     pg.route("**/dol_hub.json", lambda route: route.fulfill(status=404, body="no"))
+                else:
+                    pg.route("**/dol_hub.json", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                         body=open(SAMPLE, encoding="utf-8").read()))
                 pg.goto(base + "/nq/dol.html", wait_until="domcontentloaded")
                 pg.wait_for_function("document.getElementById('asof').textContent.indexOf('Loading') < 0", timeout=20000)
                 pg.wait_for_timeout(300)

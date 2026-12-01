@@ -27,6 +27,11 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-01 evening: Draws hub + DOL engine (owner: "draw on liquidity works... where the market wants to go")
+- engine/dol_map.py: look-ahead-free liquidity map (EQ, PDH/L, PWH/L, sessions, OR, 1h/4h FVG, swings, round numbers) + walk-forward hit-probability model (AUC 0.83, calibrated; clear pools hit 41% vs blocked 14%). Not imported by the live loop.
+- Research NO: 60 hybrid exits (partials at the likely draw, EV-max target, RR/DOL blend, clear-draw hold, trail behind swept pools, exit on opposite draw) x 5 bots: 0 beat live on both 2026 halves (research/dol-engine-2026-12-01/RESULT.md).
+- Phone: nq/dol.html "Draws" (after Ready): ladder with "Where NQ wants to go" (research market_wants), honest results. Refresh data: `python tools/dol_hub_export.py` after a new research hub.json.
+
 ## 2026-12-01 afternoon landing "ready wave" (pc, gate SAME; PC applies at 16:00+ when flat)
 - Hand close by NinjaTrader's Close button (OCO legs cancelled first) now booked as "closed outside the bot" after 2 flat polls (day-handclose-cancel-rt); tp_alert sees combo25 (day-tpalert).
 - BLITZ Sim practice lane (engine/blitz_lane.py, blitz_grad.py; OFF until owner `/blitzlane on`; Sim/Playback only; gate 40 trades PF 1.30, $1,500 DD, slip <= 2 ticks). Cloud job still to wire: `python -X utf8 -m engine.blitz_grad decide`.

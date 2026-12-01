@@ -14,7 +14,7 @@
   'use strict';
   var PERIODS = [['h1', 'Jan-Jun 2026'], ['h2', 'Jul-Nov 2026'], ['y5', '2021-25']];
   var BOTS = { LIT: 'LIT · Zlarior', ATLAS: 'ATLAS', BLITZ: 'BLITZ' };
-  var TYPES = {
+  var TYPES = { rnd: 'Round number', fvg1h: '1h fair value gap', fvg4h: '4h fair value gap', nyl: 'New York low', nyh: 'New York high', swl: 'Old swing low', swh: 'Old swing high', eq: 'Equal highs/lows', eqh_: 'Equal highs', or: 'Opening range', pd: 'Prior day high/low', pw: 'Prior week high/low', sess: 'Session high/low', sw: 'Old swing', asl: 'Asia low', ash: 'Asia high', lnl: 'London low', lnh: 'London high', orh: 'Opening range high', orl: 'Opening range low', pwh_: 'Prior week high', 
     pdh: 'Previous day high', pdl: 'Previous day low', pwh: 'Previous week high', pwl: 'Previous week low', pmh: 'Previous month high', pml: 'Previous month low',
     onh: 'Overnight high', onl: 'Overnight low', asia_high: 'Asia high', asia_low: 'Asia low', london_high: 'London high', london_low: 'London low',
     eqh: 'Equal highs', eql: 'Equal lows', swing_high: 'Swing high', swing_low: 'Swing low', fvg: 'Price gap (FVG)', ny_open: 'NY open'
@@ -100,7 +100,10 @@
       P = ps[Math.floor(ps.length / 2)]; out.price = null; out.priceText = 'price not in the file';
     }
     var live = pools.filter(function (p) { return !p.swept && p.prob != null; });
-    if (live.length) {
+    var mw = isObj(m && m.market_wants) ? m.market_wants : null, mwp = mw ? num(mw.price) : null;   // research: the pool with the highest chance x distance
+    var want = mwp == null ? null : live.filter(function (p) { return p.price != null && Math.abs(p.price - mwp) < 0.13; })[0] || null;
+    if (want) { want.star = true; out.star = want; out.wants = true; }
+    else if (live.length) {
       var best = live.slice().sort(function (a, b) { return b.prob - a.prob || (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist); })[0];
       best.star = true; out.star = best;
     }
@@ -123,7 +126,8 @@
     out.pools = above.concat(below);   // top to bottom
     out.height = Math.round(H); out.mid = Math.round(mid); out.ok = true;
     var s = out.star;
-    out.say = s ? 'Most likely draw: ' + s.typeText + ' at ' + s.priceText + ' (' + s.probText + '), ' + s.distText + '.' : 'No pool has a learned chance yet.';
+    out.say = s && out.wants ? 'Where NQ wants to go: ' + s.typeText + ' at ' + s.priceText + ' (' + s.probText + ' chance), ' + s.distText + '.'
+      : s ? 'Most likely draw: ' + s.typeText + ' at ' + s.priceText + ' (' + s.probText + '), ' + s.distText + '.' : 'No pool has a learned chance yet.';
     out.leanSay = out.lean.word === 'up' ? 'Leaning up: more chance sits above price.' : out.lean.word === 'down' ? 'Leaning down: more chance sits below price.' : 'Two-sided: about as much chance above as below.';
     return out;
   }
