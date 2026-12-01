@@ -623,6 +623,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["bzl"] = _bzl.lane_tiny(root, now=now)
     except Exception:
         snap["bzl"] = None
+    try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
+        from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
+        snap["og"] = _ofg.tiny(root, now=now)
+    except Exception:
+        snap["og"] = None
     try:                                    # ZEUS learned (engine/zeus_learn.py: the nightly line, <= 220 bytes, the ZEUS page card)
         from engine import zeus_learn as _zl
         snap["zl"] = _zl.read_tiny(os.path.join(root, "logs", "learn", "tiny.json"), now=now)
@@ -858,7 +863,7 @@ def full(snap: dict) -> dict:
             _bp = None
         ck = _pcc.block(snap.get("ck_local"), glance=pc.get("glance"), blitz=L.get("blitz") or bd.get("blitz"), tr=snap.get("tr"), bp=_bp,
                         sh=snap.get("sh"), nt_running=snap.get("nt"), server=snap.get("server"),
-                        running=pc.get("running") if pc else None, bl=snap.get("bzl"))
+                        running=pc.get("running") if pc else None, bl=snap.get("bzl"), og=snap.get("og"))
         out["ck"] = ck
         out["p4"] = [p[1] for p in ck.get("pl") or []]
     except Exception:  # noqa: BLE001

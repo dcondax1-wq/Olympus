@@ -453,6 +453,8 @@ AREAS["pc"].append("answerfix")           # day-answerfix 2026-11-28: the ntfy d
 AREAS["pc"].append("oflane_privacy_rt")   # red team #38: no account name / id in the lane refusal words
 AREAS["pc"].append("of_monfix")           # night-of-monfix 2026-11-27: lane A prior day = last RTH file; Sunday evening joins the overnight
 AREAS["pc"].append("of_daycap")            # night-of-daycap 2026-11-27: the lane's max_per_day entry cap (default 1 = the tested first-of-day book; ~4 min)
+AREAS["pc"].append("of_grad")             # day-of-ready 2026-12-01: POSEIDON graduation (engine/of_grad, tools/of_graduate, ck.og; ~2 s)
+AREAS["nq"].append("of_grad")             # the same suite: the cloud tracker + the Decide card
 AREAS["pc"].append("payout_engine")       # big-payout 2026-11-26: read-only payout planner, /today, the Money tile
 AREAS["pc"].append("today_merge_rt")   # red team 2026-11-26: one /today (guard2 + big-payout), key line last
 AREAS["pc"].append("ofreal")              # big-ofreal 2026-11-26: tools/of_realday_verdict.py + tools/build_of_room.py (sim pulled days, ~1 min)

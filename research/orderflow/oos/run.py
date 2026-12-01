@@ -44,6 +44,25 @@ def tiles(tr, Rk, Uk, days):
             "days": len(days), "halves": s["halves"]}
 
 
+def halves_pf(tr, Rk, Uk, days):
+    """day-of-ready (research/orderflow/DESIGN_graduation.md): the out-of-sample days split in two by date (a = older half, b = newer
+    half), each half's trades: n, PF ($ at 1 micro), mean R, $ at 1 micro. Pure."""
+    days = sorted(days)
+    if not days:
+        return None
+    mid = days[len(days) // 2] if len(days) > 1 else days[0]
+    out = {}
+    for h, keep in (("a", lambda d: d < mid), ("b", lambda d: d >= mid)):
+        x = [r for r in tr if keep(r["day"])]
+        U = [float(r[Uk]) for r in x]
+        R = [float(r[Rk]) for r in x]
+        gw, gl = sum(u for u in U if u > 0), -sum(u for u in U if u < 0)
+        out[h] = {"n": len(x), "pf": round(gw / gl, 2) if gl > 0 else (99.0 if gw > 0 else None),
+                  "mean_R": round(sum(R) / len(R), 3) if R else None, "usd_1": round(sum(U), 2),
+                  "from": min((r["day"] for r in x), default=None), "to": max((r["day"] for r in x), default=None)}
+    return out
+
+
 def eval_sim(tr, Rk, Uk, days, target, mll, micros):
     """Start a fresh eval on every trading day; walk later trades in order; pass at +target, blow at -mll (EOD trailing)."""
     by_day = {}
@@ -86,7 +105,8 @@ def main():
         tr, Rk, Uk = M.book(rows, kind, "e5")
         b = {"in_sample": tiles([r for r in tr if r["day"] in set(is_days)], Rk, Uk, is_days),
              "new": tiles([r for r in tr if r["day"] in set(new_days)], Rk, Uk, new_days),
-             "all": tiles(tr, Rk, Uk, days)}
+             "all": tiles(tr, Rk, Uk, days),
+             "new_halves": halves_pf([r for r in tr if r["day"] in set(new_days)], Rk, Uk, new_days)}
         for p in ("nov_2025", "dec_2025", "h1_2026", "h2_2026"):
             pdays = [d for d in days if period(d) == p]
             b[p] = tiles([r for r in tr if period(r["day"]) == p], Rk, Uk, pdays)
@@ -95,7 +115,7 @@ def main():
         out["books"][kind] = b
     json.dump(out, open(os.path.join(HERE, "lane_a.json"), "w"), indent=1)
     print(json.dumps({k: {p: {x: v[p].get(x) for x in ("n", "tpw", "win_pct", "mean_R", "pf", "usd_1", "max_dd", "usd_month", "days")}
-                          for p in v if p != "eval"} for k, v in out["books"].items()}, indent=1))
+                          for p in v if p not in ("eval", "new_halves")} for k, v in out["books"].items()}, indent=1))
     print(json.dumps({k: v["eval"] for k, v in out["books"].items()}, indent=1))
 
 

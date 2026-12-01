@@ -521,8 +521,21 @@ def _sync_trades(S, ad, now, last_px):
         pnl = round((ex - float(tr["fill_px"])) * tr["d"] * q * PV - COMM * q, 2)
         tr.update(status="closed", exit_px=round(ex, 2), exit_est=est, why=why, pnl=pnl, exit_t=int(now),
                   R=round((ex - float(tr["fill_px"])) * tr["d"] / max(1e-9, abs(float(tr["fill_px"]) - float(tr["stop"]))), 3))
-        S["closes"].append({"day": tr["day"], "t": int(now), "pnl": pnl, "id": tr["id"]})
+        S["closes"].append({"day": tr["day"], "t": int(now), "pnl": pnl, "id": tr["id"], "R": tr["R"], "q": q,
+                            "gap": _model_gap(S, tr)})   # day-of-ready: the graduation tracker's R + fill vs model (engine/of_grad)
         _note(S, now, f"closed {tr['id']} ({why}{', price est.' if est else ''}): {'+' if pnl >= 0 else '-'}${abs(pnl):,.0f}")
+
+
+def _model_gap(S: dict, tr: dict):
+    """The Sim fill vs the paper bot's E5 model fill (else its original fill) in ticks, + = worse; None when unknown."""
+    try:
+        row = next((r for r in ((S.get("paper") or {}).get("rows") or []) if r.get("id") == tr.get("row_id")), None) or {}
+        mf = row.get("fill_e5") if row.get("fill_e5") is not None else row.get("fill")
+        if mf is None or tr.get("fill_px") is None:
+            return None
+        return round((float(tr["fill_px"]) - float(mf)) * int(tr["d"]) / OP.TICK, 1)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=None, force_step: bool = False,
@@ -750,7 +763,10 @@ def sim_rows(S: dict, day: str) -> list:
         pf = (paper.get(t["row_id"]) or {}).get("fill")
         gap = None if pf is None else round((float(t["fill_px"]) - float(pf)) * t["d"] / OP.TICK, 1)
         out.append({"id": t["id"], "day": day, "R": t["R"], "how": t.get("how"),
-                    "usd_1": round((float(t["exit_px"]) - float(t["fill_px"])) * t["d"] * PV - COMM, 2), "fill_gap_ticks": gap})
+                    "usd_1": round((float(t["exit_px"]) - float(t["fill_px"])) * t["d"] * PV - COMM, 2), "fill_gap_ticks": gap,
+                    # day-of-ready-rt: the graduation gate's inputs (engine/of_grad, DESIGN_graduation.md): micros filled (the Sim $ after
+                    # costs = usd_1 x q) and the fill vs the E5 model fill (the ladder's fill_gap_ticks above stays vs the original fill)
+                    "q": int(t.get("filled") or 0) or None, "gap_e5": _model_gap(S, t)})
     return out
 
 
@@ -901,6 +917,21 @@ def _ladder(root) -> str:
     return d["line"] if isinstance(d, dict) and d.get("line") else "the forward ladder has not been scored yet (tools/of_ladder.py, nightly)"
 
 
+def _grad(root) -> str:
+    """The POSEIDON graduation line (engine/of_grad: research/orderflow/DESIGN_graduation.md), plain words."""
+    try:
+        from . import of_grad
+        og = of_grad.tiny(root) or {}
+        yr = {"p": "pending", "y": "passed", "n": "failed"}.get(og.get("y"), "pending")
+        st = {"g": "GRADUATED - your yes on the Decide card", "f": "failed, stays on practice"}.get(og.get("st"), "watching")
+        usd = og.get("usd") or 0
+        return (f"Graduation ({st}): {og.get('n', 0)} of {og.get('need', of_grad.N_JUDGE)} practice trades"
+                + (f", PF {og['pf']:.2f}" if isinstance(og.get("pf"), (int, float)) and og["pf"] < 99 else "")
+                + f", {'+' if usd >= 0 else '-'}${abs(usd):,.0f}; full-year check {yr}")
+    except Exception as e:  # noqa: BLE001
+        return f"Graduation: unreadable ({e.__class__.__name__})"
+
+
 def _today_words(S: dict, cfg: dict) -> str:
     """Today's Sim trades in a few plain words (Telegram)."""
     day = S.get("day")
@@ -934,13 +965,13 @@ def tg_text(arg: str, root: str = ROOT, now=None) -> str:
         out = [f"✅ Order flow is ON - practice account {c['account']} (no real money).",
                f"🎯 It fades a sweep of yesterday's / overnight / opening-range high or low, only when the sweep was absorbed. "
                f"Max {day_cap(c)} trade a day, ${float(c['risk_usd']):,.0f} risk, flat by 15:55 ET.",
-               "⏰ Starts by itself at 9:20 AM ET on weekdays."]
+               "⏰ Starts by itself at 9:20 AM ET on weekdays. Stays ON (also after updates and restarts) until /oflane off."]
         if c.get("account_note"):
             out.append("ℹ️ " + c["account_note"] + ".")
         if c["account"] == FALLBACK:
             out.append("ℹ️ On Sim101: if ATLAS's Sim week or START's Sim test takes Sim101 later today, the lane just waits "
                        "until tomorrow (safe).")
-        out += [f"📊 Paper bot today: {_today_paper(root, now)}.", f"🪜 {_ladder(root)}", "🛑 To stop: /oflane off"]
+        out += [f"📊 Paper bot today: {_today_paper(root, now)}.", f"🪜 {_ladder(root)}", f"🎓 {_grad(root)}", "🛑 To stop: /oflane off"]
         return "\n".join(out)
     if arg == "off":
         set_switch(False, root=root)
@@ -962,7 +993,7 @@ def tg_text(arg: str, root: str = ROOT, now=None) -> str:
     out.append(f"🗓️ All practice trades: {len(allc)}, {'+' if tot >= 0 else '-'}${abs(tot):,.0f} (practice money)")
     if c.get("account_note") and not bad:
         out.append("ℹ️ " + c["account_note"] + ".")
-    out += [f"📊 Paper bot today: {_today_paper(root, now)}.", f"🪜 {_ladder(root)}",
+    out += [f"📊 Paper bot today: {_today_paper(root, now)}.", f"🪜 {_ladder(root)}", f"🎓 {_grad(root)}",
             "🛑 To stop: /oflane off" if c["on"] else "▶️ To start: /oflane on"]
     return "\n".join(out)
 
