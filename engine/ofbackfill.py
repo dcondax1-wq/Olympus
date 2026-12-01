@@ -87,6 +87,8 @@ LC_SAFETY = 1.5                # projected posts to the reset x this
 LC_GAP_S = 600                 # the hook starts a last-call child at most every 10 min
 ORDER_TTL_S = 8 * 86400        # a standing order lives this long without a new ask
 ATT_LIFE_S = 10800             # ntfy keeps an attachment 3 h: a day sent under the order this recently is not sent again
+LC_RUN_S = 1500                # red team: a last-call child stops after 25 min, under the hook's 30-min stale lock
+                               # (engine/datafeed.STALE_LOCK_S), so two children never send (and rewrite state.json) at once
 
 
 # ------------------------------------------------------------------------------------------------ the "have" bitmap
@@ -460,6 +462,9 @@ def answer_bf(req: dict, now: int, w: str, env, http_fn, dp_work, max_zip: int, 
         done |= order_sent(DF._state(w), req.get("id"), t0)                     # never the same day twice for one ask
         while page < want:
             t = tnow()
+            if lc and clock() - t0w > LC_RUN_S:                                   # red team: never past the hook's stale lock
+                why = "last call: its time is up (the next one goes on in 10 min)"
+                break
             if DF.in_session(t):
                 why = "the session started (01:50 ET): the rest waits for tonight"
                 break
@@ -468,8 +473,9 @@ def answer_bf(req: dict, now: int, w: str, env, http_fn, dp_work, max_zip: int, 
                 why = "nothing left: the cloud has every summary day this PC holds" if page else None
                 break
             fw = flat_fn()
-            if fw:
-                why = f"not flat ({str(fw)[:80]}): the pages wait"
+            if fw:                                      # red team: the detail can name an account's state file: local log only,
+                DF.log(f"backfill {req.get('id')}: not flat ({str(fw)[:120]})", w)   # the public held line says only why
+                why = "not flat (a trade or order is open): the pages wait"
                 break
             st = DF._state(w)
             q = account(base, http_fn)

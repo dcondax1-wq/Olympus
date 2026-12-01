@@ -285,6 +285,42 @@ def remote_checks(td):
     check("e. the remote whose URL is dcondax1-wq/olympus is used (any case)", OB.remote_for(repo) == "olympus", OB.remote_for(repo))
 
 
+def rt_checks(td):
+    """red team (day-of-year-rt): a last-call child stops under the hook's stale lock; a held line never names a state file."""
+    from engine import datafeed as DF, ofbackfill as BF
+    import pandas as pd
+    TB = _tb()
+    dp = os.path.join(td, "rt_dp")
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-06-01", periods=6)]
+    TB.make_days(dp, days)
+    one = sum(os.path.getsize(os.path.join(dp, "days", days[0], "of", f)) for f in DF.OF_FILES)
+    check("g. LC_RUN_S < the hook's stale lock (two last-call children never overlap)", BF.LC_RUN_S < DF.STALE_LOCK_S - 60)
+    reset = TB.ts(2026, 12, 2, 18, 19)
+    hub = TB.Hub(limit=250, used=100, reset_at=reset)
+    env = {"LE_DATAFEED_BASE": hub.base, "LE_DATAFEED_TOPIC": "rttest"}
+    w = os.path.join(td, "rt_feed")
+    os.makedirs(w, exist_ok=True)
+    hub.now = reset - 1800
+    t = [1000.0]
+    req = {"id": "bfrt0001", "since": "2026-01-01", "t": hub.now - 60, "what": "bf", "pages": 12, "lc": True}
+    out = BF.answer_bf(req, hub.now, w, env, hub.http, dp, int(one * 3.2), [], sleep=lambda s: t.__setitem__(0, t[0] + s),
+                       clock=lambda: (t.__setitem__(0, t[0] + BF.LC_RUN_S + 1), t[0])[1], flat_fn=lambda: None)
+    check("g. a last call past LC_RUN_S sends nothing and says why", out.get("pages") == 0 and "time is up" in str(out.get("why")),
+          out)
+    # a normal ask while an account is open: the public held line says 'not flat', never the account's state file name
+    hub2 = TB.Hub(limit=250, used=10, reset_at=TB.ts(2026, 12, 2, 23, 0))
+    hub2.now = TB.ts(2026, 12, 2, 20, 0)
+    env2 = {"LE_DATAFEED_BASE": hub2.base, "LE_DATAFEED_TOPIC": "rttest2"}
+    w2 = os.path.join(td, "rt_feed2")
+    os.makedirs(w2, exist_ok=True)
+    req2 = {"id": "bfrt0002", "since": "2026-01-01", "t": hub2.now - 60, "what": "bf", "pages": 12}
+    BF.answer_bf(req2, hub2.now, w2, env2, hub2.http, dp, int(one * 3.2), [], sleep=lambda s: None, clock=lambda: 0.0,
+                 build=lambda: {}, flat_fn=lambda: "an open MNQ leg in data/ninjatrader_state_myacct123.json (filled)")
+    held = [m.get("message") or "" for m in hub2.msgs]
+    check("g. a held line posted while not flat names no account / state file (local log only)",
+          held and any("not flat" in h for h in held) and not any("ninjatrader_state" in h or "myacct123" in h for h in held), held)
+
+
 def safety_checks():
     users = subprocess.run(["git", "grep", "-l", "ofbackfill\\|ofpack", "--", "engine/live.py", "engine/lit_live.py", "server.py",
                             "engine/ninjatrader.py", "engine/account_b.py", "engine/account_c.py", "engine/blitz.py"],
@@ -302,6 +338,7 @@ def main():
         flow_checks(td)
         ofp2_checks()
         remote_checks(td)
+        rt_checks(td)
         safety_checks()
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
