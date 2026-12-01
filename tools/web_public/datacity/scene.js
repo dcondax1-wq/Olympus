@@ -8,8 +8,8 @@ import { Skyline, pick } from './skyline.js?v=dcgfx23';
 import { Rays, SunRays, FogLayers, Rain, Traffic, Beam, Billboards } from './fx.js?v=dcgfx23';
 import { createRenderer } from '../olympus/render.js';          // the OLYMPUS render core: ACES, MSAA, bloom, the film finish, tiers
 import { Landmarks } from './landmarks.js';
-import { Outskirts } from './outskirts.js?v=dcgfx6';
-import { SatelliteTowns } from './towns.js?v=dcgfx6';
+import { Outskirts } from './outskirts.js?v=dcgfx7';
+import { SatelliteTowns } from './towns.js?v=dcgfx7';
 import { Streams } from './streams.js?v=dcgfx4';
 import { routes } from './routes.js';
 import { Cars, Flyers, Airships, Monorail } from './vehicles.js?v=dcgfx23';

@@ -8,7 +8,7 @@
 // Nothing is made up: what the PC does not send says "waiting" or "not sent". BLITZ is hidden (paper): only its steps, never live data.
 // Account ids never appear: the bars post carries labels; the glance's "mode" (it can hold part of an account id) is never shown.
 //   build(src, nowS, memo) -> { pc, price, headline, bots[], feed[], chart, positions[], milestones[] }
-import { LIT_STAGES, ATLAS_STEPS, ATLAS_LOBES, stageN, lobeState } from '../nq/braincore.js?v=7';
+import { LIT_STAGES, ATLAS_STEPS, ATLAS_LOBES, stageN, lobeState } from '../nq/braincore.js?v=8';
 import * as NB from '../nq/nqbars.js?v=b2';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
