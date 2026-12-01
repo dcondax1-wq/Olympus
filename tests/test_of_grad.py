@@ -167,6 +167,22 @@ def main():
             json.dump({"sim_rows": rows}, fh)
         dr = OG.day_rows(days)
         check("g day files: 30 trades (the guard-refusal row is not a trade), $ = R x $200", len(dr) == 30 and dr[0]["usd"] == 300.0, dr[:2])
+        # red team day-of-ready-rt: a row with q uses the Sim $ after costs (usd_1 x q) and the fill vs the E5 model (gap_e5)
+        d2 = os.path.join(td, "pc_days2")
+        os.makedirs(os.path.join(d2, "2026-12-03", "of"))
+        with gzip.open(os.path.join(d2, "2026-12-03", "of", "NQ_lane.json.gz"), "wt", encoding="utf-8") as fh:
+            json.dump({"sim_rows": [{"id": "L|q", "day": "2026-12-03", "R": 2.0, "usd_1": 18.1, "q": 10, "fill_gap_ticks": 0.0,
+                                     "gap_e5": 3.0}]}, fh)
+        dq = OG.day_rows(d2)
+        check("g day files with q: $ = usd_1 x q (after costs, not R x $200); gap = vs the E5 model",
+              dq and dq[0]["usd"] == 181.0 and dq[0]["gap"] == 3.0 and dq[0]["est"] is False, dq)
+        Sx = {"trades": [{"id": "L|r9", "row_id": "r9", "day": "2026-12-03", "d": 1, "status": "closed", "filled": 10, "fill_px": 100.5,
+                          "exit_px": 110.5, "R": 2.0, "how": "limit"}],
+              "paper": {"rows": [{"id": "r9", "fill": 100.5, "fill_e5": 100.0}]}}
+        sr = L.sim_rows(Sx, "2026-12-03")
+        check("g engine/of_lane.sim_rows carries q and gap_e5 (the ladder's fill_gap_ticks unchanged, vs the original fill)",
+              sr and sr[0]["q"] == 10 and sr[0]["gap_e5"] == 2.0 and sr[0]["fill_gap_ticks"] == 0.0
+              and round(sr[0]["usd_1"] * sr[0]["q"], 2) == round((110.5 - 100.5) * 10 * L.PV - L.COMM * 10, 2), sr)
         r = OG.run(no_net=True, say=say.append, out=out, decisions=dec, pc_days=days, oos_path=oos, ladder_path=lad)
         check("g Sim passed, year pending: watching, no card", r["status"] == "watching" and r["sim"]["status"] == "passed"
               and r["card"] == "not due", r.get("why"))

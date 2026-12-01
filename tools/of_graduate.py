@@ -53,8 +53,11 @@ def _write(p, obj):
 
 
 def day_rows(pc_days: str = PC_DAYS, risk_usd: float = G.RISK_DEFAULT) -> list:
-    """Sim trades from the shipped day files: {"day", "usd", "R", "gap"}, oldest first; [] when none. The day file carries R and $ at
-    1 micro only, so "usd" = R x the lane's risk a trade (an estimate of the Sim $; the PC's own ck.og has the real Sim $)."""
+    """Sim trades from the shipped day files: {"day", "usd", "R", "gap"}, oldest first; [] when none. "usd" = the Sim $ after costs
+    (usd_1 = $ at 1 micro after $1.90, x q micros filled); a row without q (older exports) falls back to R x the lane's risk a trade,
+    an estimate with no costs (marked "est"). "gap" = the fill vs the E5 model (gap_e5; older rows: fill_gap_ticks).
+    red team day-of-ready-rt: before, "usd" was R x risk (no commission) and "gap" was vs the original fill, both kinder than the
+    pre-registered gate (DESIGN_graduation.md: $ after costs, fills vs the E5 model)."""
     out = []
     try:
         names = sorted(d for d in os.listdir(pc_days) if len(d) == 10 and d >= G.FWD_FROM)
@@ -66,8 +69,10 @@ def day_rows(pc_days: str = PC_DAYS, risk_usd: float = G.RISK_DEFAULT) -> list:
             if not isinstance(r, dict) or r.get("R") is None:
                 continue                                   # guard-refusal rows carry no trade
             R = float(r["R"])
-            out.append({"day": r.get("day") or d, "R": R, "usd": round(R * float(risk_usd), 2), "gap": r.get("fill_gap_ticks"),
-                        "id": r.get("id"), "usd_1": r.get("usd_1")})
+            q, u1 = r.get("q"), r.get("usd_1")
+            usd = round(float(u1) * int(q), 2) if q and u1 is not None else round(R * float(risk_usd), 2)
+            out.append({"day": r.get("day") or d, "R": R, "usd": usd, "gap": r["gap_e5"] if "gap_e5" in r else r.get("fill_gap_ticks"),
+                        "id": r.get("id"), "usd_1": u1, "est": not (q and u1 is not None)})
     return out
 
 
@@ -101,7 +106,8 @@ def build(rows: list, og: dict | None, oos: dict | None, ladder: dict | None, ri
     else:
         doc = G.evaluate(rows, oos, ladder, risk_usd)
         if rows:
-            src = "the PC's shipped day files (NQ_lane sim_rows; $ = R x the lane's risk)"
+            src = "the PC's shipped day files (NQ_lane sim_rows; $ after costs" + ("" if not any(r.get("est") for r in rows)
+                                                                                  else "; some $ estimated as R x the lane's risk") + ")"
     doc["sim_source"] = src
     doc["lane"] = {k: og.get(k) for k in ("on", "a", "run", "td", "last", "post_t")} if og else None
     doc["built"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")

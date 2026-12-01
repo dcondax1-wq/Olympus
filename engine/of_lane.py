@@ -760,7 +760,10 @@ def sim_rows(S: dict, day: str) -> list:
         pf = (paper.get(t["row_id"]) or {}).get("fill")
         gap = None if pf is None else round((float(t["fill_px"]) - float(pf)) * t["d"] / OP.TICK, 1)
         out.append({"id": t["id"], "day": day, "R": t["R"], "how": t.get("how"),
-                    "usd_1": round((float(t["exit_px"]) - float(t["fill_px"])) * t["d"] * PV - COMM, 2), "fill_gap_ticks": gap})
+                    "usd_1": round((float(t["exit_px"]) - float(t["fill_px"])) * t["d"] * PV - COMM, 2), "fill_gap_ticks": gap,
+                    # day-of-ready-rt: the graduation gate's inputs (engine/of_grad, DESIGN_graduation.md): micros filled (the Sim $ after
+                    # costs = usd_1 x q) and the fill vs the E5 model fill (the ladder's fill_gap_ticks above stays vs the original fill)
+                    "q": int(t.get("filled") or 0) or None, "gap_e5": _model_gap(S, t)})
     return out
 
 
