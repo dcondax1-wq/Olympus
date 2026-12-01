@@ -350,7 +350,8 @@ def part_d():
         fail_sent, send500 = recorder(500)
         fill3 = P.entry_payload("Zlarior 50K", "LONG", 2, et0 + 7200, src="pc", entry=25000, stop=24990, target=25100)
         r = P._pc_send(dict(fill3), sender=send500, ntfy=fake_ntfy, ntfy_exit=fake_ntfy_exit)
-        check("d. the phone's push service fails (500): the entry still goes to ntfy (never lost, never twice)", len(fail_sent) == 1 and r.get("ntfy") == "sent"
+        # day-autotruth: a 5xx is tried ONCE more (engine/push.RETRY_CODES), so the failing service sees 2 tries
+        check("d. the phone's push service fails (500): one retry, the entry still goes to ntfy (never lost, never twice)", len(fail_sent) == 2 and r.get("ntfy") == "sent"
               and len(ntfy) == 4, r)
         n0 = len(sent)
         for i, a in enumerate(("Paper", "Sim101", "BLITZ 25K (SIM)")):

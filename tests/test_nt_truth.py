@@ -7,7 +7,7 @@
   c. ids: the PC account id from live.json broker_account / ATLAS's account B, also by the last 4 digits
   d. size: <= MAX_BYTES, at most MAX_ROWS rows; no folder / empty folder = None
   e. pc_report: gather's nt_folder -> full()["nt"]; the core post keeps it through the privacy pass; a hand-made snap (no nt_folder)
-     never reads NinjaTrader; _fit_core leans it, drops it only after the accounts block, the last-resort core keeps it;
+     never reads NinjaTrader; _fit_core leans it (ages, then cash), drops it only after the accounts block, the last-resort core keeps it;
      fingerprint / core_sig move on a NinjaTrader position change, not on its unrealized $
 Run: python -X utf8 -m tests.test_nt_truth
 """
@@ -152,7 +152,9 @@ def pc_report_case():
            "accounts": [{"id": "a%d" % i, "name": "x" * 300} for i in range(4)], "nt": json.loads(json.dumps(nt)), "board": {"t": NOW}}
     lim = P._size({**big, "accounts": [], "trimmed": True}) + 60
     fit = P._fit_core(json.loads(json.dumps(big)), lim)
-    check("e. _fit_core: accounts go, nt stays (lean: no cash / ages)", "accounts" not in fit and fit.get("nt", {}).get("a", [[0] * 7])[0][4] is None
+    # day-autotruth: the bot's accounts keep NinjaTrader's cash (their real balance) unless the post is still over after the accounts went
+    check("e. _fit_core: accounts go, nt stays (lean: no ages, the bot's accounts keep cash)", "accounts" not in fit
+          and fit.get("nt", {}).get("a", [[0] * 7])[0][4] == 51120 and fit["nt"]["a"][0][6] is None
           and fit["nt"]["a"][0][2] == "F" and fit["nt"]["a"][0][5] == 1120, fit.get("nt"))
     fit2 = P._fit_core(json.loads(json.dumps({**big, "pc_verdict": {"reason": "y" * 3000}})), 900)
     check("e. last-resort core keeps nt", isinstance(fit2.get("nt"), dict), list(fit2))

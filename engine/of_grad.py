@@ -108,10 +108,11 @@ def oos_gate(oos: dict | None) -> tuple[str, str]:
         return "pending", "full-year check not run yet (the PC's year of tick days has not reached the cloud)"
     v = str(oos.get("verdict"))
     if v == "weak":
-        return "pending", f"full-year check: too few out-of-sample trades yet ({(oos.get('laneA') or {}).get('n') or 0} of 20)"
+        la = oos.get("laneA") if isinstance(oos.get("laneA"), dict) else {}
+        return "pending", f"full-year check: too few out-of-sample trades yet ({la.get('n') or 0} of 20)"
     if v != "pass":
         return "failed", "full-year check failed: " + str(oos.get("line") or v)[:160]
-    halves = (oos.get("laneA") or {}).get("new_halves")
+    halves = (oos.get("laneA") if isinstance(oos.get("laneA"), dict) else {}).get("new_halves")
     if not isinstance(halves, dict) or not all(isinstance(halves.get(h), dict) for h in ("a", "b")):
         return "pending", "full-year check passed its own rule; the two out-of-sample halves are not computed yet (re-run oos)"
     bits, bad, thin = [], [], []
@@ -138,7 +139,8 @@ def evaluate(sim: list, oos: dict | None = None, ladder: dict | None = None, ris
     o_st, o_why = oos_gate(oos)
     stopped = (ladder or {}).get("stopped") if isinstance(ladder, dict) else None
     l_st = "failed" if stopped else "ok"
-    l_why = ("paper ladder stopped: " + str((stopped or {}).get("why") or "")[:120]) if stopped else "paper ladder not stopped"
+    l_why = ("paper ladder stopped: " + str((stopped.get("why") if isinstance(stopped, dict) else stopped) or "")[:120]) if stopped \
+        else "paper ladder not stopped"
     if "failed" in (s_st, o_st, l_st):
         status = "failed"
         why = "; ".join(w for st, w in ((s_st, s_why), (o_st, o_why), (l_st, l_why)) if st == "failed")
@@ -174,8 +176,11 @@ def lane_sim(S: dict | None) -> list:
     for c in (S or {}).get("closes") or []:
         if not isinstance(c, dict) or str(c.get("day") or "") < FWD_FROM or c.get("pnl") is None:
             continue
-        out.append({"day": c["day"], "usd": float(c["pnl"]), "R": c.get("R"), "gap": c.get("gap"), "id": c.get("id"), "t": c.get("t")})
-    out.sort(key=lambda t: (t["day"], t.get("t") or 0))
+        usd = _f(c.get("pnl"))
+        if usd is None or usd != usd:
+            continue                                      # a bad row is skipped, never the whole block lost
+        out.append({"day": str(c["day"]), "usd": usd, "R": c.get("R"), "gap": c.get("gap"), "id": c.get("id"), "t": c.get("t")})
+    out.sort(key=lambda t: (t["day"], _f(t.get("t")) or 0))
     return out
 
 
@@ -187,17 +192,25 @@ OOS_CODE = {"pending": "p", "passed": "y", "failed": "n"}
 def tiny(root: str = ROOT, now: float | None = None) -> dict | None:
     """The status-post block ck.og (<= ~160 bytes, stdlib, never raises): {"on" 1/0, "a" Sim name, "n" Sim trades, "need" 30,
     "pf", "usd" (Sim $), "dd", "gap" (ticks vs model) , "st" w/g/f, "y" year check p/y/n, "last" last Sim trade day (MM-DD),
-    "run" 1/0 the lane runner's heartbeat < 2 min old, "td" today's lane result in a few words}. None when the lane was never set up."""
+    "run" 1/0 the lane runner's heartbeat < 2 min old, "td" today's lane result in a few words}.
+    day-autotruth 2026-12-01 (the PC's 17:15 ET post had ck.og null on pc 009abfde0): it ALWAYS reports now. A lane never set up
+    (no data/of_lane.json / of_lane_state.json) = {"on": 0, "n": 0, "need": 30, "st": "w", ...} ("watching 0 of 30, lane OFF"); an odd
+    year-check / ladder file or a bad row is read around, never a lost block; a fault anywhere = the same zero block + "err" (the
+    exception's class name). Never None."""
     try:
         import re
         d = os.path.join(root, "data")
         cfg, S = _rj(os.path.join(d, "of_lane.json")), _rj(os.path.join(d, "of_lane_state.json"))
-        if not isinstance(cfg, dict) and not isinstance(S, dict):
-            return None
         cfg, S = cfg if isinstance(cfg, dict) else {}, S if isinstance(S, dict) else {}
         now = time.time() if now is None else float(now)
-        doc = evaluate(lane_sim(S), _rj(os.path.join(root, "research", "orderflow", "oos", "result.json")),
-                       _rj(os.path.join(root, "research", "evalplan", "ladder.json")), _f(cfg.get("risk_usd")) or RISK_DEFAULT)
+        oos = _rj(os.path.join(root, "research", "orderflow", "oos", "result.json"))
+        lad = _rj(os.path.join(root, "research", "evalplan", "ladder.json"))
+        risk = _f(cfg.get("risk_usd")) or RISK_DEFAULT
+        sim = lane_sim(S)
+        try:
+            doc = evaluate(sim, oos, lad, risk)
+        except Exception:  # noqa: BLE001                 an odd year-check / ladder file: judge the Sim lane alone
+            doc = evaluate(sim, None, None, risk)
         st = doc["sim"]["all"]
         acct = str(cfg.get("account") or "Sim102").strip()
         beat = _rj(os.path.join(d, "of_lane_run.json")) or {}
@@ -210,8 +223,16 @@ def tiny(root: str = ROOT, now: float | None = None) -> dict | None:
         if td:
             out["td"] = td
         return {k: v for k, v in out.items() if v is not None}
-    except Exception:  # noqa: BLE001
-        return None
+    except Exception as e:  # noqa: BLE001
+        return zero_block(e.__class__.__name__)
+
+
+def zero_block(err: str | None = None) -> dict:
+    """ck.og when nothing can be read: watching, 0 of 30 Sim trades, lane OFF (+ "err" = what failed)."""
+    out = {"on": 0, "a": "Sim102", "n": 0, "need": N_JUDGE, "usd": 0, "dd": 0, "st": "w", "ss": "w", "y": "p", "run": 0}
+    if err:
+        out["err"] = str(err)[:40]
+    return out
 
 
 def today_words(S: dict, now: float) -> str | None:

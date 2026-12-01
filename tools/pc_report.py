@@ -902,6 +902,10 @@ def full(snap: dict) -> dict:
             ntb = _ntt.tiny(snap.get("nt_folder"), now=snap.get("t"), ids=_ntt.broker_ids(L))
             if ntb:
                 out["nt"] = ntb
+            # day-autotruth: the board cards' + accounts' balance / profit / today / room = NinjaTrader's own numbers whenever its
+            # row for that account is fresh ("src": "nt"); else the bot's book ("src": "bot"). Reporting only: sizing never reads it
+            from engine import nt_money as _ntm
+            _ntm.overlay(out, L, folder=snap.get("nt_folder"), now=snap.get("t"))
     except Exception:  # noqa: BLE001
         pass
     if isinstance(snap.get("kalshi_rewards"), dict):   # the Kalshi page's "Rewards test (paper)" card (tools/kalshi_rewards_paper.py)
@@ -983,8 +987,9 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
              lambda o: [_d(_d(o.get("board")).get(k)).pop("waiting", None) for k in ("lit", "atlas", "blitz")],
              lambda o: [_d(_d(o.get("board")).get(k)).pop("window", None) for k in ("atlas", "blitz")],
              lambda o: o.pop("eh", None),            # the edge chip (tiny) goes before the accounts block
-             lambda o: _nt_lean(o.get("nt")),        # day-nttruth: NinjaTrader's rows keep position + $ only (cash, ages go)
+             lambda o: _nt_lean(o.get("nt")),        # day-nttruth: NinjaTrader's rows lose their ages + the cash of accounts the bot does not trade
              lambda o: o.pop("accounts", None),
+             lambda o: _nt_lean(o.get("nt"), cash=True),   # day-autotruth: the bot's accounts' cash only when the post is still over
              lambda o: o.pop("nt", None)]            # NinjaTrader's truth goes after the bot's accounts block (it is what the phone trusts)
     for st in steps:
         if _size(out) <= max_bytes:
@@ -999,16 +1004,20 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
                **({"ar": out["ar"]} if out.get("ar") else {}), **({"pulse": out["pulse"]} if out.get("pulse") else {}),
                **({"nt": nt0} if isinstance(nt0, dict) else {}),
                "board": {"t": bb.get("t"), "data_t": bb.get("data_t"),
-                         **{k: {x: _d(bb.get(k)).get(x) for x in ("id", "name", "room", "mll", "balance", "today_pnl", "status")}
+                         **{k: {x: _d(bb.get(k)).get(x) for x in ("id", "name", "room", "mll", "balance", "today_pnl", "status", "profit", "src")}
                             for k in ("lit", "atlas", "blitz") if bb.get(k)}}}
     return out
 
 
-def _nt_lean(nt) -> None:
-    """The "nt" block's rows without the cash balance and the row ages, in place (engine/nt_truth: [l4, id, p, u, c, r, dt])."""
+def _nt_lean(nt, cash: bool = False) -> None:
+    """The "nt" block's rows leaner, in place (engine/nt_truth: [l4, id, p, u, c, r, dt]): the row ages and the cash of accounts the
+    bot does not trade (id None) go; cash=True (the post is still over size after the accounts block went): every row's cash too.
+    day-autotruth: until 2026-12-01 every row's cash went at the first squeeze, though it is the account's real balance (~6 bytes)."""
     for r in _d(nt).get("a") or []:
         if isinstance(r, list) and len(r) >= 7:
-            r[4] = r[6] = None
+            r[6] = None
+            if cash or r[1] is None:
+                r[4] = None
 
 
 def _nt_pos(o) -> list:
