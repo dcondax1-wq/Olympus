@@ -1,0 +1,186 @@
+{
+ "n_paths": 1000,
+ "note": "H2 here = 2026-07-01..10-16 (the engine store's end)",
+ "LIT": {
+  "live": {
+   "H2": {
+    "pass2wk": 43.9,
+    "fail2wk": 0.0,
+    "pass60": 83.3,
+    "fail60": 12.1,
+    "med_pass": 10.0,
+    "per_month": 736,
+    "first_pay_med": 52.0
+   },
+   "H1": {
+    "pass2wk": 49.4,
+    "fail2wk": 0.3,
+    "pass60": 88.8,
+    "fail60": 8.3,
+    "med_pass": 9.0,
+    "per_month": 867,
+    "first_pay_med": 47.0
+   },
+   "REF": {
+    "pass2wk": 13.8,
+    "fail2wk": 0.4,
+    "pass60": 31.1,
+    "fail60": 55.6,
+    "med_pass": 12.0,
+    "per_month": -8,
+    "first_pay_med": 76.0
+   }
+  },
+  "M1": {
+   "H1": {
+    "pass2wk": 52.8,
+    "fail2wk": 0.6,
+    "pass60": 88.1,
+    "fail60": 10.4,
+    "med_pass": 8.0,
+    "per_month": 863,
+    "first_pay_med": 46.0
+   },
+   "H2": {
+    "pass2wk": 31.1,
+    "fail2wk": 1.1,
+    "pass60": 72.7,
+    "fail60": 22.1,
+    "med_pass": 13.0,
+    "per_month": 450,
+    "first_pay_med": 66.0
+   },
+   "REF": {
+    "pass2wk": 12.5,
+    "fail2wk": 1.3,
+    "pass60": 29.7,
+    "fail60": 55.3,
+    "med_pass": 14.0,
+    "per_month": -18,
+    "first_pay_med": 79.5
+   },
+   "pass_rule": false
+  },
+  "M2": {
+   "H2": {
+    "pass2wk": 28.7,
+    "fail2wk": 0.6,
+    "pass60": 66.4,
+    "fail60": 25.0,
+    "med_pass": 13.0,
+    "per_month": 261,
+    "first_pay_med": 68.0
+   },
+   "H1": {
+    "pass2wk": 52.7,
+    "fail2wk": 0.4,
+    "pass60": 88.3,
+    "fail60": 8.7,
+    "med_pass": 8.0,
+    "per_month": 812,
+    "first_pay_med": 48.0
+   },
+   "REF": {
+    "pass2wk": 13.8,
+    "fail2wk": 0.8,
+    "pass60": 31.8,
+    "fail60": 44.2,
+    "med_pass": 14.0,
+    "per_month": -17,
+    "first_pay_med": 78.5
+   },
+   "pass_rule": false
+  }
+ },
+ "ATLAS": {
+  "live": {
+   "H2": {
+    "pass2wk": 33.1,
+    "fail2wk": 3.4,
+    "pass60": 75.0,
+    "fail60": 23.4,
+    "med_pass": 12.0,
+    "per_month": 262,
+    "first_pay_med": 65.0
+   },
+   "H1": {
+    "pass2wk": 61.4,
+    "fail2wk": 9.0,
+    "pass60": 82.7,
+    "fail60": 17.3,
+    "med_pass": 6.0,
+    "per_month": 717,
+    "first_pay_med": 35.0
+   },
+   "REF": {
+    "pass2wk": 26.0,
+    "fail2wk": 44.0,
+    "pass60": 33.6,
+    "fail60": 66.4,
+    "med_pass": 5.0,
+    "per_month": -4,
+    "first_pay_med": 71.0
+   }
+  },
+  "M1": {
+   "H1": {
+    "pass2wk": 59.9,
+    "fail2wk": 9.6,
+    "pass60": 82.7,
+    "fail60": 17.3,
+    "med_pass": 6.0,
+    "per_month": 786,
+    "first_pay_med": 34.0
+   },
+   "H2": {
+    "pass2wk": 27.6,
+    "fail2wk": 5.8,
+    "pass60": 71.2,
+    "fail60": 27.2,
+    "med_pass": 14.0,
+    "per_month": 219,
+    "first_pay_med": 68.0
+   },
+   "REF": {
+    "pass2wk": 24.9,
+    "fail2wk": 41.8,
+    "pass60": 34.8,
+    "fail60": 65.2,
+    "med_pass": 6.0,
+    "per_month": -11,
+    "first_pay_med": 72.0
+   },
+   "pass_rule": false
+  },
+  "M2": {
+   "H1": {
+    "pass2wk": 59.0,
+    "fail2wk": 7.8,
+    "pass60": 84.0,
+    "fail60": 16.0,
+    "med_pass": 6.0,
+    "per_month": 661,
+    "first_pay_med": 37.0
+   },
+   "H2": {
+    "pass2wk": 24.8,
+    "fail2wk": 4.2,
+    "pass60": 66.6,
+    "fail60": 29.2,
+    "med_pass": 14.0,
+    "per_month": 153,
+    "first_pay_med": 72.0
+   },
+   "REF": {
+    "pass2wk": 24.7,
+    "fail2wk": 34.6,
+    "pass60": 36.0,
+    "fail60": 64.0,
+    "med_pass": 6.0,
+    "per_month": 1,
+    "first_pay_med": 76.0
+   },
+   "pass_rule": false
+  }
+ }
+}

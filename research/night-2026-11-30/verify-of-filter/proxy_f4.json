@@ -1,0 +1,104 @@
+{
+ "n_trades": 1292,
+ "matched_share": 1.0,
+ "validity_vs_real_F4": {
+  "n": 31,
+  "same": 27,
+  "proxy_skips": 2,
+  "real_skips": 4,
+  "both_skip": 1
+ },
+ "results": {
+  "2026 H1": {
+   "baseline": {
+    "n": 111,
+    "tpw": 4.37,
+    "pf": 3.01,
+    "net": 25561,
+    "per_month": 4227,
+    "dd": -1533,
+    "eval_pass": 88.9,
+    "eval_fail": 11.1,
+    "eval_med_days": 7.0
+   },
+   "P_F4": {
+    "n": 109,
+    "tpw": 4.29,
+    "pf": 3.14,
+    "net": 26081,
+    "per_month": 4313,
+    "dd": -1533,
+    "eval_pass": 94.4,
+    "eval_fail": 5.6,
+    "eval_med_days": 7.0
+   },
+   "d_net": 520,
+   "d_per_month": 86,
+   "skipped": 2,
+   "skipped_meanR": -1.039,
+   "kept_meanR": 0.957,
+   "placebo_p": 0.045
+  },
+  "2026 Jul-Nov": {
+   "baseline": {
+    "n": 69,
+    "tpw": 3.19,
+    "pf": 2.37,
+    "net": 10682,
+    "per_month": 2077,
+    "dd": -1627,
+    "eval_pass": 76.7,
+    "eval_fail": 23.3,
+    "eval_med_days": 11.0
+   },
+   "P_F4": {
+    "n": 67,
+    "tpw": 3.1,
+    "pf": 2.53,
+    "net": 11197,
+    "per_month": 2177,
+    "dd": -1373,
+    "eval_pass": 83.3,
+    "eval_fail": 16.7,
+    "eval_med_days": 11.0
+   },
+   "d_net": 515,
+   "d_per_month": 100,
+   "skipped": 2,
+   "skipped_meanR": -1.03,
+   "kept_meanR": 0.668,
+   "placebo_p": 0.0692
+  },
+  "2021-25": {
+   "baseline": {
+    "n": 1112,
+    "tpw": 5.12,
+    "pf": 1.09,
+    "net": 14735,
+    "per_month": 285,
+    "dd": -11935,
+    "eval_pass": 29.9,
+    "eval_fail": 70.1,
+    "eval_med_days": 5.0
+   },
+   "P_F4": {
+    "n": 1094,
+    "tpw": 5.04,
+    "pf": 1.1,
+    "net": 16258,
+    "per_month": 315,
+    "dd": -10951,
+    "eval_pass": 32.7,
+    "eval_fail": 67.3,
+    "eval_med_days": 6.0
+   },
+   "d_net": 1523,
+   "d_per_month": 30,
+   "skipped": 18,
+   "skipped_meanR": -0.338,
+   "kept_meanR": 0.059,
+   "placebo_p": 0.2147
+  }
+ },
+ "PASS": true
+}

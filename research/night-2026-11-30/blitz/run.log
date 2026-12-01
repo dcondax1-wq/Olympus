@@ -1,0 +1,20 @@
+[    8s] bars loaded; sessions [('2026 H1', 128, '2026-01-02', '2026-06-30'), ('2026 Jul-Nov', 108, '2026-07-01', '2026-11-27'), ('2021-25', 1077, '2021-11-01', '2025-12-31')]
+[   13s] parity {1: {'lib': 397, 'mine': 397, 'same_entries': 397, 'net_pm_lib': 8693.6, 'net_pm_mine': np.float64(8693.6)}, 5: {'lib': 2304, 'mine': 2304, 'same_entries': 2304, 'net_pm_lib': 10313.3, 'net_pm_mine': np.float64(10313.3)}}
+[   13s] B3 calibration on Jan-Jun: k = 5.91 x ATR1m, ATR1m/ATR5 = 0.381
+[   13s] volume seam ratio (1m, after/before 2026-10-16) = 5.18
+[   13s] ran V0 today: 397 / 2304 trades
+[   14s] ran B1 weekly bias filter: 219 / 1232 trades
+[   14s] ran B2 weekly bias size 1.5x / 0.5x: 397 / 2304 trades
+[   14s] ran B3 target k x ATR14(1m): 415 / 2401 trades
+[   14s] ran B4 relative volume >= 1: 237 / 1449 trades
+[   14s] ran S0 no entry first / last 15 min (no-op check): 397 / 2304 trades
+[   14s] V0 today                                   2026 H1: 8.63/wk PF 1.63 $912/mo DD -1314 | 2026 Jul-Nov: 8.15/wk PF 1.41 $656/mo DD -1254 | 2021-25: 8.68/wk PF 1.06 $89/mo DD -4783 | p None
+[   14s] B1 weekly bias filter                      2026 H1: 5.2/wk PF 1.59 $522/mo DD -931 | 2026 Jul-Nov: 3.98/wk PF 1.34 $298/mo DD -891 | 2021-25: 4.66/wk PF 1.08 $67/mo DD -2941 | p 0.8809559522023899
+[   15s] B2 weekly bias size 1.5x / 0.5x            2026 H1: 8.63/wk PF 1.61 $1,028/mo DD -1369 | 2026 Jul-Nov: 8.15/wk PF 1.46 $782/mo DD -1254 | 2021-25: 8.68/wk PF 1.06 $113/mo DD -4975 | p 0.14899255037248138
+[   15s] B3 target k x ATR14(1m)                    2026 H1: 8.95/wk PF 1.58 $874/mo DD -1029 | 2026 Jul-Nov: 8.61/wk PF 1.32 $573/mo DD -1223 | 2021-25: 9.02/wk PF 1.07 $115/mo DD -4976 | p 0.39728013599320033
+[   15s] B4 relative volume >= 1                    2026 H1: 4.73/wk PF 2.04 $875/mo DD -931 | 2026 Jul-Nov: 5.37/wk PF 1.45 $542/mo DD -1225 | 2021-25: 5.49/wk PF 1.04 $47/mo DD -2588 | p 0.8306084695765211
+[   16s] S0 no entry first / last 15 min (no-op check) 2026 H1: 8.63/wk PF 1.63 $912/mo DD -1314 | 2026 Jul-Nov: 8.15/wk PF 1.41 $656/mo DD -1254 | 2021-25: 8.68/wk PF 1.06 $89/mo DD -4783 | p 1.0
+[   16s] PICK + CHECK survivors: []
+[   16s] B5 combination of survivors (none = today): 2026 H1: PF 1.63 $912/mo | 2026 Jul-Nov: PF 1.41 $656/mo | 2021-25: PF 1.06 $89/mo
+[   16s] done -> results.json
+exit 0

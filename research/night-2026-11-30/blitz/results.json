@@ -1,0 +1,827 @@
+{
+ "made": "2026-12-01",
+ "design": "DESIGN.md (this folder)",
+ "data": {
+  "NQ_1m": "2025-12-28 .. 2026-11-27",
+  "NQ_5m": "2021-11-01 .. 2026-11-27"
+ },
+ "variants": {
+  "V0 today": {
+   "spans": {
+    "2026 H1": {
+     "n": 221,
+     "tpw": 8.63,
+     "win": 55.7,
+     "pf": 1.63,
+     "net": 5560,
+     "per_month": 912,
+     "dd": -1314,
+     "b25k": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 176,
+     "tpw": 8.15,
+     "win": 53.4,
+     "pf": 1.41,
+     "net": 3375,
+     "per_month": 656,
+     "dd": -1254,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1869,
+     "tpw": 8.68,
+     "win": 50.3,
+     "pf": 1.06,
+     "net": 4570,
+     "per_month": 89,
+     "dd": -4783,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.59,
+     "per_month": 869
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.38,
+     "per_month": 619
+    },
+    "2021-25": {
+     "pf": 1.02,
+     "per_month": 33
+    }
+   },
+   "years": {
+    "2022": 264,
+    "2023": 111,
+    "2024": -144,
+    "2025": 139
+   },
+   "walk_forward": "-"
+  },
+  "B1 weekly bias filter": {
+   "spans": {
+    "2026 H1": {
+     "n": 133,
+     "tpw": 5.2,
+     "win": 58.6,
+     "pf": 1.59,
+     "net": 3184,
+     "per_month": 522,
+     "dd": -931,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 86,
+     "tpw": 3.98,
+     "win": 52.3,
+     "pf": 1.34,
+     "net": 1535,
+     "per_month": 298,
+     "dd": -891,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1003,
+     "tpw": 4.66,
+     "win": 51.2,
+     "pf": 1.08,
+     "net": 3432,
+     "per_month": 67,
+     "dd": -2941,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 1.6,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 1.6,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 1.6,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.55,
+     "per_month": 495
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.32,
+     "per_month": 280
+    },
+    "2021-25": {
+     "pf": 1.04,
+     "per_month": 37
+    }
+   },
+   "years": {
+    "2022": 223,
+    "2023": -29,
+    "2024": -32,
+    "2025": 105
+   },
+   "walk_forward": "9/19",
+   "p_raw": 0.8809559522023899,
+   "placebo": {
+    "2026 H1": {
+     "variant_pm": 522,
+     "placebo_median_pm": 545,
+     "pctile": 44.6
+    },
+    "2026 Jul-Nov": {
+     "variant_pm": 298,
+     "placebo_median_pm": 334,
+     "pctile": 43.0
+    },
+    "2021-25": {
+     "variant_pm": 67,
+     "placebo_median_pm": 44,
+     "pctile": 65.8
+    }
+   },
+   "rules": {
+    "pick": false,
+    "check": false,
+    "trades": false,
+    "tick": true,
+    "evals": false
+   },
+   "p_holm": 1.0,
+   "verdict": "NO"
+  },
+  "B2 weekly bias size 1.5x / 0.5x": {
+   "spans": {
+    "2026 H1": {
+     "n": 221,
+     "tpw": 8.63,
+     "win": 55.7,
+     "pf": 1.61,
+     "net": 6266,
+     "per_month": 1028,
+     "dd": -1369,
+     "b25k": {
+      "pass": 26.4,
+      "fail": 0.0,
+      "med": 27.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 26.4,
+      "fail": 0.0,
+      "med": 27.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 176,
+     "tpw": 8.15,
+     "win": 53.4,
+     "pf": 1.46,
+     "net": 4021,
+     "per_month": 782,
+     "dd": -1254,
+     "b25k": {
+      "pass": 10.1,
+      "fail": 0.0,
+      "med": 37.0
+     },
+     "rapid25k": {
+      "pass": 10.1,
+      "fail": 0.0,
+      "med": 37.0
+     },
+     "k50": {
+      "pass": 10.1,
+      "fail": 0.0,
+      "med": 37.0
+     }
+    },
+    "2021-25": {
+     "n": 1869,
+     "tpw": 8.68,
+     "win": 50.3,
+     "pf": 1.06,
+     "net": 5783,
+     "per_month": 113,
+     "dd": -4975,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 4.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 4.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 4.0,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.57,
+     "per_month": 974
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.43,
+     "per_month": 740
+    },
+    "2021-25": {
+     "pf": 1.03,
+     "per_month": 48
+    }
+   },
+   "years": {
+    "2022": 423,
+    "2023": 17,
+    "2024": -108,
+    "2025": 124
+   },
+   "walk_forward": "9/19",
+   "p_raw": 0.14899255037248138,
+   "placebo": {
+    "2026 H1": {
+     "variant_pm": 1028,
+     "placebo_median_pm": 1090,
+     "pctile": 31.6
+    },
+    "2026 Jul-Nov": {
+     "variant_pm": 782,
+     "placebo_median_pm": 741,
+     "pctile": 65.0
+    },
+    "2021-25": {
+     "variant_pm": 113,
+     "placebo_median_pm": 106,
+     "pctile": 53.8
+    }
+   },
+   "rules": {
+    "pick": false,
+    "check": true,
+    "trades": true,
+    "tick": true,
+    "evals": true
+   },
+   "p_holm": 0.745,
+   "verdict": "NO"
+  },
+  "B3 target k x ATR14(1m)": {
+   "spans": {
+    "2026 H1": {
+     "n": 229,
+     "tpw": 8.95,
+     "win": 55.9,
+     "pf": 1.58,
+     "net": 5325,
+     "per_month": 874,
+     "dd": -1029,
+     "b25k": {
+      "pass": 31.5,
+      "fail": 0.0,
+      "med": 25.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 31.5,
+      "fail": 0.0,
+      "med": 25.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 186,
+     "tpw": 8.61,
+     "win": 52.7,
+     "pf": 1.32,
+     "net": 2948,
+     "per_month": 573,
+     "dd": -1223,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1943,
+     "tpw": 9.02,
+     "win": 50.1,
+     "pf": 1.07,
+     "net": 5891,
+     "per_month": 115,
+     "dd": -4976,
+     "b25k": {
+      "pass": 2.0,
+      "fail": 2.6,
+      "med": 12.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 2.6,
+      "med": null
+     },
+     "k50": {
+      "pass": 2.0,
+      "fail": 2.6,
+      "med": 12.0
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.55,
+     "per_month": 829
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.3,
+     "per_month": 534
+    },
+    "2021-25": {
+     "pf": 1.03,
+     "per_month": 57
+    }
+   },
+   "years": {
+    "2022": 257,
+    "2023": 226,
+    "2024": -180,
+    "2025": 160
+   },
+   "walk_forward": "10/19",
+   "p_raw": 0.39728013599320033,
+   "placebo": null,
+   "rules": {
+    "pick": false,
+    "check": false,
+    "trades": true,
+    "tick": true,
+    "evals": true
+   },
+   "p_holm": 1.0,
+   "verdict": "NO"
+  },
+  "B4 relative volume >= 1": {
+   "spans": {
+    "2026 H1": {
+     "n": 121,
+     "tpw": 4.73,
+     "win": 57.0,
+     "pf": 2.04,
+     "net": 5334,
+     "per_month": 875,
+     "dd": -931,
+     "b25k": {
+      "pass": 23.5,
+      "fail": 0.0,
+      "med": 36.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 23.5,
+      "fail": 0.0,
+      "med": 36.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 116,
+     "tpw": 5.37,
+     "win": 53.4,
+     "pf": 1.45,
+     "net": 2785,
+     "per_month": 542,
+     "dd": -1225,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1182,
+     "tpw": 5.49,
+     "win": 49.3,
+     "pf": 1.04,
+     "net": 2386,
+     "per_month": 47,
+     "dd": -2588,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 2.01,
+     "per_month": 854
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.42,
+     "per_month": 518
+    },
+    "2021-25": {
+     "pf": 1.01,
+     "per_month": 15
+    }
+   },
+   "years": {
+    "2022": 48,
+    "2023": 63,
+    "2024": -22,
+    "2025": 83
+   },
+   "walk_forward": "9/19",
+   "p_raw": 0.8306084695765211,
+   "placebo": {
+    "2026 H1": {
+     "variant_pm": 875,
+     "placebo_median_pm": 476,
+     "pctile": 99.0
+    },
+    "2026 Jul-Nov": {
+     "variant_pm": 542,
+     "placebo_median_pm": 383,
+     "pctile": 80.2
+    },
+    "2021-25": {
+     "variant_pm": 47,
+     "placebo_median_pm": 46,
+     "pctile": 51.0
+    }
+   },
+   "rules": {
+    "pick": false,
+    "check": false,
+    "trades": false,
+    "tick": true,
+    "evals": false
+   },
+   "p_holm": 1.0,
+   "verdict": "NO"
+  },
+  "S0 no entry first / last 15 min (no-op check)": {
+   "spans": {
+    "2026 H1": {
+     "n": 221,
+     "tpw": 8.63,
+     "win": 55.7,
+     "pf": 1.63,
+     "net": 5560,
+     "per_month": 912,
+     "dd": -1314,
+     "b25k": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 176,
+     "tpw": 8.15,
+     "win": 53.4,
+     "pf": 1.41,
+     "net": 3375,
+     "per_month": 656,
+     "dd": -1254,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1869,
+     "tpw": 8.68,
+     "win": 50.3,
+     "pf": 1.06,
+     "net": 4570,
+     "per_month": 89,
+     "dd": -4783,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.59,
+     "per_month": 869
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.38,
+     "per_month": 619
+    },
+    "2021-25": {
+     "pf": 1.02,
+     "per_month": 33
+    }
+   },
+   "years": {
+    "2022": 264,
+    "2023": 111,
+    "2024": -144,
+    "2025": 139
+   },
+   "walk_forward": "0/19",
+   "p_raw": 1.0,
+   "placebo": null,
+   "identical_to_today": true
+  },
+  "B5 combination of survivors (none = today)": {
+   "spans": {
+    "2026 H1": {
+     "n": 221,
+     "tpw": 8.63,
+     "win": 55.7,
+     "pf": 1.63,
+     "net": 5560,
+     "per_month": 912,
+     "dd": -1314,
+     "b25k": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 26.1,
+      "fail": 0.0,
+      "med": 26.0
+     }
+    },
+    "2026 Jul-Nov": {
+     "n": 176,
+     "tpw": 8.15,
+     "win": 53.4,
+     "pf": 1.41,
+     "net": 3375,
+     "per_month": 656,
+     "dd": -1254,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 0.0,
+      "med": null
+     }
+    },
+    "2021-25": {
+     "n": 1869,
+     "tpw": 8.68,
+     "win": 50.3,
+     "pf": 1.06,
+     "net": 4570,
+     "per_month": 89,
+     "dd": -4783,
+     "b25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "rapid25k": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     },
+     "k50": {
+      "pass": 0.0,
+      "fail": 1.7,
+      "med": null
+     }
+    }
+   },
+   "tick1": {
+    "2026 H1": {
+     "pf": 1.59,
+     "per_month": 869
+    },
+    "2026 Jul-Nov": {
+     "pf": 1.38,
+     "per_month": 619
+    },
+    "2021-25": {
+     "pf": 1.02,
+     "per_month": 33
+    }
+   },
+   "years": {
+    "2022": 264,
+    "2023": 111,
+    "2024": -144,
+    "2025": 139
+   },
+   "walk_forward": "0/19",
+   "p_raw": 1.0,
+   "placebo": null,
+   "rules": {
+    "pick": false,
+    "check": false,
+    "trades": true,
+    "tick": true,
+    "evals": true
+   },
+   "p_holm": 1.0,
+   "verdict": "NO"
+  }
+ },
+ "parity": {
+  "1": {
+   "lib": 397,
+   "mine": 397,
+   "same_entries": 397,
+   "net_pm_lib": 8693.6,
+   "net_pm_mine": 8693.6
+  },
+  "5": {
+   "lib": 2304,
+   "mine": 2304,
+   "same_entries": 2304,
+   "net_pm_lib": 10313.3,
+   "net_pm_mine": 10313.3
+  }
+ },
+ "b3_calibration": {
+  "k_atr1m": 5.911,
+  "atr1m_over_atr5_median": 0.3806,
+  "n_h1_signals": 372
+ },
+ "volume_seam_ratio_1m": 5.178,
+ "holm_family": 5,
+ "replay_since_seam": {
+  "from": "2026-10-19",
+  "to": "2026-11-26",
+  "n": 67,
+  "net": 1381,
+  "pf": 1.36,
+  "win": 50.7,
+  "note": "The PC's own BLITZ paper ledger is not in the cloud: only this summary (engine/blitz.replay_2026 on data/NQ_1m.csv (the PC's bars after Oct 16); the PC's real paper ledger is NOT in the cloud)"
+ }
+}

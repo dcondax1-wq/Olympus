@@ -1,0 +1,171 @@
+{
+ "skipped_detail": [
+  {
+   "day": "2026-10-01",
+   "member": "EMA",
+   "dir": 1,
+   "r": 0.001,
+   "risk": 57.75,
+   "leg": -2.0,
+   "legvol": 2956.0,
+   "share": -0.0007,
+   "last_delta": -208.0,
+   "sweep_delta": -71.0,
+   "incl_sweep": -73.0,
+   "bars": 2
+  },
+  {
+   "day": "2026-10-21",
+   "member": "EMA",
+   "dir": 1,
+   "r": -1.0279,
+   "risk": 43.0,
+   "leg": -41.0,
+   "legvol": 9715.0,
+   "share": -0.0042,
+   "last_delta": 18.0,
+   "sweep_delta": 66.0,
+   "incl_sweep": 25.0,
+   "bars": 14
+  },
+  {
+   "day": "2026-11-06",
+   "member": "EMA",
+   "dir": -1,
+   "r": -1.0293,
+   "risk": 41.0,
+   "leg": 10.0,
+   "legvol": 682.0,
+   "share": 0.0147,
+   "last_delta": 10.0,
+   "sweep_delta": 45.0,
+   "incl_sweep": 55.0,
+   "bars": 1
+  },
+  {
+   "day": "2026-11-18",
+   "member": "MACD",
+   "dir": -1,
+   "r": -1.044,
+   "risk": 27.0,
+   "leg": 54.0,
+   "legvol": 790.0,
+   "share": 0.0684,
+   "last_delta": 54.0,
+   "sweep_delta": -88.0,
+   "incl_sweep": -34.0,
+   "bars": 1
+  }
+ ],
+ "F4_as_run": {
+  "n": 4,
+  "A_mo": 257,
+  "B_mo": 473
+ },
+ "cost_+1tick_each_side": {
+  "n": 4,
+  "A_mo": 262,
+  "B_mo": 480
+ },
+ "cost_+2tick_each_side": {
+  "n": 4,
+  "A_mo": 267,
+  "B_mo": 487
+ },
+ "deadband_share": {
+  "0.0": {
+   "n": 4,
+   "A_mo": 257,
+   "B_mo": 473
+  },
+  "0.01": {
+   "n": 2,
+   "A_mo": 0,
+   "B_mo": 473
+  },
+  "0.02": {
+   "n": 1,
+   "A_mo": 0,
+   "B_mo": 238
+  },
+  "0.05": {
+   "n": 1,
+   "A_mo": 0,
+   "B_mo": 238
+  },
+  "0.1": {
+   "n": 0,
+   "A_mo": 0,
+   "B_mo": 0
+  }
+ },
+ "deadband_contracts": {
+  "0": {
+   "n": 4,
+   "A_mo": 257,
+   "B_mo": 473
+  },
+  "5": {
+   "n": 3,
+   "A_mo": 257,
+   "B_mo": 473
+  },
+  "25": {
+   "n": 2,
+   "A_mo": 257,
+   "B_mo": 238
+  },
+  "50": {
+   "n": 1,
+   "A_mo": 0,
+   "B_mo": 238
+  },
+  "100": {
+   "n": 0,
+   "A_mo": 0,
+   "B_mo": 0
+  }
+ },
+ "leave_one_out": {
+  "2026-10-01 EMA +0.00R": {
+   "n": 3,
+   "A_mo": 257,
+   "B_mo": 473
+  },
+  "2026-10-21 EMA -1.03R": {
+   "n": 3,
+   "A_mo": 0,
+   "B_mo": 473
+  },
+  "2026-11-06 EMA -1.03R": {
+   "n": 3,
+   "A_mo": 257,
+   "B_mo": 238
+  },
+  "2026-11-18 MACD -1.04R": {
+   "n": 3,
+   "A_mo": 257,
+   "B_mo": 235
+  }
+ },
+ "variants_info_only": {
+  "incl_sweep_bar": {
+   "n": 9,
+   "A_mo": -762,
+   "B_mo": -170
+  },
+  "last_closed_bar_only": {
+   "n": 6,
+   "A_mo": -1367,
+   "B_mo": -168
+  },
+  "sweep_bar_delta_with_trade(=no absorption)": {
+   "n": 15,
+   "A_mo": -55,
+   "B_mo": -2125
+  }
+ },
+ "exact_perm_p_R": 0.0679,
+ "n_trades": 32,
+ "dup_t_dir": 1
+}

@@ -1,0 +1,157 @@
+{
+ "PICK": {
+  "p": 0.1284,
+  "n": 76,
+  "real": 2496.1,
+  "placebo_median": -928.02
+ },
+ "PICK_top": [
+  [
+   "2026-06-05",
+   -1,
+   "TIME",
+   1307.6
+  ],
+  [
+   "2026-04-15",
+   1,
+   "TIME",
+   876.2
+  ],
+  [
+   "2026-02-12",
+   -1,
+   "TIME",
+   826.6
+  ],
+  [
+   "2026-04-13",
+   1,
+   "TIME",
+   815.2
+  ]
+ ],
+ "PICK_worst": [
+  [
+   "2026-04-29",
+   1,
+   "STOP",
+   -468.3
+  ],
+  [
+   "2026-06-10",
+   1,
+   "STOP",
+   -482.65
+  ],
+  [
+   "2026-05-04",
+   1,
+   "STOP",
+   -495.45
+  ]
+ ],
+ "PICK_boot_p_le0": 0.227,
+ "CHECK": {
+  "p": 0.4178,
+  "n": 40,
+  "real": 1021.9,
+  "placebo_median": 474.4
+ },
+ "CHECK_top": [
+  [
+   "2026-11-20",
+   -1,
+   "TIME",
+   1749.1
+  ],
+  [
+   "2026-07-02",
+   -1,
+   "TIME",
+   778.1
+  ],
+  [
+   "2026-09-21",
+   1,
+   "TIME",
+   752.1
+  ],
+  [
+   "2026-08-04",
+   1,
+   "TIME",
+   652.1
+  ]
+ ],
+ "CHECK_worst": [
+  [
+   "2026-07-08",
+   -1,
+   "STOP",
+   -473.9
+  ],
+  [
+   "2026-09-09",
+   1,
+   "STOP",
+   -476.8
+  ],
+  [
+   "2026-07-28",
+   -1,
+   "STOP",
+   -495.9
+  ]
+ ],
+ "CHECK_boot_p_le0": 0.378,
+ "REF": {
+  "p": 0.031,
+  "n": 582,
+  "real": 21494.55,
+  "placebo_median": 2671.8
+ },
+ "REF_boot_p_le0": 0.025,
+ "hold_2026": {
+  "p": 0.1364,
+  "n": 116,
+  "real": 3518.0,
+  "placebo_median": -704.62
+ },
+ "evals_CHECK": {
+  "50K": {
+   "starts": 108,
+   "pass_pct": 0.0,
+   "fail_pct": 0.0,
+   "open_pct": 100.0,
+   "median_sessions_to_pass": null,
+   "cost_per_pass": null
+  },
+  "25K": {
+   "starts": 108,
+   "pass_pct": 3.7,
+   "fail_pct": 62.0,
+   "open_pct": 34.3,
+   "median_sessions_to_pass": 2.5,
+   "cost_per_pass": 1701.0
+  }
+ },
+ "evals_PICK": {
+  "50K": {
+   "starts": 128,
+   "pass_pct": 20.3,
+   "fail_pct": 0.0,
+   "open_pct": 79.7,
+   "median_sessions_to_pass": 57.5,
+   "cost_per_pass": 451.94
+  },
+  "25K": {
+   "starts": 128,
+   "pass_pct": 28.1,
+   "fail_pct": 60.9,
+   "open_pct": 10.9,
+   "median_sessions_to_pass": 14.5,
+   "cost_per_pass": 224.0
+  }
+ }
+}

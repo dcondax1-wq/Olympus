@@ -1,0 +1,637 @@
+{
+ "f3_school_run": {
+  "picked": 1,
+  "variants": {
+   "v0": {
+    "params": {
+     "exit": "2R",
+     "cpr": false
+    },
+    "base": {
+     "PICK": {
+      "trades": 94,
+      "per_week": 3.67,
+      "pf": 1.21,
+      "net": 2108.81,
+      "per_month": 345.98,
+      "max_dd": -2743.01
+     },
+     "CHECK": {
+      "trades": 68,
+      "per_week": 3.15,
+      "pf": 0.84,
+      "net": -1268.2,
+      "per_month": -246.59,
+      "max_dd": -2892.1
+     },
+     "REF": {
+      "trades": 1026,
+      "per_week": 4.72,
+      "pf": 1.04,
+      "net": 5338.7,
+      "per_month": 103.14,
+      "max_dd": -6996.55
+     }
+    },
+    "by_year": {
+     "2021": 272,
+     "2022": 4133,
+     "2023": -2811,
+     "2024": 3395,
+     "2025": 350,
+     "2026": 841
+    },
+    "avg_risk_pts": 60.6,
+    "avg_qty": 2.0,
+    "cost_share_R": 0.027,
+    "plus1tick": {
+     "PICK": {
+      "trades": 94,
+      "per_week": 3.67,
+      "pf": 1.2,
+      "net": 2012.31,
+      "per_month": 330.14,
+      "max_dd": -2782.01
+     },
+     "CHECK": {
+      "trades": 67,
+      "per_week": 3.1,
+      "pf": 0.86,
+      "net": -1095.0,
+      "per_month": -212.92,
+      "max_dd": -2928.6
+     },
+     "REF": {
+      "trades": 1025,
+      "per_week": 4.71,
+      "pf": 1.02,
+      "net": 2247.08,
+      "per_month": 43.41,
+      "max_dd": -7072.67
+     }
+    }
+   },
+   "v1": {
+    "params": {
+     "exit": "close",
+     "cpr": false
+    },
+    "base": {
+     "PICK": {
+      "trades": 94,
+      "per_week": 3.67,
+      "pf": 1.23,
+      "net": 2479.31,
+      "per_month": 406.76,
+      "max_dd": -3399.41
+     },
+     "CHECK": {
+      "trades": 68,
+      "per_week": 3.15,
+      "pf": 0.93,
+      "net": -587.7,
+      "per_month": -114.28,
+      "max_dd": -3020.6
+     },
+     "REF": {
+      "trades": 1026,
+      "per_week": 4.72,
+      "pf": 1.21,
+      "net": 27628.18,
+      "per_month": 533.76,
+      "max_dd": -10837.16
+     }
+    },
+    "by_year": {
+     "2021": 1257,
+     "2022": 12821,
+     "2023": 4191,
+     "2024": 4937,
+     "2025": 4422,
+     "2026": 1892
+    },
+    "avg_risk_pts": 60.6,
+    "avg_qty": 2.0,
+    "cost_share_R": 0.027,
+    "plus1tick": {
+     "PICK": {
+      "trades": 94,
+      "per_week": 3.67,
+      "pf": 1.22,
+      "net": 2363.31,
+      "per_month": 387.73,
+      "max_dd": -3447.41
+     },
+     "CHECK": {
+      "trades": 67,
+      "per_week": 3.1,
+      "pf": 0.95,
+      "net": -425.0,
+      "per_month": -82.64,
+      "max_dd": -3059.6
+     },
+     "REF": {
+      "trades": 1025,
+      "per_week": 4.71,
+      "pf": 1.17,
+      "net": 22677.23,
+      "per_month": 438.11,
+      "max_dd": -10881.11
+     }
+    }
+   },
+   "v2": {
+    "params": {
+     "exit": "2R",
+     "cpr": true
+    },
+    "base": {
+     "PICK": {
+      "trades": 29,
+      "per_week": 1.13,
+      "pf": 1.24,
+      "net": 720.9,
+      "per_month": 118.27,
+      "max_dd": -1190.3
+     },
+     "CHECK": {
+      "trades": 23,
+      "per_week": 1.06,
+      "pf": 0.28,
+      "net": -2207.0,
+      "per_month": -429.14,
+      "max_dd": -2555.1
+     },
+     "REF": {
+      "trades": 362,
+      "per_week": 1.67,
+      "pf": 1.01,
+      "net": 418.0,
+      "per_month": 8.08,
+      "max_dd": -5205.16
+     }
+    },
+    "by_year": {
+     "2021": 285,
+     "2022": 1082,
+     "2023": -3685,
+     "2024": 4914,
+     "2025": -2178,
+     "2026": -1486
+    },
+    "avg_risk_pts": 59.2,
+    "avg_qty": 2.1,
+    "cost_share_R": 0.028,
+    "plus1tick": {
+     "PICK": {
+      "trades": 29,
+      "per_week": 1.13,
+      "pf": 1.23,
+      "net": 692.9,
+      "per_month": 113.68,
+      "max_dd": -1205.8
+     },
+     "CHECK": {
+      "trades": 22,
+      "per_week": 1.02,
+      "pf": 0.26,
+      "net": -2116.7,
+      "per_month": -411.58,
+      "max_dd": -2464.3
+     },
+     "REF": {
+      "trades": 362,
+      "per_week": 1.67,
+      "pf": 0.98,
+      "net": -687.61,
+      "per_month": -13.28,
+      "max_dd": -5166.87
+     }
+    }
+   }
+  }
+ },
+ "f3_valentini_trend": {
+  "picked": 1,
+  "variants": {
+   "v0": {
+    "params": {
+     "vol_gate": true
+    },
+    "base": {
+     "PICK": {
+      "trades": 72,
+      "per_week": 2.81,
+      "pf": 0.91,
+      "net": -1050.8,
+      "per_month": -172.4,
+      "max_dd": -4400.8
+     },
+     "CHECK": {
+      "trades": 64,
+      "per_week": 2.96,
+      "pf": 0.87,
+      "net": -1346.4,
+      "per_month": -261.8,
+      "max_dd": -5034.4
+     },
+     "REF": {
+      "trades": 602,
+      "per_week": 2.77,
+      "pf": 0.5,
+      "net": -53278.6,
+      "per_month": -1029.3,
+      "max_dd": -53291.1
+     }
+    },
+    "by_year": {
+     "2021": -3608,
+     "2022": -12220,
+     "2023": -11870,
+     "2024": -14710,
+     "2025": -10871,
+     "2026": -2397
+    },
+    "avg_risk_pts": 23.9,
+    "avg_qty": 9.7,
+    "cost_share_R": 0.131,
+    "plus1tick": {
+     "PICK": {
+      "trades": 72,
+      "per_week": 2.81,
+      "pf": 0.86,
+      "net": -1572.2,
+      "per_month": -257.94,
+      "max_dd": -4444.0
+     },
+     "CHECK": {
+      "trades": 64,
+      "per_week": 2.96,
+      "pf": 0.84,
+      "net": -1614.8,
+      "per_month": -313.99,
+      "max_dd": -4998.9
+     },
+     "REF": {
+      "trades": 602,
+      "per_week": 2.77,
+      "pf": 0.49,
+      "net": -55138.7,
+      "per_month": -1065.24,
+      "max_dd": -55138.7
+     }
+    }
+   },
+   "v1": {
+    "params": {
+     "vol_gate": false
+    },
+    "base": {
+     "PICK": {
+      "trades": 75,
+      "per_week": 2.93,
+      "pf": 1.02,
+      "net": 258.6,
+      "per_month": 42.43,
+      "max_dd": -4645.9
+     },
+     "CHECK": {
+      "trades": 66,
+      "per_week": 3.06,
+      "pf": 0.95,
+      "net": -565.5,
+      "per_month": -109.96,
+      "max_dd": -4253.5
+     },
+     "REF": {
+      "trades": 662,
+      "per_week": 3.05,
+      "pf": 0.47,
+      "net": -63954.5,
+      "per_month": -1235.55,
+      "max_dd": -63954.5
+     }
+    },
+    "by_year": {
+     "2021": -4810,
+     "2022": -14769,
+     "2023": -14766,
+     "2024": -17753,
+     "2025": -11857,
+     "2026": -307
+    },
+    "avg_risk_pts": 23.1,
+    "avg_qty": 9.7,
+    "cost_share_R": 0.132,
+    "plus1tick": {
+     "PICK": {
+      "trades": 75,
+      "per_week": 2.93,
+      "pf": 0.96,
+      "net": -462.7,
+      "per_month": -75.91,
+      "max_dd": -4680.3
+     },
+     "CHECK": {
+      "trades": 66,
+      "per_week": 3.06,
+      "pf": 0.92,
+      "net": -840.9,
+      "per_month": -163.51,
+      "max_dd": -4225.0
+     },
+     "REF": {
+      "trades": 662,
+      "per_week": 3.05,
+      "pf": 0.45,
+      "net": -65932.2,
+      "per_month": -1273.76,
+      "max_dd": -65932.2
+     }
+    }
+   }
+  }
+ },
+ "f3_raschke_8020": {
+  "picked": 1,
+  "variants": {
+   "v0": {
+    "params": {
+     "tgt": "mid"
+    },
+    "base": {
+     "PICK": {
+      "trades": 7,
+      "per_week": 0.27,
+      "pf": 0.05,
+      "net": -1090.5,
+      "per_month": -178.91,
+      "max_dd": -1090.5
+     },
+     "CHECK": {
+      "trades": 2,
+      "per_week": 0.09,
+      "pf": 0.0,
+      "net": -286.8,
+      "per_month": -55.77,
+      "max_dd": -286.8
+     },
+     "REF": {
+      "trades": 81,
+      "per_week": 0.37,
+      "pf": 0.71,
+      "net": -2898.85,
+      "per_month": -56.0,
+      "max_dd": -2921.95
+     }
+    },
+    "by_year": {
+     "2021": -515,
+     "2022": -504,
+     "2023": 140,
+     "2024": -1629,
+     "2025": -391,
+     "2026": -1377
+    },
+    "avg_risk_pts": 61.8,
+    "avg_qty": 2.0,
+    "cost_share_R": 0.027,
+    "plus1tick": {
+     "PICK": {
+      "trades": 7,
+      "per_week": 0.27,
+      "pf": 0.05,
+      "net": -1100.5,
+      "per_month": -180.55,
+      "max_dd": -1100.5
+     },
+     "CHECK": {
+      "trades": 2,
+      "per_week": 0.09,
+      "pf": 0.0,
+      "net": -288.8,
+      "per_month": -56.16,
+      "max_dd": -288.8
+     },
+     "REF": {
+      "trades": 81,
+      "per_week": 0.37,
+      "pf": 0.71,
+      "net": -2942.65,
+      "per_month": -56.85,
+      "max_dd": -2951.75
+     }
+    }
+   },
+   "v1": {
+    "params": {
+     "tgt": "2R"
+    },
+    "base": {
+     "PICK": {
+      "trades": 7,
+      "per_week": 0.27,
+      "pf": 0.56,
+      "net": -404.5,
+      "per_month": -66.36,
+      "max_dd": -542.2
+     },
+     "CHECK": {
+      "trades": 2,
+      "per_week": 0.09,
+      "pf": 0.0,
+      "net": -286.8,
+      "per_month": -55.77,
+      "max_dd": -286.8
+     },
+     "REF": {
+      "trades": 82,
+      "per_week": 0.38,
+      "pf": 0.87,
+      "net": -1209.0,
+      "per_month": -23.36,
+      "max_dd": -2265.0
+     }
+    },
+    "by_year": {
+     "2021": -8,
+     "2022": -707,
+     "2023": 115,
+     "2024": -848,
+     "2025": 239,
+     "2026": -691
+    },
+    "avg_risk_pts": 62.4,
+    "avg_qty": 2.0,
+    "cost_share_R": 0.027,
+    "plus1tick": {
+     "PICK": {
+      "trades": 7,
+      "per_week": 0.27,
+      "pf": 0.55,
+      "net": -413.5,
+      "per_month": -67.84,
+      "max_dd": -545.2
+     },
+     "CHECK": {
+      "trades": 2,
+      "per_week": 0.09,
+      "pf": 0.0,
+      "net": -288.8,
+      "per_month": -56.16,
+      "max_dd": -288.8
+     },
+     "REF": {
+      "trades": 82,
+      "per_week": 0.38,
+      "pf": 0.87,
+      "net": -1250.8,
+      "per_month": -24.16,
+      "max_dd": -2278.8
+     }
+    }
+   }
+  }
+ },
+ "f3_raschke_anti": {
+  "picked": 0,
+  "variants": {
+   "v0": {
+    "params": {
+     "exit": "60m"
+    },
+    "base": {
+     "PICK": {
+      "trades": 44,
+      "per_week": 1.72,
+      "pf": 1.06,
+      "net": 172.6,
+      "per_month": 28.32,
+      "max_dd": -1245.5
+     },
+     "CHECK": {
+      "trades": 41,
+      "per_week": 1.9,
+      "pf": 2.77,
+      "net": 4393.4,
+      "per_month": 854.27,
+      "max_dd": -829.5
+     },
+     "REF": {
+      "trades": 596,
+      "per_week": 2.74,
+      "pf": 0.96,
+      "net": -1952.8,
+      "per_month": -37.73,
+      "max_dd": -6859.2
+     }
+    },
+    "by_year": {
+     "2021": -720,
+     "2022": 2424,
+     "2023": -2206,
+     "2024": 1471,
+     "2025": -2922,
+     "2026": 4566
+    },
+    "avg_risk_pts": 53.9,
+    "avg_qty": 2.5,
+    "cost_share_R": 0.034,
+    "plus1tick": {
+     "PICK": {
+      "trades": 44,
+      "per_week": 1.72,
+      "pf": 1.03,
+      "net": 83.0,
+      "per_month": 13.62,
+      "max_dd": -1329.1
+     },
+     "CHECK": {
+      "trades": 41,
+      "per_week": 1.9,
+      "pf": 2.67,
+      "net": 4208.3,
+      "per_month": 818.28,
+      "max_dd": -849.5
+     },
+     "REF": {
+      "trades": 596,
+      "per_week": 2.74,
+      "pf": 0.91,
+      "net": -4428.8,
+      "per_month": -85.56,
+      "max_dd": -8596.4
+     }
+    }
+   },
+   "v1": {
+    "params": {
+     "exit": "1.5R"
+    },
+    "base": {
+     "PICK": {
+      "trades": 44,
+      "per_week": 1.72,
+      "pf": 1.01,
+      "net": 30.85,
+      "per_month": 5.06,
+      "max_dd": -1092.25
+     },
+     "CHECK": {
+      "trades": 41,
+      "per_week": 1.9,
+      "pf": 2.23,
+      "net": 2670.9,
+      "per_month": 519.34,
+      "max_dd": -658.9
+     },
+     "REF": {
+      "trades": 597,
+      "per_week": 2.75,
+      "pf": 0.92,
+      "net": -3726.6,
+      "per_month": -72.0,
+      "max_dd": -8141.75
+     }
+    },
+    "by_year": {
+     "2021": 368,
+     "2022": 976,
+     "2023": -2876,
+     "2024": 265,
+     "2025": -2459,
+     "2026": 2702
+    },
+    "avg_risk_pts": 53.9,
+    "avg_qty": 2.5,
+    "cost_share_R": 0.034,
+    "plus1tick": {
+     "PICK": {
+      "trades": 44,
+      "per_week": 1.72,
+      "pf": 0.98,
+      "net": -53.25,
+      "per_month": -8.74,
+      "max_dd": -1145.35
+     },
+     "CHECK": {
+      "trades": 41,
+      "per_week": 1.9,
+      "pf": 2.13,
+      "net": 2496.3,
+      "per_month": 485.39,
+      "max_dd": -674.9
+     },
+     "REF": {
+      "trades": 597,
+      "per_week": 2.75,
+      "pf": 0.89,
+      "net": -5601.85,
+      "per_month": -108.22,
+      "max_dd": -9505.7
+     }
+    }
+   }
+  }
+ }
+}

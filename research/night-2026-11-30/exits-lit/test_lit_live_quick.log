@@ -1,0 +1,7 @@
+day-end replay (prev-month window): 120/120 trades identical (entries 120, missing 0, extra 0) in 26s; $ at the live $1.90 commission: research $43,819.78 -> live $43,501.78 (-318.00 over 636 micros)
+  ... 2026-01-02: 22 polls, 0 differences, 1s
+intraday: 489 polls on 120 trade days, 0 differences (+0 on known days []), open position matched on 126 polls, entry seen after median 0.0 min (max 0.0) in 57s
+enter-now (entry decided on the 1m CISD close): seen on 5 trade days (5 polls, 5 identical to the backtest trade); without the forming bar's open (sized from the CISD close): 3/5 days route other micros, 1 another target
+market cache: 100 minute polls with the cache on vs off: 0 differ (78 cache hits) in 16s
+LiveBot (paper) on LIT, sessions ['2026-10-06']: 302 polls, routed entries 1/1 exits 1/1, extra routes 0, not-routed log lines 0, errors 0, mean poll 348 ms, entry routed [3] s after the backtest's fill-bar open (polls 3 s after the minute)
+OK

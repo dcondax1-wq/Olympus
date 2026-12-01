@@ -1,0 +1,268 @@
+{
+ "name": "holy_grail_15m",
+ "spec": "../night-research/factory-2/specs/holy_grail_15m.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 500,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "adx": 30,
+    "tgt": "swing"
+   },
+   {
+    "adx": 30,
+    "tgt": "2r"
+   },
+   {
+    "adx": 25,
+    "tgt": "swing"
+   },
+   {
+    "adx": 25,
+    "tgt": "2r"
+   }
+  ],
+  "expect_trades_week": 2,
+  "other_symbols": [],
+  "name": "holy_grail_15m",
+  "hypothesis": "After an ADX>30 thrust makes a 20-bar extreme on NQ 15m, the FIRST pullback to the 15m EMA20 is bought/sold back into the trend once price takes out the touch bar; stop 1 tick beyond the pullback extreme.",
+  "new_angle": "Rejected 9/21 EMA and VWAP trend pullbacks had no ADX thrust gate and no first-pullback-only rule (Raschke & Connors, Street Smarts 1995)."
+ },
+ "design_hash": "a42a68c7aa41",
+ "run_at": "2026-11-30T22:40:52-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "adx": 30,
+    "tgt": "swing"
+   },
+   "pick_net": 1057.0,
+   "pick_pf": 1.4,
+   "pick_trades": 20,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "adx": 30,
+    "tgt": "2r"
+   },
+   "pick_net": 850.3,
+   "pick_pf": 1.16,
+   "pick_trades": 23,
+   "lookahead": 0
+  },
+  {
+   "variant": 2,
+   "params": {
+    "adx": 25,
+    "tgt": "swing"
+   },
+   "pick_net": 1575.4,
+   "pick_pf": 1.42,
+   "pick_trades": 30,
+   "lookahead": 0
+  },
+  {
+   "variant": 3,
+   "params": {
+    "adx": 25,
+    "tgt": "2r"
+   },
+   "pick_net": 4917.1,
+   "pick_pf": 1.79,
+   "pick_trades": 33,
+   "lookahead": 0
+  }
+ ],
+ "picked": 3,
+ "params": {
+  "adx": 25,
+  "tgt": "2r"
+ },
+ "counts": {
+  "signals": 354,
+  "invalid": 0,
+  "too_wide": 8,
+  "no_fill": 0,
+  "busy": 15,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 33,
+   "per_week": 1.29,
+   "win_pct": 51.5,
+   "pf": 1.79,
+   "net": 4917.1,
+   "per_month": 806.71,
+   "max_dd": -3131.9,
+   "avg_trade": 149.0,
+   "sharpe": 2.04,
+   "targets": 13,
+   "stops": 15
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 19,
+   "per_week": 0.88,
+   "win_pct": 68.4,
+   "pf": 3.73,
+   "net": 5564.6,
+   "per_month": 1082.01,
+   "max_dd": -891.6,
+   "avg_trade": 292.87,
+   "sharpe": 3.22,
+   "targets": 8,
+   "stops": 4
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 279,
+   "per_week": 1.28,
+   "win_pct": 43.0,
+   "pf": 0.95,
+   "net": -3610.3,
+   "per_month": -69.75,
+   "max_dd": -9143.6,
+   "avg_trade": -12.94,
+   "sharpe": -0.2,
+   "targets": 48,
+   "stops": 151
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 43.8,
+    "fail_pct": 32.8,
+    "open_pct": 23.4,
+    "median_sessions_to_pass": 40.5,
+    "cost_per_pass": 209.83
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 50.8,
+    "fail_pct": 32.8,
+    "open_pct": 16.4,
+    "median_sessions_to_pass": 22.0,
+    "cost_per_pass": 124.06
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 63.9,
+    "fail_pct": 0.0,
+    "open_pct": 36.1,
+    "median_sessions_to_pass": 37.0,
+    "cost_per_pass": 143.69
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 65.7,
+    "fail_pct": 4.6,
+    "open_pct": 29.6,
+    "median_sessions_to_pass": 20.0,
+    "cost_per_pass": 95.83
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 15.1,
+    "fail_pct": 79.9,
+    "open_pct": 5.0,
+    "median_sessions_to_pass": 64.0,
+    "cost_per_pass": 608.45
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 22.2,
+    "fail_pct": 75.9,
+    "open_pct": 1.9,
+    "median_sessions_to_pass": 21.0,
+    "cost_per_pass": 284.15
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.1816,
+  "n": 298,
+  "real": 1954.3,
+  "placebo_median": -5223.2
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": 0.159,
+    "corr_ATLAS": 0.064,
+    "corr_BLITZ": 0.067,
+    "corr_LIT_ATLAS": 0.142,
+    "sharpe_base": 5.75,
+    "sharpe_with": 5.81,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 15.6,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": -0.025,
+    "corr_ATLAS": 0.057,
+    "corr_BLITZ": 0.097,
+    "corr_LIT_ATLAS": 0.018,
+    "sharpe_base": 5.42,
+    "sharpe_with": 6.47,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 15.32,
+    "adds": true
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": 0.073,
+    "corr_ATLAS": -0.012,
+    "corr_BLITZ": 0.052,
+    "corr_LIT_ATLAS": 0.023,
+    "sharpe_base": 0.34,
+    "sharpe_with": 0.22,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 0.47,
+    "adds": false
+   }
+  },
+  "adds": false
+ },
+ "seconds": 1.6,
+ "verdict": "WATCH",
+ "why": [
+  "2021-25 fails (net $-3,610, PF 0.95)",
+  "0.88 trades/week on CHECK (want 1.5-5, owner 2-4)",
+  "placebo p 0.5448 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 0.5448
+}

@@ -1,0 +1,266 @@
+{
+ "name": "fisher_acd_cpr",
+ "spec": "../night-research/factory-2/specs/fisher_acd_cpr.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 500,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "a": 0.1,
+    "gate": "any"
+   },
+   {
+    "a": 0.1,
+    "gate": "narrow"
+   },
+   {
+    "a": 0.15,
+    "gate": "any"
+   },
+   {
+    "a": 0.15,
+    "gate": "narrow"
+   }
+  ],
+  "expect_trades_week": 2,
+  "other_symbols": [],
+  "name": "fisher_acd_cpr",
+  "hypothesis": "Two 5m closes beyond the 15-min opening range plus A (0.10-0.15 daily ATR), on the same side of the prior day's pivot range, mark accepted value and a trend day; hold to the close with the stop past the OR midpoint.",
+  "new_angle": "ORB 5/15/30 and IB breaks were rejected ungated; new = acceptance (2 closes past OR + A), pivot-range side, and a narrow-CPR pre-open gate (Fisher, The Logical Trader; Ochoa, Secrets of a Pivot Boss)."
+ },
+ "design_hash": "bdfd371b99df",
+ "run_at": "2026-11-30T22:40:51-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "a": 0.1,
+    "gate": "any"
+   },
+   "pick_net": 2496.1,
+   "pick_pf": 1.25,
+   "pick_trades": 76,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "a": 0.1,
+    "gate": "narrow"
+   },
+   "pick_net": 2071.45,
+   "pick_pf": 2.06,
+   "pick_trades": 19,
+   "lookahead": 0
+  },
+  {
+   "variant": 2,
+   "params": {
+    "a": 0.15,
+    "gate": "any"
+   },
+   "pick_net": -176.3,
+   "pick_pf": 0.98,
+   "pick_trades": 57,
+   "lookahead": 0
+  },
+  {
+   "variant": 3,
+   "params": {
+    "a": 0.15,
+    "gate": "narrow"
+   },
+   "pick_net": 219.25,
+   "pick_pf": 1.14,
+   "pick_trades": 14,
+   "lookahead": 0
+  }
+ ],
+ "picked": 0,
+ "params": {
+  "a": 0.1,
+  "gate": "any"
+ },
+ "counts": {
+  "signals": 724,
+  "invalid": 0,
+  "too_wide": 26,
+  "no_fill": 0,
+  "busy": 0,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 76,
+   "per_week": 2.97,
+   "win_pct": 53.9,
+   "pf": 1.25,
+   "net": 2496.1,
+   "per_month": 409.52,
+   "max_dd": -1656.3,
+   "avg_trade": 32.84,
+   "sharpe": 1.07,
+   "targets": 0,
+   "stops": 24
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 40,
+   "per_week": 1.85,
+   "win_pct": 45.0,
+   "pf": 1.16,
+   "net": 1021.9,
+   "per_month": 198.7,
+   "max_dd": -1586.25,
+   "avg_trade": 25.55,
+   "sharpe": 0.54,
+   "targets": 0,
+   "stops": 15
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 582,
+   "per_week": 2.68,
+   "win_pct": 48.5,
+   "pf": 1.21,
+   "net": 21494.55,
+   "per_month": 415.26,
+   "max_dd": -5587.0,
+   "avg_trade": 36.93,
+   "sharpe": 0.93,
+   "targets": 0,
+   "stops": 232
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 20.3,
+    "fail_pct": 0.0,
+    "open_pct": 79.7,
+    "median_sessions_to_pass": 57.5,
+    "cost_per_pass": 451.94
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 28.1,
+    "fail_pct": 60.9,
+    "open_pct": 10.9,
+    "median_sessions_to_pass": 14.5,
+    "cost_per_pass": 224.0
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 3.7,
+    "fail_pct": 62.0,
+    "open_pct": 34.3,
+    "median_sessions_to_pass": 2.5,
+    "cost_per_pass": 1701.0
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 34.6,
+    "fail_pct": 60.1,
+    "open_pct": 5.3,
+    "median_sessions_to_pass": 36.0,
+    "cost_per_pass": 265.39
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 34.2,
+    "fail_pct": 63.0,
+    "open_pct": 2.8,
+    "median_sessions_to_pass": 13.0,
+    "cost_per_pass": 184.09
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.0359,
+  "n": 622,
+  "real": 22516.45,
+  "placebo_median": 2432.82
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": 0.007,
+    "corr_ATLAS": -0.16,
+    "corr_BLITZ": 0.42,
+    "corr_LIT_ATLAS": -0.105,
+    "sharpe_base": 5.75,
+    "sharpe_with": 5.95,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 17.93,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": -0.083,
+    "corr_ATLAS": -0.012,
+    "corr_BLITZ": 0.424,
+    "corr_LIT_ATLAS": -0.071,
+    "sharpe_base": 5.42,
+    "sharpe_with": 4.95,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 7.23,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": 0.0,
+    "corr_ATLAS": 0.02,
+    "corr_BLITZ": 0.243,
+    "corr_LIT_ATLAS": 0.017,
+    "sharpe_base": 0.34,
+    "sharpe_with": 0.81,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 1.88,
+    "adds": true
+   }
+  },
+  "adds": false
+ },
+ "seconds": 0.2,
+ "verdict": "WATCH",
+ "why": [
+  "placebo p 0.1436 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 0.1436
+}

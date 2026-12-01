@@ -1,0 +1,296 @@
+{
+ "name": "f1_williams_vbo",
+ "spec": "../night-research/factory-1/specs/f1_williams_vbo.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 1000,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "k": 0.35,
+    "exit": "close"
+   },
+   {
+    "k": 0.35,
+    "exit": "3R"
+   },
+   {
+    "k": 0.5,
+    "exit": "close"
+   },
+   {
+    "k": 0.5,
+    "exit": "3R"
+   },
+   {
+    "k": 0.6,
+    "exit": "close"
+   },
+   {
+    "k": 0.6,
+    "exit": "3R"
+   }
+  ],
+  "expect_trades_week": 2.5,
+  "other_symbols": [],
+  "name": "f1_williams_vbo",
+  "hypothesis": "A 5m close more than k x the prior RTH range away from the RTH open marks a trend day on NQ; enter that side (first side only, 09:35-12:00) with the stop 1 tick beyond the RTH open and hold to the close (or 3R).",
+  "new_angle": "Crabel stretch (popular classic 2026-11-23) used the average open-to-extreme stretch and a fixed target; this scales by the prior day's full RTH range (Williams K 0.35-0.6), stops at the open and holds to 15:55."
+ },
+ "design_hash": "65ec65fe1569",
+ "run_at": "2026-11-30T22:36:00-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "k": 0.35,
+    "exit": "close"
+   },
+   "pick_net": 7756.7,
+   "pick_pf": 1.24,
+   "pick_trades": 96,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "k": 0.35,
+    "exit": "3R"
+   },
+   "pick_net": 12198.7,
+   "pick_pf": 1.37,
+   "pick_trades": 96,
+   "lookahead": 0
+  },
+  {
+   "variant": 2,
+   "params": {
+    "k": 0.5,
+    "exit": "close"
+   },
+   "pick_net": 10994.7,
+   "pick_pf": 1.73,
+   "pick_trades": 68,
+   "lookahead": 0
+  },
+  {
+   "variant": 3,
+   "params": {
+    "k": 0.5,
+    "exit": "3R"
+   },
+   "pick_net": 14544.2,
+   "pick_pf": 1.97,
+   "pick_trades": 68,
+   "lookahead": 0
+  },
+  {
+   "variant": 4,
+   "params": {
+    "k": 0.6,
+    "exit": "close"
+   },
+   "pick_net": 3071.3,
+   "pick_pf": 1.23,
+   "pick_trades": 55,
+   "lookahead": 0
+  },
+  {
+   "variant": 5,
+   "params": {
+    "k": 0.6,
+    "exit": "3R"
+   },
+   "pick_net": 4264.8,
+   "pick_pf": 1.32,
+   "pick_trades": 55,
+   "lookahead": 0
+  }
+ ],
+ "picked": 3,
+ "params": {
+  "k": 0.5,
+  "exit": "3R"
+ },
+ "counts": {
+  "signals": 679,
+  "invalid": 0,
+  "too_wide": 2,
+  "no_fill": 0,
+  "busy": 0,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 68,
+   "per_week": 2.66,
+   "win_pct": 55.9,
+   "pf": 1.97,
+   "net": 14544.2,
+   "per_month": 2386.16,
+   "max_dd": -2660.4,
+   "avg_trade": 213.89,
+   "sharpe": 2.9,
+   "targets": 3,
+   "stops": 13
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 57,
+   "per_week": 2.64,
+   "win_pct": 42.1,
+   "pf": 1.08,
+   "net": 1695.3,
+   "per_month": 329.64,
+   "max_dd": -7821.4,
+   "avg_trade": 29.74,
+   "sharpe": 0.36,
+   "targets": 4,
+   "stops": 20
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 552,
+   "per_week": 2.54,
+   "win_pct": 52.9,
+   "pf": 1.27,
+   "net": 50896.7,
+   "per_month": 983.28,
+   "max_dd": -9532.1,
+   "avg_trade": 92.2,
+   "sharpe": 1.11,
+   "targets": 16,
+   "stops": 186
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 55.5,
+    "fail_pct": 39.8,
+    "open_pct": 4.7,
+    "median_sessions_to_pass": 13.0,
+    "cost_per_pass": 165.5
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 36.7,
+    "fail_pct": 59.4,
+    "open_pct": 3.9,
+    "median_sessions_to_pass": 4.0,
+    "cost_per_pass": 171.57
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 20.4,
+    "fail_pct": 66.7,
+    "open_pct": 13.0,
+    "median_sessions_to_pass": 6.0,
+    "cost_per_pass": 450.65
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 26.9,
+    "fail_pct": 71.3,
+    "open_pct": 1.9,
+    "median_sessions_to_pass": 3.0,
+    "cost_per_pass": 234.62
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 38.4,
+    "fail_pct": 61.5,
+    "open_pct": 0.2,
+    "median_sessions_to_pass": 14.0,
+    "cost_per_pass": 239.3
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 32.4,
+    "fail_pct": 67.5,
+    "open_pct": 0.1,
+    "median_sessions_to_pass": 4.0,
+    "cost_per_pass": 194.55
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.006,
+  "n": 609,
+  "real": 52592.0,
+  "placebo_median": 717.5
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": -0.094,
+    "corr_ATLAS": -0.03,
+    "corr_BLITZ": 0.242,
+    "corr_LIT_ATLAS": -0.078,
+    "sharpe_base": 5.75,
+    "sharpe_with": 6.49,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 15.64,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": 0.019,
+    "corr_ATLAS": -0.016,
+    "corr_BLITZ": 0.292,
+    "corr_LIT_ATLAS": 0.004,
+    "sharpe_base": 5.42,
+    "sharpe_with": 2.65,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 3.08,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": 0.004,
+    "corr_ATLAS": -0.01,
+    "corr_BLITZ": 0.217,
+    "corr_LIT_ATLAS": -0.007,
+    "sharpe_base": 0.34,
+    "sharpe_with": 1.08,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 3.38,
+    "adds": true
+   }
+  },
+  "adds": false
+ },
+ "seconds": 0.2,
+ "verdict": "NO",
+ "why": [
+  "CHECK Jul-Nov fails (net $1,695, PF 1.08)",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 0.024
+}
