@@ -101,6 +101,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Ares | nq/#gateCard | NQ page: GO / WAIT / HALT per account |
 | Kairos | nq/#dayCard | NQ page: the bots' day strip (windows, now line, trades) |
 | Chronos | nq/#pastCard | NQ page: the last 8 trading days, each opens its replay |
+| Ready | nq/ready.html | NQ home "Ready" button: BLITZ (bzl) + POSEIDON (ck.og) progress to graduation, take-profit tally (tpa); `tests.test_nq_ready` |
 | Odeon | trading/#reelsCard | Trading: 8 trade reels, live first |
 | Why | trading/#whyCard | Trading: why trades win and lose, per bot |
 | Sibyl | dionysus/ | Kalshi desk: paper picks |

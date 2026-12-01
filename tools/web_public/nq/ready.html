@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ready Board</title>
+<meta name="description" content="Ready board: how close BLITZ and POSEIDON are to graduation (forward trades, profit factor vs the gate, net $, days), their status (paper / Sim practice / ready for your yes) and what is left, plus this week's take-profit alert tally.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="ready.css?v=1">
+<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
+<!-- READY BOARD (day-readyboard 2026-12-01). Reads ONLY the PC's public report (status blocks bzl / ofg / ofl / ofp / tpa, documented in
+     ready_core.js); sends nothing, arms nothing. Rules in ready_core.js (node-tested, tests/test_nq_ready.py); text set with textContent only. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Ready <b>Board</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<section class="hero" id="hero" data-ready="0" aria-live="polite">
+  <div class="big" id="say">Loading the PC report...</div>
+  <div class="meta" id="meta"></div>
+</section>
+<div class="bots" id="bots"></div>
+<section class="card tpa" id="tpa" aria-labelledby="tpaH">
+  <h2 id="tpaH">Take-profit alerts this week</h2>
+  <p class="sy" id="tpaSay">Loading...</p>
+  <div class="tpa-row" id="tpaRow" hidden>
+    <div class="tpa-box" data-k="take"><span>Taking at the alert</span><b id="tpaHyp">-</b></div>
+    <div class="tpa-box" data-k="hold"><span>Holding to the bot's exit</span><b id="tpaAct">-</b></div>
+  </div>
+</section>
+<p class="foot">Graduation needs the forward gate set before the first trade (never loosened) and then your yes; nothing here arms or trades, and nothing goes live without your typed phrase. Sim and paper $ are practice money. Refreshes by itself.</p>
+<p class="foot"><a href="index.html">NQ home</a> &middot; <a href="strat.html?s=blitz">BLITZ room</a> &middot; <a href="orderflow.html">POSEIDON room</a> &middot; <a href="pchealth.html">PC health</a></p>
+</main>
+<script src="ready_core.js?v=1"></script>
+<script src="ready.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>
