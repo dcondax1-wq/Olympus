@@ -73,7 +73,7 @@ EXT_KIND = "le-live-ext"
 EXT_PARTS = 2                    # at most 2 ext posts a run (ntfy.sh free: a few hundred messages a day per IP)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
-EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
+EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "ofp", "ofl", "bzl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 EXT_LAST = ("bf", "glog", "bx")   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
@@ -618,6 +618,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["ofl"] = _ofl2.lane_tiny(root, now=now)
     except Exception:
         snap["ofl"] = None
+    try:                                    # day-blitz-sim: BLITZ's Sim practice lane + its graduation tracker (engine/blitz_lane.lane_tiny, ~300 B)
+        from engine import blitz_lane as _bzl
+        snap["bzl"] = _bzl.lane_tiny(root, now=now)
+    except Exception:
+        snap["bzl"] = None
     try:                                    # ZEUS learned (engine/zeus_learn.py: the nightly line, <= 220 bytes, the ZEUS page card)
         from engine import zeus_learn as _zl
         snap["zl"] = _zl.read_tiny(os.path.join(root, "logs", "learn", "tiny.json"), now=now)
@@ -853,7 +858,7 @@ def full(snap: dict) -> dict:
             _bp = None
         ck = _pcc.block(snap.get("ck_local"), glance=pc.get("glance"), blitz=L.get("blitz") or bd.get("blitz"), tr=snap.get("tr"), bp=_bp,
                         sh=snap.get("sh"), nt_running=snap.get("nt"), server=snap.get("server"),
-                        running=pc.get("running") if pc else None)
+                        running=pc.get("running") if pc else None, bl=snap.get("bzl"))
         out["ck"] = ck
         out["p4"] = [p[1] for p in ck.get("pl") or []]
     except Exception:  # noqa: BLE001
@@ -909,6 +914,8 @@ def full(snap: dict) -> dict:
         out["ofp"] = snap["ofp"]
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
+    if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
+        out["bzl"] = snap["bzl"]
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -1166,6 +1173,8 @@ def _news_of(k, v):
                 for t in v]
     if k == "ofl" and isinstance(v, dict):                    # day-ofready2: the switch, the account, a new / closed Sim trade is news
         return {x: v.get(x) for x in ("on", "account", "used", "day")} | {"tr": [(t.get("t"), t.get("status")) for t in v.get("trades") or []]}
+    if k == "bzl" and isinstance(v, dict):                    # day-blitz-sim: a new / closed Sim trade, the switch or the gate state is news
+        return {x: v.get(x) for x in ("on", "account", "day", "n", "o", "sk", "f", "g")}
     if k == "ofp" and isinstance(v, dict):                    # big-ofpipe: only a new / closed PAPER trade (or a new day) is news,
         return {x: v.get(x) for x in ("d", "n", "o")}            # never its R, line, level reads or run time (ntfy's day quota)
     if k == "ck" and isinstance(v, dict) and isinstance(v.get("clk"), list):

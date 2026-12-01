@@ -338,6 +338,17 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   ATLAS trades) 207 / 105 trades, +$11,750 / +$7,923 trading P&L (~$1.9k / $2.1k a month at $400-450 risk, no payouts: the
   research's whole-slot gain after MFFU payout limits is +$301 / +$290 a month). Test `python -X utf8 -m tests.test_blitz
   [--cloud]` (~65 s).
+- **BLITZ Sim practice lane + graduation (day-blitz-sim 2026-12-01, `engine/blitz_lane.py`, `engine/blitz_grad.py`), OFF:** its own
+  process (like the OF lane) sends BLITZ's own model trades (`blitz_paper.step` on a lane copy of the paper state) as REAL orders to a
+  NinjaTrader SIM account only (default Sim101; any non-Sim name refused at the switch, every run, the adapter's live gate): market at
+  the signal close, model stop, broker stop trailed with the model, closed at market when the model exits. Guards: kill, owner pause,
+  phone FLATTEN (reads `data/of_lane_flatten.json`), late > 30 s, Sim101 busy (ATLAS week / OF lane / account C / lock), one position,
+  hedge, 6 a day, -$1,500 runaway backstop; $150 risk a trade. Switch: `python -X utf8 -m engine.blitz_lane --sim on` or Telegram
+  `/blitzlane on`; runner `ops_checks.blitz_lane_kick` 09:25-16:15 ET. Tracker = the pre-registered gate (`tools/blitz_ladder.GATE`:
+  40 trades, PF 1.30, PF+1t 1.15, mean +0.08R, halves >= 0, DD <= $1,500) + slippage <= 2 ticks a trade vs the model; shelved rules
+  as the ladder + slip > 4. Graduated -> `data/blitz_grad.json` card "BLITZ graduated: put it on <account> at <size>?" (never arms);
+  status ext block `bzl`, BLITZ pillar words; cloud adds the card: `python -X utf8 -m engine.blitz_grad decide`. Test
+  `tests.test_blitz_lane` (area pc).
 - **Account C = BLITZ routed to its OWN MFFU Builder 25K (2026-10-29, owner "the scalping on a 25"), built, OFF:**
   `engine/account_c.py` (LiveBot.acct_c, `_account_c_tick` right after LIT's routing, before account B and the read-only work: the entry latency matters), plain-language rules + bands + kill switch in
   `BLITZ_STRATEGY.md`. Later-break size ON by default (owner approved 2026-10-31; `"later_break": false` turns it off) = eval size x0.5 on the day's first band break of a

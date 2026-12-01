@@ -1675,6 +1675,73 @@ def blitz_paper_kick(now, real: bool = True, root: str | None = None, popen=None
         return f"error {e.__class__.__name__}"
 
 
+BL_FROM, BL_TO, BL_LAST_START = 9 * 60 + 25, 16 * 60 + 15, 16 * 60   # day-blitz-sim: the BLITZ practice lane runner's day (ET minutes)
+
+
+def blitz_lane_kick(now, real: bool = True, root: str | None = None, popen=None) -> str | None:
+    """day-blitz-sim 2026-12-01: start the BLITZ Sim practice LANE runner (`-m engine.blitz_lane loop`, engine/blitz_lane.py) detached
+    at BELOW_NORMAL on weekdays 09:25-16:15 ET, ONLY when data/blitz_lane.json says on and names a NinjaTrader SIMULATION account;
+    never twice (heartbeat data/blitz_lane_run.json < 2 min old, or a start < 3 min ago); not while the kill switch is on; no new start
+    from 16:00. At 16:15 ET it leaves the stop flag data/blitz_lane_stop (the loop exits once flat). Plain JSON reads. Never raises."""
+    try:
+        import re as _re
+        root = root or ROOT
+        d = os.path.join(root, "data")
+
+        def rj(n):
+            try:
+                with open(os.path.join(d, n), encoding="utf-8") as fh:
+                    return json.load(fh)
+            except Exception:  # noqa: BLE001
+                return None
+        cfg = rj("blitz_lane.json") or {}
+        beat = rj("blitz_lane_run.json") or {}
+        alive = now - float(beat.get("t") or 0) < 120
+        e = _et(now)
+        mod = e.hour * 60 + e.minute
+        if e.weekday() >= 5:
+            return None
+        if BL_TO <= mod < 18 * 60:
+            if alive and not os.path.exists(os.path.join(d, "blitz_lane_stop")):
+                with open(os.path.join(d, "blitz_lane_stop"), "w") as fh:
+                    fh.write(str(int(now)))
+                return "stop sent"
+            return None
+        if not (BL_FROM <= mod < BL_TO):
+            return None
+        if cfg.get("on") is not True:
+            return "off"
+        if not _re.match(r"^(Sim|Playback)\d+$", str(cfg.get("account") or "Sim101").strip()):
+            return "refused: not a simulation account"
+        if (rj("live_state.json") or {}).get("kill") or os.path.exists(os.path.join(d, "blitz_lane_kill")):
+            return "kill"
+        if alive:
+            return "running"
+        if now - float((rj("blitz_lane_start.json") or {}).get("t") or 0) < 180:
+            return "starting"
+        if mod >= BL_LAST_START:
+            return "too late to start (from 16:00 ET)"
+        try:
+            os.remove(os.path.join(d, "blitz_lane_stop"))              # yesterday's flag must not stop today's run
+        except OSError:
+            pass
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "blitz_lane_start.json"), "w", encoding="utf-8") as fh:
+            json.dump({"t": int(now)}, fh)
+        if not real:
+            return "started (test)"
+        import subprocess
+        kw = {"cwd": root, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL}
+        if os.name == "nt":
+            kw["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000 | 0x00004000   # DETACHED | NEW_GROUP | NO_WINDOW | BELOW_NORMAL
+        elif hasattr(os, "nice"):
+            kw["preexec_fn"] = lambda: os.nice(5)
+        (popen or subprocess.Popen)([sys.executable, "-X", "utf8", "-m", "engine.blitz_lane", "loop"], **kw)
+        return "started"
+    except Exception as e:  # noqa: BLE001
+        return f"error {e.__class__.__name__}"
+
+
 def of_paper_line(now, root: str | None = None) -> str | None:
     """Today's OF paper line from data/of_paper.json (plain JSON read, no numpy), else None. Never raises."""
     try:
@@ -1692,6 +1759,7 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
         of_paper_kick(now)
         of_lane_kick(now)                    # night-of-lane-ready: the order-flow lane runner (Sim only, OFF unless switched on)
         blitz_paper_kick(now)                # day-blitzready: the BLITZ PAPER lane (never an order)
+        blitz_lane_kick(now)                 # day-blitz-sim: the BLITZ practice lane (Sim only, OFF unless switched on)
     state = load_state(state_path) if state is None else state
     D = due(now)
     full = D["presession"] or D["weekly"]

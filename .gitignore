@@ -415,3 +415,6 @@ data/blitz_paper_off
 # red team #44 (day-livefp): the live footprint's state + strip (rebuilt on the PC)
 data/livefp/
 data/of_lane_flatten.json
+# day-blitz-sim 2026-12-01: the BLITZ Sim practice lane (engine/blitz_lane.py) + its graduation tracker, PC-local
+data/blitz_lane*
+data/blitz_grad*
