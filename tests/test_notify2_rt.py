@@ -40,6 +40,10 @@ def main():
             A.one_message = old
     check("'flat time ... passed' is not the eval-passed topic",
           not str(A.topic_of({"kind": "problem", "key": "cond:flat", "title": "NinjaTrader: flat time 15:55 ET passed with the trade open"})[0] or "").startswith("passed"))
+    for t_ in ("Apex PA: no stop on the open trade", "Lucid Flex: no stop on the open trade"):      # red team #55
+        check(f"an account name outside ACCT_RX keeps its own topic: {t_}", "|" in str(A.topic_of({"kind": "problem", "key": "x", "title": t_})[0]))
+    check("a styled problem phrase prefix does not split the topic", A.topic_of({"kind": "problem", "key": "cond:feed_stale:1764",
+          "title": "Feed stale: new entries blocked"})[0] == "feed_stale")
     for s, keep in (("Stop at 25630.25 is missing", "25630.25"), ("near MFFU's $10000 live line", "$10000"), ("balance $51250", "$51250")):
         check(f"scrub keeps '{keep}'", keep in scrub(s), scrub(s))
     for s, gone in (("account MFFUEVBLDR1234567 flat", "1234567"), ("firm FFN12345678", "12345678"), ("acct 98765432", "98765432")):
