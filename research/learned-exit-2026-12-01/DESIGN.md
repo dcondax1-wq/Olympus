@@ -77,7 +77,7 @@ Gates met but Holm >= 0.05 -> WATCH. Otherwise NO. A PASS gives a yes/no card on
 v1 result (to be reported in full, unchanged): no v1 option beats live in Jan-Jun for either bot -> v1 = NO. Diagnosis: the
 label is lopsided (holding is worse on ~75% of weighted rows, because most trades end at the stop or BE), so P(hold worse)
 sits above 0.5-0.8 almost everywhere, the policy leaves nearly every trade early and cuts the few far-target winners that
-make all the money (LIT 2026: 80 of ~85 trades changed). A shuffled-label placebo does about as well as the real model.
+make all the money (LIT 2026 H1: 80 of 80 trades changed). A shuffled-label placebo does about as well as the real model.
 v2 asks the right money question instead: the EXPECTED R of holding minus leaving now, not how OFTEN holding is worse.
 Same trades, decision points, features, walk-forward, warm-up, costs, spans, pick rule, PASS rule as v1.
 - Target: dR = final R - R of leaving now (after costs), winsorized at -10 / +10 R. Row weights as v1.

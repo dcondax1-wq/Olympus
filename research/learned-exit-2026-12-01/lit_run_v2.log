@@ -1,0 +1,23 @@
+[    2s] identity: 638 trades, 0 differ from stored live exits, record pass changes 0; 17382 decision rows
+[    3s] rows 17382, trades with rows 635, hold-worse share 0.634 (weighted 0.751)
+[   53s] GBT: 12688 rows predicted, last model month 2026-11
+[   53s] LOGIT: 12688 rows predicted, last model month 2026-11
+[  103s] v2 target dR: weighted mean -0.148 R, median -0.358 R
+[  154s] EVGBT: 12688 rows scored; share of rows with predicted dR < 0: 0.775
+[  154s] EVLIN: 12688 rows scored; share of rows with predicted dR < 0: 0.799
+[  204s] EVGBT m0.00: H1 $333/mo PF 1.61 | H2 $-11/mo PF 0.98 | 2021-25 $-215/mo PF 0.81 | eval H1 $1,059 0.0/0.0 H2 $919 9.1/0.0 | p 0.859 | changed {'2021-25': 338, 'H1': 76, 'H2': 43}
+[  206s] EVGBT m0.10: H1 $493/mo PF 1.92 | H2 $172/mo PF 1.3 | 2021-25 $-229/mo PF 0.8 | eval H1 $3,150 0.0/0.0 H2 $1,730 10.1/0.0 | p 0.8491 | changed {'2021-25': 332, 'H1': 74, 'H2': 40}
+[  208s] EVGBT m0.25: H1 $1,055/mo PF 2.58 | H2 $1,155/mo PF 2.82 | 2021-25 $-202/mo PF 0.84 | eval H1 $7,071 10.1/0.0 H2 $6,241 21.2/0.0 | p 0.745 | changed {'2021-25': 308, 'H1': 65, 'H2': 30}
+[  210s] EVGBT m0.50: H1 $3,020/mo PF 3.61 | H2 $1,897/mo PF 2.77 | 2021-25 $-113/mo PF 0.93 | eval H1 $15,626 20.2/0.0 H2 $14,826 35.4/0.0 | p 0.5136 | changed {'2021-25': 154, 'H1': 32, 'H2': 5}
+[  213s] EVLIN m0.00: H1 $551/mo PF 2.3 | H2 $414/mo PF 2.12 | 2021-25 $-209/mo PF 0.81 | eval H1 $2,360 0.0/0.0 H2 $2,754 5.1/0.0 | p 0.8225 | changed {'2021-25': 334, 'H1': 76, 'H2': 41}
+[  215s] EVLIN m0.10: H1 $1,156/mo PF 3.19 | H2 $997/mo PF 2.43 | 2021-25 $-199/mo PF 0.83 | eval H1 $6,500 8.4/0.0 H2 $5,528 13.1/0.0 | p 0.7518 | changed {'2021-25': 319, 'H1': 71, 'H2': 30}
+[  216s] EVLIN m0.25: H1 $3,223/mo PF 5.55 | H2 $916/mo PF 1.92 | 2021-25 $-274/mo PF 0.81 | eval H1 $18,104 26.9/0.0 H2 $3,528 16.2/0.0 | p 0.8515 | changed {'2021-25': 258, 'H1': 56, 'H2': 19}
+[  218s] EVLIN m0.50: H1 $4,180/mo PF 4.49 | H2 $1,747/mo PF 2.48 | 2021-25 $20/mo PF 1.01 | eval H1 $20,128 28.6/0.0 H2 $10,519 33.3/0.0 | p 0.2746 | changed {'2021-25': 123, 'H1': 20, 'H2': 1}
+[  220s] GBT 0.85: H1 $797/mo PF 1.85 | H2 $1,620/mo PF 3.67 | 2021-25 $-154/mo PF 0.88 | eval H1 $8,216 10.1/0.0 H2 $8,347 30.3/0.0 | p 0.6218 | changed {'2021-25': 288, 'H1': 66, 'H2': 29}
+[  222s] GBT 0.90: H1 $2,485/mo PF 3.28 | H2 $1,576/mo PF 2.72 | 2021-25 $-121/mo PF 0.92 | eval H1 $15,676 34.5/0.0 H2 $7,227 25.3/0.0 | p 0.5937 | changed {'2021-25': 178, 'H1': 46, 'H2': 19}
+[  223s] GBT 0.95: H1 $5,885/mo PF 5.2 | H2 $1,486/mo PF 2.21 | 2021-25 $-22/mo PF 0.99 | eval H1 $34,901 42.9/0.0 H2 $9,044 27.3/0.0 | p 0.2725 | changed {'2021-25': 42, 'H1': 8, 'H2': 2}
+[  225s] LOGIT 0.85: H1 $3,697/mo PF 4.71 | H2 $768/mo PF 1.68 | 2021-25 $-139/mo PF 0.91 | eval H1 $21,470 35.3/0.0 H2 $1,986 16.2/0.0 | p 0.7413 | changed {'2021-25': 208, 'H1': 56, 'H2': 22}
+[  227s] LOGIT 0.90: H1 $5,743/mo PF 5.4 | H2 $1,498/mo PF 2.26 | 2021-25 $-128/mo PF 0.93 | eval H1 $28,561 40.3/0.0 H2 $9,507 32.3/0.0 | p 0.6825 | changed {'2021-25': 82, 'H1': 24, 'H2': 6}
+[  228s] LOGIT 0.95: H1 $5,438/mo PF 4.68 | H2 $1,714/mo PF 2.41 | 2021-25 $-85/mo PF 0.96 | eval H1 $34,533 42.9/0.0 H2 $9,846 33.3/0.0 | p 1.0 | changed {'H1': 1}
+[  230s] pick GBT 0.95; placebo (shuffled labels) @ 0.25: H1 $3,007/mo | H2 $1,162/mo | 2021-25 $-228/mo
+[  230s] baseline H1 $5,456/mo PF 4.74 | H2 $1,714/mo PF 2.41 | 2021-25 $-85/mo PF 0.96 | eval H1 $34,516 42.9/0.0 H2 $9,846 33.3/0.0
