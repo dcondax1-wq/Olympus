@@ -60,7 +60,7 @@ AREAS = {
 AREAS["factory"] = ["factory"]   # empire-factory 2026-11-30: the strategy factory (tools/factory, research/factory/SPEC.md)
 # audit D6 (2026-11-22): the PC self-test's suites that sat in no area (cloud landings never ran them)
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
-                "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename"]
+                "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename", "tick_retention"]
 AREAS["money"] += ["widget", "money_dash"]      # night-revamp-dash 2026-11-20: the Scriptable widget + Glance page (tools/web_public/widget/)
 AREAS["olympus"].append("olympus_shell")  # night-revamp-main 2026-11-20: the main pages: no sideways scroll, nothing under the bottom bar, keys above the home bar (tools/olympus_shell_audit.py)
 AREAS["agency"].append("web_expert")       # team web-expert 2026-11-20: agency/expert/ (the playbook, the 5-tap diagnosis) + Jarvis 'web' answers

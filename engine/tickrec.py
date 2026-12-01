@@ -456,6 +456,7 @@ AUTO_PATH = os.path.join(ROOT, "data", "orderflow_auto.json")       # what the a
 NOTE_PATH = os.path.join(ROOT, "data", "orderflow_note.json")       # the one phone line tools/pc_report.py pushes once
 TINY_PATH = os.path.join(ROOT, "data", "tickrec_tiny.json")       # the order-flow pillar line pc_report reads as plain JSON (no import)
 STUDY_DAYS = 60
+KEEP_FOR_FINAL = 300         # day-pcdisk: the retention (engine/tick_retention) may trim the oldest days; the final look is not held back by it
 
 
 def in_window(et: dt.datetime) -> bool:
@@ -632,7 +633,8 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
         want = None
         if len(days) >= STUDY_DAYS and not runs:
             want = "first look"
-        elif runs and len(runs) < 2 and st.get("backfill") == "done" and len(days) >= runs[-1]["days"] + 20:
+        elif runs and len(runs) < 2 and st.get("backfill") == "done" and len(days) >= min(runs[-1]["days"] + 20, KEEP_FOR_FINAL) \
+                and runs[-1]["days"] < KEEP_FOR_FINAL:       # day-pcdisk: engine/tick_retention keeps ~400 days; a first look at that many has nothing new to add
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
                "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln}

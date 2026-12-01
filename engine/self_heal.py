@@ -42,7 +42,12 @@ newest 3 stay), reports/tmp after 7 days, research/runs/_cache after 14 days, __
 Python version, NinjaTrader's own log\\ and trace\\ text files after 14 days, test / browser leftovers in TEMP after 2 days.
 NEVER: data/, live_model*.json, second_model.json, notes, .env*, logs/connect-* and logs/self_heal/keep-* (owner copies), any
 file git tracks except the documented generated files, NinjaTrader's db / workspaces / templates, anything outside these folders.
-Sizes (logs, data, research, runs, zips, __pycache__, .git, NinjaTrader) go to the PC report as one ext line ("sh").
+Order-flow tick clean (day-pcdisk 2026-12-01, engine/tick_retention.py): nightly after the close, only with no trade open: a data/ticks
+day older than 3 days is rewritten NQ rows only (ES is never read; zstd) = about half; data/depth older than 60 days goes; tick days
+older than 400 days go (the newest 70 never); with the disk under 5 GB the oldest days beyond 270 days and raw le_ticks csv of stored
+days older than 2 days. Dry run: python -X utf8 -m engine.tick_retention [--apply]. Test: tests/test_tick_retention.py.
+Sizes (logs, data, ticks, depth, research, runs, zips, __pycache__, .git, NinjaTrader) go to the PC report as one ext line ("sh"; "free" = GB free,
+one decimal under 10 GB; the phone's PC health page prints it).
 
   python -X utf8 -m engine.self_heal               dry run: what it would fix now (changes nothing)
   python -X utf8 -m engine.self_heal --apply       fix now (what the hourly run does)
@@ -73,6 +78,8 @@ GB = 1024 ** 3
 EVERY_S = 55 * 60                           # the hourly run (the report task runs every 15 min)
 CLEAN_EVERY_S = 7 * 86400                   # the weekly clean
 CLEAN_LOW_EVERY_S = 6 * 3600                # with a low disk: again at most every 6 h
+TICKS_EVERY_S = 20 * 3600                   # day-pcdisk: the order-flow tick / depth retention (engine/tick_retention.py), nightly after the close
+TICKS_LOW_EVERY_S = 6 * 3600                # with a low disk: again at most every 6 h (still only outside trading, flat)
 LOCK_AGE_S = 10 * 60                        # a git lock older than this with no git running = left by a killed git
 OIF_AGE_S = 120                             # a bot order file NinjaTrader left this long: withdrawn (the adapter's ack wait is <= 30 s)
 DISK_LOW_GB = 10.0                          # as engine/ops_checks (amber < 10 GB)
@@ -1197,7 +1204,8 @@ def clean(ctx) -> dict:
     return res
 
 
-SIZE_KEYS = (("logs", ("logs",)), ("data", ("data",)), ("bars", ("data", "nt_bars")), ("research", ("research",)),
+SIZE_KEYS = (("logs", ("logs",)), ("data", ("data",)), ("bars", ("data", "nt_bars")), ("ticks", ("data", "ticks")), ("depth", ("data", "depth")),
+             ("research", ("research",)),
              ("runs", ("research", "runs")), ("git", (".git",)))
 
 
@@ -1243,21 +1251,53 @@ def free_gb(root) -> float | None:
         return None
 
 
+def fix_ticks(ctx, state: dict, free, low) -> list:
+    """day-pcdisk: the order-flow tick / depth retention (engine/tick_retention.py: ES rows + zstd on days older than 3, old depth, the
+    400-day cap, with the disk low the oldest days). Nightly: only outside trading hours and with no trade open; never raises."""
+    last = float(state.get("ticks_t") or 0)
+    if ctx.now - last < (TICKS_LOW_EVERY_S if low else TICKS_EVERY_S) or in_trading(ctx.now):
+        return []
+    why = trade_open(ctx)
+    if why:
+        return [item("disk", "ticks", "info", f"tick retention waits: {why}")]
+    from . import tick_retention as TR
+    r = TR.run(ctx.root, ctx.now, ctx.nt, apply=ctx.apply, free_gb=free)
+    if ctx.apply:
+        state["ticks_t"] = int(ctx.now)
+        state["ticks_freed"] = round(r["bytes"] / GB, 2)
+    if not r["n"]:
+        return []
+    kinds = ", ".join(f"{k} {v / GB:.2f}" for k, v in sorted(r["kinds"].items(), key=lambda x: -x[1])[:3])
+    return [item("disk", "ticks", "fixed" if ctx.apply else "would", f"order-flow tick clean: {'freed' if ctx.apply else 'would free'} "
+                 f"{r['bytes'] / GB:.2f} GB in {r['n']} file(s) ({kinds})", freed=r["bytes"])]
+
+
 def fix_disk(ctx, state: dict, force_clean=False, disk_free=None) -> tuple:
     """(items, clean result or None): the weekly clean when due (outside trading hours), at once when the disk is low."""
     free = free_gb(ctx.root) if disk_free is None else disk_free
+    low = free is not None and free < DISK_LOW_GB
+    tk = []
+    try:
+        tk = fix_ticks(ctx, state, free, low)
+    except Exception as e:  # noqa: BLE001
+        tk = [item("disk", "ticks", "info", f"tick retention failed softly ({e.__class__.__name__}: {str(e)[:80]})")]
+    tk_bytes = sum(i["freed"] for i in tk if i["status"] == "fixed")
+    if tk_bytes and disk_free is None:
+        free = free_gb(ctx.root)
+    elif tk_bytes and ctx.apply:
+        free = (free or 0) + tk_bytes / GB
     low = free is not None and free < DISK_LOW_GB
     last = float(state.get("clean_t") or 0)
     due = force_clean or (ctx.now - last >= CLEAN_EVERY_S and not in_trading(ctx.now)) or (low and ctx.now - last >= CLEAN_LOW_EVERY_S)
     if not due:
         if low and free < DISK_RED_GB:
-            return [item("disk", "disk", "need", f"only {free:.1f} GB free on the bot's drive (the clean ran {((ctx.now - last) / 3600):.0f} h ago)",
-                         "double-click tools/bat/CLEAN_STORAGE.bat (dry run first; it also clears Windows' own junk)")], None
-        return [], None
+            return tk + [item("disk", "disk", "need", f"only {free:.1f} GB free on the bot's drive (the clean ran {((ctx.now - last) / 3600):.0f} h ago)",
+                              "double-click tools/bat/CLEAN_STORAGE.bat (dry run first; it also clears Windows' own junk)")], None
+        return tk, None
     res = clean(ctx)
     res["sizes"] = sizes(ctx)
-    after = free_gb(ctx.root) if disk_free is None else (disk_free + (res["bytes"] / GB if ctx.apply else 0))
-    items = []
+    after = free_gb(ctx.root) if disk_free is None else (free + (res["bytes"] / GB if ctx.apply else 0))
+    items = list(tk)
     if res["n"]:
         items.append(item("disk", "clean", "fixed" if ctx.apply else "would", f"weekly clean: {'freed' if ctx.apply else 'would free'} "
                           f"{res['bytes'] / GB:.2f} GB in {res['n']} old file(s) ("
@@ -1373,7 +1413,7 @@ def tiny(state: dict, now) -> dict:
     fixed = sum(int(h.get("fixed") or 0) for h in hist)
     need = list(state.get("need") or [])[:4]
     sz = state.get("sizes") or {}
-    big = sorted(((k, v) for k, v in sz.items() if k in ("logs", "data", "runs", "zips", "pycache", "research", "nt") and isinstance(v, (int, float))),
+    big = sorted(((k, v) for k, v in sz.items() if k in ("logs", "data", "runs", "zips", "pycache", "research", "nt", "ticks", "depth") and isinstance(v, (int, float))),
                  key=lambda x: -x[1])[:3]
     free = state.get("free")
     words = {"update_blocked": "the update is blocked", "server": "the bot server is down", "disk": "the disk is nearly full",
@@ -1381,14 +1421,14 @@ def tiny(state: dict, now) -> dict:
              "oif_stuck": "an old order file is stuck", "pid": "a pid file is stuck",
              "nt": "NinjaTrader is closed: open it and log in"}
     line = ("Self-heal: " + ("needs you: " + ", ".join(words.get(k, k) for k in need) if need else "all fine") + f" · fixed {fixed} this week"
-            + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) else "")
+            + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) and free >= 10 else f" · {free:.1f} GB free" if isinstance(free, (int, float)) else "")
             + (f" · bot folder {sz.get('bot')} GB" if sz.get("bot") is not None else "")
             + (" (" + ", ".join(f"{k} {v:.2f}" for k, v in big) + ")" if big else "")
             + (f" · last clean freed {float(state.get('freed') or 0):.2f} GB" if state.get("clean_t") else ""))
     return {"t": int(state.get("t") or now), "ok": not need, "fixed": fixed, "need": need,
             **({"blk": list(state.get("blk") or [])[:3]} if state.get("blk") and "update_blocked" in need else {}),
             **({"pk": state["pk"]} if isinstance(state.get("pk"), dict) else {}),
-            "free": round(free) if isinstance(free, (int, float)) else None, "bot": sz.get("bot"), "big": [[k, v] for k, v in big],
+            "free": (round(free) if free >= 10 else round(free, 1)) if isinstance(free, (int, float)) else None, "bot": sz.get("bot"), "big": [[k, v] for k, v in big],
             "freed": round(float(state.get("freed") or 0) / 1, 2) if state.get("clean_t") else None, "line": line[:240]}
 
 

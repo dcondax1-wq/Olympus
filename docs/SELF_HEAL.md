@@ -21,6 +21,7 @@ It never starts, stops, arms or routes the bot, never writes an order, never run
 | The PC clock 2+ seconds off internet time | `w32tm /resync` (Windows' own clock sync) |
 | (every row that changes the bot's folder or clock: the update, the pid file, the clock) | Never while a trade may be open on ANY account (LIT's files + every `data/ninjatrader_state*.json` bracket: ATLAS, the extra accounts, the Rapid lanes); the update rows never 01:50-16:00 ET on a weekday (redteam 2026-11-20) |
 | Disk: the weekly clean (and at once when under 10 GB free) | Removes only old files that rebuild or are rotation output (below) |
+| Disk: the order-flow tick clean (day-pcdisk 2026-12-01), nightly after the close, flat only | `data/ticks` days older than 3 days keep the NQ rows only (ES is never read; ~half the bytes); `data/depth` over 60 days goes; tick days over 400 days go (newest 70 never); under 5 GB free: the oldest days past 270 + stored raw `le_ticks` csv over 2 days. `python -X utf8 -m engine.tick_retention` = dry run. |
 
 The weekly clean (outside 01:50-16:00 ET on weekdays): dated logs and old `.gz` logs after 30 days (the order audit after 365),
 old code zips `OLYMPUS_BACKUP_*.zip` after 14 days (the newest 2 stay), `backups\le-*.zip` after 14 days (the newest 3 stay),
