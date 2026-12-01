@@ -72,3 +72,18 @@ PASS needs ALL: fixed-size net above live in Jan-Jun AND Jul-Nov 2026, 2021-25 n
 p < 0.05; ATLAS: 25K 2-week pass not down > 2 points and fail+stuck not up > 2 points in either 2026 half; LIT: 50K
 eval-path net above live in both 2026 halves and 2-week fail % not up; trades/week unchanged.
 Gates met but Holm >= 0.05 -> WATCH. Otherwise NO. A PASS gives a yes/no card only; nothing goes live without the owner's yes.
+
+## ADDENDUM v2 (written 2026-12-01 AFTER the v1 run, BEFORE any v2 number; pushed before v2 runs)
+v1 result (to be reported in full, unchanged): no v1 option beats live in Jan-Jun for either bot -> v1 = NO. Diagnosis: the
+label is lopsided (holding is worse on ~75% of weighted rows, because most trades end at the stop or BE), so P(hold worse)
+sits above 0.5-0.8 almost everywhere, the policy leaves nearly every trade early and cuts the few far-target winners that
+make all the money (LIT 2026: 80 of ~85 trades changed). A shuffled-label placebo does about as well as the real model.
+v2 asks the right money question instead: the EXPECTED R of holding minus leaving now, not how OFTEN holding is worse.
+Same trades, decision points, features, walk-forward, warm-up, costs, spans, pick rule, PASS rule as v1.
+- Target: dR = final R - R of leaving now (after costs), winsorized at -10 / +10 R. Row weights as v1.
+- EV-GBT: gradient-boosted regression trees, squared loss, depth 3, 100 trees, learning rate 0.05, min 20 rows per leaf,
+  32 quantile bins. EV-LIN: weighted ridge regression (lambda 1.0) on standardized features.
+- Policy: leave at the next open at the first decision point where the predicted dR < -m, m = 0 / 0.10 / 0.25 / 0.50 R.
+- Also (added after seeing v1, flagged as such): the v1 classifiers at thresholds 0.85 / 0.90 / 0.95.
+Options per bot v2 = 2 x 4 + 2 x 3 = 14. Pick per bot on Jan-Jun as v1. Holm over 4 picks (v1 LIT, v1 ATLAS, v2 LIT, v2 ATLAS;
+a bot with no pick counts as p = 1). Placebo v2: EV-GBT on dR shuffled within each training set, at the pick's margin.
