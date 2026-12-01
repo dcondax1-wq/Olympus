@@ -190,14 +190,25 @@ class Broker:
             self._snap["ok"] = any(r["fresh"] for r in self._snap["rows"].values())
         return self._snap
 
-    def row(self, name: str | None, rules: dict | None = None, now=None) -> dict | None:
-        """This account's fresh, sane row; None otherwise (missing / stale / Sim / insane)."""
+    def row(self, name: str | None, rules: dict | None = None, now=None, funded: bool = False) -> dict | None:
+        """This account's fresh, sane row; None otherwise (missing / stale / Sim / insane).
+        funded=True (2026-12-01, owner: ATLAS funded showed $320, MFFU $880): MFFU shows a sim FUNDED account's cash from $0
+        (profit, can be negative), so a cash under half the start is read as start + cash (the "zero_based" flag says so)
+        BEFORE the plausibility check, which used to refuse it: the funded book never got a real day-close anchor. Evals
+        (funded=False) are unchanged: a low eval cash is still refused."""
         if not name or SIM.match(str(name).strip()):
             return None
         r = self.snap(now)["rows"].get(str(name).strip())
         if not r or not r.get("fresh"):
             return None
-        return r if sane(r, rules_for(rules))[0] else None
+        R = rules_for(rules)
+        try:
+            c = float(r["cash"]) if r.get("cash") is not None else None
+        except (TypeError, ValueError):
+            c = None
+        if funded and rules and c is not None and c < R["start"] * 0.5:
+            r = {**r, "cash": round(R["start"] + c, 2), "zero_based": True}
+        return r if sane(r, R)[0] else None
 
     # ---- stored anchors
     def _load(self) -> dict:
@@ -244,7 +255,8 @@ class Broker:
             return None
         return a
 
-    def observe(self, name: str | None, eval_start: str | None, rules: dict | None, book_floor=None, now=None) -> dict | None:
+    def observe(self, name: str | None, eval_start: str | None, rules: dict | None, book_floor=None, now=None,
+                funded: bool = False) -> dict | None:
         """Every poll: remember the last fresh real cash of the trading day; once that day is over (trading_day(now) is later)
         it becomes the day's anchor (floor = next_floor(previous anchor floor or the book's floor, eod)). Returns the new
         anchor when one was just made, else None. book_floor = callable() -> the bot's floor now (only for the first anchor)."""
@@ -252,7 +264,7 @@ class Broker:
         if not name or not eval_start:
             return None
         name = str(name).strip()
-        r = self.row(name, rules, now)
+        r = self.row(name, rules, now, funded=funded)
         rec = self._rec(name, eval_start)
         made = None
         today = _trading_day(now)
@@ -297,11 +309,11 @@ class Broker:
                 out[str(d)] = round(v, 2)
         return out
 
-    def drift(self, name: str | None, ledger_balance, rules: dict | None = None, now=None) -> dict | None:
+    def drift(self, name: str | None, ledger_balance, rules: dict | None = None, now=None, funded: bool = False) -> dict | None:
         """{"real", "ledger", "diff"} once a day when real cash and the closed-ledger balance differ by > $50 for 5+
         minutes; None otherwise."""
         now = int(now if now is not None else self.clock())
-        r = self.row(name, rules, now)
+        r = self.row(name, rules, now, funded=funded)
         if r is None or ledger_balance is None:
             return None
         diff = round(float(r["cash"]) - float(ledger_balance), 2)

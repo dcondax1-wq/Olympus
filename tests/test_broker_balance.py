@@ -256,6 +256,33 @@ def account_b_checks(tmp, csv):
     check("account B's anchor does not leak into the 50K", BB.for_bot(bot).anchor(NAME, "2026-10-19") is None)
 
 
+
+def funded_zero_checks(tmp):
+    """2026-12-01 (owner: ATLAS funded showed $320, MFFU $880): MFFU / NinjaTrader show a sim FUNDED account's cash from $0.
+    The funded path (funded=True) reads cash < half the start as start + cash; an eval keeps refusing it."""
+    p = os.path.join(tmp, "accounts_fz.csv")
+    clock = Clock(ts(2026, 12, 1, 15, 30))
+    b = BB.Broker(p, os.path.join(tmp, "bb_fz.json"), clock=clock)
+    write(p, [(BNAME, clock.t - 20, 880.37, 0, 0, None)])
+    r = b.row(BNAME, BB.R25K, clock.t, funded=True)
+    check("funded zero-based: $880.37 -> $25,880.37, flagged zero_based", r is not None and near(r["cash"], 25880.37) and r.get("zero_based"), r)
+    check("eval (funded=False): the same $880.37 is still refused", b.row(BNAME, BB.R25K, clock.t) is None)
+    write(p, [(BNAME, clock.t - 20, -310.0, 0, 0, None)])
+    r2 = b.row(BNAME, BB.R25K, clock.t, funded=True)
+    check("funded zero-based below $0 (a losing funded account): -$310 -> $24,690", r2 is not None and near(r2["cash"], 24690.0), r2)
+    write(p, [(BNAME, clock.t - 20, 25880.37, 0, 0, None)])
+    r3 = b.row(BNAME, BB.R25K, clock.t, funded=True)
+    check("funded full-form cash ($25,880.37) is unchanged", r3 is not None and near(r3["cash"], 25880.37) and not r3.get("zero_based"), r3)
+    write(p, [(BNAME, clock.t - 20, 880.37, 0, 0, None)])
+    b.observe(BNAME, "2026-11-17", BB.R25K, book_floor=lambda: 24401.38, now=clock.t, funded=True)
+    clock.t = ts(2026, 12, 1, 19, 0)
+    a = b.observe(BNAME, "2026-11-17", BB.R25K, book_floor=lambda: 24401.38, now=clock.t, funded=True)
+    h = b.hist(BNAME, "2026-11-17")
+    check("funded observe: the 12-01 close anchors at $25,880.37 and lands in hist", a is not None and near(a["balance"], 25880.37)
+          and near(h.get("2026-12-01"), 25880.37), (a, h))
+    pa, corr = BB.funded_adjust(h, {"2026-12-01": 0.10}, None, 319.48, 25000.0, today="2026-12-02")
+    check("funded_adjust then moves the book to the real $880.37 (book 319.58 + correction)", near(319.48 + 0.10 + pa + sum(corr.values()), 880.37), (pa, corr))
+
 def main():
     tmp = tempfile.mkdtemp(prefix="bb_test_")
     os.environ.setdefault("LE_LIT_LEARNING", os.path.join(tmp, "no_learning.json"))
@@ -263,6 +290,7 @@ def main():
         parse_checks(tmp)
         anchor_checks(tmp)
         room_checks(tmp)
+        funded_zero_checks(tmp)
         csv = bot_checks(tmp)
         account_b_checks(tmp, csv)
         check("selftest", BB.selftest())

@@ -760,7 +760,7 @@ class Account:
 
             def book_floor():
                 return start + float(self.state(today, raw=True)["floor"])
-            a = b.observe(self._broker_name(), self.start_day(), self.rules, book_floor=book_floor, now=int(now))
+            a = b.observe(self._broker_name(), self.start_day(), self.rules, book_floor=book_floor, now=int(now), funded=True)
             if a:
                 self.log("risk", f"funded: real balance from NinjaTrader at the {a['as_of']} close ${a['balance']:,.2f}; "
                                  "the funded book follows it from now on")
@@ -769,12 +769,12 @@ class Account:
                 return
             led = start + float(st["balance"]) + float(st["cum"])
             try:                                  # red team (anchor): a zero-based funded cash (MFFU shows profit) is compared as profit
-                r = b.row(self._broker_name(), self.rules, int(now))
+                r = b.row(self._broker_name(), self.rules, int(now), funded=True)
                 if r is not None and float(r["cash"]) < start * 0.5:
                     led -= start
             except Exception:  # noqa: BLE001
                 pass
-            d = b.drift(self._broker_name(), led, self.rules, now=int(now))
+            d = b.drift(self._broker_name(), led, self.rules, now=int(now), funded=True)
             if d:
                 self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
                 self.router.notify(f"{self.name} balance differs",
