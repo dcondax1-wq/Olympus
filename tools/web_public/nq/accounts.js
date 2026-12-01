@@ -40,12 +40,12 @@ export function model(t) {
   const h = S.lite && F && F.homeOver ? F.homeOver(home, S.lite, t, window.PAYOUT_COACH || null) : home;
   const accts = D.accounts(h, S.biz, t);
   const k7 = K7.rows(S.lite, t), et = etNow(t);
-  const ctx = { lite: S.lite, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
+  const ctx = { ntTruth: D.ntTruth, lite: S.lite, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
   const M = A.build(accts, k7, ctx);
   let pay = [];
   try { pay = window.PAYOUT_COACH ? payModel(S.lite, h, S.biz, window.PAYOUT_COACH, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
   for (const c of M.cards) {
-    c.x = A.extras(c, ctx);
+    c.x = A.extras(c, ctx);                                        // day-nttruth: c.x.nt = NinjaTrader's word (ctx.ntTruth)
     if (c.stage === 'Funded') c.x.pay = pay.find((p) => (p.l4 && c.l4 && p.l4 === c.l4) || c.x.ids.includes(String(p.id))) || null;
   }
   M.biz = A.business(S.plan, S.lite);
@@ -186,13 +186,18 @@ function drawCard(c) {
   const hero = el('div', 'ac-hero');
   const nums = el('div', 'ac-nums');
   const n1 = el('div', 'ac-num big'); n1.append(el('span', null, c.stage === 'Funded' ? 'Profit (MFFU balance)' : 'Balance'), el('b', 'cnt', c.balance)); if (c.balanceNote) n1.appendChild(el('small', null, c.balanceNote));
-  const n2 = el('div', 'ac-num'); n2.append(el('span', null, 'Today'), el('b', c.todayLvl, c.today));
+  const nt = c.x.nt, ntd = nt && nt.todayUsd !== null ? nt.todayUsd : null;     // day-nttruth: NinjaTrader's today $ when its row is fresh
+  const n2 = el('div', 'ac-num'); n2.append(el('span', null, ntd !== null ? 'Today · NinjaTrader' : 'Today'),
+    el('b', ntd !== null ? (ntd > 0 ? 'ok' : ntd < 0 ? 'bad' : 'none') : c.todayLvl, ntd !== null ? A.money(ntd, true) : c.today));
   const n3 = el('div', 'ac-num'); n3.append(el('span', null, 'Room left'), el('b', c.roomLvl === 'bad' ? 'bad' : '', c.room));
   nums.append(n1, n2, n3);
   hero.append(nums, ring(c)); box.appendChild(hero);
   const lv = c.x.live;                                             // day-healthqa: what this account is doing now (the PC's glance row)
-  if (lv && lv.state !== 'none') box.appendChild(el('p', 'ac-now ' + lv.state, `${lv.icon} ${lv.line}`));
-  if (lv && lv.pos) box.appendChild(openBox(lv.pos));
+  const off = !!(nt && nt.differs);                                // day-nttruth: the bot's record differs: no "In a trade" claim, one plain line
+  if (lv && lv.state !== 'none' && !(off && lv.state === 'in')) box.appendChild(el('p', 'ac-now ' + lv.state, `${lv.icon} ${lv.line}`));
+  if (nt) box.appendChild(el('p', 'ac-nt' + (nt.fresh ? '' : ' old'), nt.line));
+  if (off) box.appendChild(el('p', 'ac-ntdiff', nt.diffLine));
+  if (lv && lv.pos && !off) box.appendChild(openBox(lv.pos));
 
   box.appendChild(bar('goal', `${c.goal.label} (${c.goal.sub})`, c.goal.text, c.goal.frac));
   if (c.goal.note) box.appendChild(el('p', 'ac-mini dim', c.goal.note));

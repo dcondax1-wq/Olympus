@@ -53,7 +53,7 @@ function cards(t) {
 export function model(t) {
   const bars = S.bars ? { ...S.bars } : null;
   if (bars) { const u = B.unpack(bars); bars._last = u.length ? u[u.length - 1] : null; bars._u = u; }
-  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t });
+  return L.build({ lite: S.lite, bars, cards: cards(t), nowS: t, ntTruth: D.ntTruth });   // day-nttruth: NinjaTrader's word per account (nqdesk)
 }
 
 // ------------------------------------------------------------------------------------------------ draw
@@ -69,14 +69,14 @@ function drawHealth(M) {
 }
 
 function drawTrade(M) {
-  const O = M.open, box = $('trade'), flat = $('flat'), app = $('app');
+  const O = M.ntFlat ? null : M.open, box = $('trade'), flat = $('flat'), app = $('app');
   app.dataset.trade = O ? '1' : '0';
   box.hidden = !O; flat.hidden = !!O;
   if (!O) {
     const fa = $('flatAge'); fa.textContent = M.pc.ageS === null ? '' : `as of ${L.ago(M.pc.ageS)}`; fa.dataset.level = M.pc.level;
     const armed = M.accounts.filter((a) => a.state === 'armed').map((a) => a.name);
     const next = M.setups.find((s) => s.id === 'lit') || M.setups[0];
-    $('flatText').textContent = !S.lite ? 'Waiting for the PC\'s report.'
+    $('flatText').textContent = !S.lite ? 'Waiting for the PC\'s report.' : M.ntFlat ? `NinjaTrader: FLAT. ${D.NT_DIFF_LINE}.`
       : `Flat right now. ${armed.length ? `Armed: ${armed.join(', ')}.` : 'No account is armed.'}${next && next.label ? ` ${next.name} is at step ${next.n ?? '?'}/${next.of}: ${next.label}.` : ''}`;
     $('chart').textContent = ''; $('chartNote').textContent = '';
     return;
@@ -150,10 +150,15 @@ function drawAccounts(M) {
   const box = $('accts'); box.textContent = '';
   for (const a of M.accounts) {
     const c = el('article', 'lv-acct'); c.dataset.key = a.key; c.dataset.trade = a.inTrade ? '1' : '0'; c.id = 'lv-' + a.key;
-    const hd = el('div', 'lv-an'); hd.append(el('h3', null, a.name), el('span', 'lv-st ' + (a.inTrade ? 'trade' : a.state), a.inTrade ? 'IN TRADE' : a.stateText)); c.appendChild(hd);
-    const td = el('p', 'lv-today ' + (a.todayLvl === 'ok' ? 'ok' : a.todayLvl === 'bad' ? 'bad' : ''), a.today); td.appendChild(el('small', null, 'today')); c.appendChild(td);
+    const N = a.nt, off = !!(N && N.differs), inT = a.inTrade && !off;   // day-nttruth: a record that differs never claims IN TRADE
+    const hd = el('div', 'lv-an'); hd.append(el('h3', null, a.name), el('span', 'lv-st ' + (inT ? 'trade' : a.state), inT ? 'IN TRADE' : a.stateText)); c.appendChild(hd);
+    const ntd = N && N.todayUsd !== null ? N.todayUsd : null;              // NinjaTrader's today $ when its row is fresh
+    const td = el('p', 'lv-today ' + (ntd !== null ? signCls(ntd) : a.todayLvl === 'ok' ? 'ok' : a.todayLvl === 'bad' ? 'bad' : ''), ntd !== null ? L.usd(ntd, true) : a.today);
+    td.appendChild(el('small', null, ntd !== null ? 'today · NinjaTrader' : 'today')); c.appendChild(td);
     const mine = M.open && M.open.accounts.find((x) => (L.IDS_OF[a.key] || [a.key]).includes(x.id));
-    if (mine && mine.usd !== null) { const o = el('p', 'lv-open ' + signCls(mine.usd), `${L.usd(mine.usd, true)} open`); o.dataset.open = '1'; c.appendChild(o); }
+    if (mine && mine.usd !== null && !off) { const o = el('p', 'lv-open ' + signCls(mine.usd), `${L.usd(mine.usd, true)} open`); o.dataset.open = '1'; c.appendChild(o); }
+    if (N) c.appendChild(el('p', 'lv-nt' + (N.fresh ? '' : ' old'), N.line));
+    if (off) c.appendChild(el('p', 'lv-ntdiff', N.diffLine));
     const kv = (k, v) => { const d = el('div', 'lv-kv'); d.append(el('span', null, k), el('b', null, v)); return d; };
     c.appendChild(kv(a.stage === 'Funded' ? 'Profit (MFFU)' : 'Balance', a.balance));
     c.appendChild(kv('Room left', a.room)); c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));
@@ -230,9 +235,11 @@ function remember(keys) { for (const k of keys) if (k) S.seen.add(k); }
 
 function drawOpens(M) {
   const box = $('opens'), grid = $('ogrid'); grid.textContent = '';
-  box.hidden = !M.opens.length;
-  $('opensSum').textContent = M.opens.length ? `${M.opens.length} account${M.opens.length > 1 ? 's' : ''}` : '';
-  for (const o of M.opens) {
+  // day-nttruth: an account NinjaTrader shows flat (fresh row) gets no open card, whatever the bot's record says
+  const opens = M.opens.filter((o) => { const N = M.ntOf(o.acct); return !(N && N.fresh && N.flat); });
+  box.hidden = !opens.length;
+  $('opensSum').textContent = opens.length ? `${opens.length} account${opens.length > 1 ? 's' : ''}` : '';
+  for (const o of opens) {
     const c = el('article', 'lv-oc'); c.dataset.side = o.side; c.dataset.sign = o.usd === null ? '' : o.usd > 0 ? 'up' : o.usd < 0 ? 'down' : '';
     c.dataset.key = o.key; if (isNew('open:' + o.key)) c.classList.add('lv-new');
     const hd = el('div', 'lv-ohd'); hd.append(el('h3', null, o.name), el('span', 'lv-side ' + (o.side === 'LONG' ? 'long' : 'short'), `${o.side} ${o.qty || '?'}`));

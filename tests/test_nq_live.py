@@ -90,6 +90,13 @@ def trade_post(t=T, bf=False):
     return p
 
 
+def nt_post(rows, t=T, age=20):
+    """day-nttruth: trade_post() + NinjaTrader's own rows (tools/pc_report.py "nt": [l4, id, p, u, c, r, dt]), written `age` s before the PC looked"""
+    p = trade_post(t)
+    p["nt"] = {"t": p["reporter"]["t"] - age, "a": rows}
+    return p
+
+
 def bars_post(now=NOW):
     from tools import pc_report as P
     t0 = et(2026, 11, 24, 7, 0)
@@ -138,7 +145,9 @@ for (const [name, s] of Object.entries(scen.runs)) {
   const cards = A.build(D.accounts(h, biz, t), K7.rows(lite, t), { lite, biz, nowS: t, today: K7.tradingDay(t) }).cards;
   let bars = s.bars ? { ...s.bars } : null;
   if (bars) { const u = B.unpack(bars); bars._last = u.length ? u[u.length - 1] : null; }
-  out[name] = L.build({ lite, bars, cards, nowS: t });
+  out[name] = L.build({ lite, bars, cards, nowS: t, ntTruth: D.ntTruth });
+  out[name].ntFlatOpen = out[name].ntFlat;
+  out[name].nt = Object.fromEntries(out[name].accounts.map((a) => [a.key, a.nt]));
 }
 console.log(JSON.stringify(out));
 """
@@ -174,9 +183,13 @@ def part_b():
         "bf": {"now": NOW, "lite": trade_post(bf=True), "bars": bars_post()},
         "stale": {"now": NOW, "lite": retime(real(), NOW - 3 * 3600)},
         "none": {"now": NOW, "lite": None},
+        # day-nttruth: the bot's LIT long on both accounts while NinjaTrader is FLAT on both (the owner's 11-30 case) / agrees / is old
+        "ntflat": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6019", "b25k_2", "F", 0, 25024, 0, 0]]), "bars": bars_post()},
+        "ntagree": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "L3", 108, 49214, 0, 0], ["6019", "b25k_2", "L2", 72, 25024, 0, 0]]), "bars": bars_post()},
+        "ntold": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0]], age=900), "bars": bars_post()},
     })
-    check("b. node ran the 6 scenarios", len(out) == 6, list(out))
-    if len(out) != 6:
+    check("b. node ran the 9 scenarios", len(out) == 9, list(out))
+    if len(out) != 9:
         return
     M = out["real"]
     names = [a["name"] for a in M["accounts"]]
@@ -226,6 +239,19 @@ def part_b():
           and all(a["ageLvl"] == "bad" for a in St["accounts"]), St["health"])
     N = out["none"]
     check("b. nothing from the PC: no trade, honest title, plan tiles only", N["open"] is None and N["health"]["title"].startswith("No report"), N["health"])
+    # day-nttruth
+    F, G, Od = out["ntflat"], out["ntagree"], out["ntold"]
+    z, f25 = F["nt"].get("zlarior") or {}, F["nt"].get("fresh25") or {}
+    check("b. NinjaTrader FLAT on both accounts of the bot's open trade: ntFlat (no trade claimed), each tile says it plainly",
+          F["ntFlat"] is True and z.get("differs") and f25.get("differs") and z.get("diffLine") == "Bot record differs from NinjaTrader — NinjaTrader is the truth"
+          and z.get("line") == "NinjaTrader: FLAT · +$1,120 today" and z.get("todayUsd") == 1120 and z.get("fresh") is True, (F["ntFlat"], z, f25))
+    check("b. NinjaTrader agrees (LONG 3 +$108, LONG 2 +$72): no differs line, the trade stays", G["ntFlat"] is False and G["open"]
+          and not any((G["nt"].get(k) or {}).get("differs") for k in ("zlarior", "fresh25")) and G["nt"]["zlarior"]["line"] == "NinjaTrader: LONG 3 · +$108 open", G["nt"])
+    check("b. accounts NinjaTrader does not report: nt null (never made up)", F["nt"].get("atlas") is None and F["nt"].get("rapid1") is None, F["nt"])
+    oz = Od["nt"].get("zlarior") or {}
+    check("b. a NinjaTrader row 15 min older than the PC's look: shown with its age, never overrides or says differs",
+          Od["ntFlat"] is False and oz.get("fresh") is False and not oz.get("differs") and oz.get("todayUsd") is None and "(15 min old)" in oz.get("line", ""), oz)
+    check("b. no nt block: every account's nt is null", all(v is None for v in out["trade"]["nt"].values()), out["trade"]["nt"])
 
 
 # ------------------------------------------------------------------------------------------------ c. browser
@@ -256,7 +282,9 @@ def part_c():
         txt: document.getElementById('app').textContent })"""
     try:
         with AK.browser() as br:
-            for name, lite, bars in (("trade", trade_post(bf=True), bars_post()), ("flat", retime(real(), T), None), ("stale", retime(real(), NOW - 3 * 3600), None)):
+            ntflat = nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6019", "b25k_2", "F", 0, 25024, 0, 0]])
+            for name, lite, bars in (("trade", trade_post(bf=True), bars_post()), ("flat", retime(real(), T), None), ("stale", retime(real(), NOW - 3 * 3600), None),
+                                     ("ntflat", ntflat, bars_post())):
                 ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(lite, bars)})
                 p.goto(f"{origin}/nq/live.html?at={at}")
                 p.wait_for_function("window.NQ_LIVE && window.NQ_LIVE.ready() && window.NQ_LIVE.S.lite", timeout=60000)
@@ -276,6 +304,14 @@ def part_c():
                     check("c. flat: no trade card, 'Flat right now' + who is armed, LIT 4/10, PC 4 min ago green",
                           not o["trade"] and o["flat"] and "Flat right now" in o["txt"] and "Armed: Zlarior 50K" in o["txt"] and o["setups"][0] == "4/10"
                           and o["pc"] == "PC 4 min ago" and o["lvl"] == "ok", o)
+                elif name == "ntflat":
+                    nt = p.evaluate("""() => ({ chips: [...document.querySelectorAll('.lv-st')].map((e) => e.textContent), nt: [...document.querySelectorAll('.lv-nt')].map((e) => e.textContent),
+                        diff: [...document.querySelectorAll('.lv-ntdiff')].map((e) => e.textContent), oc: document.querySelectorAll('.lv-oc').length,
+                        today: [...document.querySelectorAll('.lv-acct[data-key="zlarior"] .lv-today')].map((e) => e.textContent) })""")
+                    check("c. 390 px, NinjaTrader flat while the bot's record shows a trade: no trade card, no IN TRADE chip, no open card, the plain line",
+                          not o["trade"] and o["flat"] and "NinjaTrader: FLAT" in o["txt"] and "IN TRADE" not in nt["chips"] and nt["oc"] == 0 and not o["opens"]
+                          and len(nt["diff"]) == 2 and all(d == "Bot record differs from NinjaTrader — NinjaTrader is the truth" for d in nt["diff"])
+                          and "NinjaTrader: FLAT · +$1,120 today" in nt["nt"] and nt["today"] == ["+$1,120today · NinjaTrader"], (o, nt))
                 else:
                     check("c. stale: 'PC 3 h ago' red, the health card says the PC is quiet", o["pc"].startswith("PC 3 h") and o["lvl"] == "bad" and "quiet" in o["health"], o)
                 check(f"c. {name}: taps >= 44 px, no sideways scroll, nothing off the site (ntfy mocked), no console error",
