@@ -953,6 +953,60 @@ class Account:
         except Exception:
             return None
 
+    HAND_CLOSED = "closed outside the bot"          # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
+
+    def heal_hand_close(self, sym, now, st=None) -> bool:
+        """day-handclose-extras (red team, 2026-11-30): the owner closed this account's LIT copy by hand (NinjaTrader / the Tradovate
+        app). Its adapter retired the leg "closed outside the bot" and cancelled the leftover stop / target, but open_t stayed set
+        until the model's exit: the screens showed it open at $0, and every other account's opposite LIT copy waited on it (no long
+        + short across accounts), on the Rapid its ATLAS / BLITZ too. Same rule as LiveBot._hand_close_sync / AccountB.heal_hand_close:
+        no live leg for that entry and no close of ours out (flattened: NEWS FLAT / TIME SAFETY / PRICE LIMIT / KILL / NO TRADE) ->
+        the close is booked at the market when seen (estimated; MFFU's own number is the truth), open_t freed; no order is sent
+        (the account is already flat) and the model's later exit is never sent or booked (flattened + _close keeps the first row).
+        The adapter's history is this process's only: after a restart nothing is healed here. True = healed. Never raises."""
+        try:
+            if self.open_t is None or self.adapter is None:
+                return False
+            et_ = int(self.open_t)
+            if et_ in self.flattened:
+                return False                              # our own close is out for it: not a hand close
+            hist = list(getattr(self.adapter, "history", None) or [])
+            if not hist:
+                return False
+            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
+            if any(ei(lg) == et_ for lg in list(getattr(self.adapter, "legs", None) or [])):
+                return False                              # a leg of ours is still open for it: not a hand close
+            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and lg.get("closed") == self.HAND_CLOSED), None)
+            if h is None:
+                return False
+            e = next((r for r in reversed(self.ledger) if r.get("side") in ("buy", "sell") and r.get("entry_t") == et_), None) or {}
+            d = 1 if int(h.get("dir") or (1 if e.get("side") == "buy" else -1)) == 1 else -1
+            q = int(h.get("filled") or self.open_qty or e.get("qty") or 0)
+            entry = _num(h.get("fill_px"), _num(e.get("entry")))
+            exit_t = int(h.get("closed_at") or now)
+            px = _num((st or {}).get("price"))
+            from . import lit as _lit
+            from .sizing import LIVE_COMM
+            pnl = round(q * (d * (float(px) - float(entry)) * _lit.PV - float(LIVE_COMM)), 2) \
+                if px is not None and entry is not None else 0.0
+            with self.mx:
+                self.ledger.append({"t": int(self.router.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE",
+                                    "entry_t": et_, "exit_t": exit_t, "pnl": pnl, "pnl_est": True,
+                                    "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}})
+            self.flattened.add(et_)
+            self.open_t, self.open_qty = None, None
+            self.provisional.pop(et_, None)
+            self.bank.pop(et_, None)
+            side = "LONG" if d == 1 else "SHORT"
+            self.log("risk", f"you closed the {side} {q} MNQ from {_et(et_):%H:%M} ET by hand: booked ~${pnl:+,.0f} (estimated at "
+                             f"{'?' if px is None else f'{px:,.2f}'}), the account is free for the next setup")
+            self._close(et_, exit_t, pnl, now, "HAND CLOSE")          # saves
+            self.router.notify_outcome(self, {"dir": d, "exit_reason": "HAND CLOSE", "entry_t": et_, "exit_t": exit_t}, q, pnl)
+            return True
+        except Exception as e:
+            self.log("error", f"hand-close check failed: {e.__class__.__name__}: {e} (the record is kept)")
+            return False
+
     def _flatten(self, sym, reason, entry_t, pnl=None):
         self.flattened.add(entry_t)
         act = {"sym": sym, "side": "exit", "qty": self.open_qty, "reason": reason, "entry_t": entry_t}
@@ -977,6 +1031,7 @@ class Account:
         pos = st.get("position")
         en = st.get("enter_now") if not pos else None
         start = ctx["start"]
+        self.heal_hand_close(sym, now, st)           # day-handclose-extras: the owner closed it by hand at the broker
         # the 1m CISD entry routed before its fill bar existed: once the model can check it, still its trade?
         pv = self.provisional.get(self.open_t) if self.open_t is not None else None
         if pv and not pv.get("done") and not (en and en.get("entry_t") == self.open_t):
@@ -1478,6 +1533,8 @@ class AccountRouter:
         ctx = {"res": res, "state": dict(self.bot.state or {}), "sym": sym, "now": int(now), "secs": int(secs),
                "start": int(self.bot.started_at or now), "flat_mod": flat_mod, "entry_block": entry_block,
                "fill_bar_seen": getattr(self.bot, "_fill_bar_seen", lambda _t: True)}
+        for a in live:                  # day-handclose-extras: a LIT copy the owner closed by hand frees its account before any
+            a.heal_hand_close(sym, int(now), ctx["state"])   # hedge check reads open_t (this poll, not the next); never raises
         self._hedge_first(live, ctx)
         if not self.parallel or len(live) == 1 and not self._wants_thread(live[0]):
             for a in live:
