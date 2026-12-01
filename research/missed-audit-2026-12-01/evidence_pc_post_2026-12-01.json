@@ -1,0 +1,325 @@
+{
+ "note": "Evidence for RESULT.md, cut from the PC's public status post (ntfy, 2026-12-01 09:25 ET) and its chart post. Account numbers removed.",
+ "post_t": 1796135112,
+ "model_state": "LIT: done for today (STOP -1.02R, $-306); 1 trade a day",
+ "at": {
+  "Zlarior 50K": [
+   {
+    "entry_t": 1796022600,
+    "exit_t": 1796061240,
+    "dir": -1,
+    "qty": 3,
+    "entry": 27126.25,
+    "stop": 27166.75,
+    "target": 26809.0,
+    "exit": "STOP",
+    "usd": -245.7,
+    "r": -1.01
+   },
+   {
+    "entry_t": 1796112000,
+    "exit_t": null,
+    "dir": 1,
+    "qty": 2,
+    "entry": null,
+    "stop": null,
+    "target": null,
+    "exit": null,
+    "usd": null,
+    "r": null
+   }
+  ],
+  "Zlarior 25K #2": [
+   {
+    "entry_t": 1796022600,
+    "exit_t": 1796061240,
+    "dir": -1,
+    "qty": 1,
+    "entry": 27127.0,
+    "stop": 27166.75,
+    "target": 26809.0,
+    "exit": "STOP",
+    "usd": -81.9,
+    "r": null
+   },
+   {
+    "entry_t": 1796112000,
+    "exit_t": null,
+    "dir": 1,
+    "qty": 1,
+    "entry": 27176.25,
+    "stop": 27112.5,
+    "target": 27456.5,
+    "exit": null,
+    "usd": null,
+    "r": null
+   }
+  ],
+  "Rapid EOD 25K": [
+   {
+    "entry_t": 1795792200,
+    "exit_t": 1795793100,
+    "dir": 1,
+    "qty": 1,
+    "entry": 26287.25,
+    "stop": 26210.75,
+    "target": 26440.25,
+    "exit": "TARGET",
+    "usd": 304.1,
+    "r": null
+   },
+   {
+    "entry_t": 1796055900,
+    "exit_t": 1796059200,
+    "dir": -1,
+    "qty": 1,
+    "entry": 27072.75,
+    "stop": 27141.75,
+    "target": 26934.75,
+    "exit": "STOP",
+    "usd": -140.4,
+    "r": null
+   },
+   {
+    "entry_t": 1796133840,
+    "exit_t": 1796134260,
+    "dir": 1,
+    "qty": 1,
+    "entry": 27242.25,
+    "stop": 27192.5,
+    "target": 27456.5,
+    "exit": null,
+    "usd": -101.9,
+    "r": null
+   }
+  ],
+  "ATLAS funded 25K": [
+   {
+    "entry_t": 1796112000,
+    "exit_t": null,
+    "dir": 1,
+    "qty": 1,
+    "entry": 27176.25,
+    "stop": 27112.5,
+    "target": 27456.5,
+    "exit": null,
+    "usd": null,
+    "r": 0.4
+   }
+  ]
+ },
+ "nt_ninjatrader": {
+  "Zlarior 50K": {
+   "side": "F",
+   "unrealized": 0,
+   "realized_today": 662
+  },
+  "ATLAS funded 25K": {
+   "side": "F",
+   "unrealized": 0,
+   "realized_today": 333
+  },
+  "Zlarior 25K #2": {
+   "side": "F",
+   "unrealized": 0,
+   "realized_today": 335
+  },
+  "Rapid EOD 25K": {
+   "side": "F",
+   "unrealized": 0,
+   "realized_today": -103
+  },
+  "unassigned": {
+   "side": "F",
+   "unrealized": 0,
+   "realized_today": 0
+  }
+ },
+ "ab_account_b_hold": {
+  "open_entry_t": 1796112000,
+  "holds_today": 77,
+  "last": "one position: EMA Tue 12-01 03:00 ET still open on account B"
+ },
+ "abl_lane_skips": [
+  [
+   "r",
+   0,
+   "size 0 ($250 risk (min $250, 30% of the $853 room, the day l"
+  ],
+  [
+   "x:b25k_2",
+   1796112000,
+   ""
+  ]
+ ],
+ "board_trades": [
+  {
+   "acct": "lit",
+   "src": "live",
+   "key": "lit",
+   "day": "2026-12-01",
+   "entry_t": 1796133840,
+   "exit_t": 1796134260,
+   "side": "LONG",
+   "qty": 1,
+   "usd": -101.9,
+   "open": false
+  },
+  {
+   "acct": "atlas",
+   "src": "live",
+   "key": "ema_lon_vix",
+   "member": "EMA",
+   "day": "2026-12-01",
+   "entry_t": 1796112000,
+   "side": "LONG",
+   "qty": 1,
+   "exit": "OPEN",
+   "r": 0.397,
+   "open": true
+  },
+  {
+   "acct": "atlas",
+   "src": "paper",
+   "key": "sr_nyreclaim",
+   "member": "S/R",
+   "day": "2026-11-30",
+   "entry_t": 1796055900,
+   "exit_t": 1796059200,
+   "side": "SHORT",
+   "qty": 3,
+   "exit": "STOP",
+   "r": -1.017,
+   "usd": -421.2,
+   "open": false
+  }
+ ],
+ "board_lit": {
+  "trades_today": 1,
+  "max_day": 1,
+  "position": {
+   "qty": 2,
+   "entry_t": 1796112000
+  },
+  "status": "open"
+ },
+ "board_atlas": {
+  "trades_today": 1,
+  "max_day": 2,
+  "position": {
+   "side": "LONG",
+   "qty": 1,
+   "entry": 27176.25,
+   "stop": 27177.5,
+   "target": 27456.5,
+   "entry_t": 1796112000
+  },
+  "status": "funded"
+ },
+ "mf_best_day": {
+  "Zlarior 50K": [
+   "2026-11-27",
+   304
+  ],
+  "Zlarior 25K #2": [
+   "2026-11-30",
+   -82
+  ],
+  "Rapid EOD 25K": [
+   "2026-11-27",
+   304
+  ],
+  "ATLAS funded 25K": null
+ },
+ "fill_check_fc": [
+  [
+   "lit",
+   1796112000,
+   1,
+   2,
+   2,
+   -16.5,
+   null,
+   null,
+   "",
+   "L"
+  ],
+  [
+   "atlas",
+   1796112000,
+   1,
+   1,
+   1,
+   -22.0,
+   null,
+   null,
+   "",
+   "L"
+  ],
+  [
+   "lit",
+   1796022600,
+   -1,
+   3,
+   3,
+   3.0,
+   null,
+   null,
+   "slip_entry",
+   "L"
+  ],
+  [
+   "atlas",
+   1796022600,
+   -1,
+   1,
+   1,
+   4.0,
+   null,
+   null,
+   "slip_entry",
+   "L"
+  ]
+ ],
+ "pc_code": {
+  "v": "3ff3275"
+ },
+ "events": [
+  [
+   1796128205,
+   "brief",
+   "",
+   "Yesterday: Zlarior 50K -$246 \u00b7 Zlarior 25K #2 +$0 \u00b7 ATLAS 25K -$82 \u00b7 Rapid EOD 25K +$0 \u00b7 t"
+  ],
+  [
+   1796112006,
+   "combo_trade",
+   "zlarior",
+   "ATLAS on Zlarior Builder 25K #2: LONG opened (1 MNQ, EMA)"
+  ],
+  [
+   1796112003,
+   "combo_trade",
+   "zlarior",
+   "ATLAS on Zlarior 50K: LONG opened (2 MNQ, EMA)"
+  ],
+  [
+   1796099102,
+   "bot_started",
+   "",
+   "Bot running (PC server started)"
+  ],
+  [
+   1796090598,
+   "bot_started",
+   "",
+   "Bot running (PC server started)"
+  ],
+  [
+   1796072523,
+   "bot_started",
+   "",
+   "Bot running (PC server started)"
+  ]
+ ]
+}
