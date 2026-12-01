@@ -42,7 +42,7 @@ async function pcPrice() {
     const p = B.pcNow(lite); if (p) S.pc = p;
   } catch (e) { /* the bars alone */ }
 }
-function render() { if (C.view) C.view.render(); else S.model = B.model(S.post, S.acct, Date.now() / 1000); }
+function render() { if (C.view) C.view.render(); else S.model = B.model(S.post, S.acct, Date.now() / 1000, S.lite); }
 async function refresh(force) {
   if (S.busy || (!force && (document.hidden || Date.now() - S.fetchedAt < POLL_MS / 2))) return;
   S.busy = true;

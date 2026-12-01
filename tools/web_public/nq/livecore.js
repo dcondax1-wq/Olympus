@@ -12,7 +12,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
 const arr = (x) => (Array.isArray(x) ? x : []);
 export const num = (v) => (v === null || v === undefined || v === '' || typeof v === 'boolean' || !Number.isFinite(+v) ? null : +v);
-const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
+const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s>\s/g, ' › ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 160);
 
 export const PT_USD = 2;                    // $ a point a contract: the bots trade MNQ micros (CLAUDE.md sizing; tests check a real row)
 export const FRESH_S = 20 * 60, OLD_S = 60 * 60;   // the PC posts every 15 min: <= 20 min green, <= 60 gold, older red (pc_feed / acctcore)
@@ -64,14 +64,15 @@ export function health(lite, nowS) {
   const ageS = rt === null ? null : Math.max(0, nowS - rt), level = lvlOf(ageS);
   const pc = { ageS, level, text: ageS === null ? 'PC not heard from' : `PC ${ago(ageS)}` };
   const lines = [];
-  const add = (lvl, text) => { const t = str(text, 140); if (t && !lines.some((x) => x.text === t)) lines.push({ level: lvl, text: t }); };
-  if (!lite) return { pc, level: 'bad', title: 'No report from your PC yet', lines: [{ level: 'bad', text: 'The screen fills in once the PC posts (every 15 minutes while it is on).' }] };
+  const add = (lvl, text, n) => { const t = str(text, n || 140); if (t && !lines.some((x) => x.text === t)) lines.push({ level: lvl, text: t }); };
+  if (!lite) return { pc, level: 'bad', title: 'No report from your PC yet', lines: [{ level: 'bad', text: 'The screen fills in once the PC posts (every few minutes while it is on).' }] };
   if (level === 'bad') add('bad', `Your PC has been quiet for ${ago(ageS).replace(' ago', '')}: the numbers below are from its last report.`);
   const ck = obj(L.ck);
-  if (isObj(ck.need) && ck.need.t) add('warn', ck.need.t);
+  if (isObj(ck.need) && ck.need.t) add('warn', ck.need.t, 220);
   if (rep.server === false || ck.srv === 0) add('bad', 'The bot server on the PC is not answering.');
   if (rep.nt === false) add('bad', 'NinjaTrader is closed on the PC.');
-  for (const p of arr(rep.problems).slice(0, 2)) add('warn', isObj(p) ? p.text || p.msg || p.code : p);
+  const PROB = { feed_stale: 'No fresh NinjaTrader bars: the bots cannot enter until the feed is back.' };   // the PC's problem codes in plain words
+  for (const p of arr(rep.problems).slice(0, 2)) { const c = isObj(p) ? p.text || p.msg || p.code : p; if (!(rep.problems.length && obj(L.pc_verdict).level === 'bad' && PROB[c])) add('warn', PROB[c] || String(c).replace(/_/g, ' ')); }
   // the pillars: ck.pl [[pillar, state, words]] (newer PCs), else the glance's on / armed
   const pl = arr(ck.pl).filter((p) => Array.isArray(p) && p[0] !== 'BLITZ' && p[0] !== 'OF');
   const glance = arr(obj(obj(L.pc).glance).bots).filter(isObj);
@@ -84,6 +85,7 @@ export function health(lite, nowS) {
   }
   for (const b of bots) if (b.state === 'on') add('warn', `${b.name} is running but NOT armed: no orders until you type the phrase on the PC.`);
   const v = obj(L.pc_verdict);
+  if (v.level === 'bad' && v.reason) add('bad', v.reason, 200);          // the PC's own verdict says why it is red: say it, not just the label
   const ok = level !== 'bad' && !lines.some((x) => x.level === 'bad');
   const title = level === 'bad' ? (ageS === null ? 'No report from your PC' : `PC silent ${ago(ageS)}`)
     : !ok ? 'PC needs you' : v.label ? str(v.label, 40) : bots.some((b) => b.state === 'armed') ? 'Bots on and armed' : 'PC on';
@@ -137,7 +139,8 @@ export function trades(lite, bars) {
   // one row a trade: the same account + entry time (within 2 min) merged; a closed row beats an open one, then the fuller one
   const keep = [];
   for (const t of out.sort((a, b) => a.t - b.t)) {
-    const k = keep.find((x) => x.acct === t.acct && Math.abs(x.t - t.t) <= 120 && x.dir === t.dir);
+    const canon = (a) => (a === 'lit' ? 'mffu50k_eval' : a);   // the board calls the 50K 'lit', the account rows 'mffu50k_eval': one trade, not two
+    const k = keep.find((x) => canon(x.acct) === canon(t.acct) && Math.abs(x.t - t.t) <= 120 && x.dir === t.dir);
     if (!k) { keep.push({ ...t }); continue; }
     if (!t.open) k.open = false;
     for (const f of ['xt', 'qty', 'entry', 'stop', 'target', 'exit', 'usd', 'r', 'member']) if (k[f] == null || k[f] === '') k[f] = t[f];

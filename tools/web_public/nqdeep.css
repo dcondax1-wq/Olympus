@@ -6,7 +6,7 @@
 .nqd-box[data-lazy] { min-height: 180px; }
 .nqd-head { display: flex; justify-content: space-between; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
 .nqd-h { margin: 0; font: 700 15px/1.3 var(--ag-sans, system-ui); color: var(--ag-text, #f3ece0); }
-.nqd-src { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font: 700 11px/1 var(--ag-sans, system-ui); letter-spacing: .03em; border: 1px solid var(--ag-line, #3a3228); color: var(--ag-soft, #cfc4b2); white-space: nowrap; }
+.nqd-src { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font: 700 12px/1 var(--ag-sans, system-ui); letter-spacing: .03em; border: 1px solid var(--ag-line, #3a3228); color: var(--ag-soft, #cfc4b2); white-space: nowrap; }
 .nqd-src[data-src="live"] { color: var(--ag-olive-text, #a0ac6e); }
 .nqd-src[data-src="backtest"] { color: var(--ag-sun, #e0b060); }
 .nqd-src[data-src="paper"], .nqd-src[data-src^="live +"] { color: var(--ag-aegean-text, #7fa7c2); }

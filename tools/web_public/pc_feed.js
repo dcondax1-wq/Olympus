@@ -426,6 +426,20 @@
       const i = L.findIndex((x) => isObj(x) && x.id === 'atlas'), acc = atlasAccount(At, lite);
       if (i < 0) L.push(acc); else L[i] = acc;
     }
+    // day-appqa2: the fast status post has no accounts[] block, so the two extra accounts (Rapid EOD 25K, Zlarior 25K #2) had no balance / room on
+    // any page. Its glance bots (room, max loss, day $, LIVE) + life.acc (balance) are the PC's own numbers for them: a row made from those.
+    if (!(Array.isArray(lite.accounts) && lite.accounts.length) && isObj(lite.pc) && isObj(lite.pc.glance)) {
+      const NM = { rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' }, lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {};
+      for (const g of Array.isArray(lite.pc.glance.bots) ? lite.pc.glance.bots : []) {
+        if (!isObj(g) || !NM[g.id] || L.some((x) => isObj(x) && x.id === g.id && x.live)) continue;
+        const l = lf[g.id] || lf['x:' + g.id], bal = isObj(l) ? +l.bal : NaN, tr0 = atTradesOf(lite, g.id);
+        if (!okN(bal) || !okN(+g.room) || !okN(+g.mll)) continue;
+        const acc = { id: g.id, name: NM[g.id], source: 'pc', live: true, badge: /live/i.test(String(g.mode || '')) ? 'LIVE' : 'SIM', enabled: g.on !== false,
+          conn: { t: +lite.t, running: true }, eval: { balance: bal, room: +g.room, mll: +g.mll, today: okN(+g.day) ? +g.day : 0, status: 'eval' }, trades: tr0, days: daysOfTrades(tr0) };
+        const i = L.findIndex((x) => isObj(x) && x.id === g.id);
+        if (i < 0) L.push(acc); else L[i] = acc;
+      }
+    }
     const rank = (a) => (!isObj(a) ? 3 : a.source === 'cloud' ? 2 : a.live ? 0 : 1);
     L.sort((a, b) => rank(a) - rank(b));
     for (let i = 0; i < L.length; i++) {             // the names the ZEUS card uses (the PC says "MFFU 50K Eval", "Zlarior Builder 25K #2")

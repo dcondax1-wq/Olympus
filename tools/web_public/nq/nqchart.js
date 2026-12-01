@@ -556,7 +556,7 @@ async function privPoll() {
 /** a light update: the forming bar glides to its new close (series.update, no rebuild); a new bar or a state change redraws everything */
 function liveTick() {
   if (!S.post && !S.priv) return;
-  const prev = S.model, m = withPriv(B.model(S.post, S.acct, Date.now() / 1000));
+  const prev = S.model, m = withPriv(B.model(S.post, S.acct, Date.now() / 1000, S.lite));
   if (!S.chart || !S.lib || !prev || prev.state === 'none' || m.state === 'none' || m.n !== prev.n || S.replay != null || !m.candles.length) { if (S.replay == null) render(); else { S.model = m; liveLayer(m); } return; }
   S.model = m; liveLayer(m);
   const a = prev.candles[prev.candles.length - 1], b = m.candles[m.candles.length - 1];
@@ -638,7 +638,7 @@ function liveLayer(m) {
   try { renderLive(); } catch (e) { /* the chart stays */ }
 }
 function render() {
-  const m = S.model = withPriv(B.model(S.post, S.acct, Date.now() / 1000));
+  const m = S.model = withPriv(B.model(S.post, S.acct, Date.now() / 1000, S.lite));
   liveLayer(m);
   renderChips(m); say(m); renderList(m);
   if (m.state !== 'none' && S.lib) {
@@ -676,7 +676,7 @@ async function boot() {
   setInterval(aux, AUX_MS);
   if (isPriv()) { privPoll(); setInterval(privPoll, PRIV_MS); if (!S.strat || S.strat === 'poseidon') { fpPoll(); setInterval(fpPoll, 60000); } }   // the private link: the bot itself every 3 s
   setInterval(() => { if (!document.hidden && S.model) { const e = $('lcStamp'), st = stampNow(); if (e) { e.textContent = st.text; e.className = 'lcstamp ' + st.cls; } } }, 5000);
-  setInterval(() => { if (!document.hidden && S.model && S.model.state !== 'none') say(B.model(S.post, S.acct, Date.now() / 1000)); }, 60000);   // the age keeps counting
+  setInterval(() => { if (!document.hidden && S.model && S.model.state !== 'none') say(B.model(S.post, S.acct, Date.now() / 1000, S.lite)); }, 60000);   // the age keeps counting
 }
 Object.assign(C, { L, liveTick, privPoll, whyAt, show3d, render, view: { render } });
 boot().catch((e) => { S.err = String(e && e.message ? e.message : e); S.ready = true; S.libTried = true; S.fetchedAt = S.fetchedAt || 1; try { $('chartMsg').textContent = 'The chart could not start: ' + S.err; $('chartMsg').hidden = false; } catch (_) { /* nothing */ } });

@@ -45,6 +45,14 @@ export function etParts(tS) {
     return { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, wd: p.weekday };
   } catch (_) { const d = new Date(tS * 1000).toISOString(); return { day: d.slice(0, 10), hm: d.slice(11, 16), wd: '' }; }
 }
+/** the TRADING day (the CME session opens 18:00 ET the evening before): from 18:00 ET Sun-Thu it is already the next date, so last night's
+ *  trade is "yesterday's", not "DONE TODAY" beside a $0 day (Fri 18:00 and the weekend keep Friday: the market is closed, nothing new starts) */
+export function tradeDay(tS) {
+  const p = etParts(tS);
+  if (+p.hm.slice(0, 2) < 18 || p.wd === 'Fri' || p.wd === 'Sat') return p.day;
+  const d = new Date(Date.parse(p.day + 'T12:00:00Z') + 86400000);
+  return d.toISOString().slice(0, 10);
+}
 const hmET = (tS) => { const n = num(tS); if (!n) return ''; const p = etParts(n), h = +p.hm.slice(0, 2), m = p.hm.slice(3); return `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'} ET`; };
 export function mins(s) { const n = Math.max(0, Math.round((num(s) || 0) / 60)); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h ${n % 60} min`; }
 
@@ -207,13 +215,13 @@ function briefLevels(lv, bf, chart, nowS) {
 export function thinking(home, news, file, nowS, chart, brief) {
   const h = isObj(home) ? home : {}, live = isObj(h.live) ? h.live : {}, board = isObj(h.board) ? h.board : {};
   const glance = isObj(live.pc) && isObj(live.pc.glance) ? live.pc.glance : null, fa = feedAge(h, nowS);
-  const day = etParts(nowS).day, tn = todayNews(news, nowS), nx = nextNews(news, nowS);
+  const day = tradeDay(nowS), tn = todayNews(news, nowS), nx = nextNews(news, nowS);
   const nd = (d) => { const t = Date.parse(d + 'T12:00:00Z'); return isNaN(t) ? d : new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }); };
   return BOTS.map((bot) => {
     const g = glance ? arr(glance.bots).find((b) => isObj(b) && b.id === bot.id) || null : null;
     const card = fa.fromPc && isObj(board[bot.id]) ? board[bot.id] : null;
     const tr = tradesOf(h, bot), open = tr.find((t) => t.open), closed = tr.filter((t) => !t.open && num(t.exit_t)).sort((a, b) => b.exit_t - a.exit_t);
-    const last = closed.find((t) => etParts(t.exit_t).day === day) || null;
+    const last = closed.find((t) => tradeDay(t.exit_t) === day) || null;
     const pos = g && isObj(g.pos) ? g.pos : null;
     const co = chartOpen(chart, (k) => (bot.id === 'atlas' ? /^atlas/.test(k) : /^z/.test(k)), nowS);
     const L = lean(g, card), bf = briefFor(brief, bot.id, nowS);
@@ -263,7 +271,7 @@ export function quality(home, file, news, nowS, edge, chart) {
   const h = isObj(home) ? home : {}, fa = feedAge(h, nowS), live = isObj(h.live) ? h.live : {}, rep = isObj(live.reporter) ? live.reporter : {};
   const rows = [];
   rows.push({ k: 'report', label: 'PC report', value: fa.report === null ? 'not received on this page' : updated(fa.report),
-    level: fa.report === null ? 'bad' : ageLevel(fa.report, 'pc'), note: 'every 15 min from your PC' });
+    level: fa.report === null ? 'bad' : ageLevel(fa.report, 'pc'), note: 'every few minutes from your PC' });
   rows.push({ k: 'beat', label: 'Bot heartbeat', value: fa.beat === null ? 'unknown' : updated(fa.beat),
     level: fa.beat === null ? 'warn' : lvl(fa.beat <= BEAT_STALE_S, fa.beat <= 3600), note: 'the bot beats every 5 min' });
   const built = h.built ? Date.parse(h.built) / 1000 : null;
@@ -435,7 +443,7 @@ export function phase(nowS) {
 export function dayLine(home, nowS) {
   const ph = phase(nowS), span = 23 * 60, pos = (m) => ((m - 1080 + 1440) % 1440) / span;
   const segs = DAY.filter((w) => w.id !== 'break').map((w) => ({ id: w.id, label: w.label, a: pos(w.from), b: w.to === 120 ? pos(120) : pos(w.to) || 1 }));
-  const day = etParts(nowS).day, dots = [];
+  const day = tradeDay(nowS), dots = [];
   for (const t of arr(isObj(home) && isObj(home.board) ? home.board.trades : null)) {
     if (!isObj(t) || t.src === 'paper' || /blitz/i.test(String(t.acct))) continue;
     const et = num(t.entry_t); if (!et) continue;
@@ -460,7 +468,7 @@ export function gate(accts, home, news, nowS) {
     if (a.has && a.today !== null && a.today <= -dll) halt(`Daily loss limit hit (${money(a.today)} of -${money(dll)}): MFFU pauses it for the day.`);
     if (a.has && a.stage === 'Eval' && a.goal !== null && a.goal <= 0) halt('Target reached: stop this eval and ask MFFU for the funded account.');
     if (!a.has) wait('No numbers from the PC for this account yet.');
-    else if (a.dot === 'stale' || a.dot === 'old') wait(`The PC last reported ${ageText(a.ageS)} (it reports every 15 min): check the PC before trusting GO.`);
+    else if (a.dot === 'stale' || a.dot === 'old') wait(`The PC last reported ${ageText(a.ageS)} (it posts every few minutes): check the PC before trusting GO.`);
     if (['winddown', 'flat', 'idle'].includes(ph.id)) wait(`${ph.label} (${ph.who}).`);
     else if (ph.id === 'asia') wait(`Before 02:00 ET: ${BOT_OF[a.key] || 'the bot'} takes no real entry yet.`);   // QA #7: each account's own bot
     if (soon) wait(`${soon.title} at ${soon.time} ET (within 30 min): spreads jump, stops slip.`);

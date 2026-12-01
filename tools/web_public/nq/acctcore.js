@@ -222,7 +222,11 @@ function pcRow(ids, lite) { return arr(isObj(lite) ? lite.accounts : null).find(
 
 /** daily loss used today: { used, of, frac, text, lvl } | null (the PC sends eval.dll + eval.dll_used; a soft day stop, never a fail) */
 export function dllOf(ids, lite, todayUsd) {
-  const r = pcRow(ids, lite), ev = r && isObj(r.eval) ? r.eval : null;
+  const r = pcRow(ids, lite);
+  // the fast status post has no accounts[] block: its glance bot (dll / dll_used) or board card carries the same numbers
+  const gb = arr(isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance.bots : null).find((b) => isObj(b) && ids.includes(String(b.id)) && num(b.dll) > 0);
+  const bc = isObj(lite) && isObj(lite.board) ? (ids.includes('lit') ? lite.board.lit : ids.includes('atlas') ? lite.board.atlas : null) : null;
+  const ev = r && isObj(r.eval) && num(r.eval.dll) > 0 ? r.eval : gb ? { dll: gb.dll, dll_used: gb.dll_used, today: gb.day } : isObj(bc) && num(bc.dll) > 0 ? { dll: bc.dll, dll_used: bc.dll_used, today: bc.today_pnl } : null;
   const of = num(ev && ev.dll);
   if (!of || of <= 0) return null;
   let used = num(ev.dll_used);
