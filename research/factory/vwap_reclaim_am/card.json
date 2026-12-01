@@ -1,0 +1,268 @@
+{
+ "name": "vwap_reclaim_am",
+ "spec": "tools/factory/specs/vwap_reclaim_am.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 250,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "n": 3,
+    "r": 1.5
+   },
+   {
+    "n": 3,
+    "r": 2.5
+   },
+   {
+    "n": 6,
+    "r": 1.5
+   },
+   {
+    "n": 6,
+    "r": 2.5
+   }
+  ],
+  "expect_trades_week": 2,
+  "other_symbols": [],
+  "name": "vwap_reclaim_am",
+  "hypothesis": "After NQ spends several 5m closes on the wrong side of the RTH VWAP in the first two hours, the first close back through VWAP is the market accepting the opening-drive side again; trade the reclaim with the stop 1 tick beyond the pullback extreme.",
+  "new_angle": "VWAP was only tested as 2-SD band fade/momentum and trend pullback (popular_classic, idea mill, vwap_fade). A time-boxed reclaim of the VWAP LINE itself after a sustained excursion was never tested."
+ },
+ "design_hash": "bc3880890561",
+ "run_at": "2026-11-30T20:52:26-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "n": 3,
+    "r": 1.5
+   },
+   "pick_net": 2878.35,
+   "pick_pf": 1.52,
+   "pick_trades": 62,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "n": 3,
+    "r": 2.5
+   },
+   "pick_net": 4896.85,
+   "pick_pf": 1.84,
+   "pick_trades": 62,
+   "lookahead": 0
+  },
+  {
+   "variant": 2,
+   "params": {
+    "n": 6,
+    "r": 1.5
+   },
+   "pick_net": 30.7,
+   "pick_pf": 1.01,
+   "pick_trades": 33,
+   "lookahead": 0
+  },
+  {
+   "variant": 3,
+   "params": {
+    "n": 6,
+    "r": 2.5
+   },
+   "pick_net": -247.05,
+   "pick_pf": 0.94,
+   "pick_trades": 33,
+   "lookahead": 0
+  }
+ ],
+ "picked": 1,
+ "params": {
+  "n": 3,
+  "r": 2.5
+ },
+ "counts": {
+  "signals": 1023,
+  "invalid": 0,
+  "too_wide": 128,
+  "no_fill": 0,
+  "busy": 0,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 62,
+   "per_week": 2.42,
+   "win_pct": 46.8,
+   "pf": 1.84,
+   "net": 4896.85,
+   "per_month": 803.39,
+   "max_dd": -1105.9,
+   "avg_trade": 78.98,
+   "sharpe": 2.84,
+   "targets": 19,
+   "stops": 30
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 57,
+   "per_week": 2.64,
+   "win_pct": 36.8,
+   "pf": 1.04,
+   "net": 299.05,
+   "per_month": 58.15,
+   "max_dd": -1653.8,
+   "avg_trade": 5.25,
+   "sharpe": 0.22,
+   "targets": 11,
+   "stops": 33
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 776,
+   "per_week": 3.57,
+   "win_pct": 36.5,
+   "pf": 1.04,
+   "net": 3957.85,
+   "per_month": 76.46,
+   "max_dd": -6288.85,
+   "avg_trade": 5.1,
+   "sharpe": 0.25,
+   "targets": 165,
+   "stops": 457
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 35.9,
+    "fail_pct": 0.0,
+    "open_pct": 64.1,
+    "median_sessions_to_pass": 51.0,
+    "cost_per_pass": 255.44
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 46.9,
+    "fail_pct": 21.1,
+    "open_pct": 32.0,
+    "median_sessions_to_pass": 25.5,
+    "cost_per_pass": 134.4
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 12.0,
+    "fail_pct": 55.6,
+    "open_pct": 32.4,
+    "median_sessions_to_pass": 16.0,
+    "cost_per_pass": 523.38
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 22.4,
+    "fail_pct": 62.2,
+    "open_pct": 15.5,
+    "median_sessions_to_pass": 73.0,
+    "cost_per_pass": 410.64
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 23.2,
+    "fail_pct": 74.7,
+    "open_pct": 2.1,
+    "median_sessions_to_pass": 22.0,
+    "cost_per_pass": 271.75
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.1297,
+  "n": 833,
+  "real": 4256.9,
+  "placebo_median": -3619.47
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": -0.003,
+    "corr_ATLAS": 0.003,
+    "corr_BLITZ": -0.005,
+    "corr_LIT_ATLAS": -0.0,
+    "sharpe_base": 5.75,
+    "sharpe_with": 6.33,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 25.98,
+    "adds": true
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": 0.142,
+    "corr_ATLAS": -0.04,
+    "corr_BLITZ": -0.038,
+    "corr_LIT_ATLAS": 0.082,
+    "sharpe_base": 5.42,
+    "sharpe_with": 4.53,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 7.6,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": -0.001,
+    "corr_ATLAS": 0.013,
+    "corr_BLITZ": 0.017,
+    "corr_LIT_ATLAS": 0.01,
+    "sharpe_base": 0.34,
+    "sharpe_with": 0.42,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 1.07,
+    "adds": true
+   }
+  },
+  "adds": false
+ },
+ "seconds": 1.0,
+ "verdict": "NO",
+ "why": [
+  "CHECK Jul-Nov fails (net $299, PF 1.04)",
+  "2021-25 fails (net $3,958, PF 1.04)",
+  "placebo p 0.7782 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 0.7782
+}

@@ -45,7 +45,7 @@ def signals(day_bars, context, params):
         return []
     m, h, l, c = day_bars["mod"], day_bars["h"], day_bars["l"], day_bars["c"]
     ix = np.flatnonzero((m >= 13 * 60 + 30) & (m < 15 * 60 + 45))
-    if len(ix) < 2 or m[ix[0]] != 13 * 60 + 30:
+    if len(ix) < 1 or m[ix[0]] != 13 * 60 + 30:
         return []
     i = ix[0]                                      # signal at the 13:30 bar close; stop = that bar's extreme
     if mtd > 0:

@@ -1,0 +1,270 @@
+{
+ "name": "sweep_thrust3",
+ "spec": "tools/factory/specs/sweep_thrust3.py",
+ "design": {
+  "symbol": "NQ",
+  "tf": "5m",
+  "risk_usd": 250,
+  "entry_slip_ticks": 1,
+  "flat_by": "15:55",
+  "variants": [
+   {
+    "k": 0.6,
+    "r": 2.0
+   },
+   {
+    "k": 0.6,
+    "r": 3.0
+   },
+   {
+    "k": 0.9,
+    "r": 2.0
+   },
+   {
+    "k": 0.9,
+    "r": 3.0
+   }
+  ],
+  "expect_trades_week": 3,
+  "other_symbols": [],
+  "name": "sweep_thrust3",
+  "hypothesis": "A 5m bar that takes out the prior 2-hour low (high) and is followed by three consecutive closes up (down) with a total thrust larger than normal shows displacement away from the swept liquidity; enter the thrust's close with the stop 1 tick beyond the sweep extreme.",
+  "new_angle": "LIT itself waits for a CISD and an FVG after the sweep; here the trigger is a bare 3-bar displacement (no CISD / FVG / inducement) measured against the median bar, a cheaper cousin never tested stand-alone (idea mill used 3-bar reversal, not thrust-after-sweep)."
+ },
+ "design_hash": "0280cae6c4d3",
+ "run_at": "2026-11-30T20:52:29-05:00",
+ "data": "data/NQ_5m.csv (2021-10-18 -> 2026-11-27, 1323 sessions)",
+ "costs": {
+  "comm_rt": 1.9,
+  "entry_slip_ticks": 1,
+  "stop_slip_ticks": 2,
+  "target_through_ticks": 1
+ },
+ "variants": [
+  {
+   "variant": 0,
+   "params": {
+    "k": 0.6,
+    "r": 2.0
+   },
+   "pick_net": -313.8,
+   "pick_pf": 0.92,
+   "pick_trades": 37,
+   "lookahead": 0
+  },
+  {
+   "variant": 1,
+   "params": {
+    "k": 0.6,
+    "r": 3.0
+   },
+   "pick_net": 379.2,
+   "pick_pf": 1.1,
+   "pick_trades": 37,
+   "lookahead": 0
+  },
+  {
+   "variant": 2,
+   "params": {
+    "k": 0.9,
+    "r": 2.0
+   },
+   "pick_net": -86.4,
+   "pick_pf": 0.87,
+   "pick_trades": 10,
+   "lookahead": 0
+  },
+  {
+   "variant": 3,
+   "params": {
+    "k": 0.9,
+    "r": 3.0
+   },
+   "pick_net": -86.4,
+   "pick_pf": 0.87,
+   "pick_trades": 10,
+   "lookahead": 0
+  }
+ ],
+ "picked": 1,
+ "params": {
+  "k": 0.6,
+  "r": 3.0
+ },
+ "counts": {
+  "signals": 699,
+  "invalid": 0,
+  "too_wide": 150,
+  "no_fill": 0,
+  "busy": 48,
+  "lookahead": 0
+ },
+ "lookahead_examples": [],
+ "splits": {
+  "PICK": {
+   "sessions": 128,
+   "first": "2026-01-02",
+   "last": "2026-06-30",
+   "trades": 37,
+   "per_week": 1.45,
+   "win_pct": 43.2,
+   "pf": 1.1,
+   "net": 379.2,
+   "per_month": 62.21,
+   "max_dd": -946.6,
+   "avg_trade": 10.25,
+   "sharpe": 0.33,
+   "targets": 4,
+   "stops": 17
+  },
+  "CHECK": {
+   "sessions": 108,
+   "first": "2026-07-01",
+   "last": "2026-11-27",
+   "trades": 27,
+   "per_week": 1.25,
+   "win_pct": 29.6,
+   "pf": 0.49,
+   "net": -1519.5,
+   "per_month": -295.46,
+   "max_dd": -1847.1,
+   "avg_trade": -56.28,
+   "sharpe": -2.44,
+   "targets": 1,
+   "stops": 16
+  },
+  "REF": {
+   "sessions": 1087,
+   "first": "2021-10-18",
+   "last": "2025-12-31",
+   "trades": 437,
+   "per_week": 2.01,
+   "win_pct": 40.0,
+   "pf": 0.95,
+   "net": -2423.2,
+   "per_month": -46.81,
+   "max_dd": -7708.1,
+   "avg_trade": -5.55,
+   "sharpe": -0.24,
+   "targets": 28,
+   "stops": 216
+  }
+ },
+ "evals": {
+  "PICK": {
+   "50K": {
+    "starts": 128,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 128,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   }
+  },
+  "CHECK": {
+   "50K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "open_pct": 100.0,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   },
+   "25K": {
+    "starts": 108,
+    "pass_pct": 0.0,
+    "fail_pct": 36.1,
+    "open_pct": 63.9,
+    "median_sessions_to_pass": null,
+    "cost_per_pass": null
+   }
+  },
+  "REF": {
+   "50K": {
+    "starts": 1087,
+    "pass_pct": 5.2,
+    "fail_pct": 73.8,
+    "open_pct": 21.1,
+    "median_sessions_to_pass": 246.5,
+    "cost_per_pass": 1781.9
+   },
+   "25K": {
+    "starts": 1087,
+    "pass_pct": 18.7,
+    "fail_pct": 77.6,
+    "open_pct": 3.7,
+    "median_sessions_to_pass": 54.0,
+    "cost_per_pass": 337.34
+   }
+  }
+ },
+ "placebo": {
+  "p": 0.4311,
+  "n": 464,
+  "real": -3942.7,
+  "placebo_median": -4578.45
+ },
+ "portfolio": {
+  "available": true,
+  "books_through": "2026-10-16",
+  "risk_usd_books": 250.0,
+  "splits": {
+   "PICK": {
+    "sessions": 128,
+    "corr_LIT": 0.009,
+    "corr_ATLAS": 0.11,
+    "corr_BLITZ": -0.167,
+    "corr_LIT_ATLAS": 0.081,
+    "sharpe_base": 5.75,
+    "sharpe_with": 5.62,
+    "net_over_dd_base": 25.52,
+    "net_over_dd_with": 16.2,
+    "adds": false
+   },
+   "CHECK": {
+    "sessions": 78,
+    "corr_LIT": 0.095,
+    "corr_ATLAS": -0.161,
+    "corr_BLITZ": -0.072,
+    "corr_LIT_ATLAS": -0.033,
+    "sharpe_base": 5.42,
+    "sharpe_with": 4.69,
+    "net_over_dd_base": 11.29,
+    "net_over_dd_with": 6.69,
+    "adds": false
+   },
+   "REF": {
+    "sessions": 1077,
+    "corr_LIT": -0.052,
+    "corr_ATLAS": -0.036,
+    "corr_BLITZ": 0.036,
+    "corr_LIT_ATLAS": -0.053,
+    "sharpe_base": 0.34,
+    "sharpe_with": 0.27,
+    "net_over_dd_base": 0.64,
+    "net_over_dd_with": 0.45,
+    "adds": false
+   }
+  },
+  "adds": false
+ },
+ "seconds": 1.1,
+ "verdict": "NO",
+ "why": [
+  "PICK Jan-Jun not good enough (net $379, PF 1.1)",
+  "CHECK Jul-Nov fails (net $-1,520, PF 0.49)",
+  "2021-25 fails (net $-2,423, PF 0.95)",
+  "1.25 trades/week on CHECK (want 1.5-5, owner 2-4)",
+  "placebo p 1.0 (Holm) not < 0.05",
+  "does not add to LIT+ATLAS (Sharpe / net-over-DD not better on the hold-outs)"
+ ],
+ "holm_p": 1.0
+}
