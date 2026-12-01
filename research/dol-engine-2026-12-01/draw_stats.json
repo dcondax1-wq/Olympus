@@ -1,0 +1,312 @@
+{
+ "rows": 815060,
+ "oos_rows": 771227,
+ "first_model": "2022-02",
+ "auc": 0.8307,
+ "brier": 0.1196,
+ "brier_base": 0.1623,
+ "base_rate": 0.2039,
+ "calibration": [
+  {
+   "p_lo": 0.002,
+   "p_hi": 0.031,
+   "pred": 0.02,
+   "hit": 0.006,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.031,
+   "p_hi": 0.048,
+   "pred": 0.04,
+   "hit": 0.026,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.048,
+   "p_hi": 0.067,
+   "pred": 0.058,
+   "hit": 0.051,
+   "n": 77122
+  },
+  {
+   "p_lo": 0.067,
+   "p_hi": 0.09,
+   "pred": 0.078,
+   "hit": 0.078,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.09,
+   "p_hi": 0.121,
+   "pred": 0.105,
+   "hit": 0.109,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.121,
+   "p_hi": 0.165,
+   "pred": 0.141,
+   "hit": 0.15,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.165,
+   "p_hi": 0.23,
+   "pred": 0.195,
+   "hit": 0.211,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.23,
+   "p_hi": 0.336,
+   "pred": 0.278,
+   "hit": 0.296,
+   "n": 77122
+  },
+  {
+   "p_lo": 0.336,
+   "p_hi": 0.527,
+   "pred": 0.42,
+   "hit": 0.427,
+   "n": 77123
+  },
+  {
+   "p_lo": 0.527,
+   "p_hi": 0.996,
+   "pred": 0.72,
+   "hit": 0.685,
+   "n": 77123
+  }
+ ],
+ "by_pool_type": [
+  {
+   "type": "EQ",
+   "hit_rate": 0.225,
+   "pred": 0.234,
+   "avg_R": 3.38,
+   "n": 74771
+  },
+  {
+   "type": "FVG1H",
+   "hit_rate": 0.195,
+   "pred": 0.193,
+   "avg_R": 3.92,
+   "n": 57505
+  },
+  {
+   "type": "FVG4H",
+   "hit_rate": 0.128,
+   "pred": 0.125,
+   "avg_R": 4.86,
+   "n": 18249
+  },
+  {
+   "type": "OR",
+   "hit_rate": 0.252,
+   "pred": 0.264,
+   "avg_R": 2.49,
+   "n": 11508
+  },
+  {
+   "type": "PD",
+   "hit_rate": 0.151,
+   "pred": 0.155,
+   "avg_R": 4.59,
+   "n": 32277
+  },
+  {
+   "type": "PW",
+   "hit_rate": 0.063,
+   "pred": 0.058,
+   "avg_R": 5.73,
+   "n": 15016
+  },
+  {
+   "type": "RND",
+   "hit_rate": 0.224,
+   "pred": 0.225,
+   "avg_R": 3.66,
+   "n": 429708
+  },
+  {
+   "type": "SESS",
+   "hit_rate": 0.244,
+   "pred": 0.243,
+   "avg_R": 3.46,
+   "n": 48110
+  },
+  {
+   "type": "SW",
+   "hit_rate": 0.122,
+   "pred": 0.125,
+   "avg_R": 4.87,
+   "n": 84083
+  }
+ ],
+ "by_clear": [
+  {
+   "type": "blocked",
+   "hit_rate": 0.136,
+   "pred": 0.138,
+   "avg_R": 4.52,
+   "n": 580733
+  },
+  {
+   "type": "clear",
+   "hit_rate": 0.411,
+   "pred": 0.412,
+   "avg_R": 1.84,
+   "n": 190494
+  }
+ ],
+ "by_tier": [
+  {
+   "type": "tier 1",
+   "hit_rate": 0.186,
+   "pred": 0.191,
+   "avg_R": 3.99,
+   "n": 122064
+  },
+  {
+   "type": "tier 2",
+   "hit_rate": 0.175,
+   "pred": 0.176,
+   "avg_R": 4.18,
+   "n": 219455
+  },
+  {
+   "type": "tier 3",
+   "hit_rate": 0.224,
+   "pred": 0.225,
+   "avg_R": 3.66,
+   "n": 429708
+  }
+ ],
+ "by_pool_type_within_3R": [
+  {
+   "type": "EQ",
+   "hit_rate": 0.347,
+   "pred": 0.363,
+   "avg_R": 1.5,
+   "n": 40539,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "FVG1H",
+   "hit_rate": 0.332,
+   "pred": 0.334,
+   "avg_R": 1.59,
+   "n": 25787,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "FVG4H",
+   "hit_rate": 0.285,
+   "pred": 0.28,
+   "avg_R": 1.78,
+   "n": 5380,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "OR",
+   "hit_rate": 0.341,
+   "pred": 0.351,
+   "avg_R": 1.33,
+   "n": 7990,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "PD",
+   "hit_rate": 0.282,
+   "pred": 0.292,
+   "avg_R": 1.86,
+   "n": 10429,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "PW",
+   "hit_rate": 0.199,
+   "pred": 0.172,
+   "avg_R": 1.94,
+   "n": 2541,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "RND",
+   "hit_rate": 0.37,
+   "pred": 0.376,
+   "avg_R": 1.44,
+   "n": 208271,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "SESS",
+   "hit_rate": 0.363,
+   "pred": 0.367,
+   "avg_R": 1.63,
+   "n": 25458,
+   "scope": "dist <= 3R"
+  },
+  {
+   "type": "SW",
+   "hit_rate": 0.259,
+   "pred": 0.269,
+   "avg_R": 1.79,
+   "n": 25237,
+   "scope": "dist <= 3R"
+  }
+ ],
+ "latest_model": {
+  "features": [
+   "log_dist_r",
+   "log_dist_r2",
+   "log_dist_atr",
+   "tier1",
+   "tier2",
+   "g_EQ",
+   "g_PD",
+   "g_PW",
+   "g_SESS",
+   "g_OR",
+   "g_FVG1H",
+   "g_FVG4H",
+   "g_SW",
+   "log1p_age_h",
+   "log1p_touches",
+   "clear",
+   "log1p_obstacles",
+   "htf_align",
+   "disp",
+   "tod_lon",
+   "tod_am",
+   "tod_pm",
+   "log_min_left"
+  ],
+  "coef_std": [
+   -0.78,
+   -0.053,
+   -0.495,
+   -0.002,
+   -0.01,
+   0.001,
+   0.021,
+   -0.038,
+   -0.008,
+   0.0,
+   -0.003,
+   -0.006,
+   -0.002,
+   -0.008,
+   0.0,
+   -0.103,
+   -0.222,
+   -0.05,
+   0.013,
+   0.13,
+   -0.066,
+   -0.082,
+   0.42
+  ],
+  "n": 800209
+ }
+}
