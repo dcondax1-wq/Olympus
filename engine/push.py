@@ -617,9 +617,10 @@ def _net_error(e) -> bool:
     return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError, OSError)) and not isinstance(e, urllib.error.HTTPError)
 
 
-def _fail_note(path: str | None, sid: str, why: str | None, now: float) -> bool:
+def _fail_note(path: str | None, sid: str, why: str | None, now: float, can_die: bool = True) -> bool:
     """Count one network failure (why) or a success (why None) of a subscription; True = it is dead now (DEAD_N in a row over
-    >= DEAD_SPAN_S). path None = no memory (the cloud monitor, tests that do not ask). Never raises."""
+    >= DEAD_SPAN_S, and can_die: the PC's own network was proven up in the same send). path None = no memory (the cloud monitor,
+    tests that do not ask). Never raises."""
     if not path:
         return False
     try:
@@ -634,7 +635,7 @@ def _fail_note(path: str | None, sid: str, why: str | None, now: float) -> bool:
             else:
                 row = row or {"n": 0, "first": int(now)}
                 row.update(n=int(row.get("n") or 0) + 1, last=int(now), why=str(why)[:40])
-                dead = row["n"] >= DEAD_N and now - float(row.get("first") or now) >= DEAD_SPAN_S
+                dead = bool(can_die) and row["n"] >= DEAD_N and now - float(row.get("first") or now) >= DEAD_SPAN_S
                 if dead:
                     f.pop(sid, None)
                 else:
@@ -659,6 +660,7 @@ def send(payload: dict, cfg=None, sender=None, fail_path: str | None = None, now
     send_one = sender or _sender()
     data = wire(payload)
     out = {"sent": 0, "devices": len(c["subs"]), "gone": [], "errors": []}
+    net_fail, answered = [], False
     for sub in c["subs"]:
         sid = endpoint_id(sub["endpoint"])
         code, err = None, None
@@ -678,10 +680,10 @@ def send(payload: dict, cfg=None, sender=None, fail_path: str | None = None, now
         t = time.time() if now is None else float(now)
         if err is not None:
             out["errors"].append(f"{sid}: {_why(err)}")
-            if _net_error(err) and _fail_note(fail_path, sid, _why(err), t):
-                out["gone"].append(sid)
-                out.setdefault("dead", []).append(sid)
+            if _net_error(err):
+                net_fail.append((sid, _why(err), t))
             continue
+        answered = True
         if 200 <= code < 300:
             out["sent"] += 1
             _fail_note(fail_path, sid, None, t)
@@ -690,6 +692,13 @@ def send(payload: dict, cfg=None, sender=None, fail_path: str | None = None, now
             _fail_note(fail_path, sid, None, t)
         else:
             out["errors"].append(f"{sid}: HTTP {code}")
+    # red team (day-autotruth-rt): a PC whose own internet is down gets a network error for EVERY phone; 6 h of that must never
+    # drop good subscriptions. A network-only failure counts toward "dead" only when another phone got an HTTP answer in this
+    # same send (the PC's network proven up); otherwise it is counted but never dropped.
+    for sid, why, t in net_fail:
+        if _fail_note(fail_path, sid, why, t, can_die=answered):
+            out["gone"].append(sid)
+            out.setdefault("dead", []).append(sid)
     return out
 
 

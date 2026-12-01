@@ -9,8 +9,8 @@ roll (engine/broker_balance). Now the PC's status post (tools/pc_report.full) la
              engine/broker_balance.funded_adjust; the card keeps the book's start-based form, the pages' mffu_view shows it from $0)
   profit     balance - start (funded: the profit from $0)
   today_pnl  NinjaTrader's realized today (its RealizedProfitLoss)
-  room       NinjaTrader's equity (cash + unrealized) - the card's floor (the same EOD trailing floor: it only moves at the day
-             close, and engine/broker_balance already anchors it to the real close); never below 0; room_frac, to_target follow
+  room       NinjaTrader's cash - the card's floor (closed balance, like the book: risk_alarm / the phone add the open $ themselves;
+             the same EOD trailing floor, anchored to the real close by engine/broker_balance); never below 0; room_frac, to_target follow
   src        "nt" (NinjaTrader's numbers) | "bot" (no fresh / sane NinjaTrader row for this account: the bot's book, as before)
 
 Sizing is NOT touched: this only rewrites the public post's copy of the numbers. Read only, never raises.
@@ -90,7 +90,8 @@ def money(row: dict | None, start: float, mll: float, target: float, floor=None,
     if fl is not None:
         if fl < start * 0.5:                         # a zero-based floor (funded) next to a start-based balance
             fl += start
-        out["room"] = round(max(0.0, cash + u - fl), 2)
+        out["room"] = round(max(0.0, cash - fl), 2)       # red team: the book's room is closed balance - floor (risk_alarm and
+                                                          # the phone add the open $ themselves): never the open $ twice
     tb = _f(target_balance)
     if tb is not None:
         out["to_target"] = round(max(0.0, tb - cash), 2)

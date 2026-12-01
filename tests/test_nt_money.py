@@ -2,7 +2,7 @@
 The 12-01 case: the board said ATLAS funded profit $319.58 while MFFU / NinjaTrader showed ~$880 (yesterday's close ~$580 + today's
 hand close +$333) and the 50K $50,401 while NinjaTrader's realized today was +$662.
 
-  a. money(): balance = cash, profit from the start, today = realized, room = equity - the card's floor, to_target; MFFU zero-based
+  a. money(): balance = cash, profit from the start, today = realized, room = cash - the card's floor (closed, like the book), to_target; MFFU zero-based
      funded cash read as start + cash; stale / insane / Sim rows never laid over
   b. overlay(): board.lit / board.atlas + the accounts block get NinjaTrader's numbers + src "nt"; a stale row = the bot's book +
      src "bot"; a zero-based book card stays zero-based; the cloud paper twin is never touched; matched by last 4 digits too
@@ -58,7 +58,8 @@ def money_case():
     check("a. MFFU funded zero-based cash $880 = $25,880, profit $880 (red team: never -$24,120)", m and m["balance"] == 25880.0
           and m["profit"] == 880.0 and m["today_pnl"] == 333.0 and m["room"] == 1780.0, m)
     m = M.money(row(25880.0, 333.0, unreal=-200.0), 25000, 1000, 1500, floor=100.0)
-    check("a. a zero-based floor ($100 = $25,100) next to a start-based balance; room counts the open $", m and m["room"] == 580.0, m)
+    check("a. a zero-based floor ($100 = $25,100) next to a start-based balance; room = cash - floor, the open $ NOT in it "
+          "(red team: the book's room is closed; risk_alarm / the phone add the open $ themselves)", m and m["room"] == 780.0, m)
     check("a. stale row = None", M.money(row(51062.4, age=900), 50000, 2000, 3000) is None)
     check("a. a Sim at $100,000 / another plan's cash = None", M.money(row(100000.0), 50000, 2000, 3000) is None
           and M.money(row(51000.0), 25000, 1000, 1500) is None)
