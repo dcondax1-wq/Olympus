@@ -583,8 +583,11 @@ class RapidAtlas(AB.AccountB):
         F = self.spec["funded"]
         if not F.get("start"):
             return None
-        st = MA.sizing_state("funded", [(d, t, p) for d, t, p, *_ in self.all_closes()], today, F["start"], self.rules,
-                             prior=float(F.get("prior") or 0.0), payouts=dict(F.get("payouts") or {}))
+        cl, prior, info = self._funded_anchored([(d, t, p) for d, t, p, *_ in self.all_closes()], today)   # NinjaTrader's real cash
+        st = MA.sizing_state("funded", cl, today, F["start"], self.rules,
+                             prior=prior, payouts=dict(F.get("payouts") or {}))
+        if info:
+            st["anchor"] = info
         if F.get("payouts"):                          # after the first payout the floor sits at start + $100 (as account B)
             lock = float(self.rules["lock"])
             if float(st["floor"]) < lock:
@@ -608,8 +611,19 @@ class RapidAtlas(AB.AccountB):
     def broker_tick(self, now):
         return None                       # the LIT lane reads the account's real balance (one account, one check)
 
+    def _funded_raw_days(self, today=None) -> dict:
+        """One account, both lanes: the funded book's days are every close on it (the real cash holds them all)."""
+        F = self.spec.get("funded") or {}
+        out = {}
+        for d, _, p, *_ in self.all_closes():
+            if F.get("start") and str(d) >= str(F["start"]) and (today is None or str(d) <= today):
+                out[str(d)] = round(out.get(str(d), 0.0) + float(p), 2)
+        return out
+
     def days(self, today=None) -> dict:
-        start = (self.spec.get("funded") or {}).get("start") if self.funded() else self.spec.get("eval_start")
+        if self.funded():
+            return self.funded_days(today)            # anchored to NinjaTrader's real day-close cash (AccountB.funded_days)
+        start = self.spec.get("eval_start")
         out = {}
         for d, _, p, *_ in self.all_closes():
             if start and str(d) >= str(start) and (today is None or str(d) <= today):

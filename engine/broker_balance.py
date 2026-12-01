@@ -41,6 +41,7 @@ FILE = "accounts.csv"
 STATE_FILE = "broker_balance.json"       # gitignored (data/): {"v", "accounts": {name: {"eval_start", "last", "anchor", ...}}}
 MAX_AGE_S = 180                          # a row older than 3 minutes is stale
 DRIFT_USD = 50.0                         # real vs ledger difference that pushes "Balance differs"
+HIST_KEEP = 400                          # day-close real balances kept per account (funded_adjust)
 DRIFT_HOLD_S = 300                       # ... when it lasts this long (a fill and the bot's ledger line arrive minutes apart)
 SIM = re.compile(r"^(Sim|Playback|Backtest)\d*$", re.I)
 R50K = {"start": 50000.0, "target": 3000.0, "mll": 2000.0, "lock": 100.0}
@@ -224,7 +225,10 @@ class Broker:
         acc = self.state.setdefault("accounts", {})
         rec = acc.get(name)
         if not isinstance(rec, dict) or rec.get("eval_start") != (eval_start or None):
+            h = rec.get("hist") if isinstance(rec, dict) and isinstance(rec.get("hist"), dict) else None
             rec = acc[name] = {"eval_start": eval_start or None}      # a new eval on this Name: start over
+            if h:
+                rec["hist"] = h                # real day-close cash by date: still true (readers filter by their start)
         return rec
 
     def anchor(self, name: str | None, eval_start: str | None) -> dict | None:
@@ -264,6 +268,9 @@ class Broker:
                 fl = next_floor(prev, float(last["cash"]), rules)
                 made = rec["anchor"] = {"as_of": last["day"], "balance": round(float(last["cash"]), 2), "floor": fl,
                                         "src": "ninjatrader", "set_t": now}
+                h = rec.get("hist") if isinstance(rec.get("hist"), dict) else {}
+                h[last["day"]] = round(float(last["cash"]), 2)        # every day-close real balance (funded books, below)
+                rec["hist"] = {d: h[d] for d in sorted(h)[-HIST_KEEP:]}
             last["done"] = True
         if r is not None:
             d = _trading_day(int(r["t"]))
@@ -273,6 +280,22 @@ class Broker:
         if made is not None or r is not None:
             self._save()
         return made
+
+    def hist(self, name: str | None, start: str | None) -> dict:
+        """{day: real day-close cash} of this account from `start` on (every anchor observe() made; any start key: a
+        funded book and the LIT lane of the same NinjaTrader account read one record). {} when there is none."""
+        if not name:
+            return {}
+        rec = (self.state.get("accounts") or {}).get(str(name).strip())
+        h = rec.get("hist") if isinstance(rec, dict) else None
+        if not isinstance(h, dict):
+            return {}
+        out = {}
+        for d, v in h.items():
+            v = _f(v)
+            if v is not None and v > 0 and (not start or str(d) >= str(start)):
+                out[str(d)] = round(v, 2)
+        return out
 
     def drift(self, name: str | None, ledger_balance, rules: dict | None = None, now=None) -> dict | None:
         """{"real", "ledger", "diff"} once a day when real cash and the closed-ledger balance differ by > $50 for 5+
@@ -312,6 +335,61 @@ class Broker:
                          "floor": floor, "real_room": rr, "ledger_room": round(float(st["room"]), 2), "room": room,
                          "age_s": int(r.get("age_s") or 0)}
         return out
+
+
+def funded_adjust(hist: dict | None, days: dict | None, payouts: dict | None = None, prior: float = 0.0,
+                  start_bal: float = 25000.0, today: str | None = None, pay_lag: int = 5) -> tuple:
+    """A FUNDED book anchored to NinjaTrader's real day-close cash (2026-12-01, owner hand-closed ATLAS funded at +$180
+    while the bot booked the model's stop -$82: the book read +$319, NinjaTrader +$580).
+    hist = {day: real cash at that day's close} (Broker.hist), days = the bot's closed P&L per day, payouts = {day: $} (they
+    lower the balance at that day's end), prior = $ before the bot (funded balance at the start - start_bal).
+    -> (prior_add, {day: correction $}): added to the book, the book's balance at each anchored day's close = the real cash.
+    Where a correction goes:
+      - the FIRST anchored day: prior_add (drift from earlier days, unknown which: never a fake traded / best day; the floor
+        then trails from the real balance a little early = a few $ lower room, never more);
+      - a day within `pay_lag` calendar days of a recorded payout (MFFU pays 6-12 business hours later: NinjaTrader's cash
+        drops a day or two after the bot's book): prior_add (no fake +$1,000 / -$1,000 cycle day);
+      - else that day itself (a hand close / commission difference is that day's real P&L: best day and the floor follow).
+    Only anchors before `today` count. No hist -> (0.0, {}) = the book unchanged. Pure."""
+    import datetime as _d
+    hist = {str(d): float(v) for d, v in (hist or {}).items() if _f(v) is not None and (today is None or str(d) < str(today))}
+    if not hist:
+        return 0.0, {}
+    # red team (anchor): MFFU shows a sim funded account's PROFIT as its balance (ATLAS funded "$401", not $25,401; CLAUDE.md /
+    # docs/ACCOUNT_RULES.md). A funded 25K can never really sit below half its start (the MLL ends it ~$1,000 under), so a
+    # day-close cash that low is the zero-based form: read it as start + cash, never as a -$25,000 "correction" that would mark
+    # the account lost and stop ATLAS funded
+    hist = {d: (v + float(start_bal) if v < float(start_bal) * 0.5 else v) for d, v in hist.items()}
+    bk = {str(d): float(v) for d, v in (days or {}).items() if str(d) != "0000-00-00"}
+    pay = {str(d): float(v) for d, v in (payouts or {}).items() if _f(v)}
+
+    def near_pay(d):
+        try:
+            x = _d.date.fromisoformat(d)
+        except ValueError:
+            return False
+        return any(0 <= (x - _d.date.fromisoformat(p)).days <= int(pay_lag) for p in pay if len(p) >= 10)
+    prior_add, corr = 0.0, {}
+    for i, d in enumerate(sorted(hist)):
+        book = (float(prior or 0.0) + prior_add + sum(v for k, v in bk.items() if k <= d) + sum(corr.values())
+                - sum(v for k, v in pay.items() if k <= d))
+        c = round(hist[d] - float(start_bal) - book, 2)
+        if abs(c) < 0.005:
+            continue
+        if i == 0 or near_pay(d):
+            prior_add = round(prior_add + c, 2)
+        else:
+            corr[d] = round(corr.get(d, 0.0) + c, 2)
+    return prior_add, corr
+
+
+def hist_from_file(name: str | None, start: str | None, state_dir: str) -> dict:
+    """Broker.hist without a running bot (data/broker_balance.json next to the bot's state file). Never raises."""
+    try:
+        b = Broker(os.path.join(state_dir, "__none__.csv"), os.path.join(state_dir, STATE_FILE))
+        return b.hist(name, start)
+    except Exception:
+        return {}
 
 
 _REG: dict = {}
