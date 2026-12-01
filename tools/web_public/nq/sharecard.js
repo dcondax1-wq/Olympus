@@ -38,7 +38,10 @@ export function cardModel(src) {
   const st = S.streak && num(S.streak.n) ? S.streak : null;
   return {
     day: S.day || '', date: niceDate(S.day || ''), total, green: total > 0, flat: Math.abs(total) < 0.5,   /* day-appqa: $0 is not a red day */ source: S.source === 'backtest' ? 'backtest' : 'live',
-    accounts, trades, n: trades.length, wins, losses, emoji: trades.map((t) => (Math.round(t.usd) > 0 ? '✅' : Math.round(t.usd) < 0 ? '❌' : '➖')).join(''),
+    accounts, trades, ...(S.nt && !trades.length && accounts.length   // 12-01: NinjaTrader's per-account $ (hand closes): count green / red accounts
+      ? { n: accounts.length, unit: 'account', wins: accounts.filter((a) => Math.round(a.usd) > 0).length, losses: accounts.filter((a) => Math.round(a.usd) < 0).length,
+          emoji: accounts.map((a) => (Math.round(a.usd) > 0 ? '✅' : Math.round(a.usd) < 0 ? '❌' : '➖')).join('') }
+      : { n: trades.length, unit: 'trade', wins, losses, emoji: trades.map((t) => (Math.round(t.usd) > 0 ? '✅' : Math.round(t.usd) < 0 ? '❌' : '➖')).join('') }),
     r: rs.length ? rs.reduce((s, x) => s + x, 0) : null,
     streak: st ? `${st.n} ${st.kind === 'W' ? 'win' : 'loss'}${st.n === 1 ? '' : st.kind === 'W' ? 's' : 'es'} in a row` : null,
     week: num(S.week), bars: Array.isArray(S.bars) ? S.bars.filter((b) => Array.isArray(b) && b.length >= 5 && b.every((x) => num(x) !== null)) : [],
@@ -57,7 +60,7 @@ export function textOf(M, opts) {
     out.push(o.hideUsd ? (a.usd > 0 ? 'green' : 'red') : usd(a.usd));
     if (!o.hideBalances && !o.hideUsd && a.balance !== null) out.push(`balance ${usd(a.balance, false)}`);
   }
-  out.push(`${M.n} trade${M.n === 1 ? '' : 's'}`, M.emoji || '—');
+  out.push(`${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, M.emoji || '—');
   if (M.r !== null && !o.hideUsd) out.push(rr(M.r));
   if (M.streak) out.push(M.streak);
   if (M.week !== null) out.push(o.hideUsd ? (M.week > 0 ? 'week green' : 'week red') : `week ${usd(M.week)}`);
@@ -126,7 +129,7 @@ export function draw(canvas, M, opts) {
     y += nAcc * rowH + 28 + 30;
   }
   // stats row
-  const stats = [[`${M.n}`, `trade${M.n === 1 ? '' : 's'}`], [M.emoji || '—', `${M.wins} won · ${M.losses} lost`]];
+  const stats = [[`${M.n}`, `${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`], [M.emoji || '—', M.unit === 'account' ? `${M.wins} green · ${M.losses} red` : `${M.wins} won · ${M.losses} lost`]];
   if (M.r !== null && !o.hideUsd) stats.push([rr(M.r), 'R multiple']);
   if (M.week !== null) stats.push([o.hideUsd ? (M.week > 0 ? '▲' : '▼') : usd(M.week), 'this week']);
   const sw = (W - 2 * pad - (stats.length - 1) * 18) / stats.length;

@@ -6,7 +6,7 @@ import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=4';
 import * as B from './nqbars.js?v=b2';
 import * as L from './livecore.js?v=3';
-import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=1';
+import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -62,6 +62,17 @@ export async function todaySource() {
   const acc = M.accounts.map((a) => ({ name: a.name, usd: typeof a.today === 'number' ? a.today : closed.filter((x) => x.name === a.name).reduce((s, x) => s + x.usd, 0),
     balance: typeof a.balance === 'number' ? a.balance : null }));
   const week = M.accounts.reduce((s, a) => s + (typeof a.week === 'number' ? a.week : 0), 0);
+  // 12-01 (owner: "a sick image showing PNL"): NinjaTrader's own realized $ today wins when its row is fresh (hand closes the bot did not
+  // book, a bot record that differs). Same rule as the home hero (nqdesk.ntTruth); the bot's view stays when NinjaTrader is unknown / stale.
+  const rt = Number((lite.reporter && lite.reporter.t) || lite.t) || null;
+  const ntAcc = cards.map((c) => { const x = c && c.ntRow ? D.ntTruth(c.ntRow, {}, rt) : null;
+    return x && x.fresh && typeof x.todayUsd === 'number' ? { name: c.name, usd: x.todayUsd, balance: (acc.find((a) => a.name === c.name) || {}).balance ?? null } : null; })
+    .filter(Boolean);
+  const ntTotal = ntAcc.length ? ntAcc.reduce((s, a) => s + a.usd, 0) : null;
+  if (ntTotal !== null && (Math.abs(ntTotal) >= 0.5 || !closed.length)) {
+    return { day: M.day, total: ntTotal, accounts: ntAcc, source: 'live', nt: true, trades: closed.map((x) => ({ name: x.name, side: x.side, usd: x.usd, r: x.r, t: x.t, xt: x.xt, entry: x.entry, exit: x.exit })),
+      streak: null, week: week || null, bars: s0 ? u.filter((r) => r[0] >= s0 && r[0] <= t) : u, postT: +lite.t || null, openN: 0 };
+  }
   return { day: M.day, total: closed.length ? M.todayUsd : acc.reduce((s, a) => s + (a.usd || 0), 0), accounts: acc, source: 'live',
     trades: closed.map((x) => ({ name: x.name, side: x.side, usd: x.usd, r: x.r, t: x.t, xt: x.xt, entry: x.entry, exit: x.exit })),
     streak: M.streak && M.streak.kind ? { kind: M.streak.kind, n: M.streak.n } : null, week: week || null,
@@ -92,7 +103,7 @@ function render() {
   draw(cv, S.M, S.opts);
   cv.dataset.w = String(cv.width); cv.dataset.h = String(cv.height);
   cv.setAttribute('aria-label', textOf(S.M, S.opts).join(' · '));
-  $('sum').textContent = S.M.source === 'backtest' ? `Backtest twin of ${S.M.date}: not a live result.` : `${S.M.date}: ${S.M.n} trade${S.M.n === 1 ? '' : 's'}.`;
+  $('sum').textContent = S.M.source === 'backtest' ? `Backtest twin of ${S.M.date}: not a live result.` : S.src && S.src.nt ? `${S.M.date}: from NinjaTrader's own numbers.` : `${S.M.date}: ${S.M.n} trade${S.M.n === 1 ? '' : 's'}.`;
   const rn = $('redNote');   // day-appqa: a $0 day is not red; open trades count once they close
   rn.hidden = S.M.green;
   rn.textContent = S.M.flat ? `No closed trade ${S.M.source === 'backtest' ? 'that day' : 'yet today'}${S.src && S.src.openN ? `: ${S.src.openN} trade${S.src.openN === 1 ? ' is' : 's are'} still open and count once closed` : ''}. The card shows closed trades only.` : 'A red day: there is no automatic button for it, but you can still make the card.';
