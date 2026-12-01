@@ -3,20 +3,20 @@
 // the canvas and the billboards' canvases; city.js drives it.
 import * as THREE from '../jarvis/three.module.min.js';
 import { COLORS } from './util.js';
-import * as SH from './shaders.js?v=dcgfx16';
-import { Skyline, pick } from './skyline.js?v=dcgfx20';
-import { Rays, SunRays, FogLayers, Rain, Traffic, Beam, Billboards } from './fx.js?v=dcgfx20';
+import * as SH from './shaders.js?v=dcgfx17';
+import { Skyline, pick } from './skyline.js?v=dcgfx21';
+import { Rays, SunRays, FogLayers, Rain, Traffic, Beam, Billboards } from './fx.js?v=dcgfx21';
 import { createRenderer } from '../olympus/render.js';          // the OLYMPUS render core: ACES, MSAA, bloom, the film finish, tiers
 import { Landmarks } from './landmarks.js';
 import { Outskirts } from './outskirts.js?v=dcgfx6';
 import { SatelliteTowns } from './towns.js?v=dcgfx6';
 import { Streams } from './streams.js?v=dcgfx4';
 import { routes } from './routes.js';
-import { Cars, Flyers, Airships, Monorail } from './vehicles.js?v=dcgfx20';
-import { River, Ships } from './water.js?v=dcgfx20';
-import { Signs } from './signs.js?v=dcgfx20';
-import { Fireworks } from './fireworks.js?v=dcgfx19';
-import { KitFx } from './kitfx.js?v=dcgfx19';
+import { Cars, Flyers, Airships, Monorail } from './vehicles.js?v=dcgfx21';
+import { River, Ships } from './water.js?v=dcgfx21';
+import { Signs } from './signs.js?v=dcgfx21';
+import { Fireworks } from './fireworks.js?v=dcgfx20';
+import { KitFx } from './kitfx.js?v=dcgfx20';
 import { PROFILES, phoneHint, profileOf } from './caps.js?v=dcgfx3';
 import { Link } from './links.js';
 import { NEON } from './look-mode.js';   // the two looks of the Data City (look-mode.js): neon night (default) or AGORA marble
