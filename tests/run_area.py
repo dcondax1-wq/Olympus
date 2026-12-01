@@ -143,6 +143,7 @@ AREAS["nq"].append("nq_brief")   # night-nq-main 2026-11-27: BRIEF ME (nq/briefc
 AREAS["nq"].append("nq_december")   # night-nq-main 2026-11-27: the December card (nq/decore.js, december.js; nq/december.json from tools/december_plan.py)
 AREAS["nq"].append("nq_tour")   # night-nq-main 2026-11-27: the first-visit tour (nq/tour.js)
 AREAS["nq"].append("nq_qa2")   # night-nq-main 2026-11-27: QA second sweep (dock row, London now, half-day sentence, replay fold, pillar Ready)
+AREAS["nq"].append("nq_appqa2")   # day-appqa2 2026-12-01: the fast post (no accounts[]) -> Rapid / 25K #2 numbers, trading day, journal dedupe, chart fills
 AREAS["nq"].append("nq_ports")   # day-nqports 2026-11-27: market ports (tools/nq_ports.py -> nq/ports.json; nq/portscore.js, ports.js)
 AREAS["nq"].append("nq_story")   # day-nqports 2026-11-27: TODAY'S STORY (nq/storycore.js, story.js, story.html + the hero line)
 AREAS["nq"].append("atlas2")              # day-atlas2 2026-11-26: ATLAS v2 at real fills (research/atlas2/atlas2.py: switch, fixed scoring, gate)

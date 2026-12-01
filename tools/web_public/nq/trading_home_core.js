@@ -45,6 +45,20 @@
         badge: at.badge, enabled: at.enabled, locked: at.locked, synthetic: true, conn: { running: bd.running },
         eval: { balance: at.balance, floor: at.floor, room: at.room, to_target: funded ? undefined : at.to_target, today: at.today_pnl, status: at.status } });
     }
+    // the fast status post has no accounts[]: its board.lit and the glance bots (Rapid, 25K #2) stand in, so "armed" counts all four, not just ATLAS
+    if (!rows.some((a) => !a.synthetic) && isObj(lite)) {
+      const gl = isObj(lite.pc) && isObj(lite.pc.glance) && Array.isArray(lite.pc.glance.bots) ? lite.pc.glance.bots.filter(isObj) : [];
+      const lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {}, nm = { lit: 'Zlarior 50K', rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' };
+      const lit = isObj(bd.lit) ? bd.lit : null;
+      if (lit) rows.unshift({ id: 'lit', name: 'Zlarior 50K', plan: lit.plan || 'Builder 50K', kind: 'eval', source: 'pc', badge: lit.badge, synthetic: true, conn: { running: bd.running },
+        eval: { balance: lit.balance, floor: lit.floor, room: lit.room, to_target: lit.to_target, today: lit.today_pnl, status: lit.status } });
+      for (const g of gl) {
+        if (!nm[g.id] || g.id === 'lit' || rows.some((a) => a.id === g.id)) continue;
+        const l = lf[g.id] || lf['x:' + g.id];
+        rows.push({ id: g.id, name: nm[g.id], plan: 'Builder 25K', kind: 'eval', source: 'pc', badge: /live/i.test(String(g.mode || '')) ? 'LIVE' : g.mode, enabled: g.on, synthetic: true, conn: { running: bd.running },
+          eval: { balance: isObj(l) ? l.bal : undefined, room: g.room, mll: g.mll, today: g.day } });
+      }
+    }
     return rows;
   }
   // the brain glance's id of an account (the core's "ar" is keyed by it): the bot's main account = "lit"

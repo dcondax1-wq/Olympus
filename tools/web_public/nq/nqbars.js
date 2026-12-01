@@ -286,7 +286,31 @@ export function freshness(m, pc, nowS) {
 }
 
 /** what the card shows for one account filter ('all' or a key) at nowS (seconds) */
-export function model(post, acct, nowS) {
+// day-appqa2: the fast status post (lite.at: [entry_t, exit_t, dir, qty, entry, stop, target, why, usd, r]) names every account's closed trades with
+// prices; the chart post can miss an account (25K #2, Rapid) or an exit price ("Stop hit at -"). Rows the chart post has keep its words; gaps fill.
+const AT_K = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid' };
+const AT_NAME = { rapid: ['Rapid EOD 25K', 'LIT', 'Rapid'] };
+function withAtClosed(post, lite) {
+  const at = isObj(lite) && isObj(lite.at) && Array.isArray(lite.at.a) ? lite.at.a : [];
+  if (!at.length || !isObj(post)) return post;
+  const closed = arr(post.closed).map((r) => (isObj(r) ? { ...r } : r)), ac = { ...obj(post.ac) };
+  let changed = false;
+  for (const a of at) {
+    const k = isObj(a) ? AT_K[a.id] : null; if (!k) continue;
+    for (const x of arr(a.tr)) {
+      if (!Array.isArray(x) || num(x[1]) == null || num(x[4]) == null || (num(post.t0) != null && x[0] < num(post.t0))) continue;      // open (no exit) or no fill price: not a closed trade with prices
+      const why = String(x[7] || '').toUpperCase(), px = why === 'STOP' ? num(x[5]) : why === 'TARGET' ? num(x[6]) : null;
+      const have = closed.find((r) => isObj(r) && r.k === k && Math.abs((num(r.t) || 0) - x[0]) < 600);
+      if (have) { if (num(have.x) == null && px != null) { have.x = px; changed = true; } continue; }
+      closed.push({ k, s: x[2] === -1 ? -1 : 1, q: x[3], t: x[0], e: x[4], xt: x[1], x: px, usd: num(x[8]), r: num(x[9]), why });
+      if (!ac[k] && AT_NAME[k]) ac[k] = AT_NAME[k];
+      changed = true;
+    }
+  }
+  return changed ? { ...post, closed, ac } : post;
+}
+export function model(post0, acct, nowS, lite) {
+  const post = withAtClosed(post0, lite);
   const now = num(nowS) != null ? num(nowS) : Date.now() / 1000;
   const want = acct && acct !== 'all' ? String(acct) : 'all';
   const A = accounts(post), bars = unpack(post);
@@ -340,7 +364,7 @@ export function model(post, acct, nowS) {
     const side = r.s > 0 ? 'Long' : 'Short', size = r.q ? ` ${plural(r.q, 'micro')}` : '';
     return { k: r.k, name: A[r.k] ? A[r.k].name : r.k, tag: tag(r.k), color: color(r.k), open: r.open, t: r.t, xt: r.xt || null, s: r.s,
       head: `${side}${size} at ${px(r.e)}`, when: r.open ? `Opened ${hm(r.t, now)}` : `${hm(r.t, now)} to ${r.xt ? hm(r.xt, now) : '?'}`,
-      detail: r.open ? `Stop ${px(r.sl)}${r.be ? ' (break-even)' : ''} · target ${px(r.tp)}` : `${whyText(r.why)} at ${px(r.x)}`,
+      detail: r.open ? `Stop ${px(r.sl)}${r.be ? ' (break-even)' : ''} · target ${px(r.tp)}` : r.x == null ? whyText(r.why) : `${whyText(r.why)} at ${px(r.x)}`,
       usd: r.open ? null : r.usd, money: r.open ? 'Open' : moneyS(r.usd), sign: r.open ? '' : (r.usd || 0) > 0.5 ? 'pos' : (r.usd || 0) < -0.5 ? 'neg' : '',
       bi: barIndex(bars, r.t), bx: r.xt != null ? barIndex(bars, r.xt) : -1, onChart: barIndex(bars, r.t) >= 0 || (r.xt != null && barIndex(bars, r.xt) >= 0) };
   });

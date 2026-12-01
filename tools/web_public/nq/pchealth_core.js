@@ -39,11 +39,18 @@
     const ar = isObj(L.ar) && key && Array.isArray(L.ar[key]) ? L.ar[key] : null;
     return (acc && acc[1]) || (ar && ar[0]) ? who : null;
   }
-  function postT(L) { return num(L.ext_t) || num(isObj(L.reporter) ? L.reporter.t : null) || num(L.t); }
+  function postT(L) { const ts = [L.ext_t, isObj(L.reporter) ? L.reporter.t : null, L.t].map(num).filter((x) => x != null); return ts.length ? Math.max.apply(null, ts) : null; }  // the NEWEST stamp: the fast posts (t, about a minute) beat the slower full report (ext_t)
   const SH_WORDS = { update_blocked: 'the update is blocked', server: 'the bot server is down', disk: 'the disk is nearly full',
     pip: 'a package will not install', clock: 'the PC clock is off', git_lock: 'a git lock is stuck', oif_stuck: 'an old order file is stuck',
     pid: 'a pid file is stuck', nt: 'NinjaTrader is closed', backup: 'the weekly encrypted backup needs you', site: 'the site copy needs you',
     roll: 'the contract roll needs you' };
+
+  // the PC's reason often starts with its own label ("FEED STALE: FEED STALE: ..."): say it once
+  function verdictLine(pv) {
+    const lab = String(pv.label || pv.code || ''), rs = String(pv.reason || '');
+    if (!rs) return lab;
+    return rs.toLowerCase().indexOf(lab.toLowerCase()) === 0 ? rs : lab + ': ' + rs;
+  }
 
   function checks(lite, o) {
     o = o || {};
@@ -60,14 +67,14 @@
     const rep = isObj(L.reporter) ? L.reporter : {}, pv = isObj(L.pc_verdict) ? L.pc_verdict : null;
     // 1 the report itself
     add('report', 'PC report', age == null ? 'red' : age <= FRESH_S ? 'green' : age <= LATE_S ? 'amber' : 'red',
-      age == null ? 'The report has no time on it.' : 'The PC reported ' + ageText(age) + ' ago' + (age <= FRESH_S ? ' (it reports every 15 minutes).' : ': that is late, it should report every 15 minutes.'),
+      age == null ? 'The report has no time on it.' : 'The PC reported ' + ageText(age) + ' ago' + (age <= FRESH_S ? ' (it posts every few minutes).' : ': that is late, it should post every few minutes.'),
       age != null && age > FRESH_S ? 'Is the PC on and awake? On the PC: TRADE_HOME, press 1 (Status).' : null);
     const stale = age == null || age > LATE_S;
     // 2 the bot server + its own verdict
     const srv = ck.srv != null ? !!ck.srv : rep.server != null ? !!rep.server : null;
     const lv = pv ? String(pv.level || '') : '';
     add('server', 'Bot', srv === false || lv === 'bad' ? 'red' : srv == null && !pv ? 'grey' : lv === 'warn' ? 'amber' : 'green',
-      (srv === false ? 'The bot server is not answering. ' : '') + (pv ? (pv.label || pv.code || '') + (pv.reason ? ': ' + pv.reason : '') : srv ? 'The bot server answers.' : 'The PC did not say.'),
+      (srv === false ? 'The bot server is not answering. ' : '') + (pv ? verdictLine(pv) : srv ? 'The bot server answers.' : 'The PC did not say.'),
       srv === false || lv === 'bad' ? 'On the PC: TRADE_HOME, press 2 (Start bot).' : null);
     // 3 NinjaTrader: running, connected, connect on startup
     const nt = Array.isArray(ck.nt) ? ck.nt : null;
