@@ -154,6 +154,13 @@ main#app{--ag-fs-cap:12px}
 .hx-ti{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--ag-gold)}
 .hx-tool.on .hx-ti{width:10px;height:10px;border:0;background:var(--ag-gold);border-radius:2px}
 .hx-ti.sun{width:12px;height:12px;border:2px solid var(--ag-gold);border-radius:50%;background:none}
+/* day-cardfx 12-01: "📸 Share today's P&L" (owner: "a button on the main screen"): static in the hero's tools row, own full row on a phone;
+   a green day (sharebtn.js sets data-day="green") fills it gold: colour only, never a size change. #app #hero: beats agora's main#app .btn */
+#app #hero .btn.hx-share{text-decoration:none;justify-content:center;border-color:rgba(241,193,75,.75);color:var(--ag-gold);background:linear-gradient(180deg,rgba(241,193,75,.14),rgba(157,89,238,.10));box-shadow:0 0 16px rgba(241,193,75,.18),inset 0 0 0 1px rgba(157,89,238,.25)}
+#app #hero .btn.hx-share:hover,#app #hero .btn.hx-share:focus-visible{box-shadow:0 0 22px rgba(241,193,75,.35),inset 0 0 0 1px rgba(157,89,238,.4)}
+#app #hero .btn.hx-share[data-day="green"]{background:linear-gradient(180deg,#f6d36e,#f1c14b);color:#120d00;border-color:#f1c14b;box-shadow:0 0 22px rgba(241,193,75,.4)}
+.hx-cam{font-size:18px;line-height:1;letter-spacing:0}
+@media (max-width:520px){#app #hero .btn.hx-share{flex:1 1 100%;min-height:48px}}
 .hx-brief{margin:0;padding:10px 12px;border-radius:14px;border:1px solid var(--hx-line2);background:rgba(6,4,11,.8);font-size:14px;line-height:1.45;color:var(--ag-soft)}
 .hx-brief span.on{color:var(--ag-gold)}
 /* landing #2 (QA: no text under 12 px on NQ pages): the Four Pillars chips on the NQ page only (Olympus Home keeps its compact band) */

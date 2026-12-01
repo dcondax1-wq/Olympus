@@ -6,6 +6,10 @@ tools/web_public/nq/share.html + share.js (page) + sharecard.js (pure model + ca
   c. browser 390x844 + 1440x900: today from a green PC post (+$660, the live pipeline) -> canvas 1080x1350, story 1080x1920, a real PNG,
      3 styles draw, Download gives a .png; a past replay day (2026-11-20, ATLAS +$1,659 backtest) stamped BACKTEST; the green-day button on
      accounts.html (+$660 today) and none on a red day; taps >= 44, no sideways scroll, nothing off the site, no console error
+  d. day-cardfx 2026-12-01 (owner: "make it cooler"): the PRIME style is the default (share.js + the page's first style button); node with a
+     recording canvas: Post 1080x1350 + Story 1080x1920 on a green / red / $0 / no-chart / backtest day draw without error, and every string it
+     draws is one of textOf's (or a fixed label): no id, no '$' with Hide $, no balance with Hide balances; the old 3 styles still draw.
+     The NQ home has a static '📸 Share today's P&L' (#shareDoor -> share.html, >= 44 px, own row at 390 px) that sharebtn.js lights on a green day.
 Run: python -X utf8 -m tests.test_sharecard [--shots]
 """
 from __future__ import annotations
@@ -46,12 +50,84 @@ def green_post(t, today_usd=660.0):
     return p
 
 
+PRIME_DRV = r"""
+import * as S from '__MOD__';
+const rec = [];
+function ctx() {
+  const grad = { addColorStop() {} };
+  const t = { letterSpacing: '0px', font: '10px x', fillStyle: '', strokeStyle: '' };
+  return new Proxy(t, { get(o, k) {
+    if (k in o) return o[k];
+    if (k === 'fillText' || k === 'strokeText') return (s) => rec.push(String(s));
+    if (k === 'measureText') return (s) => ({ width: String(s).length * (parseFloat(String(o.font).replace(/^\D*\d+\s+/, '')) || 10) * 0.6 });
+    if (/^create(Linear|Radial)Gradient$/.test(k)) return () => grad;
+    if (k === 'createPattern') return () => null;
+    return () => {};
+  }, set(o, k, v) { o[k] = v; return true; } });
+}
+const bars = Array.from({ length: 60 }, (_, i) => [1795129200 + i * 300, 26500 + i, 26510 + i, 26490 + i, 26502 + i]);
+const base = { day: '2026-12-01', source: 'live', bars, week: 900, streak: { kind: 'W', n: 2 },
+  accounts: [{ name: 'MFFU 50K Eval 1234567', usd: 662, balance: 50662 }, { name: 'Zlarior 25K #2 ...6016', usd: 335, balance: 99887766 }, { name: 'ATLAS a@b.com', usd: 333 }],
+  trades: [{ name: 'x', side: 'SHORT', usd: 662, r: 3.3, t: bars[10][0], xt: bars[20][0], entry: 26512, exit: 26520 }] };
+const days = { green: { ...base, total: 1330 }, red: { ...base, total: -412, accounts: [{ name: 'Zlarior 50K 1234567', usd: -300, balance: 49700 }, { name: 'ATLAS', usd: -112 }],
+    trades: [{ name: 'x', side: 'LONG', usd: -300, r: -1, t: bars[5][0], xt: bars[9][0], entry: 26505, exit: 26498 }], streak: { kind: 'L', n: 1 } },
+  flat: { day: '2026-12-01', total: 0, accounts: [], trades: [], bars: bars.slice(0, 20) }, nobars: { ...base, total: 1330, bars: [] },
+  backtest: { ...base, total: 1330, source: 'backtest' }, nt: { ...base, total: 1330, nt: true, trades: [], week: null, streak: null } };
+const out = { runs: [], old: [] };
+for (const [k, src] of Object.entries(days)) for (const size of ['post', 'story']) for (const o of [{}, { hideUsd: true }, { hideBalances: true }]) {
+  rec.length = 0; const M = S.cardModel(src), cv = { getContext: () => ctx() };
+  let err = null, r = null; try { r = S.draw(cv, M, { size, ...o }); } catch (e) { err = String(e && e.stack || e); }
+  const allowed = new Set([...S.textOf(M, o), ...S.PRIME_LABELS]);
+  out.runs.push({ k, size, o, err, w: cv.width, h: cv.height, ret: r, drawn: [...rec], stray: rec.filter((x) => !allowed.has(x)), big: M.green ? 'g' : M.flat ? 'f' : 'r' });
+}
+for (const style of ['neon', 'clean', 'vault']) for (const size of ['post', 'story']) {
+  const cv = { getContext: () => ctx() }; let err = null; try { S.draw(cv, S.cardModel(days.red), { size, style }); } catch (e) { err = String(e); } out.old.push({ style, size, err, w: cv.width, h: cv.height });
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def prime_node():
+    """d. the PRIME style on a recording canvas: sizes, red / flat / no-chart days, and nothing drawn beyond textOf + fixed labels"""
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "p.mjs"); open(p, "w").write(PRIME_DRV.replace("__MOD__", "file://" + os.path.join(NQ, "sharecard.js")))
+        r = subprocess.run(["node", p], capture_output=True, text=True, timeout=60)
+    try:
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        check("d. prime node ran", False, r.stderr[-600:]); return
+    runs = o["runs"]
+    check("d. PRIME draws every day (green / red / $0 / no chart / backtest / NinjaTrader) at Post 1080x1350 + Story 1080x1920, no error",
+          all(x["err"] is None for x in runs) and all((x["w"], x["h"]) == ((1080, 1350) if x["size"] == "post" else (1080, 1920)) for x in runs) and len(runs) == 36,
+          [x for x in runs if x["err"]][:2])
+    check("d. PRIME draws only textOf's strings + its fixed labels (the privacy surface holds)", not any(x["stray"] for x in runs), [(x["k"], x["size"], x["stray"]) for x in runs if x["stray"]][:3])
+    alld = " | ".join(s for x in runs for s in x["drawn"])
+    check("d. PRIME: no account number / firm id / e-mail drawn", not BAD.search(alld) and "99887766" not in alld and "1234567" not in alld, BAD.search(alld))
+    check("d. PRIME Hide $: no '$' drawn; Hide balances: no balance drawn", all("$" not in s for x in runs if x["o"].get("hideUsd") for s in x["drawn"])
+          and all(not s.startswith("balance") for x in runs if x["o"].get("hideBalances") for s in x["drawn"])
+          and any(s.startswith("balance") for x in runs if not x["o"] for s in x["drawn"]))
+    by = {(x["k"], x["size"]): x for x in runs if not x["o"]}
+    check("d. PRIME badge + number: GREEN DAY +$1,330, RED DAY −$412, FLAT DAY $0; BACKTEST stamped; the footer kept",
+          {"GREEN DAY", "+$1,330"} <= set(by[("green", "post")]["drawn"]) and {"RED DAY", "−$412"} <= set(by[("red", "story")]["drawn"])
+          and {"FLAT DAY", "$0"} <= set(by[("flat", "post")]["drawn"]) and "BACKTEST · not a live result" in by[("backtest", "story")]["drawn"]
+          and all("MNQ futures · prop evaluation accounts · not advice" in x["drawn"] for x in runs), (by[("red", "story")]["drawn"][:8]))
+    check("d. the old Neon / Clean / Vault still draw at both sizes", all(x["err"] is None and x["w"] == 1080 for x in o["old"]) and len(o["old"]) == 6, o["old"])
+
+
 def main():
     js = AK.read(os.path.join(NQ, "sharecard.js")) + AK.read(os.path.join(NQ, "share.js")) + AK.read(os.path.join(NQ, "sharebtn.js"))
     css = AK.read(os.path.join(NQ, "share.css"))
     check("a. read only: no innerHTML / storage / POST; no outside URL", not re.search(r"innerHTML|localStorage|sessionStorage|sendBeacon|method:\s*'POST'|https?://", js))
     sizes = [float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", css)]
     check("a. OLYMPUS NIGHT + >= 12 px + 44 px controls", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and min(sizes) >= 12 and "min-height: 44px" in css, sizes)
+    html = AK.read(os.path.join(NQ, "share.html")); idx = AK.read(os.path.join(NQ, "index.html")); hcss = AK.read(os.path.join(NQ, "nqhero.css"))
+    check("d. PRIME is the default: share.js opts + the first pressed style button; 4 styles", "style: 'prime'" in AK.read(os.path.join(NQ, "share.js"))
+          and re.search(r'<button type="button" data-v="prime" aria-pressed="true">Prime</button><button type="button" data-v="neon" aria-pressed="false">', html)
+          and "export const STYLES = ['prime', 'neon', 'clean', 'vault'];" in AK.read(os.path.join(NQ, "sharecard.js")))
+    check("d. NQ home: a static '📸 Share today's P&L' in the hero's tools row -> share.html (no script needed, so no layout shift)",
+          re.search(r'<div class="hx-tools"[^>]*><a class="btn hx-tool hx-share" id="shareDoor" href="share.html"[^>]*>.*?Share today\'s P&amp;L</span></a>', idx)
+          and "#app #hero .btn.hx-share{" in hcss and "flex:1 1 100%;min-height:48px" in hcss and "min-height:44px;min-width:44px" in hcss)
+    check("d. sharebtn.js lights #shareDoor (data-day=green) instead of adding a 2nd button on the home", "getElementById('shareDoor')" in AK.read(os.path.join(NQ, "sharebtn.js")))
     check("a. the green-day button script is on the NQ home + accounts", all("sharebtn.js" in AK.read(os.path.join(NQ, f)) for f in ("index.html", "accounts.html")))
     # b. node
     drv = r"""
@@ -90,6 +166,7 @@ console.log(JSON.stringify(out));
         check("b. hide balances: no balance line", not any(x.startswith("balance") for x in o["noBal"]) and any(x.startswith("balance") for x in o["all"]))
         check("b. a past replay day is stamped BACKTEST", "BACKTEST · not a live result" in o["bt"])
         check("b. sharebtn.todayUsd: +$660 today (BLITZ never), a 3-day-old post -> none, a red day -> -80", o["btn"] == [660, None, -80], o["btn"])
+    prime_node()
     # c. browser
     try:
         import playwright  # noqa: F401
@@ -119,7 +196,7 @@ console.log(JSON.stringify(out));
                 p.click("#size button[data-v='story']")
                 o2 = p.evaluate(read)
                 check(f"c. {w}: Story = 1080x1920", o2["w"] == 1080 and o2["h"] == 1920, (o2["w"], o2["h"]))
-                for st in ("clean", "vault", "neon"):
+                for st in ("clean", "vault", "neon", "prime"):
                     p.click(f"#style button[data-v='{st}']")
                     if shots and w == 390:
                         os.makedirs(SHOTS, exist_ok=True)
@@ -128,7 +205,7 @@ console.log(JSON.stringify(out));
                         import base64
                         open(os.path.join(SHOTS, f"card-story-{st}.png"), "wb").write(base64.b64decode(b64))
                 o3 = p.evaluate(read)
-                check(f"c. {w}: 3 styles draw (neon last)", o3["lit"] > 50 and o3["h"] == 1920)
+                check(f"c. {w}: 4 styles draw (prime, the default, last)", o3["lit"] > 50 and o3["h"] == 1920)
                 p.click("#size button[data-v='post']")
                 p.check("#hideUsd")
                 o4 = p.evaluate(read)
@@ -176,6 +253,25 @@ console.log(JSON.stringify(out));
                           and b["href"] == "share.html" and b["h"] >= 44, b)
                 else:
                     check("c. accounts.html on a red day: no automatic button", not b or not b["vis"], b)
+                ctx.close()
+            # d. the NQ home (index.html) at 390: '📸 Share today's P&L' in the hero, >= 44 px, its own row, no shift when the green day lights it
+            for name, pst, want in (("green", post, "green"), ("red", green_post(now - 120, -150.0), None)):
+                ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": NQL.ndjson(pst)})
+                p.goto(f"{origin}/nq/index.html")
+                p.wait_for_selector("#shareDoor", timeout=40000)
+                r0 = p.evaluate("() => { const r = document.getElementById('shareDoor').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }")
+                if want:
+                    p.wait_for_function("document.getElementById('shareDoor').dataset.day === 'green'", timeout=40000)
+                else:
+                    p.wait_for_timeout(6000)
+                b = p.evaluate("""() => { const b = document.getElementById('shareDoor'), r = b.getBoundingClientRect(), h = document.getElementById('hero').getBoundingClientRect();
+                    return { text: b.textContent, href: b.getAttribute('href'), x: r.x, y: r.y, w: r.width, h: r.height, day: b.dataset.day || null, inHero: r.top >= h.top && r.bottom <= h.bottom,
+                      dup: !!document.getElementById('instaBtn'), sw: document.documentElement.scrollWidth, vw: innerWidth }; }""")
+                check(f"d. NQ home 390 ({name} day): '📸 Share today's P&L' -> share.html in the hero, >= 44 px tall, its own row, no sideways scroll"
+                      + (", lit gold" if want else ", not lit"), b["href"] == "share.html" and "Share today's P&L" in b["text"] and b["h"] >= 44 and b["inHero"]
+                      and b["w"] >= 300 and b["day"] == want and not b["dup"] and b["sw"] <= b["vw"], b)
+                if want:
+                    check("d. NQ home: lighting it on a green day moves nothing (same box before / after)", abs(r0[2] - b["w"]) < 1 and abs(r0[3] - b["h"]) < 1, (r0, b))
                 ctx.close()
     finally:
         srv.shutdown()

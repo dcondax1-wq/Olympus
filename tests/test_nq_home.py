@@ -7,6 +7,7 @@ tools/web_public/nq/trading_home.html (+ trading_home_core.js tiles()) and nq/pc
      connect-on-startup amber, backup amber, Telegram / OneDrive grey ("does not send this yet"), version bc74f71 green, 312 tick days;
      a held-back update is red with the plain reason; an old report greys the greens; no report = red; ids masked; BLITZ hidden.
      tiles(): today $, 4/4 armed, Flat, next window + news, 312 days, brain stage, $ to pass, PC health; today() unchanged (5 lines)
+  a. + the NQ home's '📸 Share today's P&L' button (index.html #shareDoor -> share.html; its browser check is in test_sharecard d.)
   c. browser 390x844: fresh / old (5 h) / none; no sideways scroll, no page error, GET only to the page's own host, taps >= 44 px
 Run: python -X utf8 -m tests.test_nq_home
 """
@@ -46,6 +47,13 @@ def static():
         check(f"a. {f}: nqfeed.js right after pc_feed.js in <head>, not defer", '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in head)
     check("a. pages use NQ_FEED.cached()/on() when present, old 60 s read otherwise", all("NQF.cached()" in open(os.path.join(NQ, f), encoding="utf-8").read()
           and "NQF.on(" in open(os.path.join(NQ, f), encoding="utf-8").read() for f in ("trading_home.html", "pchealth.js")))
+    idx = open(os.path.join(NQ, "index.html"), encoding="utf-8").read()
+    hcss = open(os.path.join(NQ, "nqhero.css"), encoding="utf-8").read()
+    check("a. day-cardfx: the NQ home hero has a static '📸 Share today's P&L' -> share.html (>= 44 px via .hx-tool, own row on a phone)",
+          re.search(r'<a class="btn hx-tool hx-share" id="shareDoor" href="share\.html"[^>]*>.*?Share today\'s P&amp;L</span></a>', idx)
+          and idx.index('id="shareDoor"') < idx.index('id="hxBrief"') and idx.index('id="hxTitle"') < idx.index('id="shareDoor"')
+          and "min-height:44px;min-width:44px" in hcss and "@media (max-width:520px){#app #hero .btn.hx-share{flex:1 1 100%;min-height:48px}}" in hcss
+          and os.path.exists(os.path.join(NQ, "share.html")))
     check("a. pchealth links back to Trading Home", 'href="trading_home.html"' in open(os.path.join(NQ, "pchealth.html"), encoding="utf-8").read())
 
 

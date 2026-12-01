@@ -1,4 +1,5 @@
-// "📸 Make Insta card" (day-sharecard 2026-11-27): a classic script for the NQ home + Accounts pages. It shows the button ONLY when the PC's
+// "📸 Make Insta card" (day-sharecard 2026-11-27): a classic script for the NQ home + Accounts pages (the home has a static
+// #shareDoor since day-cardfx 12-01: this script only lights it gold on a green day, no second button). It shows the button ONLY when the PC's
 // newest post is from today (ET) and today's $ across the real accounts is above $0 (a red day: no automatic button; share.html still works).
 // Reads the post the page already fetched (window.NQ_FEED, else PC_FEED.fetchLatest); sends nothing, stores nothing.
 (function () {
@@ -26,6 +27,8 @@
     if (after && after.parentNode) after.parentNode.insertBefore(btn, after.nextSibling); else (document.querySelector('main') || document.body).prepend(btn);
   }
   function show(usd) {
+    const door = document.getElementById('shareDoor');   // day-cardfx: the NQ home has its own always-there button; a green day only lights it up
+    if (door) { if (usd > 0) door.setAttribute('data-day', 'green'); else door.removeAttribute('data-day'); return; }
     if (document.getElementById('instaBtn')) { document.getElementById('instaBtn').hidden = !(usd > 0); return; }
     if (!(usd > 0)) return;
     const a = document.createElement('a');

@@ -3,11 +3,11 @@
 // replay/<day>.json, the bots' BACKTEST twins = stamped "BACKTEST" on the card) and calls:
 //   const M = cardModel(src);            // src = { day, total, accounts: [{ name, usd, balance }], trades: [{ name, side, usd, r, t, xt, entry, exit }],
 //                                         //         streak: { kind: 'W'|'L', n }, week, bars: [[t, o, h, l, c], ...], source: 'live'|'backtest' }
-//   draw(canvas, M, { size: 'post'|'story', style: 'neon'|'clean'|'vault', hideBalances, hideUsd })
+//   draw(canvas, M, { size: 'post'|'story', style: 'prime'|'neon'|'clean'|'vault', hideBalances, hideUsd })   (prime = the default since day-cardfx 12-01)
 //   textOf(M, opts) -> every string the card draws (tests: no account number / firm id ever reaches the image)
 // Names only: "Zlarior 50K", "ATLAS 25K funded"; any 4+ digit run, firm prefix id or e-mail is cut before drawing.
 export const SIZES = { post: [1080, 1350], story: [1080, 1920] };
-export const STYLES = ['neon', 'clean', 'vault'];
+export const STYLES = ['prime', 'neon', 'clean', 'vault'];
 const C = { bg: '#000000', card: '#16131e', line: '#3e255e', line2: '#4d2e76', glow: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff5d6c', ink: '#f3eefc', dim: '#a99cc0', faint: '#6f6485' };
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
@@ -86,9 +86,10 @@ const THEME = {
 };
 
 export function draw(canvas, M, opts) {
-  const o = { size: 'post', style: 'neon', ...(opts || {}) };
+  const o = { size: 'post', style: 'prime', ...(opts || {}) };
   const [W, H] = SIZES[o.size] || SIZES.post;
   canvas.width = W; canvas.height = H;
+  if (o.style === 'prime' || !THEME[o.style]) return drawPrime(canvas, M, o, W, H);
   const g = canvas.getContext('2d'), T = THEME[o.style] || THEME.neon, story = o.size === 'story';
   const up = M.green, money = up ? C.mint : M.flat ? C.gold : C.red, pad = 72;
   T.bg(g, W, H);
@@ -195,4 +196,234 @@ function chart(g, M, x, y, w, h) {
   g.restore();
 }
 
-if (typeof window !== 'undefined') window.SHARECARD = { cardModel, draw, textOf, cleanName, SIZES, STYLES };
+// ------------------------------------------------------------------------------------------------ PRIME (day-cardfx 2026-12-01, the default)
+// Owner: "make it cooler" = a premium trading-brand flex post. Black, violet outline + glow, bright gold, mint for green, red only for a loss.
+// A huge glowing number (gold -> mint), a GREEN DAY / RED DAY / FLAT DAY badge, stat chips, the session price as a glowing area with the
+// entries / exits, one bar per account sized by its $, film grain + a light streak, the OLYMPUS wordmark with a temple emblem.
+// Draws only textOf's strings plus the fixed labels below (PRIME_LABELS: the test's privacy check records every fillText).
+export const FOOT = 'MNQ futures · prop evaluation accounts · not advice';
+export const PRIME_LABELS = ['OLYMPUS', 'NQ', 'GREEN DAY', 'RED DAY', 'FLAT DAY', 'DAY P&L', 'DAY RESULT IN R', 'SESSION · 5 MIN', 'ACCOUNTS', FOOT];
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+function seeded(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function bloom(g, x, y, r, col) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+/** text with letter spacing (canvas letterSpacing where the browser has it, else letter by letter); align 'left' | 'center' | 'right' */
+function spaced(g, s, x, y, sp, align) {
+  if (!sp) { g.textAlign = align; g.fillText(s, x, y); return; }
+  if ('letterSpacing' in g) {
+    g.letterSpacing = `${sp}px`; g.textAlign = align;
+    g.fillText(s, align === 'center' ? x + sp / 2 : align === 'right' ? x + sp : x, y); g.letterSpacing = '0px'; return;
+  }
+  const chars = [...s], ws = chars.map((c) => g.measureText(c).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1);
+  let cx = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.textAlign = 'left'; chars.forEach((c, i) => { g.fillText(c, cx, y); cx += ws[i] + sp; });
+}
+function spacedW(g, s, sp) { return g.measureText(s).width + sp * Math.max(0, [...s].length - 1); }
+/** the OLYMPUS temple: pediment, 4 columns, a step */
+function temple(g, x, y, s, fill) {
+  g.fillStyle = fill;
+  g.beginPath(); g.moveTo(x, y + s * 0.3); g.lineTo(x + s / 2, y); g.lineTo(x + s, y + s * 0.3); g.closePath(); g.fill();
+  g.fillRect(x + s * 0.04, y + s * 0.34, s * 0.92, s * 0.07);
+  const cw = s * 0.12, gap = (s * 0.8 - 4 * cw) / 3;
+  for (let i = 0; i < 4; i++) g.fillRect(x + s * 0.1 + i * (cw + gap), y + s * 0.45, cw, s * 0.36);
+  g.fillRect(x, y + s * 0.85, s, s * 0.11);
+}
+function grain(canvas, g, W, H) {
+  let c = null;
+  try { c = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(256, 256) : (canvas.ownerDocument ? canvas.ownerDocument.createElement('canvas') : null); } catch (_) { c = null; }
+  if (!c) return;
+  c.width = 256; c.height = 256;
+  const x = c.getContext('2d'); if (!x || !x.createImageData) return;
+  const im = x.createImageData(256, 256), d = im.data, r = seeded(20261201);
+  for (let i = 0; i < d.length; i += 4) { const v = 150 + r() * 105; d[i] = v; d[i + 1] = v * 0.96; d[i + 2] = v; d[i + 3] = r() < 0.5 ? r() * 18 : 0; }
+  x.putImageData(im, 0, 0);
+  const pat = g.createPattern(c, 'repeat'); if (!pat) return;
+  g.save(); g.fillStyle = pat; g.fillRect(0, 0, W, H); g.restore();
+}
+function streak(g, W, H) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.translate(W * 0.7, H * 0.08); g.rotate(Math.PI * 0.2);
+  const L = H * 1.6;
+  let lg = g.createLinearGradient(-130, 0, 130, 0); lg.addColorStop(0, 'rgba(157,89,238,0)'); lg.addColorStop(0.5, 'rgba(190,150,255,.07)'); lg.addColorStop(1, 'rgba(157,89,238,0)');
+  g.fillStyle = lg; g.fillRect(-130, -L * 0.2, 260, L);
+  lg = g.createLinearGradient(-9, 0, 9, 0); lg.addColorStop(0, 'rgba(255,236,200,0)'); lg.addColorStop(0.5, 'rgba(255,236,200,.035)'); lg.addColorStop(1, 'rgba(255,236,200,0)');
+  g.fillStyle = lg; g.fillRect(-9, -L * 0.2, 18, L);
+  g.translate(170, 0); lg = g.createLinearGradient(-40, 0, 40, 0); lg.addColorStop(0, 'rgba(241,193,75,0)'); lg.addColorStop(0.5, 'rgba(241,193,75,.035)'); lg.addColorStop(1, 'rgba(241,193,75,0)');
+  g.fillStyle = lg; g.fillRect(-40, -L * 0.2, 80, L);
+  g.restore();
+}
+function pill(g, x, y, w, h, stroke, fill, glowCol) {
+  g.save(); rrect(g, x, y, w, h, h / 2); g.fillStyle = fill; g.fill();
+  g.lineWidth = 2; g.strokeStyle = stroke; if (glowCol) { g.shadowColor = glowCol; g.shadowBlur = 18; } g.stroke(); g.restore();
+}
+
+function drawPrime(canvas, M, o, W, H) {
+  const g = canvas.getContext('2d'), story = o.size === 'story', pad = 80;
+  const tone = M.green ? C.mint : M.flat ? C.gold : C.red, word = M.green ? 'GREEN DAY' : M.flat ? 'FLAT DAY' : 'RED DAY';
+  g.textBaseline = 'alphabetic'; g.shadowBlur = 0; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  // 1. the room: black, violet light from above, a low glow in the corner, grain, one light streak, the violet frame
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  bloom(g, W * 0.5, H * (story ? 0.24 : 0.22), W * 0.95, 'rgba(157,89,238,.40)');
+  bloom(g, W * 0.95, H * 0.98, W * 0.75, 'rgba(157,89,238,.20)');
+  bloom(g, W * 0.02, H * 0.55, W * 0.55, M.green ? 'rgba(119,219,137,.05)' : M.flat ? 'rgba(241,193,75,.05)' : 'rgba(255,93,108,.05)');
+  grain(canvas, g, W, H);
+  streak(g, W, H);
+  g.save(); rrect(g, 22, 22, W - 44, H - 44, 52); g.lineWidth = 2; g.strokeStyle = 'rgba(157,89,238,.62)'; g.shadowColor = 'rgba(157,89,238,.9)'; g.shadowBlur = 28; g.stroke();
+  g.shadowBlur = 0; rrect(g, 34, 34, W - 68, H - 68, 42); g.lineWidth = 1; g.strokeStyle = 'rgba(157,89,238,.16)'; g.stroke(); g.restore();
+  // 2. brand: the temple in a glowing violet tile, OLYMPUS spaced in gold, NQ in a violet pill; the date on the right
+  let y = story ? 236 : 96;
+  const tile = 66;
+  g.save(); rrect(g, pad, y, tile, tile, 18); g.fillStyle = 'rgba(22,19,30,.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = rgba(C.glow, 0.85); g.shadowColor = C.glow; g.shadowBlur = 20; g.stroke(); g.restore();
+  g.save(); g.shadowColor = rgba(C.gold, 0.8); g.shadowBlur = 14; const tg = g.createLinearGradient(0, y + 14, 0, y + tile - 14); tg.addColorStop(0, '#ffe08a'); tg.addColorStop(1, C.gold);
+  temple(g, pad + 15, y + 15, tile - 30, tg); g.restore();
+  const by = y + tile / 2 + 13;
+  g.fillStyle = C.gold; g.font = font(38, 900); g.save(); g.shadowColor = rgba(C.gold, 0.45); g.shadowBlur = 16; spaced(g, 'OLYMPUS', pad + tile + 22, by, 7, 'left'); g.restore();
+  const ow = spacedW(g, 'OLYMPUS', 7), nx = pad + tile + 22 + ow + 18;
+  g.font = font(24, 800); const nw = g.measureText('NQ').width + 32;
+  pill(g, nx, by - 31, nw, 42, rgba(C.glow, 0.9), 'rgba(157,89,238,.16)', 'rgba(157,89,238,.7)');
+  g.fillStyle = '#d9c2ff'; g.textAlign = 'center'; g.fillText('NQ', nx + nw / 2, by - 2);
+  g.fillStyle = C.dim; g.font = font(30, 600); g.textAlign = 'right'; g.fillText(M.date, W - pad, by);
+  y += tile;
+  // 3. the badge row: GREEN DAY (+ BACKTEST when it is one)
+  const big = o.hideUsd ? (M.r !== null ? rr(M.r) : word) : usd(M.total);
+  const badges = [];
+  if (big !== word) badges.push([word, tone]);
+  if (M.source === 'backtest') badges.push(['BACKTEST · not a live result', C.gold]);
+  y += story ? 92 : 44;
+  if (badges.length) {
+    g.font = font(26, 800);
+    const bw = badges.map(([t]) => spacedW(g, t, t.length > 12 ? 1 : 5) + (t.length > 12 ? 48 : 78)), gap = 16, tot = bw.reduce((a, b) => a + b, 0) + gap * (badges.length - 1);
+    let bx = W / 2 - tot / 2;
+    badges.forEach(([t, col], i) => {
+      const long = t.length > 12;
+      pill(g, bx, y, bw[i], 54, rgba(col, 0.9), rgba(col, 0.1), rgba(col, 0.55));
+      if (!long) { g.save(); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12; g.beginPath(); g.arc(bx + 32, y + 27, 7, 0, Math.PI * 2); g.fill(); g.restore(); }
+      g.fillStyle = col; g.font = font(26, 800); spaced(g, t, long ? bx + 24 : bx + 52, y + 37, long ? 1 : 5, 'left');
+      bx += bw[i] + gap;
+    });
+    y += 54;
+  }
+  // 4. THE number: a soft bloom behind it, two glow passes, then the gold -> mint face (red: light red -> red; flat: gold)
+  let fs = story ? 250 : 212; g.font = font(fs, 900);
+  while (g.measureText(big).width > W - 2 * pad - 10 && fs > 90) { fs -= 6; g.font = font(fs, 900); }
+  y += Math.round(fs * 0.73) + (story ? 70 : 40);
+  const tw = g.measureText(big).width;
+  bloom(g, W / 2, y - fs * 0.36, Math.max(tw * 0.62, 300), rgba(tone, 0.2));
+  g.textAlign = 'center';
+  g.save(); g.fillStyle = rgba(tone, 0.55); g.shadowColor = rgba(tone, 0.95); g.shadowBlur = 70; g.fillText(big, W / 2, y); g.shadowBlur = 26; g.fillText(big, W / 2, y); g.restore();
+  const face = g.createLinearGradient(W / 2 - tw / 2, y - fs * 0.75, W / 2 + tw / 2, y);
+  if (M.green) { face.addColorStop(0, '#ffd76a'); face.addColorStop(0.42, C.gold); face.addColorStop(1, C.mint); }
+  else if (M.flat) { face.addColorStop(0, '#ffe7a3'); face.addColorStop(1, C.gold); }
+  else { face.addColorStop(0, '#ff9ba5'); face.addColorStop(1, C.red); }
+  g.fillStyle = face; g.fillText(big, W / 2, y);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.16)'; g.strokeText(big, W / 2, y); g.restore();
+  y += Math.round(fs * 0.26) + (story ? 46 : 40);
+  g.fillStyle = C.dim; g.font = font(28, 700); spaced(g, o.hideUsd ? 'DAY RESULT IN R' : 'DAY P&L', W / 2, y, 9, 'center');
+  // 5. chips: N trades / accounts with a dot per result, R, streak, week
+  const dots = [...(M.emoji || '')].filter((c) => /[✅❌➖]/.test(c)).slice(0, 8).map((c) => (c === '✅' ? C.mint : c === '❌' ? C.red : C.faint));
+  const chips = [{ t: `${M.n} ${M.unit || 'trade'}${M.n === 1 ? '' : 's'}`, c: C.ink, dots }];
+  if (M.r !== null && !o.hideUsd) chips.push({ t: rr(M.r), c: C.gold });
+  if (M.streak) chips.push({ t: M.streak, c: M.green ? C.mint : C.ink });
+  if (M.week !== null) chips.push({ t: o.hideUsd ? (M.week > 0 ? 'week green' : 'week red') : `week ${usd(M.week)}`, c: C.ink });
+  y += story ? 48 : 28;
+  g.font = font(28, 700);
+  const cws = chips.map((c) => g.measureText(c.t).width + 52 + (c.dots ? c.dots.length * 22 + 8 : 0));
+  const rows = [[]]; let rw = 0;
+  chips.forEach((c, i) => { if (rw && rw + 14 + cws[i] > W - 2 * pad) { rows.push([]); rw = 0; } rows[rows.length - 1].push(i); rw += (rw ? 14 : 0) + cws[i]; });
+  for (const r of rows) {
+    const tot = r.reduce((s, i) => s + cws[i], 0) + 14 * (r.length - 1); let cx = W / 2 - tot / 2;
+    for (const i of r) {
+      const c = chips[i];
+      pill(g, cx, y, cws[i], 58, 'rgba(157,89,238,.55)', 'rgba(22,19,30,.78)', null);
+      g.fillStyle = c.c; g.font = font(28, 700); g.textAlign = 'left'; g.fillText(c.t, cx + 26, y + 39);
+      if (c.dots) { let dx = cx + 26 + g.measureText(c.t).width + 20; for (const d of c.dots) { g.save(); g.fillStyle = d; g.shadowColor = d; g.shadowBlur = 10; g.beginPath(); g.arc(dx, y + 29, 7.5, 0, Math.PI * 2); g.fill(); g.restore(); dx += 22; } }
+      cx += cws[i] + 14;
+    }
+    y += 58 + 12;
+  }
+  // 6. the foot, then the space between: the session chart and the accounts share it
+  const footY = H - (story ? 236 : 64), lineY = footY - 52;
+  const hasBars = Array.isArray(M.bars) && M.bars.length >= 3;
+  const rowH = story ? 100 : 88;
+  let nAcc = Math.min(M.accounts.length, story ? 4 : 3);
+  const top = y + (story ? 40 : 18), bottom = lineY - (story ? 40 : 26);
+  const accH = (n) => (n ? 46 + n * rowH : 0);
+  let chH = hasBars ? bottom - top - accH(nAcc) - (nAcc ? 34 : 0) : 0;
+  while (hasBars && chH < 190 && nAcc > 1) { nAcc--; chH = bottom - top - accH(nAcc) - 34; }
+  const cap = story ? 640 : 420, top2 = top + (chH > cap ? (chH - cap) / 2 : 0);   // a quiet day: the chart keeps its shape, the block sits centred
+  if (chH > cap) chH = cap;
+  let ay = top;
+  if (hasBars && chH > 120) { primeChart(g, M, pad, top2, W - 2 * pad, chH); ay = top2 + chH + 34; }
+  else if (!hasBars) ay = top + Math.max(0, (bottom - top - accH(nAcc)) / 2);
+  if (nAcc) primeAccounts(g, M.accounts.slice(0, nAcc), o, pad, ay, W - 2 * pad, rowH);
+  const dl = g.createLinearGradient(pad, 0, W - pad, 0); dl.addColorStop(0, 'rgba(157,89,238,0)'); dl.addColorStop(0.5, 'rgba(157,89,238,.7)'); dl.addColorStop(1, 'rgba(157,89,238,0)');
+  g.fillStyle = dl; g.fillRect(pad, lineY, W - 2 * pad, 2);
+  g.save(); g.fillStyle = C.gold; g.shadowColor = C.gold; g.shadowBlur = 12; g.translate(W / 2, lineY + 1); g.rotate(Math.PI / 4); g.fillRect(-5, -5, 10, 10); g.restore();
+  g.fillStyle = C.faint; g.font = font(25, 600); g.textAlign = 'center'; g.fillText(FOOT, W / 2, footY);
+  return { W, H };
+}
+
+function primeChart(g, M, x, y, w, h) {
+  const B = M.bars;
+  g.fillStyle = C.faint; g.font = font(22, 800); spaced(g, 'SESSION · 5 MIN', x, y + 22, 4, 'left');
+  y += 36; h -= 36;
+  let lo = Infinity, hi = -Infinity;
+  for (const b of B) { lo = Math.min(lo, b[4], b[3]); hi = Math.max(hi, b[4], b[2]); }
+  for (const t of M.trades) for (const p of [t.entry, t.exit]) if (num(p) !== null) { lo = Math.min(lo, p); hi = Math.max(hi, p); }
+  const padP = (hi - lo) * 0.08 || 1; lo -= padP; hi += padP;
+  const t0 = B[0][0], t1 = B[B.length - 1][0];
+  const X = (t) => x + w * (t - t0) / Math.max(1, t1 - t0), Y = (p) => y + h * (1 - (p - lo) / (hi - lo));
+  g.save();
+  g.strokeStyle = 'rgba(157,89,238,.10)'; g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) { const yy = Math.round(y + (h * i) / 3) + 0.5; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
+  const o0 = Y(B[0][1]);   // the session's open: a dashed level
+  g.setLineDash([6, 10]); g.strokeStyle = 'rgba(243,238,252,.22)'; g.beginPath(); g.moveTo(x, o0); g.lineTo(x + w, o0); g.stroke(); g.setLineDash([]);
+  const path = () => { g.beginPath(); B.forEach((b, i) => (i ? g.lineTo(X(b[0]), Y(b[4])) : g.moveTo(X(b[0]), Y(b[4])))); };
+  path(); g.lineTo(X(t1), y + h); g.lineTo(X(t0), y + h); g.closePath();
+  const ag = g.createLinearGradient(0, y, 0, y + h); ag.addColorStop(0, 'rgba(157,89,238,.42)'); ag.addColorStop(0.7, 'rgba(157,89,238,.08)'); ag.addColorStop(1, 'rgba(157,89,238,0)');
+  g.fillStyle = ag; g.fill();
+  const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, '#9d59ee'); lg.addColorStop(0.55, '#c39cff'); lg.addColorStop(1, C.gold);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  path(); g.strokeStyle = lg; g.lineWidth = 5; g.shadowColor = 'rgba(157,89,238,.95)'; g.shadowBlur = 26; g.stroke();
+  path(); g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.4; g.stroke();
+  // trades: dashed entry -> exit, a gold arrow at the entry, a glowing dot at the exit
+  for (const t of M.trades) {
+    if (num(t.t) === null || num(t.entry) === null || t.t < t0 - 600 || t.t > t1 + 600) continue;
+    const ex = X(Math.max(t0, Math.min(t1, t.t))), ey = Y(t.entry), col = t.usd > 0 ? C.mint : t.usd < 0 ? C.red : C.gold;
+    if (num(t.xt) !== null && num(t.exit) !== null) {
+      const xx = X(Math.max(t0, Math.min(t1, t.xt))), xy = Y(t.exit);
+      g.strokeStyle = rgba(col, 0.85); g.lineWidth = 3; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(ex, ey); g.lineTo(xx, xy); g.stroke(); g.setLineDash([]);
+      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.beginPath(); g.arc(xx, xy, 13, 0, Math.PI * 2); g.fill();
+      g.shadowBlur = 0; g.fillStyle = '#fff'; g.beginPath(); g.arc(xx, xy, 4.5, 0, Math.PI * 2); g.fill();
+    }
+    const upA = !/short/i.test(t.side || '');
+    g.fillStyle = C.gold; g.shadowColor = C.gold; g.shadowBlur = 20; g.strokeStyle = '#000'; g.lineWidth = 3;
+    g.beginPath();
+    if (upA) { g.moveTo(ex, ey - 20); g.lineTo(ex + 16, ey + 10); g.lineTo(ex - 16, ey + 10); } else { g.moveTo(ex, ey + 20); g.lineTo(ex + 16, ey - 10); g.lineTo(ex - 16, ey - 10); }
+    g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke();
+  }
+  // the last price: a gold dot with a halo
+  const lx = X(t1), ly = Y(B[B.length - 1][4]);
+  g.fillStyle = 'rgba(241,193,75,.18)'; g.beginPath(); g.arc(lx, ly, 22, 0, Math.PI * 2); g.fill();
+  g.fillStyle = C.gold; g.shadowColor = C.gold; g.shadowBlur = 18; g.beginPath(); g.arc(lx, ly, 9, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function primeAccounts(g, A, o, x, y, w, rowH) {
+  g.fillStyle = C.faint; g.font = font(22, 800); spaced(g, 'ACCOUNTS', x, y + 22, 4, 'left');
+  y += 46;
+  const mx = Math.max(1, ...A.map((a) => Math.abs(a.usd)));
+  A.forEach((a, i) => {
+    const yy = y + i * rowH, col = a.usd > 0 ? C.mint : C.red;
+    g.fillStyle = C.ink; g.font = font(36, 700); g.textAlign = 'left'; g.fillText(a.name, x, yy + 36);
+    if (!o.hideBalances && !o.hideUsd && a.balance !== null) { const nw = g.measureText(a.name).width; g.fillStyle = C.faint; g.font = font(24, 600); g.fillText(`balance ${usd(a.balance, false)}`, x + nw + 18, yy + 35); }
+    g.save(); g.fillStyle = col; g.font = font(40, 800); g.textAlign = 'right'; g.shadowColor = rgba(col, 0.55); g.shadowBlur = 16;
+    g.fillText(o.hideUsd ? (a.usd > 0 ? 'green' : 'red') : usd(a.usd), x + w, yy + 37); g.restore();
+    const bY = yy + 56, f = Math.max(0.04, Math.abs(a.usd) / mx);
+    g.save(); rrect(g, x, bY, w, 12, 6); g.fillStyle = 'rgba(157,89,238,.12)'; g.fill();
+    const bg = g.createLinearGradient(x, 0, x + w * f, 0);
+    if (a.usd > 0) { bg.addColorStop(0, C.gold); bg.addColorStop(1, C.mint); } else { bg.addColorStop(0, '#ff9ba5'); bg.addColorStop(1, C.red); }
+    rrect(g, x, bY, Math.max(12, w * f), 12, 6); g.fillStyle = bg; g.shadowColor = rgba(col, 0.8); g.shadowBlur = 16; g.fill(); g.restore();
+  });
+}
+
+if (typeof window !== 'undefined') window.SHARECARD = { cardModel, draw, textOf, cleanName, SIZES, STYLES, PRIME_LABELS };
