@@ -28,7 +28,8 @@ MINUS = "-"
 E = {"entry": "\U0001F7E2", "win": "✅", "loss": "\U0001F6D1", "even": "⚪", "day": "\U0001F4CA", "week": "\U0001F5D3️",
      "alarm": "\U0001F6A8", "warn": "⚠️", "pause": "⏸️", "money": "\U0001F4B0", "cal": "\U0001F4C5", "hand": "✋",
      "sun": "☀️", "upd": "\U0001F504", "goal": "\U0001F3C6", "up": "\U0001F4C8", "back": "\U0001F49A", "dish": "\U0001F4E1",
-     "info": "ℹ️", "test": "\U0001F9EA", "setup": "\U0001F440", "armed": "\U0001F3AF", "cancel": "✖️"}
+     "info": "ℹ️", "test": "\U0001F9EA", "setup": "\U0001F440", "armed": "\U0001F3AF", "cancel": "✖️",
+     "call": "\U0001F4E3"}   # call: the "your call" alert (engine/tp_alert, day-tpalert)
 EMOJIS = tuple(E.values())
 NOTHING = "Nothing to do."
 
