@@ -2622,6 +2622,19 @@ class NinjaTraderAdapter:
             return
         dead = [name for name, x in (("stop", s), ("target", t)) if x and x["state"] in DEAD]
         if dead:
+            if self._flat_since(lg["instrument"], (lg.get("fill_mtime") or 0) + 0.001):
+                # 2026-12-01: NinjaTrader's Close / Flatten button closes the position AND cancels our stop / target, so the
+                # cancelled legs were seen before the two flat polls below: that is the owner's hand close, not a lost bracket.
+                # The position file (written after the fill) already says FLAT: nothing to flatten; retire it as closed outside
+                # the bot so LiveBot / account B / the extra accounts book it (_hand_close_sync / heal_hand_close).
+                seen = self._outside_flat.get(lg["entry_id"], 0) + 1
+                self._outside_flat[lg["entry_id"]] = seen
+                if seen >= 2:
+                    ids = self._cancel_working([lg], "position closed outside the bot")
+                    self._retire([lg], "closed outside the bot")
+                    self._log("risk", f"NinjaTrader: {lg['instrument']} was closed outside the bot (its stop / target were cancelled "
+                                      f"with it); leftover orders cancelled: {ids or 'none'}")
+                return
             self._risk(f"{' and '.join(dead)} of the open {lg['instrument']} trade {('were' if len(dead) > 1 else 'was')} "
                        "cancelled/rejected outside the bot: flattening (never hold without both legs)", alert=True)
             self._close([lg], why="bracket leg lost")
@@ -3794,6 +3807,17 @@ def selftest(verbose=True) -> bool:
         ad.tick()
         check("freeze, then closed by hand: no stop/target is placed afterwards (they would be naked)",
               not ad.legs and len(fake.files) == k and ad.history[-1]["closed"] == "closed while unprotected")
+        # ---- 11. 2026-12-01: the owner's Close in NinjaTrader closes the position AND cancels our stop / target: a hand close
+        r = ad.send({"sym": "NQ", "side": "buy", "qty": 1, "stop": 25000, "target": 25040, "entry": 25020, "entry_t": T + 6700})
+        lg = ad.legs[0] if ad.legs else {}
+        fake._do(close_line("Sim101", "MNQ 12-26"))           # the owner's Close: flat + the bracket CANCELLED with it
+        k = len(fake.files)
+        ad.tick()
+        first = bool(ad.legs)
+        ad.tick()
+        check("owner's Close in NinjaTrader (bracket cancelled with it): retired 'closed outside the bot' on the 2nd flat poll, no flatten sent",
+              r["ok"] and first and not ad.legs and ad.history[-1]["closed"] == "closed outside the bot"
+              and not any(x.startswith("CLOSEPOSITION") for x in lines_since(k)), json.dumps([lines_since(k), ad.history[-1].get("closed")]))
         # ---- 11a. S1 2026-11-15: the bracket file is picked up but dropped (no stop report ever): flattened, never naked
         fake.drop_types = {"STOPMARKET", "LIMIT"}
         r = ad.send({"sym": "NQ", "side": "buy", "qty": 1, "stop": 25000, "target": 25040, "entry": 25020, "entry_t": T + 6900})
