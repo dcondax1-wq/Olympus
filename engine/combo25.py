@@ -178,7 +178,7 @@ class ComboAtlas(RapidAtlas):
         st = ln.state(today, mode="two_week")          # min(ledger room, the account's real room): the LIT lane's own cap
         return None if st is None else {**st, "n_today": self.entries_today(today)}
 
-    def funded_days(self, today=None) -> dict:
+    def _funded_raw_days(self, today=None) -> dict:
         F = self.spec.get("funded") or {}
         days = {}
         for d, _, p, *_ in self.all_closes():

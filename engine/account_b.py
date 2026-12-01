@@ -959,8 +959,8 @@ class AccountB:
     def funded(self) -> bool:
         return is_funded(self.spec)
 
-    def funded_days(self, today=None) -> dict:
-        """Closed P&L per trading day since the funded start (today's included)."""
+    def _funded_raw_days(self, today=None) -> dict:
+        """The bot's own closed P&L per trading day since the funded start (today's included), not anchored."""
         F = (self.spec.get("funded") or {})
         days = {}
         for d, _, p, *_ in self.closes:
@@ -968,15 +968,72 @@ class AccountB:
                 days[str(d)] = round(days.get(str(d), 0.0) + float(p), 2)
         return days
 
+    def funded_days(self, today=None) -> dict:
+        """Closed P&L per trading day since the funded start (today's included), anchored to NinjaTrader's real day-close
+        cash (funded_adj: a hand close the bot booked as the model's stop counts as what it really made)."""
+        days = self._funded_raw_days(today)
+        _, corr = self._funded_adj(self._funded_raw_days(None), today)
+        for d, c in corr.items():
+            if today is None or d <= today:
+                days[d] = round(days.get(d, 0.0) + c, 2)
+        return days
+
+    # ---- funded stage: the book follows NinjaTrader's real day-close cash (2026-12-01; the eval stage: _broker below)
+    def _fbroker(self):
+        F = self.spec.get("funded") or {}
+        if not self.name or not F.get("start") or not self.funded() or self.kind() == "PAPER":
+            return None
+        from . import broker_balance as BB
+        return BB.for_bot(self.bot)
+
+    def _funded_hist(self) -> dict:
+        b = self._fbroker()
+        return b.hist(self.name, (self.spec.get("funded") or {}).get("start")) if b is not None else {}
+
+    def _funded_adj(self, raw_days, today=None) -> tuple:
+        """(prior_add, {day: $}) that make the funded book's balance at each day close = NinjaTrader's real cash
+        (engine/broker_balance.funded_adjust). (0.0, {}) without a broker anchor = the book as before. Never raises."""
+        try:
+            h = self._funded_hist()
+            if not h:
+                return 0.0, {}
+            from . import broker_balance as BB
+            F = self.spec["funded"]
+            return BB.funded_adjust(h, raw_days, F.get("payouts"), float(F.get("prior") or 0.0), float(self.rules["start"]),
+                                    today=today)
+        except Exception:
+            return 0.0, {}
+
+    def _funded_anchored(self, closes, today):
+        """closes [(day, t, pnl)] -> (closes + one correction close per anchored day, prior incl. the anchor's prior_add,
+        info for the views or None)."""
+        F = self.spec["funded"]
+        raw = {}
+        for d, _, p in closes:
+            if str(d) >= str(F["start"]):
+                raw[str(d)] = round(raw.get(str(d), 0.0) + float(p), 2)
+        pa, corr = self._funded_adj(raw, today)
+        prior = float(F.get("prior") or 0.0) + pa
+        if not pa and not corr:
+            return closes, prior, None
+        h = self._funded_hist()
+        last = max((d for d in h if d < today), default=None)
+        info = {"as_of": last, "balance": h.get(last), "src": "ninjatrader", "prior_add": round(pa, 2), "days": corr}
+        return list(closes) + [(d, 0, c) for d, c in sorted(corr.items())], prior, info
+
     def _funded_state(self, today):
         """engine/multi_account.sizing_state "funded" on B's closes since funded_start (+ the balance before the bot, the
-        payouts): {balance, cum, room, floor, locked, cycle...}. After the first payout the floor sits at start + $100."""
+        payouts): {balance, cum, room, floor, locked, cycle...}. After the first payout the floor sits at start + $100.
+        Anchored to NinjaTrader's real day-close cash when there is one (_funded_anchored; st["anchor"])."""
         from . import multi_account as MA
         F = self.spec["funded"]
         if not F.get("start"):
             return None
-        st = MA.sizing_state("funded", [(d, t, p) for d, t, p, *_ in self.closes], today, F["start"], self.rules,
-                             prior=float(F.get("prior") or 0.0), payouts=dict(F.get("payouts") or {}), n_today=self.entries_today(today))
+        cl, prior, info = self._funded_anchored([(d, t, p) for d, t, p, *_ in self.closes], today)
+        st = MA.sizing_state("funded", cl, today, F["start"], self.rules,
+                             prior=prior, payouts=dict(F.get("payouts") or {}), n_today=self.entries_today(today))
+        if info:
+            st["anchor"] = info
         if F.get("payouts"):
             lock = float(self.rules["lock"])
             if float(st["floor"]) < lock:
@@ -1011,6 +1068,8 @@ class AccountB:
 
     def broker_tick(self, now):
         """Day-close auto-anchor of account B's own NinjaTrader account + one "balance differs" push a day. Never raises."""
+        if self.funded():
+            return self._funded_broker_tick(now)
         try:
             b = self._broker()
             if b is None:
@@ -1034,6 +1093,36 @@ class AccountB:
         except Exception as e:
             self.log("error", f"real balance check failed: {e.__class__.__name__}: {e}")
 
+    def _funded_broker_tick(self, now):
+        """Funded stage: remember NinjaTrader's real cash of B's own account each day (the day-close anchor the funded
+        book follows from the next day: _funded_anchored) + one "balance differs" push a day (> $50 for 5+ min). Read-only
+        towards the broker. Never raises."""
+        try:
+            b = self._fbroker()
+            if b is None:
+                return
+            F = self.spec["funded"]
+            start = float(self.rules["start"])
+            today = trading_day(now)
+
+            def book_floor():
+                st = self._funded_state(today)
+                return start + float(st["floor"])
+            a = b.observe(self.name, F["start"], self.rules, book_floor=book_floor, now=int(now))
+            if a:
+                self.log("risk", f"funded: real balance from NinjaTrader at the {a['as_of']} close ${a['balance']:,.2f}; "
+                                 "the funded book (profit, room, payout progress) follows it from now on")
+            st = self._funded_state(today)
+            if st is None:
+                return
+            d = b.drift(self.name, start + float(st["balance"]) + float(st["cum"]), self.rules, now=int(now))
+            if d:
+                from . import broker_balance as BB
+                self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
+                self._send(BB.drift_payload(self.label, self.name, d, now))
+        except Exception as e:
+            self.log("error", f"real balance check failed: {e.__class__.__name__}: {e}")
+
     def funded_view(self, now=None) -> dict:
         """The MFFU sim funded tracker of B (engine/funded_life.track): balance, floor, buffer, cycle, best day vs 50%,
         the first-request date, eligibility, the max request (x 80% to you), payouts n of 5, status, one plain line."""
@@ -1042,8 +1131,18 @@ class AccountB:
         today = trading_day(now)
         F = self.spec["funded"]
         P = atlas_plan(self.spec["plan"])
-        t = FL.track(self.funded_days(today), dict(F.get("payouts") or {}), P, today=today, start=F.get("start"), name=self.label,
-                     prior=float(F.get("prior") or 0.0))
+        raw = self._funded_raw_days(today)
+        pa, corr = self._funded_adj(self._funded_raw_days(None), today)
+        days = dict(raw)
+        for d, c in corr.items():
+            if d <= today:
+                days[d] = round(days.get(d, 0.0) + c, 2)
+        t = FL.track(days, dict(F.get("payouts") or {}), P, today=today, start=F.get("start"), name=self.label,
+                     prior=float(F.get("prior") or 0.0) + pa)
+        if pa or corr:
+            h = self._funded_hist()
+            last = max((d for d in h if d < today), default=None)
+            t["anchor"] = {"as_of": last, "balance": h.get(last), "src": "ninjatrader"}
         t["buffer_reached"] = bool(t["balance"] >= t["buffer_balance"] - 1e-9)
         t["record_cmd"] = PAYOUT_CMD
         t["payouts"] = dict(F.get("payouts") or {})
@@ -2323,7 +2422,7 @@ TRACKER_KEYS = ("name", "plan", "label", "status", "text", "start", "today", "ba
                 "cycle_days", "cycle_days_need", "best_day", "best_day_on", "best_day_pct", "cons_limit_pct", "cons_ok",
                 "cons_need_profit", "cons_frac", "more_days", "first_trade", "eligible_from", "eligible", "ready", "max_request",
                 "request_min", "request_max", "to_you", "split", "payouts_n", "payouts_max", "paid_gross", "paid_to_you",
-                "graduated", "lost", "why", "payouts", "eval_account", "record_cmd", "ask_amount", "ask_goal", "stop4", "first_at_min")
+                "graduated", "lost", "why", "payouts", "eval_account", "record_cmd", "ask_amount", "ask_goal", "stop4", "first_at_min", "anchor")
 
 
 def _autopilot_on() -> bool:
@@ -2644,8 +2743,9 @@ def funded_status(path: str | None = None, state_path: str | None = None, today:
         return {"ok": False, "error": f"ATLAS's account is not funded yet ({FUNDED_CMD})"}
     F = spec["funded"]
     days = {}
+    sp = state_path or state_file(path)
     try:
-        with open(state_path or state_file(path), encoding="utf-8") as fh:
+        with open(sp, encoding="utf-8") as fh:
             b = json.load(fh)
         if isinstance(b, dict) and b.get("account") == spec["account"]:
             for c in b.get("closes") or []:
@@ -2653,8 +2753,24 @@ def funded_status(path: str | None = None, state_path: str | None = None, today:
                     days[str(c[0])] = round(days.get(str(c[0]), 0.0) + float(c[2]), 2)
     except Exception:
         pass
-    t = FL.track(days, F["payouts"], atlas_plan(spec["plan"]), today=today, start=F["start"], name=spec["label"], prior=F["prior"])
+    prior, anc = float(F["prior"] or 0.0), None
+    try:                                     # the bot's NinjaTrader day-close anchors (data/broker_balance.json): the same book
+        from . import broker_balance as BB  # as the running bot's funded_view (2026-12-01: hand closes, real commissions)
+        td = today or trading_day(int(_time.time()))
+        h = BB.hist_from_file(spec["account"], F["start"], os.path.dirname(os.path.abspath(sp)))
+        pa, corr = BB.funded_adjust(h, days, F["payouts"], prior, float(spec["rules"]["start"]), today=td)
+        if pa or corr:
+            for d, c in corr.items():
+                days[d] = round(days.get(d, 0.0) + c, 2)
+            prior += pa
+            last = max(d for d in h if d < td)
+            anc = {"as_of": last, "balance": h[last], "src": "ninjatrader"}
+    except Exception:
+        pass
+    t = FL.track(days, F["payouts"], atlas_plan(spec["plan"]), today=today, start=F["start"], name=spec["label"], prior=prior)
     t["record_cmd"] = PAYOUT_CMD
+    if anc:
+        t["anchor"] = anc
     return {"ok": True, "account": spec["account"], "eval_account": F.get("eval_account"), "tracker": compact_tracker(t)}
 
 

@@ -328,9 +328,27 @@ def local_status(path: str | None = None, state_path: str | None = None, today: 
             d, p = str(row[0]), float(row[2])
             if not f.get("start") or d >= str(f["start"]):
                 days[d] = round(days.get(d, 0.0) + p, 2)
-        t = track(days, f.get("payouts") or {}, plan_of(r.get("preset")), today=today, start=f.get("start"),
-                  name=r.get("name") or r.get("id"))
+        P = plan_of(r.get("preset"))
+        prior, anc = 0.0, None
+        try:                                 # NinjaTrader's day-close cash (data/broker_balance.json, 2026-12-01): the same
+            from . import broker_balance as BB      # book as the running bot (multi_account.Account._funded_closes)
+            nm = (r.get("nt_account") or r.get("name")) if r.get("adapter") == "ninjatrader" else None
+            td = today or _dt.date.today().isoformat()
+            h = BB.hist_from_file(nm, f.get("start"), os.path.dirname(os.path.abspath(sp))) if nm and f.get("start") else {}
+            pa, corr = BB.funded_adjust(h, days, f.get("payouts"), 0.0, float(P.get("start") or 0.0) or 25000.0, today=td)
+            if pa or corr:
+                for d, c in corr.items():
+                    days[d] = round(days.get(d, 0.0) + c, 2)
+                prior = pa
+                last = max(d for d in h if d < td)
+                anc = {"as_of": last, "balance": h[last], "src": "ninjatrader"}
+        except Exception:
+            pass
+        t = track(days, f.get("payouts") or {}, P, today=today, start=f.get("start"),
+                  name=r.get("name") or r.get("id"), prior=prior)
         t["id"] = r.get("id")
+        if anc:
+            t["anchor"] = anc
         out.append(t)
     return out
 

@@ -672,9 +672,41 @@ class Account:
         except Exception:
             return None
 
+    # ---- funded mode: the book follows NinjaTrader's real day-close cash (2026-12-01, as account B's funded stage)
+    def _fbroker(self):
+        if self.mode != "funded" or not self.start_day() or not self._broker_name():
+            return None
+        from . import broker_balance as BB
+        return BB.for_bot(getattr(self.router, "bot", None))
+
+    def _funded_closes(self, closes, today):
+        """closes [(day, t, pnl)] -> (closes + one correction close per anchored day, prior) (broker_balance.funded_adjust);
+        unchanged without a NinjaTrader anchor. Never raises."""
+        prior = float(self.spec.get("eval_prior_pnl") or 0.0)
+        try:
+            b = self._fbroker()
+            h = b.hist(self._broker_name(), self.start_day()) if b is not None else {}
+            if not h:
+                return closes, prior
+            from . import broker_balance as BB
+            start = self.start_day()
+            raw = {}
+            for d, _, p in closes:
+                if str(d) >= start:
+                    raw[str(d)] = round(raw.get(str(d), 0.0) + float(p), 2)
+            pa, corr = BB.funded_adjust(h, raw, (self.spec.get("funded") or {}).get("payouts"), prior,
+                                        float(self.rules["start"]), today=today)
+            return list(closes) + [(d, 0, c) for d, c in sorted(corr.items())], prior + pa
+        except Exception:
+            return closes, prior
+
     def state(self, today: str, mode: str | None = None, raw: bool = False):
-        st = sizing_state(mode or self.mode, [(d, t, p) for d, t, p, *_ in self.all_closes()], today, self.start_day() or None,
-                          self.rules, prior=float(self.spec.get("eval_prior_pnl") or 0.0),
+        cl = [(d, t, p) for d, t, p, *_ in self.all_closes()]
+        prior = float(self.spec.get("eval_prior_pnl") or 0.0)
+        if (mode or self.mode) == "funded":
+            cl, prior = self._funded_closes(cl, today)
+        st = sizing_state(mode or self.mode, cl, today, self.start_day() or None,
+                          self.rules, prior=prior,
                           payouts=(self.spec.get("funded") or {}).get("payouts"), n_today=self.entries_today(today),
                           anchor=self.anchor())
         if raw or (mode or self.mode) not in EVAL_MODES or st is None:
@@ -689,6 +721,8 @@ class Account:
 
     def broker_tick(self, now):
         """Day-close auto-anchor + one "balance differs" push a day for this account. Never raises."""
+        if self.mode == "funded":
+            return self._funded_broker_tick(now)
         try:
             b = self._broker()
             if b is None:
@@ -706,6 +740,34 @@ class Account:
             if st is None:
                 return
             d = b.drift(self._broker_name(), start + float(st["profit"]) + float(st["cum"]), self.rules, now=int(now))
+            if d:
+                self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
+                self.router.notify(f"{self.name} balance differs",
+                                   f"NinjaTrader ${d['real']:,.2f}, bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f})",
+                                   f"baldiff:{self._broker_name()}:{d['day']}")
+        except Exception as e:
+            self.log("error", f"real balance check failed: {e.__class__.__name__}: {e}")
+
+    def _funded_broker_tick(self, now):
+        """Funded mode: remember NinjaTrader's real day-close cash (the funded book follows it: _funded_closes) + one
+        "balance differs" push a day. Read-only towards the broker. Never raises."""
+        try:
+            b = self._fbroker()
+            if b is None:
+                return
+            start = float(self.rules["start"])
+            today = trading_day(now)
+
+            def book_floor():
+                return start + float(self.state(today, raw=True)["floor"])
+            a = b.observe(self._broker_name(), self.start_day(), self.rules, book_floor=book_floor, now=int(now))
+            if a:
+                self.log("risk", f"funded: real balance from NinjaTrader at the {a['as_of']} close ${a['balance']:,.2f}; "
+                                 "the funded book follows it from now on")
+            st = self.state(today, raw=True)
+            if st is None:
+                return
+            d = b.drift(self._broker_name(), start + float(st["balance"]) + float(st["cum"]), self.rules, now=int(now))
             if d:
                 self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
                 self.router.notify(f"{self.name} balance differs",

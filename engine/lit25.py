@@ -189,7 +189,7 @@ class SharedAtlas(AB.AccountB):
     def day_pnl(self, day) -> float:
         return round(sum(float(p) for d, _, p, *_ in self.all_closes() if d == day), 2)
 
-    def funded_days(self, today=None) -> dict:
+    def _funded_raw_days(self, today=None) -> dict:
         F = self.spec.get("funded") or {}
         days = {}
         for d, _, p, *_ in self.all_closes():
@@ -202,8 +202,10 @@ class SharedAtlas(AB.AccountB):
         F = self.spec["funded"]
         if not F.get("start"):
             return None
-        st = MA.sizing_state("funded", [(d, t, p) for d, t, p, *_ in self.all_closes()], today, F["start"], self.rules,
-                             prior=float(F.get("prior") or 0.0), payouts=dict(F.get("payouts") or {}))
+        cl, prior, info = self._funded_anchored([(d, t, p) for d, t, p, *_ in self.all_closes()], today)   # NinjaTrader's real cash
+        st = MA.sizing_state("funded", cl, today, F["start"], self.rules, prior=prior, payouts=dict(F.get("payouts") or {}))
+        if info:
+            st["anchor"] = info
         if F.get("payouts"):
             lock = float(self.rules["lock"])
             if float(st["floor"]) < lock:
