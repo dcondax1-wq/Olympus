@@ -355,6 +355,11 @@ def funded_adjust(hist: dict | None, days: dict | None, payouts: dict | None = N
     hist = {str(d): float(v) for d, v in (hist or {}).items() if _f(v) is not None and (today is None or str(d) < str(today))}
     if not hist:
         return 0.0, {}
+    # red team (anchor): MFFU shows a sim funded account's PROFIT as its balance (ATLAS funded "$401", not $25,401; CLAUDE.md /
+    # docs/ACCOUNT_RULES.md). A funded 25K can never really sit below half its start (the MLL ends it ~$1,000 under), so a
+    # day-close cash that low is the zero-based form: read it as start + cash, never as a -$25,000 "correction" that would mark
+    # the account lost and stop ATLAS funded
+    hist = {d: (v + float(start_bal) if v < float(start_bal) * 0.5 else v) for d, v in hist.items()}
     bk = {str(d): float(v) for d, v in (days or {}).items() if str(d) != "0000-00-00"}
     pay = {str(d): float(v) for d, v in (payouts or {}).items() if _f(v)}
 

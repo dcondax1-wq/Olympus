@@ -767,7 +767,14 @@ class Account:
             st = self.state(today, raw=True)
             if st is None:
                 return
-            d = b.drift(self._broker_name(), start + float(st["balance"]) + float(st["cum"]), self.rules, now=int(now))
+            led = start + float(st["balance"]) + float(st["cum"])
+            try:                                  # red team (anchor): a zero-based funded cash (MFFU shows profit) is compared as profit
+                r = b.row(self._broker_name(), self.rules, int(now))
+                if r is not None and float(r["cash"]) < start * 0.5:
+                    led -= start
+            except Exception:  # noqa: BLE001
+                pass
+            d = b.drift(self._broker_name(), led, self.rules, now=int(now))
             if d:
                 self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")
                 self.router.notify(f"{self.name} balance differs",

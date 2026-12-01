@@ -1115,7 +1115,14 @@ class AccountB:
             st = self._funded_state(today)
             if st is None:
                 return
-            d = b.drift(self.name, start + float(st["balance"]) + float(st["cum"]), self.rules, now=int(now))
+            led = start + float(st["balance"]) + float(st["cum"])
+            try:                                  # red team (anchor): a zero-based funded cash (MFFU shows profit) is compared as profit
+                r = b.row(self.name, self.rules, int(now))
+                if r is not None and float(r["cash"]) < start * 0.5:
+                    led -= start
+            except Exception:  # noqa: BLE001
+                pass
+            d = b.drift(self.name, led, self.rules, now=int(now))
             if d:
                 from . import broker_balance as BB
                 self.log("risk", f"balance differs: NinjaTrader ${d['real']:,.2f}, ledger ${d['ledger']:,.2f}")

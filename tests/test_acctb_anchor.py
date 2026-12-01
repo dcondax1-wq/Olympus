@@ -279,12 +279,22 @@ def extra(tmp):
           t.get("balance") == 25580.0 and (t.get("anchor") or {}).get("as_of") == "2026-11-30", rows)
 
 
+def zero_based():
+    """red team: MFFU shows a sim funded account's PROFIT as its balance ($580, not $25,580): never a -$25,000 correction."""
+    from engine import broker_balance as BB
+    days = {"2026-11-28": 319.0}
+    a = BB.funded_adjust({"2026-11-28": 25580.0}, days, {}, 0.0, 25000.0, today="2026-12-01")
+    b = BB.funded_adjust({"2026-11-28": 580.0}, days, {}, 0.0, 25000.0, today="2026-12-01")
+    check(f"rt. a zero-based day-close cash ($580) anchors like $25,580 -> {b} vs {a}", a == b and abs(b[0] - 261.0) < 0.01, (a, b))
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         replay(os.path.join(tmp, "replay"))
         no_row(tmp)
         pure()
         extra(tmp)
+        zero_based()
     ok = all(RESULTS)
     print(f"test_acctb_anchor: {sum(RESULTS)}/{len(RESULTS)} {'PASS' if ok else 'FAIL'}", flush=True)
     return 0 if ok else 1
