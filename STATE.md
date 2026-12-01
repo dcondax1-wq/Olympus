@@ -27,6 +27,16 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-11-30 night landing (pc 47d9e5f2b, PC updated 23:24 ET by remote Update now; gate SAME 2,304; RT PASS all)
+- day-acctb-anchor-rt: funded books (ATLAS funded, Rapid/combo25/lit25 funded, funded extras) re-anchor to NinjaTrader cash at the
+  day roll (first anchor = 12-01 close, 18:00 ET); profit-form cash ($580) handled. day-handclose-extras: hand close on multi_account
+  LIT lanes. day-nttruth: "nt" block (masked last4) + phone shows NinjaTrader truth / "differs" line. day-pcdisk: tick retention
+  (ES rows dropped, zstd, keep 365 d NQ, deletions only < 2.5 GB). day-notify-fix-rt: 60 kinds audited, dedupe, hang guard 1 channel.
+- Night edge hunt (research/night-2026-11-30/, 12 agents + skeptics): ALL NO (OF filter, POSEIDON x6, LIT/ATLAS exits x17, BLITZ x5,
+  A+/B grade, 12 pro-trader rules). Earlier tonight: ES/factory x8 NO, sh_asia WATCH / sh_trend NO, MACD BE x6 NO.
+- Open: numba cache trap in tools/stophunt (paper hunts 'error'); hedge_close topic shared ATLAS/BLITZ; owner: NinjaTrader
+  'Connect on startup' OFF, CLEAN_STORAGE optional now (auto-clean tonight).
+
 ## 2026-11-30 Monday midday landing (pc, gate SAME 2,304 polls; PC applies at 16:00 ET "Update now" or 17:02)
 - Owner hand-closed ALL trades (50K ~08:25, ATLAS funded + 25K #2 ~10:05, about +$900 / +$180 / +$180): the bot never saw it -> "in trade · $0".
   Fix day-handclose (LiveBot._hand_close_sync + AccountB.heal_hand_close, inherited by Rapid / combo25): books ~$ at the market,
