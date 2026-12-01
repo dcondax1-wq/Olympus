@@ -358,6 +358,7 @@ def from_report(m: dict) -> dict:
     ev = {"kind": kind, "key": k, "title": str(m.get("title") or "Olympus"), "body": str(m.get("body") or ""),
           "notify_type": nt, "priority": m.get("priority"), "report": True, "dual": crit}
     if isinstance(m.get("card"), dict):              # night-nq-cards: the day summary / week report as a picture on Telegram
+        ev["card"] = m["card"]                       # day-notify-fix: the one sentence reads the rows (real accounts only, no "today.")
         try:                                         # (any trouble: no photo = the text message, exactly as before)
             from . import trade_card as _tc
             ph = _tc.summary_photo(m["card"], k)
@@ -870,6 +871,11 @@ TOPICS = [   # (topic, window seconds, key / title words)
     ("payout", 12 * 3600, ("payout:", "payout5:", "fleet:payout", "payout ready")),
     ("passed", 12 * 3600, ("life:passed", "fleet:passed", "eval:passed", "profit target reached", "eval passed", "passed the eval")),
 ]
+# red team #55: a "<prefix>:" made of these words is a problem sentence, not an account ("Bot down:", "Feed stale:", "No stop on
+# your trade:"); any other prefix outside msg_style.ACCT_RX ("Apex PA", a custom extra label) is still an account and keeps its topic
+PROBLEM_RX = re.compile(r"\b(bot|bots|feed|stop|stopped|update|clock|ninjatrader|pc|trade|position|hedge|roll|data|server|report|"
+                        r"alarm|order|orders|down|stale|frozen|restart|restarted|crash|missing|failed|kill|flatten|drift|disk|"
+                        r"connection|disconnected|price|limit|news|halt|alert)\b", re.I)
 BACK_WORDS = ("back:", ":back:", "hang:back", "crit_clear", "back to normal", "resolved", "answers again", "is back")
 
 
@@ -883,8 +889,19 @@ def topic_of(ev: dict) -> tuple:
             return None, 0, False
         words = f"{key} {str(ev.get('title') or '').lower()}"
         back = any(w in words for w in BACK_WORDS)
-        title = str(ev.get("title") or "")
+        if key.startswith("hang:restart") and re.search(r":\s*restarted\b", words) and "fail" not in words:
+            back = True                                   # day-notify-fix: "the bot froze and restarted itself" = fixed: it clears bot_down
+        title = re.sub(r"^[^\w(]+", "", str(ev.get("title") or ""))     # a styled title's leading emoji off
         who = title.split(":", 1)[0].strip().lower() if ":" in title and len(title.split(":", 1)[0]) <= 40 else ""
+        try:   # day-notify-fix: only a prefix that NAMES an account splits the topic. A styled sentence ("⚠️ Feed stale: ...", made by
+            from . import msg_style      # notify.problem_message before the bus) made "feed stale" its own "account": the fast alarm and
+            # red team #55: drop the prefix only when it is a PROBLEM phrase (one of the topics' own words), never because a real
+            # account name is not in ACCT_RX ("Lucid 50K" is, "Apex PA" / a custom extra label is not: those kept their own topic)
+            if who and not msg_style.ACCT_RX.search(who) and (PROBLEM_RX.search(who) or any(
+                    len(n.strip(" :")) > 3 and n.strip(" :") in who for _nm, _w, ns in TOPICS for n in ns)):
+                who = ""
+        except Exception:
+            pass
         # red team #51: EVERY topic is per account (a second account's no-stop / not-armed / hedge is its own message, never a
         # "repeat"): the title's "<who>:" prefix, else the key's last part when it names one (cond:no_stop:atlas -> "atlas")
         tail = key.rsplit(":", 1)[-1] if ":" in key else ""

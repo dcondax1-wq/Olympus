@@ -39,7 +39,19 @@ JARGON = [
     (r"\bliquidity sweep\b", "a run past a level"), (r"\bswept\b", "ran past"), (r"\bsweep\b", "run past a level"),
     (r"\bOIF\b", "order file"), (r"\bDLL\b", "daily loss limit"), (r"\bMLL\b", "max loss limit"), (r"\bRTH\b", "the main session"), (r"\bETH\b", "overnight"), (r"\bhb\b", "report"), (r"\bheartbeat\b", "report"),
     (r"\bwatchdog\b", "safety check"), (r"\bself-heal(ed)?\b", "auto-fix"), (r"\breconcile[d]?\b", "check"),
+    # day-notify-fix 2026-12-01 (owner: "I want notifications fixed"): code words that still reached the phone
+    (r"\bZEUS not polling\b", "Bot not responding"), (r"\bZEUS breaker\b", "Safety brake"), (r"\bZEUS learned\b", "Bot learned"),
+    (r"\bbacktest twin\b", "test results"), (r"\bdid not route\b", "did not place"), (r"\brout(?:ed|es)\b", "placed"),
+    (r"\broute\b", "place"), (r"\(\s*guards?:\s*clock\s*\)", "(PC clock off)"), (r"\(\s*guards?:[^)]*\)", ""), (r"\bguards?:\s*", ""),
+    (r"\bSTARTUP DISARMED\b", "not armed at start"), (r"\s*\(?\bCLOSEPOSITION\b\)?", ""), (r"\bmicros\b", "MNQ"),
+    (r"\bLE_(?:Bar)?Feed\b", "the bar feed"), (r"\bLE_TickRec\b", "the tick recorder"), (r"\bLE_\w+", "the NinjaTrader add-on"),
 ]
+BAT_WORDS = {"GO_LIVE_EVAL": "START BOT", "GO_LIVE": "START BOT", "START_BOT": "START BOT", "STOP_BOT": "STOP BOT",
+             "START": "START BOT", "STOP": "STOP BOT"}
+BAT_RX = re.compile(r"(?:\b[\w.-]+[/\\])*([A-Za-z][A-Za-z0-9_]*)\.bat\b")   # tools/bat/GO_LIVE_EVAL.bat -> START BOT
+CODE_RX = re.compile(r"\b(?:git|python|pip|cmd|powershell)\s+\S|[\w/\\.-]+\.(?:py|json|jsonl|txt|log|csv|cs|ps1|md)\b|&&|"
+                     r"\bTraceback\b|\bStuck at\b|\b\w+Error\b")   # a sentence a phone cannot use
+ACCT_RX = re.compile(r"(?:zlarior|atlas|rapid|blitz|\blit\b|\d+\s?k\b|#\d|funded|eval)", re.I)  # a "<who>:" prefix that names an account
 JARGON_RX = [(re.compile(a, re.I), b) for a, b in JARGON]
 R_RX = re.compile(r"\s*\(?[+\-−]?\d+(?:\.\d+)?\s?R\b\)?(?:\s*multiple)?")         # "+1.6R", "(-1.0R)", "5.5R": the owner reads $
 # account numbers / firm ids: letters + a 5+ digit run (MFFUEVBLDR1234567, FFN12345678) or a bare 7+ digit number. red team #51:
@@ -99,6 +111,9 @@ def scrub(s, n: int = LINE_MAX) -> str:
     s = ID_RX.sub("", s)
     s = KEY_RX.sub("", s)
     s = R_RX.sub("", s)
+    s = BAT_RX.sub(lambda m: BAT_WORDS.get(m.group(1).upper(), m.group(1).replace("_", " ").title()), s)
+    s = re.sub(r"\bLIT\b(?!_)", "Zlarior", s)                    # the owner's name for the bot (LIT = Zlarior)
+    s = re.sub(r"\b[a-z]+(?:_[a-z]+)+\b", lambda m: m.group(0).replace("_", " "), s)     # feed_stale -> feed stale
     for rx, b in JARGON_RX:
         s = rx.sub(b, s)
     s = s.replace("−", MINUS)
@@ -188,7 +203,7 @@ def entry_lines(ev) -> tuple:
 
 
 EXIT_PLAIN = {"target": "", "stop": "", "breakeven": "", "time exit": "closed at the time limit", "day's end": "closed at the day's end",
-              "before the close": "closed before the market close", "kill switch": "closed by the kill switch", "flattened": "closed by hand",
+              "before the close": "closed before the market close", "kill switch": "closed by the kill switch", "flattened": "closed by Flatten",
               "for a lit entry": "closed for a Zlarior entry", "no-hedge rule": "closed: no-hedge rule", "news": "closed for the news",
               "cut early": "cut early", "15-min rule": "closed by the 15-minute rule", "time stop": "closed at the time limit",
               "banked": "profit banked", "mffu price-limit rule": "closed by MFFU's price-limit rule"}
@@ -250,6 +265,14 @@ def _wins_losses(day: str | None = None) -> tuple:
         return None, None
 
 
+def _paper(name) -> bool:
+    try:
+        from . import tg_pretty
+        return bool(tg_pretty._paper_words(name))
+    except Exception:
+        return False
+
+
 def _rows_line(rows) -> str:
     out = []
     for r in rows or []:
@@ -290,8 +313,10 @@ def day_lines(ev, title, body) -> tuple:
     l1 = _join(f"{E['day']} Today {usd(tot) if abs(tot or 0) > 0.5 else '$0'}" if tot is not None else f"{E['day']} {_plain(title)}", score)
     l2 = _rows_line(rows) if rows else ""
     if not l2:
-        acc = [s for s in sentences(body) if MONEY_RX.search(s)]
-        l2 = scrub(" · ".join(re.sub(r":\s*", " ", re.split(r",", s)[0]) for s in acc[:3])) if acc else NOTHING
+        acc = [s for s in sentences(body) if MONEY_RX.search(s) and not _paper(s)]
+        # day-notify-fix: "Zlarior 50K: +$900 today, +$900 week." -> "Zlarior 50K +$900" (was "+$900 today." inside the ( ))
+        parts = [re.sub(r"\s+today\b", "", re.sub(r":\s*", " ", re.split(r",", s)[0])).rstrip(" .") for s in acc[:4]]
+        l2 = " · ".join(scrub(x, 40) for x in parts) if acc else NOTHING
     return l1, l2
 
 
@@ -325,9 +350,11 @@ def emoji_for(ev, title, body) -> str:
     if ev.get("kind") == "bot_stopped" or ev.get("dual") or "no stop" in t or "stop missing" in t or "not running" in tl \
             or re.search(r"\b(bot|server|ninjatrader|pc)\b.*\b(stopped|down|closed|crashed)\b", tl):
         return E["alarm"]
+    if re.search(r"\b(failed|lost|locked|closed the account|not ready|needs you|drift|behind|something to fix)\b", tl) and "back" not in tl:
+        return E["warn"]                                  # day-notify-fix: "ATLAS 25K failed" was 💰, "NOT READY" / clock drift were ℹ️
     if k.startswith("guard:goal:") or "target reached" in tl or "passed" in tl:
         return E["goal"] if ("reached" in tl or "passed" in tl or k.endswith(":100")) else E["up"]
-    if k.startswith(("payout", "life:")) or "payout" in tl:
+    if k.startswith(("payout", "life:", "money:")) or "payout" in tl:
         return E["money"]
     if k.startswith("guard:quiet:") or "no trade for" in tl:
         return E["cal"]
@@ -426,12 +453,34 @@ def _lc(s: str) -> str:
 
 
 _KEEP_CAPS = {"MNQ", "NQ", "LIT", "ATLAS", "MFFU", "PC", "ZEUS", "BLITZ", "ET", "LONG", "SHORT", "BUY", "SELL", "CPI", "FOMC",
-              "STOP", "START", "BOT", "TEST", "OK", "AI"}
+              "STOP", "START", "BOT", "TEST", "OK", "AI", "VWAP", "ORB", "VIX", "NFP", "PCE", "GDP", "EMA", "MACD", "USA", "MES",
+              "POSEIDON", "OLYMPUS", "MNQZ", "MNQH"}
+
+
+_CAPS_RX = re.compile(r"\b[A-Z]{2,}(?:\s+[A-Z]{2,})*\b")
+
+
+def calm(t: str) -> str:
+    """day-notify-fix: no shouting anywhere ('Zlarior 50K: NOT READY at 09:00' -> 'not ready', 'TRADE HAS NO STOP' -> 'Trade has no
+    stop'); names, buttons and sizes ('ATLAS 25K', 'START BOT', 'MNQ') stay. A run of one short word ('OK', 'ET') stays."""
+    def low(m):
+        ws = m.group(0).split()
+        if len(ws) == 1 and (len(ws[0]) < 4 or ws[0] in _KEEP_CAPS):
+            return m.group(0)
+        if all(w in _KEEP_CAPS for w in ws):
+            return m.group(0)
+        out = [w if w in _KEEP_CAPS and w not in ("STOP", "START", "TEST", "BOT", "LONG", "SHORT") or (w in ("START", "STOP") and
+               i + 1 < len(ws) and ws[i + 1] == "BOT") or (w == "BOT" and i and ws[i - 1] in ("START", "STOP")) else w.lower()
+               for i, w in enumerate(ws)]
+        return " ".join(out)
+    s = _CAPS_RX.sub(low, str(t or ""))
+    return (s[0].upper() + s[1:]) if s and s[0].islower() and str(t or "")[:1].isupper() else s
 
 
 def _calm_title(t: str) -> str:
     """'MISSED TRADE' / 'FEED STALE: bars 6 min old' -> 'Missed trade' / 'Feed stale: bars 6 min old' (no shouting); names and
     sizes ('ATLAS 25K') stay as they are."""
+    t = calm(t)
     head, sep, rest = t.partition(":")
     ws = head.split()
     alpha = [w for w in ws if w.isalpha()]
@@ -556,7 +605,7 @@ def special_sentence(ev, title, body):
     if k == "hedge_risk":
         nf = [scrub(x, 30) for x in ev.get("not_flat") or []]
         if nf:
-            return _fit(f"{E['hand']} Hand trade: wait until every account is flat (not flat: {', '.join(nf)})",
+            return _fit(f"{E['hand']} Hand trade: wait until every account is flat ({', '.join(nf)} still open)",
                         f"{E['hand']} Hand trade: wait until every account is flat")
         return None
     if k == "channel_down":
@@ -572,7 +621,57 @@ def special_sentence(ev, title, body):
         side = re.search(r"\b(LONG|SHORT)\b", t)
         return _end(f"{E['setup']} Possible {side.group(1).capitalize() + ' ' if side else ''}trade forming"
                     + (f" ({m.group(1)} of 10 steps)" if m else "") + ", the bot enters by itself")
-    if str(ev.get("key") or "").startswith("digest:"):
+    key = str(ev.get("key") or "")
+    tl = str(title or "")
+    if key.startswith("heal:") or tl.lower().startswith("pc self-heal"):          # day-notify-fix: tools self_heal "needs you"
+        b = re.sub(r"^\s*self-heal could not fix:\s*", "", str(body or ""), flags=re.I)
+        what, _, nxt = b.partition(". Next: ")
+        what, nxt = scrub(what.rstrip(". "), 80), scrub(re.sub(r"\s*\([^)]*\)", "", nxt).rstrip(". "), 70)
+        if what:
+            return _fit(f"{E['warn']} PC needs you: {what}; {_lc(nxt)}" if nxt else "", f"{E['warn']} PC needs you: {what}")
+    if key.startswith("hang:") or tl.lower().startswith(("pc server hung", "pc server hangs")):   # engine/hang_guard
+        m = re.search(r"did not answer for (\d+) min", str(body or ""))
+        mins = f" for {m.group(1)} min" if m else ""
+        low = tl.lower()
+        if "again" in low:
+            return _end(f"{E['alarm']} The bot keeps freezing: on the PC press STOP BOT, then START BOT")
+        if "failed" in low:
+            return _end(f"{E['alarm']} The bot froze{mins} and could not restart: on the PC press STOP BOT, then START BOT")
+        if "not restarted" in low:
+            return _end(f"{E['alarm']} The bot froze with a trade open: it restarts by itself once flat, your stop is at the broker")
+        if "restarted" in low:
+            return _end(f"{E['upd']} The bot froze{mins} and restarted itself; it comes back armed on its own")
+    m = re.match(r"^\s*(MISSED TRADE|Missed trade|Held back by a rule)\s*·\s*([^·]+?)(?:\s*·\s*(LONG|SHORT))?\s*(\d{1,2}:\d{2})?(?:\s*ET)?\s*$", tl)
+    if m:                                         # engine/fill_audit "MISSED TRADE · Zlarior · LONG 10:32 ET" (day-notify-fix)
+        who, side, hm_ = scrub(m.group(2), 30), (m.group(3) or "").capitalize(), m.group(4)
+        b = _WS.sub(" ", str(body or "")).strip()
+        mb = re.search(r"\b(LONG|SHORT)\s+(?:\d+\s+MNQ\s+)?at\s+(\d{1,2}:\d{2})", b)
+        if mb and not side:                       # "LIT's model took LONG 4 MNQ at 10:32 ET; the bot did not route it (guards: clock)."
+            side, hm_ = mb.group(1).capitalize(), hm_ or mb.group(2)
+        if "did not:" in b:
+            why = b.split("did not:", 1)[1]
+        else:
+            mp = re.search(r"\(([^()]*)\)\.?\s*$", scrub(b, 400))
+            why = mp.group(1) if mp else ("" if mb else b)
+        why = re.sub(r"\s*\([^)]*\)", "", scrub(re.sub(r"\s*\([^)]*backtest\)\s*$", "", why), 200)).strip(" .;")
+        why = why if len(why) <= 45 and not re.fullmatch(r"(?:it was )?not placed", why, re.I) else ""
+        mu = re.search(r"([+\-−]?\$[\d,]+(?:\.\d+)?) in the backtest", b)
+        v = _num(mu.group(1)) if mu else None
+        money = (f", it would have made {usd(v)}" if v > 0.5 else f", it would have lost {usd(v)}" if v < -0.5 else "") if v is not None else ""
+        what = " ".join(x for x in (side or "trade", f"at {hm_} ET" if hm_ else "") if x)
+        if m.group(1).lower().startswith("held"):
+            base = f"{E['pause']} {who} skipped a {what} on purpose"
+            return _fit(f"{base} ({why}){money}" if why else "", f"{base} ({why})" if why else "", base)
+        base = f"{E['warn']} Missed trade on {who}: the {what} not placed"
+        return _fit(f"{base} ({why}){money}" if why else "", f"{base} ({why})" if why else "", base + money, base)
+    m = re.match(r"^ZEUS\s*-\s*[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s*-\s*(.+)$", tl)                  # tools/morning_brief title
+    if m and (key.startswith("guard:brief:") or ev.get("kind") == "brief" or str(ev.get("notify_type")) == "morning_brief"):
+        parts = []
+        for x in [x.strip() for x in m.group(1).split(" - ") if x.strip()]:
+            y = re.match(r"^([+\-−]?\$[\d,]+(?:\.\d+)?)\s+yesterday$", x)
+            parts.append(f"yesterday {y.group(1)}" if y else calm(x).lower() if x.isupper() else calm(x))
+        return _fit(f"{E['sun']} Good morning: {', '.join(parts)}", f"{E['sun']} Good morning: {parts[0]}" if parts else "")
+    if key.startswith("digest:"):
         items = [x for x in sentences(body) if x]
         names = []
         for x in items:
@@ -588,6 +687,49 @@ def special_sentence(ev, title, body):
     return None
 
 
+_REP_OPEN = re.compile(r"^(?P<who>.+?)\s+(?P<side>LONG|SHORT)\s+opened(?:\s*\|\s*risk\s+\$(?P<risk>[\d,.]+))?"
+                       r"(?:\s*\|\s*target\s+\+?\$(?P<gain>[\d,.]+))?", re.I)
+_REP_CLOSE = re.compile(r"^(?P<who>.+?)\s+closed\s+(?P<usd>[+\-−]?\$[\d,.]+)", re.I)
+_REP_QTY = re.compile(r"\b(LONG|SHORT)\s+(\d+)\s+micros?(?:\s+at\s+([\d,]+(?:\.\d+)?))?", re.I)
+_REP_WHY = re.compile(r"(?:micros?:|Closed:)\s*([A-Z][A-Z0-9 ]*?)(?:\s+at\s+([\d,]+(?:\.\d+)?))?,", re.I)
+
+
+def _num(x):
+    try:
+        return float(str(x).replace(",", "").replace("−", "-").replace("$", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def report_trade_sentence(ev, title, body):
+    """day-notify-fix: the 15-minute report's trade copy (tools/pc_report open: / close:, sent only when the instant alert did not
+    get through) in the SAME words as the instant one: '🟢 Short 2 MNQ @ 25,127 on Zlarior 50K: +$396 if it wins, -$84 if it
+    loses.' / '✅ Won +$514 on Zlarior 50K (Short 2 MNQ).' / '✋ You closed ...'. Was 'ℹ️ Zlarior 50K SHORT opened | risk $84 | ...'.
+    None when the words do not parse (the plain notice then)."""
+    key, t, b = str(ev.get("key") or ""), _WS.sub(" ", str(title or "")).strip(), _WS.sub(" ", str(body or "")).strip()
+    q = _REP_QTY.search(b)
+    if key.startswith("open:"):
+        m = _REP_OPEN.match(t)
+        if not m:
+            return None
+        return entry_sentence({"kind": "entry", "account": m.group("who"), "side": m.group("side"), "qty": q.group(2) if q else None,
+                               "price": _num(q.group(3)) if q and q.group(3) else None,
+                               "gain": _num(m.group("gain")) if m.group("gain") else None,
+                               "risk": _num(m.group("risk")) if m.group("risk") else None})
+    if key.startswith("close:"):
+        m = _REP_CLOSE.match(t)
+        if not m:
+            return None
+        w = _REP_WHY.search(b)
+        why = (w.group(1).strip().upper() if w else "")
+        web = {"exit": why, "side": q.group(1).upper() if q else None, "qty": _num(q.group(2)) if q else None}
+        if q and q.group(3) and w and w.group(2):
+            web.update(entry=_num(q.group(3)), exit_px=_num(w.group(2)))
+        return exit_sentence({"kind": "exit", "account": m.group("who"), "usd": _num(m.group("usd")), "side": web["side"],
+                              "qty": web["qty"], "reason": why, "web": web})
+    return None
+
+
 def _clause(x: str, money: bool = False) -> str:
     """The short part of a long sentence: the part with the $ (money) or the first part, before a colon."""
     parts = [p.strip() for p in re.split(r":\s+", x) if p.strip()]
@@ -596,8 +738,16 @@ def _clause(x: str, money: bool = False) -> str:
     return parts[0] if parts and len(parts[0].split()) >= 3 else ""
 
 
+def _colons(s: str) -> str:
+    """One ': ' per sentence: '🚨 Bot down: open the PC: if it stays' -> '🚨 Bot down: open the PC, if it stays' (day-notify-fix)."""
+    i = s.find(": ")
+    return s if i < 0 else s[: i + 2] + s[i + 2:].replace(": ", ", ")
+
+
 def notice_sentence(ev, title, body) -> str:
     e = emoji_for(ev, title, body)
+    title = re.sub(r"\s+·\s+(?=[A-Za-z])", " on ", str(title or ""), count=1)      # "MISSED TRADE · Zlarior" -> "... on Zlarior"
+    body = "\n".join(x for x in sentences(body) if not CODE_RX.search(x))         # a git line / file name is no use on a phone
     t = _calm_title(_plain(title) or scrub((sentences(body) or [""])[0])).rstrip(" .:;") or "Olympus notice"
     t = t[0].upper() + t[1:]
     if re.search(r"no trade for \d+ days?$", t) and "MFFU" not in t:
@@ -617,8 +767,8 @@ def notice_sentence(ev, title, body) -> str:
         short = re.split(r"\s+(?:while|because|so that|until|unless)\s+", then or bare)[0]
         for y in (x, bare, then, short if short != (then or bare) else "", _clause(x, money=x == mon and x != act)):
             if y and (x != mon or x == act or MONEY_RX.search(y)):
-                cands.append(f"{e} {t}{sep}{_lc(y.rstrip('.'))}")
-    return _fit(*cands, f"{e} {t}")
+                cands.append(_colons(f"{e} {t}{sep}{_lc(calm(y).rstrip('.'))}"))
+    return _fit(*cands, _colons(f"{e} {t}"))
 
 
 def sentence(ev: dict, title: str = "", body: str = "") -> str:
@@ -634,7 +784,10 @@ def sentence(ev: dict, title: str = "", body: str = "") -> str:
             t1 = t0 if t0.startswith(EMOJIS) else f"{E['test']} {t0 or 'Test'}"
             b1 = re.split(r"(?<=[.!?])\s", _WS.sub(" ", str(body or "")).strip())[0].rstrip(".")
             return one(_fit(f"{t1.rstrip('.')}, {b1}" if b1 else t1, t1))
-        if k == "entry" and not ev.get("report"):
+        rt = report_trade_sentence(ev, title, body) if key.startswith(("open:", "close:")) else None
+        if rt:
+            s = rt
+        elif k == "entry" and not ev.get("report"):
             s = entry_sentence(ev)
         elif k == "exit" and not ev.get("report"):
             s = exit_sentence(ev)
@@ -680,6 +833,8 @@ def from_payload(p: dict) -> dict:
             name = notify.display_name(p)
         except Exception:
             name = str(p.get("account") or "")
+        if (p.get("keepalive") or str(p.get("title") or "").startswith("Keep-alive")) and not str(name).startswith("Keep-alive"):
+            name = f"Keep-alive on {name}"        # day-notify-fix: the app said "Lost -$2.40" where Telegram said "Keep-alive lost"
         ev = {"kind": "entry" if k == "fill" else "exit", "key": str(p.get("key") or ""), "account": name, "side": p.get("side"),
               "qty": p.get("qty"), "web": p}
         if k == "fill":

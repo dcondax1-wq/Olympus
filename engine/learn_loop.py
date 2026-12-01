@@ -650,7 +650,8 @@ def push_phone(text: str, title: str = "OLYMPUS learn", env=None, http=None) -> 
         cfg = PR.load_cfg(env)
         if not cfg.get("on") or not cfg.get("topic"):
             return False, "no private alert topic on this PC"
-        return PR.ntfy_post(cfg["ntfy"], cfg["topic"], text, title=title, priority="default", tags="brain", http=http)
+        return PR.ntfy_post(cfg["ntfy"], cfg["topic"], text, title=title, priority="default", tags="brain", http=http,
+                            style={"key": "learn:loop"})                                       # day-notify-fix: one sentence
     except Exception as ex:
         return False, f"{ex.__class__.__name__}: {str(ex)[:80]}"
 

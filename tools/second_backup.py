@@ -326,7 +326,8 @@ def notify(title: str, body: str, priority="default", http=None) -> bool:
         c = pc_report.load_cfg()
         if not c.get("topic") or not c.get("on"):
             return False
-        ok, _why = pc_report.ntfy_post(c["ntfy"], c["topic"], body, title=title, priority=priority, tags="floppy_disk", http=http)
+        ok, _why = pc_report.ntfy_post(c["ntfy"], c["topic"], body, title=title, priority=priority, tags="floppy_disk", http=http,
+                                       style={"key": "backup:week"})                          # day-notify-fix: one sentence
         return ok
     except Exception:
         return False

@@ -623,6 +623,7 @@ AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray
 AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
 AREAS["pc"].append("notify2_rt")    # red team #51: per-account topic gate, no "flat time passed" = passed, prices kept
 AREAS["nq"] += [x for x in ("handclose", "handclose_extras") if x not in AREAS["nq"]]   # day-handclose(-extras) 2026-11-30/12-01: hand closes booked
+AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind through the real bus on all 4 channels, one sentence, no dupes
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1218,7 +1218,8 @@ def app_payload(p: dict, now=None) -> dict:
         q["key"] = notify.mask_ids(q.get("key"))           # an extra account's key can end in its id: only the last 4 travel
         if style_on():
             from . import msg_style                          # day-onesentence: the one sentence (the same words as Telegram / ntfy)
-            q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key")))
+            q = msg_style.styled(dict(q, key=p.get("key") if k in ("fill", "outcome") else q.get("key"),
+                                      **({"keepalive": True} if str(p.get("title") or "").startswith("Keep-alive") else {})))
             q["key"] = notify.mask_ids(q.get("key"))
     except Exception:
         pass

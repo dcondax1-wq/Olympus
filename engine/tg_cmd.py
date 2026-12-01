@@ -404,7 +404,7 @@ class TgCommands:
         if self.back_done or now - self.started_at < BACK_AFTER_S:
             return
         self.back_done = True
-        from .remote_ctl import bot_status_text, load_done, save_done
+        from .remote_ctl import bot_status_text, load_done, save_done, status_sentence
         d = load_done(self.rc.done_path)
         last = d.get("last") or {}
         cid = str(last.get("id") or "")
@@ -420,6 +420,9 @@ class TgCommands:
         except Exception:  # noqa: BLE001
             pass
         text = f"PC is back up{' on ' + sha if sha else ''}. {bot_status_text(self.rc.bot)}"
+        if str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":      # day-notify-fix: one plain sentence, no code words
+            s = status_sentence(self.rc.bot)
+            text = "\U0001F49A PC is back up: " + s.split(": ", 1)[-1] if ": " in s else s
         send_reply(token, chat, text[:900], (last.get("tg") or {}).get("mid"), self.http)
         last["back"] = int(now)
         d["last"] = last

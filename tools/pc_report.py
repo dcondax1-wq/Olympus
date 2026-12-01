@@ -351,10 +351,18 @@ def _signed(body, core: bool = False, real: bool = True) -> str:
         return b
 
 
-def ntfy_post(base, topic, body, title=None, priority=None, tags=None, http=None) -> tuple:
-    """POST a message to an ntfy topic. -> (ok, why)."""
+def ntfy_post(base, topic, body, title=None, priority=None, tags=None, http=None, style=None) -> tuple:
+    """POST a message to an ntfy topic. -> (ok, why). style = {"key", "notify_type"} for a phone alert (day-notify-fix): the post
+    becomes the ONE sentence (engine/msg_style, no Title header) like every other alert; None = the words as given (the status
+    posts, machine data). LE_TG_PRETTY=0 = the old words."""
     if not topic:
         return False, "no topic"
+    if isinstance(style, dict) and str(os.environ.get("LE_TG_PRETTY", "1")).strip() != "0":
+        try:
+            from engine import msg_style
+            title, body = msg_style.ntfy_parts(*msg_style.lines({"kind": "report", "report": True, **style}, title or "", body or ""))
+        except Exception:  # noqa: BLE001
+            pass
     h = {"Content-Type": "text/plain; charset=utf-8"}
     if title:
         h["Title"] = _title_header(title)
@@ -2915,7 +2923,8 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
 
 def send_test(cfg: dict, http=None) -> tuple:
     return ntfy_post(cfg["ntfy"], cfg["topic"], "Reporting is back: this phone gets the bots' alerts from the PC (trade opened / closed, "
-                     "FEED STALE, bot down).", title="Bots back: test", priority="default", tags="white_check_mark", http=http)
+                     "FEED STALE, bot down).", title="Bots back: test", priority="default", tags="white_check_mark", http=http,
+                     style={"key": "test:ntfy", "kind": "test"})
 
 
 def after_run(quiet: bool = True) -> None:

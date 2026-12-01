@@ -222,7 +222,9 @@ def drill(mode):
         mp = FA._missed_problem({"key": f"exec:miss:{int(t) + 60}", "title": "Missed trade",
                                  "body": "LIT's model took LONG 4 MNQ at 10:32 ET; the bot did not route it (guards: clock)."})
         got = run(b, lambda: N.instant_problem(mp, now=t + 60))
-        expect(b, "4 missed trade", got, ["MISSED TRADE", "did not route"], both=True)
+        # day-notify-fix: plain words ("did not route" / "guards: clock" were jargon): "Missed trade on Zlarior: the Long at
+        # 10:32 ET not placed (PC clock off)."
+        expect(b, "4 missed trade", got, ["Missed trade", "not placed", "PC clock off"], both=True)
         # 5 bot stopped in market hours
         from engine import fast_alarm as F
         got = run(b, lambda: F.FastAlarm(clock=lambda: t)._start("bot_stopped", "The bot is not running in the entry hours "
