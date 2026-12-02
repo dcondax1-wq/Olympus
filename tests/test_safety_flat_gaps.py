@@ -98,6 +98,18 @@ def part3():
         fake.process()
         held = {k: v for k, v in fake.pos.items() if v and v[0]}
         check("3. a leg tick that raises: the flat-time close still goes out (account flat)", not held, f"broker {fake.pos}")
+        # red team nit: the flat time raising too must not hide the leg error (both logged)
+        logs = []
+        keep_log = ad._log
+        ad._log = lambda kind, text, **kw: (logs.append(str(text)), keep_log(kind, text, **kw))[1]
+
+        def boom2(t):
+            raise RuntimeError("a flat time bug")
+
+        ad._tick_flat_time = boom2
+        ad.tick()
+        txt = " | ".join(logs)
+        check("3. leg tick AND flat time raise: both errors are logged", "a leg tick bug" in txt and "a flat time bug" in txt, txt[:300])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
