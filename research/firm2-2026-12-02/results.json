@@ -1,0 +1,1036 @@
+{
+ "built": "2026-12-02 17:58",
+ "rules_checked": "2026-12-02",
+ "trades": "LIT live rules, 631 trades 2021-11..2026-10 (120 in 2026), $1.90/micro + 1 tick",
+ "eval_cfg": {
+  "base": "need",
+  "until": 80,
+  "room_f": 0.4,
+  "max_usd": null,
+  "margin": 0.95
+ },
+ "plans": [
+  {
+   "id": "mffu_builder_50k",
+   "firm": "MyFundedFutures",
+   "plan": "Builder 50K (baseline, owner's plan)",
+   "price": 91.8,
+   "monthly": false,
+   "act": 0.0,
+   "note": "owner's price",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 47.7,
+     "f10": 0.0,
+     "p15": 62.5,
+     "f15": 1.6,
+     "p20": 68.8,
+     "f20": 3.1,
+     "p60": 76.6,
+     "f60": 6.2,
+     "pass_med": 8.0,
+     "slow_pass": 18.4
+    },
+    "H2": {
+     "n": 78,
+     "p10": 42.3,
+     "f10": 0.0,
+     "p15": 55.1,
+     "f15": 0.0,
+     "p20": 65.4,
+     "f20": 0.0,
+     "p60": 93.6,
+     "f60": 0.0,
+     "pass_med": 12.0,
+     "slow_pass": 41.1
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 907,
+     "loss_6m": 1.5,
+     "first_med": 26.0,
+     "payouts_mean": 3.47
+    },
+    "H2": {
+     "per_month": 914,
+     "loss_6m": 2.4,
+     "first_med": 23.0,
+     "payouts_mean": 3.48
+    },
+    "2021-25": {
+     "per_month": 57,
+     "loss_6m": 51.5,
+     "first_med": 35.0,
+     "payouts_mean": 0.22
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 4625,
+     "net_per_month": 771,
+     "net_med_6m": 4708,
+     "net_p10_6m": 1236,
+     "paid_6m": 4751,
+     "fees_6m": 126,
+     "neg_6m": 8.4,
+     "months4_6_per_month": 972,
+     "first_pay_med": 42.5,
+     "any_pay": 91.6,
+     "evals_mean": 1.37,
+     "funded_lost_mean": 0.02
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 4485,
+     "net_per_month": 748,
+     "net_med_6m": 4669,
+     "net_p10_6m": 1214,
+     "paid_6m": 4609,
+     "fees_6m": 124,
+     "neg_6m": 8.3,
+     "months4_6_per_month": 947,
+     "first_pay_med": 43.0,
+     "any_pay": 91.7,
+     "evals_mean": 1.35,
+     "funded_lost_mean": 0.02
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -82,
+     "net_per_month": -14,
+     "net_med_6m": -184,
+     "net_p10_6m": -367,
+     "paid_6m": 145,
+     "fees_6m": 227,
+     "neg_6m": 91.5,
+     "months4_6_per_month": 31,
+     "first_pay_med": 72.5,
+     "any_pay": 8.5,
+     "evals_mean": 2.47,
+     "funded_lost_mean": 0.22
+    }
+   }
+  },
+  {
+   "id": "lucid_flex_50k",
+   "firm": "Lucid Trading",
+   "plan": "LucidFlex 50K (no DLL)",
+   "price": 124.0,
+   "monthly": false,
+   "act": 0.0,
+   "note": "$177 list -30% promo (SOPF, 2026-12-02); funded scaling plan 20 micros to +$1K, 30 to +$2K (not modelled: the funded preset already risks <= $1,500 ~ 20-30 micros on a 25-pt stop)",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 2.3,
+     "f10": 0.0,
+     "p15": 6.2,
+     "f15": 0.0,
+     "p20": 15.6,
+     "f20": 0.0,
+     "p60": 56.2,
+     "f60": 0.0,
+     "pass_med": 37.0,
+     "slow_pass": 88.9
+    },
+    "H2": {
+     "n": 78,
+     "p10": 1.3,
+     "f10": 0.0,
+     "p15": 9.0,
+     "f15": 0.0,
+     "p20": 14.1,
+     "f20": 0.0,
+     "p60": 85.9,
+     "f60": 0.0,
+     "pass_med": 33.0,
+     "slow_pass": 89.6
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 819,
+     "loss_6m": 1.7,
+     "first_med": 33.0,
+     "payouts_mean": 2.85
+    },
+    "H2": {
+     "per_month": 989,
+     "loss_6m": 3.0,
+     "first_med": 27.0,
+     "payouts_mean": 3.52
+    },
+    "2021-25": {
+     "per_month": 76,
+     "loss_6m": 56.3,
+     "first_med": 49.0,
+     "payouts_mean": 0.35
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 2918,
+     "net_per_month": 486,
+     "net_med_6m": 3476,
+     "net_p10_6m": -124,
+     "paid_6m": 3048,
+     "fees_6m": 131,
+     "neg_6m": 12.9,
+     "months4_6_per_month": 800,
+     "first_pay_med": 70.0,
+     "any_pay": 87.1,
+     "evals_mean": 1.06,
+     "funded_lost_mean": 0.02
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 3421,
+     "net_per_month": 570,
+     "net_med_6m": 3476,
+     "net_p10_6m": -124,
+     "paid_6m": 3558,
+     "fees_6m": 137,
+     "neg_6m": 13.6,
+     "months4_6_per_month": 904,
+     "first_pay_med": 65.0,
+     "any_pay": 86.4,
+     "evals_mean": 1.11,
+     "funded_lost_mean": 0.03
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -167,
+     "net_per_month": -28,
+     "net_med_6m": -248,
+     "net_p10_6m": -372,
+     "paid_6m": 55,
+     "fees_6m": 223,
+     "neg_6m": 96.1,
+     "months4_6_per_month": 18,
+     "first_pay_med": 102.0,
+     "any_pay": 3.9,
+     "evals_mean": 1.8,
+     "funded_lost_mean": 0.09
+    }
+   }
+  },
+  {
+   "id": "lucid_pro_50k",
+   "firm": "Lucid Trading",
+   "plan": "LucidPro 50K (DLL $1,200)",
+   "price": 126.0,
+   "monthly": false,
+   "act": 0.0,
+   "note": "$180 list (with DLL) -30% promo",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 47.7,
+     "f10": 0.0,
+     "p15": 62.5,
+     "f15": 1.6,
+     "p20": 68.8,
+     "f20": 3.1,
+     "p60": 76.6,
+     "f60": 6.2,
+     "pass_med": 8.0,
+     "slow_pass": 18.4
+    },
+    "H2": {
+     "n": 78,
+     "p10": 42.3,
+     "f10": 0.0,
+     "p15": 53.8,
+     "f15": 0.0,
+     "p20": 65.4,
+     "f20": 0.0,
+     "p60": 93.6,
+     "f60": 0.0,
+     "pass_med": 12.0,
+     "slow_pass": 42.5
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 987,
+     "loss_6m": 1.4,
+     "first_med": 31.0,
+     "payouts_mean": 2.83
+    },
+    "H2": {
+     "per_month": 1035,
+     "loss_6m": 2.2,
+     "first_med": 29.0,
+     "payouts_mean": 2.95
+    },
+    "2021-25": {
+     "per_month": 47,
+     "loss_6m": 51.9,
+     "first_med": 46.0,
+     "payouts_mean": 0.15
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 4800,
+     "net_per_month": 800,
+     "net_med_6m": 3924,
+     "net_p10_6m": -126,
+     "paid_6m": 4953,
+     "fees_6m": 153,
+     "neg_6m": 10.3,
+     "months4_6_per_month": 1080,
+     "first_pay_med": 48.0,
+     "any_pay": 89.7,
+     "evals_mean": 1.21,
+     "funded_lost_mean": 0.02
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 4802,
+     "net_per_month": 800,
+     "net_med_6m": 3924,
+     "net_p10_6m": -126,
+     "paid_6m": 4956,
+     "fees_6m": 153,
+     "neg_6m": 10.5,
+     "months4_6_per_month": 1072,
+     "first_pay_med": 49.0,
+     "any_pay": 89.5,
+     "evals_mean": 1.22,
+     "funded_lost_mean": 0.01
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -198,
+     "net_per_month": -33,
+     "net_med_6m": -252,
+     "net_p10_6m": -504,
+     "paid_6m": 112,
+     "fees_6m": 310,
+     "neg_6m": 94.3,
+     "months4_6_per_month": 24,
+     "first_pay_med": 76.0,
+     "any_pay": 5.7,
+     "evals_mean": 2.46,
+     "funded_lost_mean": 0.23
+    }
+   }
+  },
+  {
+   "id": "topstep_50k_api",
+   "firm": "Topstep",
+   "plan": "Combine 50K -> XFA Standard (API port, Tier-1 entries skipped)",
+   "price": 63.5,
+   "monthly": true,
+   "act": 149.0,
+   "note": "$49/mo + $14.50/mo API + $149 activation per XFA; 08:25-08:35 CPI/NFP/PPI entries skipped in eval + XFA",
+   "skipped_trades": 1,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 14.1,
+     "f10": 0.0,
+     "p15": 24.2,
+     "f15": 0.0,
+     "p20": 38.3,
+     "f20": 0.0,
+     "p60": 76.6,
+     "f60": 0.0,
+     "pass_med": 21.0,
+     "slow_pass": 68.4
+    },
+    "H2": {
+     "n": 78,
+     "p10": 20.5,
+     "f10": 0.0,
+     "p15": 28.2,
+     "f15": 0.0,
+     "p20": 38.5,
+     "f20": 0.0,
+     "p60": 88.5,
+     "f60": 0.0,
+     "pass_med": 23.0,
+     "slow_pass": 68.1
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 822,
+     "loss_6m": 1.5,
+     "first_med": 33.0,
+     "payouts_mean": 2.87
+    },
+    "H2": {
+     "per_month": 1008,
+     "loss_6m": 2.4,
+     "first_med": 27.0,
+     "payouts_mean": 3.61
+    },
+    "2021-25": {
+     "per_month": 78,
+     "loss_6m": 56.5,
+     "first_med": 50.0,
+     "payouts_mean": 0.4
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 3145,
+     "net_per_month": 524,
+     "net_med_6m": 3324,
+     "net_p10_6m": 13,
+     "paid_6m": 3430,
+     "fees_6m": 284,
+     "neg_6m": 9.9,
+     "months4_6_per_month": 833,
+     "first_pay_med": 61.0,
+     "any_pay": 90.7,
+     "evals_mean": 1.1,
+     "funded_lost_mean": 0.02
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 4036,
+     "net_per_month": 673,
+     "net_med_6m": 4484,
+     "net_p10_6m": 127,
+     "paid_6m": 4314,
+     "fees_6m": 278,
+     "neg_6m": 9.2,
+     "months4_6_per_month": 1009,
+     "first_pay_med": 53.0,
+     "any_pay": 91.9,
+     "evals_mean": 1.1,
+     "funded_lost_mean": 0.02
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -331,
+     "net_per_month": -55,
+     "net_med_6m": -444,
+     "net_p10_6m": -530,
+     "paid_6m": 111,
+     "fees_6m": 442,
+     "neg_6m": 92.3,
+     "months4_6_per_month": 33,
+     "first_pay_med": 93.0,
+     "any_pay": 8.7,
+     "evals_mean": 2.18,
+     "funded_lost_mean": 0.14
+    }
+   }
+  },
+  {
+   "id": "bulenox_opt2_50k",
+   "firm": "Bulenox",
+   "plan": "Qualification 50K Option 2 (EOD) -> Master",
+   "price": 175.0,
+   "monthly": false,
+   "act": 148.0,
+   "note": "needs written bot approval; Master caps / 10 days / $148 activation unconfirmed (secondary 2025)",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 53.1,
+     "f10": 0.0,
+     "p15": 64.1,
+     "f15": 0.0,
+     "p20": 68.8,
+     "f20": 0.0,
+     "p60": 84.4,
+     "f60": 0.0,
+     "pass_med": 8.0,
+     "slow_pass": 24.1
+    },
+    "H2": {
+     "n": 78,
+     "p10": 55.1,
+     "f10": 0.0,
+     "p15": 66.7,
+     "f15": 0.0,
+     "p20": 70.5,
+     "f20": 0.0,
+     "p60": 94.9,
+     "f60": 0.0,
+     "pass_med": 8.0,
+     "slow_pass": 29.7
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 1615,
+     "loss_6m": 1.3,
+     "first_med": 31.0,
+     "payouts_mean": 2.8
+    },
+    "H2": {
+     "per_month": 1732,
+     "loss_6m": 1.5,
+     "first_med": 30.0,
+     "payouts_mean": 2.83
+    },
+    "2021-25": {
+     "per_month": 32,
+     "loss_6m": 51.9,
+     "first_med": 47.0,
+     "payouts_mean": 0.14
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 6617,
+     "net_per_month": 1103,
+     "net_med_6m": 2377,
+     "net_p10_6m": 852,
+     "paid_6m": 6959,
+     "fees_6m": 342,
+     "neg_6m": 9.5,
+     "months4_6_per_month": 1915,
+     "first_pay_med": 46.0,
+     "any_pay": 90.5,
+     "evals_mean": 1.1,
+     "funded_lost_mean": 0.01
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 6433,
+     "net_per_month": 1072,
+     "net_med_6m": 2377,
+     "net_p10_6m": -323,
+     "paid_6m": 6775,
+     "fees_6m": 342,
+     "neg_6m": 10.6,
+     "months4_6_per_month": 1876,
+     "first_pay_med": 48.0,
+     "any_pay": 89.4,
+     "evals_mean": 1.11,
+     "funded_lost_mean": 0.01
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -418,
+     "net_per_month": -70,
+     "net_med_6m": -498,
+     "net_p10_6m": -700,
+     "paid_6m": 89,
+     "fees_6m": 507,
+     "neg_6m": 93.8,
+     "months4_6_per_month": 18,
+     "first_pay_med": 69.0,
+     "any_pay": 6.2,
+     "evals_mean": 2.25,
+     "funded_lost_mean": 0.24
+    }
+   }
+  },
+  {
+   "id": "fn_rapid_daily_50k",
+   "firm": "FundedNext Futures",
+   "plan": "Rapid Daily 50K",
+   "price": 149.99,
+   "monthly": false,
+   "act": 0.0,
+   "note": "$299.99 list, $149.99 first-purchase price (2026-12-02); account concludes after 5 rewards; eval target $3,000 from the 2026-10 study",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 47.7,
+     "f10": 0.0,
+     "p15": 62.5,
+     "f15": 1.6,
+     "p20": 68.8,
+     "f20": 3.1,
+     "p60": 76.6,
+     "f60": 6.2,
+     "pass_med": 8.0,
+     "slow_pass": 18.4
+    },
+    "H2": {
+     "n": 78,
+     "p10": 42.3,
+     "f10": 0.0,
+     "p15": 55.1,
+     "f15": 0.0,
+     "p20": 65.4,
+     "f20": 0.0,
+     "p60": 93.6,
+     "f60": 0.0,
+     "pass_med": 12.0,
+     "slow_pass": 41.1
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 706,
+     "loss_6m": 2.3,
+     "first_med": 17.0,
+     "payouts_mean": 4.59
+    },
+    "H2": {
+     "per_month": 700,
+     "loss_6m": 2.3,
+     "first_med": 16.0,
+     "payouts_mean": 4.51
+    },
+    "2021-25": {
+     "per_month": 87,
+     "loss_6m": 53.1,
+     "first_med": 23.0,
+     "payouts_mean": 0.65
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 5490,
+     "net_per_month": 915,
+     "net_med_6m": 4918,
+     "net_p10_6m": 1183,
+     "paid_6m": 5828,
+     "fees_6m": 338,
+     "neg_6m": 6.2,
+     "months4_6_per_month": 1065,
+     "first_pay_med": 33.0,
+     "any_pay": 93.8,
+     "evals_mean": 2.25,
+     "funded_lost_mean": 0.03
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 5236,
+     "net_per_month": 873,
+     "net_med_6m": 4650,
+     "net_p10_6m": 936,
+     "paid_6m": 5570,
+     "fees_6m": 334,
+     "neg_6m": 6.5,
+     "months4_6_per_month": 1011,
+     "first_pay_med": 34.0,
+     "any_pay": 93.6,
+     "evals_mean": 2.23,
+     "funded_lost_mean": 0.03
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -133,
+     "net_per_month": -22,
+     "net_med_6m": -300,
+     "net_p10_6m": -600,
+     "paid_6m": 241,
+     "fees_6m": 374,
+     "neg_6m": 86.3,
+     "months4_6_per_month": 50,
+     "first_pay_med": 64.0,
+     "any_pay": 14.2,
+     "evals_mean": 2.5,
+     "funded_lost_mean": 0.23
+    }
+   }
+  },
+  {
+   "id": "fn_flex_50k",
+   "firm": "FundedNext Futures",
+   "plan": "Flex 50K",
+   "price": 74.99,
+   "monthly": false,
+   "act": 0.0,
+   "note": "$141.99 list, $74.99 with FNFLEX (2026-12-02); eval 40% day rule modelled as 'delays' (target rises); target $2,500 inferred from the help text",
+   "skipped_trades": 0,
+   "eval": {
+    "H1": {
+     "n": 128,
+     "p10": 0.8,
+     "f10": 0.0,
+     "p15": 6.2,
+     "f15": 0.0,
+     "p20": 18.0,
+     "f20": 0.0,
+     "p60": 56.2,
+     "f60": 0.0,
+     "pass_med": 32.5,
+     "slow_pass": 88.9
+    },
+    "H2": {
+     "n": 78,
+     "p10": 1.3,
+     "f10": 0.0,
+     "p15": 9.0,
+     "f15": 0.0,
+     "p20": 14.1,
+     "f20": 0.0,
+     "p60": 79.5,
+     "f60": 0.0,
+     "pass_med": 31.5,
+     "slow_pass": 88.7
+    }
+   },
+   "funded": {
+    "H1": {
+     "per_month": 620,
+     "loss_6m": 2.1,
+     "first_med": 36.0,
+     "payouts_mean": 2.68
+    },
+    "H2": {
+     "per_month": 719,
+     "loss_6m": 3.7,
+     "first_med": 29.0,
+     "payouts_mean": 3.2
+    },
+    "2021-25": {
+     "per_month": 61,
+     "loss_6m": 54.7,
+     "first_med": 53.0,
+     "payouts_mean": 0.35
+    }
+   },
+   "life": {
+    "H1": {
+     "paths": 1500,
+     "net_6m": 2228,
+     "net_per_month": 371,
+     "net_med_6m": 2775,
+     "net_p10_6m": -75,
+     "paid_6m": 2308,
+     "fees_6m": 80,
+     "neg_6m": 14.2,
+     "months4_6_per_month": 608,
+     "first_pay_med": 71.0,
+     "any_pay": 85.8,
+     "evals_mean": 1.07,
+     "funded_lost_mean": 0.02
+    },
+    "H2": {
+     "paths": 1500,
+     "net_6m": 2500,
+     "net_per_month": 417,
+     "net_med_6m": 2712,
+     "net_p10_6m": -75,
+     "paid_6m": 2586,
+     "fees_6m": 85,
+     "neg_6m": 15.3,
+     "months4_6_per_month": 664,
+     "first_pay_med": 66.0,
+     "any_pay": 84.7,
+     "evals_mean": 1.14,
+     "funded_lost_mean": 0.03
+    },
+    "2021-25": {
+     "paths": 1500,
+     "net_6m": -105,
+     "net_per_month": -17,
+     "net_med_6m": -150,
+     "net_p10_6m": -225,
+     "paid_6m": 39,
+     "fees_6m": 144,
+     "neg_6m": 96.5,
+     "months4_6_per_month": 13,
+     "first_pay_med": 101.0,
+     "any_pay": 3.5,
+     "evals_mean": 1.92,
+     "funded_lost_mean": 0.07
+    }
+   }
+  }
+ ],
+ "combos": [
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k"
+   ],
+   "span": "H1",
+   "paths": 1500,
+   "net_6m": 10115,
+   "net_per_month": 1686,
+   "net_med_6m": 9833,
+   "net_p10_6m": 2675,
+   "net_p90_6m": 16966,
+   "neg_6m": 6.3,
+   "months4_6_per_month": 2037,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 50.4,
+   "all_lost_one_funded": 1.4,
+   "lost_together_10s": 1.4,
+   "corr_net": [
+    [
+     1.0,
+     0.91
+    ],
+    [
+     0.91,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k"
+   ],
+   "span": "H2",
+   "paths": 1500,
+   "net_6m": 9721,
+   "net_per_month": 1620,
+   "net_med_6m": 9156,
+   "net_p10_6m": 2258,
+   "net_p90_6m": 16926,
+   "neg_6m": 6.7,
+   "months4_6_per_month": 1959,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 49.0,
+   "all_lost_one_funded": 1.3,
+   "lost_together_10s": 1.1,
+   "corr_net": [
+    [
+     1.0,
+     0.93
+    ],
+    [
+     0.93,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k"
+   ],
+   "span": "2021-25",
+   "paths": 1500,
+   "net_6m": -215,
+   "net_per_month": -36,
+   "net_med_6m": -484,
+   "net_p10_6m": -967,
+   "net_p90_6m": 575,
+   "neg_6m": 87.1,
+   "months4_6_per_month": 81,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 0.1,
+   "all_lost_one_funded": 20.3,
+   "lost_together_10s": 19.9,
+   "corr_net": [
+    [
+     1.0,
+     0.9
+    ],
+    [
+     0.9,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "H1",
+   "paths": 1500,
+   "net_6m": 9425,
+   "net_per_month": 1571,
+   "net_med_6m": 8632,
+   "net_p10_6m": 1382,
+   "net_p90_6m": 16240,
+   "neg_6m": 8.3,
+   "months4_6_per_month": 2053,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 49.0,
+   "all_lost_one_funded": 1.4,
+   "lost_together_10s": 1.4,
+   "corr_net": [
+    [
+     1.0,
+     0.92
+    ],
+    [
+     0.92,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "H2",
+   "paths": 1500,
+   "net_6m": 9287,
+   "net_per_month": 1548,
+   "net_med_6m": 8632,
+   "net_p10_6m": 1382,
+   "net_p90_6m": 16240,
+   "neg_6m": 8.2,
+   "months4_6_per_month": 2019,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 49.1,
+   "all_lost_one_funded": 1.1,
+   "lost_together_10s": 1.1,
+   "corr_net": [
+    [
+     1.0,
+     0.94
+    ],
+    [
+     0.94,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "2021-25",
+   "paths": 1500,
+   "net_6m": -280,
+   "net_per_month": -47,
+   "net_med_6m": -527,
+   "net_p10_6m": -871,
+   "net_p90_6m": -218,
+   "neg_6m": 91.2,
+   "months4_6_per_month": 55,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 0.2,
+   "all_lost_one_funded": 18.5,
+   "lost_together_10s": 17.8,
+   "corr_net": [
+    [
+     1.0,
+     0.84
+    ],
+    [
+     0.84,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "H1",
+   "paths": 1500,
+   "net_6m": 14915,
+   "net_per_month": 2486,
+   "net_med_6m": 14513,
+   "net_p10_6m": 2888,
+   "net_p90_6m": 25436,
+   "neg_6m": 6.7,
+   "months4_6_per_month": 3118,
+   "months4_6_p10": 107,
+   "p_months4_6_ge_2000": 71.1,
+   "all_lost_one_funded": 1.2,
+   "lost_together_10s": 1.2,
+   "corr_net": [
+    [
+     1.0,
+     0.91,
+     0.92
+    ],
+    [
+     0.91,
+     1.0,
+     0.92
+    ],
+    [
+     0.92,
+     0.92,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "H2",
+   "paths": 1500,
+   "net_6m": 14523,
+   "net_per_month": 2420,
+   "net_med_6m": 13191,
+   "net_p10_6m": 2576,
+   "net_p90_6m": 25513,
+   "neg_6m": 6.9,
+   "months4_6_per_month": 3030,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 70.3,
+   "all_lost_one_funded": 1.1,
+   "lost_together_10s": 1.0,
+   "corr_net": [
+    [
+     1.0,
+     0.93,
+     0.94
+    ],
+    [
+     0.93,
+     1.0,
+     0.92
+    ],
+    [
+     0.94,
+     0.92,
+     1.0
+    ]
+   ]
+  },
+  {
+   "plans": [
+    "mffu_builder_50k",
+    "fn_rapid_daily_50k",
+    "lucid_pro_50k"
+   ],
+   "span": "2021-25",
+   "paths": 1500,
+   "net_6m": -413,
+   "net_per_month": -69,
+   "net_med_6m": -736,
+   "net_p10_6m": -1471,
+   "net_p90_6m": 478,
+   "neg_6m": 88.4,
+   "months4_6_per_month": 106,
+   "months4_6_p10": 0,
+   "p_months4_6_ge_2000": 1.3,
+   "all_lost_one_funded": 17.8,
+   "lost_together_10s": 16.9,
+   "corr_net": [
+    [
+     1.0,
+     0.9,
+     0.84
+    ],
+    [
+     0.9,
+     1.0,
+     0.83
+    ],
+    [
+     0.84,
+     0.83,
+     1.0
+    ]
+   ]
+  }
+ ]
+}
