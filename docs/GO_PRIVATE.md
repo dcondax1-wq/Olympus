@@ -71,7 +71,7 @@ github.com/dcondax1-wq/olympus -> **Settings** -> **General** -> bottom: **Dange
 - Back to public: the same Settings -> Change visibility -> **Make public**. Nothing on the PC needs changing.
 - Remove the token from the PC: `python -m engine.gh_auth --forget` (the PC goes back to its GitHub sign-in), and on github.com
   -> Fine-grained tokens -> **Delete** it. Or turn it off without deleting: set `OLYMPUS_GH_TOKEN_OFF=1`.
-- The token expires or gets revoked: nothing breaks while the GitHub sign-in still works (fallback). Make a new token, run step 2.
+- The token expires or gets revoked: nothing breaks while the GitHub sign-in still works (fallback). Make a new token, run step 2. (Red team 2026-12-02: the token run never asks the sign-in, so an expired token can no longer make git erase the saved GitHub sign-in.)
 
 ## The history question
 - **Private hides it.** Only you (and apps you gave access: the Claude app) can see any commit. There are 0 forks and 0 stars,

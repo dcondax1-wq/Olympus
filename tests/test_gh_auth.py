@@ -15,6 +15,9 @@ g. the token never appears: in run_cmd output, on any command line, in autoupdat
 h. storage: outside the bot folder only, owner-only file, malformed tokens refused, OLYMPUS_GH_TOKEN_OFF=1 turns it off
 i. env hygiene: GIT_CONFIG_COUNT entries the caller already had survive both the token run and the fallback
 j. the self-test: OK with a good token, says READ-ONLY on a read token, says PRIVATE / PUBLIC correctly
+k. (red team 2026-12-02) a refused token never makes git ERASE the PC's saved sign-in (GCM): git asks the credential
+   helper after a 401 and calls `erase` when the retry fails; the header overrides the helper's login, so an expired token
+   used to wipe the working GCM sign-in and the "retry without the token" then failed too (private repo = no updates)
 """
 from __future__ import annotations
 
@@ -116,6 +119,66 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     do_GET = do_POST = _go
+
+
+def _test_no_erase(tmp):
+    """k. stateful fake credential manager: `erase` deletes the saved login for good (as GCM does)."""
+    if os.name == "nt":
+        check("k. no GCM erase on a refused token (posix-only check, skipped on Windows)", True)
+        return
+    good = base64.b64encode(b"owner:gcm-good-secret").decode()
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            if (self.headers.get("Authorization") or "") == "Basic " + good:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-git-upload-pack-advertisement")
+                body = b"001e# service=git-upload-pack\n0000" + b"0000"
+            else:
+                self.send_response(401)
+                self.send_header("WWW-Authenticate", 'Basic realm="GitHub"')
+                body = b""
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        url = f"http://owner@127.0.0.1:{srv.server_port}/dcondax1-wq/olympus.git"
+        saved, log = os.path.join(tmp, "gcm_saved"), os.path.join(tmp, "gcm.log")
+        open(saved, "w").write("1")
+        helper = os.path.join(tmp, "gcm.sh")
+        with open(helper, "w") as f:
+            f.write(f'#!/bin/sh\necho "$1" >> "{log}"\ncat > /dev/null\n'
+                    f'if [ "$1" = erase ]; then rm -f "{saved}"; fi\n'
+                    f'if [ "$1" = get ] && [ -f "{saved}" ]; then echo username=owner; echo password=gcm-good-secret; fi\n')
+        os.chmod(helper, 0o755)
+        gconf = os.path.join(tmp, "gcm.gitconfig")
+        with open(gconf, "w") as f:
+            f.write(f"[credential]\n\thelper = {helper}\n")
+        orig = gh_auth.scope_urls
+        gh_auth.scope_urls = lambda repo=gh_auth.REPO: [f"http://127.0.0.1:{srv.server_port}/dcondax1-wq/olympus.git"]
+        try:
+            env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_CONFIG_GLOBAL": gconf,
+                   "GIT_CONFIG_NOSYSTEM": "1", gh_auth.VALUE_ENV: GOOD}
+            env.pop(gh_auth.OFF_ENV, None)
+            r = heartbeat.run_cmd(["git", "ls-remote", url], cwd=tmp, timeout=60, env=env)
+        finally:
+            gh_auth.scope_urls = orig
+        calls = open(log).read().split() if os.path.exists(log) else []
+        check("k. a refused token never erases the saved sign-in (GCM)", "erase" not in calls and os.path.exists(saved),
+              f"helper calls {calls}")
+        check("k. ... and the retry without the token still works with that sign-in", r.returncode == 0,
+              f"rc {r.returncode} {r.err[-200:]}")
+        r2 = heartbeat.run_cmd(["git", "ls-remote", url], cwd=tmp, timeout=60,
+                               env={**env, gh_auth.OFF_ENV: "1"})
+        check("k. the sign-in still works afterwards (no token)", r2.returncode == 0, f"rc {r2.returncode} {r2.err[-200:]}")
+    finally:
+        srv.shutdown()
 
 
 def main():
@@ -284,7 +347,7 @@ def main():
             pre = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.askPass", "GIT_CONFIG_VALUE_0": ""}
             ae = gh_auth.git_env({**os.environ, **pre}, token=GOOD)
             check("i. git_env appends after the caller's GIT_CONFIG entries",
-                  ae["GIT_CONFIG_KEY_0"] == "core.askPass" and int(ae["GIT_CONFIG_COUNT"]) == 1 + len(gh_auth.scope_urls()))
+                  ae["GIT_CONFIG_KEY_0"] == "core.askPass" and int(ae["GIT_CONFIG_COUNT"]) == 1 + 2 * len(gh_auth.scope_urls()))  # header + helper reset
             st = gh_auth.strip_env(ae)
             check("i. strip_env gives the caller's entries back exactly",
                   {k: st.get(k) for k in pre} == pre and gh_auth.MARK not in st and "GIT_CONFIG_KEY_1" not in st)
@@ -409,6 +472,11 @@ def main():
             else:
                 os.environ[k] = v
         shutil.rmtree(tmp, ignore_errors=True)
+    t2 = tempfile.mkdtemp()
+    try:
+        _test_no_erase(t2)
+    finally:
+        shutil.rmtree(t2, ignore_errors=True)
     n = len(RESULTS)
     print(f"\n{sum(RESULTS)}/{n} passed")
     return 0 if all(RESULTS) else 1

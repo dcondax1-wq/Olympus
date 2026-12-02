@@ -112,6 +112,10 @@ def save_token(tok: str, env=None, root: str = ROOT) -> tuple:
             pass
         return True, f"saved in {p}"
     except Exception as e:
+        try:                                         # red team: never leave a half-written copy of the token behind
+            os.remove(p + ".tmp")
+        except Exception:
+            pass
         return False, f"could not save the token file ({e.__class__.__name__})"
 
 
@@ -163,10 +167,16 @@ def git_env(env=None, token: str | None = None, urls=None) -> dict | None:
         return None
     base[MARK] = str(n)
     h = _header(tok)
-    for i, u in enumerate(urls or scope_urls(), start=n):
-        base[f"GIT_CONFIG_KEY_{i}"] = f"http.{u}.extraHeader"
-        base[f"GIT_CONFIG_VALUE_{i}"] = h
-    base["GIT_CONFIG_COUNT"] = str(n + len(urls or scope_urls()))
+    # red team 2026-12-02: for the same URLs, an EMPTY credential.<url>.helper (resets the helper list) so this run never asks
+    # the PC's saved sign-in (GCM). Without it a refused token = git gets the GCM login after the 401, sends it with our
+    # header still on top (the header wins), gets 401 again and calls `credential reject` -> GCM ERASES the working sign-in,
+    # and the retry without the token then fails too (a private repo would stop updating). The retry (strip_env) keeps GCM.
+    us = list(urls or scope_urls())
+    pairs = [(f"http.{u}.extraHeader", h) for u in us] + [(f"credential.{u}.helper", "") for u in us]
+    for i, (k, v) in enumerate(pairs, start=n):
+        base[f"GIT_CONFIG_KEY_{i}"] = k
+        base[f"GIT_CONFIG_VALUE_{i}"] = v
+    base["GIT_CONFIG_COUNT"] = str(n + len(pairs))
     return base
 
 
