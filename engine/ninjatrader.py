@@ -1944,7 +1944,14 @@ class NinjaTraderAdapter:
         self._save()
         r = self._send_lines([place_line(self.account, lg["instrument"], lg["side"], qty, "MARKET", order_id=aid)], "ADD")
         if not r["ok"]:
-            if r.get("withdrawn") or not r.get("file"):    # withdrawn unprocessed / never written: it cannot run
+            if r.get("withdrawn"):
+                # find-bot 2026-12-02: withdrawn = deleted unprocessed, but NinjaTrader may have read it at the last moment
+                # (the entry's withdrawn list is watched for the same reason). Kept "sent": tick() notes a late fill and grows
+                # the bracket over it (was "rejected": a late run left those micros without a stop); no report within
+                # pending_timeout -> "rejected" (no cancel: it never ran)
+                a["withdrawn"] = True
+                a["note"] = "withdrawn unprocessed (watched in case it ran)"
+            elif not r.get("file"):                         # never written: it cannot run
                 a["status"] = "rejected"
                 a["note"] = "not delivered"
             self._save()
@@ -2568,6 +2575,10 @@ class NinjaTraderAdapter:
         for a in lg.get("adds") or []:
             if a.get("status") == "sent":
                 self._note_add(lg, a)
+                if a["status"] == "sent" and a.get("withdrawn") and now - float(a.get("sent_at") or now) > self.pending_timeout \
+                        and self.read_order(a["id"]) is None:
+                    a["status"] = "rejected"                # withdrawn and never reported: it did not run
+                    continue
                 if a["status"] == "sent" and now - float(a.get("sent_at") or now) > self.pending_timeout:
                     self._send_lines([cancel_line(a["id"])], "CANCEL (add never filled)")
                     a["status"] = "cancel_sent"
