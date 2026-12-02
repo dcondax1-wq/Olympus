@@ -207,6 +207,22 @@ def part_e():
           (out.get("rapid2") or {}).get("balance") == 25100.0 and (out.get("rapid2") or {}).get("to_pass") == 1400.0, out.get("rapid2"))
     check("e. ...the 25K #2 too; ATLAS / LIT stay the board cards' (not from this block)",
           (out.get("fresh25") or {}).get("balance") == 25881.6 and "atlas" not in out and "zlarior" not in out, sorted(out))
+    # red team (wave-newaccts-rt): engine/lifecycle never drops a row, so a removed account's last balance stays in "life" forever
+    life = lite["life"]
+    ghost = {"t": T0, "trimmed": True, "board": {}, "mf": {"a": [{"id": "rapid"}, {"id": "b25k_2"}, {"id": "atlas"}]}, "life": life}
+    g = BD.lite_live(ghost, pa)
+    check("e. red team: a trimmed post's 'mf' ids are the live accounts: a removed Rapid #2 (still in 'life') gets NO fresh row",
+          "rapid2" not in g and (g.get("rapid1") or {}).get("balance") == 25368.72 and "fresh25" in g, sorted(g))
+    full = {"t": T0, "board": {}, "life": life, "accounts": [
+        {"id": "rapid", "kind": "eval", "name": "Rapid EOD 25K", "eval": {"balance": 25400.0, "to_target": 1100.0}}]}
+    g = BD.lite_live(full, pa)
+    check("e. red team: a post WITH 'accounts' ignores 'life' (its rows there are only ghosts / older numbers)",
+          sorted(g) == ["rapid1"] and g["rapid1"]["balance"] == 25400.0, g)
+    psd = {"t": T0, "trimmed": True, "board": {}, "life": {"acc": {"x:b25k_2": {"label": "Zlarior Builder 25K #2", "stage": "passed",
+                                                                                  "bal": 26520.0}}}}
+    g = BD.lite_live(psd, pa)
+    check("e. red team: a PASSED lifecycle stage reads passed, $0 to pass (not eval)",
+          (g.get("fresh25") or {}).get("stage") == "passed" and g["fresh25"]["to_pass"] == 0.0, g)
     check("d. the public plan file has no account id", not re.search(r"[A-Za-z]{3,}\d{6,}", json.dumps(plan)))
 
 
