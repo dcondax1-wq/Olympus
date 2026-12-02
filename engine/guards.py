@@ -38,6 +38,9 @@ Guards and defaults (live_model.json "guards" and the start cfg "guards" overrid
  13. anomaly_pause / combined_loss  OFF  engine/ai_watch.py: no new entry (LIT + account B) for 15 min after a price
                         spike / bad tick or while the feed is frozen mid-trade; both accounts together at -$1,500 today /
                         -$3,000 this week. Off: they could cut trades (frequency rule); the matching pushes are on.
+ 14. floor_guard   ON   no new entry whose full stop-out (micros x (stop pts x $2 + $1.90)) reaches the room to the max-loss floor
+                        (eval: eval_room, funded: the funded state): MFFU counts open losses. Backstop: the sizing keeps the risk at
+                        40-60% of the room, so it never fires on a normal day (wave-mffurules 2026-12-02).
  12. entry pause  always  the owner's own "pause until" (engine/entry_pause.py: phone remote "pause" / PC dashboard): no new
                         entry until then; open trades keep their stop / target. Nothing is paused unless the owner asked.
 Hands-off events (engine/handsoff.py): the reconcile mismatches are also logged as manual trade / close / size.
@@ -69,6 +72,7 @@ DEFAULTS = {
     "clock": True, "clock_max_s": 5.0, "clock_every_s": 900,
     "news": False, "news_min": 2,
     "calendar": True,
+    "floor_guard": True,
     "presence_required": False, "presence_hours": 4.0,
     # 0. startup reconcile (pre-launch audit 2026-10-25): NinjaTrader bots start DISARMED for entries until it passes once
     "startup_reconcile": True, "startup_require_anchor": False,
@@ -206,6 +210,48 @@ def sanity(action: dict, plan_qty, max_account=None, cfg: dict | None = None) ->
     if c.get("max_risk_usd") and usd > float(c["max_risk_usd"]):
         out.append(f"${usd:,.0f} at risk (max ${float(c['max_risk_usd']):,.0f})")
     return out
+
+
+def floor_problem(action: dict, room) -> str | None:
+    """14. floor_guard (wave-mffurules 2026-12-02): MFFU's EOD trailing max loss counts OPEN losses, so a trade whose full stop-out
+    (micros x (stop pts x $2 + $1.90)) reaches the room to the floor would fail the account if it stops out. The sizing already
+    caps the risk far below the room (two_week 40%, funded 60%): this is the last backstop and never fires on a normal day.
+    room None (unknown, a paper / normal-mode bot) = no check."""
+    r = None
+    try:
+        r = None if room is None else float(room)
+    except (TypeError, ValueError):
+        r = None
+    if r is None:
+        return None
+    try:
+        q = int(action.get("qty") or 0)
+        d = 1 if action.get("side") == "buy" else -1
+        risk = (float(action["entry"]) - float(action["stop"])) * d
+    except (TypeError, ValueError, KeyError):
+        return None
+    if q <= 0 or risk <= 0:
+        return None
+    worst = q * (risk * PV + COMM)
+    if worst >= r:
+        return (f"max-loss floor: a full stop-out of {q} micros is ${worst:,.0f}, the room to the floor is ${r:,.0f} "
+                "(MFFU counts open losses: it would fail the account)")
+    return None
+
+
+def _room_now(bot):
+    """The routed account's room to its max-loss floor now (eval: LiveBot.eval_room; funded: multi_account.primary_state), or None
+    when the bot is not on an eval / funded sizing or the room is unknown. Never raises."""
+    try:
+        mode = (getattr(bot, "_lit_sizing", None) or {}).get("mode")
+        if mode in EVAL_MODES:
+            return bot.eval_room()
+        if mode in ("funded", "auto"):
+            from .multi_account import primary_state
+            return (primary_state(bot, mode) or {}).get("room")
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def account_max(bot):
@@ -504,6 +550,10 @@ def entry_problems(bot, ent: dict, action: dict, plan_qty, now: int, c: dict | N
         pnl = bot.day_pnl_routed()
         if pnl <= -float(c["daily_loss_usd"]):
             out.append(f"today's routed P&L ${pnl:,.0f} reached the ${float(c['daily_loss_usd']):,.0f} soft daily loss")
+    if c.get("floor_guard"):
+        p = floor_problem(action, _room_now(bot))
+        if p:
+            out.append(p)
     if c.get("combo_day_stop") is not None:           # engine/combo50k (OFF by default): the eval day stop of both bots
         pnl = bot.day_pnl_routed()
         if pnl <= -float(c["combo_day_stop"]):

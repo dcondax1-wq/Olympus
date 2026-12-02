@@ -73,7 +73,7 @@ EXT_KIND = "le-live-ext"
 EXT_PARTS = 2                    # at most 2 ext posts a run (ntfy.sh free: a few hundred messages a day per IP)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
-EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "bzl", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
+EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "pr", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "bzl", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 EXT_LAST = ("bf", "glog", "bx")   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
@@ -908,6 +908,13 @@ def full(snap: dict) -> dict:
             _ntm.overlay(out, L, folder=snap.get("nt_folder"), now=snap.get("t"))
     except Exception:  # noqa: BLE001
         pass
+    try:                                     # wave-mffurules: Payout readiness (engine/payout_ready: per account $ to pass / to the next payout
+        from engine import payout_ready as _pr   # request / to every MFFU rule limit + one plain line; after the NinjaTrader overlay; no ids)
+        pr = _pr.build(out, now=snap.get("t"))
+        if pr:
+            out["pr"] = pr
+    except Exception:  # noqa: BLE001
+        pass
     if isinstance(snap.get("kalshi_rewards"), dict):   # the Kalshi page's "Rewards test (paper)" card (tools/kalshi_rewards_paper.py)
         # only what the card reads (~180 bytes, no per-series rows); it rides an ext post (EXT_ORDER)
         out["kalshi_rewards"] = {k: snap["kalshi_rewards"].get(k) for k in KALSHI_RW_LITE if snap["kalshi_rewards"].get(k) is not None}
@@ -1071,6 +1078,11 @@ def _cuts(key: str) -> list:
             from engine import feed_fills
             feed_fills.cut(v, n)
         return f
+    def prc(n):                            # wave-mffurules: Payout readiness keeps its plain lines, the numbers go first
+        def f(v):
+            from engine import payout_ready
+            payout_ready.cut(v, n)
+        return f
     def k8(*keys):                     # day-kalshi 2026-11-20: the K8 card's extras go before the whole Kalshi block would be cut
         def f(v):
             if isinstance(v, dict) and isinstance(v.get("k8"), dict):
@@ -1078,7 +1090,7 @@ def _cuts(key: str) -> list:
                     v["k8"].pop(key, None)
         return f
     return {"kalshi_live": [k8("lg", "ls"), k8("e", "dy", "kk", "al", "pn")], "glance": [glance(1000), glance(600)], "glog": [glog(5), glog(3)], "bf": [bfit(1400), bfit(900)], "bx": [bxfit(900), bxfit(500)], "k7": [k7cut], "mf": [eq(4), eq(0)], "brd": [ev(3), ev(1), ev(0)], "life": [ev(0)],
-            "board_trades": [first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)]}.get(key, [])
+            "board_trades": [first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)], "pr": [prc(1), prc(2)]}.get(key, [])
 
 
 def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None) -> tuple:

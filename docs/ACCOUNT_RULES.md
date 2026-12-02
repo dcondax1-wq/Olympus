@@ -135,3 +135,14 @@ Not on those pages: the request button's name, the account picker, fees.
 **Open conflict (MFFU's own pages):** one Builder funded account per user (50K guide) vs 1 x 50K + 2 x 25K (limits article). Today's
 setup (ATLAS 25K funded + Zlarior's 50K and 25K #2 evals) is fine under both, but under the strict reading **Zlarior's 50K could
 not become funded while ATLAS's 25K is** (expected about Dec 24). We follow the limits article; MFFU decides at the pass.
+
+## Payout readiness on the phone + the floor backstop (wave-mffurules 2026-12-02)
+- The PC's status post carries **"pr"** (engine/payout_ready.py, ext post): one row per real account, no ids, built after the
+  NinjaTrader overlay (src "nt" = NinjaTrader's own $): $ to pass, $ to the next payout request (the owner's plan: ATLAS first at
+  MFFU's minimum, then the max), what MFFU would pay today, the room to the floor, the soft daily loss left, max micros, traded days
+  vs the minimum, best day % vs the cap (only when it still binds), the first request day, payouts taken (#4 = the LAST, never #5),
+  the 7-day rule's days left, Rapid funded news ban; a level (ok / warn / bad) and one plain line. tests.test_payout_ready checks the
+  numbers against engine/funded_life.PLANS, engine/rapid.PLANS and engine/multi_account.PRESETS.
+- Guard 14 **floor_guard** (engine/guards.py, ON): LIT's own account takes no entry whose full stop-out reaches the room to the
+  max-loss floor (MFFU counts open losses). Backstop only: the sizing already keeps the risk at 40-60% of the room; the extra
+  accounts and the Rapids have the same check inside their sizing (engine/sizing "floor") plus the stuck lock under $100.
