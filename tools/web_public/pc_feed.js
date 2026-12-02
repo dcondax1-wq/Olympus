@@ -500,13 +500,17 @@
       let c = null;
       if (coach && typeof coach.coach === 'function') {
         const row = mf.find((r) => isObj(r) && r.id === id), f = row && isObj(row.f) ? row.f : null, n = (v) => (v != null && v !== '' && okN(+v) ? +v : null), bal = +card.balance;
-        const st = { balance: bal, cycle_start_balance: f && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
+        // find-site-payline 2026-12-02: the balance is NinjaTrader's (engine/nt_money) but f.cp is the bot's book: NT $883 kept the book's
+        // $401 cycle profit. Before the first payout the cycle starts at the funded start, so the coach counts it from there (null);
+        // after a payout the book's cycle start stays (a past fact the site cannot see in NinjaTrader's numbers)
+        const paid = f && n(f.pn) != null && n(f.pn) > 0;
+        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
           payouts_n: f ? n(f.pn) : null, eligible_from: f && f.ef ? f.ef : null, room: n(card.room), first_at_min: !!(f && f.fm) };   // night-payfirst
         try { c = coach.coach(st, /50K/i.test(String(card.plan || '')) || +card.mll >= 2000 ? 'builder50k' : 'builder25k', today || etParts(Date.now() / 1000).day); } catch (e) { c = null; }
       }
       const acc = (Array.isArray(accounts) ? accounts : []).find((a) => isObj(a) && a.id === id);
       if (!c || !c.ok) { card.to_target = null; if (acc && isObj(acc.eval)) acc.eval.to_target = null; missing = true; continue; }
-      card.to_target = c.need_more; card.payout_text = c.text; card.payout_status = c.status;
+      card.to_target = c.need_more; card.payout_text = c.text; card.payout_status = c.status; card.payout_line = c.plan_line != null ? c.plan_line : null;
       if (acc && isObj(acc.eval)) { acc.eval.to_target = c.need_more; acc.eval.target_balance = r2(bal0(card) + c.need_more); acc.payout_text = c.text; }
     }
     return missing;
