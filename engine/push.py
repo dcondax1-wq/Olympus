@@ -591,9 +591,67 @@ def _sender():
     return _send_pywebpush if sender_name() == "pywebpush" else _send_builtin
 
 
-def send(payload: dict, cfg=None, sender=None) -> dict:
+# day-autotruth 2026-12-01 (the PC's 16:05 ET answer: "the Olympus app FAILED (Web Push: bff155cafeb3: URLError)"): a URLError is
+# no answer from the push service at all (DNS, a refused / reset connection, a connect time-out, a proxy, TLS), so it never was a
+# 403/404/410 "gone" and the phone stayed listed for ever. Now: ONE retry after RETRY_S (most of these are a blip); a subscription
+# that only gets network errors DEAD_N sends in a row over at least DEAD_SPAN_S is dropped like a "gone" one (the phone app sees
+# its id missing from the status post's wp.d and sends its live subscription again on its next open: the repair); the reason
+# goes in the error text ("URLError(timed out)"). Telegram / ntfy are separate channels (engine/alert_bus._one): never stopped.
+RETRY_S = 2.0
+RETRY_CODES = (429, 500, 502, 503, 504)
+DEAD_N = 4
+DEAD_SPAN_S = 6 * 3600
+FAIL_NAME = "push_fail.json"          # {sid: {"n", "first", "last", "why"}} next to data/push.json (gitignored)
+
+
+def _why(e) -> str:
+    """'URLError(timed out)': the class + a short reason, no URL, no host."""
+    r = getattr(e, "reason", None)
+    r = r if r is not None else (e.args[0] if getattr(e, "args", None) else "")
+    r = re.sub(r"https?://\S+", "", str(r.__class__.__name__ if isinstance(r, BaseException) and not str(r) else r))
+    r = re.sub(r"\s+", " ", r).strip()[:24]
+    return f"{e.__class__.__name__}({r})" if r else e.__class__.__name__
+
+
+def _net_error(e) -> bool:
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError, OSError)) and not isinstance(e, urllib.error.HTTPError)
+
+
+def _fail_note(path: str | None, sid: str, why: str | None, now: float, can_die: bool = True) -> bool:
+    """Count one network failure (why) or a success (why None) of a subscription; True = it is dead now (DEAD_N in a row over
+    >= DEAD_SPAN_S, and can_die: the PC's own network was proven up in the same send). path None = no memory (the cloud monitor,
+    tests that do not ask). Never raises."""
+    if not path:
+        return False
+    try:
+        with _lock:
+            f = _read_json(path)
+            row = f.get(sid) if isinstance(f.get(sid), dict) else None
+            if why is None:
+                if row is None:
+                    return False
+                f.pop(sid, None)
+                dead = False
+            else:
+                row = row or {"n": 0, "first": int(now)}
+                row.update(n=int(row.get("n") or 0) + 1, last=int(now), why=str(why)[:40])
+                dead = bool(can_die) and row["n"] >= DEAD_N and now - float(row.get("first") or now) >= DEAD_SPAN_S
+                if dead:
+                    f.pop(sid, None)
+                else:
+                    f[sid] = row
+            f = {k: v for k, v in f.items() if isinstance(v, dict) and now - float(v.get("last") or 0) < 14 * 86400}
+            _write_private(path, f)
+            return dead
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def send(payload: dict, cfg=None, sender=None, fail_path: str | None = None, now=None) -> dict:
     """One notice to every subscription: {"sent", "devices", "gone": [ids], "errors"}; never raises. gone = the push service
-    answered 403/404/410 (expired, or made for another key): the app subscribes again on its next open."""
+    answered 403/404/410 (expired, or made for another key), or (fail_path given) only network errors DEAD_N sends in a row over
+    DEAD_SPAN_S: the app subscribes again on its next open. A network error / 429 / 5xx is tried once more after RETRY_S.
+    "retried" = how many subscriptions needed the second try."""
     c = cfg or config()
     if not enabled(c):
         return {"sent": 0, "devices": len(c["subs"]), "skipped": "not configured"}
@@ -602,19 +660,45 @@ def send(payload: dict, cfg=None, sender=None) -> dict:
     send_one = sender or _sender()
     data = wire(payload)
     out = {"sent": 0, "devices": len(c["subs"]), "gone": [], "errors": []}
+    net_fail, answered = [], False
     for sub in c["subs"]:
         sid = endpoint_id(sub["endpoint"])
-        try:
-            code = int(send_one(sub, data, c["private"], c["public"]))
-        except Exception as e:
-            out["errors"].append(f"{sid}: {e.__class__.__name__}")
+        code, err = None, None
+        for attempt in (0, 1):
+            if attempt:
+                out["retried"] = int(out.get("retried") or 0) + 1
+                time.sleep(max(0.0, float(RETRY_S)))
+            try:
+                code, err = int(send_one(sub, data, c["private"], c["public"])), None
+            except Exception as e:  # noqa: BLE001
+                code, err = None, e
+                if _net_error(e):
+                    continue                              # no answer at all: one more try
+                break                                     # a fault of ours (bad key ...): retrying changes nothing
+            if code not in RETRY_CODES:
+                break
+        t = time.time() if now is None else float(now)
+        if err is not None:
+            out["errors"].append(f"{sid}: {_why(err)}")
+            if _net_error(err):
+                net_fail.append((sid, _why(err), t))
             continue
+        answered = True
         if 200 <= code < 300:
             out["sent"] += 1
+            _fail_note(fail_path, sid, None, t)
         elif code in (403, 404, 410):
             out["gone"].append(sid)
+            _fail_note(fail_path, sid, None, t)
         else:
             out["errors"].append(f"{sid}: HTTP {code}")
+    # red team (day-autotruth-rt): a PC whose own internet is down gets a network error for EVERY phone; 6 h of that must never
+    # drop good subscriptions. A network-only failure counts toward "dead" only when another phone got an HTTP answer in this
+    # same send (the PC's network proven up); otherwise it is counted but never dropped.
+    for sid, why, t in net_fail:
+        if _fail_note(fail_path, sid, why, t, can_die=answered):
+            out["gone"].append(sid)
+            out.setdefault("dead", []).append(sid)
     return out
 
 
@@ -1267,6 +1351,11 @@ def report_payload(m: dict) -> dict:
     return out
 
 
+def fail_path_for(path: str | None = None) -> str:
+    """data/push_fail.json next to the phones' file (a test's own push.json -> its own fail file)."""
+    return os.path.join(os.path.dirname(os.path.abspath(path or CONFIG_PATH)), FAIL_NAME)
+
+
 def app_send(payload: dict, cfg=None, sender=None, path: str | None = None) -> dict:
     """One notice to the phones with the PC's own key; the ones the push service calls gone are forgotten. {"sent", "devices",
     "gone", "errors"}; never raises, never posts to ntfy."""
@@ -1276,7 +1365,7 @@ def app_send(payload: dict, cfg=None, sender=None, path: str | None = None) -> d
             return {"sent": 0, "devices": len(c.get("subs") or []), "skipped": "no phone"}
         if SEALED and sender is None:
             return {"sent": 0, "skipped": "PC self-test child: no real push"}
-        r = send(payload, cfg=c, sender=sender)
+        r = send(payload, cfg=c, sender=sender, fail_path=fail_path_for(path))
         if r.get("gone"):
             drop_gone(r["gone"], path)
         return r

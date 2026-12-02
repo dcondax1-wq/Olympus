@@ -4,7 +4,7 @@ Temp folders only, no network, no NinjaTrader.
      the early stop after 10 trades, days before 2026-11-28 ignored
   b. the full-year gate: missing / weak / no halves = pending, fail = failed, both OOS halves PF >= 1.30 (>= 10 trades) = passed
   c. the whole gate: graduated only with both, a stopped paper ladder = failed
-  d. the PC block ck.og (engine/of_grad.tiny): small, Sim names only, None when the lane was never set up; today's words
+  d. the PC block ck.og (engine/of_grad.tiny): small, Sim names only, watching 0 of 30 when the lane was never set up (never None); today's words
   e. the checklist carries og + the OF pillar's lane words; no og = the old pillar text
   f. engine/of_lane closes carry R + the fill vs the E5 model (ticks, + = worse)
   g. tools/of_graduate: from the PC's og or the day files; ONE Decide card only when graduated, never twice; a dry run writes nothing
@@ -91,7 +91,27 @@ def main():
     check("c progress: 24 left, an ETA in trading days", w["sim"]["left"] == 24 and w["sim"]["eta_days"] >= 24, w["sim"])
     # ---- d. the PC block
     with tempfile.TemporaryDirectory() as td:
-        check("d never set up = None", G.tiny(td) is None)
+        z = G.tiny(td)                    # day-autotruth: the PC's 17:15 ET post had ck.og null; now it always reports
+        check("d never set up = watching 0 of 30, lane OFF (never None)", isinstance(z, dict) and z["n"] == 0 and z["need"] == 30
+              and z["on"] == 0 and z["st"] == "w" and "err" not in z, z)
+        check("d never set up: the pillar says how to start", G.pillar_words(z) == "Sim lane OFF (/oflane on)", G.pillar_words(z))
+        os.makedirs(os.path.join(td, "research", "evalplan"))
+        json.dump({"stopped": True}, open(os.path.join(td, "research", "evalplan", "ladder.json"), "w"))   # odd shape: not a dict
+        os.makedirs(os.path.join(td, "research", "orderflow", "oos"))
+        json.dump({"verdict": "weak", "laneA": [1, 2]}, open(os.path.join(td, "research", "orderflow", "oos", "result.json"), "w"))
+        z2 = G.tiny(td)
+        check("d odd ladder / year-check shapes: still a block", isinstance(z2, dict) and z2["n"] == 0 and "err" not in z2, z2)
+        os.remove(os.path.join(td, "research", "evalplan", "ladder.json"))
+        os.remove(os.path.join(td, "research", "orderflow", "oos", "result.json"))
+        _ev = G.evaluate
+        G.evaluate = lambda *a, **k: 1 / 0
+        try:
+            z3 = G.tiny(td)
+        finally:
+            G.evaluate = _ev
+        check("d a fault inside = the zero block + err (never None)", isinstance(z3, dict) and z3["n"] == 0 and z3.get("err") == "ZeroDivisionError", z3)
+        bad = {"closes": [{"day": "2026-12-02", "pnl": "x"}, {"day": "2026-12-02", "pnl": 50.0, "t": "y"}]}
+        check("d a bad close row is skipped, the good one counted", [t["usd"] for t in G.lane_sim(bad)] == [50.0], G.lane_sim(bad))
         os.makedirs(os.path.join(td, "data"))
         closes = [{"day": t["day"], "t": t["t"], "pnl": t["usd"], "id": f"L|{i}", "R": t["R"], "gap": 0.5} for i, t in enumerate(book(7))]
         json.dump({"on": True, "account": "Sim101", "risk_usd": 200}, open(os.path.join(td, "data", "of_lane.json"), "w"))
@@ -109,7 +129,7 @@ def main():
         check("d runner heartbeat 30 s old -> run 1", G.tiny(td, now=now).get("run") == 1)
         json.dump({"on": True, "account": "MFFU123456"}, open(os.path.join(td, "data", "of_lane.json"), "w"))
         check("d a non-Sim account never goes out by name", G.tiny(td, now=now)["a"] == "not Sim")
-        os.makedirs(os.path.join(td, "research", "orderflow", "oos"))
+        os.makedirs(os.path.join(td, "research", "orderflow", "oos"), exist_ok=True)
         json.dump(OOS_PASS, open(os.path.join(td, "research", "orderflow", "oos", "result.json"), "w"))
         check("d the PC reads the repo's full-year result", G.tiny(td, now=now)["y"] == "y")
     # ---- e. the checklist

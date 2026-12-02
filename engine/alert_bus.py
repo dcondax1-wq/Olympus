@@ -786,7 +786,10 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                     break
                 if ch in res["receipts"] or ch in res.get("held", {}):
                     continue
-                rid, why = _one(ch, cfg, ev, title, body, silent)
+                try:                                       # day-autotruth: one channel's fault never stops the next one
+                    rid, why = _one(ch, cfg, ev, title, body, silent)
+                except Exception as e:  # noqa: BLE001
+                    rid, why = None, f"{ch} failed: {e.__class__.__name__}"
                 if rid and str(rid).startswith(HELD):
                     # red team #39: a Telegram skip (paper) / hold (rate limit) is no delivery: the other channels still get it
                     res.setdefault("held", {})[ch] = rid
