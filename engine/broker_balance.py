@@ -190,14 +190,31 @@ class Broker:
             self._snap["ok"] = any(r["fresh"] for r in self._snap["rows"].values())
         return self._snap
 
-    def row(self, name: str | None, rules: dict | None = None, now=None) -> dict | None:
-        """This account's fresh, sane row; None otherwise (missing / stale / Sim / insane)."""
+    def row(self, name: str | None, rules: dict | None = None, now=None, funded: bool = False) -> dict | None:
+        """This account's fresh, sane row; None otherwise (missing / stale / Sim / insane).
+        funded=True (2026-12-01, owner: ATLAS funded showed $320, MFFU $880): MFFU shows a sim FUNDED account's cash from $0
+        (profit, can be negative), so a cash under half the start is read as start + cash (the "zero_based" flag says so)
+        BEFORE the plausibility check, which used to refuse it: the funded book never got a real day-close anchor. Evals
+        (funded=False) are unchanged: a low eval cash is still refused."""
         if not name or SIM.match(str(name).strip()):
             return None
         r = self.snap(now)["rows"].get(str(name).strip())
         if not r or not r.get("fresh"):
             return None
-        return r if sane(r, rules_for(rules))[0] else None
+        R = rules_for(rules)
+        try:
+            c = float(r["cash"]) if r.get("cash") is not None else None
+        except (TypeError, ValueError):
+            c = None
+        # red team (zero): an EXACT $0.00 is refused, never read as start + 0 = a fake anchor at the plan start (NinjaTrader
+        # writes 0.00 for an account it has not loaded yet / a dropped connection; a real funded book at exactly $0 profit
+        # loses nothing: no anchor that day, the ledger stands). netliq (zero-based too) is shifted the same way.
+        if funded and rules and c is not None and abs(c) >= 0.005 and c < R["start"] * 0.5:
+            nl = _f(r.get("netliq"))
+            r = {**r, "cash": round(R["start"] + c, 2), "zero_based": True, "shown": round(c, 2)}
+            if nl is not None and abs(nl) >= 0.005 and nl < R["start"] * 0.5:
+                r["netliq"] = round(R["start"] + nl, 2)
+        return r if sane(r, R)[0] else None
 
     # ---- stored anchors
     def _load(self) -> dict:
@@ -244,7 +261,8 @@ class Broker:
             return None
         return a
 
-    def observe(self, name: str | None, eval_start: str | None, rules: dict | None, book_floor=None, now=None) -> dict | None:
+    def observe(self, name: str | None, eval_start: str | None, rules: dict | None, book_floor=None, now=None,
+                funded: bool = False) -> dict | None:
         """Every poll: remember the last fresh real cash of the trading day; once that day is over (trading_day(now) is later)
         it becomes the day's anchor (floor = next_floor(previous anchor floor or the book's floor, eod)). Returns the new
         anchor when one was just made, else None. book_floor = callable() -> the bot's floor now (only for the first anchor)."""
@@ -252,7 +270,7 @@ class Broker:
         if not name or not eval_start:
             return None
         name = str(name).strip()
-        r = self.row(name, rules, now)
+        r = self.row(name, rules, now, funded=funded)
         rec = self._rec(name, eval_start)
         made = None
         today = _trading_day(now)
@@ -297,11 +315,11 @@ class Broker:
                 out[str(d)] = round(v, 2)
         return out
 
-    def drift(self, name: str | None, ledger_balance, rules: dict | None = None, now=None) -> dict | None:
+    def drift(self, name: str | None, ledger_balance, rules: dict | None = None, now=None, funded: bool = False) -> dict | None:
         """{"real", "ledger", "diff"} once a day when real cash and the closed-ledger balance differ by > $50 for 5+
         minutes; None otherwise."""
         now = int(now if now is not None else self.clock())
-        r = self.row(name, rules, now)
+        r = self.row(name, rules, now, funded=funded)
         if r is None or ledger_balance is None:
             return None
         diff = round(float(r["cash"]) - float(ledger_balance), 2)
@@ -315,7 +333,12 @@ class Broker:
         if now - s["since"] < DRIFT_HOLD_S or s.get("pushed") == day:
             return None
         s["pushed"] = day
-        return {"real": round(float(r["cash"]), 2), "ledger": round(float(ledger_balance), 2), "diff": diff, "day": day}
+        out = {"real": round(float(r["cash"]), 2), "ledger": round(float(ledger_balance), 2), "diff": diff, "day": day}
+        if funded:
+            out["funded"] = True
+            if r.get("zero_based"):
+                out["shown"] = r.get("shown")      # what MFFU / NinjaTrader display (profit from $0)
+        return out
 
     def cap_state(self, st: dict | None, name: str | None, rules: dict | None = None, now=None) -> dict | None:
         """An eval sizing state with room = min(ledger room, real room); st["broker"] = what the bot read. No fresh sane
@@ -432,10 +455,22 @@ def for_bot(bot) -> Broker | None:
         return None
 
 
+def signed(v) -> str:
+    """+$880.37 / -$310.00 (a zero-based MFFU funded balance as the owner sees it)."""
+    v = float(v)
+    return f"{'-' if v < 0 else '+'}${abs(v):,.2f}"
+
+
 def drift_payload(label: str, name: str, d: dict, now) -> dict:
     from . import push
-    body = (f"NinjaTrader {name}: ${d['real']:,.2f}; bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f}). The bot "
-            "sizes from the lower room now and takes the real balance as the eval anchor at the day close.")
+    if d.get("funded"):
+        shown = f" (MFFU shows {signed(d['shown'])}: profit from $0)" if d.get("shown") is not None else ""
+        body = (f"NinjaTrader {name}: ${d['real']:,.2f}{shown}; bot ledger ${d['ledger']:,.2f} (difference "
+                f"${d['diff']:+,.2f}). The funded book (profit, room, payout progress) follows the real balance from the "
+                "day close.")
+    else:
+        body = (f"NinjaTrader {name}: ${d['real']:,.2f}; bot ledger ${d['ledger']:,.2f} (difference ${d['diff']:+,.2f}). "
+                "The bot sizes from the lower room now and takes the real balance as the eval anchor at the day close.")
     return push.text_payload("PC", "risk", f"{label} balance differs", body, key=f"baldiff:{name}:{d['day']}", t=int(now),
                              url="#/accounts")
 
