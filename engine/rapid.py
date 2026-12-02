@@ -765,7 +765,34 @@ class RapidAtlas(AB.AccountB):
                     self.flatten(int(self.open_t), "NEWS FLAT", sym, now)
         except Exception as e:
             self.log("error", f"news flatten failed: {e.__class__.__name__}: {e}")
+        try:
+            self._bestday_watch(int(now))
+        except Exception:
+            pass
         return super().tick(df5, df1, sym, now)
+
+    def _bestday_watch(self, now: int):
+        """find-money 2026-12-02: the eval's day on this account (LIT + ATLAS + BLITZ + hand closes) above the bot's own 30% day
+        cap ($427 on the 25K) raises MFFU's pass line to best day / 30%: ONE push that day saying the new line (a hand close is
+        the usual cause: the bot's sizing keeps a winner under the cap). Eval only; never raises (tick catches)."""
+        if self.funded() or not self.spec.get("eval_start"):
+            return None
+        today = AB.trading_day(now)
+        if getattr(self, "_bd_sent", None) == today:
+            return None
+        day = self.day_pnl(today)
+        tgt = float(self.rules["target"])
+        cap = BEST_DAY * tgt * MARGIN
+        if day <= cap:
+            return None
+        self._bd_sent = today
+        best = max([day] + [float(v) for v in self.days(today).values()])
+        line = max(tgt, best / BEST_DAY)
+        self._push_text(f"{self.P['label']}{' #' + self.slot[len('rapid'):] if self.slot != 'rapid' else ''}: big day, pass line moved",
+                        f"Today +${day:,.0f} is over the ${cap:,.0f} day cap: MFFU now needs ${line:,.0f} profit to pass.",
+                        f"bestday:{today}")
+        self.log("risk", f"best-day: today +${day:,.0f} > ${cap:,.0f} (30% x ${tgt:,.0f} x {MARGIN}): pass line ${line:,.0f}")
+        return line
 
     def yield_to_lit(self, d: int, sym: str, now: int, px=None, any_side: bool = False) -> bool:
         """LIT is about to enter direction d: ATLAS's position here (any side on this account; only the opposite side when

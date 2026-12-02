@@ -693,5 +693,6 @@ AREAS["nq"].append("find_money_passtext")   # find-money 2026-12-02: the 50K pas
 AREAS["fleet"].append("rapid3")   # find-money-rapid3 2026-12-02: three Rapid EOD accounts at once (data/rapid3.json)
 AREAS["pc"].append("find_money_combofunded")   # find-money 2026-12-02: the combo switch never stops silently at the move to funded
 AREAS["fleet"].append("find_money_paylines")   # find-money 2026-12-02: ATLAS first payout line + the Rapid 30% pass line
+AREAS["fleet"].append("find_money_bestday")   # find-money 2026-12-02: one push when a Rapid eval day moves the 30% pass line
 if __name__ == "__main__":
     sys.exit(main())
