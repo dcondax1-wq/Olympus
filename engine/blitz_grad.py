@@ -14,7 +14,8 @@ Shelved (no ask, the card is never written): after 15 trades PF < 0.90 or net <=
 trades, slippage > 4 ticks a trade on average (the Sim step's stop rule).
 
     python -X utf8 -m engine.blitz_grad                  # the tracker now (data/blitz_lane_state.json)
-    python -X utf8 -m engine.blitz_grad decide [--feed tools/web_public/status_feed.json] [--dry]
+    python -X utf8 -m engine.blitz_grad decide --feed <a saved PC status post> [--dry]
+    python -X utf8 tools/blitz_grad_nightly.py [--dry]   # the cloud's nightly job: the PC's newest signed status post -> the card
 """
 from __future__ import annotations
 
@@ -227,6 +228,8 @@ def add_card(item: dict, path: str = DECISIONS) -> dict:
 def card_from_feed(feed) -> dict | None:
     """The status post's "bzl" block -> the card (rebuilt from its numbers: the post carries only the card id). None unless graduated."""
     b = feed.get("bzl") if isinstance(feed, dict) else None
+    if not (isinstance(b, dict) and b.get("g") == "graduated") and isinstance(feed, dict):
+        b = (feed.get("ck") or {}).get("bzg") if isinstance(feed.get("ck"), dict) else None   # wave-blitz: ck rides every post
     if not isinstance(b, dict) or b.get("g") != "graduated":
         return None
     n = b.get("f") if b.get("f") is not None else b.get("n")   # "f" = forward (graduation) trades; "n" in lane_tiny is today's closes
@@ -238,11 +241,15 @@ def card_from_feed(feed) -> dict | None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="engine.blitz_grad")
     ap.add_argument("cmd", nargs="?", choices=("show", "decide"), default="show")
-    ap.add_argument("--feed", help="the merged status post (default tools/web_public/status_feed.json, the cloud's copy)")
+    ap.add_argument("--feed", help="a saved merged PC status post (JSON); the nightly job is tools/blitz_grad_nightly.py")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "decide":
-        f = _rj(a.feed or os.path.join(ROOT, "tools", "web_public", "status_feed.json"))
+        if not a.feed:          # wave-blitz: tools/web_public/status_feed.json is the ntfy topic's address, not a status post
+            print("No PC status given: run python -X utf8 tools/blitz_grad_nightly.py (reads the PC's newest signed status post), "
+                  "or pass --feed <a saved status post>.")
+            return 2
+        f = _rj(a.feed)
         if isinstance(f, dict) and not f.get("bzl") and isinstance(f.get("ext"), dict):
             f = f["ext"]
         c = card_from_feed(f)

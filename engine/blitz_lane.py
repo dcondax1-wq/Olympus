@@ -69,6 +69,14 @@ MAX_ROWS = 800              # lane trades kept (the graduation needs every one; 
 LOG_ROWS = 300
 OPEN = ("sending", "open")
 ACCOUNT_HOWTO = "NinjaTrader > Accounts tab > Add Sim account"
+# wave-blitz 2026-12-02: a market close (time exit, 15:54 flat, the model's exit, kill, FLATTEN) has no order id with a fill price
+# (CLOSEPOSITION), so its exit was the last bar's close (est.). NinjaTrader's own realized $ for the account (le_feed/accounts.csv,
+# LE_BarFeed once a minute) before the entry and after the close gives the REAL exit: gross = realized delta + commission (learned
+# from the trades whose exit IS measured: a stop / target fill). Until one measured trade has calibrated it, exits stay estimated.
+RZ_SETTLE_S = 3             # a row written >= 3 s after our fill / close carries it (NinjaTrader books realized $ at the fill)
+RZ_WAIT_S = 600             # no usable row within 10 min of the close: that exit stays estimated
+RZ_MAX_PTS = 10.0           # a broker exit > 10 points from the estimate = something else traded the account: not used
+RZ_CPC_MIN, RZ_CPC_MAX = -1.0, 10.0   # commission a contract (round trip) learned from a measured trade; outside = not a clean pair
 
 
 def _p(root, *a):
@@ -467,6 +475,84 @@ def _score(S):
                 tr["slip_out"] = round((float(pr["exit"]) - float(tr["exit_px"])) * d / TICK, 1)
 
 
+def broker_realized(nd, account, now):
+    """NinjaTrader's own realized $ today for `account` (le_feed/accounts.csv): (row time, $) from a fresh row, else None."""
+    try:
+        from . import broker_balance as BB
+        r = BB.read(nd, now=int(now))
+        a = str(account or "").strip().lower()
+        row = next((v for k, v in (r.get("rows") or {}).items() if str(k).strip().lower() == a), None)
+        if row and row.get("fresh") and row.get("realized") is not None:
+            return int(row["t"]), float(row["realized"])
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _rz_before(S, account, nd, now):
+    """The realized $ row to measure a new trade from: written after the lane's previous trade on this account closed."""
+    got = broker_realized(nd, account, now)
+    if got is None:
+        return None
+    prev = [int(t.get("exit_t") or 0) for t in S["trades"] if t.get("account") == account and t.get("filled")]
+    if prev and got[0] < max(prev) + RZ_SETTLE_S:
+        return None
+    return [got[0], round(got[1], 2)]
+
+
+def _broker_exits(S, nd, now):
+    """Real exit prices for market closes (see RZ_*): record NinjaTrader's realized $ after each close, learn the commission a
+    contract from the measured exits, then turn an estimated exit into the broker's (exit_src "broker"). Never raises."""
+    try:
+        trades = S["trades"]
+        for i, tr in enumerate(trades):
+            if (tr.get("status") != "closed" or not tr.get("filled") or tr.get("fill_px") is None or tr.get("exit_px") is None
+                    or not tr.get("rz0") or tr.get("rz1") or tr.get("rz_skip")):
+                continue
+            ex_t = int(tr.get("exit_t") or now)
+            if now - ex_t > RZ_WAIT_S:
+                tr["rz_skip"] = "no fresh NinjaTrader row in time"
+                continue
+            got = broker_realized(nd, tr.get("account"), now)
+            if got is None or got[0] < ex_t + RZ_SETTLE_S:
+                continue
+            nxt = [int(t.get("decided_t") or 0) for t in trades[i + 1:] if t.get("account") == tr.get("account") and t.get("filled")]
+            if nxt and got[0] >= min(nxt):
+                tr["rz_skip"] = "the next trade started before NinjaTrader's row"
+                continue
+            tr["rz1"] = [got[0], round(got[1], 2)]
+        cal = []
+        for tr in trades:
+            if tr.get("rz0") and tr.get("rz1") and not tr.get("exit_est") and tr.get("exit_src") != "broker":
+                q = int(tr["filled"])
+                gross = (float(tr["exit_px"]) - float(tr["fill_px"])) * int(tr["d"]) * q * PV
+                c = (gross - (float(tr["rz1"][1]) - float(tr["rz0"][1]))) / q
+                tr["rz_cpc"] = round(c, 2)
+                if RZ_CPC_MIN <= c <= RZ_CPC_MAX:
+                    cal.append(c)
+        if not cal:
+            return
+        cal = sorted(cal[-10:])
+        cpc = cal[len(cal) // 2]
+        S["rz_cpc"] = round(cpc, 2)
+        for tr in trades:
+            if not (tr.get("exit_est") and tr.get("rz0") and tr.get("rz1")) or tr.get("rz_skip"):
+                continue
+            q, d, fill = int(tr["filled"]), int(tr["d"]), float(tr["fill_px"])
+            gross = float(tr["rz1"][1]) - float(tr["rz0"][1]) + cpc * q
+            ex = round(round((fill + gross / (d * q * PV)) / TICK) * TICK, 2)
+            if abs(ex - float(tr["exit_px"])) > RZ_MAX_PTS:
+                tr["rz_skip"] = f"broker exit {ex:,.2f} is {abs(ex - float(tr['exit_px'])):.1f} pts from the estimate: not used"
+                continue
+            pnl = round((ex - fill) * d * q * PV - COMM * q, 2)
+            risk_pm = (abs(fill - float(tr["stop"])) + TICK) * PV + COMM
+            tr.update(exit_est_px=tr["exit_px"], exit_px=ex, exit_est=False, exit_src="broker", pnl=pnl,
+                      R=round(pnl / max(1e-9, q * risk_pm), 3))
+            _note(S, now, f"{tr['id']}: real exit {ex:,.2f} from NinjaTrader's realized $ (was est. {tr['exit_est_px']:,.2f})")
+    except Exception as e:  # noqa: BLE001
+        S["rz_error"] = f"{e.__class__.__name__}: {str(e)[:80]}"
+
+
 def _close_one(S, ad, tr, now, last_px, why):
     r = ad.flatten({"reason": why, "entry_t": tr["entry_t"]})
     _note(S, now, f"{tr['id']}: {why} -> closed at market ({'confirmed' if r.get('ok') else r.get('error')})")
@@ -595,6 +681,7 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
             and not _nt_open(root)):
         ad.release_lock()
         out["ad"] = None
+    _broker_exits(S, nd, now)
     _score(S)
     S["t"] = int(now)
     S["line"] = line(S, cfg)
@@ -614,6 +701,9 @@ def _send(S, ad, tr, cfg, now, out, root):
     d = tr["d"]
     tr["status"] = "sending"
     tr["account"] = str(ad.account)
+    rz0 = _rz_before(S, tr["account"], getattr(ad, "folder", None), now)     # NinjaTrader's realized $ before it (real exit later)
+    if rz0:
+        tr["rz0"] = rz0
     save_state(S, root)
     act = {"side": "buy" if d == 1 else "sell", "qty": tr["qty"], "stop": tr["stop"], "target": tr["target"], "entry": tr["est"],
            "sym": "NQ", "entry_t": tr["entry_t"], "who": "BLITZ practice"}

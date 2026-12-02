@@ -479,8 +479,113 @@ def part_r():
     _ = held_open
 
 
+def _realized_feed(R, cpc=0.0):
+    """wave-blitz: the fake NinjaTrader books realized $ per account at every closing fill (MNQ $2 a point, minus `cpc` a contract
+    round trip, like a Sim commission template) and the hook writes le_feed/accounts.csv once a minute, as LE_BarFeed does."""
+    rz = {}
+    orig = R.fake._fill
+
+    def fill(oid, qty, px):
+        o = R.fake.orders[oid]
+        q, avg = R.fake.pos.get((o["account"], o["instrument"]), [0, 0.0])
+        dq = qty if o["action"] == "BUY" else -qty
+        if q and (q > 0) != (dq > 0):
+            n = min(abs(q), abs(dq))
+            rz[o["account"]] = rz.get(o["account"], 0.0) + (px - avg) * n * (1 if q > 0 else -1) * 2.0 - cpc * n
+        orig(oid, qty, px)
+    R.fake._fill = fill
+    feed = os.path.join(R.nd, "le_feed")
+    os.makedirs(feed, exist_ok=True)
+
+    def hook(R_, t):
+        if int(t) % 60 == 30:
+            with open(os.path.join(feed, "accounts.csv"), "w", encoding="utf-8") as fh:
+                fh.write("name,time,cash,realized,unrealized,netliq\n")
+                fh.write(f"Sim101,{int(t)},{100000 + rz.get('Sim101', 0.0):.2f},{rz.get('Sim101', 0.0):.2f},0,\n")
+    return rz, hook
+
+
+def part_rz():
+    """wave-blitz: a market close's exit = NinjaTrader's real fill (from its realized $), not the last bar's close."""
+    from engine import blitz_grad as G
+    for cpc in (0.0, 1.0):
+        with tempfile.TemporaryDirectory() as td:
+            R = Rig(td)
+            closes = []
+            orig_do = R.fake._do
+
+            def do(line, _o=orig_do):
+                if line.startswith("CLOSEPOSITION"):
+                    closes.append(R.fake.price)
+                _o(line)
+            R.fake._do = do
+            rz, hook = _realized_feed(R, cpc)
+            R.run(at(DAY, 10, 40), at(DAY, 16, 9), every=10, hook=hook)
+            S = R.S()
+            tr = [t for t in S["trades"] if t["day"] == DAY and t.get("filled")]
+            time_tr = [t for t in tr if t.get("p_kind") == "time"]
+            stop_tr = [t for t in tr if t.get("p_kind") == "stop"]
+            check(f"rz1 ({cpc:g}$ commission) every trade measured from NinjaTrader's realized $ before it",
+                  tr and all(t.get("rz0") and t.get("rz1") for t in tr), [(t["id"], t.get("rz0"), t.get("rz1"), t.get("rz_skip")) for t in tr])
+            check(f"rz2 ({cpc:g}$) the commission a contract learned from the measured (stop) exits", S.get("rz_cpc") == cpc
+                  and stop_tr and all(t.get("rz_cpc") == cpc for t in stop_tr), (S.get("rz_cpc"), [t.get("rz_cpc") for t in stop_tr]))
+            check(f"rz3 ({cpc:g}$) every time exit now carries the REAL close fill (exit_src broker), slip_out scored",
+                  time_tr and all(t.get("exit_src") == "broker" and not t.get("exit_est") and t.get("slip_out") is not None
+                                  and any(abs(t["exit_px"] - c) < 0.01 for c in closes) for t in time_tr),
+                  [(t["id"], t.get("exit_src"), t.get("exit_px"), t.get("exit_est_px"), t.get("rz_skip")) for t in time_tr] + closes)
+            book = round(sum(float(t["pnl"]) for t in tr), 2)
+            nt = round(rz.get("Sim101", 0.0) + cpc * sum(int(t["filled"]) for t in tr) - G.TICK * 0 - 1.90 * sum(int(t["filled"]) for t in tr), 2)
+            check(f"rz4 ({cpc:g}$) the lane's $ = NinjaTrader's own realized $ (same cost model) to the cent", abs(book - nt) < 0.02,
+                  (book, nt))
+            if R.ad is not None:
+                R.ad.release_lock()
+    with tempfile.TemporaryDirectory() as td:                       # no accounts.csv (the export not running): unchanged, estimated
+        R = Rig(td)
+        R.run(at(DAY, 13, 40), at(DAY, 15, 0), every=10)
+        tr = [t for t in R.S()["trades"] if t["day"] == DAY and t.get("filled")]
+        check("rz5 no accounts.csv: nothing breaks, exits stay as before (no rz0, no broker exits)",
+              tr and not any(t.get("rz0") or t.get("exit_src") for t in tr), [(t["id"], t.get("rz0")) for t in tr])
+        if R.ad is not None:
+            R.ad.release_lock()
+
+
+def part_n():
+    """wave-blitz: the cloud's nightly job (tools/blitz_grad_nightly.py) + the graduation riding ck (bzl is cut from trimmed posts)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import blitz_grad_nightly as N
+    from engine import pc_checklist as PC, blitz_grad as G
+    grad = {"on": True, "account": "Sim101", "n": 0, "f": 41, "need": 40, "pf": 1.42, "net": 1880, "dd": -640, "slip": 1.1,
+            "g": "graduated", "pm": 610, "since": "2027-01-20", "ga": "the ATLAS funded 25K (next to ATLAS)", "gs": "$150 risk a trade"}
+    z = PC.bzg(grad)
+    check("n1 ck.bzg: the graduation numbers only once graduated, small", z and z["g"] == "graduated" and z["f"] == 41
+          and len(json.dumps(z, separators=(",", ":"))) <= 260 and PC.bzg({**grad, "g": "collecting"}) is None and PC.bzg(None) is None, z)
+    ck = PC.block({}, bl=grad)
+    check("n2 the ck block carries bzg", (ck.get("bzg") or {}).get("f") == 41, ck.get("bzg"))
+    with tempfile.TemporaryDirectory() as td:
+        dp = os.path.join(td, "decisions.json")
+        json.dump({"updated": "2026-12-01", "items": [{"id": "other", "status": "open"}]}, open(dp, "w"))
+        r0 = N.run({"kind": "le-live", "ck": {"pl": [["BLITZ", "paper", "practice on Sim101: 0 trades today, 3 of 40 to graduate"]]}},
+                   decisions=dp)
+        check("n3 collecting: one plain line, no card", r0["ok"] and not r0["added"] and "3 of 40" in r0["line"]
+              and len(json.load(open(dp))["items"]) == 1, r0)
+        r1 = N.run({"kind": "le-live", "ck": {"bzg": z}}, decisions=dp)          # bzl cut, ck carries it
+        items = json.load(open(dp))["items"]
+        card = next((i for i in items if i["id"] == G.DECIDE_ID), None)
+        check("n4 graduated (bzl cut, ck.bzg): ONE card added, asks only", r1["added"] and card and card["status"] == "open"
+              and "41 real Sim fills" in card["why"] and "Sim101" in card["why"] and "$" in card["impact"], (r1, card))
+        r2 = N.run({"kind": "le-live", "bzl": grad}, decisions=dp)
+        check("n5 never added twice", r2["ok"] and not r2["added"] and len(json.load(open(dp))["items"]) == 2, r2)
+        r3 = N.run(None, fetch=lambda: None, decisions=dp)
+        check("n6 no PC status readable: says so, changes nothing", not r3["ok"] and "no PC status" in r3["line"], r3)
+        r4 = N.run({"kind": "le-live", "bzl": grad}, dry=True, decisions=os.path.join(td, "x.json"))
+        check("n7 --dry prints the card, writes nothing", r4.get("card") and not os.path.exists(os.path.join(td, "x.json")), r4.get("line"))
+    rc = subprocess.run([sys.executable, "-X", "utf8", "-m", "engine.blitz_grad", "decide"], cwd=ROOT, capture_output=True, text=True)
+    check("n8 engine.blitz_grad decide without --feed points at the nightly job (the old default file is not a status post)",
+          rc.returncode == 2 and "blitz_grad_nightly" in rc.stdout, rc.stdout[-200:])
+
+
 def main():
-    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_r, part_a, part_a2):
+    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_r, part_a, part_a2, part_n, part_rz):
         try:
             f()
         except Exception as e:  # noqa: BLE001
