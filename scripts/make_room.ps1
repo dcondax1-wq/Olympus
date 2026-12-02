@@ -112,11 +112,12 @@ Head ("MAKE ROOM" + $(if ($DryRun) { ' - DRY RUN: nothing is changed, this is th
 $IsAdmin = Test-Admin
 if (-not $DryRun -and -not $Elevated -and -not $IsAdmin -and $env:OS -eq 'Windows_NT') {
     Say '..' 'Windows asks ONCE now: click Yes. MAKE ROOM then continues in a new window.'
-    $al = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Elevated')
+    # -NoExit (owner 12-02: 'I hit yes ... it didn't do anything'): the admin window stays open whatever happens (an early stop, an error), so he can read it
+    $al = @('-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Elevated')
     if ($Ask) { $al += '-Ask' }
     try {
         $p = Start-Process -FilePath 'powershell.exe' -ArgumentList $al -Verb RunAs -Wait -PassThru -ErrorAction Stop
-        Say '..' 'MAKE ROOM finished in the other window.'
+        Say '..' ('MAKE ROOM finished in the other window. Its full report: ' + $script:Log)
         exit $p.ExitCode
     } catch { Say 'FIX' 'You clicked No: MAKE ROOM runs anyway, without the two Windows parts (hibernation, Windows cleanup).' }
 }
