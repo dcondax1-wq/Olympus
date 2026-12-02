@@ -5,6 +5,8 @@ second_model.json is never edited by this test (the start cfg "second_route" swi
     python -X utf8 -m tests.test_second_route            # everything (~10-15 min)
     python -X utf8 -m tests.test_second_route --quick    # a + unit checks + one EMA day + d (~3 min)
     python -X utf8 -m tests.test_second_route --suites   # also run the other suites of (f)
+    python -X utf8 -m tests.test_second_route --part=a   # one part (a, b or b1 + b2, c, de) on its own: tests/run_area.py PARTS runs them
+                                                         # as separate rows, each with its own budget (the whole run took > 50 min)
 
  a. route off = today: second_model.json ships "route": false everywhere; tests.test_lit_live --days --bot (120/120,
     LiveBot entries 2/2 exits 2/2) and a LiveBot day with EMA signals but routing off: 0 second-strategy routes.
@@ -457,43 +459,57 @@ def run_suites():
         check(f"f. {mod} {' '.join(args)} ({round(time.time() - t0)} s): {tail[0][:120]}", p.returncode == 0, (p.stdout or "")[-1500:] + (p.stderr or "")[-800:])
 
 
+PART_KEYS = ("a", "b", "b1", "b2", "c", "de")        # b = all 7 EMA days; b1 / b2 = the first 4 / the last 3 (3-5 min a day)
+EMA_DAYS = ["2026-10-01", "2026-10-06", "2026-09-18", "2026-09-15", "2026-09-04", "2026-09-10", "2026-09-22"]
+
+
 def main():
     quick = "--quick" in sys.argv
+    part = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--part=")), None)
+    if part is not None and part not in PART_KEYS:
+        sys.exit(f"--part must be one of {', '.join(PART_KEYS)}")
+    want = lambda k: part is None or part == k or (k == "b" and part in ("b1", "b2"))  # noqa: E731
     t_all = time.time()
     ref = Ref()
-    units()
+    if want("a"):
+        units()
     H = Harness(ref)
     out = {"days": []}
     try:
-        part_a(H, quick)
-        print("b. route on: ema_lon_vix", flush=True)
-        ema_days = ["2026-10-01"] if quick else ["2026-10-01", "2026-10-06", "2026-09-18", "2026-09-15", "2026-09-04", "2026-09-10", "2026-09-22"]
-        only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--ema-days=")), None)
-        ema_days = only or ema_days
-        for d in ema_days:
-            r = day_check(H, "ema_lon_vix", d, f"b. {d}")
-            out["days"].append({k: v for k, v in r.items() if k != "bot"})
-            print(f"     {d}: {r['rows']} ({r['seconds']} s)", flush=True)
-        if not quick:
+        if want("a"):
+            part_a(H, quick)
+        if want("b"):
+            print("b. route on: ema_lon_vix", flush=True)
+            ema_days = ["2026-10-01"] if quick else EMA_DAYS[:4] if part == "b1" else EMA_DAYS[4:] if part == "b2" else EMA_DAYS
+            only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--ema-days=")), None)
+            ema_days = only or ema_days
+            for d in ema_days:
+                r = day_check(H, "ema_lon_vix", d, f"b. {d}")
+                out["days"].append({k: v for k, v in r.items() if k != "bot"})
+                print(f"     {d}: {r['rows']} ({r['seconds']} s)", flush=True)
+        if not quick and want("c"):
             print("c. macd_sweep / sr_nyreclaim", flush=True)
             for k, d in (("macd_sweep", "2026-07-10"), ("macd_sweep", "2026-09-28"), ("sr_nyreclaim", "2026-09-16")):
                 r = day_check(H, k, d, f"c. {d}")
                 out["days"].append({kk: v for kk, v in r.items() if kk != "bot"})
                 print(f"     {k} {d}: {r['rows']} ({r['seconds']} s)", flush=True)
-        part_d(H)
-        if not quick:
-            part_e(H)
+        if want("de"):
+            part_d(H)
+            if not quick:
+                part_e(H)
     finally:
         H.close()
     if "--suites" in sys.argv:
         run_suites()
     n_ok = sum(1 for _, ok in RESULTS if ok)
+    if not RESULTS:                                   # a part that ran no check (e.g. --part=c --quick) is not a pass
+        check(f"part {part}: at least one check ran", False, sys.argv[1:])
     out.update(results=[{"name": n, "ok": ok} for n, ok in RESULTS], passed=n_ok, total=len(RESULTS), seconds=round(time.time() - t_all))
-    if not quick:
+    if not quick and part is None:                    # a part alone never overwrites the whole run's record
         with open(OUT, "w", encoding="utf-8") as fh:
             json.dump(out, fh, indent=1, default=str)
-    print(f"second-strategy route: {n_ok}/{len(RESULTS)} checks passed in {out['seconds']} s")
-    sys.exit(0 if n_ok == len(RESULTS) else 1)
+    print(f"second-strategy route{' part ' + part if part else ''}: {n_ok}/{len(RESULTS)} checks passed in {out['seconds']} s")
+    sys.exit(0 if RESULTS and n_ok == len(RESULTS) else 1)
 
 
 if __name__ == "__main__":

@@ -220,6 +220,12 @@ for _a in ("fleet", "pc"):                  # fix-trade 2026-11-21: an added Rap
     if "rapid_arm" not in AREAS[_a]:
         AREAS[_a].append("rapid_arm")
 SLOW = {"olympus_shell", "fit_edge", "jarvis_hub", "phone_e2e", "olympus_kit", "olympus_themes", "olympus_render", "zenith_mode", "ui_polish", "datacity", "jarvis_home"}
+# find-tests 2026-12-02: the whole routed-second-strategy check ran > 50 min in one row (its part a alone replays lit_live --days --bot);
+# by parts: a (route off + the lit_live day-end / LiveBot replay, ~9 min), b1 / b2 (the 7 EMA days, 3-5 min a day), c (MACD / S/R days),
+# de (a failing second strategy + restart)
+PARTS["second_route"] = [(k, [f"--part={k}"]) for k in ("a", "b1", "b2", "c", "de")]
+AREAS["nq"].append("second_route")      # ATLAS's routed entries / exits through the PC bot: in the nq landing, by parts
+SLOW.add("second_route")
 SLOW.add("lit_live")   # night-reds 2026-11-22: the whole replay (9,923 intraday polls) takes ~15-25 min, so 900 s cut it off as "93 failed"; alone it is OK
 
 
