@@ -1,0 +1,33 @@
+{
+ "id": "intermarket",
+ "title": "Other markets",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "ES and yields agree: risk-on morning, dollar flat.",
+ "today": [
+  {
+   "k": "ES vs NQ",
+   "v": "in step",
+   "why": "both up 0.3% overnight"
+  },
+  {
+   "k": "10y yield",
+   "v": "-3 bp",
+   "why": "falling yields help tech"
+  }
+ ],
+ "stats": [
+  {
+   "k": "NQ follows ES lead",
+   "v": "63%",
+   "n": 180
+  }
+ ],
+ "score": {
+  "hits": 9,
+  "tries": 14,
+  "what": "Risk-on / off calls since Nov 15",
+  "base": 0.5
+ },
+ "src": "tools/hubs/build_intermarket.py",
+ "method": "ES1!, ZN, DXY futures closes"
+}

@@ -1,0 +1,112 @@
+{
+ "id": "today_grade",
+ "day": "2026-11-30",
+ "asof": "2026-12-02T17:52:50+00:00",
+ "right": 6,
+ "calls": 11,
+ "text": "the brain called 6 of 11 right",
+ "note": "Only calls proven to beat a naive guess out of sample count. Direction is a coin flip and is never graded as a call.",
+ "hubs": [
+  {
+   "id": "dayplan",
+   "title": "Day plan",
+   "right": 5,
+   "calls": 9,
+   "items": [
+    {
+     "name": "London takes the Asia high",
+     "call": "yes (80%)",
+     "got": "yes",
+     "hit": true
+    },
+    {
+     "name": "London takes the Asia low",
+     "call": "no (9%)",
+     "got": "no",
+     "hit": true
+    },
+    {
+     "name": "PDL taken 02:00-16:00",
+     "call": "no (4%)",
+     "got": "no",
+     "hit": true
+    },
+    {
+     "name": "NY RTH range (from London)",
+     "call": "421-687 pts",
+     "got": "346 pts",
+     "hit": false
+    },
+    {
+     "name": "NY RTH range",
+     "call": "414-675 pts",
+     "got": "346 pts",
+     "hit": false
+    },
+    {
+     "name": "PDL taken in RTH",
+     "call": "no (4%)",
+     "got": "no",
+     "hit": true
+    },
+    {
+     "name": "Overnight high taken in RTH",
+     "call": "yes (62%)",
+     "got": "yes",
+     "hit": true
+    },
+    {
+     "name": "Overnight low taken in RTH",
+     "call": "yes (70%)",
+     "got": "no",
+     "hit": false
+    },
+    {
+     "name": "Gap fill (touch prior close)",
+     "call": "yes (69%)",
+     "got": "no",
+     "hit": false
+    }
+   ]
+  },
+  {
+   "id": "liquidity",
+   "title": "Liquidity",
+   "right": 1,
+   "calls": 1,
+   "items": [
+    {
+     "name": "Draw to low-volume node 26487.5",
+     "call": "not reached (49%)",
+     "got": "not reached",
+     "hit": true
+    }
+   ],
+   "note": "11 of 49 levels touched (model expected 20.2)"
+  },
+  {
+   "id": "intermarket",
+   "title": "Other markets",
+   "right": 0,
+   "calls": 1,
+   "items": [
+    {
+     "name": "Day range in its 80% band",
+     "call": "502-1277 pts (~805)",
+     "got": "470 pts",
+     "hit": false
+    }
+   ],
+   "note": "regime and direction calls do not beat a naive guess: not counted"
+  },
+  {
+   "id": "news",
+   "title": "News",
+   "right": 0,
+   "calls": 0,
+   "items": [],
+   "note": "no release on the calendar that day"
+  }
+ ],
+ "src": "tools/hubs/grade_all.py"
+}

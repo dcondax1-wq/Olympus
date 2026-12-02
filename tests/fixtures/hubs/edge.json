@@ -1,0 +1,33 @@
+{
+ "id": "edge",
+ "title": "Edge",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "LIT's edge is GREEN this month; ATLAS AMBER (2 losses in a row).",
+ "today": [
+  {
+   "k": "LIT",
+   "v": "GREEN",
+   "why": "PF 1.9 last 30 trades"
+  },
+  {
+   "k": "ATLAS",
+   "v": "AMBER",
+   "why": "PF 1.1 last 30 trades"
+  }
+ ],
+ "stats": [
+  {
+   "k": "LIT trades last 30 days",
+   "v": "11",
+   "n": 11
+  }
+ ],
+ "score": {
+  "hits": 18,
+  "tries": 30,
+  "what": "Edge light vs next-week result",
+  "base": 0.5
+ },
+ "src": "tools/hubs/build_edge.py",
+ "method": "Rolling PF and drawdown vs backtest"
+}

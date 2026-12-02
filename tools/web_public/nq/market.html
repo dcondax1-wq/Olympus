@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Market Brain</title>
+<meta name="description" content="Market Brain: what to expect today in NQ. One headline, the bias and the expected range, then each hub (day plan, news, liquidity, twin days, other markets, order flow, edge) with how often its past calls were right, a merged levels ladder, and an honest How sure is it? section. Paper research only.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="market.css?v=2">
+<link rel="stylesheet" href="brainnow.css?v=1">
+<script defer src="../pc_feed.js?v=n11"></script><script defer src="nqfeed.js?v=2"></script><!-- brain-live: the PC status post (price) for Brain now -->
+<!-- MARKET BRAIN (brain-page 2026-12-02, team "Market Brain"). Reads ONLY nq/hubs/index.json + nq/hubs/<id>.json (GET); sends nothing,
+     arms nothing, places nothing. Rules in marketcore.js (node-tested, tests/test_market_page.py); every value set with textContent only. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Market <b>Brain</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+
+<section class="card hero" id="hero" aria-labelledby="heroH">
+  <h2 id="heroH">What to expect today</h2>
+  <p class="say" id="say" aria-live="polite">Loading the Market Brain...</p>
+  <div class="chips"><span class="chip bias" id="bias">Bias: ...</span><span class="chip range" id="range" hidden></span></div>
+  <p class="why" id="biasWhy"></p>
+  <p class="state" id="state"></p>
+</section>
+
+<!-- brain-live 2026-12-02: BRAIN NOW (brainnow.js: live range used / levels hit / next news / gap) + the end-of-day grade (hubs/today_grade.json, tools/hubs/grade_all.py) -->
+<section class="bn" id="brainNow" aria-label="Market Brain now: the forecast against what NQ has done so far" hidden></section>
+<section class="card grade" id="gradeCard" aria-labelledby="gradeH">
+  <h2 id="gradeH">Last day's grade</h2>
+  <p class="gsay" id="gradeSay">Loading the grade...</p>
+  <div class="glist" id="gradeList"></div>
+  <p class="sub" id="gradeNote"></p>
+</section>
+
+<section class="card hubs" id="hubsCard" aria-labelledby="hubsH">
+  <h2 id="hubsH">The hubs</h2>
+  <p class="sub">Each part of the brain, what it sees today, and how often its past calls were right.</p>
+  <div class="hublist" id="hubs"></div>
+</section>
+
+<section class="card lvls" id="lvlCard" aria-labelledby="lvlH">
+  <h2 id="lvlH">Levels around price</h2>
+  <p class="sub" id="lvlSub">Every hub's levels on one ladder, nearest first. Bar = chance price touches it today.</p>
+  <div class="ladder" id="ladder" role="list" aria-label="Levels above and below price"></div>
+  <p class="key"><span class="k liq">liquidity</span><span class="k magnet">magnet</span><span class="k stat">stats</span><span class="k risk">risk</span><span class="k other">other</span></p>
+</section>
+
+<section class="card sure" id="sure" aria-labelledby="sureH">
+  <h2 id="sureH">How sure is it?</h2>
+  <p class="sub">Only calls the brain made <b>before</b> the result count (out of sample). Green only when a hub beats its baseline by more than luck.</p>
+  <p class="sureSay" id="sureSay"></p>
+  <div class="surelist" id="surelist"></div>
+</section>
+
+<footer class="foot">
+  <p id="asof">Loading...</p>
+  <p class="paper">Paper research &mdash; nothing here trades. The bots follow their coded rules; a change to a live bot still needs the full proof test and your yes.</p>
+  <p class="links"><a href="index.html">NQ home</a> &middot; <a href="dol.html">Draws</a> &middot; <a href="playbook.html">Playbook</a></p>
+</footer>
+</main>
+<script src="marketcore.js?v=2"></script>
+<script src="market.js?v=2"></script>
+<script defer src="brainnow.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>

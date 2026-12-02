@@ -1,0 +1,46 @@
+{
+ "id": "orderflow",
+ "title": "Order flow",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "Buyers absorbed two pushes at 25,780 overnight; delta turned positive.",
+ "today": [
+  {
+   "k": "Delta",
+   "v": "+2,140",
+   "why": "since 18:00"
+  },
+  {
+   "k": "Absorption",
+   "v": "25,780",
+   "why": "2 tests held"
+  }
+ ],
+ "stats": [
+  {
+   "k": "Absorption level held",
+   "v": "58%",
+   "n": 96
+  }
+ ],
+ "score": {
+  "hits": 49,
+  "tries": 96,
+  "what": "Absorption levels holding on the next test",
+  "base": 0.5
+ },
+ "levels": [
+  {
+   "price": 25780,
+   "name": "Absorption",
+   "kind": "absorption",
+   "p_touch": 0.7
+  },
+  {
+   "price": 25826.75,
+   "name": "Overnight POC",
+   "kind": "poc"
+  }
+ ],
+ "src": "tools/hubs/build_orderflow.py",
+ "method": "Tick recorder, paper"
+}

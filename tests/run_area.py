@@ -103,6 +103,7 @@ AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs
 AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
 AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_health.py --page + nq/datahealth.html (browser part 390 + 1440)
 AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
+AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("tickrec_auto_rt")   # red team 2026-11-23: no autopilot start 01:40-16:05 ET, study stopped before 02:00, an unfinished study never counts
 AREAS["nq"].append("nq_live")           # day-livedash 2026-11-26: the NQ live screen (nq/live.html + livecore.js); its own line
@@ -110,6 +111,9 @@ AREAS["nq"].append("nq_home")           # night-nq-home 2026-11-27: Trading Home
 AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready board (nq/ready*: BLITZ + POSEIDON graduation, take-profit tally); its own line
 AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
+AREAS["nq"].append("market_page")       # brain-page 2026-12-02: the Market Brain (nq/market*: 7 hubs, bias, levels ladder, How sure is it?; marketcore.js + Jarvis "what to expect")
+AREAS["nq"].append("brain_live")        # brain-live 2026-12-02: Market Brain LIVE (nq/brainnow.*: range used, called levels hit, news countdown, gap; marketcore live(); tools/hubs/grade_all.py -> today_grade.json); its own line
+AREAS["nq"].append("hub_liquidity")     # brain-liquidity 2026-12-02: Market Brain hub `liquidity` (tools/hubs/build_liquidity.py + grade, no-look-ahead); its own line
 AREAS["nq"].append("nq_alerts")         # h7-alertlog 2026-12-02: the Alerts Center (nq/alerts*: last 50 bot notices, filter chips); its own line
 AREAS["nq"].append("nq_strategies")     # day-strathub 2026-12-02: the Strategies hub (nq/strategies*: one card per strategy, live $ from the PC post, research numbers); its own line
 AREAS["nq"].append("lit_setups_learn")  # day-litlearn 2026-11-26: LIT learns from live (tools/lit_setups_learn.py, --nightly --litlearn); its own line
@@ -120,6 +124,7 @@ AREAS["nq"].append("nq_nav")            # night-nq-nav 2026-11-27: shared NQ doc
 AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow room (nq/orderflow.*)
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
+AREAS["nq"].append("hub_dayplan")       # brain-dayplan 2026-12-02: hub dayplan (tools/hubs/build_dayplan.py: London + NY day plan, walk-forward scored, no look-ahead)
 AREAS["nq"].append("nq_live_trades")    # night-nq-live 2026-11-27: live trades page (nq/live.*)
 AREAS["pc"].append("of_conflog")        # night-of-conflog 2026-11-27: per-trade order-flow confluence log (engine/of_conflog.py)
 AREAS["pc"].append("missed_alarm")      # night-missedalarm 2026-11-27: one "not armed" line a day + ~$ size hint (engine/live_guard)
@@ -698,3 +703,4 @@ AREAS["fleet"].append("find_money_paylines")   # find-money 2026-12-02: ATLAS fi
 AREAS["fleet"].append("find_money_bestday")   # find-money 2026-12-02: one push when a Rapid eval day moves the 30% pass line
 if __name__ == "__main__":
     sys.exit(main())
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)

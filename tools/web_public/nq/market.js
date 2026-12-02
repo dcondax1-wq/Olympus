@@ -1,0 +1,130 @@
+// MARKET BRAIN page (brain-page 2026-12-02; brain-live: + the grade card): renders window.MarketCore.view(index, hubs). textContent only; GETs of nq/hubs/*.json only.
+(function () {
+  'use strict';
+  var M = window.MarketCore;
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function $(id) { return document.getElementById(id); }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  function getJson(name) {
+    return fetch(new URL('hubs/' + name + '.json', location.href).href, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .catch(function () { return null; });
+  }
+
+  function badge(sc) {
+    var b = el('span', 'score ' + sc.tone, sc.ok ? sc.text : 'no track record yet');
+    b.title = sc.verdict; return b;
+  }
+
+  function hubCard(c) {
+    var a = el('article', 'hub ' + c.state); a.setAttribute('data-hub', c.id); a.setAttribute('data-state', c.state);
+    var h = el('div', 'hh'); h.appendChild(el('h3', null, c.title));
+    if (c.state === 'missing') h.appendChild(el('span', 'soon', 'coming soon'));
+    else h.appendChild(badge(c.score));
+    a.appendChild(h);
+    if (c.state === 'stale') a.appendChild(el('p', 'stale', 'Old: last update ' + c.ageText + (c.asofText ? ' (' + c.asofText + ')' : '') + '. Today may have changed.'));
+    a.appendChild(el('p', 'hl', c.headline));
+    if (c.today.length) {
+      var ul = el('ul', 'today');
+      c.today.forEach(function (x) {
+        var li = el('li'); var top = el('div', 'kv'); top.appendChild(el('span', 'k', x.k)); top.appendChild(el('b', 'v', x.v)); li.appendChild(top);
+        if (x.why) li.appendChild(el('p', 'w', x.why));
+        ul.appendChild(li);
+      });
+      a.appendChild(ul);
+    }
+    if (c.stats.length || c.method) {
+      var d = el('details', 'more'); d.appendChild(el('summary', null, 'Numbers behind it'));
+      c.stats.forEach(function (s) { var p = el('p', 'st'); p.appendChild(el('span', null, s.k + ': ')); p.appendChild(el('b', null, s.v)); if (s.nText) p.appendChild(el('span', 'n', ' (' + s.nText + ')')); d.appendChild(p); });
+      if (c.score.what) d.appendChild(el('p', 'st', 'Scored on: ' + c.score.what));
+      if (c.method) d.appendChild(el('p', 'st', 'How: ' + c.method));
+      a.appendChild(d);
+    }
+    return a;
+  }
+
+  function row(l) {
+    var r = el('div', 'lv ' + l.cls + (l.stale ? ' old' : '')); r.setAttribute('role', 'listitem');
+    r.setAttribute('aria-label', l.name + ' at ' + l.priceText + (l.distText ? ', ' + l.distText : '') + (l.pText ? ', chance ' + l.pText : '') + ', from ' + l.hubName);
+    r.appendChild(el('span', 'lp', l.priceText));
+    var mid = el('span', 'lm'); mid.appendChild(el('b', null, l.name)); mid.appendChild(el('span', null, l.hubName + (l.distText ? ' · ' + l.distText : ''))); r.appendChild(mid);
+    var t = el('span', 'lt'), bar = el('i'); bar.style.width = l.p == null ? '0%' : Math.round(l.p * 100) + '%'; t.appendChild(bar); r.appendChild(t);
+    r.appendChild(el('span', 'lc', l.pText || '-'));
+    return r;
+  }
+
+  function render(v) {
+    $('say').textContent = v.headline;
+    var b = $('bias'); b.textContent = v.bias.text; b.className = 'chip bias ' + (v.bias.word || 'none');
+    var r = $('range');
+    if (v.range) { r.hidden = false; r.textContent = 'Range ' + v.range.text; } else r.hidden = true;
+    $('biasWhy').textContent = v.bias.why ? 'Why: ' + v.bias.why + (v.range && v.range.why ? '. Range: ' + v.range.why + '.' : '.') : '';
+    $('state').textContent = v.stateText + (v.headFrom ? ' · headline from ' + v.headFrom : '');
+
+    var hubs = $('hubs'); clear(hubs);
+    v.cards.forEach(function (c) { hubs.appendChild(hubCard(c)); });
+
+    var lad = $('ladder'); clear(lad);
+    var L = v.levels;
+    if (!L.ok) { lad.appendChild(el('p', 'none', v.have ? 'No levels in the hub files yet.' : 'Levels show up once the hubs report.')); }
+    else {
+      L.above.forEach(function (l) { lad.appendChild(row(l)); });
+      var now = el('div', 'now'); now.appendChild(el('span', null, L.price != null ? 'NQ ' + L.priceText : 'price not in the hubs')); lad.appendChild(now);
+      L.below.forEach(function (l) { lad.appendChild(row(l)); });
+      $('lvlSub').textContent = 'Every hub’s levels on one ladder (' + L.shown + ' of ' + L.total + ' nearest). Bar = chance price touches it today.';
+    }
+
+    $('sureSay').textContent = v.honest.say;
+    var sl = $('surelist'); clear(sl);
+    v.honest.rows.forEach(function (x) {
+      var d = el('div', 'sr ' + (x.state === 'missing' ? 'missing' : x.score.tone)); d.setAttribute('data-hub', x.id);
+      var top = el('div', 'srh'); top.appendChild(el('b', null, x.title));
+      top.appendChild(el('span', 'srp', x.state === 'missing' ? 'coming soon' : x.score.ok ? Math.round(x.score.rate * 100) + '%' : '-'));
+      d.appendChild(top);
+      var tr = el('div', 'srt'); tr.setAttribute('role', 'img');
+      tr.setAttribute('aria-label', x.title + ': ' + (x.score.ok ? x.score.text + ', baseline ' + Math.round(x.score.base * 100) + '%' : 'no track record'));
+      var f = el('i', 'fill'); f.style.width = x.score.ok ? Math.round(x.score.rate * 100) + '%' : '0%'; tr.appendChild(f);
+      var bl = el('i', 'base'); bl.style.left = Math.round(x.score.base * 100) + '%'; tr.appendChild(bl);
+      d.appendChild(tr);
+      d.appendChild(el('p', 'srv', x.state === 'missing' ? 'Not built yet.' : (x.score.ok ? x.score.text + '. ' : '') + x.score.verdict));
+      sl.appendChild(d);
+    });
+
+    $('asof').textContent = v.have ? 'Built from ' + v.have + ' hub file' + (v.have === 1 ? '' : 's') + ' · ' + v.stateText + '.' : 'No hub files on the site yet: every hub says "coming soon".';
+  }
+
+  function load() {
+    return getJson('index').then(function (ix) {
+      var ids = ix && Array.isArray(ix.hubs) ? ix.hubs.filter(function (x) { return typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x); }) : [];
+      M.IDS.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+      ids = ids.slice(0, 12);
+      return Promise.all(ids.map(getJson)).then(function (list) {
+        var hubs = {}; ids.forEach(function (id, i) { hubs[id] = list[i]; });
+        render(M.view(ix, hubs, {}));
+      });
+    }).catch(function () { render(M.view(null, {}, {})); });
+  }
+  // brain-live 2026-12-02: the end-of-day grade card (hubs/today_grade.json from tools/hubs/grade_all.py), MarketCore.grade()
+  function renderGrade(j) {
+    var G = M.grade(j, {}), say = $('gradeSay'), list = $('gradeList'); if (!say || !list) return;
+    say.textContent = G.text + (G.ok && G.stale ? ' (old: no newer grade yet)' : '');
+    say.className = 'gsay ' + (G.ok ? G.tone : 'none');
+    clear(list);
+    G.rows.forEach(function (r) {
+      var d = el('details', 'grow'); d.setAttribute('data-hub', r.id);
+      var s = el('summary'); s.appendChild(el('b', null, r.title)); s.appendChild(el('span', 'gnum', r.calls ? r.right + ' of ' + r.calls : 'not counted')); d.appendChild(s);
+      if (r.note) d.appendChild(el('p', 'gn', r.note));
+      r.items.forEach(function (x) {
+        var p = el('p', 'gi ' + (x.hit ? 'hit' : 'miss'));
+        p.appendChild(el('span', 'gm', x.hit ? '✓' : '✗'));
+        p.appendChild(el('span', null, x.name + ': called ' + x.call + ', got ' + x.got));
+        d.appendChild(p);
+      });
+      list.appendChild(d);
+    });
+    $('gradeNote').textContent = G.ok ? (G.note || '') : '';
+  }
+  load();
+  getJson('today_grade').then(renderGrade);
+})();

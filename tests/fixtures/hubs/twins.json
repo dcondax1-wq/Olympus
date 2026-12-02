@@ -1,0 +1,41 @@
+{
+ "id": "twins",
+ "title": "Twin days",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "The 10 closest past days to this one closed up 6 times, median move +48 pts.",
+ "today": [
+  {
+   "k": "Bias",
+   "v": "Up",
+   "why": "6 of 10 twins closed up"
+  },
+  {
+   "k": "Twin range",
+   "v": "210 pts median",
+   "why": "10 nearest neighbours"
+  }
+ ],
+ "stats": [
+  {
+   "k": "Twins up",
+   "v": "6 / 10",
+   "n": 10
+  }
+ ],
+ "score": {
+  "hits": 71,
+  "tries": 130,
+  "what": "Twin-day direction, Jul-Nov 2026",
+  "base": 0.5
+ },
+ "levels": [
+  {
+   "price": 25860.5,
+   "name": "Twin median high",
+   "kind": "twin",
+   "p_touch": 0.5
+  }
+ ],
+ "src": "tools/hubs/build_twins.py",
+ "method": "k-nearest past days on overnight shape + VIX"
+}
