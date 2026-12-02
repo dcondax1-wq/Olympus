@@ -710,7 +710,7 @@ A.web = async (deps, nowD, text) => {
 async function marketCore(deps) {
   if (deps && deps.market) return deps.market;
   if (globalThis.MarketCore) return globalThis.MarketCore;
-  try { const m = await import(new URL('../nq/marketcore.js?v=1', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
+  try { const m = await import(new URL('../nq/marketcore.js?v=2', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
 }
 A.market = async (deps, nowD) => {
   const [M, ix] = await Promise.all([marketCore(deps), getFile('hubs', deps)]);
