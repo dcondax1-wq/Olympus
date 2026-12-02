@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ Replay Theater</title>
-<meta name="description" content="OLYMPUS NQ Replay Theater: watch a recent trading day play back like a film, candle by candle, with every LIT and ATLAS decision narrated as it happened.">
+<meta name="description" content="OLYMPUS NQ Replay Theater: replay your real trades (every account's $ and what the bot would have made) and watch a recent trading day play back like a film, candle by candle, with every LIT and ATLAS decision narrated as it happened.">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,7 +28,8 @@
 <link rel="stylesheet" href="nq.css?v=a8">
 <link rel="stylesheet" href="nqtheme.css?v=9">
 <link rel="stylesheet" href="brain.css?v=3">
-<link rel="stylesheet" href="replay.css?v=r1">
+<link rel="stylesheet" href="replay.css?v=r2">
+<script src="../pc_feed.js?v=n11"></script><script src="nqfeed.js?v=2"></script>
 </head>
 <body>
 <main id="app">
@@ -36,6 +37,28 @@
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Replay Theater</h1><p class="sub">Watch a trading day play back, every bot decision as it happened.</p></div></div>
   </header>
   <nav class="nqtabs" aria-label="NQ"><a href="./">Desk</a><a href="brain.html">Brain</a><a href="replay.html" aria-current="page">Replay</a></nav>
+
+  <!-- day-replay 2026-12-02: a REAL trade from the PC's feed played back, every account's $ and the "what if" (replaytrades.js + replaycore.js) -->
+  <section class="ag-card card rtheater" id="tradeCard" aria-labelledby="trH">
+    <div class="row"><h2 id="trH">Your real trades</h2><span class="pill" id="tAge">-</span></div>
+    <p class="tintro">Pick a trade: watch it play out, see every account's $, and what the bot would have made where an account ended differently.</p>
+    <div class="rdays" id="tList" role="group" aria-label="Real trades, newest first"></div>
+    <div id="tView" hidden>
+      <h3 class="ttitle" id="tTitle">-</h3>
+      <div class="rstage tstage">
+        <canvas id="tChart" role="img" aria-label="The trade's 5-minute candles with its entry, the bot's stop and target, and each account's exit; the list below says it in words"></canvas>
+        <div class="rhud"><b id="tPrice">-</b><span id="tClock"></span></div>
+      </div>
+      <p class="rnow" id="tNow" aria-live="polite">-</p>
+      <div class="rctl">
+        <button type="button" class="btn rbtn" id="tPlay" aria-label="Play the trade">&#9654;</button>
+        <button type="button" class="btn rbtn" id="tEnd" aria-label="Jump to the end of the trade">&#9197;</button>
+      </div>
+      <input type="range" class="rscrub" id="tScrub" min="0" max="0" step="1" value="0" aria-label="Scrub through the trade">
+      <ol class="taccts" id="tAccts" aria-label="Every account in this trade"></ol>
+      <div class="twhatbox" id="tWhat"></div>
+    </div>
+  </section>
 
   <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
     <div class="row"><h2 id="dayH">Pick a day</h2><span class="pill" id="dayRange">-</span></div>
@@ -65,9 +88,10 @@
 
   <section class="ag-card card" id="storyCard" aria-labelledby="storyH"><h2 id="storyH">The story so far</h2><ol class="rstory" id="rStory"></ol></section>
   <section class="ag-card card" id="notesCard" aria-labelledby="notesH"><h2 id="notesH">That day, also</h2><ul class="rnotes" id="rNotes"></ul></section>
-  <p class="foot">The bots' backtest twins on your PC's own 5-minute bars (what the PC bot runs). LIT $ at its real size; ATLAS $ at a fixed $250 risk a trade. Read only: nothing here trades.</p>
+  <p class="foot">Your real trades: the PC's own feed (each account's real $; a "what if" is about the same trade the bot's way, before costs). The days: the bots' backtest twins on your PC's own 5-minute bars (what the PC bot runs). LIT $ at its real size; ATLAS $ at a fixed $250 risk a trade. Read only: nothing here trades.</p>
 </main>
 <script type="module" src="replay.js?v=r1"></script>
+<script type="module" src="replaytrades.js?v=1"></script>
 <script src="nqnav.js?v=7" data-tab="brain" defer></script>
 </body>
 </html>
