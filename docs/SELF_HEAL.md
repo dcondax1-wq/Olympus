@@ -82,3 +82,23 @@ stash list") and the update goes on. It runs inside the server's own daily / hou
 still alert "needs you"): second_model.json, live_model*.json, data/, journals and everything `never()` protects. Never weekdays
 01:50-16:00 ET, never with a trade open. A manual UPDATE.bat / START pull does not park. Get an edit back: `git stash list`,
 `git stash show -p stash@{0}`, `git stash pop`. Tests: tests/test_zerotouch2.py a.
+
+## Auto room (day-autoroom 2026-12-02)
+
+The owner has no time for PC steps. When the bot's drive has under 15 GB free (or under 10 % of the drive), once a day, on weekdays
+from 17:05 ET (after the MFFU halt; a run must also end before 01:50 ET) or any time at the weekend, and only with every account flat,
+the hourly self-heal starts `tools/make_room.py auto` as a detached, idle-priority child (background CPU and disk priority, 20-minute
+budget, one at a time: `logs/self_heal/room.json.lock`). It:
+
+1. cleans what needs no administrator: the self-heal clean, pip and npm caches, TEMP files older than 7 days;
+2. moves only what is safe with the bot RUNNING to the other INTERNAL disk (fixed, NTFS, SATA / NVMe ..., never USB or unknown) at
+   `<disk>\LE_STORAGE`, a junction at the old path: `research\runs\_cache`, `backups`, `logs` sub-folders nothing wrote to for a day
+   (never `logs\self_heal`, `logs\connect-*`, never `research\runs` itself: git tracks it). Copy -> check -> rename -> junction -> delete;
+   any error puts it back. A folder already moved is skipped;
+3. `git gc` (no `--prune=now`), only with no git running.
+
+Ticks, depth, order flow, all of `logs`, NinjaTrader's history, hibernation and the Windows cleanup are listed as "needs a click"
+(TRADE HOME d after 5 PM with the bot stopped and NinjaTrader closed). The next hourly run reads `logs/self_heal/room.json`: the "sh"
+line starts "auto room 3.0->10.4 GB free, moved 6.1 GB to D:" (field `rm`), and ONE phone line a day says "PC freed 7.4 GB by itself
+(moved 6.1 GB to D:)" when it freed or moved 1 GB+. When under 2 GB stays free and it could not fix, it sends ONE disk alert naming the click.
+Tests: tests/test_make_room.py part g.

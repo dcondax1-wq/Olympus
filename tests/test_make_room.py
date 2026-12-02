@@ -330,10 +330,171 @@ def part_f():
     check("f. docs/PC_PERFORMANCE.md has the Make LOTS of room section", "Make LOTS of room" in doc and "MAKE_ROOM.bat" in doc)
 
 
+# ---------------------------------------------------------------------------------------------------------- g (day-autoroom)
+def part_g(tmp):
+    """The hands-free run (tools/make_room.auto + engine/self_heal.fix_room): window, flat, what moves with the bot running,
+    budget, git, the lock, the self-heal hook (start once a day, collect, sh line, ONE alert)."""
+    from engine import self_heal as SH
+    W = MR.auto_window
+    check("g. window: weekday 16:30 / 01:50 / 10:00 no; 17:05 / 23:00 / 01:49 yes; Saturday and Sunday any time",
+          not W(et(2026, 12, 2, 16, 30)) and not W(et(2026, 12, 3, 1, 50)) and not W(et(2026, 12, 2, 10, 0)) and W(et(2026, 12, 2, 17, 5))
+          and W(et(2026, 12, 2, 23, 0)) and W(et(2026, 12, 3, 1, 49)) and W(et(2026, 12, 5, 10, 0)) and W(et(2026, 12, 6, 15, 0)))
+    real = MR._et_all
+    MR._et_all = lambda now: [dt.datetime(2026, 7, 1, 17, 30), dt.datetime(2026, 7, 1, 16, 30)]      # no tz data: EST / EDT
+    check("g. window without tz data: either clock inside the day = no", not W(0))
+    MR._et_all = real
+    D = lambda letter, bus, free=500: {"letter": letter, "label": "", "fs": "NTFS", "type": 3, "bus": bus, "size": 1000 * GB, "free": free * GB}
+    check("g. hands-free drive: an unknown or USB bus never (could be a stick), SATA / NVMe yes",
+          MR.pick_auto([D("E:", ""), D("F:", "USB")], "C:") is None and MR.pick_auto([D("E:", ""), D("D:", "SATA")], "C:")["letter"] == "D:")
+
+    bot, nt = world(tmp)
+    old_sub = os.path.join(bot, "logs", "2026-10")
+    w(os.path.join(old_sub, "a.log"))
+    os.utime(os.path.join(old_sub, "a.log"), (time_now() - 5 * 86400,) * 2)
+    w(os.path.join(bot, "logs", "today", "b.log"))
+    w(os.path.join(bot, "logs", "self_heal", "state.json"))
+    os.utime(os.path.join(bot, "logs", "self_heal", "state.json"), (time_now() - 5 * 86400,) * 2)
+    w(os.path.join(bot, "logs", "connect-20260101-0000", "x.txt"))
+    os.utime(os.path.join(bot, "logs", "connect-20260101-0000", "x.txt"), (time_now() - 5 * 86400,) * 2)
+    dest = os.path.join(tmp, "D", "LE_STORAGE")
+    state_before = tree_digest(os.path.join(bot, "data"))
+    sat = et(2026, 12, 5, 11, 0)
+    calls = {"clean": 0, "gc": 0}
+    def cleaner():
+        calls["clean"] += 1
+        return [("self-heal clean", 123)]
+    def gc():
+        calls["gc"] += 1
+    running = {"bot_running": True, "flat_why": None, "nt_running": True}
+    r = MR.auto(bot, nt, now=sat, facts=running, drives=[D("D:", "SATA")], dest=dest, cleaner=cleaner, gc=gc, procs=[],
+                free_fn=lambda p: 50 * GB, min_bytes=0)
+    moved = sorted(os.path.relpath(os.path.realpath(os.path.join(bot, *x.split("/"))), bot) for x in ("research/runs/_cache", "backups", "logs/2026-10")
+                   if MR.is_link(os.path.join(bot, *x.split("/"))))
+    check("g. auto with the bot RUNNING + NinjaTrader open: moves research/runs/_cache, backups, a logs sub-folder untouched for a day",
+          r["ok"] and len(moved) == 3 and r["moved"] > 0 and r["to"] == "D:", (moved, r))
+    check("g. ... never ticks / depth / of / NinjaTrader history (bot / NinjaTrader running): listed as 'needs a click'",
+          not any(MR.is_link(p) for p in (os.path.join(bot, "data", "ticks"), os.path.join(bot, "data", "depth"), os.path.join(nt, "db", "tick")))
+          and {"bot/data/ticks", "bot/data/depth", "nt/db/tick", "nt/db/minute", "nt/backup"} <= {c[0] for c in r["click"]}
+          and any("hibernation" in c[0] for c in r["click"]), r["click"])
+    check("g. ... never research/runs itself (git tracks it), logs/self_heal, logs/connect-*, a logs folder written today, data/*.json",
+          not MR.is_link(os.path.join(bot, "research", "runs")) and not MR.is_link(os.path.join(bot, "logs", "self_heal"))
+          and not MR.is_link(os.path.join(bot, "logs", "connect-20260101-0000")) and not MR.is_link(os.path.join(bot, "logs", "today"))
+          and tree_digest(os.path.join(bot, "data")) == state_before and os.path.isfile(os.path.join(bot, "live_model.json")))
+    check("g. ... the cleans and git gc ran once", calls == {"clean": 1, "gc": 1}, calls)
+    r2 = MR.auto(bot, nt, now=sat, facts=running, drives=[D("D:", "SATA")], dest=dest, cleaner=cleaner, gc=gc, procs=[], min_bytes=0)
+    check("g. a second run: the moved folders are links now, skipped (no junction loop), nothing moves twice",
+          r2["ok"] and r2["moved"] == 0 and len([x for x in os.listdir(os.path.join(dest, "bot")) if not x.startswith(".")]) == 3, r2)
+    for when, facts, why in ((et(2026, 12, 2, 10, 0), {"bot_running": False, "flat_why": None, "nt_running": False}, "trading day"),
+                             (et(2026, 12, 2, 16, 30), {"bot_running": False, "flat_why": None, "nt_running": False}, "trading day"),
+                             (sat, {"bot_running": True, "flat_why": "a position is open", "nt_running": False}, "not every account is flat")):
+        calls["clean"] = 0
+        r3 = MR.auto(bot, nt, now=when, facts=facts, drives=[D("D:", "SATA")], dest=dest, cleaner=cleaner, gc=gc, procs=[], min_bytes=0)
+        check(f"g. refused ({why}): nothing cleaned, nothing moved", not r3["ok"] and why in (r3["why"] or "") and calls["clean"] == 0, r3)
+    bot2, nt2 = world(os.path.join(tmp, "w2"))
+    w(os.path.join(bot2, "backups", "z.zip"))
+    r4 = MR.auto(bot2, nt2, now=sat, facts=running, drives=[D("D:", "SATA")], dest=os.path.join(tmp, "D2", "LE_STORAGE"), cleaner=lambda: [],
+                 gc=gc, procs=["git.exe"], min_bytes=0, budget_s=-1)
+    check("g. the time budget spent: no move starts ('the rest tomorrow'); git busy: gc skipped",
+          r4["moved"] == 0 and any("budget" in d[0] for d in r4["done"]) and any("git is busy" in d[0] for d in r4["done"])
+          and not MR.is_link(os.path.join(bot2, "backups")), r4["done"])
+    r5 = MR.auto(bot2, nt2, now=sat, facts=running, drives=[D("E:", "USB")], dest=None, cleaner=lambda: [], gc=gc, procs=[], min_bytes=0)
+    check("g. only a USB disk: no move at all, said in 'needs a click'", r5["moved"] == 0 and any("no other disk" in c[0] for c in r5["click"]), r5["click"])
+    lk = os.path.join(tmp, "lk", "room.json.lock")
+    check("g. one run at a time: the lock is taken once", MR.take_lock(lk) and not MR.take_lock(lk))
+    os.utime(lk, (time_now() - 2 * 3600,) * 2)
+    check("g. a crashed run's lock (2 h old) is replaced", MR.take_lock(lk))
+    # the manual MAKE ROOM never moves while the hands-free one runs
+    os.makedirs(os.path.join(bot2, "logs", "self_heal"), exist_ok=True)
+    open(os.path.join(bot2, "logs", "self_heal", "room.json.lock"), "w").write("1")
+    import io, contextlib
+    old_facts, old_sess = MR.live_facts, MR.in_session
+    MR.live_facts = lambda b, h=False: {"bot_running": False, "flat_why": None, "nt_running": False}
+    MR.in_session = lambda now: False
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = MR.main(["move", "--bot", bot2, "--nt", nt2, "--src", os.path.join(bot2, "data", "ticks"), "--dest-root", os.path.join(tmp, "D3", "LE_STORAGE")])
+    MR.live_facts, MR.in_session = old_facts, old_sess
+    check("g. the manual move refuses while the automatic run holds the lock", rc == 1 and "automatic MAKE ROOM is running" in buf.getvalue()
+          and not MR.is_link(os.path.join(bot2, "data", "ticks")), buf.getvalue())
+
+    # ---- the self-heal hook
+    hb = os.path.join(tmp, "hb")
+    os.makedirs(os.path.join(hb, "logs", "self_heal"))
+    started = []
+    mk = lambda now, flat=None, apply=True: SH.Ctx(root=hb, now=now, apply=apply, flat=lambda: flat, spawn=lambda cmd: started.append(cmd) or True,
+                                                   is_windows=False, nt=None, total=lambda: 500 * GB, git=lambda *a, **k: (0, ""), procs=[])
+    st = {}
+    sat_eve = et(2026, 12, 5, 18, 0)
+    it = SH.fix_room(mk(sat_eve), st, free=5.0)
+    check("g. hook: disk low (5 GB), Saturday, flat: starts ONE detached run (make_room.py auto)",
+          len(started) == 1 and "auto" in started[0] and any("started" in i["text"] for i in it), it)
+    SH.fix_room(mk(sat_eve + 3600), st, free=5.0)
+    check("g. hook: never twice the same day", len(started) == 1)
+    st2 = {}
+    SH.fix_room(mk(et(2026, 12, 2, 10, 0)), st2, free=5.0)
+    SH.fix_room(mk(et(2026, 12, 2, 16, 30)), st2, free=5.0)
+    check("g. hook: never 01:50-17:05 on a weekday", len(started) == 1)
+    SH.fix_room(mk(et(2026, 12, 3, 1, 35)), {}, free=5.0)
+    r6 = MR.auto(bot2, nt2, now=et(2026, 12, 3, 1, 35), facts=running, drives=[D("D:", "SATA")], dest=os.path.join(tmp, "D4", "LE_STORAGE"),
+                 cleaner=lambda: [], gc=gc, procs=[], min_bytes=0)
+    check("g. 01:35 ET on a weekday (a run would reach 01:50): not started, and auto() itself refuses", len(started) == 1 and not r6["ok"]
+          and "too close" in (r6["why"] or ""), r6)
+    SH.fix_room(mk(sat_eve), {}, free=40.0)
+    check("g. hook: 40 GB free of 500 (8 %): runs (under 10 %)", len(started) == 2)
+    SH.fix_room(mk(sat_eve), {}, free=80.0)
+    check("g. hook: 80 GB free of 500: nothing to do", len(started) == 2)
+    it = SH.fix_room(mk(sat_eve, flat="ATLAS has a position open"), {}, free=5.0)
+    check("g. hook: a trade open on any account: waits", len(started) == 2 and any("waits" in i["text"] for i in it), it)
+    it = SH.fix_room(mk(sat_eve, apply=False), {}, free=5.0)
+    check("g. hook dry run: 'would start', nothing started", len(started) == 2 and any(i["status"] == "would" for i in it), it)
+    open(os.path.join(hb, "logs", "self_heal", "room.json.lock"), "w").write("1")
+    it = SH.fix_room(mk(sat_eve), {}, free=5.0)
+    check("g. hook: a run already going (fresh lock): not started again", len(started) == 2 and any("running" in i["text"] for i in it), it)
+    os.remove(os.path.join(hb, "logs", "self_heal", "room.json.lock"))
+    # the result: collect, sh line, ONE good-news line a day
+    res = {"t0": int(sat_eve), "t_end": int(sat_eve) + 900, "ok": True, "why": None, "free_before": 3 * GB, "free_after": int(10.4 * GB),
+           "moved": int(6.1 * GB), "to": "D:", "done": [], "click": [["bot/data/ticks", 30 * GB], ["hibernation off", None]]}
+    json.dump(res, open(os.path.join(hb, "logs", "self_heal", "room.json"), "w"))
+    pushes, boards = [], []
+    c = mk(sat_eve + 3600)
+    c.flat = lambda: None
+    r = SH.heal(c, board=lambda *a: boards.append(a) or True, push=lambda m: pushes.append(m) or True, disk_free=10.4)
+    good = [m for m in pushes if m["key"] == "heal:room_good"]
+    check("g. heal: the result read: 'PC freed 7.4 GB by itself (moved 6.1 GB to D:)', ONE normal-priority push",
+          len(good) == 1 and good[0]["body"].startswith("PC freed 7.4 GB by itself (moved 6.1 GB to D:)") and good[0]["priority"] in ("default", "low"), pushes)
+    tn = SH.read_tiny(hb, sat_eve + 3600)
+    check("g. the sh line: free before -> after + moved, the rm field", tn and tn.get("rm") == [3.0, 10.4, 6.1, "D:"]
+          and "auto room 3.0->10.4 GB free, moved 6.1 GB to D:" in tn["line"], tn)
+    pushes.clear()
+    SH.heal(mk(sat_eve + 7200), board=lambda *a: True, push=lambda m: pushes.append(m) or True, disk_free=10.4)
+    check("g. the same result is not announced twice", not pushes, pushes)
+    res2 = dict(res, t_end=int(sat_eve) + 90000, free_before=int(1.0 * GB), free_after=int(1.5 * GB), moved=0, click=[["bot/data/ticks", 30 * GB]])
+    json.dump(res2, open(os.path.join(hb, "logs", "self_heal", "room.json"), "w"))
+    pushes.clear()
+    st = json.load(open(os.path.join(hb, "logs", "self_heal", "state.json")))
+    st["room_day"] = _day(sat_eve + 90000 + 3600)
+    st["clean_t"] = int(sat_eve + 90000)
+    json.dump(st, open(os.path.join(hb, "logs", "self_heal", "state.json"), "w"))
+    r = SH.heal(mk(sat_eve + 90000 + 3600), board=lambda *a: True, push=lambda m: pushes.append(m) or True, disk_free=1.5)
+    disk_needs = [i for i in r["need"] if i["key"] == "disk"]
+    check("g. under 2 GB after it and could not fix: ONE disk alert (its own, naming the click), no good-news line",
+          len(disk_needs) == 1 and "TRADE HOME d" in disk_needs[0]["step"] and len([m for m in pushes if m["key"] == "heal:disk"]) == 1
+          and not [m for m in pushes if m["key"] == "heal:room_good"], (r["need"], pushes))
+
+
+def time_now():
+    import time as _t
+    return _t.time()
+
+
+def _day(t):
+    return dt.datetime.fromtimestamp(t, __import__("zoneinfo").ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+
 def main() -> int:
     part_a()
     part_b()
-    for fn in (part_c, part_d, part_e):
+    for fn in (part_c, part_d, part_e, part_g):
         tmp = tempfile.mkdtemp(prefix="mkroom_")
         try:
             fn(tmp)
