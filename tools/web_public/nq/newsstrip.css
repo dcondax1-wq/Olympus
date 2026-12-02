@@ -1,0 +1,24 @@
+/* NEWS TODAY strip (h5-newscal 2026-12-02): the NQ home, under the hero. OLYMPUS NIGHT: black, card #16131e, violet + gold + mint. */
+.nws{margin:12px 0;padding:14px 14px 10px;border-radius:18px;background:linear-gradient(165deg,#1c1727,#16131e);border:1px solid #4d2e76;box-shadow:0 0 0 1px rgba(157,89,238,.12),0 10px 26px rgba(0,0,0,.55),0 0 22px rgba(157,89,238,.22);color:#f2eefb;transform:perspective(900px) rotateX(1.5deg)}
+.nws-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+.nws-h h2{margin:0;font-size:16px;letter-spacing:.4px;text-transform:uppercase;color:#f1c14b}
+.nws-d{color:#a79fba;font-size:13px}
+.nws ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nws li{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:12px;background:#120e1a;border:1px solid #3e255e}
+.nws li.hi{border-color:rgba(241,193,75,.55);box-shadow:0 0 12px rgba(241,193,75,.15)}
+.nws li.done{opacity:.55}
+.nws-t{font-weight:800;color:#f1c14b;font-variant-numeric:tabular-nums}
+.nws-e{font-size:15px;overflow-wrap:anywhere}
+.nws-i{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid #4d2e76;color:#77db89;white-space:nowrap}
+.nws li.hi .nws-i{color:#000;background:#f1c14b;border-color:#f1c14b}
+.nws-empty{margin:0;color:#77db89;font-weight:700}
+.nws-next{margin:6px 0 0;color:#a79fba;font-size:14px}
+.nws details{margin-top:8px}
+.nws summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#f1c14b;font-weight:700;list-style:none}
+.nws summary::-webkit-details-marker{display:none}
+.nws summary::before{content:"\25B8";margin-right:8px;transition:transform .2s}
+.nws details[open] summary::before{transform:rotate(90deg)}
+.nws-wk li{grid-template-columns:92px 1fr auto}
+.nws-src{margin:8px 0 0;color:#6f6884;font-size:12px}
+@media (prefers-reduced-motion:reduce){.nws{transform:none}.nws summary::before{transition:none}}
+.nws summary:focus-visible{outline:2px solid #9d59ee;outline-offset:2px;border-radius:8px}
