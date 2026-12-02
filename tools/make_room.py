@@ -30,6 +30,7 @@ import fnmatch
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -53,7 +54,7 @@ MOVABLE = (
     # research/runs itself NEVER: git tracks ~2,300 files there (a junction would break the auto-update); only its ignored _cache
     ("runs_cache", "bot", "research/runs/_cache", "bot_flat"),
     ("logs", "bot", "logs", "bot_stopped"),
-    ("logs_old", "bot", "logs/*", "bot_flat"),       # a logs sub-folder nothing wrote to for a day (logs whole: bot stopped)
+    ("logs_old", "bot", "logs/*", "bot_flat"),       # a logs sub-folder untouched 7+ days, not this month's (logs whole: bot stopped)
     ("backups", "bot", "backups", "bot_flat"),
     ("nt_tick", "nt", "db/tick", "nt_closed"),
     ("nt_minute", "nt", "db/minute", "nt_closed"),
@@ -260,7 +261,17 @@ def _inside(child: str, parent: str) -> bool:
     return c == p or c.startswith(p + os.sep)
 
 
-RECENT_S = 24 * 3600              # a logs sub-folder written to within a day may be open: it stays
+RECENT_S = 7 * 24 * 3600          # red team 2026-12-02: a logs sub-folder moves only when untouched 7+ days AND not this month's
+
+
+def this_month(name: str, newest: float) -> bool:
+    """True when a logs sub-folder belongs to the current month (its newest file, or a YYYY-MM / YYYYMM / YYYY_MM in its name)."""
+    t = time.localtime()
+    ym = (t.tm_year, t.tm_mon)
+    if newest and time.localtime(newest)[:2] == ym:
+        return True
+    tag = f"{ym[0]}{ym[1]:02d}"
+    return tag in name.replace("-", "").replace("_", "")
 
 
 def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE, keys=None, now=None) -> list:
@@ -293,8 +304,8 @@ def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE, keys=None, n
                     item["skip"] = why
                 elif m["bytes"] < min_bytes:
                     item["skip"] = "small (under 200 MB): not worth it"
-                elif key == "logs_old" and time.time() - m["newest"] < RECENT_S:   # file times are the real clock
-                    item["skip"] = "written in the last day (may be open): stays"
+                elif key == "logs_old" and (time.time() - m["newest"] < RECENT_S or this_month(os.path.basename(src), m["newest"])):
+                    item["skip"] = "written in the last 7 days or this month (the bot may write there): stays"   # real clock
             out.append(item)
             if not item["skip"]:
                 seen.append(src)
@@ -448,7 +459,7 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
             raise OSError("the junction does not point at the copy")
         if sorted(os.listdir(src)) != sorted(os.listdir(dest)):
             raise OSError("the junction does not show the copied files")
-    except Exception as e:
+    except BaseException as e:   # a Ctrl+C / SystemExit rolls back too, then goes on up
         # roll back: the junction off, the original folder back, the copy deleted (only the copy, only under dest_root)
         back = []
         try:
@@ -474,6 +485,8 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
                       + ("everything is back as it was" + "".join("; " + x for x in back if x != "ok") if restored
                          else "CHECK: " + "; ".join(back) + f" (original at {old})"))
         res["rolled_back"] = restored
+        if not isinstance(e, Exception):
+            raise
         return res
     # the junction works: copy anything written to the old folder meanwhile, then delete the old folder
     try:
@@ -490,7 +503,7 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
             raise OSError("the old folder is a link")
         shutil.rmtree(old)
         res.update(ok=True, moved=m["bytes"], say=f"{os.path.basename(src)}: moved {m['bytes'] / GB:.1f} GB to {dest} (junction left)")
-    except Exception as e:
+    except BaseException as e:   # a Ctrl+C / SystemExit rolls back too, then goes on up
         res.update(ok=True, moved=0, say=f"{os.path.basename(src)}: moved and working, but the old copy {old} could not be "
                                          f"deleted ({e}): run MAKE ROOM again later or delete that folder by hand")
     return res
@@ -528,10 +541,11 @@ def find_tracked_links(bot: str, budget_s: float = 8.0, tracked=None) -> list:
     return sorted(out)
 
 
-def unmove(link: str, free_fn=None, stage=None, copy_fn=None) -> dict:
-    """Put the real folder back at `link` (a junction / link). {ok, say, bytes}."""
+def unmove(link: str, free_fn=None, stage=None, copy_fn=None, deadline: float | None = None) -> dict:
+    """Put the real folder back at `link` (a junction / link). {ok, say, bytes}. deadline: the copy stops there (rolled back)."""
     free_fn = free_fn or (lambda p: shutil.disk_usage(p).free)
-    copy_fn = copy_fn or (lambda a, b: shutil.copytree(a, b, copy_function=shutil.copy2, symlinks=True))
+    copy_fn = copy_fn or (copy_until(deadline) if deadline else
+                          (lambda a, b: shutil.copytree(a, b, copy_function=shutil.copy2, symlinks=True)))
     stage = stage or (lambda s: None)
     name = os.path.basename(link)
     res = {"ok": False, "say": "", "bytes": 0}
@@ -587,6 +601,8 @@ def unmove(link: str, free_fn=None, stage=None, copy_fn=None) -> dict:
             why.append(f"the partial copy {back} could not be deleted")
         ok_back = is_link(link) and _norm(os.path.realpath(link)) == _norm(target)
         res["say"] = f"{name}: not put back ({e}); " + ("the link is back as it was" if ok_back else "CHECK: " + "; ".join(why))
+        if not isinstance(e, Exception):
+            raise
         return res
     # the real folder is back: the moved copy goes only when it sits in <disk>\LE_STORAGE
     res.update(ok=True, bytes=m["bytes"], say=f"{name}: the real folder is back ({m['bytes'] / GB:.1f} GB)")
@@ -596,6 +612,111 @@ def unmove(link: str, free_fn=None, stage=None, copy_fn=None) -> dict:
     except Exception:  # noqa: BLE001
         res["say"] += f"; the old copy {target} stays (delete it by hand)"
     return res
+
+
+# ------------------------------------------------------------------------------------------------ recovery after a killed run
+# red team 2026-12-02: a move / put-back killed between its steps (a reboot, Task Scheduler ending the child, a BaseException that skips
+# the except-Exception rollback) can leave: <src>.le_old with no <src> (killed between rename and junction), <link>.le_back (killed in
+# a put-back), or a half copy in <disk>\LE_STORAGE. recover() puts each right, at the start of every hands-free run.
+def _scan_dirs(root: str, depth: int = LINK_SCAN_DEPTH, budget_s: float = 8.0):
+    """(path, name) of every folder under root to `depth` levels, never inside .git, never through a link (links are yielded)."""
+    t0 = time.time()
+    if not root or not os.path.isdir(root):
+        return
+    for dp, dn, fns in os.walk(root):
+        lvl = 0 if dp == root else os.path.relpath(dp, root).count(os.sep) + 1
+        for f in fns:                                   # a link whose target is gone is listed as a file by os.walk
+            if is_link(os.path.join(dp, f)):
+                yield os.path.join(dp, f), f
+        keep = []
+        for d in dn:
+            if d == ".git" or d.endswith(".git"):
+                continue
+            p = os.path.join(dp, d)
+            yield p, d
+            if not is_link(p) and lvl < depth - 1:
+                keep.append(d)
+        dn[:] = keep
+        if time.time() - t0 > budget_s:
+            return
+
+
+def leftovers(bot: str, nt: str | None) -> list:
+    """[path] of .le_old / .le_back folders a killed run left."""
+    return sorted(p for root in (bot, nt) for p, d in _scan_dirs(root) if d.endswith(OLD_SUFFIX) or d.endswith(".le_back"))
+
+
+def dangling(bot: str, nt: str | None) -> list:
+    """[(base, rel, target)] of links / junctions whose target is gone (the other disk off, locked by BitLocker, unplugged)."""
+    out = []
+    for base, root in (("bot", bot), ("nt", nt)):
+        for p, _d in _scan_dirs(root):
+            if is_link(p) and not os.path.isdir(p):
+                try:
+                    tgt = os.readlink(p)
+                except OSError:
+                    tgt = "?"
+                out.append((base, os.path.relpath(p, root).replace("\\", "/"), str(tgt)))
+    return out
+
+
+def recover(bot: str, nt: str | None, dest_root: str | None = None) -> list:
+    """Put right what a killed move / put-back left. [line]. Never deletes the only copy of anything."""
+    lines = []
+    for p in leftovers(bot, nt):
+        try:
+            if p.endswith(OLD_SUFFIX):
+                src = p[: -len(OLD_SUFFIX)]
+                if not os.path.lexists(src):
+                    os.rename(p, src)                                         # killed between rename and junction
+                    lines.append(f"{os.path.basename(src)}: an interrupted move: the folder is back in place")
+                elif is_link(src) and os.path.isdir(src):
+                    a, b = measure(p), measure(src)
+                    if b["files"] >= a["files"] and b["bytes"] >= a["bytes"]:  # the move had finished: this is the old duplicate
+                        shutil.rmtree(p)
+                        lines.append(f"{os.path.basename(src)}: the old copy of a finished move deleted")
+                    else:
+                        lines.append(f"{os.path.basename(src)}: an old copy {p} differs from the moved folder: kept")
+                else:
+                    lines.append(f"{os.path.basename(src)}: {p} left by an earlier try: kept (both exist)")
+            else:
+                link = p[: -len(".le_back")]
+                if is_link(link) or (os.path.lexists(link) and not os.path.isdir(p)):
+                    shutil.rmtree(p)                                          # killed while copying back: it runs again
+                    lines.append(f"{os.path.basename(link)}: a half put-back copy deleted (it runs again)")
+                elif not os.path.lexists(link):
+                    os.rename(p, link)                                        # killed after the link was off: the copy was checked
+                    lines.append(f"{os.path.basename(link)}: an interrupted put-back finished (the real folder is in place)")
+                else:
+                    lines.append(f"{os.path.basename(link)}: {p} left by an earlier try: kept")
+        except Exception as e:  # noqa: BLE001
+            lines.append(f"{os.path.basename(p)}: could not put right ({type(e).__name__})")
+    if dest_root and os.path.isdir(dest_root):
+        # every folder a link / junction points at: never deleted, nor any folder that holds one (logs\ holding logs\2026-10)
+        targets = [_norm(os.path.realpath(p)) for root in (bot, nt) for p, _d in _scan_dirs(root) if is_link(p)]
+        for base, root in (("bot", bot), ("nt", nt)):
+            top = os.path.join(dest_root, base)
+            if not root or not os.path.isdir(top):
+                continue
+            for d, _n in list(_scan_dirs(top, depth=4)):
+                if is_link(d):
+                    continue
+                rel = os.path.relpath(d, top).replace("\\", "/")
+                rel0 = re.sub(r"-\d{8}-\d{6}$", "", rel)
+                if not any(b == base and fnmatch.fnmatch(rel0.lower(), pat.lower()) for _k, b, pat, _n2 in MOVABLE):
+                    continue
+                src = os.path.join(root, *rel0.split("/"))
+                if is_link(src) and _norm(os.path.realpath(src)) == _norm(d):
+                    continue                                                 # in use: the junction points here
+                if any(_inside(t, d) for t in targets):
+                    continue                                                 # holds a folder a junction points at
+                if os.path.isdir(src) and not is_link(src) and not os.path.exists(src + OLD_SUFFIX) and not os.path.exists(src + ".le_back"):
+                    try:
+                        shutil.rmtree(d)                                     # the original is intact: an abandoned half copy
+                        lines.append(f"{rel}: a half copy on the other disk deleted (the original is in place)")
+                    except Exception as e:  # noqa: BLE001
+                        lines.append(f"{rel}: a half copy on the other disk could not be deleted ({type(e).__name__})")
+    return lines
 
 
 # ------------------------------------------------------------------------------------------------ the hands-free run (engine/self_heal)
@@ -708,13 +829,15 @@ def git_busy(procs=None) -> bool:
 
 
 def auto(bot: str, nt: str | None, now: float | None = None, facts: dict | None = None, drives=None, budget_s: float = AUTO_BUDGET_S,
-         free_fn=None, cleaner=None, gc=None, procs=None, link_fn=None, mover=None, dest=None, min_bytes: int = MIN_MOVE) -> dict:
-    """The hands-free run. {t0, t_end, ok, why, free_before, free_after, moved, to, done[], click[]} (bytes). Never raises."""
+         free_fn=None, cleaner=None, gc=None, procs=None, link_fn=None, mover=None, dest=None, min_bytes: int = MIN_MOVE,
+         mode: str = "full", unmover=None) -> dict:
+    """The hands-free run. {t0, t_end, ok, why, mode, free_before, free_after, moved, to, done[], click[], tl[]} (bytes).
+    mode "repair" = only put right what a killed run left and put back links over git-tracked files (no cleans, no moves)."""
     t0 = time.time() if now is None else now
     deadline = time.time() + budget_s
     free_fn = free_fn or (lambda p: shutil.disk_usage(p).free)
-    res = {"t0": int(t0), "t_end": None, "ok": False, "why": None, "free_before": None, "free_after": None, "moved": 0, "to": None,
-           "done": [], "click": []}
+    res = {"t0": int(t0), "t_end": None, "ok": False, "why": None, "mode": mode, "free_before": None, "free_after": None, "moved": 0,
+           "to": None, "done": [], "click": [], "tl": []}
     try:
         res["free_before"] = int(free_fn(bot))
     except OSError:
@@ -727,10 +850,27 @@ def auto(bot: str, nt: str | None, now: float | None = None, facts: dict | None 
     if res["why"]:
         res["t_end"] = int(time.time())
         return res
-    for what, n in (cleaner or (lambda: auto_clean(bot, t0)))():
-        res["done"].append([what, n])
     drives = detect_drives() if drives is None else drives
     drive = pick_auto(drives, os.path.splitdrive(os.path.abspath(bot))[0])
+    rdest = dest or (drive["letter"] + "\\" + STORE if drive else None)
+    for ln in recover(bot, nt, rdest):                                        # a killed run's leftovers first
+        res["done"].append([ln[:160], None])
+    for rel in find_tracked_links(bot):                                       # a link over git-tracked files: the real folder back
+        if time.time() > deadline:
+            res["tl"].append([rel, False, "the time budget ran out (next run)"])
+            break
+        r = (unmover or unmove)(os.path.join(bot, *rel.split("/")), deadline=deadline)
+        res["tl"].append([rel, bool(r["ok"]), r["say"][:160]])
+    if mode == "repair":
+        try:
+            res["free_after"] = int(free_fn(bot))
+        except OSError:
+            pass
+        res["ok"] = True
+        res["t_end"] = int(time.time())
+        return res
+    for what, n in (cleaner or (lambda: auto_clean(bot, t0)))():
+        res["done"].append([what, n])
     if not drive:
         res["click"].append(["no other disk found (internal, NTFS, 20 GB+ free): the moves wait", None])
     else:
@@ -809,7 +949,7 @@ def take_lock(path: str, stale_s: float = 3600) -> bool:
     return False
 
 
-def run_auto(bot: str, nt: str | None, out: str, budget_s: float = AUTO_BUDGET_S) -> int:
+def run_auto(bot: str, nt: str | None, out: str, budget_s: float = AUTO_BUDGET_S, mode: str = "full") -> int:
     """The child engine/self_heal starts: lock, low priority, auto(), the result to `out` (logs/self_heal/room.json), unlock."""
     lock = out + ".lock"
     if not take_lock(lock):
@@ -817,10 +957,10 @@ def run_auto(bot: str, nt: str | None, out: str, budget_s: float = AUTO_BUDGET_S
     try:
         low_priority()
         try:
-            r = auto(bot, nt, budget_s=budget_s)
+            r = auto(bot, nt, budget_s=budget_s, mode=mode)
         except Exception as e:  # noqa: BLE001
             r = {"t0": int(time.time()), "t_end": int(time.time()), "ok": False, "why": f"crashed softly ({type(e).__name__}: {str(e)[:80]})",
-                 "moved": 0, "done": [], "click": []}
+                 "mode": mode, "moved": 0, "done": [], "click": [], "tl": []}
         tmp = out + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(r, fh)
@@ -879,10 +1019,11 @@ def main(argv=None) -> int:
     ap.add_argument("--bot-running", default="0")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out", default=None, help="auto: the result file (engine/self_heal reads it)")
+    ap.add_argument("--mode", default="full", choices=["full", "repair"], help="auto: repair = only put right / put back")
     a = ap.parse_args(argv)
     nt = a.nt or _nt_default()
     if a.cmd == "auto":
-        return run_auto(a.bot, nt, a.out or os.path.join(a.bot, "logs", "self_heal", "room.json"))
+        return run_auto(a.bot, nt, a.out or os.path.join(a.bot, "logs", "self_heal", "room.json"), mode=a.mode)
     if a.cmd == "pick":
         drives = json.load(open(a.drives, encoding="utf-8-sig")) if a.drives else []
         if isinstance(drives, dict):

@@ -1364,7 +1364,23 @@ def fix_room(ctx, state: dict, free=None) -> list:
     if isinstance(r, dict) and r.get("t_end") and float(r["t_end"]) > float(state.get("room_seen") or 0):
         if ctx.apply:
             state["room_seen"] = int(r["t_end"])
-        if r.get("ok"):
+        for t in r.get("tl") or []:                    # links over git-tracked files the child put back (or could not)
+            if not (isinstance(t, list) and len(t) >= 3):
+                continue
+            if t[1]:
+                items.append(item("tracked_link", "tracked_link", "fixed", f"put the real {t[0]} back from the other disk", paths=[t[0]]))
+                if ctx.apply:
+                    state["tl"] = {"t": int(r["t_end"]), "p": t[0]}
+            else:
+                items.append(item("tracked_link", "tracked_link", "need", f"{t[0]} is a link to another disk and could not be put back: "
+                                  f"{str(t[2])[:110]}", "send Claude a photo of TRADE HOME 1 (status); the update may stop until it is back",
+                                  paths=[t[0]]))
+        for d in r.get("done") or []:                  # what a killed run left, put right: logged
+            if isinstance(d, list) and d and any(w in str(d[0]) for w in ("interrupted", "half copy", "half put-back", "old copy")):
+                items.append(item("disk", "room_fix", "fixed", str(d[0])[:160]))
+        if r.get("mode") == "repair":
+            pass
+        elif r.get("ok"):
             b, a, mv = r.get("free_before"), r.get("free_after"), int(r.get("moved") or 0)
             freed = max(0, int(a or 0) - int(b or 0)) if a is not None and b is not None else 0
             clicks = [c for c in r.get("click") or [] if isinstance(c, list) and c and c[1]]
@@ -1418,34 +1434,61 @@ def fix_room(ctx, state: dict, free=None) -> list:
     return items + [item("disk", "room", "info", f"auto room started ({free:.1f} GB free): result in the next hourly run")]
 
 
-def fix_tracked_links(ctx, state: dict | None = None) -> list:
-    """A junction / link over git-tracked files in the bot folder (MAKE ROOM before f3c16671 could move research\\runs): put the real
-    folder back (tools/make_room.unmove: copy back, check, link off, rename, check; any error = the link as it was). Outside trading
-    hours and with no trade open; dry run = would."""
+def room_may_run(ctx) -> str | None:
+    """None when a hands-free MAKE ROOM child may run now, else why not: outside the trading day, ending before 01:50 ET too."""
     from tools import make_room as MR
-    links = MR.find_tracked_links(ctx.root)
-    if not links:
-        return []
-    if in_trading(ctx.now):
-        return [item("tracked_link", "tracked_link", "info", f"{', '.join(links)} is a link to another disk: put back after 16:00 ET")]
-    why = trade_open(ctx)
-    if why:
-        return [item("tracked_link", "tracked_link", "info", f"{', '.join(links)} is a link: put back once flat ({why})")]
+    if in_trading(ctx.now) or not MR.auto_window(ctx.now) or not MR.auto_window(ctx.now + MR.AUTO_BUDGET_S + 600):
+        return "after 17:05 ET (weekdays) or at the weekend"
+    return None
+
+
+def _room_running(ctx) -> bool:
+    lock = os.path.join(ctx.home, ROOM_FILE + ".lock")
+    try:
+        return os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 3600
+    except OSError:
+        return False
+
+
+def fix_tracked_links(ctx, state: dict | None = None) -> list:
+    """Red team 2026-12-02. (a) a link / junction whose target is gone (the other disk off / BitLocker-locked / unplugged): a NEEDS YOU
+    item (the bot cannot write there). (b) a link over git-tracked files (MAKE ROOM before f3c16671 could move research\\runs) or what a
+    killed run left (.le_old / .le_back): put right by the idle child (tools/make_room.py auto --mode repair: 20-minute budget, never into
+    the trading day, every account flat), at most once an hour; its result comes back through fix_room (the sh line "put ... back")."""
+    from tools import make_room as MR
+    state = {} if state is None else state
     out = []
-    for rel in links:
-        if not ctx.apply:
-            out.append(item("tracked_link", "tracked_link", "would", f"would put the real {rel} back (it is a link; git tracks files there)"))
-            continue
-        r = MR.unmove(os.path.join(ctx.root, *rel.split("/")))
-        if r["ok"]:
-            out.append(item("tracked_link", "tracked_link", "fixed", f"put the real {rel} back from the other disk ({r['bytes'] / GB:.1f} GB)",
-                            paths=[rel]))
-            if state is not None:
-                state["tl"] = {"t": int(ctx.now), "p": rel}
-        else:
-            out.append(item("tracked_link", "tracked_link", "need", f"{rel} is a link to another disk and could not be put back: {r['say'][:120]}",
-                            "send Claude a photo of TRADE HOME 1 (status); the update may stop until it is back", paths=[rel]))
-    return out
+    for base, rel, _tgt in MR.dangling(ctx.root, ctx.nt):
+        where = "the bot folder" if base == "bot" else "NinjaTrader's folder"
+        out.append(item("dangling", "dangling", "need", f"{rel} in {where} points at a disk that is not there (off, unplugged or locked)",
+                        "turn the other disk on / unlock it (BitLocker), then restart the PC", paths=[rel]))
+    links = MR.find_tracked_links(ctx.root)
+    left = MR.leftovers(ctx.root, ctx.nt)
+    if not links and not left:
+        return out
+    what = ", ".join(links + [os.path.basename(p) for p in left])[:120]
+    why = room_may_run(ctx)
+    if why:
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: put right {why}")]
+    busy = trade_open(ctx)
+    if busy:
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: put right once flat ({busy})")]
+    if _room_running(ctx):
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: the background run is busy")]
+    if ctx.now - float(state.get("repair_t") or 0) < 3600:
+        return out
+    if not (ctx.is_windows or ctx.spawn is not None):
+        return out
+    if not ctx.apply:
+        return out + [item("tracked_link", "tracked_link", "would", f"would put right {what} (in the background)")]
+    cmd = [sys.executable, "-X", "utf8", os.path.join(ctx.root, "tools", "make_room.py"), "auto", "--mode", "repair", "--bot", ctx.root,
+           "--out", os.path.join(ctx.home, ROOM_FILE)] + (["--nt", ctx.nt] if ctx.nt else [])
+    state["repair_t"] = int(ctx.now)
+    try:
+        ok = _room_start(ctx, cmd)
+    except Exception as e:  # noqa: BLE001
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: the background run could not start ({e.__class__.__name__})")]
+    return out + [item("tracked_link", "tracked_link", "info", f"{what}: putting right in the background" if ok else f"{what}: could not start")]
 
 
 def fix_site(ctx) -> list:
@@ -1572,7 +1615,8 @@ def tiny(state: dict, now) -> dict:
              "pip": "a package will not install", "clock": "the PC clock is off: " + CLOCK_FIX_SAY, "git_lock": "a git lock is stuck",
              "oif_stuck": "an old order file is stuck", "pid": "a pid file is stuck",
              "nt": "NinjaTrader is closed: open it and log in",
-             "tracked_link": "a code folder is a link to another disk"}
+             "tracked_link": "a code folder is a link to another disk",
+             "dangling": "a moved folder's disk is missing (turn it on / unlock it)"}
     line = ("Self-heal: " + ("needs you: " + ", ".join(words.get(k, k) for k in need) if need else "all fine") + f" · fixed {fixed} this week"
             + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) and free >= 10 else f" · {free:.1f} GB free" if isinstance(free, (int, float)) else "")
             + (f" · bot folder {sz.get('bot')} GB" if sz.get("bot") is not None else "")

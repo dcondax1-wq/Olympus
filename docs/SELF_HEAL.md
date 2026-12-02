@@ -92,7 +92,7 @@ budget, one at a time: `logs/self_heal/room.json.lock`). It:
 
 1. cleans what needs no administrator: the self-heal clean, pip and npm caches, TEMP files older than 7 days;
 2. moves only what is safe with the bot RUNNING to the other INTERNAL disk (fixed, NTFS, SATA / NVMe ..., never USB or unknown) at
-   `<disk>\LE_STORAGE`, a junction at the old path: `research\runs\_cache`, `backups`, `logs` sub-folders nothing wrote to for a day
+   `<disk>\LE_STORAGE`, a junction at the old path: `research\runs\_cache`, `backups`, `logs` sub-folders untouched 7+ days and not this month's
    (never `logs\self_heal`, `logs\connect-*`, never `research\runs` itself: git tracks it). Copy -> check -> rename -> junction -> delete;
    any error puts it back. A folder already moved is skipped;
 3. `git gc` (no `--prune=now`), only with no git running.
@@ -107,7 +107,21 @@ Tests: tests/test_make_room.py part g.
 
 MAKE ROOM before f3c16671 (2026-12-02 16:56 ET) could move `research\runs`, where git tracks ~2,300 files; a junction there can stop
 the auto-update. Every hourly run looks for a link / junction in the bot folder (3 levels, never through a link) that holds git-tracked
-files and, outside 01:50-16:00 ET and with no trade open, puts the real folder back: copy back -> check count + size -> link off ->
-rename into place -> check; any error = the link exactly as it was. The copy on the other disk is deleted only under `LE_STORAGE`.
+files and, weekdays after 17:05 ET (ending before 01:50) or at the weekend, with no trade open, starts the same idle child
+(`make_room.py auto --mode repair`, 20-minute budget, at most once an hour) to put the real folder back: copy back (stops at the
+deadline) -> check count + size -> link off -> rename into place -> check; any error = the link exactly as it was. The copy on the other disk is deleted only under `LE_STORAGE`.
 The "sh" line starts "put research/runs back" (field `tl`) for a week; if it cannot (too little room, the other disk missing) it is a
 "needs you" item ("a code folder is a link to another disk"), one alert a day.
+
+### Red team 2026-12-02 (day-autoroom3)
+
+- Never a put-back or move inside the trading day: the hourly run only reports; the idle child starts only when it can also END
+  before 01:50 ET (a 01:45 start is refused), and its copies stop at the 20-minute deadline (rolled back).
+- A run killed between its steps (reboot, Task Scheduler, Ctrl+C) is put right at the start of the next run (`recover`):
+  `<src>.le_old` without `<src>` -> renamed back; `<src>.le_old` next to a working link -> the duplicate deleted; `<link>.le_back`
+  with the link still there -> deleted (runs again); without the link -> renamed into place (it was checked); a half copy in
+  `LE_STORAGE` of a folder still in place -> deleted. Never deleted: a folder a junction points at, or one holding it, or the only copy.
+  A Ctrl+C / SystemExit inside a move or put-back rolls back first, then goes on up.
+- A junction whose disk is gone (off, unplugged, BitLocker-locked after a reboot) is a NEEDS YOU item ("dangling": turn the disk
+  on / unlock it, then restart the PC), one alert a day.
+- Nothing the bot writes during the session moves by itself: `logs` sub-folders only when untouched 7+ days AND not this month's.

@@ -186,6 +186,17 @@ def part_d(tmp):
               not r["ok"] and r.get("rolled_back") and not MR.is_link(depth) and tree_digest(depth) == db
               and not os.path.exists(os.path.join(dest_root, "bot", "data", "depth")) and not os.path.exists(depth + MR.OLD_SUFFIX), r)
 
+    try:
+        def ki(st):
+            if st == "link":
+                raise KeyboardInterrupt
+        MR.move(depth, dest_root, bot, "bot", bot, stage=ki)
+        check("d. a Ctrl+C mid-move goes on up", False)
+    except KeyboardInterrupt:
+        check("d. a Ctrl+C / SystemExit mid-move: rolled back first (the original back, no copy), then goes on up",
+              not MR.is_link(depth) and tree_digest(depth) == db and not os.path.exists(depth + MR.OLD_SUFFIX)
+              and not os.path.exists(os.path.join(dest_root, "bot", "data", "depth")))
+
     def bad_copy(a, b):
         shutil.copytree(a, b)
         os.remove(os.path.join(b, sorted(os.listdir(b))[0]))
@@ -350,8 +361,14 @@ def part_g(tmp):
     bot, nt = world(tmp)
     old_sub = os.path.join(bot, "logs", "2026-10")
     w(os.path.join(old_sub, "a.log"))
-    os.utime(os.path.join(old_sub, "a.log"), (time_now() - 5 * 86400,) * 2)
+    os.utime(os.path.join(old_sub, "a.log"), (time_now() - 40 * 86400,) * 2)
     w(os.path.join(bot, "logs", "today", "b.log"))
+    w(os.path.join(bot, "logs", "five_days", "c.log"))                    # red team: 7+ days untouched, never this month's
+    os.utime(os.path.join(bot, "logs", "five_days", "c.log"), (time_now() - 5 * 86400,) * 2)
+    import time as _t
+    month_dir = _t.strftime("%Y-%m")
+    w(os.path.join(bot, "logs", month_dir, "d.log"))
+    os.utime(os.path.join(bot, "logs", month_dir, "d.log"), (time_now() - 40 * 86400,) * 2)
     w(os.path.join(bot, "logs", "self_heal", "state.json"))
     os.utime(os.path.join(bot, "logs", "self_heal", "state.json"), (time_now() - 5 * 86400,) * 2)
     w(os.path.join(bot, "logs", "connect-20260101-0000", "x.txt"))
@@ -370,15 +387,16 @@ def part_g(tmp):
                 free_fn=lambda p: 50 * GB, min_bytes=0)
     moved = sorted(os.path.relpath(os.path.realpath(os.path.join(bot, *x.split("/"))), bot) for x in ("research/runs/_cache", "backups", "logs/2026-10")
                    if MR.is_link(os.path.join(bot, *x.split("/"))))
-    check("g. auto with the bot RUNNING + NinjaTrader open: moves research/runs/_cache, backups, a logs sub-folder untouched for a day",
+    check("g. auto with the bot RUNNING + NinjaTrader open: moves research/runs/_cache, backups, a logs sub-folder untouched 7+ days and not this month's",
           r["ok"] and len(moved) == 3 and r["moved"] > 0 and r["to"] == "D:", (moved, r))
     check("g. ... never ticks / depth / of / NinjaTrader history (bot / NinjaTrader running): listed as 'needs a click'",
           not any(MR.is_link(p) for p in (os.path.join(bot, "data", "ticks"), os.path.join(bot, "data", "depth"), os.path.join(nt, "db", "tick")))
           and {"bot/data/ticks", "bot/data/depth", "nt/db/tick", "nt/db/minute", "nt/backup"} <= {c[0] for c in r["click"]}
           and any("hibernation" in c[0] for c in r["click"]), r["click"])
-    check("g. ... never research/runs itself (git tracks it), logs/self_heal, logs/connect-*, a logs folder written today, data/*.json",
+    check("g. ... never research/runs itself (git tracks it), logs/self_heal, logs/connect-*, a logs folder touched in 7 days or named this month, data/*.json",
           not MR.is_link(os.path.join(bot, "research", "runs")) and not MR.is_link(os.path.join(bot, "logs", "self_heal"))
           and not MR.is_link(os.path.join(bot, "logs", "connect-20260101-0000")) and not MR.is_link(os.path.join(bot, "logs", "today"))
+          and not MR.is_link(os.path.join(bot, "logs", "five_days")) and not MR.is_link(os.path.join(bot, "logs", month_dir))
           and tree_digest(os.path.join(bot, "data")) == state_before and os.path.isfile(os.path.join(bot, "live_model.json")))
     check("g. ... the cleans and git gc ran once", calls == {"clean": 1, "gc": 1}, calls)
     r2 = MR.auto(bot, nt, now=sat, facts=running, drives=[D("D:", "SATA")], dest=dest, cleaner=cleaner, gc=gc, procs=[], min_bytes=0)
@@ -512,28 +530,51 @@ def part_h(tmp):
               and tree_digest(runs) == before and not os.path.exists(runs + ".le_back") and "back as it was" in r["say"], r)
     r = MR.unmove(runs, free_fn=lambda p: 1)
     check("h. too little room on the bot's drive: left as a link, said", not r["ok"] and "too little room" in r["say"] and MR.is_link(runs), r)
-    # the self-heal hook
-    tue10 = et(2026, 12, 8, 10, 0)
-    mk = lambda now, flat=None, apply=True: SH.Ctx(root=bot, now=now, apply=apply, flat=lambda: flat, is_windows=False, nt=None, temp=os.path.join(tmp, 'temp'),
+    # the self-heal hook: it never copies in-process; it starts the idle child (--mode repair) when it may, and reads its result
+    started = []
+    mk = lambda now, flat=None, apply=True: SH.Ctx(root=bot, now=now, apply=apply, flat=lambda: flat, is_windows=False, nt=None,
+                                                   temp=os.path.join(tmp, 'temp'), spawn=lambda cmd: started.append(cmd) or True,
                                                    git=lambda *a, **k: (0, ""), procs=[], ping=lambda: True)
-    r = SH.run(mk(tue10), {}, only=["tracked_link"])
-    check("h. hook during the trading day: only reported, nothing changed", MR.is_link(runs) and any("after 16:00" in i["text"] for i in r["items"]), r["items"])
+    for when, label in ((et(2026, 12, 8, 10, 0), "10:00"), (et(2026, 12, 8, 16, 30), "16:30"), (et(2026, 12, 8, 1, 45), "01:45 (a run would reach 02:00)")):
+        r = SH.run(mk(when), {}, only=["tracked_link"])
+        check(f"h. hook Tuesday {label} ET: nothing started, only reported", not started and MR.is_link(runs)
+              and any("after 17:05" in i["text"] for i in r["items"]), r["items"])
     r = SH.run(mk(et(2026, 12, 8, 18, 0), flat="a position is open"), {}, only=["tracked_link"])
-    check("h. hook with a trade open: waits", MR.is_link(runs) and any("once flat" in i["text"] for i in r["items"]), r["items"])
+    check("h. hook with a trade open: waits", not started and any("once flat" in i["text"] for i in r["items"]), r["items"])
     r = SH.run(mk(et(2026, 12, 8, 18, 0), apply=False), {}, only=["tracked_link"])
-    check("h. hook dry run: would put it back", MR.is_link(runs) and any(i["status"] == "would" for i in r["items"]), r["items"])
+    check("h. hook dry run: would, nothing started", not started and any(i["status"] == "would" for i in r["items"]), r["items"])
     st = {}
     r = SH.run(mk(et(2026, 12, 8, 18, 0)), st, only=["tracked_link"])
-    check("h. hook after 16:00 and flat: the real research/runs is back, same files, the LE_STORAGE copy gone; data/ticks link untouched",
-          not MR.is_link(runs) and tree_digest(runs) == before and not os.path.exists(os.path.join(store, "bot", "research", "runs"))
-          and MR.is_link(os.path.join(bot, "data", "ticks")) and [i["status"] for i in r["items"]] == ["fixed"], r["items"])
+    check("h. hook Tuesday 18:00 ET, flat: starts the idle child in repair mode (no copy in the hourly run itself)",
+          len(started) == 1 and "--mode" in started[0] and "repair" in started[0] and MR.is_link(runs), (started, r["items"]))
+    SH.run(mk(et(2026, 12, 8, 18, 30)), st, only=["tracked_link"])
+    check("h. hook: at most once an hour", len(started) == 1)
+    # the child itself (what `make_room.py auto --mode repair` runs)
+    flat = {"bot_running": True, "flat_why": None, "nt_running": True}
+    cleaned = []
+    rr = MR.auto(bot, nt, now=et(2026, 12, 8, 18, 0), facts=flat, drives=[], cleaner=lambda: cleaned.append(1) or [("x", 1)],
+                 gc=lambda: cleaned.append(2), procs=[], mode="repair")
+    check("h. the repair child: ok, mode repair, no clean / move / git gc", rr["ok"] and rr["mode"] == "repair" and not cleaned and rr["moved"] == 0, rr)
+    bot_r = rr
     import subprocess as _sp
     gs = _sp.run(["git", "-C", bot, "status", "--porcelain", "--", "research/runs"], capture_output=True, text=True).stdout
-    check("h. git sees research/runs as real files again (nothing deleted / type-changed)",
-          not any(ln[:2].strip() in ("D", "T", "AD", "AT") for ln in gs.splitlines()) and "out.csv" in gs, gs)
-    tn = SH.tiny(dict(st, t=et(2026, 12, 8, 18, 0)), et(2026, 12, 8, 18, 5))
-    check("h. the sh line says it: 'put research/runs back', field tl", tn.get("tl") == "research/runs" and "put research/runs back" in tn["line"], tn)
+    check("h. ... it put research/runs back before anything else; git sees real files again (nothing deleted / type-changed)",
+          not MR.is_link(runs) and tree_digest(runs) == before and not os.path.exists(os.path.join(store, "bot", "research", "runs"))
+          and MR.is_link(os.path.join(bot, "data", "ticks")) and bot_r["tl"] and bot_r["tl"][0][:2] == ["research/runs", True]
+          and not any(ln[:2].strip() in ("D", "T", "AD", "AT") for ln in gs.splitlines()) and "out.csv" in gs, (bot_r["tl"], gs))
+    os.makedirs(os.path.join(bot, "logs", "self_heal"), exist_ok=True)
+    json.dump(dict(bot_r, t_end=int(et(2026, 12, 8, 18, 20))), open(os.path.join(bot, "logs", "self_heal", "room.json"), "w"))
+    st2 = {}
+    r = SH.run(mk(et(2026, 12, 8, 19, 0)), st2, only=["room"], disk_free=50.0)
+    tn = SH.tiny(dict(st2, t=et(2026, 12, 8, 19, 0)), et(2026, 12, 8, 19, 5))
+    check("h. the next hourly run reads it: 'put the real research/runs back' fixed; the sh line 'put research/runs back', field tl",
+          any(i["status"] == "fixed" and "research/runs" in i["text"] for i in r["items"]) and tn.get("tl") == "research/runs"
+          and "put research/runs back" in tn["line"], (r["items"], tn))
     check("h. nothing left to find afterwards", MR.find_tracked_links(bot) == [])
+    r = MR.unmove(os.path.join(bot, "data", "ticks"), deadline=time_now() - 1)
+    check("h. unmove past its deadline: rolled back, the link as it was (red team: never a long copy into the session)",
+          not r["ok"] and MR.is_link(os.path.join(bot, "data", "ticks")) and not os.path.exists(os.path.join(bot, "data", "ticks.le_back")), r)
+
     # a link whose disk is gone
     gone_dst = os.path.join(tmp, "gone", "LE_STORAGE", "x")
     os.makedirs(gone_dst)
@@ -542,6 +583,77 @@ def part_h(tmp):
     shutil.rmtree(os.path.join(tmp, "gone"))
     r = MR.unmove(lk)
     check("h. the other disk gone (the link points nowhere): refused, said plainly", not r["ok"] and "missing" in r["say"], r)
+
+
+# ---------------------------------------------------------------------------------------------------------- i (killed runs, a missing disk)
+def part_i(tmp):
+    """Red team 2026-12-02: a move / put-back killed between its steps is put right at the next run (never the only copy deleted);
+    a junction whose disk is gone is a NEEDS YOU item."""
+    from engine import self_heal as SH
+    bot, nt = world(tmp)
+    store = os.path.join(tmp, "D", "LE_STORAGE")
+    ticks, depth, ofc = (os.path.join(bot, "data", x) for x in ("ticks", "depth", "of_conf"))
+    tb, db_ = tree_digest(ticks), tree_digest(depth)
+    # 1. killed between rename(src -> .le_old) and the junction: src missing, src.le_old there (+ a full copy in LE_STORAGE)
+    shutil.copytree(ticks, os.path.join(store, "bot", "data", "ticks"))
+    os.rename(ticks, ticks + MR.OLD_SUFFIX)
+    # 2. a finished move whose old copy could not be deleted: depth is a link, depth.le_old a duplicate
+    shutil.copytree(depth, os.path.join(store, "bot", "data", "depth"))
+    os.rename(depth, depth + MR.OLD_SUFFIX)
+    os.symlink(os.path.join(store, "bot", "data", "depth"), depth, target_is_directory=True)
+    # 3. a half copy in LE_STORAGE of a folder still in place (killed while copying)
+    w(os.path.join(store, "bot", "data", "of_conf", "half.bin"))
+    # 4. a put-back killed while copying (the link still there) and one killed after the link was off (the copy checked)
+    runs_cache = os.path.join(bot, "research", "runs", "_cache")
+    shutil.copytree(runs_cache, os.path.join(store, "bot", "research", "runs", "_cache"))
+    shutil.rmtree(runs_cache)
+    os.symlink(os.path.join(store, "bot", "research", "runs", "_cache"), runs_cache, target_is_directory=True)
+    w(os.path.join(runs_cache + ".le_back", "partial.pkl"))
+    bk = os.path.join(bot, "backups")
+    bkd = tree_digest(bk)
+    os.rename(bk, bk + ".le_back")
+    lines = MR.recover(bot, nt, store)
+    check("i. killed between rename and junction: the folder is back in place, every file", os.path.isdir(ticks) and not MR.is_link(ticks)
+          and tree_digest(ticks) == tb and not os.path.exists(ticks + MR.OLD_SUFFIX), lines)
+    check("i. the moved copy of that half move (the original back): deleted from LE_STORAGE",
+          not os.path.exists(os.path.join(store, "bot", "data", "ticks")), lines)
+    check("i. a finished move's leftover old copy: deleted, the link and its data kept", MR.is_link(depth) and tree_digest(depth) == db_
+          and not os.path.exists(depth + MR.OLD_SUFFIX), lines)
+    check("i. a half copy in LE_STORAGE of a folder still in place: deleted; the original untouched",
+          not os.path.exists(os.path.join(store, "bot", "data", "of_conf")) and os.path.isfile(os.path.join(ofc, "x.json")), lines)
+    check("i. a put-back killed while copying: its partial copy deleted, the link kept (it runs again)",
+          MR.is_link(runs_cache) and not os.path.exists(runs_cache + ".le_back"), lines)
+    check("i. a put-back killed after the link was off: finished (the checked copy renamed into place)",
+          os.path.isdir(bk) and not MR.is_link(bk) and tree_digest(bk) == bkd and not os.path.exists(bk + ".le_back"), lines)
+    check("i. LE_STORAGE folders a junction points at (or holding one) are never deleted",
+          os.path.isdir(os.path.join(store, "bot", "data", "depth")) and os.path.isdir(os.path.join(store, "bot", "research", "runs", "_cache")))
+    check("i. each fix is one plain line", len(lines) >= 5 and all(isinstance(x, str) and len(x) < 200 for x in lines), lines)
+    check("i. a second recover finds nothing", MR.recover(bot, nt, store) == [] and MR.leftovers(bot, nt) == [])
+    # 5. .le_old while the source folder is real again: both kept (never the only copy deleted)
+    os.makedirs(ticks + MR.OLD_SUFFIX)
+    w(os.path.join(ticks + MR.OLD_SUFFIX, "only_here.bin"))
+    lines = MR.recover(bot, nt, store)
+    check("i. a .le_old next to a real folder: both kept, said", os.path.isfile(os.path.join(ticks + MR.OLD_SUFFIX, "only_here.bin"))
+          and any("kept" in x for x in lines), lines)
+    shutil.rmtree(ticks + MR.OLD_SUFFIX)
+    # 6. the auto run does the recovery first
+    os.rename(ticks, ticks + MR.OLD_SUFFIX)
+    r = MR.auto(bot, nt, now=et(2026, 12, 5, 11, 0), facts={"bot_running": True, "flat_why": None, "nt_running": True}, drives=[],
+                cleaner=lambda: [], gc=lambda: None, procs=[], mode="repair")
+    check("i. the hands-free run puts a killed move right first (a done line)", os.path.isdir(ticks) and not MR.is_link(ticks)
+          and any("interrupted move" in d[0] for d in r["done"]), r["done"])
+    # 7. a disk gone: the junction dangles -> NEEDS YOU, one plain step
+    shutil.rmtree(os.path.join(store, "bot", "data", "depth"))
+    dg = MR.dangling(bot, nt)
+    check("i. a junction whose target is gone is found", [(b, rel) for b, rel, _t in dg] == [("bot", "data/depth")], dg)
+    c = SH.Ctx(root=bot, now=et(2026, 12, 8, 10, 0), apply=True, flat=lambda: None, is_windows=False, nt=None, temp=os.path.join(tmp, "temp"),
+               spawn=lambda cmd: True, git=lambda *a, **k: (0, ""), procs=[], ping=lambda: True)
+    r = SH.run(c, {}, only=["tracked_link"])
+    need = [i for i in r["need"] if i["key"] == "dangling"]
+    check("i. self-heal: NEEDS YOU 'points at a disk that is not there', step: turn it on / unlock it, even during the session",
+          len(need) == 1 and "not there" in need[0]["text"] and "BitLocker" in need[0]["step"], r["items"])
+    check("i. ... and the sh words name it", "dangling" in SH.tiny({"need": ["dangling"], "t": 1}, 1)["line"] or
+          "disk is missing" in SH.tiny({"need": ["dangling"], "t": 1}, 1)["line"])
 
 
 def time_now():
@@ -556,7 +668,7 @@ def _day(t):
 def main() -> int:
     part_a()
     part_b()
-    for fn in (part_c, part_d, part_e, part_g, part_h):
+    for fn in (part_c, part_d, part_e, part_g, part_h, part_i):
         tmp = tempfile.mkdtemp(prefix="mkroom_")
         try:
             fn(tmp)
