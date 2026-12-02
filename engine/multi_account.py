@@ -1120,7 +1120,8 @@ class Account:
         if self.router.killed():
             return
         e = _et(now)
-        if self.open_t is not None and e.hour * 60 + e.minute >= ctx["flat_mod"] + 3 and self.open_t not in self.flattened \
+        from .live import safety_flat_due            # find-bot 2026-12-02: a CME early close's flat too (Dec 24 13:15 halt)
+        if self.open_t is not None and safety_flat_due(now, ctx["flat_mod"]) and self.open_t not in self.flattened \
                 and pos is not None and pos.get("entry_t") == self.open_t:
             self.log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past the flat time and the model still shows the position")
             self._flatten(sym, "TIME SAFETY", self.open_t, pnl=self._mark_pnl(pos, st))

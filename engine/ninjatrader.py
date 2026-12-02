@@ -2281,11 +2281,14 @@ class NinjaTraderAdapter:
                                     "you check NinjaTrader and run python -m engine.ninjatrader --confirm-reset. Check "
                                     "NinjaTrader Orders + Positions now.")
                     self._state_problem_resolved()
-                self._tick_withdrawn(now)
-                for lg in list(self.legs):
-                    self._tick_leg(lg, now)
-                self._tick_watch(now)
-                self._tick_flat_time(now)
+                try:
+                    self._tick_withdrawn(now)
+                    for lg in list(self.legs):
+                        self._tick_leg(lg, now)
+                    self._tick_watch(now)
+                finally:
+                    # find-bot 2026-12-02: the flat time runs even when a leg's tick raised (it used to be skipped with it)
+                    self._tick_flat_time(now)
                 self._save()
                 return {"ok": True, "legs": len(self.legs)}
         except Exception as e:
