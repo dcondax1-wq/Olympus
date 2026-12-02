@@ -102,6 +102,7 @@ _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")   # ours: ids double as outgoing file
 # order states (NinjaTrader 8 "Order State Definitions"; the file spelling is normalised: upper case, no spaces)
 MAX_ENTRIES_DAY = 8                      # entry files per account per trading day, whatever the strategy (BLITZ max is 6)
 FILLED, PARTFILLED = "FILLED", "PARTFILLED"
+STOP_MOVED_PTS = 1.0   # a STOP filled more than this many points BETTER than the bot's stop price: moved outside the bot (day-atlasmiss)
 DEAD = {"CANCELLED", "CANCELED", "REJECTED"}
 LIVE_STATES = {"INITIALIZED", "SUBMITTED", "ACCEPTED", "TRIGGERPENDING", "WORKING", "CHANGEPENDING", "CHANGESUBMITTED",
                "CANCELPENDING", "CANCELSUBMITTED", "PENDINGSUBMIT", "PENDINGCHANGE", "PENDINGCANCEL"}
@@ -360,7 +361,10 @@ def entry_never_placed(adapter, entry_t, res, now=None) -> bool:
         return False
     mine = [lg for lg in list(getattr(adapter, "legs", None) or []) + list(getattr(adapter, "history", None) or [])
             if isinstance(lg, dict) and int(lg.get("entry_t") or 0) == int(entry_t)]
-    if any(lg.get("status") in OPEN_STATUSES or int(lg.get("filled") or 0) > 0 for lg in mine):
+    # day-atlasmiss (2026-12-02): a RETIRED leg (history, "closed" set) keeps the status it had when retired ("pending" /
+    # "cancel_pending" for an entry NinjaTrader cancelled / rejected after the first answer): that is not open. Before, such an
+    # entry was never dropped, the lane kept a position the broker never had until the model's exit booked paper $ for it.
+    if any((lg.get("status") in OPEN_STATUSES and not lg.get("closed")) or int(lg.get("filled") or 0) > 0 for lg in mine):
         return False
     if rl and not all(x.get("state") in DEAD for x in rl) and not mine and not _no_trace(adapter, entry_t, rl, now):
         return False                                      # a leg was still working when it answered: unknown since
@@ -965,6 +969,7 @@ class NinjaTraderAdapter:
         self.legs: list = []                           # open brackets we placed (one per instrument)
         self.withdrawn: list = []                      # entries we withdrew unprocessed: watched in case they ran anyway
         self.history = deque(maxlen=20)
+        self.order_problem = None                      # day-atlasmiss 12-02: the last order problem {"t", "text"} (status post)
         self.unparsed: dict = {}                       # outgoing file -> text we could not parse (logged once each)
         self.last_error = None
         self.killed = False
@@ -1188,6 +1193,18 @@ class NinjaTraderAdapter:
         self._log("risk", "NinjaTrader: " + text)
         if alert:
             self._alert(text)
+
+    def _note_problem(self, text):
+        """day-atlasmiss (2026-12-02): the last order problem of this account (an entry rejected / cancelled / never filled, a
+        bracket leg lost, the stop moved by hand) with its time, saved in the state file so the PC's status post
+        (tools/pc_report.order_problems) shows it to the cloud. The account name and long digit runs are masked. Never raises."""
+        try:
+            t = re.sub(r"\s+", " ", str(text or "")).strip()
+            if self.account:
+                t = t.replace(str(self.account), "<account>")
+            self.order_problem = {"t": int(self.clock()), "text": re.sub(r"\d{6,}", "#", t)[:160]}
+        except Exception:
+            pass
 
     def _wait(self, cond, timeout, step=0.05) -> bool:
         """Poll cond() every `step` for up to `timeout` (an iteration count, so a simulated sleep stays bounded)."""
@@ -1694,6 +1711,7 @@ class NinjaTraderAdapter:
                 why = nt_reject_text(self, ts) if st["state"] == "REJECTED" else None    # an MFFU lock: engine/lifecycle.py
                 locked = locked or why
                 errors.append(f"{lg['instrument']}: entry {st['state']}" + (f" ({why})" if why else ""))
+                self._note_problem(f"entry {st['state']} by NinjaTrader / the broker" + (f": {why}" if why else ""))
                 out.append({"instrument": lg["instrument"], "qty": lg["qty"], "ok": False, "state": st["state"]})
             elif lim:                                  # a resting limit entry: working is the expected state, not an error
                 lg["status"] = "pending"
@@ -1826,6 +1844,7 @@ class NinjaTraderAdapter:
         s, t = self.read_order(lg["stop_id"]), self.read_order(lg["target_id"])
         bad = [f"{name} {st['state']}" for name, st in (("stop", s), ("target", t)) if st and st["state"] == "REJECTED"]
         if bad:
+            self._note_problem(f"{', '.join(bad)} at NinjaTrader: position flattened")
             self._risk(f"{', '.join(bad)} for {lg['instrument']}: flattening at once (never hold without both legs)", alert=True)
             fl = self._close([lg], why="bracket rejected")
             return {"ok": False, "error": f"{', '.join(bad)}: position flattened" + ("" if fl["ok"] else " (flatten NOT confirmed)")}
@@ -1848,6 +1867,8 @@ class NinjaTraderAdapter:
         for lg in legs:
             if (px - lg["target"]) * lg["dir"] >= 0:
                 return {"ok": False, "error": f"REFUSED: new stop {px} is at/beyond the target {lg['target']}"}
+        for lg in legs:                                # day-atlasmiss-rt: the bot's own requested stop (a CHANGE that fills before the
+            lg["stop_req"] = px                        # verify below must never read as "moved by hand": _tick_leg compares with it)
         r = self._send_lines([change_line(lg["stop_id"], stop=px) for lg in legs], "MOVE STOP")
         if not r["ok"]:
             return {"ok": False, "error": r.get("error")}
@@ -2515,8 +2536,10 @@ class NinjaTraderAdapter:
                 self._log("system", f"NinjaTrader: entry {lg['entry_id']} filled {lg['filled']} @ {lg['fill_px']}: placing the stop and target")
                 self._protect_late(lg)
             elif st and st["state"] in DEAD:
-                self._retire([lg], f"entry {st['state'].lower()}")
-                self._log("risk", f"NinjaTrader: entry {lg['entry_id']} {st['state']}: nothing was opened")
+                why = nt_reject_text(self, lg["entry_t"]) if st["state"] == "REJECTED" else None
+                self._retire([lg], f"entry {st['state'].lower()}" + (f": {why}" if why else ""))
+                self._log("risk", f"NinjaTrader: entry {lg['entry_id']} {st['state']}: nothing was opened" + (f" ({why})" if why else ""))
+                self._note_problem(f"entry {st['state']} (never filled)" + (f": {why}" if why else ""))
             elif lg.get("entry_limit") and now - lg["sent_at"] > float(lg.get("entry_wait_s") or self.pending_timeout):
                 self._send_lines([cancel_line(lg["entry_id"])], "CANCEL (limit entry not filled in time)")
                 lg["status"], lg["cancel_sent"] = "cancel_pending", now
@@ -2527,6 +2550,7 @@ class NinjaTraderAdapter:
                 self._send_lines([cancel_line(lg["entry_id"])], "CANCEL (entry never filled)")
                 lg["status"], lg["cancel_sent"] = "cancel_pending", now
                 self._save()
+                self._note_problem(f"entry not filled within {self.pending_timeout:.0f}s (state {st and st['state']}): cancel sent")
                 self._risk(f"entry {lg['entry_id']} not confirmed by NinjaTrader within {self.pending_timeout:.0f}s: "
                            f"cancel sent (CANCEL PENDING: a late fill is still protected). Check NinjaTrader's Orders and Log tabs "
                            f"(is the account name '{self.account}' and the instrument '{lg['instrument']}' right?).", alert=True)
@@ -2539,8 +2563,10 @@ class NinjaTraderAdapter:
             elif st and st["state"] in DEAD:
                 self._retire([lg], f"entry {st['state'].lower()} (cancel confirmed)")
                 self._log("system", f"NinjaTrader: entry {lg['entry_id']} {st['state']}: nothing was opened")
+                self._note_problem(f"entry never filled: {st['state']} after the bot's cancel")
             elif now - lg.get("cancel_sent", now) > 20 * self.pending_timeout and self._is_flat(lg["instrument"], None):
                 self._retire([lg], "cancel never confirmed, account flat")
+                self._note_problem("entry never filled; its cancel was never confirmed, account flat")
                 self._risk(f"NinjaTrader never confirmed the cancel of {lg['entry_id']}; the account is flat on {lg['instrument']}: "
                            "stopped watching it", alert=True)
             return
@@ -2597,7 +2623,29 @@ class NinjaTraderAdapter:
         hit = [(name, x) for name, x in (("STOP", s), ("TARGET", t)) if x and x["state"] == FILLED]
         if hit:
             name, x = hit[0]
+            # day-atlasmiss (2026-12-02): the exit fill rides on the retired leg, so the lanes (engine/hand_truth.closed_leg) can book
+            # the broker's real exit when the model still holds the trade open. A STOP filled clearly better than the bot's own stop
+            # price = the stop was moved outside the bot (the owner dragged it to breakeven in NinjaTrader at 02:30 ET 12-02: the
+            # funded 25K's record stayed OPEN and blocked every ATLAS entry while the model ran on to its 8R target).
             other_id, other = (lg["target_id"], t) if name == "STOP" else (lg["stop_id"], s)
+            lg["exit_fill_px"], lg["exit_kind"], lg["exit_qty"] = x.get("avg"), name, int(x.get("filled") or 0)
+            try:                                       # day-atlasmiss-rt: the sibling's partial exit (resized OCO) is part of the exit too
+                of, oa = int((other or {}).get("filled") or 0), (other or {}).get("avg")
+                if of > 0 and oa is not None and x.get("avg") is not None:
+                    xf = int(x.get("filled") or 0)
+                    lg["exit_fill_px"] = round((float(x["avg"]) * xf + float(oa) * of) / max(1, xf + of), 2)
+                    lg["exit_qty"] = xf + of
+            except (TypeError, ValueError):
+                pass
+            try:
+                ref = float(lg["stop"])
+                if lg.get("stop_req") is not None:     # the bot's own last requested stop counts as the bot's (the better of the two)
+                    ref = max(ref * lg["dir"], float(lg["stop_req"]) * lg["dir"]) * lg["dir"]
+                if name == "STOP" and x.get("avg") is not None and (float(x["avg"]) - ref) * lg["dir"] > STOP_MOVED_PTS:
+                    lg["stop_moved"] = True
+                    self._note_problem(f"stop filled at {fmt_px(x['avg'])}, not at the bot's stop {fmt_px(lg['stop'])}: moved by hand")
+            except (TypeError, ValueError):
+                pass
             if other and other["state"] in LIVE_STATES:
                 self._send_lines([cancel_line(other_id)], "CANCEL (OCO leftover)")
                 self._risk(f"{name} filled but the other leg was still working: cancel sent ({other_id})")
@@ -2637,6 +2685,7 @@ class NinjaTraderAdapter:
                     self._log("risk", f"NinjaTrader: {lg['instrument']} was closed outside the bot (its stop / target were cancelled "
                                       f"with it); leftover orders cancelled: {ids or 'none'}")
                 return
+            self._note_problem(f"{' and '.join(dead)} of the open trade cancelled/rejected outside the bot: flattened")
             self._risk(f"{' and '.join(dead)} of the open {lg['instrument']} trade {('were' if len(dead) > 1 else 'was')} "
                        "cancelled/rejected outside the bot: flattening (never hold without both legs)", alert=True)
             self._close([lg], why="bracket leg lost")
@@ -2721,7 +2770,7 @@ class NinjaTraderAdapter:
         blob = {"version": 1, "day": _trading_day(self.clock()), "account": self.account, "saved_at": int(self.clock()),
                 "legs": self.legs, "withdrawn": self.withdrawn, "watch": self.watch, "killed": self.killed,
                 "seen_pos": self.seen_pos, "nt_reset": self.nt_reset, "state_problem": self.state_problem,
-                "entries_day": self.entries_day}
+                "entries_day": self.entries_day, "order_problem": self.order_problem}
         try:
             key = json.dumps({k: v for k, v in blob.items() if k != "saved_at"}, sort_keys=True, default=str)
             if key == getattr(self, "_saved_key", None) and os.path.exists(self.state_path) \
@@ -2820,7 +2869,12 @@ class NinjaTraderAdapter:
         self._apply_state(s)
 
     def _apply_state(self, s):
-        if s.get("account") != self.account or s.get("day") != _trading_day(self.clock()):
+        if s.get("account") != self.account:
+            return
+        op = s.get("order_problem")
+        if isinstance(op, dict) and op.get("text"):
+            self.order_problem = {"t": int(op.get("t") or 0), "text": str(op["text"])[:160]}   # kept across days (status post)
+        if s.get("day") != _trading_day(self.clock()):
             return
         self.legs = [lg for lg in (s.get("legs") or []) if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES]
         self.withdrawn = [w for w in (s.get("withdrawn") or []) if isinstance(w, dict)]
@@ -2842,7 +2896,7 @@ class NinjaTraderAdapter:
                 "readonly": self.readonly, **fs, "instruments": self._our_instruments(), "contract_mode": self.contract_mode,
                 "write_mode": self.write_mode, "connections": self.connections(), "positions": pos, "legs": self.legs,
                 "withdrawn": self.withdrawn, "history": list(self.history)[-5:], "unparsed": dict(list(self.unparsed.items())[-5:]),
-                "last_error": self.last_error, "killed": self.killed, "max_micros": self.max_micros, "flat_mod": self.flat_mod,
+                "last_error": self.last_error, "order_problem": self.order_problem, "killed": self.killed, "max_micros": self.max_micros, "flat_mod": self.flat_mod,
                 "nt_reset": self.nt_reset, "state_problem": self.state_problem, "lock_problem": self.lock_problem,
                 "audit_log": self.audit_path, "state_file": self.state_path}
 

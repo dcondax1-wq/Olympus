@@ -41,6 +41,80 @@ NOTE = {"fill": "closed by hand at the broker: no order sent, $ from the closing
         "nt_realized": "closed by hand at the broker: no order sent, $ = NinjaTrader's realized today (its change)",
         "mark": "closed by hand at the broker: no order sent, $ estimated from the market"}
 
+NOTE_BRACKET = "closed at the broker by the stop / target while the model still had it open: $ from the exit fill"
+
+HAND_CLOSED = "closed outside the bot"         # engine/ninjatrader.py _tick_leg: two flat polls, leftovers cancelled
+BRACKET = ("stop filled", "target filled")     # engine/ninjatrader.py _tick_leg: the bracket closed the whole position
+BRACKET_GRACE_S = 420.0  # a normal bracket exit is the model's exit too and is booked by it (next 5m close); only one the model
+#                          has not booked this long after the fill (a stop moved by hand, a price the model never saw) is booked here
+
+
+def _pv(inst) -> float:
+    u = str(inst or "").upper()
+    return 2.0 if u.startswith("MNQ") else 5.0 if u.startswith("MES") else 20.0 if u.startswith("NQ") else 50.0 if u.startswith("ES") else PV
+
+
+def closed_leg(adapter, et_, now) -> tuple:
+    """(h, reason) when the adapter retired every leg of entry et_ outside the model, else (None, None). Never raises.
+      "HAND CLOSE"  the owner closed it in NinjaTrader / the Tradovate app (closed outside the bot), as before;
+      "STOP (moved by hand)" / "BE" / "STOP" / "TARGET"  (day-atlasmiss, 2026-12-02) the broker's bracket closed it: the owner
+                    dragged ATLAS funded's stop to breakeven at 02:30 ET, it filled there (NinjaTrader -$1), the model ran on to 8R
+                    and account B kept the trade OPEN, blocking every ATLAS entry. h carries exit_fill_px, so resolve() books
+                    the real fill. A stop moved by hand is booked at once; any other bracket fill only once the model has not
+                    booked it BRACKET_GRACE_S after the fill (normally the model's own exit books it, unchanged).
+    Several legs of one entry (minis + micros) are merged into one MNQ-equivalent leg."""
+    try:
+        et_ = int(et_)
+        ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
+        if any(ei(lg) == et_ for lg in list(getattr(adapter, "legs", None) or [])):
+            return None, None                      # a leg of ours is still open for it
+        mine = [lg for lg in list(getattr(adapter, "history", None) or []) if ei(lg) == et_]
+        if not mine:
+            return None, None
+        h = next((lg for lg in reversed(mine) if lg.get("closed") == HAND_CLOSED), None)
+        if h is not None:
+            return h, "HAND CLOSE"
+        if not all(lg.get("closed") in BRACKET and _num(lg.get("exit_fill_px")) is not None and _num(lg.get("fill_px")) is not None
+                   and int(lg.get("filled") or 0) > 0 for lg in mine):
+            return None, None
+        moved = any(lg.get("stop_moved") for lg in mine)
+        last = max(float(_num(lg.get("closed_at")) or 0) for lg in mine)
+        if not moved and float(now) - last < BRACKET_GRACE_S:
+            return None, None
+        if len(mine) == 1:
+            h = dict(mine[0])
+        else:
+            w = [(int(lg.get("filled") or 0) * _pv(lg.get("instrument")) / PV, lg) for lg in mine]
+            tot = sum(x for x, _ in w)
+            h = {**mine[-1], "filled": int(round(tot)), "closed_at": int(last),
+                 "fill_px": round(sum(x * float(lg["fill_px"]) for x, lg in w) / tot, 2),
+                 "exit_fill_px": round(sum(x * float(lg["exit_fill_px"]) for x, lg in w) / tot, 2)}
+        d = 1 if int(h.get("dir") or 1) == 1 else -1
+        if moved:
+            why = "STOP (moved by hand)"
+        elif all(lg.get("exit_kind") == "TARGET" or lg.get("closed") == "target filled" for lg in mine):
+            why = "TARGET"
+        elif abs(float(h["exit_fill_px"]) - float(h["fill_px"])) <= 1.0:
+            why = "BE"
+        else:
+            why = "STOP"
+        h["dir"] = d
+        return h, why
+    except Exception:
+        return None, None
+
+
+def note_for(reason, src) -> str:
+    return NOTE[src] if reason == "HAND CLOSE" or src != "fill" else NOTE_BRACKET
+
+
+def says(reason, side, q, et_hm, booked) -> str:
+    """The lanes' one log line for a close the model did not make."""
+    if reason == "HAND CLOSE":
+        return f"you closed the {side} {q} MNQ from {et_hm} ET by hand: booked {booked}"
+    return (f"the broker's {reason} closed the {side} {q} MNQ from {et_hm} ET while the model still had it open: booked {booked}")
+
+
 # {NinjaTrader account (lower case): {(lane, entry_t): [first poll seen open, last poll seen open]}}: every bot position in this process
 _SEEN: dict = {}
 

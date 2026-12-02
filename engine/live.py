@@ -2077,13 +2077,8 @@ class LiveBot:
             brk = _ht.broker_for(self) if acct else None
             self._hand_truth.watch(brk, acct, et_, now)    # NinjaTrader's realized $ while it is open (day-handclose-truth)
             ad = self.adapter
-            hist = list(getattr(ad, "history", None) or [])
-            if not hist:
-                return
-            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
-            if any(ei(lg) == int(et_) for lg in list(getattr(ad, "legs", None) or [])):
-                return                                      # still an open leg of ours: not a hand close
-            h = next((lg for lg in reversed(hist) if ei(lg) == int(et_) and lg.get("closed") == self.HAND_CLOSED), None)
+            # the owner's hand close, or (day-atlasmiss 12-02) the broker's stop / target fill the model has not booked
+            h, why = _ht.closed_leg(ad, int(et_), now)
             if h is None:
                 return
             pv = self._second_prov.get(int(et_)) if self._open_src else None
@@ -2097,24 +2092,24 @@ class LiveBot:
             if res.get("wait"):
                 return                                      # NinjaTrader's accounts.csv not written since the close yet
             pnl, src = res["pnl"], res["src"]
-            row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": int(et_),
+            row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": why, "entry_t": int(et_),
                    "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
-                   "result": {"ok": True, "note": _ht.NOTE[src]}}
+                   "result": {"ok": True, "note": _ht.note_for(why, src)}}
             if pv:
                 row.update({"src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
-                pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
+                pv["flat"] = {"reason": why, "t": exit_t, "px": res.get("px") if src == "fill" else px}
                 pv["final"] = True
                 self.seen.add(("s_exit", pv.get("key"), int(et_)))
             self.ledger.append(row)
             self._flattened.add(int(et_))
             self._open_routed, self._open_src = None, None
             side = "LONG" if d == 1 else "SHORT"
-            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked "
-                              f"{_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
+            msg = _ht.says(why, side, q, f"{_et(int(et_)):%H:%M}", _ht.describe(src, pnl, res.get("px")))
+            self._log("risk", msg[:1].upper() + msg[1:] + (f" [{res['why']}]" if res.get("why") else "")
                               + ", the account is free for the next setup")
             try:
                 from . import push
-                p = push.outcome_payload(self._push_account(), side, "HAND CLOSE", pnl, int(et_), exit_t, src="pc", qty=q,
+                p = push.outcome_payload(self._push_account(), side, why, pnl, int(et_), exit_t, src="pc", qty=q,
                                          strategy=(pv or {}).get("short"), pnl_src=src)
                 self._push_send(p)
             except Exception as e:
