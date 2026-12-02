@@ -1400,7 +1400,18 @@ class AccountRouter:
         except Exception:
             pass
         for a in self.accounts:
-            if a is exclude or a.open_t is None:
+            if a is exclude:
+                continue
+            if a.open_t is None:
+                # find-bot 2026-12-02: _flatten clears open_t as soon as the exit is SENT; a close NinjaTrader has not
+                # confirmed keeps its leg open / "closing" and the position may still be there: it still blocks the other side
+                try:
+                    from .rapid import _open_leg
+                    if _open_leg(getattr(a, "adapter", None), -d) is not None:
+                        return (f"hedging guard: {a.name}'s {'LONG' if d == -1 else 'SHORT'} close is not confirmed by NinjaTrader "
+                                "yet (no long + short across accounts)")
+                except Exception:
+                    pass
                 continue
             e = next((r for r in a.ledger if r.get("side") in ("buy", "sell") and r.get("entry_t") == a.open_t), None)
             if e and (1 if e["side"] == "buy" else -1) == -d:
