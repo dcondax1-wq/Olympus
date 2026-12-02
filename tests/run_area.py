@@ -645,5 +645,6 @@ AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "we
 AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
+AREAS["pc"].append("roll_leftover")   # find-bot 2026-12-02: after the roll, a position on the old contract is never invisible
 if __name__ == "__main__":
     sys.exit(main())
