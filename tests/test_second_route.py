@@ -5,7 +5,7 @@ second_model.json is never edited by this test (the start cfg "second_route" swi
     python -X utf8 -m tests.test_second_route            # everything (~10-15 min)
     python -X utf8 -m tests.test_second_route --quick    # a + unit checks + one EMA day + d (~3 min)
     python -X utf8 -m tests.test_second_route --suites   # also run the other suites of (f)
-    python -X utf8 -m tests.test_second_route --part=a   # one part (a, b, c, de) on its own: tests/run_area.py PARTS runs them
+    python -X utf8 -m tests.test_second_route --part=a   # one part (a, b or b1 + b2, c, de) on its own: tests/run_area.py PARTS runs them
                                                          # as separate rows, each with its own budget (the whole run took > 50 min)
 
  a. route off = today: second_model.json ships "route": false everywhere; tests.test_lit_live --days --bot (120/120,
@@ -459,7 +459,8 @@ def run_suites():
         check(f"f. {mod} {' '.join(args)} ({round(time.time() - t0)} s): {tail[0][:120]}", p.returncode == 0, (p.stdout or "")[-1500:] + (p.stderr or "")[-800:])
 
 
-PART_KEYS = ("a", "b", "c", "de")
+PART_KEYS = ("a", "b", "b1", "b2", "c", "de")        # b = all 7 EMA days; b1 / b2 = the first 4 / the last 3 (3-5 min a day)
+EMA_DAYS = ["2026-10-01", "2026-10-06", "2026-09-18", "2026-09-15", "2026-09-04", "2026-09-10", "2026-09-22"]
 
 
 def main():
@@ -467,7 +468,7 @@ def main():
     part = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--part=")), None)
     if part is not None and part not in PART_KEYS:
         sys.exit(f"--part must be one of {', '.join(PART_KEYS)}")
-    want = lambda k: part is None or part == k  # noqa: E731
+    want = lambda k: part is None or part == k or (k == "b" and part in ("b1", "b2"))  # noqa: E731
     t_all = time.time()
     ref = Ref()
     if want("a"):
@@ -479,7 +480,7 @@ def main():
             part_a(H, quick)
         if want("b"):
             print("b. route on: ema_lon_vix", flush=True)
-            ema_days = ["2026-10-01"] if quick else ["2026-10-01", "2026-10-06", "2026-09-18", "2026-09-15", "2026-09-04", "2026-09-10", "2026-09-22"]
+            ema_days = ["2026-10-01"] if quick else EMA_DAYS[:4] if part == "b1" else EMA_DAYS[4:] if part == "b2" else EMA_DAYS
             only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--ema-days=")), None)
             ema_days = only or ema_days
             for d in ema_days:
