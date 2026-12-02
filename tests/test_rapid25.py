@@ -80,10 +80,13 @@ def cli_checks(tmp):
         check("a. a 2nd Rapid 25K is added as Rapid #2 (data/rapid2.json), DISARMED; the 1st is untouched",
               r2.get("ok") and r2.get("slot") == "rapid2" and b2.get("account") == "MFFUEVRPD250000002" and b2.get("armed") is False
               and (rapid.read() or {}).get("account") == NR, (r2, b2))
-        for what, rr in (("a 3rd Rapid (both slots taken)", AC.add("rapideod", "MFFUEVRPD500000009")),
+        r3 = AC.add("rapideod", "MFFUEVRPD500000009")         # find-money-rapid3: a 3rd = slot 3; a 4th is refused
+        for what, rr in (("a 4th Rapid (all 3 slots taken)", AC.add("rapideod", "MFFUEVRPD500000010")),
                          ("the same Name again", AC.add("rapideod25", NR)),
                          ("--bots lit on the Rapid 25K", AC.add("rapideod25", "MFFUEVRPD250000003", bots="lit"))):
             check(f"a. refused: {what}", rr.get("ok") is False and rr.get("error"), rr)
+        check("a. a 3rd Rapid goes to slot 3 (find-money-rapid3)", r3.get("ok") and r3.get("slot") == "rapid3", r3)
+        AC.remove("MFFUEVRPD500000009")
         AC.remove("MFFUEVRPD250000002")                       # back to one Rapid for the checks below
         check("a. removing Rapid #2 turns only slot 2 off", rapid.read(rapid.slot_path("rapid2")) is None
               and (rapid.read() or {}).get("account") == NR)

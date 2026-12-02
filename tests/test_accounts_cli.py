@@ -129,12 +129,15 @@ def main():
                ("Zlarior's own Name", AC.add("builder50k", L50)),
                ("a Name that says 25K on a 50K plan", AC.add("builder50k", "MFFU25K-EVAL-9")),
                ("an empty Name", AC.add("builder25k", "  "))]
-        r2 = AC.add("rapideod", "MFFUEVRPD500000005")          # day-multirapid: a 2nd Rapid = slot 2, a 3rd is refused
-        bad.append(("a 3rd Rapid (both slots taken)", AC.add("rapideod", "MFFUEVRPD500000007")))
+        r2 = AC.add("rapideod", "MFFUEVRPD500000005")          # day-multirapid: a 2nd Rapid = slot 2
+        r3 = AC.add("rapideod", "MFFUEVRPD500000007")          # find-money-rapid3: a 3rd = slot 3, a 4th is refused
+        bad.append(("a 4th Rapid (all 3 slots taken)", AC.add("rapideod", "MFFUEVRPD500000008")))
         for what, rr in bad:
             check(f"refused: {what}", rr.get("ok") is False and rr.get("error"), rr)
-        check("a 2nd Rapid is added as Rapid #2, disarmed", r2.get("ok") is True and r2.get("slot") == "rapid2", r2)
+        check("a 2nd Rapid is added as Rapid #2, a 3rd as Rapid #3, disarmed", r2.get("ok") is True and r2.get("slot") == "rapid2"
+              and r3.get("ok") is True and r3.get("slot") == "rapid3", (r2, r3))
         AC.remove("MFFUEVRPD500000005")
+        AC.remove("MFFUEVRPD500000007")
 
         # c. MFFU limits
         s = AC.slots()
