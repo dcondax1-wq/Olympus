@@ -528,7 +528,7 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
         rows = []
         for p in _glob.glob(os.path.join(root, "data", "ninjatrader_state*.json")):
             name = os.path.basename(p)
-            if name in OP_SKIP or name.startswith("_"):
+            if name in OP_SKIP or name.startswith("_") or "blitz" in name.lower():   # rt: BLITZ stays hidden on the public feed
                 continue
             op = _d(read_json(p, {})).get("order_problem")
             if not isinstance(op, dict) or not op.get("text"):

@@ -242,6 +242,49 @@ def part_d(tmp):
     check("D: no file / no problem -> None", PR.order_problems(os.path.join(tmp, "nothing"), now=now) is None)
 
 
+def part_e(tmp):
+    """red team (day-atlasmiss-rt): the bot's OWN stop move that fills before its verify is not 'moved by hand'; a partial
+    exit on the sibling leg is part of the exit price; BLITZ never shows in the public 'op' block."""
+    now = [ET0 + 5]
+    t1 = tempfile.mkdtemp(dir=tmp)
+    ad, fake = adapter(t1, now)
+    ad.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": STOP, "target": TARGET, "entry": ENTRY, "entry_t": ET0})
+    fake.move(ENTRY + 30)
+    tick(ad, fake, now)
+    m = ad.send({"side": "modify", "stop": ENTRY, "entry_t": ET0})
+    lg = ad.legs[0] if ad.legs else {}
+    lg["stop"] = STOP                         # the race: the CHANGE filled before the verify read it, so lg["stop"] stayed old
+    check("E: the bot's own stop move is remembered as stop_req", m.get("ok") and lg.get("stop_req") == ENTRY, (m, lg.get("stop_req")))
+    fake.move(ENTRY - 0.25)
+    tick(ad, fake, now)
+    h = ad.history[-1] if ad.history else {}
+    check("E: a fill at the bot's own requested stop is NOT 'moved by hand' (no instant booking, no 'moved' problem)",
+          h.get("closed") == "stop filled" and not h.get("stop_moved") and "moved by hand" not in str((ad.order_problem or {}).get("text")), h)
+    hh, why = HT.closed_leg(ad, ET0, now[0] + 10)
+    check("E: ... so the model's own BE exit books it inside the grace (closed_leg waits)", hh is None and why is None, why)
+
+    now = [ET0 + 5]
+    t2 = tempfile.mkdtemp(dir=tmp)
+    ad, fake = adapter(t2, now)
+    ad.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": STOP, "target": TARGET, "entry": ENTRY, "entry_t": ET0})
+    lg = ad.legs[0]
+    fake._fill(lg["target_id"], 1, TARGET)    # the target fills 1 of 2 (thin book)
+    tick(ad, fake, now)
+    fake.move(STOP - 1.0)                     # then the resized stop takes the other 1
+    tick(ad, fake, now, n=2)
+    h = ad.history[-1] if ad.history else {}
+    want = round((STOP + TARGET) / 2, 2)
+    check("E: partial target + stop: the exit price blends both fills and the qty is the whole position",
+          h.get("closed") == "stop filled" and h.get("exit_fill_px") == want and h.get("exit_qty") == 2, h)
+
+    d = os.path.join(tmp, "repb", "data")
+    os.makedirs(d)
+    json.dump({"order_problem": {"t": ET0 + 60, "text": "entry REJECTED"}}, open(os.path.join(d, "ninjatrader_state_blitzlane.json"), "w"))
+    json.dump({"order_problem": {"t": ET0 + 30, "text": "entry REJECTED"}}, open(os.path.join(d, "ninjatrader_state_acctb.json"), "w"))
+    op = PR.order_problems(os.path.join(tmp, "repb"), now=ET0 + 600)
+    check("E: BLITZ's lane never appears in the public 'op' block", op and list(op) == ["atlas"], op)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="le_stopmoved_")
     saved = {k: os.environ.get(k) for k in (NT.LIVE_ENV, "NINJATRADER_ACCOUNT", "NINJATRADER_FOLDER", NT.ALLOW_ENV)}
@@ -252,6 +295,7 @@ def main():
         part_b(tmp)
         part_c(tmp)
         part_d(tmp)
+        part_e(tmp)
     finally:
         for k, v in saved.items():
             if v is None:

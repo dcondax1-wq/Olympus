@@ -1867,6 +1867,8 @@ class NinjaTraderAdapter:
         for lg in legs:
             if (px - lg["target"]) * lg["dir"] >= 0:
                 return {"ok": False, "error": f"REFUSED: new stop {px} is at/beyond the target {lg['target']}"}
+        for lg in legs:                                # day-atlasmiss-rt: the bot's own requested stop (a CHANGE that fills before the
+            lg["stop_req"] = px                        # verify below must never read as "moved by hand": _tick_leg compares with it)
         r = self._send_lines([change_line(lg["stop_id"], stop=px) for lg in legs], "MOVE STOP")
         if not r["ok"]:
             return {"ok": False, "error": r.get("error")}
@@ -2625,14 +2627,25 @@ class NinjaTraderAdapter:
             # the broker's real exit when the model still holds the trade open. A STOP filled clearly better than the bot's own stop
             # price = the stop was moved outside the bot (the owner dragged it to breakeven in NinjaTrader at 02:30 ET 12-02: the
             # funded 25K's record stayed OPEN and blocked every ATLAS entry while the model ran on to its 8R target).
+            other_id, other = (lg["target_id"], t) if name == "STOP" else (lg["stop_id"], s)
             lg["exit_fill_px"], lg["exit_kind"], lg["exit_qty"] = x.get("avg"), name, int(x.get("filled") or 0)
+            try:                                       # day-atlasmiss-rt: the sibling's partial exit (resized OCO) is part of the exit too
+                of, oa = int((other or {}).get("filled") or 0), (other or {}).get("avg")
+                if of > 0 and oa is not None and x.get("avg") is not None:
+                    xf = int(x.get("filled") or 0)
+                    lg["exit_fill_px"] = round((float(x["avg"]) * xf + float(oa) * of) / max(1, xf + of), 2)
+                    lg["exit_qty"] = xf + of
+            except (TypeError, ValueError):
+                pass
             try:
-                if name == "STOP" and x.get("avg") is not None and (float(x["avg"]) - float(lg["stop"])) * lg["dir"] > STOP_MOVED_PTS:
+                ref = float(lg["stop"])
+                if lg.get("stop_req") is not None:     # the bot's own last requested stop counts as the bot's (the better of the two)
+                    ref = max(ref * lg["dir"], float(lg["stop_req"]) * lg["dir"]) * lg["dir"]
+                if name == "STOP" and x.get("avg") is not None and (float(x["avg"]) - ref) * lg["dir"] > STOP_MOVED_PTS:
                     lg["stop_moved"] = True
                     self._note_problem(f"stop filled at {fmt_px(x['avg'])}, not at the bot's stop {fmt_px(lg['stop'])}: moved by hand")
             except (TypeError, ValueError):
                 pass
-            other_id, other = (lg["target_id"], t) if name == "STOP" else (lg["stop_id"], s)
             if other and other["state"] in LIVE_STATES:
                 self._send_lines([cancel_line(other_id)], "CANCEL (OCO leftover)")
                 self._risk(f"{name} filled but the other leg was still working: cancel sent ({other_id})")
