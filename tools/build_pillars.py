@@ -226,7 +226,8 @@ def rejected_rows() -> dict:
         title, rest = (m.group(1), m.group(2)) if m else (re.split(r"[:(]", body, maxsplit=1)[0], body)
         dm = re.search(r"20\d\d-\d\d-\d\d", body)
         clean = lambda x, n: re.sub(r"[<>`*]", "", x).strip()[:n]  # noqa: E731
-        pid = "shared" if re.search(r"idea mill", title, re.I) else (pillar_of(title) or pillar_of(rest[:160]) or "shared")
+        # an idea mill or a whole-night edge hunt spans every pillar (find-tests 2026-12-02: the 11-30 hunt led with "Order flow" and was filed as ORDER FLOW)
+        pid = "shared" if re.search(r"idea mill|edge hunt", title, re.I) else (pillar_of(title) or pillar_of(rest[:160]) or "shared")
         out[pid].append({"d": dm.group(0) if dm else "", "title": clean(re.sub(r"^20\d\d-\d\d-\d\d:?\s*", "", re.sub(r"\s*\(.*$", "", title)) or title, 110), "text": clean(rest, 300)})
     res = {}
     for k, v in out.items():
