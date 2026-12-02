@@ -1,0 +1,410 @@
+{
+ "pm_eqh_run": {
+  "PICK": {
+   "stress_net": 187.0,
+   "stress_pf": 1.03,
+   "corr_LIT": -0.062,
+   "corr_ATLAS": -0.02,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 85.2,
+    "fail_pct": 7.0,
+    "median_sessions": 10.0
+   },
+   "alone25k": {
+    "pass_pct": 29.7,
+    "fail_pct": 52.3,
+    "median_sessions": 17.0
+   }
+  },
+  "CHECK": {
+   "stress_net": -3361.0,
+   "stress_pf": 0.55,
+   "corr_LIT": -0.052,
+   "corr_ATLAS": -0.009,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 29.5,
+    "fail_pct": 30.8,
+    "median_sessions": 11.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 84.6,
+    "median_sessions": null
+   }
+  },
+  "REF": {
+   "stress_net": -12297.0,
+   "stress_pf": 0.82,
+   "corr_LIT": -0.014,
+   "corr_ATLAS": -0.034,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 28.8,
+    "fail_pct": 70.8,
+    "median_sessions": 7.0
+   },
+   "alone25k": {
+    "pass_pct": 7.8,
+    "fail_pct": 91.6,
+    "median_sessions": 17.0
+   }
+  }
+ },
+ "pm_room_level_draw": {
+  "PICK": {
+   "stress_net": -55.0,
+   "stress_pf": 0.83,
+   "corr_LIT": 0.004,
+   "corr_ATLAS": -0.035,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "CHECK": {
+   "stress_net": -610.0,
+   "stress_pf": 0.08,
+   "corr_LIT": 0.087,
+   "corr_ATLAS": 0.077,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 59.0,
+    "fail_pct": 16.7,
+    "median_sessions": 11.5
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "REF": {
+   "stress_net": -1186.0,
+   "stress_pf": 0.7,
+   "corr_LIT": 0.007,
+   "corr_ATLAS": -0.013,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 30.5,
+    "fail_pct": 68.9,
+    "median_sessions": 8.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 87.8,
+    "median_sessions": null
+   }
+  }
+ },
+ "lc_room_level_draw": {
+  "PICK": {
+   "stress_net": -29.0,
+   "stress_pf": 0.0,
+   "corr_LIT": 0.023,
+   "corr_ATLAS": 0.026,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "CHECK": {
+   "stress_net": 0.0,
+   "stress_pf": null,
+   "corr_LIT": null,
+   "corr_ATLAS": null,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "REF": {
+   "stress_net": -603.0,
+   "stress_pf": 0.43,
+   "corr_LIT": 0.017,
+   "corr_ATLAS": -0.056,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 30.8,
+    "fail_pct": 67.3,
+    "median_sessions": 8.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  }
+ },
+ "lc_exhaustion_sweep": {
+  "PICK": {
+   "stress_net": 11049.0,
+   "stress_pf": 2.77,
+   "corr_LIT": -0.051,
+   "corr_ATLAS": 0.331,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 79.7,
+    "fail_pct": 13.3,
+    "median_sessions": 7.0
+   },
+   "alone25k": {
+    "pass_pct": 28.1,
+    "fail_pct": 62.5,
+    "median_sessions": 6.5
+   }
+  },
+  "CHECK": {
+   "stress_net": -2030.0,
+   "stress_pf": 0.57,
+   "corr_LIT": 0.087,
+   "corr_ATLAS": -0.119,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 85.9,
+    "fail_pct": 0.0,
+    "median_sessions": 12.0
+   },
+   "alone25k": {
+    "pass_pct": 14.1,
+    "fail_pct": 23.1,
+    "median_sessions": 6.0
+   }
+  },
+  "REF": {
+   "stress_net": -6159.0,
+   "stress_pf": 0.89,
+   "corr_LIT": -0.006,
+   "corr_ATLAS": -0.047,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 29.1,
+    "fail_pct": 69.1,
+    "median_sessions": 6.0
+   },
+   "alone25k": {
+    "pass_pct": 23.2,
+    "fail_pct": 73.9,
+    "median_sessions": 14.0
+   }
+  }
+ },
+ "pm_exhaustion_sweep": {
+  "PICK": {
+   "stress_net": -107.0,
+   "stress_pf": 0.98,
+   "corr_LIT": -0.05,
+   "corr_ATLAS": -0.155,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 81.2,
+    "fail_pct": 11.7,
+    "median_sessions": 8.0
+   },
+   "alone25k": {
+    "pass_pct": 7.8,
+    "fail_pct": 74.2,
+    "median_sessions": 4.5
+   }
+  },
+  "CHECK": {
+   "stress_net": -2453.0,
+   "stress_pf": 0.36,
+   "corr_LIT": 0.105,
+   "corr_ATLAS": 0.06,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 42.3,
+    "fail_pct": 28.2,
+    "median_sessions": 9.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 71.8,
+    "median_sessions": null
+   }
+  },
+  "REF": {
+   "stress_net": -8881.0,
+   "stress_pf": 0.8,
+   "corr_LIT": -0.03,
+   "corr_ATLAS": -0.001,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 30.3,
+    "fail_pct": 68.9,
+    "median_sessions": 6.0
+   },
+   "alone25k": {
+    "pass_pct": 26.4,
+    "fail_pct": 70.6,
+    "median_sessions": 19.0
+   }
+  }
+ },
+ "sunday_gap_settle": {
+  "PICK": {
+   "stress_net": 53.0,
+   "stress_pf": 1.05,
+   "corr_LIT": -0.004,
+   "corr_ATLAS": -0.065,
+   "books_sessions": 128,
+   "atlas25k": {
+    "pass_pct": 90.6,
+    "fail_pct": 2.3,
+    "median_sessions": 9.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 91.4,
+    "fail_pct": 1.6,
+    "median_sessions": 9.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "CHECK": {
+   "stress_net": -963.0,
+   "stress_pf": 0.0,
+   "corr_LIT": 0.092,
+   "corr_ATLAS": 0.046,
+   "books_sessions": 78,
+   "atlas25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 70.5,
+    "fail_pct": 0.0,
+    "median_sessions": 14.0
+   },
+   "alone25k": {
+    "pass_pct": 0.0,
+    "fail_pct": 0.0,
+    "median_sessions": null
+   }
+  },
+  "REF": {
+   "stress_net": -1940.0,
+   "stress_pf": 0.82,
+   "corr_LIT": 0.001,
+   "corr_ATLAS": -0.024,
+   "books_sessions": 1077,
+   "atlas25k": {
+    "pass_pct": 31.8,
+    "fail_pct": 66.4,
+    "median_sessions": 8.0
+   },
+   "atlas_plus25k": {
+    "pass_pct": 32.4,
+    "fail_pct": 66.8,
+    "median_sessions": 8.0
+   },
+   "alone25k": {
+    "pass_pct": 22.9,
+    "fail_pct": 57.1,
+    "median_sessions": 124.0
+   }
+  }
+ }
+}
