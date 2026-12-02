@@ -63,6 +63,12 @@ html.nqnav-on { overscroll-behavior-y: contain; overflow-x: hidden; }   /* a pag
 .nqn-pill[data-lv="bad"] i { background: var(--nqn-red); box-shadow: 0 0 8px var(--nqn-red); }
 .nqn-pill[data-old="1"]::after { content: "saved"; font-size: 12px; color: var(--nqn-dim); font-weight: 500; }
 .nqn-float { position: fixed; z-index: 61; left: 50%; bottom: calc(var(--nqnav-h) - 14px); transform: translateX(-50%); view-transition-name: nqnav-pill; }
+/* find-site-pill 2026-12-02: away while scrolling down (it covered the cards' numbers), back on scroll up / top / end; not on wide screens */
+@media (max-width: 1239px) {
+  .nqn-float { transition: opacity .18s ease, transform .18s ease; }
+  .nqn-float.nqn-hide { opacity: 0; transform: translateX(-50%) translateY(16px); pointer-events: none; }
+}
+@media (max-width: 1239px) and (prefers-reduced-motion: reduce) { .nqn-float { transition: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .nqn-pill[data-lv="ok"] i { animation: nqn-beat 2.4s ease-in-out infinite; }
 }
