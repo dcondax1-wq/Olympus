@@ -382,6 +382,25 @@ def part_f():
           and PR._news_of("bzl", {**bl, "n": 3}) != PR._news_of("bzl", bl))
     pl0 = PC.pillars(None, None, None, True, {"paper": True, "fresh": True, "today_n": 1}, None)
     check("f3 without the practice lane the paper lane words stay", [p for p in pl0 if p[0] == "BLITZ"][0][2] == "paper lane: 1 trades today")
+    # f4 (research-blitzlab 2026-12-02): on a full status post (block sizes as the PC's real 2-part ext on 2026-12-02) "bzl" must
+    # still ride an ext post; near the end of EXT_ORDER it was cut from every post after 08:26 ET, so the graduation card never reached the cloud
+    sizes = {"rc": 308, "ck": 825, "rd": 23, "fl": 164, "brd": 705, "life": 391, "mf": 1102, "fq": 525, "tpa": 49, "k7": 757,
+             "board_trades": 589, "at": 1093, "glance": 1300, "kalshi_rewards": 205, "kalshi_k1": 126, "kalshi_live": 900, "ap": 400,
+             "ofp": 280, "abl": 300, "sh": 200, "bf": 1800, "glog": 900, "bx": 600}
+    full = {"v": 1, "kind": "le-live", "t": 1796190990, "src": "pc_report"}
+    full.update({k: {"s": "x" * max(1, n - 10)} for k, n in sizes.items()})
+    grad = dict(bl, g="graduated", f=41, card="blitz-graduated", pm=640, since=DAY, ga="the ATLAS funded 25K (next to ATLAS)",
+                gs="$150 risk a trade (about 1-3 micros)")
+    for nm, blk in (("collecting", bl), ("graduated", grad)):
+        core, exts = PR.split(dict(full, bzl=blk))
+        got = [e["x"]["bzl"] for e in exts if "bzl" in (e.get("x") or {})]
+        check(f"f4 a full status post still carries 'bzl' ({nm}), so engine.blitz_grad decide can see a graduation",
+              got and got[0].get("g") == blk["g"] and got[0].get("f") == blk["f"] and all(PR._size(e) <= PR.MAX_STATUS_BYTES for e in exts),
+              [sorted(e.get("x") or {}) for e in exts])
+    from engine import blitz_grad as G
+    core, exts = PR.split(dict(full, bzl=grad))
+    feed = {**core, **{k: v for e in exts for k, v in (e.get("x") or {}).items()}}
+    check("f5 the cloud rebuilds the graduation card from that post (card_from_feed)", (G.card_from_feed(feed) or {}).get("id") == G.DECIDE_ID)
 
 
 def part_h():
