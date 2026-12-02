@@ -201,6 +201,23 @@ def part_b():
             ctx.unroute_all(behavior="ignoreErrors")
             ctx.close()
 
+            # find-site-pill 2026-12-02: at 390 the pill slides away while scrolling down (it covered Accounts' ROOM LEFT) and comes back
+            # on a scroll up and at the top; at 1440 it stays in the bar
+            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": post(4 * 60)})
+            inject(ctx, origin)
+            p.goto(f"{origin}/nq/accounts.html")
+            p.wait_for_function("document.querySelector('.nqn-float') && /PC \\d/.test(document.querySelector('.nqn-float').textContent)", timeout=60000)
+            p.evaluate("document.body.style.minHeight = '3000px'")      # room to scroll, whatever the post shows
+            st = lambda: p.evaluate("(() => { const f = document.querySelector('.nqn-float'); return [f.classList.contains('nqn-hide'), getComputedStyle(f).pointerEvents]; })()")
+            top = st()
+            p.mouse.wheel(0, 700); p.wait_for_timeout(400); down = st()
+            p.mouse.wheel(0, -200); p.wait_for_timeout(400); up = st()
+            p.mouse.wheel(0, 300); p.wait_for_timeout(400); p.evaluate("window.scrollTo(0, 0)"); p.wait_for_timeout(400); back = st()
+            check("b. 390: the PC pill shows at the top, slides away scrolling down (no taps through it), back on a scroll up and at the top",
+                  top == [False, "auto"] and down == [True, "none"] and up == [False, "auto"] and back == [False, "auto"] and not errs, (top, down, up, back, errs[:2]))
+            ctx.unroute_all(behavior="ignoreErrors")
+            ctx.close()
+
             # 1440 (QA N2): a full-width bar pinned to the window bottom, the pill inside it on the right
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900, mock={"json?poll=1": post(4 * 60)})
             inject(ctx, origin)
