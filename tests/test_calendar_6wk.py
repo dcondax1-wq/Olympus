@@ -168,6 +168,44 @@ def t_news():
           g["reasons"] and "STAND DOWN" not in t_off and "keeps trading" in t_off and "CPI" in t_off and "block is ON" in t_on
           and "no afternoon" not in t_fomc and "FOMC day" in t_fomc and news.alert_text([], False) == "News window over",
           (t_off, t_on, t_fomc))
+    # wave-calendar-rt: 12-30 is the FOMC MINUTES day: guard() says "FOMC day" from 13:00 (any event named FOMC), so the phone
+    # line must not call it a rate decision
+    g30 = news.guard(now=ts(2026, 12, 30, 13, 5), params={}, vol={}, events=[
+        {"t": ts(2026, 12, 30, 14, 0), "event": "FOMC minutes (Dec meeting)", "impact": "high"}])
+    t30 = news.alert_text(g30["reasons"], False)
+    check("FOMC minutes day 12-30: the phone line says 'FOMC day' and the 14:00 ET release, never 'decision'",
+          g30["reasons"] and "FOMC day" in t30 and "14:00 ET" in t30 and "decision" not in t30.lower(), t30)
+    # wave-calendar-rt: drive the real LiveBot._refresh_guard (not only its source text): a reason change sends the honest line,
+    # with "block is ON" only when this bot's guards "news" is on; a broken news feed never raises out of the poll
+    from engine import live as L
+    sent, errs = [], []
+    keep = (news.background_refresh, news.ff_calendar, news.volatility, news.guard)
+    try:
+        news.background_refresh = lambda *a, **k: None
+        news.ff_calendar = lambda *a, **k: []
+        news.volatility = lambda *a, **k: {}
+        news.guard = lambda now=None, params=None, **k: {"allowed": False, "reasons": ["News blackout: CPI at 08:30 ET"]}
+        texts = []
+        for gcfg in ({}, {"news": True}):
+            b = object.__new__(L.LiveBot)
+            b.cfg, b.state_path, b._guard_key = {"params": {}, "guards": gcfg}, "/nonexistent/state.json", "clear"
+            b.clock = lambda: ts(2026, 12, 10, 8, 20)
+            b._log = lambda *a, **k: None
+            b._alert = lambda msg, kind=None, *a, **k: sent.append((msg, kind))
+            b._note_error = lambda m: errs.append(m)
+            b._refresh_guard()
+            texts.append(sent[-1][0] if sent else "")
+        news.guard = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("feed down"))
+        b._guard_key = "x"
+        b._refresh_guard()
+        ok = (len(sent) == 2 and all(k == "guard" for _, k in sent) and "keeps trading" in texts[0] and "block is ON" in texts[1]
+              and "STAND DOWN" not in "".join(texts) and errs and "feed down" in errs[-1])
+    except Exception as e:
+        ok, texts = False, [repr(e)]
+    finally:
+        news.background_refresh, news.ff_calendar, news.volatility, news.guard = keep
+    check("LiveBot._refresh_guard really sends it: info-only line with guards 'news' OFF, 'block is ON' with it ON; a news error "
+          "goes to the error note, never out of the poll", ok, (texts, sent, errs))
     src = open(os.path.join(ROOT, "engine", "live.py"), encoding="utf-8").read()
     check("engine/live.py sends that line (no hard-coded 'STAND DOWN' left)", "news.alert_text(" in src and "STAND DOWN" not in src)
 
