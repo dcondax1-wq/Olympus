@@ -74,6 +74,27 @@ def test_static():
           'id="payReady"' in b and 'id="payReady"' in t and "payready.css?v=" in b and "payready.css?v=" in t and "payoutcoach.js" in b and "payoutcoach.js" in t)
 
 
+def test_idle_words():
+    """find-site-tradeby 2026-12-02: the 7-day line is true TODAY (it said 'Trade by Tue, Dec 1' on Wed, Dec 2)"""
+    exe = shutil.which("node")
+    if not exe:
+        return
+    js = ("import(process.argv[1]).then((M) => { const nice = (d) => d; const r = {}; "
+          "for (const n of [4, 6, 7, 9]) r[n] = M.idleText('2026-12-01', n, nice); r.none = M.idleText(null, 3, nice); console.log(JSON.stringify(r)); })")
+    tmp = tempfile.mkdtemp(prefix="payready-idle-")
+    try:
+        m = os.path.join(tmp, "payready.mjs")
+        shutil.copy(os.path.join(WEB, "nq", "payready.js"), m)
+        r = subprocess.run([exe, "-e", js, "file://" + m], capture_output=True, text=True, timeout=60)
+        o = json.loads(r.stdout) if r.returncode == 0 else {}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("c. 7-day words (cautious day Dec 1, MFFU's last day Dec 2): 2 days left / trade TODAY on day 6 / 'TODAY 2026-12-02 is MFFU's last day' on day 7 / PAST on day 9 / none without a date",
+          o.get("4", {}).get("text", "").startswith("Trade by 2026-12-01 (2 days left") and o["4"]["warn"]
+          and o["6"]["text"].startswith("Trade TODAY, 2026-12-01 (MFFU's last day 2026-12-02") and o["7"]["text"].startswith("TODAY 2026-12-02 is MFFU's last day")
+          and o["9"]["text"].startswith("PAST: 9 days without a trade (MFFU's last day was 2026-12-02)") and o["none"] is None, o)
+
+
 def test_core():
     exe = shutil.which("node")
     if not exe:
@@ -140,6 +161,7 @@ def test_core():
 if __name__ == "__main__":
     test_static()
     test_core()
+    test_idle_words()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)

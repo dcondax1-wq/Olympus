@@ -1,6 +1,7 @@
 // PAYOUT TRACKER page (h6-payouts 2026-12-02). Model in payoutscore.js (pure, node-tested); this file fetches (GET) and draws.
 // Text only through textContent. Sends nothing, stores nothing.
-import * as C from './payoutscore.js?v=1';
+import * as C from './payoutscore.js?v=2';
+import { idleText } from './payready.js?v=6';   // find-site-tradeby: the same 7-day words as the payout card
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
@@ -38,7 +39,7 @@ function fundedCard(f) {
     el('p', 'po-barl', `${C.usd(f.profit)} of the ${C.usd(f.line)} line${f.profit < f.line ? ` · ${C.usd(f.line - f.profit)} to go` : ' · over the line'}`));
   if (f.sentence) card.append(el('p', 'po-say', f.sentence));
   if (f.why && f.why.length) { const ul = el('ul', 'po-why'); f.why.slice(0, 4).forEach((w) => ul.append(el('li', null, w))); card.append(ul); }
-  if (f.trade_by) card.append(el('p', 'po-sub' + (f.idle_left <= 2 ? ' warn' : ''), `Trade by ${nice(f.trade_by)} (7 days without a trade wipes the profit)`));
+  const it = idleText(f.trade_by, f.idle_days, nice); if (it) card.append(el('p', 'po-sub' + (it.warn ? ' warn' : ''), it.text));   // find-site-tradeby
   if (f.note) card.append(el('p', 'po-sub', f.note));
   if (f.missing && f.missing.length) card.append(el('p', 'po-sub warn', 'The PC has not sent: ' + f.missing.join(', ')));
   const h = f.history || { n: 0, list: [] };

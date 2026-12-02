@@ -54,6 +54,19 @@ export function pace(eq) {
   return { per: Math.round(per * 100) / 100, days: n };
 }
 
+/** find-site-tradeby 2026-12-02: the 7-day inactivity line in words that are true TODAY. The coach's trade_by is the cautious day (the last
+ *  trade + 6); MFFU's literal last day is the day after it (engine/clock7.py "hard", the Accounts page's "last day TODAY"). Before: a
+ *  passed trade_by still read "Trade by Tue, Dec 1" on Wed, Dec 2. -> { text, warn } | null.  nice = the page's date words. */
+export function idleText(tradeBy, idleDays, nice) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(tradeBy || ''))) return null;
+  const d = new Date(tradeBy + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); const hard = d.toISOString().slice(0, 10);
+  const idle = Number.isFinite(+idleDays) && idleDays !== null ? Math.max(0, Math.round(+idleDays)) : null, left = idle === null ? null : 6 - idle;
+  if (idle !== null && idle >= 8) return { text: `PAST: ${idle} days without a trade (MFFU's last day was ${nice(hard)}). Check the account on MFFU now.`, warn: true };
+  if (idle === 7) return { text: `TODAY ${nice(hard)} is MFFU's last day: one filled trade before the close keeps the profit (7 days without a trade wipes it).`, warn: true };
+  if (left === 0) return { text: `Trade TODAY, ${nice(tradeBy)} (MFFU's last day ${nice(hard)}; 7 days without a trade wipes the profit).`, warn: true };
+  return { text: `Trade by ${nice(tradeBy)}${left !== null ? ` (${left} day${left === 1 ? '' : 's'} left` : ' ('}${left !== null ? '; ' : ''}7 days without a trade wipes the profit).`, warn: left !== null && left <= 2 };
+}
+
 export function model(lite, home, biz, coach, today) {
   const L = isObj(lite) ? lite : {}, H = isObj(home) ? home : {};
   const board = isObj(L.board) ? L.board : isObj(H.board) ? H.board : {};
@@ -133,7 +146,7 @@ export function model(lite, home, biz, coach, today) {
       need: { usd: c.eligible ? usdMore : allowUsd, allow: allowUsd, plan: usdMore, days: daysMore, ask, askBal, okBal, text: needText, planText,
         frac: Math.max(0, Math.min(1, (bal - P.start) / ((c.eligible ? askBal : okBal) - P.start))) }, pace: pc, proj, balance: bal,
       ping: ping ? `The bot's phone ping comes at ${usd(ping)} above the buffer (balance ${usd(P.start + P.buffer + ping)}); card payout-ping-1000 asks whether to wait for ${usd(ask)}.` : '',
-      trade_by: c.trade_by, idle_left: c.idle_left, coach: c });
+      trade_by: c.trade_by, idle_left: c.idle_left, idle_days: c.idle_days, coach: c });
   }
   return out;
 }
@@ -158,7 +171,7 @@ export function draw(box, list) {
     const ul = el('ul', 'pr-checks'); ul.setAttribute('aria-label', "MFFU's payout rules");
     for (const k of a.checks) { const li = el('li', k.ok ? 'ok' : 'no'); li.appendChild(el('span', 'pr-ic', k.ok ? '✓' : '×')); li.appendChild(el('span', 'pr-k', k.label)); li.appendChild(el('span', 'pr-v ag-num', k.text)); ul.appendChild(li); }
     c.appendChild(ul);
-    if (a.trade_by) c.appendChild(el('p', 'pr-note' + (a.idle_left !== null && a.idle_left <= 2 ? ' warn' : ''), `Inactivity: trade by ${nice(a.trade_by)} (${a.idle_left} day${a.idle_left === 1 ? '' : 's'} left; 7 days without a trade wipes the profits).`));
+    const it = idleText(a.trade_by, a.idle_days, nice); if (it) c.appendChild(el('p', 'pr-note' + (it.warn ? ' warn' : ''), 'Inactivity: ' + it.text));   // find-site-tradeby
     if (a.ping) c.appendChild(el('p', 'pr-note', a.ping));
     const det = el('details', 'pr-steps'); det.appendChild(el('summary', '', 'How to request it on MFFU'));
     const ol = el('ol'); for (const s of a.steps) ol.appendChild(el('li', '', s)); det.appendChild(ol); c.appendChild(det);
