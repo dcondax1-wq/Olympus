@@ -62,6 +62,9 @@ import(process.argv[1]).then((B) => {
   o.fresh = pick(B.brain('lit', { lite: F }, F.bx.t + 60));
   o.atlas = pick(B.brain('atlas', { lite: P }, now)); o.blitz = pick(B.brain('blitz', { lite: P }, now)); o.pos = pick(B.brain('poseidon', { lite: P }, now));
   const N = JSON.parse(JSON.stringify(P)); delete N.bx; o.nobx = pick(B.brain('lit', { lite: N }, now));
+  // find-site-brainroom 2026-12-02: NinjaTrader's room on the board card (engine/nt_money) wins over the glance's book room
+  const T = JSON.parse(JSON.stringify(P)); T.board = T.board || {}; T.board.lit = Object.assign({}, T.board.lit, { room: 1231.8, mll: 2000, src: 'nt' }); T.board.atlas = Object.assign({}, T.board.atlas, { room: 777, mll: 1000, src: 'nt' });
+  o.nt = { lit: B.brain('lit', { lite: T }, now).risk, atlas: B.brain('atlas', { lite: T }, now).risk };
   o.none = pick(B.brain('lit', {}, now)); o.zzz = B.brain('zzz', { lite: P }, now).notes;
   o.junk = [null, 1, 'x', [], {}, { lite: 5 }, { lite: { bx: { lit: { s: [[1, 2]], w: [5] } }, pc: { glance: { bots: 3 } } } }].map((j) => { try { for (const s of ['lit', 'atlas', 'blitz', 'poseidon']) B.brain(s, j, now); return 'ok'; } catch (e) { return 'THROW ' + e.message; } });
   console.log(JSON.stringify(o));
@@ -96,6 +99,9 @@ def core():
     rk = {r["k"]: r["v"] for r in L["risk"]}
     check("b. risk: next trade 4 micros, $376 at risk, $3,805 at target, room $1,009", rk.get("Next trade") == "4 micros" and rk.get("$ at risk") == "$376"
           and rk.get("$ at target") == "$3,805" and rk.get("Room left") == "$1,009", L["risk"])
+    nl, na = ({r["k"]: (r["v"], r.get("sub")) for r in o["nt"][k]} for k in ("lit", "atlas"))
+    check("b. NinjaTrader's room on the board card wins over the glance: Zlarior $1,232 of $2,000, ATLAS $777 of $1,000",
+          nl.get("Room left") == ("$1,232", "of $2,000 before the account fails") and na.get("Room left") == ("$777", "of $1,000"), (nl.get("Room left"), na.get("Room left")))
     hk = {h["k"]: (h["v"], h["lv"]) for h in L["health"]}
     check("b. health: report 2 min ago (ok), program running, on + armed, brain numbers 12 min ago",
           hk.get("PC report") == ("2 min ago", "ok") and hk.get("Bot program") == ("running", "ok") and hk.get("On / armed") == ("on · armed", "ok") and hk.get("Brain numbers", ("",))[0] == "12 min ago", L["health"])
@@ -148,7 +154,7 @@ const stub = `window.PC_FEED={fetchLatest:async()=>(${JSON.stringify(P)})};`;
   const ctx = await ctxOf(390, 844), p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://site.local/nq/bare.html', { waitUntil: 'load' });
   o.mount = await p.evaluate(async () => {
-    const M = await import('./brainview.js?v=1'), host = document.getElementById('host');
+    const M = await import('./brainview.js?v=2'), host = document.getElementById('host');
     const h = M.mount(host, { s: 'lit' }); await new Promise((r) => setTimeout(r, 800));
     const a = [host.querySelector('.bv-name') && host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];
     h.setStrategy('poseidon'); const b2 = [host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];

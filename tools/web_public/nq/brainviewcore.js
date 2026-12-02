@@ -28,6 +28,14 @@ export const STRATS = [
 ];
 export function ageWords(s) { const n = num(s); if (n === null) return 'age unknown'; if (n < 90) return 'just now'; if (n < 3600) return `${Math.round(n / 60)} min ago`; if (n < 172800) return `${Math.round(n / 3600)} h ago`; return `${Math.round(n / 86400)} days ago`; }
 const lvOfAge = (s, warn, bad) => (num(s) === null ? 'bad' : s > bad ? 'bad' : s > warn ? 'warn' : 'ok');
+/** find-site-brainroom 2026-12-02: the room of a bot's account: the post's board card first (engine/nt_money lays NinjaTrader's
+ *  numbers over it), else the glance (the bot's own book, never corrected). null when neither has it. */
+function roomOf(L, key, gb) {
+  const c = isObj(L) && isObj(L.board) && isObj(L.board[key]) ? L.board[key] : null;
+  if (c && num(c.room) !== null) return { room: num(c.room), mll: num(c.mll) ?? (gb ? num(gb.mll) : null) };
+  return gb && num(gb.room) !== null ? { room: num(gb.room), mll: num(gb.mll) } : null;
+}
+
 function glanceOf(src) {
   const H = isObj(src) && isObj(src.home) ? src.home : {}, L = isObj(src) && isObj(src.lite) ? src.lite : {};
   const g = (isObj(H.live) && isObj(H.live.pc) && isObj(H.live.pc.glance) && H.live.pc.glance) || (isObj(L.pc) && isObj(L.pc.glance) && L.pc.glance) || (isObj(L.glance) && L.glance) || null;
@@ -117,7 +125,8 @@ function litBrain(src, nowS) {
     risk.push({ k: '$ at risk', v: usd(sz[1]), sub: num(sz[2]) !== null ? `${pts(sz[2])} stop x $2 x ${sz[0]}` : '' });
     risk.push({ k: '$ at target', v: usd(sz[3]), sub: '' });
   } else notes.push('The size of the next trade is not in this post.');
-  if (gb && num(gb.room) !== null) risk.push({ k: 'Room left', v: usd(gb.room), sub: num(gb.mll) !== null ? `of ${usd(gb.mll)} before the account fails` : '' });
+  const rm = roomOf(L, 'lit', gb);
+  if (rm) risk.push({ k: 'Room left', v: usd(rm.room), sub: rm.mll !== null ? `of ${usd(rm.mll)} before the account fails` : '' });
   const nS = X && Array.isArray(X.n) ? X.n : null;
   const health = healthOf(L, nowS, 'lit', [X && X.gd ? { k: 'Blocked by', v: str(X.gd, 90), lv: 'warn' } : null, X && num(L.bx.t) !== null && num(nowS) !== null ? { k: 'Brain numbers', v: ageWords(nowS - num(L.bx.t)), lv: lvOfAge(nowS - num(L.bx.t), 45 * 60, 2 * 3600) } : null].filter(Boolean));
   return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, mode: gb ? str(gb.mode, 20) : '', stage: str(gb && gb.stage, 40) || (X ? X.st : ''),
@@ -152,7 +161,8 @@ function atlasBrain(src, nowS) {
   const risk = [];
   if (armed) risk.push({ k: 'Armed plan', v: `${armed[4][5] ?? '-'} micros`, sub: `${usd(armed[4][4])} at risk` });
   if (gb && num(gb.dll) !== null) risk.push({ k: 'Daily loss limit', v: usd(gb.dll), sub: `${usd(gb.dll_used || 0)} used today` });
-  if (gb && num(gb.room) !== null) risk.push({ k: 'Room left', v: usd(gb.room), sub: num(gb.mll) !== null ? `of ${usd(gb.mll)}` : '' });
+  const rm = roomOf(L, 'atlas', gb);
+  if (rm) risk.push({ k: 'Room left', v: usd(rm.room), sub: rm.mll !== null ? `of ${usd(rm.mll)}` : '' });
   return { has: !!(gb || X), on: gb ? gb.on !== false : null, armed: gb ? !!gb.armed : null, mode: gb && /live/i.test(String(gb.mode)) ? 'LIVE' : gb ? 'LIVE' : '', stage: lobes.map((l) => `${l[0]} ${l[1]}`).join(' · '),
     flow, now: nowL, levels: [], thoughts: thoughtsOf(L, 'atlas'), skipped, skippedN: ab ? `${ab.hn || 0} skipped today on its account` : '', risk,
     health: healthOf(L, nowS, 'atlas', ab && ab.o ? [{ k: 'Account B', v: 'a position is open', lv: 'warn' }] : []), notes };
