@@ -20,8 +20,10 @@ STANDING ORDER (8 days) and sends its pages in the LAST HOUR before ntfy's own r
 
 Why a store: data/pc_days/ is gitignored and every cloud session starts empty, so the year would have to cross ntfy again each
 time. The store = one engine/ofpack file a month (data/of_store/<YYYY-MM>.ofp, ~2 MB a month, lossless, sha256 per file) on its
-own data branch `of-store` of this repo (never pc / main: no code there, the PC never pulls it). The PC never pushes anything
-(it has no push sign-in; engine/datafeed's notes): only this cloud side commits, with the session's own git access.
+own data branch `of-store` of this repo (never pc / main: no code there, the PC never pulls it). wave-ofgit 2026-12-02: once the
+owner switches it on (`python -X utf8 -m engine.ofgitpush --signin` on the PC), the PC ALSO pushes its summary months here every
+night after 17:02 ET when flat (engine/ofgitpush: same layout, merged, signed per month); restore checks the PC's signature and
+push keeps the months it does not hold, so both writers can share the branch.
 A page is accepted only when: it answers OUR ask id, the PC signed its meta (engine/datafeed.parse_answer, pinned key), the
 download has the announced size + sha256, every file inside has its own sha256 (engine/ofpack), every path is a known order-flow
 day file (engine/datafeed.DAY_FILE via datafeed.extract). Research data only: never trades, never touches a live file.
@@ -196,21 +198,52 @@ def save(out_dir: str = OUT, store: str = STORE) -> list:
     return wrote
 
 
-def restore(out_dir: str = OUT, store: str = STORE, remote: str | None = None, repo: str = ROOT) -> int:
-    """git fetch <remote> of-store -> store/ (its files) -> unpack the days out_dir lacks. -> days written. Never raises."""
+def _pinned_vk():
+    try:
+        from engine import datafeed as DF
+        return DF._pinned_vk()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def restore(out_dir: str = OUT, store: str = STORE, remote: str | None = None, repo: str = ROOT, vk="pinned") -> int:
+    """git fetch <remote> of-store -> store/ (its files) -> unpack the days out_dir lacks. -> days written. Never raises.
+    wave-ofgit: the PC itself now pushes months too (engine/ofgitpush); a month whose index entry carries the PC's "pcsig" is
+    used only when that signature (pinned key, vk) and the file's sha256 / size match (engine/ofgitpush.verify_month)."""
     n = 0
     remote = remote or remote_for(repo)
+    vk = _pinned_vk() if vk == "pinned" else vk
     try:
         c, _o, _e = _git(["fetch", "-q", "--depth", "1", remote, f"+refs/heads/{BRANCH}:{TIP}"], cwd=repo)
         if c == 0:
             c, o, _e = _git(["ls-tree", "--name-only", TIP], cwd=repo)
             os.makedirs(store, exist_ok=True)
+            c3, ib, _e3 = _git(["show", f"{TIP}:index.json"], cwd=repo)
+            try:
+                bidx = json.loads(ib.decode("utf-8")) if c3 == 0 else {}
+            except ValueError:
+                bidx = {}
+            bidx = bidx if isinstance(bidx, dict) else {}
+            from engine.ofgitpush import verify_month
             for name in o.decode().split():
-                if re.fullmatch(r"\d{4}-\d{2}\.ofp|index\.json", name):
+                if re.fullmatch(r"\d{4}-\d{2}\.ofp", name):
                     c2, b, _e2 = _git(["show", f"{TIP}:{name}"], cwd=repo)
-                    if c2 == 0:
-                        with open(os.path.join(store, name), "wb") as fh:
-                            fh.write(b)
+                    if c2 != 0:
+                        continue
+                    ok, why = verify_month(name, b, bidx.get(name[:7]), vk)
+                    if not ok:
+                        say(f"  store file {name} NOT used: {why}")
+                        bidx.pop(name[:7], None)
+                        continue
+                    with open(os.path.join(store, name), "wb") as fh:
+                        fh.write(b)
+            if bidx:
+                try:
+                    lidx = json.load(open(os.path.join(store, "index.json"), encoding="utf-8"))
+                except (OSError, ValueError):
+                    lidx = {}
+                lidx = {**(lidx if isinstance(lidx, dict) else {}), **bidx}
+                json.dump(lidx, open(os.path.join(store, "index.json"), "w", encoding="utf-8"), indent=1, sort_keys=True)
     except Exception:  # noqa: BLE001
         pass
     have = set(of_days(out_dir))
@@ -247,6 +280,22 @@ def push(store: str = STORE, remote: str | None = None, repo: str = ROOT, tries:
         _git(["fetch", "-q", "--depth", "1", remote, f"+refs/heads/{BRANCH}:{TIP}"], cwd=repo)
         c, parent, _e = _git(["rev-parse", "-q", "--verify", f"{TIP}^{{commit}}"], cwd=repo)
         parent = parent.decode().strip() if c == 0 else ""
+        if parent:                                       # wave-ofgit: the PC pushes months too; keep what we do not hold
+            _git(["read-tree", parent], cwd=repo, env=env)
+            c, ib, _e = _git(["show", f"{parent}:index.json"], cwd=repo)
+            try:
+                bidx = json.loads(ib.decode("utf-8")) if c == 0 else {}
+                lp = os.path.join(store, "index.json")
+                lidx = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+                extra = {k: v for k, v in (bidx or {}).items() if not k.startswith("_") and k not in lidx}
+                if extra:
+                    lidx.update(extra)
+                    lidx["_total"] = {"days": sum(int((v or {}).get("days") or 0) for k, v in lidx.items() if not k.startswith("_")),
+                                      "t": int(time.time())}
+                    json.dump(lidx, open(lp, "w", encoding="utf-8"), indent=1, sort_keys=True)
+                    files = sorted(set(files) | {"index.json"})
+            except (ValueError, OSError, AttributeError):
+                pass
         for f in files:
             c, h, e = _git(["hash-object", "-w", os.path.join(store, f)], cwd=repo)
             if c:

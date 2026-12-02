@@ -78,3 +78,19 @@ was kept out; no pull ran after 17:05 ET. Schedule ONE line at **19:25 ET** (aft
 `python -X utf8 tools/data_pull.py --nightly` -> PC answer (12 min wait) + branch pc-data (when it has days/<day>/) + the PC's signed
 hourly chart posts (`data/pc_live/NQ_5m.csv`: 5m, no volume, MNQ chart, a separate file on purpose) + CBOE/GEX/VIX ->
 `data/pull_status.json` (STALE lines). `--live-only` = only the chart posts (ntfy keeps them 12 h).
+## Order-flow year by GIT, the second road (wave-ofgit 2026-12-02)
+Why: the ntfy last call of 12-01 sent 0 pages (what ntfy leaves before its reset is often nothing). Git has no message budget.
+- PC: `engine/ofgitpush.py`, OFF until the owner switches it on ONCE: `python -X utf8 -m engine.ofgitpush --signin` (GitHub
+  sign-in window as dcondax1-wq, pushes the first batch, switches on; nothing changes if the push fails). Then the 5-minute hook
+  (engine/datapipe.maybe_run) starts ONE detached low-priority child a night, 17:02-01:30 ET, never in the session, only when
+  EVERY account is flat (checked again right before the push), at most 3 tries a night, one good push a night.
+- It reads branch `of-store` first (shallow fetch into the private scratch dir data/ofgitpush_pub.git; the project's .git is never
+  touched) and adds only the days the branch lacks, newest month first, whole months merged (the branch's days kept), at most
+  160 days / 12 MB a night: the ~315-day year = 2 nights, resumable from the branch's own truth. Same layout as the cloud store
+  (<YYYY-MM>.ofp OFP2 + index.json), so the cloud needs nothing new: `python tools/of_backfill.py --restore-only`.
+- Proof: sha256 per file inside (engine/ofpack) + a per-month "pcsig" in index.json (the PC's status_sign key). The cloud's
+  restore drops a month whose signature (pinned key) or sha256/size does not match. The cloud's push keeps the PC's months.
+- A refused push (no saved GitHub sign-in) sets needs_signin: the nightly tries stop until `--signin`; `status` says so.
+- Risk the owner decides on: the repo is PUBLIC (summaries are market data only) and the first GitHub account was suspended
+  for automated pushes from the PC; this is one small push a night to a data branch. LE_OF_GITPUSH=0 or `--off` stops it.
+Tests: `python -X utf8 -m tests.test_of_gitpush` (fake remote, throwaway key).

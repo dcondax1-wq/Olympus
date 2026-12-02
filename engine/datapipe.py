@@ -1324,6 +1324,12 @@ def maybe_run(now=None, say=print, env=None, work: str | None = None, spawn_fn=N
                 feed(now=now, env=e, say=say)
             except Exception:
                 pass
+        if work is None:                      # wave-ofgit: the order-flow year by git (engine/ofgitpush, OFF until switched on)
+            try:
+                from .ofgitpush import maybe_run as _ofgp
+                _ofgp(now=now, env=e, say=say)
+            except Exception:
+                pass
         st = _read_json(os.path.join(w, "state.json"), {}) or {}
         ok, day = due(now, st)
         if not ok:
