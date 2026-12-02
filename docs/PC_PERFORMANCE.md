@@ -206,7 +206,7 @@ reason and the rest go on. `-Ask` brings back one Y/N per step.
 1. It shows your drives and the 15 biggest folders. Folders marked "yours" (Downloads, Videos, OneDrive ...) are only listed: you decide, it never touches them.
 2. It picks your other disk itself (fixed, NTFS, not a USB stick, not network, the most free space).
 3. Then, in order: the normal cleaner (CLEAN_STORAGE with Recycle Bin + Windows.old + its old-archive move), **move big folders** to `<other disk>\LE_STORAGE` (the bot's
-   `data\ticks`, `data\depth`, `data\of*`, `research\runs`, `logs`, `backups`; NinjaTrader's `db\tick`, `db\minute`, `backup`)
+   `data\ticks`, `data\depth`, `data\of*`, `research\runs\_cache` (never `research\runs` itself: git tracks it), `logs`, `backups`; NinjaTrader's `db\tick`, `db\minute`, `backup`)
    with a junction left at the old place so every program keeps working, hibernation off (not on a laptop running on battery), Windows component cleanup (10+ min), git gc.
 4. Each step shows a "[step N of 7]" line; it ends with "Freed X GB on C:, moved Y GB to D:" and writes `logs\make_room-*.txt`; the next status "sh" line shows the new free GB.
 

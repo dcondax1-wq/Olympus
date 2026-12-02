@@ -10,7 +10,7 @@ day-makeroom 2026-12-02. The owner's PC ran down to 1.5 GB free; he has another 
      a. the normal cleaner (scripts\clean_storage.ps1 -Yes -Extras: temp, caches, Windows Update cache, old logs / zips,
         Recycle Bin, Windows.old)
      b. MOVE big folders to <other disk>\LE_STORAGE and leave a junction at the old place, so every program keeps working:
-        the bot's data\ticks, data\depth, data\of*, research\runs, logs, backups; NinjaTrader's db\tick, db\minute, backup.
+        the bot's data\ticks, data\depth, data\of*, research\runs\_cache (never research\runs: git tracks it), logs, backups; NinjaTrader's db\tick, db\minute, backup.
         Never NinjaTrader.sqlite, workspaces, templates, bin, the bot's state files or live_model*.json.
         Only after 16:05 ET or at the weekend, bot folders only with the bot stopped, NinjaTrader folders only with it closed
         (tools\make_room.py decides and moves: copy -> check -> rename -> junction -> check -> delete old; any error = put back).

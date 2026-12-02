@@ -50,8 +50,8 @@ MOVABLE = (
     ("ticks", "bot", "data/ticks", "bot_stopped"),
     ("depth", "bot", "data/depth", "bot_stopped"),
     ("of", "bot", "data/of*", "bot_stopped"),
-    ("runs", "bot", "research/runs", "bot_flat"),
-    ("runs_cache", "bot", "research/runs/_cache", "bot_flat"),   # alone only when runs itself cannot move
+    # research/runs itself NEVER: git tracks ~2,300 files there (a junction would break the auto-update); only its ignored _cache
+    ("runs_cache", "bot", "research/runs/_cache", "bot_flat"),
     ("logs", "bot", "logs", "bot_stopped"),
     ("backups", "bot", "backups", "bot_flat"),
     ("nt_tick", "nt", "db/tick", "nt_closed"),
@@ -273,7 +273,7 @@ def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE) -> list:
             if is_link(src):
                 item["skip"] = "already moved (a link to the other disk)"
             elif any(_inside(src, s) for s in seen):
-                continue                                  # research/runs/_cache when research/runs is listed too: once
+                continue                                  # a sub-folder of a folder already listed: once
             else:
                 m = measure(src)
                 item["bytes"], item["files"] = m["bytes"], m["files"]
@@ -288,8 +288,25 @@ def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE) -> list:
     return out
 
 
+def git_tracked(root: str, rel: str):
+    """True when git tracks a file under root/rel, False when none, None when it cannot tell (no git, an error)."""
+    if not os.path.exists(os.path.join(root, ".git")):
+        return False                                     # NinjaTrader's folder / a bot folder without git: nothing tracked
+    try:
+        r = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", rel], capture_output=True, timeout=60,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    return bool(r.stdout.strip(b"\0"))
+
+
+GIT_TRACKED = git_tracked          # the tests swap it
+
+
 def check_src(src: str, base: str, root: str, m: dict | None = None) -> str | None:
-    """None = this folder may move (listed, real, no never-file, no link inside)."""
+    """None = this folder may move (listed, real, no never-file, no link inside, nothing git tracks: the auto-update writes there)."""
     rel = os.path.relpath(src, root).replace("\\", "/")
     if rel.startswith("..") or os.path.isabs(rel):
         return "not inside the bot / NinjaTrader folder"
@@ -306,6 +323,11 @@ def check_src(src: str, base: str, root: str, m: dict | None = None) -> str | No
         return "holds links / junctions inside: left alone"
     if not m["complete"]:
         return "some files could not be read: left alone"
+    t = GIT_TRACKED(root, rel)
+    if t is None:
+        return "could not ask git whether it tracks files here: left alone"
+    if t:
+        return "git tracks files here (the auto-update needs them in place): never moves"
     return None
 
 

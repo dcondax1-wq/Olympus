@@ -98,8 +98,11 @@ def world(tmp):
     nt = os.path.join(tmp, "Documents", "NinjaTrader 8")
     for rel in ("data/ticks/2026-11-30.parquet", "data/ticks/2026-12-01.parquet", "data/ticks/sub/a.bin", "data/depth/NQ_2026-12-01.csv.gz",
                 "data/of_conf/x.json", "research/runs/r1/out.csv", "research/runs/_cache/c.pkl", "logs/server.log", "backups/OLYMPUS_BACKUP_1.zip",
-                "data/live_state.json", "data/ninjatrader_state.json", "live_model.json", "live_model_lit.json", ".git/HEAD", "engine/x.py"):
+                "data/live_state.json", "data/ninjatrader_state.json", "live_model.json", "live_model_lit.json", "engine/x.py"):
         w(os.path.join(bot, *rel.split("/")))
+    import subprocess as _sp                       # a real git: research/runs/r1/out.csv is TRACKED (as ~2,300 files are on the PC)
+    _sp.run(["git", "init", "-q", bot], check=True)
+    _sp.run(["git", "-C", bot, "add", "research/runs/r1/out.csv", "engine/x.py"], check=True)
     for rel in ("db/tick/NQ 12-26/20261201.ncd", "db/minute/NQ/x.ncd", "db/NinjaTrader.sqlite", "workspaces/a.xml", "templates/t.xml",
                 "bin/Custom/a.cs", "backup/b.zip"):
         w(os.path.join(nt, *rel.split("/")))
@@ -110,14 +113,14 @@ def part_c(tmp):
     bot, nt = world(tmp)
     items = MR.candidates(bot, nt, min_bytes=0)
     rels = {i["dest_rel"]: i for i in items}
-    want = {"bot/data/ticks", "bot/data/depth", "bot/data/of_conf", "bot/research/runs", "bot/logs", "bot/backups",
+    want = {"bot/data/ticks", "bot/data/depth", "bot/data/of_conf", "bot/research/runs/_cache", "bot/logs", "bot/backups",
             "nt/db/tick", "nt/db/minute", "nt/backup"}
-    check("c. the listed folders, each once (research/runs/_cache rides inside research/runs)", set(rels) == want, sorted(rels))
+    check("c. the listed folders, each once; research/runs itself never (git tracks it), only its _cache", set(rels) == want, sorted(rels))
     check("c. all movable, sizes counted", all(i["skip"] is None and i["bytes"] > 0 for i in items), items)
     never = [i for i in items if re.search(r"sqlite|workspaces|templates|/bin|live_model|live_state|\.git|engine|/data$", i["dest_rel"])]
     check("c. never NinjaTrader.sqlite / workspaces / templates / bin, never the bot's state, live_model, .git, engine", not never, never)
-    check("c. the needs: ticks bot_stopped, runs bot_flat, NinjaTrader nt_closed",
-          rels["bot/data/ticks"]["needs"] == "bot_stopped" and rels["bot/research/runs"]["needs"] == "bot_flat" and rels["nt/db/tick"]["needs"] == "nt_closed")
+    check("c. the needs: ticks bot_stopped, runs/_cache bot_flat, NinjaTrader nt_closed",
+          rels["bot/data/ticks"]["needs"] == "bot_stopped" and rels["bot/research/runs/_cache"]["needs"] == "bot_flat" and rels["nt/db/tick"]["needs"] == "nt_closed")
     check("c. a small folder is skipped by default (200 MB floor)", all(i["skip"] for i in MR.candidates(bot, nt)))
     # a never-file inside a movable folder: that folder stays
     w(os.path.join(bot, "backups", "live_model.json"))
@@ -128,12 +131,22 @@ def part_c(tmp):
                             (os.path.join(nt, "db"), "nt", nt), (os.path.join(nt, "workspaces"), "nt", nt), (os.path.join(nt, "templates"), "nt", nt),
                             (os.path.join(tmp, "Documents"), "nt", nt)):
         check(f"c. check_src refuses {os.path.relpath(src, tmp)}", MR.check_src(src, base, root) is not None)
-    # research/runs cannot move (a link inside) -> its _cache is offered alone
-    os.symlink(os.path.join(tmp, "elsewhere"), os.path.join(bot, "research", "runs", "lnk"))
-    rels2 = {i["dest_rel"]: i for i in MR.candidates(bot, nt, min_bytes=0)}
-    check("c. research/runs with a link inside is skipped, its _cache then offered alone",
-          rels2["bot/research/runs"]["skip"] and "bot/research/runs/_cache" in rels2 and not rels2["bot/research/runs/_cache"]["skip"], sorted(rels2))
-    os.remove(os.path.join(bot, "research", "runs", "lnk"))
+    check("c. research/runs (git tracks files there) is refused by check_src: the auto-update needs it in place",
+          MR.check_src(os.path.join(bot, "research", "runs"), "bot", bot) is not None
+          and not any(k == "runs" or p == "research/runs" for k, _b, p, _n in MR.MOVABLE))
+    import subprocess as _sp
+    _sp.run(["git", "-C", bot, "add", "-f", "data/of_conf/x.json"], check=True)
+    oc = next(i for i in MR.candidates(bot, nt, min_bytes=0) if i["dest_rel"] == "bot/data/of_conf")
+    check("c. any movable folder holding a git-tracked file is skipped", oc["skip"] and "git tracks" in oc["skip"], oc)
+    _sp.run(["git", "-C", bot, "rm", "-q", "--cached", "data/of_conf/x.json"], check=True)
+    old = MR.GIT_TRACKED
+    MR.GIT_TRACKED = lambda root, rel: None
+    check("c. git cannot answer: left alone (fails closed)", "could not ask git" in (MR.check_src(os.path.join(bot, "data", "ticks"), "bot", bot) or ""))
+    MR.GIT_TRACKED = old
+    os.symlink(os.path.join(tmp, "elsewhere"), os.path.join(bot, "data", "depth", "lnk"))
+    dp = next(i for i in MR.candidates(bot, nt, min_bytes=0) if i["dest_rel"] == "bot/data/depth")
+    check("c. a folder with a link inside is skipped", dp["skip"] and "links" in dp["skip"], dp)
+    os.remove(os.path.join(bot, "data", "depth", "lnk"))
 
 
 # ---------------------------------------------------------------------------------------------------------- d
