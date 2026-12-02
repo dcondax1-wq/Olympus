@@ -371,12 +371,17 @@
     } else out.push(rule('news', 'News trading', 'ok', 'Allowed on ' + R.label + (a.funded ? ' sim funded' : ' evaluations') + ' (no Tier-1 ban)'));
     // inactivity: 7 calendar days without a trade can close the account (funded: all profits lost); trade by the last day + 6
     const last = a.last_trade || null, sd = (a.stats && a.stats.sd) || (isDay(a.start_date) ? a.start_date : null);
-    const base = last || (a.any_trade ? null : sd);
+    // no trade yet: the start day is day 1, so the count runs from the day before (engine/clock7.py row: base = start - 1)
+    const base = last || (a.any_trade || !sd ? null : addDays(sd, -1));
     if (base) {
+      // find-site-idle7 2026-12-02: the same clock as the bot (engine/clock7.py, nq/clock7.js): MFFU's literal last day = base + 7 is still a
+      // trading day ("last day TODAY" on Accounts, the keep-alive's late fill); only the day after it is broken. Before: day 7 said BROKEN.
       const idle = Math.max(0, diffDays(today, base)), left = Math.max(0, R.inactivity_days - 1 - idle), by = addDays(base, R.inactivity_days - 1);
-      const st = idle >= R.inactivity_days ? 'broken' : left <= 2 ? 'close' : 'ok';
-      out.push(rule('idle', '7-day inactivity rule', st, (last ? 'Last trade ' + dayText(last, true) : 'No trade yet (started ' + dayText(base, true) + ')') + (st === 'broken' ? ': 7+ days without a trade, MFFU may close it'
-        : ': trade by ' + dayText(by, true) + (left === 0 ? ' (today is the last day)' : ' (' + left + ' day' + (left === 1 ? '' : 's') + ' left)')),
+      const hard = addDays(base, R.inactivity_days), lastDay = idle === R.inactivity_days;
+      const st = idle > R.inactivity_days ? 'broken' : left <= 2 ? 'close' : 'ok';
+      out.push(rule('idle', '7-day inactivity rule', st, (last ? 'Last trade ' + dayText(last, true) : 'No trade yet (started ' + dayText(sd, true) + ')') + (st === 'broken' ? ': 8+ days without a trade (MFFU\'s last day was ' + dayText(hard, true) + '), MFFU may close it'
+        : lastDay ? ': TODAY ' + dayText(hard, true) + ' is MFFU\'s last day: one filled trade before the close keeps it'
+        : ': trade by ' + dayText(by, true) + (left === 0 ? ' (MFFU\'s last day ' + dayText(hard, true) + ')' : ' (' + left + ' day' + (left === 1 ? '' : 's') + ' left)')),
         a.funded ? 'On a sim funded account it forfeits all the profits. Tell MFFU support before a break of more than 7 days.' : 'Tell MFFU support before a break of more than 7 days.'));
     } else out.push(rule('idle', '7-day inactivity rule', 'info', 'needs the PC\'s ledger (last trade day)'));
     return out;

@@ -187,6 +187,10 @@ CENTER = """
   out.hedge = pick(run(mod((l) => { l.board.atlas.position = { side: 'SHORT', qty: 2, entry: 27410, stop: 27436, target: 27360, entry_t: fx.now - 300 }; })));
   out.late = pick(run(mod((l) => { const t = fx.late; l.t = t; l.reporter.t = t + 30; l.board.t = l.board.data_t = t; l.accounts.forEach((a) => (a.conn.t = t)); }), fx.late + 60));
   out.idle = pick(run(lite0, fx.idle));
+  out.idle8 = pick(run(lite0, fx.idle8));
+  // no trade yet on the 25K #2 (started Wed Nov 18 = day 1): MFFU's last day is Tue Nov 24 (engine/clock7.py: start - 1 + 7)
+  const noTr = mod((l) => { l.at.a = l.at.a.filter((r) => r.id !== 'b25k_2'); (l.accounts || []).forEach((x) => { if (x.id === 'b25k_2') { x.trades = []; x.days = []; } }); });
+  out.nt24 = pick(run(noTr, fx.nt24)); out.nt25 = pick(run(noTr, fx.nt25));   // find-site-idle7: the day AFTER MFFU's last day
   out.silent = pick(run(lite0, NOW + 3 * 3600));
   out.snap = pick(run(null, NOW, { board: { kind: 'olympus-board', t: NOW - 86400, accounts: [{ key: 'zlarior', balance: 49000, src: 'PC live', src_t: NOW - 86400 }] } }));
   out.none = pick(run(null, NOW));
@@ -205,7 +209,7 @@ CENTER = """
 def part_c():
     core, exts = fixture()
     late = et(2026, 11, 19, 16, 20)
-    fx = {"core": core, "exts": exts, "now": NOW, "late": late, "idle": et(2026, 11, 26, 11, 0)}
+    fx = {"core": core, "exts": exts, "now": NOW, "late": late, "idle": et(2026, 11, 26, 11, 0), "idle8": et(2026, 11, 27, 11, 0), "nt24": et(2026, 11, 24, 11, 0), "nt25": et(2026, 11, 25, 11, 0)}
     js = lambda p: json.dumps(p)
     r = node(CENTER % {"feed": js(os.path.join(WEB, "pc_feed.js")), "mm": js(os.path.join(BIZ, "mffumodel.js")), "coach": js(os.path.join(BIZ, "payoutcoach.js")),
                        "center": js(os.path.join(BIZ, "mffucenter.js")), "plan": js(os.path.join(BIZ, "accounts.json")), "fx": json.dumps(fx), "now": NOW})
@@ -263,8 +267,17 @@ def part_c():
     lz = {x["key"]: x for x in r["late"]["accts"]}["zlarior"]["rules"]["flat"]
     check("c. the long still open at 4:20 PM ET in the PC's report: 'Flat by 4:10 PM ET' BROKEN", lz[0] == "broken" and "after 4:10 PM" in lz[1], lz)
     iz = {x["key"]: x for x in r["idle"]["accts"]}
-    check("c. a week later with no new trade (Thu Nov 26): the 50K's 7-day rule BROKEN (last trade Nov 19 counted), never a false alarm before",
-          iz["fresh25"]["rules"]["idle"][0] == "broken" and iz["zlarior"]["rules"]["idle"][0] == "broken" and "7+ days" in iz["zlarior"]["rules"]["idle"][1], iz["zlarior"]["rules"]["idle"])
+    # find-site-idle7 2026-12-02: day 7 is MFFU's literal last day (engine/clock7.py "hard"; the Accounts page says "last day TODAY"):
+    # CLOSE with TODAY, never BROKEN; the day after it is BROKEN
+    check("c. a week later with no new trade (Thu Nov 26 = MFFU's last day): the 50K's 7-day rule CLOSE 'TODAY ... last day', not BROKEN",
+          iz["zlarior"]["rules"]["idle"][0] == "close" and "TODAY Thu Nov 26 is MFFU's last day" in iz["zlarior"]["rules"]["idle"][1], iz["zlarior"]["rules"]["idle"])
+    i8 = {x["key"]: x for x in r["idle8"]["accts"]}
+    check("c. the day after (Fri Nov 27): the 7-day rule BROKEN on the 50K and the 25K #2 (last trade Nov 19 counted)",
+          i8["fresh25"]["rules"]["idle"][0] == "broken" and i8["zlarior"]["rules"]["idle"][0] == "broken" and "8+ days" in i8["zlarior"]["rules"]["idle"][1]
+          and "was Thu Nov 26" in i8["zlarior"]["rules"]["idle"][1], i8["zlarior"]["rules"]["idle"])
+    n24, n25 = ({x["key"]: x for x in r[k]["accts"]}["fresh25"]["rules"]["idle"] for k in ("nt24", "nt25"))
+    check("c. no trade yet (25K #2 started Wed Nov 18 = day 1): Tue Nov 24 'TODAY ... last day' (close), Wed Nov 25 BROKEN, the start day named",
+          n24[0] == "close" and "No trade yet (started Wed Nov 18): TODAY Tue Nov 24 is MFFU's last day" in n24[1] and n25[0] == "broken", (n24, n25))
     s = r["silent"]
     check("c. the PC quiet for 3 h: 'PC SILENT ... not live', every card marked old (never live)", s["feed"]["kind"] == "old" and "PC SILENT" in s["feed"]["text"]
           and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"]), s["feed"])
@@ -353,6 +366,20 @@ def part_d():
             check("d. the PC silent 3 h: the status says PC SILENT (not live), every card's source line says 'PC silent' with its time, none says Live",
                   "PC SILENT" in o["st"] and o["src"] and all("old" in s and "PC silent" in s and "as of 10:10 AM ET" in s for s in o["src"]) and not any("Live from" in s for s in o["src"]), o)
             ctx.close()
+            # find-site-idle7 2026-12-02: MFFU's last day (7 days after the Nov 19 trade = Thu Nov 26) on the phone: the 50K's 7-day rule
+            # says TODAY (close), never BROKEN; the day after, BROKEN
+            for day, want in ((26, "close"), (27, "broken")):
+                atd = dt.datetime.fromtimestamp(et(2026, 11, day, 11, 0), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": nd})
+                p.goto(f"{origin}/business/mffu.html?at={atd}")
+                p.wait_for_function("window.MFFU_PAGE && window.MFFU_PAGE.ready", timeout=60000)
+                o = p.evaluate("""() => { const r = document.querySelector('#acct-zlarior .rule[data-rule=idle]');
+                    return { cls: r ? r.className : '', txt: r ? r.textContent : '', now: document.getElementById('now').textContent }; }""")
+                ok = (want in o["cls"].split() and ("TODAY Thu Nov 26 is MFFU's last day" in o["txt"] and "BROKEN: 7-day" not in o["now"]) if want == "close"
+                      else want in o["cls"].split() and "8+ days" in o["txt"] and "BROKEN: 7-day" in o["now"])
+                check(f"d. Nov {day} (7-day rule, last trade Nov 19): the 50K's card + Right-now say {'TODAY is the last day, not BROKEN' if want == 'close' else 'BROKEN'}",
+                      ok and not errs, (o["cls"], o["txt"][:200], o["now"][:300], errs[:2]))
+                ctx.close()
             # no PC feed at all: the published site copy only -> SNAPSHOT, never live
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ""})
             p.goto(f"{origin}/business/mffu.html?at={at}")
