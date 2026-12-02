@@ -45,6 +45,7 @@ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(157,89,238,.08) inset,0 0 
 .hx-room{display:grid;gap:5px;}
 .hx-room-l{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--ag-muted);white-space:nowrap;}
 .hx-room-l b{color:var(--ag-soft);font-size:12px;}
+.hx-room-n{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--gold,#f1c14b);}   /* find-site-openroom: "open trade -$438 counted" */
 .hx-bar{height:6px;border-radius:6px;background:rgba(157,89,238,.14);overflow:hidden;}
 .hx-fill{display:block;height:100%;border-radius:inherit;background:var(--ag-good);box-shadow:0 0 10px rgba(119,219,137,.6);transition:width 1s cubic-bezier(.2,.8,.2,1);}
 .hx-fill.warn{background:var(--ag-gold);box-shadow:0 0 10px rgba(241,193,75,.6);} .hx-fill.bad{background:var(--ag-bad);box-shadow:0 0 10px rgba(239,68,68,.6);}

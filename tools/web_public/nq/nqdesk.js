@@ -142,6 +142,20 @@ const PLAN = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['a
 const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K' };
 const BOARD_OF = { zlarior: 'lit', atlas: 'atlas' };
 
+const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid' };
+/** the open $ of an account's position in the PC's glance (home.live.pc.glance bots[].pos.now_usd); null when none */
+function glancePosUsd(h, ids) {
+  const live = isObj(h.live) ? h.live : {}, g = isObj(live.pc) && isObj(live.pc.glance) ? live.pc.glance : null;
+  const want = ids.map((i) => GLANCE_OF[i] || i), b = g ? arr(g.bots).find((x) => isObj(x) && want.includes(String(x.id))) : null;
+  return b && isObj(b.pos) ? num(b.pos.now_usd) : null;
+}
+/** find-site-openroom: the room with an open LOSS taken off -> { room, note } (note '' when nothing was taken off) */
+export function liveRoom(room, openUsd, mll) {
+  const r = num(room), o = num(openUsd);
+  if (r === null || o === null || o >= 0) return { room: r, note: '' };
+  return { room: Math.round((r + o) * 100) / 100, note: `open trade ${money(o, true)} counted · ${money(r)} when flat` };
+}
+
 export function accounts(home, biz, nowS, chart) {
   const h = isObj(home) ? home : {}, board = isObj(h.board) ? h.board : {}, list = arr(h.accounts).filter(isObj);
   const plan = arr(isObj(biz) ? biz.accounts : null).filter((a) => isObj(a) && !/blitz/i.test(String(a.key) + a.name));
@@ -163,9 +177,12 @@ export function accounts(home, biz, nowS, chart) {
     const age = has ? Math.max(connT ? nowS - connT : 0, fa.report ?? 0, 0) : null;     // an old report makes every number in it old
     const planned = !has && /buying|planned|plan/i.test(String(p.status || '') + (p.stage || ''));
     const open = chartOpen(chart, (k) => CHART_ACCT[k] === p.key, nowS), ntRow = ntRowFor(h.nt, ids);   // day-nttruth: NinjaTrader's own row
+    // find-site-openroom 2026-12-02: an open LOSING trade counts against the room (MFFU's floor counts open $ intraday; = acctcore.roomNow and
+    // the MFFU center's room_now): the chart post's open $, else the PC glance's position $; a gain adds nothing
+    const RL = liveRoom(room, num(open && open.now) ?? glancePosUsd(h, ids), mll);
     out.push({
       key: p.key, name: SHORT[p.key] || p.name || p.key, plan: p.plan || '', stage: funded ? 'Funded' : 'Eval',
-      has, balance: mv ? mv.balance : bal, room, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: room !== null && mll ? Math.max(0, Math.min(1, room / mll)) : null, today,
+      has, balance: mv ? mv.balance : bal, room: RL.room, roomClosed: room, roomNote: RL.note, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: RL.room !== null && mll ? Math.max(0, Math.min(1, RL.room / mll)) : null, today,
       goalLabel: funded ? 'To payout' : 'To pass', goal, goalText: goal === null ? (funded && card && card.payout_text ? 'see payout line' : '-') : goal <= 0 ? (funded ? 'Payout ready' : 'Target reached') : money(goal),
       payoutText: funded && card && card.payout_text ? String(card.payout_text) : '',
       dot: has ? dotOf(age) : planned ? 'plan' : 'off', ageText: has ? updated(age) : planned ? 'plan only: no PC numbers yet' : 'no PC numbers', ageS: age,
@@ -615,7 +632,7 @@ export function hero(accts, goalList, bots, home, nowS, demo) {
   const ph = phase(nowS), nx = nextUp(nowS);
   const acc = A.map((a) => {
     const g = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.balance });   // the one goals model (QA #4)
-    return { key: a.key, name: a.name, stage: a.stage, has: a.has, dot: a.dot, ageText: a.ageText, today: num(a.today), room: num(a.room), mll: num(a.mll),
+    return { key: a.key, name: a.name, stage: a.stage, has: a.has, dot: a.dot, ageText: a.ageText, today: num(a.today), room: num(a.room), roomNote: a.roomNote || '', mll: num(a.mll),
       roomFrac: a.roomFrac, frac: g.has ? g.frac : null, goalBig: g.big, goalUnit: g.unit, goalKind: g.kind, goalLine: g.line,
       open: a.open ? { side: a.open.side, now: num(a.open.now) } : null, dayUsd: dayOf(a),
       nt: isObj(a.nt) ? { line: a.nt.line, fresh: a.nt.fresh, differs: a.nt.differs, diffLine: a.nt.diffLine, flat: a.nt.flat, openUsd: a.nt.openUsd, inTrade: a.nt.inTrade } : null };
@@ -709,6 +726,7 @@ function drawHero(box, H) {
       const lab = el('div', 'hx-room-l'); lab.appendChild(el('span', '', 'Room')); lab.appendChild(el('b', 'ag-num', a.room === null ? '-' : `${money(a.room)}${a.mll ? ' / ' + money(a.mll) : ''}`)); rm.appendChild(lab);
       const bar = el('div', 'hx-bar'), fill = el('i', 'hx-fill ' + (a.roomFrac === null ? '' : a.roomFrac < 0.3 ? 'bad' : a.roomFrac < 0.6 ? 'warn' : 'ok'));
       fill.style.width = a.roomFrac === null ? '0%' : `${Math.round(a.roomFrac * 100)}%`; bar.appendChild(fill); rm.appendChild(bar);
+      if (a.roomNote) { const rn = el('small', 'hx-room-n', a.roomNote); rn.dataset.open = '1'; rm.appendChild(rn); }   // find-site-openroom
       t.appendChild(rm);
       const ft = el('div', 'hx-acc-ft');
       const td = a.dayUsd ?? a.today;
