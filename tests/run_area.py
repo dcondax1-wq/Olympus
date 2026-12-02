@@ -633,5 +633,8 @@ AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind
 AREAS["nq"].append("tpalert")      # day-tpalert 2026-12-01: the "your call" alert at +2.5R and turning (engine/tp_alert.py), read-only
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
+AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere
+
+
 if __name__ == "__main__":
     sys.exit(main())

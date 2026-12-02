@@ -441,7 +441,8 @@ def _add_rapid(name, start, funded, rows, plan="rapideod", from_eval=None) -> di
              next((k for k, b in blks.items() if b is None), None)
     if sl is None:
         held = ", ".join(f"{b['account']} ({rp.plan_info(b)['label']})" for b in blks.values() if b)
-        return {"ok": False, "error": f"both Rapid slots are taken ({held}): remove one first: "
+        return {"ok": False, "error": f"both Rapid slots are taken ({held}): the bot runs 2 Rapids at once (and MFFU's 5 funded "
+                                      f"in all = your 3 Builders + 2 Rapids). Remove one first: "
                                       f"python -X utf8 -m engine.accounts remove --name \"<Name>\""}
     cur = blks[sl]
     p = rp.slot_path(sl)

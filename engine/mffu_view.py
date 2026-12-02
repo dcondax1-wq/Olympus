@@ -312,6 +312,23 @@ def save_names(mf: dict | None, path: str | None = None) -> bool:
         return False
 
 
+def _rapid_name(text: str, l4, names: dict) -> str:
+    """push_name's Rapid EOD case (wave-newaccts 2026-12-02: two Rapids at once). The LIT lane's own name carries its size and
+    "#2" ("Rapid EOD 25K #2", "Rapid EOD 50K"): that name, never the 1st Rapid's (every LIT alert of Rapid #2 used to read
+    "Rapid EOD 25K"); its "funded" comes from names.json. ATLAS's "ATLAS Rapid <Name>": names.json's 1st Rapid only when that
+    Name is not another one (its last 4 is not the 1st Rapid's), else the plain "Rapid EOD" (a Rapid not in names.json yet)."""
+    ids, l4m = _d(names.get("id")), _d(names.get("l4"))
+    fund = "funded" if re.search(r"\bfunded\b", text, re.I) else None
+    if re.search(r"(?:^|[^\w$])\d{2,3}\s*k\b", text, re.I):
+        cand = owner_name("rapid", text, text, fund)
+        vals = [str(v) for v in ids.values()]
+        return next((v for v in vals if v == cand), None) or next((v for v in vals if v == cand + " funded"), None) or cand
+    first = ids.get("rapid")
+    if first and l4 and str(first) in [str(v) for v in l4m.values()]:
+        first = None                         # the 1st Rapid has another last 4: this is a newer Rapid
+    return first or owner_name("rapid", text, text, fund)
+
+
 def push_name(account, path: str | None = None) -> str | None:
     """The owner's name for a trade alert's account label (engine/notify.entry_message): its last 4 digits in names.json
     ("MFFUEVBLDR...6016" -> "Zlarior 50K", "ATLAS MFFUSFBLDR...6018" -> "ATLAS 25K funded"), "ATLAS ..." -> ATLAS's row, a label
@@ -330,7 +347,7 @@ def push_name(account, path: str | None = None) -> str | None:
         nm = _d(names.get("l4")).get(l4) if l4 else None
         rapid = re.search(r"\brapid\b", text, re.I)
         if not nm and rapid:                 # ATLAS's lane on the Rapid EOD ("ATLAS Rapid <Name>") is the Rapid, never ATLAS's 25K
-            nm = _d(names.get("id")).get("rapid") or owner_name("rapid", text, text, "funded" if re.search(r"\bfunded\b", text, re.I) else None)
+            nm = _rapid_name(text, l4, names)
         if not nm and re.match(r"\s*atlas\b", text, re.I):
             nm = _d(names.get("id")).get("atlas")
         if not nm and l4 is None and not re.match(r"\s*fleet\b", text, re.I) and re.search(r"(?:^|[^\w$])\d{2,3}\s*k\b", text, re.I):

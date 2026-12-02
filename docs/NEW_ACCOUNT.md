@@ -1,5 +1,7 @@
 # New MFFU account: 3 steps
 
+**A 2nd Rapid EOD 25K (Dec 3):** the 5 phone steps in `docs/ADD_RAPID_25K.md` (it becomes Rapid #2 by itself; buy 1, not 2).
+
 **Easiest:** double-click `ADD_ACCOUNT.bat` in the bot folder, type 1-4, paste the account Name. Then STOP BOT / START BOT + the phrase.
 
 One pasted line per account. It is added **NOT armed**. Nothing trades until START BOT and you type the phrase.

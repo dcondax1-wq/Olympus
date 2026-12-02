@@ -191,6 +191,24 @@ def lite_live(lite: dict | None, plan_accounts=None) -> dict:
         out[k] = {"balance": e.get("balance"), "room": e.get("room"), "floor": e.get("floor"), "to_pass": e.get("to_target"),
                   "t": B._f(B._d(a.get("conn")).get("t")) or at, "name": a.get("name"), "plan": a.get("plan"),
                   "stage": "funded" if a.get("kind") == "funded" else "failed" if st == "failed" else "eval"}
+    # wave-newaccts 2026-12-02: a trimmed post has no "accounts" (the Rapid EOD 25K and the 25K #2 read PLAN ONLY / blank while
+    # they traded): the lifecycle block "life" still has every lane's balance + stage (engine/lifecycle: rapid, rapid2, x:b25k_2),
+    # so a new Rapid shows on the Board from its first post. Balance + stage + $ to pass (MFFU 25K +$1,500 / 50K +$3,000).
+    for lk, v in B._d(B._d(lite.get("life")).get("acc")).items():
+        v = B._d(v)
+        bal = B._f(v.get("bal"))
+        pid = str(lk).split(":", 1)[-1]
+        if bal is None or pid in ("lit", "atlas", "acct_c", "blitz") or pid.startswith("fleet"):
+            continue
+        k = B.plan_key(pa, pid, v.get("label")) or pid
+        if k in out:
+            continue
+        stg = str(v.get("stage") or "").lower()
+        stage = "funded" if stg in ("funded", "payout_ready") else "failed" if stg in ("failed", "lost") else "eval"
+        size = 50000.0 if "50k" in str(v.get("label") or "").lower() else 25000.0 if "25k" in str(v.get("label") or "").lower() else None
+        to_pass = max(0.0, round(size * 1.06 - bal, 2)) if size and stage == "eval" else None
+        out[k] = {"balance": bal, "room": None, "floor": None, "to_pass": to_pass, "t": at, "name": v.get("label"), "plan": None,
+                  "stage": stage}
     return out
 
 
