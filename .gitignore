@@ -418,3 +418,5 @@ data/of_lane_flatten.json
 # day-blitz-sim 2026-12-01: the BLITZ Sim practice lane (engine/blitz_lane.py) + its graduation tracker, PC-local
 data/blitz_lane*
 data/blitz_grad*
+data/ofgitpush_pub.git/
+data/of_gitpush.json
