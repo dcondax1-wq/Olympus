@@ -213,9 +213,11 @@ export function brokenRules(list, now = new Date(), days = 30) {
 
 /** The live drawdown left: room to the floor against the plan's max loss, a 0..1 share, and a tone (calm / watch / storm). */
 export function drawdownLeft(rules, st, acct = null) {
-  const p = planOf(rules, st.plan), bal = acct ? acct.balance : num(st.balance) ?? p.start, floor = acct ? acct.floor : floorOf(p, st.peak), room = bal - floor;
+  // find-site-openroom2: an open LOSING trade counts against the room (MFFU's floor counts open $ intraday); a gain adds nothing
+  const p = planOf(rules, st.plan), bal = acct ? acct.balance : num(st.balance) ?? p.start, floor = acct ? acct.floor : floorOf(p, st.peak);
+  const openLoss = acct && Number.isFinite(+acct.open) && acct.open !== null && +acct.open < 0 ? +acct.open : 0, room = bal - floor + openLoss;
   const frac = Math.max(0, Math.min(1, p.mll > 0 ? room / p.mll : 0));
-  return { room, mll: p.mll, frac, tone: room <= 0 ? 'dead' : frac < 0.25 ? 'storm' : frac < 0.55 ? 'watch' : 'calm', live: !!acct, floor, bal };
+  return { room, mll: p.mll, frac, tone: room <= 0 ? 'dead' : frac < 0.25 ? 'storm' : frac < 0.55 ? 'watch' : 'calm', live: !!acct, floor, bal, openLoss };
 }
 
 /** The account the Forum-style home.json describes: the first account with an eval block (balance, floor). */
@@ -224,7 +226,9 @@ export function accountFromHome(home) {
   for (const a of list) {
     const e = a && a.eval;
     if (isObj(e) && Number.isFinite(+e.balance) && Number.isFinite(+e.floor)) {
-      return { name: String(a.name || a.id || 'Eval').slice(0, 40), balance: +e.balance, floor: +e.floor, today: Number.isFinite(+e.today) ? +e.today : 0, start: Number.isFinite(+e.start_balance) ? +e.start_balance : null, mll: null, from: 'home' };
+      return { name: String(a.name || a.id || 'Eval').slice(0, 40), balance: +e.balance, floor: +e.floor, today: Number.isFinite(+e.today) ? +e.today : 0, start: Number.isFinite(+e.start_balance) ? +e.start_balance : null, mll: null, from: 'home',
+        // find-site-openroom2 2026-12-02: the open trade's $ (../pc_feed.js openUsd): a loss counts against the room in drawdownLeft
+        open: globalThis.PC_FEED && globalThis.PC_FEED.openUsd ? globalThis.PC_FEED.openUsd(home, String(a.id || '')) : null };
     }
   }
   return null;

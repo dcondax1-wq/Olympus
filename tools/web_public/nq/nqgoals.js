@@ -12,7 +12,7 @@
 //   clock(nowS)                 -> the session clock: London / New York windows, the next entry window and how long until it
 //   vixLine(brief)              -> the VIX band and the LIT target size (one VIX day move, at least 1.5R, banked at 8R)
 // Read only: it never trades, arms or fetches. The page (nq.js) hands in everything.
-import { etParts, DAY } from './nqdesk.js?v=17';
+import { etParts, DAY } from './nqdesk.js?v=19';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -103,7 +103,7 @@ export function goals(accts, pay, plan, nowS, eq, mffu) {
     const tgt = bal !== null && left !== null ? bal + left : C.start + C.pass;
     const w = when(left, null, today, ladder(LADDER_OF[a.key]));   // the plan's simulated date (goals.json), never a pace from a few days (it over-promised)
     out.push({ key: a.key, name: a.name, kind: 'pass', goal: `Pass at ${usd(tgt)}`, left, frac: bal === null ? 0 : clamp01((bal - C.start) / (tgt - C.start)),
-      big: left === null ? '-' : left <= 0 ? 'Passed' : `+${usd(left)}`, unit: left !== null && left > 0 ? 'to pass' : '',
+      big: left === null ? '-' : left <= 0 ? 'Passed' : usd(left), unit: left !== null && left > 0 ? 'to pass' : '',
       lines: [`Eval pass: a balance of ${usd(tgt)} (+${usd(C.pass)} over ${usd(C.start)}).${num(a.room) !== null ? ` Drawdown left ${usd(a.room)}.` : ''}`],
       chips: num(a.room) !== null && num(a.mll) ? [{ label: `Room ${Math.round(clamp01(a.room / a.mll) * 100)}% of the max loss`, ok: a.room / a.mll > 0.35 }] : [],
       when: w.text, level: left !== null && left <= 0 ? 'ok' : 'go', has: true, balance: bal });
@@ -259,7 +259,7 @@ export function drawGoals(box, list, detail, opts) {
     b.addEventListener('click', () => { open = open === g.key ? null : g.key; show(g, b); if (o.onOpen) o.onOpen(open); });
     box.appendChild(b);
     roll(pct, Math.round(g.frac * 100), (v) => `${Math.round(v)}%`);
-    if (g.left !== null && g.left > 0 && /^\+?\$/.test(g.big)) roll(big, g.left, (v) => (g.kind === 'pass' ? '+' : '') + usd(v), 1100); else big.textContent = g.big;
+    if (g.left !== null && g.left > 0 && /^\+?\$/.test(g.big)) roll(big, g.left, (v) => usd(v), 1100); else big.textContent = g.big;
   }
   const cur = list.find((g) => g.key === open); if (cur) show(cur, box.querySelector(`[data-key="${cur.key}"]`)); else { detail.hidden = true; clear(detail); }
   // the arcs sweep in on the next frame (CSS transition to --to); reduced motion: CSS sets them at once

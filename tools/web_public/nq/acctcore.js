@@ -157,27 +157,34 @@ export function card(a, ctx) {
   const funded = a.stage === 'Funded', size = sizeOf(a);
   const rawK = arr(isObj(lite) && isObj(lite.k7) ? lite.k7.a : null).find((r) => isObj(r) && ids.includes(String(r.id)));
   const clock = a.has || a.dot !== 'plan' ? clockOf(arr(k7).find((r) => ids.includes(String(r.id))) || null, today, minuteET, rawK && rawK.act, etDate) : null;
-  const roomLvl = a.roomFrac === null ? 'none' : a.roomFrac < 0.25 ? 'bad' : a.roomFrac < 0.5 ? 'warn' : 'ok';
+  // find-site-openroom 2026-12-02: an open LOSING trade counts against the room (MFFU fails the account at the floor intraday, open $ included):
+  // room now = the closed room + min(0, open $), the same rule as the MFFU center (business/mffucenter room_now); a winning trade adds nothing
+  // the NQ desk model (nqdesk.accounts) already took the open loss off when it says so (roomNote): never twice ($571 became $133)
+  const RN = a.roomNote ? { room: num(a.room), frac: num(a.mll) && num(a.room) !== null ? Math.max(0, Math.min(1, num(a.room) / num(a.mll))) : a.roomFrac, counted: true, note: String(a.roomNote) }
+    : roomNow(a.has ? num(a.room) : null, a.has ? liveOf(ids, lite) : null, num(a.mll));
+  const roomFrac = RN.counted ? RN.frac : a.roomFrac;
+  const roomLvl = roomFrac === null ? 'none' : roomFrac < 0.25 ? 'bad' : roomFrac < 0.5 ? 'warn' : 'ok';
   // QA #4: ONE goals model for nq/ and nq/accounts (goals_model.js, night-nq-main): to pass = the plan's target; to payout = the max ask
   // above the buffer (Builder 25K $1,000 at $2,100, 50K $2,000 at $4,100, Rapid $500 at $2,100 incl. the bot's $500 keep), earliest ask too
   const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null });
   const goal = funded
-    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : `+${money(G.left)}`,
+    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
       sub: G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
       note: G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && G.earliestLeft !== null ? (G.earliestLeft > 0 ? `MFFU allows the first ${money(G.earliestAt - (G.goalAt - G.ask))} ask at ${money(G.earliestAt)} (${money(G.earliestLeft)} to go)` : 'MFFU already allows a smaller first ask') : '' }
     : { label: 'To pass', text: G.left === null ? '-' : G.left <= 0 ? 'Target reached' : money(G.left), sub: `target +${money(G.goalAt)}`, frac: G.frac,
       note: G.profit !== null && G.profit < 0 ? `${money(-G.profit)} below the start: ${money(G.left)} to make back and reach +${money(G.goalAt)}` : '' };
   const P = paydayRow(a, ids, payday);
   // QA #4: the date from the forecast, the $ from the ONE goals model (the plan's ask x the split: $800 on a Builder 25K), never two different $
-  const eta = P ? (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
+  // find-site-paydate 2026-12-02: these dates are the replay research (business/payday.json), not the live pace: said so
+  const eta = P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
     : `Funded ~${monDay(P.funded_med) || '?'} · 1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'}`) + (P.like ? ` (like ${P.like})` : '') : '';
   return {
     key: String(a.key), name: safeName(PLAN_IDS[a.key] || !mf || !mf.nm ? a.name : mf.nm), plan: a.plan || '', stage: funded ? 'Funded' : 'Eval', l4, has: !!a.has, dot: a.dot, ageS,
     planned: a.dot === 'plan', fresh: a.dot === 'live',
     balance: a.has ? (funded ? `${money(a.balance, true)}` : money(a.balance)) : '-', balanceNote: funded && a.has ? 'MFFU shows funded as profit from $0' : '',
-    todayN: a.has ? num(a.today) : null, balanceN: a.has ? num(a.balance) : null, roomN: a.has ? num(a.room) : null,
+    todayN: a.has ? num(a.today) : null, balanceN: a.has ? num(a.balance) : null, roomN: a.has ? (RN.counted ? RN.room : num(a.room)) : null,
     today: a.has ? money(a.today, true) : '-', todayLvl: num(a.today) === null ? 'none' : a.today > 0 ? 'ok' : a.today < 0 ? 'bad' : 'none',
-    room: a.has ? money(a.room) : '-', roomOf: a.mll ? money(a.mll) : '', roomFrac: a.roomFrac, roomLvl,
+    room: a.has ? money(RN.counted ? RN.room : a.room) : '-', roomOf: a.mll ? money(a.mll) : '', roomFrac, roomLvl, roomNote: RN.note,
     goal, eta, etaNote: P ? 'estimate from 1,000 replays, not a promise' : '',
     bots: botsOf(a, ids, lite, isObj(lite) && isObj(lite.pc) ? lite.pc.glance : null), clock,
     ageText: a.has ? `PC ${ago(ageS)}` : a.dot === 'plan' ? 'plan only: no PC numbers yet' : 'no PC numbers yet',
@@ -375,6 +382,16 @@ export function liveOf(ids, lite) {
     return { state: 'setup', icon: '\u{1F440}', line: (stage ? `Setup forming: ${stage}` : 'Setup forming') + (wait ? ` · ${wait}` : ''), pos: null };
   }
   return { state: 'wait', icon: '⏸️', line: wait ? `Waiting: ${wait}` : 'Waiting for a setup', pos: null };
+}
+
+/** find-site-openroom 2026-12-02: the room with an open trade's LOSS taken off (a gain adds nothing): MFFU's floor counts open $ intraday.
+ *  closed = the PC's closed-balance room, live = liveOf(...) (its pos.now = the open $), mll = the max loss.
+ *  -> { room, frac, counted (an open loss was taken off), note ('open trade -$438 counted · $1,009 when flat') } */
+export function roomNow(closed, live, mll) {
+  const c = num(closed), m = num(mll), now = isObj(live) && live.state === 'in' && isObj(live.pos) ? num(live.pos.now) : null;
+  if (c === null || now === null || now >= 0) return { room: c, frac: c !== null && m ? Math.max(0, Math.min(1, c / m)) : null, counted: false, note: '' };
+  const r = Math.round((c + now) * 100) / 100;
+  return { room: r, frac: m ? Math.max(0, Math.min(1, r / m)) : null, counted: true, note: `open trade ${money(now, true)} counted · ${money(c)} when flat` };
 }
 
 /** the owner's hands steps that are open RIGHT NOW (only from the PC's own post):

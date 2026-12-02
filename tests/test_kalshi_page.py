@@ -469,7 +469,7 @@ def run_browser(url, tmp):
     from playwright.sync_api import sync_playwright
     page_url = url + "kalshi/"
     with sync_playwright() as pw:
-        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
         br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
         if "--only=guard" in sys.argv or "--only=whatif" in sys.argv or "--only=scan" in sys.argv or "--only=risk" in sys.argv or "--only=rewards" in sys.argv:   # one card, for a quick run
             (part_guard if "--only=guard" in sys.argv else part_scan if "--only=scan" in sys.argv else part_risk if "--only=risk" in sys.argv

@@ -39,7 +39,7 @@ PRE = """() => { const h = document.getElementById('vault'); if (!h) return null
 
 
 def run(pw, args, init=None, wait=6000, block_kit=False, probe=STATE):
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     br = pw.chromium.launch(args=["--no-sandbox"] + args, **({"executable_path": exe} if exe else {}))
     try:
         at = dt.datetime.fromtimestamp(TA.NOW, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

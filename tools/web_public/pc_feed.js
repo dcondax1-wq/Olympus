@@ -459,6 +459,30 @@
   //   -> { funded, size, start, balance, profit, floor, mll, lock, earliest: { ask, at, need, ready }, goal: { ask, at, toYou, need, ready } } | null
   const MFFU = { '50K': { start: 50000, mll: 2000, lock: 100, buffer: 2100, min: 500, max: 2000, split: 0.8 },
     '25K': { start: 25000, mll: 1000, lock: 100, buffer: 1100, min: 250, max: 1000, split: 0.8 } };
+  // find-site-openroom2 2026-12-02: the $ of an account's OPEN trade from the post (a lite post, or a home.json with the post laid over it):
+  // the PC glance's position $ (bots[].pos.now_usd; else its fill x the post's price), else the board card's position x the price
+  // (MNQ $2 a point). key = the glance / board id: 'lit' (Zlarior 50K) | 'atlas' | 'b25k_2' | 'rapid' (plan keys zlarior / fresh25 / rapid1
+  // map). null when there is no open trade or no price. Read only.
+  const OPEN_KEY = { zlarior: 'lit', mffu50k_eval: 'lit', fresh25: 'b25k_2', rapid1: 'rapid', acct_b: 'atlas' };
+  function openUsd(src, key) {
+    if (!isObj(src)) return null;
+    const k = OPEN_KEY[key] || key, live = isObj(src.live) ? src.live : {}, pc = isObj(src.pc) ? src.pc : isObj(live.pc) ? live.pc : {};
+    const px = okN(+src.price) ? +src.price : okN(+live.price) ? +live.price : null;
+    const calc = (p) => { const e = +p.entry, q = +p.qty, dir = /^s/i.test(String(p.side || '')) ? -1 : 1; return px !== null && okN(e) && e > 0 && okN(q) && q > 0 ? Math.round((px - e) * dir * q * 2 * 100) / 100 : null; };
+    const g = isObj(pc.glance) && Array.isArray(pc.glance.bots) ? pc.glance.bots.find((b) => isObj(b) && b.id === k) : null;
+    if (g && isObj(g.pos)) return okN(+g.pos.now_usd) && g.pos.now_usd !== null ? +g.pos.now_usd : calc(g.pos);
+    const card = isObj(src.board) && isObj(src.board[k]) ? src.board[k] : null;
+    return card && isObj(card.position) ? calc(card.position) : null;
+  }
+  /** the room with an open LOSS taken off (MFFU's floor counts open $ intraday; a gain adds nothing): -> { room, note } (note '' = nothing
+   *  taken off). The same rule as nq/acctcore roomNow, nq/nqdesk liveRoom and the MFFU center's room_now. */
+  function liveRoom(room, open) {
+    const r = room === null || room === undefined || room === '' || !okN(+room) ? null : +room, o = open === null || open === undefined || !okN(+open) ? null : +open;
+    if (r === null || o === null || o >= 0) return { room: r, note: '' };
+    const m = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+    return { room: Math.round((r + o) * 100) / 100, note: 'open trade -' + m(o) + ' counted · ' + m(r) + ' when flat' };
+  }
+
   function mffuView(a) {
     if (!isObj(a)) return null;
     const N = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);
@@ -500,13 +524,17 @@
       let c = null;
       if (coach && typeof coach.coach === 'function') {
         const row = mf.find((r) => isObj(r) && r.id === id), f = row && isObj(row.f) ? row.f : null, n = (v) => (v != null && v !== '' && okN(+v) ? +v : null), bal = +card.balance;
-        const st = { balance: bal, cycle_start_balance: f && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
+        // find-site-payline 2026-12-02: the balance is NinjaTrader's (engine/nt_money) but f.cp is the bot's book: NT $883 kept the book's
+        // $401 cycle profit. Before the first payout the cycle starts at the funded start, so the coach counts it from there (null);
+        // after a payout the book's cycle start stays (a past fact the site cannot see in NinjaTrader's numbers)
+        const paid = f && n(f.pn) != null && n(f.pn) > 0;
+        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
           payouts_n: f ? n(f.pn) : null, eligible_from: f && f.ef ? f.ef : null, room: n(card.room), first_at_min: !!(f && f.fm) };   // night-payfirst
         try { c = coach.coach(st, /50K/i.test(String(card.plan || '')) || +card.mll >= 2000 ? 'builder50k' : 'builder25k', today || etParts(Date.now() / 1000).day); } catch (e) { c = null; }
       }
       const acc = (Array.isArray(accounts) ? accounts : []).find((a) => isObj(a) && a.id === id);
       if (!c || !c.ok) { card.to_target = null; if (acc && isObj(acc.eval)) acc.eval.to_target = null; missing = true; continue; }
-      card.to_target = c.need_more; card.payout_text = c.text; card.payout_status = c.status;
+      card.to_target = c.need_more; card.payout_text = c.text; card.payout_status = c.status; card.payout_line = c.plan_line != null ? c.plan_line : null;
       if (acc && isObj(acc.eval)) { acc.eval.to_target = c.need_more; acc.eval.target_balance = r2(bal0(card) + c.need_more); acc.payout_text = c.text; }
     }
     return missing;
@@ -542,7 +570,7 @@
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

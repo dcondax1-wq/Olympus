@@ -141,6 +141,21 @@ function mffuOf(bal, room, mll, p) {
 const PLAN = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
 const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K' };
 const BOARD_OF = { zlarior: 'lit', atlas: 'atlas' };
+const srcOf = (v) => (v === 'nt' || v === 'bot' ? v : null);   // the PC post's src flag (12-02): anything else = not said
+
+const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid' };
+/** the open $ of an account's position in the PC's glance (home.live.pc.glance bots[].pos.now_usd); null when none */
+function glancePosUsd(h, ids) {
+  const live = isObj(h.live) ? h.live : {}, g = isObj(live.pc) && isObj(live.pc.glance) ? live.pc.glance : null;
+  const want = ids.map((i) => GLANCE_OF[i] || i), b = g ? arr(g.bots).find((x) => isObj(x) && want.includes(String(x.id))) : null;
+  return b && isObj(b.pos) ? num(b.pos.now_usd) : null;
+}
+/** find-site-openroom: the room with an open LOSS taken off -> { room, note } (note '' when nothing was taken off) */
+export function liveRoom(room, openUsd, mll) {
+  const r = num(room), o = num(openUsd);
+  if (r === null || o === null || o >= 0) return { room: r, note: '' };
+  return { room: Math.round((r + o) * 100) / 100, note: `open trade ${money(o, true)} counted · ${money(r)} when flat` };
+}
 
 export function accounts(home, biz, nowS, chart) {
   const h = isObj(home) ? home : {}, board = isObj(h.board) ? h.board : {}, list = arr(h.accounts).filter(isObj);
@@ -163,9 +178,13 @@ export function accounts(home, biz, nowS, chart) {
     const age = has ? Math.max(connT ? nowS - connT : 0, fa.report ?? 0, 0) : null;     // an old report makes every number in it old
     const planned = !has && /buying|planned|plan/i.test(String(p.status || '') + (p.stage || ''));
     const open = chartOpen(chart, (k) => CHART_ACCT[k] === p.key, nowS), ntRow = ntRowFor(h.nt, ids);   // day-nttruth: NinjaTrader's own row
-    out.push({
+    // find-site-openroom 2026-12-02: an open LOSING trade counts against the room (MFFU's floor counts open $ intraday; = acctcore.roomNow and
+    // the MFFU center's room_now): the chart post's open $, else the PC glance's position $; a gain adds nothing
+    const RL = liveRoom(room, num(open && open.now) ?? glancePosUsd(h, ids), mll);
+    const src = srcOf(acc && acc.src) || srcOf(card && card.src);   // day-cleandash: "nt" = these are NinjaTrader's own numbers (engine/nt_money), "bot" = the bot's book
+    out.push({ src,
       key: p.key, name: SHORT[p.key] || p.name || p.key, plan: p.plan || '', stage: funded ? 'Funded' : 'Eval',
-      has, balance: mv ? mv.balance : bal, room, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: room !== null && mll ? Math.max(0, Math.min(1, room / mll)) : null, today,
+      has, balance: mv ? mv.balance : bal, room: RL.room, roomClosed: room, roomNote: RL.note, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: RL.room !== null && mll ? Math.max(0, Math.min(1, RL.room / mll)) : null, today,
       goalLabel: funded ? 'To payout' : 'To pass', goal, goalText: goal === null ? (funded && card && card.payout_text ? 'see payout line' : '-') : goal <= 0 ? (funded ? 'Payout ready' : 'Target reached') : money(goal),
       payoutText: funded && card && card.payout_text ? String(card.payout_text) : '',
       dot: has ? dotOf(age) : planned ? 'plan' : 'off', ageText: has ? updated(age) : planned ? 'plan only: no PC numbers yet' : 'no PC numbers', ageS: age,
@@ -178,7 +197,7 @@ export function accounts(home, biz, nowS, chart) {
     if (used.has(a.id) || !a.live || a.source === 'cloud' || /blitz/i.test(String(a.id) + a.name) || !isObj(a.eval)) continue;
     if (Object.values(PLAN).some((ids) => ids.includes(a.id))) continue;
     const e = a.eval, connT = num(isObj(a.conn) && a.conn.t), age = Math.max(connT ? nowS - connT : 0, fa.report ?? 0, 0), ntRow = ntRowFor(h.nt, [a.id]);
-    out.push({ key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
+    out.push({ src: srcOf(a.src), key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
       balance: num(e.balance), room: num(e.room), mll: num(e.mll), roomFrac: num(e.room) !== null && num(e.mll) ? Math.max(0, Math.min(1, e.room / e.mll)) : null,
       today: num(e.today), goalLabel: 'To pass', goal: num(e.to_target), goalText: num(e.to_target) === null ? '-' : money(e.to_target), payoutText: '',
       dot: dotOf(age), ageText: updated(age), ntRow, nt: ntTruth(ntRow, { inTrade: null, today: num(e.today) }, rt) });
@@ -603,6 +622,18 @@ export function botState(b) {
   if (done) return done;
   return { word: 'WATCHING', tone: 'calm', line: (b.before && b.before.waiting) || 'Waiting for its setup.' };
 }
+// day-cleandash 2026-12-02 (owner: "cleaner, and the money exact"): one card per account = balance, today $, "$X to pass" / "$X to payout",
+// one slim progress bar, a tiny "NinjaTrader" check when the PC says these are NinjaTrader's own numbers (src "nt", engine/nt_money). An old report
+// says "last known" instead of showing its numbers as today's; the bot's own book is labelled as such. Pure: node-tested (tests/test_nq_desk.py).
+export function cleanCard(a, g) {
+  const A = isObj(a) ? a : {}, G = isObj(g) ? g : {}, funded = G.kind === 'payout' || /funded/i.test(String(A.stage || ''));
+  const bal = num(A.balance), left = num(G.left), old = A.dot === 'old';
+  const goalText = !A.has || left === null ? '' : left <= 0 ? (funded ? 'Payout ready' : 'Target reached') : `${GM.usd(left)} ${funded ? 'to payout' : 'to pass'}`;
+  const goalHint = !A.has || num(G.goalAt) === null ? '' : funded ? `payout goal: ${GM.usd(G.goalAt)} of profit, then ask ${GM.usd(G.ask)}` : `pass at +${GM.usd(G.goalAt)}`;
+  const src = A.src === 'nt' || A.src === 'bot' ? A.src : null;
+  return { balance: bal, balText: bal === null ? '-' : money(bal), balKey: funded ? 'MFFU balance' : 'balance', goalText, goalHint, src, old,
+    srcText: src === 'nt' ? 'NinjaTrader' : src === 'bot' ? "bot's book" : '' };
+}
 export function hero(accts, goalList, bots, home, nowS, demo) {
   const A = arr(accts).filter((a) => isObj(a) && a.dot !== 'plan'), fa = feedAge(home, nowS);   // goalList: kept for callers, unused (goals_model.js)
   // day-nttruth: an account whose NinjaTrader row is fresh counts NinjaTrader's today $ (the bot's ledger missed a hand close on 11-30)
@@ -615,8 +646,9 @@ export function hero(accts, goalList, bots, home, nowS, demo) {
   const ph = phase(nowS), nx = nextUp(nowS);
   const acc = A.map((a) => {
     const g = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.balance });   // the one goals model (QA #4)
-    return { key: a.key, name: a.name, stage: a.stage, has: a.has, dot: a.dot, ageText: a.ageText, today: num(a.today), room: num(a.room), mll: num(a.mll),
+    return { key: a.key, name: a.name, stage: a.stage, has: a.has, dot: a.dot, ageText: a.ageText, today: num(a.today), room: num(a.room), roomNote: a.roomNote || '', mll: num(a.mll),
       roomFrac: a.roomFrac, frac: g.has ? g.frac : null, goalBig: g.big, goalUnit: g.unit, goalKind: g.kind, goalLine: g.line,
+      ...cleanCard(a, g),
       open: a.open ? { side: a.open.side, now: num(a.open.now) } : null, dayUsd: dayOf(a),
       nt: isObj(a.nt) ? { line: a.nt.line, fresh: a.nt.fresh, differs: a.nt.differs, diffLine: a.nt.diffLine, flat: a.nt.flat, openUsd: a.nt.openUsd, inTrade: a.nt.inTrade } : null };
   });
@@ -639,19 +671,6 @@ export function hero(accts, goalList, bots, home, nowS, demo) {
   };
 }
 
-function ring(frac, tone) {
-  const NSV = 'http://www.w3.org/2000/svg', s = document.createElementNS(NSV, 'svg'), r = 26, c = 2 * Math.PI * r;
-  s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('class', 'hx-ring ' + (tone || '')); s.setAttribute('aria-hidden', 'true');
-  const mk = (cls, extra) => { const e = document.createElementNS(NSV, 'circle'); e.setAttribute('cx', '32'); e.setAttribute('cy', '32'); e.setAttribute('r', String(r)); e.setAttribute('class', cls); for (const k in extra || {}) e.setAttribute(k, extra[k]); return e; };
-  s.appendChild(mk('hx-r0'));
-  const f = frac === null ? 0 : Math.max(0, Math.min(1, frac));
-  if (f > 0) {
-    const r1 = mk('hx-r1', { 'stroke-dasharray': `0 ${c.toFixed(2)}`, transform: 'rotate(-90 32 32)' }), fin = `${(c * f).toFixed(2)} ${c.toFixed(2)}`;
-    s.appendChild(r1);
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => r1.setAttribute('stroke-dasharray', fin))); else r1.setAttribute('stroke-dasharray', fin);
-  }
-  return s;
-}
 function countUp(node, to, box) {
   if (!node || to === null || typeof requestAnimationFrame !== 'function') { if (box) box._hxV = to; return; }
   const from = typeof box._hxV === 'number' ? box._hxV : 0; box._hxV = to;
@@ -694,29 +713,39 @@ function drawHero(box, H) {
         t.appendChild(el('span', 'hx-acc-age', a.open ? 'balance not in the PC report yet' : a.ageText)); t.dataset.key = a.key;
         t.setAttribute('aria-label', `${a.name}: ${a.open ? `${a.open.side} open, ` : ''}no PC numbers yet`); ab.appendChild(t); continue;
       }
+      // day-cleandash: balance, today, $ to pass / payout + one slim bar, the source; room + age in one quiet line; the NinjaTrader line only when it differs
       t.dataset.key = a.key; t.tabIndex = 0;
-      t.setAttribute('aria-label', `${a.name}: ${a.has ? `${a.goalBig} ${a.goalUnit}, ${money(a.room)} room left, today ${money(a.today, true)}` : 'no PC numbers yet'}; ${a.ageText}`);
+      if (a.old) t.classList.add('old');
+      const td = a.dayUsd ?? a.today, todayText = td === null ? 'today -' : `${money(td, true)} ${a.old ? 'at last report' : 'today'}`;   // an old report's day may not be today
+      t.setAttribute('aria-label', `${a.name}: ${a.old ? 'last known ' : ''}${a.balKey} ${a.balText}, ${todayText}, ${a.goalText || 'no goal yet'}`
+        + `${a.room !== null ? `, ${money(a.room)} room left` : ''}${a.src === 'nt' ? ", NinjaTrader's own numbers" : a.src === 'bot' ? ", the bot's own book" : ''}; ${a.ageText}`);
       if (a.goalLine) t.title = a.goalLine;
       const top = el('div', 'hx-acc-top');
       const d = el('i', 'dk-dot ' + a.dot); d.title = DOT[a.dot] || ''; top.appendChild(d);
       top.appendChild(el('b', 'hx-acc-nm', a.name)); top.appendChild(el('span', 'hx-acc-st', a.stage));
       t.appendChild(top);
-      const mid = el('div', 'hx-acc-mid');
-      const rw = el('div', 'hx-ringw'); rw.appendChild(ring(a.frac, a.goalKind)); rw.appendChild(el('span', 'hx-pct', a.frac === null ? '-' : Math.round(a.frac * 100) + '%')); mid.appendChild(rw);
-      const g = el('div', 'hx-goal'); g.appendChild(el('b', 'ag-num', a.has ? a.goalBig : '-')); g.appendChild(el('span', '', a.has ? a.goalUnit : 'no numbers yet'));
-      mid.appendChild(g); t.appendChild(mid);
-      const rm = el('div', 'hx-room');
-      const lab = el('div', 'hx-room-l'); lab.appendChild(el('span', '', 'Room')); lab.appendChild(el('b', 'ag-num', a.room === null ? '-' : `${money(a.room)}${a.mll ? ' / ' + money(a.mll) : ''}`)); rm.appendChild(lab);
-      const bar = el('div', 'hx-bar'), fill = el('i', 'hx-fill ' + (a.roomFrac === null ? '' : a.roomFrac < 0.3 ? 'bad' : a.roomFrac < 0.6 ? 'warn' : 'ok'));
-      fill.style.width = a.roomFrac === null ? '0%' : `${Math.round(a.roomFrac * 100)}%`; bar.appendChild(fill); rm.appendChild(bar);
-      t.appendChild(rm);
+      const bl = el('div', 'hx-bal');
+      bl.appendChild(el('b', 'hx-bal-v ag-num', a.balText));
+      bl.appendChild(el('span', 'hx-bal-k', (a.old ? 'last known ' : '') + a.balKey));
+      t.appendChild(bl);
+      const tr = el('div', 'hx-td');
+      tr.appendChild(el('span', 'ag-num ' + (td === null ? '' : td > 0.5 ? 'pos' : td < -0.5 ? 'neg' : ''), todayText));
+      if (a.src) { const sc = el('span', 'hx-src ' + a.src, a.src === 'nt' ? '✓ ' + a.srcText : a.srcText); sc.title = a.src === 'nt' ? "NinjaTrader's own numbers (the PC read them)" : "The bot's own book: NinjaTrader's row was not fresh"; tr.appendChild(sc); }
+      t.appendChild(tr);
+      const gl = el('div', 'hx-gl');
+      gl.appendChild(el('b', 'ag-num', a.goalText || '-'));
+      gl.appendChild(el('span', 'hx-pct', a.frac === null ? '' : Math.round(a.frac * 100) + '%'));
+      t.appendChild(gl);
+      const bar = el('div', 'hx-bar slim ' + (a.goalKind || '')); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+      bar.setAttribute('aria-valuenow', String(a.frac === null ? 0 : Math.round(a.frac * 100))); bar.setAttribute('aria-label', a.goalHint || 'progress');
+      const fill = el('i', 'hx-fill'); fill.style.width = a.frac === null ? '0%' : `${Math.round(a.frac * 100)}%`; bar.appendChild(fill); t.appendChild(bar);
       const ft = el('div', 'hx-acc-ft');
-      const td = a.dayUsd ?? a.today;
-      ft.appendChild(el('span', 'ag-num ' + (td === null ? '' : td > 0.5 ? 'pos' : td < -0.5 ? 'neg' : ''), td === null ? 'today -' : `today ${money(td, true)}`));
-      if (a.open && !(a.nt && a.nt.differs)) ft.appendChild(el('span', 'hx-open', `${a.open.side} open${a.open.now !== null ? ' ' + money(a.open.now, true) : ''}`));
-      ft.appendChild(el('span', 'hx-acc-age', a.ageText));
+      if (a.room !== null) ft.appendChild(el('span', 'hx-rm ag-num ' + (a.roomFrac === null ? '' : a.roomFrac < 0.3 ? 'bad' : a.roomFrac < 0.6 ? 'warn' : ''), `room ${money(a.room)}`));
+      if (a.room !== null && a.roomNote) { const rn = el('small', 'hx-rmnote', a.roomNote); rn.dataset.open = '1'; ft.appendChild(rn); }   // find-site-openroom: the open loss counted
+      if (a.open && !(a.nt && a.nt.differs)) ft.appendChild(el('span', 'hx-open', `${a.open.side} open${a.open.now !== null ? ' ≈ ' + money(a.open.now, true) : ''}`));
+      ft.appendChild(el('span', 'hx-acc-age' + (a.old ? ' old' : ''), a.ageText));
       t.appendChild(ft);
-      ntLines(t, a);
+      if (a.nt && a.nt.differs) ntLines(t, a);
       ab.appendChild(t);
     }
   }

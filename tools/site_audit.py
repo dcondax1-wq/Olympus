@@ -384,7 +384,7 @@ def launch(pw):
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
     if proxy:
         kw["proxy"] = {"server": proxy}
-    exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))
+    exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))
     if exe:
         kw["executable_path"] = exe[-1]
     return pw.chromium.launch(args=args, **kw)

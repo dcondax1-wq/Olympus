@@ -2,11 +2,11 @@
 // Reads ../home.json, ../business/accounts.json, ../business/payday.json once, the PC's public status post (../pc_feed.js fetchLatest)
 // every 22 s and its chart post (nqbars.js) every 60 s, only while the screen is visible. Text only through textContent / createElement;
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
-import * as D from './nqdesk.js?v=17';
+import * as D from './nqdesk.js?v=19';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=4';
+import * as A from './acctcore.js?v=7';
 import * as B from './nqbars.js?v=b2';
-import * as L from './livecore.js?v=3';
+import * as L from './livecore.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
@@ -161,7 +161,7 @@ function drawAccounts(M) {
     if (off) c.appendChild(el('p', 'lv-ntdiff', N.diffLine));
     const kv = (k, v) => { const d = el('div', 'lv-kv'); d.append(el('span', null, k), el('b', null, v)); return d; };
     c.appendChild(kv(a.stage === 'Funded' ? 'Profit (MFFU)' : 'Balance', a.balance));
-    c.appendChild(kv('Room left', a.room)); c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));
+    c.appendChild(kv('Room left', a.room)); if (a.roomNote) { const rn = el('p', 'lv-ntdiff', a.roomNote); rn.dataset.open = '1'; c.appendChild(rn); } c.appendChild(bar(a.roomLvl === 'none' ? '' : a.roomLvl, a.roomFrac));   // find-site-openroom
     c.appendChild(kv(a.goal.label === 'To first payout' ? 'To payout' : a.goal.label, a.goal.text)); c.appendChild(bar('goal', a.goal.frac));
     const f = el('div', 'lv-af'), chip = el('span', 'lv-chip', a.ageText.replace(/^PC /, '')); chip.dataset.level = a.has ? a.ageLvl : 'bad';
     f.append(chip, el('small', null, a.bots)); c.appendChild(f);

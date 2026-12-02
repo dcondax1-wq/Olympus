@@ -255,7 +255,7 @@ def render_scan(ids, shotdir, port=8799, per=25):
     srv = serve(port)
     out = {}
     import glob
-    hit = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))   # the suite's own browser (tests/browser_kit.py), when it is there
+    hit = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))   # the suite's own browser (tests/browser_kit.py), when it is there
     exe = {"executable_path": hit[-1]} if hit else {}
     with sync_playwright() as p:
         for aid in ids:

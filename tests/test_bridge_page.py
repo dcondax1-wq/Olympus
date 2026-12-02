@@ -160,7 +160,7 @@ def part_browser():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=WEB))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/bridge/"
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     live = {"v": 1, "updated": "x", "jobs": {"icons": {"state": "done", "files": 3}, "skies": {"state": "question", "files": 0}, "textures": {"state": "in progress", "files": 1}},
             "counts": {"total": 11, "done": 1, "question": 1, "in_progress": 1, "files": 4}, "commits": []}
     try:

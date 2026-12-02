@@ -87,14 +87,16 @@ export function funded(a, coach, today) {
   if (num(f.cd) === null) missing.push('days traded this cycle');
   if (num(f.bd) === null) missing.push('the best day');
   const bal = p === null ? null : P.start + p;
-  const st = { balance: bal, cycle_start_balance: bal !== null && num(f.cp) !== null ? bal - num(f.cp) : null, best_day: num(f.bd), cycle_days: num(f.cd),
+  // find-site-payline 2026-12-02: before the first payout (pn 0) the cycle starts at the funded start, so the cycle profit follows the
+  // balance (NinjaTrader's when engine/nt_money laid it over), never the bot's book f.cp ($401 while NinjaTrader said $883)
+  const st = { balance: bal, cycle_start_balance: bal !== null && num(f.cp) !== null && num(f.pn) > 0 ? bal - num(f.cp) : null, best_day: num(f.bd), cycle_days: num(f.cd),
                first_trade: day(f.ft), last_trade: day(a.row.lt), payouts_n: num(f.pn), eligible_from: day(f.ef), first_at_min: !!f.fm };
   const c = coach.coach(st, a.plan, today);
   if (!c.ok) return { id: a.id, name: a.name, kind: 'funded', plan: P.label, src, verdict: 'no_data', why: [c.text], history: history(a), missing };
   return { id: a.id, name: a.name, kind: 'funded', plan: P.label, src, profit: c.profit, buffer: P.buffer, line: c.plan_line, line_min: P.buffer + P.pay_min,
     cons: c.best_pct, cons_ok: c.cons_ok, cons_rule: 'best day ≤ 50% of the cycle', cycle_profit: c.cycle_profit, best_day: c.best_day,
     days: c.cycle_days, days_need: c.cycle_days_need, earliest: c.eligible_from, request: c.request_today, to_you: c.to_you, split: P.split, max: P.pay_max,
-    verdict: c.status, why: c.why.slice(), sentence: c.text, trade_by: c.trade_by, idle_left: c.idle_left, first_at_min: c.first_at_min,
+    verdict: c.status, why: c.why.slice(), sentence: c.text, trade_by: c.trade_by, idle_left: c.idle_left, idle_days: c.idle_days, first_at_min: c.first_at_min,
     payouts_left: Math.max(0, P.max_payouts - c.payouts_n), history: history(a), missing };
 }
 

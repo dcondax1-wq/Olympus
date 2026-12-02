@@ -1,5 +1,5 @@
 /* NQ nav (night-nq-nav 2026-11-27): ONE line makes any NQ page part of the NQ app.
- *     <script src="nqnav.js?v=6" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
+ *     <script src="nqnav.js?v=7" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
  * - The dock: Home, Live, Chart, Accounts, Order flow, Brain, PC health; the page you are on lit (gold icon, violet ink that slides between
  *   pages through the View Transitions API; older browsers get a short fade). A page may name its tab: <script ... data-tab="live">.
  *   A tab whose page is not there yet (orderflow.html, pchealth.html, chart.html during the sprint) uses its fallback or hides (HEAD probe,
@@ -90,7 +90,7 @@
   function loadFeed() {
     if (w.PC_FEED) return Promise.resolve(w.PC_FEED);
     return new Promise(function (res) {
-      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n11'; s.async = true;
+      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n12'; s.async = true;
       s.onload = function () { res(w.PC_FEED || null); }; s.onerror = function () { res(null); };
       d.head.appendChild(s);
     });
@@ -298,7 +298,21 @@
   // ---------- start ----------
   function css() {
     if (d.querySelector('link[data-nqnav]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=3'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=4'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+  }
+  // find-site-pill 2026-12-02: the floating PC pill sat over the cards' numbers (Accounts' ROOM LEFT) while reading. It slides away while
+  // the page scrolls down and comes back on any scroll up, near the top, or at the very end (the usual phone toolbar); wide screens keep it
+  // in the bar (CSS). Read only: a class, nothing else.
+  function hideOnScroll(f) {
+    var last = w.scrollY || 0, ticking = false;
+    function upd() {
+      ticking = false;
+      var y = w.scrollY || d.documentElement.scrollTop || 0, end = y + w.innerHeight >= d.documentElement.scrollHeight - 8;
+      if (y < 120 || end || y < last - 4) f.classList.remove('nqn-hide');
+      else if (y > last + 4) f.classList.add('nqn-hide');
+      last = y;
+    }
+    w.addEventListener('scroll', function () { if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
   }
   function start() {
     var html = d.documentElement;
@@ -313,6 +327,7 @@
       html.classList.add('nqnav-on');
       d.body.appendChild(buildDock());
       var f = makePill(); f.classList.add('nqn-float'); d.body.appendChild(f);
+      hideOnScroll(f);
       setupPTR();
     }
     [].forEach.call(d.querySelectorAll('[data-nq-pc-pill]'), function (slot) { slot.appendChild(makePill()); });

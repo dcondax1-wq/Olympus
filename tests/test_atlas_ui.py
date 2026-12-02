@@ -146,7 +146,7 @@ def _launch(p):
     try:
         return p.chromium.launch()
     except Exception:
-        for exe in sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"), reverse=True):
+        for exe in sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"), reverse=True):
             return p.chromium.launch(executable_path=exe)
         raise
 

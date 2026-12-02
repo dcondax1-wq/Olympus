@@ -157,7 +157,10 @@ function botOf(key, c, ctx) {
   const armed_setup = !position && (stage.key === 'limit' || stage.key === 'cisd1m');
   const ls = ctx.lastSetup && key === 'lit' ? ctx.lastSetup : null;
   const setupOpen = ls && !/filled|expired|done|cancel/i.test(str(ls.status, 20));
-  const mll = num(c.mll), room = num(c.room), rf = num(c.room_frac) != null ? num(c.room_frac) : room != null && mll ? Math.max(0, Math.min(1, room / mll)) : null;
+  // find-site-openroom2 2026-12-02: an open LOSING trade counts against the room (MFFU's floor counts open $ intraday; every NQ page's rule)
+  const openL = position && num(position.unreal) != null && position.unreal < 0 ? position.unreal : null;
+  const mll = num(c.mll), room0 = num(c.room), room = room0 != null && openL != null ? Math.round((room0 + openL) * 100) / 100 : room0;
+  const rf = openL == null && num(c.room_frac) != null ? num(c.room_frac) : room != null && mll ? Math.max(0, Math.min(1, room / mll)) : null;
   const today = num(c.today_pnl), dll = num(c.dll);
   let used = num(c.dll_used);                                   // the card's own count is the booked loss today; an open loss counts too (MFFU's limit is on equity)
   if (used == null && today != null) used = Math.max(0, -today);

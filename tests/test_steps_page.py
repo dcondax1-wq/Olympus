@@ -69,7 +69,7 @@ def part_c():
     url = f"http://127.0.0.1:{srv.server_address[1]}/hub/steps.html"
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
             ctx = br.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.fulfill(status=204, body=""))

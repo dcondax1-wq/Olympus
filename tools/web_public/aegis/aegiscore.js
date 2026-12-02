@@ -84,6 +84,14 @@ export function buildAccounts(home, fixture, rules) {
     const f = fx.find((x) => x && x.key === k); const v = accountView(k, f || null, rules); return f ? { ...v, demo: true } : v;
   });
   if (real) out.push(...extraAccounts(home, rules));
+  // find-site-openroom2 2026-12-02: an open LOSING trade counts against the room (../pc_feed.js openUsd + liveRoom, every NQ page's rule);
+  // the room the guard reasons from is what MFFU would see right now. roomNote says what was taken off.
+  const F = globalThis.PC_FEED;
+  if (real && F && F.liveRoom) for (const v of out) {
+    if (!v.has || v.room == null) continue;
+    const LR = F.liveRoom(v.room, F.openUsd(home, String(v.key).replace(/^x_/, '')));
+    if (LR.note) { v.room = Math.max(0, LR.room); v.roomNote = LR.note; }
+  }
   return { demo: !real, accounts: out };
 }
 // the other real accounts the PC routes (the Zlarior 25K #2 ...): board "accounts" from the PC's status post (pc_feed.js boardOver,

@@ -54,6 +54,19 @@ export function pace(eq) {
   return { per: Math.round(per * 100) / 100, days: n };
 }
 
+/** find-site-tradeby 2026-12-02: the 7-day inactivity line in words that are true TODAY. The coach's trade_by is the cautious day (the last
+ *  trade + 6); MFFU's literal last day is the day after it (engine/clock7.py "hard", the Accounts page's "last day TODAY"). Before: a
+ *  passed trade_by still read "Trade by Tue, Dec 1" on Wed, Dec 2. -> { text, warn } | null.  nice = the page's date words. */
+export function idleText(tradeBy, idleDays, nice) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(tradeBy || ''))) return null;
+  const d = new Date(tradeBy + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); const hard = d.toISOString().slice(0, 10);
+  const idle = Number.isFinite(+idleDays) && idleDays !== null ? Math.max(0, Math.round(+idleDays)) : null, left = idle === null ? null : 6 - idle;
+  if (idle !== null && idle >= 8) return { text: `PAST: ${idle} days without a trade (MFFU's last day was ${nice(hard)}). Check the account on MFFU now.`, warn: true };
+  if (idle === 7) return { text: `TODAY ${nice(hard)} is MFFU's last day: one filled trade before the close keeps the profit (7 days without a trade wipes it).`, warn: true };
+  if (left === 0) return { text: `Trade TODAY, ${nice(tradeBy)} (MFFU's last day ${nice(hard)}; 7 days without a trade wipes the profit).`, warn: true };
+  return { text: `Trade by ${nice(tradeBy)}${left !== null ? ` (${left} day${left === 1 ? '' : 's'} left` : ' ('}${left !== null ? '; ' : ''}7 days without a trade wipes the profit).`, warn: left !== null && left <= 2 };
+}
+
 export function model(lite, home, biz, coach, today) {
   const L = isObj(lite) ? lite : {}, H = isObj(home) ? home : {};
   const board = isObj(L.board) ? L.board : isObj(H.board) ? H.board : {};
@@ -81,8 +94,10 @@ export function model(lite, home, biz, coach, today) {
     if (bal === null) missing.push('the balance');
     if (!f) missing.push('its payout tracker');          // night-nq-accounts: plain words (was "the funded tracker (mf.f)")
     if (missing.length) { out.push({ ...base, verdict: 'Waiting for the PC', reason: `The PC has not sent ${missing.join(' and ')} yet: it fills in from the PC's next report.`, need: null, pace: pace(row && row.eq) }); continue; }
-    const st = { balance: bal, cycle_start_balance: num(f.cp) !== null ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: num(f.bd), cycle_days: num(f.cd),
-      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room) };
+    // find-site-payline 2026-12-02: before the first payout (pn 0) the cycle starts at the funded start, so the cycle profit follows the
+    // balance (NinjaTrader's when engine/nt_money laid it over), never the bot's book f.cp
+    const st = { balance: bal, cycle_start_balance: num(f.cp) !== null && num(f.pn) > 0 ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: num(f.bd), cycle_days: num(f.cd),
+      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room), first_at_min: !!f.fm };   // find-site-paydate: the tracker's fm (first ask at MFFU's minimum)
     const c = coach.coach(st, pk, today);
     if (!c || !c.ok) { out.push({ ...base, verdict: 'No numbers', reason: (c && c.text) || 'The coach could not read the numbers.', need: null, pace: pace(row && row.eq) }); continue; }
     // the rules, one row each, with the exact numbers
@@ -98,7 +113,9 @@ export function model(lite, home, biz, coach, today) {
       { k: 'max', label: 'Max request today', ok: c.request_today > 0, text: c.request_today > 0 ? `${usd(c.request_today)}${num(f.mr) !== null ? ` (the PC says ${usd(f.mr)})` : ''}` : '$0' },
     ];
     // the ask: the playbook's full max (docs/FUNDED_25K_PLAYBOOK.md: $1,000 on the 25K at $27,100); the bot's own ping comes earlier
-    const ask = P.pay_max, askBal = P.start + P.buffer + ask;
+    // find-site-paydate 2026-12-02 (lead + owner 11-23 "take it sooner, one payout small"): the FIRST payout is MFFU's minimum line
+    // (first_at_min: $250 at $1,350 profit on a 25K; docs/ACCOUNT_RULES.md); later ones the full max
+    const ask = c.first_at_min ? P.pay_min : P.pay_max, askBal = P.start + P.buffer + ask;
     // the SAME "to payout" every page shows (pc_feed.js payoutLines = the coach's need_more: until MFFU allows a request), then the plan's full ask
     const okBal = P.start + P.buffer + P.pay_min;
     const allowUsd = c.eligible ? 0 : Math.max(0, Math.round((c.need_more || 0) * 100) / 100);
@@ -111,7 +128,11 @@ export function model(lite, home, biz, coach, today) {
       if (pc) return { date: null, text: `not at the pace since ${nice(pc.since)}: ${usd(pc.per)} a session` };
       return { date: null, text: STUDY[pk] || 'not enough sessions yet to measure a pace' };
     };
-    const proj = c.eligible ? projFor(usdMore) : projFor(Math.max(allowUsd, 0));
+    // ONE first-payout date for every page (find-site-paydate): the PC's payout card (engine/payout_card "pyc": NinjaTrader's cash at the
+    // account's own pace) when the post carries it for ATLAS, else the pace here; the research files (payday / payfan) are labelled research
+    const pyc = String(id) === 'atlas' && isObj(L.pyc) && /^\d{4}-\d{2}-\d{2}$/.test(String(L.pyc.etap || '')) ? L.pyc : null;
+    const proj = pyc ? { date: pyc.etap, src: 'pc', text: `about ${nice(pyc.etap)} (the PC's payout card, NinjaTrader's numbers)` }
+      : { ...(c.eligible ? projFor(usdMore) : projFor(Math.max(allowUsd, 0))), src: 'pace' };
     const dd = daysMore > 0 ? `${daysMore} more traded day${daysMore === 1 ? '' : 's'}` : '';
     const needText = c.eligible ? (c.plan_ready ? `Ready to ask for ${usd(ask)}` : `MFFU allows ${usd(c.request_today)} now; ${usd(usdMore)} more for the plan's ${usd(ask)}`)
       : `${allowUsd > 0 ? usd(allowUsd) + ' more' : ''}${allowUsd > 0 && dd ? ' / ' : ''}${dd} until MFFU allows a payout`;
@@ -133,7 +154,7 @@ export function model(lite, home, biz, coach, today) {
       need: { usd: c.eligible ? usdMore : allowUsd, allow: allowUsd, plan: usdMore, days: daysMore, ask, askBal, okBal, text: needText, planText,
         frac: Math.max(0, Math.min(1, (bal - P.start) / ((c.eligible ? askBal : okBal) - P.start))) }, pace: pc, proj, balance: bal,
       ping: ping ? `The bot's phone ping comes at ${usd(ping)} above the buffer (balance ${usd(P.start + P.buffer + ping)}); card payout-ping-1000 asks whether to wait for ${usd(ask)}.` : '',
-      trade_by: c.trade_by, idle_left: c.idle_left, coach: c });
+      trade_by: c.trade_by, idle_left: c.idle_left, idle_days: c.idle_days, coach: c });
   }
   return out;
 }
@@ -158,7 +179,7 @@ export function draw(box, list) {
     const ul = el('ul', 'pr-checks'); ul.setAttribute('aria-label', "MFFU's payout rules");
     for (const k of a.checks) { const li = el('li', k.ok ? 'ok' : 'no'); li.appendChild(el('span', 'pr-ic', k.ok ? '✓' : '×')); li.appendChild(el('span', 'pr-k', k.label)); li.appendChild(el('span', 'pr-v ag-num', k.text)); ul.appendChild(li); }
     c.appendChild(ul);
-    if (a.trade_by) c.appendChild(el('p', 'pr-note' + (a.idle_left !== null && a.idle_left <= 2 ? ' warn' : ''), `Inactivity: trade by ${nice(a.trade_by)} (${a.idle_left} day${a.idle_left === 1 ? '' : 's'} left; 7 days without a trade wipes the profits).`));
+    const it = idleText(a.trade_by, a.idle_days, nice); if (it) c.appendChild(el('p', 'pr-note' + (it.warn ? ' warn' : ''), 'Inactivity: ' + it.text));   // find-site-tradeby
     if (a.ping) c.appendChild(el('p', 'pr-note', a.ping));
     const det = el('details', 'pr-steps'); det.appendChild(el('summary', '', 'How to request it on MFFU'));
     const ol = el('ol'); for (const s of a.steps) ol.appendChild(el('li', '', s)); det.appendChild(ol); c.appendChild(det);

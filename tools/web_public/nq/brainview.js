@@ -5,7 +5,7 @@
 // from import.meta.url), fluid (min 320 px), no position:fixed. Data: with opts.getState() -> { lite, home, bars } that is the ONLY source (no
 // window.NQ_HOME, no global listener, no fetch of its own; the host calls update() after each refresh). Without getState: window.NQ_HOME + 'nq-home',
 // else the PC's post itself via window.PC_FEED.fetchLatest (the host page loads ../pc_feed.js). Redraws every 60 s. textContent / createElement only.
-import { brain, STRATS } from './brainviewcore.js?v=1';
+import { brain, STRATS } from './brainviewcore.js?v=2';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };

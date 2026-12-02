@@ -1,46 +1,80 @@
 /* BIAS MACHINE card: reads bias.json, draws the gauge + reason chips + draw + honest record. Mounts into #biasCard (nq/bias.html),
-   or, on the NQ home, makes one right under #chartCard. No eval(), all text escaped. */
+   or, on the NQ home, makes one right under #chartCard. No eval, text only through textContent (find-site-biasold 2026-12-02: was
+   HTML strings; the same classes and look). A bias for a day before today (ET) says OLD, never shown as today's. */
 (function () {
   'use strict';
   var EMO = { 'Daily trend': '📈', 'Overnight direction': '🌙', 'Overnight liquidity taken': '💧' };
   var COL = { LONG: '#f1c14b', SHORT: '#ff7a93', NEUTRAL: '#9d59ee' };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var SVG = 'http://www.w3.org/2000/svg';
   function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, String(attrs[k])); return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; p.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); } return p; }
+  /** today's date in New York (YYYY-MM-DD); `at` (ms) for tests */
+  function todayET(at) {
+    try { return new Date(at != null ? at : Date.now()).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  /** whole days the bias day is behind today (0 = today or later); null when the day is not a date */
+  function behind(day, at) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
+    var a = Date.parse(todayET(at) + 'T12:00:00Z'), b = Date.parse(day + 'T12:00:00Z');
+    return Math.max(0, Math.round((a - b) / 86400000));
+  }
   function gauge(b, conf) {
     var ang = b === 'LONG' ? 90 + 0.9 * conf : b === 'SHORT' ? 90 - 0.9 * conf : 90;   /* same angle scale as the arcs: 0 = SHORT end (left), 180 = LONG end (right) */
     var r = 4, rad = (180 - ang) * Math.PI / 180, x = 110 + 78 * Math.cos(rad), y = 110 - 78 * Math.sin(rad);
+    var s = sv('svg', { 'class': 'bm-gauge', viewBox: '0 0 220 124', role: 'img', 'aria-label': 'Bias gauge: ' + b + ', confidence ' + conf + ' of 100' });
     function arc(a0, a1, col) { function p(a) { var q = (180 - a) * Math.PI / 180; return (110 + 90 * Math.cos(q)).toFixed(1) + ' ' + (110 - 90 * Math.sin(q)).toFixed(1); }
-      return '<path d="M' + p(a0) + ' A90 90 0 0 1 ' + p(a1) + '" fill="none" stroke="' + col + '" stroke-width="16" opacity="' + (col === COL[b] ? 1 : .28) + '"/>'; }
-    return '<svg class="bm-gauge" viewBox="0 0 220 124" role="img" aria-label="Bias gauge: ' + esc(b) + ', confidence ' + conf + ' of 100">' +
-      arc(0, 58, COL.SHORT) + arc(62, 118, COL.NEUTRAL) + arc(122, 180, COL.LONG) +
-      '<line x1="110" y1="110" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="110" r="' + (r + 3) + '" fill="#fff"/></svg>';
+      s.appendChild(sv('path', { d: 'M' + p(a0) + ' A90 90 0 0 1 ' + p(a1), fill: 'none', stroke: col, 'stroke-width': 16, opacity: col === COL[b] ? 1 : 0.28 })); }
+    arc(0, 58, COL.SHORT); arc(62, 118, COL.NEUTRAL); arc(122, 180, COL.LONG);
+    s.appendChild(sv('line', { x1: 110, y1: 110, x2: x.toFixed(1), y2: y.toFixed(1), stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    s.appendChild(sv('circle', { cx: 110, cy: 110, r: r + 3, fill: '#fff' }));
+    return s;
   }
-  function html(d, full) {
+  /** the card's nodes (a DocumentFragment) */
+  function build(d, full, at) {
+    var f = document.createDocumentFragment();
     var b = /^(LONG|SHORT|NEUTRAL)$/.test(d.bias) ? d.bias : 'NEUTRAL', conf = Math.max(0, Math.min(100, num(d.conf, 0)));
-    var h = '<div class="bm-top"><h2 id="biasH">🧭 BIAS MACHINE</h2><span class="bm-day">for ' + esc(d.day) + '</span></div>';
-    h += gauge(b, conf) + '<div class="bm-call"><b>' + b + '</b><span>confidence ' + conf + ' of 100</span></div>';
-    h += '<ul class="bm-chips">' + (d.reasons || []).map(function (r) {
-      var s = /^(LONG|SHORT|NEUTRAL)$/.test(r.says) ? r.says : 'NEUTRAL';
-      return '<li class="bm-chip"><i aria-hidden="true">' + (EMO[r.name] || '🔎') + '</i><div><b>' + esc(r.name) + '</b><br>' + esc(r.why || '') + '</div><em data-s="' + s + '">' + s + '</em></li>'; }).join('') + '</ul>';
+    var old = behind(d.day, at);
+    var top = el('div', 'bm-top'), h = el('h2', null, '🧭 BIAS MACHINE'); h.id = 'biasH';
+    add(f, add(top, h, el('span', 'bm-day', 'for ' + String(d.day == null ? '' : d.day))));
+    if (old) f.appendChild(el('p', 'bm-warn bm-old', 'OLD: this is the bias for ' + d.day + ' (' + old + ' day' + (old === 1 ? '' : 's') + ' ago), not today\'s. The nightly build has not made a new one yet.'));
+    f.appendChild(gauge(b, conf));
+    add(f, add(el('div', 'bm-call'), el('b', null, b), el('span', null, 'confidence ' + conf + ' of 100')));
+    var ul = el('ul', 'bm-chips');
+    (Array.isArray(d.reasons) ? d.reasons : []).forEach(function (r) {
+      var s = /^(LONG|SHORT|NEUTRAL)$/.test(r && r.says) ? r.says : 'NEUTRAL';
+      var i = el('i', null, EMO[r && r.name] || '🔎'); i.setAttribute('aria-hidden', 'true');
+      var dv = add(el('div'), el('b', null, (r && r.name) || ''), el('br'), String((r && r.why) || ''));
+      var em = el('em', null, s); em.dataset.s = s;
+      ul.appendChild(add(el('li', 'bm-chip'), i, dv, em));
+    });
+    f.appendChild(ul);
     var w = d.draw;
-    if (w && isFinite(Number(w.level))) h += '<p class="bm-draw">🎯 Nearest liquidity: <b>' + esc(w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US') + '</b>, ' + num(w.pts, 0) + ' pts ' + esc(w.side) + ' the ' + (d && d.data_through ? 'close of ' + esc(d.data_through) + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.</p>';   // day-appqa: it is not the live price
+    if (w && isFinite(Number(w.level))) add(f, add(el('p', 'bm-draw'), '🎯 Nearest liquidity: ', el('b', null, (w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US')),
+      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + d.data_through + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
     var t = d.track && d.track.last20;
-    if (t && num(t.n, 0) > 0) h += '<p class="bm-track">Last ' + num(t.days, 20) + ' days: <b>' + num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right</b> (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).</p>';
-    else h += '<p class="bm-track">Record: no calls to score yet.</p>';
-    h += '<p class="bm-warn">⚠️ Not a trade signal until research proves it.' + (d.placeholder ? ' These are placeholder rules, not researched.' : '') + '</p>';
-    h += '<p class="bm-foot">Data through ' + esc(d.data_through || '?') + ' · built ' + esc(d.made || '?') + '</p>';
-    if (!full) h += '<a class="bm-more" href="bias.html">Open the Bias Machine ›</a>';
-    return h;
+    if (t && num(t.n, 0) > 0) add(f, add(el('p', 'bm-track'), 'Last ' + num(t.days, 20) + ' days: ', el('b', null, num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right'),
+      ' (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).'));
+    else f.appendChild(el('p', 'bm-track', 'Record: no calls to score yet.'));
+    f.appendChild(el('p', 'bm-warn', '⚠️ Not a trade signal until research proves it.' + (d.placeholder ? ' These are placeholder rules, not researched.' : '')));
+    f.appendChild(el('p', 'bm-foot', 'Data through ' + (d.data_through || '?') + ' · built ' + (d.made || '?')));
+    if (!full) { var a = el('a', 'bm-more', 'Open the Bias Machine ›'); a.href = 'bias.html'; f.appendChild(a); }
+    return f;
   }
+  function say(el0, text) { el0.textContent = ''; el0.appendChild(el('p', 'bm-warn', text)); }
+  function atParam() { try { var q = new URLSearchParams(location.search).get('at'), t = q ? Date.parse(q) : NaN; return isFinite(t) ? t : null; } catch (e) { return null; } }
   function mount() {
-    var el = document.getElementById('biasCard'), full = !!el;
-    if (!el) { var c = document.getElementById('chartCard'); if (!c || !c.parentNode) return; el = document.createElement('section'); el.id = 'biasCard'; el.setAttribute('aria-labelledby', 'biasH'); el.hidden = true; c.parentNode.insertBefore(el, c.nextSibling); }
-    el.classList.add('bm'); var base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
+    var box = document.getElementById('biasCard'), full = !!box;
+    if (!box) { var c = document.getElementById('chartCard'); if (!c || !c.parentNode) return; box = document.createElement('section'); box.id = 'biasCard'; box.setAttribute('aria-labelledby', 'biasH'); box.hidden = true; c.parentNode.insertBefore(box, c.nextSibling); }
+    box.classList.add('bm'); var base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
     fetch(base + 'bias.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.bias) { if (full) { el.innerHTML = '<p class="bm-warn">The bias file is not ready yet. Not a trade signal.</p>'; } return; }
-      el.dataset.bias = d.bias; el.innerHTML = html(d, full); el.hidden = false;
-    }).catch(function () { if (full) el.innerHTML = '<p class="bm-warn">Could not load the bias. Not a trade signal.</p>'; });
+      if (!d || !d.bias) { if (full) say(box, 'The bias file is not ready yet. Not a trade signal.'); return; }
+      var at = atParam();
+      box.dataset.bias = d.bias; box.dataset.old = behind(d.day, at) ? '1' : '0';
+      box.textContent = ''; box.appendChild(build(d, full, at)); box.hidden = false;
+    }).catch(function () { if (full) say(box, 'Could not load the bias. Not a trade signal.'); });
   }
-  window.BiasCard = { html: html };
+  window.BiasCard = { build: build, behind: behind };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

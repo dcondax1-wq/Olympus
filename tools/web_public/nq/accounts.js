@@ -3,10 +3,10 @@
 // ../business/forecast.json (pass / payout chances), ./plan12.json (the 12-month range) and the PC's public status post (../pc_feed.js).
 // Funded accounts also get the payout tracker's line (payready.js model + ../business/payoutcoach.js). Text only through textContent /
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
-import * as D from './nqdesk.js?v=17';
+import * as D from './nqdesk.js?v=19';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=4';
-import { model as payModel } from './payready.js?v=4';
+import * as A from './acctcore.js?v=7';
+import { model as payModel } from './payready.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set() };
@@ -189,7 +189,7 @@ function drawCard(c) {
   const nt = c.x.nt, ntd = nt && nt.todayUsd !== null ? nt.todayUsd : null;     // day-nttruth: NinjaTrader's today $ when its row is fresh
   const n2 = el('div', 'ac-num'); n2.append(el('span', null, ntd !== null ? 'Today · NinjaTrader' : 'Today'),
     el('b', ntd !== null ? (ntd > 0 ? 'ok' : ntd < 0 ? 'bad' : 'none') : c.todayLvl, ntd !== null ? A.money(ntd, true) : c.today));
-  const n3 = el('div', 'ac-num'); n3.append(el('span', null, 'Room left'), el('b', c.roomLvl === 'bad' ? 'bad' : '', c.room));
+  const n3 = el('div', 'ac-num'); n3.append(el('span', null, 'Room left'), el('b', c.roomLvl === 'bad' ? 'bad' : '', c.room)); if (c.roomNote) { const rn = el('small', null, c.roomNote); rn.dataset.open = '1'; n3.appendChild(rn); }   // find-site-openroom
   nums.append(n1, n2, n3);
   hero.append(nums, ring(c)); box.appendChild(hero);
   const lv = c.x.live;                                             // day-healthqa: what this account is doing now (the PC's glance row)

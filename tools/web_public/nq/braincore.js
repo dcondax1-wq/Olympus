@@ -7,8 +7,8 @@
 //   brain(bot, src, nowS) -> { bot, name, what, mode, on, armed, steps[], current, regions[], thoughts[], watch[], memory, grade, plan, risk[],
 //                              accounts[], payout, health[], replay, cards{} }
 // LIT's ten stages and their words are engine/brain.py STAGES (the bot's own brain); ATLAS is three lobes (EMA, MACD, S/R) and a shared risk gate.
-import { etParts, updated, ageLevel, accounts as deskAccounts, feedAge } from './nqdesk.js?v=17';
-import { goals as goalTiles, clock } from './nqgoals.js?v=13';
+import { etParts, updated, ageLevel, accounts as deskAccounts, feedAge } from './nqdesk.js?v=19';
+import { goals as goalTiles, clock } from './nqgoals.js?v=14';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -159,7 +159,10 @@ export function plan(bot, brief, news, nowS) {
 
 /** the risk ring: MFFU's rules, live, one node each: ok | warn | bad | unknown, with the number */
 export function risk(bot, g, lite, acct, nowS) {
-  const room = num(g && g.room) ?? num(acct && acct.room), mll = num(g && g.mll) ?? num(acct && acct.mll);
+  // find-site-brainroom 2026-12-02: the account's own room first (the post's board / accounts block, which engine/nt_money lays
+  // NinjaTrader's numbers over); the glance is the bot's book and is not corrected, so it showed $1,009 while every other page said $1,232
+  const own = isObj(acct) && acct.key === (bot === 'lit' ? 'zlarior' : 'atlas') ? acct : null;
+  const room = num(own && own.room) ?? num(g && g.room) ?? num(acct && acct.room), mll = num(own && own.mll) ?? num(g && g.mll) ?? num(acct && acct.mll);
   const fr = room !== null && mll ? room / mll : null;
   const mf = arr(isObj(lite) && isObj(lite.mf) ? lite.mf.a : null).find((x) => isObj(x) && (bot === 'lit' ? ['mffu50k_eval', 'lit'] : ['atlas', 'acct_b']).includes(String(x.id))) || null;
   const accts = arr(isObj(lite) ? lite.accounts : null), ev = isObj(accts.find((a) => isObj(a) && (bot === 'lit' ? a.id === 'mffu50k_eval' : a.id === 'atlas'))) ? accts.find((a) => isObj(a) && (bot === 'lit' ? a.id === 'mffu50k_eval' : a.id === 'atlas')).eval || {} : {};
@@ -228,7 +231,7 @@ export function brain(bot, src, nowS) {
     regions: bot === 'lit' ? st.map((s) => ({ id: s.key, label: s.label, state: s.state })) : ATLAS_LOBES.map((L) => ({ id: L.id, label: L.name, state: lobeState(g, L).state, text: lobeState(g, L).text })),
     thoughts: thoughts(g, lite, bot),
     watch: watch(g, bot, last), memory: memory(bot, lite, S.file, S.edge, lite && lite.zl), grade: grade(g), plan: plan(bot, S.brief, S.news, nowS),
-    risk: risk(bot, g, lite, mine[0] || null, nowS),
+    risk: risk(bot, g, lite, mine.find((a) => a.key === (bot === 'lit' ? 'zlarior' : 'atlas')) || mine[0] || null, nowS),
     accounts: mine.map((a) => { const x = accountArmed(lite, a.key);
       return { key: a.key, name: a.name, stage: a.stage, balance: a.balance, room: a.room, dot: a.dot, ageText: a.ageText, ...(x ? { on: x.on, armed: x.armed } : {}) }; }),
     payout: pay ? { frac: pay.frac, big: pay.big, unit: pay.unit, goal: pay.goal, when: pay.when, lines: pay.lines } : null,

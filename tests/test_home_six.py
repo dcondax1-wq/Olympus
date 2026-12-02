@@ -74,7 +74,11 @@ const cards = [{ key: 'lit', kind: 'eval', today: 0, room: 1024.58, armed: true 
 const pd = { rows: { H2: { accounts: { Z50: { name: 'Zlarior 50K (eval)', first_pay_med: '2027-01-21', first_pay_usd: 1600 }, A25: { name: 'ATLAS 25K (funded)', first_pay_med: '2026-12-23', first_pay_usd: 800 } } } } };
 const on = A.lines({ N: { cards, running: true } }, null, null, '2026-11-19', pd), off = A.lines({ N: { cards, running: false } }, null, null, '2026-11-19', null);
 const ready = A.lines({ N: { cards: [{ key: 'atlas', kind: 'funded', today: 0, room: 2000, toAsk: 0 }], running: true } }, null, null, '2026-11-19', pd);
-console.log(JSON.stringify({ on, off, ready, np: A.nextPay(pd), none: A.nextPay({}) }));
+// find-site-hometile 2026-12-02: 2+ eval accounts with names: the tightest one is named (the $ is not Zlarior's)
+const named = A.lines({ N: { cards: [{ key: 'lit', name: 'Zlarior 50K', kind: 'eval', today: 0, room: 1009 }, { key: 'rapid', name: 'Rapid EOD 25K', kind: 'eval', today: 0, room: 995 },
+  { key: 'atlas', name: 'ATLAS 25K', kind: 'funded', today: 0, room: 400, toAsk: 1699 }], running: true } }, null, null, '2026-12-02', null);
+const one = A.lines({ N: { cards: [{ key: 'lit', name: 'Zlarior 50K', kind: 'eval', today: 0, room: 1009 }], running: true } }, null, null, '2026-12-02', null);
+console.log(JSON.stringify({ named: named.nq.text, one: one.nq.text, on, off, ready, np: A.nextPay(pd), none: A.nextPay({}) }));
 """
 
 
@@ -90,9 +94,11 @@ def arena_lines():
         return
     check("a. NQ tile: 'Today +$186 · $1,000 drawdown left · bot on, 2 armed' (badge LIVE = armed; unknown accounts not counted)",
           r["on"]["nq"]["text"] == "Today +$186 · $1,000 drawdown left · bot on, 2 armed", r["on"]["nq"])
+    check("a. NQ tile with 2+ evals names the tightest one ('$995 drawdown left (Rapid EOD 25K)', a funded account's room not counted); one eval: no name",
+          r["named"].startswith("Today $0 · $995 drawdown left (Rapid EOD 25K) · bot on") and r["one"].startswith("Today $0 · $1,009 drawdown left · bot on"), (r["named"], r["one"]))
     check("a. NQ tile with the bot stopped: '... · BOT OFF' in red", r["off"]["nq"]["text"].endswith(" · BOT OFF") and r["off"]["nq"]["cls"] == "down", r["off"]["nq"])
     check("a. Money tile: 'Payout: $823 of $2,100 · ~Dec 23' (the soonest first payout in business/payday.json); no plan = no date; ready = 'ask MFFU', no date",
-          r["on"]["money"]["text"] == "Payout: $823 of $2,100 · ~Dec 23" and r["off"]["money"]["text"] == "Payout: $823 of $2,100" and r["np"] == "Dec 23" and r["none"] == ""
+          r["on"]["money"]["text"] == "Payout: $823 of $2,100 · ~Dec 23 (research)" and r["off"]["money"]["text"] == "Payout: $823 of $2,100" and r["np"] == "Dec 23" and r["none"] == ""
           and r["ready"]["money"]["text"] == "Payout ready: ask MFFU", (r["on"].get("money"), r["off"].get("money"), r["ready"].get("money")))
     g = text("gate/gate.js")
     check("a. gate.js passes each bot card's armed state (badge LIVE) to the tiles", "armed: obj(board[k]).badge ? String(obj(board[k]).badge).toUpperCase() === 'LIVE' : null" in g)

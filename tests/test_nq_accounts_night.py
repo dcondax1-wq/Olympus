@@ -101,7 +101,7 @@ console.log(JSON.stringify({ at, none: A.payoutEta('nope', { name: 'X', plan: ''
           a and a["firstPay"] and a["firstPayText"] and a["note"].startswith("estimate") and o["none"] is None, a)
     ca, g = o["ca"], o["g"]
     check("a2. QA #4: the card's to-payout = the ONE goals model (+$1,699 to $2,100, ask $1,000) and the eta's $ = the model's $800, not a 2nd number",
-          ca["goal"]["text"] == "+$1,699" and g["left"] == 1699 and "$1,000 at $2,100" in ca["goal"]["sub"] and "($800 to you)" in ca["eta"]
+          ca["goal"]["text"] == "$1,699" and g["left"] == 1699 and "$1,000 at $2,100" in ca["goal"]["sub"] and "($800 to you)" in ca["eta"]
           and "MFFU allows the first $250 ask at $1,350" in ca["goal"]["note"], ca)
     check("a2. the totals strip: only accounts the PC reported count (an account without PC numbers adds nothing); none = '-'",
           o["tot"]["n"] == 2 and o["tot0"]["n"] == 0 and o["tot0"]["todayText"] == "-", (o["tot"], o["tot0"]))

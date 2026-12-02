@@ -404,7 +404,7 @@ def part_e():
         check("e. (MM_VERIFY_XLSX) LibreOffice recomputes 3 scenarios = eval_math", not probs, probs)
     try:
         from playwright.sync_api import sync_playwright
-        exe = __import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome")
+        exe = __import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome")
     except Exception:
         exe = None
     if exe is not None:

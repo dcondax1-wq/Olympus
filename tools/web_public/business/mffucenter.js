@@ -306,7 +306,9 @@
       prof == null ? 'wait' : prof >= line ? 'ok' : 'wait', prof == null ? '' : prof >= line ? 'met' : need(r2(line - prof))));
     const cd = f && num(f.cd) != null ? num(f.cd) : c ? c.cycle_days : null;
     checks.push(rule('days', R.cycle_days + ' trading days this payout cycle', cd == null ? 'wait' : cd >= R.cycle_days ? 'ok' : 'wait', cd == null ? 'needs the PC\'s tracker' : cd + ' of ' + R.cycle_days));
-    const cp = f && num(f.cp) != null ? num(f.cp) : c ? c.cycle_profit : null, bd = f && num(f.bd) != null ? num(f.bd) : c ? c.best_day : null;
+    // find-site-payline 2026-12-02: the coach's cycle profit first (counted from NinjaTrader's balance before the first payout, see
+    // mffumodel); the book's f.cp only without the coach ($401 while NinjaTrader said $883)
+    const cp = c && num(c.cycle_profit) != null ? num(c.cycle_profit) : f && num(f.cp) != null ? num(f.cp) : null, bd = f && num(f.bd) != null ? num(f.bd) : c ? c.best_day : null;
     const consOk = cp != null && cp > 0 && bd != null ? bd <= R.cons * cp + 1e-9 : null;
     checks.push(rule('cons', 'Best day at most 50% of the cycle\'s profit', consOk == null ? 'wait' : consOk ? 'ok' : 'wait',
       cp == null ? 'needs the PC\'s tracker' : cp <= 0 ? 'cycle profit ' + usd(cp) + ': nothing to measure yet' : 'best day ' + usd(bd) + ' = ' + Math.round(100 * Math.max(0, bd) / cp) + '% of ' + usd(cp)));
@@ -371,12 +373,17 @@
     } else out.push(rule('news', 'News trading', 'ok', 'Allowed on ' + R.label + (a.funded ? ' sim funded' : ' evaluations') + ' (no Tier-1 ban)'));
     // inactivity: 7 calendar days without a trade can close the account (funded: all profits lost); trade by the last day + 6
     const last = a.last_trade || null, sd = (a.stats && a.stats.sd) || (isDay(a.start_date) ? a.start_date : null);
-    const base = last || (a.any_trade ? null : sd);
+    // no trade yet: the start day is day 1, so the count runs from the day before (engine/clock7.py row: base = start - 1)
+    const base = last || (a.any_trade || !sd ? null : addDays(sd, -1));
     if (base) {
+      // find-site-idle7 2026-12-02: the same clock as the bot (engine/clock7.py, nq/clock7.js): MFFU's literal last day = base + 7 is still a
+      // trading day ("last day TODAY" on Accounts, the keep-alive's late fill); only the day after it is broken. Before: day 7 said BROKEN.
       const idle = Math.max(0, diffDays(today, base)), left = Math.max(0, R.inactivity_days - 1 - idle), by = addDays(base, R.inactivity_days - 1);
-      const st = idle >= R.inactivity_days ? 'broken' : left <= 2 ? 'close' : 'ok';
-      out.push(rule('idle', '7-day inactivity rule', st, (last ? 'Last trade ' + dayText(last, true) : 'No trade yet (started ' + dayText(base, true) + ')') + (st === 'broken' ? ': 7+ days without a trade, MFFU may close it'
-        : ': trade by ' + dayText(by, true) + (left === 0 ? ' (today is the last day)' : ' (' + left + ' day' + (left === 1 ? '' : 's') + ' left)')),
+      const hard = addDays(base, R.inactivity_days), lastDay = idle === R.inactivity_days;
+      const st = idle > R.inactivity_days ? 'broken' : left <= 2 ? 'close' : 'ok';
+      out.push(rule('idle', '7-day inactivity rule', st, (last ? 'Last trade ' + dayText(last, true) : 'No trade yet (started ' + dayText(sd, true) + ')') + (st === 'broken' ? ': 8+ days without a trade (MFFU\'s last day was ' + dayText(hard, true) + '), MFFU may close it'
+        : lastDay ? ': TODAY ' + dayText(hard, true) + ' is MFFU\'s last day: one filled trade before the close keeps it'
+        : ': trade by ' + dayText(by, true) + (left === 0 ? ' (MFFU\'s last day ' + dayText(hard, true) + ')' : ' (' + left + ' day' + (left === 1 ? '' : 's') + ' left)')),
         a.funded ? 'On a sim funded account it forfeits all the profits. Tell MFFU support before a break of more than 7 days.' : 'Tell MFFU support before a break of more than 7 days.'));
     } else out.push(rule('idle', '7-day inactivity rule', 'info', 'needs the PC\'s ledger (last trade day)'));
     return out;

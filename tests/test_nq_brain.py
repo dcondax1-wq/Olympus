@@ -76,7 +76,13 @@ const COACH = require(path.join(W, 'business', 'payoutcoach.js')), PC = require(
   const z3 = BC.brain('lit', { ...src, lite: P3 }, NOW);
   const ar = { armed: z3.armed, on: z3.on, run: z3.health[3].value, acc: z3.accounts.map((x) => [x.key, x.armed === undefined ? null : x.armed]),
     f: BC.accountArmed(P3, 'fresh25'), r: BC.accountArmed(P3, 'rapid1'), none: BC.accountArmed(PC, 'fresh25') };
-  console.log(JSON.stringify({ ar, v2, z, a, zs: { stopped: zs.stopped, states: zs.steps.map((s) => s.state) }, none: { has: none.has, steps: none.steps.length, health: none.health },
+  // find-site-brainroom 2026-12-02: NinjaTrader's numbers (engine/nt_money) on the board + accounts block, the glance still the bot's book
+  const P4 = JSON.parse(JSON.stringify(PC)); Object.assign(P4.board.lit, { room: 1231.8, src: 'nt' });
+  for (const x of P4.accounts || []) if (x.id === 'mffu50k_eval' && x.eval) Object.assign(x.eval, { room: 1231.8 });
+  const z4 = BC.brain('lit', { ...src, lite: P4, home: PC_FEED.homeOver({}, P4, NOW, COACH) }, NOW);
+  const nt = { dd: (z4.risk.find((r) => r.k === 'dd') || {}).value, acc: (z4.accounts.find((x) => x.key === 'zlarior') || {}).room,
+    glance: (P4.pc.glance.bots.find((b) => b.id === 'lit') || {}).room };
+  console.log(JSON.stringify({ nt, ar, v2, z, a, zs: { stopped: zs.stopped, states: zs.steps.map((s) => s.state) }, none: { has: none.has, steps: none.steps.length, health: none.health },
     n: [BC.stageN('5m CISD (5/10)'), BC.stageN('Sweep'), BC.stageN(''), BC.stageN('In trade (9/10)')] }));
 })().catch((e) => console.log(JSON.stringify({ err: String(e && e.stack || e) })));
 """
@@ -126,6 +132,9 @@ def test_node():
     w = z["watch"]
     check("b. what I watch: the PC's levels with distance in points and $ a micro (NY 08:30 high 142.5 pts = $285 a micro) and what a sweep would mean",
           w[0]["name"] == "NY 08:30 high" and w[0]["distText"] == "142.5 pts ($285 a micro)" and "I look for a" in w[0]["ifTouch"], w[:1])
+    nt = o["nt"]
+    check("b. NinjaTrader's room ($1,231.80 on the board + accounts block) wins over the glance's book room in the risk ring = the accounts list",
+          str(nt["dd"]).startswith("$1,232") and round(nt["acc"]) == 1232 and nt["glance"] is not None and round(nt["glance"]) != 1232, nt)
     m = a["memory"]
     check("b. memory: one row per trade (the PC's 'at' + the file, no double), newest first (+$514.18 TARGET), the streak, edge GREEN (PF over 40 sessions), last night's scorecard line",
           m["last"][0]["usd"] == 514.18 and len({(x["day"], round(abs(x["usd"] or 0))) for x in m["last"]}) == len(m["last"]) and m["streak"]["text"] == "1 win in a row"
