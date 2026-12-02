@@ -422,7 +422,9 @@ def checks(O):
     check("d. the bot silent while the PC checks in (its own poll stopped): red, in plain words",
           kinds("loop") == [("botloop", "pc")] and E["loop"][0]["level"] == "bad" and "12 min" in E["loop"][0]["text"] and "stopped polling" in E["loop"][0]["say"], E["loop"])
     check("d. the daily loss approaching: 65% amber, 85% red, an open loss counts too; the money left said",
-          kinds("dll60") == [("dll", "lit")] and E["dll60"][0]["level"] == "warn" and "$650 of its $1,000" in E["dll60"][0]["text"] and E["dll85"][0]["level"] == "bad" and kinds("dllOpen") == [("dll", "lit")], (E["dll60"], E["dll85"], E["dllOpen"]))
+          kinds("dll60") == [("dll", "lit")] and E["dll60"][0]["level"] == "warn" and "$650 of its $1,000" in E["dll60"][0]["text"] and E["dll85"][0]["level"] == "bad" and ("dll", "lit") in kinds("dllOpen")
+          # find-site-openroom2: the open loss now also counts against the room ($433 = 22% of $2,000): a room alert rides along, red
+          and all(e["level"] == "bad" and "$433 of room" in e["text"] for e in E["dllOpen"] if e["kind"] == "room"), (E["dll60"], E["dll85"], E["dllOpen"]))
     check("d. the room to the floor: under 50% amber, under 25% red (once per step)", kinds("room") == [("room", "lit")] and E["room"][0]["level"] == "warn" and E["room2"][0]["level"] == "bad", (E["room"], E["room2"]))
     check("d. the 7-day inactivity clock: nothing at day 3, amber at day 4, a line each day after, red at day 6 with the 1 MNQ step, nothing twice for the same day",
           E["q3"] == [] and kinds("q4") == [("quiet", "lit")] and E["q4"][0]["level"] == "warn" and "3 days left" in E["q4"][0]["text"] and kinds("q5") == [("quiet", "lit")] and E["q6"][0]["level"] == "bad" and "Place 1 MNQ" in E["q6"][0]["text"] and E["q4same"] == [], (E["q4"], E["q6"]))

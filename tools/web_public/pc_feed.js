@@ -459,6 +459,30 @@
   //   -> { funded, size, start, balance, profit, floor, mll, lock, earliest: { ask, at, need, ready }, goal: { ask, at, toYou, need, ready } } | null
   const MFFU = { '50K': { start: 50000, mll: 2000, lock: 100, buffer: 2100, min: 500, max: 2000, split: 0.8 },
     '25K': { start: 25000, mll: 1000, lock: 100, buffer: 1100, min: 250, max: 1000, split: 0.8 } };
+  // find-site-openroom2 2026-12-02: the $ of an account's OPEN trade from the post (a lite post, or a home.json with the post laid over it):
+  // the PC glance's position $ (bots[].pos.now_usd; else its fill x the post's price), else the board card's position x the price
+  // (MNQ $2 a point). key = the glance / board id: 'lit' (Zlarior 50K) | 'atlas' | 'b25k_2' | 'rapid' (plan keys zlarior / fresh25 / rapid1
+  // map). null when there is no open trade or no price. Read only.
+  const OPEN_KEY = { zlarior: 'lit', mffu50k_eval: 'lit', fresh25: 'b25k_2', rapid1: 'rapid', acct_b: 'atlas' };
+  function openUsd(src, key) {
+    if (!isObj(src)) return null;
+    const k = OPEN_KEY[key] || key, live = isObj(src.live) ? src.live : {}, pc = isObj(src.pc) ? src.pc : isObj(live.pc) ? live.pc : {};
+    const px = okN(+src.price) ? +src.price : okN(+live.price) ? +live.price : null;
+    const calc = (p) => { const e = +p.entry, q = +p.qty, dir = /^s/i.test(String(p.side || '')) ? -1 : 1; return px !== null && okN(e) && e > 0 && okN(q) && q > 0 ? Math.round((px - e) * dir * q * 2 * 100) / 100 : null; };
+    const g = isObj(pc.glance) && Array.isArray(pc.glance.bots) ? pc.glance.bots.find((b) => isObj(b) && b.id === k) : null;
+    if (g && isObj(g.pos)) return okN(+g.pos.now_usd) && g.pos.now_usd !== null ? +g.pos.now_usd : calc(g.pos);
+    const card = isObj(src.board) && isObj(src.board[k]) ? src.board[k] : null;
+    return card && isObj(card.position) ? calc(card.position) : null;
+  }
+  /** the room with an open LOSS taken off (MFFU's floor counts open $ intraday; a gain adds nothing): -> { room, note } (note '' = nothing
+   *  taken off). The same rule as nq/acctcore roomNow, nq/nqdesk liveRoom and the MFFU center's room_now. */
+  function liveRoom(room, open) {
+    const r = room === null || room === undefined || room === '' || !okN(+room) ? null : +room, o = open === null || open === undefined || !okN(+open) ? null : +open;
+    if (r === null || o === null || o >= 0) return { room: r, note: '' };
+    const m = (v) => '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+    return { room: Math.round((r + o) * 100) / 100, note: 'open trade -' + m(o) + ' counted · ' + m(r) + ' when flat' };
+  }
+
   function mffuView(a) {
     if (!isObj(a)) return null;
     const N = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);
@@ -542,7 +566,7 @@
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
