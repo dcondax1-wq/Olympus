@@ -2144,7 +2144,10 @@ let cardsT = 0;
 const cardsSoon = () => { clearTimeout(cardsT); cardsT = setTimeout(() => { if (active === 'home') safe(renderCards); }, 350); };   // the status cards arrive in batches: one redraw per batch
 function renderCards() {
   safe(renderGrid);
-  const list = D.listApps().filter((a) => !(a.builtin && a.live)), A = mods.apps;
+  // the project cards: the shell's own (Zenith, the Planner, Kalshi) + the owner's added links. A built-in without a live card (live: false:
+  // Four Pillars, War Room, The Brain) is a tile only; it was drawn a second time here as a link card (find-tests 2026-12-02)
+  const SHELL_CARDS = new Set(['zenith', 'planner', 'kalshi']);
+  const list = D.listApps().filter((a) => !a.builtin || (!a.live && SHELL_CARDS.has(a.id))), A = mods.apps;
   const one = (a) => {
     try { return a.id === 'zenith' ? zenithCard() : a.id === 'planner' ? plannerCard() : a.id === 'kalshi' ? kalshiCard() : linkCard(a); }
     catch (_) { return `<button class="panel card" type="button" data-app="${esc(a.id)}"><p class="ph"><span class="t">${esc(a.name)}</span></p><p class="muted">This card could not be drawn. Open ${esc(a.name)} for everything.</p></button>`; }

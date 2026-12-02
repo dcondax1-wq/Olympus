@@ -1194,7 +1194,7 @@ def _registry():
     """apps.js is the one source of truth (the list GROWS): its groups and BUILT_INS, read with node, so no count or name is typed here."""
     out = subprocess.run(["node", "--input-type=module", "-e",
                           "import { createRequire } from 'module'; const d = createRequire(process.cwd() + '/')('../olympus/doors.js');"   # the orb's four doors (2026-11-18)
-                          "import('./apps.js').then((m) => console.log(JSON.stringify({ groups: m.GROUPS.map((g) => ({ id: g.id, name: g.name })), apps: m.BUILT_INS.map((a) => ({ id: a.id, name: a.name, group: a.group, accent: a.accent || '', dist: d.DOORS.some((x) => x.ids.indexOf(a.id) >= 0) ? d.doorOf(a.id) : a.group === 'trading' ? 'zeus' : a.group === 'money' ? 'money' : 'more' })), dists: d.DOORS.map((x) => ({ id: x.id, title: x.title })) })))"],
+                          "import('./apps.js').then((m) => console.log(JSON.stringify({ groups: m.GROUPS.map((g) => ({ id: g.id, name: g.name })), apps: m.BUILT_INS.map((a) => ({ id: a.id, name: a.name, group: a.group, accent: a.accent || '', live: a.live !== false, dist: d.DOORS.some((x) => x.ids.indexOf(a.id) >= 0) ? d.doorOf(a.id) : a.group === 'trading' ? 'zeus' : a.group === 'money' ? 'money' : 'more' })), dists: d.DOORS.map((x) => ({ id: x.id, title: x.title })) })))"],
                          cwd=JV, capture_output=True, text=True, timeout=60, check=True).stdout
     reg = json.loads(out)
     sw = subprocess.run(["node", "--input-type=module", "-e", "import { createRequire } from 'module'; const d = createRequire(process.cwd() + '/')('../olympus/doors.js');"
@@ -1216,7 +1216,10 @@ NX_LABEL = {"home": "JARVIS", "zenith": "NQ BOT", "planner": "CALENDAR", "kalshi
 NAMES_ORDER = [NX_LABEL.get(i, next((a["name"] for a in _REG["apps"] if a["id"] == i), i).upper()) for i in ORDER]
 # the test site only has these folders (stubs); every other app answers 404 and shows "not on the site yet"
 ON_SITE = {"home", "zenith", "planner", "kalshi", "datacity"}
-NOT_ON_SITE = [i for i in ORDER if i not in ON_SITE]
+# an app with live: false has no jarvis.json card (apps.js: Four Pillars, War Room, The Brain since 2026-11), so the shell never asks
+# its folder and cannot mark it 'soon' / missing: only the apps it asks are expected to answer 404 here (find-tests 2026-12-02)
+NO_CARD = {a["id"] for a in _REG["apps"] if not a.get("live", True)}
+NOT_ON_SITE = [i for i in ORDER if i not in ON_SITE and i not in NO_CARD]
 # the orb is organised by the FOUR DOORS (2026-11-18; five districts before): Jarvis, then ZEUS Trading, Money, Kalshi, More (switcher.js DIST = olympus/doors.js)
 _DIDS = [d["id"] for d in _REG["dists"]]
 D_SORTED = sorted(SORTED_APPS, key=lambda a: _DIDS.index(a["dist"]))                       # stable: apps.js order inside a district
@@ -1321,7 +1324,7 @@ def run_olympus(br, url):
           scroll: [row.scrollWidth, row.clientWidth, getComputedStyle(row).overflowX], sw: document.documentElement.scrollWidth }; })()""")
     check("p. the orb is two groups: the six arenas, then More (chips Arenas, More; Data City's, More, lit), the not-yet apps dimmed, Data City NOW",
           o["heads"] == [] and [c[0] for c in o["chips"]] == SW_DC["chips"] and [c[0] for c in o["chips"] if c[1]] == [SW_DC_LIT] and all(c[2] >= 44 for c in o["chips"])
-          and sorted(o["off"]) == sorted(i for i in SW_DC["order"] if i not in ON_SITE) and o["now"] and o["now"].get("nx") == "datacity", o)
+          and sorted(o["off"]) == sorted(i for i in SW_DC["order"] if i not in ON_SITE and i not in NO_CARD) and o["now"] and o["now"].get("nx") == "datacity", o)
     check("p. the quick row: every app in group order with separators, 44 px+ buttons, one scrollable line (no page sideways scroll)",
           [x[0] for x in o["q"]] == SW_DC["order"] and o["seps"] == len(SW_DC["chips"]) - 1 and all(x[1] >= 44 for x in o["q"])
           and o["scroll"][2] == "auto" and o["sw"] <= 390, o)
