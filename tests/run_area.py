@@ -692,5 +692,6 @@ AREAS["fleet"].append("hedge_unconfirmed_close")   # find-bot 2026-12-02: an unc
 AREAS["nq"].append("find_money_passtext")   # find-money 2026-12-02: the 50K pass push points to the one-tap Start page
 AREAS["fleet"].append("rapid3")   # find-money-rapid3 2026-12-02: three Rapid EOD accounts at once (data/rapid3.json)
 AREAS["pc"].append("find_money_combofunded")   # find-money 2026-12-02: the combo switch never stops silently at the move to funded
+AREAS["fleet"].append("find_money_paylines")   # find-money 2026-12-02: ATLAS first payout line + the Rapid 30% pass line
 if __name__ == "__main__":
     sys.exit(main())
