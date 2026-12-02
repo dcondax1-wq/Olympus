@@ -34,10 +34,16 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+# the page's clock is frozen here (find-tests 2026-12-02): the fixture's trades are 2026-11-13..17, so with the real clock "how much did I
+# make this month" had no trade to add up from December on, and a date shift breaks "did zeus trade today" on the 1st. 2026-11-19
+# 12:00 ET = two days after the newest trade (11-17), inside the same month, a Thursday (market open).
+NOW = 1795107600
+
+
 def fixture(age_s):
-    """the PC's status post (tests/fixtures/jarvis_zeus_lite.json), its report time `age_s` ago; ATLAS funded at +$401 (NinjaTrader 25,401)"""
+    """the PC's status post (tests/fixtures/jarvis_zeus_lite.json), its report time `age_s` before NOW; ATLAS funded at +$401 (NinjaTrader 25,401)"""
     d = json.load(open(os.path.join(ROOT, "tests", "fixtures", "jarvis_zeus_lite.json"), encoding="utf-8"))
-    t = int(time.time()) - age_s
+    t = NOW - age_s
     d["t"] = t
     for k in ("pc", "pc_verdict"):
         if isinstance(d.get(k), dict):
@@ -159,6 +165,7 @@ def run(age_s, label, br, base):
                         " localStorage.setItem('jarvis.seen', JSON.stringify('j9')); localStorage.setItem('jarvis.intro', 'off'); localStorage.setItem('jarvis.speak', 'off');"
                         " localStorage.setItem('jarvis.alerts.v1', JSON.stringify({ speak: false, brief: false })); localStorage.setItem('jfx', 'off');"
                         " sessionStorage.setItem('jarvis.booted', '1'); } catch (e) {}")
+    ctx.clock.install(time=NOW)                    # the page's Date / timers start at NOW and run on from there
     p = ctx.new_page()
     errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
