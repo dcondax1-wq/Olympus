@@ -336,6 +336,24 @@ def sizing_cfg(base: dict | None, spec: dict) -> dict:
     return c
 
 
+PASS_PAD = 10.0                 # $ above the consistency pass line (rounding, the last trade's commission)
+
+
+def pass_target(rules: dict, days: dict | None) -> float:
+    """MFFU's real pass line of an eval with a best-day rule (Rapid EOD: the best day <= 30% of the profit): the target, or
+    best day / 30% (+ PASS_PAD) when that is higher. days = P&L per trading day (today's included; "0000-00-00" = the P&L before
+    the bot, not a day). No best-day rule = the target. find-money 2026-12-02: the sizers stopped at $1,500 even when MFFU said
+    "not passed" (a $600 best day needs $2,000), so a Rapid eval sat idle there for good. (MFFU's 4 minimum days follow from
+    it: 3 days can never have the best day <= 30%.)"""
+    tgt = float(rules["target"])
+    bd = _num(rules.get("best_day"))
+    if not bd or bd <= 0:
+        return tgt
+    best = max([float(v) for k, v in (days or {}).items() if str(k) != "0000-00-00"] + [0.0])
+    line = best / float(bd)
+    return round(line + PASS_PAD, 2) if line > tgt else tgt
+
+
 # ---------------------------------------------------------------------------------------------------------------- state
 def _plan(rules: dict, funded: bool = False) -> dict:
     trail = (rules.get("funded_trail") or rules.get("trail")) if funded else rules.get("trail")
@@ -877,6 +895,16 @@ class Account:
         lsz = sizing_cfg(self.router.base_sizing(), self.spec)
         mode = self.mode
         R = self.rules
+        pt = None
+        if mode in EVAL_MODES and _num(R.get("best_day")):
+            try:                                     # find-money 2026-12-02: the best-day rule's pass line, not only the target
+                pt = pass_target(R, self.eval_days())
+            except Exception:
+                pt = None
+            if pt is not None and pt > float(R["target"]) + 1e-9:
+                lsz["two_week"]["acct"]["target"] = pt
+            else:
+                pt = None
         try:
             st = self.state(today)
             if st is None and mode in EVAL_MODES + ("funded", "auto"):
@@ -899,6 +927,9 @@ class Account:
             r = {"qty": min(int(ent["qty"]), int(R["max_micros"])), "reasons": [f"sizing failed: {e.__class__.__name__}"]}
         q = int(r.get("qty") or 0)
         reasons = list(r.get("reasons") or [])
+        if pt is not None:
+            reasons.insert(0, f"best-day rule: pass line ${pt:,.0f} (not ${float(R['target']):,.0f}) until the best day is <= "
+                              f"{float(R['best_day']) * 100:.0f}% of the profit")
         bd = _num(R.get("best_day"))
         if q > 0 and bd and mode in EVAL_MODES:
             tgt = _num(ent.get("tgt_pts"))
