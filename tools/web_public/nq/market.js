@@ -1,4 +1,4 @@
-// MARKET BRAIN page (brain-page 2026-12-02): renders window.MarketCore.view(index, hubs). textContent only; GETs of nq/hubs/*.json only.
+// MARKET BRAIN page (brain-page 2026-12-02; brain-live: + the grade card): renders window.MarketCore.view(index, hubs). textContent only; GETs of nq/hubs/*.json only.
 (function () {
   'use strict';
   var M = window.MarketCore;
@@ -105,5 +105,26 @@
       });
     }).catch(function () { render(M.view(null, {}, {})); });
   }
+  // brain-live 2026-12-02: the end-of-day grade card (hubs/today_grade.json from tools/hubs/grade_all.py), MarketCore.grade()
+  function renderGrade(j) {
+    var G = M.grade(j, {}), say = $('gradeSay'), list = $('gradeList'); if (!say || !list) return;
+    say.textContent = G.text + (G.ok && G.stale ? ' (old: no newer grade yet)' : '');
+    say.className = 'gsay ' + (G.ok ? G.tone : 'none');
+    clear(list);
+    G.rows.forEach(function (r) {
+      var d = el('details', 'grow'); d.setAttribute('data-hub', r.id);
+      var s = el('summary'); s.appendChild(el('b', null, r.title)); s.appendChild(el('span', 'gnum', r.calls ? r.right + ' of ' + r.calls : 'not counted')); d.appendChild(s);
+      if (r.note) d.appendChild(el('p', 'gn', r.note));
+      r.items.forEach(function (x) {
+        var p = el('p', 'gi ' + (x.hit ? 'hit' : 'miss'));
+        p.appendChild(el('span', 'gm', x.hit ? '✓' : '✗'));
+        p.appendChild(el('span', null, x.name + ': called ' + x.call + ', got ' + x.got));
+        d.appendChild(p);
+      });
+      list.appendChild(d);
+    });
+    $('gradeNote').textContent = G.ok ? (G.note || '') : '';
+  }
   load();
+  getJson('today_grade').then(renderGrade);
 })();

@@ -1,0 +1,37 @@
+/* BRAIN NOW strip (brain-live 2026-12-02): OLYMPUS NIGHT. Black, card #16131e, violet #3e255e / #4d2e76 + #9d59ee glow, gold #f1c14b, mint #77db89.
+   Scoped to .bn (the #brainNow section) so it sits on the NQ home and on market.html alike. */
+.bn{position:relative;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(170deg,#1c1727,#16131e);border:1px solid #4d2e76;
+  box-shadow:0 0 0 1px rgba(157,89,238,.12),0 10px 24px rgba(0,0,0,.55),0 0 22px rgba(157,89,238,.25);color:#f2eefb;min-width:0;overflow:hidden;font-size:15px;line-height:1.45}
+.bn[hidden]{display:none}
+.bn *{box-sizing:border-box}
+.bn-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.bn-h h2{margin:0;font-size:15px;color:#f1c14b;text-transform:uppercase;letter-spacing:.5px}
+.bn-ph{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid #4d2e76;color:#a79fba;white-space:nowrap}
+.bn-ph.rth{color:#77db89;border-color:#77db89;box-shadow:0 0 10px rgba(119,219,137,.3)}
+.bn-feed{margin:0 0 8px;font-size:13px;color:#a79fba;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bn-feed.ok{color:#77db89}
+.bn-feed.stale{color:#f1c14b}
+.bn-feed.none{color:#ff6b81}
+.bn-l{margin:6px 0;overflow-wrap:anywhere}
+.bn-l>b{color:#f1c14b;margin-right:2px}
+.bn-src{margin:4px 0 0;font-size:12px;color:#6f6884;overflow-wrap:anywhere}
+.bn-bar{position:relative;height:12px;border-radius:99px;background:#100c17;border:1px solid #3e255e;overflow:hidden;margin:6px 0 2px}
+.bn-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9d59ee,#f1c14b);border-radius:99px;box-shadow:0 0 12px rgba(157,89,238,.6);transition:width .6s ease}
+.bn-fill.full{background:linear-gradient(90deg,#f1c14b,#ff6b81)}
+.bn-q{position:absolute;top:-2px;bottom:-2px;width:2px;background:#f2eefb;opacity:.55}
+.bn-tl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:900px){.bn-tl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bn-t{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "s s";gap:0 6px;padding:6px 8px;font-size:14px;border-radius:12px;background:#100c17;border:1px solid #3e255e;min-height:44px;min-width:0}
+.bn-tn{grid-area:n;font-weight:700;overflow-wrap:anywhere}
+.bn-tp{grid-area:p;color:#f1c14b;font-weight:800;font-variant-numeric:tabular-nums}
+.bn-ts{grid-area:s;font-size:12px;color:#a79fba}
+.bn-t.hit{border-color:#77db89;box-shadow:0 0 10px rgba(119,219,137,.22)}
+.bn-t.hit .bn-ts{color:#77db89}
+.bn-t.miss .bn-ts{color:#ff6b81}
+.bn-t.wrong{border-color:rgba(255,107,129,.6)}
+.bn-t.before,.bn-t.nolevel,.bn-t.unseen{opacity:.65}
+.bn-gap.filled>span{color:#77db89}
+.bn-dir>span{color:#a79fba}
+.bn-go{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 16px;border-radius:12px;border:1px solid #4d2e76;color:#f1c14b;text-decoration:none;font-weight:800;background:#140f1d;box-shadow:0 0 12px rgba(157,89,238,.3)}
+.bn-paper{margin:8px 0 0;font-size:12px;color:#6f6884}
+@media (prefers-reduced-motion:reduce){.bn-fill{transition:none}}

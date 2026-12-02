@@ -97,3 +97,16 @@ h3{margin:0;font-size:16px}
 .links a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
+
+/* brain-live 2026-12-02: Brain now spans the page; the end-of-day grade card */
+@media (min-width:980px){.bn{grid-column:1/-1}}
+.gsay{margin:0 0 10px;font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.gsay.good{color:#77db89}.gsay.meh{color:#f1c14b}.gsay.bad{color:#ff6b81}.gsay.none{color:#a79fba;font-weight:600;font-size:15px}
+.glist{display:grid;gap:8px}
+.grow{border:1px solid #3e255e;border-radius:12px;background:#100c17;min-width:0}
+.grow summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none}
+.grow summary::-webkit-details-marker{display:none}
+.gnum{color:#f1c14b;font-weight:800;font-variant-numeric:tabular-nums}
+.gn{margin:0 12px 8px;color:#a79fba;font-size:13px}
+.gi{display:flex;gap:8px;margin:0 12px 8px;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.gi .gm{font-weight:900}.gi.hit .gm{color:#77db89}.gi.miss .gm{color:#ff6b81}
