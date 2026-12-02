@@ -686,5 +686,6 @@ AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (
 AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere
 
 
+AREAS["pc"].append("nt_flatten_pending_fill")   # find-bot 2026-12-02: a flatten while the entry fill is unreported never leaves a naked position
 if __name__ == "__main__":
     sys.exit(main())

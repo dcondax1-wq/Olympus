@@ -2155,10 +2155,17 @@ class NinjaTraderAdapter:
             return
         snap = {}
         live = False
+        # find-bot 2026-12-02: the entry's / an add's snapshot is what the BOT accounted for (its filled count), never
+        # NinjaTrader's count now. A pending MARKET entry whose fill lands while the flatten's CANCEL is in flight read
+        # FILLED here: copied as "known", the leg was not watched = a naked position nobody closed.
+        known = {lg["entry_id"]: int(lg.get("filled") or 0)}
+        for a in lg.get("adds") or []:
+            known[a["id"]] = int(a.get("filled") or 0)
         for oid in self._watch_ids(lg):
             st = self.read_order(oid)
-            snap[oid] = int(st["filled"]) if st else 0
-            live = live or bool(st and st["state"] in LIVE_STATES | {PARTFILLED})
+            got = int(st["filled"]) if st else 0
+            snap[oid] = min(got, known[oid]) if oid in known else got
+            live = live or bool(st and st["state"] in LIVE_STATES | {PARTFILLED}) or got > snap[oid]
         unresolved = any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or [])
         if live or unresolved:
             lg["watch"] = {"since": self.clock(), "why": why, "filled": snap, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0}
