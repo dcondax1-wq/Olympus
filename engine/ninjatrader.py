@@ -1374,7 +1374,26 @@ class NinjaTraderAdapter:
         except OSError:
             return False                 # gone already (NinjaTrader took it at the last moment) or locked (taking it now)
 
+    def _note_target_req(self, lines):
+        """find-leak-handmove3 (red team): every bot CHANGE of a target's limit (today only the scale-in Sim proof, _add_proof) is
+        the bot's own target: kept on the leg as target_req, so _tick_leg never reads its fill as 'moved by hand'. Set BEFORE the
+        file is written (NinjaTrader may apply it even when the pick-up check fails). Never raises."""
+        try:
+            for ln in lines or []:
+                f = str(ln).split(";")
+                if len(f) < 11 or f[0] != "CHANGE":
+                    continue
+                px = float(f[6]) if f[6] not in ("", None) else 0.0
+                if px <= 0:
+                    continue
+                for lg in list(self.legs) + list(self.history)[-10:]:
+                    if lg.get("target_id") == f[10]:
+                        lg["target_req"] = px
+        except (TypeError, ValueError, AttributeError):
+            pass
+
     def _send_lines(self, lines: list, label: str) -> dict:
+        self._note_target_req(lines)
         w = self._write_oif(lines, label)
         if not w["ok"]:
             return w
@@ -1878,6 +1897,8 @@ class NinjaTraderAdapter:
             # save): never send the same ids twice; the regular tick manages it (and resizes it to the filled quantity)
             lg["status"] = "protected"     # bracket_qty stays as saved (0 = unknown): the tick resizes both legs to the fill
             lg.setdefault("bracket_at", self.clock())
+            if lg.get("target_rr"):        # find-leak-handmove3: an E5 target recomputed here may not be the price NinjaTrader holds
+                lg["target_px_unsure"] = True   # (partial fills before the crash): never read its fill as 'moved by hand' 
             self._log("system", f"NinjaTrader: the stop/target of {lg['instrument']} were already at NinjaTrader: not sent again")
             self._save()
             return {"ok": True, "stop": lg["stop"], "target": lg["target"], "note": "bracket already placed"}
@@ -2730,7 +2751,11 @@ class NinjaTraderAdapter:
                 pass
             try:                                       # find-leak-handmove2: a TARGET (a limit: fills at its price or better) filled
                 #                                        clearly SHORT of the bot's target = pulled in by hand; booked at once, like a moved stop
-                if name == "TARGET" and x.get("avg") is not None and (float(lg["target"]) - float(x["avg"])) * lg["dir"] > STOP_MOVED_PTS:
+                tref = float(lg["target"])
+                if lg.get("target_req") is not None:   # the bot's own last requested target counts as the bot's (the nearer of the two)
+                    tref = min(tref * lg["dir"], float(lg["target_req"]) * lg["dir"]) * lg["dir"]
+                if name == "TARGET" and not lg.get("target_px_unsure") and x.get("avg") is not None \
+                        and (tref - float(x["avg"])) * lg["dir"] > STOP_MOVED_PTS:
                     lg["target_moved"] = True
                     self._note_problem(f"target filled at {fmt_px(x['avg'])}, not at the bot's target {fmt_px(lg['target'])}: moved by hand")
             except (TypeError, ValueError, KeyError):

@@ -59,6 +59,35 @@ def adapter_part(tmp):
           and not hb.get("target_moved") and adb.order_problem is None, hb)
 
 
+def bot_change_part(tmp):
+    """red team (lead, 2026-12-02): the bot's OWN target CHANGE (the scale-in Sim proof engine/ninjatrader._add_proof puts the target
+    20 pts under the market) must never read as 'moved by hand'."""
+    from engine import ninjatrader as NT
+    now = [ET0 + 5]
+    ad, fake = SM.adapter(tempfile.mkdtemp(dir=tmp), now)
+    ad.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": STOP, "target": TARGET, "entry": ENTRY, "entry_t": ET0})
+    lg = ad.legs[0] if ad.legs else {}
+    fake.fill_on_change = True
+    ad._send_lines([NT.change_line(lg["target_id"], limit=ENTRY - 20.0)], "SIM PROOF: TARGET UNDER THE MARKET")
+    fake.move(ENTRY - 19.0)
+    SM.tick(ad, fake, now)
+    h = ad.history[-1] if ad.history else {}
+    check("bot's own target CHANGE (scale-in proof) filled -> NOT target_moved, no 'moved by hand' problem",
+          h.get("closed") == "target filled" and not h.get("target_moved")
+          and "moved by hand" not in str((ad.order_problem or {}).get("text")), (h.get("target_moved"), h.get("target_req"), ad.order_problem))
+    check("... the bot's requested target rides on the leg (target_req)", h.get("target_req") == ENTRY - 20.0, h.get("target_req"))
+
+
+def restore_part(tmp):
+    """red team LOW: an E5 (target_rr) bracket found already at NinjaTrader after a crash may carry a recomputed target that is not
+    the price NinjaTrader holds: its target fill is never 'moved by hand'."""
+    src = open(os.path.join(ROOT, "engine", "ninjatrader.py"), encoding="utf-8").read()
+    i = src.index("were already at NinjaTrader: not sent again")
+    j = src.rindex("def _protect", 0, i)
+    check("restore: the 'bracket already placed' path marks an E5 leg target_px_unsure", 'lg["target_px_unsure"] = True' in src[j:i])
+    check("restore: _tick_leg skips target_moved for a target_px_unsure leg", 'not lg.get("target_px_unsure")' in src)
+
+
 def leg(exit_px, closed_at, moved=True):
     return {"entry_t": ET0, "dir": 1, "filled": 2, "fill_px": ENTRY, "instrument": "MNQ 12-26", "stop": STOP, "target": TARGET,
             "closed": "target filled", "closed_at": closed_at, "exit_fill_px": exit_px, "exit_kind": "TARGET",
@@ -96,6 +125,8 @@ def main():
     tmp = tempfile.mkdtemp()
     try:
         adapter_part(tmp)
+        bot_change_part(tmp)
+        restore_part(tmp)
         lane_part(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
