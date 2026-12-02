@@ -188,7 +188,24 @@ def pc_report_case():
         txt = json.dumps([core, exts])
         check("e. pr rides an ext post, not the core", "pr" not in core and any("pr" in e.get("x", {}) for e in exts), [list(e.get("x", {})) for e in exts])
         check("e. never a broker name in the posts", A50 not in txt and AF not in txt)
-        check("e. 'pr' is in EXT_ORDER before the Brain glance and has cuts", P.EXT_ORDER.index("pr") < P.EXT_ORDER.index("glance") and len(P._cuts("pr")) == 2)
+        check("e. 'pr' takes the leftover room only (first of EXT_LAST, not in EXT_ORDER) and has 3 cuts",
+              "pr" not in P.EXT_ORDER and P.EXT_LAST[0] == "pr" and len(P._cuts("pr")) == 3)
+    # red-team wave-mffurules-rt: on a FULL ext (the real 11-30 posts: both parts ~3.8 KB) "pr" placed before "glance" pushed
+    # the payout autopilot (ap), the OF paper bot (ofp), kalshi_live, abl and sg out. Now it never costs a block a card reads.
+    fill = {k: {"f": "x" * n} for k, n in (("rc", 160), ("ck", 590), ("fl", 150), ("brd", 630), ("life", 350), ("mf", 720), ("k7", 660),
+                                           ("fq", 300), ("board_trades", 560), ("at", 560), ("glance", 1000), ("kalshi_rewards", 180),
+                                           ("kalshi_k1", 110), ("kalshi_live", 480), ("ap", 170), ("ofp", 260))}
+    pr_full = {"v": 1, "a": [PR.row(f"Zlarior 50K #{i}", False, "builder50k", {"start_balance": 50000.0, "balance": 52079.0, "room": 2000.0,
+                                                                             "today": 0.0}, None, {"left": 6}, src="nt") for i in range(2, 5)]}
+    base = {"t": NOW, "v": 1, "kind": "le-live", **json.loads(json.dumps(fill))}
+    _c0, e0 = P.split(json.loads(json.dumps(base)))
+    _c1, e1 = P.split({**json.loads(json.dumps(base)), "pr": pr_full})
+    got0 = {k for e in e0 for k in e.get("x", {})}
+    got1 = {k for e in e1 for k in e.get("x", {})}
+    check("e. a full ext: adding pr cuts no block that rode without it", got0 - {"pr"} <= got1, sorted(got0 - got1))
+    small = {"v": 1, "a": [dict(r) for r in pr_full["a"]]}
+    PR.cut(small, 3)
+    check("e. cut 3 keeps only name / level / a 90-char line", all(set(r) <= {"nm", "lv", "ln", "s"} and len(r["ln"]) <= 90 for r in small["a"]), small)
 
 
 def guard_case():

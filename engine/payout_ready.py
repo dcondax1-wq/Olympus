@@ -286,7 +286,8 @@ def _name(aid, name, plan, funded) -> str:
 
 
 def cut(pr: dict | None, level: int) -> None:
-    """Make the block smaller for the ext post: 1 = drop the numbers (the plain lines stay), 2 = shorter lines."""
+    """Make the block smaller for the ext post: 1 = drop the numbers (the plain lines stay), 2 = shorter lines, 3 = name + level +
+    a 90-character line only (the leftover room after every other block)."""
     for r in _d(pr).get("a") or []:
         if not isinstance(r, dict):
             continue
@@ -294,6 +295,11 @@ def cut(pr: dict | None, level: int) -> None:
             r.pop(k, None)
         if level >= 2 and isinstance(r.get("ln"), str):
             r["ln"] = r["ln"][:140]
+        if level >= 3:
+            for k in [k for k in r if k not in ("nm", "lv", "ln", "s")]:
+                r.pop(k, None)
+            if isinstance(r.get("ln"), str):
+                r["ln"] = r["ln"][:90]
 
 
 def text(pr: dict | None) -> str:
