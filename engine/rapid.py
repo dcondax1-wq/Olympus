@@ -653,7 +653,14 @@ class RapidAtlas(AB.AccountB):
         room = _num(state.get("room"), 0.0)
         if room <= 0:
             return {"qty": 0, "reasons": [f"room ${room:,.0f} to the floor: no trade"], "lock": "failed"}
-        if not self.funded() and float(state.get("profit") or 0.0) + float(state.get("cum") or 0.0) >= float(R["target"]):
+        tline = float(R["target"])
+        if not self.funded():
+            try:                     # find-money 2026-12-02: MFFU's 30% best-day pass line (multi_account.pass_target), not only $1,500
+                from . import multi_account as _MA
+                tline = _MA.pass_target({**R, "best_day": BEST_DAY}, self.days(AB.trading_day(self.clock())))
+            except Exception:
+                tline = float(R["target"])
+        if not self.funded() and float(state.get("profit") or 0.0) + float(state.get("cum") or 0.0) >= tline:
             return {"qty": 0, "reasons": ["eval target reached: no new trade"], "lock": "passed"}
         cap = float(self.P["atlas_usd"])
         q, usd, loss1 = stack_qty(risk, room, float(state.get("cum") or 0.0), int(R["max_micros"]), float(R["dll"]), cap,
