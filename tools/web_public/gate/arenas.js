@@ -43,14 +43,14 @@
     var out = {}, N = S && S.N, X = (S && S.extra) || {};
     var cards = (N && N.cards) || [];
     if (cards.length) {
-      var day = 0, has = false, room = null;
+      var day = 0, has = false, room = null, roomName = '', evals = 0;
       cards.forEach(function (c) {
         var t = num(c.today); if (t != null) { day += t; has = true; }
-        var r = num(c.room); if (r != null && c.kind !== 'funded' && (room == null || r < room)) room = r;
+        var r = num(c.room); if (r != null && c.kind !== 'funded') { evals++; if (room == null || r < room) { room = r; roomName = String(c.name || ''); } }
       });
       var armed = cards.filter(function (c) { return c.armed === true; }).length;
       var bot = N.running === false ? ' · BOT OFF' : N.running === true ? ' · bot on' + (armed ? ', ' + armed + ' armed' : '') : '';
-      out.nq = { text: (has ? 'Today ' + moneyS(day) : 'Today -') + (room != null ? ' · ' + money(room) + ' drawdown left' : '') + bot,
+      out.nq = { text: (has ? 'Today ' + moneyS(day) : 'Today -') + (room != null ? ' · ' + money(room) + ' drawdown left' + (evals > 1 && roomName ? ' (' + roomName.slice(0, 24) + ')' : '') : '') + bot,
                  cls: N.running === false ? 'down' : has ? (day > 0.5 ? 'up' : day < -0.5 ? 'down' : '') : '' };
       var f = cards.filter(function (c) { return c.kind === 'funded'; })[0];
       if (f) {
