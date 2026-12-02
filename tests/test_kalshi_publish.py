@@ -764,11 +764,15 @@ def part_n():
     names = sorted(n for n in os.listdir(pub) if os.path.isfile(os.path.join(pub, n)))
     texts = {n: open(os.path.join(pub, n), encoding="utf-8").read() for n in names}
     leaks = []
+    # the owner's name comes from the git author canaries (h8-privacy 2026-12-02: never a literal name in a public test)
+    from tools import site_privacy as _SP
+    owner = [v.lower() for lb, v in _SP.canaries() if "git author name" in lb and " " in v.strip()]   # a full name, not a bot handle
     for n, t in texts.items():
         for pat in (r"trycloudflare\.com/[A-Za-z0-9]", r"-----BEGIN [A-Z ]*PRIVATE KEY-----\s*\n[A-Za-z0-9+/]{20,}",
-                    r"Demetri", r"scratch-workspaces\\[0-9a-f]{8}-"):
+                    r"scratch-workspaces\\[0-9a-f]{8}-"):
             if _re.search(pat, t):
                 leaks.append((n, pat))
+        leaks += [(n, "a git author name") for v in owner if v in t.lower()]
         ips = set(_re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", t)) - {"127.0.0.1", "0.0.0.0"}
         if ips:
             leaks.append((n, sorted(ips)))

@@ -299,7 +299,7 @@ def run_browser():
     live = {"mode": "ok"}
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
 
             def page(reduced=False, quality="low", vw=(390, 844)):

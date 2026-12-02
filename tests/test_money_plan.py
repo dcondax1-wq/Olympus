@@ -216,7 +216,7 @@ def part_f():
     n_open = sum(1 for it in json.loads(rd(BIZ, "decisions.json"))["items"] if it.get("status", "open") == "open")
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
             ctx = br.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
 

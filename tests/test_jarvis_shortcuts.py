@@ -1,7 +1,7 @@
 """Siri + Shortcuts pack (tools/web_public/jarvis/shortcuts.html + shortcuts.js, team JARVIS 2026-11-20, owner: "Olympus should work like a real
 app from the home screen") and Jarvis's one-time "Add to Home Screen" hint. Chromium at 390 x 844 on a local copy of the site:
   a. the files: a classic script, text through textContent only, no account ids anywhere on the page
-  b. the page: six shortcuts with their Siri phrase, steps and Copy buttons (44 px+); the links are this site's own (nq/, kalshi/,
+  b. the page: seven shortcuts with their Siri phrase, steps and Copy buttons (44 px+); the links are this site's own (nq/, kalshi/,
      agency/, agency/expert/, jarvis/?ask=...) and the status link is built from status_feed.json (ntfy .../json?poll=1&since=latest);
      no sideways scroll; no page errors; without status_feed.json the spoken ones point to their Jarvis version
   c. Jarvis on an iPhone in Safari: the "Make it an app" hint once (Siri shortcuts button); not again after it was seen; never on a
@@ -61,12 +61,12 @@ def main():
             p.goto(base + "jarvis/shortcuts.html", wait_until="load")
             p.wait_for_function("window.SHORTCUTS && window.SHORTCUTS.ready", timeout=15000)
             heads = p.locator(".sc-card h2").all_inner_texts()
-            want = ['"Hey Siri, How are my accounts"', '"Hey Siri, Is a bot in a trade"', '"Hey Siri, Open NQ"', '"Hey Siri, Open Kalshi"', '"Hey Siri, Ask Jarvis"', '"Hey Siri, Websites next step"']
-            check("b. six shortcuts with their Siri phrase", heads == want, heads)
+            want = ['"Hey Siri, How are my accounts"', '"Hey Siri, Is a bot in a trade"', '"Hey Siri, How did we do today"', '"Hey Siri, Open NQ"', '"Hey Siri, Open Kalshi"', '"Hey Siri, Ask Jarvis"', '"Hey Siri, Websites next step"']
+            check("b. seven shortcuts with their Siri phrase (h7-voice: + How did we do today)", heads == want, heads)
             urls = p.locator(".sc-copy code").all_inner_texts()
             feed = f"https://ntfy.sh/{topic}/json?poll=1&since=latest"
             check("b. the status link comes from status_feed.json (the PC's latest public post)", urls.count(feed) == 2, urls[:3])
-            need = [base + "nq/", base + "kalshi/", base + "agency/", base + "agency/expert/", base + "jarvis/?ask=", base + "jarvis/?ask=How%20are%20my%20accounts%3F", base + "jarvis/?ask=Is%20a%20bot%20in%20a%20trade%3F"]
+            need = [base + "nq/", base + "kalshi/", base + "agency/", base + "agency/expert/", base + "jarvis/?ask=", base + "jarvis/?ask=How%20are%20my%20accounts%3F", base + "jarvis/?ask=Is%20a%20bot%20in%20a%20trade%3F", base + "jarvis/?ask=How%20did%20we%20do%20today%3F"]
             check("b. every page link is this site's own (NQ, Kalshi, Agency, Website expert, Jarvis ask)", all(u in urls for u in need), [u for u in need if u not in urls])
             steps = p.locator(".sc-steps li").count()
             check("b. each shortcut has numbered steps starting in the Shortcuts app", steps >= 18 and p.locator(".sc-steps li").first.inner_text().startswith("Open the Shortcuts app"), steps)

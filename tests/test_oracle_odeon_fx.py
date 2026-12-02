@@ -92,7 +92,7 @@ def run_browser(pj, tj):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}/"
     with sync_playwright() as pw:
-        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
         br = pw.chromium.launch(**({"executable_path": exe} if exe else {}),
                                 args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         only = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")), "")

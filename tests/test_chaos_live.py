@@ -36,7 +36,7 @@ os.environ.setdefault("LE_SELFTEST_CHILD", "1")       # alert_bus: never a real 
 
 ET = ZoneInfo("America/New_York")
 RESULTS = []
-REAL = "MFFUEVRPD25K0004321"
+REAL = "MFFUEVRPD25K0000004321"
 
 
 def check(name, ok, detail=""):

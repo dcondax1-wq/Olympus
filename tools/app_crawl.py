@@ -426,7 +426,7 @@ def main(argv=None):
     rows = []
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")          # the live site goes through the session's egress proxy (TLS stays on)
             kw = {"proxy": {"server": proxy}} if proxy and base.startswith("https://") else {}
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **kw)

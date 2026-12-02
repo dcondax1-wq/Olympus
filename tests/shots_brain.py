@@ -26,7 +26,7 @@ def _launch(p):
     except Exception:
         import glob
         root = os.environ.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
-        for exe in sorted(glob.glob(os.path.join(root, "chromium-*", "chrome-linux", "chrome")), reverse=True):
+        for exe in sorted(glob.glob(os.path.join(root, "chromium-*", "chrome-linux*", "chrome")), reverse=True):
             return p.chromium.launch(executable_path=exe)
         raise
 

@@ -67,6 +67,7 @@ AREAS["agency"].append("web_expert")       # team web-expert 2026-11-20: agency/
 AREAS["jarvis"].append("jarvis_shortcuts")  # team JARVIS 2026-11-20: the Siri / Shortcuts page + the "Add to Home Screen" hint
 AREAS["jarvis"].append("jarvis_fx")  # owner 2026-11-20 "3D, effects, no gold": jfx.css / jfx.js, the switcher without gold
 AREAS["jarvis"].append("jarvis_money_answers")  # lead QA 2026-11-21: the 60 money questions, live + PC-silent
+AREAS["jarvis"].append("jarvis_daytruth")       # h7-voice 2026-12-02: "how did we do today" = NinjaTrader's numbers (bots.js ntDay + Siri shortcut)
 AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared prop-trader cards in the main apps (olympus/pulse.js), CLS 0, light + dark
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
@@ -98,12 +99,17 @@ AREAS["agency"].append("site_quality")    # day-a11y 2026-11-22: the 150 concept
 AREAS["trading"].append("panelfx")      # day-a11y 2026-11-20: the effects layer on Trading / Business / Planner (trading/panelfx.js)   # day-web-offers 2026-11-20: Agency Offers (agency/offers/): packages, proposal, terms, invoices + retainers, goal
 AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain, the generated Obsidian vault (tools/obsidian_brain.py, vault/); its own line
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
+AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
+AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_health.py --page + nq/datahealth.html (browser part 390 + 1440)
+AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("tickrec_auto_rt")   # red team 2026-11-23: no autopilot start 01:40-16:05 ET, study stopped before 02:00, an unfinished study never counts
 AREAS["nq"].append("nq_live")           # day-livedash 2026-11-26: the NQ live screen (nq/live.html + livecore.js); its own line
 AREAS["nq"].append("nq_home")           # night-nq-home 2026-11-27: Trading Home launcher tiles + PC Health page (nq/pchealth*); its own line
 AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready board (nq/ready*: BLITZ + POSEIDON graduation, take-profit tally); its own line
+AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
+AREAS["nq"].append("nq_alerts")         # h7-alertlog 2026-12-02: the Alerts Center (nq/alerts*: last 50 bot notices, filter chips); its own line
 AREAS["nq"].append("lit_setups_learn")  # day-litlearn 2026-11-26: LIT learns from live (tools/lit_setups_learn.py, --nightly --litlearn); its own line
 AREAS["nq"].append("why_page")          # night-anatomy 2026-11-18: why we win / lose (tools/win_loss_anatomy.py, tools/web_public/why/); its own line
 AREAS["nq"].append("learn_night")       # night-learnloop 2026-11-19: ZEUS learned (engine/zeus_learn.py) + tools/learn_night.py + metals feed + speed; its own line
@@ -632,7 +638,13 @@ AREAS["pc"].append("notify2_rt")    # red team #51: per-account topic gate, no "
 AREAS["nq"] += [x for x in ("handclose", "handclose_extras") if x not in AREAS["nq"]]   # day-handclose(-extras) 2026-11-30/12-01: hand closes booked
 AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind through the real bus on all 4 channels, one sentence, no dupes
 AREAS["nq"].append("tpalert")      # day-tpalert 2026-12-01: the "your call" alert at +2.5R and turning (engine/tp_alert.py), read-only
+AREAS["nq"].append("pnl_page")   # h6-pnlcal 2026-12-02: nq/pnl.html P&L calendar page (pnlcore.js, pnl.js)
+AREAS["nq"].append("payouts_page")   # h6-payouts 2026-12-02: nq/payouts.html payout tracker (payoutscore.js, payouts.js)
+AREAS["nq"].append("roi_ledger"); AREAS["money"].append("roi_ledger")   # h6-roi 2026-12-02: nq/roi.html accounts ledger (roi_ledger.json, roiledger.js)
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
+AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
+
+AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
 if __name__ == "__main__":
     sys.exit(main())

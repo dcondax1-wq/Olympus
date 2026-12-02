@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payout Tracker</title>
+<meta name="description" content="Every funded account: profit, buffer, the payout line, the 50% best-day rule, days this cycle, the earliest request day and the $ you can ask for now, plus past payouts. Every eval: $ to pass, days traded, a progress bar.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- h6-payouts 2026-12-02: read only. The PC's public status post + ../business/accounts.json (the plan). Rules: ../business/payoutcoach.js
+     (Builder) and docs/ACCOUNT_RULES.md (Rapid EOD). payoutscore.js = the pure model (tests/test_payouts_page.py). Text only via textContent. -->
+<link rel="stylesheet" href="payouts.css?v=1">
+<script src="../pc_feed.js?v=n11"></script><script src="nqfeed.js?v=2"></script>
+<script src="../business/payoutcoach.js?v=4"></script>
+</head>
+<body>
+<main id="app" data-state="loading">
+  <header class="po-top"><a class="po-back" href="./" aria-label="Back to NQ">‹ NQ</a><h1>Payouts</h1><span class="po-chip" id="src" role="status" aria-live="polite">Loading…</span></header>
+  <section class="po-hero" id="hero" aria-label="Payout money at a glance"></section>
+  <h2 class="po-h">Funded accounts</h2>
+  <div id="funded"></div>
+  <h2 class="po-h">Evals: on the way to funded</h2>
+  <div id="evals"></div>
+  <p class="po-foot">Read only: this page never requests a payout or places a trade. You ask for payouts yourself on the MFFU dashboard (Payouts). MFFU shows a funded balance from $0 (profit only). "NT" = NinjaTrader's own numbers; otherwise the bot's record. Rules checked against MFFU's help pages (docs/ACCOUNT_RULES.md).</p>
+</main>
+<script type="module" src="payouts.js?v=1"></script>
+</body>
+</html>

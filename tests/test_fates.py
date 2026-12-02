@@ -340,7 +340,7 @@ def same(h, e):
 def test_page():
     from playwright.sync_api import sync_playwright
     fx = json.load(open(os.path.join(FATES, "fixture.json"), encoding="utf-8"))
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     args = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
     tmp, srv, url = site(None)
     tmp2, srv2, url2 = site(os.path.join(FATES, "fixture.json"))

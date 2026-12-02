@@ -158,7 +158,7 @@ def serve(d):
 
 
 def launch(pw):
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     return pw.chromium.launch(**({"executable_path": exe} if exe else {}))
 
 

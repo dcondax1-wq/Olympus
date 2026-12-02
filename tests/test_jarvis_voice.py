@@ -469,7 +469,7 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
-            exe = next(iter(sorted(__import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(__import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"]
             br = pw.chromium.launch(args=args, **({"executable_path": exe} if exe else {}))
             run_main(br, url)

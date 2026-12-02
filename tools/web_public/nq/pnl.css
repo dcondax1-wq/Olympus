@@ -1,0 +1,29 @@
+/* P&L calendar page (h6-pnlcal 2026-12-02): OLYMPUS NIGHT. Black, cards #16131e, violet #3e255e / #4d2e76 + glow #9d59ee, gold #f1c14b, mint #77db89.
+   Grid + day cells come from pnlcal.css (the Accounts card); this file is the page shell. 390 px first, text >= 12 px, taps >= 44 px. */
+:root { --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --ink: #f3eefc; --dim: #a99cc0; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: hidden;
+  background: radial-gradient(110% 45% at 50% -8%, rgba(157, 89, 238, .26), transparent 62%), var(--bg); min-height: 100vh; }
+main { max-width: 720px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom)); }
+.pl-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 2px 0 10px; }
+.pl-top h1 { flex: 1 1 auto; margin: 0; font-size: 22px; color: var(--gold); text-shadow: 0 0 18px rgba(241, 193, 75, .35); }
+.pl-back { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px; border-radius: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
+.pl-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line2); background: var(--card); }
+.pl-chip[data-level="ok"] { color: var(--mint); border-color: var(--mint); } .pl-chip[data-level="warn"] { color: var(--gold); } .pl-chip[data-level="bad"] { color: #ff7a98; }
+.pl-card { margin: 12px 0; padding: 14px; border-radius: 18px; background: linear-gradient(180deg, #1d1828, var(--card)); border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .08) inset, 0 10px 30px rgba(0, 0, 0, .55), 0 0 26px rgba(157, 89, 238, .14); }
+.pl-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 10px; }
+.pl-k { font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--dim); }
+.pl-big { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(157, 89, 238, .4); }
+.pc-day { min-height: 52px; cursor: pointer; }
+.pc-day.nt { box-shadow: inset 0 0 0 1px var(--gold); }
+.pl-acct { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 8px 0 2px; margin-top: 6px; border-top: 1px solid var(--line2); font-size: 14px; }
+.pl-an { font-weight: 700; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.pl-src { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); }
+.pl-src.nt { color: var(--gold); border-color: var(--gold); }
+.pl-none { margin: 2px 0 4px; }
+.pl-wk { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #2a2040; font-size: 14px; }
+.pl-wk .pc-x { text-align: right; }
+.pl-foot { font-size: 12px; color: var(--dim); margin: 14px 2px; }
+.pc-tab:focus-visible, .pc-day:focus-visible, .pc-arrow:focus-visible, .pl-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

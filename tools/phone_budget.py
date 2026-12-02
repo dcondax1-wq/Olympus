@@ -280,7 +280,7 @@ def serve(folder):
 
 def launch(pw):
     import glob
-    exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))
+    exe = sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))
     return pw.chromium.launch(args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                                     "--enable-precise-memory-info", "--js-flags=--expose-gc"],
                               **({"executable_path": exe[-1]} if exe else {}))

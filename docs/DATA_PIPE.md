@@ -71,3 +71,10 @@ Why nothing came after day-answerfix: an ask was answered once, when it arrived,
   The store goes to the Olympus repo by URL (was the clone's `origin`); restore also seeds the 53 days of branch of-days.
 - `python -X utf8 -m engine.ofbackfill budget` (PC) shows the order, the last-call window in ET, flat, pages now.
 Tests: `python -X utf8 -m tests.test_of_lastcall`.
+
+## Nightly pull + the PC's chart posts (h5-pullrobust, 2026-12-02)
+Why 12-01 never reached data/: the only pull ran at 16:21 ET; CME closes at 17:00 ET, so the PC packed 12-01 as unfinished and it
+was kept out; no pull ran after 17:05 ET. Schedule ONE line at **19:25 ET** (after the close and after ntfy's 00:00 UTC reset):
+`python -X utf8 tools/data_pull.py --nightly` -> PC answer (12 min wait) + branch pc-data (when it has days/<day>/) + the PC's signed
+hourly chart posts (`data/pc_live/NQ_5m.csv`: 5m, no volume, MNQ chart, a separate file on purpose) + CBOE/GEX/VIX ->
+`data/pull_status.json` (STALE lines). `--live-only` = only the chart posts (ntfy keeps them 12 h).

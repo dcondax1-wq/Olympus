@@ -9,6 +9,7 @@ count; engine/cme_calendar). Stale = more than 3 sessions behind. A file that tu
 claude_note, data.keys ["data_stale:<file>:<newest day>", ...], data/board/shared.jsonl; one note for all newly stale
 files): the same file at the same newest day is never noted twice. Futures and CBOE files only (no Yahoo); one-off exports (tv_*.csv) are skipped. Read only otherwise.
 Test: python -X utf8 -m tests.test_data_health
+    python -X utf8 tools/data_health.py --page   # h5-datahealth: nq/data_health.json for the phone page nq/datahealth.html
 """
 from __future__ import annotations
 
@@ -206,7 +207,281 @@ def note_fresh(rows: list, path: str | None = None, now=None, write=True) -> lis
     return [rec]
 
 
+# ================================================================================================ the phone page (h5-datahealth 2026-12-02)
+# python -X utf8 tools/data_health.py --page   -> tools/web_public/nq/data_health.json (nq/datahealth.html reads it; GET only)
+# Per data/ file: rows, last bar (ET), sessions behind, gaps in the last 30 closed CME sessions (missing bars inside each session's
+# 18:00-17:00 ET window, early closes from engine/cme_calendar; whole sessions without a bar), duplicate / out-of-order times, bad
+# OHLC bars. Cross-checks: NQ 5m vs the NQ 1m resampled to 5m, NQ 5m vs the PC's chart bars (data/pc_live/NQ_5m.csv, h5-pullrobust)
+# and vs branch pc-data when it has been fetched. Prices only, no account names or ids (public site). Read only apart from the json.
+PAGE_OUT = os.path.join(ROOT, "tools", "web_public", "nq", "data_health.json")
+PAGE_SESSIONS = 30
+TF_S = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600}
+GAP_OK = {"1m": 15, "5m": 3, "15m": 1, "1h": 0}          # missing bars a session may lack before it counts (thin overnight 1m)
+TICK = 0.25
+CORE = ("NQ_1m.csv", "NQ_5m.csv", "VIX_1d.csv")           # the live loop / LIT target need these: a problem here is red
+
+
+def sessions_list(now: dt.datetime, n: int = PAGE_SESSIONS) -> list:
+    """The last n closed CME sessions (dates), oldest first."""
+    d, out = last_session(now), []
+    while len(out) < n:
+        if not _closed(d):
+            out.append(d)
+        d -= dt.timedelta(days=1)
+    return out[::-1]
+
+
+def _window(day: dt.date) -> tuple:
+    """(start, end) unix seconds of a session: 18:00 ET the evening before -> 17:00 ET (or the early close)."""
+    try:
+        from engine import cme_calendar
+        ec = cme_calendar.early_close(day.isoformat())
+    except Exception:  # noqa: BLE001
+        ec = None
+    prev = day - dt.timedelta(days=1)
+    while prev.weekday() == 5:                              # a Monday session opens Sunday 18:00
+        prev -= dt.timedelta(days=1)
+    a = dt.datetime(prev.year, prev.month, prev.day, 18, 0, tzinfo=ET)
+    m = ec if ec else 17 * 60
+    z = dt.datetime(day.year, day.month, day.day, m // 60, m % 60, tzinfo=ET)
+    return int(a.timestamp()), int(z.timestamp())
+
+
+def _cash_holiday(d: dt.date) -> bool:
+    """A US cash-market holiday (CBOE indices print nothing) on which CME runs a 13:00 ET short session: MLK, Presidents,
+    Memorial, Juneteenth, July 4, Labor, Thanksgiving (engine/cme_calendar)."""
+    try:
+        from engine import cme_calendar
+        return cme_calendar.early_close(d.isoformat()) == 13 * 60
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _read(path: str):
+    import pandas as pd
+    try:
+        return pd.read_csv(path)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _et_txt(t) -> str:
+    return dt.datetime.fromtimestamp(int(t), ET).strftime("%a %b %d %H:%M ET")
+
+
+def file_health(name: str, now: dt.datetime, sess: list, data_dir: str = DATA) -> dict | None:
+    """One card's numbers for data/<name>."""
+    import numpy as np
+    df = _read(os.path.join(data_dir, name))
+    if df is None or not len(df.columns):
+        return {"file": name, "rows": 0, "status": "red", "say": "missing or unreadable"}
+    stem = name[:-4]
+    tf = stem.split("_")[-1]
+    r = {"file": name, "rows": int(len(df)), "tf": tf}
+    col = df.columns[0]
+    if col == "date":
+        ds = sorted(set(df["date"].astype(str).str[:10]))
+        r["dups"] = int(df["date"].duplicated().sum())
+        r["order"] = int((df["date"].astype(str) < df["date"].astype(str).shift(1)).sum())
+        last_day = dt.date.fromisoformat(ds[-1]) if ds else None
+        r["last"] = ds[-1] if ds else None
+        miss = [d.isoformat() for d in sess if d.isoformat() not in set(ds) and not _cash_holiday(d)]
+        # a daily close of today's session may not be out yet: the newest session missing alone is "behind", not a gap
+        r["missing_sessions"] = [d for d in miss if last_day and d <= last_day.isoformat()]
+        r["gap_sessions"] = len(r["missing_sessions"])
+        r["worst"] = []
+        r["bad_ohlc"] = 0
+    elif col == "time":
+        t = df["time"].to_numpy(np.int64)
+        r["dups"] = int(len(t) - len(np.unique(t)))
+        r["order"] = int((np.diff(t) < 0).sum())
+        last_t = int(t.max()) if len(t) else None
+        bar = TF_S.get(tf)
+        r["last"] = (dt.datetime.fromtimestamp(last_t, dt.timezone.utc).date().isoformat() if tf == "1d" else
+                     _et_txt(last_t + (bar or 0))) if last_t else None
+        last_day = trading_day(dt.datetime.fromtimestamp(last_t, ET)) if last_t else None
+        o, h, l, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+        a0 = _window(sess[0])[0]
+        keep = t >= a0
+        r["bad_ohlc"] = int(((h[keep] + 1e-9 < np.maximum(o[keep], c[keep])) | (l[keep] - 1e-9 > np.minimum(o[keep], c[keep]))
+                             | (c[keep] <= 0)).sum())
+        tt = np.unique(t[keep])
+        worst, missing, gap_n = [], [], 0
+        if tf == "1d":
+            days = {dt.datetime.fromtimestamp(int(x), dt.timezone.utc).date() for x in tt}     # daily bars sit at 00:00 UTC
+            missing = [d.isoformat() for d in sess if d not in days and last_day and d <= last_day]
+        elif bar:
+            for d in sess:
+                if last_day and d > last_day:
+                    continue
+                a, z = _window(d)
+                exp = (z - a) // bar
+                got = int(((tt >= a) & (tt < z)).sum())
+                if got == 0:
+                    missing.append(d.isoformat())
+                    continue
+                lack = max(0, exp - got)
+                if lack > GAP_OK.get(tf, 0):
+                    gap_n += 1
+                    worst.append([d.isoformat(), lack, int(exp)])
+        r["missing_sessions"] = missing
+        r["gap_sessions"] = gap_n + len(missing)
+        r["worst"] = sorted(worst, key=lambda x: -x[1])[:4]
+    else:
+        return None
+    r["day"] = last_day.isoformat() if last_day else None
+    r["behind"] = sessions_behind(last_day, now) if last_day else 99
+    r["stale"] = r["behind"] > 1
+    bad = r["dups"] or r["order"] or r["bad_ohlc"]
+    lvl = "red" if bad or (r["stale"] and name in CORE) else "amber" if (r["stale"] or r["gap_sessions"]) else "green"
+    r["status"] = lvl
+    bits = []
+    if r["stale"]:
+        bits.append(f"{r['behind']} sessions behind")
+    if r["dups"]:
+        bits.append(f"{r['dups']} duplicate bars")
+    if r["order"]:
+        bits.append(f"{r['order']} out of order")
+    if r["bad_ohlc"]:
+        bits.append(f"{r['bad_ohlc']} bad bars (high/low outside open/close)")
+    if r["missing_sessions"]:
+        bits.append(f"{len(r['missing_sessions'])} session(s) with no bars")
+    if r["gap_sessions"] - len(r["missing_sessions"]) > 0:
+        bits.append(f"{r['gap_sessions'] - len(r['missing_sessions'])} session(s) with holes")
+    r["say"] = "; ".join(bits) if bits else f"clean: last {PAGE_SESSIONS} sessions complete, no duplicates"
+    return r
+
+
+def _compare(a, b, label: str, since: int) -> dict:
+    """Closes of two 5m frames on their common bars since `since`."""
+    import numpy as np
+    x = a[a["time"] >= since].set_index("time")["close"]
+    y = b[b["time"] >= since].set_index("time")["close"]
+    j = x.to_frame("a").join(y.to_frame("b"), how="inner")
+    if not len(j):
+        return {"what": label, "status": "grey", "n": 0, "say": "no common bars yet"}
+    d = (j["a"] - j["b"]).abs()
+    off = int((d > TICK + 1e-9).sum())
+    share = off / len(j)
+    mx = float(d.max())
+    lvl = "green" if share <= 0.015 else "amber" if share <= 0.10 else "red"
+    worst = j.index[int(np.argmax(d.to_numpy()))]
+    return {"what": label, "status": lvl, "n": int(len(j)), "off": off, "max_pts": round(mx, 2),
+            "say": f"{len(j):,} common bars; {off:,} closes differ by more than 1 tick" + (f" (largest {mx:g} pts at {_et_txt(worst)})" if off else "")}
+
+
+def cross_checks(sess: list, data_dir: str = DATA) -> list:
+    out = []
+    since = _window(sess[0])[0]
+    n5, n1 = _read(os.path.join(data_dir, "NQ_5m.csv")), _read(os.path.join(data_dir, "NQ_1m.csv"))
+    if n5 is not None and n1 is not None and len(n1):
+        g = n1[n1["time"] >= since].copy()
+        g["time"] = (g["time"] // 300) * 300
+        r = g.groupby("time").agg(close=("close", "last")).reset_index()
+        out.append(_compare(n5, r, "NQ 5m vs NQ 1m resampled", since))
+    else:
+        out.append({"what": "NQ 5m vs NQ 1m resampled", "status": "red", "n": 0, "say": "NQ_5m.csv or NQ_1m.csv missing"})
+    live = _read(os.path.join(data_dir, "pc_live", "NQ_5m.csv"))
+    if live is not None and n5 is not None and len(live):
+        c = _compare(n5, live, "NQ 5m vs the PC's chart bars", since)
+        lt = int(live["time"].max())
+        c["say"] += f"; the PC's bars run to {_et_txt(lt + 300)}"
+        c["ahead"] = int((live["time"] > int(n5["time"].max())).sum())
+        if c["ahead"]:
+            c["say"] += f" ({c['ahead']} bars newer than data/NQ_5m.csv)"
+        out.append(c)
+    else:
+        out.append({"what": "NQ 5m vs the PC's chart bars", "status": "grey", "n": 0,
+                    "say": "data/pc_live/NQ_5m.csv not there yet (tools/data_pull.py --nightly saves the PC's hourly chart posts)"})
+    out.append(pc_data_branch(data_dir, n5, since))
+    return out
+
+
+def pc_data_branch(data_dir: str, n5, since: int) -> dict:
+    """NQ 5m vs the PC's nightly push on branch pc-data, when a local ref of it exists (no network here)."""
+    import subprocess
+    lab = "NQ 5m vs branch pc-data"
+    ref = None
+    for cand in ("refs/remotes/origin/pc-data", "refs/remotes/olympus/pc-data", "refs/heads/pc-data"):
+        r = subprocess.run(["git", "-C", ROOT, "rev-parse", "-q", "--verify", cand], capture_output=True, text=True)
+        if r.returncode == 0:
+            ref = cand
+            break
+    if not ref:
+        return {"what": lab, "status": "grey", "n": 0, "say": "branch pc-data not fetched / not there yet"}
+    r = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", ref], capture_output=True, text=True)
+    files = [f for f in r.stdout.splitlines() if re.search(r"(^|/)(M?NQ)_5m\.csv(\.gz)?$", f)]
+    if not files or n5 is None:
+        return {"what": lab, "status": "grey", "n": 0, "say": f"branch pc-data has no NQ / MNQ 5m bar file ({len(r.stdout.splitlines())} files)"}
+    import gzip
+    import io
+    import pandas as pd
+    frames = []
+    for f in files[-40:]:
+        b = subprocess.run(["git", "-C", ROOT, "show", f"{ref}:{f}"], capture_output=True).stdout
+        try:
+            frames.append(pd.read_csv(io.BytesIO(gzip.decompress(b) if f.endswith(".gz") else b)))
+        except Exception:  # noqa: BLE001
+            continue
+    frames = [x for x in frames if "time" in x.columns and "close" in x.columns]
+    if not frames:
+        return {"what": lab, "status": "grey", "n": 0, "say": "branch pc-data: bar files in another layout (not compared)"}
+    pcb = pd.concat(frames).drop_duplicates("time", keep="last")
+    return _compare(n5, pcb, lab, since)
+
+
+def page(now=None, data_dir: str = DATA) -> dict:
+    now = dt.datetime.fromtimestamp(int(now), ET) if isinstance(now, (int, float)) else (now or dt.datetime.now(ET))
+    sess = sessions_list(now)
+    files = []
+    for name in sorted(os.listdir(data_dir)):
+        if not name.endswith(".csv") or SKIP.match(name):
+            continue
+        r = file_health(name, now, sess, data_dir)
+        if r:
+            files.append(r)
+    cross = cross_checks(sess, data_dir)
+    order = {"red": 0, "amber": 1, "green": 2, "grey": 3}
+    files.sort(key=lambda r: (order.get(r["status"], 3), r["file"]))
+    allr = files + [c for c in cross if c["status"] != "grey"]
+    worst = min((order[x["status"]] for x in allr), default=3)
+    lvl = {0: "red", 1: "amber", 2: "green", 3: "grey"}[worst]
+    nred = sum(1 for x in allr if x["status"] == "red")
+    namb = sum(1 for x in allr if x["status"] == "amber")
+    newest = max((r["day"] for r in files if r.get("day")), default=None)
+    if lvl == "green":
+        say = f"All {len(files)} data files clean and current (newest session {newest})."
+    else:
+        first = next(x for x in allr if x["status"] == lvl)
+        cnt = ", ".join(x for x in (f"{nred} red" if nred else "", f"{namb} amber" if namb else "") if x)
+        say = (f"{cnt} of {len(allr)} checks. " if cnt else "") + \
+              f"{first.get('file') or first.get('what')}: {first['say']}."
+    return {"v": 1, "kind": "data-health", "built": now.strftime("%Y-%m-%d %H:%M ET"), "built_t": int(now.timestamp()),
+            "status": lvl, "say": say, "sessions": PAGE_SESSIONS, "from": sess[0].isoformat(), "to": sess[-1].isoformat(),
+            "last_session": last_session(now).isoformat(), "files": files, "cross": cross,
+            "how": "python -X utf8 tools/data_health.py --page (the nightly pull: python -X utf8 tools/data_pull.py --nightly)"}
+
+
+def write_page(rec: dict, out: str = PAGE_OUT) -> str:
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+    os.replace(tmp, out)
+    return out
+
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if "--page" in argv:
+        rec = page()
+        write_page(rec)
+        print(f"{rec['status'].upper()}: {rec['say']}")
+        for f in rec["files"] + rec["cross"]:
+            print(f"  [{f['status']:<5}] {f.get('file') or f.get('what')}: {f['say']}")
+        print(f"wrote {os.path.relpath(PAGE_OUT, ROOT)}")
+        return 0
     rows = check()
     for r in rows:
         print(f"  {r['file']:<20} {r['day']}  {r['sessions']:>3} sessions" + ("  STALE" if r["stale"] else "")

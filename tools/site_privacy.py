@@ -334,7 +334,8 @@ def scan(site: str, canaries=(), allow=None) -> list:
 
 # ------------------------------------------------------------------------------------------------ canaries: what only this PC knows
 BOT_IDENTITY = re.compile(r"(?i)(noreply|no-reply|anthropic\.com|github\.com|users\.noreply|actions@|bot@|\[bot\]|^claude$|^github$|"
-                          r"^github actions$|^kalshi-to-jarvis$|liquidity-engine\.local)")
+                          r"^github actions$|^kalshi-to-jarvis$|liquidity-engine\.local|^research$|^r@x$)")
+# ("research" / "r@x" above: a helper's throwaway test-commit identity on a research branch, not a person; h8-privacy 2026-12-02)
 
 
 def _git(*args) -> str:

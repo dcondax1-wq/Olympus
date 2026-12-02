@@ -1,0 +1,407 @@
+{
+ "design": "LIT by session slot (research-litasia 2026-12-02). Report only: nothing live is touched.\n\nPre-registered (written before any number was seen):\n  runs   A = live LIT (live_model.json \"lit\", window 02:00-15:30, 1 a day)\n         B = the lit_asia paper shadow (second_model.json lit_asia overrides: all hours from 18:00, max 2 a day, 1 per\n             session part, Asia banked at 3R) = what \"LIT trading from 18:00\" would be\n  slots  by entry time ET: Asia 18:00-02:00, London 02:00-08:00, NY 08:00-15:30 (+ NY PM 12:00-15:30 split shown)\n  spans  2026 H1 (Jan-Jun), 2026 H2 (Jul 1 - Nov 27, the last whole session in data/), 2021-25 (5m reference)\n  money  the engine's LIT size rule ($800 risk up to a 20-pt stop), costs in ($1.40 a micro + 1 tick slip, as run lit_live)\n  test   a slot \"loses after costs\" = net < 0 on BOTH 2026 halves; t-test of mean R vs 0 per slot, Holm over the slots x runs\n",
+ "data_to": "2026-11-25",
+ "runs": {
+  "A_live": {
+   "2026 H1": {
+    "all": {
+     "n": 80,
+     "net": 33901,
+     "per_month": 5931,
+     "pf": 4.98,
+     "win": 58.8,
+     "mean_r": 0.85,
+     "dd": -2196,
+     "t": 2.87,
+     "p": 0.0041
+    },
+    "months": 5.7,
+    "London 02-08": {
+     "n": 63,
+     "net": 27509,
+     "per_month": 4813,
+     "pf": 4.58,
+     "win": 54.0,
+     "mean_r": 0.79,
+     "dd": -2112,
+     "t": 2.29,
+     "p": 0.0219
+    },
+    "NY AM 08-12": {
+     "n": 15,
+     "net": 4534,
+     "per_month": 793,
+     "pf": 6.37,
+     "win": 73.3,
+     "mean_r": 0.9,
+     "dd": -554,
+     "t": 1.47,
+     "p": 0.1414
+    },
+    "NY PM 12-15:30": {
+     "n": 2,
+     "net": 1858,
+     "per_month": 325,
+     "pf": null,
+     "win": 100.0,
+     "mean_r": 2.13,
+     "dd": 0,
+     "t": 0.0,
+     "p": 1.0
+    }
+   },
+   "2026 H2": {
+    "all": {
+     "n": 47,
+     "net": 9060,
+     "per_month": 2013,
+     "pf": 2.49,
+     "win": 46.8,
+     "mean_r": 0.54,
+     "dd": -1396,
+     "t": 1.74,
+     "p": 0.0812
+    },
+    "months": 4.5,
+    "London 02-08": {
+     "n": 37,
+     "net": 9148,
+     "per_month": 2033,
+     "pf": 2.85,
+     "win": 43.2,
+     "mean_r": 0.65,
+     "dd": -1268,
+     "t": 1.71,
+     "p": 0.0878
+    },
+    "NY AM 08-12": {
+     "n": 7,
+     "net": -616,
+     "per_month": -137,
+     "pf": 0.47,
+     "win": 42.9,
+     "mean_r": -0.21,
+     "dd": -666,
+     "t": -0.46,
+     "p": 0.6488
+    },
+    "NY PM 12-15:30": {
+     "n": 3,
+     "net": 528,
+     "per_month": 117,
+     "pf": null,
+     "win": 100.0,
+     "mean_r": 0.95,
+     "dd": 0,
+     "t": 2.46,
+     "p": 0.0141
+    }
+   },
+   "2021-25": {
+    "all": {
+     "n": 521,
+     "net": 4773,
+     "per_month": 95,
+     "pf": 1.05,
+     "win": 53.9,
+     "mean_r": 0.03,
+     "dd": -19426,
+     "t": 0.38,
+     "p": 0.7074
+    },
+    "months": 50.4,
+    "London 02-08": {
+     "n": 339,
+     "net": 2765,
+     "per_month": 55,
+     "pf": 1.04,
+     "win": 53.7,
+     "mean_r": -0.01,
+     "dd": -15158,
+     "t": -0.13,
+     "p": 0.8947
+    },
+    "NY AM 08-12": {
+     "n": 133,
+     "net": 3308,
+     "per_month": 66,
+     "pf": 1.14,
+     "win": 52.6,
+     "mean_r": 0.11,
+     "dd": -8307,
+     "t": 0.77,
+     "p": 0.4433
+    },
+    "NY PM 12-15:30": {
+     "n": 49,
+     "net": -1301,
+     "per_month": -26,
+     "pf": 0.76,
+     "win": 59.2,
+     "mean_r": 0.05,
+     "dd": -1538,
+     "t": 0.43,
+     "p": 0.6666
+    }
+   }
+  },
+  "B_asia_slot": {
+   "2026 H1": {
+    "all": {
+     "n": 123,
+     "net": 34671,
+     "per_month": 6065,
+     "pf": 3.4,
+     "win": 59.3,
+     "mean_r": 0.63,
+     "dd": -2755,
+     "t": 3.08,
+     "p": 0.0021
+    },
+    "months": 5.7,
+    "Asia 18-02": {
+     "n": 45,
+     "net": 2406,
+     "per_month": 421,
+     "pf": 1.4,
+     "win": 57.8,
+     "mean_r": 0.18,
+     "dd": -2398,
+     "t": 0.99,
+     "p": 0.3239
+    },
+    "London 02-08": {
+     "n": 60,
+     "net": 26725,
+     "per_month": 4675,
+     "pf": 4.97,
+     "win": 56.7,
+     "mean_r": 0.88,
+     "dd": -2041,
+     "t": 2.44,
+     "p": 0.0149
+    },
+    "NY AM 08-12": {
+     "n": 15,
+     "net": 4534,
+     "per_month": 793,
+     "pf": 6.37,
+     "win": 73.3,
+     "mean_r": 0.9,
+     "dd": -554,
+     "t": 1.47,
+     "p": 0.1414
+    },
+    "NY PM 12-15:30": {
+     "n": 3,
+     "net": 1005,
+     "per_month": 176,
+     "pf": 2.18,
+     "win": 66.7,
+     "mean_r": 1.07,
+     "dd": -853,
+     "t": 0.93,
+     "p": 0.3523
+    }
+   },
+   "2026 H2": {
+    "all": {
+     "n": 76,
+     "net": 13370,
+     "per_month": 2788,
+     "pf": 2.18,
+     "win": 48.7,
+     "mean_r": 0.47,
+     "dd": -1643,
+     "t": 2.13,
+     "p": 0.0329
+    },
+    "months": 4.8,
+    "Asia 18-02": {
+     "n": 29,
+     "net": 4733,
+     "per_month": 987,
+     "pf": 1.98,
+     "win": 55.2,
+     "mean_r": 0.39,
+     "dd": -1158,
+     "t": 1.44,
+     "p": 0.1492
+    },
+    "London 02-08": {
+     "n": 37,
+     "net": 8504,
+     "per_month": 1773,
+     "pf": 2.52,
+     "win": 40.5,
+     "mean_r": 0.62,
+     "dd": -1268,
+     "t": 1.59,
+     "p": 0.1113
+    },
+    "NY AM 08-12": {
+     "n": 7,
+     "net": -396,
+     "per_month": -83,
+     "pf": 0.58,
+     "win": 42.9,
+     "mean_r": -0.21,
+     "dd": -445,
+     "t": -0.46,
+     "p": 0.6488
+    },
+    "NY PM 12-15:30": {
+     "n": 3,
+     "net": 528,
+     "per_month": 110,
+     "pf": null,
+     "win": 100.0,
+     "mean_r": 0.95,
+     "dd": 0,
+     "t": 2.46,
+     "p": 0.0141
+    }
+   },
+   "2021-25": {
+    "all": {
+     "n": 706,
+     "net": -12445,
+     "per_month": -247,
+     "pf": 0.92,
+     "win": 51.4,
+     "mean_r": -0.02,
+     "dd": -23389,
+     "t": -0.33,
+     "p": 0.7404
+    },
+    "months": 50.4,
+    "Asia 18-02": {
+     "n": 184,
+     "net": -20637,
+     "per_month": -410,
+     "pf": 0.66,
+     "win": 44.6,
+     "mean_r": -0.14,
+     "dd": -20637,
+     "t": -1.6,
+     "p": 0.1097
+    },
+    "London 02-08": {
+     "n": 337,
+     "net": 5511,
+     "per_month": 109,
+     "pf": 1.08,
+     "win": 53.4,
+     "mean_r": -0.01,
+     "dd": -12664,
+     "t": -0.12,
+     "p": 0.9051
+    },
+    "NY AM 08-12": {
+     "n": 135,
+     "net": 3782,
+     "per_month": 75,
+     "pf": 1.17,
+     "win": 52.6,
+     "mean_r": 0.11,
+     "dd": -7603,
+     "t": 0.75,
+     "p": 0.4543
+    },
+    "NY PM 12-15:30": {
+     "n": 50,
+     "net": -1101,
+     "per_month": -22,
+     "pf": 0.8,
+     "win": 60.0,
+     "mean_r": 0.06,
+     "dd": -1538,
+     "t": 0.49,
+     "p": 0.6241
+    }
+   }
+  }
+ },
+ "holm": [
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H1",
+   "slot": "London 02-08",
+   "p": 0.0149,
+   "holm_p": 0.149,
+   "mean_r": 0.88
+  },
+  {
+   "run": "A_live",
+   "span": "2026 H1",
+   "slot": "London 02-08",
+   "p": 0.0219,
+   "holm_p": 0.1971,
+   "mean_r": 0.79
+  },
+  {
+   "run": "A_live",
+   "span": "2026 H2",
+   "slot": "London 02-08",
+   "p": 0.0878,
+   "holm_p": 0.7024,
+   "mean_r": 0.65
+  },
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H2",
+   "slot": "London 02-08",
+   "p": 0.1113,
+   "holm_p": 0.7791,
+   "mean_r": 0.62
+  },
+  {
+   "run": "A_live",
+   "span": "2026 H1",
+   "slot": "NY AM 08-12",
+   "p": 0.1414,
+   "holm_p": 0.8484,
+   "mean_r": 0.9
+  },
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H1",
+   "slot": "NY AM 08-12",
+   "p": 0.1414,
+   "holm_p": 0.8484,
+   "mean_r": 0.9
+  },
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H2",
+   "slot": "Asia 18-02",
+   "p": 0.1492,
+   "holm_p": 0.8484,
+   "mean_r": 0.39
+  },
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H1",
+   "slot": "Asia 18-02",
+   "p": 0.3239,
+   "holm_p": 0.9717,
+   "mean_r": 0.18
+  },
+  {
+   "run": "A_live",
+   "span": "2026 H2",
+   "slot": "NY AM 08-12",
+   "p": 0.6488,
+   "holm_p": 1.0,
+   "mean_r": -0.21
+  },
+  {
+   "run": "B_asia_slot",
+   "span": "2026 H2",
+   "slot": "NY AM 08-12",
+   "p": 0.6488,
+   "holm_p": 1.0,
+   "mean_r": -0.21
+  }
+ ]
+}

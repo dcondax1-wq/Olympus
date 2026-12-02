@@ -287,7 +287,7 @@ def run_browser(fx, tj):
     fx_kinds_fwd = [e["k"] for e in fx["events"] if e["t"] > fx["bars"]["t0"]]
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}),
                                     args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
             for vw in ({"width": 390, "height": 844}, {"width": 844, "height": 390}):

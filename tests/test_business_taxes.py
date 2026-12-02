@@ -182,7 +182,7 @@ def part_c():
     outside, errs = [], []
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
             ctx = br.new_context(viewport={"width": 390, "height": 844}, has_touch=True)
 

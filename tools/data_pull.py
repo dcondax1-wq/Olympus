@@ -6,6 +6,9 @@
     python tools/data_pull.py --latest --edge    # + tools/edge_health.py on the fresh data/
     python tools/data_pull.py --latest --wait 0  # only ask (or use an answer already on the topic); run it again later
     python tools/data_pull.py --feed-status      # the answers on the topic (3 h) and the last pull, nothing written
+    python -X utf8 tools/data_pull.py --nightly  # h5-pullrobust: THE scheduled run (19:25 ET): PC answer + branch pc-data + the PC's
+                                                 # chart posts (data/pc_live/NQ_5m.csv) + CBOE/GEX/VIX + data/pull_status.json (stale)
+    python tools/data_pull.py --live-only        # only the PC's signed hourly chart posts (ntfy keeps 12 h) -> data/pc_live/NQ_5m.csv
     python tools/data_pull.py --latest --of      # day-ofready: + the order-flow summaries (engine/ofsum.py, 400 days back), then
                                                  # research/orderflow/of_battery.py runs after every --latest (--no-battery skips)
 
@@ -549,7 +552,7 @@ def latest(a, sleep=None) -> int:
             return 1
         got += wrote
         print(f"Received {len(wrote)} day(s) {use['from']} .. {use['to']} ({len(blob):,} bytes, sent {_et_str(use.get('made_t'))})"
-              + (f"; unfinished session kept out of data/: {', '.join(d for d, p in wrote if p)}" if any(p for _d, p in wrote) else ""))
+              + (f"; unfinished session kept out of data/ (run again after 17:05 ET): {', '.join(d for d, p in wrote if p)}" if any(p for _d, p in wrote) else ""))
         if use.get("more") and rounds < 4:                       # the PC stopped at its size cap: ask from the next day
             since = (dt.date.fromisoformat(str(use["to"])) + dt.timedelta(days=1)).isoformat()
             use, rounds = None, rounds + 1
@@ -779,6 +782,303 @@ def run_battery(out_dir: str = OUT) -> None:
         print(f"  order flow: battery not run ({e.__class__.__name__})")
 
 
+# ================================================================================================ h5-pullrobust (2026-12-02)
+# Why 12-01 / 12-02 never reached data/ (found 2026-12-02 09:00 ET): the only cloud pull on 12-01 ran at 16:21 ET. The PC answered,
+# but CME's 12-01 session closes at 17:00 ET, so the PC packed 12-01 as "partial" and complete_days() kept it out (by design: a
+# half day is sent again whole by the next answer). No pull ran after 17:05 ET, and data/pc_days/ is gitignored, so the next cloud
+# container started from scratch. Fixes here:
+#   1. --nightly: ONE schedule-ready command (19:25 ET: after the 17:00 close AND after ntfy's 00:00 UTC daily reset, so the PC has
+#      its whole answer budget): the ntfy ask, then every other allowed source, even when the PC does not answer; exit 0 unless a
+#      source broke in a way the lead must see.
+#   2. a pull between 16:00 and 17:05 ET says plainly that today's session is still open (and when to run again).
+#   3. the PC's PUSHED bars: its hourly signed "le-bars" chart posts (tools/pc_report.py, ntfy keeps 12 h, up to 180 NQ 5m bars each)
+#      -> data/pc_live/NQ_5m.csv (time,open,high,low,close,sym): only signed posts (the pinned key), only closed bars, validated.
+#      A separate file ON PURPOSE: no volume, MNQ chart; data/NQ_5m.csv stays the PC's full answer (with volume) / the TV exports.
+#   4. branch pc-data (the PC's nightly push, another team, 2026-12-02): when it exists with days/<day>/ folders like the old
+#      branch data, its days are copied in and imported like an ntfy answer.
+#   5. data/pull_status.json: every data/ file's last bar vs the last closed session (stale = more than 1 session behind) + what
+#      each source did; printed as plain lines.
+LIVE_DIR = os.path.join(DATA, "pc_live")
+LIVE_COLS = ("time", "open", "high", "low", "close", "sym")
+LIVE_KEEP_DAYS = 90
+STATUS_FILE = "pull_status.json"
+STALE_FILES = ("NQ_1m", "NQ_5m", "NQ_15m", "NQ_1h", "NQ_1d", "ES_5m", "ES_15m", "ES_1h", "ES_1d",
+               "VIX_1d", "VXN_1d", "GEX_1d", "CBOE_vol_1d")
+
+
+def session_note(now=None) -> str | None:
+    """A plain warning when a pull runs while today's CME session is still open after the bots' hours (16:00-17:05 ET weekday)."""
+    from engine.datapipe import DUE_FROM, _et
+    e = _et(int(now or time.time()))
+    m = e.hour * 60 + e.minute
+    if e.weekday() < 5 and 16 * 60 <= m < DUE_FROM:
+        return (f"Today's session ({e.date().isoformat()}) closes at 17:00 ET: the PC sends it as unfinished and it is kept out "
+                f"of data/. Run again after 17:05 ET (the nightly run is 19:25 ET).")
+    return None
+
+
+def _bars_topic() -> tuple:
+    """(ntfy base, the PC's chart topic): status_feed.json "bars_topic", else the status topic + "-bars"."""
+    try:
+        cfg = json.load(open(os.path.join(ROOT, "tools", "web_public", "status_feed.json"), encoding="utf-8"))
+    except Exception:
+        cfg = {}
+    base = str(cfg.get("ntfy") or "https://ntfy.sh").rstrip("/")
+    topic = str(cfg.get("bars_topic") or ((cfg.get("topic") or "") + "-bars" if cfg.get("topic") else ""))
+    return base, topic
+
+
+def _poll_bars(since: str = "12h") -> tuple:
+    """(ok, [ntfy messages]) of the chart topic. Never raises."""
+    from engine import datafeed as DF
+    base, topic = _bars_topic()
+    if not topic:
+        return False, []
+    return DF.poll(base, topic, since)
+
+
+def _valid_bar(b, ref: float | None) -> bool:
+    try:
+        t, o, h, l, c = b[:5]
+        if int(t) % 300 or min(o, h, l, c) <= 0 or h < max(o, c) or l > min(o, c):
+            return False
+        return not (ref and abs(c / ref - 1) > 0.25)          # a decoding slip / wrong market, never a real 5-minute bar
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def live_bars(msgs, vk="pinned", ref: float | None = None, now=None) -> tuple:
+    """({t: (t, o, h, l, c, sym)}, notes) from the PC's chart posts: signed by the pinned key only (vk=None in tests = no check),
+    the bar still forming dropped, every bar validated, the newest post winning a bar both carry."""
+    from tools import pc_report as PR
+    from tools import status_sign as SS
+    if vk == "pinned":
+        vk = SS.feed_vk()
+        if not vk:
+            return {}, ["chart posts: no pinned key in status_feed.json: nothing believed"]
+    good = SS.filter_msgs(msgs, vk, now) if vk else [m for m in msgs or [] if isinstance(m, dict)]
+    out, bad, posts = {}, 0, 0
+    for m in sorted(good, key=lambda m: m.get("time") or 0):
+        try:
+            p = json.loads(m.get("message") or "")
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(p, dict) or p.get("kind") != PR.BARS_KIND or int(p.get("tf") or 300) != 300:
+            continue
+        bars = PR.unpack_bars(p)
+        if p.get("f"):
+            bars = bars[:-1]                                    # still forming when the PC looked
+        posts += 1
+        sym = str(p.get("sym") or "")[:24]
+        for b in bars:
+            if _valid_bar(b, ref):
+                out[int(b[0])] = (int(b[0]), *[round(float(x), 2) for x in b[1:5]], sym)
+            else:
+                bad += 1
+    notes = [f"chart posts: {posts} signed post(s), {len(out)} closed 5m bar(s)" + (f", {bad} refused (bad bar)" if bad else "")]
+    if len(good) < len(msgs or []):
+        notes.append(f"chart posts: {len(msgs) - len(good)} message(s) not signed by the PC's key: ignored")
+    return out, notes
+
+
+def save_live(bars: dict, path: str, now=None, keep_days: int = LIVE_KEEP_DAYS) -> tuple:
+    """Merge bars into the CSV at path (dedupe by time, the new value wins, sorted, last keep_days). -> (added, total, last t)."""
+    import csv
+    old = {}
+    try:
+        with open(path, encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    old[int(r["time"])] = (int(r["time"]), float(r["open"]), float(r["high"]), float(r["low"]),
+                                           float(r["close"]), r.get("sym") or "")
+                except (ValueError, KeyError, TypeError):
+                    continue
+    except OSError:
+        pass
+    added = len(set(bars) - set(old))
+    old.update(bars)
+    cut = int(now or time.time()) - keep_days * 86400
+    rows = [old[t] for t in sorted(old) if t >= cut]
+    if bars:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(LIVE_COLS)
+            for r in rows:
+                w.writerow([r[0], *(_px(x) for x in r[1:5]), r[5]])
+        os.replace(tmp, path)
+    return added, len(rows), (rows[-1][0] if rows else None)
+
+
+def _px(x: float) -> str:
+    """27202.75 -> "27202.75", 27203.0 -> "27203" (never rounded to fewer digits)."""
+    return f"{float(x):.2f}".rstrip("0").rstrip(".")
+
+
+def _last_close(path: str) -> float | None:
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(max(0, os.path.getsize(path) - 400))
+            return float(fh.read().decode("utf-8", "ignore").strip().splitlines()[-1].split(",")[4])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def pull_live(data_dir: str = DATA, dry: bool = False, poll=None) -> dict:
+    """The PC's pushed chart bars -> data/pc_live/NQ_5m.csv. -> {"ok", "added", "total", "last", "notes"}."""
+    ok, msgs = (poll or _poll_bars)()
+    if not ok:
+        return {"ok": False, "added": 0, "notes": ["chart posts: ntfy did not answer"]}
+    bars, notes = live_bars(msgs, ref=_last_close(os.path.join(data_dir, "NQ_5m.csv")))
+    path = os.path.join(data_dir, "pc_live", "NQ_5m.csv")
+    if dry:
+        return {"ok": True, "added": len(bars), "notes": notes + [f"chart posts: would merge {len(bars)} bar(s) (dry run)"]}
+    added, total, last = save_live(bars, path)
+    if bars:
+        notes.append(f"data/pc_live/NQ_5m.csv: +{added} new bar(s), {total} kept, last {_et_str(last + 300) if last else '?'}")
+    return {"ok": True, "added": added, "total": total, "last": last, "notes": notes}
+
+
+def pull_branch(a, branch: str = "pc-data") -> dict:
+    """The PC's pushed branch (pc-data) when it exists and carries days/<day>/ folders like the old branch data. Never raises."""
+    try:
+        remote = a.remote
+        c, _o, _e = git(["remote", "get-url", remote])
+        if c:
+            remote = "origin"
+        c, _o, e = git(["fetch", "-q", remote, branch], timeout=180)
+        if c:
+            return {"ok": True, "days": 0, "notes": [f"branch {branch}: not there yet (nothing to read)"]}
+        days = list_days("FETCH_HEAD")
+        if not days:
+            return {"ok": True, "days": 0, "notes": [f"branch {branch}: no days/<day>/ folders (other layout): not read"]}
+        wrote = copy_days("FETCH_HEAD", a.out)
+        return {"ok": True, "days": len(wrote), "notes": [f"branch {branch}: {len(days)} day(s) {min(days)} .. {max(days)}, "
+                                                          f"{len(wrote)} new copied"]}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "days": 0, "notes": [f"branch {branch}: read failed ({e.__class__.__name__})"]}
+
+
+def _sessions_between(a: str, b: str) -> int:
+    """Weekday sessions after day a up to and including day b (0 when a >= b)."""
+    try:
+        d, e = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    except (TypeError, ValueError):
+        return 99
+    n = 0
+    while d < e:
+        d += dt.timedelta(days=1)
+        n += d.weekday() < 5
+    return n
+
+
+def stale_report(data_dir: str = DATA, now=None) -> list:
+    """[{file, last, behind, stale}] for every price / context file: last = its newest bar's CME day (daily files: the date),
+    behind = closed weekday sessions after it (a holiday counts too: read 1 as fine), stale = behind > 1."""
+    from engine.datapipe import last_session, trading_day
+    need = last_session(int(now or time.time()))
+    out = []
+    for nm in STALE_FILES:
+        p = os.path.join(data_dir, f"{nm}.csv")
+        last = None
+        try:
+            with open(p, "rb") as fh:
+                fh.seek(max(0, os.path.getsize(p) - 400))
+                cell = fh.read().decode("utf-8", "ignore").strip().splitlines()[-1].split(",")[0]
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cell):
+                last = cell
+            elif nm.endswith("_1d"):
+                last = dt.datetime.fromtimestamp(int(float(cell)), dt.timezone.utc).strftime("%Y-%m-%d")
+            else:
+                last = trading_day(int(float(cell)))
+        except Exception:  # noqa: BLE001
+            pass
+        behind = _sessions_between(last, need) if last else 99
+        out.append({"file": nm, "last": last, "behind": behind, "stale": behind > 1})
+    lp = os.path.join(data_dir, "pc_live", "NQ_5m.csv")
+    try:
+        with open(lp, "rb") as fh:
+            fh.seek(max(0, os.path.getsize(lp) - 200))
+            t = int(fh.read().decode("utf-8", "ignore").strip().splitlines()[-1].split(",")[0])
+        out.append({"file": "pc_live/NQ_5m", "last": _et_str(t + 300), "behind": None, "stale": None})
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def write_status(data_dir: str, rec: dict) -> str:
+    p = os.path.join(data_dir, STATUS_FILE)
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+        fh.write("\n")
+    os.replace(tmp, p)
+    return p
+
+
+def stale_lines(rows: list) -> list:
+    st = [r for r in rows if r.get("stale")]
+    if not st:
+        return ["STALE: none (every file within 1 session of the last closed one)"]
+    return [f"STALE: {r['file']} " + (f"last {r['last']} ({r['behind']} session(s) behind)" if r.get("last") else "missing or unreadable")
+            for r in st]
+
+
+def nightly(a) -> int:
+    """--nightly: every allowed source, in order, each one's failure kept from stopping the next; data/pull_status.json.
+    0 = ran (stale files are reported, not an error), 1 = the PC answered with something unusable (the lead must look)."""
+    now = int(time.time())
+    rec = {"t": now, "at": _et_str(now), "sources": {}}
+    warn = session_note(now)
+    if warn:
+        print(warn)
+        rec["note"] = warn
+    if a.wait is None:
+        a.wait = 12
+    try:
+        rc = latest(a)
+    except Exception as e:  # noqa: BLE001
+        print(f"PC ask failed: {e.__class__.__name__}: {e}")
+        rc = 1
+    rec["sources"]["pc_answer"] = {0: "days received", 2: "no answer yet", 3: "nothing new", 1: "problem"}.get(rc, str(rc))
+    br = pull_branch(a)
+    rec["sources"]["pc_data_branch"] = br
+    for ln in br["notes"]:
+        print(ln)
+    if not a.no_import:
+        for ln in import_bars(a.out, a.data, dry=a.dry_run):
+            print("  " + ln)
+        for ln in import_metals(a.out, os.path.join(a.data, "metals"), dry=a.dry_run):
+            print("  " + ln)
+    lv = pull_live(a.data, dry=a.dry_run)
+    rec["sources"]["pc_chart_posts"] = {k: v for k, v in lv.items() if k != "notes"}
+    for ln in lv["notes"]:
+        print(ln)
+    if not a.no_context and os.path.abspath(a.data) == os.path.abspath(DATA):
+        try:
+            try:
+                import context_refresh as CR
+            except ImportError:
+                from tools import context_refresh as CR
+            cl = CR.run(a.data, dry=a.dry_run)
+        except Exception as e:  # noqa: BLE001
+            cl = [f"context refresh failed ({e.__class__.__name__})"]
+        rec["sources"]["context"] = cl
+        for ln in cl:
+            print("  " + ln)
+    rows = stale_report(a.data, now)
+    rec["files"] = rows
+    rec["stale"] = [r["file"] for r in rows if r.get("stale")]
+    for ln in stale_lines(rows):
+        print(ln)
+    if not a.dry_run:
+        write_status(a.data, rec)
+        print(f"wrote data/{STATUS_FILE}")
+    return 1 if rc == 1 else 0
+
+
+
 def feed_status() -> int:
     from engine import datafeed as DF
     ok, answers = answers_on_topic(since="12h")
@@ -820,9 +1120,19 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true", help="re-copy every day folder")
     ap.add_argument("--review", action="store_true")
     ap.add_argument("--edge", action="store_true")
+    ap.add_argument("--nightly", action="store_true", help="h5-pullrobust: the scheduled run (19:25 ET): the PC's answer, branch "
+                    "pc-data, the PC's chart posts, CBOE/GEX/VIX, then data/pull_status.json (what is stale)")
+    ap.add_argument("--live-only", action="store_true", help="only the PC's chart posts -> data/pc_live/NQ_5m.csv")
     a = ap.parse_args(argv)
     if a.feed_status:
         return feed_status()
+    if a.live_only:
+        r = pull_live(a.data, dry=a.dry_run)
+        for ln in r["notes"]:
+            print(ln)
+        return 0 if r["ok"] else 1
+    if a.nightly:
+        return nightly(a)
     if a.of and not a.latest:                                   # day-ofmax: `--of` alone = the order-flow pages + the battery
         rc = latest_of(a)
         if not a.no_battery and not a.dry_run:
@@ -830,6 +1140,9 @@ def main(argv=None) -> int:
             run_v4(a.out)
         return 0 if rc in (0, 3) else rc
     if a.latest:
+        warn = session_note()
+        if warn:
+            print(warn)
         rc = latest(a)
         if rc not in (0, 3):
             return rc

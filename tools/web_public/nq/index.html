@@ -45,6 +45,8 @@
 <link rel="stylesheet" href="nqgoals.css?v=12" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="stratnav.css?v=1">
+<link rel="stylesheet" href="newsstrip.css?v=1">
+<script defer src="newsstrip.js?v=1"></script>
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
@@ -75,6 +77,8 @@
     </div>
   </section>
 
+  <!-- h5-newscal 2026-12-02: News today (newsstrip.js reads ./econ_calendar.json from tools/econ_calendar.py; hidden when missing) -->
+  <section class="nws" id="newsStrip" aria-label="US market news today" hidden></section>
   <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
   <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
     <div class="row"><h2 id="chartH">Live chart</h2><span class="ctools"><button type="button" class="btn ctog" id="chart3dBtn" aria-pressed="false" hidden>3D</button><span class="pill" id="chartPill">Loading</span></span></div>
@@ -248,8 +252,13 @@
   <section class="ag-card card" id="moreCard" aria-labelledby="moreH">
     <h2 id="moreH">More</h2>
     <div class="acts">
+      <a class="btn" id="alertsDoor" href="alerts.html" aria-label="Open the Alerts Center: the last 50 bot notices with filters">🔔 Alerts center</a><!-- h7-alertlog 12-02 -->
       <button type="button" class="btn" id="howBtn" data-howto aria-haspopup="dialog" aria-expanded="false">Bring the bots back (3 steps)</button>
       <a class="btn" id="fullLink" href="../">Open the full NQ BOT dashboard</a>
+      <a class="btn" id="pnlDoor" href="pnl.html" aria-label="Open the P&amp;L calendar: every day green or red, tap a day for each account">P&amp;L calendar</a><!-- h6-pnlcal 12-02 -->
+      <a class="btn" id="payDoor" href="payouts.html" aria-label="Open the payout tracker: what each funded account can ask for, every eval's $ to pass">Payouts</a><!-- h6-payouts 12-02 -->
+      <a class="btn" id="roiDoor" href="roi.html#ledger" aria-label="Open accounts ROI: every account bought, cost, earned, net, buy next">Accounts ROI</a><!-- h6-roi 12-02 -->
+      <a class="btn" id="playbookDoor" href="playbook.html" aria-label="What to do when: a trade is open, a payout is ready, the PC restarted ...">📘 What to do when...</a><!-- h7-playbook 12-02 -->
     </div>
   </section>
 

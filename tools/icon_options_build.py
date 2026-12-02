@@ -62,7 +62,7 @@ SIZES = {"icon-512.png": 512, "icon-192.png": 192, "apple-touch-icon.png": 180, 
 def chromium():
     from playwright.sync_api import sync_playwright
     pw = sync_playwright().start()
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     return pw, pw.chromium.launch(**({"executable_path": exe} if exe else {}))
 
 
