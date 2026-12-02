@@ -36,6 +36,8 @@ MEASURE = os.path.join(ROOT, "research", "lab", "brief_bias.json")
 PREREG = "research/lab/brief_bias_prereg_2026-11-20.md"
 TRADES = os.path.join(ROOT, "tools", "web_public", "trading", "trades.json")
 ACCOUNTS = os.path.join(ROOT, "tools", "web_public", "business", "accounts.json")
+HUBS = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")     # the Market Brain hubs (brain-page 2026-12-02, nq/market.html)
+HUB_IDS = ("dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge")
 
 # pre-registered constants (do not tune: the prereg file is the source)
 B1_K, B2_K, ATR_N, MIN_BODY = 0.20, 0.10, 14, 1.0
@@ -423,7 +425,75 @@ def _recap(x: dict, prev: dict | None) -> dict:
             "alt_call": c2, "alt_held": held(c2), "trades": tr or [], "traded": traded}
 
 
-def build(now: int | None = None, bars=None, measured=None) -> dict:
+# ------------------------------------------------------------------------------------------------ the Market Brain (brain-page 2026-12-02)
+def _hub_time(v):
+    try:
+        d = dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except Exception:  # noqa: BLE001
+        return None
+    return int((d if d.tzinfo else d.replace(tzinfo=ET)).timestamp())
+
+
+def market_brain(now: int, hubs_dir=None) -> list:
+    """3-5 short lines from the Market Brain hub files that exist (nq/hubs/<id>.json); [] when none (the brief skips it).
+    A hub older than 30 h is marked old; a score only counts as 'beats the baseline' when hits/tries clears it by more than luck."""
+    hubs_dir = hubs_dir or HUBS
+    try:
+        order = [x for x in json.load(open(os.path.join(hubs_dir, "index.json"), encoding="utf-8")).get("hubs", []) if isinstance(x, str)]
+    except Exception:  # noqa: BLE001
+        order = []
+    order += [x for x in HUB_IDS if x not in order]
+    got = []
+    for hid in order[:12]:
+        try:
+            with open(os.path.join(hubs_dir, os.path.basename(hid) + ".json"), encoding="utf-8") as f:
+                h = json.load(f)
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(h, dict) or not str(h.get("headline") or "").strip():
+            continue
+        t = _hub_time(h.get("asof"))
+        got.append((hid, h, t is None or now - t > 30 * 3600))
+    if not got:
+        return []
+    fresh = [g for g in got if not g[2]] or got
+    lines = []
+    for hid, h, old in fresh[:1]:
+        lines.append(f"{str(h.get('title') or hid)[:30]}: {str(h['headline']).strip()[:200]}" + (" (old)" if old else ""))
+    tv = {}
+    for hid, h, old in fresh:
+        for x in h.get("today") or []:
+            if isinstance(x, dict) and str(x.get("v") or "").strip():
+                k = str(x.get("k") or "").lower()
+                for key, pat in (("bias", ("bias", "lean", "direction")), ("range", ("range",))):
+                    if key not in tv and any(k.startswith(p) or (key == "range" and p in k) for p in pat):
+                        tv[key] = str(x["v"]).strip()[:40]
+    if tv:
+        lines.append(", ".join(f"{k.capitalize()}: {v}" for k, v in tv.items()) + ".")
+    for hid, h, old in fresh[1:3]:
+        lines.append(f"{str(h.get('title') or hid)[:30]}: {str(h['headline']).strip()[:160]}" + (" (old)" if old else ""))
+    good, scored = [], 0
+    for hid, h, old in got:
+        s = h.get("score") if isinstance(h.get("score"), dict) else {}
+        try:
+            hits, tries = int(s.get("hits")), int(s.get("tries"))
+        except Exception:  # noqa: BLE001
+            continue
+        if tries <= 0 or not 0 <= hits <= tries:
+            continue
+        scored += 1
+        base = s.get("base", 0.5)
+        base = base / 100 if isinstance(base, (int, float)) and base > 1 else base
+        base = base if isinstance(base, (int, float)) and 0 < base < 1 else 0.5
+        if tries >= 20 and hits / tries - base > 1.645 * math.sqrt(base * (1 - base) / tries):
+            good.append(f"{str(h.get('title') or hid)[:30]} {round(100 * hits / tries)}% of {tries}")
+    if scored:
+        lines.append(("Beats its baseline out of sample: " + ", ".join(good) + ".") if good
+                     else "No hub beats its baseline yet: context only, never a reason to trade.")
+    return lines[:5]
+
+
+def build(now: int | None = None, bars=None, measured=None, hubs_dir=None) -> dict:
     now = int(now if now is not None else dt.datetime.now(UTC).timestamp())
     now_et = dt.datetime.fromtimestamp(now, ET)
     day = cme_day(now_et)
@@ -643,7 +713,7 @@ def build(now: int | None = None, bars=None, measured=None) -> dict:
                      "bars_to": f"{last_bar[1]:%Y-%m-%d %H:%M}" if last_bar else None,
                      "vix_date": (mvix or {}).get("date"), "vxn_date": (mvxn or {}).get("date"), "stale": stale},
             "market": market, "news": news, "bias": bias, "bots": bots, "recap": recap, "prev_recap": prev_recap,
-            "notes": notes[:5]}
+            "notes": notes[:5], **({"market_brain": mb} if (mb := market_brain(now, hubs_dir)) else {})}
 
 
 def dumps(b: dict) -> str:

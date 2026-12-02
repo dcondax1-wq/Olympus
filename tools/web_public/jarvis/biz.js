@@ -31,6 +31,9 @@ export const FILES = {
   payday: '../business/payday.json', steps: '../hub/steps.json', decisions: '../business/decisions.json', news: '../nq/news_week.json',
   events: '../pythia/events.json', status: '../status_feed.json', dash: '../business/dash.json', playbook: '../agency/expert/playbook.json',
 };
+// the Market Brain hubs (brain-page 2026-12-02, nq/market.html): nq/hubs/index.json + one small file per hub
+export const HUB_IDS = ['dayplan', 'news', 'liquidity', 'twins', 'intermarket', 'orderflow', 'edge'];
+FILES.hubs = '../nq/hubs/index.json'; HUB_IDS.forEach((id) => { FILES['hub_' + id] = '../nq/hubs/' + id + '.json'; });
 export const CHIPS = [
   { id: 'accounts', label: 'My accounts', q: 'How are my accounts?' },
   { id: 'intrade', label: 'In a trade?', q: 'Is ATLAS in a trade?' },
@@ -109,6 +112,7 @@ const RX = [
   ['intrade', /\b(in a trade|in trade|any trades? open|open (trade|position)s?|positions?|holding|in the market right now|trade on now)\b/],
   ['room', /\b(how much room|room do i|lose today|can i lose|daily loss( limit)?|max(imum)? loss|floor|how close am i to)\b|\b(zlarior|atlas|lit)\b.*\b(room|drawdown|cushion|buffer|lose)\b|\b(room|drawdown|cushion|buffer)\b.*\b(zlarior|atlas|lit|all (my )?accounts|each account|left)\b/],
   ['payout', /\b(pay ?outs?|pay ?day|get paid|paid out|withdraw(al)?|cash out|first check)\b/],
+  ['market', /\b(what (should|do|can|will) (i|we) expect|what to expect|expect(ed)? (today|this morning)|what'?s the (day )?bias|what is the (day )?bias|(today'?s|the day'?s|day) bias|bias (today|for today|this morning)|market brain|expected range|which way (is|will) (the )?(market|nq) (go|going|head)|what (is|will) (the )?(market|nq) (do|doing|going to do) today)\b/],   // brain-page 2026-12-02: the Market Brain hubs
   ['news', /\b(news|economic calendar|econ(omic)? (data|news|calendar)|cpi|fomc|nfp|payrolls|data (today|release)|big releases?|market movers?)\b/],
   ['steps', /\b(what should i do|what do i (need to )?do|my (to-?do|steps)|to-?do list|my list|anything for me|need(s)? me|waiting on me)\b/],
   ['kalshi', /\b(kalshi|k8)\b/],
@@ -685,6 +689,24 @@ A.web = async (deps, nowD, text) => {
   const st = offerOf('starter'), gr = offerOf('growth'), im = offerOf('immersive'), ca = offerOf('care');
   return { text: [`The three offers: Starter ${range(st)}, Growth ${range(gr)}, 3D / immersive ${range(im)}; a care plan ${range(ca)} on every site.`,
     'Ask me "what do I say to a roofer", "how do I price a 3D site", "best niche for 3D", or diagnose a prospect in 5 taps on Agency > Expert.'].join('\n'), src };
+};
+
+// ------------------------------------------------------------------------------------------------ the Market Brain ('market', brain-page 2026-12-02)
+// "what should I expect today" / "what's the bias": 2-3 sentences from nq/hubs/*.json through the same core as the page (nq/marketcore.js)
+async function marketCore(deps) {
+  if (deps && deps.market) return deps.market;
+  if (globalThis.MarketCore) return globalThis.MarketCore;
+  try { const m = await import(new URL('../nq/marketcore.js?v=1', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
+}
+A.market = async (deps, nowD) => {
+  const [M, ix] = await Promise.all([marketCore(deps), getFile('hubs', deps)]);
+  const ids = HUB_IDS.slice(), files = await Promise.all(ids.map((id) => getFile('hub_' + id, deps)));
+  const hubs = {}; ids.forEach((id, i) => { hubs[id] = files[i] && files[i].j; });
+  const got = files.filter(Boolean), src = got.length ? srcLine(`the Market Brain (nq/hubs, ${got.length} of ${ids.length} hubs)`, got.sort((a, b) => a.at - b.at)[0], +nowD) + ' Open NQ > Market Brain for all of it.'
+    : 'Source: nq/hubs: no hub files yet.';
+  if (!M || typeof M.view !== 'function') return { text: 'I cannot load the Market Brain right now.', src };
+  const v = M.view(ix && ix.j, hubs, { now: Math.floor(+nowD / 1000) });
+  return { text: M.say(v), src };
 };
 
 export async function answer(id, deps = {}, text = '') {

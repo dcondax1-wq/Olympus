@@ -137,6 +137,20 @@ def main():
     check("no yahoo in the tool", "yfinance" not in src and "query1.finance" not in src)
     check("read-only: no order code", "place_order" not in src and "arm(" not in src)
 
+    # 10. the Market Brain section (brain-page 2026-12-02): 3-5 lines from the hub files that exist, none -> no key at all
+    hub_fix = os.path.join(ROOT, "tests", "fixtures", "hubs")
+    noon = at("2026-12-02T12:00")
+    mb = P.market_brain(noon, hub_fix)
+    check("market brain: 3-5 lines, day plan headline first, bias + range, out-of-sample line",
+          3 <= len(mb) <= 5 and mb[0].startswith("Day plan: Expect") and "Bias: Up (mild), Range: 25,700 - 25,940." in mb
+          and mb[-1].startswith("Beats its baseline out of sample: Day plan 61% of 140"), str(mb))
+    with tempfile.TemporaryDirectory() as td:
+        check("market brain: no hub files -> [] and no market_brain key", P.market_brain(noon, td) == []
+              and "market_brain" not in P.build(at("2026-11-10T08:05"), bars=bars, measured=meas, hubs_dir=td))
+        check("market brain: a 40 h old hub is marked old", P.market_brain(at("2026-12-04T00:05"), hub_fix)[0].endswith("(old)"))
+    bb = P.build(noon, bars=bars, measured=meas, hubs_dir=hub_fix)
+    check("market brain: in the brief when hubs exist", bb.get("market_brain") == mb)
+
     print(f"\n{len(OK)} passed, {len(BAD)} failed")
     return 1 if BAD else 0
 

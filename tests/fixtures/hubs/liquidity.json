@@ -1,0 +1,71 @@
+{
+ "id": "liquidity",
+ "title": "Liquidity",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "Most likely draw is yesterday's high at 25,868.25 (64%); sell-side under 25,779 is the backup.",
+ "today": [
+  {
+   "k": "Lean",
+   "v": "Up",
+   "why": "more resting buy-side within 60 pts"
+  },
+  {
+   "k": "Nearest pool",
+   "v": "Asia low 25,779.25",
+   "why": "33 pts below"
+  }
+ ],
+ "stats": [
+  {
+   "k": "Previous day high hit rate",
+   "v": "71%",
+   "n": 412
+  }
+ ],
+ "score": {
+  "hits": 233,
+  "tries": 400,
+  "what": "Most-likely-draw calls, hit or not by 16:00, Jul-Nov 2026",
+  "base": 0.5
+ },
+ "levels": [
+  {
+   "price": 25868.25,
+   "name": "Previous day high",
+   "kind": "pdh",
+   "p_touch": 0.64
+  },
+  {
+   "price": 25904,
+   "name": "Equal highs",
+   "kind": "eqh",
+   "p_touch": 0.41
+  },
+  {
+   "price": 25779.25,
+   "name": "Asia low",
+   "kind": "asia_low",
+   "p_touch": 0.52
+  },
+  {
+   "price": 25731.5,
+   "name": "Previous day low",
+   "kind": "pdl",
+   "p_touch": 0.33
+  },
+  {
+   "price": 25985.75,
+   "name": "Previous week high",
+   "kind": "pwh",
+   "p_touch": 0.12
+  },
+  {
+   "price": 25640,
+   "name": "Previous week low",
+   "kind": "pwl",
+   "p_touch": 0.09
+  }
+ ],
+ "src": "tools/hubs/build_liquidity.py",
+ "method": "Pool map + learned touch chance (tools/dol_map.py)"
+}

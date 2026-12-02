@@ -1,0 +1,65 @@
+{
+ "id": "dayplan",
+ "title": "Day plan",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "Expect a two-way London open, then a push up toward yesterday's high after the 10:00 data.",
+ "today": [
+  {
+   "k": "Bias",
+   "v": "Up (mild)",
+   "why": "overnight held above the 18:00 open and the twin days closed up 6 of 10"
+  },
+  {
+   "k": "Expected range",
+   "v": "25,700 - 25,940",
+   "why": "VIX 16.8 day move of 118 pts around the 18:00 open"
+  },
+  {
+   "k": "Last price",
+   "v": "25,812.50",
+   "why": "NQ at 08:05 ET"
+  },
+  {
+   "k": "Day type",
+   "v": "Trend after 10:00",
+   "why": "ISM at 10:00 is the only big release"
+  }
+ ],
+ "stats": [
+  {
+   "k": "Days like today closed up",
+   "v": "58%",
+   "n": 212
+  },
+  {
+   "k": "Median day range",
+   "v": "236 pts",
+   "n": 212
+  }
+ ],
+ "score": {
+  "hits": 86,
+  "tries": 140,
+  "what": "Day-direction calls made at 08:00, scored at the 16:00 close, Jul-Nov 2026 (not used to build the rule)",
+  "base": 0.5
+ },
+ "levels": [
+  {
+   "price": 25940,
+   "name": "Range top",
+   "kind": "range"
+  },
+  {
+   "price": 25700,
+   "name": "Range bottom",
+   "kind": "range"
+  },
+  {
+   "price": 25790.25,
+   "name": "18:00 open",
+   "kind": "open"
+  }
+ ],
+ "src": "tools/hubs/build_dayplan.py",
+ "method": "Overnight drift + twin days + VIX band, pre-registered, scored out of sample"
+}

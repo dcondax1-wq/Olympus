@@ -1,0 +1,33 @@
+{
+ "id": "news",
+ "title": "News",
+ "asof": "2026-12-02T08:05:00-05:00",
+ "headline": "One big release: ISM Manufacturing at 10:00 ET. Bots stand down 5 min either side.",
+ "today": [
+  {
+   "k": "10:00",
+   "v": "ISM Manufacturing",
+   "why": "Tier 1: the last 12 prints moved NQ 62 pts on average in 15 min"
+  },
+  {
+   "k": "Fed speakers",
+   "v": "none",
+   "why": "quiet calendar"
+  }
+ ],
+ "stats": [
+  {
+   "k": "Avg 15-min move on ISM",
+   "v": "62 pts",
+   "n": 24
+  }
+ ],
+ "score": {
+  "hits": 41,
+  "tries": 60,
+  "what": "Called 'big move' vs 'small move' on release days, 2025-26",
+  "base": 0.5
+ },
+ "src": "tools/hubs/build_news.py",
+ "method": "Official calendars, tiered by past NQ reaction"
+}
