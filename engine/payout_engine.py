@@ -23,6 +23,7 @@ import math
 import os
 import sys
 import time
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILE_PATH = os.path.join(ROOT, "data", "payout_tile.json")
@@ -145,7 +146,7 @@ def rapid_row(st: dict, key: str, label: str | None, today: str) -> dict:
 
 def gather(today: str | None = None, sources=None) -> list:
     """Every funded account -> rows. sources (tests) = {"atlas": tracker|None, "extras": [trackers], "rapids": [(key, status, label)]}."""
-    today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date().isoformat()
+    today = today or dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()   # ET with DST (a fixed -5 said yesterday from 00:00 to 01:00 EDT)
     rows = []
     if sources is None:
         sources = {"atlas": None, "extras": [], "rapids": []}

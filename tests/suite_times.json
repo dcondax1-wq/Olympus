@@ -1,0 +1,9 @@
+{
+ "_about": "Seconds per suite (h8-testspeed 2026-12-02, 4-CPU cloud box, 3 suites at once). run_area.py only uses these to start the longest plain suites first; newer scratch/results/*.json on the machine win. Never decides pass/fail.",
+ "seconds": {
+  "lit_live": 1449, "multi_account": 471, "lit_more_entries": 789, "fleet": 447, "account_c": 292, "lite": 212,
+  "acctb_not_placed": 151, "prefix_invariance": 107, "lit_watch": 122, "poll_speed": 80, "lit_exit_route": 50,
+  "mind": 33, "lit_scale_in": 32, "lit_timing": 17, "poll_timing": 10, "lit_idm_sizing": 4, "dst": 334,
+  "zenith_mode": 120, "smoke": 80
+ }
+}

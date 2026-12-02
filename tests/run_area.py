@@ -357,7 +357,7 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
             report(i, r)
 
     br_tasks = [t for t in tasks if t[4]]
-    pl_tasks = [t for t in tasks if not t[4]]
+    pl_tasks = longest_first([t for t in tasks if not t[4]])
     lane = threading.Thread(target=browser_lane, args=(br_tasks,), daemon=True)
     lane.start()
     if jobs <= 1:
@@ -368,6 +368,39 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
             list(ex.map(plain, pl_tasks))
     lane.join()
     return [r for r in out if r is not None]
+
+
+TIMES_FILE = os.path.join(ROOT, "tests", "suite_times.json")
+
+
+def known_seconds() -> dict:
+    """suite (or suite:part) -> seconds of its last good run: tests/suite_times.json (committed seed), then every
+    scratch/results/*.json on this machine, newest wins. Used ONLY to order the plain lane (h8-testspeed 2026-12-02)."""
+    secs = {}
+    try:
+        secs.update(json.load(open(TIMES_FILE, encoding="utf-8")).get("seconds", {}))
+    except (OSError, ValueError):
+        pass
+    res = os.path.join(ROOT, "scratch", "results")
+    try:
+        files = sorted((f for f in os.listdir(res) if f.endswith(".json")), key=lambda f: os.path.getmtime(os.path.join(res, f)))
+    except OSError:
+        files = []
+    for f in files:
+        try:
+            for r in json.load(open(os.path.join(res, f), encoding="utf-8")).get("rows", []):
+                if r.get("state") == "PASS" and r.get("seconds"):
+                    secs[r["suite"]] = float(r["seconds"])
+        except (OSError, ValueError, AttributeError):
+            continue
+    return secs
+
+
+def longest_first(tasks: list) -> list:
+    """Plain tasks longest known time first (LPT): a 10-minute suite that starts last no longer runs alone at the end while
+    the other workers sit idle. Unknown suites count as 30 s; ties keep the area's order. Same suites, same checks, only the order."""
+    secs = known_seconds()
+    return sorted(tasks, key=lambda t: (-secs.get(t[2], secs.get(t[1], 30.0)), t[0]))
 
 
 def table(rows: list) -> str:
