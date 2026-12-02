@@ -90,7 +90,7 @@ def bot_payouts(root: str) -> tuple[list, list]:
         known.append((str(a["id"]), plan))
         f = a.get("funded") if isinstance(a.get("funded"), dict) else {}
         add(str(a["id"]), plan, f.get("payouts"), "data/accounts.json")
-    for nm in ("rapid.json", "rapid2.json"):
+    for nm in ("rapid.json", "rapid2.json", "rapid3.json"):
         r = _read(os.path.join(root, "data", nm))
         b = r.get("rapid") if isinstance(r, dict) and isinstance(r.get("rapid"), dict) else r
         if isinstance(b, dict) and (b.get("account") or b.get("payouts")):

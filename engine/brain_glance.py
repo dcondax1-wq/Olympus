@@ -359,7 +359,7 @@ def extra_ids(hb: dict) -> list:
         i = str(_d(r).get("id") or "")
         if i and i not in ids and i not in EXTRA_SKIP and not i.startswith("acct_c"):
             ids.append(i)
-    return [i for i in ("rapid", "rapid2") if i in ids] + [i for i in ids if i not in ("rapid", "rapid2")]
+    return [i for i in ("rapid", "rapid2", "rapid3") if i in ids] + [i for i in ids if i not in ("rapid", "rapid2", "rapid3")]
 
 
 def extra(hb: dict, rid: str) -> dict | None:
@@ -381,7 +381,7 @@ def extra(hb: dict, rid: str) -> dict | None:
     dis = _d(row.get("account")).get("disabled") or hrow.get("disabled")
     size_ = "25K" if _f(pr.get("start")) == 25000.0 else "50K"
     is_rapid = rid.startswith("rapid")
-    name = ("Rapid EOD" + (" #2" if rid == "rapid2" else "")) if is_rapid else \
+    name = ("Rapid EOD" + (f" #{rid[len('rapid'):]}" if rid in ("rapid2", "rapid3") else "")) if is_rapid else \
         EXTRA_NAMES.get(rid) or _t(row.get("name") or hrow.get("name") or rid, 30)
     gate = {"armed": hrow.get("armed"), "enabled": hrow.get("enabled", row.get("enabled")), "disabled": dis}
     out = {"id": rid, "name": name,

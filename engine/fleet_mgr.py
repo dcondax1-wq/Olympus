@@ -266,7 +266,7 @@ def gather() -> list:
             stage = str((book.get(key) or {}).get("stage") or r.get("stage") or "eval")
             if stage == "payout_ready":
                 stage = "funded"
-            label = KEY_LABEL.get(key) or (f"{LABEL[plan]}" + (" #2" if key == "rapid2" else "") if role == "rapid" else
+            label = KEY_LABEL.get(key) or (f"{LABEL[plan]}" + (f" #{key[len('rapid'):]}" if key in ("rapid2", "rapid3") else "") if role == "rapid" else
                                            str(r.get("label") or LABEL[plan]))
             pv = pays.get("atlas" if key == "atlas" else key) or {}
             n_pay, paid = int(pv.get("payouts_n") or 0), float(pv.get("paid") or 0)

@@ -873,7 +873,8 @@ class AccountC:
         # holding the other side (the same account is RapidBlitz.same_account_busy's one-position rule)
         rows = [(getattr(b, attr, None), who) for attr, who in
                 (("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid EOD"), ("acct_rb2", "BLITZ on the Rapid EOD #2"),
-                 ("acct_r", "ATLAS on the Rapid EOD"), ("acct_r2", "ATLAS on the Rapid EOD #2"))]
+                 ("acct_rb3", "BLITZ on the Rapid EOD #3"),
+                 ("acct_r", "ATLAS on the Rapid EOD"), ("acct_r2", "ATLAS on the Rapid EOD #2"), ("acct_r3", "ATLAS on the Rapid EOD #3"))]
         # red team 2026-11-23: ATLAS's combo lanes on the extra Builder accounts (engine/combo25.py, day-combo25: LiveBot.acct_x;
         # absent / {} = nothing) are another account's ATLAS too, once both branches are on pc
         rows += [(o, getattr(o, "label", "ATLAS on an extra account")) for o in (getattr(b, "acct_x", None) or {}).values()]

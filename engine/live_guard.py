@@ -206,7 +206,8 @@ def atlas_accounts(bot) -> list:
     # day-moneyaudit: + the combo's ATLAS lanes on extra Builders (engine/combo25.ComboAtlas, LiveBot.acct_x): they had no
     # missed-trade check and no 01:55 / 09:00 armed line
     xs = [x for x in (getattr(bot, "acct_x", None) or {}).values() if x is not None] if isinstance(getattr(bot, "acct_x", None), dict) else []
-    return [a for a in [getattr(bot, "acct_b", None), getattr(bot, "acct_r", None), getattr(bot, "acct_r2", None)] + xs
+    return [a for a in [getattr(bot, "acct_b", None), getattr(bot, "acct_r", None), getattr(bot, "acct_r2", None),
+                getattr(bot, "acct_r3", None)] + xs
             if a is not None and not _paper(a)]
 
 
@@ -217,7 +218,7 @@ def missing_configured(bot, root=None) -> list:
     out = []
     try:
         from . import launch_check as LC
-        for slot in ("rapid", "rapid2"):
+        for slot in ("rapid", "rapid2", "rapid3"):
             f = LC.rapid_fact(bot, slot=slot)
             if not f or f.get("error"):
                 continue

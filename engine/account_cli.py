@@ -179,7 +179,7 @@ def inventory() -> list:
             stage="funded" if n["mode"] == "funded" else "eval", bots=cli.get("bots") or "lit", role="extra", id=n["id"],
             armed=n["armed"], enabled=n["enabled"], mffu=n["firm"] == "MFFU", cli=bool(cli),
             atlas_when_funded=bool(cli.get("atlas_when_funded")))
-    for sl in ("rapid", "rapid2"):            # the Rapid EOD (data/rapid.json) and the 2nd Rapid (data/rapid2.json)
+    for sl in ("rapid", "rapid2", "rapid3"):  # the Rapid EOD (data/rapid.json), the 2nd / 3rd Rapid (data/rapid2.json, rapid3.json)
         try:
             rp = _rapid()
             blk = rp.read() if sl == "rapid" else rp.read(rp.slot_path(sl))
@@ -243,6 +243,21 @@ def slots(rows=None) -> dict:
     out["lucid_evals"] = sum(1 for r in luc if r["stage"] == "eval")
     out["lucid_funded"] = sum(1 for r in luc if r["stage"] == "funded")
     return out
+
+
+def funded_cap_note(stage: str = "eval", rows=None) -> str | None:
+    """find-money 2026-12-02: MFFU allows 5 sim funded accounts in all. The count if every MFFU eval you hold (this one
+    included) passes, said at purchase: a pass beyond 5 cannot be activated. None when it fits with room to spare."""
+    try:
+        s, L = slots(rows), limits()
+        cap = int(L["funded"])
+        n = int(s["funded"]) + int(s["evals"]) + 1                 # every eval passing, this new account included
+        if n < cap:
+            return None
+        return (f"MFFU funded cap: {s['funded']} funded + {int(s['evals']) + (1 if stage == 'eval' else 0)} evals = {n} if all pass, "
+                f"MFFU allows {cap} in all" + (": one pass would wait for a free slot" if n > cap else ": this fills the last slot"))
+    except Exception:
+        return None
 
 
 def slots_text(rows=None) -> str:
@@ -341,6 +356,10 @@ def add(plan: str, name: str, bots: str | None = None, start: str | None = None,
         notes += list(LUCID_LINES)
     elif stage == "eval" and not _is_sim(name) and s[plan] >= L[plan]:
         notes.append(f"MFFU already has your {L[plan]} funded {P['label']}: a pass of this eval cannot be activated until one goes")
+    if plan not in LUCID_PLANS and not _is_sim(name):
+        fc = funded_cap_note(stage, rows)
+        if fc:
+            notes.append(fc)
     if plan in RAPID_PLANS:
         r = _add_rapid(name, start, funded, rows, plan, from_eval=from_eval)
     elif bots == "atlas":
@@ -413,7 +432,7 @@ def _add_atlas(name, start, funded, rows) -> dict:
 
 def _add_rapid(name, start, funded, rows, plan="rapideod", from_eval=None) -> dict:
     """A Rapid EOD 25K / 50K: LIT + ATLAS on one account (engine/rapid.py). Two at a time (day-multirapid 2026-11-20): the 1st
-    in data/rapid.json exactly as before, the 2nd in data/rapid2.json. Added DISARMED; only START BOT's typed phrase arms."""
+    in data/rapid.json exactly as before, the 2nd in data/rapid2.json, the 3rd in data/rapid3.json (find-money-rapid3). Added DISARMED; only START BOT's typed phrase arms."""
     rp, P = _rapid(), PLANS[plan]
     lbl = "Rapid EOD" if plan == "rapideod" else P["label"]
     nm = str(name or "").strip()
@@ -441,19 +460,19 @@ def _add_rapid(name, start, funded, rows, plan="rapideod", from_eval=None) -> di
              next((k for k, b in blks.items() if b is None), None)
     if sl is None:
         held = ", ".join(f"{b['account']} ({rp.plan_info(b)['label']})" for b in blks.values() if b)
-        return {"ok": False, "error": f"both Rapid slots are taken ({held}): remove one first: "
+        return {"ok": False, "error": f"all {len(rp.SLOTS)} Rapid slots are taken ({held}): remove one first: "
                                       f"python -X utf8 -m engine.accounts remove --name \"<Name>\""}
     cur = blks[sl]
     p = rp.slot_path(sl)
-    two = sl == "rapid2"
+    two = sl != "rapid"
     others = {f"{r['role']} {r['id']}": r["name"] for r in rows if r["role"] != "rapid"}
     for k, b in blks.items():
         if k != sl and b is not None:
-            others["the other Rapid"] = b["account"]          # two Rapids never share a Name
+            others[f"the Rapid #{rp.slot_no(k)}"] = b["account"]   # two Rapids never share a Name
     if cur is not None and str(cur.get("plan") or rp.PRESET) != P["preset"]:
         return {"ok": False, "error": f"{cur['account']} is already the {rp.plan_info(cur)['label']}: a Name keeps its plan. "
                                       f"Remove it first: python -X utf8 -m engine.accounts remove --name \"{cur['account']}\""}
-    tag = " (Rapid #2)" if two else ""
+    tag = f" (Rapid #{rp.slot_no(sl)})" if two else ""
     if funded:
         if cur is None:
             r = rp.set_account(nm, start, p, others=others, allow=_allow_raise, preset=P["preset"])
@@ -498,7 +517,7 @@ def remove(name: str) -> dict:
     go = _go()
     if r["role"] == "rapid":
         rp = _rapid()
-        rp.off(rp.slot_path("rapid2") if r.get("id") == "rapid2" else None)
+        rp.off(rp.slot_path(r["id"]) if r.get("id") in ("rapid2", "rapid3") else None)
         if not any(x["name"] == r["name"] for x in inventory()):
             _allow(r["name"], remove=True)
         return {"ok": True, "say": f"Removed {r['name']} (the Rapid EOD): no new trades on it after the next START BOT."}
@@ -538,15 +557,17 @@ def arm(phrase: str) -> list:
     if held:
         out.append(f"NOT armed (no written OK from Lucid recorded yet): {', '.join(held)}. When Lucid says yes in writing: "
                    "python -X utf8 -m engine.accounts lucid-ok --name \"<Name>\"")
-    try:                                     # the 2nd Rapid (data/rapid2.json; the 1st is armed by go.step_arm itself)
-        rp = _rapid()
-        rr = rp.arm(phrase, rp.slot_path("rapid2"))
-        if not rr.get("off"):
-            b2 = rp.read(rp.slot_path("rapid2")) or {}
-            out.append(f"{rp.plan_info(b2)['label']} #2 (LIT + ATLAS): "
-                       + (f"armed {rr.get('account')}" if rr.get("ok") else f"NOT armed: {str(rr.get('error'))[:160]}"))
-    except Exception as e:
-        out.append(f"Rapid #2: NOT armed ({e.__class__.__name__}: {e})")
+    for sl in ("rapid2", "rapid3"):          # the 2nd / 3rd Rapid (data/rapid2.json, rapid3.json; the 1st is armed by go.step_arm)
+        n = sl[len("rapid"):]
+        try:
+            rp = _rapid()
+            rr = rp.arm(phrase, rp.slot_path(sl))
+            if not rr.get("off"):
+                b2 = rp.read(rp.slot_path(sl)) or {}
+                out.append(f"{rp.plan_info(b2)['label']} #{n} (LIT + ATLAS): "
+                           + (f"armed {rr.get('account')}" if rr.get("ok") else f"NOT armed: {str(rr.get('error'))[:160]}"))
+        except Exception as e:
+            out.append(f"Rapid #{n}: NOT armed ({e.__class__.__name__}: {e})")
     return out
 
 
@@ -619,7 +640,7 @@ def status_lines() -> list:
         line = _label(r)
         try:
             if r["role"] == "rapid":
-                line += " | " + _rapid().status(slot="rapid2" if r.get("id") == "rapid2" else "rapid")["text"]
+                line += " | " + _rapid().status(slot=r["id"] if r.get("id") in ("rapid2", "rapid3") else "rapid")["text"]
             elif r["plan"] in PLANS and r["plan"] not in RAPID_PLANS:
                 m = go._money(r["name"], PLANS[r["plan"]]["preset"], r["role"] == "main", bals)
                 line += f" | ${float(m['balance']):,.2f}, floor ${float(m['floor']):,.2f} ({m['source']})"

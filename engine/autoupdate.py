@@ -270,8 +270,10 @@ def extra_flat_reason(bot) -> str | None:
     try:
         rows = [(getattr(bot, nm, None), lab) for nm, lab in (("acct_b", "ATLAS"), ("acct_c", "account C"), ("acct_r", "the Rapid lane"),
                                                               ("acct_r2", "the 2nd Rapid lane"),
+                                                              ("acct_r3", "the 3rd Rapid lane"),
                                                               ("acct_rb", "BLITZ on the Rapid EOD"),
-                                                              ("acct_rb2", "BLITZ on the Rapid EOD #2"))]
+                                                              ("acct_rb2", "BLITZ on the Rapid EOD #2"),
+                                                              ("acct_rb3", "BLITZ on the Rapid EOD #3"))]
         rows += [(x, getattr(x, "label", "ATLAS's combo lane")) for x in (getattr(bot, "acct_x", None) or {}).values()]  # engine/combo25
         for a, lab in rows:
             if a is None:

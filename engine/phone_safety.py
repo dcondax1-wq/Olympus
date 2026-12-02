@@ -255,7 +255,7 @@ def status_view(bot, env=None, now=None, state_path: str | None = None, log_path
     try:
         for acc in list(getattr(getattr(bot, "accts", None), "accounts", None) or []):
             n += getattr(acc, "open_t", None) is not None
-        for name in ("acct_b", "acct_r", "acct_r2"):
+        for name in ("acct_b", "acct_r", "acct_r2", "acct_r3"):
             a = getattr(bot, name, None)
             n += a is not None and getattr(a, "open_t", None) is not None
         for a in (getattr(bot, "acct_x", None) or {}).values():        # engine/combo25 (off = {})

@@ -61,7 +61,8 @@ def wanted(blk: dict | None) -> tuple:
 def _state_path(bot_state_path: str | None, slot: str = "rapid") -> str:
     p = bot_state_path or os.path.join(RP.ROOT, "data", "live_state.json")
     base, ext = os.path.splitext(p)
-    return base + ("_acctrb2" if slot == "rapid2" else "_acctrb") + (ext or ".json")
+    from . import rapid as _RP
+    return base + "_acctrb" + _RP.suffix(slot) + (ext or ".json")
 
 
 def spec_of(blk: dict, lit_account=None, b_account=None) -> dict | None:
@@ -86,7 +87,7 @@ class RapidBlitz(AC.AccountC):
     """BLITZ on the Rapid EOD 25K eval (LiveBot.acct_rb / acct_rb2): account C's code on the Rapid's account."""
 
     def __init__(self, bot, spec, blk, slot: str = "rapid", state_path=None, adapter_factory=None):
-        self.slot = "rapid2" if slot == "rapid2" else "rapid"
+        self.slot = slot if slot in ("rapid2", "rapid3") else "rapid"
         self.blk = dict(blk or {})
         self.P = RP.plan_info(self.blk)
         super().__init__(bot, spec, state_path=state_path or _state_path(getattr(bot, "state_path", None), self.slot),
@@ -95,7 +96,7 @@ class RapidBlitz(AC.AccountC):
 
     # ---- plumbing
     def tag(self) -> str:
-        return "acctrb2" if self.slot == "rapid2" else "acctrb"
+        return "acctrb" + RP.suffix(self.slot)
 
     def adapter_cfg(self) -> dict:
         c = super().adapter_cfg()
@@ -115,7 +116,7 @@ class RapidBlitz(AC.AccountC):
                      and RP.slot_of(a.spec) == self.slot), None)
 
     def atlas(self):
-        return getattr(self.bot, "acct_r2" if self.slot == "rapid2" else "acct_r", None)
+        return getattr(self.bot, RP.ra_attr(self.slot), None)
 
     def sharers(self) -> list:
         return [x for x in (self.lane(), self.atlas()) if x is not None]

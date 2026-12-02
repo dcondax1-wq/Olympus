@@ -297,7 +297,7 @@ class ComboAtlas(RapidAtlas):
         # red team 2026-11-23 (day-rapidsize): BLITZ (account C) and BLITZ on a Rapid EOD 25K eval (engine/rapid_blitz.py;
         # absent = nothing) holding or still closing the other side is a hedge too
         for attr, who in (("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid EOD"),
-                          ("acct_rb2", "BLITZ on the Rapid EOD #2")):
+                          ("acct_rb2", "BLITZ on the Rapid EOD #2"), ("acct_rb3", "BLITZ on the Rapid EOD #3")):
             o = getattr(b, attr, None)
             if o is None or o is self:
                 continue

@@ -163,7 +163,8 @@ def bot_held(bot, router=None) -> set:
     adapters (LIT, ATLAS account B, account C, the Rapid's ATLAS lane, every extra account) or a fleet follower's position."""
     out = set()
     ads = [getattr(bot, "adapter", None)] + [getattr(getattr(bot, a, None), "adapter", None)
-                                             for a in ("acct_b", "acct_r", "acct_r2", "acct_c", "acct_rb", "acct_rb2")]
+                                             for a in ("acct_b", "acct_r", "acct_r2", "acct_r3", "acct_c", "acct_rb", "acct_rb2",
+                                                       "acct_rb3")]
     ads += [getattr(a, "adapter", None) for a in (getattr(router, "accounts", None) or [])]
     ads += [getattr(x, "adapter", None) for x in (getattr(bot, "acct_x", None) or {}).values()]   # engine/combo25 (off = {})
     for ad in ads:

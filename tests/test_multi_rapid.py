@@ -17,8 +17,8 @@ Paper bots, temp files, Sim / made-up names only: nothing routed to a real Ninja
   e. restart mid-day: a close booked on each Rapid comes back on the same Rapid after a new bot start (nothing mixed)
   f. the 1st Rapid's file is never rewritten by a bot start; an old bot (one Rapid) reads data/rapid.json the same and never
      sees data/rapid2.json (rollback = delete nothing)
-  g. adding: a 2nd Rapid = slot 2, DISARMED; only the typed phrase (START BOT / the add box's Start) arms it; a 3rd is refused;
-     the same Name never takes both slots
+  g. adding: a 2nd Rapid = slot 2, DISARMED; only the typed phrase (START BOT / the add box's Start) arms it; a 3rd = slot 3,
+     a 4th is refused (find-money-rapid3: 3 slots); the same Name never takes two slots
 """
 from __future__ import annotations
 
@@ -244,7 +244,10 @@ def part_f_g(tmp):
               and (rapid.read() or {}).get("armed") is False, (r1, r2))
         check("f. adding the 2nd never rewrites the 1st's file", open(rapid.path(), "rb").read() == raw1)
         r3 = AC.add("rapideod", "Sim207")
-        check("g. a 3rd Rapid is refused (both slots taken)", r3.get("ok") is False and "both Rapid slots" in str(r3.get("error")), r3)
+        r3b = AC.add("rapideod", "Sim211")
+        check("g. a 3rd Rapid -> slot 3 (find-money-rapid3); a 4th is refused (all 3 slots taken)",
+              r3.get("ok") and r3.get("slot") == "rapid3" and r3b.get("ok") is False and "all 3 Rapid slots" in str(r3b.get("error")), (r3, r3b))
+        AC.remove("Sim207")
         r4 = AC.add("rapideod", N1)
         check("g. the 1st Rapid's Name never goes into slot 2", r4.get("ok") is False and (rapid.read(rapid.slot_path("rapid2")) or {})
               .get("account") == N2, r4)
