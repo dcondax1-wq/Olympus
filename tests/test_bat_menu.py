@@ -32,7 +32,7 @@ HEADER = ('set "LE_HOME=%~dp0"\r\nif not exist "%~dp0engine\\" if exist "%~dp0..
 # deliberate bare names: the phone site's own download copies (tools/web_public/pc/X.bat), the BOT_MOVE folder's loose copy,
 # and tests that compare a file's basename
 ALLOW = {"scripts/move_bot.ps1": {"MOVE_BOT"}, "tests/test_pc_care.py": {"PC_CARE", "CLEAN_STORAGE", "UNDO_PC_TUNE", "STATUS"},
-         "tests/test_clean_storage.py": {"CLEAN_STORAGE"}, "tests/test_zenith_pages.py": {"FRESH_START"},
+         "tests/test_clean_storage.py": {"CLEAN_STORAGE"}, "tests/test_make_room.py": {"MAKE_ROOM"}, "tests/test_zenith_pages.py": {"FRESH_START"},
          "tests/test_trading_home.py": {"TEST_ALERT"}, "tools/web_public/settings/index.html": {"FRESH_START"},
          "tools/build_web_dashboard.py": {"RUN_MONEY"},
          "tests/test_bat_shortcuts.py": {"BOTS_BACK", "KALSHI_LIVE"},
