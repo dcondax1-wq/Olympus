@@ -2,7 +2,7 @@
 Offline: fakes and temp folders only; nothing arms, routes or flattens.
 
   a. the checklist: 50K asks MFFU first (one Builder funded rule), 25K #2 does not; steps end with the payout line; the PASSED push
-     (engine/lifecycle.texts) keeps its old first sentence and adds the exact steps, under 900 characters
+     (engine/lifecycle.texts) is NOT changed (one-sentence pushes): the steps live on business/pass.html
   b. the stand-down is real: lifecycle "passed" blocks every lane's key (lit, x:<id>), sticky, the other accounts still trade
   c. guard a: NinjaTrader at the target 5 min with the bot not stood down = ONE alert; under 5 min / under the target / a Rapid /
      a funded account / a stale row = none; the clock restarts when it drops back under
@@ -73,12 +73,14 @@ def part_a():
     check("a3 payout lines: 50K $2,000 at $4,100, 25K $1,000 at $2,100", "$2,000 at $4,100" in s50[-1]["t"] and "$1,000 at $2,100" in s25[-1]["t"])
     check("a4 bot_does: target balance $53,000 / $26,500, no new trade, open trade keeps its stop", "$53,000" in PP.bot_does("builder50k")[0]
           and "$26,500" in PP.bot_does("builder25k")[0] and "keeps its own stop" in PP.bot_does("builder50k")[1])
+    # red team 2026-12-02: every phone channel sends ONE sentence <= 110 chars (engine/msg_style, owner 2026-11-30), so steps appended
+    # to the PASSED body never reached the phone: lifecycle.texts stays as it was; the steps live on business/pass.html
     t, b = LC.texts("passed", "Zlarior 50K", {"balance": 53012.4})
-    check("a5 PASSED push: old first sentence kept + the exact steps, <= 900 chars", t == "Zlarior 50K PASSED: $53,012"
-          and b.startswith("MFFU locks it until the funded account is issued. Send Claude the new account name.")
-          and "Add account" in b and "Ask MFFU first" in b and len(b) <= 900, (t, len(b)))
-    _t, b25 = LC.texts("passed", "Zlarior 25K #2", {"balance": 26510})
-    check("a6 the 25K #2 push has no 'ask MFFU first' step", "Ask MFFU first" not in b25 and "Add account" in b25)
+    from engine import msg_style as MS
+    one = MS.sentence({"kind": "report", "key": "life:passed:lit:x"}, t, b)
+    check("a5 PASSED push unchanged (no steps appended) and one phone sentence <= 110 chars", t == "Zlarior 50K PASSED: $53,012"
+          and "Add account" not in b and len(one) <= 110 and "53,012" in one, (t, one))
+    check("a6 the steps are on the page instead (pass.json via site())", any("Add account" in s_["t"] for e in PP.site()["evals"] for s_ in e["steps"]))
     for k, nm in (("pass:open", "a7 no account Name in any text"),):
         txt = json.dumps(PP.site()) + PP.alert_steps("Zlarior 50K")
         check(nm, "TEST1111" not in txt and not re.search(r"MFFU(EV|SF)[A-Z0-9]{4,}-", txt))
