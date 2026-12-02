@@ -2728,6 +2728,13 @@ class NinjaTraderAdapter:
                     self._note_problem(f"stop filled at {fmt_px(x['avg'])}, not at the bot's stop {fmt_px(lg['stop'])}: moved by hand")
             except (TypeError, ValueError):
                 pass
+            try:                                       # find-leak-handmove2: a TARGET (a limit: fills at its price or better) filled
+                #                                        clearly SHORT of the bot's target = pulled in by hand; booked at once, like a moved stop
+                if name == "TARGET" and x.get("avg") is not None and (float(lg["target"]) - float(x["avg"])) * lg["dir"] > STOP_MOVED_PTS:
+                    lg["target_moved"] = True
+                    self._note_problem(f"target filled at {fmt_px(x['avg'])}, not at the bot's target {fmt_px(lg['target'])}: moved by hand")
+            except (TypeError, ValueError, KeyError):
+                pass
             if other and other["state"] in LIVE_STATES:
                 self._send_lines([cancel_line(other_id)], "CANCEL (OCO leftover)")
                 self._risk(f"{name} filled but the other leg was still working: cancel sent ({other_id})")
