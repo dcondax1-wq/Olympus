@@ -646,5 +646,6 @@ AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git gre
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
 AREAS["pc"].append("nt_withdrawn_entry")   # find-bot 2026-12-02: a withdrawn entry that may still run blocks a 2nd entry (no double size)
+AREAS["pc"] += ["nt_withdrawn_late_report", "stale_closing_alert"]   # find-bot-stalealert 2026-12-02: a late withdrawn report is closed; a stuck close alerts once
 if __name__ == "__main__":
     sys.exit(main())

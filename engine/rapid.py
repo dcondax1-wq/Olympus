@@ -528,8 +528,40 @@ def _open_leg(ad, d=None):
         if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES:
             ld = int(lg.get("dir") or (1 if str(lg.get("side") or "").upper() == "BUY" else -1))
             if d is None or ld == d:
+                _stale_closing(ad, lg)
                 return lg
     return None
+
+
+# find-bot-stalealert (red team): a 'closing' leg the partner lane never resolves (its account has a problem and stops
+# ticking, NinjaTrader frozen) keeps every guard above failing closed all day, silently. Once a guard has seen the same
+# closing leg for STALE_CLOSING_S, that leg's own adapter raises ONE alert (per leg, per process). Never raises.
+STALE_CLOSING_S = 600
+_STALE_SEEN: dict = {}
+_STALE_CLOCK = None                     # tests: a fake clock; None = time.time
+
+
+def _stale_closing(ad, lg):
+    try:
+        if lg.get("status") != "closing":
+            return
+        import time as _t
+        now = float((_STALE_CLOCK or _t.time)())
+        key = (id(ad), str(lg.get("entry_id") or id(lg)))
+        rec = _STALE_SEEN.setdefault(key, {"first": now, "said": False})
+        if rec["said"] or now - rec["first"] < STALE_CLOSING_S:
+            return
+        rec["said"] = True
+        mins = int((now - rec["first"]) // 60)
+        side = "LONG" if int(lg.get("dir") or 0) == 1 or str(lg.get("side") or "").upper() == "BUY" else "SHORT"
+        text = (f"{side} {lg.get('instrument') or 'MNQ'} close on {getattr(ad, 'account', '?')} not confirmed by NinjaTrader for "
+                f"{mins} min: entries that would trade against it (or share the account) are blocked - check NinjaTrader "
+                "Positions / Orders (flatten by hand if it is still open)")
+        risk = getattr(ad, "_risk", None)
+        if callable(risk):
+            risk(text, alert=True)
+    except Exception:
+        pass
 
 
 class RapidAtlas(AB.AccountB):

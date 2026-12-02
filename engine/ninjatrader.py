@@ -2130,7 +2130,8 @@ class NinjaTraderAdapter:
             if live and now - float(w["cancel_at"] or 0) >= 30:
                 w["cancel_at"] = now
                 self._send_lines([cancel_line(i) for i in live], "CANCEL (closed trade's order still working)")
-            if not live and not w["leftover"] and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []):
+            if not live and not w["leftover"] and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []) \
+                    and now >= float(w.get("until") or 0):
                 lg.pop("watch", None)
                 continue
             if now - float(w["since"]) > 4 * 3600:
@@ -2515,6 +2516,8 @@ class NinjaTraderAdapter:
         except Exception:
             return []
 
+    WITHDRAWN_WATCH_S = 1800            # a withdrawn entry nobody reported in its window stays on the late-fill watch this long
+
     def _clamp_withdrawn(self, now):
         """find-bot-withdrawn2: a withdrawal stamped in the future (the clock stepped back by FIX_CLOCK / NTP, or a state file
         saved before such a step) counts from now: it blocks new entries for at most pending_timeout, never for the jump."""
@@ -2548,6 +2551,15 @@ class NinjaTraderAdapter:
                                   "filled yet): watched as a pending entry (protected if it fills, cancelled if it does not)")
             elif st is None and now - w["t"] < self.pending_timeout:
                 keep.append(w)
+            elif st is None:
+                # find-bot-stalealert (red team): nothing reported in the window. NinjaTrader may still report it later (frozen,
+                # catching up): the entry goes on the retired-order watch for WITHDRAWN_WATCH_S, so a late fill is closed at
+                # once + alert (_tick_watch's late-fill path) instead of an unstopped position nobody knows until 15:55
+                lg = w["leg"]
+                lg["watch"] = {"since": now, "why": "withdrawn entry (no report in the window)", "filled": {lg["entry_id"]: 0},
+                               "cancel_at": 0.0, "close_at": 0.0, "leftover": 0, "until": float(now) + self.WITHDRAWN_WATCH_S}
+                if not any(x is lg for x in self.watch):
+                    self.watch.append(lg)
         self.withdrawn = keep
 
     def _tick_leg(self, lg, now):
