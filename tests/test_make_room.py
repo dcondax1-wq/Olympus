@@ -293,6 +293,9 @@ def part_f():
     check("f. ... and behind the -DryRun branch (a dry run never reaches them)", not dr, dr)
     check("f. param -DryRun and -Ask; the ending line 'Freed ... moved ...'; the log logs\\make_room-*.txt",
           "[switch]$DryRun" in ps and "[switch]$Ask" in ps and '"Freed "' in ps and "moved " in ps and '"make_room-"' in ps)
+    check("f. the closing hint: GB skipped only because NinjaTrader / the bot ran -> ONE line 'For about N GB more: after 5 PM ...'",
+          "$script:Later += [int64]$it.bytes" in ps and "For about " in ps and "after 5 PM, close NinjaTrader and stop the bot" in ps
+          and "then START the bot" in ps)
     check("f. no questions by default: Ask-YN answers yes unless -Ask", "if (-not $Ask) { return $true }" in ps)
     check("f. ONE Windows Yes at the start (RunAs of itself with -Elevated, never during -DryRun); No = the rest still runs",
           ps.count("-Verb RunAs") == 1 and "'-Elevated'" in ps and "-not $DryRun -and -not $Elevated" in ps and "You clicked No" in ps)
