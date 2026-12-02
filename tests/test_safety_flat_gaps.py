@@ -106,7 +106,11 @@ def part3():
         def boom2(t):
             raise RuntimeError("a flat time bug")
 
+        def boom3(t):
+            raise RuntimeError("a leg tick bug")
+
         ad._tick_flat_time = boom2
+        ad._tick_watch = boom3                     # the leg part of the tick raises (no leg left after the close above)
         ad.tick()
         txt = " | ".join(logs)
         check("3. leg tick AND flat time raise: both errors are logged", "a leg tick bug" in txt and "a flat time bug" in txt, txt[:300])
