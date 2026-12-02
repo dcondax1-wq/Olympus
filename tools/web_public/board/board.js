@@ -39,7 +39,9 @@
     kv('Room', a.chip === 'PASSED' ? 'n/a' : M.usd(a.room));
     // a funded account: the SAME "to payout" every page shows (pc_feed.js payoutLines = the payout coach's need_more), its details in Payouts below
     const payTo = window.BOARD && window.BOARD.payTo ? window.BOARD.payTo[a.card || a.key] : undefined;
-    if (a.chip === 'funded') kv('To payout', payTo === 0 ? 'ready' : payTo != null ? M.usd(payTo) : 'see Payouts');
+    // find-site-payline 2026-12-02: name the line: Accounts / Live say $1,699 to the $2,100 max ask, this one is MFFU's $1,350 first ask
+    const payLine = window.BOARD && window.BOARD.payLine ? window.BOARD.payLine[a.card || a.key] : undefined;
+    if (a.chip === 'funded') kv(payLine != null ? `To the ${M.usd(payLine)} ask` : 'To payout', payTo === 0 ? 'ready' : payTo != null ? M.usd(payTo) : 'see Payouts');
     else kv('To pass', a.chip === 'PASSED' ? 'done' : M.usd(a.to_pass));
     c.appendChild(dl);
     const age = a.src_t ? now - a.src_t : null;
@@ -115,12 +117,12 @@
     let lite = null;
     try { if (!demo && window.PC_FEED) lite = await window.PC_FEED.fetchLatest({ feedUrl: '../status_feed.json' }); } catch (e) { /* none */ }
     // truth (Olympus 2): the funded accounts' "to payout" through the same rule as every page (pc_feed.js payoutLines + the payout coach)
-    window.BOARD.payTo = {};
+    window.BOARD.payTo = {}; window.BOARD.payLine = {};
     try {
       if (lite && lite.board && window.PC_FEED && window.PC_FEED.payoutLines && window.PAYOUT_COACH) {
         const pb = JSON.parse(JSON.stringify(lite.board));
         window.PC_FEED.payoutLines(pb, [], lite, window.PAYOUT_COACH);
-        for (const k of Object.keys(pb)) if (pb[k] && typeof pb[k] === 'object' && /funded/i.test(String(pb[k].status || '')) && pb[k].to_target != null) window.BOARD.payTo[k] = Math.max(0, pb[k].to_target);
+        for (const k of Object.keys(pb)) if (pb[k] && typeof pb[k] === 'object' && /funded/i.test(String(pb[k].status || '')) && pb[k].to_target != null) { window.BOARD.payTo[k] = Math.max(0, pb[k].to_target); if (pb[k].payout_line != null) window.BOARD.payLine[k] = pb[k].payout_line; }
       }
     } catch (e) { /* the tile says 'see Payouts' */ }
     draw(M.pick({ site, lite, plan, fixture, demo }, nowS()));
