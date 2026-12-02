@@ -50,9 +50,32 @@ PATH = None                     # tests: another file
 # Slot "rapid" = data/rapid.json, ids "rapid" / "acctr" exactly as before (today's Rapid: nothing moves, an older bot still
 # reads it); slot "rapid2" = data/rapid2.json, LIT lane id "rapid2", ATLAS order tag "acctr2_", state *_acctr2.json, alert key
 # ":r2:acctr". Missing data/rapid2.json = OFF = the bot is exactly today's.
-SLOTS = ("rapid", "rapid2")
+# find-money-rapid3 2026-12-02 (lead: the fleet plan is 3 Rapids): slot "rapid3" = data/rapid3.json, lane id "rapid3", ATLAS tag
+# "acctr3_", state *_acctr3.json, alert key ":r3:acctr", bot attrs acct_r3 / acct_rb3. Missing data/rapid3.json = OFF = today's bot.
+SLOTS = ("rapid", "rapid2", "rapid3")
 LOCAL_REL2 = os.path.join("data", "rapid2.json")
 PATH2 = None                    # tests: another file (default: PATH's folder + rapid2.json when PATH is set)
+PATH3 = None                    # the same for rapid3.json
+
+
+def suffix(slot) -> str:
+    """"" for the 1st Rapid, "2" / "3" for the others (file, lane id, tag and bot-attribute suffix)."""
+    sl = str(slot or "")
+    return sl[len("rapid"):] if sl in SLOTS and sl != "rapid" else ""
+
+
+def ra_attr(slot) -> str:
+    """The LiveBot attribute of a slot's ATLAS lane: acct_r, acct_r2, acct_r3."""
+    return "acct_r" + suffix(slot)
+
+
+def rb_attr(slot) -> str:
+    """The LiveBot attribute of a slot's BLITZ lane: acct_rb, acct_rb2, acct_rb3."""
+    return "acct_rb" + suffix(slot)
+
+
+def slot_no(slot) -> int:
+    return int(suffix(slot) or 1)
 PRESET = "mffu_rapid_eod_50k"
 PLAN = "rapideod50k"
 LANE_ID = "rapid"
@@ -102,23 +125,27 @@ def path(p: str | None = None) -> str:
 
 
 def slot_path(slot: str = "rapid") -> str:
-    """The file of a slot: "rapid" = path() (unchanged), "rapid2" = data/rapid2.json."""
+    """The file of a slot: "rapid" = path() (unchanged), "rapid2" = data/rapid2.json, "rapid3" = data/rapid3.json."""
     if slot == "rapid":
         return path()
-    if slot != "rapid2":
+    if slot not in SLOTS:
         raise ValueError(f"unknown Rapid slot {slot!r}")
-    if PATH2:
-        return PATH2
+    own = PATH2 if slot == "rapid2" else PATH3
+    if own:
+        return own
     if PATH:
-        return os.path.join(os.path.dirname(PATH), "rapid2.json")
-    return os.path.join(ROOT, LOCAL_REL2)
+        return os.path.join(os.path.dirname(PATH), f"{slot}.json")
+    return os.path.join(ROOT, "data", f"{slot}.json")
 
 
 def slot_of(x) -> str:
-    """The slot of a lane spec / an id ("rapid2" only when it says so: today's lane has no "slot" key)."""
+    """The slot of a lane spec / an id ("rapid2" / "rapid3" only when it says so: today's lane has no "slot" key)."""
     if isinstance(x, dict):
-        return "rapid2" if (x.get("slot") == "rapid2" or x.get("id") == "rapid2") else "rapid"
-    return "rapid2" if str(x or "") == "rapid2" else "rapid"
+        for sl in SLOTS[1:]:
+            if x.get("slot") == sl or x.get("id") == sl:
+                return sl
+        return "rapid"
+    return str(x) if str(x or "") in SLOTS[1:] else "rapid"
 
 
 def read_all() -> list:
@@ -148,7 +175,7 @@ def free_slot(name: str) -> tuple:
     for sl in SLOTS:
         if read(slot_path(sl)) is None:
             return sl, None
-    return None, "both Rapid slots are taken (" + ", ".join(held) + "): remove one first"
+    return None, f"all {len(SLOTS)} Rapid slots are taken (" + ", ".join(held) + "): remove one first"
 
 
 def _today() -> str:
@@ -406,12 +433,12 @@ def lane_spec(blk: dict, cfg: dict | None = None, slot: str = "rapid", dup: bool
     funded = blk.get("stage") == "funded"
     armed = blk.get("armed") is True
     P = plan_info(blk)
-    two = slot == "rapid2"
-    s = {"id": "rapid2" if two else LANE_ID, "name": P["label"] + (" #2" if two and dup else ""), "preset": P["preset"], "mode": "funded" if funded else "two_week",
+    two = slot in SLOTS[1:]
+    s = {"id": slot if two else LANE_ID, "name": P["label"] + (f" #{slot_no(slot)}" if two and dup else ""), "preset": P["preset"], "mode": "funded" if funded else "two_week",
          "adapter": "ninjatrader" if cfg.get("adapter") == "ninjatrader" else "paper", "nt_account": blk["account"],
          "eval_start": blk.get("eval_start") or "", "enabled": True, "armed": armed, "lane": "rapid"}
     if two:
-        s["slot"] = "rapid2"
+        s["slot"] = slot
     if armed and cfg.get("confirm"):
         s["confirm"] = cfg["confirm"]           # the phrase typed at this start, in memory only
     if funded:
@@ -540,9 +567,9 @@ class RapidAtlas(AB.AccountB):
                   "funded": 'python -X utf8 -m engine.rapid --to-funded --account "{name}" --start <first funded day yyyy-mm-dd>'}
 
     def __init__(self, bot, spec, state_path=None, adapter_factory=None, slot: str = "rapid"):
-        self.slot = "rapid2" if slot == "rapid2" else "rapid"
-        if self.slot == "rapid2":
-            self.PUSH_SUFFIX = ":r2:acctr"  # its own alert key (two Rapids' ATLAS can enter on the same bar); still ends ":acctr"
+        self.slot = slot if slot in SLOTS else "rapid"
+        if self.slot != "rapid":
+            self.PUSH_SUFFIX = f":r{suffix(self.slot)}:acctr"  # its own alert key (two Rapids' ATLAS can enter on the same bar); ends ":acctr"
         super().__init__(bot, spec, state_path=state_path or _state_path(getattr(bot, "state_path", None), self.slot),
                          adapter_factory=adapter_factory)
         self.P = plan_info(self.spec)
@@ -557,7 +584,7 @@ class RapidAtlas(AB.AccountB):
 
     def blitz(self):
         """BLITZ's lane on this Rapid (engine/rapid_blitz.py, the 25K eval only), or None."""
-        bz = getattr(self.bot, "acct_rb2" if self.slot == "rapid2" else "acct_rb", None)
+        bz = getattr(self.bot, rb_attr(self.slot), None)
         return bz if bz is not None and getattr(bz, "name", None) == self.name else None
 
     def all_closes(self) -> list:
@@ -573,7 +600,7 @@ class RapidAtlas(AB.AccountB):
         c = super().adapter_cfg()
         d = os.path.dirname(self.state_path)
         log_dir = os.path.join(ROOT, "logs") if self.real_bot() else d
-        t = "acctr2" if self.slot == "rapid2" else "acctr"
+        t = "acctr" + suffix(self.slot)
         return {**c, "nt_file_tag": t + "_", "nt_state_path": os.path.join(d, f"ninjatrader_state_{t}.json"),
                 "nt_audit_log": os.path.join(log_dir, f"ninjatrader_oif_{t}.log")}
 
@@ -823,7 +850,7 @@ class RapidAtlas(AB.AccountB):
 def _state_path(bot_state_path: str | None, slot: str = "rapid") -> str:
     p = bot_state_path or os.path.join(ROOT, "data", "live_state.json")
     base, ext = os.path.splitext(p)
-    return base + ("_acctr2" if slot == "rapid2" else "_acctr") + (ext or ".json")
+    return base + "_acctr" + suffix(slot) + (ext or ".json")
 
 
 def build_atlas(bot, blk: dict | None, slot: str = "rapid", **kw):
@@ -843,9 +870,9 @@ def build_atlas(bot, blk: dict | None, slot: str = "rapid", **kw):
 
 # ---------------------------------------------------------------------------------------------------------------- status
 def status(p: str | None = None, state_path: str | None = None, slot: str = "rapid") -> dict:
-    if p is None and slot == "rapid2":
-        p = slot_path("rapid2")
-    lane_id, atl = ("rapid2", "live_state_acctr2.json") if slot == "rapid2" else (LANE_ID, "live_state_acctr.json")
+    if p is None and slot in SLOTS[1:]:
+        p = slot_path(slot)
+    lane_id, atl = (slot, f"live_state_acctr{suffix(slot)}.json") if slot in SLOTS[1:] else (LANE_ID, "live_state_acctr.json")
     blk = read(p)
     if blk is None:
         return {"on": False, "text": "Rapid EOD: OFF (no account set: python -X utf8 -m engine.rapid --account \"<Name>\")"}
@@ -909,10 +936,10 @@ def main(argv=None) -> int:
     ap.add_argument("--off", action="store_true")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--lit-bank", choices=("on", "off"), help="the 25K only: LIT takes 1 micro banked at the day's 30%% room")
-    ap.add_argument("--slot", choices=("1", "2"), default="1", help="which Rapid: 1 = data/rapid.json (default), 2 = data/rapid2.json")
+    ap.add_argument("--slot", choices=("1", "2", "3"), default="1", help="which Rapid: 1 = data/rapid.json (default), 2 = data/rapid2.json, 3 = data/rapid3.json")
     ap.add_argument("--blitz", choices=("on", "off"), help="the 25K EVAL only: BLITZ's lane on the account (engine/rapid_blitz.py; OFF by default, on = the live phrase)")
     a = ap.parse_args(argv)
-    sp = slot_path("rapid2") if a.slot == "2" else None      # None = path(): slot 1 exactly as before
+    sp = slot_path(f"rapid{a.slot}") if a.slot != "1" else None      # None = path(): slot 1 exactly as before
     if a.blitz:
         b = load(sp)
         if not b.get("account") or plan_info(b)["preset"] != "mffu_rapid_eod_25k":
@@ -961,9 +988,11 @@ def main(argv=None) -> int:
         if msg:
             print(msg)
         oth = _other_names()
-        o = read(slot_path("rapid") if a.slot == "2" else slot_path("rapid2"))
-        if o:
-            oth["the other Rapid"] = o["account"]           # two Rapids never share a Name
+        me = f"rapid{a.slot}" if a.slot != "1" else "rapid"
+        for sl in SLOTS:
+            o = read(slot_path(sl)) if sl != me else None
+            if o:
+                oth[f"the Rapid #{slot_no(sl)}"] = o["account"]     # two Rapids never share a Name
         r = set_account(a.account, a.start, sp, others=oth, preset=f"mffu_rapid_eod_{size}" if size else None)
         if not r["ok"]:
             print(f"NOT set: {r['error']}")
@@ -975,9 +1004,10 @@ def main(argv=None) -> int:
         print(f"     {rules_more(b)}")
         return 0
     print(status()["text"])
-    s2 = status(slot="rapid2")
-    if s2.get("on"):
-        print("Rapid #2: " + s2["text"])
+    for sl in SLOTS[1:]:
+        s2 = status(slot=sl)
+        if s2.get("on"):
+            print(f"Rapid #{slot_no(sl)}: " + s2["text"])
     return 0
 
 

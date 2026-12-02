@@ -160,9 +160,10 @@ def facts(bot, health: dict | None = None, now=None, sim_path: str | None = None
     r = rapid_fact(bot)
     if r is not None:
         out["rapid"] = r
-    r2 = rapid_fact(bot, slot="rapid2")                 # the 2nd Rapid (data/rapid2.json), only when it is set
-    if r2 is not None:
-        out["rapid2"] = r2
+    for sl in ("rapid2", "rapid3"):                     # the 2nd / 3rd Rapid (data/rapid2.json, rapid3.json), only when set
+        r2 = rapid_fact(bot, slot=sl)
+        if r2 is not None:
+            out[sl] = r2
     # 3. allowlist: is each real account listed (a Sim account never needs it)
     try:
         from . import ninjatrader
@@ -202,14 +203,14 @@ def rapid_fact(bot, path: str | None = None, slot: str = "rapid") -> dict | None
     {"label", "account", "stage", "armed", "lit", "atlas", "problem"}; None when no Rapid is set. Never raises."""
     try:
         from . import rapid
-        blk = rapid.read(path if path is not None or slot == "rapid" else rapid.slot_path("rapid2"))
+        blk = rapid.read(path if path is not None or slot == "rapid" else rapid.slot_path(slot))
         if not blk:
             return None
         P = rapid.plan_info(blk)
         accts = list(getattr(getattr(bot, "accts", None), "accounts", None) or [])
         lane = next((a for a in accts if (getattr(a, "spec", None) or {}).get("lane") == "rapid"
                      and rapid.slot_of(getattr(a, "spec", None) or {}) == slot), None)
-        ar = getattr(bot, "acct_r2" if slot == "rapid2" else "acct_r", None)
+        ar = getattr(bot, rapid.ra_attr(slot), None)
         probs = []
         if lane is not None:
             probs.append(getattr(lane, "problem", None) or (lane.disabled_reason() if callable(getattr(lane, "disabled_reason", None)) else None))
@@ -329,12 +330,12 @@ def checklist(f: dict | None, health: dict | None, running: bool, now=None) -> d
             items.append(_item("blitz", "BLITZ (account C) ready", "bad",
                                f"{who}: {c.get('n_red')} red: {fx.get('label')}: {fx.get('detail')}", fx.get("fix") or cmd))
     # 3c. the Rapid EOD (and the 2nd Rapid), only when set: LIT's lane + ATLAS's lane running on its account, armed by the phrase
-    for rk in ("rapid", "rapid2"):
+    for rk in ("rapid", "rapid2", "rapid3"):
         rp = f.get(rk) or {}
         if not rp:
             continue
         who = f"{rp.get('label') or 'Rapid EOD'} {rp.get('account') or ''}".strip()
-        lab = f"{rp.get('label') or 'Rapid EOD'}{' #2' if rk == 'rapid2' else ''} (LIT + ATLAS)"
+        lab = f"{rp.get('label') or 'Rapid EOD'}{(' #' + rk[len('rapid'):]) if rk != 'rapid' else ''} (LIT + ATLAS)"
         if rp.get("error"):
             items.append(_item(rk, lab, "bad", f"check failed ({rp['error']})", STATUS_CMD))
         elif not running:

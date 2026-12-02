@@ -230,7 +230,8 @@ def gather(today: str | None = None) -> list:
         for slot in R.SLOTS:
             st = R.status(slot=slot)
             if st.get("on") and st.get("stage") == "funded":
-                views.append(rapid(st, slot, R.plan_info(R.read(R.slot_path(slot)) or {}).get("label")))
+                lab = R.plan_info(R.read(R.slot_path(slot)) or {}).get("label") or "Rapid EOD"
+                views.append(rapid(st, slot, lab + (f" #{R.slot_no(slot)}" if slot != "rapid" else "")))   # "Rapid EOD 25K #3"
     except Exception:
         pass
     return views
@@ -307,7 +308,7 @@ def block(views: list) -> dict:
 # ------------------------------------------------------------------------------------------------ the owner's "I took it"
 def record(key: str, amount, day: str | None = None, ledger_path: str | None = None, recorders: dict | None = None) -> dict:
     """Record a payout the owner TOOK (MFFU paid it): the account's own record + the payout ledger (the Money pipeline).
-    key: "atlas" | "x:<id>" | "rapid" | "rapid2". -> {"ok", "say"} | {"ok": False, "error"}. Never requests anything."""
+    key: "atlas" | "x:<id>" | "rapid" | "rapid2" | "rapid3". -> {"ok", "say"} | {"ok": False, "error"}. Never requests anything."""
     try:
         amt = round(float(amount), 2)
         if not amt > 0:
@@ -327,7 +328,7 @@ def record(key: str, amount, day: str | None = None, ledger_path: str | None = N
             from . import eval_life as E
             rc = (rec.get("x") or E.record_payout)(spec, key[2:])
             r = {"ok": rc == 0} if isinstance(rc, int) else rc
-        elif key in ("rapid", "rapid2"):
+        elif key in ("rapid", "rapid2", "rapid3"):
             from . import rapid as R
             kind, split = "rapid", R.SPLIT
             r = (rec.get("rapid") or (lambda s: R.record_payout(s, p=R.slot_path(key))))(spec)

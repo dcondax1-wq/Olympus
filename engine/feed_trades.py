@@ -60,7 +60,7 @@ def _real(a: dict) -> bool:
         and a.get("id") != "acct_c" and "blitz" not in str(a.get("id")).lower()
 
 
-LANE_ACCT = {"r": "rapid", "r2": "rapid2"}          # ATLAS lane state file -> the account id it trades on ("x:<id>" -> <id>)
+LANE_ACCT = {"r": "rapid", "r2": "rapid2", "r3": "rapid3"}          # ATLAS lane state file -> the account id it trades on ("x:<id>" -> <id>)
 
 
 def lane_trades(data_dir: str | None = None) -> dict:

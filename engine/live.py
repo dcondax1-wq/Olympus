@@ -328,7 +328,8 @@ def next_wake(now: float, offsets=(2.0, 32.0)) -> float:
 
 def rapid_blitzes_of(bot) -> list:
     """BLITZ's lanes on the Rapid EOD 25K evals of `bot` (engine/rapid_blitz.py; any bot-like object: getattr only)."""
-    return [x for x in (getattr(bot, "acct_rb", None), getattr(bot, "acct_rb2", None)) if x is not None]
+    return [x for x in (getattr(bot, "acct_rb", None), getattr(bot, "acct_rb2", None), getattr(bot, "acct_rb3", None))
+            if x is not None]
 
 
 def blitz_lanes_of(bot) -> list:
@@ -416,10 +417,12 @@ class LiveBot:
         self.acct_b = None               # engine/account_b.AccountB: the second strategies on their own account (None = off)
         self.acct_r = None               # engine/rapid.RapidAtlas: ATLAS on the Rapid EOD next to LIT's lane (None = off)
         self.acct_r2 = None              # the same on the 2nd Rapid (engine/rapid slot "rapid2", data/rapid2.json; None = off)
+        self.acct_r3 = None              # the same on the 3rd Rapid (slot "rapid3", data/rapid3.json; find-money-rapid3 2026-12-02)
         self._acct_b_sig = None          # the account_b block it was built from (rebuilt when it changes and B is flat)
         self.acct_c = None               # engine/account_c.AccountC: BLITZ, the scalper, on its own account (None = off)
         self.acct_rb = None              # engine/rapid_blitz.RapidBlitz: BLITZ on the Rapid EOD 25K EVAL (None = off / funded / 50K)
         self.acct_rb2 = None             # the same on the 2nd Rapid (slot "rapid2")
+        self.acct_rb3 = None             # the same on the 3rd Rapid (slot "rapid3")
         self._acct_c_sig = None          # the account_c block it was built from (rebuilt when it changes and C is flat)
         self._hedge_who = {}             # LIT entry_t -> whose opposite close it waits for ("BLITZ"; absent = account B)
         self.fleet = None                # engine/fleet.Fleet: copy trading to the follower accounts (None = off: no data/fleet.json)
@@ -767,8 +770,10 @@ class LiveBot:
         for ad in [self.adapter, getattr(self.acct_b, "adapter", None), getattr(getattr(self, "acct_c", None), "adapter", None),
                    getattr(getattr(self, "acct_r", None), "adapter", None),
                    getattr(getattr(self, "acct_r2", None), "adapter", None),
+                   getattr(getattr(self, "acct_r3", None), "adapter", None),
                    getattr(getattr(self, "acct_rb", None), "adapter", None),
-                   getattr(getattr(self, "acct_rb2", None), "adapter", None)] + \
+                   getattr(getattr(self, "acct_rb2", None), "adapter", None),
+                   getattr(getattr(self, "acct_rb3", None), "adapter", None)] + \
                 [getattr(a, "adapter", None) for a in (getattr(self.accts, "accounts", None) or [])] + \
                 [getattr(x, "adapter", None) for x in (getattr(self, "acct_x", None) or {}).values()]:
             try:
@@ -869,7 +874,7 @@ class LiveBot:
             if ar.open_t is not None:
                 r = ar.kill(sym)
                 sl = str(getattr(ar, "slot", "rapid") or "rapid")
-                extras.append({"id": "rapid2_atlas" if sl == "rapid2" else sl if sl.startswith("combo:") else "rapid_atlas",
+                extras.append({"id": f"{sl}_atlas" if sl in ("rapid2", "rapid3") else sl if sl.startswith("combo:") else "rapid_atlas",
                                "ok": bool(r.get("ok")), "error": r.get("error")})
         ac = getattr(self, "acct_c", None)
         if ac is not None and ac.open_t is not None:                       # account C (engine/account_c.py, BLITZ)
@@ -878,7 +883,7 @@ class LiveBot:
         for rb in rapid_blitzes_of(self):                                   # BLITZ on each Rapid EOD 25K eval
             if rb.open_t is not None:
                 r = rb.kill(sym)
-                extras.append({"id": "rapid2_blitz" if rb.slot == "rapid2" else "rapid_blitz", "ok": bool(r.get("ok")), "error": r.get("error")})
+                extras.append({"id": f"{rb.slot}_blitz" if rb.slot in ("rapid2", "rapid3") else "rapid_blitz", "ok": bool(r.get("ok")), "error": r.get("error")})
         if getattr(self, "fleet", None) is not None:                       # the fleet's followers (engine/fleet.py)
             extras.extend(self.fleet.flatten_all(reason, sym))
         try:                                    # day-oflane-kill: the POSEIDON Sim lane (engine/of_lane.py, its own process) closes too:
@@ -3033,29 +3038,37 @@ class LiveBot:
     def _rapid_block2(self):
         """data/rapid2.json (the 2nd Rapid, engine/rapid slot "rapid2"); the start cfg's "rapid2" in test harnesses. None = off.
         Never the same Name as the 1st Rapid (that one wins)."""
+        return self._rapid_block_n("rapid2")
+
+    def _rapid_block_n(self, slot):
+        """data/<slot>.json (slot "rapid2" / "rapid3"); the start cfg's "<slot>" in test harnesses. None = off. Never the same
+        Name as an earlier Rapid (the earlier one wins)."""
+        n = slot[len("rapid"):]
         try:
             from . import rapid as _rp
-            if "rapid2" in (self.cfg or {}):
-                b = self.cfg.get("rapid2")
+            if slot in (self.cfg or {}):
+                b = self.cfg.get(slot)
                 b = b if isinstance(b, dict) and str(b.get("account") or "").strip() and b.get("enabled") is not False else None
             elif self.state_path != STATE_PATH:
                 return None                   # test harnesses: off unless their start cfg carries the block
             else:
-                b = _rp.read(_rp.slot_path("rapid2"))
-            b1 = getattr(self, "_rapid_blk", None)
-            if b and b1 and str(b["account"]).strip() == str(b1.get("account") or "").strip():
-                self._note_error(f"Rapid #2 NOT started: {b['account']} is already the 1st Rapid")
-                return None
+                b = _rp.read(_rp.slot_path(slot))
+            earlier = [getattr(self, "_rapid_blk", None)] + ([getattr(self, "_rapid_blk2", None)] if slot == "rapid3" else [])
+            for i, b1 in enumerate(earlier, 1):
+                if b and b1 and str(b["account"]).strip() == str(b1.get("account") or "").strip():
+                    self._note_error(f"Rapid #{n} NOT started: {b['account']} is already Rapid #{i}")
+                    return None
             return b
         except Exception as e:
-            self._note_error(f"Rapid #2 settings unreadable: {e.__class__.__name__}: {e}")
+            self._note_error(f"Rapid #{n} settings unreadable: {e.__class__.__name__}: {e}")
             return None
 
     def _rapid_atlases(self) -> list:
         """ATLAS's lanes on the Rapids that run (1st, then 2nd), then ATLAS's combo lanes on the extra Builder accounts
         (engine/combo25.py, OFF = none): every one shares its NinjaTrader account with a LIT lane (kill, flatten, adapter tick,
         poll, LIT-first hedge close across accounts, the 50K combo's one-direction view)."""
-        return [x for x in (getattr(self, "acct_r", None), getattr(self, "acct_r2", None)) if x is not None] + \
+        return [x for x in (getattr(self, "acct_r", None), getattr(self, "acct_r2", None), getattr(self, "acct_r3", None))
+                if x is not None] + \
             [x for x in (getattr(self, "acct_x", None) or {}).values() if x is not None]
 
     def _combo_x_sync(self):
@@ -3115,15 +3128,20 @@ class LiveBot:
     def _start_rapid(self):
         """ATLAS's lane of each Rapid EOD (LIT's lanes are extra accounts, _start_accounts), then BLITZ's lane on a Rapid EOD
         25K eval (engine/rapid_blitz.py). Never raises."""
+        from . import rapid as _rp
         self.acct_r = None
         self.acct_r2 = None
+        self.acct_r3 = None
         self.acct_rb = None
         self.acct_rb2 = None
-        self._start_rapid_slot("rapid", getattr(self, "_rapid_blk", None))
-        self._start_rapid_slot("rapid2", getattr(self, "_rapid_blk2", None))
-        for slot, blk in (("rapid", getattr(self, "_rapid_blk", None)), ("rapid2", getattr(self, "_rapid_blk2", None))):
-            attr = "acct_rb2" if slot == "rapid2" else "acct_rb"
-            if not blk or getattr(self, "acct_r2" if slot == "rapid2" else "acct_r", None) is None:
+        self.acct_rb3 = None
+        blks = (("rapid", getattr(self, "_rapid_blk", None)), ("rapid2", getattr(self, "_rapid_blk2", None)),
+                ("rapid3", getattr(self, "_rapid_blk3", None)))
+        for slot, blk in blks:
+            self._start_rapid_slot(slot, blk)
+        for slot, blk in blks:
+            attr = _rp.rb_attr(slot)
+            if not blk or getattr(self, _rp.ra_attr(slot), None) is None:
                 continue                                 # no ATLAS lane = the Rapid did not start (its log says why)
             try:
                 from . import rapid_blitz as _rb
@@ -3133,7 +3151,7 @@ class LiveBot:
                 self._note_error(f"Rapid EOD BLITZ NOT started: {e.__class__.__name__}: {e}")
 
     def _start_rapid_slot(self, slot, blk):
-        attr = "acct_r2" if slot == "rapid2" else "acct_r"
+        attr = "acct_r" + ("" if slot == "rapid" else slot[len("rapid"):])
         if not blk:
             return
         try:
@@ -3151,7 +3169,7 @@ class LiveBot:
                         a.problem = f"{nm} is ATLAS's 25K account: the Rapid EOD needs its own (python -m engine.rapid --account)"
                 self._note_error(f"Rapid EOD NOT started: {nm} is ATLAS's 25K account")
                 return
-            setattr(self, attr, _rp.build_atlas(self, blk) if slot == "rapid" else _rp.build_atlas(self, blk, slot="rapid2"))
+            setattr(self, attr, _rp.build_atlas(self, blk) if slot == "rapid" else _rp.build_atlas(self, blk, slot=slot))
         except Exception as e:
             setattr(self, attr, None)
             self._note_error(f"Rapid EOD ATLAS NOT started: {e.__class__.__name__}: {e}")
@@ -3162,6 +3180,7 @@ class LiveBot:
         self.accts = None
         self._rapid_blk = self._rapid_block()
         self._rapid_blk2 = self._rapid_block2()
+        self._rapid_blk3 = self._rapid_block_n("rapid3")
         cfg = self.cfg
         if self._rapid_blk:
             from . import rapid as _rp
@@ -3175,6 +3194,13 @@ class LiveBot:
             lane2 = _rp.lane_spec(self._rapid_blk2, self.cfg, slot="rapid2", dup=dup)
             cfg = {**cfg, "accounts": [r for r in (cfg.get("accounts") or []) if isinstance(r, dict)
                                        and r.get("id") != lane2["id"] and r.get("nt_account") != lane2["nt_account"]] + [lane2]}
+        if self._rapid_blk3:                            # the 3rd Rapid (data/rapid3.json): its own LIT lane, id "rapid3"
+            from . import rapid as _rp
+            pre3 = _rp.plan_info(self._rapid_blk3)["preset"]
+            dup = any(b and _rp.plan_info(b)["preset"] == pre3 for b in (self._rapid_blk, self._rapid_blk2))
+            lane3 = _rp.lane_spec(self._rapid_blk3, self.cfg, slot="rapid3", dup=dup)
+            cfg = {**cfg, "accounts": [r for r in (cfg.get("accounts") or []) if isinstance(r, dict)
+                                       and r.get("id") != lane3["id"] and r.get("nt_account") != lane3["nt_account"]] + [lane3]}
         try:                                            # LIT on ATLAS's funded 25K (engine/lit25.py, OFF: no data/lit25.json)
             from . import lit25 as _l25
             cfg = _l25.add_lane(self, cfg)

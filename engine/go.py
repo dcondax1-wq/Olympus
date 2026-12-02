@@ -1079,7 +1079,7 @@ def armed_accounts(main_on=True) -> list:
                 # night-k7proof 2026-11-23: the slot is the key (engine/keepalive PRIORITY / lanes: "rapid" or "rapid2"). Before,
                 # both slots were keyed "rapid": start_consent skipped the 2nd as a duplicate and the 2nd Rapid (the Rapid EOD 50K)
                 # never got the keep-alive from the START phrase
-                key = "rapid2" if r.get("id") == "rapid2" else "rapid"
+                key = r["id"] if r.get("id") in ("rapid2", "rapid3") else "rapid"
                 lbl = account_cli.PLANS.get(r.get("plan"), {}).get("label") or "Rapid EOD"
             elif role == "extra" and r.get("armed") is True and r.get("id"):
                 key, lbl = f"x:{r['id']}", account_cli.PLANS.get(r.get("plan"), {}).get("label") or "added account"
@@ -1106,7 +1106,7 @@ def autoresume_rows(main_on=True, rec=None, armed=None) -> tuple:
                 continue
             if key == "lit":
                 ok = main_ok and rec.get("account") == name
-            elif key in ("atlas", "rapid", "rapid2"):
+            elif key in ("atlas", "rapid", "rapid2", "rapid3"):
                 ok = main_ok
             else:
                 ok = autoresume.extra_ok(rec, name)
@@ -1380,7 +1380,7 @@ def role_of(name, cfg=None, b=None, extras=None) -> str | None:
         for sl in rapid.SLOTS:
             blk = rapid.read(rapid.slot_path(sl))
             if blk and str(blk.get("account") or "").strip() == name:
-                return "the Rapid EOD" + (" #2" if sl == "rapid2" else "")
+                return "the Rapid EOD" + (f" #{rapid.slot_no(sl)}" if sl != "rapid" else "")
     except Exception:                      # a broken rapid.json never crashes START
         pass
     return None

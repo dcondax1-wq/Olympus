@@ -1370,7 +1370,7 @@ class AccountB:
                     return h
             except Exception:
                 pass
-        for ar in (getattr(b, "acct_r", None), getattr(b, "acct_r2", None)):   # engine/rapid.py (off = None): ATLAS on a Rapid EOD
+        for ar in (getattr(b, "acct_r", None), getattr(b, "acct_r2", None), getattr(b, "acct_r3", None)):   # engine/rapid.py (off = None): ATLAS on a Rapid EOD
             if ar is not None and ar is not self and ar.open_t is not None:
                 pv = ar.prov.get(int(ar.open_t)) or {}
                 if int(pv.get("dir") or 0) == -d:
@@ -1644,7 +1644,8 @@ class AccountB:
         """Account C (BLITZ, engine/account_c.py; priority LIT > ATLAS > BLITZ): C holding the other side is closed at market
         FIRST; B's entry goes out only once that close is CONFIRMED flat. None = route (C off / flat / same side)."""
         mine = str(getattr(self, "name", "") or "").strip().lower()
-        for attr, who in (("acct_c", "account C"), ("acct_rb", "the Rapid EOD"), ("acct_rb2", "the Rapid EOD #2")):
+        for attr, who in (("acct_c", "account C"), ("acct_rb", "the Rapid EOD"), ("acct_rb2", "the Rapid EOD #2"),
+                          ("acct_rb3", "the Rapid EOD #3")):
             ac = getattr(self.bot, attr, None)
             if ac is None:
                 continue
@@ -2501,7 +2502,7 @@ def status_tiny(path: str | None = None, now=None) -> dict | None:
 # EOD's lane(s) (engine/rapid: _acctr / _acctr2) and the combo lane on an extra Builder (engine/combo25: _acct<id>x). The 25K #2's
 # combo never traded today and nothing in the feed said whether it was even on: lanes_tiny names every lane that exists + the
 # combo switch's accounts (last 4 only).
-LANE_FILES = (("r", "live_state_acctr.json"), ("r2", "live_state_acctr2.json"))
+LANE_FILES = (("r", "live_state_acctr.json"), ("r2", "live_state_acctr2.json"), ("r3", "live_state_acctr3.json"))
 
 
 def lane_files(data_dir: str | None = None) -> list:

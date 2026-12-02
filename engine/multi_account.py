@@ -259,8 +259,8 @@ def normalize(spec: dict, primary: dict | None = None, seen_ids=(), seen_names=(
            "lit_sizing": dict(s.get("lit_sizing") or {}), "problem": None}
     if s.get("lane"):
         out["lane"] = str(s.get("lane"))     # "rapid": LIT's lane of the Rapid EOD (engine/rapid.py: ATLAS shares the account)
-    if s.get("slot") == "rapid2" and out.get("lane") == "rapid":
-        out["slot"] = "rapid2"               # the 2nd Rapid (engine/rapid.py, data/rapid2.json): its own ATLAS / lifecycle key
+    if s.get("slot") in ("rapid2", "rapid3") and out.get("lane") == "rapid":
+        out["slot"] = s.get("slot")          # the 2nd / 3rd Rapid (engine/rapid.py, data/rapid2.json): its own ATLAS / lifecycle key
     if s.get("combo"):
         out["combo"] = s.get("combo")        # engine/combo25 test harnesses only (the real bot reads the owner's switch, never this)
     if s.get("lit_bank") is True and out.get("lane") == "rapid":
@@ -593,7 +593,8 @@ class Account:
         if self.spec.get("lane") != "rapid":
             return None
         bot = getattr(self.router, "bot", None)          # the 2nd Rapid's lane ("slot": "rapid2") shares only its own ATLAS
-        return getattr(bot, "acct_r2" if self.spec.get("slot") == "rapid2" else "acct_r", None)
+        from .rapid import ra_attr
+        return getattr(bot, ra_attr(self.spec.get("slot") or "rapid"), None)
 
     def _holds_entry(self, entry_t) -> bool:
         """This account really holds this entry: its open trade, or an open NinjaTrader leg of ours for it. Never raises."""
@@ -612,7 +613,8 @@ class Account:
         out = [x for x in (self.shared(),) if x is not None]
         if self.spec.get("lane") == "rapid":
             bot = getattr(self.router, "bot", None)
-            bz = getattr(bot, "acct_rb2" if self.spec.get("slot") == "rapid2" else "acct_rb", None)
+            from .rapid import rb_attr
+            bz = getattr(bot, rb_attr(self.spec.get("slot") or "rapid"), None)
             if bz is not None and str(getattr(bz, "name", "") or "").strip() == str(self.spec.get("nt_account") or "").strip():
                 out.append(bz)
         return out
@@ -1481,8 +1483,9 @@ class AccountRouter:
         same = acc.shared() if acc is not None else None
         rows = [(getattr(b, attr, None), who) for attr, who in
                 (("acct_b", "ATLAS's 25K"), ("acct_r", "ATLAS on the Rapid EOD"), ("acct_r2", "ATLAS on the Rapid EOD #2"),
+                 ("acct_r3", "ATLAS on the Rapid EOD #3"),
                  ("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid EOD"),
-                 ("acct_rb2", "BLITZ on the Rapid EOD #2"))]
+                 ("acct_rb2", "BLITZ on the Rapid EOD #2"), ("acct_rb3", "BLITZ on the Rapid EOD #3"))]
         rows += [(o, getattr(o, "label", "ATLAS on an extra account")) for o in (getattr(b, "acct_x", None) or {}).values()]
         for o, who in rows:
             if o is None or o is same or getattr(o, "open_t", None) is None:

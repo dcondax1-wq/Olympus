@@ -66,7 +66,7 @@ def tracker_payouts() -> list:
         pass
     try:
         from engine import rapid as RP
-        for slot in ("rapid", "rapid2"):
+        for slot in RP.SLOTS:
             blk = RP.read(RP.slot_path(slot)) or {}
             for d, v in (blk.get("payouts") or {}).items():
                 out.append({"key": slot, "day": str(d), "to_you": float(v) * RP.SPLIT})

@@ -511,7 +511,8 @@ def set_on(account: str, phrase: str, root: str | None = None, selftest=None, to
 
 def _rapid_name(nm: str, root: str | None = None):
     """A Rapid EOD's Name (data/rapid.json / data/rapid2.json): its own ATLAS lane, never this combo. None = not a Rapid."""
-    for rel, lab in ((os.path.join("data", "rapid.json"), "the Rapid EOD"), (os.path.join("data", "rapid2.json"), "the 2nd Rapid EOD")):
+    for rel, lab in ((os.path.join("data", "rapid.json"), "the Rapid EOD"), (os.path.join("data", "rapid2.json"), "the 2nd Rapid EOD"),
+                     (os.path.join("data", "rapid3.json"), "the 3rd Rapid EOD")):
         j = _read(_path(rel, root))
         if isinstance(j, dict) and str(j.get("account") or "").strip() == nm:
             return lab
