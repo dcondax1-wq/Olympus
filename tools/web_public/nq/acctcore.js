@@ -169,7 +169,8 @@ export function card(a, ctx) {
       note: G.profit !== null && G.profit < 0 ? `${money(-G.profit)} below the start: ${money(G.left)} to make back and reach +${money(G.goalAt)}` : '' };
   const P = paydayRow(a, ids, payday);
   // QA #4: the date from the forecast, the $ from the ONE goals model (the plan's ask x the split: $800 on a Builder 25K), never two different $
-  const eta = P ? (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
+  // find-site-paydate 2026-12-02: these dates are the replay research (business/payday.json), not the live pace: said so
+  const eta = P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
     : `Funded ~${monDay(P.funded_med) || '?'} · 1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'}`) + (P.like ? ` (like ${P.like})` : '') : '';
   return {
     key: String(a.key), name: safeName(PLAN_IDS[a.key] || !mf || !mf.nm ? a.name : mf.nm), plan: a.plan || '', stage: funded ? 'Funded' : 'Eval', l4, has: !!a.has, dot: a.dot, ageS,

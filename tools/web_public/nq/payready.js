@@ -95,7 +95,7 @@ export function model(lite, home, biz, coach, today) {
     if (!f) missing.push('its payout tracker');          // night-nq-accounts: plain words (was "the funded tracker (mf.f)")
     if (missing.length) { out.push({ ...base, verdict: 'Waiting for the PC', reason: `The PC has not sent ${missing.join(' and ')} yet: it fills in from the PC's next report.`, need: null, pace: pace(row && row.eq) }); continue; }
     const st = { balance: bal, cycle_start_balance: num(f.cp) !== null ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: num(f.bd), cycle_days: num(f.cd),
-      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room) };
+      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room), first_at_min: !!f.fm };   // find-site-paydate: the tracker's fm (first ask at MFFU's minimum)
     const c = coach.coach(st, pk, today);
     if (!c || !c.ok) { out.push({ ...base, verdict: 'No numbers', reason: (c && c.text) || 'The coach could not read the numbers.', need: null, pace: pace(row && row.eq) }); continue; }
     // the rules, one row each, with the exact numbers
@@ -111,7 +111,9 @@ export function model(lite, home, biz, coach, today) {
       { k: 'max', label: 'Max request today', ok: c.request_today > 0, text: c.request_today > 0 ? `${usd(c.request_today)}${num(f.mr) !== null ? ` (the PC says ${usd(f.mr)})` : ''}` : '$0' },
     ];
     // the ask: the playbook's full max (docs/FUNDED_25K_PLAYBOOK.md: $1,000 on the 25K at $27,100); the bot's own ping comes earlier
-    const ask = P.pay_max, askBal = P.start + P.buffer + ask;
+    // find-site-paydate 2026-12-02 (lead + owner 11-23 "take it sooner, one payout small"): the FIRST payout is MFFU's minimum line
+    // (first_at_min: $250 at $1,350 profit on a 25K; docs/ACCOUNT_RULES.md); later ones the full max
+    const ask = c.first_at_min ? P.pay_min : P.pay_max, askBal = P.start + P.buffer + ask;
     // the SAME "to payout" every page shows (pc_feed.js payoutLines = the coach's need_more: until MFFU allows a request), then the plan's full ask
     const okBal = P.start + P.buffer + P.pay_min;
     const allowUsd = c.eligible ? 0 : Math.max(0, Math.round((c.need_more || 0) * 100) / 100);
@@ -124,7 +126,11 @@ export function model(lite, home, biz, coach, today) {
       if (pc) return { date: null, text: `not at the pace since ${nice(pc.since)}: ${usd(pc.per)} a session` };
       return { date: null, text: STUDY[pk] || 'not enough sessions yet to measure a pace' };
     };
-    const proj = c.eligible ? projFor(usdMore) : projFor(Math.max(allowUsd, 0));
+    // ONE first-payout date for every page (find-site-paydate): the PC's payout card (engine/payout_card "pyc": NinjaTrader's cash at the
+    // account's own pace) when the post carries it for ATLAS, else the pace here; the research files (payday / payfan) are labelled research
+    const pyc = String(id) === 'atlas' && isObj(L.pyc) && /^\d{4}-\d{2}-\d{2}$/.test(String(L.pyc.etap || '')) ? L.pyc : null;
+    const proj = pyc ? { date: pyc.etap, src: 'pc', text: `about ${nice(pyc.etap)} (the PC's payout card, NinjaTrader's numbers)` }
+      : { ...(c.eligible ? projFor(usdMore) : projFor(Math.max(allowUsd, 0))), src: 'pace' };
     const dd = daysMore > 0 ? `${daysMore} more traded day${daysMore === 1 ? '' : 's'}` : '';
     const needText = c.eligible ? (c.plan_ready ? `Ready to ask for ${usd(ask)}` : `MFFU allows ${usd(c.request_today)} now; ${usd(usdMore)} more for the plan's ${usd(ask)}`)
       : `${allowUsd > 0 ? usd(allowUsd) + ' more' : ''}${allowUsd > 0 && dd ? ' / ' : ''}${dd} until MFFU allows a payout`;

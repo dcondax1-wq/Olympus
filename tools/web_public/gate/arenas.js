@@ -61,7 +61,7 @@
         out.money = ask != null ? { text: ask <= 0 ? 'Payout ready: ask MFFU' : 'Payout: ' + money(Math.max(0, G - left)) + ' of ' + money(G), cls: ask <= 0 ? 'up' : '' }
           : { text: 'Payout goal ' + money(G) };
         var when = nextPay(payday);
-        if (when && out.money.cls !== 'up') out.money.text += ' · ~' + when;
+        if (when && out.money.cls !== 'up') out.money.text += ' · ~' + when + ' (research)';   // find-site-paydate: business/payday.json, not the live pace
       }
     }
     var K8 = X.K8;
