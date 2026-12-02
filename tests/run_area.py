@@ -111,6 +111,7 @@ AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready b
 AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
 AREAS["nq"].append("nq_alerts")         # h7-alertlog 2026-12-02: the Alerts Center (nq/alerts*: last 50 bot notices, filter chips); its own line
+AREAS["nq"].append("nq_strategies")     # day-strathub 2026-12-02: the Strategies hub (nq/strategies*: one card per strategy, live $ from the PC post, research numbers); its own line
 AREAS["nq"].append("lit_setups_learn")  # day-litlearn 2026-11-26: LIT learns from live (tools/lit_setups_learn.py, --nightly --litlearn); its own line
 AREAS["nq"].append("why_page")          # night-anatomy 2026-11-18: why we win / lose (tools/win_loss_anatomy.py, tools/web_public/why/); its own line
 AREAS["nq"].append("learn_night")       # night-learnloop 2026-11-19: ZEUS learned (engine/zeus_learn.py) + tools/learn_night.py + metals feed + speed; its own line

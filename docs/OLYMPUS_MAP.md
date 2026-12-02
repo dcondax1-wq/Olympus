@@ -122,6 +122,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 |---|---|---|
 | Ready | nq/ready.html | NQ home "Ready" button: BLITZ (bzl) + POSEIDON (ck.og) progress to graduation, take-profit tally (tpa); `tests.test_nq_ready` |
 | Draws | nq/dol.html | NQ home "Draws" button: where NQ wants to go (liquidity pools + chance), draw exits vs live $/month, what gets hit; reads `nq/dol_hub.json`; `tests.test_nq_dol` |
+| Strategies | nq/strategies.html | NQ home "Strategies" button: one card per strategy (LIT, ATLAS EMA/MACD/S/R, BLITZ, POSEIDON): live $ week/month from the PC post, backtest $/month, win rate, best hours, state, last 5 trades; reads `nq/strategies.json`; `tests.test_nq_strategies` |
 
 ## Every app
 
