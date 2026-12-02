@@ -2201,7 +2201,10 @@ class NinjaTraderAdapter:
         insts = list(self._our_instruments())
         for p in self.positions()["positions"]:
             if p["side"] != "FLAT" and not any(same_instrument(p["instrument"], i) for i in insts):
-                insts.append(p["instrument"])
+                # find-bot 2026-12-02: the file's raw name ('MNQ 12-26 Globex', 'MNQ DEC26 Globex') normalized to the bot's
+                # spelling ('MNQ 12-26') before close_suffix is added (was 'MNQ 12-26 Globex Globex' with nt_close_suffix set)
+                k = inst_key(p["instrument"])
+                insts.append(f"{k[0]} {k[1]:02d}-{k[2]:02d}" if k else p["instrument"])
         held = [i for i in insts if (lambda p: p and p["side"] != "FLAT")(self.position_for(i))]
         ids_all = self._live_ids(legs + list(self.watch))
         risky = [i for i in ids_all if not any(i in (lg["stop_id"], lg["target_id"]) for lg in legs + list(self.watch))]
