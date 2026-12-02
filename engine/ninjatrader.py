@@ -2509,12 +2509,24 @@ class NinjaTraderAdapter:
         watches them. Never raises."""
         try:
             now = float(self.clock())
+            self._clamp_withdrawn(now)
             return [w for w in self.withdrawn if isinstance(w, dict) and now - float(w.get("t") or 0) < self.pending_timeout
                     and (entry_t is None or int((w.get("leg") or {}).get("entry_t") or 0) == int(entry_t))]
         except Exception:
             return []
 
+    def _clamp_withdrawn(self, now):
+        """find-bot-withdrawn2: a withdrawal stamped in the future (the clock stepped back by FIX_CLOCK / NTP, or a state file
+        saved before such a step) counts from now: it blocks new entries for at most pending_timeout, never for the jump."""
+        for w in self.withdrawn:
+            try:
+                if isinstance(w, dict) and float(w.get("t") or 0) > float(now):
+                    w["t"] = float(now)
+            except (TypeError, ValueError):
+                w["t"] = float(now)
+
     def _tick_withdrawn(self, now):
+        self._clamp_withdrawn(now)
         keep = []
         for w in self.withdrawn:
             st = self.read_order(w["entry_id"])
@@ -2524,6 +2536,16 @@ class NinjaTraderAdapter:
                            f"{st['filled']} {lg['instrument']} @ {st['avg']}. Protecting it now.", alert=True)
                 lg["status"] = "pending"
                 self.legs.append(lg)
+            elif st and st["state"] not in DEAD:
+                # find-bot-withdrawn2 (red team): NinjaTrader took the file late and reports it working, 0 filled. Adopted as a
+                # pending leg: _tick_leg protects a later fill and cancels it once pending_timeout has run from the withdrawal
+                # (dropping it here lifted the entry block and its later fill was never adopted = double size, half unstopped)
+                lg = w["leg"]
+                lg["status"] = "pending"
+                lg["sent_at"] = float(w.get("t") or now)
+                self.legs.append(lg)
+                self._log("risk", f"NinjaTrader: the withdrawn entry {w['entry_id']} was taken late ({st['state']}, nothing "
+                                  "filled yet): watched as a pending entry (protected if it fills, cancelled if it does not)")
             elif st is None and now - w["t"] < self.pending_timeout:
                 keep.append(w)
         self.withdrawn = keep

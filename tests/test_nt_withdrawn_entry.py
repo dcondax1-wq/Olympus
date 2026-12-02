@@ -10,6 +10,9 @@ place_bracket did not look at it either: a new signal inside those 45 s sent a 2
 was adopted on top = two legs, double size.
 Now: while a withdrawn entry may still run, entry_never_placed says False (kept, managed) and a new entry is REFUSED;
 once its window is over with no report, both behave exactly as before (never placed / new entry allowed).
+Red team (find-bot-withdrawn2): a withdrawn entry NinjaTrader took late and reports WORKING with 0 filled is adopted as a
+pending leg (its later fill protected, cancelled after the window), never dropped; a withdrawal stamped in the future
+(the clock stepped back, or a state file from before such a step) blocks new entries for at most pending_timeout.
 """
 from __future__ import annotations
 
@@ -97,9 +100,83 @@ def case_window_over():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def case_working_late():
+    tmp, fake, ad, now = _world()
+    try:
+        T1 = int(now[0])
+        fake.running = False
+        buy(ad, T1)
+        eid = ad.withdrawn[0]["entry_id"] if ad.withdrawn else None
+        fake.running = True
+        fake.hold_market = True                     # NinjaTrader took the file late: ACCEPTED / WORKING, 0 filled
+        if eid:
+            fake._do(place_line("Sim101", "MNQ 12-26", "BUY", 2, "MARKET", order_id=eid))
+        now[0] += 5
+        ad.tick()
+        check("working late (0 filled): adopted as a pending leg, not dropped", len(ad.legs) == 1 and ad.legs[0]["status"] == "pending",
+              f"legs {[lg['status'] for lg in ad.legs]}, withdrawn {len(ad.withdrawn)}")
+        r2 = buy(ad, T1 + 60)
+        check("working late: a 2nd entry is refused", r2.get("ok") is False, str(r2)[:200])
+        if eid:
+            fake._fill(eid, 2, 25021.0)
+        for _ in range(2):
+            now[0] += 5
+            ad.tick()
+            fake.process()
+        q = sum(v[0] for v in fake.pos.values() if v)
+        lg = ad.legs[0] if ad.legs else {}
+        check("working late, then filled: ONE position of 2 with its stop for 2", q == 2 and lg.get("status") == "protected"
+              and int((fake.orders.get(lg.get("stop_id")) or {}).get("qty") or 0) == 2, f"broker {fake.pos}, leg {lg.get('status')}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_clock_back():
+    tmp, fake, ad, now = _world()
+    try:
+        T1 = int(now[0])
+        fake.running = False
+        buy(ad, T1)
+        fake.running = True
+        now[0] -= 3600                              # FIX_CLOCK / NTP stepped the clock back one hour
+        ad.tick()                                   # the next poll after the step
+        now[0] += ad.pending_timeout + 5
+        ad.tick()
+        r = buy(ad, int(now[0]))
+        check("clock stepped back 1 h: new entries blocked at most pending_timeout (then allowed)", r.get("ok") is True, str(r)[:200])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_restart_future():
+    tmp, fake, ad, now = _world()
+    try:
+        T1 = int(now[0])
+        fake.running = False
+        buy(ad, T1)
+        fake.running = True
+        for w in ad.withdrawn:
+            w["t"] = now[0] + 3600                  # stamped before the clock was stepped back
+        ad._save()
+        ad2 = NinjaTraderAdapter(dict(ad.cfg), clock=lambda: now[0])
+        ad2._alert_fn = lambda *a, **k: None
+        ad2._sleep = lambda s: (fake.process(), now.__setitem__(0, now[0] + s))
+        check("restart: the future-stamped withdrawn entry is loaded", len(ad2.withdrawn) == 1, len(ad2.withdrawn))
+        ad2.tick()                                  # the first poll after the restart
+        now[0] += ad2.pending_timeout + 5
+        ad2.tick()
+        r = buy(ad2, int(now[0]))
+        check("restart with a future stamp: entries blocked at most pending_timeout (then allowed)", r.get("ok") is True, str(r)[:200])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     case_late_run()
     case_window_over()
+    case_working_late()
+    case_clock_back()
+    case_restart_future()
     bad = [n for n, ok in RESULTS if not ok]
     print(f"nt withdrawn entry: {len(RESULTS) - len(bad)}/{len(RESULTS)} PASS")
     return 1 if bad else 0
