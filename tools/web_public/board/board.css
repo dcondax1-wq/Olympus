@@ -56,6 +56,7 @@ html:not(.framed) main { padding-bottom: calc(40px + env(safe-area-inset-bottom,
 .ev.loud b { color: var(--ag-gold-hi, #dcbd6e); }
 .ev.ev-owner b { color: var(--ag-aegean-text, #7fa7c2); }
 .hint { color: var(--ag-muted, #a89c88); font-size: 0.9375rem; margin: 6px 0; }
+.hint a { display: inline-flex; align-items: center; min-height: 44px; }   /* find-site-taps 2026-12-02: the MFFU-view link was 19 px tall */
 #noteForm { display: flex; gap: 8px; }
 #noteForm input { flex: 1 1 auto; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ag-line, #3a3228); background: var(--ag-s1, #1b1713); color: var(--ag-text, #f3ece0); font-size: 16px; }
 #noteForm button { min-height: 44px; }
