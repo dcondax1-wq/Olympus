@@ -645,5 +645,6 @@ AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "we
 AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
+AREAS["nq"].append("find_money_passtext")   # find-money 2026-12-02: the 50K pass push points to the one-tap Start page
 if __name__ == "__main__":
     sys.exit(main())
