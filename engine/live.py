@@ -1983,8 +1983,8 @@ class LiveBot:
         """The open routed second-strategy position (and the ones closed early, for their booked $): confirm the entry once
         its fill bar closed, route its stop moves / 15-minute cut / 15:55 flat / model exit, exactly once each."""
         for et_, pv in sorted(self._second_prov.items()):
-            if pv.get("final"):
-                continue
+            if pv.get("final") or self._hand_waiting(et_, now):
+                continue                                    # (a hand close waiting for NinjaTrader's $: no exit sent / booked)
             k = pv.get("key")
             is_open = self._open_routed is not None and int(self._open_routed) == int(et_) and self._open_src == k
             if is_open and self._second_past_flat(pv, now):
@@ -2050,6 +2050,15 @@ class LiveBot:
 
     HAND_CLOSED = "closed outside the bot"          # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
 
+    def _hand_waiting(self, et_, now) -> bool:
+        """A hand close of et_ is waiting for NinjaTrader's accounts.csv (engine/hand_truth.waiting): no model exit or safety
+        flatten is sent for it meanwhile (the account is flat already). Never raises."""
+        try:
+            from . import hand_truth as _ht
+            return _ht.waiting(self, et_, now)
+        except Exception:
+            return False
+
     def _hand_close_sync(self, sym, now):
         """The owner closed the routed position by hand (NinjaTrader / the Tradovate app): the adapter retired its leg
         "closed outside the bot" and cancelled the leftover stop / target, but the bot still held _open_routed, so the
@@ -2061,6 +2070,12 @@ class LiveBot:
             et_ = self._open_routed
             if et_ is None or int(et_) in self._flattened:
                 return
+            from . import hand_truth as _ht
+            if getattr(self, "_hand_truth", None) is None:
+                self._hand_truth = _ht.Truth("live")
+            acct = self._broker_name()
+            brk = _ht.broker_for(self) if acct else None
+            self._hand_truth.watch(brk, acct, et_, now)    # NinjaTrader's realized $ while it is open (day-handclose-truth)
             ad = self.adapter
             hist = list(getattr(ad, "history", None) or [])
             if not hist:
@@ -2078,11 +2093,13 @@ class LiveBot:
             entry = h.get("fill_px") or (pv or {}).get("fill") or (pv or {}).get("entry") or pos.get("entry")
             exit_t = int(h.get("closed_at") or now)
             px, _ = self._second_mark(sym, now)
-            from .sizing import LIVE_COMM
-            pnl = round(q * (d * (float(px) - float(entry)) * 2.0 - LIVE_COMM), 2) if px is not None and entry is not None else 0.0
+            res = self._hand_truth.resolve(brk, acct, et_, h, q, d, entry, px, ad, now)
+            if res.get("wait"):
+                return                                      # NinjaTrader's accounts.csv not written since the close yet
+            pnl, src = res["pnl"], res["src"]
             row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": int(et_),
-                   "exit_t": exit_t, "pnl": pnl, "pnl_est": True,
-                   "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}}
+                   "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
+                   "result": {"ok": True, "note": _ht.NOTE[src]}}
             if pv:
                 row.update({"src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
                 pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
@@ -2092,12 +2109,13 @@ class LiveBot:
             self._flattened.add(int(et_))
             self._open_routed, self._open_src = None, None
             side = "LONG" if d == 1 else "SHORT"
-            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked ~${pnl:+,.0f} "
-                              f"(estimated at {px if px is None else f'{px:,.2f}'}), the account is free for the next setup")
+            self._log("risk", f"You closed the {side} {q} MNQ from {_et(int(et_)):%H:%M} ET by hand: booked "
+                              f"{_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
+                              + ", the account is free for the next setup")
             try:
                 from . import push
                 p = push.outcome_payload(self._push_account(), side, "HAND CLOSE", pnl, int(et_), exit_t, src="pc", qty=q,
-                                         strategy=(pv or {}).get("short"))
+                                         strategy=(pv or {}).get("short"), pnl_src=src)
                 self._push_send(p)
             except Exception as e:
                 self._log("warn", f"phone notification failed: {e.__class__.__name__}")
@@ -3474,7 +3492,7 @@ class LiveBot:
         if past_flat and self._lit_all_hours() and e.hour * 60 + e.minute >= 1080:
             past_flat = False                 # LIT all_hours: 18:00-24:00 is the start of the next trading day, not past its flat
         if self._open_routed is not None and past_flat and self._open_routed not in self._flattened \
-                and pos is not None and pos.get("entry_t") == self._open_routed:
+                and pos is not None and pos.get("entry_t") == self._open_routed and not self._hand_waiting(self._open_routed, now):
             self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and the model still shows "
                               f"the position (feed age {self.health.get('data_age_s')}s) - flattening from the clock")
             self._flattened.add(self._open_routed)
@@ -3557,6 +3575,8 @@ class LiveBot:
             self._route_add(pos, sym)
         for tr in res["trades"]:
             if tr["exit_t"] >= start - secs and ("exit", tr["entry_t"]) not in self.seen:
+                if self._hand_waiting(tr["entry_t"], now):
+                    continue        # closed by hand, its $ being read from NinjaTrader: no order, no model row (next poll again)
                 self.seen.add(("exit", tr["entry_t"]))
                 if tr["entry_t"] in self._hedge_wait and ("entry", tr["entry_t"]) not in self.seen:
                     self._blocked_entries.add(tr["entry_t"])     # the trade ended while LIT waited for account B's close

@@ -87,8 +87,8 @@ def hist(et_=ET0, why="closed outside the bot"):
     return {"entry_t": et_, "dir": -1, "filled": 1, "fill_px": 27127.0, "closed": why, "closed_at": NOW - 100}
 
 
-def account(ad, lane=None, flattened=(), price=PX):
-    spec = MA.normalize({"id": "b25k2", "name": "Zlarior 25K #2", "adapter": "ninjatrader", "nt_account": "Sim125",
+def account(ad, lane=None, flattened=(), price=PX, nt="Sim125"):
+    spec = MA.normalize({"id": "b25k2", "name": "Zlarior 25K #2", "adapter": "ninjatrader", "nt_account": nt,
                          "preset": "mffu_builder_25k" if "mffu_builder_25k" in MA.PRESETS else MA.DEFAULT_PRESET,
                          "mode": "two_week", "eval_start": "2026-11-20", **({"lane": lane} if lane else {})})
     r = FakeRouter()
@@ -105,6 +105,63 @@ def account(ad, lane=None, flattened=(), price=PX):
 def ctx(a, st, trades=()):
     return {"res": {"trades": list(trades), "events": []}, "state": {**st, "position": None}, "sym": "NQ", "now": NOW, "secs": 300,
             "start": ET0 - 3600, "flat_mod": 955, "entry_block": None, "fill_bar_seen": lambda _t: True}
+
+
+def truth():
+    """day-handclose-truth: the 25K #2 on 12-01 (+$335 in NinjaTrader) is booked at NinjaTrader's realized $ change, not the market."""
+    import shutil
+    import tempfile
+    from engine import broker_balance as BB
+    from engine import hand_truth as HT
+    from tests.test_handclose import write_csv
+    HT._SEEN.clear()
+    tmp = tempfile.mkdtemp()
+    try:
+        csv = os.path.join(tmp, "accounts.csv")
+        nt = "MFFU25KNO2"                                  # a real (non-Sim) NinjaTrader account name (made up)
+        px = 27127.0 - 168.5                               # the market when seen: ~+$335.10 estimated on SHORT 1 @ 27,127
+
+        def setup(realized):
+            HT._SEEN.clear()
+            ad = FakeAd()
+            a, r, st = account(ad, price=px, nt=nt)
+            r.bot.cfg = {"broker_balance": True}
+            r.bot._broker_bal = BB.Broker(csv, os.path.join(tmp, "bb.json"), clock=r.clock)
+            write_csv(csv, nt, ET0 + 30, 0.0, cash=25000.0)
+            first = a.heal_hand_close("NQ", ET0 + 60, st)  # open, no hand close yet: NinjaTrader's realized $ read once
+            write_csv(csv, nt, NOW - 95, realized, cash=25000.0)
+            ad.history.append(hist())
+            return a, r, st, ad, first
+
+        a, r, st, ad, first = setup(335.0)
+        ok = a.heal_hand_close("NQ", NOW, st)
+        rows = [x for x in a.ledger if x.get("reason") == "HAND CLOSE"]
+        s_ = msg_style.styled(r.pushed[0]).get("title", "") if len(r.pushed) == 1 else ""
+        check("25K #2 12-01: NinjaTrader realized +$335 -> booked +$335 (src nt_realized, not estimated), freed, in its book",
+              first is False and ok and len(rows) == 1 and rows[0]["pnl"] == 335.0 and rows[0]["pnl_src"] == "nt_realized"
+              and rows[0]["pnl_est"] is False and a.open_t is None and abs(a.closes[0][2] - 335.0) < 0.01, (first, ok, rows))
+        check("25K #2 12-01: phone line '... Zlarior 25K #2: +$335 (NinjaTrader)', no order sent",
+              "Zlarior 25K #2: +$335 (NinjaTrader)" in s_ and ad.sent == [], s_)
+        a, r, st, ad, _ = setup(0.0)                       # accounts.csv not written since the close: wait, then the estimate
+        w1 = a.heal_hand_close("NQ", NOW, st)
+        tr = {"entry_t": ET0, "exit_t": NOW, "exit_reason": "TIME", "pnl": -50.0, "qty": 1, "dir": -1}
+        a.process({**ctx(a, st, [tr]), "now": NOW + 1, "state": {**st, "position": {"entry_t": ET0}}})
+        check("red team: while the hand close waits, the model's exit is not sent or booked (still open, nothing in the book)",
+              ad.sent == [] and a.open_t == ET0 and not a.closes and ("exit", ET0) not in a.seen, (ad.sent, a.closes))
+        w2 = a.heal_hand_close("NQ", NOW + int(HT.WAIT_S) + 1, st)
+        rows = [x for x in a.ledger if x.get("reason") == "HAND CLOSE"]
+        check("25K #2: NinjaTrader's realized $ unchanged -> waits, then books the market estimate (src mark, pnl_est)",
+              w1 is False and w2 and len(rows) == 1 and rows[0]["pnl_src"] == "mark" and rows[0]["pnl_est"] is True
+              and rows[0]["pnl"] == round(168.5 * 2.0 - 1.90, 2) and a.open_t is None, (w1, w2, rows))
+        a, r, st, ad, _ = setup(335.0)                     # the ATLAS lane on the same NinjaTrader account was open too
+        HT.Truth("b:ATLAS").watch(None, nt, ET0 + 600, NOW - 200)
+        a.heal_hand_close("NQ", NOW, st)
+        rows = [x for x in a.ledger if x.get("reason") == "HAND CLOSE"]
+        check("25K #2: another bot position on the same NinjaTrader account in the window -> the market estimate",
+              len(rows) == 1 and rows[0]["pnl_src"] == "mark" and rows[0]["pnl_est"] is True, rows)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        HT._SEEN.clear()
 
 
 def main():
@@ -160,6 +217,7 @@ def main():
     ax, rx, _ = account(FakeAd(history=[hist()]), price=None)
     check("no market price: booked at $0 (est.), still freed, no order",
           ax.heal_hand_close("NQ", NOW, {}) and ax.open_t is None and ax.closes[0][2] == 0.0 and ax.adapter.sent == [])
+    truth()
     print(f"\n{'ALL OK' if not FAILS else f'{len(FAILS)} FAILED'}")
     return 1 if FAILS else 0
 

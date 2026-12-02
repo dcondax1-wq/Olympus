@@ -1438,7 +1438,8 @@ class AccountB:
         if self.problem or self.adapter is None:
             return
         try:                                              # MFFU's 2% price-limit rule, funded only: an open position is closed
-            pl = self._price_limit(now) if self.open_t is not None else None
+            from . import hand_truth as _ht
+            pl = self._price_limit(now) if self.open_t is not None and not _ht.waiting(self, self.open_t, now) else None
             if pl:
                 pv = self.prov.get(int(self.open_t)) or {}
                 if not ((pv.get("closing") or {}) and not pv["closing"].get("done")):
@@ -1847,9 +1848,12 @@ class AccountB:
             return "guards failed"
 
     def manage(self, view, sym, now, last5):
+        from . import hand_truth as _ht
         for et_, pv in sorted(self.prov.items()):
             if pv.get("final") or ((pv.get("closing") or {}) and not pv["closing"].get("done")):
                 continue                                  # a close in flight is handled by settle_closing
+            if _ht.waiting(self, et_, now):
+                continue                                  # closed by hand, its $ being read from NinjaTrader: no exit sent / booked
             k = pv.get("key")
             is_open = self.open_t is not None and int(self.open_t) == int(et_)
             if is_open and self._past_flat(pv, now):
@@ -2100,6 +2104,12 @@ class AccountB:
             if self.open_t is None or self.adapter is None:
                 return False
             et_ = int(self.open_t)
+            from . import hand_truth as _ht
+            if getattr(self, "_hand_truth", None) is None:
+                self._hand_truth = _ht.Truth(f"b:{self.label}")
+            acct = self.name                              # a Sim name never reads a row (broker_balance.SIM)
+            brk = _ht.broker_for(self.bot) if acct else None
+            self._hand_truth.watch(brk, acct, et_, now)   # NinjaTrader's realized $ while it is open (day-handclose-truth)
             hist = list(getattr(self.adapter, "history", None) or [])
             if not hist:
                 return False
@@ -2117,11 +2127,13 @@ class AccountB:
             entry = h.get("fill_px") or pv.get("fill") or pv.get("entry")
             exit_t = int(h.get("closed_at") or now)
             px, _ = self.mark(sym, now)
-            from .sizing import LIVE_COMM
-            pnl = round(q * (d * (float(px) - float(entry)) * 2.0 - LIVE_COMM), 2) if px is not None and entry is not None else 0.0
+            res = self._hand_truth.resolve(brk, acct, et_, h, q, d, entry, px, self.adapter, now)
+            if res.get("wait"):
+                return False                              # NinjaTrader's accounts.csv not written since the close yet
+            pnl, src = res["pnl"], res["src"]
             self.ledger.append({"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": et_,
-                                "exit_t": exit_t, "pnl": pnl, "pnl_est": True, "src": pv.get("key"), "strategy": pv.get("short"),
-                                "result": {"ok": True, "note": "closed by hand at the broker: no order sent, $ estimated from the market"}})
+                                "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src, "src": pv.get("key"),
+                                "strategy": pv.get("short"), "result": {"ok": True, "note": _ht.NOTE[src]}})
             pv["final"] = True
             pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
             self.prov[et_] = pv
@@ -2129,9 +2141,10 @@ class AccountB:
             self.open_t = None
             self._stale_seen = None
             self.log("risk", f"{self.label}: you closed the {'LONG' if d == 1 else 'SHORT'} {q} MNQ from {_et(et_):%H:%M} ET by hand: "
-                             f"booked ~${pnl:+,.0f} (estimated), new entries allowed again")
+                             f"booked {_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
+                             + ", new entries allowed again")
             self._close(et_, exit_t, pnl, now)            # saves
-            self._push_outcome(pv, "HAND CLOSE", pnl, exit_t, q, et_)
+            self._push_outcome(pv, "HAND CLOSE", pnl, exit_t, q, et_, pnl_src=src)
             return True
         except Exception as e:
             self.log("error", f"hand-close check failed: {e.__class__.__name__}: {e} (the record is kept)")
@@ -2255,7 +2268,7 @@ class AccountB:
         except Exception:
             pass
 
-    def _push_outcome(self, pv, reason, usd, exit_t, q, et_):
+    def _push_outcome(self, pv, reason, usd, exit_t, q, et_, **extra):
         try:
             from . import push
             # a bracket exit: NinjaTrader's own notice (push_as) is usually first; this one, the same key, is then a duplicate that
@@ -2265,7 +2278,7 @@ class AccountB:
                     and not self._adapter_pushes():
                 return
             p = push.outcome_payload(self.label, "LONG" if pv.get("dir") == 1 else "SHORT", reason, usd, int(et_), exit_t, src="pc",
-                                     qty=q, strategy=pv.get("short"))
+                                     qty=q, strategy=pv.get("short"), **extra)
             p["body"] = f"{p['body']} ({pv.get('short')})"
             p["key"] = f"{p['key']}{self.PUSH_SUFFIX}"
             self._send(p)
