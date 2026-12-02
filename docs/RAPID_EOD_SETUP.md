@@ -30,7 +30,7 @@ At **3/4 Real money** it lists every account the phrase arms. Check this line is
 It then says `Rapid EOD 50K (LIT + ATLAS): armed <Name>` (the 25K line stays too), and the launch checklist at the end shows
 `[OK] Rapid EOD 50K (LIT + ATLAS): ... both lanes running, armed`. A `..` on that line: send Claude a photo.
 The same phrase also turns the 7-day keep-alive ON for every account it arms (one line "Keep-alive ON for: ..."; engine/keepalive.py
-start_consent), unless you ran KEEPALIVE_OFF.bat before. No separate KEEPALIVE_ON step for the new account.
+start_consent), unless you ran tools/bat/KEEPALIVE_OFF.bat (TRADE_HOME.bat, menu k) before. No separate KEEPALIVE_ON step for the new account.
 
 ## 3. Check it
 
@@ -53,7 +53,7 @@ Good: `Rapid EOD 50K eval <Name>: balance $50,000 (target $53,000), 0 of 4 days,
 | Daily loss | none | stops for the day at -$500 |
 | Flat | by 4:10 PM ET | flat 3:55 PM ET; 5 min before a holiday halt |
 | News | allowed in the eval; funded: none 2 min before / after CPI, jobs, Fed | funded: flat 3 min before, back 2.5 min after |
-| Inactivity | 7 days without a filled trade: MFFU can close it (a breach; funded: profits lost) | warns you on the phone the session before the last safe day and on it; the keep-alive trade (engine/keepalive.py) places 1 MNQ itself, ON for every account the START phrase arms (OFF only if you ran KEEPALIVE_OFF.bat) |
+| Inactivity | 7 days without a filled trade: MFFU can close it (a breach; funded: profits lost) | warns you on the phone the session before the last safe day and on it; the keep-alive trade (engine/keepalive.py) places 1 MNQ itself, ON for every account the START phrase arms (OFF only if you ran tools/bat/KEEPALIVE_OFF.bat) |
 | Other accounts | no long + short at the same time | never opposite your 50K / 25K accounts |
 | Payout (funded) | after $1,100 profit, $500 min, $250 profit between payouts, 90% | tells you when: what is above $26,600, from $500 |
 

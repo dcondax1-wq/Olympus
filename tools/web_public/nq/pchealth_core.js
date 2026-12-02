@@ -138,14 +138,14 @@
       const need = (Array.isArray(sh.need) ? sh.need : []).filter((k) => k !== 'update_blocked' && k !== 'backup');
       add('selfheal', 'Self-heal', need.length ? 'amber' : 'green',
         (need.length ? 'Needs you: ' + need.map((k) => SH_WORDS[k] || k).join(', ') + '. ' : 'Nothing stuck. ') + 'It fixed ' + (num(sh.fixed) || 0) + ' thing(s) by itself this week.',
-        need.length ? 'On the PC: double-click PC_CARE.bat.' : null);
+        need.length ? 'On the PC: TRADE_HOME.bat, menu 13 (tools\\bat\\PC_CARE.bat).' : null);
       const free = num(sh.free);
       add('disk', 'Disk space', free == null ? 'grey' : free < 8 ? 'red' : free < 15 ? 'amber' : 'green',
         free == null ? 'The PC did not send its free space.' : free + ' GB free' + (num(sh.bot) != null ? ', bot folder ' + num(sh.bot) + ' GB' : '') + '.',
-        free != null && free < 15 ? 'On the PC: double-click CLEAN_STORAGE.bat.' : null);
+        free != null && free < 15 ? 'On the PC: TRADE_HOME.bat, menu 14 (tools\\bat\\CLEAN_STORAGE.bat).' : null);
       const bk = Array.isArray(sh.need) && sh.need.indexOf('backup') >= 0;
       add('backup', 'Weekly backup', bk ? 'amber' : 'green', bk ? 'The weekly encrypted backup did not run (failed or not set up yet).' : 'No backup problem reported this week.',
-        bk ? 'On the PC: double-click BACKUP_SETUP.bat once.' : null);
+        bk ? 'On the PC: TRADE_HOME.bat, menu 12 once (tools\\bat\\BACKUP_SETUP.bat).' : null);
       const st = num(sh.t);
       if (st != null && now - st > 3 * 3600) add('selfheal_age', 'Self-heal ran', 'amber', 'Its last run was ' + ageText(now - st) + ' ago (it runs hourly).', null);
     } else add('selfheal', 'Self-heal', 'grey', 'The PC did not send the self-heal line (it may be an older version).', null);
