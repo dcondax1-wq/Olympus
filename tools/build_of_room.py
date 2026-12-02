@@ -364,4 +364,12 @@ if __name__ == "__main__":
             print(f"of_strip.json: {st['day']}, {len(st['bars'])} bars")
     except Exception as e:  # noqa: BLE001
         print(f"of_strip.json: skipped ({e.__class__.__name__})")
+    try:                                                     # h8-ofpage: the per-day delta / CVD history (nq/orderflow-live.html)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_of_days as _BD
+        od = _BD.build(a.root)
+        if od["days"]:
+            print(f"of_days.json: {len(od['days'])} days, {_BD.write(od, os.path.join(os.path.dirname(a.out), 'of_days.json'))} bytes")
+    except Exception as e:  # noqa: BLE001
+        print(f"of_days.json: skipped ({e.__class__.__name__})")
     print(f"of_room.json: {o['source']}, day {o.get('day')}, {len(o.get('rows') or [])} paper rows, {n} bytes | {o.get('line')}")
