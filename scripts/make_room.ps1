@@ -4,9 +4,11 @@ day-makeroom 2026-12-02. The owner's PC ran down to 1.5 GB free; he has another 
 
   1. Shows every fixed drive (letter, name, size, free) and the 15 biggest folders on the bot's drive. Your own folders
      (Users\<you>\Downloads, Videos, OneDrive ...) are LISTED so you can decide; MAKE ROOM never touches them.
-  2. Picks the other disk itself (fixed, NTFS, not USB, not network, the most free space) and asks Y/N.
-  3. One Y/N each, with the GB it frees:
-     a. the normal cleaner (scripts\clean_storage.ps1: temp, caches, Windows Update cache, old logs / zips, Recycle Bin)
+  2. Picks the other disk itself (fixed, NTFS, not USB, not network, the most free space).
+  3. Owner 2026-12-02 "ONE thing that solves everything": EVERY safe step runs, no questions (Windows asks Yes ONCE at the
+     start; -Ask brings back one Y/N per step). A step that may not run now is skipped with its plain reason, the rest go on:
+     a. the normal cleaner (scripts\clean_storage.ps1 -Yes -Extras: temp, caches, Windows Update cache, old logs / zips,
+        Recycle Bin, Windows.old)
      b. MOVE big folders to <other disk>\LE_STORAGE and leave a junction at the old place, so every program keeps working:
         the bot's data\ticks, data\depth, data\of*, research\runs, logs, backups; NinjaTrader's db\tick, db\minute, backup.
         Never NinjaTrader.sqlite, workspaces, templates, bin, the bot's state files or live_model*.json.
@@ -15,13 +17,15 @@ day-makeroom 2026-12-02. The owner's PC ran down to 1.5 GB free; he has another 
      c. hibernation off (frees the hiberfil.sys size; Windows asks Yes once) - skipped on a laptop running on battery
      d. Windows component cleanup (DISM, Windows asks Yes once, 10+ minutes)
      e. git gc on the bot folder (only when no git is running)
-  4. "Done: freed X GB on C:, moved Y GB to D:" + logs\make_room-YYYYMMDD-HHMM.txt. The next status post's "sh" line
+  4. "Freed X GB on C:, moved Y GB to D:" + logs\make_room-YYYYMMDD-HHMM.txt. The next status post's "sh" line
      (engine/self_heal) shows the new free GB.
   -DryRun: changes nothing, prints the plan.
 docs\PC_PERFORMANCE.md "Make LOTS of room"; tests: tests/test_make_room.py.
 #>
 param(
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$Ask,           # the old way: one Y/N question per step (default: every safe step runs, no questions)
+    [switch]$Elevated       # internal: this copy was started with the one Windows Yes at the start
 )
 
 $ErrorActionPreference = 'Continue'
@@ -53,7 +57,14 @@ function Head([string]$Text) {
 }
 function Ask-YN([string]$Question) {
     if ($env:LE_T_ANSWER) { return ($env:LE_T_ANSWER -match '^(y|yes)$') }
+    if (-not $Ask) { return $true }                                       # the default: every safe step, no questions
     try { $a = Read-Host ("  " + $Question + " Type Y or N, then Enter"); return ($a -match '^\s*(y|yes)\s*$') } catch { return $false }
+}
+function Test-Admin {
+    try { return [bool]([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch { return $false }
+}
+function Step([string]$N, [string]$Text) {
+    Head ("[step " + $N + " of 7] " + $Text + "   (" + (Get-Date -Format 'HH:mm') + ")")
 }
 function GB([double]$B) { return ("{0:N1} GB" -f ($B / 1GB)) }
 function Get-Free([string]$Drive) {
@@ -95,14 +106,26 @@ function Run-Py([string[]]$PyArgs) {
     return (@($out) -join "`n")
 }
 
-Head ("MAKE ROOM" + $(if ($DryRun) { ' - DRY RUN: nothing is changed, this is the plan' } else { '' }))
+Head ("MAKE ROOM" + $(if ($DryRun) { ' - DRY RUN: nothing is changed, this is the plan' } else { ' - does everything safe, no questions' }))
+# ONE Windows Yes at the start (hibernation and the Windows cleanup need it); No = the rest still runs
+$IsAdmin = Test-Admin
+if (-not $DryRun -and -not $Elevated -and -not $IsAdmin -and $env:OS -eq 'Windows_NT') {
+    Say '..' 'Windows asks ONCE now: click Yes. MAKE ROOM then continues in a new window.'
+    $al = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Elevated')
+    if ($Ask) { $al += '-Ask' }
+    try {
+        $p = Start-Process -FilePath 'powershell.exe' -ArgumentList $al -Verb RunAs -Wait -PassThru -ErrorAction Stop
+        Say '..' 'MAKE ROOM finished in the other window.'
+        exit $p.ExitCode
+    } catch { Say 'FIX' 'You clicked No: MAKE ROOM runs anyway, without the two Windows parts (hibernation, Windows cleanup).' }
+}
 $Py = Find-Python
 if (-not $Py -or -not (Test-Path -LiteralPath $MR)) { Say 'FIX' 'Python or tools\make_room.py not found in the bot folder. Run UPDATE, then MAKE ROOM again.'; exit 1 }
 $BotDrive = $BotRoot.Substring(0, 2).ToUpperInvariant()
 $FreeBefore = Get-Free $BotDrive
 
 # ---------------------------------------------------------------------------------------------- 1. drives + biggest folders
-Head "1. Your drives"
+Step "1" "Your drives and the biggest folders"
 $drives = @()
 try {
     foreach ($d in @(Get-CimInstance Win32_LogicalDisk -ErrorAction Stop)) {
@@ -125,7 +148,7 @@ foreach ($ln in ($big -split "`n")) { if ($ln.Trim()) { Write-Host ("    " + $ln
 Say '..' '"yours" = your own files (Downloads, Videos, OneDrive ...): MAKE ROOM never touches them, you decide. "bot" = MAKE ROOM can move parts of it.'
 
 # ---------------------------------------------------------------------------------------------- 2. the other disk
-Head "2. The other disk"
+Step "2" "The other disk"
 $pick = $null
 try { $pick = (Run-Py @('pick', '--drives', $DrivesJson, '--bot', $BotRoot)) | ConvertFrom-Json } catch { $pick = $null }
 $Dest = ''
@@ -137,18 +160,24 @@ if ($null -eq $pick) {
 }
 
 # ---------------------------------------------------------------------------------------------- 3a. the normal cleaner
-Head "3a. The normal cleaner (temp files, caches, Windows Update cache, old logs and zips, Recycle Bin)"
+Step "3" "The normal cleaner (temp files, caches, Windows Update cache, old logs and zips, Recycle Bin, Windows.old)"
 $Clean = Join-Path $BotRoot 'scripts\clean_storage.ps1'
 if (Test-Path -LiteralPath $Clean) {
     if ($DryRun) {
         & powershell -NoProfile -ExecutionPolicy Bypass -File $Clean -DryRun
     } elseif (Ask-YN "Run the normal cleaner now? (it shows its table and asks its own small questions)") {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $Clean -Yes
+        if ($Ask) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Clean -Yes }
+        else {
+            # no questions: -Yes -Extras answer its main / Recycle Bin / Windows.old questions; its one archive-move question is
+            # answered Y through its answer hook, for that child process only (it moves only its listed old archives)
+            $env:LE_T_ANSWER = 'y'
+            try { & powershell -NoProfile -ExecutionPolicy Bypass -File $Clean -Yes -Extras } finally { Remove-Item -Path Env:\LE_T_ANSWER -ErrorAction SilentlyContinue }
+        }
     }
 }
 
 # ---------------------------------------------------------------------------------------------- 3b. move big folders + junction
-Head "3b. Move big folders to the other disk (a junction stays at the old place: every program keeps working)"
+Step "4" "Move big folders to the other disk (a link stays at the old place: every program keeps working)"
 if ($Dest) {
     $br = '0'; if (Test-BotRunning) { $br = '1' }
     $items = $null
@@ -174,7 +203,7 @@ if ($Dest) {
 } else { Say '..' 'No other disk chosen: nothing moves.' }
 
 # ---------------------------------------------------------------------------------------------- 3c. hibernation off
-Head "3c. Hibernation off (frees the hiberfil.sys file)"
+Step "5" "Hibernation off (frees the hiberfil.sys file)"
 $hib = Join-Path ($env:SystemDrive + '\') 'hiberfil.sys'
 $hibBytes = [int64]0
 try { $hibBytes = [int64](Get-Item -LiteralPath $hib -Force -ErrorAction Stop).Length } catch { }
@@ -183,21 +212,24 @@ try { $bat = @(Get-CimInstance Win32_Battery -ErrorAction Stop); if ($bat.Count 
 if ($hibBytes -le 0) { Say '..' 'Hibernation is already off.' }
 elseif ($onBattery) { Say '..' 'This is a laptop running on battery: hibernation stays on (it protects your work when the battery runs out).' }
 elseif ($DryRun) { Say '..' ("Would turn hibernation off: frees " + (GB $hibBytes) + ".") }
-elseif (Ask-YN ("Turn hibernation off? Frees " + (GB $hibBytes) + ". Windows asks Yes once.")) {
-    try { Start-Process -FilePath 'powercfg.exe' -ArgumentList '/h off' -Verb RunAs -Wait -WindowStyle Hidden; Say 'OK' 'Hibernation off.' }
-    catch { Say 'FIX' 'Skipped: Windows was not allowed (you clicked No).' }
+elseif (-not (Test-Admin)) { Say 'FIX' 'Skipped: needs the Windows Yes at the start (run MAKE ROOM again and click Yes).' }
+elseif (Ask-YN ("Turn hibernation off? Frees " + (GB $hibBytes) + ".")) {
+    & powercfg.exe /h off 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { Say 'OK' ("Hibernation off: " + (GB $hibBytes) + " freed.") } else { Say 'FIX' 'Windows did not turn hibernation off (nothing lost).' }
 }
 
 # ---------------------------------------------------------------------------------------------- 3d. Windows component cleanup
-Head "3d. Windows component cleanup (old Windows update parts; usually 1-5 GB; takes 10+ minutes)"
+Step "6" "Windows component cleanup (old Windows update parts; usually 1-5 GB; takes 10+ minutes, leave the window open)"
 if ($DryRun) { Say '..' 'Would run: DISM /Online /Cleanup-Image /StartComponentCleanup (Windows asks Yes once).' }
+elseif (-not (Test-Admin)) { Say 'FIX' 'Skipped: needs the Windows Yes at the start (run MAKE ROOM again and click Yes).' }
 elseif (Ask-YN "Run the Windows component cleanup now? It can take 10 minutes or more; leave this window open.") {
-    try { Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup' -Verb RunAs -Wait; Say 'OK' 'Windows component cleanup finished.' }
-    catch { Say 'FIX' 'Skipped: Windows was not allowed (you clicked No).' }
+    Say '..' 'Working... (10+ minutes is normal)'
+    & dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { Say 'OK' 'Windows component cleanup finished.' } else { Say 'FIX' ("Windows cleanup ended with code " + $LASTEXITCODE + " (nothing lost).") }
 }
 
 # ---------------------------------------------------------------------------------------------- 3e. git gc
-Head "3e. Pack the bot's code history (git gc)"
+Step "7" "Pack the bot's code history (git gc)"
 $gitDir = Join-Path $BotRoot '.git'
 $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $git -or -not (Test-Path -LiteralPath $gitDir)) { Say '..' 'No git here: skipped.' }
@@ -213,6 +245,7 @@ try { Remove-Item -LiteralPath $DrivesJson -Force -ErrorAction SilentlyContinue 
 $FreeAfter = Get-Free $BotDrive
 $freed = [math]::Max(0, $FreeAfter - $FreeBefore)
 $to = 'the other disk'; if ($Dest) { $to = $Dest.Substring(0, 2) }
-Head ("Done: freed " + (GB $freed) + " on " + $BotDrive + ", moved " + (GB $script:Moved) + " to " + $to + ". " + $BotDrive + " now has " + (GB $FreeAfter) + " free.")
+Head ("Freed " + (GB $freed) + " on " + $BotDrive + ", moved " + (GB $script:Moved) + " to " + $to + ". " + $BotDrive + " now has " + (GB $FreeAfter) + " free.")
 Say '..' ("Log: " + $script:Log + ". The next PC status shows the new free space.")
+if ($Elevated) { try { [void](Read-Host '  Press Enter to close this window') } catch { } }
 exit 0

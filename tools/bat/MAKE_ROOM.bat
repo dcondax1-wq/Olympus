@@ -2,11 +2,11 @@
 set "LE_HOME=%~dp0"
 if not exist "%~dp0engine\" if exist "%~dp0..\..\engine\" for %%I in ("%~dp0..\..") do set "LE_HOME=%%~fI\"
 rem Liquidity Engine: MAKE ROOM (double-click, or TRADE HOME 15). Frees a LOT of disk on the bot's drive using your other disk:
-rem shows your drives and the 15 biggest folders, picks the other disk (asks Y/N), then one Y/N each: the normal cleaner,
+rem NO QUESTIONS (Windows asks Yes once): shows drives + 15 biggest folders, picks the other disk, then runs: the normal cleaner,
 rem MOVE big folders (ticks, depth, order flow, research runs, logs, backups, NinjaTrader's old tick / minute data) there with a
 rem junction left behind so everything keeps working, hibernation off, Windows component cleanup, git gc.
 rem Moves only after 16:05 ET or at the weekend, with the bot stopped and NinjaTrader closed. Your own files are never touched.
-rem Plan only, changes nothing: MAKE_ROOM.bat -DryRun      Log: logs\make_room-YYYYMMDD-HHMM.txt      docs\PC_PERFORMANCE.md
+rem Plan only: MAKE_ROOM.bat -DryRun   One Y/N per step: -Ask      Log: logs\make_room-YYYYMMDD-HHMM.txt      docs\PC_PERFORMANCE.md
 setlocal EnableExtensions
 title Liquidity Engine - MAKE ROOM
 cd /d "%LE_HOME%"

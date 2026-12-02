@@ -278,21 +278,27 @@ def part_f():
         probs = [f"ps_struct: {e}"]
     check("f. make_room.ps1 reads as Windows PowerShell 5.1 (brackets, strings, no 7-only operator)", not probs, probs)
     rm = [ln.strip() for ln in lines if re.search(r"\bRemove-Item\b|\bdel\b|\brd\b|rmdir|\bmklink\b|Format-|Clear-Disk|cipher", ln, re.I)
-          and not ln.strip().startswith("#") and "Remove-Item -LiteralPath $DrivesJson" not in ln]
+          and not ln.strip().startswith("#") and "Remove-Item -LiteralPath $DrivesJson" not in ln and "Remove-Item -Path Env:\\LE_TANSWER".replace("TANSWER", "T_ANSWER") not in ln]
     check("f. the .ps1 deletes nothing but its own temp drives file; no junction / rmdir in the .ps1 (tools/make_room.py does it, with rollback)",
           not rm, rm)
-    risky = [(i, ln) for i, ln in enumerate(lines) if re.search(r"powercfg\.exe'|'dism\.exe'|gc --prune=now --quiet|-File \$Clean -Yes|Run-Py @\('move'", ln)
+    risky = [(i, ln) for i, ln in enumerate(lines) if re.search(r"powercfg\.exe /h off|dism\.exe /Online|gc --prune=now --quiet|-File \$Clean -Yes|Run-Py @\('move'", ln)
              and "--dry-run" not in ln and not ln.lstrip().startswith("#")]
     bad = []
     for i, ln in risky:
         back = "\n".join(lines[max(0, i - 6): i + 1])
         if "Ask-YN" not in back:
             bad.append(ln.strip())
-    check("f. every changing step (clean, move, hibernation, DISM, git gc) sits right behind a Y question", len(risky) == 5 and not bad, (len(risky), bad))
+    check("f. every changing step (clean, move, hibernation, DISM, git gc) sits right behind Ask-YN (auto yes by default, a question with -Ask)", len(risky) == 6 and not bad, (len(risky), bad))
     dr = [ln.strip() for i, ln in risky if "$DryRun" not in "\n".join(lines[max(0, i - 10): i + 1])]
     check("f. ... and behind the -DryRun branch (a dry run never reaches them)", not dr, dr)
-    check("f. param -DryRun; the ending line 'Done: freed ... moved ...'; the log logs\\make_room-*.txt",
-          "[switch]$DryRun" in ps and '"Done: freed "' in ps and "moved " in ps and '"make_room-"' in ps)
+    check("f. param -DryRun and -Ask; the ending line 'Freed ... moved ...'; the log logs\\make_room-*.txt",
+          "[switch]$DryRun" in ps and "[switch]$Ask" in ps and '"Freed "' in ps and "moved " in ps and '"make_room-"' in ps)
+    check("f. no questions by default: Ask-YN answers yes unless -Ask", "if (-not $Ask) { return $true }" in ps)
+    check("f. ONE Windows Yes at the start (RunAs of itself with -Elevated, never during -DryRun); No = the rest still runs",
+          ps.count("-Verb RunAs") == 1 and "'-Elevated'" in ps and "-not $DryRun -and -not $Elevated" in ps and "You clicked No" in ps)
+    check("f. hibernation and DISM run only as administrator (no second Windows prompt)", ps.count("elseif (-not (Test-Admin))") == 2)
+    check("f. the cleaner's answer hook is set only around its call and removed after",
+          "$env:LE_T_ANSWER = 'y'" in ps and "Remove-Item -Path Env:\\LE_T_ANSWER" in ps)
     check("f. a laptop on battery keeps hibernation (Win32_Battery status 1 = discharging)", "Win32_Battery" in ps and "$onBattery" in ps)
     check("f. git gc only when no git process runs", "Get-Process -Name 'git'" in ps)
     check("f. the moves pass the .ps1's own bot-running check to the guard", "'--bot-running', $br" in ps)
@@ -301,8 +307,9 @@ def part_f():
           b"\n" not in bat.replace(b"\r\n", b"") and all(c < 128 for c in bat) and b'set "LE_HOME=%~dp0"' in bat
           and b'-File "%LE_HOME%scripts\\make_room.ps1" %* & echo. & pause' in bat)
     from engine import trade_home as th
-    check("f. TRADE HOME 15 = MAKE ROOM, in the menu text too", th.ACTIONS.get("15", ("", ""))[1] == "tools/bat/MAKE_ROOM.bat"
-          and any(ln.strip().startswith("15  Make LOTS of room") for ln in th.MENU))
+    check("f. TRADE HOME 15 and D = MAKE ROOM, in the menu text too", th.ACTIONS.get("15", ("", ""))[1] == "tools/bat/MAKE_ROOM.bat"
+          and th.ACTIONS.get("d", ("", ""))[1] == "tools/bat/MAKE_ROOM.bat"
+          and any(ln.strip().startswith("15  Make room") for ln in th.MENU) and any(ln.strip().startswith("d  DISK FULL") for ln in th.MENU))
     doc = open(os.path.join(ROOT, "docs", "PC_PERFORMANCE.md"), encoding="utf-8").read()
     check("f. docs/PC_PERFORMANCE.md has the Make LOTS of room section", "Make LOTS of room" in doc and "MAKE_ROOM.bat" in doc)
 

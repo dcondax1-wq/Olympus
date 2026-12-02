@@ -198,14 +198,17 @@ homedepot.com); heat and red-line glitches (Microsoft Q&A / Tech Community). Pri
 
 ## Make LOTS of room (uses your other disk) - day-makeroom 2026-12-02
 
-The bot's drive ran down to 1.5 GB free (Nov 30). **TRADE HOME 15** (or double-click `tools\bat\MAKE_ROOM.bat`) frees a lot:
+The bot's drive ran down to 1.5 GB free (Nov 30). **TRADE HOME d** (or 15, or double-click `tools\bat\MAKE_ROOM.bat`) frees a lot.
+Owner 2026-12-02 "ONE thing that solves everything": it runs EVERY safe step with no questions; Windows asks Yes once at the
+start (No = the rest still runs, without hibernation / the Windows cleanup). A step that may not run now is skipped with its
+reason and the rest go on. `-Ask` brings back one Y/N per step.
 
 1. It shows your drives and the 15 biggest folders. Folders marked "yours" (Downloads, Videos, OneDrive ...) are only listed: you decide, it never touches them.
-2. It picks your other disk itself (fixed, NTFS, not a USB stick, not network, the most free space) and asks Y/N.
-3. One Y/N each: the normal cleaner (CLEAN_STORAGE), **move big folders** to `<other disk>\LE_STORAGE` (the bot's
+2. It picks your other disk itself (fixed, NTFS, not a USB stick, not network, the most free space).
+3. Then, in order: the normal cleaner (CLEAN_STORAGE with Recycle Bin + Windows.old + its old-archive move), **move big folders** to `<other disk>\LE_STORAGE` (the bot's
    `data\ticks`, `data\depth`, `data\of*`, `research\runs`, `logs`, `backups`; NinjaTrader's `db\tick`, `db\minute`, `backup`)
-   with a junction left at the old place so every program keeps working, hibernation off, Windows component cleanup (10+ min), git gc.
-4. It ends with "Done: freed X GB on C:, moved Y GB to D:" and writes `logs\make_room-*.txt`; the next status "sh" line shows the new free GB.
+   with a junction left at the old place so every program keeps working, hibernation off (not on a laptop running on battery), Windows component cleanup (10+ min), git gc.
+4. Each step shows a "[step N of 7]" line; it ends with "Freed X GB on C:, moved Y GB to D:" and writes `logs\make_room-*.txt`; the next status "sh" line shows the new free GB.
 
 Safety: moves only after 16:05 ET or at the weekend; the bot's folders only with the bot stopped (research / backups: stopped
 or flat, the auto-update's flat check); NinjaTrader's folders only with NinjaTrader closed. Never moved: NinjaTrader.sqlite,
