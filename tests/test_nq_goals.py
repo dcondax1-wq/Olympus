@@ -151,9 +151,10 @@ def test_node():
 def test_static():
     html = open(os.path.join(NQ, "index.html"), encoding="utf-8").read()
     js = open(os.path.join(NQ, "nqgoals.js"), encoding="utf-8").read() + open(os.path.join(NQ, "nqland.js"), encoding="utf-8").read()
-    gi, ci = html.find('id="goalCard"'), html.find('id="chartCard"')
-    check("a. static: the goals card sits right above the live chart (both on the first screen); the numbers and the 3D landscape cards; nqgoals.css",
-          0 < gi < ci and 'id="numCard"' in html and 'id="landCard"' in html and "nqgoals.css?v=" in html, (gi, ci))
+    gi, fi, ai = html.find('id="goalCard"'), html.find('id="acctMore"'), html.find('id="acctCard"')
+    check("a. static (day-cleandash 12-02: the hero's cards carry $ to pass / to payout): the goals strip lives in the Account details fold; "
+          "the numbers and the 3D landscape cards; nqgoals.css",
+          0 < fi < gi < ai and 'id="numCard"' in html and 'id="landCard"' in html and "nqgoals.css?v=" in html, (fi, gi, ai))
     check("a. static: the 3D landscape loads through lazy3d when near, skipped on LITE; goals.json fetched early in the head",
           'data-src="nqland.js?v=' in html and 'data-near="#landCard" data-skip="lite" data-event="nqland"' in html and "'../business/goals.json'" in html)
     check("a. static: text only through textContent (no innerHTML), no storage, no fetch in the modules, reduced motion respected",
@@ -200,6 +201,7 @@ def test_page():
         with AK.browser() as br:
             ctx, p, errs, seen, off = page(br)
             NC.open_chart(p, origin)
+            p.evaluate("document.getElementById('acctMore').open = true")    # day-cleandash: the strip is in the fold
             p.wait_for_function("document.querySelector('#goalAge').textContent.startsWith('updated')", timeout=30000)
             p.wait_for_timeout(1800)
             s = p.evaluate(SNAP)
@@ -207,8 +209,8 @@ def test_page():
             check("c. the goals strip: 5 rings, ATLAS first with '$1,699' left at 19%, Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
                   [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 5 and t["atlas"]["big"] == "$1,699" and t["atlas"]["pct"] == "19%"
                   and t["zlarior"]["big"] == "+$3,807" and t["fresh25"]["big"] == "+$1,500" and t["fleet"]["big"] == "1 of 5" and s["age"].startswith("updated 10 min"), s["tiles"])
-            check("c. the first screen (390 x 844): the goals card above the chart and the whole chart box still on it (300-441 px tall)",
-                  s["goalBottom"] <= s["chartTop"] and s["boxBottom"] <= 844 and 299 <= s["box"] <= 441, (s["goalBottom"], s["chartTop"], s["boxBottom"], s["box"]))
+            check("c. the chart box keeps its size (300-441 px tall); the goals strip (in the fold) sits below the chart",
+                  s["goalBottom"] > s["chartTop"] and 299 <= s["box"] <= 441, (s["goalBottom"], s["chartTop"], s["box"]))
             p.locator('#goals .gl-tile[data-key="atlas"]').click()
             p.wait_for_timeout(300)
             d = p.evaluate(SNAP)
@@ -243,6 +245,7 @@ def test_page():
             # reduced motion + LITE: the numbers at once, no burst, no 3D fetched, the 2D picture
             ctx, p, errs, seen, off = page(br, reduced=True, lite=True)
             NC.open_chart(p, origin)
+            p.evaluate("document.getElementById('acctMore').open = true")    # day-cleandash: the strip is in the fold
             p.wait_for_function("document.querySelector('#goalAge').textContent.startsWith('updated')", timeout=30000)
             p.evaluate("document.querySelector('#landCard').scrollIntoView()")
             p.wait_for_timeout(2500)

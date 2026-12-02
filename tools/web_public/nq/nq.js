@@ -5,7 +5,7 @@
 // ?demo=1 the example; ?demo=1&silent=4d (or 90m, 5h) the example with a silent PC; ?flat=1 the 2D columns; ?howto=1 opens the sheet.
 import * as C from './nqcore.js?v=d6';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
 import * as T from '../olympus/truth.js';
-import * as D from './nqdesk.js?v=17';
+import * as D from './nqdesk.js?v=18';
 import * as GM from './goals_model.js?v=1';             // night-nq-main: ONE goals model (QA #4)
 import { unpack as unpackBars } from './nqbars.js?v=b2';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
 import * as G from './nqgoals.js?v=13';
@@ -457,10 +457,11 @@ function renderV4(home, file, nowS) {
   const FX = window.OLYMPUS_NQFX || null;               // DESIGN's kit (olympus/nqfx.js): its sparks + toast; our own canvas burst without it
   if (V4.wins !== null && wins > V4.wins) {
     const last = real.filter((r) => r.usd > 0.5).slice(-1)[0];
-    try { if (FX && FX.win) FX.win($('goalCard'), { usd: last ? last.usd : 0 }); else G.burst($('goalCard'), 'win'); } catch (_) { /* nothing */ }
+    const wAt = document.querySelector('#hero .hx-accts') || $('goalCard');   // day-cleandash: the goal strip lives in the fold now; the hero's cards are on screen
+    try { if (FX && FX.win) FX.win(wAt, { usd: last ? last.usd : 0 }); else G.burst(wAt, 'win'); } catch (_) { /* nothing */ }
     try { if (window.NQLAND) window.NQLAND.burst('win'); } catch (_) { /* nothing */ }
   } else if (V4.fracs) for (const k in fr) if (fr[k] > (V4.fracs[k] ?? 9)) {
-    const el = box && box.querySelector(`[data-key="${k}"]`), g = list.find((x) => x.key === k);
+    const el = document.querySelector(`#hero .hx-acc[data-key="${k}"]`) || (box && box.querySelector(`[data-key="${k}"]`)), g = list.find((x) => x.key === k);
     try { if (FX && FX.milestone) FX.milestone(el, { text: `${g ? g.name : ''}: ${Math.round((g ? g.frac : 0) * 100)}% of the goal` }); else G.burst(el, 'goal'); } catch (_) { /* nothing */ }
     try { if (window.NQLAND) window.NQLAND.burst('goal'); } catch (_) { /* nothing */ }
     break;

@@ -40,12 +40,12 @@
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="stylesheet" href="../nqdeep.css?v=2" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
 <link rel="stylesheet" href="nqdesk.css?v=14">
-<link rel="stylesheet" href="nqhero.css?v=14">
+<link rel="stylesheet" href="nqhero.css?v=15">
 <link rel="stylesheet" href="plan.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=12" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="stratnav.css?v=1">
-<link rel="stylesheet" href="sun.css?v=2" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
+<link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
   var on = v === '1' || (v !== '0' && !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches)); if (on) { d.classList.add('sun'); document.getElementById('sunCss').media = 'all'; } })();</script>
 <style>/* the status lines above the chart fill in a moment after the page shows (3 + 2 lines on a phone): held from the start so the chart card never jumps (phone QA 2026-11-19) */
@@ -107,7 +107,7 @@
   <details class="nq-fold bp-drawer" id="alertsDrawer" hidden></details>
   <section class="ag-card card wa" id="waCard" aria-labelledby="waH" hidden></section>
   <section class="ag-card card dc" id="decCard" aria-labelledby="decH" hidden></section>
-  <nav class="hx-jump" id="jump" aria-label="Jump to a card on this page"><a href="#chartCard">Chart</a><a href="#battle">Plan</a><a href="#storyCard">Story</a><a href="#waCard">Week</a><a href="#decCard">December</a><a href="#ports">Market</a><a href="#goalCard">Goals</a><a href="#acctMore">Accounts</a><a href="#thinkCard">Bots</a><a href="#tradesCard">Trades</a><a href="#newsCard">News</a><a href="#qualCard">Checks</a></nav>
+  <nav class="hx-jump" id="jump" aria-label="Jump to a card on this page"><a href="#chartCard">Chart</a><a href="#battle">Plan</a><a href="#storyCard">Story</a><a href="#waCard">Week</a><a href="#decCard">December</a><a href="#ports">Market</a><a href="#acctMore">Accounts</a><a href="#thinkCard">Bots</a><a href="#tradesCard">Trades</a><a href="#newsCard">News</a><a href="#qualCard">Checks</a></nav>
   <div class="nq-doors" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><a class="btn primary" id="liveDoor" href="live.html" style="display:flex;align-items:center;justify-content:center;flex:1 1 200px;min-height:52px;font-weight:800">LIVE NOW: trades, accounts, setups ›</a><a class="btn" id="chartJump" href="#chartCard" style="display:flex;align-items:center;justify-content:center;flex:0 1 150px;min-height:52px;font-weight:800">📈 Live chart</a></div>
 
   <section class="banner" id="banner" data-level="bad" aria-labelledby="bannerTitle" hidden>
@@ -121,13 +121,6 @@
     <nav class="ph-chips"></nav>
   </section>
 
-  <!-- v4 (owner 2026-11-20 15:00 ET: "goals on the NQ dashboard"): each account's next money goal, a ... -->
-  <section class="ag-card card" id="goalCard" aria-labelledby="goalH">
-    <div class="row"><h2 id="goalH">Next money goals</h2><span class="pill" id="goalAge">Loading</span></div>
-    <div class="gl-strip" id="goals" role="group" aria-label="Each account's next money goal"></div>
-    <div class="gl-detail" id="goalDetail" aria-live="polite" hidden></div>
-  </section>
-
   <section class="ag-card card st" id="storyCard" aria-labelledby="storyH" hidden></section>
   <section class="ag-card card pt" id="ports" aria-labelledby="portsH" hidden><div class="row"><h2 id="portsH">Market ports</h2></div><p class="pt-intro">What the wider market says today, from free public data: context for your decisions, never a trade signal.</p></section>
 
@@ -138,7 +131,14 @@
     <p class="note" id="vaultNote">MFFU shows a funded account as its profit. The goal is a $1,000 ask at $2,100.</p>
   </section>
 
-  <details class="nq-fold" id="acctMore"><summary><b>Account details</b><span>the full grid, the 7-day clock, the numbers, GO / WAIT / HALT</span></summary>
+  <details class="nq-fold" id="acctMore"><summary><b>Account details</b><span>the goal rings, the full grid, the 7-day clock, the numbers, GO / WAIT / HALT</span></summary>
+  <!-- day-cleandash 12-02: the hero's cards carry each account's $ to pass / to payout now, so this strip (its long rules on a tap) lives in the fold -->
+  <!-- v4 (owner 2026-11-20 15:00 ET: "goals on the NQ dashboard"): each account's next money goal, a ... -->
+  <section class="ag-card card" id="goalCard" aria-labelledby="goalH">
+    <div class="row"><h2 id="goalH">Next money goals</h2><span class="pill" id="goalAge">Loading</span></div>
+    <div class="gl-strip" id="goals" role="group" aria-label="Each account's next money goal"></div>
+    <div class="gl-detail" id="goalDetail" aria-live="polite" hidden></div>
+  </section>
     <!-- nqdash3 2026-11-20 (nqdesk.js): every MFFU account at a glance, a live / stale dot from the PC's 15-minute report -->
   <section class="ag-card card" id="acctCard" aria-labelledby="acctH">
     <div class="row"><h2 id="acctH">Accounts</h2><span class="pill" id="acctPill">Loading</span></div>
@@ -262,7 +262,7 @@
   <div class="sheetbody" id="sheetBody"></div>
 </section>
 <script src="../nqdeep.js?v=1" defer></script>
-<script type="module" src="nq.js?v=r51"></script>
+<script type="module" src="nq.js?v=r52"></script>
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q9" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
