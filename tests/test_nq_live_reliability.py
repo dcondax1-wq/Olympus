@@ -227,7 +227,7 @@ def t_missed_now():
         cfg = {"ntfy": "https://ntfy.invalid", "topic": "t"}
         r = NT.instant_problem({**mp}, now=now, path=path, cfg=cfg, poster=poster)
         check("instant_problem: sent to the private topic, high priority", r == "sent" and posts and posts[0]["priority"] == "high"
-              and "MISSED TRADE" in posts[0]["title"][:16], (r, posts))   # day-notify2: an emoji in front
+              and "missed trade" in posts[0]["title"][:16].lower(), (r, posts))   # day-notify2: an emoji in front; msg_style: no shouting
         r2 = NT.instant_problem({**mp}, now=now + 5, path=path, cfg=cfg, poster=poster)
         check("... once per key", r2 == "already sent" and len(posts) == 1, r2)
         check("... no topic on this PC: not sent", NT.instant_problem({**mp, "key": "x"}, path=path, cfg={}, poster=poster)
@@ -467,7 +467,7 @@ def t_rule_holds_quiet():
         mp = FA._missed_problem(FA.missed_payload(et_, "", why, None, et_ + 30))
         m = NT.problem_message(mp, now=et_ + 30, s=s)
         check(f"rule hold is a quiet notice at 03:05 ET (no ring): {why[:40]}", mp.get("soft") and m["priority"] == "low"
-              and "Held back" in m["title"] and "MISSED" not in m["title"], (mp, m))
+              and "Held back" in m["title"] and "missed" not in m["title"].lower(), (mp, m))   # msg_style writes "Missed trade": compare lower-case
     m10 = NT.problem_message(FA._missed_problem(FA.missed_payload(et_, "", "size 0: weekly loss stop", None, et_)),
                              now=ts(2026, 11, 19, 10, 0), s=s)
     check("... by day: a normal-priority notice", m10["priority"] == "default", m10)
@@ -477,7 +477,7 @@ def t_rule_holds_quiet():
         mp = FA._missed_problem(FA.missed_payload(et_, "", why, None, et_ + 30))
         m = NT.problem_message(mp, now=et_ + 30, s=s)
         check(f"malfunction stays a loud MISSED TRADE that rings at 03:05 ET: {why[:40]}", not mp.get("soft")
-              and m["priority"] == "high" and "MISSED TRADE" in m["title"][:16], (mp, m))
+              and m["priority"] == "high" and "missed trade" in m["title"][:16].lower(), (mp, m))   # msg_style: "Missed trade" (no shouting), still high
 
 
 # ------------------------------------------------------------------------------------------------ 5. no update under ATLAS
