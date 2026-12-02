@@ -190,6 +190,20 @@ def part_d(tmp):
         raise OSError("mklink /J failed")
     r = MR.move(depth, dest_root, bot, "bot", bot, link_fn=boom_link)
     check("d. mklink fails: the original back under its name", not r["ok"] and tree_digest(depth) == db and "back as it was" in r["say"], r)
+    def racer(link, target):           # the bot makes the folder again in the moment between rename and junction
+        os.makedirs(link)
+        w(os.path.join(link, "late.bin"))
+        raise OSError("mklink /J failed: the path exists")
+    r = MR.move(depth, dest_root, bot, "bot", bot, link_fn=racer)
+    aside = [n for n in os.listdir(os.path.dirname(depth)) if n.startswith("depth.le_new-")]
+    check("d. a folder re-made mid-move: the original back, the new file kept aside (never lost)",
+          not r["ok"] and tree_digest(depth) == db and len(aside) == 1 and "kept in" in r["say"]
+          and os.path.isfile(os.path.join(os.path.dirname(depth), aside[0], "late.bin")), r)
+    shutil.rmtree(os.path.join(os.path.dirname(depth), aside[0]), ignore_errors=True)
+    real_et = MR._et_all
+    MR._et_all = lambda now: [dt.datetime(2026, 7, 1, 1, 30), dt.datetime(2026, 7, 1, 2, 30)]   # no tz database: EST and EDT
+    check("d. no tz database: EST 01:30 but EDT 02:30 -> still the session (never an hour short)", MR.in_session(0))
+    MR._et_all = real_et
     r = MR.move(depth, dest_root, bot, "bot", bot, free_fn=lambda p: 1 * GB)
     check("d. too little room on the other disk: refused before any copy", not r["ok"] and "too little" in r["say"] and tree_digest(depth) == db, r)
     os.makedirs(depth + MR.OLD_SUFFIX)

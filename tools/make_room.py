@@ -60,7 +60,7 @@ MOVABLE = (
 )
 # file names that must never leave their place; a folder holding one never moves
 NEVER_FILES = ("live_model*.json", "ninjatrader.sqlite*", ".env*", "live_state*.json", "ninjatrader_state*.json", "guards_state*",
-               "accounts*.json", "supervisor.pid", "*.kdbx", "id_rsa*", "id_ed25519*")
+               "accounts*.json", "*.kdbx", "id_rsa*", "id_ed25519*")
 # folders that never move and never sit inside a moved folder (relative to their base)
 NEVER_DIRS = {"bot": (".git", "data", "engine", "ninjatrader", "tools", "scripts", "research", ".venv", "venv"),
               "nt": ("db", "workspaces", "templates", "bin", "settings", "outgoing", "incoming", "le_feed", "trace", "log")}
@@ -71,19 +71,18 @@ def say(s):
 
 
 # ------------------------------------------------------------------------------------------------ the clock and the guard
-def _et(now: float) -> dt.datetime:
+def _et_all(now: float) -> list:
+    """The ET clock; without a tz database (a bare Windows Python) BOTH EST and EDT, so the guard is never an hour short."""
     try:
         from zoneinfo import ZoneInfo
-        return dt.datetime.fromtimestamp(float(now), ZoneInfo("America/New_York"))
-    except Exception:                                   # no tz database: EST, one hour early in summer = stricter in the morning
-        return dt.datetime.fromtimestamp(float(now), dt.timezone(dt.timedelta(hours=-5)))
+        return [dt.datetime.fromtimestamp(float(now), ZoneInfo("America/New_York"))]
+    except Exception:
+        return [dt.datetime.fromtimestamp(float(now), dt.timezone(dt.timedelta(hours=h))) for h in (-5, -4)]
 
 
 def in_session(now: float) -> bool:
     """Weekday 01:50-16:05 ET: the trading day (LIT trades 02:00-15:55, the auto-update blackout + 5 minutes)."""
-    e = _et(now)
-    m = e.hour * 60 + e.minute
-    return e.weekday() < 5 and 110 <= m < 965
+    return any(e.weekday() < 5 and 110 <= e.hour * 60 + e.minute < 965 for e in _et_all(now))
 
 
 def guard(needs: str, now: float, bot_running: bool, flat_why: str | None, nt_running: bool) -> str | None:
@@ -420,6 +419,11 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
         try:
             if linked or is_link(src):
                 remove_link(src)
+            if renamed and os.path.isdir(src) and not is_link(src):
+                # a program made a new folder at the path in the moment between rename and junction: keep it aside, never lose it
+                aside = src + ".le_new-" + time.strftime("%Y%m%d-%H%M%S")
+                os.rename(src, aside)
+                back.append(f"files written during the move are kept in {aside}")
             if renamed and not os.path.exists(src):
                 os.rename(old, src)
             back.append("ok")
@@ -432,7 +436,8 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
             back.append(f"the partial copy {dest} could not be deleted (safe to delete by hand)")
         restored = os.path.isdir(src) and not is_link(src)
         res["say"] = (f"{os.path.basename(src)}: not moved ({e}); "
-                      + ("everything is back as it was" if restored else "CHECK: " + "; ".join(back) + f" (original at {old})"))
+                      + ("everything is back as it was" + "".join("; " + x for x in back if x != "ok") if restored
+                         else "CHECK: " + "; ".join(back) + f" (original at {old})"))
         res["rolled_back"] = restored
         return res
     # the junction works: copy anything written to the old folder meanwhile, then delete the old folder
