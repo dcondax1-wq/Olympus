@@ -47,7 +47,7 @@ def make_folder(td, rows, files):
     return td
 
 
-A50, A25, AF, AR = "MFFUEVAL50K118812", "MFFUBLD25K22903345", "MFFUFUND6018", "RAPIDX77441"
+A50, A25, AF, AR = "MFFUEVAL50K118812", "MFFUBLD25K00003345", "MFFUFUND6018", "RAPIDX77441"
 
 
 def folder_case(td):
@@ -64,7 +64,7 @@ def folder_case(td):
     return make_folder(td, rows, files)
 
 
-IDS = {A50: "mffu50k_eval", "MFFU-BLD25K-22903345": "b25k_2", AF: "atlas"}   # b25k_2 named another way: matched by its last 4
+IDS = {A50: "mffu50k_eval", "MFFU-BLD25K-00003345": "b25k_2", AF: "atlas"}   # b25k_2 named another way: matched by its last 4
 
 
 def rows_case():

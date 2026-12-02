@@ -170,7 +170,7 @@ def part6(root):
               open(os.path.join(d, "live_state_acctr.json"), "w"))
     json.dump({"ledger": [{**led[0], "entry_t": TB + 3600}], "closes": [], "prov": {}, "open_t": TB + 3600},
               open(os.path.join(d, "live_state_acctb25k_2x.json"), "w"))
-    L = {"accounts": [{"id": "rapid", "kind": "eval", "trades": [], "broker_account": "MFFUEVRREOD60206020"}]}
+    L = {"accounts": [{"id": "rapid", "kind": "eval", "trades": [], "broker_account": "MFFUEVRREOD00006020"}]}
     at = FT.compact(L, data_dir=d)
     by = {r["id"]: r for r in at["a"]}
     r = by["rapid"]["tr"]

@@ -642,5 +642,7 @@ AREAS["nq"].append("payouts_page")   # h6-payouts 2026-12-02: nq/payouts.html pa
 AREAS["nq"].append("roi_ledger"); AREAS["money"].append("roi_ledger")   # h6-roi 2026-12-02: nq/roi.html accounts ledger (roi_ledger.json, roiledger.js)
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
+AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
+
 if __name__ == "__main__":
     sys.exit(main())
