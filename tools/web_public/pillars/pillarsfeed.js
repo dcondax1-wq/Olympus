@@ -2,7 +2,7 @@
 // Shared by the Pillars page (pillars.js) and the mini strip on the NQ page (strip.js). Pure apart from Intl (ET clock).
 import * as D from '../nq/nqdesk.js?v=18';
 import * as K7 from '../nq/clock7.js?v=4';
-import * as A from '../nq/acctcore.js?v=4';
+import * as A from '../nq/acctcore.js?v=5';
 import * as P from './pillarscore.js?v=p9';
 
 export function etNow(t) {

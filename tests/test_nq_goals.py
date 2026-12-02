@@ -97,8 +97,8 @@ def test_node():
           and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["fresh25"].get("when", "")), (a.get("when"), G["zlarior"].get("when"), G["fresh25"].get("when")))
     z, f, rp, fl = G.get("zlarior", {}), G.get("fresh25", {}), G.get("rapid1", {}), G.get("fleet", {})
     check("a. Zlarior 50K: +$3,807 to pass at $53,000, 0% (the balance is under the $50,000 start), drawdown left $1,025 in its line",
-          z.get("big") == "+$3,807" and z.get("goal") == "Pass at $53,000" and z.get("frac") == 0 and "Drawdown left $1,025" in z["lines"][0], z)
-    check("a. Zlarior 25K #2: +$1,500 to pass at $26,500, 0%", f.get("big") == "+$1,500" and f.get("goal") == "Pass at $26,500" and f.get("frac") == 0, f)
+          z.get("big") == "$3,807" and z.get("goal") == "Pass at $53,000" and z.get("frac") == 0 and "Drawdown left $1,025" in z["lines"][0], z)
+    check("a. Zlarior 25K #2: +$1,500 to pass at $26,500, 0%", f.get("big") == "$1,500" and f.get("goal") == "Pass at $26,500" and f.get("frac") == 0, f)
     check("a. the Rapid EOD 25K before it exists: planned, dim, '+$1,500 in 4+ days, no day over 30% ($450)', the plan's date",
           rp.get("kind") == "plan" and not rp.get("has") and "+$1,500 in 4+ days, no day over 30% ($450)" in rp["lines"][0] and rp.get("when", "").startswith("plan: about"), rp)
     check("a. the fleet: 1 of 5 funded slots, goals.json's 'about $5,200 a month' by Mar 1 (an estimate), no payout yet",
@@ -208,7 +208,7 @@ def test_page():
             t = {x["key"]: x for x in s["tiles"]}
             check("c. the goals strip: 5 rings, ATLAS first with '$1,699' left at 19%, Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
                   [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 5 and t["atlas"]["big"] == "$1,699" and t["atlas"]["pct"] == "19%"
-                  and t["zlarior"]["big"] == "+$3,807" and t["fresh25"]["big"] == "+$1,500" and t["fleet"]["big"] == "1 of 5" and s["age"].startswith("updated 10 min"), s["tiles"])
+                  and t["zlarior"]["big"] == "$3,807" and t["fresh25"]["big"] == "$1,500" and t["fleet"]["big"] == "1 of 5" and s["age"].startswith("updated 10 min"), s["tiles"])
             check("c. the chart box keeps its size (300-441 px tall); the goals strip (in the fold) sits below the chart",
                   s["goalBottom"] > s["chartTop"] and 299 <= s["box"] <= 441, (s["goalBottom"], s["chartTop"], s["box"]))
             p.locator('#goals .gl-tile[data-key="atlas"]').click()

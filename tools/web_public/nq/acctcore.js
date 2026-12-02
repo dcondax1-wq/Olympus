@@ -162,7 +162,7 @@ export function card(a, ctx) {
   // above the buffer (Builder 25K $1,000 at $2,100, 50K $2,000 at $4,100, Rapid $500 at $2,100 incl. the bot's $500 keep), earliest ask too
   const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null });
   const goal = funded
-    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : `+${money(G.left)}`,
+    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
       sub: G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
       note: G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && G.earliestLeft !== null ? (G.earliestLeft > 0 ? `MFFU allows the first ${money(G.earliestAt - (G.goalAt - G.ask))} ask at ${money(G.earliestAt)} (${money(G.earliestLeft)} to go)` : 'MFFU already allows a smaller first ask') : '' }
     : { label: 'To pass', text: G.left === null ? '-' : G.left <= 0 ? 'Target reached' : money(G.left), sub: `target +${money(G.goalAt)}`, frac: G.frac,

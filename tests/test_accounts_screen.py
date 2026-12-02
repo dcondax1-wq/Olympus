@@ -222,7 +222,7 @@ def part_b():
           k.get("lf") is None and k.get("hard") == "2026-11-29" and k.get("left") == 6 and k.get("lvl") == "ok" and k.get("on") is True and k.get("act") == "2026-11-25", k)
     a = C.get("atlas") or {}
     check("b. ATLAS funded the MFFU way: +$401 from $0, today -$35, +$1,699 to the first payout (ask the max $1,000 at $2,100), ATLAS only, no BLITZ",
-          a.get("stage") == "Funded" and a.get("balance") == "+$401" and a.get("today") == "-$35" and (a.get("goal") or {}).get("text") == "+$1,699"
+          a.get("stage") == "Funded" and a.get("balance") == "+$401" and a.get("today") == "-$35" and (a.get("goal") or {}).get("text") == "$1,699"
           and "$1,000 at $2,100" in (a.get("goal") or {}).get("sub", "") and [b["name"] for b in a.get("bots") or []] == ["ATLAS"] and "1st payout" in a.get("eta", ""), a)
     z = C.get("zlarior") or {}
     check("b. Zlarior 50K: $49,214, +$22 today, $1,046 of $2,000 room (gold bar), $3,786 to pass, funded + payout ETA from payday.json, LIT ARMED",
