@@ -174,6 +174,7 @@ def serve(d):
         def log_message(self, *a):
             pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Q)
+    srv.handle_error = lambda *a: None     # a 404 for a file the fixture does not have / a page that went away mid-answer: no traceback noise in the log
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
@@ -284,6 +285,23 @@ def new_page(br, w, h, errs, tag, origin=None):
     return ctx, pg
 
 
+def settle(fr, js, ms=4000, every=100):
+    """Wait until `js` (a predicate) is true in page / frame `fr`, or ms x the load multiplier passes; then the check reads the state
+    as before. h8-testspeed 2026-12-02, the root of the 'flaky under load' runs: a fixed wait_for_timeout(300-700) before a one-shot read
+    races the app on a loaded 4-CPU box (the badge, the dock, the layer, a tab still on its skeleton). Never fails by itself: the
+    following check() still decides and prints what it saw. On a quiet machine it returns as soon as the state is there (faster)."""
+    end = time.time() + ms / 1000.0 * BK.multiplier()
+    while True:
+        try:
+            if fr.evaluate(js):
+                return True
+        except Exception:
+            pass
+        if time.time() >= end:
+            return False
+        time.sleep(every / 1000.0)
+
+
 WARNS = []          # the frame's allow list: Chromium warns on a feature it does not know and on allow + allowfullscreen
 
 
@@ -375,7 +393,7 @@ def run_browser(base, other_base):
         check("d. Zenith -> Jarvis: hello / state with the route and the page title", s0 and s0["route"] == "#/today" and s0["title"] == "Home" and s0["active"], s0)
         # the alert badge: unseen activity (index.html actBadge) reaches Jarvis
         z.evaluate("() => { localStorage.setItem('le.act.seen', '0'); window.actBadge && window.actBadge(); }")
-        pg.wait_for_timeout(300)
+        settle(pg, "() => (ZM.state().badge || 0) >= 2")
         bd = pg.evaluate("() => ZM.state().badge")
         n_unseen = z.evaluate("() => (typeof activity === 'function' ? activity().length : 0)")
         check("d. Zenith -> Jarvis: the alert badge (unseen activity, the same number as the app icon)", bd == n_unseen >= 2, (bd, n_unseen))
@@ -406,7 +424,8 @@ def run_browser(base, other_base):
         for (w, h, top) in ((375, 812, 44), (430, 932, 59)):
             pg.evaluate(f"() => document.documentElement.style.setProperty('--zm-safe-top', '{top}px')")
             pg.set_viewport_size({"width": w, "height": h})
-            pg.wait_for_timeout(700)
+            pg.wait_for_timeout(300)
+            settle(z, "() => { const R = (" + RECTS + ")(); return R.sa[0] === '" + f"{top}px" + "' && R.W === " + str(w) + "; }")
             R2 = z.evaluate(RECTS)
             check(f"c. {w} x {h}: Zenith gets the new safe area ({top} px) and fits the width", R2["sa"][0] == f"{top}px" and R2["W"] == w
                   and z.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), R2["sa"])
@@ -418,11 +437,11 @@ def run_browser(base, other_base):
         z.click("#plFind")
         z.wait_for_selector("#plPal.on", timeout=5000)
         pg.wait_for_function("() => document.querySelector('.zm-back').classList.contains('cov')", timeout=4000)
-        pg.wait_for_timeout(350)                          # its fade
+        settle(pg, "() => { const b = document.querySelector('.zm-back'); const c = getComputedStyle(b); return c.visibility === 'hidden' && +c.opacity === 0; }")  # its fade
         hid = pg.evaluate(CTRL)
         z.press("#plQ", "Escape")
         pg.wait_for_function("() => !document.querySelector('.zm-back').classList.contains('cov')", timeout=4000)
-        pg.wait_for_timeout(350)
+        settle(pg, "() => { const c = getComputedStyle(document.querySelector('.zm-back')); return c.visibility === 'visible' && +c.opacity > 0.5; }")
         back = pg.evaluate(CTRL)
         check("c. a full-screen layer (the search palette) open in Zenith: the control steps aside, then comes back",
               hid["vis"] == "hidden" and hid["op"] == 0 and back["vis"] == "visible" and back["op"] > 0.5, (hid, back))
@@ -434,7 +453,7 @@ def run_browser(base, other_base):
         pg.mouse.move(x0 - 120, y0 - 60, steps=6)
         pg.mouse.move(40, y0 - 90, steps=6)
         pg.mouse.up()
-        pg.wait_for_timeout(450)
+        settle(pg, "() => { const b = document.querySelector('.zm-back'); return b.classList.contains('left') && b.getBoundingClientRect().left === 0 && !!localStorage.getItem('jarvis.zenith.dock'); }")
         d1 = pg.evaluate("() => ({ c: document.querySelector('.zm-back').className, r: document.querySelector('.zm-back').getBoundingClientRect().left, exits: window.EXITS, active: ZM.isActive(), dock: JSON.parse(localStorage.getItem('jarvis.zenith.dock') || 'null') })")
         check("c. drag: the control docks on the left edge, the spot is remembered, and a drag is not a tap (still in Zenith mode)",
               "left" in d1["c"].split() and d1["r"] == 0 and d1["exits"] == 0 and d1["active"] and d1["dock"] and d1["dock"]["side"] == "left", d1)
@@ -447,14 +466,15 @@ def run_browser(base, other_base):
         pg.mouse.move(200, 500, steps=6)
         pg.mouse.move(380, 520, steps=6)
         pg.mouse.up()
-        pg.wait_for_timeout(450)
+        settle(pg, "() => !document.querySelector('.zm-back').classList.contains('left')")
         check("c. and back to the right edge", "left" not in pg.evaluate(CTRL)["cls"].split() and pg.evaluate("() => window.EXITS") == 0)
 
         # ---- b. back to Jarvis with the control: Zenith paused, alive, route + scroll kept
         z.evaluate("() => { window.__alive = 'same document'; scrollTo(0, 420); }")
         y_before = z.evaluate("() => scrollY")
         pg.click(".zm-back")
-        pg.wait_for_timeout(450)
+        settle(pg, "() => !ZM.isActive() && getComputedStyle(document.querySelector('.zm-root')).visibility === 'hidden' && document.querySelector('meta[name=theme-color]').content === '#0b0b0d'")
+        settle(z, "() => document.hidden")
         b1 = pg.evaluate("() => ({ active: ZM.isActive(), exits: window.EXITS, layer: getComputedStyle(document.querySelector('.zm-root')).visibility, frames: document.querySelectorAll('.zm-frame').length, theme: document.querySelector('meta[name=theme-color]').content, bar: document.elementFromPoint(200, 70).closest('#bar') !== null })")
         zb = z.evaluate("() => ({ hidden: document.hidden, vs: document.visibilityState, hash: location.hash, alive: window.__alive })")
         b1["lift"] = pg.evaluate("() => document.getElementById('zhost').style.getPropertyValue('z-index')")
@@ -463,7 +483,8 @@ def run_browser(base, other_base):
         check("b. while Jarvis mode shows Zenith is paused like a backgrounded app (document.hidden) but alive: same document, same route",
               zb["hidden"] is True and zb["vs"] == "hidden" and zb["hash"] == "#/blitz" and zb["alive"] == "same document" and b1["frames"] == 1, zb)
         pg.click("#goZ")
-        pg.wait_for_timeout(500)
+        settle(pg, "() => ZM.isActive()")
+        settle(z, "() => !document.hidden")
         za = z.evaluate("() => ({ hidden: document.hidden, hash: location.hash, alive: window.__alive, y: scrollY })")
         check("b. Zenith mode again (the hub had hidden its view: display:none): no reload, the same page and scroll (Zenith resumes)",
               za["hidden"] is False and za["hash"] == "#/blitz" and za["alive"] == "same document" and abs(za["y"] - y_before) < 3 and pg.evaluate("() => ZM.isActive()"), za)
@@ -588,7 +609,8 @@ def run_browser(base, other_base):
         bad = []
         for h in ("#/today", "#/lit", "#/atlas", "#/blitz", "#/real", "#/system", "#/liveview", "#/holo", "#/mission", "#/activity", "#/alerts"):
             z.evaluate(f"() => {{ location.hash = '{h}'; }}")
-            z.wait_for_timeout(700)
+            z.wait_for_timeout(200)
+            settle(z, "() => { const p = document.querySelector('#page'); return !!p && !p.querySelector(':scope > .skel') && (p.innerText || '').length >= 40 || /Could not draw/.test(p.innerText || ''); }", 6000)
             s = z.evaluate("() => ({ x: document.documentElement.scrollWidth - innerWidth, t: (document.querySelector('#page').innerText || '').length, err: /Could not draw this page/.test(document.querySelector('#page').innerText) })")
             if s["x"] > 1 or s["t"] < 40 or s["err"]:
                 bad.append((h, s))

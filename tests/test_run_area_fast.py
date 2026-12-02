@@ -134,6 +134,21 @@ def main() -> int:
             holding["takes"] = 0
             RA.run_all(["b1", "p1"], args, {}, 2)
             check("d. --no-lock: browser suites run without the lock", not any(lk for _n, lk in calls) and holding["takes"] == 0, calls)
+            # e. longest known suite first (h8-testspeed 2026-12-02): same suites, rows still in the area's order
+            saved_ks = RA.known_seconds
+            RA.known_seconds = lambda: {"p3": 900.0, "p2": 60.0}
+            try:
+                order = [t[1] for t in RA.longest_first([(i, n, n, [], False) for i, n in enumerate(["p1", "p2", "p3", "p4"])])]
+                check("e. the plain lane starts the longest known suite first, unknown ones (30 s) after, ties in the area's order",
+                      order == ["p3", "p2", "p1", "p4"], order)
+                calls.clear()
+                rows = RA.run_all(["p1", "p2", "p3"], args, {}, 1)
+                check("e. ... with one worker p3 runs first, every suite runs once, rows come back in the area's order",
+                      [n for n, _lk in calls] == ["p3", "p2", "p1"] and [r["suite"] for r in rows] == ["p1", "p2", "p3"], (calls, rows))
+            finally:
+                RA.known_seconds = saved_ks
+            ks = RA.known_seconds()
+            check("e. tests/suite_times.json seeds the order (lit_live, multi_account known)", ks.get("lit_live", 0) > ks.get("mind", 0) > 0 and "multi_account" in ks, ks)
         finally:
             RA.run_one, M.is_browser, RA.gate = saved
             BL.hold = real_hold

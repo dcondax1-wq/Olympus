@@ -75,11 +75,47 @@ class Replay:
     def clock(self):
         return self.now
 
+    def keep_from(self, sym, tf):
+        """The PC bot's own history cut (engine/live.LiveBot._hist_tail: cfg hist_keep_days, default HIST_KEEP_DAYS = 150, never under
+        HIST_MIN_DAYS; 0 = all; only the bot's symbol, 1m / 5m). h8-testspeed 2026-12-02: the replay used to hand the bot every bar
+        since 2021 (5 years of 5m) on every poll, which the real bot never sees, and that was ~90% of a replay's time
+        (merge_basis / tidy / clean_bars / price_limit over 360k rows per poll). None = no cut."""
+        b = getattr(self, "_bot", None)
+        if b is None or tf not in ("1m", "5m") or sym != (b.cfg or {}).get("sym", SYM):
+            return None
+        try:
+            keep = float((b.cfg or {}).get("hist_keep_days", live.HIST_KEEP_DAYS) or 0)
+        except (TypeError, ValueError):
+            keep = float(live.HIST_KEEP_DAYS)
+        if not (keep == keep and keep > 0):
+            return None
+        return int(self.now) - int(max(keep, live.HIST_MIN_DAYS) * 86400)
+
+    def _times(self, df):
+        """The frame's sorted times (numpy), cached per frame object; None when not sorted (then the plain mask is used)."""
+        c = getattr(self, "_tcache", None)
+        if c is None:
+            c = self._tcache = {}
+        hit = c.get(id(df))
+        if hit is None or hit[0] is not df:
+            t = df["time"].to_numpy()
+            hit = c[id(df)] = (df, t if len(t) < 2 or bool(np.all(t[1:] >= t[:-1])) else None)
+        return hit[1]
+
     def read_hist(self, sym, tf):
         df = self.frames.get((sym, tf))
         if df is None:
             return pd.DataFrame(columns=["time", "open", "high", "low", "close", "volume"])
-        cut = df[df["time"] + TF_SECONDS[tf] <= self.now]
+        lo_t = self.keep_from(sym, tf)
+        t = self._times(df)
+        if t is not None:                    # sorted: two binary searches instead of a mask over every bar
+            hi = int(np.searchsorted(t, self.now - TF_SECONDS[tf], side="right"))
+            lo = int(np.searchsorted(t, lo_t, side="left")) if lo_t is not None else 0
+            cut = df.iloc[lo:max(lo, hi)].copy()
+        else:
+            cut = df[df["time"] + TF_SECONDS[tf] <= self.now]
+            if lo_t is not None:
+                cut = cut[cut["time"] >= lo_t]
         if self.hist_hook:
             cut = self.hist_hook(sym, tf, cut)
         return cut
@@ -111,6 +147,7 @@ class Replay:
         b.read_hist = self.read_hist
         b.fetch_recent = self.fetch_recent
         b.state_path = state_path or self.state_path
+        self._bot = b                        # read_hist cuts the history as this bot's cfg says (keep_from)
         if start_now is not None:
             self.now = start_now
         r = b.start({"sym": SYM, "tf": TF, "adapter": "paper", "poll_sec": 60, **(cfg or {})}, spawn=False)
