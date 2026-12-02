@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategies Hub</title>
+<meta name="description" content="Strategies hub: one card per strategy (Zlarior LIT, ATLAS EMA, ATLAS MACD, ATLAS S/R, BLITZ, POSEIDON) with what it does, live $ this week and month from the PC, backtest $ a month, win rate, average R, best hours, regimes, streaks, runners, what a breakeven stop costs, its state and its last 5 trades.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="strategies.css?v=1">
+<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
+<!-- STRATEGIES HUB (day-strathub 2026-12-02). Reads nq/strategies.json (research, GET) + the PC's public post through NQ_FEED; sends nothing,
+     arms nothing, places nothing. Rules in strategies_core.js (node-tested, tests/test_nq_strategies.py); every word set with textContent. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Strategy <b>Hub</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<p class="chip-sample" id="sampleTop" hidden>SAMPLE research numbers</p>
+
+<section class="card sum" id="sum" aria-labelledby="sumH">
+  <h2 id="sumH">All strategies</h2>
+  <p class="say" id="say" aria-live="polite">Loading the strategies...</p>
+  <div class="tot">
+    <div class="tile"><span>Live this week</span><b id="totWeek">-</b><small id="totWeekN"></small></div>
+    <div class="tile"><span>Live this month</span><b id="totMonth">-</b><small id="totMonthN"></small></div>
+  </div>
+  <p class="note" id="unnamed" hidden></p>
+  <p class="note" id="pc">Waiting for the PC report...</p>
+  <p class="note" id="fileSay" hidden></p>
+</section>
+
+<div class="cards" id="cards" aria-live="polite"></div>
+
+<footer class="foot">
+  <p class="banner" id="sampleBan" hidden>SAMPLE: placeholder research numbers so the page works. The real strategy-learn file replaces them. Live $ always come from the PC.</p>
+  <p id="asof">Loading...</p>
+  <p class="paper">Live $ = closed trades on the real MFFU accounts (matched to a strategy by entry time). Backtest = research replay on NQ futures, costs in: not money made. Nothing here trades.</p>
+  <p class="links"><a href="index.html">NQ home</a> &middot; <a href="strat.html">Strategy rooms</a> &middot; <a href="ready.html">Ready board</a> &middot; <a href="dol.html">Draws</a></p>
+</footer>
+</main>
+<script src="strategies_core.js?v=1"></script>
+<script src="strategies.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>
