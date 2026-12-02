@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P&amp;L Calendar</title>
+<meta name="description" content="Every trading day as a green or red square: tap a day for each account's $ and trades. Week and month totals, best and worst day, streaks. Today's $ from NinjaTrader when the PC sends it.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- h6-pnlcal 2026-12-02: read only. week_review.json (closed days) + the PC's public status post (newest fills "at", NinjaTrader's
+     "nt" today). pnlcore.js = the pure rules (tests/test_pnl_page.py), pnl.js = the page. Text only via textContent; sends nothing. -->
+<link rel="stylesheet" href="pnlcal.css?v=1">
+<link rel="stylesheet" href="pnl.css?v=1">
+<script src="../pc_feed.js?v=n11"></script><script src="nqfeed.js?v=2"></script>
+</head>
+<body>
+<main id="app" data-state="loading">
+  <header class="pl-top"><a class="pl-back" href="./" aria-label="Back to NQ">‹ NQ</a><h1>P&amp;L calendar</h1><span class="pl-chip" id="src" role="status" aria-live="polite">Loading…</span></header>
+  <section class="pl-card" id="cal" aria-label="Month calendar"></section>
+  <section class="pl-card" id="wk" aria-label="Week totals"></section>
+  <p class="pl-foot" id="foot">Read only: this page never places or changes a trade. NT = NinjaTrader's own $ (today only). Other days are the bot's record of its fills, an estimate of what MFFU shows. Paper bots and backtests are never mixed in.</p>
+</main>
+<script type="module" src="pnl.js?v=1"></script>
+</body>
+</html>
