@@ -48,15 +48,18 @@ export function chartNode(acct, dates) {
   const f = acct.fan || {}, p50 = f.p50 || [], n = p50.length;
   if (!n) return null;
   const s = scale(acct, n), ln = acct.lines || {}, g = [];
-  const hline = (v, cls, label) => num(v) === null ? [] : [N('line', { class: `pf-l ${cls}`, x1: L, x2: W - R, y1: s.y(v), y2: s.y(v) }), N('text', { class: `pf-t ${cls}`, x: L + 3, y: s.y(v) - 4 }, label)];
+  // find-site-payfanlabel 2026-12-02: the label sits above its line, or BELOW it when the other line's label would be closer than 15 px
+  // (ATLAS: 'full ask $2,100' printed over 'first payout $1,350')
+  const hline = (v, cls, label, below) => num(v) === null ? [] : [N('line', { class: `pf-l ${cls}`, x1: L, x2: W - R, y1: s.y(v), y2: s.y(v) }), N('text', { class: `pf-t ${cls}`, x: L + 3, y: below ? s.y(v) + 13 : s.y(v) - 4 }, label)];
+  const near = (a, b) => num(a) !== null && num(b) !== null && Math.abs(s.y(a) - s.y(b)) < 15;
   const step = (s.hi - s.lo) > 3000 ? 1000 : (s.hi - s.lo) > 1200 ? 500 : 250;
   for (let v = Math.ceil(s.lo / step) * step; v <= s.hi; v += step) g.push(N('line', { class: 'pf-g', x1: L, x2: W - R, y1: s.y(v), y2: s.y(v) }), N('text', { class: 'pf-a', x: L - 5, y: s.y(v) + 4, 'text-anchor': 'end' }, usd(v)));
   const band = path(f.p90 || [], s) + (f.p10 || []).map((v, i, a) => 'L' + s.x(a.length - 1 - i) + ' ' + s.y(a[a.length - 1 - i])).join('') + 'Z';
   const lab = [0, Math.floor((n - 1) / 2), n - 1].map((i, k) => N('text', { class: 'pf-a', x: s.x(i), y: HT - 6, 'text-anchor': k === 0 ? 'start' : k === 2 ? 'end' : 'middle' }, nice(dates[i])));
   const m = num(acct.first_median_session), mk = m ? N('line', { class: 'pf-m', x1: s.x(m - 1), x2: s.x(m - 1), y1: T, y2: HT - B }) : null;
   const lines = acct.stage === 'eval'
-    ? [...hline(ln.pass, 'ok', 'pass ' + usd(ln.pass)), ...hline(ln.floor, 'bad', 'blown ' + usd(ln.floor))]
-    : [...hline(ln.first_max, 'ok', 'full ask ' + usd(ln.first_max)), ...hline(ln.first_min, 'gold', 'first payout ' + usd(ln.first_min))];
+    ? [...hline(ln.pass, 'ok', 'pass ' + usd(ln.pass)), ...hline(ln.floor, 'bad', 'blown ' + usd(ln.floor), near(ln.pass, ln.floor))]
+    : [...hline(ln.first_max, 'ok', 'full ask ' + usd(ln.first_max)), ...hline(ln.first_min, 'gold', 'first payout ' + usd(ln.first_min), near(ln.first_max, ln.first_min))];
   return N('svg', { class: 'pf-svg', viewBox: `0 0 ${W} ${HT}`, role: 'img', 'aria-label': `${acct.name || ''} profit fan, 10 50 90 percent, next ${n} sessions` },
     g, N('path', { class: 'pf-band', d: band }), lines, mk, N('path', { class: 'pf-med', d: path(p50, s) }), lab);
 }
