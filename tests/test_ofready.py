@@ -247,11 +247,23 @@ def paging_checks():
                 m["more"] = False
             blobs.append((b, m))
         posted = []
-        keep2 = (DF.post_request, DF.poll, DF.parse_answer, DPL.fetch_bundle)
+        keep2 = (DF.post_request, DF.poll, DF.parse_answer, DPL.fetch_bundle, DPL._clock)
         try:
-            DF.post_request = lambda rid, since, now=None, env=None, http_fn=None, what="all", until=None: (posted.append((rid, since, what, until)) or (True, "ok"))
-            DF.poll = lambda base, topic, since, http_fn=None: (True, [{"i": i} for i in range(len(blobs))])
-            DF.parse_answer = lambda m, now=None, base=None, vk="pinned": blobs[m["i"]][1]
+            # the cloud side runs on the same clock as the PC's answer pages above (2026-11-28 15:00 UTC): with the real clock the
+            # 'same night' dedupe (DF.of_night) compared an 11-28 answer with today's night and asked again (find-tests 2026-12-02)
+            DPL._clock = lambda: float(now)
+            # the ntfy topic as the cloud reads it: the ask that was posted (shared_of_ask dedupes on the topic since night-of-asks
+            # 2026-11-27; this stub topic held only the answer pages, so a re-run never saw tonight's ask) + the PC's pages
+            topic_asks = []
+
+            def fake_post(rid, since, now=None, env=None, http_fn=None, what="all", until=None):
+                posted.append((rid, since, what, until))
+                topic_asks.append({"time": int(now or DPL._clock()), "message": json.dumps({"v": 1, "kind": DF.REQ_KIND, "id": rid, "since": since,
+                                                                                          "what": what, "until": until})})
+                return True, "ok"
+            DF.post_request = fake_post
+            DF.poll = lambda base, topic, since, http_fn=None: (True, topic_asks + [{"i": i} for i in range(len(blobs))])
+            DF.parse_answer = lambda m, now=None, base=None, vk="pinned": blobs[m["i"]][1] if "i" in m else None
             DPL.fetch_bundle = lambda x: next(b for b, m in blobs if m["page"] == x["page"])
             outd = os.path.join(td, "pc_days")
             ns = argparse.Namespace(out=outd, since=None, wait=0.01)
@@ -264,7 +276,7 @@ def paging_checks():
             rc2 = DPL.latest_of(ns, sleep=lambda *_: None)
             check("cloud: a re-run the same night sends no new ask", len(posted) == 1, posted)
         finally:
-            DF.post_request, DF.poll, DF.parse_answer, DPL.fetch_bundle = keep2
+            DF.post_request, DF.poll, DF.parse_answer, DPL.fetch_bundle, DPL._clock = keep2
 
 
 def battery_kick_checks():
