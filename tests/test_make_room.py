@@ -422,7 +422,7 @@ def part_g(tmp):
     os.makedirs(os.path.join(hb, "logs", "self_heal"))
     started = []
     mk = lambda now, flat=None, apply=True: SH.Ctx(root=hb, now=now, apply=apply, flat=lambda: flat, spawn=lambda cmd: started.append(cmd) or True,
-                                                   is_windows=False, nt=None, total=lambda: 500 * GB, git=lambda *a, **k: (0, ""), procs=[])
+                                                   is_windows=False, nt=None, temp=os.path.join(tmp, 'temp'), total=lambda: 500 * GB, git=lambda *a, **k: (0, ""), procs=[])
     st = {}
     sat_eve = et(2026, 12, 5, 18, 0)
     it = SH.fix_room(mk(sat_eve), st, free=5.0)
@@ -514,7 +514,7 @@ def part_h(tmp):
     check("h. too little room on the bot's drive: left as a link, said", not r["ok"] and "too little room" in r["say"] and MR.is_link(runs), r)
     # the self-heal hook
     tue10 = et(2026, 12, 8, 10, 0)
-    mk = lambda now, flat=None, apply=True: SH.Ctx(root=bot, now=now, apply=apply, flat=lambda: flat, is_windows=False, nt=None,
+    mk = lambda now, flat=None, apply=True: SH.Ctx(root=bot, now=now, apply=apply, flat=lambda: flat, is_windows=False, nt=None, temp=os.path.join(tmp, 'temp'),
                                                    git=lambda *a, **k: (0, ""), procs=[], ping=lambda: True)
     r = SH.run(mk(tue10), {}, only=["tracked_link"])
     check("h. hook during the trading day: only reported, nothing changed", MR.is_link(runs) and any("after 16:00" in i["text"] for i in r["items"]), r["items"])
