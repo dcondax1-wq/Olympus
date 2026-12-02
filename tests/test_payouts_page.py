@@ -148,6 +148,25 @@ def part_c():
                 ctx.close()
         finally:
             srv.shutdown()
+    # find-site-tradeby 2026-12-02: the 7-day line on Wed, Dec 2 after a last trade on Wed, Nov 25 (MFFU's last day TODAY) and Tue, Nov 24
+    # (past): never the passed 'Trade by Tue, Dec 1'
+    srv, origin = AK.serve({})
+    try:
+        with AK.browser() as br:
+            for lt, want in (("2026-11-25", "TODAY Wed, Dec 2 is MFFU's last day"), ("2026-11-24", "PAST: 8 days without a trade (MFFU's last day was Tue, Dec 1)")):
+                c2, e2 = post()
+                for r in e2[0]["x"]["mf"]["a"]:
+                    if r["id"] == "atlas":
+                        r["lt"] = lt
+                ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": TA.ndjson(c2, e2)})
+                p.goto(f"{origin}/nq/payouts.html?at=2026-12-02T17:00:00Z")     # the page's clock: Wed, Dec 2 12:00 ET
+                p.wait_for_function("document.getElementById('app').dataset.state === 'ready'", timeout=60000, polling=250)
+                t = p.evaluate("(document.getElementById('f-atlas') || {}).textContent || ''")
+                check(f"c. last trade {lt}, today Dec 2: ATLAS's 7-day line says '{want[:40]}...', not 'Trade by Tue, Dec 1'",
+                      want in t and "Trade by Tue, Dec 1" not in t and not errs, (t[-300:], errs[:2]))
+                ctx.close()
+    finally:
+        srv.shutdown()
 
 
 def main():

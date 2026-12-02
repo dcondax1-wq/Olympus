@@ -420,7 +420,7 @@ def part_e():
     check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; the 25K #2 $1,500 to pass",
           "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$1,500 to pass · room $1,000 · armed" in t, t[:900])
     check("e. first screen: the next payout $ and date (payday.json: an estimate, said as one)",
-          re.search(r"Next payout: \S.* about \$[\d,]+ to you, most likely [A-Z][a-z]{2} \d{1,2} \(an estimate", t) is not None and not o.get("errs"), (t[-300:], o.get("errs")))
+          re.search(r"Next payout: \S.* about \$[\d,]+ to you, most likely [A-Z][a-z]{2} \d{1,2} \(research estimate", t) is not None and not o.get("errs"), (t[-300:], o.get("errs")))
 
 
 def main():

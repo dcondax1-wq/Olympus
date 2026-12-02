@@ -98,7 +98,7 @@ def arena_lines():
           r["named"].startswith("Today $0 · $995 drawdown left (Rapid EOD 25K) · bot on") and r["one"].startswith("Today $0 · $1,009 drawdown left · bot on"), (r["named"], r["one"]))
     check("a. NQ tile with the bot stopped: '... · BOT OFF' in red", r["off"]["nq"]["text"].endswith(" · BOT OFF") and r["off"]["nq"]["cls"] == "down", r["off"]["nq"])
     check("a. Money tile: 'Payout: $823 of $2,100 · ~Dec 23' (the soonest first payout in business/payday.json); no plan = no date; ready = 'ask MFFU', no date",
-          r["on"]["money"]["text"] == "Payout: $823 of $2,100 · ~Dec 23" and r["off"]["money"]["text"] == "Payout: $823 of $2,100" and r["np"] == "Dec 23" and r["none"] == ""
+          r["on"]["money"]["text"] == "Payout: $823 of $2,100 · ~Dec 23 (research)" and r["off"]["money"]["text"] == "Payout: $823 of $2,100" and r["np"] == "Dec 23" and r["none"] == ""
           and r["ready"]["money"]["text"] == "Payout ready: ask MFFU", (r["on"].get("money"), r["off"].get("money"), r["ready"].get("money")))
     g = text("gate/gate.js")
     check("a. gate.js passes each bot card's armed state (badge LIVE) to the tiles", "armed: obj(board[k]).badge ? String(obj(board[k]).badge).toUpperCase() === 'LIVE' : null" in g)

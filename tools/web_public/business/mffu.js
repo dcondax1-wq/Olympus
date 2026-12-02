@@ -234,7 +234,7 @@
     const d = new Date(best.first_pay_med + 'T12:00:00');
     const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     return 'Next payout: ' + String(best.name || '').replace(/ \((eval|funded)\)/, '') + ' about ' + usd(best.first_pay_usd) + ' to you, most likely ' + day
-      + ' (an estimate from ' + (pd.date || 'the plan') + ', not a promise)';
+      + ' (research estimate from ' + (pd.date || 'the plan') + ', not a promise; the live date is on Payouts)';   // find-site-paydate
   }
 
   // MONEY VIEW (day-site5): the 'to pass / to payout' gauge + its forecast, when the account can next ask for a payout, $ from the floor (red under $300)

@@ -94,7 +94,7 @@ export function funded(a, coach, today) {
   return { id: a.id, name: a.name, kind: 'funded', plan: P.label, src, profit: c.profit, buffer: P.buffer, line: c.plan_line, line_min: P.buffer + P.pay_min,
     cons: c.best_pct, cons_ok: c.cons_ok, cons_rule: 'best day ≤ 50% of the cycle', cycle_profit: c.cycle_profit, best_day: c.best_day,
     days: c.cycle_days, days_need: c.cycle_days_need, earliest: c.eligible_from, request: c.request_today, to_you: c.to_you, split: P.split, max: P.pay_max,
-    verdict: c.status, why: c.why.slice(), sentence: c.text, trade_by: c.trade_by, idle_left: c.idle_left, first_at_min: c.first_at_min,
+    verdict: c.status, why: c.why.slice(), sentence: c.text, trade_by: c.trade_by, idle_left: c.idle_left, idle_days: c.idle_days, first_at_min: c.first_at_min,
     payouts_left: Math.max(0, P.max_payouts - c.payouts_n), history: history(a), missing };
 }
 

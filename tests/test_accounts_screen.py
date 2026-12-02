@@ -227,7 +227,7 @@ def part_b():
     z = C.get("zlarior") or {}
     check("b. Zlarior 50K: $49,214, +$22 today, $1,046 of $2,000 room (gold bar), $3,786 to pass, funded + payout ETA from payday.json, LIT ARMED",
           z.get("balance") == "$49,214" and z.get("today") == "+$22" and z.get("room") == "$1,046" and z.get("roomOf") == "$2,000" and z.get("roomLvl") == "ok"
-          and (z.get("goal") or {}).get("text") == "$3,786" and z.get("eta", "").startswith("Funded ~") and "1st payout ~" in z.get("eta", "")
+          and (z.get("goal") or {}).get("text") == "$3,786" and z.get("eta", "").startswith("Research: Funded ~") and "1st payout ~" in z.get("eta", "")
           and (z.get("bots") or [{}])[0] == {"name": "LIT", "state": "armed"}, z)
     lv = {c["key"]: (c.get("clock") or {}).get("lvl") for c in M["cards"]}
     lf = {c["key"]: (c.get("clock") or {}).get("left") for c in M["cards"]}

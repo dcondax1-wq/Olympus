@@ -74,6 +74,58 @@ def test_static():
           'id="payReady"' in b and 'id="payReady"' in t and "payready.css?v=" in b and "payready.css?v=" in t and "payoutcoach.js" in b and "payoutcoach.js" in t)
 
 
+def test_idle_words():
+    """find-site-tradeby 2026-12-02: the 7-day line is true TODAY (it said 'Trade by Tue, Dec 1' on Wed, Dec 2)"""
+    exe = shutil.which("node")
+    if not exe:
+        return
+    js = ("import(process.argv[1]).then((M) => { const nice = (d) => d; const r = {}; "
+          "for (const n of [4, 6, 7, 9]) r[n] = M.idleText('2026-12-01', n, nice); r.none = M.idleText(null, 3, nice); console.log(JSON.stringify(r)); })")
+    tmp = tempfile.mkdtemp(prefix="payready-idle-")
+    try:
+        m = os.path.join(tmp, "payready.mjs")
+        shutil.copy(os.path.join(WEB, "nq", "payready.js"), m)
+        r = subprocess.run([exe, "-e", js, "file://" + m], capture_output=True, text=True, timeout=60)
+        o = json.loads(r.stdout) if r.returncode == 0 else {}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("c. 7-day words (cautious day Dec 1, MFFU's last day Dec 2): 2 days left / trade TODAY on day 6 / 'TODAY 2026-12-02 is MFFU's last day' on day 7 / PAST on day 9 / none without a date",
+          o.get("4", {}).get("text", "").startswith("Trade by 2026-12-01 (2 days left") and o["4"]["warn"]
+          and o["6"]["text"].startswith("Trade TODAY, 2026-12-01 (MFFU's last day 2026-12-02") and o["7"]["text"].startswith("TODAY 2026-12-02 is MFFU's last day")
+          and o["9"]["text"].startswith("PAST: 9 days without a trade (MFFU's last day was 2026-12-02)") and o["none"] is None, o)
+
+
+def test_paydate():
+    """find-site-paydate 2026-12-02 (lead's decision): ONE first-payout date: the PC's payout card (pyc.etap, NinjaTrader's numbers) when
+    the post has it for ATLAS, else the pace; the FIRST payout plans MFFU's minimum ($250 at $1,350 profit = a $26,350 balance)"""
+    exe = shutil.which("node")
+    if not exe:
+        return
+    js = r"""
+const [m, cp] = process.argv.slice(1); const { createRequire } = require('module'); const C = createRequire(cp)(cp);
+import(m).then((M) => {
+  const lite = (pyc) => ({ board: { atlas: { status: 'funded', plan: 'MFFU Builder 25K funded', balance: 25883, room: 1000, mll: 1000 } },
+    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', sd: '2026-11-17', lt: '2026-12-01', eq: [0, -113, 401, 883], f: { cp: 883, bd: 514, cd: 3, ef: '2026-11-20', pn: 0, fm: 1 } }] },
+    ...(pyc ? { pyc } : {}) });
+  const a = M.model(lite(null), null, null, C, '2026-12-02').find((x) => x.id === 'atlas');
+  const b = M.model(lite({ s: 'building', etap: '2026-12-10', p: 883 }), null, null, C, '2026-12-02').find((x) => x.id === 'atlas');
+  console.log(JSON.stringify({ a: { src: a.proj && a.proj.src, date: a.proj && a.proj.date, plan: a.need && a.need.planText, ask: a.need && a.need.ask },
+    b: { src: b.proj && b.proj.src, date: b.proj && b.proj.date, text: b.proj && b.proj.text } }));
+});"""
+    tmp = tempfile.mkdtemp(prefix="payready-date-")
+    try:
+        m = os.path.join(tmp, "payready.mjs")
+        shutil.copy(os.path.join(WEB, "nq", "payready.js"), m)
+        r = subprocess.run([exe, "-e", js, "file://" + m, os.path.join(WEB, "business", "payoutcoach.js")], capture_output=True, text=True, timeout=60)
+        o = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {"err": r.stderr[-500:]}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("d. first payout = MFFU's minimum: the plan's ask $250 at a balance of $26,350 (not $1,000 at $27,100); no payout card = the pace date",
+          o.get("a", {}).get("ask") == 250 and "$250 at a balance of $26,350" in (o["a"].get("plan") or "") and o["a"].get("src") == "pace", o)
+    check("d. the PC's payout card (pyc.etap 2026-12-10) wins: the one date, said as the PC's (NinjaTrader's numbers)",
+          o.get("b", {}).get("src") == "pc" and o["b"].get("date") == "2026-12-10" and "the PC's payout card" in (o["b"].get("text") or ""), o)
+
+
 def test_core():
     exe = shutil.which("node")
     if not exe:
@@ -140,6 +192,8 @@ def test_core():
 if __name__ == "__main__":
     test_static()
     test_core()
+    test_idle_words()
+    test_paydate()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)
