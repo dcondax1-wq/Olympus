@@ -190,6 +190,7 @@ export function snapshot(src, nowMs) {
   const verdict = good(full.pc_verdict) || good(liveB.pc_verdict) || good(s.verdict) || null;
   const cards = { lit: good(board.lit) || good(s.lit), atlas: good(board.atlas) || good(s.atlas) };
   const out = { ok: false, now, cached: !!s.cached, t: null, hb_t: null, hb_age: null, open: marketOpen(now), day: etOf(now).td, pc: null, feed: null, bots: {}, trades: [], plan: '', brief: null };
+  out.nt = isObj(full.nt) ? full.nt : isObj(liveB.nt) ? liveB.nt : isObj(s.nt) ? s.nt : null;      // h7-voice: NinjaTrader's own $ per account (pc_report "nt")
   if (!cards.lit && !cards.atlas) return out;
   out.ok = true;
   out.t = num(full.t) || num(s.t) || num(board.t) || (typeof full.built === 'string' && Number.isFinite(Date.parse(full.built)) ? Date.parse(full.built) / 1000 : null);
@@ -426,6 +427,62 @@ export function planCard(snap, now) {
   else { lines0.push('Your job: PC and NinjaTrader on, no manual trades. The bots do the rest.'); }
   return { id: 'plan:' + e.ymd, kind: 'plan', day: e.ymd, title: 'Game plan', tag: '01:45 ET', lines: lines0, say: say.join(' '), t: Math.floor(now / 1000) };
 }
+// ------------------------------------------------------------------------------------------------ "how did we do today", NinjaTrader-true (h7-voice 2026-12-02)
+// The owner's ask is about money, so the answer is NinjaTrader's own word per account (the PC's "nt" block, engine/nt_truth.tiny: rows
+// [last4, PC id, position "F" / "L2" / "S1", open $, balance, today's realized $, age s]), not the bot's book: on 12-02 the bot booked
+// ATLAS +$676 while NinjaTrader said -$1 (the stop was moved by hand). Every account's today $, the total, $ to pass (evals: start + target,
+// docs/ACCOUNT_RULES.md) or $ to the payout (ATLAS funded, MFFU from $0: the $1,000 request at $2,100, CLAUDE.md), open trades. 2-3 sentences.
+// Names only: never the last 4 digits, never a broker id. null when the post has no NinjaTrader rows for THIS trading day.
+export const NT_ACCTS = {
+  mffu50k_eval: { name: 'Zlarior 50K', kind: 'eval', target: 53000 },
+  b25k_2: { name: 'Zlarior 25K #2', kind: 'eval', target: 26500 },
+  rapid: { name: 'Rapid EOD 25K', kind: 'eval', target: 26500 },
+  atlas: { name: 'ATLAS', kind: 'funded', payout: 2100, ask: 1000 },
+};
+const NT_OLD_S = 30 * 60;
+function ntAcct(id, bal) {
+  const k = NT_ACCTS[str(id, 30)];
+  if (k) return k;
+  if (bal == null) return { name: 'Another account', kind: '' };
+  if (bal < 10000) return { name: 'Another funded account', kind: 'funded', payout: 2100, ask: 1000 };      // MFFU funded = from $0
+  return { name: 'Another account', kind: 'eval', target: bal > 40000 ? 53000 : 26500 };
+}
+const sayUp = (v) => { const x = num(v); if (x == null) return 'unknown'; if (Math.abs(x) < 0.5) return 'flat'; return (x > 0 ? 'up ' : 'down ') + Math.abs(Math.round(x)).toLocaleString('en-US'); };
+export function ntDay(nt, nowMs) {
+  if (!isObj(nt) || !num(nt.t)) return null;
+  const now = num(nowMs) != null ? num(nowMs) : Date.now();
+  if (etOf(nt.t * 1000).td !== etOf(now).td) return null;                     // yesterday's session: never read out as today
+  const rows = [];
+  for (const r of arr(nt.a)) {
+    if (!Array.isArray(r)) continue;
+    const bal = num(r[4]), today = num(r[5]), open = num(r[3]), pos = str(r[2], 8), k = ntAcct(r[1], bal);
+    const side = /^L\d*/.test(pos) ? 'long' : /^S\d*/.test(pos) ? 'short' : pos === 'MIX' ? 'in a trade' : pos === 'F' ? '' : (open != null && Math.abs(open) >= 0.5 ? 'in a trade' : '');
+    const qty = /^[LS](\d+)$/.test(pos) ? +pos.slice(1) : null;
+    if (!NT_ACCTS[str(r[1], 30)] && !(today && Math.abs(today) >= 0.5) && !side) continue;      // an unknown quiet account: not worth a word
+    const need = bal == null ? null : k.kind === 'eval' ? Math.max(0, k.target - bal) : k.kind === 'funded' ? Math.max(0, k.payout - bal) : null;
+    rows.push({ name: k.name, kind: k.kind, today, bal, need, ask: k.ask || null, side, qty, open });
+  }
+  if (!rows.length) return null;
+  const known = rows.filter((x) => x.today != null), total = known.reduce((a, x) => a + x.today, 0);
+  const age = Math.max(0, now / 1000 - nt.t), old = age > NT_OLD_S;
+  const opens = rows.filter((x) => x.side);
+  const L = [`Today by NinjaTrader: ${usd(total, true) || '$0'}${old ? ` (its numbers are ${ageText(age)} old)` : ''}.`];
+  for (const x of rows) {
+    const goal = x.need == null ? '' : x.kind === 'eval' ? (x.need > 0 ? ` · ${usd(x.need)} to pass` : ' · at the target') : x.kind === 'funded' ? (x.need > 0 ? ` · ${usd(x.need)} to the ${usd(x.ask)} payout` : ` · at the ${usd(x.ask)} payout line`) : '';
+    L.push(`${x.name}: ${x.today == null ? 'today unknown' : usd(x.today, true) || '$0'} today${goal}${x.side ? ` · open ${x.side}${x.qty ? ' ' + x.qty : ''}${x.open != null ? ' ' + (usd(x.open, true) || '$0') : ''}` : ''}.`);
+  }
+  L.push(opens.length ? `Open now: ${opens.map((x) => x.name).join(', ')}.` : 'No open trades.');
+  const s1 = `Today we're ${sayUp(total) === 'flat' ? 'flat' : sayUp(total) + ' dollars'} by NinjaTrader${old ? `, as of ${ageSay(age)} ago` : ''}: ${known.map((x) => `${x.name} ${sayUp(x.today)}`).join(', ')}.`;
+  const ev = rows.filter((x) => x.kind === 'eval' && x.need != null), fu = rows.filter((x) => x.kind === 'funded' && x.need != null);
+  const p2s = [];
+  if (ev.length) p2s.push('To pass: ' + ev.map((x, i) => x.need > 0 ? `${x.name} ${i ? '' : 'needs '}${Math.round(x.need).toLocaleString('en-US')}${i ? '' : ' dollars'}` : `${x.name} is at its target`).join(', '));
+  for (const x of fu) p2s.push(x.need > 0 ? `${x.name} needs ${Math.round(x.need).toLocaleString('en-US')} for its ${Math.round(x.ask).toLocaleString('en-US')}-dollar payout` : `${x.name} is at its ${Math.round(x.ask).toLocaleString('en-US')}-dollar payout line`);
+  const s2 = p2s.length ? p2s.join('; ') + '.' : '';
+  const s3 = opens.length ? `Open now: ${opens.map((x) => `${x.name} ${x.side}${x.open != null ? ', ' + sayUp(x.open) : ''}`).join('; ')}.` : 'No open trades.';
+  return { ok: true, total, rows, open: opens.length, age, old, lines: L, say: [s1, s2, s3].filter(Boolean).join(' ') };
+}
+const ageSay = (sec) => { const m = Math.round(sec / 60); return m < 90 ? `${m} minute${m === 1 ? '' : 's'}` : `${Math.round(m / 60)} hours`; };
+
 function dayTrades(snap, key, ymd) { return snap.trades.filter((t) => t.bot === key && t.day === ymd && !(t.open && !t.entry_t)); }
 export function recapCard(snap, now) {
   const e = etOf(now), L = [], say = [e.td !== e.ymd ? 'So far this session.' : e.min >= RECAP_MIN ? 'Recap for today.' : 'So far today.'];
@@ -586,7 +643,7 @@ export function answer(raw, snap, now, extra) {
       `Bot alerts are ${st.on ? 'on' : 'off'}. I speak when something needs you, never over another answer.`, 'bots_alerts');
   }
   const isPlan = /^(?:what'?s|what is|show me|show|give me|read me|read|tell me)?\s*(?:the |my |today'?s |this morning'?s )?(?:bots?'? )?(?:game ?plan|morning plan|plan)(?: for (?:the )?(?:bots?|zlarior|atlas|lit|today|the day|the morning))?$/.test(q) && !/^(?:plan|show|show me)$/.test(q);
-  const isRecap = /^(?:what'?s |show me |give me |read me |read |tell me )?(?:the |my |today'?s )?(?:bots?'? )?(?:end of day |daily |eod |day |evening )?(?:recap|wrap ?up)(?: for (?:the )?(?:bots?|today|the day))?$|^how did (?:today|the day) go$|^how did (?:we|the bots?|zlarior|atlas|the bot) do(?: today)?$/.test(q);
+  const isRecap = /^(?:what'?s |show me |give me |read me |read |tell me )?(?:the |my |today'?s )?(?:bots?'? )?(?:end of day |daily |eod |day |evening )?(?:recap|wrap ?up)(?: for (?:the )?(?:bots?|today|the day))?$|^how did (?:today|the day) go$|^how(?: did|'d|d) (?:we|i|the bots?|zlarior|atlas|the bot) do(?: today| so far(?: today)?)?$/.test(q);
   const isArmed = /\barmed\b|\bdisarmed\b/.test(q) && (sel.length || /\bbots?\b/.test(q) || /^(?:are|is) (?:we|it|everything) armed$/.test(q));
   const isTraded = /^(?:did|have|has|was there|were there|any)\b/.test(q) && /\b(?:trade[sd]?|trades|trading|entry|entries|entered|filled|fill|take a trade|got in|get in)\b/.test(q) && (/\b(?:today|so far|yet|this morning|tonight|at all)\b/.test(q) || /\b(?:did|have|has) (?:we|you|i|the bots?|zlarior|atlas|lit|the bot)\b.*\b(?:trade[sd]?|take a trade|entered|got in)$/.test(q));
   const isYest = /\byesterday\b/.test(q) && (sel.length || /\b(?:bots?|we|trade[sd]?|trades|trading|do|did|done|happen(?:ed)?)\b/.test(q)) && !/\bkalshi\b/.test(q);
@@ -600,6 +657,8 @@ export function answer(raw, snap, now, extra) {
     return R(lines(c.title, ...c.lines, freshNote(snap)), c.say, isPre ? 'bots_pre' : 'bots_end', { cards: [{ title: c.title, lines: c.lines.slice(0, 5), open: 'zenith' }] });
   }
   if (!(isPlan || isRecap || isArmed || isTraded || isYest || isLog)) return null;
+  const ntd = isRecap && snap ? ntDay(snap.nt, now) : null;     // h7-voice: "how did we do today" = NinjaTrader's own numbers when the post has them
+  if (ntd) return R(lines('Today, by NinjaTrader', ...ntd.lines), ntd.say, 'bots_recap', { cards: [{ title: 'Today (NinjaTrader)', lines: ntd.lines.slice(0, 6), open: 'zenith' }] });
   if (!snap || !snap.ok) return R(needData().text, needData().speak, 'bots_nodata');
   const fn = freshNote(snap);
 
