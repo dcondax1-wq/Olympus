@@ -261,7 +261,10 @@ def passed_steps() -> list:
             "Next morning: check MFFU shows the eval PASSED.",
             "Sign MFFU's funded agreement.",
             "Note the new funded account's Name in NinjaTrader (Accounts tab).",
-            f"Add it with funded sizing (40% of the room, max $800, a winner <= $1,500): {funded_cmd()}, then restart the bot.",
+            "On the PC dashboard Start page tap 'Move Zlarior here (funded)' on the new Name (engine/onboard: funded sizing, not "
+            f"armed), then START BOT. Same as the console line {funded_cmd()}.",
+            "MFFU's Builder 50K guide says one Builder sim funded per user at a time (ATLAS's 25K is one): if MFFU will not "
+            "activate it, ask support (docs/MFFU_SUPPORT_ASKS.md).",
             f"Payouts: ask the max $2,000 once the balance is $54,100+ ($4,100 MFFU profit: $2,000 above the $2,100 buffer); record "
             f"each one: python -X utf8 -m engine.eval_life --payout <day>=<$>.",
             "A real funded account trades only after you arm it yourself (--armed yes, your phrase at --start, NINJATRADER_LIVE=1)."]
@@ -285,10 +288,10 @@ def _payload(kind_sub: str, title: str, body: str, key: str, now, url="#/account
 def passed_payload(v: dict, account: str, now) -> dict:
     """The push (<= 600 characters, engine/push.text_payload); the full checklist is passed_steps()."""
     body = (f"{account}: balance ${v['balance']:,.0f} ({_money(v['profit'])}). The bot stopped trading it (one 1-micro "
-            "minimum-days trade if MFFU needs a 2nd day). 1) Check MFFU shows PASSED. 2) Sign the funded agreement. "
-            "3) Note the funded account Name in NinjaTrader. 4) Run: python -m engine.eval_life --to-funded --account "
-            "\"<Name>\" --start <first day>, restart the bot (funded sizing). 5) Payouts: ask the max $2,000 at $54,100+ "
-            "($4,100 MFFU profit: $2,000 above the $2,100 buffer).")
+            "minimum-days trade if MFFU needs a 2nd day). 1) Check MFFU shows PASSED. 2) Sign the funded agreement (if MFFU "
+            "says one Builder funded at a time, ask support: ATLAS's 25K is one). 3) On the PC Start page tap 'Move Zlarior "
+            "here (funded)' on the new account Name (no command; not armed), then START BOT. 4) Payouts: ask the max $2,000 "
+            "at $54,100+ ($4,100 MFFU profit: $2,000 above the $2,100 buffer).")
     return _payload("passed", "EVAL PASSED \U0001F389 next steps", body, f"eval:passed:{v.get('start') or 'nostart'}", now)
 
 
