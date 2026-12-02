@@ -347,8 +347,10 @@ project is changed from this repo; this map saves the search. Ship = PR on the s
   `/blitzlane on`; runner `ops_checks.blitz_lane_kick` 09:25-16:15 ET. Tracker = the pre-registered gate (`tools/blitz_ladder.GATE`:
   40 trades, PF 1.30, PF+1t 1.15, mean +0.08R, halves >= 0, DD <= $1,500) + slippage <= 2 ticks a trade vs the model; shelved rules
   as the ladder + slip > 4. Graduated -> `data/blitz_grad.json` card "BLITZ graduated: put it on <account> at <size>?" (never arms);
-  status ext block `bzl`, BLITZ pillar words; cloud adds the card: `python -X utf8 -m engine.blitz_grad decide`. Test
-  `tests.test_blitz_lane` (area pc).
+  status ext block `bzl` (cut from trimmed posts) + ck.bzg once graduated, BLITZ pillar words; cloud adds the card nightly:
+  `python -X utf8 tools/blitz_grad_nightly.py` (the PC's newest signed status post -> one Decide card, once; `--dry`). Market closes
+  (time / flat / model exit) take their REAL fill from NinjaTrader's realized $ (le_feed/accounts.csv before entry, after close;
+  commission learned from stop exits; else est.) (wave-blitz 12-02). Test `tests.test_blitz_lane` (area pc).
 - **Account C = BLITZ routed to its OWN MFFU Builder 25K (2026-10-29, owner "the scalping on a 25"), built, OFF:**
   `engine/account_c.py` (LiveBot.acct_c, `_account_c_tick` right after LIT's routing, before account B and the read-only work: the entry latency matters), plain-language rules + bands + kill switch in
   `BLITZ_STRATEGY.md`. Later-break size ON by default (owner approved 2026-10-31; `"later_break": false` turns it off) = eval size x0.5 on the day's first band break of a
