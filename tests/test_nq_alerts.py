@@ -159,7 +159,7 @@ def browser():
     p["brd"]["ev"] = [[e[0] + shift] + e[1:] for e in p["brd"]["ev"]]
     runs = [("full-390", 390, 844, p), ("none-390", 390, 844, None), ("full-1440", 1440, 900, p)]
     read = """() => { const q = (s) => [...document.querySelectorAll(s)];
-      const small = q('a,button').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44 && !e.closest('.foot'); }).map((e) => e.textContent.trim().slice(0, 30));
+      const small = q('a,button').filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map((e) => e.textContent.trim().slice(0, 30));   // find-site-taps 2026-12-02: the footer links too (were 16 px tall)
       return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
         say: document.getElementById('say').textContent, meta: document.getElementById('meta').textContent,
         rows: q('#log li').map((l) => ({ cls: l.className, tm: l.querySelector('.tm').textContent, tx: l.querySelector('.tx').textContent })),
