@@ -222,6 +222,15 @@ def detect(f: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ the texts
+def _pass_steps(label: str) -> str:
+    """The exact passed -> funded steps (engine/pass_protocol.alert_steps, h2-passprotocol); "" if it cannot load."""
+    try:
+        from . import pass_protocol as PP
+        return PP.alert_steps(label)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def texts(stage: str, label: str, d: dict) -> tuple:
     """(title, body) of a stage's push, $ first, plain words."""
     size = ("Rapid 25K" if "25K" in label else "Rapid 50K" if "50K" in label else "Rapid") if "Rapid" in label else \
@@ -229,7 +238,7 @@ def texts(stage: str, label: str, d: dict) -> tuple:
     if stage == "passed":
         return (f"{label} PASSED: {money(d.get('balance'))}",
                 "MFFU locks it until the funded account is issued. Send Claude the new account name. No more orders go to it; "
-                "the other accounts keep trading.")
+                "the other accounts keep trading. " + _pass_steps(label))
     if stage == "locked":
         return (f"{label} LOCKED by MFFU",
                 f"Orders are refused ({d.get('why') or 'risk rule'}). The bot stopped sending orders to it (no retries); the other "
