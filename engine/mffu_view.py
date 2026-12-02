@@ -87,11 +87,11 @@ def owner_name(acct_id=None, name=None, plan=None, stage=None) -> str:
         return "Account"
 
 
-MFFU_SIZES = {"50K": {"start": 50000.0, "mll": 2000.0, "lock": 100.0, "buffer": 2100.0, "max": 2000.0},
-              "25K": {"start": 25000.0, "mll": 1000.0, "lock": 100.0, "buffer": 1100.0, "max": 1000.0}}   # = pc_feed.js MFFU
+MFFU_SIZES = {"50K": {"start": 50000.0, "mll": 2000.0, "lock": 100.0, "buffer": 2100.0, "max": 2000.0, "min": 500.0},
+              "25K": {"start": 25000.0, "mll": 1000.0, "lock": 100.0, "buffer": 1100.0, "max": 1000.0, "min": 250.0}}   # = pc_feed.js MFFU
 
 
-def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=None, start=None) -> dict:
+def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=None, start=None, first_at_min: bool = False) -> dict:
     """MFFU's own terms (owner 2026-11-20, CLAUDE.md): a sim-FUNDED account starts at $0 and MFFU shows its profit as the balance
     (ATLAS funded "$401", not $25,401). Python twin of tools/web_public/pc_feed.js mffuView: a funded balance still in eval terms
     (> half the start) is shifted by the start; one already in MFFU terms is kept; the floor moves with it (room unchanged,
@@ -110,9 +110,12 @@ def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=N
     nb = round(b - shift, 2)
     nf = round(fl - shift, 2) if fl is not None else (round(nb - rm, 2) if rm is not None else -R["mll"])
     nf = min(nf, R["lock"])
-    at = R["buffer"] + R["max"]                  # the first payout goal = the max request (CLAUDE.md: $1,000 on a 25K at $2,100)
+    # the payout goal = the max request (CLAUDE.md: $1,000 on a 25K at $2,100); find-money 2026-12-02: a first payout at MFFU's
+    # minimum (owner 2026-11-23, ATLAS: engine/funded_life first_at_min) = the minimum above the buffer ($250 at $1,350 on a 25K)
+    ask = R["min"] if first_at_min else R["max"]
+    at = R["buffer"] + ask
     return {"balance": nb, "floor": nf, "room": rm if rm is not None else round(nb - nf, 2), "mffu": bool(shift),
-            "payout_at": at, "payout_ask": R["max"], "payout_need": max(0.0, round(at - nb, 2))}
+            "payout_at": at, "payout_ask": ask, "payout_need": max(0.0, round(at - nb, 2)), "first_at_min": bool(first_at_min)}
 
 
 def _days_stats(days: list, balance, start, start_bal=None) -> dict:

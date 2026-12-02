@@ -632,12 +632,21 @@ class RapidAtlas(AB.AccountB):
 
     def eval_view(self, now=None) -> dict:
         ev = super().eval_view(now)
-        if self.funded() or ev.get("status") != "passed":
+        if self.funded() or ev.get("status") not in ("passed", "open"):
             return ev
         today = AB.trading_day(now if now is not None else self.clock())
         dd = {d: v for d, v in self.days(today).items() if abs(v) > 1e-9}
         prof = float(ev.get("profit") or 0.0)
         best = max(dd.values()) if dd else 0.0
+        try:                     # find-money 2026-12-02: "to go" = MFFU's real pass line, max($1,500, best day / 30%) (+$10)
+            tgt = float(self.rules["target"])
+            line = best / BEST_DAY + 10.0 if best / BEST_DAY > tgt else tgt
+            if line > tgt:
+                ev = {**ev, "pass_line": round(line, 2), "to_target": round(max(0.0, line - prof), 2)}
+        except Exception:
+            pass
+        if ev.get("status") != "passed":
+            return ev
         if len(dd) < MIN_DAYS or best > BEST_DAY * prof + 1e-9:
             ev = {**ev, "status": "open", "pass_wait": f"{len(dd)} of {MIN_DAYS} days, best day ${best:,.0f} vs 30% ${BEST_DAY * prof:,.0f}"}
         return ev

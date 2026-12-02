@@ -490,10 +490,14 @@ def account_rows(events: list, plan_doc: dict, live: dict | None = None, now: fl
             if k != "balance" or not row["last"]:
                 row["last"] = {"t": t, "kind": k, "text": clean(e.get("text"), 140), "src": src}
         lv = _d(live.get(key))
+        lv_tp = None
         if lv and (_f(lv.get("t")) or 0) >= (row["src_t"] or 0):
             for f in ("balance", "room", "floor", "to_pass"):
                 if _f(lv.get(f)) is not None:
                     row[f] = _f(lv[f])
+            lv_tp = _f(lv.get("to_pass"))                    # the PC's own "to go" (a Rapid: the 30% best-day pass line)
+            if lv.get("first_at_min"):
+                row["first_at_min"] = True                   # find-money 2026-12-02: ATLAS's first payout at MFFU's minimum
             if lv.get("stage") in ("eval", "funded"):
                 row["stage"] = lv["stage"] if row["stage"] not in ("passed", "failed") or lv["stage"] == "funded" else row["stage"]
             elif lv.get("stage") in ("passed", "failed"):
@@ -507,7 +511,7 @@ def account_rows(events: list, plan_doc: dict, live: dict | None = None, now: fl
         if rules and row["balance"] is not None and row["stage"] in ("eval", "passed"):
             start, target, mll = rules
             row["target_balance"] = start + target
-            row["to_pass"] = round(max(0.0, start + target - row["balance"]), 2)
+            row["to_pass"] = round(max(0.0, start + target - row["balance"], lv_tp or 0.0), 2)
             if row["to_pass"] <= 0:
                 row["stage"] = "passed"                     # over the target: PASSED even before MFFU says so (2026-11-17)
             if row["floor"] is not None:
