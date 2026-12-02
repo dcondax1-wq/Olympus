@@ -1,0 +1,234 @@
+{
+ "id": "dayplan",
+ "title": "Day plan: what to expect",
+ "asof": "2026-11-30T09:25:00-05:00",
+ "headline": "Latest data is 2026-11-30 (no newer bars here). Mon 30 Nov NY: expect a ~520-pt day ($1,040/MNQ): 62% the overnight high gets taken, 70% the low, gap fill 69%; which side goes first and trend-vs-rotation have no edge (coin flip).",
+ "today": [
+  {
+   "k": "NY RTH range",
+   "v": "520 pts ($1,040/MNQ), middle half 413-675",
+   "why": "model beats the 60-day range by 17% (pinball, out-of-sample)"
+  },
+  {
+   "k": "Gap vs prior close at 09:25",
+   "v": "+203 pts (+0.27 ATR)",
+   "why": "fact, not a forecast"
+  },
+  {
+   "k": "Overnight high taken in RTH",
+   "v": "62%",
+   "why": "usual 63%; model Brier +19% better (out-of-sample)"
+  },
+  {
+   "k": "Overnight low taken in RTH",
+   "v": "70%",
+   "why": "usual 59%; model Brier +18% better (out-of-sample)"
+  },
+  {
+   "k": "PDH taken in RTH",
+   "v": "already taken before the cut",
+   "why": "no forecast needed"
+  },
+  {
+   "k": "PDL taken in RTH",
+   "v": "under 5%",
+   "why": "usual 28%; model Brier +13% better (out-of-sample)"
+  },
+  {
+   "k": "Gap fill (touch prior close)",
+   "v": "69%",
+   "why": "usual 58%; model Brier +9% better (out-of-sample)"
+  },
+  {
+   "k": "Trend day",
+   "v": "no edge (usual 33%)",
+   "why": "model did not beat the base rate in every span"
+  },
+  {
+   "k": "High of day before low of day",
+   "v": "no edge (usual 48%)",
+   "why": "model did not beat the base rate in every span"
+  },
+  {
+   "k": "Time of the RTH high",
+   "v": "no edge (most often 14:00-16:00, 35%)",
+   "why": "timing model did not beat the base rates"
+  },
+  {
+   "k": "Time of the RTH low",
+   "v": "no edge (most often 09:30-10:00, 33%)",
+   "why": "timing model did not beat the base rates"
+  },
+  {
+   "k": "London plan: London 02-08 range",
+   "v": "184 pts ($368/MNQ), middle half 147-223",
+   "why": "no edge: last-60-day range shown"
+  },
+  {
+   "k": "London plan: London takes the Asia high",
+   "v": "80%",
+   "why": "usual 57%; model Brier +13% better (out-of-sample)"
+  },
+  {
+   "k": "London plan: London takes the Asia low",
+   "v": "9%",
+   "why": "usual 47%; model Brier +15% better (out-of-sample)"
+  },
+  {
+   "k": "London plan: PDH taken 02:00-16:00",
+   "v": "already taken before the cut",
+   "why": "no forecast needed"
+  },
+  {
+   "k": "London plan: PDL taken 02:00-16:00",
+   "v": "under 5%",
+   "why": "usual 40%; model Brier +21% better (out-of-sample)"
+  },
+  {
+   "k": "London plan: NY RTH range (from London)",
+   "v": "535 pts ($1,070/MNQ), middle half 421-687",
+   "why": "model beats the 60-day range by 18% (pinball, out-of-sample)"
+  },
+  {
+   "k": "London plan: Trend day (from London)",
+   "v": "no edge (usual 33%)",
+   "why": "model did not beat the base rate in every span"
+  }
+ ],
+ "stats": [
+  {
+   "k": "London 02-08 range (01:55)",
+   "v": "no edge: pinball +21% vs 60-day range; typical miss 77 vs 75 pts (Jul-Nov)",
+   "n": 1051
+  },
+  {
+   "k": "London takes the Asia high (01:55)",
+   "v": "EDGE: Brier +13% vs base rate; hit 68% vs 45% naive (Jul-Nov)",
+   "n": 1051
+  },
+  {
+   "k": "London takes the Asia low (01:55)",
+   "v": "EDGE: Brier +15% vs base rate; hit 69% vs 55% naive (Jul-Nov)",
+   "n": 1051
+  },
+  {
+   "k": "PDH taken 02:00-16:00 (01:55)",
+   "v": "EDGE: Brier +23% vs base rate; hit 74% vs 71% naive (Jul-Nov)",
+   "n": 653
+  },
+  {
+   "k": "PDL taken 02:00-16:00 (01:55)",
+   "v": "EDGE: Brier +21% vs base rate; hit 66% vs 61% naive (Jul-Nov)",
+   "n": 715
+  },
+  {
+   "k": "NY RTH range (from London) (01:55)",
+   "v": "EDGE: pinball +18% vs 60-day range; typical miss 150 vs 202 pts (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "Trend day (from London) (01:55)",
+   "v": "no edge: Brier -2% vs base rate; hit 69% vs 71% naive (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "NY RTH range (09:25)",
+   "v": "EDGE: pinball +17% vs 60-day range; typical miss 155 vs 202 pts (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "Trend day (09:25)",
+   "v": "no edge: Brier -3% vs base rate; hit 69% vs 71% naive (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "PDH taken in RTH (09:25)",
+   "v": "EDGE: Brier +17% vs base rate; hit 86% vs 86% naive (Jul-Nov)",
+   "n": 452
+  },
+  {
+   "k": "PDL taken in RTH (09:25)",
+   "v": "EDGE: Brier +13% vs base rate; hit 78% vs 76% naive (Jul-Nov)",
+   "n": 546
+  },
+  {
+   "k": "Overnight high taken in RTH (09:25)",
+   "v": "EDGE: Brier +19% vs base rate; hit 66% vs 46% naive (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "Overnight low taken in RTH (09:25)",
+   "v": "EDGE: Brier +18% vs base rate; hit 75% vs 56% naive (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "High of day before low of day (09:25)",
+   "v": "no edge: Brier -4% vs base rate; hit 53% vs 50% naive (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "Gap fill (touch prior close) (09:25)",
+   "v": "EDGE: Brier +9% vs base rate; hit 72% vs 43% naive (Jul-Nov)",
+   "n": 892
+  },
+  {
+   "k": "Time of the RTH high (09:25)",
+   "v": "no edge: log loss -7% vs base rates; top bucket right 28% vs 22% (Jul-Nov)",
+   "n": 1013
+  },
+  {
+   "k": "Time of the RTH low (09:25)",
+   "v": "no edge: log loss -6% vs base rates; top bucket right 33% vs 35% (Jul-Nov)",
+   "n": 1013
+  }
+ ],
+ "score": {
+  "hits": 5094,
+  "tries": 7386,
+  "what": "walk-forward out-of-sample (monthly refit) 2022-11..2026-11, the 11 pieces with edge: yes/no calls right 69% vs 60% for always-the-usual-answer; 6 of 17 pieces show no edge and are labelled so"
+ },
+ "levels": [
+  {
+   "price": 26827.75,
+   "name": "Prior day high (PDH)",
+   "kind": "pdh"
+  },
+  {
+   "price": 26211.0,
+   "name": "Prior day low (PDL)",
+   "kind": "pdl"
+  },
+  {
+   "price": 26753.0,
+   "name": "Prior RTH close (gap fill)",
+   "kind": "close"
+  },
+  {
+   "price": 27162.25,
+   "name": "Asia high",
+   "kind": "asia"
+  },
+  {
+   "price": 26768.25,
+   "name": "Asia low",
+   "kind": "asia"
+  },
+  {
+   "price": 27166.5,
+   "name": "Overnight high",
+   "kind": "overnight"
+  },
+  {
+   "price": 26768.25,
+   "name": "Overnight low",
+   "kind": "overnight"
+  }
+ ],
+ "src": "tools/hubs/build_dayplan.py",
+ "method": "walk-forward logistic / log-range models, monthly refit on NQ 5m 2021-26, cut at 01:55 and 09:25 ET; Brier / pinball vs base rate, Holm; no-edge pieces shown as base rates",
+ "plan": {
+  "day": "2026-11-30",
+  "cut": "09:25 ET (NY)",
+  "atr14_rth": 758.9
+ }
+}
