@@ -701,7 +701,10 @@ def _send(S, ad, tr, cfg, now, out, root):
     d = tr["d"]
     tr["status"] = "sending"
     tr["account"] = str(ad.account)
-    rz0 = _rz_before(S, tr["account"], getattr(ad, "folder", None), now)     # NinjaTrader's realized $ before it (real exit later)
+    try:                                   # wave-blitz-rt: a measurement must never stop or delay the order
+        rz0 = _rz_before(S, tr["account"], getattr(ad, "folder", None), now)     # NinjaTrader's realized $ before it (real exit later)
+    except Exception:  # noqa: BLE001
+        rz0 = None
     if rz0:
         tr["rz0"] = rz0
     save_state(S, root)
@@ -757,13 +760,14 @@ def lane_tiny(root: str = ROOT, now: float | None = None) -> dict | None:
                "sk": sum(1 for t in tr if t.get("status") == "refused")}
         g = _rj(_p(root, "data", "blitz_grad.json"))
         if isinstance(g, dict):
-            from .blitz_grad import tiny
-            gt = tiny(g) or {}
+            from . import blitz_grad as _G
+            gt = _G.tiny(g) or {}
             out.update({"f": gt.get("n"), **{k: gt.get(k) for k in ("need", "pf", "net", "dd", "slip", "g")}})
             if gt.get("g") == "graduated":
                 out.update({"card": gt.get("card"), "pm": (g.get("stats") or {}).get("per_month"), "since": g.get("since"),
-                            "ga": str(cfg.get("grad_account") or DEFAULT_CFG["grad_account"])[:60],
-                            "gs": str(cfg.get("grad_size") or DEFAULT_CFG["grad_size"])[:60]})
+                            # wave-blitz-rt: public post (bzl + ck.bzg): never an account id / email typed into grad_account
+                            "ga": _G.public_text(cfg.get("grad_account"), DEFAULT_CFG["grad_account"]),
+                            "gs": _G.public_text(cfg.get("grad_size"), DEFAULT_CFG["grad_size"])})
         return out
     except Exception:  # noqa: BLE001
         return None

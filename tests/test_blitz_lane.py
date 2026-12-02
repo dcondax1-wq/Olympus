@@ -584,8 +584,97 @@ def part_n():
           rc.returncode == 2 and "blitz_grad_nightly" in rc.stdout, rc.stdout[-200:])
 
 
+def part_rt():
+    """wave-blitz-rt: the real-exit guards (contamination, overlap, never raises) and the public-text guard (ck / bzl / the card)."""
+    from engine import blitz_lane as BL, blitz_grad as G, pc_checklist as PC
+    T0 = 1_780_000_000
+
+    def S_with(trs):
+        return {"trades": trs, "log": []}
+
+    def row(nd, t, rz):
+        os.makedirs(os.path.join(nd, "le_feed"), exist_ok=True)
+        with open(os.path.join(nd, "le_feed", "accounts.csv"), "w", encoding="utf-8") as fh:
+            fh.write(f"name,time,cash,realized,unrealized,netliq\nSim101,{int(t)},100000,{rz:.2f},0,\n")
+
+    def stop_tr(i, t, fill, ex, d=1, q=1):
+        return {"id": f"s{i}", "account": "Sim101", "status": "closed", "filled": q, "d": d, "fill_px": fill, "exit_px": ex,
+                "stop": ex, "exit_t": t, "decided_t": t - 600, "exit_est": False}
+
+    with tempfile.TemporaryDirectory() as nd:
+        # a measured stop exit: -10 pts long 1 micro = -$20 gross, NinjaTrader books -$21 (cpc $1) -> calibration 1.0
+        a = {**stop_tr(1, T0, 20000.0, 19990.0), "rz0": [T0 - 900, 0.0]}
+        # a time exit estimated at 20010, the broker says +8 pts real (realized -21 -> -5 = +16 net, +17 gross) -> 20008.5
+        b = {"id": "t2", "account": "Sim101", "status": "closed", "filled": 1, "d": 1, "fill_px": 20000.0, "exit_px": 20010.0,
+             "exit_est": True, "stop": 19990.0, "exit_t": T0 + 600, "decided_t": T0 + 100, "rz0": [T0 + 60, -21.0]}
+        S = S_with([a, b])
+        row(nd, T0 + 30, -21.0)
+        BL._broker_exits(S, nd, T0 + 31)
+        row(nd, T0 + 630, -5.0)
+        BL._broker_exits(S, nd, T0 + 631)
+        check("rt1 a measured stop teaches the commission ($1 a contract), the time exit becomes the broker's (20,008.50)",
+              S.get("rz_cpc") == 1.0 and b.get("exit_src") == "broker" and b["exit_px"] == 20008.5 and b.get("exit_est_px") == 20010.0,
+              (S.get("rz_cpc"), b))
+        # another fill on Sim101 in the window (the realized $ jumps 50 pts): the broker exit is NOT used, the estimate stays
+        c = {"id": "t3", "account": "Sim101", "status": "closed", "filled": 1, "d": 1, "fill_px": 20000.0, "exit_px": 20010.0,
+             "exit_est": True, "stop": 19990.0, "exit_t": T0 + 1200, "decided_t": T0 + 700, "rz0": [T0 + 660, -5.0]}
+        S["trades"].append(c)
+        row(nd, T0 + 1230, -5.0 + 120.0)
+        BL._broker_exits(S, nd, T0 + 1231)
+        check("rt2 something else traded the account (exit 50+ pts from the estimate): not used, stays estimated, says why",
+              c.get("exit_est") is True and c.get("exit_src") is None and "not used" in str(c.get("rz_skip")), c)
+        # the next trade started before NinjaTrader's row: that row mixes two trades -> skipped
+        d_ = {"id": "t4", "account": "Sim101", "status": "closed", "filled": 1, "d": -1, "fill_px": 20000.0, "exit_px": 19995.0,
+              "exit_est": True, "stop": 20010.0, "exit_t": T0 + 1800, "decided_t": T0 + 1700, "rz0": [T0 + 1690, 115.0]}
+        e = {"id": "t5", "account": "Sim101", "status": "open", "filled": 1, "d": 1, "decided_t": T0 + 1805}
+        S["trades"] += [d_, e]
+        row(nd, T0 + 1810, 125.0)
+        BL._broker_exits(S, nd, T0 + 1811)
+        check("rt3 the next trade began before the row: skipped (never a two-trade $ booked as one exit)",
+              "next trade" in str(d_.get("rz_skip")) and d_.get("exit_est") is True, d_)
+        # no row within 10 minutes: estimated for good
+        f = {"id": "t6", "account": "Sim101", "status": "closed", "filled": 1, "d": 1, "fill_px": 1.0, "exit_px": 2.0, "exit_est": True,
+             "stop": 0.0, "exit_t": T0 + 3000, "decided_t": T0 + 2900, "rz0": [T0 + 2890, 0.0]}
+        S2 = S_with([f])
+        BL._broker_exits(S2, nd, T0 + 3000 + BL.RZ_WAIT_S + 1)
+        check("rt4 no fresh row within 10 min: stays estimated, marked", f.get("rz_skip") and f.get("exit_est") is True, f)
+        # rz0 is NOT taken while the previous trade's close is not yet in NinjaTrader's row
+        S3 = S_with([stop_tr(7, T0 + 5000, 1.0, 0.0)])
+        row(nd, T0 + 4990, 0.0)
+        check("rt5 no rz0 from a row older than the previous close (+3 s)", BL._rz_before(S3, "Sim101", nd, T0 + 5010) is None
+              and BL._rz_before(S_with([]), "Sim101", nd, T0 + 5010) == [T0 + 4990, 0.0])
+        bad = S_with([{"id": "x", "status": "closed", "filled": "two", "fill_px": "?", "exit_px": 1, "rz0": [1, 0], "rz1": [2, 0],
+                       "d": 1}, None])
+        try:
+            BL._broker_exits(bad, nd, T0)
+            ok = "rz_error" in bad
+        except Exception:  # noqa: BLE001
+            ok = False
+        check("rt6 junk trade rows: _broker_exits never raises (rz_error kept)", ok, bad.get("rz_error"))
+    # public-text guard: an account id typed as grad_account never reaches ck / the card
+    leak = {"g": "graduated", "f": 41, "need": 40, "pf": 1.4, "net": 1800, "dd": -600, "slip": 1.0, "account": "MFFU1234567",
+            "ga": "MFFUEV25K-1234567", "gs": "2 micros on acct 98765432", "pm": 600, "since": "2027-01-20"}
+    z = PC.bzg(leak)
+    card = G.card_from_feed({"ck": {"bzg": z}})
+    blob = json.dumps([z, card])
+    check("rt7 an account id / number in grad_account / grad_size / account never rides ck.bzg or the public card",
+          "1234567" not in blob and "98765432" not in blob and z["ga"] == G.DEFAULT_GA and z["gs"] == G.DEFAULT_GS, blob[:300])
+    ok_t = G.public_text("$200 risk a trade on the Builder 50K", "D")
+    check("rt8 plain words pass through (defaults, $ sizes, 25K / 50K)", ok_t.startswith("$200") and G.public_text(G.DEFAULT_GS) == G.DEFAULT_GS
+          and G.public_text(G.DEFAULT_GA) == G.DEFAULT_GA and G.public_text("x@y.com", "D") == "D", ok_t)
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "data"))
+        json.dump({"on": True, "account": "Sim101", "grad_account": "the 25K 1234567890"}, open(os.path.join(td, "data", BL.CFG_NAME), "w"))
+        json.dump({"trades": []}, open(os.path.join(td, "data", BL.STATE_NAME), "w"))
+        g = G.evaluate([], {}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
+        json.dump(g, open(os.path.join(td, "data", "blitz_grad.json"), "w"))
+        lt = BL.lane_tiny(td) or {}
+        check("rt9 lane_tiny (the public bzl block): grad_account with an id -> the plain default", lt.get("ga") == G.DEFAULT_GA
+              and "1234567890" not in json.dumps(lt), lt)
+
+
 def main():
-    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_r, part_a, part_a2, part_n, part_rz):
+    for f in (part_b, part_e, part_f, part_g, part_h, part_c, part_d, part_r, part_a, part_a2, part_n, part_rz, part_rt):
         try:
             f()
         except Exception as e:  # noqa: BLE001

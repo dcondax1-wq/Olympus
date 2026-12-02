@@ -194,7 +194,18 @@ def bzg(bl) -> dict | None:
     real feed 12-02), so the cloud job would never have seen a graduation. None while collecting / shelved."""
     if not isinstance(bl, dict) or bl.get("g") != "graduated":
         return None
-    return {k: (str(bl[k])[:60] if isinstance(bl[k], str) else bl[k]) for k in BZG_KEYS if bl.get(k) is not None}
+    out = {k: (str(bl[k])[:60] if isinstance(bl[k], str) else bl[k]) for k in BZG_KEYS if bl.get(k) is not None}
+    try:                                 # wave-blitz-rt: ck is public: an account id / email typed as grad_account never rides it
+        from .blitz_grad import public_text, public_sim, DEFAULT_GA, DEFAULT_GS
+        for k, dflt in (("ga", DEFAULT_GA), ("gs", DEFAULT_GS)):
+            if k in out:
+                out[k] = public_text(out[k], dflt)
+        if "account" in out:
+            out["account"] = public_sim(out["account"])
+    except Exception:  # noqa: BLE001
+        for k in ("ga", "gs", "account"):
+            out.pop(k, None)
+    return out
 
 
 def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None, bl=None,
