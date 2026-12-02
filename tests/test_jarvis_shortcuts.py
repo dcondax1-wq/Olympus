@@ -93,15 +93,20 @@ def main():
             check("b. no status_feed.json: the accounts shortcut says so and keeps the Jarvis version", "not available on this site copy" in t and "jarvis/?ask=How%20are%20my%20accounts" in t, t[:300])
             ctx.close()
             # c. the hint on Jarvis
-            def jarvis(ua, standalone=False, seen=False):
+            def jarvis(ua, standalone=False, seen=False, fresh=False):
                 c = b.new_context(viewport={"width": 390, "height": 844}, user_agent=ua, is_mobile=True, has_touch=True, service_workers="block")
                 c.route(re.compile(r"^https?://(?!127\.0\.0\.1)"), lambda r: r.abort())
                 c.add_init_script("try { localStorage.setItem('jarvis.seen', JSON.stringify('j9')); localStorage.setItem('jarvis.tour.seen', '1'); localStorage.setItem('olympus.tour.done', '1');"
                                   " localStorage.setItem('jarvis.intro', 'off'); localStorage.setItem('jarvis.speak', 'off'); localStorage.setItem('jarvis.alerts.v1', JSON.stringify({ speak: false, brief: false }));"
-                                  + (" localStorage.setItem('jarvis.pinHint', '1');" if seen else "") + " } catch (e) {}"
+                                  + (" localStorage.setItem('jarvis.pinHint', '1');" if seen else "")
+                                  # HOME FIRST (2026-11-22): an installed-app launch goes to Home (gate/) once per launch; Jarvis is then
+                                  # opened from Home's tile in the same session, which is how a Home Screen user reaches this page
+                                  + (" sessionStorage.setItem('olympus.home.v1', '1');" if standalone and not fresh else "") + " } catch (e) {}"
                                   + (" Object.defineProperty(navigator, 'standalone', { get: () => true });" if standalone else ""))
                 pg = c.new_page()
                 pg.goto(base + "jarvis/", wait_until="load")
+                if fresh:
+                    return c, pg
                 pg.wait_for_function("document.documentElement.dataset.ready", timeout=60000)
                 return c, pg
             hint = "(() => { const b = document.getElementById('wnb'); return !!b && !b.hidden && /Add to Home Screen/.test(b.textContent); })()"
@@ -117,6 +122,13 @@ def main():
                 pg.click("#wnbA")
                 pg.wait_for_url(re.compile(r".*/jarvis/shortcuts\.html$"), timeout=10000)
                 check("c. the button opens the Siri shortcuts page", pg.url.endswith("/jarvis/shortcuts.html"), pg.url)
+            c.close()
+            c, pg = jarvis(IPHONE_UA, True, fresh=True)             # a fresh Home Screen launch lands on Home, not on Jarvis
+            try:
+                pg.wait_for_url(re.compile(r".*/gate/$"), timeout=15000)
+            except Exception:                               # noqa: BLE001 - reported
+                pass
+            check("c. a fresh Home Screen launch goes to Home (gate/) first, as HOME FIRST says", pg.url.endswith("/gate/"), pg.url)
             c.close()
             for label, ua, standalone, seen in (("seen before", IPHONE_UA, False, True), ("opened from the Home Screen", IPHONE_UA, True, False), ("a computer", None, False, False)):
                 c, pg = jarvis(ua or "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", standalone, seen)
