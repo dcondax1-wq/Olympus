@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Health</title>
+<meta name="description" content="Data Health: every price file the bots and backtests read (NQ / ES bars, VIX, VXN, GEX, CBOE): last bar, gaps in the last 30 sessions, duplicates, and NQ 5m checked against the 1m bars and the PC's own bars.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="datahealth.css">
+<!-- DATA HEALTH (h5-datahealth 2026-12-02). Reads ONLY data_health.json (tools/data_health.py --page); GET only, sends nothing.
+     Text set with textContent only. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Data <b>Health</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<section class="hero" id="hero" data-s="grey" aria-live="polite">
+  <div class="orb" id="orb" aria-hidden="true">?</div>
+  <div><div class="big" id="say">Loading the data check...</div><div class="meta" id="meta"></div><div class="chips" id="chips"></div></div>
+</section>
+<p class="old" id="old" hidden></p>
+<h2>Cross-checks</h2>
+<ul class="grid" id="cross"></ul>
+<h2>Price files</h2>
+<ul class="grid" id="files"></ul>
+<p class="foot">Green = current and complete. Amber = behind more than 1 session or a session with holes. Red = duplicate / out-of-order / bad bars, or a file the live bot needs is behind. Grey = not there yet. Gaps count the last 30 closed CME sessions (18:00-17:00 ET, early closes and holidays allowed for).</p>
+<p class="foot"><a href="index.html">NQ bots</a> &middot; <a href="pchealth.html">PC Health</a> &middot; <a href="trading_home.html">Trading Home</a></p>
+</main>
+<script src="datahealth.js"></script>
+</body>
+</html>
