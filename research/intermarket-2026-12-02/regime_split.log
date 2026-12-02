@@ -1,0 +1,73 @@
+== LIT | forecast regime
+    2021-25 None: n114 $565/mo PF 1.45 $64/tr | rotation: n365 $-318/mo PF 0.86 $-31/tr | trend: n32 $-42/mo PF 0.97 $-4/tr
+    H1 None: n1 $None/mo PF 0.0 $-366/tr | rotation: n78 $5501/mo PF 4.87 $423/tr | trend: n1 $12986/mo PF None $618/tr
+    H2 rotation: n46 $1866/mo PF 2.55 $199/tr | trend: n1 $-1418/mo PF 0.0 $-338/tr
+== LIT | forecast range tercile
+    2021-25 None: n149 $301/mo PF 1.19 $32/tr | high: n117 $88/mo PF 1.05 $9/tr | low: n119 $585/mo PF 1.28 $60/tr | mid: n126 $-1466/mo PF 0.44 $-137/tr
+    H1 None: n1 $None/mo PF 0.0 $-366/tr | high: n18 $3209/mo PF 3.86 $323/tr | low: n34 $6234/mo PF 5.18 $419/tr | mid: n27 $6949/mo PF 5.39 $503/tr
+    H2 high: n24 $2649/mo PF 3.33 $331/tr | low: n7 $-1718/mo PF 0.0 $-187/tr | mid: n16 $1524/mo PF 2.43 $136/tr
+== LIT | prior-close VIX band
+    2021-25 15-20: n210 $-297/mo PF 0.86 $-29/tr | 20-25: n101 $-267/mo PF 0.86 $-27/tr | 25+: n70 $1149/mo PF 2.4 $132/tr | <15: n129 $-339/mo PF 0.86 $-33/tr | None: n1 $-8921/mo PF 0.0 $-425/tr
+    H1 15-20: n55 $3087/mo PF 2.7 $227/tr | 20-25: n13 $6720/mo PF 11.02 $566/tr | 25+: n6 $6075/mo PF 22.28 $675/tr | <15: n5 $40825/mo PF 40.13 $1944/tr | None: n1 $None/mo PF 0.0 $-366/tr
+    H2 15-20: n37 $1990/mo PF 2.48 $202/tr | 20-25: n1 $91/mo PF None $26/tr | <15: n9 $1822/mo PF 2.08 $145/tr
+== LIT | weekday
+    2021-25 Fri: n95 $-332/mo PF 0.77 $-36/tr | Mon: n91 $-208/mo PF 0.89 $-23/tr | Thu: n91 $-1124/mo PF 0.34 $-128/tr | Tue: n123 $490/mo PF 1.19 $42/tr | Wed: n111 $738/mo PF 1.32 $69/tr
+    H1 Fri: n18 $10163/mo PF 9.26 $672/tr | Mon: n12 $3161/mo PF 6.98 $326/tr | Thu: n13 $2236/mo PF 2.67 $205/tr | Tue: n17 $4990/mo PF 3.23 $363/tr | Wed: n20 $7061/mo PF 4.48 $420/tr
+    H2 Fri: n6 $-57/mo PF 0.93 $-10/tr | Mon: n10 $-370/mo PF 0.81 $-39/tr | Thu: n6 $1209/mo PF 1.99 $211/tr | Tue: n12 $4476/mo PF 4.32 $373/tr | Wed: n13 $3360/mo PF 5.49 $271/tr
+== LIT | OPEX week
+    2021-25 False: n387 $137/mo PF 1.07 $14/tr | True: n124 $-831/mo PF 0.62 $-79/tr
+    H1 False: n57 $4962/mo PF 4.98 $402/tr | True: n23 $7238/mo PF 4.29 $450/tr
+    H2 False: n37 $1645/mo PF 2.39 $178/tr | True: n10 $1877/mo PF 2.49 $223/tr
+== LIT | roll week
+    2021-25 False: n469 $-76/mo PF 0.96 $-8/tr | True: n42 $-175/mo PF 0.9 $-17/tr
+    H1 False: n78 $5994/mo PF 4.81 $428/tr | True: n2 $-284/mo PF 0.0 $-68/tr
+    H2 False: n45 $1513/mo PF 2.2 $167/tr | True: n2 $5551/mo PF None $661/tr
+== LIT | month-end/start
+    2021-25 False: n404 $-132/mo PF 0.94 $-13/tr | True: n107 $76/mo PF 1.05 $9/tr
+    H1 False: n58 $5521/mo PF 4.64 $440/tr | True: n22 $5430/mo PF 5.1 $353/tr
+    H2 False: n36 $1402/mo PF 2.16 $156/tr | True: n11 $2695/mo PF 3.25 $292/tr
+== LIT | holiday week
+    2021-25 False: n423 $-13/mo PF 0.99 $-1/tr | True: n88 $-404/mo PF 0.76 $-43/tr
+    H1 False: n60 $5492/mo PF 4.64 $436/tr | True: n20 $5528/mo PF 5.17 $355/tr
+    H2 False: n43 $1716/mo PF 2.33 $182/tr | True: n4 $1566/mo PF 3.75 $242/tr
+== LIT | REALIZED regime (hindsight)
+    2021-25 None: n1 $None/mo PF 0.0 $-425/tr | rotation: n282 $133/mo PF 1.07 $13/tr | shock: n44 $754/mo PF 1.58 $87/tr | trend: n184 $-638/mo PF 0.75 $-62/tr
+    H1 None: n1 $None/mo PF 0.0 $-366/tr | rotation: n41 $5478/mo PF 5.57 $407/tr | shock: n12 $848/mo PF 1.62 $71/tr | trend: n26 $8041/mo PF 5.59 $619/tr
+    H2 rotation: n31 $3393/mo PF 4.18 $328/tr | shock: n2 $354/mo PF 1.61 $109/tr | trend: n14 $-1007/mo PF 0.41 $-113/tr
+== ATLAS | forecast regime
+    2021-25 None: n292 $-897/mo PF 0.89 $-40/tr | rotation: n870 $-1701/mo PF 0.82 $-71/tr | trend: n65 $-1856/mo PF 0.79 $-78/tr
+    H1 None: n1 $None/mo PF 0.0 $-670/tr | rotation: n117 $7939/mo PF 2.64 $407/tr
+    H2 rotation: n78 $3580/mo PF 1.87 $225/tr | shock: n1 $-11894/mo PF 0.0 $-566/tr | trend: n1 $-864/mo PF 0.0 $-206/tr
+== ATLAS | forecast range tercile
+    2021-25 None: n358 $-1213/mo PF 0.85 $-53/tr | high: n296 $-1013/mo PF 0.89 $-41/tr | low: n282 $-2597/mo PF 0.71 $-113/tr | mid: n291 $-1269/mo PF 0.87 $-51/tr
+    H1 None: n1 $None/mo PF 0.0 $-670/tr | high: n31 $8039/mo PF 2.9 $469/tr | low: n51 $11390/mo PF 3.15 $510/tr | mid: n35 $3612/mo PF 1.77 $201/tr
+    H2 high: n43 $4641/mo PF 2.37 $324/tr | low: n13 $-2308/mo PF 0.6 $-135/tr | mid: n24 $3235/mo PF 1.74 $193/tr
+== ATLAS | prior-close VIX band
+    2021-25 15-20: n489 $-147/mo PF 0.98 $-6/tr | 20-25: n243 $-2149/mo PF 0.77 $-90/tr | 25+: n160 $-407/mo PF 0.94 $-20/tr | <15: n333 $-3903/mo PF 0.64 $-149/tr | None: n2 $-4259/mo PF 0.0 $-101/tr
+    H1 15-20: n87 $10886/mo PF 3.13 $506/tr | 20-25: n16 $1137/mo PF 1.28 $78/tr | 25+: n10 $4974/mo PF 2.62 $332/tr | <15: n4 $-4163/mo PF 0.45 $-248/tr | None: n1 $None/mo PF 0.0 $-670/tr
+    H2 15-20: n57 $4215/mo PF 2.23 $278/tr | 20-25: n8 $8106/mo PF 2.12 $290/tr | 25+: n4 $6496/mo PF 3.39 $696/tr | <15: n11 $-5838/mo PF 0.12 $-379/tr
+== ATLAS | weekday
+    2021-25 Fri: n277 $-3679/mo PF 0.66 $-135/tr | Mon: n139 $-1021/mo PF 0.78 $-76/tr | Thu: n274 $-2409/mo PF 0.76 $-91/tr | Tue: n278 $-2009/mo PF 0.81 $-76/tr | Wed: n259 $1540/mo PF 1.16 $62/tr
+    H1 Fri: n29 $9319/mo PF 2.65 $383/tr | Mon: n13 $10083/mo PF 7.19 $960/tr | Thu: n23 $10540/mo PF 3.05 $546/tr | Tue: n25 $481/mo PF 1.09 $24/tr | Wed: n28 $8603/mo PF 2.2 $366/tr
+    H2 Fri: n18 $7122/mo PF 3.09 $415/tr | Mon: n8 $-2275/mo PF 0.19 $-298/tr | Thu: n12 $751/mo PF 1.26 $66/tr | Tue: n23 $12012/mo PF 3.23 $522/tr | Wed: n19 $-1042/mo PF 0.82 $-57/tr
+== ATLAS | OPEX week
+    2021-25 False: n924 $-1783/mo PF 0.8 $-77/tr | True: n303 $-584/mo PF 0.94 $-23/tr
+    H1 False: n84 $7070/mo PF 2.51 $389/tr | True: n34 $10015/mo PF 2.78 $421/tr
+    H2 False: n64 $2225/mo PF 1.5 $139/tr | True: n16 $6624/mo PF 3.72 $493/tr
+== ATLAS | roll week
+    2021-25 False: n1130 $-1248/mo PF 0.86 $-53/tr | True: n97 $-4575/mo PF 0.54 $-191/tr
+    H1 False: n112 $7336/mo PF 2.43 $365/tr | True: n6 $12790/mo PF 6.91 $1015/tr
+    H2 False: n76 $3316/mo PF 1.82 $216/tr | True: n4 $1515/mo PF 1.44 $90/tr
+== ATLAS | month-end/start
+    2021-25 False: n969 $-1396/mo PF 0.85 $-57/tr | True: n258 $-1883/mo PF 0.78 $-88/tr
+    H1 False: n94 $7974/mo PF 2.53 $392/tr | True: n24 $7091/mo PF 2.83 $422/tr
+    H2 False: n64 $2991/mo PF 1.67 $187/tr | True: n16 $4049/mo PF 2.6 $301/tr
+== ATLAS | holiday week
+    2021-25 False: n1000 $-1017/mo PF 0.89 $-43/tr | True: n227 $-3740/mo PF 0.61 $-154/tr
+    H1 False: n97 $8199/mo PF 2.59 $402/tr | True: n21 $6161/mo PF 2.57 $377/tr
+    H2 False: n75 $3397/mo PF 1.78 $207/tr | True: n5 $2030/mo PF 2.52 $251/tr
+== ATLAS | REALIZED regime (hindsight)
+    2021-25 None: n2 $None/mo PF 0.0 $-101/tr | nan: n19 $-3417/mo PF 0.61 $-128/tr | rotation: n707 $-3208/mo PF 0.66 $-127/tr | shock: n94 $1179/mo PF 1.17 $63/tr | trend: n405 $479/mo PF 1.05 $21/tr
+    H1 None: n1 $None/mo PF 0.0 $-670/tr | rotation: n67 $8197/mo PF 2.6 $373/tr | shock: n12 $4365/mo PF 2.08 $364/tr | trend: n38 $9144/mo PF 2.97 $481/tr
+    H2 rotation: n54 $2749/mo PF 1.59 $153/tr | shock: n6 $7889/mo PF 5.57 $814/tr | trend: n20 $2326/mo PF 1.64 $183/tr
+SCREEN []

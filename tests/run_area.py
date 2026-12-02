@@ -647,3 +647,4 @@ AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git gre
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
 if __name__ == "__main__":
     sys.exit(main())
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)

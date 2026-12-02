@@ -1,0 +1,1645 @@
+{
+ "LIT": {
+  "forecast regime": {
+   "2021-25": {
+    "None": {
+     "n": 114,
+     "net": 7259,
+     "pf": 1.45,
+     "per_trade": 64,
+     "per_month": 565,
+     "tpw": 2.11,
+     "max_dd": -3749
+    },
+    "rotation": {
+     "n": 365,
+     "net": -11482,
+     "pf": 0.86,
+     "per_trade": -31,
+     "per_month": -318,
+     "tpw": 2.41,
+     "max_dd": -21756
+    },
+    "trend": {
+     "n": 32,
+     "net": -114,
+     "pf": 0.97,
+     "per_trade": -4,
+     "per_month": -42,
+     "tpw": 2.81,
+     "max_dd": -1788
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -366,
+     "pf": 0.0,
+     "per_trade": -366,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -366
+    },
+    "rotation": {
+     "n": 78,
+     "net": 33006,
+     "pf": 4.87,
+     "per_trade": 423,
+     "per_month": 5501,
+     "tpw": 3.1,
+     "max_dd": -2247
+    },
+    "trend": {
+     "n": 1,
+     "net": 618,
+     "pf": null,
+     "per_trade": 618,
+     "per_month": 12986,
+     "tpw": 5.0,
+     "max_dd": 0
+    }
+   },
+   "H2": {
+    "rotation": {
+     "n": 46,
+     "net": 9152,
+     "pf": 2.55,
+     "per_trade": 199,
+     "per_month": 1866,
+     "tpw": 2.23,
+     "max_dd": -1466
+    },
+    "trend": {
+     "n": 1,
+     "net": -338,
+     "pf": 0.0,
+     "per_trade": -338,
+     "per_month": -1418,
+     "tpw": 1.0,
+     "max_dd": -338
+    }
+   }
+  },
+  "forecast range tercile": {
+   "2021-25": {
+    "None": {
+     "n": 149,
+     "net": 4730,
+     "pf": 1.19,
+     "per_trade": 32,
+     "per_month": 301,
+     "tpw": 2.26,
+     "max_dd": -6185
+    },
+    "high": {
+     "n": 117,
+     "net": 1047,
+     "pf": 1.05,
+     "per_trade": 9,
+     "per_month": 88,
+     "tpw": 2.35,
+     "max_dd": -5145
+    },
+    "low": {
+     "n": 119,
+     "net": 7193,
+     "pf": 1.28,
+     "per_trade": 60,
+     "per_month": 585,
+     "tpw": 2.31,
+     "max_dd": -8201
+    },
+    "mid": {
+     "n": 126,
+     "net": -17308,
+     "pf": 0.44,
+     "per_trade": -137,
+     "per_month": -1466,
+     "tpw": 2.54,
+     "max_dd": -18905
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -366,
+     "pf": 0.0,
+     "per_trade": -366,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -366
+    },
+    "high": {
+     "n": 18,
+     "net": 5807,
+     "pf": 3.86,
+     "per_trade": 323,
+     "per_month": 3209,
+     "tpw": 2.37,
+     "max_dd": -1967
+    },
+    "low": {
+     "n": 34,
+     "net": 14249,
+     "pf": 5.18,
+     "per_trade": 419,
+     "per_month": 6234,
+     "tpw": 3.54,
+     "max_dd": -1749
+    },
+    "mid": {
+     "n": 27,
+     "net": 13568,
+     "pf": 5.39,
+     "per_trade": 503,
+     "per_month": 6949,
+     "tpw": 3.29,
+     "max_dd": -1826
+    }
+   },
+   "H2": {
+    "high": {
+     "n": 24,
+     "net": 7946,
+     "pf": 3.33,
+     "per_trade": 331,
+     "per_month": 2649,
+     "tpw": 1.9,
+     "max_dd": -1307
+    },
+    "low": {
+     "n": 7,
+     "net": -1309,
+     "pf": 0.0,
+     "per_trade": -187,
+     "per_month": -1718,
+     "tpw": 2.19,
+     "max_dd": -1309
+    },
+    "mid": {
+     "n": 16,
+     "net": 2178,
+     "pf": 2.43,
+     "per_trade": 136,
+     "per_month": 1524,
+     "tpw": 2.67,
+     "max_dd": -698
+    }
+   }
+  },
+  "prior-close VIX band": {
+   "2021-25": {
+    "15-20": {
+     "n": 210,
+     "net": -6146,
+     "pf": 0.86,
+     "per_trade": -29,
+     "per_month": -297,
+     "tpw": 2.41,
+     "max_dd": -13373
+    },
+    "20-25": {
+     "n": 101,
+     "net": -2704,
+     "pf": 0.86,
+     "per_trade": -27,
+     "per_month": -267,
+     "tpw": 2.37,
+     "max_dd": -7253
+    },
+    "25+": {
+     "n": 70,
+     "net": 9250,
+     "pf": 2.4,
+     "per_trade": 132,
+     "per_month": 1149,
+     "tpw": 2.07,
+     "max_dd": -1456
+    },
+    "<15": {
+     "n": 129,
+     "net": -4313,
+     "pf": 0.86,
+     "per_trade": -33,
+     "per_month": -339,
+     "tpw": 2.42,
+     "max_dd": -9157
+    },
+    "None": {
+     "n": 1,
+     "net": -425,
+     "pf": 0.0,
+     "per_trade": -425,
+     "per_month": -8921,
+     "tpw": 5.0,
+     "max_dd": -425
+    }
+   },
+   "H1": {
+    "15-20": {
+     "n": 55,
+     "net": 12494,
+     "pf": 2.7,
+     "per_trade": 227,
+     "per_month": 3087,
+     "tpw": 3.24,
+     "max_dd": -1903
+    },
+    "20-25": {
+     "n": 13,
+     "net": 7360,
+     "pf": 11.02,
+     "per_trade": 566,
+     "per_month": 6720,
+     "tpw": 2.83,
+     "max_dd": -721
+    },
+    "25+": {
+     "n": 6,
+     "net": 4050,
+     "pf": 22.28,
+     "per_trade": 675,
+     "per_month": 6075,
+     "tpw": 2.14,
+     "max_dd": -134
+    },
+    "<15": {
+     "n": 5,
+     "net": 9720,
+     "pf": 40.13,
+     "per_trade": 1944,
+     "per_month": 40825,
+     "tpw": 5.0,
+     "max_dd": -218
+    },
+    "None": {
+     "n": 1,
+     "net": -366,
+     "pf": 0.0,
+     "per_trade": -366,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -366
+    }
+   },
+   "H2": {
+    "15-20": {
+     "n": 37,
+     "net": 7487,
+     "pf": 2.48,
+     "per_trade": 202,
+     "per_month": 1990,
+     "tpw": 2.34,
+     "max_dd": -1109
+    },
+    "20-25": {
+     "n": 1,
+     "net": 26,
+     "pf": null,
+     "per_trade": 26,
+     "per_month": 91,
+     "tpw": 0.83,
+     "max_dd": 0
+    },
+    "<15": {
+     "n": 9,
+     "net": 1301,
+     "pf": 2.08,
+     "per_trade": 145,
+     "per_month": 1822,
+     "tpw": 3.0,
+     "max_dd": -674
+    }
+   }
+  },
+  "weekday": {
+   "2021-25": {
+    "Fri": {
+     "n": 95,
+     "net": -3379,
+     "pf": 0.77,
+     "per_trade": -36,
+     "per_month": -332,
+     "tpw": 2.22,
+     "max_dd": -6640
+    },
+    "Mon": {
+     "n": 91,
+     "net": -2135,
+     "pf": 0.89,
+     "per_trade": -23,
+     "per_month": -208,
+     "tpw": 2.11,
+     "max_dd": -10660
+    },
+    "Thu": {
+     "n": 91,
+     "net": -11610,
+     "pf": 0.34,
+     "per_trade": -128,
+     "per_month": -1124,
+     "tpw": 2.1,
+     "max_dd": -11888
+    },
+    "Tue": {
+     "n": 123,
+     "net": 5131,
+     "pf": 1.19,
+     "per_trade": 42,
+     "per_month": 490,
+     "tpw": 2.8,
+     "max_dd": -6691
+    },
+    "Wed": {
+     "n": 111,
+     "net": 7657,
+     "pf": 1.32,
+     "per_trade": 69,
+     "per_month": 738,
+     "tpw": 2.55,
+     "max_dd": -6868
+    }
+   },
+   "H1": {
+    "Fri": {
+     "n": 18,
+     "net": 12099,
+     "pf": 9.26,
+     "per_trade": 672,
+     "per_month": 10163,
+     "tpw": 3.6,
+     "max_dd": -496
+    },
+    "Mon": {
+     "n": 12,
+     "net": 3914,
+     "pf": 6.98,
+     "per_trade": 326,
+     "per_month": 3161,
+     "tpw": 2.31,
+     "max_dd": -356
+    },
+    "Thu": {
+     "n": 13,
+     "net": 2662,
+     "pf": 2.67,
+     "per_trade": 205,
+     "per_month": 2236,
+     "tpw": 2.6,
+     "max_dd": -1336
+    },
+    "Tue": {
+     "n": 17,
+     "net": 6179,
+     "pf": 3.23,
+     "per_trade": 363,
+     "per_month": 4990,
+     "tpw": 3.27,
+     "max_dd": -2117
+    },
+    "Wed": {
+     "n": 20,
+     "net": 8406,
+     "pf": 4.48,
+     "per_trade": 420,
+     "per_month": 7061,
+     "tpw": 4.0,
+     "max_dd": -1540
+    }
+   },
+   "H2": {
+    "Fri": {
+     "n": 6,
+     "net": -60,
+     "pf": 0.93,
+     "per_trade": -10,
+     "per_month": -57,
+     "tpw": 1.36,
+     "max_dd": -829
+    },
+    "Mon": {
+     "n": 10,
+     "net": -387,
+     "pf": 0.81,
+     "per_trade": -39,
+     "per_month": -370,
+     "tpw": 2.27,
+     "max_dd": -1483
+    },
+    "Thu": {
+     "n": 6,
+     "net": 1266,
+     "pf": 1.99,
+     "per_trade": 211,
+     "per_month": 1209,
+     "tpw": 1.36,
+     "max_dd": -850
+    },
+    "Tue": {
+     "n": 12,
+     "net": 4476,
+     "pf": 4.32,
+     "per_trade": 373,
+     "per_month": 4476,
+     "tpw": 2.86,
+     "max_dd": -644
+    },
+    "Wed": {
+     "n": 13,
+     "net": 3520,
+     "pf": 5.49,
+     "per_trade": 271,
+     "per_month": 3360,
+     "tpw": 2.95,
+     "max_dd": -397
+    }
+   }
+  },
+  "OPEX week": {
+   "2021-25": {
+    "False": {
+     "n": 387,
+     "net": 5472,
+     "pf": 1.07,
+     "per_trade": 14,
+     "per_month": 137,
+     "tpw": 2.31,
+     "max_dd": -17258
+    },
+    "True": {
+     "n": 124,
+     "net": -9809,
+     "pf": 0.62,
+     "per_trade": -79,
+     "per_month": -831,
+     "tpw": 2.5,
+     "max_dd": -11982
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 57,
+     "net": 22918,
+     "pf": 4.98,
+     "per_trade": 402,
+     "per_month": 4962,
+     "tpw": 2.94,
+     "max_dd": -1758
+    },
+    "True": {
+     "n": 23,
+     "net": 10340,
+     "pf": 4.29,
+     "per_trade": 450,
+     "per_month": 7238,
+     "tpw": 3.83,
+     "max_dd": -2016
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 37,
+     "net": 6580,
+     "pf": 2.39,
+     "per_trade": 178,
+     "per_month": 1645,
+     "tpw": 2.2,
+     "max_dd": -1315
+    },
+    "True": {
+     "n": 10,
+     "net": 2234,
+     "pf": 2.49,
+     "per_trade": 223,
+     "per_month": 1877,
+     "tpw": 2.0,
+     "max_dd": -1372
+    }
+   }
+  },
+  "roll week": {
+   "2021-25": {
+    "False": {
+     "n": 469,
+     "net": -3631,
+     "pf": 0.96,
+     "per_trade": -8,
+     "per_month": -76,
+     "tpw": 2.35,
+     "max_dd": -20048
+    },
+    "True": {
+     "n": 42,
+     "net": -707,
+     "pf": 0.9,
+     "per_trade": -17,
+     "per_month": -175,
+     "tpw": 2.47,
+     "max_dd": -4060
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 78,
+     "net": 33394,
+     "pf": 4.81,
+     "per_trade": 428,
+     "per_month": 5994,
+     "tpw": 3.33,
+     "max_dd": -2112
+    },
+    "True": {
+     "n": 2,
+     "net": -135,
+     "pf": 0.0,
+     "per_trade": -68,
+     "per_month": -284,
+     "tpw": 1.0,
+     "max_dd": -135
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 45,
+     "net": 7493,
+     "pf": 2.2,
+     "per_trade": 167,
+     "per_month": 1513,
+     "tpw": 2.16,
+     "max_dd": -1839
+    },
+    "True": {
+     "n": 2,
+     "net": 1322,
+     "pf": null,
+     "per_trade": 661,
+     "per_month": 5551,
+     "tpw": 2.0,
+     "max_dd": 0
+    }
+   }
+  },
+  "month-end/start": {
+   "2021-25": {
+    "False": {
+     "n": 404,
+     "net": -5250,
+     "pf": 0.94,
+     "per_trade": -13,
+     "per_month": -132,
+     "tpw": 2.42,
+     "max_dd": -20212
+    },
+    "True": {
+     "n": 107,
+     "net": 913,
+     "pf": 1.05,
+     "per_trade": 9,
+     "per_month": 76,
+     "tpw": 2.12,
+     "max_dd": -7379
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 58,
+     "net": 25501,
+     "pf": 4.64,
+     "per_trade": 440,
+     "per_month": 5521,
+     "tpw": 2.99,
+     "max_dd": -2334
+    },
+    "True": {
+     "n": 22,
+     "net": 7757,
+     "pf": 5.1,
+     "per_trade": 353,
+     "per_month": 5430,
+     "tpw": 3.67,
+     "max_dd": -908
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 36,
+     "net": 5606,
+     "pf": 2.16,
+     "per_trade": 156,
+     "per_month": 1402,
+     "tpw": 2.14,
+     "max_dd": -1255
+    },
+    "True": {
+     "n": 11,
+     "net": 3209,
+     "pf": 3.25,
+     "per_trade": 292,
+     "per_month": 2695,
+     "tpw": 2.2,
+     "max_dd": -1154
+    }
+   }
+  },
+  "holiday week": {
+   "2021-25": {
+    "False": {
+     "n": 423,
+     "net": -565,
+     "pf": 0.99,
+     "per_trade": -1,
+     "per_month": -13,
+     "tpw": 2.38,
+     "max_dd": -20942
+    },
+    "True": {
+     "n": 88,
+     "net": -3773,
+     "pf": 0.76,
+     "per_trade": -43,
+     "per_month": -404,
+     "tpw": 2.24,
+     "max_dd": -7929
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 60,
+     "net": 26151,
+     "pf": 4.64,
+     "per_trade": 436,
+     "per_month": 5492,
+     "tpw": 3.0,
+     "max_dd": -2138
+    },
+    "True": {
+     "n": 20,
+     "net": 7107,
+     "pf": 5.17,
+     "per_trade": 355,
+     "per_month": 5528,
+     "tpw": 3.7,
+     "max_dd": -545
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 43,
+     "net": 7845,
+     "pf": 2.33,
+     "per_trade": 182,
+     "per_month": 1716,
+     "tpw": 2.24,
+     "max_dd": -1839
+    },
+    "True": {
+     "n": 4,
+     "net": 970,
+     "pf": 3.75,
+     "per_trade": 242,
+     "per_month": 1566,
+     "tpw": 1.54,
+     "max_dd": -352
+    }
+   }
+  },
+  "REALIZED regime (hindsight)": {
+   "2021-25": {
+    "None": {
+     "n": 1,
+     "net": -425,
+     "pf": 0.0,
+     "per_trade": -425,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -425
+    },
+    "rotation": {
+     "n": 282,
+     "net": 3712,
+     "pf": 1.07,
+     "per_trade": 13,
+     "per_month": 133,
+     "tpw": 2.4,
+     "max_dd": -7148
+    },
+    "shock": {
+     "n": 44,
+     "net": 3807,
+     "pf": 1.58,
+     "per_trade": 87,
+     "per_month": 754,
+     "tpw": 2.08,
+     "max_dd": -2364
+    },
+    "trend": {
+     "n": 184,
+     "net": -11432,
+     "pf": 0.75,
+     "per_trade": -62,
+     "per_month": -638,
+     "tpw": 2.45,
+     "max_dd": -20857
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -366,
+     "pf": 0.0,
+     "per_trade": -366,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -366
+    },
+    "rotation": {
+     "n": 41,
+     "net": 16694,
+     "pf": 5.57,
+     "per_trade": 407,
+     "per_month": 5478,
+     "tpw": 3.2,
+     "max_dd": -1578
+    },
+    "shock": {
+     "n": 12,
+     "net": 848,
+     "pf": 1.62,
+     "per_trade": 71,
+     "per_month": 848,
+     "tpw": 2.86,
+     "max_dd": -750
+    },
+    "trend": {
+     "n": 26,
+     "net": 16083,
+     "pf": 5.59,
+     "per_trade": 619,
+     "per_month": 8041,
+     "tpw": 3.1,
+     "max_dd": -2143
+    }
+   },
+   "H2": {
+    "rotation": {
+     "n": 31,
+     "net": 10179,
+     "pf": 4.18,
+     "per_trade": 328,
+     "per_month": 3393,
+     "tpw": 2.46,
+     "max_dd": -701
+    },
+    "shock": {
+     "n": 2,
+     "net": 219,
+     "pf": 1.61,
+     "per_trade": 109,
+     "per_month": 354,
+     "tpw": 0.77,
+     "max_dd": -360
+    },
+    "trend": {
+     "n": 14,
+     "net": -1583,
+     "pf": 0.41,
+     "per_trade": -113,
+     "per_month": -1007,
+     "tpw": 2.12,
+     "max_dd": -1583
+    }
+   }
+  }
+ },
+ "ATLAS": {
+  "forecast regime": {
+   "2021-25": {
+    "None": {
+     "n": 292,
+     "net": -11535,
+     "pf": 0.89,
+     "per_trade": -40,
+     "per_month": -897,
+     "tpw": 5.41,
+     "max_dd": -26950
+    },
+    "rotation": {
+     "n": 870,
+     "net": -61381,
+     "pf": 0.82,
+     "per_trade": -71,
+     "per_month": -1701,
+     "tpw": 5.74,
+     "max_dd": -76655
+    },
+    "trend": {
+     "n": 65,
+     "net": -5038,
+     "pf": 0.79,
+     "per_trade": -78,
+     "per_month": -1856,
+     "tpw": 5.7,
+     "max_dd": -11108
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -670,
+     "pf": 0.0,
+     "per_trade": -670,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -670
+    },
+    "rotation": {
+     "n": 117,
+     "net": 47634,
+     "pf": 2.64,
+     "per_trade": 407,
+     "per_month": 7939,
+     "tpw": 4.64,
+     "max_dd": -5419
+    }
+   },
+   "H2": {
+    "rotation": {
+     "n": 78,
+     "net": 17557,
+     "pf": 1.87,
+     "per_trade": 225,
+     "per_month": 3580,
+     "tpw": 3.79,
+     "max_dd": -3230
+    },
+    "shock": {
+     "n": 1,
+     "net": -566,
+     "pf": 0.0,
+     "per_trade": -566,
+     "per_month": -11894,
+     "tpw": 5.0,
+     "max_dd": -566
+    },
+    "trend": {
+     "n": 1,
+     "net": -206,
+     "pf": 0.0,
+     "per_trade": -206,
+     "per_month": -864,
+     "tpw": 1.0,
+     "max_dd": -206
+    }
+   }
+  },
+  "forecast range tercile": {
+   "2021-25": {
+    "None": {
+     "n": 358,
+     "net": -19057,
+     "pf": 0.85,
+     "per_trade": -53,
+     "per_month": -1213,
+     "tpw": 5.42,
+     "max_dd": -27891
+    },
+    "high": {
+     "n": 296,
+     "net": -12010,
+     "pf": 0.89,
+     "per_trade": -41,
+     "per_month": -1013,
+     "tpw": 5.94,
+     "max_dd": -22706
+    },
+    "low": {
+     "n": 282,
+     "net": -31903,
+     "pf": 0.71,
+     "per_trade": -113,
+     "per_month": -2597,
+     "tpw": 5.47,
+     "max_dd": -41420
+    },
+    "mid": {
+     "n": 291,
+     "net": -14983,
+     "pf": 0.87,
+     "per_trade": -51,
+     "per_month": -1269,
+     "tpw": 5.87,
+     "max_dd": -22536
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -670,
+     "pf": 0.0,
+     "per_trade": -670,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -670
+    },
+    "high": {
+     "n": 31,
+     "net": 14547,
+     "pf": 2.9,
+     "per_trade": 469,
+     "per_month": 8039,
+     "tpw": 4.08,
+     "max_dd": -2979
+    },
+    "low": {
+     "n": 51,
+     "net": 26034,
+     "pf": 3.15,
+     "per_trade": 510,
+     "per_month": 11390,
+     "tpw": 5.31,
+     "max_dd": -2372
+    },
+    "mid": {
+     "n": 35,
+     "net": 7052,
+     "pf": 1.77,
+     "per_trade": 201,
+     "per_month": 3612,
+     "tpw": 4.27,
+     "max_dd": -4515
+    }
+   },
+   "H2": {
+    "high": {
+     "n": 43,
+     "net": 13922,
+     "pf": 2.37,
+     "per_trade": 324,
+     "per_month": 4641,
+     "tpw": 3.41,
+     "max_dd": -2244
+    },
+    "low": {
+     "n": 13,
+     "net": -1758,
+     "pf": 0.6,
+     "per_trade": -135,
+     "per_month": -2308,
+     "tpw": 4.06,
+     "max_dd": -3361
+    },
+    "mid": {
+     "n": 24,
+     "net": 4621,
+     "pf": 1.74,
+     "per_trade": 193,
+     "per_month": 3235,
+     "tpw": 4.0,
+     "max_dd": -2358
+    }
+   }
+  },
+  "prior-close VIX band": {
+   "2021-25": {
+    "15-20": {
+     "n": 489,
+     "net": -3052,
+     "pf": 0.98,
+     "per_trade": -6,
+     "per_month": -147,
+     "tpw": 5.62,
+     "max_dd": -21595
+    },
+    "20-25": {
+     "n": 243,
+     "net": -21799,
+     "pf": 0.77,
+     "per_trade": -90,
+     "per_month": -2149,
+     "tpw": 5.7,
+     "max_dd": -30576
+    },
+    "25+": {
+     "n": 160,
+     "net": -3279,
+     "pf": 0.94,
+     "per_trade": -20,
+     "per_month": -407,
+     "tpw": 4.73,
+     "max_dd": -12938
+    },
+    "<15": {
+     "n": 333,
+     "net": -49620,
+     "pf": 0.64,
+     "per_trade": -149,
+     "per_month": -3903,
+     "tpw": 6.24,
+     "max_dd": -58718
+    },
+    "None": {
+     "n": 2,
+     "net": -203,
+     "pf": 0.0,
+     "per_trade": -101,
+     "per_month": -4259,
+     "tpw": 10.0,
+     "max_dd": -203
+    }
+   },
+   "H1": {
+    "15-20": {
+     "n": 87,
+     "net": 44063,
+     "pf": 3.13,
+     "per_trade": 506,
+     "per_month": 10886,
+     "tpw": 5.12,
+     "max_dd": -4058
+    },
+    "20-25": {
+     "n": 16,
+     "net": 1245,
+     "pf": 1.28,
+     "per_trade": 78,
+     "per_month": 1137,
+     "tpw": 3.48,
+     "max_dd": -2472
+    },
+    "25+": {
+     "n": 10,
+     "net": 3316,
+     "pf": 2.62,
+     "per_trade": 332,
+     "per_month": 4974,
+     "tpw": 3.57,
+     "max_dd": -1425
+    },
+    "<15": {
+     "n": 4,
+     "net": -991,
+     "pf": 0.45,
+     "per_trade": -248,
+     "per_month": -4163,
+     "tpw": 4.0,
+     "max_dd": -1361
+    },
+    "None": {
+     "n": 1,
+     "net": -670,
+     "pf": 0.0,
+     "per_trade": -670,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -670
+    }
+   },
+   "H2": {
+    "15-20": {
+     "n": 57,
+     "net": 15855,
+     "pf": 2.23,
+     "per_trade": 278,
+     "per_month": 4215,
+     "tpw": 3.61,
+     "max_dd": -2344
+    },
+    "20-25": {
+     "n": 8,
+     "net": 2316,
+     "pf": 2.12,
+     "per_trade": 290,
+     "per_month": 8106,
+     "tpw": 6.67,
+     "max_dd": -933
+    },
+    "25+": {
+     "n": 4,
+     "net": 2784,
+     "pf": 3.39,
+     "per_trade": 696,
+     "per_month": 6496,
+     "tpw": 2.22,
+     "max_dd": -598
+    },
+    "<15": {
+     "n": 11,
+     "net": -4170,
+     "pf": 0.12,
+     "per_trade": -379,
+     "per_month": -5838,
+     "tpw": 3.67,
+     "max_dd": -4170
+    }
+   }
+  },
+  "weekday": {
+   "2021-25": {
+    "Fri": {
+     "n": 277,
+     "net": -37488,
+     "pf": 0.66,
+     "per_trade": -135,
+     "per_month": -3679,
+     "tpw": 6.47,
+     "max_dd": -39822
+    },
+    "Mon": {
+     "n": 139,
+     "net": -10505,
+     "pf": 0.78,
+     "per_trade": -76,
+     "per_month": -1021,
+     "tpw": 3.22,
+     "max_dd": -19758
+    },
+    "Thu": {
+     "n": 274,
+     "net": -24897,
+     "pf": 0.76,
+     "per_trade": -91,
+     "per_month": -2409,
+     "tpw": 6.31,
+     "max_dd": -25666
+    },
+    "Tue": {
+     "n": 278,
+     "net": -21047,
+     "pf": 0.81,
+     "per_trade": -76,
+     "per_month": -2009,
+     "tpw": 6.32,
+     "max_dd": -29782
+    },
+    "Wed": {
+     "n": 259,
+     "net": 15984,
+     "pf": 1.16,
+     "per_trade": 62,
+     "per_month": 1540,
+     "tpw": 5.94,
+     "max_dd": -8774
+    }
+   },
+   "H1": {
+    "Fri": {
+     "n": 29,
+     "net": 11094,
+     "pf": 2.65,
+     "per_trade": 383,
+     "per_month": 9319,
+     "tpw": 5.8,
+     "max_dd": -2547
+    },
+    "Mon": {
+     "n": 13,
+     "net": 12484,
+     "pf": 7.19,
+     "per_trade": 960,
+     "per_month": 10083,
+     "tpw": 2.5,
+     "max_dd": -548
+    },
+    "Thu": {
+     "n": 23,
+     "net": 12548,
+     "pf": 3.05,
+     "per_trade": 546,
+     "per_month": 10540,
+     "tpw": 4.6,
+     "max_dd": -2716
+    },
+    "Tue": {
+     "n": 25,
+     "net": 596,
+     "pf": 1.09,
+     "per_trade": 24,
+     "per_month": 481,
+     "tpw": 4.81,
+     "max_dd": -3173
+    },
+    "Wed": {
+     "n": 28,
+     "net": 10242,
+     "pf": 2.2,
+     "per_trade": 366,
+     "per_month": 8603,
+     "tpw": 5.6,
+     "max_dd": -2478
+    }
+   },
+   "H2": {
+    "Fri": {
+     "n": 18,
+     "net": 7461,
+     "pf": 3.09,
+     "per_trade": 415,
+     "per_month": 7122,
+     "tpw": 4.09,
+     "max_dd": -1678
+    },
+    "Mon": {
+     "n": 8,
+     "net": -2384,
+     "pf": 0.19,
+     "per_trade": -298,
+     "per_month": -2275,
+     "tpw": 1.82,
+     "max_dd": -2735
+    },
+    "Thu": {
+     "n": 12,
+     "net": 787,
+     "pf": 1.26,
+     "per_trade": 66,
+     "per_month": 751,
+     "tpw": 2.73,
+     "max_dd": -1494
+    },
+    "Tue": {
+     "n": 23,
+     "net": 12012,
+     "pf": 3.23,
+     "per_trade": 522,
+     "per_month": 12012,
+     "tpw": 5.48,
+     "max_dd": -1804
+    },
+    "Wed": {
+     "n": 19,
+     "net": -1092,
+     "pf": 0.82,
+     "per_trade": -57,
+     "per_month": -1042,
+     "tpw": 4.32,
+     "max_dd": -2976
+    }
+   }
+  },
+  "OPEX week": {
+   "2021-25": {
+    "False": {
+     "n": 924,
+     "net": -71062,
+     "pf": 0.8,
+     "per_trade": -77,
+     "per_month": -1783,
+     "tpw": 5.52,
+     "max_dd": -79618
+    },
+    "True": {
+     "n": 303,
+     "net": -6891,
+     "pf": 0.94,
+     "per_trade": -23,
+     "per_month": -584,
+     "tpw": 6.11,
+     "max_dd": -29186
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 84,
+     "net": 32656,
+     "pf": 2.51,
+     "per_trade": 389,
+     "per_month": 7070,
+     "tpw": 4.33,
+     "max_dd": -3588
+    },
+    "True": {
+     "n": 34,
+     "net": 14307,
+     "pf": 2.78,
+     "per_trade": 421,
+     "per_month": 10015,
+     "tpw": 5.67,
+     "max_dd": -3011
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 64,
+     "net": 8900,
+     "pf": 1.5,
+     "per_trade": 139,
+     "per_month": 2225,
+     "tpw": 3.81,
+     "max_dd": -5302
+    },
+    "True": {
+     "n": 16,
+     "net": 7885,
+     "pf": 3.72,
+     "per_trade": 493,
+     "per_month": 6624,
+     "tpw": 3.2,
+     "max_dd": -1436
+    }
+   }
+  },
+  "roll week": {
+   "2021-25": {
+    "False": {
+     "n": 1130,
+     "net": -59434,
+     "pf": 0.86,
+     "per_trade": -53,
+     "per_month": -1248,
+     "tpw": 5.65,
+     "max_dd": -72303
+    },
+    "True": {
+     "n": 97,
+     "net": -18519,
+     "pf": 0.54,
+     "per_trade": -191,
+     "per_month": -4575,
+     "tpw": 5.71,
+     "max_dd": -20102
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 112,
+     "net": 40873,
+     "pf": 2.43,
+     "per_trade": 365,
+     "per_month": 7336,
+     "tpw": 4.79,
+     "max_dd": -5419
+    },
+    "True": {
+     "n": 6,
+     "net": 6090,
+     "pf": 6.91,
+     "per_trade": 1015,
+     "per_month": 12790,
+     "tpw": 3.0,
+     "max_dd": -492
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 76,
+     "net": 16424,
+     "pf": 1.82,
+     "per_trade": 216,
+     "per_month": 3316,
+     "tpw": 3.65,
+     "max_dd": -2810
+    },
+    "True": {
+     "n": 4,
+     "net": 361,
+     "pf": 1.44,
+     "per_trade": 90,
+     "per_month": 1515,
+     "tpw": 4.0,
+     "max_dd": -825
+    }
+   }
+  },
+  "month-end/start": {
+   "2021-25": {
+    "False": {
+     "n": 969,
+     "net": -55355,
+     "pf": 0.85,
+     "per_trade": -57,
+     "per_month": -1396,
+     "tpw": 5.82,
+     "max_dd": -68049
+    },
+    "True": {
+     "n": 258,
+     "net": -22598,
+     "pf": 0.78,
+     "per_trade": -88,
+     "per_month": -1883,
+     "tpw": 5.12,
+     "max_dd": -29177
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 94,
+     "net": 36834,
+     "pf": 2.53,
+     "per_trade": 392,
+     "per_month": 7974,
+     "tpw": 4.85,
+     "max_dd": -4214
+    },
+    "True": {
+     "n": 24,
+     "net": 10130,
+     "pf": 2.83,
+     "per_trade": 422,
+     "per_month": 7091,
+     "tpw": 4.0,
+     "max_dd": -2226
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 64,
+     "net": 11965,
+     "pf": 1.67,
+     "per_trade": 187,
+     "per_month": 2991,
+     "tpw": 3.81,
+     "max_dd": -2936
+    },
+    "True": {
+     "n": 16,
+     "net": 4820,
+     "pf": 2.6,
+     "per_trade": 301,
+     "per_month": 4049,
+     "tpw": 3.2,
+     "max_dd": -1076
+    }
+   }
+  },
+  "holiday week": {
+   "2021-25": {
+    "False": {
+     "n": 1000,
+     "net": -43046,
+     "pf": 0.89,
+     "per_trade": -43,
+     "per_month": -1017,
+     "tpw": 5.62,
+     "max_dd": -57970
+    },
+    "True": {
+     "n": 227,
+     "net": -34907,
+     "pf": 0.61,
+     "per_trade": -154,
+     "per_month": -3740,
+     "tpw": 5.79,
+     "max_dd": -34907
+    }
+   },
+   "H1": {
+    "False": {
+     "n": 97,
+     "net": 39042,
+     "pf": 2.59,
+     "per_trade": 402,
+     "per_month": 8199,
+     "tpw": 4.85,
+     "max_dd": -4047
+    },
+    "True": {
+     "n": 21,
+     "net": 7921,
+     "pf": 2.57,
+     "per_trade": 377,
+     "per_month": 6161,
+     "tpw": 3.89,
+     "max_dd": -1967
+    }
+   },
+   "H2": {
+    "False": {
+     "n": 75,
+     "net": 15529,
+     "pf": 1.78,
+     "per_trade": 207,
+     "per_month": 3397,
+     "tpw": 3.91,
+     "max_dd": -2810
+    },
+    "True": {
+     "n": 5,
+     "net": 1256,
+     "pf": 2.52,
+     "per_trade": 251,
+     "per_month": 2030,
+     "tpw": 1.92,
+     "max_dd": -825
+    }
+   }
+  },
+  "REALIZED regime (hindsight)": {
+   "2021-25": {
+    "None": {
+     "n": 2,
+     "net": -203,
+     "pf": 0.0,
+     "per_trade": -101,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -203
+    },
+    "nan": {
+     "n": 19,
+     "net": -2440,
+     "pf": 0.61,
+     "per_trade": -128,
+     "per_month": -3417,
+     "tpw": 6.33,
+     "max_dd": -4706
+    },
+    "rotation": {
+     "n": 707,
+     "net": -89829,
+     "pf": 0.66,
+     "per_trade": -127,
+     "per_month": -3208,
+     "tpw": 6.01,
+     "max_dd": -97265
+    },
+    "shock": {
+     "n": 94,
+     "net": 5952,
+     "pf": 1.17,
+     "per_trade": 63,
+     "per_month": 1179,
+     "tpw": 4.43,
+     "max_dd": -10742
+    },
+    "trend": {
+     "n": 405,
+     "net": 8568,
+     "pf": 1.05,
+     "per_trade": 21,
+     "per_month": 479,
+     "tpw": 5.39,
+     "max_dd": -15908
+    }
+   },
+   "H1": {
+    "None": {
+     "n": 1,
+     "net": -670,
+     "pf": 0.0,
+     "per_trade": -670,
+     "per_month": null,
+     "tpw": null,
+     "max_dd": -670
+    },
+    "rotation": {
+     "n": 67,
+     "net": 24981,
+     "pf": 2.6,
+     "per_trade": 373,
+     "per_month": 8197,
+     "tpw": 5.23,
+     "max_dd": -4673
+    },
+    "shock": {
+     "n": 12,
+     "net": 4365,
+     "pf": 2.08,
+     "per_trade": 364,
+     "per_month": 4365,
+     "tpw": 2.86,
+     "max_dd": -3568
+    },
+    "trend": {
+     "n": 38,
+     "net": 18288,
+     "pf": 2.97,
+     "per_trade": 481,
+     "per_month": 9144,
+     "tpw": 4.52,
+     "max_dd": -2732
+    }
+   },
+   "H2": {
+    "rotation": {
+     "n": 54,
+     "net": 8247,
+     "pf": 1.59,
+     "per_trade": 153,
+     "per_month": 2749,
+     "tpw": 4.29,
+     "max_dd": -3409
+    },
+    "shock": {
+     "n": 6,
+     "net": 4884,
+     "pf": 5.57,
+     "per_trade": 814,
+     "per_month": 7889,
+     "tpw": 2.31,
+     "max_dd": -1019
+    },
+    "trend": {
+     "n": 20,
+     "net": 3654,
+     "pf": 1.64,
+     "per_trade": 183,
+     "per_month": 2326,
+     "tpw": 3.03,
+     "max_dd": -3803
+    }
+   }
+  }
+ },
+ "screen_losing_both_halves": []
+}
