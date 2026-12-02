@@ -13,9 +13,14 @@
     return null;
   }
 
-  function liveRow(pps, label) {
-    const rows = pps && Array.isArray(pps.e) ? pps.e : [];
-    return rows.find((r) => Array.isArray(r) && String(r[0]) === label) || null;
+  // the PC's row for this eval: its own label first, else the one row of the same size (an account named differently on the PC)
+  function liveRow(pps, label, plan) {
+    const rows = (pps && Array.isArray(pps.e) ? pps.e : []).filter((r) => Array.isArray(r));
+    const own = rows.find((r) => String(r[0]) === label);
+    if (own) return own;
+    const size = plan === 'builder50k' ? '50K' : '25K';
+    const same = rows.filter((r) => String(r[0]).includes(size));
+    return same.length === 1 ? same[0] : null;
   }
 
   function evalCard(ev, pps) {
@@ -23,7 +28,7 @@
     c.setAttribute('aria-label', ev.label);
     c.appendChild(el('h2', null, ev.label + ' (' + (ev.plan === 'builder50k' ? 'Builder 50K' : 'Builder 25K') + ' eval)'));
     const live = el('div', 'live');
-    const r = liveRow(pps, ev.label);
+    const r = liveRow(pps, ev.label, ev.plan);
     if (r) {
       const passed = r[1] === 'passed';
       live.appendChild(el('span', 'big', usd(r[2])));

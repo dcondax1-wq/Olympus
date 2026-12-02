@@ -125,6 +125,14 @@ def part_c():
     a, s = PP.guard(lc_rows(), nt(), {}, T0)
     a, s = PP.guard(lc_rows(), nt(), {}, T0 + 400, s)
     check("c8 a Rapid at $26,600 (4 days + 30% rule) and the funded ATLAS: never checked", a == [] and s == {}, (a, s))
+    rows = lc_rows()
+    rows["x:f50"] = {"stage": "funded", "label": "Funded 50K", "acct": LC.acct_hash("MFFUSFBD50K-TEST5555")}
+    n2 = dict(nt(), **{"MFFUSFBD50K-TEST5555": {"fresh": True, "cash": 54100.0, "unrealized": 0.0}})
+    a, s = PP.guard(rows, n2, {}, T0)
+    a, s = PP.guard(rows, n2, {}, T0 + 400, s)
+    check("c8b a funded account shown start-based ($54,100) is never read as a passed eval", a == [] and s == {}, (a, s))
+    rows["x:odd"] = {"stage": "eval", "label": "MFFUEVBD25K-TEST7777", "acct": LC.acct_hash("MFFUEVBD25K-TEST7777"), "bal": 25500.0}
+    check("c8c a PC label holding a Name is posted as the plan's words", any(e[0] == "Builder 25K eval" for e in PP.evals_now(rows, {})))
     a, s = PP.guard(lc_rows(), nt(c25=26505.0, fresh=False), {}, T0)
     check("c9 a stale NinjaTrader row: nothing", a == [] and s == {})
 
@@ -214,6 +222,8 @@ def part_h():
                 p.goto(base)
                 p.wait_for_function("document.querySelectorAll('ol.steps li').length >= 12")
                 p.evaluate("d => fetch('pass.json').then(r => r.json()).then(doc => window.PASS_PAGE.render(doc, d))", PPS)
+                one = p.evaluate("window.PASS_PAGE.liveRow({e: [['Main 25K acct', 'eval', 25900, 600, 'nt']]}, 'Zlarior 25K #2', 'builder25k')")
+                check(f"h0 {w} px: a differently named 25K row still matches by size", bool(one) and one[3] == 600, one)
                 p.wait_for_function("document.querySelector('.chip.passed') !== null")
                 sw = p.evaluate("document.documentElement.scrollWidth")
                 small = p.evaluate("""[...document.querySelectorAll('a, label, input, button')].filter(e => e.offsetParent)

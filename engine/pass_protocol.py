@@ -30,6 +30,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from zoneinfo import ZoneInfo
@@ -181,7 +182,7 @@ def guard(lc_rows: dict, nt_rows: dict, pos: dict, now, seen: dict | None = None
                             "body": (f"NinjaTrader shows a position on the passed {label}. No bot adds to it; it closes at its own stop / "
                                      "target. If MFFU already locked the account or you want it flat: close it in NinjaTrader.")[:600]})
             continue
-        if stage in STAND_DOWN or "Rapid" in label or key in ("atlas", "rapid", "rapid2") or not row.get("fresh"):
+        if stage in STAND_DOWN or stage in ("funded", "payout_ready") or "Rapid" in label or key in ("atlas", "rapid", "rapid2") or not row.get("fresh"):
             continue
         start, cash = _norm_cash(row)
         if start is None:
@@ -223,7 +224,10 @@ def evals_now(lc_rows: dict, nt_rows: dict) -> list:
             continue
         start = start or (50000.0 if bal >= 40000 else 25000.0)
         tb = start + PLANS[plan_of("50K" if start >= 40000 else "25K")]["target"]
-        out.append([str(r.get("label") or k)[:24], r.get("stage") or "eval", round(bal), round(max(0.0, tb - bal)),
+        lab = str(r.get("label") or k)
+        if re.search(r"\d{4,}|MFFU", lab):                # never a Name / number in the post: the plan's words instead
+            lab = "Builder " + ("50K" if start >= 40000 else "25K") + " eval"
+        out.append([lab[:24], r.get("stage") or "eval", round(bal), round(max(0.0, tb - bal)),
                     "nt" if cash is not None else "bot"])
     return out[:4]
 
