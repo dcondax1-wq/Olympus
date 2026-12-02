@@ -683,5 +683,8 @@ AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "we
 AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
+AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere
+
+
 if __name__ == "__main__":
     sys.exit(main())
