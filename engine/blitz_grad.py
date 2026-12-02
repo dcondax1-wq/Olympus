@@ -14,7 +14,8 @@ Shelved (no ask, the card is never written): after 15 trades PF < 0.90 or net <=
 trades, slippage > 4 ticks a trade on average (the Sim step's stop rule).
 
     python -X utf8 -m engine.blitz_grad                  # the tracker now (data/blitz_lane_state.json)
-    python -X utf8 -m engine.blitz_grad decide [--feed tools/web_public/status_feed.json] [--dry]
+    python -X utf8 -m engine.blitz_grad decide --feed <a saved PC status post> [--dry]
+    python -X utf8 tools/blitz_grad_nightly.py [--dry]   # the cloud's nightly job: the PC's newest signed status post -> the card
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 
@@ -36,6 +38,29 @@ SIM_FROM = "2026-12-01"
 GATE = {"n": 40, "pf": 1.30, "pf_stress": 1.15, "mean_r": 0.08, "halves": 0.0, "max_dd": 1500.0}
 SLIP_BUDGET = 2.0           # ticks a trade on average, worse than the model fill (blitz_ladder STEPS[1] "fills within 2 ticks of paper")
 SHELVE = {"first": 15, "pf": 0.90, "sum_usd": -900.0, "dd": 1800.0, "slip": 4.0, "slip_first": 10}
+DEFAULT_GA, DEFAULT_GS = "the ATLAS funded 25K (next to ATLAS)", "$150 risk a trade (about 1-3 micros)"
+# wave-blitz-rt 2026-12-02: the graduation's free-text account / size ride the PUBLIC ntfy post (bzl, ck.bzg) and the public Decide card
+# (tools/web_public/business/decisions.json). A real account id typed into data/blitz_lane.json (grad_account) must never get there:
+# an id-like word (6+ letters/digits with a digit, not a Sim/Playback name) or an email -> the plain default words.
+_ID_RX = re.compile(r"[A-Za-z0-9_-]*\d[A-Za-z0-9_-]{5,}")
+_SIM_RX = re.compile(r"^(Sim|Playback)\d+$")
+
+
+def public_text(s, default: str = "", n: int = 60) -> str:
+    """Owner free text safe for a public post / card: no account-id-like word, no email; else `default`."""
+    t = str(s or "").strip()[:n]
+    if not t:
+        return default
+    if "@" in t or any(not _SIM_RX.match(m.group(0)) for m in _ID_RX.finditer(t)):
+        return default
+    return t
+
+
+def public_sim(s) -> str:
+    t = str(s or "").strip()
+    return t if _SIM_RX.match(t) else "a Sim account"
+
+
 BACKTEST = "2026 backtest at $150 a trade: +$934 a month Jan-Jun, +$689 Jul-Nov; 2021-25 only about +$73 a month (weak)"
 
 
@@ -139,9 +164,9 @@ def verdict(st: dict) -> dict:
 def card(st: dict, cfg: dict | None = None, day: str | None = None) -> dict:
     """The Decide card item (business/decisions.json schema, tools/learn_night.decide_item's full form)."""
     cfg = cfg or {}
-    acct = str(cfg.get("grad_account") or "the ATLAS funded 25K (next to ATLAS)")[:60]
-    size = str(cfg.get("grad_size") or "$150 risk a trade (about 1-3 micros)")[:60]
-    sim = str(cfg.get("account") or "Sim101")
+    acct = public_text(cfg.get("grad_account"), DEFAULT_GA)      # wave-blitz-rt: the card is public (decisions.json)
+    size = public_text(cfg.get("grad_size"), DEFAULT_GS)
+    sim = public_sim(cfg.get("account"))
     pm = int(st.get("per_month") or 0)
     return {"id": DECIDE_ID, "question": f"BLITZ graduated: put it on {acct} at {size}?",
             "why": (f"BLITZ passed its forward gate on the practice account {sim}: {st.get('n')} real Sim fills, PF {st.get('pf')}, "
@@ -227,6 +252,8 @@ def add_card(item: dict, path: str = DECISIONS) -> dict:
 def card_from_feed(feed) -> dict | None:
     """The status post's "bzl" block -> the card (rebuilt from its numbers: the post carries only the card id). None unless graduated."""
     b = feed.get("bzl") if isinstance(feed, dict) else None
+    if not (isinstance(b, dict) and b.get("g") == "graduated") and isinstance(feed, dict):
+        b = (feed.get("ck") or {}).get("bzg") if isinstance(feed.get("ck"), dict) else None   # wave-blitz: ck rides every post
     if not isinstance(b, dict) or b.get("g") != "graduated":
         return None
     n = b.get("f") if b.get("f") is not None else b.get("n")   # "f" = forward (graduation) trades; "n" in lane_tiny is today's closes
@@ -238,11 +265,15 @@ def card_from_feed(feed) -> dict | None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="engine.blitz_grad")
     ap.add_argument("cmd", nargs="?", choices=("show", "decide"), default="show")
-    ap.add_argument("--feed", help="the merged status post (default tools/web_public/status_feed.json, the cloud's copy)")
+    ap.add_argument("--feed", help="a saved merged PC status post (JSON); the nightly job is tools/blitz_grad_nightly.py")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "decide":
-        f = _rj(a.feed or os.path.join(ROOT, "tools", "web_public", "status_feed.json"))
+        if not a.feed:          # wave-blitz: tools/web_public/status_feed.json is the ntfy topic's address, not a status post
+            print("No PC status given: run python -X utf8 tools/blitz_grad_nightly.py (reads the PC's newest signed status post), "
+                  "or pass --feed <a saved status post>.")
+            return 2
+        f = _rj(a.feed)
         if isinstance(f, dict) and not f.get("bzl") and isinstance(f.get("ext"), dict):
             f = f["ext"]
         c = card_from_feed(f)

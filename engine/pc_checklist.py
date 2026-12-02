@@ -185,6 +185,29 @@ def need(b: dict) -> dict | None:
     return None
 
 
+BZG_KEYS = ("f", "need", "pf", "net", "dd", "slip", "g", "pm", "since", "ga", "gs", "account")
+
+
+def bzg(bl) -> dict | None:
+    """wave-blitz 2026-12-02: the BLITZ Sim lane's graduation numbers (engine/blitz_lane.lane_tiny) for the cloud's Decide card
+    (engine/blitz_grad.card_from_feed), only once graduated (~200 B, once). The "bzl" ext block is cut from trimmed posts (seen on the
+    real feed 12-02), so the cloud job would never have seen a graduation. None while collecting / shelved."""
+    if not isinstance(bl, dict) or bl.get("g") != "graduated":
+        return None
+    out = {k: (str(bl[k])[:60] if isinstance(bl[k], str) else bl[k]) for k in BZG_KEYS if bl.get(k) is not None}
+    try:                                 # wave-blitz-rt: ck is public: an account id / email typed as grad_account never rides it
+        from .blitz_grad import public_text, public_sim, DEFAULT_GA, DEFAULT_GS
+        for k, dflt in (("ga", DEFAULT_GA), ("gs", DEFAULT_GS)):
+            if k in out:
+                out[k] = public_text(out[k], dflt)
+        if "account" in out:
+            out["account"] = public_sim(out["account"])
+    except Exception:  # noqa: BLE001
+        for k in ("ga", "gs", "account"):
+            out.pop(k, None)
+    return out
+
+
 def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None, bl=None,
           og=None) -> dict:
     """The public "ck" block from this PC's local view + what the report already holds. Pure. <= ~600 bytes."""
@@ -200,7 +223,8 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
          "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
          "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
-         "og": og if isinstance(og, dict) else None}   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)
+         "og": og if isinstance(og, dict) else None,   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)
+         "bzg": bzg(bl)}   # wave-blitz: BLITZ's graduation numbers ride ck (never cut) once graduated: "bzl" is cut from trimmed posts
     bz = next((p for p in b["pl"] if p[0] == "BLITZ"), None)
     b["bz"] = bz[1] if bz else "off"
     b["need"] = need(b)
