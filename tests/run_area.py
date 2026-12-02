@@ -636,6 +636,7 @@ AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind
 AREAS["nq"].append("tpalert")      # day-tpalert 2026-12-01: the "your call" alert at +2.5R and turning (engine/tp_alert.py), read-only
 AREAS["nq"].append("pnl_page")   # h6-pnlcal 2026-12-02: nq/pnl.html P&L calendar page (pnlcore.js, pnl.js)
 AREAS["nq"].append("payouts_page")   # h6-payouts 2026-12-02: nq/payouts.html payout tracker (payoutscore.js, payouts.js)
+AREAS["nq"].append("roi_ledger"); AREAS["money"].append("roi_ledger")   # h6-roi 2026-12-02: nq/roi.html accounts ledger (roi_ledger.json, roiledger.js)
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
 if __name__ == "__main__":
