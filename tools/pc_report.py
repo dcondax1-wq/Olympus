@@ -662,6 +662,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["pyc"] = _pyc.read_tiny(root, now=now)
     except Exception:
         snap["pyc"] = None
+    try:                                    # h2-passprotocol: the Builder evals vs their targets + the pass guard (engine/pass_protocol, <= 200 B)
+        from engine import pass_protocol as _pps
+        snap["pps"] = _pps.read_tiny(root, now=now)
+    except Exception:
+        snap["pps"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -968,6 +973,8 @@ def full(snap: dict) -> dict:
         out["bzl"] = snap["bzl"]
     if isinstance(snap.get("pyc"), dict):    # h2-payoutcard: ATLAS funded payout plan (NinjaTrader-checked): rides an ext post
         out["pyc"] = snap["pyc"]
+    if isinstance(snap.get("pps"), dict):    # h2-passprotocol: evals vs target + the pass guard (business/pass.html): rides an ext post
+        out["pps"] = snap["pps"]
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -3022,6 +3029,11 @@ def after_run(quiet: bool = True) -> None:
     try:                           # h2-payoutcard: ATLAS funded payout from NinjaTrader's cash (one alert + one Decide card, once)
         from engine import payout_card as _pyc
         _pyc.tick()
+    except Exception:
+        pass
+    try:                           # h2-passprotocol: nothing trades a passed eval (NinjaTrader at the target, the bot not stood down)
+        from engine import pass_protocol as _pps
+        _pps.tick()
     except Exception:
         pass
     try:                           # fleet manager (engine/fleet_mgr): one alert per account change with the next money move (advice only)

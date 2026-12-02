@@ -405,6 +405,7 @@ AREAS["pc"].append("alert_proof")       # night-alertproof 2026-11-23: every cri
 AREAS["pc"].append("alertproof_rt")     # red team 2026-11-23: the readiness 'told' de-dupe never swallows a new clock episode
 AREAS["pc"].append("payout_autopilot")   # night-payout 2026-11-22: payout ready after the close, the Builder #5 guard, the Rapid $10k day, TRADE_HOME P
 AREAS["pc"].append("payout_card")   # h2-payoutcard 2026-12-02: ATLAS funded payout from NinjaTrader's cash, one alert + one Decide card
+AREAS["pc"].append("pass_protocol")   # h2-passprotocol 2026-12-02: eval pass protocol, the passed-eval guard, business/pass.html (browser part)
 AREAS["pc"].append("payfirst")           # night-payfirst 2026-11-23: ATLAS's first payout at MFFU's minimum (owner), then the normal plan
 AREAS["pc"].append("payout_rt")         # red team 2026-11-23: the #5 guard per funded account, the count per account, #4 checks MFFU
 AREAS["pc"].append("rapid50k_onboard")   # night-r50k 2026-11-23: buy the Rapid EOD 50K -> one tap, slot rapid2, keep-alive key rapid2, $165

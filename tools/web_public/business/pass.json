@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "kind": "olympus-pass",
+ "updated": "2026-12-02",
+ "note": "Eval pass protocol (engine/pass_protocol.py). Steps only: balances come from the PC's status post (accounts + pps).",
+ "evals": [
+  {
+   "key": "lit",
+   "label": "Zlarior 50K",
+   "plan": "builder50k",
+   "start": 50000.0,
+   "target_balance": 53000.0,
+   "bot_does": [
+    "At $53,000 (+$3,000) the account is PASSED the same moment: no bot opens a new trade on it (Zlarior, the ATLAS combo, the keep-alive trade). The other accounts keep trading.",
+    "A trade already open keeps its own stop and target; nothing is added to it.",
+    "MFFU's Builder eval needs 1 traded day and has no consistency rule: the pass is final. Trading on would only risk it.",
+    "One phone alert: '<account> PASSED' with these steps. The bot never arms the funded account: you do."
+   ],
+   "steps": [
+    {
+     "who": "you",
+     "t": "The MFFU dashboard shows the eval PASSED (the same day or the next morning)."
+    },
+    {
+     "who": "you",
+     "t": "Sign MFFU's funded agreement (they email it; Builder: $0 activation)."
+    },
+    {
+     "who": "you",
+     "t": "Ask MFFU first (support chat): MFFU's Builder 50K guide says ONE sim-funded Builder account per person and you already have ATLAS's funded 25K; the limits article says 1 x 50K + 2 x 25K. The question is ready in docs/MFFU_SUPPORT_ASKS.md (#3)."
+    },
+    {
+     "who": "you",
+     "t": "When the new funded account shows in NinjaTrader (its Name starts MFFUSF): on your PC link open Add account; the new account shows a 'Move ... here (funded)' button: tap it. It is added DISARMED."
+    },
+    {
+     "who": "you",
+     "t": "At the PC: START_BOT.bat and type your live phrase. Only you arm a real account."
+    },
+    {
+     "who": "bot",
+     "t": "Funded sizing starts on its own (smaller than the eval's). First payout: $2,000 at $4,100 MFFU profit ($54,100 in NinjaTrader); the phone tells you the day."
+    }
+   ]
+  },
+  {
+   "key": "25k2",
+   "label": "Zlarior 25K #2",
+   "plan": "builder25k",
+   "start": 25000.0,
+   "target_balance": 26500.0,
+   "bot_does": [
+    "At $26,500 (+$1,500) the account is PASSED the same moment: no bot opens a new trade on it (Zlarior, the ATLAS combo, the keep-alive trade). The other accounts keep trading.",
+    "A trade already open keeps its own stop and target; nothing is added to it.",
+    "MFFU's Builder eval needs 1 traded day and has no consistency rule: the pass is final. Trading on would only risk it.",
+    "One phone alert: '<account> PASSED' with these steps. The bot never arms the funded account: you do."
+   ],
+   "steps": [
+    {
+     "who": "you",
+     "t": "The MFFU dashboard shows the eval PASSED (the same day or the next morning)."
+    },
+    {
+     "who": "you",
+     "t": "Sign MFFU's funded agreement (they email it; Builder: $0 activation)."
+    },
+    {
+     "who": "you",
+     "t": "MFFU allows 2 funded Builder 25K at once (limits article): ATLAS's + this one = 2. The 50K guide's strict line (one Builder funded per person) is the open question in docs/MFFU_SUPPORT_ASKS.md (#3)."
+    },
+    {
+     "who": "you",
+     "t": "When the new funded account shows in NinjaTrader (its Name starts MFFUSF): on your PC link open Add account; the new account shows a 'Move ... here (funded)' button: tap it. It is added DISARMED."
+    },
+    {
+     "who": "you",
+     "t": "At the PC: START_BOT.bat and type your live phrase. Only you arm a real account."
+    },
+    {
+     "who": "bot",
+     "t": "Funded sizing starts on its own (smaller than the eval's). First payout: $1,000 at $2,100 MFFU profit ($27,100 in NinjaTrader); the phone tells you the day."
+    }
+   ]
+  }
+ ],
+ "guard": [
+  "Every 15 minutes the PC compares NinjaTrader's own cash with each eval's target: at the target for 5 minutes without the bot standing it down = one alert.",
+  "A passed eval with a position still open 2 minutes later = one alert."
+ ]
+}
