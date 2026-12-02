@@ -49,10 +49,13 @@ def multiplier(ratio: float | None = None) -> float:
 
 
 def chrome_exe():
-    for pat in ("/opt/pw-browsers/chromium-*/chrome-linux/chrome", "/opt/pw-browsers/chromium/chrome-linux/chrome"):
+    for pat in ("/opt/pw-browsers/chromium-*/chrome-linux/chrome", "/opt/pw-browsers/chromium/chrome-linux/chrome",
+                "/opt/pw-browsers/chromium-*/chrome-linux64/chrome"):      # h5 2026-12-02: newer cloud images ship chrome-linux64
         hit = sorted(glob.glob(pat))
         if hit:
             return hit[-1]
+    if os.path.isfile("/opt/pw-browsers/chromium") and os.access("/opt/pw-browsers/chromium", os.X_OK):
+        return "/opt/pw-browsers/chromium"                                 # the image's launcher script
     return None
 
 
