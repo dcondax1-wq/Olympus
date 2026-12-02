@@ -132,6 +132,21 @@ def flow_checks(td):
     check("c. not the owner's PC (pc_identity): nothing pushed", r0b.get("dry") and branch_files(remote) == [], r0b)
     r0c = GP.run(ts(2026, 12, 2, 17, 10), **{**kw, "flat_fn": lambda: "LIT open"})
     check("c. not flat right before the push: nothing pushed", not r0c["ok"] and branch_files(remote) == [] and "flat" in r0c["why"], r0c)
+    r0d = GP.run(ts(2026, 12, 2, 17, 10), still_ok=lambda: False, **kw)
+    check("rt. the window / time limit is asked again right before the push (child late = nothing pushed)",
+          not r0d["ok"] and branch_files(remote) == [] and "window" in r0d["why"], r0d)
+    stp = os.path.join(w, "state.json")
+
+    def hook_writes():                                   # the hook counts a start AFTER the child read its state
+        st0 = json.load(open(stp))
+        st0["nights"]["2026-12-02"].update(starts=2, last_t=ts(2026, 12, 2, 17, 9))
+        json.dump(st0, open(stp, "w"))
+        return {}
+    GP.run(ts(2026, 12, 2, 17, 10), dry=True, **{**kw, "build": hook_writes})
+    st1 = json.load(open(stp))
+    check("rt. the child keeps the hook's start count / retry time (state read again at its end)",
+          st1["nights"]["2026-12-02"].get("starts") == 2 and st1["nights"]["2026-12-02"].get("last_t") == ts(2026, 12, 2, 17, 9), st1)
+    os.remove(stp)
 
     r1 = GP.run(ts(2026, 12, 2, 17, 12), night_days=3, **kw)
     check("c. night 1: newest months first, capped (11 + 10 = 3 days)", r1["ok"] and r1["months"] == ["2026-11", "2026-10"]
@@ -240,6 +255,21 @@ def auth_checks(td):
     r2 = GP.run(ts(2026, 12, 2, 17, 10), work=os.path.join(td, "wb"), dp_work=dp, url=os.path.join(td, "nope.git"),
                 g=DP.Git(os.path.join(td, "scratch_b.git"), cwd=td), build=lambda: {}, flat_fn=lambda: None, say=lambda *_: None)
     check("i. an unreachable repo: not ok, never raises", not r2["ok"] and r2.get("why"), r2)
+    # wave-ofgit-rt: a month file on the branch this PC cannot read (a newer format, damage) is never rewritten
+    remote = os.path.join(td, "badm.git")
+    git("init", "-q", "--bare", remote)
+    seed = os.path.join(td, "seed")
+    git("init", "-q", seed)
+    with open(os.path.join(seed, "2026-10.ofp"), "wb") as fh:
+        fh.write(b"NOT-AN-OFP-FILE")
+    git("-C", seed, "add", "-A")
+    git("-C", seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "seed")
+    git("-C", seed, "push", "-q", remote, "HEAD:refs/heads/of-store")
+    r3 = GP.run(ts(2026, 12, 2, 17, 10), work=os.path.join(td, "wc"), dp_work=dp, url=remote,
+                g=DP.Git(os.path.join(td, "scratch_c.git"), cwd=td), build=lambda: {}, flat_fn=lambda: None, say=lambda *_: None)
+    kept = subprocess.run(["git", "--git-dir", remote, "show", "of-store:2026-10.ofp"], capture_output=True).stdout
+    check("rt. an unreadable month on the branch is left as it is (not overwritten by the PC)",
+          r3["ok"] and kept == b"NOT-AN-OFP-FILE" and r3.get("added") == 0, (r3, kept[:20]))
 
 
 def safety_checks():

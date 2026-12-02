@@ -373,8 +373,9 @@ def is_auth_error(why: str) -> bool:
 # ------------------------------------------------------------------------------------------------ the nightly run (child)
 def run(now=None, work: str | None = None, dp_work: str | None = None, url: str | None = None, g=None, interactive: bool = False,
         build=None, sign_key=None, flat_fn=None, night_days: int = NIGHT_DAYS, night_bytes: int = NIGHT_BYTES, dry: bool = False,
-        may_push=None, say=print) -> dict:
-    """Read the branch, add the PC's missing summary days (newest months first, capped), sign, push. Never raises."""
+        may_push=None, say=print, still_ok=None) -> dict:
+    """Read the branch, add the PC's missing summary days (newest months first, capped), sign, push. Never raises.
+    still_ok() (the hook's child: still the 17:02-01:30 ET window and inside RUN_S) is asked again right before the push."""
     DP = _git_mod()
     now = int(now if now is not None else time.time())
     w = work or WORK
@@ -408,7 +409,10 @@ def run(now=None, work: str | None = None, dp_work: str | None = None, url: str 
             if br.get("error"):
                 raise RuntimeError(br["error"])
             bdays = {mo: days_of(x["files"]) for mo, x in br["months"].items()}
-            todo = plan(pc_days, bdays, night_days)
+            bad = sorted(mo for mo, x in br["months"].items() if x.get("bad"))
+            if bad:                                     # wave-ofgit-rt: a month this PC cannot read is never rewritten (its days kept)
+                res["skipped_bad"] = bad
+            todo = plan([d for d in pc_days if d[:7] not in bad], bdays, night_days)
             res["missing_before"] = missing_total(pc_days, bdays)
             idx = dict(br["index"])
             blobs, n_new, nbytes = {}, 0, 0
@@ -440,6 +444,8 @@ def run(now=None, work: str | None = None, dp_work: str | None = None, url: str 
             fr = (flat_fn or flat_reason)() if flat_fn is not False else None
             if fr:
                 raise RuntimeError(f"not flat any more: {str(fr)[:60]}")
+            if still_ok is not None and not still_ok():
+                raise RuntimeError("out of the 17:02-01:30 ET window / time limit before the push: next night")
             if dry or (may_push is not None and not may_push()):
                 res.update(ok=False, dry=True, why="dry run: nothing pushed")
                 break
@@ -456,7 +462,8 @@ def run(now=None, work: str | None = None, dp_work: str | None = None, url: str 
     except Exception as ex:  # noqa: BLE001
         res["ok"] = False
         res["why"] = f"{ex}"[:300]
-    # state
+    # state (wave-ofgit-rt: read again now, so the hook's start count / retry time written after this child began are kept)
+    st = _read_json(os.path.join(w, "state.json"), {}) or {}
     nights = st.get("nights") or {}
     nt = nights.get(k) or {}
     nt.update({kk: res.get(kk) for kk in ("ok", "added", "months", "commit", "why", "missing", "branch_days", "pc_days") if kk in res})
@@ -538,7 +545,8 @@ def main(argv=None) -> int:
         return pc_identity.may_post("order-flow git push", env=None)
 
     t0 = time.time()
-    r = run(interactive=a.signin, dry=a.dry_run, may_push=may_push, flat_fn=None)
+    still_ok = (lambda: in_window(time.time()) and time.time() - t0 < RUN_S) if a.from_hook else None
+    r = run(interactive=a.signin, dry=a.dry_run, may_push=may_push, flat_fn=None, still_ok=still_ok)
     if a.signin and r.get("ok") and not r.get("dry"):
         set_switch(True, "owner --signin")
         st = _read_json(os.path.join(WORK, "state.json"), {}) or {}
