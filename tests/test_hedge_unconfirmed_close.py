@@ -81,6 +81,17 @@ def main() -> int:
     r2, a2 = world(confirm=True)
     a2._flatten("NQ", "NO TRADE", ET_, pnl=0.0)
     check("close confirmed: the account is free (SHORT allowed)", r2.opposite_open(-1, exclude=object()) is None)
+    # red team (find-bot-hedgeclose-rt): the bot's OWN exit sent but not confirmed: live.py already cleared _open_routed
+    r3, a3 = world(confirm=True)
+    a3._flatten("NQ", "NO TRADE", ET_, pnl=0.0)
+    own = FakeAd(confirm=False)
+    own.legs = [{"entry_t": ET_, "status": "closing", "dir": 1, "side": "BUY"}]
+    r3.bot.adapter, r3.bot._open_routed = own, None
+    why3 = r3.opposite_open(-1, exclude=a3)
+    check("bot's own close NOT confirmed: a SHORT on an extra account is refused", why3 is not None, str(why3))
+    check("bot's own close NOT confirmed: a LONG on an extra account is not blocked", r3.opposite_open(1, exclude=a3) is None)
+    own.legs = []
+    check("bot's own close confirmed: the extra account may go SHORT", r3.opposite_open(-1, exclude=a3) is None)
     bad = [n for n, ok in RESULTS if not ok]
     print(f"hedge unconfirmed close: {len(RESULTS) - len(bad)}/{len(RESULTS)} PASS")
     return 1 if bad else 0
