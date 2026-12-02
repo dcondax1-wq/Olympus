@@ -297,6 +297,52 @@ def hook_checks(tmp):
           and not D.due(ts("2026-12-03", 10, 0), {})[0])
 
 
+def redteam_checks(tmp):
+    """wave-datadock-rt 2026-12-02: (1) ATLAS's kept eval state file live_state_acctb.eval_<Name>.json made a lane FROM the
+    account name ("acctbeval_mffuev...") that reached the manifest + risk.json unhashed; (2) a stuck open record must not stop
+    the day being packed once CME is shut (17:30-18:00 ET); (3) LE_PR_NO_NET=1 turns the hook off like the data pipe."""
+    root = os.path.join(tmp, "rt")
+    ev = "MFFUEVPRO2025123456"
+    wj(os.path.join(root, "data", f"live_state_acctb.eval_{ev}.json"), {"nt_account": ev, "open_routed": {"side": "long",
+                                                                                                       "account": ev}})
+    wj(os.path.join(root, "data", "live_state_acctb.json"), {"nt_account": ATL})
+    lanes = D.lane_map(root, os.path.join(tmp, "nonexistent_nt"))
+    check("rt: the ATLAS eval state file's lane is atlas_eval, never built from the account name",
+          lanes.get(ev) == "atlas_eval" and lanes.get(ATL) == "atlas" and D._lane_of_stem(f"live_state_acctb.eval_{ev}") ==
+          "atlas_eval", lanes)
+    check("rt: a lane that looks like an id (4+ digits / prop-firm word) is hashed",
+          D._safe_lane("acctbeval_mffuev2025").startswith("acct_") and D._safe_lane("b25k_2") == "b25k_2"
+          and D._safe_lane("rapid2") == "rapid2")
+    files = D.build_day(DAY, root=root, folder=os.path.join(tmp, "nonexistent_nt"), now=ts(DAY, 17, 40),
+                        work=os.path.join(tmp, "rtw"), frames={}, extra={"not_flat_at_pack": f"open record on {ev}"})
+    blob = b"".join(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b for b in files.values()).lower()
+    check("rt: no part of the eval account name in ANY packed file (manifest + risk.json included)",
+          b"mffuev" not in blob and b"123456" not in blob and b"2025" not in blob, blob[:600])
+    man = json.loads(files["manifest.json"])
+    check("rt: the manifest says the day was packed while not flat", "not_flat_at_pack" in man, man.keys())
+    s = D.Sanitizer({ATL: "atlas"}, env={})
+    check("rt: a prop id glued to a word char (x_MFFU...) is caught by text() and leaks()",
+          "MFFU" not in s.text("acctbeval_MFFUEVX99990000") and s.leaks(b"acctbeval_mffuevx99990000"))
+    work, env, spawned = os.path.join(tmp, "rthook"), {"LE_PCDOCK": "1"}, []
+
+    def sp(w):
+        spawned.append(w)
+        return os.getpid()
+    D.dp._write_json(os.path.join(work, "state.json"), {"done_day": "2026-12-01"})
+    stuck = lambda: "an open MNQ leg in data/ninjatrader_state_acctb.json (FILLED)"   # noqa: E731
+    p1 = D.maybe_run(now=ts(DAY, 17, 20), env=env, work=work, spawn_fn=sp, flat_fn=stuck, fetch=lambda: {})
+    p2 = D.maybe_run(now=ts(DAY, 17, 35), env=env, work=work, spawn_fn=sp, flat_fn=stuck, fetch=lambda: {})
+    check("rt: a stuck open record waits at 17:20 but the day is packed at 17:35 (CME shut)", p1 is None and p2 == os.getpid()
+          and len(spawned) == 1, [p1, p2, spawned])
+    D.dp._write_json(os.path.join(work, "state.json"), {"done_day": "2026-12-01"})
+    D.dp._write_json(os.path.join(work, "running.json"), {})
+    p3 = D.maybe_run(now=ts(DAY, 18, 20), env=env, work=work, spawn_fn=sp, flat_fn=stuck, fetch=lambda: {})
+    p4 = D.maybe_run(now=ts(DAY, 17, 40), env={"LE_PCDOCK": "1", "LE_PR_NO_NET": "1"}, work=work, flat_fn=lambda: None,
+                     fetch=lambda: {})
+    check("rt: after 18:00 (market open again) a not-flat PC still waits; LE_PR_NO_NET=1 = off", p3 is None and p4 is None,
+          [p3, p4])
+
+
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="pcdock_")
     try:
@@ -305,6 +351,7 @@ def main() -> int:
         bare = push_checks(tmp, root, nt, san)
         reader_checks(tmp, bare)
         hook_checks(tmp)
+        redteam_checks(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     n, ok = len(RES), sum(RES)

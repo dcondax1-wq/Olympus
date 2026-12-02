@@ -5,7 +5,7 @@ Now the PC sends the whole day to the cloud every evening.
 
 | What | Where |
 |---|---|
-| When | after 17:02 ET on a weekday, only when every account is flat (catch-up any time outside 01:50-16:00 ET) |
+| When | after 17:02 ET on a weekday when every account is flat; from 17:30 ET (CME shut) even when a record still looks open, so a stuck-record day is still sent (manifest `not_flat_at_pack`); catch-up any time outside 01:50-16:00 ET |
 | Who runs it | the 5-minute ops task (`engine/ops_checks.tick` -> `engine/pc_dock.maybe_run`), one low-priority child |
 | Where it goes | branch `pc-data` of the backup repo the PC updates from (remote `olympus`); one orphan commit, last 30 days |
 | What a day holds | trades, orders + fills, NinjaTrader order states, the OIF order log, NinjaTrader's own log (orders / executions), the bot's risk log, filtered server log, Brain / held-back decisions, risk monitors + records still open, 1m / 5m bars |

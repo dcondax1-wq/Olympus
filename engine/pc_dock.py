@@ -62,6 +62,8 @@ FILE_CAP = 1_500_000                                   # bytes a file (compresse
 RAW_CAP = 12_000_000                                   # bytes of raw text read from one log before compressing
 DUE_FROM = 17 * 60 + 2                                 # ET minutes: after CME's 17:00 close
 BLACKOUT = (110, 960)                                  # weekdays 01:50-16:00 ET: no catch-up runs in the session
+HALT_FORCE = (17 * 60 + 30, 18 * 60)                   # red team: CME is shut 17:00-18:00 ET, so from 17:30 the day is packed
+                                                       # even when a record looks open (a stuck record is the day we need most)
 MAX_TRIES = 3
 STALE_LOCK_S = 3600
 ROOTS = ("MNQ", "NQ", "MES", "ES")
@@ -76,9 +78,29 @@ README = (b"# OLYMPUS PC data dock\n\nOne folder per CME day under days/YYYY-MM-
 
 
 # ================================================================================================ lanes + the sanitizer
+_FIRM_RX = re.compile(r"(?i)mffu|mff|ffn|ffun|apex|tpt|topstep|lucid|takeprofit")
+
+
+def _safe_lane(lane: str) -> str:
+    """red team (wave-datadock-rt 2026-12-02): a lane made from a file name or a state key is published as-is (manifest "lanes",
+    account fields). One that could be (part of) an account id (4+ digits in a row, a prop-firm word) becomes acct_xxxx."""
+    lane = str(lane or "")
+    if re.search(r"\d{4}", lane) or _FIRM_RX.search(lane):
+        return hash_lane(lane)
+    return lane
+
+
 def _lane_of_stem(stem: str) -> str:
-    """data/live_state<suffix>.json -> its lane name."""
+    """data/live_state<suffix>.json -> its lane name (never part of an account name: see _safe_lane)."""
     suf = stem[len("live_state"):].lstrip("_").lower()
+    base, dot, rest = suf.partition(".")           # live_state_acctb.eval_<Name>.json (ATLAS's kept eval file) -> atlas_eval
+    if dot:
+        lane = _lane_of_stem("live_state_" + base) if base else "lit"
+        return _safe_lane(lane + ("_eval" if rest.startswith("eval") else "_old"))
+    return _safe_lane(_lane_of_stem_raw(suf))
+
+
+def _lane_of_stem_raw(suf: str) -> str:
     if not suf:
         return "lit"
     if suf == "acctb":
@@ -114,7 +136,7 @@ def lane_map(root: str = ROOT, folder: str | None = None, extra_names=()) -> dic
 
     def put(name, lane):
         if isinstance(name, str) and _looks_id(name):
-            out.setdefault(name.strip(), lane)
+            out.setdefault(name.strip(), _safe_lane(lane))
     try:
         for p in sorted(glob.glob(os.path.join(root, "data", "live_state*.json"))):
             stem = os.path.basename(p)[:-5]
@@ -149,7 +171,7 @@ def lane_map(root: str = ROOT, folder: str | None = None, extra_names=()) -> dic
     return out
 
 
-_MFFU_RX = re.compile(r"(?i)\b(?:MFFU|MFF|FFN|FFUN|APEX|TPT|TOPSTEP|LUCID|TAKEPROFIT)[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*")
+_MFFU_RX = re.compile(r"(?i)(?<![A-Za-z0-9])(?:MFFU|MFF|FFN|FFUN|APEX|TPT|TOPSTEP|LUCID|TAKEPROFIT)[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*")
 _GENERIC_RX = re.compile(r"\b(?=[A-Za-z0-9_-]*\d{4})(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z][A-Za-z0-9_-]{5,}\b")
 _KEEP_RX = re.compile(r"^(?:LE1\d{8,}[A-Za-z0-9]*|LE\d{9,11}[A-Za-z0-9]*|oif_le_\w+|Sim\d+|Playback\d+|Backtest\d*|server-\d+|"
                       r"log\.\d+.*|M?NQ[A-Z]?\d*|M?ES[A-Z]?\d*|utf\d+|sha\d+)$", re.I)
@@ -436,7 +458,7 @@ def _cap_lines(lines: list, cap: int = FILE_CAP) -> tuple:
 
 
 def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, san: Sanitizer | None = None,
-              frames: dict | None = None, exec_store: str | None = None, work: str | None = None) -> dict:
+              frames: dict | None = None, exec_store: str | None = None, work: str | None = None, extra: dict | None = None) -> dict:
     """{path inside days/<day>/: bytes}, sanitized, capped, leak-checked, manifest.json last."""
     now = int(now if now is not None else time.time())
     w = work or WORK
@@ -506,7 +528,13 @@ def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, s
          hashlib.sha256(b).hexdigest()[:16]} for p, b in sorted(files.items())}, "counts": counts, "withheld": withheld,
          "lanes": sorted(set(san.lanes.values())), "code": safe(dp._code_version, root),
          "privacy": "accounts named by lane; no balances, paths, e-mails, user names; leak-checked"}
-    files["manifest.json"] = json.dumps(m, indent=1, sort_keys=True, default=str).encode("utf-8")
+    if extra:
+        m.update(san.obj(extra))
+    mb = json.dumps(m, indent=1, sort_keys=True, default=str).encode("utf-8")
+    if san.leaks(mb):                                   # red team: the manifest is checked too (lanes / withheld texts)
+        m["lanes"], m["withheld"] = [], {k: "withheld (privacy)" for k in withheld}
+        mb = json.dumps(m, indent=1, sort_keys=True, default=str).encode("utf-8")
+    files["manifest.json"] = mb
     return files
 
 
@@ -683,7 +711,8 @@ def run(day: str | None = None, push_it: bool = True, now=None, root: str = ROOT
     day = day or last_session(now)
     days_dir = os.path.join(w, "days")
     st = dp._read_json(os.path.join(w, "state.json"), {}) or {}
-    files = build_day(day, root=root, folder=folder, now=now, work=w)
+    fl = flat_reason(root, now)                         # red team: packed while NOT flat (the 17:30 halt rule) = said in the manifest
+    files = build_day(day, root=root, folder=folder, now=now, work=w, extra={"not_flat_at_pack": fl} if fl else None)
     write_local(day, files, days_dir)
     pruned = prune_local(days_dir, now)
     man = json.loads(files["manifest.json"])
@@ -772,8 +801,8 @@ def maybe_run(now=None, env=None, work: str | None = None, spawn_fn=None, root: 
     try:
         e = os.environ if env is None else env
         sw = str(e.get("LE_PCDOCK", "")).strip()
-        if sw == "0" or (os.name != "nt" and sw != "1"):
-            return None
+        if sw == "0" or (os.name != "nt" and sw != "1") or (e.get("LE_PR_NO_NET") == "1" and spawn_fn is None):
+            return None                                 # LE_PR_NO_NET: the same off switch as the data pipe (tests / no network)
         w = work or WORK
         now = int(now if now is not None else time.time())
         collect_botlog(now, w, fetch=fetch)
@@ -782,7 +811,9 @@ def maybe_run(now=None, env=None, work: str | None = None, spawn_fn=None, root: 
         if not ok:
             return None
         why = (flat_fn or (lambda: flat_reason(root, now)))()
-        if why:
+        et = _et(now)
+        halt = et.weekday() < 5 and HALT_FORCE[0] <= et.hour * 60 + et.minute < HALT_FORCE[1] and day == et.date().isoformat()
+        if why and not halt:
             st["waiting"] = {"t": now, "why": str(why)[:160]}
             dp._write_json(os.path.join(w, "state.json"), st)
             return None
