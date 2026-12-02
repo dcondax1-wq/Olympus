@@ -223,6 +223,23 @@ def case_c():
     check("c4 new day + NinjaTrader restarted (no position file): entries blocked until flat is proven, the owner alerted",
           rr["ok"] is False and ad2.state_problem and any("carried" in a or "unknown" in a for a in r.alerts), (rr, ad2.state_problem))
     r.close()
+    # the owner opened his own LONG today before starting the PC: the stale carried leg must not CLOSEPOSITION it
+    r = Rig(when=(2026, 12, 2, 15, 0))
+    ad = r.make()
+    buy(ad, r)
+    st_m = os.path.getmtime(ad.state_path)
+    for n in os.listdir(r.fake.out):
+        if n.endswith("_Position.txt"):          # the position file changed after the bot's last save (a hand trade)
+            os.utime(os.path.join(r.fake.out, n), (st_m + 3600, st_m + 3600))
+    r.now[0] = dt.datetime(2026, 12, 3, 9, 0, tzinfo=ET).timestamp()
+    ad2 = r.make()
+    n0 = len(r.alerts)
+    r.step(ad2, n=3)
+    rr = buy(ad2, r, et=int(r.now[0]) - 60)
+    check("c6 new day, the position file changed while the bot was down (the owner's hand trade?): NOT closed blind, entries "
+          "blocked, the owner alerted", r.pos() == 2 and not ad2.legs and rr["ok"] is False and ad2.state_problem
+          and any("changed while the bot was down" in a for a in r.alerts[n0:]), (r.pos(), rr, r.alerts[n0:]))
+    r.close()
     # an unreadable-state block from yesterday is not forgotten at 18:00
     r = Rig(when=(2026, 12, 2, 16, 30))
     ad = r.make()
@@ -287,12 +304,27 @@ def case_e():
                 for n in names:
                     fh.write(f"{n},{int(r.now[0]) - 30},50000,0,0,50000\n")
 
-        rows(["Sim101", "MFFUEVOTHER2"])        # NinjaTrader is up and lists accounts, but not this one
+        rows(["Sim101", "MFFUEVOTHER2"])        # NinjaTrader lists accounts, never this one ("Accounts to write" filter)
         ad = r.make(extra)
         check("e0 live adapter enabled for the test account", not ad.disabled, ad.disabled)
         rr = buy(ad, r)
+        check("e0b never listed (an 'Accounts to write' filter without it, a Rapid bought today): NOT refused", rr["ok"], rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.now[0] += 600
+        rows(["Sim101", "MFFUEVTEST1"])
+        rr = buy(ad, r)
+        check("e0c listed: the entry goes and the account is remembered as listed", rr["ok"] and ad.listed_seen, rr)
+        ad.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r)})
+        r.now[0] += 600
+        rows(["Sim101", "MFFUEVOTHER2"])        # it was listed and is gone now (connection off / Name changed)
+        ad = r.make(extra)                      # also across a restart (listed_seen is in the state file)
+        n_orders = len(r.fake.orders)
+        rr = buy(ad, r)
         check("e1 account missing from NinjaTrader's fresh account list: entry refused up front with the reason, nothing sent",
-              rr["ok"] is False and "not listed" in str(rr.get("error")) and not ad.legs and not r.fake.orders, rr)
+              rr["ok"] is False and "no longer lists" in str(rr.get("error")) and not ad.legs
+              and len(r.fake.orders) == n_orders, rr)
+        check("e1b the refusal text names no account id (alerts can reach a public topic)",
+              "MFFUEVTEST1" not in str(rr.get("error")) and not any("MFFUEVTEST1" in a for a in r.alerts), (rr, r.alerts[-1:]))
         rows(["Sim101", "MFFUEVTEST1"])
         rr = buy(ad, r)
         check("e2 listed again: the entry goes", rr["ok"], rr)
@@ -437,6 +469,9 @@ def _case_j():
     for p in (ad.state_path + ".bak",):
         if os.path.exists(p):
             os.remove(p)
+    ad5 = r.make({"nt_file_tag": "x2_"}, name="lane2")
+    check("j5 another lane on the same account (its own file tag, no state file yet) never claims this lane's working orphan",
+          not ad5.state_problem and lg["stop_id"] in r.working(), (ad5.state_problem, r.working()))
     ad2 = r.make()
     check("j1 state file lost, a stop of ours still working with no trade: found from the audit log, entries blocked",
           ad2.state_problem and "working" in ad2.state_problem.get("text", ""), ad2.state_problem)
@@ -448,9 +483,10 @@ def _case_j():
     ad2.send({"sym": "NQ", "side": "exit", "reason": "TEST", "entry_t": T(r) + 60})
     ad3 = r.make(name="fresh")
     check("j4 a brand-new account (no state file, no audit log) is not blocked", not ad3.state_problem)
-    ad5 = r.make({"nt_file_tag": "x2_"}, name="lane2")
-    check("j5 another lane on the same account (its own file tag, no state file yet) never claims this lane's orders",
-          not ad5.state_problem)
+    ad.file_tag = ""
+    check("j6 own-order filter: file and socket transport names of this lane only",
+          ad._own_file("oif_le_1733150000000_3.txt") and ad._own_file("socket#le12")
+          and not ad._own_file("oif_le_x2_1733150000000_3.txt") and not ad._own_file("socket#x2_12"))
     r.close()
 
 

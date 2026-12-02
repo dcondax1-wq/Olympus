@@ -994,6 +994,7 @@ class NinjaTraderAdapter:
         self.sim = is_sim(self.account)
         self.env = "demo" if self.sim else "live"      # LiveBot._remember: memory source paper / live
         self.state_problem = None                      # the state file was unreadable: entries blocked until the account is flat
+        self.listed_seen = None                        # last time le_feed\\accounts.csv listed this account fresh (_account_not_listed)
         self._global_kill = False                      # True only inside kill(scope="global"): FLATTENEVERYTHING may be written
         self.disabled = self._live_gate()
         self.lock_problem = None if self.disabled else self._acquire_lock()
@@ -1748,11 +1749,17 @@ class NinjaTraderAdapter:
                 return None
             row = (r.get("rows") or {}).get(self.account)
             if row and row.get("fresh"):
+                self.listed_seen = float(self.clock())
+                return None
+            # wave-execfail-rt: LE_BarFeed's "Accounts to write" may list only some Names (ninjatrader/SETUP.md): an account
+            # that was never in the file (a new Rapid bought today) is unknown, never "missing". Refused only when it WAS listed
+            # within the last 7 days and is gone now
+            if not self.listed_seen or float(self.clock()) - float(self.listed_seen) > 7 * 86400:
                 return None
             listed = sorted(n for n, x in (r.get("rows") or {}).items() if x.get("fresh"))
-            return (f"NinjaTrader does not list the account {self.account} (not listed in its account list right now; it lists "
-                    f"{len(listed)} other account(s)): its connection is down (Connect on startup off?) or the account Name changed. "
-                    "Connect it in NinjaTrader (Connections), or fix the Name on the Start page")
+            return (f"NinjaTrader no longer lists the {self._push_account()} account (it lists {len(listed)} other account(s)): its "
+                    "connection is down (Connect on startup off?) or the account Name changed. Connect it in NinjaTrader "
+                    "(Connections), or fix the Name on the Start page (or add it to LE_BarFeed's Accounts to write)")
         except Exception:
             return None
 
@@ -2374,8 +2381,10 @@ class NinjaTraderAdapter:
 
     def _own_file(self, name: str) -> bool:
         """An order file name written by this adapter: oif_le_<file tag><ms>_<seq>.txt (no tag: digits right after oif_le_)."""
-        pre = f"oif_le_{self.file_tag}"
-        return name.startswith(pre) and name[len(pre):len(pre) + 1].isdigit()
+        for pre in (f"oif_le_{self.file_tag}", f"socket#{self.file_tag or 'le'}"):   # file / socket transport (nt_socket)
+            if name.startswith(pre) and name[len(pre):len(pre) + 1].isdigit():
+                return True
+        return False
 
     def _state_problem_resolved(self) -> bool:
         """The state file was unreadable: resolved once the owner confirmed (--confirm-reset), or once NinjaTrader shows every
@@ -2792,7 +2801,7 @@ class NinjaTraderAdapter:
         blob = {"version": 1, "day": _trading_day(self.clock()), "account": self.account, "saved_at": int(self.clock()),
                 "legs": self.legs, "withdrawn": self.withdrawn, "watch": self.watch, "killed": self.killed,
                 "seen_pos": self.seen_pos, "nt_reset": self.nt_reset, "state_problem": self.state_problem,
-                "entries_day": self.entries_day}
+                "entries_day": self.entries_day, "listed_seen": self.listed_seen}
         try:
             key = json.dumps({k: v for k, v in blob.items() if k != "saved_at"}, sort_keys=True, default=str)
             if key == getattr(self, "_saved_key", None) and os.path.exists(self.state_path) \
@@ -2895,6 +2904,8 @@ class NinjaTraderAdapter:
     def _apply_state(self, s):
         if s.get("account") != self.account:
             return
+        if isinstance(s.get("listed_seen"), (int, float)):
+            self.listed_seen = float(s["listed_seen"])
         if s.get("day") != _trading_day(self.clock()):
             self._carry_over(s)
             return
@@ -2919,8 +2930,17 @@ class NinjaTraderAdapter:
         day's entry count / signals and a NinjaTrader reset start fresh as before."""
         day = str(s.get("day") or "?")
         legs = [lg for lg in (s.get("legs") or []) if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES]
+        # wave-execfail-rt: the wall time the bot last wrote this state (a .bak carries saved_wall; else the file's own mtime):
+        # a position file written AFTER it changed while the bot was down (the owner's hand trade, another lane, a fill)
+        ref = s.get("saved_wall")
+        if not ref:
+            try:
+                ref = os.path.getmtime(self.state_path)
+            except OSError:
+                ref = None
         for lg in legs:
             lg["carried"] = day
+            lg.setdefault("carried_ref", ref)
             lg["seen_ids"] = []            # NinjaTrader's reports of an earlier day prove nothing now (a restart wipes them)
             lg["after_reset"] = True
         self.legs = legs
@@ -2936,9 +2956,14 @@ class NinjaTraderAdapter:
         inst = lg["instrument"]
         p = self.position_for(inst)
         want = "LONG" if lg["dir"] == 1 else "SHORT"
-        if p and p["side"] == want and int(lg.get("filled") or 0) > 0:
-            if lg["status"] == "closing":
-                return False                   # the regular closing branch confirms flat / retries
+        if lg["status"] == "closing" and p and p["side"] != "FLAT":
+            return False                       # the close already went out: the regular closing branch confirms flat / retries
+        # wave-execfail-rt: only a position file NOT written since the bot last saved this trade is provably that trade. MFFU
+        # flattens every account by 16:59 ET, so a position on a new trading day is far more likely the owner's hand trade (or
+        # another lane's on a shared account): never CLOSEPOSITION it blind; it is "unknown" below (entries blocked, alert)
+        ref, pm = lg.get("carried_ref"), (p or {}).get("mtime")
+        ours = ref is None or pm is None or float(pm) <= float(ref) + 2.0
+        if p and p["side"] == want and int(lg.get("filled") or 0) > 0 and ours:
             self._risk(f"the {want} {self._total(lg)} {inst} trade of {lg['carried']} is STILL OPEN after a restart (carried "
                        f"over the trading day: its flat time passed, its DAY stop / target may have expired). Flattening now.",
                        alert=True)
@@ -2957,8 +2982,9 @@ class NinjaTraderAdapter:
         if not self.state_problem:
             self.state_problem = {"since": time.time(),
                                   "text": f"the {want} {self._total(lg)} {inst} trade of {lg['carried']} was still open in the "
-                                          "state file and NinjaTrader shows no position for it now (position unknown, carried over a "
-                                          "restart)"}
+                                          "state file and NinjaTrader shows " + (f"a {p['side']} {p['qty']} {inst} position that "
+                                          "changed while the bot was down (yours? the bot did not close it)" if p else
+                                          "no position for it now") + " (position unknown, carried over a restart)"}
             self._save()
             self._risk(self.state_problem["text"] + ". No new entry until NinjaTrader shows this account FLAT or you check "
                        "NinjaTrader and run python -m engine.ninjatrader --confirm-reset. Check NinjaTrader Positions now.", alert=True)

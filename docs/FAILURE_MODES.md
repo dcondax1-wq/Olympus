@@ -50,5 +50,16 @@ clock instead of the wall clock. On the PC they are the same clock (no change); 
 ## New phone texts (all kind "guard", the same channel as the other NinjaTrader warnings)
 - "the LONG 2 MNQ ... trade of <day> is STILL OPEN after a restart ... Flattening now."
 - "the ... trade of <day> was still open in the state file and NinjaTrader shows no position for it now (position unknown ...)"
-- "NinjaTrader does not list the account ...: its connection is down (Connect on startup off?) or the account Name changed ..."
+- "NinjaTrader no longer lists the <label> account ...: its connection is down (Connect on startup off?) or the account Name changed ..."
+  (the account label, never its id; only when that account WAS in accounts.csv within 7 days)
+
+## Red team (wave-execfail-rt)
+- **Carried trade vs the owner's hand trade**: a carried leg is flattened only when the position file was not written since the
+  bot last saved that trade. A position that changed while the bot was down (the owner's own trade, another lane, a fill) is
+  never closed blind: entries blocked + alert ("changed while the bot was down"), cleared once flat or --confirm-reset.
+- **Account-not-listed false refusal**: LE_BarFeed's "Accounts to write" may list only some Names; an account never seen in
+  accounts.csv (e.g. a Rapid bought today) is unknown, not missing. Refused only if listed within 7 days (`listed_seen`, kept
+  in the state file across days).
+- **Own-order filter and the socket transport**: audit names `socket#<tag>N` count as this lane's (the unreadable-state
+  orphan cancel found nothing under socket mode).
 - "no state file, but N order(s) of the bot are still working at NinjaTrader with no trade of its own ..."
