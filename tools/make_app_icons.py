@@ -120,7 +120,7 @@ def targets(names):
 
 def render(apps):
     from playwright.sync_api import sync_playwright
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     jobs = [("apple-touch-icon.png", 180, "full"), ("icon-192.png", 192, "full"), ("icon-512.png", 512, "full"), ("icon-maskable-512.png", 512, "maskable")]
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=["--no-sandbox"], **({"executable_path": exe} if exe else {}))

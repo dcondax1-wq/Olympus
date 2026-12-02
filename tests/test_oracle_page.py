@@ -269,7 +269,7 @@ def ready(p, mode=None, timeout=90000):
 
 def launch(pw):
     """Chromium with WebGL in software (SwiftShader): the installed full Chromium when there is one."""
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     return pw.chromium.launch(args=["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], **({"executable_path": exe} if exe else {}))
 
 

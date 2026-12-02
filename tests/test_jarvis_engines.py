@@ -282,7 +282,7 @@ def main():
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"], **({"executable_path": exe} if exe else {}))
             run_ok(br, url)
             run_crash(br, url)

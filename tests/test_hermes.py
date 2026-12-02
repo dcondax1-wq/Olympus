@@ -284,7 +284,7 @@ def run_browser():
     base = f"http://127.0.0.1:{srv.server_address[1]}/nq-dashboard/hermes/"
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
 
             def page(kalshi=None, reduced=False, planner=None, expect=(), slow_kalshi=False):

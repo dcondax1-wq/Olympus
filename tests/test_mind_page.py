@@ -1177,7 +1177,7 @@ def main():
     origin = f"http://127.0.0.1:{srv.server_port}"
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
         br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
         try:
             demo_cases(br, origin)

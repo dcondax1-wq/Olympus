@@ -572,7 +572,7 @@ def part_browser():
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
-            exe = next(iter(sorted(__import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(__import__("glob").glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
             ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
             H.feeds(ctx, H.kalshi_feed())

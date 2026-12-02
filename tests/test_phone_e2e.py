@@ -671,7 +671,7 @@ from tests import browser_kit as BK  # noqa: E402  (shared launch: one reused br
 
 
 def chrome_exe():
-    return next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    return next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
 
 
 class Phone:

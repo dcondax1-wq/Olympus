@@ -351,7 +351,7 @@ def browser():
     from playwright.sync_api import sync_playwright
     M.MOCK["js"] = None
     with sync_playwright() as pw:
-        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
         br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))
         try:
             ctx, p, log = M.new_page(br, origin, (390, 844))

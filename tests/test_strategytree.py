@@ -313,7 +313,7 @@ def test_page():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/tree/index.html"
     os.makedirs(PAGE_SHOTS, exist_ok=True)
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     real = doc["honesty"]["real"]
     plc = [x["hold_pct"] for x in doc["honesty"].get("placebo", [])]
     chance_beaten = bool(plc) and real["hold_pct"] > max(plc) + 10
@@ -538,7 +538,7 @@ def test_page_plus():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/tree/index.html"
     os.makedirs(PAGE_SHOTS, exist_ok=True)
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     try:
         with sync_playwright() as pw:
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}))

@@ -392,7 +392,7 @@ def part_g(tmp):
     srv2, url_demo = _site(tmp, "site2", False)
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             errs = []
             ctx, p = _open(br, url, errs)
@@ -556,7 +556,7 @@ def part_j(tmp):
     d = json.load(open(os.path.join(PAGE, "pantheon.json"), encoding="utf-8"))
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             errs = []
             ctx, p = _open(br, url + "?q=off", errs)
@@ -647,7 +647,7 @@ def part_k(tmp):
     srv, url = _site(tmp, "site_k", True)
     try:
         with sync_playwright() as pw:
-            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+            exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
             br = pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
             errs = []
             ctx, p = _open(br, url + "?q=off", errs)

@@ -194,7 +194,7 @@ def dist(s1, s2):
 
 def run_browser(url, shots):
     from playwright.sync_api import sync_playwright
-    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+    exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
     errs, fetched = [], []
 
     def watch(p):

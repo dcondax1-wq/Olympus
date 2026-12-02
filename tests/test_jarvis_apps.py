@@ -707,7 +707,7 @@ def run_browser(oa, ob, tmp, example):
     from playwright.sync_api import sync_playwright
     harness = oa + "/nq-dashboard/jarvis/apps_harness.html"
     with sync_playwright() as pw:
-        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
+        exe = next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux*/chrome"))), None)
         br = BK.launch(pw)
         ctx = br.new_context(viewport={"width": 390, "height": 844})
         ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1[:/])"), lambda r: r.abort())      # nothing leaves this machine
