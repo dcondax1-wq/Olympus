@@ -1,0 +1,949 @@
+{
+ "id": "news",
+ "title": "News reactions",
+ "asof": "2026-12-02T12:23 ET",
+ "headline": "Next big one: Jobs report (NFP) Fri 08:30 ET - 4 times in 5 NQ runs less than 299 pts ($598 per MNQ) within the hour; size it, don't guess its direction.",
+ "today": [
+  {
+   "k": "Thu Dec 03 08:30 ET - Jobless claims",
+   "v": "15 min: half the time it runs 62+ pts, 4 in 5 under 101; 60 min: 92 / 147 pts",
+   "why": "241 past releases. 60-min run p50 92 pts ($185/MNQ), p80 147 pts ($293/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+  },
+  {
+   "k": "Thu Dec 03 10:00 ET - ISM services",
+   "v": "15 min: half the time it runs 117+ pts, 4 in 5 under 169; 60 min: 166 / 266 pts",
+   "why": "60 past releases. 60-min run p50 166 pts ($331/MNQ), p80 266 pts ($531/MNQ). First 5-min move continued 48% / faded 30% by 60 min; settles in ~5 min; both sides of the pre-news 30-min range taken 10%; day range 0.99x ATR. Direction: not forecast (no surprise data)."
+  },
+  {
+   "k": "Fri Dec 04 08:30 ET - Jobs report (NFP)",
+   "v": "15 min: half the time it runs 167+ pts, 4 in 5 under 225; 60 min: 195 / 299 pts",
+   "why": "37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ). First 5-min move continued 38% / faded 32% by 60 min; settles in ~45 min; both sides of the pre-news 30-min range taken 51%; day range 1.16x ATR. Direction: not forecast (no surprise data)."
+  },
+  {
+   "k": "Fri Dec 04 10:00 ET - UMich sentiment",
+   "v": "no reaction history in the repo",
+   "why": "Fewer than 8 past dated releases of this kind in the repo calendar, so no band is stated; treat it as a live-risk minute and do not assume a size."
+  },
+  {
+   "k": "Bot news window",
+   "v": "LIT and ATLAS: none (they trade through releases)",
+   "why": "Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM (09:30-11:30) with no news filter, so an 08:30 release lands before its NY window and FOMC (14:00) lands after it. The old Liquidity Engine model (engine/model.py) is the one with a news window: no entries 15 min before to 30 min after a high release, none after 13:00 on FOMC days, flat 5 min before."
+  }
+ ],
+ "stats": [
+  {
+   "k": "CPI: median first move",
+   "v": "1m 91 (2026, n 10) / 5m 75 / 15m 75 / 60m 66 pts (= 0.25 ATR at 15m; $150/MNQ)",
+   "n": 36
+  },
+  {
+   "k": "CPI: first 5-min move by 60 min",
+   "v": "continues 25% / holds 56% / fades 19%; settles ~35 min (p80 60); both-way sweep 47%; day range 1.06x ATR",
+   "n": 36
+  },
+  {
+   "k": "Jobs report (NFP): median first move",
+   "v": "1m 47 (2026, n 11) / 5m 61 / 15m 59 / 60m 67 pts (= 0.16 ATR at 15m; $118/MNQ)",
+   "n": 37
+  },
+  {
+   "k": "Jobs report (NFP): first 5-min move by 60 min",
+   "v": "continues 38% / holds 30% / fades 32%; settles ~45 min (p80 104); both-way sweep 51%; day range 1.16x ATR",
+   "n": 37
+  },
+  {
+   "k": "PPI: median first move",
+   "v": "1m 32 (2026, n 11) / 5m 46 / 15m 45 / 60m 55 pts (= 0.10 ATR at 15m; $90/MNQ)",
+   "n": 36
+  },
+  {
+   "k": "PPI: first 5-min move by 60 min",
+   "v": "continues 50% / holds 39% / fades 11%; settles ~20 min (p80 50); both-way sweep 53%; day range 0.87x ATR",
+   "n": 36
+  },
+  {
+   "k": "FOMC decision: median first move",
+   "v": "1m 21 (2026, n 7) / 5m 48 / 15m 46 / 60m 90 pts (= 0.13 ATR at 15m; $91/MNQ)",
+   "n": 41
+  },
+  {
+   "k": "FOMC decision: first 5-min move by 60 min",
+   "v": "continues 49% / holds 17% / fades 34%; settles ~130 min (p80 240); both-way sweep 76%; day range 1.19x ATR",
+   "n": 41
+  },
+  {
+   "k": "FOMC press conference: median first move",
+   "v": "1m 13 (2026, n 7) / 5m 31 / 15m 65 / 60m 102 pts (= 0.15 ATR at 15m; $130/MNQ)",
+   "n": 41
+  },
+  {
+   "k": "FOMC press conference: first 5-min move by 60 min",
+   "v": "continues 42% / holds 12% / fades 46%; settles ~105 min (p80 240); both-way sweep 39%; day range 1.19x ATR",
+   "n": 41
+  },
+  {
+   "k": "Jobless claims (dates by rule): median first move",
+   "v": "1m 6 (2026, n 42) / 5m 13 / 15m 20 / 60m 29 pts (= 0.06 ATR at 15m; $40/MNQ)",
+   "n": 241
+  },
+  {
+   "k": "Jobless claims: first 5-min move by 60 min",
+   "v": "continues 49% / holds 14% / fades 36%; settles ~10 min (p80 35); both-way sweep 40%; day range 1.04x ATR",
+   "n": 241
+  },
+  {
+   "k": "ISM manufacturing (dates by rule): median first move",
+   "v": "1m 11 (2026, n 11) / 5m 23 / 15m 34 / 60m 65 pts (= 0.09 ATR at 15m; $68/MNQ)",
+   "n": 60
+  },
+  {
+   "k": "ISM manufacturing: first 5-min move by 60 min",
+   "v": "continues 48% / holds 10% / fades 42%; settles ~5 min (p80 36); both-way sweep 17%; day range 1.00x ATR",
+   "n": 60
+  },
+  {
+   "k": "ISM services (dates by rule): median first move",
+   "v": "1m 41 (2026, n 10) / 5m 32 / 15m 37 / 60m 64 pts (= 0.11 ATR at 15m; $74/MNQ)",
+   "n": 60
+  },
+  {
+   "k": "ISM services: first 5-min move by 60 min",
+   "v": "continues 48% / holds 22% / fades 30%; settles ~5 min (p80 21); both-way sweep 10%; day range 0.99x ATR",
+   "n": 60
+  },
+  {
+   "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
+   "v": "CPI continues 25% vs 52% on plain days (Holm p 0.013). Everything else: a coin flip like any other hour.",
+   "n": 552
+  },
+  {
+   "k": "Plain day at 08:15 (baseline)",
+   "v": "15m 10 / 60m 24 pts; continues 52% / fades 37%; both-way sweep 31%; day range 0.87x ATR",
+   "n": 463
+  },
+  {
+   "k": "Plain day at 08:30 (baseline)",
+   "v": "15m 16 / 60m 26 pts; continues 52% / fades 35%; both-way sweep 28%; day range 0.87x ATR",
+   "n": 463
+  },
+  {
+   "k": "Plain day at 09:45 (baseline)",
+   "v": "15m 29 / 60m 61 pts; continues 51% / fades 39%; both-way sweep 25%; day range 0.87x ATR",
+   "n": 463
+  },
+  {
+   "k": "Plain day at 10:00 (baseline)",
+   "v": "15m 27 / 60m 55 pts; continues 53% / fades 34%; both-way sweep 11%; day range 0.87x ATR",
+   "n": 463
+  },
+  {
+   "k": "Plain day at 14:00 (baseline)",
+   "v": "15m 14 / 60m 25 pts; continues 48% / fades 40%; both-way sweep 23%; day range 0.88x ATR",
+   "n": 444
+  },
+  {
+   "k": "Plain day at 14:30 (baseline)",
+   "v": "15m 13 / 60m 26 pts; continues 50% / fades 39%; both-way sweep 23%; day range 0.88x ATR",
+   "n": 444
+  },
+  {
+   "k": "LIT backtest on high-impact days (since 2022-05-04, costs in)",
+   "v": "win 58%, +0.03R, $+43/trade, PF 1.26",
+   "n": 73
+  },
+  {
+   "k": "LIT backtest on other days (since 2021-11-09, costs in)",
+   "v": "win 54%, +0.18R, $+75/trade, PF 1.42",
+   "n": 558
+  },
+  {
+   "k": "ATLAS backtest on high-impact days (since 2021-11-03, costs in)",
+   "v": "win 39%, -0.01R, $-2/trade, PF 0.99",
+   "n": 146
+  },
+  {
+   "k": "ATLAS backtest on other days (since 2021-11-04, costs in)",
+   "v": "win 39%, +0.17R, $+43/trade, PF 1.29",
+   "n": 1136
+  },
+  {
+   "k": "Surprise (actual vs consensus)",
+   "v": "not in the repo: reaction size only, no direction call",
+   "n": 0
+  }
+ ],
+ "score": {
+  "hits": 784,
+  "tries": 962,
+  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 481 releases at 60 min (target 80%) and 83% of 481 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 48% (n 345): the event bands are needed and roughly calibrated. Direction is not forecast.",
+  "by_h": {
+   "15": {
+    "n": 481,
+    "in50": 260,
+    "in80": 400,
+    "naive_n": 345,
+    "naive80": 142
+   },
+   "60": {
+    "n": 481,
+    "in50": 257,
+    "in80": 384,
+    "naive_n": 345,
+    "naive80": 164
+   }
+  },
+  "by_kind_60": {
+   "cpi": {
+    "n": 28,
+    "in50_pct": 53.6,
+    "in80_pct": 82.1
+   },
+   "nfp": {
+    "n": 29,
+    "in50_pct": 58.6,
+    "in80_pct": 82.8
+   },
+   "ppi": {
+    "n": 28,
+    "in50_pct": 39.3,
+    "in80_pct": 78.6
+   },
+   "fomc": {
+    "n": 32,
+    "in50_pct": 59.4,
+    "in80_pct": 78.1
+   },
+   "fomc_pc": {
+    "n": 32,
+    "in50_pct": 71.9,
+    "in80_pct": 90.6
+   },
+   "claims": {
+    "n": 230,
+    "in50_pct": 51.3,
+    "in80_pct": 80.4
+   },
+   "ism_m": {
+    "n": 51,
+    "in50_pct": 47.1,
+    "in80_pct": 74.5
+   },
+   "ism_s": {
+    "n": 51,
+    "in50_pct": 58.8,
+    "in80_pct": 74.5
+   }
+  }
+ },
+ "src": "tools/hubs/build_news.py",
+ "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
+ "atr14": 986.8,
+ "kinds": {
+  "cpi": {
+   "n": 36,
+   "mv1": {
+    "n": 10,
+    "med_pts": 91.0,
+    "p80_pts": 149.2,
+    "med_atr": 0.152,
+    "exc_med_u": 5.9588,
+    "exc_p80_u": 7.5637
+   },
+   "mv5": {
+    "n": 36,
+    "med_pts": 74.9,
+    "p80_pts": 152.8,
+    "med_atr": 0.204,
+    "exc_med_u": 6.2096,
+    "exc_p80_u": 9.5041
+   },
+   "mv15": {
+    "n": 36,
+    "med_pts": 75.2,
+    "p80_pts": 134.8,
+    "med_atr": 0.247,
+    "exc_med_u": 7.0424,
+    "exc_p80_u": 9.7269
+   },
+   "mv60": {
+    "n": 36,
+    "med_pts": 66.5,
+    "p80_pts": 125.8,
+    "med_atr": 0.175,
+    "exc_med_u": 7.5232,
+    "exc_p80_u": 9.7269
+   },
+   "cont": {
+    "n": 36,
+    "continues": 25.0,
+    "holds": 55.6,
+    "fades": 19.4
+   },
+   "settle_med": 35.0,
+   "settle_p80": 60.0,
+   "day_x_med": 1.06,
+   "sweep2": 47.2
+  },
+  "nfp": {
+   "n": 37,
+   "mv1": {
+    "n": 11,
+    "med_pts": 47.2,
+    "p80_pts": 92.2,
+    "med_atr": 0.06,
+    "exc_med_u": 3.6558,
+    "exc_p80_u": 5.2526
+   },
+   "mv5": {
+    "n": 37,
+    "med_pts": 61.2,
+    "p80_pts": 99.0,
+    "med_atr": 0.163,
+    "exc_med_u": 4.996,
+    "exc_p80_u": 6.7131
+   },
+   "mv15": {
+    "n": 37,
+    "med_pts": 58.8,
+    "p80_pts": 117.0,
+    "med_atr": 0.161,
+    "exc_med_u": 5.3166,
+    "exc_p80_u": 7.1618
+   },
+   "mv60": {
+    "n": 37,
+    "med_pts": 67.0,
+    "p80_pts": 139.9,
+    "med_atr": 0.165,
+    "exc_med_u": 6.2011,
+    "exc_p80_u": 9.5253
+   },
+   "cont": {
+    "n": 37,
+    "continues": 37.8,
+    "holds": 29.7,
+    "fades": 32.4
+   },
+   "settle_med": 45.0,
+   "settle_p80": 104.0,
+   "day_x_med": 1.16,
+   "sweep2": 51.4
+  },
+  "ppi": {
+   "n": 36,
+   "mv1": {
+    "n": 11,
+    "med_pts": 32.2,
+    "p80_pts": 54.2,
+    "med_atr": 0.072,
+    "exc_med_u": 2.2182,
+    "exc_p80_u": 2.9977
+   },
+   "mv5": {
+    "n": 36,
+    "med_pts": 45.9,
+    "p80_pts": 81.5,
+    "med_atr": 0.114,
+    "exc_med_u": 3.3605,
+    "exc_p80_u": 5.2303
+   },
+   "mv15": {
+    "n": 36,
+    "med_pts": 45.1,
+    "p80_pts": 76.0,
+    "med_atr": 0.095,
+    "exc_med_u": 3.9063,
+    "exc_p80_u": 6.0585
+   },
+   "mv60": {
+    "n": 36,
+    "med_pts": 55.4,
+    "p80_pts": 79.8,
+    "med_atr": 0.122,
+    "exc_med_u": 4.1748,
+    "exc_p80_u": 6.79
+   },
+   "cont": {
+    "n": 36,
+    "continues": 50.0,
+    "holds": 38.9,
+    "fades": 11.1
+   },
+   "settle_med": 20.0,
+   "settle_p80": 50.0,
+   "day_x_med": 0.87,
+   "sweep2": 52.8
+  },
+  "fomc": {
+   "n": 41,
+   "mv1": {
+    "n": 7,
+    "med_pts": 20.8,
+    "p80_pts": 109.9,
+    "med_atr": 0.051,
+    "exc_med_u": 2.191,
+    "exc_p80_u": 4.7454
+   },
+   "mv5": {
+    "n": 41,
+    "med_pts": 47.8,
+    "p80_pts": 88.0,
+    "med_atr": 0.131,
+    "exc_med_u": 4.1815,
+    "exc_p80_u": 6.3173
+   },
+   "mv15": {
+    "n": 41,
+    "med_pts": 45.5,
+    "p80_pts": 109.2,
+    "med_atr": 0.128,
+    "exc_med_u": 4.9858,
+    "exc_p80_u": 8.5412
+   },
+   "mv60": {
+    "n": 41,
+    "med_pts": 90.5,
+    "p80_pts": 200.2,
+    "med_atr": 0.249,
+    "exc_med_u": 9.9379,
+    "exc_p80_u": 13.765
+   },
+   "cont": {
+    "n": 41,
+    "continues": 48.8,
+    "holds": 17.1,
+    "fades": 34.1
+   },
+   "settle_med": 130.0,
+   "settle_p80": 240.0,
+   "day_x_med": 1.19,
+   "sweep2": 75.6
+  },
+  "fomc_pc": {
+   "n": 41,
+   "mv1": {
+    "n": 7,
+    "med_pts": 13.2,
+    "p80_pts": 24.5,
+    "med_atr": 0.036,
+    "exc_med_u": 0.9067,
+    "exc_p80_u": 1.0966
+   },
+   "mv5": {
+    "n": 41,
+    "med_pts": 31.0,
+    "p80_pts": 63.2,
+    "med_atr": 0.106,
+    "exc_med_u": 2.7783,
+    "exc_p80_u": 4.6895
+   },
+   "mv15": {
+    "n": 41,
+    "med_pts": 64.8,
+    "p80_pts": 151.0,
+    "med_atr": 0.151,
+    "exc_med_u": 6.5241,
+    "exc_p80_u": 9.0769
+   },
+   "mv60": {
+    "n": 41,
+    "med_pts": 102.2,
+    "p80_pts": 267.5,
+    "med_atr": 0.295,
+    "exc_med_u": 10.0425,
+    "exc_p80_u": 14.8709
+   },
+   "cont": {
+    "n": 41,
+    "continues": 41.5,
+    "holds": 12.2,
+    "fades": 46.3
+   },
+   "settle_med": 105.0,
+   "settle_p80": 240.0,
+   "day_x_med": 1.19,
+   "sweep2": 39.0
+  },
+  "claims": {
+   "n": 241,
+   "mv1": {
+    "n": 42,
+    "med_pts": 5.8,
+    "p80_pts": 21.5,
+    "med_atr": 0.012,
+    "exc_med_u": 0.6411,
+    "exc_p80_u": 1.3182
+   },
+   "mv5": {
+    "n": 241,
+    "med_pts": 13.2,
+    "p80_pts": 29.0,
+    "med_atr": 0.042,
+    "exc_med_u": 1.4929,
+    "exc_p80_u": 2.3551
+   },
+   "mv15": {
+    "n": 241,
+    "med_pts": 20.0,
+    "p80_pts": 42.5,
+    "med_atr": 0.061,
+    "exc_med_u": 1.9753,
+    "exc_p80_u": 3.2084
+   },
+   "mv60": {
+    "n": 241,
+    "med_pts": 29.2,
+    "p80_pts": 61.8,
+    "med_atr": 0.088,
+    "exc_med_u": 2.943,
+    "exc_p80_u": 4.67
+   },
+   "cont": {
+    "n": 241,
+    "continues": 49.0,
+    "holds": 14.5,
+    "fades": 36.5
+   },
+   "settle_med": 10.0,
+   "settle_p80": 35.0,
+   "day_x_med": 1.04,
+   "sweep2": 40.2
+  },
+  "ism_m": {
+   "n": 60,
+   "mv1": {
+    "n": 11,
+    "med_pts": 11.0,
+    "p80_pts": 32.2,
+    "med_atr": 0.018,
+    "exc_med_u": 1.407,
+    "exc_p80_u": 1.8982
+   },
+   "mv5": {
+    "n": 60,
+    "med_pts": 22.8,
+    "p80_pts": 36.5,
+    "med_atr": 0.065,
+    "exc_med_u": 2.3881,
+    "exc_p80_u": 3.4366
+   },
+   "mv15": {
+    "n": 60,
+    "med_pts": 34.0,
+    "p80_pts": 75.9,
+    "med_atr": 0.092,
+    "exc_med_u": 3.4449,
+    "exc_p80_u": 4.9041
+   },
+   "mv60": {
+    "n": 60,
+    "med_pts": 64.9,
+    "p80_pts": 121.0,
+    "med_atr": 0.233,
+    "exc_med_u": 6.1991,
+    "exc_p80_u": 8.2148
+   },
+   "cont": {
+    "n": 60,
+    "continues": 48.3,
+    "holds": 10.0,
+    "fades": 41.7
+   },
+   "settle_med": 5.0,
+   "settle_p80": 36.0,
+   "day_x_med": 1.0,
+   "sweep2": 16.7
+  },
+  "ism_s": {
+   "n": 60,
+   "mv1": {
+    "n": 10,
+    "med_pts": 41.2,
+    "p80_pts": 48.5,
+    "med_atr": 0.074,
+    "exc_med_u": 2.2975,
+    "exc_p80_u": 2.5438
+   },
+   "mv5": {
+    "n": 60,
+    "med_pts": 31.5,
+    "p80_pts": 62.7,
+    "med_atr": 0.105,
+    "exc_med_u": 2.7781,
+    "exc_p80_u": 3.9788
+   },
+   "mv15": {
+    "n": 60,
+    "med_pts": 36.8,
+    "p80_pts": 73.7,
+    "med_atr": 0.113,
+    "exc_med_u": 3.7133,
+    "exc_p80_u": 5.3922
+   },
+   "mv60": {
+    "n": 60,
+    "med_pts": 64.1,
+    "p80_pts": 109.7,
+    "med_atr": 0.194,
+    "exc_med_u": 5.2755,
+    "exc_p80_u": 8.4553
+   },
+   "cont": {
+    "n": 60,
+    "continues": 48.3,
+    "holds": 21.7,
+    "fades": 30.0
+   },
+   "settle_med": 5.0,
+   "settle_p80": 21.0,
+   "day_x_med": 0.99,
+   "sweep2": 10.0
+  }
+ },
+ "baseline": {
+  "08:15": {
+   "n": 463,
+   "mv1": {
+    "n": 124,
+    "med_pts": 4.2,
+    "p80_pts": 10.9,
+    "med_atr": 0.008,
+    "exc_med_u": 0.3368,
+    "exc_p80_u": 0.5968
+   },
+   "mv5": {
+    "n": 463,
+    "med_pts": 6.0,
+    "p80_pts": 13.0,
+    "med_atr": 0.017,
+    "exc_med_u": 0.5487,
+    "exc_p80_u": 0.9366
+   },
+   "mv15": {
+    "n": 463,
+    "med_pts": 10.2,
+    "p80_pts": 22.8,
+    "med_atr": 0.03,
+    "exc_med_u": 1.0061,
+    "exc_p80_u": 1.6602
+   },
+   "mv60": {
+    "n": 463,
+    "med_pts": 24.2,
+    "p80_pts": 48.8,
+    "med_atr": 0.07,
+    "exc_med_u": 2.3466,
+    "exc_p80_u": 3.5821
+   },
+   "cont": {
+    "n": 456,
+    "continues": 52.4,
+    "holds": 10.7,
+    "fades": 36.8
+   },
+   "settle_med": 0.0,
+   "settle_p80": 15.0,
+   "day_x_med": 0.87,
+   "sweep2": 30.9
+  },
+  "08:30": {
+   "n": 463,
+   "mv1": {
+    "n": 124,
+    "med_pts": 6.4,
+    "p80_pts": 12.6,
+    "med_atr": 0.012,
+    "exc_med_u": 0.4488,
+    "exc_p80_u": 0.7243
+   },
+   "mv5": {
+    "n": 463,
+    "med_pts": 9.0,
+    "p80_pts": 21.4,
+    "med_atr": 0.025,
+    "exc_med_u": 0.8112,
+    "exc_p80_u": 1.4256
+   },
+   "mv15": {
+    "n": 463,
+    "med_pts": 15.8,
+    "p80_pts": 34.2,
+    "med_atr": 0.044,
+    "exc_med_u": 1.3065,
+    "exc_p80_u": 2.3823
+   },
+   "mv60": {
+    "n": 463,
+    "med_pts": 26.0,
+    "p80_pts": 55.2,
+    "med_atr": 0.069,
+    "exc_med_u": 2.463,
+    "exc_p80_u": 3.801
+   },
+   "cont": {
+    "n": 458,
+    "continues": 52.2,
+    "holds": 13.1,
+    "fades": 34.7
+   },
+   "settle_med": 0.0,
+   "settle_p80": 10.0,
+   "day_x_med": 0.87,
+   "sweep2": 27.9
+  },
+  "09:45": {
+   "n": 463,
+   "mv1": {
+    "n": 124,
+    "med_pts": 14.4,
+    "p80_pts": 29.5,
+    "med_atr": 0.028,
+    "exc_med_u": 1.0668,
+    "exc_p80_u": 1.6404
+   },
+   "mv5": {
+    "n": 463,
+    "med_pts": 19.0,
+    "p80_pts": 39.2,
+    "med_atr": 0.052,
+    "exc_med_u": 1.7013,
+    "exc_p80_u": 2.5227
+   },
+   "mv15": {
+    "n": 463,
+    "med_pts": 29.0,
+    "p80_pts": 65.8,
+    "med_atr": 0.083,
+    "exc_med_u": 2.7418,
+    "exc_p80_u": 4.2143
+   },
+   "mv60": {
+    "n": 463,
+    "med_pts": 60.8,
+    "p80_pts": 121.9,
+    "med_atr": 0.169,
+    "exc_med_u": 5.213,
+    "exc_p80_u": 8.1379
+   },
+   "cont": {
+    "n": 460,
+    "continues": 50.9,
+    "holds": 10.0,
+    "fades": 39.1
+   },
+   "settle_med": 0.0,
+   "settle_p80": 15.0,
+   "day_x_med": 0.87,
+   "sweep2": 24.8
+  },
+  "10:00": {
+   "n": 463,
+   "mv1": {
+    "n": 124,
+    "med_pts": 13.1,
+    "p80_pts": 26.8,
+    "med_atr": 0.025,
+    "exc_med_u": 0.9716,
+    "exc_p80_u": 1.5882
+   },
+   "mv5": {
+    "n": 463,
+    "med_pts": 18.2,
+    "p80_pts": 36.7,
+    "med_atr": 0.049,
+    "exc_med_u": 1.7175,
+    "exc_p80_u": 2.7084
+   },
+   "mv15": {
+    "n": 463,
+    "med_pts": 27.0,
+    "p80_pts": 64.8,
+    "med_atr": 0.075,
+    "exc_med_u": 2.6152,
+    "exc_p80_u": 4.3061
+   },
+   "mv60": {
+    "n": 463,
+    "med_pts": 55.2,
+    "p80_pts": 114.2,
+    "med_atr": 0.152,
+    "exc_med_u": 4.5565,
+    "exc_p80_u": 7.8255
+   },
+   "cont": {
+    "n": 460,
+    "continues": 53.3,
+    "holds": 12.4,
+    "fades": 34.3
+   },
+   "settle_med": 0.0,
+   "settle_p80": 15.0,
+   "day_x_med": 0.87,
+   "sweep2": 10.8
+  },
+  "14:00": {
+   "n": 444,
+   "mv1": {
+    "n": 119,
+    "med_pts": 6.5,
+    "p80_pts": 13.5,
+    "med_atr": 0.011,
+    "exc_med_u": 0.4541,
+    "exc_p80_u": 0.8115
+   },
+   "mv5": {
+    "n": 444,
+    "med_pts": 9.0,
+    "p80_pts": 17.5,
+    "med_atr": 0.024,
+    "exc_med_u": 0.8415,
+    "exc_p80_u": 1.3886
+   },
+   "mv15": {
+    "n": 444,
+    "med_pts": 13.8,
+    "p80_pts": 28.6,
+    "med_atr": 0.036,
+    "exc_med_u": 1.336,
+    "exc_p80_u": 2.2496
+   },
+   "mv60": {
+    "n": 444,
+    "med_pts": 25.4,
+    "p80_pts": 56.4,
+    "med_atr": 0.068,
+    "exc_med_u": 2.6145,
+    "exc_p80_u": 4.2797
+   },
+   "cont": {
+    "n": 444,
+    "continues": 48.4,
+    "holds": 11.0,
+    "fades": 40.5
+   },
+   "settle_med": 0.0,
+   "settle_p80": 15.0,
+   "day_x_med": 0.88,
+   "sweep2": 23.0
+  },
+  "14:30": {
+   "n": 444,
+   "mv1": {
+    "n": 119,
+    "med_pts": 5.2,
+    "p80_pts": 11.9,
+    "med_atr": 0.01,
+    "exc_med_u": 0.4257,
+    "exc_p80_u": 0.7289
+   },
+   "mv5": {
+    "n": 444,
+    "med_pts": 8.6,
+    "p80_pts": 17.7,
+    "med_atr": 0.023,
+    "exc_med_u": 0.8287,
+    "exc_p80_u": 1.2728
+   },
+   "mv15": {
+    "n": 444,
+    "med_pts": 13.0,
+    "p80_pts": 30.1,
+    "med_atr": 0.035,
+    "exc_med_u": 1.3364,
+    "exc_p80_u": 2.2248
+   },
+   "mv60": {
+    "n": 444,
+    "med_pts": 25.6,
+    "p80_pts": 58.3,
+    "med_atr": 0.072,
+    "exc_med_u": 2.5661,
+    "exc_p80_u": 4.3934
+   },
+   "cont": {
+    "n": 440,
+    "continues": 50.2,
+    "holds": 10.5,
+    "fades": 39.3
+   },
+   "settle_med": 0.0,
+   "settle_p80": 20.0,
+   "day_x_med": 0.88,
+   "sweep2": 23.0
+  }
+ },
+ "next": [
+  {
+   "date": "2026-12-03",
+   "time": "08:30",
+   "kind": "claims",
+   "also": [],
+   "src": "econ_calendar.json"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "10:00",
+   "kind": "ism_s",
+   "also": [],
+   "src": "econ_calendar.json"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:30",
+   "kind": "nfp",
+   "also": [],
+   "src": "events.csv"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "10:00",
+   "kind": "umich",
+   "also": [],
+   "src": "econ_calendar.json"
+  }
+ ],
+ "bot_window": "Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM (09:30-11:30) with no news filter, so an 08:30 release lands before its NY window and FOMC (14:00) lands after it. The old Liquidity Engine model (engine/model.py) is the one with a news window: no entries 15 min before to 30 min after a high release, none after 13:00 on FOMC days, flat 5 min before.",
+ "scaling_test": {
+  "picked": "sqrt(atr)",
+  "note": "three ways to scale a kind's past runs to today's volatility, walk-forward % inside p50 / p80 (targets 50 / 80); ATR alone fitted 2021-25 a hair better but over-widened 2026 (92% inside p80), raw points under-covered 2026; sqrt(ATR) picked after seeing both spans, so treat 2026 as partly in-sample for the choice of scaling",
+  "pct": {
+   "atr": {
+    "2021-25": [
+     53.4,
+     79.6
+    ],
+    "2026": [
+     64.8,
+     91.7
+    ]
+   },
+   "none (raw points)": {
+    "2021-25": [
+     52.3,
+     81.5
+    ],
+    "2026": [
+     34.3,
+     63.9
+    ]
+   },
+   "sqrt(atr)": {
+    "2021-25": [
+     55.5,
+     81.2
+    ],
+    "2026": [
+     46.3,
+     75.0
+    ]
+   }
+  }
+ },
+ "data_gaps": [
+  "no actual-vs-consensus history (no paid feed): direction is not forecast",
+  "CPI / NFP / PPI dated from Sep 2023; FOMC from Oct 2021 (5m bars start there)",
+  "jobless claims and ISM dates are rule-derived, not official",
+  "retail sales / GDP / PCE / JOLTS / Powell speeches: too few dated past releases in the repo"
+ ],
+ "levels": []
+}
