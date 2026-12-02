@@ -1,0 +1,838 @@
+{
+ "days": [
+  "2026-09-27",
+  "2026-11-26",
+  53
+ ],
+ "sessions": 44,
+ "trades": {
+  "LIT": {
+   "n": 17,
+   "with_of": 17
+  },
+  "ATLAS": {
+   "n": 31,
+   "with_of": 31
+  }
+ },
+ "tests": [
+  {
+   "s": "LIT",
+   "g": "G1",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 8.56,
+     "net": 9548,
+     "per_month": 9548,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.16,
+     "net": 7458,
+     "per_month": 3559,
+     "dd": -2090
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "G2",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 8.56,
+     "net": 9548,
+     "per_month": 9548,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.16,
+     "net": 7458,
+     "per_month": 3559,
+     "dd": -2090
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "G3",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 8.56,
+     "net": 9548,
+     "per_month": 9548,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.16,
+     "net": 7458,
+     "per_month": 3559,
+     "dd": -2090
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X1",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": 0,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 8.56,
+     "net": 9548,
+     "per_month": 9548,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.16,
+     "net": 7458,
+     "per_month": 3559,
+     "dd": -2090
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X2",
+   "changed": 12,
+   "dA": -7312,
+   "dB": 697,
+   "d_all": -6615,
+   "d_all_plus1tick": -6643,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 3.65,
+     "net": 2236,
+     "per_month": 2236,
+     "dd": -549
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.12,
+     "net": -1393,
+     "per_month": -1272,
+     "dd": -1474
+    },
+    "all": {
+     "n": 17,
+     "pf": 1.35,
+     "net": 844,
+     "per_month": 403,
+     "dd": -1474
+    }
+   },
+   "p": 0.9928,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X3",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": 0,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 8.56,
+     "net": 9548,
+     "per_month": 9548,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.16,
+     "net": 7458,
+     "per_month": 3559,
+     "dd": -2090
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X4",
+   "changed": 6,
+   "dA": -4906,
+   "dB": 0,
+   "d_all": -4906,
+   "d_all_plus1tick": -4921,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 4.68,
+     "net": 4642,
+     "per_month": 4642,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 1.74,
+     "net": 2552,
+     "per_month": 1218,
+     "dd": -2090
+    }
+   },
+   "p": 0.9816,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "G1b",
+   "changed": 2,
+   "dA": 240,
+   "dB": 0,
+   "d_all": 240,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 9,
+     "pf": 10.6,
+     "net": 9788,
+     "per_month": 9788,
+     "dd": -514
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 15,
+     "pf": 3.4,
+     "net": 7698,
+     "per_month": 3674,
+     "dd": -2090
+    }
+   },
+   "p": 0.3569,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "G2b",
+   "changed": 2,
+   "dA": -1900,
+   "dB": 158,
+   "d_all": -1742,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 10,
+     "pf": 7.06,
+     "net": 7648,
+     "per_month": 7648,
+     "dd": -749
+    },
+    "B": {
+     "n": 5,
+     "pf": 0.05,
+     "net": -1932,
+     "per_month": -1764,
+     "dd": -1932
+    },
+    "all": {
+     "n": 15,
+     "pf": 2.73,
+     "net": 5715,
+     "per_month": 2728,
+     "dd": -1932
+    }
+   },
+   "p": 0.6978,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X1b",
+   "changed": 6,
+   "dA": -2127,
+   "dB": 913,
+   "d_all": -1214,
+   "d_all_plus1tick": -1225,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 5.99,
+     "net": 7421,
+     "per_month": 7421,
+     "dd": -667
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.08,
+     "net": -1177,
+     "per_month": -1074,
+     "dd": -1177
+    },
+    "all": {
+     "n": 17,
+     "pf": 3.26,
+     "net": 6245,
+     "per_month": 2980,
+     "dd": -1232
+    }
+   },
+   "p": 0.535,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "LIT",
+   "g": "X3b",
+   "changed": 1,
+   "dA": -1439,
+   "dB": 0,
+   "d_all": -1439,
+   "d_all_plus1tick": -1443,
+   "stats": {
+    "A": {
+     "n": 11,
+     "pf": 7.42,
+     "net": 8109,
+     "per_month": 8109,
+     "dd": -749
+    },
+    "B": {
+     "n": 6,
+     "pf": 0.05,
+     "net": -2090,
+     "per_month": -1908,
+     "dd": -2090
+    },
+    "all": {
+     "n": 17,
+     "pf": 2.74,
+     "net": 6019,
+     "per_month": 2873,
+     "dd": -2090
+    }
+   },
+   "p": 0.8908,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "G1",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "G2",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "G3",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X1",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": 0,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X2",
+   "changed": 21,
+   "dA": -1010,
+   "dB": -2858,
+   "d_all": -3868,
+   "d_all_plus1tick": -3897,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.48,
+     "net": 1778,
+     "per_month": 1778,
+     "dd": -554
+    },
+    "B": {
+     "n": 14,
+     "pf": 0.77,
+     "net": -600,
+     "per_month": -548,
+     "dd": -1877
+    },
+    "all": {
+     "n": 31,
+     "pf": 1.31,
+     "net": 1177,
+     "per_month": 562,
+     "dd": -2193
+    }
+   },
+   "p": 0.9883,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X3",
+   "changed": 0,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": 0,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 1.0,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X4",
+   "changed": 9,
+   "dA": -1648,
+   "dB": -2768,
+   "d_all": -4416,
+   "d_all_plus1tick": -4428,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 1.65,
+     "net": 1140,
+     "per_month": 1140,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 0.78,
+     "net": -510,
+     "per_month": -465,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 1.15,
+     "net": 631,
+     "per_month": 301,
+     "dd": -2091
+    }
+   },
+   "p": 0.9993,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "G1b",
+   "changed": 7,
+   "dA": -501,
+   "dB": 776,
+   "d_all": 275,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 13,
+     "pf": 2.37,
+     "net": 2287,
+     "per_month": 2287,
+     "dd": -1026
+    },
+    "B": {
+     "n": 11,
+     "pf": 2.97,
+     "net": 3034,
+     "per_month": 2770,
+     "dd": -788
+    },
+    "all": {
+     "n": 24,
+     "pf": 2.66,
+     "net": 5321,
+     "per_month": 2540,
+     "dd": -1112
+    }
+   },
+   "p": 0.1706,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "G2b",
+   "changed": 1,
+   "dA": 0,
+   "dB": 0,
+   "d_all": 0,
+   "d_all_plus1tick": null,
+   "stats": {
+    "A": {
+     "n": 16,
+     "pf": 2.58,
+     "net": 2788,
+     "per_month": 2788,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.98,
+     "net": 2258,
+     "per_month": 2061,
+     "dd": -1303
+    },
+    "all": {
+     "n": 30,
+     "pf": 2.24,
+     "net": 5045,
+     "per_month": 2408,
+     "dd": -1627
+    }
+   },
+   "p": 0.5477,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X1b",
+   "changed": 5,
+   "dA": 87,
+   "dB": 59,
+   "d_all": 146,
+   "d_all_plus1tick": 140,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.72,
+     "net": 2875,
+     "per_month": 2875,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 2.03,
+     "net": 2317,
+     "per_month": 2115,
+     "dd": -1409
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.32,
+     "net": 5192,
+     "per_month": 2478,
+     "dd": -1568
+    }
+   },
+   "p": 0.4118,
+   "holm": 1.0,
+   "pass": false
+  },
+  {
+   "s": "ATLAS",
+   "g": "X3b",
+   "changed": 4,
+   "dA": 700,
+   "dB": -1035,
+   "d_all": -335,
+   "d_all_plus1tick": -341,
+   "stats": {
+    "A": {
+     "n": 17,
+     "pf": 2.98,
+     "net": 3488,
+     "per_month": 3488,
+     "dd": -1026
+    },
+    "B": {
+     "n": 14,
+     "pf": 1.53,
+     "net": 1223,
+     "per_month": 1117,
+     "dd": -1303
+    },
+    "all": {
+     "n": 31,
+     "pf": 2.16,
+     "net": 4712,
+     "per_month": 2249,
+     "dd": -1581
+    }
+   },
+   "p": 0.6483,
+   "holm": 1.0,
+   "pass": false
+  }
+ ],
+ "base": {
+  "LIT": {
+   "A": {
+    "n": 11,
+    "pf": 8.56,
+    "net": 9548,
+    "per_month": 9548,
+    "dd": -749
+   },
+   "B": {
+    "n": 6,
+    "pf": 0.05,
+    "net": -2090,
+    "per_month": -1908,
+    "dd": -2090
+   },
+   "all": {
+    "n": 17,
+    "pf": 3.16,
+    "net": 7458,
+    "per_month": 3559,
+    "dd": -2090
+   }
+  },
+  "ATLAS": {
+   "A": {
+    "n": 17,
+    "pf": 2.58,
+    "net": 2788,
+    "per_month": 2788,
+    "dd": -1026
+   },
+   "B": {
+    "n": 14,
+    "pf": 1.98,
+    "net": 2258,
+    "per_month": 2061,
+    "dd": -1303
+   },
+   "all": {
+    "n": 31,
+    "pf": 2.24,
+    "net": 5045,
+    "per_month": 2408,
+    "dd": -1627
+   }
+  }
+ }
+}
