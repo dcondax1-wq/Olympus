@@ -44,6 +44,7 @@ $LogDir = Join-Path $BotRoot 'logs'
 try { if (-not (Test-Path -LiteralPath $LogDir)) { New-Item -ItemType Directory -Path $LogDir | Out-Null } } catch { $LogDir = $env:TEMP }
 $script:Log = Join-Path $LogDir ("make_room-" + $Stamp + ".txt")
 $script:Moved = [int64]0
+$script:Later = [int64]0     # skipped only because NinjaTrader / the bot was running: the closing hint line
 
 function Say([string]$Kind, [string]$Text) {
     $c = 'Gray'
@@ -187,7 +188,11 @@ if ($Dest) {
         $rel = [string]$it.dest_rel
         $size = GB ([double]$it.bytes)
         if ($it.skip) { Say '..' ($rel + " (" + $size + "): skipped, " + $it.skip); continue }
-        if ($it.wait) { Say 'FIX' ($rel + " (" + $size + "): not now, " + $it.wait); continue }
+        if ($it.wait) {
+            Say 'FIX' ($rel + " (" + $size + "): not now, " + $it.wait)
+            if ([string]$it.wait -match 'NinjaTrader is open|bot is running|not flat') { $script:Later += [int64]$it.bytes }
+            continue
+        }
         if ($DryRun) {
             $r = (Run-Py @('move', '--src', [string]$it.src, '--dest-root', $Dest, '--bot', $BotRoot, '--bot-running', $br, '--dry-run')) | ConvertFrom-Json
             Say '..' ([string]$r.say)
@@ -246,6 +251,7 @@ $FreeAfter = Get-Free $BotDrive
 $freed = [math]::Max(0, $FreeAfter - $FreeBefore)
 $to = 'the other disk'; if ($Dest) { $to = $Dest.Substring(0, 2) }
 Head ("Freed " + (GB $freed) + " on " + $BotDrive + ", moved " + (GB $script:Moved) + " to " + $to + ". " + $BotDrive + " now has " + (GB $FreeAfter) + " free.")
+if ($script:Later -ge 1GB) { Say 'FIX' ("For about " + [math]::Round($script:Later / 1GB) + " GB more: after 5 PM, close NinjaTrader and stop the bot, run Make room (TRADE HOME d) again, then START the bot.") }
 Say '..' ("Log: " + $script:Log + ". The next PC status shows the new free space.")
 if ($Elevated) { try { [void](Read-Host '  Press Enter to close this window') } catch { } }
 exit 0
