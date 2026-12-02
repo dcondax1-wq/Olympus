@@ -88,7 +88,12 @@ ok(/3 accounts/.test(T('How are my accounts?')) && /ATLAS 25K funded: -\$113, to
 ok(/Source: PC report, 5 min ago/.test(T('How are my accounts?')), 'accounts: source + age line');
 ok(/ATLAS 25K: YES, short 1 micro from 26,380\.75, about \+\$181 open right now \(\+2\.7R\)/.test(T('Is ATLAS in a trade?')) && /can no longer lose/.test(T('Is ATLAS in a trade?')) && !/Zlarior/.test(T('Is ATLAS in a trade?')), 'in a trade: ATLAS position in $, locked stop, ATLAS only');
 ok(/Zlarior 50K: \$1,025 of \$2,000 drawdown left/.test(T('How much room does Zlarior have?')) && /Zlarior 25K #2: \$1,000 of \$1,000/.test(T('How much room does Zlarior have?')) && !/ATLAS/.test(T('How much room does Zlarior have?')), 'room: both Zlarior accounts, not ATLAS');
-ok(/First payout most likely ATLAS 25K \(funded\): about \$800 around Wed Dec 23/.test(T('When is my first payout?')) && /payday\.json \(2026-11-23\)/.test(T('When is my first payout?')), 'payout: ATLAS first, $ + date + source');   // integration: night-payplan's payday.json (2026-11-23)
+// integration: the published business/payday.json (night-payplan, re-made by tools/money/payday_plan.py): the expected words come from the
+// file's own ATLAS row, so a re-published plan (2026-11-23: $800 Wed Dec 23 -> $747 Thu Dec 17) is not a red (find-tests 2026-12-02)
+const PAY = JSON.parse(fs.readFileSync(path.join(WEB, 'business', 'payday.json'), 'utf8')), PA = PAY.rows.H2.accounts.A25;
+const payDay = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
+const payWant = 'First payout most likely ATLAS 25K (funded): about $' + PA.first_pay_usd.toLocaleString('en-US') + ' around ' + payDay(PA.first_pay_med);
+ok(T('When is my first payout?').includes(payWant) && T('When is my first payout?').includes('payday.json (' + PAY.date + ')'), 'payout: ATLAS first, $ + date + source ("' + payWant + '")');
 ok(/Today: no trades yet|Today: 0 closed trades/.test(T('What did the bots do today?')) || /ATLAS 25K short today: still open \(\+2\.7R\)/.test(T('What did the bots do today?')), 'bots today: the open ATLAS trade from the PC list');
 ok(/This week: 2 closed trades for -\$242 \(\+ 1 paper\), 1 still open/.test(T('What did the bots do this week?')) && /S\/R long Tue Nov 17: -\$442 \(stop\), paper/.test(T('What did the bots do this week?')), 'bots week: the PC\'s per-account trades, paper labelled and out of the $');
 ok(/Nothing big today|No US data|big release/.test(T("What's on the news today?")) && /Next big one: CB Consumer Confidence/.test(T("What's on the news today?")), 'news: today + next big one');   // integration: night-newsweek's rows (Nov 24 CB Consumer Confidence, high) are next after Fri Nov 20
