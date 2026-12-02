@@ -1865,6 +1865,13 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
                     out.append({"key": "datapipe", "pid": pid})
             except Exception as e:
                 ops_log(f"data pipe failed: {e.__class__.__name__}")
+            try:                         # the PC data dock (engine/pc_dock.py): bot log copy every tick; the day after 17:02 ET when flat
+                from . import pc_dock
+                pid = pc_dock.maybe_run(now=now)
+                if pid:
+                    out.append({"key": "pc_dock", "pid": pid})
+            except Exception as e:
+                ops_log(f"pc data dock failed: {e.__class__.__name__}")
     finally:
         state["last_tick_t"] = int(now)
         save_state(state, state_path)
