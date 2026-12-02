@@ -109,6 +109,7 @@ AREAS["nq"].append("nq_home")           # night-nq-home 2026-11-27: Trading Home
 AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready board (nq/ready*: BLITZ + POSEIDON graduation, take-profit tally); its own line
 AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
+AREAS["nq"].append("hub_twins")          # brain-twins 2026-12-02: the Twins hub (tools/hubs/twins.py analog memory, no-future-trades / bars check); its own line
 AREAS["nq"].append("nq_alerts")         # h7-alertlog 2026-12-02: the Alerts Center (nq/alerts*: last 50 bot notices, filter chips); its own line
 AREAS["nq"].append("lit_setups_learn")  # day-litlearn 2026-11-26: LIT learns from live (tools/lit_setups_learn.py, --nightly --litlearn); its own line
 AREAS["nq"].append("why_page")          # night-anatomy 2026-11-18: why we win / lose (tools/win_loss_anatomy.py, tools/web_public/why/); its own line
