@@ -118,6 +118,7 @@ AREAS["nq"].append("nq_nav")            # night-nq-nav 2026-11-27: shared NQ doc
 AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow room (nq/orderflow.*)
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
+AREAS["nq"].append("hub_dayplan")       # brain-dayplan 2026-12-02: hub dayplan (tools/hubs/build_dayplan.py: London + NY day plan, walk-forward scored, no look-ahead)
 AREAS["nq"].append("nq_live_trades")    # night-nq-live 2026-11-27: live trades page (nq/live.*)
 AREAS["pc"].append("of_conflog")        # night-of-conflog 2026-11-27: per-trade order-flow confluence log (engine/of_conflog.py)
 AREAS["pc"].append("missed_alarm")      # night-missedalarm 2026-11-27: one "not armed" line a day + ~$ size hint (engine/live_guard)
