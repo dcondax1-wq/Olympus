@@ -5,7 +5,7 @@
 Temp files and made-up names only (the test world of tests/test_accounts_cli): nothing armed, nothing routed.
   a. the page + status open on the PC and over the signed-in Tailscale link; refused from the home WiFi, Funnel, cloud mode
   b. a POST needs this page's header, JSON, same Origin (another web site / a bare form cannot press it), small body, rate limit
-  c. Add = ADD_ACCOUNT.bat option 5: [OK] Rapid EOD 25K, DISARMED, allowlisted; NOT ADDED for a taken Name, a 3rd Rapid (a 2nd = Rapid #2), no plan
+  c. Add = ADD_ACCOUNT.bat option 5: [OK] Rapid EOD 25K, DISARMED, allowlisted; NOT ADDED for a taken Name, a 4th Rapid (a 2nd = Rapid #2, a 3rd = #3), no plan
   d. CHECK THE NAME when NinjaTrader does not show the Name; the status lists NinjaTrader Names not added yet; Names masked
   e. never arms by itself: no arm route; the other PC POSTs stay refused over the link
   f. one press to trading (owner 2026-11-20): Name + the typed phrase on the PC = add, then Re-arm now (engine/onboard.rearm,
@@ -124,7 +124,10 @@ def main() -> int:
               r2["ok"] is True and "Rapid #2" in r2["lines"][0] and b2.get("account") == "MFFUEVRPD500000002"
               and b2.get("armed") is False and rapid.read()["account"] == NR, r2)
         r2b = pc.post("/add-account/add", headers=pc_h, json={"plan": "rapideod25", "name": "MFFUEVRPD250000003"}).json()
-        check("c. NOT ADDED: a 3rd Rapid (both Rapid slots taken)", r2b["ok"] is False and "both Rapid slots" in r2b["lines"][0], r2b)
+        AB._HITS.clear()
+        r2c = pc.post("/add-account/add", headers=pc_h, json={"plan": "rapideod25", "name": "MFFUEVRPD250000004"}).json()
+        check("c. a 3rd Rapid = Rapid #3 (find-money-rapid3); NOT ADDED: a 4th (all 3 Rapid slots taken)",
+              r2b["ok"] is True and "Rapid #3" in r2b["lines"][0] and r2c["ok"] is False and "all 3 Rapid slots" in r2c["lines"][0], (r2b, r2c))
         AB._HITS.clear()
         AC.remove("MFFUEVRPD500000002")
         r3 = c.post("/add-account/add", headers={**link, **page_h}, json={"plan": "builder25k", "name": TC.N25}).json()

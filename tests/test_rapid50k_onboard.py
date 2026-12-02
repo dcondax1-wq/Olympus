@@ -10,7 +10,7 @@ temp files, made-up MFFU-style Names, a fake bot; nothing real armed or routed.
   d. arming: only the typed phrase arms it (a wrong phrase arms nothing)
   e. keep-alive: the 2nd Rapid is its own key "rapid2" (its LIT lane + its ATLAS lane = ONE target, apart from the 25K), its
      MFFU plan is the Rapid EOD 50K, the consent file accepts "rapid2"
-  f. readiness lists it by name; the payout autopilot reads both Rapid slots; lifecycle's re-buy price says $165
+  f. readiness lists it by name; the payout autopilot reads every Rapid slot; lifecycle's re-buy price says $165
     python -X utf8 -m tests.test_rapid50k_onboard
 """
 from __future__ import annotations
@@ -112,7 +112,7 @@ def part_b_c_d(tmp):
             PA.gather("2026-11-24")
         finally:
             rapid.status = keep_st
-        check("f. the payout autopilot reads both Rapid slots", seen == ["rapid", "rapid2"], seen)
+        check("f. the payout autopilot reads every Rapid slot (find-money-rapid3: 3)", seen == ["rapid", "rapid2", "rapid3"], seen)
         from engine import keepalive as KA
         check("e. keep-alive consent knows the key 'rapid2' once the slot is set", "rapid2" in KA.known_keys(os.path.join(w, "ka.json")))
     finally:
