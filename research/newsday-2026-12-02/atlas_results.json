@@ -1,0 +1,950 @@
+{
+ "made": "2026-12-02",
+ "identity_mismatches": 0,
+ "sessions_last": "2026-11-30",
+ "trades": 1425,
+ "news_hit_trades": 42,
+ "money_500": {
+  "live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.58,
+    "net": 46963,
+    "per_month": 7705,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 80,
+    "tpw": 3.67,
+    "win": 32.5,
+    "pf": 1.81,
+    "net": 16785,
+    "per_month": 3234,
+    "max_dd": -5367,
+    "exits": {
+     "BE": 13,
+     "STOP": 34,
+     "TARGET": 20,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1215,
+    "tpw": 5.67,
+    "win": 19.1,
+    "pf": 0.83,
+    "net": -77290,
+    "per_month": -1514,
+    "max_dd": -94660,
+    "exits": {
+     "BE": 213,
+     "STOP": 667,
+     "TARGET": 201,
+     "FLAT": 48,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V1 ATLAS release hour": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.58,
+    "net": 46963,
+    "per_month": 7705,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 79,
+    "tpw": 3.62,
+    "win": 32.9,
+    "pf": 1.81,
+    "net": 16864,
+    "per_month": 3249,
+    "max_dd": -5367,
+    "exits": {
+     "STOP": 34,
+     "TARGET": 20,
+     "BE": 12,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1212,
+    "tpw": 5.65,
+    "win": 19.1,
+    "pf": 0.83,
+    "net": -76628,
+    "per_month": -1501,
+    "max_dd": -94283,
+    "exits": {
+     "BE": 212,
+     "STOP": 666,
+     "TARGET": 201,
+     "FLAT": 47,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V2 ATLAS RTH": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 112,
+    "tpw": 4.38,
+    "win": 33.0,
+    "pf": 2.49,
+    "net": 43353,
+    "per_month": 7113,
+    "max_dd": -3644,
+    "exits": {
+     "BE": 24,
+     "STOP": 48,
+     "TARGET": 33,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 77,
+    "tpw": 3.53,
+    "win": 32.5,
+    "pf": 1.88,
+    "net": 17640,
+    "per_month": 3399,
+    "max_dd": -4512,
+    "exits": {
+     "BE": 13,
+     "STOP": 33,
+     "TARGET": 20,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1175,
+    "tpw": 5.48,
+    "win": 18.6,
+    "pf": 0.83,
+    "net": -74536,
+    "per_month": -1460,
+    "max_dd": -93154,
+    "exits": {
+     "BE": 213,
+     "STOP": 646,
+     "TARGET": 189,
+     "FLAT": 46,
+     "CUT": 58,
+     "T15": 23
+    }
+   }
+  },
+  "V3 ATLAS whole day": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 93,
+    "tpw": 3.63,
+    "win": 35.5,
+    "pf": 2.88,
+    "net": 42591,
+    "per_month": 6988,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 19,
+     "STOP": 39,
+     "TARGET": 31,
+     "FLAT": 2,
+     "CUT": 2
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 64,
+    "tpw": 2.94,
+    "win": 32.8,
+    "pf": 1.82,
+    "net": 13657,
+    "per_month": 2631,
+    "max_dd": -4797,
+    "exits": {
+     "STOP": 28,
+     "TARGET": 16,
+     "BE": 9,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1061,
+    "tpw": 4.95,
+    "win": 19.8,
+    "pf": 0.86,
+    "net": -55045,
+    "per_month": -1078,
+    "max_dd": -73102,
+    "exits": {
+     "STOP": 580,
+     "TARGET": 181,
+     "BE": 180,
+     "FLAT": 44,
+     "CUT": 53,
+     "T15": 23
+    }
+   }
+  }
+ },
+ "money_500_stress": {
+  "live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.53,
+    "net": 46134,
+    "per_month": 7569,
+    "max_dd": -3089,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 80,
+    "tpw": 3.67,
+    "win": 32.5,
+    "pf": 1.77,
+    "net": 16308,
+    "per_month": 3142,
+    "max_dd": -5534,
+    "exits": {
+     "BE": 13,
+     "STOP": 34,
+     "TARGET": 20,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1215,
+    "tpw": 5.67,
+    "win": 19.1,
+    "pf": 0.81,
+    "net": -90014,
+    "per_month": -1763,
+    "max_dd": -106107,
+    "exits": {
+     "BE": 213,
+     "STOP": 667,
+     "TARGET": 201,
+     "FLAT": 48,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V1 ATLAS release hour": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.53,
+    "net": 46134,
+    "per_month": 7569,
+    "max_dd": -3089,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 79,
+    "tpw": 3.62,
+    "win": 32.9,
+    "pf": 1.78,
+    "net": 16395,
+    "per_month": 3159,
+    "max_dd": -5534,
+    "exits": {
+     "STOP": 34,
+     "TARGET": 20,
+     "BE": 12,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1212,
+    "tpw": 5.65,
+    "win": 19.1,
+    "pf": 0.81,
+    "net": -89330,
+    "per_month": -1750,
+    "max_dd": -105466,
+    "exits": {
+     "BE": 212,
+     "STOP": 666,
+     "TARGET": 201,
+     "FLAT": 47,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V2 ATLAS RTH": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 112,
+    "tpw": 4.38,
+    "win": 33.0,
+    "pf": 2.43,
+    "net": 42554,
+    "per_month": 6982,
+    "max_dd": -3794,
+    "exits": {
+     "BE": 24,
+     "STOP": 48,
+     "TARGET": 33,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 77,
+    "tpw": 3.53,
+    "win": 32.5,
+    "pf": 1.85,
+    "net": 17174,
+    "per_month": 3309,
+    "max_dd": -4668,
+    "exits": {
+     "BE": 13,
+     "STOP": 33,
+     "TARGET": 20,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1175,
+    "tpw": 5.48,
+    "win": 18.6,
+    "pf": 0.81,
+    "net": -86995,
+    "per_month": -1704,
+    "max_dd": -102180,
+    "exits": {
+     "BE": 213,
+     "STOP": 646,
+     "TARGET": 189,
+     "FLAT": 46,
+     "CUT": 58,
+     "T15": 23
+    }
+   }
+  },
+  "V3 ATLAS whole day": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 93,
+    "tpw": 3.63,
+    "win": 35.5,
+    "pf": 2.82,
+    "net": 41972,
+    "per_month": 6886,
+    "max_dd": -3089,
+    "exits": {
+     "BE": 19,
+     "STOP": 39,
+     "TARGET": 31,
+     "FLAT": 2,
+     "CUT": 2
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 64,
+    "tpw": 2.94,
+    "win": 32.8,
+    "pf": 1.78,
+    "net": 13282,
+    "per_month": 2559,
+    "max_dd": -4917,
+    "exits": {
+     "STOP": 28,
+     "TARGET": 16,
+     "BE": 9,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1061,
+    "tpw": 4.95,
+    "win": 19.8,
+    "pf": 0.84,
+    "net": -66025,
+    "per_month": -1293,
+    "max_dd": -81156,
+    "exits": {
+     "STOP": 580,
+     "TARGET": 181,
+     "BE": 180,
+     "FLAT": 44,
+     "CUT": 53,
+     "T15": 23
+    }
+   }
+  }
+ },
+ "money_500_news": {
+  "live": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.57,
+    "net": 46823,
+    "per_month": 7682,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 80,
+    "tpw": 3.67,
+    "win": 32.5,
+    "pf": 1.8,
+    "net": 16645,
+    "per_month": 3207,
+    "max_dd": -5411,
+    "exits": {
+     "BE": 13,
+     "STOP": 34,
+     "TARGET": 20,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1215,
+    "tpw": 5.67,
+    "win": 19.1,
+    "pf": 0.83,
+    "net": -78702,
+    "per_month": -1542,
+    "max_dd": -95940,
+    "exits": {
+     "BE": 213,
+     "STOP": 667,
+     "TARGET": 201,
+     "FLAT": 48,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V1 ATLAS release hour": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 118,
+    "tpw": 4.61,
+    "win": 35.6,
+    "pf": 2.57,
+    "net": 46823,
+    "per_month": 7682,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 24,
+     "STOP": 49,
+     "TARGET": 38,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 79,
+    "tpw": 3.62,
+    "win": 32.9,
+    "pf": 1.81,
+    "net": 16756,
+    "per_month": 3228,
+    "max_dd": -5411,
+    "exits": {
+     "STOP": 34,
+     "TARGET": 20,
+     "BE": 12,
+     "FLAT": 6,
+     "CUT": 5,
+     "T15": 2
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1212,
+    "tpw": 5.65,
+    "win": 19.1,
+    "pf": 0.83,
+    "net": -77980,
+    "per_month": -1528,
+    "max_dd": -95273,
+    "exits": {
+     "BE": 212,
+     "STOP": 666,
+     "TARGET": 201,
+     "FLAT": 47,
+     "CUT": 60,
+     "T15": 26
+    }
+   }
+  },
+  "V2 ATLAS RTH": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 112,
+    "tpw": 4.38,
+    "win": 33.0,
+    "pf": 2.48,
+    "net": 43213,
+    "per_month": 7090,
+    "max_dd": -3688,
+    "exits": {
+     "BE": 24,
+     "STOP": 48,
+     "TARGET": 33,
+     "FLAT": 4,
+     "CUT": 3
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 77,
+    "tpw": 3.53,
+    "win": 32.5,
+    "pf": 1.87,
+    "net": 17500,
+    "per_month": 3372,
+    "max_dd": -4556,
+    "exits": {
+     "BE": 13,
+     "STOP": 33,
+     "TARGET": 20,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1175,
+    "tpw": 5.48,
+    "win": 18.6,
+    "pf": 0.83,
+    "net": -75892,
+    "per_month": -1487,
+    "max_dd": -93966,
+    "exits": {
+     "BE": 213,
+     "STOP": 646,
+     "TARGET": 189,
+     "FLAT": 46,
+     "CUT": 58,
+     "T15": 23
+    }
+   }
+  },
+  "V3 ATLAS whole day": {
+   "Jan-Jun 2026": {
+    "sessions": 128,
+    "trades": 93,
+    "tpw": 3.63,
+    "win": 35.5,
+    "pf": 2.88,
+    "net": 42591,
+    "per_month": 6988,
+    "max_dd": -3064,
+    "exits": {
+     "BE": 19,
+     "STOP": 39,
+     "TARGET": 31,
+     "FLAT": 2,
+     "CUT": 2
+    }
+   },
+   "Jul-Nov 2026": {
+    "sessions": 109,
+    "trades": 64,
+    "tpw": 2.94,
+    "win": 32.8,
+    "pf": 1.82,
+    "net": 13657,
+    "per_month": 2631,
+    "max_dd": -4797,
+    "exits": {
+     "STOP": 28,
+     "TARGET": 16,
+     "BE": 9,
+     "FLAT": 5,
+     "CUT": 5,
+     "T15": 1
+    }
+   },
+   "2021-25": {
+    "sessions": 1072,
+    "trades": 1061,
+    "tpw": 4.95,
+    "win": 19.8,
+    "pf": 0.86,
+    "net": -55045,
+    "per_month": -1078,
+    "max_dd": -73102,
+    "exits": {
+     "STOP": 580,
+     "TARGET": 181,
+     "BE": 180,
+     "FLAT": 44,
+     "CUT": 53,
+     "T15": 23
+    }
+   }
+  }
+ },
+ "removed": {
+  "V1 ATLAS release hour": {
+   "Jan-Jun 2026": {
+    "n": 0,
+    "net500": 0
+   },
+   "Jul-Nov 2026": {
+    "n": 1,
+    "net500": -79
+   },
+   "2021-25": {
+    "n": 3,
+    "net500": -662
+   }
+  },
+  "V2 ATLAS RTH": {
+   "Jan-Jun 2026": {
+    "n": 6,
+    "net500": 3610
+   },
+   "Jul-Nov 2026": {
+    "n": 3,
+    "net500": -855
+   },
+   "2021-25": {
+    "n": 40,
+    "net500": -2754
+   }
+  },
+  "V3 ATLAS whole day": {
+   "Jan-Jun 2026": {
+    "n": 25,
+    "net500": 4373
+   },
+   "Jul-Nov 2026": {
+    "n": 16,
+    "net500": 3128
+   },
+   "2021-25": {
+    "n": 154,
+    "net500": -22245
+   }
+  }
+ },
+ "removed_by_year": {
+  "V1 ATLAS release hour": {
+   "2021": 1,
+   "2022": 0,
+   "2023": 1,
+   "2024": 0,
+   "2025": 1,
+   "2026": 1
+  },
+  "V2 ATLAS RTH": {
+   "2021": 2,
+   "2022": 5,
+   "2023": 11,
+   "2024": 10,
+   "2025": 12,
+   "2026": 9
+  },
+  "V3 ATLAS whole day": {
+   "2021": 5,
+   "2022": 21,
+   "2023": 33,
+   "2024": 52,
+   "2025": 43,
+   "2026": 41
+  }
+ },
+ "p": {
+  "V1 ATLAS release hour": 0.1283,
+  "V2 ATLAS RTH": 0.2499,
+  "V3 ATLAS whole day": 0.0754
+ },
+ "atlas_25k": {
+  "live": {
+   "Jan-Jun 2026": {
+    "p10": 57.1,
+    "f10": 0.0,
+    "dead10": 3.4,
+    "pass_med": 6.0,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "first_pay_mean_usd": 754.4,
+    "paths_3m": 128,
+    "n": 85,
+    "tpw": 3.32,
+    "net": 10067,
+    "per_month": 1652,
+    "pf": 2.27,
+    "dd": -1252
+   },
+   "Jul-Nov 2026": {
+    "p10": 41.0,
+    "f10": 0.0,
+    "dead10": 0.0,
+    "pass_med": 6.5,
+    "fund_paid_share_3m": 40.4,
+    "first_pay_med_sessions": 21.0,
+    "first_pay_mean_usd": 323.4,
+    "paths_3m": 47,
+    "n": 47,
+    "tpw": 2.16,
+    "net": 5167,
+    "per_month": 996,
+    "pf": 2.18,
+    "dd": -905
+   },
+   "2021-25": {
+    "p10": 17.1,
+    "f10": 0.0,
+    "dead10": 27.8,
+    "pass_med": 5.0,
+    "fund_paid_share_3m": 7.7,
+    "first_pay_med_sessions": 16.0,
+    "first_pay_mean_usd": 58.5,
+    "paths_3m": 1072,
+    "n": 770,
+    "tpw": 3.59,
+    "net": -10687,
+    "per_month": -209,
+    "pf": 0.88,
+    "dd": -18593
+   }
+  },
+  "V1 ATLAS release hour": {
+   "Jan-Jun 2026": {
+    "p10": 57.1,
+    "f10": 0.0,
+    "dead10": 3.4,
+    "pass_med": 6.0,
+    "fund_paid_share_3m": 96.9,
+    "first_pay_med_sessions": 21.0,
+    "first_pay_mean_usd": 754.4,
+    "paths_3m": 128,
+    "n": 85,
+    "tpw": 3.32,
+    "net": 10067,
+    "per_month": 1652,
+    "pf": 2.27,
+    "dd": -1252
+   },
+   "Jul-Nov 2026": {
+    "p10": 41.0,
+    "f10": 0.0,
+    "dead10": 0.0,
+    "pass_med": 6.5,
+    "fund_paid_share_3m": 40.4,
+    "first_pay_med_sessions": 21.0,
+    "first_pay_mean_usd": 323.4,
+    "paths_3m": 47,
+    "n": 47,
+    "tpw": 2.16,
+    "net": 5167,
+    "per_month": 996,
+    "pf": 2.18,
+    "dd": -905
+   },
+   "2021-25": {
+    "p10": 17.1,
+    "f10": 0.0,
+    "dead10": 27.6,
+    "pass_med": 5.0,
+    "fund_paid_share_3m": 7.7,
+    "first_pay_med_sessions": 16.0,
+    "first_pay_mean_usd": 58.5,
+    "paths_3m": 1072,
+    "n": 766,
+    "tpw": 3.57,
+    "net": -15065,
+    "per_month": -295,
+    "pf": 0.83,
+    "dd": -19978
+   }
+  },
+  "V2 ATLAS RTH": {
+   "Jan-Jun 2026": {
+    "p10": 49.6,
+    "f10": 0.0,
+    "dead10": 3.4,
+    "pass_med": 6.0,
+    "fund_paid_share_3m": 100.0,
+    "first_pay_med_sessions": 22.0,
+    "first_pay_mean_usd": 775.2,
+    "paths_3m": 128,
+    "n": 71,
+    "tpw": 2.77,
+    "net": 4609,
+    "per_month": 756,
+    "pf": 1.66,
+    "dd": -1099
+   },
+   "Jul-Nov 2026": {
+    "p10": 41.0,
+    "f10": 0.0,
+    "dead10": 0.0,
+    "pass_med": 7.0,
+    "fund_paid_share_3m": 68.1,
+    "first_pay_med_sessions": 56.0,
+    "first_pay_mean_usd": 504.4,
+    "paths_3m": 47,
+    "n": 48,
+    "tpw": 2.2,
+    "net": 5147,
+    "per_month": 992,
+    "pf": 2.17,
+    "dd": -926
+   },
+   "2021-25": {
+    "p10": 17.0,
+    "f10": 0.0,
+    "dead10": 27.8,
+    "pass_med": 5.0,
+    "fund_paid_share_3m": 10.0,
+    "first_pay_med_sessions": 18.0,
+    "first_pay_mean_usd": 77.3,
+    "paths_3m": 1072,
+    "n": 752,
+    "tpw": 3.51,
+    "net": -9968,
+    "per_month": -195,
+    "pf": 0.88,
+    "dd": -17120
+   }
+  },
+  "V3 ATLAS whole day": {
+   "Jan-Jun 2026": {
+    "p10": 52.1,
+    "f10": 0.0,
+    "dead10": 0.0,
+    "pass_med": 8.0,
+    "fund_paid_share_3m": 90.6,
+    "first_pay_med_sessions": 22.5,
+    "first_pay_mean_usd": 699.3,
+    "paths_3m": 128,
+    "n": 65,
+    "tpw": 2.54,
+    "net": 8313,
+    "per_month": 1364,
+    "pf": 2.18,
+    "dd": -862
+   },
+   "Jul-Nov 2026": {
+    "p10": 34.0,
+    "f10": 0.0,
+    "dead10": 0.0,
+    "pass_med": 8.0,
+    "fund_paid_share_3m": 23.4,
+    "first_pay_med_sessions": 59.0,
+    "first_pay_mean_usd": 187.2,
+    "paths_3m": 47,
+    "n": 48,
+    "tpw": 2.2,
+    "net": 3980,
+    "per_month": 767,
+    "pf": 1.8,
+    "dd": -1289
+   },
+   "2021-25": {
+    "p10": 15.8,
+    "f10": 0.0,
+    "dead10": 21.7,
+    "pass_med": 5.0,
+    "fund_paid_share_3m": 10.5,
+    "first_pay_med_sessions": 21.0,
+    "first_pay_mean_usd": 81.1,
+    "paths_3m": 1072,
+    "n": 657,
+    "tpw": 3.06,
+    "net": -16209,
+    "per_month": -318,
+    "pf": 0.79,
+    "dd": -18608
+   }
+  }
+ }
+}

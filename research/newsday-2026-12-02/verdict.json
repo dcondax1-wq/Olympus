@@ -1,0 +1,83 @@
+{
+ "V1 ATLAS release hour": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": true,
+   "2021-25_not_lower": true,
+   "news_stress_both": false,
+   "eval_2w_not_lower": true,
+   "holm_lt_05": false
+  },
+  "p": 0.1283,
+  "holm": 0.6415
+ },
+ "V2 ATLAS RTH": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": true,
+   "2021-25_not_lower": true,
+   "news_stress_both": false,
+   "eval_2w_not_lower": false,
+   "holm_lt_05": false
+  },
+  "p": 0.2499,
+  "holm": 0.7497
+ },
+ "V3 ATLAS whole day": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": false,
+   "2021-25_not_lower": true,
+   "news_stress_both": false,
+   "eval_2w_not_lower": false,
+   "holm_lt_05": false
+  },
+  "p": 0.0754,
+  "holm": 0.4524
+ },
+ "V4 LIT release hour": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": false,
+   "2021-25_not_lower": true,
+   "news_stress_both": false,
+   "eval_2w_not_lower": true,
+   "tpw_2_4": true,
+   "holm_lt_05": false
+  },
+  "p": 0.4927,
+  "holm": 0.9854
+ },
+ "V5 LIT RTH": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": false,
+   "2021-25_not_lower": false,
+   "news_stress_both": false,
+   "eval_2w_not_lower": true,
+   "tpw_2_4": true,
+   "holm_lt_05": false
+  },
+  "p": 0.6469,
+  "holm": 0.9854
+ },
+ "V6 LIT whole day": {
+  "pass": false,
+  "checks": {
+   "picked_H1": false,
+   "H2": true,
+   "2021-25_not_lower": true,
+   "news_stress_both": false,
+   "eval_2w_not_lower": true,
+   "tpw_2_4": false,
+   "holm_lt_05": false
+  },
+  "p": 0.17,
+  "holm": 0.68
+ }
+}
