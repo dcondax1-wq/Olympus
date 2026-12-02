@@ -623,6 +623,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["bzl"] = _bzl.lane_tiny(root, now=now)
     except Exception:
         snap["bzl"] = None
+    try:                                    # h2-payoutcard: ATLAS funded payout plan from NinjaTrader's cash (engine/payout_card.read_tiny, <= 260 B)
+        from engine import payout_card as _pyc
+        snap["pyc"] = _pyc.read_tiny(root, now=now)
+    except Exception:
+        snap["pyc"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -925,6 +930,8 @@ def full(snap: dict) -> dict:
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
         out["bzl"] = snap["bzl"]
+    if isinstance(snap.get("pyc"), dict):    # h2-payoutcard: ATLAS funded payout plan (NinjaTrader-checked): rides an ext post
+        out["pyc"] = snap["pyc"]
     if isinstance(snap.get("rd"), dict):     # READY / NOT READY verdict (engine/readiness.rd, <= 200 bytes; no time inside: the ext hash stays still)
         out["rd"] = snap["rd"]
     if isinstance(snap.get("fl"), dict):     # the Fleet line (engine/fleet_mgr.tiny): rides an ext post (EXT_ORDER)
@@ -2974,6 +2981,11 @@ def after_run(quiet: bool = True) -> None:
             _pe.write_tile()
         except Exception:
             pass
+    except Exception:
+        pass
+    try:                           # h2-payoutcard: ATLAS funded payout from NinjaTrader's cash (one alert + one Decide card, once)
+        from engine import payout_card as _pyc
+        _pyc.tick()
     except Exception:
         pass
     try:                           # fleet manager (engine/fleet_mgr): one alert per account change with the next money move (advice only)
