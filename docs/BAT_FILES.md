@@ -35,6 +35,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `BOT_LITE.bat` | `tools\bat\BOT_LITE.bat` | menu M -> 22 |
 | `CLEAN_PC.bat` | `tools\bat\CLEAN_PC.bat` | menu M -> 19 |
 | `CLEAN_STORAGE.bat` | `tools\bat\CLEAN_STORAGE.bat` | menu 14 |
+| `MAKE_ROOM.bat` | `tools\bat\MAKE_ROOM.bat` | menu 15 |
 | `CLOUDFLARE_SETUP.bat` | `tools\bat\CLOUDFLARE_SETUP.bat` | menu M -> 29 |
 | `CONNECT_DAY.bat` | `tools\bat\CONNECT_DAY.bat` | menu M -> 32 |
 | `EMAIL_SETUP.bat` | `tools\bat\EMAIL_SETUP.bat` | menu M -> 38 |

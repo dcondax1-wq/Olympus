@@ -472,6 +472,7 @@ ACTIONS = {
     "12": ("Backup (second copy of the code + weekly zip)", "tools/bat/BACKUP_SETUP.bat", result_ran),
     "13": ("PC care (power plan, startup apps, health line)", "tools/bat/PC_CARE.bat", result_ran),
     "14": ("Free disk space", "tools/bat/CLEAN_STORAGE.bat", result_ran),
+    "15": ("Make LOTS of room (uses your other disk)", "tools/bat/MAKE_ROOM.bat", result_ran),   # day-makeroom 2026-12-02
 }
 
 # M = More tools: EVERY other button, so the owner never hunts in the folder (docs/BAT_FILES.md is the same list).
@@ -606,6 +607,7 @@ MENU = ("  ==== TRADING HOME ====",
         "  12  Backup (second copy of the code)",
         "  13  PC care",
         "  14  Free disk space",
+        "  15  Make LOTS of room (uses your other disk)",
         "   M  More tools (every other button: undo steps, Kalshi, agency, money, setup)",
         "   T  Test all alerts      (OK / FAIL per channel, plain words)",
         "   P  I took a payout       (records it: the account + the Money pipeline)",

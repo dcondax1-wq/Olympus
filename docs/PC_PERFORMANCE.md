@@ -195,3 +195,20 @@ homedepot.com); heat and red-line glitches (Microsoft Q&A / Tech Community). Pri
   keys / wallets / sign-ins by name (`*.pem *.key *.ppk *.kdbx id_rsa ...`).
 - Tests: `tests.test_pc_care` (STATUS, the failure sentence), `tests.test_clean_storage` (Downloads / .ssh / Desktop decoys and
   hostile TEMP), `tests.test_win_scripts`.
+
+## Make LOTS of room (uses your other disk) - day-makeroom 2026-12-02
+
+The bot's drive ran down to 1.5 GB free (Nov 30). **TRADE HOME 15** (or double-click `tools\bat\MAKE_ROOM.bat`) frees a lot:
+
+1. It shows your drives and the 15 biggest folders. Folders marked "yours" (Downloads, Videos, OneDrive ...) are only listed: you decide, it never touches them.
+2. It picks your other disk itself (fixed, NTFS, not a USB stick, not network, the most free space) and asks Y/N.
+3. One Y/N each: the normal cleaner (CLEAN_STORAGE), **move big folders** to `<other disk>\LE_STORAGE` (the bot's
+   `data\ticks`, `data\depth`, `data\of*`, `research\runs`, `logs`, `backups`; NinjaTrader's `db\tick`, `db\minute`, `backup`)
+   with a junction left at the old place so every program keeps working, hibernation off, Windows component cleanup (10+ min), git gc.
+4. It ends with "Done: freed X GB on C:, moved Y GB to D:" and writes `logs\make_room-*.txt`; the next status "sh" line shows the new free GB.
+
+Safety: moves only after 16:05 ET or at the weekend; the bot's folders only with the bot stopped (research / backups: stopped
+or flat, the auto-update's flat check); NinjaTrader's folders only with NinjaTrader closed. Never moved: NinjaTrader.sqlite,
+workspaces, templates, bin, the bot's state files, `live_model*.json`, `.git`. Each move is copy -> check -> rename -> junction ->
+check -> delete old; any error puts everything back. A folder already moved is skipped. `tools\bat\MAKE_ROOM.bat -DryRun` prints the plan only.
+Logic + tests: `tools/make_room.py`, `tests/test_make_room.py` (area pc).
