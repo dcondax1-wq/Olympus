@@ -687,5 +687,6 @@ AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # 
 
 
 AREAS["pc"].append("nt_flatten_pending_fill")   # find-bot 2026-12-02: a flatten while the entry fill is unreported never leaves a naked position
+AREAS["fleet"].append("hedge_unconfirmed_close")   # find-bot 2026-12-02: an unconfirmed close of an extra account still blocks the other side
 if __name__ == "__main__":
     sys.exit(main())

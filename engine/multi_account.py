@@ -1394,7 +1394,18 @@ class AccountRouter:
         except Exception:
             pass
         for a in self.accounts:
-            if a is exclude or a.open_t is None:
+            if a is exclude:
+                continue
+            if a.open_t is None:
+                # find-bot 2026-12-02: _flatten clears open_t as soon as the exit is SENT; a close NinjaTrader has not
+                # confirmed keeps its leg open / "closing" and the position may still be there: it still blocks the other side
+                try:
+                    from .rapid import _open_leg
+                    if _open_leg(getattr(a, "adapter", None), -d) is not None:
+                        return (f"hedging guard: {a.name}'s {'LONG' if d == -1 else 'SHORT'} close is not confirmed by NinjaTrader "
+                                "yet (no long + short across accounts)")
+                except Exception:
+                    pass
                 continue
             e = next((r for r in a.ledger if r.get("side") in ("buy", "sell") and r.get("entry_t") == a.open_t), None)
             if e and (1 if e["side"] == "buy" else -1) == -d:
@@ -1406,6 +1417,15 @@ class AccountRouter:
                 e = next((r for r in reversed(getattr(b, "ledger", None) or []) if r.get("side") in ("buy", "sell") and r.get("entry_t") == ot), None)
                 if e and (1 if e["side"] == "buy" else -1) == -d:
                     return f"hedging guard: the bot's own account holds a {'LONG' if d == -1 else 'SHORT'} position"
+            # red team 2026-12-02 (find-bot-hedgeclose-rt): live.py clears _open_routed as soon as the bot's own exit is SENT;
+            # a close NinjaTrader has not confirmed keeps the bot's leg "closing" and the position may still be there
+            try:
+                from .rapid import _open_leg
+                if _open_leg(getattr(b, "adapter", None), -d) is not None:
+                    return (f"hedging guard: the bot's own {'LONG' if d == -1 else 'SHORT'} close is not confirmed by NinjaTrader "
+                            "yet (no long + short across accounts)")
+            except Exception:
+                pass
         # hand trades (engine/hand_hedge.py, day-redteam2 2026-11-20): NinjaTrader's own position files of every MFFU account; a
         # position no bot lane explains on the other side refuses this entry (the ledger checks above only see the bot's trades)
         try:
