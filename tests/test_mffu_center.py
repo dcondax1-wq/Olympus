@@ -187,7 +187,10 @@ CENTER = """
   out.hedge = pick(run(mod((l) => { l.board.atlas.position = { side: 'SHORT', qty: 2, entry: 27410, stop: 27436, target: 27360, entry_t: fx.now - 300 }; })));
   out.late = pick(run(mod((l) => { const t = fx.late; l.t = t; l.reporter.t = t + 30; l.board.t = l.board.data_t = t; l.accounts.forEach((a) => (a.conn.t = t)); }), fx.late + 60));
   out.idle = pick(run(lite0, fx.idle));
-  out.idle8 = pick(run(lite0, fx.idle8));   // find-site-idle7: the day AFTER MFFU's last day
+  out.idle8 = pick(run(lite0, fx.idle8));
+  // no trade yet on the 25K #2 (started Wed Nov 18 = day 1): MFFU's last day is Tue Nov 24 (engine/clock7.py: start - 1 + 7)
+  const noTr = mod((l) => { l.at.a = l.at.a.filter((r) => r.id !== 'b25k_2'); (l.accounts || []).forEach((x) => { if (x.id === 'b25k_2') { x.trades = []; x.days = []; } }); });
+  out.nt24 = pick(run(noTr, fx.nt24)); out.nt25 = pick(run(noTr, fx.nt25));   // find-site-idle7: the day AFTER MFFU's last day
   out.silent = pick(run(lite0, NOW + 3 * 3600));
   out.snap = pick(run(null, NOW, { board: { kind: 'olympus-board', t: NOW - 86400, accounts: [{ key: 'zlarior', balance: 49000, src: 'PC live', src_t: NOW - 86400 }] } }));
   out.none = pick(run(null, NOW));
@@ -206,7 +209,7 @@ CENTER = """
 def part_c():
     core, exts = fixture()
     late = et(2026, 11, 19, 16, 20)
-    fx = {"core": core, "exts": exts, "now": NOW, "late": late, "idle": et(2026, 11, 26, 11, 0), "idle8": et(2026, 11, 27, 11, 0)}
+    fx = {"core": core, "exts": exts, "now": NOW, "late": late, "idle": et(2026, 11, 26, 11, 0), "idle8": et(2026, 11, 27, 11, 0), "nt24": et(2026, 11, 24, 11, 0), "nt25": et(2026, 11, 25, 11, 0)}
     js = lambda p: json.dumps(p)
     r = node(CENTER % {"feed": js(os.path.join(WEB, "pc_feed.js")), "mm": js(os.path.join(BIZ, "mffumodel.js")), "coach": js(os.path.join(BIZ, "payoutcoach.js")),
                        "center": js(os.path.join(BIZ, "mffucenter.js")), "plan": js(os.path.join(BIZ, "accounts.json")), "fx": json.dumps(fx), "now": NOW})
@@ -272,6 +275,9 @@ def part_c():
     check("c. the day after (Fri Nov 27): the 7-day rule BROKEN on the 50K and the 25K #2 (last trade Nov 19 counted)",
           i8["fresh25"]["rules"]["idle"][0] == "broken" and i8["zlarior"]["rules"]["idle"][0] == "broken" and "8+ days" in i8["zlarior"]["rules"]["idle"][1]
           and "was Thu Nov 26" in i8["zlarior"]["rules"]["idle"][1], i8["zlarior"]["rules"]["idle"])
+    n24, n25 = ({x["key"]: x for x in r[k]["accts"]}["fresh25"]["rules"]["idle"] for k in ("nt24", "nt25"))
+    check("c. no trade yet (25K #2 started Wed Nov 18 = day 1): Tue Nov 24 'TODAY ... last day' (close), Wed Nov 25 BROKEN, the start day named",
+          n24[0] == "close" and "No trade yet (started Wed Nov 18): TODAY Tue Nov 24 is MFFU's last day" in n24[1] and n25[0] == "broken", (n24, n25))
     s = r["silent"]
     check("c. the PC quiet for 3 h: 'PC SILENT ... not live', every card marked old (never live)", s["feed"]["kind"] == "old" and "PC SILENT" in s["feed"]["text"]
           and "not live" in s["feed"]["text"] and all(x["src"]["kind"] == "old" for x in s["accts"]), s["feed"])
