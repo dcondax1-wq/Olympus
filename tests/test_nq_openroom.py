@@ -102,7 +102,7 @@ def part_b():
                     if usd is None:
                         ok = "$1,009" in t and "open trade -$" not in t
                     else:
-                        ok = "$571" in t and "open trade -$438 counted" in t
+                        ok = "$571" in t and "open trade -$438 counted · $1,009 when flat" in t and "$133" not in t and "$571 when flat" not in t   # never counted twice
                     check(f"b. {label}: {page} says {'$571 with the open loss counted' if usd is not None else '$1,009, no note'}; no sideways scroll, no page error",
                           ok and v["side"] and not v["errs"], (page, [ln for ln in t.splitlines() if "$571" in ln or "1,009" in ln or "counted" in ln][:6], v["errs"][:2]))
     finally:

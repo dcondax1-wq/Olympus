@@ -159,7 +159,9 @@ export function card(a, ctx) {
   const clock = a.has || a.dot !== 'plan' ? clockOf(arr(k7).find((r) => ids.includes(String(r.id))) || null, today, minuteET, rawK && rawK.act, etDate) : null;
   // find-site-openroom 2026-12-02: an open LOSING trade counts against the room (MFFU fails the account at the floor intraday, open $ included):
   // room now = the closed room + min(0, open $), the same rule as the MFFU center (business/mffucenter room_now); a winning trade adds nothing
-  const RN = roomNow(a.has ? num(a.room) : null, a.has ? liveOf(ids, lite) : null, num(a.mll));
+  // the NQ desk model (nqdesk.accounts) already took the open loss off when it says so (roomNote): never twice ($571 became $133)
+  const RN = a.roomNote ? { room: num(a.room), frac: num(a.mll) && num(a.room) !== null ? Math.max(0, Math.min(1, num(a.room) / num(a.mll))) : a.roomFrac, counted: true, note: String(a.roomNote) }
+    : roomNow(a.has ? num(a.room) : null, a.has ? liveOf(ids, lite) : null, num(a.mll));
   const roomFrac = RN.counted ? RN.frac : a.roomFrac;
   const roomLvl = roomFrac === null ? 'none' : roomFrac < 0.25 ? 'bad' : roomFrac < 0.5 ? 'warn' : 'ok';
   // QA #4: ONE goals model for nq/ and nq/accounts (goals_model.js, night-nq-main): to pass = the plan's target; to payout = the max ask
