@@ -482,6 +482,68 @@ def part_g(tmp):
           and not [m for m in pushes if m["key"] == "heal:room_good"], (r["need"], pushes))
 
 
+# ---------------------------------------------------------------------------------------------------------- h (undo a tracked link)
+def part_h(tmp):
+    """research/runs moved by the old MAKE ROOM (a link over git-tracked files): found, put back, checked, rolled back on error;
+    the self-heal hook (outside trading, flat) and its sh line."""
+    from engine import self_heal as SH
+    bot, nt = world(tmp)
+    store = os.path.join(tmp, "D", "LE_STORAGE")
+
+    def old_move(rel):                         # what the old code did: copy to LE_STORAGE, junction (a symlink here) at the old path
+        src = os.path.join(bot, *rel.split("/"))
+        dst = os.path.join(store, "bot", *rel.split("/"))
+        shutil.copytree(src, dst)
+        shutil.rmtree(src)
+        os.symlink(dst, src, target_is_directory=True)
+        return src, dst
+    runs = os.path.join(bot, "research", "runs")
+    before = tree_digest(runs)
+    old_move("research/runs")
+    old_move("data/ticks")                     # an untracked moved folder: fine where it is
+    found = MR.find_tracked_links(bot)
+    check("h. finds the link over git-tracked files (research/runs), not the untracked data/ticks link", found == ["research/runs"], found)
+    for st in ("copy", "unlink", "rename", "check"):
+        def boom(s, st=st):
+            if s == st:
+                raise OSError("test: " + s)
+        r = MR.unmove(runs, stage=boom)
+        check(f"h. failure at '{st}': the link is back exactly as it was, no half copy", not r["ok"] and MR.is_link(runs)
+              and tree_digest(runs) == before and not os.path.exists(runs + ".le_back") and "back as it was" in r["say"], r)
+    r = MR.unmove(runs, free_fn=lambda p: 1)
+    check("h. too little room on the bot's drive: left as a link, said", not r["ok"] and "too little room" in r["say"] and MR.is_link(runs), r)
+    # the self-heal hook
+    tue10 = et(2026, 12, 8, 10, 0)
+    mk = lambda now, flat=None, apply=True: SH.Ctx(root=bot, now=now, apply=apply, flat=lambda: flat, is_windows=False, nt=None,
+                                                   git=lambda *a, **k: (0, ""), procs=[], ping=lambda: True)
+    r = SH.run(mk(tue10), {}, only=["tracked_link"])
+    check("h. hook during the trading day: only reported, nothing changed", MR.is_link(runs) and any("after 16:00" in i["text"] for i in r["items"]), r["items"])
+    r = SH.run(mk(et(2026, 12, 8, 18, 0), flat="a position is open"), {}, only=["tracked_link"])
+    check("h. hook with a trade open: waits", MR.is_link(runs) and any("once flat" in i["text"] for i in r["items"]), r["items"])
+    r = SH.run(mk(et(2026, 12, 8, 18, 0), apply=False), {}, only=["tracked_link"])
+    check("h. hook dry run: would put it back", MR.is_link(runs) and any(i["status"] == "would" for i in r["items"]), r["items"])
+    st = {}
+    r = SH.run(mk(et(2026, 12, 8, 18, 0)), st, only=["tracked_link"])
+    check("h. hook after 16:00 and flat: the real research/runs is back, same files, the LE_STORAGE copy gone; data/ticks link untouched",
+          not MR.is_link(runs) and tree_digest(runs) == before and not os.path.exists(os.path.join(store, "bot", "research", "runs"))
+          and MR.is_link(os.path.join(bot, "data", "ticks")) and [i["status"] for i in r["items"]] == ["fixed"], r["items"])
+    import subprocess as _sp
+    gs = _sp.run(["git", "-C", bot, "status", "--porcelain", "--", "research/runs"], capture_output=True, text=True).stdout
+    check("h. git sees research/runs as real files again (nothing deleted / type-changed)",
+          not any(ln[:2].strip() in ("D", "T", "AD", "AT") for ln in gs.splitlines()) and "out.csv" in gs, gs)
+    tn = SH.tiny(dict(st, t=et(2026, 12, 8, 18, 0)), et(2026, 12, 8, 18, 5))
+    check("h. the sh line says it: 'put research/runs back', field tl", tn.get("tl") == "research/runs" and "put research/runs back" in tn["line"], tn)
+    check("h. nothing left to find afterwards", MR.find_tracked_links(bot) == [])
+    # a link whose disk is gone
+    gone_dst = os.path.join(tmp, "gone", "LE_STORAGE", "x")
+    os.makedirs(gone_dst)
+    lk = os.path.join(bot, "research", "lnk")
+    os.symlink(gone_dst, lk, target_is_directory=True)
+    shutil.rmtree(os.path.join(tmp, "gone"))
+    r = MR.unmove(lk)
+    check("h. the other disk gone (the link points nowhere): refused, said plainly", not r["ok"] and "missing" in r["say"], r)
+
+
 def time_now():
     import time as _t
     return _t.time()
@@ -494,7 +556,7 @@ def _day(t):
 def main() -> int:
     part_a()
     part_b()
-    for fn in (part_c, part_d, part_e, part_g):
+    for fn in (part_c, part_d, part_e, part_g, part_h):
         tmp = tempfile.mkdtemp(prefix="mkroom_")
         try:
             fn(tmp)

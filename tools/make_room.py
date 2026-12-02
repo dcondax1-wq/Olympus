@@ -496,6 +496,108 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
     return res
 
 
+# ------------------------------------------------------------------------------------------------ undo: a link over git-tracked files
+# day-autoroom (lead 2026-12-02): MAKE ROOM before f3c16671 could move research\runs (git tracks ~2,300 files there). A junction over
+# tracked files can stop the auto-update (or have it write onto the other disk). engine/self_heal.fix_tracked_links finds such a link
+# and puts the real folder back: copy back -> check count + size -> remove the link -> rename into place -> check; any error = the link
+# is back exactly as it was. The copy on the other disk is deleted only when it sits under <disk>\LE_STORAGE.
+LINK_SCAN_DEPTH = 3
+
+
+def find_tracked_links(bot: str, budget_s: float = 8.0, tracked=None) -> list:
+    """[rel] of links / junctions inside the bot folder (depth <= 3, never inside .git) that hold git-tracked files."""
+    tracked = tracked or GIT_TRACKED
+    out, t0 = [], time.time()
+    for dp, dn, _fn in os.walk(bot):
+        depth = 0 if dp == bot else os.path.relpath(dp, bot).count(os.sep) + 1
+        keep = []
+        for d in dn:
+            p = os.path.join(dp, d)
+            if d == ".git" or d.endswith(".git"):
+                continue
+            if is_link(p):
+                rel = os.path.relpath(p, bot).replace("\\", "/")
+                if tracked(bot, rel):
+                    out.append(rel)
+                continue                                   # never walk through a link
+            if depth < LINK_SCAN_DEPTH - 1:
+                keep.append(d)
+        dn[:] = keep
+        if time.time() - t0 > budget_s:
+            break
+    return sorted(out)
+
+
+def unmove(link: str, free_fn=None, stage=None, copy_fn=None) -> dict:
+    """Put the real folder back at `link` (a junction / link). {ok, say, bytes}."""
+    free_fn = free_fn or (lambda p: shutil.disk_usage(p).free)
+    copy_fn = copy_fn or (lambda a, b: shutil.copytree(a, b, copy_function=shutil.copy2, symlinks=True))
+    stage = stage or (lambda s: None)
+    name = os.path.basename(link)
+    res = {"ok": False, "say": "", "bytes": 0}
+    if not is_link(link):
+        res["say"] = f"{name}: not a link: nothing to put back"
+        return res
+    target = os.path.realpath(link)
+    if not os.path.isdir(target):
+        res["say"] = f"{name}: the link points at a folder that is missing ({target}): the other disk may be off"
+        return res
+    m = measure(target)
+    if m["links"] or not m["complete"]:
+        res["say"] = f"{name}: the moved copy holds links or unreadable files: left alone"
+        return res
+    back = link + ".le_back"
+    if os.path.exists(back):
+        res["say"] = f"{name}: {back} is left from an earlier try: left alone"
+        return res
+    try:
+        if free_fn(os.path.dirname(link)) < m["bytes"] + KEEP_FREE:
+            res["say"] = f"{name}: too little room on the bot's drive to put back {m['bytes'] / GB:.1f} GB"
+            return res
+    except OSError:
+        pass
+    unlinked = False
+    try:
+        stage("copy")
+        copy_fn(target, back)
+        c = measure(back)
+        if (c["files"], c["bytes"]) != (m["files"], m["bytes"]):
+            raise OSError(f"the copy differs ({c['files']} files / {c['bytes']} bytes vs {m['files']} / {m['bytes']})")
+        stage("unlink")
+        remove_link(link)
+        unlinked = True
+        stage("rename")
+        os.rename(back, link)
+        stage("check")
+        if is_link(link) or (measure(link)["files"], measure(link)["bytes"]) != (m["files"], m["bytes"]):
+            raise OSError("the folder back in place does not match")
+    except Exception as e:  # noqa: BLE001
+        why = []
+        try:
+            if os.path.isdir(link) and not is_link(link) and unlinked:
+                os.rename(link, back)                       # the half-restored folder aside, then the link again
+            if unlinked and not os.path.lexists(link):
+                make_junction(link, target) if os.name == "nt" else os.symlink(target, link, target_is_directory=True)
+        except Exception as e2:  # noqa: BLE001
+            why.append(f"ROLLBACK PROBLEM: {e2}")
+        try:
+            if os.path.isdir(back) and not is_link(back):
+                shutil.rmtree(back)
+        except Exception:  # noqa: BLE001
+            why.append(f"the partial copy {back} could not be deleted")
+        ok_back = is_link(link) and _norm(os.path.realpath(link)) == _norm(target)
+        res["say"] = f"{name}: not put back ({e}); " + ("the link is back as it was" if ok_back else "CHECK: " + "; ".join(why))
+        return res
+    # the real folder is back: the moved copy goes only when it sits in <disk>\LE_STORAGE
+    res.update(ok=True, bytes=m["bytes"], say=f"{name}: the real folder is back ({m['bytes'] / GB:.1f} GB)")
+    try:
+        if any(part.upper() == STORE for part in _norm(target).replace("\\", "/").split("/")):
+            shutil.rmtree(target)
+    except Exception:  # noqa: BLE001
+        res["say"] += f"; the old copy {target} stays (delete it by hand)"
+    return res
+
+
 # ------------------------------------------------------------------------------------------------ the hands-free run (engine/self_heal)
 # day-autoroom 2026-12-02 (owner: "figure it out", no PC steps): engine/self_heal.fix_room starts `make_room.py auto` as a low-priority,
 # detached child once a day when the disk is low, every account is flat and it is not the trading day. Only what is safe with the

@@ -102,3 +102,12 @@ Ticks, depth, order flow, all of `logs`, NinjaTrader's history, hibernation and 
 line starts "auto room 3.0->10.4 GB free, moved 6.1 GB to D:" (field `rm`), and ONE phone line a day says "PC freed 7.4 GB by itself
 (moved 6.1 GB to D:)" when it freed or moved 1 GB+. When under 2 GB stays free and it could not fix, it sends ONE disk alert naming the click.
 Tests: tests/test_make_room.py part g.
+
+### A moved code folder put back (tracked_link)
+
+MAKE ROOM before f3c16671 (2026-12-02 16:56 ET) could move `research\runs`, where git tracks ~2,300 files; a junction there can stop
+the auto-update. Every hourly run looks for a link / junction in the bot folder (3 levels, never through a link) that holds git-tracked
+files and, outside 01:50-16:00 ET and with no trade open, puts the real folder back: copy back -> check count + size -> link off ->
+rename into place -> check; any error = the link exactly as it was. The copy on the other disk is deleted only under `LE_STORAGE`.
+The "sh" line starts "put research/runs back" (field `tl`) for a week; if it cannot (too little room, the other disk missing) it is a
+"needs you" item ("a code folder is a link to another disk"), one alert a day.

@@ -18,6 +18,9 @@ the bot server, never on a trade: it never starts, stops, arms or routes the bot
                                                                           both snapshot first (a commit at refs/olympus/self-heal)
                a hand edit of any other tracked file                      never touched: the alert names the file
   disk         free space on the bot's drive under 10 GB                  the weekly clean at once; still under 2 GB: alert
+  tracked_link a link / junction in the bot folder over git-tracked files  the real folder put back (copy back, check, link off,
+               (MAKE ROOM before f3c16671 could move research\runs)        rename, check; any error = the link as it was); outside
+                                                                            trading, flat; the sh line "put research/runs back"
   room         free under 15 GB (or 10 % of the drive), once a day,       tools/make_room.py auto as an idle detached child (20 min):
                weekdays 17:05-01:30 ET or the weekend, every account flat   cleans + moves research/runs/_cache, backups, old logs
                                                                             sub-folders to the other internal disk (junction); the
@@ -1415,6 +1418,36 @@ def fix_room(ctx, state: dict, free=None) -> list:
     return items + [item("disk", "room", "info", f"auto room started ({free:.1f} GB free): result in the next hourly run")]
 
 
+def fix_tracked_links(ctx, state: dict | None = None) -> list:
+    """A junction / link over git-tracked files in the bot folder (MAKE ROOM before f3c16671 could move research\\runs): put the real
+    folder back (tools/make_room.unmove: copy back, check, link off, rename, check; any error = the link as it was). Outside trading
+    hours and with no trade open; dry run = would."""
+    from tools import make_room as MR
+    links = MR.find_tracked_links(ctx.root)
+    if not links:
+        return []
+    if in_trading(ctx.now):
+        return [item("tracked_link", "tracked_link", "info", f"{', '.join(links)} is a link to another disk: put back after 16:00 ET")]
+    why = trade_open(ctx)
+    if why:
+        return [item("tracked_link", "tracked_link", "info", f"{', '.join(links)} is a link: put back once flat ({why})")]
+    out = []
+    for rel in links:
+        if not ctx.apply:
+            out.append(item("tracked_link", "tracked_link", "would", f"would put the real {rel} back (it is a link; git tracks files there)"))
+            continue
+        r = MR.unmove(os.path.join(ctx.root, *rel.split("/")))
+        if r["ok"]:
+            out.append(item("tracked_link", "tracked_link", "fixed", f"put the real {rel} back from the other disk ({r['bytes'] / GB:.1f} GB)",
+                            paths=[rel]))
+            if state is not None:
+                state["tl"] = {"t": int(ctx.now), "p": rel}
+        else:
+            out.append(item("tracked_link", "tracked_link", "need", f"{rel} is a link to another disk and could not be put back: {r['say'][:120]}",
+                            "send Claude a photo of TRADE HOME 1 (status); the update may stop until it is back", paths=[rel]))
+    return out
+
+
 def fix_site(ctx) -> list:
     """REPORT ONLY (day-quality 2026-11-20): this week's site faults (tools/site_checks.py): a Kalshi cache name that is not its
     css/js ?v, a worker precaching an older ?v than its pages load, the phone / PC launcher copies drifting apart, and a tracked
@@ -1486,6 +1519,11 @@ def run(ctx, state: dict | None = None, force_clean: bool = False, only=None, di
     state = {} if state is None else state
     items = []
     busy = None
+    if not only or "tracked_link" in only:              # before the update check: a link over tracked files can block the update
+        try:
+            items += fix_tracked_links(ctx, state)
+        except Exception as e:  # noqa: BLE001
+            items.append(item("tracked_link", "tracked_link", "info", f"check failed softly ({e.__class__.__name__}: {str(e)[:80]})"))
     for name, fn in REMEDIES:
         if only and name not in only:
             continue
@@ -1533,13 +1571,17 @@ def tiny(state: dict, now) -> dict:
     words = {"update_blocked": "the update is blocked", "server": "the bot server is down", "disk": "the disk is nearly full",
              "pip": "a package will not install", "clock": "the PC clock is off: " + CLOCK_FIX_SAY, "git_lock": "a git lock is stuck",
              "oif_stuck": "an old order file is stuck", "pid": "a pid file is stuck",
-             "nt": "NinjaTrader is closed: open it and log in"}
+             "nt": "NinjaTrader is closed: open it and log in",
+             "tracked_link": "a code folder is a link to another disk"}
     line = ("Self-heal: " + ("needs you: " + ", ".join(words.get(k, k) for k in need) if need else "all fine") + f" · fixed {fixed} this week"
             + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) and free >= 10 else f" · {free:.1f} GB free" if isinstance(free, (int, float)) else "")
             + (f" · bot folder {sz.get('bot')} GB" if sz.get("bot") is not None else "")
             + (" (" + ", ".join(f"{k} {v:.2f}" for k, v in big) + ")" if big else "")
             + (f" · last clean freed {float(state.get('freed') or 0):.2f} GB" if state.get("clean_t") else ""))
     rm = state.get("room") if isinstance(state.get("room"), dict) and now - float((state.get("room") or {}).get("t") or 0) <= 7 * 86400 else None
+    tl = state.get("tl") if isinstance(state.get("tl"), dict) and now - float((state.get("tl") or {}).get("t") or 0) <= 7 * 86400 else None
+    if tl:                                                # day-autoroom: a folder MAKE ROOM had moved, put back (research/runs)
+        line = line.replace("Self-heal: ", f"Self-heal: put {tl.get('p')} back · ", 1)
     if rm:                                                # day-autoroom: free before -> after + moved, in front (the line is cut at 240)
         line = line.replace("Self-heal: ", f"Self-heal: auto room {rm.get('b')}->{rm.get('a')} GB free"
                             + (f", moved {rm.get('mv')} GB to {rm.get('to')}" if rm.get("mv") else "") + " · ", 1)
@@ -1548,7 +1590,8 @@ def tiny(state: dict, now) -> dict:
             **({"pk": state["pk"]} if isinstance(state.get("pk"), dict) else {}),
             "free": (round(free) if free >= 10 else round(free, 1)) if isinstance(free, (int, float)) else None, "bot": sz.get("bot"), "big": [[k, v] for k, v in big],
             "freed": round(float(state.get("freed") or 0) / 1, 2) if state.get("clean_t") else None,
-            **({"rm": [rm.get("b"), rm.get("a"), rm.get("mv"), rm.get("to")]} if rm else {}), "line": line[:240]}
+            **({"rm": [rm.get("b"), rm.get("a"), rm.get("mv"), rm.get("to")]} if rm else {}),
+            **({"tl": tl.get("p")} if tl else {}), "line": line[:240]}
 
 
 def read_tiny(root: str = ROOT, now=None) -> dict | None:
