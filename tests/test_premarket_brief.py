@@ -123,8 +123,13 @@ def main():
     check("binomial p", abs(P.binom_p(60, 100) - 0.0284) < 0.001, str(P.binom_p(60, 100)))
 
     # 8. honesty: the stored measurement matches a fresh one, and 'works' false -> context_only
-    fresh = P.measure(bars=bars, write=False)
-    check("stored = fresh measurement", fresh["rules"] == meas["rules"])
+    # on the stored file's own span (find-tests 2026-12-02): 2026H2 is open-ended, so every data push (bars to 12-01) moved the fresh
+    # numbers past a file measured to 11-20; the honesty question is "are the stored numbers what the bars give", not "re-run today"
+    to = meas.get("to") or "9999-12-31"
+    span = [x for x in bars if x[1].strftime("%Y-%m-%d") < to or (x[1].strftime("%Y-%m-%d") == to and x[1].hour < 18)]
+    fresh = P.measure(bars=span, write=False)
+    check(f"stored = fresh measurement (bars to {to})", fresh["rules"] == meas["rules"] and fresh["from"] == meas["from"] and fresh["to"] == meas["to"],
+          (fresh["to"], meas["to"]))
     check("context_only = not works", b["bias"]["context_only"] == (not b["bias"]["works"]))
     for k in ("2021-25", "2026H1", "2026H2"):
         check(f"measured {k} has n + hit", b["bias"]["measured"].get(k, {}).get("n", 0) > 0)
