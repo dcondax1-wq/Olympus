@@ -879,6 +879,8 @@ class AccountB:
             self._push_unmanaged(self.problem)
         self._wire_push()
         dis = self.disabled_reason()
+        if dis and not self.problem:
+            self._push_unmanaged(dis)    # red team: an adapter created but disabled (not armed / lock held) with a restored trade
         ev = self.eval_view()
         if self.funded():
             F = self.spec["funded"]

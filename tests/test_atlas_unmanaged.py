@@ -29,7 +29,15 @@ def check(name, ok, detail=""):
     print(f"  [{'PASS' if ok else 'FAIL'}] {name}" + (f"  -- {detail}" if detail and not ok else ""), flush=True)
 
 
-def run(tmp, with_trade):
+class _DisabledAd:
+    disabled = "REFUSED: not armed (the live phrase was not typed)"
+    legs, history = [], []
+
+    def send(self, a):
+        return {"ok": False, "error": self.disabled}
+
+
+def run(tmp, with_trade, start_kw=None, factory=None):
     path = os.path.join(tmp, f"b_{int(with_trade)}.json")
     first = AB.AccountB(FakeBot(), AB.normalize(eval_block(eval_start="2026-11-18")), state_path=path).start()
     if with_trade:
@@ -42,7 +50,8 @@ def run(tmp, with_trade):
     AB.PROBLEM_SENDER = lambda p: got.append(p) or "sent"
     try:
         fb = FakeBot()
-        B = AB.AccountB(fb, AB.normalize(eval_block()), state_path=path).start()      # no eval_start: does not start
+        blk = eval_block(**(start_kw or {}))         # default: no eval_start = does not start
+        B = AB.AccountB(fb, AB.normalize(blk), state_path=path, adapter_factory=factory).start()
     finally:
         AB.PROBLEM_SENDER = keep
     return B, fb, got
@@ -57,6 +66,14 @@ def main() -> int:
         check("one 'open trade NOT managed' alert, not soft", len(um) == 1 and um[0].get("soft") is False, got)
         txt = " ".join(str(p.get("body")) for p in fb.pushed) + str(um)
         check("the alert names the trade and says to close it by hand", "LONG 3 MNQ" in txt and "by hand" in txt, txt[:300])
+        # red team: the adapter is created but DISABLED (live gate not armed / lock held) with a restored open trade
+        B3, fb3, got3 = run(tmp, True, start_kw={"eval_start": "2026-11-18"}, factory=lambda spec, cfg: _DisabledAd())
+        um3 = [p for p in got3 if p.get("code") == "atlas_unmanaged"]
+        check("adapter created but disabled, trade restored: one 'NOT managed' alert", B3.problem is None and B3.adapter is not None
+              and len(um3) == 1, (B3.problem, got3))
+        B4, fb4, got4 = run(tmp, False, start_kw={"eval_start": "2026-11-18"}, factory=lambda spec, cfg: _DisabledAd())
+        check("control: disabled adapter, no open trade = no unmanaged alert", not [p for p in got4 if p.get("code") == "atlas_unmanaged"],
+              got4)
         B2, fb2, got2 = run(tmp, False)
         check("control: no open trade = no unmanaged alert", not [p for p in got2 if p.get("code") == "atlas_unmanaged"], got2)
     finally:
