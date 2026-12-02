@@ -108,7 +108,9 @@ def part_b():
         keys = {e["key"] for e in J}
         check("b. journal: a line per gate + suggestion + reviewed day, the old lines kept",
               all(f"litlearn|gate|{n}" in keys for n in LL.GATES) and all(f"litlearn|prop|{n}" in keys for n in LL.VARIANTS)
-              and sum(k.startswith("litlearn|day|") for k in keys) == 3 and {e["key"] for e in j0} <= keys)
+              and {f"litlearn|day|{x['day']}" for x in doc["review"]} <= keys and {e["key"] for e in j0} <= keys,
+              # the copied research/learn/journal.json already holds earlier nights' day lines, so count the 3 reviewed days, not all
+              ({x["day"] for x in doc["review"]}, sorted(k for k in keys if k.startswith("litlearn|day|"))))
         r2 = LL.step(tmp, say=lambda *_: None)
         check("b. a 2nd run the same night adds no new journal line (same status = refreshed in place)", r2.get("ok") and r2["added"] == [], r2.get("added"))
         B = json.load(open(os.path.join(tmp, "brain_state.json"), encoding="utf-8"))
