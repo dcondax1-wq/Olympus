@@ -2111,7 +2111,7 @@ class AccountB:
             ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
             if any(ei(lg) == et_ for lg in list(getattr(self.adapter, "legs", None) or [])):
                 return False                              # a leg of ours is still open for it: not a hand close
-            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and lg.get("closed") == self.HAND_CLOSED), None)
+            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and _ht.outside_close(lg)), None)
             if h is None:
                 return False
             pv = self.prov.get(et_) or {}
@@ -2128,7 +2128,7 @@ class AccountB:
             pnl, src = res["pnl"], res["src"]
             self.ledger.append({"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": et_,
                                 "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src, "src": pv.get("key"),
-                                "strategy": pv.get("short"), "result": {"ok": True, "note": _ht.NOTE[src]}})
+                                "strategy": pv.get("short"), "result": {"ok": True, "note": _ht.note(src, h)}})
             pv["final"] = True
             pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
             self.prov[et_] = pv

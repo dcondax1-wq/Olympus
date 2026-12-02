@@ -2052,11 +2052,11 @@ class NinjaTraderAdapter:
             self._send_lines([cancel_line(i) for i in ids], f"CANCEL ({why})")
         return ids
 
-    def _retire(self, legs, why):
+    def _retire(self, legs, why, **extra):
         for lg in legs:
             if lg in self.legs:
                 self.legs.remove(lg)
-            self.history.append({**lg, "closed": why, "closed_at": int(self.clock())})
+            self.history.append({**lg, **extra, "closed": why, "closed_at": int(self.clock())})
             self._start_watch(lg, why)
 
     # ------------------------------------------------------------------ retired legs whose orders can still fill
@@ -2616,7 +2616,7 @@ class NinjaTraderAdapter:
                 self._close([lg], why=f"{name.lower()} filled, remainder closed")
                 self._push_exit(lg, name, x)
                 return
-            self._retire([lg], f"{name.lower()} filled")
+            self._retire([lg], f"{name.lower()} filled", exit_fill_px=x.get("avg"))   # the closing fill (engine/hand_truth.moved_leg)
             self._log("system", f"NinjaTrader: bracket closed the trade: {name} filled {x['filled']} {lg['instrument']} @ {x['avg']}")
             self._push_exit(lg, name, x)
             return
@@ -3689,6 +3689,8 @@ def selftest(verbose=True) -> bool:
         ad.tick()
         check("bracket: target fills, OCO cancels the stop, tick() retires the leg",
               r["ok"] and not ad.legs and ad.history[-1]["closed"] == "target filled" and fake.orders[lg["stop_id"]]["state"] == "CANCELLED")
+        check("bracket: the retired leg carries its closing fill (exit_fill_px, engine/hand_truth.moved_leg reads it)",
+              abs(float(ad.history[-1].get("exit_fill_px") or 0) - 25040.0) <= 1.0, ad.history[-1].get("exit_fill_px"))
         # ---- 7. partial fill: bracket the filled part, resize when the rest fills
         fake.move(25020.0)
         now[0] += 600

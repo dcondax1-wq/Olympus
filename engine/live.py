@@ -2083,7 +2083,7 @@ class LiveBot:
             ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
             if any(ei(lg) == int(et_) for lg in list(getattr(ad, "legs", None) or [])):
                 return                                      # still an open leg of ours: not a hand close
-            h = next((lg for lg in reversed(hist) if ei(lg) == int(et_) and lg.get("closed") == self.HAND_CLOSED), None)
+            h = next((lg for lg in reversed(hist) if ei(lg) == int(et_) and _ht.outside_close(lg)), None)
             if h is None:
                 return
             pv = self._second_prov.get(int(et_)) if self._open_src else None
@@ -2099,7 +2099,7 @@ class LiveBot:
             pnl, src = res["pnl"], res["src"]
             row = {"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": int(et_),
                    "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
-                   "result": {"ok": True, "note": _ht.NOTE[src]}}
+                   "result": {"ok": True, "note": _ht.note(src, h)}}
             if pv:
                 row.update({"src": pv.get("key"), "strategy": pv.get("short"), **self._combo_tags(pv)})
                 pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}

@@ -40,6 +40,7 @@ PV = 2.0               # MNQ $ per point
 NOTE = {"fill": "closed by hand at the broker: no order sent, $ from the closing fill",
         "nt_realized": "closed by hand at the broker: no order sent, $ = NinjaTrader's realized today (its change)",
         "mark": "closed by hand at the broker: no order sent, $ estimated from the market"}
+MOVED_NOTE = "your moved {leg} filled at the broker: $ from its fill, the model's later exit is not booked"
 
 # {NinjaTrader account (lower case): {(lane, entry_t): [first poll seen open, last poll seen open]}}: every bot position in this process
 _SEEN: dict = {}
@@ -127,6 +128,45 @@ def waiting(lane, et_, now) -> bool:
         return et_ is not None and isinstance(t, Truth) and t.waiting(et_, now)
     except Exception:
         return False
+
+
+HAND_CLOSED = "closed outside the bot"     # engine/ninjatrader.py _check_leg: two flat polls, leftovers cancelled
+MOVED_PTS = 1.0        # a bracket leg that filled >= this many points on the PROFIT side of the bot's own level was moved by hand
+
+
+def moved_leg(h) -> str | None:
+    """find-leak-handmove (2026-12-02: the owner dragged ATLAS funded's stop to breakeven; NinjaTrader filled it at -$1, the bot
+    kept its record open and later booked the model's TARGET +$676 at model prices, and the account sat 'in trade' meanwhile).
+    'stop' / 'target' when the retired leg h was closed by its own bracket leg at a price the bot never set: a stop filled
+    >= MOVED_PTS on the profit side of the bot's last stop (slippage is always on the loss side), or a target filled >= MOVED_PTS
+    short of the bot's target (a limit fills at its price or better). Needs the closing fill (h["exit_fill_px"], set by the
+    adapter). None otherwise. Never raises."""
+    try:
+        h = h or {}
+        fx, d = _num(h.get("exit_fill_px")), (1 if int(_num(h.get("dir")) or 1) == 1 else -1)
+        if fx is None:
+            return None
+        if h.get("closed") == "stop filled":
+            lv = _num(h.get("stop"))
+            return "stop" if lv is not None and d * (fx - lv) >= MOVED_PTS else None
+        if h.get("closed") == "target filled":
+            lv = _num(h.get("target"))
+            return "target" if lv is not None and d * (lv - fx) >= MOVED_PTS else None
+    except Exception:
+        pass
+    return None
+
+
+def outside_close(h) -> bool:
+    """The retired leg was closed by the owner's hand: his Close / Flatten (HAND_CLOSED) or a stop / target he moved (moved_leg).
+    The lanes book it at NinjaTrader's truth and free the account (LiveBot._hand_close_sync, AccountB / Account.heal_hand_close)."""
+    return isinstance(h, dict) and (h.get("closed") == HAND_CLOSED or moved_leg(h) is not None)
+
+
+def note(src, h=None) -> str:
+    """The ledger row's note: the moved-leg wording when h was a stop / target the owner moved, else NOTE[src]."""
+    mv = moved_leg(h)
+    return MOVED_NOTE.format(leg=mv) if mv else NOTE.get(src, NOTE["mark"])
 
 
 def describe(src, pnl, px=None) -> str:
