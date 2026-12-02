@@ -53,6 +53,7 @@ MOVABLE = (
     # research/runs itself NEVER: git tracks ~2,300 files there (a junction would break the auto-update); only its ignored _cache
     ("runs_cache", "bot", "research/runs/_cache", "bot_flat"),
     ("logs", "bot", "logs", "bot_stopped"),
+    ("logs_old", "bot", "logs/*", "bot_flat"),       # a logs sub-folder nothing wrote to for a day (logs whole: bot stopped)
     ("backups", "bot", "backups", "bot_flat"),
     ("nt_tick", "nt", "db/tick", "nt_closed"),
     ("nt_minute", "nt", "db/minute", "nt_closed"),
@@ -62,7 +63,8 @@ MOVABLE = (
 NEVER_FILES = ("live_model*.json", "ninjatrader.sqlite*", ".env*", "live_state*.json", "ninjatrader_state*.json", "guards_state*",
                "accounts*.json", "*.kdbx", "id_rsa*", "id_ed25519*")
 # folders that never move and never sit inside a moved folder (relative to their base)
-NEVER_DIRS = {"bot": (".git", "data", "engine", "ninjatrader", "tools", "scripts", "research", ".venv", "venv"),
+NEVER_DIRS = {"bot": (".git", "data", "engine", "ninjatrader", "tools", "scripts", "research", ".venv", "venv", "logs/self_heal",
+                     "logs/connect-*"),
               "nt": ("db", "workspaces", "templates", "bin", "settings", "outgoing", "incoming", "le_feed", "trace", "log")}
 
 
@@ -172,7 +174,7 @@ def is_link(p: str) -> bool:
 
 def measure(path: str, budget_s: float = 0.0) -> dict:
     """{bytes, files, links, never, complete} of a tree, never following links / junctions."""
-    out = {"bytes": 0, "files": 0, "links": 0, "never": [], "complete": True}
+    out = {"bytes": 0, "files": 0, "links": 0, "never": [], "complete": True, "newest": 0.0}
     t0 = time.time()
     stack = [path]
     while stack:
@@ -191,8 +193,10 @@ def measure(path: str, budget_s: float = 0.0) -> dict:
                     if e.is_dir(follow_symlinks=False):
                         stack.append(e.path)
                         continue
+                    st = e.stat(follow_symlinks=False)
                     out["files"] += 1
-                    out["bytes"] += e.stat(follow_symlinks=False).st_size
+                    out["bytes"] += st.st_size
+                    out["newest"] = max(out["newest"], st.st_mtime)
                     if any(fnmatch.fnmatch(e.name.lower(), pat) for pat in NEVER_FILES):
                         out["never"].append(e.path)
                 except OSError:
@@ -256,11 +260,18 @@ def _inside(child: str, parent: str) -> bool:
     return c == p or c.startswith(p + os.sep)
 
 
-def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE) -> list:
-    """[{key, base, src, dest_rel, needs, bytes, files, skip}] of the movable folders that exist. skip = why it will not move."""
+RECENT_S = 24 * 3600              # a logs sub-folder written to within a day may be open: it stays
+
+
+def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE, keys=None, now=None) -> list:
+    """[{key, base, src, dest_rel, needs, bytes, files, skip}] of the movable folders that exist. skip = why it will not move.
+    keys: only these MOVABLE keys (the hands-free run: AUTO_KEYS)."""
     out = []
     seen = []
+    now = time.time() if now is None else now
     for key, base, rel, needs in MOVABLE:
+        if keys is not None and key not in keys:
+            continue
         root = bot if base == "bot" else nt
         if not root or not os.path.isdir(root):
             continue
@@ -282,6 +293,8 @@ def candidates(bot: str, nt: str | None, min_bytes: int = MIN_MOVE) -> list:
                     item["skip"] = why
                 elif m["bytes"] < min_bytes:
                     item["skip"] = "small (under 200 MB): not worth it"
+                elif key == "logs_old" and time.time() - m["newest"] < RECENT_S:   # file times are the real clock
+                    item["skip"] = "written in the last day (may be open): stays"
             out.append(item)
             if not item["skip"]:
                 seen.append(src)
@@ -312,7 +325,7 @@ def check_src(src: str, base: str, root: str, m: dict | None = None) -> str | No
         return "not inside the bot / NinjaTrader folder"
     if not any(b == base and fnmatch.fnmatch(rel.lower(), pat.lower()) for _k, b, pat, _n in MOVABLE):
         return "not on the movable list"
-    if rel.lower() in NEVER_DIRS.get(base, ()):
+    if any(fnmatch.fnmatch(rel.lower(), pat) for pat in NEVER_DIRS.get(base, ())):
         return "never moves"
     if is_link(src):
         return "already moved (a link to the other disk)"
@@ -483,6 +496,241 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
     return res
 
 
+# ------------------------------------------------------------------------------------------------ the hands-free run (engine/self_heal)
+# day-autoroom 2026-12-02 (owner: "figure it out", no PC steps): engine/self_heal.fix_room starts `make_room.py auto` as a low-priority,
+# detached child once a day when the disk is low, every account is flat and it is not the trading day. Only what is safe with the
+# bot RUNNING: research/runs/_cache, backups, logs sub-folders untouched for a day; the self-heal clean + pip / npm caches + old TEMP;
+# git gc (no --prune=now: an update may fetch meanwhile). Everything else is listed as "needs a click" (TRADE HOME d).
+AUTO_KEYS = ("runs_cache", "backups", "logs_old")
+AUTO_BUDGET_S = 20 * 60
+INTERNAL_BUS = ("SATA", "NVME", "SAS", "RAID", "ATA", "SCSI", "SSA", "FIBRE CHANNEL")
+
+
+def auto_window(now: float) -> bool:
+    """Weekdays from 17:05 ET (after the MFFU 17:00 halt) until 01:50 ET; Saturday and Sunday any time. Never 01:50-17:05 on a weekday."""
+    for e in _et_all(now):
+        m = e.hour * 60 + e.minute
+        if e.weekday() < 5 and 110 <= m < 17 * 60 + 5:
+            return False
+    return True
+
+
+def detect_drives(run=None) -> list:
+    """The PC's drives as the .ps1 lists them (letter, label, fs, type, bus, size, free), from PowerShell; [] when unknown."""
+    run = run or subprocess.run
+    ps = ("$o = foreach ($d in @(Get-CimInstance Win32_LogicalDisk)) { $b = ''; try { $b = [string]((Get-Partition -DriveLetter "
+          "$d.DeviceID.Substring(0,1) -ErrorAction Stop | Get-Disk -ErrorAction Stop).BusType) } catch { }; [pscustomobject]@{ "
+          "letter = $d.DeviceID; label = [string]$d.VolumeName; fs = [string]$d.FileSystem; type = [int]$d.DriveType; bus = $b; "
+          "size = [int64]$d.Size; free = [int64]$d.FreeSpace } }; ConvertTo-Json -InputObject @($o) -Compress")
+    try:
+        r = run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True, timeout=120,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        d = json.loads((r.stdout or "").strip() or "[]")
+        return d if isinstance(d, list) else [d]
+    except Exception:
+        return []
+
+
+def pick_auto(drives: list, bot_drive: str) -> dict | None:
+    """The hands-free run is stricter than the window: the bus must be KNOWN internal (an unknown bus could be a USB disk)."""
+    return pick_drive([d for d in drives or [] if isinstance(d, dict) and str(d.get("bus") or "").upper() in INTERNAL_BUS], bot_drive)
+
+
+def copy_until(deadline: float):
+    """A copytree that stops at the deadline (TimeoutError -> move() rolls back: the copy is deleted, the folder stays)."""
+    def cp(a, b):
+        for dp, _dn, fns in os.walk(a):
+            d = os.path.join(b, os.path.relpath(dp, a))
+            os.makedirs(d, exist_ok=True)
+            for fn in fns:
+                if time.time() > deadline:
+                    raise TimeoutError("the 20-minute budget ran out (the rest tomorrow)")
+                shutil.copy2(os.path.join(dp, fn), os.path.join(d, fn))
+    return cp
+
+
+def clean_temp(temp: str | None, now: float, days: int = 7, bot: str = ROOT) -> int:
+    """Files older than `days` in the user's TEMP (never a link, never when TEMP looks wrong: not a folder named Temp, the bot folder,
+    the profile). Locked files are skipped. Returns the bytes removed."""
+    if not temp or not os.path.isdir(temp) or os.path.basename(_norm(temp)).lower() != "temp" or is_link(temp):
+        return 0
+    if _inside(bot, temp) or _inside(temp, bot) or _norm(temp) == _norm(os.path.expanduser("~")):
+        return 0
+    freed = 0
+    for dp, dn, fns in os.walk(temp):
+        dn[:] = [x for x in dn if not is_link(os.path.join(dp, x))]
+        for fn in fns:
+            p = os.path.join(dp, fn)
+            try:
+                st = os.lstat(p)
+                if is_link(p) or now - st.st_mtime < days * 86400:
+                    continue
+                os.remove(p)
+                freed += st.st_size
+            except OSError:
+                continue
+    return freed
+
+
+def auto_clean(bot: str, now: float, run=None) -> list:
+    """The non-admin cleans: the self-heal clean (old logs / zips / caches / NinjaTrader log + trace > 14 d / __pycache__), pip and
+    npm caches, TEMP files older than 7 days. [(what, bytes or None)]; never raises."""
+    run = run or subprocess.run
+    out = []
+    try:
+        from engine import self_heal as SH
+        r = SH.clean(SH.Ctx(root=bot, now=now, apply=True))
+        out.append(("self-heal clean", r["bytes"]))
+    except Exception as e:  # noqa: BLE001
+        out.append((f"self-heal clean failed softly ({type(e).__name__})", None))
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        r = run([sys.executable, "-m", "pip", "cache", "purge"], capture_output=True, text=True, timeout=300, creationflags=flags)
+        out.append(("pip cache", None if r.returncode else 0))
+    except Exception:
+        pass
+    npm = shutil.which("npm")
+    if npm:
+        try:
+            run([npm, "cache", "clean", "--force"], capture_output=True, text=True, timeout=300, creationflags=flags)
+            out.append(("npm cache", 0))
+        except Exception:
+            pass
+    out.append(("old TEMP files", clean_temp(os.environ.get("TEMP") or os.environ.get("TMP"), now, bot=bot)))
+    return out
+
+
+def git_busy(procs=None) -> bool:
+    names = procs if procs is not None else [n for _p, n in _procs_safe()]
+    return any(n in ("git", "git.exe", "git-remote-https.exe", "git-remote-https") for n in names)
+
+
+def auto(bot: str, nt: str | None, now: float | None = None, facts: dict | None = None, drives=None, budget_s: float = AUTO_BUDGET_S,
+         free_fn=None, cleaner=None, gc=None, procs=None, link_fn=None, mover=None, dest=None, min_bytes: int = MIN_MOVE) -> dict:
+    """The hands-free run. {t0, t_end, ok, why, free_before, free_after, moved, to, done[], click[]} (bytes). Never raises."""
+    t0 = time.time() if now is None else now
+    deadline = time.time() + budget_s
+    free_fn = free_fn or (lambda p: shutil.disk_usage(p).free)
+    res = {"t0": int(t0), "t_end": None, "ok": False, "why": None, "free_before": None, "free_after": None, "moved": 0, "to": None,
+           "done": [], "click": []}
+    try:
+        res["free_before"] = int(free_fn(bot))
+    except OSError:
+        pass
+    facts = facts if facts is not None else live_facts(bot)
+    if not auto_window(t0) or not auto_window(t0 + budget_s + 600):     # never INTO the trading day either (a 01:45 start)
+        res["why"] = "the trading day (weekdays 01:50-17:05 ET), or too close to it: not now"
+    elif facts.get("flat_why"):
+        res["why"] = f"not every account is flat ({facts['flat_why']}): not now"
+    if res["why"]:
+        res["t_end"] = int(time.time())
+        return res
+    for what, n in (cleaner or (lambda: auto_clean(bot, t0)))():
+        res["done"].append([what, n])
+    drives = detect_drives() if drives is None else drives
+    drive = pick_auto(drives, os.path.splitdrive(os.path.abspath(bot))[0])
+    if not drive:
+        res["click"].append(["no other disk found (internal, NTFS, 20 GB+ free): the moves wait", None])
+    else:
+        res["to"] = drive["letter"]
+        dest_root = dest or (drive["letter"] + "\\" + STORE)
+        for it in candidates(bot, nt, keys=AUTO_KEYS, now=t0, min_bytes=min_bytes):
+            if it["skip"]:
+                continue
+            why = guard(it["needs"], t0, facts.get("bot_running"), facts.get("flat_why"), facts.get("nt_running"))
+            if why:
+                res["click"].append([it["dest_rel"], it["bytes"]])
+                continue
+            if time.time() > deadline or not auto_window(time.time() + 600):
+                res["done"].append([it["dest_rel"] + ": the time budget ran out, the rest tomorrow", 0])
+                break
+            r = (mover or move)(it["src"], dest_root, bot, it["base"], bot if it["base"] == "bot" else nt,
+                                link_fn=link_fn, copy_fn=copy_until(deadline))
+            res["moved"] += int(r.get("moved") or 0)
+            res["done"].append([r.get("say", "")[:160], int(r.get("moved") or 0)])
+    # git gc: never with a git running (an update), never --prune=now (objects a fetch is writing stay)
+    if git_busy(procs):
+        res["done"].append(["git gc skipped: git is busy", None])
+    elif time.time() < deadline:
+        try:
+            (gc or (lambda: subprocess.run(["git", "-C", bot, "gc", "--quiet"], capture_output=True, timeout=max(60, deadline - time.time()),
+                                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))))()
+            res["done"].append(["git gc", None])
+        except Exception as e:  # noqa: BLE001
+            res["done"].append([f"git gc did not finish ({type(e).__name__})", None])
+    # what needs a click: the folders only a stopped bot / closed NinjaTrader allows, and the two Windows parts
+    for it in candidates(bot, nt, now=t0, min_bytes=min_bytes):
+        if it["key"] in AUTO_KEYS or it["skip"]:
+            continue
+        res["click"].append([it["dest_rel"], it["bytes"]])
+    res["click"].append(["hibernation off + Windows cleanup (need the Windows Yes)", None])
+    try:
+        res["free_after"] = int(free_fn(bot))
+    except OSError:
+        pass
+    res["ok"] = True
+    res["t_end"] = int(time.time())
+    return res
+
+
+def low_priority() -> None:
+    """This process in background mode: low CPU AND low disk priority on Windows (the live loop is never slowed); nice 19 elsewhere."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.SetPriorityClass(k.GetCurrentProcess(), 0x00100000)          # PROCESS_MODE_BACKGROUND_BEGIN
+        else:
+            os.nice(19)
+    except Exception:
+        pass
+
+
+def take_lock(path: str, stale_s: float = 3600) -> bool:
+    """One hands-free run at a time (a lock older than an hour is a crash's)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for _ in range(2):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, "w") as fh:
+                fh.write(f"{os.getpid()} {int(time.time())}")
+            return True
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(path) <= stale_s:
+                    return False
+                os.remove(path)
+            except OSError:
+                return False
+        except OSError:
+            return False
+    return False
+
+
+def run_auto(bot: str, nt: str | None, out: str, budget_s: float = AUTO_BUDGET_S) -> int:
+    """The child engine/self_heal starts: lock, low priority, auto(), the result to `out` (logs/self_heal/room.json), unlock."""
+    lock = out + ".lock"
+    if not take_lock(lock):
+        return 3
+    try:
+        low_priority()
+        try:
+            r = auto(bot, nt, budget_s=budget_s)
+        except Exception as e:  # noqa: BLE001
+            r = {"t0": int(time.time()), "t_end": int(time.time()), "ok": False, "why": f"crashed softly ({type(e).__name__}: {str(e)[:80]})",
+                 "moved": 0, "done": [], "click": []}
+        tmp = out + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(r, fh)
+        os.replace(tmp, out)
+        return 0 if r.get("ok") else 1
+    finally:
+        try:
+            os.remove(lock)
+        except OSError:
+            pass
+
+
 # ------------------------------------------------------------------------------------------------ plan text
 def plan_text(drive: dict | None, items: list, guards: dict) -> list:
     lines = []
@@ -517,7 +765,7 @@ def _nt_default() -> str | None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="MAKE ROOM logic (scripts/make_room.ps1 calls it)")
-    ap.add_argument("cmd", choices=["pick", "biggest", "candidates", "guard", "move", "plan"])
+    ap.add_argument("cmd", choices=["pick", "biggest", "candidates", "guard", "move", "plan", "auto"])
     ap.add_argument("--bot", default=ROOT)
     ap.add_argument("--nt", default=None)
     ap.add_argument("--drives", default=None, help="JSON file of the drives (the .ps1 writes it)")
@@ -528,8 +776,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dest-root", default=None)
     ap.add_argument("--bot-running", default="0")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--out", default=None, help="auto: the result file (engine/self_heal reads it)")
     a = ap.parse_args(argv)
     nt = a.nt or _nt_default()
+    if a.cmd == "auto":
+        return run_auto(a.bot, nt, a.out or os.path.join(a.bot, "logs", "self_heal", "room.json"))
     if a.cmd == "pick":
         drives = json.load(open(a.drives, encoding="utf-8-sig")) if a.drives else []
         if isinstance(drives, dict):
@@ -570,7 +821,22 @@ def main(argv=None) -> int:
     if why:
         print(json.dumps({"ok": False, "moved": 0, "say": f"{os.path.basename(src)}: not moved: {why}"}))
         return 1
-    r = move(src, a.dest_root, a.bot, base, root, dry_run=a.dry_run)
+    if a.dry_run:
+        r = move(src, a.dest_root, a.bot, base, root, dry_run=True)
+        print(json.dumps(r))
+        return 0 if r["ok"] else 1
+    lock = os.path.join(a.bot, "logs", "self_heal", "room.json.lock")      # never at the same time as the hands-free run
+    if not take_lock(lock):
+        print(json.dumps({"ok": False, "moved": 0, "say": f"{os.path.basename(src)}: not moved: the automatic MAKE ROOM is running; "
+                                                         "try again in 20 minutes"}))
+        return 1
+    try:
+        r = move(src, a.dest_root, a.bot, base, root)
+    finally:
+        try:
+            os.remove(lock)
+        except OSError:
+            pass
     print(json.dumps(r))
     return 0 if r["ok"] else 1
 
