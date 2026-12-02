@@ -645,5 +645,6 @@ AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "we
 AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
+AREAS["pc"].append("find_money_combofunded")   # find-money 2026-12-02: the combo switch never stops silently at the move to funded
 if __name__ == "__main__":
     sys.exit(main())

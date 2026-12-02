@@ -2124,8 +2124,15 @@ def to_funded(name, funded_name, start, plan=None, balance=None) -> dict:
             ma.save_file(rows, _accounts_path())
     except Exception as e:
         lines.append(f"[..] could not tag {funded_name} for START ({e.__class__.__name__}): arm it with START BOT")
-    return {"ok": True, "say": f"{funded_name} is funded ({PLANS[plan][1]}) from {start}. Not armed: armed at the next START "
-                               "(you type the phrase).", "lines": [ln for ln in lines if "python" not in ln]}
+    say = f"{funded_name} is funded ({PLANS[plan][1]}) from {start}. Not armed: armed at the next START (you type the phrase)."
+    try:                                   # find-money 2026-12-02: the combo switch goes by Name: never a silent stop
+        from . import combo50k
+        cn = combo50k.funded_note(row["name"], funded_name)
+        if cn:
+            say += " " + cn
+    except Exception:
+        cn = None
+    return {"ok": True, "say": say, "combo_note": cn, "lines": [ln for ln in lines if "python" not in ln]}
 
 
 def _b_to_funded(row, funded_name, start, balance=None) -> dict:

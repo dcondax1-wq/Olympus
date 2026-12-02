@@ -264,6 +264,20 @@ def switch_on_for(name: str, root: str | None = None) -> bool:
     return bool(nm) and nm in read_switch(root).get("accounts", [])
 
 
+def funded_note(eval_name: str, funded_name: str, root: str | None = None) -> str | None:
+    """find-money 2026-12-02: the switch is keyed by the NinjaTrader Name, and a passed eval's funded account has a NEW Name, so
+    ATLAS's combo lane stops at the move to funded. Claude never writes the switch (a live strategy on a real account is the
+    owner's phrase), so the move says it once, with the one line. None = the combo was not on for the eval (or is on already)."""
+    try:
+        ev, fn = str(eval_name or "").strip(), str(funded_name or "").strip()
+        if not ev or not fn or not switch_on_for(ev, root) or switch_on_for(fn, root):
+            return None
+        return (f"ATLAS's combo was ON on the eval {ev}; it is OFF on the funded {fn} (the switch goes by Name). To keep ATLAS "
+                f"trading it: python -X utf8 -m engine.combo50k --on --account \"{fn}\" (you type I ACCEPT LIVE RISK).")
+    except Exception:
+        return None
+
+
 def _is_sim(name: str) -> bool:
     try:
         from .ninjatrader import is_sim
