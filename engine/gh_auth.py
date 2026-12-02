@@ -226,9 +226,11 @@ def redact(text, token: str | None = None):
     replaced. Never raises."""
     if text is None:
         return text
-    was_bytes = isinstance(text, (bytes, bytearray))
+    if isinstance(text, (bytes, bytearray)):
+        return _redact_bytes(bytes(text), token)
+    was_bytes = False
     try:
-        s = bytes(text).decode("utf-8", "replace") if was_bytes else str(text)
+        s = str(text)
         tok = token if token is not None else load_token()
         if tok:
             s = s.replace(tok, "[token]")
@@ -239,6 +241,36 @@ def redact(text, token: str | None = None):
         return s.encode("utf-8") if was_bytes else s
     except Exception:
         return b"" if was_bytes else ""
+
+
+_ANY_TOKEN_B = re.compile(_ANY_TOKEN.pattern.encode())
+_BASIC_B = re.compile(_BASIC.pattern.encode(), re.I)
+
+
+def redact_exact(b: bytes, token: str | None) -> bytes:
+    """Only the token's own bytes (raw / base64): for git STDOUT, which can be a repo file's content (git show / cat-file)
+    that must come back unchanged, even a test file holding a fake ghp_ string. The token itself is never in a repo file."""
+    try:
+        if token:
+            b = b.replace(token.encode(), b"[token]")
+            b = b.replace(base64.b64encode(f"x-access-token:{token}".encode()), b"[token]")
+        return b
+    except Exception:
+        return b
+
+
+def _redact_bytes(b: bytes, token: str | None = None) -> bytes:
+    """Byte-level, never decodes: git output can be binary (git show / cat-file of a .gz blob) and must come back byte for
+    byte. Only the token's own bytes (raw / base64) and token / Authorization patterns are replaced. Never raises."""
+    try:
+        tok = token if token is not None else load_token()
+        if tok:
+            b = b.replace(tok.encode(), b"[token]")
+            b = b.replace(base64.b64encode(f"x-access-token:{tok}".encode()), b"[token]")
+        b = _ANY_TOKEN_B.sub(b"[token]", b)
+        return _BASIC_B.sub(rb"\1[token]", b)
+    except Exception:
+        return b
 
 
 # ------------------------------------------------------------------------------------------------ the self-test

@@ -324,6 +324,22 @@ def main():
         check("g. autoupdate.notify: the phone post holds no token", sent and GOOD not in json.dumps(sent), sent)
         check("g. datapipe._redact / heartbeat._redact drop the token", GOOD not in datapipe._redact(f"err {GOOD}")
               and GOOD not in heartbeat._redact(f"err {GOOD}") and "ghp_" + "x" * 36 not in heartbeat._redact("ghp_" + "x" * 36))
+        blob = bytes(range(256)) * 64 + b"\xff\xfe\x00binary"
+        check("g. redact keeps binary git output byte for byte (git show of a .gz blob)", gh_auth.redact(blob, GOOD) == blob)
+        check("g. redact on bytes still drops the token", GOOD.encode() not in gh_auth.redact(b"x" + GOOD.encode() + b"\xff", GOOD))
+        import gzip
+        gz = gzip.compress(b'{"a": 1}\n' * 500)
+        ckp = os.path.join(tmp, "pcbot")
+        fake = ("a fake for a test: ghp_" + "q" * 36 + "\n").encode()
+        fsha = heartbeat.run_cmd(["git", "hash-object", "-w", "--stdin"], cwd=ckp, inp=fake, timeout=60).out
+        check("g. a repo file holding a fake token pattern comes back unchanged through run_cmd (stdout = exact token only)",
+              heartbeat.run_cmd(["git", "cat-file", "blob", fsha], cwd=ckp, timeout=60).stdout == fake)
+        r = heartbeat.run_cmd(["git", "cat-file", "blob", "nope-" + GOOD], cwd=ckp, timeout=60)
+        check("g. stderr naming the token is redacted", r.returncode != 0 and GOOD not in r.err, r.err)
+        sha = heartbeat.run_cmd(["git", "hash-object", "-w", "--stdin"], cwd=ckp, inp=gz, timeout=60).out
+        r = heartbeat.run_cmd(["git", "cat-file", "blob", sha], cwd=ckp, timeout=60)
+        check("g. with a token saved, git cat-file of a .gz blob through run_cmd comes back byte for byte",
+              r.returncode == 0 and r.stdout == gz, (r.returncode, len(r.stdout or b""), len(gz)))
         st = gh_auth.status()
         check("g. status() says set, never the value", st["set"] and GOOD not in json.dumps(st))
         check("g. autoupdate.status()['gh_token'] says set, never the value",

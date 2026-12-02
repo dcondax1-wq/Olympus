@@ -160,7 +160,8 @@ def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOU
         if r.returncode != 0 and not r.timed_out and gh_auth.is_net(cmd) and gh_auth.auth_failed(r.err + "\n" + r.out):
             gh_auth.note_fallback()
             r = _run_cmd(cmd, cwd, inp, timeout, gh_auth.strip_env(aenv))
-        return Ran(r.returncode, gh_auth.redact(r.stdout, tok), gh_auth.redact(r.stderr, tok), r.timed_out, r.took_ms)
+        return Ran(r.returncode, gh_auth.redact_exact(r.stdout or b"", tok), gh_auth.redact(r.stderr or b"", tok), r.timed_out,
+                   r.took_ms)
     except Exception:
         return r
 
