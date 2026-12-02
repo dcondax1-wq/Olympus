@@ -27,6 +27,13 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-01 night landing "auto truth" (owner: "these should be fixed automatically ... tonight")
+- Hand close booked at NinjaTrader's own realized $ (engine/hand_truth.py; waits up to 75 s for the NT export, no model exit sent while waiting, else the market estimate "about $X"). 12-01 hand closes were booked $0.21/$0.10/$0.10 by old code (real +$662/+$333/+$335); the 50K re-anchored to $51,063 at 18:00.
+- Funded book anchors to NinjaTrader: MFFU/NT show sim funded cash from $0 ($880 = $25,880); broker_balance.row(funded=True) reads it as start + cash (exact $0.00 refused). ATLAS funded book corrects at the 12-02 18:00 close; the phone shows NT numbers at once (below).
+- Status post money from NinjaTrader all day (engine/nt_money.py, board cards src "nt" when the NT row < 5 min, else "bot"); room = cash - floor. Reporting only.
+- Web push: one retry on network/429/5xx, a phone dropped only when another phone answered; alert_bus isolates channels. ck.og (POSEIDON graduation) always reported.
+- 12-01 evening: Draws hub + Ready + Insta card published (le-public-v241). OF year ask posted 19:05 (bf89e4e1a5); nightly harvest 20:07 ET scheduled.
+
 ## 2026-12-01 evening: Draws hub + DOL engine (owner: "draw on liquidity works... where the market wants to go")
 - engine/dol_map.py: look-ahead-free liquidity map (EQ, PDH/L, PWH/L, sessions, OR, 1h/4h FVG, swings, round numbers) + walk-forward hit-probability model (AUC 0.83, calibrated; clear pools hit 41% vs blocked 14%). Not imported by the live loop.
 - Research NO: 60 hybrid exits (partials at the likely draw, EV-max target, RR/DOL blend, clear-draw hold, trail behind swept pools, exit on opposite draw) x 5 bots: 0 beat live on both 2026 halves (research/dol-engine-2026-12-01/RESULT.md).
