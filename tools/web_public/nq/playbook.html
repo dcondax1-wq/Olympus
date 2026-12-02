@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What To Do</title>
+<meta name="description" content="What to do when...: the owner's playbook. A trade is open and I want out, don't move the bot's stop, NinjaTrader disconnected, PC restarted, an eval passed, a payout is available, buying a new account, the phone shows stale numbers. Each card: what happens by itself, and the ONE thing to do.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="playbook.css?v=1">
+<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
+<!-- PLAYBOOK (h7-playbook 2026-12-02). Plain cards from docs/ACCOUNT_RULES.md, docs/REMOTE_CONTROL.md, docs/AUTO_UPDATE.md, docs/HANDS_FREE.md
+     and STATE.md 'Waiting on the owner'. The only live part: the PC's report age + the ONE thing it asks for (ck.need), read from the
+     PC's public post (textContent only). Sends nothing, arms nothing. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>What to do <b>when...</b></h1><a class="back" href="index.html">&larr; NQ</a></div>
+<section class="now" id="now" data-s="grey" aria-live="polite">
+  <div class="big" id="nowSay">Checking the PC...</div>
+  <div class="meta" id="nowMeta"></div>
+</section>
+<p class="lead">The bot runs by itself. Most cards end with <b>nothing to do</b>. Tap a card to open it.</p>
+
+<div class="cards" id="cards">
+<details class="pb" id="pb-out" style="--i:0">
+  <summary><span class="n">1</span><span class="q">A trade is open and I want out</span></summary>
+  <div class="auto"><b>By itself:</b> every trade goes in with its stop and its one target already placed. The bot is flat by 15:55 ET, MFFU closes everything at 16:10 ET.</div>
+  <div class="do"><b>Your one thing:</b> usually nothing: let the stop or the target end it. If you really want out now: phone app &rarr; More &rarr; Remote &rarr; <b>Flatten</b> &rarr; Copy and open GitHub &rarr; Commit. The PC closes it within about a minute; no new entry that day.</div>
+  <div class="src">From docs/REMOTE_CONTROL.md (flatten: any time).</div>
+</details>
+
+<details class="pb warn" id="pb-stop" style="--i:1">
+  <summary><span class="n">2</span><span class="q">Don't move the bot's stop</span></summary>
+  <div class="auto"><b>Why:</b> the size is set from the stop, and the target is where the money comes from. On Dec 2 the ATLAS MACD long hit its 8R target: <b>+$1,016</b> on the 50K eval, <b>+$339</b> and <b>+$340</b> on the two 25Ks. On the funded account the stop was moved to breakeven by hand: <b>$0</b>, about <b>$680 less</b> than the bot.</div>
+  <div class="do"><b>Your one thing:</b> leave the open order alone: not to breakeven, not closer, not wider. Nervous? Telegram <b>/pause</b> stops new entries; the open trade keeps its stop and target.</div>
+  <div class="src">From STATE.md (Dec 2) and the hard rule "stops 1 tick beyond the sweep, size follows the stop".</div>
+</details>
+
+<details class="pb" id="pb-nt" style="--i:2">
+  <summary><span class="n">3</span><span class="q">NinjaTrader disconnected</span></summary>
+  <div class="auto"><b>By itself:</b> NinjaTrader reconnects; the bot sends no new entry while it is down and your phone hears within about 2 minutes. If NinjaTrader closed, the PC reopens it (at most twice a day).</div>
+  <div class="do"><b>Your one thing (once, at the PC):</b> NinjaTrader &rarr; Connections &rarr; Configure &rarr; your MFFU connection &rarr; tick <b>Connect on startup</b> &rarr; OK. Then a restart reconnects without you.</div>
+  <div class="src">From docs/HANDS_FREE.md and STATE.md 'Waiting on the owner'.</div>
+</details>
+
+<details class="pb" id="pb-boot" style="--i:3">
+  <summary><span class="n">4</span><span class="q">The PC restarted</span></summary>
+  <div class="auto"><b>By itself:</b> Windows signs in, the bot server starts, NinjaTrader opens and connects, and your evals come back <b>armed</b>. Telegram says "PC is back up". A crashed server restarts in 5-60 seconds.</div>
+  <div class="do"><b>Your one thing:</b> nothing, if Windows auto sign-in and Connect on startup are set. Still "PC silent" 15 minutes later: at the PC sign in, double-click <b>START BOT</b> and type your phrase (only you can arm).</div>
+  <div class="src">From docs/HANDS_FREE.md (reboot) and docs/AUTO_UPDATE.md.</div>
+</details>
+
+<details class="pb good" id="pb-pass" style="--i:4">
+  <summary><span class="n">5</span><span class="q">An eval passed</span></summary>
+  <div class="auto"><b>By itself:</b> you get the "passed" alert and a Board line; MFFU locks the eval until it issues the funded account, so the bot stops trading it.</div>
+  <div class="do"><b>Your one thing:</b> when MFFU's email with the funded account comes: PC Control &rarr; <b>Add account</b> (it is added held, never armed). Your next START + phrase arms it. A funded account starts at $0 on MFFU.</div>
+  <div class="src">From docs/HANDS_FREE.md (new account) and docs/ACCOUNT_RULES.md.</div>
+</details>
+
+<details class="pb good" id="pb-pay" style="--i:5">
+  <summary><span class="n">6</span><span class="q">A payout is available</span></summary>
+  <div class="auto"><b>By itself:</b> after the 16:10 ET close the PC checks MFFU's payout rules and sends <b>"REQUEST PAYOUT TODAY: ATLAS 25K $1,000"</b> with the clicks, once a cycle. ATLAS's goal: the $1,000 request at $2,100 profit (you get $800). Claude never requests a payout.</div>
+  <div class="do"><b>Your one thing:</b> MFFU dashboard &rarr; <b>Payouts</b> &rarr; ask the amount the alert says. Then at the PC: TRADE_HOME &rarr; <b>P</b> to record it. Never take a Builder payout #5 (it moves you live and every sim account sleeps).</div>
+  <div class="src">From docs/ACCOUNT_RULES.md (Payout autopilot). The first payout ever also needs KYC + Riseworks.</div>
+</details>
+
+<details class="pb" id="pb-buy" style="--i:6">
+  <summary><span class="n">7</span><span class="q">Buying a new account</span></summary>
+  <div class="auto"><b>Good to know:</b> your prices: Builder 50K <b>$91.80</b>, Builder 25K <b>$63</b> (one was $43), Rapid EOD 25K <b>$97.20</b>. MFFU allows 5 sim funded accounts in all; never long on one and short on another.</div>
+  <div class="do"><b>Your one thing:</b> buy it on MFFU, wait until NinjaTrader's Accounts tab shows it, then PC Control &rarr; <b>Add account</b> (held, never armed). Your next START + phrase arms it and turns its 7-day keep-alive on.</div>
+  <div class="src">From docs/ACCOUNT_RULES.md and docs/HANDS_FREE.md (new account).</div>
+</details>
+
+<details class="pb" id="pb-stale" style="--i:7">
+  <summary><span class="n">8</span><span class="q">The phone shows old numbers</span></summary>
+  <div class="auto"><b>By itself:</b> the PC posts every 15 minutes and every page shows how old its numbers are; an open page checks every minute. A quiet PC sends "PC silent".</div>
+  <div class="do"><b>Your one thing:</b> close and reopen the page. Still old after 20 minutes: open <a href="pchealth.html">PC health</a>: it says which part is off. If the PC itself is silent, see card 4.</div>
+  <div class="src">From the NQ feed (nqfeed.js) and the PC health page.</div>
+</details>
+</div>
+
+<p class="foot">Nothing on this page trades, arms or sends anything. Arming real money is always yours, typed at the PC.</p>
+<p class="foot"><a href="index.html">NQ bots</a> &middot; <a href="pchealth.html">PC health</a> &middot; <a href="accounts.html">Accounts</a></p>
+</main>
+<script src="playbook.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>
