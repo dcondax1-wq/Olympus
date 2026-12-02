@@ -631,6 +631,7 @@ AREAS["pc"].append("notify2_rt")    # red team #51: per-account topic gate, no "
 AREAS["nq"] += [x for x in ("handclose", "handclose_extras") if x not in AREAS["nq"]]   # day-handclose(-extras) 2026-11-30/12-01: hand closes booked
 AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind through the real bus on all 4 channels, one sentence, no dupes
 AREAS["nq"].append("tpalert")      # day-tpalert 2026-12-01: the "your call" alert at +2.5R and turning (engine/tp_alert.py), read-only
+AREAS["nq"].append("pnl_page")   # h6-pnlcal 2026-12-02: nq/pnl.html P&L calendar page (pnlcore.js, pnl.js)
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
 if __name__ == "__main__":
