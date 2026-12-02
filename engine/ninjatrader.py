@@ -2096,6 +2096,11 @@ class NinjaTraderAdapter:
             for a in lg.get("adds") or []:
                 if a.get("status") in ("sent", "cancel_sent"):
                     self._note_add(lg, a)
+                    # red team (find-bot-addwithdrawn): a withdrawn add never reported within pending_timeout did not run
+                    # (as in _tick_leg); without this a retired leg stayed watched for 4 h
+                    if a.get("status") == "sent" and a.get("withdrawn") and now - float(a.get("sent_at") or now) > self.pending_timeout \
+                            and self.read_order(a["id"]) is None:
+                        a["status"] = "rejected"
             late, live = [], []
             for oid in self._watch_ids(lg):
                 st = self.read_order(oid)

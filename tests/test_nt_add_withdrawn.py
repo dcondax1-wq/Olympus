@@ -95,9 +95,28 @@ def case_never_ran():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def case_flatten_pending():
+    """Red team: a flatten while the withdrawn add is still 'sent': the retired leg must not stay watched for 4 h."""
+    tmp, fake, ad, now, T = _world()
+    try:
+        fake.running = False
+        add(ad, T, 1)
+        fake.running = True
+        ad.send({"side": "exit", "reason": "TARGET", "entry_t": T})
+        check("flatten with a withdrawn add pending: the retired leg is watched (the add may still run)", len(ad.watch) == 1,
+              len(ad.watch))
+        ticks(ad, fake, now, k=2, step=ad.pending_timeout)
+        a = (ad.history[-1].get("adds") or [{}])[0] if ad.history else {}
+        check("... never reported within the window: 'rejected', the watch ends (not 4 h)", not ad.watch,
+              f"watch {len(ad.watch)}, add {[x.get('adds') for x in ad.watch]}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     case_ran_late()
     case_never_ran()
+    case_flatten_pending()
     bad = [n for n, ok in RESULTS if not ok]
     print(f"nt add withdrawn: {len(RESULTS) - len(bad)}/{len(RESULTS)} PASS")
     return 1 if bad else 0
