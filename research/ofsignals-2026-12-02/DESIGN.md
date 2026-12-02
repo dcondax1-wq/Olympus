@@ -37,3 +37,11 @@ Exits (checked at each 5m bar close after entry; only bars that closed before th
   trades at a random completed bar close inside the trade. Holm over the 14.
 - PASS = better than baseline in BOTH A and B, Holm p < 0.10, filters keep >= 50% of trades. Even a PASS is WATCH only: no order
   flow exists for 2026 Jan-Jun or 2021-25, so the owner's proof rule cannot be met until the full year arrives.
+
+## Addendum (2026-12-02, written after the first run, BEFORE any re-run; based on the feature DISTRIBUTION only, not on outcomes)
+First run: G1, G2, G3, X1, X3 never fired on these 48 trades (0 changed). Reason (distribution over all 53 days' 5m bars, no trade
+outcome looked at): a bar's |delta| / volume has median 0.057, 75th pct 0.106, 95th 0.206; over 12 bars median 0.019, 75th 0.035,
+95th 0.066. So the frozen 0.10 / 0.20 / 0.15 / 0.25 cut-offs sit at or beyond the 95th percentile. Four scaled twins are added, each
+at the 75th percentile, same logic otherwise: G1b (12-bar against >= 0.035), G2b (last bar against >= 0.106), X1b (cum since entry
+<= -0.035 x cum volume, losing, >= 3 bars), X3b (>= +2R, bar against >= 0.106). The original 14 stay reported. Holm over all 22.
+Also fixed: split B starts the day AFTER 2026-10-26 (the first run counted that day in both halves).
