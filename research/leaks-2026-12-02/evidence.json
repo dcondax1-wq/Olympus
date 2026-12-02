@@ -1,0 +1,190 @@
+{
+ "about": "Owner hand interventions and NinjaTrader-vs-bot differences the data files cannot see (find-leak-ledger 2026-12-02). Each row: the backtest twin's $ for that account's trade vs what NinjaTrader actually made. Account numbers removed.",
+ "rows": [
+  {
+   "day": "2026-11-30",
+   "when": "02:10",
+   "acct": "z50k",
+   "lane": "LIT",
+   "side": "SHORT",
+   "qty": 3,
+   "twin_usd": -245.7,
+   "live_usd": 900.0,
+   "bucket": "hand intervention",
+   "est": true,
+   "evidence": "owner hand-closed ~08:25 ET, about +$900 in NinjaTrader (STATE 2026-11-30); twin = LIT stop at 12:54 (-1.01R, PC 'at' row)"
+  },
+  {
+   "day": "2026-11-30",
+   "when": "02:10",
+   "acct": "z25k2",
+   "lane": "LIT",
+   "side": "SHORT",
+   "qty": 1,
+   "twin_usd": -81.9,
+   "live_usd": 180.0,
+   "bucket": "hand intervention",
+   "est": true,
+   "evidence": "owner hand-closed ~10:05 ET, about +$180 (STATE 2026-11-30); twin = stop (PC 'at' row)"
+  },
+  {
+   "day": "2026-11-30",
+   "when": "02:10",
+   "acct": "atlas25",
+   "lane": "ATLAS",
+   "side": "SHORT",
+   "qty": 1,
+   "twin_usd": -81.9,
+   "live_usd": 180.0,
+   "bucket": "hand intervention",
+   "est": true,
+   "evidence": "owner hand-closed ~10:05 ET, about +$180 (STATE 2026-11-30); PC fill check lists an ATLAS-keyed 02:10 SHORT 1; twin assumed = the same stop (-1.01R), unproven until the 11-30 day folder"
+  },
+  {
+   "day": "2026-11-30",
+   "when": "11:25",
+   "acct": "atlas25",
+   "lane": "ATLAS",
+   "side": "SHORT",
+   "qty": 1,
+   "twin_usd": -140.4,
+   "live_usd": 0.0,
+   "bucket": "hand intervention",
+   "evidence": "S/R SHORT skipped: the 10:05 hand close was not booked (stuck record until 12:54); twin stopped -1.02R (missed-audit rows.json)"
+  },
+  {
+   "day": "2026-12-01",
+   "when": "03:00",
+   "acct": "z50k",
+   "lane": "ATLAS combo",
+   "side": "LONG",
+   "qty": 2,
+   "twin_usd": 0.21,
+   "live_usd": 662.0,
+   "bucket": "hand intervention",
+   "evidence": "owner closed with NinjaTrader's Close ~06:00-08:05 ET: NinjaTrader realized +$662; the model's exit = BE +$0.21 (PC 'at' row)"
+  },
+  {
+   "day": "2026-12-01",
+   "when": "03:00",
+   "acct": "atlas25",
+   "lane": "ATLAS",
+   "side": "LONG",
+   "qty": 1,
+   "twin_usd": 0.1,
+   "live_usd": 333.0,
+   "bucket": "hand intervention",
+   "evidence": "NinjaTrader realized +$333 after the owner's Close; model exit BE (same EMA trade)"
+  },
+  {
+   "day": "2026-12-01",
+   "when": "03:00",
+   "acct": "z25k2",
+   "lane": "ATLAS combo",
+   "side": "LONG",
+   "qty": 1,
+   "twin_usd": 0.1,
+   "live_usd": 335.0,
+   "bucket": "hand intervention",
+   "evidence": "NinjaTrader realized +$335 after the owner's Close; model exit BE +$0.10 (PC 'at' row)"
+  },
+  {
+   "day": "2026-12-02",
+   "when": "02:30",
+   "acct": "atlas25",
+   "lane": "ATLAS",
+   "side": "LONG",
+   "qty": 2,
+   "twin_usd": 676.2,
+   "live_usd": -1.0,
+   "bucket": "hand intervention",
+   "evidence": "owner dragged the stop to breakeven; it filled. NinjaTrader realized today -$1 (PC post 12:45 ET, 'nt' row) vs the model's TARGET +$676.20 (8R, the 50K / 25K #2 / Rapid copies of the same trade all hit it: NT +$1,016 / +$339 / +$340). The bot still booked TARGET +$676.20 (fixed on find-leak-handmove)"
+  },
+  {
+   "day": "2026-12-02",
+   "when": "02:30",
+   "acct": "z50k",
+   "lane": "ATLAS combo",
+   "side": "LONG",
+   "qty": 3,
+   "twin_usd": 1014.3,
+   "live_usd": 1016.0,
+   "bucket": "traded",
+   "evidence": "NinjaTrader realized today $1,016 (PC post 12:45 ET) vs the model's TARGET $1,014.30"
+  },
+  {
+   "day": "2026-12-02",
+   "when": "02:30",
+   "acct": "z25k2",
+   "lane": "ATLAS combo",
+   "side": "LONG",
+   "qty": 1,
+   "twin_usd": 338.1,
+   "live_usd": 339.0,
+   "bucket": "traded",
+   "evidence": "NinjaTrader realized today $339 (PC post 12:45 ET) vs the model's TARGET $338.10"
+  },
+  {
+   "day": "2026-12-02",
+   "when": "02:30",
+   "acct": "rapid25k",
+   "lane": "ATLAS",
+   "side": "LONG",
+   "qty": 1,
+   "twin_usd": 338.1,
+   "live_usd": 340.0,
+   "bucket": "traded",
+   "evidence": "NinjaTrader realized today $340 (PC post 12:45 ET) vs the model's TARGET $338.10"
+  }
+ ],
+ "entry_fills": {
+  "source": "PC fill check 'fq' (entry ticks worse than the plan, + = worse), Nov 27 - Dec 2; Nov 6-20 come from research/atlasfill/forensics.json",
+  "rows": [
+   {
+    "day": "2026-11-30",
+    "when": "02:10",
+    "acct": "z50k",
+    "lane": "LIT",
+    "qty": 3,
+    "ticks": 3.0,
+    "src": "PC 'at' fill vs the 1m open (4 ticks, model pays 1)"
+   },
+   {
+    "day": "2026-12-01",
+    "when": "03:00",
+    "acct": "z50k",
+    "lane": "ATLAS combo",
+    "qty": 2,
+    "ticks": -16.5,
+    "src": "PC fill check"
+   },
+   {
+    "day": "2026-12-01",
+    "when": "03:00",
+    "acct": "atlas25",
+    "lane": "ATLAS",
+    "qty": 1,
+    "ticks": -22.0,
+    "src": "PC fill check"
+   },
+   {
+    "day": "2026-12-02",
+    "when": "02:30",
+    "acct": "z50k",
+    "lane": "ATLAS combo",
+    "qty": 3,
+    "ticks": -1.0,
+    "src": "PC fill check"
+   },
+   {
+    "day": "2026-12-02",
+    "when": "02:30",
+    "acct": "atlas25",
+    "lane": "ATLAS",
+    "qty": 2,
+    "ticks": 2.0,
+    "src": "PC fill check"
+   }
+  ]
+ }
+}
