@@ -362,6 +362,11 @@ def entry_never_placed(adapter, entry_t, res, now=None) -> bool:
             if isinstance(lg, dict) and int(lg.get("entry_t") or 0) == int(entry_t)]
     if any(lg.get("status") in OPEN_STATUSES or int(lg.get("filled") or 0) > 0 for lg in mine):
         return False
+    try:                                                  # find-bot 2026-12-02: withdrawn, but it may still run (45 s)
+        if callable(getattr(adapter, "withdrawn_live", None)) and adapter.withdrawn_live(entry_t):
+            return False
+    except Exception:
+        return False
     if rl and not all(x.get("state") in DEAD for x in rl) and not mine and not _no_trace(adapter, entry_t, rl, now):
         return False                                      # a leg was still working when it answered: unknown since
     try:
@@ -1610,6 +1615,12 @@ class NinjaTraderAdapter:
         open_legs = [lg for lg in self.legs if lg["status"] in OPEN_STATUSES]
         if open_legs:
             return {"ok": False, "error": f"REFUSED: the bracket of the entry at {_et(open_legs[0]['entry_t']):%H:%M} ET is still open"}
+        wd = self.withdrawn_live()
+        if wd:
+            # find-bot 2026-12-02: a withdrawn entry may still run (NinjaTrader read the file at the last moment, then
+            # _tick_withdrawn adopts its fill): a 2nd entry now would be a double size
+            return {"ok": False, "error": f"REFUSED: the entry {wd[0]['entry_id']} withdrawn {self.clock() - float(wd[0].get('t') or 0):.0f}s "
+                                          f"ago may still run (NinjaTrader slow): no new entry for up to {self.pending_timeout:.0f}s"}
         if self.nt_reset:
             return {"ok": False, "error": "REFUSED: " + self._reset_text()}
         if self.state_problem and not self._state_problem_resolved():
@@ -2492,6 +2503,16 @@ class NinjaTraderAdapter:
                                "managing the trade and routes its exit).", alert=True)
             lg["seen_ids"] = [oid for oid in (lg["entry_id"], lg["stop_id"], lg["target_id"]) if self.read_order(oid) is not None]
             lg["after_reset"] = True       # a working order NinjaTrader does not re-report is not "never placed"
+
+    def withdrawn_live(self, entry_t=None) -> list:
+        """The withdrawn entries (of entry_t, any when None) that may still run: inside pending_timeout, as _tick_withdrawn
+        watches them. Never raises."""
+        try:
+            now = float(self.clock())
+            return [w for w in self.withdrawn if isinstance(w, dict) and now - float(w.get("t") or 0) < self.pending_timeout
+                    and (entry_t is None or int((w.get("leg") or {}).get("entry_t") or 0) == int(entry_t))]
+        except Exception:
+            return []
 
     def _tick_withdrawn(self, now):
         keep = []
