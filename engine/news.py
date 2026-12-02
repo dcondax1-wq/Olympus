@@ -365,3 +365,17 @@ def guard(now=None, params=None, vol=None, events=None):
     nxt = next((e for e in events if e["t"] > now and e.get("impact") == "high"), None)
     return {"allowed": not reasons, "reasons": reasons, "regime": vol.get("regime") if vol else None,
             "next_high": nxt, "now": now}
+
+
+def alert_text(reasons, block_on: bool = False) -> str:
+    """The phone line when guard()'s reasons change (engine/live.py). guard() only WATCHES: the PC bot's entries are blocked
+    for news only by guards.py "news" (OFF by default: research/writeups/news-playbook-2026-11-26.md, LIT skipping news days
+    passes fewer 50K evals; a Rapid FUNDED account has its own Tier-1 flat, engine/multi_account.in_news). wave-calendar
+    2026-12-02: the line said "STAND DOWN" while nothing stood down (lit-launch-audit.md section 3); now it says what happens.
+    block_on = guards.py "news" is on for this bot (no new entry within its minutes of a Tier-1 release)."""
+    rs = [("FOMC day (decision 14:00 ET)" if str(r).startswith("FOMC day") else str(r)) for r in (reasons or [])]
+    if not rs:
+        return "News window over"
+    what = ("the bot's Tier-1 news block is ON (no new entry right around the release)" if block_on else
+            "info only, the bot keeps trading (no news rule: tested, skipping news days paid less)")
+    return f"📰 {'; '.join(rs)}: {what}"

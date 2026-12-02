@@ -2592,7 +2592,12 @@ class LiveBot:
             gkey = "|".join(g["reasons"]) or "clear"
             if gkey != self._guard_key:
                 if self._guard_key is not None:
-                    self._alert(("⚠️ STAND DOWN: " + "; ".join(g["reasons"])) if g["reasons"] else "✅ Guard clear: trading allowed again", "guard")
+                    try:                  # wave-calendar: say what really happens (guard() never blocks; guards.py "news" may)
+                        from . import guards as _gd
+                        _bon = bool(_gd.config(self).get("news"))
+                    except Exception:
+                        _bon = False
+                    self._alert(news.alert_text(g["reasons"], _bon), "guard")
                 self._guard_key = gkey
         except Exception as e:
             self._note_error(f"news refresh failed: {e}")
