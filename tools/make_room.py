@@ -660,8 +660,46 @@ def dangling(bot: str, nt: str | None) -> list:
     return out
 
 
+def _files(root: str) -> dict | None:
+    """{relative path: size} of every file under root; None when it holds a link or cannot be read whole (then: never provable)."""
+    out = {}
+    for dp, dn, fns in os.walk(root):
+        for d in dn:
+            if is_link(os.path.join(dp, d)):
+                return None
+        for f in fns:
+            p = os.path.join(dp, f)
+            try:
+                if is_link(p):
+                    return None
+                out[os.path.relpath(p, root).replace("\\", "/")] = os.lstat(p).st_size
+            except OSError:
+                return None
+    return out
+
+
+def covered(a: str, b: str, how: str = ">=") -> bool:
+    """True only when EVERY file of a exists in b at the same relative path with a size  b >= a  (how ">=": b grew) /
+    b == a ("==") / b >= a for a partial copy of b ("partial": the same test). Anything unreadable = not proven."""
+    fa, fb = _files(a), _files(b)
+    if fa is None or fb is None:
+        return False
+    for rel, n in fa.items():
+        if rel not in fb:
+            return False
+        if how == "==" and fb[rel] != n:
+            return False
+        if how in (">=", "partial") and fb[rel] < n:
+            return False
+    return True
+
+
+KEPT = "kept: check"            # a recover() line with this = a NEEDS YOU item in engine/self_heal (never deleted when in doubt)
+
+
 def recover(bot: str, nt: str | None, dest_root: str | None = None) -> list:
-    """Put right what a killed move / put-back left. [line]. Never deletes the only copy of anything."""
+    """Put right what a killed move / put-back left. [line]. Deletes ONLY what is provably a duplicate (every file by relative
+    path + size, compared file by file); in doubt keeps both and says KEPT (a NEEDS YOU item). Renames never delete anything."""
     lines = []
     for p in leftovers(bot, nt):
         try:
@@ -670,52 +708,54 @@ def recover(bot: str, nt: str | None, dest_root: str | None = None) -> list:
                 if not os.path.lexists(src):
                     os.rename(p, src)                                         # killed between rename and junction
                     lines.append(f"{os.path.basename(src)}: an interrupted move: the folder is back in place")
-                elif is_link(src) and os.path.isdir(src):
-                    a, b = measure(p), measure(src)
-                    if b["files"] >= a["files"] and b["bytes"] >= a["bytes"]:  # the move had finished: this is the old duplicate
-                        shutil.rmtree(p)
-                        lines.append(f"{os.path.basename(src)}: the old copy of a finished move deleted")
-                    else:
-                        lines.append(f"{os.path.basename(src)}: an old copy {p} differs from the moved folder: kept")
+                elif is_link(src) and os.path.isdir(src) and covered(p, src, ">="):
+                    shutil.rmtree(p)                                          # every old file is in the moved folder: a duplicate
+                    lines.append(f"{os.path.basename(src)}: the old copy of a finished move deleted (every file is in the moved folder)")
                 else:
-                    lines.append(f"{os.path.basename(src)}: {p} left by an earlier try: kept (both exist)")
+                    lines.append(f"{os.path.basename(src)}: {p} holds files the folder in use lacks (or cannot be compared): {KEPT}")
             else:
                 link = p[: -len(".le_back")]
-                if is_link(link) or (os.path.lexists(link) and not os.path.isdir(p)):
-                    shutil.rmtree(p)                                          # killed while copying back: it runs again
-                    lines.append(f"{os.path.basename(link)}: a half put-back copy deleted (it runs again)")
-                elif not os.path.lexists(link):
+                if not os.path.lexists(link):
                     os.rename(p, link)                                        # killed after the link was off: the copy was checked
                     lines.append(f"{os.path.basename(link)}: an interrupted put-back finished (the real folder is in place)")
+                elif is_link(link) and os.path.isdir(link) and covered(p, link, "partial"):
+                    shutil.rmtree(p)                                          # a partial copy of what the link holds: it runs again
+                    lines.append(f"{os.path.basename(link)}: a half put-back copy deleted (it runs again)")
                 else:
-                    lines.append(f"{os.path.basename(link)}: {p} left by an earlier try: kept")
+                    lines.append(f"{os.path.basename(link)}: {p} holds files the folder in use lacks (or cannot be compared): {KEPT}")
         except Exception as e:  # noqa: BLE001
-            lines.append(f"{os.path.basename(p)}: could not put right ({type(e).__name__})")
+            lines.append(f"{os.path.basename(p)}: could not put right ({type(e).__name__}): {KEPT}")
     if dest_root and os.path.isdir(dest_root):
-        # every folder a link / junction points at: never deleted, nor any folder that holds one (logs\ holding logs\2026-10)
+        # every folder a link / junction points at: never deleted, nor anything inside one, nor a folder holding one
         targets = [_norm(os.path.realpath(p)) for root in (bot, nt) for p, _d in _scan_dirs(root) if is_link(p)]
         for base, root in (("bot", bot), ("nt", nt)):
             top = os.path.join(dest_root, base)
             if not root or not os.path.isdir(top):
                 continue
             for d, _n in list(_scan_dirs(top, depth=4)):
-                if is_link(d):
+                if is_link(d) or not os.path.isdir(d):
                     continue
                 rel = os.path.relpath(d, top).replace("\\", "/")
                 rel0 = re.sub(r"-\d{8}-\d{6}$", "", rel)
                 if not any(b == base and fnmatch.fnmatch(rel0.lower(), pat.lower()) for _k, b, pat, _n2 in MOVABLE):
                     continue
                 src = os.path.join(root, *rel0.split("/"))
-                if is_link(src) and _norm(os.path.realpath(src)) == _norm(d):
-                    continue                                                 # in use: the junction points here
-                if any(_inside(t, d) for t in targets):
-                    continue                                                 # holds a folder a junction points at
-                if os.path.isdir(src) and not is_link(src) and not os.path.exists(src + OLD_SUFFIX) and not os.path.exists(src + ".le_back"):
+                nd = _norm(os.path.realpath(d))
+                if _norm(os.path.realpath(src)) == nd:
+                    continue                                                 # the same folder (directly or through a junction)
+                if any(_inside(t, nd) or _inside(nd, t) for t in targets):
+                    continue                                                 # inside / holding a folder a junction points at
+                if not os.path.isdir(src) or is_link(src) or os.path.exists(src + OLD_SUFFIX) or os.path.exists(src + ".le_back"):
+                    lines.append(f"{rel}: a copy on the other disk without its folder in place: {KEPT}")
+                    continue
+                if covered(d, src, "=="):
                     try:
-                        shutil.rmtree(d)                                     # the original is intact: an abandoned half copy
-                        lines.append(f"{rel}: a half copy on the other disk deleted (the original is in place)")
+                        shutil.rmtree(d)                                     # every file is in the original, same size: a duplicate
+                        lines.append(f"{rel}: a half copy on the other disk deleted (every file is in the original)")
                     except Exception as e:  # noqa: BLE001
                         lines.append(f"{rel}: a half copy on the other disk could not be deleted ({type(e).__name__})")
+                else:
+                    lines.append(f"{rel}: a copy on the other disk holds files the original lacks: {KEPT}")
     return lines
 
 

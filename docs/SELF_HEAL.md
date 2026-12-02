@@ -125,3 +125,11 @@ The "sh" line starts "put research/runs back" (field `tl`) for a week; if it can
 - A junction whose disk is gone (off, unplugged, BitLocker-locked after a reboot) is a NEEDS YOU item ("dangling": turn the disk
   on / unlock it, then restart the PC), one alert a day.
 - Nothing the bot writes during the session moves by itself: `logs` sub-folders only when untouched 7+ days AND not this month's.
+
+### Re-check 2026-12-02 (day-autoroom4): never the only copy
+
+`recover()` deletes ONLY a provable duplicate: every file of the leftover must exist in the folder in use at the same relative path
+with the same size (an old copy: the same or bigger; a half put-back: the same or bigger in the target), compared file by file,
+never by totals. A folder reached through a junction (LE_STORAGE\bot\logs\2026-10 after a click-move of the whole logs) is the
+same folder, never a half copy, and nothing inside or holding a junction target is ever deleted. In doubt both stay and the line
+says "kept: check" -> ONE NEEDS YOU item ("a moved folder's leftover was kept (nothing deleted)"). Tests: tests/test_make_room.py part j.

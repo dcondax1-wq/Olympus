@@ -602,13 +602,16 @@ def part_i(tmp):
     os.rename(depth, depth + MR.OLD_SUFFIX)
     os.symlink(os.path.join(store, "bot", "data", "depth"), depth, target_is_directory=True)
     # 3. a half copy in LE_STORAGE of a folder still in place (killed while copying)
-    w(os.path.join(store, "bot", "data", "of_conf", "half.bin"))
+    os.makedirs(os.path.join(store, "bot", "data", "of_conf"))                  # a real half copy: some of the original's files
+    shutil.copy2(os.path.join(ofc, "x.json"), os.path.join(store, "bot", "data", "of_conf", "x.json"))
     # 4. a put-back killed while copying (the link still there) and one killed after the link was off (the copy checked)
     runs_cache = os.path.join(bot, "research", "runs", "_cache")
     shutil.copytree(runs_cache, os.path.join(store, "bot", "research", "runs", "_cache"))
     shutil.rmtree(runs_cache)
     os.symlink(os.path.join(store, "bot", "research", "runs", "_cache"), runs_cache, target_is_directory=True)
-    w(os.path.join(runs_cache + ".le_back", "partial.pkl"))
+    os.makedirs(runs_cache + ".le_back")                                         # a real partial put-back: a truncated file
+    with open(os.path.join(runs_cache + ".le_back", "c.pkl"), "wb") as fh:
+        fh.write(b"x" * 10)
     bk = os.path.join(bot, "backups")
     bkd = tree_digest(bk)
     os.rename(bk, bk + ".le_back")
@@ -656,6 +659,69 @@ def part_i(tmp):
           "disk is missing" in SH.tiny({"need": ["dangling"], "t": 1}, 1)["line"])
 
 
+# ---------------------------------------------------------------------------------------------------------- j (re-check: never the only copy)
+def part_j(tmp):
+    """Red-team re-check 2026-12-02: recover() deletes only what is PROVABLY a duplicate (every file by relative path + size);
+    in doubt it keeps both and says so (a NEEDS YOU item)."""
+    from engine import self_heal as SH
+    bot, nt = world(tmp)
+    store = os.path.join(tmp, "D", "LE_STORAGE")
+    # 1. a click-move of WHOLE logs: LE_STORAGE/bot/logs/2026-10 is the ONLY copy, reached through the logs junction
+    logs = os.path.join(bot, "logs")
+    w(os.path.join(logs, "2026-10", "trades.csv"), b"only copy")
+    r = MR.move(logs, store, bot, "bot", bot)
+    check("j. setup: whole logs moved behind a junction", r["ok"] and MR.is_link(logs), r)
+    lines = MR.recover(bot, nt, store)
+    check("j. SERIOUS: logs\\2026-10 reached THROUGH the logs junction is never seen as a half copy: trades.csv kept",
+          os.path.isfile(os.path.join(store, "bot", "logs", "2026-10", "trades.csv")) and os.path.isfile(os.path.join(logs, "2026-10", "trades.csv")),
+          lines)
+    # 2. killed in 'late': the .le_old holds a late file the copy lacks; the bot then adds 2 files through the junction
+    ticks = os.path.join(bot, "data", "ticks")
+    dst = os.path.join(store, "bot", "data", "ticks")
+    shutil.copytree(ticks, dst)
+    os.rename(ticks, ticks + MR.OLD_SUFFIX)
+    w(os.path.join(ticks + MR.OLD_SUFFIX, "late.parquet"), b"late" * 10)          # written between the copy and the rename
+    os.symlink(dst, ticks, target_is_directory=True)
+    w(os.path.join(ticks, "new1.parquet"), b"n" * 500)                            # the bot writes through the junction
+    w(os.path.join(ticks, "new2.parquet"), b"n" * 500)
+    lines = MR.recover(bot, nt, store)
+    check("j. killed in 'late': the old copy holding a file the moved folder lacks is NOT deleted (totals would say >=)",
+          os.path.isfile(os.path.join(ticks + MR.OLD_SUFFIX, "late.parquet")), lines)
+    check("j. ... it is said as needing a look (kept), never silently", any("kept" in x for x in lines), lines)
+    # 2b. the same with nothing missing: the duplicate goes
+    os.remove(os.path.join(ticks + MR.OLD_SUFFIX, "late.parquet"))
+    lines = MR.recover(bot, nt, store)
+    check("j. an old copy whose every file (path + size) is in the moved folder: deleted", not os.path.exists(ticks + MR.OLD_SUFFIX), lines)
+    # 3. a 'half copy' in LE_STORAGE holding a file the original lacks: kept (in doubt keep both)
+    of = os.path.join(bot, "data", "of_conf")
+    w(os.path.join(store, "bot", "data", "of_conf", "x.json"))                     # same as the original
+    w(os.path.join(store, "bot", "data", "of_conf", "extra.json"), b"e")          # not in the original
+    lines = MR.recover(bot, nt, store)
+    check("j. a copy in LE_STORAGE with a file the original lacks: kept, said", os.path.isfile(os.path.join(store, "bot", "data", "of_conf", "extra.json"))
+          and any("kept" in x for x in lines), lines)
+    os.remove(os.path.join(store, "bot", "data", "of_conf", "extra.json"))
+    lines = MR.recover(bot, nt, store)
+    check("j. a copy whose every file is in the original (same size): deleted", not os.path.exists(os.path.join(store, "bot", "data", "of_conf"))
+          and os.path.isfile(os.path.join(of, "x.json")), lines)
+    # 4. a .le_back next to its link holding a file the link's target lacks: kept
+    dep = os.path.join(bot, "data", "depth")
+    r = MR.move(dep, store, bot, "bot", bot)
+    w(os.path.join(dep + ".le_back", "odd.bin"), b"o")
+    lines = MR.recover(bot, nt, store)
+    check("j. a .le_back holding a file the link's folder lacks: kept, said", os.path.isfile(os.path.join(dep + ".le_back", "odd.bin"))
+          and any("kept" in x for x in lines), lines)
+    # 5. the self-heal turns a 'kept' line into ONE needs-you item
+    res = {"t0": 1, "t_end": int(et(2026, 12, 8, 18, 20)), "ok": True, "mode": "repair", "moved": 0, "done": [[x, None] for x in lines],
+           "click": [], "tl": []}
+    os.makedirs(os.path.join(bot, "logs", "self_heal"), exist_ok=True)
+    json.dump(res, open(os.path.join(bot, "logs", "self_heal", "room.json"), "w"))
+    c = SH.Ctx(root=bot, now=et(2026, 12, 8, 19, 0), apply=True, flat=lambda: None, is_windows=False, nt=None, temp=os.path.join(tmp, "temp"),
+               spawn=lambda cmd: True, git=lambda *a, **k: (0, ""), procs=[], ping=lambda: True)
+    rr = SH.run(c, {}, only=["room"], disk_free=50.0)
+    nd = [i for i in rr["need"] if i["key"] == "room_kept"]
+    check("j. self-heal: a kept leftover = ONE needs-you item naming it", len(nd) == 1 and "kept" in nd[0]["text"], rr["items"])
+
+
 def time_now():
     import time as _t
     return _t.time()
@@ -668,7 +734,7 @@ def _day(t):
 def main() -> int:
     part_a()
     part_b()
-    for fn in (part_c, part_d, part_e, part_g, part_h, part_i):
+    for fn in (part_c, part_d, part_e, part_g, part_h, part_i, part_j):
         tmp = tempfile.mkdtemp(prefix="mkroom_")
         try:
             fn(tmp)

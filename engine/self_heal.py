@@ -1375,9 +1375,18 @@ def fix_room(ctx, state: dict, free=None) -> list:
                 items.append(item("tracked_link", "tracked_link", "need", f"{t[0]} is a link to another disk and could not be put back: "
                                   f"{str(t[2])[:110]}", "send Claude a photo of TRADE HOME 1 (status); the update may stop until it is back",
                                   paths=[t[0]]))
-        for d in r.get("done") or []:                  # what a killed run left, put right: logged
-            if isinstance(d, list) and d and any(w in str(d[0]) for w in ("interrupted", "half copy", "half put-back", "old copy")):
+        kept = []
+        for d in r.get("done") or []:                  # what a killed run left, put right: logged; in doubt KEPT = needs you
+            if not (isinstance(d, list) and d):
+                continue
+            if MR.KEPT in str(d[0]):
+                kept.append(str(d[0]))
+            elif any(w in str(d[0]) for w in ("interrupted", "half copy", "half put-back", "old copy")):
                 items.append(item("disk", "room_fix", "fixed", str(d[0])[:160]))
+        if kept:
+            items.append(item("disk", "room_kept", "need", f"a moved folder's leftover was kept (it may hold the only copy): {kept[0][:120]}"
+                              + (f" (+{len(kept) - 1} more)" if len(kept) > 1 else ""),
+                              "nothing was deleted; send Claude a photo of TRADE HOME 1 (status)"))
         if r.get("mode") == "repair":
             pass
         elif r.get("ok"):
@@ -1616,7 +1625,8 @@ def tiny(state: dict, now) -> dict:
              "oif_stuck": "an old order file is stuck", "pid": "a pid file is stuck",
              "nt": "NinjaTrader is closed: open it and log in",
              "tracked_link": "a code folder is a link to another disk",
-             "dangling": "a moved folder's disk is missing (turn it on / unlock it)"}
+             "dangling": "a moved folder's disk is missing (turn it on / unlock it)",
+             "room_kept": "a moved folder's leftover was kept (nothing deleted)"}
     line = ("Self-heal: " + ("needs you: " + ", ".join(words.get(k, k) for k in need) if need else "all fine") + f" · fixed {fixed} this week"
             + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) and free >= 10 else f" · {free:.1f} GB free" if isinstance(free, (int, float)) else "")
             + (f" · bot folder {sz.get('bot')} GB" if sz.get("bot") is not None else "")
