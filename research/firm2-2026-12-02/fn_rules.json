@@ -1,0 +1,8 @@
+[
+ {"id": "fn_rapid_daily_50k", "plan": "Rapid Daily 50K", "target": 3000, "mll": 2000, "dll": 1000, "price": 149.99,
+  "funded": {"dll": 1000, "buffer": 2100, "pay_min": 250, "pay_max": [1000, 1000, 1000, 1250, 1250], "cyc_min": 500, "split": 0.9, "max_payouts": 5},
+  "note": "$299.99 list, $149.99 first-purchase price (2026-12-02); account concludes after 5 rewards; eval target $3,000 from the 2026-10 study"},
+ {"id": "fn_flex_50k", "plan": "Flex 50K", "target": 2500, "mll": 1500, "cons": 0.4, "price": 74.99,
+  "funded": {"buffer": 0.0, "pay_min": 250, "pay_max": 1500, "pay_pct": 0.5, "win_days": 5, "win_min": 200, "split": 0.95, "max_payouts": 5},
+  "note": "$141.99 list, $74.99 with FNFLEX (2026-12-02); eval 40% day rule modelled as 'delays' (target rises); target $2,500 inferred from the help text"}
+]
