@@ -741,7 +741,7 @@ function drawHero(box, H) {
       const fill = el('i', 'hx-fill'); fill.style.width = a.frac === null ? '0%' : `${Math.round(a.frac * 100)}%`; bar.appendChild(fill); t.appendChild(bar);
       const ft = el('div', 'hx-acc-ft');
       if (a.room !== null) ft.appendChild(el('span', 'hx-rm ag-num ' + (a.roomFrac === null ? '' : a.roomFrac < 0.3 ? 'bad' : a.roomFrac < 0.6 ? 'warn' : ''), `room ${money(a.room)}`));
-      if (a.room !== null && a.roomNote) { const rn = el('small', 'hx-room-n', a.roomNote); rn.dataset.open = '1'; ft.appendChild(rn); }   // find-site-openroom: the open loss counted
+      if (a.room !== null && a.roomNote) { const rn = el('small', 'hx-rmnote', a.roomNote); rn.dataset.open = '1'; ft.appendChild(rn); }   // find-site-openroom: the open loss counted
       if (a.open && !(a.nt && a.nt.differs)) ft.appendChild(el('span', 'hx-open', `${a.open.side} open${a.open.now !== null ? ' ≈ ' + money(a.open.now, true) : ''}`));
       ft.appendChild(el('span', 'hx-acc-age' + (a.old ? ' old' : ''), a.ageText));
       t.appendChild(ft);
