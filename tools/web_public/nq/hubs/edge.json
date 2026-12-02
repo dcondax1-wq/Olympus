@@ -1,0 +1,100 @@
+{
+ "id": "edge",
+ "title": "Edge: does context make money?",
+ "asof": "2026-11-30T17:00-05:00",
+ "headline": "Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom third, out of sample) but no skip or size rule made more money: 0 of 12 passed, so this is watch only; LIT longs low (11% vs 17% usual); LIT shorts low (11% vs 17% usual) today.",
+ "status": "watch only",
+ "session": "2026-12-01",
+ "today": [
+  {
+   "k": "LIT long quality",
+   "v": "11% win chance (low)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 3.77x target. watch only: do not change size on this"
+  },
+  {
+   "k": "LIT short quality",
+   "v": "11% win chance (low)",
+   "why": "typical LIT setup near 05:17 ET, target 262 pts; bot average 17%; bias +0, room 3.77x target. watch only: do not change size on this"
+  },
+  {
+   "k": "ATLAS long quality",
+   "v": "16% win chance (normal)",
+   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 4.89x target. watch only: do not change size on this"
+  },
+  {
+   "k": "ATLAS short quality",
+   "v": "16% win chance (normal)",
+   "why": "typical ATLAS setup near 05:22 ET, target 202 pts; bot average 21%; bias +0, room 4.89x target. watch only: do not change size on this"
+  },
+  {
+   "k": "Higher-timeframe lean",
+   "v": "no lean (+0)",
+   "why": "prior close location +0 + overnight inventory +0; graded below vs 'always up'"
+  },
+  {
+   "k": "Expected range",
+   "v": "987 pts",
+   "why": "average of the last 14 sessions; the room rule uses session extreme +/- this"
+  }
+ ],
+ "stats": [
+  {
+   "k": "LIT model 2022-25 (walk-forward)",
+   "v": "AUC 0.52; top third won 16% vs bottom 15% (all 14%); Brier 0.130 vs 0.125 naive",
+   "n": 427
+  },
+  {
+   "k": "LIT model 2026 (walk-forward)",
+   "v": "AUC 0.65; top third won 38% vs bottom 14% (all 25%); Brier 0.191 vs 0.197 naive",
+   "n": 127
+  },
+  {
+   "k": "ATLAS model 2022-25 (walk-forward)",
+   "v": "AUC 0.62; top third won 29% vs bottom 13% (all 19%); Brier 0.149 vs 0.153 naive",
+   "n": 1128
+  },
+  {
+   "k": "ATLAS model 2026 (walk-forward)",
+   "v": "AUC 0.63; top third won 47% vs bottom 26% (all 34%); Brier 0.233 vs 0.243 naive",
+   "n": 198
+  },
+  {
+   "k": "Context rules tested (pre-registered, Holm)",
+   "v": "0 of 12 pass",
+   "n": 12
+  },
+  {
+   "k": "LIT live $/month (Jan-Jun / Jul-Nov / 2021-25)",
+   "v": "$5,456 / $1,698 / $-85",
+   "n": 554
+  },
+  {
+   "k": "ATLAS live $/month at $500 (Jan-Jun / Jul-Nov / 2021-25)",
+   "v": "$7,705 / $3,234 / $-1,514",
+   "n": 1326
+  },
+  {
+   "k": "Closest rule (LIT B1)",
+   "v": "$4,062 / $1,825 / $-32 a month: H1 $4,062/mo vs $5,456; stress H1",
+   "n": 12
+  },
+  {
+   "k": "Lean called the 09:30-16:00 direction",
+   "v": "52% vs 47% for 'always up'",
+   "n": 163
+  },
+  {
+   "k": "Session range inside 0.6-1.4x expected",
+   "v": "70%",
+   "n": 240
+  }
+ ],
+ "score": {
+  "hits": 179,
+  "tries": 627,
+  "what": "walk-forward, out-of-sample: wins among trades the model put in its top third (LIT + ATLAS 2022-26); all trades won 20%"
+ },
+ "levels": [],
+ "src": "tools/hubs/build_edge.py",
+ "method": "walk-forward L2 logistic on 12 pre-trade context facts; rules pre-registered in research/edge-context-2026-12-02"
+}
