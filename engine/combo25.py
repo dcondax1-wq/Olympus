@@ -283,6 +283,10 @@ class ComboAtlas(RapidAtlas):
             for _, pv in (ab.closing_open() if ab is not None else []):
                 if int(pv.get("dir") or 0) == -d:
                     return f"no hedging: ATLAS's 25K (account B) is closing a {side(-d)} position (not confirmed yet)"
+            if ab is not None and ab is not self:   # find-bot 2026-12-02: a model-exit CLOSEPOSITION not confirmed yet (no
+                # 'closing' record on that path, only B's NinjaTrader leg says so)
+                if _open_leg(getattr(ab, "adapter", None), -d):
+                    return f"no hedging: ATLAS's 25K (account B) close of a {side(-d)} position is not confirmed by NinjaTrader yet"
         except Exception:
             return "account B state unreadable (fails closed)"
         lanes = list(getattr(b, "_rapid_atlases", lambda: [])() or [])
