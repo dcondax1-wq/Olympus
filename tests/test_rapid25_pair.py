@@ -34,7 +34,7 @@ from tests.test_rapid import Clock, DAY, T0  # noqa: E402
 from tests import test_multi_rapid as TMR  # noqa: E402
 
 RESULTS = []
-N1, N2, N3 = "Sim1301", "Sim1302", "Sim1303"
+N1, N2, N3, N4 = "Sim1301", "Sim1302", "Sim1303", "Sim1304"
 
 
 def check(name, cond, info=""):
@@ -66,15 +66,19 @@ def part_a(tmp):
         check("a. the [OK] line says Rapid #2, NOT armed, and the 25K rules", "Rapid #2" in str(r2.get("say"))
               and "NOT armed" in str(r2.get("say")) and any("1,500" in str(n) for n in r2.get("notes") or []), r2)
         check("a. adding the new one never rewrites today's Rapid file", open(rapid.path(), "rb").read() == raw1)
-        r3 = AC.add("rapideod25", N3)
-        check("a. a 3rd Rapid is refused in plain words (2 Rapids at once, MFFU's 5 funded), nothing replaced",
-              r3.get("ok") is False and "both Rapid slots" in str(r3.get("error")) and "2 Rapids at once" in str(r3.get("error"))
+        r3 = AC.add("rapideod25", N3)                          # find-money-rapid3 2026-12-02: a 3rd slot exists now
+        check("a. a 3rd Rapid goes to slot 3, DISARMED, nothing replaced",
+              r3.get("ok") and r3.get("slot") == "rapid3" and (rapid.read(rapid.slot_path("rapid3")) or {}).get("armed") is False
               and (rapid.read(rapid.slot_path("rapid2")) or {}).get("account") == N2, r3)
+        r3b = AC.add("rapideod25", N4)
+        check("a. a 4th Rapid is refused in plain words, nothing replaced",
+              r3b.get("ok") is False and "Rapid slots are taken" in str(r3b.get("error"))
+              and (rapid.read(rapid.slot_path("rapid3")) or {}).get("account") == N3, r3b)
         r4 = AC.add("rapideod25", N2)
         check("a. the same Name again: stays in slot 2, never both slots", (rapid.read() or {}).get("account") == N1
               and (rapid.read(rapid.slot_path("rapid2")) or {}).get("account") == N2, r4)
         inv = [(x["id"], x["plan"]) for x in AC.inventory() if x["role"] == "rapid"]
-        check("a. inventory: rapid + rapid2, both Rapid EOD 25K", inv == [("rapid", "rapideod25"), ("rapid2", "rapideod25")], inv)
+        check("a. inventory: rapid + rapid2 + rapid3, all Rapid EOD 25K", inv == [("rapid", "rapideod25"), ("rapid2", "rapideod25"), ("rapid3", "rapideod25")], inv)
         lines = AC.arm(LIVE_PHRASE)
         check("a. only the owner's typed phrase (START BOT / the add box's Start) arms the new one",
               (rapid.read(rapid.slot_path("rapid2")) or {}).get("armed") is True and any("#2" in x for x in lines), lines)

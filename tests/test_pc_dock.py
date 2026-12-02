@@ -76,7 +76,7 @@ def make_pc(tmp) -> tuple:
         fh.write(f"{stamp} ET  {ATL}  oif_le_acctb{t_in}001_3.txt  CLOSEPOSITION;{ATL};MNQ 12-26;;;;;;;;;;\n")
     with open(os.path.join(logs, f"server-{DAY.replace('-', '')}.log"), "w", encoding="utf-8") as fh:
         fh.write("poll ok 0.2s\n" * 50)
-        fh.write(f"ATLAS routed LONG to {ATL} (C:\\Users\\OwnerPerson\\Documents\\NinjaTrader 8) mail owner.person@gmail.com\n")
+        fh.write(f"ATLAS routed LONG to {ATL} (C:\\Users\\OwnerPerson\\Documents\\NinjaTrader 8) mail owner.person@example.com\n")
         fh.write(f"stop moved by hand on {ATL}: record left open\n")
     wj(os.path.join(logs, "exec_audit", "legs.json"), {f"LE{t_in}E": {"account": ATL, "sent_at": t_in, "fill_px": 21001.25}})
     with open(os.path.join(logs, "exec_audit", "orders.jsonl"), "w", encoding="utf-8") as fh:
@@ -97,7 +97,7 @@ def make_pc(tmp) -> tuple:
 
 def sanitizer_checks():
     lanes = {LIT: "lit", ATL: "atlas", X25: "b25k_2", RPD: "rapid"}
-    s = D.Sanitizer(lanes, env=SECRET_ENV, extra_secrets=("owner.person@gmail.com",))
+    s = D.Sanitizer(lanes, env=SECRET_ENV, extra_secrets=("owner.person@example.com",))
     line = s.text(f"PLACE;{LIT};MNQ 12-26;BUY;2;MARKET;0;0;DAY;;LE1795164300E;; on {ATL.lower()} and ...5555 and ...6666")
     check("text: every known account -> its lane (case-insensitive, masked last-4 too); the LE order id is kept",
           "PLACE;lit;MNQ 12-26" in line and "atlas" in line and "LE1795164300E" in line and "b25k_2" in line
