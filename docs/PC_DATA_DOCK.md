@@ -1,0 +1,18 @@
+# PC data dock (branch `pc-data`)
+
+Why: on 2026-12-02 the cloud could not see why the ATLAS funded trade went wrong; it only had the public status post.
+Now the PC sends the whole day to the cloud every evening.
+
+| What | Where |
+|---|---|
+| When | after 17:02 ET on a weekday, only when every account is flat (catch-up any time outside 01:50-16:00 ET) |
+| Who runs it | the 5-minute ops task (`engine/ops_checks.tick` -> `engine/pc_dock.maybe_run`), one low-priority child |
+| Where it goes | branch `pc-data` of the backup repo the PC updates from (remote `olympus`); one orphan commit, last 30 days |
+| What a day holds | trades, orders + fills, NinjaTrader order states, the OIF order log, NinjaTrader's own log (orders / executions), the bot's risk log, filtered server log, Brain / held-back decisions, risk monitors + records still open, 1m / 5m bars |
+| Privacy | every account = its lane (lit / atlas / b25k_2 / rapid / blitz; unknown = acct_xxxx), no balances, paths, e-mails, user or computer names, never the phrase; a last check withholds any file that still leaks |
+| Size | each file <= 1.5 MB, a day < 5 MB (noisiest files dropped first, the manifest says what) |
+
+Cloud: `python tools/pc_data.py` (list), `python tools/pc_data.py --day 2026-12-02` (the day), `--file oif.log.gz`, `--grep stop`, `--out DIR`.
+PC by hand: `python -X utf8 -m engine.pc_dock run` (now), `... status`. Off: `LE_PCDOCK=0`.
+Push needs the PC's saved GitHub sign-in for the backup repo (the same one the auto-update uses); without it the day is still
+packed locally in `logs/pc_dock/days/` and `status` shows the error. Tests: `python -X utf8 -m tests.test_pc_dock`.
