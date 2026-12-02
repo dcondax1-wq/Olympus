@@ -40,7 +40,7 @@ function scenarios(S, update, save) {
 function drawdown(S) {
   const d = drawdownLeft(S.rules, S.st, S.st.botBalance ? S.acct : null), box = $('dd');
   box.dataset.tone = d.tone;
-  box.querySelector('.ddv').textContent = d.room > 0 ? `${usd(d.room)} left of ${usd(d.mll)}` : 'No room left';
+  box.querySelector('.ddv').textContent = (d.room > 0 ? `${usd(d.room)} left of ${usd(d.mll)}` : 'No room left') + (d.openLoss < 0 ? ` (open trade -${usd(-d.openLoss)} counted)` : '');   // find-site-openroom2
   box.querySelector('.ddk').textContent = d.live ? 'DRAWDOWN LEFT · LIVE' : 'DRAWDOWN LEFT';
   box.querySelector('i').style.width = Math.round(d.frac * 100) + '%';
   box.setAttribute('aria-label', `Drawdown left: ${usd(d.room)} of ${usd(d.mll)}${d.live ? ', from the bot\'s account' : ''}`);

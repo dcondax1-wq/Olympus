@@ -377,7 +377,7 @@ export function build(input) {
     const st = bots.some((b) => b.state === 'armed') ? 'armed' : bots.some((b) => b.state === 'on') ? 'on' : bots.some((b) => b.state === 'off') ? 'off' : 'unknown';
     const p = P.find((x) => x.key === c.key) || {};
     return { key: c.key, name: c.name, stage: c.stage, state: st, stateText: { armed: 'ARMED', on: 'ON · not armed', off: 'OFF', unknown: 'not reported' }[st],
-      today: c.today, todayLvl: c.todayLvl, balance: c.balance, balanceNote: c.balanceNote, room: c.room, roomOf: c.roomOf, roomFrac: c.roomFrac, roomLvl: c.roomLvl,
+      today: c.today, todayLvl: c.todayLvl, balance: c.balance, balanceNote: c.balanceNote, room: c.room, roomOf: c.roomOf, roomFrac: c.roomFrac, roomLvl: c.roomLvl, roomNote: c.roomNote || '',
       goal: c.goal, ageText: c.ageText, ageLvl: c.has ? lvlOf(c.ageS) : 'bad', has: c.has, planned: c.planned, inTrade: ids.some((i) => inTrade.has(i)),
       week: p.week ?? null, month: p.month ?? null, monthN: p.monthN || 0, monthPartial: !!p.monthPartial, bots: bots.map((b) => b.name).join(' + '),
       todayN: num(c.todayN), ntRow: isObj(c.ntRow) ? c.ntRow : null };   // day-nttruth: NinjaTrader's own row (live.js reads it with nqdesk.ntTruth)

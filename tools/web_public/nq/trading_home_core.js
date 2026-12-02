@@ -7,6 +7,9 @@
   const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);
   const usd = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
   const FRESH_S = 30 * 60, ALERT_OK_DAYS = 30;
+  // find-site-openroom2 2026-12-02: an open LOSING trade counts against the room (../pc_feed.js openUsd + liveRoom, every NQ page's rule)
+  const feed = () => root.PC_FEED || (typeof require === 'function' ? (() => { try { return require('../pc_feed.js'); } catch (e) { return null; } })() : null);
+  function roomOf(L, key, room) { const F = feed(); return F && F.liveRoom ? F.liveRoom(room, F.openUsd(L, key)) : { room: num(room), note: '' }; }
 
   function ageText(s) {
     if (s == null) return 'never';
@@ -112,9 +115,9 @@
       const funded = /funded/i.test(String(a.kind || '') + ' ' + String(a.stage || '') + ' ' + String(ev.status || ''));
       const nm = k === 'lit' ? 'Zlarior ' + (size(a.plan) || size(a.name) || '50K') : k === 'atlas' ? 'ATLAS ' + (size(a.plan) || '25K') + (funded ? ' funded' : '')
         : /rapid/i.test(String(a.id) + ' ' + String(a.plan || '')) ? 'Rapid EOD ' + (size(a.plan) || size(a.name)) : nameOf(a).replace(/\bBuilder\s+/i, '');
-      const t = num(ev.today) != null ? num(ev.today) : num(isObj(a.pnl) ? a.pnl.today : null);
+      const t = num(ev.today) != null ? num(ev.today) : num(isObj(a.pnl) ? a.pnl.today : null), RM = roomOf(L, k === 'lit' || k === 'atlas' ? k : String(a.id), num(ev.room));
       return { id: String(a.id), name: nm.trim(), armed: { v: !why, why, sure: !!(ar && Array.isArray(ar[k])) },
-        run: conn.running != null ? !!conn.running : a.running != null ? !!a.running : bd.running, room: num(ev.room), today: t,
+        run: conn.running != null ? !!conn.running : a.running != null ? !!a.running : bd.running, room: RM.room, roomNote: RM.note, today: t,
         win: winText(k === 'atlas' ? bd.atlas : bd.lit), funded };
     });
   }
@@ -122,7 +125,7 @@
     const arm = r.armed.v ? 'ARMED' + (r.armed.sure ? '' : ' ?') : 'NOT armed' + (r.armed.why && r.armed.why !== 'not armed' ? ' (' + r.armed.why + ')' : '');
     const run = r.run === true ? 'running' : r.run === false ? 'STOPPED' : 'running ?';
     const sg = (n) => (n == null ? '-' : (n > 0.5 ? '+' : n < -0.5 ? '-' : '') + usd(n));
-    return arm + ', ' + run + ' · room ' + (r.room == null ? '-' : usd(r.room)) + ' · today ' + sg(r.today) + ' · ' + (r.win || 'next window: -');
+    return arm + ', ' + run + ' · room ' + (r.room == null ? '-' : usd(r.room)) + (r.roomNote ? ' (' + r.roomNote + ')' : '') + ' · today ' + sg(r.today) + ' · ' + (r.win || 'next window: -');
   }
 
   function today(lite, o) {
@@ -263,7 +266,7 @@
     add('brain', 'brain.html', 'Brain', zb && zb.stage ? String(zb.stage) : zb ? (zb.armed ? 'Waiting' : 'Off') : '-', zb && zb.wait ? zb.wait : 'no brain line in the report', zb ? 'violet' : 'grey');
     // 7 eval target / payout room (real numbers from the board)
     if (lit && num(lit.to_target) != null && lit.status !== 'funded')
-      add('target', 'accounts.html', 'To pass', usd0(lit.to_target), 'Zlarior needs this to pass · room ' + (usd0(lit.room) || '-'), 'gold');
+      add('target', 'accounts.html', 'To pass', usd0(lit.to_target), 'Zlarior needs this to pass · room ' + (usd0(roomOf(L, 'lit', lit.room).room) || '-') + (roomOf(L, 'lit', lit.room).note ? ' (' + roomOf(L, 'lit', lit.room).note + ')' : ''), 'gold');
     // 8 PC health (pchealth_core)
     const H = o.health && typeof o.health.checks === 'function' ? o.health.checks(L, { now }) : null;
     if (H) add('health', 'pchealth.html', 'PC health', { green: 'All good', amber: 'Watch', red: 'Needs you', grey: 'Unknown' }[H.overall],
