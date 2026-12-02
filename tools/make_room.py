@@ -420,6 +420,7 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
         res["say"] = f"{os.path.basename(src)}: not moved: {why}"
         return res
     m = measure(src)
+    snap = _stat_map(src) or {}             # {rel: (size, mtime_ns)} before the copy: the 'late' step knows what changed after it
     if os.path.exists(dest) and os.listdir(dest):
         dest = dest + "-" + time.strftime("%Y%m%d-%H%M%S")
         res["dest"] = dest
@@ -491,21 +492,36 @@ def move(src: str, dest_root: str, bot: str, base: str, root: str, dry_run: bool
     # the junction works: copy anything written to the old folder meanwhile, then delete the old folder
     try:
         stage("late")
+        conflict = []
         for dp, _dn, fns in os.walk(old):
             for fn in fns:
                 a = os.path.join(dp, fn)
+                rel = os.path.relpath(a, old).replace("\\", "/")
                 b = os.path.join(dest, os.path.relpath(a, old))
-                if not os.path.exists(b) or os.path.getsize(b) != os.path.getsize(a):
-                    os.makedirs(os.path.dirname(b), exist_ok=True)
-                    shutil.copy2(a, b)
+                sa, orig = _st(a), snap.get(rel)
+                if sa is not None and sa == orig:
+                    continue                                  # unchanged since the copy: the new place has it
+                sb = _st(b) if os.path.lexists(b) else None
+                if sb is None or (orig is not None and sb == orig) or sb == sa:
+                    if sb != sa:                              # the new place is untouched since the copy: the old side's change wins
+                        os.makedirs(os.path.dirname(b), exist_ok=True)
+                        shutil.copy2(a, b)
+                else:
+                    conflict.append(rel)                      # changed on BOTH sides: never overwrite, never delete the old side
+        if conflict:
+            res.update(ok=True, moved=0, say=f"{os.path.basename(src)}: moved and working; {len(conflict)} file(s) changed on both sides "
+                                             f"({conflict[0]}): the old copy {old} {KEPT}")
+            return res
         stage("delete")
         if is_link(old):
             raise OSError("the old folder is a link")
         shutil.rmtree(old)
         res.update(ok=True, moved=m["bytes"], say=f"{os.path.basename(src)}: moved {m['bytes'] / GB:.1f} GB to {dest} (junction left)")
-    except BaseException as e:   # a Ctrl+C / SystemExit rolls back too, then goes on up
+    except BaseException as e:   # noqa: BLE001  the old copy stays (the next run's recover compares it file by file)
         res.update(ok=True, moved=0, say=f"{os.path.basename(src)}: moved and working, but the old copy {old} could not be "
-                                         f"deleted ({e}): run MAKE ROOM again later or delete that folder by hand")
+                                         f"deleted ({e}): {KEPT}")
+        if not isinstance(e, Exception):
+            raise
     return res
 
 
@@ -660,6 +676,33 @@ def dangling(bot: str, nt: str | None) -> list:
     return out
 
 
+def _st(p: str):
+    """(size, mtime_ns) of a file, None when it cannot be read."""
+    try:
+        st = os.lstat(p)
+        return (st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
+
+
+def _stat_map(root: str) -> dict | None:
+    """{relative path: (size, mtime_ns)} of every file under root; None when it holds a link or cannot be read whole."""
+    out = {}
+    for dp, dn, fns in os.walk(root):
+        for d in dn:
+            if is_link(os.path.join(dp, d)):
+                return None
+        for f in fns:
+            p = os.path.join(dp, f)
+            if is_link(p):
+                return None
+            st = _st(p)
+            if st is None:
+                return None
+            out[os.path.relpath(p, root).replace("\\", "/")] = st
+    return out
+
+
 def _files(root: str) -> dict | None:
     """{relative path: size} of every file under root; None when it holds a link or cannot be read whole (then: never provable)."""
     out = {}
@@ -676,6 +719,15 @@ def _files(root: str) -> dict | None:
             except OSError:
                 return None
     return out
+
+
+def identical(a: str, b: str) -> bool:
+    """True only when EVERY file of a exists in b at the same relative path with the same size AND the same modified time
+    (copy2 keeps the time: a file appended to or rewritten on either side after the copy differs)."""
+    fa, fb = _stat_map(a), _stat_map(b)
+    if fa is None or fb is None:
+        return False
+    return all(fb.get(rel) == st for rel, st in fa.items())
 
 
 def covered(a: str, b: str, how: str = ">=") -> bool:
@@ -708,9 +760,9 @@ def recover(bot: str, nt: str | None, dest_root: str | None = None) -> list:
                 if not os.path.lexists(src):
                     os.rename(p, src)                                         # killed between rename and junction
                     lines.append(f"{os.path.basename(src)}: an interrupted move: the folder is back in place")
-                elif is_link(src) and os.path.isdir(src) and covered(p, src, ">="):
-                    shutil.rmtree(p)                                          # every old file is in the moved folder: a duplicate
-                    lines.append(f"{os.path.basename(src)}: the old copy of a finished move deleted (every file is in the moved folder)")
+                elif is_link(src) and os.path.isdir(src) and identical(p, src):
+                    shutil.rmtree(p)                                          # every old file identical in the moved folder
+                    lines.append(f"{os.path.basename(src)}: the old copy of a finished move deleted (every file identical in the moved folder)")
                 else:
                     lines.append(f"{os.path.basename(src)}: {p} holds files the folder in use lacks (or cannot be compared): {KEPT}")
             else:

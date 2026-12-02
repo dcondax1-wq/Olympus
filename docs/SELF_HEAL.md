@@ -133,3 +133,11 @@ with the same size (an old copy: the same or bigger; a half put-back: the same o
 never by totals. A folder reached through a junction (LE_STORAGE\bot\logs\2026-10 after a click-move of the whole logs) is the
 same folder, never a half copy, and nothing inside or holding a junction target is ever deleted. In doubt both stay and the line
 says "kept: check" -> ONE NEEDS YOU item ("a moved folder's leftover was kept (nothing deleted)"). Tests: tests/test_make_room.py part j.
+
+### Re-check 2 2026-12-02 (day-autoroom5): identical, not bigger
+
+An old copy (`.le_old`) is deleted only when every file in it is IDENTICAL in the folder in use: same relative path, same size AND
+the same modified time (copy2 keeps the time, so a line appended or a same-size rewrite on either side after the copy differs). In
+doubt: KEPT (needs you). MAKE ROOM's own 'late' step compares each old file with a snapshot taken before the copy: a file changed only
+on the old side is copied over (a same-size rewrite too); a file changed on BOTH sides is never overwritten and the old folder stays
+(KEPT). Tests: tests/test_make_room.py part k.

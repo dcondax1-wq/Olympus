@@ -722,6 +722,79 @@ def part_j(tmp):
     check("j. self-heal: a kept leftover = ONE needs-you item naming it", len(nd) == 1 and "kept" in nd[0]["text"], rr["items"])
 
 
+# ---------------------------------------------------------------------------------------------------------- k (re-check 2: same size / grown)
+def part_k(tmp):
+    """Red-team re-check 2 2026-12-02: an old copy (.le_old) goes only when every file is IDENTICAL (size + time) in the folder in
+    use; move()'s 'late' step copies a same-size rewrite, and when both sides changed it keeps the old copy (never loses a line)."""
+    bot, nt = world(tmp)
+    store = os.path.join(tmp, "D", "LE_STORAGE")
+    logs = os.path.join(bot, "data", "ticks")
+    dst = os.path.join(store, "bot", "data", "ticks")
+
+    def killed_in_late(old_txt, new_txt, new_time):
+        shutil.rmtree(dst, ignore_errors=True)
+        for p in (logs, logs + MR.OLD_SUFFIX):
+            if MR.is_link(p):
+                os.unlink(p)
+            elif os.path.isdir(p):
+                shutil.rmtree(p)
+        os.makedirs(logs)
+        w(os.path.join(logs, "journal.log"), b"a\n")
+        os.utime(os.path.join(logs, "journal.log"), (1_700_000_000, 1_700_000_000))
+        shutil.copytree(logs, dst)                                        # the copy (copy2: same time)
+        os.rename(logs, logs + MR.OLD_SUFFIX)
+        with open(os.path.join(logs + MR.OLD_SUFFIX, "journal.log"), "wb") as fh:   # a late line, then killed before 'late'
+            fh.write(old_txt)
+        os.symlink(dst, logs, target_is_directory=True)
+        with open(os.path.join(logs, "journal.log"), "wb") as fh:                  # the bot writes through the junction
+            fh.write(new_txt)
+        os.utime(os.path.join(logs, "journal.log"), (new_time, new_time))
+        return MR.recover(bot, nt, store)
+
+    lines = killed_in_late(b"a\nlate\n", b"a\nbot1\nbot2\n", time_now())
+    check("k. old has a late line, the bot then appended (the folder in use is BIGGER): the old copy is KEPT",
+          os.path.isfile(os.path.join(logs + MR.OLD_SUFFIX, "journal.log")) and any(MR.KEPT in x for x in lines), lines)
+    lines = killed_in_late(b"a\nXX\n", b"a\nYY\n", time_now())
+    check("k. old rewritten, the bot rewrote to the SAME size (another time): the old copy is KEPT",
+          os.path.isfile(os.path.join(logs + MR.OLD_SUFFIX, "journal.log")) and any(MR.KEPT in x for x in lines), lines)
+    shutil.rmtree(logs + MR.OLD_SUFFIX)
+    os.unlink(logs)
+    os.makedirs(logs)
+    w(os.path.join(logs, "j.log"), b"same\n")
+    shutil.copytree(logs, dst + "_x")
+    shutil.rmtree(dst, ignore_errors=True)
+    os.rename(dst + "_x", dst)
+    os.rename(logs, logs + MR.OLD_SUFFIX)
+    os.symlink(dst, logs, target_is_directory=True)
+    lines = MR.recover(bot, nt, store)
+    check("k. every old file identical (size + time) in the folder in use: the old copy deleted", not os.path.exists(logs + MR.OLD_SUFFIX), lines)
+
+    # move()'s 'late' step
+    dep = os.path.join(bot, "data", "depth")
+    jf = os.path.join(dep, "NQ_2026-12-01.csv.gz")
+
+    def rewrite_old(stage_name):
+        if stage_name == "late":                                          # after the copy: the bot rewrote the old file, same size
+            with open(os.path.join(dep + MR.OLD_SUFFIX, "NQ_2026-12-01.csv.gz"), "wb") as fh:
+                fh.write(b"y" * 1000)
+            os.utime(os.path.join(dep + MR.OLD_SUFFIX, "NQ_2026-12-01.csv.gz"), (time_now() + 5, time_now() + 5))
+    r = MR.move(dep, store, bot, "bot", bot, stage=rewrite_old)
+    check("k. move: a same-size rewrite in the old folder during the move is copied over (not lost), then the old folder goes",
+          r["ok"] and open(jf, "rb").read() == b"y" * 1000 and not os.path.exists(dep + MR.OLD_SUFFIX), r)
+    of = os.path.join(bot, "data", "of_conf")
+
+    def both_changed(stage_name):
+        if stage_name == "late":
+            with open(os.path.join(of + MR.OLD_SUFFIX, "x.json"), "wb") as fh:
+                fh.write(b"old side")
+            with open(os.path.join(of, "x.json"), "wb") as fh:           # through the junction: the new side changed too
+                fh.write(b"new side!")
+    r = MR.move(of, store, bot, "bot", bot, stage=both_changed)
+    check("k. move: a file changed on BOTH sides: the old folder is kept (KEPT), the new side untouched",
+          r["ok"] and os.path.isfile(os.path.join(of + MR.OLD_SUFFIX, "x.json")) and open(os.path.join(of, "x.json"), "rb").read() == b"new side!"
+          and MR.KEPT in r["say"], r)
+
+
 def time_now():
     import time as _t
     return _t.time()
@@ -734,7 +807,7 @@ def _day(t):
 def main() -> int:
     part_a()
     part_b()
-    for fn in (part_c, part_d, part_e, part_g, part_h, part_i, part_j):
+    for fn in (part_c, part_d, part_e, part_g, part_h, part_i, part_j, part_k):
         tmp = tempfile.mkdtemp(prefix="mkroom_")
         try:
             fn(tmp)
