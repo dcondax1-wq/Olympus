@@ -1,5 +1,6 @@
-"""PAYOUT FAN CHART (team-payfan): tools/web_public/nq/payfan.js renders payfan.json (built by tools/payfan_build.py). Node only, ~1 s.
-    python -X utf8 -m tests.test_payfan
+"""PAYOUT FAN CHART (team-payfan): tools/web_public/nq/payfan.js renders payfan.json (built by tools/payfan_build.py). Node, ~1 s;
+find-site-payfan 2026-12-02: the page draws DOM nodes (no HTML strings); a Chromium 390 x 844 check of the Accounts page (--static skips it).
+    python -X utf8 -m tests.test_payfan [--static]
 """
 from __future__ import annotations
 
@@ -43,8 +44,39 @@ def main():
     sizes = [float(x) for x in re.findall(r"font(?:-size)?:\s*(?:\d{3}\s+)?(\d+(?:\.\d+)?)px", css)]
     check("every font >= 12 px", sizes and min(sizes) >= 12, sizes)
     check("OLYMPUS NIGHT: no brown/olive", not re.search(r"#(8b4513|556b2f|6b8e23|a0522d)", css, re.I))
+    src = open(os.path.join(NQ, "payfan.js"), encoding="utf-8").read()
+    check("text only: no innerHTML / outerHTML / insertAdjacentHTML / document.write in payfan.js", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", src))
+    if "--static" not in sys.argv:
+        browser(data)
     print(f"{sum(RES)}/{len(RES)}")
     return 0 if all(RES) else 1
+
+
+def browser(data):
+    """the Accounts page at 390 x 844: the fan section drawn from payfan.json as real nodes (cards, SVG charts in the SVG namespace,
+    the (session N) note a <small>), no stray markup as text, no sideways scroll, no page error"""
+    try:
+        import playwright  # noqa: F401
+    except ImportError:
+        print("  (playwright not installed: browser part skipped)")
+        return
+    sys.path.insert(0, ROOT)
+    from tests import agora_kit as AK
+    srv, origin = AK.serve()
+    try:
+        with AK.browser() as br:
+            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+            p.goto(f"{origin}/nq/accounts.html")
+            p.wait_for_function("document.querySelectorAll('#payfan .pf-card').length > 0", timeout=60000)
+            o = p.evaluate("""() => { const s = document.getElementById('payfan');
+              return { cards: s.querySelectorAll('.pf-card').length, svgs: [...s.querySelectorAll('svg')].filter((e) => e.namespaceURI === 'http://www.w3.org/2000/svg' && e.getBoundingClientRect().height > 50).length,
+                paths: s.querySelectorAll('svg path.pf-med').length, small: s.querySelectorAll('dd small').length, txt: s.innerText, side: document.documentElement.scrollWidth <= innerWidth + 1 }; }""")
+            n = len(data["accounts"])
+            check(f"browser: {n} fan cards with {n} drawn SVG charts (median path each), the session notes as <small>, no '<' as text, no sideways scroll, no page error",
+                  o["cards"] == n and o["svgs"] == n and o["paths"] == n and o["small"] >= 1 and "<" not in o["txt"] and "not a promise" in o["txt"] and o["side"] and not errs, (o, errs[:3]))
+            ctx.close()
+    finally:
+        srv.shutdown()
 
 
 if __name__ == "__main__":
