@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order Flow Live</title>
+<meta name="description" content="POSEIDON order flow at a glance: the day's delta, the CVD line, the biggest absorption and imbalance levels, the last 30 recorded days, and how the Sim practice lane is doing (trades of 30, PF, $).">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="orderflow-live.css?v=1">
+<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
+<!-- ORDER FLOW LIVE (h8-ofpage 2026-12-02). Reads of_strip.json (the newest recorded day, tools/build_of_room.py), of_days.json
+     (tools/build_of_days.py) and the PC's public report (ck.og / ofl / ofp through the shared NQ feed). GET only, sends nothing,
+     trades nothing. Rules in oflivecore.js (node-tested, tests/test_orderflow_live.py); text set with textContent only. -->
+</head>
+<body>
+<main>
+<div class="top"><h1>Order flow <b>live</b></h1><a class="back" href="orderflow.html">&larr; POSEIDON</a></div>
+
+<section class="hero" id="hero" data-dir="0" aria-labelledby="heroDay">
+  <div class="row"><h2 id="heroDay">Delta</h2><span class="chip" id="dayChip" data-level="warn" role="status">Loading...</span></div>
+  <div class="big" id="delta">-</div>
+  <p class="line" id="deltaLine">Reading the order flow...</p>
+  <div class="meta"><span class="chip" id="pcChip" data-level="warn">PC: checking...</span></div>
+</section>
+
+<section class="card" aria-labelledby="cvdH">
+  <div class="row"><h2 id="cvdH">CVD</h2><span class="sub" id="cvdRange"></span></div>
+  <p class="note">Cumulative volume delta through the session: up = buyers lifting the offer, down = sellers hitting the bid.</p>
+  <div class="chart" id="cvdChart" role="img" aria-label="CVD line"></div>
+  <label class="scrub" for="cvdScrub"><span class="vh">Pick a 5-minute bar</span><input type="range" id="cvdScrub" min="0" max="0" value="0" step="1" disabled></label>
+  <p class="read" id="cvdRead" aria-live="polite"></p>
+</section>
+
+<section class="card" aria-labelledby="lvH">
+  <div class="row"><h2 id="lvH">Biggest levels</h2><span class="sub">absorption · imbalance</span></div>
+  <h3>Absorption</h3>
+  <ul class="levels" id="absList"></ul>
+  <h3>Imbalance</h3>
+  <ul class="levels" id="imbList"></ul>
+</section>
+
+<section class="card sim" id="sim" data-status="paper" aria-labelledby="simH">
+  <div class="row"><h2 id="simH">POSEIDON Sim lane</h2><span class="chip" id="simChip" data-level="warn">-</span></div>
+  <div class="tiles">
+    <div class="tile" data-k="n"><span>Trades</span><b id="simN">-</b></div>
+    <div class="tile" data-k="pf"><span>PF</span><b id="simPf">-</b></div>
+    <div class="tile" data-k="usd"><span>Sim $</span><b id="simUsd">-</b></div>
+  </div>
+  <div class="track" role="img" id="simTrack" aria-label="Sim trades of 30"><i class="fill" id="simFill"></i></div>
+  <p class="line" id="simToday"></p>
+  <ul class="left" id="simLeft"></ul>
+</section>
+
+<section class="card" aria-labelledby="histH">
+  <div class="row"><h2 id="histH">Recorded days</h2><span class="sub" id="histSub"></span></div>
+  <p class="note" id="histLine"></p>
+  <div class="chart hist" id="histChart" role="img" aria-label="Daily delta bars and the multi-day CVD line"></div>
+</section>
+
+<p class="foot" id="note"></p>
+<p class="foot">Market data and Sim practice only: nothing on this page places, sizes or changes a trade. <a href="orderflow.html">POSEIDON room</a> &middot; <a href="ready.html">Ready board</a> &middot; <a href="index.html">NQ home</a></p>
+</main>
+<script src="ready_core.js?v=1"></script>
+<script src="oflivecore.js?v=1"></script>
+<script src="orderflow-live.js?v=1"></script>
+<script src="nqnav.js?v=6" defer></script>
+</body>
+</html>
