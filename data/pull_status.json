@@ -1,0 +1,113 @@
+{
+ "t": 1796218983,
+ "at": "Wed Dec 02 08:43 ET",
+ "sources": {
+  "pc_answer": "no answer yet",
+  "pc_data_branch": {
+   "ok": true,
+   "days": 0,
+   "notes": [
+    "branch pc-data: not there yet (nothing to read)"
+   ]
+  },
+  "pc_chart_posts": {
+   "ok": true,
+   "added": 0,
+   "total": 267,
+   "last": 1796217900
+  },
+  "context": [
+   "CBOE vol: +1 day(s) to 2026-12-01",
+   "GEX: +1 day(s) to 2026-12-01",
+   "VIX: now to 2026-12-01",
+   "VXN: now to 2026-12-01"
+  ]
+ },
+ "files": [
+  {
+   "file": "NQ_1m",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "NQ_5m",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "NQ_15m",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "NQ_1h",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "NQ_1d",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "ES_5m",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "ES_15m",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "ES_1h",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "ES_1d",
+   "last": "2026-11-30",
+   "behind": 1,
+   "stale": false
+  },
+  {
+   "file": "VIX_1d",
+   "last": "2026-12-01",
+   "behind": 0,
+   "stale": false
+  },
+  {
+   "file": "VXN_1d",
+   "last": "2026-12-01",
+   "behind": 0,
+   "stale": false
+  },
+  {
+   "file": "GEX_1d",
+   "last": "2026-12-01",
+   "behind": 0,
+   "stale": false
+  },
+  {
+   "file": "CBOE_vol_1d",
+   "last": "2026-12-01",
+   "behind": 0,
+   "stale": false
+  },
+  {
+   "file": "pc_live/NQ_5m",
+   "last": "Wed Dec 02 08:30 ET",
+   "behind": null,
+   "stale": null
+  }
+ ],
+ "stale": []
+}
