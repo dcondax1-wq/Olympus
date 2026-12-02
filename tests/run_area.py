@@ -240,6 +240,27 @@ AREAS["pc"].append("pchealth_df")        # day-quick2 2026-11-28: PC health show
 RETIRED = {"live_dryrun": "the retired 'engine' model (live_model.json runs LIT): LIT's live loop = backtest is tests.test_lit_live"}
 
 
+# find-tests 2026-12-02: a cloud box without the PC's packages turned 5 suites red that were fine (holidays, live_board,
+# eval_lifecycle: fastapi; poll_speed: psutil + matplotlib; the Python browser suites: playwright). Say so up front, so a red
+# row from a missing package is never read as a bot bug. Nothing is skipped: the suites still run and still fail.
+NEEDED = (("fastapi", "requirements.txt (engine/pcdash_api: holidays, live_board, eval_lifecycle, ...)"),
+          ("psutil", "requirements.txt (the background worker's nice / priority: poll_speed)"),
+          ("matplotlib", "the trade pictures (engine/trade_chart: poll_speed, chart suites)"),
+          ("playwright", "the Python browser suites (pip install playwright==<the node playwright's version>)"))
+
+
+def missing_modules() -> list:
+    import importlib.util
+    out = []
+    for mod, why in NEEDED:
+        try:
+            if importlib.util.find_spec(mod) is None:
+                out.append((mod, why))
+        except (ImportError, ValueError):
+            out.append((mod, why))
+    return out
+
+
 def suites_for(area: str) -> list:
     names = []
     for a in (AREAS if area == "all" else [area]):
@@ -559,6 +580,9 @@ def main(argv=None) -> int:
             print(f"RETIRED  {n}: {why}")
         return 0
     names = suites_for(a.area)
+    for mod, why in missing_modules():
+        print(f"WARNING: Python package '{mod}' is not installed here: suites that need it fail for that reason, not a bot bug "
+              f"({why}). Fix: python -m pip install -r requirements.txt matplotlib", flush=True)
     for n, why in RETIRED.items():
         if a.only and n in a.only or a.area == "all":
             print(f"RETIRED {n}: {why} (python -X utf8 -m tests.test_{n} still runs it by hand)", flush=True)
