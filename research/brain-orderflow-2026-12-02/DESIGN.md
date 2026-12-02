@@ -52,4 +52,6 @@ TOO FEW = < 30 calls. Days needed: days_now x (CI half-width / |edge|)^2 (CI hal
 N1 poor high / poor low = the RTH extreme's top (bottom) tick traded BOTH sides (buy >= 1 and sell >= 1 lot at that tick):
 "unfinished", forecast = revisited (traded through) during the next RTH. N2 the prior RTH POC is touched in the next RTH.
 N3 control: next RTH close-minus-open has the sign of this RTH's delta. Each with its walk-forward hit rate and a naive
-baseline (N1: any RTH extreme revisited; N2: a random price 0.5 x prior range away; N3: 50 %).
+baseline (N1: any RTH extreme revisited; N2: the prior RTH range midpoint touched; N3: 50 %).
+
+Addendum 2026-12-02 (before any number): N2 baseline simplified to the prior RTH midpoint (same touch rule).
