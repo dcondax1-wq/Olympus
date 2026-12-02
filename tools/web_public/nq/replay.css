@@ -44,10 +44,34 @@
 .rnotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: #dacbf0; }
 .rnone { color: var(--ag-muted, #a99cc2); }
 @keyframes rIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+/* day-replay 2026-12-02: the "Your real trades" card */
+.tintro { margin: 0 0 8px; font-size: 14px; color: #dacbf0; }
+.tpick { min-width: 132px; }
+.tpick.win small { color: #77db89; } .tpick.loss small { color: #f87171; } .tpick.open small { color: #f1c14b; }
+.ttitle { margin: 10px 0 4px; font: 700 16px system-ui, sans-serif; color: #f4effb; overflow-wrap: anywhere; }
+.tstage canvas { height: 260px; }
+.taccts { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.taccts li { padding: 8px 10px; border-radius: 12px; border: 1px solid #2a2140; background: #0e0b15; }
+.taccts li.live { border-color: #9d59ee; box-shadow: 0 0 12px rgba(157, 89, 238, .35); }
+.taccts li.done { border-color: #3e255e; }
+.taccts li.ttot { border-color: #f1c14b; background: #16131e; }
+.trow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.trow b { color: #f4effb; font-size: 15px; }
+.tusd { font: 700 16px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #f4effb; }
+.tusd.pos { color: #77db89; } .tusd.neg { color: #f87171; }
+.taccts small { display: block; font-size: 12px; color: var(--ag-muted, #a99cc2); }
+.twhatbox h3 { margin: 6px 0; font: 700 15px system-ui, sans-serif; color: #f1c14b; }
+.twhat { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: #dacbf0; }
+.twhat li { padding: 8px 10px; border-radius: 12px; border: 1px solid #2a2140; background: rgba(0, 0, 0, .45); overflow-wrap: anywhere; }
+.twhat li.neg { border-color: #ef4444; color: #fecaca; } .twhat li.pos { border-color: #77db89; } .twhat li.sum { border-color: #f1c14b; color: #f1c14b; }
 @media (min-width: 1100px) {
   #app { max-width: 1180px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   #app > * { grid-column: 1 / -1; }
   #app > #theater { grid-column: 1; grid-row: span 3; } #app > #storyCard, #app > #notesCard { grid-column: 2; }
   .rstage canvas { height: 440px; }
+  .tstage canvas { height: 360px; }
+  #tView { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 16px; }
+  #tView[hidden] { display: none; }
+  #tView > * { grid-column: 1; } #tView > .taccts, #tView > .twhatbox { grid-column: 2; } #tView > .taccts { grid-row: 1 / span 2; align-self: start; } #tView > .twhatbox { grid-row: 3 / span 4; align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .rsteps li, .rstory li.fresh { transition: none; animation: none; } }
