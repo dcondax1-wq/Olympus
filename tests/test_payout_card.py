@@ -153,7 +153,13 @@ def part_e():
         tmp2 = os.path.join(tmp, "two")
         C.tick(now=AFTER, root=tmp2, sender=lambda a: True, pv=(not_yet, None))
         st2 = json.load(open(os.path.join(tmp2, "data", C.STATE_NAME), encoding="utf-8"))
-        check("e8 not eligible: no card, no alert", not st2["cards"] and not st2["sent"] and "card" not in C.read_tiny(tmp2, now=AFTER))
+        check("e8 not eligible: no card, no alert", not st2["cards"] and not st2["sent"] and (C.read_tiny(tmp2, now=AFTER) or {}).get("card") is None)
+        check("e9 rt: building with the book = NinjaTrader is not posted (the ext posts are full)", C.read_tiny(tmp2, now=AFTER) is None,
+              str(C.read_tiny(tmp2, now=AFTER)))
+        check("e10 rt: a slow forecast is not capped at ~28 trading days", len(C.trading_days("2026-12-02", 60)) == 60)
+        from tools import pc_report as _R
+        check("e11 rt: pyc / pps / recon are placed in EXT_ORDER before the Kalshi blocks",
+              _R.EXT_ORDER.index("pyc") < _R.EXT_ORDER.index("kalshi_rewards") and "pps" in _R.EXT_ORDER and "recon" in _R.EXT_ORDER)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

@@ -89,7 +89,7 @@ def trading_days(day: str, n: int, include: bool = True) -> list:
     if not include:
         d += dt.timedelta(days=1)
     guard = 0
-    while len(out) < n and guard < 40:
+    while len(out) < n and guard < 400:            # rt: 40 calendar days capped a slow forecast at ~28 trading days
         if PA.close_of(d) is not None:
             out.append(d.isoformat())
         d += dt.timedelta(days=1)
@@ -372,7 +372,8 @@ def tick(now=None, root: str = ROOT, sender=None, pv=None) -> dict:
 
 
 def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | None:
-    """The status post's "pyc" block from data/payout_card.json (None when missing or older than 6 h)."""
+    """The status post's "pyc" block from data/payout_card.json (None when missing, older than 6 h, or nothing to act on: still
+    building with the book within $5 of NinjaTrader; red team 2026-12-02: the two ext posts have ~400 B left for pyc + pps + recon)."""
     st = _rj(os.path.join(root, "data", STATE_NAME))
     if not isinstance(st, dict) or not isinstance(st.get("plan"), dict):
         return None
@@ -380,6 +381,8 @@ def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | N
     if now - (_f(st.get("t"), 0.0) or 0.0) > max_age_s:
         return None
     p = st["plan"]
+    if src_state(p) == "building" and abs(_f(p.get("gap"), 0.0) or 0.0) <= SAME_USD:
+        return None                                # rt: the ext posts are full; "building" with no book gap tells nobody anything
     return tiny(p, card_on=card_id(p) in (st.get("cards") or {}))
 
 
