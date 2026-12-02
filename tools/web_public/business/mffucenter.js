@@ -306,7 +306,9 @@
       prof == null ? 'wait' : prof >= line ? 'ok' : 'wait', prof == null ? '' : prof >= line ? 'met' : need(r2(line - prof))));
     const cd = f && num(f.cd) != null ? num(f.cd) : c ? c.cycle_days : null;
     checks.push(rule('days', R.cycle_days + ' trading days this payout cycle', cd == null ? 'wait' : cd >= R.cycle_days ? 'ok' : 'wait', cd == null ? 'needs the PC\'s tracker' : cd + ' of ' + R.cycle_days));
-    const cp = f && num(f.cp) != null ? num(f.cp) : c ? c.cycle_profit : null, bd = f && num(f.bd) != null ? num(f.bd) : c ? c.best_day : null;
+    // find-site-payline 2026-12-02: the coach's cycle profit first (counted from NinjaTrader's balance before the first payout, see
+    // mffumodel); the book's f.cp only without the coach ($401 while NinjaTrader said $883)
+    const cp = c && num(c.cycle_profit) != null ? num(c.cycle_profit) : f && num(f.cp) != null ? num(f.cp) : null, bd = f && num(f.bd) != null ? num(f.bd) : c ? c.best_day : null;
     const consOk = cp != null && cp > 0 && bd != null ? bd <= R.cons * cp + 1e-9 : null;
     checks.push(rule('cons', 'Best day at most 50% of the cycle\'s profit', consOk == null ? 'wait' : consOk ? 'ok' : 'wait',
       cp == null ? 'needs the PC\'s tracker' : cp <= 0 ? 'cycle profit ' + usd(cp) + ': nothing to measure yet' : 'best day ' + usd(bd) + ' = ' + Math.round(100 * Math.max(0, bd) / cp) + '% of ' + usd(cp)));

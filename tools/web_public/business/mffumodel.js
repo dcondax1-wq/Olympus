@@ -207,7 +207,9 @@
     if (stage === 'funded' && ctx.coach && R) {
       const pk = R === RULES.builder50k ? 'builder50k' : 'builder25k';
       const told = isObj(P.funded) ? P.funded : {};
-      const state = { balance: bal.v, cycle_start_balance: f && num(f.cp) != null && bal.v != null ? r2(bal.v - num(f.cp)) : num(told.cycle_start_balance),
+      // find-site-payline 2026-12-02: before the first payout (pn 0) the cycle starts at the funded start, so the cycle profit follows the
+      // balance (NinjaTrader's when engine/nt_money laid it over), never the bot's book f.cp
+      const state = { balance: bal.v, cycle_start_balance: f && num(f.cp) != null && bal.v != null ? (num(f.pn) > 0 ? r2(bal.v - num(f.cp)) : null) : num(told.cycle_start_balance),
                       best_day: f && num(f.bd) != null ? num(f.bd) : num(told.best_day), cycle_days: f && num(f.cd) != null ? num(f.cd) : num(told.cycle_days),
                       // the PC's tracker sends ft (first funded trade, when known) and the row's lt (last traded day): night-truth 2026-11-22,
                       // the coach's 7-day countdown read only accounts.json's told.last_trade (null) while the PC sent lt
