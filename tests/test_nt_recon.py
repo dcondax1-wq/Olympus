@@ -83,15 +83,19 @@ def part_b():
 def part_c():
     s = R.snapshot(live(), nt(), ts(2026, 12, 1, 16, 30))
     rr = {r["label"]: r for r in R.reconcile(s)}
-    check("c1 12-01: the 50K booked +$0.21, NinjaTrader +$662: day gap -$662", rr["Zlarior 50K (LIT)"]["off"]
-          and round(rr["Zlarior 50K (LIT)"]["day_gap"]) == -662, rr["Zlarior 50K (LIT)"])
+    check("c1 12-01: the 50K booked +$0.21, NinjaTrader +$662: day gap -$662", rr["Zlarior 50K"]["off"]
+          and round(rr["Zlarior 50K"]["day_gap"]) == -662, rr["Zlarior 50K"])
     check("c2 12-01: ATLAS funded +$0.10 vs +$333 and the 25K #2 +$0.10 vs +$333: both off", rr["ATLAS funded 25K"]["off"]
           and rr["Zlarior 25K #2"]["off"])
     tot = sum(-r["day_gap"] for r in rr.values())
     check("c3 12-01 total missed by the bot ~= $1,328 (the $1,330 mis-booking)", 1320 <= tot <= 1335, tot)
     a = R.alert_of("2026-12-01", list(rr.values()))
-    check("c4 ONE alert names each lane and the $ gap, biggest first", a and a["title"].startswith("RECON 2026-12-01: Zlarior 50K (LIT)")
+    check("c4 ONE alert names each lane and the $ gap, biggest first", a and a["title"].startswith("Zlarior 50K Dec 1: the bot booked")
           and "-$662" in a["title"] and "(+2 more)" in a["title"] and "ATLAS funded 25K" in a["body"] and "Zlarior 25K #2" in a["body"], a)
+    from engine import msg_style as MS
+    one = MS.sentence({"kind": "problem", "key": a["key"], "notify_type": "problems", "report": True}, a["title"], a["body"])
+    check("c4b rt: the phone's one sentence names the lane and the $ gap (<= 110 chars)",
+          "Zlarior 50K" in one and "-$662" in one and len(one) <= 110, one)
     check("c5 no Name / number in the alert", "TEST" not in json.dumps(a) and "6018" not in json.dumps(a))
     s = R.snapshot(live(d50=662.0, b50=51063.0, d25=333.0, df=1013.0, bf=1560.0), nt(r50=662.0, r25=333.0, cf=880.0, rf=333.0),
                    ts(2026, 12, 2, 16, 30))
@@ -99,14 +103,14 @@ def part_c():
     check("c6 12-02: the funded book +$680 over NinjaTrader (hand stop to breakeven): balance gap +$680, day gap +$680",
           rr["ATLAS funded 25K"]["off"] and round(rr["ATLAS funded 25K"]["bal_gap"]) == 680 and round(rr["ATLAS funded 25K"]["day_gap"]) == 680,
           rr["ATLAS funded 25K"])
-    check("c7 the 50K / 25K #2 within $5: ok", not rr["Zlarior 50K (LIT)"]["off"] and not rr["Zlarior 25K #2"]["off"], rr)
+    check("c7 the 50K / 25K #2 within $5: ok", not rr["Zlarior 50K"]["off"] and not rr["Zlarior 25K #2"]["off"], rr)
     s = R.snapshot(live(d50=500.0, b50=51063.0), nt(c50=51063.0, r50=504.0), 0)
     r = [x for x in R.reconcile(s, {A50: 50559.0}) if x["label"].startswith("Zlarior 50K")][0]
     check("c8 the cash change since the previous close ($504, commissions in) beats realized", r["src"] == "cash" and r["nt_day"] == 504.0
           and not r["off"], r)
     check("c9 alert_of with nothing off: None", R.alert_of("2026-12-03", [{"label": "x", "off": False, "bal_gap": 1.0}]) is None)
     s = R.snapshot(live(), nt(fresh=False), 0)
-    check("c10 a stale NinjaTrader row: that account skipped (never guessed)", "Zlarior 50K (LIT)" not in s and "ATLAS funded 25K" in s, list(s))
+    check("c10 a stale NinjaTrader row: that account skipped (never guessed)", "Zlarior 50K" not in s and "ATLAS funded 25K" in s, list(s))
 
 
 def part_d():
@@ -118,7 +122,7 @@ def part_d():
         R.tick(now=ts(2026, 12, 1, 17, 50), root=tmp, sender=snd, inputs=(live(), nt()))
         st = json.load(open(os.path.join(tmp, "data", R.STATE_NAME), encoding="utf-8"))
         check("d1 the latest snapshot before the roll wins", st["snap"]["day"] == "2026-12-01"
-              and st["snap"]["rows"]["Zlarior 50K (LIT)"]["bot_day"] == 0.21 and not calls)
+              and st["snap"]["rows"]["Zlarior 50K"]["bot_day"] == 0.21 and not calls)
         r = R.tick(now=ts(2026, 12, 1, 18, 1), root=tmp, sender=snd, inputs=(live(d50=1.0, b50=51063.0), nt()))
         check("d2 18:01 (the roll): nothing yet, the snapshot is kept (the re-anchored book never replaces it)", not calls and "rows" not in r)
         r = R.tick(now=ts(2026, 12, 1, 18, 5), root=tmp, sender=snd)
@@ -146,7 +150,7 @@ def part_d():
         t = R.read_tiny(tmp, now=ts(2026, 12, 4, 9, 30))
         raw = json.dumps(t, separators=(",", ":"))
         check("e1 recon block: last day 12-03, its mismatch [label, day gap, balance gap], 2 bad days of 3", t["d"] == "2026-12-03"
-              and t["off"][0][0] == "Zlarior 50K (LIT)" and t["off"][0][1] == 200 and t["bad30"] == 2 and t["days"] == 3, t)
+              and t["off"][0][0] == "Zlarior 50K" and t["off"][0][1] == 200 and t["bad30"] == 2 and t["days"] == 3, t)
         check("e2 no Name / number, <= 300 bytes", "TEST" not in raw and "1188" not in raw and len(raw) <= 300, (len(raw), raw))
         st = json.load(open(os.path.join(tmp, "data", R.STATE_NAME), encoding="utf-8"))
         st["hist"] = [{"day": f"2026-10-{i:02d}", "rows": [], "alert": False, "sent": False} for i in range(1, 32)] + st["hist"]

@@ -36,7 +36,7 @@ KEEP_DAYS = 30
 SNAP_AFTER_CLOSE_MIN = 2
 ROLL_MIN = 18 * 60
 RECON_FROM_MIN = 18 * 60 + 5
-CARD_LABEL = {"lit": "Zlarior 50K (LIT)", "atlas": "ATLAS funded 25K", "blitz": "BLITZ"}
+CARD_LABEL = {"lit": "Zlarior 50K", "atlas": "ATLAS funded 25K", "blitz": "BLITZ"}
 CARD_START = {"lit": 50000.0, "atlas": 25000.0, "blitz": 25000.0}
 
 
@@ -190,7 +190,10 @@ def alert_of(day: str, rows: list) -> dict | None:
     bad.sort(key=lambda r: -max(abs(_f(r.get("day_gap"), 0.0) or 0.0), abs(r["bal_gap"])))
     top = bad[0]
     g = top["day_gap"] if top.get("day_gap") is not None and abs(top["day_gap"]) > TOL else top["bal_gap"]
-    title = f"RECON {day}: {top['label']} bot vs NinjaTrader {usd(g, True)}" + (f" (+{len(bad) - 1} more)" if len(bad) > 1 else "")
+    # red team 2026-12-02: the phone shows ONE sentence (engine/msg_style, <= 110 chars) built from the title + the body's first
+    # clause, so the title alone must say who, how much and which way ("RECON ...: ... bot vs NinjaTrader" read as a pause notice)
+    md = dt.date.fromisoformat(day).strftime("%b ") + str(dt.date.fromisoformat(day).day)
+    title = (f"{top['label']} {md}: the bot booked {usd(g, True)} vs NinjaTrader" + (f" (+{len(bad) - 1} more)" if len(bad) > 1 else ""))
     lines = []
     for r in bad:
         bits = []
@@ -199,7 +202,7 @@ def alert_of(day: str, rows: list) -> dict | None:
         if abs(r["bal_gap"]) > TOL:
             bits.append(f"balance: bot {usd(r['bot_bal'])}, NinjaTrader {usd(r['nt_bal'])} (gap {usd(r['bal_gap'], True)})")
         lines.append(f"{r['label']}: " + "; ".join(bits))
-    body = ("; ".join(lines) + ". NinjaTrader is what MFFU sees. The bot re-anchors its balance to NinjaTrader at the roll; a day gap "
+    body = ("Tell Claude, NinjaTrader is what MFFU sees. " + "; ".join(lines) + ". NinjaTrader is what MFFU sees. The bot re-anchors its balance to NinjaTrader at the roll; a day gap "
             "means a trade was booked wrong (a hand close, a moved stop, a missed fill): tell Claude.")
     return {"key": f"recon:{day}", "title": title[:120], "body": body[:600]}
 
