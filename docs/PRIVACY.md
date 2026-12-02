@@ -57,6 +57,7 @@ and the Me hub's files (`me.json`, its cards / home / health-history kinds) are 
 | Real MFFU ids still in tests / docs / a fixture (2026-11-18) | yes (2 ids, ~90 places) | yes: last 4 digits in docs, fakes (...000006016) in tests | `test_repo_secrets` c |
 | Lower-case / MFFUSFBLD25K-style ids, Tailscale IPs, tailnet names, keys in the status topic free text (Brain glance, Kalshi card) | could pass (none seen live) | yes: `public_status` masks them + the git-email canaries | `test_public_build_privacy` a, e |
 | PC tailnet IP in README, Jarvis tailnet name in a doc | yes | yes: placeholders | `test_repo_secrets` b |
+| Full sweep of the tree + all 6,234 commits on every branch (h8-privacy 2026-12-02; history table: `docs/PRIVACY_FINDINGS.md`) | yes: 3 real-looking MFFU ids in tests, the owner's first name in a test | yes: fakes / the git-name canaries | `test_privacy_sweep` (seconds, every landing) |
 | The bot's own pages, buttons and the Road to $10K card answer any device on the home WiFi | yes | **no** (the trading server: needs your OK) | - |
 
 ## Honest limits
@@ -72,4 +73,4 @@ and the Me hub's files (`me.json`, its cards / home / health-history kinds) are 
 - PC link: a private route asks `engine/live_site.private_why(client, headers)` first. Health / cards JSON goes in `data/day/` or `money_out/` (both private routes), never a site folder.
 - Public status topic: `tools/pc_report.lite()` ends with `public()`.
 - Cloud PC-silent alert (`tools/pc_silent_check.py`): to the private topic only through the secret LE_NTFY_TOPIC (never printed); its fallback on the public status topic is plain text with no $, names or ids (`tests.test_notify` d).
-- Tests: `python -X utf8 -m tests.test_public_build_privacy` (`--fast` without the full build), `tests.test_private_link`, `tests.test_repo_secrets` (`--state <state.json>` for the real account ids, `--history` for the history).
+- Tests: `python -X utf8 -m tests.test_privacy_sweep` (seconds: keys, webhooks, webmail, MFFU ids, the owner's name, phones in any tracked file), `python -X utf8 -m tests.test_public_build_privacy` (`--fast` without the full build), `tests.test_private_link`, `tests.test_repo_secrets` (`--state <state.json>` for the real account ids, `--history` for the history).
