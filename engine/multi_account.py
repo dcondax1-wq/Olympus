@@ -1041,13 +1041,8 @@ class Account:
             acct = self._broker_name()
             brk = _ht.broker_for(getattr(self.router, "bot", None)) if acct else None
             self._hand_truth.watch(brk, acct, et_, now)   # NinjaTrader's realized $ while it is open (day-handclose-truth)
-            hist = list(getattr(self.adapter, "history", None) or [])
-            if not hist:
-                return False
-            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
-            if any(ei(lg) == et_ for lg in list(getattr(self.adapter, "legs", None) or [])):
-                return False                              # a leg of ours is still open for it: not a hand close
-            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and lg.get("closed") == self.HAND_CLOSED), None)
+            # the owner's hand close, or (day-atlasmiss 12-02) the broker's stop / target fill the model has not booked
+            h, why = _ht.closed_leg(self.adapter, et_, now)
             if h is None:
                 return False
             e = next((r for r in reversed(self.ledger) if r.get("side") in ("buy", "sell") and r.get("entry_t") == et_), None) or {}
@@ -1061,19 +1056,18 @@ class Account:
                 return False                              # NinjaTrader's accounts.csv not written since the close yet
             pnl, src = res["pnl"], res["src"]
             with self.mx:
-                self.ledger.append({"t": int(self.router.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE",
+                self.ledger.append({"t": int(self.router.clock()), "sym": sym, "side": "exit", "qty": q, "reason": why,
                                     "entry_t": et_, "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src,
-                                    "result": {"ok": True, "note": _ht.NOTE[src]}})
+                                    "result": {"ok": True, "note": _ht.note_for(why, src)}})
             self.flattened.add(et_)
             self.open_t, self.open_qty = None, None
             self.provisional.pop(et_, None)
             self.bank.pop(et_, None)
             side = "LONG" if d == 1 else "SHORT"
-            self.log("risk", f"you closed the {side} {q} MNQ from {_et(et_):%H:%M} ET by hand: booked "
-                             f"{_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
-                             + ", the account is free for the next setup")
-            self._close(et_, exit_t, pnl, now, "HAND CLOSE")          # saves
-            self.router.notify_outcome(self, {"dir": d, "exit_reason": "HAND CLOSE", "entry_t": et_, "exit_t": exit_t,
+            self.log("risk", _ht.says(why, side, q, f"{_et(et_):%H:%M}", _ht.describe(src, pnl, res.get("px")))
+                             + (f" [{res['why']}]" if res.get("why") else "") + ", the account is free for the next setup")
+            self._close(et_, exit_t, pnl, now, why)          # saves
+            self.router.notify_outcome(self, {"dir": d, "exit_reason": why, "entry_t": et_, "exit_t": exit_t,
                                               "pnl_src": src}, q, pnl)
             return True
         except Exception as e:

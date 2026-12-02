@@ -73,7 +73,7 @@ EXT_KIND = "le-live-ext"
 EXT_PARTS = 2                    # at most 2 ext posts a run (ntfy.sh free: a few hundred messages a day per IP)
 EXT_EVERY_S = 2640               # the ext goes every 3rd 15-minute run (44 min), or at once when its news changed (ext_hash). Was every 2nd (29 min) until
                                  # 2026-11-20: 96 core + 96 ext + 24 chart posts a day left no room under ntfy's 250 for the other programs and the alerts
-EXT_ORDER = ("rc", "ck", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "bzl", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
+EXT_ORDER = ("rc", "ck", "op", "rd", "fl", "brd", "life", "mf", "k7", "board_trades", "at", "fq", "zl", "learn", "lab", "glance", "kalshi_rewards", "kalshi_k1", "kalshi_live", "ap", "bg", "bzl", "ofp", "ofl")   # "at": engine/feed_trades; "ofp": the OF pillar's PAPER bot (engine/oflive.paper_tiny, <= 300 B)
 EXT_LAST = ("bf", "glog", "bx")   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
@@ -512,6 +512,39 @@ def mode_of(hb: dict | None) -> str | None:
     return "LIVE" if acct.get("is_live") else "Sim"
 
 
+OP_MAX_AGE_S = 3 * 86400        # day-atlasmiss: an order problem older than this is not news any more
+OP_SKIP = ("ninjatrader_state_simcheck.json",)
+OP_LANES = {"": "lit", "acctb": "atlas", "acctc": "acctc"}
+
+
+def order_problems(root: str = ROOT, now=None) -> dict | None:
+    """day-atlasmiss (2026-12-02: ATLAS funded's entry / stop problem was invisible from the cloud): the last order problem of each
+    NinjaTrader lane (engine/ninjatrader._note_problem, saved in data/ninjatrader_state*.json as "order_problem": an entry rejected /
+    cancelled / never filled, a bracket leg lost, a stop moved by hand) -> {lane: [t, reason]}, newest 5, last 3 days, no account
+    ids (the adapter masks the account name and long digit runs; lane names are file tags with digit runs masked). None = none."""
+    try:
+        import glob as _glob
+        now = int(now or time.time())
+        rows = []
+        for p in _glob.glob(os.path.join(root, "data", "ninjatrader_state*.json")):
+            name = os.path.basename(p)
+            if name in OP_SKIP or name.startswith("_"):
+                continue
+            op = _d(read_json(p, {})).get("order_problem")
+            if not isinstance(op, dict) or not op.get("text"):
+                continue
+            t = int(num(op.get("t")) or 0)
+            if not t or now - t > OP_MAX_AGE_S:
+                continue
+            tag = name[len("ninjatrader_state"):-len(".json")].strip("_")
+            lane = OP_LANES.get(tag) or re.sub(r"\d{3,}", "#", tag)[:16]
+            rows.append((t, lane, re.sub(r"\d{6,}", "#", str(op["text"]))[:100]))
+        rows.sort(reverse=True)
+        return {lane: [t, txt] for t, lane, txt in rows[:5]} or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, feed_problem=None) -> dict:
     """One look at the PC. Never raises. feed_problem() -> None (fresh) or why (tests pass a fake; default
     engine/go.feed_problem reads LE_BarFeed's files)."""
@@ -551,6 +584,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
             pass
     snap["nt_folder"] = _nt_folder(root, env)     # day-nttruth: NinjaTrader's own files for the "nt" block (None = the real folder, "" = none)
     snap["tpa_path"] = os.path.join(root, "data", "tp_alerts.jsonl")   # day-tpalert: the "your call" alerts log (week block)
+    snap["op"] = order_problems(root, now)   # day-atlasmiss: the last order problem per NinjaTrader lane (ext block "op")
     snap["alerts_pc"] = _telegram_on(root)
     snap["alert_bus"] = _bus_active()       # Telegram / Discord through engine/alert_bus (ALERTS_SETUP.bat): a route of its own
     try:                                    # self-heal (engine/self_heal.py, night-selfheal): fixed / needs you + what grows on disk, <= 300 bytes
@@ -814,6 +848,8 @@ def full(snap: dict) -> dict:
     life = _life(hb.get("life"))
     if life:
         out["life"] = life
+    if isinstance(snap.get("op"), dict) and snap["op"]:   # day-atlasmiss: {lane: [t, reason]} the last order problem per lane (ext)
+        out["op"] = snap["op"]
     if isinstance(snap.get("sh"), dict):     # self-heal's one line (engine/self_heal.read_tiny): rides an ext post, after EXT_ORDER
         out["sh"] = snap["sh"]
     try:                                     # day-atlasmiss: account B's position record + today's skip reasons (core, every post)

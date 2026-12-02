@@ -1695,6 +1695,13 @@ class AccountB:
         et_ = int(et_)
         pv = self.prov.setdefault(et_, {})
         err = clean_text((res or {}).get("error") or "no OK from NinjaTrader", 200)
+        try:                                  # day-atlasmiss 12-02: what NinjaTrader finally said (rejected / cancelled / never filled)
+            h = next((lg for lg in reversed(list(getattr(self.adapter, "history", None) or []))
+                      if isinstance(lg, dict) and int(lg.get("entry_t") or 0) == et_ and lg.get("closed")), None)
+            if h and int(h.get("filled") or 0) == 0:
+                err = clean_text(f"entry not filled: {h['closed']} ({err})", 200)
+        except Exception:
+            pass
         pv["final"] = True
         pv["not_placed"] = {"t": int(now), "error": err}
         if self.open_t is not None and int(self.open_t) == et_:
@@ -2105,13 +2112,8 @@ class AccountB:
             acct = self.name                              # a Sim name never reads a row (broker_balance.SIM)
             brk = _ht.broker_for(self.bot) if acct else None
             self._hand_truth.watch(brk, acct, et_, now)   # NinjaTrader's realized $ while it is open (day-handclose-truth)
-            hist = list(getattr(self.adapter, "history", None) or [])
-            if not hist:
-                return False
-            ei = lambda lg: int(lg.get("entry_t") or -1) if isinstance(lg, dict) else -1
-            if any(ei(lg) == et_ for lg in list(getattr(self.adapter, "legs", None) or [])):
-                return False                              # a leg of ours is still open for it: not a hand close
-            h = next((lg for lg in reversed(hist) if ei(lg) == et_ and lg.get("closed") == self.HAND_CLOSED), None)
+            # the owner's hand close, or (day-atlasmiss 12-02) the broker's stop / target fill the model has not booked
+            h, why = _ht.closed_leg(self.adapter, et_, now)
             if h is None:
                 return False
             pv = self.prov.get(et_) or {}
@@ -2126,20 +2128,20 @@ class AccountB:
             if res.get("wait"):
                 return False                              # NinjaTrader's accounts.csv not written since the close yet
             pnl, src = res["pnl"], res["src"]
-            self.ledger.append({"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": "HAND CLOSE", "entry_t": et_,
+            self.ledger.append({"t": int(self.clock()), "sym": sym, "side": "exit", "qty": q, "reason": why, "entry_t": et_,
                                 "exit_t": exit_t, "pnl": pnl, "pnl_est": src == "mark", "pnl_src": src, "src": pv.get("key"),
-                                "strategy": pv.get("short"), "result": {"ok": True, "note": _ht.NOTE[src]}})
+                                "strategy": pv.get("short"), "result": {"ok": True, "note": _ht.note_for(why, src)}})
             pv["final"] = True
-            pv["flat"] = {"reason": "HAND CLOSE", "t": exit_t, "px": px}
+            pv["flat"] = {"reason": why, "t": exit_t, "px": res.get("px") if src == "fill" else px}
             self.prov[et_] = pv
             self.seen.add(("exit", pv.get("key"), et_))
             self.open_t = None
             self._stale_seen = None
-            self.log("risk", f"{self.label}: you closed the {'LONG' if d == 1 else 'SHORT'} {q} MNQ from {_et(et_):%H:%M} ET by hand: "
-                             f"booked {_ht.describe(src, pnl, res.get('px'))}" + (f" [{res['why']}]" if res.get("why") else "")
-                             + ", new entries allowed again")
+            self.log("risk", f"{self.label}: " + _ht.says(why, "LONG" if d == 1 else "SHORT", q, f"{_et(et_):%H:%M}",
+                                                          _ht.describe(src, pnl, res.get("px")))
+                             + (f" [{res['why']}]" if res.get("why") else "") + ", new entries allowed again")
             self._close(et_, exit_t, pnl, now)            # saves
-            self._push_outcome(pv, "HAND CLOSE", pnl, exit_t, q, et_, pnl_src=src)
+            self._push_outcome(pv, why, pnl, exit_t, q, et_, pnl_src=src)
             return True
         except Exception as e:
             self.log("error", f"hand-close check failed: {e.__class__.__name__}: {e} (the record is kept)")
