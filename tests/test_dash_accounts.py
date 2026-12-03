@@ -4,7 +4,7 @@
 
 The lab loads the design kit (nq/x-design.css / .js, lane "design"): the local files when present, else origin/dash-design; without
 either, the module's own stand-ins draw. The rings are SVG posters the shared 3D engine (lane gl, NQX.gl) may draw over.
-  a. static: v6 budget (x-accounts.js <= 80 KB, .css <= 20 KB), NO WebGL context of its own (CSS 3D only, rings via NQX.gl), OLYMPUS
+  a. static: v6 budget (x-accounts.js <= 80 KB, .css <= 20 KB), NO WebGL context of its own (CSS 3D only, rings via NQX.gl.view, one view per card), OLYMPUS
      NIGHT only, reduced motion off, textContent only, the maths imported, window.NQX.accounts.mount, HIDE on the inputs
   b. 390, ?demo=1: 4 vaults by lane name; each: stage, armed, balance + today, source + age, the room hero, 3 rings (room % / to pass or
      the 1st payout / best day vs the rule or days); THE count (4 · 3 armed · 1 on); fleet odometers (room $900, evals +$2,040, banked $0,
@@ -49,10 +49,10 @@ FLEET = """() => Object.fromEntries([...document.querySelectorAll('.xa-fleet [da
 
 def kit_overrides():
     ov = {}
-    for f in ("x-design.css", "x-design.js"):
+    for f, br in (("x-design.css", "dash-design"), ("x-design.js", "dash-design"), ("x-gl.css", "dash-gl"), ("x-gl.js", "dash-gl")):
         if os.path.exists(os.path.join(NQ, f)):
             continue
-        r = subprocess.run(["git", "show", f"origin/dash-design:tools/web_public/nq/{f}"], capture_output=True, cwd=ROOT)
+        r = subprocess.run(["git", "show", f"origin/{br}:tools/web_public/nq/{f}"], capture_output=True, cwd=ROOT)
         if r.returncode == 0:
             ov[f"/nq/{f}"] = r.stdout
     return ov
@@ -115,6 +115,11 @@ def part_b(br, origin):
     p.mouse.move(120, 520)
     tilt = p.evaluate("getComputedStyle(document.querySelector('.xa-grid')).perspective !== 'none' && getComputedStyle(document.querySelector('.xa-vault')).transformStyle")
     check("b. CSS 3D: the grid has perspective, the vaults preserve-3d", tilt == "preserve-3d", tilt)
+    p.wait_for_timeout(1500)
+    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-rings')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
+      st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
+    check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
+          g["st"] is not None and all(m in ("3d", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
     AK.shot(p, "v6-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)
@@ -212,6 +217,8 @@ def part_f(br, origin):
     p.wait_for_timeout(200)
     o = p.evaluate("""() => ({ tf: getComputedStyle(document.querySelector('.xa-vault')).transform, rx: document.querySelector('.xa-vault').style.getPropertyValue('--rx'),
       n: document.querySelectorAll('.xa-vault').length, room: document.querySelector('[data-k="f-room"]').getAttribute('aria-label') })""")
+    pm = p.evaluate("[...document.querySelectorAll('.xa-rings')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
+    check("f. reduced motion: the engine is off -> the SVG posters show (never blank)", pm and all(v == "visible" and m in ("poster", "none") for m, v in pm), pm)
     check("f. reduced motion: no tilt (flat transform), every number still there", o["tf"] in ("none", "") and not o["rx"] and o["n"] == 4 and o["room"] == "$900", o)
     ctx.close()
 

@@ -84,7 +84,8 @@
 .xa-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 2px; transform: translateZ(22px); }
 .xa-ring { position: relative; display: grid; justify-items: center; }
 .xa-rsvg { width: 84px; height: 84px; overflow: visible; filter: drop-shadow(0 0 7px rgba(157, 89, 238, .55)); }
-.xa-gl .xa-rsvg { visibility: hidden; }
+.xa-rings.xa-gl .xa-rsvg { visibility: hidden; } .xa-rings.xa-gl .xa-rtick { visibility: visible; }
+.xa-rings.nqgl-view > canvas { z-index: 0; } .xa-rings .xa-ring { z-index: 1; }
 .xa-rtrack { fill: rgba(0, 0, 0, .45); stroke: rgba(77, 46, 118, .55); stroke-width: 6; }
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 900ms cubic-bezier(.2, .8, .2, 1); }
 .xa-t-up .xa-rsvg { filter: drop-shadow(0 0 7px rgba(119, 219, 137, .55)); } .xa-t-warn .xa-rsvg, .xa-t-gold .xa-rsvg { filter: drop-shadow(0 0 8px rgba(241, 193, 75, .6)); }

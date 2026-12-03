@@ -378,6 +378,7 @@ const TONE = { up: '#77db89', warn: '#f1c14b', dn: '#ef4444', gold: '#f1c14b', v
 function ring(o) {
   const w = el('div', 'xa-ring xa-t-' + (o.tone || 'up')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${o.label}: ${o.value}`);
   if (o.k) w.dataset.k = o.k;
+  w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up';
   const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
   const s = sv('svg', { viewBox: '0 0 64 64', class: 'xa-rsvg', 'aria-hidden': 'true' });
   const defs = sv('defs'), g = sv('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 });
@@ -390,22 +391,34 @@ function ring(o) {
   const mid = el('div', 'xa-rmid'); mid.append(el('b', 'x-num', o.value), el('small', null, o.sub || ''));
   w.appendChild(mid);
   w.appendChild(el('span', 'xa-rlab', o.label));
-  glRing(w, s, f, o.tone || 'up');
   return w;
 }
-/** hand the ring to the shared engine (NQX.gl.view, lane gl). Defensive about the API until it is final: the poster stays visible unless
- *  the engine says the view is live (returns an object with live true / or calls back). Never creates a WebGL context here. */
-function glRing(w, poster, frac, tone) {
-  const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl ? window.NQX.gl : null;
-  if (!G || REDUCED()) return;
+/** the card's 3 rings as ONE view of the shared engine (lane gl, NQX.gl.view: one WebGL context for the page). Still view: it renders
+ *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
+ *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
+const GLC = { up: 'mint', warn: 'gold', gold: 'gold', dn: 'red', violet: 'violet', none: 'violetMid' };
+function glRings(row, specs) {
+  const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl && typeof window.NQX.gl.view === 'function' ? window.NQX.gl : null;
+  if (!G) return null;
   try {
-    let v = null;
-    if (typeof G.ring === 'function') v = G.ring(w, { value: frac, tone, color: TONE[tone] || TONE.up });
-    else if (typeof G.view === 'function') v = G.view(w, (x) => (x && typeof x.ring === 'function' ? x.ring({ value: frac, tone, color: TONE[tone] || TONE.up }) : null));
-    const live = () => w.classList.add('xa-gl');
-    if (v && v.live === true) live(); else if (v && typeof v.then === 'function') v.then((r) => { if (r && r.live !== false) live(); }).catch(() => {});
-    else if (v && typeof v.on === 'function') v.on('live', live);
-  } catch (_) { /* the poster stays */ }
+    return G.view(row, (c) => {
+      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid' }); c.scene.add(g); return g; });
+      const place = (w, h) => {
+        if (!w || !h) return;
+        const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, cols = row.children.length > 1 ? [...row.querySelectorAll('.xa-ring')] : [];
+        const R = row.getBoundingClientRect();
+        gs.forEach((g, i) => {
+          const r = cols[i] ? cols[i].getBoundingClientRect() : null, cx = r ? r.left + r.width / 2 - R.left : ((i + 0.5) * w) / gs.length;
+          g.position.set((cx - w / 2) * upp, (h / 2 - 42) * upp, 0); g.scale.setScalar(34 * upp);
+        });
+      };
+      place(row.clientWidth, row.clientHeight);
+      let ms = 0; gs.forEach((g, i) => { ms = Math.max(ms, g.set(specs[i].frac)); });
+      if (c.invalidate) c.invalidate(ms + 120);
+      row.classList.add('xa-gl');
+      return { update() {}, resize(w, h) { place(w, h); if (c.invalidate) c.invalidate(60); }, dispose() { row.classList.remove('xa-gl'); } };
+    }, { still: true, poster() { return () => {}; } });
+  } catch (_) { return null; }   // the posters stay
 }
 
 // ---- 3D tilt (CSS only; touch + pointer; off with reduced motion)
@@ -510,6 +523,8 @@ function vault(T, onOpen, demo, nowS) {
   else rings.appendChild(ring({ k: 'ring-days', label: 'Days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
     value: T.days.n === null ? '—' : String(T.days.n), sub: T.days.need ? `of ${T.days.need}` : 'traded', tone: T.days.ok ? 'up' : 'warn' }));
   inner.appendChild(rings);
+  rings.dataset.k = 'rings';
+  requestAnimationFrame(() => glRings(rings, [...rings.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up' }))));
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
