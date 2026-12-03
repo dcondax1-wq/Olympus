@@ -64,6 +64,17 @@
     return f;
   }
 
+  // v8: a one-shot packet along an SVG fiber (the poster's version of a fetch arriving)
+  function svgFire(bayEl, id, bad) {
+    if (low()) return;
+    var svg = bayEl && bayEl.querySelector('.xp-bay-svg'), path = svg && svg.querySelector('[data-fiber="' + id + '"]'); if (!path) return;
+    var dot = sv('circle', { r: 3.4, 'class': 'xp-packet' + (bad ? ' is-bad' : ''), filter: 'url(#xpGlow)' });
+    var mo = sv('animateMotion', { dur: '0.9s', begin: 'indefinite', fill: 'freeze', path: path.getAttribute('d') });
+    dot.appendChild(mo); path.parentNode.appendChild(dot);
+    try { mo.beginElement(); } catch (e) { /* no SMIL */ }
+    setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 1000);
+  }
+
   // the SVG poster (3D off / before it draws): the same fibers, the same age-driven light
   function bay(list) {
     var W0 = 360, H0 = 300, cx = W0 / 2, cy = H0 / 2, R = 108, n = list.length, calm = low();
@@ -86,7 +97,7 @@
       var F = fiber(p), a = -Math.PI / 2 + (2 * Math.PI * i) / n, ca = Math.cos(a), sa = Math.sin(a), x = cx + R * ca, y = cy + R * sa;
       var tw = a + 0.55, mx = cx + R * 0.55 * Math.cos(tw), my = cy + R * 0.55 * Math.sin(tw);
       var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + cx + ' ' + cy;
-      cables.appendChild(sv('path', { d: d, 'class': 'xp-fiber is-' + F.css }));
+      cables.appendChild(sv('path', { d: d, 'class': 'xp-fiber is-' + F.css, 'data-fiber': p.id }));
       if (F.mode === 'pulse' && !calm) {
         var dur = (2.6 / F.speed).toFixed(2);
         for (var k = 0; k < F.n; k++) {
@@ -121,7 +132,7 @@
     if (!G || typeof G.view !== 'function') return null;
     var box = el('div', 'xp-gl', null, { 'aria-hidden': 'true' }), hot = el('div', 'xp-hot');
     host.appendChild(box); host.appendChild(hot);
-    var calm = low(), picked = null;
+    var calm = low(), picked = null, fireFn = null;
     try {
       var v = G.view(box, function (c) {
         var T = c.THREE, h = c.h, root = new T.Group(), n = list.length, R = 1.55, trains = [], flick = [], nodes = [];
@@ -154,6 +165,21 @@
           if (F.mode === 'breath') flick.push({ node: node, breath: true, seed: i });
         });
         changed.forEach(function (id) { var nd = nodes.filter(function (x) { return x.id === id; })[0]; if (nd) c.invalidate(h.burst(root, { at: [nd.obj.position.x, nd.obj.position.y, 0.05], color: nd.F.color, count: 40, size: 0.1 }) || 0); });
+        // v8: one bright PACKET per real fetch (fiber -> core, ~0.9 s) and a spark burst at the core when it lands; red if the data it brought is stale
+        var packets = [], curves = {};
+        nodes.forEach(function (nd, i) { var a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R, tw = a - 0.55;
+          curves[nd.id] = new T.QuadraticBezierCurve3(new T.Vector3(x, y, 0), new T.Vector3(Math.cos(tw) * R * 0.55, Math.sin(tw) * R * 0.55, 0.18), new T.Vector3(0, 0, 0)); });
+        // gl v8: sparks fly out of the port when its feed really updates (one emitter for the bay; counts scaled by the device tier)
+        var em = null;
+        if (h.emitter && !calm) { try { em = h.emitter({ preset: 'orders', max: 600, size: 0.09, life: 0.9, speed: 1.1, shape: 'point' }); root.add(em); } catch (e) { em = null; } }
+        var nSpark = { high: 40, mid: 24, low: 12 }[(G && G.tier) || 'mid'] || 24;
+        fireFn = function (id, bad) {
+          var cv = curves[id]; if (!cv || calm) return;
+          if (em) { var o0 = cv.getPoint(0); try { c.invalidate(em.burst(nSpark, { color: bad ? '#ff4d6a' : 'mint', at: [o0.x, o0.y, o0.z + 0.05] }) || 0); } catch (e) { /* older engine */ } }
+          var col = bad ? '#ff4d6a' : '#c9ffd5', sp = h.glowSprite(col, 0.34); root.add(sp);
+          packets.push({ sp: sp, cv: cv, t0: -1, col: col });
+          c.invalidate(1400);
+        };
         var v3 = new T.Vector3();
         function place(w, hh) {   // HTML tap targets at each node's projected spot
           root.updateMatrixWorld(true);
@@ -173,6 +199,12 @@
           still: calm,
           update: function (dt, t) {
             var s = (t || 0) / 1000;
+            for (var pk = packets.length - 1; pk >= 0; pk--) {
+              var P = packets[pk]; if (P.t0 < 0) P.t0 = s;
+              var u = Math.min(1, (s - P.t0) / 0.9), e = 1 - Math.pow(1 - u, 3);
+              P.sp.position.copy(P.cv.getPoint(e)); P.sp.material.opacity = 1 - u * 0.3;
+              if (u >= 1) { root.remove(P.sp); if (P.sp.material) P.sp.material.dispose(); packets.splice(pk, 1); h.burst(root, { at: [0, 0, 0.05], color: P.col, count: 22, size: 0.08, speed: 1.1, life: 0.6 }); }
+            }
             shell.rotation.y = s * 0.5; shell.rotation.x = s * 0.2;
             coreHalo.scale.setScalar(2.4 + Math.sin(s * 1.4) * 0.14);
             for (var i = 0; i < trains.length; i++) { var q = trains[i]; q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); }
@@ -201,6 +233,7 @@
       box.addEventListener('nqx-gl-drawn', function () { check(0); });
       return {
         pick: function (id) { picked = id; try { v.invalidate(1500); } catch (e) { /* still */ } },
+        fire: function (id, bad) { if (fireFn) fireFn(id, bad); },
         dispose: function () { try { v.remove(); } catch (e) { /* gone */ } [box, hot].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); }
       };
     } catch (e) { [box, hot].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); return null; }
@@ -297,8 +330,8 @@
     else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
-    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });   // fixed height: the SVG lands a frame later with no layout jump
-    var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', z: 2, cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
+    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' }); state.bayEl = bayEl;   // fixed height: the SVG lands a frame later with no layout jump
+    var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', z: 2, tilt: true, cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
     root.appendChild(bayCard);
     if (d && d.parallax) { try { d.parallax(bayCard, 0.04); } catch (e) { /* v6 kit */ } }
     var oldView = state.view;
@@ -403,18 +436,48 @@
     var draw = function (force) {
       var list = evaluate(state.raw, state.now()), sig = list.map(function (p) { return p.id + p.state + p.label + p.value + (p.arrivals ? p.arrivals.length : ''); }).join('|');
       if (!force && sig === state.sig) return;
-      state.sig = sig; render(root, list, state);
+      state.sig = sig; render(root, list, state); pushUpdates(list);
     };
+    // v8: every real fetch that brings a feed sends one packet down its fiber (red if what it brought is stale / down / paused)
+    var KEY2PORT = { home: ['home'], brief: ['brief'], econ: ['econ'], week: ['week'], liq: ['liq'], vol: ['vol'], regime: ['vol'], bias: ['vol'], trades: ['trades'],
+      review: ['review'], health: ['health'], dec: ['roll'], site: ['site'], lite: ['pc', 'nt', 'ticks'], bars: ['bars'] };
+    var fire = function (keys, delay) {
+      var ids = []; keys.forEach(function (k) { (KEY2PORT[k] || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+      if (!ids.length || low()) return;
+      var byId = {}; evaluate(state.raw, state.now()).forEach(function (p) { byId[p.id] = p; });
+      setTimeout(function () {
+        ids.forEach(function (id, i) { setTimeout(function () {
+          var p = byId[id], bad = !p || p.state === 'stale' || p.state === 'down' || p.state === 'paused';
+          if (state.view && state.view.fire && state.bayEl && state.bayEl.classList.contains('is-3d')) state.view.fire(id, bad); else svgFire(state.bayEl, id, bad);
+        }, i * 90); });
+      }, delay || 0);
+    };
+    // v8: the Updates spot (system lane, NQX.updates.push) gets ONE plain item per stale / down port (paused = info); we never draw our own banner
+    var pushed = {};
+    var pushUpdates = function (list) {
+      var U = NQX.updates; if (!U || typeof U.push !== 'function' || state.demo) return;
+      list.forEach(function (p) {
+        var k = 'ports:' + p.id, bad = p.state === 'stale' || p.state === 'down', info = p.state === 'paused';
+        if (!bad && !info) { if (pushed[k]) { delete pushed[k]; if (typeof U.clear === 'function') { try { U.clear(k); } catch (e) { /* older API */ } } } return; }
+        var txt = p.name + (p.state === 'down' ? ' is down: ' + (p.value || 'it did not load.') : p.state === 'paused' ? ' paused since ' + (p.date || '—') + ' (on purpose)' : ' stale since ' + (p.date || '—'));
+        if (pushed[k] === txt) return;
+        pushed[k] = txt;
+        var t = p.age != null ? Math.round(state.now() / 1000 - p.age) : Math.round(state.now() / 1000);
+        try { U.push({ t: t, lvl: bad ? 'bad' : 'info', k: k, src: 'ports', txt: txt.length > 120 ? txt.slice(0, 119) + '…' : txt }); } catch (e) { /* the spot is not ready */ }
+      });
+    };
+    W.addEventListener('nqx-updates-ready', function () { pushed = {}; if (state.raw) pushUpdates(evaluate(state.raw, state.now())); });
     if (ctx.demo) { state.demo = true; state.raw = demoRaw(state.now()); draw(); return api(); }   // DEMO: no fetch at all
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
     skeleton(root);
     loadShared(ctx).then(function (raw0) {
       var raw = {}; Object.keys(raw0).forEach(function (k) { raw[k] = raw0[k]; });
       state.raw = raw; frame(function () { draw(); });   // its own frame, not inside the fetch callback (motion round 6)
+      fire(Object.keys(raw).filter(function (k) { return raw[k] != null; }), 1600);
       var go = function () {
         streamsShared(ctx).then(function (s) {
           if (s.bars) state.raw.bars = s.bars; else if (state.raw.bars === undefined) state.raw.bars = null;
-          state.raw.arrivals = s.arrivals || {}; draw();
+          state.raw.arrivals = s.arrivals || {}; draw(); if (s.bars) fire(['bars'], 400);
         });
       };
       if (ctx.noStreams) { if (state.raw.bars === undefined) state.raw.bars = null; draw(); return; }
@@ -422,10 +485,18 @@
     });
     // a newer PC post (NQ_FEED) refreshes the PC + NT ports in place
     var F = ctx.feed && ctx.feed.pc || W.NQ_FEED;
-    if (F && typeof F.on === 'function') { try { F.on(function (l) { if (l && state.raw) { state.raw.lite = l; draw(); } }); } catch (e) { /* no events */ } }
+    if (F && typeof F.on === 'function') { try { F.on(function (l) { if (l && state.raw) { var nw = !state.raw.lite || l.t !== state.raw.lite.t; state.raw.lite = l; draw(); if (nw) fire(['lite'], 200); } }); } catch (e) { /* no events */ } }
+    // v8: re-read the files every 5 min while the section is on screen (the 60 s shared cache keeps it to one fetch per file); each answer = a packet
+    var refetch = setInterval(function () {
+      if (D.hidden || !state.raw || ctx.raw || ctx.demo || !root.isConnected) return;
+      loadShared(ctx).then(function (raw0) {
+        var got = []; Object.keys(raw0).forEach(function (k) { if (k === 'lite' && state.raw.lite) return; if (raw0[k] != null) { state.raw[k] = raw0[k]; got.push(k); } });
+        draw(); fire(got, 300);
+      });
+    }, 300000);
     var timer = setInterval(function () { if (!D.hidden && state.raw) draw(); }, 60000);
     W.addEventListener('nqx:motion', function () { if (state.raw && root.isConnected) draw(true); });
-    function api() { return { refresh: function () { draw(true); }, stop: function () { clearInterval(timer); if (state.view && state.view.dispose) state.view.dispose(); }, ports: function () { return evaluate(state.raw, state.now()); } }; }
+    function api() { return { refresh: function () { draw(true); }, stop: function () { clearInterval(timer); clearInterval(refetch); if (state.view && state.view.dispose) state.view.dispose(); }, ports: function () { return evaluate(state.raw, state.now()); }, fire: function (keys) { fire(keys, 0); } }; }
     return api();
   }
 

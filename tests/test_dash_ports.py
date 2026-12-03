@@ -135,6 +135,26 @@ const out = {};
     await p.waitForTimeout(1500);
     out.cls = await p.evaluate(() => window.__cls);
   }
+  // v8: the Updates spot gets one plain item per stale / down port; a fetch sends a packet down its fiber
+  {
+    const { p, errs } = await page(390, 844);
+    await p.goto(base + 'nq/lab-ports.html?nopc=1&nogl=1&now=' + now, { waitUntil: 'load' });
+    await p.waitForSelector('.xp-port');
+    out.v8 = await p.evaluate(async (now) => {
+      const items = []; window.NQX.updates = { push: (x) => items.push(x) };
+      const host = document.createElement('div'); document.body.appendChild(host);
+      const t = now / 1000;
+      const api = window.NQX.ports.mount(host, { now, raw: { lite: null, brief: { day: '2026-12-01', built_at: '2026-12-01T11:00:00Z' }, trades: { upto: { live_lit: '2026-11-18' } },
+        health: { built_t: t - 600, status: 'green', say: 'clean' }, home: null } });
+      await new Promise((r) => setTimeout(r, 1200));
+      api.fire(['brief', 'health']);
+      await new Promise((r) => setTimeout(r, 250));
+      const packets = host.querySelectorAll('.xp-packet').length, bad = host.querySelectorAll('.xp-packet.is-bad').length;
+      host.remove(); delete window.NQX.updates;
+      return { items, packets, bad };
+    }, +now);
+    out.v8_errs = errs;
+  }
   // b: the stream ports + privacy, through the core and a mounted raw set
   {
     const { p, errs } = await page(390, 844);
@@ -286,6 +306,12 @@ def main():
           and fb["stale"]["mode"] == "flicker" and fb["down"]["mode"] == "dark" and fb["paused"]["mode"] == "breath", fb)
     check("shared readers: chart post from NQ_EARLY (LIVE, 3 bars), no own ntfy fetch", o["shared"]["bars"] == "live" and "3 bars" in o["shared"]["value"] and not o["shared_hits"], (o["shared"], o["shared_hits"]))
     check("CLS < 0.05 incl. a full redraw", o["cls"] < 0.05, o["cls"])
+    v8 = o["v8"]; ks = {x["k"]: x for x in v8["items"]}
+    check("v8 Updates: one item per stale / down port (+ paused as info), stable keys", "ports:brief" in ks and "ports:home" in ks and "ports:pc" in ks
+          and ks["ports:brief"]["lvl"] == "bad" and ks["ports:trades"]["lvl"] == "info" and all(x.get("src") == "ports" and len(x["txt"]) <= 120 for x in v8["items"]) and "ports:health" not in ks and len(ks) == len(v8["items"]), v8["items"])
+    check("v8 Updates: plain words with the date, never ids / BLITZ", all(re.search(r"\d{6,}|blitz|acct", x["txt"], re.I) is None for x in v8["items"]) and "Dec 1" in ks["ports:brief"]["txt"], v8["items"])
+    check("v8 fetch -> a packet down each fiber (red when the data is stale)", v8["packets"] == 2 and v8["bad"] == 1, v8)
+    check("v8 no console error", not o["v8_errs"], o["v8_errs"])
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)

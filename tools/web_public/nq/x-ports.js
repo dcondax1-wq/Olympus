@@ -427,7 +427,8 @@
     return {
       refresh: function () { if (inner) inner.refresh(); },
       stop: function () { stopped = true; if (inner) inner.stop(); },
-      ports: function () { return inner ? inner.ports() : null; }
+      ports: function () { return inner ? inner.ports() : null; },
+      fire: function (keys) { if (inner && inner.fire) inner.fire(keys); }
     };
   }
 
