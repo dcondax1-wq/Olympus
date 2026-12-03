@@ -1,27 +1,33 @@
 /* DASH v6 BRAIN lane (dash-brain 2026-12-03): x-brain.js. OLYMPUS NIGHT: black depths, glass cards, violet rim #9d59ee, gold #f1c14b,
    mint #77db89, a clean red. Tokens from x-design v6 when it is on the page (--x-*), else the fallbacks here. No fixed sizes under 12 px. */
 .xb-root {
-  --xb-bg: var(--x-bg, #000); --xb-card: var(--x-card, rgba(22, 19, 30, .72)); --xb-line: var(--x-line, #3e255e); --xb-line2: var(--x-line-2, #4d2e76);
-  --xb-v: var(--x-violet, #9d59ee); --xb-g: var(--x-gold, #f1c14b); --xb-good: var(--x-good, #77db89); --xb-bad: var(--x-bad, #ff5d6c);
-  --xb-tx: var(--x-text, #f2eefb); --xb-mut: var(--x-muted, #a99cc0); --xb-r: var(--x-radius, 22px);
-  --xb-ease: cubic-bezier(.2, .8, .2, 1);
+  --xb-bg: var(--x-bg0, #000); --xb-card: var(--x-glass, rgba(22, 19, 30, .72)); --xb-line: var(--x-line, #3e255e); --xb-line2: var(--x-line-2, #4d2e76);
+  --xb-v: var(--x-violet, #9d59ee); --xb-g: var(--x-gold, #f1c14b); --xb-good: var(--x-up, #77db89); --xb-bad: var(--x-dn, #ff6b81); --xb-badl: var(--x-dn-line, #ff4d6a);
+  --xb-tx: var(--x-text, #f2eefb); --xb-mut: var(--x-muted, #a99cc0); --xb-r: var(--x-r-lg, 22px);
+  --xb-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1)); --xb-med: var(--x-med, 280ms); --xb-num: var(--x-display, ui-rounded, system-ui, sans-serif);
   display: block; color: var(--xb-tx); font: 500 15px/1.45 var(--x-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
 }
 .xb-root * { box-sizing: border-box; }
 .xb-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.xb-card {
+.xb-root > .xb-card, .xb-root > .x-card { margin-top: 12px; }
+.xb-sechead { display: flex; align-items: center; gap: 10px; color: var(--xb-g); margin: 0 2px 4px; }
+.xb-sechead h2 { margin: 0; font: 700 22px/1.1 var(--xb-num); color: var(--xb-tx); }
+.xb-sechead p { margin: 2px 0 0; font-size: 13px; color: var(--xb-mut); }
+/* our own glass when x-design is not on the page (with it, x-card does the glass, rim light and tilt) */
+.xb-own {
   position: relative; border-radius: var(--xb-r); padding: 14px 14px 16px; overflow: hidden;
   background: linear-gradient(160deg, rgba(157, 89, 238, .10), rgba(0, 0, 0, 0) 38%), var(--xb-card);
   border: 1px solid var(--xb-line); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 0 0 1px rgba(157, 89, 238, .08), 0 18px 50px -18px rgba(157, 89, 238, .45);
   -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
 }
-.xb-demo { margin: -2px 0 10px; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #000; background: var(--xb-g); text-transform: uppercase; }
+.xb-demo { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #000; background: var(--xb-g); text-transform: uppercase; }
 .xb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
 .xb-ht { display: flex; align-items: center; gap: 8px; color: var(--xb-g); }
 .xb-ht h3 { margin: 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--xb-tx); font-weight: 700; }
 .xb-age { font: 600 12px/1 ui-monospace, "SF Mono", Menlo, monospace; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--xb-line2); color: var(--xb-mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xb-age-ok { color: var(--xb-good); border-color: rgba(119, 219, 137, .35); }
 .xb-age-warn { color: var(--xb-g); border-color: rgba(241, 193, 75, .4); }
+.xb-age-demo { color: #000; background: var(--xb-g); border-color: var(--xb-g); }
 .xb-age-bad { color: var(--xb-bad); border-color: rgba(255, 93, 108, .45); }
 .xb-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--xb-good); margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 8px var(--xb-good); }
 
@@ -50,7 +56,7 @@
 .xb-lobe:active { transform: scale(.97); }
 .xb-gl { position: absolute; inset: 0; pointer-events: none; }
 .xb-poster { position: relative; z-index: 1; }
-.xb-3d .xb-shell { fill-opacity: 0; stroke-opacity: 0; }
+.xb-3d .xb-shell { fill-opacity: 0 !important; stroke-opacity: 0 !important; animation: none !important; }
 .xb-3d .xb-gyri, .xb-3d .xb-floor, .xb-3d .xb-fissure, .xb-3d .xb-net, .xb-3d .xb-n, .xb-3d .xb-ln { opacity: 0 !important; }
 .xb-tags { position: absolute; left: 6px; right: 6px; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .xb-tag { min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 6px 12px; border-radius: 14px;
@@ -98,23 +104,22 @@
 .xb-tile { position: relative; padding: 12px; border-radius: 16px; background: rgba(0, 0, 0, .45); border: 1px solid var(--xb-line); min-height: 118px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
 .xb-tile.xb-open { border-color: rgba(119, 219, 137, .45); box-shadow: 0 0 24px -8px rgba(119, 219, 137, .5) inset; }
 .xb-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--xb-mut); font-weight: 700; }
-.xb-big { font: 700 26px/1.05 var(--x-num, ui-rounded, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: var(--xb-tx); letter-spacing: -.01em; }
+.xb-big { font: 700 26px/1.05 var(--xb-num); font-variant-numeric: tabular-nums; color: var(--xb-tx); letter-spacing: -.01em; }
 .xb-sub { font-size: 12px; color: var(--xb-mut); }
 .xb-tile.xb-done { border-color: var(--xb-line); box-shadow: none; } .xb-tile.xb-done .xb-big { color: var(--xb-mut); }
 .xb-vix .xb-age { align-self: flex-start; margin-top: 2px; }
 .xb-bar { margin-top: auto; height: 6px; border-radius: 3px; background: rgba(157, 89, 238, .18); overflow: hidden; }
 .xb-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--xb-v), var(--xb-g)); transform-origin: left; transition: transform .6s var(--xb-ease); }
 .xb-dial { width: 100%; max-width: 132px; height: auto; display: block; margin: 2px auto -4px; }
-.xb-dial-bg { fill: none; stroke: rgba(157, 89, 238, .14); stroke-width: 10; stroke-linecap: round; }
-.xb-dial-z { fill: none; stroke-width: 6; stroke-linecap: round; }
-.xb-z-good { stroke: var(--xb-good); } .xb-z-calm { stroke: var(--xb-v); } .xb-z-warn { stroke: var(--xb-g); } .xb-z-bad { stroke: var(--xb-bad); }
+.xb-dial-bg { fill: none; stroke: rgba(157, 89, 238, .28); stroke-width: 8; stroke-linecap: round; }
+.xb-dial-v { fill: none; stroke: var(--xb-g); stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .6)); }
 .xb-needle { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .9)); }
 .xb-hub { fill: var(--xb-g); }
 .xb-vrow { display: flex; align-items: baseline; gap: 8px; }
 .xb-big.xb-good { color: var(--xb-good); } .xb-big.xb-warn { color: var(--xb-g); } .xb-big.xb-bad { color: var(--xb-bad); }
 .xb-levels { margin-top: 10px; display: grid; gap: 6px; }
 .xb-lv { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 9px 12px; border-radius: 12px; background: rgba(0, 0, 0, .4); border: 1px solid var(--xb-line); border-left: 3px solid var(--xb-v); }
-.xb-lv.xb-above { border-left-color: var(--xb-good); } .xb-lv.xb-below { border-left-color: var(--xb-bad); }
+.xb-lv.xb-above { border-left-color: var(--xb-good); } .xb-lv.xb-below { border-left-color: var(--xb-badl); }
 .xb-lvn { font-size: 14px; } .xb-lvp { font: 700 15px/1.2 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; text-align: right; }
 .xb-lvd { grid-column: 1 / -1; font-size: 12px; color: var(--xb-mut); }
 
@@ -160,3 +165,24 @@
 .xb-link { margin-top: 16px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; border-radius: 14px; text-decoration: none;
   color: var(--xb-g); border: 1px solid rgba(241, 193, 75, .45); background: rgba(241, 193, 75, .08); font-weight: 700; }
 @media (min-width: 720px) { .xb-stage { height: 340px; } .xb-sheet { margin: auto; border-radius: 24px; border-bottom: 1px solid var(--xb-line2); } }
+
+/* design v6 cards around our parts */
+.xb-mind .xb-stage { margin-top: 2px; }
+.xb-wgrid.x-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.xb-tile.x-tile { min-height: 132px; }
+.x-tile__k.xb-k { display: flex; align-items: center; gap: 5px; }
+/* the Command tile: Brain pulse (~160x120) */
+.xb-mini-root { display: block; }
+.xb-mini { position: relative; height: 120px; min-width: 140px; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(90% 80% at 50% 40%, rgba(157, 89, 238, .22), rgba(0, 0, 0, 0) 70%); }
+.xb-mini .xb-poster { position: absolute; left: 0; right: 0; top: -6px; height: 104px; width: 100%; pointer-events: none; }
+.xb-mini .xb-nl, .xb-mini .xb-ln, .xb-mini .xb-floor { display: none; }
+.xb-mini-foot { position: absolute; left: 6px; right: 6px; bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.xb-mini-w { font-size: 12px; font-weight: 700; color: var(--xb-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xb-mini-w.xb-violet { color: var(--xb-v); } .xb-mini-w.xb-gold { color: var(--xb-g); }
+.xb-mini .xb-age, .xb-mini .x-age { padding: 3px 6px; }
+.xb-kick { margin: 0 2px 2px; font-size: 13px; color: var(--xb-mut); }
+.xb-now p.xb-muted { font-size: 14px; font-weight: 500; color: var(--xb-mut); }
+.xb-tlink { margin-top: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--xb-g); text-decoration: none; font-size: 13px; font-weight: 700; }
+/* the brains full-bleed in their card */
+.xb-mind .xb-stage { margin-left: calc(-1 * var(--x-4, 14px)); margin-right: calc(-1 * var(--x-4, 14px)); border-radius: 0; }
