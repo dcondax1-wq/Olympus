@@ -10,7 +10,7 @@ lane js <= 80 KB (3D <= 120); 0 console errors.
 
   python -X utf8 -m tests.test_dash_v6_budget                 the working tree as it is
   python -X utf8 -m tests.test_dash_v6_budget --heads         origin/dash-frame's page + every origin/dash-<lane> head's own files on top
-  ... --q "?glmode=direct"  (default ?glmode=blit = the phone's x-gl path)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
+  ... --q "?glmode=blit"  (default: x-gl picks its mode itself, as on a phone)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
 """
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ SCROLL = r"""async () => {
 }"""
 
 
-def run(over: str, throttle: bool, net: str, q: str = "?glmode=blit") -> dict:
+def run(over: str, throttle: bool, net: str, q: str = "") -> dict:
     from playwright.sync_api import sync_playwright
     home = json.loads(open(os.path.join(over or WEB, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json"))
                            else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
@@ -361,7 +361,7 @@ def main() -> int:
     try:
         heads = overlay_heads(tmp) if tmp else None
         try:
-            q = a[a.index("--q") + 1] if "--q" in a else "?glmode=blit"   # the phone's x-gl path (headless CPU GL would pick 'direct')
+            q = a[a.index("--q") + 1] if "--q" in a else ""   # x-gl picks its own mode, as on the phone (--q "?glmode=blit" forces copies)
             R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g", q)
             R["query"] = q
         except ImportError as e:
