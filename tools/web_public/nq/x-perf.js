@@ -412,13 +412,14 @@
     var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
     el.classList.add('xp'); el.classList.add('x-root');
     while (el.firstChild) el.removeChild(el.firstChild);
-    ['head', 'rib', 'stats', 'bots', 'months', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
+    ['head', 'rib', 'stats', 'cal', 'bots', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
     el.setAttribute('aria-busy', 'true');
     var started = false;
     function start() {
       if (started) return; started = true;
-      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; el.removeAttribute('aria-busy'); draw(); })
-        .catch(function () { S.data = {}; el.removeAttribute('aria-busy'); draw(); });
+      // nothing heavy inside the fetch callback: the maths and the build run in later slices
+      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; later(function () { el.removeAttribute('aria-busy'); draw(); }); })
+        .catch(function () { S.data = {}; later(function () { el.removeAttribute('aria-busy'); draw(); }); });
     }
     if ('IntersectionObserver' in root && !ctx.eager) {
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
@@ -431,17 +432,21 @@
 
     /* ======================= v6: the PERF deck ======================= */
     // design's kit (x-design v6) when the page has it; the room's own markup otherwise
+    function V7() { var D = KIT(); return !!(D && D.holo && D.decode && D.scan); }    // design v7: holo panels, decode, micro-labels
+    function srcMicro(R) { var n = R.sources.filter(function (x) { return x.n; }).length; return 'SRC ' + n + ' FEED' + (n === 1 ? '' : 'S') + ' · ' + R.list.length + ' TR'; }
     function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
     // closed trades are a daily ledger: design's trading-day chip ("today" / "Nov 27", red "STALE Nov 27" past 1 trading day)
     var AGE = { tradingDay: true, lag: 1 };
     function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { tradingDay: true, lag: 1, demo: S.demo }).el; return ageChip(R, S.demo); }
-    function box(R, title, icon, cls, body) {
-      var D = KIT();
-      if (D) { var k = D.card({ title: title, icon: icon, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); return k.el; }
+    function box(R, title, icon, cls, body, o) {
+      var D = KIT(); o = o || {};
+      if (D) { var k = D.card({ title: title, icon: icon, micro: V7() ? o.micro : null, z: o.z || 2, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); if (V7() && D.parallax && o.par) D.parallax(k.el, o.par); return k.el; }
       var c = h('section', 'xp-glass ' + cls), hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', title)); hd.appendChild(ageChip(R, S.demo)); c.appendChild(hd);
       [].concat(body).forEach(function (n) { if (n) c.appendChild(n); });
       return c;
     }
+    function later(fn) { if (root.requestIdleCallback) root.requestIdleCallback(fn, { timeout: 250 }); else setTimeout(fn, 16); }
+    function nextFrame(fn) { if (root.requestAnimationFrame) root.requestAnimationFrame(fn); else setTimeout(fn, 16); }
     function draw() {
       var R = core.room(S.data || {}, { acct: S.acct });
       R.payouts = core.payouts(S.data || {}, R);
@@ -450,23 +455,29 @@
       S.gl = null;
       // one card per frame (no long task); each lands in a placeholder of its final height (no layout shift)
       var gen = S.gen = (S.gen || 0) + 1, first = !S.drawn; S.drawn = true;
-      var parts = [['head', head]].concat(R.all.length ? [['rib', ribbonCard], ['stats', tiles], ['bots', ringsCard], ['months', monthsCard]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
+      var parts = [['head', head]].concat(R.all.length ? [['rib', ribbonCard], ['stats', gauges], ['cal', lightCal], ['bots', ringsCard]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
       var old = el.querySelectorAll('[data-xp]'), byName = {};
       for (var o = 0; o < old.length; o++) byName[old[o].getAttribute('data-xp')] = old[o];
       while (el.firstChild) el.removeChild(el.firstChild);
       var phs = parts.map(function (p) { var ph = byName[p[0]] || placeholder(p[0]); el.appendChild(ph); return ph; });
-      var i = 0;
+      // cards are built one per frame into a hidden stage, then all swap in at once (the page never moves twice)
+      var i = 0, built = [], box0 = null;
+      if (first) { box0 = h('div', 'xp-stagebox'); box0.setAttribute('aria-hidden', 'true'); el.appendChild(box0); }
+      function swap() {
+        for (var j = 0; j < built.length; j++) { if (phs[j].parentNode === el) el.replaceChild(built[j], phs[j]); else el.appendChild(built[j]); }
+        if (box0 && box0.parentNode) box0.parentNode.removeChild(box0);
+      }
       function step() {
-        if (gen !== S.gen) return;
-        var t0 = Date.now();
+        if (gen !== S.gen) { if (box0 && box0.parentNode) box0.parentNode.removeChild(box0); return; }
         while (i < parts.length) {
-          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]);
-          if (phs[i].parentNode === el) el.replaceChild(node, phs[i]); i++;
-          if (first && Date.now() - t0 > 6) break;
+          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]); built.push(node);
+          if (box0) box0.appendChild(node); i++;
+          if (first) break;                              // first open: exactly one card per frame
         }
         if (i < parts.length) { if (root.requestAnimationFrame) requestAnimationFrame(step); else setTimeout(step, 16); }
+        else swap();
       }
-      step();
+      if (first) nextFrame(step); else step();          // first open: the maths had this slice; the cards start next frame
     }
     function emptyCard() {
       var c = h('section', 'xp-glass xp-empty');
@@ -509,7 +520,7 @@
     function ribbonCard(R) {
       var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
       if (D && D.hero) {
-        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, sub: scope });
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, live: true, micro: srcMicro(R), sub: scope });
         c = hr.el; c.classList.add('xp-rib', 'xp-kit');
       } else {
         c = h('section', 'xp-glass xp-rib');
@@ -518,6 +529,7 @@
         top.appendChild(h('div', 'xp-big-l', scope));
         c.appendChild(top);
       }
+      hud(c, pts0(R) + ' TRADING DAYS');
       var stage = h('div', 'xp-stage'); stage.setAttribute('role', 'img');
       stage.setAttribute('aria-label', 'Equity ' + money(s.net, true) + ', worst drawdown ' + money(s.maxDD) + (R.payouts.length ? ', ' + R.payouts.length + ' payouts' : ''));
       c.appendChild(stage);
@@ -539,11 +551,18 @@
       }
       function at(ev) {
         var r = stage.getBoundingClientRect(); if (!r.width) return; var fx = (ev.clientX - r.left) / r.width;
-        if (S.gl && S.gl.pick && !poster) { show(S.gl.pick(fx)); return; }
+        if (S.gl && S.gl.pick && !poster) { var pi = S.gl.pick(fx); if (pi != null) { show(pi); return; } }
         show(Math.round((fx - 0.06) / 0.88 * (n - 1)));
       }
-      stage.addEventListener('pointerdown', at);
-      stage.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' || ev.buttons) at(ev); });
+      // 3D: drag = rotate the ribbon, a tap = that day; 2D poster: drag scrubs
+      var drag = null;
+      stage.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, moved: false }; if (!(S.gl && S.gl.rot) || poster) at(ev); });
+      stage.addEventListener('pointermove', function (ev) {
+        if (S.gl && S.gl.rot && !poster) { if (drag && (ev.buttons || ev.pointerType !== 'mouse')) { var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; S.gl.rot(dx, dy); drag.x = ev.clientX; drag.y = ev.clientY; } } return; }
+        if (ev.pointerType === 'mouse' || ev.buttons) at(ev);
+      });
+      stage.addEventListener('pointerup', function (ev) { if (S.gl && S.gl.rot && !poster && drag && !drag.moved) at(ev); drag = null; });
+      stage.addEventListener('pointercancel', function () { drag = null; });
       stage.tabIndex = 0;
       stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
       var G = root.NQX && root.NQX.gl;
@@ -552,12 +571,24 @@
       function drawPoster() { if (!poster) { poster = posterRibbon(stage, pts, R.payouts); if (S.scrub != null) poster.mark(S.scrub); } return dropPoster; }
       drawPoster();
       var M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
-      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { S.gl = null; } }
+      if (G && typeof G.view === 'function' && !low) {
+        // the 3D view starts in an idle slice after its card is on screen (the poster shows meanwhile)
+        var gen0 = S.gen, api = { mark: function (i) { api.idx = i; if (api.real) api.real.mark(i); }, dispose: function () { api.dead = true; if (api.real) api.real.dispose(); },
+          pick: function (fx) { return api.real && api.real.pick ? api.real.pick(fx) : null; }, rot: function (dx, dy) { if (api.real && api.real.rot) api.real.rot(dx, dy); } };
+        S.gl = api;
+        later(function go() {
+          if (api.dead || gen0 !== S.gen || !stage.isConnected) return;
+          if (stage.closest('.xp-stagebox')) { later(go); return; }   // still in the hidden build stage
+          try { api.real = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { api.real = null; }
+          if (api.real && api.idx != null) api.real.mark(api.idx);
+        });
+      }
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
     }
 
     // 2D poster: the same ribbon drawn flat with depth (back face + glow); also the no-WebGL / reduced-motion view
+    function pts0(R) { return R.equity.length; }
     function posterRibbon(stage, pts, pays) {
       var W = 360, H = 170, n = pts.length, P = { l: 22, r: 22, t: 16, b: 26 }, D = 14;
       var vals = [0].concat(pts.map(function (p) { return p.cum; })), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
@@ -614,16 +645,16 @@
         pts.forEach(function (p, i) {
           var k = p.dd < 0 ? Math.min(1, 0.15 + 0.75 * p.dd / ddMin) : 0, cc = gold.clone().lerp(red, k);
           pos.push(X(i), Y(p.cum), -Z / 2, X(i), Y(p.cum), Z / 2, X(i), floor, Z / 2);
-          col.push(cc.r * 0.55, cc.g * 0.55, cc.b * 0.55, cc.r, cc.g, cc.b, vio.r * 0.18, vio.g * 0.18, vio.b * 0.22);
+          col.push(cc.r * 0.3, cc.g * 0.3, cc.b * 0.3, cc.r * 0.62, cc.g * 0.62, cc.b * 0.62, vio.r * 0.14, vio.g * 0.14, vio.b * 0.2);   // the face stays under the bloom threshold: only the edge glows
           if (i) { var a = (i - 1) * 3, b = i * 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2); }
         });
         var geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false });
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
         var grp = new T.Group(); grp.add(new T.Mesh(geo, mat));
         var mats = [mat], geos = [geo];
         if (c.h && c.h.ribbon) {
-          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.09, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
+          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.11, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
           var dips = []; pts.forEach(function (p, i) { if (i && p.dd < 0) dips.push(i); });
           dips.forEach(function (i) { var d = c.h.ribbon([[X(i - 1), Y(pts[i - 1].cum), Z / 2 + 0.02], [X(i), Y(pts[i].cum), Z / 2 + 0.02]], { width: 0.16, color: 'red', opacity: 0.9 }); grp.add(d); });
         }
@@ -636,9 +667,14 @@
         });
         var cg = new T.SphereGeometry(0.075, 16, 12), cm = new T.MeshBasicMaterial({ color: 0xffffff }), cur = new T.Mesh(cg, cm); grp.add(cur); geos.push(cg); mats.push(cm);
         var halo = c.h && c.h.glowSprite ? c.h.glowSprite('gold', 0.45) : null; if (halo) grp.add(halo);
-        grp.rotation.x = 0.16; c.scene.add(grp);
+        if (c.h && c.h.holoMesh) {                     // gl v7: a holographic floor plate under the ribbon (no grid)
+          try { var pg2 = new T.PlaneGeometry(W + 0.8, Z + 1.6), plate = c.h.holoMesh(pg2, { color: 'violet', opacity: 0.35, lines: true }); plate.rotation.x = -Math.PI / 2; plate.position.set(0, floor - 0.02, 0); grp.add(plate); geos.push(pg2); } catch (e) { /* plate is decor */ }
+        }
+        c.scene.add(grp);
         c.camera.position.set(0, 0.55, 6.4); c.camera.lookAt(0, -0.1, 0);
         api.inv = c.invalidate;
+        var spin = { y: -0.16, x: 0.16, vy: 0, vx: 0, user: 0 };
+        api.rot = function (dx, dy) { spin.vy += dx * 0.004; spin.vx += dy * 0.003; spin.user = Date.now(); c.invalidate(1200); };
         api.pick = function (fx) {            // a tap at fx (0..1 across the view) -> the nearest day on screen
           grp.updateMatrixWorld(); var best = 0, bd = 9;
           for (var i = 0; i < n; i++) { var q = new T.Vector3(X(i), Y(pts[i].cum), Z / 2).applyMatrix4(grp.matrixWorld).project(c.camera), d = Math.abs((q.x + 1) / 2 - fx); if (d < bd) { bd = d; best = i; } }
@@ -647,13 +683,16 @@
         return {
           update: function (dt, t) {
             if (dropPoster) { var dp = dropPoster; dropPoster = null; setTimeout(dp, 60); }   // the first 3D frame is on screen: the poster goes
-            var s = (t || 0) / 1000; grp.rotation.y = -0.16 + Math.sin(s * 0.3) * 0.04;
+            var s = (t || 0) / 1000, k = Math.min(1, (dt || 16) / 16.7);
+            spin.y += spin.vy * k; spin.x = Math.max(-0.5, Math.min(0.9, spin.x + spin.vx * k)); spin.vy *= Math.pow(0.88, k); spin.vx *= Math.pow(0.88, k);
+            if (Date.now() - spin.user > 4000) { spin.y += (-0.16 - spin.y) * 0.02 * k; spin.x += (0.16 - spin.x) * 0.02 * k; }   // drifts home after a rotate
+            grp.rotation.y = spin.y + Math.sin(s * 0.3) * 0.04; grp.rotation.x = spin.x;
             var i = api.idx; if (pts[i]) { cur.position.set(X(i), Y(pts[i].cum), Z / 2 + 0.03); if (halo) halo.position.copy(cur.position); }
           },
           resize: function () {},
           dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
         };
-      }, { poster: function () { return drawPoster(); } });
+      }, { poster: function () { return drawPoster(); }, fx: { bloom: 0.85, threshold: 0.7, chroma: 0, grain: 0, vignette: 0 }, host: stage.closest('.x-card, .xp-glass') || stage });
       if (!v) return null;
       api.dispose = function () { if (v.remove) v.remove(); };
       stage.classList.add('xp-3d');
@@ -725,7 +764,7 @@
       var un = R.list.filter(function (t) { return t.bot === '?'; });
       if (un.length) { var u = h('p', 'xp-un', un.length + ' untagged (combo fills) · ' + money(un.reduce(function (a, t) { return a + t.usd; }, 0), true)); c.appendChild(u); }
       if (!KIT()) tilt(c);
-      return box(R, 'Bots', 'layers', 'xp-botcard', c);
+      return hud(box(R, 'Bots', 'layers', 'xp-botcard', c, { micro: 'BOT TAGS · ' + R.list.filter(function (t) { return t.bot !== '?'; }).length + ' OF ' + R.list.length, z: 1 }), 'BOT TAGS');
     }
 
     /* ----- monthly bars ----- */
@@ -743,6 +782,110 @@
         var l = sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'xp-ax' }); l.textContent = m.label.slice(0, 3); svg.appendChild(l);
       });
       return box(R, 'By month', 'calendar', 'xp-months', svg);
+    }
+
+    /* ======================= v7 "OLYMPUS 3000" ======================= */
+    // HUD frame: corner brackets + a light that traces the edge + a mono micro-label (decor only; every number inside is data)
+    function hud(node, micro) {
+      if (V7()) return node;                       // design's card() is already a holo panel (edge light, brackets, scan)
+      node.classList.add('xp-holo');
+      var b = h('span', 'xp-brk'); b.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 4; i++) b.appendChild(h('i', 'c' + i)); node.appendChild(b);
+      var sw = h('span', 'xp-sweep'); sw.setAttribute('aria-hidden', 'true'); node.appendChild(sw);
+      if (micro) { var m = h('span', 'xp-micro', micro); m.setAttribute('aria-hidden', 'true'); node.appendChild(m); }
+      return node;
+    }
+    // numbers materialize: a 300 ms scramble of the digits, then the real value (instant with reduced motion)
+    var GLYPH = '0123456789';
+    function decode(node, text) {
+      text = String(text); node.setAttribute('data-v', text);
+      var D = root.NQX && root.NQX.design;
+      if (D && D.decode) { D.decode(node, text); return node; }
+      node.textContent = text;
+      if (reduced() || el.classList.contains('xp-still') || !root.requestAnimationFrame) return node;
+      var t0 = 0, dur = 300;
+      function frame(t) {
+        if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur), out = '';
+        for (var i = 0; i < text.length; i++) { var ch = text[i]; out += /\d/.test(ch) && i / text.length >= k ? GLYPH[(Math.random() * 10) | 0] : ch; }
+        node.textContent = k >= 1 ? text : out;
+        if (k < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      void D;
+      return node;
+    }
+    // a holo gauge: an arc that fills to a REAL ratio with its scale named under it
+    function gauge(o) {
+      var g = h('div', 'xp-gauge ' + (o.tone || 'flat')), S2 = 96, r = 38, C = Math.PI * 2 * r * 0.75;
+      var svg = sv('svg', { viewBox: '0 0 96 96', 'class': 'xp-gsvg', 'aria-hidden': 'true' });
+      svg.appendChild(sv('circle', { cx: 48, cy: 48, r: r, 'class': 'xp-gtrack', 'stroke-dasharray': C.toFixed(1) + ' 999', transform: 'rotate(135 48 48)' }));
+      for (var k = 0; k <= 10; k++) { var a = (135 + k * 27) * Math.PI / 180; svg.appendChild(sv('line', { x1: 48 + Math.cos(a) * 44, y1: 48 + Math.sin(a) * 44, x2: 48 + Math.cos(a) * (k % 5 ? 41.5 : 40), y2: 48 + Math.sin(a) * (k % 5 ? 41.5 : 40), 'class': 'xp-gtick' })); }
+      var f = o.fill == null ? 0 : Math.max(0, Math.min(1, o.fill));
+      var arc = sv('circle', { cx: 48, cy: 48, r: r, 'class': 'xp-garc', 'stroke-dasharray': '0 999', transform: 'rotate(135 48 48)' }); svg.appendChild(arc);
+      var go = function () { arc.setAttribute('stroke-dasharray', (C * f).toFixed(1) + ' 999'); };
+      if (reduced() || !root.requestAnimationFrame) go(); else requestAnimationFrame(function () { requestAnimationFrame(go); });
+      g.appendChild(svg);
+      var mid = h('div', 'xp-gmid'); var v = h('b', 'xp-gv'); decode(v, o.v == null ? '—' : o.v); mid.appendChild(v); g.appendChild(mid);
+      g.appendChild(h('span', 'xp-gk', o.k));
+      g.appendChild(h('span', 'xp-gs', o.scale));
+      g.setAttribute('role', 'img'); g.setAttribute('aria-label', o.k + ' ' + (o.v == null ? 'no data' : o.v) + ', ' + o.scale);
+      return g;
+    }
+    function gauges(R) {
+      var s = R.stats, part = R.gaps && R.gaps.length, e = S.data && S.data.edge, bt = null;
+      if (isObj(e) && isObj(e.bots)) { var a = isObj(e.bots.lit) && okN(e.bots.lit.usd_month) ? e.bots.lit.usd_month : 0, b = isObj(e.bots.atlas) && okN(e.bots.atlas.usd_month) ? e.bots.atlas.usd_month : 0; bt = a + b || null; }
+      var peak = Math.max.apply(null, [0].concat(R.equity.map(function (p) { return p.cum; })));
+      var G = [
+        { k: 'PF', v: s.pf == null ? (s.wins ? 'no loss' : null) : s.pf.toFixed(2), fill: s.pf == null ? (s.wins ? 1 : 0) : s.pf / 4, scale: 'scale 0–4' + (part ? ' · partial' : ''), tone: s.pf >= 1 ? 'gold' : 'dn' },
+        { k: 'Win', v: s.winPct + '%', fill: s.winPct / 100, scale: s.wins + ' of ' + s.n, tone: 'gold' },
+        { k: 'Avg $', v: money(Math.round(s.exp), true), fill: s.avgR == null ? 0 : s.avgR / 3, scale: fmtR(s.avgR) + ' of 3R', tone: tone(s.exp) },
+        { k: 'Max DD', v: money(Math.round(s.maxDD)), fill: peak > 0 ? Math.abs(s.maxDD) / peak : 1, scale: peak > 0 ? Math.round(Math.abs(s.maxDD) / peak * 100) + '% of peak' : 'no peak yet', tone: 'dn' },
+        { k: '$ / month', v: money(s.perMonth, true), fill: bt ? s.perMonth / bt : 0, scale: bt ? 'vs ' + money(bt) + ' backtest' + (part ? ' · partial' : '') : 'no backtest pace', tone: tone(s.perMonth) }
+      ];
+      var row = h('div', 'xp-grow'); G.forEach(function (o) { row.appendChild(gauge(o)); });
+      var early = s.n < MIN_N ? h('p', 'xp-early', s.n + ' trades · small sample') : null;
+      if (KIT()) return box(R, 'Stats', 'target', 'xp-gauges', [row, early], { micro: srcMicro(R), z: 2, par: 0.03 });
+      var c = h('section', 'xp-glass xp-gauges'); hud(c, srcMicro(R));
+      var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Stats')); hd.appendChild(ageEl(R)); c.appendChild(hd);
+      c.appendChild(row); if (early) c.appendChild(early);
+      return c;
+    }
+    // the day-by-day P&L as light bars: one bar per trading day, height = $, mint up / red down, tap = that day
+    function lightCal(R) {
+      var c = h('section', 'xp-glass xp-lcal'), inner = c;
+      if (!KIT()) { hud(c, R.equity.length + ' TRADING DAYS'); var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Day by day')); hd.appendChild(ageEl(R)); c.appendChild(hd); }
+      else { inner = h('div', 'xp-lin'); }
+      var pts = R.equity, from = pts.length ? pts[0].day : null, to = R.asof.day || (pts.length ? pts[pts.length - 1].day : null), days = [];
+      if (from && to) for (var n = dayNum(from); n <= dayNum(to); n++) { var d = new Date(n * 864e5).toISOString().slice(0, 10), w = dayDow(d); if (w > 0 && w < 6) days.push(d); }
+      var by = {}; pts.forEach(function (p) { by[p.day] = p; });
+      var max = 1; pts.forEach(function (p) { if (Math.abs(p.usd) > max) max = Math.abs(p.usd); });
+      var W = 360, H = 150, mid = 78, bw = Math.max(2, Math.min(14, W / Math.max(days.length, 1) - 2)), step = W / Math.max(days.length, 1);
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-lbars', role: 'img', 'aria-label': pts.length + ' trading days with trades, best ' + (R.stats.best ? money(R.stats.best.usd, true) : '—') + ', worst ' + (R.stats.worst ? money(R.stats.worst.usd, true) : '—') });
+      var defs = sv('defs', {}), fl = sv('filter', { id: 'xpBarGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }); fl.appendChild(sv('feGaussianBlur', { stdDeviation: '2.2' })); defs.appendChild(fl); svg.appendChild(defs);
+      svg.appendChild(sv('line', { x1: 0, x2: W, y1: mid, y2: mid, 'class': 'xp-lzero' }));
+      var lastM = '';
+      days.forEach(function (d, i) {
+        var x = step * i + (step - bw) / 2, p = by[d];
+        if (d.slice(0, 7) !== lastM) { lastM = d.slice(0, 7); var t = sv('text', { x: x, y: H - 4, 'class': 'xp-ax' }); t.textContent = MON[+d.slice(5, 7) - 1]; svg.appendChild(t); svg.appendChild(sv('line', { x1: x - 1, x2: x - 1, y1: 10, y2: H - 16, 'class': 'xp-lmon' })); }
+        if (!p) { svg.appendChild(sv('rect', { x: x, y: mid - 1, width: bw, height: 2, 'class': 'xp-lnone' })); return; }
+        var hh = Math.max(3, Math.abs(p.usd) / max * (mid - 14)), y = p.usd >= 0 ? mid - hh : mid, cls = tone(p.usd);
+        svg.appendChild(sv('rect', { x: x, y: y, width: bw, height: hh, rx: Math.min(3, bw / 2), 'class': 'xp-lglow ' + cls, filter: 'url(#xpBarGlow)' }));
+        var bar = sv('rect', { x: x, y: y, width: bw, height: hh, rx: Math.min(3, bw / 2), 'class': 'xp-lbar ' + cls, 'data-day': d }); svg.appendChild(bar);
+      });
+      inner.appendChild(svg);
+      var read = h('div', 'xp-read'); inner.appendChild(read);
+      function show(d) {
+        var p = by[d]; while (read.firstChild) read.removeChild(read.firstChild);
+        read.appendChild(h('b', null, DOW[dayDow(d)] + ' ' + md(d)));
+        if (!p) { read.appendChild(h('span', 'flat', 'no trade')); return; }
+        read.appendChild(h('span', tone(p.usd), money(Math.round(p.usd), true)));
+        read.appendChild(h('span', 'flat', p.n + ' trade' + (p.n === 1 ? '' : 's')));
+        [].forEach.call(svg.querySelectorAll('.xp-lbar.on'), function (b) { b.classList.remove('on'); });
+        var on = svg.querySelector('.xp-lbar[data-day="' + d + '"]'); if (on) on.classList.add('on');
+      }
+      svg.addEventListener('pointerdown', function (ev) { var r = svg.getBoundingClientRect(); if (!r.width || !days.length) return; var i = Math.max(0, Math.min(days.length - 1, Math.floor((ev.clientX - r.left) / r.width * days.length))); show(days[i]); });
+      if (pts.length) show(pts[pts.length - 1].day);
+      if (KIT()) return box(R, 'Day by day', 'calendar', 'xp-lcal', inner, { micro: R.equity.length + ' TRADING DAYS', z: 1, par: 0.02 });
+      return c;
     }
 
     /* ----- detail behind a tap: calendar, splits, R spread, live vs backtest table ----- */
