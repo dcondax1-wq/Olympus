@@ -206,7 +206,7 @@ export function mountTunnel(host, o) {
           dispose() {},
           still: true,
         };
-      }, { host: stage, still: true, mode: 'blit', poster: () => { S.live = false; stage.classList.add('is-poster'); drawPoster(); return () => { S.live = true; stage.classList.remove('is-poster'); }; } });   // undo = the 3D took over
+      }, { host: stage, still: true, poster: () => { S.live = false; stage.classList.add('is-poster'); drawPoster(); return () => { S.live = true; stage.classList.remove('is-poster'); }; } });   // undo = the 3D took over
       S.live = true;
       // our own watchdog: no 3D frame after 4.5 s -> the drawn tunnel (never a blank or frozen stage)
       setTimeout(() => { if (S.live && S.v && !((S.v.frames > 0 || view.classList.contains('nqgl-drawn')))) { S.live = false; stage.classList.add('is-poster'); drawPoster(); } }, 4500);
