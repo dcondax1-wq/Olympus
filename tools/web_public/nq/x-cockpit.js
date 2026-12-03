@@ -653,7 +653,10 @@ function draw(root, M, demo) {
     // (a trade opens or closes) sets that state's height, and within one state it only grows
     clear(root); root.__shape = shape;
     const cur = parseFloat(root.style.minHeight) || 0, key = stateKey(M);
-    root.style.minHeight = (!root.__painted || root.__held === key ? Math.max(cur, holdOf(M)) : holdOf(M)) + 'px'; root.__held = key;
+    const want = holdOf(M);
+    if (want >= cur || !root.__painted || root.__held === key) root.style.minHeight = Math.max(cur, want) + 'px';   // grow now, never shrink on its own
+    if (want < cur) shrinkLater(root, want); else root.__want = null;   // a smaller card (a guess corrected, or a trade closed): the spare room goes at the next tap
+    root.__held = key;
     const MM = M; requestAnimationFrame(() => requestAnimationFrame(() => learnHeight(root, MM)));
     // the section head (design's sechead): icon + kicker + title + one status chip
     const title = M.state === 'open' ? (M.cards.length > 1 ? `${M.cards.length} trades open` : `${M.cards[0].bot} in a trade`) : M.state === 'flat' ? 'Flat' : 'Waiting for the PC';
@@ -678,6 +681,20 @@ const HOLD = { open: 840, last: 560, bare: 400 };
 try { const m = JSON.parse(localStorage.getItem('nqx.cockpit.h') || 'null'); if (m && typeof m === 'object') for (const k of Object.keys(HOLD)) if (m[k] > 150 && m[k] < 1600) HOLD[k] = Math.ceil(m[k]); } catch (e) { /* private mode */ }
 const stateKey = (M) => (M.state === 'open' ? 'open' : M.last ? 'last' : 'bare');
 const holdOf = (M) => HOLD[stateKey(M)];
+/** an open trade in a post only counts for the reserve when the post is fresh (<= 20 min): a stale cached post must not reserve 840 */
+function openFresh(post) {
+  if (!isObj(post) || !Array.isArray(post.open) || !post.open.length) return false;
+  const bars = B.unpack(post), t = bars.length ? bars[bars.length - 1][0] + B.TF : num(post.t);
+  return t != null && Date.now() / 1000 - t <= 1200;
+}
+/** a smaller reserve waits for the user's next tap / the tab being left (a shift right after input is not a layout shift to the eye or to CLS) */
+function shrinkLater(root, px0) {
+  root.__want = px0;
+  if (root.__wantHooked) return; root.__wantHooked = true;
+  const go = () => { if (root.__want != null) { root.style.minHeight = root.__want + 'px'; root.__want = null; } };
+  addEventListener('pointerdown', go, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) go(); });
+}
 function learnHeight(root, M) {      // after the first real paint: never shrink the reserve, and remember the real height for this state
   const lc = root.lastElementChild; if (!lc) return;
   const hgt = Math.ceil(lc.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 12); if (!(hgt > 150)) return; root.__painted = true;   // the content's own height, not the reserve
@@ -712,12 +729,12 @@ export function mount(el, ctx0) {
   // reserve the final height in one step (motion round 1): an open trade already known to the page = the trade card's ~700 px, else the flat card's 440
   const known = isObj(ctx.feed) && ctx.feed.post ? ctx.feed : fromPage();
   // measured at 390 (v7 HUD, x-design): open trade 742, flat + last trade 460, flat with no closed trade / no report ~305
-  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
+  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : openFresh(kp);
   const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
   const pre = Math.ceil(el.getBoundingClientRect().height || 0);   // frame's slot placeholder (data-h): never start below it, a shrink is a shift too
   skeleton(el, Math.max(pre, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare));   // no post yet: guess the common flat day (a trade earlier today)
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
-    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; sk.style.height = (H - 12) + 'px'; el.style.minHeight = H + 'px'; };
+    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = openFresh(post) ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; if (H < (parseFloat(el.style.minHeight) || 0)) return; sk.style.height = (H - 12) + 'px'; el.style.minHeight = H + 'px'; };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
     const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => (t ? B.parse(t) : null)).catch(() => null) : new Promise(() => {});   // the same promise the chart awaits (not consumed)
     const viaEvent = new Promise((r) => addEventListener('nq-bars', () => { const f = fromPage(); r(f && f.post); }, { once: true }));
