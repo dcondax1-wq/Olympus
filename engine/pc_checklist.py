@@ -3,7 +3,8 @@
 Owner 2026-11-24: "after ONE last PC step everything runs with zero clicks or from my phone in under 30 seconds". The 15-minute
 PC report (tools/pc_report.py) adds ONE small public block "ck" to its ext post; the phone page tools/web_public/pc/ reads it:
 
-  pc   1 (the post itself is the sign of life; the page ages it)       srv  the bot server answers (1 / 0)
+  pc   1 (the post itself is the sign of life; the page ages it)       srv  the bot server answers (1 / 0; 1 also when its own fresh
+                                                                       heartbeat says running and only the port probe failed: then sp 0)
   nt   [running 1/0/None, connected 1/0/None, auto-connect 1/0/None]   acc  [[label, armed 1/0, auto-resume 1/0, keep-alive 1/0], ...]
   ka   [on, of] keep-alive switches of the armed real accounts         up   {"v": HEAD sha7, "p": pending sha7 | None, "b": blocked by [..]}
   tr   [tick days, study days, recorder on 1/0] | None                bz   BLITZ "on" / "paper" / "off"
@@ -182,6 +183,9 @@ def need(b: dict) -> dict | None:
         # only when nothing more urgent is open. None (not readable) says nothing.
         return {"k": "nt_auto", "t": "NinjaTrader 'Connect on startup' is OFF: Connections > Configure > your MFFU connection > tick "
                                      "'Connect on startup' > OK (once), so a restart reconnects by itself"}
+    if b.get("sp") == 0:
+        # f1-srvflag 2026-12-02: the port probe failed but the bot's own fresh heartbeat says it runs: nothing to do at the PC
+        return {"k": "probe", "t": "PC report can't reach the bot's local page; the bot itself is running (nothing to do unless it stops reporting)"}
     return None
 
 
@@ -209,7 +213,7 @@ def bzg(bl) -> dict | None:
 
 
 def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None, bl=None,
-          og=None) -> dict:
+          og=None, hb_up=None) -> dict:
     """The public "ck" block from this PC's local view + what the report already holds. Pure. <= ~600 bytes."""
     loc = loc or {}
     up = dict(loc.get("up") or {})
@@ -219,7 +223,8 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
     if isinstance(shd.get("pk"), dict):
         up["k"] = shd["pk"]                           # the last auto-park (engine/self_heal.park_tiny)
     t = tr if isinstance(tr, dict) else {}
-    b = {"pc": 1, "srv": _i(server), "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
+    probe_failed_hb_ok = server is not None and not server and bool(hb_up)   # f1-srvflag: the heartbeat's truth wins over the probe
+    b = {"pc": 1, "srv": 1 if probe_failed_hb_ok else _i(server), "sp": 0 if probe_failed_hb_ok else None, "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
          "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
          "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
