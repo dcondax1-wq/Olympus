@@ -527,7 +527,9 @@
         var qb = qualityBar(); if (qb) stage.appendChild(qb);
         w.appendChild(stage);
       }
-      if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
+      var UP = root.NQX && root.NQX.updates;   // v8: the Updates feed (x-updates.js) replaces the old Needs-you card: ONE place for problems
+      if (UP && UP.feed) { if (!st.feedHost) { st.feedHost = el('div', 'xs-feedhost'); UP.feed(st.feedHost, ctx); } w.appendChild(st.feedHost); }
+      else if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
       host.textContent = ''; host.appendChild(w);
       if (X && fresh) {   // a NEW post: the scan line passes once over each panel, the score decodes in
         if (X.scan) Array.prototype.forEach.call(w.querySelectorAll('.xs-holo'), function (p) { X.scan(p); });
@@ -561,7 +563,10 @@
     var P = root.NQX && root.NQX.ports;   // the data feeds line: the Ports section's own health (shared cache)
     if (P && P.health && !ctx.demo) P.health(ctx).then(function (h) { if (h && (h.total != null || Array.isArray(h.ports))) { st.ports = h; if (st.post) render(); } }, function () {});
     if (root.NQX && root.NQX.gl && root.NQX.gl.ready && root.NQX.gl.ready.then) root.NQX.gl.ready.then(want3d, function () {});
-    st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && (st.post || st.sample)) render(); }, 15000);
+    // motion (v8 r2): the 15 s age redraw runs only while System is on screen (a hidden tab / another section = no work, no layout)
+    var onScreen = true;
+    if ('IntersectionObserver' in root) { try { new IntersectionObserver(function (es) { onScreen = es.some(function (e) { return e.isIntersecting; }); }).observe(host); } catch (e) { onScreen = true; } }
+    st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && onScreen && (st.post || st.sample)) render(); }, 15000);
     return { refresh: render, stop: function () { clearInterval(st.timer); if (view && view.remove) view.remove(); view = null; } };
   }
 
