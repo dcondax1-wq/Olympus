@@ -333,3 +333,7 @@
 .xm-ringwrap.gl-on .xm-ring>:not(.xm-mark){opacity:0}
 .xm-ringwrap.gl-on .xm-ring{z-index:2;position:relative}
 .xm-wx.xm-skel{min-height:520px}
+/* gl direct mode draws BEHIND the page: when gl marks our view hosts .nqgl-hole, clear what we paint over it (images, glass layers) */
+.xm-root .nqgl-hole{background-image:none!important}
+.xm-root .xm-card.nqgl-hole::before,.xm-root .nqgl-hole>.x-holo-tex{opacity:0!important}
+.xm-wxv.nqgl-hole .xm-wx-rain{opacity:0}

@@ -612,14 +612,43 @@
           resize: function () {},
           dispose: function () { ctl.gl = false; if (wrap) wrap.classList.remove('gl-on'); bead.dispose(); }
         };
-      }, { still: true, poster: function () { return function () {}; } });     // the poster = the SVG ring already in place
+      }, { still: true, poster: function () { return function () {}; }, fx: { bloom: 0.35, threshold: 0.85 } });     // the poster = the SVG ring already in place
     } catch (e) { return null; }
+  }
+  /** v7: Market = weather over the WORLD (gl world.add): cloud banks over the landscape, lightning only in a real 'storm';
+   *  strongest at the market station. Real brief.json VIX only: demo / no VIX = nothing added. Added once per page. */
+  var WW = null;
+  function worldWeather(S, G, st) {
+    if (WW || S.demo || !st || !G || !G.world || typeof G.world.add !== 'function') return;
+    try {
+      WW = G.world.add(function (c) {
+        var T = c.THREE, H = c.h || {}, g = new T.Group(), n = Math.round((6 + 18 * st.i) * (c.quality === 'low' ? 0.5 : 1)), cl = [];
+        c.scene.add(g);
+        for (var i = 0; i < n && H.glowSprite; i += 1) {
+          var sp = H.glowSprite(st.k === 'storm' ? '#a98ad8' : '#c4a6f5', 6 + Math.random() * 8);
+          sp.position.set(-30 + Math.random() * 60, 6 + Math.random() * 5, -25 - Math.random() * 30);
+          sp.userData.v = 0.2 + Math.random() * 0.5 + st.i; if (sp.material) sp.material.opacity = 0.05 + 0.12 * st.i; g.add(sp); cl.push(sp);
+        }
+        var here = false, nextBolt = 4;
+        return {
+          update: function (dt) {
+            dt = Math.min(dt || 0.03, 0.1);
+            for (var k = 0; k < cl.length; k += 1) { var q = cl[k]; q.position.x += q.userData.v * dt; if (q.position.x > 32) q.position.x = -32; if (q.material) q.material.opacity = (here ? 0.12 : 0.05) + 0.12 * st.i; }
+            if (st.k === 'storm' && H.burst) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = (here ? 3 : 9) + Math.random() * 5; try { H.burst(c.scene, { at: [-20 + Math.random() * 40, 9, -35], color: '#f6e7b8', count: here ? 40 : 16 }); } catch (e) { /* skip */ } } }
+          },
+          station: function (name) {
+            here = name === 'market';
+            if (G.world.fx && st.k === 'storm') { try { G.world.fx(here ? { grain: 0.06 } : { grain: 0.03 }); } catch (e) { /* defaults */ } }
+          },
+          dispose: function () { c.scene.remove(g); }
+        };
+      });
+    } catch (e) { WW = null; }
   }
   /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
   function feedAmbient(S) {
     var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
-    // the whole world's sky follows the real storm level (gl's world layer; brief.json VIX only, never demo)
-    if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i, movePts: v.move, date: v.date }); } catch (e) { /* optional */ } }
+    worldWeather(S, G, st);
     if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
     try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
   }
@@ -718,7 +747,7 @@
           resize: function () {},
           dispose: function () { if (wrap) wrap.classList.remove('gl-on'); }
         };
-      }, { poster: function () { return function () {}; } });     // the poster = the CSS sky + rain already in the card
+      }, { poster: function () { return function () {}; }, fx: { bloom: 0.9, threshold: 0.55 } });     // the poster = the CSS sky + rain already in the card
     } catch (e) { return null; }
   }
   function weatherCard(S, refs) {
