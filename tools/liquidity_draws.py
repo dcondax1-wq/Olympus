@@ -18,8 +18,12 @@ Levels (all from futures bars, all known before they are used, no look-ahead):
             untouched in between and since), from the last 24 h of bars; known when the 2nd swing is confirmed
 "Taken" = traded through by a tick (high >= level + 0.25 above, low <= level - 0.25 below); the settle only needs a touch.
 p_next = calibrated probability the level is taken by 16:00 ET, from the study's distance x time-of-day table
-(distance in ADR = average 18:00-17:00 range of the last 14 days). null when the level is taken, when it is after 16:00, before
-02:00, or when the table cell has fewer than 30 cases.
+(distance in ADR = average 18:00-17:00 range of the last 14 days). Between two checkpoints the odds are interpolated in time
+(after 15:00 toward 0 at 16:00): reading the last checkpoint's row as-is over-states the odds (red team 2026-12-03: at 10:00
+33.8% said vs 29.6% happened, at 15:50 5.1% vs 2.1%; interpolated 30.2% / 0.9%, Brier better at every off-checkpoint time).
+null when the level is taken, when it is after 16:00, before 02:00, when a table cell used has fewer than 30 cases, or when
+the newest bar is more than STALE_S old during the session (odds paused: a stalled feed must not show old odds as live).
+'bar_t' = epoch end of the newest bar, 'stale' = that pause.
 Factors that held out of sample in the study (model.json 'adjust', logit shifts) are applied on top of the table.
 
   python tools/liquidity_draws.py                 # latest bars -> tools/web_public/nq/liquidity_draws.json
@@ -47,6 +51,7 @@ TICK = 0.25
 END_E = 1320            # 16:00 ET in minutes since 18:00
 # checkpoints: label -> minutes since 18:00 ET
 CHECKPOINTS = {"02:00": 480, "03:30": 570, "05:00": 660, "09:30": 930, "10:30": 990, "12:00": 1080, "13:30": 1170, "15:00": 1260}
+STALE_S = 1800          # newest bar older than this (seconds) during the session -> odds paused
 DIST_BINS = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 99.0]
 LABELS = {
     "pdh": "Prior day high", "pdl": "Prior day low", "pwh": "Prior week high", "pwl": "Prior week low",
@@ -212,7 +217,8 @@ def levels_at(days, i, ctx, cp_e):
     out = []
     for kind, lev, known_e in lv:
         tick = 0.0 if kind == "settle" else TICK
-        side = "above" if lev > px else "below"
+        # a high-side pool exactly at price is still ABOVE (not run: "taken" needs a tick through), a low-side one still BELOW
+        side = "above" if (lev > px or (lev == px and kind in HIGH_KINDS)) else "below"
         k0 = int(np.searchsorted(e, max(known_e, 0))) if known_e > 0 else 0
         if kind in ("eqh", "eql"):
             k0 = cpi                                    # built untaken up to the checkpoint by construction
@@ -272,8 +278,43 @@ def latest_checkpoint(e_now):
     return best
 
 
+def table_p(model, e_now, dist_adr):
+    """Table odds at time e_now (minutes since 18:00 ET) for a pool dist_adr away: linear in time between the checkpoint at or
+    before e_now and the next one (after the last checkpoint: toward 0 at 16:00). Returns (p, n) with n = the smaller cell
+    count used, or (None, n) when a cell is missing or has fewer than 30 cases, (None, None) before the first checkpoint."""
+    tab = (model or {}).get("table") or {}
+    cps = sorted(CHECKPOINTS.items(), key=lambda kv: kv[1])
+    prev = [c for c in cps if c[1] <= e_now]
+    if not prev or e_now >= END_E:
+        return None, None
+    b = dist_bin(dist_adr)
+
+    def cell(lab):
+        row = tab.get(lab)
+        if not isinstance(row, list) or b >= len(row) or not isinstance(row[b], dict):
+            return None, 0
+        try:
+            return float(row[b]["p"]), int(row[b]["n"])
+        except (KeyError, TypeError, ValueError):
+            return None, 0
+    c0 = prev[-1]
+    p0, n0 = cell(c0[0])
+    nxt = [c for c in cps if c[1] > e_now]
+    if nxt:
+        p1, n1 = cell(nxt[0][0])
+        e1 = nxt[0][1]
+    else:
+        p1, n1, e1 = 0.0, n0, END_E
+    n = min(n0, n1)
+    if p0 is None or p1 is None or n < 30 or not (0 < p0 < 1) or not (0 <= p1 < 1):
+        return None, n
+    w = (e_now - c0[1]) / float(e1 - c0[1])
+    return p0 + (p1 - p0) * w, n
+
+
 def adjust(p, kind, vb, model, adr=None):
     """Apply the study's out-of-sample factors (logit shifts) to a table probability."""
+    p = min(max(float(p), 1e-4), 1 - 1e-4)          # interpolation toward 0 at 16:00 can reach 0: keep the logit finite
     z = math.log(p / (1 - p))
     adj = (model or {}).get("adjust", {})
     z += adj.get("k=" + kind, 0.0) + adj.get("vix=" + vb, 0.0)
@@ -285,6 +326,7 @@ def adjust(p, kind, vb, model, adr=None):
 
 def build(df=None, model=None, now_t=None):
     df = load_bars() if df is None else df
+    now = int(now_t if now_t is not None else time.time())
     if model is None:
         try:
             with open(MODEL, encoding="utf-8") as f:
@@ -292,13 +334,17 @@ def build(df=None, model=None, now_t=None):
         except Exception:
             model = None
     days = split_days(df)
+    if not days:
+        return {"v": 1, "t": now, "day": None, "levels": [], "asof_et": None, "bar_t": None, "checkpoint": None,
+                "stale": True, "note": "No bars: the NQ 5m bars file is empty."}
     i = len(days) - 1
     td, D = days[i]
     ctx = day_context(days, i)
     last_e = int(D["e"][-1]) + 5
-    out = {"v": 1, "t": int(now_t if now_t is not None else time.time()), "day": td, "levels": [],
-           "asof_et": pd.Timestamp(int(D["t"][-1]) + 300, unit="s", tz="UTC").tz_convert(NY).strftime("%Y-%m-%d %H:%M"),
-           "checkpoint": None, "note": ""}
+    bar_t = int(D["t"][-1]) + 300                                   # end of the newest bar
+    out = {"v": 1, "t": now, "day": td, "levels": [],
+           "asof_et": pd.Timestamp(bar_t, unit="s", tz="UTC").tz_convert(NY).strftime("%Y-%m-%d %H:%M"),
+           "bar_t": bar_t, "checkpoint": None, "stale": False, "note": ""}
     if ctx is None:
         out["note"] = "Not enough history in the bars to build levels."
         return out
@@ -310,16 +356,16 @@ def build(df=None, model=None, now_t=None):
     vb = vix_band(prior_vix(load_vix(), td))
     # taken after the checkpoint so far today (up to the last bar)
     cp = latest_checkpoint(min(last_e, END_E - 1)) if last_e < END_E else None
-    table = (model or {}).get("table", {}).get(cp) if cp else None
+    stale = last_e < END_E and now - bar_t > STALE_S                # session not over but the feed stopped: pause the odds
+    out["stale"] = bool(stale)
     for x in lvls:
         taken = x["taken_i"] is not None
         taken_t = int(D["t"][x["taken_i"]]) if taken and x["taken_i"] >= 0 else None
         p, n = None, None
-        if not taken and table is not None:
-            cell = table[dist_bin(x["dist_adr"])]
-            n = int(cell["n"])
-            if n >= 30:
-                p = adjust(float(cell["p"]), x["k"], vb, model, ctx["adr"])
+        if not taken and cp and model and not stale:
+            q, n = table_p(model, last_e, x["dist_adr"])
+            if q is not None:
+                p = adjust(q, x["k"], vb, model, ctx["adr"])
         out["levels"].append({"k": x["k"], "label": LABELS.get(x["k"], x["k"]), "px": round(x["px"], 2),
                               "side": x["side"], "taken": taken, "taken_t": taken_t, "p_next": p, "n": n,
                               "dist_pts": round(x["dist"], 2), "dist_adr": round(x["dist_adr"], 3)})
@@ -331,6 +377,8 @@ def build(df=None, model=None, now_t=None):
         out["note"] = model.get("note", "")
     if last_e >= END_E:
         out["note"] = ("Session closed (after 16:00 ET): odds return at 02:00 ET tomorrow. " + out["note"]).strip()
+    elif stale:
+        out["note"] = (f"Bars are {(now - bar_t) // 60} min old: odds paused until the feed is fresh. " + out["note"]).strip()
     elif cp is None:
         out["note"] = ("Before 02:00 ET: odds start at 02:00 ET. " + out["note"]).strip()
     return out
@@ -350,7 +398,15 @@ def main(argv=None):
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--print", action="store_true")
     a = ap.parse_args(argv)
-    out = build(load_bars(a.bars))
+    try:
+        df = load_bars(a.bars)
+    except Exception as ex:                                         # missing / garbled bars file: say so, keep the job alive
+        out = {"v": 1, "t": int(time.time()), "day": None, "levels": [], "asof_et": None, "bar_t": None, "checkpoint": None,
+               "stale": True, "note": "Bars file missing or unreadable (" + type(ex).__name__ + ")."}
+        write(out, a.out)
+        print(out["note"], file=sys.stderr)
+        return 1
+    out = build(df)
     write(out, a.out)
     if a.print:
         print(f"{out['day']}  as of {out['asof_et']} ET  price {out.get('price')}  checkpoint {out['checkpoint']}")

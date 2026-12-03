@@ -4,6 +4,8 @@
   b. levels at a checkpoint are identical when every later bar of the day is scrambled (no look-ahead)
   c. output contract: keys, v=1, sides, p_next in [0, 1] or null, taken levels carry no p_next, small file, no private words
   d. model.json: every checkpoint, monotone-ish in distance, the weekly-level shift lowers the odds
+  e. red team 2026-12-03: odds interpolated between checkpoints (not the last checkpoint's row), stale bars pause the odds,
+     empty / missing bars file gives an honest JSON (no traceback), a high exactly at price is not "taken"
 
   python -X utf8 -m tests.test_liquidity_draws
 """
@@ -125,7 +127,7 @@ def test_contract():
     last_td = LD.split_days(df)[-1][0]
     cut = pd.Timestamp(last_td + " 10:40", tz=LD.NY).timestamp()
     for name, d in (("mid", df[df.time < cut].reset_index(drop=True)), ("end", df)):
-        out = LD.build(d)
+        out = LD.build(d, now_t=int(d.time.iloc[-1]) + 360)          # as if run right after the newest bar
         s = json.dumps(out)
         check(f"c {name}: keys", all(k in out for k in ("v", "t", "day", "levels", "note")) and out["v"] == 1)
         check(f"c {name}: has levels", len(out["levels"]) >= 6)
@@ -151,7 +153,84 @@ def test_model():
     later = m["table"]["15:00"][5]["p"] < m["table"]["09:30"][5]["p"]
     check("d same distance less likely later in the day", later)
     p0 = 0.5
-    check("d weekly-high shift lowers odds", LD.adjust(p0, "pwh", "15-20", m) < p0 if "k=pwh" in m.get("adjust", {}) else True)
+    check("d weekly-high shift present and lowers odds", "k=pwh" in m.get("adjust", {}) and LD.adjust(p0, "pwh", "15-20", m) < p0)
+
+
+def test_redteam():
+    m = json.load(open(LD.MODEL, encoding="utf-8"))
+    tab = m["table"]
+    # interpolation: exactly at a checkpoint = that row; halfway = the mean of the two rows; after 15:00 it heads to 0 at 16:00
+    for b in (3, 5, 7):
+        d = (LD.DIST_BINS[b] + LD.DIST_BINS[b + 1]) / 2
+        p0, _ = LD.table_p(m, LD.CHECKPOINTS["10:30"], d)
+        check(f"e bin {b}: at 10:30 = the 10:30 row", abs(p0 - tab["10:30"][b]["p"]) < 1e-12)
+        mid = (LD.CHECKPOINTS["10:30"] + LD.CHECKPOINTS["12:00"]) // 2
+        pm, n = LD.table_p(m, mid, d)
+        want = (tab["10:30"][b]["p"] + tab["12:00"][b]["p"]) / 2
+        check(f"e bin {b}: 11:15 = halfway 10:30 -> 12:00 (not the 10:30 row)", abs(pm - want) < 1e-9 and pm < p0,
+              f"{pm} vs {want}")
+        check(f"e bin {b}: n = the smaller cell", n == min(tab["10:30"][b]["n"], tab["12:00"][b]["n"]))
+        late, _ = LD.table_p(m, LD.END_E - 5, d)
+        check(f"e bin {b}: 15:55 well under the 15:00 row", late < tab["15:00"][b]["p"] / 4 + 1e-9)
+    check("e before 02:00 / at 16:00 no odds", LD.table_p(m, 100, 0.1) == (None, None) and LD.table_p(m, LD.END_E, 0.1)[0] is None)
+    small = {"table": {"10:30": [{"p": 0.5, "n": 10}] * 11, "12:00": [{"p": 0.4, "n": 500}] * 11}}
+    check("e a cell under 30 cases gives no odds", LD.table_p(small, LD.CHECKPOINTS["10:30"] + 10, 0.1)[0] is None)
+    check("e junk model gives no odds, no crash", LD.table_p({"table": {"10:30": "x"}}, 1000, 0.1)[0] is None
+          and LD.table_p(None, 1000, 0.1)[0] is None)
+    check("e adjust survives p = 0 and p = 1", 0 <= LD.adjust(0.0, "pwh", "na", m) < 0.01 and 0.99 < LD.adjust(1.0, "x", "na", m) <= 1)
+    # the live product uses the interpolated odds (10:40 run: between the 10:30 and 12:00 rows)
+    df = LD.load_bars().tail(40 * 276).reset_index(drop=True)
+    last_td = LD.split_days(df)[-1][0]
+    cut = pd.Timestamp(last_td + " 11:15", tz=LD.NY).timestamp()
+    d = df[df.time < cut].reset_index(drop=True)
+    now = int(d.time.iloc[-1]) + 360
+    out = LD.build(d, model=m, now_t=now)
+    e_now = int(d.e.iloc[-1]) + 5
+    vb = LD.vix_band(LD.prior_vix(LD.load_vix(), out["day"]))
+    ok = n_odds = 0
+    for x in out["levels"]:
+        if x["p_next"] is None:
+            continue
+        n_odds += 1
+        q, _ = LD.table_p(m, e_now, x["dist_adr"])
+        ok += abs(LD.adjust(q, x["k"], vb, m, out["adr"]) - x["p_next"]) < 1e-3
+    check("e live odds = interpolated table odds", n_odds >= 1 and ok == n_odds, f"{ok}/{n_odds}")
+    check("e fresh run: bar_t set, not stale", out["bar_t"] == int(d.time.iloc[-1]) + 300 and out["stale"] is False)
+    # stale: same bars, run 2 h later -> odds paused, said in the note
+    st = LD.build(d, model=m, now_t=now + 7200)
+    check("e stale bars mid-session pause every p_next", st["stale"] is True and all(x["p_next"] is None for x in st["levels"])
+          and "old" in st["note"] and len(st["levels"]) == len(out["levels"]))
+    # after the close a quiet feed is normal: not stale
+    full = LD.build(df, model=m, now_t=int(df.time.iloc[-1]) + 3 * 86400)
+    check("e after 16:00 not flagged stale", full["stale"] is False and "closed" in full["note"])
+    # empty bars / missing file
+    empty = LD.build(df.iloc[0:0], model=m, now_t=now)
+    check("e empty bars: honest JSON", empty["levels"] == [] and empty["stale"] is True and "No bars" in empty["note"])
+    with tempfile.TemporaryDirectory() as tmp:
+        outp = os.path.join(tmp, "o.json")
+        rc = LD.main(["--bars", os.path.join(tmp, "missing.csv"), "--out", outp])
+        j = json.load(open(outp, encoding="utf-8"))
+        check("e missing bars file: exit 1 + honest JSON", rc == 1 and j["levels"] == [] and "unreadable" in j["note"])
+        bad = os.path.join(tmp, "bad.csv")
+        open(bad, "w").write("time,open,high,low,close\nabc,1,2,0,1\n")
+        rc2 = LD.main(["--bars", bad, "--out", outp])
+        check("e garbled bars file: no traceback", rc2 in (0, 1) and json.load(open(outp, encoding="utf-8"))["v"] == 1)
+    # a prior-day high exactly at the checkpoint price is still above and untaken
+    raw = synth_days()
+    dfx = as_bars(raw)
+    days = LD.split_days(dfx)
+    i = len(days) - 1
+    ctx = LD.day_context(days, i)
+    td, D = days[i]
+    D = {k: v.copy() for k, v in D.items()}
+    cpi = int(np.searchsorted(D["e"], LD.CHECKPOINTS["09:30"]))
+    D["c"][cpi - 1] = 110.0                                          # close exactly at PDH (110), never traded through
+    days[i] = (td, D)
+    by = {x["k"]: x for x in LD.levels_at(days, i, ctx, LD.CHECKPOINTS["09:30"])[0]}
+    check("e PDH exactly at price: above + untaken", by["pdh"]["side"] == "above" and by["pdh"]["taken_i"] is None)
+    D["c"][cpi - 1] = 90.0
+    by = {x["k"]: x for x in LD.levels_at(days, i, ctx, LD.CHECKPOINTS["09:30"])[0]}
+    check("e PDL exactly at price: below + untaken", by["pdl"]["side"] == "below" and by["pdl"]["taken_i"] is None)
 
 
 if __name__ == "__main__":
@@ -159,6 +238,7 @@ if __name__ == "__main__":
     test_no_lookahead()
     test_contract()
     test_model()
+    test_redteam()
     bad = [n for n, ok in RES if not ok]
     print(f"\n{len(RES) - len(bad)}/{len(RES)} passed")
     sys.exit(1 if bad else 0)

@@ -76,6 +76,12 @@ from the nearest pool, which is the point of the strategy. The weekly-wall idea 
 +$249 / +$6 a month) but skips 2 trades in Jan-Jun and 19 in five years: too rare to prove. WATCH only; nothing to change.
 
 ## What it is good for
+Live odds (`tools/liquidity_draws.py`, red team 2026-12-03): between checkpoints the odds are interpolated in time (after
+15:00 toward 0 at 16:00). Reading the last checkpoint's row as-is over-stated them on 51,693 off-checkpoint cases (10:00:
+33.8% said vs 29.6% happened; 15:50: 5.1% vs 2.1%; all: 23.7% vs 21.3%); interpolated says 21.2% overall with a lower Brier at
+every time tested. When the newest bar is over 30 min old during the session the odds are paused (`stale: true`). A high-side
+pool exactly at price now counts as above and untaken (was marked taken; 10 of 107,676 level-checkpoints in the study, table
+not refit for that).
 Context on the dashboard: which pools are still open, which side was taken, and honest odds that each gets reached by the close.
 Rule of thumb for the owner: a pool more than 0.5 ADR away after 10:30 is unlikely (under 16%); a prior-week high/low is about half
 as likely as its distance suggests.
