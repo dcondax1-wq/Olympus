@@ -192,3 +192,13 @@
 html.sun .xc-card { background: #000; box-shadow: none; }
 /* motion's odometer columns clip (overflow hidden): a glow inside them shows as a box mid-roll, so no glow there */
 .nqx-cockpit .nqm-col, .nqx-cockpit .nqm-strip, .nqx-cockpit .x-odo__d { text-shadow: none; }
+
+/* ===== v8 "OLYMPUS BEYOND": the trade in a time x price space ===== */
+.xc-css3d { inset: 14px 53% 14px 6px; }
+.xc-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.xc-trail polyline { fill: none; stroke: var(--xc-gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(241, 193, 75, .9)); }
+.xc-trail polyline.g { stroke: rgba(241, 193, 75, .25); stroke-width: 7; filter: none; }
+.xc-live.is-neg .xc-trail polyline { stroke: var(--xc-bad); filter: drop-shadow(0 0 3px rgba(255, 107, 129, .9)); } .xc-live.is-neg .xc-trail polyline.g { stroke: rgba(255, 107, 129, .25); }
+.xc-plane { left: 0; }
+.xc-bead { transition: top .5s var(--xc-ease), left .5s var(--xc-ease); }
+.xc-btag { transition: top .5s var(--xc-ease), left .5s var(--xc-ease); }

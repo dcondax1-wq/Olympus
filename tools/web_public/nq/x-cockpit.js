@@ -102,6 +102,16 @@ function glanceRisk(lite, bot) {
 }
 
 /** the bot's own state in the PC glance: {text, age} when it says it is done for today (same ET day, <= 6 h old), else null */
+/** per-bot state for the flat rings, from the PC glance only (LIT + ATLAS only): {id, name, on, armed, done, wait, age}; [] when absent / old */
+export function botStates(lite, nowS) {
+  const g = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null, t = g ? num(g.t) : null;
+  if (!g || t == null || nowS - t > 6 * 3600) return [];
+  return arr(g.bots).filter((b) => isObj(b) && /^(lit|atlas)$/i.test(String(b.id || ''))).map((b) => {
+    const id = String(b.id).toLowerCase(), d = doneToday(lite, id, nowS);
+    return { id, name: id === 'lit' ? 'LIT' : 'ATLAS', on: b.on == null ? null : !!b.on, armed: b.armed == null ? null : !!b.armed, done: !!d,
+      wait: String(b.wait || b.stage || '').replace(/[<>]/g, '').slice(0, 90), age: Math.max(0, nowS - t) };
+  });
+}
 export function doneToday(lite, bot, nowS) {
   const g = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null, t = g ? num(g.t) : null;
   const b = g ? arr(g.bots).find((x) => isObj(x) && String(x.id || '').toLowerCase() === String(bot).toLowerCase()) : null;
@@ -127,6 +137,16 @@ export function ntDay(lite, keys, nowS) {
     if (v == null) return null; sum += v;
   }
   return { usd: sum, age: Math.max(0, nowS - T) };
+}
+
+/** the real price path between two times from the chart post's 5-min bars: [[t, close], ...] (max 120 points), the live price appended */
+export function pathOf(bars, t0, t1, live) {
+  const out = [];
+  if (!Array.isArray(bars) || !bars.length || num(t0) == null) return out;
+  const end = num(t1) != null ? t1 : Infinity;
+  for (const b of bars) { const tc = b[0] + B.TF; if (tc >= t0 && b[0] <= end) out.push([Math.min(tc, end), b[4]]); }
+  if (live && num(live.px) != null && num(live.t) != null && live.t > (out.length ? out[out.length - 1][0] : t0) && live.t <= end) out.push([live.t, live.px]);
+  const step = Math.ceil(out.length / 120); return step > 1 ? out.filter((x, i) => i % step === 0 || i === out.length - 1) : out;
 }
 
 export function vixNote(brief, nowS) {
@@ -157,7 +177,7 @@ export function model(input, nowS) {
     const g = groups.find((x) => x.bot === r.bot && r.bot && x.s === r.s && Math.abs(x.t - r.t) <= 600);
     if (g) g.rows.push(r); else groups.push({ bot: r.bot, s: r.s, t: r.t, rows: [r] });
   }
-  const cards = groups.map((g) => card(g, A, price, lite, vix, now));
+  const cards = groups.map((g) => { const c = card(g, A, price, lite, vix, now); c.path = [[g.t, c.entry]].concat(pathOf(bars, g.t, null, price)); return c; });
   const closed = arr(post.closed).filter((r) => ok(r) && num(r.xt) != null).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: num(r.q), t: num(r.t), xt: num(r.xt),
     e: num(r.e), x: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.why || '').toUpperCase().slice(0, 12), bot: botOf(r.k, A) })).sort((a, b) => b.xt - a.xt);
   let last = null;
@@ -167,9 +187,10 @@ export function model(input, nowS) {
     last = { side: h.s > 0 ? 'LONG' : 'SHORT', bot: h.bot, why: B.whyText(h.why), xt: h.xt, when: B.hm(h.xt, now), ago: Math.max(0, now - h.xt), usd: Math.round(tot * 100) / 100,
       r: h.r, exit: h.x, sign: tot > 0.5 ? 'pos' : tot < -0.5 ? 'neg' : '',
       accts: rows.map((r) => ({ k: r.k, name: (A[r.k] && A[r.k].name) || r.k, tag: (A[r.k] && A[r.k].tag) || r.k, usd: r.usd, r: r.r, q: r.q })),
+      entry: h.e, t: h.t, dir: h.s, path: [[h.t, h.e]].concat(pathOf(bars, h.t, h.xt, null)).concat(h.x != null ? [[h.xt, h.x]] : []),
       nt: B.et(h.xt) && B.et(now) && B.et(h.xt).day === B.et(now).day ? ntDay(lite, rows.map((r) => r.k), now) : null };
   }
-  return { at: now, pcAge, state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
+  return { at: now, pcAge, bots: botStates(lite, now), state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
 }
 
 function card(g, A, price, lite, vix, now) {
@@ -252,7 +273,7 @@ export function demoInput(kind, nowS) {
   if (kind === 'none') return { post: null, lite: null, brief: null, pc: null };
   const age = kind === 'stale' ? 23 * 60 : 6;
   const nt = kind === 'flat' ? { t: now - 90, a: [['0000', 'mffu50k_eval', 'F', 0, null, 1486, 0], ['0000', 'b25k_2', 'F', 0, null, 743, 0]] } : undefined;
-  return { post, lite: { nt, pc: { glance: { t: now - age, bots: [{ id: 'lit', pos: kind === 'be' ? { risk_usd: 300 } : null, stage: kind === 'flat' ? 'Done for today (10/10)' : null }] } } },
+  return { post, lite: { nt, pc: { glance: { t: now - age, bots: [{ id: 'lit', on: true, armed: true, pos: kind === 'be' ? { risk_usd: 300 } : null, stage: kind === 'flat' ? 'Done for today (10/10)' : null }, { id: 'atlas', on: true, armed: true, wait: 'Waits for the EMA cross + MACD on the 5-min' }] } } },
     pc: { px: last, t: now - age },
     brief: { built_at: new Date((now - 3 * 3600) * 1000).toISOString(), market: { vix: { value: 21.96, band: 'elevated', day_move_pts: 370.1, date: '2026-11-30' } } } };
 }
@@ -333,13 +354,15 @@ function priceRow(M) {
 
 // ---- the ladder: the planes' screen layout (shared by the 3D view and the CSS fallback) -----------------------------------------------
 export function ladderLayout(c, P) {
-  const ps = c.levels.map((l) => l.px).concat(P != null ? [P] : []);
+  const ps = c.levels.map((l) => l.px).concat(P != null ? [P] : []).concat((Array.isArray(c.path) ? c.path : []).map((q) => q[1]));
   let lo = Math.min(...ps), hi = Math.max(...ps); const pad = (hi - lo) * 0.08 || 5; lo -= pad; hi += pad;
   const up = c.dir > 0;                                             // the money goes up the screen: a short's target sits on top too
   const y = (p) => { const f = (p - lo) / (hi - lo); return up ? 1 - f : f; };  // 0 = top, 1 = bottom
   const ticks = [];
   if (c.riskPts) { const top = c.tgtR != null ? c.tgtR : BANK_R, step = top > 10 ? 2 : 1; for (let k = step; k < top - 0.25; k += step) ticks.push({ r: k, y: y(c.entry + k * c.riskPts * c.dir) }); }
-  return { y, lo, hi, ticks, planes: c.levels.map((l) => ({ ...l, y: y(l.px) })), bead: P != null ? y(Math.max(lo, Math.min(hi, P))) : null };
+  const path = Array.isArray(c.path) ? c.path : [], ta = path.length ? path[0][0] : 0, tb = path.length ? path[path.length - 1][0] : 1;
+  const trail = path.map(([t, p]) => ({ x: tb > ta ? (t - ta) / (tb - ta) : 1, y: y(Math.max(lo, Math.min(hi, p))) }));   // the real path, 0..1 across the plot
+  return { y, lo, hi, ticks, trail, planes: c.levels.map((l) => ({ ...l, y: y(l.px) })), bead: P != null ? y(Math.max(lo, Math.min(hi, P))) : null };
 }
 /** labels never overlap: sorted by y, at least gap px apart, kept inside [0, H] */
 export function spread(ys, H, gap) {
@@ -366,9 +389,16 @@ function stage(c, M) {
   const bead = h('i', 'xc-bead' + (M.price && M.price.stale ? ' stale' : '')); slab.appendChild(bead);
   const btag = h('span', 'xc-btag x-num'); st.appendChild(btag);
   const fill = h('i', 'xc-rail'); slab.appendChild(fill);
+  // the poster's light trail (3D off): the same real path as an SVG line over the CSS planes
+  const svg = sv('svg', { class: 'xc-trail', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }), pl = sv('polyline', { points: '' }), plg = sv('polyline', { points: '', class: 'g' });
+  svg.appendChild(plg); svg.appendChild(pl); slab.appendChild(svg);
   st.__layout = (Mx) => {
     st.__lastM = Mx;
-    const L = ladderLayout(c, Mx.price ? Mx.price.px : null), H = st.clientHeight || 230;
+    const cn = Mx.cards ? Mx.cards.find((x) => x.key === c.key) || c : c;
+    const L = ladderLayout(cn, Mx.price ? Mx.price.px : null), H = st.clientHeight || 230;
+    const ptsTxt = L.trail.map((q) => `${(q.x * 100).toFixed(2)},${(q.y * 100).toFixed(2)}`).join(' '); pl.setAttribute('points', ptsTxt); plg.setAttribute('points', ptsTxt);
+    const endX = L.trail.length ? L.trail[L.trail.length - 1].x : 0; bead.style.left = (endX * 100) + '%'; fill.hidden = L.trail.length > 1;
+    btag.style.left = `calc(6px + ${(endX * 47).toFixed(2)}% - ${endX > 0.5 ? 150 : 0}px)`;
     // BE (+1.25 pts) sits a hair above the entry: under 24 px apart they share one row "ENTRY 26,754.75 · BE +1.25"
     const iE = L.planes.findIndex((p) => p.kind === 'entry'), iB = L.planes.findIndex((p) => p.kind === 'be'), LB = [...labels.children];
     const merge = iE >= 0 && iB >= 0 && Math.abs(L.planes[iE].y - L.planes[iB].y) * H < 24;
@@ -402,9 +432,17 @@ function stage(c, M) {
 
 // ---- the 3D view in NQX.gl's shared context (gl lane: nq/x-gl.js). Any failure keeps the CSS 3D ladder. --------------------------------
 const COL = { stop: '#ff6b81', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
-// ---- v7 "OLYMPUS 3000": the targeting HUD. The 3D (one shared x-gl context): the planes around the live price, a targeting reticle on the bead
-// (an outer ring whose arc = the way from entry to target, an inner ring that turns slowly, crosshair ticks), a soft column of light rising from
-// the bead while the trade is in profit. Still view: it draws on data changes (+ a short tween), never every frame.
+// ---- v8 "OLYMPUS BEYOND": the trade in a time x price space. The real price path since the entry (the chart post's 5-min closes + the live
+// price) is replayed as a glowing light trail; stop and target are light walls across the whole span (the stop's curtain hangs down, the
+// target's rises), the entry is a translucent position plane, the bead + targeting reticle ride the end of the trail. Still view: it draws on
+// data changes (+ a short tween), never every frame. Nothing in it is decoration that looks like data: every line is a real price.
+let WALLTEX = null;
+function wallTex(T) {      // a vertical alpha ramp (bright at the level, fading away): shared by every light wall
+  if (WALLTEX) return WALLTEX;
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,1)');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 64); WALLTEX = new T.CanvasTexture(cv); WALLTEX.__nqglShared = true; return WALLTEX;
+}
 function gl3d(st, c) {
   const G = window.NQX && window.NQX.gl;
   if (!G || typeof G.view !== 'function') {     // x-gl loads later on some pages: gl's 'nqx-gl-ready' (or the page's load) mounts the 3D view then
@@ -421,70 +459,71 @@ function gl3d(st, c) {
       const INSET = 14, grp = new T.Group(); scene.add(grp);
       const add = (o) => { grp.add(o); return o; };
       const basic = (col, op) => new T.MeshBasicMaterial({ color: new T.Color(col), transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
-      let vw = 3.8, vh = 3.8, W = 1.6, cx = -0.9, pxH = 300;
-      const planes = c.levels.map((l) => {
-        const g = new T.Group(), col = COL[l.kind] || '#9d59ee';
-        // no renderable nested under another renderable (x-gl's warm-up hides a mesh whose children are meshes): a Group holds them side by side
-        const m = new T.Group(), geo = new T.PlaneGeometry(1, 0.34);
-        m.add(new T.Mesh(geo, basic(col, l.kind === 'entry' ? 0.12 : 0.22)));
-        m.add(new T.LineSegments(new T.EdgesGeometry(geo), new T.LineBasicMaterial({ color: new T.Color(col), transparent: true, opacity: 0.95 })));
-        const scan = new T.Mesh(new T.PlaneGeometry(1, 0.012), basic(col, 0.8)); scan.position.y = 0.1; m.add(scan);   // a holo scan line across each plane
-        m.rotation.x = -0.95; g.add(m);   // tilted back ~55 deg: a floating holo plane in perspective
-        if (H && H.glowSprite && l.kind !== 'entry') { const gs = H.glowSprite(col, 1); gs.material.opacity = 0.32; g.add(gs); g.__glow = gs; }
-        g.__m = m; g.__scan = scan; add(g); return g;
+      let vw = 3.8, vh = 3.8, pxW = 336, pxH = 280;
+      // one Group per level, renderables side by side (never a renderable inside a renderable)
+      const levels = c.levels.map((l) => {
+        const g = new T.Group(), col = COL[l.kind] || '#9d59ee', wallKind = l.kind === 'stop' || l.kind === 'target' || l.kind === 'bestop';
+        const line = new T.Mesh(new T.PlaneGeometry(1, 0.012), basic(col, 0.95)); g.add(line);                       // the level itself: a bright filament
+        let wall = null;
+        if (wallKind) {                                                                                                 // the light wall: a curtain off the level
+          wall = new T.Mesh(new T.PlaneGeometry(1, 0.42), new T.MeshBasicMaterial({ color: new T.Color(col), map: wallTex(T), transparent: true, opacity: 0.5, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
+          const up = l.kind === 'target'; wall.position.y = up ? 0.21 : -0.21; if (!up) wall.rotation.z = Math.PI; g.add(wall);
+        } else {                                                                                                        // the entry (or BE) position plane: flat, receding
+          const pl = new T.Mesh(new T.PlaneGeometry(1, 0.5), basic(col, l.kind === 'entry' ? 0.1 : 0.16)); pl.rotation.x = -1.2; g.add(pl);
+        }
+        if (H && H.glowSprite && l.kind !== 'entry') { const gs = H.glowSprite(col, 0.8); gs.material.opacity = 0.4; g.add(gs); g.__glow = gs; }
+        g.__line = line; g.__wall = wall; g.__pl = g.children.find((o) => o !== line && o !== wall && o.isMesh) || null; add(g); return g;
       });
-      const rail = add(new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 8), basic('#9d59ee', 0.55)));
-      const fill = add(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1, 10), basic('#77db89', 0.9)));
-      const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.075, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); bead.add(core);
+      // the trail (the real path) + a soft glow tube under it, rebuilt when the path changes
+      const trailMat = basic('#f1c14b', 1), glowMat = basic('#f1c14b', 0.22);
+      let trail = null, tglow = null, pathKey = '';
+      const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.07, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); bead.add(core);
       const halo = H && H.glowSprite ? H.glowSprite('gold', 0.8) : null; if (halo) bead.add(halo);
-      // the reticle: outer progress ring (entry -> target), inner ring with 4 gaps that turns, crosshair ticks
-      const ret = new T.Group(); ret.scale.setScalar(1.35); bead.add(ret);
-      const track = new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)); ret.add(track);
-      // gl v7: the progress arc is an energy ring (flowing dashes on the filled part); the v6 ring geometry when the helper is not there
+      const ret = new T.Group(); ret.scale.setScalar(1.25); bead.add(ret);
+      ret.add(new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)));
       const er = H && H.energyRing ? H.energyRing({ radius: 0.313, tube: 0.014, color: 'gold', value: 0, dashes: 28, speed: 0.6 }) : null; if (er) ret.add(er);
-      let arc = null; const setArc = (f) => { if (er) { er.set(Math.max(0, f)); if (er.setColor) er.setColor(f >= 0 ? 'gold' : '#ff6b81'); return; } if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
+      let arc = null;
+      const setArc = (f) => { if (er) { er.set(Math.max(0, f)); if (er.setColor) er.setColor(f >= 0 ? 'gold' : '#ff6b81'); return; }
+        if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
         arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
       const inner = new T.Group(); ret.add(inner);
       for (let i = 0; i < 4; i++) inner.add(new T.Mesh(new T.RingGeometry(0.19, 0.2, 24, 1, i * Math.PI / 2 + 0.25, Math.PI / 2 - 0.5), basic('#f2eefb', 0.55)));
-      for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.PlaneGeometry(0.07, 0.008), basic('#f1c14b', 0.85)); const a = i * Math.PI / 2; t.position.set(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0); t.rotation.z = a; ret.add(t); }
-      // a column of light from the bead (profit only): additive, fades upward
-      const beam = new T.Mesh(new T.PlaneGeometry(0.05, 1), basic('#77db89', 0.35)); beam.visible = false; add(beam);
-      // depth: a faint holo grid wall behind the planes + a sparse field of motes (decoration only: no data in them)
-      const gridG = new T.BufferGeometry(), gv = [];
-      for (let i = 0; i <= 8; i++) { const x = -1 + i * 0.25; gv.push(x, -1, 0, x, 1, 0); }
-      for (let j = 0; j <= 8; j++) { const y = -1 + j * 0.25; gv.push(-1, y, 0, 1, y, 0); }
-      gridG.setAttribute('position', new T.Float32BufferAttribute(gv, 3));
-      const wall = add(new T.LineSegments(gridG, new T.LineBasicMaterial({ color: new T.Color('#9d59ee'), transparent: true, opacity: 0.13, depthWrite: false })));
-      const mg = new T.BufferGeometry(), mv = []; let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
-      for (let i = 0; i < 70; i++) mv.push((rnd() - 0.5) * 2, (rnd() - 0.5) * 2, (rnd() - 0.5) * 0.8);
-      mg.setAttribute('position', new T.Float32BufferAttribute(mv, 3));
-      const motes = add(new T.Points(mg, new T.PointsMaterial({ color: new T.Color('#f1c14b'), size: 0.025, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending })));
-      grp.rotation.y = -0.32;
-      let L0 = null, stale = false, goal = 0, cur = null, y0 = 0, frac = 0, t0 = 0;
-      const fit = () => { const a = Math.min(y0, cur), b = Math.max(y0, cur); fill.position.y = (a + b) / 2; fill.scale.y = Math.max(0.001, b - a); fill.visible = bead.visible && b - a > 0.005;
-        beam.visible = bead.visible && !stale && cur > y0 + 0.01; if (beam.visible) { const top = yOf(0); beam.position.set(bead.position.x, (cur + top) / 2, -0.01); beam.scale.y = Math.max(0.001, top - cur); } };
+      grp.rotation.y = -0.16; grp.rotation.x = 0.06;
+      let L0 = null, stale = false, frac = 0, t0 = 0, goal = null, cur = null;
       const yOf = (f) => { const inner2 = (pxH - 2 * INSET) / pxH; return (0.5 - (INSET / pxH + f * inner2)) * vh; };   // the same rows as the HTML labels
+      const plot = () => { const l = -vw / 2 + (6 / pxW) * vw, r = -vw / 2 + 0.47 * vw; return { l, w: r - l }; };   // the reticle at the trail's end stays clear of the labels (from 54%)
       const place = () => {
         if (!L0) return;
-        const left = -vw / 2, slabW = vw * 0.54; W = slabW * 0.74; cx = left + slabW * 0.2 + W / 2 + vw * 0.02;
-        L0.planes.forEach((p, i) => { const g = planes[i]; if (!g) return; g.position.set(cx, yOf(p.y), 0); g.__m.scale.set(W, 1, 1); if (g.__glow) { g.__glow.position.x = -W / 2 + 0.1; g.__glow.scale.set(0.9, 0.9, 1); } });
-        const rx = left + slabW * 0.12 + vw * 0.02; rail.position.set(rx, 0, 0); fill.position.x = rx;
-        wall.position.set(cx, 0, -0.6); wall.scale.set(W * 0.62, vh * 0.46, 1); motes.position.set(cx, 0, 0); motes.scale.set(W * 0.6, vh * 0.48, 1);
-        const pe = L0.planes.find((p) => p.kind === 'entry'); y0 = pe ? yOf(pe.y) : 0; fill.material.color.set(c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#77db89'); rail.scale.y = vh * (pxH - 2 * INSET) / pxH; bead.position.x = rx;
-        if (L0.bead != null) { goal = yOf(L0.bead); if (cur == null) cur = goal; bead.visible = true; } else bead.visible = false;
-        core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; ret.visible = !stale || true; setArc(frac); if (cur != null) fit();
+        const P = plot(), cx = P.l + P.w / 2;
+        L0.planes.forEach((p, i) => { const g = levels[i]; if (!g) return; g.position.set(cx, yOf(p.y), 0); g.__line.scale.x = P.w; if (g.__wall) g.__wall.scale.x = P.w; if (g.__pl) g.__pl.scale.x = P.w;
+          if (g.__glow) g.__glow.position.x = P.w / 2 - 0.05; });
+        // the trail through the real path
+        const pts = (L0.trail || []).map((q) => new T.Vector3(P.l + q.x * P.w, yOf(q.y), 0.02));
+        const key = pts.map((q) => q.x.toFixed(3) + ',' + q.y.toFixed(3)).join(';');
+        if (key !== pathKey) {
+          pathKey = key; [trail, tglow].forEach((o) => { if (o) { grp.remove(o); o.geometry.dispose(); } }); trail = tglow = null;
+          if (pts.length >= 2) {
+            const curve = new T.CatmullRomCurve3(pts, false, 'centripetal'), seg = Math.min(240, pts.length * 6);
+            trail = add(new T.Mesh(new T.TubeGeometry(curve, seg, 0.011, 6, false), trailMat));
+            tglow = add(new T.Mesh(new T.TubeGeometry(curve, seg, 0.04, 6, false), glowMat));
+          }
+        }
+        trailMat.color.set(stale ? '#8a7fa0' : c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#f1c14b'); glowMat.color.copy(trailMat.color);
+        const end = pts.length ? pts[pts.length - 1] : null;
+        if (end) { goal = end; if (!cur) cur = end.clone(); bead.visible = true; } else bead.visible = false;
+        core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; setArc(frac);
       };
       S = { set: (L, cc, Mx) => { L0 = L; stale = !!(Mx.price && Mx.price.stale); frac = cc.toGoal != null ? cc.toGoal : 0; place(); ctx.invalidate(900); } };
       setTimeout(() => { if (st.__lastM && st.__layout) st.__layout(st.__lastM); }, 0);   // the view builds after three.js loads: lay out the data it missed
       return {
-        update: (dt, t) => {
-          if (cur != null) { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 8); bead.position.y = cur; fit(); }
-          t0 += dt || 0.016; inner.rotation.z = -t0 * 0.9; motes.rotation.y = t0 * 0.05; planes.forEach((g, i) => { if (g.__scan) g.__scan.position.y = 0.15 * Math.sin(t0 * 1.4 + i); });
+        update: (dt) => {
+          if (goal && cur) { cur.lerp(goal, Math.min(1, (dt || 0.016) * 8)); bead.position.copy(cur); }
+          t0 += dt || 0.016; inner.rotation.z = -t0 * 0.9;
         },
-        resize: (w, hh) => { pxH = hh || 300; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
-        dispose: () => { S = null; if (arc) arc.geometry.dispose(); }
+        resize: (w, hh) => { pxW = w || 336; pxH = hh || 280; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; pathKey = ''; place(); },
+        dispose: () => { S = null; [trail, tglow].forEach((o) => o && o.geometry.dispose()); if (arc) arc.geometry.dispose(); }
       };
-    }, { poster, still: true, host: st.closest('.xc-card') || null, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 } });   // direct mode (slow copies): gl opens the card (.nqgl-hole); the stage goes see-through in CSS
+    }, { poster, still: true, host: st.closest('.xc-card') || null, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 } });
     st.__gl = { set: (...a) => S && S.set(...a), view: { dispose: () => v && v.remove && v.remove() } };
   } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
 }
