@@ -1,0 +1,49 @@
+/* DASH v6 motion layer (dash-motion 2026-12-03): the timing tokens, odometer, press, tilt, section entry, the Low switch.
+ * design owns looks (colours, glass, glow); this file owns time and cost. html[data-motion=low] (set by x-motion.js) = still + cheap. */
+:root {
+  /* design's tokens (x-design v6 --x-*) win; these are the fallbacks when the kit is not on the page */
+  --nqm-fast: var(--x-fast, 200ms); --nqm-base: var(--x-med, 280ms); --nqm-slow: var(--x-slow, 350ms);
+  --nqm-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1));          /* ease-out: every enter / settle */
+  --nqm-spring: var(--x-spring, cubic-bezier(.34, 1.4, .5, 1));    /* a small overshoot: dock, press release */
+  --nqx-blur: var(--x-blur, 16px);
+}
+
+/* odometer: the screen reader reads the final value; the eye sees digit columns roll, then plain text again */
+.nqm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nqm-odo { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; vertical-align: baseline; }
+.nqm-col { display: inline-block; height: 1em; overflow: hidden; line-height: 1em; }
+.nqm-strip { display: flex; flex-direction: column; will-change: transform; }
+.nqm-strip > span { height: 1em; line-height: 1em; }
+[data-nqm-dir=up] { text-shadow: 0 0 14px rgba(119, 219, 137, .45); transition: text-shadow .4s var(--nqm-ease); }
+[data-nqm-dir=down] { text-shadow: 0 0 14px rgba(255, 92, 108, .4); transition: text-shadow .4s var(--nqm-ease); }
+
+/* press: a short sink, a springy release */
+.nqm-press, [data-press] { transition: transform var(--nqm-base) var(--nqm-spring), box-shadow var(--nqm-fast) var(--nqm-ease); -webkit-tap-highlight-color: transparent; }
+.nqm-press.nqm-down, [data-press].nqm-down { transform: scale(.97); transition-duration: 90ms; transition-timing-function: ease-out; }
+
+/* tilt: the card turns in 3D around its centre; design may use --nqm-gx/--nqm-gy for a glare highlight */
+.nqm-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, 0deg)) rotateY(var(--nqm-ry, 0deg)); transform-style: preserve-3d; backface-visibility: hidden; }
+
+/* section entry (frame calls NQX.motion.section(panel, dir)) */
+.nqm-in { animation: nqm-in var(--nqm-slow) var(--nqm-ease) both; }
+.nqm-in-r { animation: nqm-in-r var(--nqm-slow) var(--nqm-ease) both; }
+.nqm-in-l { animation: nqm-in-l var(--nqm-slow) var(--nqm-ease) both; }
+@keyframes nqm-in { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+@keyframes nqm-in-r { from { opacity: 0; transform: translateX(18px); } }
+@keyframes nqm-in-l { from { opacity: 0; transform: translateX(-18px); } }
+
+/* the Auto / Full / Low switch */
+.nqm-switch { display: grid; gap: 6px; }
+.nqm-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #0b0910; border: 1px solid #3e255e; }
+.nqm-seg button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: #b9b0c9; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em; cursor: pointer; }
+.nqm-seg button[aria-pressed=true] { background: #16131e; color: #f1c14b; box-shadow: inset 0 0 0 1px #4d2e76, 0 0 14px rgba(157, 89, 238, .35); }
+.nqm-seg button:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.nqm-why { font: 500 12px/1.3 system-ui, -apple-system, sans-serif; color: #8d84a0; padding: 0 4px; }
+
+/* LOW: no motion, no tilt, no blur (the costliest paint on a phone); everything still shows, nothing is blank */
+html[data-motion=low] { --nqx-blur: 0px; --x-blur: 0px; }
+html[data-motion=low] *, html[data-motion=low] *::before, html[data-motion=low] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+  transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+}
+html[data-motion=low] .nqm-tilt { transform: none !important; }
