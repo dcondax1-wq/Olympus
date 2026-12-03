@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machine Room lab</title>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="x-design.css?v=1"><!-- the v5 design system (branch dash-design; the frame lane loads it on the page) -->
+<link rel="stylesheet" href="x-system.css?v=1">
+<style>html,body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(157,89,238,.22),transparent 60%),#000;color:#f2eefb;overflow-x:hidden}main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}</style>
+<!-- DASH v5 lane "system" lab: mounts THE MACHINE ROOM alone. ?demo=1 = the fixture (x-system-demo.json, a real Nov 27 post moved to now);
+     without it = the PC's live public post (pc_feed.js + nqfeed.js). Read only. -->
+<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
+</head>
+<body>
+<main><div id="room"></div></main>
+<script src="pchealth_core.js"></script>
+<script src="alerts_core.js"></script>
+<script src="x-design.js?v=1"></script>
+<script src="x-system.js?v=1"></script>
+<script>
+(function () {
+  var demo = /[?&]demo=1\b/.test(location.search);
+  window.__room = window.NQX.system.mount(document.getElementById('room'), { feed: window.__LITE__ || null, base: new URL('.', location.href).href, demo: demo });
+})();
+</script>
+</body>
+</html>
