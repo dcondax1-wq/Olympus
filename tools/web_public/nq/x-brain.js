@@ -502,7 +502,13 @@ function gl3d(host, getM) {
         lines.renderOrder = 4; grp.add(lines);
         const heads = [0, 1, 2, 3].map(() => { const sp = H.glowSprite ? H.glowSprite('#ffffff', 0.55) : null; if (sp) { sp.visible = false; sp.material.depthTest = false; sp.renderOrder = 7; grp.add(sp); } return sp; });
         const linkOf = {}; b.net.links.forEach(([a, c], j) => { linkOf[a + '-' + c] = j; linkOf[c + '-' + a] = j; });
-        L.net = { grp, cores, pos, lines, LC, base, heads, linkOf, fires: b.net.fires.slice(0, 4).reverse() };
+        const fires = b.net.fires.slice(0, 4).reverse();
+        const ribbons = fires.map((F) => {   // the trail itself: a glowing ribbon along the decision's real path, revealed by uR
+          if (!H.ribbon || F.ids.length < 2) return null;
+          const r = H.ribbon(F.ids.map((k) => pos[k]), { width: 0.06, color: F.ok ? '#77db89' : i ? '#ffe39a' : '#d9c2ff', opacity: 0 });
+          if (r.material) { r.material.depthTest = false; } r.renderOrder = 5; grp.add(r); return r;
+        });
+        L.net = { grp, cores, pos, lines, LC, base, heads, linkOf, fires, ribbons };
       };
       let replay0 = -1, lastKey = '', tNow = 0;
       const sync = (M) => {
@@ -533,7 +539,7 @@ function gl3d(host, getM) {
             NN.fires.forEach((F, f) => {
               const head = NN.heads[f], p = (t - replay0 - f * FIRE_GAP) / FIRE_S;
               if (!head) return;
-              if (replay0 < 0 || p < 0 || p > 1.6 || F.ids.length < 1) { head.visible = false; return; }
+              if (replay0 < 0 || p < 0 || p > 1.6 || F.ids.length < 1) { head.visible = false; const rb0 = NN.ribbons[f]; if (rb0 && rb0.material && rb0.material.uniforms) rb0.material.uniforms.uO.value = 0; return; }
               const segs = Math.max(1, F.ids.length - 1), x = Math.min(1, p) * segs, s0 = Math.min(segs - 1, Math.floor(x)), fr = x - s0;
               const a = NN.pos[F.ids[s0]], c = NN.pos[F.ids[Math.min(F.ids.length - 1, s0 + 1)]];
               head.visible = p <= 1.05; head.position.set(a[0] + (c[0] - a[0]) * fr, a[1] + (c[1] - a[1]) * fr, a[2] + (c[2] - a[2]) * fr);
@@ -545,6 +551,8 @@ function gl3d(host, getM) {
                 for (let v = 0; v < 2; v++) { const o = j * 6 + v * 3; NN.LC[o] = Math.max(NN.LC[o], cc.r * fade); NN.LC[o + 1] = Math.max(NN.LC[o + 1], cc.g * fade); NN.LC[o + 2] = Math.max(NN.LC[o + 2], cc.b * fade); }
               }
               if (F.fail !== null && p >= 0.98 && NN.cores[F.fail] && NN.cores[F.fail].halo) NN.cores[F.fail].halo.material.opacity = 0.55 + 0.45 * fade;
+              const rb = NN.ribbons[f];
+              if (rb && rb.material && rb.material.uniforms) { rb.material.uniforms.uR.value = Math.min(1, Math.max(0, p)); rb.material.uniforms.uO.value = p < 0 ? 0 : fade * 0.9; }
             });
             NN.lines.geometry.attributes.color.needsUpdate = true;
           });
