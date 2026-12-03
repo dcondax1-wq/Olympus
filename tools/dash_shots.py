@@ -78,6 +78,11 @@ def build(wt: str) -> dict:
             files = sh(["git", "diff", "--name-only", "--diff-filter=U"], cwd=wt, check=False).stdout.split()
             sh(["git", "merge", "--abort"], cwd=wt, check=False)
             conflicts[ln] = files
+            # a conflict on the lane's own lab/test files (the lead's version bumps): the lane's side wins
+            if sh(["git", "merge", "-q", "--no-edit", "-X", "theirs", "origin/" + ln], cwd=wt, check=False).returncode == 0:
+                merged.append(ln + " (theirs)")
+            else:
+                sh(["git", "merge", "--abort"], cwd=wt, check=False)
         else:
             merged.append(ln)
     return {"merged": merged, "conflicts": conflicts, "heads": heads}
