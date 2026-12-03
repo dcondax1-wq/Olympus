@@ -277,8 +277,8 @@ def home(b, base: str) -> None:
         pg.close()
     pg, errs = v5_page(b, base, 390, 844, "#gateCard")
     pg.wait_for_timeout(8600)   # the cards above fill in: the frame keeps the card pinned for ~8 s
-    check("c. v5: #gateCard (the Ares link) opens Trade and keeps the card in view",
-          pg.evaluate("NQF.current()") == "trade" and pg.evaluate("Math.abs(document.getElementById('gateCard').getBoundingClientRect().top) < 300"))
+    check("c. v8: #gateCard (the Ares link) opens More (critic v8: Trade ends at the chart) and keeps the card in view",
+          pg.evaluate("NQF.current()") == "more" and pg.evaluate("Math.abs(document.getElementById('gateCard').getBoundingClientRect().top) < 300"))
     pg.close()
     pg, errs = v5_page(b, base, 390, 844, "#journal")
     check("c. v5: #journal opens Journal", pg.evaluate("NQF.current()") == "journal")
