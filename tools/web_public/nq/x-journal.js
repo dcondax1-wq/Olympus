@@ -243,6 +243,7 @@ export function demoTrades() {
 
 /* =========================================================================================== bars + the bot's step log */
 const DAYS = new Map();   // day -> Promise<{bars, events} | null>
+const DAYV = new Map();   // day -> the bars once loaded (the tunnel card reads the VIX band back from the 18:00 open)
 function getJSON(url) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 9000) : 0;
   return fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm));
@@ -281,6 +282,47 @@ export function stepsFor(t, events) {
 function sweepOf(steps) {
   const s = (steps || []).find((x) => /swept/i.test(x.text)); if (!s) return '';
   const m = /swept\s+(.+?)(?::|\(|$)/i.exec(s.text); return m ? m[1].trim() : '';
+}
+
+/** the VIX band label (the brain's bands) */
+const vixBand = (v) => (v < 15 ? 'VIX <15' : v < 20 ? 'VIX 15-20' : v < 25 ? 'VIX 20-25' : 'VIX 25+');
+/**
+ * "what the bot saw" at the fill, from the trade's own logged fields only (— when a field is missing; ≈ when derived):
+ * model state (the bot's last logged step before the fill, or the PC's live words for an open trade), the sweep (the swept level;
+ * LIT's stop sits 1 tick beyond the sweep extreme, so the extreme = stop -/+ 1 tick), the VIX band (LIT aims at the 18:00 open +/- one
+ * VIX move: with the day's 18:00 bar the VIX is read back from the target), R (stop size, $ at risk, room to the target, the result).
+ * bars = the CME day's 5-min bars (or null). Returns [{k, v, tone?, est?}].
+ */
+export function botSaw(t, bars, live) {
+  const rows = [], lit = t.bot !== 'ATLAS';
+  const st = (t.steps || []).filter((x) => x.t <= t.t + 60), last = st[st.length - 1];
+  const ms = last ? String(last.text).replace(/^swept/i, 'Swept') : t.open && live ? String(live) : '';
+  rows.push({ k: 'MODEL STATE', v: ms ? (ms.length > 90 ? ms.slice(0, 89) + '…' : ms) : '—' });
+  const sw = t.sweep || sweepOf(t.steps), lvl = lit && num(t.stop) !== null && num(t.entry) !== null ? t.stop + t.dir * 0.25 : null;
+  rows.push({ k: 'SWEEP', v: sw || lvl !== null ? `${sw ? sw.split(',')[0].trim() : 'Low/high'}${lvl !== null ? ` @ ${px(lvl)}` : ''}` : '—', est: lvl !== null && !sw });
+  let vb = '—', est = false;
+  if (num(t.target) !== null && num(t.entry) !== null && t.pts) {
+    const tr = Math.abs(t.target - t.entry) / t.pts;
+    vb = `target ${px(t.target)} · ${tr.toFixed(1)}R room${lit && tr >= 7.95 ? ' (banked at 8R)' : ''}`;
+    const b0 = bars && bars.length ? bars[0] : null;
+    if (lit && b0 && tr < 7.95 && (C.et(b0[0]) || {}).hm === '18:00' && num(b0[1])) {
+      const v = Math.abs(t.target - b0[1]) / b0[1] * Math.sqrt(252) * 100;
+      if (v > 5 && v < 90) { vb = `${vixBand(v)} (≈${v.toFixed(1)}) · ${vb}`; est = true; }
+    }
+  }
+  rows.push({ k: lit ? 'VIX BAND' : 'TARGET', v: vb, est });
+  const rk = [];
+  if (t.pts) rk.push(`stop ${t.pts.toFixed(2)} pts`);
+  if (num(t.risk) !== null) rk.push(`${money(t.risk).replace('+', '')} risk`);
+  if (!t.open && num(t.r) !== null) rk.push(`result ${rtxt(t.r)}`);
+  rows.push({ k: 'R', v: rk.length ? rk.join(' · ') : '—', tone: t.open ? '' : tone(t.usd) });
+  return rows;
+}
+/** the age of a trade row's source: "upload to 2026-11-27 · 6 d old" */
+export function sawAge(t, now) {
+  const src = t.src === 'demo' ? 'DEMO fixture' : t.src === 'feed' ? 'PC feed' : t.src === 'review' ? 'weekly review' : 'upload';
+  const d = Math.floor(((now || Date.now() / 1000) - t.t) / 86400);
+  return t.src === 'demo' ? 'DEMO fixture · not a real trade' : `${src} ${t.srcDay || ''} · trade ${d < 1 ? 'today' : d === 1 ? '1 d ago' : d + ' d ago'}`.replace('  ', ' ');
 }
 
 /* =========================================================================================== narration */
@@ -406,7 +448,7 @@ const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', clos
 const DSI = { chev: 'forward', back: 'back', up: 'trendUp', dn: 'trendDown' };
 function icon(n) {
   const I = typeof window !== 'undefined' && window.NQX && window.NQX.icons;     // x-design v6's one icon set when loaded
-  if (I && I.get) { try { const sv = I.get(DSI[n] || n, { size: n === 'up' || n === 'dn' ? 12 : 20 }); if (sv) { sv.classList.add('xj-i', `xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); return sv; } } catch (_) { /* mine below */ } }
+  if (I && I.get) { try { const sv = I.get(DSI[n] || n, { size: n === 'up' || n === 'dn' ? 12 : 20 }); if (sv) { sv.classList.add('xj-i', `xj-ds-${n}`);   /* not xj-i-<n>: the set's pause / play are strokes, our fill rule would blank them */ sv.setAttribute('aria-hidden', 'true'); return sv; } } catch (_) { /* mine below */ } }
   const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
   sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', `xj-i xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', ICONS[n] || ''); sv.appendChild(pa); return sv;
 }
@@ -433,6 +475,7 @@ function mount(el, ctx) {
   if (!c.base) S.base = new URL('./', import.meta.url).href;
   clear(el); el.classList.add('xj', 'x-root');
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
+  const liveMS = () => { const f = c.feed || {}, L = f.lite || {}, X = window.X; return (typeof L.model_state === 'string' && L.model_state) || (typeof f.model_state === 'string' && f.model_state) || (X && X.live && typeof X.live.model_state === 'string' ? X.live.model_state : ''); };
   // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real');
@@ -666,6 +709,8 @@ function mount(el, ctx) {
     const fact = (k, v, cls) => { const d = h('div', `xj-fact ${cls || ''}`); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', v)); facts.appendChild(d); };
     fact('Result', t.open ? 'open' : money(t.usd), tone(t.usd)); fact('R', t.open ? '—' : rtxt(t.r), tone(t.usd)); fact('Rule', t.open ? '—' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); fact('Time', t.open ? '—' : dur(t.xt - t.t));
     ov.appendChild(facts);
+    // what the bot saw at the fill: a holo card that tilts under the finger (spring), rows light up one by one
+    R.saw = h('section', 'xj-saw x-holo'); R.saw.setAttribute('aria-label', 'What the bot saw'); ov.appendChild(R.saw); drawSaw(R, null); tilt(R.saw);
     const det = h('details', 'xj-det'); det.appendChild(h('summary', '', 'Prices'));
     const grid = h('dl', 'xj-lv big');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
@@ -690,6 +735,7 @@ function mount(el, ctx) {
       if (S.R !== R) return;
       if (events && !t.steps) t.steps = stepsFor(t, events);
       R.F = num(t.entry) !== null ? frameOf(t, bars) : null;
+      if (bars && bars.length) DAYV.set(t.day, bars); drawSaw(R, bars);
       mount3d(R);
       R.n = R.F ? R.F.bars.length : 60;
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
@@ -701,6 +747,25 @@ function mount(el, ctx) {
     };
     if (t.bars) ready(t.bars, null); else dayData(S, t.day).then((d) => ready(d && d.bars, d && d.events));
   }
+  function drawSaw(R, bars) {
+    const t = R.t, box = R.saw; clear(box);
+    const hd = h('div', 'xj-sawh'); hd.appendChild(h('b', '', 'WHAT THE BOT SAW')); hd.appendChild(h('small', `xj-sawage${t.src === 'demo' ? ' demo' : ''}`, sawAge(t))); box.appendChild(hd);
+    const dl = h('dl', 'xj-sawg');
+    botSaw(t, bars, liveMS()).forEach((r, i) => { const d = h('div', `xj-sawr${r.tone ? ' ' + r.tone : ''}`); d.style.setProperty('--i', String(i));
+      d.appendChild(h('dt', '', r.k)); d.appendChild(h('dd', '', r.v + (r.est ? '  ≈' : ''))); dl.appendChild(d); });
+    box.appendChild(dl);
+  }
+  /** the tilt-under-the-finger: a damped spring toward the pointer (rotateX/Y <= 7deg), back to flat on leave; off for reduced motion */
+  function tilt(el) {
+    if (REDUCE) return;
+    let gx = 0, gy = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0;
+    const step = () => { vx = (vx + (gx - x) * 0.16) * 0.72; vy = (vy + (gy - y) * 0.16) * 0.72; x += vx; y += vy;
+      el.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`); el.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`); el.style.setProperty('--gx', `${(50 + x * 40).toFixed(1)}%`);
+      raf = Math.abs(gx - x) + Math.abs(gy - y) + Math.abs(vx) + Math.abs(vy) > 0.002 ? requestAnimationFrame(step) : 0; };
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+    el.addEventListener('pointermove', (e) => { const b = el.getBoundingClientRect(); gx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1)); gy = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1)); go(); });
+    el.addEventListener('pointerleave', () => { gx = 0; gy = 0; go(); });
+  }
   /**
    * the 3D replay (x-gl, the page's ONE WebGL engine; never our own context): candles as glowing bars, entry / stop / target as see-through
    * planes into the depth, the gold close ribbon drawing on, a glow + burst at the exit. The 2D canvas stays until the first 3D frame, and
@@ -711,6 +776,17 @@ function mount(el, ctx) {
     if (!G || typeof G.view !== 'function' || !R.F || R.v3) return;
     const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box); R.glBox = box;
     const t = R.t, B = R.F.bars, n = B.length;
+    // bloom only where the GPU copy is quick (x-gl measured it): on a slow-copy device the blit already costs, the glow sprites carry the light
+    let slowCopy = true; try { const st = G.stats && G.stats(); slowCopy = !st || !!st.copySlow || st.quality === 'low'; } catch (_) { /* unknown: no bloom */ }
+    // the finger: drag = orbit (springs back), hover = a small parallax tilt
+    const aim = { x: 0, y: 0, drag: false, px: 0, py: 0, ox: 0, oy: 0 };
+    const onMove = (e) => { const b = R.stage.getBoundingClientRect(); if (!b.width) return;
+      if (aim.drag) { aim.ox = Math.max(-0.7, Math.min(0.7, aim.ox + (e.clientX - aim.px) / b.width * 2.2)); aim.oy = Math.max(-0.3, Math.min(0.35, aim.oy + (e.clientY - aim.py) / b.height * 1.2)); aim.px = e.clientX; aim.py = e.clientY; }
+      else if (e.pointerType === 'mouse') { aim.x = ((e.clientX - b.left) / b.width) * 2 - 1; aim.y = ((e.clientY - b.top) / b.height) * 2 - 1; } };
+    const onDown = (e) => { aim.drag = true; aim.px = e.clientX; aim.py = e.clientY; };
+    const onUp = () => { aim.drag = false; };
+    R.stage.addEventListener('pointermove', onMove); R.stage.addEventListener('pointerdown', onDown); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    R.unaim = () => { R.stage.removeEventListener('pointermove', onMove); R.stage.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
     try {
       R.v3 = G.view(box, (c) => {
         const T = c.THREE, Cc = c.C, W = 5.0, HH = 2.5, grp = new T.Group(); c.scene.add(grp);
@@ -724,43 +800,90 @@ function mount(el, ctx) {
           m.compose(new T.Vector3(X(i), (Y(b[1]) + Y(b[4])) / 2, 0), new T.Quaternion(), new T.Vector3(bw, Math.max(0.008, Math.abs(Y(b[4]) - Y(b[1]))), bw)); body[k].setMatrixAt(j, m);
           m.compose(new T.Vector3(X(i), (Y(b[2]) + Y(b[3])) / 2, 0), new T.Quaternion(), new T.Vector3(bw * 0.18, Math.max(0.008, Y(b[2]) - Y(b[3])), bw * 0.18)); wick[k].setMatrixAt(j, m); });
         for (const q of body.concat(wick)) { q.count = 0; q.frustumCulled = false; grp.add(q); }   // instance bounds are not tracked: never cull
-        // the levels: planes reaching back into the depth from the entry bar on, a bright front edge, a label
-        const x0 = X(R.F.entryI) - W / n / 2, span = W / 2 - x0;
-        const level = (v, col, op, txt) => {
+        // the walls: entry / stop / target as holo glass (a shelf into the depth + an upright fin on the front edge) from the entry bar on;
+        // a wall flashes and throws sparks the moment price touches it
+        const x0 = X(R.F.entryI) - W / n / 2, span = W / 2 - x0, walls = [];
+        const wall = (v, col, txt, up) => {
           if (num(v) === null) return;
-          const pl = new T.Mesh(new T.PlaneGeometry(span, 1.4), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false }));
-          pl.rotation.x = -Math.PI / 2; pl.position.set(x0 + span / 2, Y(v), -0.55); grp.add(pl);
-          const edge = c.h.ribbon([[x0, Y(v), 0.15], [W / 2, Y(v), 0.15]], { width: 0.012, color: col, opacity: 0.9 }); grp.add(edge);
-          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.12, color: col }); lab.position.set(x0 + 0.62, Y(v) + 0.1, 0.2); grp.add(lab);
+          const g2 = new T.Group(); g2.position.set(x0 + span / 2, Y(v), 0); grp.add(g2);
+          const shelf = c.h.holoMesh ? c.h.holoMesh(new T.BoxGeometry(span, 0.03, 1.3), { color: col, opacity: 0.3, lines: 14 }) : new T.Mesh(new T.BoxGeometry(span, 0.03, 1.3), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14, depthWrite: false }));
+          shelf.position.z = -0.5; g2.add(shelf);
+          const fin = new T.Mesh(new T.PlaneGeometry(span, 0.2), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+          fin.position.z = 0.15; g2.add(fin);
+          const edge = c.h.ribbon([[-span / 2, 0, 0.16], [span / 2, 0, 0.16]], { width: 0.014, color: col, opacity: 0.95 }); g2.add(edge);
+          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.12, color: col }); lab.position.set(-span / 2 + 0.62, 0.11 * up, 0.42); lab.renderOrder = 5; g2.add(lab);
+          walls.push({ v, col, fin, g: g2, hit: false, flash: 0 });
         };
-        level(t.target, Cc.mint, 0.10, 'TGT'); level(t.stop, Cc.red, 0.14, 'STOP'); level(t.entry, Cc.gold, 0.16, 'ENTRY');
+        wall(t.target, Cc.mint, 'TGT', t.dir); wall(t.stop, Cc.red, 'STOP', -t.dir); wall(t.entry, Cc.gold, 'ENTRY', t.dir);   // labels away from each other
         const zone = (a, b, col, op) => { if (num(a) === null || num(b) === null) return; const hgt = Math.abs(Y(a) - Y(b)); const z = new T.Mesh(new T.BoxGeometry(span, hgt, 0.5), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); z.position.set(x0 + span / 2, (Y(a) + Y(b)) / 2, -0.3); grp.add(z); };
-        zone(t.entry, t.stop, Cc.red, 0.07); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.05);
-        const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.03, color: 'gold', opacity: 0.9 }); grp.add(rib);
+        zone(t.entry, t.stop, Cc.red, 0.06); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.045);
+        // the sweep: LIT's swept extreme (1 tick inside the stop) as a violet line up to the entry; sparks on the bar that took it
+        const lit = t.bot !== 'ATLAS', swL = lit && num(t.stop) !== null ? t.stop + t.dir * 0.25 : null;
+        let swI = -1;
+        if (swL !== null) {
+          for (let i = R.F.entryI; i >= 0; i--) { const b = B[i]; if (t.dir === 1 ? b[3] <= swL + 0.25 : b[2] >= swL - 0.25) { swI = i; break; } }
+          const sx = X(Math.max(0, swI < 0 ? 0 : swI - 3));
+          grp.add(c.h.ribbon([[sx, Y(swL), 0.18], [X(R.F.entryI), Y(swL), 0.18]], { width: 0.016, color: 'violet', opacity: 0.95 }));
+          const sl = c.h.textSprite('SWEEP', { height: 0.1, color: 'violet' }); sl.position.set(sx + 0.24, Y(swL) - t.dir * 0.1, 0.2); grp.add(sl);
+        }
+        // the price: a gold ribbon drawing on, a bright comet head gliding between closes, a short hot light trail behind it
+        const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.028, color: 'gold', opacity: 0.85 }); grp.add(rib);
+        const trail = c.h.ribbon([[0, 0, 0.22], [0.01, 0, 0.22]], { width: 0.075, color: 'gold', opacity: 0.5 }); grp.add(trail);
+        const head = c.h.glowSprite(Cc.gold, 0.42), core = c.h.glowSprite('white', 0.12); grp.add(head); grp.add(core);
         const ent = c.h.glowSprite(Cc.gold, 0.35); ent.position.set(X(R.F.entryI), Y(t.entry), 0.25); ent.visible = false; grp.add(ent);
         const win = Math.round(t.usd || 0) >= 0, ex = c.h.glowSprite(win ? Cc.mint : Cc.red, 0.5); ex.visible = false; grp.add(ex);
         if (num(t.exit) !== null) ex.position.set(X(R.F.exitI), Y(t.exit), 0.25);
+        c.h.burst(grp, { at: [0, -40, 0], count: 1, life: 0.05 });   // warms the spark shader with the scene (no compile hitch at the first real burst)
         c.camera.position.set(0, 0.9, 5.9); c.camera.lookAt(0, 0.22, 0);
-        let lastK = -1, burst = false, clock = 0;
+        let lastK = -1, burst = false, swept = false, clock = 0, rBest = 0, rWorst = 0, tone0 = '';
+        const cam = { x: 0, vx: 0, yaw: 0, vyaw: 0, pit: 0, vpit: 0 };
+        const spring = (o, k, goal, dt) => { const a = (goal - o[k]) * 60 - o['v' + k] * 11; o['v' + k] += a * dt; o[k] += o['v' + k] * dt; };   // critically-ish damped
+        const closeAt = (p) => { const i = Math.max(0, Math.min(n - 1, Math.floor(p))), f = Math.min(1, p - i), a = B[i][4], b = i + 1 < n ? B[i + 1][4] : a; return [X(i) + (i + 1 < n ? f * W / n : 0), a + (b - a) * f]; };
         return {
           update(dt) {
             const RR = S.R === R ? R : null; if (!RR) return;
-            clock += dt || 0;
+            dt = Math.min(0.05, dt || 0.016); clock += dt;
             const k = Math.min(n, Math.floor(RR.p) + 1);
             if (k !== lastK) {
               lastK = k;
               for (const q of [0, 1]) { let cnt = 0; while (cnt < idx[q].length && idx[q][cnt] < k) cnt++; body[q].count = cnt; wick[q].count = cnt; body[q].instanceMatrix.needsUpdate = true; wick[q].instanceMatrix.needsUpdate = true; }
               if (k >= 2) rib.setPoints(B.slice(0, k).map((b, i) => [X(i), Y(b[4]), 0.2]));
               ent.visible = k > R.F.entryI;
+              if (swI >= 0 && k > swI && !swept) { swept = true; c.h.burst(grp, { at: [X(swI), Y(swL), 0.3], color: 'violet', count: 26, speed: 1.1, size: 0.1 }); }
+              if (k <= swI) swept = false;
+              // a wall touched by this bar (after the fill): flash + sparks where price met it
+              const b = B[k - 1];
+              for (const w2 of walls) { const touch = k - 1 > R.F.entryI && b[3] <= w2.v && b[2] >= w2.v;
+                if (touch && !w2.hit) { w2.hit = true; w2.flash = 1; c.h.burst(grp, { at: [X(k - 1), Y(w2.v), 0.3], color: w2.col, count: 22, speed: 1.2, size: 0.1 }); }
+                if (k - 1 <= R.F.entryI) w2.hit = false; }
               const out = !t.open && num(t.exit) !== null && k > R.F.exitI; ex.visible = out;
-              if (out && !burst) { burst = true; c.h.burst(grp, { at: [ex.position.x, ex.position.y, 0.3], color: win ? Cc.mint : Cc.red, count: 40 }); }
+              if (out && !burst) { burst = true; c.h.burst(grp, { at: [ex.position.x, ex.position.y, 0.3], color: win ? Cc.mint : Cc.red, count: 48 }); }
               if (!out) burst = false;
             }
-            grp.rotation.y = Math.sin(clock * 0.35) * 0.09 - 0.12; grp.rotation.x = 0.06;
+            // the comet: between closes, the trail = the last ~8 bars + the head, colored by the open R; +1R, +2R.. throw mint sparks
+            const [hx, hp] = closeAt(RR.p), hy = Y(hp); head.position.set(hx, hy, 0.24); core.position.set(hx, hy, 0.26);
+            const pulse = 1 + Math.sin(clock * 6) * 0.08; head.scale.setScalar(0.42 * pulse); ent.scale.setScalar(0.35 * (1 + Math.sin(clock * 3) * 0.12));
+            const i0 = Math.max(0, Math.floor(RR.p) - 8), tp = []; for (let i = i0; i <= Math.min(n - 1, Math.floor(RR.p)); i++) tp.push([X(i), Y(B[i][4]), 0.22]); tp.push([hx, hy, 0.22]);
+            if (tp.length >= 2) trail.setPoints(tp);
+            const inT = RR.p >= R.F.entryI && (t.open || RR.p <= R.F.exitI + 1), r = inT && t.pts ? (hp - t.entry) * t.dir / t.pts : 0;
+            const tn = !inT ? 'gold' : r >= 0 ? 'mint' : 'red'; if (tn !== tone0) { tone0 = tn; trail.setColor(tn); head.material.color = c.h.color(tn); }
+            if (inT && Math.floor(r) > rBest && r >= 1) { rBest = Math.floor(r); c.h.burst(grp, { at: [hx, hy, 0.3], color: 'mint', count: 16 + rBest * 6, speed: 1, size: 0.09 }); }
+            if (inT && r <= -0.5 && rWorst === 0) { rWorst = -1; c.h.burst(grp, { at: [hx, hy, 0.3], color: 'red', count: 12, speed: 0.8, size: 0.08 }); }
+            if (RR.p < R.F.entryI) { rBest = 0; rWorst = 0; }
+            for (const w2 of walls) { w2.flash *= Math.pow(0.04, dt); w2.fin.material.opacity = 0.1 + w2.flash * 0.55; w2.g.scale.y = 1 + w2.flash * 2.5; }
+            // the camera follows the head (spring), the finger orbits / tilts, a slow idle drift keeps it alive
+            spring(cam, 'x', Math.max(-1.3, Math.min(1.3, hx * 0.5)), dt);
+            spring(cam, 'yaw', aim.ox + aim.x * 0.12 + Math.sin(clock * 0.3) * 0.05 - 0.1, dt);
+            spring(cam, 'pit', aim.oy + aim.y * 0.06 + 0.06, dt);
+            if (!aim.drag) { aim.ox *= Math.pow(0.25, dt); aim.oy *= Math.pow(0.25, dt); }
+            grp.rotation.y = cam.yaw; grp.rotation.x = cam.pit;
+            c.camera.position.x = cam.x; c.camera.lookAt(cam.x * 0.85, 0.22, 0);
           },
           dispose() {},
         };
-      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
+      // blit, always: the replay is a full-screen sheet ABOVE the page, so a direct view (drawn on the page-wide canvas behind
+      // everything, its hosts made see-through) would show the journal through the sheet
+      }, { host: R.stage, mode: 'blit', fx: slowCopy ? undefined : { bloom: 1.1, threshold: 0.45, vignette: 0.45 }, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
       // switch to 3D the moment the first 3D frame lands, even when the replay is paused (paint() is not running then)
       let tries = 0; const on = setInterval(() => { tries++; if (S.R !== R || !R.v3 || tries > 60) { clearInterval(on); return; }
         if (!R.on3d && (R.v3.frames > 0 || box.classList.contains('nqgl-drawn')) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); clearInterval(on); } }, 250);
@@ -776,7 +899,9 @@ function mount(el, ctx) {
   function paint() {
     const R = S.R; if (!R) return;
     const t = R.t, at = atTime(R);
-    const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
+    // the 2D chart is hidden under the 3D: skip its redraw then (one less canvas paint in the same frame as the 3D), keep its close
+    const close = R.on3d && R.F ? (() => { const B = R.F.bars, i = Math.min(B.length - 1, Math.floor(R.p)), f = R.p - Math.floor(R.p), b = B[i];
+      return i === Math.floor(R.p) && f < 0.999 ? b[1] + (b[4] - b[1]) * Math.max(0.15, f) : b[4]; })() : drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
     if (R.v3 && !R.on3d && (R.v3.frames > 0 || (R.glBox && R.glBox.classList.contains('nqgl-drawn'))) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
@@ -819,6 +944,7 @@ function mount(el, ctx) {
     const R = S.R; if (!R) return;
     pause(); S.R = null;
     if (R.v3) { try { R.v3.remove(); } catch (_) { /* gone */ } R.v3 = null; }
+    if (R.unaim) R.unaim();
     document.removeEventListener('keydown', R.onKey); window.removeEventListener('resize', R.onResize);
     document.body.style.overflow = R.bodyOverflow || '';
     if (R.ov && R.ov.parentNode) R.ov.parentNode.removeChild(R.ov);
@@ -877,7 +1003,7 @@ function mount(el, ctx) {
       S.tunLoading = true;
       idle(() => import('./x-journal-tunnel.js?v=1').then((m) => {
         S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
-          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase() } });
+          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase(), saw: (t) => botSaw(t, DAYV.get(t.day) || null, liveMS()), age: (t) => sawAge(t) } });
         S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
         try { if (DS && DS.parallax) DS.parallax(tunHost, 0.04); } catch (_) { /* no depth scroll */ }
       }).catch(() => { tunHost.hidden = true; }));
@@ -937,5 +1063,5 @@ function mount(el, ctx) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.journal = { mount, label, result, stages, stageAt, fromWeekReview, caption, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
+window.NQX.journal = { mount, label, result, stages, stageAt, fromWeekReview, caption, botSaw, sawAge, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
 const _m = mount; window.NQX.journal.mount = (el, ctx) => (window.NQX.journal.last = _m(el, ctx));

@@ -10,7 +10,7 @@
 .xj .pos, .xj-ov .pos { color: var(--x-up, #77db89); } .xj .neg, .xj-ov .neg { color: var(--x-dn, #f87171); } .xj .flat, .xj-ov .flat { color: var(--x-gold, #f1c14b); }
 .xj-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .xj-i-play, .xj-i-pause, .xj-i-up, .xj-i-dn { fill: currentColor; stroke: none; }
-.xj-i-up, .xj-i-dn { width: 12px; height: 12px; }
+.xj-i-up, .xj-i-dn, .xj-ds-up, .xj-ds-dn { width: 12px; height: 12px; }
 
 /* ---------- header: kicker + age, the hero $, coverage, 3 stats, the timeline */
 .xj-head { position: relative; padding: 14px 14px 12px; border-radius: var(--x-r-lg, 20px); overflow: hidden; background: var(--xj-glass);
@@ -243,7 +243,7 @@
 .xjt-r { padding: 3px 9px; border-radius: 999px; font: 700 13px var(--x-mono, ui-monospace, monospace); background: rgba(157, 89, 238, .18); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .4); }
 .xjt-who { margin: 0 0 10px; font: 600 13px var(--x-mono, ui-monospace, monospace); color: var(--x-soft, #cfcadb); }
 .xjt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0 0 12px; }
-.xjt-grid div:last-child { grid-column: 1 / -1; }
+.xjt-grid div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .xjt-grid dt { font: 600 9px var(--x-mono, ui-monospace, monospace); letter-spacing: .16em; color: var(--x-muted, #9a95a8); }
 .xjt-grid dd { margin: 0; font: 700 14px/1.3 var(--x-font, system-ui); }
 .xjt-go { width: 100%; min-height: 48px; border: 0; border-radius: 14px; cursor: pointer; font: 700 14px var(--x-data, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase;
@@ -256,3 +256,30 @@
 @media (prefers-reduced-motion: reduce) { .xjt-card, .xjt-card::before { animation: none !important; } }
 
 .xj-micro { display: block; margin: 0 0 6px; font: 600 9px/1.2 var(--x-data, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--xj-dim); opacity: .8; }
+
+/* v8: what the bot saw (replay holo card that tilts under the finger + the tunnel card rows); springy presses */
+.xj-saw { margin: 10px 0; padding: 12px 14px 10px; border-radius: 16px; background: linear-gradient(165deg, rgba(40, 26, 66, .55), rgba(8, 5, 14, .8));
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; will-change: transform; overflow: hidden; touch-action: pan-y; }
+.xj-saw::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 80% at var(--gx, 50%) -10%, rgba(241, 193, 75, .16), transparent 60%); mix-blend-mode: screen; }
+.xj-sawh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.xj-sawh b { font: 700 11px var(--x-mono, ui-monospace, monospace); letter-spacing: .2em; color: var(--x-gold, #f1c14b); text-shadow: 0 0 14px rgba(241, 193, 75, .45); }
+.xj-sawage { font: 600 10px var(--x-mono, ui-monospace, monospace); color: var(--x-muted, #9a95a8); padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .35); }
+.xj-sawage.demo { color: var(--x-gold, #f1c14b); box-shadow: inset 0 0 0 1px rgba(241, 193, 75, .5); }
+.xj-sawg { display: grid; gap: 7px; margin: 0; }
+.xj-sawr { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0 0; border-top: 1px solid rgba(157, 89, 238, .16);
+  animation: xjSawIn .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.xj-sawr:first-child { border-top: 0; padding-top: 0; }
+.xj-sawr dt { font: 600 9px var(--x-mono, ui-monospace, monospace); letter-spacing: .16em; color: var(--x-muted, #9a95a8); }
+.xj-sawr dd { margin: 0; font: 600 13px/1.35 var(--x-font, system-ui); color: var(--x-text, #ebe9f1); overflow-wrap: anywhere; }
+.xj-sawr.pos dd { color: var(--x-up, #77db89); } .xj-sawr.neg dd { color: var(--x-dn, #ff6b81); }
+@keyframes xjSawIn { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+.xjt-saw { display: grid; gap: 6px; margin: 0 0 8px; }
+.xjt-saw div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; animation: xjSawIn .5s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.xjt-saw dt { font: 600 9px var(--x-mono, ui-monospace, monospace); letter-spacing: .16em; color: var(--x-muted, #9a95a8); padding-top: 2px; }
+.xjt-saw dd { margin: 0; font: 600 12.5px/1.35 var(--x-font, system-ui); overflow-wrap: anywhere; }
+.xjt-age { display: block; margin: 0 0 10px; font: 600 10px var(--x-mono, ui-monospace, monospace); color: var(--x-muted, #9a95a8); }
+.xj-pbtn, .xjt-go, .xj-chip, .xjt-btn { transition: transform .45s cubic-bezier(.2, 1.6, .4, 1), box-shadow .3s; }
+.xj-pbtn:active, .xjt-go:active, .xj-chip:active, .xjt-btn:active { transform: scale(.92); transition-duration: .08s; }
+.xj-stage { cursor: grab; touch-action: pan-y; } .xj-stage:active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .xj-sawr, .xjt-saw div { animation: none !important; } .xj-saw { transform: none !important; } .xj-pbtn, .xjt-go, .xj-chip, .xjt-btn { transition: none !important; } }

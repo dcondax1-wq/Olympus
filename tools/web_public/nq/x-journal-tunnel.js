@@ -66,8 +66,13 @@ export function mountTunnel(host, o) {
     card.appendChild(h('p', 'xjt-who', `${t.acct} · ${t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'LIT'} · ${t.side}`));
     const g = h('dl', 'xjt-grid');
     const kv = (k, v) => { const d = h('div'); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); g.appendChild(d); };
-    kv('RULE', t.open ? '—' : F.rule(t)); kv('IN TRADE', t.open ? '—' : F.dur(t)); kv('WHY', F.why(t));
+    kv('RULE', t.open ? '—' : F.rule(t)); kv('IN TRADE', t.open ? '—' : F.dur(t));
     card.appendChild(g);
+    // what the bot saw at the fill (model state, sweep, VIX band, R): real fields only, — when missing, the source's age under it
+    if (F.saw) { const sw = h('dl', 'xjt-saw'); sw.setAttribute('aria-label', 'What the bot saw');
+      F.saw(t).forEach((r, k) => { const d = h('div', r.tone || ''); d.style.setProperty('--i', String(k)); d.appendChild(h('dt', '', r.k)); d.appendChild(h('dd', '', r.v + (r.est ? '  ≈' : ''))); sw.appendChild(d); });
+      card.appendChild(sw); if (F.age) card.appendChild(h('small', 'xjt-age', F.age(t))); }
+    else kv('WHY', F.why(t));
     const go = h('button', 'xjt-go', '3D replay'); go.type = 'button'; go.addEventListener('click', (e) => { e.stopPropagation(); closeCard(); o.onReplay(t.id); });
     card.appendChild(go);
     card.hidden = false; S.card = i; x.focus();
