@@ -4,8 +4,8 @@
   font:15px/1.4 var(--x-font,-apple-system,system-ui,sans-serif);color:var(--fg)}
 .xu-card *,.xu-feed *{box-sizing:border-box}
 .xu-it.ok,.xu-card.ok,.xu-feed.ok,.xu-sum.ok{--c:var(--ok)}.xu-it.info{--c:var(--info)}.xu-it.warn,.xu-card.warn,.xu-sum.warn{--c:var(--warn)}.xu-it.bad,.xu-card.bad,.xu-sum.bad{--c:var(--bad)}.xu-card.none,.xu-sum.none{--c:var(--mut)}
-.xu-card{display:grid;gap:6px;padding:14px;border-radius:20px;text-decoration:none;color:inherit;position:relative;
-  background:linear-gradient(180deg,rgba(24,18,36,.85),rgba(4,3,8,.9));box-shadow:0 0 0 1px rgba(157,89,238,.3) inset,0 16px 36px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--c) 18%,transparent);
+.xu-card{display:grid;gap:6px;padding:14px;border-radius:20px;text-decoration:none;color:inherit;position:relative}
+.xu-card:not(.x-holo):not(.x-card){background:linear-gradient(180deg,rgba(24,18,36,.85),rgba(4,3,8,.9));box-shadow:0 0 0 1px rgba(157,89,238,.3) inset,0 16px 36px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--c) 18%,transparent);
   transition:transform var(--x-fast,200ms) var(--x-spring,cubic-bezier(.34,1.56,.64,1))}
 .xu-card:active{transform:scale(.985)}
 .xu-head{display:grid;grid-template-columns:16px 1fr auto auto;gap:10px;align-items:center;min-height:44px}
@@ -20,7 +20,8 @@
 .xu-age{font:600 11px var(--x-data,ui-monospace,monospace);color:var(--mut);white-space:nowrap}
 .xu-none{margin:0;color:var(--mut);font-size:13.5px}
 /* the full feed */
-.xu-feed{position:relative;padding:30px 14px 14px;border-radius:22px;background:linear-gradient(180deg,rgba(24,18,36,.85),rgba(4,3,8,.9));box-shadow:0 0 0 1px rgba(157,89,238,.28) inset,0 20px 44px rgba(0,0,0,.6)}
+.xu-feed{position:relative;padding:30px 14px 14px;border-radius:22px}
+.xu-feed:not(.x-holo):not(.x-card){background:linear-gradient(180deg,rgba(24,18,36,.85),rgba(4,3,8,.9));box-shadow:0 0 0 1px rgba(157,89,238,.28) inset,0 20px 44px rgba(0,0,0,.6)}
 .xu-micro{position:absolute;left:18px;top:10px;z-index:2}
 .xu-fh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .xu-title{margin:0;display:flex;gap:8px;align-items:center;font:700 12px var(--x-data,ui-monospace,monospace);letter-spacing:1.8px;text-transform:uppercase}
@@ -44,3 +45,11 @@ html.x-calm .xu-dot.big,html.x-lowpower .xu-dot.big{animation:none}
 /* motion (CLS): the card and the feed hold their final size before the first post lands */
 .xu-card{min-height:196px;align-content:start}
 .xu-feed{min-height:340px}
+/* ALL GOOD: mint check chips of what was verified + when */
+.xu-oks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.xu-ok{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:600 12px var(--x-data,ui-monospace,monospace);color:var(--ok);
+  border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 9%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--ok) 18%,transparent)}
+.xu-ok svg{width:14px;height:14px}
+.xu-last{display:flex;align-items:center;gap:8px;font:600 11px var(--x-data,ui-monospace,monospace);color:var(--mut);letter-spacing:.4px}
+.xu-card.ok .xu-say{font-size:24px;letter-spacing:-.2px}
+.xu-card.ok .xu-dot.big{width:16px;height:16px;box-shadow:0 0 10px var(--ok),0 0 26px var(--ok),0 0 44px color-mix(in srgb,var(--ok) 50%,transparent)}

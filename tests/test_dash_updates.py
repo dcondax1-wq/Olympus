@@ -86,7 +86,7 @@ def part_b():
     check("b. budget: js <= 40 KB, css <= 12 KB", len(js.encode()) <= 40000 and len(css.encode()) <= 12000, (len(js.encode()), len(css.encode())))
     check("b. palette (violet / gold / mint, a red); no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and not re.search(r"cyan|#00ffff|#8b4513|#808000", css))
     check("b. reduced motion stops the breathing dot", "prefers-reduced-motion:reduce" in css.replace(" ", "") and "animation:none" in css.replace(" ", ""))
-    check("b. push() API exposed for other lanes", "push: push" in js)
+    check("b. API for frame + other lanes: mount (= card), push, clear, and the 'nqx-updates-ready' event", all(x in js for x in ("mount: card", "push: push", "clear: clear", "nqx-updates-ready")))
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -105,13 +105,13 @@ def part_c(shots: bool):
     base = f"http://127.0.0.1:{srv.server_address[1]}"
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText, cls: window.__cls || 0,
       card: !!document.querySelector('a.xu-card[href="#system"]'), cardItems: document.querySelectorAll('.xu-card .xu-it').length,
-      say: (document.querySelector('.xu-say') || {}).textContent, feedItems: document.querySelectorAll('.xu-feed .xu-it').length,
+      say: (document.querySelector('.xu-say') || {}).textContent, okChips: document.querySelectorAll('.xu-card .xu-ok').length, feedItems: document.querySelectorAll('.xu-feed .xu-it').length,
       seg: [...document.querySelectorAll('.xu-sb')].map((b) => [b.textContent, b.getAttribute('aria-pressed')]),
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().height)) })"""
     out = {}
     with sync_playwright() as pw:
         br = pw.chromium.launch()
-        for name, w, h, page in [("upd-390", 390, 844, "lab-updates.html?demo=1"), ("upd-1440", 1440, 900, "lab-updates.html?demo=1"), ("sys-390", 390, 844, "lab-system.html?demo=1&gl=off")]:
+        for name, w, h, page in [("upd-390", 390, 844, "lab-updates.html?demo=1"), ("good-390", 390, 844, "lab-updates.html?demo=1&good=1"), ("upd-1440", 1440, 900, "lab-updates.html?demo=1"), ("sys-390", 390, 844, "lab-system.html?demo=1&gl=off")]:
             ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if shots else 1)
             pg = ctx.new_page()
             errs = []
@@ -121,7 +121,7 @@ def part_c(shots: bool):
             pg.route("**/ntfy.sh/**", lambda r: r.fulfill(status=200, content_type="application/x-ndjson", body=""))
             pg.route("**/fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
             pg.goto(base + "/nq/" + page, wait_until="domcontentloaded")
-            pg.wait_for_selector(".xu-feed .xu-it", timeout=15000)
+            pg.wait_for_selector(".xu-feed .xu-it" if name != "good-390" else ".xu-card .xu-ok", timeout=15000)
             pg.wait_for_timeout(1200)
             o = pg.evaluate(read)
             if name == "upd-390":
@@ -148,6 +148,8 @@ def part_c(shots: bool):
     U = out["upd-390"]
     check("c. Command card: links to #system, a headline, at most 3 items, DEMO shown", U["card"] and U["say"] and 1 <= U["cardItems"] <= 3 and "DEMO" in U["text"], {k: U[k] for k in ("card", "say", "cardItems")})
     check("c. feed: Problems / All switch (Problems first), All shows more, a fix opens on tap", U["seg"][0][1] == "true" and U["all"]["feedItems"] > U["feedItems"] and U["fixOpen"], (U["seg"], U["feedItems"], U["all"]["feedItems"], U.get("fixOpen")))
+    G = out["good-390"]
+    check("c. ALL GOOD state: 'All good' + mint check chips of what was verified + 'Checked with the PC report' age", G["say"] == "All good" and G["okChips"] >= 2 and "Checked with the PC report" in G["text"], {k: G[k] for k in ("say", "okChips")})
     S = out["sys-390"]
     check("c. System shows the Updates feed instead of the old Needs-you card", S["feedItems"] >= 1 and "NEEDS YOU" not in S["text"].upper(), S["feedItems"])
 

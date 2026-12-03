@@ -156,7 +156,12 @@
       S.demo = true;
       getJSON(S.base + 'x-system-demo.json').then(function (fx) {
         if (!fx) { notify(); return; }
-        var s = shiftTimes(fx, Math.round(Date.now() / 1000 - 240 - fx.anchor)); S.post = s.post; notify();
+        var s = shiftTimes(fx, Math.round(Date.now() / 1000 - 240 - fx.anchor)); S.post = s.post;
+        if (ctx.demoGood) {   // lab only: the same post with every problem fixed, to show the ALL GOOD state
+          var ck = {}; for (var k in S.post.ck) ck[k] = S.post.ck[k]; ck.need = null; ck.nt = [1, 1, 1];
+          S.post = Object.assign({}, S.post, { ck: ck, sh: null, rd: null, rc: null });
+        }
+        notify();
       });
       return;
     }
@@ -171,8 +176,12 @@
   }
 
   /** the compact Command card */
+  function okWord(x) {   // the ok items as 1-3 word chips
+    return x.k === 'pc_ok' ? 'PC reporting' : x.k === 'armed' ? x.txt.replace(/^All (\d+) accounts armed\.$/, '$1 accounts armed') : cut(x.txt.replace(/\.$/, ''), 26);
+  }
   function card(host, ctx) {
     ctx = ctx || {}; start(ctx);
+    var lastT = null;
     function draw() {
       var m = model(S.post, S.cloud, S.pushed, Date.now() / 1000), X = D();
       var a = el('a', 'xu-card ' + m.worst); a.href = '#system'; a.setAttribute('aria-label', 'Updates: ' + m.say + '. Open the full list in System.');
@@ -183,10 +192,23 @@
       if (S.demo) head.appendChild(el('span', 'xu-demo', 'DEMO'));
       head.appendChild(el('span', 'xu-go', '›'));
       a.appendChild(head);
-      var show = (m.problems.length ? m.problems : m.items).slice(0, 3);
-      if (!show.length) a.appendChild(el('p', 'xu-none', 'Waiting for the first PC report.'));
-      show.forEach(function (x) { a.appendChild(row(x, S.demo, false)); });
+      if (m.problems.length) m.problems.slice(0, 3).forEach(function (x) { a.appendChild(row(x, S.demo, false)); });
+      else if (m.items.length) {   // ALL GOOD: what was checked, as mint check chips (real ok items only) + when
+        var oks = m.items.filter(function (x) { return x.lvl === 'ok'; }), chips = el('div', 'xu-oks');
+        oks.slice(0, 4).forEach(function (x) {
+          var c = el('span', 'xu-ok');
+          if (X && X.icon) c.appendChild(X.icon('check')); else c.appendChild(el('i', 'xu-dot'));
+          c.appendChild(document.createTextNode(okWord(x))); chips.appendChild(c);
+        });
+        a.appendChild(chips);
+        var last = el('div', 'xu-last'); last.appendChild(el('span', null, 'Checked with the PC report'));
+        last.appendChild(ageChip(m.items[0].t, S.demo)); a.appendChild(last);
+        m.items.filter(function (x) { return x.lvl === 'info'; }).slice(0, 2).forEach(function (x) { a.appendChild(row(x, S.demo, false)); });
+      } else a.appendChild(el('p', 'xu-none', 'Waiting for the first PC report.'));
       host.textContent = ''; host.appendChild(a);
+      var pt = S.post ? postT(S.post) : null;   // a NEW post: the panel's refresh effect (scan + edge + specular sweep)
+      if (X && X.scan && pt != null && lastT != null && pt > lastT) X.scan(a);
+      lastT = pt;
     }
     S.subs.push(draw); draw();
     return { refresh: draw };
@@ -213,7 +235,8 @@
       h.appendChild(seg); p.appendChild(h);
       p.appendChild(el('p', 'xu-sum ' + m.worst, m.say + (S.demo ? ' · DEMO' : '')));
       var list = filter === 'all' ? m.items : m.problems, ul = el('div', 'xu-list');
-      if (!list.length) ul.appendChild(el('p', 'xu-none', filter === 'all' ? 'No update yet: waiting for the first PC report.' : 'No problem right now.'));
+      if (!list.length) ul.appendChild(el('p', 'xu-none', filter === 'all' ? 'No update yet: waiting for the first PC report.' : 'No problem right now. Verified:'));
+      if (!list.length && filter !== 'all') m.items.filter(function (x) { return x.lvl === 'ok'; }).forEach(function (x) { ul.appendChild(row(x, S.demo, true)); });   // ALL GOOD: what was checked
       list.slice(0, 30).forEach(function (x) { ul.appendChild(row(x, S.demo, true)); });
       p.appendChild(ul);
       host.textContent = ''; host.appendChild(p);
@@ -229,6 +252,11 @@
     notify(); return true;
   }
 
-  NQX.updates = { card: card, feed: feed, push: push, model: model, mask: mask, _state: S };
+  /** remove a pushed item when its source recovers (ports: clear('ports:bars')) */
+  function clear(k) { var n = S.pushed.length; S.pushed = S.pushed.filter(function (x) { return x.k !== String(k); }); if (S.pushed.length !== n) notify(); return S.pushed.length !== n; }
+
+  // frame's slot calls NQX.updates.mount(el, ctx): the Command card
+  NQX.updates = { mount: card, card: card, feed: feed, push: push, clear: clear, model: model, mask: mask, _state: S };
+  try { root.dispatchEvent(new Event('nqx-updates-ready')); } catch (e) { /* node / old browser */ }
   if (typeof module !== 'undefined' && module.exports) module.exports = NQX.updates;
 })(typeof window !== 'undefined' ? window : globalThis);
