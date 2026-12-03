@@ -57,7 +57,7 @@ LANE = "blitzlane"
 RUN_NAME, STOP_NAME, RUN_LOCK_NAME = "blitz_lane_run.json", "blitz_lane_stop", "blitz_lane_run.lock"
 DEFAULT_CFG = {"on": False, "account": "Sim101", "risk_usd": 150.0, "max_micros": 10, "max_per_day": 6, "max_day_loss_usd": 1500.0,
                "grad_account": "the ATLAS funded 25K (next to ATLAS)", "grad_size": "$150 risk a trade (about 1-3 micros)"}
-EXTRA_KEYS = ("set_at", "nt_folder")
+EXTRA_KEYS = ("set_at", "nt_folder", "grad_rule")   # grad_rule: engine/blitz_grad.rule_of ("g2" = the 2-look gate; owner decides)
 TICK, PV, COMM = 0.25, 2.0, 1.90
 TGT_R = 20.0                # BLITZ's OCO limit (blitz.TGT_R: never reached in practice)
 MAX_LATE_S = 30             # the model fills at the next bar's open: act within 30 s of the signal bar's close, else not chased
