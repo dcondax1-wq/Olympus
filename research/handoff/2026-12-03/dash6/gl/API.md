@@ -52,7 +52,7 @@ User choice: `NQX.gl.setQuality('high'|'low'|'off')` (saved), `NQX.gl.clearQuali
 | `glowMat(color, {power, intensity, opacity})` | fresnel rim-glow material (additive); `.setColor()` |
 | `glowSprite(color, size)` | soft additive light blob |
 | `textSprite(text, {height, color, weight, font, glow})` | crisp label; `.setText()` |
-| `ringGauge({radius, tube, value, color, track})` | progress ring from 12 o'clock, clockwise; `.set(0..1)` returns ms (tween) |
+| `ringGauge({radius, tube, value, color, track, ticks})` | progress ring from 12 o'clock, clockwise; `.set(0..1)` returns ms (tween); `ticks: [0.5]` or `[{at, color}]` = fixed rule marks |
 | `burst(parentOrScene, {at:[x,y,z], color, count, speed, life, size})` | particle burst, cleans itself; returns ms |
 | `ribbon(points, {width, color, opacity})` | glowing line strip; `.setPoints()`, `.reveal(ms)` returns ms |
 | `color(c)` | THREE.Color from a name or hex |
@@ -60,7 +60,7 @@ User choice: `NQX.gl.setQuality('high'|'low'|'off')` (saved), `NQX.gl.clearQuali
 In still views, call `c.invalidate(ms)` with the ms a tween/burst returns.
 
 ## Colors (`NQX.gl.C`, plain sRGB, no color management)
-violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c14b`, mint `#77db89`, red `#ff5a6e`, white `#f6f1ff`, card `#16131e`.
+violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c14b`, mint `#77db89`, red `#ff4d6a`, white `#f6f1ff`, card `#16131e`.
 
 ## The ambient background
 Violet nebula + perspective grid + stars + a faint gold NQ price ribbon, ~30 fps, paused off-tab.
@@ -73,3 +73,14 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
 
 ## Debug
 `NQX.gl.stats()` -> `{quality, live, lost, frames, views, visible, rendering[], dpr, ambient, copySlow, direct[], canvas, mem}`.
+
+## Head 4 additions (motion round 1)
+- three.js boots after LCP when the page has only the ambient (load + 1.5 s + idle <= 2.5 s); at once (after load + idle) when a view mounts.
+- Shaders compile in their own idle task before a view's first draw (no compile inside a frame).
+- Ambient renders at 1 CSS px per pixel (0.6 on low) into a target and is upscaled; <= 30 fps; not re-rendered while scrolling (parallax glides after);
+  frozen after 20 s without input, wakes on touch / scroll / key.
+- Animated views: ~30 fps unless the page was touched in the last 2.5 s (then display rate).
+- Motion switch: `NQX.motion.low()` true -> 3D off (posters); window event `nqx:motion` {detail: {low}} flips it live.
+- The quality probe sets `html.x-lowpower` (design's solid-glass class) when it drops to low/off.
+- Events: window `nqx-gl-ready` (NQX.gl exists), `nqx-gl-live` (3D up, detail = {quality}).
+- `NQX.gl.choice` = saved user choice ('auto' if none); `stats().forced` = ?gl= or saved choice.
