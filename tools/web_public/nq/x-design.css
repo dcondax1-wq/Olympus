@@ -364,3 +364,9 @@ html.x-calm .x-edge::after, html.x-calm .x-roll > span { animation: none !import
 .x-edge::before { z-index: 1; }   /* the comet rides above the gradient ring */
 /* hero: its fill is a clipped gradient, so the chromatic edge is a (static) filter on the finished glyphs, not an offset text-shadow */
 .x-hero .x-big__usd { filter: drop-shadow(-1px 0 rgba(var(--x-violet-rgb), .8)) drop-shadow(1px 0 rgba(var(--x-gold-rgb), .55)); }
+/* page tilt (frame: --nq-tx / --nq-ty on <html>, -1..1, zero under reduced motion): every panel floats by depth and the specular band follows the phone */
+.x-card[data-z="1"] { translate: calc(var(--nq-tx, 0) * 2px) calc(var(--nq-ty, 0) * 2px); }
+.x-card[data-z="2"] { translate: calc(var(--nq-tx, 0) * 4px) calc(var(--nq-ty, 0) * 4px); }
+.x-card[data-z="3"] { translate: calc(var(--nq-tx, 0) * 7px) calc(var(--nq-ty, 0) * 7px); }
+.x-spec::before { opacity: .35; transform: translateX(calc(var(--nqm-gx, var(--x-mx, calc(50% + var(--nq-tx, 0) * 45%))) * 2.2 - 60%)) skewX(-18deg); }
+@media (prefers-reduced-motion: reduce) { .x-card[data-z] { translate: none; } }

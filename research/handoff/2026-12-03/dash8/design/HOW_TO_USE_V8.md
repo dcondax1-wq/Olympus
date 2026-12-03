@@ -14,3 +14,4 @@ Every v6 and v7 rule and class still holds (dash6/design/HOW_TO_USE_V6.md, dash7
 2. For your own numbers: `decode(node, text)` on first show, `roll(node, text)` on change.
 3. Call `c.refresh(ts)` when data lands (scan line + edge sweep + specular sweep + age chip).
 4. Truth rules unchanged: real data with age chips, "—" for missing, DEMO labelled, no emoji.
+- Page tilt (frame's NQX.tilt, --nq-tx/--nq-ty on <html>): every panel floats by its depth (z1 2 px, z2 4 px, z3 7 px at full tilt) and the specular band follows the phone. Lanes do nothing. Reduced motion = still.

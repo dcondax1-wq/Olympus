@@ -182,6 +182,9 @@ def browser():
             v8 = p.evaluate("""() => { const c = document.querySelector('.x-hero'); return [!!c.querySelector(':scope > .x-spec'), getComputedStyle(c.querySelector('.x-edge'), '::after').backgroundImage.startsWith('conic-gradient'),
                   /drop-shadow/.test(getComputedStyle(c.querySelector('.x-big__usd')).filter) && /rgba[(]157, 89, 238/.test(getComputedStyle(document.querySelector('.x-tile__v')).textShadow)]; }""")
             check(tag + " v8: specular glass layer, gradient ring on the rim, chromatic edge on the numerals", v8 == [True, True, True], v8)
+            tl = p.evaluate("""() => { const h = document.documentElement, c = document.querySelector('.x-hero'); h.style.setProperty('--nq-tx', '1'); h.style.setProperty('--nq-ty', '-0.5');
+                  const t = getComputedStyle(c).translate; h.style.removeProperty('--nq-tx'); h.style.removeProperty('--nq-ty'); return t; }""")
+            check(tag + " v8 page tilt: frame's --nq-tx/--nq-ty float a z3 panel by depth (7 px at full tilt)", tl == "7px -3.5px", tl)
             hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
                   return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
                           [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud') && k.querySelector(':scope > .x-ruler')),
