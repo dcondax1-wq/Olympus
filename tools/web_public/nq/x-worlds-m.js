@@ -15,6 +15,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const DASH = '—';
+const holo = (node, z) => { try { if (NS.design && typeof NS.design.holo === 'function') NS.design.holo(node, { z }); } catch (_) { /* plain glass stays */ } };
 const decode = (n, t) => { try { if (NS.design && typeof NS.design.decode === 'function' && !(NS.design.reduced && NS.design.reduced())) NS.design.decode(n, t); } catch (_) { /* plain text stays */ } };
 const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
 const LVL = { ok: COL.mint, warn: COL.gold, bad: COL.red };
@@ -107,7 +108,7 @@ function rows(P, demo) {
   const box = el('div', 'xw-rows');
   for (const [k, v, s] of R) {
     const r = el('div', 'xw-row'); r.appendChild(el('span', 'xw-k', k));
-    const vv = el('b', 'xw-v', v); r.appendChild(vv); if (s) r.appendChild(el('small', 'xw-s', s)); box.appendChild(r);
+    const vv = el('b', 'xw-v', v); decode(vv, v); r.appendChild(vv); if (s) r.appendChild(el('small', 'xw-s', s)); box.appendChild(r);
   }
   const age = el('p', 'xw-age'); age.dataset.lvl = demo ? 'demo' : P.age.lvl;
   age.textContent = demo ? 'DEMO · example numbers, not your accounts' : `${P.age.from || 'Source'} · ${P.age.text}`;
@@ -121,7 +122,9 @@ function makeSheet() {
   if (D) { const s = D.sheet({ title: '' }); s.el.classList.add('xw-sheet'); return { open(title, nodes) { const t = s.el.querySelector('.x-sheet__title'); if (t) t.textContent = title; s.body.textContent = ''; nodes.forEach((n) => s.body.appendChild(n)); s.open(); }, close() { s.close(); }, el: s.el }; }
   // stand-in when the design kit is missing: a plain dialog (never blank)
   const back = el('div', 'xw-back'), sh = el('div', 'xw-sheet xw-plain'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
-  const h = el('h2', 'xw-h'), x = el('button', 'xw-x', '✕'), body = el('div'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+  const h = el('h2', 'xw-h'), body = el('div');
+  const x = NS.design && typeof NS.design.ibtn === 'function' ? NS.design.ibtn('close', 'Close', () => {}) : el('button', 'xw-x', '✕');
+  x.classList.add('xw-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
   sh.append(h, x, body); back.hidden = sh.hidden = true; document.body.append(back, sh);
   const close = () => { back.hidden = sh.hidden = true; };
   back.addEventListener('click', close); x.addEventListener('click', close);
@@ -266,6 +269,7 @@ export function mount(host, ctx) {
   const list = el('div', 'xw-list'); list.setAttribute('role', 'list');
   const legend = el('p', 'xw-legend', 'Size = account size · ring = drawdown room left · moons = payouts · glow = bot armed');
   host.append(head, nqLine, stage, list, legend);
+  holo(stage, 2);
   let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null;
 
   const nqText = () => { const L = LAND.state(); return L.last ? `${L.last.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${ago(Date.now() / 1000 - L.last.t)}` : DASH; };
@@ -286,7 +290,7 @@ export function mount(host, ctx) {
       const dot = el('i', 'xw-dot'); dot.dataset.lvl = P.room.lvl;
       const nm = el('span', 'xw-pn', P.name), v = el('b', 'xw-pv', P.bal.text); decode(v, P.bal.text); const rm = el('small', 'xw-pr', P.room.frac === null ? `room ${DASH}` : `room ${Math.round(P.room.frac * 100)}%`);
       b.append(dot, nm, v, rm); b.setAttribute('aria-label', `${P.name}: ${P.bal.text}, ${rm.textContent}, ${P.armedText}. Open its numbers`);
-      b.addEventListener('click', () => pick(P.i)); list.appendChild(b);
+      b.addEventListener('click', () => pick(P.i)); list.appendChild(b); holo(b, 1);
     });
   };
   const draw = () => {
