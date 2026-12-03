@@ -155,10 +155,10 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 READ = r"""() => { const q = (s) => [...document.querySelectorAll(s)];
   const small = q('a,button,summary').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + e.textContent.trim().slice(0, 20));
   return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
-    demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-rib', '.xp-gauges', '.xp-lcal', '.xp-botcard', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
-    big: document.querySelector('.xp-rib .xp-odo') ? document.querySelector('.xp-rib .xp-odo').getAttribute('aria-label') : (document.querySelector('.xp-rib .x-big__usd') || {}).textContent || null, kit: !!document.querySelector('.xp-rib.xp-kit'),
-    tiles: q('.xp-gauge .xp-gk').map((e) => e.textContent.trim()), gv: q('.xp-gauge .xp-gv').map((e) => e.getAttribute('data-v')), huds: q('.xp-holo .xp-brk, .x-holo, .x-card .x-hud').length, rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
-    months: q('.xp-lbar').length, ages: q('.xp-age, .x-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
+    demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-terr', '.xp-beaconcard', '.xp-streamcard', '.xp-heatcard', '.xp-gauges', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
+    big: document.querySelector('.xp-terr .xp-odo') ? document.querySelector('.xp-terr .xp-odo').getAttribute('aria-label') : (document.querySelector('.xp-terr .x-big__usd') || {}).textContent || null, kit: !!document.querySelector('.xp-terr.xp-kit'),
+    tiles: q('.xp-gauge .xp-gk').map((e) => e.textContent.trim()), gv: q('.xp-gauge .xp-gv').map((e) => e.getAttribute('data-v')), huds: q('.xp-holo .xp-brk, .x-holo, .x-card .x-hud').length, rings: q('.xp-stream').length, pills: q('.xp-hc.up, .xp-hc.dn').length, beam: !!document.querySelector('.xp-beam'),
+    months: q('.xp-tpil, .xp-tstage.xp-3d').length, ages: q('.xp-age, .x-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
     tabs: q('.xp-tab').map((e) => e.textContent), webgl: q('.xp canvas').filter((c) => !c.closest('.nqgl-view')).length, glview: !!document.querySelector('.xp-stage.nqgl-view'), foot: (document.querySelector('.xp-foot') || {}).textContent,
     words: (() => { const c = (document.querySelector('.xp') || document.body).cloneNode(true); c.querySelectorAll('.xp-odo').forEach((o) => { o.textContent = o.getAttribute('aria-label'); }); c.querySelectorAll('.xp-micro, .x-micro, [aria-hidden=true]').forEach((o) => o.remove()); document.body.appendChild(c); const n = c.innerText.split(/\s+/).filter(Boolean).length; c.remove(); return n; })(), small, text: document.body.innerText }; }"""
 
@@ -203,9 +203,12 @@ def browser(shots=False):
                 if shots and w == 390 and name.startswith("demo"):
                     pg.screenshot(path=os.path.join(SHOTS, "demo-top.png"))
                 if not kill:
-                    box = pg.locator(".xp-stage").bounding_box()
-                    pg.mouse.click(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.5)
-                    o["scrub"] = pg.evaluate("document.querySelector('.xp-rib .xp-read').textContent")
+                    box = pg.locator(".xp-tstage").bounding_box()
+                    pg.mouse.click(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.6)
+                    o["scrub"] = pg.evaluate("document.querySelector('.xp-terr .xp-read').textContent")
+                    hb = pg.locator(".xp-heat").bounding_box()
+                    pg.mouse.click(hb["x"] + hb["width"] * 0.2, hb["y"] + hb["height"] * 0.3)
+                    o["heatread"] = pg.evaluate("document.querySelector('.xp-heatcard .xp-read').textContent")
                     pg.click(".xp-moresum")
                     pg.wait_for_selector(".xp-morebox .xp-cal", timeout=5000)
                     pg.locator(".xp-cc.up, .xp-cc.dn").first.click()
@@ -229,15 +232,15 @@ def browser(shots=False):
               and not re.search(r"NaN|undefined|Infinity", v["text"]) and not re.search(r"MFFU[A-Z]{2,}\d{3,}|601[6-9]\b|6020\b|BLITZ", v["text"]),
               (v["side"], v.get("side2"), v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no canvas of its own: the shared x-gl view draws the ribbon, else the 2D poster", v["webgl"] == 0 and (v["poster"] or v["glview"]), (v["webgl"], v["poster"], v["glview"]))
-    parts = [".xp-rib", ".xp-gauges", ".xp-lcal", ".xp-botcard", ".xp-more", ".xp-foot"]
+    parts = [".xp-terr", ".xp-beaconcard", ".xp-streamcard", ".xp-heatcard", ".xp-gauges", ".xp-more", ".xp-foot"]
     for k in ("demo-390", "demo-1440"):
         d = out[k]
-        check(f"c. {k}: DEMO chip, ribbon (net $ hero) + 5 holo gauges + light-bar day calendar + 2 bot rings + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
+        check(f"c. {k}: DEMO chip, terrain (net $ hero, pillars) + month beacon + bot streams + win/loss heat + 5 gauges + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
               d["demo"] and "DEMO" in d["demo"][0] and d["parts"] == parts and d["tiles"] == ["PF", "Win", "Avg $", "Max DD", "$ / month"] and all(d["gv"]) and d["huds"] >= 4
-              and d["rings"] == ["Zlarior · LIT", "ATLAS"] and len(d["pills"]) == 2 and d["months"] >= 20 and d["ages"] >= 1
-              and d["tabs"] == ["All", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and d["scrub"] and "$" in d["scrub"] and "ET" in d["cal"]
+              and d["rings"] >= 2 and d["pills"] >= 3 and d["beam"] and d["months"] >= 1 and d["ages"] >= 1
+              and d["tabs"] == ["All", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and d["scrub"] and "$" in d["scrub"] and "ET" in d["scrub"] and "ET" in d["heatread"] and "ET" in d["cal"]
               and d["moreParts"] == ["Daily P&L calendar", "Where the money comes from", "R-multiple spread", "Live vs backtest"] and d["tabbed"][0] == "ATLAS 25K", d)
-    check("c. v7: the first view is short (<= 150 words before Details, HUD micro-labels excluded)", out["demo-390"]["words"] <= 150, out["demo-390"]["words"])
+    check("c. v8: the first view stays short (<= 180 words before Details across 5 cards, HUD micro-labels excluded)", out["demo-390"]["words"] <= 180, out["demo-390"]["words"])
     rr = out["real-390"]
     check("c. no big layout jump: the placeholders at mount hold about the final height (here no PC feed / kit: within 300 px; the real page with kit + PC feed measured 5 px)", rr["h0"] > 1000 and abs(rr["h1"] - rr["h0"]) <= 300, (rr["h0"], rr["h1"]))
     r = out["real-390"]

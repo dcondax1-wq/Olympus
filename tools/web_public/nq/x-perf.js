@@ -359,7 +359,53 @@
     });
     return out;
   }
-  var core = { coverage: coverage, payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
+  /* ---------- the month plan: business/accounts.json accounts[].usd_month (an ESTIMATE per live account), summed ---------- */
+  function monthPlan(src) {
+    var biz = src && src.biz, sum = 0, n = 0;
+    arr(isObj(biz) && biz.accounts).forEach(function (a) {
+      if (!isObj(a) || String(a.status || '') !== 'live' || HIDE.test(String(a.key || ''))) return;
+      var m = /([\d,]+)/.exec(String(a.usd_month || '')); if (!m) return; var v = +m[1].replace(/,/g, ''); if (okN(v) && v > 0) { sum += v; n++; }
+    });
+    return sum ? { usd: sum, n: n, updated: isObj(biz) && isDay(biz.updated) ? biz.updated : null } : null;
+  }
+  // a month's trading days (Mon-Fri) and how many are done by `day`
+  function monthDays(day) {
+    var y = +day.slice(0, 4), m = +day.slice(5, 7), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), all = 0, done = 0;
+    for (var d = 1; d <= last; d++) { var ds = day.slice(0, 8) + (d < 10 ? '0' : '') + d, w = dayDow(ds); if (w === 0 || w === 6) continue; all++; if (ds <= day) done++; }
+    return { all: all, done: done };
+  }
+  // the terrain grid: trading days x ET entry hours, $ per cell
+  function grid(list, asofDay) {
+    list = arr(list); if (!list.length) return null;
+    var from = list[0].day, to = isDay(asofDay) && asofDay > list[list.length - 1].day ? asofDay : list[list.length - 1].day, days = [];
+    for (var n = dayNum(from); n <= dayNum(to); n++) { var d = new Date(n * 864e5).toISOString().slice(0, 10), w = dayDow(d); if (w > 0 && w < 6) days.push(d); }
+    var h0 = 2, h1 = 15; list.forEach(function (t) { if (okN(t.hour)) { if (t.hour < h0) h0 = t.hour; if (t.hour > h1) h1 = t.hour; } });
+    var cells = {}, max = 1;
+    list.forEach(function (t) {
+      var di = days.indexOf(t.day); if (di < 0 || !okN(t.hour)) return;
+      var k = di + ':' + t.hour; if (!cells[k]) cells[k] = { di: di, day: t.day, hour: t.hour, usd: 0, n: 0, bots: {} };
+      var c = cells[k]; c.usd = r2(c.usd + t.usd); c.n++; c.bots[t.bot] = 1;
+    });
+    var list2 = Object.keys(cells).map(function (k) { var c = cells[k]; if (Math.abs(c.usd) > max) max = Math.abs(c.usd); return c; });
+    return { days: days, h0: h0, h1: h1, cells: list2, max: max };
+  }
+  // weekday x hour heat: net $ and count per cell
+  function heat(list) {
+    var g = {}, max = 1;
+    arr(list).forEach(function (t) { if (!okN(t.hour)) return; var w = dayDow(t.day); if (w < 1 || w > 5) return; var k = w + ':' + t.hour; if (!g[k]) g[k] = { w: w, hour: t.hour, usd: 0, n: 0, wins: 0 }; g[k].usd = r2(g[k].usd + t.usd); g[k].n++; if (t.usd > 0) g[k].wins++; });
+    var cells = Object.keys(g).map(function (k) { if (Math.abs(g[k].usd) > max) max = Math.abs(g[k].usd); return g[k]; });
+    return { cells: cells, max: max };
+  }
+  // per-strategy streams: cumulative $ per bot by trading day
+  function streams(list) {
+    var days = [], by = {};
+    arr(list).forEach(function (t) { if (days.indexOf(t.day) < 0) days.push(t.day); });
+    days.sort();
+    var bots = ['LIT', 'ATLAS', '?'].filter(function (b) { return arr(list).some(function (t) { return t.bot === b; }); });
+    bots.forEach(function (b) { var run = 0; by[b] = days.map(function (d) { arr(list).forEach(function (t) { if (t.day === d && t.bot === b) run += t.usd; }); return r2(run); }); });
+    return { days: days, bots: bots, by: by };
+  }
+  var core = { monthPlan: monthPlan, monthDays: monthDays, grid: grid, heat: heat, streams: streams, coverage: coverage, payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
     money: money, fmtR: fmtR, ageWord: ageWord, md: md, et: et, acctKey: acctKey, INFO: INFO, MIN_N: MIN_N, BINS: BINS };
 
   /* =================================== VIEW =================================== */
@@ -412,7 +458,7 @@
     var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
     el.classList.add('xp'); el.classList.add('x-root');
     while (el.firstChild) el.removeChild(el.firstChild);
-    ['head', 'rib', 'stats', 'cal', 'bots', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
+    ['head', 'terr', 'beacon', 'streams', 'heat', 'stats', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
     el.setAttribute('aria-busy', 'true');
     var started = false;
     function start() {
@@ -455,7 +501,7 @@
       S.gl = null;
       // one card per frame (no long task); each lands in a placeholder of its final height (no layout shift)
       var gen = S.gen = (S.gen || 0) + 1, first = !S.drawn; S.drawn = true;
-      var parts = [['head', head]].concat(R.all.length ? [['rib', ribbonCard], ['stats', gauges], ['cal', lightCal], ['bots', ringsCard]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
+      var parts = [['head', head]].concat(R.all.length ? [['terr', terrainCard], ['beacon', beaconCard], ['streams', streamsCard], ['heat', heatCard], ['stats', gauges]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
       var old = el.querySelectorAll('[data-xp]'), byName = {};
       for (var o = 0; o < old.length; o++) byName[old[o].getAttribute('data-xp')] = old[o];
       while (el.firstChild) el.removeChild(el.firstChild);
@@ -886,6 +932,221 @@
       if (pts.length) show(pts[pts.length - 1].day);
       if (KIT()) return box(R, 'Day by day', 'calendar', 'xp-lcal', inner, { micro: R.equity.length + ' TRADING DAYS', z: 1, par: 0.02 });
       return c;
+    }
+
+    /* ======================= v8 "OLYMPUS BEYOND" ======================= */
+    // HERO: the P&L terrain, trading days x ET entry hours; every glowing pillar is a real trade cell (height = its $)
+    function terrainCard(R) {
+      var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
+      if (D && D.hero) { c = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, live: true, micro: srcMicro(R), sub: scope }).el; c.classList.add('xp-terr', 'xp-kit'); }
+      else { c = h('section', 'xp-glass xp-terr'); hud(c, srcMicro(R)); var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); c.appendChild(big); c.appendChild(h('div', 'xp-big-l', scope)); }
+      var G = core.grid(R.list, R.asof.day), stage = h('div', 'xp-stage xp-tstage'); stage.setAttribute('role', 'img');
+      stage.setAttribute('aria-label', 'P&L terrain: ' + (G ? G.cells.length + ' trade cells over ' + G.days.length + ' trading days, hours ' + G.h0 + '-' + G.h1 + ' ET' : 'no trades'));
+      c.appendChild(stage);
+      var read = h('div', 'xp-read'); read.setAttribute('aria-live', 'polite'); c.appendChild(read);
+      var leg = h('div', 'xp-legend'); [['up', 'win cell'], ['dn', 'loss cell'], ['gold', 'days × hours ET']].forEach(function (l) { var x = h('span', 'xp-lg'); x.appendChild(h('i', 'c-' + l[0])); x.appendChild(document.createTextNode(l[1])); leg.appendChild(x); }); c.appendChild(leg);
+      if (!G) return c;
+      var poster = null;
+      function show(ci) {
+        var cell = G.cells[ci]; if (!cell) return; S.tcell = ci;
+        while (read.firstChild) read.removeChild(read.firstChild);
+        read.appendChild(h('b', null, DOW[dayDow(cell.day)] + ' ' + md(cell.day) + ' · ' + (cell.hour < 10 ? '0' : '') + cell.hour + ':00 ET'));
+        read.appendChild(h('span', tone(cell.usd), money(Math.round(cell.usd), true)));
+        read.appendChild(h('span', 'flat', cell.n + ' trade' + (cell.n === 1 ? '' : 's')));
+        if (S.gl && S.gl.mark) S.gl.mark(ci); if (poster) poster.mark(ci);
+      }
+      function nearest(fx, fy, pos) { var best = 0, bd = 9; pos.forEach(function (p, i) { var d = Math.hypot(p[0] - fx, (p[1] - fy) * 0.7); if (d < bd) { bd = d; best = i; } }); return best; }
+      var drag = null;
+      stage.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, moved: false }; });
+      stage.addEventListener('pointermove', function (ev) { if (!drag || !(ev.buttons || ev.pointerType !== 'mouse')) return; var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6 && S.gl && S.gl.rot && !poster) { drag.moved = true; S.gl.rot(dx, dy); drag.x = ev.clientX; drag.y = ev.clientY; } });
+      stage.addEventListener('pointerup', function (ev) {
+        if (drag && !drag.moved) { var r = stage.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+          var pos = poster ? poster.pos : S.gl && S.gl.proj ? S.gl.proj() : null; if (pos && pos.length) show(nearest(fx, fy, pos)); }
+        drag = null;
+      });
+      stage.tabIndex = 0;
+      stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); var n = G.cells.length, i = S.tcell == null ? n - 1 : S.tcell; show((i + (ev.key === 'ArrowLeft' ? n - 1 : 1)) % n); } });
+      function dropPoster() { if (poster && poster.svg.parentNode) poster.svg.parentNode.removeChild(poster.svg); poster = null; }
+      function drawPoster() { if (!poster) { poster = terrainPoster(stage, G); if (S.tcell != null) poster.mark(S.tcell); } return dropPoster; }
+      drawPoster();
+      var GL = root.NQX && root.NQX.gl, M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
+      if (GL && typeof GL.view === 'function' && !low) {
+        var gen0 = S.gen, api = { mark: function (i) { api.idx = i; if (api.real) api.real.mark(i); }, dispose: function () { api.dead = true; if (api.real) api.real.dispose(); },
+          proj: function () { return api.real && api.real.proj ? api.real.proj() : null; }, rot: function (dx, dy) { if (api.real && api.real.rot) api.real.rot(dx, dy); } };
+        S.gl = api;
+        later(function go() {
+          if (api.dead || gen0 !== S.gen || !stage.isConnected) return;
+          if (stage.closest('.xp-stagebox')) { later(go); return; }
+          try { api.real = glTerrain(GL, stage, G, drawPoster, dropPoster); } catch (e) { api.real = null; }
+          if (api.real && api.idx != null) api.real.mark(api.idx);
+        });
+      }
+      // the biggest cell first
+      var bi = 0; G.cells.forEach(function (cc, i) { if (Math.abs(cc.usd) > Math.abs(G.cells[bi].usd)) bi = i; }); show(S.tcell != null && G.cells[S.tcell] ? S.tcell : bi);
+      return c;
+    }
+    // 2D poster: an isometric grid with pillars (the no-WebGL / reduced-motion / low-power view)
+    function terrainPoster(stage, G) {
+      var W = 360, H = 190, nd = G.days.length, nh = G.h1 - G.h0 + 1, ox = 30, oy = 150, ax = 300 / Math.max(nd, 1), ay = -0.5 * ax * 0.0, hx = 2.2, hy = -6.2 * 9 / Math.max(nh, 1);
+      function P(di, hh, z) { var x = ox + di * ax + (hh - G.h0) * hx * 9 / Math.max(nh, 1), y = oy + (hh - G.h0) * hy - z; return [x, y]; }
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-poster xp-tposter', 'aria-hidden': 'true' });
+      var defs = sv('defs', {}), fl = sv('filter', { id: 'xpTGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }); fl.appendChild(sv('feGaussianBlur', { stdDeviation: '2.4' })); defs.appendChild(fl); svg.appendChild(defs);
+      var c0 = P(0, G.h0, 0), c1 = P(nd - 1, G.h0, 0), c2 = P(nd - 1, G.h1, 0), c3 = P(0, G.h1, 0);
+      svg.appendChild(sv('path', { d: 'M' + c0 + ' L' + c1 + ' L' + c2 + ' L' + c3 + ' Z', 'class': 'xp-tplate' }));
+      for (var hh = G.h0; hh <= G.h1; hh += 3) { var a = P(0, hh, 0), b = P(nd - 1, hh, 0); svg.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'class': 'xp-tgrid' })); var t = sv('text', { x: a[0] - 4, y: a[1] + 3, 'class': 'xp-ax', 'text-anchor': 'end' }); t.textContent = hh + 'h'; svg.appendChild(t); }
+      var lastM = ''; G.days.forEach(function (d, i) { if (d.slice(0, 7) === lastM) return; lastM = d.slice(0, 7); var a = P(i, G.h0, 0), t = sv('text', { x: a[0], y: a[1] + 14, 'class': 'xp-ax' }); t.textContent = MON[+d.slice(5, 7) - 1]; svg.appendChild(t); });
+      var pos = [], order = G.cells.map(function (c, i) { return i; }).sort(function (i, j) { return G.cells[j].hour - G.cells[i].hour; });
+      var dots = {};
+      order.forEach(function (i) {
+        var c = G.cells[i], z = Math.max(4, Math.abs(c.usd) / G.max * 110), base = P(c.di, c.hour, 0), top = P(c.di, c.hour, c.usd >= 0 ? z : 0), bot = P(c.di, c.hour, c.usd >= 0 ? 0 : -Math.min(z, 30));
+        var cls = tone(c.usd), y0 = Math.min(top[1], bot[1]), hh2 = Math.abs(bot[1] - top[1]) || 3;
+        svg.appendChild(sv('rect', { x: base[0] - 3, y: y0, width: 6, height: hh2, rx: 2, 'class': 'xp-tglow ' + cls, filter: 'url(#xpTGlow)' }));
+        svg.appendChild(sv('rect', { x: base[0] - 2, y: y0, width: 4, height: hh2, rx: 1.5, 'class': 'xp-tpil ' + cls }));
+        var cap = sv('circle', { cx: base[0], cy: c.usd >= 0 ? top[1] : bot[1], r: 2.6, 'class': 'xp-tcap ' + cls }); svg.appendChild(cap); dots[i] = cap;
+        pos[i] = [base[0] / W, (c.usd >= 0 ? top[1] : bot[1]) / H];
+      });
+      stage.appendChild(svg);
+      return { svg: svg, pos: pos, mark: function (i) { Object.keys(dots).forEach(function (k) { dots[k].setAttribute('r', +k === i ? 5 : 2.6); dots[k].classList.toggle('on', +k === i); }); } };
+    }
+    // 3D: a glowing surface (a smooth field through the real cells) + one pillar per cell, rotatable, in the shared x-gl context
+    function glTerrain(GL, stage, G, drawPoster, dropPoster) {
+      var api = { idx: null, mark: function (i) { api.idx = i; if (api.inv) api.inv(500); } };
+      var v = GL.view(stage, function (c) {
+        var T = c.THREE, C = c.C || {}, nd = G.days.length, nh = G.h1 - G.h0 + 1, W = 6.4, Dp = 3.2, Hs = 1.6;
+        function X(di) { return -W / 2 + (nd <= 1 ? W / 2 : di * W / (nd - 1)); }
+        function Z(hh) { return -Dp / 2 + (nh <= 1 ? Dp / 2 : (hh - G.h0) * Dp / (nh - 1)); }
+        var sx = Math.max(8, Math.min(46, nd * 2)), sz = Math.max(8, Math.min(28, nh * 2));
+        var geo = new T.PlaneGeometry(W, Dp, sx, sz); geo.rotateX(-Math.PI / 2);
+        var pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), up = new T.Color(C.mint || '#77db89'), dn = new T.Color(C.red || '#ff4d6a'), vio = new T.Color(C.violet || '#9d59ee');
+        var sig = Math.max(W / nd, Dp / nh) * 1.4;
+        for (var i = 0; i < pos.count; i++) {
+          var x = pos.getX(i), z = pos.getZ(i), f = 0;
+          G.cells.forEach(function (cl) { var dx = x - X(cl.di), dz = z - Z(cl.hour); f += cl.usd / G.max * Math.exp(-(dx * dx + dz * dz) / (2 * sig * sig)); });
+          pos.setY(i, f * Hs * 0.55);
+          var k = Math.min(1, Math.abs(f)), base = vio.clone().multiplyScalar(0.18), col = base.lerp(f >= 0 ? up : dn, k * 0.85);
+          cols[i * 3] = col.r * 0.7; cols[i * 3 + 1] = col.g * 0.7; cols[i * 3 + 2] = col.b * 0.7;
+        }
+        geo.setAttribute('color', new T.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false });
+        var wmat = new T.MeshBasicMaterial({ color: vio, wireframe: true, transparent: true, opacity: 0.16 });
+        var grp = new T.Group(); grp.add(new T.Mesh(geo, mat)); grp.add(new T.Mesh(geo, wmat));
+        var geos = [geo], mats = [mat, wmat], tops = [], caps = [];
+        var pg = new T.BoxGeometry(0.07, 1, 0.07); geos.push(pg);
+        G.cells.forEach(function (cl) {
+          var hgt = Math.max(0.06, Math.abs(cl.usd) / G.max * Hs), m2 = new T.MeshBasicMaterial({ color: cl.usd >= 0 ? up : dn }), p = new T.Mesh(pg, m2);
+          p.scale.y = hgt; p.position.set(X(cl.di), cl.usd >= 0 ? hgt / 2 : -hgt / 2, Z(cl.hour)); grp.add(p); mats.push(m2);
+          var top = new T.Vector3(X(cl.di), cl.usd >= 0 ? hgt : -hgt, Z(cl.hour)); tops.push(top);
+          if (c.h && c.h.glowSprite) { var gs = c.h.glowSprite(cl.usd >= 0 ? 'mint' : 'red', 0.34); gs.position.copy(top); grp.add(gs); caps.push(gs); }
+        });
+        var cg = new T.SphereGeometry(0.06, 14, 10), cm = new T.MeshBasicMaterial({ color: 0xffffff }), cur = new T.Mesh(cg, cm); geos.push(cg); mats.push(cm); grp.add(cur);
+        var halo = c.h && c.h.glowSprite ? c.h.glowSprite('gold', 0.5) : null; if (halo) grp.add(halo);
+        if (c.h && c.h.holoMesh) { try { var pl = new T.PlaneGeometry(W + 0.6, Dp + 0.6), plate = c.h.holoMesh(pl, { color: 'violet', opacity: 0.25, lines: true }); plate.rotation.x = -Math.PI / 2; plate.position.y = -0.02; grp.add(plate); geos.push(pl); } catch (e) { /* decor */ } }
+        c.scene.add(grp);
+        c.camera.position.set(0, 2.6, 6.2); c.camera.lookAt(0, 0.2, 0);
+        api.inv = c.invalidate;
+        var spin = { y: -0.5, x: 0, vy: 0, vx: 0, user: 0 };
+        api.rot = function (dx, dy) { spin.vy += dx * 0.004; spin.vx += dy * 0.002; spin.user = Date.now(); c.invalidate(1200); };
+        api.proj = function () { grp.updateMatrixWorld(); return tops.map(function (t) { var q = t.clone().applyMatrix4(grp.matrixWorld).project(c.camera); return [(q.x + 1) / 2, (1 - q.y) / 2]; }); };
+        return {
+          update: function (dt, t) {
+            if (dropPoster) { var dp = dropPoster; dropPoster = null; setTimeout(dp, 60); }
+            var s2 = (t || 0) / 1000, k = Math.min(1, (dt || 16) / 16.7);
+            spin.y += spin.vy * k; spin.x = Math.max(-0.35, Math.min(0.5, spin.x + spin.vx * k)); spin.vy *= Math.pow(0.88, k); spin.vx *= Math.pow(0.88, k);
+            if (Date.now() - spin.user > 4000) { spin.y += (-0.5 - spin.y) * 0.02 * k; spin.x += (0 - spin.x) * 0.02 * k; }
+            grp.rotation.y = spin.y + Math.sin(s2 * 0.25) * 0.05; grp.rotation.x = spin.x;
+            var i2 = api.idx; if (i2 != null && tops[i2]) { cur.position.copy(tops[i2]); if (halo) halo.position.copy(tops[i2]); }
+            caps.forEach(function (g2, j) { g2.material.opacity = 0.65 + 0.35 * Math.sin(s2 * 2 + j); });
+          },
+          resize: function () {},
+          dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
+        };
+      }, { poster: function () { return drawPoster(); }, fx: { bloom: 0.85, threshold: 0.6, chroma: 0, grain: 0, vignette: 0 }, host: stage.closest('.x-card, .xp-glass') || stage });
+      if (!v) return null;
+      api.dispose = function () { if (v.remove) v.remove(); };
+      stage.classList.add('xp-3d');
+      return api;
+    }
+
+    // MONTH $ vs the plan: a light beacon (fill = month-to-date $ / plan), with today's pace tick
+    function beaconCard(R) {
+      var plan = core.monthPlan(S.data || {}), day = R.asof.day, ym = day ? day.slice(0, 7) : null;
+      var mtd = r2(R.list.filter(function (t) { return ym && t.day.slice(0, 7) === ym; }).reduce(function (a, t) { return a + t.usd; }, 0));
+      var md2 = day ? core.monthDays(day) : { all: 0, done: 0 }, pace = plan ? plan.usd * md2.done / Math.max(1, md2.all) : null;
+      var body = h('div', 'xp-beacon');
+      var col = h('div', 'xp-bcol'), beam = h('div', 'xp-beam ' + tone(mtd)), tick = h('i', 'xp-btick');
+      var top = plan ? Math.max(plan.usd, mtd, 1) : Math.max(Math.abs(mtd), 1), f = Math.max(0, Math.min(1, mtd / top));
+      beam.style.setProperty('--f', f.toFixed(3)); if (pace != null) tick.style.setProperty('--p', Math.min(1, pace / top).toFixed(3));
+      for (var k = 0; k < 14; k++) { var pt = h('span', 'xp-bpart'); pt.style.setProperty('--d', (k * 0.37 % 3).toFixed(2) + 's'); pt.style.setProperty('--x', ((k * 37) % 100) + '%'); beam.appendChild(pt); }
+      col.appendChild(beam); if (pace != null) col.appendChild(tick); body.appendChild(col);
+      var tx = h('div', 'xp-btx');
+      tx.appendChild(h('span', 'xp-tk', (ym ? MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4) : 'Month') + ' so far'));
+      var v = h('b', 'xp-bv ' + tone(mtd)); decode(v, money(Math.round(mtd), true)); tx.appendChild(v);
+      if (plan) {
+        tx.appendChild(h('span', 'xp-bs', 'plan ' + money(plan.usd) + ' / mo · ' + Math.round(mtd / plan.usd * 100) + '%'));
+        tx.appendChild(h('span', 'xp-bs', 'pace for day ' + md2.done + ' of ' + md2.all + ': ' + money(Math.round(pace)) + ' · ' + (mtd >= pace ? 'ahead' : 'behind')));
+        tx.appendChild(h('span', 'xp-bfine', 'plan = ' + plan.n + ' live accounts\' estimates' + (plan.updated ? ', accounts file ' + md(plan.updated) : '')));
+      } else tx.appendChild(h('span', 'xp-bs', 'no plan in the accounts file: —'));
+      body.appendChild(tx);
+      body.setAttribute('role', 'img'); body.setAttribute('aria-label', 'Month so far ' + money(mtd, true) + (plan ? ' of a ' + money(plan.usd) + ' plan' : ''));
+      if (KIT()) return box(R, 'Month', 'target', 'xp-beaconcard', body, { micro: 'PLAN · ACCOUNTS FILE', z: 2, par: 0.03 });
+      var c = h('section', 'xp-glass xp-beaconcard'); hud(c, 'PLAN · ACCOUNTS FILE'); var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Month')); hd.appendChild(ageEl(R)); c.appendChild(hd); c.appendChild(body); return c;
+    }
+
+    // PER-STRATEGY STREAMS: cumulative $ per bot (LIT / ATLAS / untagged) as glowing lines with flowing light
+    function streamsCard(R) {
+      var St = core.streams(R.list), W = 360, H = 150, P = { l: 8, r: 64, t: 12, b: 20 }, n = St.days.length;
+      var vals = [0]; St.bots.forEach(function (b) { vals = vals.concat(St.by[b]); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo) { hi += 1; lo -= 1; }
+      function X(i) { return P.l + (n <= 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (n - 1)); }
+      function Y(v) { return P.t + (hi - v) / (hi - lo) * (H - P.t - P.b); }
+      var COL = { LIT: 'var(--x-violet, #9d59ee)', ATLAS: 'var(--x-up, #77db89)', '?': 'var(--x-muted, #9a95a8)' }, NAME = { LIT: 'Zlarior', ATLAS: 'ATLAS', '?': 'untagged' };
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-streams', role: 'img', 'aria-label': St.bots.map(function (b) { return NAME[b] + ' ' + money(St.by[b][n - 1], true); }).join(', ') });
+      svg.appendChild(sv('line', { x1: P.l, x2: W - P.r, y1: Y(0), y2: Y(0), 'class': 'xp-zero' }));
+      var labY = {}, ys = St.bots.map(function (b) { return { b: b, y: Y(St.by[b][n - 1]) }; }).sort(function (a2, b2) { return a2.y - b2.y; });
+      ys.forEach(function (o, i) { if (i && o.y - ys[i - 1].y < 12) o.y = ys[i - 1].y + 12; labY[o.b] = o.y; });
+      St.bots.forEach(function (b) {
+        var d = ''; St.by[b].forEach(function (v2, i) { d += (i ? ' L' : 'M') + X(i).toFixed(1) + ' ' + Y(v2).toFixed(1); });
+        var g = sv('g', { 'class': 'xp-stream xp-s-' + (b === '?' ? 'u' : b.toLowerCase()) }); g.style.color = COL[b];
+        g.appendChild(sv('path', { d: d, 'class': 'xp-sglow' })); g.appendChild(sv('path', { d: d, 'class': 'xp-sline' })); g.appendChild(sv('path', { d: d, 'class': 'xp-sflow' }));
+        var lv = St.by[b][n - 1], ly = Y(lv), t = sv('text', { x: W - P.r + 6, y: labY[b] + 3, 'class': 'xp-slab' }); t.textContent = NAME[b] + ' ' + shortMoney(lv); g.appendChild(t);
+        g.appendChild(sv('circle', { cx: X(n - 1), cy: ly, r: 3, 'class': 'xp-sdot' }));
+        svg.appendChild(g);
+      });
+      var a0 = sv('text', { x: P.l, y: H - 4, 'class': 'xp-ax' }); a0.textContent = md(St.days[0]); svg.appendChild(a0);
+      var a1 = sv('text', { x: W - P.r, y: H - 4, 'class': 'xp-ax', 'text-anchor': 'end' }); a1.textContent = md(St.days[n - 1]); svg.appendChild(a1);
+      var foot = h('p', 'xp-hint', R.bots.map(function (b) { return (b.bot === 'LIT' ? 'Zlarior' : 'ATLAS') + ' ' + (b.live.n || 0) + ' tr · ' + b.verdict.word; }).join('  ·  '));
+      if (KIT()) return box(R, 'Streams', 'layers', 'xp-streamcard', [svg, foot], { micro: 'BOT TAGS · ' + R.list.filter(function (t) { return t.bot !== '?'; }).length + ' OF ' + R.list.length, z: 1, par: 0.02 });
+      var c = h('section', 'xp-glass xp-streamcard'); hud(c, 'BOT TAGS'); var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Streams')); hd.appendChild(ageEl(R)); c.appendChild(hd); c.appendChild(svg); c.appendChild(foot); return c;
+    }
+
+    // WIN / LOSS HEAT: weekday x ET entry hour, net $ per cell (mint / red), tap = the cell
+    function heatCard(R) {
+      var Hm = core.heat(R.list), G = core.grid(R.list, R.asof.day), h0 = G ? G.h0 : 2, h1 = G ? G.h1 : 15, nh = h1 - h0 + 1;
+      var W = 360, H = 150, L = 30, T0 = 6, cw = (W - L) / nh, ch = (H - T0 - 18) / 5;
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-heat', role: 'img', 'aria-label': Hm.cells.length + ' weekday-hour cells with trades' });
+      var by = {}; Hm.cells.forEach(function (c2) { by[c2.w + ':' + c2.hour] = c2; });
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(function (dn2, r) { var t = sv('text', { x: L - 6, y: T0 + r * ch + ch / 2 + 3, 'class': 'xp-ax', 'text-anchor': 'end' }); t.textContent = dn2; svg.appendChild(t); });
+      for (var hh = h0; hh <= h1; hh++) {
+        if ((hh - h0) % 3 === 0) { var t2 = sv('text', { x: L + (hh - h0) * cw + cw / 2, y: H - 4, 'class': 'xp-ax', 'text-anchor': 'middle' }); t2.textContent = hh + 'h'; svg.appendChild(t2); }
+        for (var w = 1; w <= 5; w++) {
+          var c3 = by[w + ':' + hh], x = L + (hh - h0) * cw + 1, y = T0 + (w - 1) * ch + 1, a = c3 ? 0.25 + 0.75 * Math.min(1, Math.abs(c3.usd) / Hm.max) : 0;
+          var r2x = sv('rect', { x: x, y: y, width: cw - 2, height: ch - 2, rx: 3, 'class': 'xp-hc ' + (c3 ? tone(c3.usd) : 'none'), 'data-k': w + ':' + hh });
+          if (c3) r2x.style.setProperty('--a', a.toFixed(2));
+          svg.appendChild(r2x);
+        }
+      }
+      var read = h('div', 'xp-read');
+      function show(k) {
+        var c4 = by[k]; while (read.firstChild) read.removeChild(read.firstChild);
+        var p = k.split(':'); read.appendChild(h('b', null, DOW[+p[0]] + ' ' + (+p[1] < 10 ? '0' : '') + p[1] + ':00 ET'));
+        if (!c4) { read.appendChild(h('span', 'flat', 'no trade')); return; }
+        read.appendChild(h('span', tone(c4.usd), money(Math.round(c4.usd), true))); read.appendChild(h('span', 'flat', c4.wins + ' of ' + c4.n + ' won'));
+        [].forEach.call(svg.querySelectorAll('.xp-hc.on'), function (e) { e.classList.remove('on'); }); var on = svg.querySelector('[data-k="' + k + '"]'); if (on) on.classList.add('on');
+      }
+      svg.addEventListener('pointerdown', function (ev) { var r = svg.getBoundingClientRect(); if (!r.width) return; var x2 = (ev.clientX - r.left) / r.width * W, y2 = (ev.clientY - r.top) / r.height * H; var hh2 = h0 + Math.floor((x2 - L) / cw), w2 = 1 + Math.floor((y2 - T0) / ch); if (hh2 >= h0 && hh2 <= h1 && w2 >= 1 && w2 <= 5) show(w2 + ':' + hh2); });
+      var best = Hm.cells.slice().sort(function (a2, b2) { return b2.usd - a2.usd; })[0]; if (best) show(best.w + ':' + best.hour);
+      if (KIT()) return box(R, 'Heat', 'flame', 'xp-heatcard', [svg, read], { micro: 'WEEKDAY × HOUR ET', z: 1 });
+      var c = h('section', 'xp-glass xp-heatcard'); hud(c, 'WEEKDAY × HOUR ET'); var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Heat')); hd.appendChild(ageEl(R)); c.appendChild(hd); c.appendChild(svg); c.appendChild(read); return c;
     }
 
     /* ----- detail behind a tap: calendar, splits, R spread, live vs backtest table ----- */

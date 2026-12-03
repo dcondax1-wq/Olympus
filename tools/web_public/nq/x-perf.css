@@ -295,3 +295,51 @@ html.x-lowpower .xp-sweep, html.x-calm .xp-sweep { animation: none; }
 .xp-rs { font-size: 10px; letter-spacing: -.01em; } .xp-foot .xp-fine { font-family: var(--x-font, system-ui, sans-serif); }
 .xp-stagebox { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; contain: layout paint; }
 .xp { position: relative; }
+
+/* ======================= v8 OLYMPUS BEYOND ======================= */
+.xp-tstage { aspect-ratio: 36 / 19; min-height: 170px; }
+.xp-tplate { fill: rgba(157, 89, 238, .08); stroke: rgba(157, 89, 238, .35); stroke-width: 1; }
+.xp-tgrid { stroke: rgba(157, 89, 238, .18); stroke-width: 1; }
+.xp-tpil.up, .xp-tglow.up, .xp-tcap.up { fill: var(--x-up, #77db89); } .xp-tpil.dn, .xp-tglow.dn, .xp-tcap.dn { fill: var(--x-dn-line, #ff4d6a); }
+.xp-tglow { opacity: .75; } .xp-tcap { stroke: var(--x-bg0, #000); stroke-width: 1; } .xp-tcap.on { stroke: var(--x-gold, #f1c14b); stroke-width: 2; }
+.xp-lg i.c-up { background: var(--x-up, #77db89); height: 8px; width: 8px; border-radius: 50%; box-shadow: 0 0 6px var(--x-up, #77db89); }
+.xp-lg i.c-dn { background: var(--x-dn-line, #ff4d6a); height: 8px; width: 8px; border-radius: 50%; box-shadow: 0 0 6px var(--x-dn-line, #ff4d6a); }
+.xp-lg i.c-gold { background: none; border: 1px solid rgba(157, 89, 238, .6); height: 8px; width: 14px; transform: skewX(-30deg); }
+
+/* beacon */
+.xp-beacon { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: stretch; min-height: 168px; }
+.xp-bcol { position: relative; border-radius: 14px; background: linear-gradient(180deg, rgba(157, 89, 238, .1), rgba(0, 0, 0, .4)); border: 1px solid rgba(157, 89, 238, .25); overflow: hidden; }
+.xp-beam { --f: 0; position: absolute; left: 18%; right: 18%; bottom: 0; height: calc(var(--f) * 100%); border-radius: 10px 10px 4px 4px; transform-origin: bottom;
+  background: linear-gradient(0deg, rgba(241, 193, 75, .35), var(--x-gold, #f1c14b)); box-shadow: 0 0 18px rgba(241, 193, 75, .7), 0 0 44px rgba(241, 193, 75, .35); animation: xp-rise .9s cubic-bezier(.2, .9, .3, 1.15) both; }
+.xp-beam.up { background: linear-gradient(0deg, rgba(119, 219, 137, .3), var(--x-up, #77db89)); box-shadow: 0 0 18px rgba(119, 219, 137, .7), 0 0 44px rgba(119, 219, 137, .3); }
+.xp-beam.dn { background: linear-gradient(0deg, rgba(255, 77, 106, .3), var(--x-dn-line, #ff4d6a)); }
+@keyframes xp-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.xp-bpart { position: absolute; left: var(--x); bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; box-shadow: 0 0 6px #fff; animation: xp-up 3s linear var(--d) infinite; }
+@keyframes xp-up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-160px); opacity: 0; } }
+.xp-btick { --p: 0; position: absolute; left: 4px; right: 4px; bottom: calc(var(--p) * 100%); height: 2px; background: var(--x-lav, #dacbf0); box-shadow: 0 0 8px var(--x-lav, #dacbf0); }
+.xp-btick::after { content: "pace"; position: absolute; right: 2px; top: -13px; font: 600 8px/1 var(--xp-mono); color: var(--x-lav, #dacbf0); letter-spacing: .1em; }
+.xp-btx { display: grid; align-content: center; gap: 4px; min-width: 0; }
+.xp-bv { font: 800 clamp(28px, 9vw, 40px)/1 var(--xp-mono); letter-spacing: -.02em; }
+.xp-bs { font: 500 12px/1.35 var(--xp-mono); color: var(--xp-soft); }
+.xp-bfine { font-size: 10.5px; color: var(--xp-muted); }
+
+/* streams */
+.xp-streams { width: 100%; height: auto; display: block; overflow: visible; }
+.xp-sglow { fill: none; stroke: currentColor; stroke-width: 7; opacity: .22; filter: blur(3px); stroke-linecap: round; stroke-linejoin: round; }
+.xp-sline { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.xp-sflow { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 6 60; opacity: .85; animation: xp-flow 2.6s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
+@keyframes xp-flow { to { stroke-dashoffset: -66; } }
+.xp-slab { fill: currentColor; font: 700 10px/1 var(--xp-mono); } .xp-sdot { fill: currentColor; filter: drop-shadow(0 0 5px currentColor); }
+
+/* heat */
+.xp-heat { width: 100%; height: auto; display: block; touch-action: pan-y; cursor: pointer; }
+.xp-hc { --a: 0; stroke: rgba(157, 89, 238, .14); stroke-width: 1; }
+.xp-hc.none { fill: rgba(157, 89, 238, .05); }
+.xp-hc.up { fill: var(--x-up, #77db89); fill-opacity: var(--a); filter: drop-shadow(0 0 4px rgba(119, 219, 137, .6)); }
+.xp-hc.dn { fill: var(--x-dn-line, #ff4d6a); fill-opacity: var(--a); }
+.xp-hc.on { stroke: var(--x-gold, #f1c14b); stroke-width: 1.6; }
+
+.xp-ph--terr { height: 440px; } .xp-ph--beacon { height: 260px; } .xp-ph--streams { height: 260px; } .xp-ph--heat { height: 280px; }
+@media (prefers-reduced-motion: reduce) { .xp-beam, .xp-bpart, .xp-sflow { animation: none !important; } .xp-bpart { display: none; } }
+html.x-lowpower .xp-bpart, html.x-calm .xp-bpart { display: none; } html.x-lowpower .xp-sflow, html.x-calm .xp-sflow { animation: none; }
+.xp-ph--terr { height: 453px; } .xp-ph--beacon { height: 238px; } .xp-ph--streams { height: 230px; } .xp-ph--heat { height: 257px; }
