@@ -21,7 +21,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash6", "market")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "market")
 RESULTS = []
 DEMO_NOW = 1796390880          # Fri 2026-12-04 08:28:00 ET
 
@@ -116,6 +116,7 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
   out.hol = C.holidays(cal, now).map(h => h.text);
   out.week = C.week(null, null, cal, C.etEpoch('2026-12-23', 600), []).map(d => d.ymd + ':' + d.market);
   out.age = [C.ageText(30), C.ageText(600), C.ageText(7200), C.ageText(3 * 86400)];
+  out.storm = [C.stormOf({ value: 12.5, band: 'low' }), C.stormOf({ value: 18.4, band: 'normal' }), C.stormOf({ value: 28.3, band: 'elevated' }), C.stormOf({ value: 31, band: '' }), C.stormOf(null)].map(x => x ? x.k : null);
   out.dur = [C.dur(65), C.dur(3725), C.dur(90000)];
   out.behind = [C.behind('2026-12-03', '2026-12-03'), C.behind('2026-12-02', '2026-12-03'), C.behind('2026-12-04', '2026-12-07'), C.behind('2026-11-27', '2026-12-03')];
   return out; }"""
@@ -161,12 +162,13 @@ def core(page):
     check("b. CME calendar: Dec 24 half day, Dec 25 closed", o["hol"] == ["Thu Dec 24: half day, halt 13:15 ET", "Fri Dec 25: CME closed, no session"], o["hol"])
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
     check("b. trading days behind: same day 0, yesterday 0, Fri->Mon 0 (weekend), Nov 27->Dec 3 = 3 (STALE)", o["behind"] == [0, 0, 0, 3], o["behind"])
+    check("b. storm level from the brief's VIX band (value only when no band)", o["storm"] == ["calm", "normal", "storm", "storm", None], o["storm"])
     check("b. age / countdown text", o["age"] == ["just now", "10 min old", "2 h old", "3 days old"] and o["dur"] == ["1:05", "1h 02m", "1d 1h"], (o["age"], o["dur"]))
 
 
 def page_checks(page, label, demo):
     txt = page.inner_text("#deck")
-    for want in ("SESSION CLOCK", "NEXT NEWS", "KEY LEVELS", "REGIME AND TARGET", "WEEK AHEAD"):
+    for want in ("SESSION CLOCK", "NEXT NEWS", "KEY LEVELS", "MARKET WEATHER", "WEEK AHEAD"):
         check(f"c. {label}: card '{want}'", want in txt.upper(), txt[:300])
     check(f"c. {label}: never BLITZ / account ids", not re.search(r"blitz|acct[a-z]*\d|@gmail", txt, re.I), re.findall(r"(?i)blitz|acct\w+", txt))
     check(f"c. {label}: no sideways scroll", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
@@ -176,7 +178,11 @@ def page_checks(page, label, demo):
         band = page.inner_text(".xm-band")
         check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Jobs report" in band and "in" in page.get_attribute(".xm-band", "class"), band)
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
-        check(f"c. {label}: VIX band drives the target in $", "\u00b1$658 target" in txt, txt[-600:])
+        wx = page.inner_text(".xm-wx")
+        check(f"c. {label}: weather = brief VIX band (demo 19.4 normal): NORMAL, expected move \u00b1$658 \u00b7 \u00b1329 pts, target \u00b1$658",
+              "NORMAL" in wx and "VIX 19.4" in wx and "\u00b1$658 \u00b7 \u00b1329 pts" in wx and "TARGET" in wx, wx)
+        check(f"c. {label}: the 48 h arc carries the real releases (Jobs report 08:30 next, countdown)", "Jobs report 08:30" in (page.text_content(".xm-wx-arc") or ""), wx)
+        check(f"c. {label}: next-release countdown on the weather", re.search(r"NEXT \u00b7 Jobs report \u00b7 \d:\d\d", wx) is not None, wx)
         check(f"c. {label}: the hub's usual move in $ first", "$390" in page.inner_text(".xm-news") and "usual 1st hr" in page.inner_text(".xm-news"))
         check(f"c. {label}: DEMO label", bool(re.search(r"\bDEMO\b", txt)))
         a = page.inner_text(".xm-now"); page.wait_for_timeout(1300); b = page.inner_text(".xm-now")
@@ -249,8 +255,9 @@ def browser():
             # one file missing -> an honest line; everything missing -> the labelled demo
             pg = br.new_page(viewport={"width": 390, "height": 844})
             pg.route("**/lit_regime.json", lambda r: r.fulfill(status=404, body=""))
-            pg.goto(base); pg.wait_for_selector(".xm-regime", timeout=8000)
-            check("c. lit_regime.json missing -> 'file not reached' in its chip", "file not reached" in pg.inner_text(".xm-regime"))
+            pg.goto(base); pg.wait_for_selector(".xm-wx", timeout=8000)
+            w = pg.inner_text(".xm-wx-hud")
+            check("c. lit_regime.json missing -> PRESSURE shows '—' + 'no data' (never a made-up regime)", "PRESSURE\n—" in w and "no data" in w, w)
             pg.close()
             pg = br.new_page(viewport={"width": 390, "height": 844})
             pg.route(re.compile(r".*\.json(\?.*)?$"), lambda r: r.fulfill(status=404, body=""))
