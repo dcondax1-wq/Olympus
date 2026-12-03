@@ -102,8 +102,11 @@ def browser() -> None:
         check("b. the ambient draws, quality high, DPR <= 2", st["ambient"] and st["quality"] == "high" and st["dpr"] <= 2, st)
         far0 = p.evaluate("document.getElementById('vFar').__nqgl.frames")
         check("b. the view below the fold has not rendered", far0 == 0 and "vFar" not in st["rendering"], (far0, st["rendering"]))
-        check("b. on-screen views render; each has its 2D copy canvas", "vRibbon" in st["rendering"] or "vOrb" in st["rendering"]
+        check("b. on-screen views render; each has its 2D copy canvas", "vCore" in st["rendering"]
               and p.evaluate("document.querySelectorAll('.nqgl-view .nqgl-cv').length") >= 5, st)
+        p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vRing').__nqgl.frames > 0", timeout=15000)
+        p.wait_for_timeout(1500)
         ring_a = p.evaluate("document.getElementById('vRing').__nqgl.frames")
         p.wait_for_timeout(800)
         ring_b = p.evaluate("document.getElementById('vRing').__nqgl.frames")
@@ -145,6 +148,37 @@ def browser() -> None:
         check("b. the page's motion switch ('nqx:motion' low) -> posters; back -> 3D again", low[0] == "off" and low[1] == low[2] > 0, low)
         check("b. 0 page errors", not errs, errs)
         ctx.close()
+        # b7. v7: station flight, world content, FX material views, no console errors (shader compile errors land there)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        p = ctx.new_page()
+        errs, cerr = [], []
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.on("console", lambda m: cerr.append(m.text) if m.type == "error" else None)
+        p.add_init_script("window.__st = []; addEventListener('nqx-gl-station', e => window.__st.push(e.detail.name));")
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.world.ready && document.getElementById('vCore').__nqgl.frames > 2", timeout=25000)
+        fl = p.evaluate("""(async () => { const pr = NQX.gl.station('accounts', {ms: 400}); await new Promise(r => setTimeout(r, 120));
+          const mid = NQX.gl.stats().flying; const name = await pr; return [mid, name, NQX.gl.stats().flying, NQX.gl.world.current, window.__st]; })()""")
+        check("b7. NQX.gl.station('accounts'): flies (flying mid-way), resolves with the name, event fired, current station set",
+              fl[0] is True and fl[1] == "accounts" and fl[2] is False and fl[3] == "accounts" and fl[4] == ["accounts"], fl)
+        wc = p.evaluate("""(async () => { const m0 = NQX.gl.stats().mem; const hnd = NQX.gl.world.add(c => { const t = c.h.fiber([[0,0,-10],[5,2,-12],[10,0,-14]], {}); c.scene.add(t);
+            return { update: () => {} }; }); await new Promise(r => setTimeout(r, 600)); const n1 = NQX.gl.stats().world; hnd.remove();
+            await new Promise(r => setTimeout(r, 300)); return [n1, NQX.gl.stats().world, m0.geometries, NQX.gl.stats().mem.geometries]; })()""")
+        check("b7. NQX.gl.world.add() mounts world content; remove() takes it out and frees its geometry", wc[0] == 1 and wc[1] == 0 and wc[3] <= wc[2] + 1, wc)
+        p.evaluate("document.getElementById('vFiber').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vFiber').__nqgl.frames > 1", timeout=15000)
+        p.evaluate("document.getElementById('vHolo').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vHolo').__nqgl.frames > 1", timeout=15000)
+        vis = p.evaluate("""(async () => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:150px'; document.body.appendChild(el);
+          let mesh, child; const h = NQX.gl.view(el, c => { mesh = new c.THREE.Mesh(new c.THREE.BoxGeometry(1, 1, 1), new c.THREE.MeshBasicMaterial({ color: 0x9d59ee }));
+            child = new c.THREE.LineSegments(new c.THREE.EdgesGeometry(mesh.geometry), new c.THREE.LineBasicMaterial({ color: 0xf1c14b })); mesh.add(child);
+            const sp = c.h.glowSprite('gold', 0.5); mesh.add(sp); c.scene.add(mesh); return {}; });
+          for (let i = 0; i < 80 && !(el.__nqgl && el.__nqgl.frames > 0); i++) await new Promise(r => setTimeout(r, 100));
+          const out = [el.__nqgl.frames, mesh.visible, child.visible]; h.remove(); el.remove(); return out; })()""")
+        check("b7. warm-up leaves a mesh with renderable children visible (cockpit's bug)", vis[0] > 0 and vis[1] is True and vis[2] is True, vis)
+        check("b7. plasma core, fiber and holo views (with post-FX) all draw; 0 page errors, 0 console errors",
+              not errs and not cerr, (errs, cerr[:3]))
+        ctx.close()
         # b2. both draw modes, forced: blit (2D copy in the DOM) and direct (scissor into the shared canvas, host card lets it through)
         for mode in ("blit", "direct"):
             ctx = b.new_context(viewport={"width": 390, "height": 844})
@@ -182,6 +216,8 @@ def browser() -> None:
         p.wait_for_timeout(1200)
         h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
         check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vRing').__nqgl.frames > 0", timeout=15000)
         dr = p.evaluate("[document.getElementById('vHid').classList.contains('nqgl-drawn'), document.getElementById('vRing').classList.contains('nqgl-drawn')]")
         check("b3. a view that drew gets .nqgl-drawn (lanes keep their poster until then)", all(dr), dr)
         p.evaluate("""(() => { const card = document.createElement('section'); card.id = 'autoCard'; card.style.cssText = 'position:fixed;left:0;top:300px;width:300px;border-radius:20px;background:rgba(22,19,30,.8)';
@@ -195,8 +231,9 @@ def browser() -> None:
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         p = ctx.new_page()
         p.goto(url + "?gl=high&glmode=blit")
+        p.evaluate("document.getElementById('vRibbon').scrollIntoView({block: 'center'})")
         p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vRibbon').__nqgl.frames > 3", timeout=20000)
-        p.evaluate("window.scrollTo(0, 40)")
+        p.evaluate("window.scrollBy(0, 4)")
         p.wait_for_timeout(100)
         r0 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
         p.evaluate("new Promise(r => { let i = 0; const t = setInterval(() => { scrollBy(0, (i % 2) ? 2 : -2); if (++i > 20) { clearInterval(t); r(); } }, 50); })")
@@ -225,24 +262,40 @@ def browser() -> None:
         cls = p.evaluate("window.__cls")
         check("b6. lab at 390: CLS < 0.05 while the 3D, posters and status chips arrive", cls < 0.05, cls)
         ctx.close()
-        # b4. the ambient at DPR 2 lines up with the screen (the horizon glow ~66 % down), not zoomed
-        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-        p = ctx.new_page()
-        p.goto(url + "?gl=high")
-        p.wait_for_function("NQX.gl.stats().frames > 5", timeout=20000)
-        p.add_style_tag(content="main{visibility:hidden}")
-        p.wait_for_timeout(700)
+        # b8. phones: at DPR 2 (the iPhone cap) and DPR 3 + isMobile + hasTouch, an on-screen view counts as visible and draws
+        for name, opt in (("DPR 2", {"device_scale_factor": 2}), ("iPhone-like (DPR 3, mobile, touch)", {"device_scale_factor": 3, "is_mobile": True, "has_touch": True})):
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, **opt)
+            p = ctx.new_page()
+            p.goto(url + "?gl=high")
+            p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+            ok8 = True
+            try:
+                p.wait_for_function("document.getElementById('vRing').__nqgl.vis && document.getElementById('vRing').__nqgl.frames > 0 && NQX.gl.stats().visible >= 1", timeout=20000)
+            except Exception:  # noqa: BLE001
+                ok8 = False
+            st8 = p.evaluate("[NQX.gl.stats().visible, NQX.gl.stats().dpr, document.getElementById('vRing').__nqgl.frames]")
+            check(f"b8. {name}: the on-screen view is visible and draws; DPR capped at 2", ok8 and st8[1] <= 2, st8)
+            ctx.close()
+        # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io
             from PIL import Image
-            im = Image.open(io.BytesIO(p.screenshot())).convert("L")
-            w_, h_ = im.size
-            band = range(int(h_ * 0.3), int(h_ * 0.8))
-            row = max(band, key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))
-            check("b4. ambient at DPR 2: the horizon glow sits ~66 % down the screen (not zoomed / flipped)", 0.6 < row / h_ < 0.72, row / h_)
+            fr = []
+            for dsf in (1, 2):
+                ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=dsf)
+                p = ctx.new_page()
+                p.goto(url + "?gl=high")
+                p.wait_for_function("NQX.gl.stats().frames > 5 && NQX.gl.world.ready", timeout=20000)
+                p.add_style_tag(content="main{visibility:hidden}")
+                p.wait_for_timeout(900)
+                im = Image.open(io.BytesIO(p.screenshot())).convert("L")
+                w_, h_ = im.size
+                row = max(range(int(h_ * 0.7)), key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))   # the sky / sun, above the views
+                fr.append(row / h_)
+                ctx.close()
+            check("b4. world at DPR 2 = DPR 1 framing (brightest row within 6 %: not zoomed / flipped; drift moves it a little)", abs(fr[0] - fr[1]) < 0.06, fr)
         except ImportError:
             print("SKIP b4 (no PIL)")
-        ctx.close()
         # c. no WebGL
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         ctx.add_init_script(NOGL)
