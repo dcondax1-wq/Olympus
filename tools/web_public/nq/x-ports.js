@@ -85,7 +85,7 @@
     { id: 'econ', name: 'Econ calendar', short: 'ECON', src: 'nq/econ_calendar.json', cadence: 'each morning ~08:50 ET', kind: 'daily' },
     { id: 'week', name: 'Week ahead', short: 'WEEK', src: 'nq/weekahead.json', cadence: 'each Sunday', kind: 'week' },
     { id: 'liq', name: 'Liquidity map', short: 'LIQ', src: 'nq/hubs/liquidity.json', cadence: 'each session (after the close)', kind: 'daily' },
-    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily' },
+    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'brief.json market.vix (LIT band source) + nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily' },
     { id: 'trades', name: 'trades.json', short: 'TRADES', src: 'trading/trades.json', cadence: 'daily upload (tools/live_trades.py)', kind: 'daily' },
     { id: 'review', name: 'Week review', short: 'REVIEW', src: 'nq/week_review.json', cadence: 'unknown (judged as daily)', kind: 'daily', unknown: true },
     { id: 'health', name: 'Data health', short: 'HEALTH', src: 'nq/data_health.json', cadence: 'nightly (tools/data_pull.py)', kind: 'daily' },
@@ -182,7 +182,10 @@
           // three files, one port: the worst one decides; each keeps its own date (the owner sees which part is old)
           var parts = [], vol = isObj(raw.vol) && isObj(raw.vol.vol) ? raw.vol.vol : null;
           var wv = vol ? when(vol.vix_date || vol.date) : null, wr = isObj(raw.regime) ? when(raw.regime.asof) : null, wbi = isObj(raw.bias) ? when(raw.bias.day) : null;
-          if (raw.vol !== undefined) parts.push({ k: 'VIX', w: wv, d: daily(wv, close, raw.vol === null), txt: vol && num(vol.vix) != null ? 'VIX ' + (+vol.vix).toFixed(1) + (vol.band ? ' ' + vol.band : '') : 'VIX' });
+          // LIT's VIX band comes ONLY from brief.json market.vix (lead 12-03); nq/ports.json (tools/nq_ports.py) is its own file with its own date
+          var bv = isObj(raw.brief) && isObj(raw.brief.market) && isObj(raw.brief.market.vix) ? raw.brief.market.vix : null, wbv = bv ? when(bv.date) : null;
+          if (raw.brief !== undefined) parts.push({ k: 'VIX (brief)', w: wbv, d: daily(wbv, close, raw.brief === null || !bv), txt: bv && num(bv.value) != null ? 'VIX ' + (+bv.value).toFixed(1) + (bv.band ? ' ' + bv.band : '') : 'VIX —' });
+          if (raw.vol !== undefined) parts.push({ k: 'ports.json VIX', w: wv, d: daily(wv, close, raw.vol === null), txt: vol && num(vol.vix) != null ? 'ports.json VIX ' + (+vol.vix).toFixed(1) + (wv ? ' (' + dayLabel(wv.day) + ')' : '') : 'ports.json VIX —' });
           if (raw.regime !== undefined) parts.push({ k: 'Regime', w: wr, d: daily(wr, close, raw.regime === null), txt: isObj(raw.regime) && raw.regime.regime ? 'regime ' + raw.regime.regime : 'regime' });
           if (raw.bias !== undefined) parts.push({ k: 'Bias', w: wbi, d: daily(wbi, dueAm(8), raw.bias === null), txt: isObj(raw.bias) && raw.bias.bias ? 'bias ' + String(raw.bias.bias).toLowerCase() + (raw.bias.placeholder ? ' (placeholder)' : '') : 'bias' });
           var worst = 'live'; parts.forEach(function (p) { if (RANK[p.d.state] > RANK[worst]) worst = p.d.state; });

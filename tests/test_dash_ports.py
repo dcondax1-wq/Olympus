@@ -200,6 +200,10 @@ def main():
     parts = {p["k"]: p for p in a["vol"]["parts"] or []}
     check("a VIX/regime/bias STALE, regime part Nov 27", a["vol"]["state"] == "stale" and parts.get("Regime", {}).get("date") == "Nov 27"
           and parts["Regime"]["state"] == "stale", a["vol"])
+    bv = (json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("market") or {}).get("vix") or {}
+    vb = parts.get("VIX (brief)", {})
+    check("a VIX part comes from brief.json (LIT's source) with its own date", vb.get("date") and bv.get("date") and vb["date"].split()[-1] == str(int(bv["date"][-2:])), (vb, bv))
+    check("a ports.json VIX shown as its own file + date, never as LIT's band", "ports.json VIX" in parts and "LIT" not in (a["vol"]["value"] or ""), a["vol"])
     check("a bias part dated + stale", parts.get("Bias", {}).get("state") == "stale" and parts["Bias"]["date"], parts.get("Bias"))
     check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "nt", "bars")), [a[k] for k in ("pc", "nt", "bars")])
     live = sum(1 for x in a.values() if x["state"] == "live")
