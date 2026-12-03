@@ -179,7 +179,7 @@ INIT = r"""(() => {
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) B.long.push([Math.round(e.startTime), Math.round(e.duration), window.__sec || 'first']); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
   B.loaf = [];
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) { if (e.duration < 50) continue; const sc = (e.scripts || []).slice().sort((a, b) => b.duration - a.duration)[0];
-    B.loaf.push([window.__sec || 'first', Math.round(e.duration), Math.round(e.blockingDuration || 0), sc ? (String(sc.sourceURL || '').replace(/^https?:\/\/[^/]+/, '').replace(/\?.*/, '') + ' ' + (sc.sourceFunctionName || sc.invoker || '')).trim() + ' ' + Math.round(sc.duration) + 'ms' : 'style/layout/paint ' + Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0) + 'ms']); } }).observe({ type: 'long-animation-frame', buffered: true }); } catch (e) {}
+    B.loaf.push([window.__sec || 'first', Math.round(e.duration), Math.round(e.blockingDuration || 0), sc ? (String(sc.sourceURL || '').replace(/^https?:\/\/[^/]+/, '').replace(/\?.*/, '') + ' ' + (sc.sourceFunctionName || sc.invoker || '')).trim() + ' [fl ' + Math.round(sc.forcedStyleAndLayoutDuration || 0) + '] ' + Math.round(sc.duration) + 'ms' : 'style/layout/paint ' + Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0) + 'ms']); } }).observe({ type: 'long-animation-frame', buffered: true }); } catch (e) {}
   const o = HTMLCanvasElement.prototype.getContext, seen = new WeakSet();
   HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = o.call(this, t, ...a); if (c && /webgl/.test(t) && !seen.has(this)) { seen.add(this); B.gl++; (B.glBy = B.glBy || []).push([window.__sec || 'first', ((new Error().stack || '').match(/https?:[^\s)]+/g) || []).map(u => u.replace(/^https?:\/\/[^/]+/, '').replace(/\?[^:]*/, '')).filter(u => !/^:/.test(u)).slice(1, 4).join(' < ')]); } return c; };
   if (window.OffscreenCanvas) { const oo = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { const c = oo.call(this, t, ...a); if (c && /webgl/.test(t) && !seen.has(this)) { seen.add(this); B.gl++; } return c; }; }
@@ -250,6 +250,8 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
                          else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
                                if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
             pg.add_init_script(INIT)
+            if os.environ.get("BUDGET_INIT"):
+                pg.add_init_script(os.environ["BUDGET_INIT"])
             t0 = time.time()
             pg.goto(page_url, wait_until="load", timeout=90000)
             t_load = time.time()    # first screen = what was asked for before the load event; later idle loads are reported apart
@@ -286,6 +288,8 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             R["gl"] = B["gl"]
             R["gl_by"] = B.get("glBy", [])
             R["loaf"] = B.get("loaf", [])
+            if os.environ.get("BUDGET_EVAL"):
+                print("EVAL", pg.evaluate(os.environ["BUDGET_EVAL"]), flush=True)
             R["renderer"] = pg.evaluate("""(() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl'); const x = g && g.getExtension('WEBGL_debug_renderer_info');
               const r = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; const k = g && g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return r; } catch (e) { return ''; } })()""")
             R["heap_mb"] = round(m.get("JSHeapUsedSize", 0) / 1048576, 1)
@@ -437,14 +441,16 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             print(f"  open {sx['tab']:9} " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in sx["top"] if kb >= 5))
     jank: dict = {}
     for sec, dur, blk, who in R.get("loaf", []):
-        k = (sec, re.sub(r" \d+ms$", "", who))
-        j = jank.setdefault(k, [0, 0])
+        fl = re.search(r" \[fl (\d+)\] \d+ms$", who)
+        k = (sec, re.sub(r"( \[fl \d+\])? \d+ms$", "", who))
+        j = jank.setdefault(k, [0, 0, 0])
         j[0] += 1
         j[1] = max(j[1], dur)
+        j[2] = max(j[2], int(fl.group(1)) if fl else 0)
     if jank:
-        print("slow frames > 50 ms (Long Animation Frames: section, top script, count, worst ms):")
-        for (sec, who), (n, mx) in sorted(jank.items(), key=lambda x: -x[1][1])[:16]:
-            print(f"  {sec:9} {who[:70]:70} x{n:<3} {mx}")
+        print("slow frames > 50 ms (Long Animation Frames: section, top script, count, worst ms, worst forced style+layout ms):")
+        for (sec, who), (n, mx, fl) in sorted(jank.items(), key=lambda x: -x[1][1])[:16]:
+            print(f"  {sec:9} {who[:70]:70} x{n:<3} {mx:4}  fl {fl}")
     for g in R.get("gl_by", []):
         print(f"WebGL context: section {g[0]}  from {g[1]}")
     if R.get("lcp_els"):
