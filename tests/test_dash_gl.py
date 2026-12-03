@@ -160,6 +160,47 @@ def browser() -> None:
             check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
                   [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
             ctx.close()
+        # b3. a page that forgot x-gl.css + a view mounted while its panel is hidden (frame tabs) starts drawing when shown
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/x-gl.css*", lambda r: r.fulfill(status=404, body=""))
+        p = ctx.new_page()
+        errs = []
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.stats().frames > 3", timeout=20000)
+        lay = p.evaluate("""[getComputedStyle(document.querySelector('.nqgl-canvas')).position, document.querySelector('main').getBoundingClientRect().top,
+          getComputedStyle(document.querySelector('#vRing .nqgl-cv')).position, getComputedStyle(document.body).backgroundColor]""")
+        check("b3. no x-gl.css: the canvas is still fixed behind (page not shoved), view canvases absolute, body transparent",
+              lay[0] == "fixed" and lay[1] < 5 and lay[2] == "absolute" and lay[3] in ("rgba(0, 0, 0, 0)", "transparent"), lay)
+        p.evaluate("""(() => { const pan = document.createElement('div'); pan.id = 'pan'; pan.hidden = true; pan.style.cssText = 'position:fixed;left:0;top:200px;width:390px';
+          const el = document.createElement('div'); el.id = 'vHid'; el.style.height = '200px'; pan.appendChild(el); document.body.appendChild(pan);
+          NQX.gl.view(el, c => { const m = new c.THREE.Mesh(new c.THREE.IcosahedronGeometry(1, 2), c.h.glowMat('mint')); c.scene.add(m); return { update: dt => { m.rotation.y += dt; } }; }); })()""")
+        p.wait_for_timeout(800)
+        h0 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
+        p.evaluate("document.getElementById('pan').hidden = false")
+        p.wait_for_timeout(1200)
+        h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
+        check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        check("b3. 0 page errors", not errs, errs)
+        ctx.close()
+        # b4. the ambient at DPR 2 lines up with the screen (the horizon glow ~66 % down), not zoomed
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.stats().frames > 5", timeout=20000)
+        p.add_style_tag(content="main{visibility:hidden}")
+        p.wait_for_timeout(700)
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(p.screenshot())).convert("L")
+            w_, h_ = im.size
+            band = range(int(h_ * 0.3), int(h_ * 0.8))
+            row = max(band, key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))
+            check("b4. ambient at DPR 2: the horizon glow sits ~66 % down the screen (not zoomed / flipped)", 0.6 < row / h_ < 0.72, row / h_)
+        except ImportError:
+            print("SKIP b4 (no PIL)")
+        ctx.close()
         # c. no WebGL
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         ctx.add_init_script(NOGL)

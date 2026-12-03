@@ -49,9 +49,20 @@
   var bg = null;
   function ensureBg() {
     if (bg || !d.body || !ambientWanted()) return;
+    critCss();
     bg = d.createElement('div'); bg.className = 'nqgl-bg'; bg.setAttribute('aria-hidden', 'true');
+    bg.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;overflow:hidden';
     d.body.insertBefore(bg, d.body.firstChild);
     d.documentElement.classList.add('nqgl-amb');
+  }
+  /* the layout-critical rules ship inside x-gl.js too: a page that forgets x-gl.css can never be shoved or hidden by the engine */
+  function critCss() {
+    if (d.getElementById('nqglCrit')) return;
+    var st = d.createElement('style'); st.id = 'nqglCrit';
+    st.textContent = 'html.nqgl-amb{background:#000}html.nqgl-amb body,html.nqgl-amb[data-theme] body,html.nqgl-amb[data-oly-scheme] body{background:transparent!important}' +
+      '.nqgl-canvas{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}html:not(.nqgl-live):not(.nqgl-show) .nqgl-canvas{opacity:0}' +
+      '.nqgl-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}';
+    (d.head || d.documentElement).insertBefore(st, (d.head || d.documentElement).firstChild);   // first: x-gl.css (later) wins on looks
   }
   function ambientWanted() { return d.documentElement.getAttribute('data-nqgl-ambient') !== '0'; }
 
@@ -107,6 +118,7 @@
     v.camera = new T.PerspectiveCamera(35, Math.max(1, v.w) / Math.max(1, v.h), 0.1, 100);
     v.camera.position.set(0, 0, 6);
     v.cv = d.createElement('canvas'); v.cv.className = 'nqgl-cv'; v.cv.setAttribute('aria-hidden', 'true');
+    v.cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block';
     v.el.insertBefore(v.cv, v.el.firstChild);
     v.cx = v.cv.getContext('2d');
     var ctx = {
@@ -191,7 +203,9 @@
     S.T = T;
     try { if (T.ColorManagement) T.ColorManagement.enabled = false; } catch (e) { /* frozen in some builds */ }
     ensureBg();
+    critCss();
     var cv = d.createElement('canvas'); cv.className = 'nqgl-canvas'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none';
     d.body.insertBefore(cv, bg ? bg.nextSibling : d.body.firstChild);
     var R;
     try {
@@ -321,7 +335,7 @@
     }
     R.setScissorTest(false);
     if (amb) {
-      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = true; R.setRenderTarget(A.rt); R.setViewport(0, 0, A.rt.width, A.rt.height); R.render(A.scene, A.cam); R.setRenderTarget(null); }
+      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = true; R.setRenderTarget(A.rt); R.render(A.scene, A.cam);   /* the target keeps its own viewport (setViewport would scale it by the DPR) */ R.setRenderTarget(null); }
       R.setViewport(0, S.ch - S.H, S.W, S.H);
       R.render(A.cscene, A.cam);                                                 // the low-res ambient, upscaled (it is a glow)
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
@@ -611,7 +625,7 @@
       var mat = new T.ShaderMaterial({
         uniforms: { uV: { value: 0 }, uC: { value: col(o.color || 'gold') } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float uV; uniform vec3 uC; varying vec2 vUv; void main(){ if (vUv.x > uV) discard; float head = smoothstep(uV - 0.12, uV, vUv.x); float rim = 1.0 - abs(vUv.y - 0.5) * 1.2; gl_FragColor = vec4(uC * (0.55 + 0.75 * head) * (0.7 + 0.5 * rim), 1.0); }',
+        fragmentShader: 'uniform float uV; uniform vec3 uC; varying vec2 vUv; void main(){ if (vUv.x > uV) discard; float head = smoothstep(uV - 0.12, uV, vUv.x); float rim = 1.0 - abs(vUv.y - 0.5) * 1.2; gl_FragColor = vec4(min(uC * (0.9 + 0.25 * head) * (0.88 + 0.2 * rim) + vec3(0.12) * head * rim, vec3(1.0)), 1.0); }',
         side: T.DoubleSide
       });
       var arc = new T.Mesh(new T.TorusGeometry(r, tb, 12, seg), mat);
