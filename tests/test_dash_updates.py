@@ -143,7 +143,7 @@ def part_c(shots: bool):
     for name, o in out.items():
         t = o["text"]
         check(f"c. {name}: no id piece / BLITZ, no sideways scroll, taps >= 44 px, CLS < 0.05, no console error",
-              not re.search(BAD, t) and o["side"] <= 0 and not o["small"] and (o["cls"] < 0.05 or name == "nopost-390") and not o["errs"],
+              not re.search(BAD, t) and not re.search(r"\b(?:ck|sh|al|df|ar|rc|k7)\.[a-z]+|\bSRC\b|updates\.json|pchealth", t) and o["side"] <= 0 and not o["small"] and (o["cls"] < 0.05 or name == "nopost-390") and not o["errs"],
               {k: o[k] for k in ("side", "small", "cls", "errs")} | {"hit": re.findall(r".{15}(?:" + BAD + ").{5}", t)[:3]})
     U = out["upd-390"]
     check("c. Command card: links to #system, a headline, at most 3 items, DEMO shown", U["card"] and U["say"] and 1 <= U["cardItems"] <= 3 and "DEMO" in U["text"], {k: U[k] for k in ("card", "say", "cardItems")})

@@ -258,7 +258,7 @@
     function draw() {
       var m = current(), X = D();
       var p = el('section', 'x-card xu-feed ' + m.worst);
-      if (X && X.holo) { X.holo(p, { z: 2 }); p.appendChild(el('span', 'x-micro xu-micro', 'SRC PC post · updates.json · checks')); }
+      if (X && X.holo) { X.holo(p, { z: 2 }); p.appendChild(el('span', 'x-micro xu-micro', 'From the PC, Claude and the dashboard')); }
       var h = el('div', 'xu-fh'), tt = el('h3', 'xu-title', 'Updates');
       if (X && X.icon) tt.insertBefore(X.icon('alert'), tt.firstChild);
       h.appendChild(tt);

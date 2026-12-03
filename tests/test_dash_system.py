@@ -60,8 +60,8 @@ console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A
     m, s, z = o["m"], o["s"], o["z"]
     U = {u["id"]: u for u in m["units"]}
     check("a. pulse: 4 min mint, 30 min gold, 3 h red + silent", (m["pulse"]["lvl"], o["g"], s["pulse"]["lvl"], s["silent"]) == ("mint", "gold", "red", True), (m["pulse"], o["g"]))
-    check("a. v7 blades in order: server, NinjaTrader, accounts, alerts, update, disk, clock (each labelled with its REAL source field; BLITZ key gone)",
-          list(U) == ["server", "nt", "accounts", "alerts", "update", "disk", "clock"] and U["server"]["code"] == "ck.srv" and U["disk"]["code"] == "sh.free", list(U))
+    check("a. v7 blades in order: server, NinjaTrader, accounts, alerts, update, disk, clock (each labelled with how often it is checked, never a field name; BLITZ key gone)",
+          list(U) == ["server", "nt", "accounts", "alerts", "update", "disk", "clock"] and U["server"]["code"] == "every 15 min" and U["disk"]["code"] == "hourly", list(U))
     check("a. ONE accounts blade '4/4 armed', the 4 public labels behind the tap, the Rapid traded by both", U["accounts"]["val"] == "4/4 armed"
           and [a["label"] for a in U["accounts"]["accs"]] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "Zlarior and ATLAS" in U["accounts"]["more"], U["accounts"])
     check("a. telemetry strip: CPU '—' (not sent) + last restart with its age", [t["k"] for t in m["tele"]] == ["CPU", "RESTART"] and m["tele"][0]["v"] == "—" and m["tele"][1]["age"] is not None, m["tele"])
@@ -169,7 +169,7 @@ def part_c(shots: bool):
     for name, o in out.items():
         t = o["text"]
         check(f"c. {name}: no BLITZ / id piece, no sideways scroll, taps >= 44 px, no console error",
-              not re.search(BAD, t) and not any(f in t for f in FRAGS) and o["side"] <= 0 and o["small"] == 0 and not o["errs"],
+              not re.search(BAD, t) and not re.search(r"\b(?:ck|sh|al|df|ar|rc|k7)\.[a-z]+|\bSRC\b|updates\.json|pchealth", t) and not any(f in t for f in FRAGS) and o["side"] <= 0 and o["small"] == 0 and not o["errs"],
               {k: o[k] for k in ("side", "small", "errs")} | {"hit": re.findall(r".{15}(?:" + BAD + "|1111|2222).{5}", t)[:3]})
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
     check("c. demo: 7 blades, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 7 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 6
