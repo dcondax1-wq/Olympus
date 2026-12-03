@@ -51,7 +51,7 @@ def static() -> None:
           "x-frame" not in idx and "data-nqf" not in idx and "data-nqx" not in idx and "data-nqf" not in shared and "nqf-" not in shared and "tdc-see" not in shared)
     check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v6, no Today card loader",
           re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
-          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=6"' in html)
+          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=7"' in html)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
     check("a. DASH v6: 10 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
@@ -59,7 +59,7 @@ def static() -> None:
           all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}" data-src="x-{ln}\.js\?v=\d+"[^>]*hidden>', html) for ln in LANES)
           and all(re.search(rf'id="nqx-{ln}"[^>]*data-module', html) for ln in ("chart", "cockpit", "accounts", "journal", "brain", "ports")))
     check("a. v6 shell: the ambient depth (#nqfBg), the Command overview (#nqfCmd + x-frame-cmd.js), x-motion + x-gl hosted (data-motion-js / data-gl-js), the footer in System",
-          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html and 'data-have="' in html and "x-design.css?v=6" in html and "x-icons.js" in html
+          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html and 'data-have="' in html and "x-design.css?v=7" in html and "x-icons.js" in html
           and html.index('id="nqf-system"') < html.index('id="foot"') < html.index('id="nqf-more"'))
     ids = re.findall(r'\bid="([^"]+)"', html)
     missing = [i for i in OLD_IDS if i not in ids]
