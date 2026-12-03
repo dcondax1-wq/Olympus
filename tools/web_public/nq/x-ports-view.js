@@ -207,8 +207,11 @@
     var old = host.querySelector('.xp-holo'); if (old) old.parentNode.removeChild(old);
     var F = fiber(p), wy = WHY[p.id] || ['', ''];
     var panel = el('div', 'xp-holo fx-' + F.css, null, { role: 'dialog', 'aria-label': p.name + ' detail' });
-    ['tl', 'tr', 'bl', 'br'].forEach(function (k) { panel.appendChild(el('i', 'xp-hud xp-hud--' + k, null, { 'aria-hidden': 'true' })); });
-    panel.appendChild(el('i', 'xp-sweep', null, { 'aria-hidden': 'true' }));
+    var DK = DZ();
+    if (!(DK && DK.holo)) {
+      ['tl', 'tr', 'bl', 'br'].forEach(function (k) { panel.appendChild(el('i', 'xp-hud xp-hud--' + k, null, { 'aria-hidden': 'true' })); });
+      panel.appendChild(el('i', 'xp-sweep', null, { 'aria-hidden': 'true' }));
+    }
     var top = el('div', 'xp-holo-top');
     top.appendChild(el('span', 'xp-mono', 'PORT ' + p.short));
     top.appendChild(pillOf(p));
@@ -228,6 +231,7 @@
     kv('LIGHT', light);
     kv('SOURCE', p.src);
     host.appendChild(panel);
+    if (DK && DK.holo) { try { DK.holo(panel, { z: 3 }); panel.classList.add('xp-holo--kit'); if (DK.scan) DK.scan(panel); } catch (e) { /* ours stays */ } }
     return panel;
   }
 
@@ -266,7 +270,7 @@
     // the health score
     var big = el('div', 'xp-score');
     var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
-    if (d && d.odometer) d.odometer(n, String(sc.live));
+    if (d && d.decode) d.decode(n, String(sc.live)); else if (d && d.odometer) d.odometer(n, String(sc.live));
     if (n.textContent !== String(sc.live)) n.textContent = String(sc.live);   // an odometer that leaves 0-9 strips in the text: plain number instead
     n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
@@ -280,16 +284,21 @@
     if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
     var asof = el('div', 'xp-asof', state.demo ? 'DEMO data: made-up feeds to show every state' : 'Checked ' + clock(now) + ' · each feed judged by its own date');
     var head;
-    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] }).el; }
+    if (d) {
+      var hc = d.card({ title: 'Feed health', icon: 'ports', tilt: true, z: 3, live: true, micro: list.length + ' FEEDS', cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] });
+      head = hc.el; state.headCard = hc;
+    }
     else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
     var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });   // fixed height: the SVG lands a frame later with no layout jump
-    var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
+    var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', z: 2, cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
     root.appendChild(bayCard);
+    if (d && d.parallax) { try { d.parallax(bayCard, 0.04); } catch (e) { /* v6 kit */ } }
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
+    if (changed.length && d && d.scan) { try { d.scan(head); d.scan(bayCard); } catch (e) { /* v6 kit */ } }   // a refresh with news: one scan line + edge sweep
     state.view = null;
     var pick = function (id) {   // a fiber / jack tap = the holo detail over the bay
       var p = list.filter(function (x) { return x.id === id; })[0]; if (!p) return;

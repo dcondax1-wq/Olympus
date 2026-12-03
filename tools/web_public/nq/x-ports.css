@@ -211,3 +211,8 @@
 .xp-bay:has(.xp-holo) { height: 470px; }
 @media (prefers-reduced-motion: reduce) { .xp-holo, .xp-sweep, .xp-fiber, .xp-jack-led { animation: none !important; } }
 .xp-holo-cad { font-size: 11px; color: var(--x-muted, #9a95a8); }
+/* v7 kit: the holo detail takes design's holo panel (edge light, HUD brackets, scan); data in the mono font */
+.xp-holo--kit { background: var(--x-holo-a, rgba(36, 22, 58, .78)); }
+.xp-holo--kit::after { display: none; }
+.xp-root .xp-score-n, .xp-root .x-age, .xp-holo-val { font-family: var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); }
+.xp-holo-val { font-size: 12.5px; }
