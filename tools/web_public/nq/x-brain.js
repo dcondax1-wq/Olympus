@@ -477,7 +477,9 @@ function gl3d(host, getM) {
         const pm = new T.PointsMaterial({ map: dotTex, color: COL[i], size: hi ? 0.055 : 0.07, transparent: true, opacity: 0.4, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
         grp.add(new T.Points(pg, pm));
         let shell = null;
-        if (H.glowMat) { shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.5 })); shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
+        if (H.holoMesh) { shell = H.holoMesh(new T.SphereGeometry(1, 40, 28), { color: COL[i], opacity: 0.55, lines: 22 }); }   // v7 holographic glass
+        else if (H.glowMat) shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.5 }));
+        if (shell) { shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
         const name = H.textSprite ? H.textSprite(i ? 'ATLAS' : 'LIT', { height: 0.2, color: COL[i], weight: 800 }) : null;
         if (name) { name.position.set(side * 0.86, 1.22, 0.2); root.add(name); }
         return { pm, shell, net: null, key: '' };
@@ -510,17 +512,17 @@ function gl3d(host, getM) {
         });
         L.net = { grp, cores, pos, lines, LC, base, heads, linkOf, fires, ribbons };
       };
-      let replay0 = -1, lastKey = '', tNow = 0;
+      let replay0 = -1, lastKey = '', tNow = 0, landed = {};
       const sync = (M) => {
         const key = M.bots.map((b) => b.net.nodes.map((n) => n.k + n.pass + n.fail).join(',')).join('|') + (M.decisions[0] ? M.decisions[0].at : '');
         if (key === lastKey) return; lastKey = key;
         M.bots.forEach((b, i) => buildNet(i, b));
-        replay0 = tNow;   // new decisions: replay the last ones as light trails
+        replay0 = tNow; landed = {};   // new decisions: replay the last ones as light trails
         if (handle && handle.invalidate) handle.invalidate(Math.round((FIRE_GAP * 3 + FIRE_S) * 1000) + 300);
       };
       const label = (L, k, on) => {
         const c = L.cores[k]; if (!c) return;
-        if (on && !c.lab && H.textSprite) { const t = c.n.label.length > 16 ? c.n.label.slice(0, 15) + '…' : c.n.label; c.lab = H.textSprite(t, { height: 0.14, color: 'white', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); c.lab.position.set(L.pos[k][0], L.pos[k][1] + 0.17, L.pos[k][2] + 0.12); c.lab.renderOrder = 10; L.grp.add(c.lab); }
+        if (on && !c.lab && H.textSprite) { const t = c.n.label.length > 16 ? c.n.label.slice(0, 15) + '…' : c.n.label; c.lab = H.textSprite(t, { height: 0.14, color: '#cfc6e0', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); c.lab.position.set(L.pos[k][0], L.pos[k][1] + 0.17, L.pos[k][2] + 0.12); c.lab.renderOrder = 10; L.grp.add(c.lab); }
         if (c.lab) c.lab.visible = on;
       };
       return {
@@ -551,6 +553,11 @@ function gl3d(host, getM) {
                 for (let v = 0; v < 2; v++) { const o = j * 6 + v * 3; NN.LC[o] = Math.max(NN.LC[o], cc.r * fade); NN.LC[o + 1] = Math.max(NN.LC[o + 1], cc.g * fade); NN.LC[o + 2] = Math.max(NN.LC[o + 2], cc.b * fade); }
               }
               if (F.fail !== null && p >= 0.98 && NN.cores[F.fail] && NN.cores[F.fail].halo) NN.cores[F.fail].halo.material.opacity = 0.55 + 0.45 * fade;
+              if (p >= 1 && !landed[i + ':' + f] && H.burst) {   // the decision lands: a burst at its last node (mint = passed, red = blocked there)
+                landed[i + ':' + f] = 1; const end = NN.pos[F.ids[F.ids.length - 1]];
+                const ms = H.burst(NN.grp, { at: end, color: F.ok ? '#77db89' : '#ff4d6a', count: 36, life: 0.8, speed: 0.9, size: 0.1 });
+                if (handle && handle.invalidate) handle.invalidate((ms || 800) + 50);
+              }
               const rb = NN.ribbons[f];
               if (rb && rb.material && rb.material.uniforms) { rb.material.uniforms.uR.value = Math.min(1, Math.max(0, p)); rb.material.uniforms.uO.value = p < 0 ? 0 : fade * 0.9; }
             });
@@ -561,7 +568,7 @@ function gl3d(host, getM) {
         still: true,
         dispose() { dotTex.dispose(); coreGeo.dispose(); host.parentNode && host.parentNode.parentNode && host.parentNode.parentNode.classList.remove('xb-3d'); },
       };
-    }, { poster: () => () => {} });
+    }, { poster: () => () => {}, fx: { bloom: 0.9, threshold: 0.86 }, host: host.closest ? host.closest('.x-card') || undefined : undefined });
     return handle;
   } catch (e) { return null; }
 }
