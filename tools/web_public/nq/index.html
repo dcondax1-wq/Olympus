@@ -63,8 +63,8 @@
   <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
        bar, the next entry window per bot, the Market Brain's range + 2 likeliest levels + next news (with their hit rate), one "what to do" line.
        GET only, textContent only; loaded after the page's load event with marketcore.js (off the eager-JS budget). -->
-  <link rel="stylesheet" href="todaycard.css?v=1">
-  <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div><p class="tdc-m dim">Reading the PC report and the Market Brain...</p></section>
+  <link rel="stylesheet" href="todaycard.css?v=1" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
+  <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait" hidden><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
   <section class="hx" id="hero" aria-labelledby="hxTitle" data-tone="none">
     <canvas class="hx-scene" id="heroScene" aria-hidden="true"></canvas>
