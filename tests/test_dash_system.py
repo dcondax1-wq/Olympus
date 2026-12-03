@@ -59,9 +59,11 @@ console.log(JSON.stringify({ m4, b30: m30.beat.lvl, m3h, m0 }));
     check("a. Zlarior: on, armed, feed mint read 4 min ago, last decision 23:30 ET, 5 days on the 7-day clock",
           lit.get("on") and lit.get("armed") and lit["feed"]["lvl"] == "mint" and "4 min ago" in lit["feed"]["say"] and lit["last"]["at"] == "23:30 ET"
           and "5 days left" in lit["ka"]["say"], lit)
+    check("a. lanes vs accounts (QA): Zlarior LIT 3 of 3 armed, ATLAS 2 of 2, the Rapid marked shared",
+          (lit["acc"]["n"], lit["acc"]["of"], L["atlas"]["acc"]["n"], L["atlas"]["acc"]["of"]) == (3, 3, 2, 2) and "Rapid EOD 25K (shared)" in L["atlas"]["acc"]["say"], [lit["acc"], L["atlas"]["acc"]])
     check("a. room in $: Zlarior $1,009 of $2,000", (lit.get("room"), lit.get("mll")) == (1009, 2000), lit)
     check("a. update window has a state", all(x["win"]["say"].startswith("Update") for x in m["lanes"]), [x["win"] for x in m["lanes"]])
-    check("a. right-now line: what each bot does + 'Armed on 4/4' (acctc not counted)", "Armed on 4/4" in m["line"] and m["line"].startswith("Zlarior: displacement"), m["line"])
+    check("a. right-now line: what each bot does + 'Accounts: 4 of 4 armed' (acctc not counted, Rapid once)", "Accounts: 4 of 4 armed (1 shared" in m["line"] and m["line"].startswith("Zlarior: displacement"), m["line"])
     check("a. the ONE need line first, with its fix", m["actions"][0]["id"] == "need" and m["actions"][0]["fix"] == "KEEPALIVE_ON.bat on the PC", m["actions"][:1])
     check("a. every action card has a fix (or is red)", all(a["fix"] or a["lvl"] == "red" for a in m["actions"]), m["actions"])
     al = m["alerts"]
@@ -86,6 +88,8 @@ def part_b():
     check("b. OLYMPUS NIGHT colours (violet #9d59ee, gold #f1c14b, mint #77db89; no cyan / brown / olive)", all(c in css for c in ("#9d59ee", "#f1c14b", "#77db89")) and not bad and "cyan" not in css, bad)
     check("b. prefers-reduced-motion turns animations off", "prefers-reduced-motion:reduce" in css.replace(" ", "") and "animation:none" in css.replace(" ", ""))
     check("b. text through textContent only (no innerHTML / insertAdjacentHTML / document.write)", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", js))
+    check("b. V5 budget: x-system.js <= 60 KB, x-system.css <= 20 KB, no 3D (no perspective / WebGL)", len(js.encode()) <= 60000 and len(css.encode()) <= 20000
+          and "perspective" not in css and not re.search(r"webgl|three", js, re.I), (len(js.encode()), len(css.encode())))
     check("b. no POST / sendBeacon / WebSocket", not re.search(r"method:\s*['\"]POST|sendBeacon|WebSocket", js))
 
 
@@ -162,7 +166,7 @@ def part_c(shots: bool):
     D = out["demo-390"]
     check("c. demo: mint heartbeat, 2 lanes, sample banner, action cards, alerts timeline, data rows",
           "mint" in (D["beat"] or "") and D["lanes"] == 2 and any("SAMPLE" in b for b in D["banner"]) and D["acts"] >= 2 and D["tl"] >= 4 and D["data"] >= 5, D)
-    check("c. demo: 'Armed on 4/4' + 'The fix:' + '$1,009' on screen", "Armed on 4/4" in D["text"] and "The fix:" in D["text"] and "$1,009" in D["text"], D["text"][:600])
+    check("c. demo: '4 of 4 armed' + 'The fix:' + '$1,009' on screen", "4 of 4 armed" in D["text"] and "The fix:" in D["text"] and "$1,009" in D["text"], D["text"][:600])
     S = out["silent-390"]
     check("c. silent PC: red heartbeat, the SILENT banner, no mint dot on any lane row", "red" in (S["beat"] or "") and any("PC SILENT" in b for b in S["banner"]) and S["mintPills"] == 0, S)
     N = out["none-390"]

@@ -58,7 +58,21 @@
     { id: 'lit', name: 'Zlarior', sub: 'LIT · Builder 50K', acc: function (l) { return /zlarior/i.test(l) && /50k/i.test(l); }, k7: ['mffu50k_eval', 'lit', 'zlarior'] },
     { id: 'atlas', name: 'ATLAS', sub: 'EMA · MACD · S/R · 25K funded', acc: function (l) { return /atlas/i.test(l); }, k7: ['atlas'] }
   ];
-  var OTHER_NAMES = { rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' };
+  var ACC_NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD #2', rapid3: 'Rapid EOD #3', b25k_2: 'Zlarior 25K #2' };
+  // which lane trades which account (engine/brain_glance.extra): ATLAS = atlas; a Rapid = LIT + ATLAS when LIT is flat (SHARED,
+  // counted once); every other extra account trades the LIT setups. QA 2026-12-03: lanes and accounts shown apart, never double-counted.
+  function lanesOfAcc(k) { return k === 'atlas' ? ['atlas'] : /^rapid/.test(k) ? ['lit', 'atlas'] : ['lit']; }
+  function accounts(L) {
+    var ar = isObj(L.ar) ? L.ar : {};
+    return Object.keys(ar).filter(function (k) { return !HIDE.test(k) && Array.isArray(ar[k]); }).map(function (k) {
+      return { id: k, name: ACC_NAMES[k] || 'Extra account', on: !!ar[k][0], armed: !!ar[k][1], lanes: lanesOfAcc(k), shared: lanesOfAcc(k).length > 1 };
+    });
+  }
+  function laneAcc(L, id) {
+    var a = accounts(L).filter(function (x) { return x.lanes.indexOf(id) >= 0; }), n = a.filter(function (x) { return x.armed; }).length;
+    return { n: n, of: a.length, lvl: !a.length ? 'grey' : n === a.length ? 'mint' : 'red',
+      say: !a.length ? 'No account sent.' : n + ' of ' + a.length + ' armed: ' + a.map(function (x) { return x.name + (x.shared ? ' (shared)' : '') + (x.armed ? '' : ' NOT armed'); }).join(', ') };
+  }
 
   // the hourly auto-update: only when flat and outside 01:50-16:00 ET (pchealth wording, engine/auto_update)
   function updWindow(L, now) {
@@ -101,23 +115,15 @@
         last: log ? { at: String(log[0] || '').slice(0, 5) + ' ET', say: cut(mask(log[1]), 160) } : null,
         ka: { lvl: kaLvl, say: kaOn === false ? 'Keep-alive OFF: MFFU closes the account after 7 days with no trade.' :
           (kaOn ? 'Keep-alive on' : 'Keep-alive not sent') + (left != null ? ' · ' + left + ' day' + (left === 1 ? '' : 's') + ' left on the 7-day clock' : '') + (k && k.hard ? ' (MFFU last day ' + k.hard + ')' : '') },
-        win: win
+        win: win, acc: laneAcc(L, D.id)
       };
-      if (silent) { ['feed', 'ka', 'win'].forEach(function (x) { if (o[x].lvl === 'mint') o[x].lvl = 'grey'; }); }
+      if (silent) { ['feed', 'ka', 'win', 'acc'].forEach(function (x) { if (o[x].lvl === 'mint') o[x].lvl = 'grey'; }); }
       return o;
     });
   }
-  function others(L) {
-    var ar = isObj(L.ar) ? L.ar : {}, out = [];
-    Object.keys(ar).forEach(function (k) {
-      if (HIDE.test(k) || k === 'lit' || k === 'atlas' || !Array.isArray(ar[k])) return;
-      out.push({ id: k, name: OTHER_NAMES[k] || k.replace(/_/g, ' '), on: !!ar[k][0], armed: !!ar[k][1] });
-    });
-    return out;
-  }
-  function armedCount(L) {
-    var ar = isObj(L.ar) ? L.ar : {}, ks = Object.keys(ar).filter(function (k) { return !HIDE.test(k) && Array.isArray(ar[k]); });
-    return { n: ks.filter(function (k) { return ar[k][1]; }).length, of: ks.length };
+  function armedCount(L) {   // unique accounts (a shared Rapid counts once)
+    var a = accounts(L);
+    return { n: a.filter(function (x) { return x.armed; }).length, of: a.length, shared: a.filter(function (x) { return x.shared; }).length };
   }
 
   // "what the bot is doing right now" in one sentence, from the glance (+ the model state line)
@@ -135,7 +141,7 @@
     if (!bits.length && L.model_state) bits.push(mask(L.model_state));
     var c = armedCount(L);
     var s = bits.join('. ');
-    if (c.of) s += (s ? '. ' : '') + 'Armed on ' + c.n + '/' + c.of + '.';
+    if (c.of) s += (s ? '. ' : '') + 'Accounts: ' + c.n + ' of ' + c.of + ' armed' + (c.shared ? ' (' + c.shared + ' shared by both lanes, counted once)' : '') + '.';
     return s || 'The PC did not say what it is doing.';
   }
 
@@ -219,7 +225,7 @@
     extra = extra || {};
     now = num(now) != null ? +now : Date.now() / 1000;
     var L = isObj(post) ? post : null;
-    if (!L) return { none: true, beat: { lvl: 'red', age: null, say: 'No post from the PC on this phone yet.' }, lanes: [], others: [], line: 'No PC post yet: nothing to show, nothing made up.', actions: [], alerts: alerts24(extra.alerts, now), data: dataRows(null, extra, now) };
+    if (!L) return { none: true, beat: { lvl: 'red', age: null, say: 'No post from the PC on this phone yet.' }, lanes: [], line: 'No PC post yet: nothing to show, nothing made up.', actions: [], alerts: alerts24(extra.alerts, now), data: dataRows(null, extra, now) };
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
     var ext = num(L.ext_t), extAge = ext != null ? now - ext : null;
     var ck = isObj(L.ck) ? L.ck : {}, up = isObj(ck.up) ? ck.up : {}, rc = isObj(L.rc) ? L.rc : null, al = isObj(L.al) ? L.al : {};
@@ -235,7 +241,7 @@
         rc: rc ? { on: !!rc.on, say: rcLast, st: String(rc.st || ''), age: num(rc.t) != null ? now - rc.t : null } : null,
         seen: rc && rc.seen ? { v: String(rc.seen).replace(/[^0-9a-z]/gi, '').slice(0, 7), age: num(rc.seen_t) != null ? now - rc.seen_t : null } : null },
       verdict: isObj(L.pc_verdict) ? { label: mask(L.pc_verdict.label || L.pc_verdict.code || ''), lvl: L.pc_verdict.level === 'good' ? 'mint' : L.pc_verdict.level === 'bad' ? 'red' : 'gold' } : null,
-      lanes: lns, others: others(L), armed: armedCount(L),
+      lanes: lns, armed: armedCount(L),
       line: nowLine(L, lns, silent, age),
       actions: actions(L, now, silent),
       alerts: alerts24(extra.alerts, now),
@@ -319,6 +325,7 @@
     if (l.now) { var nw = el('div', 'xs-now'); nw.appendChild(el('small', null, 'Now')); nw.appendChild(el('span', null, l.now)); c.appendChild(nw); }
     var rows = el('ul', 'xs-rows');
     function row(lv, k, v) { var li = el('li', lv); li.appendChild(el('i', 'xs-dot')); li.appendChild(el('span', 'xs-rk', k)); li.appendChild(el('span', 'xs-rv', v)); rows.appendChild(li); }
+    row(l.acc.lvl, 'Accounts', l.acc.say);
     row(l.feed.lvl, 'Feed', l.feed.say);
     row('violet', 'Last decision', l.last ? l.last.at + ' · ' + l.last.say : 'none sent');
     row(l.ka.lvl, '7-day rule', l.ka.say);
@@ -433,11 +440,6 @@
       var nl = el('div', 'xs-line'); nl.appendChild(el('small', null, 'Right now')); nl.appendChild(el('p', null, m.line)); w.appendChild(nl);
       if (m.lanes.length) {
         var lg = el('div', 'xs-lanes'); m.lanes.forEach(function (l) { lg.appendChild(drawLane(l)); }); w.appendChild(lg);
-        if (m.others.length) {
-          var ot = el('div', 'xs-others'); ot.appendChild(el('small', null, 'Also running'));
-          m.others.forEach(function (o) { ot.appendChild(pill(o.name + (o.armed ? ' · armed' : o.on ? ' · NOT armed' : ' · off'), o.armed ? 'gold' : o.on ? 'red' : 'grey')); });
-          w.appendChild(ot);
-        }
       }
       var below = el('div', 'xs-below');
       below.appendChild(drawActions(m));
