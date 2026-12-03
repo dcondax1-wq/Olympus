@@ -2,9 +2,9 @@
 
     python -X utf8 -m tests.test_dash_system [--shots]
 
-  a. node: the pure model on the real Nov 27 post (x-system-demo.json): heartbeat mint < 20 min, gold < 60, red after (and then no
+  a. node: the pure model on the real Nov 27 post (tests/fixtures/dash_system/filter_post.json, fake ids + a BLITZ key): heartbeat mint < 20 min, gold < 60, red after (and then no
      green lane row), version + waiting version, the 2 lanes (on / armed, feed age, last decision, keep-alive days, update window),
-     "Armed on 4/4" (the BLITZ key acctc is NOT counted), the ONE need line first, alerts of the last 24 h only with repeats folded,
+     "Accounts: 4 of 4 armed" (the BLITZ key acctc is NOT counted), the ONE need line first, alerts of the last 24 h only with repeats folded,
      data rows (NQ / ES bars, roll, calendar) each with an age; no post = an honest line, never a made-up number
   b. static: OLYMPUS NIGHT colours only (no cyan / brown / olive), reduced motion turns every animation off, no innerHTML
   c. browser 390 x 844 + 1440 x 900: the lab with ?demo=1, a silent PC (post 3 h old) and no post at all: never BLITZ / acctc /
@@ -27,6 +27,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash", "system")
 FAILS: list = []
+FILTER = os.path.join(ROOT, "tests", "fixtures", "dash_system", "filter_post.json")
 FRAGS = ["1111", "2222", "111", "222"]   # the fixture's account ids end ...1111 / ...2222: no 3+ digit piece of them may show
 
 
@@ -46,7 +47,7 @@ def node(js: str):
 def part_a():
     o = node("""
 require('./pchealth_core.js');
-const S = require('./x-system.js'), fx = require('./x-system-demo.json'), A = fx.anchor;
+const S = require('./x-system.js'), fx = require('../../../tests/fixtures/dash_system/filter_post.json'), A = fx.anchor;
 const ex = { dh: fx.dh, cal: fx.cal, dec: fx.dec, alerts: fx.alerts };
 const m4 = S.model(fx.post, ex, A + 240), m30 = S.model(fx.post, ex, A + 1800), m3h = S.model(fx.post, ex, A + 3 * 3600), m0 = S.model(null, {}, A);
 console.log(JSON.stringify({ m4, b30: m30.beat.lvl, m3h, m0 }));
@@ -92,6 +93,8 @@ def part_b():
     check("b. text through textContent only (no innerHTML / insertAdjacentHTML / document.write)", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", js))
     check("b. V5 budget: x-system.js <= 60 KB, x-system.css <= 20 KB, no 3D (no perspective / WebGL)", len(js.encode()) <= 60000 and len(css.encode()) <= 20000
           and "perspective" not in css and not re.search(r"webgl|three", js, re.I), (len(js.encode()), len(css.encode())))
+    demo = open(os.path.join(NQ, "x-system-demo.json"), encoding="utf-8").read()
+    check("b. the published demo fixture is clean: no hidden lane, no id-looking piece", not re.search(r"MFFU[A-Z]+|…\d|BLITZ|acctc|acctrb|\"l4\"", demo), re.findall(r".{20}(?:MFFU[A-Z]+|…\d|BLITZ|acctc|l4).{5}", demo)[:3])
     check("b. no POST / sendBeacon / WebSocket", not re.search(r"method:\s*['\"]POST|sendBeacon|WebSocket", js))
 
 
@@ -109,7 +112,7 @@ def part_c(shots: bool):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=WEB))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}"
-    fx = json.load(open(os.path.join(NQ, "x-system-demo.json"), encoding="utf-8"))
+    fx = json.load(open(FILTER, encoding="utf-8"))   # the silent run uses the filter fixture: its BLITZ key + fake ids must not show
     old = json.loads(json.dumps(fx["post"]))
     d = int(time.time()) - 3 * 3600 - fx["anchor"]
 
@@ -128,6 +131,7 @@ def part_c(shots: bool):
       tl: document.querySelectorAll('.xs-tl li').length, data: document.querySelectorAll('.xs-data li').length,
       greenPill: [...document.querySelectorAll('.xs-lane .x-pill[data-state="go"]')].length,
       mintPills: [...document.querySelectorAll('.xs-lane .xs-rows li')].filter((l) => getComputedStyle(l.querySelector('.xs-dot')).backgroundColor === 'rgb(119, 219, 137)').length,
+      demoBadge: [...document.querySelectorAll('.x-age--demo')].filter((e) => e.offsetParent && /DEMO/.test(e.textContent)).length,
       design: { root: !!document.querySelector('.x-root.x-on'), cards: document.querySelectorAll('.x-card').length, pills: document.querySelectorAll('.x-pill[data-state]').length, ages: document.querySelectorAll('.x-age').length },
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
     out = {}
@@ -177,6 +181,7 @@ def part_c(shots: bool):
       check("c. design system on: x-root + x-card + x-pill[data-state] + x-age chips", D["design"]["root"] and D["design"]["cards"] >= 5 and D["design"]["pills"] >= 4 and D["design"]["ages"] >= 5, D["design"])
     check("c. demo: mint heartbeat, 2 lanes, sample banner, action cards, alerts timeline, data rows",
           "mint" in (D["beat"] or "") and D["lanes"] == 2 and any("SAMPLE" in b for b in D["banner"]) and D["acts"] >= 2 and D["tl"] >= 4 and D["data"] >= 5, D)
+    check("c. demo: a visible DEMO badge (x-age--demo) on the heartbeat and every age chip; none outside demo", D["demoBadge"] >= 5 and out["silent-390"]["demoBadge"] == 0, (D["demoBadge"], out["silent-390"]["demoBadge"]))
     check("c. demo: '4 of 4 armed' + 'The fix:' + '$1,009' on screen", "4 of 4 armed" in D["text"] and "The fix:" in D["text"] and "$1,009" in D["text"], D["text"][:600])
     S = out["silent-390"]
     check("c. silent PC: red heartbeat, the SILENT banner, no mint dot or green pill on a lane", "red" in (S["beat"] or "") and any("PC SILENT" in b for b in S["banner"]) and S["mintPills"] == 0 and S["greenPill"] == 0, S)

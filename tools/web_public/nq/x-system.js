@@ -261,7 +261,9 @@
   var PSTATE = { mint: 'go', gold: 'wait', red: 'halt', grey: 'off', violet: 'off' };
   var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none' };
   function pill(txt, lvl) { var p = el('span', 'x-pill x-pill--sm xs-pill ' + (lvl || 'grey'), txt); p.setAttribute('data-state', PSTATE[lvl] || 'off'); return p; }
+  var SAMPLE = false;   // demo mode: every age chip becomes a DEMO chip (x-age--demo), so no sample number can pass for live
   function ageTag(s, prefix, lvl) {   // the age chip: fresh / stale / old by the caller's own rule (each part of the PC has its own rhythm)
+    if (SAMPLE) return el('span', 'x-age x-age--demo xs-age xs-demo', 'DEMO' + (s == null ? '' : ' · ' + ageText(s)));
     var c = el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? (prefix === 'demo' ? 'demo' : 'no time') : (prefix || '') + ago(s));
     return c;
   }
@@ -294,7 +296,7 @@
     ring.appendChild(mid);
     box.appendChild(ring);
     var txt = el('div', 'xs-bt');
-    txt.appendChild(el('div', 'xs-k', 'PC HEARTBEAT'));
+    var kh = el('div', 'xs-k', 'PC HEARTBEAT'); if (SAMPLE) { kh.appendChild(document.createTextNode(' ')); kh.appendChild(ageTag(B.age)); } txt.appendChild(kh);
     txt.appendChild(el('div', 'xs-big', B.say));
     if (m.verdict && !m.silent) txt.appendChild(pill(m.verdict.label, m.verdict.lvl));
     var ecg = sv('svg', { viewBox: '0 0 240 40', 'class': 'xs-ecg', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
@@ -444,11 +446,12 @@
     }
     function render() {
       var now = Date.now() / 1000;
+      SAMPLE = !!st.sample;
       if (!st.sample) st.extra.alerts = alertsFrom(st.post);
       var m = model(st.post, st.extra, now);
       var w = el('div', 'x-root xs' + (m.silent ? ' silent' : '') + (root.NQX && root.NQX.design ? ' x-on' : ''));
       w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');   // the pulse / trace keep their phase across the 15 s redraw
-      if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'SAMPLE DATA: a real post of Nov 27 moved to now. Not your PC right now.'));
+      if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'DEMO · SAMPLE DATA: a cleaned post of Nov 27 moved to now. Not your PC right now.'));
       if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT for ' + ageText(m.beat.age) + '. Everything below is its last post, not live: no green until it posts again.'));
       if (m.none && !st.sample) w.appendChild(el('div', 'xs-banner', 'No PC post on this phone yet. Nothing below is made up.'));
       var top = el('div', 'xs-top');
