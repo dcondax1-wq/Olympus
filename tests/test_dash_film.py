@@ -196,18 +196,28 @@ def browser():
                     pg.wait_for_timeout(2500)   # Command has its number by now: the frame decodes the real one
                 pg.screenshot(path=os.path.join(SHOTS, name + ".png"))
                 ctx.close()
-            # 6. the station stingers: they play over the page (no film needed), free their bitmap after, and stay off under reduced motion
+            # 6. the station stingers: prepared in idle time, they play over the page (no film needed), hide after, and stay off under reduced motion
             ctx, pg, errs = page(b, base)
             pg.wait_for_function("window.NQX && window.NQX.film", timeout=20000)
             pg.wait_for_timeout(1500)
+            check("b. stingers: the canvas + context are made in idle time after load (before any tab change)", pg.evaluate("!!window.__nqxFilm.stingReady && !!document.querySelector('.nqx-sting')"))
             for kind in ("sweep", "flare", "warp"):
                 pg.evaluate(f"window.NQX.film.sting('{kind}', {{ hold: 0.45 }})")   # the capture: one held moment
                 pg.wait_for_timeout(300)
                 pg.screenshot(path=os.path.join(SHOTS, f"8_sting_{kind}.png"))
                 ms = pg.evaluate(f"window.NQX.film.sting('{kind}')")                 # the real one replaces it
                 pg.wait_for_timeout(ms + 400)
-                gone = pg.evaluate("(() => { const s = document.querySelector('.nqx-sting'); return !!s && s.style.display === 'none' && s.width <= 1 && getComputedStyle(s).pointerEvents === 'none'; })()")
-                check(f"b. sting('{kind}'): plays {ms} ms (300-420) over the page, never takes a tap, hides and frees its bitmap after", 300 <= ms <= 420 and gone, (ms, gone))
+                gone = pg.evaluate("(() => { const s = document.querySelector('.nqx-sting'); return !!s && s.style.visibility === 'hidden' && s.width <= innerWidth && getComputedStyle(s).pointerEvents === 'none'; })()")
+                check(f"b. sting('{kind}'): plays {ms} ms (300-420) over the page at 1 CSS px per pixel, never takes a tap, hides after", 300 <= ms <= 420 and gone, (ms, gone))
+            # motion round 2: at 4x CPU every stinger step stays under 50 ms (the 373 ms first step came from re-allocating the canvas)
+            cdp = ctx.new_cdp_session(pg)
+            cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+            for kind in ("sweep", "flare", "warp", "sweep"):
+                ms = pg.evaluate(f"window.NQX.film.sting('{kind}')")
+                pg.wait_for_timeout(ms + 300)
+            cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+            sm = pg.evaluate("[window.__nqxFilm.stingMax, window.__nqxFilm.stingSlow || 0]")
+            check("b. 4x CPU: the longest stinger step < 50 ms, none cut short", sm[0] < 50 and sm[1] == 0, sm)
             check("b. stingers: 0 console errors", not errs, errs)
             ctx.close()
             ctx, pg, errs = page(b, base, reduced=True)

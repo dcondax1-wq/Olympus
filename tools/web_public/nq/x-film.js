@@ -433,35 +433,53 @@
     if (!p && onDone) setTimeout(done1, 0);
     return p;
   }
-  /* ------------------------------------------------------------------ station stingers (frame calls them on a tab change) */
-  var SG = { el: null, c: null, raf: 0, n: 0 };
+  /* ------------------------------------------------------------------ station stingers (frame calls them on a tab change)
+   * Cheap by design (motion round 2: a first step cost 373 ms at 4x CPU when the canvas was re-allocated per stinger): the canvas, its
+   * context and the light sprites are made ONCE in idle time after load, at 1 CSS px per pixel (soft light needs no more), and kept
+   * (~1.3 MB on a 390 px phone); a step only clears and draws a few shapes. A step over 50 ms ends that stinger and turns them off for the
+   * visit (st.stingSlow); html.x-lowpower / Low motion / reduced motion = none. */
+  var SG = { el: null, c: null, raf: 0, n: 0, w: 0, h: 0, slow: 0 };
   function stingOff() {
     try { if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) { /* */ }
     try { var M = W.NQX.motion; if ((M && typeof M.low === 'function' && M.low()) || ls('nqx.motion') === 'low') return true; } catch (e) { /* */ }
+    if (R.classList.contains('x-lowpower') || SG.slow >= 2) return true;
     return st.state === 'playing';
   }
+  function stingPrep() {   // the one-time build (idle time): canvas + context + sprites + a first clear (allocates the bitmap off the tab change)
+    try {
+      if (!SPR.w) { SPR.v = sprite(VIOLET, LILAC); SPR.g = sprite(GOLD, [255, 244, 214]); SPR.m = sprite(MINT, [225, 255, 232]); SPR.w = sprite([255, 236, 190]); }
+      if (!SG.el) {
+        SG.el = d.createElement('canvas'); SG.el.className = 'nqx-sting'; SG.el.setAttribute('aria-hidden', 'true');
+        SG.el.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block;visibility:hidden;contain:strict';
+        R.appendChild(SG.el);
+      }
+      var vw = Math.max(1, W.innerWidth), vh = Math.max(1, W.innerHeight);
+      if (vw !== SG.w || vh !== SG.h) { SG.el.width = SG.w = vw; SG.el.height = SG.h = vh; SG.c = null; }
+      if (!SG.c) { SG.c = SG.el.getContext('2d'); if (SG.c) SG.c.clearRect(0, 0, vw, vh); }
+      st.stingReady = !!SG.c;
+      return !!SG.c;
+    } catch (e) { return false; }
+  }
+  (function () {   // prepare after load, when the phone is idle (never during the opening's first frames)
+    var idle = W.requestIdleCallback ? function (f) { W.requestIdleCallback(f, { timeout: 3000 }); } : function (f) { setTimeout(f, 600); };
+    var go = function () { idle(function () { if (!stingOff() || st.state === 'playing') stingPrep(); }); };
+    try { if (d.readyState === 'complete') go(); else W.addEventListener('load', go, { once: true }); } catch (e) { /* prepared on first use */ }
+  }());
   function sting(kind, o) {   // -> its length in ms (0 = it does not play). kind: 'sweep' (default) | 'flare' | 'warp'; o: { x, y, dir: 1|-1, hold (tests) }
     try {
       if (stingOff()) return 0;
       o = o || {}; kind = kind === 'flare' || kind === 'warp' ? kind : 'sweep';
       var ms = kind === 'flare' ? 420 : kind === 'warp' ? 300 : 360;
-      if (!SG.el) {
-        SG.el = d.createElement('canvas'); SG.el.className = 'nqx-sting'; SG.el.setAttribute('aria-hidden', 'true');
-        SG.el.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483001;pointer-events:none;display:block';
-      }
-      if (!SPR.w) { SPR.v = sprite(VIOLET, LILAC); SPR.g = sprite(GOLD, [255, 244, 214]); SPR.m = sprite(MINT, [225, 255, 232]); SPR.w = sprite([255, 236, 190]); }
-      var vw = Math.max(1, W.innerWidth), vh = Math.max(1, W.innerHeight), dp = Math.min(W.devicePixelRatio || 1, 1.5);
-      SG.el.width = Math.round(vw * dp); SG.el.height = Math.round(vh * dp);
-      SG.c = SG.el.getContext('2d'); if (!SG.c) return 0;
-      if (!SG.el.parentNode) R.appendChild(SG.el);
-      SG.el.style.display = 'block';
-      var g = SG.c, s0 = now(), dir = o.dir === -1 ? -1 : 1, fx = o.x != null ? o.x : vw * 0.5, fy = o.y != null ? o.y : vh * 0.18, id = ++SG.n;
+      if (!stingPrep()) return 0;   // already made in idle time: this is only a size check
+      var g = SG.c, vw = SG.w, vh = SG.h, s0 = now(), dir = o.dir === -1 ? -1 : 1, fx = o.x != null ? o.x : vw * 0.5, fy = o.y != null ? o.y : vh * 0.18, id = ++SG.n;
       W.cancelAnimationFrame(SG.raf);
+      SG.el.style.visibility = 'visible';
+      var end = function () { g.clearRect(0, 0, vw, vh); SG.el.style.visibility = 'hidden'; SG.raf = 0; };
       var step = function () {
         if (id !== SG.n) return;
-        var k = o.hold != null ? (now() - s0 < 4000 ? +o.hold : 1) : (now() - s0) / ms;   // o.hold: a capture holds one moment (<= 4 s)
-        g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, vw, vh);
-        if (k >= 1) { SG.el.style.display = 'none'; SG.el.width = SG.el.height = 1; SG.raf = 0; return; }   // the bitmap freed between stingers
+        var a0 = now(), k = o.hold != null ? (a0 - s0 < 4000 ? +o.hold : 1) : (a0 - s0) / ms;   // o.hold: a capture holds one moment (<= 4 s)
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, vw, vh);
+        if (k >= 1) { end(); return; }
         g.globalCompositeOperation = 'lighter';
         if (kind === 'sweep') {   // a diagonal band of light crosses the screen (the station's glass catching the light), a thin scan line after it
           var x = (dir > 0 ? -0.35 + 1.7 * ease(k) : 1.35 - 1.7 * ease(k)) * vw, a = Math.sin(k * Math.PI);
@@ -484,6 +502,8 @@
           }
         }
         g.globalCompositeOperation = 'source-over';
+        var cost = now() - a0; st.stingMax = Math.max(st.stingMax || 0, Math.round(cost));
+        if (cost > 50) { SG.slow++; st.stingSlow = SG.slow; end(); return; }   // never a long frame: this one ends, two such = none this visit
         SG.raf = W.requestAnimationFrame(step);
       };
       SG.raf = W.requestAnimationFrame(step);
