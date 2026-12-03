@@ -153,8 +153,8 @@ def browser() -> None:
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(url + "?gl=high&glmode=" + mode)
-            p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
-            p.wait_for_timeout(600)
+            p.evaluate("document.getElementById('vOrb').scrollIntoView({block: 'center'})")
+            p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vOrb').__nqgl.frames > 0", timeout=8000)
             st = p.evaluate("NQX.gl.stats()")
             orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole'), v.handle.mode, v.handle.draw]; })()")
             want = [True, mode, mode == "direct", mode == "direct", "3d", mode]

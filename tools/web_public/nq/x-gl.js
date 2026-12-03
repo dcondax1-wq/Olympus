@@ -152,7 +152,8 @@
         if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
           j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
         }
-        while (j.i < j.items.length && left()) warmOne(j, j.items[j.i++]);
+        var did = 0;   // at least one object per callback: a busy page (rIC fired by its timeout, 0 ms left) must still make progress
+        while (j.i < j.items.length && (did++ === 0 || left())) warmOne(j, j.items[j.i++]);
         if (j.i < j.items.length) break;
         WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
         if (!left()) break;
@@ -423,8 +424,9 @@
       else if (needs(v, tNow)) blits.push(v);
     }
     // at most one view draws its FIRST frame per rAF (geometry uploads), so several views mounting together never stack into one task
-    var firsts = 0, gate = function (x) { if (x.frames) return true; return firsts++ === 0; };
-    blits = blits.filter(gate); directs = directs.filter(gate);
+    // (the slot is spent only by a view that really draws: one clipped off screen must not starve the others)
+    var firsts = 0, gate = function (x) { return x.frames > 0 || firsts === 0; };
+    blits = blits.filter(function (x) { if (!gate(x)) return false; if (!x.frames) firsts++; return true; });
     var amb = A.on && A.ready && !A.paused;
     var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.touchAt < 2500;
     // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
@@ -456,7 +458,8 @@
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
-      try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
+      if (!gate(v)) continue;
+      try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) { if (v.frames === 1) firsts++; S.rendered.push(v.handle); } } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
   }
