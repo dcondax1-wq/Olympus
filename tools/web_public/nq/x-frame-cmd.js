@@ -39,11 +39,15 @@
     return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
   }
   /** the hero's day $ first (lead 16:20): accounts' x-accounts-day.js (4.6 KB, 1 import, the PC post fetch shared with the page), modulepreloaded */
+  function dayUrl(N) {   // the ONE URL: the head's modulepreload (so the module is fetched once, never a stale ?v of its own)
+    var l = d.querySelector('link[rel="modulepreload"][href*="x-accounts-day.js"]');
+    return l ? l.href : (N.base || '') + 'x-accounts-day.js';
+  }
   function day() {   // accounts c3cad22d: the module fetches nothing; it gets the SAME inputs as the wall (home.json from NQ_EARLY + the PC post the page holds)
     var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
     var Q = w.NQ_FEED, cap = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]).then(null, function () { return null; }); };
     var home = cap(N.ctx.feed.json('../home.json'), 6000), post = Q && Q.latest ? cap(Promise.resolve().then(function () { return Q.latest(); }), 3000) : Promise.resolve(null);
-    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=3', true), home, post]).then(function (r) {
+    Promise.all([N.addJs(dayUrl(N), true), home, post]).then(function (r) {
       var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
       return Promise.resolve(X.get({ home: r[1], post: r[2] })).then(function (v) { S.D = v && typeof v === 'object' ? v : false; paint(); });
     }).then(null, function () { S.D = false; paint(); });
@@ -64,6 +68,9 @@
 
   // ---------- numbers decode in (scramble -> value, ~300 ms; at once with reduced motion) ----------
   function decode(node, text) {
+    var D = w.NQX && w.NQX.design;   // v8: holographic rolling numerals (design's odometer) once x-design is in
+    if (D && typeof D.odometer === 'function' && /\d/.test(text) && !reduce) { if (node._odoT !== text) { node._odoT = text; try { D.odometer(node, text); return; } catch (e) { /* plain below */ } } else return; }
+    node._odoT = null;
     if (node.textContent === text) return;
     if (reduce || !/\d/.test(text)) { node.textContent = text; return; }
     var t0 = 0, chars = '0123456789', run = function (ts) {
@@ -80,6 +87,12 @@
   var CORE = { ok: { color: 'mint', color2: 'violetDeep', turbulence: 0.2, pulse: 0 }, bad: { color: '#ff4d6a', color2: '#3e0a1a', turbulence: 0.9, pulse: 0 },
     open: { color: 'gold', color2: 'violetMid', turbulence: 0.45, pulse: 1 }, none: { color: 'violet', color2: 'violetDeep', turbulence: 0.3, pulse: 0 } };
   var RR = [1.2, 1.46, 1.72, 1.98];   // the 4 orbits stay inside the card (camera z 7.4, 35 deg: half height 2.33)
+  function dot(T) {   // a soft round glow for the particles (a 32 px canvas, made once)
+    if (S.dot) return S.dot;
+    var cv = d.createElement('canvas'); cv.width = cv.height = 32; var x = cv.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); S.dot = new T.CanvasTexture(cv); return S.dot;
+  }
   function reactorSetup(c) {
     var T = c.THREE, H = c.h, g = new T.Group(); c.scene.add(g);
     var pp = c.el.querySelector('.xc-rx-poster'); if (pp) pp.hidden = true;   // the static poster (first paint) gives way to the 3D core
@@ -96,24 +109,49 @@
       ring.rotation.z += i * Math.PI / 2;   // each orbit starts a quarter turn on (the 4 satellites never bunch up; the arc still = the real %)
       var sf = new T.Group(); sf.rotation.z = ring.rotation.z; sf.scale.copy(ring.scale); holder.add(sf);   // the ring's own frame (energyRing starts at 12 o'clock, clockwise),
       var sat = H.glowSprite('violet', 0.34); sat.visible = false; sf.add(sat);   // a sibling, not a child of the mesh (gl's warm-up hides a mesh's children's parent)
-      rings.push({ holder: holder, ring: ring, sat: sat, r: RR[i], spin: 0.05 + i * 0.02, tone: '' });
+      var trail = [];   // v8 light trail: 7 fading glints behind the satellite, along its real arc
+      for (var k = 1; k <= 7; k++) { var tg = H.glowSprite('violet', 0.3 - k * 0.03); tg.material.opacity = 0.55 - k * 0.07; tg.visible = false; sf.add(tg); trail.push(tg); }
+      rings.push({ holder: holder, ring: ring, sat: sat, trail: trail, sf: sf, r: RR[i], spin: 0.05 + i * 0.02, tone: '', v: 0 });
     }
-    S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
+    // v8 particles that mean something: each account's progress streams into the core (density = its real %; colour = its status)
+    var NP = 160, pg = new T.BufferGeometry(), pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pa = [];
+    pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('color', new T.BufferAttribute(pc, 3));
+    var pts = new T.Points(pg, new T.PointsMaterial({ size: 0.16, map: dot(T), alphaTest: 0.01, vertexColors: true, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
+    pts.frustumCulled = false; g.add(pts);
+    for (var q = 0; q < NP; q++) pa.push({ ring: q % 4, t: Math.random(), sp: 0.18 + Math.random() * 0.22, on: false, j: (Math.random() - 0.5) * 0.4 });
+    var vs = new T.Vector3(), cc = new T.Color();
+    var flow = function (dt) {
+      for (var q = 0; q < NP; q++) {
+        var P = pa[q], R = rings[P.ring];
+        P.on = !!(R && R.sat.visible && Math.floor(q / 4) / (NP / 4) < 0.1 + R.v * 0.9);   // more progress = a denser stream
+        if (!P.on) { pp[q * 3] = pp[q * 3 + 1] = pp[q * 3 + 2] = 9999; continue; }
+        P.t += dt * P.sp; if (P.t > 1) P.t -= 1;
+        R.sat.getWorldPosition(vs); g.worldToLocal(vs);
+        var e = P.t * P.t, sw = Math.sin(P.t * Math.PI) * P.j;   // accelerates into the core, a slight swirl
+        pp[q * 3] = vs.x * (1 - e) + sw; pp[q * 3 + 1] = vs.y * (1 - e) + sw * 0.5; pp[q * 3 + 2] = vs.z * (1 - e);
+        cc.set(COL[R.tone || 'none']); var f = 0.35 + 0.65 * (1 - P.t);
+        pc[q * 3] = cc.r * f; pc[q * 3 + 1] = cc.g * f; pc[q * 3 + 2] = cc.b * f;
+      }
+      pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+    };
+    var em = null; try { if (H.emitter) { em = H.emitter({ preset: 'money', shape: 'sphere', radius: 0.9 }); if (em && em.isObject3D) g.add(em); else if (em && em.object) g.add(em.object); } } catch (e) { em = null; }
+    S.gl = { c: c, core: core, rings: rings, T: T, em: em }; S.rings = rings;
     // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
-    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
+    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null, settle = 3;
     if (rx) rx.classList.add('xc-3d');
     var pin = function () {
       var L = E.labels && E.labels.children, top = c.el.offsetTop || 0; if (!L || !VW) return;
+      if (settle > 0) { settle--; return; }   // hidden (CSS) for the first frames after the switch: poster band -> satellite is never one visible jump (motion v8 CLS)
       for (var i = 0; i < rings.length && i < L.length; i++) {
         var R = rings[i], lb = L[i]; if (!R.sat.visible) { lb.style.visibility = 'hidden'; continue; }
         R.sat.getWorldPosition(v3); v3.project(c.camera);
-        var x = (v3.x + 1) / 2 * VW, y = (1 - v3.y) / 2 * VH + top;
+        var x = (v3.x + 1) / 2 * VW - (E.labels.offsetLeft || 0), y = (1 - v3.y) / 2 * VH + top - (E.labels.offsetTop || 0) - (E.labels.parentNode ? E.labels.parentNode.offsetTop : 0);   // relative to the labels' own box
         lb.style.visibility = 'visible'; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
       }
     };
     apply();
     return {
-      update: function (dt) { g.rotation.y += dt * 0.08; pin(); },
+      update: function (dt) { g.rotation.y += dt * 0.08; flow(dt); pin(); },
       resize: function (wd, ht) { VW = wd; VH = ht; c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
       dispose: function () { if (rx) rx.classList.remove('xc-3d'); S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
     };
@@ -132,7 +170,9 @@
         var R = G.rings[i], t = T[i], tn = tone(t), v = t && t.has && t.ring && t.ring.frac != null ? Math.max(0, Math.min(1, t.ring.frac)) : 0;
         if (R.ring.set) try { R.ring.set(v); } catch (e) { /* stays */ }
         if (R.tone !== tn) { R.tone = tn; if (R.ring.setColor) R.ring.setColor(COL[tn]); R.sat.material.color = new G.T.Color(COL[tn]); }
-        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has);
+        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has); R.v = R.sat.visible ? v : 0;
+        for (var k = 0; k < R.trail.length; k++) { var ak = a - (k + 1) * 0.06, tg = R.trail[k]; tg.position.set(Math.cos(ak) * R.r, Math.sin(ak) * R.r, 0);
+          tg.visible = R.sat.visible && ak > 0; if (R.tone && tg.material.color) tg.material.color = new G.T.Color(COL[R.tone]); }
       }
       G.c.invalidate && G.c.invalidate(1500);
     }
@@ -182,13 +222,15 @@
     E.age.setAttribute('aria-label', demo ? 'example numbers' : L ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
     // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
     E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : L ? 'none xc-stand' : 'none');
-    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : '—');
+    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : 'no P&L yet today');   // design v8: words, never a filled bar
     var top = E.age.parentNode, want = !has && !L ? E.big.parentNode : S.root.querySelector('.xc-rx-top');   // no report: the chip sits under the '—'
     if (!has && !L) { if (E.big.nextSibling !== E.age) E.big.parentNode.insertBefore(E.age, E.big.nextSibling); }
     else if (top !== want && want) want.appendChild(E.age);
     S.root.querySelector('.xc-reactor').setAttribute('data-day', has ? 'on' : L ? 'wait' : 'none');
     E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : L ? 'Today: loading' : 'Today: no report from today');
+    var was = S.state;
     S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
+    if (S.state === 'open' && was && was !== 'open' && was !== 'none' && S.gl && S.gl.em) try { S.gl.em.burst(120); } catch (e) { /* gl's own */ }   // gl v8: a money burst only on a REAL fill (the chart post's open trade appears)
     // the ring labels (mono micro-labels; the same tiles as Accounts)
     E.labels.textContent = '';
     (W && W.tiles ? W.tiles.slice(0, 4) : []).forEach(function (t, i) {
@@ -252,6 +294,8 @@
         p[1].textContent = '';
         try { X.mount(p[1], p[0], N.ctx); } catch (e) { dash(p[1]); }
       });
+      var tn = d.getElementById('xcTonight');   // v8: features' 'tonight' card (the 2 new Rapids checklist; it decides itself whether tonight is on)
+      if (tn && X && typeof X.mount === 'function') try { X.mount(tn, 'tonight', N.ctx); } catch (e) { tn.textContent = ''; }
     });
   }
   function reactor() {

@@ -464,7 +464,7 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 .xc-reactor[data-day="on"] .xc-big.ok { text-shadow: 0 0 22px rgba(119, 219, 137, .7), 0 0 60px rgba(119, 219, 137, .3); }
 .xc-reactor[data-day="on"] .xc-big.bad { text-shadow: 0 0 22px rgba(255, 107, 129, .7), 0 0 60px rgba(255, 107, 129, .3); }
 /* 2. with the 3D core: each account rides its satellite (labels pinned per frame); the chip grid only for the poster */
-.xc-reactor.xc-3d .xc-rx-labels { display: block; padding: 0; }
+.xc-reactor.xc-3d .xc-rx-labels { display: block; }
 .xc-reactor.xc-3d .xc-rl { position: absolute; left: 0; top: 0; padding: 2px 7px; gap: 4px; border-radius: 8px; background: rgba(5, 3, 10, .62); border-color: rgba(157, 89, 238, .55);
   box-shadow: 0 0 10px rgba(157, 89, 238, .25); will-change: transform; white-space: nowrap; }
 .xc-reactor.xc-3d .xc-rl b { font-size: 12px; } .xc-reactor.xc-3d .xc-rl small { font-size: 9px; letter-spacing: .08em; }
@@ -492,3 +492,67 @@ html[data-nqf] #app > header.nqf-top::after { left: auto; right: 6px; height: 12
 .xc-rx-labels { inset: 0; padding: 12px; align-content: end; pointer-events: none; }   /* ONE box in both modes (the whole card); the poster's chips sit at its bottom */
 .xc-reactor.xc-3d .xc-rl { visibility: hidden; }   /* a label appears only once pinned to its satellite (hidden -> shown is not a shift) */
 .xc-feat .xc-fbox { min-height: 156px; }
+
+/* ===== DASH v8 "OLYMPUS BEYOND" (dash8-frame): the shell ===== */
+@property --nq-edge { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes nq-edge { to { --nq-edge: 360deg; } }
+/* the dock: a floating 3D glass rail. It leans with the phone (NQX.tilt: --nq-tx / --nq-ty), a light runs round its edge, the open tab rises off the glass */
+.nqf-dock { transform: perspective(760px) rotateX(calc(7deg + var(--nq-ty, 0) * 3deg)) rotateY(calc(var(--nq-tx, 0) * -5deg)) translateZ(0); transform-origin: 50% 100%;
+  transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  background: linear-gradient(180deg, rgba(40, 28, 64, .62), rgba(8, 6, 14, .82)) padding-box, conic-gradient(from var(--nq-edge), rgba(157, 89, 238, .15), rgba(157, 89, 238, .9) 18%, rgba(241, 193, 75, .95) 22%, rgba(157, 89, 238, .2) 32%, rgba(157, 89, 238, .15) 60%, rgba(119, 219, 137, .7) 78%, rgba(157, 89, 238, .15) 86%) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -10px 24px rgba(0, 0, 0, .45), 0 26px 50px -14px rgba(0, 0, 0, .9), 0 0 34px rgba(157, 89, 238, .3), 0 14px 0 -10px rgba(157, 89, 238, .25); }
+@media (prefers-reduced-motion: no-preference) { .nqf-dock { animation: nq-edge 9s linear infinite; } }
+.nqf-dk { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
+.nqf-dk.is-on { transform: translateY(-5px) translateZ(18px); }
+.nqf-dk.is-on::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 2px; height: 3px; border-radius: 3px; background: var(--x-gold, #f1c14b); box-shadow: 0 0 10px var(--x-gold, #f1c14b), 0 0 22px rgba(241, 193, 75, .6); }
+.nqf-dk.is-press, .nqf-dk:active { transform: scale(.86); transition-duration: .12s; }
+/* the top bar: its lower edge is a moving light (same language as the dock) and it floats a little with the tilt */
+html[data-nqf] #app > header.nqf-top { background-image: linear-gradient(180deg, rgba(22, 19, 30, .82), rgba(5, 3, 10, .7)), linear-gradient(90deg, transparent, rgba(157, 89, 238, .9), rgba(241, 193, 75, .95), rgba(157, 89, 238, .9), transparent);
+  background-size: 100% 100%, 60% 1.5px; background-repeat: no-repeat; background-position: 0 0, -60% 100%; }
+@media (prefers-reduced-motion: no-preference) { html[data-nqf] #app > header.nqf-top { animation: nq-topline 6s cubic-bezier(.45, 0, .55, 1) infinite; } }
+@keyframes nq-topline { to { background-position: 0 0, 220% 100%; } }
+.nqf-top .tags > * { transform: translate3d(calc(var(--nq-tx, 0) * 2px), calc(var(--nq-ty, 0) * 1.5px), 0); }
+/* Command: springy presses, a parallax lift on the core and tiles (depth by layer) */
+.xc-tile, .xc-reactor { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.xc-tile:active { transform: scale(.965) !important; transition-duration: .12s; }
+.xc-reactor .xc-rx-hud { transform: translate3d(calc(var(--nq-tx, 0) * 6px), calc(var(--nq-ty, 0) * 4px), 0); }
+.xc-reactor .xc-rx-gl { transform: translate3d(calc(var(--nq-tx, 0) * -4px), calc(var(--nq-ty, 0) * -3px), 0); }
+@media (prefers-reduced-motion: reduce) { .nqf-dock, .nqf-top .tags > *, .xc-reactor .xc-rx-hud, .xc-reactor .xc-rx-gl { transform: none !important; animation: none !important; } }
+.xc-reactor.xc-3d .xc-rx-hud .xc-rx-labels { transform: translate3d(calc(var(--nq-tx, 0) * -10px), calc(var(--nq-ty, 0) * -7px), 0); }   /* labels ride the 3D layer, not the HUD */
+/* v8 warp: light streaks rush out from the centre while the camera flies to the next station (340 ms, never blocks a tap) */
+html.nqf-warp body::after { content: ""; position: fixed; inset: -20%; z-index: 55; pointer-events: none; mix-blend-mode: screen;
+  background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(201, 167, 255, 0) 0deg 5deg, rgba(201, 167, 255, .22) 5.6deg, rgba(201, 167, 255, 0) 6.4deg 11deg),
+    radial-gradient(circle at 50% 45%, rgba(241, 193, 75, .18), rgba(157, 89, 238, .1) 30%, transparent 60%);
+  -webkit-mask: radial-gradient(circle at 50% 45%, transparent 0 18%, #000 45%); mask: radial-gradient(circle at 50% 45%, transparent 0 18%, #000 45%);
+  animation: nqf-warp .38s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes nqf-warp { from { opacity: 0; transform: scale(.6) rotate(calc(var(--nq-wd, 1) * -6deg)); } 35% { opacity: 1; } to { opacity: 0; transform: scale(1.5) rotate(calc(var(--nq-wd, 1) * 4deg)); } }
+/* the section's cards arrive in a springy stagger */
+@media (prefers-reduced-motion: no-preference) {
+  html.nqf-warp .nqf-panel:not([hidden]) > * { animation: nqf-rise .55s cubic-bezier(.34, 1.4, .64, 1) both; }
+  html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(2) { animation-delay: 50ms; } html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(3) { animation-delay: 100ms; }
+}
+@keyframes nqf-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+/* lead (live v7, no WebGL): without the 3D core the account chips sat inside the HUD's own box (top ~110 px) and the day $ drew over them.
+   Poster / pre-3D state: the chip grid sits in the card's lower band, well below the number (the HUD is the containing block: card top + 16 px). */
+.xc-reactor .xc-rx-labels { inset: auto 0 auto 0; top: 286px; padding: 0 16px; min-height: 59px; transform: none; }   /* ONE box in both modes (motion v8: no 362->76 move when 3D starts); 3D labels are placed relative to it */
+@media (min-width: 1100px) { .xc-reactor .xc-rx-labels { top: 346px; } }
+/* critic v8 r1: the top bar's chips are holo: glass + inner glow + mono caps in the state colour; never a flat grey pill */
+html[data-nqf] .nqf-top .tags > .nqf-verdict, html[data-nqf] .nqf-top .tags > .nqf-pc, html[data-nqf] .nqf-top .tags > .nqf-ask {
+  background: linear-gradient(180deg, rgba(40, 26, 66, .7), rgba(10, 6, 18, .78)) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(157, 89, 238, .6) !important; box-shadow: inset 0 0 14px rgba(157, 89, 238, .35), inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 16px rgba(157, 89, 238, .35) !important;
+  font-family: var(--x-data, ui-monospace, "SF Mono", Menlo, monospace) !important; letter-spacing: .1em; text-transform: uppercase; color: #d9c6ff; }
+html[data-nqf] .nqf-verdict[data-v="none"] > b, html[data-nqf] .nqf-verdict[data-v="none"] > i { color: #c9a7ff; } html[data-nqf] .nqf-verdict[data-v="none"] > i { background: #9d59ee; box-shadow: 0 0 8px #9d59ee; }
+html[data-nqf] .nqf-verdict[data-v="go"] { box-shadow: inset 0 0 14px rgba(119, 219, 137, .35), 0 0 18px rgba(119, 219, 137, .45) !important; border-color: rgba(119, 219, 137, .75) !important; color: #9ef0ad; }
+html[data-nqf] .nqf-verdict[data-v="wait"], html[data-nqf] .nqf-verdict[data-v="done"] { box-shadow: inset 0 0 14px rgba(241, 193, 75, .3), 0 0 18px rgba(241, 193, 75, .35) !important; border-color: rgba(241, 193, 75, .7) !important; color: #f6d77f; }
+html[data-nqf] .nqf-verdict[data-v="halt"] { box-shadow: inset 0 0 14px rgba(255, 107, 129, .35), 0 0 18px rgba(255, 107, 129, .45) !important; border-color: rgba(255, 107, 129, .75) !important; color: #ff9aaa; }
+html[data-nqf] .nqf-top .tags > .nqf-ask { display: inline-flex; align-items: center; gap: 6px; width: auto !important; padding: 0 12px 0 10px !important; border-radius: 999px !important; }
+html[data-nqf] .nqf-top .tags > .nqf-ask::after { content: "ASK"; font: 700 12px/1 var(--x-data, ui-monospace, monospace); letter-spacing: .16em; color: var(--x-gold, #f1c14b); text-shadow: 0 0 8px rgba(241, 193, 75, .6); }
+/* critic v8 r1: no report today: the '—' at true hero size (scaled, so the box and CLS don't change) */
+.xc-reactor[data-day="none"] .xc-big { transform: scale(1.7); transform-origin: 50% 60%; letter-spacing: -.02em; }
+html[data-nqf] .nqf-top .tags > .nqf-ask > *, html[data-nqf] .nqf-top .tags > .nqf-ask::before { display: none !important; }   /* the chip says ASK; the seal dot drew under the word */
+/* design v8 review: an empty number is never a filled block. Hero with no report today = words in the data face, muted, in the SAME box height
+   (no layout jump); empty tiles = a short muted dash at half size */
+.xc-reactor[data-day="none"] .xc-big { transform: none; font-size: 20px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--x-muted, #9d95b0) !important;
+  text-shadow: 0 0 14px rgba(157, 89, 238, .55) !important; display: flex; align-items: center; justify-content: center; min-height: clamp(54px, 16vw, 80px); line-height: 1; }
+.xc-mini > b.none, .xc-pv > b.none, .xc-fbox > b.none { font-size: 17px !important; font-weight: 600; color: var(--x-muted, #9d95b0) !important; letter-spacing: .1em; }

@@ -109,9 +109,19 @@
     var icons = have('icons') && attr('data-icons-js') && !(w.NQX && w.NQX.icons) ? addJs(attr('data-icons-js'), false).then(paintIcons, soft) : Promise.resolve();
     ps.push(icons);
     if (have('design')) { addCss(attr('data-kit-css'), 'design'); if (attr('data-kit-js') && !(w.NQX && w.NQX.design)) ps.push(icons.then(function () { return addJs(attr('data-kit-js'), false); }).then(paintIcons, soft)); }   // icons before the design kit (design v6)
-    if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) ps.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
-    if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) ps.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
-    kitP = Promise.all(ps).then(function () {});
+    // v8 budget (motion): x-motion + x-gl (heavy 3D) never on the first screen: after the load event + idle; a lane that mounts after that still waits for them
+    var heavy = new Promise(function (res) {
+      var go = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 300); })(function () {
+        var hs = [];
+        if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) hs.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
+        if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) hs.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
+        Promise.all(hs).then(function () { res(); }, function () { res(); });
+      }, { timeout: 1500 }); };
+      if (d.readyState === 'complete') go(); else w.addEventListener('load', go, { once: true });
+    });
+    var light = Promise.all(ps).then(function () {});
+    kitP = d.readyState === 'complete' ? Promise.all([light, heavy]).then(function () {}) : light;   // before load: lanes on screen 1 (Updates) need only design + icons
+    if (d.readyState !== 'complete') w.addEventListener('load', function () { kitP = Promise.all([light, heavy]).then(function () {}); }, { once: true });   // any lane asking after load waits for gl + motion again
     return kitP;
   }
   /** x-gl's ambient (it draws itself once loaded): the faint gold NQ ribbon from the REAL price only (a PC post under 20 min old) */
@@ -143,6 +153,7 @@
   function done(slot, ok) {
     var lane = slot.getAttribute('data-nqx');
     slot.classList.remove('nqx-wait'); hold(slot, ok);
+    if (!ok && slot.hasAttribute('data-quiet')) { slot.hidden = true; slot.textContent = ''; S.mounted[lane] = 1; return; }   // a quiet slot (Command's Updates) never shows a 'coming' card
     if (!ok) {
       slot.classList.add('nqx-coming'); slot.hidden = false; slot.textContent = ''; S.mounted[lane] = 1;   // a grey 'coming' card, never a stand-in number
       var cb = el('b', null, (slot.getAttribute('aria-label') || lane).split(':')[0] + ': coming'); slot.appendChild(cb);
@@ -189,7 +200,12 @@
   function load(slot) {
     var lane = slot.getAttribute('data-nqx');
     if (S.loading[lane]) return; S.loading[lane] = 1;
-    kit().then(function () {
+    var pre = Promise.resolve();
+    if (lane === 'system' && have('updates')) {   // system (v8): x-updates.js must be on the page before x-system.js, or System falls back to its old card
+      var us = d.querySelector('[data-nqx="updates"][data-src]');
+      if (us && !(w.NQX && w.NQX.updates)) { addCss(us.getAttribute('data-css'), 'updates'); pre = addJs(us.getAttribute('data-src'), us.hasAttribute('data-module')).then(null, function () { /* System's own fallback */ }); }
+    }
+    pre.then(kit).then(function () {
       if (have(lane)) addCss(slot.getAttribute('data-css'), lane);
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane] && typeof w.NQX[lane].mount === 'function') || !src) { mountNow(slot); return; }
@@ -276,7 +292,7 @@
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
     if (changed || !S.stationed) station(id, dir);   // gl v7: the world flies to the section's station on EVERY switch, first paint and deep links too
-    if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
+    if (changed && S.ready && !reduce && !all) { warp(dir); transition(from, panel(id), dir); }
     if (id !== 'command' && S.ready) (w.requestAnimationFrame || setTimeout)(function () { setTimeout(later, 0); });   // the old cards' styles/scripts after the tap's frame (motion v7: onTap 133 ms)
     paintBars();
     ss(id);
@@ -304,6 +320,15 @@
   function station(id, dir) {
     var G = w.NQX && w.NQX.gl; if (!G || typeof G.station !== 'function') return;   // gl not in yet: 'nqx-gl-ready' below catches up
     S.stationed = id; try { G.station(id, { dir: dir || 1 }); } catch (e) { /* the world stays where it is */ }
+  }
+  /** v8: a 340 ms warp over the switch (light streaks from the centre, a chroma flash), in step with gl's camera flight; CSS only, off with reduced motion */
+  var warpT = 0;
+  function warp(dir) {
+    if (reduce || (w.NQX && w.NQX.motion && w.NQX.motion.low && w.NQX.motion.low())) return;
+    var F = w.NQX && w.NQX.film;   // film v8: its 2D sting (one reused canvas) when it is on the page; 0 = it decided not to play (low motion / the opening)
+    if (F && typeof F.sting === 'function') { try { F.sting('warp', { dir: dir }); return; } catch (e) { /* ours below */ } }
+    var r = d.documentElement; r.classList.remove('nqf-warp'); void r.offsetWidth; r.style.setProperty('--nq-wd', dir < 0 ? '-1' : '1'); r.classList.add('nqf-warp');
+    clearTimeout(warpT); warpT = setTimeout(function () { r.classList.remove('nqf-warp'); }, 420);
   }
   w.addEventListener('nqx-gl-ready', function () { if (S.tab) station(S.tab, 1); });
   function transition(from, to, dir) {
@@ -501,6 +526,72 @@
     ambient();
     html.classList.add('nqf-ready');
   }
+  // ---------- v8: NQX.tilt, the ONE tilt + scroll parallax source for every lane (and the shared 3D world) ----------
+  // get() -> {x, y, sy}: x/y in -1..1 (phone tilt, or the pointer on a desktop), sy = scroll in screens; on(fn) -> off(); live = tilt flowing.
+  // CSS: --nq-tx / --nq-ty on <html> (written only when they change; scroll sy goes to on() subscribers, never the root). iPhone asks for motion only inside a tap (never a prompt out of the blue); a 'no' is kept.
+  // Off (all 0) with reduced motion or NQX.motion.low(); paused while the tab is hidden. One rAF, only while something moves.
+  (function () {
+    var X = w.NQX = w.NQX || {}; if (X.tilt) return;
+    var SY = w.scrollY || 0, VH = w.innerHeight || 1, lastX = '', lastY = '';
+    var T = { x: 0, y: 0, sy: 0 }, goal = { x: 0, y: 0 }, subs = [], raf = 0, base = null, asked = false, root = d.documentElement;
+    var off = function () { try { return reduce || !!(X.motion && X.motion.low && X.motion.low()); } catch (e) { return reduce; } };
+    var clamp1 = function (v) { return v > 1 ? 1 : v < -1 ? -1 : v; };
+    function frame() {
+      raf = 0; if (d.hidden) return;
+      var k = off() ? 1 : 0.12, still = true;
+      if (off()) { goal.x = goal.y = 0; }
+      ['x', 'y'].forEach(function (a) { var v = T[a] + (goal[a] - T[a]) * k; if (Math.abs(v - T[a]) > 0.0005) still = false; T[a] = Math.abs(v) < 0.0005 ? 0 : v; });
+      var sy = SY / Math.max(1, VH); if (Math.abs(sy - T.sy) > 0.0005) { T.sy = sy; still = false; }   // cached in the events: no layout read inside the frame (motion v8)
+      var sx = T.x.toFixed(3), sty = T.y.toFixed(3);   // the root vars only when their text changes (an inherited var on <html> restyles the whole page); scroll is for subscribers only
+      if (sx !== lastX) { lastX = sx; root.style.setProperty('--nq-tx', sx); } if (sty !== lastY) { lastY = sty; root.style.setProperty('--nq-ty', sty); }
+      for (var i = 0; i < subs.length; i++) { try { subs[i](T); } catch (e) { /* a lane's own */ } }
+      if (!still) kick();
+    }
+    function kick() { if (!raf) raf = (w.requestAnimationFrame || setTimeout)(frame); }
+    function orient(e) {
+      if (e.gamma == null || e.beta == null) return; X.tilt.live = true;
+      if (!base) base = { b: e.beta, g: e.gamma };
+      base.b += (e.beta - base.b) * 0.01; base.g += (e.gamma - base.g) * 0.01;   // the resting pose drifts toward how the phone is held
+      goal.x = clamp1((e.gamma - base.g) / 25); goal.y = clamp1((e.beta - base.b) / 25); kick();
+    }
+    var listening = false;
+    function listen() { if (!listening) { listening = true; w.addEventListener('deviceorientation', orient, { passive: true }); } }
+    /** enable(): call from a tap (iOS asks then); -> Promise('device' | 'pointer' | 'off'). gl's NQX.gl.tilt.enable() calls this. */
+    function enable() {
+      if (off()) return Promise.resolve('off');
+      var fine = !!(w.matchMedia && w.matchMedia('(pointer: fine)').matches);
+      if (DO && typeof DO.requestPermission === 'function') {
+        asked = true;
+        try { return DO.requestPermission().then(function (r) { if (r === 'granted') { listen(); return 'device'; } return fine ? 'pointer' : 'off'; }, function () { return fine ? 'pointer' : 'off'; }); } catch (e) { return Promise.resolve(fine ? 'pointer' : 'off'); }
+      }
+      if (DO) { listen(); return Promise.resolve('device'); }
+      return Promise.resolve(fine ? 'pointer' : 'off');
+    }
+    var DO = w.DeviceOrientationEvent;
+    if (DO && typeof DO.requestPermission === 'function') {   // iOS 13+: only from a user gesture, once
+      w.addEventListener('pointerup', function ask() {
+        if (asked || off()) return; asked = true; w.removeEventListener('pointerup', ask, true);
+        try { var GT = X.gl && X.gl.tilt; if (GT && typeof GT.enable === 'function') GT.enable(); } catch (e) { /* gl's own */ }
+        enable();
+      }, true);
+    } else if (DO) listen();
+    w.addEventListener('pointerup', function glTilt() {   // gl v8: NQX.gl.tilt.enable() from the first tap on every phone (iOS asks above, inside the same tap)
+      try { var GT = X.gl && X.gl.tilt; if (GT && typeof GT.enable === 'function' && !off()) { GT.enable(); w.removeEventListener('pointerup', glTilt, true); } } catch (e) { /* gl's own */ }
+    }, true);
+    if (w.matchMedia && w.matchMedia('(pointer: fine)').matches) w.addEventListener('pointermove', function (e) {
+      if (X.tilt.live && e.pointerType !== 'mouse') return;
+      goal.x = clamp1((e.clientX / Math.max(1, w.innerWidth)) * 2 - 1) * 0.6; goal.y = clamp1((e.clientY / Math.max(1, w.innerHeight)) * 2 - 1) * 0.6; kick();
+    }, { passive: true });
+    w.addEventListener('scroll', function () { SY = w.scrollY || 0; kick(); }, { passive: true });
+    w.addEventListener('resize', function () { VH = w.innerHeight || 1; SY = w.scrollY || 0; }, { passive: true });
+    d.addEventListener('visibilitychange', kick);
+    X.tilt = { live: false, enable: enable, get: function () { return { x: T.x, y: T.y, sy: T.sy }; },
+      on: function (fn) { subs.push(fn); kick(); return function () { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
+      get enabled() { return !off(); } };
+    kick();
+  })();
+  ctx.tilt = w.NQX.tilt;   // every lane gets it in ctx too
+
   w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday, have: have, addJs: addJs, base: base };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
