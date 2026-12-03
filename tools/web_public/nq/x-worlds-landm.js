@@ -82,13 +82,15 @@ function river(vol) {
       const n = Math.min(N, v.length);
       for (let k = 0; k < n; k += 1) {
         const f = n === 1 ? 0.5 : k / (n - 1), src = v[Math.round(f * (v.length - 1))];
-        pos[k * 3] = (f - 0.5) * TER.width; pos[k * 3 + 1] = TER.riverY + Math.sin(k * 0.7) * 0.15; pos[k * 3 + 2] = TER.riverZ + Math.sin(f * 19.0) * 0.9;
+        const x = (f - 0.5) * TER.width, z = TER.riverZ + Math.sin(f * 19.0) * 0.9, W2 = worldApi();
+        const gy = W2 && typeof W2.height === 'function' ? W2.height(x, z) : null;   // gl faaf2557: the ground under the bead
+        pos[k * 3] = x; pos[k * 3 + 1] = gy === null || !Number.isFinite(gy) ? TER.riverY : gy + 0.15; pos[k * 3 + 2] = z;
         av[k] = vm ? Math.sqrt(src / vm) : 0;
       }
       geo.attributes.position.needsUpdate = true; geo.attributes.aV.needsUpdate = true; geo.setDrawRange(0, n); c.invalidate();
     };
     RIV.set = set; set(RIV.data);
-    return { update(dt, t) { mat.uniforms.uT.value = t; }, dispose() { RIV.set = null; } };
+    return { update(dt, t) { mat.uniforms.uT.value = t; }, prices() { set(RIV.data); }, dispose() { RIV.set = null; } };   // the ground moves with the ridge
   });
 }
 function push() {
