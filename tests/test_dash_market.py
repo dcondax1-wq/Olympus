@@ -43,6 +43,8 @@ def static():
     check("a. x-market.js: ES5 (no arrow / let / const / template strings)", not re.search(r"=>|\blet\s|\bconst\s|`", code))
     check("a. x-market.js: one window.NQX.market with mount + core", "NQX.market = { mount: mount, core: CORE" in js)
     check("a. x-market.js: BLITZ filter on every bot list", js.count("HIDE.test(") >= 4)
+    check("a. x-market.js: no BLITZ id / name shipped in code (only the filter + comments)", not re.search(r"['\"]blitz['\"]|['\"]BLITZ['\"]|acctc|acctrb\d", code.replace("/blitz|acctc|acctrb/i", "")), re.findall(r".{20}blitz.{20}", code, re.I))
+    check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     check("a. lab-market.html: loads x-design (v5 design system) then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-market.css?v=1", "x-design.js?v=1", "x-market.js?v=1"])
@@ -83,9 +85,29 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
   out.banners = C.banners(cal, { reminders: [{ day: '2026-12-10', what: 'Roll day: MNQ 12-26 -> 03-27, the bot switches by itself' }] }, now).map(b => b.k + ': ' + b.title + ' | ' + b.text);
   out.bannersFar = C.banners(cal, null, C.etEpoch('2026-12-01', 600)).map(b => b.k);
   out.bannersXmas = C.banners(cal, null, C.etEpoch('2026-12-21', 600)).map(b => b.k);
-  const lad = C.ladder({ price: 26930.5, t: now, src: 'PC price' }, { built_at: '2026-12-04T11:20:00Z', market: { prior_day: { day: '2026-12-03', high: 27012.25, low: 26788 }, levels: [{ name: 'PDH', price: 27012.25 }, { name: 'PWL', price: 26520 }] } }, null,
-    { live: { pc: { glance: { bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 45.25]] }, { id: 'blitz', lv: [['BLITZ lvl', 26950, 20]] }] } } } }, now);
-  out.lad = lad.map(r => r.name + '@' + r.price + ':' + r.kind);
+  const brief = (day) => ({ built_at: '2026-12-04T11:20:00Z', day: '2026-12-04', market: { prior_day: { day, high: 27012.25, low: 26788 }, overnight: { high: 26990, low: 26870 }, levels: [{ name: 'PDH', price: 27012.25 }, { name: 'PWL', price: 26520 }] } });
+  const gl = { live: { pc: { glance: { t: now - 120, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 45.25]] }, { id: 'blitz', lv: [['BLITZ lvl', 26950, 20]] }] } } } };
+  const px = { price: 26930.5, t: now, src: 'PC price' };
+  const lad = C.ladder(px, brief('2026-12-03'), null, gl, now, cal);
+  out.lad = lad.map(r => r.name + '@' + r.price + ':' + r.kind + (r.stale ? ':STALE' : ''));
+  out.lad2 = C.ladder(px, brief('2026-12-02'), null, gl, now, cal).map(r => r.name + (r.stale ? ':STALE' : ''));
+  out.lad3 = C.ladder(px, brief('2026-11-27'), null, gl, now, cal).map(r => r.name);
+  out.ladMon = C.ladder(px, brief('2026-12-04'), null, null, C.etEpoch('2026-12-07', 600), cal).map(r => r.name + (r.stale ? ':STALE' : ''));
+  out.ladOldGl = C.ladder(px, null, null, { live: { pc: { glance: { t: now - 86400, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 45.25]] }] } } } }, now, cal).map(r => r.name);
+  const liq = { for_session: '2026-12-03', asof: '2026-12-02T17:00:00-0500', price: 27084.75, levels: [{ price: 26960, name: 'prior-day value low', kind: 'D_VAL' }] };
+  out.ladLiqOld = C.ladder(px, null, liq, null, now, cal).map(r => r.name);
+  out.ladLiqNow = C.ladder(px, null, Object.assign({}, liq, { for_session: '2026-12-04' }), null, now, cal).map(r => r.name);
+  out.pxLite = C.livePrice({ home: { live: {} }, lite: { price: 27154.75, t: now - 60 } }, liq, null);
+  out.pxLiteRep = C.livePrice({ lite: { price: 27154.75, reporter: { t: now - 60 } } }, liq, null);
+  out.pxNo = C.livePrice({}, liq, null);
+  const fd = (wait, t) => ({ lite: { t: t, price: 1, pc: { glance: { t: t, bots: [{ id: 'lit', wait: wait }] } } } });
+  const at = C.etEpoch('2026-12-04', 600);
+  out.done = [!!C.doneToday(fd('LIT: done for today (1 trade a day)', at - 600), 'lit', at), !!C.doneToday(fd('Waiting for a sweep', at - 600), 'lit', at),
+    !!C.doneToday(fd('done for today', at - 7 * 3600), 'lit', at), !!C.doneToday({ lite: { t: at - 300, model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' } }, 'lit', at),
+    !!C.doneToday({ lite: { t: at - 300, model_state: 'ATLAS: done for today' } }, 'lit', at)];
+  out.wt = C.windowText(at, wins, cal, fd('LIT: done for today', at - 600)).text;
+  out.wt2 = C.windowText(at, wins, cal, {}).text;
+  out.wtFri = C.windowText(C.etEpoch('2026-12-04', 780), wins, cal, fd('One trade taken today (the limit is one a day). Next chance Monday 02:00 ET.', C.etEpoch('2026-12-04', 770))).text;
   out.hol = C.holidays(cal, now).map(h => h.text);
   out.week = C.week(null, null, cal, C.etEpoch('2026-12-23', 600), []).map(d => d.ymd + ':' + d.market);
   out.age = [C.ageText(30), C.ageText(600), C.ageText(7200), C.ageText(3 * 86400)];
@@ -114,10 +136,21 @@ def core(page):
           any(b.startswith("roll: CONTRACT ROLL Wed Dec 9 evening") and "MNQ 12-26 -> MNQ 03-27" in b for b in o["banners"]), o["banners"])
     check("b. banners: none 9+ days out (Dec 1: roll Dec 10 is 9 days off), half + closed days within 7", o["bannersFar"] == [] and o["bannersXmas"] == ["half", "closed"], (o["bannersFar"], o["bannersXmas"]))
     names = [x.split("@")[0] for x in o["lad"]]
-    check("b. ladder: high -> low with the price row, the LIT sweep level, prior-day H/L, no BLITZ",
-          "NQ now" in names and "Asia high" in names and "Prior day high" in names and "Prior day low" in names and not any("BLITZ" in n for n in names)
+    check("b. ladder: high -> low with the price row, the LIT sweep level, prior-day H/L, overnight, no BLITZ",
+          "NQ now" in names and "Asia high" in names and "Prior day high" in names and "Prior day low" in names and "Overnight high" in names and not any("BLITZ" in n for n in names)
           and names.index("Prior day high") < names.index("Asia high") < names.index("NQ now") < names.index("Prior day low"), o["lad"])
-    check("b. ladder: PDH from two sources shown once", names.count("Prior day high") == 1, names)
+    check("b. ladder: PDH from two sources shown once, nothing STALE when dated yesterday", names.count("Prior day high") == 1 and not any("STALE" in x for x in o["lad"]), o["lad"])
+    check("b. ladder: prior day 2 days back is titled with its date and STALE ('Wed Dec 2 high')", "Wed Dec 2 high:STALE" in o["lad2"] and not any(x.startswith("Prior day") for x in o["lad2"]), o["lad2"])
+    check("b. ladder: a prior day > 2 trading days old is hidden", not any("Nov 27" in x or x.startswith("Prior day") for x in o["lad3"]), o["lad3"])
+    check("b. ladder: Monday's prior day = Friday (weekend skipped); yesterday's overnight not shown on Monday", "Prior day high" in o["ladMon"] and "Overnight high" not in o["ladMon"], o["ladMon"])
+    check("b. ladder: yesterday's PC glance levels are not shown today", "Asia high" not in o["ladOldGl"], o["ladOldGl"])
+    check("b. ladder: liquidity map only when built for today's session", o["ladLiqOld"] == ["NQ now"] and "Prior-day value low" in o["ladLiqNow"], (o["ladLiqOld"], o["ladLiqNow"]))
+    check("b. price: the PC's lite post FIRST (t or reporter.t), the liquidity close only as a fallback",
+          o["pxLite"]["price"] == 27154.75 and o["pxLite"]["src"] == "PC price" and o["pxLiteRep"]["price"] == 27154.75 and o["pxNo"]["src"].startswith("last close"), (o["pxLite"], o["pxNo"]))
+    check("b. done for today: glance stage/wait, model_state 'LIT:' line, same day <= 6 h only, other bot's line ignored", o["done"] == [True, False, False, True, False], o["done"])
+    check("b. window line: 'LIT done for today; next 02:00 ET' (Fri -> Mon), ATLAS still shown when open",
+          o["wt"].startswith("LIT done for today; next 02:00 ET (in 2d") and "ATLAS open" in o["wt"] and o["wt2"].startswith("LIT open"), (o["wt"], o["wt2"]))
+    check("b. window line after ATLAS closes: just 'LIT done for today; next 02:00 ET'", o["wtFri"].startswith("LIT done for today; next 02:00 ET") and "open" not in o["wtFri"], o["wtFri"])
     check("b. CME calendar: Dec 24 half day, Dec 25 closed", o["hol"] == ["Thu Dec 24: half day, halt 13:15 ET", "Fri Dec 25: CME closed, no session"], o["hol"])
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
     check("b. trading days behind: same day 0, yesterday 0, Fri->Mon 0 (weekend), Nov 27->Dec 3 = 3 (STALE)", o["behind"] == [0, 0, 0, 3], o["behind"])

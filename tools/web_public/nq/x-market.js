@@ -216,19 +216,26 @@
   }
 
   // ------------------------------------------------------------------------------------------------ levels ladder
-  /** the live price: {price, t, src} from the page feed, else the PC glance (level - dist), else the liquidity hub / brief (with age) */
+  /** the page feed in one shape: {home, lite} from ctx.feed ({home, lite} | home.json | a lite post) or window.NQ_HOME */
+  function feedParts(feed) {
+    var f = isObj(feed) ? feed : {};
+    var home = isObj(f.home) ? f.home : (isObj(f.live) ? f : null);
+    var lite = isObj(f.lite) ? f.lite : (!home && (num(f.price) != null || isObj(f.pc)) ? f : null);
+    return { home: home, lite: lite, price: num(f.price), price_t: num(f.price_t) };
+  }
+  function liteT(l) { return isObj(l) ? num(l.t) || num(l.data_t) || (isObj(l.reporter) ? num(l.reporter.t) : null) : null; }
+  /** the live price: {price, t, src}: the PC's own post FIRST (pc_feed lite), then a page-given price, the PC board map, the glance
+   *  (level - dist), and only then the last close of the liquidity map / brief (shown with its date) */
   function livePrice(feed, liq, brief) {
-    feed = isObj(feed) ? feed : {};
-    var home = isObj(feed.home) ? feed.home : feed, lite = isObj(feed.lite) ? feed.lite : null;
-    if (num(feed.price) && num(feed.price_t)) return { price: num(feed.price), t: num(feed.price_t), src: 'PC price' };
-    if (lite && num(lite.price) && num(lite.t)) return { price: num(lite.price), t: num(lite.t), src: 'PC price' };
+    var F = feedParts(feed), lite = F.lite, home = F.home || {};
+    if (lite && num(lite.price) > 0 && liteT(lite)) return { price: num(lite.price), t: liteT(lite), src: 'PC price' };
+    if (F.price > 0 && F.price_t) return { price: F.price, t: F.price_t, src: 'PC price' };
     var map = isObj(home.board) && isObj(home.board.map) ? home.board.map : null;
-    if (map && num(map.price) && num(map.t)) return { price: num(map.price), t: num(map.t), src: 'PC price' };
-    var g = glance(home);
+    if (map && num(map.price) > 0 && num(map.t)) return { price: num(map.price), t: num(map.t), src: 'PC price' };
+    var g = glance(F);
     if (g) {
-      var bots = arr(g.bots);
-      for (var i = 0; i < bots.length; i += 1) {
-        var lv = arr(bots[i] && bots[i].lv)[0];
+      for (var i = 0; i < g.bots.length; i += 1) {
+        var lv = arr(g.bots[i] && g.bots[i].lv)[0];
         if (lv && num(lv[1]) != null && num(lv[2]) != null) return { price: num(lv[1]) - num(lv[2]), t: g.t, src: 'PC bot levels' };
       }
     }
@@ -237,61 +244,99 @@
     if (mk && num(mk.last)) return { price: num(mk.last), t: parseT(brief.data && brief.data.bars_to ? brief.data.bars_to + ' ET' : brief.built_at), src: 'last close (brief)' };
     return null;
   }
-  function glance(home) {
-    var pc = home && home.live && home.live.pc;
-    var g = pc && pc.glance;
+  /** the PC glance (lite.pc.glance first, else home.live.pc.glance): {bots, t} */
+  function glance(F) {
+    F = F && (F.home !== undefined || F.lite !== undefined) ? F : feedParts(F);
+    var lite = F.lite, home = F.home || {};
+    var gl = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null;
+    if (gl) return { bots: arr(gl.bots), t: num(gl.t) || liteT(lite) };
+    var pc = home.live && home.live.pc, g = pc && pc.glance;
     if (!isObj(g)) return null;
     var ago = num(g.t_ago_min) != null ? num(g.t_ago_min) : num(pc.t_ago_min);
     return { bots: arr(g.bots), t: num(g.t) || (ago != null && num(home.generated_t) ? num(home.generated_t) - ago * 60 : (ago != null ? Math.floor(Date.now() / 1000) - ago * 60 : null)) };
   }
-  /** rows for the ladder (newest source wins per name; the bots' sweep levels first), sorted high -> low, the price row inside */
-  function ladder(px, brief, liq, home, nowT) {
-    var rows = [], seen = {};
-    function add(name, price, src, t, kind) {
+  /** the trading day before a trading day (weekends + CME closed days skipped) */
+  function prevTradeDay(ymd, cal) { var d = addDays(ymd, -1), g = 0; while (dayInfo(d, cal).market === 'closed' && g < 10) { d = addDays(d, -1); g += 1; } return d; }
+  /** the bot says it is done for today: glance bot stage / wait first, then the post's model_state line "LIT: ... done for today";
+   *  only from the same ET day and <= 6 h old. -> {text, t} | null */
+  var DONE = /done for today|one trade taken today|limit is one a day/i;
+  function doneToday(feed, bot, t) {
+    var F = feedParts(feed), g = glance(F), want = String(bot).toLowerCase();
+    function fresh(tt) { return tt != null && t - tt <= 6 * 3600 && t >= tt - 300 && et(tt).ymd === et(t).ymd; }
+    if (g && fresh(g.t)) {
+      for (var i = 0; i < g.bots.length; i += 1) {
+        var b = g.bots[i]; if (!isObj(b) || str(b.id).toLowerCase() !== want) continue;
+        var x = [b.stage, b.wait]; for (var j = 0; j < 2; j += 1) if (DONE.test(str(x[j]))) return { text: str(x[j]).slice(0, 90), t: g.t };
+      }
+    }
+    var L = F.lite || {}, pt = liteT(L), re = new RegExp('^\\s*' + want.replace(/[^a-z0-9]/g, '') + '\\s*:', 'i');
+    var ms = [L.model_state, isObj(L.pc) ? L.pc.model_state : null];
+    for (var k = 0; k < ms.length; k += 1) {
+      var lines = (ms[k] instanceof Array ? ms[k] : [ms[k]]).map(str).join('\n').split('\n');
+      for (var m = 0; m < lines.length; m += 1) if (re.test(lines[m]) && /done for today/i.test(lines[m]) && fresh(pt)) return { text: lines[m].trim().slice(0, 90), t: pt };
+    }
+    return null;
+  }
+  /** rows for the ladder, each dated by ITS OWN data day (not the file's build time):
+   *  prior-day H/L named "Prior day" only when that day is the previous trading day, else "Fri Nov 27 high"; hidden when > 2 trading days old;
+   *  overnight only for today's session; the liquidity map only when it was built for today's session; the PC glance only from today. */
+  function ladder(px, brief, liq, feed, nowT, cal) {
+    var rows = [], seen = {}, today = tradeDay(nowT), prev = prevTradeDay(today, cal);
+    function add(name, price, src, ymd, t, kind) {
       price = num(price); if (price == null || !(price > 0)) return;
-      var key = name.toLowerCase().replace(/[^a-z]/g, '') + '|' + Math.round(price * 4);
-      if (seen[key]) return; seen[key] = 1;
-      rows.push({ name: name, price: price, src: src, t: t, kind: kind });
+      var key = Math.round(price * 4) + '|' + kind.charAt(0);
+      if (seen[Math.round(price * 4) + '|' + name]) return; seen[Math.round(price * 4) + '|' + name] = 1; seen[key] = 1;
+      rows.push({ name: name, price: price, src: src, ymd: ymd, t: t, kind: kind });
     }
-    var g = glance(home || {});
-    if (g) g.bots.forEach(function (b) {
+    var g = glance(feedParts(feed));
+    if (g && g.t != null && tradeDay(g.t) === today) g.bots.forEach(function (b) {
       if (!isObj(b) || HIDE.test(str(b.id) + str(b.name))) return;
-      arr(b.lv).forEach(function (l) { if (l && l.length >= 2) add(str(l[0]), l[1], (/^lit/i.test(str(b.id)) ? 'LIT' : 'ATLAS') + ' watch', g.t, 'sweep'); });
+      arr(b.lv).forEach(function (l) { if (l && l.length >= 2) add(str(l[0]), l[1], (/^lit/i.test(str(b.id)) ? 'LIT' : 'ATLAS') + ' watch', today, g.t, 'sweep'); });
     });
-    var mk = isObj(brief && brief.market) ? brief.market : null, bt = brief ? parseT(brief.built_at) : null;
+    var mk = isObj(brief && brief.market) ? brief.market : null;
     if (mk) {
-      var pd = mk.prior_day;
-      if (isObj(pd)) { add('Prior day high', pd.high, 'brief · ' + dayLabel(pd.day), bt, 'pd'); add('Prior day low', pd.low, 'brief · ' + dayLabel(pd.day), bt, 'pd'); }
-      var on = mk.overnight;
-      if (isObj(on)) { add('Overnight high', on.high, 'brief · overnight', bt, 'on'); add('Overnight low', on.low, 'brief · overnight', bt, 'on'); }
+      var pd = isObj(mk.prior_day) ? mk.prior_day : null, pdDay = pd ? str(pd.day) : '', b = pdDay ? behind(pdDay, prev) : 99;
+      var pdh = pd ? pd.high : null, pdl = pd ? pd.low : null, pwh = null, pwl = null;
       arr(mk.levels).forEach(function (l) {
-        var nm = { PWH: 'Prior week high', PWL: 'Prior week low', PDH: 'Prior day high', PDL: 'Prior day low', ONH: 'Overnight high', ONL: 'Overnight low' }[str(l && l.name)];
-        if (nm) add(nm, l.price, 'brief', bt, /^PW/.test(l.name) ? 'pw' : 'pd');
+        var n = str(l && l.name);
+        if (n === 'PDH' && pdh == null) pdh = l.price; if (n === 'PDL' && pdl == null) pdl = l.price;
+        if (n === 'PWH') pwh = l.price; if (n === 'PWL') pwl = l.price;
       });
+      if (pdDay && /^\d{4}-\d{2}-\d{2}$/.test(pdDay) && pdDay <= prev && behind(pdDay, today) <= 2) {
+        var cur = pdDay === prev, lab = cur ? 'Prior day' : dayLabel(pdDay);
+        add(lab + ' high', pdh, 'brief', pdDay, null, 'pd'); add(lab + ' low', pdl, 'brief', pdDay, null, 'pd');
+        add((cur ? 'Prior week' : 'Week before ' + dayLabel(addDays(pdDay, 1)).slice(4)) + ' high', pwh, 'brief', pdDay, null, 'pw');
+        add((cur ? 'Prior week' : 'Week before ' + dayLabel(addDays(pdDay, 1)).slice(4)) + ' low', pwl, 'brief', pdDay, null, 'pw');
+      }
+      var on = isObj(mk.overnight) ? mk.overnight : null;
+      if (on && str(brief.day) === today) { add('Overnight high', on.high, 'brief', today, null, 'on'); add('Overnight low', on.low, 'brief', today, null, 'on'); }
     }
-    if (liq && px) {
-      var lt = parseT(liq.asof), near = arr(liq.levels).filter(function (l) { return isObj(l) && num(l.price); })
-        .sort(function (a, b) { return Math.abs(a.price - px.price) - Math.abs(b.price - px.price); });
+    if (liq && px && str(liq.for_session || '') === today) {
+      var near = arr(liq.levels).filter(function (l) { return isObj(l) && num(l.price); })
+        .sort(function (a, c) { return Math.abs(a.price - px.price) - Math.abs(c.price - px.price); });
       var up = 0, dn = 0;
       near.forEach(function (l) {
         var above = l.price >= px.price;
         if ((above && up >= 2) || (!above && dn >= 2)) return;
         if (/^(RND)$/.test(str(l.kind))) return;        // round numbers add noise, not information
-        above ? up += 1 : dn += 1;
-        add(str(l.name).replace(/^./, function (c) { return c.toUpperCase(); }), l.price, 'liquidity map', lt, 'liq');
+        if (above) up += 1; else dn += 1;
+        add(str(l.name).replace(/^./, function (c) { return c.toUpperCase(); }), l.price, 'liquidity map', today, null, 'liq');
       });
     }
-    rows.sort(function (a, b) { return b.price - a.price; });
+    rows.sort(function (a, c) { return c.price - a.price; });
     if (px) {
       rows.forEach(function (r) { r.dist = r.price - px.price; });
-      // keep it compact: the 5 nearest each side
       var above = rows.filter(function (r) { return r.dist >= 0; }).slice(-5), below = rows.filter(function (r) { return r.dist < 0; }).slice(0, 5);
-      rows = above.concat([{ name: 'NQ now', price: px.price, src: px.src, t: px.t, kind: 'price', dist: 0 }]).concat(below);
+      rows = above.concat([{ name: 'NQ now', price: px.price, src: px.src, ymd: px.t != null ? et(px.t).ymd : '', t: px.t, kind: 'price', dist: 0 }]).concat(below);
     }
-    rows.forEach(function (r) { r.age = r.t != null && nowT ? nowT - r.t : null; });
+    rows.forEach(function (r) {
+      r.age = r.t != null && nowT ? nowT - r.t : null;
+      r.stale = r.kind === 'price' ? !(r.t != null && nowT - r.t < 1800) : r.kind === 'pd' || r.kind === 'pw' ? r.ymd !== prev : r.ymd !== today;
+    });
     return rows;
   }
-
+  /** the noted liquidity map that was left out (built for another session) */
+  function liqSkipped(liq, nowT) { return liq && str(liq.for_session) && str(liq.for_session) !== tradeDay(nowT) ? str(liq.for_session) : ''; }
   // ------------------------------------------------------------------------------------------------ regime, VIX band, bias
   function regime(lr) {
     if (!isObj(lr)) return null;
@@ -382,7 +427,25 @@
   }
   function ymdOfT(t) { return t == null ? '' : et(t).ymd; }
 
-  var CORE = { behind: behind, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  /** the bot-window line: an open window whose bot says it is done for today reads "LIT done for today; next 02:00 ET (in ..)" */
+  function windowText(t, wins, cal, feed) {
+    if (!wins.length) return { text: 'no window data' };
+    var done = {}, k;
+    ['LIT', 'ATLAS'].forEach(function (b) { if (doneToday(feed, b === 'LIT' ? 'lit' : 'atlas', t)) done[b] = 1; });
+    var live = wins.filter(function (w) { return !done[w.bot]; }), nw = nextWindow(t, live, cal);
+    for (k in done) if (Object.prototype.hasOwnProperty.call(done, k)) {
+      // its next window after today's: search from tomorrow 00:00 ET (an open one there started at its own 'from')
+      var mine = wins.filter(function (w) { return w.bot === k; }), nx = nextWindow(etEpoch(addDays(et(t).ymd, 1), 0), mine, cal);
+      var tail = nx ? hmOf(nx.w.from) + ' ET (in ' + dur((nx.state === 'open' ? etEpoch(nx.ymd, nx.w.from) : nx.at) - t) + ')' : '';
+      var head = k + ' done for today' + (tail ? '; next ' + tail : '');
+      if (nw && nw.state === 'open') return { text: head + ' · ' + nw.w.bot + ' open ' + dur(nw.end - t) + ' left', on: true, done: true };
+      return { text: head, done: true };
+    }
+    if (!nw) return { text: 'no window ahead' };
+    return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t) + ' left', on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
+  }
+
+  var CORE = { behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -504,7 +567,7 @@
       refs.newsCd.push({ node: cd, ev: e, card: n });
       var mv = typicalMove(S.hubNews, e);
       if (mv) n.appendChild(el('p', 'xm-mv', 'Usual first hour: ' + fmtUsd(mv.usd) + '/MNQ (' + mv.pts + ' pts, median' + (mv.n ? ' of ' + mv.n : '') + ')'));
-      n.appendChild(el('p', 'xm-rule', e.tier.t === 1 ? 'Zlarior + ATLAS (Builder) trade through, normal stop. Rapid funded: flat + no orders ' + hmClock(e.at - RAPID_PRE) + '-' + hmClock(e.at + RAPID_POST) + ' (MFFU rule 2 min each side).' : 'Not Tier 1: every bot trades through with its normal stop.'));
+      n.appendChild(el('p', 'xm-rule', e.tier.t === 1 ? 'Zlarior + ATLAS (Builder) trade through, normal stop. Rapid funded (applies once a Rapid is funded; today it is an eval): flat + no orders ' + hmClock(e.at - RAPID_PRE) + '-' + hmClock(e.at + RAPID_POST) + ' (MFFU rule 2 min each side).' : 'Not Tier 1: every bot trades through with its normal stop.'));
       list.appendChild(n);
     });
     c.appendChild(list);
@@ -514,21 +577,21 @@
   function hmClock(t) { var p = et(t); return pad(p.h) + ':' + pad(p.mi) + (p.s ? ':' + pad(p.s) : ''); }
 
   function levelsCard(S) {
-    var px = S.px, rows = ladder(px, S.brief, S.liq, S.home, S.now());
+    var px = S.px, rows = ladder(px, S.brief, S.liq, S.feed, S.now(), S.cal), skip = liqSkipped(S.liq, S.now());
     var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', px && px.t != null && S.now() - px.t < 1800 ? 'ok' : 'warn'),
       px && px.t != null && S.now() - px.t < 1800 ? el('span', 'x-age x-age--fresh', 'LIVE') : ageChip(S, px ? ymdOfT(px.t) : ''));
     if (!rows.length) return noData(c, 'No levels: brief.json and the liquidity map were not reached, and the PC has not posted its levels.');
     var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
     var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
     rows.forEach(function (r) {
-      var old = !S.demo && r.t != null && behind(ymdOfT(r.t), S.today) > 0 && !(r.kind === 'price' && S.now() - r.t < 1800);
+      var old = !S.demo && r.stale;
       var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist == null ? '' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : '') + (old ? ' old' : ''));
       row.setAttribute('role', 'listitem');
       row.appendChild(el('span', 'xm-lp', fmtPx(r.price)));
       var mid = el('span', 'xm-lm'); mid.appendChild(el('b', null, r.name));
-      mid.appendChild(el('span', old ? 'xm-old' : null, (old ? 'STALE · ' : '') + r.src + (r.age != null && r.kind !== 'price' ? ' · ' + ageText(r.age) : '')));
+      mid.appendChild(el('span', old ? 'xm-old' : null, (old ? 'STALE · ' : '') + r.src + (r.kind === 'price' || r.kind === 'sweep' ? (r.age != null ? ' · ' + ageText(r.age) : '') : r.ymd ? ' · data ' + dayLabel(r.ymd) : '')));
       row.appendChild(mid);
-      if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? ageText(S.now() - px.t) : ''));
+      if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? (old ? dayLabel(et(px.t).ymd) : ageText(S.now() - px.t)) : 'age unknown'));
       else if (r.dist != null) {
         var d = el('span', 'xm-ld'); d.appendChild(el('b', null, (r.dist >= 0 ? '+' : '-') + fmtUsd(Math.abs(r.dist) * MNQ).replace('-', ''))); d.appendChild(el('span', null, fmtPts(r.dist)));
         var bar = el('i', 'xm-bar'); bar.style.width = Math.max(4, Math.round(Math.abs(r.dist) / maxd * 100)) + '%'; d.appendChild(bar);
@@ -537,7 +600,7 @@
       lad.appendChild(row);
     });
     c.appendChild(lad);
-    c.appendChild(el('p', 'xm-src', '$ per MNQ ($2 a point). Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '. Gold = the bots\' own sweep levels (PC). Futures only (NQ1! / NinjaTrader).'));
+    c.appendChild(el('p', 'xm-src', '$ per MNQ ($2 a point). Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '. Gold = the bots\' own sweep levels (PC). Levels older than 2 trading days are hidden' + (skip ? '; the liquidity map is for ' + dayLabel(skip) + ', not shown' : '') + '. Futures only (NQ1! / NinjaTrader).'));
     return c;
   }
 
@@ -619,12 +682,12 @@
     var S = {
       now: function () { return t0 != null ? t0 + (Date.now() / 1000 - w0) : Date.now() / 1000; },
       brief: D.brief, econ: D.econ, newsWeek: D.newsWeek, wa: D.wa, cal: D.cal, lr: D.lr, bias: D.bias, liq: D.liq, hubNews: D.hubNews, health: D.health,
-      home: D.home || null, demo: !!opt.demo
+      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo
     };
     S.econT = D.econ ? parseT(D.econ.built) : D.newsWeek ? parseT(D.newsWeek.built) : null;
     S.evs = newsEvents(D.econ, D.newsWeek);
     S.wins = botWindows(D.brief);
-    S.px = livePrice(D.feed || {}, D.liq, D.brief);
+    S.px = livePrice(S.feed, D.liq, D.brief);
     var now = S.now(); S.today = tradeDay(now); S.mk = marketNow(now, D.cal);
     clear(root);
     root.classList.add('xm-root'); root.classList.add('x-root');
@@ -644,7 +707,13 @@
     var grid = el('div', 'xm-grid');
     grid.appendChild(clockCard(S, refs));
     grid.appendChild(newsCard(S, refs));
-    grid.appendChild(levelsCard(S));
+    var lvCard = grid.appendChild(levelsCard(S));
+    function onHome(e) {                      // the page's merged PC post (nq.js 'nq-home'): a fresh price + glance -> redraw the ladder
+      var d = e && e.detail; if (!isObj(d) || S.demo) return;
+      S.feed = d; S.px = livePrice(d, D.liq, D.brief);
+      var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
+    }
+    window.addEventListener('nq-home', onHome);
     root.appendChild(grid);
     // below the first screen: drawn when the main thread is free
     var later = window.requestIdleCallback || function (f) { return setTimeout(f, 60); };
@@ -663,9 +732,9 @@
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
       refs.nextSess.textContent = ns ? ns.name + ' in ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + dayLabel(et(ns.at).ymd) + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
-      var nw = nextWindow(t, S.wins, D.cal);
-      refs.nextWin.textContent = !nw ? 'no window data' : nw.state === 'open' ? nw.w.bot + ' open · ' + dur(nw.end - t) + ' left' : nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')';
-      refs.nextWin.className = 'v ' + (nw && nw.state === 'open' ? 'on' : '');
+      var wt = windowText(t, S.wins, D.cal, S.feed);
+      refs.nextWin.textContent = wt.text;
+      refs.nextWin.className = 'v ' + (wt.on ? 'on' : wt.done ? 'done' : '');
       (refs.newsCd || []).forEach(function (x) {
         var d = x.ev.at - t;
         if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? 'IN THE WINDOW · out in ' + dur(d) : 'RELEASED · window ends in ' + dur(RAPID_POST + d); x.card.className = 'xm-n t1 live'; }
@@ -675,7 +744,7 @@
       var st = newsState(S.evs, t);
       if (st.state === 'in') {
         refs.band.className = 'xm-band in';
-        refs.band.textContent = 'NEWS WINDOW · ' + st.ev.title + ' ' + st.ev.hm + ' ET · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Rapid funded flat; Zlarior + ATLAS trade through';
+        refs.band.textContent = 'NEWS WINDOW · ' + st.ev.title + ' ' + st.ev.hm + ' ET · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Zlarior + ATLAS trade through (a funded Rapid would be flat)';
       } else if (st.state === 'soon') {
         refs.band.className = 'xm-band soon';
         refs.band.textContent = 'News in ' + dur(st.to) + ' · ' + st.ev.title + ' ' + st.ev.hm + ' ET (' + st.ev.tier.label + ')';
@@ -684,7 +753,7 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); }, tick: tick, state: S };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); }, tick: tick, state: S };
   }
 
   // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)
@@ -697,7 +766,7 @@
           levels: [{ name: 'PWH', price: 27144.0 }, { name: 'PDH', price: 27012.25 }, { name: 'PDL', price: 26788.0 }, { name: 'PWL', price: 26520.0 }] },
         bias: { call: 'none', works: false, measured: { '2021-25': { n: 442, hit_pct: 47.1 } } },
         bots: [{ id: 'lit', name: 'Zlarior (LIT)', windows: [{ from: '02:00', to: '15:30' }] }, { id: 'atlas_ema', name: 'ATLAS EMA', windows: [{ from: '03:00', to: '09:30' }] },
-          { id: 'atlas_sr', name: 'ATLAS S/R', windows: [{ from: '09:30', to: '12:00' }] }, { id: 'blitz', name: 'BLITZ', windows: [{ from: '09:30', to: '11:00' }] }] },
+          { id: 'atlas_sr', name: 'ATLAS S/R', windows: [{ from: '09:30', to: '12:00' }] }] },
       econ: { built: '2026-12-04 05:50 ET', to: '2026-12-15', events: [ev('2026-12-04', '08:30', 'Non-Farm Payrolls (jobs report)', 'nfp', 'high'), ev('2026-12-04', '10:00', 'Prelim UoM Consumer Sentiment', 'other', 'medium'),
         ev('2026-12-08', '06:00', 'NFIB Small Business Index', 'other', 'medium'), ev('2026-12-09', '14:00', 'FOMC rate decision', 'fomc', 'high'), ev('2026-12-09', '14:30', 'FOMC press conference', 'fomc', 'high'),
         ev('2026-12-10', '08:30', 'CPI (consumer inflation)', 'cpi', 'high'), ev('2026-12-10', '08:30', 'Jobless claims (weekly)', 'claims', 'medium')] },
@@ -707,7 +776,7 @@
       cal: { made: '2026-12-01 05:38 UTC', summary: { roll_day: '2026-12-10' }, days: [{ day: '2026-12-10', market: 'open', roll: true }, { day: '2026-12-24', market: 'early', halt: '13:15' }, { day: '2026-12-25', market: 'closed' }] },
       lr: { asof: '2026-12-03', built: '2026-12-04T10:30:00Z', atr_today: 31.2, atr_normal: 25.5, atr_ratio: 1.22, regime: 'normal', tpw: 2.4, design_lo: 2, design_hi: 4, line: 'Swings are in LIT\'s range: setups pass the 8-80 pt stop filter' },
       bias: null,
-      liq: { asof: '2026-12-03T17:00:00-0500', price: 26930.5, levels: [{ price: 26905.0, name: 'prior-day VWAP', kind: 'VWAP' }, { price: 26960.0, name: 'high-volume node', kind: 'HVN' }, { price: 26850.0, name: 'prior-day value low', kind: 'D_VAL' }, { price: 27050.0, name: 'round number', kind: 'RND' }] },
+      liq: { asof: '2026-12-03T17:00:00-0500', for_session: '2026-12-04', price: 26930.5, levels: [{ price: 26905.0, name: 'prior-day VWAP', kind: 'VWAP' }, { price: 26960.0, name: 'high-volume node', kind: 'HVN' }, { price: 26850.0, name: 'prior-day value low', kind: 'D_VAL' }, { price: 27050.0, name: 'round number', kind: 'RND' }] },
       hubNews: { asof: '2026-12-04T05:30 ET', today: [{ k: 'Fri Dec 04 08:30 ET - Jobs report (NFP)', why: '37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ).' }] },
       health: { status: 'green', say: '14 of 14 checks green (demo).', built: '2026-12-04 05:45 ET' },
       home: { live: { pc: { glance: { t_ago_min: 2, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 38.5], ['London low', 26871.0, -66.25]] }, { id: 'atlas', lv: [['EMA 20', 26921.5, -15.75]] }] } } }, generated_t: null }
@@ -728,7 +797,7 @@
     skeleton(root);
     load(base).then(function (D) {
       var any = false; for (var k in D) if (D[k]) any = true;
-      var feed = isObj(ctx.feed) ? ctx.feed : {};
+      var feed = isObj(ctx.feed) && Object.keys(ctx.feed).length ? ctx.feed : (isObj(window.NQ_HOME) ? window.NQ_HOME : {});
       D.feed = feed; D.home = isObj(feed.home) ? feed.home : (feed.live ? feed : null);
       if (!any && !D.home) {                     // nothing reached: the demo, clearly labelled, never a blank card
         var dd = demoData(); dd.home.generated_t = DEMO_NOW; dd.feed = { home: dd.home };
