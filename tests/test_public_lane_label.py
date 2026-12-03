@@ -1,0 +1,67 @@
+"""Privacy: the hidden lane's name never rides the PUBLIC status post (e4-publabel 2026-12-02).
+
+    python -X utf8 -m tests.test_public_lane_label        (< 2 s)
+
+The status post's "ck" block (engine/pc_checklist.block -> tools/pc_report ext "ck", "p4") is on a public ntfy topic. Its pillar list
+named the hidden paper lane "BLITZ" ("practice on Sim101: 0 trades today, 0 of 40 to graduate"). It now carries the neutral label
+"LAB"; every reader (the cloud's graduation job, the week review, pillar_lines) reads the new label and still reads old posts.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+from engine import pc_checklist as PCC  # noqa: E402
+
+RES = []
+
+
+def check(name, ok, info=""):
+    print(f"{'ok  ' if ok else 'FAIL'} {name}{(': ' + str(info)[:300]) if info != '' and not ok else ''}")
+    RES.append(bool(ok))
+
+
+def main() -> int:
+    glance = {"bots": [{"id": "lit", "on": True, "armed": True}, {"id": "atlas", "on": True, "armed": True}]}
+    bl = {"on": True, "account": "Sim101", "n": 2, "f": 41, "need": 40, "g": "graduated", "pf": 1.6, "net": 2100, "dd": -600, "slip": 1.2,
+          "pm": 800, "since": "2027-01-20", "ga": "the ATLAS funded 25K", "gs": "$150 risk a trade"}
+    cases = {"Sim practice lane (graduated)": dict(bl=bl), "Sim lane collecting": dict(bl={**bl, "g": "collecting"}),
+             "paper lane": dict(bp={"paper": True, "fresh": True, "today_n": 1}), "BLITZ badge on": dict(blitz={"badge": "PAPER"}),
+             "off": dict()}
+    for nm, kw in cases.items():
+        ck = PCC.block({}, glance=glance, tr={"on": True, "d": 3, "of": 60}, running=True, **kw)
+        txt = json.dumps(ck)
+        check(f"{nm}: the public ck block never says BLITZ", "blitz" not in txt.lower(), txt[:300])
+        lab = next((p for p in ck.get("pl") or [] if p[0] == PCC.LANE_LABEL), None)
+        check(f"{nm}: the lane is the neutral pillar {PCC.LANE_LABEL!r} (third, before order flow)",
+              lab is not None and [p[0] for p in ck["pl"]] == ["LIT", "ATLAS", PCC.LANE_LABEL, "OF"], ck.get("pl"))
+        check(f"{nm}: ck.bz still follows the lane's state", ck.get("bz") == lab[1], (ck.get("bz"), lab))
+    check("pillar_lines: 'Lab: ...', never BLITZ", all("BLITZ" not in x for x in PCC.pillar_lines(ck)) and any(x.startswith("Lab: ") for x in PCC.pillar_lines(ck)),
+          PCC.pillar_lines(ck))
+
+    # the readers
+    import blitz_grad_nightly as N
+    for lbl in (PCC.LANE_LABEL, "BLITZ"):       # new posts + the old ones still on the topic
+        r = N.run({"kind": "le-live", "ck": {"pl": [[lbl, "paper", "practice on Sim101: 0 trades today, 3 of 40 to graduate"]]}},
+                  decisions=os.devnull)
+        check(f"blitz_grad_nightly reads the {lbl} pillar's words", "3 of 40" in r["line"], r["line"])
+    import week_review as WR
+    for lbl in (PCC.LANE_LABEL, "BLITZ"):
+        b = WR.blitz_block({"ck": {"pl": [[lbl, "paper", "practice on Sim101: 0 trades today, 3 of 40 to graduate"]]}})
+        check(f"week_review.blitz_block reads the {lbl} pillar", "3 of 40" in str(b.get("state")), b.get("state"))
+    check("is_lane: the new label and the old one", PCC.is_lane([PCC.LANE_LABEL, "off", "x"]) and PCC.is_lane(["BLITZ", "off", "x"])
+          and not PCC.is_lane(["LIT", "run", "x"]))
+
+    n = sum(RES)
+    print(f"\n{n}/{len(RES)} passed")
+    return 0 if n == len(RES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -662,7 +662,7 @@ def blitz_block(lite) -> dict:
              for r in _d(fw.get("rules")).values() if str(r.get("bot")).upper() == "BLITZ"]
     state = None
     for p in _l(_d(_d(lite).get("ck")).get("pl")):
-        if isinstance(p, list) and p and p[0] == "BLITZ":
+        if isinstance(p, list) and p and p[0] in ("LAB", "BLITZ"):     # e4-publabel: LAB = the public label (older posts: BLITZ)
             state = p[2] if len(p) > 2 else p[1]
     ev = sum(int(r.get("n") or 0) for r in rules)
     return {"state": mask(state, 80) if state else "off (hidden, paper only)", "rules": rules, "events": ev, "data_end": fw.get("data_end"),

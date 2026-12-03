@@ -375,13 +375,13 @@ def part_f():
     bl = {"on": True, "account": "Sim101", "day": DAY, "n": 2, "usd": 120, "o": 0, "sk": 1, "f": 12, "need": 40, "pf": 1.4, "net": 300,
           "dd": -150, "slip": 0.8, "g": "collecting"}
     pl = PC.pillars(None, None, None, True, None, bl)
-    bz = [p for p in pl if p[0] == "BLITZ"][0]
+    bz = [p for p in pl if PC.is_lane(p)][0]
     check("f1 the BLITZ pillar shows the practice lane's progress", bz[1] == "paper" and "12 of 40 to graduate" in bz[2] and "Sim101" in bz[2], bz)
     check("f2 the ext post carries 'bzl'; only a new trade / the gate state is news", "bzl" in PR.EXT_ORDER
           and PR._news_of("bzl", {**bl, "pf": 1.5, "net": 330}) == PR._news_of("bzl", bl)
           and PR._news_of("bzl", {**bl, "n": 3}) != PR._news_of("bzl", bl))
     pl0 = PC.pillars(None, None, None, True, {"paper": True, "fresh": True, "today_n": 1}, None)
-    check("f3 without the practice lane the paper lane words stay", [p for p in pl0 if p[0] == "BLITZ"][0][2] == "paper lane: 1 trades today")
+    check("f3 without the practice lane the paper lane words stay", [p for p in pl0 if PC.is_lane(p)][0][2] == "paper lane: 1 trades today")
     # f4 (research-blitzlab 2026-12-02): on a full status post (block sizes as the PC's real 2-part ext on 2026-12-02) "bzl" must
     # still ride an ext post; near the end of EXT_ORDER it was cut from every post after 08:26 ET, so the graduation card never reached the cloud
     sizes = {"rc": 308, "ck": 825, "rd": 23, "fl": 164, "brd": 705, "life": 391, "mf": 1102, "fq": 525, "tpa": 49, "k7": 757,
