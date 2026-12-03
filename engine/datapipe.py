@@ -948,7 +948,13 @@ class Git:
 
 
 def _redact(s: str) -> str:
-    return re.sub(r"(https?://)[^@\s/]+@", r"\1", s or "")[-300:]
+    s = re.sub(r"(https?://)[^@\s/]+@", r"\1", s or "")
+    try:
+        from .gh_auth import redact                 # day-privaterepo: a GitHub token never reaches a log / status line
+        s = redact(s)
+    except Exception:
+        pass
+    return s[-300:]
 
 
 def ensure_scratch(g: Git) -> str | None:
