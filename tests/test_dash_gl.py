@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -152,11 +153,11 @@ def browser() -> None:
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(url + "?gl=high&glmode=" + mode)
-            p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
-            p.wait_for_timeout(600)
+            p.evaluate("document.getElementById('vOrb').scrollIntoView({block: 'center'})")
+            p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vOrb').__nqgl.frames > 0", timeout=8000)
             st = p.evaluate("NQX.gl.stats()")
-            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole')]; })()")
-            want = [True, mode, mode == "direct", mode == "direct"]
+            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole'), v.handle.mode, v.handle.draw]; })()")
+            want = [True, mode, mode == "direct", mode == "direct", "3d", mode]
             check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
                   [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
             ctx.close()
@@ -181,7 +182,48 @@ def browser() -> None:
         p.wait_for_timeout(1200)
         h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
         check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        dr = p.evaluate("[document.getElementById('vHid').classList.contains('nqgl-drawn'), document.getElementById('vRing').classList.contains('nqgl-drawn')]")
+        check("b3. a view that drew gets .nqgl-drawn (lanes keep their poster until then)", all(dr), dr)
+        p.evaluate("""(() => { const card = document.createElement('section'); card.id = 'autoCard'; card.style.cssText = 'position:fixed;left:0;top:300px;width:300px;border-radius:20px;background:rgba(22,19,30,.8)';
+          const el = document.createElement('div'); el.style.height = '150px'; card.appendChild(el); document.body.appendChild(card);
+          NQX.gl.view(el, c => { c.scene.add(c.h.glowSprite('gold', 1)); return { update: () => {} }; }, { mode: 'direct' }); })()""")
+        p.wait_for_timeout(800)
+        check("b3. direct view without opts.host: its painted card is found and let through (.nqgl-hole)", p.evaluate("document.getElementById('autoCard').classList.contains('nqgl-hole')"))
         check("b3. 0 page errors", not errs, errs)
+        ctx.close()
+        # b5. scrolling redraws no blit view (their 2D copies scroll with the page); an ambient-only page loads three.js >= 3 s after load
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        p = ctx.new_page()
+        p.goto(url + "?gl=high&glmode=blit")
+        p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vRibbon').__nqgl.frames > 3", timeout=20000)
+        p.evaluate("window.scrollTo(0, 40)")
+        p.wait_for_timeout(100)
+        r0 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        p.evaluate("new Promise(r => { let i = 0; const t = setInterval(() => { scrollBy(0, (i % 2) ? 2 : -2); if (++i > 20) { clearInterval(t); r(); } }, 50); })")
+        r1 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        p.wait_for_timeout(600)
+        r2 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        check("b5. while the page scrolls, an animated blit view is not redrawn; it resumes after", r1 - r0 <= 2 and r2 > r1, (r0, r1, r2))
+        ctx.close()
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/_ambient_only.html*", lambda r: r.fulfill(status=200, content_type="text/html",
+                  body='<!doctype html><html><head><link rel="stylesheet" href="x-gl.css?v=1"></head><body><h1>x</h1><script src="x-gl.js?v=1"></script></body></html>'))
+        p = ctx.new_page()
+        t3: list[float] = []
+        p.on("request", lambda r: t3.append(time.monotonic()) if "three.module" in r.url else None)
+        p.goto(url.replace("lab-gl.html", "_ambient_only.html") + "?gl=high", wait_until="load")
+        tl = time.monotonic()
+        p.wait_for_function("NQX.gl.stats().frames > 0", timeout=20000)
+        check("b5. ambient-only page: three.js requested >= 3 s after load (off the first screen), then the ambient draws", bool(t3) and t3[0] - tl >= 2.8, [round(x - tl, 2) for x in t3])
+        ctx.close()
+        # b6. layout stability: no shift while the 3D / posters / status arrive (budget CLS < 0.05)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("window.__cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({type: 'layout-shift', buffered: true});")
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_timeout(3500)
+        cls = p.evaluate("window.__cls")
+        check("b6. lab at 390: CLS < 0.05 while the 3D, posters and status chips arrive", cls < 0.05, cls)
         ctx.close()
         # b4. the ambient at DPR 2 lines up with the screen (the horizon glow ~66 % down), not zoomed
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
