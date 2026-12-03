@@ -99,9 +99,13 @@ export function mountTunnel(host, o) {
   }
   // the camera glides to the goal (3D: in the engine's frame; poster: one rAF loop that stops when there)
   let raf = 0;
-  function kick() { if (S.live) { if (S.v && S.v.invalidate) S.v.invalidate(700); return; } if (!raf) raf = requestAnimationFrame(posterLoop); }
+  // the camera glides in OUR loop (the HUD + slider never wait on the engine); the engine only draws the frame while it moves
+  function kick() { if (S.live && S.v && S.v.invalidate) S.v.invalidate(700); if (!raf) raf = requestAnimationFrame(posterLoop); }
   function step(dt) { const d = S.goal - S.z; S.z = Math.abs(d) < 0.002 || REDUCE ? S.goal : S.z + d * Math.min(1, (dt || 0.016) * 7); drawHud(); }
-  function posterLoop() { raf = 0; step(0.016); drawPoster(); if (Math.abs(S.goal - S.z) > 0.002) raf = requestAnimationFrame(posterLoop); }
+  let lastT = 0;
+  function posterLoop(now) { raf = 0; const dt = lastT ? Math.min(0.05, ((now || 0) - lastT) / 1000) : 0.016; lastT = now || 0; step(dt || 0.016);
+    if (S.live) { if (S.v && S.v.invalidate) S.v.invalidate(200); } else drawPoster();
+    if (Math.abs(S.goal - S.z) > 0.002) raf = requestAnimationFrame(posterLoop); else lastT = 0; }
 
   // ------------------------------------------------------------------ the 2D poster (3D off): a perspective tunnel of the same gates
   function drawPoster() {
@@ -140,6 +144,8 @@ export function mountTunnel(host, o) {
         for (let k = 0; k < streakN; k++) seed(k);
         const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
         const streaks = new T.Points(sg, new T.PointsMaterial({ color: Cc.lav || Cc.violet, size: 0.035, transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false })); streaks.frustumCulled = false; root.add(streaks);
+        let shell = null;   // v7: a holographic glass cylinder (fresnel rim, iridescence, scan lines) around the flight
+        if (c.h.holoMesh) { try { shell = c.h.holoMesh(new T.CylinderGeometry(2.45, 2.45, 46, 40, 1, true), { color: Cc.violet, opacity: 0.32 }); shell.rotation.x = Math.PI / 2; shell.frustumCulled = false; root.add(shell); wallMat.opacity = 0.18; } catch (_) { shell = null; } }
         const m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
         const placeWalls = () => { const z0 = Math.ceil(S.z / 0.75) * 0.75; for (let k = 0; k < 60; k++) { const z = z0 - k * 0.75; m4.compose(new T.Vector3(pathX(z), pathY(z), z), q, one); walls.setMatrixAt(k, m4); } walls.instanceMatrix.needsUpdate = true; };
         // the gates (data): one torus per trade, size = $, colour = result; a label sprite with the $ and the day; month markers
@@ -157,8 +163,10 @@ export function mountTunnel(host, o) {
           S.T.forEach((t, i) => {
             const z = zOf(i), x = pathX(z), y = pathY(z), r = 0.35 + 0.95 * Math.sqrt(Math.abs(t.usd || 0) / mx);
             const col = t.res === 'win' ? Cc.mint : t.res === 'loss' ? Cc.red : Cc.gold;
-            const ring = new T.Mesh(new T.TorusGeometry(r, 0.035 + 0.03 * (r / 1.3), 10, 64), c.h.glowMat ? c.h.glowMat(col, { intensity: 1.6 }) : new T.MeshBasicMaterial({ color: col }));
-            ring.position.set(x, y, z); ring.userData.i = i; gates.add(ring); pickables.push(ring);
+            let ring = null;
+            if (c.h.energyRing) { try { ring = c.h.energyRing({ radius: r, tube: 0.03 + 0.025 * (r / 1.3), color: col, value: 1, dashes: 18, speed: 0.4 }); } catch (_) { ring = null; } }   // v7: a full energy ring (value 1 = a whole gate, not a %)
+            if (!ring) ring = new T.Mesh(new T.TorusGeometry(r, 0.035 + 0.03 * (r / 1.3), 10, 64), c.h.glowMat ? c.h.glowMat(col, { intensity: 1.6 }) : new T.MeshBasicMaterial({ color: col }));
+            ring.position.set(x, y, z); ring.userData.i = i; ring.traverse((o) => { o.userData.i = i; o.frustumCulled = false; }); gates.add(ring); pickables.push(ring);
             const core = c.h.glowSprite(col, r * 0.9); core.position.set(x, y, z - 0.02); core.material.opacity = 0.35; gates.add(core);
             want.push({ i, x, y, z, r, col, t });   // its labels are made lazily, near the camera, 2 a frame (no long task)
             const m = (t.month || '');
@@ -176,14 +184,15 @@ export function mountTunnel(host, o) {
         // a tap: raycast the gates under the finger
         const ray = new T.Raycaster(), ndc = new T.Vector2();
         S.pick = (e) => { const b = view.getBoundingClientRect(); ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, c.camera);
-          const hit = ray.intersectObjects(pickables, false)[0]; return hit ? hit.object.userData.i : -1; };
+          const hit = ray.intersectObjects(pickables, true)[0]; return hit && hit.object.userData.i != null ? hit.object.userData.i : -1; };
         let t0 = 0;
         return {
           update(dt) {
-            t0 += dt || 0.016; step(dt);
+            t0 += dt || 0.016;
             const look = S.z - 3;
             c.camera.position.set(pathX(S.z), pathY(S.z), S.z); c.camera.lookAt(pathX(look), pathY(look), look);
             placeWalls();
+            if (shell) shell.position.set(pathX(S.z - 18), pathY(S.z - 18), S.z - 18);
             for (let k = 0; k < streakN; k++) { sp[k * 3 + 2] += (dt || 0.016) * 6; if (sp[k * 3 + 2] > S.z + 1 || sp[k * 3 + 2] < S.z - 40) { seed(k); sp[k * 3 + 2] = S.z - 20 - Math.random() * 20; } }
             sg.attributes.position.needsUpdate = true; streaks.position.set(pathX(S.z), pathY(S.z), 0);
             for (const g of pickables) g.rotation.z = t0 * 0.25 + g.userData.i;
@@ -199,6 +208,8 @@ export function mountTunnel(host, o) {
         };
       }, { host: stage, still: true, mode: 'blit', poster: () => { S.live = false; stage.classList.add('is-poster'); drawPoster(); return () => { stage.classList.remove('is-poster'); }; } });
       S.live = true;
+      // our own watchdog: no 3D frame after 4.5 s -> the drawn tunnel (never a blank or frozen stage)
+      setTimeout(() => { if (S.live && S.v && !(S.v.frames > 0)) { S.live = false; stage.classList.add('is-poster'); drawPoster(); } }, 4500);
     } catch (_) { S.live = false; stage.classList.add('is-poster'); drawPoster(); }
   }
 

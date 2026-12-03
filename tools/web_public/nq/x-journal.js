@@ -551,6 +551,8 @@ function mount(el, ctx) {
     const fl = h('div', 'xj-flip'); a.appendChild(fl);
     // front
     const fr = h('div', 'xj-face xj-front'); fr.tabIndex = 0; fr.setAttribute('role', 'button');
+    const hudSpan = () => { const x = h('span', 'x-hud'); x.setAttribute('aria-hidden', 'true'); return x; };   // v7 corner brackets (absolute; safe on a flipped face)
+    fr.appendChild(hudSpan());
     fr.setAttribute('aria-label', `${t.wd} ${t.etDay} ${t.hm} ET, ${t.acct}, ${t.bot} ${t.side}, ${t.open ? 'open' : money(t.usd)}. Tap for why.`);
     const top = h('div', 'xj-ctop');
     const when = h('div', 'xj-when'); when.appendChild(h('b', '', `${t.wd} ${shortDay(t.etDay)}`)); when.appendChild(h('span', '', `${t.hm} ET`)); top.appendChild(when);
@@ -565,6 +567,7 @@ function mount(el, ctx) {
     const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); fr.appendChild(th);
     // back
     const bk = h('div', 'xj-face xj-back'); bk.setAttribute('aria-hidden', 'true');
+    bk.appendChild(hudSpan());
     bk.appendChild(h('b', 'xj-why', whyLine(t)));
     const lv = h('dl', 'xj-lv');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); lv.appendChild(d); };

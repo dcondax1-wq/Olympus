@@ -82,8 +82,8 @@
 .xj-flip { display: grid; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 520ms cubic-bezier(.2, .8, .2, 1);
   transform: rotateX(var(--rx)) rotateY(var(--ry)); }
 .xj-card.is-flipped .xj-flip { transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry))); }
-.xj-face { grid-area: 1 / 1; min-width: 0; padding: 12px 12px 60px; border-radius: 18px; background: var(--xj-glass); -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  box-shadow: var(--xj-rim), 0 14px 34px rgba(0, 0, 0, .55); outline: none; }
+.xj-face { position: relative; grid-area: 1 / 1; min-width: 0; padding: 12px 12px 60px; border-radius: 18px; background: linear-gradient(165deg, rgba(60, 36, 100, .34), rgba(4, 2, 8, .42)); border: 1px solid rgba(190, 150, 255, .2); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 14px 34px rgba(0, 0, 0, .55); outline: none; }
 .xj-back { transform: rotateY(180deg); display: flex; flex-direction: column; gap: 8px; }
 .xj-card.win .xj-face { box-shadow: var(--xj-rim), inset 3px 0 0 var(--xj-mint), 0 14px 34px rgba(0, 0, 0, .55), -6px 0 26px -14px rgba(119, 219, 137, .7); }
 .xj-card.loss .xj-face { box-shadow: var(--xj-rim), inset 3px 0 0 var(--xj-red), 0 14px 34px rgba(0, 0, 0, .55); }
