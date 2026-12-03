@@ -16,8 +16,8 @@ export function insOf(r) { const v = String((isObj(r) && (r.ins || r.sym)) || ''
   return /^NQ/.test(v) ? { pv: 20, unit: 'minis (NQ)', said: true } : { pv: PT_USD, unit: 'micros (MNQ)', said: /^MNQ/.test(v) }; }
 export const TICK = 0.25;
 export const STALE_S = 120;           // the owner's rule: the price freezes with a "stale" badge after 2 minutes
-export const BANK_R = 8;
-export const BE_OFF = 1.25;            // LIT breakeven + costs: at +1R the stop goes to entry + 1.25 pts (5 ticks; live_model_lit.json be_off, STRATEGY.md section 8)              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
+export const BANK_R = 8;              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
+export const BE_OFF = 1.25;           // LIT breakeven + costs: at +1R the stop goes to entry + 1.25 pts (5 ticks; live_model_lit.json be_off, STRATEGY.md section 8)
 const WINDOWS = [{ id: 'london', label: 'London', from: 120, to: 480 }, { id: 'ny', label: 'New York', from: 480, to: 930 }];   // = nqgoals.js ENTRY
 const LIT_KEYS = { z50k: 1, z25k2: 1, rapid: 1, rapid25: 1 };
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -55,16 +55,16 @@ export function nextWindow(nowS, done) {
   const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const d = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
   const inW = !weekend && WINDOWS.find((w) => mod >= w.from && mod < w.to);
-  if (inW && !done) return { open: true, label: inW.label, text: `${inW.label} window open now, until ${hm(inW.to)} ET (${d(inW.to - mod)} left)` };
+  if (inW && !done) return { open: true, label: inW.label, leftMin: inW.to - mod, spanMin: inW.to - inW.from, at: hm(inW.to), text: `${inW.label} window open now, until ${hm(inW.to)} ET (${d(inW.to - mod)} left)` };
   let add = mod < 120 && !done ? 120 - mod : 1440 - mod + 120;
   if (wd === 5 && (mod >= 930 || done)) add += 2 * 1440; else if (wd === 6) add += 1440;
   if (done) {      // the bot finished today: its next entries are the next weekday's London 02:00 (Fri -> Mon; the CME reopens Sun 18:00 ET)
     const day = add < 1440 + 120 && wd !== 5 && wd !== 6 ? 'tomorrow' : 'Monday';
-    return { open: false, done: true, label: 'London', inMin: add,
+    return { open: false, done: true, label: 'London', inMin: add, day,
       text: `${done} done for today; next entries ${day} 02:00 ET (in ${d(add)})${day === 'Monday' ? '. The market reopens Sunday 18:00 ET' : ''}` };
   }
   const when = add < 1440 ? `in ${d(add)}` : 'on Monday';
-  return { open: false, label: 'London', text: `Next entry window: London 02:00 ET (${when})`, inMin: add };
+  return { open: false, label: 'London', text: `Next entry window: London 02:00 ET (${when})`, inMin: add, day: add < 1440 ? (mod < 120 ? 'today' : 'tomorrow') : 'Monday' };
 }
 
 // ------------------------------------------------------------------------------------------------ the model (pure)
@@ -145,7 +145,7 @@ export function model(input, nowS) {
   const price = livePrice(bars, I.pc || B.pcNow(lite), now);
   const vix = vixNote(I.brief, now), done = doneToday(lite, 'lit', now), next = nextWindow(now, done ? 'LIT' : '');
   const postT = bars.length ? bars[bars.length - 1][0] + B.TF : null;
-  if (!post || !bars.length) return { state: 'none', price, cards: [], last: null, next, vix, done, postT: null };
+  if (!post || !bars.length) return { at: now, state: 'none', price, cards: [], last: null, next, vix, done, postT: null };
   const ok = (r) => isObj(r) && /^[a-z0-9_]{1,24}$/.test(String(r.k || '')) && !hidden(r.k, A[r.k]) && num(r.e) != null && num(r.t) != null;
   const opens = arr(post.open).filter(ok).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: Math.max(1, Math.round(num(r.q) || 1)), t: num(r.t), e: num(r.e),
     sl: num(r.sl), tp: num(r.tp), be: !!r.be, bot: botOf(r.k, A), ins: insOf(r) }));
@@ -167,7 +167,7 @@ export function model(input, nowS) {
       accts: rows.map((r) => ({ k: r.k, name: (A[r.k] && A[r.k].name) || r.k, tag: (A[r.k] && A[r.k].tag) || r.k, usd: r.usd, r: r.r, q: r.q })),
       nt: B.et(h.xt) && B.et(now) && B.et(h.xt).day === B.et(now).day ? ntDay(lite, rows.map((r) => r.k), now) : null };
   }
-  return { state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
+  return { at: now, state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
 }
 
 function card(g, A, price, lite, vix, now) {
@@ -208,8 +208,16 @@ function card(g, A, price, lite, vix, now) {
   if (tp != null) lines.push(`Target ${px(tp)}: ${moneyS(sum('atTarget'))}${tgtR != null ? ` (${rTxt(tgtR)})` : ''} if it is reached.`);
   if (g.bot === 'LIT' && !moved && riskPts) lines.push(`At +1R (${px(e + riskPts * dir)}) the stop moves to entry + 1.25 pts = ${px(e + BE_OFF * dir)} (covers costs: ${moneyS(BE_OFF * accts.reduce((s2, a) => s2 + a.per, 0))} if it is hit); LIT is flat by 15:55 ET.`);
   else if (g.bot === 'LIT') lines.push('LIT is flat by 15:55 ET at the latest.');
+  const perAll = accts.reduce((s2, a) => s2 + a.per, 0), beOn = g.bot === 'LIT' && !moved && riskPts;
+  const levels = [];      // the glowing planes: price, the $ there for all the accounts, the R
+  if (sl != null) levels.push({ kind: moved ? 'bestop' : 'stop', px: sl, usd: sum('atStop'), r: stopR });
+  levels.push({ kind: 'entry', px: e, usd: 0, r: 0 });
+  if (beOn) levels.push({ kind: 'be', px: e + dir * BE_OFF, usd: BE_OFF * perAll, r: BE_OFF / riskPts, at: e + riskPts * dir });
+  if (tp != null) levels.push({ kind: 'target', px: tp, usd: sum('atTarget'), r: tgtR });
+  const short = moved ? (sl != null && Math.abs(sl - e - dir * BE_OFF) < TICK / 2 ? 'Stop at break-even + costs' : 'Stop moved: profit locked')
+    : sl != null ? `Stop 1 tick past the sweep ${dir > 0 ? 'low' : 'high'} ${px(sweep)}` : 'No stop in the report';
   const openUsd = sum('open');
-  return { key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
+  return { levels, short, perAll, key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
     riskPts, riskSrc, nowR, stopR, tgtR, accts, rungs, openUsd, risk: sum('risk'), sign: openUsd == null ? '' : openUsd > 0.5 ? 'pos' : openUsd < -0.5 ? 'neg' : '',
     toStopPts: P != null && sl != null ? Math.abs(P - sl) : null, toStopUsd: sum('toStop'), toTgtPts: P != null && tp != null ? Math.abs(tp - P) : null, toTgtUsd: sum('toTarget'),
     lines, vix: g.bot === 'LIT' ? vix : null, opened: B.hm(g.t, now), unit: lead.ins.unit, pv: lead.ins.pv };
@@ -246,131 +254,261 @@ export function demoInput(kind, nowS) {
     brief: { built_at: new Date((now - 3 * 3600) * 1000).toISOString(), market: { vix: { value: 21.96, band: 'elevated', day_move_pts: 370.1, date: '2026-11-30' } } } };
 }
 
-// ------------------------------------------------------------------------------------------------ the view (browser only)
+// ------------------------------------------------------------------------------------------------ the view (browser only) · v6 "OLYMPUS DECK"
+// The DOM is built once per shape (state + the trades + stale) and then updated in place: the numbers tick (motion's odometer when the page
+// has it), the bead slides, the ages count. The 3D ladder lives in NQX.gl's one shared WebGL context (gl.view); without it (no WebGL, low power,
+// reduced motion, gl not loaded) the same ladder is drawn in CSS 3D. Never a second WebGL context.
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 const sgn = (v) => (v == null ? '' : v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+const hmLeft = (m) => { const n = Math.max(0, Math.round(m)); return n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')} m` : `${n} m`; };
+const LVL = { stop: 'STOP', bestop: 'BE STOP', entry: 'ENTRY', be: 'BE +1.25', target: 'TARGET' };
 
-function priceChip(price, demo) {
-  const w = h('div', 'xc-px');
-  if (!price) { w.appendChild(h('span', 'xc-px-v', 'NQ -')); w.appendChild(h('span', 'xc-badge none', 'no price yet')); return w; }
-  w.classList.toggle('stale', !!price.stale);
-  const v = h('span', 'xc-px-v ag-num'); v.appendChild(h('small', '', 'NQ ')); v.appendChild(document.createTextNode(px(price.px))); w.appendChild(v);
-  w.appendChild(h('span', 'xc-badge x-age ' + (price.stale ? 'stale x-age--stale' : demo ? 'live x-age--demo' : 'live x-age--fresh'), price.stale ? 'STALE' : demo ? 'DEMO' : 'LIVE'));
-  const a = h('span', 'xc-age', ageShort(price.age)); a.setAttribute('data-age', ''); w.appendChild(a);
-  w.appendChild(h('span', 'xc-src', `from ${price.srcText}${price.stale ? ' · frozen until a newer price comes' : ''}`));
+/** a number that ticks to its new value: motion's odometer when loaded, else a short roll (reduced motion: at once) */
+function tickTo(el, v, fmt) {
+  if (!el) return;
+  const n = num(v);
+  if (n == null) { el.textContent = '—'; el.dataset.v = ''; return; }
+  const from = num(el.dataset.v);
+  el.dataset.v = String(n);
+  const M = window.NQX && window.NQX.motion;
+  if (M && typeof M.odometer === 'function' && from != null && from !== n) { try { M.odometer(el, n, { format: fmt }); return; } catch (e) { /* the roll below */ } }
+  if (from == null || from === n || reduced() || typeof requestAnimationFrame !== 'function') { el.textContent = fmt(n); return; }
+  const t0 = performance.now(), d = 320;
+  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (n - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function ageChip(price, demo) {
+  const a = h('span', 'xc-age x-age ' + (!price ? 'x-age--none' : price.stale ? 'x-age--stale is-stale' : demo ? 'x-age--demo' : 'x-age--fresh'));
+  a.setAttribute('data-age', '');
+  a.textContent = !price ? 'no price' : (price.stale ? 'STALE · ' : '') + ageShort(price.age).replace(' old', '');
+  return a;
+}
+function priceRow(M, demo) {
+  const w = h('div', 'xc-px' + (M.price && M.price.stale ? ' stale' : ''));
+  const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
+  w.appendChild(v); w.appendChild(ageChip(M.price, demo));
+  if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
   return w;
 }
 
-function ladder(c, price) {
-  const L = h('div', 'xc-lad'); L.setAttribute('role', 'img');
-  const rs = c.rungs; if (!rs.length) return L;
-  const val = (x) => (c.riskPts ? x.r : (x.px - c.entry) * c.dir);         // R, or points when 1R is unknown
-  const lo = Math.min(...rs.map(val)), hi = Math.max(...rs.map(val)), span = hi - lo || 1;
-  const pos = (v) => 100 - ((v - lo) / span) * 100;                          // % from the top
-  const track = h('div', 'xc-track'); L.appendChild(track);
-  const zero = pos(0);
-  for (const x of rs) {
-    const row = h('div', 'xc-rung ' + x.kind); row.style.top = pos(val(x)) + '%';
-    row.appendChild(h('span', 'xc-rl', x.kind === 'stop' ? (x.r != null && Math.abs(x.r) < 0.1 ? 'BE STOP' : `STOP ${x.r != null ? rS(x.r) : ''}`) : x.kind === 'entry' ? 'ENTRY · 0R' : x.kind === 'target' ? `TGT ${x.r != null ? rS(x.r) : ''}` : x.kind === 'be' ? '+1R → BE' : rS(x.r)));
-    row.appendChild(h('span', 'xc-rp ag-num', px(x.px)));
-    row.appendChild(h('span', 'xc-ru ag-num ' + sgn(x.usd[0] && x.usd[0].usd), x.usd.map((u) => moneyS(u.usd)).join(' · ')));
-    track.appendChild(row);
-  }
-  const v = price && c.riskPts ? c.nowR : price ? (price.px - c.entry) * c.dir : null;
-  if (v != null) {
-    const cl = Math.max(lo - span * 0.04, Math.min(hi + span * 0.04, v)), p = pos(cl);
-    const fill = h('div', 'xc-fill ' + (v >= 0 ? 'pos' : 'neg')); fill.style.top = Math.min(p, zero) + '%'; fill.style.height = Math.abs(zero - p) + '%'; track.appendChild(fill);
-    const mk = h('div', 'xc-mark' + (price.stale ? ' stale' : '')); mk.style.top = p + '%';
-    mk.appendChild(h('span', 'xc-mk-px ag-num', `${px(price.px)} · ${c.riskPts ? rTxt(v) : (v >= 0 ? '+' : '') + pts(v)}`));
-    track.appendChild(mk);
-    L.setAttribute('aria-label', `R ladder: price ${px(price.px)} is at ${c.riskPts ? rTxt(v) : pts(v)} between the stop ${px(c.stop)} and the target ${px(c.target)}`);
-  } else L.setAttribute('aria-label', 'R ladder: no live price yet');
-  return L;
+// ---- the ladder: the planes' screen layout (shared by the 3D view and the CSS fallback) -----------------------------------------------
+export function ladderLayout(c, P) {
+  const ps = c.levels.map((l) => l.px).concat(P != null ? [P] : []);
+  let lo = Math.min(...ps), hi = Math.max(...ps); const pad = (hi - lo) * 0.08 || 5; lo -= pad; hi += pad;
+  const up = c.dir > 0;                                             // the money goes up the screen: a short's target sits on top too
+  const y = (p) => { const f = (p - lo) / (hi - lo); return up ? 1 - f : f; };  // 0 = top, 1 = bottom
+  const ticks = [];
+  if (c.riskPts) { const top = c.tgtR != null ? c.tgtR : BANK_R, step = top > 10 ? 2 : 1; for (let k = step; k < top - 0.25; k += step) ticks.push({ r: k, y: y(c.entry + k * c.riskPts * c.dir) }); }
+  return { y, lo, hi, ticks, planes: c.levels.map((l) => ({ ...l, y: y(l.px) })), bead: P != null ? y(Math.max(lo, Math.min(hi, P))) : null };
+}
+/** labels never overlap: sorted by y, at least gap px apart, kept inside [0, H] */
+export function spread(ys, H, gap) {
+  const o = ys.map((y, i) => ({ i, y: y * H })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < o.length; k++) if (o[k].y - o[k - 1].y < gap) o[k].y = o[k - 1].y + gap;
+  const over = o.length ? o[o.length - 1].y - H : 0;
+  if (over > 0) { o[o.length - 1].y -= over; for (let k = o.length - 2; k >= 0; k--) if (o[k + 1].y - o[k].y < gap) o[k].y = o[k + 1].y - gap; }
+  const out = []; for (const x of o) out[x.i] = Math.max(0, x.y); return out;
 }
 
-function drawCard(c, M, demo) {
-  const s = h('article', `x-card xc-card ${c.side === 'LONG' ? 'long' : 'short'}${c.sign ? ' is-' + c.sign : ''}`);
-  s.setAttribute('aria-label', `${c.bot} ${c.side} ${c.q} MNQ`);
+function stage(c, M) {
+  const st = h('div', 'xc-stage'); st.setAttribute('role', 'img');
+  const css = h('div', 'xc-css3d'); const slab = h('div', 'xc-slab'); css.appendChild(slab); st.appendChild(css);
+  const labels = h('div', 'xc-labels'); st.appendChild(labels);
+  const L0 = ladderLayout(c, M.price ? M.price.px : null);
+  for (const t of L0.ticks) { const r = h('i', 'xc-tick'); r.style.top = (t.y * 100) + '%'; r.setAttribute('data-r', String(t.r)); slab.appendChild(r); }
+  for (const p of L0.planes) {
+    const pl = h('i', 'xc-plane ' + p.kind); pl.style.top = (p.y * 100) + '%'; slab.appendChild(pl);
+    const lb = h('div', 'xc-lab ' + p.kind); lb.appendChild(h('span', 'xc-lab-k', LVL[p.kind] || p.kind));
+    lb.appendChild(h('b', 'xc-lab-usd x-num ' + sgn(p.usd), p.kind === 'entry' ? px(p.px) : (p.usd == null ? '—' : moneyS(p.usd))));
+    if (p.kind !== 'entry') lb.appendChild(h('span', 'xc-lab-px x-num', px(p.px)));
+    labels.appendChild(lb);
+  }
+  const bead = h('i', 'xc-bead' + (M.price && M.price.stale ? ' stale' : '')); slab.appendChild(bead);
+  const fill = h('i', 'xc-rail'); slab.appendChild(fill);
+  st.__layout = (Mx) => {
+    const L = ladderLayout(c, Mx.price ? Mx.price.px : null), H = st.clientHeight || 230;
+    const tops = spread(L.planes.map((p) => p.y), H - 32, 32);
+    [...labels.children].forEach((lb, i) => { lb.style.transform = `translateY(${tops[i] + 1}px)`; });
+    if (L.bead != null) {
+      bead.style.top = (L.bead * 100) + '%'; bead.hidden = false;
+      const z = L.planes.find((p) => p.kind === 'entry'); const a = Math.min(z.y, L.bead), b = Math.max(z.y, L.bead);
+      fill.style.top = (a * 100) + '%'; fill.style.height = ((b - a) * 100) + '%'; fill.className = 'xc-rail ' + (c.openUsd >= 0 ? 'pos' : 'neg');
+    } else bead.hidden = true;
+    bead.classList.toggle('stale', !!(Mx.price && Mx.price.stale));
+    st.setAttribute('aria-label', `Price ladder: ${Mx.price ? 'NQ ' + px(Mx.price.px) + ', ' : ''}stop ${px(c.stop)}, entry ${px(c.entry)}, target ${px(c.target)}`);
+    if (st.__gl && st.__gl.set) st.__gl.set(L, c, Mx);
+  };
+  gl3d(st, c);
+  return st;
+}
+
+// ---- the 3D view in NQX.gl's shared context (gl lane: nq/x-gl.js). Any failure keeps the CSS 3D ladder. --------------------------------
+const COL = { stop: 0xf87171, bestop: 0x77db89, entry: 0xf2eefb, be: 0x77db89, target: 0xf1c14b };
+function gl3d(st, c) {
+  const G = window.NQX && window.NQX.gl;
+  if (!G || typeof G.view !== 'function' || reduced()) return;
+  let S = null;
+  try {
+    const v = G.view(st, (ctx) => {
+      const T = ctx.THREE, scene = ctx.scene, cam = ctx.camera; if (!T || !scene || !cam) return null;
+      const W = 3.2, D = 1.4, Hh = 2.4, grp = new T.Group(); grp.rotation.x = 0.32; grp.rotation.y = -0.38; scene.add(grp);
+      const planes = c.levels.map((l) => {
+        const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ color: COL[l.kind] || 0x9d59ee, transparent: true, opacity: l.kind === 'entry' ? 0.18 : 0.28, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
+        m.rotation.x = -Math.PI / 2; grp.add(m);
+        const edge = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: COL[l.kind] || 0x9d59ee, transparent: true, opacity: 0.95 })); m.add(edge);
+        return m;
+      });
+      const rail = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, Hh, 8), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.5 })); rail.position.x = -W / 2 + 0.25; grp.add(rail);
+      const bead = new T.Mesh(new T.SphereGeometry(0.085, 20, 14), new T.MeshBasicMaterial({ color: 0xf1c14b })); bead.position.x = rail.position.x; grp.add(bead);
+      const halo = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false })); bead.add(halo);
+      cam.position.set(0, 0, 4.4); cam.lookAt(0, 0, 0);
+      const yOf = (f) => Hh / 2 - f * Hh;
+      let goal = 0, cur = 0, stale = false;
+      S = { set: (L, cc, Mx) => { L.planes.forEach((p, i) => { if (planes[i]) planes[i].position.y = yOf(p.y); }); if (L.bead != null) goal = yOf(L.bead); stale = !!(Mx.price && Mx.price.stale); bead.material.color.setHex(stale ? 0x8a7fa0 : 0xf1c14b); if (v && v.invalidate) v.invalidate(); } };
+      return { update: (dt, t) => { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 6); bead.position.y = cur; halo.scale.setScalar(stale ? 1 : 1 + 0.12 * Math.sin((t || 0) * 3)); grp.rotation.y = -0.38 + 0.05 * Math.sin((t || 0) * 0.4); return Math.abs(goal - cur) > 1e-3 || !stale; },
+        dispose: () => { scene.remove(grp); grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } };
+    });
+    if (v) { st.classList.add('is-gl'); st.__gl = { set: (...a) => S && S.set(...a), view: v }; }
+  } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
+}
+
+// ---- the open trade ----------------------------------------------------------------------------------------------------------------------
+function tradeCard(c, M, demo) {
+  const s = h('article', `x-card xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}`);
+  s.setAttribute('aria-label', `${c.bot} ${c.side}, ${c.q} ${c.unit}`);
   const hd = h('header', 'xc-hd');
   hd.appendChild(h('span', 'xc-pill side', c.side));
   hd.appendChild(h('b', 'xc-bot', c.bot));
-  hd.appendChild(h('span', 'xc-accts', `${c.accts.map((a) => a.q).join(' + ')} ${c.unit}`)); hd.lastChild.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', ');
-  const tm = h('span', 'xc-time ag-num', dur(c.since)); tm.setAttribute('data-since', String(c.t)); tm.title = `Opened ${c.opened}`; hd.appendChild(tm);
+  const q = h('span', 'xc-q', `${c.accts.map((a) => a.q).join(' + ')} ${c.unit.replace(/^.*\((.*)\)$/, '$1')}`); q.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', '); hd.appendChild(q);
+  const tm = h('span', 'xc-time x-num', dur(c.since)); tm.setAttribute('data-since', String(c.t)); tm.title = `In the trade since ${c.opened}`; hd.appendChild(tm);
   s.appendChild(hd);
-  s.appendChild(priceChip(M.price, demo));
-  // the money: open $ big, then R, then $ per account
-  const big = h('div', 'xc-money');
-  big.appendChild(h('span', 'xc-k', c.accts.length > 1 ? `OPEN P&L · TOTAL OF ${c.accts.length} ACCOUNTS` : `OPEN P&L · ${c.accts[0].name}`));
-  big.appendChild(h('b', 'xc-big ag-num ' + c.sign, c.openUsd == null ? '-' : moneyS(c.openUsd)));
-  big.appendChild(h('span', 'xc-r ag-num ' + c.sign, c.nowR != null ? rTxt(c.nowR) : c.riskPts ? '-' : 'R: 1R not in the report'));
+  // hero: $ first (all the accounts of this signal), R second
+  const hero = h('div', 'xc-hero');
+  const big = h('b', 'xc-big x-num'); big.setAttribute('data-k', 'open'); hero.appendChild(big);
+  const sub = h('div', 'xc-sub');
+  const r = h('span', 'xc-r x-num'); r.setAttribute('data-k', 'r'); sub.appendChild(r);
+  sub.appendChild(h('span', 'xc-k', c.accts.length > 1 ? `open · ${c.accts.length} accounts` : 'open'));
+  hero.appendChild(sub);
   if (c.accts.length > 1) {
-    const per = h('div', 'xc-per');
-    for (const a of c.accts) { const x = h('span', 'xc-per-a'); x.appendChild(h('small', '', a.name)); x.appendChild(h('b', 'ag-num ' + sgn(a.open), a.open == null ? '-' : moneyS(a.open))); per.appendChild(x); }
-    big.appendChild(per);
+    const per = h('div', 'xc-chips');
+    c.accts.forEach((a, i) => { const x = h('span', 'xc-chip'); x.appendChild(h('small', '', a.tag)); const b = h('b', 'x-num'); b.setAttribute('data-k', 'acct' + i); x.appendChild(b); per.appendChild(x); });
+    hero.appendChild(per);
   }
-  s.appendChild(big);
-  const body = h('div', 'xc-body');
-  body.appendChild(ladder(c, M.price));
-  const st = h('dl', 'xc-stats');
-  const kv = (k, v, cls) => { st.appendChild(h('dt', '', k)); st.appendChild(h('dd', 'ag-num ' + (cls || ''), v)); };
-  kv('To stop', c.toStopPts == null ? '-' : `${pts(c.toStopPts)} · ${money(c.toStopUsd)}${c.moved ? ' back' : ''}`, 'neg');
-  kv('To target', c.toTgtPts == null ? '-' : `${pts(c.toTgtPts)} · ${money(c.toTgtUsd)}`, 'pos');
-  kv('Entry', px(c.entry));
-  kv('Stop', `${px(c.stop)}${c.moved ? ' (moved)' : ''}`, c.moved ? 'pos' : '');
-  kv('Target', px(c.target));
-  kv('1R', c.riskPts ? `${pts(c.riskPts)} · ${money(c.risk)}` : 'not in the report');
-  kv('In trade', dur(c.since)); st.lastChild.setAttribute('data-since', String(c.t));
-  body.appendChild(st);
-  s.appendChild(body);
-  const nx = h('div', 'xc-next'); nx.appendChild(h('span', 'xc-k', 'WHAT HAPPENS NEXT'));
-  const ul = h('ul'); for (const l of c.lines) ul.appendChild(h('li', '', l)); nx.appendChild(ul);
-  if (c.vix) nx.appendChild(h('p', 'xc-vix', `${c.vix.text} (VIX of ${c.vix.date})`));
-  s.appendChild(nx);
+  s.appendChild(hero);
+  s.appendChild(priceRow(M, demo));
+  s.appendChild(stage(c, M));
+  // three numbers: risk, to stop, to target
+  const g = h('div', 'xc-trio');
+  const cell = (k, key, cls) => { const d = h('div', 'xc-cell ' + (cls || '')); d.appendChild(h('span', 'xc-k', k)); const b = h('b', 'x-num'); b.setAttribute('data-k', key); d.appendChild(b); const p = h('small', 'x-num'); p.setAttribute('data-k', key + 'p'); d.appendChild(p); g.appendChild(d); };
+  cell('Risk 1R', 'risk'); cell(c.moved ? 'Give-back' : 'To stop', 'stop', 'neg'); cell('To target', 'tgt', 'pos');
+  s.appendChild(g);
+  // one line, the rest behind a tap
+  const more = h('details', 'xc-more');
+  const sm = h('summary', 'xc-line'); sm.appendChild(h('span', '', c.short)); sm.appendChild(h('i', 'xc-chev')); more.appendChild(sm);
+  const ul = h('ul'); for (const l of c.lines) ul.appendChild(h('li', '', l)); more.appendChild(ul);
+  if (c.vix) more.appendChild(h('p', 'xc-fine', `${c.vix.text} (VIX of ${c.vix.date})`));
+  more.appendChild(h('p', 'xc-fine', `$ = points × contracts × $${c.pv} (${c.unit}). Trade as of the PC's chart report${M.postAge != null ? ', ' + ageShort(M.postAge).replace(' old', ' ago') : ''}.`));
+  s.appendChild(more);
+  s.__update = (Mx) => {
+    const cc = Mx.cards.find((x) => x.key === c.key) || c;
+    s.classList.toggle('is-pos', cc.sign === 'pos'); s.classList.toggle('is-neg', cc.sign === 'neg');
+    const q1 = (k) => s.querySelector(`[data-k="${k}"]`);
+    tickTo(q1('open'), cc.openUsd, moneyS); q1('open').className = 'xc-big x-num ' + cc.sign;
+    q1('r').textContent = cc.nowR != null ? rTxt(cc.nowR) : cc.riskPts ? '—' : '1R not in the report'; q1('r').className = 'xc-r x-num ' + cc.sign;
+    cc.accts.forEach((a, i) => { const b = q1('acct' + i); if (b) { tickTo(b, a.open, moneyS); b.className = 'x-num ' + sgn(a.open); } });
+    q1('risk').textContent = cc.risk != null ? money(cc.risk) : '—'; q1('riskp').textContent = cc.riskPts ? pts(cc.riskPts) : '';
+    tickTo(q1('stop'), cc.toStopUsd, money); q1('stopp').textContent = cc.toStopPts != null ? pts(cc.toStopPts) : '';
+    tickTo(q1('tgt'), cc.toTgtUsd, money); q1('tgtp').textContent = cc.toTgtPts != null ? pts(cc.toTgtPts) : '';
+    const pe = s.querySelector('[data-px]'); if (pe && Mx.price) pe.textContent = px(Mx.price.px);
+    const stg = s.querySelector('.xc-stage'); if (stg && stg.__layout) stg.__layout(Mx);
+  };
   return s;
 }
 
-function drawFlat(M, demo) {
-  const s = h('article', 'x-card xc-card flat');
-  const hd = h('header', 'xc-hd'); hd.appendChild(h('span', 'xc-pill', 'FLAT')); hd.appendChild(h('b', 'xc-bot', 'No trade open')); s.appendChild(hd);
-  s.appendChild(priceChip(M.price, demo));
-  if (M.last) {
-    const L = M.last, w = h('div', 'xc-money');
-    w.appendChild(h('span', 'xc-k', `LAST TRADE · ${L.bot} ${L.side} · ${L.why} · TRADE RESULT (BOT FILLS)${L.accts.length > 1 ? `, TOTAL OF ${L.accts.length} ACCOUNTS` : ''}`));
-    w.appendChild(h('b', 'xc-big ag-num ' + L.sign, moneyS(L.usd)));
-    w.appendChild(h('span', 'xc-r ag-num ' + L.sign, `${L.r != null ? rTxt(L.r) + ' · ' : ''}closed ${L.when}${L.exit != null ? ' at ' + px(L.exit) : ''}`));
-    if (L.nt) w.appendChild(h('span', 'xc-nt ag-num ' + sgn(L.nt.usd), `NinjaTrader day: ${moneyS(L.nt.usd)} (the same ${L.accts.length === 1 ? 'account' : L.accts.length + ' accounts'}, its own fills, ${ageShort(L.nt.age)})`));
-    if (L.accts.length > 1) { const per = h('div', 'xc-per'); for (const a of L.accts) { const x = h('span', 'xc-per-a'); x.appendChild(h('small', '', a.name)); x.appendChild(h('b', 'ag-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } w.appendChild(per); }
-    s.appendChild(w);
-  } else s.appendChild(h('p', 'xc-honest', 'No closed trade in the PC\'s chart report (it holds today\'s trades).'));
-  const nx = h('div', 'xc-next' + (M.next.open ? ' open' : ''));
-  nx.appendChild(h('span', 'xc-k', M.next.open ? 'ENTRY WINDOW' : M.next.done ? 'DONE FOR TODAY' : 'NEXT WINDOW'));
-  nx.appendChild(h('p', 'xc-win', M.next.text));
-  if (M.done) nx.appendChild(h('p', 'xc-sub', `The bot says: "${M.done.text}" (PC report ${ageShort(M.done.age)})`));
-  nx.appendChild(h('p', 'xc-sub', 'LIT entry windows: London 02:00-08:00 and New York 08:00-15:30 ET, Mon-Fri.'));
-  s.appendChild(nx);
+// ---- flat: the countdown ring + the last trade --------------------------------------------------------------------------------------------
+function ring(frac) {
+  const sz = 116, r = 50, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, class: 'xc-ring', 'aria-hidden': 'true' });
+  const defs = sv('defs', {}), gr = sv('linearGradient', { id: 'xcRingG', x1: '0', y1: '0', x2: '1', y2: '1' });
+  gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#f1c14b' })); defs.appendChild(gr); s.appendChild(defs);
+  s.appendChild(sv('circle', { cx: sz / 2, cy: sz / 2, r, class: 'xc-ring-track' }));
+  const arc = sv('circle', { cx: sz / 2, cy: sz / 2, r, class: 'xc-ring-arc', 'stroke-dasharray': `${C}`, 'stroke-dashoffset': `${C * (1 - Math.max(0, Math.min(1, frac)))}`, transform: `rotate(-90 ${sz / 2} ${sz / 2})` });
+  s.appendChild(arc); s.__set = (f) => arc.setAttribute('stroke-dashoffset', String(C * (1 - Math.max(0, Math.min(1, f)))));
+  return s;
+}
+function ringFrac(M, now) {
+  const n = M.next; if (!n) return 0;
+  if (n.open) return 1 - (n.leftMin - (now - M.at) / 60) / n.spanMin;
+  const left = n.inMin - (now - M.at) / 60, ref = M.last ? M.last.xt : M.at - 3600, span = n.inMin + (M.at - ref) / 60;
+  return span > 0 ? 1 - left / span : 0;
+}
+function flatCard(M, demo) {
+  const s = h('article', 'x-card xc-card xc-flat' + (M.next.open ? ' is-open' : ''));
+  const top = h('div', 'xc-wait');
+  const rw = h('div', 'xc-ringw'); const rg = ring(ringFrac(M, M.at)); rw.appendChild(rg);
+  const mid = h('div', 'xc-ring-mid'); const cd = h('b', 'x-num'); cd.setAttribute('data-k', 'cd'); mid.appendChild(cd); mid.appendChild(h('small', '', M.next.open ? 'left' : 'to go')); rw.appendChild(mid);
+  top.appendChild(rw);
+  const tx = h('div', 'xc-wait-t');
+  tx.appendChild(h('span', 'xc-pill', M.next.open ? 'WINDOW OPEN' : 'FLAT'));
+  tx.appendChild(h('b', 'xc-wait-h', M.next.done ? 'LIT done for today' : M.next.open ? `${M.next.label} window` : 'No trade open'));
+  tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
+  tx.appendChild(priceRow(M, demo));
+  top.appendChild(tx); s.appendChild(top);
+  if (M.done) { const f = h('p', 'xc-fine', `Bot: "${M.done.text}"`); s.appendChild(f); }
+  if (M.last) s.appendChild(lastCard(M.last));
+  else s.appendChild(h('p', 'xc-fine', 'No closed trade in today\'s chart report.'));
+  s.__update = (Mx) => {
+    const now = Date.now() / 1000, n = Mx.next, left = n.open ? n.leftMin - (now - Mx.at) / 60 : n.inMin - (now - Mx.at) / 60;
+    const cdEl = s.querySelector('[data-k="cd"]'); if (cdEl) cdEl.textContent = hmLeft(left);
+    rg.__set(ringFrac(Mx, now));
+    const pe = s.querySelector('[data-px]'); if (pe && Mx.price) pe.textContent = px(Mx.price.px);
+  };
+  return s;
+}
+function lastCard(L) {
+  const c = h('section', 'xc-last ' + L.sign); c.setAttribute('aria-label', 'Last trade');
+  const hd = h('div', 'xc-last-hd'); hd.appendChild(h('span', 'xc-k', 'LAST TRADE')); hd.appendChild(h('span', 'xc-pill side ' + (L.side === 'LONG' ? 'long' : 'short'), L.side)); hd.appendChild(h('span', 'xc-why', L.why));
+  hd.appendChild(h('span', 'xc-when x-num', L.when)); c.appendChild(hd);
+  const row = h('div', 'xc-last-row');
+  const m = h('div', 'xc-last-m'); m.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd))); m.appendChild(h('small', 'xc-k', `trade result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`)); row.appendChild(m);
+  if (L.r != null) row.appendChild(h('b', 'xc-r x-num ' + L.sign, rTxt(L.r)));
+  c.appendChild(row);
+  if (L.nt) c.appendChild(h('p', 'xc-nt x-num ' + sgn(L.nt.usd), `NinjaTrader day: ${moneyS(L.nt.usd)} · ${ageShort(L.nt.age).replace(' old', '')}`));
+  if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
+  return c;
+}
+
+function noneCard(M, demo) {
+  const s = h('article', 'x-card xc-card xc-none x-empty');
+  s.appendChild(h('b', 'xc-wait-h', 'No chart report from the PC yet'));
+  s.appendChild(h('p', 'xc-fine', 'Open trades show here once the PC posts (about hourly, 01:50-16:10 ET, and at each entry or exit).'));
+  if (M.price) s.appendChild(priceRow(M, demo));
+  s.appendChild(h('p', 'xc-wait-s', M.next.text));
+  s.__update = () => {};
   return s;
 }
 
+const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
 function draw(root, M, demo) {
-  clear(root);
-  const top = h('div', 'xc-top'); top.appendChild(h('h2', 'xc-title', 'Live trade cockpit'));
-  top.appendChild(h('span', 'xc-cnt', M.state === 'open' ? `${M.cards.length} open` : M.state === 'flat' ? 'flat' : 'waiting'));
-  if (demo) top.appendChild(h('span', 'xc-badge demo x-age x-age--demo', 'DEMO DATA'));
-  root.appendChild(top);
-  if (M.state === 'none') {
-    const s = h('article', 'xc-card none'); s.appendChild(h('p', 'xc-honest', 'No chart report from the PC yet, so no open trade can be shown. The PC posts its bars and open trades about every hour while the bots trade (01:50-16:10 ET) and right after each entry or exit.'));
-    if (M.price) s.appendChild(priceChip(M.price, demo));
-    s.appendChild(h('p', 'xc-win', M.next.text));
-    root.appendChild(s); return;
+  const shape = shapeOf(M);
+  if (root.__shape !== shape) {
+    for (const g of root.querySelectorAll('.xc-stage')) if (g.__gl && g.__gl.view && g.__gl.view.dispose) { try { g.__gl.view.dispose(); } catch (e) { /* gone */ } }
+    clear(root); root.__shape = shape;
+    const top = h('div', 'xc-top'); top.appendChild(h('h2', 'xc-title', 'Trade'));
+    if (demo) top.appendChild(h('span', 'x-age x-age--demo', 'DEMO DATA'));
+    root.appendChild(top);
+    const body = M.state === 'none' ? [noneCard(M, demo)] : M.state === 'flat' ? [flatCard(M, demo)] : M.cards.map((c) => tradeCard(c, M, demo));
+    for (const b of body) root.appendChild(b);
   }
-  if (M.state === 'flat') { root.appendChild(drawFlat(M, demo)); return; }
-  for (const c of M.cards) root.appendChild(drawCard(c, M, demo));
-  if (M.postAge != null) root.appendChild(h('p', 'xc-foot', `Open trades as of the PC's chart report ${ageShort(M.postAge).replace(' old', ' ago')}. $ = points x contracts x $${M.cards[0].pv} (${M.cards[0].unit.replace(/^.*\((.*)\)$/, '$1')}).`));
+  for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
+  for (const a of root.querySelectorAll('[data-age]')) if (M.price) a.textContent = (M.price.stale ? 'STALE · ' : '') + ageShort(M.price.age).replace(' old', '');
 }
 
-function skeleton(root) { clear(root); const s = h('div', 'xc-card xc-skel'); s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
+function skeleton(root) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
 function fromPage() {
@@ -399,8 +537,9 @@ export function mount(el, ctx0) {
   const tick = () => {      // every second: the ages and the time in trade (text only), a stale switch redraws
     if (document.hidden || !st.M) return;
     const now = Date.now() / 1000, P = st.M.price;
-    if (P) { const age = Math.max(0, now - P.t); for (const a of el.querySelectorAll('[data-age]')) a.textContent = ageShort(age); if ((age > STALE_S) !== P.stale) render(); }
+    if (P) { const age = Math.max(0, now - P.t); if ((age > STALE_S) !== P.stale) { render(); return; } for (const a of el.querySelectorAll('[data-age]')) a.textContent = (P.stale ? 'STALE · ' : '') + ageShort(age).replace(' old', ''); }
     for (const d of el.querySelectorAll('[data-since]')) d.textContent = dur(now - +d.getAttribute('data-since'));
+    if (st.M.state === 'flat') for (const b of el.querySelectorAll('.xc-flat')) if (b.__update) b.__update(st.M);
   };
   const load = async () => {
     if (demo) { st.input = demoInput(kind, Date.now() / 1000); render(); return; }
@@ -422,7 +561,7 @@ export function mount(el, ctx0) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.cockpit = { mount, model, demoInput, nextWindow, livePrice, insOf, doneToday, ntDay };
+window.NQX.cockpit = { mount, model, demoInput, nextWindow, livePrice, insOf, doneToday, ntDay, ladderLayout, spread };
 for (const el of document.querySelectorAll('[data-nqx="cockpit"]')) {
   const q = new URLSearchParams(location.search);
   mount(el, { base: el.getAttribute('data-base') || '', demo: q.get('demo') === '1' || el.hasAttribute('data-demo'), scenario: el.getAttribute('data-scenario') || q.get('s') || 'long' });

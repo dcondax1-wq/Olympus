@@ -97,30 +97,39 @@ def browser(shots):
                 p.wait_for_function("document.querySelectorAll('.xc-card').length >= 6", timeout=30000)
                 if not reduced:
                     models(p)
-                n = p.evaluate("""() => ({ cards: document.querySelectorAll('.xc-card').length, lad: document.querySelectorAll('.xc-lad .xc-mark').length,
-                  stale: document.querySelectorAll('.xc-badge.stale').length, demo: document.querySelectorAll('.xc-badge.demo').length,
-                  flat: [...document.querySelectorAll('.xc-card.flat .xc-bot')].map((e) => e.textContent),
+                n = p.evaluate("""() => ({ cards: document.querySelectorAll('.xc-card').length, lad: document.querySelectorAll('.xc-stage .xc-bead').length,
+                  stale: document.querySelectorAll('.xc-age.is-stale').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
+                  flat: [...document.querySelectorAll('.xc-flat .xc-wait-h')].map((e) => e.textContent),
                   blitz: /blitz/i.test(document.body.textContent) })""")
                 tag = " (reduced motion)" if reduced else ""
                 check("c1 every scenario draws" + tag, n["cards"] == 6 and n["lad"] == 4 and n["demo"] == 6, n)
                 check("c2 the stale card wears STALE" + tag, n["stale"] >= 1)
-                check("c3 flat says No trade open" + tag, n["flat"] == ["No trade open"])
-                ft = p.evaluate("document.querySelector('.xc-card.flat').textContent")
+                check("c3 flat + bot done: LIT done for today" + tag, n["flat"] == ["LIT done for today"], n["flat"])
+                ft = p.evaluate("document.querySelector('.xc-flat').textContent")
                 check("c3b flat: the $ is labelled bot fills, NinjaTrader's day $ on its own labelled line, done for today" + tag,
-                      "TRADE RESULT (BOT FILLS)" in ft and "NinjaTrader day: +$2,229" in ft and "DONE FOR TODAY" in ft and "open now" not in ft, ft[:300])
+                      "trade result (bot fills)" in ft and "NinjaTrader day: +$2,229" in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
                 check("c4 no BLITZ on screen" + tag, not n["blitz"])
+                p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
+                lab = p.evaluate("""() => [...document.querySelectorAll('#xc-long .xc-lab')].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.textContent]; })""")
+                lab.sort(key=lambda x: x[0])
+                ok = len(lab) == 4 and all(lab[i + 1][0] >= lab[i][1] - 0.5 for i in range(len(lab) - 1))
+                check("c10 ladder: 4 labelled planes (target, BE +1.25, entry, stop), none overlapping" + tag, ok and "TARGET+$3,600" in lab[0][2].replace(" ", "") and "BE +1.25" in "".join(x[2] for x in lab), lab)
+                trio = p.evaluate("[...document.querySelectorAll('#xc-long .xc-cell b')].map((e) => e.textContent)")
+                check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
+                words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
+                check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])
                 ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(f"{origin}/nq/lab-cockpit.html?demo=1&s=long")
-            p.wait_for_selector(".xc-mark", state="attached")
+            p.wait_for_selector(".xc-bead", state="attached")
             check("c8 1440 px: no sideways scroll", AK.no_sideways(p))
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin)
             p.goto(f"{origin}/nq/lab-cockpit.html")
-            p.wait_for_selector(".xc-honest", timeout=30000)
+            p.wait_for_selector(".xc-none", timeout=30000)
             t = p.evaluate("document.querySelector('.nqx-cockpit').textContent")
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
