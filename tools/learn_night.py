@@ -15,6 +15,8 @@ Steps (each soft and its own process with a time limit: one failing never stops 
              K8 windows -> data/metals/, the PC's proposals -> research/zeus_queue.jsonl
   + ofgrad   tools/of_graduate.py (day-of-ready): POSEIDON graduation tracker -> research/orderflow/graduation.json (+ the Decide
              card poseidon-graduated only when research/orderflow/DESIGN_graduation.md's gate passes; paper / Sim only)
+  + blitzgrad tools/blitz_grad_nightly.py (e4-gradcloud, WORKLIST #22): the PC's newest signed status post -> engine.blitz_grad
+             card_from_feed -> ONE Decide card "blitz-graduated" (once; asks only: the owner's yes + his typed live phrase arm anything)
   + backfill tools/of_backfill.py --push (night-of-backfill): restore branch of-store, ask the PC for every order-flow summary
              day the cloud lacks ("bf" + a bitmap of what it holds), collect the pages (as many as ntfy's own count allows the PC),
              save + push the store (data/of_store -> branch of-store); research data only
@@ -62,8 +64,8 @@ WHY = os.path.join(ROOT, "tools", "web_public", "why", "why.json")
 LAB = os.path.join(ROOT, "tools", "web_public", "business", "lab.json")
 REPORT = os.path.join(ROOT, "research", "learn", "night_cloud.json")
 PROTECTED = ("live_model.json", "live_model_lit.json", "live_model_engine.json", "second_model.json", "data/account_b.json")
-STEPS = ("pull", "backfill", "oos", "ofgrad", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
-LIMIT_S = {"ofgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
+STEPS = ("pull", "backfill", "oos", "ofgrad", "blitzgrad", "livegap", "edge", "costs", "anatomy", "lab", "learned", "decide", "hub", "blitz", "forward", "nqsite")
+LIMIT_S = {"ofgrad": 120, "blitzgrad": 120, "pull": 1500, "backfill": 1800, "oos": 3000, "livegap": 600, "edge": 1200, "costs": 900, "anatomy": 2400, "lab": 2400, "blitz": 3600, "forward": 900}
 CARD_MAX_BYTES = 6000
 DECIDE_MAX_NEW = 3                       # proposals added per night at most (the owner's card stays short)
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{1,39}")
@@ -178,6 +180,8 @@ def plan(a) -> list:
         out.append(("oos", [["tools/of_oos_night.py"]]))     # -> research/orderflow/oos/result.json (the OF room reads it; paper only)
     if "ofgrad" not in skip:               # day-of-ready: POSEIDON graduation (Sim lane + full year, DESIGN_graduation.md) -> graduation.json,
         out.append(("ofgrad", [["tools/of_graduate.py"]]))   # + ONE Decide card only when the pre-set gate passes; never arms anything
+    if "blitzgrad" not in skip:            # e4-gradcloud 2026-12-02 (WORKLIST #22): BLITZ's Sim graduation (engine/blitz_grad on the PC, the
+        out.append(("blitzgrad", [["tools/blitz_grad_nightly.py"]]))   # signed status post) -> ONE Decide card, once; asks only, never arms
     if "livegap" not in skip:              # day-batch6 2026-11-26: live vs twin per account / day -> research/livegap/daily.json + journal.jsonl
         out.append(("livegap", [["tools/livegap_daily.py"]]))   # read only: never trades, sizes or edits a live file
     if "edge" not in skip:
