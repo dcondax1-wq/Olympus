@@ -15,7 +15,8 @@ const AT_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid:
 export function insOf(r) { const v = String((isObj(r) && (r.ins || r.sym)) || '').toUpperCase();
   return /^NQ/.test(v) ? { pv: 20, unit: 'minis (NQ)', said: true } : { pv: PT_USD, unit: 'micros (MNQ)', said: /^MNQ/.test(v) }; }
 export const TICK = 0.25;
-export const STALE_S = 120;           // the owner's rule: the price freezes with a "stale" badge after 2 minutes
+export const LIVE_S = 120;            // the price is LIVE for 2 minutes (the owner's rule), then shows its time and age in gold
+export const STALE_S = 1200;          // lead 12-03: red STALE (and the bead freezes) only after 20 min: the PC posts every ~15 min, normal spacing is not red
 export const BANK_R = 8;              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
 export const BE_OFF = 1.25;           // LIT breakeven + costs: at +1R the stop goes to entry + 1.25 pts (5 ticks; live_model_lit.json be_off, STRATEGY.md section 8)
 const WINDOWS = [{ id: 'london', label: 'London', from: 120, to: 480 }, { id: 'ny', label: 'New York', from: 480, to: 930 }];   // = nqgoals.js ENTRY
@@ -90,7 +91,7 @@ export function livePrice(bars, pc, nowS) {
   const best = c.sort((a, b) => b.t - a.t)[0];
   if (!best) return null;
   const age = Math.max(0, nowS - best.t);
-  return { ...best, age, stale: age > STALE_S };
+  return { ...best, age, live: age <= LIVE_S, stale: age > STALE_S };
 }
 
 function glanceRisk(lite, bot) {
@@ -286,7 +287,7 @@ function tickTo(el, v, fmt) {
 }
 /** the one age chip (design's age(): LIVE / "7 min" / STALE 14:02 / DEMO); the price turns STALE after 2 minutes (the owner's rule) */
 function ageOf(ts, demo, o) {
-  const opt = Object.assign({ fresh: STALE_S, stale: STALE_S, demo: !!demo }, o || {}), D = DZ();
+  const opt = Object.assign({ fresh: LIVE_S, stale: STALE_S, demo: !!demo }, o || {}), D = DZ();
   if (D && D.age) { const a = D.age(ts == null ? null : ts, opt); a.el.setAttribute('data-xc-age', ''); a.el.__a = a; return a.el; }
   const el = h('span', 'x-age'); el.setAttribute('data-xc-age', ''); el.setAttribute('role', 'status');
   el.__a = { update: () => {
@@ -317,10 +318,13 @@ function mkExpand(summary, nodes) {
   for (const n of nodes) if (n) d.appendChild(n); return d;
 }
 function priceRow(M) {
-  const w = h('div', 'xc-px' + (M.price && M.price.stale ? ' stale' : ''));
+  const w = h('div', 'xc-px' + (M.state === 'open' && M.price && M.price.stale ? ' stale' : ''));
   if (!M.price) { w.appendChild(h('span', 'x-age x-age--none xc-nopx', 'NQ price · no bars')); return w; }   // one chip, not two blanks (critic round 1)
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
+  // the price's own age, right beside it (real age even on DEMO). Open trade (lead 12-03): LIVE <= 2 min, gold "N min" to 20, red STALE after.
+  // Flat (lead 12-03): the PC report's cadence: LIVE <= 20 min, "N min" to 60, then STALE.
+  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: 1200, stale: 3600 }));
   if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
   return w;
 }
@@ -377,7 +381,8 @@ function stage(c, M) {
       bead.style.top = (L.bead * 100) + '%'; bead.hidden = false;
       btag.hidden = false; btag.style.top = `${14 + L.bead * (H - 28)}px`;
       const cc = Mx.cards ? Mx.cards.find((x) => x.key === c.key) || c : c;
-      btag.textContent = `${px(Mx.price.px)}${cc.nowR != null ? ' · ' + rTxt(cc.nowR) : ''}`; btag.classList.toggle('stale', !!Mx.price.stale);
+      const asOf = Mx.price.live ? '' : ' · ' + (B.et(Mx.price.t) || { hm: '' }).hm;   // not live: the bead says when the price is from
+      btag.textContent = `${px(Mx.price.px)}${cc.nowR != null ? ' · ' + rTxt(cc.nowR) : ''}${asOf}`; btag.classList.toggle('stale', !!Mx.price.stale);
       const z = L.planes.find((p) => p.kind === 'entry'); const a = Math.min(z.y, L.bead), b = Math.max(z.y, L.bead);
       fill.style.top = (a * 100) + '%'; fill.style.height = ((b - a) * 100) + '%'; fill.className = 'xc-rail ' + (c.openUsd >= 0 ? 'pos' : 'neg');
     } else { bead.hidden = true; btag.hidden = true; }
@@ -445,7 +450,7 @@ function gl3d(st, c) {
 
 // ---- the open trade ----------------------------------------------------------------------------------------------------------------------
 function tradeCard(c, M, demo) {
-  const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: M.price ? ageOf(M.price.t, false) : null,   // the price's real age even on DEMO (the section head says DEMO)
+  const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: null,   // one age chip per card: the price's, on the price line (QA 12-03)
     cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}` });
   const s = card.el, B0 = card.body;
   s.setAttribute('aria-label', `${c.bot} ${c.side}, ${c.q} ${c.unit}`);
@@ -511,7 +516,8 @@ function ringFrac(M, now) {
 }
 function flatCard(M, demo) {
   const none = M.state === 'none';
-  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: M.price ? ageOf(M.price.t, false) : null,   // the price's real age even on DEMO (the section head says DEMO)
+  // flat: no trade rides on the price, so the PC report's own cadence (posts every 15 min: fresh <= 20 min, STALE after 60; nqdesk AGE_LIMITS.pc), not the 2-minute trade rule
+  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: null,
     cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : '') });
   const s = card.el, B0 = card.body;
   const top = h('div', 'xc-wait');
@@ -523,7 +529,6 @@ function flatCard(M, demo) {
   tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
   tx.appendChild(priceRow(M));
   top.appendChild(tx); B0.appendChild(top);
-  if (M.done) { const f = h('p', 'xc-fine', `Bot: "${M.done.text}"`); B0.appendChild(f); }
   if (none) {
     B0.appendChild(mkExpand('Why nothing shows', [h('p', 'xc-fine', 'No chart report from the PC yet. It posts about hourly while the bots trade (01:50-16:10 ET) and at each entry or exit.')]));
   } else if (M.last) B0.appendChild(lastCard(M.last));
@@ -540,16 +545,18 @@ function lastCard(L) {
   const c = h('section', 'xc-last ' + L.sign); c.setAttribute('aria-label', 'Last trade');
   const hd = h('div', 'xc-last-hd'); hd.appendChild(h('span', 'xc-k', 'LAST TRADE')); hd.appendChild(h('span', 'xc-pill side ' + (L.side === 'LONG' ? 'long' : 'short'), L.side)); hd.appendChild(h('span', 'xc-why', L.why));
   hd.appendChild(h('span', 'xc-when x-num', L.when)); c.appendChild(hd);
+  // $ and R on one baseline right under the header (critic round 2), the label short; the bot's fills, NinjaTrader's own day $ on its own line
   const row = h('div', 'xc-last-row');
-  const m = h('div', 'xc-last-m'); m.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd))); m.appendChild(h('small', 'xc-k', `trade result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`)); row.appendChild(m);
-  if (L.r != null) row.appendChild(h('b', 'xc-r x-num ' + L.sign, rTxt(L.r)));
+  row.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd)));
+  if (L.r != null) row.appendChild(h('span', 'xc-rchip x-num ' + L.sign, rTxt(L.r)));
   c.appendChild(row);
-  if (L.nt) c.appendChild(h('p', 'xc-nt x-num ' + sgn(L.nt.usd), `NinjaTrader day: ${moneyS(L.nt.usd)} · ${ageShort(L.nt.age).replace(' old', '')}`));
-  if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
+  c.appendChild(h('span', 'xc-k xc-last-k', `Result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`));
+  if (L.nt) { const n = h('p', 'xc-nt'); n.appendChild(h('span', 'xc-k', 'NinjaTrader day ')); n.appendChild(h('b', 'x-num ' + sgn(L.nt.usd), moneyS(L.nt.usd))); n.appendChild(h('span', 'xc-nt-age', ` · ${ageShort(L.nt.age).replace(' old', '')}`)); c.appendChild(n); }
+  if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'x-chip xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
   return c;
 }
 
-const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
+const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.state === 'open' && M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
 function draw(root, M, demo) {
   const shape = shapeOf(M);
   if (root.__shape !== shape) {

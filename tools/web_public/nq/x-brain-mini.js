@@ -1,14 +1,14 @@
 /* DASH v6 brain lane: the Command overview's "Brain pulse" tile, on its own (motion 12-03: the 54 KB x-brain.js stays on the Brain tab).
-   NQX.brainMini.mini(el, ctx) -> { destroy() }. ~160x120: the two lobes (LIT violet, ATLAS gold), the neuron of each bot's state lit,
+   NQX.brainMini.mini(el, ctx) -> { destroy() }. ~160x120: the two particle brains on a 2D canvas (LIT violet, ATLAS gold), the state's neuron lit,
    at most 4 words, the post's age (design's age() when present; DEMO on ctx.demo). Reads the PC post itself (NQ_FEED); ?demo = x-brain-demo.json.
    Registered as NQX.brainMini (never NQX.brain: the frame loads x-brain.js when NQX.brain is missing). Classic ES5, textContent only, no WebGL. */
 (function () {
   'use strict';
-  var W = window, D = document, NS = 'http://www.w3.org/2000/svg';
+  var W = window, D = document;
   var NQX = W.NQX = W.NQX || {};
   if (NQX.brainMini) return;
   var CSS = '.xbm{position:relative;height:120px;min-width:140px;border-radius:16px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,rgba(157,89,238,.22),rgba(0,0,0,0) 70%)}' +
-    '.xbm svg{position:absolute;left:0;top:0;width:100%;height:96px}.xbm-f{position:absolute;left:6px;right:6px;bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px}' +
+    '.xbm canvas{position:absolute;left:0;top:2px;display:block}.xbm-f{position:absolute;left:6px;right:6px;bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px}' +
     '.xbm-w{font:700 12px/1.2 var(--x-font,system-ui,sans-serif);color:var(--x-text,#f2eefb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xbm-w.v{color:var(--x-violet,#9d59ee)}.xbm-w.g{color:var(--x-gold,#f1c14b)}' +
     '.xbm-a{font:600 12px/1 ui-monospace,Menlo,monospace;padding:3px 6px;border-radius:999px;border:1px solid var(--x-line-2,#4d2e76);color:var(--x-muted,#a99cc0);white-space:nowrap}' +
     '.xbm-a.d{color:#000;background:var(--x-gold,#f1c14b);border-color:var(--x-gold,#f1c14b)}.xbm-a.s{color:var(--x-dn,#ff6b81);border-color:var(--x-dn-line,#ff4d6a)}' +
@@ -18,7 +18,6 @@
   var STATE = { done: 'done', news: 'news hold', entry: 'in trade', cisd: 'confirming', sweep: 'sweep' };
 
   function el(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; }
-  function sv(t, a) { var e = D.createElementNS(NS, t); for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) e.setAttribute(k, String(a[k])); return e; }
   function isObj(v) { return !!v && typeof v === 'object' && !(v instanceof Array); }
   function num(v) { var n = typeof v === 'number' ? v : parseFloat(v); return isFinite(n) ? n : null; }
   function css() { if (D.getElementById('xbm-css')) return; var s = el('style'); s.id = 'xbm-css'; s.textContent = CSS; (D.head || D.documentElement).appendChild(s); }
@@ -43,20 +42,40 @@
   }
   function armedOf(L, id) { var a = isObj(L.ar) && L.ar[id] instanceof Array ? L.ar[id] : null; return a ? !!a[1] : null; }
 
-  function paint(host, L, demo, nowS) {
-    while (host.firstChild) host.removeChild(host.firstChild);
-    var box = el('div', 'xbm'), s = sv('svg', { viewBox: '0 0 200 96', width: 200, height: 96, 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid meet' });
-    var has = isObj(L), stale = !has || !(num(L.t) !== null && nowS - num(L.t) < 3600), bots = [['lit', 'LIT', '#9d59ee', 52], ['atlas', 'ATLAS', '#f1c14b', 148]], lead = null;
-    for (var i = 0; i < bots.length; i++) {
-      var B = bots[i], k = has ? nowOf(L, B[0]) : null, arm = has ? armedOf(L, B[0]) : null, cx = B[3], side = i ? 1 : -1;
+  /* the two particle brains on a 2D canvas (no WebGL): ~380 soft dots a lobe on a folded oval, the state's neuron bright */
+  function brains(box, L, has, stale) {
+    var w = Math.max(120, Math.round(box.clientWidth || 160)), hh = 92, dpr = Math.min(2, W.devicePixelRatio || 1), cv = el('canvas'), lead = null;
+    cv.width = w * dpr; cv.height = hh * dpr; cv.style.width = w + 'px'; cv.style.height = hh + 'px'; cv.setAttribute('aria-hidden', 'true');
+    var x = cv.getContext('2d'); if (!x) return null;
+    x.scale(dpr, dpr); x.globalCompositeOperation = 'lighter';
+    var bots = [['lit', 'LIT', [157, 89, 238]], ['atlas', 'ATLAS', [241, 193, 75]]], seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (var i = 0; i < 2; i++) {
+      var B = bots[i], k = has ? nowOf(L, B[0]) : null, arm = has ? armedOf(L, B[0]) : null, c = B[2], cx = w * (i ? 0.72 : 0.28), cy = hh / 2, rx = w * 0.2, ry = hh * 0.45;
+      var lit = k && !stale, a0 = lit ? 0.5 : has ? 0.34 : 0.16;
       if (k && (!lead || (lead.k === 'done' && k !== 'done'))) lead = { name: B[1], k: k, tone: i ? 'g' : 'v' };
-      s.appendChild(sv('ellipse', { cx: cx, cy: 48, rx: 40, ry: 42, fill: B[2], 'fill-opacity': k && !stale ? 0.16 : 0.08, stroke: B[2], 'stroke-opacity': 0.6, 'stroke-width': 1 }));
-      for (var r in SPOT) if (Object.prototype.hasOwnProperty.call(SPOT, r)) {
-        var hot = (r === k && !stale) ? 1 : (r === 'armed' && arm) ? 0.55 : 0, x = cx + side * (SPOT[r][0] - 0.45) * 56, y = 48 + (SPOT[r][1] - 0.45) * 70;
-        s.appendChild(sv('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (2 + hot * 3.5).toFixed(1), fill: hot >= 1 ? '#ffffff' : B[2], 'fill-opacity': (0.35 + hot * 0.65).toFixed(2), 'class': hot >= 1 && k !== 'done' ? 'on' : '' }));
+      for (var n = 0; n < 380; n++) {
+        var th = rnd() * 6.2832, r = n % 5 < 3 ? Math.sqrt(rnd()) * 0.95 : 1 + 0.07 * Math.sin(th * 7 + i) - rnd() * 0.1;
+        var px = cx + Math.cos(th) * rx * r * ((i ? Math.cos(th) < 0 : Math.cos(th) > 0) ? 0.7 : 1), py = cy + Math.sin(th) * ry * r;
+        x.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a0 * (0.5 + rnd() * 0.5)).toFixed(2) + ')';
+        x.beginPath(); x.arc(px, py, 0.7 + rnd() * 0.8, 0, 6.2832); x.fill();
+      }
+      for (var s2 in SPOT) if (Object.prototype.hasOwnProperty.call(SPOT, s2)) {
+        var hot = (s2 === k && !stale) ? 1 : (s2 === 'armed' && arm) ? 0.5 : 0; if (!hot) continue;
+        var sx = cx + (i ? 1 : -1) * (SPOT[s2][0] - 0.45) * rx * 1.6, sy = cy + (SPOT[s2][1] - 0.45) * ry * 1.7, g = x.createRadialGradient(sx, sy, 0, sx, sy, 3 + hot * 6);
+        g.addColorStop(0, 'rgba(255,255,255,' + (0.5 + hot * 0.5) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(sx, sy, 3 + hot * 6, 0, 6.2832); x.fill();
       }
     }
-    box.appendChild(s);
+    box.appendChild(cv);
+    return lead;
+  }
+
+  function paint(host, L, demo, nowS) {
+    while (host.firstChild) host.removeChild(host.firstChild);
+    var box = el('div', 'xbm'), has = isObj(L), stale = !has || !(num(L.t) !== null && nowS - num(L.t) < 3600);
+    host.appendChild(box);
+    var lead = brains(box, L, has, stale);
+
     var words = !has ? 'No report' : lead ? lead.name + ' ' + STATE[lead.k] : 'Watching';
     var f = el('div', 'xbm-f'); f.appendChild(el('span', 'xbm-w' + (lead ? ' ' + lead.tone : ''), words));
     var Dz = NQX.design, t = has ? num(L.t) : null, chip = null;
@@ -67,7 +86,6 @@
     }
     if (has) f.appendChild(chip); box.appendChild(f);
     box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Brain: ' + words);
-    host.appendChild(box);
   }
 
   function mini(host, ctx) {

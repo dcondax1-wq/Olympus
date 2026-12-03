@@ -113,6 +113,18 @@
           side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null, bot: tags[ak + '|' + Math.round(+r[0] / 60) + '|' + r2(r[8])] || null }, 'pc');
       });
     });
+    // one list with Journal: a book-only row (week_review) with the same entry minute (±2) + side + $ (±$1) as a PC fill / ledger row on another account is
+    // the same trade filed under the wrong account: keep the fill (the broker's account), drop the book row
+    order = order.filter(function (k) {
+      var t = map[k]; if (t.from.length !== 1 || t.from[0] !== 'wr' || !okN(t.t)) return true;
+      var m = Math.round(t.t / 60);
+      var hit = null;
+      order.forEach(function (k2) { var u = map[k2]; if (!hit && u !== t && (u.from.indexOf('pc') >= 0 || u.from.indexOf('trades') >= 0) && u.acct !== t.acct && okN(u.t) && Math.abs(Math.round(u.t / 60) - m) <= 2 && Math.abs(u.usd - t.usd) <= 1 && (!t.side || !u.side || String(t.side).toUpperCase() === String(u.side).toUpperCase())) hit = u; });
+      if (!hit) return true;
+      for (var f in t) if (hit[f] == null && t[f] != null && f !== 'acct') hit[f] = t[f];          // the book's bot tag / R carry over
+      hit.from.push('wr');
+      return false;
+    });
     var live = order.map(function (k) { return map[k]; });
     live.forEach(function (t) {
       var e = okN(t.t) ? et(t.t) : null;
@@ -256,6 +268,7 @@
     out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age, t: live.t } : null;
     out.sumR = Math.round(list.reduce(function (a, t) { return a + (okN(t.r) ? t.r : 0); }, 0) * 100) / 100;
     out.nAccts = filt === 'all' ? accts.length : 1;
+    out.gaps = coverage(src, c.live, asof.day).gaps;
     return out;
   }
   function asOf(src, live) {
@@ -286,7 +299,12 @@
       out.push({ name: 'Trade ledger (trading site)', t: okN(tj.cloud_t) ? tj.cloud_t : null, to: up || lastDay('trades'), n: cnt('trades') }); }
     if (isObj(lite) && isObj(lite.at)) out.push({ name: 'PC fills (status post)', t: okN(+lite.at.t) ? +lite.at.t : okN(+lite.t) ? +lite.t : null, to: lastDay('pc'), n: cnt('pc') });
     if (isObj(e)) { var bt = Date.parse(e.built); out.push({ name: 'Edge check (backtest re-run)', t: isFinite(bt) ? bt / 1000 : null, to: isObj(e.bots) && isObj(e.bots.lit) ? e.bots.lit.to : null, n: null }); }
-    out.forEach(function (s) { s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS); });
+    var today = et(now);
+    out.forEach(function (s) {
+      s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS);
+      var b = s.t ? et(s.t) : null;              // the exact build date (ET): no "N days" rounding to argue about
+      s.built = !b ? 'build time unknown' : today && b.day === today.day ? 'updated ' + b.hm + ' ET' : 'updated ' + md(b.day);
+    });
     return out;
   }
 
@@ -297,9 +315,35 @@
     return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + '$' + s;
   }
   function fmtR(v) { return okN(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + 'R' : '–'; }
-  function ageWord(s) { if (!okN(s)) return 'age unknown'; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min old'; if (s < 129600) return Math.round(s / 3600) + ' h old'; var d = Math.round(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' old'; }
+  function ageWord(s) { if (!okN(s)) return 'age unknown'; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min old'; if (s < 129600) return Math.round(s / 3600) + ' h old'; var d = Math.floor(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' old'; }
   function md(d) { if (!isDay(d)) return '–'; return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
   function mins(m) { if (!okN(m)) return '–'; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+
+  /* ---------- coverage: which trading days some live source covers; a gap = days no source covers (then $/month, PF are "partial") ---------- */
+  function coverage(src, live, asofDay) {
+    var iv = [], tj = src && src.trades, wr = src && src.wr, lite = src && src.lite;
+    if (isObj(tj)) { var up = isObj(tj.upto) ? [tj.upto.live_lit, tj.upto.live_atlas].filter(isDay).sort() : []; var f0 = null;
+      arr(tj.trades).forEach(function (t) { if (isObj(t) && t.src === 'live' && isDay(t.day) && (!f0 || t.day < f0)) f0 = t.day; });
+      if (f0 && up.length) iv.push([f0, up[up.length - 1]]); }
+    if (isObj(wr) && isDay(wr.today)) { var ks = arr(wr.weeks).map(function (w) { return isObj(w) ? w.key : null; }).filter(isDay).sort(); if (ks.length) iv.push([ks[0], wr.today]); }
+    if (isObj(lite) && isObj(lite.at)) {
+      // the PC keeps the newest N fills per account: an account with a FULL list may have dropped older ones, so the post covers
+      // from the latest first-fill among full lists; a short list is the account's whole window and does not limit it
+      var lists = arr(lite.at.a).filter(isObj).map(function (a) { return arr(a.tr).filter(function (r) { return Array.isArray(r) && okN(+r[0]); }); });
+      var cap = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
+      var firsts = lists.filter(function (l) { return l.length && l.length >= cap; }).map(function (l) { var d = null; l.forEach(function (r) { var e = et(+r[0]); if (e) { var c = cmeDay(e); if (!d || c < d) d = c; } }); return d; }).filter(isDay).sort();
+      var tt = okN(+lite.at.t) ? et(+lite.at.t) : null;
+      if (firsts.length && tt) iv.push([firsts[firsts.length - 1], tt.day]);
+    }
+    var from = live.length ? live[0].day : null, to = asofDay; if (!from || !to) return { gaps: [] };
+    var gaps = [], cur = null, n = dayNum(from), end = dayNum(to);
+    for (; n <= end; n++) {
+      var d = new Date(n * 864e5).toISOString().slice(0, 10), w = dayDow(d); if (w === 0 || w === 6) continue;
+      var ok = iv.some(function (x) { return d >= x[0] && d <= x[1]; });
+      if (!ok) { if (!cur) { cur = [d, d]; gaps.push(cur); } else cur[1] = d; } else cur = null;
+    }
+    return { gaps: gaps };
+  }
 
   /* ---------- payouts (business/accounts.json accounts[].funded.payouts [{day, usd}]): gold markers on the equity ---------- */
   function payouts(src, R) {
@@ -315,7 +359,7 @@
     });
     return out;
   }
-  var core = { payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
+  var core = { coverage: coverage, payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
     money: money, fmtR: fmtR, ageWord: ageWord, md: md, et: et, acctKey: acctKey, INFO: INFO, MIN_N: MIN_N, BINS: BINS };
 
   /* =================================== VIEW =================================== */
@@ -436,9 +480,13 @@
     function head(R) {
       var w = h('header', 'xp-top');
       if (S.demo) { var b = h('div', 'xp-demo x-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
+      var gapWord = R.gaps && R.gaps.length ? 'partial: no record ' + R.gaps.map(function (g) { return g[0] === g[1] ? md(g[0]) : md(g[0]) + '–' + (g[0].slice(0, 7) === g[1].slice(0, 7) ? String(+g[1].slice(8)) : md(g[1])); }).join(', ') : '';
       var lt = R.all.length ? R.all[R.all.length - 1] : null, sub = lt ? R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day) : 'No closed trade yet';
       var D = KIT();
-      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub, right: ageEl(R) }); sh.classList.add('xp-sechead'); w.appendChild(sh); }
+      if (gapWord) sub += ' · ' + gapWord;
+      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub }); sh.classList.add('xp-sechead');
+        var sp = sh.querySelector('p'); if (sp) { sp.classList.add('xp-subrow'); var sx = h('span', 'xp-subtx', sub); sp.textContent = ''; sp.appendChild(sx); sp.appendChild(ageEl(R)); } else sh.appendChild(ageEl(R));
+        w.appendChild(sh); }
       else {
         w.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
         w.appendChild(h('p', 'xp-sub', sub));
@@ -482,11 +530,10 @@
         if (!n) return; i = Math.max(0, Math.min(n - 1, i)); S.scrub = i;
         var p = pts[i];
         while (read.firstChild) read.removeChild(read.firstChild);
-        read.appendChild(h('b', null, DOW[dayDow(p.day)] + ' ' + md(p.day)));
-        read.appendChild(h('span', tone(p.usd), money(p.usd, true)));
-        read.appendChild(h('span', 'flat', 'total'));
-        read.appendChild(h('span', tone(p.cum), money(p.cum, true)));
-        if (p.dd < 0) read.appendChild(h('span', 'dn', 'DD ' + money(p.dd)));
+        var td = et(Date.now() / 1000), whole = function (v) { return money(Math.round(v), true); };
+        read.appendChild(h('b', null, td && td.day === p.day ? 'Today' : DOW[dayDow(p.day)] + ' ' + md(p.day)));
+        read.appendChild(h('span', tone(p.usd), whole(p.usd)));
+        if (p.dd < 0) read.appendChild(h('span', 'dn', '· DD ' + money(Math.round(p.dd))));
         if (S.gl && S.gl.mark) S.gl.mark(i);
         if (poster) poster.mark(i);
       }
@@ -630,10 +677,11 @@
     function tiles(R) {
       var s = R.stats, D = KIT(), pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
       var mon = R.months.map(function (m) { return m.usd; }), dd = R.equity.map(function (p) { return p.dd; });
-      var T = [{ k: '$ / month', icon: 'calendar', v: money(s.perMonth, true), tone: tone(s.perMonth), spark: mon },
+      var part = R.gaps && R.gaps.length;
+      var T = [{ k: '$ / month', icon: 'calendar', v: money(s.perMonth, true), s: part ? 'partial' : null, tone: tone(s.perMonth), spark: mon },
         { k: 'Per trade', icon: 'dollar', v: money(s.exp, true), s: fmtR(s.avgR), tone: tone(s.exp) },
         { k: 'Max DD', icon: 'trendDown', v: money(s.maxDD), tone: s.maxDD < 0 ? 'dn' : 'flat', spark: dd },
-        { k: 'PF', icon: 'target', v: pf }, { k: 'Win', icon: 'check', v: s.winPct + '%', s: s.wins + ' of ' + s.n },
+        { k: 'PF', icon: 'target', v: pf, s: part ? 'partial' : null }, { k: 'Win', icon: 'check', v: s.winPct + '%', s: s.wins + ' of ' + s.n },
         { k: 'Trades / wk', icon: 'bolt', v: String(s.perWeek) }];
       var g;
       if (D) { g = h('div', 'x-grid xp-kgrid'); T.forEach(function (t) { g.appendChild(D.tile(t)); }); }
@@ -850,7 +898,7 @@
 
     function footer(R) {
       var f = h('footer', 'xp-foot');
-      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.age)); });
+      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.built)); });
       if (!R.sources.length) f.appendChild(h('span', null, 'No feed could be read.'));
       f.appendChild(h('span', 'xp-fine', S.demo ? 'DEMO fixture.' : 'Closed live trades only. Display only.'));
       return f;

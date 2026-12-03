@@ -85,7 +85,7 @@
     { id: 'econ', name: 'Econ calendar', short: 'ECON', src: 'nq/econ_calendar.json', cadence: 'each morning ~08:50 ET', kind: 'daily' },
     { id: 'week', name: 'Week ahead', short: 'WEEK', src: 'nq/weekahead.json', cadence: 'each Sunday', kind: 'week' },
     { id: 'liq', name: 'Liquidity map', short: 'LIQ', src: 'nq/hubs/liquidity.json', cadence: 'each session (after the close)', kind: 'daily' },
-    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily' },
+    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'brief.json market.vix (LIT band source) + nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily' },
     { id: 'trades', name: 'trades.json', short: 'TRADES', src: 'trading/trades.json', cadence: 'daily upload (tools/live_trades.py)', kind: 'daily' },
     { id: 'review', name: 'Week review', short: 'REVIEW', src: 'nq/week_review.json', cadence: 'unknown (judged as daily)', kind: 'daily', unknown: true },
     { id: 'health', name: 'Data health', short: 'HEALTH', src: 'nq/data_health.json', cadence: 'nightly (tools/data_pull.py)', kind: 'daily' },
@@ -182,7 +182,10 @@
           // three files, one port: the worst one decides; each keeps its own date (the owner sees which part is old)
           var parts = [], vol = isObj(raw.vol) && isObj(raw.vol.vol) ? raw.vol.vol : null;
           var wv = vol ? when(vol.vix_date || vol.date) : null, wr = isObj(raw.regime) ? when(raw.regime.asof) : null, wbi = isObj(raw.bias) ? when(raw.bias.day) : null;
-          if (raw.vol !== undefined) parts.push({ k: 'VIX', w: wv, d: daily(wv, close, raw.vol === null), txt: vol && num(vol.vix) != null ? 'VIX ' + (+vol.vix).toFixed(1) + (vol.band ? ' ' + vol.band : '') : 'VIX' });
+          // LIT's VIX band comes ONLY from brief.json market.vix (lead 12-03); nq/ports.json (tools/nq_ports.py) is its own file with its own date
+          var bv = isObj(raw.brief) && isObj(raw.brief.market) && isObj(raw.brief.market.vix) ? raw.brief.market.vix : null, wbv = bv ? when(bv.date) : null;
+          if (raw.brief !== undefined) parts.push({ k: 'VIX (brief)', w: wbv, d: daily(wbv, close, raw.brief === null || !bv), txt: bv && num(bv.value) != null ? 'VIX ' + (+bv.value).toFixed(1) + (bv.band ? ' ' + bv.band : '') : 'VIX —' });
+          if (raw.vol !== undefined) parts.push({ k: 'ports.json VIX', w: wv, d: daily(wv, close, raw.vol === null), txt: vol && num(vol.vix) != null ? 'ports.json VIX ' + (+vol.vix).toFixed(1) + (wv ? ' (' + dayLabel(wv.day) + ')' : '') : 'ports.json VIX —' });
           if (raw.regime !== undefined) parts.push({ k: 'Regime', w: wr, d: daily(wr, close, raw.regime === null), txt: isObj(raw.regime) && raw.regime.regime ? 'regime ' + raw.regime.regime : 'regime' });
           if (raw.bias !== undefined) parts.push({ k: 'Bias', w: wbi, d: daily(wbi, dueAm(8), raw.bias === null), txt: isObj(raw.bias) && raw.bias.bias ? 'bias ' + String(raw.bias.bias).toLowerCase() + (raw.bias.placeholder ? ' (placeholder)' : '') : 'bias' });
           var worst = 'live'; parts.forEach(function (p) { if (RANK[p.d.state] > RANK[worst]) worst = p.d.state; });
@@ -285,16 +288,15 @@
     if (!url) return Promise.resolve(null);
     return Promise.race([fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }), wait(12000)]).then(function (txt) {
       if (txt == null) return null;
-      var times = [], newest = null, nT = -1;
-      String(txt).split('\n').forEach(function (line) {
-        if (!line.trim()) return;
-        var m, j; try { m = JSON.parse(line); } catch (e) { return; }
-        if (!isObj(m) || (m.event && m.event !== 'message') || typeof m.message !== 'string') return;
-        try { j = JSON.parse(m.message); } catch (e) { return; }
-        if (!isObj(j) || kinds.indexOf(j.kind) < 0) return;
-        var t = num(m.time); if (t) times.push(t);
-        if (t && t >= nT) { nT = t; newest = j; if (!j.rt) j.rt = t; }
-      });
+      // cheap scan (motion round 2): no JSON.parse per post; the time + kind come from the raw line, only the newest post is parsed in full
+      var times = [], best = null, nT = -1, lines = String(txt).split('\n'), KR = /\\"kind\\":\\"([\w-]+)\\"/, TR = /"time":(\d{9,11})/;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i]; if (line.length < 20 || line.indexOf('"event":"message"') < 0) continue;
+        var km = KR.exec(line), tm = TR.exec(line); if (!km || !tm || kinds.indexOf(km[1]) < 0) continue;
+        var t = +tm[1]; times.push(t); if (t >= nT) { nT = t; best = line; }
+      }
+      var newest = null;
+      if (best) { try { var m = JSON.parse(best), j = JSON.parse(m.message); if (isObj(j) && kinds.indexOf(j.kind) >= 0) { newest = j; if (!j.rt) j.rt = nT; } } catch (e) { newest = null; } }
       return { times: times.sort(), newest: newest };
     });
   }
@@ -308,8 +310,26 @@
     CACHE.sat = Date.now(); CACHE.s = loadStreams(ctx); return CACHE.s;
   }
   // the Command tile (frame): the SAME model as the section. {live, total, worst: {name, ageS} | null, t}; nothing known = nulls
+  // DEMO fixture (ctx.demo, the lab's ?demo=1): made-up feeds around `now`, one of each state; never fetched, always badged DEMO on screen
+  function demoRaw(now) {
+    var s = now / 1000, e = et(now), day = e.day, prev = prevTD(isTD(day) ? day : lastTDonOrBefore(day)), old = addDays(day, -9);
+    return {
+      lite: { kind: 'le-live', t: s - 240, reporter: { t: s - 240 }, ck: { srv: 1, nt: [1, 1, 0] }, tr: { on: true, d: 300, l: prev, h: 0, e: 0 } },
+      bars: { rt: s - 7200, b: [] }, home: { built: new Date(now - 3 * 3600e3).toISOString() },
+      brief: { day: day, built_at: new Date(now - 2 * 3600e3).toISOString(), market: { vix: { value: 17.2, date: prev, band: 'normal' } } },
+      econ: null, week: { start: addDays(day, -2), end: addDays(day, 2), made: old }, liq: { for_session: old, asof: old },
+      vol: { vol: { vix_date: old, vix: 22.1 } }, regime: { asof: prev, regime: 'normal' }, bias: { day: day, bias: 'NEUTRAL', placeholder: true },
+      trades: { upto: { live_lit: old }, n: 40 }, review: { today: prev, weeks: [1, 2] }, health: { built_t: s - 5 * 3600, status: 'green', say: 'clean (DEMO)' },
+      dec: { summary: { roll_day: addDays(day, 2) }, made: old }, site: { ver: 'v000', ms: now - 3600e3 }
+    };
+  }
   function health(ctx) {
     ctx = ctx || {};
+    if (ctx.demo) {
+      var nd = ctx.now ? +ctx.now : Date.now(), dl = evaluate(demoRaw(nd), nd), ds = score(dl);
+      return Promise.resolve({ demo: true, ports: dl.map(function (p) { return { id: p.id, name: p.name, state: p.state, label: p.label, value: p.value, ageS: p.age != null ? Math.round(p.age) : null }; }),
+        live: ds.live, total: ds.total, worst: null, t: Date.now() });
+    }
     return loadShared(ctx).then(function (raw) {
       // the section's 12 h read when it already ran, else only the newest chart post (since=latest, a few KB: the Command screen stays light)
       var sp = CACHE.s && Date.now() - CACHE.sat < 60000 ? CACHE.s : getJson(ctx, '../status_feed.json').then(function (feed) {
@@ -364,7 +384,7 @@
     if (viewP) return viewP;
     viewP = new Promise(function (res, rej) {
       var s = D.createElement('script'); s.async = true;
-      s.src = ME ? ME.replace(/x-ports\.js(\?.*)?$/, 'x-ports-view.js?v=1') : 'x-ports-view.js?v=1';
+      s.src = ME ? ME.replace(/x-ports\.js(\?.*)?$/, 'x-ports-view.js?v=2') : 'x-ports-view.js?v=2';
       s.onload = function () { NQX.ports && NQX.ports._view ? res(NQX.ports._view) : rej(new Error('x-ports-view')); };
       s.onerror = function () { viewP = null; rej(new Error('load x-ports-view')); };
       (D.body || D.head).appendChild(s);
@@ -376,7 +396,7 @@
     if (!el0) return null;
     ctx = ctx || {};
     var inner = null, stopped = false;
-    if (!ctx.raw) loadShared(ctx);
+    if (!ctx.raw && !ctx.demo) loadShared(ctx);
     view().then(function (V) { if (!stopped) inner = V.mount(el0, ctx); }, function () {
       el0.textContent = ''; var p = D.createElement('p'); p.className = 'xp-foot'; p.textContent = 'Data Ports could not load. Pull to refresh.'; el0.appendChild(p);
     });
@@ -389,5 +409,5 @@
 
   NQX.ports = { mount: mount, health: health, view: view,
     core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor },
-    _i: { RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
+    _i: { demoRaw: demoRaw, RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
 })();

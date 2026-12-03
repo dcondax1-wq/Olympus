@@ -284,3 +284,4 @@
   background:radial-gradient(closest-side,rgba(157,89,238,.35),rgba(157,89,238,.08) 60%,transparent);transform:scaleY(.6)}
 .xm-top{display:flex;justify-content:flex-end;margin:0 0 8px}
 .xm-root .xm-ev>summary{display:flex!important;width:100%;box-sizing:border-box}.xm-root .xm-ev .xm-evl{flex:1 1 auto}
+.xm-mid{top:55%}

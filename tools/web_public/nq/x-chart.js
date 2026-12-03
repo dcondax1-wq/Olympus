@@ -168,7 +168,8 @@ function mount(root, ctx) {
   if (DS) {
     const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
     dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
-    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC'); cd.head.insertBefore(src, dAge ? dAge.el : null);
+    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC · bars hourly');
+    cd.head.insertBefore(src, dAge ? dAge.el : null);   // critic r2: the chip's age is the newest BAR's, and the PC sends bars about hourly
     age.hidden = true;                                           // the card's chip is the ONE age
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
     cd.body.append(head, box, tog, foot); root.appendChild(cd.el);
@@ -228,7 +229,8 @@ function mount(root, ctx) {
   // the words: data age (honest), what is missing
   function words() {
     const n = st.src.length, p = st.post;
-    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n; if (DS) head.hidden = !n;   // critic r1: no bars = no controls, a short card
+    const known = !n && /^(none|nofeed|offline)$/.test(st.why);   // collapse only on a known no-data answer (loading keeps the full box: no shift)
+    box.classList.toggle("empty", known); leg.hidden = !n; tog.style.visibility = n ? '' : 'hidden'; head.style.visibility = known ? 'hidden' : '';   // motion r4 (binding): no collapse, the card keeps its full height (no layout shift)   // critic r1: no bars = no controls, a short card
     if (dTitle) dTitle.lastChild.textContent = 'NQ · ' + st.tf / 60 + ' min';
     if (dAge && !st.demo) dAge.set(n ? Math.min(num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), st.src[n - 1].t + (num(p.tf) || 300)) * 1000 : null);
     if (!n) {
@@ -346,8 +348,14 @@ function mount(root, ctx) {
         g.beginPath(); g.moveTo(Math.round(x) + 0.5, mid - hh); g.lineTo(Math.round(x) + 0.5, mid + hh); g.stroke(); g.fillRect(x - cw * 0.3, mid - hh * 0.55, cw * 0.6, hh * 1.1); }
       // critic r1: a radial mask so the silhouette fades toward the centre line (reads as an outline, not noise)
       g.globalCompositeOperation = 'destination-in';
-      const mk = g.createRadialGradient(st.w / 2, st.h / 2, 0, st.w / 2, st.h / 2, st.w * 0.62); mk.addColorStop(0, 'rgba(0,0,0,0.15)'); mk.addColorStop(0.55, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0.2)');
+      const mk = g.createRadialGradient(st.w / 2, st.h / 2, 0, st.w / 2, st.h / 2, st.w * 0.62); mk.addColorStop(0, 'rgba(0,0,0,0.1)'); mk.addColorStop(0.5, 'rgba(0,0,0,0.75)'); mk.addColorStop(1, 'rgba(0,0,0,1)');
       g.fillStyle = mk; g.fillRect(0, 0, st.w, st.h); g.globalCompositeOperation = 'source-over';
+      // critic r3: a faint session axis (CME 18:00 -> 16:00 ET) and a dashed "now" line: a chart waiting for bars, not a blank box
+      const ax = st.h - 14, span = 22 * 60, xm = (m) => 12 + ((m - 1080 + 1440) % 1440) / span * (st.w - 24);
+      hline(ax - 8, 8, st.w - 8, 'rgba(157,89,238,0.25)');
+      for (const m of [1080, 1320, 120, 360, 600, 840, 960]) { const x = xm(m); vline(x, ax - 11, ax - 5, 'rgba(157,89,238,0.4)'); if (m !== 960) text(('0' + Math.floor(m / 60)).slice(-2) + ':00', x, ax + 2, 'rgba(154,149,168,0.6)', '600 9.5px ' + FF, m === 1080 ? 'left' : 'center'); }
+      const pn = etc(Math.floor(now() / 60) * 60), nm = pn ? +pn.hm.slice(0, 2) * 60 + +pn.hm.slice(3) : null;
+      if (nm != null && (nm >= 1080 || nm < 960)) { const x = xm(nm); vline(x, 10, ax - 8, C.gold, [4, 4]); text('now ' + pn.hm, x + (x > st.w - 60 ? -4 : 4), 18, C.gold, '700 9.5px ' + FF, x > st.w - 60 ? 'right' : 'left'); }
       return;
     }
     const i0 = Math.max(0, Math.floor(iOf(0)) - 1), i1 = Math.min(n - 1, Math.ceil(st.right) + 1);
