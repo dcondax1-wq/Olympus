@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cockpit lab</title>
+<link rel="stylesheet" href="x-design.css?v=1">
+<script defer src="x-design.js?v=1"></script>
+<link rel="stylesheet" href="x-cockpit.css?v=1">
+<style>
+  html, body { margin: 0; background: #000; color: #f2eefb; }
+  body { padding: 16px; font-family: -apple-system, system-ui, sans-serif; }
+  .lab-h { color: #b7abcc; font-size: 13px; margin: 0 0 12px; }
+  .lab-h a { color: #f1c14b; margin-right: 10px; display: inline-block; min-height: 32px; }
+  .lab-sep { border: 0; border-top: 1px solid #3e255e; margin: 22px 0; }
+</style>
+</head>
+<body>
+<!-- DASH v5 lane "cockpit": the live trade cockpit alone. ?demo=1 = fixture data (labelled DEMO DATA); &s=long|short|be|flat|stale|none|all -->
+<p class="lab-h">Cockpit lab · <a href="?demo=1&amp;s=all">all</a><a href="?demo=1&amp;s=long">long pair</a><a href="?demo=1&amp;s=short">ATLAS short</a><a href="?demo=1&amp;s=be">break-even</a><a href="?demo=1&amp;s=stale">stale</a><a href="?demo=1&amp;s=flat">flat</a><a href="?demo=1&amp;s=none">no report</a><a href="?">real feed</a></p>
+<div id="lab"></div>
+<script defer src="../pc_feed.js?v=n12"></script>
+<script type="module">
+  import './x-cockpit.js?v=1';
+  const q = new URLSearchParams(location.search), demo = q.get('demo') === '1', s = q.get('s') || 'long', lab = document.getElementById('lab');
+  const list = demo && s === 'all' ? ['long', 'short', 'be', 'stale', 'flat', 'none'] : [s];
+  list.forEach((k, i) => {
+    if (i) { const hr = document.createElement('hr'); hr.className = 'lab-sep'; lab.appendChild(hr); }
+    const el = document.createElement('section'); el.id = 'xc-' + k; lab.appendChild(el);
+    window.NQX.cockpit.mount(el, { base: '', demo, scenario: k });
+  });
+</script>
+</body>
+</html>
