@@ -189,7 +189,7 @@ def main():
     check("b ticks live / off DOWN / old STALE with date", b["ticksOk"] == "live" and b["ticksOff"] == "down" and b["ticksOld"]["label"] == "STALE · Nov 24", b)
     check("b roll in 7 days LIVE, in 2 days CHECK", b["roll7"]["state"] == "live" and "in 7 days" in b["roll7"]["value"] and b["roll2"] == "warn", b)
     h = o["b_health"] or {}
-    check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name"), h)
+    check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name") and any(x["id"] == "nt" and x["state"] == "down" for x in h.get("ports", [])), h)
     check("b health(): matches the section's count", h.get("live") == sum(1 for x in a.values() if x["state"] == "live"), (h, [x["state"] for x in a.values()]))
     check("b not asked = NO DATE, failed = DOWN, no date = NO DATE", (b["notAsked"], b["failed"], b["nodate"]) == ("unknown", "down", "unknown"), b)
     t = o["b_text"] or ""

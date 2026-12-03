@@ -77,7 +77,7 @@
     { id: 'bars', name: 'Chart posts', short: 'BARS', src: 'ntfy le-bars', cadence: 'every 15 min', kind: 'stream',
       feeds: 'Trade chart + cockpit: the last NQ 5-min bars and open trades.',
       why: 'Without them the chart is frozen at the last post.' },
-    { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt)', cadence: 'with each PC post', kind: 'stream',
+    { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt); System shows one line from health()', cadence: 'with each PC post', kind: 'stream',
       feeds: 'The bot\'s orders: every live trade goes through it.',
       why: 'Closed or disconnected = no trades, whatever the signals say.' },
     { id: 'ticks', name: 'Tick recorder', short: 'TICKS', src: 'PC post (tr: engine/tickrec)', cadence: 'each session (NinjaTrader ticks)', kind: 'daily',
@@ -166,6 +166,8 @@
             r.value = run === 0 ? 'NinjaTrader is closed.' : conn === 0 ? 'Running, not connected.' : auto === 0 ? 'Running + connected; connect-on-startup off.' : 'Running + connected.';
             r.state = run === 0 || conn === 0 ? 'down' : sn.state !== 'live' ? sn.state : auto === 0 ? 'warn' : 'live';   // auto off = amber, as pchealth_core   // an old post = old news about NT
             if (sn.state !== 'live' && run !== 0 && conn !== 0) r.value += ' (as of the last post)';
+            var bt = isObj(raw.bars) ? num(raw.bars.rt) || num(raw.bars.t) : null;
+            if (bt) r.notes.push('Last bar post: ' + ago(nowS - bt) + ' ago.');
           }
         } else if (P.id === 'bars') {
           var B = raw.bars, tb = isObj(B) ? num(B.rt) || num(B.t) : null, sb = stream(tb, nowS, null);
@@ -346,7 +348,8 @@
         if (!known.length) return { live: null, total: null, worst: null, t: Date.now() };
         var sc = score(list), w = null;
         list.forEach(function (p) { if (p.state !== 'live' && (!w || RANK[p.state] > RANK[w.state])) w = p; });
-        return { live: sc.live, total: sc.total, worst: w ? { name: w.name, ageS: w.age != null ? Math.round(w.age) : null, state: w.state, label: w.label } : null, t: Date.now() };
+        return { ports: list.map(function (p) { return { id: p.id, name: p.name, state: p.state, label: p.label, value: p.value, ageS: p.age != null ? Math.round(p.age) : null }; }),
+          live: sc.live, total: sc.total, worst: w ? { name: w.name, ageS: w.age != null ? Math.round(w.age) : null, state: w.state, label: w.label } : null, t: Date.now() };
       });
     }, function () { return { live: null, total: null, worst: null, t: Date.now() }; });
   }
