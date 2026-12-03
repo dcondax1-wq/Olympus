@@ -25,7 +25,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash", "perf")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash6", "perf")
 RESULTS = []
 
 
@@ -46,9 +46,9 @@ def static():
     css = open(os.path.join(NQ, "x-perf.css"), encoding="utf-8").read()
     check("a. x-perf.css: the palette (#000, #9d59ee, #f1c14b, #77db89) + reduced motion + 44 px taps",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height: 44px" in css)
-    check("a. V5 budget: x-perf.js <= 60 KB, x-perf.css <= 20 KB, no 3D (no WebGL / perspective)",
-          os.path.getsize(os.path.join(NQ, "x-perf.js")) <= 60000 and os.path.getsize(os.path.join(NQ, "x-perf.css")) <= 20000
-          and not re.search(r"webgl|THREE\.|perspective\(|rotate[XY]\(", js + css, re.I))
+    check("a. v6 budget: x-perf.js <= 120 KB (3D lane), x-perf.css <= 24 KB, never its own WebGL context (only NQX.gl.view)",
+          os.path.getsize(os.path.join(NQ, "x-perf.js")) <= 120000 and os.path.getsize(os.path.join(NQ, "x-perf.css")) <= 24000
+          and not re.search(r"getContext|WebGLRenderer|new THREE", js) and "G.view(" in js)
     fx = json.load(open(os.path.join(NQ, "x-perf.fixture.json"), encoding="utf-8"))
     check("a. fixture: demo: true + EXAMPLE note", fx.get("demo") is True and "EXAMPLE" in fx.get("note", ""))
     raw = open(os.path.join(NQ, "x-perf.fixture.json"), encoding="utf-8").read()
@@ -140,13 +140,15 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-READ = """() => { const q = (s) => [...document.querySelectorAll(s)];
-  const small = q('a,button').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + e.textContent.trim().slice(0, 20));
+READ = r"""() => { const q = (s) => [...document.querySelectorAll(s)];
+  const small = q('a,button,summary').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + e.textContent.trim().slice(0, 20));
   return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
-    demo: q('.xp-demo').map((e) => e.textContent), cards: q('.xp-card .xp-h').map((e) => e.textContent), big: (document.querySelector('.xp-big') || {}).textContent,
-    ages: q('.xp-age').length, scope: (document.querySelector('.xp-big-l') || {}).textContent, tabs: q('.xp-tab').map((e) => e.textContent), cells: q('.xp-cc.up,.xp-cc.dn').length, pills: q('.xp-pill').map((e) => e.textContent),
-    read: (document.querySelector('.xp-eqwrap + .xp-legend + .xp-read') || {}).textContent, warn: q('.xp-warn').length, foot: (document.querySelector('.xp-foot') || {}).textContent,
-    small, text: document.body.innerText }; }"""
+    demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-rib', '.xp-tiles', '.xp-rings', '.xp-months', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
+    big: (document.querySelector('.xp-rib .xp-odo') || {}).getAttribute ? document.querySelector('.xp-rib .xp-odo').getAttribute('aria-label') : null,
+    tiles: q('.xp-tile .xp-tk').map((e) => e.textContent), rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
+    months: q('.xp-mb').length, ages: q('.xp-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
+    tabs: q('.xp-tab').map((e) => e.textContent), webgl: q('canvas').length, foot: (document.querySelector('.xp-foot') || {}).textContent,
+    words: (() => { const c = (document.querySelector('.xp') || document.body).cloneNode(true); c.querySelectorAll('.xp-odo').forEach((o) => { o.textContent = o.getAttribute('aria-label'); }); document.body.appendChild(c); const n = c.innerText.split(/\s+/).filter(Boolean).length; c.remove(); return n; })(), small, text: document.body.innerText }; }"""
 
 
 def browser(shots=False):
@@ -165,60 +167,62 @@ def browser(shots=False):
     try:
         with sync_playwright() as pw:
             br = BK.launch(pw)
-            for name, w, h, qs, kill in (("demo-390", 390, 844, "?demo=1", False), ("demo-1440", 1440, 900, "?demo=1", False),
-                                         ("real-390", 390, 844, "", False), ("nodata-390", 390, 844, "", True)):
-                ctx = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if shots and w == 390 else 1)
+            for name, w, hgt, qs, kill in (("demo-390", 390, 844, "?demo=1", False), ("demo-1440", 1440, 900, "?demo=1", False),
+                                           ("real-390", 390, 844, "", False), ("nodata-390", 390, 844, "", True)):
+                ctx = br.new_context(viewport={"width": w, "height": hgt}, device_scale_factor=2 if shots and w == 390 else 1)
                 pg = ctx.new_page()
                 errs, sends = [], []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+                pg.on("console", lambda m, errs=errs, kill=kill: errs.append("console: " + m.text) if m.type == "error" and "ntfy" not in m.text and not (kill and "404" in m.text) else None)
                 pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
                 if kill:
                     for pat in ("**/trades.json", "**/week_review.json", "**/edge.json"):
                         pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
                 pg.goto(base + "/nq/lab-perf.html" + qs, wait_until="domcontentloaded")
                 pg.wait_for_selector(".xp-foot", timeout=20000)
-                pg.wait_for_timeout(400)
+                pg.wait_for_timeout(1200)
                 o = pg.evaluate(READ)
+                if shots and w == 390 and name.startswith("demo"):
+                    pg.screenshot(path=os.path.join(SHOTS, "demo-top.png"))
                 if not kill:
-                    box = pg.locator(".xp-eq").bounding_box()
-                    pg.mouse.click(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.3)
-                    o["scrub"] = pg.evaluate("document.querySelector('.xp-eqwrap + .xp-legend + .xp-read').textContent")
+                    box = pg.locator(".xp-stage").bounding_box()
+                    pg.mouse.click(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.5)
+                    o["scrub"] = pg.evaluate("document.querySelector('.xp-rib .xp-read').textContent")
+                    pg.click(".xp-moresum")
+                    pg.wait_for_selector(".xp-morebox .xp-cal", timeout=5000)
                     pg.locator(".xp-cc.up, .xp-cc.dn").first.click()
-                    o["cal"] = pg.evaluate("[...document.querySelectorAll('.xp-card')][1].querySelector('.xp-read').textContent")
-                    if shots and w == 390:
-                        tag = name.split("-")[0]
-                        pg.evaluate("window.scrollTo(0, 0)")
-                        pg.wait_for_timeout(150)
-                        pg.screenshot(path=os.path.join(SHOTS, f"{tag}-top.png"))
-                        pg.locator(".xp-card").nth(1).scroll_into_view_if_needed()
-                        pg.screenshot(path=os.path.join(SHOTS, f"{tag}-calendar.png"))
-                        if tag == "real":
-                            pg.locator(".xp-wide").nth(1).scroll_into_view_if_needed()
-                            pg.screenshot(path=os.path.join(SHOTS, "real-vs-backtest.png"))
-                        else:
-                            pg.screenshot(path=os.path.join(SHOTS, "demo-full.png"), full_page=True)
+                    o["cal"] = pg.evaluate("document.querySelector('.xp-morebox .xp-card .xp-read').textContent")
+                    o["moreParts"] = pg.evaluate("[...document.querySelectorAll('.xp-morebox .xp-h')].map((e) => e.textContent)")
+                    if shots and w == 390 and name.startswith("demo"):
+                        pg.screenshot(path=os.path.join(SHOTS, "demo-full.png"), full_page=True)
                     if len(o["tabs"]) > 1:
                         pg.locator(".xp-tab").nth(2).click()
                         pg.wait_for_timeout(100)
                         o["tabbed"] = pg.evaluate("[(document.querySelector('.xp-tab.on')||{}).textContent, (document.querySelector('.xp-big-l')||{}).textContent]")
+                    o["side2"] = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 o["errs"], o["sends"] = errs, sends
                 out[name] = o
                 ctx.close()
     finally:
         srv.shutdown()
     for k, v in out.items():
-        check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background, no NaN / undefined / account id",
-              v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"] and not re.search(r"NaN|undefined|Infinity", v["text"])
-              and not re.search(r"MFFU[A-Z]{2,}\d{3,}|601[678]\b|BLITZ", v["text"]), (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
-    sections = ["Equity curve", "Daily P&L calendar", "The numbers", "Where the money comes from", "R-multiple spread", "Live vs backtest"]
+        check(f"c. {k}: no sideways scroll (also with Details open), no page / console error, GET only, taps >= 44 px, black background, no NaN / undefined / account id",
+              v["side"] <= 0 and v.get("side2", 0) <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"]
+              and not re.search(r"NaN|undefined|Infinity", v["text"]) and not re.search(r"MFFU[A-Z]{2,}\d{3,}|601[6-9]\b|6020\b|BLITZ", v["text"]),
+              (v["side"], v.get("side2"), v["errs"], v["sends"], v["small"], v["bg"]))
+        check(f"c. {k}: no WebGL context of its own (the shared x-gl draws; without it the 2D poster)", v["webgl"] == 0 and v["poster"], (v["webgl"], v["poster"]))
+    parts = [".xp-rib", ".xp-tiles", ".xp-rings", ".xp-months", ".xp-more", ".xp-foot"]
     for k in ("demo-390", "demo-1440"):
         d = out[k]
-        check(f"c. {k}: DEMO banner, every section, 4 accounts + All tabs, 2 verdict pills, calendar cells, scrub + calendar tap read out",
-              d["demo"] and "DEMO" in d["demo"][0] and d["cards"] == sections and d["tabs"] == ["All accounts", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and len(d["pills"]) == 2
-              and d["cells"] >= 20 and d["ages"] >= 7 and "combined, 4 accounts" in d["scope"] and "total" in d["scrub"] and "ET" in d["cal"] and d["tabbed"][0] == "ATLAS 25K" and "one account: atlas 25k" in d["tabbed"][1], d)
+        check(f"c. {k}: DEMO chip, ribbon + 6 odometer tiles + 2 bot rings + month bars + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
+              d["demo"] and "DEMO" in d["demo"][0] and d["parts"] == parts and d["tiles"] == ["Net", "$ / month", "Max DD", "PF", "Win", "Trades / wk"]
+              and d["rings"] == ["Zlarior · LIT", "ATLAS"] and len(d["pills"]) == 2 and d["months"] == 3 and d["ages"] >= 1
+              and d["tabs"] == ["All 4", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "total" in d["scrub"] and "ET" in d["cal"]
+              and d["moreParts"] == ["Daily P&L calendar", "Where the money comes from", "R-multiple spread", "Live vs backtest"] and d["tabbed"][0] == "ATLAS 25K", d)
+    check("c. v6: the first view is short (<= 140 words before Details)", out["demo-390"]["words"] <= 140, out["demo-390"]["words"])
     r = out["real-390"]
-    check("c. real feeds: no DEMO banner, a real net $, every section, the < 30 trades warning, sources with age",
-          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["cards"] == sections and r["warn"] >= 1 and r["ages"] >= 7 and "days old" in r["text"] and "days old" in r["foot"] and "Week review" in r["foot"], (r["demo"], r["big"], r["cards"], r["foot"]))
+    check("c. real feeds: no DEMO chip, a real net $, every part, the early-read line, sources with age",
+          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "old" in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
     n = out["nodata-390"]
     check("c. no live files: falls back to the fixture and says the live files did not load", n["demo"] and "did not load" in n["demo"][0], n["demo"])
 
