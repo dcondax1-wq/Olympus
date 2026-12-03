@@ -430,7 +430,7 @@
     // day-appqa2: the fast status post has no accounts[] block, so the two extra accounts (Rapid EOD 25K, Zlarior 25K #2) had no balance / room on
     // any page. Its glance bots (room, max loss, day $, LIVE) + life.acc (balance) are the PC's own numbers for them: a row made from those.
     if (!(Array.isArray(lite.accounts) && lite.accounts.length) && isObj(lite.pc) && isObj(lite.pc.glance)) {
-      const NM = { rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' }, lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {};
+      const NM = { rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2' }, lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {};
       for (const g of Array.isArray(lite.pc.glance.bots) ? lite.pc.glance.bots : []) {
         if (!isObj(g) || !NM[g.id] || L.some((x) => isObj(x) && x.id === g.id && x.live)) continue;
         const l = lf[g.id] || lf['x:' + g.id], bal = isObj(l) ? +l.bal : NaN, tr0 = atTradesOf(lite, g.id);
@@ -528,7 +528,10 @@
         // $401 cycle profit. Before the first payout the cycle starts at the funded start, so the coach counts it from there (null);
         // after a payout the book's cycle start stays (a past fact the site cannot see in NinjaTrader's numbers)
         const paid = f && n(f.pn) != null && n(f.pn) > 0;
-        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
+        // e2-bestday 2026-12-03: MFFU's 50% rule on the larger of NinjaTrader's best day this cycle (engine/payout_card "pyc".bd, reconciled
+        // days only) and the book's f.bd (lead RT: the conservative side); no pyc.bd = the book's f.bd
+        const ntBd = id === 'atlas' && isObj(lite) && isObj(lite.pyc) ? n(lite.pyc.bd) : null;
+        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: ntBd != null ? Math.max(0, ntBd, (f && n(f.bd)) || 0) : (f ? n(f.bd) : null), cycle_days: f ? n(f.cd) : null,
           payouts_n: f ? n(f.pn) : null, eligible_from: f && f.ef ? f.ef : null, room: n(card.room), first_at_min: !!(f && f.fm) };   // night-payfirst
         try { c = coach.coach(st, /50K/i.test(String(card.plan || '')) || +card.mll >= 2000 ? 'builder50k' : 'builder25k', today || etParts(Date.now() / 1000).day); } catch (e) { c = null; }
       }

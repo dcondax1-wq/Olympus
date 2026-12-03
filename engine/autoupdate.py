@@ -651,8 +651,16 @@ def port_open(port: int, host: str = "127.0.0.1", timeout: float = 0.5) -> bool:
 def fetch_interactive(sh, src: dict, timeout: float = 900) -> tuple:
     """git fetch <remote> <branch> WITH the console: the first time Git Credential Manager opens its GitHub sign-in window
     (the URL carries the account name, so it asks for that account, not another one saved on this PC). (code, words)."""
+    try:                                  # day-privaterepo 2026-12-02: a saved token (engine/gh_auth.py) answers without any window
+        from . import gh_auth
+        if gh_auth.load_token():
+            c, _out = sh.git("fetch", "-q", src["remote"], src["branch"], timeout=180)
+            if c == 0:
+                return 0, ""
+    except Exception:
+        pass
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_TERMINAL_PROMPT", "GCM_INTERACTIVE")}
-    env.update({"PYTHONIOENCODING": "utf-8", "LE_HEARTBEAT": "0", "LE_NO_AUTOSTART": "1"})
+    env.update({"PYTHONIOENCODING": "utf-8", "LE_HEARTBEAT": "0", "LE_NO_AUTOSTART": "1", "OLYMPUS_GH_TOKEN_OFF": "1"})
     # tools/bat/BOTS_BACK.bat (and GO_LIVE_EVAL / SETUP_EVERYTHING step 3 through it) sets credential.interactive=never in this folder's
     # git config: Git Credential Manager then refuses to open its sign-in window ("user interactivity has been disabled")
     # and the one-time connect fails as "backup not reachable" (night-bot 2026-11-17, tools/pc_doctor.py). This one fetch
@@ -1305,6 +1313,11 @@ def take_restart_marker(path: str = STATE_PATH, max_age_s: int = 3600) -> dict |
 
 # ---------------------------------------------------------------------- logging, alerts, status
 def file_log(text: str):
+    try:
+        from .gh_auth import redact                 # day-privaterepo: no token ever reaches a log line
+        text = redact(text)
+    except Exception:
+        pass
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}"
     print("[autoupdate] " + line, flush=True)
     try:
@@ -1318,6 +1331,11 @@ def file_log(text: str):
 def notify(title: str, body: str, key: str, sync: bool = False):
     """Phone push (kind 'pc': it reaches the Olympus app only with LE_PUSH_EXTRA=1, engine/push.pc_app_ok; by default it does not)
     + the bot's chat alert. sync=True when no server keeps the process alive."""
+    try:
+        from .gh_auth import redact                 # day-privaterepo: no token ever reaches a phone post
+        title, body = redact(title), redact(body)
+    except Exception:
+        pass
     try:                                         # night-notify 2026-11-22: a failed / rolled-back update reaches the phone with
         from . import alert_bus as AB            # ZERO setup (Telegram / Discord first when set up, else ntfy + the Olympus app);
         r = AB.send_critical({"kind": "problem", "key": key, "title": title, "body": body, "notify_type": "problems",
@@ -1403,7 +1421,17 @@ def status(path: str = STATE_PATH) -> dict:
     return {"on": is_enabled(s), **version(), "updated_at": s.get("updated_at"),
             "last_check_t": last.get("t"), "result": last.get("status"), "reason": str(last.get("reason") or "")[:160],
             "bad_sha": (s.get("bad_sha") or "")[:7] or None, "last_hourly": s.get("last_hourly"),
-            **({"held": str(last["held"])[:80]} if last.get("held") else {})}
+            **({"held": str(last["held"])[:80]} if last.get("held") else {}), "gh_token": _token_state()}
+
+
+def _token_state() -> str:
+    """'set' / 'none' (+ refusals since start): the private-repo token, never its value (engine/gh_auth.py)."""
+    try:
+        from . import gh_auth
+        st = gh_auth.status()
+        return ("set" if st["set"] else "none") + (f", refused {st['fallbacks']}x (fell back to the sign-in)" if st["fallbacks"] else "")
+    except Exception:
+        return "?"
 
 
 # ---------------------------------------------------------------------- in-server daily check

@@ -9,12 +9,12 @@
 //   window.NQX.accounts.build(src, nowS) -> the wall model (pure apart from window.PC_FEED / PAYOUT_COACH when present).
 // Privacy (public site): tiles are named by lane ("Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"), never a broker id, last-4 or a
 // person's name; BLITZ / acctc / acctrb are never shown. Text only through textContent. Sends nothing, stores nothing.
-import * as D from './nqdesk.js?v=19';
+import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=7';
-import * as GM from './goals_model.js?v=1';
+import * as A from './acctcore.js?v=9';
+import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1';
-import { model as payModel, idleText, nice as payNice } from './payready.js?v=7';
+import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);

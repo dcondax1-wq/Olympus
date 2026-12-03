@@ -1,69 +1,81 @@
 {
  "id": "today_grade",
- "day": "2026-11-30",
- "asof": "2026-12-02T17:52:50+00:00",
- "right": 6,
- "calls": 11,
- "text": "the brain called 6 of 11 right",
+ "day": "2026-12-02",
+ "asof": "2026-12-03T02:11:26+00:00",
+ "right": 4,
+ "calls": 13,
+ "text": "the brain called 4 of 13 right",
  "note": "Only calls proven to beat a naive guess out of sample count. Direction is a coin flip and is never graded as a call.",
  "hubs": [
   {
    "id": "dayplan",
    "title": "Day plan",
-   "right": 5,
-   "calls": 9,
+   "right": 4,
+   "calls": 11,
    "items": [
     {
      "name": "London takes the Asia high",
-     "call": "yes (80%)",
-     "got": "yes",
+     "call": "no (36%)",
+     "got": "no",
      "hit": true
     },
     {
      "name": "London takes the Asia low",
-     "call": "no (9%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "PDL taken 02:00-16:00",
-     "call": "no (4%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "NY RTH range (from London)",
-     "call": "421-687 pts",
-     "got": "346 pts",
-     "hit": false
-    },
-    {
-     "name": "NY RTH range",
-     "call": "414-675 pts",
-     "got": "346 pts",
-     "hit": false
-    },
-    {
-     "name": "PDL taken in RTH",
-     "call": "no (4%)",
-     "got": "no",
-     "hit": true
-    },
-    {
-     "name": "Overnight high taken in RTH",
-     "call": "yes (62%)",
+     "call": "yes (68%)",
      "got": "yes",
      "hit": true
     },
     {
-     "name": "Overnight low taken in RTH",
+     "name": "PDH taken 02:00-16:00",
+     "call": "yes (56%)",
+     "got": "no",
+     "hit": false
+    },
+    {
+     "name": "PDL taken 02:00-16:00",
+     "call": "yes (55%)",
+     "got": "no",
+     "hit": false
+    },
+    {
+     "name": "NY RTH range (from London)",
+     "call": "440-718 pts",
+     "got": "314 pts",
+     "hit": false
+    },
+    {
+     "name": "NY RTH range",
+     "call": "408-668 pts",
+     "got": "314 pts",
+     "hit": false
+    },
+    {
+     "name": "PDH taken in RTH",
      "call": "yes (70%)",
      "got": "no",
      "hit": false
     },
     {
+     "name": "PDL taken in RTH",
+     "call": "no (34%)",
+     "got": "no",
+     "hit": true
+    },
+    {
+     "name": "Overnight high taken in RTH",
+     "call": "yes (78%)",
+     "got": "yes",
+     "hit": true
+    },
+    {
+     "name": "Overnight low taken in RTH",
+     "call": "yes (66%)",
+     "got": "no",
+     "hit": false
+    },
+    {
      "name": "Gap fill (touch prior close)",
-     "call": "yes (69%)",
+     "call": "yes (72%)",
      "got": "no",
      "hit": false
     }
@@ -72,17 +84,17 @@
   {
    "id": "liquidity",
    "title": "Liquidity",
-   "right": 1,
+   "right": 0,
    "calls": 1,
    "items": [
     {
-     "name": "Draw to low-volume node 26487.5",
-     "call": "not reached (49%)",
-     "got": "not reached",
-     "hit": true
+     "name": "Draw to VWAP -1 sigma 27270.5",
+     "call": "not reached (40%)",
+     "got": "reached",
+     "hit": false
     }
    ],
-   "note": "11 of 49 levels touched (model expected 20.2)"
+   "note": "9 of 48 levels touched (model expected 15.8)"
   },
   {
    "id": "intermarket",
@@ -92,8 +104,8 @@
    "items": [
     {
      "name": "Day range in its 80% band",
-     "call": "502-1277 pts (~805)",
-     "got": "470 pts",
+     "call": "400-1016 pts (~642)",
+     "got": "317 pts",
      "hit": false
     }
    ],

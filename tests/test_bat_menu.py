@@ -35,7 +35,7 @@ ALLOW = {"scripts/move_bot.ps1": {"MOVE_BOT"}, "tests/test_pc_care.py": {"PC_CAR
          "tests/test_clean_storage.py": {"CLEAN_STORAGE"}, "tests/test_make_room.py": {"MAKE_ROOM"}, "tests/test_zenith_pages.py": {"FRESH_START"},
          "tests/test_trading_home.py": {"TEST_ALERT"}, "tools/web_public/settings/index.html": {"FRESH_START"},
          "tools/build_web_dashboard.py": {"RUN_MONEY"},
-         "tests/test_bat_shortcuts.py": {"BOTS_BACK", "KALSHI_LIVE"},
+         "tests/test_bat_shortcuts.py": {"BOTS_BACK", "KALSHI_LIVE"}, "tests/test_gh_auth.py": {"GITHUB_TOKEN"},
          "tools/web_public/cities/brain-data.json": {"GITHUB_SIGNIN"},
          "tools/web_public/research/hub.json": {"GITHUB_SIGNIN"}, "tools/web_public/clio/hub.json": {"GITHUB_SIGNIN"}}   # the Research Hub quotes old LEDGER/handoff lines (history)   # integration: a generated copy of LEDGER.md history (research/ is HISTORY)   # its fake shortcuts point at the OLD place on purpose   # a print line only; helpers never edit the builder (the lead may)
 LOOSE = {"MOVE_BOT.bat": {"move_bot.ps1"}}          # the BOT_MOVE folder copy runs the script next to it
@@ -64,7 +64,7 @@ def menu_files():
 def part_a():
     top = sorted(f for f in os.listdir(ROOT) if f.lower().endswith(".bat"))
     check("a. the top folder holds exactly the 13 kept .bat files", set(top) == KEEP, sorted(set(top) ^ KEEP))
-    check("a. 45 files live in tools/bat/", len(moved()) == 45, len(moved()))   # day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM
+    check("a. 46 files live in tools/bat/", len(moved()) == 46, len(moved()))   # day-ops2: + NT_OFF_ONEDRIVE, RESTORE_NEW_PC; day-makeroom: + MAKE_ROOM; day-privaterepo: + GITHUB_TOKEN
 
 
 def part_b():

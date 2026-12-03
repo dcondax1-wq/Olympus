@@ -3,11 +3,12 @@
 // createElementNS. window.TRADING is the test hook. ?demo=1 = the example; ?src=live|paper|backtest and ?bot=LIT|ATLAS open on that filter; ?month=2026-10 on that month;
 // ?acct=z25k2 opens LIVE on one account. LIVE rows per account: trades.json (the PC's data branch, tools/trading_export.py) + the PC's 15-minute ntfy feed
 // (../pc_feed.js: board_trades + "at", read here once per refresh, used for trades only while it is fresh: C.feedRows).
-import * as C from './tradingcore.js?v=5';
+import * as C from './tradingcore.js?v=5e6';
 import * as T from '../olympus/truth.js';
-import * as DK from '../nq/nqdesk.js?v=19';
+import * as DK from '../nq/nqdesk.js?v=19e6m';
 import * as NB from '../nq/nqbars.js?v=b2';
-import * as PR from '../nq/payready.js?v=7';
+import * as PR from '../nq/payready.js?v=9';
+import * as LK from './leakcard.js?v=1';   // e5-leakcard: the leak ledger card (./leaks.json)
 import * as MG from './merged.js?v=1';     // round 3: Odeon reels + the Why study as cards   // nqdash3 round 2: payout readiness per funded account   // the PC's chart post (le-bars): an open trade's stop as it is now and the last price   // nqdash3: the accounts strip (the same cards as the NQ page)
 
 const O = window.OLYMPUS || null;
@@ -36,7 +37,7 @@ const nowS = () => Math.floor(Date.now() / 1000);
 let feedLib = null;
 function loadFeedLib() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n12'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
+  if (!feedLib) feedLib = new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n13'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
   return feedLib;
 }
 async function withFeed(home) {
@@ -86,7 +87,7 @@ function zeusRows() {                       // olympus/zeus_core.js (the ZEUS ca
   zeusP = new Promise((res) => {
     const go = () => { try { window.ZEUS_CORE.fetchAll().then((d) => res(window.ZEUS_CORE.summary(d).rows || []), () => res([])); } catch (_) { res([]); } };
     if (window.ZEUS_CORE) { go(); return; }
-    try { const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=14'; sc.async = true; sc.onload = () => (window.ZEUS_CORE ? go() : res([])); sc.onerror = () => res([]); document.head.appendChild(sc); } catch (_) { res([]); }
+    try { const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=15'; sc.async = true; sc.onload = () => (window.ZEUS_CORE ? go() : res([])); sc.onerror = () => res([]); document.head.appendChild(sc); } catch (_) { res([]); }
   });
   return zeusP;
 }
@@ -402,13 +403,19 @@ function watchMerged() {
     io.observe(card);
   }
 }
+// e5-leakcard 2026-12-02: the leak ledger (./leaks.json, nightly): drawn once, again on each refresh; a missing file says so plainly
+function renderLeaks() {
+  if (S.leakBusy) return; S.leakBusy = true;
+  getJSON('./leaks.json').then((j) => { try { LK.draw($('leaks'), LK.view(j), $('leakPill'), $('leakSrc')); } catch (_) { /* the rest of the page still draws */ } })
+    .finally(() => { S.leakBusy = false; });
+}
 function renderFiltered() { renderCal(); renderTrades(); renderEdge(); renderEquity(); renderDeep(); }
 function render() {
   model();
   $('demo').hidden = !S.demo;
   if (!S.srcPicked) { S.src = C.defaultSrc(S.rows); S.srcPicked = true; }
   if (S.acct !== 'all' && !S.srcPicked2) { S.srcPicked2 = true; if (C.liveAccounts(S.rows).some((a) => a.k === S.acct)) S.src = 'live'; }
-  renderBanner(); renderToday(); renderAccts(); renderPay(); watchMerged(); renderFilters(); renderFiltered(); renderStats(); renderRules(); renderTwins();
+  renderBanner(); renderToday(); renderAccts(); renderPay(); if (!S.leakAt || Date.now() - S.leakAt > 5 * 60000) { S.leakAt = Date.now(); renderLeaks(); } watchMerged(); renderFilters(); renderFiltered(); renderStats(); renderRules(); renderTwins();
   const n = C.counts(S.rows);
   say(`${S.live.head} ${n.live} live, ${n.paper} paper and ${n.backtest} backtest trades.${S.demo ? ' Example numbers, not real.' : ''}`);
   S.ready = true;

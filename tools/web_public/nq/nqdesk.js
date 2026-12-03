@@ -10,7 +10,7 @@
 // engine/brain_glance, live.reporter), ./news_week.json, ../trading/trades.json. A field that is not there says so; nothing is made up. BLITZ never shows.
 // Read only: it sends nothing. Node-tested (tests/test_nq_desk.py).
 
-import * as GM from './goals_model.js?v=1';   // night-nq-main: ONE goals model (to pass / to payout, the owner rule)
+import * as GM from './goals_model.js?v=1e6m';   // night-nq-main: ONE goals model (to pass / to payout, the owner rule)
 export const FRESH_S = 20 * 60;          // the PC posts every 15 minutes: older than 20 = stale (pc_feed.js FRESH_S)
 export const BEAT_STALE_S = 15 * 60;      // the bot beats every 5 minutes (tools/pc_report.py HB_STALE_S)
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -113,7 +113,7 @@ function dotOf(age) { if (age === null) return 'off'; const l = ageLevel(age, 'p
 // ------------------------------------------------------------------------------------------------ the PC's chart post (le-bars): the open trades
 // chart = { opens: post.open (rows {k, s, q, t, e, sl, tp, be}), last: the last bar's close, t: the post's data time } (the page decodes the bars
 // with nqbars.js and hands this in). The freshest word on an open trade: its stop as it is NOW (a moved stop), and the $ at the last bar.
-const CHART_ACCT = { z50k: 'zlarior', z25k2: 'fresh25', atlas25f: 'atlas', rapid25: 'rapid1', rapid: 'rapid1' };
+const CHART_ACCT = { z50k: 'zlarior', z25k2: 'fresh25', atlas25f: 'atlas', rapid25: 'rapid1', rapid: 'rapid1', rapid2: 'rapid2', rapid3: 'rapid3' };
 export function chartOpen(chart, pick, nowS) {
   if (!isObj(chart)) return null;
   const r = arr(chart.opens).find((x) => isObj(x) && pick(String(x.k || '')) && num(x.e) !== null && num(x.t) !== null);
@@ -139,11 +139,11 @@ function mffuOf(bal, room, mll, p) {
   return { balance: b, floor: room !== null ? Math.min(Math.round((b - room) * 100) / 100, 100) : -(mll || 1000) };
 }
 const PLAN = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
-const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K' };
+const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3' };
 const BOARD_OF = { zlarior: 'lit', atlas: 'atlas' };
 const srcOf = (v) => (v === 'nt' || v === 'bot' ? v : null);   // the PC post's src flag (12-02): anything else = not said
 
-const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid' };
+const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };
 /** the open $ of an account's position in the PC's glance (home.live.pc.glance bots[].pos.now_usd); null when none */
 function glancePosUsd(h, ids) {
   const live = isObj(h.live) ? h.live : {}, g = isObj(live.pc) && isObj(live.pc.glance) ? live.pc.glance : null;
@@ -182,7 +182,7 @@ export function accounts(home, biz, nowS, chart) {
     // the MFFU center's room_now): the chart post's open $, else the PC glance's position $; a gain adds nothing
     const RL = liveRoom(room, num(open && open.now) ?? glancePosUsd(h, ids), mll);
     const src = srcOf(acc && acc.src) || srcOf(card && card.src);   // day-cleandash: "nt" = these are NinjaTrader's own numbers (engine/nt_money), "bot" = the bot's book
-    out.push({ src,
+    out.push({ src, status: String(ev.status || (card && card.status) || ''),
       key: p.key, name: SHORT[p.key] || p.name || p.key, plan: p.plan || '', stage: funded ? 'Funded' : 'Eval',
       has, balance: mv ? mv.balance : bal, room: RL.room, roomClosed: room, roomNote: RL.note, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: RL.room !== null && mll ? Math.max(0, Math.min(1, RL.room / mll)) : null, today,
       goalLabel: funded ? 'To payout' : 'To pass', goal, goalText: goal === null ? (funded && card && card.payout_text ? 'see payout line' : '-') : goal <= 0 ? (funded ? 'Payout ready' : 'Target reached') : money(goal),
@@ -197,7 +197,7 @@ export function accounts(home, biz, nowS, chart) {
     if (used.has(a.id) || !a.live || a.source === 'cloud' || /blitz/i.test(String(a.id) + a.name) || !isObj(a.eval)) continue;
     if (Object.values(PLAN).some((ids) => ids.includes(a.id))) continue;
     const e = a.eval, connT = num(isObj(a.conn) && a.conn.t), age = Math.max(connT ? nowS - connT : 0, fa.report ?? 0, 0), ntRow = ntRowFor(h.nt, [a.id]);
-    out.push({ src: srcOf(a.src), key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
+    out.push({ src: srcOf(a.src), status: String(e.status || ''), key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
       balance: num(e.balance), room: num(e.room), mll: num(e.mll), roomFrac: num(e.room) !== null && num(e.mll) ? Math.max(0, Math.min(1, e.room / e.mll)) : null,
       today: num(e.today), goalLabel: 'To pass', goal: num(e.to_target), goalText: num(e.to_target) === null ? '-' : money(e.to_target), payoutText: '',
       dot: dotOf(age), ageText: updated(age), ntRow, nt: ntTruth(ntRow, { inTrade: null, today: num(e.today) }, rt) });
@@ -521,7 +521,7 @@ export function dayLine(home, nowS) {
 
 /** Ares's verdict for the BOTS, per account: HALT (market shut, floor reached, daily loss limit hit, eval target reached), WAIT (outside the entry
  * window, high-impact news within 30 minutes, data stale), GO (in its window with room). Only the posted numbers; the manual calculator stays in ../ares/. */
-const BOT_OF = { zlarior: 'LIT', fresh25: 'LIT', atlas: 'ATLAS', rapid1: 'LIT (and ATLAS)', rapid: 'LIT (and ATLAS)' };
+const BOT_OF = { zlarior: 'LIT', fresh25: 'LIT', atlas: 'ATLAS', rapid1: 'LIT (and ATLAS)', rapid: 'LIT (and ATLAS)', rapid2: 'LIT (and ATLAS)', rapid3: 'LIT (and ATLAS)' };
 const DLL = { 'MFFU Builder 50K': 1000, 'MFFU Builder 25K': 600, 'MFFU Builder 25K (funded)': 600, 'MFFU Rapid EOD 25K': 500 };
 export function gate(accts, home, news, nowS) {
   const ph = phase(nowS), hm = etParts(nowS).hm, soon = todayNews(news, nowS).find((n) => n.time && !n.past && minsBetween(hm, n.time) <= 30);

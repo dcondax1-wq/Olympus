@@ -86,8 +86,25 @@ def main():
     users = [m.group(1) for m in re.finditer(r"\ndef (\w+)\(", src)
              if "armed_accounts(" in src[m.end():src.find("\ndef ", m.end()) if src.find("\ndef ", m.end()) > 0 else len(src)]]
     ar = open(os.path.join(ROOT, "engine", "autoresume.py"), encoding="utf-8").read()
-    check("4. only keep-alive consent / missing / view read armed_accounts (arming, autoresume never)",
-          set(users) <= {"keepalive_consent", "keepalive_missing", "keepalive_view"} and "armed_accounts" not in ar, users)
+    # f2-pcreds: START's read-only auto-resume display (go.autoresume_rows / autoresume_line, day-zerotouch2) lists the armed accounts too;
+    # allowed only with the proof below that neither body can arm, resume or write anything
+    RO = {"autoresume_rows", "autoresume_line"}
+    check("4. only keep-alive consent / missing / view and START's read-only auto-resume rows read armed_accounts (arming, autoresume never)",
+          set(users) <= {"keepalive_consent", "keepalive_missing", "keepalive_view"} | RO and "armed_accounts" not in ar, users)
+    bad = {}
+    for name in sorted(RO):
+        m = re.search(r"\ndef " + name + r"\(", src)
+        e = src.find("\ndef ", m.end()) if m else -1
+        body = src[m.start():e if e > 0 else len(src)] if m else ""
+        hits = re.findall(r"autoresume\.(?:enable|enable_extra|disable|note|_write|resume_live)\(|\b(?:enable|enable_extra|disable|note|_write|resume_live)\(|\barm(?!ed_accounts\()\w*\(|LIVE_PHRASE", body)
+        if not body or hits:
+            bad[name] = hits or "missing"
+    PROOF = r"autoresume\.(?:enable|enable_extra|disable|note|_write|resume_live)\(|\b(?:enable|enable_extra|disable|note|_write|resume_live)\(|\barm(?!ed_accounts\()\w*\(|LIVE_PHRASE"
+    check("4. the proof's pattern catches a planted arm / enable / note / phrase and lets armed_accounts( through",
+          [bool(re.search(PROOF, t)) for t in ("x = armed_accounts(main_on)", "autoresume.enable(rec)", "arm_account(x)", "if p == LIVE_PHRASE:", "autoresume.note('x')")]
+          == [False, True, True, True, True])
+    check("4. proof: autoresume_rows / autoresume_line never call autoresume.enable / enable_extra / disable / note / _write / resume_live, arm*( or LIVE_PHRASE",
+          not bad, bad)
 
     from engine import clock7 as C7
     mf = {"a": [{"id": "rapid", "nm": "Rapid 25K", "sd": "2026-11-17"}, {"id": "rapid2", "nm": "Rapid 50K", "sd": "2026-11-17"}]}

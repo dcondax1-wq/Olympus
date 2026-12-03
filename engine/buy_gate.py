@@ -127,6 +127,31 @@ def evaluate(R: list, biz: dict, passes: list, start: str, today: str, rules=RUL
             "w5": {"biz": round(cum, 2), "peak": round(peak, 2), "under": round(peak - cum, 2), **st["W5"]}}
 
 
+def cap_block(rows=None) -> dict | None:
+    """WORKLIST #3 (2026-12-02): MFFU allows 5 sim funded accounts in all (25K / 50K only; research/lit/mffu_rules.json via
+    engine/account_cli.limits). {"funded", "evals", "all_pass", "cap", "room"}: room = how many more evals can be bought before
+    a pass could not be activated (every eval held counted as passing). Display only, never changes the verdict. None if
+    unreadable (never raises)."""
+    try:
+        from engine import account_cli as AC
+        s, L = AC.slots(rows), AC.limits()
+        f, e, cap = int(s["funded"]), int(s["evals"]), int(L["funded"])
+        return {"funded": f, "evals": e, "all_pass": f + e, "cap": cap, "room": cap - (f + e)}
+    except Exception:
+        return None
+
+
+def cap_line(c: dict | None) -> str:
+    """The funded-cap words (no $, no ids: fine for the public line too)."""
+    if not c:
+        return ""
+    head = f"MFFU funded cap: {c['funded']} funded + {c['evals']} evals = {c['all_pass']} of {c['cap']} if all pass"
+    if c["room"] <= 0:
+        return head + (": a new eval's pass could NOT be activated" if c["room"] == 0 else
+                       f": already {-c['room']} over, a pass would wait for a free slot")
+    return head + f": room for {c['room']} more"
+
+
 def line(g: dict, sh: dict | None = None) -> str:
     w3, w5 = g["w3"], g["w5"]
     head = "Buy gate: OK to buy new evals" if g["verdict"] == "OK" else "Buy gate: STOP buying new evals"
@@ -135,6 +160,10 @@ def line(g: dict, sh: dict | None = None) -> str:
         parts.append(f"LIT last {w3['n']} trades {w3['sum40']:+.1f}R" + (f" (STOP since {w3['since']})" if w3["stop"] else ""))
     if "W5" in g["rules"]:
         parts.append(f"business {SE.usd(w5['biz'])}, {SE.usd(w5['under'])} under its best" + (f" (STOP since {w5['since']})" if w5["stop"] else ""))
+    if g.get("cap"):
+        parts.append(cap_line(g["cap"]))
+        if g["verdict"] == "OK" and g["cap"].get("room", 1) <= 0:      # lead D4 nit: never a bare "OK to buy" at a full cap
+            head = "Buy gate: OK (LIT) but the funded cap is full"
     out = head + " · " + " · ".join(parts)
     if g["verdict"] == "STOP":
         out += " · starts again when the shadow eval passes"
@@ -164,6 +193,7 @@ def refresh(now=None, write=True, **paths) -> dict:
     g = evaluate(lit_r(paths.get("seed_path"), paths.get("report_path")),
                  biz_by_day(paths.get("ledger_path"), paths.get("buys_path"), start, paths.get("trackers")), sh.get("passes") or [],
                  start, today, rules)
+    g["cap"] = cap_block(paths.get("rows"))
     g.update(t=int(now if now is not None else time.time()), start=start, shown=bool(cfg.get("show")), line=line(g), pub=public_line(g),
              shadow=sh.get("line"))
     if write:
@@ -180,7 +210,11 @@ def tiny(g: dict | None = None) -> dict | None:
     cut = lambda s, n: str(s or "").encode("utf-8")[:n].decode("utf-8", "ignore")
     if g.get("verdict") not in ("OK", "STOP"):
         return None                                      # an unknown / damaged verdict shows nothing (never a stray "OK to buy")
-    return {"s": g["verdict"], "l": cut(g.get("pub"), 170), "sh": cut(g.get("shadow"), 170), "t": g.get("t")}   # pub: no owner $
+    out = {"s": g["verdict"], "l": cut(g.get("pub"), 170), "sh": cut(g.get("shadow"), 170), "t": g.get("t")}   # pub: no owner $
+    c = g.get("cap")
+    if isinstance(c, dict) and c.get("cap"):
+        out["fc"] = [int(c.get("all_pass") or 0), int(c["cap"])]     # WORKLIST #3: funded if every eval passes / MFFU's 5
+    return out
 
 
 def record_buy(plan: str, price: float, day: str | None = None, path: str | None = None) -> dict:

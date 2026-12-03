@@ -18,7 +18,7 @@ an area; the old long brief is its last section).
 - **Stops** 1 tick beyond the sweep extreme, size follows the stop; one target (VIX band, banked at 8R).
 - Prop prices: owner's real prices (Builder 50K $91.80, 25K $63 / $43), never list prices.
 - Olympus look (owner 2026-11-20, liked the Jarvis switcher sheet): "OLYMPUS NIGHT" = black #000, cards #16131e, violet outlines #3e255e/#4d2e76 + glow #9d59ee, bright gold ACCENTS #f1c14b, mint #77db89; never brown/olive/marble cards. 3D + effects on dashboards.
-- MFFU sim-funded accounts START AT $0: MFFU shows profit as the balance (ATLAS funded "$401", not $25,401); show them that way. Every account's rules: `docs/ACCOUNT_RULES.md` (source `research/lit/mffu_rules.json`). First payout goal = the max request ($1,000 on a 25K at $2,100), only 5 sim payouts.
+- MFFU sim-funded accounts START AT $0: MFFU shows profit as the balance (ATLAS funded "$401", not $25,401); show them that way. Every account's rules: `docs/ACCOUNT_RULES.md` (source `research/lit/mffu_rules.json`). First payout at MFFU's minimum ($250 at $1,350; owner 2026-11-23), then the max request ($1,000 on a 25K at $2,100), only 5 sim payouts.
 - Helpers never edit `sw.js`, `tools/build_web_dashboard.py`, `jarvis/apps.js`, the `olympus.js` APPS table; the lead wires.
 
 ## Saving usage (owner 2026-11-15)

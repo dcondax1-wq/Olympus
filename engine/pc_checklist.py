@@ -3,11 +3,12 @@
 Owner 2026-11-24: "after ONE last PC step everything runs with zero clicks or from my phone in under 30 seconds". The 15-minute
 PC report (tools/pc_report.py) adds ONE small public block "ck" to its ext post; the phone page tools/web_public/pc/ reads it:
 
-  pc   1 (the post itself is the sign of life; the page ages it)       srv  the bot server answers (1 / 0)
+  pc   1 (the post itself is the sign of life; the page ages it)       srv  the bot server answers (1 / 0; 1 also when its own fresh
+                                                                       heartbeat says running and only the port probe failed: then sp 0)
   nt   [running 1/0/None, connected 1/0/None, auto-connect 1/0/None]   acc  [[label, armed 1/0, auto-resume 1/0, keep-alive 1/0], ...]
   ka   [on, of] keep-alive switches of the armed real accounts         up   {"v": HEAD sha7, "p": pending sha7 | None, "b": blocked by [..]}
   tr   [tick days, study days, recorder on 1/0] | None                bz   BLITZ "on" / "paper" / "off"
-  clk  [ok 1/0/None, drift s]                                          pl   [[pillar, state, words], ...] LIT / ATLAS / BLITZ / OF
+  clk  [ok 1/0/None, drift s]                                          pl   [[pillar, state, words], ...] LIT / ATLAS / LAB / OF
   need the ONE thing the owner must do AT THE PC (None = nothing) as {"k": key, "t": plain words}
   og   POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny: on, a, n, need, pf, usd, dd, gap, st, y, last, run, td)
 
@@ -25,7 +26,15 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PILLARS = ("LIT", "ATLAS", "BLITZ", "OF")
+# e4-publabel 2026-12-02 (privacy rule for hidden lanes): ck rides a PUBLIC topic, so the hidden paper lane's pillar is "LAB", never its
+# name. Readers use is_lane() (the new label + "BLITZ" in older posts still on the topic). tests.test_public_lane_label.
+LANE_LABEL = "LAB"
+PILLARS = ("LIT", "ATLAS", LANE_LABEL, "OF")
+
+
+def is_lane(p) -> bool:
+    """A ck.pl row of the hidden paper lane (the neutral label, or its old name in older posts)."""
+    return isinstance(p, (list, tuple)) and bool(p) and p[0] in (LANE_LABEL, "BLITZ")
 _AUTOCONNECT = re.compile(r"(?i)<(?:ConnectOnStartup|IsConnectOnStartup|AutoConnect|ConnectAtStartup)>\s*(true|false)\s*<")
 
 
@@ -88,6 +97,11 @@ def local(root: str = ROOT, now=None, git=None) -> dict:
         out["ka"] = [sum(1 for r in out["acc"] if r[3]), len(out["acc"])]
     except Exception:  # noqa: BLE001
         pass
+    try:                                    # D2 2026-12-03: the hedging guard blocked a keep-alive 2+ sessions in a row
+        from . import keepalive as _ka
+        out["kah"] = [str(x)[:20] for x in _ka.hedge_stuck(now=now)][:3] or None
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from . import autoresume
         out["nt_conn"] = autoresume.nt_connected({"adapter": "ninjatrader"})
@@ -125,15 +139,15 @@ def pillars(glance, blitz, tr, running, bp=None, bl=None, og=None) -> list:
     pl = bp if isinstance(bp, dict) and bp.get("paper") and not bp.get("error") else None    # day-blitzready: the PAPER lane's own report
     sl = bl if isinstance(bl, dict) and bl.get("on") and bl.get("account") != "not Sim" else None   # day-blitz-sim: the Sim practice lane
     if sl:
-        out.append(["BLITZ", "paper", f"practice on {sl.get('account')}: {sl.get('n', 0)} trades today, {sl.get('f') or 0} of "
+        out.append([LANE_LABEL, "paper", f"practice on {sl.get('account')}: {sl.get('n', 0)} trades today, {sl.get('f') or 0} of "
                                       f"{sl.get('need') or 40} to graduate" + (" (GRADUATED: Decide card)" if sl.get("g") == "graduated" else
                                                                                 " (shelved)" if sl.get("g") == "shelved" else "")])
     elif pl and bp.get("fresh"):
-        out.append(["BLITZ", "paper", f"paper lane: {bp.get('today_n', 0)} trades today"])
+        out.append([LANE_LABEL, "paper", f"paper lane: {bp.get('today_n', 0)} trades today"])
     elif bz and not bz.get("off"):
-        out.append(["BLITZ", "paper" if "PAPER" in str(bz.get("badge") or "").upper() else "run", f"on ({str(bz.get('badge') or 'running').lower()})"])
+        out.append([LANE_LABEL, "paper" if "PAPER" in str(bz.get("badge") or "").upper() else "run", f"on ({str(bz.get('badge') or 'running').lower()})"])
     else:
-        out.append(["BLITZ", "off", "off (hidden, paper only)"])
+        out.append([LANE_LABEL, "off", "off (hidden, paper only)"])
     t = tr if isinstance(tr, dict) else {}
     if t.get("on"):
         out.append(["OF", "run", f"recording ticks: {t.get('d', 0)} of {t.get('of', 60)} study days"])
@@ -173,6 +187,10 @@ def need(b: dict) -> dict | None:
     clk = b.get("clk")
     if clk and clk[0] == 0:
         return {"k": "clock", "t": "PC clock is off: right-click FIX_CLOCK.bat > Run as administrator (once)"}
+    kah = b.get("kah") or []
+    if kah:
+        return {"k": "ka_hedge", "t": "Keep-alive blocked 2+ days by the hedging guard on " + ", ".join(kah[:3]) + ": no hand trade? "
+                                     "restart NinjaTrader (it rewrites its position files), or place 1 MNQ by hand"}
     if any(r[3] == 0 for r in acc):
         return {"k": "keepalive", "t": "Keep-alive is off for " + ", ".join(r[0] for r in acc if r[3] == 0) + ": KEEPALIVE_ON.bat on the PC"}
     if nt[2] == 0:
@@ -182,6 +200,9 @@ def need(b: dict) -> dict | None:
         # only when nothing more urgent is open. None (not readable) says nothing.
         return {"k": "nt_auto", "t": "NinjaTrader 'Connect on startup' is OFF: Connections > Configure > your MFFU connection > tick "
                                      "'Connect on startup' > OK (once), so a restart reconnects by itself"}
+    if b.get("sp") == 0:
+        # f1-srvflag 2026-12-02: the port probe failed but the bot's own fresh heartbeat says it runs: nothing to do at the PC
+        return {"k": "probe", "t": "PC report can't reach the bot's local page; the bot itself is running (nothing to do unless it stops reporting)"}
     return None
 
 
@@ -209,7 +230,7 @@ def bzg(bl) -> dict | None:
 
 
 def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_running=None, server=None, running=None, bp=None, bl=None,
-          og=None) -> dict:
+          og=None, hb_up=None) -> dict:
     """The public "ck" block from this PC's local view + what the report already holds. Pure. <= ~600 bytes."""
     loc = loc or {}
     up = dict(loc.get("up") or {})
@@ -219,13 +240,14 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
     if isinstance(shd.get("pk"), dict):
         up["k"] = shd["pk"]                           # the last auto-park (engine/self_heal.park_tiny)
     t = tr if isinstance(tr, dict) else {}
-    b = {"pc": 1, "srv": _i(server), "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
+    probe_failed_hb_ok = server is not None and not server and bool(hb_up)   # f1-srvflag: the heartbeat's truth wins over the probe
+    b = {"pc": 1, "srv": 1 if probe_failed_hb_ok else _i(server), "sp": 0 if probe_failed_hb_ok else None, "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
          "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
-         "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
+         "clk": loc.get("clk"), "kah": loc.get("kah"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
          "og": og if isinstance(og, dict) else None,   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)
          "bzg": bzg(bl)}   # wave-blitz: BLITZ's graduation numbers ride ck (never cut) once graduated: "bzl" is cut from trimmed posts
-    bz = next((p for p in b["pl"] if p[0] == "BLITZ"), None)
+    bz = next((p for p in b["pl"] if is_lane(p)), None)
     b["bz"] = bz[1] if bz else "off"
     b["need"] = need(b)
     return {k: v for k, v in b.items() if v is not None}
@@ -233,7 +255,7 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
 
 def pillar_lines(ck: dict | None) -> list:
     """One plain line per pillar (the PC post / the phone): 'LIT: running, armed'."""
-    names = {"LIT": "LIT", "ATLAS": "ATLAS", "BLITZ": "BLITZ", "OF": "Order Flow"}
+    names = {"LIT": "LIT", "ATLAS": "ATLAS", LANE_LABEL: "Lab", "BLITZ": "Lab", "OF": "Order Flow"}
     return [f"{names.get(p[0], p[0])}: {p[2]}" for p in (ck or {}).get("pl") or []]
 
 

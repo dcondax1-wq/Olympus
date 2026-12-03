@@ -56,6 +56,29 @@ def sizing_checks():
     s3 = sz.eval_state({"2026-10-19": 3050.0, "2026-10-20": -2.0}, 0.0, session=3, today="2026-10-21")
     r = q_of(L, s3)
     check("pass day +2 (2 traded days): no trade", r["qty"] == 0 and "target already reached" in " ".join(r["reasons"]), r)
+    # WORKLIST #18 (2026-12-02): the pass is locked at the EARLIER pass. The 1-micro minimum-days trade loses -> profit +
+    # cum < target again; MFFU already passed the eval at that EOD, so the bot must never re-open "one winner passes" sizing
+    s2l = {**sz.eval_state({"2026-10-19": 3050.0}, -60.0, session=2, today="2026-10-20"), "n_today": 1}
+    r = q_of(L, s2l)
+    check("#18 min-days trade lost today (+$2,990): still locked, no 2nd trade", r["qty"] == 0, r)
+    s3l = sz.eval_state({"2026-10-19": 3050.0, "2026-10-20": -60.0}, 0.0, session=3, today="2026-10-21")
+    r = q_of(L, s3l)
+    check("#18 next session after the lost min-days trade (+$2,990, 2 days): no trade (passed earlier)", r["qty"] == 0, r)
+    s3m = sz.eval_state({"2026-10-19": 3050.0, "2026-10-20": -60.0}, 0.0, session=3, today="2026-10-21")
+    r = q_of({**L, "two_week": {**(L.get("two_week") or {}), "min_days": 3}}, s3m)
+    check("#18 min_days 3: the lost min-days trade is followed by another 1 micro only", r["qty"] == 1, r)
+    for m in ("safe_eval", "auto"):
+        r = q_of({**L, "mode": m, "two_week_until": 0}, s3l)
+        check(f"#18 mode {m}: passed earlier, +$2,990 now: no eval-size trade", r["qty"] <= 1, r)
+    # lead red team (D4, 2026-12-02): mode auto, passed earlier, +$2,990 now -> must not jump to FUNDED sizing on the eval
+    for fst in (None, {"room": 2000.0, "cum": 0.0}):
+        r = q_of({**L, "mode": "auto", "two_week_until": 0}, {**s3l, **({"funded": fst} if fst else {})})
+        check(f"#18 auto, passed earlier, +$2,990, funded state {'given' if fst else 'unknown'}: 0, lock passed (no funded size)",
+              r["qty"] == 0 and r.get("lock") == "passed", r)
+    so2 = sz.eval_state({"2026-10-19": 2900.0, "2026-10-20": -900.0}, 0.0, session=3, today="2026-10-21")
+    check("#18 never passed (peak EOD +$2,900, now +$2,000): trades normally", q_of(L, so2)["qty"] > 1, so2)
+    ck = sz.eval_clock({"2026-10-19": 3050.0, "2026-10-20": -60.0}, "2026-10-19", "2026-10-21")
+    check("#18 eval_clock: passed earlier stays 'passed' after the lost min-days trade", ck["status"] == "passed", ck)
     # the same day the target is hit: no 2nd trade (1 a day anyway; the target today -> 0)
     s1 = sz.eval_state({}, 3100.0, session=1, today="2026-10-19")
     check("target reached today: no new trade", q_of(L, s1)["qty"] == 0)

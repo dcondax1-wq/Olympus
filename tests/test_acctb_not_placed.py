@@ -6,7 +6,8 @@ day, its paper P&L booked on B's eval, the phone showed a trade that never exist
 
   1. refused entry (stub adapter): B is flat at once, the entry does not count toward the 2 a day, one "order NOT placed"
      push with the reason (paths removed), no entry push, the heartbeat row carries ok False + the reason.
-  2. NinjaTrader did not pick the file up (the real adapter on the offline fake NinjaTrader, withdrawn): flat, pushed.
+  2. NinjaTrader did not pick the file up (the real adapter on the offline fake NinjaTrader, withdrawn): kept while it may
+     still run (pending_timeout), then flat, pushed.
   3. a leg still working ("fill not reported yet"): B KEEPS the position (it may exist), one "NOT confirmed" push; once the
      adapter retires that leg unfilled, the next poll drops it; a leg that filled is never dropped.
   4. NinjaTrader shows a position on B's contract: never dropped.
@@ -173,8 +174,15 @@ def part2(tmp):
     r = B.entry_result(TB) or {}
     check("2. NinjaTrader did not pick the order up: withdrawn, NOT OK", r.get("ok") is False
           and "withdrawn and NOT executed" in str(r.get("error")), r)
-    check("2. ... B flat, one 'order NOT placed' push", B.open_t is None and len([t for t in texts(bot) if "NOT placed" in t]) == 1,
-          (B.open_t, texts(bot)))
+    # find-bot 2026-12-02: a withdrawn file may still run for pending_timeout (NinjaTrader read it at the last moment): B
+    # keeps it meanwhile (no 2nd entry on top), and drops it on the first poll after that window with nothing reported
+    check("2. ... kept while the withdrawn entry may still run (no 'NOT placed' yet)", B.open_t == TB
+          and not [t for t in texts(bot) if "NOT placed" in t], (B.open_t, texts(bot)))
+    now[0] += ad.pending_timeout + 5
+    ad.tick()
+    B.reconcile_unplaced(int(now[0]))
+    check("2. ... window over, nothing reported: B flat, one 'order NOT placed' push", B.open_t is None
+          and len([t for t in texts(bot) if "NOT placed" in t]) == 1, (B.open_t, texts(bot)))
 
 
 def part3(tmp):

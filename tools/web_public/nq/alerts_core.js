@@ -23,7 +23,7 @@
     bot_started: 'updates', claude_note: 'updates', plan_changed: 'updates', owner_note: 'updates',
   };
   const NAMES = { mffu50k_eval: 'Zlarior 50K', lit: 'Zlarior 50K', zlarior: 'Zlarior 50K', b25k_2: 'Zlarior 25K #2', fresh25: 'Zlarior 25K #2',
-    atlas: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', blitz: 'BLITZ (paper)' };
+    atlas: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', acctr: 'Rapid EOD 25K', acctr2: 'Rapid EOD 25K #2', acctr3: 'Rapid EOD 25K #3', blitz: 'BLITZ (paper)' };
   function nameOf(id) {
     const s = String(id == null ? '' : id).trim();
     if (!s) return 'The PC';

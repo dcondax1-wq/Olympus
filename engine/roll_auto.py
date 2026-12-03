@@ -19,6 +19,9 @@ and automatic, then lets the roll happen by itself:
   4. FALLBACK: live mode with the add-on's status older than STALE_S while NinjaTrader runs -> "shadow" again (the chart, still
      open, writes again by itself) + one alert. Before the roll, with nothing verified by the eve: the old path (tools/bat/ROLL.bat, the
      existing reminders) stays exactly as it was.
+  4b. EVE SAFETY NET (WORKLIST #12, 2026-12-03): on the roll eve from EVE_HOUR (18:00 ET), LE_Feed NOT verified + live (shadow, never
+     installed, fell back) and the chart not already on the new contract -> ONE push "Tonight: TRADE HOME -> R (roll) after 5 PM"
+     (key rollauto:eve:<roll day>, no alert-bus topic: a morning roll reminder can never hold it in the silent digest).
   5. DONE: on the roll day after 00:05 ET, once le_feed\\<ROOT>_instrument.txt names the new contract: ONE Telegram line
      "Roll done: orders, bars and the order-flow recorder on MNQ 03-27".
 
@@ -44,6 +47,8 @@ MIN_BARS = 300
 MAX_DIFF_F = 0.005
 STALE_S = 10 * 60
 ROOTS = ("MNQ", "NQ")
+EVE_HOUR = 18                   # the eve push: LE_Feed not verified by 18:00 ET the evening before the roll
+EVE_TITLE = "Tonight: TRADE HOME -> R (roll) after 5 PM"
 
 
 def _et(t) -> dt.datetime:
@@ -202,8 +207,10 @@ def default_notify(title: str, body: str, key: str) -> None:
     try:
         from . import alert_bus
         if alert_bus.active():
-            alert_bus.send({"kind": "remote", "key": key, "title": title, "body": body})
-            return
+            r = alert_bus.send({"kind": "remote", "key": key, "title": title, "body": body})
+            if r in ("queued", "sent", "dup"):
+                return
+            # e3-rolleve 2026-12-03: 'bad' / 'off' / 'failed' used to end here (nothing reached the phone): the zero-setup path next
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -211,6 +218,48 @@ def default_notify(title: str, body: str, key: str) -> None:
         notify(title, body, key=key)
     except Exception:  # noqa: BLE001
         pass
+
+
+def _chart_on(nt: str, month: str) -> bool:
+    """A LE_BarFeed chart (le_feed\\<ROOT>_instrument.txt) already names this contract month (e.g. '03-27')."""
+    for r in ROOTS:
+        if month and month in (_read(os.path.join(nt, "le_feed", f"{r}_instrument.txt")) or ""):
+            return True
+    return False
+
+
+def eve_check(nt: str, now, st: dict, notify, apply: bool) -> list:
+    """4b. The roll eve from EVE_HOUR ET: the roll is not hands-free (LE_Feed not verified and feeding) and the chart is still on
+    the old contract -> ONE push to do it by hand tonight (TRADE HOME -> R = tools/bat/ROLL.bat). Never raises (tick catches)."""
+    from .ninjatrader import nt_instrument
+    e = _et(now)
+    rd = roll_day(e.date())
+    if rd != e.date() + dt.timedelta(days=1) or e.hour < EVE_HOUR or st.get("eve") == rd.isoformat():
+        return []
+    mode = read_mode(nt)
+    if mode != "shadow" and live_fresh(nt, now):
+        return []                                       # LE_Feed feeds the bot: it follows feed_instruments.txt by itself
+    new = nt_instrument("MNQ", rd)
+    if _chart_on(nt, new.split(" ")[-1]):
+        return []                                       # the owner switched the chart already tonight
+    run = int(st.get("run") or 0)
+    why = (f"matched your chart on only {run} of {MATCH_DAYS} days" if mode == "shadow" else
+           "is not feeding the bot" if mode == "live" else "is not set up")
+    if apply:
+        st["eve"] = rd.isoformat()
+        notify(EVE_TITLE,
+               f"The no-chart feed (LE_Feed) {why}: not verified, so the {rd:%a %b %d} roll is NOT automatic. Tonight after 5 PM ET: "
+               f"double-click TRADE_HOME on the PC and press R (Contract roll). It waits until every bot is flat and shows the one "
+               f"NinjaTrader click (chart > Instrument > {new}), then checks it. Skipped = no new entries on any account until the "
+               f"chart is on {new}.", f"rollauto:eve:{rd.isoformat()}")
+    return [{"status": "fixed" if apply else "would", "text": f"roll eve: LE_Feed not verified: pushed 'TRADE HOME -> R tonight'"}]
+
+
+def _eve_safe(nt, now, st, notify, apply) -> list:
+    try:
+        return eve_check(nt, now, st, notify, apply)
+    except Exception as e:  # noqa: BLE001
+        return [{"status": "info", "text": f"roll eve check skipped ({e.__class__.__name__})"}]
 
 
 def tick(root: str, nt: str | None, now=None, flat=None, notify=None, env=None, apply: bool = True) -> list:
@@ -266,6 +315,7 @@ def _tick(root, nt, now, flat, notify, apply) -> list:
                 notify("Bars: back on your chart", "The LE_Feed add-on stopped writing, so your NinjaTrader chart feeds the bot again "
                        "(nothing to do; the roll then needs tools/bat/ROLL.bat as before).", f"roll:fallback:{int(now) // 3600}")
             out.append({"status": "fixed", "text": "LE_Feed silent in live mode: back to the chart (shadow)"})
+            out += _eve_safe(nt, now, st, notify, apply)
             _save(root, st) if apply else None
             return out
 
@@ -314,6 +364,7 @@ def _tick(root, nt, now, flat, notify, apply) -> list:
                 out.append({"status": "fixed", "text": f"switched the bars to LE_Feed (verified {best[1]} days)"})
             else:
                 out.append({"status": "would", "text": "would switch the bars to LE_Feed"})
+    out += _eve_safe(nt, now, st, notify, apply)
     if apply:
         _save(root, st)
     return out

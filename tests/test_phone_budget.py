@@ -94,10 +94,10 @@ def test_static():
     tags = []
     for p, (src, ev) in LAZY.items():
         html = read(os.path.join(WEB, p, "index.html"))
-        m = re.search(r'<script src="\.\./olympus/lazy3d\.js[^"]*" data-src="' + re.escape(src) + r'[^"]*" data-skip="lite" data-event="' + re.escape(ev) + r'" defer></script>', html)
+        m = re.search(r'<script src="\.\./olympus/lazy3d\.js[^"]*" data-src="' + re.escape(src) + r'[^"]*"(?: data-near="[^"]*")? data-skip="lite" data-event="' + re.escape(ev) + r'" defer></script>', html)
         if not m or ('<script type="module" src="' + src) in html:
             tags.append(p)
-    check("a. each lazy page loads its 3D module through lazy3d.js (data-src, data-skip=lite, data-event = the module's own ready event), never a module tag", not tags, tags)
+    check("a. each lazy page loads its 3D module through lazy3d.js (data-src, optional data-near, data-skip=lite, data-event = the module's own ready event), never a module tag", not tags, tags)
     for p, (src, ev) in LAZY.items():
         mod = read(os.path.join(WEB, p, src))
         if ("'" + ev + "'") not in mod:
@@ -267,7 +267,7 @@ def test_perf_static():
     # AGORA's sky: html has no background of its own, so body's fixed sky is propagated to the root (one still layer, no repaint per scroll frame);
     # body keeps it in its computed style (the apps' tests read body's background colour)
     check("f. cheap paths: Jarvis' 2D stars stop behind the 3D sky; AGORA's sky is the root's background (html none, body's sky propagated: no full repaint per scroll frame); Settings' cards drop the live blur",
-          "const behind3d = () => root.dataset.bg3d === 'on'" in jv and 'html[data-theme="agora"] { background: none; }' in ag
+          re.search(r"const behind3d = \(\) => (?:\{ if \()?root\.dataset\.bg3d === 'on'", jv) and 'html[data-theme="agora"] { background: none; }' in ag
           and 'html[data-theme="agora"] body { background: transparent; }' not in ag and "ag-night) 62%) fixed, var(--ag-night);" in ag
           and "backdrop-filter: blur(var(--oly-blur, 14px)) saturate(1.3)" not in st)
 
@@ -336,18 +336,56 @@ def test_auto_lite(br, origin):
           rows["memory"][5] == 0 and rows["savedata"][5] == 0 and rows["memory"][6] is True, rows)
 
 
+SCROLL_UNTIL_3D = "() => { document.getElementById('sceneCard').scrollIntoView({ block: 'center', behavior: 'instant' }); return !!window.NQ3D; }"   # the page grows above the card while it loads: keep the card centred until its 3D module is in
+SCROLL_SCENE = "document.getElementById('sceneCard').scrollIntoView({ block: 'center', behavior: 'instant' })"
+
+
 def test_lazy_hd(br, origin):
     ctx, p = new_page(br, origin, [], "high")
     p.goto(origin + "/nq/?welcome=0&intro=0&gpu=1")
-    p.wait_for_function("window.NQ && window.NQ.ready() && window.OLYMPUS_LAZY3D && OLYMPUS_LAZY3D.list().some((x) => x.ok)", timeout=45000)
-    p.wait_for_function("!!window.NQ3D", timeout=20000)
+    # f2-budget 2026-12-03: the 3D waits until its card is within one screen (lazy3d data-near="#sceneCard", below the chart and the cards
+    # above it), so the test scrolls there like a person would; until then no 3D module loads at all
+    p.wait_for_function("window.NQ && window.NQ.ready() && !!document.getElementById('sceneCard')", timeout=45000)
+    p.evaluate(SCROLL_SCENE)
+    p.wait_for_function("window.OLYMPUS_LAZY3D && OLYMPUS_LAZY3D.list().some((x) => x.ok)", timeout=45000)
+    p.wait_for_function(SCROLL_UNTIL_3D, timeout=30000, polling=500)
+    # f2-budget: the page grows above the card while it loads, and the NQ page has ONE 3D slot (nq.js GL: the card most on screen holds it):
+    # scroll to the columns again now that they can mount, like a person who lands on them
+    p.evaluate(SCROLL_SCENE)
     fcp = p.evaluate("(performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint') || {}).startTime || 0")
     three = requested(p, "three.module.min.js")
-    ok3d = p.wait_for_function("window.NQ.S.scene === 'webgl' || window.NQ.S.scene === '2d'", timeout=20000) and p.evaluate("window.NQ.S.scene")
+    try:
+        p.wait_for_function("window.NQ.S.scene === 'webgl'", timeout=20000)
+    except Exception:  # noqa: BLE001
+        pass                                                    # the check below says what it was
+    ok3d = p.evaluate("window.NQ.S.scene")
     check("b. HD: three.js is requested once, after the first paint (lazy3d), and the 3D columns mount",
           len(three) == 1 and fcp > 0 and three[0][1] >= fcp and ok3d == "webgl", [fcp, three, ok3d])
     gl = p.evaluate("OLYMPUS.gl()")
     check("b. HD: one live WebGL context on the page, at most 2 made (nqscene's own probe + its renderer; lazy3d makes none)", gl["live"] == 1 and gl["made"] <= 2, gl)
+    # f2-budget 2026-12-03: ONE 3D slot on the NQ page (nq/nq.js GL): the landscape takes it when its card is the one on screen, the columns
+    # go back to their 2D picture (context + canvas gone), and never 2 live contexts at once
+    p.evaluate("document.getElementById('landCard').scrollIntoView({ block: 'center', behavior: 'instant' })")
+    try:
+        p.wait_for_function("window.NQ.gl().owner === 'land' && window.NQ.S.scene === '2d'", timeout=15000)
+    except Exception:  # noqa: BLE001
+        pass
+    g2 = p.evaluate("[OLYMPUS.gl(), window.NQ.gl().owner, window.NQ.S.scene, getComputedStyle(document.getElementById('fallback')).visibility]")
+    check("b. HD: one 3D slot: on the landscape card the landscape holds it, the columns show their 2D picture, still at most 1 live context",
+          g2[0]["live"] <= 1 and g2[1] == "land" and g2[2] == "2d" and g2[3] == "visible", g2)
+    # D8 red team (2026-12-03): every swap must RELEASE its context (Chrome: "Too many active WebGL contexts" at ~16): 21 swaps between the
+    # columns and the landscape, then at most 2 contexts not lost (made - lost: a removed canvas whose context was never lost still counts)
+    for i in range(21):
+        k = "sceneCard" if i % 2 == 0 else "landCard"
+        p.evaluate(f"document.getElementById('{k}').scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+        try:
+            p.wait_for_function(f"window.NQ.gl().owner === '{'scene' if i % 2 == 0 else 'land'}'", timeout=8000)
+        except Exception:  # noqa: BLE001
+            pass
+        p.wait_for_timeout(250)
+    p.wait_for_timeout(800)
+    g3 = p.evaluate("OLYMPUS.gl()")
+    check("b. HD: 21 slot swaps release every context: at most 2 active WebGL contexts after (made - lost)", g3["made"] - g3["lost"] <= 2 and g3["made"] >= 10, g3)
     check("b. HD: no console error, no page error (a missing optional data file in the source tree is the browser's own network line)",
           not [e for e in p.__errs if "Failed to load resource" not in e], p.__errs)
     ctx.close()
@@ -356,7 +394,7 @@ def test_lazy_hd(br, origin):
 # the canvas is scrolled into the middle of the screen first (night-bugsweep 2026-11-19: NQ's 3D columns now start below the first screen,
 # y 884 of 844, and the screenshot read past its edge: IndexError 'image index out of range'), then measured on the next frame
 CENTER_DARK = """(sel) => new Promise((res) => {
-  const c = document.querySelector(sel); c.scrollIntoView({ block: 'center', inline: 'center' });
+  const c = document.querySelector(sel); c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   /* f2-budget: never the page's smooth scroll (measured mid-way) */
   requestAnimationFrame(() => requestAnimationFrame(() => { const r = c.getBoundingClientRect(); res([r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]); }));
 })"""
 
@@ -412,6 +450,10 @@ def test_context_loss(br, origin, shots=None):
     # a bare three.js page (NQ's columns): the kit's guard alone
     ctx, p = new_page(br, origin, [], "high")
     p.goto(origin + "/nq/?welcome=0&intro=0&gpu=1")
+    p.wait_for_function("window.NQ && window.NQ.ready() && !!document.getElementById('sceneCard')", timeout=45000)
+    p.evaluate(SCROLL_SCENE)                                    # f2-budget: the 3D loads when its card comes near (lazy3d data-near)
+    p.wait_for_function(SCROLL_UNTIL_3D, timeout=45000, polling=500)
+    p.evaluate(SCROLL_SCENE)                                    # again: the page grew above it meanwhile, and the card most on screen holds the 3D slot
     p.wait_for_function("window.NQ && window.NQ.S.scene === 'webgl' && window.NQ3D.frames() > 5", timeout=60000)
     sel = "#scene3d canvas"
     p.evaluate("(s) => { window.__lx = document.querySelector(s).getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lx.loseContext(); }", sel)

@@ -75,6 +75,14 @@ def main():
     check("4. BLITZ on the Rapid #2 still closing a LONG: a combo SHORT is blocked", "closing" in str(lo(-1)), lo(-1))
     cb.acct_rb2, cb.acct_c = None, blz(open_dir=1)
     check("4. BLITZ (account C) holds LONG: a combo SHORT is blocked", "account C" in str(lo(-1)), lo(-1))
+    # find-bot 2026-12-02: ATLAS's 25K sent the model exit of its LONG (open_t None, no 'closing' record) but NinjaTrader has
+    # not confirmed it (its leg 'closing'): a combo SHORT waits
+    cb.acct_c = None
+    cb.acct_b = types.SimpleNamespace(open_t=None, prov={}, closing_open=lambda: [],
+                                      adapter=types.SimpleNamespace(legs=[{"status": "closing", "dir": 1, "side": "BUY"}]))
+    check("4. ATLAS 25K's LONG close not confirmed: a combo SHORT is blocked, a LONG is not",
+          "not confirmed" in str(lo(-1)) and lo(1) is None, (lo(-1), lo(1)))
+    cb.acct_b = None
 
     # 5. autoupdate.extra_flat_reason
     ub = types.SimpleNamespace(acct_b=None, acct_c=None, acct_r=None, acct_r2=None, acct_rb=None, acct_rb2=None, acct_x={},

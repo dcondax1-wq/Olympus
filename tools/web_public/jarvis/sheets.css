@@ -1,0 +1,113 @@
+/* JARVIS SHEETS + TOASTS (f2-budget 2026-12-03): the rules of what opens on a tap or an event only (the sheets: add a dashboard, settings, look, voice, the
+   command palette; their pill toggles, theme tiles, palette list). Moved out of jarvis.css so they never block the first paint:
+   index.html loads this file right after jarvis.css, not render-blocking (every sheet starts [hidden]). .note / .err / .seg3 stay in
+   jarvis.css (used outside the sheets too). */
+/* ---------------------------------------------------------------- sheets (add a dashboard, settings, look, voice, command palette) */
+.sheet { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; background: rgba(var(--oly-th-n3-rgb, 21,20,17),.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet-in { position: relative; width: 100%; max-width: 720px; margin: 0 auto; display: grid; gap: 12px; max-height: calc(100% - 30px - env(safe-area-inset-top, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, rgba(var(--pr), .97), rgba(var(--oly-th-n3-rgb, 21,20,17),.98)); border-top: 1px solid rgba(var(--cr), .5); box-shadow: 0 -10px 40px rgba(var(--cr), .18); border-radius: 22px 22px 0 0; }
+.sheet-in::before { content: ""; position: absolute; left: 0; top: 0; width: 60px; height: 2px; background: var(--c); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.sheet-in h2 { position: sticky; top: -18px; z-index: 2; margin: -18px 0 0; padding: 18px 0 10px; background: rgb(var(--pr)); box-shadow: 0 10px 12px -8px rgb(var(--pr)); font: 700 13px var(--fh); letter-spacing: .02em; color: var(--c); text-transform: none; text-shadow: none; }
+.sheet-in h3 { margin: 8px 0 0; font: 600 12px var(--fh); letter-spacing: .02em; color: var(--c3); text-transform: none; display: flex; align-items: center; gap: 10px; }
+.sheet-in h3::after { content: ""; flex: 1; height: 1px; background: rgba(var(--cr), .28); }
+.sheet-in label { display: grid; gap: 6px; color: var(--mut); font: 600 13px var(--fb); letter-spacing: .04em; }
+.sheet-in input[type="text"], .sheet-in input[type="url"], .sheet-in input[type="password"], .sheet-in input[type="search"], .sheet-in select {
+  height: 46px; width: 100%; min-width: 0; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(var(--cr), .3); background: rgba(var(--oly-th-n3-rgb, 21,20,17),.45); outline: none; font: 500 17px var(--fb); color: var(--txt); }
+.sheet-in input[type="range"] { width: 100%; accent-color: var(--c); }
+.sheet-in .row-t { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid rgba(var(--cr), .18); background: rgba(var(--pr), .6); color: var(--txt); font: 600 15.5px var(--fb); }
+.row-t small { display: block; color: var(--mut); font: 500 13px var(--fb); }
+/* HUD pill toggles (not the phone's grey checkbox): a knob that slides, the accent and a glow when on */
+.row-t input[type="checkbox"] { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; border-radius: 13px;
+  border: 1px solid rgba(var(--cr), .45); background: rgba(var(--oly-th-n3-rgb, 21,20,17),.45); cursor: pointer; transition: background .2s, box-shadow .2s, border-color .2s; }
+.row-t input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--oly-th-n28, #bab5ab); transition: transform .2s, background .2s; }
+.row-t input[type="checkbox"]:checked { background: rgba(var(--cr), .55); border-color: var(--c); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.row-t input[type="checkbox"]:checked::before { transform: translateX(20px); background: var(--oly-th-n37, #efeeeb); }
+.row-t input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
+.sheet-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.sheet-in .fld { display: grid; gap: 6px; color: var(--mut); font: 600 13px var(--fb); letter-spacing: .04em; }
+#coreSeg { grid-template-columns: repeat(2, minmax(0, 1fr)); }        /* two designs, full names */
+.mine { display: grid; gap: 6px; }
+.mine div { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid rgba(var(--cr), .18); background: rgba(var(--pr), .6); font-size: 15px; min-width: 0; }
+.mine div span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
+.mine div button { position: relative; background: none; border: 0; color: var(--bad); font: 600 12px var(--fh); letter-spacing: .02em; padding: 10px 4px; min-height: 34px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.th { display: grid; gap: 6px; justify-items: center; padding: 10px 6px 9px; border: 1px solid rgba(var(--cr), .2); background: rgba(var(--pr), .55); color: var(--txt); font: 600 12.5px/1.15 var(--fb); text-align: center; }
+.th i { width: 44px; height: 44px; border-radius: 50%; display: block; box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.th[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.th small { color: var(--mut); font-size: 12px; }
+/* OLYMPUS theme tiles (index.html olyTiles; the themes are data in ../olympus/themes.js): each a live mini scene in the theme's own
+   colours: its sky, a turning ring in its two accents, the glowing core, a scan line. Animated only while the Look sheet is open
+   (a hidden sheet runs no animation), still on Low / Off and under reduce motion. */
+.othemes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.oth { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 9px; row-gap: 2px;
+  align-content: center; min-height: 74px; padding: 10px 10px 10px 9px; text-align: left; overflow: hidden; border-radius: 14px;
+  border: 1px solid var(--tline); color: var(--ttx); background: radial-gradient(130% 150% at 0% 0%, var(--tbg2), var(--tbg) 72%);
+  box-shadow: inset 0 1px 0 rgba(var(--oly-th-n37-rgb, 239,238,235),.07), 0 6px 18px rgba(var(--oly-th-n3-rgb, 21,20,17),.28);
+  transition: transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .26s cubic-bezier(.2,.8,.2,1), border-color .26s; touch-action: manipulation; }
+.oth[data-oly-k="agora"] { grid-column: 1 / -1; }
+.oth::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(var(--oly-th-n37-rgb, 239,238,235),.07) 46%, transparent 60%); }
+.oth-sw { grid-row: 1 / 4; position: relative; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle, var(--tbg2) 0%, var(--tbg) 74%); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.oth-sw i { position: absolute; display: block; }
+.oth-sw .r { inset: 4px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 14%, var(--ta) 30%, transparent 46%, var(--tb) 72%, transparent 88%);
+  -webkit-mask: radial-gradient(circle, transparent 0 56%, var(--oly-th-n3, #151411) 58% 68%, transparent 70%); mask: radial-gradient(circle, transparent 0 56%, var(--oly-th-n3, #151411) 58% 68%, transparent 70%);
+  animation: oth-spin 6s linear infinite; }
+.oth-sw .o { inset: 33%; border-radius: 50%; background: radial-gradient(circle, var(--oly-th-n37, #efeeeb) 0 14%, var(--tg) 40%, transparent 72%); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32);
+  animation: oth-pulse 2.4s cubic-bezier(.65,0,.35,1) infinite; }
+.oth-sw .s { display: none; }
+.oth b { font: 700 12px/1.1 var(--fh); letter-spacing: .05em; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oth small { font: 600 12px/1.1 var(--fh); letter-spacing: .02em; color: var(--ta); white-space: nowrap; overflow: hidden; }
+.oth em { font: 500 12px/1.15 var(--fb); font-style: normal; color: var(--tdim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oth[aria-pressed="true"] { border-color: var(--ta); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.oth[aria-pressed="true"]::after { content: ""; position: absolute; bottom: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--ta); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.oth:active { transform: scale(.97); }
+@keyframes oth-spin { to { transform: rotate(360deg); } }
+@keyframes oth-pulse { 50% { transform: scale(.8); opacity: .78; } }
+html[data-fx="low"] .oth-sw i, html[data-fx="off"] .oth-sw i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .oth-sw i, .oth { animation: none; transition: none; } }
+.pal-list { display: grid; gap: 4px; max-height: 52vh; overflow-y: auto; }
+.pal-list button { min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px; border: 1px solid transparent; background: rgba(var(--pr), .5); color: var(--txt); font: 600 16px/1.2 var(--fb); }
+.pal-list button small { margin-left: auto; color: var(--mut); font: 600 12px var(--fh); letter-spacing: .02em; text-transform: none; }
+.pal-list button:focus-visible, .pal-list button.hl { border-color: rgba(var(--cr), .6); background: rgba(var(--cr), .16); }
+
+/* the AGORA look of the sheets (was jarvis.css AGORA "sheets, toasts, the boot line"; after the rules above, as it was after them) */
+.sheet { background: rgba(var(--oly-th-n1-rgb, 10,8,6),.66); }
+.sheet-in { background: var(--bg2); border-top: 1px solid var(--dim2); box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
+.sheet-in::before { width: 56px; background: linear-gradient(90deg, var(--c), transparent); }
+.sheet-in h2 { font: 600 22px/1.2 var(--fh); letter-spacing: .01em; color: var(--txt); background: var(--bg2); box-shadow: 0 10px 12px -8px var(--bg2); }
+.sheet-in h3 { font: 600 16px var(--fh); letter-spacing: .01em; color: var(--c3); text-transform: none; }
+.sheet-in label, .sheet-in .fld { font: 600 15px var(--fb); letter-spacing: 0; }
+.sheet-in .row-t { border-radius: 12px; border-color: var(--dim2); background: var(--dim); }
+.row-t input[type="checkbox"] { border-color: var(--dim3); background: var(--bg); }
+.row-t input[type="checkbox"]:checked { background: rgba(var(--cr), .5); border-color: var(--c); box-shadow: none; }
+.th { border-radius: 14px; border-color: var(--dim2); background: var(--dim); } .th[aria-pressed="true"] { border-color: var(--c); box-shadow: none; }
+.th i { box-shadow: none; }
+.oth { border-radius: 16px; box-shadow: none; } .oth::before { display: none; } .oth b { font: 700 16px/1.15 var(--fh); letter-spacing: 0; white-space: normal; }
+.oth small { font: 600 13px/1.2 var(--fb); white-space: normal; } .oth em { font-size: 13px; }
+.oth-sw .s { display: none; } .oth-sw .o { box-shadow: none; }
+.oth[aria-pressed="true"] { box-shadow: none; border-width: 2px; }
+.pal-list button { font-size: 16px; border-radius: 12px; }
+
+/* the light themes on the sheets (was jarvis.css "OLYMPUS light themes"; html[data-oly-scheme] is more specific: order does not matter) */
+html[data-oly-scheme="light"] .sheet { background: rgba(var(--oly-th-n37-rgb, 40,44,32),.32); }
+
+/* toasts (made by the script on an event, never in the first paint): every .toast rule, in jarvis.css order (base, AGORA, the slim line, the fade);
+   the rule that hides them outside Jarvis mode stays in jarvis.css (more specific) */
+.toast { position: fixed; z-index: 65; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+  top: auto; bottom: calc(var(--stack) + 8px); display: flex;   /* top (2026-11-03): never over the mic / dock */ align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(var(--cr), .45);
+  background: linear-gradient(180deg, rgba(var(--pr), .97), rgba(var(--oly-th-n3-rgb, 21,20,17),.97)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32);
+  clip-path: none; font: 600 15.5px/1.3 var(--fb); max-width: 700px; margin: 0 auto; }
+.toast .ti { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--oly-th-n37, #efeeeb); font: 700 15px var(--fh); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
+.toast .tm { flex: 1; min-width: 0; }
+.toast small { display: block; font: 600 12px var(--fh); letter-spacing: .02em; color: var(--c3); margin-bottom: 2px; }
+html[data-oly-scheme="light"] .sheet-in, html[data-oly-scheme="light"] .toast { background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(var(--pr), .97)); box-shadow: 0 -10px 40px rgba(var(--oly-th-n37-rgb, 60,58,40),.16); }
+.toast { background: var(--bg2); border: 1px solid var(--dim2); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.45); font: 600 16px/1.35 var(--fb); }
+.toast .ti { background: var(--c); color: var(--oly-th-n3, #1b1610); font: 700 16px var(--fh); box-shadow: none; }
+.toast small { font: 600 13px var(--fb); letter-spacing: 0; color: var(--c3); }
+.toast { gap: 8px; padding: 4px 6px 4px 12px; min-height: 44px; border-radius: 12px; background: rgb(var(--pr)); font: 500 14px/1.3 var(--fb); }
+.toast .ti { display: none; }
+.toast small { display: inline; margin: 0 6px 0 0; font: 600 14px var(--fh); color: var(--c3); }
+.toast .btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+.toast { transition: opacity .25s ease-out; }

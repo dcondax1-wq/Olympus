@@ -111,7 +111,7 @@ def node():
     extold["ext_t"] = now - 3 * 3600                # the glance / payout rows came 3 h ago
     nar = post(now)
     nar["board"]["atlas"]["window"] = {"open": True, "text": "entry window open 02:00-11:00 ET"}
-    nar["pc"]["glance"]["bots"][1].update({"armed": False, "nar": "NOT armed: ATLAS MFFUSFBLDR…6018 not in the allowlist (Sim101 / 12345678)"})
+    nar["pc"]["glance"]["bots"][1].update({"armed": False, "nar": "NOT armed: ATLAS MFFUSFBLDR…2222 not in the allowlist (Sim101 / 12345678)"})
     sat = post(et("12:00", "2026-12-05"))           # Saturday: the market is shut, an unarmed bot with no window block is no action
     del sat["board"]["atlas"]["window"]
     sat["pc"]["glance"]["bots"][1]["armed"] = False
@@ -190,7 +190,7 @@ def node():
     check("b. the REAL PC post (2026-11-27): 4 accounts LIVE, Zlarior $3,822 to pass, ATLAS $949 to the first payout, LIT from 2:00 AM · ATLAS MACD 2:00 AM",
           [a["name"] for a in v["accounts"]] == ["Zlarior", "ATLAS", "Rapid EOD", "Zlarior 25K #2"] and v["accounts"][0]["goal"] == "$3,822 to pass"
           and v["accounts"][1]["goal"] == "$949 to the first payout" and v["windowText"] == "LIT from 2:00 AM · ATLAS MACD 2:00 AM", ([a["goal"] for a in v["accounts"]], v["windowText"]))
-    check("b. the real post: no account id fragment reaches the card (the glance 'mode' is never shown)", "6018" not in json.dumps(v), "")
+    check("b. the real post: no account id fragment reaches the card (the glance 'mode' is never shown)", "2222" not in json.dumps(v), "")
     v = o["nopost"]
     check("b. no post at all: 'No report from the PC yet' (red), no accounts", v["todo"]["lvl"] == "red" and v["todo"]["text"].startswith("No report from the PC yet") and not v["accounts"], v["todo"])
     v = o["nowin"]
@@ -210,7 +210,7 @@ def node():
           [a["roomText"] for a in v["accounts"]])
     v = o["nar"]
     txt = json.dumps(v["todo"]) + json.dumps([a["nar"] for a in v["accounts"]])
-    check("b. D7-3: the gate's reason never shows an id fragment (MFFU…, Sim…, digit runs, …6018)",
+    check("b. D7-3: the gate's reason never shows an id fragment (MFFU…, Sim…, digit runs, …2222)",
           v["todo"]["lvl"] == "red" and not re.search(r"MFFU|Sim\d|\d{3,}|…", txt) and "allowlist" in txt, txt)
     check("b. D7-3: a reason that is only an id becomes 'the live gate is closed'; a plain one stays as it is",
           o["narx"] == ["the live gate is closed", "the live gate is closed", "the live phrase was not typed", "the live gate is closed"], o["narx"])

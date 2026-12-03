@@ -5,7 +5,7 @@
 // whichever comes first. Read only: it sends nothing, stores nothing, places nothing.
 import * as B from './nqbars.js?v=b2';
 
-const POLL_MS = 120000, TIMEOUT_MS = 7000, VIEW = './nqchart.js?v=d4';
+const POLL_MS = 120000, TIMEOUT_MS = 7000, VIEW = './nqchart.js?v=d4e6';
 const S = { lite: null, priv: null, privSeen: [], privOn: false, privFails: 0, brief: null, ofroom: null, live: null, replay: null, playing: 0, sweepSeen: null, glLines: [], emaS: null,
   feed: undefined, post: null, why: '', acct: 'all', model: null, lib: null, libTried: false, chart: null, series: null, marks: null, lines: [],
   whole: false, want: null, mode: 'default', viewKey: '', drawnN: 0, ready: false, fetchedAt: 0, busy: false, err: '' };

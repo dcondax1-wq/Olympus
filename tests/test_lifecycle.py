@@ -111,9 +111,17 @@ def pure():
           p["ok"] and p["amount"] == 900 and p["to_you"] == 720 and not q["ok"] and q["amount"] == 0
           and pr["ok"] and pr["amount"] == 600 and pr["to_you"] == 540 and not pr2["ok"], (p, q, pr, pr2))
     t, b = LC.texts("passed", "ATLAS 25K", {"balance": 26946.10})
-    check("a. the PASSED text: 'ATLAS 25K PASSED: $26,946' + 'MFFU locks it until the funded account is issued. Send Claude "
-          "the new account name.'", t == "ATLAS 25K PASSED: $26,946" and b.startswith("MFFU locks it until the funded account is "
-                                                                                     "issued. Send Claude the new account name."), (t, b))
+    check("a. the PASSED text: 'ATLAS 25K PASSED: $26,946' + MFFU locks it + the Start page one tap (WORKLIST #19: no 'send "
+          "Claude')", t == "ATLAS 25K PASSED: $26,946" and b.startswith("MFFU locks it until the funded account is issued.")
+          and "Start page" in b and "'Move ATLAS here (funded)'" in b and "Claude" not in b, (t, b))
+    t2, b2 = LC.texts("passed", "Builder 25K #2", {"balance": 26520.0})
+    check("a. #19 the 25K #2 PASSED push: Start page one tap 'Move Zlarior here (funded)', no command, no 'send Claude', the "
+          "2-Builder-25K line", "'Move Zlarior here (funded)'" in b2 and "Start page" in b2 and "Claude" not in b2
+          and "python" not in b2 and "2 Builder 25K" in b2 and len(b2) <= 600, b2)
+    t3, b3 = LC.texts("passed", "Rapid 25K", {"balance": 26600.0})
+    check("a. #19 a Rapid PASSED push: 'Move Zlarior + ATLAS here (funded)'", "'Move Zlarior + ATLAS here (funded)'" in b3, b3)
+    _, b4 = LC.texts("locked", "Builder 25K #2", {"why": "risk rule"})
+    check("a. #19 LOCKED: 'if it just passed' points to the Start page too", "Start page" in b4 and "send Claude" not in b4, b4)
 
 
 # ============================================================================================== b pass
@@ -145,7 +153,7 @@ def pass_replay(tmp):
     check("b. PASSED from NinjaTrader's $26,946.10: one push 'ATLAS 25K PASSED: $26,946' saying MFFU locks it and to send "
           "Claude the new account name",
           [e["stage"] for e in evs if e["key"] == "atlas"] == ["passed"] and len(atl) == 1
-          and atl[0]["title"] == "ATLAS 25K PASSED: $26,946" and "Send Claude the new account name" in atl[0]["body"], (evs, pushes))
+          and atl[0]["title"] == "ATLAS 25K PASSED: $26,946" and "Start page" in atl[0]["body"], (evs, pushes))
     check("b. board event life_passed for 'atlas' with the real balance",
           any(k == "life_passed" and key == "atlas" and abs(d["balance"] - 26946.10) < 0.01 for k, key, _, d in board), board)
     clock.t += 60
@@ -161,9 +169,9 @@ def pass_replay(tmp):
     ab2.closes = ab.closes + [["2026-11-17", ts(2026, 11, 17, 10, 30), 846.10, ts(2026, 11, 17, 9, 45)]]
     ab2._lifecycle(clock2.t)
     LC.tick(bot2, clock2.t, force=True)
-    check("b. book at $26,946.10: account B's own 'EVAL PASSED' push (now says send Claude the new account name), ONE push in "
+    check("b. book at $26,946.10: account B's own 'EVAL PASSED' push (now the Start page, no send-Claude line), ONE push in "
           "all; lifecycle stage passed, ATLAS stood down",
-          len(pushes2) == 1 and "EVAL PASSED" in pushes2[0]["title"] and "send Claude the new account name" in pushes2[0]["body"]
+          len(pushes2) == 1 and "EVAL PASSED" in pushes2[0]["title"] and "Start page" in pushes2[0]["body"] and "send Claude" not in pushes2[0]["body"]
           and LC.book_for(bot2).stage("atlas") == "passed" and ab2.life_block(clock2.t), pushes2)
     return bot
 
