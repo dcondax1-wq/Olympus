@@ -1,7 +1,7 @@
 /* NQ JOURNAL v6 (DASH v6 "OLYMPUS DECK", lane journal, 2026-12-03). Glass cards with a CSS 3D flip, a month timeline strip, a replay on a
    tilted glass plane. Tokens from x-design (--x-*) with OLYMPUS NIGHT fallbacks: black, violet #9d59ee rims, gold #f1c14b accents, mint good,
    red bad. No WebGL here (CSS 3D only). Phone first 390 px, taps >= 44 px, reduced motion = no flip animation / tilt / glide. */
-.xj { min-width: 0; max-width: 100%; --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee); --xj-gold: var(--x-gold, #f1c14b);
+.xj { min-width: 0; max-width: 100%; width: 100%; --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee); --xj-gold: var(--x-gold, #f1c14b);
   --xj-mint: var(--x-up, #77db89); --xj-red: var(--x-dn, #ff6b81); --xj-ink: var(--x-text, #ebe9f1); --xj-dim: var(--x-muted, #9a95a8);
   --xj-glass: linear-gradient(160deg, rgba(36, 28, 52, .72), rgba(8, 6, 14, .82)); --xj-rim: inset 0 1px 0 rgba(218, 203, 240, .10), inset 0 0 0 1px rgba(157, 89, 238, .22);
   color: var(--xj-ink); font: 15px/1.35 var(--x-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
@@ -21,7 +21,7 @@
 .xj-sh.x-sechead { margin: 0 0 2px; }
 .xj-sh .xj-badge { margin-left: auto; }
 .xj-title { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-.xj-chipbox { margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; }
+.xj-chipbox { margin-left: auto; min-width: 72px; justify-content: flex-end; display: inline-flex; align-items: center; min-height: 26px; }
 .xj-whyn { margin: 0 0 2px; font-size: 12px; line-height: 1.35; color: var(--xj-dim); }
 .xj-hfoot { justify-content: flex-end; }
 .xj-hfoot { flex-wrap: wrap; }
