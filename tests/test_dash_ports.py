@@ -308,7 +308,7 @@ def main():
     check("CLS < 0.05 incl. a full redraw", o["cls"] < 0.05, o["cls"])
     v8 = o["v8"]; ks = {x["k"]: x for x in v8["items"]}
     check("v8 Updates: one item per stale / down port (+ paused as info), stable keys", "ports:brief" in ks and "ports:home" in ks and "ports:pc" in ks
-          and ks["ports:brief"]["lvl"] == "bad" and ks["ports:trades"]["lvl"] == "info" and "ports:health" not in ks and len(ks) == len(v8["items"]), v8["items"])
+          and ks["ports:brief"]["lvl"] == "bad" and ks["ports:trades"]["lvl"] == "info" and all(x.get("src") == "ports" and len(x["txt"]) <= 120 for x in v8["items"]) and "ports:health" not in ks and len(ks) == len(v8["items"]), v8["items"])
     check("v8 Updates: plain words with the date, never ids / BLITZ", all(re.search(r"\d{6,}|blitz|acct", x["txt"], re.I) is None for x in v8["items"]) and "Dec 1" in ks["ports:brief"]["txt"], v8["items"])
     check("v8 fetch -> a packet down each fiber (red when the data is stale)", v8["packets"] == 2 and v8["bad"] == 1, v8)
     check("v8 no console error", not o["v8_errs"], o["v8_errs"])

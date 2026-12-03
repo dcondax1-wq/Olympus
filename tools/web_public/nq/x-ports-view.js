@@ -458,7 +458,7 @@
         if (pushed[k] === txt) return;
         pushed[k] = txt;
         var t = p.age != null ? Math.round(state.now() / 1000 - p.age) : Math.round(state.now() / 1000);
-        try { U.push({ t: t, lvl: bad ? 'bad' : 'info', k: k, txt: txt }); } catch (e) { /* the spot is not ready */ }
+        try { U.push({ t: t, lvl: bad ? 'bad' : 'info', k: k, src: 'ports', txt: txt.length > 120 ? txt.slice(0, 119) + '…' : txt }); } catch (e) { /* the spot is not ready */ }
       });
     };
     W.addEventListener('nqx-updates-ready', function () { pushed = {}; if (state.raw) pushUpdates(evaluate(state.raw, state.now())); });
