@@ -76,51 +76,21 @@
   // ------------------------------------------------------------------ the ports (fixed order = the patch-bay layout)
   // cadence notes cite where the rhythm is written down; "unknown" says so and is judged as daily.
   var PORTS = [
-    { id: 'pc', name: 'PC status', short: 'PC', src: 'ntfy le-live', cadence: 'every 15 min', kind: 'stream',
-      feeds: 'Command, Accounts, System: live money, armed state, the bot\'s verdict.',
-      why: 'If it goes quiet, nothing on the phone is live: the PC may be off or asleep.' },
-    { id: 'bars', name: 'Chart posts', short: 'BARS', src: 'ntfy le-bars', cadence: 'every 15 min', kind: 'stream',
-      feeds: 'Trade chart + cockpit: the last NQ 5-min bars and open trades.',
-      why: 'Without them the chart is frozen at the last post.' },
-    { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt); System shows one line from health()', cadence: 'with each PC post', kind: 'stream',
-      feeds: 'The bot\'s orders: every live trade goes through it.',
-      why: 'Closed or disconnected = no trades, whatever the signals say.' },
-    { id: 'ticks', name: 'Tick recorder', short: 'TICKS', src: 'PC post (tr: engine/tickrec)', cadence: 'each session (NinjaTrader ticks)', kind: 'daily',
-      feeds: 'Order-flow research: the tick days behind the order-flow studies.',
-      why: 'Missed days leave holes no one can record later.' },
-    { id: 'home', name: 'home.json', short: 'HOME', src: 'home.json', cadence: 'each site build (no fixed clock)', kind: 'daily', unknown: true,
-      feeds: 'The first paint of every tab: accounts, board, goals.',
-      why: 'An old build means first-paint numbers are old until the PC post lands.' },
-    { id: 'brief', name: 'Morning brief', short: 'BRIEF', src: 'nq/brief.json', cadence: 'each morning before 08:00 ET', kind: 'daily',
-      feeds: 'Command + Market: the day\'s levels, news and headline.',
-      why: 'Old levels point at yesterday\'s market.' },
-    { id: 'econ', name: 'Econ calendar', short: 'ECON', src: 'nq/econ_calendar.json', cadence: 'each morning ~08:50 ET', kind: 'daily',
-      feeds: 'Market + the news-day guard: CPI, jobs, FOMC days.',
-      why: 'A missed news day can put a trade into a 500-pt candle.' },
-    { id: 'week', name: 'Week ahead', short: 'WEEK', src: 'nq/weekahead.json', cadence: 'each Sunday', kind: 'week',
-      feeds: 'Market + Journal: the week\'s plan and reminders.',
-      why: 'Last week\'s plan reads as this week\'s.' },
-    { id: 'liq', name: 'Liquidity map', short: 'LIQ', src: 'nq/hubs/liquidity.json', cadence: 'each session (after the close)', kind: 'daily',
-      feeds: 'Brain + Market: where dealers want price, the likely draw.',
-      why: 'Old levels = wrong draw targets.' },
-    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily',
-      feeds: 'Brain + Market: VIX band (sets the target), the LIT regime, the day bias.',
-      why: 'The VIX band picks the take-profit: an old band can mean the wrong target.' },
-    { id: 'trades', name: 'trades.json', short: 'TRADES', src: 'trading/trades.json', cadence: 'daily upload (tools/live_trades.py)', kind: 'daily',
-      feeds: 'Journal + Perf: every real trade per account.',
-      why: 'Missing days = the record and $ per month undercount.' },
-    { id: 'review', name: 'Week review', short: 'REVIEW', src: 'nq/week_review.json', cadence: 'unknown (judged as daily)', kind: 'daily', unknown: true,
-      feeds: 'Journal + Perf: the weekly scorecards.',
-      why: 'An old review misses this week\'s trades.' },
-    { id: 'health', name: 'Data health', short: 'HEALTH', src: 'nq/data_health.json', cadence: 'nightly (tools/data_pull.py)', kind: 'daily',
-      feeds: 'System + research: are the NQ / ES / VIX bar files complete?',
-      why: 'Gaps in the bars make every backtest number wrong.' },
-    { id: 'roll', name: 'Contract roll', short: 'ROLL', src: 'nq/december.json (summary.roll_day)', cadence: 'quarterly (Mar / Jun / Sep / Dec)', kind: 'event',
-      feeds: 'Chart + bot: which NQ contract month the bars and orders use.',
-      why: 'Around the roll the old month thins out: wrong month = bad fills.' },
-    { id: 'site', name: 'Site build', short: 'SITE', src: 'sw.js', cadence: 'each publish (no fixed clock)', kind: 'site',
-      feeds: 'Every page: the app version the phone runs.',
-      why: 'An old version can hide a fix that already shipped.' }
+    { id: 'pc', name: 'PC status', short: 'PC', src: 'ntfy le-live', cadence: 'every 15 min', kind: 'stream' },
+    { id: 'bars', name: 'Chart posts', short: 'BARS', src: 'ntfy le-bars', cadence: 'every 15 min', kind: 'stream' },
+    { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt); System shows one line from health()', cadence: 'with each PC post', kind: 'stream' },
+    { id: 'ticks', name: 'Tick recorder', short: 'TICKS', src: 'PC post (tr: engine/tickrec)', cadence: 'each session (NinjaTrader ticks)', kind: 'daily' },
+    { id: 'home', name: 'home.json', short: 'HOME', src: 'home.json', cadence: 'each site build (no fixed clock)', kind: 'daily', unknown: true },
+    { id: 'brief', name: 'Morning brief', short: 'BRIEF', src: 'nq/brief.json', cadence: 'each morning before 08:00 ET', kind: 'daily' },
+    { id: 'econ', name: 'Econ calendar', short: 'ECON', src: 'nq/econ_calendar.json', cadence: 'each morning ~08:50 ET', kind: 'daily' },
+    { id: 'week', name: 'Week ahead', short: 'WEEK', src: 'nq/weekahead.json', cadence: 'each Sunday', kind: 'week' },
+    { id: 'liq', name: 'Liquidity map', short: 'LIQ', src: 'nq/hubs/liquidity.json', cadence: 'each session (after the close)', kind: 'daily' },
+    { id: 'vol', name: 'VIX · regime · bias', short: 'VOL', src: 'nq/ports.json + lit_regime.json + bias.json', cadence: 'each session', kind: 'daily' },
+    { id: 'trades', name: 'trades.json', short: 'TRADES', src: 'trading/trades.json', cadence: 'daily upload (tools/live_trades.py)', kind: 'daily' },
+    { id: 'review', name: 'Week review', short: 'REVIEW', src: 'nq/week_review.json', cadence: 'unknown (judged as daily)', kind: 'daily', unknown: true },
+    { id: 'health', name: 'Data health', short: 'HEALTH', src: 'nq/data_health.json', cadence: 'nightly (tools/data_pull.py)', kind: 'daily' },
+    { id: 'roll', name: 'Contract roll', short: 'ROLL', src: 'nq/december.json (summary.roll_day)', cadence: 'quarterly (Mar / Jun / Sep / Dec)', kind: 'event' },
+    { id: 'site', name: 'Site build', short: 'SITE', src: 'sw.js', cadence: 'each publish (no fixed clock)', kind: 'site' }
   ];
 
   var RANK = { down: 4, stale: 3, late: 2, warn: 2, unknown: 1, live: 0 };
@@ -149,7 +119,7 @@
     var now = nowMs || Date.now(), nowS = now / 1000, out = [];
     var dueAm = function (h) { return dueToday(now, h); }, close = lastClose(now);
     PORTS.forEach(function (P) {
-      var r = { id: P.id, name: P.name, short: P.short, src: P.src, cadence: P.cadence, feeds: P.feeds, why: P.why, unknownCadence: !!P.unknown,
+      var r = { id: P.id, name: P.name, short: P.short, src: P.src, cadence: P.cadence, unknownCadence: !!P.unknown,
         state: 'unknown', value: '', date: '', age: null, notes: [], arrivals: (raw.arrivals && raw.arrivals[P.id]) || null };
       var v, L = raw.lite;
       try {
@@ -379,258 +349,45 @@
     }, function () { return { bars: null, arrivals: {} }; });
   }
 
-  // ------------------------------------------------------------------ DOM helpers
-  function el(tag, cls, text, attrs) {
-    var n = D.createElement(tag); if (cls) n.className = cls; if (text != null && text !== '') n.textContent = String(text);
-    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null) n.setAttribute(k, String(attrs[k])); });
-    return n;
-  }
-  function sv(tag, attrs) { var n = D.createElementNS(SVGNS, tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); }); return n; }
-  function reduced() { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches || D.documentElement.classList.contains('x-calm'); } catch (e) { return false; } }
-  // motion lane's low-power switch (NQX.motion.low() / html.x-lowpower): no loops, a still 3D frame
-  function low() { try { return reduced() || D.documentElement.classList.contains('x-lowpower') || !!(NQX.motion && typeof NQX.motion.low === 'function' && NQX.motion.low()); } catch (e) { return false; } }
-
   // arrivals in the last 12 h as 24 half-hour buckets (only from the channel's own server times; never filled in)
   function sparkFor(times, nowMs) {
     var n = 24, span = 12 * 3600, end = nowMs / 1000, b = []; for (var i = 0; i < n; i++) b.push(0);
     (times || []).forEach(function (t) { var k = Math.floor((t - (end - span)) / (span / n)); if (k >= 0 && k < n) b[k]++; });
     return b;
   }
-  function spark(buckets, state) {
-    var w = 96, h = 22, s = sv('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'class': 'xp-spark', 'aria-hidden': 'true' });
-    var mx = Math.max.apply(null, buckets.concat([1])), bw = w / buckets.length;
-    buckets.forEach(function (v, i) {
-      var bh = v ? Math.max(3, (v / mx) * (h - 2)) : 1.5;
-      s.appendChild(sv('rect', { x: (i * bw + 0.6).toFixed(1), y: (h - bh).toFixed(1), width: (bw - 1.2).toFixed(1), height: bh.toFixed(1), rx: 1, 'class': v ? 'on' : 'off' }));
+
+  // ------------------------------------------------------------------ the view (x-ports-view.js) loads only when the section mounts
+  var ME = (D.currentScript && D.currentScript.src) || (function () { var s = D.querySelector('script[src*="x-ports.js"]'); return s ? s.src : ''; })();
+  var viewP = null;
+  function view() {
+    if (NQX.ports && NQX.ports._view) return Promise.resolve(NQX.ports._view);
+    if (viewP) return viewP;
+    viewP = new Promise(function (res, rej) {
+      var s = D.createElement('script'); s.async = true;
+      s.src = ME ? ME.replace(/x-ports\.js(\?.*)?$/, 'x-ports-view.js?v=1') : 'x-ports-view.js?v=1';
+      s.onload = function () { NQX.ports && NQX.ports._view ? res(NQX.ports._view) : rej(new Error('x-ports-view')); };
+      s.onerror = function () { viewP = null; rej(new Error('load x-ports-view')); };
+      (D.body || D.head).appendChild(s);
     });
-    return s;
+    return viewP;
   }
-
-  // ------------------------------------------------------------------ the patch-bay poster (SVG; the 3D scene sits on top when x-gl is there)
-  function bay(list) {
-    var W0 = 360, H0 = 300, cx = W0 / 2, cy = H0 / 2, R = 108, n = list.length, calm = low();
-    var s = sv('svg', { viewBox: '0 0 ' + W0 + ' ' + H0, 'class': 'xp-bay-svg', role: 'img', 'aria-label': 'Patch bay: ' + list.filter(function (p) { return p.state === 'live'; }).length + ' of ' + n + ' feeds live' });
-    var defs = sv('defs');
-    var g = sv('radialGradient', { id: 'xpCore', cx: '50%', cy: '50%', r: '50%' });
-    g.appendChild(sv('stop', { offset: '0%', 'stop-color': '#f1c14b', 'stop-opacity': '.95' }));
-    g.appendChild(sv('stop', { offset: '45%', 'stop-color': '#9d59ee', 'stop-opacity': '.55' }));
-    g.appendChild(sv('stop', { offset: '100%', 'stop-color': '#9d59ee', 'stop-opacity': '0' }));
-    defs.appendChild(g); s.appendChild(defs);
-    s.appendChild(sv('circle', { cx: cx, cy: cy, r: R, 'class': 'xp-rail' }));
-    s.appendChild(sv('circle', { cx: cx, cy: cy, r: R - 30, 'class': 'xp-rail2' }));
-    var cables = sv('g', { 'class': 'xp-cables' }), ports = sv('g', { 'class': 'xp-ports' });
-    list.forEach(function (p, i) {
-      var a = -Math.PI / 2 + (2 * Math.PI * i) / n, ca = Math.cos(a), sa = Math.sin(a), x = cx + R * ca, y = cy + R * sa;
-      var tw = a + 0.55, mx = cx + R * 0.55 * Math.cos(tw), my = cy + R * 0.55 * Math.sin(tw);   // a swirl: cables bend like a patched rack
-      var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + cx + ' ' + cy;
-      cables.appendChild(sv('path', { d: d, 'class': 'xp-cable is-' + p.state, id: 'xpc-' + p.id }));
-      if ((p.state === 'live' || p.state === 'late' || p.state === 'warn') && !calm) {
-        var dot = sv('circle', { r: p.state === 'live' ? 2.8 : 2.1, 'class': 'xp-pulse is-' + p.state });
-        var dur = p.state === 'live' ? 2.2 + (i % 4) * 0.3 : 4.2;
-        dot.appendChild(sv('animateMotion', { dur: dur.toFixed(2) + 's', repeatCount: 'indefinite', begin: (-(i * 0.53) % dur).toFixed(2) + 's', path: d }));
-        cables.appendChild(dot);
-      }
-      var jack = sv('g', { 'class': 'xp-jack is-' + p.state, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', 'data-port': p.id });
-      jack.appendChild(sv('circle', { r: 9.5, 'class': 'xp-jack-ring' }));
-      jack.appendChild(sv('circle', { r: 4.4, 'class': 'xp-jack-led' }));
-      var t = sv('text', { x: (ca * 22).toFixed(1), y: (sa * 20 + 3).toFixed(1), 'text-anchor': Math.abs(ca) < 0.3 ? 'middle' : ca < 0 ? 'end' : 'start', 'class': 'xp-jack-t' });
-      t.textContent = p.short; jack.appendChild(t);
-      ports.appendChild(jack);
-    });
-    s.appendChild(cables);
-    s.appendChild(sv('circle', { cx: cx, cy: cy, r: 46, fill: 'url(#xpCore)', 'class': 'xp-core-glow' }));
-    s.appendChild(sv('circle', { cx: cx, cy: cy, r: 24, 'class': 'xp-core' }));
-    s.appendChild(sv('circle', { cx: cx, cy: cy, r: 32, 'class': 'xp-core-ring' }));
-    var sc = score(list), ct = sv('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', 'class': 'xp-core-t' }); ct.textContent = sc.live + '/' + sc.total;
-    s.appendChild(ct);
-    s.appendChild(ports);
-    return s;
-  }
-
-  // the 3D scene (NQX.gl): ports on an arc, cables to a glowing core, light pulses along live cables, stale ports red + dark cables.
-  // The setup signature follows x-gl's view(el, setup) contract; anything unexpected = keep the SVG poster (never blank).
-  function gl3d(host, list) {
-    var G = NQX.gl;
-    if (!G || typeof G.view !== 'function' || reduced()) return null;
-    try {
-      return G.view(host, function (env) {
-        var T = env && (env.THREE || env.three), scene = env && env.scene, cam = env && env.camera;
-        if (!T || !scene) throw new Error('x-gl env');
-        var COL = { live: 0x77db89, late: 0xf1c14b, warn: 0xf1c14b, stale: 0xf87171, down: 0xef4444, unknown: 0x6b6580 };
-        var root = new T.Group(); scene.add(root);
-        var core = new T.Mesh(new T.IcosahedronGeometry(0.42, 2), new T.MeshBasicMaterial({ color: 0xf1c14b, wireframe: true, transparent: true, opacity: 0.85 }));
-        var halo = new T.Mesh(new T.SphereGeometry(0.62, 24, 16), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.18 }));
-        root.add(core); root.add(halo);
-        var pulses = [], n = list.length;
-        list.forEach(function (p, i) {
-          var a = Math.PI * (i + 0.5) / n, x = -Math.cos(a) * 2.1, y = Math.sin(a) * 1.05 + 0.15, z = -0.35 + Math.sin(a) * 0.35;
-          var col = COL[p.state] || COL.unknown, dark = p.state === 'stale' || p.state === 'down';
-          var jack = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.08, 18), new T.MeshBasicMaterial({ color: col }));
-          jack.rotation.x = Math.PI / 2; jack.position.set(x, y, z); root.add(jack);
-          var curve = new T.QuadraticBezierCurve3(new T.Vector3(x, y, z), new T.Vector3(x * 0.45, y * 0.2 - 0.45, z + 0.4), new T.Vector3(0, 0, 0));
-          var tube = new T.Mesh(new T.TubeGeometry(curve, 28, 0.018, 6, false), new T.MeshBasicMaterial({ color: dark ? 0x2a1d3d : 0x4d2e76, transparent: true, opacity: dark ? 0.55 : 0.9 }));
-          root.add(tube);
-          if (!dark && p.state !== 'unknown') {
-            var dot = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshBasicMaterial({ color: col }));
-            root.add(dot); pulses.push({ dot: dot, curve: curve, off: i * 0.137, sp: p.state === 'live' ? 0.42 : 0.2 });
-          }
-        });
-        if (cam && cam.position) { cam.position.set(0, 0.35, 4.6); if (cam.lookAt) cam.lookAt(0, 0.25, 0); }
-        return {
-          frame: function (t) {
-            if (low()) return false;   // still frame (motion budget): nothing changes until the data does
-            var s = (t || 0) / 1000;
-            core.rotation.y = s * 0.4; core.rotation.x = s * 0.15; halo.scale.setScalar(1 + Math.sin(s * 1.6) * 0.06);
-            root.rotation.y = Math.sin(s * 0.25) * 0.12;
-            pulses.forEach(function (q) { q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); });
-          },
-          dispose: function () { scene.remove(root); root.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-        };
-      });
-    } catch (e) { return null; }
-  }
-
-  // ------------------------------------------------------------------ the section
-  // x-design v6 (NQX.design) when the page has it; the lane's own look otherwise (never blank)
-  function DZ() { return NQX.design && NQX.design.card ? NQX.design : null; }
-  var ICON = { pc: 'cpu', bars: 'trendUp', nt: 'link', ticks: 'bolt', home: 'layers', brief: 'news', econ: 'calendar', week: 'calendar', liq: 'target',
-    vol: 'flame', trades: 'wallet', review: 'grid', health: 'shield', roll: 'refresh', site: 'wifi' };
-  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
-  function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
-  // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
-  function ageChip(p, now) {
-    var d = DZ(), ms = p.age != null ? now - p.age * 1000 : null;
-    if (ms == null && p.day) ms = etMs(p.day, 16, 0);
-    if (!d || !d.age) return el('span', 'xp-age', p.age != null ? ago(p.age) + ' old' : p.date || 'age —');
-    if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
-    var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
-    o.now = now;
-    var a = d.age(ms, o).el;
-    if (p.state === 'stale' && p.date) a.textContent = 'STALE ' + p.date;
-    return a;
-  }
-  function pillOf(p) { var d = DZ(); return d && d.pill ? d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }) : el('span', 'xp-tag is-' + p.state, p.label); }
-
-  function render(root, list, state) {
-    var sc = score(list), now = state.now(), d = DZ();
-    root.textContent = '';
-    var sub = sc.live + ' of ' + sc.total + ' feeds live';
-    if (d && d.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));
-    // the health score
-    var big = el('div', 'xp-score');
-    var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
-    if (d && d.odometer) d.odometer(n, String(sc.live)); else n.textContent = String(sc.live);
-    n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
-    big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
-    big.appendChild(el('span', 'xp-score-t', 'feeds live'));
-    var chips = el('div', 'xp-chips');
-    ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) {
-      if (!sc.counts[k]) return;
-      var t = sc.counts[k] + ' ' + LABEL[k].toLowerCase();
-      chips.appendChild(d && d.pill ? d.pill(PILLS[k], t, { sm: true }) : el('span', 'xp-chip is-' + k, t));
-    });
-    if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
-    var asof = el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each feed judged by its own date');
-    var head;
-    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', body: [big, chips, asof] }).el; }
-    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
-    root.appendChild(head);
-    // the patch-bay
-    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
-    bayEl.appendChild(bay(list));
-    root.appendChild(d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })());
-    if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
-    state.view = gl3d(bayEl, list);
-    if (state.view) bayEl.classList.add('is-3d');
-    bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
-      var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
-      var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
-      if (!state.open[id]) card.querySelector('.xp-port-btn').click();
-      card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
-    });
-    // the ports, worst first
-    var grid = el('div', 'xp-list', null, { role: 'list' });
-    list.slice().sort(function (a, b) { return RANK[b.state] - RANK[a.state]; }).forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
-    root.appendChild(grid);
-    root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
-  }
-
-  function portCard(p, now, state) {
-    var c = el('div', 'xp-port is-' + p.state, null, { role: 'listitem', 'data-port': p.id, 'data-state': p.state });
-    var btn = el('button', 'xp-port-btn', null, { type: 'button', 'aria-expanded': state.open[p.id] ? 'true' : 'false' });
-    var top = el('div', 'xp-port-top');
-    var ic = icon(ICON[p.id] || 'ports');
-    if (ic) { var iw = el('span', 'xp-ico is-' + p.state, null, { 'aria-hidden': 'true' }); iw.appendChild(ic); top.appendChild(iw); }
-    else top.appendChild(el('span', 'xp-led is-' + p.state, null, { 'aria-hidden': 'true' }));
-    top.appendChild(el('span', 'xp-port-name', p.name));
-    top.appendChild(pillOf(p));
-    btn.appendChild(top);
-    var mid = el('div', 'xp-port-mid');
-    mid.appendChild(el('span', 'xp-val', p.value || '—'));
-    btn.appendChild(mid);
-    var bot = el('div', 'xp-port-bot');
-    bot.appendChild(ageChip(p, now));
-    bot.appendChild(el('span', 'xp-cad', p.cadence));
-    if (p.arrivals && p.arrivals.length) bot.appendChild(spark(sparkFor(p.arrivals, now), p.state));
-    btn.appendChild(bot);
-    c.appendChild(btn);
-    var more = el('div', 'xp-more'); more.hidden = !state.open[p.id];
-    more.appendChild(rowKV('Feeds', p.feeds));
-    more.appendChild(rowKV('Why', p.why));
-    if (p.parts) more.appendChild(rowKV('Parts', p.parts.map(function (x) { return x.k + ' ' + (x.date || '—') + ' ' + LABEL[x.state]; }).join(' · ')));
-    p.notes.forEach(function (t) { more.appendChild(rowKV('Note', t)); });
-    if (p.arrivals && p.arrivals.length) more.appendChild(rowKV('Arrivals', p.arrivals.length + ' posts in 12 h (channel server times)'));
-    more.appendChild(rowKV('Source', p.src + (p.unknownCadence ? ' · cadence not written down' : '')));
-    c.appendChild(more);
-    btn.addEventListener('click', function () {
-      state.open[p.id] = !state.open[p.id]; more.hidden = !state.open[p.id]; btn.setAttribute('aria-expanded', state.open[p.id] ? 'true' : 'false');
-    });
-    return c;
-  }
-  function rowKV(k, v) { var r = el('div', 'xp-kv'); r.appendChild(el('span', 'xp-kv-k', k)); r.appendChild(el('span', 'xp-kv-v', v)); return r; }
-
-  function skeleton(root) {
-    root.textContent = '';
-    var d = DZ();
-    if (d && d.card) { root.appendChild(d.card({ title: 'Feed health', icon: 'ports', busy: true, skel: ['big', 'line'] }).el); root.appendChild(d.card({ title: 'Patch bay', icon: 'link', busy: true, skel: ['big', 'big'] }).el); return; }
-    var h = el('div', 'xp-head x-card is-loading'); h.appendChild(el('div', 'x-k xp-k', 'Data ports')); h.appendChild(el('div', 'xp-score', '…')); h.appendChild(el('div', 'xp-asof', 'Reading ' + PORTS.length + ' feeds'));
-    root.appendChild(h);
-    root.appendChild(el('div', 'xp-bay x-card is-loading'));
-  }
-
+  // mount(el, ctx): sync API now, the view a moment later (its data starts loading at once, in parallel)
   function mount(el0, ctx) {
     if (!el0) return null;
     ctx = ctx || {};
-    var root = el('div', 'x-root xp-root' + (DZ() ? '' : ' xp-nokit')); el0.textContent = ''; el0.appendChild(root);
-    var state = { open: {}, view: null, raw: null, now: function () { return ctx.now ? +ctx.now : Date.now(); } };
-    // redraw only when a port's state / value / day changed (the minute tick must not rebuild the bay or the 3D view for nothing)
-    var draw = function (force) {
-      var list = evaluate(state.raw, state.now()), sig = list.map(function (p) { return p.id + p.state + p.label + p.value + (p.arrivals ? p.arrivals.length : ''); }).join('|');
-      if (!force && sig === state.sig) return;
-      state.sig = sig; render(root, list, state);
-    };
-    if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
-    skeleton(root);
-    loadShared(ctx).then(function (raw0) {
-      var raw = {}; Object.keys(raw0).forEach(function (k) { raw[k] = raw0[k]; });
-      state.raw = raw; draw();
-      var go = function () {
-        streamsShared(ctx).then(function (s) {
-          if (s.bars) state.raw.bars = s.bars; else if (state.raw.bars === undefined) state.raw.bars = null;
-          state.raw.arrivals = s.arrivals || {}; draw();
-        });
-      };
-      if (ctx.noStreams) { if (state.raw.bars === undefined) state.raw.bars = null; draw(); return; }
-      if (W.requestIdleCallback) W.requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
+    var inner = null, stopped = false;
+    if (!ctx.raw) loadShared(ctx);
+    view().then(function (V) { if (!stopped) inner = V.mount(el0, ctx); }, function () {
+      el0.textContent = ''; var p = D.createElement('p'); p.className = 'xp-foot'; p.textContent = 'Data Ports could not load. Pull to refresh.'; el0.appendChild(p);
     });
-    // a newer PC post (NQ_FEED) refreshes the PC + NT ports in place
-    var F = ctx.feed && ctx.feed.pc || W.NQ_FEED;
-    if (F && typeof F.on === 'function') { try { F.on(function (l) { if (l && state.raw) { state.raw.lite = l; draw(); } }); } catch (e) { /* no events */ } }
-    var timer = setInterval(function () { if (!D.hidden && state.raw) draw(); }, 60000);
-    W.addEventListener('nqx:motion', function () { if (state.raw && root.isConnected) draw(true); });
-    function api() { return { refresh: function () { draw(true); }, stop: function () { clearInterval(timer); if (state.view && state.view.dispose) state.view.dispose(); }, ports: function () { return evaluate(state.raw, state.now()); } }; }
-    return api();
+    return {
+      refresh: function () { if (inner) inner.refresh(); },
+      stop: function () { stopped = true; if (inner) inner.stop(); },
+      ports: function () { return inner ? inner.ports() : null; }
+    };
   }
 
-  NQX.ports = { mount: mount, health: health, core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor } };
+  NQX.ports = { mount: mount, health: health, view: view,
+    core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor },
+    _i: { RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
 })();
