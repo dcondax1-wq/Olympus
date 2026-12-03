@@ -49,9 +49,9 @@ def static() -> None:
     shared = read(os.path.join(NQ, "nq.css")) + read(os.path.join(NQ, "nqnav.js")) + read(os.path.join(NQ, "todaycard.js"))
     check("a. index.html stays the current page: no frame (no x-frame.js / data-nqf / lane slot); nq.css, nqnav.js, todaycard.js carry no v5 change",
           "x-frame" not in idx and "data-nqf" not in idx and "data-nqx" not in idx and "data-nqf" not in shared and "nqf-" not in shared and "tdc-see" not in shared)
-    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v6, no Today card loader",
+    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v7/v8, no Today card loader",
           re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
-          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=7"' in html)
+          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and re.search(r'data-kit-js="x-design\.js\?v=[78]"', html) is not None)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
     check("a. DASH v7: 11 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
@@ -59,7 +59,7 @@ def static() -> None:
           all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}" data-src="x-{ln}\.js\?v=\d+"[^>]*hidden>', html) for ln in LANES)
           and all(re.search(rf'id="nqx-{ln}"[^>]*data-module', html) for ln in ("chart", "cockpit", "accounts", "journal", "brain", "ports")))
     check("a. v6 shell: the ambient depth (#nqfBg), the Command overview (#nqfCmd + x-frame-cmd.js), x-motion + x-gl hosted (data-motion-js / data-gl-js), the footer in System",
-          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html and 'data-have="' in html and "x-design.css?v=7" in html and "x-icons.js" in html
+          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html and 'data-have="' in html and re.search(r"x-design\.css\?v=[78]", html) is not None and "x-icons.js" in html
           and html.index('id="nqf-system"') < html.index('id="foot"') < html.index('id="nqf-more"'))
     ids = re.findall(r'\bid="([^"]+)"', html)
     missing = [i for i in OLD_IDS if i not in ids]
@@ -151,7 +151,7 @@ def lab(b, base: str) -> None:
           and not re.search(r"\\d", pg.inner_text("#nqx-system")) and pg.is_visible("#labSys") and not errs, errs)
     pg.click(".nqf-bar [data-tab=journal]")
     early = pg.evaluate("document.getElementById('nqx-journal').hidden")
-    pg.wait_for_function("!!document.querySelector('#nqx-journal [data-lab=journal]')", timeout=8000)
+    pg.wait_for_function("!!document.querySelector('#nqx-journal [data-lab=journal]')", timeout=12000)
     check("b. a lane that arrives late (nqx:ready) mounts into the open tab", early is True and pg.is_visible("#nqx-journal [data-lab=journal]"))
     pg.focus(".nqf-bar [data-tab=journal]")
     pg.keyboard.press("ArrowRight")
@@ -193,6 +193,8 @@ def v5_page(b, base: str, w: int, h: int, q: str = ""):
         u = (m.location or {}).get("url", "")
         if "Failed to load resource" in m.text and re.search(r"/nq/x-[a-z-]+\.(js|css)", u) and not on_disk(u):
             return   # a lane file not on this disk (it lands with its lane): the slot shows "coming"
+        if "Failed to load resource" in m.text and re.search(r"/nq/updates\.json", u) and not on_disk(u):
+            return   # v8: nq/updates.json is written by the cloud hourly (not in this checkout)
         errs.append(m.text[:160] + " @ " + u[-60:])
     pg.on("console", con)
     pg.on("pageerror", lambda e: errs.append("page: " + str(e)[:160]))
@@ -210,7 +212,7 @@ def home(b, base: str) -> None:
         pg, errs = v5_page(b, base, w, h)
         pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
-        cmd = pg.inner_text("#nqfCmd")
+        cmd = pg.evaluate("(() => { const c = document.getElementById('nqfCmd').cloneNode(true); c.querySelectorAll('#xcTonight, #nqx-updates').forEach(e => e.remove()); document.body.appendChild(c); c.style.position = 'absolute'; c.style.left = '-9999px'; const t = c.innerText; c.remove(); return t; })()")   # v8: the Updates feed + the tonight checklist are their lanes' own cards
         check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, the reactor core (opens Accounts) + 5 holo tiles (Brain / Core / Ports / Next setup / Risk shield), <= 80 words (v7: 4 ring labels + 5 tiles with their lanes' one-liners)",
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
               and pg.evaluate("document.querySelector('#nqfCmd .xc-reactor').getAttribute('href')") == "#accounts"

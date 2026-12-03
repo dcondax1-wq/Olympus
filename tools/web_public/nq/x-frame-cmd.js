@@ -130,7 +130,8 @@
       }
       pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     };
-    S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
+    var em = null; try { if (H.emitter) { em = H.emitter({ preset: 'money', shape: 'sphere', radius: 0.9 }); if (em && em.isObject3D) g.add(em); else if (em && em.object) g.add(em.object); } } catch (e) { em = null; }
+    S.gl = { c: c, core: core, rings: rings, T: T, em: em }; S.rings = rings;
     // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
     var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
     if (rx) rx.classList.add('xc-3d');
@@ -222,7 +223,9 @@
     else if (top !== want && want) want.appendChild(E.age);
     S.root.querySelector('.xc-reactor').setAttribute('data-day', has ? 'on' : L ? 'wait' : 'none');
     E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : L ? 'Today: loading' : 'Today: no report from today');
+    var was = S.state;
     S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
+    if (S.state === 'open' && was && was !== 'open' && was !== 'none' && S.gl && S.gl.em) try { S.gl.em.burst(120); } catch (e) { /* gl's own */ }   // gl v8: a money burst only on a REAL fill (the chart post's open trade appears)
     // the ring labels (mono micro-labels; the same tiles as Accounts)
     E.labels.textContent = '';
     (W && W.tiles ? W.tiles.slice(0, 4) : []).forEach(function (t, i) {
@@ -286,6 +289,8 @@
         p[1].textContent = '';
         try { X.mount(p[1], p[0], N.ctx); } catch (e) { dash(p[1]); }
       });
+      var tn = d.getElementById('xcTonight');   // v8: features' 'tonight' card (the 2 new Rapids checklist; it decides itself whether tonight is on)
+      if (tn && X && typeof X.mount === 'function') try { X.mount(tn, 'tonight', N.ctx); } catch (e) { tn.textContent = ''; }
     });
   }
   function reactor() {

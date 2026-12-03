@@ -190,7 +190,12 @@
   function load(slot) {
     var lane = slot.getAttribute('data-nqx');
     if (S.loading[lane]) return; S.loading[lane] = 1;
-    kit().then(function () {
+    var pre = Promise.resolve();
+    if (lane === 'system' && have('updates')) {   // system (v8): x-updates.js must be on the page before x-system.js, or System falls back to its old card
+      var us = d.querySelector('[data-nqx="updates"][data-src]');
+      if (us && !(w.NQX && w.NQX.updates)) { addCss(us.getAttribute('data-css'), 'updates'); pre = addJs(us.getAttribute('data-src'), us.hasAttribute('data-module')).then(null, function () { /* System's own fallback */ }); }
+    }
+    pre.then(kit).then(function () {
       if (have(lane)) addCss(slot.getAttribute('data-css'), lane);
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane] && typeof w.NQX[lane].mount === 'function') || !src) { mountNow(slot); return; }
@@ -310,6 +315,8 @@
   var warpT = 0;
   function warp(dir) {
     if (reduce || (w.NQX && w.NQX.motion && w.NQX.motion.low && w.NQX.motion.low())) return;
+    var F = w.NQX && w.NQX.film;   // film v8: its 2D sting (one reused canvas) when it is on the page; 0 = it decided not to play (low motion / the opening)
+    if (F && typeof F.sting === 'function') { try { F.sting('warp', { dir: dir }); return; } catch (e) { /* ours below */ } }
     var r = d.documentElement; r.classList.remove('nqf-warp'); void r.offsetWidth; r.style.setProperty('--nq-wd', dir < 0 ? '-1' : '1'); r.classList.add('nqf-warp');
     clearTimeout(warpT); warpT = setTimeout(function () { r.classList.remove('nqf-warp'); }, 420);
   }
@@ -540,9 +547,13 @@
     if (DO && typeof DO.requestPermission === 'function') {   // iOS 13+: only from a user gesture, once
       w.addEventListener('pointerup', function ask() {
         if (asked || off()) return; asked = true; w.removeEventListener('pointerup', ask, true);
+        try { var GT = X.gl && X.gl.tilt; if (GT && typeof GT.enable === 'function') GT.enable(); } catch (e) { /* gl's own */ }
         try { DO.requestPermission().then(function (r) { if (r === 'granted') listen(); }, function () { /* no: the scroll parallax stays */ }); } catch (e) { /* old */ }
       }, true);
     } else if (DO) listen();
+    w.addEventListener('pointerup', function glTilt() {   // gl v8: NQX.gl.tilt.enable() from the first tap on every phone (iOS asks above, inside the same tap)
+      try { var GT = X.gl && X.gl.tilt; if (GT && typeof GT.enable === 'function' && !off()) { GT.enable(); w.removeEventListener('pointerup', glTilt, true); } } catch (e) { /* gl's own */ }
+    }, true);
     if (w.matchMedia && w.matchMedia('(pointer: fine)').matches) w.addEventListener('pointermove', function (e) {
       if (X.tilt.live && e.pointerType !== 'mouse') return;
       goal.x = clamp1((e.clientX / Math.max(1, w.innerWidth)) * 2 - 1) * 0.6; goal.y = clamp1((e.clientY / Math.max(1, w.innerHeight)) * 2 - 1) * 0.6; kick();
