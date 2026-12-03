@@ -569,7 +569,7 @@ function draw(root, M, demo) {
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
 }
 
-function skeleton(root) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.minHeight = '440px';   // the flat card's height: no shift when it lands (motion round 1)
+function skeleton(root, tall) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.minHeight = tall ? '700px' : '440px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -594,7 +594,9 @@ export function mount(el, ctx0) {
   const kind = String(ctx.scenario || 'long');
   el.classList.add('nqx-cockpit', 'x-root'); el.setAttribute('aria-live', 'polite');
   const st = { input: null, brief: null, M: null, timer: 0, sim: 0 };
-  skeleton(el);
+  // reserve the final height in one step (motion round 1): an open trade already known to the page = the trade card's ~700 px, else the flat card's 440
+  const known = isObj(ctx.feed) && ctx.feed.post ? ctx.feed : fromPage();
+  skeleton(el, demo ? !/^(flat|none)$/.test(kind) : !!(known && known.post && Array.isArray(known.post.open) && known.post.open.length));
   const render = () => { if (!st.input) return; const inp = { ...st.input, brief: st.brief || st.input.brief }; st.M = model(inp, Date.now() / 1000); draw(el, st.M, demo); };
   const tick = () => {      // every second: the ages and the time in trade (text only), a stale switch redraws
     if (document.hidden || !st.M) return;
