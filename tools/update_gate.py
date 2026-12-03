@@ -164,16 +164,20 @@ def compare_news(base: dict, cand: dict, cal: dict) -> dict:
         r = next((x for x in rels if x - MFFU_PRE_S <= t < x + MFFU_POST_S), None)
         if r is None:
             continue
-        if v.get("error") or v.get("lit_routed") or not v.get("atlas_news_flat"):
+        if v.get("error") or v.get("lit_routed") or not v.get("atlas_news_flat") or not v.get("lit_news_flat"):
             viol.append({"at": fmt(t), "release": fmt(r), "what": v.get("error") or
-                         ("LIT entry routed" if v.get("lit_routed") else "ATLAS position not flattened")})
+                         ("LIT entry routed" if v.get("lit_routed") else "ATLAS position not flattened"
+                          if not v.get("atlas_news_flat") else "LIT position held (no NEWS FLAT)")})
     for k, v in sorted((cand.get("points") or {}).items(), key=lambda x: int(x[0])):
         t = int(k)
         r = next((x for x in rels if x - MFFU_PRE_S <= t < x + MFFU_POST_S), None)
         if r is not None and not (v.get("lit_news_block") and v.get("atlas_news_guard")):
             viol.append({"at": fmt(t), "release": fmt(r), "what": "entry not news-blocked "
                          f"(LIT {v.get('lit_news_block')}, ATLAS {v.get('atlas_news_guard')})"})
+    ra, rb = base.get("releases") or {}, cand.get("releases") or {}
+    cal_changed = sorted(d for d in set(ra) | set(rb) if sorted(ra.get(d) or []) != sorted(rb.get(d) or []))
     return {"diffs": diffs, "violations": viol, "points": len(cand.get("points") or {}) + len(cand.get("route") or {}),
+            "calendar_changed": cal_changed,
             "errors": {"base": int(base.get("errors") or 0), "candidate": int(cand.get("errors") or 0)},
             "releases": len(rels)}
 
@@ -184,6 +188,10 @@ def news_verdict(nc: dict) -> tuple:
     if nc["violations"]:
         return "HOLD", 2, (f"news: the candidate trades inside MFFU's -2/+2 min Tier-1 window at {len(nc['violations'])} "
                            f"point(s) (funded Rapid = account lost): do not take this commit")
+    if nc["diffs"] and nc.get("calendar_changed"):
+        return "HOLD", 2, (f"news calendar changed for {', '.join(nc['calendar_changed'])} (the candidate's data/news/events.csv / "
+                           f"tier-1 list): {len(nc['diffs'])} news-window answer(s) move with it, none inside MFFU's window. "
+                           "Expected after a calendar refresh: check the new release times, then take it")
     if nc["diffs"]:
         return "HOLD", 2, f"news: {len(nc['diffs'])} funded-Rapid news-window answer(s) differ from the base: do not take this commit"
     return "SAME", 0, f"news window identical on {nc['points']} probes around {nc['releases']} Tier-1 release(s)"
@@ -262,8 +270,9 @@ def run_gate(base: str, cand: str, sessions: int = 10, days=None, max_polls=None
     out = {"base": bsha, "candidate": csha, "days": days, "files_changed": len(changed), "model_files_changed": mchg}
     try:
         wb, wc = worktree(bsha, os.path.join(tmp, "base")), worktree(csha, os.path.join(tmp, "cand"))
-        cal = news_calendar(os.path.join(wb, "data", "news", "events.csv")) if news else {}
-        ndays = news_days(cal, news_today) if news else []
+        # days from the BASE calendar; MFFU's absolute window from the CANDIDATE's own calendar (a calendar refresh moves both)
+        ndays = news_days(news_calendar(os.path.join(wb, "data", "news", "events.csv")), news_today) if news else []
+        cal = news_calendar(os.path.join(wc, "data", "news", "events.csv")) if news else {}
         with cf.ThreadPoolExecutor(4) as ex:
             if bars:
                 fb = ex.submit(replay, wb, days, os.path.join(tmp, "base.json"), data_dir, max_polls)
@@ -279,6 +288,7 @@ def run_gate(base: str, cand: str, sessions: int = 10, days=None, max_polls=None
         v, code, why = merge_verdicts(bv, nv)
         if nres is not None:
             out["news"] = {"days": ndays, "verdict": nv[0], "why": nv[2], "diffs": nres["diffs"][:50],
+                           "calendar_changed": nres.get("calendar_changed") or [],
                            "violations": nres["violations"][:50], "probes": nres["points"], "releases": nres["releases"]}
         out.update({"verdict": v, "exit": code, "why": why, "trades": cmp["trades"], "polls": cmp["polls"],
                     "state_diff_polls": cmp["state_diff_polls"], "errors": cmp["errors"],

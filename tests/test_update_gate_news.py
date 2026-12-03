@@ -5,7 +5,9 @@ b. compare_news + news_verdict: identical -> SAME; one answer changed -> HOLD; t
    inside MFFU's -2/+2 min -> HOLD with the violation named; a candidate that raises -> ERROR; merge = the worse verdict
 c. real worktrees (news only): HEAD vs HEAD -> SAME; a DELIBERATELY BROKEN news guard (NEWS_PRE_S / NEWS_POST_S 60 s, a
    dangling scratch commit, never a branch) -> HOLD with violations inside MFFU's window; a window that still covers MFFU's
-   but moved (170 s before) -> HOLD on the differences alone
+   but moved (170 s before) -> HOLD on the differences alone; red team 2026-12-03: the LIT Rapid lane's NEWS FLAT removed (a held
+   LIT trade rides through the release) -> HOLD naming it; a calendar refresh moving Dec 4 08:30 -> 08:45 -> HOLD that says
+   "news calendar changed for 2026-12-04" (not a violation)
 """
 from __future__ import annotations
 
@@ -32,18 +34,24 @@ def check(name, ok, info=""):
 
 def broken_commit(pre: int, post: int) -> str:
     """A dangling commit = HEAD with engine/multi_account's news window set to pre / post seconds (no branch, no push)."""
+    return mutant_commit("engine/multi_account.py", r"^NEWS_PRE_S, NEWS_POST_S = \d+, \d+",
+                         f"NEWS_PRE_S, NEWS_POST_S = {pre}, {post}", "broken news window")
+
+
+def mutant_commit(rel: str, pattern: str, repl: str, msg: str) -> str:
+    """A dangling commit = HEAD with one regex replacement in `rel` (no branch, no push)."""
     wt = tempfile.mkdtemp(prefix="gate_news_bad_")
     os.rmdir(wt)
     G.git("worktree", "add", "--detach", "--force", wt, "HEAD")
     try:
-        p = os.path.join(wt, "engine", "multi_account.py")
+        p = os.path.join(wt, *rel.split("/"))
         s = open(p, encoding="utf-8").read()
-        s2 = re.sub(r"^NEWS_PRE_S, NEWS_POST_S = \d+, \d+", f"NEWS_PRE_S, NEWS_POST_S = {pre}, {post}", s, count=1, flags=re.M)
-        assert s2 != s, "NEWS_PRE_S line not found"
+        s2 = re.sub(pattern, repl, s, count=1, flags=re.M)
+        assert s2 != s, f"{pattern!r} not found in {rel}"
         open(p, "w", encoding="utf-8").write(s2)
         env = {**os.environ, "GIT_AUTHOR_NAME": "gate-test", "GIT_AUTHOR_EMAIL": "gate@test", "GIT_COMMITTER_NAME": "gate-test",
                "GIT_COMMITTER_EMAIL": "gate@test"}
-        subprocess.run(["git", "commit", "-q", "-am", "test: broken news window"], cwd=wt, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-am", f"test: {msg}"], cwd=wt, env=env, check=True)
         return G.git("rev-parse", "HEAD", cwd=wt)
     finally:
         G.git("worktree", "remove", "--force", wt, check=False)
@@ -64,7 +72,7 @@ def main(argv=None):
     rel = cal["2026-11-06"][0]
     pt = lambda blk: {"lit_in_news": rel if blk else None, "lit_news_block": blk, "atlas_news_at": rel if blk else None,
                       "atlas_news_guard": blk}
-    rt = lambda inside: {"lit_routed": not inside, "atlas_news_flat": inside}
+    rt = lambda inside: {"lit_routed": not inside, "atlas_news_flat": inside, "lit_news_flat": inside}
     base = {"releases": {"2026-11-06": [rel]}, "errors": 0,
             "points": {str(rel - 300): pt(False), str(rel - 60): pt(True)},
             "route": {str(rel - 300): rt(False), str(rel + 60): rt(True)}}
@@ -106,6 +114,19 @@ def main(argv=None):
         ns = rs.get("news") or {}
         check("c. a moved window that still covers MFFU's (170 s) -> HOLD on the differences, no violation",
               rs.get("verdict") == "HOLD" and ns.get("diffs") and not ns.get("violations"), str(rs)[:600])
+        nolit = mutant_commit("engine/multi_account.py",
+                              r"(if self\.open_t is not None and self\.open_t not in self\.flattened and )self\.in_news\(now\) is not None:",
+                              r"\1False and self.in_news(now) is not None:", "LIT lane NEWS FLAT removed")
+        rl = G.run_gate("HEAD", nolit, bars=False, news_today="2026-12-03")
+        nl = rl.get("news") or {}
+        check("c. red team mutant: the LIT Rapid lane's NEWS FLAT removed (a held trade rides through CPI) -> HOLD, named",
+              rl.get("verdict") == "HOLD" and any("LIT position held" in v["what"] for v in nl.get("violations") or []), str(rl)[:600])
+        moved = mutant_commit("data/news/events.csv", r"^2026-12-04,08:30,", "2026-12-04,08:45,", "calendar refresh moves Dec 4 jobs")
+        rc = G.run_gate("HEAD", moved, bars=False, news_today="2026-12-03")
+        ncc = rc.get("news") or {}
+        check("c. a calendar refresh that moves a probed release -> HOLD saying 'news calendar changed for 2026-12-04', no violation",
+              rc.get("verdict") == "HOLD" and ncc.get("calendar_changed") == ["2026-12-04"] and not ncc.get("violations")
+              and "news calendar changed for 2026-12-04" in rc.get("why", ""), str(rc)[:600])
         check("c. scratch worktrees removed", G.git("worktree", "list") == before, G.git("worktree", "list"))
     print(f"\n{'ALL OK' if not FAIL else 'FAILED: ' + ', '.join(FAIL)}")
     return 1 if FAIL else 0

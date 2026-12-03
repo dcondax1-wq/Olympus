@@ -4,8 +4,8 @@ The bars replay (replay_harness.py) stubs news.guard and rarely has a trade near
 This probe builds the real engine.live.LiveBot (paper adapter, frozen clock, nothing armed, a temp state folder) with a
 funded Rapid 25K (data/rapid.json shape, account "Sim" placeholder) and, on each given day, asks the CODE UNDER TEST:
   dense  every 30 s 08:20-08:40 and 13:50-14:40 ET: LIT lane entry_block / in_news, ATLAS lane guard / news_at
-  route  a few points per window: a LIT entry handed to _route_signals (was it routed to the Rapid lane?) and an ATLAS
-         position held at that second (did tick() flatten it?)
+  route  a few points per window: a LIT entry handed to _route_signals (was it routed to the Rapid lane?), an ATLAS
+         position held at that second (did tick() flatten it?) and a LIT trade held on the Rapid lane (NEWS FLAT?)
 The release times come from the checkout's own calendar (engine/multi_account.tier1_releases -> data/news/events.csv), so
 a candidate that drops a release from the calendar shows too. Run from a worktree root:
     python -X utf8 research/speed/news_probe.py --days 2026-11-13,2026-12-04 --out probe.json
@@ -137,9 +137,19 @@ def probe_route(tmp, day, t) -> dict:
         b2.state = {"model": "lit", "position": None, "lit": {}}
         _safe(lambda: A.tick(None, None, "NQ", int(t)))
         atlas_news_flat = any(r.get("side") == "exit" and r.get("reason") == "NEWS FLAT" for r in A.ledger)
-        return {"lit_routed": lit_routed, "atlas_news_flat": atlas_news_flat}
+        # red team 2026-12-03: a LIT trade HELD on the Rapid lane through t (entered 15 min earlier): does the lane flatten it?
+        b3 = make_bot(tmp + "_l", Clock(t), day)
+        L3 = lane(b3)
+        tl = t - 900
+        pos3 = {**pos, "entry_t": tl}
+        b3.state = {"model": "lit", "position": pos3, "price": 25000.0, "lit": {}}
+        L3.open_t, L3.open_qty = tl, 2
+        L3.seen.add(("entry", tl))
+        _safe(lambda: b3._route_signals({"trades": [], "events": []}, "NQ", int(t), 300))
+        lit_news_flat = L3.open_t is None and tl in getattr(L3, "flattened", ())
+        return {"lit_routed": lit_routed, "atlas_news_flat": atlas_news_flat, "lit_news_flat": bool(lit_news_flat)}
     finally:
-        for f in (tmp, tmp + "_a"):
+        for f in (tmp, tmp + "_a", tmp + "_l"):
             shutil.rmtree(f, ignore_errors=True)
 
 
