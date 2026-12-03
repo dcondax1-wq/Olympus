@@ -128,6 +128,24 @@ def part_e(tmp):
     for f in R._cuts("upd"):
         f(x["upd"])
     check("e. the trimmer cuts it to 8 / 4 / 2 / 1 lines, newest kept", len(x["upd"]) == 1 and x["upd"][0] == upd[0][0])
+    # red team w8-tgquiet-rt: "upd" placed before bf / glog / bx pushed those cards (the Brain page reads them today) out of a 50-70%
+    # full ext. It takes only the leftover room now: on any fill, adding a 15-line upd costs no block that rode without it
+    fill = {k: n for k, n in (("rc", 160), ("ck", 590), ("fl", 150), ("brd", 630), ("life", 350), ("mf", 720), ("k7", 660), ("fq", 300),
+                              ("board_trades", 560), ("at", 560), ("glance", 1000), ("kalshi_rewards", 180), ("kalshi_k1", 110),
+                              ("kalshi_live", 480), ("ap", 170), ("ofp", 260))}
+    long = [{"t": T0 + i, "lvl": "info", "k": "feed_stale", "txt": f"A long plain update line number {i} that says what happened and "
+             "what to do next on the PC today ok"} for i in range(15)]
+    lost, kept = {}, 0
+    for scale in (0.3, 0.5, 0.6, 0.7, 0.8, 1.0):
+        base = {"t": T0, "v": 1, "kind": "le-live", **{k: {"f": "x" * int(n * scale)} for k, n in fill.items()},
+                "bf": {"f": "y" * 1200}, "glog": ["g" * 80] * 5, "bx": {"f": "z" * 600}}
+        got = lambda o: {k for e in R.split(json.loads(json.dumps(o)))[1] for k in e.get("x", {})}
+        g0, g1 = got(base), got({**base, "upd": long})
+        if g0 - g1:
+            lost[scale] = sorted(g0 - g1)
+        kept += "upd" in g1
+    check("e. adding 'upd' cuts no block that rode without it (bf / glog / bx keep their room)", not lost and R.EXT_LAST[-1] == "upd", lost)
+    check("e. ... and it still rides most fills (cut to fewer lines)", kept >= 4, kept)
 
 
 def part_f(tmp):

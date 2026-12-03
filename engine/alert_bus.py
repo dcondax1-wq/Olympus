@@ -774,12 +774,21 @@ EMERGENCY_KINDS = ("bot_stopped", "hedge_risk", "pc_silent", "dll_near", "dd_nea
 EMERGENCY_WORDS = ("no_stop", "stop_missing", "unprotected", "halt_open", "hedge", "guard:recon", "guard:dd:", "guard:dll:",
                    "guard:risk:", "rapid10k:", "guard:quiet:", "risk:throttle", "bot_down", "bot_stopped", "server_down",
                    "not_running", "pc_silent:", "has no stop", "no stop on", "without a stop", "open at the halt",
-                   "into the halt", "hand trade: wait", "hand trade risk")
+                   "into the halt", "hand trade: wait", "hand trade risk",
+                   # red team w8-tgquiet-rt: money-at-risk alarms the first list missed (they fell to "info" = the dashboard only):
+                   # an open trade nobody manages (engine/account_b), the 7-day "TODAY is the last safe day" (engine/keepalive: MFFU
+                   # closes the account / a funded one loses its profits), the critical alarms engine/push hands to the bus as
+                   # crit:<kind> (kill switch, drawdown floor, a feed frozen IN a trade), a passed account with a trade still open,
+                   # NinjaTrader closed in market hours (the bot is blind: no exits, no 15:55 flat)
+                   ":unmanaged:", "is not managed", "ka:today:", "today is the last safe day", "crit:kill", "kill switch",
+                   "crit:eval_floor", "eval_floor", "crit:freeze", "frozen in a trade", "flatten by hand", "position mismatch",
+                   "pass:open:", "still open on it", "nt_down")
 UPDATES_SKIP = ("digest:", "setup:", "prog:")        # never a line of their own (repeats / setup steps; the digest's own post)
 
 
 def chat_class(ev: dict) -> str:
-    """entry | exit | result | your_call | emergency | info | asked | test, of one bus event. Pure, never raises.
+    """entry | exit | result | your_call | emergency | all_clear | info | asked | test, of one bus event. Pure, never raises.
+    all_clear = the "back to normal" of an emergency: the private ntfy topic / the Olympus app, one channel (never Telegram).
     asked = the answer to the owner's own remote command (kind "remote"): he asked, so it goes everywhere as before."""
     try:
         ev = _d(ev)
@@ -805,9 +814,10 @@ def chat_class(ev: dict) -> str:
         words = f"{key} {str(ev.get('title') or '').lower()}"
         back = key.startswith("back:") or ":back:" in key or re.sub(r"^[^\w]+", "", str(ev.get("title") or "").lower()).startswith(
             "back to normal")
-        if not back and (ev.get("dual") or k in EMERGENCY_KINDS or nt in ("pc_silent", "room_low")
-                         or any(w in words for w in EMERGENCY_WORDS)):
-            return "emergency"
+        if ev.get("dual") or k in EMERGENCY_KINDS or nt in ("pc_silent", "room_low") or any(w in words for w in EMERGENCY_WORDS):
+            # red team w8-tgquiet-rt: the "back to normal" of an emergency rides where the alarm rode (ntfy / the app, one buzz):
+            # a BOT DOWN on the phone with its all-clear only on the dashboard left the owner thinking the bot was still down
+            return "all_clear" if back else "emergency"
         if k in ("daily", "payout_ready") or nt in ("daily_summary", "weekly_report", "account_status"):
             if key.startswith(("digest:", "research:", "breaker:")):
                 return "info"
@@ -834,6 +844,8 @@ def chat_kinds(s: dict | None = None) -> tuple:
 def chat_allows(cls: str, s: dict | None = None) -> bool:
     """True = Telegram / Discord may carry this class (the old direct senders: engine/alerts, tools/cloud_monitor). Never raises."""
     kinds = chat_kinds(s)
+    if cls == "all_clear":
+        cls = "emergency"                              # an emergency's all-clear goes wherever its alarm may go
     return cls in ("test", "asked") or "all" in kinds or cls in kinds
 
 
@@ -849,7 +861,7 @@ def route(ev: dict, s: dict | None = None) -> str:
         if chat_ok(ev, s):
             return "chat"
         c = chat_class(ev)
-        if c in ("emergency", "your_call", "entry", "exit", "result"):
+        if c in ("emergency", "all_clear", "your_call", "entry", "exit", "result"):
             return "phone"
         from . import notify as N
         return "phone" if str((s or N.settings()).get("other_alerts") or "updates") == "phone" else "updates"
@@ -1164,7 +1176,7 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
                 from . import notify as N
                 nt = ev.get("notify_type") or NOTIFY_TYPE.get(ev["kind"])
                 if nt and not N.on(nt):
-                    if chat_class(ev) in ("info", "emergency"):
+                    if chat_class(ev) in ("info", "emergency", "all_clear"):
                         to_updates(ev)                     # w8-tgquiet: no phone for it, still a line on the dashboard
                     return "off"
             except Exception:

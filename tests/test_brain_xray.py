@@ -70,7 +70,7 @@ def main():
     rep = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
     from tools import pc_report as PR
     check("e. pc_report: bx built in full() (try/except), rides last (EXT_LAST = bf, glog, bx), cut 900 / 500 then out",
-          "bx = brain_xray.build(hb)" in rep and PR.EXT_LAST[-1] == "bx" and len(PR._cuts("bx")) == 2)
+          "bx = brain_xray.build(hb)" in rep and [k for k in PR.EXT_LAST if k != "upd"][-1] == "bx" and len(PR._cuts("bx")) == 2)
     core, exts = PR.split({"v": 1, "kind": "le-live", "t": 1, "lite": True, "bx": x, "glog": {"lit": [["01:00", "a"]]}})
     got = [e for e in exts if "bx" in (e.get("x") or {})]
     check("e. split(): bx lands in an ext post (not the core), under the post limit", got and "bx" not in core and "bx" not in (core.get("x") or {}) and all(len(json.dumps(e)) <= PR.MAX_STATUS_BYTES for e in exts), [list(e) for e in exts])

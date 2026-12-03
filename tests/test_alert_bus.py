@@ -550,12 +550,30 @@ def part_o(b):
         "your call": AB.chat_class({"kind": "tp_alert", "key": "tpa:1", "title": "ATLAS 25K is +2.6R and turning"}),
         "test": AB.chat_class({"kind": "test"}),
         "remote answer": AB.chat_class({"kind": "remote", "key": "remote:t1:done", "title": "Remote status: done"}),
+        # red team w8-tgquiet-rt: money-at-risk alarms the first word list sent to the dashboard only
+        "unmanaged": AB.chat_class(AB.from_problem({"code": "atlas_unmanaged", "key": "acctb:unmanaged:2026-12-03:atlas"},
+                                                   {"title": "ATLAS 25K: an open trade is NOT managed", "body": "b"})),
+        "7-day today": AB.chat_class(AB.from_problem({"code": "keepalive", "key": "ka:today:lit:2026-12-03"},
+                                                     {"title": "Zlarior 50K: TODAY is the last safe day to trade", "body": "b"})),
+        "kill": AB.chat_class(AB.from_problem({"code": "kill", "key": "crit:kill:2026-12-03"}, {"title": "KILL SWITCH fired", "body": "b"})),
+        "floor": AB.chat_class(AB.from_problem({"code": "eval_floor", "key": "crit:eval_floor:50000"}, {"title": "Drawdown left $300", "body": "b"})),
+        "frozen": AB.chat_class(AB.from_problem({"code": "freeze", "key": "crit:fz1"}, {"title": "FEED FROZEN in a trade", "body": "b"})),
+        "passed open": AB.chat_class({"kind": "problem", "key": "pass:open:lit:ab12:2026-12-03", "notify_type": "problems",
+                                      "title": "Zlarior 50K PASSED but a trade is still open on it (L)"}),
+        "nt down": AB.chat_class(AB.from_report({"key": "cond:nt_down", "title": "NinjaTrader is not running on the PC"})),
+        "ka eve": AB.chat_class(AB.from_problem({"code": "keepalive", "key": "ka:eve:lit:2026-12-03", "soft": True},
+                                                {"title": "Zlarior 50K: the next session is the last safe day to trade", "body": "b"})),
+        "atlas no start": AB.chat_class(AB.from_problem({"code": "atlas_no_start", "key": "acctb:nostart:2026-12-03:atlas", "soft": True},
+                                                        {"title": "ATLAS 25K did not start", "body": "b"})),
+        "back feed": AB.chat_class(AB.from_report({"key": "back:feed_stale", "title": "Back to normal", "body": "bars again"})),
     }
     want = {"entry": "entry", "exit": "exit", "report open": "entry", "day": "result", "week": "result", "passed": "result",
             "payout": "result", "feed stale": "info", "fast feed": "info", "restarted": "info", "clock": "info", "update": "info",
-            "ready": "info", "brief": "info", "digest": "info", "back": "info", "no stop": "emergency", "halt": "emergency",
+            "ready": "info", "brief": "info", "digest": "info", "back": "all_clear", "no stop": "emergency", "halt": "emergency",
             "hedge": "emergency", "bot down": "emergency", "pc silent": "emergency", "dd": "emergency", "your call": "your_call",
-            "test": "test", "remote answer": "asked"}
+            "test": "test", "remote answer": "asked", "unmanaged": "emergency", "7-day today": "emergency", "kill": "emergency",
+            "floor": "emergency", "frozen": "emergency", "passed open": "emergency", "nt down": "emergency", "ka eve": "info",
+            "atlas no start": "info", "back feed": "info"}
     bad = {k: (cls[k], v) for k, v in want.items() if cls[k] != v}
     check("o. every alert's class: entries / exits / results vs emergencies vs the rest", not bad, str(bad))
     s = N.merge({})
@@ -629,11 +647,25 @@ def part_o(b):
               and r["ok"], str((r, b.net.hit())))
     finally:
         N.settings = keep_s
+    # red team w8-tgquiet-rt: an emergency's "back to normal" rides where the alarm rode (ONE phone channel), never Telegram
+    b.net.calls.clear()
+    b.web_calls.clear()
+    r = AB.deliver(AB.from_report({"key": "back:bot_down:o5", "title": "Back to normal", "body": "The bot polls again."}))
+    feed = UF.read(path=feed_path)
+    check("o. bot down's all-clear: one phone channel (ntfy or the app), no Telegram / Discord, an 'ok' line in the Updates spot",
+          r["ok"] and r["route"] == "phone" and len(r["receipts"]) == 1 and "telegram" not in b.net.hit() and "discord" not in b.net.hit()
+          and any(x["lvl"] == "ok" for x in feed), str((r, b.net.hit(), feed[:2])))
+    r = AB.deliver(AB.from_report({"key": "back:feed_stale:o5", "title": "Back to normal", "body": "Bars again."}))
+    check("o. feed stale's all-clear: the Updates spot only (its alarm was dashboard-only too)", r["route"] == "updates", str(r))
+    check("o. telegram_kinds with 'emergency' also carries its all-clear", AB.chat_allows("all_clear", N.merge({"telegram_kinds": ["emergency"]}))
+          and not AB.chat_allows("all_clear", N.merge({})))
     # TEST_ALERT still reaches Telegram
     r = AB.deliver({"kind": "test", "key": "", "title": AB.TEST_TITLE, "body": AB.TEST_BODY, "only": ["telegram"], "backoff": ()})
     check("o. TEST_ALERT still goes to Telegram", list(r["receipts"]) == ["telegram"], str(r))
     # the old direct senders follow the same rule
     from engine import alerts as OLD
+    check("o. engine/alerts: the Settings page's test button (server.py: no kind = 'test') still reaches Telegram",
+          OLD._chat_class_ok("test") and 'body.get("kind", "test")' in open(os.path.join(ROOT, "server.py"), encoding="utf-8").read())
     check("o. engine/alerts (old direct chat path): entry / exit / daily only", OLD._chat_class_ok("entry") and OLD._chat_class_ok("exit")
           and OLD._chat_class_ok("daily") and not any(OLD._chat_class_ok(k) for k in ("guard", "system", "signal", "regime", "risk", "error")))
     sys.path.insert(0, os.path.join(ROOT, "tools"))

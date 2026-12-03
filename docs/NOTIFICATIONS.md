@@ -8,6 +8,10 @@
 > Updates spot only (engine/updates_feed -> the status post's `upd`: newest first, <= 15 lines {t, lvl, k, txt}, an `ok`
 > heartbeat line on top when nothing is wrong). `other_alerts: "phone"` = those also on ntfy / the app (never Telegram);
 > `telegram_kinds: ["all"]` = the old routing. Tests: `tests.test_alert_bus` (part o), `tests.test_updates_feed`.
+> Red team (w8-tgquiet-rt): also emergencies: an open trade nobody manages, "TODAY is the last safe day" (7-day rule), the kill
+> switch, the drawdown floor, a feed frozen IN a trade, a passed account with a trade still open, NinjaTrader closed in market
+> hours. An emergency's "back to normal" goes to ONE phone channel (ntfy or the app), never Telegram. `upd` rides last in the
+> extra status posts (leftover room only, so the Brain cards keep theirs).
 
 
 Owner, 2026-11-19: "I want notifications on my phone." Since 2026-11-19 your PC sends them straight to the **Olympus** app on your

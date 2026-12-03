@@ -105,7 +105,7 @@ def _short(text: str, kind: str) -> str:
 
 
 # w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits and results only): this old direct path's kinds -> the bus's classes
-LEGACY_CLASS = {"entry": "entry", "exit": "exit", "daily": "result"}
+LEGACY_CLASS = {"entry": "entry", "exit": "exit", "daily": "result", "test": "test"}
 
 
 def _chat_class_ok(kind: str) -> bool:
