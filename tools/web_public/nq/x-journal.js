@@ -594,7 +594,7 @@ function mount(el, ctx) {
     const stage = h('div', 'xj-stage'); const plane = h('div', 'xj-plane'); const cv = h('canvas'); cv.setAttribute('role', 'img'); plane.appendChild(cv); stage.appendChild(plane);
     const hud = h('div', 'xj-hud'); R.hudClock = h('b', '', '--:-- ET'); R.hudPl = h('span', '', ''); hud.appendChild(R.hudClock); hud.appendChild(R.hudPl); stage.appendChild(hud);
     R.kind = h('span', 'xj-kind', '…'); stage.appendChild(R.kind);
-    ov.appendChild(stage); R.cv = cv;
+    ov.appendChild(stage); R.cv = cv; R.stage = stage; R.plane = plane;
     R.cap = h('p', 'xj-cap'); R.cap.setAttribute('aria-live', 'polite'); ov.appendChild(R.cap);
     const ctl = h('div', 'xj-ctl');
     R.btn = btn('xj-pbtn', 'play', 'Play', () => (R.playing ? pause() : play()));
@@ -643,6 +643,7 @@ function mount(el, ctx) {
       if (S.R !== R) return;
       if (events && !t.steps) t.steps = stepsFor(t, events);
       R.F = frameOf(t, bars);
+      mount3d(R);
       R.n = R.F ? R.F.bars.length : 60;
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
       R.kind.className = `xj-kind ${R.F ? 'bars' : 'sketch'}`;
@@ -652,6 +653,68 @@ function mount(el, ctx) {
       if (REDUCE) { R.p = R.n - 1; paint(); } else { R.p = 0; paint(); play(); }
     };
     if (t.bars) ready(t.bars, null); else dayData(S, t.day).then((d) => ready(d && d.bars, d && d.events));
+  }
+  /**
+   * the 3D replay (x-gl, the page's ONE WebGL engine; never our own context): candles as glowing bars, entry / stop / target as see-through
+   * planes into the depth, the gold close ribbon drawing on, a glow + burst at the exit. The 2D canvas stays until the first 3D frame, and
+   * for good when 3D is off (reduced motion, low power, no WebGL): the poster.
+   */
+  function mount3d(R) {
+    const G = window.NQX && window.NQX.gl;
+    if (!G || typeof G.view !== 'function' || !R.F || R.v3) return;
+    const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box);
+    const t = R.t, B = R.F.bars, n = B.length;
+    try {
+      R.v3 = G.view(box, (c) => {
+        const T = c.THREE, Cc = c.C, W = 5.0, HH = 2.5, grp = new T.Group(); c.scene.add(grp);
+        let lo = Infinity, hi = -Infinity; for (const b of B) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }
+        for (const v of [t.entry, t.stop, t.exit, t.target]) if (num(v) !== null && (v !== t.target || Math.abs(v - t.entry) < (hi - lo) * 1.6)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+        const X = (i) => -W / 2 + (i + 0.5) * W / n, Y = (v) => -HH / 2 + (v - lo) / (hi - lo) * HH, bw = Math.max(0.012, W / n * 0.62);
+        const geo = new T.BoxGeometry(1, 1, 1), mk = (col) => new T.InstancedMesh(geo, new T.MeshBasicMaterial({ color: col }), n);
+        const body = [mk(Cc.mint), mk(Cc.red)], wick = [mk(Cc.mint), mk(Cc.red)], idx = [[], []], m = new T.Matrix4();
+        B.forEach((b, i) => { const k = b[4] >= b[1] ? 0 : 1, j = idx[k].length; idx[k].push(i);
+          m.compose(new T.Vector3(X(i), (Y(b[1]) + Y(b[4])) / 2, 0), new T.Quaternion(), new T.Vector3(bw, Math.max(0.008, Math.abs(Y(b[4]) - Y(b[1]))), bw)); body[k].setMatrixAt(j, m);
+          m.compose(new T.Vector3(X(i), (Y(b[2]) + Y(b[3])) / 2, 0), new T.Quaternion(), new T.Vector3(bw * 0.18, Math.max(0.008, Y(b[2]) - Y(b[3])), bw * 0.18)); wick[k].setMatrixAt(j, m); });
+        for (const q of body.concat(wick)) { q.count = 0; q.frustumCulled = false; grp.add(q); }   // instance bounds are not tracked: never cull
+        // the levels: planes reaching back into the depth from the entry bar on, a bright front edge, a label
+        const x0 = X(R.F.entryI) - W / n / 2, span = W / 2 - x0;
+        const level = (v, col, op, txt) => {
+          if (num(v) === null) return;
+          const pl = new T.Mesh(new T.PlaneGeometry(span, 1.4), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false }));
+          pl.rotation.x = -Math.PI / 2; pl.position.set(x0 + span / 2, Y(v), -0.55); grp.add(pl);
+          const edge = c.h.ribbon([[x0, Y(v), 0.15], [W / 2, Y(v), 0.15]], { width: 0.012, color: col, opacity: 0.9 }); grp.add(edge);
+          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.12, color: col }); lab.position.set(x0 + 0.62, Y(v) + 0.1, 0.2); grp.add(lab);
+        };
+        level(t.target, Cc.mint, 0.10, 'TGT'); level(t.stop, Cc.red, 0.14, 'STOP'); level(t.entry, Cc.gold, 0.16, 'ENTRY');
+        const zone = (a, b, col, op) => { if (num(a) === null || num(b) === null) return; const hgt = Math.abs(Y(a) - Y(b)); const z = new T.Mesh(new T.BoxGeometry(span, hgt, 0.5), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); z.position.set(x0 + span / 2, (Y(a) + Y(b)) / 2, -0.3); grp.add(z); };
+        zone(t.entry, t.stop, Cc.red, 0.07); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.05);
+        const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.03, color: 'gold', opacity: 0.9 }); grp.add(rib);
+        const ent = c.h.glowSprite(Cc.gold, 0.35); ent.position.set(X(R.F.entryI), Y(t.entry), 0.25); ent.visible = false; grp.add(ent);
+        const win = Math.round(t.usd || 0) >= 0, ex = c.h.glowSprite(win ? Cc.mint : Cc.red, 0.5); ex.visible = false; grp.add(ex);
+        if (num(t.exit) !== null) ex.position.set(X(R.F.exitI), Y(t.exit), 0.25);
+        c.camera.position.set(0, 0.9, 5.9); c.camera.lookAt(0, 0.22, 0);
+        let lastK = -1, burst = false, clock = 0;
+        return {
+          update(dt) {
+            const RR = S.R === R ? R : null; if (!RR) return;
+            clock += dt || 0;
+            const k = Math.min(n, Math.floor(RR.p) + 1);
+            if (k !== lastK) {
+              lastK = k;
+              for (const q of [0, 1]) { let cnt = 0; while (cnt < idx[q].length && idx[q][cnt] < k) cnt++; body[q].count = cnt; wick[q].count = cnt; body[q].instanceMatrix.needsUpdate = true; wick[q].instanceMatrix.needsUpdate = true; }
+              if (k >= 2) rib.setPoints(B.slice(0, k).map((b, i) => [X(i), Y(b[4]), 0.2]));
+              ent.visible = k > R.F.entryI;
+              const out = !t.open && num(t.exit) !== null && k > R.F.exitI; ex.visible = out;
+              if (out && !burst) { burst = true; c.h.burst(grp, { at: [ex.position.x, ex.position.y, 0.3], color: win ? Cc.mint : Cc.red, count: 40 }); }
+              if (!out) burst = false;
+            }
+            grp.rotation.y = Math.sin(clock * 0.35) * 0.09 - 0.12; grp.rotation.x = 0.06;
+          },
+          dispose() {},
+        };
+      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => {}; } });
+    } catch (_) { R.v3 = null; }
   }
   /** the time at the playhead: a bar's close (bars) or a share of entry..exit (sketch) */
   function atTime(R) {
@@ -664,6 +727,7 @@ function mount(el, ctx) {
     const R = S.R; if (!R) return;
     const t = R.t, at = atTime(R);
     const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
+    if (R.v3 && !R.on3d && R.v3.frames > 0 && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;
@@ -704,6 +768,7 @@ function mount(el, ctx) {
   function closeReplay() {
     const R = S.R; if (!R) return;
     pause(); S.R = null;
+    if (R.v3) { try { R.v3.remove(); } catch (_) { /* gone */ } R.v3 = null; }
     document.removeEventListener('keydown', R.onKey); window.removeEventListener('resize', R.onResize);
     document.body.style.overflow = R.bodyOverflow || '';
     if (R.ov && R.ov.parentNode) R.ov.parentNode.removeChild(R.ov);
