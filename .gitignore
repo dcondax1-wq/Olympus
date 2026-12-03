@@ -98,6 +98,7 @@ data/push_pc_key.json
 
 # PC bot automation (engine/autoupdate.py, engine/autoresume.py): owner opt-ins + results, machine-local
 data/autoupdate.json
+data/autoupdate.lock
 data/auto_resume.json
 data/_nt_probe_state.json
 data/accounts.json

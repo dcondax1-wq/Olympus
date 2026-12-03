@@ -675,14 +675,9 @@ class RemoteControl:
             au.file_log("remote update (owner, phone) in the trading hours: midday rules")
             st = {**state, "enabled": True, "last_midday": None}       # the owner asked: no 15-minute wait
             res = au.run_update(sh, "midday", now, None, state=st, park=False,
-                                bot_ok=au.midday_bot_reason(self.bot, now, state))
-            if res.get("restart"):                                       # tests took minutes: still flat + done right now?
-                why = au.midday_bot_reason(self.bot, time.time(), au.load_state())
-                if why:
-                    sh.git("reset", "--keep", res["old"])
-                    back = au.git_head(sh) == res["old"]
-                    res = {**res, "status": "skipped" if back else "failed", "restart": False,
-                           "reason": f"bot update undone before the restart ({why})" if back else f"could not undo ({why}): fix by hand"}
+                                bot_ok=au.midday_bot_reason(self.bot, now, state),
+                                # tests took minutes: still flat + done right before the restart? else the full rollback
+                                recheck=lambda: au.midday_bot_reason(self.bot, time.time(), au.load_state()))
             au.record(res)
             return res
         au.file_log("remote update (owner, " + ("Telegram, force" if force else "phone") + ")")

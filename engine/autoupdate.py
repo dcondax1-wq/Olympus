@@ -487,7 +487,8 @@ def from_main(sh, path: str, old: str, new: str) -> str | None:
 
 
 def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None, src: dict | None = None,
-                 crash_sha: str | None = None, park: bool = False, now=None, park_force: bool = False, gate=None) -> dict:
+                 crash_sha: str | None = None, park: bool = False, now=None, park_force: bool = False, gate=None,
+                 keep_gen: bool = False) -> dict:
     """Move the checkout to origin/<branch> (fast-forward only), the one way every update runs: the auto-update, the
     phone's "update", UPDATE.bat and START BOT (`python -m engine.autoupdate --pull`), the dashboard's Start page.
     Before the dirty check: ATLAS's account block an older version wrote into second_model.json goes to
@@ -595,6 +596,16 @@ def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None
         res["kept_local"] = kept_local[:20]
         log(f"kept {len(kept_local)} local change(s) the update does not touch: {', '.join(kept_local[:6])}")
     hit = [p for p in gen_dirty if p in changed]        # bot-made files the update replaces: back to HEAD, else the ff fails
+    if hit and keep_gen:
+        # e3-fastlane red team: in the trading hours the bot's own lines (research/CONFLUENCE_LOG.md, research/lit/live_*.json ...)
+        # are kept: their local bytes go back on top of the new commit after the merge (and after a rollback)
+        res["gen_local"] = {}
+        for p in hit:
+            try:
+                with open(os.path.join(sh.cwd, *p.split("/")), "rb") as fh:
+                    res["gen_local"][p] = fh.read()
+            except OSError:
+                pass
     if hit:
         c, out = generated_files.discard(sh.git, hit)
         log(f"reset {len(hit)} bot-made file(s) the update replaces: {', '.join(hit[:6])}"
@@ -631,7 +642,19 @@ def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None
             # reads them from this reason)
             return done("failed", f"fast-forward refused: {(out.strip() or out2.strip())}"[:4000], alert=True)
     log(f"fast-forwarded {old[:7]} -> {new[:7]} ({len(changed)} files)")
+    if res.get("gen_local"):
+        write_back(sh, res["gen_local"], log)
     return done("updated", f"{old[:7]} -> {new[:7]}")
+
+
+def write_back(sh, files: dict | None, log=None) -> None:
+    """Put the bot-written local bytes back (fast_forward keep_gen). Never raises."""
+    for p, data in (files or {}).items():
+        try:
+            with open(os.path.join(sh.cwd, *p.split("/")), "wb") as fh:
+                fh.write(data)
+        except OSError as e:
+            (log or (lambda t: None))(f"could not keep the local {p} ({e.__class__.__name__})")
 
 
 def _stash_top(sh) -> str | None:
@@ -1004,6 +1027,8 @@ BOT_PATHS = ("engine/", "server.py", "live_model", "second_model.json", "account
 # research/ data the RUNNING bot reads once and keeps for the life of the process (engine/lifecycle._rules_file: the MFFU
 # limits that make it stand down; engine/firms: the firm rule profiles): a change restarts the bot (redteam 2026-11-21)
 RESTART_DATA = ("research/lit/mffu_rules.json", "research/props/firm_rules.json")
+RESTART_CODE_DIRS = ("research/orderflow/",)  # *.py here is imported by the running bot (the Sim order-flow lane): bot code
+PIP_INPUTS = ("requirements.txt", "requirements-cloud.txt", "pyproject.toml", "setup.py", "setup.cfg")
 IMPORT_CHECK = ["-X", "utf8", "-c", "import server; print('[PASS] the bot server imports (%d routes)' % len(server.app.routes))"]
 IMPORT_TIMEOUT_S = 120
 CRASH_RUNS = 3
@@ -1025,6 +1050,8 @@ def site_only(path: str) -> bool:
         p = p[2:]
     if p in RESTART_DATA:
         return False
+    if p.startswith(RESTART_CODE_DIRS) and p.endswith(".py"):
+        return False                                  # e3-fastlane red team: code the running bot imports (Sim order-flow lane)
     return p.startswith(SITE_ONLY) or ("/" not in p and p.lower().endswith(".md"))
 
 
@@ -1180,9 +1207,60 @@ def selftest_step(sh, old: str | None, args=None, timeout: float = SELFTEST_TIME
     return {"code": c, "held": held if c != 0 else None, "out": out}
 
 
-def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = None, state: dict | None = None,
+LOCK_NAME = "autoupdate.lock"
+LOCK_STALE_S = 3 * 3600          # a lock older than this is a crashed run's leftover (an update takes minutes, pip <= 15 min)
+LOCK_PATH = None                 # tests: another file (default: next to STATE_PATH)
+
+
+def _lock_path(cwd: str | None = None) -> str:
+    """data/autoupdate.lock of the checkout being updated (the PC: this folder's data/; a test's temp repo: its own)."""
+    return LOCK_PATH or os.path.join(cwd or ROOT, "data", LOCK_NAME)
+
+
+def take_lock(path: str | None = None, now=None) -> bool:
+    """One update at a time on this PC (the 15-minute / hourly / daily check, the phone's update, --check): an O_EXCL file in
+    data/. A stale one (LOCK_STALE_S) is taken over. Never raises (an unwritable data/ = no lock taken = refused)."""
+    path = path or _lock_path()
+    now = time.time() if now is None else now
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            if now - os.path.getmtime(path) > LOCK_STALE_S:
+                os.remove(path)
+        except OSError:
+            pass
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        with os.fdopen(fd, "w") as fh:
+            fh.write(f"{os.getpid()} {int(now)}\n")
+        return True
+    except OSError:
+        return False
+
+
+def drop_lock(path: str | None = None) -> None:
+    try:
+        os.remove(path or _lock_path())
+    except OSError:
+        pass
+
+
+def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = None, state: dict | None = None, **kw) -> dict:
+    """_run_update under the one-update-at-a-time lock (e3-fastlane red team: the phone's update and the 15-minute check never
+    run together). Held = skipped, nothing touched."""
+    lp = _lock_path(getattr(sh, "cwd", None))
+    if not take_lock(lp):
+        t = int(time.time() if now is None else now)
+        return {"t": t, "mode": mode, "status": "skipped", "reason": "another update is running right now", "old": None,
+                "new": None, "restart": False, "alert": False}
+    try:
+        return _run_update(sh, mode, now, flat, state, **kw)
+    finally:
+        drop_lock(lp)
+
+
+def _run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = None, state: dict | None = None,
                tests=TESTS, branch: str = BRANCH, env=None, all_hours: bool = False, selftest: bool | None = None,
-               park: bool | None = None, park_force: bool = False, bot_ok: str | None = "the midday bot update is off") -> dict:
+               park: bool | None = None, park_force: bool = False, bot_ok: str | None = "the midday bot update is off", recheck=None) -> dict:
     """One check. Returns {"status", "reason", "old", "new", "restart", "alert"}; status: off | skipped | up_to_date |
     updated | rolled_back | failed. `flat` = flat_reason (None = flat). Pure apart from `sh`. selftest: run the PC
     self-test after `tests` (selftest_step; a regression holds the update back: rolled back, "held" = the check).
@@ -1222,12 +1300,15 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
             restart_, bot_paths = needs_restart(paths)
             if not restart_:
                 return None
+            pip_in = [p for p in paths if str(p).replace("\\", "/").split("/")[-1] in PIP_INPUTS]
+            if pip_in:      # pip would run under the live server: an install waits for the evening even with the flag on
+                return f"{pip_in[0]} changed: pip runs only outside the trading hours (waits for 16:00 ET)"
             if bot_why is None:
                 return None
             return (f"bot code changed ({', '.join(bot_paths[:3]) or 'unknown files'}): waits for 16:00 ET"
                     f" ({bot_why})")
     ff = fast_forward(sh, branch, skip_sha=state.get("bad_sha"), crash_sha=state.get("crash_sha"), park=bool(park), now=now,
-                      park_force=bool(park and park_force), gate=gate)
+                      park_force=bool(park and park_force), gate=gate, keep_gen=midday)
     old, new, changed = ff.get("old"), ff.get("new"), ff.get("changed") or []
     res.update(old=old, new=new)
     if ff.get("parked"):
@@ -1238,7 +1319,7 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
     if ff["status"] != "updated":
         return done(ff["status"], ff["reason"], alert=ff.get("alert", False))
 
-    def rollback(why, held=None):
+    def rollback(why, held=None, undo=False):
         # the self-tests may rewrite bot-made files; --keep refuses on a locally changed file the ff changed
         c2, st2 = sh.git("status", "--porcelain", "--untracked-files=no")
         if c2 == 0:
@@ -1248,6 +1329,7 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
         if back:
             put_back(sh, ff.get("restore"))             # files checked out from main by hand: as they were before
             restore_untracked(sh, ff.get("untracked_moved"), new)   # the untracked files the self-heal cleared for the merge
+            write_back(sh, ff.get("gen_local"), sh.log)                # the bot's own lines, kept (midday)
         unpark = ""
         if back and ff.get("parked") and ff.get("stash"):
             # red team day-zerotouch2: the old code must run WITH the owner's hand edit again (the stash was taken on `old`)
@@ -1256,6 +1338,11 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
                       f"; your parked edit ({', '.join(ff['parked'][:2])}) stays in git stash ({str(o3).strip()[-80:]})")
         if "requirements.txt" in changed:
             sh.py(["-m", "pip", "install", "-q", "-r", "requirements.txt"], timeout=900)
+        if undo:            # e3-fastlane: the bot stopped being done / flat during the tests: undone, NOT marked bad
+            return done("skipped" if back else "failed",
+                        f"bot update {new[:7]} undone before the restart ({why}); taken at the next allowed moment" if back
+                        else f"bot update {new[:7]}: could not undo before the restart ({why}; {rout.strip()[-120:]}): fix by hand",
+                        alert=not back, restart=False, **({} if back else {"bad_sha": new}))
         return done("rolled_back" if back else "failed",
                     f"new code {new[:7]}: {why}; " + (f"rolled back to {old[:7]}, the version that ran fine{unpark}" if back
                                                        else f"ROLLBACK FAILED ({rout.strip()[-120:]}): fix by hand"),
@@ -1289,6 +1376,13 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
     sh.log(f"server import check -> {'ok' if ok else 'FAILED'}")
     if not ok:
         return rollback(f"the new bot server does not import ({words})", held="Bot server starts (imports)")
+    if recheck is not None:          # e3-fastlane (midday): still flat + done right before the restart? else the full rollback
+        try:
+            why = recheck()
+        except Exception as e:  # noqa: BLE001
+            why = f"cannot tell ({e.__class__.__name__})"
+        if why:
+            return rollback(why, undo=True)
     return done("updated", f"{old[:7]} -> {new[:7]}, self-tests passed", restart=True, changed=changed[:200])
 
 
@@ -1635,18 +1729,21 @@ class DailyUpdater:
         try:
             file_log(f"{mode} check (server)")
             res = run_update(sh or Shell(log=file_log), mode, now, None, state=load_state(self.state_path), tests=tests,
-                             all_hours=bot_all_hours(self.bot), **({"bot_ok": bot_ok} if mode == "midday" else {}))
-            if mode == "midday" and res.get("restart"):
-                # the tests took minutes: the bot must still be flat + done right before the restart, else the checkout goes back
-                # (not marked bad: the same commit is taken at the next allowed moment) and the bot keeps running untouched
-                why = midday_bot_reason(self.bot, self.clock(), load_state(self.state_path), optin=optin)
-                if why:
-                    sh2 = sh or Shell(log=file_log)
-                    sh2.git("reset", "--keep", res["old"])
-                    back = git_head(sh2) == res["old"]
-                    res = {**res, "status": "skipped" if back else "failed", "restart": False, "alert": not back,
-                           "reason": (f"bot update {str(res['new'])[:7]} undone before the restart ({why}); taken later" if back
-                                      else f"bot update {str(res['new'])[:7]}: could not undo before the restart ({why}): fix by hand")}
+                             all_hours=bot_all_hours(self.bot),
+                             **({"bot_ok": bot_ok,
+                                 # the tests took minutes: still flat + done right before the restart? else run_update's full
+                                 # rollback (not marked bad: taken at the next allowed moment), the bot keeps running untouched
+                                 "recheck": lambda: midday_bot_reason(self.bot, self.clock(), load_state(self.state_path),
+                                                                      optin=optin)} if mode == "midday" else {}))
+            if mode == "midday" and res.get("alert"):
+                # red team: a stuck failure alerts ONCE per failing commit, not every 15 minutes
+                k = f"{res.get('status')}:{res.get('new') or str(res.get('reason') or '')[:60]}"
+                s0 = load_state(self.state_path)
+                if s0.get("midday_alerted") == k:
+                    res["alert"] = False
+                else:
+                    s0["midday_alerted"] = k
+                    save_state(s0, self.state_path)
             if mode in ("hourly", "midday") and res.get("status") == "skipped":
                 res["alert"] = False                   # the halt check alerts about a dirty tree etc.; not every hour
             record(res, path=self.state_path)

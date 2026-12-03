@@ -7,6 +7,10 @@
      inside 01:50-16:00 ET (hourly / daily untouched); a bot no longer flat right before the restart = the update is undone
   d. the phone's 'update' (engine/remote_ctl) in the trading hours: site-only applied even with a trade open; bot code refused
      with the flag off; outside the hours the old path
+  e. red team: the undo before the restart is the full rollback (a bot-made file the tests rewrote no longer blocks it); a change
+     to requirements.txt waits for the evening even with the flag on; one update at a time (file lock, stale lock taken over);
+     a site apply keeps the bot's own lines in a bot-written tracked file; research/orderflow/*.py is bot code; a stuck failure
+     alerts once per commit
     python -X utf8 -m tests.test_autoupdate_fastlane
 """
 from __future__ import annotations
@@ -212,6 +216,74 @@ def part_d(tmp):
     ok(st == "refused" and "not flat" in msg, "17:10 ET: the old path (flat first)", (st, msg))
 
 
+def part_e(tmp):
+    print("e. red team fixes")
+    import subprocess as sp_
+    # 1. undo = the full rollback
+    r = Repo(os.path.join(tmp, "e1"))
+    r.push({"data/GEX_1d.csv": "t,v\n1,2\n"}, "gex")
+    au.run_update(au.Shell(cwd=r.pc), "manual", now=WED17 + 86400 * 3, state={"enabled": True}, tests=OK_T, branch="main", env={})
+    old = r.head()
+    r.push({"engine/bot.py": "X = 7\n", "data/GEX_1d.csv": "t,v\n1,3\n"}, "bot + gex")
+    rewrite = [["-c", "open('data/GEX_1d.csv','w').write('t,v\\n9,9\\n')"]]          # the running bot rewrites it meanwhile
+    res = au.run_update(au.Shell(cwd=r.pc), "midday", now=WED1545, state={"enabled": True}, tests=rewrite, branch="main", env={},
+                        bot_ok=None, recheck=lambda: "not flat: a hand trade opened")
+    ok(res["status"] == "skipped" and r.head() == old and not res.get("bad_sha") and not res.get("restart")
+       and "undone before the restart" in res["reason"], "undo before the restart with a bot-rewritten file: back on the old commit", res)
+    # 2. pip inputs
+    r2 = Repo(os.path.join(tmp, "e2"))
+    h2 = r2.head()
+    r2.push({"requirements.txt": "fastapi\n", "engine/bot.py": "X = 8\n"}, "deps")
+    res = run(r2, {"fast_update": True}, now=WED1545, bot_ok=None)
+    ok(res["status"] == "skipped" and r2.head() == h2 and "requirements.txt" in res["reason"] and not r2.sh.calls,
+       "flag on, everything done, requirements.txt changed: waits for the evening, nothing run", res)
+    # 3. one at a time
+    r3 = Repo(os.path.join(tmp, "e3"))
+    h3 = r3.head()
+    r3.push({"docs/L.md": "l\n"}, "site")
+    lp = au._lock_path(r3.pc)
+    ok(au.take_lock(lp), "the lock is taken")
+    res = run(r3, {})
+    ok(res["status"] == "skipped" and "another update" in res["reason"] and r3.head() == h3, "a second update meanwhile: skipped", res)
+    au.drop_lock(lp)
+    res = run(r3, {})
+    ok(res["status"] == "updated" and not os.path.exists(lp), "after it: runs, and the lock is gone again", res)
+    au.take_lock(lp)
+    os.utime(lp, (WED10 - 4 * 3600, WED10 - 4 * 3600))
+    ok(au.take_lock(lp, now=WED10), "a 4-hour-old lock (a crashed run) is taken over")
+    au.drop_lock(lp)
+    # 4. bot-written tracked file keeps its local lines; research/orderflow/*.py = bot code
+    r4 = Repo(os.path.join(tmp, "e4"))
+    r4.push({"research/CONFLUENCE_LOG.md": "# log\n"}, "log")
+    au.run_update(au.Shell(cwd=r4.pc), "manual", now=WED17 + 86400 * 3, state={"enabled": True}, tests=OK_T, branch="main", env={})
+    with open(os.path.join(r4.pc, "research", "CONFLUENCE_LOG.md"), "a") as fh:
+        fh.write("bot line 10:01\n")
+    r4.push({"research/CONFLUENCE_LOG.md": "# log\nfrom the push\n", "docs/M.md": "m\n"}, "site + log")
+    res = run(r4, {})
+    txt = open(os.path.join(r4.pc, "research", "CONFLUENCE_LOG.md")).read()
+    ok(res["status"] == "updated" and "bot line 10:01" in txt and not res.get("restart"),
+       "a site apply in trading hours keeps the bot's own lines in research/CONFLUENCE_LOG.md", (res, txt))
+    ok(not au.site_only("research/orderflow/of_study.py") and au.site_only("research/orderflow/NOTES.md")
+       and au.needs_restart(["research/orderflow/lane.py"])[0], "research/orderflow/*.py is bot code (restart, never midday site-only)")
+    # 5. a stuck failure alerts once per commit
+    sp5 = os.path.join(tmp, "e5.json")
+    au.save_state({"enabled": True}, sp5)
+    du = au.DailyUpdater(Bot(), clock=lambda: WED10, state_path=sp5, exit_fn=lambda c: None)
+    keep = au.run_update
+    au.run_update = lambda *a, **k: {"t": int(WED10), "mode": "midday", "status": "failed", "reason": "x", "new": "a" * 40,
+                                     "alert": True, "checked": True}
+    sent = []
+    keep_alert = au.alert_for
+    au.alert_for = lambda res, sync=False: sent.append(res.get("alert"))
+    try:
+        du.check_once(WED10, optin={})
+        au.save_state({**au.load_state(sp5), "last_midday": None}, sp5)
+        du.check_once(WED10 + 900, optin={})
+    finally:
+        au.run_update, au.alert_for = keep, keep_alert
+    ok(sent == [True, False], "the same failing commit: alerted once, not every 15 minutes", sent)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="le_fastlane_")
     au.LOG_DIR = os.path.join(tmp, "logs")
@@ -222,6 +294,7 @@ def main():
         au.accounts_flat_reason = lambda root=None: None          # the PC's own data/ is not part of these temp repos
         part_c(tmp, r, bot_sha)
         part_d(tmp)
+        part_e(tmp)
     finally:
         au.accounts_flat_reason = keep_flat
         shutil.rmtree(tmp, ignore_errors=True)
