@@ -729,7 +729,8 @@
     if (!S.demo && st && G && G.world && typeof G.world.emitter === 'function') {
       try {
         if (!WR) WR = G.world.emitter({ shape: 'box', box: [120, 2, 60], at: [0, 20, -20], dir: [0, -1, 0], speed: 8, spread: 0.05, life: 2.5, color: 'violet', size: 0.08, rate: 0 });
-        if (WR && WR.set) WR.set({ rate: st.k === 'storm' ? Math.round(600 + 1400 * st.i) : 0 });
+        var tierK = G.tier === 'low' ? 0.25 : G.tier === 'mid' ? 0.5 : 1;     // gl: halve on 'mid' phones
+        if (WR && WR.set) WR.set({ rate: st.k === 'storm' ? Math.round((600 + 1400 * st.i) * tierK) : 0 });
       } catch (e) { /* optional */ }
     }
     else worldWeather(S, G, st);
