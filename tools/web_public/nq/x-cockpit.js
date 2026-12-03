@@ -717,16 +717,20 @@ export function mount(el, ctx0) {
     let f = isObj(ctx.feed) && (ctx.feed.post || ctx.feed.lite) ? ctx.feed : fromPage();
     // motion 12-03: never a second fetch of the bars topic on a page that has the chart. Use the page's own data: the chart's 'nq-bars'
     // event, or the head's early bars request (NQ_EARLY, awaited, not consumed). Only a page with neither (the lab) fetches for itself.
-    if (!(f && (f.post || f.lite))) {
+    const C = window.NQCHART, chartDone = () => !!(window.NQCHART && window.NQCHART.S && window.NQCHART.S.fetchedAt > 0);
+    if (!(f && (f.post || f.lite)) && !chartDone()) {
       const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
-      const pageHasFeed = !!(window.NQCHART || k || document.getElementById('chartCard'));
+      const pageHasFeed = !!(C || k || document.getElementById('chartCard'));
       if (pageHasFeed) {
-        const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => { const post = t ? B.parse(t) : null; return post ? { post, lite: null, pc: null } : new Promise(() => {}); }).catch(() => new Promise(() => {})) : new Promise(() => {});
+        const never = new Promise(() => {});
+        const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => { const post = t ? B.parse(t) : null; return post ? { post, lite: null, pc: null } : never; }).catch(() => never) : never;
         const viaEvent = new Promise((r) => addEventListener('nq-bars', () => r(fromPage()), { once: true }));
-        f = await Promise.race([viaEvent, viaEarly, new Promise((r) => setTimeout(() => r(null), 15000))]);
+        const viaPoll = new Promise((r) => { const t0 = Date.now(), iv = setInterval(() => { if (chartDone() || Date.now() - t0 > 3000) { clearInterval(iv); r(fromPage()); } }, 250); });   // the chart may have answered before we listened
+        f = await Promise.race([viaEvent, viaEarly, viaPoll]);
       }
-    }
-    st.input = f && (f.post || f.lite) ? f : await fetchOwn(base);
+    } else if (!(f && (f.post || f.lite)) && chartDone()) f = fromPage();
+    // the chart has answered (even "no report"): draw from its answer, honest "no report" when it has none; fetch only on a page without the chart
+    st.input = f && (f.post || f.lite || chartDone()) ? f : (window.NQCHART || document.getElementById('chartCard') ? (f || { post: null, lite: null, pc: null }) : await fetchOwn(base));
     render();
   };
   if (!demo) {

@@ -163,6 +163,11 @@ def browser(shots):
             t = p.evaluate("document.querySelector('.nqx-cockpit').textContent")
             nw = p.evaluate("(() => { const c = document.querySelector('.xc-none').cloneNode(true); c.querySelectorAll('details p').forEach((e) => e.remove()); return [c.querySelector('.xc-wait-h').textContent, c.textContent.split(/\\s+/).filter(Boolean).length, !!c.querySelector('.xc-ring')]; })()")
             check("c9b no report: one short headline + the countdown ring, the detail behind a tap", nw[0] == "No open trade" and nw[1] <= 20 and nw[2], nw)
+            nc = p.evaluate("""async () => { window.NQCHART = { S: { post: null, lite: null, pc: null, fetchedAt: Date.now() } };
+              const el = document.createElement('section'); el.id = 'xc-chartnone'; document.body.appendChild(el); window.NQX.cockpit.mount(el, { base: '' });
+              const t0 = Date.now(); while (Date.now() - t0 < 2000 && !el.querySelector('.xc-none')) await new Promise((r) => setTimeout(r, 100));
+              const out = [!!el.querySelector('.xc-none'), Date.now() - t0]; delete window.NQCHART; el.remove(); return out; }""")
+            check("c19 critic v7 P0: the chart answered 'no report' before the cockpit mounted -> 'No open trade' at once (no endless skeleton, no own fetch)", nc[0] and nc[1] < 1500, nc)
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
             if shots:
