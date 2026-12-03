@@ -10,8 +10,8 @@
 // Data: x-worlds-landm.js city() (the live bars post, else the dated futures file) + x-worlds-m.js accountsPlanets() (accounts snapshot).
 // 3D: the ONE shared engine (NQX.gl.view); 3D off -> a 2D poster of the same skyline. Text via textContent only. Sends nothing.
 // API: window.NQX.city.mount(el, ctx = { base?, demo? }) -> { refresh(), model(), destroy() }
-import * as LAND from './x-worlds-landm.js?v=5';
-import * as WM from './x-worlds-m.js?v=12';
+import * as LAND from './x-worlds-landm.js?v=6';
+import * as WM from './x-worlds-m.js?v=13';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
@@ -257,7 +257,7 @@ export function mount(host, ctx) {
   const pick = (i) => { const P = PL[i]; if (!P) return; if (!sheet) sheet = WM.makeSheet(); sheet.open(P.name + (P.stageText ? ' · ' + P.stageText : ''), WM.rows(P, demo)); };
   const words = () => {
     const L = LAND.state(), now = Date.now() / 1000;
-    nq.textContent = L.last ? `NQ ${px(L.last.px)} · ${ago(now - L.last.t)}${L.src === 'file' ? ` · ${String(L.session || '').slice(5)} file` : ''}${C && C.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
+    nq.textContent = L.last ? `NQ ${px(L.last.px)} · ${ago(now - L.last.t)}${L.last.src === 'pc' ? ' · PC' : L.last.src === 'file' ? ` · ${String(L.session || '').slice(5)} file` : ''}${C && C.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
     sky.textContent = `${isDay(now) ? 'DAY' : 'NIGHT'} · ${etParts(now).hm} ET`;
     chip.textContent = C && C.demo ? 'DEMO' : C ? `${C.bars.length} bars · ${C.levels.length} lakes · ${C.trades.length} ships` : DASH;
     chip.dataset.lvl = C && C.demo ? 'demo' : C ? 'ok' : 'none';
@@ -299,6 +299,7 @@ export function mount(host, ctx) {
   const refresh = async () => {
     const A = await WM.accountsPlanets(base, { demo }); if (!alive) return;
     if (A) { PL = A.PL; demo = demo || A.demo; }
+    if (!demo) LAND.refreshPrice();
     C = LAND.city(); Lo = C ? layout(C) : null; draw();
     if ((!C || !PL.some((P) => P.bal.usd !== null)) && tries < 6) { tries += 1; setTimeout(() => { if (alive) refresh(); }, 2500); }
   };

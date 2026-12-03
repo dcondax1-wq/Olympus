@@ -7,7 +7,7 @@
 // 3D through the ONE shared engine (NQX.gl.view, lane gl); no WebGL / low power / reduced motion -> an SVG poster of the same orbits.
 // Privacy: lane names only (no ids, no last digits, no person), BLITZ / acctc / acctrb never enter. Text only via textContent. Sends nothing.
 // API: window.NQX.worlds.mount(el, ctx) -> { refresh(), model(), destroy() }; ctx = { base?, demo?, feed? } (as NQX.accounts.mount).
-import * as LAND from './x-worlds-landm.js?v=5';
+import * as LAND from './x-worlds-landm.js?v=6';
 
 const NS = (window.NQX = window.NQX || {});
 const HIDE = /blitz|acctc|acctrb/i;
@@ -302,7 +302,7 @@ export function mount(host, ctx) {
   const landWords = () => {
     const L = LAND.state();
     const where = L.src === 'file' ? `the ${L.session.slice(5)} session (futures file)` : 'the last session';
-    nqLine.textContent = L.last ? `NQ ${nqText()}${L.src === 'file' ? ' · file' : ''}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
+    nqLine.textContent = L.last ? `NQ ${nqText()}${L.last.src === 'pc' ? ' · PC' : L.last.src === 'file' ? ' · file' : ''}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
     landLine.textContent = L.last ? `Background ridges = ${L.n} five-minute bars of ${where}; ${L.act ? 'the glowing river = bar volume' : 'no volume from the PC yet, so no river'}.` : 'No NQ bars yet: the ridges stay flat.';
   };
   const pick = (i) => {
@@ -342,6 +342,7 @@ export function mount(host, ctx) {
     await Promise.all([loadScript(REL(base, './x-design.js?v=7'), () => !!(NS.design && NS.design.sheet)),
       loadScript(REL(base, '../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
     const A = await accountsApi(base); if (!alive) return;
+    if (!demo) LAND.refreshPrice();
     if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }
     const t = Date.now() / 1000; let src = null;
     if (typeof A.snapshot === 'function') {   // the accounts lane's one read-only source (dash7)

@@ -115,8 +115,20 @@ async function getText(url, ms, cache) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : 0;
   try { const r = await fetch(url, { cache, ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.text() : null; } catch (_) { return null; } finally { clearTimeout(tm); }
 }
+/** after the page loaded pc_feed.js: read the PC's price now (the poll's first try may have come before it) */
+export async function refreshPrice() { await pcPrice(); if (st.pc) { try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ } } }
+/** the PC's own price (QA v8: the header reads the live post first): pc_feed's lite post, price + its time; never in demo */
+async function pcPrice() {
+  const F = window.PC_FEED; if (st.demo || !F || typeof F.fetchLatest !== 'function') return;
+  let lite = null;
+  try { lite = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', st.base).href }), new Promise((r) => setTimeout(() => r(null), 12000))]); } catch (_) { lite = null; }
+  if (!lite || typeof lite !== 'object') return;
+  const px = num(lite.price), t = num(lite.price_t) || num(lite.t) || num(lite.data_t) || (lite.reporter && num(lite.reporter.t));
+  if (px && px > 0 && t) st.pc = { px, t };
+}
 async function poll() {
   if (!st.on || document.hidden) return;
+  pcPrice().then(() => { if (st.pc) { try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ } } });
   if (st.demo && !NS.chartDemo) await new Promise((res) => { const s = document.createElement('script'); s.src = new URL('./x-chart-demo.js?v=1', import.meta.url).href; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
   if (st.demo) { const D = NS.chartDemo; st.post = D && D.post ? D.post(Date.now() / 1000) : null; st.why = st.post ? '' : 'demo'; push(); return; }
   const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
@@ -189,11 +201,13 @@ export function city() {
 
 /** what the landscape shows right now (for labels): { on, demo, n, from, to, last: {px, t} | null, act, clock, why } */
 export function state() {
-  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: st.last, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
+  // the header price: the PC's own post when it is newer than the last bar, else the last bar (live post / file) with its time
+  const pc = st.pc && (!st.last || st.pc.t >= st.last.t) ? { px: st.pc.px, t: st.pc.t, src: 'pc' } : st.last ? { ...st.last, src: st.src || 'bars' } : null;
+  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: pc, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
 }
 
 NS.worlds = NS.worlds || {};
-NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin, city };
+NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin, city, refreshPrice };
 if (document.documentElement.getAttribute('data-nqw-land') !== '0' && !NS.worlds.landManual) {
   const go = () => { if (!st.on) start(document.documentElement.getAttribute('data-nqw-demo') === '1' ? { demo: true } : {}); };
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', go, { once: true });
