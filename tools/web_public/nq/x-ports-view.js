@@ -169,8 +169,13 @@
         var packets = [], curves = {};
         nodes.forEach(function (nd, i) { var a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R, tw = a - 0.55;
           curves[nd.id] = new T.QuadraticBezierCurve3(new T.Vector3(x, y, 0), new T.Vector3(Math.cos(tw) * R * 0.55, Math.sin(tw) * R * 0.55, 0.18), new T.Vector3(0, 0, 0)); });
+        // gl v8: sparks fly out of the port when its feed really updates (one emitter for the bay; counts scaled by the device tier)
+        var em = null;
+        if (h.emitter && !calm) { try { em = h.emitter({ preset: 'orders', max: 600, size: 0.09, life: 0.9, speed: 1.1, shape: 'point' }); root.add(em); } catch (e) { em = null; } }
+        var nSpark = { high: 40, mid: 24, low: 12 }[(G && G.tier) || 'mid'] || 24;
         fireFn = function (id, bad) {
           var cv = curves[id]; if (!cv || calm) return;
+          if (em) { var o0 = cv.getPoint(0); try { c.invalidate(em.burst(nSpark, { color: bad ? '#ff4d6a' : 'mint', at: [o0.x, o0.y, o0.z + 0.05] }) || 0); } catch (e) { /* older engine */ } }
           var col = bad ? '#ff4d6a' : '#c9ffd5', sp = h.glowSprite(col, 0.34); root.add(sp);
           packets.push({ sp: sp, cv: cv, t0: -1, col: col });
           c.invalidate(1400);
