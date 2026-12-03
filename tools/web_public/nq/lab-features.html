@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Features Lab</title>
+<link rel="stylesheet" href="x-features.css?v=1">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; background: #000; }
+  body { padding: 16px 16px 40px; min-height: 100vh; box-sizing: border-box;
+    background: radial-gradient(120% 60% at 50% -10%, rgba(157, 89, 238, .22), transparent 60%), #000; }
+  .lab-h { color: #f1c14b; font: 700 12px/1 ui-monospace, monospace; letter-spacing: .2em; margin: 0 0 12px; }
+</style>
+<script src="nqfeed.js?v=2" data-feed="../status_feed.json"></script>
+</head>
+<body>
+  <p class="lab-h">OLYMPUS 3000 · FEATURES LAB</p>
+  <div id="xf"></div>
+  <script type="module">
+    import './x-features.js?v=1';
+    const q = new URLSearchParams(location.search), only = q.get('w') || 'all';
+    window.__xf = window.NQX.features.mount(document.getElementById('xf'), only, { demo: q.get('demo') === '1' });
+  </script>
+</body>
+</html>
