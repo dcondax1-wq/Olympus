@@ -88,6 +88,7 @@
     var v = {
       el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, mode: opts.mode || 'auto', host: opts.host || null,
       clip: el.closest ? el.closest('[data-nqgl-clip]') : null, cur: null,
+      backdrop: opts.backdrop == null || opts.backdrop === false ? 0 : (opts.backdrop === true || opts.backdrop === 'opaque' ? 1 : Math.max(0, Math.min(1, +opts.backdrop || 0))),
       fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold, toneMap: opts.fx.toneMap !== false } : null, inst: null, scene: null, camera: null,
       cv: null, cx: null, vis: !io, w: 0, h: 0, sized: false, dirty: true, until: 0, ticks: [], frames: 0, dead: false, posterOn: false, posterUndo: null
     };
@@ -478,7 +479,10 @@
     if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
     // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
     var warming = WQ.length > 0 || S.views.some(function (x) { return x.compiled && x.vis && !x.frames && !x.posterOn; });
-    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && !warming && tNow - A.at >= 32));   // the world holds still while a view warms up
+    // the world renders ON DEMAND: every frame in a flight; ~30 fps while something moves (input, tilt, particles, a price, a
+    // lightning flash: A.activeUntil); a slow 8 fps drift otherwise (none on software GL); frozen after 20 s idle or while scrolling
+    var active = tNow < (A.activeUntil || 0), every = active ? 32 : (B.probeMs === 'software' ? 1e9 : 125);
+    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && !warming && tNow - A.at >= every));   // the world holds still while a view warms up
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
     if (!blits.length && !ambDue && !directs.length && !(amb && scrolling)) { S.last = S.lastRaf = 0; return; }   // nothing to draw: sleep until kick()
     if (!blits.length && !dNeed && !ambDue && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // nothing moved
@@ -542,6 +546,7 @@
     if (v.fx) FX.composite(v, v.fx, true); else R.render(v.scene, v.camera);
     var t0 = now();
     v.cx.clearRect(0, 0, pw, ph);
+    if (v.backdrop) { v.cx.fillStyle = 'rgba(7,4,12,' + v.backdrop + ')'; v.cx.fillRect(0, 0, pw, ph); }   // the stage hides the world behind it
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
     if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
@@ -577,6 +582,10 @@
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
+    if (v.backdrop) {   // the lane's stage hides the world behind it (opaque or dimmed), in the element's rounded shape
+      if (v.rad == null) v.rad = parseFloat(w.getComputedStyle(v.el).borderTopLeftRadius) || 0;
+      FX.fill(7 / 255, 4 / 255, 12 / 255, v.backdrop, r.width * S.dpr, r.height * S.dpr, v.rad * S.dpr);
+    }
     FX.composite(v, v.fx || NOFX, true);
     if (fresh && v.frames === 1) drew(v);
     return fresh;
@@ -599,10 +608,10 @@
   d.addEventListener('visibilitychange', function () { S.hidden = !!d.hidden; if (S.hidden) stop(); else { S.last = S.lastRaf = 0; kick(); } });
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
   w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
-  w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = S.inputAt = now(); kick(); }, { passive: true });
+  w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = S.inputAt = now(); A.activeUntil = now() + 1200; kick(); }, { passive: true });
   ['pointerdown', 'touchstart', 'touchmove'].forEach(function (ev) { w.addEventListener(ev, function () { S.touchAt = now(); }, { passive: true, capture: true }); });
   ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
-    w.addEventListener(ev, function () { var idle = now() - S.inputAt > 20000; S.inputAt = now(); if (idle || !S.raf) kick(); }, { passive: true, capture: true });
+    w.addEventListener(ev, function () { var idle = now() - S.inputAt > 20000; S.inputAt = now(); A.activeUntil = Math.max(A.activeUntil || 0, now() + 1500); if (idle || !S.raf) kick(); }, { passive: true, capture: true });
   });
   w.addEventListener('resize', function () {
     if (S.R && Math.min(w.devicePixelRatio || 1, 2) !== S.dprSeen) { S.dprSeen = Math.min(w.devicePixelRatio || 1, 2); applyDpr(); }
@@ -886,7 +895,7 @@
     var wx = A.wx, storm = wx.band === 'storm';
     A.terrain.material.uniforms.uFD.value = A.fog.density = 0.022 + wx.k * 0.03;
     A.sky.material.uniforms.uStorm.value = wx.k * (storm ? 1 : 0.4);
-    if (storm && now() > wx.next) { wx.flash = 1; wx.next = now() + 3500 + Math.random() * 6000; }   // lightning: storm band only (real VIX)
+    if (storm && now() > wx.next) { wx.flash = 1; wx.next = now() + 3500 + Math.random() * 6000; A.activeUntil = now() + 400; }   // lightning: storm band only (real VIX)
     wx.flash = Math.max(0, wx.flash - dt * 6); A.sky.material.uniforms.uFlash.value = wx.flash;
     if (wx.flash > 0) A.drawn = false;
     var sp = sessionProgress(); A.arc.material.uniforms.uP.value = sp;
@@ -901,7 +910,7 @@
       if (fl.curve) fl.curve.getPoint(q, A.cur.pos); else A.cur.pos.lerpVectors(fl.p0, fl.p1, q);
       A.cur.look.lerpVectors(fl.l0, fl.l1, q);
       var kick2 = Math.sin(Math.PI * e); fov += kick2 * 14; A.warp = kick2;
-      if (e >= 1) { A.fly = null; A.warp = 0; var res = fl.done; if (res) res(A.station); }
+      if (e >= 1) { A.fly = null; A.warp = 0; A.activeUntil = now() + 800; var res = fl.done; if (res) res(A.station); }
     }
     var c = A.wcam, sy = A.scrollS / Math.max(1, S.H);
     tiltStep();
@@ -956,7 +965,7 @@
       var T = S.T; x.group = new T.Group(); A.scene.add(x.group);
       try {
         x.inst = setup({ scene: x.group, THREE: T, h: H, C: C, camera: A.wcam, station: A.station, prices: A.prices.slice(), quality: S.q,
-          fog: A.fog, invalidate: function () { A.drawn = false; kick(); } }) || {};
+          fog: A.fog, invalidate: function (ms) { A.drawn = false; if (ms) A.activeUntil = Math.max(A.activeUntil || 0, now() + ms); kick(); } }) || {};
       } catch (e) { warn('world content setup failed', e); }
       A.contents.push(x); A.drawn = false; kick();
     };
@@ -969,7 +978,7 @@
     } };
   }
   function pricesChanged() {
-    buildHeights();
+    buildHeights(); A.activeUntil = now() + 2000;
     var arr = A.prices.slice();
     A.contents.forEach(function (x) { if (x.inst && x.inst.prices) { try { x.inst.prices(arr); } catch (e) { /* lane */ } } });
     kick();
@@ -993,24 +1002,47 @@
     if (TL.b0 == null) { TL.b0 = e.beta; TL.g0 = e.gamma; }
     TL.b0 += (e.beta - TL.b0) * 0.004; TL.g0 += (e.gamma - TL.g0) * 0.004;   // slow re-centre: the phone's resting angle is "level"
     TL.tx = Math.max(-1, Math.min(1, (e.gamma - TL.g0) / 22)); TL.ty = Math.max(-1, Math.min(1, (e.beta - TL.b0) / 22));
-    TL.src = 'device'; kick();
+    TL.src = 'device'; S.inputAt = now(); A.activeUntil = now() + 1500; kick();
   }
   function onPointer(e) {
     if (TL.src === 'device' || tiltOff() || e.pointerType === 'touch') return;
     TL.tx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, w.innerWidth)) * 2 - 1)); TL.ty = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, w.innerHeight)) * 2 - 1));
-    TL.src = TL.src || 'pointer'; kick();
+    TL.src = TL.src || 'pointer'; A.activeUntil = now() + 1500; kick();
   }
-  w.addEventListener('pointermove', onPointer, { passive: true });
   var DOE = w.DeviceOrientationEvent;
-  if (DOE && typeof DOE.requestPermission !== 'function') w.addEventListener('deviceorientation', onOrient, { passive: true });   // Android: no prompt
+  function frameTilt() { var t = w.NQX && w.NQX.tilt; return t && typeof t.get === 'function' ? t : null; }
+  /* frame owns tilt on the deck (NQX.tilt: get() -> {x, y, sy}, on(fn) -> off, CSS --nq-tx/--nq-ty/--nq-sy): x-gl only
+     consumes it. Its own pointer / deviceorientation listeners are added only on pages without NQX.tilt (e.g. lab-gl.html). */
+  function tiltSource() {
+    var ft = frameTilt();
+    if (ft) {
+      if (!TL.sub) {
+        TL.src = 'frame';
+        var pull = function (v) { v = v || ft.get() || {}; TL.tx = Math.max(-1, Math.min(1, +v.x || 0)); TL.ty = Math.max(-1, Math.min(1, +v.y || 0)); S.inputAt = now(); A.activeUntil = now() + 1500; kick(); };
+        try { TL.sub = typeof ft.on === 'function' ? (ft.on(pull) || true) : true; } catch (e) { TL.sub = true; }
+        pull();
+      }
+      return;
+    }
+    if (!TL.own) {
+      TL.own = true;
+      w.addEventListener('pointermove', onPointer, { passive: true });
+      if (DOE && typeof DOE.requestPermission !== 'function') w.addEventListener('deviceorientation', onOrient, { passive: true });   // Android: no prompt
+    }
+  }
   function tiltStep() {
+    tiltSource();
+    var ft = TL.src === 'frame' ? frameTilt() : null;
+    if (ft) { var fv = ft.get() || {}; TL.tx = Math.max(-1, Math.min(1, +fv.x || 0)); TL.ty = Math.max(-1, Math.min(1, +fv.y || 0)); }
     if (tiltOff()) { TL.tx = TL.ty = 0; }
     var ox = TL.x, oy = TL.y;
-    TL.x += (TL.tx - TL.x) * 0.08; TL.y += (TL.ty - TL.y) * 0.08;
+    var tn = now(), kk = 1 - Math.exp(-Math.min(0.25, (tn - (TL.at || tn)) / 1000) * 5); TL.at = tn;   // time-based easing (slow devices too)
+    TL.x += (TL.tx - TL.x) * kk; TL.y += (TL.ty - TL.y) * kk;
+    if (Math.abs(TL.tx - TL.x) + Math.abs(TL.ty - TL.y) > 0.01) A.activeUntil = Math.max(A.activeUntil || 0, tn + 100);
     if (Math.abs(TL.x - ox) + Math.abs(TL.y - oy) > 0.0015) {
       A.drawn = false;
       var cx = Math.round(TL.x * 1000) / 1000, cyy = Math.round(TL.y * 1000) / 1000;
-      if (cx !== TL.css[0] || cyy !== TL.css[1]) {
+      if (TL.src !== 'frame' && (cx !== TL.css[0] || cyy !== TL.css[1])) {   // frame writes --nq-tx/--nq-ty itself; ours only without it
         TL.css = [cx, cyy]; var st2 = d.documentElement.style; st2.setProperty('--nqgl-tx', String(cx)); st2.setProperty('--nqgl-ty', String(cyy));
         fire('nqx-gl-tilt', { x: cx, y: cyy, src: TL.src });
       }
@@ -1020,6 +1052,7 @@
     /* call from a user gesture (iOS permission prompt); resolves 'device' | 'pointer' | 'off' */
     enable: function () {
       if (tiltOff()) return Promise.resolve('off');
+      var ft = frameTilt(); if (ft) return ft.enable ? Promise.resolve(ft.enable()).then(function () { return 'frame'; }) : Promise.resolve('frame');
       if (DOE && typeof DOE.requestPermission === 'function') {
         return DOE.requestPermission().then(function (r) {
           if (r === 'granted') { w.addEventListener('deviceorientation', onOrient, { passive: true }); return 'device'; }
@@ -1030,7 +1063,7 @@
     },
     get x() { return TL.x; }, get y() { return TL.y; }, get source() { return TL.src; },
     get enabled() { return !tiltOff(); }, set enabled(on) { TL.disabled = !on; if (!on) { TL.tx = TL.ty = 0; } kick(); },   // a user setting / tests
-    set: function (x, y) { TL.tx = Math.max(-1, Math.min(1, +x || 0)); TL.ty = Math.max(-1, Math.min(1, +y || 0)); TL.src = TL.src || 'api'; kick(); }   // tests / lanes
+    set: function (x, y) { if (TL.src === 'frame') return; TL.tx = Math.max(-1, Math.min(1, +x || 0)); TL.ty = Math.max(-1, Math.min(1, +y || 0)); TL.src = TL.src || 'api'; S.inputAt = now(); A.activeUntil = now() + 1500; kick(); }   // tests / lanes
   };
   var world = {
     add: addWorld,
@@ -1061,9 +1094,10 @@
        the emitter appears when the world is ready: {burst(n, o), set(o), remove()} */
     emitter: function (o) {
       var em = null, q = [], dead = false, opts = o;
-      var hw = addWorld(function (c) { em = c.h.emitter(opts); c.scene.add(em); q.splice(0).forEach(function (f) { f(); }); return {}; });
+      var hw = addWorld(function (c) { em = c.h.emitter(opts); c.scene.add(em); q.splice(0).forEach(function (f) { f(); });
+        return { update: function () { if (em.rate > 0) A.activeUntil = Math.max(A.activeUntil || 0, now() + 200); } }; });   // a continuous flow keeps the world awake
       return {
-        burst: function (n, ov) { if (dead) return 0; if (em) { var ms = em.burst(n, ov); A.drawn = false; kick(); return ms; } q.push(function () { em.burst(n, ov); }); return 0; },
+        burst: function (n, ov) { if (dead) return 0; if (em) { var ms = em.burst(n, ov); A.drawn = false; A.activeUntil = Math.max(A.activeUntil || 0, now() + ms); kick(); return ms; } q.push(function () { em.burst(n, ov); }); return 0; },
         set: function (ov) { if (em) em.set(ov); else q.push(function () { em.set(ov); }); A.drawn = false; kick(); },
         remove: function () { dead = true; hw.remove(); }
       };

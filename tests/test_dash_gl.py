@@ -289,6 +289,52 @@ def browser() -> None:
             st8 = p.evaluate("[NQX.gl.stats().visible, NQX.gl.stats().dpr, document.getElementById('vRing').__nqgl.frames]")
             check(f"b8. {name}: the on-screen view is visible and draws; DPR capped at 2", ok8 and st8[1] <= 2, st8)
             ctx.close()
+        # v8. frame owns tilt: with NQX.tilt on the page, x-gl consumes it (no deviceorientation listener of its own)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("""(() => { window.__or = 0; const ae = window.addEventListener; window.addEventListener = function (t, f, o) { if (t === 'deviceorientation') window.__or++; return ae.call(this, t, f, o); };
+          const subs = []; window.__tv = {x: 0, y: 0, sy: 0}; window.NQX = window.NQX || {};
+          window.NQX.tilt = { get: () => window.__tv, on: (fn) => { subs.push(fn); return () => {}; }, push: (v) => { window.__tv = v; subs.forEach(f => f(v)); } }; })()""")
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 3", timeout=20000)
+        p.evaluate("NQX.tilt.push({x: 0.7, y: -0.4, sy: 0})")
+        p.wait_for_timeout(1500)
+        ft = p.evaluate("[NQX.gl.stats().tilt, window.__or, document.documentElement.style.getPropertyValue('--nqgl-tx')]")
+        check("v8. tilt: x-gl follows frame's NQX.tilt (source 'frame'), adds no deviceorientation listener, writes no CSS vars of its own",
+              ft[0][2] == "frame" and ft[0][0] > 0.3 and ft[0][1] < -0.15 and ft[1] == 0 and ft[2] == "", ft)
+        ctx.close()
+        # v8. render on demand: an idle ambient page renders nothing on software GL
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/_amb_idle.html*", lambda r: r.fulfill(status=200, content_type="text/html",
+                  body='<!doctype html><html><head><link rel="stylesheet" href="x-gl.css?v=1"></head><body><h1>x</h1><script src="x-gl.js?v=1"></script></body></html>'))
+        p = ctx.new_page()
+        p.goto(url.replace("lab-gl.html", "_amb_idle.html") + "?gl=high")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 0", timeout=25000)
+        p.wait_for_timeout(2500)
+        f0 = p.evaluate("NQX.gl.stats().frames")
+        p.wait_for_timeout(4000)
+        f1 = p.evaluate("NQX.gl.stats().frames")
+        check("v8. render on demand: an idle page (nothing moving) draws no frames for 4 s on software GL", f1 - f0 == 0, (f0, f1))
+        ctx.close()
+        # v8. backdrop: a lane stage can hide the world behind it (brain / city / vaults), in both draw modes
+        for mode in ("blit", "direct"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844})
+            p = ctx.new_page()
+            p.goto(url + "?gl=high&glmode=" + mode)
+            p.wait_for_function("NQX.gl.world.ready", timeout=25000)
+            p.evaluate("""(() => { document.querySelector('main').style.visibility = 'hidden'; NQX.gl.tilt.enabled = false;
+              const el = document.createElement('div'); el.id = 'bd'; el.style.cssText = 'position:fixed;left:40px;top:260px;width:300px;height:200px'; document.body.appendChild(el);
+              NQX.gl.view(el, c => { const s2 = c.h.glowSprite('gold', 0.4); s2.position.set(2.5, 1.2, 0); c.scene.add(s2); return {}; }, { backdrop: 'opaque' }); })()""")
+            p.wait_for_function("document.getElementById('bd').__nqgl.frames > 0", timeout=20000)
+            p.wait_for_timeout(500)
+            try:
+                import io
+                from PIL import Image
+                px = Image.open(io.BytesIO(p.screenshot(clip={"x": 150, "y": 330, "width": 2, "height": 2}))).convert("RGB").getpixel((0, 0))
+                check(f"v8. backdrop 'opaque' ({mode}): the world is hidden behind the stage (pixel dark: {px})", max(px) <= 20, px)
+            except ImportError:
+                print("SKIP backdrop pixel (no PIL)")
+            ctx.close()
         # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io
