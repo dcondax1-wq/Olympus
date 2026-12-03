@@ -1286,7 +1286,7 @@ class AccountB:
         self.notified.append(key)
         txt = {"passed": (f"{self.label} EVAL PASSED \U0001F389", f"balance ${ev['balance']:,.0f} (target ${ev['target']:,.0f}): no new "
                                                                    "trade on this eval. MFFU locks it until the funded account is "
-                                                                   "issued: send Claude the new account name. Request the funded account in the MFFU dashboard, "
+                                                                   "issued. Request the funded account in the MFFU dashboard, "
                                                                    "then run the funded switch with its new Name: Start page > Accounts > "
                                                                    f"Passed → funded, or {FUNDED_CMD}. The bot never switches by itself."),
                "failed": (f"{self.label} EVAL FAILED", f"balance ${ev['balance']:,.0f} reached the max-loss floor ${ev['floor']:,.0f}: no "
