@@ -3,9 +3,9 @@
 // createElementNS. window.TRADING is the test hook. ?demo=1 = the example; ?src=live|paper|backtest and ?bot=LIT|ATLAS open on that filter; ?month=2026-10 on that month;
 // ?acct=z25k2 opens LIVE on one account. LIVE rows per account: trades.json (the PC's data branch, tools/trading_export.py) + the PC's 15-minute ntfy feed
 // (../pc_feed.js: board_trades + "at", read here once per refresh, used for trades only while it is fresh: C.feedRows).
-import * as C from './tradingcore.js?v=5';
+import * as C from './tradingcore.js?v=5e6';
 import * as T from '../olympus/truth.js';
-import * as DK from '../nq/nqdesk.js?v=19';
+import * as DK from '../nq/nqdesk.js?v=19e6';
 import * as NB from '../nq/nqbars.js?v=b2';
 import * as PR from '../nq/payready.js?v=7';
 import * as MG from './merged.js?v=1';     // round 3: Odeon reels + the Why study as cards   // nqdash3 round 2: payout readiness per funded account   // the PC's chart post (le-bars): an open trade's stop as it is now and the last price   // nqdash3: the accounts strip (the same cards as the NQ page)

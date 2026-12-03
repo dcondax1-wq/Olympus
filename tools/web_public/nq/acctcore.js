@@ -89,8 +89,8 @@ export function actDay(base, today, minuteET, etDate) {
 }
 
 // ------------------------------------------------------------------------------------------------ which PC ids, bots and payday row an account is
-const PLAN_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
-const PAYDAY_OF = { zlarior: 'Z50', fresh25: 'N25', atlas: 'A25', rapid1: 'R25' };
+const PLAN_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'], rapid2: ['rapid2'], rapid3: ['rapid3'] };
+const PAYDAY_OF = { zlarior: 'Z50', fresh25: 'N25', atlas: 'A25', rapid1: 'R25', rapid2: 'R25', rapid3: 'R25' };
 function idsOf(card, biz) {
   const p = arr(isObj(biz) ? biz.accounts : null).find((a) => isObj(a) && a.key === card.key);
   const ids = arr(p && p.pc).map(String);
@@ -342,7 +342,7 @@ export function totals(cards) {
 }
 
 // ------------------------------------------------------------------------------------------------ day-healthqa 2026-11-27: live, today, hands steps
-const GLANCE_ID = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', rapid: 'rapid', b25k_2: 'b25k_2' };
+const GLANCE_ID = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3', b25k_2: 'b25k_2' };
 /** the PC's glance row of an account (lite.pc.glance.bots[]: per account id: on, armed, wait, stage, pos when in a trade) */
 function glanceOf(ids, lite) {
   const bots = arr(isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance.bots : null).filter(isObj);

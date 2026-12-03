@@ -25,6 +25,7 @@ import glob
 import gzip
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +47,10 @@ LANES = [
                                           "tests/test_acctb_not_placed): not counted, not verifiable")},
     {"lane": "ATLAS", "acct": "rapid25k", "name": "Rapid EOD 25K (ATLAS lane)", "from": "2026-11-20", "src": "atlas-on-rapid yes Nov 20",
      "not_armed": [("2026-11-20", "2026-11-26", "added DISARMED Nov 19; armed the night of Nov 26")]},
+    # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K (engine/rapid slots rapid2 / rapid3: LIT lane ids rapid2 / rapid3, ATLAS tags
+    # acctr2 / acctr3), bought Dec 3: their own lanes, never the 1st Rapid's rows
+    *[{"lane": ln, "acct": f"rapid{n}_25k", "name": f"Rapid EOD 25K #{n}" + (" (ATLAS lane)" if ln == "ATLAS" else ""), "from": "2026-12-03",
+       "src": f"slot rapid{n} (engine/rapid.SLOTS, data/rapid{n}.json); bought 2026-12-03"} for n in (2, 3) for ln in ("LIT", "ATLAS")],
     {"lane": "ATLAS combo", "acct": "z50k", "name": "Zlarior 50K (ATLAS combo)", "from": "2026-11-24",
      "src": "card zlarior-atlas-50k yes 2026-11-23; first combo trade Nov 27 (Board combo_trade)"},
     {"lane": "ATLAS combo", "acct": "z25k2", "name": "Zlarior 25K #2 (ATLAS combo)", "from": "2026-11-24",
@@ -57,6 +62,25 @@ EXTRA_GAPS = []
 REFUSED = {("atlas25", 1793086200): {"q": 3, "why": "order REFUSED: every MFFU order went to an account Name without the 'R' (bug, FIXED "
                                                    "Oct 27: engine/ninjatrader._nt_said_no_account); tests/test_acctb_not_placed '03:30 "
                                                    "MACD LONG 3 on the 25K was refused'"}}
+
+
+RAPIDS = ("rapid25k", "rapid2_25k", "rapid3_25k")
+
+
+def acct_of(acct, src) -> str:
+    """A PC day-folder row (its account id, its order tag / src) -> the audit's account key. The 2nd / 3rd Rapid (LIT id rapid2 / rapid3,
+    ATLAS tag acctr2_ / acctr3_) are their own accounts: before e6-rapid23 every "acctr*" row went to the 1st Rapid."""
+    a, s = str(acct or "").lower(), str(src or "").lower()
+    m = re.search(r"(?:acct_?r|rapid)([23])(?![0-9k])", a + " " + s)
+    if m:
+        return f"rapid{m.group(1)}_25k"
+    if a in ("atlas", "acctb"):
+        return "atlas25"
+    if "acctr" in s or a.startswith("rapid"):
+        return "rapid25k"
+    if "b25k" in s or "x:" in a:
+        return "z25k2"
+    return "z50k"
 
 
 def atlas_twin(since=SINCE):
@@ -129,14 +153,13 @@ def live_rows(feed=None):
                 ent[(r.get("acct"), r.get("src"), int(r["entry_t"]))] = r
         for (acct, src, et_), r in ent.items():
             ex = next((x for x in rows if x.get("side") == "exit" and int(x.get("entry_t") or 0) == et_ and x.get("src") == src), {})
-            a = "atlas25" if str(acct) in ("atlas", "acctb") else "rapid25k" if "acctr" in str(src) else \
-                "z25k2" if "b25k" in str(src) or "x:" in str(acct) else "z50k"
+            a = acct_of(acct, src)
             out.append({"acct": a, "bot": str(r.get("bot") or "").upper() or "LIT", "member": r.get("strategy"), "entry_t": et_,
                         "dir": 1 if str(r.get("side")).lower() in ("buy", "long") else -1, "q": r.get("qty"), "usd": ex.get("pnl"),
                         "e": r.get("entry"), "src": f"pc_days {os.path.basename(d)} ({src})",
                         **({"combo": True} if "ATLAS on" in str(r.get("strategy") or "") else {})})
     if feed:
-        AF = {"mffu50k_eval": "z50k", "atlas": "atlas25", "rapid": "rapid25k", "b25k_2": "z25k2"}
+        AF = {"mffu50k_eval": "z50k", "atlas": "atlas25", "rapid": "rapid25k", "rapid2": "rapid2_25k", "rapid3": "rapid3_25k", "b25k_2": "z25k2"}
         for a in ((feed.get("at") or {}).get("a") or []):
             for tr in a.get("tr") or []:
                 out.append({"acct": AF.get(a.get("id"), a.get("id")), "bot": None, "member": None, "entry_t": int(tr[0]), "dir": int(tr[2]),
@@ -173,6 +196,7 @@ def not_routed():
 NR = None
 NR_USED = set()
 LANE_TAG = {("ATLAS", "atlas25"): "[ATLAS ...", ("ATLAS combo", "z25k2"): "25K #2", ("ATLAS", "rapid25k"): "Rapid", ("LIT", "z50k"): "Exit",
+            ("ATLAS", "rapid2_25k"): "Rapid EOD #2", ("ATLAS", "rapid3_25k"): "Rapid EOD #3",
             ("ATLAS combo", "z50k"): "Zlarior 50K"}
 
 
@@ -222,7 +246,7 @@ def size_atlas(lane, acct, t, ctx):
                  "n_today": 0, "days_traded": st.get("days", 0), "balance": 25000 + st.get("profit", 0.0), "loss_streak": 0}
         r = AB.qty(spec, tr, state, key=t.get("key"))
         return int(r["qty"]), r["reasons"][-2:]
-    if lane == "ATLAS" and acct == "rapid25k":
+    if lane == "ATLAS" and acct in RAPIDS:
         room = st.get("room", 1000.0)
         q, usd, loss1 = RP.stack_qty(float(t["risk"]), room, 0.0, 20, 500.0, 250.0, 2.5)
         q2, cap = RP.best_day_cap(q, tgt_pts(t), float(t["risk"]), 1500.0, 0.0)

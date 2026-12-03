@@ -113,7 +113,7 @@ function dotOf(age) { if (age === null) return 'off'; const l = ageLevel(age, 'p
 // ------------------------------------------------------------------------------------------------ the PC's chart post (le-bars): the open trades
 // chart = { opens: post.open (rows {k, s, q, t, e, sl, tp, be}), last: the last bar's close, t: the post's data time } (the page decodes the bars
 // with nqbars.js and hands this in). The freshest word on an open trade: its stop as it is NOW (a moved stop), and the $ at the last bar.
-const CHART_ACCT = { z50k: 'zlarior', z25k2: 'fresh25', atlas25f: 'atlas', rapid25: 'rapid1', rapid: 'rapid1' };
+const CHART_ACCT = { z50k: 'zlarior', z25k2: 'fresh25', atlas25f: 'atlas', rapid25: 'rapid1', rapid: 'rapid1', rapid2: 'rapid2', rapid3: 'rapid3' };
 export function chartOpen(chart, pick, nowS) {
   if (!isObj(chart)) return null;
   const r = arr(chart.opens).find((x) => isObj(x) && pick(String(x.k || '')) && num(x.e) !== null && num(x.t) !== null);
@@ -139,11 +139,11 @@ function mffuOf(bal, room, mll, p) {
   return { balance: b, floor: room !== null ? Math.min(Math.round((b - room) * 100) / 100, 100) : -(mll || 1000) };
 }
 const PLAN = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
-const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K' };
+const SHORT = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS 25K', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3' };
 const BOARD_OF = { zlarior: 'lit', atlas: 'atlas' };
 const srcOf = (v) => (v === 'nt' || v === 'bot' ? v : null);   // the PC post's src flag (12-02): anything else = not said
 
-const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid' };
+const GLANCE_OF = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', b25k_2: 'b25k_2', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };
 /** the open $ of an account's position in the PC's glance (home.live.pc.glance bots[].pos.now_usd); null when none */
 function glancePosUsd(h, ids) {
   const live = isObj(h.live) ? h.live : {}, g = isObj(live.pc) && isObj(live.pc.glance) ? live.pc.glance : null;
@@ -521,7 +521,7 @@ export function dayLine(home, nowS) {
 
 /** Ares's verdict for the BOTS, per account: HALT (market shut, floor reached, daily loss limit hit, eval target reached), WAIT (outside the entry
  * window, high-impact news within 30 minutes, data stale), GO (in its window with room). Only the posted numbers; the manual calculator stays in ../ares/. */
-const BOT_OF = { zlarior: 'LIT', fresh25: 'LIT', atlas: 'ATLAS', rapid1: 'LIT (and ATLAS)', rapid: 'LIT (and ATLAS)' };
+const BOT_OF = { zlarior: 'LIT', fresh25: 'LIT', atlas: 'ATLAS', rapid1: 'LIT (and ATLAS)', rapid: 'LIT (and ATLAS)', rapid2: 'LIT (and ATLAS)', rapid3: 'LIT (and ATLAS)' };
 const DLL = { 'MFFU Builder 50K': 1000, 'MFFU Builder 25K': 600, 'MFFU Builder 25K (funded)': 600, 'MFFU Rapid EOD 25K': 500 };
 export function gate(accts, home, news, nowS) {
   const ph = phase(nowS), hm = etParts(nowS).hm, soon = todayNews(news, nowS).find((n) => n.time && !n.past && minsBetween(hm, n.time) <= 30);

@@ -430,7 +430,7 @@
     // day-appqa2: the fast status post has no accounts[] block, so the two extra accounts (Rapid EOD 25K, Zlarior 25K #2) had no balance / room on
     // any page. Its glance bots (room, max loss, day $, LIVE) + life.acc (balance) are the PC's own numbers for them: a row made from those.
     if (!(Array.isArray(lite.accounts) && lite.accounts.length) && isObj(lite.pc) && isObj(lite.pc.glance)) {
-      const NM = { rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' }, lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {};
+      const NM = { rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2' }, lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {};
       for (const g of Array.isArray(lite.pc.glance.bots) ? lite.pc.glance.bots : []) {
         if (!isObj(g) || !NM[g.id] || L.some((x) => isObj(x) && x.id === g.id && x.live)) continue;
         const l = lf[g.id] || lf['x:' + g.id], bal = isObj(l) ? +l.bal : NaN, tr0 = atTradesOf(lite, g.id);

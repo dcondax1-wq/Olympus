@@ -2,11 +2,11 @@
 // Reads ../home.json, ../business/accounts.json, ../business/payday.json once, the PC's public status post (../pc_feed.js fetchLatest)
 // every 22 s and its chart post (nqbars.js) every 60 s, only while the screen is visible. Text only through textContent / createElement;
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
-import * as D from './nqdesk.js?v=19';
+import * as D from './nqdesk.js?v=19e6';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=7';
+import * as A from './acctcore.js?v=7e6';
 import * as B from './nqbars.js?v=b2';
-import * as L from './livecore.js?v=4';
+import * as L from './livecore.js?v=4e6';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };

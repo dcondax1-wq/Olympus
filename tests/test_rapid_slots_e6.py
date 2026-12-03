@@ -1,0 +1,128 @@
+"""THE 2ND / 3RD RAPID EOD 25K EVERYWHERE (e6-rapid23 2026-12-03). The bot has 3 Rapid slots (engine/rapid.SLOTS: ids rapid / rapid2 /
+rapid3, ATLAS tags acctr / acctr2 / acctr3); the phone pages and the read-only reporting tools knew one (or two). Offline, ~5 s, node.
+  a. reporting: tools/money_audit books a Rapid #2 / #3 row to its own account (was: every "acctr*" -> the 1st Rapid), sizes its ATLAS
+     lane with the Rapid rule; tools/livegap(+_daily) know #2 / #3 (a Rapid LIT row was an EXTRA on the 50K); tools/truth_check reads them
+  b. node: trading/tradingcore acctKey / acctName (own cards, never merged into the 1st Rapid), alerts_core.nameOf, pc_feed.homeOver on a
+     fast post (glance bots only) names #2 / #3, the nq-now widget names #3 and does not speak the Rapids, nqnav's armed names
+    python -X utf8 -m tests.test_rapid_slots_e6
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+WEB = os.path.join(ROOT, "tools", "web_public")
+RES = []
+
+
+def check(name, cond, info=""):
+    RES.append(bool(cond))
+    print(("[PASS] " if cond else "[FAIL] ") + name + ("" if cond else f"  -> {str(info)[:900]}"))
+
+
+def part_a():
+    from tools import livegap as G
+    from tools import livegap_daily as GD
+    from tools import money_audit as MA
+    from tools import truth_check as TC
+    got = [MA.acct_of(a, s) for a, s in (("rapid2", "acctr2_eval"), ("rapid3", "acctr3_x"), ("rapid", "acctr_x"), ("acctb", "acctb_x"),
+                                          ("x:b25k_2", "b25k_2x_"), ("mffu50k_eval", "lit"), ("rapid2", "lit:rapid2"), ("rapid3", ""))]
+    check("a. money_audit: a Rapid #2 / #3 row is its own account (acctr2 / acctr3 / LIT id rapid2 / rapid3), never the 1st Rapid's",
+          got == ["rapid2_25k", "rapid3_25k", "rapid25k", "atlas25", "z25k2", "z50k", "rapid2_25k", "rapid3_25k"], got)
+    feed = {"at": {"a": [{"id": "rapid2", "tr": [[1796313000, 1796314000, 1, 2, 21000.0, 20990.0, 21030.0, "T", 40.2, 1.0]]},
+                         {"id": "rapid3", "tr": [[1796313300, 1796314300, -1, 1, 21000.0, 21010.0, 20970.0, "T", 20.1, 1.0]]}]}}
+    rows = [r for r in MA.live_rows(feed) if r["src"] == "PC post 'at'"]
+    check("a. money_audit: the PC post's 'at' rows of rapid2 / rapid3 -> rapid2_25k / rapid3_25k", sorted(r["acct"] for r in rows) == ["rapid2_25k", "rapid3_25k"], rows)
+    lanes = {(x["lane"], x["acct"]): x for x in MA.LANES}
+    check("a. money_audit: LIT + ATLAS lanes for the Rapid EOD 25K #2 and #3 (from Dec 3, the day they are bought)",
+          all((ln, a) in lanes and lanes[(ln, a)]["from"] >= "2026-12-03" for ln in ("LIT", "ATLAS") for a in ("rapid2_25k", "rapid3_25k"))
+          and lanes[("LIT", "rapid3_25k")]["name"] == "Rapid EOD 25K #3", sorted(lanes))
+    t = {"risk": 40.0, "entry": 21000.0, "target": 21080.0, "entry_t": 1796313000, "day": "2026-12-03", "member": "EMA", "key": "ema_lon_vix"}
+    q1, w1 = MA.size_atlas("ATLAS", "rapid25k", t, {})
+    q3, w3 = MA.size_atlas("ATLAS", "rapid3_25k", t, {})
+    check("a. money_audit: the #3's ATLAS lane is sized by the Rapid rule (same as the 1st on a fresh account), not 'no sizing'",
+          q3 == q1 and q3 > 0 and "no sizing" not in " ".join(w3), (q1, w1, q3, w3))
+    check("a. livegap: ACCTS knows the Rapid EOD 25K #2 / #3 (LIT + ATLAS, $25,000, from Dec 3)",
+          all(k in G.ACCTS and G.ACCTS[k]["start_bal"] == 25000.0 and G.ACCTS[k]["bots"] == ["LIT", "ATLAS"] for k in ("rapid2_25k", "rapid3_25k")), sorted(G.ACCTS))
+    got = [GD.acct_of_row(a, b) for a, b in (("rapid2", "LIT"), ("acctr3", "ATLAS"), ("rapid", "LIT"), ("b25k_2", "LIT"), ("zlarior", "LIT"), ("acctb", "ATLAS"), ("", "ATLAS"))]
+    check("a. livegap_daily: a live row on a Rapid / the 25K #2 is that account (was: a Rapid LIT row = an EXTRA on the 50K)",
+          got == ["rapid2_25k", "rapid3_25k", "rapid25k", "z25k2", "z50k", "atlas25", "atlas25"], got)
+    check("a. truth_check: the 3 Rapids are 3 accounts, named 'Rapid EOD 25K #2 / #3', their trades.json keys rapid2 / rapid3",
+          TC.ACCTS.get("rapid2", {}).get("name") == "Rapid EOD 25K #2" and TC.ACCTS.get("rapid3", {}).get("pc") == ("rapid3",)
+          and TC.AK.get("rapid2") == "rapid2" and TC.AK.get("rapid3") == "rapid3", (TC.ACCTS, getattr(TC, "AK", None)))
+    post = json.load(open(os.path.join(ROOT, "tests", "fixtures", "truth", "pc_post.json"), encoding="utf-8"))
+    for i, b in (("rapid", 25210.0), ("rapid2", 25040.0), ("rapid3", 24990.0)):
+        post["accounts"].append({"id": i, "name": i, "eval": {"balance": b, "room": 1000.0, "to_target": 1500.0, "today": 0.0, "status": "open"}})
+    T = TC.truth_of(post, post["reporter"]["t"] + 60)
+    check("a. truth_check.truth_of: each Rapid its own balance ($25,210 / $25,040 / $24,990)",
+          [T.get(k, {}).get("balance") for k in ("rapid", "rapid2", "rapid3")] == [25210.0, 25040.0, 24990.0], {k: v.get("balance") for k, v in T.items()})
+
+
+HARNESS = r"""
+const path = require('path');
+(async () => {
+  const W = process.argv[2], out = {};
+  const C = await import('file://' + path.join(W, 'trading', 'tradingcore.js'));
+  out.keys = ['rapid', 'rapid_25k', 'rapid2', 'acctr2', 'rapid2_atlas', 'rapid3', 'acctr3', 'acct_rb3', 'rapid3_blitz', 'b25k_2'].map((x) => C.acctKey(x));
+  out.names = ['rapid25', 'rapid2', 'rapid3'].map(C.acctName);
+  const AC = require(path.join(W, 'nq', 'alerts_core.js'));
+  out.alerts = ['rapid', 'rapid2', 'rapid3', 'acctr3'].map(AC.nameOf);
+  const F = require(path.join(W, 'pc_feed.js'));
+  const t = 1796313000;
+  const g = (id) => ({ id, on: true, armed: true, mode: 'LIVE', room: 1000, mll: 1000, day: 12 });
+  const lite = { t, pc: { glance: { bots: [g('rapid'), g('rapid2'), g('rapid3')] } }, life: { acc: { rapid: { bal: 25100 }, rapid2: { bal: 25020 }, rapid3: { bal: 25000 } } } };
+  const h = F.homeOver({}, lite, t + 60, null);
+  out.home = (h.accounts || []).filter((a) => /^rapid/.test(a.id)).map((a) => [a.id, a.name, a.eval && a.eval.balance]);
+  const N = require(path.join(W, 'widget', 'nq-now.js'));
+  const chip = (id, name) => ({ id, name, emoji: '⏸️', text: 'waiting' });
+  out.say = N.sayStatus({ src: 'LIVE', price: 21000, chips: [chip('lit', 'Zlarior'), chip('rapid', 'Rapid'), chip('rapid2', 'Rapid #2'), chip('rapid3', 'Rapid #3')], trades: 0, today: 0 });
+  out.chip3 = N.chip({ id: 'rapid3', on: true }, {}, 21000, false).name;
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
+"""
+
+
+def part_b():
+    exe = shutil.which("node")
+    if not exe:
+        print("  (node not installed: part b skipped)")
+        return
+    tmp = tempfile.mkdtemp(prefix="e6r-")
+    try:
+        hp = os.path.join(tmp, "h.cjs")
+        open(hp, "w", encoding="utf-8").write(HARNESS)
+        r = subprocess.run([exe, hp, WEB], capture_output=True, text=True, timeout=60)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode:
+        check("b. node harness runs", False, r.stderr[-1500:])
+        return
+    o = json.loads(r.stdout)
+    check("b. tradingcore.acctKey: rapid / rapid_25k -> rapid25; rapid2 / acctr2 / rapid2_atlas -> rapid2; rapid3 / acctr3 -> rapid3; BLITZ's acct_rb3 / rapid3_blitz -> hidden",
+          o["keys"] == ["rapid25", "rapid25", "rapid2", "rapid2", "rapid2", "rapid3", "rapid3", None, None, "z25k2"], o["keys"])
+    check("b. tradingcore.acctName: own cards 'Rapid EOD 25K #2 / #3'", o["names"][1:] == ["Rapid EOD 25K #2", "Rapid EOD 25K #3"], o["names"])
+    check("b. alerts_core.nameOf: Rapid EOD 25K / #2 / #3 (was 'Rapid3')", o["alerts"] == ["Rapid EOD 25K", "Rapid EOD 25K #2", "Rapid EOD 25K #3", "Rapid EOD 25K #3"], o["alerts"])
+    check("b. pc_feed.homeOver on a fast post (glance only): 3 Rapid rows, each its own name and balance",
+          o["home"] == [["rapid", "Rapid EOD 25K", 25100], ["rapid2", "Rapid EOD 25K #2", 25020], ["rapid3", "Rapid EOD 25K #3", 25000]], o["home"])
+    check("b. nq-now: the #3 chip is 'Rapid #3'; Siri speaks no Rapid chip (was: 'rapid3 is waiting')",
+          o["chip3"] == "Rapid #3" and "rapid" not in o["say"].lower() and "Zlarior is waiting" in o["say"], (o["chip3"], o["say"]))
+    nav = open(os.path.join(WEB, "nq", "nqnav.js"), encoding="utf-8").read()
+    check("b. nqnav armed names: rapid2 / rapid3 -> 'Rapid EOD 25K #2 / #3'", "rapid2: 'Rapid EOD 25K #2'" in nav and "rapid3: 'Rapid EOD 25K #3'" in nav)
+
+
+def main():
+    part_a()
+    part_b()
+    print(f"\n{sum(RES)}/{len(RES)} passed")
+    sys.exit(0 if all(RES) else 1)
+
+
+if __name__ == "__main__":
+    main()

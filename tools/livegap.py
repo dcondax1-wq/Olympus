@@ -45,6 +45,10 @@ ACCTS = {   # docs/ACCOUNT_RULES.md; start = first session the bot could trade i
     "rapid25k": {"name": "Rapid EOD 25K (LIT + ATLAS <= $250, eval)", "bots": ["LIT", "ATLAS"], "start": "2026-11-20",
                  "start_bal": 25000.0, "atlas_risk": 250.0,
                  "acct": {"target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 500.0, "max_micros": 20, "scale": 0.5}},
+    # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K (engine/rapid slots rapid2 / rapid3), bought Dec 3, the same rules as the 1st
+    **{f"rapid{n}_25k": {"name": f"Rapid EOD 25K #{n} (LIT + ATLAS <= $250, eval)", "bots": ["LIT", "ATLAS"], "start": "2026-12-03",
+                         "start_bal": 25000.0, "atlas_risk": 250.0,
+                         "acct": {"target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 500.0, "max_micros": 20, "scale": 0.5}} for n in (2, 3)},
     "atlas25": {"name": "ATLAS (Builder 25K: eval Nov 6-17, funded from Nov 18)", "bots": ["ATLAS"], "start": "2026-11-06",
                 "start_bal": 25000.0},
 }
