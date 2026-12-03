@@ -56,7 +56,7 @@ Back to NinjaTrader later: `python -X utf8 -m engine.hyperprop --unuse "<id>"` (
 | What | Assumed | Fallback if wrong |
 |---|---|---|
 | positions envelope | `data.positions` or `data` list | both accepted; anything else = unreadable (no entry) |
-| order echoes our id | `client_order_id` on the order | exact match: account, contract, side, qty, market, after send, exactly one |
+| order echoes our id | `client_order_id` on the order | exact match: account, contract, side, qty, market, executed within 5 min of the send, not claimed by any lane on that account, exactly one. Without the echo, a HAND trade of the same size within those 5 min after a lost entry cannot be told apart: do not trade the Rapid by hand while the bot runs it |
 | bracket child -> entry link | `parent_order_id` | the one working `stop_loss` / `take_profit` child on the contract |
 | order id in the submit answer | `data.order.id` | command status, then the exact match |
 | order id in the command status | `order_id` | the exact match |

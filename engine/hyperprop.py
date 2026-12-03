@@ -48,6 +48,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import weakref
 from collections import deque
 
 from . import ninjatrader as NT
@@ -71,6 +72,8 @@ _LIVE_SECRETS: set = set()   # the key / tokens this process holds: scrubbed by 
 READ_TIMEOUT_S = 3.0         # polls + the hedge check: a hanging Hyperprop never holds the bot's loop for long
 BREAKER_S = 45.0             # after a failed read: no network for this long, reads answer None at once (fail closed)
 UNVERIFIED_FLAT_S = 120.0    # a filled trade whose stop could not be confirmed for this long while unreadable: flatten
+ADOPT_WINDOW_S = 300.0       # an order executed later than this after our send is never taken as our entry (a hand trade)
+_ALL = weakref.WeakSet()     # every adapter of this process: lanes on ONE Hyperprop account never claim each other's orders
 KEY_SHOWN = "%LOCALAPPDATA%\\Olympus\\hyperprop_key.txt"
 
 # =============================================================================================== THE ONE MAPPING TABLE
@@ -413,6 +416,7 @@ class HyperpropAdapter:
         self._ws_drops_seen = 0
         self.disabled = self._live_gate()
         self._restore()
+        _ALL.add(self)
         if self._stream is None and not readonly and not self.disabled and cfg.get("hp_ws", True) is not False:
             self._stream = Stream(self._ws_url)
             self._stream.start()
@@ -677,6 +681,14 @@ class HyperpropAdapter:
                 "known": st != "UNKNOWN", "mtime": _ts(o.get("updated_at")) or _ts(o.get("processed_at"))}
 
     def _claimed(self) -> set:
+        """Order ids any adapter of this process on the SAME Hyperprop account owns (the Rapid's LIT and ATLAS lanes)."""
+        out = set()
+        for ad in list(_ALL):
+            if ad is not self and getattr(ad, "hp_id", None) == self.hp_id:
+                out |= ad._own_ids()
+        return out | self._own_ids()
+
+    def _own_ids(self) -> set:
         out = set()
         for lg in list(self.legs) + list(self.history):
             for k in ("hp_entry", "stop_id", "target_id"):
@@ -711,8 +723,11 @@ class HyperpropAdapter:
                 continue
             if str(o.get("order_type") or "market").lower() != "market":
                 continue
+            if o.get(F["ord_client_id"]) and o.get(F["ord_client_id"]) != lg["entry_id"]:
+                continue                                 # Hyperprop echoes client ids: this one is someone else's
             t = _ts(o.get("processed_at")) or _ts(o.get("created_at"))
-            if t is not None and t < float(lg.get("sent_wall") or 0) - 120.0:      # PC clock skew tolerated (the rest is exact)
+            sw = float(lg.get("sent_wall") or 0)
+            if t is not None and not (sw - 120.0 <= t <= sw + ADOPT_WINDOW_S):   # clock skew tolerated; a later order is not ours
                 continue
             cands.append(o)
         if len(cands) == 1:
@@ -818,7 +833,7 @@ class HyperpropAdapter:
         lg = {"instrument": inst, "qty": sp["micros"], "side": side, "dir": d, "entry_t": ts, "stop": stop, "target": target,
               "entry_id": eid, "stop_id": None, "target_id": None, "hp_entry": None, "command_id": None, "status": "entry_sent",
               "filled": 0, "fill_px": None, "fill_mtime": None, "bracket_qty": 0, "stop0": stop, "sent_at": self.clock(),
-              "sent_wall": time.time(), "ref": float(ref) if ref else None, "broker": "hyperprop",
+              "sent_wall": float(self.clock()), "ref": float(ref) if ref else None, "broker": "hyperprop",
               **({"who": str(action["who"])[:40]} if action.get("who") else {})}
         self.legs = [lg]                               # write-ahead (a crash after the request restores this leg)
         self.entries_day["n"] += 1
@@ -1275,14 +1290,16 @@ class HyperpropAdapter:
             if lg not in self.legs or lg["status"] in ("protected", "closing", "unprotected"):
                 return
             o, _ = self._find_entry(lg, self.snap or s)
-            if lg["status"] == "entry_sent" and o is None and p is not None and (p["qty"] > 0) == (lg["dir"] > 0) \
+            if lg["status"] == "entry_sent" and o is None and p is not None \
                     and now - float(lg["sent_at"]) > max(self.pending_timeout, IDEM_WINDOW_S):
-                # the entry order cannot be matched (an UNVERIFIED field differs) but the account holds our side: adopt it and
-                # verify its stop (set-bracket / flatten) rather than leave a position nobody manages
-                lg["filled"], lg["fill_px"], lg["fill_mtime"] = min(abs(p["qty"]), int(lg["qty"])), p["avg"], now
-                self._risk(f"entry {lg['entry_id']} not matched to a Hyperprop order, but the account holds {p['qty']} {c}: "
-                           "adopted, its stop is verified now", alert=True)
-                self._protect(lg, s)
+                # a position, but no order provably ours (another lane's trade, a hand trade, or an UNVERIFIED field that
+                # differs): never managed by guess. The bot stops tracking its own lost entry and tells the owner; the position
+                # itself blocks new entries (one position per account) and is closed at flat time like any other
+                self._retire([lg], "entry answer lost; position on the account not provably ours")
+                self._note_problem("entry answer lost; a position is on the account the bot cannot prove is its own")
+                self._risk(f"entry {lg['entry_id']}: answer lost and no Hyperprop order can be proven ours, but the account holds "
+                           f"{p['qty']} {c}: the bot cannot prove it is its trade, so it does NOT manage it. Check Hyperprop now "
+                           "(its stop / target are whatever Hyperprop shows).", alert=True)
             elif lg["status"] == "entry_sent" and o is None and now - float(lg["sent_at"]) > max(self.pending_timeout, IDEM_WINDOW_S) and p is None:
                 self._retire([lg], "entry never reached Hyperprop")
                 self._unsign(lg["entry_t"])
@@ -1349,12 +1366,15 @@ class HyperpropAdapter:
             p = s["pos"].get(hp_contract(h["instrument"]))
             if not p or (p["qty"] > 0) != (h["dir"] > 0):
                 continue
-            h["adopted"] = True
             lg = {k: v for k, v in h.items() if k not in ("closed", "closed_at", "adopted")}
-            lg.update(status="pending", filled=min(abs(p["qty"]), int(lg["qty"])), fill_px=p["avg"], fill_mtime=now)
-            o, _ = self._find_entry(lg, s)
-            if o is not None:
-                lg["hp_entry"] = str(o["id"])
+            lg["hp_entry"] = None
+            o, _amb = self._find_entry(lg, s)          # OUR market order: side, qty, executed within the window, unclaimed
+            if o is None or int(_num(o.get("filled_quantity"), 0) or 0) <= 0:
+                continue                               # a position, but not provably this entry's: never adopted
+            h["adopted"] = True
+            lg["hp_entry"] = str(o["id"])
+            lg.update(status="pending", filled=min(int(_num(o.get("filled_quantity"), 0) or 0), int(lg["qty"])),
+                      fill_px=_num(o.get("filled_price")), fill_mtime=now)
             self.legs.append(lg)
             if lg["entry_t"] not in (self.entries_day.get("ts") or []):
                 self.entries_day["ts"] = (list(self.entries_day.get("ts") or []) + [lg["entry_t"]])[-50:]

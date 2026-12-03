@@ -170,9 +170,13 @@ def run(tmp):
         o["quantity"] = 99                 # the match rule can no longer find it
     clock.t += 70
     ad.tick()
-    check("10c. unmatched entry but the account holds our side: adopted + protected (never an unmanaged position)",
-          ad.legs and ad.legs[0]["status"] == "protected" and ad.legs[0]["filled"] == 3 and any("adopted" in a for a in ad.alerts), ad.legs)
-    ad.send({"side": "exit", "reason": "x"})
+    check("10c. answer lost and no order provably ours, yet a position on our side: NOT adopted (could be another lane's or a"
+          " hand trade), alert only, entries stay blocked by it",
+          not ad.legs and any("cannot prove" in a for a in ad.alerts) and fake.positions, (ad.legs, ad.alerts[-2:]))
+    fake.positions.clear()
+    for o in fake.orders.values():
+        if o["status"] == "working":
+            o["status"] = "cancelled"
     n_before = len(fake.entries())
 
     # 11. stale / unreadable positions: fail closed
@@ -422,6 +426,38 @@ def d3_checks(tmp):
           gone and ad.legs and ad.legs[0]["status"] == "protected" and ad.legs[0]["entry_t"] == ts(10, 15) and fake.positions
           and ts(10, 15) in ad.entries_day.get("ts", []), (r3, ad.legs, list(ad.history)[-1].get("closed"), fake.positions))
     fake.delay_until = None
+    ad.send({"side": "exit", "reason": "x"})
+
+    # D3-4: LIT's entry never reached Hyperprop; ATLAS (same account, own adapter) enters the same side: LIT never adopts it
+    atl = make(t4, clock, fake, nt_state_path=os.path.join(t4, "ninjatrader_state_acctr.json"))
+    fake.net_fail, fake.net_fail_path = 3, "/order"
+    ad.send(buy(ts(10, 25)))
+    fake.net_fail_path = None
+    clock.t += 60
+    ad.tick()
+    retired = not ad.legs
+    ra = atl.send(buy(ts(10, 26)))
+    clock.t += 60
+    ad.tick()
+    atl.tick()
+    check("D3-4. LIT's lost entry + ATLAS's own entry (same side, same account): only ATLAS manages it, LIT never adopts it",
+          retired and ra.get("ok") and not ad.legs and atl.legs and atl.legs[0]["status"] == "protected", (ra, ad.legs, atl.legs))
+    atl.send({"side": "exit", "reason": "x"})
+    atl.release_lock()
+
+    # D3-5: LIT's entry never reached; the owner buys by hand 10 min later: never adopted, alert only
+    fake.net_fail, fake.net_fail_path = 3, "/order"
+    ad.send(buy(ts(10, 30)))
+    fake.net_fail_path = None
+    clock.t += 60
+    ad.tick()
+    clock.t += 540
+    fake.hand_trade("buy", 3)
+    n_alert = len(ad.alerts)
+    ad.tick()
+    check("D3-5. a hand BUY of the same size after LIT gave up on its entry: never adopted / managed by the bot",
+          not ad.legs and fake.positions, (ad.legs, ad.alerts[n_alert:]))
+    fake.positions.clear()
 
 
 def use_slot_checks(tmp):

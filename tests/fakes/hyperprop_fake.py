@@ -191,7 +191,7 @@ class FakeHyperprop:
         self.orders[oid] = {"id": oid, "account_id": self.acct, "contract": c, "side": side, "quantity": qty, "filled_quantity": 0,
                             "order_type": "stop" if kind == "stop_loss" else "limit", "bracket_type": kind, "status": "working",
                             "stop_price": px if kind == "stop_loss" else None, "limit_price": px if kind == "take_profit" else None,
-                            "filled_price": None, "parent_order_id": parent, "processed_at": "2026-12-03T15:00:00Z"}
+                            "filled_price": None, "parent_order_id": parent, "processed_at": self._iso()}
         return self.orders[oid]
 
     def _order(self, b, now=False):
@@ -207,7 +207,7 @@ class FakeHyperprop:
             oid = str(uuid.uuid4())
             self.orders[oid] = {"id": oid, "account_id": self.acct, "contract": b["contract"], "side": b["side"], "quantity": b["quantity"],
                                 "filled_quantity": 0, "order_type": "market", "status": "rejected", "reject_reason": why,
-                                "processed_at": "2026-12-03T15:00:00Z"}
+                                "processed_at": self._iso()}
             return self._cmd("SubmitOrder", "failed", why)
         c, q = b["contract"], int(b["quantity"])
         d = 1 if b["side"] == "buy" else -1
@@ -216,7 +216,7 @@ class FakeHyperprop:
         oid = str(uuid.uuid4())
         self.orders[oid] = {"id": oid, "account_id": self.acct, "contract": c, "side": b["side"], "quantity": q, "filled_quantity": f,
                             "order_type": "market", "status": "filled" if f == q else "partially_filled", "filled_price": self.price,
-                            "processed_at": "2026-12-03T15:00:00Z", "filled_at": "2026-12-03T15:00:00Z"}
+                            "processed_at": self._iso(), "filled_at": self._iso()}
         p = self.positions.setdefault(c, {"qty": 0, "avg": self.price})
         p["qty"] += d * f
         p["avg"] = self.price
@@ -244,6 +244,14 @@ class FakeHyperprop:
         for o in self.orders.values():
             if o["contract"] == c and o.get("bracket_type") and o["status"] == "working":
                 o["status"] = "cancelled"
+
+    def _iso(self):
+        import datetime as _d
+        return _d.datetime.fromtimestamp(self.clock(), _d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def hand_trade(self, side, qty):
+        """The owner buys / sells by hand in the Hyperprop terminal (no client id, no bracket)."""
+        return self._order({"account_id": self.acct, "contract": "MNQZ6", "side": side, "quantity": qty}, now=True)
 
     # ---------------------------------------------------------------- market
     def fill_rest(self, oid):
