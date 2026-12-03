@@ -1,0 +1,51 @@
+/* WORLDS (DASH v7, lane worlds): the accounts as planets around the NQ world. Design tokens (--x-*) with OLYMPUS NIGHT fallbacks.
+   The stage holds the SVG poster (always there) under the shared 3D view; the poster hides on the view's first real frame (.nqgl-drawn). */
+.xw { display: block; color: var(--x-text, #f6f1ff); font-family: var(--x-font, 'Space Grotesk', system-ui, sans-serif); max-width: 760px; margin: 0 auto; }
+.xw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+.xw-title { margin: 0; font: 700 18px/1.1 var(--x-display, 'Space Grotesk', system-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--x-gold, #f1c14b); text-shadow: 0 0 14px rgba(241, 193, 75, .35); }
+.xw-chip { font: 600 11px/1 'JetBrains Mono', ui-monospace, Menlo, monospace; padding: 5px 8px; border-radius: 999px; border: 1px solid #4d2e76; color: var(--x-muted, #a89cc0); background: rgba(0, 0, 0, .45); }
+.xw-chip[data-lvl="ok"] { color: #77db89; border-color: rgba(119, 219, 137, .45); }
+.xw-chip[data-lvl="warn"] { color: #f1c14b; border-color: rgba(241, 193, 75, .45); }
+.xw-chip[data-lvl="bad"] { color: #ff4d6a; border-color: rgba(255, 77, 106, .45); }
+.xw-chip[data-lvl="demo"] { color: #000; background: #f1c14b; border-color: #f1c14b; font-weight: 800; }
+.xw-stage { position: relative; height: 380px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 45%, rgba(157, 89, 238, .16), rgba(22, 19, 30, .55) 55%, rgba(0, 0, 0, .6));
+  border: 1px solid #3e255e; box-shadow: 0 0 0 1px rgba(157, 89, 238, .08) inset, 0 18px 40px rgba(0, 0, 0, .55), 0 0 30px rgba(157, 89, 238, .16); }
+.xw-stage::before, .xw-stage::after { content: ''; position: absolute; width: 18px; height: 18px; border: 1.5px solid rgba(241, 193, 75, .7); z-index: 2; pointer-events: none; }
+.xw-stage::before { left: 10px; top: 10px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.xw-stage::after { right: 10px; bottom: 10px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+.xw-view { position: absolute; inset: 0; cursor: pointer; }
+.xw-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+.xw-3d .xw-view.nqgl-drawn ~ .xw-poster, .xw-3d .xw-poster:has(~ .xw-view.nqgl-drawn) { opacity: 0; transition: opacity .4s; }
+html.nqgl-off .xw-poster { opacity: 1 !important; }
+.xw-svg { width: 100%; height: 100%; }
+.xw-svg-nq { font: 800 12px 'Space Grotesk', system-ui, sans-serif; fill: #f1c14b; letter-spacing: .08em; }
+.xw-svg-l { font: 600 10px 'Space Grotesk', system-ui, sans-serif; fill: #f6f1ff; }
+.xw-nq { margin: 8px 4px 10px; font: 500 12px/1.4 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--x-muted, #a89cc0); }
+.xw-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xw-planet { position: relative; display: grid; grid-template-columns: 14px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left; min-height: 64px; padding: 10px 12px;
+  border-radius: 16px; border: 1px solid #3e255e; background: rgba(22, 19, 30, .78); color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.xw-planet:active { transform: scale(.98); }
+.xw-planet:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.xw-planet[data-armed="armed"] { border-color: rgba(241, 193, 75, .55); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
+.xw-planet[data-armed="on"] { border-color: rgba(119, 219, 137, .45); }
+.xw-dot { grid-row: 1 / span 3; width: 12px; height: 12px; border-radius: 50%; background: #4d2e76; box-shadow: 0 0 8px currentColor; color: #4d2e76; }
+.xw-dot[data-lvl="ok"] { background: #77db89; color: #77db89; } .xw-dot[data-lvl="warn"] { background: #f1c14b; color: #f1c14b; } .xw-dot[data-lvl="bad"] { background: #ff4d6a; color: #ff4d6a; }
+.xw-pn { font: 600 13px/1.2 var(--x-display, 'Space Grotesk', system-ui, sans-serif); }
+.xw-pv { font: 700 16px/1.25 'JetBrains Mono', ui-monospace, Menlo, monospace; color: #f6f1ff; font-variant-numeric: tabular-nums; }
+.xw-pr { font: 500 11px/1.2 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--x-muted, #a89cc0); }
+.xw-legend { margin: 10px 4px 0; font: 500 11px/1.4 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--x-muted, #a89cc0); letter-spacing: .02em; }
+.xw-empty { color: var(--x-muted, #a89cc0); }
+/* the holo sheet (design's x-sheet + these rows) */
+.xw-sheet .xw-rows { display: grid; gap: 8px; }
+.xw-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid #3e255e; background: rgba(22, 19, 30, .7); }
+.xw-k { font: 600 11px/1.3 var(--x-display, system-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--x-muted, #a89cc0); }
+.xw-v { font: 700 17px/1.2 'JetBrains Mono', ui-monospace, Menlo, monospace; color: #f6f1ff; text-align: right; font-variant-numeric: tabular-nums; }
+.xw-s { grid-column: 1 / -1; font: 500 11px/1.35 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--x-muted, #a89cc0); }
+.xw-age { margin: 0 0 10px; font: 600 11px/1 'JetBrains Mono', ui-monospace, Menlo, monospace; color: #77db89; }
+.xw-age[data-lvl="warn"] { color: #f1c14b; } .xw-age[data-lvl="bad"], .xw-age[data-lvl="none"] { color: #ff4d6a; } .xw-age[data-lvl="demo"] { color: #f1c14b; }
+.xw-note { margin: 10px 2px 0; font-size: 12px; color: var(--x-muted, #a89cc0); }
+.xw-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 60; }
+.xw-plain { position: fixed; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow: auto; z-index: 61; padding: 16px; background: #16131e; border-top: 1px solid #4d2e76; border-radius: 22px 22px 0 0; }
+.xw-x { position: absolute; right: 10px; top: 10px; min-width: 44px; min-height: 44px; background: none; border: 0; color: #f6f1ff; font-size: 18px; }
+@media (min-width: 700px) { .xw-stage { height: 460px; } .xw-list { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .xw-planet, .xw-poster { transition: none; } }

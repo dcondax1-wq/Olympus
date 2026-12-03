@@ -554,6 +554,7 @@
   var AMB_F = [
     'precision highp float;',
     'uniform float uTime; uniform vec2 uRes; uniform float uDpr; uniform float uScroll; uniform sampler2D uNeb; uniform sampler2D uRib; uniform float uRibOn; uniform float uLow;',
+    'uniform sampler2D uLand; uniform float uLandOn; uniform float uClock;',   // worlds: the NQ landscape (setLand)
     'varying vec2 vUv;',
     'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
     'void main(){',
@@ -578,15 +579,55 @@
     '    float line = max((1.0 - min(gl.y, 1.0)), (1.0 - min(gl.x, 1.0)) * 0.45);',   // the receding (diagonal) lines fainter than the horizontals
     '    float fade = clamp(1.0 - z / 9.0, 0.0, 1.0) * smoothstep(0.0, 0.05, dd);',
     '    float dock = smoothstep(0.0, 140.0 * uDpr / uRes.y, uv.y);',   // fades out over the bottom 140 px (the dock)
-    '    col += vio * line * fade * dock * (0.17 - uLow * 0.05);',
+    '    col += vio * line * fade * dock * (0.17 - uLow * 0.05) * (1.0 - uLandOn);',
     '    col += vec3(0.05, 0.02, 0.09) * smoothstep(0.0, 0.34, dd);',
+    '  }',
+    // worlds (dash7): the NQ landscape. 14 ridge rows, near to far; row 0 = the real last-session price path (uLand.r), the rows behind
+    // are its echoes fading into fog. uLand.g = activity (bar volume, else range) = the glow along each ridge; uLand.b = 1 where a bar exists.
+    '  if (uLandOn > 0.001 && uv.y < hz + 0.2) {',
+    '    vec3 fogc = vec3(0.11, 0.05, 0.19); vec3 mint = vec3(0.467, 0.859, 0.537); float px = uRes.y / uDpr;',
+    '    vec3 lc = col * mix(1.0, 0.35, step(uv.y, hz)); float hit = step(uv.y, hz);',
+    '    for (int k = 0; k < 14; k++) {',
+    '      float fk = float(k), zk = 1.0 + fk * 0.62, base = hz - 0.32 / zk;',
+    '      float u = (uv.x - 0.5) * (1.0 + fk * 0.09) + 0.5 + fk * 0.021 + sin(uTime * 0.05 + fk) * 0.004 * fk;',
+    '      float um = 1.0 - abs(1.0 - mod(u, 2.0));',            // mirrored beyond the ends (the echoes), the front row is exact
+    '      vec4 L = texture2D(uLand, vec2(clamp(um, 0.0, 1.0), 0.5));',
+    '      float nz = (texture2D(uNeb, vec2(u * 0.9, fk * 0.137)).r - 0.5) * (0.18 + fk * 0.03);',
+    '      float hh = k == 0 ? L.r * L.b : (L.a * 0.85 + nz);',
+    '      float top = base + (0.008 + max(hh, 0.0) * 0.1) / zk;',
+    '      if (uv.y <= top) {',
+    '        float fogk = clamp(fk / 13.0, 0.0, 1.0); float dpx = (top - uv.y) * px;',
+    '        vec3 fill = mix(vec3(0.012, 0.004, 0.03), fogc * 0.55, fogk * 0.8);',
+    '        fill += vio * 0.07 * exp(-dpx / (26.0 / zk + 4.0)) * (1.0 - fogk * 0.5);',
+    '        vec3 edge = k == 0 ? gold : mix(vio, vec3(0.8, 0.7, 1.0), 0.25);',
+    '        float lw = k == 0 ? 1.4 : 0.9;',
+    '        fill += edge * (smoothstep(lw, 0.0, dpx) * (k == 0 ? 0.95 : 0.4) + exp(-dpx / (k == 0 ? 9.0 : 5.0)) * (k == 0 ? 0.32 : 0.12)) * (1.0 - fogk * 0.75) * (k == 0 ? L.b : 1.0);',
+    '        float riv = L.g * L.b * (1.0 - fogk * 0.6);',            // the activity rivers: mint light running down from the ridge line
+    '        fill += mix(mint, gold, L.g * L.g) * riv * (0.5 * exp(-dpx / (8.0 / zk + 2.0)) + 0.045 * exp(-dpx / 50.0)) * (0.8 + 0.2 * sin(uTime * 1.3 - u * 40.0));',
+    '        if (k == 0) { float now = exp(-length(vec2((uv.x - (0.06 + 0.88)) * uRes.x, (uv.y - top) * uRes.y)) / (5.0 * uDpr));',   // the last bar = a gold point
+    '          fill += gold * now * (0.8 + 0.2 * sin(uTime * 3.0)) * step(0.5, texture2D(uLand, vec2(0.938, 0.5)).b); }',
+    '        fill = mix(fill, fogc, fogk * fogk * 0.55);',
+    '        fill *= smoothstep(0.0, 110.0 * uDpr / uRes.y, uv.y) * 0.75 + 0.25;',   // softer over the dock
+    '        lc = fill; hit = 1.0; break;',
+    '      }',
+    '    }',
+    '    col = mix(col, lc, hit * uLandOn);',
+    '  }',
+    '  if (uClock >= 0.0) {',                                     // the session clock: a gold arc on the horizon, lit up to now
+    '    vec2 cp = vec2((uv.x - 0.5) * asp, uv.y - hz + 0.62); float r = length(cp), ang = atan(cp.x, cp.y);',
+    '    float a0 = -0.62, a1 = 0.62, fa = clamp((ang - a0) / (a1 - a0), 0.0, 1.0);',
+    '    float dr = abs(r - 0.66) * uRes.y / uDpr, on = step(a0, ang) * step(ang, a1) * step(hz - 0.002, uv.y);',
+    '    float lit = step(fa, uClock);',
+    '    col += mix(vio * 0.35, gold, lit) * on * (smoothstep(1.3, 0.0, dr) * (0.35 + 0.55 * lit) + exp(-dr / 6.0) * 0.12 * (0.4 + lit));',
+    '    float tip = exp(-length(vec2((fa - uClock) * (a1 - a0) * 0.66 * uRes.y / uDpr, dr)) / 3.5) * on;',
+    '    col += gold * tip * (0.9 + 0.1 * sin(uTime * 2.0));',
     '  }',
     '  col += vio * 0.22 * exp(-abs(uv.y - hz) * uRes.y / (14.0 * uDpr));',
     '  if (uRibOn > 0.001) {',
     '    float v = texture2D(uRib, vec2(uv.x, 0.5)).r;',
     '    float yr = hz + 0.035 + v * 0.13;',
     '    float dp = abs(uv.y - yr) * uRes.y;',
-    '    float ex = smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x) * uRibOn;',
+    '    float ex = smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x) * uRibOn * (1.0 - uLandOn);',
     '    col += gold * (smoothstep(1.6 * uDpr, 0.2 * uDpr, dp) * 0.55 + exp(-dp / (7.0 * uDpr)) * 0.22) * ex;',
     '    if (uv.y < yr && uv.y > hz) col += gold * 0.045 * ex * smoothstep(hz, yr, uv.y);',
     '  }',
@@ -628,11 +669,15 @@
     A.ribData = new Uint8Array(64 * 4);
     A.rib = new T.DataTexture(A.ribData, 64, 1, T.RGBAFormat);
     A.rib.magFilter = A.rib.minFilter = T.LinearFilter; A.rib.wrapS = A.rib.wrapT = T.ClampToEdgeWrapping; A.rib.needsUpdate = true;
+    A.landData = new Uint8Array(256 * 4);   // worlds: the landscape (r = price path, g = activity, b = a bar exists)
+    A.land = new T.DataTexture(A.landData, 256, 1, T.RGBAFormat);
+    A.land.magFilter = A.land.minFilter = T.LinearFilter; A.land.wrapS = A.land.wrapT = T.ClampToEdgeWrapping; A.land.needsUpdate = true;
     A.mat = new T.ShaderMaterial({
       vertexShader: AMB_V, fragmentShader: AMB_F, depthTest: false, depthWrite: false,
       extensions: { derivatives: true },
       uniforms: { uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uDpr: { value: 1 }, uScroll: { value: 0 },
-        uNeb: { value: A.tex }, uRib: { value: A.rib }, uRibOn: { value: 0 }, uLow: { value: 0 } }
+        uNeb: { value: A.tex }, uRib: { value: A.rib }, uRibOn: { value: 0 }, uLow: { value: 0 },
+        uLand: { value: A.land }, uLandOn: { value: 0 }, uClock: { value: -1 } }
     });
     A.mesh = new T.Mesh(new T.PlaneGeometry(2, 2), A.mat); A.mesh.frustumCulled = false;
     A.scene.add(A.mesh);
@@ -643,6 +688,7 @@
     cm.frustumCulled = false; A.cscene.add(cm);
     A.on = ambientWanted();
     if (A.prices.length) writeRibbon();
+    if (A.landIn) writeLand();
     var sc = new T.Scene(); sc.add(A.mesh.clone()); sc.add(cm.clone());
     precompile(sc, A.cam, function () { A.ready = true; if (A.on && S.q !== 'off') d.documentElement.classList.add('nqgl-live'); kick(); });
   }
@@ -659,6 +705,9 @@
     A.ribOn += (A.ribTarget - A.ribOn) * Math.min(1, dt * 1.5);
     if (Math.abs(A.ribTarget - A.ribOn) > 0.01) A.drawn = false;                // keep drawing until the ribbon has faded in
     u.uRibOn.value = A.ribOn;
+    A.landOn = A.landOn || 0; A.landOn += ((A.landIn ? 1 : 0) - A.landOn) * Math.min(1, dt * 1.2);
+    if (Math.abs((A.landIn ? 1 : 0) - A.landOn) > 0.01) A.drawn = false;
+    u.uLandOn.value = A.landOn; u.uClock.value = A.clock == null ? -1 : A.clock;
   };
   function writeRibbon() {
     var p = A.prices, n = p.length; if (!A.rib || n < 2) return;
@@ -671,7 +720,37 @@
     }
     A.rib.needsUpdate = true; A.ribTarget = 1; A.drawn = false; kick();
   }
+  function writeLand() {   // worlds: {path, vol, clock} -> the 256-texel strip (the path fills 6%..94% of the width, its last bar at 94%)
+    var L = A.landIn; if (!A.land || !L) return;
+    var p = L.path, v = L.vol, n = p.length, lo = Infinity, hi = -Infinity, vm = 0, i;
+    for (i = 0; i < n; i++) { if (p[i] == null) continue; if (p[i] < lo) lo = p[i]; if (p[i] > hi) hi = p[i]; if (v && v[i] > vm) vm = v[i]; }
+    var span = hi - lo || 1;
+    for (i = 0; i < 256; i++) {
+      var u = (i / 255 - 0.06) / 0.88, f = Math.max(0, Math.min(1, u)) * (n - 1), a = Math.floor(f), b = Math.min(n - 1, a + 1), t = f - a;
+      var pa = p[a], pb = p[b] == null ? pa : p[b], x = pa == null ? null : pa + (pb - pa) * t;
+      var va = v && vm ? ((v[a] || 0) + ((v[b] || 0) - (v[a] || 0)) * t) / vm : 0;
+      var inside = u >= 0 && u <= 1 && x != null;
+      A.landData[i * 4] = inside ? Math.round((x - lo) / span * 255) : 0;
+      A.landData[i * 4 + 1] = inside ? Math.round(Math.sqrt(Math.max(0, va)) * 255) : 0;
+      A.landData[i * 4 + 2] = inside ? 255 : 0;
+    }
+    A.landA = 256; A.landB = -1; for (i = 0; i < 256; i++) if (A.landData[i * 4 + 2]) { if (i < A.landA) A.landA = i; A.landB = i; }
+    var sm = new Float32Array(256), K = 7;   // a = the path smoothed (the echo rows behind the real front ridge)
+    for (i = 0; i < 256; i++) { var s0 = 0, c0 = 0; for (var j = -K; j <= K; j++) { var q = Math.max(A.landA, Math.min(A.landB, i + j)); if (A.landB < 0) continue; s0 += A.landData[q * 4]; c0++; } sm[i] = c0 ? s0 / c0 : 0; }
+    for (i = 0; i < 256; i++) A.landData[i * 4 + 3] = Math.round(sm[i]);
+    A.land.needsUpdate = true; A.drawn = false; kick();
+  }
   var ambient = {
+    /* worlds: the NQ landscape. setLand({ path: [prices, null = no bar], vol: [n] | null, clock: 0..1 | null }); clock alone: setClock(f) */
+    setLand: function (o) {
+      var p = o && Array.isArray(o.path) ? o.path.map(function (x) { x = +x; return isFinite(x) && x > 0 ? x : null; }) : [];
+      if (p.filter(function (x) { return x != null; }).length < 2) { A.landIn = null; A.drawn = false; kick(); return; }
+      var v = o.vol && o.vol.length === p.length ? o.vol.map(function (x) { x = +x; return isFinite(x) && x > 0 ? x : 0; }) : null;
+      A.landIn = { path: p, vol: v }; if (o.clock !== undefined) ambient.setClock(o.clock); writeLand();
+    },
+    setClock: function (f) { f = f == null ? null : +f; A.clock = f == null || !isFinite(f) ? null : Math.max(0, Math.min(1, f)); A.drawn = false; kick(); },
+    clearLand: function () { A.landIn = null; A.clock = null; A.drawn = false; kick(); },
+    get land() { return !!A.landIn; },
     setPrice: function (px) { px = +px; if (!isFinite(px) || px <= 0) return; A.prices.push(px); if (A.prices.length > 120) A.prices.shift(); writeRibbon(); },
     setPrices: function (arr) { A.prices = (arr || []).map(Number).filter(function (x) { return isFinite(x) && x > 0; }).slice(-120); if (A.prices.length < 2) { A.ribTarget = 0; kick(); } else writeRibbon(); },
     clearPrice: function () { A.prices = []; A.ribTarget = 0; kick(); },

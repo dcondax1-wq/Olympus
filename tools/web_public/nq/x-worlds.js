@@ -1,0 +1,274 @@
+// DASH v7 lane "worlds" (2026-12-03): WORLDS, the accounts as planets in orbit around the NQ world.
+//   size = the balance (NinjaTrader's balance: start + profit; a funded account's label still shows MFFU's number from $0),
+//   the ring around a planet = the drawdown room left (green > half, gold, red < a quarter), moons = payouts taken,
+//   glow = the bot's state (gold ARMED, mint ON, none OFF / not reported). Tap a planet (or its chip) -> a holo sheet with its real numbers and their age.
+// Data: the SAME model as the Accounts wall (NQX.accounts.build over NQX.accounts.load, lane accounts): this lane forks no maths.
+// The NQ world in the middle = the last real NQ price from the chart lane's bars (x-worlds-land.js), with its age; none -> "—".
+// 3D through the ONE shared engine (NQX.gl.view, lane gl); no WebGL / low power / reduced motion -> an SVG poster of the same orbits.
+// Privacy: lane names only (no ids, no last digits, no person), BLITZ / acctc / acctrb never enter. Text only via textContent. Sends nothing.
+// API: window.NQX.worlds.mount(el, ctx) -> { refresh(), model(), destroy() }; ctx = { base?, demo?, feed? } (as NQX.accounts.mount).
+import * as LAND from './x-worlds-land.js?v=1';
+
+const NS = (window.NQX = window.NQX || {});
+const HIDE = /blitz|acctc|acctrb/i;
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const arr = (x) => (Array.isArray(x) ? x : []);
+const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
+const DASH = '—';
+const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
+const LVL = { ok: COL.mint, warn: COL.gold, bad: COL.red };
+const usd = (v, sign) => { const x = num(v); if (x === null) return DASH; const a = Math.round(Math.abs(x)).toLocaleString('en-US'); return (x < 0 ? '-' : sign && x > 0 ? '+' : '') + '$' + a; };
+const ago = (s) => { const v = num(s); if (v === null) return DASH; if (v < 90) return 'just now'; if (v < 3600) return Math.round(v / 60) + 'm ago'; if (v < 86400 * 2) return Math.round(v / 3600) + 'h ago'; return Math.round(v / 86400) + 'd ago'; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, a) => { const e = document.createElementNS(SVGNS, tag); for (const k in a || {}) e.setAttribute(k, String(a[k])); return e; };
+
+// ------------------------------------------------------------------------------------------------ the model (pure)
+/** payouts taken per account: the payout coach's count, else the PC's tracker (mf f.pn); an eval has none (0) by MFFU's rules; unknown = null */
+function payoutsOf(T, src) {
+  const co = T.pay && T.pay.coach ? num(T.pay.coach.payouts_n) : null;
+  if (co !== null) return co;
+  if (!T.funded) return 0;
+  const lite = isObj(src) && isObj(src.lite) ? src.lite : null, biz = isObj(src) && isObj(src.biz) ? src.biz : null;
+  const b = biz ? arr(biz.accounts).find((x) => isObj(x) && x.key === T.key) : null;
+  const ids = (b ? arr(b.pc).map(String) : []).concat(T.key === 'atlas' ? ['atlas', 'acct_b'] : []);
+  const row = lite && isObj(lite.mf) ? arr(lite.mf.a).find((r) => isObj(r) && ids.includes(String(r.id))) : null;
+  return row && isObj(row.f) ? num(row.f.pn) : null;
+}
+/** wall model (NQX.accounts.build) -> planets. Size: sqrt of NinjaTrader's balance against a 50K (a 25K = 0.71 of a 50K). */
+export function planets(W, src) {
+  const tiles = arr(W && W.tiles).filter((T) => isObj(T) && !HIDE.test(`${T.key} ${T.name}`));
+  return tiles.map((T, i) => {
+    const start = num(T.G && T.G.start), prof = num(T.profit), bal = num(T.balanceN);
+    const nt = T.funded ? (start !== null && prof !== null ? start + prof : null) : bal;
+    const size = nt === null ? null : Math.max(0.45, Math.min(1.15, Math.sqrt(Math.max(0, nt) / 50000)));
+    const rf = num(T.room && T.room.frac), roomLvl = rf === null ? 'none' : rf > 0.5 ? 'ok' : rf > 0.25 ? 'warn' : 'bad';
+    const moons = payoutsOf(T, src);
+    return {
+      key: T.key, name: T.name, i, stage: T.stage, stageText: T.stageText, funded: !!T.funded, has: !!T.has,
+      bal: { usd: T.funded ? prof : bal, text: T.funded ? usd(prof) : usd(bal), sub: T.balanceSub || '' }, size,
+      room: { frac: rf === null ? null : Math.max(0, Math.min(1, rf)), usd: num(T.room && T.room.usd), of: T.room && T.room.of, lvl: roomLvl, note: (T.room && T.room.note) || '' },
+      moons, armed: T.armed ? T.armed.state : 'unknown', armedText: T.armed ? T.armed.text : 'NOT REPORTED',
+      today: T.today ? T.today.usd : null,
+      goal: T.ring ? { big: T.ring.big === '-' ? DASH : T.ring.big, unit: T.ring.unit || '', pct: num(T.ring.pct), sub: T.ring.sub || '' } : null,
+      age: T.source ? { text: T.source.age, lvl: T.source.lvl, s: num(T.source.ageS), from: T.source.text } : { text: 'not reported', lvl: 'none', s: null, from: '' },
+      clock: T.clock ? T.clock.text : '',
+    };
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ data
+const REL = (b, p) => new URL(p, b).href;
+async function accountsApi(base) {
+  if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
+  try { await import(REL(base, './x-accounts.js?v=10')); } catch (_) { /* below */ }
+  return NS.accounts && NS.accounts.build ? NS.accounts : null;
+}
+function loadScript(src, ok) {
+  return new Promise((res) => { if (ok()) { res(); return; } const s = document.createElement('script'); s.src = src; s.defer = true; s.onload = s.onerror = () => res(); document.head.appendChild(s); setTimeout(res, 4000); });
+}
+
+// ------------------------------------------------------------------------------------------------ the holo sheet
+function rows(P, demo) {
+  const R = [
+    ['Balance', P.bal.text, P.bal.sub],
+    ['Drawdown room left', P.room.usd === null ? DASH : usd(P.room.usd), P.room.frac === null ? (P.room.note || 'not reported') : `${Math.round(P.room.frac * 100)}% of ${P.room.of || 'the max loss'} left`],
+    ['Today', P.today === null ? DASH : usd(P.today, true), ''],
+    [P.funded ? 'To the payout' : 'To pass', P.goal ? P.goal.big : DASH, P.goal ? [P.goal.unit, P.goal.pct === null ? '' : P.goal.pct + '%'].filter(Boolean).join(' · ') : ''],
+    ['Payouts taken', P.moons === null ? DASH : String(P.moons), P.funded ? 'one moon each' : 'evals take none'],
+    ['Bot', P.armedText, ''],
+  ];
+  const box = el('div', 'xw-rows');
+  for (const [k, v, s] of R) {
+    const r = el('div', 'xw-row'); r.appendChild(el('span', 'xw-k', k));
+    const vv = el('b', 'xw-v', v); r.appendChild(vv); if (s) r.appendChild(el('small', 'xw-s', s)); box.appendChild(r);
+  }
+  const age = el('p', 'xw-age'); age.dataset.lvl = demo ? 'demo' : P.age.lvl;
+  age.textContent = demo ? 'DEMO · example numbers, not your accounts' : `${P.age.from || 'Source'} · ${P.age.text}`;
+  const out = [age, box];
+  if (P.goal && P.goal.sub) out.push(el('p', 'xw-note', P.goal.sub));
+  if (P.clock) out.push(el('p', 'xw-note', `7-day rule: ${P.clock}`));
+  return out;
+}
+function makeSheet() {
+  const D = NS.design && NS.design.sheet ? NS.design : null;
+  if (D) { const s = D.sheet({ title: '' }); s.el.classList.add('xw-sheet'); return { open(title, nodes) { const t = s.el.querySelector('.x-sheet__title'); if (t) t.textContent = title; s.body.textContent = ''; nodes.forEach((n) => s.body.appendChild(n)); s.open(); }, close() { s.close(); }, el: s.el }; }
+  // stand-in when the design kit is missing: a plain dialog (never blank)
+  const back = el('div', 'xw-back'), sh = el('div', 'xw-sheet xw-plain'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
+  const h = el('h2', 'xw-h'), x = el('button', 'xw-x', '✕'), body = el('div'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+  sh.append(h, x, body); back.hidden = sh.hidden = true; document.body.append(back, sh);
+  const close = () => { back.hidden = sh.hidden = true; };
+  back.addEventListener('click', close); x.addEventListener('click', close);
+  return { open(title, nodes) { h.textContent = title; body.textContent = ''; nodes.forEach((n) => body.appendChild(n)); back.hidden = sh.hidden = false; x.focus(); }, close, el: sh };
+}
+
+// ------------------------------------------------------------------------------------------------ the orbits (shared by 3D and the poster)
+function orbitOf(i, n) { const a = 1.2 + i * (n > 4 ? 0.42 : 0.55); return { a, b: a * 0.62, speed: 0.05 / Math.pow(a, 1.5), phase: i * (Math.PI * 2 / Math.max(1, n)) + 0.5 }; }
+const glowOf = (s) => (s === 'armed' ? COL.gold : s === 'on' ? COL.mint : null);
+
+/** the SVG poster: the same orbits, still (3D off / before the first frame) */
+function poster(svgHost, PL, nq) {
+  svgHost.textContent = '';
+  const W = 360, H = 300, cx = W / 2, cy = H / 2 - 4, k = 52, n = PL.length;
+  const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'xw-svg', role: 'img', 'aria-label': `The NQ world with ${n} account planet${n === 1 ? '' : 's'}` });
+  const defs = sv('defs'); const g = sv('radialGradient', { id: 'xwCore' }); g.append(sv('stop', { offset: '0', 'stop-color': '#f6f1ff' }), sv('stop', { offset: '.35', 'stop-color': COL.violet }), sv('stop', { offset: '1', 'stop-color': COL.deep, 'stop-opacity': '0' }));
+  defs.appendChild(g); s.appendChild(defs);
+  PL.forEach((P, i) => { const o = orbitOf(i, n); s.appendChild(sv('ellipse', { cx, cy, rx: o.a * k, ry: o.b * k, fill: 'none', stroke: COL.mid, 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: '.8' })); });
+  s.appendChild(sv('circle', { cx, cy, r: 46, fill: 'url(#xwCore)', opacity: '.55' }));
+  s.appendChild(sv('circle', { cx, cy, r: 20, fill: '#120a22', stroke: COL.violet, 'stroke-width': 1.5 }));
+  const t = sv('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'xw-svg-nq' }); t.textContent = 'NQ'; s.appendChild(t);
+  PL.forEach((P, i) => {
+    const o = orbitOf(i, n), ang = o.phase, x = cx + Math.cos(ang) * o.a * k, y = cy + Math.sin(ang) * o.b * k, r = 9 + 7 * (P.size || 0.6);
+    const gl = glowOf(P.armed); if (gl) s.appendChild(sv('circle', { cx: x, cy: y, r: r + 9, fill: gl, opacity: '.18' }));
+    const C = 2 * Math.PI * (r + 5), f = P.room.frac;
+    s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: COL.deep, 'stroke-width': 2.5 }));
+    if (f !== null) s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: LVL[P.room.lvl] || COL.mute, 'stroke-width': 2.5, 'stroke-linecap': 'round',
+      'stroke-dasharray': `${(C * f).toFixed(1)} ${C.toFixed(1)}`, transform: `rotate(-90 ${x} ${y})` }));
+    s.appendChild(sv('circle', { cx: x, cy: y, r, fill: P.funded ? '#2a1c0a' : '#1d1233', stroke: P.funded ? COL.gold : COL.violet, 'stroke-width': 1.2, 'stroke-dasharray': P.size === null ? '3 3' : '' }));
+    for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const ma = m * 1.25 - 0.6; s.appendChild(sv('circle', { cx: x + Math.cos(ma) * (r + 12), cy: y + Math.sin(ma) * (r + 12), r: 2.6, fill: COL.white })); }
+    const lb = sv('text', { x, y: y + r + 18, 'text-anchor': 'middle', class: 'xw-svg-l' }); lb.textContent = P.name; s.appendChild(lb);
+  });
+  svgHost.appendChild(s);
+  return s;
+}
+
+// ------------------------------------------------------------------------------------------------ the 3D scene
+function scene3d(view, PL, nqText, onPick) {
+  const G = NS.gl; if (!G || typeof G.view !== 'function') return null;
+  const pts = [];   // projected planet positions for taps: {x, y, r, i}
+  const v = G.view(view, (c) => {
+    const T = c.THREE, h = c.h, S = c.scene, cam = c.camera;
+    cam.position.set(0, 3.6, 8.2); cam.lookAt(0, -0.15, 0);
+    const root = new T.Group(); S.add(root);
+    // the NQ world: a dark core, a violet holo shell (lat/long lines), a gold glow, the label
+    const core = new T.Mesh(new T.SphereGeometry(0.5, 40, 28), new T.MeshBasicMaterial({ color: 0x0b0616 }));
+    const shell = new T.Mesh(new T.SphereGeometry(0.53, 40, 28), h.glowMat('violet', { power: 2.2, intensity: 1.4 }));
+    const wire = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(0.55, 14, 9)), new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.35, depthWrite: false }));
+    const halo = h.glowSprite('violet', 3.4); halo.material.opacity = 0.55;
+    const nqL = h.textSprite('NQ', { height: 0.36, color: 'gold', weight: 800 }); nqL.position.set(0, 0.02, 0.75);
+    const pxL = h.textSprite(nqText(), { height: 0.24, color: 'white', weight: 600 }); pxL.position.set(0, 0.95, 0);
+    root.add(halo, core, shell, wire, nqL, pxL);
+    // orbits + planets
+    const n = PL.length, P3 = [];
+    PL.forEach((P, i) => {
+      const o = orbitOf(i, n), curve = new T.EllipseCurve(0, 0, o.a, o.b, 0, Math.PI * 2);
+      const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(curve.getPoints(128).map((p) => new T.Vector3(p.x, 0, p.y))),
+        new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.7, depthWrite: false }));
+      root.add(line);
+      const g = new T.Group(), r = 0.18 + 0.2 * (P.size || 0.6);
+      const body = new T.Mesh(new T.SphereGeometry(r, 32, 20), new T.MeshBasicMaterial({ color: P.funded ? 0x2a1c0a : 0x1a0f30 }));
+      const rim = new T.Mesh(new T.SphereGeometry(r * 1.04, 32, 20), h.glowMat(P.funded ? 'gold' : 'violet', { power: 2.0, intensity: 1.2 }));
+      g.add(body, rim);
+      const gc = glowOf(P.armed); let glow = null;
+      if (gc) { glow = h.glowSprite(gc, r * 6); glow.material.opacity = 0.5; g.add(glow); }
+      const ring = h.ringGauge({ radius: r * 1.7, tube: 0.022, color: P.room.lvl === 'ok' ? 'mint' : P.room.lvl === 'warn' ? 'gold' : P.room.lvl === 'bad' ? 'red' : 'violetMid' });
+      if (P.room.frac !== null) ring.set(P.room.frac); g.add(ring);
+      const moons = [];
+      for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const mo = new T.Mesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: h.color('white') })); g.add(mo); moons.push(mo); }
+      const lbl = h.textSprite(P.name, { height: 0.3, color: 'white', weight: 700 }); lbl.position.set(0, -r * 1.7 - 0.28, 0.3);
+      const val = h.textSprite(P.bal.text, { height: 0.27, color: P.funded ? 'gold' : 'mint', weight: 700 }); val.position.set(0, -r * 1.7 - 0.6, 0.3);
+      g.add(lbl, val); root.add(g);
+      P3.push({ g, o, r, ring, moons, glow, P, ang: o.phase });
+    });
+    const tmp = new T.Vector3();
+    return {
+      update(dt, t) {
+        shell.rotation.y += dt * 0.12; wire.rotation.y -= dt * 0.05; halo.material.opacity = 0.45 + 0.1 * Math.sin(t * 0.9);
+        pts.length = 0;
+        const w = view.clientWidth, hh = view.clientHeight;
+        for (const q of P3) {
+          q.ang += dt * q.o.speed;
+          q.g.position.set(Math.cos(q.ang) * q.o.a, 0, Math.sin(q.ang) * q.o.b);
+          q.ring.quaternion.copy(cam.quaternion);
+          q.moons.forEach((m, k) => { const a = t * (0.9 + k * 0.15) + k * 1.26; m.position.set(Math.cos(a) * q.r * 2.2, Math.sin(a * 0.7) * q.r * 0.4, Math.sin(a) * q.r * 2.2); });
+          if (q.glow) q.glow.material.opacity = 0.38 + 0.14 * Math.sin(t * 2 + q.o.phase);
+          tmp.copy(q.g.position).project(cam);
+          pts.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: Math.max(26, q.r * hh * 0.28), i: q.P.i });
+        }
+        const nt = nqText(); if (nt !== pxL.text) pxL.setText(nt);
+      },
+      resize(w, hh) {   // fit the outer orbit (+ a planet and its label) to the width: tan(17.5 deg) = 0.315
+        const R = orbitOf(n - 1, n).a + 0.6, d = Math.max(5.5, R / (0.315 * Math.max(0.3, Math.min(1.4, w / hh))) * 0.78);
+        cam.position.set(0, d * 0.95, d * 0.62); cam.lookAt(0, -0.3, 0);
+      },
+    };
+  }, { host: view.closest('.xw-stage') || view, poster: () => () => {}, still: false });
+  const tap = (e) => {
+    const b = view.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = null, bd = Infinity; for (const p of pts) { const d = Math.hypot(p.x - x, p.y - y); if (d < p.r + 14 && d < bd) { bd = d; best = p; } }
+    if (best) onPick(best.i);
+  };
+  view.addEventListener('click', tap);
+  return { v, destroy() { view.removeEventListener('click', tap); try { v.remove(); } catch (_) { /* gone */ } } };
+}
+
+// ------------------------------------------------------------------------------------------------ mount
+export function mount(host, ctx) {
+  const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
+  host.classList.add('xw', 'x-root'); host.textContent = '';
+  const head = el('div', 'xw-head'); const h2 = el('h2', 'xw-title', 'Worlds'); const st = el('span', 'xw-chip', 'loading');
+  head.append(h2, st);
+  const stage = el('div', 'xw-stage'); const view = el('div', 'xw-view'); const post = el('div', 'xw-poster');
+  view.setAttribute('aria-hidden', 'true'); stage.append(post, view);
+  const nqLine = el('p', 'xw-nq', `NQ ${DASH}`);
+  const list = el('div', 'xw-list'); list.setAttribute('role', 'list');
+  const legend = el('p', 'xw-legend', 'size = balance · ring = drawdown room left · moons = payouts · glow = armed');
+  host.append(head, stage, nqLine, list, legend);
+  let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null;
+
+  const nqText = () => { const L = LAND.state(); return L.last ? `${L.last.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${ago(Date.now() / 1000 - L.last.t)}` : DASH; };
+  const landWords = () => {
+    const L = LAND.state();
+    nqLine.textContent = L.last ? `NQ ${nqText()} · ridges = ${L.n} bars of the last session · rivers = bar ${L.act}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH} · no bars from the PC yet: the ridges stay flat`;
+  };
+  const pick = (i) => {
+    const P = PL[i]; if (!P) return;
+    if (!sheet) sheet = makeSheet();
+    sheet.open(P.name + (P.stageText ? ' · ' + P.stageText : ''), rows(P, demo));
+  };
+  const drawList = () => {
+    list.textContent = '';
+    PL.forEach((P) => {
+      const b = el('button', 'xw-planet'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.key = P.key; b.dataset.armed = P.armed;
+      const dot = el('i', 'xw-dot'); dot.dataset.lvl = P.room.lvl;
+      const nm = el('span', 'xw-pn', P.name), v = el('b', 'xw-pv', P.bal.text), rm = el('small', 'xw-pr', P.room.frac === null ? `room ${DASH}` : `room ${Math.round(P.room.frac * 100)}%`);
+      b.append(dot, nm, v, rm); b.setAttribute('aria-label', `${P.name}: ${P.bal.text}, ${rm.textContent}, ${P.armedText}. Open its numbers`);
+      b.addEventListener('click', () => pick(P.i)); list.appendChild(b);
+    });
+  };
+  const draw = () => {
+    const nsig = JSON.stringify(PL.map((P) => [P.key, P.bal.text, P.room.frac, P.moons, P.armed, P.size]));
+    st.textContent = demo ? 'DEMO' : PL.length ? `${PL.length} worlds · ${PL[0].age.text}` : DASH;
+    st.dataset.lvl = demo ? 'demo' : PL.length ? PL[0].age.lvl : 'none';
+    host.dataset.state = demo ? 'demo' : 'live';
+    drawList(); landWords();
+    if (nsig === sig) return; sig = nsig;
+    poster(post, PL, nqText());
+    if (s3) { s3.destroy(); s3 = null; stage.classList.remove('xw-3d'); }
+    if (PL.length) s3 = scene3d(view, PL, nqText, pick);
+    if (s3) stage.classList.add('xw-3d');
+  };
+  const refresh = async () => {
+    await Promise.all([loadScript(REL(base, './x-design.js?v=7'), () => !!(NS.design && NS.design.sheet)),
+      loadScript(REL(base, '../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+    const A = await accountsApi(base); if (!alive) return;
+    if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }
+    const t = Date.now() / 1000; let src = null;
+    if (!demo) { try { src = await A.load(base, C.feed); W = A.build(src, t); } catch (_) { W = null; } }
+    if (!alive) return;
+    if (demo || !W || !W.tiles.length) { demo = true; src = A.demoFeed(t); W = A.build(src, t); }
+    PL = planets(W, src); draw();
+  };
+  const onLand = () => landWords();
+  window.addEventListener('nqw-land', onLand);
+  LAND.start(demo ? { demo: true, base } : { base });
+  refresh();
+  if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
+  return {
+    refresh, model: () => ({ planets: PL, demo, land: LAND.state() }),
+    destroy() { alive = false; clearInterval(timer); window.removeEventListener('nqw-land', onLand); if (s3) s3.destroy(); if (sheet) sheet.close(); host.textContent = ''; host.classList.remove('xw'); },
+  };
+}
+
+NS.worlds = NS.worlds || {};
+Object.assign(NS.worlds, { mount, planets });

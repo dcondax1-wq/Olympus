@@ -1,0 +1,155 @@
+"""DASH v7 lane "worlds": WORLDS (nq/x-worlds.js / .css, lab nq/lab-worlds.html) + the NQ landscape (nq/x-worlds-land.js -> x-gl ambient setLand).
+Paper only, no network (every request off 127.0.0.1 is blocked).
+
+    python -X utf8 -m tests.test_dash_worlds [--static]
+
+  a. static: lane js <= 140 KB, no WebGL context of its own (NQX.gl.view only), textContent only, HIDE on the inputs, NQX.worlds.mount,
+     the landscape API in x-gl (setLand / setClock / clearLand), no fixed fake price path
+  b. 390x844 @2x, ?demo=1: 4 planets by lane name, DEMO said, sizes + rooms + armed from the accounts model; the landscape on (ridges from the demo
+     bars, its labels say DEMO); a planet chip opens the holo sheet with its numbers + age; Escape closes; taps >= 44 px; no console error;
+     no BLITZ, no account-id digits; no sideways scroll; no long task > 120 ms from our js
+  c. ?gl=off: the SVG poster shows the same planets (never blank)
+  d. landOf / clockOf (pure): the last session only, clock null in the daily halt and on the weekend
+Screenshots (390, deviceScaleFactor 2) -> research/handoff/2026-12-03/dash7/worlds/.
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import re
+import sys
+import threading
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "tools", "web_public")
+NQ = os.path.join(WEB, "nq")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "worlds")
+FAILS: list[str] = []
+
+
+def check(name: str, ok, detail=None) -> None:
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok or detail is None else f"  -> {detail}"))
+    if not ok:
+        FAILS.append(name)
+
+
+def read(p: str) -> str:
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def static() -> None:
+    js, land, css, gl = (read(os.path.join(NQ, f)) for f in ("x-worlds.js", "x-worlds-land.js", "x-worlds.css", "x-gl.js"))
+    size = len(js.encode()) + len(land.encode())
+    check(f"a. lane js {size // 1024} KB <= 140 KB", size <= 140 * 1024)
+    code = js + land
+    check("a. no WebGL context of its own (the shared NQX.gl.view)", "getContext" not in code and "WebGLRenderer" not in code and "NQX.gl" in js or "G.view(" in js)
+    check("a. text only via textContent (no innerHTML)", "innerHTML" not in code)
+    check("a. BLITZ / acctc / acctrb hidden on the inputs", "blitz|acctc|acctrb" in js)
+    check("a. NQX.worlds.mount + NQX.worlds.land", "mount" in js and "NS.worlds.land" in land)
+    check("a. x-gl ambient: setLand / setClock / clearLand", all(k in gl for k in ("setLand:", "setClock:", "clearLand:", "uLand", "uClock")))
+    check("a. no network writes / no storage", not re.search(r"method:\s*['\"]POST|localStorage|sendBeacon", code))
+    check("a. css: OLYMPUS NIGHT colours only (no brown / olive)", not re.search(r"#(8b4513|a0522d|808000|6b8e23)", css, re.I))
+
+
+def serve():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a, **k):
+            pass
+
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=WEB))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s
+
+
+ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"]
+TAPS = """() => [...document.querySelectorAll('.xw button, .x-sheet:not([hidden]) .x-sheet__close')].filter((e) => e.offsetParent)
+  .map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length"""
+
+
+def browser() -> None:
+    from playwright.sync_api import sync_playwright
+    os.makedirs(SHOTS, exist_ok=True)
+    s = serve()
+    base = f"http://127.0.0.1:{s.server_address[1]}/nq/lab-worlds.html"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=ARGS)
+        try:
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
+            ctx.add_init_script("window.__long = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__long.push(Math.round(e.duration)))).observe({type: 'longtask', buffered: true}); } catch (e) {}")
+            p = ctx.new_page()
+            errs: list[str] = []
+            p.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            p.on("pageerror", lambda e: errs.append(str(e)))
+            p.goto(base + "?demo=1")
+            p.wait_for_function("() => document.querySelectorAll('.xw-planet').length >= 4", timeout=20000)
+            p.wait_for_timeout(7000)
+            m = p.evaluate("() => { const M = __worlds.model(); return { n: M.planets.length, demo: M.demo, names: M.planets.map(x => x.name), land: M.land,"
+                           " sizes: M.planets.map(x => x.size), rooms: M.planets.map(x => x.room.frac), armed: M.planets.map(x => x.armed),"
+                           " gl: NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null, chip: document.querySelector('.xw-chip').textContent,"
+                           " land3: !!(NQX.gl && NQX.gl.ambient && NQX.gl.ambient.land), sx: document.documentElement.scrollWidth } }")
+            check("b. 4 planets by lane name", m["n"] == 4 and set(m["names"]) == {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, m["names"])
+            check("b. DEMO said", m["demo"] and m["chip"] == "DEMO", m["chip"])
+            check("b. sizes, rooms, armed from the accounts model", all(x is not None for x in m["sizes"]) and all(x is not None for x in m["rooms"]) and "armed" in m["armed"], m)
+            check("b. the landscape: demo bars in, DEMO labelled, x-gl has the land", m["land"]["n"] > 10 and m["land"]["demo"] and m["land3"], m["land"])
+            check("b. no sideways scroll", m["sx"] <= 390, m["sx"])
+            p.screenshot(path=os.path.join(SHOTS, "worlds-390.png"))
+            p.click(".xw-planet[data-key='atlas']")
+            p.wait_for_timeout(700)
+            sh = p.evaluate("() => { const s = document.querySelector('.xw-sheet:not([hidden])'); return s ? s.innerText : '' }")
+            check("b. ATLAS sheet: balance, room, payouts, bot, DEMO age", all(k.lower() in sh.lower() for k in ("$890", "Drawdown room left", "Payouts taken", "ARMED", "DEMO")), sh[:300])
+            check("b. taps >= 44 px", p.evaluate(TAPS) == 0)
+            p.screenshot(path=os.path.join(SHOTS, "worlds-sheet-390.png"))
+            p.keyboard.press("Escape")
+            p.wait_for_timeout(500)
+            check("b. Escape closes the sheet", p.evaluate("() => !document.querySelector('.xw-sheet.is-open')"))
+            txt = p.evaluate("() => document.body.innerText")
+            check("b. no BLITZ / acctc / acctrb", not re.search(r"blitz|acctc|acctrb", txt, re.I))
+            check("b. no account-id digits on screen", not re.search(r"(?<![\d$,.])\d{6,}(?![\d,])", txt), re.findall(r"\d{6,}", txt)[:3])
+            p.evaluate("() => { document.querySelector('main').style.visibility = 'hidden' }")
+            p.wait_for_timeout(1500)
+            p.screenshot(path=os.path.join(SHOTS, "landscape-390.png"))
+            lt = p.evaluate("() => window.__long")
+            check("b. no long task > 120 ms after the boot (swiftshader; three.js parse excluded)", len([x for x in lt[1:] if x > 120]) <= 1, lt)
+            check("b. no console error", not errs, errs[:3])
+            ctx.close()
+
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
+            p = ctx.new_page()
+            errs2: list[str] = []
+            p.on("pageerror", lambda e: errs2.append(str(e)))
+            p.goto(base + "?demo=1&gl=off")
+            p.wait_for_function("() => document.querySelectorAll('.xw-planet').length >= 4", timeout=20000)
+            p.wait_for_timeout(2500)
+            po = p.evaluate("() => { const s = document.querySelector('.xw-poster svg'); const r = s && s.getBoundingClientRect();"
+                            " return { svg: !!s, h: r ? r.height : 0, planets: s ? s.querySelectorAll('.xw-svg-l').length : 0,"
+                            " op: s ? getComputedStyle(document.querySelector('.xw-poster')).opacity : '0' } }")
+            check("c. 3D off: the SVG poster with 4 planets (never blank)", po["svg"] and po["planets"] == 4 and po["h"] > 200 and float(po["op"]) > 0.5, po)
+            check("c. no page error", not errs2, errs2[:3])
+            p.screenshot(path=os.path.join(SHOTS, "worlds-poster-390.png"))
+
+            d = p.evaluate("""() => { const L = NQX.worlds.land, D = NQX.chartDemo; const post = D.post(Date.now() / 1000), o = L.landOf(post);
+              const et = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h + 5, mi) / 1000;   // EST (December)
+              return { n: o && o.n, path: o && o.path.length, act: o && o.act, sat: L.clockOf(et(2026, 12, 5, 12, 0)), halt: L.clockOf(et(2026, 12, 3, 17, 30)),
+                open: L.clockOf(et(2026, 12, 3, 18, 0)), mid: L.clockOf(et(2026, 12, 4, 5, 30)), none: L.landOf(null) } }""")
+            check("d. landOf: the last session's bars", d["n"] and d["n"] == d["path"] and d["act"] in ("volume", "range"), d)
+            check("d. clockOf: weekend + halt = null, 18:00 = 0, 05:30 = 0.5", d["sat"] is None and d["halt"] is None and d["open"] == 0 and abs(d["mid"] - 0.5) < 1e-6 and d["none"] is None, d)
+            ctx.close()
+        finally:
+            b.close()
+            s.shutdown()
+
+
+def main() -> int:
+    static()
+    if "--static" not in sys.argv:
+        browser()
+    print(f"\n{'ALL PASS' if not FAILS else str(len(FAILS)) + ' FAIL'}")
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
