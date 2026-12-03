@@ -616,6 +616,7 @@ export function mount(el, ctx) {
       if (!view && HAS_DOM) {
         const G = window.NQX && window.NQX.gl;
         if (G && G.ready && typeof G.ready.then === 'function') G.ready.then(want3d, () => {});
+        window.addEventListener('nqx-gl-ready', want3d, { once: true });
         if (document.readyState !== 'complete') window.addEventListener('load', want3d, { once: true });
         glTry = setInterval(() => { want3d(); if (view || S.dead || ++glTry > 40) clearInterval(glTry); }, 1500);
       }
