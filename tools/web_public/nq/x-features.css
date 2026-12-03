@@ -215,3 +215,5 @@
   .xf8-arc, .xf8-head, .xf8-hero, .xf8-p, .xf8-steps li, .xf8-steps li.done .xf8-chk { animation: none !important; }
   .xf8-flow { display: none; } .xf8-next-vis { transform: none; }
 }
+.xf-tile.xf-done .xf-tile-vis { opacity: .35; filter: grayscale(.6); } .xf-tile.xf-done .xf-sweep { animation: none; opacity: 0; }
+.xf-tile.xf-done .xf-v { color: var(--xf-dim); text-shadow: none; }

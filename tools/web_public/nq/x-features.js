@@ -461,6 +461,13 @@ function drawRadarTile(P, R, demo) {
     S.appendChild(svg('circle', { cx: (Math.cos(a) * r).toFixed(1), cy: (Math.sin(a) * r).toFixed(1), r: i ? 2.5 : 4, class: `xf-tblip ${l.above ? 'up' : 'dn'}` })); }); }
   S.appendChild(svg('circle', { r: 3, class: 'xf-core' }));
   const w = el('div', 'xf-tile-vis'); w.appendChild(el('i', 'xf-sweep xf-sweep--tile', null, { 'aria-hidden': 'true' })); w.appendChild(S); b.appendChild(w);
+  if (R.done) {      // LIT took its 1 trade today: no sweep to wait for (qa 12-03), the same rule as the full radar
+    P.c.classList.add('xf-done');
+    num2(b, '', 'LIT done', (R.win.text.split(' · ')[1] || 'next window tomorrow'));
+    P.c.setAttribute('aria-label', `Next sweep: ${R.win.text}`);
+    return;
+  }
+  P.c.classList.remove('xf-done');
   num2(b, n ? (n.above ? 'up' : 'dn') : '', n ? `${Math.round(n.dist).toLocaleString('en-US')} pts` : DASH, n ? `${n.name} · ${usd(n.usd)}/MNQ` : 'no levels');
   P.c.setAttribute('aria-label', n ? `Next sweep: ${n.name}, ${pts(n.dist)} points away, ${usd(n.usd)} per micro` : 'Next sweep: no levels');
 }

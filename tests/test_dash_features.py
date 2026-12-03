@@ -162,6 +162,11 @@ def part_f(br, origin):
                    [json.loads(AK.read(BRIEF))])
     check("f. radar: PC model_state 'LIT: done for today' -> no open window, 'LIT done today · next 02:00 ET'",
           not R["win"]["open"] and R["win"]["text"].startswith("LIT done today · next 02:00 ET") and "STOP -1.02R" in R["done"], R["win"])
+    T = p.evaluate("""async ([b]) => { const host = document.getElementById('xf'); host.textContent = ''; const d = document.createElement('div'); host.appendChild(d);
+        NQX.features.mount(d, 'radar-tile', { src: { lite: { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day', t: Date.now() / 1000 }, home: {}, biz: null, payday: null, forecast: null, ledger: null }, brief: b, trades: null });
+        await new Promise((r) => d.addEventListener('xf:drawn', r, { once: true })); await new Promise((r) => setTimeout(r, 900));
+        return { v: d.querySelector('.xf-v').textContent, l: d.querySelector('.xf-l').textContent, done: !!d.querySelector('.xf-done') }; }""", [json.loads(AK.read(BRIEF))])
+    check("f. Command tile: LIT done today -> 'LIT done · next …', dimmed (qa)", T["v"] == "LIT done" and T["l"].startswith("next") and T["done"], T)
     ctx.close()
 
 
