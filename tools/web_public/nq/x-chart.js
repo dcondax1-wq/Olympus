@@ -15,7 +15,7 @@ const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3
 const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(218,203,240,0.05)', ny: 'rgba(119,219,137,0.04)' };
 const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
 const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
-let FF = 'system-ui, -apple-system, sans-serif';             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
+let FF = 'system-ui, -apple-system, sans-serif', FN = 'ui-monospace, SFMono-Regular, Menlo, monospace';   // v7: data in mono             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
 const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const num = B.num;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -163,6 +163,7 @@ function mount(root, ctx) {
   // the v5 design tokens (x-design.css) when the page has them; the OLYMPUS NIGHT values above otherwise
   try { const cs = getComputedStyle(root), tk = (n) => cs.getPropertyValue(n).trim();
     for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line'], ['axis', '--x-muted']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n);
+    if (tk('--x-data') || tk('--x-mono')) FN = (tk('--x-data') || tk('--x-mono')) + ', ui-monospace, Menlo, monospace';   // design v7: --x-data (JetBrains Mono)
     if (tk('--x-display')) { FF = tk('--x-display') + ', system-ui, -apple-system, sans-serif'; C.grid = 'rgba(157,89,238,0.07)'; } } catch (e) { /* the defaults */ }
   // the head: timeframe switch, data age, Live
   const head = el('div', 'xch-head');
@@ -178,7 +179,7 @@ function mount(root, ctx) {
   const live = el('button', 'xch-live', 'Live ▸'); live.type = 'button'; live.hidden = true; live.setAttribute('aria-label', 'Back to the newest bar');
   live.addEventListener('click', () => { st.mom = 0; if (RM) { fit(); clampRight(); } else st.snap = st.bars.length - 1 + PAD_R; draw(); });
   const d3 = el('button', 'xch-3d', '3D'); d3.type = 'button'; d3.setAttribute('aria-pressed', 'false'); d3.title = 'Tilt the chart in 3D (CSS only: no WebGL)';
-  d3.addEventListener('click', () => { st.d3 = !st.d3; d3.setAttribute('aria-pressed', String(st.d3)); box.classList.toggle('d3', st.d3); st.cross = null; draw(); });
+  d3.addEventListener('click', () => { st.d3 = !st.d3; d3.setAttribute('aria-pressed', String(st.d3)); st.cross = null; depth(); draw(); });
   head.append(seg, age, live);
   // the readout (OHLC under the finger, else the newest bar)
   const box = el('div', 'xch-box');
@@ -199,11 +200,11 @@ function mount(root, ctx) {
   tog.appendChild(d3);
   const foot = el('p', 'xch-foot');
   const DS = NS.design && NS.design.card && NS.design.age ? NS.design : null;   // design v6: a glass card with its title, icon and the shared age chip
-  let dAge = null, dTitle = null;
+  let dAge = null, dTitle = null, dCard = null;
   if (DS) {
-    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
-    dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
-    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC · bars hourly');
+    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', z: 2, micro: st.demo ? 'FIXTURE' : 'PC · HOURLY', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
+    dCard = cd; dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
+    const src = el('small', 'xch-src', DS.version && /^[7-9]/.test(DS.version) ? '' : st.demo ? 'fixture' : 'PC · bars hourly'); if (!src.textContent) src.hidden = true;
     cd.head.insertBefore(src, dAge ? dAge.el : null);   // critic r2: the chip's age is the newest BAR's, and the PC sends bars about hourly
     age.hidden = true;                                           // the card's chip is the ONE age
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
@@ -212,11 +213,91 @@ function mount(root, ctx) {
   const gF = cv.getContext('2d'), gB = cvB.getContext('2d');
   let g = gF;
 
+  // ---------------------------------------------------------------- v7: the 3D depth mode (NQX.gl.view: the page's ONE WebGL context)
+  // The 2D chart is the fast default. "3D" = the same bars as a lit 3D scene (candles, light columns, laser planes, beacons, heat haze)
+  // through the shared engine; without it (or with 3D off: low power, reduced motion, no WebGL) the CSS tilt of the 2D layers.
+  let glv = null, glEl = null, glKey = '';
+  function depth() {
+    const G = NS.gl && NS.gl.view ? NS.gl : null;
+    if (!st.d3 || !G || !st.bars.length) {
+      if (glv) { try { glv.remove(); } catch (e) { /* gone */ } glv = null; }
+      if (glEl) { glEl.remove(); glEl = null; }
+      box.classList.toggle('d3', st.d3); box.classList.remove('gl3d'); glKey = '';
+      return;
+    }
+    const key = st.tf + ':' + st.bars.length + ':' + st.bars[st.bars.length - 1].c + ':' + Math.round(st.right);
+    if (glv && key === glKey) return;
+    glKey = key;
+    if (!glEl) { glEl = el('div', 'xch-gl'); glEl.setAttribute('aria-hidden', 'true'); box.appendChild(glEl); orbit(glEl); }
+    box.classList.add('gl3d'); box.classList.remove('d3');
+    if (glv) { try { glv.remove(); } catch (e) { /* rebuilt below */ } }
+    glv = G.view(glEl, scene3d, { poster: () => { box.classList.add('d3'); box.classList.remove('gl3d'); return () => { box.classList.remove('d3'); }; }, host: box.closest('.x-card') || box, mode: 'blit' });   // blit: the 3D copy sits inside the box, above its opaque layers
+  }
+  const O = { yaw: -0.38, pitch: 0.32, drag: null };
+  function orbit(node) {
+    node.addEventListener('pointerdown', (e) => { O.drag = { x: e.clientX, y: e.clientY, yaw: O.yaw, pitch: O.pitch }; try { node.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } });
+    node.addEventListener('pointermove', (e) => { if (!O.drag) return; O.yaw = O.drag.yaw + (e.clientX - O.drag.x) * 0.006; O.pitch = Math.max(0.05, Math.min(0.9, O.drag.pitch + (e.clientY - O.drag.y) * 0.004)); if (glv) glv.invalidate(60); });
+    const up = () => { O.drag = null; }; node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+  }
+  function scene3d(c) {
+    const T = c.THREE, n = st.bars.length, vis = Math.max(20, Math.min(120, Math.round(plotW() / st.bw)));
+    const i1 = Math.min(n - 1, Math.floor(st.right)), i0 = Math.max(0, i1 - vis + 1), bars = st.bars.slice(i0, i1 + 1), m = bars.length;
+    let lo = Infinity, hi = -Infinity, vmax = 0; for (const b of bars) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); vmax = Math.max(vmax, b.v || 0); }
+    const W = 6, H = 4.6, sx = W / Math.max(1, m), Y = (p) => ((p - lo) / Math.max(0.25, hi - lo) - 0.5) * H, X = (k) => (k - (m - 1) / 2) * sx;
+    const col = (up) => new T.Color(up ? C.up : C.dn), root = new T.Group(); c.scene.add(root);
+    // candles + wicks (instanced: 2 draw calls), volume light columns behind them
+    const box1 = new T.BoxGeometry(1, 1, 1), mat = new T.MeshBasicMaterial({ color: 0xffffff });
+    const bodies = new T.InstancedMesh(box1, mat, m), wicks = new T.InstancedMesh(box1, mat, m), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sc = new T.Vector3();
+    bars.forEach((b, k) => {
+      const up = b.c >= b.o, y0 = Y(Math.min(b.o, b.c)), y1 = Y(Math.max(b.o, b.c)), hh = Math.max(0.015, y1 - y0);
+      M4.compose(V.set(X(k), y0 + hh / 2, 0), Q, Sc.set(sx * 0.62, hh, sx * 0.62)); bodies.setMatrixAt(k, M4); bodies.setColorAt(k, col(up));
+      M4.compose(V.set(X(k), (Y(b.h) + Y(b.l)) / 2, 0), Q, Sc.set(sx * 0.1, Math.max(0.01, Y(b.h) - Y(b.l)), sx * 0.1)); wicks.setMatrixAt(k, M4); wicks.setColorAt(k, col(up));
+    });
+    root.add(bodies, wicks);
+    if (vmax > 0) {
+      const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, blending: T.AdditiveBlending, depthWrite: false }), vols = new T.InstancedMesh(box1, vm, m);
+      bars.forEach((b, k) => { const hh = (b.v || 0) / vmax * H * 0.45; M4.compose(V.set(X(k), -H / 2 - 0.25 + hh / 2, -0.9), Q, Sc.set(sx * 0.5, Math.max(0.001, hh), sx * 0.5)); vols.setMatrixAt(k, M4); vols.setColorAt(k, col(b.c >= b.o)); });
+      root.add(vols);
+    }
+    // laser planes: the session / prior-day levels as horizontal sheets of light with their labels
+    const ly3 = [];
+    if (st.show.lv) for (const L of st.lv.levels) {
+      if (L.price < lo - (hi - lo) * 0.2 || L.price > hi + (hi - lo) * 0.2) continue;
+      const cc = new T.Color(L.src === 'pc' ? C.violet : C.gold), y = Y(L.price);
+      const pl = new T.Mesh(new T.PlaneGeometry(W + 0.6, 1.6), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: 0.07, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false }));
+      pl.rotation.x = -Math.PI / 2; pl.position.set(0, y, -0.2); root.add(pl);
+      const edge = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.008, 0.008), new T.MeshBasicMaterial({ color: cc })); edge.position.set(0, y, 0.6); root.add(edge);
+      if (c.h && c.h.textSprite && !ly3.some((v) => Math.abs(v - y) < 0.24)) { ly3.push(y);
+        const nm = L.label.replace('New York', 'NY').replace('London', 'LDN').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        const t = c.h.textSprite(nm, { height: 0.2, color: L.src === 'pc' ? C.violet : C.gold, font: FN }); t.position.set(-W / 2 + t.scale.x / 2 + 0.05, y + 0.14, 0.6); root.add(t); }
+    }
+    // beacons (trades) + heat haze (sweeps)
+    const at = (t) => { const f = idxOf(st.bars, t, st.tf); return f < i0 || f > i1 + 1 ? null : X(Math.floor(f) - i0); };
+    if (st.show.tr) for (const r of [...st.tr.closed, ...st.tr.open]) {
+      for (const [t, p, cl] of [[r.t, r.e, r.color], [r.xt, r.x, (r.usd || 0) >= 0 ? C.up : C.dn]]) {
+        if (t == null || p == null) continue; const x = at(t); if (x == null) continue;
+        if (c.h && c.h.glowSprite) { const g0 = c.h.glowSprite(cl, 0.45); g0.position.set(x, Y(p), 0.35); root.add(g0); }
+        const beam = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, H * 0.45, 6), new T.MeshBasicMaterial({ color: new T.Color(cl), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
+        beam.position.set(x, Y(p) + H * 0.225, 0.35); root.add(beam);
+      }
+    }
+    if (st.show.lv && c.h && c.h.glowSprite) for (const s0 of st.lv.sweeps) { const x = at(s0.t); if (x == null) continue; const hz = c.h.glowSprite('#ff8a50', 0.9); hz.scale.set(1.4, 0.55, 1); hz.material.opacity = 0.55; hz.position.set(x, Y(s0.price), 0.2); root.add(hz); }
+    // the last price as a floating label
+    if (c.h && c.h.textSprite) { const lb = bars[m - 1], t = c.h.textSprite(fmt(lb.c), { height: 0.26, color: lb.c >= lb.o ? C.up : C.dn, font: FN }); t.position.set(Math.min(W / 2 - t.scale.x / 2, X(m - 1) + t.scale.x / 2 + 0.15), Y(lb.c) + 0.22, 0.4); root.add(t); }
+    const cam = c.camera;
+    return {
+      update(dt, t) { const asp = Math.max(0.4, cam.aspect || 1), yaw = O.yaw + (O.drag || RM ? 0 : Math.sin(t * 0.00025) * 0.06), r = Math.max(5, Math.min(14, 3.25 / (0.315 * asp)));   // fit the 6-unit chart to the view's width
+        cam.position.set(Math.sin(yaw) * r * Math.cos(O.pitch), Math.sin(O.pitch) * r, Math.cos(yaw) * r * Math.cos(O.pitch)); cam.lookAt(0.2, -0.2, 0); },
+      resize() {}, dispose() {}, still: !!RM,
+    };
+  }
+
   // ---------------------------------------------------------------- data in
   // motion: the ET parts of every bar warm up in small slices (40 bars a task) before the first data paint: no long frame on open
   function warm(list, done) { let i = 0; const step = () => { const e = Math.min(list.length, i + 40); for (; i < e; i += 1) etc(list[i]); if (i < list.length) setTimeout(step, 0); else done(); }; step(); }
   function setPost(post, lite, why) {
     if (post && !st.warmed) { const ts = B.unpack(post).map((b) => b[0]); st.warmed = true; warm(ts, () => setPost(post, lite, why)); return; }
+    if (post && post !== st.post && !RM) { if (dCard && dCard.refresh) { try { dCard.refresh(); } catch (e) { /* the chart's own scan */ } } st.scanT = performance.now(); }   // v7: a scan line sweeps the chart (+ design's panel scan) when new bars arrive
     if (post) st.post = post;
     if (lite) st.lite = lite;
     if (why != null) st.why = why;
@@ -249,6 +330,7 @@ function mount(root, ctx) {
     try { if (last && !st.demo && NS.gl && NS.gl.ambient && NS.gl.ambient.setPrice) NS.gl.ambient.setPrice(last.c); } catch (e) { /* the background stays still */ }   // x-gl: the page's faint gold ribbon follows the real price (never demo)
     if (st.follow) fit();
     else st.right = Math.min(st.right, st.bars.length - 1 + PAD_R);
+    if (st.d3) depth();
     words();
     draw();
   }
@@ -323,7 +405,7 @@ function mount(root, ctx) {
   // ---------------------------------------------------------------- drawing (only on demand)
   function draw() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
   function frame(ts) {
-    st.raf = 0;
+    st.raf = 0; st.frames = (st.frames || 0) + 1;
     if (st.mom && !st.drag) {                                  // the momentum after a flick
       st.right -= st.mom; st.mom *= 0.92;
       clampRight();
@@ -335,7 +417,7 @@ function mount(root, ctx) {
     }
     const p0 = performance.now(); paint(ts); st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest paint, for the budget tests
     const pulsing = !RM && ts - st.pulseT < 900;
-    if (st.mom || pulsing || st.snap != null) draw();
+    if (st.mom || pulsing || st.snap != null || ts - (st.scanT || -1e9) < 650) draw();
   }
   function clampRight() {
     const n = st.bars.length, vis = plotW() / st.bw;
@@ -365,6 +447,39 @@ function mount(root, ctx) {
   }
   function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function hline(y, x0, x1, color, dash, wdt) { g.strokeStyle = color; g.lineWidth = wdt || 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(x1, Math.round(y) + 0.5); g.stroke(); g.setLineDash([]); }
+  function hud(x, y, w, h, col) {                              // v7: HUD corner brackets
+    const k = 3; g.strokeStyle = col; g.lineWidth = 1; g.beginPath();
+    for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.moveTo(cx + dx * k, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + dy * k); }
+    g.stroke();
+  }
+  function beacon(x, y, col) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const bg = g.createLinearGradient(0, TOP, 0, y); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(1, col);
+    g.globalAlpha = 0.35; g.fillStyle = bg; g.fillRect(x - 1, TOP, 2, Math.max(0, y - TOP));
+    const rg = g.createRadialGradient(x, y, 0, x, y, 12); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.45; g.fillStyle = rg; g.fillRect(x - 12, y - 12, 24, 24); g.restore();
+  }
+  function haze(x, y, side) {
+    const r = Math.max(14, Math.min(42, st.bw * 4));
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(2, 1);
+    const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, 'rgba(255,170,80,0.34)'); hg.addColorStop(0.45, 'rgba(255,77,106,0.16)'); hg.addColorStop(1, 'rgba(255,77,106,0)');
+    g.fillStyle = hg; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(241,193,75,0.28)'; g.lineWidth = 1;
+    for (let k = 1; k <= 3; k += 1) { const yy = y - side * (6 + k * 6); g.beginPath();
+      for (let dx = -r * 1.4; dx <= r * 1.4; dx += 3) { const yv = yy + Math.sin(dx / 5 + k * 1.7) * 1.6; if (dx === -r * 1.4) g.moveTo(x + dx, yv); else g.lineTo(x + dx, yv); }
+      g.globalAlpha = 0.9 - k * 0.25; g.stroke(); }
+    g.restore();
+  }
+  let bc = null;
+  function bloom(P, ink) {                                     // v7 bloom: the candle paths drawn again at 1/5 scale, then added back upscaled (soft light)
+    if (!bc) bc = document.createElement('canvas');
+    const dpr = st.dpr || 1, f = 5, w = Math.max(1, Math.ceil(cv.width / f)), h = Math.max(1, Math.ceil(cv.height / f));
+    if (bc.width !== w || bc.height !== h) { bc.width = w; bc.height = h; }
+    const x = bc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(dpr / f, 0, 0, dpr / f, 0, 0);
+    for (const [k, up] of [['up', 1], ['dn', 0]]) { x.fillStyle = ink(up); x.strokeStyle = ink(up); x.lineWidth = 2.5; x.fill(P[k]); x.stroke(P[up ? 'wUp' : 'wDn']); }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+    g.globalAlpha = 0.5; g.drawImage(bc, 0, 0, cv.width, cv.height); g.restore();
+  }
   function vline(x, y0, y1, color, dash) { g.strokeStyle = color; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(Math.round(x) + 0.5, y0); g.lineTo(Math.round(x) + 0.5, y1); g.stroke(); g.setLineDash([]); }
 
   function paint(ts) {
@@ -453,9 +568,12 @@ function mount(root, ctx) {
       if (vmax > 0) for (let i = i0; i <= i1; i += 1) {
         const b = st.bars[i]; if (b.v == null) continue;
         const hh = (b.v / vmax) * (S.volH - 4);
-        const vg = g.createLinearGradient(0, S.volTop + S.volH - hh, 0, S.volTop + S.volH); const vc = b.c >= b.o ? '119,219,137' : '255,93,115';
-        vg.addColorStop(0, 'rgba(' + vc + ',0.42)'); vg.addColorStop(1, 'rgba(' + vc + ',0.02)'); g.fillStyle = vg;
-        g.fillRect(xOf(i) - Math.max(1, st.bw * 0.36), S.volTop + S.volH - hh, Math.max(1, st.bw * 0.72), hh);
+        const vc = b.c >= b.o ? '119,219,137' : '255,77,106', base = S.volTop + S.volH, xw = Math.max(1, st.bw * 0.72), xl = xOf(i) - xw / 2;
+        g.globalCompositeOperation = 'lighter';                    // v7: volume = columns of light (additive), a faint beam above each
+        const vg = g.createLinearGradient(0, base - hh, 0, base); vg.addColorStop(0, 'rgba(' + vc + ',0.55)'); vg.addColorStop(1, 'rgba(' + vc + ',0.04)');
+        g.fillStyle = vg; g.fillRect(xl, base - hh, xw, hh);
+        const bm = g.createLinearGradient(0, TOP, 0, base - hh); bm.addColorStop(0, 'rgba(' + vc + ',0)'); bm.addColorStop(1, 'rgba(' + vc + ',' + (0.05 + 0.1 * b.v / vmax).toFixed(3) + ')');
+        g.fillStyle = bm; g.fillRect(xl + xw * 0.3, TOP, xw * 0.4, base - hh - TOP); g.globalCompositeOperation = 'source-over';
       }
     }
     // levels (session highs / lows, prior day) + sweeps
@@ -468,16 +586,23 @@ function mount(root, ctx) {
         const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
         if (xa > PW) continue;
         const col = L.src === 'pc' ? C.violet : C.gold;
-        g.save(); hline(y, xa, PW, 'rgba(157,89,238,0.16)', [], 5); hline(y, xa, PW, L.src === 'pc' ? C.violet : C.gold, [2, 3], 1); g.restore();
+        const rgb = L.src === 'pc' ? '157,89,238' : '241,193,75';  // v7: a laser plane: an additive light band + a bright core line
+        g.save(); g.globalCompositeOperation = 'lighter';
+        const lg = g.createLinearGradient(0, y - 10, 0, y + 10); lg.addColorStop(0, 'rgba(' + rgb + ',0)'); lg.addColorStop(0.5, 'rgba(' + rgb + ',0.13)'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        g.fillStyle = lg; g.fillRect(xa, y - 10, PW - xa, 20);
+        const fx = g.createLinearGradient(xa, 0, PW, 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.7)');
+        g.globalCompositeOperation = 'source-over'; hline(y, xa, PW, fx, [], 1); hline(y, xa, PW, 'rgba(255,255,255,0.18)', [], 0.5); g.restore();
         const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
       }
       for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px ' + FF; const w = g.measureText(s0).width + 6; used.push({ x: t.x - 2, y: t.y - 13, w, h: 11 });
-        g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px ' + FF); }
+        g.fillStyle = 'rgba(7,5,11,0.78)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px ' + FF);
+        hud(t.x - 3, t.y - 14, w + 2, 13, t.col); }
       for (const s of st.lv.sweeps) {
         const fi = Math.floor(idxOf(st.bars, s.t, st.tf)); if (fi < i0 || fi > i1) continue;
         const x = xOf(fi), y = S.y(s.price) + (s.side > 0 ? -8 : 8);
+        haze(x, S.y(s.price), s.side);                             // v7: the LIT sweep zone as heat haze (where liquidity was taken)
         g.fillStyle = C.gold; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill();
         text('sweep', x + 7, y, C.gold, '800 9.5px ' + FF);
       }
@@ -512,6 +637,7 @@ function mount(root, ctx) {
       g.fillStyle = cg; g.fill(P[k]); g.restore();
     }
     if (forming) { g.strokeStyle = ink(forming.up); g.lineWidth = 1; g.strokeRect(forming.x - body / 2 + 0.5, forming.ya + 0.5, body - 1, forming.hh - 1); }
+    if (!st.stale && !st.drag && !st.mom && st.snap == null) bloom(P, ink);   // v7: bloom (a cheap downsample-and-add glow; skipped while the finger moves)
     g.globalAlpha = 1;
     // trades: entry arrows (account colour), exit dots with $
     const lab = [];
@@ -520,6 +646,7 @@ function mount(root, ctx) {
         const ei = Math.floor(idxOf(st.bars, r.t, st.tf));
         if (ei >= i0 && ei <= i1) {
           const x = xOf(ei), y = S.y(r.e);
+          beacon(x, y, r.color);                                   // v7: each trade is a beacon of light
           g.fillStyle = r.color; g.beginPath();
           if (r.s > 0) { g.moveTo(x, y + 2); g.lineTo(x - 6, y + 12); g.lineTo(x + 6, y + 12); } else { g.moveTo(x, y - 2); g.lineTo(x - 6, y - 12); g.lineTo(x + 6, y - 12); }
           g.closePath(); g.fill();
@@ -529,6 +656,7 @@ function mount(root, ctx) {
         if (xi < i0 || xi > i1) continue;
         const b = st.bars[xi], x = xOf(xi), px0 = r.x != null ? r.x : r.s > 0 ? b.h : b.l, y = S.y(px0) + (r.x != null ? 0 : r.s > 0 ? -10 : 10);
         const good = (r.usd || 0) >= 0;
+        beacon(x, y, good ? C.up : C.dn);
         g.fillStyle = good ? C.up : C.dn; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
         g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
         if (r.usd == null) continue;
@@ -567,14 +695,14 @@ function mount(root, ctx) {
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(PW, 0, AX_R, st.h);
     vline(PW, TOP, TOP + PH, C.line);
     const lyy = S.y(st.bars[n - 1].c), cyy0 = st.cross ? Math.max(TOP, Math.min(TOP + PH, st.cross.y)) : -99;
-    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10.5px ' + FF); }
+    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10px ' + FN); }
     // the right-edge price label: pulses when the price changes
     const age0 = ts - st.pulseT, pulse = !RM && age0 < 900 ? 1 - age0 / 900 : 0;
     g.save();
     if (pulse) { g.shadowColor = lcol; g.shadowBlur = 18 * pulse; }
     g.fillStyle = lcol; roundRect(PW + 2, ly - 10, AX_R - 4, 20, 5); g.fill();
     g.restore();
-    text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 11px ' + FF, 'center');
+    text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 10.5px ' + FN, 'center');
     // the time axis
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(0, TOP + PH, st.w, AX_B);
     hline(TOP + PH, 0, PW, C.line);
@@ -587,6 +715,14 @@ function mount(root, ctx) {
       vline(x, TOP + PH, TOP + PH + 4, C.line);
       text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px ' + FF, 'center');
     }
+    // v7: the data scan line (650 ms after new bars)
+    const sa = ts - (st.scanT || -1e9);
+    if (sa >= 0 && sa < 650) {
+      const sy = TOP + PH * (sa / 650);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const sg = g.createLinearGradient(0, sy - 18, 0, sy + 2); sg.addColorStop(0, 'rgba(157,89,238,0)'); sg.addColorStop(1, 'rgba(157,89,238,0.35)');
+      g.fillStyle = sg; g.fillRect(0, sy - 18, PW, 20); hline(sy, 0, PW, 'rgba(218,203,240,0.8)'); g.restore();
+    }
     // the crosshair
     const X = st.cross;
     if (X) {
@@ -595,7 +731,7 @@ function mount(root, ctx) {
       hline(cy, 0, PW, 'rgba(235,233,241,0.55)', [3, 3]);
       g.fillStyle = C.violet; roundRect(PW + 2, cy - 10, AX_R - 4, 20, 5); g.fill();
       const tick = num(st.post && st.post.tick) || 0.25, cpT = Math.round(S.p(cy) / tick) * tick;   // a real price: on the 0.25 grid
-      text(fmt(cpT), PW + AX_R / 2, cy + 0.5, '#fff', '800 11px ' + FF, 'center');
+      text(fmt(cpT), PW + AX_R / 2, cy + 0.5, '#fff', '800 10.5px ' + FN, 'center');
       // $ / pts at the finger: from the last close (per micro, MNQ $2 a point); with an open trade, that trade's $ at this price
       const cp = cpT, dp = cp - st.bars[n - 1].c, og = st.tr.groups[0];
       const cxT = (dp >= 0 ? '+' : '') + fmt(dp) + ' pts · ' + (og ? 'open trade ' + B.moneyS((cp - og.e) * og.s * (og.q || 1) * MICRO_USD) : B.moneyS(dp * MICRO_USD) + '/micro');
@@ -620,7 +756,10 @@ function mount(root, ctx) {
     const l1 = el('div', 'l1');
     l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' pts (' + (Math.abs(pct) < 0.005 ? (d === 0 ? '0.00%' : '<0.01%') : (d >= 0 ? '+' : '') + pct.toFixed(2) + '%') + ')'));
     const l2 = el('div', 'l2');
-    for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''); s.append(el('i', '', k), document.createTextNode(fmt(v))); l2.appendChild(s); }
+    let cNode = null;
+    for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''), tn = el('b', 'lnum', fmt(v)); s.append(el('i', '', k), tn); l2.appendChild(s); if (k === 'C') cNode = tn; }
+    if (!st.cross && cNode && st.legC !== undefined && st.legC !== b.c && NS.design && NS.design.decode && !RM) { try { NS.design.decode(cNode, fmt(b.c)); } catch (e) { /* plain text stays */ } }   // design v7: a new close decodes in
+    if (!st.cross) st.legC = b.c;
     if (b.v != null) { const s = el('span', 'lv'); s.append(el('i', '', 'V '), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l1.appendChild(s); }   // volume only when the PC sent it (demo: the fixture)
     leg.append(l1, l2);
     leg.classList.toggle('on', !!st.cross);

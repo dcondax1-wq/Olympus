@@ -20,7 +20,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash6", "chart")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash7", "chart")
 SNAP = """(() => { const r = document.getElementById('xchart'), a = r.__xchart, s = a && a.state; if (!s) return null;
   return { bars: s.bars.length, src: s.src.length, tf: s.tf, gaps: s.gaps.filter((g) => !g.closed).length, news: s.news.length, lv: s.lv.levels.length, sw: s.lv.sweeps.length,
     open: s.tr.open.length, groups: s.tr.groups.length, closed: s.tr.closed.length, follow: s.follow, bw: s.bw, right: s.right, cross: !!s.cross,
@@ -56,7 +56,7 @@ def test_static():
 def open_lab(p, origin, q):
     p.goto(origin + "/nq/lab-chart.html" + q)
     p.wait_for_function("() => { const r = document.getElementById('xchart'); return r && r.__xchart && (r.__xchart.state.bars.length > 0 || !document.querySelector('.xch-msg').hidden && r.__xchart.state.fetchedAt > 0); }", timeout=15000)
-    p.wait_for_timeout(400)
+    p.wait_for_timeout(900)                                   # v7: past the 650 ms data scan line
 
 
 def shot(p, name, on):
@@ -82,9 +82,10 @@ def test_demo(br, origin, shots):
     shot(p, "1-demo-5m", shots)
     # idle = no frames (the tab does nothing between data changes)
     p.wait_for_timeout(1200)
-    r0 = p.evaluate("window.__raf")
+    FR = "document.getElementById('xchart').__xchart.state.frames"
+    r0 = p.evaluate(FR)
     p.wait_for_timeout(1500)
-    check("b. idle: no animation frame while nothing changes (CPU low)", p.evaluate("window.__raf") == r0, (r0, p.evaluate("window.__raf")))
+    check("b. idle: the chart draws no frame while nothing changes (CPU low; the shared engine's ambient is gl's)", p.evaluate(FR) == r0, (r0, p.evaluate(FR)))
     # 1m honest, 15m aggregates
     p.wait_for_timeout(150)
     s1 = p.evaluate(SNAP)
@@ -130,10 +131,11 @@ def test_demo(br, origin, shots):
     # v6: the 3D depth toggle = CSS 3D on two canvas layers (no WebGL context of its own); the crosshair says $ / pts
     p.locator(".xch-3d").click()
     p.wait_for_timeout(500)
-    d = p.evaluate("""() => ({ on: document.querySelector('.xch-box').classList.contains('d3'), pressed: document.querySelector('.xch-3d').getAttribute('aria-pressed'),
+    p.wait_for_timeout(400)
+    d = p.evaluate("""() => ({ on: document.querySelector('.xch-box').classList.contains('d3') || document.querySelector('.xch-box').classList.contains('gl3d'), pressed: document.querySelector('.xch-3d').getAttribute('aria-pressed'),
       tf: getComputedStyle(document.querySelector('.xch-cv')).transform, layers: document.querySelectorAll('.xch-stage canvas').length,
       gl: [...document.querySelectorAll('canvas')].some((c) => { try { return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }) })""")
-    check("b. 3D depth: pressed, the two canvas layers tilted with CSS 3D, no WebGL", d["on"] and d["pressed"] == "true" and d["tf"] != "none" and d["layers"] == 2, d)
+    check("b. 3D depth: pressed; the gl view, or (3D off / software GL) the CSS tilt of the two canvas layers", d["on"] and d["pressed"] == "true" and d["layers"] == 2, d)
     shot(p, "6-v6-3d-depth", shots)
     p.locator(".xch-3d").click()
     p.wait_for_timeout(400)
@@ -145,6 +147,24 @@ def test_demo(br, origin, shots):
     p.evaluate(TOUCH, ["touchend", [[140, 180]]])
     off = [u for u in off if not re.match(r"https://fonts\.(googleapis|gstatic)\.com/", u)]   # Google Fonts (design v6 Space Grotesk) is allowed
     check("b. no console error after the gestures; nothing off the site but Google Fonts", not errs and not off, (errs[:3], off[:3]))
+    ctx.close()
+    # v7: the 3D depth view through the shared engine (NQX.gl.view, forced on with ?gl=high; the container's GL is software)
+    ctx, p, errs, seen, off = AK.page(br, origin)
+    open_lab(p, origin, "?demo=1&gl=high")
+    p.locator(".xch-3d").click()
+    try:
+        p.wait_for_function("() => !!document.querySelector('.xch-gl.nqgl-drawn')", timeout=15000)
+    except Exception:
+        pass
+    g3 = p.evaluate("""() => ({ drawn: !!document.querySelector('.xch-gl.nqgl-drawn'), cls: document.querySelector('.xch-box').className,
+      ctx: (window.NQX && NQX.gl && NQX.gl.stats) ? NQX.gl.stats().views : -1, cvs: document.querySelectorAll('.xch-stage canvas').length })""")
+    check("b. 3D depth (v7): a view on the page's ONE shared WebGL engine (NQX.gl.view), drawn, the 2D layers hidden behind it, no error",
+          g3["drawn"] and "gl3d" in g3["cls"] and g3["ctx"] >= 1 and not errs, (g3, errs[:3]))
+    p.wait_for_timeout(500)
+    shot(p, "9-v7-3d-gl", shots)
+    p.locator(".xch-3d").click()
+    p.wait_for_timeout(300)
+    check("b. 3D off again: back to the 2D chart (the gl view removed)", not p.evaluate("!!document.querySelector('.xch-gl')") and "gl3d" not in p.evaluate("document.querySelector('.xch-box').className"))
     ctx.close()
     # 1440
     ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
@@ -171,8 +191,8 @@ def test_real(br, shots):
               s["src"] == 180 and s["open"] == 2 and s["groups"] == 1 and s["closed"] == 3 and "LIVE" in s["age"] and "DEMO" not in s["age"] and not s["msg"] and not errs, (s, errs[:3]))
         check("c. the news time of the day (10:00 ET) is read from news_week.json; volume is said missing in words (the PC does not send it)",
               s["news"] == 1 and "No volume from the PC yet" in s["foot"], (s["news"], s["foot"]))
-        src = p.evaluate("(() => { const e = document.querySelector('.xch-src'); return e ? e.textContent : (window.NQX && NQX.design ? 'MISSING' : 'no design'); })()")
-        check("c. the source tag next to the age chip says the PC sends bars hourly (when design v6 is on the page)", src in ("PC · bars hourly", "no design"), src)
+        src = p.evaluate("(() => { const m = document.querySelector('.xch-card .x-micro'); if (m && m.textContent) return m.textContent.indexOf('HOURLY') >= 0 ? 'bars hourly' : m.textContent; const e = document.querySelector('.xch-src'); return e ? e.textContent : (window.NQX && NQX.design ? 'MISSING' : 'no design'); })()")
+        check("c. the source tag next to the age chip says the PC sends bars hourly (when design v6 is on the page)", src in ("PC · bars hourly", "bars hourly", "no design"), src)
         shot(p, "5-real-fixture", shots)
         ctx.close()
         # ONE shared bars reader (motion 12-03): a page with NQ_EARLY (the NQ page) -> the chart never fetches the bars topic itself

@@ -106,3 +106,12 @@
 .xch-leg { border-color: transparent; background: linear-gradient(180deg, rgba(5, 3, 8, 0.85), rgba(5, 3, 8, 0)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .xch-leg .l1 b { color: var(--x-soft, #cfc3e6); }
 .xch-leg.on { background: rgba(22, 19, 30, 0.92); border-color: var(--x-glow); }
+
+/* v7: the 3D depth view (NQX.gl.view) sits over the plot; the 2D layers dim behind it */
+.xch-gl { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; z-index: 1; touch-action: none; cursor: grab; }
+.xch-box.gl3d .xch-stage { opacity: 0; transition: opacity var(--x-med, 280ms); }
+.xch-box.gl3d .xch-leg { z-index: 2; }
+
+.xch-leg .lnum { font-weight: 600; font-family: var(--x-data, ui-monospace, Menlo, monospace); }
+.xch-card .x-micro { margin-left: auto; margin-right: 6px; }
+.xch-card .xch-src { margin-left: 0; }
