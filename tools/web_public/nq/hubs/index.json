@@ -8,5 +8,67 @@
   "orderflow",
   "edge"
  ],
- "asof": "2026-12-02T12:15:00-05:00"
+ "asof": "2026-12-02T21:11:26-05:00",
+ "nightly": {
+  "started": "2026-12-02T21:09:43-05:00",
+  "steps": {
+   "hubs": {
+    "dayplan": {
+     "ok": true,
+     "s": 8.4,
+     "changed": true,
+     "tail": "dayplan: 2026-12-02 09:25 ET (NY)  6293 bytes -> tools/web_public/nq/hubs/dayplan.json"
+    },
+    "news": {
+     "ok": true,
+     "s": 16.4,
+     "changed": true,
+     "tail": "wrote tools/web_public/nq/hubs/news.json (21731 bytes)"
+    },
+    "liquidity": {
+     "ok": true,
+     "s": 39.6,
+     "changed": true,
+     "tail": "liquidity hub -> tools/web_public/nq/hubs/liquidity.json (17.7 KB): Dealers lean lower: 27,039.75 (equal lows (stops)) is the most likely visit at 32%, 28,137.5"
+    },
+    "twins": {
+     "ok": true,
+     "s": 2.4,
+     "changed": true,
+     "tail": "twins hub -> tools/web_public/nq/hubs/twins.json (3179 bytes): The bot's memory finds the past trades most like today's, but it does NOT pick winners: in"
+    },
+    "intermarket": {
+     "ok": true,
+     "s": 10.1,
+     "changed": true,
+     "tail": "}"
+    },
+    "orderflow": {
+     "ok": true,
+     "s": 0.3,
+     "changed": false,
+     "tail": "orderflow hub: no order-flow days here; kept the existing tools/web_public/nq/hubs/orderflow.json (restore first: python tools/of_backfill.py --restore-only)"
+    },
+    "edge": {
+     "ok": true,
+     "s": 0.7,
+     "changed": true,
+     "tail": "edge hub -> /home/user/wt-nightly/tools/web_public/nq/hubs/edge.json (3262 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom "
+    }
+   },
+   "grade": {
+    "ok": true,
+    "s": 24.6,
+    "text": "2026-12-02: the brain called 4 of 13 right (4 of 13 proven calls right over 1 day(s))",
+    "tail": "2026-12-02: the brain called 4 of 13 right -> tools/web_public/nq/hubs/today_grade.json"
+   },
+   "leaks": {
+    "ok": null,
+    "tail": "tools/leak_ledger.py not in this checkout"
+   }
+  },
+  "ok": true,
+  "failed": [],
+  "finished": "2026-12-02T21:11:26-05:00"
+ }
 }
