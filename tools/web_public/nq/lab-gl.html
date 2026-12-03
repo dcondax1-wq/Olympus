@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>x-gl lab v7</title>
+<title>x-gl lab v8</title>
 <link rel="stylesheet" href="x-gl.css?v=1">
 <style>
   :root { --bg: #000; --card: rgba(22, 19, 30, .55); --rim: #3e255e; --rim2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --red: #ff5a6e; --ink: #f6f1ff; --mute: #a89cc0; }
@@ -33,7 +33,7 @@
 </head>
 <body>
 <main>
-  <h1>x-gl v7: the shared 3D engine</h1>
+  <h1>x-gl v8: the shared 3D engine</h1>
   <p class="sub">One WebGL canvas: the world behind, post-FX, materials, station flights. Every number here is DEMO.</p>
   <div class="chips" id="chips" aria-live="polite"></div>
   <div class="row">
@@ -44,6 +44,8 @@
   <div class="row stations" id="stations"></div>
   <section class="card"><header><span>Reactor core + 4 orbit rings (plasma, energyRing, fx bloom)</span><em>DEMO</em></header><div class="v tall" id="vCore"></div></section>
   <div class="row"><button id="cCalm" type="button">Calm</button><button id="cHot" type="button">Agitated</button><button id="cTrade" type="button">Trade open</button></div>
+  <section class="card"><header><span>Particles: money / orders / liquidity (GPU emitter)</span><em>DEMO</em></header><div class="v" id="vParts"></div></section>
+  <div class="row"><button id="pMoney" type="button">Money</button><button id="pOrders" type="button">Orders</button><button id="pLiq" type="button">Liquidity</button><button id="pWorld" type="button">World burst</button><button id="tilt" type="button">Tilt</button></div>
   <section class="card"><header><span>Eval progress ring</span><em>DEMO</em></header><div class="v" id="vRing"></div></section>
   <section class="card"><header><span>Fiber ports (pulses)</span><em>DEMO</em></header><div class="v" id="vFiber"></div></section>
   <section class="card"><header><span>Holo glass</span><em>DEMO</em></header><div class="v" id="vHolo"></div></section>
@@ -139,6 +141,22 @@
     g.add(box, ring); c.scene.add(g);
     return { update: function (dt, t) { g.rotation.y = Math.sin(t * 0.5) * 0.5; g.rotation.x = Math.sin(t * 0.3) * 0.15; } };
   }, { host: $('vHolo').parentNode, fx: { bloom: 0.8 } });
+
+  /* v8: particles + tilt */
+  var parts = {};
+  gl.view($('vParts'), function (c) {
+    parts.money = c.h.emitter({ preset: 'money', shape: 'ring', radius: 0.6, at: [0, -1, 0], max: 800 });
+    parts.orders = c.h.emitter({ preset: 'orders', shape: 'line', from: [-2.6, -0.4, 0], to: [-2.6, 0.6, 0], max: 600 });
+    parts.liq = c.h.emitter({ preset: 'liquidity', shape: 'box', box: [5, 1.2, 1], at: [0, 0.2, 0], rate: 30, max: 400 });
+    c.scene.add(parts.money, parts.orders, parts.liq);
+    return {};
+  }, { host: $('vParts').parentNode, fx: { bloom: 0.9, threshold: 0.6 } });
+  $('pMoney').onclick = function () { parts.money && parts.money.burst(120); };
+  $('pOrders').onclick = function () { parts.orders && parts.orders.burst(80); };
+  $('pLiq').onclick = function () { parts.liq && parts.liq.burst(150); };
+  var wem = gl.world.emitter({ preset: 'money', shape: 'sphere', radius: 2, at: [0, 4, -18], max: 1200, size: 0.35 });
+  $('pWorld').onclick = function () { wem.burst(300); };
+  $('tilt').onclick = function () { gl.tilt.enable().then(function (src) { $('tilt').textContent = 'Tilt: ' + src; }); };
 
   $('more').onclick = function () {
     for (var k = 0; k < 2; k++) { var s = document.createElement('section'); s.className = 'card'; var h = document.createElement('header'), sp = document.createElement('span'); sp.textContent = 'Extra view'; h.appendChild(sp); s.appendChild(h); var v = document.createElement('div'); v.className = 'v'; v.id = 'vExtra' + document.querySelectorAll('[id^=vExtra]').length; s.appendChild(v); $('extra').appendChild(s); orb(v); }

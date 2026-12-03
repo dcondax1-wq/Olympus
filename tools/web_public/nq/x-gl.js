@@ -461,6 +461,7 @@
     S.raf = 0;
     if (S.hidden || S.lost || !S.R || S.q === 'off') return;
     var R = S.R, T = S.T, i, v, blits = [], directs = [], dNeed = false;
+    setTier();
     for (i = 0; i < S.views.length; i++) {
       v = S.views[i]; if (!shown(v)) continue;
       setMode(v, modeOf(v));
@@ -497,7 +498,7 @@
     }
     R.setScissorTest(false);
     if (amb) {
-      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = !A.fly; FX.run(A, A.scene, A.wcam, A.pw, A.ph, A.fxo.threshold); }
+      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = !A.fly; setTier(); FX.run(A, A.scene, A.wcam, A.pw, A.ph, A.fxo.threshold, false, sunRays()); }
       R.setViewport(0, S.ch - S.H, S.W, S.H);
       FX.composite(A, worldFx(), false);                                         // the low-res world + bloom, upscaled behind the page
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
@@ -622,7 +623,7 @@
      fog. Rendered into a low-res target (1 CSS px per pixel, 0.6 on low) at <= 30 fps, bloom + chromatic edge + grain + vignette,
      upscaled behind the page. Frozen while scrolling and after 20 s idle; a station flight renders every frame. No grid floor. */
   var A = { on: false, paused: false, ready: false, scene: null, wcam: null, prices: [], scroll: 0, scrollS: 0, t: 0, contents: [], pending: [],
-    station: 'command', fly: null, defaults: true, dims: { command: 0, worlds: 0, more: 0.2 }, dim: null, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75 } };
+    station: 'command', fly: null, defaults: true, dims: { command: 0, worlds: 0, more: 0.2 }, dim: null, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75, rays: 0.55 } };
   var STATIONS = {
     command: { pos: [0, 5, 15], look: [0, 3, -20] },   trade: { pos: [-9, 3.2, 8], look: [-7, 2.6, -18] },
     accounts: { pos: [13, 6, 12], look: [11, 3, -20] }, worlds: { pos: [0, 24, 22], look: [0, 0, -26] },
@@ -679,6 +680,13 @@
      blurs the bright parts (3 levels); fx.composite(owner, opts, over) draws base + bloom (+ chroma, grain, vignette) into the
      current target/viewport (over = premultiplied 'over' blending for views, else opaque). */
   var FX = null;
+  /* device tiers for the post-FX: high = 3 bloom levels + 32-tap light shafts + chroma + grain; mid (weak GPU / software) =
+     2 levels + 16 taps, no chroma; low (quality low) = 1 level, no shafts. NQX.gl.tier names it. */
+  var TIER = { name: 'high', levels: 3, rays: 32 };
+  function setTier() {
+    var t = S.q === 'low' ? 'low' : (B.slow ? 'mid' : 'high');
+    TIER.name = t; TIER.levels = t === 'high' ? 3 : t === 'mid' ? 2 : 1; TIER.rays = t === 'high' ? 32 : t === 'mid' ? 16 : 0;
+  }
   function makeFX(T, R) {
     var V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     var cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene();
@@ -692,15 +700,20 @@
       'uniform sampler2D uT; uniform vec2 uD; varying vec2 vUv; void main(){ vec3 c = texture2D(uT, vUv).rgb * 0.2270;' +
       ' c += texture2D(uT, vUv + uD * 1.3846).rgb * 0.3162; c += texture2D(uT, vUv - uD * 1.3846).rgb * 0.3162;' +
       ' c += texture2D(uT, vUv + uD * 3.2308).rgb * 0.0703; c += texture2D(uT, vUv - uD * 3.2308).rgb * 0.0703; gl_FragColor = vec4(c, 1.0); }');
+    var shafts = sm({ uT: { value: null }, uL: { value: new T.Vector2(0.5, 0.5) }, uN: { value: 32 } },
+      'uniform sampler2D uT; uniform vec2 uL; uniform float uN; varying vec2 vUv; void main(){ vec2 dt = (vUv - uL) * 0.9 / uN; vec2 uv = vUv; vec3 acc = vec3(0.0); float il = 1.0;' +
+      ' for (int i = 0; i < 40; i++) { if (float(i) >= uN) break; uv -= dt; acc += texture2D(uT, uv).rgb * il; il *= 0.955; } gl_FragColor = vec4(acc / uN * 2.2, 1.0); }');
     var compF = [
       'uniform sampler2D uBase; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;',
       'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM; uniform float uExp;',
+      'uniform vec3 uLW; uniform sampler2D uRays; uniform float uRayK;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
       'void main(){',
       '  vec2 d = vUv - 0.5; vec4 b = texture2D(uBase, vUv); vec3 c = b.rgb;',
       '  if (uChroma > 0.0) { c.r = texture2D(uBase, vUv + d * uChroma * 4.0).r; c.b = texture2D(uBase, vUv - d * uChroma * 4.0).b; }',
-      '  vec3 bl = (texture2D(uB1, vUv).rgb * 0.55 + texture2D(uB2, vUv).rgb * 0.8 + texture2D(uB3, vUv).rgb * 1.1) * uBloom;',
+      '  vec3 bl = (texture2D(uB1, vUv).rgb * uLW.x + texture2D(uB2, vUv).rgb * uLW.y + texture2D(uB3, vUv).rgb * uLW.z) * uBloom;',
+      '  bl += texture2D(uRays, vUv).rgb * uRayK * vec3(0.85, 0.7, 1.0);',   // light shafts, violet-gold
       '  c += bl;',
       '  c = uTM > 0.5 ? clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0) : clamp(c, 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
       '  c += (hash(vUv * uRes + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain;',
@@ -709,7 +722,8 @@
       '  gl_FragColor = vec4(max(c, 0.0), a);',
       '}'].join('\n');
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
-      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 }, uExp: { value: 1 } }; };
+      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 }, uExp: { value: 1 },
+      uLW: { value: new T.Vector3(0.55, 0.8, 1.1) }, uRays: { value: null }, uRayK: { value: 0 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
     var fillM = sm({ uC: { value: new T.Color() }, uA: { value: 1 }, uS: { value: new T.Vector2(1, 1) }, uR: { value: 0 } },
       'uniform vec3 uC; uniform float uA; uniform vec2 uS; uniform float uR; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * uS; vec2 q = abs(p) - uS * 0.5 + uR; float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR; float k = clamp(0.5 - dd, 0.0, 1.0); gl_FragColor = vec4(uC * uA * k, uA * k); }',
@@ -728,16 +742,23 @@
     }
     function dispose(o) { var c = o.__fx; if (!c) return; c.base.dispose(); c.lv.forEach(function (l) { l.a.dispose(); l.b.dispose(); }); o.__fx = null; }
     return {
-      run: function (o, scene, camera, pw, ph, thr, baseOnly) {
-        var c = chain(o, pw, ph), prevClear = R.getClearAlpha();
+      run: function (o, scene, camera, pw, ph, thr, baseOnly, rays) {
+        var c = chain(o, pw, ph), prevClear = R.getClearAlpha(), nl = TIER.levels;
         R.setRenderTarget(c.base); R.setClearColor(0x000000, 0); R.clear(true, true, false); R.render(scene, camera);
         if (baseOnly) { R.setRenderTarget(null); R.setClearColor(0x000000, prevClear); return; }
         bright.uniforms.uT.value = c.base.texture; bright.uniforms.uThr.value = thr == null ? 0.42 : thr; pass(bright, c.lv[0].a);
-        for (var i = 0; i < c.lv.length; i++) {
+        for (var i = 0; i < nl; i++) {   // bloom levels by device tier (high 3, mid 2, low 1)
           var l = c.lv[i];
           if (i > 0) { blur.uniforms.uT.value = c.lv[i - 1].a.texture; blur.uniforms.uD.value.set(1 / c.lv[i - 1].w, 0); pass(blur, l.a); }
           blur.uniforms.uT.value = l.a.texture; blur.uniforms.uD.value.set(1 / l.w, 0); pass(blur, l.b);
           blur.uniforms.uT.value = l.b.texture; blur.uniforms.uD.value.set(0, 1 / l.h); pass(blur, l.a);
+        }
+        o.__lv = nl;
+        // volumetric light shafts: the bright pass smeared toward the light's screen position (radial blur), quarter res
+        o.__rays = 0;
+        if (rays && TIER.rays > 0 && rays.on) {
+          shafts.uniforms.uT.value = c.lv[0].a.texture; shafts.uniforms.uL.value.copy(rays.uv); shafts.uniforms.uN.value = TIER.rays;
+          pass(shafts, c.lv[1].b); o.__rays = rays.k;
         }
         R.setRenderTarget(null); R.setClearColor(0x000000, prevClear);
       },
@@ -747,6 +768,8 @@
         u.uBase.value = c.base.texture; u.uB1.value = c.lv[0].a.texture; u.uB2.value = c.lv[1].a.texture; u.uB3.value = c.lv[2].a.texture;
         u.uBloom.value = opt.bloom == null ? 1 : opt.bloom; u.uChroma.value = opt.chroma || 0; u.uGrain.value = opt.grain || 0;
         u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1; u.uExp.value = opt.exposure == null ? 1 : opt.exposure;
+        var nl = o.__lv || 3; u.uLW.value.set(nl >= 1 ? (nl === 1 ? 1.6 : 0.55) : 0, nl >= 2 ? (nl === 2 ? 1.4 : 0.8) : 0, nl >= 3 ? 1.1 : 0);
+        u.uRays.value = c.lv[1].b.texture; u.uRayK.value = o.__rays || 0;
         quad.material = m; R.render(qs, cam);
       },
       /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
@@ -875,16 +898,25 @@
     var fov = 55, fl = A.fly;
     if (fl) {
       var e = Math.min(1, (now() - fl.t0) / fl.ms), q = e < 0.5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2;
-      A.cur.pos.lerpVectors(fl.p0, fl.p1, q); A.cur.look.lerpVectors(fl.l0, fl.l1, q);
+      if (fl.curve) fl.curve.getPoint(q, A.cur.pos); else A.cur.pos.lerpVectors(fl.p0, fl.p1, q);
+      A.cur.look.lerpVectors(fl.l0, fl.l1, q);
       var kick2 = Math.sin(Math.PI * e); fov += kick2 * 14; A.warp = kick2;
       if (e >= 1) { A.fly = null; A.warp = 0; var res = fl.done; if (res) res(A.station); }
     }
     var c = A.wcam, sy = A.scrollS / Math.max(1, S.H);
-    c.position.set(A.cur.pos.x + Math.sin(A.t * 0.07) * 0.7, A.cur.pos.y + Math.sin(A.t * 0.05) * 0.3 - Math.min(sy, 4) * 0.9, A.cur.pos.z);
-    c.lookAt(A.cur.look.x, A.cur.look.y - Math.min(sy, 4) * 0.6, A.cur.look.z);
+    tiltStep();
+    c.position.set(A.cur.pos.x + Math.sin(A.t * 0.07) * 0.7 + TL.x * 1.6, A.cur.pos.y + Math.sin(A.t * 0.05) * 0.3 - Math.min(sy, 4) * 0.9 - TL.y * 0.8, A.cur.pos.z);
+    c.lookAt(A.cur.look.x + TL.x * 0.6, A.cur.look.y - Math.min(sy, 4) * 0.6 - TL.y * 0.3, A.cur.look.z);
     if (c.fov !== fov || c.aspect !== S.W / S.H) { c.fov = fov; c.aspect = S.W / Math.max(1, S.H); c.updateProjectionMatrix(); }
     A.contents.forEach(function (x) { if (x.inst && x.inst.update) { try { x.inst.update(dt, A.t); } catch (err) { warn('world content crashed', err); x.inst = null; } } });
   };
+  function sunRays() {   // where the sun sits on screen (0..1); shafts fade out as it leaves the view
+    var T = S.T, c = A.wcam, d = A.sky.material.uniforms.uSun.value;
+    var p = (A.__sp || (A.__sp = new T.Vector3())).copy(d).multiplyScalar(100).add(c.position).project(c);
+    var on = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6;
+    var k = on ? (1 - Math.min(1, Math.max(Math.abs(p.x), Math.abs(p.y)) / 1.6)) * (A.fxo.rays == null ? 0.55 : A.fxo.rays) : 0;
+    return { on: on && k > 0.01, uv: (A.__suv || (A.__suv = new T.Vector2())).set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5), k: k * (1 - (A.dim || 0)) };
+  }
   function worldFx() {
     var o = A.fxo, low = S.q === 'low';
     // data-heavy sections dim the world so panels and numbers read (critic: >= 4.5:1); Command / Worlds keep it full
@@ -902,13 +934,18 @@
     A.contents.forEach(function (x) { if (x.inst && x.inst.station) { try { x.inst.station(name); } catch (e) { /* lane */ } } });
     fire('nqx-gl-station', { name: name });
     if (!A.ready || !A.cur) { A.pendingStation = name; return Promise.resolve(name); }
-    var ms = o.ms == null ? 340 : Math.max(0, Math.min(1200, o.ms));
+    var ms = o.ms == null ? 340 : Math.max(0, Math.min(1200, o.ms));   // default: 340 ms + up to 280 ms for far stations (below)
     if (S.q === 'off' || (mqReduce && mqReduce.matches) || ms === 0) {
       A.cur.pos.fromArray(st.pos); A.cur.look.fromArray(st.look); A.drawn = false; kick(); return Promise.resolve(name);
     }
     return new Promise(function (res) {
       var T = S.T;
-      A.fly = { t0: now(), ms: ms, p0: A.cur.pos.clone(), l0: A.cur.look.clone(), p1: new T.Vector3().fromArray(st.pos), l1: new T.Vector3().fromArray(st.look), done: res };
+      var p0 = A.cur.pos.clone(), p1 = new T.Vector3().fromArray(st.pos), dist = p0.distanceTo(p1);
+      // a spline that rises over the landscape between stations (higher for far jumps), not a straight line
+      var mid = p0.clone().lerp(p1, 0.5); mid.y += 2 + dist * 0.16; mid.z += 2 + dist * 0.05;
+      if (o.ms == null) ms = Math.round(340 + Math.min(280, dist * 5));
+      A.fly = { t0: now(), ms: ms, p0: p0, l0: A.cur.look.clone(), p1: p1, l1: new T.Vector3().fromArray(st.look), done: res,
+        curve: dist > 1 ? new T.CatmullRomCurve3([p0, mid, p1], false, 'centripetal') : null };
       A.drawn = false; kick();
     });
   }
@@ -946,6 +983,55 @@
     show: function (on) { A.on = !!on; d.documentElement.classList.toggle('nqgl-live', A.on && !!S.R && S.q !== 'off'); kick(); },
     get on() { return A.on && !A.paused && S.q !== 'off' && !!S.R; }
   };
+  /* ---------- tilt parallax (NQX.gl.tilt): device tilt where allowed, else the pointer; off with reduced motion ----------
+     iOS asks permission: call NQX.gl.tilt.enable() from a tap (frame does it on the first tap). Values -1..1 smooth; the world
+     camera leans with them and html gets --nqgl-tx / --nqgl-ty for CSS parallax on panels. Event 'nqx-gl-tilt' on change. */
+  var TL = { x: 0, y: 0, tx: 0, ty: 0, src: null, b0: null, g0: null, css: [9, 9] };
+  function tiltOff() { return TL.disabled || (mqReduce && mqReduce.matches) || S.q === 'off'; }
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null || tiltOff()) return;
+    if (TL.b0 == null) { TL.b0 = e.beta; TL.g0 = e.gamma; }
+    TL.b0 += (e.beta - TL.b0) * 0.004; TL.g0 += (e.gamma - TL.g0) * 0.004;   // slow re-centre: the phone's resting angle is "level"
+    TL.tx = Math.max(-1, Math.min(1, (e.gamma - TL.g0) / 22)); TL.ty = Math.max(-1, Math.min(1, (e.beta - TL.b0) / 22));
+    TL.src = 'device'; kick();
+  }
+  function onPointer(e) {
+    if (TL.src === 'device' || tiltOff() || e.pointerType === 'touch') return;
+    TL.tx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, w.innerWidth)) * 2 - 1)); TL.ty = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, w.innerHeight)) * 2 - 1));
+    TL.src = TL.src || 'pointer'; kick();
+  }
+  w.addEventListener('pointermove', onPointer, { passive: true });
+  var DOE = w.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission !== 'function') w.addEventListener('deviceorientation', onOrient, { passive: true });   // Android: no prompt
+  function tiltStep() {
+    if (tiltOff()) { TL.tx = TL.ty = 0; }
+    var ox = TL.x, oy = TL.y;
+    TL.x += (TL.tx - TL.x) * 0.08; TL.y += (TL.ty - TL.y) * 0.08;
+    if (Math.abs(TL.x - ox) + Math.abs(TL.y - oy) > 0.0015) {
+      A.drawn = false;
+      var cx = Math.round(TL.x * 1000) / 1000, cyy = Math.round(TL.y * 1000) / 1000;
+      if (cx !== TL.css[0] || cyy !== TL.css[1]) {
+        TL.css = [cx, cyy]; var st2 = d.documentElement.style; st2.setProperty('--nqgl-tx', String(cx)); st2.setProperty('--nqgl-ty', String(cyy));
+        fire('nqx-gl-tilt', { x: cx, y: cyy, src: TL.src });
+      }
+    }
+  }
+  var tilt = {
+    /* call from a user gesture (iOS permission prompt); resolves 'device' | 'pointer' | 'off' */
+    enable: function () {
+      if (tiltOff()) return Promise.resolve('off');
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        return DOE.requestPermission().then(function (r) {
+          if (r === 'granted') { w.addEventListener('deviceorientation', onOrient, { passive: true }); return 'device'; }
+          return 'pointer';
+        }, function () { return 'pointer'; });
+      }
+      return Promise.resolve(DOE ? 'device' : 'pointer');
+    },
+    get x() { return TL.x; }, get y() { return TL.y; }, get source() { return TL.src; },
+    get enabled() { return !tiltOff(); }, set enabled(on) { TL.disabled = !on; if (!on) { TL.tx = TL.ty = 0; } kick(); },   // a user setting / tests
+    set: function (x, y) { TL.tx = Math.max(-1, Math.min(1, +x || 0)); TL.ty = Math.max(-1, Math.min(1, +y || 0)); TL.src = TL.src || 'api'; kick(); }   // tests / lanes
+  };
   var world = {
     add: addWorld,
     station: function (n, o) { return station(n, o); },
@@ -970,6 +1056,17 @@
       var x0 = Math.floor(fx), z0 = Math.floor(fz), x1 = Math.min(TER.cols - 1, x0 + 1), z1 = Math.min(TER.rows - 1, z0 + 1), tx = fx - x0, tz = fz - z0, H2 = A.hts, C2 = TER.cols;
       var a = H2[z0 * C2 + x0] + (H2[z0 * C2 + x1] - H2[z0 * C2 + x0]) * tx, b = H2[z1 * C2 + x0] + (H2[z1 * C2 + x1] - H2[z1 * C2 + x0]) * tx;
       return a + (b - a) * tz + (A.terrain ? A.terrain.position.y : 0);
+    },
+    /* a particle emitter living in the world (money / orders / liquidity flows over the landscape); returns a handle at once,
+       the emitter appears when the world is ready: {burst(n, o), set(o), remove()} */
+    emitter: function (o) {
+      var em = null, q = [], dead = false, opts = o;
+      var hw = addWorld(function (c) { em = c.h.emitter(opts); c.scene.add(em); q.splice(0).forEach(function (f) { f(); }); return {}; });
+      return {
+        burst: function (n, ov) { if (dead) return 0; if (em) { var ms = em.burst(n, ov); A.drawn = false; kick(); return ms; } q.push(function () { em.burst(n, ov); }); return 0; },
+        set: function (ov) { if (em) em.set(ov); else q.push(function () { em.set(ov); }); A.drawn = false; kick(); },
+        remove: function () { dead = true; hw.remove(); }
+      };
     },
     /* how much the world dims at a station (0 = full, 0.6 = dark); default 0.4 on every data section, 0 on command / worlds */
     dim: function (map) { if (map) for (var k in map) if (map.hasOwnProperty(k)) A.dims[k] = Math.max(0, Math.min(0.9, +map[k] || 0)); A.drawn = false; kick(); return JSON.parse(JSON.stringify(A.dims)); },
@@ -1300,7 +1397,104 @@
       if (hts) mesh.setHeights(hts, o.glow);
       return mesh;
     }
+    /* ---------- v8: GPU particles ----------
+       em = h.emitter({max, preset: 'money'|'orders'|'liquidity', color, color2, size, life, speed, spread, dir, gravity, drag,
+         shape: 'point'|'sphere'|'ring'|'line'|'box', at, radius, from, to, box, rate});
+       em.burst(n, overrides) -> ms until the last one fades (c.invalidate(ms) in still views); em.rate = per second (continuous).
+       Motion lives in the vertex shader (start pos + velocity + gravity, by age): the CPU writes only the newly emitted slots. */
+    var PRESETS = {
+      money: { color: 'gold', color2: '#fff3c4', size: 0.13, life: 1.8, speed: 1.4, spread: 0.35, dir: [0, 1, 0], gravity: [0, -0.9, 0], drag: 0.4 },
+      orders: { color: 'mint', color2: 'violet', size: 0.09, life: 1.1, speed: 3.2, spread: 0.08, dir: [1, 0, 0], gravity: [0, 0, 0], drag: 0.1 },
+      liquidity: { color: 'violet', color2: 'mint', size: 0.18, life: 4.5, speed: 0.25, spread: 1, dir: [0, 1, 0], gravity: [0, 0.05, 0], drag: 0.6 }
+    };
+    function emitter(o) {
+      o = o || {};
+      var base = PRESETS[o.preset] || {}, cfg = {}, k;
+      for (k in base) cfg[k] = base[k];
+      for (k in o) cfg[k] = o[k];
+      var N = Math.max(16, Math.min(20000, cfg.max || 1500));
+      var P0 = new Float32Array(N * 3), V = new Float32Array(N * 3), TT = new Float32Array(N * 2), CC = new Float32Array(N * 3), SS = new Float32Array(N);
+      for (var i = 0; i < N; i++) TT[i * 2] = -1e6;   // all dead
+      var geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(P0, 3));
+      geo.setAttribute('aV', new T.BufferAttribute(V, 3));
+      geo.setAttribute('aT', new T.BufferAttribute(TT, 2));
+      geo.setAttribute('aC', new T.BufferAttribute(CC, 3));
+      geo.setAttribute('aS', new T.BufferAttribute(SS, 1));
+      ['position', 'aV', 'aT', 'aC', 'aS'].forEach(function (n) { geo.attributes[n].setUsage(T.DynamicDrawUsage); });
+      var t0 = now() / 1000;
+      var m = new T.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uG: { value: new T.Vector3().fromArray(cfg.gravity || [0, 0, 0]) }, uDrag: { value: cfg.drag || 0 },
+          uSize: { value: cfg.size || 0.12 }, uScale: { value: 300 }, uMap: { value: glowTex() } },
+        vertexShader: ['uniform float uTime; uniform vec3 uG; uniform float uDrag; uniform float uSize; uniform float uScale;',
+          'attribute vec3 aV; attribute vec2 aT; attribute vec3 aC; attribute float aS; varying vec3 vC; varying float vA;',
+          'void main(){',
+          '  float age = uTime - aT.x; float k = age / aT.y;',
+          '  if (age < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; return; }',
+          '  float s = uDrag > 0.0 ? (1.0 - exp(-uDrag * age)) / uDrag : age;',
+          '  vec3 p = position + aV * s + 0.5 * uG * age * age;',
+          '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+          '  vC = aC; vA = smoothstep(0.0, 0.08, k) * (1.0 - k);',
+          '  gl_PointSize = uSize * aS * uScale / max(0.1, -mv.z);',
+          '  gl_Position = projectionMatrix * mv;',
+          '}'].join('\n'),
+        fragmentShader: 'uniform sampler2D uMap; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uMap, gl_PointCoord); gl_FragColor = vec4(vC * t.rgb * vA * 1.4, t.a * vA); }',
+        transparent: true, blending: T.AdditiveBlending, depthWrite: false
+      });
+      var pts = new T.Points(geo, m); pts.frustumCulled = false;
+      var head = 0, lo = N, hi = -1, acc = 0, last = now(), c1 = col(cfg.color || 'gold'), c2 = col(cfg.color2 || cfg.color || 'gold');
+      var dir = new T.Vector3(), tmp = new T.Vector3();
+      function rnd() { return Math.random() * 2 - 1; }
+      function place(out, c) {
+        var sh = c.shape || 'point', at = c.at || [0, 0, 0], r = c.radius == null ? 0.5 : c.radius;
+        if (sh === 'sphere') { do { out.set(rnd(), rnd(), rnd()); } while (out.lengthSq() > 1); out.multiplyScalar(r); }
+        else if (sh === 'ring') { var a = Math.random() * Math.PI * 2; out.set(Math.cos(a) * r, Math.sin(a) * r, 0); }
+        else if (sh === 'line') { var f = c.from || [-1, 0, 0], g = c.to || [1, 0, 0], q = Math.random(); out.set(f[0] + (g[0] - f[0]) * q, f[1] + (g[1] - f[1]) * q, (f[2] || 0) + ((g[2] || 0) - (f[2] || 0)) * q); return out; }
+        else if (sh === 'box') { var bx = c.box || [1, 1, 1]; out.set(rnd() * bx[0] / 2, rnd() * bx[1] / 2, rnd() * bx[2] / 2); }
+        else out.set(0, 0, 0);
+        return out.set(out.x + at[0], out.y + at[1], out.z + (at[2] || 0));
+      }
+      function emitOne(c, tNow) {
+        var i = head; head = (head + 1) % N; if (i < lo) lo = i; if (i > hi) hi = i;
+        place(tmp, c); P0[i * 3] = tmp.x; P0[i * 3 + 1] = tmp.y; P0[i * 3 + 2] = tmp.z;
+        var dd = c.dir || [0, 1, 0], spr = c.spread == null ? 0.3 : c.spread, sp = (c.speed == null ? 1 : c.speed) * (0.6 + Math.random() * 0.8);
+        dir.set(dd[0] + rnd() * spr, dd[1] + rnd() * spr, (dd[2] || 0) + rnd() * spr).normalize().multiplyScalar(sp);
+        V[i * 3] = dir.x; V[i * 3 + 1] = dir.y; V[i * 3 + 2] = dir.z;
+        TT[i * 2] = tNow; TT[i * 2 + 1] = (c.life || 1.5) * (0.7 + Math.random() * 0.6);
+        var mixk = Math.random() * Math.random(), cc = c.colorObj || c1;
+        CC[i * 3] = cc.r + (c2.r - cc.r) * mixk; CC[i * 3 + 1] = cc.g + (c2.g - cc.g) * mixk; CC[i * 3 + 2] = cc.b + (c2.b - cc.b) * mixk;
+        SS[i] = 0.6 + Math.random() * 0.8;
+      }
+      function flush() {
+        if (hi < lo) return;
+        ['position', 'aV', 'aT', 'aC', 'aS'].forEach(function (n) {
+          var at2 = geo.attributes[n], sz = at2.itemSize;
+          if (at2.addUpdateRange) { at2.clearUpdateRanges && at2.clearUpdateRanges(); at2.addUpdateRange(lo * sz, (hi - lo + 1) * sz); }
+          at2.needsUpdate = true;
+        });
+        lo = N; hi = -1;
+      }
+      pts.burst = function (n, ov) {
+        var c = cfg; if (ov) { c = {}; for (var a in cfg) c[a] = cfg[a]; for (var b in ov) c[b] = ov[b]; if (ov.color) c.colorObj = col(ov.color); }
+        var tn = now() / 1000 - t0; n = Math.max(0, Math.min(N, n | 0));
+        for (var j = 0; j < n; j++) emitOne(c, tn);
+        flush(); return Math.round((c.life || 1.5) * 1300);
+      };
+      pts.rate = cfg.rate || 0;
+      pts.set = function (ov) { for (var a in ov) cfg[a] = ov[a]; if (ov.color) c1 = col(ov.color); if (ov.color2) c2 = col(ov.color2); if (ov.gravity) m.uniforms.uG.value.fromArray(ov.gravity); if (ov.drag != null) m.uniforms.uDrag.value = ov.drag; if (ov.size != null) m.uniforms.uSize.value = ov.size; if (ov.rate != null) pts.rate = ov.rate; };
+      pts.onBeforeRender = function (r2) {
+        var tn = now(); m.uniforms.uTime.value = tn / 1000 - t0;
+        var px = r2.getPixelRatio ? r2.getPixelRatio() : 1; m.uniforms.uScale.value = 560 * px;
+        if (pts.rate > 0) {
+          acc += Math.min(0.1, (tn - last) / 1000) * pts.rate;
+          var n2 = Math.floor(acc); if (n2 > 0) { acc -= n2; var tt = tn / 1000 - t0; for (var j = 0; j < n2; j++) emitOne(cfg, tt); flush(); }
+        }
+        last = tn;
+      };
+      return pts;
+    }
     return { glowMat: glowMat, glowSprite: glowSprite, textSprite: textSprite, ringGauge: ringGauge, burst: burst, ribbon: ribbon, color: col,
+      emitter: emitter, presets: PRESETS,
       plasma: plasma, plasmaCore: plasmaCore, holo: holo, holoMesh: holoMesh, fiber: fiber, energyRing: energyRing, terrain: terrain, tick: ticking };
   }
 
@@ -1311,6 +1505,8 @@
     view: view,
     ambient: ambient,
     world: world,
+    tilt: tilt,
+    get tier() { return TIER.name; },
     station: function (n, o) { return station(n, o); },
     C: C,
     h: null,
@@ -1323,7 +1519,7 @@
     stats: function () {
       return { quality: S.q, live: !!S.R && !S.lost && S.q !== 'off', lost: S.lost, frames: S.frames, views: S.views.length,
         visible: S.views.filter(function (v) { return v.vis; }).length,
-        rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on, station: A.station, flying: !!A.fly, world: A.contents.length,
+        rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on, tier: TIER.name, tilt: [Math.round(TL.x * 100) / 100, Math.round(TL.y * 100) / 100, TL.src], station: A.station, flying: !!A.fly, world: A.contents.length,
         copySlow: B.slow, copyProbeMs: B.probeMs == null ? null : B.probeMs, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
         canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null,
         forced: forced || null, choice: lsGet('nqgl.q') || 'auto', motionOff: !!S.motionOff,

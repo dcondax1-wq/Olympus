@@ -161,9 +161,9 @@ def browser() -> None:
           const mid = NQX.gl.stats().flying; const name = await pr; return [mid, name, NQX.gl.stats().flying, NQX.gl.world.current, window.__st]; })()""")
         check("b7. NQX.gl.station('accounts'): flies (flying mid-way), resolves with the name, event fired, current station set",
               fl[0] is True and fl[1] == "accounts" and fl[2] is False and fl[3] == "accounts" and fl[4] == ["accounts"], fl)
-        wc = p.evaluate("""(async () => { const m0 = NQX.gl.stats().mem; const hnd = NQX.gl.world.add(c => { const t = c.h.fiber([[0,0,-10],[5,2,-12],[10,0,-14]], {}); c.scene.add(t);
+        wc = p.evaluate("""(async () => { const m0 = NQX.gl.stats().mem, w0 = NQX.gl.stats().world; const hnd = NQX.gl.world.add(c => { const t = c.h.fiber([[0,0,-10],[5,2,-12],[10,0,-14]], {}); c.scene.add(t);
             return { update: () => {} }; }); await new Promise(r => setTimeout(r, 600)); const n1 = NQX.gl.stats().world; hnd.remove();
-            await new Promise(r => setTimeout(r, 300)); return [n1, NQX.gl.stats().world, m0.geometries, NQX.gl.stats().mem.geometries]; })()""")
+            await new Promise(r => setTimeout(r, 300)); return [n1 - w0, NQX.gl.stats().world - w0, m0.geometries, NQX.gl.stats().mem.geometries]; })()""")
         check("b7. NQX.gl.world.add() mounts world content; remove() takes it out and frees its geometry", wc[0] == 1 and wc[1] == 0 and wc[3] <= wc[2] + 1, wc)
         p.evaluate("document.getElementById('vFiber').scrollIntoView({block: 'center'})")
         p.wait_for_function("document.getElementById('vFiber').__nqgl.frames > 1", timeout=15000)
@@ -176,6 +176,19 @@ def browser() -> None:
           for (let i = 0; i < 80 && !(el.__nqgl && el.__nqgl.frames > 0); i++) await new Promise(r => setTimeout(r, 100));
           const out = [el.__nqgl.frames, mesh.visible, child.visible]; h.remove(); el.remove(); return out; })()""")
         check("b7. warm-up leaves a mesh with renderable children visible (cockpit's bug)", vis[0] > 0 and vis[1] is True and vis[2] is True, vis)
+        # v8: particles, world emitter, spline flight, tilt, tier
+        p.evaluate("document.getElementById('vParts').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vParts').__nqgl.frames > 1", timeout=15000)
+        pb = p.evaluate("""(async () => { const f0 = document.getElementById('vParts').__nqgl.frames; document.getElementById('pMoney').click(); document.getElementById('pOrders').click();
+          document.getElementById('pWorld').click(); await new Promise(r => setTimeout(r, 700)); return [document.getElementById('vParts').__nqgl.frames - f0, NQX.gl.tier]; })()""")
+        check("v8. GPU emitters: money / orders bursts + a world emitter burst draw; tier named", pb[0] > 0 and pb[1] in ("high", "mid", "low"), pb)
+        sp = p.evaluate("""(async () => { NQX.gl.tilt.enabled = false; await NQX.gl.station('command', {ms: 0}); const ys = []; const pr = NQX.gl.station('system', {ms: 600});
+          for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 45)); ys.push(NQX.gl.stats().flying); } await pr;
+          return ys.filter(Boolean).length; })()""")
+        check("v8. station flight to a far station runs as a spline flight (flying through the trip)", sp >= 6, sp)
+        tl = p.evaluate("""(async () => { NQX.gl.tilt.enabled = true; NQX.gl.tilt.set(0.8, -0.5); await new Promise(r => setTimeout(r, 1200));
+          const cs = getComputedStyle(document.documentElement); return [+cs.getPropertyValue('--nqgl-tx'), +cs.getPropertyValue('--nqgl-ty'), NQX.gl.tilt.x]; })()""")
+        check("v8. tilt: values ease toward the target, html gets --nqgl-tx / --nqgl-ty", tl[0] > 0.3 and tl[1] < -0.2 and tl[2] > 0.3, tl)
         check("b7. plasma core, fiber and holo views (with post-FX) all draw; 0 page errors, 0 console errors",
               not errs and not cerr, (errs, cerr[:3]))
         ctx.close()
@@ -286,14 +299,18 @@ def browser() -> None:
                 p = ctx.new_page()
                 p.goto(url + "?gl=high")
                 p.wait_for_function("NQX.gl.stats().frames > 5 && NQX.gl.world.ready", timeout=20000)
+                p.evaluate("NQX.gl.tilt.enabled = false")   # a stray pointer must not lean the camera between the two shots
                 p.add_style_tag(content="main{visibility:hidden}")
-                p.wait_for_timeout(900)
-                im = Image.open(io.BytesIO(p.screenshot())).convert("L")
-                w_, h_ = im.size
-                row = max(range(int(h_ * 0.7)), key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))   # the sky / sun, above the views
-                fr.append(row / h_)
+                p.wait_for_timeout(1500)
+                im = Image.open(io.BytesIO(p.screenshot())).convert("L").resize((60, 200))
+                prof = [sum(im.getpixel((x, y)) for x in range(60)) for y in range(140)]   # brightness per row, top 70 % (above the views)
+                fr.append(prof)
                 ctx.close()
-            check("b4. world at DPR 2 = DPR 1 framing (brightest row within 6 %: not zoomed / flipped; drift moves it a little)", abs(fr[0] - fr[1]) < 0.06, fr)
+            def shift(a_, b_):   # the row offset (in % of height) that best lines the two profiles up
+                best = min(range(-30, 31), key=lambda k: sum(abs(a_[i] - b_[i + k]) for i in range(30, 110)))
+                return best / 2.0
+            off = shift(fr[0], fr[1])
+            check("b4. world at DPR 2 = DPR 1 framing (brightness profiles line up within 6 %: not zoomed / flipped)", abs(off) < 6, off)
         except ImportError:
             print("SKIP b4 (no PIL)")
         # c. no WebGL
