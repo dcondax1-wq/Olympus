@@ -147,6 +147,25 @@ def main() -> int:
           o["age"] == ["just now|ok", "47 min ago|warn", "1 day 16 h ago|bad", "no report yet|off"], str(o["age"]))
     check("b15 another tab's lease without a channel: this tab fetches (never waits forever)", o["lease_nochan"] == 1, str(o["lease_nochan"]))
     check("b16 storage blocked (private mode): still loads", o["storage_broken"] == 1795749900, str(o["storage_broken"]))
+    # fix-pcfeed 12-03: pc_feed.js's New York time (etFast, no Intl) equals Intl every 37 min 2020-2032 and every minute around each DST switch
+    ET = r"""
+const F = require(process.argv[1]);
+const I = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const ref = (t) => { const p = {}; I.formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day + ' ' + String(+p.hour % 24).padStart(2, '0') + ':' + p.minute; };
+const got = (t) => { const a = F.etFast(t); return a.day + ' ' + a.hm; };
+let n = 0, bad = [];
+const one = (t) => { n++; if (got(t) !== ref(t) && bad.length < 3) bad.push([t, got(t), ref(t)]); };
+for (let t = Date.UTC(2020, 0, 1) / 1000; t < Date.UTC(2032, 11, 31) / 1000; t += 37 * 60) one(t);
+for (let y = 2020; y <= 2032; y++) for (const [m, k, h] of [[2, 2, 7], [10, 1, 6]]) { const d = new Date(Date.UTC(y, m, 1)); const s0 = Date.UTC(y, m, 1 + ((7 - d.getUTCDay()) % 7) + 7 * (k - 1)) / 1000 + h * 3600; for (let t = s0 - 7200; t <= s0 + 7200; t += 60) one(t); }
+console.log(JSON.stringify({ n, bad }));
+"""
+    r2 = subprocess.run(["node", "-e", ET, os.path.join(ROOT, "tools", "web_public", "pc_feed.js")], capture_output=True, text=True, timeout=120)
+    try:
+        e = json.loads(r2.stdout.strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        e = {"n": 0, "bad": [r2.stderr[-300:]]}
+    check("c1 pc_feed etFast (New York time without Intl) == Intl: every 37 min 2020-2032 + every minute around each DST switch",
+          e["n"] > 150000 and not e["bad"], str(e)[:300])
     print(f"\n{'ALL PASS' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     return 1 if FAILS else 0
 
