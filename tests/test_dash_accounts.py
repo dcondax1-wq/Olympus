@@ -68,6 +68,7 @@ def part_a():
     check("a. design v6 rule 1: --x-* tokens only (no raw hex in x-accounts.css / the ring colours), type on the 5 roles (11 / 14 / 18 / 24 or --x-t-*)",
           not hexes and not sizes and "var(--x-t-body)" in css, (hexes, sizes))
     check("a. reduced motion: every animation / transition off and the 3D tilt flattened", "@media (prefers-reduced-motion: reduce)" in css and "animation: none !important" in css and "transform: none !important" in css)
+    check("a. design: no text symbols for states (no ✓ × ✕ ✔ ✘ in the module: check / close icons or words)", not re.search(r"[✓×✕✔✘]", js), re.findall(r".{20}[✓×✕✔✘].{5}", js)[:3])
     check("a. text only through textContent (no innerHTML / insertAdjacentHTML / document.write)", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js + lab))
     imps = re.findall(r"from '\./([a-z_0-9]+)\.js", js)
     check("a. the maths is reused: nqdesk, clock7, acctcore, goals_model, roicore, payready", {"nqdesk", "clock7", "acctcore", "goals_model", "roicore", "payready"} <= set(imps), imps)
@@ -111,7 +112,7 @@ def part_b(br, origin):
           a["bal"].startswith("+$890") and a["rGoal"]["v"] == "$460" and a["rGoal"]["lab"] == "1st payout" and a["rCons"]["v"] == "58%" and a["rCons"]["dn"], a)
     check("b. ATLAS payout path: today +$890 -> $250 at $1,350 -> $1,000 at $2,100; no ETA without the PC's payout card",
           len(a["path"]) == 3 and "+$890" in a["path"][0] and "$250" in a["path"][1] and "$1,350" in a["path"][1] and "$1,000" in a["path"][2] and "$2,100" in a["path"][2] and not a["eta"], a["path"])
-    check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"] == "ON", r)
+    check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"].startswith("ON"), r)
     check("b. phone: no sideways scroll, the lane's own text >= the 11 px caption role (the kit's labels are design's), taps >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0, (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
     p.mouse.move(120, 520)
     tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card') && v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
@@ -121,7 +122,9 @@ def part_b(br, origin):
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
           g["st"] is not None and all(m in ("3d", "blit", "direct", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
-    AK.shot(p, "v6-accounts-390")
+    nb = p.evaluate("""() => [...document.querySelectorAll('.xa-main')].map((m) => m.classList.contains('nqgl-drawn') || getComputedStyle(m.querySelector('.xa-rsvg')).visibility === 'visible')""")
+    check("b. never blank: every vault's room ring is either drawn by gl (nqgl-drawn) or its SVG poster is visible (a view off screen waits)", nb and all(nb), nb)
+    AK.shot(p, "v7-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)
     s = p.evaluate("""() => { const b = document.querySelector('.x-sheet.xa-sheet'); if (!b) return null;
@@ -131,7 +134,7 @@ def part_b(br, origin):
           s and s["open"] and s["role"] == "dialog" and s["title"] == "ATLAS 25K" and {"Max loss", "Best day", "Min days"} <= set(s["dts"]) and s["k7"] == 7 and "First request" in s["text"], s and {k: v for k, v in s.items() if k != "text"})
     check("b. last trades: the 3 real ATLAS fills newest first (+$165, +$325, -$113), the paper one left out",
           s and len(s["trades"]) == 3 and "+$165" in s["trades"][0] and "+$325" in s["trades"][1] and "-$113" in s["trades"][2] and "999" not in "".join(s["trades"]), s and s["trades"])
-    AK.shot(p, "v6-accounts-sheet-390")
+    AK.shot(p, "v7-accounts-sheet-390")
     check("b. the sheet's close is a 44 px tap", p.evaluate(TAPS) == 0)
     p.keyboard.press("Escape")
     p.wait_for_timeout(450)
@@ -145,7 +148,7 @@ def mount_with(p, lite, biz):
     p.evaluate("""([post, biz]) => { const w = document.getElementById('wall'); window.__wall.destroy();
       window.__wall = window.NQX.accounts.mount(w, { base: './', feed: { lite: JSON.parse(post), home: {}, biz: JSON.parse(biz), payday: null, forecast: null } }); }""", [lite, biz])
     p.wait_for_function("document.getElementById('wall').dataset.state === 'live' && document.querySelectorAll('.xa-vault').length > 0", timeout=30000)
-    p.wait_for_timeout(300)
+    p.wait_for_timeout(900)   # every vault in, numbers done decoding (design v7, 300 ms)
 
 
 def part_c(br, origin):
@@ -162,7 +165,7 @@ def part_c(br, origin):
     check("c. ATLAS +$401 the MFFU way, 1st payout $949, best day 128% from the tracker", a and a["bal"].startswith("+$401") and a["rGoal"]["v"] == "$949" and a["rCons"]["v"] == "128%", a)
     check("c. spent from the served roi_ledger.json (e6-walk's $489.40-$509.40), never hard-coded", "$489-$509" in txt, txt[:200])
     p.wait_for_timeout(1200)
-    AK.shot(p, "v6-accounts-real-390")
+    AK.shot(p, "v7-accounts-real-390")
     check("c. no console error", not errs, errs[:3])
     ctx.close()
 
@@ -175,7 +178,7 @@ def part_d(br, origin):
       return { n: a.n, k: a.tiles.length, names: a.tiles.map((x) => x.name), same: JSON.stringify(a.tiles) === JSON.stringify(b.tiles), load: typeof NQX.accounts.load }; }""")
     check("d. frame's helper: NQX.accounts.summary(base) = the wall's own build (lane names, the count), load exported and shared (20 s cache)",
           sm["load"] == "function" and sm["n"] == sm["k"] and sm["same"] and set(sm["names"]) <= {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, sm)
-    AK.shot(p, "v6-accounts-1440")
+    AK.shot(p, "v7-accounts-1440")
     ctx.close()
 
 
@@ -209,6 +212,13 @@ def part_g(br, origin):
       ban: document.querySelector('.xa-banner') ? Math.round(document.querySelector('.xa-banner').getBoundingClientRect().height) : 0 })""")
     check("g. no report time -> no green / '0s ago' chip on any vault, the banner is one line (<= 40 px)",
           o["chips"] and all("fresh" not in c and "LIVE" not in t and "0s" not in t for c, t in o["chips"]) and o["ban"] <= 40, o)
+    d2 = json.loads(AK.read(POST)); d2.pop("ar", None); d2.get("pc", {}).pop("glance", None)   # no armed state anywhere (the PC never said)
+    mount_with(p, json.dumps(d2), AK.read(BIZ))
+    o2 = p.evaluate("""() => ({ cnt: document.querySelector('[data-k="count"]').textContent, cls: document.querySelector('[data-k="count"]').className,
+      today: document.querySelector('[data-k="f-today"]').textContent, sub: [...document.querySelectorAll('.xa-fleet .x-tile')].map((x) => x.textContent).find((x) => /Today/.test(x)) || '',
+      vt: [...document.querySelectorAll('.xa-vault [data-k="today"]')].map((e) => e.textContent) })""")
+    check("g. critic r3 / qa: no armed state in the post (no ar, no glance) -> 'armed —' grey (never '0 of 4'); an old report's day $ is not today's: Today '—' 'no report today', each vault 'today —'",
+          o2["cnt"] == "armed —" and "xa-c-none" in o2["cls"] and o2["today"] == "—" and "no report today" in o2["sub"] and o2["vt"] and all(v == "today —" for v in o2["vt"]), o2)
     check("g. no console error", not errs, errs[:3])
     ctx.close()
 
@@ -221,6 +231,12 @@ def part_h(br, origin):
     p.wait_for_selector(".xa-vault", timeout=30000)
     p.wait_for_timeout(900)
     o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => +s.getAttribute('width') > 0 && Math.round(s.getBoundingClientRect().width) === +s.getAttribute('width')) })")
+    eq = p.evaluate("""() => { const css = (n) => parseFloat(getComputedStyle(document.querySelector('.xacc')).getPropertyValue(n));
+      const f = document.querySelector('.xa-fleet').getBoundingClientRect().height, out = { fleet: [Math.round(f), css('--xa-hf')] };
+      out.vaults = [...document.querySelectorAll('.xa-vault')].map((v) => [Math.round(v.getBoundingClientRect().height * 10) / 10, css(v.classList.contains('xa-mini') ? '--xa-hm' : v.classList.contains('xa-haspath') ? '--xa-hvf' : '--xa-hv')]);
+      return out; }""")
+    check("h. motion r9: every card = its placeholder by construction (content within the min height: fleet, each vault == its --xa-h* var)",
+          abs(eq["fleet"][0] - eq["fleet"][1]) <= 1 and all(abs(h - want) <= 1 for h, want in eq["vaults"]), eq)
     check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
     ctx.close()
 
@@ -233,14 +249,101 @@ def part_i(br, origin):
     d["mf"]["a"] = [r for r in d["mf"]["a"] if r.get("id") != "rapid"]
     ctx, p, errs, off = lab(br, origin)
     o0 = p.evaluate("""() => [...document.querySelectorAll('.xa-vault')].map((v) => ({ hero: v.querySelectorAll('.xa-ring--hero').length, big: v.querySelector('.xa-ring--hero svg') ? v.querySelector('.xa-ring--hero svg').getBoundingClientRect().width : 0,
-      chips: v.querySelectorAll('.xa-chip').length, chipW: [...v.querySelectorAll('.xa-chip svg')].map((s) => Math.round(s.getBoundingClientRect().width)) }))""")
-    check("i. every vault: ONE hero ring (Room, 124 px) + 2 chips with 46 px rings", all(x["hero"] == 1 and round(x["big"]) == 124 and x["chips"] == 2 and x["chipW"] == [46, 46] for x in o0), o0)
+      bars: v.querySelectorAll('.xa-energy').length, cells: [...v.querySelectorAll('.xa-energy .xa-cells')].map((c) => c.querySelectorAll('i:not(.xa-etick)').length),
+      holo: v.querySelectorAll('.xa-hud').length + v.querySelectorAll(':scope > .x-hud, :scope > .x-hud > *').length, sweep: !!v.querySelector(':scope > .xa-sweep, :scope > .x-edge') }))""")
+    check("i. v7: every vault = a holo card (design v7's HUD brackets + edge light, else ours), ONE hero ring (Room, 124 px) + 2 energy bars of 18 cells",
+          all(x["hero"] == 1 and round(x["big"]) == 124 and x["bars"] == 2 and x["cells"] == [18, 18] and x["holo"] >= 1 and x["sweep"] for x in o0), o0)
+    ev = p.evaluate("""() => { const a = document.querySelector('.xa-vault[data-key="atlas"]'), z = document.querySelector('.xa-vault[data-key="zlarior"]');
+      const lit = (v, k) => v.querySelectorAll('[data-k="' + k + '"] .xa-cells i.on').length;
+      return { aGoal: lit(a, 'ring-goal'), aCons: lit(a, 'ring-cons'), consDn: a.querySelector('[data-k="ring-cons"]').classList.contains('xa-t-dn'),
+        tick: !!a.querySelector('[data-k="ring-cons"] .xa-etick'), zGoal: lit(z, 'ring-goal'), coins: a.querySelectorAll('.xa-coin').length, gold: a.querySelectorAll('.xa-coin.on').length,
+        coinTxt: (a.querySelector('[data-k="coins"] b') || {}).textContent, zCoins: !!z.querySelector('[data-k="coins"]'),
+        shield: (a.querySelector('.xa-shield') || {}).textContent, shIco: !!a.querySelector('.xa-shield svg') }; }""")
+    check("i. energy bars charge to the real %: ATLAS 1st payout 66% = 12/18 cells, best day 58% = 10/18 in red with the 50% rule tick; Builder 50K pass 41% = 7/18",
+          ev["aGoal"] == 12 and ev["aCons"] == 10 and ev["consDn"] and ev["tick"] and ev["zGoal"] == 7, ev)
+    check("i. payouts = gold coins: ATLAS 0 of 5 (5 empty slots, none gold, '0/5'); no coins on an eval; armed = a shield chip with its icon",
+          ev["coins"] == 5 and ev["gold"] == 0 and ev["coinTxt"] == "0/5" and not ev["zCoins"] and ev["shield"] == "ARMED" and ev["shIco"], ev)
     mount_with(p, json.dumps(d), AK.read(BIZ))
     o = p.evaluate("""() => { const v = document.querySelector('.xa-vault[data-key="rapid1"]'); return v ? { mini: v.classList.contains('xa-mini'), h: Math.round(v.getBoundingClientRect().height),
       rings: v.querySelectorAll('.xa-ring').length, txt: v.textContent, marks: v.querySelectorAll('.x-age, .xa-arm').length } : null; }""")
     check("i. no numbers -> one short row ('not reported', <= 80 px, no rings), ONE status mark (the age chip)",
           o and o["mini"] and o["h"] <= 80 and o["rings"] == 0 and "not reported" in o["txt"] and o["marks"] <= 2, o)
     check("i. no console error", not errs, errs[:3])
+    ctx.close()
+
+
+def part_j(br, origin):
+    """lead v7: NQX.accounts.snapshot() = the read-only numbers for worlds / features, the same build as the wall; lane names only"""
+    ctx, p, errs, off = lab(br, origin)
+    sn = p.evaluate("async () => JSON.parse(JSON.stringify(await NQX.accounts.snapshot('./', Date.now() / 1000, { demo: true })))")
+    A = {a["key"]: a for a in sn["accounts"]}
+    a = A.get("atlas", {})
+    check("j. snapshot(): 4 accounts by lane name, THE count (3 armed), ATLAS funded +$890, 1st payout $460 to go to $1,350 then $1,000 at $2,100, room $900 (90%), best 58% vs 50%, payouts 0",
+          sn["n"] == 4 and sn["armed"] == 3 and [x["name"] for x in sn["accounts"]] == ["Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"]
+          and a.get("balance") == 890 and a["progress"]["toGo"] == 460 and a["progress"]["target"] == 1350 and a["progress"]["then"] == {"ask": 1000, "at": 2100}
+          and a["start"] == 25000 and A["zlarior"]["start"] == 50000 and A["rapid1"]["plan"] == "Rapid EOD 25K"
+          and a["room"]["usd"] == 900 and a["room"]["pct"] == 90 and a["best"]["pct"] == 58 and a["best"]["ok"] is False and a["payouts"]["n"] == 0 and sn["demo"], a)
+    z = A.get("zlarior", {})
+    check("j. snapshot(): Builder 50K eval $51,240, $1,760 to pass (target $3,000), armed; no ids / digits anywhere",
+          z.get("balance") == 51240 and z["progress"]["toGo"] == 1760 and z["progress"]["target"] == 3000 and z["armed"] == "armed"
+          and not re.search(r"mffu50k|b25k_2|acct|blitz|\d{4,}\b(?!\.)", json.dumps([x["key"] + x["name"] for x in sn["accounts"]]), re.I), z)
+    tl = p.evaluate("() => { const W = NQX.accounts.build(NQX.accounts.demoFeed(Date.now() / 1000), Date.now() / 1000); return W.tiles.map((x) => [x.key, x.dll]); }")
+    D = dict((k, v) for k, v in tl)
+    check("j. features lane: each tile carries dll (acctcore.dllOf): Builder 50K $0 of $1,000, 25K #2 $86 of $600; snapshot has it too",
+          D["zlarior"] and D["zlarior"]["of"] == 1000 and D["fresh25"] and D["fresh25"]["used"] == 86 and D["fresh25"]["of"] == 600 and A["fresh25"]["dll"]["used"] == 86, (D, A["fresh25"].get("dll")))
+    check("j. no console error", not errs, errs[:3])
+    ctx.close()
+
+
+def part_k(br, origin):
+    """lead v7: nq/x-accounts-day.js = THE day $ for Command's hero (tiny, 1 import, one fetch) and the SAME function the wall uses"""
+    src = AK.read(os.path.join(NQ, "x-accounts-day.js"))
+    imps = re.findall(r"^import .* from '([^']+)'", src, re.M)
+    check("k. x-accounts-day.js is tiny and fetches NOTHING (it takes home.json + the post the page holds): <= 1 import, <= 9 KB, no fetch; x-accounts.js imports its dayView + dayOf + merged",
+          len(imps) <= 1 and len(src.encode()) <= 9000 and not re.search(r"\bfetch\(|fetchLatest|XMLHttpRequest", src) and "import { dayOf, dayView, merged, lifeAccounts } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
+    ctx, p, errs, off = lab(br, origin)
+    post = json.loads(AK.read(POST))
+    trim = json.loads(AK.read(POST)); trim.pop("accounts", None)
+    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=3'); const now = Date.now() / 1000;
+      const demo = NQX.accounts.demoFeed(now), W = NQX.accounts.build(demo, now), d = await D.get({ home: demo.home, post: demo.lite, nowS: now });
+      const at = (p) => (p.reporter && p.reporter.t) || p.t, r1 = await D.get({ home: {}, post: real, nowS: at(real) + 60 }), w1 = NQX.accounts.build({ lite: real, home: {}, biz: null }, at(real) + 60);
+      const r2 = await D.get({ home: {}, post: trim, nowS: at(trim) + 60 }), old = await D.get({ home: {}, post: real, nowS: at(real) + 3 * 86400 });
+      return { demo: [d.usd, W.fleet.today, d.text, d.n, d.stale], real: [r1.usd, w1.fleet.today, r1.n], trim: [r2.usd, r2.n], old: [old.usd, old.stale, old.text] }; }""", [post, trim])
+    check("k. the hero's day $ = the wall's Today: DEMO +$390 (4 accounts, NinjaTrader's fresh rows), the real 11-27 post $0 from 4 accounts on its own day, the trimmed post (glance rows) too",
+          o["demo"][0] == 390 and o["demo"][0] == o["demo"][1] and o["demo"][2] == "+$390" and o["demo"][3] == 4 and not o["demo"][4]
+          and o["real"][0] == 0 and o["real"][0] == o["real"][1] and o["real"][2] == 4 and o["trim"] == [0, 4], o)
+    check("k. a report from an earlier trading day -> usd null, stale, '—' (the page-wide rule)", o["old"] == [None, True, "—"], o["old"])
+    check("k. no console error", not errs, errs[:3])
+    ctx.close()
+
+
+def part_l(br, origin):
+    """motion r7: never the same json twice: a live mount + NQX.accounts.summary() fetch each business json at most once, and home.json not at all
+    when the page's head already started it (window.NQ_EARLY.json['../home.json'])"""
+    ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+    p.add_init_script("window.NQ_EARLY = { json: { '../home.json': Promise.resolve({ v: 1, board: {}, accounts: [] }) }, text: {} };")
+    p.goto(f"{origin}/nq/lab-accounts.html")
+    p.wait_for_function("document.getElementById('wall').dataset.state", timeout=30000)
+    p.evaluate("async () => { await NQX.accounts.summary('./'); await NQX.accounts.summary('./'); }")
+    p.wait_for_timeout(400)
+    cnt = {k: sum(1 for u in seen if u.split("?")[0].endswith(k)) for k in ("/home.json", "/business/payday.json", "/business/forecast.json", "/business/accounts.json", "/nq/roi_ledger.json")}
+    check("l. one fetch per json: home.json 0 (NQ_EARLY had it), payday / forecast / accounts / roi_ledger at most 1 each over mount + 2 summaries",
+          cnt["/home.json"] == 0 and all(v <= 1 for k, v in cnt.items() if k != "/home.json"), cnt)
+    ctx.close()
+
+
+def part_m(br, origin):
+    """design review 15:35: without pc_feed.js the cards read 'not reported' while Today said +$390. Now the post counts through the same
+    light dayView either way: numbers on the cards, the hero's funded room, Today, all consistent; a funded account with no room never reads 'no funded account'"""
+    ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+    ctx.route("**/pc_feed.js*", lambda r: r.fulfill(status=404, body=""))
+    p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
+    p.wait_for_selector(".xa-vault", timeout=30000)
+    p.wait_for_timeout(900)
+    o = p.evaluate("""() => ({ pf: !!window.PC_FEED, hero: document.querySelector('.xa-hero0').textContent, today: document.querySelector('[data-k="f-today"]').textContent,
+      mini: document.querySelectorAll('.xa-vault.xa-mini').length, rooms: [...document.querySelectorAll('.xa-vault [data-k="room"]')].map((e) => e.textContent) })""")
+    check("m. no pc_feed.js: the 4 vaults still show their numbers (none 'not reported'), the hero $900 · 1 funded, Today +$390",
+          not o["pf"] and o["mini"] == 0 and len(o["rooms"]) == 4 and "$900" in o["hero"] and "1 funded" in o["hero"].lower() and o["today"] == "+$390", o)
     ctx.close()
 
 
@@ -276,6 +379,10 @@ def main():
                 part_g(br, origin)
                 part_h(br, origin)
                 part_i(br, origin)
+                part_j(br, origin)
+                part_k(br, origin)
+                part_l(br, origin)
+                part_m(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()

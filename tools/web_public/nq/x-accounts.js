@@ -15,6 +15,8 @@ import * as A from './acctcore.js?v=10';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=10';
+import { dayOf, dayView, merged, lifeAccounts } from './x-accounts-day.js?v=3';   // THE data merge + THE day $ (one derivation for the wall and Command's hero)
+export { lifeAccounts };
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -104,7 +106,7 @@ function consOf(kind, G, mf, pay) {
             text: `Best day ${usd(best)} = ${Math.round(fr * 100)}% of ${usd(base)} (max ${Math.round(C.rule * 100)}%)` + (ok ? '' : ` · ${usd(more)} more on other days`) }; })();
   const days = need === null ? { n, need: null, text: n === null ? 'Traded days: not sent' : `${n} traded day${n === 1 ? '' : 's'} (no minimum)`, ok: true }
     : { n, need, ok: n !== null && n >= need, text: n === null ? `Traded days: not sent (${need} needed)`
-      : `${n} traded day${n === 1 ? '' : 's'}${/funded/.test(kind) ? ' this cycle' : ''} · ${need} needed${n >= need ? ' ✓' : ` · ${need - n} to go`}` };
+      : `${n} traded day${n === 1 ? '' : 's'}${/funded/.test(kind) ? ' this cycle' : ''} · ${need} needed${n >= need ? ' · met' : ` · ${need - n} to go`}` };   // design: no text symbols
   return { cons, days };
 }
 
@@ -127,31 +129,6 @@ function armedOf(ids, lite) {
   const k = ids.includes('lit') || ids.includes('mffu50k_eval') ? 'lit' : ids.includes('atlas') || ids.includes('acct_b') ? 'atlas' : ids.find((i) => Array.isArray(ar[i]));
   const a = k && Array.isArray(ar[k]) ? ar[k] : null;
   return a ? (a[1] ? 'armed' : a[0] ? 'on' : 'off') : null;
-}
-
-/** a trimmed PC post has no "accounts" list: the lifecycle block (life.acc: x:b25k_2, rapid, ... with bal + stage) still carries every
- *  lane's balance (tools/board.py lite_live, wave-newaccts 2026-12-02). Only the ids the post's mf block lists (no ghosts), never lit /
- *  atlas (their board cards carry them) or BLITZ. -> account rows in the PC's own "accounts" shape (no room: life does not send it) */
-export function lifeAccounts(lite) {
-  const L = isObj(lite) ? lite : {}, life = isObj(L.life) && isObj(L.life.acc) ? L.life.acc : null;
-  if (!life || arr(L.accounts).length) return [];
-  const mfIds = new Set(arr(isObj(L.mf) ? L.mf.a : null).filter(isObj).map((r) => String(r.id)));
-  // the room: life has none; the PC's glance rows of the extra accounts do (engine/brain_glance.extra: room + mll per b25k_2 / rapid /
-  // rapid2 / rapid3, NinjaTrader's anchor balance, fixed 12-02). Its own time = the glance's t; no glance room = "not reported"
-  const G = isObj(L.pc) && isObj(L.pc.glance) ? L.pc.glance : null, gT = G ? num(G.t) : null;
-  const out = [];
-  for (const [lk, v] of Object.entries(life)) {
-    const pid = String(lk).split(':').pop(), bal = isObj(v) ? num(v.bal) : null;
-    if (bal === null || ['lit', 'atlas', 'acct_c', 'acct_b'].includes(pid) || /^fleet/.test(pid) || HIDE.test(`${pid} ${v.label || ''}`) || (mfIds.size && !mfIds.has(pid))) continue;
-    const stg = String(v.stage || '').toLowerCase(), big = /50\s*k/i.test(String(v.label || ''));
-    const funded = stg === 'funded' || stg === 'payout_ready', start = big ? 50000 : 25000;
-    const gb = G ? arr(G.bots).find((b) => isObj(b) && String(b.id) === pid) || null : null, room = gb ? num(gb.room) : null;
-    out.push({ id: pid, name: String(v.label || pid), plan: String(v.label || ''), kind: funded ? 'funded' : 'eval', source: 'pc', live: true, from_life: true,
-      conn: { t: room !== null && gT ? Math.min(gT, num(L.t) || gT) : num(L.t) },
-      eval: { balance: bal, room, mll: (gb && num(gb.mll)) || (big ? 2000 : 1000), start_balance: start, status: funded ? 'funded' : stg === 'passed' ? 'passed' : 'open',
-        to_target: funded ? null : Math.max(0, Math.round((start * 1.06 - bal) * 100) / 100) } });
-  }
-  return out;
 }
 
 function tileOf(c, row, pay, lite, used, pcAgeS) {
@@ -196,6 +173,8 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     armed: { state: st, text: { armed: 'ARMED', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
     source, clock: c.clock ? { left: c.clock.left, lvl: c.clock.lvl, text: c.clock.leftText, hard: c.clock.hardText } : null,
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
+    payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },
+    dll: c.x.dll || null,   // features lane (Risk Shield): acctcore.dllOf {used, of, frac, text, lvl} | null (the daily-loss room, soft pause)   // the PC's funded tracker: payouts taken, $ paid to you
   };
 }
 
@@ -223,7 +202,7 @@ export function dateMath(t) {
   const co = p.coach || {};
   out.push(co.payouts_n > 0 ? `${co.payouts_n} payout${co.payouts_n === 1 ? '' : 's'} taken: the next one as soon as the cycle rules are met (every 2 days at most).`
     : co.eligible_from ? `First request allowed from ${payNice(co.eligible_from)} (48 h after the first funded trade).` : 'First request: 48 h after the first funded trade (none yet).');
-  for (const k of arr(p.checks)) out.push(`${k.ok ? '✓' : '×'} ${k.label}: ${k.text}`);
+  for (const k of arr(p.checks)) out.push({ ok: !!k.ok, text: `${k.label}: ${k.text}` });   // a check row: the sheet draws its check / close icon
   if (p.need && p.need.planText) out.push(p.need.planText);
   if (p.proj && p.proj.text) out.push('Projected: ' + p.proj.text);
   const it = idleText(p.trade_by, p.idle_days, payNice); if (it) out.push('Inactivity: ' + it.text);
@@ -235,9 +214,10 @@ export function build(src, t) {
   const S = isObj(src) ? src : {}, F = S.feedApi || (typeof window !== 'undefined' ? window.PC_FEED : null);
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
-  const h0 = lite && F && F.homeOver ? F.homeOver(home, lite, t, coach) : home;
-  const life = lifeAccounts(lite), have = new Set(arr(h0.accounts).filter((a) => isObj(a) && a.live).map((a) => String(a.id)));
-  const h = life.length ? { ...h0, accounts: arr(h0.accounts).filter((a) => !(isObj(a) && life.some((x) => x.id === a.id) && !a.live)).concat(life.filter((x) => !have.has(x.id))) } : h0;
+  // THE merge (x-accounts-day.merged: homeOver + the life rows), shared with Command's hero; F kept for older pages without it
+  // S.h = precomputed in its own task (mount). Without pc_feed.js (PC_FEED.homeOver) the post still counts through the same light dayView
+  // the day $ uses (design review 15:35: cards 'not reported' next to a Today of +$390 was that split)
+  const h = isObj(S.h) ? S.h : F && F.homeOver ? merged(home, lite, t, coach) : lite ? dayView(home, lite) : home;
   // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
   const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
   const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
@@ -246,7 +226,7 @@ export function build(src, t) {
   const M = A.build(accts, k7, ctx);
   let pay = [];
   try { pay = coach ? payModel(lite, h, biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
-  const used = {}, tiles = [];
+  const used = {}, tiles = [], DAY = dayOf(dayView(home, lite), t);   // the SAME light view Command's hero uses (one derivation)
   for (const c of M.cards) {
     if (HIDE.test(`${c.key} ${c.name}`)) continue;
     c.x = A.extras(c, ctx);
@@ -254,6 +234,8 @@ export function build(src, t) {
     const p = c.stage === 'Funded' ? pay.find((q) => c.x.ids.includes(String(q.id))) || null : null;
     const T0 = tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used, M.pc.ageS);
     T0.trades = tradesOf(c.key, h, lite);
+    { const id = c.x.ids.find((i) => Object.prototype.hasOwnProperty.call(DAY.byId, i)), v = id ? DAY.byId[id] : null;   // the vault's today = dayOf's, never a second rule
+      T0.today = { usd: v, text: v === null ? '-' : usd(v, true), lvl: v === null ? 'none' : v > 0 ? 'ok' : v < 0 ? 'bad' : 'none', stale: DAY.stale }; }
     tiles.push(T0);
   }
   // the fleet strip
@@ -262,16 +244,19 @@ export function build(src, t) {
   const E = ROI.earned(lite), L = isObj(S.ledger) && isObj(S.ledger.total_usd) ? S.ledger.total_usd : null;
   const lo = L ? num(L.lo) : null, hi = L ? num(L.hi) ?? lo : null, earnedUsd = E.has ? E.usd : 0;
   const T = A.totals(M.cards.filter((c) => !HIDE.test(c.key)));
+  // the fleet's Today = dayOf (x-accounts-day.js): the same function Command's hero calls; only a report of today's trading day counts
+  const todayOk = !DAY.stale; T.today = DAY.usd; T.todayText = DAY.usd === null ? '-' : DAY.text; T.todayLvl = DAY.lvl;
   const fleet = {
-    room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length,
+    room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length, fundedAny: tiles.filter((x) => x.funded).length,
     evalMade: evalT.length ? made : null, evalNeed: evalT.length ? need : null, evalFrac: need ? Math.max(0, Math.min(1, made / need)) : null, evalN: evalT.length,
     paid: E.has ? E.usd : null, paidN: E.n, paidText: E.has ? (E.n ? `${E.n} payout${E.n === 1 ? '' : 's'}` : 'none taken yet') : 'not reported',
     spentLo: lo, spentHi: hi, spentText: lo === null ? 'not recorded' : hi !== lo ? `${usd(lo)}-${usd(hi)}` : usd(lo),
     net: lo === null ? null : { lo: earnedUsd - hi, hi: earnedUsd - lo }, earnedUsd,
-    today: T.today, todayText: T.todayText, todayLvl: T.todayLvl,
+    today: T.today, todayText: T.todayText, todayLvl: T.todayLvl, todayStale: !todayOk,
     // THE account count + armed status for the whole page (lead 12-03): real accounts (tiles), not lanes or bots
     n: tiles.length, nLive: tiles.filter((x) => x.has).length, armed: tiles.filter((x) => x.armed.state === 'armed').length,
     on: tiles.filter((x) => x.armed.state === 'on').length, off: tiles.filter((x) => x.armed.state === 'off').length,
+    unknown: tiles.filter((x) => x.armed.state === 'unknown').length,
     reportT: M.pc.ageS === null ? null : t - M.pc.ageS,
   };
   // acctcore's 7-day banner names accounts by their PC name: the same alert here with lane names only (public site)
@@ -331,8 +316,8 @@ let UID = 0;
 const FALLBACK = {
   age(ts, o) { const s = el('span', 'x-age xa-age'); const set = () => { const a = ts == null ? null : Date.now() / 1000 - ts; s.textContent = o && o.demo ? 'DEMO' : a === null ? 'no data' : A.ago(a); }; set(); return { el: s, update: set }; },
   sheet() {
-    const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', '✕'), body = el('div', 'x-sheet__body');
-    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', ''), body = el('div', 'x-sheet__body');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.appendChild(icon('x'));
     const hd = el('div', 'x-sheet__head'); hd.append(h, x); sh.append(hd, body); back.hidden = sh.hidden = true;
     let open = false; const key = (e) => { if (e.key === 'Escape') close(); };
     function close() { open = false; back.hidden = sh.hidden = true; document.removeEventListener('keydown', key); }
@@ -418,7 +403,7 @@ function ring(o) {
   w.appendChild(s);
   if (o.mini) { w.classList.add('xa-ring--s'); return w; }
   const mid = el('div', 'xa-rmid'); mid.style.height = `${SZ}px`;
-  const vb = el('b', 'x-num', o.value); if (o.vk) vb.dataset.k = o.vk;
+  const vb = el('b', 'x-num', o.value); if (o.vk) vb.dataset.k = o.vk; dec(vb, o.value);
   mid.append(vb, el('small', null, o.sub || ''));
   w.appendChild(mid);
   if (o.label) w.appendChild(el('span', 'xa-rlab', o.label));
@@ -433,6 +418,49 @@ function chip(o) {
   c.appendChild(t);
   return c;
 }
+/** v7 energy bar: N cells that charge one after another up to the real fraction (a gold tick = a rule line). Same text classes as the chip. */
+const CELLS = 18;
+/** design v7: a number decodes in (scramble -> the exact text, 300 ms; instant under reduced motion); the text is set first, so it is never blank */
+function dec(node, text) { const K = KIT(); if (K && typeof K.decode === 'function' && text && text !== '—') { try { K.decode(node, String(text)); } catch (_) { node.textContent = text; } } }
+function energy(o) {
+  const w = el('div', 'xa-energy xa-t-' + (o.tone || 'up') + (o.dn ? ' xa-t-dn' : '')); if (o.k) w.dataset.k = o.k;
+  w.setAttribute('role', 'meter'); w.setAttribute('aria-valuemin', '0'); w.setAttribute('aria-valuemax', '100');
+  const f = clamp01(o.frac); w.setAttribute('aria-valuenow', String(Math.round(f * 100))); w.setAttribute('aria-label', `${o.label}: ${o.value}${o.sub ? ' ' + o.sub : ''}`);
+  const top = el('div', 'xa-etop'), cv = el('b', 'xa-cv x-num xa-' + (o.dn ? 'dn' : 'n'), o.value); top.append(el('span', 'xa-rlab', o.label), cv); dec(cv, o.value);
+  const bar = el('div', 'xa-cells'); bar.setAttribute('aria-hidden', 'true');
+  const lit = o.frac === null || o.frac === undefined ? 0 : Math.max(f > 0 ? 1 : 0, Math.round(f * CELLS));
+  for (let i = 0; i < CELLS; i++) { const c = el('i', i < lit ? 'on' : ''); c.style.setProperty('--d', `${i * 28}ms`); bar.appendChild(c); }
+  if (o.tick !== undefined && o.tick !== null) { const t = el('i', 'xa-etick'); t.style.left = `${Math.round(clamp01(o.tick) * 100)}%`; bar.appendChild(t); }
+  w.append(top, bar);
+  if (o.sub) w.appendChild(el('small', 'xa-esub', o.sub));
+  return w;
+}
+/** v7 armed = a live shield chip (the PC's `ar` block); nothing when the PC did not send it */
+function shield(state) {
+  const v = { armed: ['go', 'ARMED'], on: ['wait', 'ON · NOT ARMED'], off: ['halt', 'OFF'] }[state]; if (!v) return null;
+  const c = el('span', 'xa-shield xa-a-' + v[0]); c.dataset.k = 'armed'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', `Bot ${v[1].toLowerCase()}`);
+  c.append(icon('shield'), el('span', null, v[1])); return c;
+}
+/** v7 payouts = gold coins: MFFU pays a Builder 5 sim payouts (then live): taken = gold, the rest = empty slots; Rapid has no cap (count only) */
+function coins(T) {
+  if (!T.funded) return null;
+  const n = T.payouts && T.payouts.n !== null && T.payouts.n !== undefined ? T.payouts.n : null, cap = /^builder/.test(T.plan) ? 5 : null;
+  const w = el('div', 'xa-coins'); w.dataset.k = 'coins'; w.setAttribute('role', 'img');
+  w.setAttribute('aria-label', n === null ? 'Payouts: not reported' : `Payouts: ${n}${cap ? ` of ${cap}` : ''}${T.payouts.paid ? `, ${usd(T.payouts.paid)} paid to you` : ''}`);
+  const row = el('span', 'xa-crow'); row.setAttribute('aria-hidden', 'true');
+  const slots = cap || Math.max(1, Math.min(8, (n || 0) + 1));
+  for (let i = 0; i < slots; i++) row.appendChild(el('i', 'xa-coin' + (n !== null && i < n ? ' on' : '')));
+  const txt = el('span', 'xa-ctxt'); txt.append(el('span', 'xa-rlab', 'Payouts'), el('b', 'x-num', n === null ? '—' : `${n}${cap ? `/${cap}` : ''}`),
+    el('small', null, T.payouts && T.payouts.paid ? `${usd(T.payouts.paid)} paid` : n === 0 ? 'none yet' : ''));
+  w.append(row, txt); return w;
+}
+/** v7 holo frame: HUD corner brackets, an edge light sweep, a scan line (decoration only, aria-hidden; still under reduced motion) */
+function holo(card) {
+  if (KIT() && typeof KIT().holo === 'function') return;   // design v7: card() is already a holo panel
+  card.classList.add('xa-holo');
+  for (const k of ['tl', 'tr', 'bl', 'br']) { const b = el('span', 'xa-hud xa-hud-' + k); b.setAttribute('aria-hidden', 'true'); card.appendChild(b); }
+  const sw = el('span', 'xa-sweep'), sc = el('span', 'xa-scan'); sw.setAttribute('aria-hidden', 'true'); sc.setAttribute('aria-hidden', 'true'); card.append(sw, sc);
+}
 /** the card's rings as ONE view of the shared engine (lane gl, NQX.gl.view: one WebGL context for the page). Still view: it renders
  *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
  *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
@@ -442,7 +470,17 @@ function glRings(row, specs) {
   if (!G) return null;
   try {
     return G.view(row, (c) => {
-      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
+      // v7 (gl faaf2557): the hero = the v6 ringGauge (solid arc + track) with an energyRing over it (flowing light on the filled part = the
+      // real room %); exact palette (toneMap off). Older engines: the ringGauge alone, still.
+      const C = c.C || {}, flow = typeof c.h.energyRing === 'function';
+      const mk = (sp) => {
+        const col = C[GLC[sp.tone]] || GLC[sp.tone] || 'mint';
+        const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: col, track: sp.big ? 'violet' : 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) });   // ticks = the rule line (gl 9c65b1c6)
+        if (!(sp.big && flow)) return g;
+        const e = c.h.energyRing({ radius: 1, tube: 0.05, value: 0, color: col, dashes: 30, speed: 0.4 }); e.position.z = 0.02;
+        const grp = new c.THREE.Group(); grp.add(g, e); grp.set = (v) => Math.max(g.set(v), e.set(v)); return grp;
+      };
+      const gs = specs.map((sp) => { const g = mk(sp); c.scene.add(g); return g; });
       const place = (w, h) => {
         if (!w || !h) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
@@ -458,7 +496,7 @@ function glRings(row, specs) {
       if (c.invalidate) c.invalidate(ms + 120);
       row.classList.add('xa-gl');
       return { update() {}, resize(w, h) { place(w, h); if (c.invalidate) c.invalidate(60); }, dispose() { row.classList.remove('xa-gl'); } };
-    }, { still: true, poster() { return () => {}; } });
+    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
   } catch (_) { return null; }   // the posters stay
 }
 
@@ -466,15 +504,17 @@ function glRings(row, specs) {
 function fleetHead(W, demo) {
   const D = DS(), f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
   const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
-  cnt.textContent = `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;   // critic r2: a chip, not '4 · 4 armed'
-  cnt.classList.add(f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
-  cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
+  // critic r2: a chip. critic r3 / qa: the PC sent no armed state (no `ar`) = "armed —" grey, never "0 of 4" (that reads as "the bots are off")
+  const known = f.n - f.unknown;
+  cnt.textContent = !known ? 'armed —' : `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}${f.unknown ? ` · ${f.unknown} —` : ''}`;
+  cnt.classList.add(!known ? 'xa-c-none' : f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
+  cnt.setAttribute('aria-label', !known ? `${f.n} accounts, armed state not reported` : `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}${f.unknown ? `, ${f.unknown} not reported` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign
-  const hc = D.card({ raise: true, tilt: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
+  const hc = D.card({ raise: true, tilt: true, z: 3, live: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
   const hb = D.big({ usd: f.room, sign: false, size: 'hero', live: false });
   hb.el.dataset.k = 'f-room'; hb.el.setAttribute('aria-label', f.room === null ? '—' : usd(f.room));
-  hc.body.append(hb.el, el('p', 'xa-hsub', f.roomN ? `${f.roomN} funded · above the floor` : 'no funded account'));
+  hc.body.append(hb.el, el('p', 'xa-hsub', f.roomN ? `${f.roomN} funded · above the floor` : f.fundedAny ? `${f.fundedAny} funded · room not reported` : 'no funded account'));
   hc.el.appendChild(el('span', 'x-hero__floor'));
   box.appendChild(hc.el);
   const net = f.net, g = el('div', 'x-grid xa-tiles');
@@ -482,7 +522,7 @@ function fleetHead(W, demo) {
   g.append(T({ k: 'Evals', icon: 'target', v: f.evalMade === null ? '—' : usd(f.evalMade, true), s: f.evalN ? `${Math.round((f.evalFrac || 0) * 100)}% of ${usd(f.evalNeed)}` : '—', tone: f.evalMade > 0 ? 'up' : f.evalMade < 0 ? 'dn' : '' }, 'f-evals'),
     T({ k: 'Banked', icon: 'wallet', v: f.paid === null ? '$0' : usd(f.paid), s: f.paidN ? `${f.paidN} payout${f.paidN === 1 ? '' : 's'}` : 'none yet', tone: f.paid > 0 ? 'up' : '' }, 'f-banked'),
     T({ k: 'Net', icon: 'dollar', v: net ? usd(net.lo, true) : '—', s: net ? `spent ${f.spentText}` : 'no cost data', tone: net && net.hi < 0 ? 'dn' : net ? 'up' : '' }, 'f-net'),
-    T({ k: 'Today', icon: 'bolt', v: f.todayText === '-' ? '—' : f.todayText, s: 'all accounts', tone: f.todayLvl === 'ok' ? 'up' : f.todayLvl === 'bad' ? 'dn' : '' }, 'f-today'));
+    T({ k: 'Today', icon: 'bolt', v: f.todayText === '-' ? '—' : f.todayText, s: f.todayStale ? 'no report today' : 'all accounts', tone: f.todayLvl === 'ok' ? 'up' : f.todayLvl === 'bad' ? 'dn' : '' }, 'f-today'));
   box.appendChild(g);
   return box;
 }
@@ -516,7 +556,8 @@ function pathEl(T) {
 // ---- one vault
 function vault(T, onOpen, demo, nowS) {
   const D = DS(), av = ARMED[T.armed.state] || ARMED.unknown;
-  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true,
+  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true, z: T.funded ? 3 : 2,
+    micro: T.source.kind === 'none' ? undefined : `SRC ${T.source.kind === 'nt' ? 'NINJATRADER' : T.source.kind === 'bot' ? 'BOT LEDGER' : 'PC REPORT'}`,
     cls: `xa-vault xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata') });
   const art = C.el, inner = C.body;
   art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
@@ -528,11 +569,13 @@ function vault(T, onOpen, demo, nowS) {
   const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
   const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
   hd.appendChild(stg);
-  if (T.armed.state !== 'unknown') { const arm = el('span', 'xa-arm xa-a-' + av[0], av[1]); arm.dataset.k = 'armed'; hd.appendChild(arm); }
-  hd.appendChild(src);
+  const sh = shield(T.armed.state); if (sh) hd.appendChild(sh);
+  const mic = art.querySelector('.x-micro');   // design v7's micro label carries the source: no second caption
+  if (mic) { mic.dataset.k = 'src'; mic.title = T.source.text; } else hd.appendChild(src);
+  holo(art);
   inner.appendChild(hd);
   if (!T.has) {   // critic r1: an account with no numbers yet = one short row, never a card of dashes
-    art.classList.add('xa-mini'); src.textContent = 'not reported';
+    art.classList.add('xa-mini'); src.textContent = 'not reported'; if (!src.isConnected) hd.appendChild(src);
     const open = () => onOpen(T); art.addEventListener('click', open);
     art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     return art;
@@ -549,11 +592,11 @@ function vault(T, onOpen, demo, nowS) {
     sub: T.room.frac === null ? 'room · not reported' : `room · ${Math.round(T.room.frac * 100)}% left`, tone: roomTone });
   hr.classList.add('xa-ring--hero', 'xa-r-' + T.room.lvl);
   const side = el('div', 'xa-side2');
-  side.appendChild(chip({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big,
-    sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : 'to go', tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
-  if (!T.cons.none) side.appendChild(chip({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
+  side.appendChild(energy({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big,
+    sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : `to go · ${T.ring.pct === null ? '—' : T.ring.pct + '%'} charged`, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
+  if (!T.cons.none) side.appendChild(energy({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
     value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, dn: T.cons.ok === false, tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
-  else side.appendChild(chip({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
+  else side.appendChild(energy({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
     value: T.days.n === null ? '—' : `${T.days.n} day${T.days.n === 1 ? '' : 's'}`, sub: T.days.n === null ? '' : T.days.need && !T.days.ok ? `of ${T.days.need} needed` : 'min days met',
     tone: T.days.ok ? 'up' : 'warn' }));
   main.append(hr, side);
@@ -565,7 +608,9 @@ function vault(T, onOpen, demo, nowS) {
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
   if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
   if (ft.childNodes.length) inner.appendChild(ft);
-  const pe = pathEl(T); if (pe) inner.appendChild(pe);
+  const cn = coins(T); if (cn) inner.appendChild(cn);
+  try { const K = KIT(); if (K && typeof K.parallax === 'function') K.parallax(art, 0.03); } catch (_) { /* no parallax */ }
+  const pe = pathEl(T); if (pe) { inner.appendChild(pe); art.classList.add('xa-haspath'); }
   const open = () => onOpen(T);
   art.addEventListener('click', open);
   art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -621,7 +666,7 @@ function sheetBody(T, demo) {
   // the payout / pass math (checks), then every rule folded
   out.push(el('h3', 'xa-h3', T.funded ? 'Payout math' : 'Pass math'));
   const ul = el('ul', 'xa-math');
-  for (const l of dateMath(T)) { const m = /^([✓×])\s*/.exec(l), li = el('li', m ? (m[1] === '✓' ? 'ok' : 'no') : ''); if (m) li.appendChild(icon(m[1] === '✓' ? 'check' : 'x')); li.appendChild(document.createTextNode(m ? l.slice(m[0].length) : l)); ul.appendChild(li); }
+  for (const l of dateMath(T)) { const chk = isObj(l), li = el('li', chk ? (l.ok ? 'ok' : 'no') : ''); if (chk) { li.appendChild(icon(l.ok ? 'check' : 'x')); li.setAttribute('aria-label', `${l.ok ? 'done' : 'not yet'}: ${l.text}`); } li.appendChild(document.createTextNode(chk ? l.text : l)); ul.appendChild(li); }
   out.push(ul);
   const det = el('details', 'xa-all'); det.appendChild(el('summary', null, 'All MFFU rules'));
   const R = RULES[T.kind], dl2 = el('dl', 'xa-rules'); for (const [a, b] of R ? R.rows : []) dl2.append(el('dt', null, a), el('dd', null, b));
@@ -634,7 +679,7 @@ function sheetBody(T, demo) {
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  // motion r1: the skeleton holds the FINAL heights (390: fleet ~423 px, a vault ~273 px, a funded one ~353), so mounting moves nothing
+  // motion r1: the skeleton holds the FINAL heights (390: fleet ~437 px, a vault ~276 px, a funded one ~388 (v7)), so mounting moves nothing
   s.appendChild(el('div', 'xa-sk0 xa-skf')); const g = el('div', 'xa-grid'); for (let i = 0; i < 4; i++) g.appendChild(el('div', 'xa-sk0 xa-skt' + (i === 1 ? ' xa-skt2' : ''))); s.appendChild(g);
   host.appendChild(s);
 }
@@ -661,13 +706,24 @@ function render(host, W, demo, openTile, nowS) {
     idle(() => glNext(0));
   };
   host.dataset.ready = '';
-  step(0);
+  later(() => step(0));   // the fleet paints first, the vaults after
 }
 
 // ------------------------------------------------------------------------------------------------ loading
-async function getJSON(url, ms) {
+async function getJSON0(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms || 8000) : 0;
   try { const r = await fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(tm); }
+}
+/** motion r7: never the same json twice. One promise per URL for 20 s, and the page's own early loads first: ctx.feed.json[<key>] (frame)
+ *  or window.NQ_EARLY.json[<key>] (index.html / v5.html head), keyed like '../home.json' from nq/ */
+const JMEMO = new Map();
+let EARLY = null;
+function getJSON(url, key) {
+  const now = Date.now(), hit = JMEMO.get(url);
+  if (hit && now - hit.t < 20000) return hit.p;
+  const pre = key && ((EARLY && EARLY[key]) || (typeof window !== 'undefined' && window.NQ_EARLY && window.NQ_EARLY.json && window.NQ_EARLY.json[key]));
+  const p = pre && typeof pre.then === 'function' && !hit ? pre.then((v) => (v === null || v === undefined ? getJSON0(url) : v), () => getJSON0(url)) : getJSON0(url);
+  JMEMO.set(url, { t: now, p }); return p;
 }
 function loadScript(src, test) {
   if (test()) return Promise.resolve(true);
@@ -678,8 +734,10 @@ async function load0(base, feed) {
   await Promise.all([loadScript(u('../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
     try { return await Promise.race([P.fetchLatest({ feedUrl: u('../status_feed.json') }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; } })();
-  const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json')), F.biz || getJSON(u('../business/accounts.json')),
-    F.payday || getJSON(u('../business/payday.json')), F.forecast || getJSON(u('../business/forecast.json')), F.ledger || getJSON(u('./roi_ledger.json')), lite]);
+  if (isObj(F.json)) EARLY = F.json;   // frame's ctx.feed.json: { '../home.json': Promise, ... }
+  const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json'), '../home.json'), F.biz || getJSON(u('../business/accounts.json'), '../business/accounts.json'),
+    F.payday || getJSON(u('../business/payday.json'), '../business/payday.json'), F.forecast || getJSON(u('../business/forecast.json'), '../business/forecast.json'),
+    F.ledger || getJSON(u('./roi_ledger.json'), './roi_ledger.json'), lite]);
   return { home, biz, payday, forecast, ledger, lite: L };
 }
 
@@ -702,12 +760,17 @@ export function mount(host, ctx) {
     // never blank: nothing at all from the site -> the labelled example; a throw -> an honest line
     if (W && !demo && !W.tiles.length) { demo = true; W = build(demoFeed(t), t); }
     if (!W) { host.textContent = ''; host.appendChild(el('p', 'xa-empty', '— accounts not readable right now · retrying')); return; }
-    lastW = W; render(host, W, demo, openTile, t);
+    lastW = W; later(() => render(host, W, demo, openTile, t));   // motion r7: build and paint in separate tasks
     host.dataset.state = demo ? 'demo' : 'live';
   };
   const refresh = async () => {
     if (C.demo) { draw(); return; }
     const d = await load(base, C.feed); if (!alive) return;
+    // motion r10: no task > 120 ms at 4x. The merge (PC_FEED.homeOver, ~200 ms cold) runs alone in its own task, build + paint after
+    const task = () => new Promise((r) => setTimeout(r, 0));
+    await task(); if (!alive) return;
+    try { const F = window.PC_FEED; if (F && F.homeOver) d.h = merged(d.home, d.lite, Date.now() / 1000); } catch (_) { d.h = null; }
+    await task(); if (!alive) return;
     data = d; draw();
   };
   skeleton(host);
@@ -733,10 +796,37 @@ export function load(base, feed) {
  *       tiles: [{ key, name, stage, today: $ | null, room: $ | null, roomPct 0-100 | null, roomLvl, goal: '$1,760' | 'Ready' | '—', goalPct | null, goalLabel }] } */
 export async function summary(base, nowS) {
   const t = num(nowS) || Date.now() / 1000, W = build(await load(base), t), f = W.fleet;
-  return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
+  return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
     n: f.n, armed: f.armed, on: f.on,
     tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
       roomLvl: x.room.lvl, goal: x.ring.big === '-' ? '—' : x.ring.big, goalPct: x.ring.pct, goalLabel: x.ring.firstMin ? '1st payout' : x.funded ? 'payout' : 'pass' })) };
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary }; }
+/** snapshot(base?, nowS?, opts?): THE read-only account numbers for other lanes (worlds = planets, features = payout countdown / risk shield),
+ *  so one number lives in one place. The same build() as the wall. Frozen plain objects; never ids, digits or names (lane names only).
+ *  opts.demo = the labelled example. -> Promise<{ t, demo, reportT, ageS, n, armed, accounts: [{
+ *    key, name, stage ('eval'|'funded'|'ready'|'passed'), funded, has, start: $ (the plan's start: 50000 | 25000), plan ('Builder 50K' | 'Builder 25K' | 'Rapid EOD 25K' ...),
+ *    balance: $ (eval: the account balance; funded: MFFU's profit from $0) | null, today: $ | null,
+ *    progress: { kind: 'pass'|'payout', pct 0-100 | null, toGo: $ | null, label ('to pass'|'1st payout'|'to payout'), target: $ (profit to reach) | null, then: { ask, at } | null },
+ *    room: { usd | null, pct 0-100 | null, of: $ (the max loss) | null, lvl 'ok'|'warn'|'bad'|'none' },
+ *    payouts: { n | null, paid: $ | null }, armed: 'armed'|'on'|'off'|'unknown',
+ *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null }, dll: { used $, of $, pct, lvl } | null (daily loss used),
+ *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
+export async function snapshot(base, nowS, opts) {
+  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await load(base), t), f = W.fleet;
+  const fr = (x) => (x === null || x === undefined ? null : Math.round(Math.max(0, Math.min(1, x)) * 100));
+  const accounts = W.tiles.map((x) => {
+    const F = x.ring.firstMin ? firstOf(x.G) : null, toGo = x.funded ? (x.ring.firstMin ? Math.max(0, Math.round(F.at - (x.G.profit || 0))) : x.G.left) : x.G.left;
+    return Object.freeze({ key: x.key, name: x.name, stage: x.stage, funded: x.funded, has: x.has, start: x.G.start, plan: x.G.label, balance: x.balanceN, today: x.today.usd,
+      progress: Object.freeze({ kind: x.funded ? 'payout' : 'pass', pct: fr(x.ring.frac), toGo: x.has ? toGo : null, label: x.ring.firstMin ? '1st payout' : x.funded ? 'to payout' : 'to pass',
+        target: x.funded ? (F ? F.at : x.G.goalAt) : x.G.goalAt, then: F ? Object.freeze({ ask: F.thenAsk, at: F.thenAt }) : null }),
+      room: Object.freeze({ usd: x.room.usd, pct: fr(x.room.frac), of: num(String(x.room.of || '').replace(/[$,]/g, '')), lvl: x.room.lvl }),
+      payouts: Object.freeze({ n: x.payouts ? x.payouts.n : null, paid: x.payouts ? x.payouts.paid : null }), armed: x.armed.state,
+      best: Object.freeze({ pct: x.cons.none || x.cons.frac === null || x.cons.frac === undefined ? null : Math.round(x.cons.frac * 100), rule: x.cons.none ? null : x.cons.rule, ok: x.cons.none ? null : x.cons.ok ?? null }),
+      dll: x.dll ? Object.freeze({ used: x.dll.used, of: x.dll.of, pct: Math.round(x.dll.frac * 100), lvl: x.dll.lvl }) : null,
+      days: Object.freeze({ n: x.days.n, need: x.days.need }), source: x.source.kind, ageS: x.source.ageS, ts: x.source.ageS === null ? null : Math.round(t - x.source.ageS) });
+  });
+  return Object.freeze({ t: Math.round(t), demo, today: f.today, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, Math.round(t - f.reportT)), n: f.n, armed: f.armed, accounts: Object.freeze(accounts) });
+}
+
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary, snapshot }; }

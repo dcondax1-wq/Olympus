@@ -2,7 +2,7 @@
    x-hero, x-tile, x-sechead, x-age, x-sheet): --x-* tokens only, the 5 type roles (--x-t-caption 11 / body 14 / title 18 / stat 24 / hero).
    The rings: SVG posters under the shared 3D engine's canvas (lane gl). Motion: design's tokens, transform / opacity, off when reduced. */
 .xacc { display: block; max-width: 1400px; margin: 0 auto; color: var(--x-text); }
-.xacc .x-num, .xa-sheet .x-num { font-family: var(--x-display); font-variant-numeric: tabular-nums; }
+.xacc .x-num, .xa-sheet .x-num { font-family: var(--x-data, var(--x-display)); font-variant-numeric: tabular-nums; }
 .xa-up, .xa-ok { color: var(--x-up); } .xa-dn, .xa-bad { color: var(--x-dn); } .xa-warn { color: var(--x-gold); } .xa-n, .xa-none { color: var(--x-text); }
 .xa-ic { width: 16px; height: 16px; flex: 0 0 auto; }
 
@@ -11,8 +11,12 @@
 .xa-count { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--x-r-pill); border: 1px solid var(--x-line-2);
   background: var(--x-glass); font: 600 var(--x-t-caption)/1 var(--x-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .xa-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.xa-c-ok { color: var(--x-up); } .xa-c-warn { color: var(--x-gold); } .xa-c-dn { color: var(--x-dn); }
+.xa-c-none { color: var(--x-muted); } .xa-c-ok { color: var(--x-up); } .xa-c-warn { color: var(--x-gold); } .xa-c-dn { color: var(--x-dn); }
 .xa-hero0 .x-big__r:empty, .xa-hero0 .x-big__r { display: none; }
+/* critic v7 r1: the hero glass dims what is behind it (gl's world must not cross its caption) */
+.xacc .xa-hero0 { background: linear-gradient(180deg, var(--x-glass-2), var(--x-glass-solid) 70%); }
+.xacc .xa-tiles .x-tile { background: linear-gradient(180deg, var(--x-glass-2), var(--x-glass-solid)); }   /* the world must not cross the numbers */
+.xa-hero0 .x-big__usd:empty::before { content: '\00a0'; }   /* motion r8: big() starts empty until it decodes in: keep its line box (the 0.051 shift) */
 .xa-hsub { margin: var(--x-1) 0 0; font-size: var(--x-t-caption); color: var(--x-muted); letter-spacing: .06em; text-transform: uppercase; }
 .xa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .xa-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -47,7 +51,7 @@
 .xa-hero { display: flex; align-items: baseline; gap: var(--x-2); margin: var(--x-3) 0 var(--x-1); }
 .xa-hl { display: inline-flex; align-items: center; gap: 4px; align-self: center; font-size: var(--x-t-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--x-soft); }
 .xa-hl .x-ico, .xa-hl .xa-ic { width: 14px; height: 14px; color: var(--x-violet); }
-.xa-big { font: 700 var(--x-fs-2xl)/1.05 var(--x-display); letter-spacing: -.02em; }
+.xa-big { font: 700 var(--x-fs-2xl)/1.05 var(--x-data, var(--x-display)); letter-spacing: -.02em; }
 .xa-r-ok .xa-big { color: var(--x-up); } .xa-r-warn .xa-big { color: var(--x-gold); } .xa-r-bad .xa-big { color: var(--x-dn); } .xa-r-none .xa-big { color: var(--x-muted); }
 .xa-hof { font-size: var(--x-t-body); color: var(--x-muted); }
 /* odometer (the stand-in when the kit's odometer is missing) */
@@ -61,9 +65,9 @@
 .xa-side2 { display: grid; gap: var(--x-3); min-width: 0; }
 .xa-chip { display: flex; align-items: center; gap: var(--x-2); min-width: 0; }
 .xa-ct { display: flex; flex-direction: column; min-width: 0; }
-.xa-ct .xa-rlab { margin: 0; } .xa-cv { font: 700 var(--x-t-title)/1.15 var(--x-display); letter-spacing: -.01em; }
+.xa-ct .xa-rlab { margin: 0; } .xa-cv { font: 700 var(--x-t-title)/1.15 var(--x-data, var(--x-display)); letter-spacing: -.01em; }
 .xa-ct small { font-size: var(--x-t-caption); color: var(--x-muted); }
-.xa-ring--hero .xa-rmid b { font: 700 var(--x-t-stat)/1.05 var(--x-display); }
+.xa-ring--hero .xa-rmid b { font: 700 var(--x-t-stat)/1.05 var(--x-data, var(--x-display)); }
 .xa-ring--hero.xa-r-ok .xa-rmid b { color: var(--x-up); } .xa-ring--hero.xa-r-warn .xa-rmid b { color: var(--x-gold); } .xa-ring--hero.xa-r-bad .xa-rmid b { color: var(--x-dn); }
 .xa-ring--hero .xa-rmid small { font-size: var(--x-t-caption); color: var(--x-soft); margin-top: 2px; }
 .xa-ring--hero .xa-rsvg { filter: drop-shadow(0 0 12px rgba(var(--x-violet-rgb), .55)); }
@@ -71,15 +75,15 @@
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
 .xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
-.xa-rtrack { fill: var(--x-bg1); stroke: var(--x-line-2); stroke-width: 6; }
+.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has DRAWN that view (v7: views off screen wait), never blank   /* gl draws the arcs and the rule tick (ringGauge ticks) */
+.xa-rtrack { fill: var(--x-bg1); stroke: rgba(var(--x-violet-rgb), .4); stroke-width: 6; }   /* critic r3: a visible track (.4, like cockpit) */
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
 .xa-rtick { stroke: var(--x-gold); stroke-width: 2.5; stroke-linecap: round; }
 .xa-rmid { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-.xa-rmid b { font: 700 var(--x-t-body)/1.1 var(--x-display); letter-spacing: -.02em; } .xa-rmid small { font-size: var(--x-t-caption); color: var(--x-muted); }
+.xa-rmid b { font: 700 var(--x-t-body)/1.1 var(--x-data, var(--x-display)); letter-spacing: -.02em; } .xa-rmid small { font-size: var(--x-t-caption); color: var(--x-muted); }
 .xa-rlab { margin-top: 2px; font-size: var(--x-t-caption); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--x-soft); white-space: nowrap; }
-.xa-vf { display: flex; gap: var(--x-3); margin-top: var(--x-2); font: 600 var(--x-t-body)/1 var(--x-display); }
+.xa-vf { display: flex; gap: var(--x-3); margin-top: var(--x-2); font: 600 var(--x-t-body)/1 var(--x-data, var(--x-display)); }
 .xa-fi { display: inline-flex; align-items: center; gap: 4px; } .xa-fi .x-ico, .xa-fi .xa-ic { width: 16px; height: 16px; }
 
 /* ---------------------------------------------------------------- the payout path */
@@ -91,14 +95,19 @@
 .xa-pn-first, .xa-pn-max { border-color: var(--x-gold); } .xa-done { background: var(--x-gold); }
 .xa-plab { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
 .xa-pn-now .xa-plab { top: -34px; } .xa-pn-max .xa-plab { left: auto; right: -6px; transform: none; align-items: flex-end; }
-.xa-plab b { font: 700 var(--x-t-body)/1.1 var(--x-display); color: var(--x-gold); } .xa-pn-now .xa-plab b { color: var(--x-up); }
+.xa-plab b { font: 700 var(--x-t-body)/1.1 var(--x-data, var(--x-display)); color: var(--x-gold); } .xa-pn-now .xa-plab b { color: var(--x-up); }
 .xa-plab small { font-size: var(--x-t-caption); color: var(--x-muted); } .xa-pn-now .xa-plab small { display: none; }
 .xa-peta { display: block; margin-top: 26px; font-size: var(--x-t-caption); color: var(--x-soft); }
 
 /* ---------------------------------------------------------------- skeleton, misc */
 .xa-sk0 { border-radius: var(--x-r-card); background: var(--x-glass); animation: xa-shim 1.4s linear infinite; }
-.xa-skf { height: 423px; margin-bottom: var(--x-4); } .xa-skt { height: 273px; } .xa-skt2 { height: 353px; } .xa-skm { height: 72px; }
-@media (min-width: 720px) { .xa-skf { height: 330px; } }
+/* motion r9: placeholder = card, by construction: every card gets a MIN height a few px above its real v7 height (390: fleet 437, vault 278,
+   funded with coins + path 388), and its placeholder that same height, so mounting moves nothing even when fonts / the kit shift a pixel */
+.xacc { --xa-hf: 446px; --xa-hv: 288px; --xa-hvf: 398px; --xa-hm: 72px; }
+@media (min-width: 720px) { .xacc { --xa-hf: 372px; } }
+.xa-fleet { min-height: var(--xa-hf); align-content: start; }
+.xa-vault { min-height: var(--xa-hv); } .xa-vault.xa-haspath { min-height: var(--xa-hvf); } .xa-vault.xa-mini { min-height: var(--xa-hm); }
+.xa-skf { height: var(--xa-hf); margin-bottom: var(--x-4); } .xa-skt { height: var(--xa-hv); } .xa-skt2 { height: var(--xa-hvf); } .xa-skm { height: var(--xa-hm); }
 .xa-empty { padding: var(--x-4); border: 1px dashed var(--x-line-2); border-radius: var(--x-r-tile); color: var(--x-muted); text-align: center; }
 .xa-fine, .xa-dim { font-size: var(--x-t-caption); color: var(--x-muted); } .xa-fine { margin: var(--x-3) 2px 0; }
 
@@ -129,3 +138,48 @@
   .xacc *, .xa-sheet * { animation: none !important; transition: none !important; }
   .xacc .x-tilt { transform: none !important; }
 }
+
+/* ================================================================ v7 "OLYMPUS 3000": holo vault, energy bars, payout coins, shield chip */
+.xa-holo { position: relative; overflow: hidden; isolation: isolate; }
+.xa-hud { position: absolute; width: 14px; height: 14px; border: 1.5px solid var(--x-violet); opacity: .85; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 4px rgba(var(--x-violet-rgb), .9)); }
+.xa-hud-tl { top: 7px; left: 7px; border-right: 0; border-bottom: 0; border-top-left-radius: 4px; } .xa-hud-tr { top: 7px; right: 7px; border-left: 0; border-bottom: 0; border-top-right-radius: 4px; }
+.xa-hud-bl { bottom: 7px; left: 7px; border-right: 0; border-top: 0; border-bottom-left-radius: 4px; } .xa-hud-br { bottom: 7px; right: 7px; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
+.xa-st-funded .xa-hud { border-color: var(--x-gold); filter: drop-shadow(0 0 4px rgba(var(--x-gold-rgb), .8)); }
+.xa-sweep { position: absolute; inset: -40%; z-index: 0; pointer-events: none; opacity: .5;
+  background: conic-gradient(from 0deg, transparent 0 78%, rgba(var(--x-violet-rgb), .55) 88%, rgba(var(--x-gold-rgb), .5) 92%, transparent 96%);
+  -webkit-mask: radial-gradient(closest-side, transparent 92%, black 93%); mask: radial-gradient(closest-side, transparent 92%, black 93%); animation: xa-sweep 9s linear infinite; }
+.xa-scan { position: absolute; left: 0; right: 0; top: 0; height: 40%; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(var(--x-violet-rgb), .16), transparent); animation: xa-scan 1.1s var(--x-ease) .2s 1 both; }
+.xa-holo > .x-card__head, .xa-holo > .x-card__body { position: relative; z-index: 1; }
+.xa-shield { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 6px; border-radius: var(--x-r-pill); border: 1px solid currentColor;
+  font: 700 var(--x-t-caption)/1 var(--x-data, var(--x-mono)); letter-spacing: .08em; background: var(--x-glass); }
+.xa-shield .x-ico, .xa-shield .xa-ic { width: 14px; height: 14px; }
+.xa-shield.xa-a-go { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .5); animation: xa-shield 2.6s var(--x-ease) infinite; }
+.xa-energy { min-width: 0; }
+.xa-etop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--x-2); }
+.xa-etop .xa-cv { font: 700 var(--x-t-title)/1.1 var(--x-data, var(--x-mono)); letter-spacing: -.02em; }
+.xa-cells { position: relative; display: grid; grid-template-columns: repeat(18, 1fr); gap: 2px; height: 14px; margin-top: 6px; padding: 2px; border-radius: 6px;
+  background: var(--x-glass-solid); box-shadow: inset 0 0 0 1px rgba(var(--x-violet-rgb), .35), 0 0 10px rgba(var(--x-violet-rgb), .18); overflow: hidden; }
+/* critic v7 r1: a holo bar, not a flat one: a lit edge, glowing filled cells with a top highlight, a light sweep across the charge */
+.xa-cells::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(var(--x-violet-rgb), .28) 48%, transparent 66%);
+  transform: translateX(-100%); animation: xa-bsweep 3.6s var(--x-ease) 1.2s 2 both; }
+.xa-cells i { border-radius: 2px; background: var(--x-line-soft); }
+.xa-cells i.on { background: linear-gradient(180deg, rgba(var(--x-up-rgb), 1), rgba(var(--x-up-rgb), .7)); box-shadow: 0 0 8px rgba(var(--x-up-rgb), .85), inset 0 1px 0 rgba(255, 255, 255, .35); animation: xa-charge var(--x-med) var(--x-ease) both; animation-delay: var(--d); }
+.xa-t-gold .xa-cells i.on, .xa-t-warn .xa-cells i.on { background: linear-gradient(180deg, rgba(var(--x-gold-rgb), 1), rgba(var(--x-gold-rgb), .7)); box-shadow: 0 0 8px rgba(var(--x-gold-rgb), .85), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.xa-t-dn .xa-cells i.on { background: linear-gradient(180deg, var(--x-dn-line), rgba(var(--x-dn-rgb), .7)); box-shadow: 0 0 8px rgba(var(--x-dn-rgb), .85), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.xa-etick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--x-gold); box-shadow: 0 0 6px rgba(var(--x-gold-rgb), .9); border-radius: 1px; }
+.xa-esub { display: block; margin-top: 3px; font-size: var(--x-t-caption); color: var(--x-muted); }
+.xa-coins { display: flex; align-items: center; gap: var(--x-3); margin-top: var(--x-3); }
+.xa-crow { display: inline-flex; gap: 6px; perspective: 300px; }
+.xa-coin { width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--x-line-2); }
+.xa-coin.on { border: 0; background: radial-gradient(circle at 35% 30%, var(--x-text), var(--x-gold) 38%, rgba(var(--x-gold-rgb), .55) 75%);
+  box-shadow: 0 0 10px rgba(var(--x-gold-rgb), .7), inset 0 0 0 2px rgba(var(--x-gold-rgb), .6); animation: xa-coin 1.2s var(--x-ease) both; }
+.xa-ctxt { display: flex; align-items: baseline; gap: 6px; } .xa-ctxt b { font: 700 var(--x-t-body)/1 var(--x-data, var(--x-mono)); color: var(--x-gold); }
+.xa-ctxt small { font-size: var(--x-t-caption); color: var(--x-muted); }
+@keyframes xa-sweep { to { transform: rotate(360deg); } }
+@keyframes xa-bsweep { to { transform: translateX(100%); } }
+@keyframes xa-scan { 0% { opacity: 0; transform: translateY(-100%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%); } }
+@keyframes xa-charge { from { opacity: .15; transform: scaleY(.4); } to { opacity: 1; transform: none; } }
+@keyframes xa-coin { from { transform: rotateY(180deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes xa-shield { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .45); } 50% { box-shadow: 0 0 0 5px rgba(var(--x-up-rgb), 0); } }
+@media (prefers-reduced-motion: reduce) { .xa-sweep, .xa-scan, .xa-cells::after { display: none; } }
