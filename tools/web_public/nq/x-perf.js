@@ -453,16 +453,19 @@
         if (S.gl && S.gl.mark) S.gl.mark(i);
         if (poster) poster.mark(i);
       }
-      function at(ev) { var r = stage.getBoundingClientRect(); if (!r.width) return; show(Math.round((ev.clientX - r.left - r.width * 0.06) / (r.width * 0.88) * (n - 1))); }
+      function at(ev) {
+        var r = stage.getBoundingClientRect(); if (!r.width) return; var fx = (ev.clientX - r.left) / r.width;
+        if (S.gl && S.gl.pick && !poster) { show(S.gl.pick(fx)); return; }
+        show(Math.round((fx - 0.06) / 0.88 * (n - 1)));
+      }
       stage.addEventListener('pointerdown', at);
       stage.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' || ev.buttons) at(ev); });
       stage.tabIndex = 0;
       stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
       var G = root.NQX && root.NQX.gl;
-      if (G && typeof G.view === 'function' && !reduced()) {
-        try { S.gl = glRibbon(G, stage, pts, R.payouts) || null; } catch (e) { S.gl = null; }
-      }
-      if (!S.gl) poster = posterRibbon(stage, pts, R.payouts);
+      function drawPoster() { poster = posterRibbon(stage, pts, R.payouts); var mine = poster; return function () { if (mine.svg.parentNode) mine.svg.parentNode.removeChild(mine.svg); if (poster === mine) poster = null; }; }
+      if (G && typeof G.view === 'function') { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
+      if (!S.gl) drawPoster();
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
     }
@@ -504,46 +507,67 @@
       var tl = sv('text', { x: P.l, y: H - 8, 'class': 'xp-ax' }); tl.textContent = md(pts[0].day); svg.appendChild(tl);
       var tr = sv('text', { x: W - P.r, y: H - 8, 'class': 'xp-ax', 'text-anchor': 'end' }); tr.textContent = md(pts[n - 1].day); svg.appendChild(tr);
       stage.appendChild(svg);
-      return { mark: function (i) { cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(pts[i].cum)); dot.setAttribute('class', 'xp-curdot ' + tone(pts[i].usd)); } };
+      return { svg: svg, mark: function (i) { cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(pts[i].cum)); dot.setAttribute('class', 'xp-curdot ' + tone(pts[i].usd)); } };
     }
 
-    // 3D: an extruded ribbon in the shared x-gl context. Contract (gl lane): NQX.gl.view(el, setup) -> handle; setup(v) gets
-    // {THREE, scene, camera} and returns {frame(t), dispose()}. Anything missing = the 2D poster above.
-    function glRibbon(G, stage, pts, pays) {
-      var api = { idx: pts.length - 1, mark: function (i) { api.idx = i; } };
-      var handle = G.view(stage, function (v) {
-        var T = v && v.THREE; if (!T || !v.scene || !v.camera) throw new Error('no 3D');
-        var n = pts.length, vals = [0].concat(pts.map(function (p) { return p.cum; })), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    // 3D: an extruded equity ribbon in the shared x-gl context (lane gl: NQX.gl.view(el, setup, {poster})). The engine owns the one WebGL
+    // context, pauses off screen and runs the 2D poster when quality is 'off' (reduced motion, no WebGL, slow phone).
+    function glRibbon(G, stage, pts, pays, drawPoster) {
+      var api = { idx: pts.length - 1, mark: function (i) { api.idx = i; if (api.inv) api.inv(400); } };
+      var v = G.view(stage, function (c) {
+        var T = c.THREE, C = c.C || {}, n = pts.length;
+        var vals = [0].concat(pts.map(function (p) { return p.cum; })), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
         if (hi === lo) { hi += 1; lo -= 1; }
-        var W = 6, HH = 2.4, Z = 0.9;
+        var W = 7.2, HH = 2.3, Z = 0.8;
         function X(i) { return -W / 2 + (n <= 1 ? W / 2 : i * W / (n - 1)); }
-        function Y(c) { return (c - lo) / (hi - lo) * HH - HH / 2; }
-        var pos = [], col = [], idx = [], gold = new T.Color('#f1c14b'), red = new T.Color('#f87171'), vio = new T.Color('#9d59ee');
+        function Y(x) { return (x - lo) / (hi - lo) * HH - HH / 2 - 0.1; }
+        var gold = new T.Color(C.gold || '#f1c14b'), red = new T.Color(C.red || '#ff5a6e'), vio = new T.Color(C.violet || '#9d59ee');
         var ddMin = Math.min.apply(null, [-1].concat(pts.map(function (p) { return p.dd; })));
+        var pos = [], col = [], idx = [], floor = -HH / 2 - 0.35;
         pts.forEach(function (p, i) {
-          var c = p.dd < 0 ? gold.clone().lerp(red, Math.min(1, 0.35 + 0.65 * p.dd / ddMin)) : gold;
-          pos.push(X(i), Y(p.cum), -Z / 2, X(i), Y(p.cum), Z / 2, X(i), -HH / 2 - 0.2, Z / 2);
-          col.push(c.r, c.g, c.b, c.r, c.g, c.b, vio.r * 0.25, vio.g * 0.25, vio.b * 0.25);
+          var k = p.dd < 0 ? Math.min(1, 0.15 + 0.75 * p.dd / ddMin) : 0, cc = gold.clone().lerp(red, k);
+          pos.push(X(i), Y(p.cum), -Z / 2, X(i), Y(p.cum), Z / 2, X(i), floor, Z / 2);
+          col.push(cc.r * 0.55, cc.g * 0.55, cc.b * 0.55, cc.r, cc.g, cc.b, vio.r * 0.18, vio.g * 0.18, vio.b * 0.22);
           if (i) { var a = (i - 1) * 3, b = i * 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2); }
         });
         var geo = new T.BufferGeometry();
-        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.88 });
-        var grp = new T.Group(), mesh = new T.Mesh(geo, mat); grp.add(mesh);
-        var lp = []; pts.forEach(function (p, i) { lp.push(new T.Vector3(X(i), Y(p.cum) + 0.01, Z / 2)); });
-        var line = new T.Line(new T.BufferGeometry().setFromPoints(lp), new T.LineBasicMaterial({ color: 0xfff1c4 })); grp.add(line);
-        var z0 = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-W / 2, Y(0), Z / 2), new T.Vector3(W / 2, Y(0), Z / 2)]), new T.LineBasicMaterial({ color: 0xdacbf0, transparent: true, opacity: 0.35 })); grp.add(z0);
-        pays.forEach(function (py) { if (py.i == null) return; var m = new T.Mesh(new T.OctahedronGeometry(0.11), new T.MeshBasicMaterial({ color: 0xf1c14b })); m.position.set(X(py.i), Y(pts[py.i].cum) + 0.35, Z / 2); grp.add(m); });
-        var cur = new T.Mesh(new T.SphereGeometry(0.08, 16, 12), new T.MeshBasicMaterial({ color: 0xffffff })); grp.add(cur);
-        v.scene.add(grp);
-        v.camera.position.set(0, 1.1, 6.2); if (v.camera.lookAt) v.camera.lookAt(0, 0, 0);
-        return {
-          frame: function (t) { var s = (t || 0) / 1000; grp.rotation.y = -0.32 + Math.sin(s * 0.35) * 0.06; grp.rotation.x = 0.12; var i = api.idx; if (pts[i]) cur.position.set(X(i), Y(pts[i].cum), Z / 2); },
-          dispose: function () { v.scene.remove(grp); geo.dispose(); mat.dispose(); }
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false });
+        var grp = new T.Group(); grp.add(new T.Mesh(geo, mat));
+        var mats = [mat], geos = [geo];
+        if (c.h && c.h.ribbon) {
+          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.09, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
+          var dips = []; pts.forEach(function (p, i) { if (i && p.dd < 0) dips.push(i); });
+          dips.forEach(function (i) { var d = c.h.ribbon([[X(i - 1), Y(pts[i - 1].cum), Z / 2 + 0.02], [X(i), Y(pts[i].cum), Z / 2 + 0.02]], { width: 0.16, color: 'red', opacity: 0.9 }); grp.add(d); });
+        }
+        var zl = new T.BufferGeometry().setFromPoints([new T.Vector3(-W / 2, Y(0), Z / 2), new T.Vector3(W / 2, Y(0), Z / 2)]), zm = new T.LineBasicMaterial({ color: 0xdacbf0, transparent: true, opacity: 0.3 });
+        grp.add(new T.Line(zl, zm)); geos.push(zl); mats.push(zm);
+        pays.forEach(function (py) {
+          if (py.i == null) return; var g2 = new T.OctahedronGeometry(0.12), m2 = new T.MeshBasicMaterial({ color: gold }), o = new T.Mesh(g2, m2);
+          o.position.set(X(py.i), Y(pts[py.i].cum) + 0.38, Z / 2); grp.add(o); geos.push(g2); mats.push(m2);
+          if (c.h && c.h.glowSprite) { var gs = c.h.glowSprite('gold', 0.5); gs.position.copy(o.position); grp.add(gs); }
+        });
+        var cg = new T.SphereGeometry(0.075, 16, 12), cm = new T.MeshBasicMaterial({ color: 0xffffff }), cur = new T.Mesh(cg, cm); grp.add(cur); geos.push(cg); mats.push(cm);
+        var halo = c.h && c.h.glowSprite ? c.h.glowSprite('gold', 0.45) : null; if (halo) grp.add(halo);
+        grp.rotation.x = 0.16; c.scene.add(grp);
+        c.camera.position.set(0, 0.55, 6.4); c.camera.lookAt(0, -0.1, 0);
+        api.inv = c.invalidate;
+        api.pick = function (fx) {            // a tap at fx (0..1 across the view) -> the nearest day on screen
+          grp.updateMatrixWorld(); var best = 0, bd = 9;
+          for (var i = 0; i < n; i++) { var q = new T.Vector3(X(i), Y(pts[i].cum), Z / 2).applyMatrix4(grp.matrixWorld).project(c.camera), d = Math.abs((q.x + 1) / 2 - fx); if (d < bd) { bd = d; best = i; } }
+          return best;
         };
-      });
-      if (!handle) return null;
-      api.dispose = function () { if (handle && handle.dispose) handle.dispose(); };
+        return {
+          update: function (dt, t) {
+            var s = (t || 0) / 1000; grp.rotation.y = -0.16 + Math.sin(s * 0.3) * 0.04;
+            var i = api.idx; if (pts[i]) { cur.position.set(X(i), Y(pts[i].cum), Z / 2 + 0.03); if (halo) halo.position.copy(cur.position); }
+          },
+          resize: function () {},
+          dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
+        };
+      }, { poster: function () { return drawPoster(); } });
+      if (!v) return null;
+      api.dispose = function () { if (v.remove) v.remove(); };
       stage.classList.add('xp-3d');
       return api;
     }
