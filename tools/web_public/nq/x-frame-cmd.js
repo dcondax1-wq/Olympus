@@ -218,7 +218,7 @@
       box.appendChild(el('b', 'gold', Math.round(C.passOdds * 100) + '%'));
       var lb = String(C.label || '').replace(/^MFFU\s+/i, '');   // core be470d10: name the account AND the kind (same number as Core's tab)
       box.appendChild(el('span', null, (lb ? lb.toUpperCase() + ' · ' : '') + 'PASS ODDS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
-    } else dash(box);
+    } else dash(box, C && C.asOf ? 'SIM ' + String(C.asOf).slice(5) + ' · NO ODDS' : C && C.sims ? C.sims + ' SIMS' : '');   // design: an honest empty state, the run's real date when known
   }
 
   // ---------- the lanes behind the tiles (all after the first paint) ----------
