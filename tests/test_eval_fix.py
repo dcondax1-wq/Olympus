@@ -77,6 +77,34 @@ def main():
           and v2 == [] and any("Voided account B" in x for _, x in B.logs), (v, B.closes, B.ledger, B.pushes))
     P = mk("paper")
     check("account B on paper: never voids", P.void_refused_days(now) == [] and len(P.closes) == 4)
+    # ---- e7 2026-12-02: the TRADING day (18:00 ET the evening before to 17:00), not the log file's calendar date
+    import time as _time
+    old_tz = os.environ.get("TZ")
+    os.environ["TZ"] = "America/New_York"          # NinjaTrader's Log lines carry the PC's local time (ET on the owner's PC)
+    _time.tzset()
+    try:
+        t2 = tempfile.mkdtemp(prefix="le_evalfix_tday_")
+        lg2 = os.path.join(t2, "log")
+        os.makedirs(lg2)
+        open(os.path.join(lg2, "log.20261124.00000.txt"), "w").write(
+            "2026-11-24 09:40:00:000|3|1|OIF, 'PLACE;ACCT;MNQ 12-26;SELL;2;MARKET;0;0;DAY;;X1;;' account does not exist 'ACCT'\n"
+            "2026-11-24 20:15:03:000|1|8|Execution='77_1' Instrument='MNQ 12-26' Account='ACCT' Price=26000.25\n")
+        open(os.path.join(lg2, "log.20261125.00000.txt"), "w").write(
+            "2026-11-25 10:05:00:000|3|1|OIF, 'PLACE;ACCT;MNQ 12-26;BUY;2;MARKET;0;0;DAY;;X2;;' account does not exist 'ACCT'\n")
+        v = E.void_days({"2026-11-24": -120.0, "2026-11-25": 310.0}, t2)
+        check("trading day 11-25 filled at 20:15 ET on 11-24 (evening session; its own log only refusals): kept; 11-24 (only "
+              "refusals in its own session, the 20:15 fill belongs to 11-25) is void", v == ["2026-11-24"], v)
+        open(os.path.join(lg2, "log.20261126.00000.txt"), "w").write(
+            "2026-11-26 11:00:00:000|3|1|OIF, 'PLACE;ACCT;MNQ 12-26;SELL;1;MARKET;0;0;DAY;;X3;;' account does not exist 'ACCT'\n"
+            "2026-11-26 19:00:00:000|1|8|Execution='78_1' Instrument='MNQ 12-26' Account='ACCT' Price=26010.0\n")
+        v = E.void_days({"2026-11-26": -55.0}, t2)
+        check("11-26: refusals in its session, the only fill at 19:00 (next trading day's evening): 11-26 is void", v == ["2026-11-26"], v)
+    finally:
+        if old_tz is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = old_tz
+        _time.tzset()
     n = sum(RES)
     print(f"eval fix: {n}/{len(RES)} {'ALL PASS' if n == len(RES) else 'FAILED'}")
     return 0 if n == len(RES) else 1
