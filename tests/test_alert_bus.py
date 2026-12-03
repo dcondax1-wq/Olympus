@@ -14,6 +14,8 @@
   k. the switch: no setup / ALERTS_OFF = every call site's old path, exactly
   l. "channel X down" warning, at most once an hour
   m. the call sites: push._pc_send, notify.instant_problem, pc_report._bus_alerts
+  o. w8-tgquiet: Telegram / Discord = entries, exits, results only; emergencies -> ntfy + the app (Telegram the last resort);
+     the rest -> the dashboard's Updates spot (engine/updates_feed)
     python -X utf8 -m tests.test_alert_bus        (~2 s)
 """
 from __future__ import annotations
@@ -470,8 +472,13 @@ def part_l(b):
     AB.deliver(dict(REPORT, key="l:2"), now=t0 + 600)
     AB.deliver(dict(REPORT, key="l:3"), now=t0 + 3700)
     warns = [json.loads(c[3])["content"] for c in b.net.calls if c[0] == "discord" and "not delivering" in json.loads(c[3])["content"]]
-    check("l. 'Telegram is not delivering' via Discord, at most once an hour", len(warns) == 2, str(len(warns)))
-    check("l. the warning names no secret", all(_secretless(w) for w in warns))
+    # w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits, results only): the warning is a line in the Updates spot, never a chat
+    from engine import updates_feed as UF
+    feed = UF.read(path=os.path.join(os.path.dirname(AB.STATE_PATH), "updates_feed.json"))
+    lines = [x["txt"] for x in feed if "not delivering" in x["txt"]]
+    check("l. 'Telegram is not delivering': in the Updates spot (no chat copy), at most once an hour",
+          not warns and len(lines) == 2 and all(x["lvl"] == "warn" for x in feed if "not delivering" in x["txt"]), str((warns, feed)))
+    check("l. the warning names no secret", all(_secretless(w) for w in lines))
 
 
 def part_m(b):
@@ -479,7 +486,9 @@ def part_m(b):
                            "body": "The bot stopped polling at 10:02 ET."})
     AB.drain(5)
     hits = b.net.hit()
-    check("m. instant_problem -> the bus: bot down on two channels", r == "sent" and hits.count("telegram") == 1 and hits.count("discord") == 1, str(hits))
+    # w8-tgquiet: an emergency goes to the private ntfy topic AND the Olympus app, never Telegram / Discord (both took it here)
+    check("m. instant_problem -> the bus: bot down on ntfy + the app, not Telegram / Discord",
+          r == "sent" and hits == ["ntfy"] and len(b.web_calls) == 1, str((hits, len(b.web_calls))))
     check("m. ... recorded so the 15-minute report skips its copy", N.problem_dup({"key": "cond:bot_down:99"}))
     from tools import pc_report as R
     rec, st = {"errors": []}, {"seen": {"open:lit:1": 1}, "guard": {"sent": {}}}
@@ -513,8 +522,144 @@ def part_n(b):
           k and "place 1 MNQ by hand" in k[0]["body"] and k[0].get("kind") == "account_status", str(k))
 
 
+def part_o(b):
+    """w8-tgquiet 2026-12-03 (owner: "I want the Telegram to only tell me when we enter and when we exit, and then results")."""
+    from engine import updates_feed as UF
+    feed_path = os.path.join(os.path.dirname(AB.STATE_PATH), "updates_feed.json")
+    cls = {
+        "entry": AB.chat_class(dict(ENTRY)), "exit": AB.chat_class({"kind": "exit", "key": "out:1"}),
+        "report open": AB.chat_class(AB.from_report({"key": "open:lit:1", "title": "x", "body": "y"})),
+        "day": AB.chat_class(dict(REPORT)), "week": AB.chat_class(AB.from_report({"key": "guard:week:2026-11-27", "title": "Week"})),
+        "passed": AB.chat_class(AB.from_report({"key": "life:passed:lit", "title": "Zlarior 50K PASSED"})),
+        "payout": AB.chat_class({"kind": "report", "key": "payout:atlas:2026-12-03", "notify_type": "account_status", "title": "p"}),
+        "feed stale": AB.chat_class(AB.from_report({"key": "cond:feed_stale", "title": "FEED STALE", "body": "no bars"})),
+        "fast feed": AB.chat_class(AB.from_problem({"code": "feed_stale", "key": "fast:feed_stale:1"}, {"title": "Feed stale", "body": "b"})),
+        "restarted": AB.chat_class({"kind": "report", "key": "hang:restart:1", "title": "Zlarior: restarted", "report": True}),
+        "clock": AB.chat_class({"kind": "problem", "key": "guard:clock:1", "title": "Clock drift", "notify_type": "problems"}),
+        "update": AB.chat_class({"kind": "problem", "key": "auto:update:failed:x", "title": "Update failed", "notify_type": "problems"}),
+        "ready": AB.chat_class({"kind": "problem", "key": "ready:no:5", "title": "NOT READY", "notify_type": "problems"}),
+        "brief": AB.chat_class(AB.from_report({"key": "guard:brief:2026-12-03", "title": "ZEUS"})),
+        "digest": AB.chat_class({"kind": "report", "key": "digest:2026-12-03", "notify_type": "daily_summary", "title": "d"}),
+        "back": AB.chat_class(AB.from_report({"key": "back:bot_down", "title": "Back to normal", "body": "polls again"})),
+        "no stop": AB.chat_class(AB.from_problem({"code": "no_stop", "key": "fast:no_stop:1"}, {"title": "No stop", "body": "b"})),
+        "halt": AB.chat_class(AB.from_report({"key": "cond:halt_open", "title": "Open at the halt"})),
+        "hedge": AB.chat_class({"kind": "hedge_risk", "key": "hedge:1", "title": "Hand trade: wait"}),
+        "bot down": AB.chat_class(AB.from_report({"key": "cond:bot_down", "title": "Bot down"})),
+        "pc silent": AB.chat_class({"kind": "report", "key": "", "notify_type": "pc_silent", "dual": True, "title": "PC silent"}),
+        "dd": AB.chat_class(AB.from_report({"key": "guard:dd:lit:75", "title": "room"})),
+        "your call": AB.chat_class({"kind": "tp_alert", "key": "tpa:1", "title": "ATLAS 25K is +2.6R and turning"}),
+        "test": AB.chat_class({"kind": "test"}),
+    }
+    want = {"entry": "entry", "exit": "exit", "report open": "entry", "day": "result", "week": "result", "passed": "result",
+            "payout": "result", "feed stale": "info", "fast feed": "info", "restarted": "info", "clock": "info", "update": "info",
+            "ready": "info", "brief": "info", "digest": "info", "back": "info", "no stop": "emergency", "halt": "emergency",
+            "hedge": "emergency", "bot down": "emergency", "pc silent": "emergency", "dd": "emergency", "your call": "your_call",
+            "test": "test"}
+    bad = {k: (cls[k], v) for k, v in want.items() if cls[k] != v}
+    check("o. every alert's class: entries / exits / results vs emergencies vs the rest", not bad, str(bad))
+    s = N.merge({})
+    check("o. the setting: telegram_kinds defaults to entry, exit, result; other_alerts 'updates'; the chat last resort on",
+          s["telegram_kinds"] == ["entry", "exit", "result"] and s["other_alerts"] == "updates" and s["emergency_chat_fallback"] is True)
+    real = N.merge(json.load(open(os.path.join(ROOT, "notify_settings.json"), encoding="utf-8")))
+    check("o. the repo's notify_settings.json says the same", real["telegram_kinds"] == ["entry", "exit", "result"]
+          and real["other_alerts"] == "updates", str(real.get("telegram_kinds")))
+    # feed stale: NOTHING on any chat or phone, one line in the Updates spot
+    b.net.calls.clear()
+    b.web_calls.clear()
+    r = AB.deliver(AB.from_report({"key": "cond:feed_stale", "title": "FEED STALE: no fresh NinjaTrader bars",
+                                   "body": "No new entries. Re-add LE_BarFeed on the MNQ 5-minute chart."}))
+    feed = UF.read(path=feed_path)
+    check("o. feed stale: no Telegram / Discord / ntfy / app, ONE line in the Updates spot (warn), counted as delivered",
+          r["ok"] and r["route"] == "updates" and not b.net.calls and not b.web_calls and feed and feed[0]["k"] == "feed_stale"
+          and feed[0]["lvl"] == "warn" and "feed stale" in feed[0]["txt"].lower(), str((r, b.net.hit(), feed)))
+    check("o. ... and its key is recorded (the next watcher's copy is a dup)", AB.was_sent("cond:feed_stale"))
+    # the 15-minute report's own path (send): a restart notice -> Updates only
+    b.net.calls.clear()
+    out = AB.send({"kind": "report", "key": "hang:restart:7", "title": "Zlarior: restarted", "body": "It froze and restarted itself.",
+                   "report": True}, wait=True)
+    check("o. 'bot restarted': sent = the Updates spot, nothing on the phone", out == "sent" and not b.net.calls, str(b.net.hit()))
+    # entries / exits / results: Telegram as before
+    b.net.calls.clear()
+    r1 = AB.deliver(dict(ENTRY, key="fill:o1"))
+    r2 = AB.deliver({"kind": "exit", "key": "out:o1", "account": "Zlarior 50K", "usd": 312, "R": 1.6, "reason": "target"})
+    r3 = AB.deliver(dict(REPORT, key="guard:day:2026-12-03"))
+    check("o. entry, exit, day result: Telegram (one message each)", [list(x["receipts"]) for x in (r1, r2, r3)] == [["telegram"]] * 3,
+          str([x["receipts"] for x in (r1, r2, r3)]))
+    exit_txt = json.loads([c for c in b.net.calls if c[0] == "telegram"][1][3])["text"]
+    check("o. the exit carries its $ (the owner's own wording: $, no R multiple)", "+$312" in exit_txt, exit_txt)
+    # an emergency: ntfy + the app (both for a dual one), never Telegram while they work; Updates line 'bad'
+    b.net.calls.clear()
+    b.web_calls.clear()
+    r = AB.deliver(AB.from_problem({"code": "no_stop", "key": "fast:no_stop:o"}, {"title": "No stop on your trade", "body": "Zlarior 50K LONG has no stop."}))
+    feed = UF.read(path=feed_path)
+    check("o. no stop: ntfy AND the Olympus app, no Telegram / Discord", sorted(r["receipts"]) == ["ntfy", "webpush"]
+          and "telegram" not in b.net.hit() and "discord" not in b.net.hit(), str((r, b.net.hit())))
+    check("o. ... and a 'bad' line in the Updates spot", any(x["lvl"] == "bad" and "No stop" in x["txt"] for x in feed), str(feed))
+    # the last resort: neither ntfy nor the app took the emergency -> Telegram
+    b.net.mode["ntfy"] = 500
+    b.web.update(sent=0)
+    b.net.calls.clear()
+    r = AB.deliver(AB.from_report({"key": "cond:bot_down:o", "title": "Bot down", "body": "The bot server is not answering.", "backoff": ()}))
+    check("o. emergency, ntfy + app both down: Telegram as the last resort", r["ok"] and r.get("last_resort") == "telegram"
+          and "telegram" in r["receipts"], str(r))
+    keep_s = N.settings
+    N.settings = lambda *a, **k: dict(N.merge({}), emergency_chat_fallback=False)
+    try:
+        r = AB.deliver(AB.from_report({"key": "cond:bot_down:o2", "title": "Bot down", "body": "b", "backoff": ()}))
+        check("o. emergency_chat_fallback false: no Telegram even then", not r["ok"] and "telegram" not in r["receipts"], str(r))
+        r = AB.deliver(AB.from_report({"key": "cond:feed_stale:o2", "title": "FEED STALE", "body": "b"}))
+        check("o. info never falls back to Telegram", r["route"] == "updates" and "telegram" not in str(r["receipts"]), str(r))
+    finally:
+        N.settings = keep_s
+    b.net.mode["ntfy"] = "ok"
+    b.web.update(sent=1)
+    # the escape hatch: telegram_kinds ["all"] = the old way, exactly
+    N.settings = lambda *a, **k: N.merge({"telegram_kinds": ["all"]})
+    try:
+        b.net.calls.clear()
+        r = AB.deliver(AB.from_report({"key": "cond:feed_stale:o3", "title": "FEED STALE", "body": "b"}))
+        check("o. telegram_kinds ['all']: the old route (Telegram first)", r["route"] == "chat" and list(r["receipts"]) == ["telegram"], str(r))
+        N.settings = lambda *a, **k: N.merge({"other_alerts": "phone"})
+        b.net.calls.clear()
+        r = AB.deliver(AB.from_report({"key": "cond:feed_stale:o4", "title": "FEED STALE", "body": "b"}))
+        check("o. other_alerts 'phone': ntfy / the app, still never Telegram", r["route"] == "phone" and "telegram" not in b.net.hit()
+              and r["ok"], str((r, b.net.hit())))
+    finally:
+        N.settings = keep_s
+    # TEST_ALERT still reaches Telegram
+    r = AB.deliver({"kind": "test", "key": "", "title": AB.TEST_TITLE, "body": AB.TEST_BODY, "only": ["telegram"], "backoff": ()})
+    check("o. TEST_ALERT still goes to Telegram", list(r["receipts"]) == ["telegram"], str(r))
+    # the old direct senders follow the same rule
+    from engine import alerts as OLD
+    check("o. engine/alerts (old direct chat path): entry / exit / daily only", OLD._chat_class_ok("entry") and OLD._chat_class_ok("exit")
+          and OLD._chat_class_ok("daily") and not any(OLD._chat_class_ok(k) for k in ("guard", "system", "signal", "regime", "risk", "error")))
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import cloud_monitor as CM
+    old_env = os.environ.get("LE_ALERTS_CHAT")
+    os.environ["LE_ALERTS_CHAT"] = "1"
+    try:
+        check("o. tools/cloud_monitor: chat on, but the paper twin's lines and SURFACE OFFLINE never go to Telegram",
+              CM.send_alert("x", lm={}) == [] and CM.send_alert("y", lm={}, cls="emergency") == [])
+    finally:
+        if old_env is None:
+            os.environ.pop("LE_ALERTS_CHAT", None)
+        else:
+            os.environ["LE_ALERTS_CHAT"] = old_env
+    # a switched-off type (setup steps excluded) still leaves an ops line
+    N.settings = lambda *a, **k: N.merge({"alerts": {"problems": False}})
+    try:
+        out = AB.send({"kind": "problem", "key": "guard:clock:o", "title": "Clock drift: PC clock 7 s behind", "notify_type": "problems"})
+    finally:
+        N.settings = keep_s
+    feed = UF.read(path=feed_path)
+    check("o. a type that is OFF: no phone, still a line in the Updates spot", out == "off" and any("Clock drift" in x["txt"] for x in feed),
+          str(feed))
+    check("o. Updates lines: <= 120 chars, plain levels, short keys without digits",
+          all(len(x["txt"]) <= 120 and x["lvl"] in UF.LEVELS and not re.search(r"\d", x["k"]) for x in feed), str(feed))
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_i, part_j, part_k, part_l, part_m, part_n):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_i, part_j, part_k, part_l, part_m, part_n, part_o):
         b = Box()
         try:
             f(b)

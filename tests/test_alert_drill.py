@@ -172,10 +172,24 @@ def _dec(h) -> str:
         return str(h or "")
 
 
-def expect(b, name, got, words, dual=False, trade=False, both=False, soft=False):
+def expect(b, name, got, words, dual=False, trade=False, both=False, soft=False, emerg=False, info=False):
     """The channel order per set-up, once per channel, and the words. both (night-notify 2026-11-22): a critical problem with no
-    Telegram / Discord reaches ntfy AND the Olympus app (engine/alert_bus.send_critical), ntfy first; ALERTS_OFF = the old path."""
+    Telegram / Discord reaches ntfy AND the Olympus app (engine/alert_bus.send_critical), ntfy first; ALERTS_OFF = the old path.
+    w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits, results only): emerg = an emergency, with Telegram set up it goes to
+    ntfy (+ the app when dual / both), never Telegram; info = no phone at all (the dashboard's Updates spot), the bus's set-ups."""
     c = chans(got)
+    if info and b.mode in ("telegram", "ntfy"):
+        from engine import updates_feed as UF
+        feed = UF.read(path=os.path.join(os.path.dirname(AB.STATE_PATH), "updates_feed.json"))
+        check(f"[{b.mode}] {name}: no phone (not an entry / exit / result), a line in the Updates spot",
+              c == [] and any(all(w.lower() in x["txt"].lower() for w in words[:1]) for x in feed), (c, feed))
+        return
+    if emerg and b.mode == "telegram":
+        ok_ch = "telegram" not in c and bool(c) and c[0] == "ntfy" and set(c) == {"ntfy", "app"} and len(c) == 2
+        check(f"[{b.mode}] {name}: an emergency: ntfy AND the Olympus app, never Telegram", ok_ch, c)
+        miss = [w for w in words if not all(w.lower() in g[1].lower() for g in got)]
+        check(f"[{b.mode}] {name}: the words {words}", got and not miss, (miss, [g[1] for g in got]))
+        return
     if soft and b.mode == "ntfy":                # night-alertproof: a soft (one-channel) notice tries the Olympus app first
         check(f"[{b.mode}] {name}: ONE channel, the Olympus app first (a phone that accepted it)", c == ["app"], c)
         miss = [w for w in words if not all(w.lower() in g[1].lower() for g in got)]
@@ -224,12 +238,12 @@ def drill(mode):
         got = run(b, lambda: N.instant_problem(mp, now=t + 60))
         # day-notify-fix: plain words ("did not route" / "guards: clock" were jargon): "Missed trade on Zlarior: the Long at
         # 10:32 ET not placed (PC clock off)."
-        expect(b, "4 missed trade", got, ["Missed trade", "not placed", "PC clock off"], both=True)
+        expect(b, "4 missed trade", got, ["Missed trade", "not placed", "PC clock off"], both=True, info=True)
         # 5 bot stopped in market hours
         from engine import fast_alarm as F
         got = run(b, lambda: F.FastAlarm(clock=lambda: t)._start("bot_stopped", "The bot is not running in the entry hours "
                                                                  "(autostart says it was). START BOT on the PC.", t + 120))
-        expect(b, "5 bot stopped", got, ["Bot stopped", "START BOT"], dual=True, both=True)
+        expect(b, "5 bot stopped", got, ["Bot stopped", "START BOT"], dual=True, both=True, emerg=True)
         # 6 PC silent (the cloud monitor)
         got = run(b, lambda: pc_silent(b, t + 3000))
         cs = chans(got)
@@ -246,7 +260,7 @@ def drill(mode):
             _s, gm = G.run({}, G.snap(g0, {"lit": G.lit(quiet_days=qd), "atlas": G.atlas()}))
             q = [x for x in gm if ":quiet:" in x["key"]]
             got = run(b, lambda q=q: report_deliver(b, q, g0))
-            expect(b, f"7 7-day rule day {qd}", got, words)
+            expect(b, f"7 7-day rule day {qd}", got, words, emerg=True)
         # 8 payout ready at the plan line
         from engine import lifecycle as L
         title, body = L.texts("payout_ready", "ATLAS 25K", {"balance": 2100.0, "payout": {"amount": 1000.0, "to_you": 800.0}})
@@ -257,7 +271,7 @@ def drill(mode):
         hp = P.text_payload("PC", "risk", "HEDGE BLOCKED: ATLAS close not confirmed", "LIT's entry at 10:31 ET was skipped: "
                             "account B's opposite position was not confirmed flat.", key=f"hedge_blocked:{int(t)}", t=int(t))
         got = run(b, lambda: P._pc_send(hp))
-        expect(b, "9 hedge blocked", got, ["HEDGE BLOCKED", "skipped"], dual=True, both=True)
+        expect(b, "9 hedge blocked", got, ["HEDGE BLOCKED", "skipped"], dual=True, both=True, emerg=True)
         # 10 price-limit block (a funded account flattened by MFFU's 2% rule)
         got = run(b, lambda: P._pc_send(outcome(t + 7200, -64.0, "PRICE LIMIT", R=-0.3, key_sfx="pl")))
         expect(b, "10 price-limit block", got, ["LOST -$64", "price-limit"], trade=True)
@@ -271,7 +285,7 @@ def drill(mode):
         kf = {"key": "ka:refused:lit:2026-11-17", "code": "keepalive", "title": "Keep-alive on Zlarior 50K did not go through",
               "body": "your pause blocks it. Place 1 MNQ by hand on this account before 16:05 ET (in and out, about -$2.40)."}
         got = run(b, lambda: N.instant_problem(kf, now=t))
-        expect(b, "11 keep-alive failed", got, ["did not go through", "by hand", "16:05"], both=True)
+        expect(b, "11 keep-alive failed", got, ["did not go through", "by hand", "16:05"], both=True, emerg=True)
         ko = outcome(t + 400, -2.5, "TIME", key_sfx="ka")
         ko.update(title="Keep-alive on Zlarior 50K: LONG closed", body="-$2.50 (expected about -$2.40, at most -$23). "
                   "MFFU's 7-day clock restarts today.", dup_of=None)
@@ -348,7 +362,10 @@ def _quiet_part(b):
     check(f"[{b.mode}] quiet: a soft keep-alive line is silent (as on the old path)", got and all(g[2] for g in got), got)
     mp = {"key": f"exec:miss:{int(t)}", "code": "missed", "title": "MISSED TRADE · Zlarior", "body": "not routed"}
     got = run(b, lambda: N.instant_problem(mp, now=t))
-    check(f"[{b.mode}] quiet: a missed trade rings (problems ring in quiet hours)", got and not any(g[2] for g in got), got)
+    if b.mode == "off":
+        check(f"[{b.mode}] quiet: a missed trade rings (problems ring in quiet hours)", got and not any(g[2] for g in got), got)
+    else:                                                   # w8-tgquiet: not an entry / exit / result: the Updates spot, no phone
+        check(f"[{b.mode}] quiet: a missed trade reaches no phone (the Updates spot)", got == [], got)
 
 
 def main() -> int:

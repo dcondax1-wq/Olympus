@@ -755,6 +755,155 @@ def is_silent(ev: dict, now=None, s: dict | None = None) -> bool:
         return False
 
 
+# ------------------------------------------------------------------------------------------------ what Telegram carries
+# w8-tgquiet 2026-12-03 (owner: "sometimes I'll get messages like the feed is stale. All of that I want deleted from the Telegram. I
+# want the Telegram to only tell me when we enter and when we exit, and then results"). Every event gets ONE class (chat_class);
+# notify_settings.json telegram_kinds (default entry, exit, result) says which classes Telegram / Discord carry. The rest:
+#   emergency  real money at risk (no stop, an open trade at the halt, hedge risk, bot down / stopped, PC silent, room low, the
+#              7-day rule, runaway orders): the private ntfy topic + the Olympus app (both when "dual"), and the Updates spot;
+#              Telegram only as the LAST resort when neither of them took it (emergency_chat_fallback, default on)
+#   your_call  the "your call" profit-turning line (engine/tp_alert): the private ntfy topic + the Olympus app, never Telegram
+#   info       everything else (feed stale, restarts, clock, updates, readiness, back to normal, digests, channel down): the
+#              dashboard's Updates spot only (engine/updates_feed); other_alerts "phone" = also ntfy + the app, as before
+CHAT = ("telegram", "discord")
+TG_DEFAULT = ("entry", "exit", "result")
+RESULT_KEYS = ("guard:day:", "guard:week:", "life:", "payout:", "payout5:", "paydetect:", "fleet:passed", "fleet:payout",
+               "eval:passed")
+EMERGENCY_KINDS = ("bot_stopped", "hedge_risk", "pc_silent", "dll_near", "dd_near", "seven_day")
+EMERGENCY_WORDS = ("no_stop", "stop_missing", "unprotected", "halt_open", "hedge", "guard:recon", "guard:dd:", "guard:dll:",
+                   "guard:risk:", "rapid10k:", "guard:quiet:", "risk:throttle", "bot_down", "bot_stopped", "server_down",
+                   "not_running", "pc_silent:", "has no stop", "no stop on", "without a stop", "open at the halt",
+                   "into the halt", "hand trade: wait", "hand trade risk")
+UPDATES_SKIP = ("digest:", "setup:", "prog:")        # never a line of their own (repeats / setup steps; the digest's own post)
+
+
+def chat_class(ev: dict) -> str:
+    """entry | exit | result | your_call | emergency | info | test, of one bus event. Pure, never raises."""
+    try:
+        ev = _d(ev)
+        k = str(ev.get("kind") or "")
+        key = str(ev.get("key") or "").lower()
+        nt = str(ev.get("notify_type") or NOTIFY_TYPE.get(k) or "")
+        if k == "test":
+            return "test"
+        if key.startswith("ka:entry"):                 # the 7-day keep-alive's own trade: an entry / exit like any other
+            return "entry"
+        if key.startswith("ka:result"):
+            return "exit"
+        if key.startswith("ka:refused"):               # it did not go through: place 1 MNQ by hand before 16:05 or MFFU closes it
+            return "emergency"
+        if k == "entry" or nt == "trade_opened":
+            return "entry"
+        if k == "exit" or nt == "trade_closed":
+            return "exit"
+        if k == "tp_alert" or key.startswith("tpa:"):
+            return "your_call"
+        words = f"{key} {str(ev.get('title') or '').lower()}"
+        back = key.startswith("back:") or ":back:" in key or re.sub(r"^[^\w]+", "", str(ev.get("title") or "").lower()).startswith(
+            "back to normal")
+        if not back and (ev.get("dual") or k in EMERGENCY_KINDS or nt in ("pc_silent", "room_low")
+                         or any(w in words for w in EMERGENCY_WORDS)):
+            return "emergency"
+        if k in ("daily", "payout_ready") or nt in ("daily_summary", "weekly_report", "account_status"):
+            if key.startswith(("digest:", "research:", "breaker:")):
+                return "info"
+            if key.startswith("guard:goal:") and not key.rstrip().endswith(":100"):
+                return "info"
+            return "result"
+        if key.startswith(RESULT_KEYS) or (key.startswith("guard:goal:") and key.rstrip().endswith(":100")):
+            return "result"
+        return "info"
+    except Exception:
+        return "info"
+
+
+def chat_kinds(s: dict | None = None) -> tuple:
+    """notify_settings.json telegram_kinds (default entry, exit, result). Never raises."""
+    try:
+        from . import notify as N
+        v = (s or N.settings()).get("telegram_kinds")
+        return tuple(v) if isinstance(v, (list, tuple)) else TG_DEFAULT
+    except Exception:
+        return TG_DEFAULT
+
+
+def chat_allows(cls: str, s: dict | None = None) -> bool:
+    """True = Telegram / Discord may carry this class (the old direct senders: engine/alerts, tools/cloud_monitor). Never raises."""
+    kinds = chat_kinds(s)
+    return cls == "test" or "all" in kinds or cls in kinds
+
+
+def chat_ok(ev: dict, s: dict | None = None) -> bool:
+    """True = Telegram / Discord may carry this event (its class is in telegram_kinds, "all", or a TEST_ALERT)."""
+    return chat_allows(chat_class(ev), s)
+
+
+def route(ev: dict, s: dict | None = None) -> str:
+    """chat (every channel, as before) | phone (the private ntfy topic + the Olympus app, Telegram the last resort for an
+    emergency) | updates (the dashboard's Updates spot only). Never raises."""
+    try:
+        if chat_ok(ev, s):
+            return "chat"
+        c = chat_class(ev)
+        if c in ("emergency", "your_call", "entry", "exit", "result"):
+            return "phone"
+        from . import notify as N
+        return "phone" if str((s or N.settings()).get("other_alerts") or "updates") == "phone" else "updates"
+    except Exception:
+        return "chat"
+
+
+def _fallback_on(s: dict | None = None) -> bool:
+    try:
+        from . import notify as N
+        return (s or N.settings()).get("emergency_chat_fallback", True) is not False
+    except Exception:
+        return True
+
+
+def updates_level(ev: dict) -> str:
+    """ok | info | warn | bad for the Updates spot."""
+    c = chat_class(ev)
+    try:
+        _n, _w, back = topic_of(ev)
+    except Exception:
+        back = False
+    k = str(_d(ev).get("key") or "").lower()
+    if back or k.startswith("back:") or ":back:" in k or str(_d(ev).get("title") or "").lower().startswith("back to normal"):
+        return "ok"
+    if c == "emergency":
+        return "bad"
+    if str(_d(ev).get("kind")) in ("problem", "channel_down") or _d(ev).get("notify_type") == "problems":
+        return "warn"
+    return "info"
+
+
+def to_updates(ev: dict, title: str = "", body: str = "", now=None, path=None) -> bool:
+    """One line in the dashboard's Updates spot (engine/updates_feed) for an event kept off Telegram. Never raises."""
+    try:
+        ev = _d(ev)
+        key = str(ev.get("key") or "")
+        if key.lower().startswith(UPDATES_SKIP) or ev.get("kind") in ("test",) or ev.get("notify_type") == "setup_progress":
+            return False
+        if not title:
+            title, body = text(ev)
+        first = re.split(r"(?<=[.!?])\s", str(body or "").strip(), maxsplit=1)[0] if body else ""
+        line = str(title or "").strip()
+        if first and first.lower() not in line.lower():
+            line = f"{line.rstrip('.:')}: {first}"
+        try:
+            name = topic_of(ev)[0]
+        except Exception:
+            name = None
+        k = (name or "").split("|")[0] or key or str(ev.get("kind") or "note")
+        from . import updates_feed
+        # next to the bus's own state file (data/updates_feed.json on the PC; a test's temp folder when it moved STATE_PATH)
+        path = path or os.path.join(os.path.dirname(STATE_PATH), os.path.basename(updates_feed.PATH))
+        return updates_feed.add(updates_level(ev), k, line, t=now, path=path)
+    except Exception:
+        return False
+
+
 # ------------------------------------------------------------------------------------------------ deliver
 def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=None, s=None) -> dict:
     """Synchronous delivery of one event (the worker thread; scripts; tests). -> {"key", "receipts" {channel: id}, "failed"
@@ -772,6 +921,25 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                 pass
         silent = is_silent(ev, now=now, s=s)
         order = list(ev.get("only") or channels(cfg))
+        way = route(ev, s)                                 # w8-tgquiet: Telegram / Discord carry entries, exits and results only
+        res["route"] = way
+        last_resort = []
+        if way != "chat":
+            if not ev.get("no_updates"):
+                to_updates(ev, title, body, now=now)
+            if way == "updates":
+                res.update(ok=True, receipts={"updates": "updates:feed"}, tries=1)
+                if res["key"] and not ev.get("no_record"):
+                    with _LOCK:
+                        st = _state(path)
+                        st.setdefault("keys", {})[res["key"]] = time.time() if now is None else now
+                        _save_state(st, path, now)
+                return res
+            if chat_class(ev) == "emergency" and _fallback_on(s):
+                last_resort = [c for c in order if c in CHAT]
+            order = [c for c in order if c not in CHAT]
+            if chat_class(ev) == "emergency" and not ev.get("soft") and not ev.get("need"):
+                ev["need"] = len(order)                    # no Telegram receipt to lean on: BOTH no-secret channels, like send_critical
         dual = ev.get("kind") in DUAL or bool(ev.get("dual"))
         one = _pretty_on() and ev.get("kind") in ("entry", "exit") and not ev.get("dual") and one_message()
         need = int(_f(ev.get("need")) or (2 if dual else 1))
@@ -808,6 +976,20 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                 break
             if all(c in res["receipts"] or c in res.get("held", {}) for c in order):
                 break                                      # nothing left to try (a held Telegram is not retried)
+        if not res["receipts"] and last_resort:
+            # w8-tgquiet: an emergency neither the private ntfy topic nor the Olympus app took: Telegram / Discord, the last resort
+            for ch in last_resort:
+                try:
+                    rid, why = _one(ch, cfg, ev, title, body, silent)
+                except Exception as e:  # noqa: BLE001
+                    rid, why = None, f"{ch} failed: {e.__class__.__name__}"
+                if rid and not str(rid).startswith(HELD):
+                    res["receipts"][ch] = rid
+                    res["failed"].pop(ch, None)
+                    res["last_resort"] = ch
+                    break
+                if not rid:
+                    res["failed"][ch] = why
         res["ok"] = bool(res["receipts"]) or bool(res.get("held") and not res["failed"])
         for ch, why in res["failed"].items():
             log_fail({"key": res["key"], "kind": ev.get("kind"), "channel": ch, "why": why, "tries": res["tries"]}, cfg, log_path)
@@ -976,6 +1158,8 @@ def send(ev: dict, on_done=None, cfg: dict | None = None, wait: bool = False, _z
                 from . import notify as N
                 nt = ev.get("notify_type") or NOTIFY_TYPE.get(ev["kind"])
                 if nt and not N.on(nt):
+                    if chat_class(ev) in ("info", "emergency"):
+                        to_updates(ev)                     # w8-tgquiet: no phone for it, still a line on the dashboard
                     return "off"
             except Exception:
                 pass

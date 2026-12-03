@@ -1,5 +1,15 @@
 # Phone notifications: every trade, in Olympus on your iPhone
 
+> **Telegram = entries, exits, results only (w8-tgquiet, owner 2026-12-03).** `notify_settings.json` `telegram_kinds`
+> (default `["entry", "exit", "result"]`) decides what Telegram / Discord carry (engine/alert_bus.chat_class / route).
+> Emergencies (no stop, open at the halt, hedge risk, bot down, PC silent, room low, 7-day rule, keep-alive failed) go to the
+> private ntfy topic AND the Olympus app (Telegram only as the last resort when neither took it: `emergency_chat_fallback`).
+> Everything else (feed stale, restarts, clock, updates, readiness, back to normal, channel down) goes to the dashboard's
+> Updates spot only (engine/updates_feed -> the status post's `upd`: newest first, <= 15 lines {t, lvl, k, txt}, an `ok`
+> heartbeat line on top when nothing is wrong). `other_alerts: "phone"` = those also on ntfy / the app (never Telegram);
+> `telegram_kinds: ["all"]` = the old routing. Tests: `tests.test_alert_bus` (part o), `tests.test_updates_feed`.
+
+
 Owner, 2026-11-19: "I want notifications on my phone." Since 2026-11-19 your PC sends them straight to the **Olympus** app on your
 iPhone (https://dcondax1-wq.github.io/jarvis/, opened from the Home Screen). No cloud, no GitHub, nothing to copy, free.
 

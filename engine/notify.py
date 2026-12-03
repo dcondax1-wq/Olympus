@@ -89,7 +89,18 @@ DEFAULTS = {
     "morning_brief_at": "07:30",
     "pc_silent_after_min": 20,
     "pc_silent_remind_after_min": 120,
+    # w8-tgquiet 2026-12-03 (owner: "I want the Telegram to only tell me when we enter and when we exit, and then results. I don't
+    # want any of the extra stuff"): what Telegram / Discord carry (engine/alert_bus.chat_class: entry, exit, result, your_call,
+    # emergency, info; "all" = the old way, everything). Emergencies (no stop, hedge risk, bot down, PC silent, room low) go to the
+    # private ntfy topic + the Olympus app instead (Telegram only when neither took it: emergency_chat_fallback); the rest
+    # (feed stale, restarts, clock, updates, readiness ...) goes to the dashboard's Updates spot only (other_alerts "updates";
+    # "phone" = the private ntfy topic + the Olympus app as before, never Telegram).
+    "telegram_kinds": ["entry", "exit", "result"],
+    "emergency_chat_fallback": True,
+    "other_alerts": "updates",
 }
+CHAT_CLASSES = ("entry", "exit", "result", "your_call", "emergency", "info", "all")
+OTHER_ALERTS = ("updates", "phone")
 GOAL_BY_SIZE = {"25K": 1500.0, "50K": 3000.0, "100K": 6000.0, "150K": 9000.0}   # MFFU profit targets (research/lit/mffu_rules.json)
 _CACHE = {"key": None, "val": None}
 
@@ -180,6 +191,12 @@ def merge(raw) -> dict:
     for k in ("daily_summary_at", "morning_brief_at"):
         if isinstance(raw.get(k), str) and hm_min(raw[k], -1) >= 0:
             out[k] = raw[k]
+    if isinstance(raw.get("telegram_kinds"), list):
+        out["telegram_kinds"] = [str(x) for x in raw["telegram_kinds"] if str(x) in CHAT_CLASSES]
+    if isinstance(raw.get("emergency_chat_fallback"), bool):
+        out["emergency_chat_fallback"] = raw["emergency_chat_fallback"]
+    if str(raw.get("other_alerts") or "").strip().lower() in OTHER_ALERTS:
+        out["other_alerts"] = str(raw["other_alerts"]).strip().lower()
     for k, lo, hi in (("pc_silent_after_min", 5, 240), ("pc_silent_remind_after_min", 30, 720)):
         v = raw.get(k)
         if isinstance(v, (int, float)) and not isinstance(v, bool):

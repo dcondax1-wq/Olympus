@@ -77,8 +77,10 @@ EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "bo
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
 # and engine.blitz_grad decide (card_from_feed) could never find a graduation. tests.test_blitz_lane f4.
-EXT_LAST = ("pr", "bf", "glog", "bx")   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
+EXT_LAST = ("upd", "pr", "bf", "glog", "bx")   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
                                   # the other blocks leave; placed before "glance" it pushed ap / ofp / kalshi_live / abl / sg out of the real 11-30 posts)
+                                  # upd (w8-tgquiet 2026-12-03): the dashboard's Updates spot (engine/updates_feed.public: newest first,
+                                  # <= 15 lines {t, lvl, k, txt}, an 'ok' line on top when nothing is wrong); cut to 8 / 4 / 2 / 1 lines
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
@@ -1078,6 +1080,14 @@ def full(snap: dict) -> dict:
             out[k] = snap[k]
     if snap.get("pulse"):                          # a state-change post (engine/state_pulse.py): when, so readers know it is one
         out["pulse"] = int(snap["pulse"])
+    try:                                           # w8-tgquiet: the Updates spot (what the alert bus keeps off Telegram + what this
+        from engine import updates_feed as _uf     # reporter sees wrong right now; privacy: ids / hidden bots / BLITZ out)
+        upd = _uf.public(_uf.read(path=snap.get("upd_path")) if snap.get("upd_path") is not False else [],
+                         now=snap.get("t"), problems=conditions(snap))
+        if upd:
+            out["upd"] = upd
+    except Exception:  # noqa: BLE001
+        pass
     return {k: v for k, v in out.items() if v is not None}
 
 
@@ -1217,7 +1227,7 @@ def _cuts(key: str) -> list:
                     v["k8"].pop(key, None)
         return f
     return {"kalshi_live": [k8("lg", "ls"), k8("e", "dy", "kk", "al", "pn")], "glance": [glance(1000), glance(600)], "glog": [glog(5), glog(3)], "bf": [bfit(1400), bfit(900)], "bx": [bxfit(900), bxfit(500)], "k7": [k7cut], "mf": [eq(4), eq(0)], "brd": [ev(3), ev(1), ev(0)], "life": [ev(0)],
-            "board_trades": [first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)], "pr": [prc(1), prc(2), prc(3)]}.get(key, [])
+            "board_trades": [first(1)], "upd": [first(8), first(4), first(2), first(1)], "at": [at(2), at(1)], "fq": [fq(2), fq(0)], "pr": [prc(1), prc(2), prc(3)]}.get(key, [])
 
 
 def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None) -> tuple:
@@ -1335,6 +1345,8 @@ def _news_of(k, v):
         return {x: v.get(x) for x in ("on", "account", "day", "n", "o", "sk", "f", "g")}
     if k == "ofp" and isinstance(v, dict):                    # big-ofpipe: only a new / closed PAPER trade (or a new day) is news,
         return {x: v.get(x) for x in ("d", "n", "o")}            # never its R, line, level reads or run time (ntfy's day quota)
+    if k == "upd" and isinstance(v, list):                   # w8-tgquiet: a new / changed line is news, never its time or a number in it
+        return [[x.get("k"), x.get("lvl"), re.sub(r"\d+", "#", str(x.get("txt") or ""))] for x in v if isinstance(x, dict)]
     if k == "ck" and isinstance(v, dict) and isinstance(v.get("clk"), list):
         v = {**v, "clk": v["clk"][:1]}                       # the clock's drift moves every run: only ok / not ok is news
     if isinstance(v, dict):
