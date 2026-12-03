@@ -638,16 +638,16 @@
         pts.forEach(function (p, i) {
           var k = p.dd < 0 ? Math.min(1, 0.15 + 0.75 * p.dd / ddMin) : 0, cc = gold.clone().lerp(red, k);
           pos.push(X(i), Y(p.cum), -Z / 2, X(i), Y(p.cum), Z / 2, X(i), floor, Z / 2);
-          col.push(cc.r * 0.55, cc.g * 0.55, cc.b * 0.55, cc.r, cc.g, cc.b, vio.r * 0.18, vio.g * 0.18, vio.b * 0.22);
+          col.push(cc.r * 0.3, cc.g * 0.3, cc.b * 0.3, cc.r * 0.62, cc.g * 0.62, cc.b * 0.62, vio.r * 0.14, vio.g * 0.14, vio.b * 0.2);   // the face stays under the bloom threshold: only the edge glows
           if (i) { var a = (i - 1) * 3, b = i * 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2); }
         });
         var geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
         var grp = new T.Group(); grp.add(new T.Mesh(geo, mat));
         var mats = [mat], geos = [geo];
         if (c.h && c.h.ribbon) {
-          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.11, color: 'gold' }); if (edge.material) edge.material.toneMapped = false; grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
+          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.11, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
           var dips = []; pts.forEach(function (p, i) { if (i && p.dd < 0) dips.push(i); });
           dips.forEach(function (i) { var d = c.h.ribbon([[X(i - 1), Y(pts[i - 1].cum), Z / 2 + 0.02], [X(i), Y(pts[i].cum), Z / 2 + 0.02]], { width: 0.16, color: 'red', opacity: 0.9 }); grp.add(d); });
         }
@@ -685,7 +685,7 @@
           resize: function () {},
           dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
         };
-      }, { poster: function () { return drawPoster(); }, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 }, host: stage.closest('.x-card, .xp-glass') || stage });
+      }, { poster: function () { return drawPoster(); }, fx: { bloom: 0.85, threshold: 0.7, chroma: 0, grain: 0, vignette: 0 }, host: stage.closest('.x-card, .xp-glass') || stage });
       if (!v) return null;
       api.dispose = function () { if (v.remove) v.remove(); };
       stage.classList.add('xp-3d');
