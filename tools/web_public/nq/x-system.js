@@ -230,6 +230,7 @@
     if (m.score) { big.appendChild(el('b', m.score.lvl, String(m.score.ok))); big.appendChild(el('span', null, '/' + m.score.of)); big.appendChild(el('em', null, ' OK')); }
     else big.appendChild(el('b', 'grey', '—'));
     r.appendChild(big);
+    if (m.none) r.appendChild(el('div', 'xs-upd xs-none', 'Waiting for the PC'));
     if (m.updated) {
       var u = el('div', 'xs-upd');
       u.appendChild(el('span', null, m.updated.age == null ? 'Updated —' : 'Updated ' + ago(m.updated.age)));
@@ -365,12 +366,11 @@
       var top = el('div', 'xs-top'); top.appendChild(el('h2', 'xs-title', 'System')); top.appendChild(el('span', 'xs-ro', 'read only')); w.appendChild(top);
       if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'DEMO: a cleaned Nov 27 post, not your PC.'));
       if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT ' + ageText(m.pulse.age) + ' · showing its last post'));
-      if (m.none && !st.sample) w.appendChild(el('div', 'xs-banner', 'No PC post yet · nothing made up'));
       w.appendChild(drawHead(m));
       if (m.units.length) {
         stage.textContent = ''; stage.appendChild(glHost); stage.appendChild(drawRack(m)); w.appendChild(stage);
       }
-      w.appendChild(drawNeeds(m));
+      if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
       host.textContent = ''; host.appendChild(w);
       want3d();
     }

@@ -136,7 +136,7 @@ def part_c(shots: bool):
             pg.add_init_script("window.__LITE__ = " + json.dumps(lite) + ";")
             pg.route("**/ntfy.sh/**", lambda route: route.fulfill(status=200, content_type="application/x-ndjson", body=""))
             pg.goto(base + "/nq/lab-system.html" + q, wait_until="domcontentloaded")
-            pg.wait_for_selector(".xs-banner" if name == "none-390" else ".xs-head", timeout=15000)
+            pg.wait_for_selector(".xs-none" if name == "none-390" else ".xs-head", timeout=15000)
             pg.wait_for_timeout(2500 if "gl" in q else 1000)
             if name == "demo-390":
                 pg.click(".xs-u[data-id=nt] summary")
@@ -164,7 +164,8 @@ def part_c(shots: bool):
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
-    check("c. no post: the honest banner, no unit", any("No PC post" in b for b in N["banner"]) and N["units"] == 0, N)
+    check("c. no post: ONE empty state (the head card 'Waiting for the PC'), no banner, no unit, no needs card", "Waiting for the PC" in N["text"] and not N["banner"]
+          and N["units"] == 0 and "NEEDS YOU" not in N["text"].upper() and "made up" not in N["text"], N)
     check("c. reduced motion: the pulse does not animate", out["reduced-390"]["anim"] == "none", out["reduced-390"]["anim"])
     if not has_design:
         print("SKIP c. design tokens: nq/x-design.css not on this branch (lands with the lead's merge)")
