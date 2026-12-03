@@ -315,3 +315,5 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 .x-btn { background: linear-gradient(180deg, rgba(var(--x-violet-rgb), .22), rgba(var(--x-violet-rgb), .06)); border-color: rgba(200, 160, 255, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px -4px rgba(var(--x-violet-rgb), .8); font-family: var(--x-data); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .x-btn--gold { color: var(--x-gold); background: linear-gradient(180deg, rgba(var(--x-gold-rgb), .16), rgba(var(--x-gold-rgb), .03)); border-color: rgba(var(--x-gold-rgb), .75); box-shadow: inset 0 1px 0 rgba(255, 240, 200, .3), 0 0 20px -4px rgba(var(--x-gold-rgb), .7); }
 .x-btn--ghost { background: transparent; border-color: rgba(190, 150, 255, .3); box-shadow: none; }
+/* text that sits on the world (not in a panel) keeps a dark halo so it reads over bright 3D */
+.x-sechead__t, .x-sechead__t h2 { text-shadow: 0 1px 2px #000, 0 0 14px rgba(0, 0, 0, .9); }
