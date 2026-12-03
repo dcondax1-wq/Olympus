@@ -144,7 +144,7 @@
       if (n == null) { u.textContent = '—'; cur = null; return; }
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
       else if (cur == null) countUp(u, 0, n, fmt);
-      else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else odometer(u, fmt(n)); }
+      else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); }
       cur = n;
       w.setAttribute('aria-label', fmt(n) + (rr == null ? '' : ', ' + fmtR(rr)));
     }
@@ -205,6 +205,7 @@
   function tilt(node, o) {
     if (!node || node._xtilt) return node; node._xtilt = 1;
     node.classList.add('x-tilt');
+    if (W.NQX && W.NQX.motion && W.NQX.motion.tilt) { node.appendChild(el('span', 'x-tilt__sheen', '', { 'aria-hidden': 'true' })); W.NQX.motion.tilt(node); return node; }   /* motion owns timing: its tilt sets --nqm-rx/ry/gx/gy, styled here */
     if (reduced() || !W.requestAnimationFrame) return node;
     var max = (o && o.max) || 6, sheen = el('span', 'x-tilt__sheen', '', { 'aria-hidden': 'true' }), raf = 0, px = 0, py = 0;
     node.appendChild(sheen);
@@ -265,7 +266,7 @@
   }
   /* ibtn(iconName, label, onClick) - a 44 px icon button */
   function ibtn(name, label, onClick) {
-    var b = el('button', 'x-ibtn', '', { type: 'button', 'aria-label': label || name }); b.appendChild(icon(name));
+    var b = el('button', 'x-ibtn', '', { type: 'button', 'aria-label': label || name, 'data-press': '' }); b.appendChild(icon(name));
     if (onClick) b.addEventListener('click', onClick); return b;
   }
   /* demoBadge() - the solid gold DEMO badge for fixture screens */
@@ -405,7 +406,7 @@
     o = o || {};
     var nav = el('nav', 'x-tabbar' + (o.fixed === false ? ' x-tabbar--static' : ''), '', { 'aria-label': o.label || 'Sections' });
     items.forEach(function (it) {
-      var a = el(it.href ? 'a' : 'button', 'x-tab', '', it.href ? { href: it.href } : { type: 'button' });
+      var a = el(it.href ? 'a' : 'button', 'x-tab', '', it.href ? { href: it.href, 'data-press': '' } : { type: 'button', 'data-press': '' });
       var ti = el('span', 'x-tab__ico', it.icon ? '' : (it.ico || '•'), { 'aria-hidden': 'true' }); if (it.icon) ti.appendChild(icon(it.icon)); a.appendChild(ti); a.appendChild(el('span', '', it.label));
       if (it.id === o.value) a.setAttribute('aria-current', 'page');
       a.addEventListener('click', function (e) {
@@ -497,10 +498,10 @@
   }
 
   // ---------------------------------------------------------------- ticker strip
-  /* ticker([{k, v, tone}], {seconds: 40, label}) ; pauses when off screen / tab hidden; reduced motion = a swipeable strip */
+  /* ticker([{k, v, tone}], {run: false, seconds: 40, label}) ; run: true = the endless marquee (off by default: motion rule) ; pauses when off screen / tab hidden; reduced motion = a swipeable strip */
   function ticker(items, o) {
     o = o || {}; more();
-    var w = el('div', 'x-ticker', '', { role: 'region', 'aria-label': o.label || 'Ticker' }), run = el('div', 'x-ticker__run');
+    var w = el('div', 'x-ticker' + (o.run ? ' x-ticker--run' : ''), '', { role: 'region', 'aria-label': o.label || 'Ticker' }), run = el('div', 'x-ticker__run');
     function group(hidden) {
       var g = el('div', 'x-ticker__group', '', hidden ? { 'aria-hidden': 'true' } : null);
       (items || []).forEach(function (it) {

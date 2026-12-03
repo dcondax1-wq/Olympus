@@ -6,7 +6,7 @@
 /* 1. TOKENS */
 :where(:root) {
 --x-bg0: #000000; --x-bg1: #05040a; --x-bg2: #0b0912; --x-bg3: #14111c; --x-bg4: #1d1828;
---x-glass: rgba(22, 17, 34, .62); --x-glass-2: rgba(30, 22, 46, .72); --x-glass-solid: #120f1a; --x-blur: 18px;
+--x-glass: rgba(22, 17, 34, .62); --x-glass-2: rgba(30, 22, 46, .72); --x-glass-solid: #120f1a; --x-blur: var(--nqx-blur, 16px);
 --x-card-a: #16131e; --x-card-b: #050309; --x-card-hi: rgba(236, 226, 255, .08);
 --x-line: #3e255e; --x-line-2: #4d2e76; --x-line-soft: rgba(157, 89, 238, .18); --x-rim: rgba(186, 140, 255, .55);
 --x-violet: #9d59ee; --x-violet-rgb: 157, 89, 238; --x-lav: #dacbf0; --x-deep: #2a1748;
@@ -28,7 +28,8 @@
 --x-e2: 0 1px 0 var(--x-card-hi) inset, 0 0 0 1px rgba(var(--x-violet-rgb), .06) inset, 0 12px 30px -8px rgba(0, 0, 0, .75), 0 0 26px -6px rgba(var(--x-violet-rgb), .22);
 --x-e3: 0 1px 0 var(--x-card-hi) inset, 0 24px 60px -12px rgba(0, 0, 0, .85), 0 0 44px -8px rgba(var(--x-violet-rgb), .4);
 --x-glow: 0 0 18px rgba(var(--x-violet-rgb), .45);
---x-ease: cubic-bezier(.2, .8, .2, 1); --x-spring: cubic-bezier(.34, 1.4, .5, 1); --x-fast: 200ms; --x-med: 280ms; --x-slow: 350ms;
+/* timing = motion lane's tokens (x-motion.css); fallbacks apply when x-motion is not loaded */
+--x-ease: var(--nqm-ease, cubic-bezier(.2, .8, .2, 1)); --x-spring: var(--nqm-spring, cubic-bezier(.34, 1.56, .64, 1)); --x-fast: var(--nqm-fast, 200ms); --x-med: var(--nqm-base, 280ms); --x-slow: var(--nqm-slow, 350ms);
 --x-tap: 44px; --x-tilt: 6deg;
 }
 /* 2. BASE */
@@ -77,11 +78,11 @@
 .x-card__title .x-ico { margin-right: 6px; color: var(--x-violet); }
 .x-card__foot { margin-top: var(--x-3); font-size: var(--x-fs-sm); color: var(--x-muted); }
 /* 3D tilt: NQX.design.tilt(el) writes --x-rx / --x-ry from the finger; the sheen follows */
-.x-tilt { transform: perspective(900px) rotateX(var(--x-rx, 0deg)) rotateY(var(--x-ry, 0deg)); transform-style: preserve-3d; transition: transform var(--x-slow) var(--x-ease); will-change: transform; }
+.x-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, var(--x-rx, 0deg))) rotateY(var(--nqm-ry, var(--x-ry, 0deg))); transform-style: preserve-3d; transition: transform var(--x-slow) var(--x-ease); will-change: transform; }
 .x-tilt.is-tilting { transition: transform 80ms linear; }
 .x-tilt__sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity var(--x-med) linear;
-  background: radial-gradient(60% 50% at var(--x-mx, 50%) var(--x-my, 0%), rgba(236, 226, 255, .14), transparent 70%); }
-.x-tilt.is-tilting .x-tilt__sheen { opacity: 1; }
+  background: radial-gradient(60% 50% at var(--nqm-gx, var(--x-mx, 50%)) var(--nqm-gy, var(--x-my, 0%)), rgba(236, 226, 255, .14), transparent 70%); }
+.x-tilt.is-tilting .x-tilt__sheen, .x-tilt[style*="--nqm-gx"] .x-tilt__sheen { opacity: 1; }
 .x-lift { transform: translateZ(24px); }
 /* age chip v6: one style everywhere. data-age = live (pulsing mint dot) | min ("3 min") | stale (red STALE + time) | none | demo */
 .x-age { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; height: 22px; padding: 0 9px; border-radius: var(--x-r-pill); white-space: nowrap;
@@ -221,7 +222,7 @@
 @keyframes xFlash { from { opacity: 1; } to { opacity: 0; } }
 .x-enter { opacity: 0; transform: translateY(16px); }
 .x-enter.is-in { opacity: 1; transform: none; transition: opacity var(--x-slow) var(--x-ease), transform var(--x-slow) var(--x-ease); transition-delay: var(--x-delay, 0ms); }
-.x-enter.is-in.x-tilt { transform: perspective(900px) rotateX(var(--x-rx, 0deg)) rotateY(var(--x-ry, 0deg)); }
+.x-enter.is-in.x-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, var(--x-rx, 0deg))) rotateY(var(--nqm-ry, var(--x-ry, 0deg))); }
 .x-ring.x-pop { animation: xPop var(--x-slow) var(--x-spring) both; } @keyframes xPop { from { opacity: 0; transform: scale(.86); } }
 /* 13. REDUCED MOTION, LOW POWER, SUNLIGHT */
 @media (prefers-reduced-motion: reduce) {
@@ -232,7 +233,7 @@
   .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d > span, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
 }
 html.x-calm .x-skel::after, html.x-calm .x-pill::after, html.x-calm .x-live::after, html.x-calm .x-dot, html.x-calm .x-age::before { animation: none !important; }
-html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }
+html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar, html[data-motion=low] .x-glass--blur, html[data-motion=low] .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }
 @media (prefers-reduced-transparency: reduce) { .x-glass--blur, .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); } }
 html.sun .x-card { background: #000; border-color: #8a6cc0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.sun .x-muted, html.sun .x-k, html.sun .x-metric__k, html.sun .x-tile__k { color: #ddd6ea; }
