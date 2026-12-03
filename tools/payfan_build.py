@@ -35,6 +35,8 @@ import payout25 as P25  # noqa: E402
 
 U, SA, np = BL.U, BL.SA, BL.np
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "payfan.json")
+LANE = {"Zlarior 50K": "Builder 50K", "Zlarior 25K #2": "25K #2", "ATLAS 25K": "ATLAS 25K"}   # the deck's public lane names
+OUT_PATHS = os.path.join(ROOT, "tools", "web_public", "nq", "payfan_paths.json")
 H = 60                                         # sessions ahead
 BLOCK = 5
 CME_CLOSED = {"2026-11-26", "2026-12-25", "2027-01-01", "2027-03-26"}
@@ -53,6 +55,77 @@ STATE = {
                            "note": "eval +$19, needs +$1,500 then funds (LIT eval, LIT + ATLAS $250 funded)"},
     },
 }
+
+
+# dash-core 2026-12-03 (QA: the fan ran from Nov 27 balances while the accounts had moved): today's state comes from the PC's own
+# signed status post (tools/board.py fetch_lite, the same feed the Accounts lane reads: board cards + the "mf" block), falling back
+# to the state file / STATE only when that post is missing or the bot is stopped (a stopped bot posts its paper twin's numbers).
+# Rapid EOD 25K: its rules are in docs/ACCOUNT_RULES.md but this simulator has no Rapid plan (uprisk.EPLAN = Builder only): left out.
+LIVE_MAP = {  # mf row name prefix -> (state key, stage, plan, mix, start balance, MLL)
+    "Zlarior 50K": ("Zlarior 50K", "eval", "builder50k", "LIT", 50000.0, 2000.0),
+    "Zlarior 25K #2": ("Zlarior 25K #2", "eval", "builder25k", "LIT+ATLAS", 25000.0, 1000.0),
+    "ATLAS 25K": ("ATLAS 25K", "funded", "builder25k", "ATLAS", 25000.0, 1000.0),
+}
+
+
+def _sessions_between(a: str, b: str) -> int:
+    d, z, n = dt.date.fromisoformat(a), dt.date.fromisoformat(b), 0
+    while d <= z:
+        n += d.weekday() < 5 and d.isoformat() not in CME_CLOSED
+        d += dt.timedelta(days=1)
+    return n
+
+
+def live_state(lite=None):
+    """{asof, accounts, source} from the PC's live post, or None (no post / bot stopped / nothing usable)."""
+    try:
+        import board as BD                     # tools/board.py (same folder)
+        if lite is None:
+            lite = BD.fetch_lite()
+        if not isinstance(lite, dict) or BD.bot_stopped(lite):
+            return None
+    except Exception as e:  # noqa: BLE001  (offline cloud, no feed): the caller falls back
+        print("live state: not read:", e.__class__.__name__)
+        return None
+    t = lite.get("t")
+    if not isinstance(t, (int, float)):
+        return None
+    et = dt.datetime.fromtimestamp(t, dt.timezone(dt.timedelta(hours=-5)))   # ET (EST in Dec-Feb; the date is all we need)
+    asof = et.date().isoformat()
+    cards = {"Zlarior 50K": (lite.get("board") or {}).get("lit") or {}, "ATLAS 25K": (lite.get("board") or {}).get("atlas") or {}}
+    accounts = {}
+    for r in ((lite.get("mf") or {}).get("a") or []):
+        nm = str(r.get("nm") or "")
+        hit = next((k for k in LIVE_MAP if nm.startswith(k)), None)
+        if not hit or "blitz" in nm.lower():
+            continue
+        key, stage, plan, mix, start, mll = LIVE_MAP[hit]
+        eq = [float(x) for x in (r.get("eq") or []) if isinstance(x, (int, float))]
+        card = cards.get(hit) or {}
+        bal = card.get("balance")
+        profit = round(float(bal) - start, 2) if isinstance(bal, (int, float)) else (eq[-1] if eq else None)
+        if profit is None:
+            continue
+        floor = card.get("floor")
+        peak = max([profit] + eq + ([float(floor) - start + mll] if isinstance(floor, (int, float)) else []))
+        a = {"stage": stage, "plan": plan, "mix": mix, "profit": profit, "peak": round(peak, 2)}
+        if stage == "funded":
+            f = r.get("f") or {}
+            cp, bd = f.get("cp"), f.get("bd")
+            if not (isinstance(cp, (int, float)) and isinstance(bd, (int, float))):
+                continue
+            a["cycle_days"] = [float(bd), round(float(cp) - float(bd), 2)]
+            a["note"] = (f"funded balance ${profit:,.0f} (MFFU shows profit), cycle profit ${cp:,.0f} over {f.get('cd', '?')} days, "
+                         f"best day ${bd:,.0f} (PC post {asof})")
+        else:
+            a["sessions"] = _sessions_between(str(r.get("sd") or asof), asof) if r.get("sd") else 0
+            tgt = U.EPLAN[plan]["tgt"]
+            a["note"] = f"eval {'+' if profit >= 0 else '-'}${abs(profit):,.0f}, needs +${tgt:,.0f} then funds (PC post {asof})"
+        accounts[key] = a
+    if not accounts:
+        return None
+    return {"asof": asof, "source": "PC status post (tools/board.py fetch_lite: board cards + mf block)", "accounts": accounts,
+            "left_out": ["Rapid EOD 25K: no Rapid plan in the simulator (uprisk.EPLAN)"]}
 
 
 def calendar(start: str, n: int):
@@ -91,13 +164,24 @@ def pct(M, q):
     return [round(float(x)) for x in np.percentile(M, q, axis=0)]
 
 
+SAMPLE = 64
+
+
+def sample(M, state):
+    """dash-core 2026-12-03: 64 of the simulated paths themselves (evenly spaced over the run, $ rounded to 5), each with its end
+    state: P = passed / paid, B = blown, A = still alive at the horizon. Drawn by the deck's Core as the fan of light."""
+    n = len(M)
+    idx = sorted({int(round(i)) for i in np.linspace(0, n - 1, min(SAMPLE, n))})
+    return [{"r": state[i], "y": [int(5 * round(float(v) / 5)) for v in M[i]]} for i in idx]
+
+
 def run_funded(name, a, BY, PP, dates):
     z = {"ATLAS": {"ATLAS": ("fq", None)}, "LIT": {"LIT": ("fq", None)},
          "LIT+ATLAS": {"LIT": ("fq", None), "ATLAS": ("stack", 250.0, 0.3)}}[a["mix"]]
     P = U.fplan(a["plan"])[0]
     line1 = float(P["buffer"]) + float(P["pay_min"])         # MFFU's smallest payout is possible here
     lineM = float(P["buffer"]) + float(P["pay_max"])         # today's habit: ask the full max
-    M, first, dead, hit1 = [], [], 0, []
+    M, first, dead, hit1, endst = [], [], 0, [], []
     for seq in PP:
         f = funded_obj(a["plan"], z, a)
         row, fk, h1, lost = [], None, None, False
@@ -118,11 +202,12 @@ def run_funded(name, a, BY, PP, dates):
         dead += lost
         first.append(fk)
         hit1.append(h1)
+        endst.append("B" if lost else "P" if fk is not None else "A")
     M = np.array(M)
     fk = [k for k in first if k is not None]
     h1 = [k for k in hit1 if k is not None]
     n = len(PP)
-    return {"fan": {"p10": pct(M, 10), "p50": pct(M, 50), "p90": pct(M, 90)},
+    return {"fan": {"p10": pct(M, 10), "p50": pct(M, 50), "p90": pct(M, 90)}, "paths": sample(M, endst),
             "lines": {"first_min": line1, "first_max": lineM, "floor": None},
             "p_first_by_end": round(100.0 * len(fk) / n, 1), "first_median_session": float(np.median(fk)) + 1 if fk else None,
             "first_p25_session": float(np.percentile(fk, 25)) + 1 if fk else None, "first_p75_session": float(np.percentile(fk, 75)) + 1 if fk else None,
@@ -134,7 +219,7 @@ def run_eval(name, a, BYe, BYf, z_f, PP, dates):
     E = U.EPLAN[a["plan"]]
     ecfg = U.ecfg_of(None, a["plan"])
     fcfg = U.F25 if a["plan"] == "builder25k" else U.F50
-    M, first, passk, dead, funded_dead = [], [], [], 0, 0
+    M, first, passk, dead, funded_dead, endst = [], [], [], 0, 0, []
     for seq in PP:
         e = U.Eval(ecfg, a["plan"])
         e.bal, e.peak, e.s = float(a["profit"]), max(0.0, float(a["profit"]), float(a.get("peak", 0))), int(a.get("sessions", 0))
@@ -169,12 +254,13 @@ def run_eval(name, a, BYe, BYf, z_f, PP, dates):
         funded_dead += lost_f
         passk.append(pk)
         first.append(fk)
+        endst.append("B" if (lost_e or lost_f) else "P" if pk is not None else "A")
     M = np.array(M)
     n = len(PP)
     pk = [k for k in passk if k is not None]
     fk = [k for k in first if k is not None]
     P = U.fplan(a["plan"])[0]
-    return {"fan": {"p10": pct(M, 10), "p50": pct(M, 50), "p90": pct(M, 90)},
+    return {"fan": {"p10": pct(M, 10), "p50": pct(M, 50), "p90": pct(M, 90)}, "paths": sample(M, endst),
             "lines": {"pass": E["tgt"], "floor": -E["mll"]},
             "p_pass_by_end": round(100.0 * len(pk) / n, 1), "pass_median_session": float(np.median(pk)) + 1 if pk else None,
             "p_first_by_end": round(100.0 * len(fk) / n, 1), "first_median_session": float(np.median(fk)) + 1 if fk else None,
@@ -188,12 +274,19 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=600)
     ap.add_argument("--state", default=os.path.join(ROOT, "tools", "web_public", "nq", "payfan_state.json"))
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--offline", action="store_true", help="do not read the PC post (state file / STATE defaults)")
     a = ap.parse_args(argv)
     import logging
     logging.getLogger("engine.sizing").setLevel(logging.ERROR)
-    st = STATE
-    if os.path.exists(a.state):
+    st = None if a.offline else live_state()
+    if st:                                                   # today's real balances: keep them for the next offline run
+        if not a.no_save:
+            json.dump(st, open(a.state, "w", encoding="utf-8"), indent=1)
+            print("wrote", os.path.relpath(a.state, ROOT), "from the PC post of", st["asof"])
+    elif os.path.exists(a.state):
         st = json.load(open(a.state, encoding="utf-8"))
+    else:
+        st = STATE
     t0 = time.time()
     S = SA.data()["S"]
     PP = paths(S, a.n)
@@ -204,7 +297,7 @@ def main(argv=None):
     out = {"v": 1, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "asof": st["asof"], "n": a.n,
            "horizon": H, "dates": dates, "market": "2026-like market (blocks of the 2026 Jan-Oct sessions; an estimate, not a promise)",
            "rules": "MFFU Builder: target / buffer / EOD trailing MLL / soft DLL / 2 traded days / best day <= 50% / 48 h / request the plan max",
-           "accounts": {}}
+           "state_source": st.get("source", "STATE defaults / state file"), "left_out": st.get("left_out", []), "accounts": {}}
     for nm, ac in st["accounts"].items():
         if ac["stage"] == "funded":
             BY = {"ATLAS": BYa, "LIT": BYl, "LIT+ATLAS": BYs}[ac["mix"]]
@@ -219,8 +312,11 @@ def main(argv=None):
         out["accounts"][nm] = r
         print(nm, {k: v for k, v in r.items() if k not in ("fan", "note", "lines")}, f"({time.time() - t0:.0f}s)", flush=True)
     if not a.no_save:
+        # the sample paths go to their own file (the deck's Core loads it lazily); payfan.json stays small for the live payfan card
+        pdoc = {"v": 1, "built": out["built"], "asof": out["asof"], "accounts": {LANE.get(k, k): r.pop("paths", []) for k, r in out["accounts"].items()}}   # lane names (deck rule)
         json.dump(out, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
-        print("wrote", os.path.relpath(OUT, ROOT))
+        json.dump(pdoc, open(OUT_PATHS, "w", encoding="utf-8"), separators=(",", ":"))
+        print("wrote", os.path.relpath(OUT, ROOT), "+", os.path.relpath(OUT_PATHS, ROOT))
     return 0
 
 
