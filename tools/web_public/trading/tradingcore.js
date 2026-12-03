@@ -100,7 +100,7 @@ function clean(x) {
 /** a LIVE row's account: its key ("ak"), name and last 4 digits only ("a4"); a row without one = the bot's own account */
 function liveAcct(x, bot) {
   const k = typeof x.ak === 'string' && /^[a-z0-9_]{2,24}$/.test(x.ak) ? x.ak : acctKey('', bot);
-  return { ak: k, an: acctName(k), a4: /^\d{4}$/.test(String(x.a4 || '')) ? String(x.a4) : null };
+  return { ak: k, an: acctName(k), a4: null };   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id
 }
 /** the futures session day of an ET time: from 18:00 ET it is the next day's session, and a weekend lands on Monday (the calendar is Mon-Fri) */
 export function sessionDay(p) {
@@ -140,7 +140,7 @@ export function feedRows(lite, nowS) {
       const [t, xt, d, q, e, s, tg, k, usd, r] = v, bot0 = ACCTS[acctKey(a.id)] ? ACCTS[acctKey(a.id)].bot : null;
       const ak = acctKey(a.id, bot0 || 'LIT'); if (!ak) continue;
       const bot = bot0 || 'LIT', p = etParts(t) || {};
-      const row = clean({ id: `live.feed.${ak}.${t}`, bot, src: 'live', ak, a4: a.l4, day: sessionDay(p), hm: p.hm, t, xt: num(xt), side: num(d) < 0 ? 'SHORT' : 'LONG', q: num(q),
+      const row = clean({ id: `live.feed.${ak}.${t}`, bot, src: 'live', ak, a4: null, day: sessionDay(p), hm: p.hm, t, xt: num(xt), side: num(d) < 0 ? 'SHORT' : 'LONG', q: num(q),
         e: num(e), s: num(s), tg: num(tg), x: null, k: k || '', usd: num(usd), r: num(r), open: num(xt) == null, feed: true });
       if (row) out.push(row);
     }

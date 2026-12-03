@@ -229,9 +229,9 @@ def browser(sc):
     st = s.get("stats") or {}
     check("b. SAMPLE overview: the brain in 3D (r160, hq, 7,000 neurons, synapses, <= 10 draw calls)", str(s.get("mode", "")).startswith("3d") and st.get("three") == "160"
           and st.get("neurons", 0) >= 2600 and st.get("synapses", 0) > 300 and 0 < st.get("calls", 99) <= 10, (s.get("mode"), st))
-    check("b. SAMPLE overview: the SAMPLE banner + pill, 6 region tags, a 6-region dock, 'Coming up soon' ranks the trading regions",
-          "SAMPLE" in s.get("banner", "") and s.get("pill") == "SAMPLE" and s.get("tags") == ["lit", "atlas", "blitz", "of", "learn", "risk"] and s.get("dock") == s.get("tags")
-          and s.get("soon", [])[:1] in (["atlas"], ["lit"]) and len(s.get("soon", [])) == 4, s)
+    check("b. SAMPLE overview: the SAMPLE banner + pill, 5 region tags (BLITZ hidden on a page, fix-blitzpublic 2026-12-03), a 5-region dock, 'Coming up soon' ranks the trading regions",
+          "SAMPLE" in s.get("banner", "") and s.get("pill") == "SAMPLE" and s.get("tags") == ["lit", "atlas", "of", "learn", "risk"] and s.get("dock") == s.get("tags")
+          and s.get("soon", [])[:1] in (["atlas"], ["lit"]) and len(s.get("soon", [])) == 3, s)
     check("b. a tap on the brain flies into that region (ORDER FLOW: the room opens, #of in the address)", (o.get("tap") or {}) == {"r": "of", "hash": "#of", "sel": "of"}, o.get("tap"))
     ls = o.get("litSample") or {}
     check("b. LIT room (SAMPLE): next trade with its 7 steps (Limit now), waiting for, 3.5 pts, limit / stop / target", "London low" in ls.get("setup", "") and len(ls.get("chain", [])) == 7
@@ -251,16 +251,16 @@ def browser(sc):
           and any("London low" in t for t in lv.get("think", [])) and "not in its report yet" in lv.get("thinkSrc", "") and "SAMPLE" not in lv.get("money", ""), {k: lv.get(k) for k in ("setup", "chain", "thinkSrc")})
     at = o.get("atlas") or {}
     check("b. ATLAS room: 3 lobes with their steps, a chart", at.get("r") == "atlas" and at.get("lobes") == ["ema", "macd", "sr"] and at.get("chart"), {k: at.get(k) for k in ("r", "lobes", "chart")})
-    check("b. ORDER FLOW room: 23 of 60 not in this post -> 'Not collecting yet' honest; BLITZ room OFF, not thinking", (o.get("of") or {}).get("r") == "of" and (o.get("blitz") or {}).get("status") == "OFF"
-          and "not thinking" in (o.get("blitz") or {}).get("body", ""), ((o.get("of") or {}).get("setup"), (o.get("blitz") or {}).get("status")))
+    check("b. ORDER FLOW room: 23 of 60 not in this post -> 'Not collecting yet' honest; no BLITZ room (hidden: #blitz opens nothing of it)", (o.get("of") or {}).get("r") == "of" and (o.get("blitz") or {}).get("status") != "OFF"
+          and "BLITZ" not in (o.get("blitz") or {}).get("body", ""), ((o.get("of") or {}).get("setup"), (o.get("blitz") or {}).get("status")))
     pl = o.get("litPlus") or {}
     check("b. the PC's new fields on a real post: its next line + think lines + FVG drawn", "London low sweep" in pl.get("setup", "") and pl.get("think", [""])[0].startswith("Checks") and "fvg" in pl.get("legend", []), {k: pl.get(k) for k in ("setup", "legend", "think")})
     tr = o.get("trade") or {}
     check("b. in a trade: IN A TRADE on the LIT room, entry / stop / target", "IN A TRADE" in tr.get("body", "") and tr.get("px", [None, None])[1] == "26,178.00", tr.get("px"))
     check("b. no sideways scroll at 390; every tap target >= 44 px", (o.get("sampleGeo") or {}).get("wide") is False and (o.get("liveGeo") or {}).get("wide") is False
           and not (o.get("sampleGeo") or {}).get("small") and not (o.get("liveGeo") or {}).get("small"), (o.get("sampleGeo"), o.get("liveGeo")))
-    check("b. 2D fallback (?lite=2d, reduced motion): 6 glowing regions, the chart in 2D, a tap opens a room", (o.get("flat") or {}) == {"mode": "2d", "n": 6, "chart": "2d"} and o.get("flatPick") == "risk", (o.get("flat"), o.get("flatPick")))
-    check("b. account ids never on screen", all("6018" not in (o.get(k) or {}).get("body", "") and "MFFUSF" not in (o.get(k) or {}).get("body", "") for k in ("litLive", "atlas", "trade", "risk")))
+    check("b. 2D fallback (?lite=2d, reduced motion): 5 glowing regions (BLITZ hidden), the chart in 2D, a tap opens a room", (o.get("flat") or {}) == {"mode": "2d", "n": 5, "chart": "2d"} and o.get("flatPick") == "risk", (o.get("flat"), o.get("flatPick")))
+    check("b. account ids never on screen", all("7350" not in (o.get(k) or {}).get("body", "") and "MFFUSF" not in (o.get(k) or {}).get("body", "") for k in ("litLive", "atlas", "trade", "risk")))
 
 
 def main():

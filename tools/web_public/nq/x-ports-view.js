@@ -147,10 +147,11 @@
       var check = function (n) {
         n = n || 0;
         if (!box.isConnected) return;
-        var drawn = !!(v && v.frames > 0);
+        var drawn = !!(v && v.frames > 0) || box.classList.contains('nqgl-drawn');
         if (drawn && v.quality !== 'off') host.classList.add('is-3d'); else { host.classList.remove('is-3d'); if (n < 8) setTimeout(function () { check(n + 1); }, 700); }
       };
       if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off') check(0); });
+      box.addEventListener('nqx-gl-drawn', function () { check(0); });   // x-gl: the first real frame (dash-gl 1a6795c0)
       return { dispose: function () { try { v.remove(); } catch (e) { /* gone */ } if (box.parentNode) box.parentNode.removeChild(box); } };
     } catch (e) { if (box.parentNode) box.parentNode.removeChild(box); return null; }
   }
@@ -160,7 +161,7 @@
   function DZ() { return NQX.design && NQX.design.card ? NQX.design : null; }
   var ICON = { pc: 'cpu', bars: 'trendUp', nt: 'link', ticks: 'bolt', home: 'layers', brief: 'news', econ: 'calendar', week: 'calendar', liq: 'target',
     vol: 'flame', trades: 'wallet', review: 'grid', health: 'shield', roll: 'refresh', site: 'wifi' };
-  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
+  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off', paused: 'off' };
   function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
   // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
   function ageChip(p, now, demo) {
@@ -171,7 +172,7 @@
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
-    if (p.date) o.label = function (lvl) { return lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
+    if (p.date) o.label = function (lvl) { return p.state === 'paused' ? 'since ' + p.date : lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
     var a = d.age(ms, o);
     // an older x-design without {label}: put the same words on it ourselves (level + colour stay the helper's)
     if (o.label && a.el && typeof o.label === 'function') { var want = o.label(a.level || a.el.getAttribute('data-age'), ms, now); if (want && a.el.textContent !== want) a.el.textContent = want; }
@@ -196,7 +197,7 @@
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
     big.appendChild(el('span', 'xp-score-t', 'feeds live'));
     var chips = el('div', 'xp-chips');
-    ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) {
+    ['late', 'warn', 'stale', 'down', 'unknown', 'paused'].forEach(function (k) {
       if (!sc.counts[k]) return;
       var t = sc.counts[k] + ' ' + LABEL[k].toLowerCase();
       chips.appendChild(d && d.pill ? stamp(d.pill(PILLS[k], t, { sm: true }), k) : el('span', 'xp-chip is-' + k, t));
@@ -208,15 +209,13 @@
     else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
-    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
-    bayEl.appendChild(bay(list));
+    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });   // fixed height: the SVG lands a frame later with no layout jump
     var bayCard = d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
     root.appendChild(bayCard);
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
     state.view = null;
-    frame(function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed); });
     bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
       var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
       var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
@@ -225,19 +224,32 @@
     });
     // the ports, worst first
     // motion round 2: the cards + bay first; the port rows over the next frames (one group per frame), never one long task
+    // motion round 6: frame 1 = the cards; then the SVG bay alone; then rows, at most 4 per frame; the 3D view when the page is idle
     var gen = state.gen = (state.gen || 0) + 1, tasks = [];
-    var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['live', 'Live']];
-    GROUPS.forEach(function (g) { tasks.push(function () {
+    tasks.push(function () { bayEl.appendChild(bay(list)); });
+    var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['paused', 'Paused on purpose'], ['live', 'Live']];
+    GROUPS.forEach(function (g) {
       var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
       if (!ps.length) return;
-      var sec = el('div', 'xp-group is-' + g[0]);
-      sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
-      var grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
-      ps.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
-      sec.appendChild(grid); root.insertBefore(sec, foot);
-    }); });
+      var grid = null;
+      for (var i = 0; i < ps.length; i += 4) (function (chunk, first) {
+        tasks.push(function () {
+          if (first) {
+            var sec = el('div', 'xp-group is-' + g[0]);
+            sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
+            grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
+            sec.appendChild(grid); root.insertBefore(sec, foot);
+          }
+          chunk.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
+        });
+      })(ps.slice(i, i + 4), i === 0);
+    });
+    tasks.push(function () {
+      var go = function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed); };
+      if (W.requestIdleCallback) W.requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 200);
+    });
     var foot = root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
-    (function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); })();
+    frame(function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); });
   }
 
   // one 52 px row per port: icon · name (+ cadence) · the age chip · the state pill; the last value + why behind a tap
@@ -297,7 +309,7 @@
     skeleton(root);
     loadShared(ctx).then(function (raw0) {
       var raw = {}; Object.keys(raw0).forEach(function (k) { raw[k] = raw0[k]; });
-      state.raw = raw; draw();
+      state.raw = raw; frame(function () { draw(); });   // its own frame, not inside the fetch callback (motion round 6)
       var go = function () {
         streamsShared(ctx).then(function (s) {
           if (s.bars) state.raw.bars = s.bars; else if (state.raw.bars === undefined) state.raw.bars = null;

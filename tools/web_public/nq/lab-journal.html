@@ -15,7 +15,7 @@
 <script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
 <link rel="stylesheet" href="x-gl.css?v=2">
 <script defer src="x-gl.js?v=2"></script>
-<link rel="stylesheet" href="x-journal.css?v=1">
+<link rel="stylesheet" href="x-journal.css?v=3">
 <style>html, body { margin: 0; background: #000; } body { padding: 12px 16px 40px; overflow-x: hidden; } .lab { font: 12px system-ui, sans-serif; color: #6f6485; margin: 0 0 8px; }</style>
 <script src="../pc_feed.js?v=n11"></script>
 </head>
@@ -23,7 +23,7 @@
 <p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b">demo</a> · <a href="?" style="color:#f1c14b">real</a></p>
 <div id="journal"></div>
 <script type="module">
-  import './x-journal.js?v=1';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
+  import './x-journal.js?v=3';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
   const demo = /[?&]demo=1\b/.test(location.search);
   const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo, title: true });
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers

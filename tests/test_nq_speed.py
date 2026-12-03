@@ -5,7 +5,7 @@
   b. node (fake PC_FEED / fetch / clock / storage): one flight for N callers, fresh-for-60 s, the cache at start (sync + on()),
      network down -> the last VERIFIED post with its own time (never a made-up one, null with no cache), a future-dated post refused,
      an older network post never replaces a newer kept one, the cached feed settings skip the status_feed.json round trip and a
-     changed key re-reads, the 60 s "anything new?" probe (empty -> no full read), backoff 2 s -> 4 s, a custom feed goes to the original,
+     changed key re-reads, the 60 s "anything new?" probe (empty -> no full read), backoff 20 s -> 40 s, an empty probe confirms the kept post (no full read for 60 s), a custom feed goes to the original,
      a peer tab's post (BroadcastChannel message) is taken, the lease makes a 2nd tab wait for the 1st instead of fetching
 Run: python -X utf8 -m tests.test_nq_speed
 """
@@ -65,9 +65,11 @@ const post = (t, x) => ({ v: 1, kind: 'le-live', lite: true, t, pc: { running: t
   let e3 = env({ mem: { ...mem }, post: null });
   const r3 = await e3.L.latest({ force: true });
   out.down_cached = { t: r3 && r3.t, fails: e3.L.info().fails, timers: e3.timers.slice() };
-  e3.L._state.retryAt = 0;   // the 2 s retry ran (fake timers never fire)
+  e3.L._state.retryAt = 0;   // the 20 s retry ran (fake timers never fire)
   await e3.L.latest({ force: true }); out.backoff = e3.timers.slice();
   let e4 = env({ post: null }); out.down_nocache = await e4.L.latest();
+  // 4b. down, no cache: 5 callers during the queued retry start no new read (the retry timer is the only one that forces)
+  const n4 = e4.calls.latest; for (let i = 0; i < 5; i++) { e4.clock.t += 1000; await e4.L.latest(); } out.down_wait = e4.calls.latest - n4;
   // 5. a post dated 20 min in the future is refused; an older post never replaces a newer kept one
   let e5 = env({ post: post(Math.floor(NOW0 / 1000) + 1200) }); out.future = await e5.L.latest();
   let e6 = env({ mem: { ...mem }, post: post(1795740000) }); const r6 = await e6.L.latest({ force: true }); out.older = r6 && r6.t;
@@ -80,6 +82,11 @@ const post = (t, x) => ({ v: 1, kind: 'le-live', lite: true, t, pc: { running: t
   let e9 = env({ post: post(1795749900), probe: '{"id":"x","time":1795750050,"event":"message","message":"{}"}' }); await e9.L.latest(); const n9 = e9.calls.latest;
   e9.clock.t += 60000; await e9.L.probe(); out.probe_msg = e9.calls.latest - n9;
   e9.clock.t += 6 * 60000; await e9.L.probe(); out.probe_5min = e9.calls.latest - n9;
+  // 7b. an empty probe confirms the kept post: a caller 30 s later (90 s after the full read) gets it without a full read
+  let e12 = env({ post: post(1795749900) }); await e12.L.latest(); const n12 = e12.calls.latest;
+  e12.clock.t += 60000; await e12.L.probe(); e12.clock.t += 30000; await e12.L.latest();
+  out.probe_fresh = { full: e12.calls.latest - n12 };
+  e12.clock.t += 61000; await e12.L.latest(); out.probe_fresh.after = e12.calls.latest - n12;
   // 8. a custom feed goes straight to the original
   let e10 = env({ post: post(1795749900) }); await e10.L.fetchLatestShared({ feed: { topic: 'other', vk: 'KX' } }); await e10.L.fetchLatestShared({ feed: { topic: 'other', vk: 'KX' } });
   out.custom = e10.calls.latest;
@@ -124,13 +131,16 @@ def main() -> int:
     check("b3 a new page: the kept post at once (sync + on() src cache), the poll starts before status_feed.json answers",
           cs["sync_t"] == 1795749900 and cs["first"] == [1795749900, "cache"] and cs["early_call"] == 1, str(cs))
     check("b4 then the network's newer post reaches the widget", o["cache_then_net"] == ["1795749900:cache", "1795749990:net"], str(o["cache_then_net"]))
-    check("b5 network down: the last verified post with its own time, one retry queued at 2 s", o["down_cached"]["t"] == 1795749900 and o["down_cached"]["fails"] == 1 and o["down_cached"]["timers"] == [2000], str(o["down_cached"]))
-    check("b6 backoff 2 s -> 4 s", o["backoff"] == [2000, 4000], str(o["backoff"]))
+    check("b5 network down: the last verified post with its own time, one retry queued at 20 s", o["down_cached"]["t"] == 1795749900 and o["down_cached"]["fails"] == 1 and o["down_cached"]["timers"] == [20000], str(o["down_cached"]))
+    check("b6b network down: callers during the queued retry start no new read (5 callers -> 0 reads)", o["down_wait"] == 0, str(o["down_wait"]))
+    check("b6 backoff 20 s -> 40 s (a failed read walks up to 4 ntfy windows: never hammer ntfy)", o["backoff"] == [20000, 40000], str(o["backoff"]))
     check("b7 network down, nothing kept: null (never a made-up post)", o["down_nocache"] is None, str(o["down_nocache"]))
     check("b8 a post dated 20 min ahead refused", o["future"] is None, str(o["future"]))
     check("b9 an older network post never replaces the newer kept one", o["older"] == 1795749900, str(o["older"]))
     check("b10 a changed key: read again with the new settings", o["rotate"] == ["K1", "K2"], str(o["rotate"]))
     check("b11 probe: empty answer -> no full read (1 small poll)", o["probe_empty"] == {"full": 0, "url": 1}, str(o["probe_empty"]))
+    check("b12b an empty probe confirms the kept post: latest() within 60 s of it does no full read; after that it does",
+          o["probe_fresh"] == {"full": 0, "after": 1}, str(o["probe_fresh"]))
     check("b12 probe: a new message -> full read; > 5 min since the last -> full read anyway", o["probe_msg"] == 1 and o["probe_5min"] == 2, f"{o['probe_msg']} {o['probe_5min']}")
     check("b13 a custom feed goes to the original fetchLatest each time", o["custom"] == 2, str(o["custom"]))
     check("b14 ages: just now ok / 47 min warn / 40 h bad / none off",

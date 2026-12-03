@@ -228,7 +228,7 @@ def browser(post, now):
     check("b. ORDER FLOW panel: 23 of 60 tick days (bar ~38%), OF1-OF3 waiting, the backfill step now, #of in the address",
           "23 of 60" in OF.get("ticks", "") and OF.get("bar") == "38%" and OF.get("designs") == ["OF1:waiting", "OF2:waiting", "OF3:waiting"] and OF.get("now") == ["backfill"] and OF.get("hash") == "#of", OF)
     B = o.get("blitz") or {}
-    check("b. BLITZ panel: OFF, its Rapid accounts OFF, PF 1.70 / 1.62 / 1.05, every step off, no thinking today",
+    check("b. BLITZ panel (owner 2026-11-23, pillarscore SHOW_BLITZ_PILLAR): OFF, its Rapid accounts OFF, PF 1.70 / 1.62 / 1.05, every step off, no thinking today",
           B.get("status") == "OFF" and B.get("arm") and all(a.startswith("OFF") for a in B["arm"]) and B.get("spans") == ["1.70", "1.62", "1.05"] and B.get("off") == 6 and "OFF" in B.get("today", ""), B)
     T = o.get("ofToday") or {}
     check("b. ORDER FLOW today (no tick line in the post): NOT READY, the waiting line, the first-result dates", T.get("status") == "NOT READY" and "Waiting" in T.get("ticks", "")
@@ -239,19 +239,19 @@ def browser(post, now):
     check("b. no sideways scroll at 390 (Pillars, NQ, Hub)", o.get("wide") is False and o.get("nqWide") is False and o.get("hubWide") is False, (o.get("wide"), o.get("nqWide"), o.get("hubWide")))
     check("b. 2D fallback: 4 columns, a tap picks", o.get("flat") == ["2d", 4] and o.get("flatPick") == "lit", (o.get("flat"), o.get("flatPick")))
     NQ = o.get("nq") or {}
-    check("b. NQ page: a Pillars link in the header + 4 chips, each opening its pillar", NQ.get("link") and [c.split(":")[0] for c in NQ.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
+    check("b. NQ page: a Pillars link in the header + 4 chips (BLITZ as 'built · OFF', the owner's pillar), each opening its pillar", NQ.get("link") and [c.split(":")[0] for c in NQ.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
           and NQ.get("hrefs") == ["#lit", "#atlas", "#blitz", "#of"], NQ)
     BR = o.get("brain") or {}
-    check("b. Strategy Brain: the 4 pillars are the first lobes, a Pillars link, research neurons orbit them",
-          BR.get("chips") == ["lit", "atlas", "blitz", "of"] and BR.get("link") and (BR.get("stats") or {}).get("neurons", 0) > 150, BR)
+    check("b. Strategy Brain: the 3 shown pillars are the first lobes (BLITZ hidden), a Pillars link, research neurons orbit them",
+          (BR.get("chips") or [])[:3] == ["lit", "atlas", "of"] and "blitz" not in (BR.get("chips") or []) and BR.get("link") and (BR.get("stats") or {}).get("neurons", 0) > 150, BR)
     check("b. Strategy Brain: ORDER FLOW sheet with the tick count + its 5 steps", (o.get("brainOf") or {}).get("h") == "POSEIDON" and "23 of 60" in (o.get("brainOf") or {}).get("ticks", "")
           and (o.get("brainOf") or {}).get("steps") == 5, o.get("brainOf"))
     check("b. Strategy Brain: ATLAS sheet opens its 3 lobes", (o.get("brainAtlas") or {}).get("members") == ["ATLAS EMA ›", "ATLAS MACD ›", "ATLAS S/R ›"], o.get("brainAtlas"))
     H = o.get("hub") or {}
-    check("b. Research Hub: Pillars row (All + 4), ?pillar=of filters the studies to order flow", H.get("row") == ["", "lit", "atlas", "blitz", "of"] and (H.get("pressed") or {}).get("pil") == "of"
+    check("b. Research Hub: Pillars row (All + 3, BLITZ hidden), ?pillar=of filters the studies to order flow", H.get("row") == ["", "lit", "atlas", "of"] and (H.get("pressed") or {}).get("pil") == "of"
           and 0 < len(H.get("cards", [])) < H.get("all", 0) and H.get("allOf") is True, H)
-    check("b. Research Hub Strategy Lab: the LIT pillar = LIT + its variants (no ATLAS row); BLITZ has none tested in the lab",
-          (o.get("hubLab") or {}).get("n", 0) > 50 and (o.get("hubLab") or {}).get("live") == 0 and o.get("hubLabBlitz") == 0, (o.get("hubLab"), o.get("hubLabBlitz")))
+    check("b. Research Hub Strategy Lab: the LIT pillar = LIT + its variants (no ATLAS row); no BLITZ chip while hidden",
+          (o.get("hubLab") or {}).get("n", 0) > 50 and (o.get("hubLab") or {}).get("live") == 0 and o.get("hubLabBlitzChip") is False, (o.get("hubLab"), o.get("hubLabBlitzChip")))
 
 
 # ---------------- p. day-pillars4: the pillar DATA page, research per pillar, the Home Today strip, the Brain feed's age ----------------
@@ -419,8 +419,8 @@ def p4_browser(q, now):
           and L.get("srcs", [""])[0] == "live" and L.get("sections") == ["dHead", "dMoney", "dNext", "dTrades", "dLearn", "dResearch"], L)
     check("p. LIT data page: brain feed 10 min ago (green), its setup + steps (CISD now), the Brain room link", "Brain feed 10 min ago" in L.get("feed", "") and " ok" in " " + L.get("feedCls", "")
           and "NY 08:30" in L.get("setup", "") and "now:CISD" in L.get("steps", []) and L.get("brainLink"), (L.get("feed"), L.get("steps")))
-    check("p. LIT data page: tested-and-rejected count, the idea mill, what it learned, 4 pillar tabs, the footer path", "Tested and rejected:" in L.get("rej", "") and "56,160" in L.get("mill", "")
-          and L.get("lessons", 0) >= 1 and L.get("tabs") == ["#lit", "#atlas", "#blitz", "#of"] and L.get("foot") == ["./#lit", "../brain/#lit", "../trading/", "../cities/hub.html", "../nq/accounts.html"], (L.get("rej"), L.get("foot")))
+    check("p. LIT data page: tested-and-rejected count, the idea mill, what it learned, 3 pillar tabs (BLITZ hidden), the footer path", "Tested and rejected:" in L.get("rej", "") and "56,160" in L.get("mill", "")
+          and L.get("lessons", 0) >= 1 and L.get("tabs") == ["#lit", "#atlas", "#of"] and L.get("foot") == ["./#lit", "../brain/#lit", "../trading/", "../cities/hub.html", "../nq/accounts.html"], (L.get("rej"), L.get("foot")))
     check("p. LIT data page: the real $ path as a sparkline (every real closed trade, ends at the all-time $)", "Real $ path over 3 trades" in (L.get("spark") or "") and "over 3 real trades" in (L.get("spark") or ""), L.get("spark"))
     A = o.get("atlas") or {}
     check("p. a tab switches to ATLAS in place: its open trade, its month, back to #atlas", A.get("title") == "ATLAS · Data" and A.get("hash") == "#atlas" and "OPEN NOW" in A.get("open", "") and A.get("back") == "./#atlas", A)

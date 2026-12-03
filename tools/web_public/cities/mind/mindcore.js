@@ -8,7 +8,7 @@
 //   - research lobes = cities/brain-data.json (the Research Brain's findings per family; BLITZ is hidden, as everywhere).
 // Read only: nothing here arms, starts, stops or orders anything.
 import { LIT_STAGES, stageN, lobeState } from '../../nq/braincore.js?v=b11e6m';
-import { pillarOf } from '../../pillars/pillarof.js?v=p2';
+import { pillarOf } from '../../pillars/pillarof.js?v=p3';
 export { pillarOf };
 
 export const FRESH_S = 20 * 60;           // the PC posts every 15 minutes (pc_feed.js FRESH_S)
@@ -22,7 +22,8 @@ const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/
 // pos = where the lobe sits in the brain (x right, y up, z front), in the brain's own units (half sizes 1.15 / .9 / 1.5).
 // THE FOUR PILLARS (owner 2026-11-23 23:00 ET): LIT, ATLAS, BLITZ, ORDER FLOW are the 4 big lobes; ATLAS's three members sit beside it; the
 // research neurons orbit the pillar they belong to (pillarNeurons); the Strategy Lab (popular strategies) and the non-trading research stay small.
-export const PILLAR_IDS = ['lit', 'atlas', 'blitz', 'of'];
+export const PILLAR_IDS = ['lit', 'atlas', 'blitz', 'of'].filter((id) => id !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
 export const LOBES = [
   { id: 'lit', kind: 'strategy', pillar: true, name: 'LIT', sub: 'Zlarior · pillar 1 of 4 · Builder 50K + 25K #2', bot: 'lit', color: '#f1c14b', pos: [-.55, .42, .45] },
   { id: 'atlas', kind: 'pillar', pillar: true, name: 'ATLAS', sub: 'pillar 2 of 4 · EMA + MACD + S/R on the funded 25K', bot: 'atlas', color: '#77db89', pos: [.55, .42, .45] },
@@ -36,7 +37,7 @@ export const LOBES = [
   { id: 'r_kalshi', kind: 'research', name: 'Kalshi', fam: 4, color: '#9d59ee', pos: [-.35, .55, -.95] },
   { id: 'r_web', kind: 'research', name: 'Websites + calls', fam: 5, color: '#9d59ee', pos: [-.95, .25, -.05] },
   { id: 'r_ops', kind: 'research', name: 'Ops', fam: 6, color: '#77db89', pos: [0, -.25, -1.15] },
-];
+].filter((x) => x.id !== 'blitz' || !hidB());
 export const lobeById = (id) => LOBES.find((l) => l.id === id) || null;
 
 /* ---------------- the step chains (the exact thought process) ---------------- */

@@ -194,7 +194,7 @@ def test_core():
     check("b. PAYOUT READY at $27,250: request $1,000 today, $800 to you, $560 after the tax pot; every rule ticked; projected today; the PC's max shown",
           r["verdict"] == "PAYOUT READY" and r["reason"] == "Request $1,000 today: $800 to you (80%), $560 after the 30% tax pot." and all(c["ok"] for c in r["checks"])
           and r["proj"]["text"] == "today" and r["need"]["text"] == "Ready to ask for $1,000" and "(the PC says $1,000)" in r["checks"][5]["text"]
-          and "ending 2222" in r["steps"][1], r)
+          and "ending" not in r["steps"][1] and "on ATLAS 25K funded" in r["steps"][1], r)
     w = o["allowed"]
     check("b. allowed but smaller at $26,500: MFFU would pay $400, the plan waits for $1,000 ($600 more); +$1,500 over 8 sessions since Nov 10 = $188 a "
           "session -> 4 sessions -> Fri, Nov 27 (Thanksgiving Nov 26 is no session)",

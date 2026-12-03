@@ -26,7 +26,7 @@
 <div id="lab"></div>
 <script defer src="../pc_feed.js?v=n12"></script>
 <script type="module">
-  import './x-cockpit.js?v=2';
+  import './x-cockpit.js?v=3';
   const q = new URLSearchParams(location.search), demo = q.get('demo') === '1', s = q.get('s') || 'long', lab = document.getElementById('lab');
   const list = demo && s === 'all' ? ['long', 'short', 'be', 'stale', 'flat', 'none'] : [s];
   list.forEach((k, i) => {

@@ -65,8 +65,8 @@ def lite_fixture(now):
                           "eval": {"balance": 49192.78, "floor": 48168.2, "room": 1024.58, "to_target": 3807.22, "today": 120.0}},
                          {"id": "b25k_2", "kind": "eval", "name": "Zlarior 25K #2", "plan": "MFFU Builder 25K",
                           "eval": {"balance": 25210.0, "floor": 24000.0, "room": 1210.0, "to_target": 1290.0, "today": 210.0}}],
-            "at": {"t": now - 240, "a": [{"id": "mffu50k_eval", "l4": "6016", "tr": tr50}, {"id": "b25k_2", "l4": "2222", "tr": tr25},
-                                         {"id": "atlas", "l4": "6018", "tr": tra}]},
+            "at": {"t": now - 240, "a": [{"id": "mffu50k_eval", "l4": "7316", "tr": tr50}, {"id": "b25k_2", "l4": "2222", "tr": tr25},
+                                         {"id": "atlas", "l4": "7350", "tr": tra}]},
             "eh": {"d": "2026-11-17", "z": ["G", 3.8, 3.9], "a": ["G", 1.9, 1.8, "2026-11-17"], "t": now - 3600}}
 
 

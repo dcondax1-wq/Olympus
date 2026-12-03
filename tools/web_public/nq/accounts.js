@@ -5,8 +5,8 @@
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=9';
-import { model as payModel } from './payready.js?v=9';
+import * as A from './acctcore.js?v=10';
+import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set() };
@@ -46,7 +46,7 @@ export function model(t) {
   try { pay = window.PAYOUT_COACH ? payModel(S.lite, h, S.biz, window.PAYOUT_COACH, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
   for (const c of M.cards) {
     c.x = A.extras(c, ctx);                                        // day-nttruth: c.x.nt = NinjaTrader's word (ctx.ntTruth)
-    if (c.stage === 'Funded') c.x.pay = pay.find((p) => (p.l4 && c.l4 && p.l4 === c.l4) || c.x.ids.includes(String(p.id))) || null;
+    if (c.stage === 'Funded') c.x.pay = pay.find((p) => c.x.ids.includes(String(p.id))) || null;   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id
   }
   M.biz = A.business(S.plan, S.lite);
   return M;
@@ -177,7 +177,7 @@ function drawCard(c) {
   const box = el('article', 'ac-card'); box.id = 'acct-' + c.key; box.dataset.key = c.key;
   box.dataset.k7 = c.clock ? c.clock.lvl : 'none'; box.dataset.stale = c.fresh ? '0' : '1'; box.dataset.stage = c.stage.toLowerCase();
   const head = el('div', 'ac-head'), nm = el('div', 'ac-name');
-  nm.append(el('h2', null, c.name), el('p', null, [c.plan, c.l4 ? `··${c.l4}` : ''].filter(Boolean).join(' · ') || ' '));
+  nm.append(el('h2', null, c.name), el('p', null, [c.plan].filter(Boolean).join(' · ') || ' '));
   const right = el('div', 'ac-tags');
   right.append(el('span', 'ac-stage' + (c.stage === 'Funded' ? ' funded' : ''), c.stage === 'Funded' ? 'FUNDED' : 'EVAL'));
   right.appendChild(el('span', 'ac-age ' + (c.dot === 'live' ? '' : c.dot === 'stale' ? 'warn' : 'bad'), c.ageText));

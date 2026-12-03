@@ -1,7 +1,7 @@
 // PAYOUT TRACKER page (h6-payouts 2026-12-02). Model in payoutscore.js (pure, node-tested); this file fetches (GET) and draws.
 // Text only through textContent. Sends nothing, stores nothing.
 import * as C from './payoutscore.js?v=2';
-import { idleText } from './payready.js?v=9';   // find-site-tradeby: the same 7-day words as the payout card
+import { idleText } from './payready.js?v=10';   // find-site-tradeby: the same 7-day words as the payout card
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };

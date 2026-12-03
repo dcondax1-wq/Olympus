@@ -392,7 +392,7 @@ export function build(src, nowS, memo) {
       banner: age === null ? 'No word from your PC yet on this page: the steps below wait for its report (every 15 minutes).'
         : level === 'bad' ? `Stale: your PC last spoke ${ago(age)} (${(NB.et(coreT) || {}).hm || '?'} ET). The steps below are where the bots were then, not now.`
           : level === 'warn' ? `Your PC is late: its last report was ${ago(age)} (it posts every 15 minutes).` : '' },
-    bots: [litBot(litG, ctx), atlasBot(G.find((x) => isObj(x) && x.id === 'atlas') || null, ctx), blitzBot(ctx), ofBot(ctx)],
+    bots: [litBot(litG, ctx), atlasBot(G.find((x) => isObj(x) && x.id === 'atlas') || null, ctx), ctx.hidden.includes('blitz') ? null : blitzBot(ctx), ofBot(ctx)].filter(Boolean),   // fix-blitzpublic 2026-12-03: a hidden BLITZ has no lane
   };
   if (level === 'bad') for (const b of M.bots.slice(0, 2)) if (b.has && b.meter.pct > 0) b.meter.word = 'Was ' + b.meter.word.toLowerCase();   // honest: where it WAS
   M.positions = positions(bars, G, last, nowS);

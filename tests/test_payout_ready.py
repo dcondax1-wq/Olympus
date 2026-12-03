@@ -160,7 +160,7 @@ def build_case():
 
 def pc_report_case():
     from tools import pc_report as P
-    A50, AF = "MFFUEVAL50K118812", "MFFUFUND25K6018"
+    A50, AF = "MFFUEVAL50K118812", "MFFUFUND25K7350"
     live = {"board": {"t": NOW, "lit": {"id": "lit", "broker": A50, "source": "PC bot", "name": "Zlarior", "balance": 52000.0, "floor": 50079.0,
                                         "room": 1921.0, "mll": 2000.0, "profit": 2000.0, "today_pnl": 0.0, "to_target": 1000.0,
                                         "target_balance": 53000.0, "status": "open"},

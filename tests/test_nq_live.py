@@ -74,9 +74,9 @@ def trade_post(t=T, bf=False):
     p["pc"]["glance"]["bots"][0].update({"stage": "In trade (9/10)", "px": 25664.0})
     for a in p["at"]["a"]:
         pass
-    p["at"]["a"] += [{"id": "mffu50k_eval", "l4": "6016", "tr": [[ENTRY_T - 3600 * 24 * 1, ENTRY_T - 3600 * 23, -1, 3, 25800.0, 25820.0, 25700.0, "TARGET", 300.0, 5.0],
+    p["at"]["a"] += [{"id": "mffu50k_eval", "l4": "7316", "tr": [[ENTRY_T - 3600 * 24 * 1, ENTRY_T - 3600 * 23, -1, 3, 25800.0, 25820.0, 25700.0, "TARGET", 300.0, 5.0],
                                                                   [ENTRY_T, None, 1, 3, 25650.0, 25630.0, 25760.0, None, None, None]]},
-                     {"id": "b25k_2", "l4": "6019", "tr": [[ENTRY_T, None, 1, 2, 25650.0, 25630.0, 25760.0, None, None, None]]}]
+                     {"id": "b25k_2", "l4": "7361", "tr": [[ENTRY_T, None, 1, 2, 25650.0, 25630.0, 25760.0, None, None, None]]}]
     # ATLAS closed one this morning: short 1 at 25,700 -> stop 25,712 (-$24 + fees)
     p["at"]["a"][0]["tr"].append([et(2026, 11, 24, 9, 35), et(2026, 11, 24, 9, 50), -1, 1, 25700.0, 25712.0, 25600.0, "STOP", -26.4, -1.1])
     p["board"]["lit"]["position"] = {"side": "LONG", "qty": 3, "entry": 25650.0, "stop": 25630.0, "target": 25760.0, "entry_t": ENTRY_T, "unrealized_r": 0.5}
@@ -184,9 +184,9 @@ def part_b():
         "stale": {"now": NOW, "lite": retime(real(), NOW - 3 * 3600)},
         "none": {"now": NOW, "lite": None},
         # day-nttruth: the bot's LIT long on both accounts while NinjaTrader is FLAT on both (the owner's 11-30 case) / agrees / is old
-        "ntflat": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6019", "b25k_2", "F", 0, 25024, 0, 0]]), "bars": bars_post()},
-        "ntagree": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "L3", 108, 49214, 0, 0], ["6019", "b25k_2", "L2", 72, 25024, 0, 0]]), "bars": bars_post()},
-        "ntold": {"now": NOW, "lite": nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0]], age=900), "bars": bars_post()},
+        "ntflat": {"now": NOW, "lite": nt_post([["7316", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["7361", "b25k_2", "F", 0, 25024, 0, 0]]), "bars": bars_post()},
+        "ntagree": {"now": NOW, "lite": nt_post([["7316", "mffu50k_eval", "L3", 108, 49214, 0, 0], ["7361", "b25k_2", "L2", 72, 25024, 0, 0]]), "bars": bars_post()},
+        "ntold": {"now": NOW, "lite": nt_post([["7316", "mffu50k_eval", "F", 0, 50334, 1120, 0]], age=900), "bars": bars_post()},
     })
     check("b. node ran the 9 scenarios", len(out) == 9, list(out))
     if len(out) != 9:
@@ -282,7 +282,7 @@ def part_c():
         txt: document.getElementById('app').textContent })"""
     try:
         with AK.browser() as br:
-            ntflat = nt_post([["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6019", "b25k_2", "F", 0, 25024, 0, 0]])
+            ntflat = nt_post([["7316", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["7361", "b25k_2", "F", 0, 25024, 0, 0]])
             for name, lite, bars in (("trade", trade_post(bf=True), bars_post()), ("flat", retime(real(), T), None), ("stale", retime(real(), NOW - 3 * 3600), None),
                                      ("ntflat", ntflat, bars_post())):
                 ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": ndjson(lite, bars)})

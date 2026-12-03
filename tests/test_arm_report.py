@@ -17,7 +17,7 @@ def check(name, cond, info=""):
     print(("[PASS] " if cond else "[FAIL] ") + name + ("" if cond else f"  -> {str(info)[:300]}"), flush=True)
 
 
-OLD, NEW = "MFFUEVBLDR256018", "MFFUSFBLDR256018"
+OLD, NEW = "MFFUEVBLDR257350", "MFFUSFBLDR257350"
 LIT = "MFFUEVBLDR506001"
 OK = lambda: (True, "selftest faked")  # noqa: E731
 
@@ -40,8 +40,8 @@ def setup(tmp, nt, atlas=OLD, b_account=OLD):
 
 def main():
     check("renamed: eval -> funded same digits", AR.renamed(OLD, NEW))
-    check("renamed: other digits no", not AR.renamed(OLD, "MFFUSFBLDR256019"))
-    check("renamed: other plan no", not AR.renamed(OLD, "MFFUSFRPD256018"))
+    check("renamed: other digits no", not AR.renamed(OLD, "MFFUSFBLDR257361"))
+    check("renamed: other plan no", not AR.renamed(OLD, "MFFUSFRPD257350"))
     check("renamed: Sim never", not AR.renamed(OLD, "Sim101") and AR.find_funded_candidates(OLD, ["Sim101"]) == [])
     check("candidates: skip taken", AR.find_funded_candidates(OLD, [NEW], taken=lambda n: True) == [])
     L = AR.lines([AR.row("Zlarior 50K", True), AR.row("ATLAS 25K", False, "gone", "do X")])
@@ -71,13 +71,13 @@ def main():
         check("no console (Start page job): never switches", r and (AB.raw_cfg(p) or {}).get("account") == OLD, r)
 
     with tempfile.TemporaryDirectory() as tmp:             # many candidates
-        p, cfg = setup(tmp, [LIT, NEW, "MFFUSFBLDR996018"])
+        p, cfg = setup(tmp, [LIT, NEW, "MFFUSFBLDR997350"])
         asked = []
         r = G.resolve_atlas(cfg, lambda prompt="": (asked.append(1), "YES")[1])
         check("many candidates: [FIX], no question, no change", r and "2 accounts" in r and not asked and (AB.raw_cfg(p) or {}).get("account") == OLD, r)
 
     with tempfile.TemporaryDirectory() as tmp:             # none
-        p, cfg = setup(tmp, [LIT, "Sim101", "MFFUSFBLDR256019"])
+        p, cfg = setup(tmp, [LIT, "Sim101", "MFFUSFBLDR257361"])
         asked = []
         r = G.resolve_atlas(cfg, lambda prompt="": (asked.append(1), "YES")[1])
         check("no candidate: [FIX], no change", r and "no other account" in r and not asked and (AB.raw_cfg(p) or {}).get("account") == OLD, r)

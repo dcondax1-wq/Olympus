@@ -198,15 +198,17 @@ export async function create(canvas, regions, cfg) {
   let q = C.low || (soft && !pinned) ? 3 : 0;
   const tierOf = () => (q < 3 ? 'hq' : 'low');
   const ids = regions.map((r) => r.id);
+  const tractList = TRACTS.filter(([a, b]) => ids.includes(a) && ids.includes(b));   // fix-blitzpublic 2026-12-03: a hidden region (BLITZ) has no tracts
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#000000');
   const cam = new THREE.PerspectiveCamera(46, 1, 0.05, 80);
   const brain = new THREE.Group(); scene.add(brain);
   const tex = glowTex(THREE, false), softT = glowTex(THREE, true);
-  const cols = regions.map((r) => new THREE.Color(r.color));
+  const pad = (a, v) => { while (a.length < 6) a.push(typeof v === 'function' ? v() : v); return a; };   // the shaders hold 6 regions; a hidden one (BLITZ) leaves a dark slot
+  const cols = pad(regions.map((r) => new THREE.Color(r.color)), () => new THREE.Color(0, 0, 0));
   const pulse = Object.fromEntries(ids.map((id) => [id, 0.35]));
-  const fire = ids.map(() => new THREE.Vector4(0, 0, 0, -1));
-  const boost = ids.map(() => 0);
-  const shared = { uTime: { value: 0 }, uCol: { value: cols }, uPulse: { value: ids.map((id) => pulse[id]) }, uBoost: { value: boost.slice() }, uFocus: { value: 0 }, uSel: { value: -1 },
+  const fire = pad(ids.map(() => new THREE.Vector4(0, 0, 0, -1)), () => new THREE.Vector4(0, 0, 0, -1));
+  const boost = pad(ids.map(() => 0), 0);
+  const shared = { uTime: { value: 0 }, uCol: { value: cols }, uPulse: { value: pad(ids.map((id) => pulse[id]), 0) }, uBoost: { value: boost.slice() }, uFocus: { value: 0 }, uSel: { value: -1 },
     uDof: { value: 0 }, uFocusZ: { value: 7 }, uRange: { value: 1.5 } };
   let layers = null, nLayers = 0, sceneCalls = 0;
 
@@ -235,7 +237,7 @@ export async function create(canvas, regions, cfg) {
     const S = Array.from({ length: NS }, () => ({ e: -1, t: 0, v: 1 }));
     // tracts: arcs between regions, a travelling pulse each way
     const strands = lo ? 2 : 4, segs = lo ? 24 : 40, tp = [], tt = [], tsd = [];
-    TRACTS.forEach(([a, b], ti) => {
+    tractList.forEach(([a, b], ti) => {
       const A = new THREE.Vector3(...CENTERS[a]), B = new THREE.Vector3(...CENTERS[b]);
       for (let s = 0; s < strands; s++) {
         const mid = A.clone().add(B).multiplyScalar(0.5), out = mid.clone().setY(mid.y * 0.4);
@@ -281,7 +283,7 @@ export async function create(canvas, regions, cfg) {
     ring.renderOrder = 7;
     const objs = [halo, glows, tracts, lines, pts, sigs, ring, dust];
     for (const o of objs) (o === dust ? scene : brain).add(o);
-    layers = { objs, um, E, P, reg, S, sigs, sp, sc, ring, R, nd, tracts: TRACTS.length * strands };
+    layers = { objs, um, E, P, reg, S, sigs, sp, sc, ring, R, nd, tracts: tractList.length * strands };
     nLayers = objs.length;
   }
   buildLayers();
@@ -404,7 +406,7 @@ export async function create(canvas, regions, cfg) {
     dofK += ((sel && q < 2 ? 1 : 0) - dofK) * Math.min(1, dt * 2.5);
     if (sel) { tmp.set(...CENTERS[sel]).applyMatrix4(brain.matrixWorld).applyMatrix4(cam.matrixWorldInverse); shared.uFocusZ.value = -tmp.z; }
     shared.uDof.value = dofK; shared.uTime.value = time; shared.uFocus.value = focus; shared.uSel.value = sel ? ids.indexOf(sel) : -1;
-    shared.uPulse.value = ids.map((id) => pulse[id]);
+    shared.uPulse.value = pad(ids.map((id) => pulse[id]), 0);
     shared.uBoost.value = fire.map((f) => (f.w > 0 ? Math.max(0, 1 - (time - f.w) / 2.2) : 0));
     stepSignals(dt);
     const L = layers;

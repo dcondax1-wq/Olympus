@@ -39,8 +39,8 @@ NAME_CASES = [
     [["fresh25", "Zlarior 25K #2", "MFFU Builder 25K", "eval"], "Zlarior 25K #2"],
     [["zlarior", "Zlarior", "MFFU Builder 50K", "funded"], "Zlarior 50K funded"],
     [["rapid1", "Rapid EOD 25K (next)", "MFFU Rapid EOD 25K", "eval"], "Rapid EOD 25K"],
-    [["x9", "MFFUEVBLDR000006016", "Builder 50K", "eval"], "Zlarior 50K"],
-    [["acct_b", "ATLAS MFFUSFBLDR000006018", "", "payout_ready"], "ATLAS funded"],
+    [["x9", "MFFUEVBLDR000007316", "Builder 50K", "eval"], "Zlarior 50K"],
+    [["acct_b", "ATLAS MFFUSFBLDR000007350", "", "payout_ready"], "ATLAS funded"],
     [["b50k_3", "Zlarior #3", "", "eval"], "Zlarior 50K #3"],
 ]
 
@@ -70,19 +70,19 @@ def live_L():
         "t": T0, "price": 27387.5,
         "accounts": [
             {"id": "mffu50k_eval", "name": "MFFU 50K Eval", "plan": "Builder 50K", "kind": "eval", "source": "pc", "badge": "LIVE",
-             "broker_account": "MFFUEVBLDR000006016", "eval": {"start": "2026-10-19", "start_balance": 50000.0, "balance": 49647.98},
+             "broker_account": "MFFUEVBLDR000007316", "eval": {"start": "2026-10-19", "start_balance": 50000.0, "balance": 49647.98},
              "days": [["2026-11-12", 640.0], ["2026-11-13", -210.0], ["2026-11-16", -129.4], ["2026-11-18", 455.2]], "trades": z_trades,
              "stats": {"n": 5, "wins": 2, "pf": 3.18, "avg_win": 547.6, "avg_loss": -169.7},
              "position": {"entry_t": T0 - 600, "side": "LONG", "qty": 6, "entry": 27390.0, "stop": 27370.0, "target": 27480.0}},
             {"id": "b25k_2", "name": "Zlarior Builder 25K #2", "plan": "Builder 25K", "kind": "eval", "source": "pc", "badge": "LIVE",
-             "broker_account": "MFFUEVBLDR000006019", "eval": {"start": "2026-11-18", "start_balance": 25000.0, "balance": 25129.5},
+             "broker_account": "MFFUEVBLDR000007361", "eval": {"start": "2026-11-18", "start_balance": 25000.0, "balance": 25129.5},
              "days": [["2026-11-18", 129.5]], "trades": n_trades, "stats": {}},
             {"id": "paper1", "kind": "eval", "source": "cloud", "eval": {"balance": 1}},          # a cloud paper ledger: never a row
             {"id": "acct_c", "kind": "eval", "source": "pc", "eval": {"balance": 1}},             # BLITZ's account C: never a row
         ],
         "board": {"t": T0, "data_t": T0,
                   "lit": {"id": "lit", "balance": 49647.98, "today_pnl": 455.2, "status": "open"},
-                  "atlas": {"id": "atlas", "name": "ATLAS", "plan": "MFFU Builder 25K funded", "broker": "MFFUSFBLDR000006018", "balance": 24887.2,
+                  "atlas": {"id": "atlas", "name": "ATLAS", "plan": "MFFU Builder 25K funded", "broker": "MFFUSFBLDR000007350", "balance": 24887.2,
                             "profit": -112.8, "today_pnl": -112.8, "status": "funded", "stage": "funded", "eval_start": "2026-11-17",
                             "funded": {"status": "building", "cycle_profit": -112.8, "best_day": -112.8, "cycle_days": 1, "eligible_from": "2026-11-20",
                                        "payouts_n": 0, "max_request": 0.0, "paid_to_you": 0.0, "text": "x" * 200, "why": ["y" * 100]}},
@@ -99,7 +99,7 @@ def part_a():
     check(f"a. owner_name: the owner's names on {len(NAME_CASES)} cases (Zlarior 50K, Zlarior 25K #2, ATLAS 25K funded, Rapid EOD 25K ...)",
           not bad, bad)
     check("a. owner_name never carries a broker id's digits; junk -> a plain word, never raises",
-          "6016" not in MV.owner_name("x", "MFFUEVBLDR000006016", "", "eval") and "6018" not in MV.owner_name("atlas", "ATLAS MFFUSFBLDR000006018")
+          "7316" not in MV.owner_name("x", "MFFUEVBLDR000007316", "", "eval") and "7350" not in MV.owner_name("atlas", "ATLAS MFFUSFBLDR000007350")
           and MV.owner_name() == "Zlarior" and isinstance(MV.owner_name(object(), 5, [1], {}), str))
 
 
@@ -110,20 +110,20 @@ def part_b():
     z, n, a = rows.get("mffu50k_eval") or {}, rows.get("b25k_2") or {}, rows.get("atlas") or {}
     check("b. 3 real accounts (no cloud paper ledger, no BLITZ account C), the board time", list(rows) == ["mffu50k_eval", "b25k_2", "atlas"]
           and mf.get("t") == T0, list(rows))
-    check("b. Zlarior 50K: name, ...6016, start Oct 19, 4 traded days, last traded Nov 18, 5 trades 2 won, best / worst day, equity",
-          z.get("nm") == "Zlarior 50K" and z.get("l4") == "6016" and z.get("sd") == "2026-10-19" and z.get("td") == 4 and z.get("lt") == "2026-11-18"
+    check("b. Zlarior 50K: name, ...7316, start Oct 19, 4 traded days, last traded Nov 18, 5 trades 2 won, best / worst day, equity",
+          z.get("nm") == "Zlarior 50K" and z.get("l4") == "7316" and z.get("sd") == "2026-10-19" and z.get("td") == 4 and z.get("lt") == "2026-11-18"
           and z.get("n") == 5 and z.get("w") == 2 and z.get("bd") == ["2026-11-12", 640] and z.get("wd") == ["2026-11-13", -210]
           and z.get("eq") == [-1108, -468, -678, -807, -352], z)
     check("b. Zlarior 50K: MFFU's dashboard stats (the ledger's own PF / average win / loss; best / worst trade, 25 contracts)",
           z.get("pf") == 3.18 and z.get("aw") == 548 and z.get("al") == -170 and z.get("bt") == 640 and z.get("wt") == -210 and z.get("ct") == 25, z)
-    check("b. Zlarior 25K #2: name, ...6019, started today, 1 day, 2 trades 1 won, PF 2.32 from its trades, last traded today",
-          n.get("nm") == "Zlarior 25K #2" and n.get("l4") == "6019" and n.get("sd") == "2026-11-18" and n.get("td") == 1 and n.get("n") == 2
+    check("b. Zlarior 25K #2: name, ...7361, started today, 1 day, 2 trades 1 won, PF 2.32 from its trades, last traded today",
+          n.get("nm") == "Zlarior 25K #2" and n.get("l4") == "7361" and n.get("sd") == "2026-11-18" and n.get("td") == 1 and n.get("n") == 2
           and n.get("w") == 1 and n.get("pf") == 2.32 and n.get("aw") == 228 and n.get("al") == -98 and n.get("ct") == 6 and n.get("lt") == "2026-11-18", n)
-    check("b. ATLAS 25K funded: name, ...6018, live trades only (no paper, no open), the payout tracker (status, eligible from Nov 20)",
-          a.get("nm") == "ATLAS 25K funded" and a.get("l4") == "6018" and a.get("sd") == "2026-11-17" and a.get("n") == 1 and a.get("lt") == "2026-11-18"
+    check("b. ATLAS 25K funded: name, ...7350, live trades only (no paper, no open), the payout tracker (status, eligible from Nov 20)",
+          a.get("nm") == "ATLAS 25K funded" and a.get("l4") == "7350" and a.get("sd") == "2026-11-17" and a.get("n") == 1 and a.get("lt") == "2026-11-18"
           and a.get("wt") == -113 and a.get("ct") == 2 and a.get("f") == {"cp": -113, "bd": -113, "cd": 1, "ef": "2026-11-20", "pn": 0, "mr": 0, "st": "building"}, a)
     raw = json.dumps(mf)
-    check("b. no broker id, no tracker text, last 4 only", "MFFUEVBLDR" not in raw and "MFFUSFBLDR" not in raw and "000006016" not in raw
+    check("b. no broker id, no tracker text, last 4 only", "MFFUEVBLDR" not in raw and "MFFUSFBLDR" not in raw and "000007316" not in raw
           and "xxxx" not in raw and "yyyy" not in raw, raw[:300])
     per = [size(r) for r in mf["a"]]
     check("b. size: ~200-280 bytes an account (each under 300), the block under 800", max(per) <= 300 and size(mf) <= 800, (per, size(mf)))
@@ -183,7 +183,7 @@ def part_e(L):
     full = MV.compact(L)
     check("e. busy day: every post under 3,900 bytes, mf rides an ext post (not the core), merged back whole (names, stats, equity)",
           all(s <= R.MAX_STATUS_BYTES for s in sizes) and "mf" not in core and any("mf" in e.get("x", {}) for e in exts)
-          and mfm.get("a") == full.get("a") and not any("mf" in (e.get("cut") or []) for e in exts), (sizes, [e.get("cut") for e in exts]))
+          and mfm.get("a") == [{k: v for k, v in r.items() if k != "l4"} for r in full.get("a")] and not any("mf" in (e.get("cut") or []) for e in exts), (sizes, [e.get("cut") for e in exts]))
     raw = json.dumps([core, *exts])
     check("e. the public posts: no broker id", "MFFUEVBLDR0000" not in raw and "MFFUSFBLDR0000" not in raw)
 
@@ -200,26 +200,26 @@ def part_g(mf):
     import tempfile
     d = tempfile.mkdtemp()
     path = os.path.join(d, "pc_report", "names.json")
-    none = [MV.push_name(x, path=path) for x in ("MFFUEVBLDR123456016", "ATLAS 25K", "Zlarior Builder 25K #2", "MFFU 50K", "", None, "FLEET MFFU Builder 50K x")]
+    none = [MV.push_name(x, path=path) for x in ("MFFUEVBLDR123457316", "ATLAS 25K", "Zlarior Builder 25K #2", "MFFU 50K", "", None, "FLEET MFFU Builder 50K x")]
     check("g. no names file yet: an id label stays the caller's (None), a size label maps by words, junk -> None",
           none == [None, "ATLAS 25K", "Zlarior 25K #2", "Zlarior 50K", None, None, None], none)
     ok = MV.save_names(mf, path=path)
     saved = json.load(open(path, encoding="utf-8"))
     check("g. save_names: last 4 -> the owner's name, PC id -> name (no full id in the file)",
-          ok and saved == {"l4": {"6016": "Zlarior 50K", "6019": "Zlarior 25K #2", "6018": "ATLAS 25K funded"},
+          ok and saved == {"l4": {"7316": "Zlarior 50K", "7361": "Zlarior 25K #2", "7350": "ATLAS 25K funded"},
                            "id": {"mffu50k_eval": "Zlarior 50K", "b25k_2": "Zlarior 25K #2", "atlas": "ATLAS 25K funded"}}, saved)
-    got = [MV.push_name(x, path=path) for x in ("MFFUEVBLDR123456016", "ATLAS MFFUSFBLDR000006018", "ATLAS 25K", "Zlarior Builder 25K #2",
-                                                 "MFFUEVBLDR000009999", "Zlarior ...6019")]
-    check("g. push_name with the file: ...6016 -> Zlarior 50K, ATLAS's label -> ATLAS 25K funded, the 25K #2 by its words or ...6019, an unknown id -> None",
+    got = [MV.push_name(x, path=path) for x in ("MFFUEVBLDR123457316", "ATLAS MFFUSFBLDR000007350", "ATLAS 25K", "Zlarior Builder 25K #2",
+                                                 "MFFUEVBLDR000009999", "Zlarior ...7361")]
+    check("g. push_name with the file: ...7316 -> Zlarior 50K, ATLAS's label -> ATLAS 25K funded, the 25K #2 by its words or ...7361, an unknown id -> None",
           got == ["Zlarior 50K", "ATLAS 25K funded", "ATLAS 25K funded", "Zlarior 25K #2", None, "Zlarior 25K #2"], got)
     t0 = os.path.getmtime(path)
     same = MV.save_names(copy.deepcopy(mf), path=path) and os.path.getmtime(path) == t0
     dup = copy.deepcopy(mf)
-    dup["a"][1]["l4"] = "6016"                     # two accounts ending in 6016: that last 4 is left out
+    dup["a"][1]["l4"] = "7316"                     # two accounts ending in 6016: that last 4 is left out
     MV.save_names(dup, path=path)
     d2 = json.load(open(path, encoding="utf-8"))
     check("g. unchanged -> not rewritten; a last 4 shared by two accounts is left out (never the wrong name)",
-          same and "6016" not in d2["l4"] and MV.push_name("MFFUEVBLDR123456016", path=path) is None, d2)
+          same and "7316" not in d2["l4"] and MV.push_name("MFFUEVBLDR123457316", path=path) is None, d2)
     check("g. save_names / push_name never raise", MV.save_names(None, path=path) is False and MV.save_names({"a": [None, {"nm": 5}]}, path=os.path.join(d, "x", "\0bad")) in (True, False)
           and MV.push_name(object(), path=path) is None)
 

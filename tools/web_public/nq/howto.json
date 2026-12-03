@@ -3,7 +3,7 @@
  "source": "docs/NQ_BOT_BACK.md",
  "updated": "2026-11-12",
  "title": "Bring the bots back",
- "intro": "The bots (LIT / ATLAS / BLITZ) never needed GitHub to trade. Only their reporting did. This puts the reporting on your main PC.",
+ "intro": "The bots (LIT / ATLAS) never needed GitHub to trade. Only their reporting did. This puts the reporting on your main PC.",
  "steps": [
   {
    "n": 1,

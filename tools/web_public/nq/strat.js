@@ -359,7 +359,7 @@ function brain() {
   const go = () => {
     if (S.brainTried) return; S.brainTried = true;
     $('brainChip').textContent = 'loading';
-    import('./brainview.js?v=2').then((M) => {
+    import('./brainview.js?v=3').then((M) => {
       S.brain = M.mount(mount, { s: S.s, getState: () => ({ lite: S.lite, home: null, bars: barsNow() }) });
       $('brainChip').textContent = 'live';
     }).catch(() => { clear(mount); mount.appendChild(el('p', 'sr-empty', 'The decision trace is not on this copy of the site yet.')); $('brainChip').textContent = 'not here yet'; });

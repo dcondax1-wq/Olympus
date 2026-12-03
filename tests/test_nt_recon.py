@@ -26,7 +26,7 @@ from engine import nt_recon as R  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
 RES: list = []
-A50, A25, AF, ASIM = "MFFUEVBD50K-TEST1188", "MFFUEVBD25K-TEST2299", "MFFUSFBD25K-TEST6018", "Sim101"
+A50, A25, AF, ASIM = "MFFUEVBD50K-TEST1188", "MFFUEVBD25K-TEST2299", "MFFUSFBD25K-TEST7350", "Sim101"
 
 
 def check(name, ok, detail=""):
@@ -96,7 +96,7 @@ def part_c():
     one = MS.sentence({"kind": "problem", "key": a["key"], "notify_type": "problems", "report": True}, a["title"], a["body"])
     check("c4b rt: the phone's one sentence names the lane and the $ gap (<= 110 chars)",
           "Zlarior 50K" in one and "-$662" in one and len(one) <= 110, one)
-    check("c5 no Name / number in the alert", "TEST" not in json.dumps(a) and "6018" not in json.dumps(a))
+    check("c5 no Name / number in the alert", "TEST" not in json.dumps(a) and "7350" not in json.dumps(a))
     s = R.snapshot(live(d50=662.0, b50=51063.0, d25=333.0, df=1013.0, bf=1560.0), nt(r50=662.0, r25=333.0, cf=880.0, rf=333.0),
                    ts(2026, 12, 2, 16, 30))
     rr = {r["label"]: r for r in R.reconcile(s)}
