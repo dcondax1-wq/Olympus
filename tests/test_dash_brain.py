@@ -41,8 +41,10 @@ def static():
     code = re.sub(r"//[^\n]*", "", js)
     check("a. ES module with mount + model, registers NQX.brain", "export function mount(el, ctx)" in js and "export function model(" in js and "N.brain = { mount" in js)
     check("a. text only (no innerHTML / insertAdjacentHTML / eval)", not re.search(r"innerHTML|insertAdjacentHTML|\beval\(", code))
-    check("a. never its own WebGL context (3D only through NQX.gl.view)", not re.search(r"getContext\(|WebGLRenderer\(", code) and "G.view(" in code)
+    check("a. never its own WebGL context (3D only through NQX.gl.view)", not re.search(r"getContext\(\s*['\"](?:experimental-)?webgl|WebGLRenderer\(", code) and "G.view(" in code)
     check("a. Safari 16 safe (no lookbehind, no .at())", not re.search(r"\(\?<[=!]|\.at\(", code))
+    check("a. 3D through the shared engine: NQX.gl.view(el, setup, {poster}) -> {update, resize, dispose}; one stage kept across posts",
+          "G.view(host, (ctx) =>" in code and "update(dt, t)" in code and "resize(w, h)" in code and "{ poster:" in code and "if (first)" in code)
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low
@@ -153,7 +155,9 @@ def browser():
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
           and not re.search(r"balance\s*\$|room\s*\$", sh["t"], re.I), sh)
     check("d. no post on the page: still draws, no stand-in $", "BRAIN" in t2.upper() and "$" not in t2.split("VIX")[0], t2[:300])
-    check("d. no console errors", not o["errs"], o["errs"])
+    gl_here = os.path.exists(os.path.join(NQ, "x-gl.js"))   # dash-gl's engine: on the landed tree; a lone dash-brain checkout 404s it (the poster draws)
+    errs = [e for e in o["errs"] if gl_here or "Failed to load resource" not in e]
+    check("d. no console errors", not errs, errs)
 
 
 if __name__ == "__main__":

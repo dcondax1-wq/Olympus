@@ -293,49 +293,96 @@ function poster(host, M, onLobe) {
   return svg;
 }
 
-/** the 3D brain through the ONE shared engine (x-gl). The engine owns the canvas, DPR, pausing; we only fill a scene. */
-function gl3d(stage, getM) {
+/** the 3D brain through the ONE shared engine (x-gl: NQX.gl.view(el, setup, {poster})). The engine owns the canvas, DPR, pausing off
+ *  screen / hidden tab and the quality tier; quality 'off' (reduced motion, Save-Data, no WebGL, slow phone) = our SVG poster stays. */
+const L3 = (i, R) => {   // a region's spot on the front of lobe i (x0 = brain middle), in world units
+  const side = i ? 1 : -1, lx = (R.x - 0.45) * 1.05, ly = (0.45 - R.y) * 1.55, rx = 0.78, ry = 1.0, rz = 0.95;
+  const q = 1 - (lx / rx) * (lx / rx) - (ly / ry) * (ly / ry);
+  return [side * (0.86 + lx), ly, rz * Math.sqrt(Math.max(0.05, q)) * 0.98];
+};
+function gl3d(host, getM) {
   const G = window.NQX && window.NQX.gl;
-  if (!G || typeof G.view !== 'function' || reduced() || lowPower()) return null;
+  if (!G || typeof G.view !== 'function') return null;
   try {
-    return G.view(stage, (api) => {
-      const T = api && (api.THREE || G.THREE); if (!T || !api.scene) return null;
-      const scene = api.scene, cam = api.camera, root = new T.Group(); scene.add(root);
-      if (cam && cam.position) { cam.position.set(0, 0.25, 5.2); if (cam.lookAt) cam.lookAt(0, 0, 0); }
-      const COL = [0x9d59ee, 0xf1c14b], lobes = [];
-      [0, 1].forEach((i) => {
-        const grp = new T.Group(); grp.position.x = i ? 0.95 : -0.95; root.add(grp);
-        const geo = new T.IcosahedronGeometry(1, 3), pos = geo.attributes.position;
-        for (let j = 0; j < pos.count; j++) {
-          const x = pos.getX(j), y = pos.getY(j), z = pos.getZ(j), w = 1 + 0.06 * Math.sin(x * 9 + i) * Math.cos(y * 7) + 0.04 * Math.sin(z * 11);
-          pos.setXYZ(j, x * w * 0.86 * ((i ? x < 0 : x > 0) ? 0.7 : 1), y * w * 1.05, z * w * 1.25);
+    return G.view(host, (ctx) => {
+      const T = ctx.THREE, H = ctx.h || {}, scene = ctx.scene, cam = ctx.camera, hi = ctx.quality !== 'low';
+      host.parentNode.parentNode.classList.add('xb-3d');
+      cam.position.set(0, 0.1, 5.4); cam.lookAt(0, 0, 0);
+      const COL = ['#9d59ee', '#f1c14b'], root = new T.Group(); root.rotation.x = 0.12; scene.add(root);
+      const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t; })();
+      let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const lobes = [0, 1].map((i) => {
+        const side = i ? 1 : -1, grp = new T.Group(); grp.position.x = side * 0.86; root.add(grp);
+        // the cortex: a point cloud on a folded ellipsoid (gyri = sine folds), flat on the middle side, a sparse core inside
+        const N = hi ? 2600 : 1200, P = new Float32Array(N * 3);
+        for (let k = 0; k < N; k++) {
+          const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+          let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
+          const fold = 1 + 0.075 * Math.sin(x * 11 + y * 4) * Math.cos(y * 9 - z * 3) + 0.035 * Math.sin(z * 15 + x * 5);
+          const r = k % 7 === 0 ? Math.pow(rnd(), 0.5) * 0.85 : fold;
+          x *= r * 0.78; y *= r * 1.0; z *= r * 0.95;
+          if (x * side < 0) x *= 0.55;                                        // the medial side is flatter (the two halves meet)
+          P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z;
         }
-        geo.computeVertexNormals();
-        const shell = new T.Mesh(geo, new T.MeshBasicMaterial({ color: COL[i], wireframe: true, transparent: true, opacity: 0.16 }));
-        grp.add(shell);
-        const glow = new T.Mesh(new T.SphereGeometry(0.92, 24, 16), new T.MeshBasicMaterial({ color: COL[i], transparent: true, opacity: 0.07 }));
-        glow.scale.set(0.82, 1.02, 1.2); grp.add(glow);
+        const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(P, 3));
+        const pm = new T.PointsMaterial({ color: COL[i], map: dotTex, size: hi ? 0.055 : 0.07, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
+        grp.add(new T.Points(pg, pm));
+        let shell = null;
+        if (H.glowMat) { shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.55 })); shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
+        // neurons + synapses (world coords, so they sit on the front of the cortex)
         const dots = REGIONS.map((R) => {
-          const m = new T.Mesh(new T.SphereGeometry(0.06, 12, 8), new T.MeshBasicMaterial({ color: COL[i], transparent: true, opacity: 0.4 }));
-          m.position.set((i ? 1 : -1) * (R.x - 0.45) * 1.1, (0.45 - R.y) * 1.6, 0.55 + 0.25 * Math.sin(R.x * 5)); grp.add(m); return { m, k: R.k };
+          const p = L3(i, R), core = new T.Mesh(new T.SphereGeometry(0.045, 12, 10), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 }));
+          core.position.set(p[0], p[1], p[2]); root.add(core);
+          const glow = H.glowSprite ? H.glowSprite(COL[i], 0.5) : null; if (glow) { glow.position.copy(core.position); root.add(glow); }
+          const lab = H.textSprite ? H.textSprite(R.label, { height: 0.15, color: 'white', weight: 600 }) : null;
+          if (lab) { lab.position.set(p[0], p[1] + 0.17, p[2] + 0.05); lab.visible = false; root.add(lab); }
+          return { k: R.k, core, glow, lab, p };
         });
-        lobes.push({ grp, shell, glow, dots });
+        const LP = new Float32Array(LINKS.length * 6);
+        LINKS.forEach(([a, c], j) => { const A = dots.find((d) => d.k === a).p, C2 = dots.find((d) => d.k === c).p; LP.set(A, j * 6); LP.set(C2, j * 6 + 3); });
+        const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(LP, 3));
+        const lm = new T.LineBasicMaterial({ color: COL[i], transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false });
+        root.add(new T.LineSegments(lg, lm));
+        const sparks = LINKS.map(([a, c], j) => { const sp = H.glowSprite ? H.glowSprite(i ? '#ffe39a' : '#d9c2ff', 0.16) : null; if (sp) { sp.visible = false; root.add(sp); } return { a: dots.find((d) => d.k === a).p, c: dots.find((d) => d.k === c).p, ka: a, kc: c, sp, off: j * 0.37 }; });
+        const name = H.textSprite ? H.textSprite(i ? 'ATLAS' : 'LIT', { height: 0.2, color: COL[i], weight: 800 }) : null;
+        if (name) { name.position.set(side * 0.86, 1.22, 0.2); root.add(name); }
+        return { grp, pm, shell, dots, lm, sparks };
       });
-      let t0 = 0;
       return {
-        frame(t) {
-          const M = getM(); if (!M) return; t0 = t / 1000;
-          root.rotation.y = Math.sin(t0 * 0.18) * 0.35; root.rotation.x = 0.08 + Math.sin(t0 * 0.11) * 0.05;
+        update(dt, t) {
+          const M = getM(); if (!M) return;
+          root.rotation.y = Math.sin(t * 0.16) * 0.32; root.rotation.x = 0.12 + Math.sin(t * 0.11) * 0.05;
           lobes.forEach((L, i) => {
             const b = M.bots[i]; if (!b) return;
-            const breathe = 0.5 + 0.5 * Math.sin(t0 * 1.1 + i);
-            L.glow.material.opacity = 0.05 + (M.idle ? 0.04 * breathe : 0.08 + 0.05 * breathe);
-            for (const d of L.dots) { const v = b.heat[d.k] || 0, p = v >= 0.99 ? 0.7 + 0.3 * Math.sin(t0 * 4) : 1; d.m.material.opacity = 0.25 + 0.75 * v * p; const s = 1 + v * 1.4 * p; d.m.scale.set(s, s, s); }
+            const breathe = 0.5 + 0.5 * Math.sin(t * 1.05 + i * 1.7), act = b.nowK ? 1 : 0;
+            L.pm.opacity = 0.32 + 0.16 * breathe + 0.12 * act;
+            if (L.shell && L.shell.material.uniforms) L.shell.material.uniforms.uO.value = 0.35 + 0.25 * breathe + 0.2 * act;
+            let hot = 0;
+            for (const d of L.dots) {
+              const v = b.heat[d.k] || 0, pulse = v >= 0.99 ? 0.75 + 0.25 * Math.sin(t * 4.2) : 1, s = 1 + v * 1.6 * pulse;
+              d.core.scale.set(s, s, s); d.core.material.opacity = 0.25 + 0.75 * v;
+              if (d.glow) { d.glow.material.opacity = v * pulse; const g = 0.25 + v * 0.75; d.glow.scale.set(g, g, 1); }
+              if (d.lab) d.lab.visible = v >= 0.5;
+              hot = Math.max(hot, v);
+            }
+            L.lm.opacity = 0.12 + 0.3 * hot;
+            for (const S of L.sparks) {
+              if (!S.sp) continue;
+              const v = Math.min(b.heat[S.ka] || 0, b.heat[S.kc] || 0) || ((b.heat[S.ka] || 0) >= 0.99 || (b.heat[S.kc] || 0) >= 0.99 ? 0.4 : 0);
+              S.sp.visible = v > 0.2;
+              if (!S.sp.visible) continue;
+              const f = (t * 0.55 + S.off) % 1;
+              S.sp.position.set(S.a[0] + (S.c[0] - S.a[0]) * f, S.a[1] + (S.c[1] - S.a[1]) * f, S.a[2] + (S.c[2] - S.a[2]) * f);
+              S.sp.material.opacity = v * Math.sin(f * Math.PI);
+            }
           });
         },
-        dispose() { scene.remove(root); root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); },
+        resize(w, h) { cam.aspect = w / Math.max(1, h); cam.position.z = w / h < 1.3 ? 6.6 : 5.4; cam.updateProjectionMatrix(); },
+        dispose() { dotTex.dispose(); host.parentNode && host.parentNode.parentNode && host.parentNode.parentNode.classList.remove('xb-3d'); },
       };
-    });
+    }, { poster: () => () => {} });
   } catch (e) { return null; }
 }
 
@@ -413,8 +460,9 @@ function draw(root, M, S) {
   head.appendChild(chip(M.age, 20 * 60, 60 * 60));
   card.appendChild(head);
   // the brain stage
-  const stage = h('div', 'xb-stage'), tilt = h('div', 'xb-tilt');
-  stage.appendChild(tilt);
+  if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
+  const stage = S.stage, tilt = S.tilt;
+  for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
   poster(tilt, M, (id) => sheet(root, S.M, id, S.hooks));
   const tags = h('div', 'xb-tags');
   for (const b of M.bots) {
@@ -453,7 +501,9 @@ function draw(root, M, S) {
   const win = h('div', `xb-tile xb-win${M.window.open ? ' xb-open' : ''}`);
   win.appendChild(h('span', 'xb-k', M.window.label));
   win.appendChild(h('b', 'xb-big', M.window.mins === null ? '-' : M.window.open ? dur(M.window.mins) : dur(M.window.mins), { 'data-xb-count': '1' }));
-  win.appendChild(h('span', 'xb-sub', M.window.open ? 'left · closes 15:30 ET' : 'until entries open'));
+  const litDone = M.bots[0] && M.bots[0].nowK === 'done';
+  win.appendChild(h('span', 'xb-sub', litDone ? 'LIT is done today' : M.window.open ? 'left · closes 15:30 ET' : 'until entries open'));
+  if (litDone) win.classList.add('xb-done');
   const bar = h('div', 'xb-bar'); const bi = h('i'); bi.style.transform = `scaleX(${(M.window.frac || 0).toFixed(3)})`; bar.appendChild(bi); win.appendChild(bar);
   grid.appendChild(win);
   const vx = h('div', 'xb-tile xb-vix');
@@ -461,7 +511,8 @@ function draw(root, M, S) {
   vx.appendChild(dial(M.vix));
   if (M.vix) {
     const vr = h('div', 'xb-vrow'); vr.appendChild(h('b', `xb-big xb-${M.vix.tone}`, M.vix.value.toFixed(1))); vr.appendChild(h('span', 'xb-sub', M.vix.band)); vx.appendChild(vr);
-    vx.appendChild(h('span', 'xb-sub', `${M.vix.move !== null ? `target ±${Math.round(M.vix.move)} pts · ` : ''}${M.vix.date}`));
+    const vs = h('span', 'xb-sub', M.vix.move !== null ? `target ±${Math.round(M.vix.move)} pts` : ''); vx.appendChild(vs);
+    vx.appendChild(chip(M.vix.age, 2 * 86400, 4 * 86400));
   } else vx.appendChild(h('span', 'xb-sub', '- not in this build'));
   grid.appendChild(vx);
   wn.appendChild(grid);
@@ -511,10 +562,10 @@ export function mount(el, ctx) {
   const render = () => {
     if (S.dead) return;
     S.M = model(S.lite, S.home, S.brief, nowS());
-    untilt(); parts = draw(el, S.M, S); untilt = tiltOn(parts.stage, parts.tilt);
-    if (view && view.dispose) { try { view.dispose(); } catch (_) { /* gone */ } }
-    view = gl3d(parts.tilt, () => S.M);
-    if (view) parts.stage.classList.add('xb-3d');
+    const first = !parts;
+    parts = draw(el, S.M, S);
+    if (first) { untilt = tiltOn(parts.stage, parts.tilt); view = gl3d(S.glEl, () => S.M); }
+    else if (view && view.invalidate) view.invalidate(400);
   };
   const tick = () => {
     if (S.dead || !parts || !S.M) return;
@@ -537,7 +588,7 @@ export function mount(el, ctx) {
     update(lite) { S.lite = lite; render(); },
     open(id) { if (S.M) sheet(el, S.M, id, S.hooks); },
     model() { return S.M; },
-    destroy() { S.dead = true; clearInterval(timer); untilt(); if (unsub) unsub(); if (view && view.dispose) { try { view.dispose(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root'); },
+    destroy() { S.dead = true; clearInterval(timer); untilt(); if (unsub) unsub(); if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root'); },
   };
 }
 

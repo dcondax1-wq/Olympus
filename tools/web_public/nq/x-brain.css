@@ -48,7 +48,10 @@
 .xb-lobe { cursor: pointer; outline: none; transform-box: fill-box; transform-origin: center; transition: transform .3s var(--xb-ease), filter .3s; }
 .xb-lobe:focus-visible .xb-shell { stroke-width: 2.4; stroke: var(--xb-g); }
 .xb-lobe:active { transform: scale(.97); }
-.xb-3d .xb-shell, .xb-3d .xb-gyri, .xb-3d .xb-floor, .xb-3d .xb-fissure, .xb-3d .xb-net, .xb-3d .xb-dot { opacity: 0 !important; }
+.xb-gl { position: absolute; inset: 0; pointer-events: none; }
+.xb-poster { position: relative; z-index: 1; }
+.xb-3d .xb-shell { fill-opacity: 0; stroke-opacity: 0; }
+.xb-3d .xb-gyri, .xb-3d .xb-floor, .xb-3d .xb-fissure, .xb-3d .xb-net, .xb-3d .xb-n, .xb-3d .xb-ln { opacity: 0 !important; }
 .xb-tags { position: absolute; left: 6px; right: 6px; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .xb-tag { min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 6px 12px; border-radius: 14px;
   background: rgba(10, 8, 16, .7); border: 1px solid var(--xb-line2); color: var(--xb-tx); font: inherit; text-align: left; cursor: pointer;
@@ -97,6 +100,8 @@
 .xb-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--xb-mut); font-weight: 700; }
 .xb-big { font: 700 26px/1.05 var(--x-num, ui-rounded, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: var(--xb-tx); letter-spacing: -.01em; }
 .xb-sub { font-size: 12px; color: var(--xb-mut); }
+.xb-tile.xb-done { border-color: var(--xb-line); box-shadow: none; } .xb-tile.xb-done .xb-big { color: var(--xb-mut); }
+.xb-vix .xb-age { align-self: flex-start; margin-top: 2px; }
 .xb-bar { margin-top: auto; height: 6px; border-radius: 3px; background: rgba(157, 89, 238, .18); overflow: hidden; }
 .xb-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--xb-v), var(--xb-g)); transform-origin: left; transition: transform .6s var(--xb-ease); }
 .xb-dial { width: 100%; max-width: 132px; height: auto; display: block; margin: 2px auto -4px; }
