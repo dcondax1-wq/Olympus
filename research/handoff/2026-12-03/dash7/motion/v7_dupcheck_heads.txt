@@ -1,0 +1,147 @@
+base: origin/pc 780a811a
+
+=== DASH v6 budget: v5.html, iPhone 390 DPR 3, CPU 4x, 4G ===
+heads: accounts(v7)@c3cad22d(4 files), brain(v7)@c24dc4c4(9 files), chart(v7)@bded207e(8 files), cockpit(v7)@d5c3d30e(3 files), core@f6811867(10 files), critic@85657d17(4 files), design(v7)@494094ff(9 files), features@f6bd0909(7 files), film(v7)@5a111fc3(6 files), frame(v7)@ca0cf0b3(8 files), gl(v7)@486b8183(10 files), journal(v7)@c8a947a1(8 files), market(v7)@960fc91a(8 files), motion@7467f737(7 files), perf(v7)@7973a11f(8 files), ports(v7)@ffdc55b5(5 files), system(v7)@1803ca93(4 files), worlds@a1819aff(11 files)
+what                                        value    budget
+first screen KB                             291.0    <= 700  ok 
+first screen requests                          56     <= 45  OVER
+after load, idle KB / req (info)       566.6 / 91      info  ok 
+LCP ms                                       1668    < 2000  ok 
+CLS (first screen / whole run)      0.013 / 0.328    < 0.05  OVER
+long tasks > 120 ms on load                     9         0  OVER
+our-JS frames > 120 ms (LoAF script time)              4         0  OVER
+native-only slow frames > 120 ms (info)             13      info  ok 
+WebGL contexts (whole run)                      1      <= 1  ok 
+JS heap MB (end)                             17.2      info  ok 
+console / page errors                           0         0  ok 
+first-screen duplicate fetches                  6         0  OVER
+404 on files made at landing (info)              0      info  ok 
+
+(fps: this container rasterises on the CPU at DPR 3, so fps is a relative number; the slow-frame list below names the scripts)
+section    lanes                         open KB  req long>120 max ms    fps  p95ms
+command                                        0    0       12    177    6.9    183  OVER
+trade      cockpit,chart                    57.6   11        5    164   12.2    117  OVER
+accounts   accounts                          4.9    5        4    152   12.3    150  OVER
+worlds     worlds                           14.1    7       12    250    8.9    133  OVER
+brain      brain                            36.4    3        9    237      7    183  OVER
+core       core                              8.4    6       15    322    7.2    150  OVER
+market     market                           54.5   16       17    188   10.3    167  OVER
+ports      ports                            11.2    1        4    146    8.2    167  OVER
+journal    journal                          54.7   15        4    290   14.2    100  OVER
+perf       perf                             73.0   14        5    188   11.4    183  OVER
+system     system                           27.9    8        0    105   None   None  ok 
+more                                         8.9    9        5    230   12.6    100  OVER
+
+lane         js KB  css KB  budget  1st-screen KB/req  whole-run KB/req
+accounts      78.5    17.4     140           27.7 / 2          32.1 / 3  ok 
+brain         77.0    19.3     140              0 / 0          32.6 / 3  ok 
+chart         71.4    11.1     140              0 / 0          26.6 / 2  ok 
+cockpit       63.4    18.3      80              0 / 0          27.1 / 2  ok 
+core          38.9    11.1     140              0 / 0          16.5 / 2  ok 
+design        59.3    50.4      80           10.4 / 1          32.1 / 3  ok 
+features      38.3    13.4      80              0 / 0          17.3 / 2  ok 
+film          23.4     0.6     140            9.5 / 2           9.5 / 2  ok 
+frame         58.0    45.4      80           31.6 / 4          32.9 / 5  ok 
+gl            88.6     3.0     140            1.4 / 1          29.8 / 2  ok 
+icons          9.7     0.0      80            3.7 / 1           3.7 / 1  ok 
+journal       95.2    27.2     140              0 / 0          39.8 / 3  ok 
+market        84.1    26.6     140              0 / 0          33.2 / 2  ok 
+motion        16.2     3.9      80              0 / 0           7.8 / 2  ok 
+perf          79.0    24.8     140              0 / 0          31.0 / 2  ok 
+ports         66.2    19.7     140              0 / 0          27.7 / 3  ok 
+system        42.0    15.5     140              0 / 0          19.9 / 2  ok 
+worlds        39.7     7.8     140              0 / 0          19.1 / 5  ok 
+
+first screen, biggest files (KB on the wire):
+     24.3  /nq/x-accounts.js
+     24.3  /nq/nqdesk.js
+     16.6  /olympus/olympus.js
+     16.3  /trading/trades.json
+     15.6  /pc_feed.js
+     13.9  /nq/v5.html
+     12.5  /nq/acctcore.js
+     12.1  /nq/x-frame.js
+     11.6  /olympus/agora.css
+     11.2  /nq/x-frame.css
+     10.8  /nq/nqbars.js
+     10.4  /nq/x-design.css
+      8.9  /nq/x-film.js
+      8.5  /nq/nqnav.js
+      7.4  /nq/x-frame-cmd.js
+after load (idle): three.module.min.js 163.2, x-gl.js 28.4, themes.js 25.8, x-design.js 18.6, gate-catalog.js 17.7, nq.js 16.8
+SAME FILE TWICE on the first screen (count, path): 6x https://ntfy.sh/olympus-nq-status-dec434bd8a54f135/json <- nqfeed.js 5, v5.html 1, 2x https://ntfy.sh/olympus-nq-status-dec434bd8a54f135-bars/json <- v5.html 1, nqchartfeed.js 1
+same file fetched more than once (whole run): 67x https://ntfy.sh/olympus-nq-status-dec434bd8a54f135/json <- nqfeed.js 65, v5.html 1, x-ports.js 1, 6x https://ntfy.sh/olympus-nq-status-dec434bd8a54f135-bars/json <- x-ports.js 2, x-cockpit.js 2, v5.html 1, nqchartfeed.js 1, 3x /nq/econ_calendar.json <- newsstrip.js 1, x-frame.js 1, x-market.js 1, 2x /home.json <- v5.html 1, x-accounts.js 1, 2x /nq/news_week.json <- v5.html 1, x-market.js 1, 2x /business/accounts.json <- v5.html 1, x-perf.js 1, 2x /trading/trades.json <- v5.html 1, x-perf.js 1, 2x /edge.json <- v5.html 1, x-perf.js 1, 2x /nq/brief.json <- v5.html 1, x-market.js 1, 2x /status_feed.json <- v5.html 1, nqfeed.js 1, 2x /business/payday.json <- x-accounts.js 2, 2x /business/forecast.json <- x-accounts.js 2
+first screen requests by folder (count, KB):
+  /nq/x-* 11/84.4, /nq/*.js 10/79.8, https:// 9/1.1, /nq/*.json 5/8.5, /nq/*.css 4/13.8, /business/*.json 4/8.0, /olympus/*.css 3/19.7, /nq/*.html 1/13.9, /pc_feed.js/*.js 1/15.6, /business/*.js 1/4.0, /olympus/*.js 1/16.6, /nq/*.svg 1/0.6, /home.json/*.json 1/4.9, /trading/*.json 1/16.3
+  open trade     x-chart.js 23.0, x-cockpit.js 22.0, x-cockpit.css 5.1
+  open accounts  
+  open worlds    x-worlds-m.js 9.9
+  open brain     x-brain.js 23.5, brainviewcore.js 7.9, x-brain.css 5.0
+  open core      payfan_paths.json 7.3
+  open market    x-market.js 26.3, x-market.css 6.9, news.json 5.3
+  open ports     x-ports-view.js 11.2
+  open journal   x-journal.js 25.8, x-journal-tunnel.js 7.3, x-journal.css 6.6, week_review.json 6.6, replaycore.js 5.2
+  open perf      x-perf.js 24.8, trades.json 16.3, x-perf.css 6.2
+  open system    x-system.js 15.0, pchealth_core.js 7.3
+  open more      
+slow frames > 50 ms (Long Animation Frames: section, top script, count, worst ms):
+  more      /pc_feed.js Response.text.then                                         x1   271
+  journal   /nq/x-gl.js frame                                                      x3   230
+  first     /pc_feed.js Response.text.then                                         x4   200
+  more      FrameRequestCallback                                                   x1   194
+  trade     /nq/x-frame.js onTap                                                   x1   185
+  first     /nq/v5.html http://127.0.0.1:41495/nq/v5.html                          x1   174
+  journal   /nq/x-gl.js IdleRequestCallback                                        x2   164
+  more      /nq/x-frame.js TimerHandler:setTimeout                                 x1   157
+  journal   /nq/x-journal.js Response.json.then                                    x1   149
+  brain     /nq/x-frame.js TimerHandler:setTimeout                                 x1   148
+  first     /nq/x-gl.js IdleRequestCallback                                        x2   142
+  worlds    /nq/x-gl.js IdleRequestCallback                                        x1   136
+  market    /nq/x-gl.js frame                                                      x2   130
+  first     /olympus/gate-nav.js http://127.0.0.1:41495/olympus/gate-nav.js?v=g14  x1   129
+  first     /nq/x-gl.js frame                                                      x2   122
+  core      /nq/x-gl.js IdleRequestCallback                                        x1   120
+WebGL context: section first  from /jarvis/three.module.min.js:6:431104 < /jarvis/three.module.min.js:6:431618 < /nq/x-gl.js:331:11
+biggest layout shifts (section, value, what moved):
+  perf       0.187  #nqx-perf
+  trade      0.031  #nqx-chart .x-card | #nqx-chart | ?
+  trade       0.03  #nqx-chart .x-card
+  perf       0.029  ?
+  perf       0.019  #nqx-perf .xp-ph
+  first      0.012  #nqfCmd .xc-tile | #nqfCmd .xc-tile
+  ports      0.011  #nqx-ports .xp-foot
+  worlds     0.005  #nqx-worlds .xw-legend | #nqx-worlds .xw-chip
+  journal    0.002  #nqx-journal .xj-heror | #nqx-journal .xj-chipbox
+  first      0.001  #nqfVerdict
+  trade          0  #nqx-cockpit small
+long tasks on load (start ms, ms): [(1428, 122), (2424, 135), (3213, 376), (3613, 397), (4017, 148), (4172, 126), (4420, 128), (4857, 139), (4998, 125)]
+
+27 budget misses
+  - first screen requests: 56 (budget <= 45)
+  - CLS (first screen / whole run): 0.013 / 0.328 (budget < 0.05)
+  - long tasks > 120 ms on load: 9 (budget 0)
+  - our-JS frames > 120 ms (LoAF script time): 4 (budget 0)
+  - first-screen duplicate fetches: 6 (budget 0)
+  - command: scroll 6.9 fps (p95 frame 183 ms)
+  - command: long tasks [125, 136, 129, 166, 143, 121, 123, 177, 136, 138, 143, 122] ms on open/scroll
+  - trade: scroll 12.2 fps (p95 frame 117 ms)
+  - trade: long tasks [127, 164, 145, 154, 121] ms on open/scroll
+  - accounts: scroll 12.3 fps (p95 frame 150 ms)
+  - accounts: long tasks [122, 152, 137, 134] ms on open/scroll
+  - worlds: scroll 8.9 fps (p95 frame 133 ms)
+  - worlds: long tasks [131, 189, 169, 231, 250, 242, 194, 121, 124, 130, 122, 130] ms on open/scroll
+  - brain: scroll 7 fps (p95 frame 183 ms)
+  - brain: long tasks [172, 213, 237, 215, 188, 183, 194, 125, 157] ms on open/scroll
+  - core: scroll 7.2 fps (p95 frame 150 ms)
+  - core: long tasks [133, 131, 322, 228, 219, 191, 200, 204, 211, 128, 131, 152, 125, 126, 123] ms on open/scroll
+  - market: scroll 10.3 fps (p95 frame 167 ms)
+  - market: long tasks [140, 122, 139, 138, 130, 158, 188, 153, 137, 137, 121, 155, 125, 137, 131, 145, 151] ms on open/scroll
+  - ports: scroll 8.2 fps (p95 frame 167 ms)
+  - ports: long tasks [138, 132, 145, 146] ms on open/scroll
+  - journal: scroll 14.2 fps (p95 frame 100 ms)
+  - journal: long tasks [143, 290, 158, 152] ms on open/scroll
+  - perf: scroll 11.4 fps (p95 frame 183 ms)
+  - perf: long tasks [135, 162, 154, 156, 188] ms on open/scroll
+  - more: scroll 12.6 fps (p95 frame 100 ms)
+  - more: long tasks [230, 132, 128, 121, 183] ms on open/scroll
+[ok] budget harness ran: v5.html loaded, every section opened and scrolled

@@ -215,7 +215,14 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             cdp = ctx.new_cdp_session(pg)
             reqs: dict = {}
             cdp.send("Network.enable")
-            cdp.on("Network.requestWillBeSent", lambda e: reqs.__setitem__(e["requestId"], {"url": e["request"]["url"], "kb": 0.0, "t": time.time()}))
+            def who(e):   # the script that asked: first frame of the initiator stack with a URL
+                st, urls = (e.get("initiator") or {}).get("stack") or {}, []
+                while st:   # frame's page-level fetch memo (inline in v5.html) wraps every fetch: name the caller under it
+                    urls += [re.sub(r"^https?://[^/]+", "", f["url"]).split("?")[0] for f in st.get("callFrames", []) if f.get("url")]
+                    st = st.get("parent")
+                inner = [u for u in urls if not u.endswith("/v5.html")]
+                return (inner or urls or [(e.get("initiator") or {}).get("url", "")[-40:]])[0]
+            cdp.on("Network.requestWillBeSent", lambda e: reqs.__setitem__(e["requestId"], {"url": e["request"]["url"], "kb": 0.0, "t": time.time(), "by": who(e)}))
             cdp.on("Network.loadingFinished", lambda e: reqs.get(e["requestId"]) is not None and reqs[e["requestId"]].__setitem__("kb", e.get("encodedDataLength", 0) / 1024))
             if throttle:
                 cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
@@ -286,10 +293,14 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             R["first_groups"] = sorted(([v[0], round(v[1], 1), k] for k, v in grp.items()), key=lambda x: -x[0])[:14]
             def dups(rs):   # the same path (query ignored) fetched more than once: a shared read that isn't shared
                 c: dict = {}
+                by: dict = {}
                 for r in rs:
                     k = r["url"].split(base, 1)[-1].split("?")[0] if r["url"].startswith(base) else re.sub(r"\?.*", "", r["url"])[:70]
                     c[k] = c.get(k, 0) + 1
-                return sorted(([n, k] for k, n in c.items() if n > 1), key=lambda x: -x[0])
+                    b = by.setdefault(k, {})
+                    w = (r.get("by") or "?").split("/")[-1]
+                    b[w] = b.get(w, 0) + 1
+                return sorted(([n, k + " <- " + ", ".join(f"{w} {m}" for w, m in sorted(by[k].items(), key=lambda x: -x[1]))] for k, n in c.items() if n > 1), key=lambda x: -x[0])
             R["dup_first"] = dups(first)
             R["dup_all"] = dups(allr + [r for r in reqs.values() if r not in allr])
             R["top_first"] = sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in first), key=lambda x: -x[0])[:15]
