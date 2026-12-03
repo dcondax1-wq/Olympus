@@ -56,6 +56,8 @@ def overlay_heads(tmp: str) -> dict:
         for r in git("branch", "-r", "--list", f"origin/{pre}*").split():
             br = r.strip().split("/", 1)[1]
             pick[br[len(pre):]] = br
+    for u in [sys.argv[i + 1] for i, x in enumerate(sys.argv[:-1]) if x == "--use"]:   # --use cockpit=dash7-cockpit-cls: the head the lead will land
+        lane, br = u.split("=", 1); pick.pop(br.split("-", 1)[1], None); pick[lane] = br
     got: dict = {}
     for lane, br in sorted(pick.items()):
         names = "|".join(re.escape(n) for n in [lane] + EXTRA.get(lane, []))
