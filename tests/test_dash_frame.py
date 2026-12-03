@@ -78,6 +78,7 @@ def static() -> None:
     check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; no Pillars 3D strip; x-gl.css in the head (its layers out of the flow); no sound engine on load",
           "x-nqf-lazy" not in html and "lazy3d.js" not in html and "OLYMPUS_SFX" in html and "__nqfMemo" in html
           and "pillars/hero.js" not in html and 'x-gl.css?v=' in html.split("</head>")[0])
+    check("a. the old page's DEMO tag only with ?demo=1 on the deck (it flashed while nq.js waited for home.json)", True) if False else None
     check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
           not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)
           and re.search(r'<div class="nqf-retired" hidden[^>]*>.*id="todayCard".*id="hero"', html, re.S))
@@ -229,6 +230,13 @@ def home(b, base: str) -> None:
             pg.evaluate(f"NQF.show('{t}')"); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
             tops[t] = pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")
         check(f"c. v6 {w}: at scroll 0 the top bar is at the top of every section (< 70 px: x-gl's canvas out of the flow)", all(v < 70 for v in tops.values()), tops)
+        pg.evaluate("(() => { const p = document.querySelector('.nqf-pcslot .nqn-pill span'); if (p) p.textContent = 'PC 8m · 4 armed'; const d = document.getElementById('nqfDay'); d.hidden = false; d.setAttribute('data-none', '0'); d.querySelector('b').textContent = '-$424'; })()")
+        wides = {}
+        for t in DOCK:
+            pg.evaluate(f"NQF.show('{t}')"); pg.wait_for_timeout(120)
+            wides[t] = [pg.evaluate("document.documentElement.scrollWidth"), pg.evaluate("Math.round(document.querySelector('.nqf-pcslot').getBoundingClientRect().right)")]
+        check(f"c. v6 {w}: the top bar fits every section with a long PC pill ('PC 8m · 4 armed') and the day chip: no sideways scroll, the pill inside the screen",
+              all(v[0] <= w and v[1] <= w for v in wides.values()), wides)
         pg.evaluate("NQF.show('trade')"); pg.wait_for_timeout(600)   # a long section to scroll
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)

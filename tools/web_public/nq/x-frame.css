@@ -345,3 +345,23 @@ html[data-nqf] #nqf-command > .banner .btitle { font-family: "Space Grotesk", sy
 .nqf-about > summary::-webkit-details-marker { display: none; }
 .nqf-about > summary::before { content: "i"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #6f6485; font: 700 11px/1 system-ui, sans-serif; color: #a99cc0; }
 .nqf-about .foot { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: #8d82a3; }
+/* live 12-03: the PC pill ran off the right edge at 390 ("PC 8m · 4 armed") behind the invisible day chip: no chip where the section shows the day itself,
+   the pill shrinks with an ellipsis. The old page's DEMO tag (it flashes while nq.js waits for home.json) only with ?demo=1: the deck labels demo itself. */
+html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }
+html[data-nqf] #app > header.nqf-top > .tags { min-width: 0; overflow: hidden; }
+.nqf-pcslot { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.nqf-pcslot .nqn-pill { max-width: 100%; min-width: 0; }
+.nqf-pcslot .nqn-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+html[data-nqf]:not(.nqf-demo) #demo { display: none !important; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; overflow: hidden; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot .nqn-pill { min-width: 0 !important; width: 100%; }
+@media (max-width: 430px) {   /* five slots on a 390 phone: the PC age keeps >= ~96 px ("PC 8m · 4…") */
+  html[data-nqf] #app > header.nqf-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  html[data-nqf] #app > header.nqf-top > .tags { gap: 6px; }
+  html[data-nqf] #app > header.nqf-top .brand img { width: 32px; height: 32px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict { padding: 0 9px 0 8px !important; font-size: 13px !important; letter-spacing: .04em; gap: 6px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-day { padding: 0 8px !important; font-size: 14px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .oly-ask-btn { width: 40px !important; min-width: 40px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { min-width: 96px !important; }
+  .nqf-pcslot .nqn-pill { padding: 0 8px 0 9px !important; gap: 6px; }
+}

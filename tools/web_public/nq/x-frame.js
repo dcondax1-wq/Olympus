@@ -434,6 +434,7 @@
   function start() {
     var html = d.documentElement;
     if (all) html.classList.add('nqf-all');
+    if (demo) html.classList.add('nqf-demo');
     buildBars();
     var first = tabOf(w.location.hash);
     var id = first && first.tab ? first.tab : (ss() && IDS.indexOf(ss()) >= 0 ? ss() : 'command');
