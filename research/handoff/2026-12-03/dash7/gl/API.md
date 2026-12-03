@@ -58,3 +58,60 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - Views draw only on screen; `.nqgl-drawn` + `nqx-gl-drawn` on the first frame; a 4 s watchdog shows your poster if not.
 - Posters for 3D off (reduced motion, motion switch, Save-Data, no WebGL, slow phone). Never blank.
 - Anything that looks like data must be data: the ridge, the arc and ring values come from real numbers only.
+
+## Head 2 (11:15 ET): lane feedback
+- `NQX.gl.world.weather({band: 'calm'|'normal'|'storm', intensity 0..1})` (market, real VIX only): fog thickens with intensity,
+  the sky darkens, lightning flashes only in 'storm'. `weather(null)` clears.
+- `NQX.gl.world.clock(v)`: hand the real session clock 0..1 (worlds); `null` = no session (halt / weekend: no gold);
+  `undefined` = x-gl's own RTH clock (weekends now show no gold either).
+- `NQX.gl.world.horizonY()`: where the horizon sits on screen now (0 top .. 1 bottom).
+- Sky: aurora curtains (never a void); terrain: gold crests, violet valleys, contours on mountains only.
+- Ribbon: brighter (gold reads #f1c14b at full alpha).
+- FIX (cockpit): the warm-up could leave a mesh with renderable children (edges, sprites) invisible. Visibility is now restored
+  exactly; regression test added.
+- Warm-up: every object's shader compile is submitted first (KHR_parallel_shader_compile = off the main thread where the
+  driver has it), then each finishes in its own slice. Lane setups and posters run in their own idle task, not inside the
+  lane's view() call.
+- DIRECT mode (weak GPUs / slow copies): every painted ancestor of the view up to the page gets `.nqgl-hole` (transparent,
+  no blur), so the 3D shows at full colour (measured: identical to copy mode). Design: in `.nqgl-hole`, card pseudo-element
+  fills that cover the interior should go transparent too. Weak GPUs also get a half-res world.
+
+## Head 3 (11:35 ET): lead's two bugs + lanes
+- FIX warm-up speed (core / cockpit / system): one warm-up per DISTINCT program (objects sharing a program skip it), a ~10-16 ms
+  budget per slice even when rIC fires by its timeout, rIC timeout 60 ms, and a hard cap: a view never waits > ~1.2 s (the rest
+  compiles at its first draw). 45-object view with fx while the world runs: first frame 178 ms (DPR 1) / 615 ms (DPR 2), was 7-12 s.
+- FIX direct-mode layering (brain's "hill over my view"): the card's own colour (opts.host, else the first painted ancestor) is
+  drawn back under a direct view, so the world shows through only as much as through the card, like copy mode.
+- Watchdog's 4 s start only after a view's warm-up (system). The world holds still while a view warms up (motion).
+- fiber: shorter trail by default; `o.trail` / `.setTrail(t)` (ports). View fx `{toneMap: false}` (market).
+- energyRing brighter + thicker default tube (accounts). `NQX.gl.world.height(x, z)`: ground height to sit content on (worlds).
+- World tuning (design): sky + rays 20% darker in the panel zone, bloom threshold 0.75, grain 3.5%.
+- Lanes: hide your SVG/CSS poster only on `.nqgl-drawn` / `nqx-gl-drawn`, never in setup(): a view below the fold draws only when on screen.
+- Gold as a DARK colour (e.g. plasma color2) reads brown after tone mapping: use gold for bright parts only (core lane).
+
+## Head 4 (11:55 ET)
+- Direct views keep their image in their own target: the scene renders only when it changes (animated: every frame; still:
+  on invalidate; nothing while the page scrolls). Each canvas redraw only composites that image, so `frames` counts real renders
+  (a still view stops counting) and scrolling past direct views costs a quad each.
+- Software GL (SwiftShader / llvmpipe, i.e. CI) is detected by name: direct mode at once, no readback probe (that probe was a
+  long task itself in CI). Real GPUs still get the 64x64 idle probe.
+- Confirmed on this head with the lanes' own repros: brain (direct, fx) draws and stops when idle; journal (still + blit) draws,
+  scroll 60 fps at 4x CPU; a 45-object fx view first-draws in 0.57 s at DPR 2.
+- CI note for motion: SwiftShader has no KHR_parallel_shader_compile, so each new shader program is one synchronous compile
+  (~30 ms unthrottled, more at 4x). On iPhone / Android GPUs compiles are parallel. One program per slice is the floor.
+
+## Head 5 (12:10 ET)
+- Direct mode: every card made see-through (.nqgl-hole) gets its own colour back in its full rounded shape (outermost first,
+  once per frame), not just under the view: no dark square behind a bloom view (accounts), the card reads exactly like copy mode.
+- fiber: `o.head` / `.setHead(w)` = bead width in world units (default 0.3) for crisp beads on short fibers (ports).
+- Terrain contours fainter (stripes through cards).
+- Bloom under DOM text: keep view bloom low (~0.3) / threshold high (~0.85) where text sits over the 3D (accounts' finding).
+- energyRing `tube` is the torus tube radius in world units; under view bloom it reads ~2-4x thicker: use 0.01-0.02 with fx (journal).
+- Forced `mode: 'blit'` is fine for still views that must scroll smoothly in CI (journal: 57 fps blit vs 13 fps direct in SwiftShader);
+  on a GPU direct scrolling is a few quads per frame.
+
+## Head 6 (critic v7 round 1)
+- World DIMS at data sections: `NQX.gl.world.dim({station: 0..0.9})`; default 0.4 on every data section, 0 on command / worlds,
+  0.2 on more; eases over ~0.3 s with the station flight. Panels and numbers read over a darker world.
+- No brown / olive: the ridge glow and mountain crests are gold only where bright; their dim parts are violet.
+- The session-clock bead is smaller and softer (it read as a comet across titles).

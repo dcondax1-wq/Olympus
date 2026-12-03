@@ -1,0 +1,43 @@
+# x-gl v8 "OLYMPUS BEYOND": the shared 3D engine (lane gl, branch dash8-gl)
+
+Everything from v6 (research/handoff/2026-12-03/dash6/gl/API.md) and v7 (research/handoff/2026-12-03/dash7/gl/API.md) still holds.
+Still ONE WebGL context, posters when 3D is off, real data only. Demo: nq/lab-gl.html. Tests: `python -X utf8 -m tests.test_dash_gl`.
+
+## 1. GPU particles: money / orders / liquidity
+```js
+var em = c.h.emitter({ preset: 'money' | 'orders' | 'liquidity',          // or set everything yourself:
+  max: 1500, color: 'gold', color2: '#fff3c4', size: 0.13, life: 1.8, speed: 1.4, spread: 0.35, dir: [0, 1, 0],
+  gravity: [0, -0.9, 0], drag: 0.4, shape: 'point' | 'sphere' | 'ring' | 'line' | 'box', at: [x, y, z], radius, from, to, box, rate: 0 });
+c.scene.add(em);
+var ms = em.burst(120, { color: 'mint', at: [1, 0, 0] });   // per-burst overrides; returns ms until the last one fades
+c.invalidate(ms);                                         // in still views
+em.rate = 30;                                             // continuous (per second); 0 = only bursts
+em.set({ color, color2, gravity, drag, size, rate });
+```
+- Presets: **money** = gold coins rising then falling; **orders** = fast mint streaks along `dir`; **liquidity** = slow violet/mint drift.
+- Motion is computed on the GPU (start + velocity + drag + gravity by age); the CPU writes only new slots. Thousands are cheap.
+- Bind to REAL events only (a fill, a payout, a feed update): decorative drift is fine, but nothing that looks like data may be fake.
+- In the background world: `var we = NQX.gl.world.emitter({ preset: 'money', at: [0, 4, -18], radius: 2, shape: 'sphere' }); we.burst(300); we.remove();`
+
+## 2. Volumetric light shafts
+The world's bright pass is smeared toward the sun's screen position (radial blur, quarter res): god-rays through the ridge line.
+`NQX.gl.world.fx({ rays: 0.55 })` (0 = off). Shafts fade as the sun leaves the view and with the station dim.
+
+## 3. Bloom tiers by device: `NQX.gl.tier`
+`high` = 3 bloom levels + 32-tap shafts + chroma + grain; `mid` (weak GPU / software) = 2 levels + 16 taps, no chroma;
+`low` (quality low) = 1 level, no shafts. Automatic; read it to scale your own particle counts (e.g. max 3000 / 1500 / 600).
+
+## 4. Spline camera flights
+`NQX.gl.station(name)` now flies a centripetal Catmull-Rom spline that rises over the landscape between stations (higher for far
+jumps), 340 ms + up to 280 ms by distance (pass `{ms}` to force). FOV kick + chroma flash as before; `nqx-gl-station` event.
+
+## 5. Tilt parallax: `NQX.gl.tilt`
+- Device tilt (deviceorientation) where allowed, else the pointer on desktop; off with reduced motion / 3D off / `tilt.enabled = false`.
+- iOS asks permission: **frame calls `NQX.gl.tilt.enable()` from a user tap** (resolves 'device' | 'pointer' | 'off'). Android: automatic.
+- Values ease to -1..1: `NQX.gl.tilt.x / .y`; html gets `--nqgl-tx` / `--nqgl-ty` (CSS parallax for panels, e.g.
+  `transform: translate3d(calc(var(--nqgl-tx, 0) * 6px), calc(var(--nqgl-ty, 0) * 4px), 0)`); event `nqx-gl-tilt` {x, y, src}.
+- The world camera leans with it (the background moves behind the glass).
+- `NQX.gl.tilt.set(x, y)` for tests / a manual control.
+
+## Debug
+`NQX.gl.stats()` adds `tier`, `tilt: [x, y, source]`.

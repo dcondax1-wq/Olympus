@@ -61,7 +61,8 @@
     var st = d.createElement('style'); st.id = 'nqglCrit';
     st.textContent = 'html.nqgl-amb{background:#000}html.nqgl-amb body,html.nqgl-amb[data-theme] body,html.nqgl-amb[data-oly-scheme] body{background:transparent!important}' +
       '.nqgl-canvas{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}html:not(.nqgl-live):not(.nqgl-show) .nqgl-canvas{opacity:0}' +
-      '.nqgl-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}';
+      '.nqgl-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}' +
+      '.nqgl-hole{background-color:transparent!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
     (d.head || d.documentElement).insertBefore(st, (d.head || d.documentElement).firstChild);   // first: x-gl.css (later) wins on looks
   }
   function ambientWanted() { return d.documentElement.getAttribute('data-nqgl-ambient') !== '0'; }
@@ -87,7 +88,7 @@
     var v = {
       el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, mode: opts.mode || 'auto', host: opts.host || null,
       clip: el.closest ? el.closest('[data-nqgl-clip]') : null, cur: null,
-      fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold } : null, inst: null, scene: null, camera: null,
+      fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold, toneMap: opts.fx.toneMap !== false } : null, inst: null, scene: null, camera: null,
       cv: null, cx: null, vis: !io, w: 0, h: 0, sized: false, dirty: true, until: 0, ticks: [], frames: 0, dead: false, posterOn: false, posterUndo: null
     };
     el.__nqgl = v;
@@ -106,8 +107,8 @@
     measure(v);
     if (io) io.observe(el);
     if (ro) ro.observe(el);
-    if (S.q === 'off') showPoster(v);
-    else { el.classList.add('nqgl-wait'); if (S.up) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
+    if (S.q === 'off') step(function () { if (!v.dead && S.q === 'off') showPoster(v); });   // the lane's poster runs in its own idle task
+    else { el.classList.add('nqgl-wait'); if (S.up) step(function () { if (!v.dead && !v.inst && !v.posterOn && S.up && S.q !== 'off') build(v); }); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
     return v.handle;
   }
   function invalidate(v, ms) { v.dirty = true; if (ms) v.until = Math.max(v.until, now() + ms); kick(); }
@@ -146,42 +147,74 @@
     wBusy = true;
     var run = function (dl) {
       wBusy = false;
-      var t0 = now(), left = function () { return dl && dl.timeRemaining ? dl.timeRemaining() > 4 : now() - t0 < 8; };
+      // our own budget (rIC fired by its timeout reports 0 ms left on a busy page): ~10 ms, up to 16 when the browser is idle
+      var t0 = now(), cap = Math.max(10, Math.min(16, dl && dl.timeRemaining ? dl.timeRemaining() - 2 : 10)), left = function () { return now() - t0 < cap; };
       while (WQ.length) {
         var j = WQ[0];
         if (j.alive && !j.alive()) { WQ.shift(); continue; }
-        if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
-          j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
+        if (!j.items) {   // the scene's renderables, one per distinct program (others share a program: their buffers upload at the first draw)
+          var seen = {}; j.items = []; j.t0 = now();
+          j.scene.traverse(function (o) {
+            if (!isR(o)) return;
+            var k = [].concat(o.material || []).map(function (m) {
+              var f = m.fragmentShader || ''; return m.type + '|' + f.length + f.slice(-48) + '|' + !!m.map + '|' + !!m.vertexColors + '|' + (o.isInstancedMesh ? 'i' : '');
+            }).join(',');
+            if (!seen[k]) { seen[k] = 1; j.items.push(o); }
+          });
         }
-        var did = 0;   // at least one object per callback: a busy page (rIC fired by its timeout, 0 ms left) must still make progress
-        while (j.i < j.items.length && (did++ === 0 || left())) warmOne(j, j.items[j.i++]);
-        if (j.i < j.items.length) break;
-        WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
+        // submit every object's compile first (they run in parallel where the driver can), then finish them in order;
+        // at least one step per callback, so a busy page (rIC fired by its timeout with 0 ms left) still makes progress
+        var did = 0; j.sub = j.sub || 0;
+        while (j.sub < j.items.length && (did++ === 0 || left())) { var it = j.items[j.sub++]; if (warmOne(j, it) && j.sub - 1 === j.i) j.i++; }
+        while (j.sub >= j.items.length && j.i < j.items.length && (did++ === 0 || left())) { if (warmOne(j, j.items[j.i])) j.i++; else break; }
+        if (j.i < j.items.length && now() - j.t0 < 1200) break;   // a view never waits more than ~1.2 s: the rest compiles at its first draw
+        WQ.shift(); j.items.forEach(function (o) { delete o.__w; delete o.__wt; }); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
         if (!left()) break;
       }
       if (WQ.length) pump();
     };
-    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 16);
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 60 }); else setTimeout(run, 16);
   }
+  function isR(x) { return x.isMesh || x.isPoints || x.isLine || x.isSprite; }
+  /* show only o (and its ancestors) for one call; every visibility is put back exactly as it was (children of renderables too) */
+  function alone(j, o, fn) {
+    var saved = [];
+    j.scene.traverse(function (x) { if (x !== o && isR(x) && x.visible) { saved.push([x, true]); x.visible = false; } });
+    for (var p = o.parent; p; p = p.parent) if (!p.visible) { saved.push([p, false]); p.visible = true; }
+    try { fn(); } finally { for (var i = saved.length - 1; i >= 0; i--) saved[i][0].visible = saved[i][1]; }
+  }
+  function progs(o) {   // the GL programs behind an object's materials (after compile)
+    var out = []; [].concat(o.material || []).forEach(function (m) { var pr = S.R.properties.get(m).currentProgram; if (pr && pr.program) out.push(pr); }); return out;
+  }
+  /* warm-up of one object, in steps across idle slices: 0 textures + submit the shader compile (with KHR_parallel_shader_compile the
+     driver compiles off the main thread), 1 wait until the driver says done, 2 one hidden 1x1 draw (link check + buffer upload) */
   function warmOne(j, o) {
-    var R = S.R; if (!R) return;
+    var R = S.R; if (!R) return true;
+    if (!o.visible) return true;
+    o.__w = o.__w || 0;
     try {
-      [].concat(o.material || []).forEach(function (m) {
-        for (var k in m) { var x = m[k]; if (x && x.isTexture && x.image && R.initTexture) R.initTexture(x); }
-        if (m.uniforms) for (var u in m.uniforms) { var y = m.uniforms[u] && m.uniforms[u].value; if (y && y.isTexture && y.image && R.initTexture) R.initTexture(y); }
-      });
-      // compile just this object: everything else in its scene hidden for the call (programs are cached by three)
-      var hid = [];
-      j.scene.traverse(function (x) { if (x !== o && (x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible) { x.visible = false; hid.push(x); } });
-      var p = o.parent, pv = []; while (p) { if (!p.visible) { p.visible = true; pv.push(p); } p = p.parent; }
-      // one hidden draw into a 1x1 target: compiles + links the program AND uploads the buffers, so the real first frame is cheap
+      if (o.__w === 0) {
+        [].concat(o.material || []).forEach(function (m) {
+          for (var k in m) { var x = m[k]; if (x && x.isTexture && x.image && R.initTexture) R.initTexture(x); }
+          if (m.uniforms) for (var u in m.uniforms) { var y = m.uniforms[u] && m.uniforms[u].value; if (y && y.isTexture && y.image && R.initTexture) R.initTexture(y); }
+        });
+        alone(j, o, function () { R.compile(j.scene, j.cam); });
+        o.__w = 1; o.__wt = now();
+        return false;
+      }
+      if (o.__w === 1) {
+        var ext = S.pcExt === undefined ? (S.pcExt = R.getContext().getExtension('KHR_parallel_shader_compile') || null) : S.pcExt, gl = R.getContext();
+        var done = !ext || now() - o.__wt > 1500 || progs(o).every(function (pr) { return gl.getProgramParameter(pr.program, ext.COMPLETION_STATUS_KHR); });
+        if (!done) return false;
+        o.__w = 2;
+      }
       if (!S.warmRT) S.warmRT = new S.T.WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: false });
       var prev = R.getRenderTarget();
-      try { R.setRenderTarget(S.warmRT); R.render(j.scene, j.cam); }
-      finally { R.setRenderTarget(prev); hid.forEach(function (x) { x.visible = true; }); pv.forEach(function (x) { x.visible = false; }); }
-      // three links lazily: the wait for the driver (and the uniform lookup) lands on the first draw unless asked for here
-      [].concat(o.material || []).forEach(function (m) { var pr = R.properties.get(m).currentProgram; if (pr) { pr.getUniforms(); pr.getAttributes(); } });
+      alone(j, o, function () { try { R.setRenderTarget(S.warmRT); R.render(j.scene, j.cam); } finally { R.setRenderTarget(prev); } });
+      progs(o).forEach(function (pr) { pr.getUniforms(); pr.getAttributes(); });
     } catch (e) { /* compiled at the first draw instead */ }
+    delete o.__w; delete o.__wt;
+    return true;
   }
   /* the first real frame: el gets .nqgl-drawn + a bubbling 'nqx-gl-drawn' event; a poster shown meanwhile (watchdog) goes away */
   function drew(v) {
@@ -194,7 +227,7 @@
     if (!S.R || S.q === 'off' || S.hidden) return;
     var t = now();
     S.views.forEach(function (v) {
-      var r = (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h) ? null : v.el.getBoundingClientRect();
+      var r = (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h || !v.compiled) ? null : v.el.getBoundingClientRect();   // the 4 s start after warm-up
       if (!r || r.bottom <= 0 || r.top >= (w.innerHeight || 0) || r.right <= 0 || r.left >= (w.innerWidth || 0)) { v.seen = 0; return; }   // really on screen only
       if (!v.seen) v.seen = t; else if (t - v.seen > 4000) { v.watch = true; showPoster(v); warn('a view has not drawn in 4 s: poster shown', v.el.id || v.el.className); }
     });
@@ -203,16 +236,19 @@
   function hostsOf(v) {
     if (v.hosts) return v.hosts;
     var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
-    while (!v.host && e && e !== d.body && n++ < 8) {
+    if (v.host && !v.host.__nqglFill) { var hs = w.getComputedStyle(v.host), hc = hs.backgroundColor, hm = /rgba?\(([^)]+)\)/.exec(hc || ''); if (hm) { var hp = hm[1].split(','); var ha = hp.length > 3 ? +hp[3] : 1; if (ha > 0.05) v.host.__nqglFill = colorOf(hc, ha).concat([parseFloat(hs.borderTopLeftRadius) || 0]); } }
+    while (e && e !== d.body && e !== d.documentElement && n++ < 14) {
+      if (e === v.host) { e = e.parentElement; continue; }
       var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
       if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
       var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
-      if (painted) out.push(e);
-      if (painted && parseFloat(cs.borderTopLeftRadius) > 0) break;            // the card: stop there
+      if (painted) { out.push(e); if (!e.__nqglFill && a > 0.05) e.__nqglFill = colorOf(bgc, a).concat([parseFloat(cs.borderTopLeftRadius) || 0]); }
+      // keep walking to the page: every painted layer above a direct view dims it (brain / market saw ~50%)
       e = e.parentElement;
     }
     v.hosts = out; return out;
   }
+  function colorOf(css, a) { var m = /rgba?\(([^)]+)\)/.exec(css || ''), p = m ? m[1].split(',') : [0, 0, 0]; return [+p[0] / 255, +p[1] / 255, +p[2] / 255, Math.min(1, a)]; }
   function fail(v) { disposeView(v); showPoster(v); }
   function disposeView(v) {
     if (v.inst && v.inst.dispose) { try { v.inst.dispose(); } catch (e) { warn('view dispose failed', e); } }
@@ -220,7 +256,7 @@
     if (FX && v.__fx) FX.dispose(v);
     if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
-    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); }); v.cur = null; v.hosts = null; }
+    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); delete h.__nqglFill; }); v.cur = null; v.hosts = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -393,6 +429,11 @@
      off-frame; the second times a copy. Slow (> 2.5 ms) -> animated views start in direct mode: no slow copies ever reach a frame. */
   function copyProbe() {
     if (MODE || B.probed) return; B.probed = true;
+    try {   // a software renderer (CI / no GPU) is known slow: no readback probe needed (it would be a long task itself)
+      var g = S.R.getContext(), ri = g.getExtension('WEBGL_debug_renderer_info');
+      var name = ri ? String(g.getParameter(ri.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/swiftshader|llvmpipe|software|softpipe/i.test(name)) { B.slow = true; B.probeMs = 'software'; return; }
+    } catch (e) { /* probe below */ }
     var go = function () {
       if (!S.R || S.lost) return;
       try {
@@ -420,6 +461,7 @@
     S.raf = 0;
     if (S.hidden || S.lost || !S.R || S.q === 'off') return;
     var R = S.R, T = S.T, i, v, blits = [], directs = [], dNeed = false;
+    setTier();
     for (i = 0; i < S.views.length; i++) {
       v = S.views[i]; if (!shown(v)) continue;
       setMode(v, modeOf(v));
@@ -435,7 +477,8 @@
     // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
     if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
     // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
-    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && tNow - A.at >= 32));
+    var warming = WQ.length > 0 || S.views.some(function (x) { return x.compiled && x.vis && !x.frames && !x.posterOn; });
+    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && !warming && tNow - A.at >= 32));   // the world holds still while a view warms up
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
     if (!blits.length && !ambDue && !directs.length && !(amb && scrolling)) { S.last = S.lastRaf = 0; return; }   // nothing to draw: sleep until kick()
     if (!blits.length && !dNeed && !ambDue && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // nothing moved
@@ -455,10 +498,11 @@
     }
     R.setScissorTest(false);
     if (amb) {
-      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = !A.fly; FX.run(A, A.scene, A.wcam, A.pw, A.ph, A.fxo.threshold); }
+      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = !A.fly; setTier(); FX.run(A, A.scene, A.wcam, A.pw, A.ph, A.fxo.threshold, false, sunRays()); }
       R.setViewport(0, S.ch - S.H, S.W, S.H);
       FX.composite(A, worldFx(), false);                                         // the low-res world + bloom, upscaled behind the page
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
+    if (directs.length) refill(directs);
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
       if (!gate(v)) continue;
@@ -502,20 +546,40 @@
     if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
   }
-  function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
+  /* direct: the view's image lives in its own target, rendered only when it changes (animated views every frame, still views on
+     invalidate, nothing while the page scrolls); every canvas redraw just composites that image at the element's rectangle */
+  var NOFX = { bloom: 0, chroma: 0, grain: 0, vignette: 0, toneMap: false };
+  /* the cards made transparent for direct views get their own colour back, drawn over the world in their full rounded shape
+     (outermost first, each once per frame): the page looks exactly like copy mode, no square behind the 3D */
+  function refill(list) {
+    var seen = [], R = S.R, cy = S.ch;
+    list.forEach(function (v) { (v.hosts || []).forEach(function (h) { if (h.__nqglFill && seen.indexOf(h) < 0) seen.push(h); }); });
+    seen.sort(function (a, b) { return a.contains(b) ? -1 : b.contains(a) ? 1 : 0; });
+    seen.forEach(function (h) {
+      var r = h.getBoundingClientRect(), f = h.__nqglFill;
+      var x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
+      if (x1 - x0 < 1 || y1 - y0 < 1) return;
+      R.setViewport(r.left, cy - r.bottom, r.width, r.height); R.setScissor(x0, cy - y1, x1 - x0, y1 - y0); R.setScissorTest(true);
+      FX.fill(f[0], f[1], f[2], f[3], r.width * S.dpr, r.height * S.dpr, f[4] * S.dpr);
+    });
+  }
+  function drawDirect(v, dt, frozen) {
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
     if (x1 - x0 < 1 || y1 - y0 < 1) return false;
-    if (frozen && v.sized) { /* keep the last pose */ } else prep(v, dt, v.w, v.h);
-    var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
-    if (v.fx && !(frozen && v.__fx)) FX.run(v, v.scene, v.camera, Math.floor(v.w * S.dpr), Math.floor(v.h * S.dpr), v.fx.threshold);
+    var R = S.R, cy = S.ch, pw = Math.floor(v.w * S.dpr), ph = Math.floor(v.h * S.dpr);
+    var fresh = !v.__fx || v.__fx.w !== pw || v.__fx.h !== ph || !v.sized || (!frozen && (!v.still || v.dirty || now() < v.until));
+    if (fresh) {
+      prep(v, dt, v.w, v.h);
+      FX.run(v, v.scene, v.camera, pw, ph, v.fx ? v.fx.threshold : 1, !v.fx);
+      v.frames++; v.dirty = false;
+    }
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
-    R.clearDepth();
-    if (v.fx) FX.composite(v, v.fx, true); else R.render(v.scene, v.camera);
-    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
-    return true;
+    FX.composite(v, v.fx || NOFX, true);
+    if (fresh && v.frames === 1) drew(v);
+    return fresh;
   }
 
   /* quality probe: rolling median of frame gaps while drawing; forced quality (?gl= / setQuality) never moves */
@@ -559,7 +623,7 @@
      fog. Rendered into a low-res target (1 CSS px per pixel, 0.6 on low) at <= 30 fps, bloom + chromatic edge + grain + vignette,
      upscaled behind the page. Frozen while scrolling and after 20 s idle; a station flight renders every frame. No grid floor. */
   var A = { on: false, paused: false, ready: false, scene: null, wcam: null, prices: [], scroll: 0, scrollS: 0, t: 0, contents: [], pending: [],
-    station: 'command', fly: null, defaults: true, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.03, vignette: 0.55, threshold: 0.5 } };
+    station: 'command', fly: null, defaults: true, dims: { command: 0, worlds: 0, more: 0.2 }, dim: null, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75, rays: 0.55 } };
   var STATIONS = {
     command: { pos: [0, 5, 15], look: [0, 3, -20] },   trade: { pos: [-9, 3.2, 8], look: [-7, 2.6, -18] },
     accounts: { pos: [13, 6, 12], look: [11, 3, -20] }, worlds: { pos: [0, 24, 22], look: [0, 0, -26] },
@@ -570,14 +634,21 @@
   };
   var TER = { cols: 168, rows: 56, width: 150, depth: 70, z0: -22, ridgeZ: -16, ridgeH: 7.5 };
 
-  function etMinutes() {   // minutes since midnight in New York (session clock = real time)
+  var ET = { fmt: null, at: 0, v: 0 };
+  function etMinutes() {   // minutes since midnight in New York (session clock = real time); the formatter is made once, read <= 1/s
+    var t = Date.now(); if (t - ET.at < 1000) return ET.v; ET.at = t;
     try {
-      var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      ET.fmt = ET.fmt || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+      var p = ET.fmt.formatToParts(new Date());
       var h = 0, m = 0; p.forEach(function (x) { if (x.type === 'hour') h = +x.value; if (x.type === 'minute') m = +x.value; });
-      return h * 60 + m;
-    } catch (e) { var dd = new Date(); return dd.getUTCHours() * 60 + dd.getUTCMinutes() - 300; }
+      return (ET.v = h * 60 + m);
+    } catch (e) { var dd = new Date(); return (ET.v = dd.getUTCHours() * 60 + dd.getUTCMinutes() - 300); }
   }
-  function sessionProgress() { return Math.max(0, Math.min(1, (etMinutes() - 570) / 390)); }
+  function sessionProgress() {   // RTH 9:30-16:00 ET; worlds can hand the real clock (null = no session: halt / weekend -> no gold)
+    if (A.clock !== undefined) return A.clock == null ? 0 : Math.max(0, Math.min(1, +A.clock || 0));
+    var wd = new Date().getUTCDay(); if (wd === 0 || wd === 6) return 0;
+    return Math.max(0, Math.min(1, (etMinutes() - 570) / 390));
+  }
 
   function nebulaTex(T) {   // 128x128 tileable value-noise fbm, two fields (R, G), made once on the CPU (~5 ms)
     var N = 128, data = new Uint8Array(N * N * 4), o, x, y;
@@ -609,6 +680,13 @@
      blurs the bright parts (3 levels); fx.composite(owner, opts, over) draws base + bloom (+ chroma, grain, vignette) into the
      current target/viewport (over = premultiplied 'over' blending for views, else opaque). */
   var FX = null;
+  /* device tiers for the post-FX: high = 3 bloom levels + 32-tap light shafts + chroma + grain; mid (weak GPU / software) =
+     2 levels + 16 taps, no chroma; low (quality low) = 1 level, no shafts. NQX.gl.tier names it. */
+  var TIER = { name: 'high', levels: 3, rays: 32 };
+  function setTier() {
+    var t = S.q === 'low' ? 'low' : (B.slow ? 'mid' : 'high');
+    TIER.name = t; TIER.levels = t === 'high' ? 3 : t === 'mid' ? 2 : 1; TIER.rays = t === 'high' ? 32 : t === 'mid' ? 16 : 0;
+  }
   function makeFX(T, R) {
     var V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     var cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene();
@@ -622,25 +700,35 @@
       'uniform sampler2D uT; uniform vec2 uD; varying vec2 vUv; void main(){ vec3 c = texture2D(uT, vUv).rgb * 0.2270;' +
       ' c += texture2D(uT, vUv + uD * 1.3846).rgb * 0.3162; c += texture2D(uT, vUv - uD * 1.3846).rgb * 0.3162;' +
       ' c += texture2D(uT, vUv + uD * 3.2308).rgb * 0.0703; c += texture2D(uT, vUv - uD * 3.2308).rgb * 0.0703; gl_FragColor = vec4(c, 1.0); }');
+    var shafts = sm({ uT: { value: null }, uL: { value: new T.Vector2(0.5, 0.5) }, uN: { value: 32 } },
+      'uniform sampler2D uT; uniform vec2 uL; uniform float uN; varying vec2 vUv; void main(){ vec2 dt = (vUv - uL) * 0.9 / uN; vec2 uv = vUv; vec3 acc = vec3(0.0); float il = 1.0;' +
+      ' for (int i = 0; i < 40; i++) { if (float(i) >= uN) break; uv -= dt; acc += texture2D(uT, uv).rgb * il; il *= 0.955; } gl_FragColor = vec4(acc / uN * 2.2, 1.0); }');
     var compF = [
       'uniform sampler2D uBase; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;',
-      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView;',
+      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM; uniform float uExp;',
+      'uniform vec3 uLW; uniform sampler2D uRays; uniform float uRayK;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
       'void main(){',
       '  vec2 d = vUv - 0.5; vec4 b = texture2D(uBase, vUv); vec3 c = b.rgb;',
       '  if (uChroma > 0.0) { c.r = texture2D(uBase, vUv + d * uChroma * 4.0).r; c.b = texture2D(uBase, vUv - d * uChroma * 4.0).b; }',
-      '  vec3 bl = (texture2D(uB1, vUv).rgb * 0.55 + texture2D(uB2, vUv).rgb * 0.8 + texture2D(uB3, vUv).rgb * 1.1) * uBloom;',
+      '  vec3 bl = (texture2D(uB1, vUv).rgb * uLW.x + texture2D(uB2, vUv).rgb * uLW.y + texture2D(uB3, vUv).rgb * uLW.z) * uBloom;',
+      '  bl += texture2D(uRays, vUv).rgb * uRayK * vec3(0.85, 0.7, 1.0);',   // light shafts, violet-gold
       '  c += bl;',
-      '  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
+      '  c = uTM > 0.5 ? clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0) : clamp(c, 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
       '  c += (hash(vUv * uRes + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain;',
-      '  c *= 1.0 - uVig * dot(d, d) * 1.7;',
+      '  c *= (1.0 - uVig * dot(d, d) * 1.7) * uExp;',
       '  float a = uView > 0.5 ? clamp(max(b.a, max(bl.r, max(bl.g, bl.b))), 0.0, 1.0) : 1.0;',
       '  gl_FragColor = vec4(max(c, 0.0), a);',
       '}'].join('\n');
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
-      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 } }; };
+      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 }, uExp: { value: 1 },
+      uLW: { value: new T.Vector3(0.55, 0.8, 1.1) }, uRays: { value: null }, uRayK: { value: 0 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
+    var fillM = sm({ uC: { value: new T.Color() }, uA: { value: 1 }, uS: { value: new T.Vector2(1, 1) }, uR: { value: 0 } },
+      'uniform vec3 uC; uniform float uA; uniform vec2 uS; uniform float uR; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * uS; vec2 q = abs(p) - uS * 0.5 + uR; float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR; float k = clamp(0.5 - dd, 0.0, 1.0); gl_FragColor = vec4(uC * uA * k, uA * k); }',
+      T.CustomBlending);
+    fillM.blendSrc = T.OneFactor; fillM.blendDst = T.OneMinusSrcAlphaFactor; fillM.transparent = true;   // premultiplied 'over', rounded corners
     compOver.blendSrc = T.OneFactor; compOver.blendDst = T.OneMinusSrcAlphaFactor; compOver.transparent = true;
     function rt(w, h, depth) { return new T.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), { depthBuffer: !!depth, stencilBuffer: false }); }
     function pass(m, target) { quad.material = m; R.setRenderTarget(target); R.render(qs, cam); }
@@ -654,15 +742,23 @@
     }
     function dispose(o) { var c = o.__fx; if (!c) return; c.base.dispose(); c.lv.forEach(function (l) { l.a.dispose(); l.b.dispose(); }); o.__fx = null; }
     return {
-      run: function (o, scene, camera, pw, ph, thr) {
-        var c = chain(o, pw, ph), prevClear = R.getClearAlpha();
+      run: function (o, scene, camera, pw, ph, thr, baseOnly, rays) {
+        var c = chain(o, pw, ph), prevClear = R.getClearAlpha(), nl = TIER.levels;
         R.setRenderTarget(c.base); R.setClearColor(0x000000, 0); R.clear(true, true, false); R.render(scene, camera);
+        if (baseOnly) { R.setRenderTarget(null); R.setClearColor(0x000000, prevClear); return; }
         bright.uniforms.uT.value = c.base.texture; bright.uniforms.uThr.value = thr == null ? 0.42 : thr; pass(bright, c.lv[0].a);
-        for (var i = 0; i < c.lv.length; i++) {
+        for (var i = 0; i < nl; i++) {   // bloom levels by device tier (high 3, mid 2, low 1)
           var l = c.lv[i];
           if (i > 0) { blur.uniforms.uT.value = c.lv[i - 1].a.texture; blur.uniforms.uD.value.set(1 / c.lv[i - 1].w, 0); pass(blur, l.a); }
           blur.uniforms.uT.value = l.a.texture; blur.uniforms.uD.value.set(1 / l.w, 0); pass(blur, l.b);
           blur.uniforms.uT.value = l.b.texture; blur.uniforms.uD.value.set(0, 1 / l.h); pass(blur, l.a);
+        }
+        o.__lv = nl;
+        // volumetric light shafts: the bright pass smeared toward the light's screen position (radial blur), quarter res
+        o.__rays = 0;
+        if (rays && TIER.rays > 0 && rays.on) {
+          shafts.uniforms.uT.value = c.lv[0].a.texture; shafts.uniforms.uL.value.copy(rays.uv); shafts.uniforms.uN.value = TIER.rays;
+          pass(shafts, c.lv[1].b); o.__rays = rays.k;
         }
         R.setRenderTarget(null); R.setClearColor(0x000000, prevClear);
       },
@@ -671,9 +767,13 @@
         var m = over ? compOver : compOpaque, u = m.uniforms;
         u.uBase.value = c.base.texture; u.uB1.value = c.lv[0].a.texture; u.uB2.value = c.lv[1].a.texture; u.uB3.value = c.lv[2].a.texture;
         u.uBloom.value = opt.bloom == null ? 1 : opt.bloom; u.uChroma.value = opt.chroma || 0; u.uGrain.value = opt.grain || 0;
-        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0;
+        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1; u.uExp.value = opt.exposure == null ? 1 : opt.exposure;
+        var nl = o.__lv || 3; u.uLW.value.set(nl >= 1 ? (nl === 1 ? 1.6 : 0.55) : 0, nl >= 2 ? (nl === 2 ? 1.4 : 0.8) : 0, nl >= 3 ? 1.1 : 0);
+        u.uRays.value = c.lv[1].b.texture; u.uRayK.value = o.__rays || 0;
         quad.material = m; R.render(qs, cam);
       },
+      /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
+      fill: function (r, g, b, a, w2, h2, rad) { var u = fillM.uniforms; u.uC.value.setRGB(r, g, b); u.uA.value = a; u.uS.value.set(w2, h2); u.uR.value = rad || 0; quad.material = fillM; R.render(qs, cam); },
       dispose: dispose,
       warm: function () { var sc = new T.Scene(), q2 = quad.clone(); q2.material = compOpaque; sc.add(q2); var q3 = quad.clone(); q3.material = blur; sc.add(q3); var q4 = quad.clone(); q4.material = bright; sc.add(q4); var q5 = quad.clone(); q5.material = compOver; sc.add(q5); return sc; }
     };
@@ -692,10 +792,10 @@
     // sky dome: nebula + stars + god-ray glow (a low sun of violet/gold light behind the ridge)
     A.sky = new T.Mesh(new T.SphereGeometry(150, 32, 16), new T.ShaderMaterial({
       side: T.BackSide, depthWrite: false, fog: false,
-      uniforms: { uNeb: { value: A.tex }, uTime: { value: 0 }, uSun: { value: new T.Vector3(0.18, 0.02, -1).normalize() } },
+      uniforms: { uNeb: { value: A.tex }, uTime: { value: 0 }, uSun: { value: new T.Vector3(0.18, 0.02, -1).normalize() }, uStorm: { value: 0 }, uFlash: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: [
-        'uniform sampler2D uNeb; uniform float uTime; uniform vec3 uSun; varying vec3 vD;',
+        'uniform sampler2D uNeb; uniform float uTime; uniform vec3 uSun; uniform float uStorm; uniform float uFlash; varying vec3 vD;',
         'float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }',
         'void main(){',
         '  vec3 d = normalize(vD); float y = d.y;',
@@ -710,6 +810,10 @@
         '  col += vec3(0.95, 0.70, 0.35) * pow(s, 1400.0) * 0.6 + vec3(0.95, 0.65, 0.4) * pow(s, 120.0) * 0.14 + vec3(0.62, 0.35, 0.93) * pow(s, 14.0) * 0.16 * rays;',   // a low sun + faint god-rays
         '  vec3 g = floor(d * 220.0); float h = hash(g);',
         '  col += vec3(0.9, 0.85, 1.0) * step(0.9975, h) * (0.5 + 0.5 * sin(uTime * (1.0 + h * 3.0) + h * 50.0)) * smoothstep(0.0, 0.2, y) * 1.4;',
+        '  float au = texture2D(uNeb, vec2(uv.x * 0.5 + uTime * 0.004, 0.3)).g;',   // aurora curtains: the sky is never a void
+        '  col += mix(vec3(0.47, 0.86, 0.54), vec3(0.62, 0.35, 0.93), au) * smoothstep(0.12, 0.3, y) * smoothstep(0.75, 0.32, y) * pow(au, 3.0) * 0.35 * (1.0 - uStorm);',
+        '  col *= mix(mix(1.0, 0.8, smoothstep(0.06, 0.3, y)), 1.0, pow(s, 1400.0));',   // the panel zone 20% darker, the sun core kept
+        '  col *= 1.0 - uStorm * 0.45; col += vec3(0.75, 0.7, 1.0) * uFlash * 0.55 * smoothstep(-0.05, 0.4, y);',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'].join('\n')
     }));
@@ -722,7 +826,7 @@
       fragmentShader: 'uniform float uP; varying vec2 vUv; void main(){ float x = 1.0 - vUv.x; vec3 c = x < uP ? vec3(0.95, 0.76, 0.29) * 1.6 : vec3(0.45, 0.25, 0.75) * 0.45; float head = exp(-abs(x - uP) * 90.0); gl_FragColor = vec4(c + vec3(1.0, 0.9, 0.6) * head * 2.5, 1.0); }'
     }));
     A.arc.position.set(0, -6, -95); sc.add(A.arc);
-    A.bead = H.glowSprite('gold', 5); sc.add(A.bead);
+    A.bead = H.glowSprite('gold', 2.6); A.bead.material.opacity = 0.75; sc.add(A.bead);
     // the landscape: decorative far ranges + the front ridge = the real price path (glow only with real data)
     A.hts = new Float32Array(TER.cols * TER.rows); A.glow = new Float32Array(TER.cols * TER.rows);
     A.terrain = H.terrain(A.hts, { cols: TER.cols, rows: TER.rows, width: TER.width, depth: TER.depth, height: 1, glow: A.glow,
@@ -736,7 +840,7 @@
     A.dust = new T.Points(dg, new T.PointsMaterial({ map: H.glowSprite('violet', 1).material.map, color: new T.Color(C.violet), size: 0.22, transparent: true,
       blending: T.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
     A.dust.frustumCulled = false; sc.add(A.dust);
-    var k = S.q === 'low' ? 0.6 : 1;
+    var k = S.q === 'low' ? 0.6 : (B.slow ? 0.5 : 1);   // a weak GPU (slow copies) gets a half-res world
     A.pw = Math.max(4, Math.round(S.W * k)); A.ph = Math.max(4, Math.round(S.H * k));
     A.on = ambientWanted();
     var warm = FX.warm(); warm.add(A.sky.clone()); warm.add(A.arc.clone()); warm.add(A.terrain.clone()); warm.add(A.dust.clone());
@@ -773,12 +877,18 @@
   }
 
   A.tick = function (dt) {
-    var T = S.T, k = S.q === 'low' ? 0.6 : 1;
+    var T = S.T, k = S.q === 'low' ? 0.6 : (B.slow ? 0.5 : 1);
     A.t += dt;
     A.pw = Math.max(4, Math.round(S.W * k)); A.ph = Math.max(4, Math.round(S.H * k));
     A.scrollS += (A.scroll - A.scrollS) * Math.min(1, dt * 5);
     if (Math.abs(A.scroll - A.scrollS) > 0.5) A.drawn = false;
     A.sky.material.uniforms.uTime.value = A.t;
+    var wx = A.wx, storm = wx.band === 'storm';
+    A.terrain.material.uniforms.uFD.value = A.fog.density = 0.022 + wx.k * 0.03;
+    A.sky.material.uniforms.uStorm.value = wx.k * (storm ? 1 : 0.4);
+    if (storm && now() > wx.next) { wx.flash = 1; wx.next = now() + 3500 + Math.random() * 6000; }   // lightning: storm band only (real VIX)
+    wx.flash = Math.max(0, wx.flash - dt * 6); A.sky.material.uniforms.uFlash.value = wx.flash;
+    if (wx.flash > 0) A.drawn = false;
     var sp = sessionProgress(); A.arc.material.uniforms.uP.value = sp;
     var ang = Math.PI * (1 - sp); A.bead.position.set(A.arc.position.x + Math.cos(ang) * 58, A.arc.position.y + Math.sin(ang) * 58, A.arc.position.z + 0.5);
     var dp = A.dust.geometry.attributes.position.array;
@@ -788,19 +898,32 @@
     var fov = 55, fl = A.fly;
     if (fl) {
       var e = Math.min(1, (now() - fl.t0) / fl.ms), q = e < 0.5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2;
-      A.cur.pos.lerpVectors(fl.p0, fl.p1, q); A.cur.look.lerpVectors(fl.l0, fl.l1, q);
+      if (fl.curve) fl.curve.getPoint(q, A.cur.pos); else A.cur.pos.lerpVectors(fl.p0, fl.p1, q);
+      A.cur.look.lerpVectors(fl.l0, fl.l1, q);
       var kick2 = Math.sin(Math.PI * e); fov += kick2 * 14; A.warp = kick2;
       if (e >= 1) { A.fly = null; A.warp = 0; var res = fl.done; if (res) res(A.station); }
     }
     var c = A.wcam, sy = A.scrollS / Math.max(1, S.H);
-    c.position.set(A.cur.pos.x + Math.sin(A.t * 0.07) * 0.7, A.cur.pos.y + Math.sin(A.t * 0.05) * 0.3 - Math.min(sy, 4) * 0.9, A.cur.pos.z);
-    c.lookAt(A.cur.look.x, A.cur.look.y - Math.min(sy, 4) * 0.6, A.cur.look.z);
+    tiltStep();
+    c.position.set(A.cur.pos.x + Math.sin(A.t * 0.07) * 0.7 + TL.x * 1.6, A.cur.pos.y + Math.sin(A.t * 0.05) * 0.3 - Math.min(sy, 4) * 0.9 - TL.y * 0.8, A.cur.pos.z);
+    c.lookAt(A.cur.look.x + TL.x * 0.6, A.cur.look.y - Math.min(sy, 4) * 0.6 - TL.y * 0.3, A.cur.look.z);
     if (c.fov !== fov || c.aspect !== S.W / S.H) { c.fov = fov; c.aspect = S.W / Math.max(1, S.H); c.updateProjectionMatrix(); }
     A.contents.forEach(function (x) { if (x.inst && x.inst.update) { try { x.inst.update(dt, A.t); } catch (err) { warn('world content crashed', err); x.inst = null; } } });
   };
+  function sunRays() {   // where the sun sits on screen (0..1); shafts fade out as it leaves the view
+    var T = S.T, c = A.wcam, d = A.sky.material.uniforms.uSun.value;
+    var p = (A.__sp || (A.__sp = new T.Vector3())).copy(d).multiplyScalar(100).add(c.position).project(c);
+    var on = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6;
+    var k = on ? (1 - Math.min(1, Math.max(Math.abs(p.x), Math.abs(p.y)) / 1.6)) * (A.fxo.rays == null ? 0.55 : A.fxo.rays) : 0;
+    return { on: on && k > 0.01, uv: (A.__suv || (A.__suv = new T.Vector2())).set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5), k: k * (1 - (A.dim || 0)) };
+  }
   function worldFx() {
     var o = A.fxo, low = S.q === 'low';
-    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette };
+    // data-heavy sections dim the world so panels and numbers read (critic: >= 4.5:1); Command / Worlds keep it full
+    var target = A.dims.hasOwnProperty(A.station) ? A.dims[A.station] : 0.4;
+    A.dim = (A.dim == null ? target : A.dim) + (target - A.dim) * 0.15;
+    if (Math.abs(target - A.dim) > 0.005) A.drawn = false;
+    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette, exposure: 1 - A.dim };
   }
 
   /* NQX.gl.station(name, {ms}): a 250-400 ms camera flight through the world (warp: FOV kick + chroma). Resolves with the name. */
@@ -811,13 +934,18 @@
     A.contents.forEach(function (x) { if (x.inst && x.inst.station) { try { x.inst.station(name); } catch (e) { /* lane */ } } });
     fire('nqx-gl-station', { name: name });
     if (!A.ready || !A.cur) { A.pendingStation = name; return Promise.resolve(name); }
-    var ms = o.ms == null ? 340 : Math.max(0, Math.min(1200, o.ms));
+    var ms = o.ms == null ? 340 : Math.max(0, Math.min(1200, o.ms));   // default: 340 ms + up to 280 ms for far stations (below)
     if (S.q === 'off' || (mqReduce && mqReduce.matches) || ms === 0) {
       A.cur.pos.fromArray(st.pos); A.cur.look.fromArray(st.look); A.drawn = false; kick(); return Promise.resolve(name);
     }
     return new Promise(function (res) {
       var T = S.T;
-      A.fly = { t0: now(), ms: ms, p0: A.cur.pos.clone(), l0: A.cur.look.clone(), p1: new T.Vector3().fromArray(st.pos), l1: new T.Vector3().fromArray(st.look), done: res };
+      var p0 = A.cur.pos.clone(), p1 = new T.Vector3().fromArray(st.pos), dist = p0.distanceTo(p1);
+      // a spline that rises over the landscape between stations (higher for far jumps), not a straight line
+      var mid = p0.clone().lerp(p1, 0.5); mid.y += 2 + dist * 0.16; mid.z += 2 + dist * 0.05;
+      if (o.ms == null) ms = Math.round(340 + Math.min(280, dist * 5));
+      A.fly = { t0: now(), ms: ms, p0: p0, l0: A.cur.look.clone(), p1: p1, l1: new T.Vector3().fromArray(st.look), done: res,
+        curve: dist > 1 ? new T.CatmullRomCurve3([p0, mid, p1], false, 'centripetal') : null };
       A.drawn = false; kick();
     });
   }
@@ -855,12 +983,93 @@
     show: function (on) { A.on = !!on; d.documentElement.classList.toggle('nqgl-live', A.on && !!S.R && S.q !== 'off'); kick(); },
     get on() { return A.on && !A.paused && S.q !== 'off' && !!S.R; }
   };
+  /* ---------- tilt parallax (NQX.gl.tilt): device tilt where allowed, else the pointer; off with reduced motion ----------
+     iOS asks permission: call NQX.gl.tilt.enable() from a tap (frame does it on the first tap). Values -1..1 smooth; the world
+     camera leans with them and html gets --nqgl-tx / --nqgl-ty for CSS parallax on panels. Event 'nqx-gl-tilt' on change. */
+  var TL = { x: 0, y: 0, tx: 0, ty: 0, src: null, b0: null, g0: null, css: [9, 9] };
+  function tiltOff() { return TL.disabled || (mqReduce && mqReduce.matches) || S.q === 'off'; }
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null || tiltOff()) return;
+    if (TL.b0 == null) { TL.b0 = e.beta; TL.g0 = e.gamma; }
+    TL.b0 += (e.beta - TL.b0) * 0.004; TL.g0 += (e.gamma - TL.g0) * 0.004;   // slow re-centre: the phone's resting angle is "level"
+    TL.tx = Math.max(-1, Math.min(1, (e.gamma - TL.g0) / 22)); TL.ty = Math.max(-1, Math.min(1, (e.beta - TL.b0) / 22));
+    TL.src = 'device'; kick();
+  }
+  function onPointer(e) {
+    if (TL.src === 'device' || tiltOff() || e.pointerType === 'touch') return;
+    TL.tx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, w.innerWidth)) * 2 - 1)); TL.ty = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, w.innerHeight)) * 2 - 1));
+    TL.src = TL.src || 'pointer'; kick();
+  }
+  w.addEventListener('pointermove', onPointer, { passive: true });
+  var DOE = w.DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission !== 'function') w.addEventListener('deviceorientation', onOrient, { passive: true });   // Android: no prompt
+  function tiltStep() {
+    if (tiltOff()) { TL.tx = TL.ty = 0; }
+    var ox = TL.x, oy = TL.y;
+    TL.x += (TL.tx - TL.x) * 0.08; TL.y += (TL.ty - TL.y) * 0.08;
+    if (Math.abs(TL.x - ox) + Math.abs(TL.y - oy) > 0.0015) {
+      A.drawn = false;
+      var cx = Math.round(TL.x * 1000) / 1000, cyy = Math.round(TL.y * 1000) / 1000;
+      if (cx !== TL.css[0] || cyy !== TL.css[1]) {
+        TL.css = [cx, cyy]; var st2 = d.documentElement.style; st2.setProperty('--nqgl-tx', String(cx)); st2.setProperty('--nqgl-ty', String(cyy));
+        fire('nqx-gl-tilt', { x: cx, y: cyy, src: TL.src });
+      }
+    }
+  }
+  var tilt = {
+    /* call from a user gesture (iOS permission prompt); resolves 'device' | 'pointer' | 'off' */
+    enable: function () {
+      if (tiltOff()) return Promise.resolve('off');
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        return DOE.requestPermission().then(function (r) {
+          if (r === 'granted') { w.addEventListener('deviceorientation', onOrient, { passive: true }); return 'device'; }
+          return 'pointer';
+        }, function () { return 'pointer'; });
+      }
+      return Promise.resolve(DOE ? 'device' : 'pointer');
+    },
+    get x() { return TL.x; }, get y() { return TL.y; }, get source() { return TL.src; },
+    get enabled() { return !tiltOff(); }, set enabled(on) { TL.disabled = !on; if (!on) { TL.tx = TL.ty = 0; } kick(); },   // a user setting / tests
+    set: function (x, y) { TL.tx = Math.max(-1, Math.min(1, +x || 0)); TL.ty = Math.max(-1, Math.min(1, +y || 0)); TL.src = TL.src || 'api'; kick(); }   // tests / lanes
+  };
   var world = {
     add: addWorld,
     station: function (n, o) { return station(n, o); },
     stations: function (map) { if (map) for (var k in map) if (map.hasOwnProperty(k)) STATIONS[k] = map[k]; return JSON.parse(JSON.stringify(STATIONS)); },
     defaults: function (on) { A.defaults = on !== false; if (A.terrain) A.terrain.visible = A.defaults; A.drawn = false; kick(); },
     fx: function (o) { if (o) for (var k in o) if (A.fxo.hasOwnProperty(k)) A.fxo[k] = +o[k]; A.drawn = false; kick(); return JSON.parse(JSON.stringify(A.fxo)); },
+    /* weather from the real VIX band (market): {band: 'calm'|'normal'|'storm', intensity 0..1}; null clears */
+    weather: function (o) { A.wx.band = o && o.band || null; A.wx.k = o ? Math.max(0, Math.min(1, +o.intensity || 0)) : 0; A.drawn = false; kick(); },
+    /* the session clock 0..1 from the real feed (worlds); null = no session (halt / weekend); undefined = x-gl's own RTH clock */
+    clock: function (v) { A.clock = v; A.drawn = false; kick(); },
+    /* where the horizon sits on screen now (0 = top, 1 = bottom), for lanes that place things on it */
+    horizonY: function () {
+      if (!A.wcam || !S.T) return 0.45;
+      var p = new S.T.Vector3(A.wcam.position.x, 0, A.wcam.position.z - 120).project(A.wcam);
+      return Math.max(0, Math.min(1, 0.5 - p.y / 2));
+    },
+    /* the built-in ground height at world (x, z) (bilinear), so content can sit on the terrain; 0 outside it */
+    height: function (x, z) {
+      if (!A.hts) return 0;
+      var fx = (x + TER.width / 2) / TER.width * (TER.cols - 1), fz = (z - (TER.z0 - TER.depth / 2)) / TER.depth * (TER.rows - 1);
+      if (fx < 0 || fz < 0 || fx > TER.cols - 1 || fz > TER.rows - 1) return 0;
+      var x0 = Math.floor(fx), z0 = Math.floor(fz), x1 = Math.min(TER.cols - 1, x0 + 1), z1 = Math.min(TER.rows - 1, z0 + 1), tx = fx - x0, tz = fz - z0, H2 = A.hts, C2 = TER.cols;
+      var a = H2[z0 * C2 + x0] + (H2[z0 * C2 + x1] - H2[z0 * C2 + x0]) * tx, b = H2[z1 * C2 + x0] + (H2[z1 * C2 + x1] - H2[z1 * C2 + x0]) * tx;
+      return a + (b - a) * tz + (A.terrain ? A.terrain.position.y : 0);
+    },
+    /* a particle emitter living in the world (money / orders / liquidity flows over the landscape); returns a handle at once,
+       the emitter appears when the world is ready: {burst(n, o), set(o), remove()} */
+    emitter: function (o) {
+      var em = null, q = [], dead = false, opts = o;
+      var hw = addWorld(function (c) { em = c.h.emitter(opts); c.scene.add(em); q.splice(0).forEach(function (f) { f(); }); return {}; });
+      return {
+        burst: function (n, ov) { if (dead) return 0; if (em) { var ms = em.burst(n, ov); A.drawn = false; kick(); return ms; } q.push(function () { em.burst(n, ov); }); return 0; },
+        set: function (ov) { if (em) em.set(ov); else q.push(function () { em.set(ov); }); A.drawn = false; kick(); },
+        remove: function () { dead = true; hw.remove(); }
+      };
+    },
+    /* how much the world dims at a station (0 = full, 0.6 = dark); default 0.4 on every data section, 0 on command / worlds */
+    dim: function (map) { if (map) for (var k in map) if (map.hasOwnProperty(k)) A.dims[k] = Math.max(0, Math.min(0.9, +map[k] || 0)); A.drawn = false; kick(); return JSON.parse(JSON.stringify(A.dims)); },
     get current() { return A.station; },
     get ready() { return A.ready; }
   };
@@ -986,7 +1195,7 @@
       var mat = new T.ShaderMaterial({
         uniforms: { uC: { value: col(o.color || 'gold') }, uR: { value: 1 }, uO: { value: o.opacity == null ? 1 : o.opacity } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform vec3 uC; uniform float uR; uniform float uO; varying vec2 vUv; void main(){ if (vUv.x > uR) discard; float e = 1.0 - abs(vUv.y * 2.0 - 1.0); float a = pow(e, 1.6) + smoothstep(0.55, 1.0, e) * 0.8; float tip = smoothstep(uR, uR - 0.02, vUv.x) * 0.6 + 0.4; gl_FragColor = vec4(uC * (0.6 + e * 0.8) * tip, a * uO); }',
+        fragmentShader: 'uniform vec3 uC; uniform float uR; uniform float uO; varying vec2 vUv; void main(){ if (vUv.x > uR) discard; float e = 1.0 - abs(vUv.y * 2.0 - 1.0); float a = pow(e, 1.6) + smoothstep(0.55, 1.0, e) * 0.8; float tip = smoothstep(uR, uR - 0.02, vUv.x) * 0.25 + 0.75; gl_FragColor = vec4(uC * (0.9 + e * 0.5) * tip, min(1.0, a * 1.25) * uO); }',
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       });
       var m = new T.Mesh(geo, mat); m.frustumCulled = false;
@@ -1100,14 +1309,14 @@
       var arr = [0, 0, 0, 0, 0, 0, 0, 0];
       var m = new T.ShaderMaterial({
         uniforms: { uTime: { value: 0 }, uC: { value: col(o.color || 'violetMid') }, uPC: { value: col(o.pulseColor || 'gold') }, uSp: { value: o.speed == null ? 0.25 : o.speed },
-          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() } },
+          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() }, uTr: { value: o.trail == null ? 0.12 : o.trail }, uHd: { value: o.head || 0.3 } },
         vertexShader: VN,
-        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen;',
+        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen; uniform float uTr; uniform float uHd;',
           'varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
           'void main(){',
           '  float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5);',
           '  vec3 c = uC * (0.16 + 0.42 * fr); float g = 0.0;',
-          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 6.0) + exp(-max(-dd, 0.0) * 1.4) * step(dd, 0.0) * 0.25; }',
+          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 1.8 / (uHd * uHd)) + exp(-max(-dd, 0.0) * 3.0) * step(dd, 0.0) * uTr; }',
           '  c += uPC * g * 1.3;',
           '  gl_FragColor = vec4(c, 1.0);',
           '}'].join('\n')
@@ -1116,6 +1325,8 @@
       var mesh = ticking(new T.Mesh(geo, m), m);
       mesh.setPulses = function (offs) { offs = (offs || []).slice(0, 8); for (var i = 0; i < 8; i++) arr[i] = +offs[i] || 0; m.uniforms.uN.value = offs.length; };
       mesh.setSpeed = function (s) { m.uniforms.uSp.value = +s || 0; };
+      mesh.setTrail = function (t) { m.uniforms.uTr.value = Math.max(0, +t || 0); };
+      mesh.setHead = function (wd) { m.uniforms.uHd.value = Math.max(0.01, +wd || 0.3); };   // bead width in world units
       mesh.setColor = function (c, pc) { if (c) m.uniforms.uC.value = col(c); if (pc) m.uniforms.uPC.value = col(pc); };
       mesh.curve = curve;
       mesh.setPulses(o.pulses || []);
@@ -1132,13 +1343,13 @@
           '  float on = step(vUv.x, uV);',
           '  float dash = smoothstep(0.35, 0.5, fract(vUv.x * uD - uTime * uSp)) * smoothstep(0.95, 0.8, fract(vUv.x * uD - uTime * uSp));',
           '  float core = 1.0 - abs(vUv.y - 0.5) * 2.0;',
-          '  vec3 c = uC * on * (0.35 + dash * 0.9) * (0.5 + core * 0.6) + uC * (1.0 - on) * 0.06;',
+          '  vec3 c = uC * on * (0.75 + dash * 0.6) * (0.65 + core * 0.45) + uC * (1.0 - on) * 0.07;',
           '  gl_FragColor = vec4(c, on * 0.95 + 0.15);',
           '}'].join('\n'),
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       });
       m.__tick = [clock(m), tween(m, 'uV')];
-      var mesh = ticking(new T.Mesh(new T.TorusGeometry(o.radius || 1, o.tube || 0.03, 8, 200), m), m);
+      var mesh = ticking(new T.Mesh(new T.TorusGeometry(o.radius || 1, o.tube || 0.045, 10, 200), m), m);
       mesh.rotation.z = Math.PI / 2; mesh.scale.x = -1;   // starts at 12 o'clock, runs clockwise
       mesh.set = function (v) { m.uniforms.uV.target = Math.max(0, Math.min(1, +v || 0)); return 900; };
       mesh.setColor = function (c) { m.uniforms.uC.value = col(c); };
@@ -1165,9 +1376,11 @@
           '  float k = vH * uLines; float w = fwidth(k); float line = 1.0 - min(abs(fract(k) - 0.5) / max(w, 1e-4) * 0.9, 1.0);',
           '  float rim = smoothstep(0.55, 0.95, 1.0 - abs(n.y));',
           '  line *= smoothstep(0.985, 0.9, abs(n.y));',   // contours only on slopes: flat ground never shows stripes
-          '  vec3 c = uC * lit + uL * line * 0.3 * smoothstep(1.8, 4.5, vH) + uL * rim * 0.08;',   // contours on the mountains only
+          '  vec3 c = uC * lit + uL * line * 0.14 * smoothstep(2.5, 5.5, vH) + uL * rim * 0.08;',   // contours on the mountains only
           '  float sweep = exp(-abs(fract(vW.x * 0.01 - uTime * 0.03) - 0.5) * 60.0);',
-          '  c += uG * vG * (0.32 + 0.25 * sweep) + uG * vG * line * 0.25;',
+          '  vec3 rg = mix(uL, uG, smoothstep(0.55, 0.95, vG));',   // dim gold reads brown/olive: below its core the ridge light is violet
+          '  c += rg * vG * (0.32 + 0.25 * sweep) + rg * vG * line * 0.25;',
+          '  float cr = smoothstep(6.0, 9.5, vH) * lit; c += mix(uL * 0.5, uG, smoothstep(0.5, 0.9, cr)) * cr * 0.22 + uL * smoothstep(2.0, 0.0, vH) * 0.04;',   // crests: gold only where bright
           '  float f = 1.0 - exp(-pow(vDist * uFD, 1.6));',
           '  gl_FragColor = vec4(mix(c, uFog, clamp(f, 0.0, 1.0)), 1.0);',
           '}'].join('\n')
@@ -1184,7 +1397,104 @@
       if (hts) mesh.setHeights(hts, o.glow);
       return mesh;
     }
+    /* ---------- v8: GPU particles ----------
+       em = h.emitter({max, preset: 'money'|'orders'|'liquidity', color, color2, size, life, speed, spread, dir, gravity, drag,
+         shape: 'point'|'sphere'|'ring'|'line'|'box', at, radius, from, to, box, rate});
+       em.burst(n, overrides) -> ms until the last one fades (c.invalidate(ms) in still views); em.rate = per second (continuous).
+       Motion lives in the vertex shader (start pos + velocity + gravity, by age): the CPU writes only the newly emitted slots. */
+    var PRESETS = {
+      money: { color: 'gold', color2: '#fff3c4', size: 0.13, life: 1.8, speed: 1.4, spread: 0.35, dir: [0, 1, 0], gravity: [0, -0.9, 0], drag: 0.4 },
+      orders: { color: 'mint', color2: 'violet', size: 0.09, life: 1.1, speed: 3.2, spread: 0.08, dir: [1, 0, 0], gravity: [0, 0, 0], drag: 0.1 },
+      liquidity: { color: 'violet', color2: 'mint', size: 0.18, life: 4.5, speed: 0.25, spread: 1, dir: [0, 1, 0], gravity: [0, 0.05, 0], drag: 0.6 }
+    };
+    function emitter(o) {
+      o = o || {};
+      var base = PRESETS[o.preset] || {}, cfg = {}, k;
+      for (k in base) cfg[k] = base[k];
+      for (k in o) cfg[k] = o[k];
+      var N = Math.max(16, Math.min(20000, cfg.max || 1500));
+      var P0 = new Float32Array(N * 3), V = new Float32Array(N * 3), TT = new Float32Array(N * 2), CC = new Float32Array(N * 3), SS = new Float32Array(N);
+      for (var i = 0; i < N; i++) TT[i * 2] = -1e6;   // all dead
+      var geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(P0, 3));
+      geo.setAttribute('aV', new T.BufferAttribute(V, 3));
+      geo.setAttribute('aT', new T.BufferAttribute(TT, 2));
+      geo.setAttribute('aC', new T.BufferAttribute(CC, 3));
+      geo.setAttribute('aS', new T.BufferAttribute(SS, 1));
+      ['position', 'aV', 'aT', 'aC', 'aS'].forEach(function (n) { geo.attributes[n].setUsage(T.DynamicDrawUsage); });
+      var t0 = now() / 1000;
+      var m = new T.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uG: { value: new T.Vector3().fromArray(cfg.gravity || [0, 0, 0]) }, uDrag: { value: cfg.drag || 0 },
+          uSize: { value: cfg.size || 0.12 }, uScale: { value: 300 }, uMap: { value: glowTex() } },
+        vertexShader: ['uniform float uTime; uniform vec3 uG; uniform float uDrag; uniform float uSize; uniform float uScale;',
+          'attribute vec3 aV; attribute vec2 aT; attribute vec3 aC; attribute float aS; varying vec3 vC; varying float vA;',
+          'void main(){',
+          '  float age = uTime - aT.x; float k = age / aT.y;',
+          '  if (age < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; return; }',
+          '  float s = uDrag > 0.0 ? (1.0 - exp(-uDrag * age)) / uDrag : age;',
+          '  vec3 p = position + aV * s + 0.5 * uG * age * age;',
+          '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+          '  vC = aC; vA = smoothstep(0.0, 0.08, k) * (1.0 - k);',
+          '  gl_PointSize = uSize * aS * uScale / max(0.1, -mv.z);',
+          '  gl_Position = projectionMatrix * mv;',
+          '}'].join('\n'),
+        fragmentShader: 'uniform sampler2D uMap; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uMap, gl_PointCoord); gl_FragColor = vec4(vC * t.rgb * vA * 1.4, t.a * vA); }',
+        transparent: true, blending: T.AdditiveBlending, depthWrite: false
+      });
+      var pts = new T.Points(geo, m); pts.frustumCulled = false;
+      var head = 0, lo = N, hi = -1, acc = 0, last = now(), c1 = col(cfg.color || 'gold'), c2 = col(cfg.color2 || cfg.color || 'gold');
+      var dir = new T.Vector3(), tmp = new T.Vector3();
+      function rnd() { return Math.random() * 2 - 1; }
+      function place(out, c) {
+        var sh = c.shape || 'point', at = c.at || [0, 0, 0], r = c.radius == null ? 0.5 : c.radius;
+        if (sh === 'sphere') { do { out.set(rnd(), rnd(), rnd()); } while (out.lengthSq() > 1); out.multiplyScalar(r); }
+        else if (sh === 'ring') { var a = Math.random() * Math.PI * 2; out.set(Math.cos(a) * r, Math.sin(a) * r, 0); }
+        else if (sh === 'line') { var f = c.from || [-1, 0, 0], g = c.to || [1, 0, 0], q = Math.random(); out.set(f[0] + (g[0] - f[0]) * q, f[1] + (g[1] - f[1]) * q, (f[2] || 0) + ((g[2] || 0) - (f[2] || 0)) * q); return out; }
+        else if (sh === 'box') { var bx = c.box || [1, 1, 1]; out.set(rnd() * bx[0] / 2, rnd() * bx[1] / 2, rnd() * bx[2] / 2); }
+        else out.set(0, 0, 0);
+        return out.set(out.x + at[0], out.y + at[1], out.z + (at[2] || 0));
+      }
+      function emitOne(c, tNow) {
+        var i = head; head = (head + 1) % N; if (i < lo) lo = i; if (i > hi) hi = i;
+        place(tmp, c); P0[i * 3] = tmp.x; P0[i * 3 + 1] = tmp.y; P0[i * 3 + 2] = tmp.z;
+        var dd = c.dir || [0, 1, 0], spr = c.spread == null ? 0.3 : c.spread, sp = (c.speed == null ? 1 : c.speed) * (0.6 + Math.random() * 0.8);
+        dir.set(dd[0] + rnd() * spr, dd[1] + rnd() * spr, (dd[2] || 0) + rnd() * spr).normalize().multiplyScalar(sp);
+        V[i * 3] = dir.x; V[i * 3 + 1] = dir.y; V[i * 3 + 2] = dir.z;
+        TT[i * 2] = tNow; TT[i * 2 + 1] = (c.life || 1.5) * (0.7 + Math.random() * 0.6);
+        var mixk = Math.random() * Math.random(), cc = c.colorObj || c1;
+        CC[i * 3] = cc.r + (c2.r - cc.r) * mixk; CC[i * 3 + 1] = cc.g + (c2.g - cc.g) * mixk; CC[i * 3 + 2] = cc.b + (c2.b - cc.b) * mixk;
+        SS[i] = 0.6 + Math.random() * 0.8;
+      }
+      function flush() {
+        if (hi < lo) return;
+        ['position', 'aV', 'aT', 'aC', 'aS'].forEach(function (n) {
+          var at2 = geo.attributes[n], sz = at2.itemSize;
+          if (at2.addUpdateRange) { at2.clearUpdateRanges && at2.clearUpdateRanges(); at2.addUpdateRange(lo * sz, (hi - lo + 1) * sz); }
+          at2.needsUpdate = true;
+        });
+        lo = N; hi = -1;
+      }
+      pts.burst = function (n, ov) {
+        var c = cfg; if (ov) { c = {}; for (var a in cfg) c[a] = cfg[a]; for (var b in ov) c[b] = ov[b]; if (ov.color) c.colorObj = col(ov.color); }
+        var tn = now() / 1000 - t0; n = Math.max(0, Math.min(N, n | 0));
+        for (var j = 0; j < n; j++) emitOne(c, tn);
+        flush(); return Math.round((c.life || 1.5) * 1300);
+      };
+      pts.rate = cfg.rate || 0;
+      pts.set = function (ov) { for (var a in ov) cfg[a] = ov[a]; if (ov.color) c1 = col(ov.color); if (ov.color2) c2 = col(ov.color2); if (ov.gravity) m.uniforms.uG.value.fromArray(ov.gravity); if (ov.drag != null) m.uniforms.uDrag.value = ov.drag; if (ov.size != null) m.uniforms.uSize.value = ov.size; if (ov.rate != null) pts.rate = ov.rate; };
+      pts.onBeforeRender = function (r2) {
+        var tn = now(); m.uniforms.uTime.value = tn / 1000 - t0;
+        var px = r2.getPixelRatio ? r2.getPixelRatio() : 1; m.uniforms.uScale.value = 560 * px;
+        if (pts.rate > 0) {
+          acc += Math.min(0.1, (tn - last) / 1000) * pts.rate;
+          var n2 = Math.floor(acc); if (n2 > 0) { acc -= n2; var tt = tn / 1000 - t0; for (var j = 0; j < n2; j++) emitOne(cfg, tt); flush(); }
+        }
+        last = tn;
+      };
+      return pts;
+    }
     return { glowMat: glowMat, glowSprite: glowSprite, textSprite: textSprite, ringGauge: ringGauge, burst: burst, ribbon: ribbon, color: col,
+      emitter: emitter, presets: PRESETS,
       plasma: plasma, plasmaCore: plasmaCore, holo: holo, holoMesh: holoMesh, fiber: fiber, energyRing: energyRing, terrain: terrain, tick: ticking };
   }
 
@@ -1195,6 +1505,8 @@
     view: view,
     ambient: ambient,
     world: world,
+    tilt: tilt,
+    get tier() { return TIER.name; },
     station: function (n, o) { return station(n, o); },
     C: C,
     h: null,
@@ -1207,7 +1519,7 @@
     stats: function () {
       return { quality: S.q, live: !!S.R && !S.lost && S.q !== 'off', lost: S.lost, frames: S.frames, views: S.views.length,
         visible: S.views.filter(function (v) { return v.vis; }).length,
-        rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on, station: A.station, flying: !!A.fly, world: A.contents.length,
+        rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on, tier: TIER.name, tilt: [Math.round(TL.x * 100) / 100, Math.round(TL.y * 100) / 100, TL.src], station: A.station, flying: !!A.fly, world: A.contents.length,
         copySlow: B.slow, copyProbeMs: B.probeMs == null ? null : B.probeMs, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
         canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null,
         forced: forced || null, choice: lsGet('nqgl.q') || 'auto', motionOff: !!S.motionOff,
