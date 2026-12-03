@@ -171,9 +171,10 @@ def browser():
                   odo[0] and odo[1] == odo[2] == odo[3] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
             td = p.evaluate("""() => { const A = (ts, now, o) => { const a = NQX.design.age(ts, Object.assign({now: now, tradingDay: true}, o || {})); return a.level + ':' + a.text; };
                   return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
-                          A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'})]; }""")
+                          A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'}),
+                          A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1}), A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1, holidays: ['2026-11-26']})]; }""")
             check(tag + " age tradingDay: Friday's daily file on Monday is fine, same day = 'today', old = red 'STALE Nov 18'; label overrides the words only",
-                  td == ["min:Nov 27", "min:today", "stale:STALE Nov 18", "stale:no PC report"], td)
+                  td == ["min:Nov 27", "min:today", "stale:STALE Nov 18", "stale:no PC report", "stale:STALE Nov 25", "min:Nov 25"], td)
             # segmented: click + arrow keys
             p.click(".x-seg__btn:nth-of-type(3)")
             p.keyboard.press("ArrowRight")

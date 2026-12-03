@@ -76,16 +76,16 @@
   // ---------------------------------------------------------------- trading days (New York calendar; weekends skipped, holidays not)
   function etYmd(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } }
   function etDate(ms, short) { var d = etYmd(ms).split('-'), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return M[+d[1] - 1] + ' ' + (+d[2]); }
-  /* weekdays after the data's New York date, up to and including today's: Friday's file on Monday = 1 */
-  function tradingDaysBehind(ms, now) {
-    var a = etYmd(ms), b = etYmd(now), n = 0, d = new Date(a + 'T12:00:00Z'), end = new Date(b + 'T12:00:00Z');
-    for (var i = 0; i < 400 && d < end; i++) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  /* weekdays after the data's New York date, up to and including today's: Friday's file on Monday = 1. holidays = ['2026-11-26', ...] (CME closed days) are skipped */
+  function tradingDaysBehind(ms, now, holidays) {
+    var a = etYmd(ms), b = etYmd(now), n = 0, d = new Date(a + 'T12:00:00Z'), end = new Date(b + 'T12:00:00Z'), off = holidays || [];
+    for (var i = 0; i < 400 && d < end; i++) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6 && off.indexOf(d.toISOString().slice(0, 10)) < 0) n++; }
     return n;
   }
 
   // ---------------------------------------------------------------- data-age chip (v6: live / min / STALE)
   /* age(ts, {fresh: 120, stale: 900, now, demo, tradingDay, lag: 1, label}) -> {el, level, text, set(ts), update()}. ts = ISO / epoch s / epoch ms.
-     tradingDay: true = a DAILY file: "today" / "Nov 28" while <= lag trading days behind (Friday's file on Monday is fine), else red "STALE Nov 18".
+     tradingDay: true = a DAILY file (holidays: ['YYYY-MM-DD'] CME closed days skipped): "today" / "Nov 28" while <= lag trading days behind (Friday's file on Monday is fine), else red "STALE Nov 18".
      label: a fixed text or fn(level, ms, now) to word it yourself (the level and colour stay the helper's).
      level (data-age): live (<= fresh s: pulsing mint dot, "LIVE") | min ("3 min", "2 h 05") | stale (> stale s: red "STALE 14:02", older days "STALE 12-02")
      | none ("no data") | demo ("DEMO"). The v5 classes x-age--fresh / --stale / --old stay on it too. Ticks itself every 15 s while on the page. */
@@ -97,7 +97,7 @@
       if (o.demo) { lvl = 'demo'; txt = 'DEMO'; }
       else if (ms == null) { lvl = 'none'; txt = 'no data'; }
       else if (o.tradingDay) {
-        var lag = tradingDaysBehind(ms, now), ok = o.lag == null ? 1 : o.lag;
+        var lag = tradingDaysBehind(ms, now, o.holidays), ok = o.lag == null ? 1 : o.lag;
         lvl = lag <= ok ? 'min' : 'stale';
         txt = lvl === 'stale' ? 'STALE ' + etDate(ms, true) : lag === 0 ? 'today' : etDate(ms, true);
       }
