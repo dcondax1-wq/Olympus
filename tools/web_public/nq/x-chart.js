@@ -230,7 +230,7 @@ function mount(root, ctx) {
   function words() {
     const n = st.src.length, p = st.post;
     const known = !n && /^(none|nofeed|offline)$/.test(st.why);   // collapse only on a known no-data answer (loading keeps the full box: no shift)
-    box.classList.toggle("empty", known); leg.hidden = !n; tog.style.visibility = n ? '' : 'hidden'; tog.hidden = known; if (DS) head.hidden = known;   // critic r1: no bars = no controls, a short card
+    box.classList.toggle("empty", known); leg.hidden = !n; tog.style.visibility = n ? '' : 'hidden'; head.style.visibility = known ? 'hidden' : '';   // motion r4 (binding): no collapse, the card keeps its full height (no layout shift)   // critic r1: no bars = no controls, a short card
     if (dTitle) dTitle.lastChild.textContent = 'NQ · ' + st.tf / 60 + ' min';
     if (dAge && !st.demo) dAge.set(n ? Math.min(num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), st.src[n - 1].t + (num(p.tf) || 300)) * 1000 : null);
     if (!n) {

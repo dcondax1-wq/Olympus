@@ -78,7 +78,7 @@
 .xch-age.none::before { content: ""; display: inline-block !important; width: 7px; height: 7px; border-radius: 50%; background: var(--x-red); }
 .xch-tf[hidden] { display: none; }
 .xch-seg { background: rgba(157, 89, 238, 0.10); border-color: var(--x-line2); }
-.xch-box.empty { height: 180px !important; min-height: 180px !important; }
+/* motion r4: the empty state keeps the full box height (a collapse shifted the page by 0.25) */
 .xch-head[hidden] { display: none; }
 .xch-box.empty .xch-msg { color: #cfc3e6; font-weight: 700; }
 
