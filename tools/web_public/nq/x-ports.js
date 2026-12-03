@@ -15,12 +15,15 @@
   // CME equity futures full-day closures 2026 (an early close still counts as a session).
   var HOLI = { '2026-01-01': 1, '2026-01-19': 1, '2026-02-16': 1, '2026-04-03': 1, '2026-05-25': 1, '2026-06-19': 1, '2026-07-03': 1,
     '2026-09-07': 1, '2026-11-26': 1, '2026-12-25': 1, '2027-01-01': 1 };
-  var FMT = null;
+  // New York wall clock without Intl (motion: building an Intl formatter cost ~30 ms on the first call): US DST = 2nd Sunday of March
+  // 02:00 local .. 1st Sunday of November 02:00 local (Energy Policy Act 2005 rules)
+  function nthSun(y, m, n) { var d = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + ((7 - d) % 7) + (n - 1) * 7; }
   function et(ms) {
-    if (!FMT) FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-    var p = {}; FMT.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
-    var h = +p.hour % 24;
-    return { day: p.year + '-' + p.month + '-' + p.day, h: h, m: +p.minute, hm: h + (+p.minute) / 60 };
+    var y = new Date(ms).getUTCFullYear();
+    var on = Date.UTC(y, 2, nthSun(y, 2, 2), 7), off = Date.UTC(y, 10, nthSun(y, 10, 1), 6);   // 02:00 EST = 07:00 UTC; 02:00 EDT = 06:00 UTC
+    var t = new Date(ms - (ms >= on && ms < off ? 4 : 5) * 3600e3);
+    var mo = t.getUTCMonth() + 1, da = t.getUTCDate(), h = t.getUTCHours(), mi = t.getUTCMinutes();
+    return { day: t.getUTCFullYear() + '-' + (mo < 10 ? '0' : '') + mo + '-' + (da < 10 ? '0' : '') + da, h: h, m: mi, hm: h + mi / 60 };
   }
   function dUTC(day) { var a = day.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); }
   function addDays(day, n) { return new Date(dUTC(day) + n * 864e5).toISOString().slice(0, 10); }
@@ -408,6 +411,6 @@
   }
 
   NQX.ports = { mount: mount, health: health, view: view,
-    core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor },
+    core: { et: et, PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor },
     _i: { demoRaw: demoRaw, RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
 })();
