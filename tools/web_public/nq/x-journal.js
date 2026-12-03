@@ -368,6 +368,20 @@ function drawTrade(cv, t, F, p, mini) {
   return lastC;
 }
 
+/* =========================================================================================== icons + tilt */
+const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', close: 'M6 6l12 12M18 6L6 18', share: 'M12 3v12M7 8l5-5 5 5M5 13v6h14v-6',
+  info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z', chev: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+  up: 'M12 5l7 12H5z', dn: 'M12 19L5 7h14z' };
+function icon(n) {
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
+  sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', `xj-i xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', ICONS[n] || ''); sv.appendChild(pa); return sv;
+}
+const TILT = !REDUCE && (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (_) { return false; } })();
+function tilt(a) {
+  a.addEventListener('pointermove', (e) => { const r = a.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; a.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`); a.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`); });
+  a.addEventListener('pointerleave', () => { a.style.setProperty('--rx', '0deg'); a.style.setProperty('--ry', '0deg'); });
+}
+
 /* =========================================================================================== notes (this phone only) */
 function notesAll() { try { const v = JSON.parse(localStorage.getItem(NOTE_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } }
 function noteGet(id) { const v = notesAll()[id]; return typeof v === 'string' ? v : ''; }
@@ -385,114 +399,147 @@ function mount(el, ctx) {
   if (!c.base) S.base = new URL('./', import.meta.url).href;
   clear(el); el.classList.add('xj', 'x-root');
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
-  // ------------------------------------------------ the frame (skeleton first: never blank)
+  // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
-  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'TRADE JOURNAL')); tt.appendChild(h('h2', '', 'Bot trades listed'));
+  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
+  const ageBox = h('span', 'xj-agebox'); tt.appendChild(ageBox);
   head.appendChild(tt);
-  const ageBox = h('div', 'xj-agebox'); if (DS && !demo) head.appendChild(ageBox);
-  const src = h('p', 'xj-src', 'Loading the trades…'); head.appendChild(src);
-  const cov = h('p', 'xj-cov', '\u00a0'); head.appendChild(cov);
+  const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
+  hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
+  const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
-  const eq = h('canvas', 'xj-eq'); eq.setAttribute('aria-hidden', 'true'); head.appendChild(eq);
-  const rec = h('a', 'xj-rec', 'Complete record (all accounts, every day) →'); rec.href = c.recordHref || 'pnl.html'; head.appendChild(rec);
-  head.appendChild(h('p', 'xj-note', 'These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.'));
+  for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); sum.appendChild(d); }
+  const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
+  const foot0 = h('div', 'xj-hfoot');
+  const src = h('small', 'xj-src', 'Loading…'); foot0.appendChild(src);
+  const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
+  head.appendChild(foot0);
   el.appendChild(head);
   const bar = h('div', 'xj-filters');
-  const search = h('input', 'xj-search'); search.type = 'search'; search.placeholder = 'Search: date, account, MACD, stop…'; search.setAttribute('aria-label', 'Search the trades');
+  const chips = h('div', 'xj-row'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Filters'); bar.appendChild(chips);
+  const sBtn = h('button', 'xj-chip xj-ico'); sBtn.type = 'button'; sBtn.setAttribute('aria-label', 'Search'); sBtn.appendChild(icon('search')); chips.appendChild(sBtn);
+  const search = h('input', 'xj-search'); search.type = 'search'; search.placeholder = 'Date, account, MACD, stop…'; search.setAttribute('aria-label', 'Search the trades'); search.hidden = true;
   bar.appendChild(search);
-  const chips = h('div', 'xj-chips'); bar.appendChild(chips);
+  sBtn.addEventListener('click', () => { search.hidden = !search.hidden; sBtn.setAttribute('aria-pressed', String(!search.hidden)); if (!search.hidden) search.focus(); });
   el.appendChild(bar);
   const list = h('div', 'xj-list'); list.setAttribute('role', 'list'); el.appendChild(list);
   for (let i = 0; i < 3; i++) list.appendChild(h('div', 'xj-card xj-skel'));
-  // placeholders with the final heights (CLS < 0.05): 4 stat cells + the 4 filter rows with only "All" until the trades arrive
-  for (const k of ['Net of these', 'Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); d.appendChild(h('small', 'xj-sub', '\u00a0')); sum.appendChild(d); }
   const more = h('button', 'xj-more', 'Show more'); more.type = 'button'; more.hidden = true; el.appendChild(more);
   more.addEventListener('click', () => { S.shown += 30; render(); });
   let qT = 0;
   search.addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { S.f.q = search.value.trim().toLowerCase(); S.shown = 30; render(); }, 120); });
 
-  // ------------------------------------------------ filters
-  function chipRow(key, label, opts) {
-    const row = h('div', 'xj-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
-    row.appendChild(h('span', 'xj-rowl', label));
-    for (const [v, txt] of opts) {
-      const b = h('button', 'xj-chip', txt); b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.setAttribute('aria-pressed', String(S.f[key] === v));
-      b.addEventListener('click', () => { S.f[key] = v; S.shown = 30; for (const x of row.querySelectorAll('.xj-chip')) x.setAttribute('aria-pressed', String(x.dataset.v === v)); render(); });
-      row.appendChild(b);
-    }
-    return row;
+  // ------------------------------------------------ filters: one row (result · bot · account); the month comes from the timeline
+  function chip(key, v, txt) {
+    const b = h('button', 'xj-chip', txt); b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.setAttribute('aria-pressed', String(S.f[key] === v));
+    b.addEventListener('click', () => { S.f[key] = S.f[key] === v && v !== 'all' ? 'all' : v; S.shown = 30; syncChips(); render(); });
+    return b;
   }
+  function syncChips() { for (const x of el.querySelectorAll('.xj-chip[data-k]')) x.setAttribute('aria-pressed', String(S.f[x.dataset.k] === x.dataset.v)); }
   function drawChips() {
-    clear(chips);
-    const accts = [...new Set(S.all.map((t) => t.acct))].sort(), months = [...new Set(S.all.map((t) => t.month))].sort().reverse();
-    chips.appendChild(chipRow('acct', 'Account', [['all', 'All'], ...accts.map((a) => [a, a])]));
-    chips.appendChild(chipRow('bot', 'Bot', [['all', 'All'], ['LIT', 'Zlarior · LIT'], ['ATLAS', 'ATLAS']]));
-    chips.appendChild(chipRow('res', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['flat', 'Breakeven']]));
-    chips.appendChild(chipRow('month', 'Month', [['all', 'All'], ...months.map((m) => [m, monthName(m)])]));
+    for (const x of [...chips.querySelectorAll('.xj-chip[data-k], .xj-sep')]) x.remove();
+    const add = (n) => chips.appendChild(n), sep = () => add(h('span', 'xj-sep'));
+    add(chip('res', 'all', 'All')); add(chip('res', 'win', 'Wins')); add(chip('res', 'loss', 'Losses')); add(chip('res', 'flat', 'Breakeven'));
+    sep(); add(chip('bot', 'LIT', 'LIT')); add(chip('bot', 'ATLAS', 'ATLAS'));
+    sep(); for (const a of [...new Set(S.all.map((t) => t.acct))].sort()) add(chip('acct', a, a));
+    drawTimeline();
   }
   drawChips();
   const pass = (t) => (S.f.acct === 'all' || t.acct === S.f.acct) && (S.f.bot === 'all' || t.bot === S.f.bot) && (S.f.res === 'all' || t.res === S.f.res)
     && (S.f.month === 'all' || t.month === S.f.month) && (!S.f.q || S.f.q.split(/\s+/).every((w) => t.hay.includes(w) || noteGet(t.id).toLowerCase().includes(w)));
 
-  // ------------------------------------------------ summary + equity line
-  function drawSum() {
-    clear(sum);
-    const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
-    const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
-    const cell = (k, v, cls, sub) => { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', cls || '', v)); if (sub) d.appendChild(h('small', 'xj-sub', sub)); sum.appendChild(d); };
-    cell('Net of these', money(net), tone(net), `${V.length} trade${V.length === 1 ? '' : 's'} listed`);
-    cell('Win rate', V.length ? `${Math.round(w.length / V.length * 100)}%` : '-', '', `${w.length}W · ${l.length}L`);
-    cell('PF', gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '-', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : '', `won ${C.usd(gw)} · lost ${C.usd(gl)}`);
-    cell('Avg R', rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '-', '', 'per closed trade');
-    // equity curve of the filtered trades, oldest -> newest
-    const E = V.slice().sort((a, b) => a.t - b.t); let run = 0; const pts = [0, ...E.map((t) => (run += t.usd || 0))];
-    const { g, W, H } = setup(eq);
-    if (pts.length < 2) return;
-    const mn = Math.min(...pts), mx = Math.max(...pts), yy = (v) => 6 + (mx - v) / ((mx - mn) || 1) * (H - 12), xx = (i) => 4 + i / (pts.length - 1) * (W - 8);
-    const z = yy(0); g.strokeStyle = 'rgba(169,156,194,.25)'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, z); g.lineTo(W, z); g.stroke(); g.setLineDash([]);
-    const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, 'rgba(241,193,75,.35)'); grad.addColorStop(1, 'rgba(157,89,238,0)');
-    g.beginPath(); g.moveTo(xx(0), z); pts.forEach((v, i) => g.lineTo(xx(i), yy(v))); g.lineTo(xx(pts.length - 1), z); g.closePath(); g.fillStyle = grad; g.fill();
-    g.save(); g.shadowColor = '#f1c14b'; g.shadowBlur = 10; g.strokeStyle = '#f1c14b'; g.lineWidth = 2; g.beginPath(); pts.forEach((v, i) => (i ? g.lineTo(xx(i), yy(v)) : g.moveTo(xx(i), yy(v)))); g.stroke(); g.restore();
+  // ------------------------------------------------ the timeline strip: one bar a day (its $), the gap hatched, months to tap
+  function drawTimeline() {
+    clear(tl);
+    const days = S.all.map((t) => t.etDay).filter(Boolean).sort();
+    if (!days.length) { tl.appendChild(h('div', 'xj-tlbars')); return; }
+    const byDay = {}; for (const t of S.all) if (!t.open) byDay[t.etDay] = (byDay[t.etDay] || 0) + (t.usd || 0);
+    const all = []; for (let d = days[0]; d <= days[days.length - 1]; d = addDays(d, 1)) all.push(d);
+    const mx = Math.max(1, ...Object.values(byDay).map(Math.abs));
+    const bars = h('div', 'xj-tlbars'); bars.setAttribute('aria-hidden', 'true');
+    for (const d of all) {
+      const v = byDay[d], gap = S.gap && d >= S.gap.from && d <= S.gap.to;
+      const col = h('i', `xj-tld${gap ? ' gap' : v === undefined ? ' none' : v > 0.5 ? ' up' : v < -0.5 ? ' dn' : ' flat'}`);
+      if (v !== undefined) col.style.height = `${Math.max(10, Math.round(Math.abs(v) / mx * 100))}%`;
+      col.title = `${d}${v !== undefined ? ' ' + money(v) : gap ? ' no record' : ''}`;
+      bars.appendChild(col);
+    }
+    tl.appendChild(bars);
+    const ms = h('div', 'xj-tlm');
+    const months = [...new Set(all.map(monthKey))];
+    for (const m of months) {
+      const n = all.filter((d) => monthKey(d) === m).length;
+      const b = h('button', 'xj-tlbtn', monthName(m).replace(/ \d{4}$/, '')); b.type = 'button'; b.dataset.k = 'month'; b.dataset.v = m; b.style.flexGrow = String(n);
+      if (S.gap && gapMonths().includes(m)) b.appendChild(h('em', 'xj-part', 'partial'));
+      b.setAttribute('aria-pressed', String(S.f.month === m));
+      b.addEventListener('click', () => { S.f.month = S.f.month === m ? 'all' : m; S.shown = 30; for (const x of ms.children) x.setAttribute('aria-pressed', String(S.f.month === x.dataset.v)); render(); });
+      ms.appendChild(b);
+    }
+    tl.appendChild(ms);
   }
 
-  // ------------------------------------------------ cards
+  // ------------------------------------------------ the hero + 3 stats (of the trades in view)
+  function drawSum() {
+    const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
+    const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
+    heroV.textContent = V.length ? money(net) : '—'; heroV.className = `xj-herov ${tone(net)}`;
+    heroR.textContent = rs.length ? rtxt(rs.reduce((s, v) => s + v, 0)) : ' ';
+    heroK.textContent = `net of ${V.length} trade${V.length === 1 ? '' : 's'} listed`;
+    const vals = [[V.length ? `${Math.round(w.length / V.length * 100)}%` : '—', ''], [gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '—', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : ''],
+      [rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '—', '']];
+    [...sum.querySelectorAll('.xj-stat b')].forEach((b, i) => { b.textContent = vals[i][0]; b.className = vals[i][1]; });
+  }
+
+  // ------------------------------------------------ cards: glass, a CSS 3D flip (front: $ R chart; back: why, rule, time)
   let io = null;
   try { io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); idle(() => thumb(e.target)); } }, { rootMargin: '300px' }) : null; } catch (_) { io = null; }
   function thumb(cv) {
     const t = S.byId[cv.dataset.id]; if (!t) return;
-    const go = (bars) => { const F = frameOf(t, bars); cv.dataset.kind = F ? 'bars' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const tag = cv.parentNode && cv.parentNode.querySelector('.xj-thtag'); if (tag) tag.textContent = F ? '5-min bars' : 'sketch · no bars'; };
+    const go = (bars) => { const F = frameOf(t, bars); cv.dataset.kind = F ? 'bars' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const card0 = cv.closest('.xj-card'); if (card0) fillWhy(card0, t); };
     if (t.bars) return go(t.bars);
     dayData(S, t.day).then((d) => { if (d && !t.steps) t.steps = stepsFor(t, d.events); go(d && d.bars); });
   }
+  /** the back face's first line: why it entered (the bot's own logged step, else what is known) */
+  const whyLine = (t) => { const sw = t.sweep || sweepOf(t.steps); if (sw) return `Swept ${sw.split(',').slice(0, 2).join(',')}`; return t.bot === 'ATLAS' ? `ATLAS ${t.member || ''} signal`.trim() : 'LIT setup'; };
+  function fillWhy(a, t) { const w = a.querySelector('.xj-why'); if (w) w.textContent = whyLine(t); }
+  function btn(cls, ico, label, fn) { const b = h('button', cls); b.type = 'button'; b.setAttribute('aria-label', label); b.appendChild(icon(ico)); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return b; }
   function card(t) {
-    const a = h('article', `xj-card ${t.res}`); a.setAttribute('role', 'listitem'); a.tabIndex = 0; a.dataset.id = t.id;
-    a.setAttribute('aria-label', `${t.wd} ${t.etDay} ${t.hm} ET, ${t.acct}, ${t.bot} ${t.side}, ${t.open ? 'open' : money(t.usd)}. Tap to replay.`);
+    const a = h('article', `xj-card ${t.res}`); a.setAttribute('role', 'listitem'); a.dataset.id = t.id;
+    const fl = h('div', 'xj-flip'); a.appendChild(fl);
+    // front
+    const fr = h('div', 'xj-face xj-front'); fr.tabIndex = 0; fr.setAttribute('role', 'button');
+    fr.setAttribute('aria-label', `${t.wd} ${t.etDay} ${t.hm} ET, ${t.acct}, ${t.bot} ${t.side}, ${t.open ? 'open' : money(t.usd)}. Tap for why.`);
     const top = h('div', 'xj-ctop');
-    const when = h('div', 'xj-when'); when.appendChild(h('b', '', `${t.wd} ${longDay(t.etDay).replace(/^\w+, /, '')}`)); when.appendChild(h('span', '', `${t.hm} ET`)); top.appendChild(when);
+    const when = h('div', 'xj-when'); when.appendChild(h('b', '', `${t.wd} ${shortDay(t.etDay)}`)); when.appendChild(h('span', '', `${t.hm} ET`)); top.appendChild(when);
     const pl = h('div', `xj-pl ${tone(t.usd)}`); pl.appendChild(h('b', '', t.open ? 'OPEN' : money(t.usd))); pl.appendChild(h('small', '', t.open ? '' : rtxt(t.r))); top.appendChild(pl);
-    a.appendChild(top);
+    fr.appendChild(top);
     const tags = h('div', 'xj-tags');
     tags.appendChild(h('span', 'xj-tag acct', t.acct));
-    tags.appendChild(h('span', `xj-tag bot ${t.bot.toLowerCase()}`, t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'Zlarior · LIT'));
-    tags.appendChild(h('span', `xj-tag side ${t.side}`, t.side === 'long' ? '▲ LONG' : '▼ SHORT'));
-    if (t.qty) tags.appendChild(h('span', 'xj-tag', `${t.qty} MNQ`));
-    a.appendChild(tags);
-    const mid = h('div', 'xj-mid');
-    const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); th.appendChild(h('span', 'xj-thtag', '…')); mid.appendChild(th);
+    tags.appendChild(h('span', `xj-tag bot ${t.bot.toLowerCase()}`, t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'LIT'));
+    const sd = h('span', `xj-tag side ${t.side}`); sd.appendChild(icon(t.side === 'long' ? 'up' : 'dn')); sd.appendChild(document.createTextNode(t.side === 'long' ? 'Long' : 'Short')); tags.appendChild(sd);
+    if (noteGet(t.id)) tags.appendChild(h('span', 'xj-tag xj-hasnote', 'note'));
+    fr.appendChild(tags);
+    const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); fr.appendChild(th);
+    // back
+    const bk = h('div', 'xj-face xj-back'); bk.setAttribute('aria-hidden', 'true');
+    bk.appendChild(h('b', 'xj-why', whyLine(t)));
     const lv = h('dl', 'xj-lv');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); lv.appendChild(d); };
-    kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}`, 'x');
-    kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t)); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
-    mid.appendChild(lv); a.appendChild(mid);
-    const foot = h('div', 'xj-foot');
-    foot.appendChild(h('span', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture · not a real trade' : t.src === 'feed' ? `source: PC feed ${t.srcDay}` : `source: daily upload to ${t.srcDay}`));
-    const nt = noteGet(t.id); if (nt) foot.appendChild(h('span', 'xj-hasnote', '✎ note'));
-    foot.appendChild(h('span', 'xj-play', '▶ Replay'));
-    a.appendChild(foot);
-    const open = () => openReplay(t.id);
-    a.addEventListener('click', open);
-    a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    kv('Closed by', t.open ? '—' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); kv('In trade', t.open ? '—' : dur(t.xt - t.t));
+    kv('Entry', px(t.entry), 'e'); kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}`, 'x'); kv('Stop', px(t.stop), 's'); kv('Size', t.qty ? `${t.qty} MNQ` : '—');
+    bk.appendChild(lv);
+    bk.appendChild(h('small', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture' : t.src === 'feed' ? `PC feed ${t.srcDay}` : `upload to ${t.srcDay}`));
+    fl.appendChild(fr); fl.appendChild(bk);
+    // actions (outside the flip: always tappable)
+    const act = h('div', 'xj-act');
+    const flipB = btn('xj-chip xj-ico xj-flipb', 'info', 'Why: flip the card', () => flip());
+    act.appendChild(flipB); act.appendChild(btn('xj-chip xj-play', 'play', 'Replay this trade', () => openReplay(t.id)));
+    a.appendChild(act);
+    const flip = () => { const on = !a.classList.contains('is-flipped'); a.classList.toggle('is-flipped', on); fr.setAttribute('aria-hidden', String(on)); bk.setAttribute('aria-hidden', String(!on)); flipB.setAttribute('aria-pressed', String(on)); };
+    a.addEventListener('click', () => flip());
+    fr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    if (TILT) tilt(a);
     if (io) io.observe(cv); else setTimeout(() => thumb(cv), 0);
     return a;
   }
@@ -501,11 +548,11 @@ function mount(el, ctx) {
     drawSum();
     clear(list);
     if (!S.all.length) {
-      const msg = S.demo ? 'No fixture trades.' : 'No real bot trade found yet in the PC\'s uploads or feed.';
+      const msg = S.demo ? 'No fixture trades.' : 'No real bot trade in the uploads or feed yet.';
       let e = null; try { e = DS && DS.empty ? DS.empty({ title: 'No trades yet', text: msg }) : null; } catch (_) { e = null; }
       list.appendChild(e || h('p', 'xj-none', msg)); more.hidden = true; return;
     }
-    if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches these filters.')); more.hidden = true; return; }
+    if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches.')); more.hidden = true; return; }
     let lastM = '', gapDone = !S.gap || (S.f.month !== 'all' && !gapMonths().includes(S.f.month));
     const gapRow = () => { gapDone = true; const g = h('div', 'xj-gap'); g.setAttribute('role', 'listitem'); g.appendChild(h('b', '', S.gap.text)); if (S.gap.sub) g.appendChild(h('small', '', S.gap.sub)); list.appendChild(g); };
     for (const t of S.view.slice(0, S.shown)) {
@@ -513,7 +560,7 @@ function mount(el, ctx) {
       if (t.month !== lastM) { lastM = t.month; const mm = S.view.filter((x) => x.month === t.month && !x.open), net = mm.reduce((s, x) => s + (x.usd || 0), 0);
         const part = S.gap && gapMonths().includes(t.month);
         const sep = h('div', 'xj-month'); const nm = h('span', '', monthName(t.month)); if (part) nm.appendChild(h('em', 'xj-part', 'partial'));
-        sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} trade${mm.length === 1 ? '' : 's'} listed`)); list.appendChild(sep); }
+        sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} listed`)); list.appendChild(sep); }
       list.appendChild(card(t));
     }
     if (!gapDone && S.view.length <= S.shown) gapRow();
@@ -528,52 +575,55 @@ function mount(el, ctx) {
     const ov = h('div', 'xj-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Replay: ${t.bot} ${t.side} ${t.etDay}`);
     R.ov = ov;
     const top = h('div', 'xj-ovtop');
-    const x = h('button', 'xj-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close the replay'); x.addEventListener('click', closeReplay);
-    const ttl = h('div', 'xj-ovt'); ttl.appendChild(h('b', '', `${t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'Zlarior · LIT'} ${t.side.toUpperCase()}`));
-    ttl.appendChild(h('span', '', `${t.wd} ${longDay(t.etDay).replace(/^\w+, /, '')} · ${t.hm} ET · ${t.acct}`));
-    top.appendChild(ttl); top.appendChild(x); ov.appendChild(top);
-    const stage = h('div', 'xj-stage'); const cv = h('canvas'); cv.setAttribute('role', 'img'); stage.appendChild(cv);
+    const x = btn('xj-x', 'close', 'Close the replay', closeReplay);
+    const ttl = h('div', 'xj-ovt'); ttl.appendChild(h('b', '', `${t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'LIT'} ${t.side}`));
+    ttl.appendChild(h('span', '', `${t.wd} ${shortDay(t.etDay)} · ${t.hm} ET · ${t.acct}`));
+    const shareB = btn('xj-x xj-share', 'share', 'Share this trade', () => share(t));
+    top.appendChild(ttl); top.appendChild(shareB); top.appendChild(x); ov.appendChild(top);
+    R.shareMsg = h('small', 'xj-nm xj-smsg', ''); R.shareMsg.setAttribute('aria-live', 'polite'); ov.appendChild(R.shareMsg);
+    // the stage: the chart on a tilted glass plane (CSS 3D), the HUD floating above it
+    const stage = h('div', 'xj-stage'); const plane = h('div', 'xj-plane'); const cv = h('canvas'); cv.setAttribute('role', 'img'); plane.appendChild(cv); stage.appendChild(plane);
     const hud = h('div', 'xj-hud'); R.hudClock = h('b', '', '--:-- ET'); R.hudPl = h('span', '', ''); hud.appendChild(R.hudClock); hud.appendChild(R.hudPl); stage.appendChild(hud);
-    R.kind = h('span', 'xj-kind', 'loading…'); stage.appendChild(R.kind);
+    R.kind = h('span', 'xj-kind', '…'); stage.appendChild(R.kind);
     ov.appendChild(stage); R.cv = cv;
     R.cap = h('p', 'xj-cap'); R.cap.setAttribute('aria-live', 'polite'); ov.appendChild(R.cap);
     const ctl = h('div', 'xj-ctl');
-    R.btn = h('button', 'xj-pbtn', '▶'); R.btn.type = 'button'; R.btn.setAttribute('aria-label', 'Play'); R.btn.addEventListener('click', () => (R.playing ? pause() : play()));
+    R.btn = btn('xj-pbtn', 'play', 'Play', () => (R.playing ? pause() : play()));
     ctl.appendChild(R.btn);
+    R.scrub = h('input', 'xj-scrub'); R.scrub.type = 'range'; R.scrub.min = '0'; R.scrub.max = '1000'; R.scrub.value = '0'; R.scrub.setAttribute('aria-label', 'Scrub through the trade');
+    R.scrub.addEventListener('input', () => { pause(); R.goal = (+R.scrub.value / 1000) * (R.n - 1); glide(); });
+    ctl.appendChild(R.scrub);
+    ov.appendChild(ctl);
+    const ctl2 = h('div', 'xj-ctl');
     const sp = h('div', 'xj-speed'); sp.setAttribute('role', 'group'); sp.setAttribute('aria-label', 'Speed');
     for (const v of [1, 2, 4, 8]) { const b = h('button', 'xj-chip', `${v}x`); b.type = 'button'; b.dataset.v = String(v); b.setAttribute('aria-pressed', String(v === R.speed));
       b.addEventListener('click', () => { R.speed = v; for (const y of sp.querySelectorAll('button')) y.setAttribute('aria-pressed', String(+y.dataset.v === v)); }); sp.appendChild(b); }
-    ctl.appendChild(sp);
+    ctl2.appendChild(sp);
     const nav = h('div', 'xj-nav');
     const idx = S.view.findIndex((z) => z.id === t.id);
-    const prevB = h('button', 'xj-chip', '‹ Newer'); prevB.type = 'button'; prevB.disabled = idx <= 0; prevB.addEventListener('click', () => openReplay(S.view[idx - 1].id));
-    const nextB = h('button', 'xj-chip', 'Older ›'); nextB.type = 'button'; nextB.disabled = idx < 0 || idx >= S.view.length - 1; nextB.addEventListener('click', () => openReplay(S.view[idx + 1].id));
-    nav.appendChild(prevB); nav.appendChild(nextB); ctl.appendChild(nav);
-    ov.appendChild(ctl);
-    R.scrub = h('input', 'xj-scrub'); R.scrub.type = 'range'; R.scrub.min = '0'; R.scrub.max = '1000'; R.scrub.value = '0'; R.scrub.setAttribute('aria-label', 'Scrub through the trade');
-    R.scrub.addEventListener('input', () => { pause(); R.p = (+R.scrub.value / 1000) * (R.n - 1); paint(); });
-    ov.appendChild(R.scrub);
-    // the numbers grid
+    const prevB = btn('xj-chip xj-ico', 'back', 'Newer trade', () => openReplay(S.view[idx - 1].id)); prevB.disabled = idx <= 0;
+    const nextB = btn('xj-chip xj-ico', 'chev', 'Older trade', () => openReplay(S.view[idx + 1].id)); nextB.disabled = idx < 0 || idx >= S.view.length - 1;
+    nav.appendChild(prevB); nav.appendChild(nextB); ctl2.appendChild(nav);
+    ov.appendChild(ctl2);
+    // three facts, the prices behind a tap
+    const facts = h('div', 'xj-facts');
+    const fact = (k, v, cls) => { const d = h('div', `xj-fact ${cls || ''}`); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', v)); facts.appendChild(d); };
+    fact('Result', t.open ? 'open' : money(t.usd), tone(t.usd)); fact('R', t.open ? '—' : rtxt(t.r), tone(t.usd)); fact('Rule', t.open ? '—' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); fact('Time', t.open ? '—' : dur(t.xt - t.t));
+    ov.appendChild(facts);
+    const det = h('details', 'xj-det'); det.appendChild(h('summary', '', 'Prices'));
     const grid = h('dl', 'xj-lv big');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
-    kv('Result', t.open ? 'open' : `${money(t.usd)} · ${rtxt(t.r)}`, tone(t.usd)); kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? ' (from the price)' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t));
     kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Target', px(t.target), 'tg');
-    kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' ~ estimate' : ''}`, 'x'); kv('Size', t.qty ? `${t.qty} MNQ` : '-'); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
-    ov.appendChild(grid);
-    // the bot's steps (when logged)
+    kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' ~ estimate' : ''}`, 'x'); kv('Size', t.qty ? `${t.qty} MNQ` : '—'); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '—');
+    det.appendChild(grid); ov.appendChild(det);
     R.steps = h('ol', 'xj-steps'); ov.appendChild(R.steps);
-    // notes
-    const nb = h('div', 'xj-notes');
-    const nl = h('label', 'xj-nl', 'My note on this trade'); const ta = h('textarea', 'xj-ta'); ta.id = `xjn-${t.id.replace(/[^a-z0-9]/gi, '')}`; nl.htmlFor = ta.id;
-    ta.rows = 3; ta.maxLength = 2000; ta.placeholder = 'What did you see? Would you take it again?'; ta.value = noteGet(t.id);
-    const nm = h('small', 'xj-nm', 'Saved on this phone only (this browser). Not uploaded, not shared, not backed up.');
-    let nT = 0; ta.addEventListener('input', () => { clearTimeout(nT); nT = setTimeout(() => { nm.textContent = noteSet(t.id, ta.value) ? 'Saved on this phone only (this browser). Not uploaded, not shared, not backed up.' : 'This browser blocks saving (private mode?): the note will be lost when you close it.'; }, 300); });
+    const nb = h('details', 'xj-det xj-notes'); if (noteGet(t.id)) nb.open = true;
+    const nl = h('summary', 'xj-nl', 'My note'); const ta = h('textarea', 'xj-ta'); ta.id = `xjn-${t.id.replace(/[^a-z0-9]/gi, '')}`; ta.setAttribute('aria-label', 'My note on this trade');
+    ta.rows = 3; ta.maxLength = 2000; ta.placeholder = 'Take it again?'; ta.value = noteGet(t.id);
+    const nm = h('small', 'xj-nm', 'Saved on this phone only.');
+    let nT = 0; ta.addEventListener('input', () => { clearTimeout(nT); nT = setTimeout(() => { nm.textContent = noteSet(t.id, ta.value) ? 'Saved on this phone only.' : 'This browser blocks saving: the note is lost on close.'; }, 300); });
     nb.appendChild(nl); nb.appendChild(ta); nb.appendChild(nm); ov.appendChild(nb);
-    // share
-    const shareB = h('button', 'xj-share', '📸 Share this trade'); shareB.type = 'button'; R.shareMsg = h('small', 'xj-nm', '');
-    shareB.addEventListener('click', () => share(t));
-    ov.appendChild(shareB); ov.appendChild(R.shareMsg);
-    ov.appendChild(h('p', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture trade with made-up bars: not a real result.' : `Real trade · ${t.src === 'feed' ? `PC feed ${t.srcDay}` : `daily upload to ${t.srcDay}`}. Bars: replay/${t.day}.json when published.`));
+    ov.appendChild(h('small', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture: made-up bars' : t.src === 'feed' ? `Real · PC feed ${t.srcDay}` : `Real · upload to ${t.srcDay}`));
     document.body.appendChild(ov);
     R.bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     R.onKey = (e) => { if (e.key === 'Escape') closeReplay(); else if (e.key === ' ' && e.target === ov) { e.preventDefault(); R.playing ? pause() : play(); } };
@@ -585,7 +635,7 @@ function mount(el, ctx) {
       if (events && !t.steps) t.steps = stepsFor(t, events);
       R.F = frameOf(t, bars);
       R.n = R.F ? R.F.bars.length : 60;
-      R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars published for this day: entry → exit only, the path between is not real';
+      R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
       R.kind.className = `xj-kind ${R.F ? 'bars' : 'sketch'}`;
       clear(R.steps);
       for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (C.et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
@@ -606,22 +656,30 @@ function mount(el, ctx) {
     const t = R.t, at = atTime(R);
     const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
     R.frames++;
-    R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
+    if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;
     R.hudClock.textContent = `${(C.et(at) || {}).hm || '--:--'} ET`;
     let pl = null, r = null;
     if (end || (t.xt && at >= t.xt)) { pl = t.usd; r = t.r; } else if (R.F && at >= t.t && num(close) !== null && t.pts) { r = (close - t.entry) * t.dir / t.pts; pl = num(t.risk) !== null ? r * t.risk : null; }
     R.hudPl.textContent = r === null ? '' : `${pl !== null ? money(pl) + ' · ' : ''}${rtxt(r)}`; R.hudPl.className = tone(pl ?? r);
     const capT = end ? null : at;
-    const txt = !R.F && capT !== null && capT >= t.t && (!t.xt || capT < t.xt) ? `${caption(t, t.t, null)} (Sketch: the path between entry and exit is not published.)` : caption(t, capT, close);
+    const txt = !R.F && capT !== null && capT >= t.t && (!t.xt || capT < t.xt) ? `${caption(t, t.t, null)} (Sketch: the path between is not published.)` : caption(t, capT, close);
     if (R.cap.textContent !== txt) R.cap.textContent = txt;
     R.cv.setAttribute('aria-label', txt);
     for (const li of R.steps.querySelectorAll('li')) li.className = +li.dataset.t <= at ? 'on' : '';
   }
+  /** the smooth scrub: the playhead eases to where the finger is (one rAF loop, stops when there) */
+  function glide() {
+    const R = S.R; if (!R || R.gliding) return;
+    if (REDUCE) { R.p = R.goal; paint(); return; }
+    R.gliding = true;
+    const step = () => { if (S.R !== R || R.playing) { R.gliding = false; return; } const d = R.goal - R.p; R.p = Math.abs(d) < 0.02 ? R.goal : R.p + d * 0.28; paint(); if (R.p !== R.goal) requestAnimationFrame(step); else R.gliding = false; };
+    requestAnimationFrame(step);
+  }
   function play() {
     const R = S.R; if (!R || R.playing) return;
     if (R.p >= R.n - 1) R.p = 0;
-    R.playing = true; R.btn.textContent = '❚❚'; R.btn.setAttribute('aria-label', 'Pause'); R.last = performance.now();
+    R.playing = true; setBtn(R, 'pause'); R.last = performance.now();
     const loop = () => {
       if (!R.playing || S.R !== R) return;
       const now = performance.now(), dt = Math.min(0.25, (now - R.last) / 1000); R.last = now;
@@ -632,7 +690,8 @@ function mount(el, ctx) {
     };
     R.raf = requestAnimationFrame(loop);
   }
-  function pause() { const R = S.R; if (!R) return; R.playing = false; cancelAnimationFrame(R.raf); R.btn.textContent = '▶'; R.btn.setAttribute('aria-label', 'Play'); }
+  function setBtn(R, n) { clear(R.btn); R.btn.appendChild(icon(n)); R.btn.setAttribute('aria-label', n === 'pause' ? 'Pause' : 'Play'); }
+  function pause() { const R = S.R; if (!R) return; R.playing = false; cancelAnimationFrame(R.raf); setBtn(R, 'play'); }
   function closeReplay() {
     const R = S.R; if (!R) return;
     pause(); S.R = null;
@@ -677,7 +736,7 @@ function mount(el, ctx) {
     const days = rows.map((t) => t.etDay).filter(Boolean).sort();
     const range = days.length ? `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}` : '';
     const part = S.gap ? ` · partial: no record ${shortDay(S.gap.from)}${S.gap.to !== S.gap.from ? ' – ' + shortDay(S.gap.to) : ''}` : '';
-    cov.textContent = days.length ? `${rows.length} trade${rows.length === 1 ? '' : 's'} listed (${range})${part}` : '\u00a0';
+    cov.textContent = days.length ? `${range}${part}` : '\u00a0';
     cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
   }
   function setAll(rows, srcLine, st) {
@@ -688,8 +747,8 @@ function mount(el, ctx) {
     drawChips(); render(); S.ready = true;
   }
   async function load() {
-    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'DEMO gap row: No trade record Nov 2 – Nov 6', sub: 'How a missing stretch of data looks (fixture).' };
-      setAll(D, 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
+    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'No trade record Nov 2 – Nov 6', sub: 'DEMO gap (fixture)' };
+      setAll(D, 'DEMO fixtures · not real trades'); return; }
     const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
     const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
@@ -705,14 +764,14 @@ function mount(el, ctx) {
     S.gap = null;
     if (upTo && fdDays.length) {
       const from = addDays(upTo, 1), to = addDays(fdDays[0], -1);
-      if (from <= to) S.gap = { from, to, text: `No trade record ${shortDay(from)}${from !== to ? ' – ' + shortDay(to) : ''}`, sub: `The daily upload stopped ${upTo}; the PC feed's trades start ${fdDays[0]}. Trades in between are not listed here.` };
+      if (from <= to) S.gap = { from, to, text: `No trade record ${shortDay(from)}${from !== to ? ' – ' + shortDay(to) : ''}`, sub: `Upload stopped ${upTo} · feed from ${fdDays[0]}` };
     } else if (upTo && !fdDays.length && today && addDays(upTo, 3) < today) {
-      S.gap = { from: addDays(upTo, 1), to: today, text: `No trade record since ${shortDay(addDays(upTo, 1))}`, sub: `The daily upload stopped ${upTo} and the PC feed is not loaded.` };
+      S.gap = { from: addDays(upTo, 1), to: today, text: `No trade record since ${shortDay(addDays(upTo, 1))}`, sub: `Upload stopped ${upTo} · no PC feed` };
     }
     const parts = [];
-    if (tj) parts.push(`daily upload to ${[tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '?'}${num(tj.cloud_t) ? ` (built ${ago(tj.cloud_t)})` : ''}`);
-    if (lite && num(lite.t)) parts.push(`PC feed ${ago(lite.t)}`);
-    const line = rows.length ? `Real trades only. Sources: ${parts.join(' + ')}` : (tj || lite ? `No real trade in the ${parts.join(' + ')}.` : 'Could not load the trades (offline?). Try again later.');
+    if (tj) parts.push(`upload to ${shortDay(upTo || '?')}`);
+    if (lite && num(lite.t)) parts.push(`feed ${ago(lite.t)}`);
+    const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
     const newest = Math.max(0, ...[lite && num(lite.t), tj && num(tj.cloud_t)].filter((v) => v));
     if (newest) setAge(newest);
