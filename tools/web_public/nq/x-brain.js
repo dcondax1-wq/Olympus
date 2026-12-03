@@ -570,7 +570,7 @@ function tiltOn(stage, tilt) {
 const cssOnce = () => {
   if (!HAS_DOM || document.querySelector('link[data-nqx-css="brain"], link[data-xb-css]')) return;
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-xb-css', '1');
-  try { l.href = new URL('./x-brain.css?v=1', import.meta.url).href; } catch (_) { l.href = 'x-brain.css?v=1'; }
+  try { l.href = new URL('./x-brain.css?v=2', import.meta.url).href; } catch (_) { l.href = 'x-brain.css?v=2'; }
   document.head.appendChild(l);
 };
 

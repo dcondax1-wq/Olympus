@@ -50,7 +50,7 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=2", "x-market.css?v=2", "../pc_feed.js?v=n12", "x-gl.js?v=2", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=2"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
