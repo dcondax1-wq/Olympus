@@ -1486,6 +1486,52 @@ def _final_refusal(bot, st, C, a, key, now, why, out, Q, force: bool = False):
         out.append(row)
 
 
+def _prev_session(day: str) -> str | None:
+    d = _date(day)
+    for i in range(1, 8):
+        x = (d - _dt.timedelta(days=i)).isoformat()
+        if window(x):
+            return x
+    return None
+
+
+def _hedge_block(bot, st, key, label, day, why, now, out, Q):
+    """D2 2026-12-03: the keep-alive blocked all window by the hedging guard (engine/hand_hedge: a hand position the other way, or
+    open P&L NinjaTrader's files cannot explain). A stuck read blocks it every day while MFFU's 7-day clock runs on: after the
+    2nd session in a row ONE extra alert naming the fix; engine/pc_checklist shows it (hedge_stuck) until a keep-alive passes."""
+    hb = st.setdefault("hblock", {})
+    r = hb.get(key) or {}
+    if r.get("last") == day:
+        n = int(r.get("n") or 1)
+    elif r.get("last") and r.get("last") == _prev_session(day):
+        n = int(r.get("n") or 1) + 1
+    else:
+        n = 1
+    hb[key] = {"last": day, "n": n, "label": str(label)[:30], "why": str(why)[:160]}
+    if n < 2:
+        return
+    p = {"key": f"ka:hedge2:{key}:{day}", "code": "keepalive", "title": f"{label}: keep-alive blocked {n} sessions in a row",
+         "body": f"The hedging guard blocked the keep-alive {n} sessions in a row ({str(why)[:120]}). MFFU closes an account after "
+                 f"{LIMIT_DAYS} days without a trade. If you hold no hand trade: restart NinjaTrader so it rewrites its position "
+                 "files (or flatten the account it names). Or place 1 MNQ by hand on this account."}
+    row = {"key": key, "do": "hedge_stuck_alert"}
+    if _queue(Q, st, bot, "problem", p, now, row=row, once=True):
+        out.append(row)
+
+
+def hedge_stuck(path: str | None = None, now=None, bot=None) -> list:
+    """Labels of accounts whose keep-alive the hedging guard blocked 2+ sessions in a row (the last one within 4 days), for the
+    PC checklist. [] = none / unreadable."""
+    try:
+        st = load_state(path or state_path_for(bot))
+        now = time.time() if now is None else float(now)
+        cut = (_date(trading_day(now)) - _dt.timedelta(days=4)).isoformat()
+        return [str(r.get("label") or k) for k, r in sorted((st.get("hblock") or {}).items())
+                if isinstance(r, dict) and int(r.get("n") or 0) >= 2 and str(r.get("last") or "") >= cut]
+    except Exception:
+        return []
+
+
 def _send(ad, action) -> dict:
     try:
         res = ad.send(action)
@@ -1561,7 +1607,11 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
                 a_ = {**a, "label": g["label"], "tries": MAX_TRIES}
                 dirty = True
                 _final_refusal(bot, st, C, a_, key, now, f"it was blocked all window: {why}", out, Q, force=True)
+                if why.startswith("hedging guard"):
+                    _hedge_block(bot, st, key, g["label"], today, why, now, out, Q)
             continue
+        if (st.get("hblock") or {}).pop(key, None) is not None:
+            dirty = True                                 # D2: the guard lets it go again: the stuck mark is gone
         side, ref = why["side"], why["ref"]
         d = 1 if side == "buy" else -1
         stop = round((ref - d * STOP_PTS) / TICK) * TICK

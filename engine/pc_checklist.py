@@ -88,6 +88,11 @@ def local(root: str = ROOT, now=None, git=None) -> dict:
         out["ka"] = [sum(1 for r in out["acc"] if r[3]), len(out["acc"])]
     except Exception:  # noqa: BLE001
         pass
+    try:                                    # D2 2026-12-03: the hedging guard blocked a keep-alive 2+ sessions in a row
+        from . import keepalive as _ka
+        out["kah"] = [str(x)[:20] for x in _ka.hedge_stuck(now=now)][:3] or None
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from . import autoresume
         out["nt_conn"] = autoresume.nt_connected({"adapter": "ninjatrader"})
@@ -173,6 +178,10 @@ def need(b: dict) -> dict | None:
     clk = b.get("clk")
     if clk and clk[0] == 0:
         return {"k": "clock", "t": "PC clock is off: right-click FIX_CLOCK.bat > Run as administrator (once)"}
+    kah = b.get("kah") or []
+    if kah:
+        return {"k": "ka_hedge", "t": "Keep-alive blocked 2+ days by the hedging guard on " + ", ".join(kah[:3]) + ": no hand trade? "
+                                     "restart NinjaTrader (it rewrites its position files), or place 1 MNQ by hand"}
     if any(r[3] == 0 for r in acc):
         return {"k": "keepalive", "t": "Keep-alive is off for " + ", ".join(r[0] for r in acc if r[3] == 0) + ": KEEPALIVE_ON.bat on the PC"}
     if nt[2] == 0:
@@ -222,7 +231,7 @@ def block(loc: dict | None, glance=None, blitz=None, tr=None, sh=None, nt_runnin
     b = {"pc": 1, "srv": _i(server), "nt": [_i(nt_running), _i(loc.get("nt_conn")), _i(loc.get("nt_auto"))],
          "acc": [list(r) for r in (loc.get("acc") or [])][:8], "ka": loc.get("ka"), "up": {k: v for k, v in up.items() if v},
          "tr": [t.get("d", 0), t.get("of", 60), _i(t.get("on"))] if t else None,
-         "clk": loc.get("clk"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
+         "clk": loc.get("clk"), "kah": loc.get("kah"), "pl": pillars(glance, blitz, tr, running, bp, bl, og),
          "og": og if isinstance(og, dict) else None,   # day-of-ready: POSEIDON graduation progress (engine/of_grad.tiny, <= ~160 B)
          "bzg": bzg(bl)}   # wave-blitz: BLITZ's graduation numbers ride ck (never cut) once graduated: "bzl" is cut from trimmed posts
     bz = next((p for p in b["pl"] if p[0] == "BLITZ"), None)
