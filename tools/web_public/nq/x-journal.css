@@ -22,7 +22,7 @@
 .xj-kicker { font: 800 11px/1 var(--x-font, system-ui); letter-spacing: .24em; color: var(--xj-gold); }
 .xj-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid; }
 .xj-badge.real { color: var(--xj-mint); border-color: rgba(119, 219, 137, .5); } .xj-badge.demo { color: var(--xj-gold); border-color: rgba(241, 193, 75, .6); }
-.xj-agebox { margin-left: auto; display: inline-flex; min-height: 22px; align-items: center; }
+.xj-badge { margin-left: auto; white-space: nowrap; } .xj-badge.old { color: var(--xj-red); border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .08); }
 .xj-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 2px; }
 .xj-herov { font: 800 var(--x-fs-3xl, clamp(36px, 10vw, 48px))/1 var(--x-font, system-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
 .xj-herov.pos { color: var(--xj-mint); text-shadow: 0 0 28px rgba(119, 219, 137, .35); } .xj-herov.neg { text-shadow: 0 0 28px rgba(248, 113, 113, .3); }

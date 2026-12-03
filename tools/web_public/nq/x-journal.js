@@ -403,7 +403,6 @@ function mount(el, ctx) {
   const head = h('header', 'xj-head');
   const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
-  const ageBox = h('span', 'xj-agebox'); tt.appendChild(ageBox);
   head.appendChild(tt);
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
@@ -412,7 +411,6 @@ function mount(el, ctx) {
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
   const foot0 = h('div', 'xj-hfoot');
-  const src = h('small', 'xj-src', 'Loading…'); foot0.appendChild(src);
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
@@ -726,10 +724,10 @@ function mount(el, ctx) {
   }
 
   // ------------------------------------------------ load
-  let ageEl = null;
-  function setAge(ts) {
-    if (!DS || !DS.age) return;
-    try { if (!ageEl) { ageEl = DS.age(ts, { fresh: 3600, stale: 86400, demo: S.demo }); ageBox.appendChild(ageEl.el); } else ageEl.set(ts); } catch (_) { /* optional */ }
+  /** the ONE chip: REAL / DEMO + the data's age; red when stale (the feed > 1 day, or only an upload > 3 days old) */
+  function setBadge(text, level, full) {
+    badge.textContent = text; badge.className = `xj-badge ${S.demo ? 'demo' : level === 'old' ? 'old' : 'real'}`;
+    if (full) { badge.title = full; badge.setAttribute('aria-label', full); }
   }
   function gapMonths() { if (!S.gap) return []; const out = []; for (let m = monthKey(S.gap.from); m <= monthKey(S.gap.to); m = monthKey(addDays(`${m}-28`, 7))) out.push(m); return out; }
   function setCover(rows) {
@@ -742,13 +740,12 @@ function mount(el, ctx) {
   function setAll(rows, srcLine, st) {
     S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && num(t.entry) !== null);
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
-    src.textContent = srcLine;
     setCover(S.all);
     drawChips(); render(); S.ready = true;
   }
   async function load() {
     if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'No trade record Nov 2 – Nov 6', sub: 'DEMO gap (fixture)' };
-      setAll(D, 'DEMO fixtures · not real trades'); return; }
+      setAll(D, 'DEMO fixtures · not real trades'); setBadge('DEMO', '', 'DEMO fixtures, not real trades'); return; }
     const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
     const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
@@ -773,10 +770,12 @@ function mount(el, ctx) {
     if (lite && num(lite.t)) parts.push(`feed ${ago(lite.t)}`);
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
-    const newest = Math.max(0, ...[lite && num(lite.t), tj && num(tj.cloud_t)].filter((v) => v));
-    if (newest) setAge(newest);
+    const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
+    if (lite && num(lite.t)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`);
+    else if (upTo) { const d = (Date.parse(`${upTo}T21:00:00Z`) / 1000) || nowS; setBadge(`REAL · to ${shortDay(upTo)} · ${short(nowS - d)} old`, nowS - d > 3 * 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
+    else setBadge(rows.length ? 'REAL' : 'NO DATA', 'old', line);
   }
-  load().catch(() => { src.textContent = 'Could not load the trades.'; clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
+  load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
   /** a newer PC feed: reload in place (no remount, no layout jump) */
   const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
   const api = { S, update, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };

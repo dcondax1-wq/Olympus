@@ -192,7 +192,8 @@ def browser():
             check("c. no account digits on screen", not re.search(r"\b60(16|17|18)\b", txt) and "a4" not in txt, re.findall(r"\b\d{4}\b", txt)[:20])
             check("c. REAL badge + every card says its source date", "REAL" in p.inner_text(".xj-badge")
                   and p.eval_on_selector_all(".xj-card .xj-srcd", "a => a.every(e => /upload to 20\\d\\d-\\d\\d-\\d\\d/.test(e.textContent))"))
-            check("c. the source line says the upload date", re.search(r"upload to \w{3} \d+", p.inner_text(".xj-src")) is not None, p.inner_text(".xj-src"))
+            check("c. one chip: REAL + the age; red when only an old upload (to Nov 18)", re.fullmatch(r"REAL · to Nov 18 · \d+ d old", p.inner_text(".xj-badge")) is not None
+                  and "old" in p.get_attribute(".xj-badge", "class"), p.inner_text(".xj-badge"))
             p.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             p.wait_for_timeout(1500)
             kinds = p.evaluate("Object.fromEntries([...document.querySelectorAll('.xj-thumb canvas')].map(c => [NQX.journal.last.S.byId[c.dataset.id].etDay, c.dataset.kind]))")
@@ -223,6 +224,8 @@ def browser():
             check("c. headline: N trades listed (range) + partial, net of these (not the account P&L)", cov == "Sep 2 – Nov 27 · partial: no record Nov 19 – Nov 26"
                   and re.fullmatch(r"net of \d+ trades listed", p.inner_text(".xj-herok")) and "full record" in p.inner_text(".xj-rec").lower()
                   and p.eval_on_selector(".xj-tlbtn[data-v='2026-11']", "e => /partial/i.test(e.textContent)"), cov)
+            check("c. with a fresh feed the chip turns REAL · minutes (not red)", re.fullmatch(r"REAL · \d+ min", p.inner_text(".xj-badge")) is not None
+                  and "old" not in p.get_attribute(".xj-badge", "class"), p.inner_text(".xj-badge"))
             hatched = p.evaluate("[...document.querySelectorAll('.xj-tld.gap')].length")
             check("c. timeline: the 8 gap days (Nov 19-26) hatched", hatched == 8, hatched)
             names = p.evaluate("Object.fromEntries(NQX.journal.last.S.all.map(t => [t.etDay + ' ' + t.bot + ' ' + t.k, t.acct]))")
