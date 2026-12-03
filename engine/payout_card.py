@@ -402,7 +402,9 @@ def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | N
     p = st["plan"]
     bd = nt_best_day(root, p.get("cycle_start") or None)
     bdb = _f(p.get("best_day"))
-    bd_news = bd is not None and (bdb is None or abs(bd - bdb) > SAME_USD)
+    half = 0.5 * (_f(p.get("cycle_profit"), 0.0) or 0.0)
+    # news only when NinjaTrader's best day flips MFFU's 50% verdict against the book's (the ext posts are full: no post for a few $)
+    bd_news = bd is not None and (bdb is None or (bd <= half) != (bdb <= half))
     if src_state(p) == "building" and abs(_f(p.get("gap"), 0.0) or 0.0) <= SAME_USD and not bd_news:
         return None                                # rt: the ext posts are full; "building" with no book gap tells nobody anything
     out = tiny(p, card_on=card_id(p) in (st.get("cards") or {}))
