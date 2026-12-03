@@ -10,6 +10,7 @@ lane js <= 80 KB (3D <= 120); 0 console errors.
 
   python -X utf8 -m tests.test_dash_v6_budget                 the working tree as it is
   python -X utf8 -m tests.test_dash_v6_budget --heads         origin/dash-frame's page + every origin/dash-<lane> head's own files on top
+  python -X utf8 -m tests.test_dash_v6_budget --url https://dcondax1-wq.github.io/nq/v5.html   the published page (real Pages gzip, real data)
   ... --q "?glmode=blit"  (default: x-gl picks its mode itself, as on a phone)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
 """
 from __future__ import annotations
@@ -168,11 +169,18 @@ SCROLL = r"""async () => {
 }"""
 
 
-def run(over: str, throttle: bool, net: str, q: str = "") -> dict:
+def run(over: str, throttle: bool, net: str, q: str = "", live: str = "") -> dict:
     from playwright.sync_api import sync_playwright
+    if live:
+        return run_live(live, throttle, net)
     home = json.loads(open(os.path.join(over or WEB, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json"))
                            else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
     srv, base = serve(over)
+    return _browse(base, base + "/nq/v5.html" + q, home, srv, throttle, net)
+
+
+def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> dict:
+    from playwright.sync_api import sync_playwright
     R: dict = {"sections": [], "errors": []}
     try:
         with sync_playwright() as pw:
@@ -197,12 +205,13 @@ def run(over: str, throttle: bool, net: str, q: str = "") -> dict:
                     R["errors"].append(m.text[:140] + (" @ " + u[-50:] if u else ""))
             pg.on("console", con)
             pg.on("pageerror", lambda e: R["errors"].append("page: " + str(e)[:160]))
-            pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
-                     else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
-                           if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
+            if home is not None:   # local: the fixture's home, outside hosts answered empty; live: everything real
+                pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
+                         else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
+                               if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
             pg.add_init_script(INIT)
             t0 = time.time()
-            pg.goto(base + "/nq/v5.html" + q, wait_until="load", timeout=90000)
+            pg.goto(page_url, wait_until="load", timeout=90000)
             t_load = time.time()    # first screen = what was asked for before the load event; later idle loads are reported apart
             quiet(pg, reqs)
             allr = [r for r in reqs.values() if not r["url"].startswith("data:")]
@@ -253,6 +262,13 @@ def run(over: str, throttle: bool, net: str, q: str = "") -> dict:
     finally:
         srv.shutdown()
     return R
+
+
+def run_live(url: str, throttle: bool, net: str) -> dict:
+    """the published page as is: real Pages gzip + cache headers, real data, real outside hosts (cold cache)"""
+    srv = type("S", (), {"shutdown": lambda self: None})()
+    base = re.match(r"^https?://[^/]+", url).group(0)
+    return _browse(base, url, None, srv, throttle, net)
 
 
 def quiet(pg, reqs: dict, settle: float = 2.5, cap: float = 25.0) -> None:
@@ -362,12 +378,15 @@ def main() -> int:
         heads = overlay_heads(tmp) if tmp else None
         try:
             q = a[a.index("--q") + 1] if "--q" in a else ""   # x-gl picks its own mode, as on the phone (--q "?glmode=blit" forces copies)
-            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g", q)
-            R["query"] = q
+            live = a[a.index("--url") + 1] if "--url" in a else ""
+            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g", q, live)
+            if live:
+                R["query"] = " LIVE " + live
+            R.setdefault("query", q)
         except ImportError as e:
             print(f"SKIP: playwright missing ({e})")
             return 0
-        miss = report(R, lane_files(tmp), heads)
+        miss = report(R, {} if R.get("query", "").startswith(" LIVE") else lane_files(tmp), heads)
         if "--json" in a:
             with open(a[a.index("--json") + 1], "w", encoding="utf-8") as f:
                 json.dump({"result": R, "misses": miss, "heads": heads, "at": time.strftime("%Y-%m-%d %H:%M:%S")}, f, indent=1)
