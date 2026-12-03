@@ -67,6 +67,7 @@ for (const [k, c] of Object.entries(cases)) {
 }
 out.junk = [null, 5, 'x', { lite: { pc: { glance: { bots: [null, 3, { id: 'x' }] } }, pr: 'no', op: [1], board: 7 } }, { lite: { t: 'soon', board: { lit: { window: 5 } } } }]
   .map((x) => { try { const v = T.build(x); return v && typeof v.todo.text === 'string'; } catch (e) { return String(e); } });
+out.narx = ['NOT armed: account 87654321', 'NOT armed: Sim101', 'NOT armed: the live phrase was not typed', 'NOT armed: MFFU-123456'].map(T.plainNar);
 out.ampm = [T.ampm('02:00'), T.ampm('13:30'), T.ampm('00:05'), T.ampm('x')];
 process.stdout.write(JSON.stringify(out));
 """
@@ -94,6 +95,26 @@ def node():
     pre["board"]["atlas"]["window"] = {"open": False, "text": "next entry window Wed 02:00-11:00 ET"}
     pre["pc"]["glance"]["bots"][1]["wait"] = "All 3 members are outside their hours. Next: MACD at Wed 02:00 ET."
     pre["pc"]["glance"]["bots"][1]["armed"] = False          # NOT armed but its window is closed: no action
+    # D7 red team (2026-12-03): the holes of ddb01168
+    nowin = post(now)                               # ATLAS unarmed inside its hours, board.atlas has NO window block
+    del nowin["board"]["atlas"]["window"]
+    nowin["ar"] = {"lit": [1, 1], "atlas": [1, 0], "b25k_2": [1, 1]}
+    nowin["pc"]["glance"]["bots"][1]["armed"] = False
+    rapidw = post(et("14:00"))                      # Rapid unarmed: LIT's window is over, ATLAS's (it trades both) still open
+    rapidw["board"]["lit"]["window"] = {"open": False, "text": "next entry window Thu 02:00-13:00 ET"}
+    rapidw["board"]["atlas"]["window"] = {"open": True, "text": "entry window open 02:00-15:00 ET"}
+    rapidw["pc"]["glance"]["bots"].append({"id": "rapid", "name": "Rapid EOD", "on": True, "armed": False, "mll": 1000})
+    arwin = post(now)                               # the core's "ar" wins over an older glance, both ways
+    arwin["ar"] = {"lit": [1, 0], "atlas": [1, 1], "b25k_2": [1, 1]}
+    arwin["pc"]["glance"]["bots"][1]["armed"] = False
+    extold = post(now)
+    extold["ext_t"] = now - 3 * 3600                # the glance / payout rows came 3 h ago
+    nar = post(now)
+    nar["board"]["atlas"]["window"] = {"open": True, "text": "entry window open 02:00-11:00 ET"}
+    nar["pc"]["glance"]["bots"][1].update({"armed": False, "nar": "NOT armed: ATLAS MFFUSFBLDR…6018 not in the allowlist (Sim101 / 12345678)"})
+    sat = post(et("12:00", "2026-12-05"))           # Saturday: the market is shut, an unarmed bot with no window block is no action
+    del sat["board"]["atlas"]["window"]
+    sat["pc"]["glance"]["bots"][1]["armed"] = False
     real = json.load(open(REAL, encoding="utf-8"))
     cases = {"live": {"lite": base, "ix": ix, "hubs": hb, "now": now},
              "unarmed": {"lite": unarmed, "ix": ix, "hubs": hb, "now": now},
@@ -105,7 +126,13 @@ def node():
              "op": {"lite": opp, "ix": ix, "hubs": hb, "now": now},
              "pre": {"lite": pre, "ix": ix, "hubs": hb, "now": et("00:30")},
              "real": {"lite": real, "ix": None, "hubs": None, "now": real["t"] + 300},
-             "nopost": {"lite": None, "ix": ix, "hubs": hb, "now": now}}
+             "nopost": {"lite": None, "ix": ix, "hubs": hb, "now": now},
+             "nowin": {"lite": nowin, "ix": None, "hubs": None, "now": now},
+             "rapidw": {"lite": rapidw, "ix": None, "hubs": None, "now": et("14:00")},
+             "arwin": {"lite": arwin, "ix": None, "hubs": None, "now": now},
+             "extold": {"lite": extold, "ix": None, "hubs": None, "now": now},
+             "nar": {"lite": nar, "ix": None, "hubs": None, "now": now},
+             "sat": {"lite": sat, "ix": None, "hubs": None, "now": et("12:00", "2026-12-05")}}
     p = subprocess.run(["node", "-e", NODE, os.path.join(NQ, "todaycore.js"), os.path.join(NQ, "marketcore.js")],
                        input=json.dumps(cases), capture_output=True, text=True, encoding="utf-8", timeout=60)
     if p.returncode:
@@ -166,6 +193,27 @@ def node():
     check("b. the real post: no account id fragment reaches the card (the glance 'mode' is never shown)", "6018" not in json.dumps(v), "")
     v = o["nopost"]
     check("b. no post at all: 'No report from the PC yet' (red), no accounts", v["todo"]["lvl"] == "red" and v["todo"]["text"].startswith("No report from the PC yet") and not v["accounts"], v["todo"])
+    v = o["nowin"]
+    check("b. D7-1: ATLAS NOT armed (core ar) with no window block, the market open (Wed 10:45): a red what-to-do, never 'Nothing to do'",
+          v["accounts"][1]["state"] == "unarmed" and v["todo"]["lvl"] == "red" and v["todo"]["text"].startswith("ATLAS is NOT armed") and "Nothing to do" not in v["todo"]["text"], v["todo"])
+    v = o["rapidw"]
+    check("b. D7-1: Rapid (trades LIT + ATLAS) NOT armed while only ATLAS's window is open: red, names Rapid EOD",
+          any(a["name"] == "Rapid EOD" and a["state"] == "unarmed" for a in v["accounts"]) and v["todo"]["lvl"] == "red" and v["todo"]["text"].startswith("Rapid EOD is NOT armed"), v["todo"])
+    v = o["sat"]
+    check("b. D7-1: Saturday (market shut), unarmed with no window block: no action", v["todo"]["lvl"] == "ok", v["todo"])
+    v = o["arwin"]
+    check("b. D7-2: on / armed from the core 'ar' first (every post), the glance only as a fallback: Zlarior NOT ARMED, ATLAS LIVE",
+          v["accounts"][0]["state"] == "unarmed" and v["accounts"][1]["state"] == "live" and v["accounts"][2]["state"] == "live", [a["state"] for a in v["accounts"]])
+    v = o["extold"]
+    check("b. D7-2: the ext's own age: the rooms / goals say 'as of 3 h ago' when the account details are old (> 45 min)",
+          v["report"]["extStale"] and all("as of 3 h ago" in a["roomText"] for a in v["accounts"]) and not o["live"]["report"]["extStale"],
+          [a["roomText"] for a in v["accounts"]])
+    v = o["nar"]
+    txt = json.dumps(v["todo"]) + json.dumps([a["nar"] for a in v["accounts"]])
+    check("b. D7-3: the gate's reason never shows an id fragment (MFFU…, Sim…, digit runs, …6018)",
+          v["todo"]["lvl"] == "red" and not re.search(r"MFFU|Sim\d|\d{3,}|…", txt) and "allowlist" in txt, txt)
+    check("b. D7-3: a reason that is only an id becomes 'the live gate is closed'; a plain one stays as it is",
+          o["narx"] == ["the live gate is closed", "the live gate is closed", "the live phrase was not typed", "the live gate is closed"], o["narx"])
     check("b. junk never throws", o["junk"] == [True] * 5, o["junk"])
     check("b. clock words: 2:00 AM / 1:30 PM / 12:05 AM", o["ampm"] == ["2:00 AM", "1:30 PM", "12:05 AM", ""], o["ampm"])
 

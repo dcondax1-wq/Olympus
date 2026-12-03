@@ -72,7 +72,7 @@
     } else box.appendChild(el('p', 'tdc-m', S.lite ? 'The PC report has no account lines yet.' : 'Waiting for the PC report...'));
 
     // (2) the next entry windows
-    if (v.windows.length) { var w = mline('Entries', v.windowText, 'tdc-win' + (v.windows.some(function (x) { return x.open; }) ? ' open' : '')); w.id = 'tdcWin'; box.appendChild(w); }
+    if (v.windowText) { var w = mline('Entries', v.windowText, 'tdc-win' + (v.windows.some(function (x) { return x.open; }) ? ' open' : '')); w.id = 'tdcWin'; box.appendChild(w); }
 
     // (3) the market
     var mk = v.market, mb = el('div', 'tdc-mk'); mb.id = 'tdcMk';

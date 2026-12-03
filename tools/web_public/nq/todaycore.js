@@ -10,7 +10,7 @@
    Node: require('./todaycore.js'); browser: window.TodayCore. */
 (function (root) {
   'use strict';
-  var STOP_F = 0.4, AMBER_F = 0.5, STALE_S = 15 * 60, OP_RED_S = 12 * 3600, HIDE = /^(blitz|acct_c)$/i;
+  var STOP_F = 0.4, AMBER_F = 0.5, STALE_S = 15 * 60, EXT_OLD_S = 45 * 60, OP_RED_S = 12 * 3600, HIDE = /^(blitz|acct_c)$/i;
 
   function isObj(v) { return v != null && typeof v === 'object' && !Array.isArray(v); }
   function num(v) { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) return +v; return null; }
@@ -49,6 +49,24 @@
     return (day ? day + ' ' : '') + t;
   }
 
+  /** the gate's reason in plain words: never an id fragment (MFFU..., Sim..., digit runs, a masked id) */
+  function plainNar(v) {
+    var s = str(v, 160).replace(/^NOT armed:\s*/i, '');
+    s = s.replace(/\b(?:MFFU|APEX|TPT|TOPSTEP|LUCID)[\w.\-…]*/gi, 'the account').replace(/\bSim[\w.\-…]*/g, 'the account')
+      .replace(/[^\s()]*\d{3,}[^\s()]*/g, '').replace(/[^\s()]*…[^\s()]*/g, '')
+      .replace(/\(\s*[\/,·]?\s*(?:the account\s*[\/,·]?\s*)*\)/g, '').replace(/\b(the account)(\s+\1)+/g, '$1').replace(/\s+([,.;:)])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+    return s.length >= 4 && !/^(?:the )?account\b\W*$/i.test(s) ? str(s, 90) : 'the live gate is closed';
+  }
+  /** CME globex open: Sun 18:00 ET -> Fri 17:00 ET, minus the daily 17:00-18:00 break */
+  function sessionOpen(now) {
+    var p = et(now), m = p.min;
+    if (p.dow === 6) return false;
+    if (p.dow === 0) return m >= 1080;
+    if (p.dow === 5 && m >= 1020) return false;
+    return !(m >= 1020 && m < 1080);
+  }
+  var NAMES = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid EOD', b25k_2: 'Zlarior 25K #2' };
+
   // ------------------------------------------------------------------------------------------------ accounts
   function roomLevel(room, mll) {
     if (room == null || mll == null || mll <= 0) return { level: 'none', frac: null };
@@ -79,7 +97,10 @@
   }
   function accounts(lite, now) {
     var g = isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null;
-    var bots = arr(g && g.bots).filter(function (b) { return isObj(b) && b.id && !HIDE.test(String(b.id)) && !/blitz/i.test(String(b.name || '')); });
+    var AR = isObj(lite.ar) ? lite.ar : null;   // the core post's {id: [on, armed]}: every post (~60 s), the glance rides the slower ext
+    var bots = arr(g && g.bots).filter(function (b) { return isObj(b) && b.id; });
+    if (!bots.length && AR) bots = Object.keys(AR).map(function (id) { return { id: id, name: NAMES[id] || id }; });
+    bots = bots.filter(function (b) { return !HIDE.test(String(b.id)) && !/blitz/i.test(String(b.name || '')); });
     var rows = arr(isObj(lite.pr) ? lite.pr.a : null).filter(isObj);
     var prm = prFor(rows, bots);
     return bots.map(function (b) {
@@ -99,10 +120,11 @@
         if (tt != null) { goalN = tt; goal = tt <= 0 ? (funded ? 'payout ready' : 'target reached') : usd(tt) + (funded ? ' to the first payout' : ' to pass'); }
       }
       var rl = roomLevel(room, mll);
-      var on = b.on === true, armed = b.armed === true;
+      var ar = AR && Array.isArray(AR[b.id]) ? AR[b.id] : null;
+      var on = ar ? !!ar[0] : b.on === true, armed = ar ? !!ar[1] : b.armed === true;
       var state = !on ? 'off' : armed ? 'live' : 'unarmed';
       return { id: String(b.id), name: str(b.name, 30) || 'Account', funded: funded, on: on, armed: armed, state: state,
-        stateText: state === 'live' ? 'LIVE' : state === 'unarmed' ? 'NOT ARMED' : 'OFF', nar: str(b.nar, 90),
+        stateText: state === 'live' ? 'LIVE' : state === 'unarmed' ? 'NOT ARMED' : 'OFF', nar: b.nar ? plainNar(b.nar) : '',
         goal: goal || 'no target in the report', goalN: goalN, payNow: payNow,
         room: room, mll: mll, roomText: room == null ? 'room unknown' : usd(room) + ' room' + (mll != null ? ' of ' + usd(mll) : ''),
         level: rl.level, frac: rl.frac, stop: rl.stop || null, nt: nt };
@@ -120,14 +142,15 @@
     var gb = {}; arr(g && g.bots).forEach(function (x) { if (isObj(x) && x.id) gb[x.id] = x; });
     function one(id, label) {
       var c = isObj(b[id]) ? b[id] : null, w = c && isObj(c.window) ? c.window : null, gl = gb[id] || {};
-      var o = { id: id, label: label, open: false, text: '', inS: null };
+      var o = { id: id, label: label, open: false, state: 'closed', text: '', inS: null };
       var ot = w ? num(w.open_t) : null, ct = w ? num(w.close_t) : null;
       if (w && (w.open === true || (ot != null && ct != null && ot <= now && now < ct))) {
-        var p0 = parseWin(w.text); o.open = true; o.text = label + ' open now' + (p0 ? ' till ' + ampm(p0.to) : ct != null ? '' : ''); return o;
+        var p0 = parseWin(w.text); o.open = true; o.state = 'open'; o.text = label + ' open now' + (p0 ? ' till ' + ampm(p0.to) : ct != null ? '' : ''); return o;
       }
       if (id === 'atlas') {   // the glance names the next member: "Next: MACD at Fri 02:00 ET."
         var m = /Next:\s*([A-Za-z/&+ ]{1,12}?)\s+at\s+(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+)?(\d{1,2}:\d\d)/.exec(str(gl.wait, 200));
         if (m) { o.text = label + ' ' + m[1].trim() + ' ' + whenText(m[2] || null, m[3], now); o.inS = untilEt(m[2] || null, m[3], now); return o; }
+        if (/outside (?:their|its) hours/i.test(str(gl.wait, 200))) { o.text = label + ' outside its hours'; return o; }
       }
       if (w && ot != null && ot > now) {
         var p1 = et(ot), hm = ('0' + Math.floor(p1.min / 60)).slice(-2) + ':' + ('0' + p1.min % 60).slice(-2);
@@ -135,18 +158,25 @@
       }
       var p = w ? parseWin(w.text) : null;
       if (p) { o.text = label + ' from ' + whenText(p.day, p.from, now); o.inS = untilEt(p.day, p.from, now); return o; }
-      return null;
+      return { id: id, label: label, open: false, state: 'unknown', text: '', inS: null };   // D7: no window in the feed is unknown, never closed
     }
     var hasLit = accts.some(function (a) { return a.id === 'lit' || /^(b25k|rapid)/.test(a.id); }) || isObj(b.lit);
     var hasAtlas = accts.some(function (a) { return a.id === 'atlas'; }) || isObj(b.atlas);
-    if (hasLit) { var l = one('lit', 'LIT'); if (l) out.push(l); }
-    if (hasAtlas) { var a = one('atlas', 'ATLAS'); if (a) out.push(a); }
+    if (hasLit) out.push(one('lit', 'LIT'));
+    if (hasAtlas) out.push(one('atlas', 'ATLAS'));
     return out;
   }
   /** which accounts trade in which window: LIT's window covers Zlarior + its copies (b25k_*, rapid*), ATLAS's its own */
-  function winOf(acctId, wins) {
-    var key = acctId === 'atlas' ? 'atlas' : 'lit';
-    return wins.filter(function (w) { return w.id === key; })[0] || null;
+  /** may this account be trading now? 'window' (a window it trades is open), 'session' (no window in the feed for one of its strategies and
+      the market is open: treated as in window, D7), or '' (every window it trades is known to be closed, or the market is shut).
+      Zlarior + its copies (b25k_*) trade LIT; ATLAS its own; Rapid both (LIT, and ATLAS's setups when LIT is flat). */
+  function inWindow(acctId, wins, now) {
+    var keys = acctId === 'atlas' ? ['atlas'] : /^rapid/.test(acctId) ? ['lit', 'atlas'] : ['lit'], unk = false, any = false;
+    keys.forEach(function (k) {
+      var w = wins.filter(function (x) { return x.id === k; })[0];
+      if (w && w.state === 'open') any = true; else if (!w || w.state === 'unknown') unk = true;
+    });
+    return any ? 'window' : unk && sessionOpen(now) ? 'session' : '';
   }
 
   // ------------------------------------------------------------------------------------------------ the market (Market Brain hubs)
@@ -197,8 +227,8 @@
       if (t != null && now - t <= OP_RED_S && now - t >= -600) acts.push({ lvl: 'red', text: 'Order problem on ' + str(lane, 16) + ': ' + str(r[1], 90) + ' Check NinjaTrader.', href: 'pchealth.html', t: t });
     });
     accts.forEach(function (a) {
-      var w = winOf(a.id, wins);
-      if (a.state !== 'live' && w && w.open) acts.push({ lvl: 'red', text: a.name + ' is ' + (a.state === 'off' ? 'OFF' : 'NOT armed') + ' and its window is open' + (a.nar ? ' (' + a.nar.replace(/^NOT armed:\s*/i, '') + ')' : '') + ': arm it on the PC.', href: 'ready.html' });
+      var w = a.state === 'live' ? '' : inWindow(a.id, wins, now);
+      if (w) acts.push({ lvl: 'red', text: a.name + ' is ' + (a.state === 'off' ? 'OFF' : 'NOT armed') + (w === 'window' ? ' and its window is open' : ' while the market is open') + (a.nar ? ' (' + a.nar + ')' : '') + ': arm it on the PC.', href: 'ready.html' });
     });
     var rc = isObj(lite.rc) ? lite.rc : null;
     if (rc && rc.err) acts.push({ lvl: 'amber', text: 'The PC cannot read phone commands: ' + str(rc.err, 80) + '.', href: 'pchealth.html' });
@@ -220,12 +250,16 @@
     var limit = Math.max(STALE_S, (every || 0) + 120);
     var ageText = ageS == null ? 'no report' : ageS < 60 ? 'just now' : ageS < 3600 ? Math.floor(ageS / 60) + ' min' : ageS < 86400 ? Math.floor(ageS / 3600) + ' h ' + Math.floor((ageS % 3600) / 60) + ' min' : Math.floor(ageS / 86400) + ' days';
     var rep = { t: t, ageS: ageS, ageText: ageText, stale: ageS != null && ageS > limit };
+    var xt = num(lite.ext_t), xs = xt == null ? null : Math.max(0, now - xt);       // D7: the glance / payout rows ride the slower ext post
+    rep.extAgeS = xs; rep.extStale = xs != null && xs > EXT_OLD_S;
+    rep.extText = xs == null ? '' : xs < 3600 ? Math.floor(xs / 60) + ' min ago' : Math.floor(xs / 3600) + ' h ago';
     var accts = accounts(lite, now), wins = windows(lite, accts, now);
+    if (rep.extStale) accts.forEach(function (a) { a.roomText += ' · as of ' + rep.extText; a.old = true; });
     var mk = market(I.M || null, I.ix || null, I.hubs || null, lite, now);
-    return { now: now, report: rep, accounts: accts, windows: wins, windowText: wins.map(function (w) { return w.text; }).join(' · '), market: mk, todo: todo(lite, accts, wins, rep, now) };
+    return { now: now, report: rep, accounts: accts, windows: wins, windowText: wins.filter(function (w) { return w.text; }).map(function (w) { return w.text; }).join(' · '), market: mk, todo: todo(lite, accts, wins, rep, now) };
   }
 
-  var api = { build: build, accounts: accounts, windows: windows, market: market, todo: todo, roomLevel: roomLevel, ampm: ampm, untilEt: untilEt, STOP_F: STOP_F, AMBER_F: AMBER_F };
+  var api = { plainNar: plainNar, sessionOpen: sessionOpen, inWindow: inWindow, build: build, accounts: accounts, windows: windows, market: market, todo: todo, roomLevel: roomLevel, ampm: ampm, untilEt: untilEt, STOP_F: STOP_F, AMBER_F: AMBER_F };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TodayCore = api;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
