@@ -80,6 +80,9 @@ const out = {};
     out.a_more = await p.textContent('.xp-port[data-port="trades"] .xp-more');
     out.a_more_hidden = await p.evaluate(() => document.querySelector('.xp-port[data-port="trades"] .xp-more').hidden);
     out.a_pulses = await p.evaluate(() => document.querySelectorAll('animateMotion').length);
+    out.a_gl = await p.evaluate(() => ({ gl: !!(window.NQX.gl && window.NQX.gl.view), views: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().views : null,
+      box: document.querySelectorAll('.xp-gl').length, q: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().quality : null,
+      svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
     if (shots) { await p.click('.xp-port[data-port="trades"] .xp-port-btn'); await p.screenshot({ path: shots + '/01-ports-390-nopc.png', fullPage: true }); }
   }
   // b: the stream ports + privacy, through the core and a mounted raw set
@@ -188,6 +191,12 @@ def main():
     check("a no console error", not o["a_errs"], o["a_errs"])
     check("a no sideways scroll at 390", o["a_scroll"] <= 0, o["a_scroll"])
     check("a live pulses only on live/late cables", o["a_pulses"] == sum(1 for x in a.values() if x["state"] in ("live", "late", "warn")), o["a_pulses"])
+    g = o["a_gl"]
+    if g["gl"]:
+        check("a 3D through NQX.gl.view only: one view, one box", g["views"] == 1 and g["box"] == 1, g)
+        check("a 3D off (headless = software GL) -> the SVG poster shows", g["q"] != "off" or g["svgShown"], g)
+    else:
+        print("SKIP a x-gl checks (x-gl not on this checkout)")
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)

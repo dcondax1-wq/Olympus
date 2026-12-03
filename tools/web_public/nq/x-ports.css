@@ -32,7 +32,7 @@
 .xp-asof { font-size: 11px; color: var(--x-muted, #9a95a8); }
 
 /* the patch-bay */
-.xp-bay { padding: 4px 0 0; min-height: 260px; overflow: hidden; perspective: 900px; }
+.xp-bay { position: relative; padding: 4px 0 0; min-height: 260px; overflow: hidden; perspective: 900px; }
 .xp-bay-svg { display: block; width: 100%; height: auto; transform: rotateX(18deg); transform-origin: 50% 60%; max-width: 420px; margin: 0 auto; }
 .xp-bay.is-3d .xp-bay-svg { opacity: 0; }
 .xp-bay.is-loading { background: linear-gradient(100deg, rgba(29, 24, 40, .7) 30%, rgba(77, 46, 118, .25) 50%, rgba(29, 24, 40, .7) 70%); background-size: 300% 100%; animation: xpShimmer 1.4s ease-in-out infinite; }
@@ -113,3 +113,5 @@
 .xp-root:not(.xp-nokit) .xp-more { padding-left: 54px; }
 .xp-bay-card .x-card__body { padding: 0; }
 .xp-port-top .x-pill { flex: none; }
+.xp-gl { position: absolute; inset: 0; pointer-events: none; }
+.xp-bay.is-3d .xp-bay-svg .xp-jack { pointer-events: auto; }

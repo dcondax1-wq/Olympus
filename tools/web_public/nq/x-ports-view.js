@@ -90,47 +90,62 @@
     return s;
   }
 
-  // the 3D scene (NQX.gl): ports on an arc, cables to a glowing core, light pulses along live cables, stale ports red + dark cables.
-  // The setup signature follows x-gl's view(el, setup) contract; anything unexpected = keep the SVG poster (never blank).
-  function gl3d(host, list) {
+  // the 3D scene through the ONE shared engine (x-gl, API frozen 12-03): ports as glow nodes on a tilted ring, ribbons into a gold core,
+  // gold light pulses run along LIVE / LATE cables, STALE / DOWN nodes glow red with dark cables. The SVG bay is the poster (3D off,
+  // reduced motion, no WebGL, before three.js loads). still = no per-frame work in low power; a changed port gets one burst.
+  function gl3d(host, cardEl, list, changed) {
     var G = NQX.gl;
-    if (!G || typeof G.view !== 'function' || reduced()) return null;
+    if (!G || typeof G.view !== 'function') return null;
+    var box = el('div', 'xp-gl', null, { 'aria-hidden': 'true' });
+    host.appendChild(box);
+    var calm = low();
     try {
-      return G.view(host, function (env) {
-        var T = env && (env.THREE || env.three), scene = env && env.scene, cam = env && env.camera;
-        if (!T || !scene) throw new Error('x-gl env');
-        var COL = { live: 0x77db89, late: 0xf1c14b, warn: 0xf1c14b, stale: 0xf87171, down: 0xef4444, unknown: 0x6b6580 };
-        var root = new T.Group(); scene.add(root);
-        var core = new T.Mesh(new T.IcosahedronGeometry(0.42, 2), new T.MeshBasicMaterial({ color: 0xf1c14b, wireframe: true, transparent: true, opacity: 0.85 }));
-        var halo = new T.Mesh(new T.SphereGeometry(0.62, 24, 16), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.18 }));
-        root.add(core); root.add(halo);
-        var pulses = [], n = list.length;
+      var v = G.view(box, function (c) {
+        var T = c.THREE, h = c.h, root = new T.Group(), n = list.length, R = 1.55, pulses = [], nodes = {};
+        var COL = { live: 'mint', late: 'gold', warn: 'gold', stale: '#ff4d6a', down: '#ff4d6a', unknown: '#6b6580' };
+        root.rotation.x = -0.55; root.position.y = -0.02; root.scale.setScalar(0.94); c.scene.add(root);
+        var core = h.glowSprite('gold', 0.9), coreHalo = h.glowSprite('violet', 2.4);
+        var shell = new T.Mesh(new T.IcosahedronGeometry(0.26, 1), h.glowMat('gold', { power: 2.6, intensity: 0.7 }));
+        root.add(coreHalo); root.add(core); root.add(shell);
+        var rail = h.ribbon(Array.apply(null, Array(73)).map(function (_, i) { var a = i / 72 * Math.PI * 2; return [Math.cos(a) * R, Math.sin(a) * R, 0]; }), { width: 0.09, color: 'violetMid', opacity: 0.9 });
+        root.add(rail);
         list.forEach(function (p, i) {
-          var a = Math.PI * (i + 0.5) / n, x = -Math.cos(a) * 2.1, y = Math.sin(a) * 1.05 + 0.15, z = -0.35 + Math.sin(a) * 0.35;
-          var col = COL[p.state] || COL.unknown, dark = p.state === 'stale' || p.state === 'down';
-          var jack = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.08, 18), new T.MeshBasicMaterial({ color: col }));
-          jack.rotation.x = Math.PI / 2; jack.position.set(x, y, z); root.add(jack);
-          var curve = new T.QuadraticBezierCurve3(new T.Vector3(x, y, z), new T.Vector3(x * 0.45, y * 0.2 - 0.45, z + 0.4), new T.Vector3(0, 0, 0));
-          var tube = new T.Mesh(new T.TubeGeometry(curve, 28, 0.018, 6, false), new T.MeshBasicMaterial({ color: dark ? 0x2a1d3d : 0x4d2e76, transparent: true, opacity: dark ? 0.55 : 0.9 }));
-          root.add(tube);
-          if (!dark && p.state !== 'unknown') {
-            var dot = new T.Mesh(new T.SphereGeometry(0.045, 10, 8), new T.MeshBasicMaterial({ color: col }));
-            root.add(dot); pulses.push({ dot: dot, curve: curve, off: i * 0.137, sp: p.state === 'live' ? 0.42 : 0.2 });
+          var a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R, bad = p.state === 'stale' || p.state === 'down';
+          var tw = a - 0.55, mid = new T.Vector3(Math.cos(tw) * R * 0.55, Math.sin(tw) * R * 0.55, 0.18);
+          var curve = new T.QuadraticBezierCurve3(new T.Vector3(x, y, 0), mid, new T.Vector3(0, 0, 0));
+          var cable = h.ribbon(curve.getPoints(28), { width: bad ? 0.03 : 0.06, color: bad ? 'violetDeep' : 'violet', opacity: bad ? 0.5 : 1 });
+          root.add(cable);
+          var node = h.glowSprite(COL[p.state] || COL.unknown, bad ? 0.75 : 0.62), pip = h.glowSprite(COL[p.state] || COL.unknown, 0.22);
+          pip.position.set(x, y, 0.03); root.add(pip);
+          node.position.set(x, y, 0.02); root.add(node); nodes[p.id] = node;
+          var lab = h.textSprite(p.short, { height: 0.15, color: bad ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: !bad });
+          lab.position.set(x * 1.24, y * 1.24, 0.02); root.add(lab);
+          if (!calm && (p.state === 'live' || p.state === 'late' || p.state === 'warn')) {
+            var dot = h.glowSprite('gold', p.state === 'live' ? 0.3 : 0.2);
+            root.add(dot); pulses.push({ dot: dot, curve: curve, off: (i * 0.137) % 1, sp: p.state === 'live' ? 0.42 : 0.18 });
           }
         });
-        if (cam && cam.position) { cam.position.set(0, 0.35, 4.6); if (cam.lookAt) cam.lookAt(0, 0.25, 0); }
+        var hold = 0;
+        (changed || []).forEach(function (id) { var nd = nodes[id]; if (nd) hold = Math.max(hold, h.burst(root, { at: [nd.position.x, nd.position.y, 0.05], color: 'gold', count: 36, size: 0.1 }) || 0); });
+        if (hold) c.invalidate(hold);
         return {
-          frame: function (t) {
-            if (low()) return false;   // still frame (motion budget): nothing changes until the data does
+          still: calm,
+          update: function (dt, t) {
             var s = (t || 0) / 1000;
-            core.rotation.y = s * 0.4; core.rotation.x = s * 0.15; halo.scale.setScalar(1 + Math.sin(s * 1.6) * 0.06);
-            root.rotation.y = Math.sin(s * 0.25) * 0.12;
-            pulses.forEach(function (q) { q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); });
+            shell.rotation.y = s * 0.5; shell.rotation.x = s * 0.2;
+            coreHalo.scale.setScalar(2.4 + Math.sin(s * 1.4) * 0.14);
+            for (var i = 0; i < pulses.length; i++) { var q = pulses[i]; q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); }
           },
-          dispose: function () { scene.remove(root); root.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+          resize: function () {},
+          dispose: function () {}
         };
+      }, {
+        host: cardEl, still: calm,
+        poster: function () { host.classList.remove('is-3d'); return function () { host.classList.add('is-3d'); }; }
       });
-    } catch (e) { return null; }
+      if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off' && box.isConnected) host.classList.add('is-3d'); });
+      return { dispose: function () { try { v.remove(); } catch (e) { /* gone */ } if (box.parentNode) box.parentNode.removeChild(box); } };
+    } catch (e) { if (box.parentNode) box.parentNode.removeChild(box); return null; }
   }
 
   // ------------------------------------------------------------------ the section
@@ -180,10 +195,12 @@
     // the patch-bay
     var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
     bayEl.appendChild(bay(list));
-    root.appendChild(d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })());
+    var bayCard = d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
+    root.appendChild(bayCard);
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
-    state.view = gl3d(bayEl, list);
-    if (state.view) bayEl.classList.add('is-3d');
+    var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
+    state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
+    state.view = gl3d(bayEl, bayCard, list, changed);
     bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
       var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
       var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
