@@ -243,7 +243,6 @@ export function demoTrades() {
 
 /* =========================================================================================== bars + the bot's step log */
 const DAYS = new Map();   // day -> Promise<{bars, events} | null>
-const DAYV = new Map();   // day -> the bars once loaded (the tunnel card reads the VIX band back from the 18:00 open)
 function getJSON(url) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 9000) : 0;
   return fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm));
@@ -287,33 +286,27 @@ function sweepOf(steps) {
 /** the VIX band label (the brain's bands) */
 const vixBand = (v) => (v < 15 ? 'VIX <15' : v < 20 ? 'VIX 15-20' : v < 25 ? 'VIX 20-25' : 'VIX 25+');
 /**
- * "what the bot saw" at the fill, from the trade's own logged fields only (— when a field is missing; ≈ when derived):
- * model state (the bot's last logged step before the fill, or the PC's live words for an open trade), the sweep (the swept level;
- * LIT's stop sits 1 tick beyond the sweep extreme, so the extreme = stop -/+ 1 tick), the VIX band (LIT aims at the 18:00 open +/- one
- * VIX move: with the day's 18:00 bar the VIX is read back from the target), R (stop size, $ at risk, room to the target, the result).
- * bars = the CME day's 5-min bars (or null). Returns [{k, v, tone?, est?}].
+ * "what the bot saw" at the fill, from logged fields only (— when missing, never made up): model state (the bot's last logged step
+ * before the fill, or the PC's live words for an open trade), the sweep (LIT's stop sits 1 tick beyond the swept extreme, so the extreme
+ * = stop -/+ 1 tick), the VIX band (the last published VIX close before the trade's day, <= 4 days back: ports.json's 30 days +
+ * brief.json; none older = —), R (stop size, $ at risk, room to the target, the result). vix = [[date, close], ..] sorted, or null.
  */
-export function botSaw(t, bars, live) {
+export function botSaw(t, vix, live) {
   const rows = [], lit = t.bot !== 'ATLAS';
   const st = (t.steps || []).filter((x) => x.t <= t.t + 60), last = st[st.length - 1];
   const ms = last ? String(last.text).replace(/^swept/i, 'Swept') : t.open && live ? String(live) : '';
   rows.push({ k: 'MODEL STATE', v: ms ? (ms.length > 90 ? ms.slice(0, 89) + '…' : ms) : '—' });
   const sw = t.sweep || sweepOf(t.steps), lvl = lit && num(t.stop) !== null && num(t.entry) !== null ? t.stop + t.dir * 0.25 : null;
-  rows.push({ k: 'SWEEP', v: sw || lvl !== null ? `${sw ? sw.split(',')[0].trim() : 'Low/high'}${lvl !== null ? ` @ ${px(lvl)}` : ''}` : '—', est: lvl !== null && !sw });
-  let vb = '—', est = false;
-  if (num(t.target) !== null && num(t.entry) !== null && t.pts) {
-    const tr = Math.abs(t.target - t.entry) / t.pts;
-    vb = `target ${px(t.target)} · ${tr.toFixed(1)}R room${lit && tr >= 7.95 ? ' (banked at 8R)' : ''}`;
-    const b0 = bars && bars.length ? bars[0] : null;
-    if (lit && b0 && tr < 7.95 && (C.et(b0[0]) || {}).hm === '18:00' && num(b0[1])) {
-      const v = Math.abs(t.target - b0[1]) / b0[1] * Math.sqrt(252) * 100;
-      if (v > 5 && v < 90) { vb = `${vixBand(v)} (≈${v.toFixed(1)}) · ${vb}`; est = true; }
-    }
-  }
-  rows.push({ k: lit ? 'VIX BAND' : 'TARGET', v: vb, est });
+  rows.push({ k: 'SWEEP', v: sw || lvl !== null ? `${sw ? sw.split(',')[0].trim() : t.dir === 1 ? 'Swept low' : 'Swept high'}${lvl !== null ? ` @ ${px(lvl)}` : ''}` : '—' });
+  let vb = '—';
+  const prev = Array.isArray(vix) ? vix.filter((r) => r[0] < t.etDay).pop() : null;   // the last close BEFORE the trade's day (the bot sizes on yesterday's)
+  const vd = prev ? Math.round((Date.parse(`${t.etDay}T12:00:00Z`) - Date.parse(`${prev[0]}T12:00:00Z`)) / 864e5) : null;
+  if (vd !== null && vd >= 1 && vd <= 4) vb = `${vixBand(prev[1])} · ${prev[1].toFixed(2)} (close ${shortDay(prev[0])})`;
+  rows.push({ k: 'VIX BAND', v: vb });
   const rk = [];
   if (t.pts) rk.push(`stop ${t.pts.toFixed(2)} pts`);
   if (num(t.risk) !== null) rk.push(`${money(t.risk).replace('+', '')} risk`);
+  if (num(t.target) !== null && num(t.entry) !== null && t.pts) { const tr = Math.abs(t.target - t.entry) / t.pts; rk.push(`target ${tr.toFixed(1)}R${lit && tr >= 7.95 ? ' (banked at 8R)' : ''}`); }
   if (!t.open && num(t.r) !== null) rk.push(`result ${rtxt(t.r)}`);
   rows.push({ k: 'R', v: rk.length ? rk.join(' · ') : '—', tone: t.open ? '' : tone(t.usd) });
   return rows;
@@ -475,6 +468,13 @@ function mount(el, ctx) {
   if (!c.base) S.base = new URL('./', import.meta.url).href;
   clear(el); el.classList.add('xj', 'x-root');
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
+  // the VIX close the bots sized their day on (brief.json, dated): fetched once, lazily (the replay / tunnel card); never on DEMO
+  let vixP = null;
+  const loadVix = () => vixP || (vixP = S.demo ? Promise.resolve(S.vix = null) : Promise.all([getJSON(new URL('ports.json', S.base).href), getJSON(new URL('brief.json', S.base).href)]).then(([po, br]) => {
+    const m = new Map();   // date -> the VIX close (ports.json: 30 days, [date, vix9d, vix, vix3m]; brief.json: the newest close)
+    for (const r of (po && po.vol && Array.isArray(po.vol.vix_hist) ? po.vol.vix_hist : [])) if (Array.isArray(r) && num(r[2]) !== null) m.set(String(r[0]), +r[2]);
+    const b = br && br.market && br.market.vix; if (b && b.date && num(b.value) !== null) m.set(String(b.date), +b.value);
+    S.vix = [...m].filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort((x, y) => (x[0] < y[0] ? -1 : 1)); }));
   const liveMS = () => { const f = c.feed || {}, L = f.lite || {}, X = window.X; return (typeof L.model_state === 'string' && L.model_state) || (typeof f.model_state === 'string' && f.model_state) || (X && X.live && typeof X.live.model_state === 'string' ? X.live.model_state : ''); };
   // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
@@ -710,7 +710,7 @@ function mount(el, ctx) {
     fact('Result', t.open ? 'open' : money(t.usd), tone(t.usd)); fact('R', t.open ? '—' : rtxt(t.r), tone(t.usd)); fact('Rule', t.open ? '—' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); fact('Time', t.open ? '—' : dur(t.xt - t.t));
     ov.appendChild(facts);
     // what the bot saw at the fill: a holo card that tilts under the finger (spring), rows light up one by one
-    R.saw = h('section', 'xj-saw x-holo'); R.saw.setAttribute('aria-label', 'What the bot saw'); ov.appendChild(R.saw); drawSaw(R, null); tilt(R.saw);
+    R.saw = h('section', 'xj-saw x-holo'); R.saw.setAttribute('aria-label', 'What the bot saw'); ov.appendChild(R.saw); drawSaw(R); tilt(R.saw); if (S.vix === undefined) loadVix().then(() => { if (S.R === R && S.vix) drawSaw(R); });
     const det = h('details', 'xj-det'); det.appendChild(h('summary', '', 'Prices'));
     const grid = h('dl', 'xj-lv big');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
@@ -735,7 +735,7 @@ function mount(el, ctx) {
       if (S.R !== R) return;
       if (events && !t.steps) t.steps = stepsFor(t, events);
       R.F = num(t.entry) !== null ? frameOf(t, bars) : null;
-      if (bars && bars.length) DAYV.set(t.day, bars); drawSaw(R, bars);
+      drawSaw(R);   // the bot's step log is in now: model state + the swept level's name
       mount3d(R);
       R.n = R.F ? R.F.bars.length : 60;
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
@@ -747,11 +747,11 @@ function mount(el, ctx) {
     };
     if (t.bars) ready(t.bars, null); else dayData(S, t.day).then((d) => ready(d && d.bars, d && d.events));
   }
-  function drawSaw(R, bars) {
+  function drawSaw(R) {
     const t = R.t, box = R.saw; clear(box);
     const hd = h('div', 'xj-sawh'); hd.appendChild(h('b', '', 'WHAT THE BOT SAW')); hd.appendChild(h('small', `xj-sawage${t.src === 'demo' ? ' demo' : ''}`, sawAge(t))); box.appendChild(hd);
     const dl = h('dl', 'xj-sawg');
-    botSaw(t, bars, liveMS()).forEach((r, i) => { const d = h('div', `xj-sawr${r.tone ? ' ' + r.tone : ''}`); d.style.setProperty('--i', String(i));
+    botSaw(t, S.vix, liveMS()).forEach((r, i) => { const d = h('div', `xj-sawr${r.tone ? ' ' + r.tone : ''}`); d.style.setProperty('--i', String(i));
       d.appendChild(h('dt', '', r.k)); d.appendChild(h('dd', '', r.v + (r.est ? '  ≈' : ''))); dl.appendChild(d); });
     box.appendChild(dl);
   }
@@ -806,15 +806,17 @@ function mount(el, ctx) {
         const wall = (v, col, txt, up) => {
           if (num(v) === null) return;
           const g2 = new T.Group(); g2.position.set(x0 + span / 2, Y(v), 0); grp.add(g2);
-          const shelf = c.h.holoMesh ? c.h.holoMesh(new T.BoxGeometry(span, 0.03, 1.3), { color: col, opacity: 0.3, lines: 14 }) : new T.Mesh(new T.BoxGeometry(span, 0.03, 1.3), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14, depthWrite: false }));
-          shelf.position.z = -0.5; g2.add(shelf);
-          const fin = new T.Mesh(new T.PlaneGeometry(span, 0.2), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+          const shelf = c.h.holoMesh ? c.h.holoMesh(new T.BoxGeometry(span, 0.012, 1.1), { color: col, opacity: 0.16, lines: 14 }) : new T.Mesh(new T.BoxGeometry(span, 0.03, 1.3), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14, depthWrite: false }));
+          shelf.position.z = -0.42; g2.add(shelf);
+          const fin = new T.Mesh(new T.PlaneGeometry(span, 0.2), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.06, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
           fin.position.z = 0.15; g2.add(fin);
           const edge = c.h.ribbon([[-span / 2, 0, 0.16], [span / 2, 0, 0.16]], { width: 0.014, color: col, opacity: 0.95 }); g2.add(edge);
-          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.12, color: col }); lab.position.set(-span / 2 + 0.62, 0.11 * up, 0.42); lab.renderOrder = 5; g2.add(lab);
-          walls.push({ v, col, fin, g: g2, hit: false, flash: 0 });
+          // a dark halo keeps the label legible over the glass; ENTRY sits at the far end (the fill's candles are at the near end)
+          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.13, color: col, glowColor: 'rgba(0,0,0,.9)' });
+          lab.position.set(txt === 'ENTRY' ? span / 2 - 0.7 : -span / 2 + 0.62, 0.11 * up, 0.42); lab.renderOrder = 5; g2.add(lab);
+          walls.push({ v, col, fin, g: g2, lab, hit: false, flash: 0 });
         };
-        wall(t.target, Cc.mint, 'TGT', t.dir); wall(t.stop, Cc.red, 'STOP', -t.dir); wall(t.entry, Cc.gold, 'ENTRY', t.dir);   // labels away from each other
+        R.walls = walls; wall(t.target, Cc.mint, 'TGT', t.dir); wall(t.stop, Cc.red, 'STOP', -t.dir); wall(t.entry, Cc.gold, 'ENTRY', t.dir);   // labels away from each other
         const zone = (a, b, col, op) => { if (num(a) === null || num(b) === null) return; const hgt = Math.abs(Y(a) - Y(b)); const z = new T.Mesh(new T.BoxGeometry(span, hgt, 0.5), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); z.position.set(x0 + span / 2, (Y(a) + Y(b)) / 2, -0.3); grp.add(z); };
         zone(t.entry, t.stop, Cc.red, 0.06); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.045);
         // the sweep: LIT's swept extreme (1 tick inside the stop) as a violet line up to the entry; sparks on the bar that took it
@@ -824,7 +826,7 @@ function mount(el, ctx) {
           for (let i = R.F.entryI; i >= 0; i--) { const b = B[i]; if (t.dir === 1 ? b[3] <= swL + 0.25 : b[2] >= swL - 0.25) { swI = i; break; } }
           const sx = X(Math.max(0, swI < 0 ? 0 : swI - 3));
           grp.add(c.h.ribbon([[sx, Y(swL), 0.18], [X(R.F.entryI), Y(swL), 0.18]], { width: 0.016, color: 'violet', opacity: 0.95 }));
-          const sl = c.h.textSprite('SWEEP', { height: 0.1, color: 'violet' }); sl.position.set(sx + 0.24, Y(swL) - t.dir * 0.1, 0.2); grp.add(sl);
+          const sl = c.h.textSprite('SWEEP', { height: 0.1, color: 'violet', glowColor: 'rgba(0,0,0,.9)' }); sl.renderOrder = 5; sl.position.set(sx + 0.24, Y(swL) - t.dir * 0.1, 0.2); grp.add(sl);
         }
         // the price: a gold ribbon drawing on, a bright comet head gliding between closes, a short hot light trail behind it
         const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.028, color: 'gold', opacity: 0.85 }); grp.add(rib);
@@ -870,7 +872,7 @@ function mount(el, ctx) {
             if (inT && Math.floor(r) > rBest && r >= 1) { rBest = Math.floor(r); c.h.burst(grp, { at: [hx, hy, 0.3], color: 'mint', count: 16 + rBest * 6, speed: 1, size: 0.09 }); }
             if (inT && r <= -0.5 && rWorst === 0) { rWorst = -1; c.h.burst(grp, { at: [hx, hy, 0.3], color: 'red', count: 12, speed: 0.8, size: 0.08 }); }
             if (RR.p < R.F.entryI) { rBest = 0; rWorst = 0; }
-            for (const w2 of walls) { w2.flash *= Math.pow(0.04, dt); w2.fin.material.opacity = 0.1 + w2.flash * 0.55; w2.g.scale.y = 1 + w2.flash * 2.5; }
+            for (const w2 of walls) { w2.flash *= Math.pow(0.04, dt); w2.fin.material.opacity = 0.06 + w2.flash * 0.5; w2.fin.scale.y = 1 + w2.flash * 0.8; }
             // the camera follows the head (spring), the finger orbits / tilts, a slow idle drift keeps it alive
             spring(cam, 'x', Math.max(-1.3, Math.min(1.3, hx * 0.5)), dt);
             spring(cam, 'yaw', aim.ox + aim.x * 0.12 + Math.sin(clock * 0.3) * 0.05 - 0.1, dt);
@@ -1001,12 +1003,12 @@ function mount(el, ctx) {
     drawChips(); render(); S.ready = true;
     if (c.tunnel !== false && !S.tunLoading) {
       S.tunLoading = true;
-      idle(() => import('./x-journal-tunnel.js?v=1').then((m) => {
+      idle(() => { loadVix(); return import('./x-journal-tunnel.js?v=1').then((m) => {
         S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
-          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase(), saw: (t) => botSaw(t, DAYV.get(t.day) || null, liveMS()), age: (t) => sawAge(t) } });
+          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase(), saw: (t) => botSaw(t, S.vix, liveMS()), age: (t) => sawAge(t) } });
         S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
         try { if (DS && DS.parallax) DS.parallax(tunHost, 0.04); } catch (_) { /* no depth scroll */ }
-      }).catch(() => { tunHost.hidden = true; }));
+      }).catch(() => { tunHost.hidden = true; }); });
     }
   }
   async function load() {

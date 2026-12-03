@@ -249,15 +249,16 @@ def browser():
                   ["50k", 26210.5, False] in fills and any(f[0] == "25k2" and f[2] for f in fills), fills)
             est = p.evaluate("(() => { const t = NQX.journal.last.S.all.find(x => x.k === '25k2'); return NQX.journal.caption(t, null, null); })()")
             check("c. the estimate says '~ estimate' in the caption", "~ estimate" in est, est)
-            bs = p.evaluate("""(() => { const J = NQX.journal, b0 = Date.UTC(2026, 10, 25, 23, 0) / 1000;   // 18:00 ET (EST) = 23:00 UTC
-              const base = { bot: 'LIT', side: 'long', dir: 1, t: b0 + 3600 * 15, entry: 25000, stop: 24950, target: 25200, pts: 50, risk: 250, r: 2, usd: 500, open: false, steps: [], src: 'upload', srcDay: '2026-11-26' };
-              const bars = [[b0, 24800, 24810, 24790, 24805]];   // the 18:00 open 24,800 -> one VIX move = 400 pts -> VIX = 400/24800*sqrt(252)*100
-              const a = J.botSaw(base, bars), none = J.botSaw({ bot: 'ATLAS', side: 'short', dir: -1, t: b0, entry: null, stop: null, target: null, pts: 0, risk: null, r: null, usd: null, open: false, steps: [] }, null);
-              return { a: a.map(r => r.k + '=' + r.v), none: none.map(r => r.v), age: J.sawAge(base, base.t + 86400 * 3) }; })()""")
+            bs = p.evaluate("""(() => { const J = NQX.journal, b0 = Date.UTC(2026, 10, 26, 14, 0) / 1000;
+              const base = { bot: 'LIT', side: 'long', dir: 1, t: b0, etDay: '2026-11-26', entry: 25000, stop: 24950, target: 25200, pts: 50, risk: 250, r: 2, usd: 500, open: false, steps: [], src: 'upload', srcDay: '2026-11-26' };
+              const a = J.botSaw(base, [['2026-11-24', 19.9], ['2026-11-25', 25.6], ['2026-11-26', 30.1]]), old = J.botSaw({ ...base, etDay: '2026-11-10' }, [['2026-11-25', 25.6]]);
+              const none = J.botSaw({ bot: 'ATLAS', side: 'short', dir: -1, t: b0, etDay: '2026-11-26', entry: null, stop: null, target: null, pts: 0, risk: null, r: null, usd: null, open: false, steps: [] }, null);
+              return { a: a.map(r => r.k + '=' + r.v), old: old[2].v, none: none.map(r => r.v), age: J.sawAge(base, base.t + 86400 * 3) }; })()""")
             check("c. [v8] bot card: LIT sweep extreme = 1 tick inside the stop", any(x.startswith("SWEEP=") and "24,950.25" in x for x in bs["a"]), bs)
-            check("c. [v8] bot card: the VIX read back from the target + the 18:00 open (≈, band named)", any(x.startswith("VIX BAND=VIX 25+ (≈25.6)") and "4.0R room" in x for x in bs["a"]), bs)
-            check("c. [v8] bot card: R row = stop pts, $ risk, result", any(x == "R=stop 50.00 pts · $250 risk · result +2.00R" for x in bs["a"]), bs)
-            check("c. [v8] bot card: missing fields are —, never made up", bs["none"] == ["—", "—", "—", "—"], bs)
+            check("c. [v8] bot card: the VIX band = the dated close the day before (band named, its date)", "VIX BAND=VIX 25+ \u00b7 25.60 (close Nov 25)" in bs["a"], bs)
+            check("c. [v8] bot card: no VIX for a trade the published close does not cover (never a guess)", bs["old"] == "\u2014", bs)
+            check("c. [v8] bot card: R row = stop pts, $ risk, target R, result", "R=stop 50.00 pts \u00b7 $250 risk \u00b7 target 4.0R \u00b7 result +2.00R" in bs["a"], bs)
+            check("c. [v8] bot card: missing fields are \u2014, never made up", bs["none"] == ["\u2014", "\u2014", "\u2014", "\u2014"], bs)
             check("c. [v8] bot card: the source + its age", bs["age"] == "upload 2026-11-26 · trade 3 d ago", bs)
             txt = p.inner_text("#journal")
             check("c. still no account digits after the feed (l4 never shown)", not re.search(r"\b(999[123]|60(16|17|18))\b", txt))
@@ -313,8 +314,10 @@ def browser():
                 # v8: the replay is a sheet ABOVE the page: never a direct (see-through) view; the walls, comet, sweep are in the scene
                 check("e. [v8] the 3D replay draws in blit mode (a direct view would show the journal through the sheet)",
                       p.evaluate("(() => { const b = document.querySelector('.xj-gl'); return b && b.__nqgl ? b.__nqgl.cur : null; })()") == "blit")
+                wl = p.evaluate("(NQX.journal.last.S.R.walls || []).map(w => !!(w.lab && w.lab.parent === w.g && w.lab.visible && w.lab.material.map))")
+                check("e. [v8] the entry / stop / target walls each carry their price label in the scene", len(wl) == 3 and all(wl), wl)
                 saw = p.evaluate("[...document.querySelectorAll('.xj-saw .xj-sawr dt')].map(e => e.textContent)")
-                check("e. [v8] the 'what the bot saw' card: model state, sweep, VIX band / target, R", len(saw) == 4 and saw[0] == "MODEL STATE" and saw[1] == "SWEEP" and saw[3] == "R", saw)
+                check("e. [v8] the 'what the bot saw' card: model state, sweep, VIX band, R", len(saw) == 4 and saw == ["MODEL STATE", "SWEEP", "VIX BAND", "R"], saw)
                 check("e. [v8] the bot card names its source + age", bool(p.evaluate("(document.querySelector('.xj-sawage') || {}).textContent || ''")))
                 p.keyboard.press("Escape")
                 p.wait_for_timeout(300)
