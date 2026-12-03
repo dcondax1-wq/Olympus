@@ -230,6 +230,11 @@ def _pc_item(F, now) -> dict:
         return _it("bad", "pc", "No PC report in the last 70 min: is the PC on and the bot running?", now)
     if stop:
         return _it("warn", "pc", f"PC says: {stop}. Accounts show the last live balances", now)
+    V = _d(L.get("pc_verdict"))
+    if str(V.get("level") or "") == "bad":                 # the PC's own verdict (e.g. BOT DOWN: server not answering) outranks a fresh report
+        why = clean(str(V.get("label") or V.get("code") or "PC problem"))
+        pos = _d(L.get("pc")).get("position")
+        return _it("bad", "pc", f"PC says {why}" + (" (flat, no open trade)" if pos is False else "") + ": restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)", now)
     rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
     a = now - rt if rt else None
     if a is None:

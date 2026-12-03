@@ -52,6 +52,10 @@ def main():
     check("a. the summary line is first and counts the problems", cur[0]["k"] == "watch" and "to look at" in cur[0]["txt"]
           and cur[0]["lvl"] == "warn", cur[0])
     check("a. PC report 10 min old: fine (ok)", K.get("pc", {}).get("lvl") == "ok" and K["pc"]["txt"] == "PC report 10 min old: fine", K.get("pc"))
+    Fv = dict(F, post=dict(F["post"], pc_verdict={"code": "DOWN", "label": "BOT DOWN", "level": "bad"}, pc=dict(F["post"].get("pc") or {}, position=False)))
+    pv = W._pc_item(Fv, now)
+    check("a. the PC's own BOT DOWN verdict on a fresh report = a bad line with the fix (12-03 18:34 ET: fresh post said 'fine')",
+          pv["lvl"] == "bad" and "BOT DOWN" in pv["txt"] and "flat" in pv["txt"] and "GO_LIVE_EVAL" in pv["txt"], pv)
     check("a. 50K: $ to pass + room in whole dollars", K.get("acct:z50k", {}).get("txt") == "Zlarior 50K: $3,807 to pass, room $1,025",
           K.get("acct:z50k"))
     check("a. ATLAS funded: $949 to payout (the payout coach's number), room, today", K.get("acct:atlas", {}).get("txt")
