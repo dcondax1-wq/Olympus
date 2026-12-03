@@ -18,7 +18,15 @@ sys.path.insert(0, HERE)
 import payoutmax as PM  # noqa: E402
 
 OUT = os.path.join(HERE, "fan50k.json")
-ACCTS = {"50K": "Builder 50K fresh (LIT)", "25K": "Builder 25K fresh (ATLAS)"}
+# lead RT 2026-12-03: the 25K #2 is LIT + ATLAS on one account (engine/combo25 / combo50k), not ATLAS alone; the funded 50K gets the
+# combo too (decision atlas-on-50k-funded). Modelled like payoutmax's shared Rapid lane: LIT at the plan's funded preset + ATLAS
+# stacked at <= $250 (25K) / $500 (50K) and 30% of the room, on the shared LIT + ATLAS trade days (an approximation of combo50k.atlas_qty)
+PM.ACCOUNTS["Builder 25K #2 fresh (LIT + ATLAS combo)"] = dict(plan="builder25k", cfg=PM.U.UP25, z={"LIT": ("fq", None), "ATLAS": ("stack", 250.0, 0.3)},
+                                                             by="shared", streak=None, start=None)
+PM.ACCOUNTS["Builder 50K fresh (LIT + ATLAS combo)"] = dict(plan="builder50k", cfg=PM.U.UP50, z={"LIT": ("fq", None), "ATLAS": ("stack", 500.0, 0.3)},
+                                                          by="shared", streak=None, start=None)
+ACCTS = {"50K": "Builder 50K fresh (LIT)", "25K": "Builder 25K fresh (ATLAS)", "25K2combo": "Builder 25K #2 fresh (LIT + ATLAS combo)",
+         "50Kcombo": "Builder 50K fresh (LIT + ATLAS combo)"}
 
 
 def main(argv=None) -> int:
@@ -29,7 +37,7 @@ def main(argv=None) -> int:
     logging.getLogger("engine.sizing").setLevel(logging.ERROR)
     t0 = time.time()
     S = PM.SA.data()["S"]
-    BYs = {"atlas": PM.BL.by_mix(("ATLAS",)), "lit": PM.BL.by_mix(("LIT",))}
+    BYs = {"atlas": PM.BL.by_mix(("ATLAS",)), "lit": PM.BL.by_mix(("LIT",)), "shared": PM.F25.by_shared()[0]}
     paths = {sp: PM.paths(S, sp, a.n, PM.LIFE, seed=20261202 + i) for i, sp in enumerate(PM.SPANS)}
     out = {"n": a.n, "spans": PM.U.SPAN, "rows": {}}
     for short, acct in ACCTS.items():
