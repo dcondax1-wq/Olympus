@@ -779,3 +779,5 @@ AREAS["pc"].append("nt_modify_reset")   # e7 2026-12-02: a stop move after a Nin
 AREAS["fleet"].append("payout_detect")   # e2-paydetect 2026-12-03: a Rapid funded payout from NinjaTrader's cash drop, asked once (engine/payout_detect)
 if __name__ == "__main__":
     sys.exit(main())
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["nq"].append("prop_cards")   # e6-prop 2026-12-03: Payout readiness card ("pr") on NQ Accounts + the red order-problem banner ("op" < 24 h) on the NQ home

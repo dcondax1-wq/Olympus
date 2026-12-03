@@ -16,7 +16,7 @@
      ../business/payday.json and the PC's public status post (../pc_feed.js). acctcore.js = the pure rules (node-tested), accounts.js = the page.
      Text only through textContent. A new account added on the PC (TRADE_HOME 4) appears by itself from the PC's post. -->
 <link rel="stylesheet" href="accounts.css?v=5"><link rel="stylesheet" href="pnlcal.css?v=1"><link rel="stylesheet" href="payfan.css?v=1">
-<script src="../pc_feed.js?v=n12"></script><script src="nqfeed.js?v=2"></script><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "📸 Make Insta card" on green days -->
+<script src="../pc_feed.js?v=n12"></script><script src="nqfeed.js?v=2"></script><script defer src="prcore.js?v=2"></script><!-- e6-prop: Payout readiness card ("pr") --><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "📸 Make Insta card" on green days -->
 <script src="../business/payoutcoach.js?v=4"></script>
 </head>
 <body>
@@ -35,6 +35,7 @@
   <section class="ac-hands" id="hands" aria-label="Steps for you at the PC" hidden></section>
   <p class="ac-sum" id="sum"></p>
   <div class="ac-tot" id="tot" aria-label="All accounts together" hidden></div>
+  <section class="pr-card" id="prCard" aria-label="Payout readiness: each account against every MFFU limit" hidden></section>
   <div id="cards" class="ac-cards" aria-label="Each account"></div>
 
   <section id="pnlcal" aria-label="P&L calendar"></section>
