@@ -182,6 +182,7 @@ def run(tmp):
     check("11. positions unreadable: entry REFUSED, nothing sent; position_for says UNKNOWN (never flat)",
           not r.get("ok") and "unreadable" in r.get("error", "") and p["side"] == "UNKNOWN" and len(fake.entries()) == n_before, (r, p))
     fake.unreadable = False
+    clock.t += HP.BREAKER_S + 1           # the breaker after the outage: no network until its window ends
     ad._snapshot(force=True)
     clock.t += HP.SNAP_STALE_S + 5        # no tick for a while: the snapshot is stale
     bot = types.SimpleNamespace(adapter=None, accts=types.SimpleNamespace(accounts=[types.SimpleNamespace(adapter=ad)]))
@@ -190,6 +191,7 @@ def run(tmp):
     clock.t += HP.SNAP_STALE_S + 5
     stale_no = HH.hyperprop_opposite(1, bot)
     fake.unreadable = False
+    clock.t += HP.BREAKER_S + 1
     check("11b. hedge guard: a stale snapshot is re-read once; unreadable = entries refused on every account (fails closed)",
           fresh_ok is None and "unreadable" in (stale_no or ""), (fresh_ok, stale_no))
 
@@ -306,6 +308,69 @@ def run(tmp):
           and HP.nt_name("MNQH7", dt.date(2026, 12, 3)) == "MNQ 03-27")
 
 
+def rt_checks(tmp):
+    """Red team D9 (2026-12-03): a hanging Hyperprop never stalls the bot; a read blip never flattens; ids masked."""
+    import time as _t
+    clock = Clock(ts(10, 0))
+    fake = FakeHyperprop(clock)
+    t3 = os.path.join(tmp, "rt")
+    os.makedirs(t3)
+    ad = make(t3, clock, fake)
+    ad.tick()
+    bot = types.SimpleNamespace(adapter=None, accts=types.SimpleNamespace(accounts=[types.SimpleNamespace(adapter=ad)]))
+    fake.hang, fake.hang_cap = True, 0.2
+    clock.t += HP.SNAP_STALE_S + 5
+    w0 = _t.time()
+    first = HH.hyperprop_opposite(1, bot)
+    w1 = _t.time()
+    n_calls = len(fake.calls)
+    lat = []
+    for _ in range(5):                     # five NinjaTrader entries + polls while Hyperprop still hangs
+        a0 = _t.time()
+        HH.hyperprop_opposite(1, bot)
+        ad.tick()
+        lat.append(_t.time() - a0)
+    check("RT1. Hyperprop hangs: reads use a short timeout (<= 3 s), then the breaker answers at once (no network) and stays CLOSED",
+          first and "unreadable" in first and max(fake.timeouts) <= 3.0 and len(fake.calls) == n_calls and max(lat) < 0.2
+          and w1 - w0 < 1.5, (first, fake.timeouts, lat, len(fake.calls) - n_calls))
+    r = ad.send(buy(ts(10, 1)))
+    check("RT1b. an entry while the breaker is open: refused at once, nothing sent", not r.get("ok") and len(fake.calls) == n_calls, r)
+    fake.hang = False
+    clock.t += 61
+    ad.tick()
+    check("RT1c. after the breaker window the next poll reads again", ad.snap is not None and HH.hyperprop_opposite(1, bot) is None)
+
+    # RT2: a read blip after the repair never flattens; positive evidence still does
+    fake.no_bracket_next, fake.read_fail_after_set_bracket = True, True
+    r = ad.send(buy(ts(10, 5)))
+    held = dict(fake.positions)
+    check("RT2. set-bracket sent, then the read blips: NOT flattened, marked unverified, alert", held and ad.legs
+          and ad.legs[0]["status"] == "unprotected" and ad.legs[0].get("unverified_since") and not r.get("ok"), (r, held, ad.legs))
+    fake.unreadable, fake.read_fail_after_set_bracket = False, False
+    ad._cb_until = 0
+    clock.t += 60
+    ad.tick()
+    check("RT2b. the next good read shows the stop working: protected, never flattened", ad.legs and ad.legs[0]["status"] == "protected"
+          and fake.positions, ad.legs)
+    for o in kids(fake, "stop_loss"):
+        o["status"] = "cancelled"          # positive evidence: the stop is gone while reads work
+    fake.set_bracket_fails = True
+    clock.t += 60
+    ad.tick()
+    clock.t += 60
+    ad.tick()
+    check("RT2c. stop gone while reads work and the repair is refused: flattened", not fake.positions and not ad.legs, ad.legs)
+    fake.set_bracket_fails = False
+
+    # RT3: ids masked
+    ad._note_problem(f"order 7f3a2b1c-9d4e-4f6a-8b2c-1e5d7a9c3b60 on {fake.acct} refused")
+    red = HP.redact(f"acct {fake.acct} key hpp_AB/CD+EF=12 token " + (ad._tok or {}).get("token", ""))
+    check("RT3. UUIDs / the account id masked in order_problem and redact(); the live key and token scrubbed by value",
+          fake.acct not in json.dumps(ad.order_problem) and "7f3a2b1c-9d4e" not in json.dumps(ad.order_problem)
+          and fake.acct not in red and "hpp_AB" not in red and "eyJfake" not in red, (ad.order_problem, red))
+    check("RT4. KEY_RE accepts hpp_ + any non-space chars", HP.KEY_RE.match("hpp_AB/CD+EF=12") and not HP.KEY_RE.match("hpp_ab cd"))
+
+
 def use_slot_checks(tmp):
     p = os.path.join(tmp, "rapid.json")
     blocks = {"rapid": {"account": NAME, "armed": True, "plan": "mffu_rapid_eod_25k"}}
@@ -330,16 +395,21 @@ def trade_home_checks():
     added, used = [], []
     orig = HP.use_slot
     HP.use_slot = lambda name, *a, **k: used.append(name) or {"ok": True, "say": f"[OK] Rapid #1 routes to Hyperprop, NOT armed."}
-    asks = iter(["00000000-0000-4000-8000-00000000abcd", "8"])
+    asks = iter(["H", "2", ""])
     out = []
     try:
         ok, line = T.add_flow(ask=lambda q: next(asks), out=out.append, run=lambda a: 0, unseen={},
+                              hp_ids=["00000000-0000-4000-8000-00000000ff01", "00000000-0000-4000-8000-00000000abcd"],
                               add_fn=lambda k, n: added.append((k, n)) or {"ok": True, "say": "[OK] Rapid added"}, infer=lambda n, b: {},
                               check_fn=lambda n, k: (k == "rapideod25", f"[OK] checked {k}"))
     finally:
         HP.use_slot = orig
-    check("19. TRADE_HOME add -> 8 (Rapid EOD 25K on Hyperprop): added as a Rapid 25K, routed to Hyperprop, HELD, id masked on screen",
-          ok and added == [("rapideod25", "00000000-0000-4000-8000-00000000abcd")] and used == ["00000000-0000-4000-8000-00000000abcd"]
+    asks2 = iter(["SOME-NT-NAME", "8"])
+    ok2, l2 = T.add_flow(ask=lambda q: next(asks2), out=lambda *_: None, run=lambda a: 0, unseen={}, hp_ids=[],
+                         add_fn=lambda k, n: added.append((k, n)) or {"ok": True}, infer=lambda n, b: {})
+    check("19. TRADE_HOME add -> H -> pick 2 (= ..abcd) -> Enter (plan 8 marked): a Rapid 25K routed to Hyperprop, HELD, ids masked;"
+          " plan 8 on a typed Name refused",
+          not ok2 and "type H" in l2 and any("2 = ..abcd" in x for x in out) and ok and added == [("rapideod25", "00000000-0000-4000-8000-00000000abcd")] and used == ["00000000-0000-4000-8000-00000000abcd"]
           and any("NOT armed" in x for x in out) and not any("00000000abcd" in x for x in out), (ok, line, out))
 
 
@@ -348,6 +418,7 @@ def main() -> int:
     try:
         run(tmp)
         use_slot_checks(tmp)
+        rt_checks(tmp)
         trade_home_checks()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

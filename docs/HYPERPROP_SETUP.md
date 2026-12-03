@@ -12,10 +12,11 @@ account trades only after you type the live phrase at START, like every other ac
 1. **Make the key in Hyperprop.** Settings -> API keys -> Personal Keys -> Create Key -> access **Read and write** ->
    copy it (it starts with `hpp_`, shown once). Never paste it in a chat.
 2. **Paste it on the PC.** TRADE_HOME -> M -> 44 (Hyperprop key) (or double-click `tools\bat\HYPERPROP_KEY.bat`).
-   Paste, Enter. It is saved in `%LOCALAPPDATA%\Olympus\hyperprop_key.txt` (outside the bot folder, never in GitHub) and the
-   window lists the account ids your key reaches. Copy the one for the Rapid you want.
-3. **Add the account.** TRADE_HOME -> 1 (add account) -> paste that account id as the Name -> plan **8 (Rapid EOD 25K on
-   Hyperprop)**. It is added HELD and NOT armed. Then Stop bot / Start bot and type the live phrase yourself.
+   Paste, Enter. It is saved in `%LOCALAPPDATA%\Olympus\hyperprop_key.txt` (outside the bot folder, never in GitHub); the
+   window says "Key ending ..xy12 saved" and lists your Hyperprop accounts by their last 4 characters.
+3. **Add the account.** TRADE_HOME -> 1 (add account) -> type **H** -> pick the account's number (1 = ..ab12) -> Enter
+   (plan **8, Rapid EOD 25K on Hyperprop**, is marked). It is added HELD and NOT armed. Then Stop bot / Start bot and type
+   the live phrase yourself.
 
 Back to NinjaTrader later: `python -X utf8 -m engine.hyperprop --unuse "<id>"` (helpers run this, not you).
 
@@ -45,6 +46,10 @@ Back to NinjaTrader later: `python -X utf8 -m engine.hyperprop --unuse "<id>"` (
   hand trades included), news flat, 15:55 flat, the Rapid's $500 daily loss and $427 best-day cap, the kill switch.
 - Kill switch: closes THIS account (never "flatten all accounts") and locks it for the rest of the trading day.
 - The 15-minute session is renewed by itself; the live event stream reconnects by itself; every poll re-reads the account.
+- A slow or hanging Hyperprop never holds up your other accounts: reads wait at most 3 s, then the bot stops asking for
+  45 s (no entry anywhere meanwhile) and tries again.
+- A read hiccup right after a fill never closes your trade by itself: the bot only flattens when Hyperprop clearly shows
+  the stop missing, or when it stays unconfirmed for 2 minutes.
 
 ## UNVERIFIED Hyperprop fields (check on the first paper day)
 

@@ -44,6 +44,10 @@ class FakeHyperprop:
         self.locked = False
         self.net_fail = 0
         self.net_fail_path = None
+        self.hang = False
+        self.hang_cap = 0.05
+        self.timeouts = []
+        self.read_fail_after_set_bracket = False
         self.lose_answer = 0
         self.reject_next = None
         self.partial_next = None
@@ -59,6 +63,11 @@ class FakeHyperprop:
     def __call__(self, method, url, body=None, headers=None, timeout=10.0):
         path = url.split("/trade", 1)[1]
         self.calls.append((method, path, body))
+        if self.hang:                               # a hanging server: the request waits its whole timeout, then fails
+            self.timeouts.append(timeout)
+            import time as _t
+            _t.sleep(min(float(timeout), self.hang_cap))
+            raise TimeoutError("fake: server hangs")
         if self.net_fail > 0 and (self.net_fail_path is None or path == self.net_fail_path):
             self.net_fail -= 1
             raise TimeoutError("fake network timeout")
@@ -142,6 +151,8 @@ class FakeHyperprop:
                         res["cancelled_orders"].append(o["id"])
                 n = self._child(c, kind, b[k], abs(p["qty"]), "sell" if p["qty"] > 0 else "buy", None)
                 res[kind + "_orders"].append(n)
+            if self.read_fail_after_set_bracket:
+                self.unreadable = True               # a read blip right after the repair
             return self.ok(res)
         if path == "/position/close":
             p = self.positions.get(b["contract"])

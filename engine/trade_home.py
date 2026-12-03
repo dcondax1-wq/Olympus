@@ -303,7 +303,20 @@ def paper_check(name, key, rows=None, rules=None):
                   f" The phone shows it after the next START.{lucid}")
 
 
-def add_flow(ask=input, out=say, run=None, today=None, unseen=None, add_fn=None, infer=None, check_fn=None):
+def _hp_ids(hp_ids=None):
+    """day-hyperprop: the Hyperprop account ids the owner's key reaches ([] = no key / unreachable). Read-only."""
+    if hp_ids is not None:
+        return list(hp_ids)
+    try:
+        from engine import hyperprop as _hp
+        if _hp.load_key() is None:
+            return []
+        return list(_hp.check().get("_ids") or [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def add_flow(ask=input, out=say, run=None, today=None, unseen=None, add_fn=None, infer=None, check_fn=None, hp_ids=None):
     """Name (a number from NinjaTrader's new accounts, or paste) -> plan (Enter = the guessed one) -> added HELD -> one
     paper-check line. Returns (ok, result line). Never arms, never asks for or passes the live phrase."""
     run = run or run_cmd
@@ -323,10 +336,22 @@ def add_flow(ask=input, out=say, run=None, today=None, unseen=None, add_fn=None,
         raw = (ask("  Copy the account Name from NinjaTrader (Accounts tab), paste it, press Enter (Enter = back): ") or "").strip()
         name = raw
     name = name.strip('"').strip()
+    hp_pick = False
+    if name.lower() == "h":                  # day-hyperprop: pick one of the accounts the Hyperprop key reaches (plan 8)
+        ids = _hp_ids(hp_ids)
+        if not ids:
+            return False, "[FIX] No Hyperprop account reachable: paste the key first (M -> 44). Nothing added."
+        out("  ==== Your Hyperprop accounts ====")
+        for i, x in enumerate(ids, 1):
+            out(f"   {i} = ..{str(x)[-4:]}")
+        raw = (ask("  Type its number (Enter = back): ") or "").strip()
+        if not (raw.isdigit() and 1 <= int(raw) <= len(ids)):
+            return False, "[OK] Nothing added."
+        name, hp_pick = str(ids[int(raw) - 1]), True
     if not name:
         return False, "[OK] Nothing added."
     bal = seen.get(name) if isinstance(seen.get(name), (int, float)) else None
-    default, why = guess_plan(name, bal, infer)
+    default, why = ("8", "a Hyperprop account") if hp_pick else guess_plan(name, bal, infer)
     for ln in plan_lines(default):
         out(ln)
     if why:
@@ -342,6 +367,8 @@ def add_flow(ask=input, out=say, run=None, today=None, unseen=None, add_fn=None,
         return False, "[FIX] Type one number from the list. Nothing added."
     if plan.get("off"):
         return False, "[FIX] " + plan["off"]
+    if plan.get("as") and not hp_pick:
+        return False, "[FIX] A Hyperprop account is picked from the list: start again and type H at the Name. Nothing added."
     check = check_fn or paper_check
     if plan["key"] == "atlasfunded":
         day = today or _dt.date.today().isoformat()

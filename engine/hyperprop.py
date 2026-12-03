@@ -31,7 +31,7 @@ Safety, in this order (PAPER first: nothing here ever places an order on its own
   * WebSocket (optional, `websockets` from requirements.txt): only a wake-up and a drop detector; REST is the truth and is
     re-read every tick and after every drop (reconnect with backoff).
 
-  python -X utf8 -m engine.hyperprop --key-setup         paste the key (hidden), saved outside the bot folder (HYPERPROP_KEY.bat)
+  python -X utf8 -m engine.hyperprop --key-setup         paste the key (hidden), saved outside the bot folder (tools/bat/HYPERPROP_KEY.bat)
   python -X utf8 -m engine.hyperprop --status            key set? which Rapid slots route to Hyperprop (no secrets printed)
   python -X utf8 -m engine.hyperprop --use "<Name>" [--account-id <uuid>]   route that Rapid slot to Hyperprop (DISARMED)
   python -X utf8 -m engine.hyperprop --unuse "<Name>"    back to NinjaTrader
@@ -63,9 +63,15 @@ LIVE_ENV = NT.LIVE_ENV                                             # the PC's ex
 TOKEN_EARLY_S = 120          # refresh the 15-min session this long before it ends
 IDEM_WINDOW_S = 50           # the server dedups a submit for 60 s: retries only inside this, never after
 SNAP_STALE_S = 90            # an older positions/orders snapshot is not used for an entry (fail closed)
-KEY_RE = re.compile(r"^hpp_[A-Za-z0-9_\-]{8,250}$")
-_SECRET_RE = re.compile(r"(hpp_[A-Za-z0-9_\-]{4,}|eyJ[A-Za-z0-9_\-]{6,}\.[A-Za-z0-9_\-\.]*|(?i:bearer)\s+[A-Za-z0-9_\-\.=]{8,})")
+KEY_RE = re.compile(r"^hpp_\S{8,250}$")          # the docs show only the hpp_ prefix: any non-space characters after it
+_SECRET_RE = re.compile(r"(hpp_\S{4,}|eyJ[A-Za-z0-9_\-]{6,}\.[A-Za-z0-9_\-\.]*|(?i:bearer)\s+[A-Za-z0-9_\-\.=]{8,})")
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_UUID_ANY = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-([0-9a-fA-F]{8})([0-9a-fA-F]{4})")
+_LIVE_SECRETS: set = set()   # the key / tokens this process holds: scrubbed by VALUE too (whatever their shape)
+READ_TIMEOUT_S = 3.0         # polls + the hedge check: a hanging Hyperprop never holds the bot's loop for long
+BREAKER_S = 45.0             # after a failed read: no network for this long, reads answer None at once (fail closed)
+UNVERIFIED_FLAT_S = 120.0    # a filled trade whose stop could not be confirmed for this long while unreadable: flatten
+KEY_SHOWN = "%LOCALAPPDATA%\\Olympus\\hyperprop_key.txt"
 
 # =============================================================================================== THE ONE MAPPING TABLE
 # Everything Hyperprop-specific the adapter relies on. Source: docs.hyperprop.com (Trade API OpenAPI pages, read 2026-12-03).
@@ -152,7 +158,10 @@ def load_key(env=None) -> str | None:
             return None
         with open(p, encoding="utf-8") as fh:
             k = fh.read().strip()
-        return k if KEY_RE.match(k) else None
+        if KEY_RE.match(k):
+            _LIVE_SECRETS.add(k)
+            return k
+        return None
     except Exception:
         return None
 
@@ -167,12 +176,9 @@ def save_key(key: str, env=None) -> str:
     os.makedirs(os.path.dirname(p), exist_ok=True)
     tmp = p + ".tmp"
     try:
-        with open(tmp, "w", encoding="utf-8") as fh:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)      # owner-only from the first byte
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(k)
-        try:
-            os.chmod(tmp, 0o600)
-        except OSError:
-            pass
         os.replace(tmp, p)
     finally:
         if os.path.exists(tmp):
@@ -181,8 +187,19 @@ def save_key(key: str, env=None) -> str:
 
 
 def redact(text) -> str:
-    """Any key / token / bearer value -> [secret]. Every text this module logs or returns goes through it."""
-    return _SECRET_RE.sub("[secret]", str(text or ""))
+    """Any key / token / bearer value -> [secret] (by pattern AND by the values this process holds); any UUID (account /
+    order ids) -> ..<last 4>. Every text this module logs, alerts, saves or returns goes through it."""
+    t = str(text or "")
+    for v in list(_LIVE_SECRETS):
+        if v and len(v) >= 8:
+            t = t.replace(v, "[secret]")
+    t = _SECRET_RE.sub("[secret]", t)
+    return _UUID_ANY.sub(lambda m: ".." + m.group(2), t)
+
+
+def mask_name(name) -> str:
+    n = str(name or "")
+    return ".." + n[-4:] if len(n) > 4 else n
 
 
 # ================================================================================================ allowlist + contracts
@@ -333,7 +350,6 @@ class HyperpropAdapter:
     _gate = NT.NinjaTraderAdapter._gate              # disabled / kill / BOT.kill / throttle / session hours / CME holiday
     _flat_today = NT.NinjaTraderAdapter._flat_today  # flat time incl. CME early close
     _split = NT.NinjaTraderAdapter._split            # qty caps (max_micros, MAX_MICROS_HARD, 4 minis)
-    _note_problem = NT.NinjaTraderAdapter._note_problem
     _unsign = NT.NinjaTraderAdapter._unsign
     _total = staticmethod(NT.NinjaTraderAdapter._total)
     add_fills = NT.NinjaTraderAdapter.add_fills
@@ -438,12 +454,25 @@ class HyperpropAdapter:
 
     def _alert(self, text):
         text = redact(text)
+        if self.account and len(self.account) > 4:
+            text = text.replace(self.account, mask_name(self.account))      # phone alerts: ..last4 only
         try:
             if self._alert_fn is not None:
                 self._alert_fn(text)
                 return
             from .live import BOT
             BOT._alert("⚠️ Hyperprop: " + text, "guard")
+        except Exception:
+            pass
+
+    def _note_problem(self, text):
+        """The last order problem for the status post: the account Name / id, any UUID and long digit runs masked."""
+        try:
+            t = re.sub(r"\s+", " ", redact(text)).strip()
+            for v in (self.account, self.hp_id):
+                if v:
+                    t = t.replace(str(v), "<account>")
+            self.order_problem = {"t": int(self.clock()), "text": re.sub(r"\d{6,}", "#", t)[:160]}
         except Exception:
             pass
 
@@ -488,7 +517,7 @@ class HyperpropAdapter:
         fn = self.cfg.get("hp_key_fn")
         return fn() if callable(fn) else load_key(self.env_vars)
 
-    def _token(self, force=False) -> str:
+    def _token(self, force=False, timeout=None) -> str:
         now = float(self.clock())
         t = self._tok
         if t and not force and now < t["exp"] - TOKEN_EARLY_S:
@@ -499,9 +528,9 @@ class HyperpropAdapter:
         if not key:
             raise ApiError(0, "NO_KEY", "Hyperprop key not set")
         for _i in range(2):                              # one retry on a network / server error
-            st, js = self._raw("POST", API["session"][1], {"api_key": key}, auth=False)
-            if not (st == 0 or st >= 500):
-                break
+            st, js = self._raw("POST", API["session"][1], {"api_key": key}, auth=False, timeout=timeout)
+            if not (st == 0 or st >= 500) or timeout is not None:
+                break                                    # a read path (short timeout) never retries the session
             self._sleep(0.5)
         data = (js or {}).get("data") if isinstance(js, dict) and "data" in js else js
         if st != 200 or not isinstance(data, dict) or not data.get("access_token"):
@@ -511,26 +540,30 @@ class HyperpropAdapter:
         self._tok_fail = {"n": 0, "next": 0.0}
         ids = data.get("account_ids") or []
         self._tok = {"token": data["access_token"], "exp": now + float(data.get("expires_in") or 900), "ids": list(ids)}
+        _LIVE_SECRETS.add(str(data["access_token"]))
         if data.get("scope") == "read":
             self._risk("the Hyperprop key is READ ONLY: orders will be refused (make a 'Read and write' key)", alert=True)
         if ids and self.hp_id and self.hp_id not in ids:
             self._risk(f"the Hyperprop key does not reach account {self.account} (not in its account list)", alert=True)
         return self._tok["token"]
 
-    def _raw(self, method, path, body=None, auth=True, idem=None):
+    def _raw(self, method, path, body=None, auth=True, idem=None, timeout=None):
         url = self.base + path
         h = {"Accept": "application/json"}
         if auth:
-            h["Authorization"] = "Bearer " + self._token()
+            try:
+                h["Authorization"] = "Bearer " + self._token(timeout=timeout)
+            except ApiError as e:
+                return (e.status or 0), {"code": e.code or "SESSION", "error": str(e)}
         if idem:
             h[F["idem_header"]] = idem
         try:
-            st, js = self._http(method, url, body, h, float(self.cfg.get("hp_timeout_s", 10.0)))
+            st, js = self._http(method, url, body, h, float(timeout or self.cfg.get("hp_timeout_s", 10.0)))
         except Exception as e:                       # network: timeout / reset / DNS
             return 0, {"code": "NETWORK", "error": redact(f"{e.__class__.__name__}: {e}")}
         return int(st or 0), js
 
-    def _call(self, name, body=None, idem=None, fmt=None, tries=1):
+    def _call(self, name, body=None, idem=None, fmt=None, tries=1, timeout=None):
         """One API call -> data. 401 = token refreshed once and retried; 0 / 5xx / 429 retried up to `tries` (same idempotency
         key). Raises ApiError (retryable flag set) on anything else."""
         method, path = API[name]
@@ -540,11 +573,11 @@ class HyperpropAdapter:
         last = None
         refreshed = False
         for i in range(max(1, tries)):
-            st, js = self._raw(method, path, body, idem=idem)
+            st, js = self._raw(method, path, body, idem=idem, timeout=timeout)
             if st == 401 and not refreshed:
                 refreshed = True
                 self._tok = None
-                st, js = self._raw(method, path, body, idem=idem)
+                st, js = self._raw(method, path, body, idem=idem, timeout=timeout)
             env = js if isinstance(js, dict) else {}
             if 200 <= st < 300 and env.get("success", True) is not False:
                 return env.get("data") if "data" in env else js
@@ -562,12 +595,16 @@ class HyperpropAdapter:
         now = float(self.clock())
         if self.snap and not force and now - self.snap["t"] < 1.0:
             return self.snap
+        if now < float(getattr(self, "_cb_until", 0) or 0):
+            return None                                # circuit breaker: a failed read recently, no network (fail closed)
+        to = float(self.cfg.get("hp_read_timeout_s", READ_TIMEOUT_S))
         try:
-            pd = self._call("positions", fmt={"acct": self.hp_id}, tries=2)
-            od = self._call("orders", tries=2)
+            pd = self._call("positions", fmt={"acct": self.hp_id}, timeout=to)
+            od = self._call("orders", timeout=to)
         except ApiError as e:
             self.snap_err = {"t": now, "text": str(e)}
             self.snap = None                           # never reuse an older read after a failed one (fail closed)
+            self._cb_until = now + float(self.cfg.get("hp_breaker_s", BREAKER_S))
             return None
         rows = pd.get("positions") if isinstance(pd, dict) else pd          # UNVERIFIED envelope: both shapes
         orows = od.get("orders") if isinstance(od, dict) else od
@@ -588,6 +625,7 @@ class HyperpropAdapter:
                 orders[str(o["id"])] = o
         self.snap = {"t": now, "pos": pos, "orders": orders}
         self.snap_err = None
+        self._cb_until = 0
         return self.snap
 
     def _fresh(self) -> bool:
@@ -860,6 +898,7 @@ class HyperpropAdapter:
             lg["status"], lg["bracket_qty"] = "protected", abs(p["qty"]) if p else lg["filled"]
             lg.setdefault("bracket_at", self.clock())
             lg.pop("repair_at", None)
+            lg.pop("unverified_since", None)
             return {"ok": True, "stop": lg["stop"], "target": lg["target"], "stop_state": "WORKING"}
         if p is None:                                   # flat already (the bracket fired at once / a hand close): booked by tick()
             lg["status"] = "protected"
@@ -874,6 +913,12 @@ class HyperpropAdapter:
             except ApiError as e:
                 self._risk(f"set-bracket failed ({e})")
             s2 = self._snapshot(force=True)
+            if s2 is None:                             # a read blip after the repair: no evidence either way, never flatten on it
+                lg["status"] = "unprotected"
+                lg.setdefault("unverified_since", self.clock())
+                self._risk(f"stop of {lg['side']} {lg['filled']} {lg['instrument']} re-sent but Hyperprop is unreadable: NOT confirmed. "
+                           f"Retrying every poll; flattened if still unconfirmed after {UNVERIFIED_FLAT_S:.0f}s. Check Hyperprop.", alert=True)
+                return {"ok": False, "error": "stop re-sent, not confirmed yet (Hyperprop unreadable): retried every poll"}
             if s2 is not None:
                 stop_o, tgt_o = self._children(lg, s2)
                 p = s2["pos"].get(hp_contract(lg["instrument"]))
@@ -883,6 +928,7 @@ class HyperpropAdapter:
                     lg["target_id"] = str(tgt_o["id"]) if tgt_o is not None else lg.get("target_id")
                     lg["status"], lg["bracket_qty"] = "protected", abs(p["qty"]) if p else lg["filled"]
                     lg.setdefault("bracket_at", self.clock())
+                    lg.pop("unverified_since", None)
                     self._log("risk", f"Hyperprop: stop of {lg['entry_id']} was missing / wrong: set again at {lg['stop']}")
                     return {"ok": True, "stop": lg["stop"], "target": lg["target"], "note": "stop re-set (set-bracket)"}
         self._note_problem("stop not confirmed at Hyperprop after the fill: position flattened")
@@ -1151,6 +1197,12 @@ class HyperpropAdapter:
                     self._ws_drops_seen = st.drops
                 s = self._snapshot(force=True)
                 if s is None:
+                    for lg in [x for x in self.legs if x.get("unverified_since") and x["status"] == "unprotected"]:
+                        if now - float(lg["unverified_since"]) >= UNVERIFIED_FLAT_S and now - float(lg.get("close_sent") or 0) > self.CLOSE_RETRY_S:
+                            self._risk(f"stop still unconfirmed after {now - float(lg['unverified_since']):.0f}s (Hyperprop unreadable): "
+                                       "closing the position", alert=True)
+                            self._cb_until = 0
+                            self._close([lg], "stop unconfirmed")
                     if self.legs and now - float(self.snap_err and self.snap_err["t"] or now) >= 0:
                         k = int(now // 300)
                         if getattr(self, "_stale_alert", None) != k:
@@ -1375,7 +1427,7 @@ def check(env=None, http=None) -> dict:
     ad.clock, ad._sleep, ad._tok, ad._tok_fail, ad.hp_id = time.time, time.sleep, None, {"n": 0, "next": 0.0}, ""
     ad.trace, ad._alert_fn, ad.last_error = deque(maxlen=50), (lambda t: None), None
     ad._log = lambda *a, **k: None
-    out = {"key": load_key(ad.env_vars) is not None, "key_file": key_path(ad.env_vars)}
+    out = {"key": load_key(ad.env_vars) is not None, "key_file": KEY_SHOWN}
     if not out["key"]:
         return {**out, "ok": False, "error": "no key saved (tools/bat/HYPERPROP_KEY.bat)"}
     try:
@@ -1418,14 +1470,15 @@ def main(argv=None) -> int:
         except ValueError as e:
             print(f"  [FIX] {e}. Nothing saved.")
             return 1
-        print(f"  [OK] Key saved outside the bot folder ({p}). It is never shown or sent anywhere but api.hyperprop.com.")
+        k = load_key() or ""
+        print(f"  [OK] Key ending ..{k[-4:]} saved in {KEY_SHOWN} (outside the bot folder). It is never shown or sent anywhere but "
+              "api.hyperprop.com.")
         r = check()
         if not r.get("ok"):
             print(f"  [FIX] {r.get('error')}")
             return 1
-        print(f"  [OK] Hyperprop answered: {r.get('accounts', 0)} account(s) reachable. Their ids (TRADE_HOME > add account > 8 asks for one):")
-        for i, x in enumerate(r.get("_ids") or [], 1):
-            print(f"   {i}  {x}")
+        print(f"  [OK] Hyperprop answered: {r.get('accounts', 0)} account(s) reachable: "
+              + ", ".join(f"..{str(x)[-4:]}" for x in r.get("_ids") or []) + ". Add one: TRADE_HOME > 1 > H.")
         return 0
     if a.forget_key:
         try:
@@ -1445,7 +1498,7 @@ def main(argv=None) -> int:
         return 0
     from . import rapid as rp
     rows = [(sl, rp.read(rp.slot_path(sl))) for sl in rp.SLOTS]
-    print(json.dumps({"key_set": load_key() is not None, "key_file": key_path(),
+    print(json.dumps({"key_set": load_key() is not None, "key_file": KEY_SHOWN,
                       "slots": {sl: {"broker": (b or {}).get("broker") or "ninjatrader", "armed": bool((b or {}).get("armed"))}
                                 for sl, b in rows if b}}, indent=1))
     return 0
