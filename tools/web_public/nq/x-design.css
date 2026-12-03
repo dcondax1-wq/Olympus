@@ -1,16 +1,12 @@
-/* NQ DASH v6 "OLYMPUS DECK" design system, core (art director lane "design", 2026-12-03). Every v5 class still works.
-   Depth: a deep background (x-gl), glass panels with a violet rim light and gold hairline on focus, raised hero numbers, CSS 3D tilt.
-   Palette: black depths, violet #9d59ee, gold #f1c14b accents only, mint #77db89 good, red #ff6b81 bad. Tokens --x-* at zero specificity.
-   Motion: transform/opacity only, 200-350 ms ease-out; reduced motion / html.x-lowpower stop it. Lazy half: x-design-more.css.
-   How to use: research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md */
+/* NQ DASH v6 OLYMPUS DECK design system, core (lane design). Every v5 class still works. How to use: research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md */
 /* 1. TOKENS */
 :where(:root) {
 --x-bg0: #000000; --x-bg1: #05040a; --x-bg2: #0b0912; --x-bg3: #14111c; --x-bg4: #1d1828;
---x-glass: rgba(22, 17, 34, .62); --x-glass-2: rgba(30, 22, 46, .72); --x-glass-solid: #120f1a; --x-blur: 18px;
+--x-glass: rgba(22, 17, 34, .62); --x-glass-2: rgba(30, 22, 46, .72); --x-glass-solid: #120f1a; --x-blur: var(--nqx-blur, 16px);
 --x-card-a: #16131e; --x-card-b: #050309; --x-card-hi: rgba(236, 226, 255, .08);
 --x-line: #3e255e; --x-line-2: #4d2e76; --x-line-soft: rgba(157, 89, 238, .18); --x-rim: rgba(186, 140, 255, .55);
 --x-violet: #9d59ee; --x-violet-rgb: 157, 89, 238; --x-lav: #dacbf0; --x-deep: #2a1748;
---x-gold: #f1c14b; --x-gold-rgb: 241, 193, 75; --x-hair: linear-gradient(90deg, transparent, rgba(241, 193, 75, .85), transparent);
+--x-gold: #f1c14b; --x-gold-rgb: 241, 193, 75; --x-gold-glass: #f1c14b; /* gold on glass: always full alpha (low-alpha gold over violet turns brown) */ --x-hair: linear-gradient(90deg, transparent, rgba(241, 193, 75, .85), transparent);
 --x-up: #77db89; --x-up-rgb: 119, 219, 137; --x-dn: #ff6b81; --x-dn-line: #ff4d6a; --x-dn-rgb: 255, 77, 106; --x-warn: #f1c14b;
 --x-text: #f2eefa; --x-soft: #cfc7de; --x-muted: #9d95b0;
 --x-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
@@ -28,7 +24,8 @@
 --x-e2: 0 1px 0 var(--x-card-hi) inset, 0 0 0 1px rgba(var(--x-violet-rgb), .06) inset, 0 12px 30px -8px rgba(0, 0, 0, .75), 0 0 26px -6px rgba(var(--x-violet-rgb), .22);
 --x-e3: 0 1px 0 var(--x-card-hi) inset, 0 24px 60px -12px rgba(0, 0, 0, .85), 0 0 44px -8px rgba(var(--x-violet-rgb), .4);
 --x-glow: 0 0 18px rgba(var(--x-violet-rgb), .45);
---x-ease: cubic-bezier(.2, .8, .2, 1); --x-spring: cubic-bezier(.34, 1.4, .5, 1); --x-fast: 200ms; --x-med: 280ms; --x-slow: 350ms;
+/* timing = motion lane's tokens (x-motion.css); fallbacks apply when x-motion is not loaded */
+--x-ease: var(--nqm-ease, cubic-bezier(.2, .8, .2, 1)); --x-spring: var(--nqm-spring, cubic-bezier(.34, 1.4, .5, 1)); --x-fast: var(--nqm-fast, 200ms); --x-med: var(--nqm-base, 280ms); --x-slow: var(--nqm-slow, 350ms);
 --x-tap: 44px; --x-tilt: 6deg;
 }
 /* 2. BASE */
@@ -77,11 +74,11 @@
 .x-card__title .x-ico { margin-right: 6px; color: var(--x-violet); }
 .x-card__foot { margin-top: var(--x-3); font-size: var(--x-fs-sm); color: var(--x-muted); }
 /* 3D tilt: NQX.design.tilt(el) writes --x-rx / --x-ry from the finger; the sheen follows */
-.x-tilt { transform: perspective(900px) rotateX(var(--x-rx, 0deg)) rotateY(var(--x-ry, 0deg)); transform-style: preserve-3d; transition: transform var(--x-slow) var(--x-ease); will-change: transform; }
+.x-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, var(--x-rx, 0deg))) rotateY(var(--nqm-ry, var(--x-ry, 0deg))); transform-style: preserve-3d; transition: transform var(--x-slow) var(--x-ease); will-change: transform; }
 .x-tilt.is-tilting { transition: transform 80ms linear; }
 .x-tilt__sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity var(--x-med) linear;
-  background: radial-gradient(60% 50% at var(--x-mx, 50%) var(--x-my, 0%), rgba(236, 226, 255, .14), transparent 70%); }
-.x-tilt.is-tilting .x-tilt__sheen { opacity: 1; }
+  background: radial-gradient(60% 50% at var(--nqm-gx, var(--x-mx, 50%)) var(--nqm-gy, var(--x-my, 0%)), rgba(236, 226, 255, .14), transparent 70%); }
+.x-tilt.is-tilting .x-tilt__sheen, .x-tilt[style*="--nqm-gx"] .x-tilt__sheen { opacity: 1; }
 .x-lift { transform: translateZ(24px); }
 /* age chip v6: one style everywhere. data-age = live (pulsing mint dot) | min ("3 min") | stale (red STALE + time) | none | demo */
 .x-age { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; height: 22px; padding: 0 9px; border-radius: var(--x-r-pill); white-space: nowrap;
@@ -117,9 +114,11 @@
 .x-hero.is-dn .x-hero__floor { background: radial-gradient(50% 60% at 50% 100%, rgba(var(--x-dn-rgb), .5), transparent); }
 /* odometer: each digit is a column of 0-9 moved by transform */
 .x-odo { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
-.x-odo__c { display: inline-block; height: 1em; }
-.x-odo__d { display: inline-flex; flex-direction: column; height: 1em; }
-.x-odo__d > span { display: block; height: 1em; line-height: 1; transform: translateY(calc(var(--x-n, 0) * -100%)); transition: transform var(--x-slow) var(--x-spring); }
+.x-odo__c { display: inline-block; height: 1em; } .x-odo__c::before { content: attr(data-c); }
+.x-odo__d { display: inline-block; height: 1em; overflow: hidden; }
+.x-odo__d::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; white-space: pre; line-height: 1; transform: translateY(calc(var(--x-n, 0) * -10%)); transition: transform var(--x-slow) var(--x-spring); }
+/* the one 'no number' mark: an em dash in the stat font, muted */
+.x-none { color: var(--x-muted) !important; font-family: var(--x-display); font-weight: 600; text-shadow: none !important; }
 /* 6. STAT TILE + METRIC GRID */
 .x-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--x-2); }
 .x-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -135,10 +134,9 @@
 .x-ring { position: relative; display: inline-grid; place-items: center; width: var(--x-ring, 96px); height: var(--x-ring, 96px); flex: 0 0 auto; }
 .x-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .x-ring__track { fill: none; stroke: rgba(var(--x-violet-rgb), .14); }
-.x-ring__arc { fill: none; stroke: var(--x-violet); stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(var(--x-violet-rgb), .8)); }
-.x-ring--up .x-ring__arc { stroke: var(--x-up); filter: drop-shadow(0 0 5px rgba(var(--x-up-rgb), .7)); }
-.x-ring--dn .x-ring__arc { stroke: var(--x-dn-line); filter: drop-shadow(0 0 5px rgba(var(--x-dn-rgb), .7)); }
-.x-ring--done .x-ring__arc { stroke: var(--x-gold); filter: drop-shadow(0 0 6px rgba(var(--x-gold-rgb), .8)); }
+/* glow = a wide faint copy of the arc under it (static; no filter repaint) */
+.x-ring__arc { fill: none; stroke: var(--x-violet); stroke-linecap: round; } .x-ring__glow { opacity: .28; }
+.x-ring--up .x-ring__arc { stroke: var(--x-up); } .x-ring--dn .x-ring__arc { stroke: var(--x-dn-line); } .x-ring--done .x-ring__arc { stroke: var(--x-gold); }
 .x-ring__mid { position: relative; text-align: center; line-height: 1.05; }
 .x-ring__val { display: block; font: 700 calc(var(--x-ring, 96px) * .24)/1 var(--x-display); font-variant-numeric: tabular-nums; }
 .x-ring__lbl { display: block; margin-top: 3px; font-size: var(--x-fs-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--x-muted); }
@@ -202,7 +200,7 @@
   background: none; color: var(--x-muted); font: 650 var(--x-fs-2xs)/1 var(--x-font); letter-spacing: .02em; transition: transform var(--x-fast) var(--x-spring), color var(--x-fast) linear; }
 .x-tab__ico { font-size: 22px; line-height: 1; display: grid; place-items: center; }
 .x-tab[aria-current="page"], .x-tab[aria-selected="true"] { color: var(--x-text); background: radial-gradient(80% 90% at 50% 0%, rgba(var(--x-violet-rgb), .35), transparent 75%); }
-.x-tab[aria-current="page"] .x-tab__ico, .x-tab[aria-selected="true"] .x-tab__ico { color: var(--x-lav); filter: drop-shadow(0 0 6px rgba(var(--x-violet-rgb), .9)); transform: translateY(-1px); }
+.x-tab[aria-current="page"] .x-tab__ico, .x-tab[aria-selected="true"] .x-tab__ico { color: var(--x-lav); transform: translateY(-1px); }
 .x-tab[aria-current="page"]::after, .x-tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: 3px; width: 16px; height: 2px; border-radius: 1px; background: var(--x-gold); box-shadow: 0 0 6px var(--x-gold); }
 .x-tab:active { transform: scale(.92); }
 /* 12. MOTION: live glow, dot, flip, flash, card enter */
@@ -221,18 +219,20 @@
 @keyframes xFlash { from { opacity: 1; } to { opacity: 0; } }
 .x-enter { opacity: 0; transform: translateY(16px); }
 .x-enter.is-in { opacity: 1; transform: none; transition: opacity var(--x-slow) var(--x-ease), transform var(--x-slow) var(--x-ease); transition-delay: var(--x-delay, 0ms); }
-.x-enter.is-in.x-tilt { transform: perspective(900px) rotateX(var(--x-rx, 0deg)) rotateY(var(--x-ry, 0deg)); }
+.x-enter.is-in.x-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, var(--x-rx, 0deg))) rotateY(var(--nqm-ry, var(--x-ry, 0deg))); }
 .x-ring.x-pop { animation: xPop var(--x-slow) var(--x-spring) both; } @keyframes xPop { from { opacity: 0; transform: scale(.86); } }
+/* loops pause while their card is off screen */
+.x-off *, .x-off::after, .x-off::before { animation-play-state: paused !important; }
 /* 13. REDUCED MOTION, LOW POWER, SUNLIGHT */
 @media (prefers-reduced-motion: reduce) {
   .x-skel::after, .x-pill[data-state="go"]::after, .x-live::after, .x-dot, .x-age::before, .x-flip.is-flip-up, .x-flip.is-flip-dn, .x-flash.is-flash-up::before, .x-flash.is-flash-dn::before, .x-ring.x-pop, .x-expand[open] > :not(summary) { animation: none !important; }
   .x-live::after { opacity: .4; }
   .x-enter, .x-enter.is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
   .x-tilt, .x-tilt.is-tilting { transform: none !important; transition: none !important; } .x-tilt__sheen { display: none; }
-  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d > span, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
+  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d::before, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
 }
 html.x-calm .x-skel::after, html.x-calm .x-pill::after, html.x-calm .x-live::after, html.x-calm .x-dot, html.x-calm .x-age::before { animation: none !important; }
-html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }
+html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar, html[data-motion=low] .x-glass--blur, html[data-motion=low] .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }
 @media (prefers-reduced-transparency: reduce) { .x-glass--blur, .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); } }
 html.sun .x-card { background: #000; border-color: #8a6cc0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.sun .x-muted, html.sun .x-k, html.sun .x-metric__k, html.sun .x-tile__k { color: #ddd6ea; }
