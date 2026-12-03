@@ -71,8 +71,56 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-99 entries from docs/TESTED_AND_REJECTED.md, newest first.
+148 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-02 intermarket / regime brain ...**
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[Zlarior (LIT)]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 Context edge** · [[ATLAS]]
+- **2026-12-02 V1 ATLAS no entries in the Tier-1 release hour** · [[ATLAS]]
+- **2026-12-02 V2 ATLAS no RTH** · [[ATLAS]]
+- **2026-12-02 V3 ATLAS skip the whole Tier-1 day, re-run on 0-mismatch replays ...** · [[ATLAS]]
+- **2026-12-02 V4 LIT no entries in the Tier-1 release hour** · [[Zlarior (LIT)]]
+- **2026-12-02 V5 LIT no RTH entries on a Tier-1 date** · [[Zlarior (LIT)]]
+- **2026-12-02 V6 LIT skip the whole Tier-1 day, re-run** · [[Zlarior (LIT)]]
+- **2026-12-02 Factory round 3**
+- **2026-12-02 Factory round 3: pm_room_level_draw**
+- **2026-12-02 Factory round 3: lc_room_level_draw**
+- **2026-12-02 Factory round 3: lc_exhaustion_sweep**
+- **2026-12-02 Factory round 3: pm_exhaustion_sweep**
+- **2026-12-02 Factory round 3: sunday_gap_settle**
+- **2026-12-02 One position vs stacking a 2nd entry**
+- **2026-12-02 Rapid EOD 25K plan** · [[Zlarior (LIT)]], [[ATLAS]], [[Rapid lanes]]
+- **2026-12-02 Fleet daily loss cap**
+- **2026-12-02 LIT Asia slot re-check by session ...** · [[Zlarior (LIT)]]
+- **2026-12-02 Order-flow features on LIT + ATLAS ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-01 DOL ENGINE: learned draw map + 12 hybrid exits**
+- **2026-12-01 LEARNED exit for LIT + ATLAS** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-01 Draw-on-liquidity targets**
+- **2026-12-01 Owner targets: fixed full exit at 2 / 2.5 / 3 / 4R, lock +1.5R once ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-11-30 night edge hunt** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-11-30 ATLAS members on ES** · [[ATLAS]]
+- **Factory batch multimarket-2026-11-30: vwap_reclaim_am**
+- **Factory batch multimarket-2026-11-30: value_area_reentry**
+- **Factory batch multimarket-2026-11-30: overnight_inventory_fade**
+- **Factory batch multimarket-2026-11-30: nq_es_open_divergence**
+- **Factory batch multimarket-2026-11-30: sweep_thrust3**
+- **Factory batch multimarket-2026-11-30: monday_weekend_gap**
+- **Factory batch multimarket-2026-11-30: month_end_flow**
+- **Factory batch multimarket-2026-11-30: midday_range_break**
+- **2026-11-30 stop-hunt candidates re-check ...**
+- **2026-11-30 ATLAS MACD member breakeven / profit lock ...** · [[ATLAS]]
+- **2026-11-30 EMPIRE wild-swing breakout for LIT's starved high-ATR weeks ...** · [[Zlarior (LIT)]]
+- **News second move / fade-failed-first-move / FOMC drift** · [[ATLAS]]
 - **Exit realism / touch-not-fill** · [[Zlarior (LIT)]], [[ATLAS]] · [[exitreal-2026-11-26|Exit + backtest realism]]
 - **LIT fragility audit** · [[Zlarior (LIT)]] · [[lit-fragility-2026-11-26|How fragile is LIT]]
 - **News-day playbook** · [[news-playbook-2026-11-26|News-day playbook]]
@@ -172,6 +220,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **2026-11-28 BIAS MACHINE v1**
 - **2026-11-28 bias as a filter** · [[Zlarior (LIT)]], [[ATLAS]], [[BLITZ (paper)]]
 - **2026-11-28 ATLAS NY pre-market / London** · [[ATLAS]]
+- **2026-11-30 Fleet sizing / timing levers**
 
 ## Rejected in the write-ups
 
