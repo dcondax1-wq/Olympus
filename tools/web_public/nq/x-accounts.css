@@ -1,7 +1,7 @@
 /* THE ACCOUNTS VAULTS (DASH v6 "OLYMPUS DECK", lane accounts). Layout on design's v6 kit (x-design.css: x-card glass + rim + tilt,
    x-hero, x-tile, x-sechead, x-age, x-sheet): --x-* tokens only, the 5 type roles (--x-t-caption 11 / body 14 / title 18 / stat 24 / hero).
    The rings: SVG posters under the shared 3D engine's canvas (lane gl). Motion: design's tokens, transform / opacity, off when reduced. */
-.xacc { display: block; max-width: 1400px; margin: 0 auto; color: var(--x-text); }
+.xacc { display: block; width: 100%; max-width: 1400px; margin: 0 auto; color: var(--x-text); }
 .xacc .x-num, .xa-sheet .x-num { font-family: var(--x-data, var(--x-display)); font-variant-numeric: tabular-nums; }
 .xa-up, .xa-ok { color: var(--x-up); } .xa-dn, .xa-bad { color: var(--x-dn); } .xa-warn { color: var(--x-gold); } .xa-n, .xa-none { color: var(--x-text); }
 .xa-ic { width: 16px; height: 16px; flex: 0 0 auto; }
@@ -61,7 +61,7 @@
 .xa-strip { display: flex; flex-direction: column; transition: transform var(--x-slow) var(--x-ease); } .xa-strip span { display: block; height: 1.05em; }
 
 /* ---------------------------------------------------------------- the rings (SVG posters; the shared engine draws over them) */
-.xa-main { display: grid; grid-template-columns: 124px 1fr; gap: var(--x-4); align-items: center; margin: var(--x-3) 0 var(--x-1); }
+.xa-main { display: grid; grid-template-columns: 124px 1fr; gap: var(--x-4); align-items: center; margin: var(--x-3) calc(-1 * var(--x-2)) var(--x-1); padding: var(--x-2); border-radius: var(--x-r-md); }
 .xa-side2 { display: grid; gap: var(--x-3); min-width: 0; }
 .xa-chip { display: flex; align-items: center; gap: var(--x-2); min-width: 0; }
 .xa-ct { display: flex; flex-direction: column; min-width: 0; }
@@ -75,7 +75,7 @@
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
 .xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has DRAWN that view (v7: views off screen wait), never blank   /* gl draws the arcs and the rule tick (ringGauge ticks) */
+.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has drawn */
 .xa-rtrack { fill: var(--x-bg1); stroke: rgba(var(--x-violet-rgb), .4); stroke-width: 6; }   /* critic r3: a visible track (.4, like cockpit) */
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
@@ -103,7 +103,7 @@
 .xa-sk0 { border-radius: var(--x-r-card); background: var(--x-glass); animation: xa-shim 1.4s linear infinite; }
 /* motion r9: placeholder = card, by construction: every card gets a MIN height a few px above its real v7 height (390: fleet 437, vault 278,
    funded with coins + path 388), and its placeholder that same height, so mounting moves nothing even when fonts / the kit shift a pixel */
-.xacc { --xa-hf: 446px; --xa-hv: 288px; --xa-hvf: 398px; --xa-hm: 72px; }
+.xacc { --xa-hf: 446px; --xa-hv: 304px; --xa-hvf: 414px; --xa-hm: 72px; }
 @media (min-width: 720px) { .xacc { --xa-hf: 372px; } }
 .xa-fleet { min-height: var(--xa-hf); align-content: start; }
 .xa-vault { min-height: var(--xa-hv); } .xa-vault.xa-haspath { min-height: var(--xa-hvf); } .xa-vault.xa-mini { min-height: var(--xa-hm); }
@@ -183,3 +183,19 @@
 @keyframes xa-coin { from { transform: rotateY(180deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes xa-shield { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .45); } 50% { box-shadow: 0 0 0 5px rgba(var(--x-up-rgb), 0); } }
 @media (prefers-reduced-motion: reduce) { .xa-sweep, .xa-scan, .xa-cells::after { display: none; } }
+.xa-new{font:700 var(--x-t-caption)/1 var(--x-data,var(--x-display));padding:4px 7px;border-radius:var(--x-r-sm);color:var(--x-gold);border:1px dashed}
+/* v8: the 7-day orbit, the payout beacon, the money stream row */
+.xa-k7o{gap:6px}.xa-orb{width:26px;height:26px;margin:-2px 0;overflow:visible;flex:none}
+.xa-otrack{fill:none;stroke:rgba(var(--x-violet-rgb),.35);stroke-width:1}
+.xa-ocomet{fill:none;stroke:var(--x-gold);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:14 86;transform-origin:20px 20px;animation:xa-spin 7s linear infinite;filter:drop-shadow(0 0 3px var(--x-gold))}
+.xa-om{fill:var(--x-bg1);stroke:rgba(var(--x-violet-rgb),.5);stroke-width:.8}
+.xa-om-ok{fill:var(--x-up);stroke:none;filter:drop-shadow(0 0 2px var(--x-up))}.xa-om-warn{fill:var(--x-gold);stroke:none}.xa-om-bad{fill:var(--x-dn);stroke:none}
+.xa-onow{stroke:var(--x-gold);stroke-width:1.2}
+.xa-ocore{fill:rgba(var(--x-violet-rgb),.35)}.xa-oc-warn{fill:var(--x-gold)}.xa-oc-bad{fill:var(--x-dn)}
+@keyframes xa-spin{to{transform:rotate(360deg)}}
+.xa-beacon{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--x-gold);box-shadow:0 0 10px var(--x-gold);pointer-events:none}
+.xa-beacon::before,.xa-beacon::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--x-gold);animation:xa-ping 2.4s var(--x-ease-expo,ease-out) infinite}
+.xa-beacon::after{animation-delay:1.2s}
+@keyframes xa-ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.xa-peta{color:var(--x-gold)}
+@media (prefers-reduced-motion:reduce){.xa-ocomet,.xa-beacon::before,.xa-beacon::after{animation:none}}

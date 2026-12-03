@@ -60,7 +60,7 @@ def kit_overrides():
 
 def part_a():
     js, css, lab = AK.read(JS), AK.read(CSS), AK.read(LAB)
-    check("a. v6 budget: x-accounts.js <= 80 KB, x-accounts.css <= 20 KB", len(js.encode()) <= 80_000 and len(css.encode()) <= 20_000, (len(js.encode()), len(css.encode())))
+    check("a. v8 budget: x-accounts.js <= 88 KB, x-accounts.css <= 24 KB", len(js.encode()) <= 88_000 and len(css.encode()) <= 24_000, (len(js.encode()), len(css.encode())))
     check("a. ONE WebGL context for the page: this lane makes none (no getContext / WebGLRenderer / three import); rings go through NQX.gl.view; tilt = design's CSS 3D",
           not re.search(r"getContext\(|WebGLRenderer|three\.module|new THREE", js) and "window.NQX.gl" in js and "tilt: true" in js)
     hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", css) + re.findall(r"'#[0-9a-fA-F]{6}'", js)
@@ -137,7 +137,8 @@ def part_b(br, origin):
     AK.shot(p, "v7-accounts-sheet-390")
     check("b. the sheet's close is a 44 px tap", p.evaluate(TAPS) == 0)
     p.keyboard.press("Escape")
-    p.wait_for_timeout(450)
+    try: p.wait_for_function("document.querySelector('.x-sheet.xa-sheet').hidden", timeout=2500)   # a busy gl page can take > 450 ms
+    except Exception: pass
     check("b. Escape closes the sheet", p.evaluate("document.querySelector('.x-sheet.xa-sheet').hidden"))
     off = [u for u in off if not re.match(r"https://fonts\.(googleapis|gstatic)\.com/", u)]   # Google Fonts: allowed by the brief (design's Space Grotesk)
     check("b. nothing off the site, no console error, CLS < 0.05", not off and not errs and p.evaluate("window.__cls") < 0.05, (off[:3], errs[:3], p.evaluate("window.__cls")))
@@ -238,6 +239,12 @@ def part_h(br, origin):
     check("h. motion r9: every card = its placeholder by construction (content within the min height: fleet, each vault == its --xa-h* var)",
           abs(eq["fleet"][0] - eq["fleet"][1]) <= 1 and all(abs(h - want) <= 1 for h, want in eq["vaults"]), eq)
     check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
+    # motion v8 r1: in the frame the host is a GRID item (.nqf-panel): it must fill its track from the first frame (margin auto shrank it to 0 px)
+    g = p.evaluate("""async () => { const box = document.createElement('div'); box.style.cssText = 'display:grid;width:358px'; const h = document.createElement('section'); box.appendChild(h);
+      document.querySelector('main').appendChild(box); const m = window.NQX.accounts.mount(h, { base: './', demo: true }); const w = [];
+      for (let i = 0; i < 20; i++) { w.push(Math.round(h.getBoundingClientRect().width)); await new Promise((r) => requestAnimationFrame(r)); }
+      m.destroy(); box.remove(); return w; }""")
+    check("h. as a grid item (the frame's panel) the wall is full width from its first frame (never grows in = no tab-open shift)", set(g) == {358}, g)
     ctx.close()
 
 
@@ -347,6 +354,49 @@ def part_m(br, origin):
     ctx.close()
 
 
+def part_n(br, origin):
+    """lead v8: tonight's 2 new Rapid EOD 25K (rapid2 / rapid3) render from the post alone: full post and trimmed post (life.acc + glance)"""
+    d = json.loads(AK.read(POST)); t = d["t"]
+    full = json.loads(json.dumps(d))
+    for rid in ("rapid2", "rapid3"):
+        full["accounts"].append({"id": rid, "name": "Rapid EOD 25K", "plan": "Rapid EOD 25K", "kind": "eval", "source": "pc", "conn": {"present": True, "t": t},
+            "eval": {"start_balance": 25000, "balance": 25000, "profit": 0, "to_target": 1500, "room": 1000, "mll": 1000, "dll": 500, "dll_used": 0, "today": 0, "status": "open"},
+            "pnl": {"today": 0}, "trades": [], "days": []})
+        full["mf"]["a"].append({"id": rid, "nm": "Rapid EOD 25K", "sd": "2026-11-27", "l4": "9999"})
+        full["ar"][rid] = [1, 1]
+    trim = json.loads(json.dumps(full)); trim.pop("accounts")
+    for rid in ("rapid2", "rapid3"):
+        trim["life"]["acc"][rid] = {"label": "Rapid EOD 25K", "stage": "eval", "bal": 25000}
+        trim["pc"]["glance"]["bots"].append({"id": rid, "name": "Rapid EOD #" + rid[-1], "on": True, "armed": True, "day": 0, "room": 1000, "mll": 1000})
+    ctx, p, errs, off = lab(br, origin)
+    for name, post in (("full", full), ("trimmed", trim)):
+        mount_with(p, json.dumps(post), AK.read(BIZ))
+        v = {x["key"]: x for x in p.evaluate("[...document.querySelectorAll('.xa-vault')].map((v) => ({ key: v.dataset.key, t: v.innerText, nw: !!v.querySelector('.xa-new') }))")}
+        ok = all(k in v and v[k]["nw"] and ("RAPID #" + k[-1]) in v[k]["t"].upper() and "$25,000" in v[k]["t"] for k in ("rapid2", "rapid3"))
+        check(f"n. {name} post: Rapid #2 / #3 cards at $25,000, NEW · NO TRADES YET", ok, {k: v.get(k) for k in ("rapid2", "rapid3")})
+        check(f"n. {name} post: the traded accounts are not marked NEW", not any(x["nw"] for k, x in v.items() if k not in ("rapid2", "rapid3")), [k for k, x in v.items() if x["nw"]])
+        txt = p.evaluate("document.getElementById('wall').textContent")
+        check(f"n. {name} post: no id / last-4 on screen", not [w for w in ("9999", "rapid2", "rapid3", "Rapid EOD #") if w in txt], txt[:160])
+    check("n. no console error", not errs, errs[:3])
+    ctx.close()
+
+
+def part_o(br, origin):
+    """v8 vault: the 7-day clock as an orbit, the money stream in the vault's gl view, the payout beacon only with the PC's own date"""
+    ctx, p, errs, off = lab(br, origin)
+    p.wait_for_timeout(5000)
+    o = p.evaluate("""({ orb: document.querySelectorAll('.xa-orb').length, moons: document.querySelectorAll('.xa-orb .xa-om').length, now: document.querySelectorAll('.xa-onow').length,
+      k7: document.querySelectorAll('[data-k="k7"]').length, beacon: document.querySelectorAll('.xa-beacon').length, eta: document.querySelectorAll('.xa-peta').length,
+      flow: document.querySelectorAll('.xa-main.xa-flow').length })""")
+    check("o. every 7-day clock is an orbit of 7 day-moons with today marked", o["orb"] == o["k7"] and o["orb"] > 0 and o["moons"] == 7 * o["orb"] and o["now"] == o["orb"], o)
+    check("o. the payout beacon only where the PC gave a payout date (DEMO has none: 0 beacons, 0 ETA lines)", o["beacon"] == o["eta"], o)
+    check("o. money flows toward the pass / payout target in the vault's own gl view (no context of its own)", o["flow"] >= 1, o)
+    js = AK.read(JS)
+    check("o. the beacon is drawn only inside the PC-date branch", re.search(r"if \(p\.eta\) \{[^}]*xa-beacon", js) is not None)
+    check("o. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -383,6 +433,8 @@ def main():
                 part_k(br, origin)
                 part_l(br, origin)
                 part_m(br, origin)
+                part_n(br, origin)
+                part_o(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()

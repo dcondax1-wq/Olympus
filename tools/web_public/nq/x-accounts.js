@@ -175,6 +175,8 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
     payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },
     dll: c.x.dll || null,   // features lane (Risk Shield): acctcore.dllOf {used, of, frac, text, lvl} | null (the daily-loss room, soft pause)   // the PC's funded tracker: payouts taken, $ paid to you
+    // lead v8: a brand-new account (tonight's Rapid #2 / #3): numbers in, no trade yet = "NEW · NO TRADES YET", never a broken-looking card
+    fresh: !!(c.has && Math.abs(num(G.profit) || 0) < 0.5 && !(mf && (num(mf.td) > 0 || mf.lt)) && !(c.clock && c.clock.lf)),
   };
 }
 
@@ -210,7 +212,14 @@ export function dateMath(t) {
 }
 
 /** the whole wall. src = { home, lite, biz, payday, forecast, ledger, coach, feedApi } */
+// motion v8 r2: the same load result built again within a second (features' 3 panels, the hero, the wall) = the same model, built once
+const BMEMO = new WeakMap();
 export function build(src, t) {
+  const m = isObj(src) ? BMEMO.get(src) : null, tt = num(t) || Date.now() / 1000;
+  if (m && Math.abs(m.t - tt) < 1) return m.W;
+  const W = build0(src, tt); if (isObj(src) && W) BMEMO.set(src, { t: tt, W }); return W;
+}
+function build0(src, t) {
   const S = isObj(src) ? src : {}, F = S.feedApi || (typeof window !== 'undefined' ? window.PC_FEED : null);
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
@@ -465,7 +474,43 @@ function holo(card) {
  *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
  *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
 const GLC = { up: 'mint', warn: 'gold', gold: 'gold', dn: 'red', violet: 'violet', none: 'violetMid' };
-function glRings(row, specs) {
+// v8 money stream: gold motes flow from where the account IS (the goal bar's fill) to the pass / payout target (its end); more motes the
+// closer it is. Real progress only (none at 0 or done); in the vault's own gl view (the ONE shared context), so reduced motion = none.
+let DOT = null;
+function dotTex(T3) {   // a soft round mote as a 16x16 data texture (no 2D canvas)
+  if (DOT) return DOT;
+  const N = 16, d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = Math.hypot(x - 7.5, y - 7.5) / 8, a = Math.max(0, 1 - r) ** 2; d.set([255, 255, 255, Math.round(a * 255)], (y * N + x) * 4); }
+  DOT = new T3.DataTexture(d, N, N); DOT.needsUpdate = true; return DOT;
+}
+function moneyStream(c, frac, colr) {
+  const T3 = c.THREE; if (!T3 || !(frac > 0 && frac < 1)) return null;
+  if (c.h && typeof c.h.emitter === 'function') {   // gl v8 (dash8-gl f6cda081): the engine's GPU emitter, money preset, aimed along the bar
+    const tier = (window.NQX.gl && window.NQX.gl.tier) || 'high', k = tier === 'low' ? 0.5 : 1, life = 1.4;
+    const em = c.h.emitter({ preset: 'money', shape: 'point', max: tier === 'low' ? 160 : 400, life, size: 0.17, spread: 0.12, dir: [1, 0, 0], gravity: [0, 0, 0], drag: 0, rate: 0 });
+    c.scene.add(em);
+    const E = { gl: true, a: [0, 0], b: [0, 0], amp: 0, tick() {} };
+    E.place = () => { const d = Math.max(0.01, E.b[0] - E.a[0]); em.set({ at: [E.a[0], E.a[1], 0.05], speed: d / (life * 1.4), spread: Math.min(0.3, E.amp / d) }); em.rate = Math.round((8 + 22 * frac) * k); };
+    return E;
+  }
+  const n = Math.round(10 + 26 * frac), pos = new Float32Array(n * 3), ph = new Float32Array(n), jy = new Float32Array(n);
+  for (let i = 0; i < n; i++) { ph[i] = i / n; jy[i] = (Math.random() * 2 - 1); }
+  const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  const mat = new T3.PointsMaterial({ map: dotTex(T3), color: colr, size: 0.22, transparent: true, opacity: 1, blending: T3.AdditiveBlending, depthWrite: false });
+  const pts = new T3.Points(geo, mat); pts.frustumCulled = false; c.scene.add(pts);
+  const M = { a: [0, 0], b: [0, 0], amp: 0.05, t0: performance.now(), n };
+  M.tick = () => {
+    const e = (performance.now() - M.t0) / 1000;
+    for (let i = 0; i < n; i++) {
+      const k = (ph[i] + e * 0.32) % 1, q = k * k * (3 - 2 * k);   // ease in-out: motes gather speed then settle into the target
+      pos[i * 3] = M.a[0] + (M.b[0] - M.a[0]) * q; pos[i * 3 + 1] = M.a[1] + jy[i] * M.amp * Math.sin(Math.PI * k) + 0.012 * Math.sin(e * 6 + i); pos[i * 3 + 2] = 0.05;
+    }
+    geo.attributes.position.needsUpdate = true;
+  };
+  return M;
+}
+
+function glRings(row, specs, money) {
   const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl && typeof window.NQX.gl.view === 'function' ? window.NQX.gl : null;
   if (!G) return null;
   try {
@@ -491,12 +536,34 @@ function glRings(row, specs) {
           g.position.set((cx - w / 2) * upp, (h / 2 - cy) * upp, 0); g.scale.setScalar((r.width * 26 / 64) * upp);
         });
       };
-      place(row.clientWidth, row.clientHeight);
+      // v8 3D: the hero ring leans back and follows the page tilt (frame's --nq-tx / --nq-ty on <html>) + a slow sway; read every 250 ms
+      const hero = gs[specs.findIndex((sp) => sp.big)] || null, RS = document.documentElement; let tx = 0, ty = 0, rd = 0;
+      const mny = money ? moneyStream(c, money.frac, c.h.color ? c.h.color('gold') : (c.C || {}).gold) : null;
+      const placeM = (w, h) => {
+        if (!mny) return;
+        const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, R = row.getBoundingClientRect(), b = row.querySelector('[data-k="ring-goal"] .xa-cells');
+        if (!b) return; const r = b.getBoundingClientRect(), y = h / 2 - (r.top + r.height / 2 - R.top), xa = r.left - R.left + r.width * money.frac, xb = r.right - R.left;
+        mny.a = [(xa - w / 2) * upp, y * upp]; mny.b = [(xb - w / 2) * upp, y * upp]; mny.amp = r.height * 1.4 * upp; if (mny.place) mny.place();
+      };
+      place(row.clientWidth, row.clientHeight); placeM(row.clientWidth, row.clientHeight);
       let ms = 0; gs.forEach((g, i) => { ms = Math.max(ms, g.set(specs[i].frac)); });
       if (c.invalidate) c.invalidate(ms + 120);
       row.classList.add('xa-gl');
-      return { update() {}, resize(w, h) { place(w, h); if (c.invalidate) c.invalidate(60); }, dispose() { row.classList.remove('xa-gl'); } };
-    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
+      if (mny) row.classList.add('xa-flow');
+      return {
+        update(dt, t) {
+          if (hero) {
+            const now = performance.now();
+            if (now - rd > 250) { rd = now; const cs = getComputedStyle(RS); tx = parseFloat(cs.getPropertyValue('--nq-tx')) || 0; ty = parseFloat(cs.getPropertyValue('--nq-ty')) || 0; }
+            const sw = Math.sin(now / 2400) * 0.06;
+            hero.rotation.x += ((-0.32 + ty * 0.35) - hero.rotation.x) * 0.08; hero.rotation.y += ((sw + tx * 0.35) - hero.rotation.y) * 0.08;
+          }
+          if (mny) mny.tick();
+        },
+        resize(w, h) { place(w, h); placeM(w, h); if (c.invalidate) c.invalidate(60); },
+        dispose() { row.classList.remove('xa-gl', 'xa-flow'); },
+      };
+    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, backdrop: 0.85, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
   } catch (_) { return null; }   // the posters stay
 }
 
@@ -549,8 +616,24 @@ function pathEl(T) {
     n.appendChild(lab); tr.appendChild(n);
   }
   w.appendChild(tr);
-  if (p.eta) w.appendChild(el('small', 'xa-peta', `PC: ~${payNice(p.eta)}`));
+  if (p.eta) {   // v8 payout ETA beacon: ONLY the PC payout card's own date (never a guess), pulsing on the payout node
+    const last = tr.querySelector('.xa-pn-max'); if (last) { const b = el('i', 'xa-beacon'); b.dataset.k = 'beacon'; last.appendChild(b); }
+    const e = el('small', 'xa-peta', `PC: ~${payNice(p.eta)}`); e.dataset.k = 'eta'; w.appendChild(e);
+  }
   return w;
+}
+
+// v8 the 7-day clock as an orbit: 7 day-moons round a track (lit = days left, in the clock's colour), a gold marker on today, a comet
+// circling (CSS; still under reduced motion). The same T.seg / T.clock the sheet's bar uses.
+function orbit(T) {
+  const seg = T.seg || [], left = Math.max(0, Math.min(7, T.clock.left)), o = sv('svg', { class: 'xa-orb', viewBox: '0 0 40 40', width: 26, height: 26, 'aria-hidden': 'true' });
+  o.append(sv('circle', { cx: 20, cy: 20, r: 15, class: 'xa-otrack' }), sv('circle', { cx: 20, cy: 20, r: 15, class: 'xa-ocomet', pathLength: 100 }));
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 - Math.PI / 2, on = seg[i] && seg[i] !== 'spent';
+    o.appendChild(sv('circle', { cx: (20 + 15 * Math.cos(a)).toFixed(2), cy: (20 + 15 * Math.sin(a)).toFixed(2), r: i === left - 1 ? 3.6 : 2.6, class: 'xa-om' + (on ? ' xa-om-' + seg[i] : '') + (i === left - 1 ? ' xa-onow' : '') }));
+  }
+  o.appendChild(sv('circle', { cx: 20, cy: 20, r: 5, class: 'xa-ocore xa-oc-' + (T.clock.lvl || 'ok') }));
+  return o;
 }
 
 // ---- one vault
@@ -569,6 +652,7 @@ function vault(T, onOpen, demo, nowS) {
   const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
   const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
   hd.appendChild(stg);
+  if (T.fresh) { const nw = el('span', 'xa-new', 'NEW · NO TRADES YET'); nw.dataset.k = 'new'; hd.appendChild(nw); }
   const sh = shield(T.armed.state); if (sh) hd.appendChild(sh);
   const mic = art.querySelector('.x-micro');   // design v7's micro label carries the source: no second caption
   if (mic) { mic.dataset.k = 'src'; mic.title = T.source.text; } else hd.appendChild(src);
@@ -602,11 +686,12 @@ function vault(T, onOpen, demo, nowS) {
   main.append(hr, side);
   inner.appendChild(main);
   main.dataset.k = 'rings';
-  art.__xaGl = () => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null })));
+  art.__xaGl = () => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null })),
+    T.ring.frac > 0 && T.ring.frac < 1 && T.ring.big !== 'Ready' ? { frac: T.ring.frac } : null);
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
-  if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
+  if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(T.seg ? orbit(T) : icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.classList.add('xa-k7o'); c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
   if (ft.childNodes.length) inner.appendChild(ft);
   const cn = coins(T); if (cn) inner.appendChild(cn);
   try { const K = KIT(); if (K && typeof K.parallax === 'function') K.parallax(art, 0.03); } catch (_) { /* no parallax */ }
@@ -738,7 +823,13 @@ async function load0(base, feed) {
   const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json'), '../home.json'), F.biz || getJSON(u('../business/accounts.json'), '../business/accounts.json'),
     F.payday || getJSON(u('../business/payday.json'), '../business/payday.json'), F.forecast || getJSON(u('../business/forecast.json'), '../business/forecast.json'),
     F.ledger || getJSON(u('./roi_ledger.json'), './roi_ledger.json'), lite]);
-  return { home, biz, payday, forecast, ledger, lite: L };
+  const d = { home, biz, payday, forecast, ledger, lite: L };
+  // motion v8 r2: the merge (PC_FEED.homeOver, the heavy part) runs HERE in its own task, never in a reader's fetch continuation: every
+  // reader of load() (the wall, summary, snapshot, features' build) gets d.h ready and its build() is the light part only
+  await new Promise((r) => setTimeout(r, 0));
+  try { const P = window.PC_FEED; d.h = P && P.homeOver ? merged(home, L, Date.now() / 1000) : null; } catch (_) { d.h = null; }
+  await new Promise((r) => setTimeout(r, 0));
+  return d;
 }
 
 export function mount(host, ctx) {
@@ -769,8 +860,10 @@ export function mount(host, ctx) {
     // motion r10: no task > 120 ms at 4x. The merge (PC_FEED.homeOver, ~200 ms cold) runs alone in its own task, build + paint after
     const task = () => new Promise((r) => setTimeout(r, 0));
     await task(); if (!alive) return;
-    try { const F = window.PC_FEED; if (F && F.homeOver) d.h = merged(d.home, d.lite, Date.now() / 1000); } catch (_) { d.h = null; }
-    await task(); if (!alive) return;
+    if (d.h === undefined) {   // load() merges in its own task now (motion r2); kept for a hand-made feed object
+      try { const F = window.PC_FEED; d.h = F && F.homeOver ? merged(d.home, d.lite, Date.now() / 1000) : null; } catch (_) { d.h = null; }
+      await task(); if (!alive) return;
+    }
     data = d; draw();
   };
   skeleton(host);
@@ -794,8 +887,16 @@ export function load(base, feed) {
 /** summary(base, nowS?) for the Command hero (frame lane): the SAME numbers as the wall, by the same build.
  *  -> { today: $ | null, todayText, todayLvl 'ok'|'bad'|'none', reportT (epoch s) | null, ageS | null, n, armed, on,
  *       tiles: [{ key, name, stage, today: $ | null, room: $ | null, roomPct 0-100 | null, roomLvl, goal: '$1,760' | 'Ready' | '—', goalPct | null, goalLabel }] } */
+// motion v8 r1: summary / snapshot built in the fetch's .then (226 ms frame). Now: the json lands -> own task: the merge (cached on the
+// shared load result, so the wall and every reader pay it once) -> own task: build. Each slice well under 120 ms at 4x.
+const slice = () => new Promise((r) => setTimeout(r, 0));
+async function loaded(base) {
+  const d = await load(base); await slice();
+  if (d.h === undefined) { try { const F = window.PC_FEED; d.h = F && F.homeOver ? merged(d.home, d.lite, Date.now() / 1000) : null; } catch (_) { d.h = null; } await slice(); }
+  return d;
+}
 export async function summary(base, nowS) {
-  const t = num(nowS) || Date.now() / 1000, W = build(await load(base), t), f = W.fleet;
+  const t = num(nowS) || Date.now() / 1000, W = build(await loaded(base), t), f = W.fleet;
   return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
     n: f.n, armed: f.armed, on: f.on,
     tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
@@ -813,7 +914,7 @@ export async function summary(base, nowS) {
  *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null }, dll: { used $, of $, pct, lvl } | null (daily loss used),
  *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
 export async function snapshot(base, nowS, opts) {
-  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await load(base), t), f = W.fleet;
+  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await loaded(base), t), f = W.fleet;
   const fr = (x) => (x === null || x === undefined ? null : Math.round(Math.max(0, Math.min(1, x)) * 100));
   const accounts = W.tiles.map((x) => {
     const F = x.ring.firstMin ? firstOf(x.G) : null, toGo = x.funded ? (x.ring.firstMin ? Math.max(0, Math.round(F.at - (x.G.profit || 0))) : x.G.left) : x.G.left;
