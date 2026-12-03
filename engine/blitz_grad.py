@@ -30,7 +30,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRAD_NAME = "blitz_grad.json"
 DECISIONS = os.path.join(ROOT, "tools", "web_public", "business", "decisions.json")
-DECIDE_ID = "blitz-graduated"
+DECIDE_ID = "lab-graduated"     # e4-publabel2: neutral (it rides the public bzl / ck.bzg blocks and decisions.json); was "blitz-graduated"
 TICK, PV = 0.25, 2.0
 SIM_FROM = "2026-12-01"
 

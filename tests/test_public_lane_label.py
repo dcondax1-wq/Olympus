@@ -58,6 +58,31 @@ def main() -> int:
     check("is_lane: the new label and the old one", PCC.is_lane([PCC.LANE_LABEL, "off", "x"]) and PCC.is_lane(["BLITZ", "off", "x"])
           and not PCC.is_lane(["LIT", "run", "x"]))
 
+    # red team 2026-12-02 (lead): the strategy room (nq/strat.js blitzState) reads the lane by its pillar label: LAB too
+    import re
+    import shutil
+    import subprocess
+    src = open(os.path.join(ROOT, "tools", "web_public", "nq", "strat.js"), encoding="utf-8").read()
+    fn = re.search(r"function blitzState\(L\) \{.*?\n\}\n", src, re.S)
+    node = shutil.which("node")
+    if fn and node:
+        js = ("const startsW = () => 'Not reported yet';\n" + fn.group(0) +
+              "const out = ['LAB', 'BLITZ'].map((l) => blitzState({ ck: { pl: [['LIT', 'run', 'x'], [l, 'paper', 'practice on Sim101: 3 of 40']] } }));\n"
+              "console.log(JSON.stringify(out));")
+        r = subprocess.run([node, "-e", js], capture_output=True, text=True, timeout=30)
+        try:
+            o = json.loads(r.stdout.strip() or "[]")
+        except ValueError:
+            o = []
+        check("nq/strat.js blitzState reads the LAB pillar (and old BLITZ posts): ON (paper) + its words",
+              len(o) == 2 and all(x.get("on") and "3 of 40" in x.get("line", "") for x in o), (o, r.stderr[-200:]))
+    else:
+        check("nq/strat.js blitzState found (node present)", False, (bool(fn), node))
+    from engine import blitz_grad as G
+    g = G.evaluate([], {}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
+    t = G.tiny(g) or {}
+    check("the graduation card id riding the public bzl block is neutral (no BLITZ)", t.get("card") and "blitz" not in str(t["card"]).lower(), t)
+
     n = sum(RES)
     print(f"\n{n}/{len(RES)} passed")
     return 0 if n == len(RES) else 1

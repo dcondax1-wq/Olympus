@@ -189,7 +189,7 @@ function today() {
   }
 }
 function blitzState(L) {
-  const pl = L.ck && Array.isArray(L.ck.pl) ? L.ck.pl.find((p) => Array.isArray(p) && p[0] === 'BLITZ') : null;
+  const pl = L.ck && Array.isArray(L.ck.pl) ? L.ck.pl.find((p) => Array.isArray(p) && (p[0] === 'LAB' || p[0] === 'BLITZ')) : null;   // e4-publabel2: LAB = the public label
   const p4 = Array.isArray(L.p4) ? L.p4[2] : null;
   const state = pl ? pl[1] : p4;
   if (state === 'paper' || state === 'run') return { on: true, word: 'ON (paper)', line: pl && pl[2] ? String(pl[2]) : 'Running on paper' };
