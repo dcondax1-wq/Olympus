@@ -542,13 +542,14 @@
     var lastY = window.pageYOffset || 0, settle = 0, raf = 0;
     function y() { return window.pageYOffset || root.scrollTop || 0; }
     function away(on) { if (on && d.activeElement === a) on = false; a.classList.toggle('oly-away', !!on); }
-    var late = 0;
-    function check() { raf = 0; clearTimeout(late); late = 0; away(covers(a)); }
-    // look right after a frame is painted (rAF, then a task): the layout is fresh then, so the look never forces an extra layout
-    // (a 3D app moving its labels every frame keeps its layouts-per-frame budget); a busy page that paints no frame for 700 ms
-    // is looked at anyway
+    var late = 0, moving = 0;
+    function check() { raf = 0; clearTimeout(late); late = 0; if (moving) return; away(covers(a)); }   // mid-scroll: the settle timer looks again
+    // look when the browser is idle (fix-kitscroll: the look's elementsFromPoint + getComputedStyle cost a layout; on a busy 3D page a
+    // rAF-then-task look still landed inside scroll frames), never while a scroll is in progress; a page that is never idle is looked
+    // at within 700 ms anyway (requestIdleCallback's timeout). No requestIdleCallback (Safari): after a painted frame, as before.
     function soon() {
       if (raf) return;
+      if (window.requestIdleCallback) { raf = window.requestIdleCallback(function () { if (raf) check(); }, { timeout: 700 }) || 1; return; }
       raf = (window.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { if (raf) check(); }, 0); }) || 1;
       late = setTimeout(function () { if (raf) check(); }, 700);
     }
@@ -558,7 +559,7 @@
       var now = y(), dy = now - lastY; lastY = now;
       if (dy > 4 && now > 48) away(true);                 // reading on: out of the way
       else if (dy < -4) soon();                           // going back up: back, unless something sits under it
-      clearTimeout(settle); settle = setTimeout(soon, 180);
+      moving = 1; clearTimeout(settle); settle = setTimeout(function () { moving = 0; soon(); }, 180);
     }, { passive: true });
     window.addEventListener('resize', soon, { passive: true });
     a.addEventListener('focus', function () { away(false); });
