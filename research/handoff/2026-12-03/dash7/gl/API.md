@@ -109,3 +109,9 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - energyRing `tube` is the torus tube radius in world units; under view bloom it reads ~2-4x thicker: use 0.01-0.02 with fx (journal).
 - Forced `mode: 'blit'` is fine for still views that must scroll smoothly in CI (journal: 57 fps blit vs 13 fps direct in SwiftShader);
   on a GPU direct scrolling is a few quads per frame.
+
+## Head 6 (critic v7 round 1)
+- World DIMS at data sections: `NQX.gl.world.dim({station: 0..0.9})`; default 0.4 on every data section, 0 on command / worlds,
+  0.2 on more; eases over ~0.3 s with the station flight. Panels and numbers read over a darker world.
+- No brown / olive: the ridge glow and mountain crests are gold only where bright; their dim parts are violet.
+- The session-clock bead is smaller and softer (it read as a comet across titles).

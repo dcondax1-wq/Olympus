@@ -622,7 +622,7 @@
      fog. Rendered into a low-res target (1 CSS px per pixel, 0.6 on low) at <= 30 fps, bloom + chromatic edge + grain + vignette,
      upscaled behind the page. Frozen while scrolling and after 20 s idle; a station flight renders every frame. No grid floor. */
   var A = { on: false, paused: false, ready: false, scene: null, wcam: null, prices: [], scroll: 0, scrollS: 0, t: 0, contents: [], pending: [],
-    station: 'command', fly: null, defaults: true, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75 } };
+    station: 'command', fly: null, defaults: true, dims: { command: 0, worlds: 0, more: 0.2 }, dim: null, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75 } };
   var STATIONS = {
     command: { pos: [0, 5, 15], look: [0, 3, -20] },   trade: { pos: [-9, 3.2, 8], look: [-7, 2.6, -18] },
     accounts: { pos: [13, 6, 12], look: [11, 3, -20] }, worlds: { pos: [0, 24, 22], look: [0, 0, -26] },
@@ -694,7 +694,7 @@
       ' c += texture2D(uT, vUv + uD * 3.2308).rgb * 0.0703; c += texture2D(uT, vUv - uD * 3.2308).rgb * 0.0703; gl_FragColor = vec4(c, 1.0); }');
     var compF = [
       'uniform sampler2D uBase; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;',
-      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM;',
+      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM; uniform float uExp;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
       'void main(){',
@@ -704,12 +704,12 @@
       '  c += bl;',
       '  c = uTM > 0.5 ? clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0) : clamp(c, 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
       '  c += (hash(vUv * uRes + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain;',
-      '  c *= 1.0 - uVig * dot(d, d) * 1.7;',
+      '  c *= (1.0 - uVig * dot(d, d) * 1.7) * uExp;',
       '  float a = uView > 0.5 ? clamp(max(b.a, max(bl.r, max(bl.g, bl.b))), 0.0, 1.0) : 1.0;',
       '  gl_FragColor = vec4(max(c, 0.0), a);',
       '}'].join('\n');
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
-      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 } }; };
+      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 }, uExp: { value: 1 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
     var fillM = sm({ uC: { value: new T.Color() }, uA: { value: 1 }, uS: { value: new T.Vector2(1, 1) }, uR: { value: 0 } },
       'uniform vec3 uC; uniform float uA; uniform vec2 uS; uniform float uR; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * uS; vec2 q = abs(p) - uS * 0.5 + uR; float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR; float k = clamp(0.5 - dd, 0.0, 1.0); gl_FragColor = vec4(uC * uA * k, uA * k); }',
@@ -746,7 +746,7 @@
         var m = over ? compOver : compOpaque, u = m.uniforms;
         u.uBase.value = c.base.texture; u.uB1.value = c.lv[0].a.texture; u.uB2.value = c.lv[1].a.texture; u.uB3.value = c.lv[2].a.texture;
         u.uBloom.value = opt.bloom == null ? 1 : opt.bloom; u.uChroma.value = opt.chroma || 0; u.uGrain.value = opt.grain || 0;
-        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1;
+        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1; u.uExp.value = opt.exposure == null ? 1 : opt.exposure;
         quad.material = m; R.render(qs, cam);
       },
       /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
@@ -803,7 +803,7 @@
       fragmentShader: 'uniform float uP; varying vec2 vUv; void main(){ float x = 1.0 - vUv.x; vec3 c = x < uP ? vec3(0.95, 0.76, 0.29) * 1.6 : vec3(0.45, 0.25, 0.75) * 0.45; float head = exp(-abs(x - uP) * 90.0); gl_FragColor = vec4(c + vec3(1.0, 0.9, 0.6) * head * 2.5, 1.0); }'
     }));
     A.arc.position.set(0, -6, -95); sc.add(A.arc);
-    A.bead = H.glowSprite('gold', 5); sc.add(A.bead);
+    A.bead = H.glowSprite('gold', 2.6); A.bead.material.opacity = 0.75; sc.add(A.bead);
     // the landscape: decorative far ranges + the front ridge = the real price path (glow only with real data)
     A.hts = new Float32Array(TER.cols * TER.rows); A.glow = new Float32Array(TER.cols * TER.rows);
     A.terrain = H.terrain(A.hts, { cols: TER.cols, rows: TER.rows, width: TER.width, depth: TER.depth, height: 1, glow: A.glow,
@@ -887,7 +887,11 @@
   };
   function worldFx() {
     var o = A.fxo, low = S.q === 'low';
-    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette };
+    // data-heavy sections dim the world so panels and numbers read (critic: >= 4.5:1); Command / Worlds keep it full
+    var target = A.dims.hasOwnProperty(A.station) ? A.dims[A.station] : 0.4;
+    A.dim = (A.dim == null ? target : A.dim) + (target - A.dim) * 0.15;
+    if (Math.abs(target - A.dim) > 0.005) A.drawn = false;
+    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette, exposure: 1 - A.dim };
   }
 
   /* NQX.gl.station(name, {ms}): a 250-400 ms camera flight through the world (warp: FOV kick + chroma). Resolves with the name. */
@@ -967,6 +971,8 @@
       var a = H2[z0 * C2 + x0] + (H2[z0 * C2 + x1] - H2[z0 * C2 + x0]) * tx, b = H2[z1 * C2 + x0] + (H2[z1 * C2 + x1] - H2[z1 * C2 + x0]) * tx;
       return a + (b - a) * tz + (A.terrain ? A.terrain.position.y : 0);
     },
+    /* how much the world dims at a station (0 = full, 0.6 = dark); default 0.4 on every data section, 0 on command / worlds */
+    dim: function (map) { if (map) for (var k in map) if (map.hasOwnProperty(k)) A.dims[k] = Math.max(0, Math.min(0.9, +map[k] || 0)); A.drawn = false; kick(); return JSON.parse(JSON.stringify(A.dims)); },
     get current() { return A.station; },
     get ready() { return A.ready; }
   };
@@ -1275,8 +1281,9 @@
           '  line *= smoothstep(0.985, 0.9, abs(n.y));',   // contours only on slopes: flat ground never shows stripes
           '  vec3 c = uC * lit + uL * line * 0.14 * smoothstep(2.5, 5.5, vH) + uL * rim * 0.08;',   // contours on the mountains only
           '  float sweep = exp(-abs(fract(vW.x * 0.01 - uTime * 0.03) - 0.5) * 60.0);',
-          '  c += uG * vG * (0.32 + 0.25 * sweep) + uG * vG * line * 0.25;',
-          '  c += uG * smoothstep(5.0, 9.0, vH) * lit * 0.22 + uL * smoothstep(2.0, 0.0, vH) * 0.04;',   // gold crests, violet valleys
+          '  vec3 rg = mix(uL, uG, smoothstep(0.55, 0.95, vG));',   // dim gold reads brown/olive: below its core the ridge light is violet
+          '  c += rg * vG * (0.32 + 0.25 * sweep) + rg * vG * line * 0.25;',
+          '  float cr = smoothstep(6.0, 9.5, vH) * lit; c += mix(uL * 0.5, uG, smoothstep(0.5, 0.9, cr)) * cr * 0.22 + uL * smoothstep(2.0, 0.0, vH) * 0.04;',   // crests: gold only where bright
           '  float f = 1.0 - exp(-pow(vDist * uFD, 1.6));',
           '  gl_FragColor = vec4(mix(c, uFog, clamp(f, 0.0, 1.0)), 1.0);',
           '}'].join('\n')
