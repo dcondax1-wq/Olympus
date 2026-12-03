@@ -322,6 +322,7 @@ def review_section(body):
                                                           "target": 26123.75, "usd": 514.18, "r": 6.63, "exit": "TARGET", "mode": "live", "in_t": t20}]},
         {"id": "z50k", "name": "Zlarior 50K", "trades": [{"day": "2026-11-27", "bot": "ATLAS", "side": "LONG", "qty": 1, "in_hm": "10:10", "out_hm": "10:40", "usd": 304.1, "r": 1.93, "exit": "TARGET", "mode": "live", "in_t": t27},
                                                          {"day": "2026-11-27", "bot": "LIT", "side": "LONG", "qty": 1, "usd": 1.0, "mode": "paper", "in_t": t27 + 99}]},
+        {"id": "z25k2", "name": "Zlarior 25K #2", "trades": [{"day": "2026-11-20", "bot": "ATLAS", "side": "SHORT", "qty": 1, "in_hm": "03:45", "usd": 514.18, "mode": "live", "in_t": t20}]},
         {"id": "acctc", "name": "BLITZ", "trades": [{"day": "2026-11-20", "usd": 999.0, "mode": "live", "in_t": t20 + 60, "side": "LONG"}]}]}]}
     srv, origin = AK.serve({"/trading/trades.json": body, "/nq/week_review.json": json.dumps(wr)})
     try:
@@ -333,13 +334,18 @@ def review_section(body):
             p.wait_for_function("NQX.journal.last.S.all.some(t => t.src === 'feed')", timeout=20000)
             p.wait_for_timeout(500)
             rows = p.evaluate("NQX.journal.last.S.all.map(t => [t.etDay, t.k, t.bot, Math.round(t.usd * 100) / 100, t.src, t.acct])")
-            n20 = [r for r in rows if r[0] == "2026-11-20"]
-            check("f. the weekly review's 11-20 ATLAS +$514.18 is listed (ATLAS 25K funded: after its funded day)", n20 == [["2026-11-20", "atlas", "ATLAS", 514.18, "review", "ATLAS 25K funded"]], n20)
+            n20 = sorted([r for r in rows if r[0] == "2026-11-20"])
+            check("f. the weekly review's 11-20 trades are listed, and two book rows with the same minute + $ (combo copies) stay two accounts",
+                  n20 == [["2026-11-20", "25k2", "ATLAS", 514.18, "review", "25K #2 eval"], ["2026-11-20", "atlas", "ATLAS", 514.18, "review", "ATLAS 25K funded"]], n20)
             n27 = [r for r in rows if r[0] == "2026-11-27" and abs(r[3] - 304.1) < 1]
             check("f. the same 11-27 trade (review: 50K, PC fill: Rapid) is ONE row with the fill's account and the review's bot", len(n27) == 1 and n27[0][1] == "rapid" and n27[0][2] == "ATLAS", n27)
             check("f. paper rows and BLITZ from the review never show", not any(abs(r[3] - 1.0) < 0.01 or abs(r[3] - 999) < 0.01 for r in rows), rows)
             check("f. the review covers Nov 19-26 (weekends are not trading days): no gap row, no partial", p.evaluate("document.querySelectorAll('.xj-gap').length") == 0
                   and "partial" not in p.inner_text(".xj-cov").lower(), p.inner_text(".xj-cov"))
+            p.evaluate("(() => { const J = NQX.journal.last; J.open(J.S.all.find(t => t.k === '25k2' && t.etDay === '2026-11-20').id); })()")
+            p.wait_for_timeout(1200)
+            check("f. a booked trade with no prices: listed, its replay opens and draws no made-up path", p.evaluate("!!document.querySelector('.xj-ov') && NQX.journal.last.S.R.F === null"))
+            p.keyboard.press("Escape")
             check("f. no console error", not errs, errs)
             ctx.close()
     finally:

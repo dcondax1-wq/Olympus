@@ -153,7 +153,7 @@ export function merge(...lists) {
   const acctK = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9#]/g, '').replace(/zlarior|eval|funded|25k$/g, (m) => (m === '25k' ? m : ''));
   for (const t of [].concat(...lists).filter((x) => x && num(x.t) !== null).sort((a, b) => a.t - b.t)) {
     // a weekly-review row is matched by time + side + $ (its account names can differ from the fills'); the rest by time + side + account
-    const rv = (x) => x.src === 'review' || t.src === 'review';
+    const rv = (x) => (x.src === 'review') !== (t.src === 'review');   // exactly one side from the book: two book rows (combo copies) keep their accounts
     const k = keep.find((x) => x.dir === t.dir && Math.abs(x.t - t.t) <= 120 && (rv(x)
       ? num(x.usd) !== null && num(t.usd) !== null && Math.abs(x.usd - t.usd) < 1
       : (x.k ? x.k === t.k : acctK(x.acct) === acctK(t.acct))));
@@ -321,6 +321,10 @@ function sketchPath(t) {
  */
 function drawTrade(cv, t, F, p, mini) {
   const { g, W, H } = setup(cv);
+  if (num(t.entry) === null) {        // the book has the trade's $ but no prices: say so, draw nothing made up
+    g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); g.fillStyle = COL.dim; g.font = `700 ${mini ? 11 : 13}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('no prices published for this trade', W / 2, H / 2); return null;
+  }
   const padL = mini ? 4 : 8, padR = mini ? 4 : 8, padT = mini ? 6 : 34, padB = mini ? 6 : 22;
   const B = F ? F.bars : null;
   let lo = Infinity, hi = -Infinity;
@@ -526,7 +530,7 @@ function mount(el, ctx) {
   try { io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); idle(() => thumb(e.target)); } }, { rootMargin: '300px' }) : null; } catch (_) { io = null; }
   function thumb(cv) {
     const t = S.byId[cv.dataset.id]; if (!t) return;
-    const go = (bars) => { const F = frameOf(t, bars); cv.dataset.kind = F ? 'bars' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const card0 = cv.closest('.xj-card'); if (card0) fillWhy(card0, t); };
+    const go = (bars) => { const F = num(t.entry) !== null ? frameOf(t, bars) : null; cv.dataset.kind = F ? 'bars' : num(t.entry) === null ? 'none' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const card0 = cv.closest('.xj-card'); if (card0) fillWhy(card0, t); };
     if (t.bars) return go(t.bars);
     dayData(S, t.day).then((d) => { if (d && !t.steps) t.steps = stepsFor(t, d.events); go(d && d.bars); });
   }
@@ -669,7 +673,7 @@ function mount(el, ctx) {
     const ready = (bars, events) => {
       if (S.R !== R) return;
       if (events && !t.steps) t.steps = stepsFor(t, events);
-      R.F = frameOf(t, bars);
+      R.F = num(t.entry) !== null ? frameOf(t, bars) : null;
       mount3d(R);
       R.n = R.F ? R.F.bars.length : 60;
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
@@ -846,7 +850,7 @@ function mount(el, ctx) {
     cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
   }
   function setAll(rows, srcLine, st) {
-    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && num(t.entry) !== null);
+    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && (num(t.entry) !== null || t.src === 'review'));   // a booked trade with no prices still counts (shown as —)
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     setCover(S.all);
     drawChips(); render(); S.ready = true;
