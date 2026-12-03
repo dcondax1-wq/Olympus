@@ -10,7 +10,7 @@ lane js <= 80 KB (3D <= 120); 0 console errors.
 
   python -X utf8 -m tests.test_dash_v6_budget                 the working tree as it is
   python -X utf8 -m tests.test_dash_v6_budget --heads         origin/dash-frame's page + every origin/dash-<lane> head's own files on top
-  ... --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
+  ... --q "?glmode=direct"  (default ?glmode=blit = the phone's x-gl path)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
 """
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ SCROLL = r"""async () => {
 }"""
 
 
-def run(over: str, throttle: bool, net: str) -> dict:
+def run(over: str, throttle: bool, net: str, q: str = "?glmode=blit") -> dict:
     from playwright.sync_api import sync_playwright
     home = json.loads(open(os.path.join(over or WEB, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json"))
                            else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
@@ -202,7 +202,7 @@ def run(over: str, throttle: bool, net: str) -> dict:
                            if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
             pg.add_init_script(INIT)
             t0 = time.time()
-            pg.goto(base + "/nq/v5.html", wait_until="load", timeout=90000)
+            pg.goto(base + "/nq/v5.html" + q, wait_until="load", timeout=90000)
             t_load = time.time()    # first screen = what was asked for before the load event; later idle loads are reported apart
             quiet(pg, reqs)
             allr = [r for r in reqs.values() if not r["url"].startswith("data:")]
@@ -284,7 +284,7 @@ def mark(ok: bool) -> str:
 def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     miss: list[str] = []
     F = R["first"]
-    print("\n=== DASH v6 budget: v5.html, iPhone 390 DPR 3, CPU 4x, 4G ===")
+    print(f"\n=== DASH v6 budget: v5.html{R.get('query', '')}, iPhone 390 DPR 3, CPU 4x, 4G ===")
     if heads:
         print("heads: " + ", ".join(f"{k}@{v[0]}({v[1]} files)" for k, v in sorted(heads.items())))
     rows = [("first screen KB", F["kb"], f"<= {BUDGET['first_kb']}", F["kb"] <= BUDGET["first_kb"]),
@@ -361,7 +361,9 @@ def main() -> int:
     try:
         heads = overlay_heads(tmp) if tmp else None
         try:
-            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g")
+            q = a[a.index("--q") + 1] if "--q" in a else "?glmode=blit"   # the phone's x-gl path (headless CPU GL would pick 'direct')
+            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g", q)
+            R["query"] = q
         except ImportError as e:
             print(f"SKIP: playwright missing ({e})")
             return 0
