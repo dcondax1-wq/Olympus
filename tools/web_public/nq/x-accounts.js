@@ -420,7 +420,7 @@ function ring(o) {
   w.appendChild(s);
   if (o.mini) { w.classList.add('xa-ring--s'); return w; }
   const mid = el('div', 'xa-rmid'); mid.style.height = `${SZ}px`;
-  const vb = el('b', 'x-num', o.value); if (o.vk) vb.dataset.k = o.vk;
+  const vb = el('b', 'x-num', o.value); if (o.vk) vb.dataset.k = o.vk; dec(vb, o.value);
   mid.append(vb, el('small', null, o.sub || ''));
   w.appendChild(mid);
   if (o.label) w.appendChild(el('span', 'xa-rlab', o.label));
@@ -437,11 +437,13 @@ function chip(o) {
 }
 /** v7 energy bar: N cells that charge one after another up to the real fraction (a gold tick = a rule line). Same text classes as the chip. */
 const CELLS = 18;
+/** design v7: a number decodes in (scramble -> the exact text, 300 ms; instant under reduced motion); the text is set first, so it is never blank */
+function dec(node, text) { const K = KIT(); if (K && typeof K.decode === 'function' && text && text !== '—') { try { K.decode(node, String(text)); } catch (_) { node.textContent = text; } } }
 function energy(o) {
   const w = el('div', 'xa-energy xa-t-' + (o.tone || 'up') + (o.dn ? ' xa-t-dn' : '')); if (o.k) w.dataset.k = o.k;
   w.setAttribute('role', 'meter'); w.setAttribute('aria-valuemin', '0'); w.setAttribute('aria-valuemax', '100');
   const f = clamp01(o.frac); w.setAttribute('aria-valuenow', String(Math.round(f * 100))); w.setAttribute('aria-label', `${o.label}: ${o.value}${o.sub ? ' ' + o.sub : ''}`);
-  const top = el('div', 'xa-etop'); top.append(el('span', 'xa-rlab', o.label), el('b', 'xa-cv x-num xa-' + (o.dn ? 'dn' : 'n'), o.value));
+  const top = el('div', 'xa-etop'), cv = el('b', 'xa-cv x-num xa-' + (o.dn ? 'dn' : 'n'), o.value); top.append(el('span', 'xa-rlab', o.label), cv); dec(cv, o.value);
   const bar = el('div', 'xa-cells'); bar.setAttribute('aria-hidden', 'true');
   const lit = o.frac === null || o.frac === undefined ? 0 : Math.max(f > 0 ? 1 : 0, Math.round(f * CELLS));
   for (let i = 0; i < CELLS; i++) { const c = el('i', i < lit ? 'on' : ''); c.style.setProperty('--d', `${i * 28}ms`); bar.appendChild(c); }
@@ -471,6 +473,7 @@ function coins(T) {
 }
 /** v7 holo frame: HUD corner brackets, an edge light sweep, a scan line (decoration only, aria-hidden; still under reduced motion) */
 function holo(card) {
+  if (KIT() && typeof KIT().holo === 'function') return;   // design v7: card() is already a holo panel
   card.classList.add('xa-holo');
   for (const k of ['tl', 'tr', 'bl', 'br']) { const b = el('span', 'xa-hud xa-hud-' + k); b.setAttribute('aria-hidden', 'true'); card.appendChild(b); }
   const sw = el('span', 'xa-sweep'), sc = el('span', 'xa-scan'); sw.setAttribute('aria-hidden', 'true'); sc.setAttribute('aria-hidden', 'true'); card.append(sw, sc);
@@ -513,7 +516,7 @@ function fleetHead(W, demo) {
   cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign
-  const hc = D.card({ raise: true, tilt: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
+  const hc = D.card({ raise: true, tilt: true, z: 3, live: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
   const hb = D.big({ usd: f.room, sign: false, size: 'hero', live: false });
   hb.el.dataset.k = 'f-room'; hb.el.setAttribute('aria-label', f.room === null ? '—' : usd(f.room));
   hc.body.append(hb.el, el('p', 'xa-hsub', f.roomN ? `${f.roomN} funded · above the floor` : 'no funded account'));
@@ -558,7 +561,8 @@ function pathEl(T) {
 // ---- one vault
 function vault(T, onOpen, demo, nowS) {
   const D = DS(), av = ARMED[T.armed.state] || ARMED.unknown;
-  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true,
+  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true, z: T.funded ? 3 : 2,
+    micro: T.source.kind === 'none' ? undefined : `SRC ${T.source.kind === 'nt' ? 'NINJATRADER' : T.source.kind === 'bot' ? 'BOT LEDGER' : 'PC REPORT'}`,
     cls: `xa-vault xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata') });
   const art = C.el, inner = C.body;
   art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
@@ -571,11 +575,12 @@ function vault(T, onOpen, demo, nowS) {
   const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
   hd.appendChild(stg);
   const sh = shield(T.armed.state); if (sh) hd.appendChild(sh);
-  hd.appendChild(src);
+  const mic = art.querySelector('.x-micro');   // design v7's micro label carries the source: no second caption
+  if (mic) { mic.dataset.k = 'src'; mic.title = T.source.text; } else hd.appendChild(src);
   holo(art);
   inner.appendChild(hd);
   if (!T.has) {   // critic r1: an account with no numbers yet = one short row, never a card of dashes
-    art.classList.add('xa-mini'); src.textContent = 'not reported';
+    art.classList.add('xa-mini'); src.textContent = 'not reported'; if (!src.isConnected) hd.appendChild(src);
     const open = () => onOpen(T); art.addEventListener('click', open);
     art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     return art;
@@ -609,6 +614,7 @@ function vault(T, onOpen, demo, nowS) {
   if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
   if (ft.childNodes.length) inner.appendChild(ft);
   const cn = coins(T); if (cn) inner.appendChild(cn);
+  try { const K = KIT(); if (K && typeof K.parallax === 'function') K.parallax(art, 0.03); } catch (_) { /* no parallax */ }
   const pe = pathEl(T); if (pe) inner.appendChild(pe);
   const open = () => onOpen(T);
   art.addEventListener('click', open);

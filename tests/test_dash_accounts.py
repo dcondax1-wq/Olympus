@@ -145,7 +145,7 @@ def mount_with(p, lite, biz):
     p.evaluate("""([post, biz]) => { const w = document.getElementById('wall'); window.__wall.destroy();
       window.__wall = window.NQX.accounts.mount(w, { base: './', feed: { lite: JSON.parse(post), home: {}, biz: JSON.parse(biz), payday: null, forecast: null } }); }""", [lite, biz])
     p.wait_for_function("document.getElementById('wall').dataset.state === 'live' && document.querySelectorAll('.xa-vault').length > 0", timeout=30000)
-    p.wait_for_timeout(300)
+    p.wait_for_timeout(900)   # every vault in, numbers done decoding (design v7, 300 ms)
 
 
 def part_c(br, origin):
@@ -234,9 +234,9 @@ def part_i(br, origin):
     ctx, p, errs, off = lab(br, origin)
     o0 = p.evaluate("""() => [...document.querySelectorAll('.xa-vault')].map((v) => ({ hero: v.querySelectorAll('.xa-ring--hero').length, big: v.querySelector('.xa-ring--hero svg') ? v.querySelector('.xa-ring--hero svg').getBoundingClientRect().width : 0,
       bars: v.querySelectorAll('.xa-energy').length, cells: [...v.querySelectorAll('.xa-energy .xa-cells')].map((c) => c.querySelectorAll('i:not(.xa-etick)').length),
-      holo: v.querySelectorAll('.xa-hud').length, sweep: !!v.querySelector('.xa-sweep') }))""")
-    check("i. v7: every vault = a holo card (4 HUD brackets + the edge sweep), ONE hero ring (Room, 124 px) + 2 energy bars of 18 cells",
-          all(x["hero"] == 1 and round(x["big"]) == 124 and x["bars"] == 2 and x["cells"] == [18, 18] and x["holo"] == 4 and x["sweep"] for x in o0), o0)
+      holo: v.querySelectorAll('.xa-hud').length + v.querySelectorAll(':scope > .x-hud, :scope > .x-hud > *').length, sweep: !!v.querySelector(':scope > .xa-sweep, :scope > .x-edge') }))""")
+    check("i. v7: every vault = a holo card (design v7's HUD brackets + edge light, else ours), ONE hero ring (Room, 124 px) + 2 energy bars of 18 cells",
+          all(x["hero"] == 1 and round(x["big"]) == 124 and x["bars"] == 2 and x["cells"] == [18, 18] and x["holo"] >= 1 and x["sweep"] for x in o0), o0)
     ev = p.evaluate("""() => { const a = document.querySelector('.xa-vault[data-key="atlas"]'), z = document.querySelector('.xa-vault[data-key="zlarior"]');
       const lit = (v, k) => v.querySelectorAll('[data-k="' + k + '"] .xa-cells i.on').length;
       return { aGoal: lit(a, 'ring-goal'), aCons: lit(a, 'ring-cons'), consDn: a.querySelector('[data-k="ring-cons"]').classList.contains('xa-t-dn'),
