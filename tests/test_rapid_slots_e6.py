@@ -2,6 +2,8 @@
 rapid3, ATLAS tags acctr / acctr2 / acctr3); the phone pages and the read-only reporting tools knew one (or two). Offline, ~5 s, node.
   a. reporting: tools/money_audit books a Rapid #2 / #3 row to its own account (was: every "acctr*" -> the 1st Rapid), sizes its ATLAS
      lane with the Rapid rule; tools/livegap(+_daily) know #2 / #3 (a Rapid LIT row was an EXTRA on the 50K); tools/truth_check reads them
+  c. tools/week_review: a Rapid's trade is the Rapid's (the 'at' block owns each entry; the board log tags every PC account "lit"),
+     unknown ids are left out (never the 50K by default), BLITZ-on-Rapid skipped, Rapid #2 / #3 known
   b. node: trading/tradingcore acctKey / acctName (own cards, never merged into the 1st Rapid), alerts_core.nameOf, pc_feed.homeOver on a
      fast post (glance bots only) names #2 / #3, the nq-now widget names #3 and does not speak the Rapids, nqnav's armed names
     python -X utf8 -m tests.test_rapid_slots_e6
@@ -87,6 +89,47 @@ def part_a():
           [T.get(k, {}).get("balance") for k in ("rapid", "rapid2", "rapid3")] == [25210.0, 25040.0, 24990.0], {k: v.get("balance") for k, v in T.items()})
 
 
+def part_c():
+    """tools/week_review (lead 12-03, dash-perf find): the Nov 27 10:10 +$304.10 ATLAS S/R trade was the RAPID's (the PC's "at" block
+    says so) but the board's trade log tags every PC account "lit" (engine/live_board.trade_log) and the week mapped "lit" -> the 50K."""
+    from tools import week_review as WR
+    E = 1795792200
+    lite = {"board": {"trades": [
+                {"acct": "lit", "src": "live", "day": "2026-11-27", "entry_t": E, "exit_t": E + 900, "side": "LONG", "qty": 1, "exit": "TARGET", "usd": 304.1, "r": 1.931},
+                {"acct": "lit", "src": "live", "day": "2026-11-27", "entry_t": E + 3600, "exit_t": E + 4500, "side": "SHORT", "qty": 2, "exit": "STOP", "usd": -80.0, "r": -1.0},
+                {"acct": "lit", "src": "live", "day": "2026-11-27", "entry_t": E + 7200, "exit_t": E + 7500, "side": "LONG", "qty": 1, "exit": "STOP", "usd": -40.0, "r": -1.0},
+                {"acct": "weird_x", "src": "live", "day": "2026-11-27", "entry_t": E + 9000, "exit_t": E + 9300, "side": "LONG", "qty": 1, "exit": "STOP", "usd": -10.0}]},
+            "at": {"a": [{"id": "rapid", "tr": [[E, E + 900, 1, 1, 26289.5, 26210.75, 26440.25, "TARGET", 304.1, 1.931]]},
+                         {"id": "mffu50k_eval", "tr": [[E + 3600, E + 4500, -1, 2, 26300.0, 26320.0, 26260.0, "STOP", -80.0, -1.0]]},
+                         {"id": "rapid3", "tr": [[E + 7200, E + 7500, 1, 1, 26300.0, 26280.0, 26340.0, "STOP", -40.0, -1.0]]}]}}
+    C = {(c["acct"], c["in_t"]): c for c in WR.cards_from_feed(lite)}
+    check("c. week_review: the Nov 27 10:10 +$304.10 ATLAS trade is the Rapid EOD 25K's (the 'at' block owns it), not the 50K's",
+          ("rapid", E) in C and C[("rapid", E)]["usd"] == 304.1 and ("z50k", E) not in C, sorted(C))
+    check("c. week_review: a 'lit' board row the 'at' block gives to the 50K stays the 50K's; one it gives to Rapid #3 is Rapid #3's; "
+          "an unknown account id is left out (never the 50K by default)",
+          ("z50k", E + 3600) in C and ("rapid3", E + 7200) in C and not any(k[1] == E + 9000 for k in C) and len(C) == 3, sorted(C))
+    got = [WR.acct_id(a, s) for a, s in (("rapid", ""), ("acctr2", "acctr2_x"), ("", "acctr3_eval"), ("rapid3", ""), ("acctrb2", ""), ("rapid", "acctrb_x"),
+                                         ("b25k_2", ""), ("x:b25k_2", ""), ("mffu50k_eval", ""), ("lit", ""), ("acctb", ""), ("atlas", ""), ("mystery", ""), ("", ""))]
+    # the 12-02 / 12-03 shape (the live feed): the same signal fills on several accounts; the board log keeps ONE "lit" row per signal
+    F = 1796196600
+    lite2 = {"board": {"trades": [
+                {"acct": "lit", "src": "live", "day": "2026-12-02", "entry_t": F, "exit_t": F + 900, "side": "LONG", "qty": 3, "exit": "TARGET", "usd": 1014.3, "r": 2.0},
+                {"acct": "atlas", "src": "live", "day": "2026-12-02", "entry_t": F, "exit_t": F + 900, "side": "LONG", "qty": 2, "exit": "TARGET", "usd": 676.2, "r": 2.0,
+                 "key": "macd_sweep", "member": "MACD"}]},
+             "at": {"a": [{"id": "mffu50k_eval", "tr": [[F, F + 900, 1, 3, 26000.0, 25990.0, 26030.0, "TARGET", 1014.3, 2.0]]},
+                          {"id": "b25k_2", "tr": [[F, F + 900, 1, 1, 26000.0, 25990.0, 26030.0, "TARGET", 338.1, 2.0]]},
+                          {"id": "rapid", "tr": [[F, F + 900, 1, 1, 26000.0, 25990.0, 26030.0, "TARGET", 338.1, 2.0]]},
+                          {"id": "atlas", "tr": [[F, F + 900, 1, 2, 26000.0, 25990.0, 26030.0, "TARGET", 676.2, 2.0]]}]}}
+    C2 = {(c["acct"], c["in_t"]): c["usd"] for c in WR.cards_from_feed(lite2)}
+    check("c. week_review: one signal on 4 accounts = 4 cards, each its own $ (50K +$1,014.30, 25K #2 +$338.10, Rapid +$338.10, ATLAS "
+          "+$676.20): the board's one 'lit' row is matched by time AND $, the rest come from the 'at' block (was: 2 cards, the 50K's on ATLAS)",
+          C2 == {("z50k", F): 1014.3, ("z25k2", F): 338.1, ("rapid", F): 338.1, ("atlas25", F): 676.2}, C2)
+    check("c. week_review.acct_id: Rapid #1 / #2 / #3 (rapid*, acctr*), BLITZ on a Rapid (acctrb*) and unknown ids -> 'unknown' (not shown)",
+          got == ["rapid", "rapid2", "rapid3", "rapid3", "unknown", "unknown", "z25k2", "z25k2", "z50k", "z50k", "atlas25", "atlas25", "unknown", "unknown"], got)
+    check("c. week_review knows Rapid EOD 25K #2 / #3 (their own rows)", WR.BY_ID.get("rapid2", {}).get("name") == "Rapid EOD 25K #2"
+          and WR.BY_ID.get("rapid3", {}).get("name") == "Rapid EOD 25K #3" and "unknown" not in WR.BY_ID)
+
+
 HARNESS = r"""
 const path = require('path');
 (async () => {
@@ -142,6 +185,7 @@ def part_b():
 def main():
     part_a()
     part_b()
+    part_c()
     print(f"\n{sum(RES)}/{len(RES)} passed")
     sys.exit(0 if all(RES) else 1)
 
