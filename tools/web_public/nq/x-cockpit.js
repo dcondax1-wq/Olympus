@@ -649,7 +649,7 @@ function draw(root, M, demo) {
   const shape = shapeOf(M);
   if (root.__shape !== shape) {
     for (const g of root.querySelectorAll('.xc-stage')) if (g.__gl && g.__gl.view && g.__gl.view.dispose) { try { g.__gl.view.dispose(); } catch (e) { /* gone */ } }
-    clear(root); root.__shape = shape;
+    clear(root); root.__shape = shape; root.style.minHeight = Math.max(holdOf(M), parseFloat(root.style.minHeight) && root.__held === M.state ? parseFloat(root.style.minHeight) : 0) + 'px'; root.__held = M.state;
     // the section head (design's sechead): icon + kicker + title + one status chip
     const title = M.state === 'open' ? (M.cards.length > 1 ? `${M.cards.length} trades open` : `${M.cards[0].bot} in a trade`) : M.state === 'flat' ? 'Flat' : 'Waiting for the PC';
     const chip = demo ? ageOf(null, true) : h('span', 'x-age ' + (M.state === 'none' ? 'x-age--old' : 'x-age--fresh'), M.state === 'none' ? (M.pcAge != null ? `PC silent ${ageShort(M.pcAge).replace(' old', '')}` : 'no report') : M.state === 'open' ? 'IN TRADE' : 'FLAT');
@@ -666,7 +666,11 @@ function draw(root, M, demo) {
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
 }
 
-function skeleton(root, px0) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
+// the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
+// so the real card is never taller than what was reserved (motion 12-03: the skeleton -> card swap moved the chart)
+const HOLD = { open: 782, last: 500, bare: 345 };
+const holdOf = (M) => (M.state === 'open' ? HOLD.open : M.last ? HOLD.last : HOLD.bare);
+function skeleton(root, px0) { clear(root); root.__shape = ''; root.style.minHeight = px0 + 'px'; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -696,9 +700,9 @@ export function mount(el, ctx0) {
   // measured at 390 (v7 HUD, x-design): open trade 742, flat + last trade 460, flat with no closed trade / no report ~305
   const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
   const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
-  skeleton(el, opn ? 742 : cls ? 460 : 305);
+  skeleton(el, opn ? HOLD.open : cls ? HOLD.last : HOLD.bare);
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
-    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? 742 : Array.isArray(post.closed) && post.closed.length ? 460 : 305; sk.style.height = (H - 12) + 'px'; };
+    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; sk.style.height = (H - 12) + 'px'; el.style.minHeight = H + 'px'; };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
     const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => (t ? B.parse(t) : null)).catch(() => null) : new Promise(() => {});   // the same promise the chart awaits (not consumed)
     const viaEvent = new Promise((r) => addEventListener('nq-bars', () => { const f = fromPage(); r(f && f.post); }, { once: true }));
