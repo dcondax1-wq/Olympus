@@ -1735,6 +1735,14 @@ def _gate(bot, g, pid, now, px, bar_t, C):
     if len(dirs) > 1:
         return "accounts hold both sides"
     side = "sell" if dirs == {-1} else "buy"
+    try:                                  # e7 2026-12-02: a hand position the other way on ANY MFFU account (or open P&L
+        from . import hand_hedge          # NinjaTrader's files cannot explain) = no keep-alive (MFFU: no hedging)
+        hh = hand_hedge.opposite_hand(1 if side == "buy" else -1, bot, getattr(bot, "accts", None), own=getattr(ad, "account", None),
+                                      now=now)
+    except Exception:
+        hh = None
+    if hh:
+        return hh
     fx = _facts(bot, g, now)
     if fx is None:
         return "balance / floor unknown"

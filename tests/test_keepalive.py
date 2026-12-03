@@ -1440,6 +1440,36 @@ def t_redteam_1121():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ------------------------------------------------------------------------------------------------ e7: hand trades
+def t_hand_hedge_e7():
+    """e7 2026-12-02: the keep-alive gate asks engine.hand_hedge (a hand position the other way on ANY MFFU account, or
+    open P&L NinjaTrader's files cannot explain) before its order, like every strategy entry (MFFU: no hedging)."""
+    print("e7. keep-alive vs a hand trade (hand_hedge)", flush=True)
+    from engine import hand_hedge as HH
+    orig = HH.opposite_hand
+    for blocked in (True, False):
+        env = Env()
+        try:
+            bot = Bot(env.tmp, env.adapter(), env.now)
+            seen = []
+
+            def fake(d, b, router=None, own=None, now=None, notify=None, _bl=blocked):
+                seen.append(d)
+                return "hedging guard: NinjaTrader shows SHORT 1 NQ on account ..0001 (a hand trade?)" if _bl else None
+            HH.opposite_hand = fake
+            g = K.targets(bot)[0]
+            why = K._gate(bot, g, "mffu_builder_50k", ts(2026, 11, 20, 15, 33, 2), PX, ts(2026, 11, 20, 15, 32), K.load_config(bot))
+            if blocked:
+                check("a hand SHORT on another account: the keep-alive BUY is refused by the hedging guard",
+                      isinstance(why, str) and "hedging guard" in why and seen == [1], (why, seen))
+            else:
+                check("no hand position: the gate passes and asked the guard for the BUY side",
+                      isinstance(why, dict) and why.get("side") == "buy" and seen == [1], (why, seen))
+        finally:
+            HH.opposite_hand = orig
+            env.done()
+
+
 def main() -> int:
     t_plan()
     t_one()
@@ -1467,6 +1497,7 @@ def main() -> int:
     t_more_stops()
     t_words()
     t_redteam_1121()
+    t_hand_hedge_e7()
     bad = [n for n, ok in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(bad)}/{len(RESULTS)} passed" + (f"; FAILED: {bad}" if bad else ""))
     return 1 if bad else 0
