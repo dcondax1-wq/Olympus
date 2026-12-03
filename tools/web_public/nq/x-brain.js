@@ -297,7 +297,7 @@ export function areasOf(L, P) {
     const fired = syn.filter((s) => s.path.indexOf(A.k) >= 0 && s.age < 6 * 3600).length, bot = P.bots.find((b) => b.id === A.k);
     let heat = Math.min(1, 0.12 + 0.12 * fired + 0.05 * recent), live = false, state = '';
     if (bot) { live = !!(bot.nowK && bot.nowK !== 'done' && !stale); state = bot.state; if (live) heat = Math.max(heat, 0.8); }
-    else if (A.k === 'market') { live = P.window.open; state = P.window.open ? 'window open' : 'window closed'; }
+    else if (A.k === 'market') { live = P.window.open; state = P.window.open ? 'open' : 'closed'; }   // short: fits the tag at 390 (critic v8 r2)
     else if (A.k === 'risk') { const bl = th.filter((t) => t.tone === 'bad').length; state = bl ? `${bl} held back` : th.length ? 'clear' : 'no data'; }
     else if (A.k === 'news') { state = !N ? 'no calendar' : arr(N.today).length ? `${arr(N.today).length} today` : 'quiet today'; live = th.some((t) => t.tone === 'bad' && t.age !== null && t.age < 3600); }
     if (stale) heat = Math.min(heat, 0.35);
@@ -446,6 +446,7 @@ const chip = (sec, warn, bad, demo) => {
 };
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
+  if (o.ts === null && !o.demo) o = Object.assign({}, o, { ts: undefined });   // no post: no 'no data' chip per card; the one line under the brain says it (critic v8 r2)
   const D = DZ();
   if (D) { try { const c = D.card({ title: o.title, icon: o.icon, z: o.z, live: o.live, window: o.window, micro: o.micro, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
   const el = h('section', `xb-card xb-own ${o.cls || ''}`), head = h('header', 'xb-head'), ht = h('div', 'xb-ht');
@@ -850,11 +851,11 @@ function draw(root, M, S, only1) {
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
   poster(tilt, M, (id) => S.open(id));
-  const tags = h('div', 'xb-tags');
+  const tags = h('div', `xb-tags${M.t ? '' : ' xb-tags-off'}`);
   for (const a of M.areas) {
-    const b = M.bots.find((x) => x.id === a.k), st = b && b.stageN ? `${a.state} · ${b.stageN}/10` : a.state;
+    const b = M.bots.find((x) => x.id === a.k), st = !M.t ? '' : b && b.stageN ? `${a.state} · ${b.stageN}/10` : a.state;   // no post: names only, ONE line says why
     const t = h('button', `xb-tag xb-${a.tone}${a.live ? ' xb-tag-live' : ''}`, '', { type: 'button', 'data-k': a.k, style: `--i:${M.areas.indexOf(a)}`, 'aria-label': `${a.name}: ${st || 'no data'}. Open its thoughts.` });
-    t.appendChild(h('b', '', a.name)); t.appendChild(h('span', '', st || '—'));
+    t.appendChild(h('b', '', a.name)); if (st) t.appendChild(h('span', '', st));
     t.addEventListener('click', () => S.open(a.k));
     tags.appendChild(t);
   }
@@ -864,7 +865,7 @@ function draw(root, M, S, only1) {
   if (lead) { now.appendChild(h('span', `xb-dotb xb-${lead.tone}`, '', { 'aria-hidden': 'true' })); now.appendChild(h('p', '', lead.text)); }
   else now.appendChild(h('p', 'xb-muted', M.notes[0] || 'No thought logged yet.'));
   mind.body.appendChild(now);
-  for (const n of M.notes.slice(lead ? 0 : 1, 2)) mind.body.appendChild(h('p', 'xb-note', n));
+  if (M.t) for (const n of M.notes.slice(lead ? 0 : 1, 2)) mind.body.appendChild(h('p', 'xb-note', n));   // no post: the one line above is all
   root.appendChild(mind.el);
   if (only1) return { stage, tilt, count: null, bar: null };
   // 2. the decision log as holo cards: each real check path, the verdict decoding in

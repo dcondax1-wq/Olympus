@@ -270,3 +270,6 @@
 .xb-sheet.xb-rose .xb-sh-title b { color: var(--xb-rose); } .xb-sheet.xb-ice .xb-sh-title b { color: var(--xb-ice); }
 .xb-sheet { max-height: 72vh; }
 .xb-sheet::backdrop { background: linear-gradient(180deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .55)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* v8 r2 (critic): no post = one dim row of names, no per-tag empties */
+.xb-tags-off .xb-tag { opacity: .55; min-height: 44px; }
+.xb-tags-off .xb-tag b { font-size: 12px; letter-spacing: .06em; }
