@@ -291,7 +291,7 @@ const BOT_FIX = 'Zenith has the details.';
 
 // live: live.json itself, or the shell's slim view of it (lit / atlas / blitz / verdict / lines / price at the top) with the
 // full live.json as .raw (tools/web_public/jarvis/data.js liveView); either way the same view comes out.
-// account ids never reach an answer: the PC's verdict says "routing to MFFUEVBLDR…6016" (night-voice 2026-11-18; zeus.js scrubIds too)
+// account ids never reach an answer: the PC's verdict says "routing to MFFUEVBLDR…1111" (night-voice 2026-11-18; zeus.js scrubIds too)
 function noIds(v) {
   if (!isObj(v) || typeof v.reason !== 'string') return v;
   return { ...v, reason: v.reason.replace(/\b[A-Z]{3,}[A-Z0-9-]*(?:…|\.\.\.)?\d{3,}\b/g, 'your account').replace(/\b(?:account|acct)\s*#?\s*\d{4,}\b/gi, 'your account') };

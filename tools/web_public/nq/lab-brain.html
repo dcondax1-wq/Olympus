@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="x-gl.css?v=2">
 <script defer src="x-gl.js?v=2"></script>
 <script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
-<script defer src="../pc_feed.js?v=n12"></script><script defer src="x-brain-mini.js?v=2"></script><script defer src="nqfeed.js?v=2"></script>
+<script defer src="../pc_feed.js?v=n12"></script><script defer src="x-brain-mini.js?v=2"></script><script defer src="nqfeed.js?v=3"></script>
 </head>
 <body>
 <main>
@@ -31,7 +31,7 @@
   <section id="nqx-brain" class="nqx-slot" aria-label="Brain: the bots' mind"></section>
 </main>
 <script type="module">
-  import { mount } from './x-brain.js?v=3';
+  import { mount } from './x-brain.js?v=4';
   const go = () => { const demo = /[?&]demo=1\b/.test(location.search); const ctx = { base: new URL('./', location.href).href, demo }; window.__xb = mount(document.getElementById('nqx-brain'), ctx); window.__xm = window.NQX.brainMini.mini(document.getElementById('miniBox'), ctx); };
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
 </script>

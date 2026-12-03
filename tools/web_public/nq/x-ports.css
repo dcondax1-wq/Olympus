@@ -136,7 +136,7 @@
 /* 4 distinct states: LATE / CHECK gold, STALE red outline, DOWN solid red, NO DATE grey */
 .x-pill.xp-pill.is-stale { background: transparent !important; color: var(--xp-bad) !important; border: 1px solid var(--xp-bad-line) !important; }
 .x-pill.xp-pill.is-down { background: var(--xp-bad-line) !important; color: #fff !important; border-color: var(--xp-bad-line) !important; }
-.x-pill.xp-pill.is-unknown { background: rgba(154, 149, 168, .1) !important; color: var(--x-muted, #9a95a8) !important; border-color: rgba(154, 149, 168, .35) !important; }
+.x-pill.xp-pill.is-unknown, .x-pill.xp-pill.is-paused { background: rgba(154, 149, 168, .1) !important; color: var(--x-muted, #9a95a8) !important; border-color: rgba(154, 149, 168, .35) !important; }
 /* the hero number stays white; only its glow carries the state */
 .xp-score-n, .xp-score-n.is-live, .xp-score-n.is-late, .xp-score-n.is-warn, .xp-score-n.is-unknown, .xp-score-n.is-stale, .xp-score-n.is-down { color: var(--x-text, #ebe9f1); }
 .xp-score-n.is-live { text-shadow: 0 0 24px rgba(119, 219, 137, .55); }
@@ -147,9 +147,12 @@
 .x-pill.xp-pill.is-late::before, .x-pill.xp-pill.is-warn::before { background: var(--xp-late) !important; box-shadow: 0 0 8px rgba(241, 193, 75, .8) !important; }
 .x-pill.xp-pill.is-stale::before { background: var(--xp-bad-line) !important; box-shadow: 0 0 8px rgba(255, 77, 106, .8) !important; }
 .x-pill.xp-pill.is-down::before { background: #fff !important; box-shadow: none !important; }
-.x-pill.xp-pill.is-unknown::before { background: transparent !important; box-shadow: 0 0 0 1.5px currentColor inset !important; }
+.x-pill.xp-pill.is-unknown::before, .x-pill.xp-pill.is-paused::before { background: transparent !important; box-shadow: 0 0 0 1.5px currentColor inset !important; }
 .xp-ico, .xp-ico.is-live, .xp-ico.is-late, .xp-ico.is-warn, .xp-ico.is-unknown, .xp-ico.is-stale, .xp-ico.is-down {
   color: var(--x-lav, #dacbf0); border-color: var(--xp-line); background: rgba(157, 89, 238, .08); box-shadow: none; }
 .xp-bay { height: 300px; min-height: 0; }
 .xp-bay-svg { height: 100%; width: auto; max-width: 100%; }
 @media (max-width: 420px) { .xp-bay { height: 290px; } }
+.xp-group.is-paused .xp-group-h { color: var(--x-muted, #9a95a8); }
+.xp-jack.is-paused .xp-jack-led { fill: #8a8499; }
+.xp-cable.is-paused { stroke: #3a3348; stroke-dasharray: 2 4; }

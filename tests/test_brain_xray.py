@@ -31,7 +31,7 @@ def main():
     from engine import brain
     b = brain.replay("2026-11-20", None)
     hb = {"t": 1795200000, "brain": brain.compact(b)}
-    sec = {"route": {"account_b": {"keys": ["ema_lon_vix"], "label": "MFFUSFBLDR123456018"}}, "strategies": {
+    sec = {"route": {"account_b": {"keys": ["ema_lon_vix"], "label": "MFFUSFBLDR123457350"}}, "strategies": {
         "ema_lon_vix": {"short": "EMA", "route": True, "state": {"stage": "armed"}, "brain": {"stage": "armed", "first_fail": "",
                         "checks": [{"k": "window", "name": "Entry 02:00-05:00 ET", "ok": True, "val": "03:10 ET"}, {"k": "pull", "name": "Pullback reached the 5m EMA 50", "ok": True, "val": "0.62 ATR run", "need": "0.1"}],
                         "plan": {"side": "short", "entry": 26380.75, "stop": 26419.5, "target": 26122.75, "risk_usd": 77.5, "qty_500": 6}}},

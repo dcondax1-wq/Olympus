@@ -777,124 +777,124 @@
  },
  "changelog": [
   {
-   "t": 1794030665,
-   "date": "2026-11-07",
-   "title": "Cities: add verified City Network switcher (#322)"
+   "t": 1796308331,
+   "date": "2026-12-03",
+   "title": "Public post: no account id / last-4 (site_privacy.no_last4 -> public labels, l4 dropped); fake ids in the real-post fixture; BLITZ pillar chip behind SHOW_BLITZ"
   },
   {
-   "t": 1794030106,
-   "date": "2026-11-07",
-   "title": "ATLAS Strategy City: read-only HQ night metropolis (#224)"
+   "t": 1796306684,
+   "date": "2026-12-03",
+   "title": "test_no_blitz_public: pillars-data is builder-owned (publish pass), apps_list_build check; PRIVACY.md note"
   },
   {
-   "t": 1794029925,
-   "date": "2026-11-07",
-   "title": "Data City: build a connected night metropolis (#126)"
+   "t": 1796306408,
+   "date": "2026-12-03",
+   "title": "Hide BLITZ on public pages: page modules default to hidden, builder-owned archives scrubbed at publish, tests updated"
   },
   {
-   "t": 1794028915,
-   "date": "2026-11-07",
-   "title": "Deepen Kalshi City night metropolis"
+   "t": 1796304981,
+   "date": "2026-12-03",
+   "title": "Hide BLITZ on the public site: central scrub (hidden_bots.scrub_public + site_privacy), generators, page text, guard test (WIP)"
   },
   {
-   "t": 1794028667,
-   "date": "2026-11-07",
-   "title": "Reduce Oracle mobile horizon glare"
+   "t": 1796267572,
+   "date": "2026-12-03",
+   "title": "brain_glance: extra account room from the NinjaTrader anchor balance (25K #2 read $375, real ~$1,000)"
   },
   {
-   "t": 1794028517,
-   "date": "2026-11-07",
-   "title": "Build a denser Cities night metropolis"
+   "t": 1796266772,
+   "date": "2026-12-03",
+   "title": "gitignore: nt_recon/payout_card/payout_detect hold NT Names (public repo)"
   },
   {
-   "t": 1794028283,
-   "date": "2026-11-07",
-   "title": "Add a skippable Atlas city-gate entrance"
+   "t": 1796256362,
+   "date": "2026-12-03",
+   "title": "jarvis search index rebuilt for the 12-02 publish"
   },
   {
-   "t": 1794027905,
-   "date": "2026-11-07",
-   "title": "Make Oracle fallback honest and accessible"
+   "t": 1796248562,
+   "date": "2026-12-02",
+   "title": "make_room HOTFIX: never move research/runs (git tracks ~2,300 files: a junction breaks the auto-update); refuse any folder git tracks"
   },
   {
-   "t": 1794026959,
-   "date": "2026-11-07",
-   "title": "Atlas: make a standalone Olympus command center"
+   "t": 1796246518,
+   "date": "2026-12-02",
+   "title": "make_room: the admin window stays open (-NoExit) so the owner sees what it did; parent names the report"
   },
   {
-   "t": 1794026917,
-   "date": "2026-11-07",
-   "title": "Fix Data City project-base navigation"
+   "t": 1796244156,
+   "date": "2026-12-02",
+   "title": "MAKE ROOM: one closing line with the GB left for after 5 PM (NinjaTrader / bot were running)"
   },
   {
-   "t": 1794024432,
-   "date": "2026-11-07",
-   "title": "Pantheon: keep data controls visible after GPU loss"
+   "t": 1796244134,
+   "date": "2026-12-02",
+   "title": "LEDGER: 12-02 15:31 round skipped; make-room landed"
   },
   {
-   "t": 1794022323,
-   "date": "2026-11-07",
-   "title": "Kalshi City: connect the night city and its districts"
+   "t": 1796243255,
+   "date": "2026-12-02",
+   "title": "MAKE ROOM does everything: no questions by default (-Ask for Y/N), one Windows Yes at the start, TRADE HOME d"
   },
   {
-   "t": 1794022144,
-   "date": "2026-11-07",
-   "title": "Cities: connect 173 catalog cities into one HQ metropolis"
+   "t": 1796242901,
+   "date": "2026-12-02",
+   "title": "make_room: both EST/EDT without tz data; keep a folder re-made mid-move aside on rollback; logs movable"
   },
   {
-   "t": 1794021520,
-   "date": "2026-11-07",
-   "title": "Data City: connected night network"
+   "t": 1796242116,
+   "date": "2026-12-02",
+   "title": "test_bat_menu: allow MAKE_ROOM name in its own test"
   },
   {
-   "t": 1794012989,
-   "date": "2026-11-07",
-   "title": "oracle-freshness: reject future-dated market sources"
+   "t": 1796242086,
+   "date": "2026-12-02",
+   "title": "MAKE ROOM: TRADE HOME 15 frees lots of disk using the other drive (junction moves with rollback, guarded)"
   },
   {
-   "t": 1793999279,
-   "date": "2026-11-06",
-   "title": "Recover Data City from any frame-loop exception (#304)"
+   "t": 1796240469,
+   "date": "2026-12-02",
+   "title": "STATE: 12-02 landing (payout lock-in + Market Brain), owner to-dos"
   },
   {
-   "t": 1793998878,
-   "date": "2026-11-06",
-   "title": "Show Data City map if visible 3D never draws its first frame (#303)"
+   "t": 1796240449,
+   "date": "2026-12-02",
+   "title": "tests: rapid25_pair follows the 3rd Rapid slot; pc_dock fake email off webmail (privacy sweep)"
   },
   {
-   "t": 1793998624,
-   "date": "2026-11-06",
-   "title": "Keep the Data City map link visible through 3D failures (#302)"
+   "t": 1796239580,
+   "date": "2026-12-02",
+   "title": "bump: caches for 12-02 landing (bot + brain + money + site fixes)"
   },
   {
-   "t": 1793998320,
-   "date": "2026-11-06",
-   "title": "Cities: open the atlas after GPU context loss (#301)"
+   "t": 1796239570,
+   "date": "2026-12-02",
+   "title": "jarvis biz: marketcore v2"
   },
   {
-   "t": 1793998151,
-   "date": "2026-11-06",
-   "title": "Give Data City a direct no-GPU map view (#300)"
+   "t": 1796239482,
+   "date": "2026-12-02",
+   "title": "find-site-all: the open-trade note class is hx-rmnote (day-cleandash retired every hx-room* class)"
   },
   {
-   "t": 1793997865,
-   "date": "2026-11-06",
-   "title": "Keep Data City readable after WebGL or frame failures (#299)"
+   "t": 1796238372,
+   "date": "2026-12-02",
+   "title": "find-site-all: nqdesk ?v=19 and nqhero.css ?v=16 (day-cleandash already shipped 18 / 15 with other content)"
   },
   {
-   "t": 1793997425,
-   "date": "2026-11-06",
-   "title": "Keep Data City 3D available on phones using ultra effects (#298)"
+   "t": 1796238112,
+   "date": "2026-12-02",
+   "title": "payline: leave Jarvis's files alone (its service worker precaches pc_feed ?v=n11)"
   },
   {
-   "t": 1793997099,
-   "date": "2026-11-06",
-   "title": "Data City: refresh fallback skyline module on phones (#297)"
+   "t": 1796238086,
+   "date": "2026-12-02",
+   "title": "one first-payout date: the PC's payout card, else the pace; the first ask is MFFU's $1,350 line"
   },
   {
-   "t": 1793997027,
-   "date": "2026-11-06",
-   "title": "Data City: show a district skyline when 3D is unavailable (#296)"
+   "t": 1796238074,
+   "date": "2026-12-02",
+   "title": "open-trade room on Board, Trading Home, Aegis, Ares and Jarvis"
   }
  ],
  "props": {

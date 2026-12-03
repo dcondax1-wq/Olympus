@@ -24,7 +24,7 @@ const now = 1795897000, base = { t: now - 300 };
 const pick = (L) => Object.fromEntries(P.checks(L, { now }).checks.filter((c) => ['datach', 'atlasrec'].includes(c.id)).map((c) => [c.id, c]));
 console.log(JSON.stringify({
   none: pick(base),
-  ok: pick({ ...base, df: { p: [now - 200, 1, 3], s: now - 4000, nu: [180, now + 7200] }, ab: { o: null, hn: 1, h: [[now - 3600, 'sr_nyreclaim', 'size 0 (soft daily loss)']], cb: ['6016', '6019'] } }),
+  ok: pick({ ...base, df: { p: [now - 200, 1, 3], s: now - 4000, nu: [180, now + 7200] }, ab: { o: null, hn: 1, h: [[now - 3600, 'sr_nyreclaim', 'size 0 (soft daily loss)']], cb: ['7316', '7361'] } }),
   bad: pick({ ...base, df: { p: [now - 200, 0, 0], e: [now - 500, 'ntfy.sh rate limit'], nu: [247, now + 3600] }, ab: { o: 1795164300, hn: 3, h: [[now - 600, '', 'STARTUP DISARMED until reconciled: x']], cb: [] } }),
 }));
 """
@@ -49,8 +49,8 @@ def main():
           and k["datach"]["say"].startswith("Data channel OK: last check 3 min ago") and "180 of 250" in k["datach"]["say"] and "2.0 h" in k["datach"]["say"], k["datach"])
     check("c. failed check + 247 of 250: red, the error, 'the budget resets by itself'", b["datach"]["state"] == "red"
           and "FAILED" in b["datach"]["say"] and "rate limit" in b["datach"]["say"] and "resets by itself" in (b["datach"]["fix"] or ""), b["datach"])
-    check("d. ATLAS funded: no open trade, 1 skip + its reason, combo on …6016, …6019: green", k["atlasrec"]["state"] == "green"
-          and "No open trade" in k["atlasrec"]["say"] and "size 0" in k["atlasrec"]["say"] and "…6016, …6019" in k["atlasrec"]["say"], k["atlasrec"])
+    check("d. ATLAS funded: no open trade, 1 skip + its reason, combo on …7316, …7361: green", k["atlasrec"]["state"] == "green"
+          and "No open trade" in k["atlasrec"]["say"] and "size 0" in k["atlasrec"]["say"] and "…7316, …7361" in k["atlasrec"]["say"], k["atlasrec"])
     check("e. a trade of 2026-11-20 still open + STARTUP DISARMED: red, plain fix, combo off", b["atlasrec"]["state"] == "red"
           and "2026-11-20 is still marked OPEN" in b["atlasrec"]["say"] and "combo: off" in b["atlasrec"]["say"] and "Nothing to type" in (b["atlasrec"]["fix"] or ""), b["atlasrec"])
     print(f"{sum(RES)}/{len(RES)} passed")

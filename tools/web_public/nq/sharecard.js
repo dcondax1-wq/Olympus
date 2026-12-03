@@ -15,7 +15,7 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 export function cleanName(s) {
   let t = String(s || '').replace(/\S+@\S+/g, '')
     .replace(/\b[A-Z]{2,8}[-_]?\d{4,}\w*\b/gi, '')          // firm-prefixed ids (letters + 4 or more digits)
-    .replace(/\.{2,}\s*\d+/g, '')                          // "...6016"
+    .replace(/\.{2,}\s*\d+/g, '')                          // "...7316"
     .replace(/#?\b\d{4,}\b/g, '').replace(/#\s*$/, '').replace(/\s{2,}/g, ' ').trim();
   t = t.replace(/^[-·:,]+|[-·:,]+$/g, '').trim();
   return t.slice(0, 26) || 'Account';

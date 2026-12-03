@@ -9,7 +9,7 @@
 // Sources: NQ_FEED (the PC post, pc_feed.js) + ctx.feed.home() + brief.json (VIX). Nothing made up: a missing field says so, a stand-in is
 // "-". BLITZ / POSEIDON / other accounts never appear (hidden or paper). ?demo=1 reads x-brain-demo.json (a real post, labelled DEMO).
 // ES module (Safari 16): no lookbehind, no .at(), textContent only. model() is pure (node-tested: tests/test_dash_brain.py).
-import { brain as coreBrain } from './brainviewcore.js?v=2';
+import { brain as coreBrain } from './brainviewcore.js?v=3';
 
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const arr = (v) => (Array.isArray(v) ? v : []);

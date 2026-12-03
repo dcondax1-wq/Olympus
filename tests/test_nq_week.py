@@ -35,7 +35,7 @@ def rd(n):
 
 def fixture_lite() -> dict:
     """A trimmed copy of the PC's public status post (shape only; the account numbers are the real shape, to prove they never reach the page)."""
-    return {"v": 1, "kind": "le-live", "t": NOW - 30, "model_state": "LIT: watching for a sweep (MFFUEVBLDR…6016)",
+    return {"v": 1, "kind": "le-live", "t": NOW - 30, "model_state": "LIT: watching for a sweep (MFFUEVBLDR…7316)",
             "board": {"today": "2026-11-27", "lit": {"window": {"text": "entry window open until 13:00 ET"}},
                       "atlas": {"balance": 25401.38, "floor": 24401.38, "room": 1000.0, "profit": 401.38, "to_target": 948.62, "today_pnl": 0.0, "window": {"text": "entry window open until 11:00 ET"}},
                       "trades": [{"acct": "atlas", "src": "live", "key": "ema_lon_vix", "member": "EMA", "day": "2026-11-20", "entry_t": 1795164300, "exit_t": 1795176603, "side": "SHORT", "qty": 1, "exit": "TARGET", "r": 6.635, "usd": 514.18, "open": False},
@@ -44,13 +44,13 @@ def fixture_lite() -> dict:
             "accounts": [{"id": "mffu50k_eval", "eval": {"balance": 49177.52, "room": 1009.32, "to_target": 3822.48, "profit": -822.48}, "pnl": {"week": 0, "today": 0}},
                          {"id": "b25k_2", "eval": {"balance": 25019.24, "room": 995.62, "to_target": 1480.76, "profit": 19.24}, "pnl": {"week": 0, "today": 0}},
                          {"id": "rapid", "eval": {"balance": 24995.24, "room": 995.24, "to_target": 1504.76, "profit": -4.76}, "pnl": {"week": 0, "today": 0}}],
-            "at": {"a": [{"id": "atlas", "l4": "6018", "tr": [[1794995400, 1794996603, -1, 2, 27395.5, 27422.5, 27179.5, "STOP", -112.8, -1.04], [1795164300, 1795176603, -1, 1, 26380.75, 26419.5, 26122.75, "TARGET", 514.18, 6.63]]}]},
-            "mf": {"a": [{"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "6018", "f": {"cp": 401, "bd": 514, "cd": 2}}, {"id": "rapid", "sd": "2026-11-20"}, {"id": "b25k_2", "sd": "2026-11-18"}]},
+            "at": {"a": [{"id": "atlas", "l4": "7350", "tr": [[1794995400, 1794996603, -1, 2, 27395.5, 27422.5, 27179.5, "STOP", -112.8, -1.04], [1795164300, 1795176603, -1, 1, 26380.75, 26419.5, 26122.75, "TARGET", 514.18, 6.63]]}]},
+            "mf": {"a": [{"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "7350", "f": {"cp": 401, "bd": 514, "cd": 2}}, {"id": "rapid", "sd": "2026-11-20"}, {"id": "b25k_2", "sd": "2026-11-18"}]},
             "k7": {"a": [{"id": "atlas", "nm": "ATLAS 25K funded", "lf": "2026-11-25", "dl": "2026-12-01", "hard": "2026-12-02", "left": 5, "lvl": "ok", "on": True},
                          {"id": "rapid", "nm": "Rapid EOD 25K", "lf": "2026-11-25", "dl": "2026-12-01", "hard": "2026-12-02", "left": 1, "lvl": "warn", "on": True}]},
-            "arm": {"a": [["Zlarior (LIT)", "...6016", 1, 1, ""], ["Rapid EOD 25K", "...6020", 1, 1, ""]]},
+            "arm": {"a": [["Zlarior (LIT)", "...7316", 1, 1, ""], ["Rapid EOD 25K", "...7372", 1, 1, ""]]},
             "pc": {"glance": {"bots": [{"id": "lit", "name": "Zlarior", "on": True, "armed": True, "stage": "Displacement (4/10)", "wait": "Long setup forming: swept NY low (6.89 ATR)"},
-                                        {"id": "atlas", "name": "ATLAS", "on": True, "armed": True, "mode": "ATLAS MFFUSFBLDR…6018", "wait": "MACD: Armed (long) at 26,269 account ...6018"}]}},
+                                        {"id": "atlas", "name": "ATLAS", "on": True, "armed": True, "mode": "ATLAS MFFUSFBLDR…7350", "wait": "MACD: Armed (long) at 26,269 account ...7350"}]}},
             "glog": {"lit": [["09:45", "Swept Tokyo low 26,232.25 (0.11 ATR deep; ✗ LIT needs 0.5)"]], "atlas": [["09:45", "S/R: 09:45 Asia low swept (long): no - idm"]]},
             "ofp": {"d": "2026-11-27", "n": 1, "o": 1, "R": 0, "ln": "OF paper Nov 27: 1 trade, +0.0R, 1 open"}, "ck": {"pl": [["BLITZ", "off", "off (hidden, paper only)"]]}}
 
@@ -167,9 +167,9 @@ def part_d(doc):
                   gradeLast: document.querySelector('.wk-card:last-of-type') === document.getElementById('grade'), chip: document.getElementById('src').textContent,
                   big: (document.querySelector('.wk-big') || {}).textContent, txt: document.getElementById('app').textContent })""")
                 if name.startswith("full"):
-                    need = ["accts", "rejected", "twin", "waiting", "clock", "of", "blitz", "next", "grade"]
-                    check(f"d. {name}: every section drawn (accounts, rejected, missed vs backtest, waiting, clock + payout, order flow, BLITZ, next week, grade) + 4 week buttons",
-                          o["state"] == "ready" and o["picks"] == 4 and all(s in o["secs"] for s in need), (o["secs"], o["picks"]))
+                    need = ["accts", "rejected", "twin", "waiting", "clock", "of", "next", "grade"]   # BLITZ hidden: no card (fix-blitzpublic)
+                    check(f"d. {name}: every section drawn (accounts, rejected, missed vs backtest, waiting, clock + payout, order flow, next week, grade; no BLITZ card) + 4 week buttons",
+                          o["state"] == "ready" and o["picks"] == 4 and all(s in o["secs"] for s in need) and "blitz" not in o["secs"], (o["secs"], o["picks"]))
                     check(f"d. {name}: quiet week says so, $0 big number, a Grade card with a letter, emoji on the page",
                           ("Quiet week" in o["hero"] or "No live trades" in o["hero"]) and o["big"] == "$0" and o["grade"] and "🚫" in o["txt"], o["hero"][:120])
                     check(f"d. {name}: no account number on the page", not re.search(r"MFFU[A-Z]{4,}|\.\.\.\d{4}|…\d{4}", o["txt"]))

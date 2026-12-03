@@ -111,6 +111,10 @@ def main(argv=None) -> int:
         if subprocess.run([sys.executable, tool, "--check"], cwd=ROOT).returncode != 0:
             subprocess.run([sys.executable, tool], cwd=ROOT)
             raise SystemExit(f"[STOP] {tool} was stale: rebuilt it; commit the new data file and ship again. Nothing pushed")
+    # fix-blitzpublic 2026-12-03: tools/web_public is public; a builder that wrote a hidden bot (BLITZ) into a data file is caught here
+    if subprocess.run([sys.executable, "tools/hide_public.py", "--check"], cwd=ROOT, capture_output=True).returncode != 0:
+        subprocess.run([sys.executable, "tools/hide_public.py"], cwd=ROOT)
+        raise SystemExit("[STOP] a public data file named a hidden bot (BLITZ): rewrote it without; commit it and ship again. Nothing pushed")
     if not a.no_tests and subprocess.run([sys.executable, "tests/smoke.py"], cwd=ROOT).returncode != 0:
         raise SystemExit("[STOP] smoke check red: nothing pushed")
     rem = home_remote()

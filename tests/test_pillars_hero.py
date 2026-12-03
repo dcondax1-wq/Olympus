@@ -48,7 +48,7 @@ def static():
         sid = "pillarsHero"
         m = re.search(r'<section class="phero[^"]*" id="%s".*?</section>' % sid, h, re.S)
         chips = re.findall(r'<a class="pc" data-p="(\w+)"[^>]*href="[^"]*pillars/#(\w+)"', m.group(0)) if m else []
-        check(f"a. {k}: the static hero with 4 working chip links (LIT, ATLAS, BLITZ, ORDER FLOW) before any script", [c[0] for c in chips] == ["lit", "atlas", "blitz", "of"] and all(a == b for a, b in chips), chips)
+        check(f"a. {k}: the static hero with 3 working chip links (LIT, ATLAS, ORDER FLOW; BLITZ hidden on the public site) before any script", [c[0] for c in chips] == ["lit", "atlas", "of"] and all(a == b for a, b in chips), chips)
         check(f"a. {k}: hero.js comes by a dynamic import after load, never an eager <script src>", "hero.js?v=" in h and not re.search(r'<script[^>]+src="[^"]*pillars/hero\.js', h))
     check("a. Home: the hero is a band inside the header (the 6 dashboards stay on the first screen)", re.search(r'<header class="g-head">.*class="phero band".*</header>', pages["gate"], re.S) is not None)
     check("a. Zenith: hero.css loads without blocking the first paint; NQ: hero.js brings it (its frame waits hidden until styled)",
@@ -118,7 +118,7 @@ def browser():
     errs = [e for k in ("gateErrors", "zenErrors", "nqErrors", "pillarsErrors", "accErrors", "brainErrors") for e in (o.get(k) or [])]
     check("b. no page error on Home, Zenith, NQ, Pillars, Accounts, Brain", not errs, errs[:4])
     G = o.get("gate") or {}
-    check("b. Home: the hero band at the top (under the title), live, 3D, 4 chips to their pillars, every tap >= 44 px",
+    check("b. Home: the hero band at the top (under the title), live, 3D, 4 chips to their pillars (BLITZ 'built · OFF': the owner's pillar), every tap >= 44 px",
           G.get("live") == "1" and G.get("top", 999) < 160 and G.get("mode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
           and all("#" + c.split("|")[0] == c.split("|")[1] for c in G.get("chips", [])) and G.get("small") == 0, G)
     check("b. Home: the 6 dashboards and More still on the first 390 x 844 screen; no sideways scroll", o.get("gateMore", 999) <= 844 and o.get("gateWide") is False, o.get("gateMore"))
@@ -143,7 +143,7 @@ def browser():
     check("b. reduced motion: no particle field", (o.get("reduced") or {}).get("canvas") is False, o.get("reduced"))
     A = o.get("acc") or {}
     check("b. Accounts: the particle field is behind the cards and a tap reaches the card", A.get("canvas") and A.get("z") == "-1" and A.get("hit") == "content", A)
-    check("b. Strategy Brain: the BLITZ pillar sheet has 'What the market taught us', Risks and What's next",
+    check("b. Strategy Brain: a pillar sheet (ATLAS; BLITZ hidden) has 'What the market taught us' and What's next",
           {"What the market taught us", "What's next"} <= set(o.get("brain") or []), o.get("brain"))
 
 

@@ -56,10 +56,10 @@
     if (up.k && up.k.t) rows.push({ k: 'park', label: 'Auto-park', st: 'ok', text: `parked a local edit (${(up.k.f || []).join(', ')}) so the update could install; nothing lost` });
     const tr = ck.tr || null;
     rows.push({ k: 'tr', label: 'Tick recorder', st: !tr ? 'unk' : tr[2] ? 'ok' : 'warn', text: !tr ? 'not set up' : `${tr[0]} of ${tr[1]} days${tr[2] ? ' · recording' : ' · off'}` });
-    rows.push({ k: 'bz', label: 'BLITZ', st: 'ok', text: ck.bz === 'off' ? 'off (paper only, hidden)' : ck.bz === 'paper' ? 'on (paper)' : 'on' });
+    if (!(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined')) rows.push({ k: 'bz', label: 'BLITZ', st: 'ok', text: ck.bz === 'off' ? 'off (paper only, hidden)' : ck.bz === 'paper' ? 'on (paper)' : 'on' });
     const clk = ck.clk || null;
     rows.push({ k: 'clk', label: 'Clock', st: !clk ? 'unk' : clk[0] ? 'ok' : 'bad', text: !clk ? 'not known' : clk[0] ? `OK (${clk[1]} s)` : `off by ${clk[1]} s` });
-    const pillars = (ck.pl || []).map((p) => ({ p: { OF: 'POSEIDON' }[p[0]] || p[0], st: p[1], text: p[2] }));
+    const pillars = (ck.pl || []).filter((p) => !(/^blitz/i.test(String(p && p[0])) && (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'))).map((p) => ({ p: { OF: 'POSEIDON' }[p[0]] || p[0], st: p[1], text: p[2] }));   // a hidden BLITZ: no pillar
     const need = !pc.ok ? { k: 'pc', t: 'The PC is silent: check it is on and Windows is signed in' } : ck.need || null;
     return { rows, need, pillars, version: up.v || null, ck };
   }
@@ -77,7 +77,7 @@
   // day-zerotouch2 #5/#6: add an account (held, never armed) and queue a switch for the next START's phrase
   const PLANS = [['builder50k', 'MFFU Builder 50K'], ['builder25k', 'MFFU Builder 25K'], ['rapideod', 'MFFU Rapid EOD 50K'],
     ['rapideod25', 'MFFU Rapid EOD 25K'], ['lucidpro50k', 'LucidPro 50K']];
-  const SWITCHES = [['combo_on', "ATLAS on Zlarior's 50K (the combo)"], ['blitz_on', 'BLITZ armed on its own 25K']];
+  const SWITCHES = [['combo_on', "ATLAS on Zlarior's 50K (the combo)"], ['blitz_on', 'BLITZ armed on its own 25K']].filter((x) => x[0] !== 'blitz_on' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));   // fix-blitzpublic: hidden
   const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ._-]{2,59}$/;   // = engine/remote_ctl.ADD_NAME_RE
   function stamp(cmd, nowS, rnd) {
     const ts = Math.floor(num(nowS) || Date.now() / 1000), r = String(rnd || Math.random().toString(36).slice(2, 6)).replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'x';

@@ -48,7 +48,7 @@ def part_a():
         {"n": 3, "entry_slip_med": 11.0, "worst": 15.0})}, b)
 
 
-def _row(bot, side, entry, fills, mode="live", t=1794995400, src="acctb", ok=True, acct="...6018"):
+def _row(bot, side, entry, fills, mode="live", t=1794995400, src="acctb", ok=True, acct="...7350"):
     return {"acct": bot, "bot": bot, "entry": entry, "entry_t": t, "mode": mode, "qty": sum(q for _, q in fills) or 1, "side": side,
             "src": src, "result": {"account": acct, "ok": ok, "legs": [{"fill_px": px, "filled": q, "qty": q} for px, q in fills]}}
 
@@ -75,7 +75,7 @@ def part_b(tmp):
     check("b. ATLAS: the sell 4 ticks worse + the 2-leg buy 2 ticks worse -> n 2, median 3, worst 4",
           out.get("atlas") == {"n": 2, "entry_slip_med": 3.0, "worst": 4.0, "mean": 3.0, "usd_per_micro": 1.5}, out)
     check("b. Zlarior: 2 ticks worse on its buy; no blitz / v2 key; no account text",
-          out.get("zlarior", {}).get("entry_slip_med") == 2.0 and set(out) == {"atlas", "zlarior"} and "6018" not in json.dumps(out), out)
+          out.get("zlarior", {}).get("entry_slip_med") == 2.0 and set(out) == {"atlas", "zlarior"} and "7350" not in json.dumps(out), out)
     many = [_row("atlas", "sell", 100.0, [(100.0 - 0.25 * k, 1)], t=100 + k) for k in range(30)]
     os.makedirs(os.path.join(days, "2026-11-19"), exist_ok=True)
     with gzip.open(os.path.join(days, "2026-11-19", "trades.jsonl.gz"), "wt", encoding="utf-8") as fh:

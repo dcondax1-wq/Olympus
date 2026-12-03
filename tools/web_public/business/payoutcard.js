@@ -42,7 +42,7 @@
     const r = c && isObj(c.payout) && isObj(c.payout.c) && c.payout.c.ok ? c.payout.c : null;
     if (!r || !/payout tracker/i.test(String(c.payout.src || ''))) return null;
     // its last traded day (the PC's mf row "lt", by its last 4): the 7-day inactivity countdown (funded: 7 days without a trade wipes the profits)
-    const mfr = (isObj(lite.mf) && Array.isArray(lite.mf.a) ? lite.mf.a : []).find((x) => isObj(x) && c.last4 && String(x.l4 || '') === String(c.last4));
+    const mfr = (isObj(lite.mf) && Array.isArray(lite.mf.a) ? lite.mf.a : []).find((x) => isObj(x) && c.mf_id && String(x.id || '') === String(c.mf_id));   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id
     const lt = mfr && /^\d{4}-\d{2}-\d{2}$/.test(String(mfr.lt || '')) ? String(mfr.lt) : null;
     return { t: +c.payout.t || +(c.balance && c.balance.t) || 0, from: 'your PC (live feed, payout tracker)',
              state: { balance: r.balance, cycle_start_balance: Math.round((r.balance - r.cycle_profit) * 100) / 100, best_day: r.best_day, cycle_days: r.cycle_days,

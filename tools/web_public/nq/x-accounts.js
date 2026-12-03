@@ -11,10 +11,10 @@
 // person's name; BLITZ / acctc / acctrb are never shown. Text only through textContent. Sends nothing, stores nothing.
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=9';
+import * as A from './acctcore.js?v=10';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
-import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
+import { model as payModel, idleText, nice as payNice } from './payready.js?v=10';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -516,7 +516,7 @@ function pathEl(T) {
 // ---- one vault
 function vault(T, onOpen, demo, nowS) {
   const D = DS(), av = ARMED[T.armed.state] || ARMED.unknown;
-  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: !glOn(),
+  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true,
     cls: `xa-vault xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata') });
   const art = C.el, inner = C.body;
   art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
@@ -559,6 +559,7 @@ function vault(T, onOpen, demo, nowS) {
   main.append(hr, side);
   inner.appendChild(main);
   main.dataset.k = 'rings';
+  art.__xaGl = () => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null })));
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
@@ -639,10 +640,6 @@ function skeleton(host) {
 }
 
 let GEN = 0;
-const ringSpec = (r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null });
-/** the engine draws the rings in a canvas that does not tilt with the cards: the CSS tilt only when the engine is off (posters) */
-const glOn = () => { const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl; if (!G || typeof G.view !== 'function' || REDUCED()) return false;
-  try { return !(G.stats && G.stats().quality === 'off'); } catch (_) { return true; } };
 const later = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(fn, 0)) : setTimeout(fn, 16));   // after the next paint
 const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 function render(host, W, demo, openTile, nowS) {
@@ -660,8 +657,8 @@ function render(host, W, demo, openTile, nowS) {
     if (gen !== GEN || !host.isConnected) return;
     if (i < W.tiles.length) { const v = vault(W.tiles[i], openTile, demo, nowS); v.style.setProperty('--i', String(i)); holes[i].replaceWith(v); made.push(v); later(() => step(i + 1)); return; }
     host.dataset.ready = '1';
-    // ONE shared-engine view over the whole grid: every vault's gauges in one scene (one first draw), placed on each SVG poster
-    idle(() => { if (gen === GEN && host.isConnected) glRings(g, [...g.querySelectorAll('.xa-ring')].map(ringSpec)); });
+    const glNext = (k) => { if (gen !== GEN || k >= made.length) return; if (made[k].__xaGl) made[k].__xaGl(); idle(() => glNext(k + 1)); };
+    idle(() => glNext(0));
   };
   host.dataset.ready = '';
   step(0);

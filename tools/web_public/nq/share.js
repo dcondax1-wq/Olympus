@@ -3,10 +3,10 @@
 // Sends nothing (navigator.share only opens the phone's own share sheet with the PNG), stores nothing. ?at=<ISO> pins the clock (tests).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=9';
+import * as A from './acctcore.js?v=10';
 import * as B from './nqbars.js?v=b2';
 import * as L from './livecore.js?v=4e6';
-import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=4';
+import { cardModel, draw, textOf, SIZES } from './sharecard.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);

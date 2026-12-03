@@ -267,7 +267,7 @@ def api(tmp, nt):
           and "Armed at the next START (you type the phrase)" in part and "Re-arm now" in part)
 
 
-REOD = "MFFUEVREOD900006020"                                      # MFFU's real Rapid EOD eval prefix (made-up digits)
+REOD = "MFFUEVREOD900007372"                                      # MFFU's real Rapid EOD eval prefix (made-up digits)
 
 
 def startfix(tmp, nt):

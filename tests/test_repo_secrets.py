@@ -196,7 +196,7 @@ def main() -> int:
     else:
         print("[SKIP] c. no real broker ids known on this machine (run with --state STATE.json)")
     check("c. no real-looking full MFFU / broker id in any tracked file, tests included (last 4 digits only, or an obvious fake "
-          "such as MFFUEVBLDR000006016)", not real_ids, real_ids[:8])
+          "such as MFFUEVBLDR000007316)", not real_ids, real_ids[:8])
     check("c. the id detector sees lower-case and letters+digits ids, and tells fakes from real-looking ones",
           real_looking_ids("x", "a mffuevbldr" + "602931234" + "x") == [] and len(real_looking_ids("x", "mffuevbldr" + "61829" + "3570 MFFUSFBLD25K" + "71839" + "2465")) == 2
           and not real_looking_ids("x", "MFFUEVBLDR" + "000006016 MFFUEVRPD500000003 MFFU1234567 KXART-PICBAI18NOV26-50000000"))

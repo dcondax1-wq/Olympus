@@ -266,6 +266,18 @@ def dump(o) -> str:
     return json.dumps(o, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
 
 
+def hidden_rooms() -> list:
+    """the rooms of bots the owner's switch hides (dashboard_view.json "hidden_bots", engine/hidden_bots; default BLITZ): the
+    pages are public, so these rooms are not built (the code stays: an empty switch brings the room back on the next build)"""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return [r for r in ROOMS if HB.is_hidden(r)]
+    except ImportError:
+        return ["blitz"]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -273,7 +285,15 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     stale = []
-    for s in ROOMS:
+    for s in hidden_rooms():                     # a room the owner's switch hides is not published (its old file goes)
+        p = os.path.join(a.out, s + ".json")
+        if os.path.exists(p):
+            if a.check:
+                stale.append(s + " (hidden: its file must go)")
+            else:
+                os.remove(p)
+                print(f"{s}: hidden (dashboard_view.json), file removed")
+    for s in [r for r in ROOMS if r not in hidden_rooms()]:
         raw = dump(build(s))
         p = os.path.join(a.out, s + ".json")
         old = open(p, encoding="utf-8").read() if os.path.exists(p) else None

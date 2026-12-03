@@ -96,7 +96,8 @@ export function addShard(v, shard) {
 export const byId = (v, id) => { if (!v) return null; for (const r of v.runs) if (r.id === id) return r; return null; };
 
 // ------------------------------------------------------------------------------------------------ the three bots (home.json)
-export const BOTS = [{ key: 'lit', name: 'LIT', account: 'Builder 50K', family: 'LIT' }, { key: 'atlas', name: 'ATLAS', account: 'Builder 25K', family: 'ATLAS' }, { key: 'blitz', name: 'BLITZ', account: 'Builder 25K', family: 'BLITZ' }];
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
+export const BOTS = [{ key: 'lit', name: 'LIT', account: 'Builder 50K', family: 'LIT' }, { key: 'atlas', name: 'ATLAS', account: 'Builder 25K', family: 'ATLAS' }, { key: 'blitz', name: 'BLITZ', account: 'Builder 25K', family: 'BLITZ' }].filter((B) => B.key !== 'blitz' || !hidB());
 export function botKey(a) {
   if (!isObj(a)) return null;
   const s = [a.key, a.id, a.name, a.strategy, a.plan, a.source].map((x) => String(x || '')).join(' ').toLowerCase();

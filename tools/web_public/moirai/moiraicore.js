@@ -13,7 +13,8 @@ export const PLANS = {
   atlas: { name: 'ATLAS 25K', start: 25000, target: 1500, mll: 1000, lock: 100, dll: 600, price: 43 },
   blitz: { name: 'BLITZ 25K', start: 25000, target: 1500, mll: 1000, lock: 100, dll: 600, price: 63 },
 };
-export const PLAN_ORDER = ['b50', 'atlas', 'blitz'];
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
+export const PLAN_ORDER = ['b50', 'atlas', 'blitz'].filter((k) => k !== 'blitz' || !hidB());
 export const RULES = { ...PLANS.b50, plan: 'Builder 50K', horizon: 30, min_days: 2, cons: 0.5 };
 export const DEFAULTS = { win: 0.267, scratch: 0.292, avg_win_r: 4.49, avg_loss_r: 0.88, tpw: 3.08, risk_pct: 0.6, seed: 2026, paths: 1000, cons_on: 0, min_days: 2, max_trades: 1 };
 export const NOTE = 'A simulation, not a forecast: it replays a coin-flip with the odds you set. Real trading has slippage, streaks and rules this does not model.';

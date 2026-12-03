@@ -43,7 +43,7 @@ def static():
     css = read("tools", "web_public", "nq", "playbook.css")
     check("a. playbook.css: black, cards #16131e, violet #9d59ee, gold #f1c14b, mint #77db89 + reduced motion",
           all(c in css for c in ("#000", "#16131e", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css)
-    check("a. nqfeed.js right after pc_feed.js in <head>; the way back to NQ", '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in h.split("</head>")[0] and 'href="index.html"' in h)
+    check("a. nqfeed.js right after pc_feed.js in <head>; the way back to NQ", '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h.split("</head>")[0] and 'href="index.html"' in h)
     blocks = re.findall(r'<details class="pb[^"]*" id="([^"]+)"[^>]*>(.*?)</details>', h, re.S)
     check("a. the 8 cards in order", [b[0] for b in blocks] == CARDS, [b[0] for b in blocks])
     for cid, body in blocks:

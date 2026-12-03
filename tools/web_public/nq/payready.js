@@ -86,7 +86,7 @@ export function model(lite, home, biz, coach, today) {
     const bizRow = plan.find((p) => arr(p.pc).includes(id)) || null;
     const pk = planOf(row, card, bizRow), name = (row && row.nm) || (bizRow && bizRow.name) || (card && card.name) || id;
     const bal = num(card && card.balance) ?? num(acc && isObj(acc.eval) && acc.eval.balance);
-    const base = { id, name: String(name), plan: pk, l4: row && row.l4 ? String(row.l4) : '', has: false, checks: [], steps: [] };
+    const base = { id, name: String(name), plan: pk, l4: '', has: false, checks: [], steps: [] };
     if (pk === 'rapid') { out.push({ ...base, verdict: 'Not coded yet', reason: "The Rapid's payout rules (daily payouts, 30% consistency) are not in the payout coach yet.", need: null, pace: null }); continue; }
     const P = coach && coach.PLANS ? coach.PLANS[pk] : null;
     if (!P || typeof coach.coach !== 'function') { out.push({ ...base, verdict: 'No coach', reason: 'The payout coach script did not load.', need: null, pace: null }); continue; }
@@ -147,7 +147,7 @@ export function model(lite, home, biz, coach, today) {
       : c.why[0] ? c.why[0][0].toUpperCase() + c.why[0].slice(1) + '.' : c.text;
     const steps = [
       `Wait for a balance of ${usd(askBal)} or more (${usd(ask)} above the ${usd(P.buffer)} buffer), ${P.cycle_days}+ traded days, best day under half.`,
-      `In the MFFU dashboard, request a payout of ${usd(ask)} on the account${row && row.l4 ? ' ending ' + row.l4 : ''} (after the close, no open trade).`,
+      `In the MFFU dashboard, request a payout of ${usd(ask)} on ${String(name)} (after the close, no open trade).`,
       `Move 30% of what lands (${usd(ask * P.split * 0.3)} of ${usd(ask * P.split)}) to the tax pot.`,
       'Record it on the PC: python -X utf8 -m engine.account_b --payout YYYY-MM-DD=' + ask,
       `A new cycle starts from the balance after the payout (${usd(askBal - ask)}).`,
