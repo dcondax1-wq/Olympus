@@ -80,7 +80,7 @@ def feed_fixture():
 
 def browser():
     body, keep = fixture()
-    srv, origin = AK.serve({"/trading/trades.json": body})
+    srv, origin = AK.serve({"/trading/trades.json": body, "/nq/week_review.json": None})   # the review gets its own section (f)
     lab = f"{origin}/nq/lab-journal.html"
     ready = "window.NQX && NQX.journal.last && NQX.journal.last.ready()"
     try:
@@ -191,10 +191,13 @@ def browser():
             txt = p.inner_text("#journal")
             check("c. BLITZ never on screen", "blitz" not in txt.lower())
             check("c. no account digits on screen", not re.search(r"\b60(16|17|18)\b", txt) and "a4" not in txt, re.findall(r"\b\d{4}\b", txt)[:20])
-            check("c. REAL badge + every card says its source date", "REAL" in p.inner_text(".xj-badge")
+            chip = p.inner_text(".xj-chipbox").strip()
+            ds = p.evaluate("!!document.querySelector('.xj-chipbox .x-age:not(.xj-badge)')")   # x-design's shared age chip (when loaded)
+            check("c. the chip + every card says its source date", (ds or "REAL" in chip)
                   and p.eval_on_selector_all(".xj-card .xj-srcd", "a => a.every(e => /upload to 20\\d\\d-\\d\\d-\\d\\d/.test(e.textContent))"))
-            check("c. one chip: REAL + the age; red when only an old upload (to Nov 18)", re.fullmatch(r"REAL · to Nov 18 · \d+ d old", p.inner_text(".xj-badge")) is not None
-                  and "old" in p.get_attribute(".xj-badge", "class"), p.inner_text(".xj-badge"))
+            age = p.evaluate("(() => { const e = document.querySelector('.xj-chipbox > *'); return [e.textContent, e.className, e.getAttribute('data-age')]; })()")
+            check("c. one chip: the data age, red/stale when only an old upload (to Nov 18)",
+                  (re.fullmatch(r"REAL · to Nov 18 · \d+ d old", age[0]) and "old" in age[1]) or (age[0] == "STALE Nov 18" and age[2] == "stale"), age)
             p.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             p.wait_for_timeout(1500)
             kinds = p.evaluate("Object.fromEntries([...document.querySelectorAll('.xj-thumb canvas')].map(c => [NQX.journal.last.S.byId[c.dataset.id].etDay, c.dataset.kind]))")
@@ -222,11 +225,12 @@ def browser():
             check("c. the month with the gap says partial (Nov), the others do not", any("Nov 2026" in m and "partial" in m for m in months)
                   and not any("Oct 2026" in m and "partial" in m for m in months), months)
             cov = p.inner_text(".xj-cov")
-            check("c. headline: N trades listed (range) + partial, net of these (not the account P&L)", cov == "Sep 2 – Nov 27 · partial: no record Nov 19 – Nov 26"
+            check("c. headline: the range + a partial tag (the gap row says the rest), net of N listed (not the account P&L)", cov.replace("\n", " ").strip().lower() == "sep 2 – nov 27 partial"
                   and re.fullmatch(r"net of \d+ trades listed", p.inner_text(".xj-herok")) and "full record" in p.inner_text(".xj-rec").lower()
                   and p.eval_on_selector(".xj-tlbtn[data-v='2026-11']", "e => /partial/i.test(e.textContent)"), cov)
-            check("c. with a fresh feed the chip turns REAL · minutes (not red)", re.fullmatch(r"REAL · \d+ min", p.inner_text(".xj-badge")) is not None
-                  and "old" not in p.get_attribute(".xj-badge", "class"), p.inner_text(".xj-badge"))
+            age = p.evaluate("(() => { const e = document.querySelector('.xj-chipbox > *'); return [e.textContent, e.className, e.getAttribute('data-age')]; })()")
+            check("c. with a fresh feed the chip shows minutes / LIVE (not red)", (re.fullmatch(r"REAL · \d+ min", age[0]) and "old" not in age[1])
+                  or (age[2] in ("live", "min") and age[0] in ("LIVE",) or re.fullmatch(r"\d+ min", age[0] or "")), age)
             hatched = p.evaluate("[...document.querySelectorAll('.xj-tld.gap')].length")
             check("c. timeline: the 8 gap days (Nov 19-26) hatched", hatched == 8, hatched)
             names = p.evaluate("Object.fromEntries(NQX.journal.last.S.all.map(t => [t.etDay + ' ' + t.bot + ' ' + t.k, t.acct]))")
@@ -254,6 +258,15 @@ def browser():
             p.wait_for_timeout(800)
             st = p.evaluate("[NQX.journal.last.S.R.playing, NQX.journal.last.S.R.p, NQX.journal.last.S.R.n]")
             check("d. reduced motion: no autoplay, the end shown", st[0] is False and st[1] == st[2] - 1, st)
+            ctx.close()
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'body{display:grid;grid-template-columns:auto}'; document.head.appendChild(s); })")
+            p.goto(lab)
+            p.wait_for_function(ready, timeout=60000)
+            p.wait_for_timeout(500)
+            wd = p.evaluate("[document.querySelector('.xj-head').getBoundingClientRect().right, innerWidth, document.documentElement.scrollWidth]")
+            check("d. inside an auto-sized grid (the frame's panel) at 390: nothing wider than the screen", wd[0] <= wd[1] and wd[2] <= wd[1], wd)
+            check("d. one visible muted line explains the count", "full record" in p.inner_text(".xj-whyn").lower() and p.is_visible(".xj-whyn"))
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(lab + "?demo=1")
@@ -290,6 +303,51 @@ def browser():
                 ctx.close()
             else:
                 print("[SKIP] e. 3D replay: x-gl.js not in this checkout (dash-gl lands it)")
+    finally:
+        srv.shutdown()
+    review_section(body)
+
+
+def review_section(body):
+    """f. week_review.json (the weekly book; Perf reads it too): a trade inside the upload->feed hole is listed, the days it covers close the
+    gap, and the same trade under another account name (review 50K vs the PC fill on the Rapid) is ONE trade with the fill's account"""
+    et = ZoneInfo("America/New_York")
+    t20 = int(dt.datetime(2026, 11, 20, 3, 45, tzinfo=et).timestamp())
+    lite, bars = feed_fixture()
+    t27 = lite["at"]["a"][0]["tr"][0][0]
+    lite["at"]["a"].append({"id": "rapid", "tr": [[t27, t27 + 1800, 1, 1, 26287.25, 26210.75, 26440.25, "TARGET", 304.1, 2.0]]})
+    days = [{"d": d, "state": "past"} for d in ("2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27")]
+    wr = {"today": "2026-11-27", "built_t": t27, "weeks": [{"days": days, "accounts": [
+        {"id": "atlas25", "name": "ATLAS 25K", "trades": [{"day": "2026-11-20", "bot": "ATLAS", "side": "SHORT", "qty": 1, "in_hm": "03:45", "out_hm": "05:10", "entry": 26380.75, "stop": 26419.5,
+                                                          "target": 26123.75, "usd": 514.18, "r": 6.63, "exit": "TARGET", "mode": "live", "in_t": t20}]},
+        {"id": "z50k", "name": "Zlarior 50K", "trades": [{"day": "2026-11-27", "bot": "ATLAS", "side": "LONG", "qty": 1, "in_hm": "10:10", "out_hm": "10:40", "usd": 304.1, "r": 1.93, "exit": "TARGET", "mode": "live", "in_t": t27},
+                                                         {"day": "2026-11-27", "bot": "LIT", "side": "LONG", "qty": 1, "usd": 1.0, "mode": "paper", "in_t": t27 + 99}]},
+        {"id": "z25k2", "name": "Zlarior 25K #2", "trades": [{"day": "2026-11-20", "bot": "ATLAS", "side": "SHORT", "qty": 1, "in_hm": "03:45", "usd": 514.18, "mode": "live", "in_t": t20}]},
+        {"id": "acctc", "name": "BLITZ", "trades": [{"day": "2026-11-20", "usd": 999.0, "mode": "live", "in_t": t20 + 60, "side": "LONG"}]}]}]}
+    srv, origin = AK.serve({"/trading/trades.json": body, "/nq/week_review.json": json.dumps(wr)})
+    try:
+        with AK.browser() as br:
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            p.goto(f"{origin}/nq/lab-journal.html")
+            p.wait_for_function("window.NQX && NQX.journal.last && NQX.journal.last.ready()", timeout=60000)
+            p.evaluate("([lite, bars]) => NQX.journal.last.update({ lite, bars })", [lite, bars])
+            p.wait_for_function("NQX.journal.last.S.all.some(t => t.src === 'feed')", timeout=20000)
+            p.wait_for_timeout(500)
+            rows = p.evaluate("NQX.journal.last.S.all.map(t => [t.etDay, t.k, t.bot, Math.round(t.usd * 100) / 100, t.src, t.acct])")
+            n20 = sorted([r for r in rows if r[0] == "2026-11-20"])
+            check("f. the weekly review's 11-20 trades are listed, and two book rows with the same minute + $ (combo copies) stay two accounts",
+                  n20 == [["2026-11-20", "25k2", "ATLAS", 514.18, "review", "25K #2 eval"], ["2026-11-20", "atlas", "ATLAS", 514.18, "review", "ATLAS 25K funded"]], n20)
+            n27 = [r for r in rows if r[0] == "2026-11-27" and abs(r[3] - 304.1) < 1]
+            check("f. the same 11-27 trade (review: 50K, PC fill: Rapid) is ONE row with the fill's account and the review's bot", len(n27) == 1 and n27[0][1] == "rapid" and n27[0][2] == "ATLAS", n27)
+            check("f. paper rows and BLITZ from the review never show", not any(abs(r[3] - 1.0) < 0.01 or abs(r[3] - 999) < 0.01 for r in rows), rows)
+            check("f. the review covers Nov 19-26 (weekends are not trading days): no gap row, no partial", p.evaluate("document.querySelectorAll('.xj-gap').length") == 0
+                  and "partial" not in p.inner_text(".xj-cov").lower(), p.inner_text(".xj-cov"))
+            p.evaluate("(() => { const J = NQX.journal.last; J.open(J.S.all.find(t => t.k === '25k2' && t.etDay === '2026-11-20').id); })()")
+            p.wait_for_timeout(1200)
+            check("f. a booked trade with no prices: listed, its replay opens and draws no made-up path", p.evaluate("!!document.querySelector('.xj-ov') && NQX.journal.last.S.R.F === null"))
+            p.keyboard.press("Escape")
+            check("f. no console error", not errs, errs)
+            ctx.close()
     finally:
         srv.shutdown()
 

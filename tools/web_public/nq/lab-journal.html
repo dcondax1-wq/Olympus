@@ -25,7 +25,7 @@
 <script type="module">
   import './x-journal.js?v=1';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
   const demo = /[?&]demo=1\b/.test(location.search);
-  const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo });
+  const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo, title: true });
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
   // the page's own data path (what the frame lane passes): the PC status post + the chart posts (the bot's fills + recent 5-min bars)
   async function chartPosts(lite) {
