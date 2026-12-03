@@ -78,7 +78,7 @@
       if (s.id === 'fleet') {
         var pts = s.points || [];
         out.push({
-          key: 'fleet', tab: s.title, kind: 'fan', n: s.n, made: s.made, what: s.what,
+          key: 'fleet', tab: 'Fleet K', kind: 'fan', n: s.n, made: s.made, what: s.what,
           p10: [0].concat(pts.map(function (p) { return p.p10; })), p50: [0].concat(pts.map(function (p) { return p.p50; })),
           p90: [0].concat(pts.map(function (p) { return p.p90; })), start: 0, lines: [{ y: 0, label: '$0', color: 'lav', faint: true }],
           from: s.made, to: pts.length ? pts[pts.length - 1].date : null, ticks: pts.map(function (p) { return day(p.date); }),
@@ -94,7 +94,7 @@
         if (num(s.pass_line) != null) lines2.push({ y: s.pass_line, label: 'pass ' + usd(s.pass_line, true), color: 'gold' });
         if (num(s.floor) != null) lines2.push({ y: s.floor, label: 'max loss ' + usd(s.floor), color: 'red', faint: true });
         out.push({
-          key: 'lit', tab: s.title, kind: 'paths', n: s.n, made: s.made, what: s.what + ' · ' + (s.paths || []).length + ' of its sample paths drawn',
+          key: 'lit', tab: 'LIT study', kind: 'paths', n: s.n, made: s.made, what: s.what + ' · ' + (s.paths || []).length + ' of its sample paths drawn',
           paths: s.paths || [], lines: lines2, horizon: 60,
           head: [
             { k: 'pass odds', v: pct(s.pass_odds), hot: true },
@@ -158,6 +158,9 @@
       function wx(fx) { return (fx * 2 - 1) * H * S.aspect; }
       function wy(fy) { return (1 - fy * 2) * H; }
       // racks: a curved wall of tiny round LEDs behind the core, mostly dim; a brightness wave of compute sweeps it
+      // a dark backdrop inside the view: the world behind the page (direct mode) never shows through the fan
+      var back = new T.Mesh(new T.PlaneGeometry(60, 40), new T.MeshBasicMaterial({ color: 0x07040d, depthWrite: false }));
+      back.position.z = -9; back.renderOrder = -10; scene.add(back);
       var root = new T.Group(); scene.add(root);
       var racks = new T.Group(); racks.position.z = -4.6; root.add(racks);
       var COLS = 13, ROWS = 30, PER = 3, N = COLS * ROWS * PER;
