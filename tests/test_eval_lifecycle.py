@@ -56,10 +56,19 @@ def sizing_checks():
     from engine import multi_account as MAc
     c25 = MAc.sizing_cfg(LSZ, {"preset": "mffu_builder_25k", "rules": MAc.PRESETS["mffu_builder_25k"]["rules"], "mode": "two_week"})
     check("mindays: the Builder 25K #2 inherits min_days 1", c25["two_week"].get("min_days") == 1, c25["two_week"])
-    for pre in ("mffu_rapid_eod_25k", "mffu_rapid_eod_50k", "lucid_pro_50k", "fn_rapid_daily_50k", "mffu_rapid_50k"):
+    for pre in ("lucid_pro_50k", "fn_rapid_daily_50k", "mffu_rapid_50k"):
         cp = MAc.sizing_cfg(LSZ, {"preset": pre, "rules": MAc.PRESETS[pre]["rules"], "mode": "two_week"})
-        check(f"mindays: {pre} keeps min_days 2 (unchanged: Rapid passes via pass_target, others unconfirmed)",
+        check(f"mindays: {pre} keeps min_days 2 (its firm's minimum is unconfirmed: unchanged)",
               cp["two_week"].get("min_days") == 2, cp["two_week"].get("min_days"))
+    # Rapid EOD: no override (rapid / rapid25 tests: 'eval = LIT's live two_week'); the min-days branch cannot fire there: at the
+    # 30% best-day pass line (pass_target) the eval already has >= 4 winning days. Same 0 with min_days 1 and 2:
+    sr = sz.eval_state({"2026-12-01": 450.0, "2026-12-02": 450.0, "2026-12-03": 450.0, "2026-12-04": 200.0}, 0.0, session=5,
+                       today="2026-12-07")
+    LR = MAc.sizing_cfg(LSZ, {"preset": "mffu_rapid_eod_25k", "rules": MAc.PRESETS["mffu_rapid_eod_25k"]["rules"], "mode": "two_week"})
+    LR["two_week"]["acct"]["target"] = 1500.0
+    q1 = q_of(LR, sr)["qty"]
+    q2 = q_of({**LR, "two_week": {**LR["two_week"], "min_days": 2}}, sr)["qty"]
+    check("mindays: a Rapid at its pass line (4 days traded): 0 with min_days 1 and with 2 (no Rapid change)", q1 == q2 == 0, (q1, q2))
     # the mechanism itself (an account whose firm needs 2 days): min_days 2 explicit
     L = copy.deepcopy(LSZ)
     L["two_week"] = {**L["two_week"], "min_days": 2}

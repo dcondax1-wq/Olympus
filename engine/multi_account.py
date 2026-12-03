@@ -131,10 +131,9 @@ PRESETS = {
         "firm": "MFFU", "plan": "Rapid EOD 50K",
         "rules": {"start": 50000.0, "target": 3000.0, "mll": 2000.0, "lock": 100.0, "dll": 1000.0, "max_micros": 30,
                   "trail": "eod", "best_day": 0.3, "min_days": 4, "news_ban": "funded"},
-        # e1-mindays: the base two_week min_days is MFFU Builder's 1 day; a Rapid keeps the old 2 (its 4 days come with the
-        # 30% best-day pass line, multi_account.pass_target), so nothing changes on the Rapids
-        "sizing": {"two_week": {"min_days": 2},
-                   "funded": {"pct": 0.6, "pct_min_usd": 100, "pct_max_usd": 1500, "ref": 20, "wk": True, "room_f": None,
+        # e1-mindays: no two_week override: the base min_days (MFFU Builder's 1 day) never fires on a Rapid, whose 30% best-day
+        # pass line (pass_target) can only be reached after 4+ winning days (>= MFFU's 4-day minimum)
+        "sizing": {"funded": {"pct": 0.6, "pct_min_usd": 100, "pct_max_usd": 1500, "ref": 20, "wk": True, "room_f": None,
                               "max_win": 2000, "slip_ticks": 2, "skip_breach": True}},
         "note": "Rapid EOD 50K (engine/rapid.py): eval $3,000, $2,000 EOD trailing floor, a day <= 30% of the profit (the bot "
                 "keeps a winning day under 30% x $3,000 x 0.95), 4 days; funded: Tier-1 news flat -2/+2 min, daily payouts "
@@ -147,8 +146,7 @@ PRESETS = {
         "firm": "MFFU", "plan": "Rapid EOD 25K",
         "rules": {"start": 25000.0, "target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 500.0, "max_micros": 20,
                   "trail": "eod", "best_day": 0.3, "min_days": 4, "news_ban": "funded"},
-        "sizing": {"two_week": {"min_days": 2},          # e1-mindays: unchanged (see the Rapid EOD 50K)
-                   "funded": {"pct": 0.6, "pct_min_usd": 50, "pct_max_usd": 750, "ref": 20, "wk": True, "room_f": None,
+        "sizing": {"funded": {"pct": 0.6, "pct_min_usd": 50, "pct_max_usd": 750, "ref": 20, "wk": True, "room_f": None,
                               "max_win": 1000, "slip_ticks": 2, "skip_breach": True}},
         "note": "Rapid EOD 25K (engine/rapid.py): eval $1,500, $1,000 EOD trailing floor, a day <= 30% of the profit (the bot "
                 "keeps a winning day under 30% x $1,500 x 0.95), 4 days, 2 minis / 20 micros; funded: Tier-1 news flat -2/+2 "

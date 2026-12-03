@@ -313,10 +313,15 @@ def part_lock():
     out = {m: sz.lit_qty(10, {"risk_pts": 20.0, "tgt_pts": 60.0}, {**c, "mode": m}, room=2500.0,
                          state=st_of(profit=3010.0, room=2500.0, session=s, days_traded=3), learning=None)["qty"]
            for m, s in (("two_week", 4), ("two_week", 12), ("eval", 4), ("safe_eval", 4), ("fast_eval", 4))}
-    md = sz.lit_qty(10, {"risk_pts": 20.0, "tgt_pts": 60.0}, c, room=2500.0, state=st_of(profit=3010.0, room=2500.0, session=4, days_traded=1),
+    # e1-mindays: live = MFFU Builder's 1 day -> no minimum-days trade; the 1-micro mechanism checked with min_days 2
+    live1 = sz.lit_qty(10, {"risk_pts": 20.0, "tgt_pts": 60.0}, c, room=2500.0, state=st_of(profit=3010.0, room=2500.0, session=4,
+                       days_traded=1), learning=None)
+    c2 = {**c, "two_week": {**(c.get("two_week") or {}), "min_days": 2}}
+    md = sz.lit_qty(10, {"risk_pts": 20.0, "tgt_pts": 60.0}, c2, room=2500.0, state=st_of(profit=3010.0, room=2500.0, session=4, days_traded=1),
                     learning=None)
-    md0 = sz.lit_qty(10, {"risk_pts": 30.0, "tgt_pts": 60.0}, c, room=50.0, state=st_of(profit=3010.0, room=50.0, session=4, days_traded=1),
+    md0 = sz.lit_qty(10, {"risk_pts": 30.0, "tgt_pts": 60.0}, c2, room=50.0, state=st_of(profit=3010.0, room=50.0, session=4, days_traded=1),
                      learning=None)
+    check("8 LIT live (MFFU Builder: 1 day): a passed eval makes no minimum-days trade", live1["qty"] == 0, live1)
     check("8 LIT passed (+$3,010): 0 micros in every eval mode (also after session 10); the minimum-days trade is 1 micro "
           "and is skipped when it does not fit", not any(out.values()) and md["qty"] == 1 and md0["qty"] == 0, (out, md, md0))
     s2 = sz.second_qty(20.0, 500.0, {**c, "mode": "two_week"}, state=st_of(profit=3010.0, room=2500.0))
