@@ -79,7 +79,7 @@
     c.scene.add(r2, r, dot); r.reveal(1200); r2.reveal(1400);
     var grp = new c.THREE.Group(); c.scene.children.slice().forEach(function (o) { grp.add(o); }); c.scene.add(grp);
     return { update: function (dt, t) { grp.rotation.y = Math.sin(t * 0.35) * 0.18; grp.rotation.x = -0.12; dot.scale.setScalar(0.42 + Math.sin(t * 3) * 0.08); } };
-  });
+  }, { host: $('vRibbon').parentNode });
 
   /* 3. orb: glow material + nodes */
   function orb(el) {
@@ -91,7 +91,7 @@
       for (var i = 0; i < 9; i++) { var n = c.h.glowSprite(i % 3 ? 'violet' : 'mint', 0.3), a = i / 9 * Math.PI * 2; n.position.set(Math.cos(a) * 1.7, Math.sin(a * 2) * 0.4, Math.sin(a) * 1.7); g.add(n); }
       c.scene.add(g);
       return { update: function (dt, t) { g.rotation.y += dt * 0.35; wire.rotation.x += dt * 0.1; } };
-    });
+    }, { host: el.parentNode });
   }
   orb($('vOrb')); orb($('vFar'));
 
@@ -115,6 +115,7 @@
     var s = gl.stats(), box = $('chips'); box.textContent = '';
     box.appendChild(chip('quality', s.quality)); box.appendChild(chip('fps', String(fps))); box.appendChild(chip('views', s.views + ' (' + s.visible + ' on screen)'));
     box.appendChild(chip('drawing', s.rendering.join(', ') || 'none')); box.appendChild(chip('dpr', String(s.dpr))); box.appendChild(chip('ctx', s.lost ? 'LOST' : (s.live ? '1 live' : 'none')));
+    box.appendChild(chip('mode', s.modeForced || (s.copySlow ? 'auto: direct (copies slow)' : 'auto: blit')));
   }
 })();
 </script>

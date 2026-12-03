@@ -123,6 +123,22 @@ def browser() -> None:
         check("b. context lost -> restored -> the view draws again, still 1 context", f_b > f_a and p.evaluate("window.__glctx()") == 1, (f_a, f_b))
         check("b. 0 page errors", not errs, errs)
         ctx.close()
+        # b2. both draw modes, forced: blit (2D copy in the DOM) and direct (scissor into the shared canvas, host card lets it through)
+        for mode in ("blit", "direct"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844})
+            ctx.add_init_script(COUNT)
+            p = ctx.new_page()
+            errs = []
+            p.on("pageerror", lambda e: errs.append(str(e)))
+            p.goto(url + "?gl=high&glmode=" + mode)
+            p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
+            p.wait_for_timeout(600)
+            st = p.evaluate("NQX.gl.stats()")
+            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole')]; })()")
+            want = [True, mode, mode == "direct", mode == "direct"]
+            check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
+                  [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
+            ctx.close()
         # c. no WebGL
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         ctx.add_init_script(NOGL)

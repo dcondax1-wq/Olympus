@@ -40,7 +40,7 @@
 
   var S = {
     q: firstQuality(), T: null, R: null, canvas: null, views: [], raf: 0, last: 0, t: 0, lost: false, lostTimer: 0,
-    hidden: !!d.hidden, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
+    hidden: !!d.hidden, scrollAt: -1e9, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
   };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
@@ -73,7 +73,8 @@
     if (!el || typeof setup !== 'function') throw new Error('NQX.gl.view(el, setup)');
     if (el.__nqgl) el.__nqgl.handle.remove();
     var v = {
-      el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, inst: null, scene: null, camera: null,
+      el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, mode: opts.mode || 'auto', host: opts.host || null,
+      clip: el.closest ? el.closest('[data-nqgl-clip]') : null, cur: null, inst: null, scene: null, camera: null,
       cv: null, cx: null, vis: !io, w: 0, h: 0, sized: false, dirty: true, until: 0, ticks: [], frames: 0, dead: false, posterOn: false, posterUndo: null
     };
     el.__nqgl = v;
@@ -85,7 +86,7 @@
       invalidate: function (ms) { invalidate(v, ms); },
       get frames() { return v.frames; },
       get quality() { return S.q; },
-      get mode() { return v.posterOn ? 'poster' : (v.inst ? '3d' : 'wait'); }
+      get mode() { return v.posterOn ? 'poster' : (v.inst ? (v.cur || 'blit') : 'wait'); }
     };
     S.views.push(v);
     measure(v);
@@ -122,6 +123,7 @@
     if (v.scene) disposeTree(v.scene);
     if (v.cv && v.cv.parentNode) v.cv.parentNode.removeChild(v.cv);
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
+    if (v.cur) { v.el.classList.remove('nqgl-direct'); if (v.host) v.host.classList.remove('nqgl-hole'); v.cur = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -215,7 +217,7 @@
   function toOff(why) {
     if (why) warn('3D off: ' + why);
     S.q = 'off'; stop();
-    d.documentElement.classList.remove('nqgl-live');
+    d.documentElement.classList.remove('nqgl-live', 'nqgl-show');
     d.documentElement.classList.add('nqgl-off');
     S.views.forEach(function (v) { disposeView(v); showPoster(v); });
     finishReady();
@@ -238,31 +240,73 @@
   function kick() { if (!S.raf && S.R && !S.hidden && !S.lost && S.q !== 'off') S.raf = w.requestAnimationFrame(frame); }
   function stop() { if (S.raf) w.cancelAnimationFrame(S.raf); S.raf = 0; }
   function needs(v, tNow) { return v.inst && v.vis && v.w > 0 && v.h > 0 && (!v.still || v.dirty || tNow < v.until); }
+  function shown(v) { return v.inst && v.vis && v.w > 0 && v.h > 0; }
+
+  /* Two ways a view reaches the screen:
+     blit   (default): rendered in a corner of the shared canvas, copied the same frame into the view's own 2D canvas (in the DOM:
+            exact scroll, above its card's background, under its labels). Still views always blit (a copy only when they change).
+     direct: drawn straight into the shared background canvas at the element's on-screen rectangle (scissor), behind the page.
+            Used for animated views when copies are slow on this device (measured: median copy > 2.5 ms), or opts.mode 'direct',
+            or ?glmode=direct. The view's host card (opts.host) gets .nqgl-hole so its background does not hide the 3D. */
+  var MODE = (/[?&]glmode=(blit|direct)\b/.exec(w.location.search || '') || [])[1] || null;
+  var B = { times: [], slow: false };
+  function modeOf(v) {
+    if (v.mode === 'blit' || v.mode === 'direct') return v.mode;
+    if (MODE) return MODE;
+    return v.still ? 'blit' : (B.slow ? 'direct' : 'blit');
+  }
+  function setMode(v, m) {
+    if (v.cur === m) return;
+    v.cur = m; v.sized = false; v.dirty = true;
+    v.el.classList.toggle('nqgl-direct', m === 'direct');
+    if (v.host) v.host.classList.toggle('nqgl-hole', m === 'direct');
+    if (v.cv) v.cv.style.display = m === 'direct' ? 'none' : '';
+    if (m === 'blit' && v.cx && v.cv.width) v.cx.clearRect(0, 0, v.cv.width, v.cv.height);
+  }
+  function blitTime(ms) {
+    if (B.slow || MODE) return;
+    B.times.push(ms); if (B.times.length < 24) return;
+    var t = B.times.slice().sort(function (a, b) { return a - b; }), med = t[t.length >> 1];
+    B.times.length = 0;
+    if (med > 2.5) { B.slow = true; warn('copies are slow here (' + med.toFixed(1) + ' ms): animated views draw direct'); }
+  }
 
   function frame(tNow) {
     S.raf = 0;
     if (S.hidden || S.lost || !S.R || S.q === 'off') return;
-    var R = S.R, T = S.T, i, v, list = [];
-    for (i = 0; i < S.views.length; i++) if (needs(S.views[i], tNow)) list.push(S.views[i]);
+    var R = S.R, T = S.T, i, v, blits = [], directs = [], dNeed = false;
+    for (i = 0; i < S.views.length; i++) {
+      v = S.views[i]; if (!shown(v)) continue;
+      setMode(v, modeOf(v));
+      if (v.cur === 'direct') { directs.push(v); if (needs(v, tNow)) dNeed = true; }
+      else if (needs(v, tNow)) blits.push(v);
+    }
     var amb = A.on && A.mesh && !A.paused;
-    var anyLive = list.some(function (x) { return !x.still; });
-    if (!list.length && !amb) { S.last = 0; return; }                       // nothing to draw: the loop sleeps until kick()
-    var gap = S.last ? tNow - S.last : 16.7;
-    probe(gap, anyLive || list.length > 0);
-    if (!list.length && amb && gap < 30) { S.raf = w.requestAnimationFrame(frame); return; }   // ambient alone: ~30 fps
-    var dt = Math.min(0.1, gap / 1000); S.last = tNow; S.t += dt; S.frames++;
-    sizeCanvas(list);
+    var scrolling = tNow - S.scrollAt < 160;
+    d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
+    if (!blits.length && !amb && !directs.length) { S.last = S.lastRaf = 0; return; }   // nothing to draw: the loop sleeps until kick()
+    if (!blits.length && !dNeed && !amb && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // direct still views: drawn, nothing moved
+    var gap = S.last ? tNow - S.last : 1000;
+    if (S.lastRaf && (blits.length || dNeed)) probe(tNow - S.lastRaf);
+    S.lastRaf = tNow;
+    if (!blits.length && !dNeed && !(directs.length && scrolling) && gap < 30) { S.raf = w.requestAnimationFrame(frame); return; }   // ambient alone: ~30 fps
+    var dt = S.last ? Math.min(0.1, gap / 1000) : 0.016; S.last = tNow; S.t += dt; S.frames++;
+    sizeCanvas(blits);
     var bufH = R.getDrawingBufferSize(S.iv.v2 || (S.iv.v2 = new T.Vector2())).y;
     S.rendered = [];
-    for (i = 0; i < list.length; i++) {
-      v = list[i];
-      try { drawView(v, dt, bufH); S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
+    for (i = 0; i < blits.length; i++) {
+      v = blits[i];
+      try { drawBlit(v, dt, bufH); S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
     }
     R.setScissorTest(false);
     if (amb) {
       R.setViewport(0, S.ch - S.H, S.W, S.H);
       A.tick(dt);
       R.render(A.scene, A.cam);
+    } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
+    for (i = 0; i < directs.length; i++) {
+      v = directs[i];
+      try { if (drawDirect(v, dt)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
   }
@@ -274,32 +318,52 @@
     ch = Math.max(ch, S.ch && cw === S.cw ? S.ch : 0);                          // iOS toolbar: never shrink the height (no realloc while scrolling)
     if (cw !== S.cw || ch !== S.ch) { S.cw = cw; S.ch = ch; S.R.setSize(cw, ch, true); }
   }
-  function drawView(v, dt, bufH) {
-    var R = S.R, cw = v.w, ch = v.h;
-    var pw = Math.floor(cw * S.dpr), ph = Math.floor(ch * S.dpr);
+  function prep(v, dt, cw, ch) {
     if (!v.sized) {
       v.sized = true;
-      if (v.cv.width !== pw) v.cv.width = pw;
-      if (v.cv.height !== ph) v.cv.height = ph;
       v.camera.aspect = cw / ch; v.camera.updateProjectionMatrix();
       if (v.inst.resize) v.inst.resize(cw, ch);
     }
-    for (var k = v.ticks.length - 1; k >= 0; k--) if (v.ticks[k](dt, S.t) === false) v.ticks.splice(k, 1);
-    if (v.inst.update) v.inst.update(dt, S.t);
+    if (v.dirty || !v.still || now() < v.until) {
+      for (var k = v.ticks.length - 1; k >= 0; k--) if (v.ticks[k](dt, S.t) === false) v.ticks.splice(k, 1);
+      if (v.inst.update) v.inst.update(dt, S.t);
+    }
+  }
+  function drawBlit(v, dt, bufH) {
+    var R = S.R, cw = v.w, ch = v.h;
+    var pw = Math.floor(cw * S.dpr), ph = Math.floor(ch * S.dpr);
+    if (!v.sized) { if (v.cv.width !== pw) v.cv.width = pw; if (v.cv.height !== ph) v.cv.height = ph; }
+    prep(v, dt, cw, ch);
     R.setViewport(0, 0, cw, ch);
     R.setScissor(0, 0, cw, ch);
     R.setScissorTest(true);
     R.clear(true, true, false);
     R.render(v.scene, v.camera);
+    var t0 = now();
     v.cx.clearRect(0, 0, pw, ph);
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
+    if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false;
+  }
+  function drawDirect(v, dt) {
+    var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
+    if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
+    if (x1 - x0 < 1 || y1 - y0 < 1) return false;
+    prep(v, dt, v.w, v.h);
+    var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
+    R.setViewport(r.left, cy - r.bottom, r.width, r.height);
+    R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
+    R.setScissorTest(true);
+    R.clearDepth();
+    R.render(v.scene, v.camera);
+    v.frames++; v.dirty = false;
+    return true;
   }
 
   /* quality probe: rolling median of frame gaps while drawing; forced quality (?gl= / setQuality) never moves */
   var P = { gaps: [], bad: 0 };
-  function probe(gap, drawing) {
-    if (forced || !drawing || gap > 250) return;
+  function probe(gap) {
+    if (forced || gap > 250) return;
     P.gaps.push(gap); if (P.gaps.length < 45) return;
     var s = P.gaps.slice().sort(function (a, b) { return a - b; }), med = s[s.length >> 1];
     P.gaps.length = 0;
@@ -310,10 +374,10 @@
     else if (S.q === 'low' && med > 27) setQuality('off');
   }
 
-  d.addEventListener('visibilitychange', function () { S.hidden = !!d.hidden; if (S.hidden) stop(); else { S.last = 0; kick(); } });
+  d.addEventListener('visibilitychange', function () { S.hidden = !!d.hidden; if (S.hidden) stop(); else { S.last = S.lastRaf = 0; kick(); } });
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
-  w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = 0; kick(); });
-  w.addEventListener('scroll', function () { if (A.on) { A.scroll = w.pageYOffset || 0; kick(); } }, { passive: true });
+  w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
+  w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = now(); kick(); }, { passive: true });
   w.addEventListener('resize', function () { S.views.forEach(function (v) { v.dirty = true; }); kick(); });
   if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', function () { if (mqReduce.matches && !forced) toOff(); });
 
@@ -601,6 +665,7 @@
       return { quality: S.q, live: !!S.R && !S.lost && S.q !== 'off', lost: S.lost, frames: S.frames, views: S.views.length,
         visible: S.views.filter(function (v) { return v.vis; }).length,
         rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on,
+        copySlow: B.slow, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
         canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null };
     }
   };

@@ -28,3 +28,6 @@ html.nqgl-off .nqgl-canvas { display: none; }
     radial-gradient(30% 34% at 50% 50%, rgba(241, 193, 75, .10), transparent 70%),
     radial-gradient(60% 64% at 50% 50%, rgba(157, 89, 238, .26), transparent 72%); }
 @media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
+/* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */
+html.nqgl-show .nqgl-canvas { opacity: 1; }
+.nqgl-hole { background-color: rgba(22, 19, 30, .22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
