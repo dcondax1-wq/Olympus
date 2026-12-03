@@ -26,15 +26,17 @@ OUT = os.path.join(ROOT, "tools", "web_public", "nq", "roi.json")
 PLANS = [  # key, name, owner's real price, MFFU funded cap, how many today's accounts use
     ("mffu_builder_50k", "Builder 50K", 91.80, 1, 1),
     ("mffu_builder_25k", "Builder 25K", 63.00, 2, 2),
-    ("mffu_rapid_eod_25k", "Rapid EOD 25K", 97.20, 3, 1),
+    ("mffu_rapid_eod_25k", "Rapid EOD 25K", 97.20, 3, 3),     # e6-walk: 3 Rapids from 2026-12-03 (slots rapid / rapid2 / rapid3)
     ("mffu_rapid_eod_50k", "Rapid EOD 50K", 165.00, 3, 0),
 ]
-TOTAL_CAP, USED_TOTAL = 5, 4
+TOTAL_CAP, USED_TOTAL = 5, 6          # MFFU: 5 sim-funded in all; today 6 accounts (50K, 25K #2, ATLAS funded, 3 Rapids)
 SESSIONS_A_MONTH = 21
 SPENT = [  # what the owner paid for today's accounts (docs/ACCOUNT_RULES.md, STATE.md); earlier failed evals are not recorded anywhere
     {"name": "Zlarior Builder 50K eval", "usd": 91.80, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Zlarior Builder 25K #2 eval", "usd": 63.00, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Rapid EOD 25K eval", "usd": 97.20, "src": "docs/ACCOUNT_RULES.md"},
+    {"name": "Rapid EOD 25K #2 eval", "usd": 97.20, "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"},
+    {"name": "Rapid EOD 25K #3 eval", "usd": 97.20, "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"},
     {"name": "ATLAS's Builder 25K eval (now funded)", "usd": 43.00, "usd_hi": 63.00, "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"},
 ]
 

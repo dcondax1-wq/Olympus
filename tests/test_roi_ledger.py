@@ -78,7 +78,7 @@ def part_a():
     prices = {a["usd"] for a in doc["accounts"]} | {a.get("usd_hi") for a in doc["accounts"] if a.get("usd_hi")} | {a.get("usd_lo") for a in doc["accounts"] if a.get("usd_lo")}
     check("a. the owner's real prices only (never list prices)", prices <= REAL_PRICES, prices)
     t = doc["total_usd"]
-    check("a. ledger total = roi.json 'spent' ($295-$315, the same 4 accounts)", len(doc["accounts"]) == len(roi["spent"]) and t["lo"] == roi["spent_lo"] and t["hi"] == roi["spent_hi"], t)
+    check("a. ledger total = roi.json 'spent' ($489.40-$509.40, the same 6 accounts: + Rapid EOD 25K #2 / #3 from 2026-12-03, e6-walk)", len(doc["accounts"]) == len(roi["spent"]) and t["lo"] == roi["spent_lo"] and t["hi"] == roi["spent_hi"], t)
     idx = AK.read(os.path.join(NQ, "index.html"))
     i = idx.index('id="moreCard"')
     check("a. the NQ page: ONE 'Accounts ROI' door in the More card", idx.count('href="roi.html#ledger"') == 1 and 'href="roi.html#ledger"' in idx[i:idx.index("</section>", i)])
@@ -90,21 +90,21 @@ def part_b():
     o = node(doc, lite(), roi)
     rows = {r["lane"]: r for r in o.get("L", {}).get("rows", [])}
     at = rows.get("ATLAS 25K", {})
-    check("b. 4 rows by lane name; ATLAS funded: cost $43-$63, $0 paid, funded profit $883 (NT), if paid out $706.40 (80%)",
-          len(rows) == 4 and at.get("stage") == "funded" and at["cost"] == {"lo": 43, "hi": 63} and at.get("paid") == 0 and at.get("funded") == 883
+    check("b. 6 rows by lane name; ATLAS funded: cost $43-$63, $0 paid, funded profit $883 (NT), if paid out $706.40 (80%)",
+          len(rows) == 6 and at.get("stage") == "funded" and at["cost"] == {"lo": 43, "hi": 63} and at.get("paid") == 0 and at.get("funded") == 883
           and at.get("fsrc") == "nt" and at.get("ifPaid") == 706.4, at)
     check("b. ATLAS cash net -$63 to -$43 = ROI -100%; evals have no funded profit", at["net"] == {"lo": -63, "hi": -43} and at["roi"] == {"lo": -100, "hi": -100}
           and rows["Zlarior 50K"]["funded"] is None and rows["Zlarior 50K"]["ifPaid"] == 0, (at["net"], at["roi"]))
     T = o["L"]["total"]
-    check("b. totals: 4 accounts, cost $295-$315 (the file's real total range), net = -cost, if paid out +$706.40 -> +$391.40 to +$411.40",
-          T["n"] == 4 and T["cost"] == {"lo": 295, "hi": 315} and T["net"] == {"lo": -315, "hi": -295} and T["ifPaid"] == 706.4
-          and T["netIf"] == {"lo": 391.4, "hi": 411.4}, T)
+    check("b. totals: 6 accounts, cost $489.40-$509.40 (the file's real total range), net = -cost, if paid out +$706.40 -> +$197 to +$217",
+          T["n"] == 6 and T["cost"] == {"lo": 489.4, "hi": 509.4} and T["net"] == {"lo": -509.4, "hi": -489.4} and T["ifPaid"] == 706.4
+          and T["netIf"] == {"lo": 197, "hi": 217}, T)
     check("b. a reset adds its price to the account's cost", o["reset"]["cost"] == {"lo": 183.6, "hi": 183.6} and o["reset"]["resets"] == 1, o["reset"])
     pa = {r["lane"]: r for r in o["paid"]["rows"]}["ATLAS 25K"]
     check("b. an $800 payout paid = cash: ATLAS net +$737 to +$757, ROI 1170%-1760%", pa["net"] == {"lo": 737, "hi": 757} and pa["roi"] == {"lo": 1170, "hi": 1760}, pa)
-    check("b. buy next = the PC's fleet line (with slots), else roi.json's best, else an honest 'not sent'",
-          o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] == "roi"
-          and "Rapid EOD 50K" in o["nofl"]["text"] and o["none"]["src"] is None, (o["fl"], o["nofl"]))
+    check("b. buy next = the PC's fleet line (with slots), else roi.json's best (none: 6 accounts fill MFFU's 5 funded slots), else an honest 'not sent'",
+          o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] is None
+          and o["none"]["src"] is None, (o["fl"], o["nofl"]))
     check("b. no ledger = empty totals, no throw", o["empty"]["n"] == 0)
 
 
@@ -122,13 +122,13 @@ def part_c():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={"json?poll=1": TA.ndjson(core, exts)})
                 p.add_init_script(f"Date.now = () => {TA.NOW * 1000};")
                 p.goto(f"{origin}/nq/roi.html#ledger")
-                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 4 && /fleet plan/.test(document.getElementById('ledger').textContent)"
+                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 6 && /fleet plan/.test(document.getElementById('ledger').textContent)"
                                     " && window.NQ_ROI && window.NQ_ROI.ready()", timeout=60000, polling=250)
                 o = p.evaluate("""() => ({ txt: document.getElementById('ledger').textContent, plans: document.querySelectorAll('#plans .rp').length,
                     best: document.getElementById('best').textContent })""")
-                check(f"c. {name}: 4 ledger rows (ATLAS FUNDED $883 NT), the live fleet buy-next line, the eval-economics cards still drawn",
+                check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), the live fleet buy-next line, the eval-economics cards still drawn",
                       "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned: 4/5" in o["txt"] and o["plans"] >= 4
-                      and "You hold 4 accounts now" in o["best"], (o["txt"][:300], o["plans"]))
+                      and "You hold 6 accounts" in o["best"] and "Every MFFU slot you can fund is in use" in o["best"], (o["txt"][:300], o["plans"]))
                 check(f"c. {name}: no account id on the page", not re.search(r"MFFU(EV|SF)\d|\b\d{6,}\b", o["txt"]))
                 check(f"c. {name}: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                       not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))

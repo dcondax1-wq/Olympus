@@ -18,7 +18,8 @@ def walk_post(t=T):
     r2 = next(a for a in core["accounts"] if a["id"] == "rapid2")
     r3 = copy.deepcopy(r2)
     r3.update(id="rapid3", name="Rapid EOD 25K #3")
-    r3["eval"].update(balance=25060.0, profit=60.0, to_target=1440.0, room=1000.0, today=60.0)
+    # the 3rd Rapid sits AT its $1,500 target after one big day: the PC still says "open" (Rapid: best day <= 30% + 4 trading days)
+    r3["eval"].update(balance=26520.0, profit=1520.0, to_target=-20.0, room=1000.0, today=60.0, status="open")
     r3["pnl"] = {"today": 60.0}
     core["accounts"].append(r3)
     z = next(a for a in core["accounts"] if a["id"] == "mffu50k_eval")

@@ -176,8 +176,9 @@ export function card(a, ctx) {
   const P = paydayRow(a, ids, payday);
   // QA #4: the date from the forecast, the $ from the ONE goals model (the plan's ask x the split: $800 on a Builder 25K), never two different $
   // find-site-paydate 2026-12-02: these dates are the replay research (business/payday.json), not the live pace: said so
-  // e6-walk: an eval at its target has PASSED: the replay dates ("Funded ~ / 1st payout ~") are for an account still trading to pass
-  const passed = !funded && !!a.has && G.left !== null && G.left <= 0;
+  // e6-walk: PASSED = the PC's own eval status (engine/lifecycle "passed"), never "$ at the target": a Rapid also needs its best day <= 30%
+  // and 4 trading days. Then the replay dates ("Funded ~ / 1st payout ~") and the pass chance are for an account still trading to pass
+  const passed = !funded && !!a.has && /^passed$/i.test(String(a.status || ''));
   const eta = passed ? 'Passed: stop this eval and ask MFFU for the funded account (the pass protocol)' : P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
     : `Funded ~${monDay(P.funded_med) || '?'} · 1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'}`) + (P.like ? ` (like ${P.like})` : '') : '';
   return {

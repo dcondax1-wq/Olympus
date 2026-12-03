@@ -182,7 +182,7 @@ export function accounts(home, biz, nowS, chart) {
     // the MFFU center's room_now): the chart post's open $, else the PC glance's position $; a gain adds nothing
     const RL = liveRoom(room, num(open && open.now) ?? glancePosUsd(h, ids), mll);
     const src = srcOf(acc && acc.src) || srcOf(card && card.src);   // day-cleandash: "nt" = these are NinjaTrader's own numbers (engine/nt_money), "bot" = the bot's book
-    out.push({ src,
+    out.push({ src, status: String(ev.status || (card && card.status) || ''),
       key: p.key, name: SHORT[p.key] || p.name || p.key, plan: p.plan || '', stage: funded ? 'Funded' : 'Eval',
       has, balance: mv ? mv.balance : bal, room: RL.room, roomClosed: room, roomNote: RL.note, mll, floor: mv ? mv.floor : null, mffu: !!mv, roomFrac: RL.room !== null && mll ? Math.max(0, Math.min(1, RL.room / mll)) : null, today,
       goalLabel: funded ? 'To payout' : 'To pass', goal, goalText: goal === null ? (funded && card && card.payout_text ? 'see payout line' : '-') : goal <= 0 ? (funded ? 'Payout ready' : 'Target reached') : money(goal),
@@ -197,7 +197,7 @@ export function accounts(home, biz, nowS, chart) {
     if (used.has(a.id) || !a.live || a.source === 'cloud' || /blitz/i.test(String(a.id) + a.name) || !isObj(a.eval)) continue;
     if (Object.values(PLAN).some((ids) => ids.includes(a.id))) continue;
     const e = a.eval, connT = num(isObj(a.conn) && a.conn.t), age = Math.max(connT ? nowS - connT : 0, fa.report ?? 0, 0), ntRow = ntRowFor(h.nt, [a.id]);
-    out.push({ src: srcOf(a.src), key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
+    out.push({ src: srcOf(a.src), status: String(e.status || ''), key: a.id, name: String(a.name || a.id), plan: a.plan || '', stage: /funded/i.test(e.status || '') ? 'Funded' : 'Eval', has: num(e.balance) !== null,
       balance: num(e.balance), room: num(e.room), mll: num(e.mll), roomFrac: num(e.room) !== null && num(e.mll) ? Math.max(0, Math.min(1, e.room / e.mll)) : null,
       today: num(e.today), goalLabel: 'To pass', goal: num(e.to_target), goalText: num(e.to_target) === null ? '-' : money(e.to_target), payoutText: '',
       dot: dotOf(age), ageText: updated(age), ntRow, nt: ntTruth(ntRow, { inTrade: null, today: num(e.today) }, rt) });

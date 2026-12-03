@@ -75,6 +75,9 @@ def part_a():
           (z.get("goal") or {}).get("text") == "Target reached" and z.get("eta", "").startswith("Passed") and "~" not in z.get("eta", "") and z.get("fc") is None, z)
     check("a. 6 accounts, the 3 Rapids are 3 cards (rapid1, rapid2, rapid3)",
           o["counts"]["all"] == 6 and {"rapid1", "rapid2", "rapid3"} <= set(C), (o["counts"], list(C)))
+    r3 = C.get("rapid3") or {}
+    check("a. a Rapid AT its target but still 'open' on the PC (its best day > 30% or < 4 days): NOT passed (keeps its research eta)",
+          (r3.get("goal") or {}).get("text") == "Target reached" and not r3.get("eta", "").startswith("Passed"), r3)
     r1 = C.get("rapid1") or {}
     check("a. an eval not yet passed keeps its research eta + pass chance", "~" in r1.get("eta", "") and (r1.get("fc") is None or r1["fc"].get("label") == "Pass chance"), r1)
 
@@ -83,6 +86,14 @@ def part_b():
     words = {p: AK.read(os.path.join(ROOT, p)) for p in ("tools/web_public/nq/week.js", "tools/week_review.py", "tools/web_public/nq/roi.js")}
     hard = {p: re.findall(r"[^\n]{0,30}\b4 accounts\b", s) for p, s in words.items()}
     check("b. no '4 accounts' hard-coded in the words (the fleet is 6 from Dec 3)", not any(hard.values()), hard)
+    from tools import roi_build as RB
+    R = json.load(open(os.path.join(NQ, "roi.json"), encoding="utf-8"))
+    lo, hi = sum(x["usd"] for x in RB.SPENT), sum(x.get("usd_hi", x["usd"]) for x in RB.SPENT)
+    check("b. ROI spend = today's 6 accounts at the owner's prices: $91.80 + $63 + 3 x $97.20 + $43 (or $63) = $489.40-$509.40 (was 1 Rapid: "
+          "net overstated by $194.40); roi.json carries it; 3 Rapids use all 3 Rapid slots, 6 used of MFFU's 5 funded",
+          len(RB.SPENT) == 6 and round(lo, 2) == 489.40 and round(hi, 2) == 509.40 and len(R.get("spent") or []) == 6
+          and R.get("spent_lo") == 489.40 and R.get("spent_hi") == 509.40 and RB.USED_TOTAL == 6
+          and next(u for k, _n, _p, _c, u in RB.PLANS if k == "mffu_rapid_eod_25k") == 3, (lo, hi, R.get("spent_lo"), R.get("spent_hi"), RB.USED_TOTAL))
     css = AK.read(os.path.join(NQ, "market.css"))
     check("b. market.css: the footer links are >= 44 px wide too (the 'Draws' link was 39 px)", re.search(r"\.links a\{[^}]*min-width:44px", css))
 
