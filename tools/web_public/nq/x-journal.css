@@ -1,7 +1,7 @@
 /* NQ JOURNAL v6 (DASH v6 "OLYMPUS DECK", lane journal, 2026-12-03). Glass cards with a CSS 3D flip, a month timeline strip, a replay on a
    tilted glass plane. Tokens from x-design (--x-*) with OLYMPUS NIGHT fallbacks: black, violet #9d59ee rims, gold #f1c14b accents, mint good,
    red bad. No WebGL here (CSS 3D only). Phone first 390 px, taps >= 44 px, reduced motion = no flip animation / tilt / glide. */
-.xj { --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee); --xj-gold: var(--x-gold, #f1c14b);
+.xj { min-width: 0; max-width: 100%; --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee); --xj-gold: var(--x-gold, #f1c14b);
   --xj-mint: var(--x-up, #77db89); --xj-red: var(--x-dn, #ff6b81); --xj-ink: var(--x-text, #ebe9f1); --xj-dim: var(--x-muted, #9a95a8);
   --xj-glass: linear-gradient(160deg, rgba(36, 28, 52, .72), rgba(8, 6, 14, .82)); --xj-rim: inset 0 1px 0 rgba(218, 203, 240, .10), inset 0 0 0 1px rgba(157, 89, 238, .22);
   color: var(--xj-ink); font: 15px/1.35 var(--x-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
@@ -21,6 +21,10 @@
 .xj-sh.x-sechead { margin: 0 0 2px; }
 .xj-sh .xj-badge { margin-left: auto; }
 .xj-title { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.xj-chipbox { margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; }
+.xj-whyn { margin: 0 0 2px; font-size: 12px; line-height: 1.35; color: var(--xj-dim); }
+.xj-hfoot { justify-content: flex-end; }
+.xj-hfoot { flex-wrap: wrap; }
 .xj-kicker { font: 800 11px/1 var(--x-font, system-ui); letter-spacing: .24em; color: var(--xj-gold); }
 .xj-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid; }
 .xj-badge.real { color: var(--xj-mint); border-color: rgba(119, 219, 137, .5); } .xj-badge.demo { color: var(--xj-gold); border-color: rgba(241, 193, 75, .6); }
@@ -37,8 +41,8 @@
 .xj-stat small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--xj-dim); }
 .xj-stat b { display: block; font: 700 18px/1.25 var(--x-display, system-ui); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* timeline: one bar a day, hatched gap, months to tap */
-.xj-tl { margin-top: 12px; min-height: 90px; }
-.xj-tlbars { display: flex; align-items: flex-end; gap: 2px; height: 46px; padding: 0 2px; border-bottom: 1px solid rgba(157, 89, 238, .25); }
+.xj-tl { margin-top: 12px; min-height: 84px; }
+.xj-tlbars { width: 0; min-width: 100%; display: flex; align-items: flex-end; gap: 2px; height: 40px; padding: 0 2px; border-bottom: 1px solid rgba(157, 89, 238, .25); }
 .xj-tld { flex: 1 1 0; min-width: 2px; height: 3px; border-radius: 2px 2px 0 0; background: rgba(154, 149, 168, .18); }
 .xj-tld.up { background: linear-gradient(180deg, #a6f0b4, var(--xj-mint)); box-shadow: 0 0 8px rgba(119, 219, 137, .45); }
 .xj-tld.dn { background: linear-gradient(180deg, #fca5a5, var(--xj-red)); }
@@ -55,7 +59,7 @@
 
 /* ---------- filters: one scrolling row */
 .xj-filters { margin: 12px 0 8px; }
-.xj-row { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 3px; -webkit-overflow-scrolling: touch; }
+.xj-row { width: 0; min-width: 100%; display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 3px; -webkit-overflow-scrolling: touch; }
 .xj-row::-webkit-scrollbar { display: none; }
 .xj-sep { flex: none; width: 1px; height: 24px; background: rgba(157, 89, 238, .3); margin: 0 2px; }
 .xj-chip { flex: none; min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 999px; border: 0; background: rgba(22, 19, 30, .8); color: var(--xj-ink);

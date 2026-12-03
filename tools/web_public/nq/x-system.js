@@ -242,10 +242,9 @@
     else big.appendChild(el('b', 'grey xs-dash', '—'));
     r.appendChild(big);
     if (m.none) { r.appendChild(el('span', 'x-age xs-none', 'no post')); box.appendChild(r); return box; }   // critic r1: ONE chip, no empty age chip
-    if (m.updated) {
+    if (m.updated && m.updated.v) {   // critic r2: ONE chip "Build b1dc9d0 · 2 d" (the install age only when the PC sends it)
       var u = el('div', 'xs-upd');
-      u.appendChild(el('span', null, m.updated.age == null ? 'Updated —' : 'Updated ' + ago(m.updated.age)));
-      if (m.updated.v) u.appendChild(el('code', null, m.updated.v));
+      u.appendChild(el('code', null, 'Build ' + m.updated.v + (m.updated.age != null ? ' · ' + ageText(m.updated.age) : '')));
       r.appendChild(u);
     }
     r.appendChild(ageTag(P.age, P.lvl, false, MINT_S, GOLD_S));
@@ -306,7 +305,7 @@
   // NQX.gl.view(el, setup) (lane gl): ONE WebGL context for the page; we never make our own. setup gets {scene, camera, THREE, el, quality}.
   var HEX = { mint: 0x77db89, gold: 0xf1c14b, red: 0xff5a6e, grey: 0x4a4458, violet: 0x9d59ee };
   function hx(c, d) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); return m ? parseInt(m[1], 16) : typeof c === 'number' ? c : d; }
-  function rackScene(getUnits) {
+  function rackScene(getUnits, onDrawn) {   // onDrawn: called once, on the first real frame (critic r2: no reserved gap until 3D draws)
     return function (o) {
       if (o.C) { HEX.mint = hx(o.C.mint, HEX.mint); HEX.gold = hx(o.C.gold, HEX.gold); HEX.red = hx(o.C.red, HEX.red); HEX.violet = hx(o.C.violet, HEX.violet); }
       var T = o.THREE, scene = o.scene, cam = o.camera, n = Math.max(1, getUnits().length), H = 0.26, top = n * H / 2;
@@ -345,6 +344,7 @@
       var on = o.quality !== 'low';
       return {
         update: function (dt, t) {
+          if (onDrawn) { var f = onDrawn; onDrawn = null; f(); }
           var us = getUnits();
           grp.rotation.y = -0.22 + (on ? Math.sin(t * 0.25) * 0.1 : 0);
           leds.forEach(function (L, idx) {
@@ -380,11 +380,15 @@
       var G = root.NQX && root.NQX.gl;
       if (view || !G || !G.view) return;
       try {
-        view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; }), {
-          poster: function () { stage.classList.remove('has-gl'); return function () { stage.classList.add('has-gl'); }; }   // 3D off = our CSS-3D rack
+        // gl-on = the view is live but has not drawn yet: its box sits UNDER the rack top (no gap, invisible) so the engine can size it;
+        // has-gl = it drew a frame: the rack scene shows above the units. Poster (3D off) = our CSS-3D rack, neither class.
+        view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; }, function () { stage.classList.add('has-gl'); }), {
+          poster: function () { stage.classList.remove('has-gl', 'gl-on'); return function () { stage.classList.add('gl-on'); }; },
+          host: stage   // gl: the card the view sits in (it lets the card's glass through)
         });
-        stage.classList.add('has-gl');
-        if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality === 'off') stage.classList.remove('has-gl'); });
+        glHost.addEventListener('nqx-gl-drawn', function () { stage.classList.add('has-gl'); });   // the engine's own first-frame signal too
+        stage.classList.add('gl-on');
+        if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality === 'off') stage.classList.remove('has-gl', 'gl-on'); });
       } catch (e) { view = null; }
     }
     // the 3D switch (gl asked for it): Auto / High / Low / Off, NQX.gl.setQuality persists the owner's choice on this phone
