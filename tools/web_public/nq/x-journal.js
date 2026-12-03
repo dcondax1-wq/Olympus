@@ -405,10 +405,9 @@ function mount(el, ctx) {
   // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real');
-  let tt = null;
-  try { if (DS && DS.sechead) tt = DS.sechead({ icon: 'journal', title: 'Journal', right: badge }); } catch (_) { tt = null; }
-  if (!tt) { tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'JOURNAL')); tt.appendChild(badge); }
-  tt.classList.add('xj-sh'); head.appendChild(tt);
+  // no title of our own: the page's section header already says Journal (ctx.title: true adds one, e.g. the lab)
+  const tt = h('div', 'xj-title'); if (c.title) tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
+  const chipBox = h('span', 'xj-chipbox'); chipBox.appendChild(badge); tt.appendChild(chipBox); head.appendChild(tt);
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
@@ -416,6 +415,9 @@ function mount(el, ctx) {
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
   const foot0 = h('div', 'xj-hfoot');
+  const why = h('details', 'xj-whyn'); S.whySum = h('summary', '', 'Why these trades?'); why.appendChild(S.whySum);
+  why.appendChild(h('p', '', 'Bot trades from the daily upload + the PC feed. Hand trades and missing days are in the full record, so Perf can count more.'));
+  foot0.appendChild(why);
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
@@ -801,6 +803,10 @@ function mount(el, ctx) {
 
   // ------------------------------------------------ load
   /** the ONE chip: REAL / DEMO + the data's age; red when stale (the feed > 1 day, or only an upload > 3 days old) */
+  function setAgeChip(ts, daily, full) {
+    if (!DS || !DS.age || S.demo) return false;
+    try { const a = DS.age(ts, daily ? { tradingDay: true, lag: 1 } : { fresh: 120, stale: 86400 }); a.el.classList.add('xj-age'); if (full) a.el.title = full; clear(chipBox); chipBox.appendChild(a.el); return true; } catch (_) { return false; }
+  }
   function setBadge(text, level, full) {
     badge.textContent = text; badge.className = `xj-badge x-age ${S.demo ? 'demo' : level === 'old' ? 'old' : 'real'}`;
     badge.setAttribute('data-age', S.demo ? 'demo' : level === 'old' ? 'stale' : level === 'live' ? 'live' : 'min');
@@ -810,8 +816,8 @@ function mount(el, ctx) {
   function setCover(rows) {
     const days = rows.map((t) => t.etDay).filter(Boolean).sort();
     const range = days.length ? `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}` : '';
-    const part = S.gap ? ` · partial: no record ${shortDay(S.gap.from)}${S.gap.to !== S.gap.from ? ' – ' + shortDay(S.gap.to) : ''}` : '';
-    cov.textContent = days.length ? `${range}${part}` : '\u00a0';
+    clear(cov); cov.appendChild(document.createTextNode(days.length ? range : '\u00a0'));
+    if (S.gap) { cov.appendChild(document.createTextNode(' ')); cov.appendChild(h('em', 'xj-part', 'partial')); }
     cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
   }
   function setAll(rows, srcLine, st) {
@@ -851,8 +857,8 @@ function mount(el, ctx) {
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
-    if (lite && num(lite.t)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`);
-    else if (upTo) { const d = (Date.parse(`${upTo}T21:00:00Z`) / 1000) || nowS; setBadge(`REAL · to ${shortDay(upTo)} · ${short(nowS - d)} old`, nowS - d > 3 * 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
+    if (lite && num(lite.t)) { if (!setAgeChip(lite.t, false, `Real trades · ${line}`)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
+    else if (upTo) { const d = (Date.parse(`${upTo}T21:00:00Z`) / 1000) || nowS; if (!setAgeChip(d, true, `Real trades · ${line}`)) setBadge(`REAL · to ${shortDay(upTo)} · ${short(nowS - d)} old`, nowS - d > 3 * 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
     else setBadge(rows.length ? 'REAL' : 'NO DATA', 'old', line);
   }
   load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
