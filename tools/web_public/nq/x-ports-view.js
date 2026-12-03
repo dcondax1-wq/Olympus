@@ -163,16 +163,18 @@
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
-    if (p.state === 'stale' && p.date) o.label = 'STALE ' + p.date;   // the level + colour stay design's; only the words carry the date
+    if (p.date) o.label = function (lvl) { return lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
     return d.age(ms, o).el;
   }
-  function pillOf(p) { var d = DZ(); return d && d.pill ? d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }) : el('span', 'xp-tag is-' + p.state, p.label); }
+  function pillOf(p) { var d = DZ(); return d && d.pill ? stamp(d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }), p.state) : el('span', 'xp-tag is-' + p.state, p.label); }
+
+  function stamp(n, st) { n.classList.add('xp-pill', 'is-' + st); return n; }
 
   function render(root, list, state) {
     var sc = score(list), now = state.now(), d = DZ();
     root.textContent = '';
     var sub = sc.live + ' of ' + sc.total + ' feeds live';
-    if (d && d.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));
+    if (d && d.sechead && state.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));   // the page's panel has its own title
     // the health score
     var big = el('div', 'xp-score');
     var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
@@ -184,7 +186,7 @@
     ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) {
       if (!sc.counts[k]) return;
       var t = sc.counts[k] + ' ' + LABEL[k].toLowerCase();
-      chips.appendChild(d && d.pill ? d.pill(PILLS[k], t, { sm: true }) : el('span', 'xp-chip is-' + k, t));
+      chips.appendChild(d && d.pill ? stamp(d.pill(PILLS[k], t, { sm: true }), k) : el('span', 'xp-chip is-' + k, t));
     });
     if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
     var asof = el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each feed judged by its own date');
@@ -208,38 +210,42 @@
       card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
     });
     // the ports, worst first
-    var grid = el('div', 'xp-list', null, { role: 'list' });
-    list.slice().sort(function (a, b) { return RANK[b.state] - RANK[a.state]; }).forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
-    root.appendChild(grid);
+    var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['live', 'Live']];
+    GROUPS.forEach(function (g) {
+      var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
+      if (!ps.length) return;
+      var sec = el('div', 'xp-group is-' + g[0]);
+      sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
+      var grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
+      ps.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
+      sec.appendChild(grid); root.appendChild(sec);
+    });
     root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
   }
 
+  // one 52 px row per port: icon · name (+ cadence) · the age chip · the state pill; the last value + why behind a tap
   function portCard(p, now, state) {
     var c = el('div', 'xp-port is-' + p.state, null, { role: 'listitem', 'data-port': p.id, 'data-state': p.state });
     var btn = el('button', 'xp-port-btn', null, { type: 'button', 'aria-expanded': state.open[p.id] ? 'true' : 'false' });
-    var top = el('div', 'xp-port-top');
     var ic = icon(ICON[p.id] || 'ports');
-    if (ic) { var iw = el('span', 'xp-ico is-' + p.state, null, { 'aria-hidden': 'true' }); iw.appendChild(ic); top.appendChild(iw); }
-    else top.appendChild(el('span', 'xp-led is-' + p.state, null, { 'aria-hidden': 'true' }));
-    top.appendChild(el('span', 'xp-port-name', p.name));
-    top.appendChild(pillOf(p));
-    btn.appendChild(top);
-    var mid = el('div', 'xp-port-mid');
-    mid.appendChild(el('span', 'xp-val', p.value || '—'));
-    btn.appendChild(mid);
-    var bot = el('div', 'xp-port-bot');
-    bot.appendChild(ageChip(p, now));
-    bot.appendChild(el('span', 'xp-cad', p.cadence));
-    if (p.arrivals && p.arrivals.length) bot.appendChild(spark(sparkFor(p.arrivals, now), p.state));
-    btn.appendChild(bot);
+    if (ic) { var iw = el('span', 'xp-ico is-' + p.state, null, { 'aria-hidden': 'true' }); iw.appendChild(ic); btn.appendChild(iw); }
+    else btn.appendChild(el('span', 'xp-led is-' + p.state, null, { 'aria-hidden': 'true' }));
+    var nm = el('span', 'xp-port-nm');
+    nm.appendChild(el('span', 'xp-port-name', p.name));
+    nm.appendChild(el('span', 'xp-cad', p.cadence));
+    btn.appendChild(nm);
+    btn.appendChild(ageChip(p, now));
+    // the chip already says LIVE / STALE <date>; a pill only where it adds the state word (LATE, CHECK, DOWN, NO DATE): no doubled badges
+    if (p.state !== 'live' && p.state !== 'stale') btn.appendChild(pillOf(p));
     c.appendChild(btn);
     var more = el('div', 'xp-more'); more.hidden = !state.open[p.id];
+    more.appendChild(el('p', 'xp-val', p.value || '—'));
+    if (p.arrivals && p.arrivals.length) { var sp = el('div', 'xp-sp'); sp.appendChild(spark(sparkFor(p.arrivals, now), p.state)); sp.appendChild(el('span', '', p.arrivals.length + ' posts in 12 h')); more.appendChild(sp); }
     var wy = WHY[p.id] || ['', ''];
     more.appendChild(rowKV('Feeds', wy[0]));
     more.appendChild(rowKV('Why', wy[1]));
     if (p.parts) more.appendChild(rowKV('Parts', p.parts.map(function (x) { return x.k + ' ' + (x.date || '—') + ' ' + LABEL[x.state]; }).join(' · ')));
     p.notes.forEach(function (t) { more.appendChild(rowKV('Note', t)); });
-    if (p.arrivals && p.arrivals.length) more.appendChild(rowKV('Arrivals', p.arrivals.length + ' posts in 12 h (channel server times)'));
     more.appendChild(rowKV('Source', p.src + (p.unknownCadence ? ' · cadence not written down' : '')));
     c.appendChild(more);
     btn.addEventListener('click', function () {
@@ -262,7 +268,7 @@
     if (!el0) return null;
     ctx = ctx || {};
     var root = el('div', 'x-root xp-root' + (DZ() ? '' : ' xp-nokit')); el0.textContent = ''; el0.appendChild(root);
-    var state = { open: {}, view: null, raw: null, now: function () { return ctx.now ? +ctx.now : Date.now(); } };
+    var state = { open: {}, view: null, raw: null, sechead: !!ctx.sechead, now: function () { return ctx.now ? +ctx.now : Date.now(); } };
     // redraw only when a port's state / value / day changed (the minute tick must not rebuild the bay or the 3D view for nothing)
     var draw = function (force) {
       var list = evaluate(state.raw, state.now()), sig = list.map(function (p) { return p.id + p.state + p.label + p.value + (p.arrivals ? p.arrivals.length : ''); }).join('|');

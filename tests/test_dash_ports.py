@@ -132,7 +132,7 @@ const out = {};
     await k.p.waitForSelector('.xp-port');
     out.c_nokit = await k.p.evaluate(() => [document.querySelectorAll('.xp-port').length, document.documentElement.scrollWidth - innerWidth, !!document.querySelector('.xp-nokit')]);
     out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForSelector('.xp-port');
-      return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, ages: document.querySelectorAll('.xp-port .x-age').length,
+      return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, notLiveStale: document.querySelectorAll('.xp-port:not(.is-live):not(.is-stale)').length, ages: document.querySelectorAll('.xp-port .x-age').length,
         staleChip: [...document.querySelectorAll('.xp-port[data-port="trades"] .x-age')].map((x) => x.textContent)[0] || null })); });
     if (shots) await d.p.screenshot({ path: shots + '/03-ports-1440.png', fullPage: true });
   }
@@ -217,7 +217,7 @@ def main():
     check("c fallback look (no x-design): 15 ports, no sideways scroll", o["c_nokit"][0] == 15 and o["c_nokit"][1] <= 0 and o["c_nokit"][2], o["c_nokit"])
     kit = o["c_kit"]
     if kit["kit"]:
-        check("c v6 kit: one pill + one design age chip per port", kit["pills"] == 15 and kit["ages"] == 15, kit)
+        check("c v6 kit: one design age chip per port, a pill only on LATE/CHECK/DOWN/NO DATE", kit["ages"] == 15 and kit["pills"] == kit["notLiveStale"], kit)
         check("c v6 kit: stale chip carries the date", kit["staleChip"] == "STALE Nov 18", kit)
     else:
         print("SKIP c v6 kit checks (x-design v6 not on this checkout)")

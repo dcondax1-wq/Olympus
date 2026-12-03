@@ -30,7 +30,7 @@ if (!/[?&]nogl=1/.test(location.search)) document.write('<script src="x-gl.js?v=
 <script>
   (function () {
     var q = new URLSearchParams(location.search), now = +q.get('now') || null;
-    var ctx = { base: location.href, demo: false, now: now, noStreams: !!q.get('nopc'), feed: { json: function (u) {
+    var ctx = { base: location.href, demo: false, now: now, sechead: true, noStreams: !!q.get('nopc'), feed: { json: function (u) {
       return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     }, pc: q.get('nopc') ? { cached: function () { return null; }, latest: function () { return Promise.resolve(null); } } : null } };
     window.__ports = window.NQX.ports.mount(document.getElementById('ports'), ctx);
