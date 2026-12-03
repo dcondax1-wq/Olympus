@@ -266,9 +266,11 @@
   function frame(f) { return W.requestAnimationFrame ? W.requestAnimationFrame(f) : setTimeout(f, 16); }
   function stamp(n, st) { n.classList.add('xp-pill', 'is-' + st); return n; }
 
-  function render(root, list, state) {
+  function render(host, list, state) {
     var sc = score(list), now = state.now(), d = DZ();
-    root.textContent = '';
+    // a REDRAW builds off screen and swaps in one go when complete (motion: no layout shift); the first paint builds in place
+    var redraw = host.childNodes.length > 0 && !host.querySelector('[aria-busy="true"], .is-loading'), root = redraw ? el('div') : host;
+    if (!redraw) host.textContent = '';
     var sub = sc.live + ' of ' + sc.total + ' feeds live';
     if (d && d.sechead && state.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));   // the page's panel has its own title
     // the health score
@@ -299,7 +301,9 @@
     var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', z: 2, cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
     root.appendChild(bayCard);
     if (d && d.parallax) { try { d.parallax(bayCard, 0.04); } catch (e) { /* v6 kit */ } }
-    if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
+    var oldView = state.view;
+    var dropOld = function () { if (oldView && oldView.dispose) { try { oldView.dispose(); } catch (e) { /* gone */ } } oldView = null; };
+    if (!redraw) dropOld();
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
     if (changed.length && d && d.scan) { try { d.scan(head); d.scan(bayCard); } catch (e) { /* v6 kit */ } }   // a refresh with news: one scan line + edge sweep
@@ -331,17 +335,21 @@
             var sec = el('div', 'xp-group is-' + g[0]);
             sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
             grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
-            sec.appendChild(grid); root.insertBefore(sec, foot);
+            sec.appendChild(grid); root.appendChild(sec);
           }
           chunk.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
         });
       })(ps.slice(i, i + 4), i === 0);
     });
+    // motion (CLS): the footer goes in LAST, after every row (nothing below the rows ever moves); a redraw holds the old height until it is full
+    tasks.push(function () {
+      root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+      if (redraw) { dropOld(); host.textContent = ''; while (root.firstChild) host.appendChild(root.firstChild); }
+    });
     tasks.push(function () {
       var go = function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed, pick); if (state.picked && state.view) state.view.pick(state.picked); };
       if (W.requestIdleCallback) W.requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 200);
     });
-    var foot = root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
     frame(function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); });
   }
 

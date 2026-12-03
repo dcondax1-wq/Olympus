@@ -125,6 +125,16 @@ const out = {};
     }, +now);
     out.shared_hits = hits.slice();
   }
+  // CLS: a live-PC redraw builds off screen and swaps whole; the footer lands last (motion)
+  {
+    const { p } = await page(390, 844);
+    await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now, { waitUntil: 'load' });
+    await p.waitForFunction(() => document.querySelector('.xp-foot'), null, { timeout: 8000 }).catch(() => null);
+    await p.evaluate(() => window.__ports.refresh());
+    await p.waitForTimeout(1500);
+    out.cls = await p.evaluate(() => window.__cls);
+  }
   // b: the stream ports + privacy, through the core and a mounted raw set
   {
     const { p, errs } = await page(390, 844);
@@ -275,6 +285,7 @@ def main():
     check("v7 fiber: late = slow gold, stale = red flicker, down = dark, paused = grey breath", fb["late"]["color"] == "#f1c14b" and fb["late"]["speed"] < fb["old"]["speed"]
           and fb["stale"]["mode"] == "flicker" and fb["down"]["mode"] == "dark" and fb["paused"]["mode"] == "breath", fb)
     check("shared readers: chart post from NQ_EARLY (LIVE, 3 bars), no own ntfy fetch", o["shared"]["bars"] == "live" and "3 bars" in o["shared"]["value"] and not o["shared_hits"], (o["shared"], o["shared_hits"]))
+    check("CLS < 0.05 incl. a full redraw", o["cls"] < 0.05, o["cls"])
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
