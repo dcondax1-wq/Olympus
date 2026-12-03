@@ -50,7 +50,7 @@ def test_static():
     check("a. the module mounts as window.NQX.chart.mount(el, ctx) and reuses nqbars.js (the real feed rules: parse, unpack, levels) and shows ONE age (the newest bar), source in small text",
           "NS.chart = { mount" in js and "from './nqbars.js?v=b2'" in js and "B.parseVerified" in js and "B.levels" in js and js.count("ageT.textContent") == 2)
     check("a. CPU: frames only on demand (no setInterval drawing), polls skip a hidden tab, ResizeObserver; reduced motion = no pulse, no momentum",
-          "document.hidden" in js and "ResizeObserver" in js and "prefers-reduced-motion" in js and js.count("requestAnimationFrame(frame)") == 1 and "!RM" in js)
+          "document.hidden" in js and "ResizeObserver" in js and "prefers-reduced-motion" in js and js.count("requestAnimationFrame(frame)") == 2 and "!RM" in js)
 
 
 def open_lab(p, origin, q):
@@ -143,7 +143,7 @@ def test_demo(br, origin, shots):
     d = p.evaluate("""() => ({ on: document.querySelector('.xch-box').classList.contains('d3') || document.querySelector('.xch-box').classList.contains('gl3d'), pressed: document.querySelector('.xch-3d').getAttribute('aria-pressed'),
       tf: getComputedStyle(document.querySelector('.xch-cv')).transform, layers: document.querySelectorAll('.xch-stage canvas').length,
       gl: [...document.querySelectorAll('canvas')].some((c) => { try { return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }) })""")
-    check("b. 3D depth: pressed; the gl view, or (3D off / software GL) the CSS tilt of the two canvas layers", d["on"] and d["pressed"] == "true" and d["layers"] == 2, d)
+    check("b. 3D depth: pressed; the gl view, or (3D off / software GL) the CSS tilt of the two canvas layers", d["on"] and d["pressed"] == "true" and d["layers"] == 3, d)
     shot(p, "6-v6-3d-depth", shots)
     p.locator(".xch-3d").click()
     p.wait_for_timeout(400)

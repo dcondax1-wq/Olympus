@@ -218,7 +218,8 @@ function mount(root, ctx) {
   const box = el('div', 'xch-box');
   const stage = el('div', 'xch-stage'), cvB = el('canvas', 'xch-cvb'), glow = el('div', 'xch-glow');   // back layer: sessions, grid, levels, volume; front: candles, trades, axes
   const cv = el('canvas', 'xch-cv'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'NQ candle chart'); cvB.setAttribute('aria-hidden', 'true');
-  stage.append(cvB, glow, cv);
+  const cvX = el('canvas', 'xch-cvx'); cvX.setAttribute('aria-hidden', 'true');   // v8 perf: the fx layer (pulse, scan line, sparks, 'taken'): only it redraws during an animation
+  stage.append(cvB, glow, cv, cvX);
   const leg = el('div', 'xch-leg'); leg.setAttribute('aria-live', 'off');
   const msg = el('div', 'xch-msg', 'Loading the PC’s chart…');
   const tip = el('div', 'xch-tip'); tip.hidden = true;
@@ -243,7 +244,7 @@ function mount(root, ctx) {
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
     cd.body.append(head, box, tog, foot); root.appendChild(cd.el);
   } else root.append(head, box, tog, foot);
-  const gF = cv.getContext('2d'), gB = cvB.getContext('2d');
+  const gF = cv.getContext('2d'), gB = cvB.getContext('2d'), gX = cvX.getContext('2d');
   let g = gF;
 
   // ---------------------------------------------------------------- v7: the 3D depth mode (NQX.gl.view: the page's ONE WebGL context)
@@ -449,7 +450,8 @@ function mount(root, ctx) {
   }
 
   // ---------------------------------------------------------------- drawing (only on demand)
-  function draw() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  function draw() { st.dirty = true; if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  const low = () => { const h = document.documentElement.classList; return h.contains('x-lowpower') || h.contains('x-calm') || !!(NS.motion && NS.motion.low && NS.motion.low()); };   // the page's low tier: no glow passes
   function frame(ts) {
     st.raf = 0; st.frames = (st.frames || 0) + 1;
     if (st.mom && !st.drag) {                                  // the momentum after a flick
@@ -461,10 +463,13 @@ function mount(root, ctx) {
       st.right += (st.snap - st.right) * 0.22;
       if (Math.abs(st.snap - st.right) < 0.05) { st.right = st.snap; st.snap = null; fit(); } else clampRight();
     }
-    const p0 = performance.now(); paint(ts); st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest paint, for the budget tests
-    const pulsing = !RM && ts - st.pulseT < 900;
-    const anim = st.anim && st.anim.some((x) => ts - x.t0 < 1200);
-    if (st.mom || pulsing || st.snap != null || anim || ts - (st.scanT || -1e9) < 900) draw();
+    if (st.mom || st.snap != null) st.dirty = true;
+    const p0 = performance.now();
+    if (st.dirty) { st.dirty = false; st.lowFx = low(); paint(ts); }    // v8 perf: the chart repaints only when the view or the data changed
+    const fxOn = fxPaint(ts);                                  // the fx layer every animation frame (cheap)
+    st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest frame of the chart, for the budget tests
+    if (st.mom || st.snap != null) draw();
+    else if (fxOn && !st.raf && st.alive) st.raf = requestAnimationFrame(frame);
   }
   function clampRight() {
     const n = st.bars.length, vis = plotW() / st.bw;
@@ -477,7 +482,7 @@ function mount(root, ctx) {
     const w = Math.round(r.width), h = Math.round(r.height);
     if (!w || !h) return;
     if (!st.w) st.bw = Math.max(4, Math.min(12, (w - 64) / 58));       // the first view: about 58 bars (~5 hours of 5m) on any width
-    if (w !== st.w || h !== st.h || cv.width !== Math.round(w * dpr)) { st.w = w; st.h = h; for (const c of [cv, cvB]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } st.dpr = dpr; }
+    if (w !== st.w || h !== st.h || cv.width !== Math.round(w * dpr)) { st.w = w; st.h = h; for (const c of [cv, cvB, cvX]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } st.dpr = dpr; }
     placeThumb();
     if (st.follow) fit();
     draw();
@@ -500,6 +505,7 @@ function mount(root, ctx) {
     g.stroke();
   }
   function beacon(x, y, col) {
+    if (st.lowFx) return;
     g.save(); g.globalCompositeOperation = 'lighter';
     const bg = g.createLinearGradient(0, TOP, 0, y); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(1, col);
     g.globalAlpha = 0.35; g.fillStyle = bg; g.fillRect(x - 1, TOP, 2, Math.max(0, y - TOP));
@@ -507,6 +513,7 @@ function mount(root, ctx) {
     g.globalAlpha = 0.45; g.fillStyle = rg; g.fillRect(x - 12, y - 12, 24, 24); g.restore();
   }
   function haze(x, y, side) {
+    if (st.lowFx) return;
     const r = Math.max(14, Math.min(42, st.bw * 4));
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(2, 1);
     const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, 'rgba(255,170,80,0.34)'); hg.addColorStop(0.45, 'rgba(255,77,106,0.16)'); hg.addColorStop(1, 'rgba(255,77,106,0)');
@@ -525,10 +532,7 @@ function mount(root, ctx) {
     for (let i = a + 1; i <= b; i += 1) { const f = (i - a) / (b - a); g.strokeStyle = 'rgba(218,203,240,' + (0.05 + 0.4 * f * f).toFixed(3) + ')'; g.lineWidth = 1 + 1.5 * f;
       g.beginPath(); g.moveTo(xOf(i - 1), S.y(st.bars[i - 1].c)); g.lineTo(xOf(i), S.y(st.bars[i].c)); g.stroke(); }
     if (b === n - 1) { const hx = xOf(b), hy = S.y(st.bars[b].c), rg = g.createRadialGradient(hx, hy, 0, hx, hy, 9); rg.addColorStop(0, 'rgba(255,255,255,0.9)'); rg.addColorStop(1, 'rgba(218,203,240,0)'); g.fillStyle = rg; g.fillRect(hx - 9, hy - 9, 18, 18);
-      const pa = (ts - (st.scanT || -1e9)) / 900;
-      if (!RM && pa > 0 && pa < 1) { const lb = st.bars[b], up = lb.c >= lb.o, col = up ? '119,219,137' : '255,77,106';
-        for (let k = 0; k < 16; k += 1) { const ang = (k / 16) * Math.PI - (up ? Math.PI : 0), sp = 18 + (k * 7) % 22, px = hx + Math.cos(ang) * sp * pa * 1.2, py = hy + Math.sin(ang) * sp * pa * 1.4 + (up ? -10 : 10) * pa;
-          g.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - pa)).toFixed(3) + ')'; g.fillRect(px - 1, py - 1, 2, 2); } } }
+      const lb = st.bars[b]; fxG.spark = { hx, hy, up: lb.c >= lb.o }; }
     g.restore();
   }
   let bc = null;
@@ -543,7 +547,32 @@ function mount(root, ctx) {
   }
   function vline(x, y0, y1, color, dash) { g.strokeStyle = color; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(Math.round(x) + 0.5, y0); g.lineTo(Math.round(x) + 0.5, y1); g.stroke(); g.setLineDash([]); }
 
+  let fxG = { taken: [], spark: null, pill: null, PW: 0, PH: 0 }, fxWas = false;
+  /** the fx layer: the price pill's pulse, the data scan line, the spark burst, the 'taken' rings. Returns true while something moves. */
+  function fxPaint(ts) {
+    const pa = ts - st.pulseT, sa = ts - (st.scanT || -1e9), tk = fxG.taken.filter(() => st.anim).map((x) => ({ ...x, a: (ts - ((st.anim.find((y) => y.k === x.k) || {}).t0 || -1e9)) / 1200 })).filter((x) => x.a < 1);
+    const on = !RM && (pa < 900 || sa < 900 || tk.length > 0);
+    if (!on && !fxWas) return false;
+    const dpr = st.dpr || 1; gX.setTransform(1, 0, 0, 1, 0, 0); gX.clearRect(0, 0, cvX.width, cvX.height); fxWas = on;
+    if (!on) return false;
+    const G0 = g; g = gX; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.save(); g.beginPath(); g.rect(0, 0, st.w, st.h); g.clip(); g.globalCompositeOperation = 'lighter';
+    if (fxG.pill && pa < 900) { const k = 1 - pa / 900, P0 = fxG.pill, rg = g.createRadialGradient(P0.x + P0.w / 2, P0.y + 10, 4, P0.x + P0.w / 2, P0.y + 10, 30);
+      rg.addColorStop(0, P0.col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.55 * k; g.fillStyle = rg; g.fillRect(P0.x - 16, P0.y - 20, P0.w + 32, 60); g.globalAlpha = 1; }
+    if (sa >= 0 && sa < 650 && fxG.PH) { const sy = TOP + fxG.PH * (sa / 650), sg = g.createLinearGradient(0, sy - 18, 0, sy + 2); sg.addColorStop(0, 'rgba(157,89,238,0)'); sg.addColorStop(1, 'rgba(157,89,238,0.35)');
+      g.fillStyle = sg; g.fillRect(0, sy - 18, fxG.PW, 20); hline(sy, 0, fxG.PW, 'rgba(218,203,240,0.8)'); }
+    if (fxG.spark && sa > 0 && sa < 900) { const p0 = sa / 900, S0 = fxG.spark, col = S0.up ? '119,219,137' : '255,77,106';
+      for (let k = 0; k < 16; k += 1) { const ang = (k / 16) * Math.PI - (S0.up ? Math.PI : 0), sp = 18 + (k * 7) % 22, px = S0.hx + Math.cos(ang) * sp * p0 * 1.2, py = S0.hy + Math.sin(ang) * sp * p0 * 1.4 + (S0.up ? -10 : 10) * p0;
+        g.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - p0)).toFixed(3) + ')'; g.fillRect(px - 1, py - 1, 2, 2); } }
+    for (const T0 of tk) { if (T0.a <= 0) continue;
+      g.strokeStyle = 'rgba(' + T0.rgb + ',' + (1 - T0.a).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(T0.xs, T0.sy0, 4 + T0.a * 26, 0, Math.PI * 2); g.stroke();
+      const px = T0.xs - (T0.xs - T0.xa) * T0.a, pg = g.createLinearGradient(px - 40, 0, px + 40, 0); pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.5, 'rgba(255,255,255,' + (0.9 * (1 - T0.a)).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = pg; g.fillRect(px - 40, T0.y - 1.5, 80, 3); }
+    g.restore(); g = G0;
+    return true;
+  }
   function paint(ts) {
+    fxG = { taken: [], spark: null, pill: null, PW: 0, PH: 0 };
     if (!st.w) return;
     const dpr = st.dpr || 1;
     gF.setTransform(dpr, 0, 0, dpr, 0, 0); gB.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -655,12 +684,7 @@ function mount(root, ctx) {
         const fx = g.createLinearGradient(xa, 0, Math.max(xa + 1, xs), 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.75)');
         g.globalCompositeOperation = 'source-over'; hline(y, xa, xs, fx, [], 1); hline(y, xa, xs, 'rgba(255,255,255,0.18)', [], 0.5);
         if (swp && xs < PW) { hline(y, xs, PW, 'rgba(' + rgb + ',0.32)', [2, 4], 1); used.push({ x: xs + 3, y: y - 14, w: 34, h: 11 }); text('TAKEN', xs + 4, y - 8, 'rgba(' + rgb + ',0.9)', '800 8.5px ' + FN); }
-        const an = swp && st.anim ? st.anim.find((x) => x.k === L.k) : null;   // v8: the "taken" animation (a ring + a light pulse running back along the line)
-        if (an && swp) { const a0 = (ts - an.t0) / 1200;
-          if (a0 > 0 && a0 < 1) { const sy0 = S.y(swp.price); g.globalCompositeOperation = 'lighter';
-            g.strokeStyle = 'rgba(' + rgb + ',' + (1 - a0).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(xs, sy0, 4 + a0 * 26, 0, Math.PI * 2); g.stroke();
-            const px = xs - (xs - xa) * a0, pg = g.createLinearGradient(px - 40, 0, px + 40, 0); pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.5, 'rgba(255,255,255,' + (0.9 * (1 - a0)).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,255,255,0)');
-            g.fillStyle = pg; g.fillRect(px - 40, y - 1.5, 80, 3); } }
+        if (swp && st.anim && st.anim.some((x) => x.k === L.k)) fxG.taken.push({ k: L.k, xs, xa, y, sy0: S.y(swp.price), rgb });   // v8: its "taken" animation runs on the fx layer
         g.restore();
         const short = L.label.replace('Equal highs', 'EQH').replace('Equal lows', 'EQL').replace('New York', 'NY').replace('London', 'LDN').replace('Globex high', 'ONH').replace('Globex low', 'ONL').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
@@ -707,8 +731,8 @@ function mount(root, ctx) {
       g.fillStyle = cg; g.fill(P[k]); g.restore();
     }
     if (forming) { g.strokeStyle = ink(forming.up); g.lineWidth = 1; g.strokeRect(forming.x - body / 2 + 0.5, forming.ya + 0.5, body - 1, forming.hh - 1); }
-    if (!st.stale && !st.drag && !st.mom && st.snap == null) bloom(P, ink);   // v7: bloom (candle paths at 1/5 scale; skipped while the finger moves)
-    trail(i0, i1, S, ts);
+    if (!st.stale && !st.drag && !st.mom && st.snap == null && !st.lowFx) bloom(P, ink);   // v7: bloom (candle paths at 1/5 scale; skipped while the finger moves)
+    if (!st.lowFx) trail(i0, i1, S, ts);
     g.globalAlpha = 1;
     // trades: entry arrows (account colour), exit dots with $
     const lab = [];
@@ -770,11 +794,8 @@ function mount(root, ctx) {
     const lyy = S.y(st.bars[n - 1].c), cyy0 = st.cross ? Math.max(TOP, Math.min(TOP + PH, st.cross.y)) : -99;
     for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10px ' + FN); }
     // the right-edge price label: pulses when the price changes
-    const age0 = ts - st.pulseT, pulse = !RM && age0 < 900 ? 1 - age0 / 900 : 0;
-    g.save();
-    if (pulse) { g.shadowColor = lcol; g.shadowBlur = 18 * pulse; }
+    fxG.pill = { x: PW + 2, y: ly - 10, w: AX_R - 4, col: lcol };   // its pulse glow lives on the fx layer
     g.fillStyle = lcol; roundRect(PW + 2, ly - 10, AX_R - 4, 20, 5); g.fill();
-    g.restore();
     text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 10.5px ' + FN, 'center');
     // the time axis
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(0, TOP + PH, st.w, AX_B);
@@ -788,14 +809,7 @@ function mount(root, ctx) {
       vline(x, TOP + PH, TOP + PH + 4, C.line);
       text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px ' + FF, 'center');
     }
-    // v7: the data scan line (650 ms after new bars)
-    const sa = ts - (st.scanT || -1e9);
-    if (sa >= 0 && sa < 650) {
-      const sy = TOP + PH * (sa / 650);
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const sg = g.createLinearGradient(0, sy - 18, 0, sy + 2); sg.addColorStop(0, 'rgba(157,89,238,0)'); sg.addColorStop(1, 'rgba(157,89,238,0.35)');
-      g.fillStyle = sg; g.fillRect(0, sy - 18, PW, 20); hline(sy, 0, PW, 'rgba(218,203,240,0.8)'); g.restore();
-    }
+    fxG.PW = PW; fxG.PH = PH;
     // the crosshair
     const X = st.cross;
     if (X) {
