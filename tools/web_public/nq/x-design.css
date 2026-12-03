@@ -374,3 +374,4 @@ html.x-calm .x-edge::after, html.x-calm .x-roll > span { animation: none !import
 .x-card[data-z="1"] { border-color: transparent; box-shadow: none; background: linear-gradient(180deg, rgba(var(--x-violet-rgb), .1), rgba(6, 3, 12, .45)); } .x-card[data-z="1"] > .x-edge { display: none; }
 .x-ico { stroke-width: 1.75; } .x-ico :is(rect, circle):not([fill]) { fill: rgba(var(--x-violet-rgb), .22); }
 .x-tab .x-ico { stroke: #f2eefa; } .x-tab[aria-current="page"] .x-ico, .x-tab[aria-selected="true"] .x-ico { stroke: var(--x-gold); filter: none; } .x-tab[aria-current="page"] .x-tab__ico, .x-tab[aria-selected="true"] .x-tab__ico { filter: none; text-shadow: none; }
+.x-big__usd.x-none { font-size: .5em; font-weight: 500; color: var(--x-muted) !important; filter: none; text-shadow: none; opacity: .8; }   /* a waiting number is a quiet dash, never a slab */
