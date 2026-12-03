@@ -738,3 +738,4 @@ AREAS["nq"].append("hub_orderflow")   # brain-orderflow 2026-12-02: order-flow b
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max

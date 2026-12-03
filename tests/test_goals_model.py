@@ -61,10 +61,13 @@ def main():
     check("a. ... below the start ($49,177.52): $3,822 to pass, 0%, the line says how far below the start",
           o["z50neg"][2] == 3822.48 and o["z50neg"][5] == 0 and "$822 below the start" in o["z50neg"][10], o["z50neg"])
     check("a. Builder 25K past its +$1,500: 'Target reached'", o["z25"][:4] == ["builder25k", "pass", 0, "Target reached"], o["z25"])
-    check("b. ATLAS funded at MFFU $401 and NinjaTrader $25,401 read the same: $1,699 to the $2,100 goal, ask $1,000, $800 to you, earliest $1,350",
-          o["at"][:10] == ["builder25k", "payout", 1698.62, "$1,699", "to $2,100", 0.191, 1000, 800, 2100, 1350] and o["atNt"][:10] == o["at"][:10], (o["at"], o["atNt"]))
+    check("b. ATLAS funded at MFFU $401 and NinjaTrader $25,401 read the same; before payout #1 the FIRST payout at MFFU's minimum (e6-minfirst, "
+          "owner 11-23): $949 to $1,350, ask $250, $200 to you; the line names the $1,000 at $2,100 after it",
+          o["at"][:10] == ["builder25k", "payout", 948.62, "$949", "to $1,350", 0.297, 250, 200, 1350, 1350] and o["atNt"][:10] == o["at"][:10]
+          and "Then $1,000 at $2,100" in o["at"][10], (o["at"], o["atNt"]))
     check("b. ... at $2,150: Ready", o["atReady"][3] == "Ready" and o["atReady"][2] == 0, o["atReady"])
-    check("b. Builder 50K funded: ask $2,000 at $4,100 ($1,600 to you), earliest $2,600", o["b50f"][6:10] == [2000, 1600, 4100, 2600], o["b50f"])
+    check("b. Builder 50K funded before payout #1: first $500 at $2,600 ($400 to you), then $2,000 at $4,100", o["b50f"][6:10] == [500, 400, 2600, 2600]
+          and "Then $2,000 at $4,100" in o["b50f"][10], o["b50f"])
     check("b. Rapid EOD 25K: eval +$1,500 ($1,505 to go from $24,995); funded no max: keep $500, ask $500 at $2,100, 90% = $450",
           o["rapid"][:3] == ["rapid25", "pass", 1504.76] and o["rapidF"][:9] == ["rapid25", "payout", 400, "$400", "to $2,100", 0.81, 500, 450, 2100], (o["rapid"], o["rapidF"]))
     check("c. no balance = kind 'none' with no goal number; junk never throws; no date in any line",

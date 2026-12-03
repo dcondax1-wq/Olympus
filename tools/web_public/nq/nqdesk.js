@@ -10,7 +10,7 @@
 // engine/brain_glance, live.reporter), ./news_week.json, ../trading/trades.json. A field that is not there says so; nothing is made up. BLITZ never shows.
 // Read only: it sends nothing. Node-tested (tests/test_nq_desk.py).
 
-import * as GM from './goals_model.js?v=1';   // night-nq-main: ONE goals model (to pass / to payout, the owner rule)
+import * as GM from './goals_model.js?v=1e6';   // night-nq-main: ONE goals model (to pass / to payout, the owner rule)
 export const FRESH_S = 20 * 60;          // the PC posts every 15 minutes: older than 20 = stale (pc_feed.js FRESH_S)
 export const BEAT_STALE_S = 15 * 60;      // the bot beats every 5 minutes (tools/pc_report.py HB_STALE_S)
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
