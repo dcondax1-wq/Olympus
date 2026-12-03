@@ -628,11 +628,11 @@ async function boot() {
   render();
   if (!early && home) post.then((h) => { if (h && h !== home && !S.forced) { S.home = h; render(); } });
   if (q.get('howto') === '1') openSheet($('howBtn'));
-  // ages tick only while one of these cards is on screen (v5: closed tabs)
   const NQ_CARDS = '#hero,#banner,#bots,#tradesCard,#factsCard,#planCard,#newsCard,#gateCard,#acctCard,#dayCard,#numCard,#sceneCard';
   const cardsShown = () => { for (const el of document.querySelectorAll(NQ_CARDS)) if (el.getClientRects().length) return true; return false; };
-  setInterval(() => { if (!document.hidden && cardsShown()) render(); }, 60000);
-  window.addEventListener('nqx:tab', () => { if (S.ready && !document.hidden && cardsShown()) render(); });
+  let at = Date.now(); const tk = () => { at = Date.now(); render(); };
+  setInterval(() => { if (!document.hidden && cardsShown()) tk(); }, 60000);
+  window.addEventListener('nqx:tab', () => { if (S.ready && Date.now() - at >= 6e4) setTimeout(() => { if (!document.hidden && cardsShown()) tk(); }, 50); });   // stale ages only, after the tab paints
   setInterval(refresh, 5 * 60000);                                       // a newer report, when the PC sends one
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   const A = window.AGORA;                                                // pull down to fetch the newest report (olympus/agora-ui.js)
