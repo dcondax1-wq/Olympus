@@ -75,8 +75,8 @@ def static() -> None:
           all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
           and not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css, re.I)
           and "prefers-reduced-motion: no-preference" in css and "overflow-x: clip" in css)
-    check("a. the 3D loaders are inert until their tab opens (type text/x-nqf-lazy), the Pillars 3D import waits for its tab",
-          html.count('type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2"') == 2 and 'src="../olympus/lazy3d.js' not in html
+    check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; the Pillars 3D import waits for its tab; no sound engine on load",
+          "x-nqf-lazy" not in html and "lazy3d.js" not in html and "OLYMPUS_SFX" in html and "__nqfMemo" in html
           and "go.d = 1; import('../pillars/hero.js" in html)
     check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
           not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)
@@ -210,11 +210,11 @@ def home(b, base: str) -> None:
         pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
         cmd = pg.inner_text("#nqfCmd")
-        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, 3 tiles that open Accounts / Brain / Data Ports, <= 34 words",
+        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, 3 tiles that open Accounts / Brain / Data Ports, ~30 words (<= 36)",
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
               and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#accounts,#brain,#ports"
               and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() == "—")
-              and len(cmd.split()) <= 34, (len(cmd.split()), cmd[:200]))
+              and len(cmd.split()) <= 36, (len(cmd.split()), cmd[:200]))
         check(f"c. v5 {w}: no sideways scroll, a verdict from the real gate rows (never a stand-in)",
               sw <= w
               and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")

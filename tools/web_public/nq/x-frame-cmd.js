@@ -54,7 +54,8 @@
   // ---------- drawing ----------
   function chip(ageS, demo) {
     var c = el('span', 'xc-age ' + (demo ? 'demo' : ageLvl(ageS)));
-    c.appendChild(el('i')); c.appendChild(d.createTextNode(demo ? 'DEMO' : ageS == null ? 'no report' : ago(ageS)));
+    c.appendChild(el('i')); if (demo || ageS != null) c.appendChild(d.createTextNode(demo ? 'DEMO' : ago(ageS)));   // no report: a grey dot (the red card says it once)
+    c.setAttribute('aria-label', demo ? 'example numbers' : ageS == null ? 'no PC report' : 'PC report ' + ago(ageS));
     return c;
   }
   function tile(cls, tab, label, aria) {

@@ -17,6 +17,23 @@
 <link rel="manifest" href="manifest.webmanifest">
 <!-- NQ (OLYMPUS, 2026-11-11): "the NQ bots, right now", one page built for trust. Full notes: docs/OLYMPUS_MAP.md (nq). -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
+<script>/* v6 budget (motion round 1): ONE network read per JSON file for the page. Same-origin GET *.json within 30 s share one response
+  (each caller gets its own clone): the page's early reads, the lanes and the old cards stop fetching trades.json / home.json / brief.json twice. */
+(function () { var w = window, F = w.fetch; if (typeof F !== 'function' || w.__nqfMemo) return; var M = w.__nqfMemo = {};
+  w.fetch = function (input, init) {
+    try {
+      var u = typeof input === 'string' ? input : input && input.url, m = (init && init.method) || (input && input.method) || 'GET';
+      if (u && String(m).toUpperCase() === 'GET' && !(init && init.cache === 'no-store')) {
+        var a = new URL(u, location.href);
+        if (a.origin === location.origin && /\.json$/.test(a.pathname)) {
+          var k = a.href, hit = M[k], now = Date.now();
+          if (!hit || now - hit.t > 30000) { hit = M[k] = { t: now, p: F.call(w, input, init) }; hit.p.catch(function () { delete M[k]; }); }
+          return hit.p.then(function (r) { return r.clone(); });
+        }
+      }
+    } catch (e) { /* the plain fetch below */ }
+    return F.apply(w, arguments);
+  }; })();</script>
 <!-- perf: the data files + the chart post start here at once (window.NQ_EARLY, each used once) -->
 <script>(function () { var J = {}, X = {}; window.NQ_EARLY = { json: J, text: X }; if (typeof fetch !== 'function') return;
   var get = function (u, as, cache) { return fetch(u, { cache: cache || 'no-cache' }).then(function (r) { return r.ok ? (as === 'text' ? r.text() : r.json()) : null; }).catch(function () { return null; }); };
@@ -30,10 +47,14 @@
     return t; }); })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o7">
 <link rel="stylesheet" href="../olympus/agora.css?v=a11">
-<script src="../olympus/themes.js?v=o11"></script>
+<script>/* v6 budget (motion round 1): no sound engine (sfx.js + its sound files, 475 KB) on load: a stand-in hands over to the real one on the first
+  sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
+  play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
+  w.OLYMPUS_SFX = stub; })();</script>
+<script src="../olympus/themes.js?v=o11" defer></script><!-- v6: not render-blocking (the deck has its own palette) -->
 <script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o31" data-app="nq"></script>
-<script src="../olympus/intro-app.js?v=i14" defer></script>
+<!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/agora-ui.js?v=12" defer></script>
 <script src="../olympus/gate-nav.js?v=g14" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
@@ -320,10 +341,7 @@
 <script src="../nqdeep.js?v=1" defer></script>
 <script type="module" src="nq.js?v=r53"></script>
 <script type="module" src="nqchartfeed.js?v=2"></script>
-<!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js). dash-frame 12-03: inert (type text/x-nqf-lazy) until
-     x-frame.js sees its card's tab open (lazy3d loads at once for a hidden card: 3 WebGL contexts from tabs nobody opened) -->
-<script type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q9" data-near="#sceneCard" data-skip="lite" data-event="nq3d"></script>
-<script type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=4" data-near="#landCard" data-skip="lite" data-event="nqland"></script>
+<!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <script>(function () { function go() { var s = document.getElementById('pillarsStrip'), p = s && s.closest('[data-nqf-panel]'); if (go.d || !s || (p && p.hidden)) return; go.d = 1; import('../pillars/hero.js?v=c12').catch(function () {}); }   /* dash-frame: only once its tab (Perf) is open: hero.js brings three.js + Cinzel */
   addEventListener('load', function () { setTimeout(go, 400); }); addEventListener('nqx:tab', function () { setTimeout(go, 300); }); })();</script>
 <script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=3" defer></script><script src="x-frame-cmd.js?v=2" defer></script><link rel="stylesheet" href="weekahead.css?v=1"><script src="weekahead.js?v=1" defer></script>
