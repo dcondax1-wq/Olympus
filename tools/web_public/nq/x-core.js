@@ -406,6 +406,12 @@
     return { fx: 0.5 + v3dot(d, r) / (z * t * aspect) / 2, fy: 0.5 - v3dot(d, u) / (z * t) / 2 };
   }
   function towerH(t) { var p = t.score && num(t.score.pct); return p == null ? 0.55 : 0.55 + 2.4 * p / 100; }
+  function ageChip(iso, fallbackText, stale) {   // design's shared age chip (trading-day STALE colour) when the kit has it
+    var D7 = w.NQX.design;
+    if (D7 && typeof D7.age === 'function' && iso) { try { var c = D7.age(iso, { tradingDay: true, lag: 1 }); if (c && c.nodeType) return c; } catch (e) { /* fall back */ } }
+    return el('span', 'xcore-chip' + (stale ? ' is-stale' : ''), (stale ? 'STALE \u00b7 ' : '') + fallbackText);
+  }
+  function isoOf(s) { var m = /(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || ''); return m ? m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] || '12') + ':' + (m[5] || '00') + ':00-05:00' : null; }
   function hubAge(s) {   // '2026-12-02T21:09 ET' / '2026-12-02T09:25:00-05:00' -> 'Dec 2 21:09' + trading days behind
     var m = /(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || '');
     if (!m) return { txt: DASH, lag: null };
@@ -550,7 +556,7 @@
       sheet.textContent = ''; sheet.hidden = false;
       var top = el('div', 'xcd-sheet__top');
       top.appendChild(el('span', 'xcore-kick', t.name.toUpperCase()));
-      top.appendChild(el('span', 'xcore-chip' + (t.age.lag > 1 ? ' is-stale' : ''), (t.age.lag > 1 ? 'STALE · ' : '') + t.age.txt));
+      top.appendChild(ageChip(isoOf(t.asof), t.age.txt, t.age.lag > 1));
       var x = el('button', 'xcd-close', 'Back to the district', { type: 'button' });
       x.addEventListener('click', function () { sel = null; sheet.hidden = true; stage.classList.remove('is-flying'); if (gl && gl.flyTo) gl.flyTo(null); [].forEach.call(list.children, function (b) { b.classList.remove('is-on'); }); });
       sheet.appendChild(top); sheet.appendChild(el('h3', 'xcd-sheet__t', t.title || t.name)); sheet.appendChild(el('p', 'xcd-sheet__h', t.headline || DASH));
@@ -650,7 +656,7 @@
     [head, tabs, stage, what, grid, foot].forEach(function (n) { sims.appendChild(n); });
     try { api.district = mountDistrict(distHost, { base: base, feed: ctx.feed }, { onOdds: function () { try { sims.scrollIntoView({ behavior: low() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* old */ } } }); } catch (e) { distHost.textContent = ''; }
     var DZ = w.NQX.design;
-    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3, live: true }); root.classList.add('xcore--v7'); } catch (e) { /* v6 kit */ } }
+    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3 }); root.classList.add('xcore--v7'); } catch (e) { /* v6 kit */ } }   // design: 1 live edge per screen = the district
     stage.style.setProperty('--cx', (L.cx * 100) + '%'); stage.style.setProperty('--cy', (L.cy * 100) + '%');
 
     var gl = null;
@@ -679,7 +685,9 @@
       runline.appendChild(rc);
       if (v.asof) {
         var lag = tdBehind(v.asof);   // the run starts from these balances: more than 1 trading day old = its odds are out of date
-        runline.appendChild(el('span', 'xcore-chip' + (lag > 1 ? ' is-stale' : ''), (lag > 1 ? 'STALE · ' : '') + 'balances ' + day(v.asof)));
+        var bc = ageChip(isoOf(v.asof), 'balances ' + day(v.asof), lag > 1);
+        if (bc.className.indexOf('xcore-chip') < 0) { var wrap = el('span', 'xcore-chip xcore-chip--age', 'balances '); wrap.appendChild(bc); bc = wrap; }
+        runline.appendChild(bc);
       }
       var my = ++seq;
       function partB() {
