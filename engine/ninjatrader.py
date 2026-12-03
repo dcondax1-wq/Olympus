@@ -2106,38 +2106,46 @@ class NinjaTraderAdapter:
                 if not st:
                     continue
                 if int(st["filled"]) > int(w["filled"].get(oid, 0)):
-                    late.append(f"{oid} +{int(st['filled']) - int(w['filled'].get(oid, 0))} @ {st['avg']}")
+                    dq = int(st["filled"]) - int(w["filled"].get(oid, 0))
+                    late.append(f"{oid} +{dq} @ {st['avg']}")
                     w["filled"][oid] = int(st["filled"])
+                    # the position this late fill makes (signed): the entry / an add = the leg's side, its stop / target = the other
+                    d0 = 1 if int(lg.get("dir") or 1) == 1 else -1
+                    w["late_net"] = int(w.get("late_net") or 0) + (-d0 if oid in (lg.get("stop_id"), lg.get("target_id")) else d0) * dq
                 if st["state"] in LIVE_STATES | {PARTFILLED}:
                     live.append(oid)
             open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
             p = self.position_for(inst)
             held = bool(p and p["side"] != "FLAT")
-            # find-bot-stalealert2 (red team): a withdrawn entry's late fill on a SHARED account (the Rapid's LIT lane + ATLAS,
-            # lit25) may sit next to another lane's trade this adapter cannot see: CLOSEPOSITION only when NinjaTrader's
-            # position is exactly that late fill (same side, same qty), else alert only (never close another lane's trade)
-            mine = int(w["filled"].get(lg["entry_id"], 0) or 0)
-            want = "LONG" if int(lg.get("dir") or 1) == 1 else "SHORT"
-            foreign = bool(w.get("until")) and held and not (p["side"] == want and int(p.get("qty") or 0) == mine)
-            if late and foreign:
-                w["no_close"] = True
-                self._risk(f"late fill of {mine} {inst} from the withdrawn {lg['side']} entry {lg['entry_id']} "
-                           f"({'; '.join(late)}) while another trade is open on {self.account} (NinjaTrader shows {p['side']} "
-                           f"{p['qty']}): NOT closed by the bot (it would close the other trade too) - check NinjaTrader and "
-                           f"close the extra {mine} by hand", alert=True)
-            elif late:
+            # find-bot-stalealert2/3 (red team): on a SHARED account (the Rapid's LIT lane + ATLAS, LIT + ATLAS on the funded
+            # 25K) another lane's trade this adapter cannot see may be on the same contract: CLOSEPOSITION only when
+            # NinjaTrader's position is exactly what the late fills explain (late_net, signed), else ONE alert, nothing sent
+            # (a CLOSEPOSITION would close that other trade too and leave its stop / target working)
+            if late:
                 w["leftover"] = 1
                 w["close_at"] = 0.0
+            ln_ = int(w.get("late_net") or 0)
+            pnet = (int(p.get("qty") or 0) if p["side"] == "LONG" else -int(p.get("qty") or 0)) if held else 0
+            foreign = bool(w["leftover"]) and held and pnet != ln_
+            if late and not foreign:
                 self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
                            f"({'; '.join(late)}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
                            + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
-            if w["leftover"] and held and not open_same and not w.get("no_close") and now - float(w["close_at"] or 0) >= 30:
+            if foreign and not w.get("no_close"):
+                w["no_close"], w["leftover"] = True, 0
+                self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                           f"({'; '.join(late) or 'reported earlier'}) while another trade is open on {self.account} "
+                           f"(NinjaTrader shows {p['side']} {p['qty']}): NOT closed by the bot (it would close the other trade "
+                           f"too) - check NinjaTrader and close the extra {abs(ln_)} by hand", alert=True)
+            if w["leftover"] and held and not open_same and not foreign and not w.get("no_close") \
+                    and now - float(w["close_at"] or 0) >= 30:
                 w["close_at"] = now
                 self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
                 p = self.position_for(inst)
                 held = bool(p and p["side"] != "FLAT")
             if w["leftover"] and not held:
                 w["leftover"] = 0
+                w["late_net"] = 0                   # closed: a later late fill is measured from flat again
                 self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
             if live and now - float(w["cancel_at"] or 0) >= 30:
                 w["cancel_at"] = now
