@@ -36,7 +36,7 @@ NQREL = "tools/web_public/nq/"
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
 BUDGET = {"first_kb": 600, "first_req": 40, "lcp_ms": 2000, "fps": 55, "long_ms": 120, "cls": 0.05, "gl": 1, "lane_kb": 80, "lane3d_kb": 120}
 LANES_3D = {"gl", "brain", "ports", "chart", "perf", "worlds", "core", "film", "market", "journal", "system", "accounts"}   # v7: every 3D lane   # lanes allowed 120 KB (they draw 3D through x-gl)
-EXTRA = {"design": ["icons", "style"]}   # files a lane ships under another x- name
+EXTRA = {"design": ["icons", "style"], "system": ["updates"], "worlds": ["city"]}   # files a lane ships under another x- name
 SHARED = {"frame", "design", "gl", "motion"}            # whole-page layers: their files load on every section
 
 
