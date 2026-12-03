@@ -20,7 +20,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash7", "chart")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash8", "chart")
 SNAP = """(() => { const r = document.getElementById('xchart'), a = r.__xchart, s = a && a.state; if (!s) return null;
   return { bars: s.bars.length, src: s.src.length, tf: s.tf, gaps: s.gaps.filter((g) => !g.closed).length, news: s.news.length, lv: s.lv.levels.length, sw: s.lv.sweeps.length,
     open: s.tr.open.length, groups: s.tr.groups.length, closed: s.tr.closed.length, follow: s.follow, bw: s.bw, right: s.right, cross: !!s.cross,
@@ -56,7 +56,7 @@ def test_static():
 def open_lab(p, origin, q):
     p.goto(origin + "/nq/lab-chart.html" + q)
     p.wait_for_function("() => { const r = document.getElementById('xchart'); return r && r.__xchart && (r.__xchart.state.bars.length > 0 || !document.querySelector('.xch-msg').hidden && r.__xchart.state.fetchedAt > 0); }", timeout=15000)
-    p.wait_for_timeout(900)                                   # v7: past the 650 ms data scan line
+    p.wait_for_timeout(1800)                                  # v8: past the scan line + the 'taken' animation
 
 
 def shot(p, name, on):
@@ -76,6 +76,14 @@ def test_demo(br, origin, shots):
     par = p.evaluate("""async () => { const B = await import('./nqbars.js?v=b2'), post = NQX.chartDemo.post(Date.now() / 1000), raw = B.unpack(post);
       const a = B.levels(raw, post, 0.25), b = NQX.chart.pure.levelsFast(raw, post, 0.25); return JSON.stringify(a) === JSON.stringify(b) ? 'same' : JSON.stringify([a, b]).slice(0, 300); }""")
     check("b. levelsFast (cached ET parts) gives exactly nqbars.levels' levels + sweeps", par == "same", par)
+    eq = p.evaluate("""() => { const P = NQX.chart.pure, mk = (hs) => hs.map((h, i) => [i * 300, h - 2, h, h - 4, h - 1]);
+      const hs = [100, 101, 103, 110, 104, 102, 101, 100, 99, 101, 103, 110.5, 104, 102, 101, 100, 112, 108];   // swing highs 110 (i3) + 110.5 (i11), then 112 sweeps, closes back
+      const bs = mk(hs); bs[16] = [16 * 300, 109, 112, 108, 109.5];   // trades above, closes back under: a sweep
+      const a = P.eqLevels(bs, 0.25, 1.5), h = a.levels.filter((x) => x.side > 0), w = a.sweeps.filter((x) => x.side > 0); return JSON.stringify({ n: h.length, p: h[0] && h[0].price, side: h[0] && h[0].side, sw: w.length ? w[0].i : -1 }); }""")
+    check("b. v8 equal highs: two swing highs 0.5 pt apart, 8 bars apart = one EQH at the higher one (110.5), swept by the bar that trades 112 and closes back",
+          eq == '{"n":1,"p":110.5,"side":1,"sw":16}', eq)
+    v8 = p.evaluate("(() => { const s = document.getElementById('xchart').__xchart.state; return { eq: s.lv.levels.filter((x) => x.src === 'eq').length, anim: (s.anim || []).length, seen: s.seenSw ? s.seenSw.size : 0 }; })()")
+    check("b. v8 on the demo: equal highs/lows found, every sweep tracked (seen once: the 'taken' animation plays only for new ones)", v8["eq"] >= 1 and v8["seen"] >= 1, v8)
     check("b. drawn at devicePixelRatio 2 (canvas px = 2 x css px), the readout shows NQ 5m + O H L C + V",
           abs(s["cw"] - 2 * s["cssw"]) <= 2 and "NQ 5m" in s["leg"] and all(k in s["leg"] for k in "OHLCV"), (s["cw"], s["cssw"], s["leg"]))
     check("b. taps >= 44 px, no sideways scroll at 390", not AK.taps(p) and AK.no_sideways(p), AK.taps(p)[:4])

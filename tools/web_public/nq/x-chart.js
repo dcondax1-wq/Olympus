@@ -31,7 +31,7 @@ function sessC(t) { const p = etc(t); if (!p) return null; const m = +p.hm.slice
  *  sessions' highs / lows ("(part)" when the feed starts after the session began), the PC's pdh / pdl / onh / onl, and the first sweep
  *  of each level (a later bar trades past it by a tick and closes back inside). Checked against B.levels in tests/test_dash_chart.py. */
 const SESS_NAME = { asia: 'Asia', london: 'London', ny: 'New York' }, SESS_FROM = { asia: 1080, london: 120, ny: 480 };
-const LVN = { pdh: ['PD high', 1], pdl: ['PD low', -1], onh: ['Globex high', 1], onl: ['Globex low', -1] };
+const LVN = { pdh: ['PD high', 1], pdl: ['PD low', -1], onh: ['Globex high', 1], onl: ['Globex low', -1] };   // onh / onl = the overnight (Globex) range, from the PC only
 export function levelsFast(bars, post, tick) {
   const tk = num(tick) || 0.25, out = [], sw = [];
   if (bars.length < 2) return { levels: out, sweeps: sw };
@@ -61,6 +61,39 @@ export function levelsFast(bars, post, tick) {
     }
   }
   return { levels: out.slice(0, 8), sweeps: sw };
+}
+/** v8: EQUAL HIGHS / LOWS (resting liquidity): two swing highs (lows) within tol points, at least 6 bars apart, the later one not
+ *  closed through between them; level = the higher high (lower low); the first sweep after the second swing is found like the others. */
+export function eqLevels(bars, tick, tol) {
+  const tk = num(tick) || 0.25, T0 = tol || 1.5, out = [], sw = [], n = bars.length, sh = [], sl = [];
+  for (let i = 2; i < n - 2; i += 1) {
+    const h = bars[i][2], l = bars[i][3];
+    if (h > bars[i - 1][2] && h > bars[i - 2][2] && h >= bars[i + 1][2] && h >= bars[i + 2][2]) sh.push(i);
+    if (l < bars[i - 1][3] && l < bars[i - 2][3] && l <= bars[i + 1][3] && l <= bars[i + 2][3]) sl.push(i);
+  }
+  const pairs = (idx, k, side) => {
+    for (let a = idx.length - 1; a >= 1 && out.filter((x) => x.side === side).length < 2; a -= 1) {
+      for (let b = a - 1; b >= 0; b -= 1) {
+        const i = idx[b], j = idx[a]; if (j - i < 6) continue;
+        const pi = bars[i][k], pj = bars[j][k]; if (Math.abs(pi - pj) > T0) continue;
+        const lvl = side > 0 ? Math.max(pi, pj) : Math.min(pi, pj);
+        let clean = true; for (let m = i + 1; m < j; m += 1) if (side > 0 ? bars[m][4] > lvl : bars[m][4] < lvl) { clean = false; break; }
+        if (!clean || out.some((x) => Math.abs(x.price - lvl) < T0)) continue;
+        out.push({ k: (side > 0 ? 'eqh' : 'eql') + j, label: side > 0 ? 'Equal highs' : 'Equal lows', price: lvl, side, i0: j + 1, part: false, src: 'eq', pair: [i, j] });
+        break;
+      }
+    }
+  };
+  pairs(sh, 2, 1); pairs(sl, 3, -1);
+  for (const L of out) {
+    for (let i = L.i0; i < n; i += 1) {
+      const b = bars[i];
+      if (L.side > 0 && b[2] >= L.price + tk && b[4] < L.price) { sw.push({ i, price: b[2], side: 1, label: L.label, k: L.k }); break; }
+      if (L.side < 0 && b[3] <= L.price - tk && b[4] > L.price) { sw.push({ i, price: b[3], side: -1, label: L.label, k: L.k }); break; }
+      if ((L.side > 0 && b[4] > L.price) || (L.side < 0 && b[4] < L.price)) break;
+    }
+  }
+  return { levels: out, sweeps: sw };
 }
 /** the post's bars as objects, with volume when the PC sends it (post.vol = one integer per bar, optional; post.v is the format version) */
 export function barsOf(post) {
@@ -179,7 +212,7 @@ function mount(root, ctx) {
   const live = el('button', 'xch-live', 'Live ▸'); live.type = 'button'; live.hidden = true; live.setAttribute('aria-label', 'Back to the newest bar');
   live.addEventListener('click', () => { st.mom = 0; if (RM) { fit(); clampRight(); } else st.snap = st.bars.length - 1 + PAD_R; draw(); });
   const d3 = el('button', 'xch-3d', '3D'); d3.type = 'button'; d3.setAttribute('aria-pressed', 'false'); d3.title = 'Tilt the chart in 3D (CSS only: no WebGL)';
-  d3.addEventListener('click', () => { st.d3 = !st.d3; d3.setAttribute('aria-pressed', String(st.d3)); st.cross = null; depth(); draw(); });
+  d3.addEventListener('click', () => { st.d3 = !st.d3; cvB.style.transform = ''; d3.setAttribute('aria-pressed', String(st.d3)); st.cross = null; depth(); draw(); });
   head.append(seg, age, live);
   // the readout (OHLC under the finger, else the newest bar)
   const box = el('div', 'xch-box');
@@ -311,9 +344,16 @@ function mount(root, ctx) {
     const src = st.src, post0 = st.post;
     st.lvT = setTimeout(() => {
       if (src !== st.src) return;
-      const L = levelsFast(src.map((b) => [b.t, b.o, b.h, b.l, b.c]), post0, num(post0 && post0.tick) || 0.25);
-      st.lv = { levels: L.levels.map((x) => ({ ...x, t: src[Math.min(x.i0, src.length - 1)] ? src[Math.min(x.i0, src.length - 1)].t : 0 })),
-        sweeps: L.sweeps.map((x) => ({ ...x, t: src[x.i].t })) };
+      const raw = src.map((b) => [b.t, b.o, b.h, b.l, b.c]), tk = num(post0 && post0.tick) || 0.25;
+      const L = levelsFast(raw, post0, tk), E = eqLevels(raw, tk);
+      const tOf = (i) => (src[Math.min(i, src.length - 1)] ? src[Math.min(i, src.length - 1)].t : 0);
+      st.lv = { levels: L.levels.concat(E.levels).map((x) => ({ ...x, t: tOf(x.i0) })), sweeps: L.sweeps.concat(E.sweeps).map((x) => ({ ...x, t: src[x.i].t })) };
+      // v8: a sweep the screen has not shown yet plays its "taken" animation once (on the first load: only the newest one, if in the last 2 h)
+      const key = (x) => x.k + ':' + x.t, now0 = performance.now();
+      if (!st.seenSw) { st.seenSw = new Set(st.lv.sweeps.map(key)); const nw = st.lv.sweeps.slice().sort((a, b) => b.t - a.t)[0]; if (nw && src.length && src[src.length - 1].t - nw.t <= 7200) st.seenSw.delete(key(nw)); }
+      st.anim = st.lv.sweeps.filter((x) => !st.seenSw.has(key(x))).map((x) => ({ k: x.k, t0: now0 + 350 }));
+      for (const x of st.lv.sweeps) st.seenSw.add(key(x));
+      if (RM) st.anim = [];
       draw();
     }, 0);
     st.tr = st.post ? tradesOf(st.post) : { open: [], closed: [], groups: [] };
@@ -417,7 +457,8 @@ function mount(root, ctx) {
     }
     const p0 = performance.now(); paint(ts); st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest paint, for the budget tests
     const pulsing = !RM && ts - st.pulseT < 900;
-    if (st.mom || pulsing || st.snap != null || ts - (st.scanT || -1e9) < 650) draw();
+    const anim = st.anim && st.anim.some((x) => ts - x.t0 < 1200);
+    if (st.mom || pulsing || st.snap != null || anim || ts - (st.scanT || -1e9) < 900) draw();
   }
   function clampRight() {
     const n = st.bars.length, vis = plotW() / st.bw;
@@ -468,6 +509,20 @@ function mount(root, ctx) {
     for (let k = 1; k <= 3; k += 1) { const yy = y - side * (6 + k * 6); g.beginPath();
       for (let dx = -r * 1.4; dx <= r * 1.4; dx += 3) { const yv = yy + Math.sin(dx / 5 + k * 1.7) * 1.6; if (dx === -r * 1.4) g.moveTo(x + dx, yv); else g.lineTo(x + dx, yv); }
       g.globalAlpha = 0.9 - k * 0.25; g.stroke(); }
+    g.restore();
+  }
+  // v8: the price's light trail (the last 48 closes, additive, brightening toward now) + a short particle burst from the newest
+  // candle when new bars land (up = sparks rise, down = they fall). Both are drawn from the real closes only.
+  function trail(i0, i1, S, ts) {
+    const n = st.bars.length, a = Math.max(i0, n - 48), b = Math.min(i1, n - 1); if (b - a < 2 || st.stale) return;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+    for (let i = a + 1; i <= b; i += 1) { const f = (i - a) / (b - a); g.strokeStyle = 'rgba(218,203,240,' + (0.05 + 0.4 * f * f).toFixed(3) + ')'; g.lineWidth = 1 + 1.5 * f;
+      g.beginPath(); g.moveTo(xOf(i - 1), S.y(st.bars[i - 1].c)); g.lineTo(xOf(i), S.y(st.bars[i].c)); g.stroke(); }
+    if (b === n - 1) { const hx = xOf(b), hy = S.y(st.bars[b].c), rg = g.createRadialGradient(hx, hy, 0, hx, hy, 9); rg.addColorStop(0, 'rgba(255,255,255,0.9)'); rg.addColorStop(1, 'rgba(218,203,240,0)'); g.fillStyle = rg; g.fillRect(hx - 9, hy - 9, 18, 18);
+      const pa = (ts - (st.scanT || -1e9)) / 900;
+      if (!RM && pa > 0 && pa < 1) { const lb = st.bars[b], up = lb.c >= lb.o, col = up ? '119,219,137' : '255,77,106';
+        for (let k = 0; k < 16; k += 1) { const ang = (k / 16) * Math.PI - (up ? Math.PI : 0), sp = 18 + (k * 7) % 22, px = hx + Math.cos(ang) * sp * pa * 1.2, py = hy + Math.sin(ang) * sp * pa * 1.4 + (up ? -10 : 10) * pa;
+          g.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - pa)).toFixed(3) + ')'; g.fillRect(px - 1, py - 1, 2, 2); } } }
     g.restore();
   }
   let bc = null;
@@ -585,14 +640,23 @@ function mount(root, ctx) {
         const y = S.y(L.price); if (y < TOP || y > TOP + PH) continue;
         const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
         if (xa > PW) continue;
-        const col = L.src === 'pc' ? C.violet : C.gold;
-        const rgb = L.src === 'pc' ? '157,89,238' : '241,193,75';  // v7: a laser plane: an additive light band + a bright core line
+        const col = L.src === 'pc' ? C.violet : L.src === 'eq' ? '#dacbf0' : C.gold;
+        const rgb = L.src === 'pc' ? '157,89,238' : L.src === 'eq' ? '218,203,240' : '241,193,75';  // v7 laser plane; v8: cut where the price took it
+        const swp = st.lv.sweeps.find((x) => x.k === L.k), sf = swp ? idxOf(st.bars, swp.t, st.tf) : -1, xs = swp && sf >= 0 ? Math.min(PW, xOf(Math.floor(sf))) : PW;
         g.save(); g.globalCompositeOperation = 'lighter';
         const lg = g.createLinearGradient(0, y - 10, 0, y + 10); lg.addColorStop(0, 'rgba(' + rgb + ',0)'); lg.addColorStop(0.5, 'rgba(' + rgb + ',0.13)'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
-        g.fillStyle = lg; g.fillRect(xa, y - 10, PW - xa, 20);
-        const fx = g.createLinearGradient(xa, 0, PW, 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.7)');
-        g.globalCompositeOperation = 'source-over'; hline(y, xa, PW, fx, [], 1); hline(y, xa, PW, 'rgba(255,255,255,0.18)', [], 0.5); g.restore();
-        const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        g.fillStyle = lg; g.fillRect(xa, y - 10, Math.max(0, xs - xa), 20);
+        const fx = g.createLinearGradient(xa, 0, Math.max(xa + 1, xs), 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.75)');
+        g.globalCompositeOperation = 'source-over'; hline(y, xa, xs, fx, [], 1); hline(y, xa, xs, 'rgba(255,255,255,0.18)', [], 0.5);
+        if (swp && xs < PW) { hline(y, xs, PW, 'rgba(' + rgb + ',0.32)', [2, 4], 1); used.push({ x: xs + 3, y: y - 14, w: 34, h: 11 }); text('TAKEN', xs + 4, y - 8, 'rgba(' + rgb + ',0.9)', '800 8.5px ' + FN); }
+        const an = swp && st.anim ? st.anim.find((x) => x.k === L.k) : null;   // v8: the "taken" animation (a ring + a light pulse running back along the line)
+        if (an && swp) { const a0 = (ts - an.t0) / 1200;
+          if (a0 > 0 && a0 < 1) { const sy0 = S.y(swp.price); g.globalCompositeOperation = 'lighter';
+            g.strokeStyle = 'rgba(' + rgb + ',' + (1 - a0).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(xs, sy0, 4 + a0 * 26, 0, Math.PI * 2); g.stroke();
+            const px = xs - (xs - xa) * a0, pg = g.createLinearGradient(px - 40, 0, px + 40, 0); pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.5, 'rgba(255,255,255,' + (0.9 * (1 - a0)).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = pg; g.fillRect(px - 40, y - 1.5, 80, 3); } }
+        g.restore();
+        const short = L.label.replace('Equal highs', 'EQH').replace('Equal lows', 'EQL').replace('New York', 'NY').replace('London', 'LDN').replace('Globex high', 'ONH').replace('Globex low', 'ONL').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
       }
@@ -637,7 +701,8 @@ function mount(root, ctx) {
       g.fillStyle = cg; g.fill(P[k]); g.restore();
     }
     if (forming) { g.strokeStyle = ink(forming.up); g.lineWidth = 1; g.strokeRect(forming.x - body / 2 + 0.5, forming.ya + 0.5, body - 1, forming.hh - 1); }
-    if (!st.stale && !st.drag && !st.mom && st.snap == null) bloom(P, ink);   // v7: bloom (a cheap downsample-and-add glow; skipped while the finger moves)
+    if (!st.stale && !st.drag && !st.mom && st.snap == null) bloom(P, ink);   // v7: bloom (candle paths at 1/5 scale; skipped while the finger moves)
+    trail(i0, i1, S, ts);
     g.globalAlpha = 1;
     // trades: entry arrows (account colour), exit dots with $
     const lab = [];
@@ -661,7 +726,8 @@ function mount(root, ctx) {
         g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
         if (r.usd == null) continue;
         const same = lab.find((L) => Math.abs(L.x - x) < 2 && Math.abs(L.py - y) < 2);   // the 50K + 25K #2 exit on one dot: one $ (their sum)
-        if (same) { same.usd += r.usd; same.t = B.moneyS(same.usd); same.good = same.usd >= 0; } else lab.push({ x, py: y, y: y + (r.s > 0 ? -14 : 14), usd: r.usd, t: B.moneyS(r.usd), good });
+        const rT = r.r != null ? ' · ' + (r.r >= 0 ? '+' : '') + r.r.toFixed(1) + 'R' : '';   // v8: $ first, R second (the same signal's R once)
+        if (same) { same.usd += r.usd; same.t = B.moneyS(same.usd) + same.rT; same.good = same.usd >= 0; } else lab.push({ x, py: y, y: y + (r.s > 0 ? -14 : 14), usd: r.usd, rT, t: B.moneyS(r.usd) + rT, good });
       }
       // the open trade: entry / stop / target with $ at each
       for (const r of st.tr.groups) {
@@ -671,7 +737,8 @@ function mount(root, ctx) {
           if (p == null) continue;
           const y = S.y(p); if (y < TOP - 2 || y > TOP + PH + 2) continue;
           hline(y, ex, PW, col, dash, 1.4);
-          const usd = kind === 'Entry' ? (r.tags.length > 1 ? ' ' + r.tags.join(' + ') : '') : ' ' + B.moneyS((p - r.e) * r.s * q * MICRO_USD);
+          const rk = r.sl != null && r.sl !== r.e ? ((st.bars[n - 1].c - r.e) * r.s) / Math.abs(r.e - r.sl) : null;   // v8: the open trade's R now (last close vs entry, over the stop distance)
+          const usd = kind === 'Entry' ? (r.tags.length > 1 ? ' ' + r.tags.join(' + ') : '') + (rk != null ? ' ' + (rk >= 0 ? '+' : '') + rk.toFixed(1) + 'R' : '') : ' ' + B.moneyS((p - r.e) * r.s * q * MICRO_USD);
           pill(kind + usd, PW - 4, y, 'rgba(7,5,11,0.86)', col, 'right');
         }
         if (r.sl != null && r.tp != null) {                    // the risk / reward zones, faint
@@ -891,6 +958,7 @@ function mount(root, ctx) {
   document.addEventListener('visibilitychange', onVis);
   const tick = setInterval(() => { if (!document.hidden) { if (!shared || st.demo) poll(false); words(); } }, shared ? 30000 : POLL_MS);
   const ageTick = setInterval(() => { if (!document.hidden) words(); }, 30000);
+  // (v8 tried a scroll parallax on the back layer: it moved the price grid and volume against the candles, so it is off: readability first)
   const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
   resize();
@@ -905,5 +973,5 @@ function mount(root, ctx) {
   return api;
 }
 
-NS.chart = { mount, pure: { levelsFast, barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
+NS.chart = { mount, pure: { levelsFast, eqLevels, barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
 try { window.dispatchEvent(new Event('nqx-chart-ready')); } catch (e) { /* mount on load */ }

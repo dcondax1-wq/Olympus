@@ -45,8 +45,8 @@
       ac: { z50k: ['Zlarior 50K', 'LIT', 'SIM'], atlas25f: ['ATLAS funded', 'ATLAS', 'SIM'] },
       open: [{ k: 'z50k', s: 1, q: 4, t: bars[e3][0] + 60, e: ent3, sl: ent3 - 22, tp: ent3 + 66, be: false }],
       closed: [
-        { k: 'z50k', s: 1, q: 4, t: bars[e1][0] + 120, e: un(e1, 4), xt: bars[x1][0] + 200, x: un(x1, 4), usd: Math.round((un(x1, 4) - un(e1, 4)) * 4 * 2 - 3), r: 1.2, why: 'TARGET' },
-        { k: 'atlas25f', s: -1, q: 2, t: bars[e2][0] + 90, e: un(e2, 4), xt: bars[x2][0] + 150, x: un(x2, 4), usd: Math.round((un(e2, 4) - un(x2, 4)) * 2 * 2 - 2), r: -0.6, why: 'STOP' },
+        { k: 'z50k', s: 1, q: 4, t: bars[e1][0] + 120, e: un(e1, 4), xt: bars[x1][0] + 200, x: un(x1, 4), usd: Math.round((un(x1, 4) - un(e1, 4)) * 4 * 2 - 3), r: Math.round(((un(x1, 4) - un(e1, 4)) / 20) * 10) / 10, why: 'TARGET' },
+        { k: 'atlas25f', s: -1, q: 2, t: bars[e2][0] + 90, e: un(e2, 4), xt: bars[x2][0] + 150, x: un(x2, 4), usd: Math.round((un(e2, 4) - un(x2, 4)) * 2 * 2 - 2), r: Math.round(((un(e2, 4) - un(x2, 4)) / 20) * 10) / 10, why: 'STOP' },   // R = points / a 20-point stop (demo)
       ],
       vol: vols,   // volume per bar: the PC does not send it yet (asked for as post.vol); the demo shows what it would look like
     };
