@@ -34,6 +34,7 @@ NQREL = "tools/web_public/nq/"
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
 BUDGET = {"first_kb": 600, "first_req": 40, "lcp_ms": 2000, "fps": 55, "long_ms": 120, "cls": 0.05, "gl": 1, "lane_kb": 80, "lane3d_kb": 120}
 LANES_3D = {"gl", "brain", "ports", "chart", "perf"}   # lanes allowed 120 KB (they draw 3D through x-gl)
+EXTRA = {"design": ["icons", "style"]}   # files a lane ships under another x- name
 SHARED = {"frame", "design", "gl", "motion"}            # whole-page layers: their files load on every section
 
 
@@ -48,7 +49,8 @@ def overlay_heads(tmp: str) -> dict:
     got: dict = {}
     for br in heads:
         lane = br[len("dash-"):]
-        own = re.compile(rf"^{re.escape(NQREL)}(x-{re.escape(lane)}[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
+        names = "|".join(re.escape(n) for n in [lane] + EXTRA.get(lane, []))
+        own = re.compile(rf"^{re.escape(NQREL)}(x-(?:{names})[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
         frame_page = re.compile(rf"^{re.escape(NQREL)}(v5\.html|fixture\.json)$")
         vendor = re.compile(rf"^{re.escape(NQREL)}vendor/")
         sha = git("rev-parse", "--short", "origin/" + br).strip()
@@ -234,6 +236,14 @@ def run(over: str, throttle: bool, net: str) -> dict:
             R["cls_all"] = round(B["cls"], 3)
             R["all_by_lane"] = by_lane(list(reqs.values()))
             R["shifts"] = sorted(B.get("shifts", []), key=lambda x: -x[1])[:12]
+            grp: dict = {}
+            for r in first:
+                u = r["url"].split(base, 1)[-1].split("?")[0]
+                k = "/".join(u.split("/")[:2]) + "/" + ("x-*" if "/x-" in u else "*." + u.rsplit(".", 1)[-1] if "." in u.rsplit("/", 1)[-1] else "")
+                g = grp.setdefault(k, [0, 0.0])
+                g[0] += 1
+                g[1] += r["kb"]
+            R["first_groups"] = sorted(([v[0], round(v[1], 1), k] for k, v in grp.items()), key=lambda x: -x[0])[:14]
             R["top_first"] = sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in first), key=lambda x: -x[0])[:15]
             b.close()
     finally:
@@ -310,6 +320,8 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     print("\nfirst screen, biggest files (KB on the wire):")
     for kb, u in R.get("top_first", []):
         print(f"  {kb:>7}  {u}")
+    print("first screen requests by folder (count, KB):")
+    print("  " + ", ".join(f"{k} {n}/{kb}" for n, kb, k in R.get("first_groups", [])))
     for sx in R["sections"]:
         if sx.get("top"):
             print(f"  open {sx['tab']:9} " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in sx["top"] if kb >= 5))
