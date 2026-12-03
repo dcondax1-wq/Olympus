@@ -90,3 +90,6 @@
 .xs-qs{font-size:11px;color:var(--mut);margin-left:auto}
 .xs-pw{display:flex;justify-content:flex-end}
 .x-sechead+.xs-banner,.xs>.x-sechead{grid-column:1/-1}
+.xs-head.none .xs-ra{stroke-opacity:.6}.xs-head.none .xs-ring svg{filter:none}.xs-head.none .xs-pulse{display:none}.xs-head.none .xs-rmid b{text-shadow:none;opacity:.7}
+.xs-big .xs-dash{color:var(--mut);text-shadow:none;font-weight:500;font-size:26px;letter-spacing:0}
+.x-chip.xs-ro{letter-spacing:.4px;text-transform:none}
