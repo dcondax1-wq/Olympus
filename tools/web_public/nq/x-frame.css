@@ -453,3 +453,6 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 .xc-big { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; }
 /* motion v7: Command's tiles hold their final height before the lanes fill them (features' tiles ~150 px, brain's mini 84 px) */
 .xc-feat .xc-fbox { min-height: 150px; } .xc-brain .xc-mini { min-height: 120px; }
+/* motion v7 (pc_feed post a task later): the hero number and its age chip keep one box from the stand-in to the value (no 0.007 shift) */
+.xc-reactor .xc-big { display: block; width: 100%; min-height: 1em; line-height: 1; }
+.xc-rx-top .xc-age { min-width: 150px; min-height: 28px; box-sizing: border-box; justify-content: center; }
