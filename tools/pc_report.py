@@ -77,7 +77,7 @@ EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "bo
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
 # and engine.blitz_grad decide (card_from_feed) could never find a graduation. tests.test_blitz_lane f4.
-EXT_LAST = ("upd", "pr", "bf", "glog", "bx")   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
+EXT_LAST = ("pr", "upd", "bf", "glog", "bx")   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
                                   # the other blocks leave; placed before "glance" it pushed ap / ofp / kalshi_live / abl / sg out of the real 11-30 posts)
                                   # upd (w8-tgquiet 2026-12-03): the dashboard's Updates spot (engine/updates_feed.public: newest first,
                                   # <= 15 lines {t, lvl, k, txt}, an 'ok' line on top when nothing is wrong); cut to 8 / 4 / 2 / 1 lines
