@@ -289,6 +289,19 @@ def browser():
                   and p.evaluate("Math.min(...['width','height'].map(k => document.querySelector('.xj-srci').getBoundingClientRect()[k]))") >= 44
                   and p.evaluate("document.querySelector('.xj-whyn').getBoundingClientRect().height") < 22, p.inner_text(".xj-whyn"))
             ctx.close()
+            # [v8 perf] a hidden tab (the frame shows PERF) parses only: no cards, no tunnel until the panel shows
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'hid'; s.textContent = '#journal{display:none}'; document.head.appendChild(s); })")
+            p.goto(lab)
+            p.wait_for_function("window.NQX && NQX.journal.last", timeout=60000)
+            p.wait_for_timeout(2500)
+            hid = p.evaluate("[NQX.journal.last.ready(), document.querySelectorAll('#journal .xj-card:not(.xj-skel)').length, !!NQX.journal.last.tunnel()]")
+            p.evaluate("document.getElementById('hid').remove(); dispatchEvent(new CustomEvent('nqx:tab', { detail: { tab: 'journal' } }))")
+            p.wait_for_function(ready, timeout=15000)
+            shown = p.evaluate("document.querySelectorAll('#journal .xj-card:not(.xj-skel)').length")
+            check("d. [v8] hidden tab: no build until shown, then the cards build", hid == [False, 0, False] and shown > 0, [hid, shown])
+            check("d. [v8] hidden tab: no console error", not errs, errs)
+            ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(lab + "?demo=1")
             p.wait_for_function(ready, timeout=60000)
@@ -383,8 +396,11 @@ def tunnel_section():
                 if mode == "3d" and st["live"]:
                     check("g. [3d] one gate's labels at rest ($ + day line), no ghosted second gate", st.get("labels", 0) <= 2, st)
                 p.click(".xjt-btn >> text=Older")
-                p.wait_for_timeout(1200)
-                check(f"g. [{mode}] the Older button flies one gate deeper", p.evaluate("NQX.journal.last.tunnel().state().focus") == 4)
+                try:   # a software-GL headless frame can take > 1 s: wait for the flight (up to 6 s), then read
+                    p.wait_for_function("NQX.journal.last.tunnel().state().focus == 4", timeout=6000)
+                except Exception:
+                    pass
+                _fo = p.evaluate("NQX.journal.last.tunnel().state()"); check(f"g. [{mode}] the Older button flies one gate deeper", _fo["focus"] == 4, {k: _fo.get(k) for k in ("focus", "live", "n", "frames")})
                 p.click(".xjt-hud")
                 p.wait_for_timeout(500)
                 card = p.inner_text(".xjt-card")

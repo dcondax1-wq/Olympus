@@ -28,18 +28,28 @@ const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce
 const num = C.num;
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const clear = (el) => { while (el && el.firstChild) el.removeChild(el.firstChild); };
-const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const money = (v) => C.usd(v, true);
+let NF2 = null, NF0 = null;   // cached number formats (toLocaleString makes a new one per call)
+const px = (v) => { if (num(v) === null) return '-'; try { return (NF2 || (NF2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(num(v)); } catch (_) { return num(v).toFixed(2); } };
+const money = (v) => { const n = num(v); if (n === null) return '-'; const a = Math.round(Math.abs(n)); if (a === 0) return '$0'; let t; try { t = (NF0 || (NF0 = new Intl.NumberFormat('en-US'))).format(a); } catch (_) { t = String(a); } return `${n < 0 ? '-' : '+'}$${t}`; };   // = C.usd(v, true)
 const rtxt = (v) => (num(v) === null ? '' : `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(2)}R`);
 const tone = (v) => (num(v) === null ? '' : Math.round(v) > 0 ? 'pos' : Math.round(v) < 0 ? 'neg' : 'flat');
 const dur = (s) => { if (num(s) === null || s < 0) return '-'; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const ago = (t) => { const s = Date.now() / 1000 - t; if (!(s >= 0)) return ''; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`; };
 const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
 const addDays = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const shortDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+/* v8 perf: one cached formatter each (a new Intl.DateTimeFormat per call cost ~70 ms per build at 4x CPU) */
+const FMT = {}; const fmt = (k, o) => FMT[k] || (FMT[k] = (() => { try { return new Intl.DateTimeFormat('en-US', o); } catch (_) { return null; } })());
+const memo = (f) => { const m = new Map(); return (k) => { if (m.has(k)) return m.get(k); const v = f(k); if (m.size > 4000) m.clear(); m.set(k, v); return v; }; };
+const ET_P = { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' };
+const etOf = memo((v) => { const F = fmt('et', ET_P); if (!F || typeof F.formatToParts !== 'function') return C.et(v); try { const p = {}; for (const x of F.formatToParts(new Date(v * 1000))) p[x.type] = x.value; return { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, wd: p.weekday, md: `${+p.month}/${+p.day}` }; } catch (_) { return C.et(v); } });
+const et = (t) => (num(t) === null ? null : etOf(Math.floor(num(t))));
+const cmeDay = (t) => (num(t) === null ? '' : (et(num(t) + 7 * 3600) || {}).day || '');   // 17:00 ET rolls to the next CME day (same rule as replaycore)
+setTimeout(() => { et(Date.now() / 1000); setTimeout(() => { shortDay('2026-01-02'); monthName('2026-01'); px(1); money(1); }, 0); }, 0);   // the first time-zone formatter costs ~40 ms at 4x CPU: pay it in its own task while the fetch runs
+const fmtDay = (k, o) => memo((day) => { const F = fmt(k, { ...o, timeZone: 'UTC' }); try { return F ? F.format(new Date(`${day}T12:00:00Z`)) : day; } catch (_) { return day; } });
+const shortDay = fmtDay('sd', { month: 'short', day: 'numeric' });
 const monthKey = (day) => String(day || '').slice(0, 7);
-const monthName = (k) => { try { return new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return k; } };
-const longDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+const monthName0 = fmtDay('mn', { month: 'short', year: 'numeric' }); const monthName = (k) => monthName0(`${k}-15`);
+const longDay = fmtDay('ld', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 /** a public account name: no digit runs, no ids, never BLITZ */
 export function label(s) { const t = cleanName(String(s || '').replace(/\.{2,}\s*\d*/g, '')); return HIDE.test(t) ? '' : t; }
 /** the plan names without a stage (the stage comes from the data at trade time: stageAt) */
@@ -122,7 +132,7 @@ export function fromFeed(lite, bars) {
     const rk = C.riskUsd(a, g);
     out.push({ id: `fd.${a.k}.${Math.round(a.t || g.t)}`, t: a.t || g.t, xt: a.xt, dir: g.dir, side: g.side, bot, member: g.member || a.member || '',
       k: a.k, acct: '', botKnown, qty: a.qty, entry: a.entry ?? g.entry, stop: g.stop ?? a.stop, target: g.target ?? a.target, exit: num(a.exit), usd: a.usd,
-      r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (C.et(ft) || {}).day || '' : '', srcT: ft });
+      r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (et(ft) || {}).day || '' : '', srcT: ft });
   }
   return out;
 }
@@ -168,8 +178,8 @@ export function merge(...lists) {
 }
 /** finish a row: CME day, month, the $ one R is, the exit price when only $ is known, the haystack for search */
 export function finish(t, st) {
-  const p = C.et(t.t) || {};
-  t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
+  const p = et(t.t) || {};
+  t.day = cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
   if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay, t.t) || ''; t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
   const pts = num(t.entry) !== null && num(t.stop) !== null ? Math.abs(t.entry - t.stop) : null;
   if (num(t.risk) === null && pts && num(t.qty) !== null) t.risk = pts * t.qty * C.PT_USD;
@@ -741,7 +751,7 @@ function mount(el, ctx) {
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
       R.kind.className = `xj-kind ${R.F ? 'bars' : 'sketch'}`;
       clear(R.steps);
-      for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (C.et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
+      for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
       R.steps.hidden = !(t.steps && t.steps.length);
       if (REDUCE) { R.p = R.n - 1; paint(); } else { R.p = 0; paint(); play(); }
     };
@@ -908,7 +918,7 @@ function mount(el, ctx) {
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;
-    R.hudClock.textContent = `${(C.et(at) || {}).hm || '--:--'} ET`;
+    R.hudClock.textContent = `${(et(at) || {}).hm || '--:--'} ET`;
     let pl = null, r = null;
     if (end || (t.xt && at >= t.xt)) { pl = t.usd; r = t.r; } else if (R.F && at >= t.t && num(close) !== null && t.pts) { r = (close - t.entry) * t.dir / t.pts; pl = num(t.risk) !== null ? r * t.risk : null; }
     R.hudPl.textContent = r === null ? '' : `${pl !== null ? money(pl) + ' · ' : ''}${rtxt(r)}`; R.hudPl.className = tone(pl ?? r);
@@ -996,11 +1006,24 @@ function mount(el, ctx) {
     if (S.gap) { cov.appendChild(document.createTextNode(' ')); cov.appendChild(h('em', 'xj-part', 'partial')); }
     cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
   }
-  function setAll(rows, srcLine, st) {
-    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && (num(t.entry) !== null || t.src === 'review'));   // a booked trade with no prices still counts (shown as —)
-    S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
+  /* v8 perf (motion r1): build only while the panel is on screen (a hidden tab keeps just the parsed json), in slices < 50 ms */
+  const yieldT = () => new Promise((r) => setTimeout(r, 0));
+  const onScreen = () => !document.hidden && el.isConnected && el.getClientRects().length > 0;
+  let pend = null;
+  const whenShown = (fn) => { if (onScreen()) { pend = null; return fn(); } pend = fn; return null; };
+  const flush = () => { if (pend && onScreen()) { const f = pend; pend = null; f(); } };
+  try { if (typeof IntersectionObserver === 'function') new IntersectionObserver(() => flush(), { rootMargin: '200px' }).observe(el); } catch (_) { /* old browser: nqx:tab only */ }
+  addEventListener('nqx:tab', () => setTimeout(flush, 30)); document.addEventListener('visibilitychange', flush);
+  async function setAll(rows, srcLine, st) {
+    const gen = S.gen = (S.gen || 0) + 1, all = []; let t0 = performance.now();
+    for (const t0r of rows) {
+      const t = finish(t0r, st); if (t.acct && (num(t.entry) !== null || t.src === 'review')) all.push(t);   // a booked trade with no prices still counts (shown as —)
+      if (performance.now() - t0 > 30) { await yieldT(); if (gen !== S.gen) return; t0 = performance.now(); }
+    }
+    S.all = all; S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     setCover(S.all);
-    drawChips(); render(); S.ready = true;
+    drawChips(); if (performance.now() - t0 > 20) { await yieldT(); if (gen !== S.gen) return; }
+    render(); S.ready = true;
     if (c.tunnel !== false && !S.tunLoading) {
       S.tunLoading = true;
       idle(() => { loadVix(); return import('./x-journal-tunnel.js?v=1').then((m) => {
@@ -1021,16 +1044,18 @@ function mount(el, ctx) {
     const wUrl = new URL('week_review.json', S.base).href;
     const wShared = F0.wr && Array.isArray(F0.wr.weeks) ? Promise.resolve(F0.wr) : typeof F0.json === 'function' ? Promise.resolve(F0.json(wUrl)).catch(() => null).then((d) => d || getJSON(wUrl)) : getJSON(wUrl);
     const [tj, idx, wr] = await Promise.all([shared, getJSON(new URL('replay/index.json', S.base).href), wShared]);
+    await yieldT();   // the json parse and the build run in separate frames
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
     let lite = feedLite;
     if (!lite && window.NQ_FEED && window.NQ_FEED.lite) lite = window.NQ_FEED.lite;
     if (lite) await loadLive();
     const up = tj ? fromTradesJson(tj) : [], fd = lite ? fromFeed(lite, c.feed && c.feed.bars) : [], W = wr ? fromWeekReview(wr) : { rows: [], days: new Set() };
+    await yieldT();
     const rows = merge(up, fd, W.rows);
     // the coverage: the daily upload's last day -> the PC feed's first trade day; a hole between them is said, never hidden
     const upTo = tj ? [tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '' : '';
-    const fdDays = fd.map((t) => (C.et(t.t) || {}).day).filter(Boolean).sort();
-    const today = (C.et(Date.now() / 1000) || {}).day || '';
+    const fdDays = fd.map((t) => (et(t.t) || {}).day).filter(Boolean).sort();
+    const today = (et(Date.now() / 1000) || {}).day || '';
     S.gap = null;
     // the days no source covers between the upload's end and the feed's first trade (or today without a feed); the weekly review covers its days
     const endDay = fdDays.length ? addDays(fdDays[0], -1) : today && upTo && addDays(upTo, 3) < today ? today : '';
@@ -1050,7 +1075,8 @@ function mount(el, ctx) {
     const nStale = parts.filter((x) => x.includes('(stale)')).length;
     micro.textContent = `SRC ${parts.length ? parts.map((x) => x.split(' ')[0]).join(' · ') : 'none'}${nStale ? ` · ${nStale} stale` : ''}`;
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
-    setAll(rows, line, lite ? stages(lite) : {});
+    const st = lite ? stages(lite) : {};
+    whenShown(() => setAll(rows, line, st));
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
     if (lite && num(lite.t)) { if (!setAgeChip(lite.t, false, `Real trades · ${line}`)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
     // the hero ages its NEWEST source; a stale one is said in the sources line
