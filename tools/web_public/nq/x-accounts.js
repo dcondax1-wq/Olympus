@@ -434,6 +434,46 @@ function chip(o) {
   c.appendChild(t);
   return c;
 }
+/** v7 energy bar: N cells that charge one after another up to the real fraction (a gold tick = a rule line). Same text classes as the chip. */
+const CELLS = 18;
+function energy(o) {
+  const w = el('div', 'xa-energy xa-t-' + (o.tone || 'up') + (o.dn ? ' xa-t-dn' : '')); if (o.k) w.dataset.k = o.k;
+  w.setAttribute('role', 'meter'); w.setAttribute('aria-valuemin', '0'); w.setAttribute('aria-valuemax', '100');
+  const f = clamp01(o.frac); w.setAttribute('aria-valuenow', String(Math.round(f * 100))); w.setAttribute('aria-label', `${o.label}: ${o.value}${o.sub ? ' ' + o.sub : ''}`);
+  const top = el('div', 'xa-etop'); top.append(el('span', 'xa-rlab', o.label), el('b', 'xa-cv x-num xa-' + (o.dn ? 'dn' : 'n'), o.value));
+  const bar = el('div', 'xa-cells'); bar.setAttribute('aria-hidden', 'true');
+  const lit = o.frac === null || o.frac === undefined ? 0 : Math.max(f > 0 ? 1 : 0, Math.round(f * CELLS));
+  for (let i = 0; i < CELLS; i++) { const c = el('i', i < lit ? 'on' : ''); c.style.setProperty('--d', `${i * 28}ms`); bar.appendChild(c); }
+  if (o.tick !== undefined && o.tick !== null) { const t = el('i', 'xa-etick'); t.style.left = `${Math.round(clamp01(o.tick) * 100)}%`; bar.appendChild(t); }
+  w.append(top, bar);
+  if (o.sub) w.appendChild(el('small', 'xa-esub', o.sub));
+  return w;
+}
+/** v7 armed = a live shield chip (the PC's `ar` block); nothing when the PC did not send it */
+function shield(state) {
+  const v = { armed: ['go', 'ARMED'], on: ['wait', 'ON · NOT ARMED'], off: ['halt', 'OFF'] }[state]; if (!v) return null;
+  const c = el('span', 'xa-shield xa-a-' + v[0]); c.dataset.k = 'armed'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', `Bot ${v[1].toLowerCase()}`);
+  c.append(icon('shield'), el('span', null, v[1])); return c;
+}
+/** v7 payouts = gold coins: MFFU pays a Builder 5 sim payouts (then live): taken = gold, the rest = empty slots; Rapid has no cap (count only) */
+function coins(T) {
+  if (!T.funded) return null;
+  const n = T.payouts && T.payouts.n !== null && T.payouts.n !== undefined ? T.payouts.n : null, cap = /^builder/.test(T.plan) ? 5 : null;
+  const w = el('div', 'xa-coins'); w.dataset.k = 'coins'; w.setAttribute('role', 'img');
+  w.setAttribute('aria-label', n === null ? 'Payouts: not reported' : `Payouts: ${n}${cap ? ` of ${cap}` : ''}${T.payouts.paid ? `, ${usd(T.payouts.paid)} paid to you` : ''}`);
+  const row = el('span', 'xa-crow'); row.setAttribute('aria-hidden', 'true');
+  const slots = cap || Math.max(1, Math.min(8, (n || 0) + 1));
+  for (let i = 0; i < slots; i++) row.appendChild(el('i', 'xa-coin' + (n !== null && i < n ? ' on' : '')));
+  const txt = el('span', 'xa-ctxt'); txt.append(el('span', 'xa-rlab', 'Payouts'), el('b', 'x-num', n === null ? '—' : `${n}${cap ? `/${cap}` : ''}`),
+    el('small', null, T.payouts && T.payouts.paid ? `${usd(T.payouts.paid)} paid` : n === 0 ? 'none yet' : ''));
+  w.append(row, txt); return w;
+}
+/** v7 holo frame: HUD corner brackets, an edge light sweep, a scan line (decoration only, aria-hidden; still under reduced motion) */
+function holo(card) {
+  card.classList.add('xa-holo');
+  for (const k of ['tl', 'tr', 'bl', 'br']) { const b = el('span', 'xa-hud xa-hud-' + k); b.setAttribute('aria-hidden', 'true'); card.appendChild(b); }
+  const sw = el('span', 'xa-sweep'), sc = el('span', 'xa-scan'); sw.setAttribute('aria-hidden', 'true'); sc.setAttribute('aria-hidden', 'true'); card.append(sw, sc);
+}
 /** the card's rings as ONE view of the shared engine (lane gl, NQX.gl.view: one WebGL context for the page). Still view: it renders
  *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
  *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
@@ -529,8 +569,9 @@ function vault(T, onOpen, demo, nowS) {
   const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
   const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
   hd.appendChild(stg);
-  if (T.armed.state !== 'unknown') { const arm = el('span', 'xa-arm xa-a-' + av[0], av[1]); arm.dataset.k = 'armed'; hd.appendChild(arm); }
+  const sh = shield(T.armed.state); if (sh) hd.appendChild(sh);
   hd.appendChild(src);
+  holo(art);
   inner.appendChild(hd);
   if (!T.has) {   // critic r1: an account with no numbers yet = one short row, never a card of dashes
     art.classList.add('xa-mini'); src.textContent = 'not reported';
@@ -550,11 +591,11 @@ function vault(T, onOpen, demo, nowS) {
     sub: T.room.frac === null ? 'room · not reported' : `room · ${Math.round(T.room.frac * 100)}% left`, tone: roomTone });
   hr.classList.add('xa-ring--hero', 'xa-r-' + T.room.lvl);
   const side = el('div', 'xa-side2');
-  side.appendChild(chip({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big,
-    sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : 'to go', tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
-  if (!T.cons.none) side.appendChild(chip({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
+  side.appendChild(energy({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big,
+    sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : `to go · ${T.ring.pct === null ? '—' : T.ring.pct + '%'} charged`, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
+  if (!T.cons.none) side.appendChild(energy({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
     value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, dn: T.cons.ok === false, tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
-  else side.appendChild(chip({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
+  else side.appendChild(energy({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
     value: T.days.n === null ? '—' : `${T.days.n} day${T.days.n === 1 ? '' : 's'}`, sub: T.days.n === null ? '' : T.days.need && !T.days.ok ? `of ${T.days.need} needed` : 'min days met',
     tone: T.days.ok ? 'up' : 'warn' }));
   main.append(hr, side);
@@ -566,6 +607,7 @@ function vault(T, onOpen, demo, nowS) {
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
   if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
   if (ft.childNodes.length) inner.appendChild(ft);
+  const cn = coins(T); if (cn) inner.appendChild(cn);
   const pe = pathEl(T); if (pe) inner.appendChild(pe);
   const open = () => onOpen(T);
   art.addEventListener('click', open);

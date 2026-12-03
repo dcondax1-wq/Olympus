@@ -129,3 +129,43 @@
   .xacc *, .xa-sheet * { animation: none !important; transition: none !important; }
   .xacc .x-tilt { transform: none !important; }
 }
+
+/* ================================================================ v7 "OLYMPUS 3000": holo vault, energy bars, payout coins, shield chip */
+.xa-holo { position: relative; overflow: hidden; isolation: isolate; }
+.xa-hud { position: absolute; width: 14px; height: 14px; border: 1.5px solid var(--x-violet); opacity: .85; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 4px rgba(var(--x-violet-rgb), .9)); }
+.xa-hud-tl { top: 7px; left: 7px; border-right: 0; border-bottom: 0; border-top-left-radius: 4px; } .xa-hud-tr { top: 7px; right: 7px; border-left: 0; border-bottom: 0; border-top-right-radius: 4px; }
+.xa-hud-bl { bottom: 7px; left: 7px; border-right: 0; border-top: 0; border-bottom-left-radius: 4px; } .xa-hud-br { bottom: 7px; right: 7px; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
+.xa-st-funded .xa-hud { border-color: var(--x-gold); filter: drop-shadow(0 0 4px rgba(var(--x-gold-rgb), .8)); }
+.xa-sweep { position: absolute; inset: -40%; z-index: 0; pointer-events: none; opacity: .5;
+  background: conic-gradient(from 0deg, transparent 0 78%, rgba(var(--x-violet-rgb), .55) 88%, rgba(var(--x-gold-rgb), .5) 92%, transparent 96%);
+  -webkit-mask: radial-gradient(closest-side, transparent 92%, black 93%); mask: radial-gradient(closest-side, transparent 92%, black 93%); animation: xa-sweep 9s linear infinite; }
+.xa-scan { position: absolute; left: 0; right: 0; top: 0; height: 40%; z-index: 1; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(var(--x-violet-rgb), .16), transparent); animation: xa-scan 1.1s var(--x-ease) .2s 1 both; }
+.xa-holo > .x-card__head, .xa-holo > .x-card__body { position: relative; z-index: 1; }
+.xa-shield { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 6px; border-radius: var(--x-r-pill); border: 1px solid currentColor;
+  font: 700 var(--x-t-caption)/1 var(--x-mono, var(--x-display)); letter-spacing: .08em; background: var(--x-glass); }
+.xa-shield .x-ico, .xa-shield .xa-ic { width: 14px; height: 14px; }
+.xa-shield.xa-a-go { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .5); animation: xa-shield 2.6s var(--x-ease) infinite; }
+.xa-energy { min-width: 0; }
+.xa-etop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--x-2); }
+.xa-etop .xa-cv { font: 700 var(--x-t-title)/1.1 var(--x-mono, var(--x-display)); letter-spacing: -.02em; }
+.xa-cells { position: relative; display: grid; grid-template-columns: repeat(18, 1fr); gap: 2px; height: 10px; margin-top: 5px; }
+.xa-cells i { border-radius: 2px; background: var(--x-line-soft); }
+.xa-cells i.on { background: var(--x-up); box-shadow: 0 0 6px rgba(var(--x-up-rgb), .7); animation: xa-charge var(--x-med) var(--x-ease) both; animation-delay: var(--d); }
+.xa-t-gold .xa-cells i.on, .xa-t-warn .xa-cells i.on { background: var(--x-gold); box-shadow: 0 0 6px rgba(var(--x-gold-rgb), .7); }
+.xa-t-dn .xa-cells i.on { background: var(--x-dn-line); box-shadow: 0 0 6px rgba(var(--x-dn-rgb), .7); }
+.xa-etick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--x-gold); box-shadow: 0 0 6px rgba(var(--x-gold-rgb), .9); border-radius: 1px; }
+.xa-esub { display: block; margin-top: 3px; font-size: var(--x-t-caption); color: var(--x-muted); }
+.xa-coins { display: flex; align-items: center; gap: var(--x-3); margin-top: var(--x-3); }
+.xa-crow { display: inline-flex; gap: 6px; perspective: 300px; }
+.xa-coin { width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--x-line-2); }
+.xa-coin.on { border: 0; background: radial-gradient(circle at 35% 30%, var(--x-text), var(--x-gold) 38%, rgba(var(--x-gold-rgb), .55) 75%);
+  box-shadow: 0 0 10px rgba(var(--x-gold-rgb), .7), inset 0 0 0 2px rgba(var(--x-gold-rgb), .6); animation: xa-coin 1.2s var(--x-ease) both; }
+.xa-ctxt { display: flex; align-items: baseline; gap: 6px; } .xa-ctxt b { font: 700 var(--x-t-body)/1 var(--x-mono, var(--x-display)); color: var(--x-gold); }
+.xa-ctxt small { font-size: var(--x-t-caption); color: var(--x-muted); }
+@keyframes xa-sweep { to { transform: rotate(360deg); } }
+@keyframes xa-scan { 0% { opacity: 0; transform: translateY(-100%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%); } }
+@keyframes xa-charge { from { opacity: .15; transform: scaleY(.4); } to { opacity: 1; transform: none; } }
+@keyframes xa-coin { from { transform: rotateY(180deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes xa-shield { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .45); } 50% { box-shadow: 0 0 0 5px rgba(var(--x-up-rgb), 0); } }
+@media (prefers-reduced-motion: reduce) { .xa-sweep, .xa-scan { display: none; } }

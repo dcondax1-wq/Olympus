@@ -111,7 +111,7 @@ def part_b(br, origin):
           a["bal"].startswith("+$890") and a["rGoal"]["v"] == "$460" and a["rGoal"]["lab"] == "1st payout" and a["rCons"]["v"] == "58%" and a["rCons"]["dn"], a)
     check("b. ATLAS payout path: today +$890 -> $250 at $1,350 -> $1,000 at $2,100; no ETA without the PC's payout card",
           len(a["path"]) == 3 and "+$890" in a["path"][0] and "$250" in a["path"][1] and "$1,350" in a["path"][1] and "$1,000" in a["path"][2] and "$2,100" in a["path"][2] and not a["eta"], a["path"])
-    check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"] == "ON", r)
+    check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"].startswith("ON"), r)
     check("b. phone: no sideways scroll, the lane's own text >= the 11 px caption role (the kit's labels are design's), taps >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0, (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
     p.mouse.move(120, 520)
     tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card') && v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
@@ -121,7 +121,7 @@ def part_b(br, origin):
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
           g["st"] is not None and all(m in ("3d", "blit", "direct", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
-    AK.shot(p, "v6-accounts-390")
+    AK.shot(p, "v7-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)
     s = p.evaluate("""() => { const b = document.querySelector('.x-sheet.xa-sheet'); if (!b) return null;
@@ -131,7 +131,7 @@ def part_b(br, origin):
           s and s["open"] and s["role"] == "dialog" and s["title"] == "ATLAS 25K" and {"Max loss", "Best day", "Min days"} <= set(s["dts"]) and s["k7"] == 7 and "First request" in s["text"], s and {k: v for k, v in s.items() if k != "text"})
     check("b. last trades: the 3 real ATLAS fills newest first (+$165, +$325, -$113), the paper one left out",
           s and len(s["trades"]) == 3 and "+$165" in s["trades"][0] and "+$325" in s["trades"][1] and "-$113" in s["trades"][2] and "999" not in "".join(s["trades"]), s and s["trades"])
-    AK.shot(p, "v6-accounts-sheet-390")
+    AK.shot(p, "v7-accounts-sheet-390")
     check("b. the sheet's close is a 44 px tap", p.evaluate(TAPS) == 0)
     p.keyboard.press("Escape")
     p.wait_for_timeout(450)
@@ -162,7 +162,7 @@ def part_c(br, origin):
     check("c. ATLAS +$401 the MFFU way, 1st payout $949, best day 128% from the tracker", a and a["bal"].startswith("+$401") and a["rGoal"]["v"] == "$949" and a["rCons"]["v"] == "128%", a)
     check("c. spent from the served roi_ledger.json (e6-walk's $489.40-$509.40), never hard-coded", "$489-$509" in txt, txt[:200])
     p.wait_for_timeout(1200)
-    AK.shot(p, "v6-accounts-real-390")
+    AK.shot(p, "v7-accounts-real-390")
     check("c. no console error", not errs, errs[:3])
     ctx.close()
 
@@ -175,7 +175,7 @@ def part_d(br, origin):
       return { n: a.n, k: a.tiles.length, names: a.tiles.map((x) => x.name), same: JSON.stringify(a.tiles) === JSON.stringify(b.tiles), load: typeof NQX.accounts.load }; }""")
     check("d. frame's helper: NQX.accounts.summary(base) = the wall's own build (lane names, the count), load exported and shared (20 s cache)",
           sm["load"] == "function" and sm["n"] == sm["k"] and sm["same"] and set(sm["names"]) <= {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, sm)
-    AK.shot(p, "v6-accounts-1440")
+    AK.shot(p, "v7-accounts-1440")
     ctx.close()
 
 
@@ -233,8 +233,20 @@ def part_i(br, origin):
     d["mf"]["a"] = [r for r in d["mf"]["a"] if r.get("id") != "rapid"]
     ctx, p, errs, off = lab(br, origin)
     o0 = p.evaluate("""() => [...document.querySelectorAll('.xa-vault')].map((v) => ({ hero: v.querySelectorAll('.xa-ring--hero').length, big: v.querySelector('.xa-ring--hero svg') ? v.querySelector('.xa-ring--hero svg').getBoundingClientRect().width : 0,
-      chips: v.querySelectorAll('.xa-chip').length, chipW: [...v.querySelectorAll('.xa-chip svg')].map((s) => Math.round(s.getBoundingClientRect().width)) }))""")
-    check("i. every vault: ONE hero ring (Room, 124 px) + 2 chips with 46 px rings", all(x["hero"] == 1 and round(x["big"]) == 124 and x["chips"] == 2 and x["chipW"] == [46, 46] for x in o0), o0)
+      bars: v.querySelectorAll('.xa-energy').length, cells: [...v.querySelectorAll('.xa-energy .xa-cells')].map((c) => c.querySelectorAll('i:not(.xa-etick)').length),
+      holo: v.querySelectorAll('.xa-hud').length, sweep: !!v.querySelector('.xa-sweep') }))""")
+    check("i. v7: every vault = a holo card (4 HUD brackets + the edge sweep), ONE hero ring (Room, 124 px) + 2 energy bars of 18 cells",
+          all(x["hero"] == 1 and round(x["big"]) == 124 and x["bars"] == 2 and x["cells"] == [18, 18] and x["holo"] == 4 and x["sweep"] for x in o0), o0)
+    ev = p.evaluate("""() => { const a = document.querySelector('.xa-vault[data-key="atlas"]'), z = document.querySelector('.xa-vault[data-key="zlarior"]');
+      const lit = (v, k) => v.querySelectorAll('[data-k="' + k + '"] .xa-cells i.on').length;
+      return { aGoal: lit(a, 'ring-goal'), aCons: lit(a, 'ring-cons'), consDn: a.querySelector('[data-k="ring-cons"]').classList.contains('xa-t-dn'),
+        tick: !!a.querySelector('[data-k="ring-cons"] .xa-etick'), zGoal: lit(z, 'ring-goal'), coins: a.querySelectorAll('.xa-coin').length, gold: a.querySelectorAll('.xa-coin.on').length,
+        coinTxt: (a.querySelector('[data-k="coins"] b') || {}).textContent, zCoins: !!z.querySelector('[data-k="coins"]'),
+        shield: (a.querySelector('.xa-shield') || {}).textContent, shIco: !!a.querySelector('.xa-shield svg') }; }""")
+    check("i. energy bars charge to the real %: ATLAS 1st payout 66% = 12/18 cells, best day 58% = 10/18 in red with the 50% rule tick; Builder 50K pass 41% = 7/18",
+          ev["aGoal"] == 12 and ev["aCons"] == 10 and ev["consDn"] and ev["tick"] and ev["zGoal"] == 7, ev)
+    check("i. payouts = gold coins: ATLAS 0 of 5 (5 empty slots, none gold, '0/5'); no coins on an eval; armed = a shield chip with its icon",
+          ev["coins"] == 5 and ev["gold"] == 0 and ev["coinTxt"] == "0/5" and not ev["zCoins"] and ev["shield"] == "ARMED" and ev["shIco"], ev)
     mount_with(p, json.dumps(d), AK.read(BIZ))
     o = p.evaluate("""() => { const v = document.querySelector('.xa-vault[data-key="rapid1"]'); return v ? { mini: v.classList.contains('xa-mini'), h: Math.round(v.getBoundingClientRect().height),
       rings: v.querySelectorAll('.xa-ring').length, txt: v.textContent, marks: v.querySelectorAll('.x-age, .xa-arm').length } : null; }""")
