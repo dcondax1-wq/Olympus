@@ -533,3 +533,7 @@ html.nqf-warp body::after { content: ""; position: fixed; inset: -20%; z-index: 
   html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(2) { animation-delay: 50ms; } html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(3) { animation-delay: 100ms; }
 }
 @keyframes nqf-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+/* lead (live v7, no WebGL): without the 3D core the account chips sat inside the HUD's own box (top ~110 px) and the day $ drew over them.
+   Poster / pre-3D state: the chip grid sits in the card's lower band, well below the number (the HUD is the containing block: card top + 16 px). */
+.xc-reactor:not(.xc-3d) .xc-rx-labels { inset: auto 0 auto 0; top: 286px; padding: 0 16px; transform: none; }
+@media (min-width: 1100px) { .xc-reactor:not(.xc-3d) .xc-rx-labels { top: 346px; } }
