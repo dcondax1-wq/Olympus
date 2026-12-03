@@ -299,3 +299,15 @@ html[data-nqf-tab="command"] .nqf-panel::before { display: none; }
   .nqf-panel > .nqf-cmd { grid-column: 1 / -1; }
   .xc-grid { align-content: stretch; }
 }
+.nqf-retired { display: none !important; }
+/* the top bar, critic round 0: even slots, all 44 px: logo | Ask | the day $ + the verdict (fills) | the PC's age */
+html[data-nqf] #app > header.nqf-top > .tags { flex: 1 1 auto; justify-content: flex-start !important; gap: 8px; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { margin-left: auto; min-width: 0; }
+html[data-nqf] #app > header.nqf-top > .tags > * { min-height: 44px; }
+.nqf-day { display: inline-flex; align-items: baseline; gap: 5px; min-height: 44px; padding: 0 11px; border-radius: 12px; box-sizing: border-box; align-items: center;
+  border: 1px solid rgba(157, 89, 238, .38); background: rgba(22, 19, 30, .8); color: #fff; text-decoration: none; font: 800 15px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nqf-day.ok b { color: #77db89; } .nqf-day.bad b { color: #ff6b81; } .nqf-day.none b { color: #6f6485; }
+.nqf-day small { font: 600 11px/1 system-ui, sans-serif; color: #a99cc0; }
+html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }   /* those sections show the day $ themselves: one place per screen */
+.nqf-pcslot .nqn-pill { min-height: 44px !important; }
+@media (max-width: 430px) { .nqf-day small { display: none; } html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict small { display: none; } .nqf-pcslot .nqn-pill { padding: 0 10px 0 9px; } }

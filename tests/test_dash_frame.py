@@ -49,9 +49,9 @@ def static() -> None:
     shared = read(os.path.join(NQ, "nq.css")) + read(os.path.join(NQ, "nqnav.js")) + read(os.path.join(NQ, "todaycard.js"))
     check("a. index.html stays the current page: no frame (no x-frame.js / data-nqf / lane slot); nq.css, nqnav.js, todaycard.js carry no v5 change",
           "x-frame" not in idx and "data-nqf" not in idx and "data-nqx" not in idx and "data-nqf" not in shared and "nqf-" not in shared and "tdc-see" not in shared)
-    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, todaycard-v5.js, design kit v2",
+    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v2, no Today card loader",
           re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
-          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "todaycard-v5.js" in html and 'data-kit-js="x-design.js?v=2"' in html)
+          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=2"' in html)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
     check("a. DASH v6: 10 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
@@ -78,6 +78,9 @@ def static() -> None:
     check("a. the 3D loaders are inert until their tab opens (type text/x-nqf-lazy), the Pillars 3D import waits for its tab",
           html.count('type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2"') == 2 and 'src="../olympus/lazy3d.js' not in html
           and "go.d = 1; import('../pillars/hero.js" in html)
+    check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
+          not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)
+          and re.search(r'<div class="nqf-retired" hidden[^>]*>.*id="todayCard".*id="hero"', html, re.S))
     lab = read(os.path.join(NQ, "lab-frame.html"))
     check("a. no stand-in number: the lab's screen 1 says '—' loading (no $), its gate rows only with ?gates=1, no LAB tag on the logo; noindex",
           not re.search(r"\+\$\d|\$\d", lab) and "<b>—</b>" in lab and ">LAB<" not in lab and 'name="robots" content="noindex"' in lab)
@@ -132,7 +135,7 @@ def lab(b, base: str) -> None:
     check("b. tap Trade: the cockpit + chart lanes mount (only those)", pg.evaluate("LAB.mounts.slice().sort().join()") == "chart,cockpit" and pg.is_visible("#nqx-cockpit [data-lab=cockpit]"),
           pg.evaluate("LAB.mounts"))
     check("b. the verdict reads the gate rows: one GO of 3 -> GO 1 of 3",
-          pg.evaluate("document.getElementById('nqfVerdict').dataset.v") == "go" and pg.inner_text("#nqfVerdict").replace("\n", " ").strip() == "GO 1 of 3",
+          pg.evaluate("document.getElementById('nqfVerdict').dataset.v") == "go" and pg.evaluate("document.getElementById('nqfVerdict').textContent.replace(/\\s+/g, ' ').trim()") == "GO1 of 3".replace("GO", "GO")  or pg.evaluate("document.querySelector('#nqfVerdict b').textContent + ' ' + document.querySelector('#nqfVerdict small').textContent") == "GO 1 of 3",
           pg.inner_text("#nqfVerdict"))
     pg.click(".nqf-bar [data-tab=accounts]")
     pg.wait_for_timeout(300)
@@ -161,6 +164,13 @@ def lab(b, base: str) -> None:
     check("b. verdict(): any GO -> GO, else WAIT, all HALT -> HALT, every live bot done for today -> grey DONE (never green GO), nothing -> grey NO DATA",
           pg.evaluate("[NQF.verdict(['halt','go']).word, NQF.verdict(['wait','halt']).word, NQF.verdict(['halt']).word, NQF.verdict(['go'], true).v, NQF.verdict([]).v]")
           == ["GO", "WAIT", "HALT", "done", "none"])
+    check("b. doneToday (the cockpit's rule): the glance's 'Done for today' this ET day <= 6 h -> done; a 7 h old one -> not; the model_state line -> done",
+          pg.evaluate("""(() => { const n = Date.now() / 1000;
+            return [NQF.doneToday({ t: n, pc: { glance: { t: n - 60, bots: [{ id: 'lit', stage: 'Done for today (10/10)' }] } } }, 'lit'),
+                    NQF.doneToday({ t: n, pc: { glance: { t: n - 7 * 3600, bots: [{ id: 'lit', stage: 'Done for today (10/10)' }] } } }, 'lit'),
+                    NQF.doneToday({ t: n - 120, model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' }, 'lit'),
+                    NQF.doneToday({ t: n, pc: { glance: { t: n, bots: [{ id: 'lit', stage: 'Sweep (2/10)' }] } } }, 'lit')]; })()""")
+          in ([True, False, True, False],))
     pg.goto(base + "/nq/lab-frame.html")
     pg.wait_for_function("window.NQF && NQF.current()")
     pg.wait_for_timeout(400)

@@ -36,6 +36,7 @@
       if (!A || typeof A.build !== 'function') { S.W = false; draw(); return null; }
       var t = Date.now() / 1000, ctx = N.ctx;
       if (ctx.demo && A.demoFeed) { S.W = A.build(A.demoFeed(t), t); S.at = t; draw(); return null; }
+      if (typeof A.summary === 'function') return A.summary(ctx.base).then(function (m) { S.W = fromSummary(m); S.at = Date.now() / 1000; draw(); }, function () { S.W = false; draw(); });
       return (typeof A.load === 'function' ? A.load(ctx.base) : loadSrc(ctx)).then(function (src) {
         try { S.W = A.build(src, Date.now() / 1000); } catch (e) { S.W = false; }
         S.at = Date.now() / 1000; draw();
@@ -43,6 +44,13 @@
     }).then(function () { S.busy = false; }, function () { S.busy = false; S.W = false; draw(); });
   }
 
+  /** NQX.accounts.summary() (accounts a69846f4: the wall's own build()) -> the shape draw() reads */
+  function fromSummary(m) {
+    if (!m || typeof m !== 'object') return false;
+    return { fleet: { today: m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT },
+      tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
+        return { name: t.name, has: p != null, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
+  }
   // ---------- drawing ----------
   function chip(ageS, demo) {
     var c = el('span', 'xc-age ' + (demo ? 'demo' : ageLvl(ageS)));
@@ -79,7 +87,7 @@
     hero.appendChild(big);
     // the verdict
     var vd = el('a', 'xc-verdict ' + (V ? V.v : 'none')); vd.href = '#gateCard';
-    vd.appendChild(el('i')); vd.appendChild(el('b', null, V ? V.word : '…')); if (V && V.sub) vd.appendChild(el('small', null, V.sub));
+    vd.appendChild(el('i')); vd.appendChild(el('b', null, V ? V.word : '…')); if (V && V.sub && V.v !== 'none') vd.appendChild(el('small', null, V.sub));   // 'no PC report' is said once: the red card above
     vd.setAttribute('aria-label', 'Verdict: ' + (V ? V.word + (V.sub ? ', ' + V.sub : '') : 'loading') + '. Opens the gates');
     hero.appendChild(vd);
     root.appendChild(hero);
@@ -109,6 +117,9 @@
     root.appendChild(grid);
     brainMini(bx);
     root.setAttribute('data-state', W ? 'live' : W === false ? 'none' : 'wait');
+    var day = d.getElementById('nqfDay');   // the top bar's day chip (the other sections): the same number, never on Command twice
+    if (day) { day.hidden = false; day.className = 'nqf-day ' + (has ? (F.todayLvl || 'none') : 'none'); day.querySelector('b').textContent = has ? F.todayText : '—';
+      day.querySelector('small').textContent = has ? (demo ? 'DEMO' : ago(age)) : ''; day.setAttribute('aria-label', has ? 'Today: ' + F.todayText + (demo ? ' (example)' : ', ' + ago(age)) : 'Today: no numbers yet. Opens Command'); }
   }
   function brainMini(box) {   // the brain lane's own mini view, kept across redraws
     if (S.brain && S.brain.el) { box.appendChild(S.brain.el); return; }

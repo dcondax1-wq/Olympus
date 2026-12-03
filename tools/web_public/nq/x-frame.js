@@ -334,17 +334,25 @@
     if (wait) return { v: 'wait', word: 'WAIT', sub: halt ? halt + ' halted' : 'all ' + n };
     return { v: 'halt', word: 'HALT', sub: 'all ' + n };
   }
-  /** botsDone(post): every LIT / ATLAS bot the PC runs today says it is done for the day (its glance: LIT stage "Done for today", ATLAS lobes all done) */
-  function botsDone(lite) {
-    var g = lite && lite.pc && lite.pc.glance, bots = g && g.bots, live = [];
-    if (!bots || !bots.length) return false;
-    for (var i = 0; i < bots.length; i++) { var b = bots[i]; if (b && (b.id === 'lit' || b.id === 'atlas') && b.on !== false) live.push(b); }
-    if (!live.length) return false;
-    return live.every(function (b) {
-      if (/done/i.test(String(b.stage || ''))) return true;
-      var lo = b.lobes || []; return lo.length > 0 && lo.every(function (x) { return x && x.st === 'done'; });
-    });
+  /** doneToday(post, bot): the cockpit's rule (x-cockpit doneToday): the bot's glance stage / wait says "done for today", else the post's model_state
+   * line "LIT: done for today (...)"; only when it is the same ET day as now and at most 6 h old */
+  var etFmt = null;
+  function etDay(t) { try { etFmt = etFmt || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }); return etFmt.format(new Date(t * 1000)); } catch (e) { return null; } }
+  function doneToday(lite, bot) {
+    var now = Date.now() / 1000, same = function (t) { return t != null && isFinite(t) && now - t <= 6 * 3600 && etDay(t) !== null && etDay(t) === etDay(now); };
+    var g = lite && lite.pc && lite.pc.glance, gt = g ? +g.t : null, bots = (g && g.bots) || [];
+    for (var i = 0; i < bots.length; i++) {
+      var b = bots[i]; if (!b || String(b.id || '').toLowerCase() !== bot) continue;
+      if (same(gt) && (/done for today/i.test(String(b.stage || '')) || /done for today/i.test(String(b.wait || '')))) return true;
+    }
+    var pt = lite ? +lite.t : null, ms = [lite && lite.model_state, lite && lite.pc && lite.pc.model_state], want = new RegExp('^\\s*' + bot + '\\s*:', 'i');
+    for (var k = 0; k < ms.length; k++) {
+      var lines = [].concat(ms[k] == null ? [] : ms[k]).map(function (x) { return String(x == null ? '' : x); }).join('\n').split('\n');
+      for (var m = 0; m < lines.length; m++) if (want.test(lines[m]) && /done for today/i.test(lines[m]) && same(pt)) return true;
+    }
+    return false;
   }
+  function botOn(lite, bot) { var g = lite && lite.pc && lite.pc.glance, bots = (g && g.bots) || []; for (var i = 0; i < bots.length; i++) if (bots[i] && bots[i].id === bot) return bots[i].on !== false && !!bots[i].armed; return false; }
   function readGates() {
     var box = d.getElementById('gates'), b = d.getElementById('nqfVerdict'); if (!box || !b) return;
     var rows = box.querySelectorAll('.dk-gate');
@@ -353,7 +361,11 @@
     var age = lite && isFinite(+lite.t) ? Date.now() / 1000 - (+lite.t) : null, V;
     if (!demo && age === null) V = { v: 'none', word: 'NO DATA', sub: 'no PC report' };   // gate rows without a PC post are not a verdict
     else if (!demo && age > 20 * 60) V = { v: 'none', word: 'STALE', sub: 'PC ' + (age < 3600 ? Math.round(age / 60) + 'm' : age < 172800 ? Math.round(age / 3600) + 'h' : Math.round(age / 86400) + 'd') };
-    else V = verdict(lv, botsDone(lite));
+    else {
+      var litDone = doneToday(lite, 'lit'), atlasOn = botOn(lite, 'atlas') && !doneToday(lite, 'atlas');
+      V = verdict(lv, litDone);   // LIT done for today = grey DONE (QA 12-03: never a green GO after the day's trade)
+      if (litDone && atlasOn) V.sub = 'LIT · ATLAS on';
+    }
     S.verdict = V;
     b.setAttribute('data-v', V.v); b.querySelector('b').textContent = V.word; b.querySelector('small').textContent = V.sub;
     b.setAttribute('aria-label', 'Bots verdict: ' + V.word + (V.sub ? ', ' + V.sub : '') + (demo ? ' (example numbers)' : '') + '. Tap for each account');
@@ -410,6 +422,6 @@
     ambient();
     html.classList.add('nqf-ready');
   }
-  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; } };
+  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
