@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <!-- DASH v6 lab (dash-ports 2026-12-03): the Data Ports section alone, on the site's REAL files (brief.json, ports.json, trades.json ...)
-     and the PC's real ntfy posts. ?now=<epoch ms> pins the clock (tests). ?nopc=1 skips the PC post (no network). ?nokit=1 = without x-design v6 (the lane's own fallback look). Not linked from anywhere. -->
+     and the PC's real ntfy posts. ?now=<epoch ms> pins the clock (tests). ?nopc=1 skips the PC post (no network). ?nogl=1 = no 3D engine (the SVG poster). ?nokit=1 = without x-design v6 (the lane's own fallback look). Not linked from anywhere. -->
 <link rel="stylesheet" href="x-design.css?v=6">
-<link rel="stylesheet" href="x-ports.css?v=1">
+<link rel="stylesheet" href="x-gl.css?v=2">
+<link rel="stylesheet" href="x-ports.css?v=2">
 <style>
-  html, body { background: #000; color: #ebe9f1; }
+  html { background: #000; } body { color: #ebe9f1; }
   body { margin: 0; font: 500 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
   h1 { margin: 4px 4px 12px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #f1c14b; }
@@ -23,12 +24,13 @@
   <section id="ports" aria-label="Data ports"></section>
 </main>
 <script src="../pc_feed.js"></script>
-<script>if (!/[?&]nokit=1/.test(location.search)) document.write('<script src="x-icons.js?v=1"><\/script><script src="x-design.js?v=6"><\/script>');</script>
-<script src="x-ports.js?v=1"></script>
+<script>if (!/[?&]nokit=1/.test(location.search)) document.write('<script src="x-icons.js?v=1"><\/script><script src="x-design.js?v=6"><\/script>');
+if (!/[?&]nogl=1/.test(location.search)) document.write('<script src="x-gl.js?v=2"><\/script>');</script>
+<script src="x-ports.js?v=2"></script>
 <script>
   (function () {
     var q = new URLSearchParams(location.search), now = +q.get('now') || null;
-    var ctx = { base: location.href, demo: false, now: now, noStreams: !!q.get('nopc'), feed: { json: function (u) {
+    var ctx = { base: location.href, demo: false, now: now, sechead: true, noStreams: !!q.get('nopc'), feed: { json: function (u) {
       return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     }, pc: q.get('nopc') ? { cached: function () { return null; }, latest: function () { return Promise.resolve(null); } } : null } };
     window.__ports = window.NQX.ports.mount(document.getElementById('ports'), ctx);

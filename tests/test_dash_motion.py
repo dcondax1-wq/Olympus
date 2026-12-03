@@ -28,7 +28,7 @@ def static() -> None:
     check("a. one API: tick, tilt, press, spring, section, toggle, gyro, mode/set/low",
           all(f"{k}: {k}" in js for k in ("tick", "tilt", "press", "spring", "section", "toggle", "gyro")) and "set: set" in js and "low: low" in js)
     check("a. OLYMPUS NIGHT colours only (no cyan/brown/olive); low mode kills animation, transition, blur and tilt; switch taps 44 px",
-          not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css + lab, re.I) and "html[data-motion=low] { --nqx-blur: 0px; --x-blur: 0px; }" in css
+          not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css + lab, re.I) and "html[data-motion=low] { --nqx-blur: 0px; }" in css and "var(--x-" not in css
           and "animation-duration: .001ms" in css and "html[data-motion=low] .nqm-tilt" in css and "min-height: 44px" in css)
     check("a. lab says DEMO and is noindex", ">DEMO<" in lab and 'name="robots" content="noindex"' in lab)
 

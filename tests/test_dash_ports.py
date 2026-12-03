@@ -1,4 +1,4 @@
-"""DASH v6 lane "ports": the DATA PORTS section (nq/x-ports.js + .css, lab nq/lab-ports.html). No network: the PC post is handed in.
+"""DASH v6 lane "ports": the DATA PORTS section (nq/x-ports.js core + x-ports-view.js + .css, lab nq/lab-ports.html). No network: the PC post is handed in.
 
     python -X utf8 -m tests.test_dash_ports [--shots]
 
@@ -80,6 +80,9 @@ const out = {};
     out.a_more = await p.textContent('.xp-port[data-port="trades"] .xp-more');
     out.a_more_hidden = await p.evaluate(() => document.querySelector('.xp-port[data-port="trades"] .xp-more').hidden);
     out.a_pulses = await p.evaluate(() => document.querySelectorAll('animateMotion').length);
+    out.a_gl = await p.evaluate(() => ({ gl: !!(window.NQX.gl && window.NQX.gl.view), views: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().views : null,
+      box: document.querySelectorAll('.xp-gl').length, q: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().quality : null,
+      svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
     if (shots) { await p.click('.xp-port[data-port="trades"] .xp-port-btn'); await p.screenshot({ path: shots + '/01-ports-390-nopc.png', fullPage: true }); }
   }
   // b: the stream ports + privacy, through the core and a mounted raw set
@@ -129,7 +132,7 @@ const out = {};
     await k.p.waitForSelector('.xp-port');
     out.c_nokit = await k.p.evaluate(() => [document.querySelectorAll('.xp-port').length, document.documentElement.scrollWidth - innerWidth, !!document.querySelector('.xp-nokit')]);
     out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForSelector('.xp-port');
-      return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, ages: document.querySelectorAll('.xp-port .x-age').length,
+      return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, notLiveStale: document.querySelectorAll('.xp-port:not(.is-live):not(.is-stale)').length, ages: document.querySelectorAll('.xp-port .x-age').length,
         staleChip: [...document.querySelectorAll('.xp-port[data-port="trades"] .x-age')].map((x) => x.textContent)[0] || null })); });
     if (shots) await d.p.screenshot({ path: shots + '/03-ports-1440.png', fullPage: true });
   }
@@ -188,6 +191,12 @@ def main():
     check("a no console error", not o["a_errs"], o["a_errs"])
     check("a no sideways scroll at 390", o["a_scroll"] <= 0, o["a_scroll"])
     check("a live pulses only on live/late cables", o["a_pulses"] == sum(1 for x in a.values() if x["state"] in ("live", "late", "warn")), o["a_pulses"])
+    g = o["a_gl"]
+    if g["gl"]:
+        check("a 3D through NQX.gl.view only: one view, one box", g["views"] == 1 and g["box"] == 1, g)
+        check("a 3D off (headless = software GL) -> the SVG poster shows", g["q"] != "off" or g["svgShown"], g)
+    else:
+        print("SKIP a x-gl checks (x-gl not on this checkout)")
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
@@ -208,17 +217,19 @@ def main():
     check("c fallback look (no x-design): 15 ports, no sideways scroll", o["c_nokit"][0] == 15 and o["c_nokit"][1] <= 0 and o["c_nokit"][2], o["c_nokit"])
     kit = o["c_kit"]
     if kit["kit"]:
-        check("c v6 kit: one pill + one design age chip per port", kit["pills"] == 15 and kit["ages"] == 15, kit)
+        check("c v6 kit: one design age chip per port, a pill only on LATE/CHECK/DOWN/NO DATE", kit["ages"] == 15 and kit["pills"] == kit["notLiveStale"], kit)
         check("c v6 kit: stale chip carries the date", kit["staleChip"] == "STALE Nov 18", kit)
     else:
         print("SKIP c v6 kit checks (x-design v6 not on this checkout)")
     check("c no sideways scroll at 1440", o["c_scroll"] <= 0, o["c_scroll"])
-    js = open(os.path.join(NQ, "x-ports.js"), encoding="utf-8").read()
+    core = open(os.path.join(NQ, "x-ports.js"), encoding="utf-8").read()
+    js = core + open(os.path.join(NQ, "x-ports-view.js"), encoding="utf-8").read()
+    check("d core (first screen, health) has no DOM view code", "function render(" not in core and "function bay(" not in core)
     css = open(os.path.join(NQ, "x-ports.css"), encoding="utf-8").read()
     check("d no innerHTML / outerHTML / insertAdjacentHTML", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML", js))
     check("d no cyan / brown / olive", not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee|#06b6d4|brown|olive|#8b4513|#808000", css + js, re.I))
     check("d no own WebGL context", "getContext(" not in js)
-    check("d lane js <= 80 KB", len(js.encode()) <= 80 * 1024, len(js.encode()))
+    check("d lane js <= 80 KB (core + view)", len(js.encode()) <= 80 * 1024, len(js.encode()))
     return finish()
 
 

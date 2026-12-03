@@ -261,3 +261,26 @@
 .xm-dv{font-size:var(--x-t-body,14px)}
 .xm-root .x-sechead{margin:0 0 12px}
 .xm-ev .x-ico{flex:none;color:var(--x-gold,#f1c14b)}
+
+/* motion r1: fewer, cheaper shadows on scrolling cards; no animated box-shadow; nothing heavy in low mode */
+.xm-card{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(157,89,238,.18) inset;will-change:auto}
+.xm-card:hover{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(157,89,238,.3) inset}
+.xm-ring{filter:drop-shadow(0 0 10px rgba(157,89,238,.45))}
+.xm-dsvg{filter:none}
+.xm-band.in,.xm-band.xm-ev.in{animation:none;box-shadow:0 0 16px rgba(255,107,129,.4)}
+.xm-lv.now{box-shadow:0 0 0 1px rgba(241,193,75,.7) inset}
+.xm-low .xm-ring,.xm-low .xm-now{filter:none;text-shadow:none}
+.xm-low .xm-card,.xm-low .xm-lv{transform:none!important;transition:none}
+
+/* critic r1: per-bot rows (white tabular values, a state dot), legend as a 2x3 grid, the ring tilted over a soft floor */
+.xm-row .v{color:var(--x-text,#f2eefb);font-variant-numeric:tabular-nums}
+.xm-bot .k{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1px}
+.xm-dot{width:8px;height:8px;border-radius:50%;background:var(--x-muted,#6f6884)}
+.xm-bot[data-state=open] .xm-dot{background:var(--x-up,#77db89);box-shadow:0 0 8px var(--x-up,#77db89)}
+.xm-bot[data-state=done] .xm-dot{background:var(--x-gold,#f1c14b)}
+.xm-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;justify-items:start;font-size:var(--x-t-caption,11px)}
+.xm-ring{transform:rotateX(10deg)}
+.xm-ringwrap::after{content:"";position:absolute;left:12%;right:12%;bottom:-4%;height:16%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(157,89,238,.35),rgba(157,89,238,.08) 60%,transparent);transform:scaleY(.6)}
+.xm-top{display:flex;justify-content:flex-end;margin:0 0 8px}
+.xm-root .xm-ev>summary{display:flex!important;width:100%;box-sizing:border-box}.xm-root .xm-ev .xm-evl{flex:1 1 auto}

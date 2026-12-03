@@ -35,7 +35,10 @@ def static():
     js = open(os.path.join(NQ, "x-market.js"), encoding="utf-8").read()
     css = open(os.path.join(NQ, "x-market.css"), encoding="utf-8").read()
     lab = open(os.path.join(NQ, "lab-market.html"), encoding="utf-8").read()
-    for f, src in (("x-market.js", js), ("x-market.css", css), ("lab-market.html", lab)):
+    demo = open(os.path.join(NQ, "x-market-demo.js"), encoding="utf-8").read()
+    check("a. x-market-demo.js: ES5, no BLITZ, only loaded lazily (x-market.js has no fixture inline)",
+          not re.search(r"=>|\blet\s|\bconst\s|`|blitz|acct", re.sub(r"//[^\n]*", "", demo), re.I) and "marketDemo" in demo and "Non-Farm" not in js)
+    for f, src in (("x-market.js", js), ("x-market-demo.js", demo), ("x-market.css", css), ("lab-market.html", lab)):
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown / olive", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
         check(f"a. {f}: futures only (no Yahoo / CFD)", not re.search(r"yahoo|\bcfd\b|\^NDX|\^GSPC", src, re.I))
@@ -47,7 +50,7 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=2", "x-market.css?v=2", "../pc_feed.js?v=n12", "x-gl.js?v=2", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=2"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -107,6 +110,7 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
     !!C.doneToday({ lite: { t: at - 300, model_state: 'ATLAS: done for today' } }, 'lit', at)];
   out.wt = C.windowText(at, wins, cal, fd('LIT: done for today', at - 600)).text;
   out.wt2 = C.windowText(at, wins, cal, {}).text;
+  out.rows = C.botRows(at, wins, cal, fd('LIT: done for today', at - 600)).map(r => r.bot + ':' + r.state + ':' + r.val);
   out.wtFri = C.windowText(C.etEpoch('2026-12-04', 780), wins, cal, fd('One trade taken today (the limit is one a day). Next chance Monday 02:00 ET.', C.etEpoch('2026-12-04', 770))).text;
   out.hol = C.holidays(cal, now).map(h => h.text);
   out.week = C.week(null, null, cal, C.etEpoch('2026-12-23', 600), []).map(d => d.ymd + ':' + d.market);
@@ -150,6 +154,8 @@ def core(page):
     check("b. done for today: glance stage/wait, model_state 'LIT:' line, same day <= 6 h only, other bot's line ignored", o["done"] == [True, False, False, True, False], o["done"])
     check("b. window line: 'LIT done for today; next 02:00 ET' (Fri -> Mon), ATLAS still shown when open",
           o["wt"].startswith("LIT done for today; next 02:00 ET (in 2d") and "ATLAS open" in o["wt"] and o["wt2"].startswith("LIT open"), (o["wt"], o["wt2"]))
+    check("b. bot rows: LIT done -> 'done · 02:00 · 2d ..', ATLAS open -> 'open · 2h 00m'",
+          o["rows"][0].startswith("LIT:done:done · 02:00 · 2d") and o["rows"][1] == "ATLAS:open:open · 2h 00m", o["rows"])
     check("b. window line after ATLAS closes: just 'LIT done for today; next 02:00 ET'", o["wtFri"].startswith("LIT done for today; next 02:00 ET") and "open" not in o["wtFri"], o["wtFri"])
     check("b. CME calendar: Dec 24 half day, Dec 25 closed", o["hol"] == ["Thu Dec 24: half day, halt 13:15 ET", "Fri Dec 25: CME closed, no session"], o["hol"])
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
@@ -230,9 +236,9 @@ def browser():
             import datetime as _dt, zoneinfo as _zi
             _h = _dt.datetime.now(_zi.ZoneInfo("America/New_York")).hour
             if 2 <= _h < 15 and _dt.datetime.now(_zi.ZoneInfo("America/New_York")).weekday() < 5:
-                check("c. feed {} + stubbed pc_feed: 'LIT done for today; next 02:00 ET'", "LIT done for today; next 02:00 ET" in win, win)
+                check("c. feed {} + stubbed pc_feed: LIT row 'done · 02:00 · ..'", "done · 02:00" in win, win)
             else:
-                check("c. feed {} + stubbed pc_feed: the window line never says 'LIT open' when done", "LIT open" not in win, win)
+                check("c. feed {} + stubbed pc_feed: the LIT row never says 'open' when done", not re.search(r"LIT\s*open", win), win)
             pg.close()
             # one file missing -> an honest line; everything missing -> the labelled demo
             pg = br.new_page(viewport={"width": 390, "height": 844})

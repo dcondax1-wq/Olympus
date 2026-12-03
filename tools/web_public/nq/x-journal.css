@@ -138,7 +138,12 @@
 .xj-stage { position: relative; margin: 6px 0 4px; perspective: 900px; perspective-origin: 50% 0%; }
 .xj-plane { border-radius: 18px; overflow: hidden; background: #04030a; transform: rotateX(9deg) translateZ(0); transform-origin: 50% 100%;
   box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .45), 0 30px 50px -20px rgba(157, 89, 238, .45), 0 2px 0 rgba(241, 193, 75, .25); }
+.xj-plane { position: relative; }
 .xj-plane canvas { display: block; width: 100%; height: 300px; }
+.xj-gl { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--x-med, 280ms) ease; }
+.xj-stage.is-3d .xj-plane { transform: none; background: radial-gradient(80% 70% at 50% 40%, rgba(157, 89, 238, .18), transparent 70%), #04030a; }
+.xj-stage.is-3d .xj-plane > canvas { visibility: hidden; }
+.xj-stage.is-3d .xj-gl { opacity: 1; }
 .xj-hud { position: absolute; top: 10px; left: 12px; display: flex; gap: 10px; align-items: baseline; pointer-events: none; text-shadow: 0 2px 12px #000; transform: translateZ(40px); }
 .xj-hud b { font: 800 16px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .xj-hud span { font: 850 18px system-ui, sans-serif; font-variant-numeric: tabular-nums; }

@@ -9,26 +9,30 @@
 <meta name="color-scheme" content="dark">
 <!-- DASH v6 brain lab (dash-brain 2026-12-03): the Brain lane alone (x-brain.js + x-brain.css), mounted the way the frame does
      (NQX.brain.mount(el, ctx)). Live: the PC post through pc_feed.js + nqfeed.js. ?demo=1: x-brain-demo.json (a real past post, labelled DEMO).
-     x-gl.js / x-gl.css (dash-gl) give the 3D; without them the SVG poster draws (never blank). Not linked from anywhere. -->
-<link rel="stylesheet" href="x-brain.css?v=1" data-nqx-css="brain">
+     x-gl.* (dash-gl) give the 3D and x-design v6 + x-icons (dash-design) the cards; without them the SVG poster and our own glass draw (never blank). The small box = x-brain-mini.js (Command's Brain pulse tile, NQX.brainMini.mini). Not linked from anywhere. -->
+<link rel="stylesheet" href="x-design.css?v=6">
+<link rel="stylesheet" href="x-brain.css?v=2" data-nqx-css="brain">
 <style>
   html, body { background: #000; color: #f2eefb; margin: 0; }
   body { font: 500 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; }
   main { max-width: 560px; margin: 0 auto; }
+  .lab-mini { display: block; width: 168px; margin: 0 0 14px; text-decoration: none; color: inherit; }
   h1 { font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #a99cc0; margin: 4px 0 12px; }
 </style>
-<link rel="stylesheet" href="x-gl.css?v=1">
-<script defer src="x-gl.js?v=1"></script>
-<script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script>
+<link rel="stylesheet" href="x-gl.css?v=2">
+<script defer src="x-gl.js?v=2"></script>
+<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=6"></script>
+<script defer src="../pc_feed.js?v=n12"></script><script defer src="x-brain-mini.js?v=1"></script><script defer src="nqfeed.js?v=2"></script>
 </head>
 <body>
 <main>
   <h1>Brain lab</h1>
+  <a href="#brain" id="miniBox" class="lab-mini" aria-label="Brain pulse (Command tile preview)"></a>
   <section id="nqx-brain" class="nqx-slot" aria-label="Brain: the bots' mind"></section>
 </main>
 <script type="module">
-  import { mount } from './x-brain.js?v=1';
-  const go = () => { const demo = /[?&]demo=1\b/.test(location.search); window.__xb = mount(document.getElementById('nqx-brain'), { base: new URL('./', location.href).href, demo }); };
+  import { mount } from './x-brain.js?v=2';
+  const go = () => { const demo = /[?&]demo=1\b/.test(location.search); const ctx = { base: new URL('./', location.href).href, demo }; window.__xb = mount(document.getElementById('nqx-brain'), ctx); window.__xm = window.NQX.brainMini.mini(document.getElementById('miniBox'), ctx); };
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
 </script>
 </body>

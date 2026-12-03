@@ -13,7 +13,7 @@
   function more() {
     if (D.querySelector('link[data-x-more], link[href*="x-design-more.css"]')) return;
     var l = D.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-x-more', '1');
-    l.href = ME ? ME.replace(/x-design\.js(\?.*)?$/, 'x-design-more.css?v=2') : 'x-design-more.css?v=2';
+    l.href = ME ? ME.replace(/x-design\.js(\?.*)?$/, 'x-design-more.css?v=3') : 'x-design-more.css?v=3';
     (D.head || D.documentElement).appendChild(l);
   }
 
@@ -73,8 +73,20 @@
     return Math.floor(sec / 86400) + 'd ago';
   }
 
+  // ---------------------------------------------------------------- trading days (New York calendar; weekends skipped, holidays not)
+  function etYmd(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } }
+  function etDate(ms, short) { var d = etYmd(ms).split('-'), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return M[+d[1] - 1] + ' ' + (+d[2]); }
+  /* weekdays after the data's New York date, up to and including today's: Friday's file on Monday = 1. holidays = ['2026-11-26', ...] (CME closed days) are skipped */
+  function tradingDaysBehind(ms, now, holidays) {
+    var a = etYmd(ms), b = etYmd(now), n = 0, d = new Date(a + 'T12:00:00Z'), end = new Date(b + 'T12:00:00Z'), off = holidays || [];
+    for (var i = 0; i < 400 && d < end; i++) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6 && off.indexOf(d.toISOString().slice(0, 10)) < 0) n++; }
+    return n;
+  }
+
   // ---------------------------------------------------------------- data-age chip (v6: live / min / STALE)
-  /* age(ts, {fresh: 120, stale: 900, now, demo}) -> {el, level, text, set(ts), update()}. ts = ISO / epoch s / epoch ms.
+  /* age(ts, {fresh: 120, stale: 900, now, demo, tradingDay, lag: 1, label}) -> {el, level, text, set(ts), update()}. ts = ISO / epoch s / epoch ms.
+     tradingDay: true = a DAILY file (holidays: ['YYYY-MM-DD'] CME closed days skipped): "today" / "Nov 28" while <= lag trading days behind (Friday's file on Monday is fine), else red "STALE Nov 18".
+     label: a fixed text or fn(level, ms, now) to word it yourself (the level and colour stay the helper's).
      level (data-age): live (<= fresh s: pulsing mint dot, "LIVE") | min ("3 min", "2 h 05") | stale (> stale s: red "STALE 14:02", older days "STALE 12-02")
      | none ("no data") | demo ("DEMO"). The v5 classes x-age--fresh / --stale / --old stay on it too. Ticks itself every 15 s while on the page. */
   function age(ts, o) {
@@ -84,6 +96,11 @@
       var ms = toMs(ts), now = o.now != null ? toMs(o.now) : Date.now(), lvl, txt;
       if (o.demo) { lvl = 'demo'; txt = 'DEMO'; }
       else if (ms == null) { lvl = 'none'; txt = 'no data'; }
+      else if (o.tradingDay) {
+        var lag = tradingDaysBehind(ms, now, o.holidays), ok = o.lag == null ? 1 : o.lag;
+        lvl = lag <= ok ? 'min' : 'stale';
+        txt = lvl === 'stale' ? 'STALE ' + etDate(ms, true) : lag === 0 ? 'today' : etDate(ms, true);
+      }
       else {
         var s = Math.max(0, (now - ms) / 1000);
         lvl = s <= (o.fresh || 120) ? 'live' : s <= (o.stale || 900) ? 'min' : 'stale';
@@ -91,6 +108,7 @@
         else if (lvl === 'min') txt = s < 3600 ? Math.max(1, Math.floor(s / 60)) + ' min' : Math.floor(s / 3600) + ' h ' + ('0' + Math.floor(s % 3600 / 60)).slice(-2);
         else txt = 'STALE ' + (s < 72000 ? fmtClock(ms) : new Date(ms).toISOString().slice(5, 10));
       }
+      if (o.label) txt = typeof o.label === 'function' ? o.label(lvl, ms, now) : o.label;
       chip.className = 'x-age x-age--' + V5[lvl]; chip.setAttribute('data-age', lvl); chip.textContent = txt;
       chip.setAttribute('title', ms == null ? 'No time stamp' : 'Data time ' + fmtClock(ms) + ' ET (' + fmtAgo((now - ms) / 1000) + ')');
       api.level = lvl; api.text = txt;
@@ -120,7 +138,15 @@
     }
     if (o.busy) setBusy(true);
     if (o.tilt) tilt(c);
+    offscreen(c);
     return { el: c, body: body, head: head, age: a, setBusy: setBusy };
+  }
+  /* offscreen(node) - one shared IntersectionObserver: .x-off while the card is out of view, so its loops (pulses, glow, sheen) pause */
+  var offIO = null;
+  function offscreen(node) {
+    if (!W.IntersectionObserver) return node;
+    if (!offIO) offIO = new W.IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('x-off', !e.isIntersecting); }); }, { rootMargin: '80px 0px' });
+    offIO.observe(node); return node;
   }
   /* skeleton(['big','line','line w60','box']) -> [nodes] */
   function skeleton(kinds) {
@@ -140,11 +166,12 @@
       var n = num(usd), t = tone(n);
       w.classList.remove('is-up', 'is-dn'); if (t !== 'flat') w.classList.add('is-' + t);
       u.classList.remove('is-up', 'is-dn'); if (o.live && t !== 'flat') u.classList.add('is-' + t);
-      r.textContent = rr == null ? '' : fmtR(rr);
-      if (n == null) { u.textContent = '—'; cur = null; return; }
+      r.textContent = rr == null ? '' : fmtR(rr); r.hidden = rr == null;
+      if (n == null) { u.textContent = '—'; u.classList.add('x-none'); cur = null; return; }
+      u.classList.remove('x-none');
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
       else if (cur == null) countUp(u, 0, n, fmt);
-      else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else odometer(u, fmt(n)); }
+      else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); }
       cur = n;
       w.setAttribute('aria-label', fmt(n) + (rr == null ? '' : ', ' + fmtR(rr)));
     }
@@ -178,33 +205,31 @@
   /* live(node, tone) - a breathing glow behind a live value */
   function live(node, t) { node.classList.add('x-live'); node.classList.remove('is-up', 'is-dn'); if (t === 'up' || t === 'dn') node.classList.add('is-' + t); return node; }
 
-  /* odometer(node, text) - each digit rolls to its new value (a column of 0-9 moved by transform); other characters stay. Plain text under reduced motion. */
+  /* odometer(node, text) - each digit rolls to its new value; the digits are drawn by CSS (::before), so textContent stays the exact text
+     (a hidden copy for screen readers + text scans). Other characters stay. Plain text under reduced motion. */
   function odometer(node, text) {
     text = String(text);
     if (reduced() || !W.requestAnimationFrame) { node.textContent = text; node._odo = null; return; }
     var prev = node._odo || node.textContent || '', shape = function (t) { return t.replace(/\d/g, '0'); };
     if (!node._odo || shape(prev) !== shape(text)) {
       while (node.firstChild) node.removeChild(node.firstChild);
-      node.classList.add('x-odo');
+      node.classList.add('x-odo'); node.appendChild(el('span', 'x-sr x-odo__t', text));
       for (var i = 0; i < text.length; i++) {
         var ch = text.charAt(i);
-        if (/\d/.test(ch)) {
-          var col = el('span', 'x-odo__d', '', { 'aria-hidden': 'true' }), from = /\d/.test(prev.charAt(i)) ? +prev.charAt(i) : 0;
-          for (var d = 0; d < 10; d++) col.appendChild(el('span', '', String(d)));
-          col.style.setProperty('--x-n', from); node.appendChild(col);
-        } else node.appendChild(el('span', 'x-odo__c', ch, { 'aria-hidden': 'true' }));
+        if (/\d/.test(ch)) { var col = el('span', 'x-odo__d', '', { 'aria-hidden': 'true' }); col.style.setProperty('--x-n', /\d/.test(prev.charAt(i)) ? +prev.charAt(i) : 0); node.appendChild(col); }
+        else node.appendChild(el('span', 'x-odo__c', '', { 'aria-hidden': 'true', 'data-c': ch }));
       }
     }
-    node._odo = text; node.setAttribute('aria-label', text);
+    node._odo = text; node.removeAttribute('aria-label');
+    node.querySelector('.x-odo__t').textContent = text;
     var cols = node.querySelectorAll('.x-odo__d'), digits = text.replace(/\D/g, '');
-    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () {
-      for (var k = 0; k < cols.length; k++) { var sp = cols[k].children; for (var m = 0; m < sp.length; m++) sp[m].style.setProperty('--x-n', digits.charAt(k)); }
-    }); });
+    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { for (var k = 0; k < cols.length; k++) cols[k].style.setProperty('--x-n', digits.charAt(k)); }); });
   }
   /* tilt(el, {max}) - CSS 3D tilt that follows the finger / pointer, with a soft sheen; springs back on release. No gyro (no permission prompt). Off under reduced motion. */
   function tilt(node, o) {
     if (!node || node._xtilt) return node; node._xtilt = 1;
     node.classList.add('x-tilt');
+    if (W.NQX && W.NQX.motion && W.NQX.motion.tilt) { node.appendChild(el('span', 'x-tilt__sheen', '', { 'aria-hidden': 'true' })); W.NQX.motion.tilt(node); return node; }   /* motion owns timing: its tilt sets --nqm-rx/ry/gx/gy, styled here */
     if (reduced() || !W.requestAnimationFrame) return node;
     var max = (o && o.max) || 6, sheen = el('span', 'x-tilt__sheen', '', { 'aria-hidden': 'true' }), raf = 0, px = 0, py = 0;
     node.appendChild(sheen);
@@ -232,10 +257,11 @@
     if (o.right) h.appendChild(o.right);
     return h;
   }
-  /* hero({k, usd, r, ts, demo, sub, icon}) - the raised hero number in a glass card: label + age chip, giant $ (count-up, then odometer), R chip, a light pool under it */
+  /* hero({k, usd, r, ts, demo, sub, icon, ageOpts: {tradingDay, lag, holidays, label, fresh, stale}}) - the raised hero number in a glass card: label + age chip, giant $ (count-up, then odometer), R chip, a light pool under it */
   function hero(o) {
     o = o || {};
-    var c = card({ raise: true, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, { demo: o.demo, fresh: o.fresh, stale: o.stale });
+    var ao = { demo: o.demo, fresh: o.fresh, stale: o.stale }; if (o.ageOpts) for (var q in o.ageOpts) if (Object.prototype.hasOwnProperty.call(o.ageOpts, q)) ao[q] = o.ageOpts[q];
+    var c = card({ raise: true, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, ao);
     var lab = el('span', 'x-k', o.k || 'Today'); if (o.icon) lab.insertBefore(icon(o.icon), lab.firstChild);
     k.appendChild(lab); k.appendChild(a.el); c.body.appendChild(k);
     var b = big({ usd: o.usd, r: o.r, size: 'hero', live: o.live !== false, sub: o.sub }); c.body.appendChild(b.el);
@@ -249,7 +275,7 @@
     o = o || {};
     var t = el('div', 'x-tile' + (o.tone === 'up' || o.tone === 'dn' ? ' is-' + o.tone : '')), k = el('span', 'x-tile__k', o.k || '');
     if (o.icon) k.insertBefore(icon(o.icon), k.firstChild);
-    t.appendChild(k); t.appendChild(el('b', 'x-tile__v x-num', o.v == null ? '—' : o.v));
+    t.appendChild(k); t.appendChild(el('b', 'x-tile__v x-num' + (o.v == null || o.v === '—' ? ' x-none' : ''), o.v == null ? '—' : o.v));
     if (o.s) t.appendChild(el('span', 'x-tile__s', o.s));
     if (o.spark && o.spark.length > 1) { var sp = spark(o.spark, { h: 30, zero: false, tone: o.tone, dot: false }); sp.classList.add('x-tile__spark'); t.appendChild(sp); }
     return t;
@@ -265,7 +291,7 @@
   }
   /* ibtn(iconName, label, onClick) - a 44 px icon button */
   function ibtn(name, label, onClick) {
-    var b = el('button', 'x-ibtn', '', { type: 'button', 'aria-label': label || name }); b.appendChild(icon(name));
+    var b = el('button', 'x-ibtn', '', { type: 'button', 'aria-label': label || name, 'data-press': '' }); b.appendChild(icon(name));
     if (onClick) b.addEventListener('click', onClick); return b;
   }
   /* demoBadge() - the solid gold DEMO badge for fixture screens */
@@ -281,13 +307,14 @@
     var s = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
     var tr = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__track', 'stroke-width': sw * 100 / size });
     var arc = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__arc', 'stroke-width': sw * 100 / size, 'stroke-dasharray': C.toFixed(2) });
-    s.appendChild(tr); s.appendChild(arc); w.appendChild(s);
+    var glow = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__arc x-ring__glow', 'stroke-width': sw * 100 / size * 2.4, 'stroke-dasharray': C.toFixed(2) });
+    s.appendChild(tr); s.appendChild(glow); s.appendChild(arc); w.appendChild(s);
     var mid = el('div', 'x-ring__mid'), val = el('b', 'x-ring__val x-num'), lbl = el('span', 'x-ring__lbl', o.label || '');
     mid.appendChild(val); if (o.label) mid.appendChild(lbl); w.appendChild(mid);
     function set(v, text) {
       var p = clamp01(num(v) || 0);
-      arc.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2));
-      arc.style.opacity = p > 0 ? '1' : '0';
+      arc.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2)); glow.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2));
+      arc.style.opacity = p > 0 ? '1' : '0'; glow.style.opacity = p > 0 ? '' : '0';
       val.textContent = text != null ? text : Math.round(p * 100) + '%';
       w.setAttribute('aria-label', (o.label ? o.label + ': ' : '') + val.textContent);
     }
@@ -361,6 +388,7 @@
       s.appendChild(sv('polygon', { 'class': 'x-spark__area', fill: 'url(#' + gid + ')', points: '0,' + H + ' ' + pts.join(' ') + ' ' + Wd + ',' + H }));
     }
     if (o.zero !== false && lo < 0 && hi > 0) s.appendChild(sv('line', { 'class': 'x-spark__zero', x1: 0, x2: Wd, y1: y(0).toFixed(2), y2: y(0).toFixed(2) }));
+    s.appendChild(sv('polyline', { 'class': 'x-spark__glow', points: pts.join(' ') }));
     s.appendChild(sv('polyline', { 'class': 'x-spark__line', points: pts.join(' ') }));
     if (o.dot !== false) { var dt = el('i', 'x-spark__dot', '', { 'aria-hidden': 'true' }); dt.style.left = '100%'; dt.style.top = (y(last) / H * 100).toFixed(2) + '%'; wrap.appendChild(dt); }
     var f = o.fmt || fmtUsd;
@@ -405,7 +433,7 @@
     o = o || {};
     var nav = el('nav', 'x-tabbar' + (o.fixed === false ? ' x-tabbar--static' : ''), '', { 'aria-label': o.label || 'Sections' });
     items.forEach(function (it) {
-      var a = el(it.href ? 'a' : 'button', 'x-tab', '', it.href ? { href: it.href } : { type: 'button' });
+      var a = el(it.href ? 'a' : 'button', 'x-tab', '', it.href ? { href: it.href, 'data-press': '' } : { type: 'button', 'data-press': '' });
       var ti = el('span', 'x-tab__ico', it.icon ? '' : (it.ico || '•'), { 'aria-hidden': 'true' }); if (it.icon) ti.appendChild(icon(it.icon)); a.appendChild(ti); a.appendChild(el('span', '', it.label));
       if (it.id === o.value) a.setAttribute('aria-current', 'page');
       a.addEventListener('click', function (e) {
@@ -489,7 +517,7 @@
     var g = el('div', 'x-grid' + (o && o.cols === 3 ? ' x-grid--3' : ''));
     (items || []).forEach(function (it) {
       var m = el('div', 'x-metric' + (it.tone === 'up' || it.tone === 'dn' ? ' is-' + it.tone : ''));
-      m.appendChild(el('span', 'x-metric__k', it.k)); m.appendChild(el('b', 'x-metric__v x-num', it.v == null ? '—' : it.v));
+      m.appendChild(el('span', 'x-metric__k', it.k)); m.appendChild(el('b', 'x-metric__v x-num' + (it.v == null || it.v === '—' ? ' x-none' : ''), it.v == null ? '—' : it.v));
       if (it.s) m.appendChild(el('span', 'x-metric__s', it.s));
       g.appendChild(m);
     });
@@ -497,10 +525,10 @@
   }
 
   // ---------------------------------------------------------------- ticker strip
-  /* ticker([{k, v, tone}], {seconds: 40, label}) ; pauses when off screen / tab hidden; reduced motion = a swipeable strip */
+  /* ticker([{k, v, tone}], {run: false, seconds: 40, label}) ; run: true = the endless marquee (off by default: motion rule) ; pauses when off screen / tab hidden; reduced motion = a swipeable strip */
   function ticker(items, o) {
     o = o || {}; more();
-    var w = el('div', 'x-ticker', '', { role: 'region', 'aria-label': o.label || 'Ticker' }), run = el('div', 'x-ticker__run');
+    var w = el('div', 'x-ticker' + (o.run ? ' x-ticker--run' : ''), '', { role: 'region', 'aria-label': o.label || 'Ticker' }), run = el('div', 'x-ticker__run');
     function group(hidden) {
       var g = el('div', 'x-ticker__group', '', hidden ? { 'aria-hidden': 'true' } : null);
       (items || []).forEach(function (it) {
@@ -596,6 +624,13 @@
     cs.appendChild(card({ title: 'Live feed', icon: 'wifi', ts: now - 20e3, tilt: true, body: [big({ usd: 642.5, r: 1.6, sub: 'LIT on the 50K' }).el] }).el);
     cs.appendChild(card({ title: 'Minutes old', icon: 'clock', ts: now - 7 * 60e3, tilt: true, body: [big({ usd: -180, r: -0.5, size: 'sm', countUp: false }).el] }).el);
     cs.appendChild(card({ title: 'Stale feed', icon: 'alert', ts: now - 3 * 3600e3, tone: 'dn', body: [empty({ kind: 'stale', since: now - 3 * 3600e3, text: 'The PC stopped reporting. Last report shown.' })] }).el);
+    var calls = el('div', 'xl-calls');
+    [['NQX.design.age(ts)', now - 20e3, {}], ['age(ts, {fresh: 120, stale: 1800})', now - 7 * 60e3, {}], ['age(ts) · old', now - 3 * 3600e3, {}],
+     ['age(ts, {tradingDay: true, lag: 1, holidays})', now - 86400e3, { tradingDay: true }], ['age(null)', null, {}], ['card({demo: true})', null, { demo: true }]]
+      .forEach(function (c) { var r = el('div', 'x-split xl-call'); r.appendChild(el('code', '', c[0])); r.appendChild(age(c[1], c[2]).el); calls.appendChild(r); });
+    cs.appendChild(card({ title: 'Age chip · the only one', icon: 'clock', body: [calls, el('p', 'x-p xl-small', 'No own chips: Perf, Journal, Ports and Chart switch to these calls.')] }).el);
+    var nn = el('div', 'x-grid'); nn.appendChild(tile({ k: 'Today', icon: 'dollar', v: null, s: 'no PC report yet' })); nn.appendChild(tile({ k: 'Week', icon: 'trendUp', v: '+$1,180', s: '+2.9R', tone: 'up' }));
+    cs.appendChild(card({ title: 'No number = —', icon: 'info', body: [nn, el('p', 'x-p xl-small', 'Missing: a muted em dash in the stat font. Never $0, a bar or "coming".')] }).el);
     cs.appendChild(card({ title: 'Loading', icon: 'refresh', ts: null, busy: true, body: [el('p', 'x-p', 'real content')] }).el);
     cs.appendChild(card({ title: 'Demo', icon: 'eye', demo: true, raise: true, body: [el('div', 'x-row', '')] }).el);
     cs.lastChild.querySelector('.x-row').appendChild(demoBadge()); cs.lastChild.querySelector('.x-row').appendChild(el('span', 'x-p', 'Fixture data: always says DEMO.'));
@@ -657,7 +692,7 @@
   }
 
   NQX.design = {
-    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,

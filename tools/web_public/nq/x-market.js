@@ -428,6 +428,20 @@
   function ymdOfT(t) { return t == null ? '' : et(t).ymd; }
 
   /** the bot-window line: an open window whose bot says it is done for today reads "LIT done for today; next 02:00 ET (in ..)" */
+  /** one row per bot (critic r1): {bot, state: open|done|next|none, val} - LIT · "02:00 · 15h 54m" (done / next), ATLAS · "open · 1h 54m" */
+  function botRows(t, wins, cal, feed) {
+    return ['LIT', 'ATLAS'].map(function (b) {
+      var mine = wins.filter(function (w) { return w.bot === b; });
+      if (!mine.length) return { bot: b, state: 'none', val: '—' };
+      if (doneToday(feed, b.toLowerCase(), t)) {
+        var nx = nextWindow(etEpoch(addDays(et(t).ymd, 1), 0), mine, cal), at = nx ? (nx.state === 'open' ? etEpoch(nx.ymd, nx.w.from) : nx.at) : null;
+        return { bot: b, state: 'done', val: at ? 'done · ' + hmOf(nx.w.from) + ' · ' + dur(at - t) : 'done today' };
+      }
+      var nw = nextWindow(t, mine, cal);
+      if (!nw) return { bot: b, state: 'none', val: '—' };
+      return nw.state === 'open' ? { bot: b, state: 'open', val: 'open · ' + dur(nw.end - t) } : { bot: b, state: 'next', val: hmOf(nw.w.from) + ' · ' + dur(nw.at - t) };
+    });
+  }
   function windowText(t, wins, cal, feed) {
     if (!wins.length) return { text: 'no window data' };
     var done = {}, k;
@@ -445,7 +459,7 @@
     return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
-  var CORE = { behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  var CORE = { botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -454,6 +468,8 @@
   function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   var RM = false; try { RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { RM = false; }
+  /** the motion lane's low switch (NQX.motion.low(), 'nqx:motion' events) + reduced motion */
+  function lowMotion() { try { return RM || !!(window.NQX && window.NQX.motion && window.NQX.motion.low && window.NQX.motion.low()); } catch (e) { return RM; } }
   function DS() { return window.NQX && window.NQX.design ? window.NQX.design : null; }
   /** a design-system icon (NQX.icons via x-design), or a quiet glyph without it */
   function ico(name, glyph) { var d = DS(); if (d && d.icon) { try { return d.icon(name, { size: 16 }); } catch (e) { /* fall through */ } } return el('i', 'xm-ico', glyph || ''); }
@@ -463,24 +479,21 @@
     if (icon && DS()) t.appendChild(ico(icon)); t.appendChild(document.createTextNode(title)); h.appendChild(t);
     var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
     c.appendChild(h);
-    if (DS() && DS().tilt) { DS().tilt(c); return c; }
-    if (!RM) {
-      c.addEventListener('pointermove', function (e) {
-        var b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
-        c.style.transform = 'perspective(900px) rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 4).toFixed(2) + 'deg)';
-      });
-      c.addEventListener('pointerleave', function () { c.style.transform = ''; });
-    }
+    if (DS() && DS().tilt && !lowMotion()) DS().tilt(c);
     return c;
   }
   /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
   // the design's age-chip markup (x-age[data-age]); a daily file is 'min' while it is the current trading day's, 'stale' after
   function chipEl(lvl, txt) { var V5 = { live: 'fresh', min: 'fresh', stale: 'stale', none: 'none', demo: 'demo' }, e = el('span', 'x-age x-age--' + V5[lvl], txt); e.setAttribute('data-age', lvl); e.setAttribute('role', 'status'); return e; }
-  function ageChip(S, ymd) {
+  /** CME fully closed weekdays from december.json (the chips skip them, like the ladder's prevTradeDay) */
+  function closedDays(cal) { return arr(cal && cal.days).filter(function (x) { return x && x.market === 'closed'; }).map(function (x) { return str(x.day); }); }
+  function ageChip(S, ymd, lag) {
     if (S.demo) return chipEl('demo', 'DEMO');
     if (!ymd) return chipEl('none', 'no data');
+    var d = DS();                         // one shared code path: x-design age(ts, {tradingDay, lag}) (weekdays in New York time)
+    if (d && d.age) { try { var o = { tradingDay: true, lag: lag || 1, holidays: closedDays(S.cal) }; if (S.pinned) o.now = S.now() * 1000; return d.age(etEpoch(ymd, 720) * 1000, o).el; } catch (e) { /* our own below */ } }
     var b = behind(ymd, S.today);
-    return b ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
+    return b > (lag || 1) - 1 ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
@@ -610,7 +623,12 @@
     refs.glHost = host;
     var rows = el('div', 'xm-rows');
     var a = rows.appendChild(el('div', 'xm-row')); a.appendChild(el('span', 'k', 'Next')); refs.nextSess = a.appendChild(el('b', 'v', '-'));
-    var b = rows.appendChild(el('div', 'xm-row')); b.appendChild(el('span', 'k', 'Bots')); refs.nextWin = b.appendChild(el('b', 'v', '-'));
+    refs.bots = {};
+    ['LIT', 'ATLAS'].forEach(function (bn) {
+      var r = rows.appendChild(el('div', 'xm-row xm-bot')), k = r.appendChild(el('span', 'k'));
+      var dot = k.appendChild(el('i', 'xm-dot')); k.appendChild(document.createTextNode(bn));
+      refs.bots[bn] = { row: r, dot: dot, v: r.appendChild(el('b', 'v x-num', '-')) };
+    });
     c.appendChild(rows);
     var key = el('div', 'xm-key');
     [['asia', 'Asia'], ['london', 'London'], ['ny', 'NY'], ['lit', 'LIT'], ['atlas', 'ATLAS'], ['news', 'News']].forEach(function (k) {
@@ -629,7 +647,7 @@
     var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
     var cy = ymdOfT(S.econT), cb = behind(cy, S.today);
     var c = card('xm-news', 'Next news', pill(up.length ? String(up.length) : '0', up.length ? 'mid' : 'ok'),
-      S.demo ? ageChip(S, cy) : cb > 5 ? chipEl('stale', 'STALE · ' + dayLabel(cy)) : chipEl(cy ? 'min' : 'none', cy ? 'cal ' + dayLabel(cy) : 'no data'), 'news');
+      ageChip(S, cy, 6), 'news');
     refs.newsCd = [];
     if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar.' : 'No calendar file reached.');
     var list = el('div', 'xm-nlist');
@@ -659,7 +677,6 @@
     c.appendChild(more('What the bots do', lines));
     return c;
   }
-  function hmClock(t) { var p = et(t); return pad(p.h) + ':' + pad(p.mi) + (p.s ? ':' + pad(p.s) : ''); }
 
   var WEIGHT = { sweep: 3, pd: 3, on: 2.4, pw: 2, liq: 1.4 };
   function levelsCard(S) {
@@ -795,7 +812,7 @@
     var S = {
       now: function () { return t0 != null ? t0 + (Date.now() / 1000 - w0) : Date.now() / 1000; },
       brief: D.brief, econ: D.econ, newsWeek: D.newsWeek, wa: D.wa, cal: D.cal, lr: D.lr, bias: D.bias, liq: D.liq, hubNews: D.hubNews, health: D.health,
-      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo
+      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo, pinned: t0 != null
     };
     S.econT = D.econ ? parseT(D.econ.built) : D.newsWeek ? parseT(D.newsWeek.built) : null;
     S.evs = newsEvents(D.econ, D.newsWeek);
@@ -804,15 +821,11 @@
     var now = S.now(); S.today = tradeDay(now); S.mk = marketNow(now, D.cal);
     clear(root);
     root.classList.add('xm-root'); root.classList.add('x-root');
+    function lowCls() { root.classList.toggle('xm-low', lowMotion()); }
+    lowCls(); window.addEventListener('nqx:motion', lowCls);
     var refs = {};
-    var dpill = S.demo ? (DS() && DS().demoBadge ? DS().demoBadge() : pill('DEMO DATA', 'warn')) : null;
-    if (DS() && DS().sechead) root.appendChild(DS().sechead({ icon: 'market', kicker: 'Live context', title: 'Market', sub: 'Sessions, news and levels the bots watch', right: dpill || undefined }));
-    else {
-      var head = el('header', 'xm-top x-sec__head');
-      var hw = el('div', 'xm-hw'); hw.appendChild(el('span', 'x-sec__kicker xm-kicker', 'Live context')); hw.appendChild(el('h2', 'x-sec__title xm-title', 'Market')); head.appendChild(hw);
-      if (dpill) head.appendChild(dpill);
-      root.appendChild(head);
-    }
+    // the section head is frame's (critic r1): we start at the content; demo data still says DEMO up top
+    if (S.demo) { var dh = el('div', 'xm-top'); dh.appendChild(DS() && DS().demoBadge ? DS().demoBadge() : pill('DEMO DATA', 'warn')); root.appendChild(dh); }
     // event rows (critic r0): icon · short label · tabular countdown; the full text behind a tap
     var evs = el('div', 'xm-evs');
     banners(D.cal, D.wa, now).forEach(function (b) {
@@ -835,8 +848,13 @@
     root.appendChild(evs);
     var grid = el('div', 'xm-grid');
     grid.appendChild(clockCard(S, refs));
-    grid.appendChild(newsCard(S, refs));
-    var lvCard = grid.appendChild(levelsCard(S));
+    // budget (motion r1): one card per frame, so no build task tops ~50 ms; placeholders keep the height (no layout shift)
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+    var newsSlot = grid.appendChild(el('section', 'xm-card xm-skel')), lvCard = grid.appendChild(el('section', 'xm-card xm-skel xm-levels'));
+    raf(function () {
+      var n = newsCard(S, refs); grid.replaceChild(n, newsSlot); tick();
+      raf(function () { var l = levelsCard(S); if (lvCard.parentNode) grid.replaceChild(l, lvCard); lvCard = l; });
+    });
     function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
       if (!isObj(d) || S.demo) return;
       S.feed = d; S.px = livePrice(d, D.liq, D.brief); feedAmbient(S);
@@ -868,9 +886,7 @@
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
       refs.nextSess.textContent = ns ? ns.name + ' · ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + WDN[et(ns.at).wd] + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
-      var wt = windowText(t, S.wins, D.cal, S.feed);
-      refs.nextWin.textContent = wt.text;
-      refs.nextWin.className = 'v ' + (wt.on ? 'on' : wt.done ? 'done' : '');
+      botRows(t, S.wins, D.cal, S.feed).forEach(function (r) { var x = refs.bots[r.bot]; if (!x) return; x.v.textContent = r.val; x.row.setAttribute('data-state', r.state); });
       (refs.newsCd || []).forEach(function (x) {
         var d = x.ev.at - t;
         if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? dur(d) : 'LIVE +' + dur(-d); x.card.className = 'xm-n t1 live'; }
@@ -890,34 +906,18 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); window.removeEventListener('nqx:motion', lowCls); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
   }
 
-  // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)
-  function demoData() {
-    var ev = function (date, time, title, kind, impact) { return { date: date, time: time, title: title, kind: kind, impact: impact, src: 'demo' }; };
-    return {
-      brief: { v: 1, built_at: '2026-12-04T11:20:00Z', day: '2026-12-04', weekday: 'Fri',
-        market: { last: 26930.5, prior_day: { day: '2026-12-03', high: 27012.25, low: 26788.0, close: 26930.5 }, overnight: { high: 26975.75, low: 26862.5 },
-          vix: { value: 19.4, date: '2026-12-03', band: 'normal', day_move_pts: 329.1 }, vxn: { value: 26.8, date: '2026-12-03', band: 'elevated' },
-          levels: [{ name: 'PWH', price: 27144.0 }, { name: 'PDH', price: 27012.25 }, { name: 'PDL', price: 26788.0 }, { name: 'PWL', price: 26520.0 }] },
-        bias: { call: 'none', works: false, measured: { '2021-25': { n: 442, hit_pct: 47.1 } } },
-        bots: [{ id: 'lit', name: 'Zlarior (LIT)', windows: [{ from: '02:00', to: '15:30' }] }, { id: 'atlas_ema', name: 'ATLAS EMA', windows: [{ from: '03:00', to: '09:30' }] },
-          { id: 'atlas_sr', name: 'ATLAS S/R', windows: [{ from: '09:30', to: '12:00' }] }] },
-      econ: { built: '2026-12-04 05:50 ET', to: '2026-12-15', events: [ev('2026-12-04', '08:30', 'Non-Farm Payrolls (jobs report)', 'nfp', 'high'), ev('2026-12-04', '10:00', 'Prelim UoM Consumer Sentiment', 'other', 'medium'),
-        ev('2026-12-08', '06:00', 'NFIB Small Business Index', 'other', 'medium'), ev('2026-12-09', '14:00', 'FOMC rate decision', 'fomc', 'high'), ev('2026-12-09', '14:30', 'FOMC press conference', 'fomc', 'high'),
-        ev('2026-12-10', '08:30', 'CPI (consumer inflation)', 'cpi', 'high'), ev('2026-12-10', '08:30', 'Jobless claims (weekly)', 'claims', 'medium')] },
-      newsWeek: null,
-      wa: { made: '2026-12-04 05:40 ET', days: [{ day: '2026-12-07', events: [{ emoji: '🔑', t: '15:33', what: 'Keep-alive window for any account whose 7-day clock is short' }] }],
-        reminders: [{ emoji: '🔄', day: '2026-12-10', what: 'Roll day: MNQ 12-26 -> 03-27, the bot switches by itself' }] },
-      cal: { made: '2026-12-01 05:38 UTC', summary: { roll_day: '2026-12-10' }, days: [{ day: '2026-12-10', market: 'open', roll: true }, { day: '2026-12-24', market: 'early', halt: '13:15' }, { day: '2026-12-25', market: 'closed' }] },
-      lr: { asof: '2026-12-03', built: '2026-12-04T10:30:00Z', atr_today: 31.2, atr_normal: 25.5, atr_ratio: 1.22, regime: 'normal', tpw: 2.4, design_lo: 2, design_hi: 4, line: 'Swings are in LIT\'s range: setups pass the 8-80 pt stop filter' },
-      bias: null,
-      liq: { asof: '2026-12-03T17:00:00-0500', for_session: '2026-12-04', price: 26930.5, levels: [{ price: 26905.0, name: 'prior-day VWAP', kind: 'VWAP' }, { price: 26960.0, name: 'high-volume node', kind: 'HVN' }, { price: 26850.0, name: 'prior-day value low', kind: 'D_VAL' }, { price: 27050.0, name: 'round number', kind: 'RND' }] },
-      hubNews: { asof: '2026-12-04T05:30 ET', today: [{ k: 'Fri Dec 04 08:30 ET - Jobs report (NFP)', why: '37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ).' }] },
-      health: { status: 'green', say: '14 of 14 checks green (demo).', built: '2026-12-04 05:45 ET' },
-      home: { live: { pc: { glance: { t_ago_min: 2, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 38.5], ['London low', 26871.0, -66.25]] }, { id: 'atlas', lv: [['EMA 20', 26921.5, -15.75]] }] } } }, generated_t: null }
-    };
+  // the demo fixture lives in x-market-demo.js, loaded only for ?demo=1 or when no file is reached (budget: the live page never downloads it)
+  var ME = (document.currentScript && document.currentScript.src) || '';
+  function loadDemo() {
+    if (window.NQX.marketDemo) return Promise.resolve(window.NQX.marketDemo());
+    return new Promise(function (res) {
+      var sc = document.createElement('script'); sc.src = ME ? ME.replace(/x-market\.js(\?.*)?$/, 'x-market-demo.js$1') : 'x-market-demo.js';
+      sc.onload = function () { res(window.NQX.marketDemo ? window.NQX.marketDemo() : null); }; sc.onerror = function () { res(null); };
+      document.head.appendChild(sc);
+    });
   }
   var DEMO_NOW = 1796390880;   // Fri 2026-12-04 08:28:00 ET (two minutes before the jobs report: the red band is on)
 
@@ -927,9 +927,14 @@
     var base = str(ctx.base); if (base && !/\/$/.test(base)) base += '/';
     var handle = { stop: function () {} };
     if (ctx.demo) {
-      var d = demoData(); d.home.generated_t = DEMO_NOW; d.feed = { home: d.home };
-      var h = build(root, d, { demo: true, now0: num(ctx.now) != null ? num(ctx.now) : DEMO_NOW });
-      handle.stop = h.stop; handle.state = h.state; return handle;
+      skeleton(root);
+      loadDemo().then(function (d) {
+        if (!d) { clear(root); root.appendChild(el('p', 'xm-none', 'Demo data did not load.')); return; }
+        d.home.generated_t = DEMO_NOW; d.feed = { home: d.home };
+        var h = build(root, d, { demo: true, now0: num(ctx.now) != null ? num(ctx.now) : DEMO_NOW });
+        handle.stop = h.stop; handle.state = h.state;
+      });
+      return handle;
     }
     skeleton(root);
     load(base).then(function (D) {
@@ -937,10 +942,14 @@
       var feed = isObj(ctx.feed) && Object.keys(ctx.feed).length ? ctx.feed : (isObj(window.NQ_HOME) ? window.NQ_HOME : {});
       D.feed = feed; D.home = isObj(feed.home) ? feed.home : (feed.live ? feed : null);
       if (!any && !D.home) {                     // nothing reached: the demo, clearly labelled, never a blank card
-        var dd = demoData(); dd.home.generated_t = DEMO_NOW; dd.feed = { home: dd.home };
-        var hd = build(root, dd, { demo: true, now0: DEMO_NOW });
-        root.insertBefore(el('p', 'xm-none', 'No market files reached: showing the demo. The real deck returns when the site files load.'), root.firstChild);
-        handle.stop = hd.stop; handle.state = hd.state; return;
+        loadDemo().then(function (dd) {
+          if (!dd) { clear(root); root.appendChild(el('p', 'xm-none', 'No market files reached yet.')); return; }
+          dd.home.generated_t = DEMO_NOW; dd.feed = { home: dd.home };
+          var hd = build(root, dd, { demo: true, now0: DEMO_NOW });
+          root.insertBefore(el('p', 'xm-none', 'No market files reached: showing the demo. The real deck returns when the site files load.'), root.firstChild);
+          handle.stop = hd.stop; handle.state = hd.state;
+        });
+        return;
       }
       var h = build(root, D, { demo: false, now0: num(ctx.now) });
       handle.stop = h.stop; handle.state = h.state;
