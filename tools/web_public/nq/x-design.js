@@ -138,7 +138,15 @@
     }
     if (o.busy) setBusy(true);
     if (o.tilt) tilt(c);
+    offscreen(c);
     return { el: c, body: body, head: head, age: a, setBusy: setBusy };
+  }
+  /* offscreen(node) - one shared IntersectionObserver: .x-off while the card is out of view, so its loops (pulses, glow, sheen) pause */
+  var offIO = null;
+  function offscreen(node) {
+    if (!W.IntersectionObserver) return node;
+    if (!offIO) offIO = new W.IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('x-off', !e.isIntersecting); }); }, { rootMargin: '80px 0px' });
+    offIO.observe(node); return node;
   }
   /* skeleton(['big','line','line w60','box']) -> [nodes] */
   function skeleton(kinds) {
@@ -297,13 +305,14 @@
     var s = sv('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' });
     var tr = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__track', 'stroke-width': sw * 100 / size });
     var arc = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__arc', 'stroke-width': sw * 100 / size, 'stroke-dasharray': C.toFixed(2) });
-    s.appendChild(tr); s.appendChild(arc); w.appendChild(s);
+    var glow = sv('circle', { cx: 50, cy: 50, r: rr, 'class': 'x-ring__arc x-ring__glow', 'stroke-width': sw * 100 / size * 2.4, 'stroke-dasharray': C.toFixed(2) });
+    s.appendChild(tr); s.appendChild(glow); s.appendChild(arc); w.appendChild(s);
     var mid = el('div', 'x-ring__mid'), val = el('b', 'x-ring__val x-num'), lbl = el('span', 'x-ring__lbl', o.label || '');
     mid.appendChild(val); if (o.label) mid.appendChild(lbl); w.appendChild(mid);
     function set(v, text) {
       var p = clamp01(num(v) || 0);
-      arc.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2));
-      arc.style.opacity = p > 0 ? '1' : '0';
+      arc.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2)); glow.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2));
+      arc.style.opacity = p > 0 ? '1' : '0'; glow.style.opacity = p > 0 ? '' : '0';
       val.textContent = text != null ? text : Math.round(p * 100) + '%';
       w.setAttribute('aria-label', (o.label ? o.label + ': ' : '') + val.textContent);
     }
@@ -377,6 +386,7 @@
       s.appendChild(sv('polygon', { 'class': 'x-spark__area', fill: 'url(#' + gid + ')', points: '0,' + H + ' ' + pts.join(' ') + ' ' + Wd + ',' + H }));
     }
     if (o.zero !== false && lo < 0 && hi > 0) s.appendChild(sv('line', { 'class': 'x-spark__zero', x1: 0, x2: Wd, y1: y(0).toFixed(2), y2: y(0).toFixed(2) }));
+    s.appendChild(sv('polyline', { 'class': 'x-spark__glow', points: pts.join(' ') }));
     s.appendChild(sv('polyline', { 'class': 'x-spark__line', points: pts.join(' ') }));
     if (o.dot !== false) { var dt = el('i', 'x-spark__dot', '', { 'aria-hidden': 'true' }); dt.style.left = '100%'; dt.style.top = (y(last) / H * 100).toFixed(2) + '%'; wrap.appendChild(dt); }
     var f = o.fmt || fmtUsd;
@@ -673,7 +683,7 @@
   }
 
   NQX.design = {
-    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,

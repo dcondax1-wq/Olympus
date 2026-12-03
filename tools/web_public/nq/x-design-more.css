@@ -3,11 +3,13 @@
 /* SPARKLINE */
 .x-spark-wrap { position: relative; }
 .x-spark { display: block; width: 100%; height: var(--x-spark-h, 40px); overflow: visible; }
-.x-spark__line { fill: none; stroke: var(--x-violet); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(var(--x-violet-rgb), .7)); }
+.x-spark__line { fill: none; stroke: var(--x-violet); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .x-spark__area { stroke: none; opacity: .32; }
+.x-spark__glow { fill: none; stroke: var(--x-violet); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .16; }
+.x-spark--up .x-spark__glow { stroke: var(--x-up); } .x-spark--dn .x-spark__glow { stroke: var(--x-dn-line); }
 .x-spark__zero { stroke: rgba(157, 149, 176, .35); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.x-spark--up .x-spark__line { stroke: var(--x-up); filter: drop-shadow(0 0 4px rgba(var(--x-up-rgb), .6)); }
-.x-spark--dn .x-spark__line { stroke: var(--x-dn-line); filter: drop-shadow(0 0 4px rgba(var(--x-dn-rgb), .6)); }
+.x-spark--up .x-spark__line { stroke: var(--x-up); }
+.x-spark--dn .x-spark__line { stroke: var(--x-dn-line); }
 .x-spark__dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--x-gold); box-shadow: 0 0 10px var(--x-gold); pointer-events: none; }
 .x-spark-wrap .x-spark__dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(var(--x-gold-rgb), .7); opacity: 0; animation: xPing 2s ease-out infinite; }
 /* SEGMENTED CONTROL: a glass track, a raised thumb that slides by transform */

@@ -25,7 +25,7 @@
 --x-e3: 0 1px 0 var(--x-card-hi) inset, 0 24px 60px -12px rgba(0, 0, 0, .85), 0 0 44px -8px rgba(var(--x-violet-rgb), .4);
 --x-glow: 0 0 18px rgba(var(--x-violet-rgb), .45);
 /* timing = motion lane's tokens (x-motion.css); fallbacks apply when x-motion is not loaded */
---x-ease: var(--nqm-ease, cubic-bezier(.2, .8, .2, 1)); --x-spring: var(--nqm-spring, cubic-bezier(.34, 1.56, .64, 1)); --x-fast: var(--nqm-fast, 200ms); --x-med: var(--nqm-base, 280ms); --x-slow: var(--nqm-slow, 350ms);
+--x-ease: var(--nqm-ease, cubic-bezier(.2, .8, .2, 1)); --x-spring: var(--nqm-spring, cubic-bezier(.34, 1.4, .5, 1)); --x-fast: var(--nqm-fast, 200ms); --x-med: var(--nqm-base, 280ms); --x-slow: var(--nqm-slow, 350ms);
 --x-tap: 44px; --x-tilt: 6deg;
 }
 /* 2. BASE */
@@ -132,10 +132,9 @@
 .x-ring { position: relative; display: inline-grid; place-items: center; width: var(--x-ring, 96px); height: var(--x-ring, 96px); flex: 0 0 auto; }
 .x-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .x-ring__track { fill: none; stroke: rgba(var(--x-violet-rgb), .14); }
-.x-ring__arc { fill: none; stroke: var(--x-violet); stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(var(--x-violet-rgb), .8)); }
-.x-ring--up .x-ring__arc { stroke: var(--x-up); filter: drop-shadow(0 0 5px rgba(var(--x-up-rgb), .7)); }
-.x-ring--dn .x-ring__arc { stroke: var(--x-dn-line); filter: drop-shadow(0 0 5px rgba(var(--x-dn-rgb), .7)); }
-.x-ring--done .x-ring__arc { stroke: var(--x-gold); filter: drop-shadow(0 0 6px rgba(var(--x-gold-rgb), .8)); }
+/* glow = a wide faint copy of the arc under it (static; no filter repaint) */
+.x-ring__arc { fill: none; stroke: var(--x-violet); stroke-linecap: round; } .x-ring__glow { opacity: .28; }
+.x-ring--up .x-ring__arc { stroke: var(--x-up); } .x-ring--dn .x-ring__arc { stroke: var(--x-dn-line); } .x-ring--done .x-ring__arc { stroke: var(--x-gold); }
 .x-ring__mid { position: relative; text-align: center; line-height: 1.05; }
 .x-ring__val { display: block; font: 700 calc(var(--x-ring, 96px) * .24)/1 var(--x-display); font-variant-numeric: tabular-nums; }
 .x-ring__lbl { display: block; margin-top: 3px; font-size: var(--x-fs-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--x-muted); }
@@ -199,7 +198,7 @@
   background: none; color: var(--x-muted); font: 650 var(--x-fs-2xs)/1 var(--x-font); letter-spacing: .02em; transition: transform var(--x-fast) var(--x-spring), color var(--x-fast) linear; }
 .x-tab__ico { font-size: 22px; line-height: 1; display: grid; place-items: center; }
 .x-tab[aria-current="page"], .x-tab[aria-selected="true"] { color: var(--x-text); background: radial-gradient(80% 90% at 50% 0%, rgba(var(--x-violet-rgb), .35), transparent 75%); }
-.x-tab[aria-current="page"] .x-tab__ico, .x-tab[aria-selected="true"] .x-tab__ico { color: var(--x-lav); filter: drop-shadow(0 0 6px rgba(var(--x-violet-rgb), .9)); transform: translateY(-1px); }
+.x-tab[aria-current="page"] .x-tab__ico, .x-tab[aria-selected="true"] .x-tab__ico { color: var(--x-lav); transform: translateY(-1px); }
 .x-tab[aria-current="page"]::after, .x-tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: 3px; width: 16px; height: 2px; border-radius: 1px; background: var(--x-gold); box-shadow: 0 0 6px var(--x-gold); }
 .x-tab:active { transform: scale(.92); }
 /* 12. MOTION: live glow, dot, flip, flash, card enter */
@@ -220,6 +219,8 @@
 .x-enter.is-in { opacity: 1; transform: none; transition: opacity var(--x-slow) var(--x-ease), transform var(--x-slow) var(--x-ease); transition-delay: var(--x-delay, 0ms); }
 .x-enter.is-in.x-tilt { transform: perspective(900px) rotateX(var(--nqm-rx, var(--x-rx, 0deg))) rotateY(var(--nqm-ry, var(--x-ry, 0deg))); }
 .x-ring.x-pop { animation: xPop var(--x-slow) var(--x-spring) both; } @keyframes xPop { from { opacity: 0; transform: scale(.86); } }
+/* loops pause while their card is off screen */
+.x-off *, .x-off::after, .x-off::before { animation-play-state: paused !important; }
 /* 13. REDUCED MOTION, LOW POWER, SUNLIGHT */
 @media (prefers-reduced-motion: reduce) {
   .x-skel::after, .x-pill[data-state="go"]::after, .x-live::after, .x-dot, .x-age::before, .x-flip.is-flip-up, .x-flip.is-flip-dn, .x-flash.is-flash-up::before, .x-flash.is-flash-dn::before, .x-ring.x-pop, .x-expand[open] > :not(summary) { animation: none !important; }

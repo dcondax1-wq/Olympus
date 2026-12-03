@@ -50,6 +50,8 @@ def static():
     check("a. glass: cards are translucent with no per-card blur (gl: re-blurs every frame); real blur only on .x-glass--blur / dock / sheet; solid under low power",
           "@supports ((-webkit-backdrop-filter" in core and ".x-glass--blur {" in core and "html.x-lowpower" in core and "prefers-reduced-transparency" in core
           and "backdrop-filter" not in re.search(r"\n\.x-card \{[^}]*\}", core).group(0))
+    check("a. motion: no drop-shadow() filters (repaint every animated frame); loops pause off screen (.x-off)",
+          "drop-shadow" not in css and ".x-off *" in core and "function offscreen(" in js)
     check("a. 5 type roles + 2 radii tokens (critic round 0)", all(t in core for t in ("--x-t-caption: 11px", "--x-t-body: 14px", "--x-t-title: 18px", "--x-t-stat: 24px", "--x-t-hero:", "--x-r-card: 20px", "--x-r-tile: 14px")))
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
             "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
