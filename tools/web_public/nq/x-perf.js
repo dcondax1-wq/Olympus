@@ -460,16 +460,22 @@
       for (var o = 0; o < old.length; o++) byName[old[o].getAttribute('data-xp')] = old[o];
       while (el.firstChild) el.removeChild(el.firstChild);
       var phs = parts.map(function (p) { var ph = byName[p[0]] || placeholder(p[0]); el.appendChild(ph); return ph; });
-      var i = 0;
+      // cards are built one per frame into a hidden stage, then all swap in at once (the page never moves twice)
+      var i = 0, built = [], box0 = null;
+      if (first) { box0 = h('div', 'xp-stagebox'); box0.setAttribute('aria-hidden', 'true'); el.appendChild(box0); }
+      function swap() {
+        for (var j = 0; j < built.length; j++) { if (phs[j].parentNode === el) el.replaceChild(built[j], phs[j]); else el.appendChild(built[j]); }
+        if (box0 && box0.parentNode) box0.parentNode.removeChild(box0);
+      }
       function step() {
-        if (gen !== S.gen) return;
-        var t0 = Date.now();
+        if (gen !== S.gen) { if (box0 && box0.parentNode) box0.parentNode.removeChild(box0); return; }
         while (i < parts.length) {
-          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]);
-          if (phs[i].parentNode === el) el.replaceChild(node, phs[i]); i++;
+          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]); built.push(node);
+          if (box0) box0.appendChild(node); i++;
           if (first) break;                              // first open: exactly one card per frame
         }
         if (i < parts.length) { if (root.requestAnimationFrame) requestAnimationFrame(step); else setTimeout(step, 16); }
+        else swap();
       }
       if (first) nextFrame(step); else step();          // first open: the maths had this slice; the cards start next frame
     }
@@ -570,8 +576,9 @@
         var gen0 = S.gen, api = { mark: function (i) { api.idx = i; if (api.real) api.real.mark(i); }, dispose: function () { api.dead = true; if (api.real) api.real.dispose(); },
           pick: function (fx) { return api.real && api.real.pick ? api.real.pick(fx) : null; }, rot: function (dx, dy) { if (api.real && api.real.rot) api.real.rot(dx, dy); } };
         S.gl = api;
-        later(function () {
+        later(function go() {
           if (api.dead || gen0 !== S.gen || !stage.isConnected) return;
+          if (stage.closest('.xp-stagebox')) { later(go); return; }   // still in the hidden build stage
           try { api.real = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { api.real = null; }
           if (api.real && api.idx != null) api.real.mark(api.idx);
         });

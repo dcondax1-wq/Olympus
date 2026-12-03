@@ -3,7 +3,7 @@
 .xp { --xp-bg: var(--x-bg0, #000); --xp-card: var(--x-bg3, #16131e); --xp-line: var(--x-line, #3e255e); --xp-line2: var(--x-line-2, #4d2e76); --xp-glow: var(--x-violet, #9d59ee);
   --xp-gold: var(--x-gold, #f1c14b); --xp-up: var(--x-up, #77db89); --xp-dn: var(--x-dn, #f87171);
   --xp-text: var(--x-text, #ebe9f1); --xp-soft: var(--x-soft, #cfcadb); --xp-muted: var(--x-muted, #9a95a8);
-  color: var(--xp-text); font: 15px/1.4 var(--x-font, -apple-system, system-ui, "Segoe UI", sans-serif); display: grid; gap: 14px; max-width: 1180px; margin: 0 auto;
+  color: var(--xp-text); font: 15px/1.4 var(--x-font, -apple-system, system-ui, "Segoe UI", sans-serif); display: grid; gap: 14px; width: 100%; box-sizing: border-box; justify-self: stretch; align-self: start;
   font-variant-numeric: tabular-nums; }
 .xp *, .xp *::before, .xp *::after { box-sizing: border-box; }
 .xp .up { color: var(--xp-up); } .xp .dn { color: var(--xp-dn); } .xp .flat { color: var(--xp-soft); } .xp .gold { color: var(--xp-gold); }
@@ -293,3 +293,5 @@ html.x-lowpower .xp-sweep, html.x-calm .xp-sweep { animation: none; }
 /* numbers in the deck's data font (design v7: --x-data) */
 .xp-tv, .xp-gv, .xp-ax, .xp-td, .xp-read span, .xp-rv, .xp-rs, .xp-mv, .xp-cv, .xp-sv, .xp-bv, .xp-bn, .xp-rmid, .xp-big, .xp-sub, .xp-foot span, .xp-early { font-family: var(--xp-mono); }
 .xp-rs { font-size: 10px; letter-spacing: -.01em; } .xp-foot .xp-fine { font-family: var(--x-font, system-ui, sans-serif); }
+.xp-stagebox { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; contain: layout paint; }
+.xp { position: relative; }
