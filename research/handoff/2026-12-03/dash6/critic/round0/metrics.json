@@ -1,0 +1,2314 @@
+{
+ "pages": {
+  "trade@390": {
+   "words": 975,
+   "longest": "NY open: one of the day's levels (yesterday's RTH high/low, overnight high/low, Asia/London box, last week, opening range) swept after an inducement, then a str",
+   "fonts": [
+    [
+     "12px",
+     74
+    ],
+    [
+     "15px",
+     69
+    ],
+    [
+     "13px",
+     29
+    ],
+    [
+     "14px",
+     15
+    ],
+    [
+     "12.5px",
+     11
+    ],
+    [
+     "13.5px",
+     9
+    ],
+    [
+     "17px",
+     6
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "24px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     193
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     27
+    ]
+   ],
+   "radii": [
+    [
+     "8px",
+     6
+    ],
+    [
+     "20px",
+     5
+    ],
+    [
+     "18px",
+     4
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "12px",
+     3
+    ],
+    [
+     "14px",
+     3
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     2
+    ],
+    [
+     "rgb(18, 14, 26)",
+     2
+    ],
+    [
+     "rgb(7, 5, 11)",
+     1
+    ],
+    [
+     "rgba(241, 193, 75, 0.06)",
+     1
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 9,
+   "dashes": 0,
+   "stale": 0,
+   "height": 5548,
+   "slots": [
+    "nqx-cockpit:on",
+    "nqx-chart:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "accounts@390": {
+   "words": 127,
+   "longest": "The numbers below are from the last report. The bots and the keep-alive only run while the PC and NinjaTrader are on.",
+   "fonts": [
+    [
+     "12px",
+     22
+    ],
+    [
+     "10px",
+     17
+    ],
+    [
+     "13px",
+     15
+    ],
+    [
+     "11px",
+     5
+    ],
+    [
+     "15px",
+     4
+    ],
+    [
+     "16px",
+     4
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     72
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     5
+    ],
+    [
+     "20px",
+     5
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.05)",
+     4
+    ],
+    [
+     "rgba(241, 193, 75, 0.07)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 26,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1090,
+   "slots": [
+    "nqx-accounts:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "perf@390": {
+   "words": 871,
+   "longest": "Right column: trades \u00b7 win rate. Zlarior's accounts also run ATLAS (combo), so one account can hold both bots; a PC fill with no bot tag shows as Untagged and s",
+   "fonts": [
+    [
+     "12px",
+     86
+    ],
+    [
+     "12.5px",
+     77
+    ],
+    [
+     "13px",
+     59
+    ],
+    [
+     "11px",
+     48
+    ],
+    [
+     "10px",
+     46
+    ],
+    [
+     "14px",
+     31
+    ],
+    [
+     "16px",
+     25
+    ],
+    [
+     "17px",
+     19
+    ],
+    [
+     "9.5px",
+     15
+    ],
+    [
+     "10.5px",
+     13
+    ]
+   ],
+   "families": [
+    [
+     "Inter",
+     272
+    ],
+    [
+     "-apple-system",
+     145
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     12
+    ],
+    [
+     "Cinzel",
+     7
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     25
+    ],
+    [
+     "18px",
+     7
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "16px",
+     4
+    ],
+    [
+     "20px",
+     3
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(0, 0, 0, 0.45)",
+     12
+    ],
+    [
+     "rgb(12, 10, 18)",
+     8
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     4
+    ],
+    [
+     "rgba(12, 10, 18, 0.78)",
+     4
+    ],
+    [
+     "rgba(0, 0, 0, 0.35)",
+     2
+    ],
+    [
+     "rgba(0, 0, 0, 0.5)",
+     1
+    ],
+    [
+     "rgba(6, 4, 11, 0.8)",
+     1
+    ],
+    [
+     "rgb(8, 6, 14)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 13,
+   "dollars": 46,
+   "dashes": 0,
+   "stale": 0,
+   "height": 7673,
+   "slots": [
+    "nqx-perf:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "market@390": {
+   "words": 912,
+   "longest": "$ per MNQ ($2 a point). Price: PC bot levels, 4 min old. Gold = the bots' own sweep levels (PC). Levels older than 2 trading days are hidden; the liquidity map ",
+   "fonts": [
+    [
+     "13px",
+     40
+    ],
+    [
+     "12px",
+     31
+    ],
+    [
+     "12.5px",
+     27
+    ],
+    [
+     "11.5px",
+     23
+    ],
+    [
+     "13.5px",
+     20
+    ],
+    [
+     "14px",
+     17
+    ],
+    [
+     "11px",
+     17
+    ],
+    [
+     "15px",
+     14
+    ],
+    [
+     "17px",
+     9
+    ],
+    [
+     "22px",
+     6
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     206
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     21
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     14
+    ],
+    [
+     "18px",
+     10
+    ],
+    [
+     "12px",
+     8
+    ],
+    [
+     "20px",
+     2
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(15, 12, 22)",
+     11
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     6
+    ],
+    [
+     "rgba(12, 10, 18, 0.82)",
+     5
+    ],
+    [
+     "rgba(241, 193, 75, 0.08)",
+     1
+    ],
+    [
+     "rgb(0, 0, 0)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 11,
+   "dashes": 0,
+   "stale": 3,
+   "height": 4216,
+   "slots": [
+    "nqx-market:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "system@390": {
+   "words": 148,
+   "longest": "Reads the PC's public status post only (core ~15 min, report ~hourly). Nothing here arms or trades. Ages count up live.",
+   "fonts": [
+    [
+     "12px",
+     10
+    ],
+    [
+     "13px",
+     10
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "11px",
+     6
+    ],
+    [
+     "15px",
+     3
+    ],
+    [
+     "10px",
+     3
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "19px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     43
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     5
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "50%",
+     2
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(29, 24, 40)",
+     5
+    ],
+    [
+     "rgba(157, 89, 238, 0.04)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 1,
+   "stale": 0,
+   "height": 1381,
+   "slots": [
+    "nqx-system:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "journal@390": {
+   "words": 277,
+   "longest": "These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.",
+   "fonts": [
+    [
+     "11px",
+     44
+    ],
+    [
+     "12px",
+     35
+    ],
+    [
+     "13.5px",
+     31
+    ],
+    [
+     "13px",
+     20
+    ],
+    [
+     "14px",
+     15
+    ],
+    [
+     "10px",
+     7
+    ],
+    [
+     "24px",
+     6
+    ],
+    [
+     "16px",
+     5
+    ],
+    [
+     "18px",
+     4
+    ],
+    [
+     "17px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "system-ui",
+     93
+    ],
+    [
+     "-apple-system",
+     77
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     6
+    ],
+    [
+     "18px",
+     5
+    ],
+    [
+     "14px",
+     3
+    ],
+    [
+     "20px",
+     2
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(4, 3, 10)",
+     5
+    ],
+    [
+     "rgba(0, 0, 0, 0.5)",
+     2
+    ],
+    [
+     "rgb(10, 8, 16)",
+     1
+    ],
+    [
+     "rgb(11, 10, 14)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 5,
+   "dollars": 15,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2600,
+   "slots": [
+    "nqx-journal:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "more@390": {
+   "words": 1056,
+   "longest": "The bars come from your PC's NinjaTrader about every hour while the bots trade (01:50-16:10 ET) and right after each entry or exit; it never shows made-up price",
+   "fonts": [
+    [
+     "15px",
+     102
+    ],
+    [
+     "12px",
+     71
+    ],
+    [
+     "14px",
+     50
+    ],
+    [
+     "13px",
+     43
+    ],
+    [
+     "16px",
+     24
+    ],
+    [
+     "17px",
+     15
+    ],
+    [
+     "18px",
+     13
+    ],
+    [
+     "19px",
+     5
+    ],
+    [
+     "22px",
+     3
+    ],
+    [
+     "12.5px",
+     2
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     244
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     66
+    ],
+    [
+     "system-ui",
+     23
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     16
+    ],
+    [
+     "14px",
+     13
+    ],
+    [
+     "12px",
+     7
+    ],
+    [
+     "18px",
+     7
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "10px",
+     1
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.06)",
+     7
+    ],
+    [
+     "rgb(22, 19, 30)",
+     5
+    ],
+    [
+     "rgb(13, 10, 20)",
+     2
+    ],
+    [
+     "rgba(14, 12, 20, 0.8)",
+     2
+    ],
+    [
+     "rgb(7, 5, 11)",
+     1
+    ],
+    [
+     "rgba(0, 0, 0, 0.35)",
+     1
+    ],
+    [
+     "rgb(42, 19, 48)",
+     1
+    ],
+    [
+     "rgb(0, 0, 0)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 13,
+   "dollars": 36,
+   "dashes": 0,
+   "stale": 0,
+   "height": 8566,
+   "slots": [],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "trade@1440": {
+   "words": 975,
+   "longest": "NY open: one of the day's levels (yesterday's RTH high/low, overnight high/low, Asia/London box, last week, opening range) swept after an inducement, then a str",
+   "fonts": [
+    [
+     "12px",
+     74
+    ],
+    [
+     "15px",
+     69
+    ],
+    [
+     "13px",
+     29
+    ],
+    [
+     "14px",
+     15
+    ],
+    [
+     "12.5px",
+     11
+    ],
+    [
+     "13.5px",
+     9
+    ],
+    [
+     "17px",
+     6
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "24px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     193
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     27
+    ]
+   ],
+   "radii": [
+    [
+     "8px",
+     6
+    ],
+    [
+     "20px",
+     5
+    ],
+    [
+     "18px",
+     4
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "14px",
+     3
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     2
+    ],
+    [
+     "rgb(7, 5, 11)",
+     1
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 9,
+   "dashes": 0,
+   "stale": 0,
+   "height": 4367,
+   "slots": [
+    "nqx-cockpit:on",
+    "nqx-chart:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "accounts@1440": {
+   "words": 127,
+   "longest": "The numbers below are from the last report. The bots and the keep-alive only run while the PC and NinjaTrader are on.",
+   "fonts": [
+    [
+     "12px",
+     22
+    ],
+    [
+     "10px",
+     17
+    ],
+    [
+     "13px",
+     15
+    ],
+    [
+     "11px",
+     5
+    ],
+    [
+     "20px",
+     4
+    ],
+    [
+     "16px",
+     4
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     72
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     5
+    ],
+    [
+     "20px",
+     5
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.05)",
+     4
+    ],
+    [
+     "rgba(241, 193, 75, 0.07)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 26,
+   "dashes": 0,
+   "stale": 0,
+   "height": 653,
+   "slots": [
+    "nqx-accounts:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "perf@1440": {
+   "words": 871,
+   "longest": "Right column: trades \u00b7 win rate. Zlarior's accounts also run ATLAS (combo), so one account can hold both bots; a PC fill with no bot tag shows as Untagged and s",
+   "fonts": [
+    [
+     "12px",
+     86
+    ],
+    [
+     "12.5px",
+     77
+    ],
+    [
+     "13px",
+     59
+    ],
+    [
+     "11px",
+     48
+    ],
+    [
+     "10px",
+     46
+    ],
+    [
+     "14px",
+     31
+    ],
+    [
+     "16px",
+     25
+    ],
+    [
+     "17px",
+     19
+    ],
+    [
+     "9.5px",
+     15
+    ],
+    [
+     "10.5px",
+     13
+    ]
+   ],
+   "families": [
+    [
+     "Inter",
+     272
+    ],
+    [
+     "-apple-system",
+     145
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     12
+    ],
+    [
+     "Cinzel",
+     7
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     24
+    ],
+    [
+     "18px",
+     7
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "16px",
+     4
+    ],
+    [
+     "20px",
+     3
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(0, 0, 0, 0.45)",
+     12
+    ],
+    [
+     "rgb(12, 10, 18)",
+     8
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     4
+    ],
+    [
+     "rgba(12, 10, 18, 0.78)",
+     4
+    ],
+    [
+     "rgba(0, 0, 0, 0.35)",
+     2
+    ],
+    [
+     "rgba(6, 4, 11, 0.8)",
+     1
+    ],
+    [
+     "rgb(8, 6, 14)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 13,
+   "dollars": 46,
+   "dashes": 0,
+   "stale": 0,
+   "height": 5720,
+   "slots": [
+    "nqx-perf:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "market@1440": {
+   "words": 912,
+   "longest": "$ per MNQ ($2 a point). Price: PC bot levels, 4 min old. Gold = the bots' own sweep levels (PC). Levels older than 2 trading days are hidden; the liquidity map ",
+   "fonts": [
+    [
+     "13px",
+     40
+    ],
+    [
+     "12px",
+     31
+    ],
+    [
+     "12.5px",
+     27
+    ],
+    [
+     "11.5px",
+     23
+    ],
+    [
+     "13.5px",
+     20
+    ],
+    [
+     "14px",
+     17
+    ],
+    [
+     "11px",
+     17
+    ],
+    [
+     "15px",
+     14
+    ],
+    [
+     "17px",
+     9
+    ],
+    [
+     "22px",
+     6
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     206
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     21
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     13
+    ],
+    [
+     "18px",
+     10
+    ],
+    [
+     "12px",
+     8
+    ],
+    [
+     "20px",
+     2
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(15, 12, 22)",
+     11
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     6
+    ],
+    [
+     "rgba(12, 10, 18, 0.82)",
+     5
+    ],
+    [
+     "rgb(0, 0, 0)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 11,
+   "dashes": 0,
+   "stale": 3,
+   "height": 2672,
+   "slots": [
+    "nqx-market:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "system@1440": {
+   "words": 148,
+   "longest": "Reads the PC's public status post only (core ~15 min, report ~hourly). Nothing here arms or trades. Ages count up live.",
+   "fonts": [
+    [
+     "12px",
+     10
+    ],
+    [
+     "13px",
+     10
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "11px",
+     6
+    ],
+    [
+     "15px",
+     3
+    ],
+    [
+     "10px",
+     3
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "19px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     43
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     3
+    ],
+    [
+     "50%",
+     2
+    ],
+    [
+     "12px",
+     2
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(29, 24, 40)",
+     2
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 1,
+   "stale": 0,
+   "height": 988,
+   "slots": [
+    "nqx-system:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "journal@1440": {
+   "words": 273,
+   "longest": "These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.",
+   "fonts": [
+    [
+     "11px",
+     44
+    ],
+    [
+     "12px",
+     35
+    ],
+    [
+     "13.5px",
+     31
+    ],
+    [
+     "13px",
+     20
+    ],
+    [
+     "14px",
+     15
+    ],
+    [
+     "10px",
+     7
+    ],
+    [
+     "24px",
+     6
+    ],
+    [
+     "16px",
+     5
+    ],
+    [
+     "18px",
+     4
+    ],
+    [
+     "17px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "system-ui",
+     93
+    ],
+    [
+     "-apple-system",
+     77
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     5
+    ],
+    [
+     "18px",
+     5
+    ],
+    [
+     "12px",
+     5
+    ],
+    [
+     "20px",
+     2
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(4, 3, 10)",
+     5
+    ],
+    [
+     "rgba(0, 0, 0, 0.5)",
+     4
+    ],
+    [
+     "rgb(10, 8, 16)",
+     1
+    ],
+    [
+     "rgb(11, 10, 14)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 5,
+   "dollars": 15,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1783,
+   "slots": [
+    "nqx-journal:on"
+   ],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  },
+  "more@1440": {
+   "words": 1056,
+   "longest": "The bars come from your PC's NinjaTrader about every hour while the bots trade (01:50-16:10 ET) and right after each entry or exit; it never shows made-up price",
+   "fonts": [
+    [
+     "15px",
+     102
+    ],
+    [
+     "12px",
+     71
+    ],
+    [
+     "14px",
+     50
+    ],
+    [
+     "13px",
+     43
+    ],
+    [
+     "16px",
+     24
+    ],
+    [
+     "17px",
+     15
+    ],
+    [
+     "18px",
+     13
+    ],
+    [
+     "19px",
+     5
+    ],
+    [
+     "22px",
+     3
+    ],
+    [
+     "12.5px",
+     2
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     244
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     66
+    ],
+    [
+     "system-ui",
+     23
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     16
+    ],
+    [
+     "14px",
+     13
+    ],
+    [
+     "12px",
+     7
+    ],
+    [
+     "18px",
+     7
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.06)",
+     7
+    ],
+    [
+     "rgb(22, 19, 30)",
+     5
+    ],
+    [
+     "rgb(13, 10, 20)",
+     3
+    ],
+    [
+     "rgba(14, 12, 20, 0.8)",
+     2
+    ],
+    [
+     "rgb(7, 5, 11)",
+     1
+    ],
+    [
+     "rgba(0, 0, 0, 0.35)",
+     1
+    ],
+    [
+     "rgb(0, 0, 0)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 13,
+   "dollars": 36,
+   "dashes": 0,
+   "stale": 0,
+   "height": 6698,
+   "slots": [],
+   "sideways": false,
+   "gl": 0,
+   "errors": []
+  }
+ },
+ "labs": {
+  "lab-accounts.html": {
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ],
+   "words": 146,
+   "longest": "The numbers below are from the last report. The bots and the keep-alive only run while the PC and NinjaTrader are on.",
+   "fonts": [
+    [
+     "12px",
+     24
+    ],
+    [
+     "10px",
+     17
+    ],
+    [
+     "13px",
+     15
+    ],
+    [
+     "11px",
+     5
+    ],
+    [
+     "15px",
+     4
+    ],
+    [
+     "16px",
+     4
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     74
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     5
+    ],
+    [
+     "20px",
+     5
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.05)",
+     4
+    ],
+    [
+     "rgba(241, 193, 75, 0.07)",
+     1
+    ]
+   ],
+   "smallTaps": 1,
+   "smallTapEx": [
+    {
+     "t": "\u2039 NQ",
+     "w": 26,
+     "h": 15
+    }
+   ],
+   "emoji": 0,
+   "dollars": 7,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1069
+  },
+  "lab-chart.html": {
+   "errors": [],
+   "words": 41,
+   "longest": "The PC has not sent chart bars yet. New bars come from its NinjaTrader about every hour while the bots trade (01:50-16:10 ET) and right after each entry or exit",
+   "fonts": [
+    [
+     "13.3333px",
+     7
+    ],
+    [
+     "13px",
+     2
+    ],
+    [
+     "18px",
+     1
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "system-ui",
+     11
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     1
+    ],
+    [
+     "rgb(7, 5, 11)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 0,
+   "stale": 0,
+   "height": 657
+  },
+  "lab-cockpit.html": {
+   "errors": [],
+   "words": 64,
+   "longest": "No chart report from the PC yet, so no open trade can be shown. The PC posts its bars and open trades about every hour while the bots trade (01:50-16:10 ET) and",
+   "fonts": [
+    [
+     "13px",
+     11
+    ],
+    [
+     "18px",
+     1
+    ],
+    [
+     "17px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     13
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     1
+    ]
+   ],
+   "smallTaps": 8,
+   "smallTapEx": [
+    {
+     "t": "all",
+     "w": 14,
+     "h": 32
+    },
+    {
+     "t": "long pair",
+     "w": 54,
+     "h": 32
+    },
+    {
+     "t": "ATLAS short",
+     "w": 76,
+     "h": 32
+    },
+    {
+     "t": "break-even",
+     "w": 70,
+     "h": 32
+    },
+    {
+     "t": "stale",
+     "w": 29,
+     "h": 32
+    },
+    {
+     "t": "flat",
+     "w": 20,
+     "h": 32
+    },
+    {
+     "t": "no report",
+     "w": 57,
+     "h": 32
+    },
+    {
+     "t": "real feed",
+     "w": 54,
+     "h": 32
+    }
+   ],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 0,
+   "stale": 0,
+   "height": 318
+  },
+  "lab-design.html": {
+   "errors": [],
+   "words": 477,
+   "longest": "OLYMPUS NIGHT: black, violet outlines + glow, gold only for small accents, mint = good, red = bad.",
+   "fonts": [
+    [
+     "13px",
+     92
+    ],
+    [
+     "11px",
+     58
+    ],
+    [
+     "10px",
+     32
+    ],
+    [
+     "15px",
+     14
+    ],
+    [
+     "18px",
+     6
+    ],
+    [
+     "16px",
+     6
+    ],
+    [
+     "21.06px",
+     6
+    ],
+    [
+     "14px",
+     5
+    ],
+    [
+     "39px",
+     3
+    ],
+    [
+     "32px",
+     2
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     231
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     24
+    ],
+    [
+     "14px",
+     11
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(157, 89, 238, 0.05)",
+     6
+    ],
+    [
+     "rgba(157, 89, 238, 0.04)",
+     4
+    ],
+    [
+     "rgba(239, 68, 68, 0.05)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 2,
+   "dollars": 29,
+   "dashes": 0,
+   "stale": 2,
+   "height": 6173
+  },
+  "lab-frame.html": {
+   "errors": [],
+   "words": 80,
+   "longest": "An old card: the verdict in the top bar reads its rows (none here: grey NO DATA; ?gates=1 adds 3 test rows).",
+   "fonts": [
+    [
+     "10.5px",
+     7
+    ],
+    [
+     "14px",
+     6
+    ],
+    [
+     "17px",
+     5
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "34px",
+     1
+    ],
+    [
+     "13px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "system-ui",
+     21
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     5
+    ],
+    [
+     "12px",
+     3
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     5
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 1,
+   "stale": 0,
+   "height": 1389
+  },
+  "lab-journal.html": {
+   "errors": [],
+   "words": 225,
+   "longest": "These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.",
+   "fonts": [
+    [
+     "11px",
+     44
+    ],
+    [
+     "12px",
+     37
+    ],
+    [
+     "13.5px",
+     30
+    ],
+    [
+     "14px",
+     15
+    ],
+    [
+     "13px",
+     14
+    ],
+    [
+     "10px",
+     7
+    ],
+    [
+     "24px",
+     6
+    ],
+    [
+     "16px",
+     5
+    ],
+    [
+     "18px",
+     4
+    ]
+   ],
+   "families": [
+    [
+     "system-ui",
+     110
+    ],
+    [
+     "-apple-system",
+     52
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     5
+    ],
+    [
+     "12px",
+     5
+    ],
+    [
+     "14px",
+     3
+    ],
+    [
+     "20px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(4, 3, 10)",
+     5
+    ],
+    [
+     "rgba(0, 0, 0, 0.5)",
+     2
+    ],
+    [
+     "rgb(10, 8, 16)",
+     1
+    ],
+    [
+     "rgb(11, 10, 14)",
+     1
+    ]
+   ],
+   "smallTaps": 2,
+   "smallTapEx": [
+    {
+     "t": "demo",
+     "w": 32,
+     "h": 15
+    },
+    {
+     "t": "real",
+     "w": 21,
+     "h": 15
+    }
+   ],
+   "emoji": 5,
+   "dollars": 15,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2341
+  },
+  "lab-market.html": {
+   "errors": [],
+   "words": 397,
+   "longest": "$ per MNQ ($2 a point). Price: last close (liquidity map), 3 days old. Gold = the bots' own sweep levels (PC). Levels older than 2 trading days are hidden; the ",
+   "fonts": [
+    [
+     "11.5px",
+     23
+    ],
+    [
+     "13px",
+     17
+    ],
+    [
+     "12.5px",
+     12
+    ],
+    [
+     "12px",
+     9
+    ],
+    [
+     "15px",
+     6
+    ],
+    [
+     "22px",
+     6
+    ],
+    [
+     "10.5px",
+     5
+    ],
+    [
+     "11px",
+     5
+    ],
+    [
+     "8.5px",
+     4
+    ],
+    [
+     "20px",
+     4
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     104
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     14
+    ],
+    [
+     "18px",
+     5
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(15, 12, 22)",
+     10
+    ],
+    [
+     "rgba(241, 193, 75, 0.08)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 4,
+   "dashes": 0,
+   "stale": 5,
+   "height": 2876
+  },
+  "lab-perf.html": {
+   "errors": [],
+   "words": 518,
+   "longest": "Right column: trades \u00b7 win rate. Zlarior's accounts also run ATLAS (combo), so one account can hold both bots; a PC fill with no bot tag shows as Untagged and s",
+   "fonts": [
+    [
+     "12.5px",
+     72
+    ],
+    [
+     "11px",
+     48
+    ],
+    [
+     "10px",
+     46
+    ],
+    [
+     "13px",
+     40
+    ],
+    [
+     "12px",
+     30
+    ],
+    [
+     "17px",
+     18
+    ],
+    [
+     "9.5px",
+     15
+    ],
+    [
+     "10.5px",
+     13
+    ],
+    [
+     "14px",
+     9
+    ],
+    [
+     "18px",
+     4
+    ]
+   ],
+   "families": [
+    [
+     "Inter",
+     297
+    ],
+    [
+     "system-ui",
+     2
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     13
+    ],
+    [
+     "18px",
+     7
+    ],
+    [
+     "14px",
+     2
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(0, 0, 0, 0.45)",
+     12
+    ],
+    [
+     "rgba(0, 0, 0, 0.35)",
+     2
+    ],
+    [
+     "rgba(0, 0, 0, 0.5)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 3,
+   "dollars": 46,
+   "dashes": 0,
+   "stale": 0,
+   "height": 4889
+  },
+  "lab-system.html": {
+   "errors": [],
+   "words": 148,
+   "longest": "Reads the PC's public status post only (core ~15 min, report ~hourly). Nothing here arms or trades. Ages count up live.",
+   "fonts": [
+    [
+     "12px",
+     10
+    ],
+    [
+     "13px",
+     10
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "11px",
+     6
+    ],
+    [
+     "15px",
+     3
+    ],
+    [
+     "10px",
+     3
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "24px",
+     1
+    ],
+    [
+     "19px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     43
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     5
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "50%",
+     2
+    ],
+    [
+     "22px",
+     1
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(29, 24, 40)",
+     5
+    ],
+    [
+     "rgba(157, 89, 238, 0.04)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "dollars": 0,
+   "dashes": 1,
+   "stale": 0,
+   "height": 1409
+  }
+ },
+ "tabs": [
+  "trade",
+  "accounts",
+  "perf",
+  "market",
+  "system",
+  "journal",
+  "more"
+ ],
+ "dock390": [
+  "Trade",
+  "Accounts",
+  "Perf",
+  "Market",
+  "System",
+  "Journal",
+  "More"
+ ],
+ "dock1440": [
+  "Trade",
+  "Accounts",
+  "Performance",
+  "Market",
+  "System",
+  "Journal",
+  "More"
+ ],
+ "build": {}
+}
