@@ -40,8 +40,8 @@ def read(p: str) -> str:
 
 
 def static() -> None:
-    js, land, css, gl = (read(os.path.join(NQ, f)) for f in ("x-worlds.js", "x-worlds-land.js", "x-worlds.css", "x-gl.js"))
-    size = len(js.encode()) + len(land.encode())
+    js, land, css, gl = (read(os.path.join(NQ, f)) for f in ("x-worlds-m.js", "x-worlds-landm.js", "x-worlds.css", "x-gl.js"))
+    size = len(js.encode()) + len(land.encode()) + sum(os.path.getsize(os.path.join(NQ, f)) for f in ("x-worlds.js", "x-worlds-land.js"))
     check(f"a. lane js {size // 1024} KB <= 140 KB", size <= 140 * 1024)
     code = js + land
     check("a. no WebGL context of its own (the shared NQX.gl.view)", "getContext" not in code and "WebGLRenderer" not in code and "NQX.gl" in js or "G.view(" in js)
@@ -142,6 +142,33 @@ def browser() -> None:
                 open: L.clockOf(et(2026, 12, 3, 18, 0)), mid: L.clockOf(et(2026, 12, 4, 5, 30)), none: L.landOf(null) } }""")
             check("d. landOf: the last session's bars", d["n"] and d["n"] == d["path"] and d["act"] in ("volume", None), d)
             check("d. clockOf: weekend + halt = null, 18:00 = 0, 05:30 = 0.5", d["sat"] is None and d["halt"] is None and d["open"] == 0 and abs(d["mid"] - 0.5) < 1e-6 and d["none"] is None, d)
+            ctx.close()
+
+            # e. the frame's way: both loaders as type=module, NO live bars (ntfy blocked, not demo): the landscape comes from the file, never the grid
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
+            page = ('<!doctype html><html data-nqgl-ambient="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-worlds.css?v=2"></head><body><section id="w"></section>'
+                    '<script src="x-gl.js?v=2"></script><script type="module" src="x-worlds-land.js?v=2"></script><script type="module" src="x-worlds.js?v=2"></script>'
+                    '<script type="module">window.__w = NQX.worlds.mount(document.getElementById("w"), {});</script></body></html>')
+            ctx.route(re.compile(r".*/nq/__frame\.html$"), lambda r: r.fulfill(status=200, content_type="text/html", body=page))
+            p = ctx.new_page()
+            errs3: list[str] = []
+            p.on("pageerror", lambda e: errs3.append(str(e)))
+            p.on("console", lambda m: errs3.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+            p.goto(base.replace("lab-worlds.html", "__frame.html"))
+            try:
+                p.wait_for_function("() => NQX.worlds && NQX.worlds.land && NQX.worlds.land.state().n > 10", timeout=20000)
+            except Exception:
+                pass
+            p.wait_for_timeout(4000)
+            e = p.evaluate("() => ({ land: NQX.worlds.land ? NQX.worlds.land.state() : null, gl: !!(NQX.gl && NQX.gl.ambient && NQX.gl.ambient.land),"
+                           " planets: document.querySelectorAll('.xw-planet').length, nq: (document.querySelector('.xw-nq') || {}).textContent })")
+            check("e. loaded as type=module: no 'export' / 'import' errors", not errs3, errs3[:3])
+            check("e. no live bars: the landscape from the futures file (dated, with volume)", e["land"] and e["land"]["src"] == "file" and e["land"]["n"] > 100 and e["land"]["act"] == "volume" and e["gl"], e)
+            check("e. the Worlds section mounts through the module loader", e["planets"] >= 1 and "futures file" in (e["nq"] or ""), e)
+            p.wait_for_timeout(1500)
+            p.screenshot(path=os.path.join(SHOTS, "landscape-file-390.png"))
             ctx.close()
         finally:
             b.close()
