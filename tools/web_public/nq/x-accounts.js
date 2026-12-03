@@ -538,6 +538,9 @@ function glRings(row, specs, money) {
       };
       // v8 3D: the hero ring leans back and follows the page tilt (frame's --nq-tx / --nq-ty on <html>) + a slow sway; read every 250 ms
       const hero = gs[specs.findIndex((sp) => sp.big)] || null, RS = document.documentElement; let tx = 0, ty = 0, rd = 0;
+      // v8 critic r2: a glowing satellite orbits the room ring's head (the real room %), in depth (it passes in front of and behind the ring)
+      const hs = specs.find((sp) => sp.big), sat = hero && hs && hs.frac > 0 && c.h.glowSprite ? c.h.glowSprite('gold', 0.42) : null;
+      if (sat) hero.add(sat);
       const mny = money ? moneyStream(c, money.frac, c.h.color ? c.h.color('gold') : (c.C || {}).gold) : null;
       const placeM = (w, h) => {
         if (!mny) return;
@@ -558,6 +561,7 @@ function glRings(row, specs, money) {
             const sw = Math.sin(now / 2400) * 0.06;
             hero.rotation.x += ((-0.32 + ty * 0.35) - hero.rotation.x) * 0.08; hero.rotation.y += ((sw + tx * 0.35) - hero.rotation.y) * 0.08;
           }
+          if (sat) { const a = Math.PI / 2 - hs.frac * Math.PI * 2, e = performance.now() / 900; sat.position.set(Math.cos(a) * (1 + 0.2 * Math.cos(e)), Math.sin(a) * (1 + 0.2 * Math.cos(e)), 0.28 * Math.sin(e)); }
           if (mny) mny.tick();
         },
         resize(w, h) { place(w, h); placeM(w, h); if (c.invalidate) c.invalidate(60); },

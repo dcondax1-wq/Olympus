@@ -199,3 +199,6 @@
 @keyframes xa-ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
 .xa-peta{color:var(--x-gold)}
 @media (prefers-reduced-motion:reduce){.xa-ocomet,.xa-beacon::before,.xa-beacon::after{animation:none}}
+/* v8 critic r2: the hero caption clear of the number's glow line; the soft "no report" note = one 36 px holo chip (the red alarm stays a box) */
+.xacc .xa-hero0 .xa-hsub{margin-top:16px}
+.xa-banner.xa-warn{display:inline-flex;min-height:36px;padding:0 var(--x-3);border-radius:var(--x-r-pill);font-size:var(--x-t-caption);border:1px solid rgba(var(--x-violet-rgb),.6);background:rgba(var(--x-violet-rgb),.12);box-shadow:0 0 12px rgba(var(--x-violet-rgb),.35)}
