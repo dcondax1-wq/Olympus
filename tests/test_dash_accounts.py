@@ -270,6 +270,10 @@ def part_j(br, origin):
     check("j. snapshot(): Builder 50K eval $51,240, $1,760 to pass (target $3,000), armed; no ids / digits anywhere",
           z.get("balance") == 51240 and z["progress"]["toGo"] == 1760 and z["progress"]["target"] == 3000 and z["armed"] == "armed"
           and not re.search(r"mffu50k|b25k_2|acct|blitz|\d{4,}\b(?!\.)", json.dumps([x["key"] + x["name"] for x in sn["accounts"]]), re.I), z)
+    tl = p.evaluate("() => { const W = NQX.accounts.build(NQX.accounts.demoFeed(Date.now() / 1000), Date.now() / 1000); return W.tiles.map((x) => [x.key, x.dll]); }")
+    D = dict((k, v) for k, v in tl)
+    check("j. features lane: each tile carries dll (acctcore.dllOf): Builder 50K $0 of $1,000, 25K #2 $86 of $600; snapshot has it too",
+          D["zlarior"] and D["zlarior"]["of"] == 1000 and D["fresh25"] and D["fresh25"]["used"] == 86 and D["fresh25"]["of"] == 600 and A["fresh25"]["dll"]["used"] == 86, (D, A["fresh25"].get("dll")))
     check("j. no console error", not errs, errs[:3])
     ctx.close()
 

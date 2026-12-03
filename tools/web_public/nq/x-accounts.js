@@ -196,7 +196,8 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     armed: { state: st, text: { armed: 'ARMED', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
     source, clock: c.clock ? { left: c.clock.left, lvl: c.clock.lvl, text: c.clock.leftText, hard: c.clock.hardText } : null,
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
-    payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },   // the PC's funded tracker: payouts taken, $ paid to you
+    payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },
+    dll: c.x.dll || null,   // features lane (Risk Shield): acctcore.dllOf {used, of, frac, text, lvl} | null (the daily-loss room, soft pause)   // the PC's funded tracker: payouts taken, $ paid to you
   };
 }
 
@@ -790,7 +791,7 @@ export async function summary(base, nowS) {
  *    progress: { kind: 'pass'|'payout', pct 0-100 | null, toGo: $ | null, label ('to pass'|'1st payout'|'to payout'), target: $ (profit to reach) | null, then: { ask, at } | null },
  *    room: { usd | null, pct 0-100 | null, of: $ (the max loss) | null, lvl 'ok'|'warn'|'bad'|'none' },
  *    payouts: { n | null, paid: $ | null }, armed: 'armed'|'on'|'off'|'unknown',
- *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null },
+ *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null }, dll: { used $, of $, pct, lvl } | null (daily loss used),
  *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
 export async function snapshot(base, nowS, opts) {
   const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await load(base), t), f = W.fleet;
@@ -803,6 +804,7 @@ export async function snapshot(base, nowS, opts) {
       room: Object.freeze({ usd: x.room.usd, pct: fr(x.room.frac), of: num(String(x.room.of || '').replace(/[$,]/g, '')), lvl: x.room.lvl }),
       payouts: Object.freeze({ n: x.payouts ? x.payouts.n : null, paid: x.payouts ? x.payouts.paid : null }), armed: x.armed.state,
       best: Object.freeze({ pct: x.cons.none || x.cons.frac === null || x.cons.frac === undefined ? null : Math.round(x.cons.frac * 100), rule: x.cons.none ? null : x.cons.rule, ok: x.cons.none ? null : x.cons.ok ?? null }),
+      dll: x.dll ? Object.freeze({ used: x.dll.used, of: x.dll.of, pct: Math.round(x.dll.frac * 100), lvl: x.dll.lvl }) : null,
       days: Object.freeze({ n: x.days.n, need: x.days.need }), source: x.source.kind, ageS: x.source.ageS, ts: x.source.ageS === null ? null : Math.round(t - x.source.ageS) });
   });
   return Object.freeze({ t: Math.round(t), demo, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, Math.round(t - f.reportT)), n: f.n, armed: f.armed, accounts: Object.freeze(accounts) });
