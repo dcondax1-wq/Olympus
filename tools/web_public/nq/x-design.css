@@ -330,3 +330,4 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 .x-hero { background-image: radial-gradient(rgba(218, 203, 240, .12) 1px, transparent 1.2px), linear-gradient(165deg, rgba(34, 20, 58, .66), rgba(10, 6, 18, .6) 50%, rgba(4, 2, 8, .68)); }
 .x-card[data-z="3"], .x-card--raise { background: linear-gradient(165deg, rgba(34, 20, 58, .72), rgba(8, 5, 14, .68) 50%, rgba(4, 2, 8, .74)); }
 :where(:root) { --x-muted: #aaa3bd; }
+:root:root[data-nqf] #app :is(h1, h2, h3, h4) { font-family: var(--x-display); }   /* the site kit's #app heading rules are id-specific: outrank them on the deck page */
