@@ -738,3 +738,4 @@ AREAS["nq"].append("hub_orderflow")   # brain-orderflow 2026-12-02: order-flow b
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["nq"].append("prop_cards")   # e6-prop 2026-12-03: Payout readiness card ("pr") on NQ Accounts + the red order-problem banner ("op" < 24 h) on the NQ home
