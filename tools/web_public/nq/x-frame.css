@@ -57,7 +57,7 @@ html[data-nqf] #app > header.nqf-top > .tags > #lite { left: calc(var(--sl, 0px)
 .nqf-grid, .nqf-now, .nqf-main, .nqf-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
 .nqf-panel > *, .nqf-now > * { min-width: 0; }
 .nqf-now { position: relative; }
-.nqx-slot { min-width: 0; }
+.nqx-slot { min-width: 0; justify-self: stretch; }   /* a lane root never shrinks to fit (motion v7: Perf x194 w2 step) */
 @media (prefers-reduced-motion: no-preference) {
   .nqf-panel.nqf-in { animation: nqf-in .24s cubic-bezier(.2, .9, .25, 1) both; }
 }
