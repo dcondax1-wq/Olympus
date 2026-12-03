@@ -400,7 +400,8 @@ function ring(o) {
   if (o.k) w.dataset.k = o.k;
   w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up';
   const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
-  const s = sv('svg', { viewBox: '0 0 64 64', width: 84, height: 84, class: 'xa-rsvg', 'aria-hidden': 'true' });   // fixed size: no layout shift
+  const SZ = o.size || 84;
+  const s = sv('svg', { viewBox: '0 0 64 64', width: SZ, height: SZ, class: 'xa-rsvg', 'aria-hidden': 'true' });   // fixed size: no layout shift
   const defs = sv('defs'), g = sv('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 });
   g.append(sv('stop', { offset: 0, style: `stop-color:${TONE.violet}` }), sv('stop', { offset: 1, style: `stop-color:${TONE[o.tone] || TONE.up}` }));
   defs.appendChild(g); s.appendChild(defs);
@@ -408,12 +409,24 @@ function ring(o) {
     sv('circle', { cx: 32, cy: 32, r, class: 'xa-rarc', stroke: `url(#${id})`, 'stroke-opacity': f > 0 ? 1 : 0, 'stroke-dasharray': `${(C * f).toFixed(2)} ${(C * (1 - f) + 0.01).toFixed(2)}`, transform: 'rotate(-90 32 32)' }));
   if (o.tick !== undefined && o.tick !== null) { const a = (clamp01(o.tick) * 360 - 90) * Math.PI / 180; s.appendChild(sv('line', { x1: 32 + 21 * Math.cos(a), y1: 32 + 21 * Math.sin(a), x2: 32 + 31 * Math.cos(a), y2: 32 + 31 * Math.sin(a), class: 'xa-rtick' })); }
   w.appendChild(s);
-  const mid = el('div', 'xa-rmid'); mid.append(el('b', 'x-num', o.value), el('small', null, o.sub || ''));
+  if (o.mini) { w.classList.add('xa-ring--s'); return w; }
+  const mid = el('div', 'xa-rmid'); mid.style.height = `${SZ}px`;
+  const vb = el('b', 'x-num', o.value); if (o.vk) vb.dataset.k = o.vk;
+  mid.append(vb, el('small', null, o.sub || ''));
   w.appendChild(mid);
-  w.appendChild(el('span', 'xa-rlab', o.label));
+  if (o.label) w.appendChild(el('span', 'xa-rlab', o.label));
   return w;
 }
-/** the card's 3 rings as ONE view of the shared engine (lane gl, NQX.gl.view: one WebGL context for the page). Still view: it renders
+/** a secondary gauge: a 46 px ring + label / value / sub beside it (critic r1: Room is the hero ring, the rest are chips) */
+function chip(o) {
+  const c = el('div', 'xa-chip'); if (o.k) c.dataset.k = o.k; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${o.label}: ${o.value}${o.sub ? ' ' + o.sub : ''}`);
+  if (o.dn) c.classList.add('xa-t-dn');
+  const r = ring({ ...o, k: null, size: 46, mini: true }); c.appendChild(r);
+  const t = el('div', 'xa-ct'); t.append(el('span', 'xa-rlab', o.label), el('b', 'xa-cv x-num xa-' + (o.dn ? 'dn' : 'n'), o.value)); if (o.sub) t.appendChild(el('small', null, o.sub));
+  c.appendChild(t);
+  return c;
+}
+/** the card's rings as ONE view of the shared engine (lane gl, NQX.gl.view: one WebGL context for the page). Still view: it renders
  *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
  *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
 const GLC = { up: 'mint', warn: 'gold', gold: 'gold', dn: 'red', violet: 'violet', none: 'violetMid' };
@@ -425,11 +438,12 @@ function glRings(row, specs) {
       const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid' }); c.scene.add(g); return g; });
       const place = (w, h) => {
         if (!w || !h) return;
-        const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, cols = row.children.length > 1 ? [...row.querySelectorAll('.xa-ring')] : [];
+        const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
         const R = row.getBoundingClientRect();
         gs.forEach((g, i) => {
-          const r = cols[i] ? cols[i].getBoundingClientRect() : null, cx = r ? r.left + r.width / 2 - R.left : ((i + 0.5) * w) / gs.length;
-          g.position.set((cx - w / 2) * upp, (h / 2 - 42) * upp, 0); g.scale.setScalar(34 * upp);
+          const r = svgs[i] ? svgs[i].getBoundingClientRect() : null; if (!r) return;
+          const cx = r.left + r.width / 2 - R.left, cy = r.top + r.height / 2 - R.top;
+          g.position.set((cx - w / 2) * upp, (h / 2 - cy) * upp, 0); g.scale.setScalar((r.width * 26 / 64) * upp);
         });
       };
       place(row.clientWidth, row.clientHeight);
@@ -503,35 +517,39 @@ function vault(T, onOpen, demo, nowS) {
   // line 1: stage · armed · source; line 2: balance · today
   const hd = el('div', 'xa-vh');
   const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
-  const arm = el('span', 'xa-arm xa-a-' + av[0], av[1]); arm.dataset.k = 'armed';
-  const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : '—'); src.dataset.k = 'src';
-  hd.append(stg, arm, src);
+  const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
+  hd.appendChild(stg);
+  if (T.armed.state !== 'unknown') { const arm = el('span', 'xa-arm xa-a-' + av[0], av[1]); arm.dataset.k = 'armed'; hd.appendChild(arm); }
+  hd.appendChild(src);
   inner.appendChild(hd);
+  if (!T.has) {   // critic r1: an account with no numbers yet = one short row, never a card of dashes
+    art.classList.add('xa-mini'); src.textContent = 'not reported';
+    const open = () => onOpen(T); art.addEventListener('click', open);
+    art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    return art;
+  }
   const sub = el('div', 'xa-vsub');
   const bal = el('span', 'x-num', `${T.balance}${T.funded ? ' profit' : ''}`); bal.dataset.k = 'bal';
   const tod = el('span', 'x-num xa-' + T.today.lvl, T.today.text === '-' ? 'today —' : `${T.today.text} today`); tod.dataset.k = 'today';
   sub.append(bal, tod);
   inner.appendChild(sub);
-  // hero: the room to the floor
-  const hero = el('div', 'xa-hero x-lift xa-r-' + T.room.lvl);
-  const hl = el('span', 'xa-hl'); hl.append(icon('shield'), el('span', null, 'Room'));
-  hero.append(hl, T.room.usd === null ? Object.assign(el('b', 'xa-big x-num', '—'), { title: 'room: not reported' }) : odo(T.room.text, 'xa-big', 'room', T.room.usd),
-    el('small', 'xa-hof', T.room.frac === null ? 'not reported' : `of ${T.room.of}`));
-  if (T.room.usd === null) hero.children[1].dataset.k = 'room';
-  inner.appendChild(hero);
-  // three rings: room % · to pass / to payout · best day vs the rule (or traded days when there is no rule)
-  const rings = el('div', 'xa-rings x-lift');
-  rings.appendChild(ring({ k: 'ring-room', label: 'Room', frac: T.room.frac, value: T.room.frac === null ? '—' : `${Math.round(T.room.frac * 100)}%`, sub: 'left',
-    tone: T.room.lvl === 'bad' ? 'dn' : T.room.lvl === 'warn' ? 'warn' : T.room.lvl === 'none' ? 'none' : 'up' }));
-  rings.appendChild(ring({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big, sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : 'to go',
-    tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
-  if (!T.cons.none) rings.appendChild(ring({ k: 'ring-cons', label: `Best ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
-    value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, sub: 'best day', tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
-  else rings.appendChild(ring({ k: 'ring-days', label: 'Days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
-    value: T.days.n === null ? '—' : String(T.days.n), sub: T.days.need ? `of ${T.days.need}` : 'traded', tone: T.days.ok ? 'up' : 'warn' }));
-  inner.appendChild(rings);
-  rings.dataset.k = 'rings';
-  requestAnimationFrame(() => glRings(rings, [...rings.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up' }))));
+  // the hero ring (ROOM: the $ to the floor inside, % left under it) + 2 chips (to pass / to the 1st payout, best day vs the rule or days)
+  const main = el('div', 'xa-main x-lift');
+  const roomTone = T.room.lvl === 'bad' ? 'dn' : T.room.lvl === 'warn' ? 'warn' : T.room.lvl === 'none' ? 'none' : 'up';
+  const hr = ring({ k: 'ring-room', vk: 'room', label: '', frac: T.room.frac, value: T.room.usd === null ? '—' : T.room.text, size: 124,
+    sub: T.room.frac === null ? 'room · not reported' : `room · ${Math.round(T.room.frac * 100)}% left`, tone: roomTone });
+  hr.classList.add('xa-ring--hero', 'xa-r-' + T.room.lvl);
+  const side = el('div', 'xa-side2');
+  side.appendChild(chip({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big,
+    sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : 'to go', tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
+  if (!T.cons.none) side.appendChild(chip({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
+    value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, dn: T.cons.ok === false, tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
+  else side.appendChild(chip({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
+    value: T.days.n === null ? '—' : String(T.days.n), sub: T.days.need ? `of ${T.days.need}` : '', tone: T.days.ok ? 'up' : 'warn' }));
+  main.append(hr, side);
+  inner.appendChild(main);
+  main.dataset.k = 'rings';
+  requestAnimationFrame(() => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up' }))));
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
@@ -606,7 +624,7 @@ function sheetBody(T, demo) {
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  // motion r1: the skeleton holds the FINAL heights (390: fleet ~423 px, a vault ~289 px, a funded one ~369), so mounting moves nothing
+  // motion r1: the skeleton holds the FINAL heights (390: fleet ~423 px, a vault ~273 px, a funded one ~353), so mounting moves nothing
   s.appendChild(el('div', 'xa-sk0 xa-skf')); const g = el('div', 'xa-grid'); for (let i = 0; i < 4; i++) g.appendChild(el('div', 'xa-sk0 xa-skt' + (i === 1 ? ' xa-skt2' : ''))); s.appendChild(g);
   host.appendChild(s);
 }

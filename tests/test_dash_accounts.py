@@ -39,7 +39,7 @@ SMALL = """() => { const out = []; const w = document.createTreeWalker(document.
 TAPS = """() => [...document.querySelectorAll('#wall [role=button], #wall button, .x-sheet:not([hidden]) .x-sheet__close')].filter((e) => e.offsetParent)
   .map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length"""
 VAULTS = """() => { const t = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? (e.getAttribute('aria-label') && e.classList.contains('xa-odo') ? e.getAttribute('aria-label') : e.textContent) : null; };
-  const ring = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? { v: e.querySelector('.xa-rmid b').textContent, lab: e.querySelector('.xa-rlab').textContent, aria: e.getAttribute('aria-label'), dn: e.classList.contains('xa-t-dn') } : null; };
+  const ring = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? { v: (e.querySelector('.xa-cv') || e.querySelector('.xa-rmid b')).textContent, lab: (e.querySelector('.xa-rlab') || { textContent: '' }).textContent, aria: e.getAttribute('aria-label'), dn: e.classList.contains('xa-t-dn'), hero: e.classList.contains('xa-ring--hero') } : null; };
   return [...document.querySelectorAll('.xa-vault')].map((x) => ({ key: x.dataset.key, stage: x.dataset.stage, name: t(x, 'name'), st: t(x, 'stage'), armed: t(x, 'armed'),
     bal: t(x, 'bal'), today: t(x, 'today'), src: t(x, 'src'), age: !!x.querySelector('[data-k="age"].x-age'), room: t(x, 'room'),
     rRoom: ring(x, 'ring-room'), rGoal: ring(x, 'ring-goal'), rCons: ring(x, 'ring-cons'), rDays: ring(x, 'ring-days'), days: t(x, 'days'), k7: t(x, 'k7'),
@@ -117,7 +117,7 @@ def part_b(br, origin):
     tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card') && v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
     check("b. every vault is a design glass card with the CSS 3D tilt and design's icons", tilt["c"] and tilt["ico"] >= 4, tilt)
     p.wait_for_timeout(1500)
-    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-rings')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
+    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-main')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
           g["st"] is not None and all(m in ("3d", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
@@ -220,8 +220,27 @@ def part_h(br, origin):
       const w = document.getElementById('wall'); window.__wall.destroy(); window.__wall = window.NQX.accounts.mount(w, { base: './', demo: true }); }""")
     p.wait_for_selector(".xa-vault", timeout=30000)
     p.wait_for_timeout(900)
-    o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => s.getAttribute('width') === '84' && s.getAttribute('height') === '84') })")
-    check("h. mount = no page jump (CLS < 0.05 over the remount), ring svgs carry a fixed 84 x 84 size", o["cls"] < 0.05 and o["svg"], o)
+    o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => +s.getAttribute('width') > 0 && Math.round(s.getBoundingClientRect().width) === +s.getAttribute('width')) })")
+    check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
+    ctx.close()
+
+
+def part_i(br, origin):
+    """critic r1: Room is the ONE hero ring (124 px), the rest are 46 px chips; an account with no numbers is a short row, not a card of dashes"""
+    d = json.loads(AK.read(POST))
+    d.pop("accounts", None)
+    d["life"]["acc"].pop("rapid", None)
+    d["mf"]["a"] = [r for r in d["mf"]["a"] if r.get("id") != "rapid"]
+    ctx, p, errs, off = lab(br, origin)
+    o0 = p.evaluate("""() => [...document.querySelectorAll('.xa-vault')].map((v) => ({ hero: v.querySelectorAll('.xa-ring--hero').length, big: v.querySelector('.xa-ring--hero svg') ? v.querySelector('.xa-ring--hero svg').getBoundingClientRect().width : 0,
+      chips: v.querySelectorAll('.xa-chip').length, chipW: [...v.querySelectorAll('.xa-chip svg')].map((s) => Math.round(s.getBoundingClientRect().width)) }))""")
+    check("i. every vault: ONE hero ring (Room, 124 px) + 2 chips with 46 px rings", all(x["hero"] == 1 and round(x["big"]) == 124 and x["chips"] == 2 and x["chipW"] == [46, 46] for x in o0), o0)
+    mount_with(p, json.dumps(d), AK.read(BIZ))
+    o = p.evaluate("""() => { const v = document.querySelector('.xa-vault[data-key="rapid1"]'); return v ? { mini: v.classList.contains('xa-mini'), h: Math.round(v.getBoundingClientRect().height),
+      rings: v.querySelectorAll('.xa-ring').length, txt: v.textContent, marks: v.querySelectorAll('.x-age, .xa-arm').length } : null; }""")
+    check("i. no numbers -> one short row ('not reported', <= 80 px, no rings), ONE status mark (the age chip)",
+          o and o["mini"] and o["h"] <= 80 and o["rings"] == 0 and "not reported" in o["txt"] and o["marks"] <= 2, o)
+    check("i. no console error", not errs, errs[:3])
     ctx.close()
 
 
@@ -231,7 +250,7 @@ def part_f(br, origin):
     p.wait_for_timeout(200)
     o = p.evaluate("""() => ({ tf: getComputedStyle(document.querySelector('.xa-vault')).transform, rx: document.querySelector('.xa-vault').style.getPropertyValue('--x-rx'),
       n: document.querySelectorAll('.xa-vault').length, room: document.querySelector('[data-k="f-room"]').getAttribute('aria-label') })""")
-    pm = p.evaluate("[...document.querySelectorAll('.xa-rings')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
+    pm = p.evaluate("[...document.querySelectorAll('.xa-main')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
     check("f. reduced motion: the engine is off -> the SVG posters show (never blank)", pm and all(v == "visible" and m in ("poster", "none") for m, v in pm), pm)
     check("f. reduced motion: no tilt (flat transform), every number still there", o["tf"] in ("none", "") and not o["rx"] and o["n"] == 4 and o["room"] == "$900", o)
     ctx.close()
@@ -256,6 +275,7 @@ def main():
                 part_f(br, origin)
                 part_g(br, origin)
                 part_h(br, origin)
+                part_i(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
