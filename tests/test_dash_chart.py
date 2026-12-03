@@ -167,6 +167,8 @@ def test_real(br, shots):
               s["src"] == 180 and s["open"] == 2 and s["groups"] == 1 and s["closed"] == 3 and "LIVE" in s["age"] and "DEMO" not in s["age"] and not s["msg"] and not errs, (s, errs[:3]))
         check("c. the news time of the day (10:00 ET) is read from news_week.json; volume is said missing in words (the PC does not send it)",
               s["news"] == 1 and "No volume from the PC yet" in s["foot"], (s["news"], s["foot"]))
+        src = p.evaluate("(() => { const e = document.querySelector('.xch-src'); return e ? e.textContent : (window.NQX && NQX.design ? 'MISSING' : 'no design'); })()")
+        check("c. the source tag next to the age chip says the PC sends bars hourly (when design v6 is on the page)", src in ("PC · bars hourly", "no design"), src)
         shot(p, "5-real-fixture", shots)
         ctx.close()
         ctx, p, errs, seen, off = AK.page(br, origin, mock={f"/{NC.TOPIC}-bars/json": ""})

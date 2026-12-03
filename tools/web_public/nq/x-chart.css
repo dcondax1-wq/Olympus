@@ -102,3 +102,7 @@
 /* motion r3: no layout shift after mount. The footer reserves its two lines; the chip row keeps its space while loading */
 .xch-foot { min-height: 34px; }
 .xch-msg { position: absolute; }
+/* critic r2: the quote row is a muted caption (no outlined box); it lights up only under the crosshair */
+.xch-leg { border-color: transparent; background: linear-gradient(180deg, rgba(5, 3, 8, 0.85), rgba(5, 3, 8, 0)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.xch-leg .l1 b { color: var(--x-soft, #cfc3e6); }
+.xch-leg.on { background: rgba(22, 19, 30, 0.92); border-color: var(--x-glow); }

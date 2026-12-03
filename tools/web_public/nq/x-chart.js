@@ -168,7 +168,8 @@ function mount(root, ctx) {
   if (DS) {
     const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
     dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
-    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC'); cd.head.insertBefore(src, dAge ? dAge.el : null);
+    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC · bars hourly');
+    cd.head.insertBefore(src, dAge ? dAge.el : null);   // critic r2: the chip's age is the newest BAR's, and the PC sends bars about hourly
     age.hidden = true;                                           // the card's chip is the ONE age
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
     cd.body.append(head, box, tog, foot); root.appendChild(cd.el);
