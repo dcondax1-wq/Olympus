@@ -77,10 +77,12 @@
     let bc = null;
     try { if (!E.noChannel && typeof BroadcastChannel === 'function') { bc = new BroadcastChannel(CH); bc.onmessage = (ev) => takePeer(ev && ev.data); } } catch (e) { bc = null; }
 
+    // fix-pcfeed 12-03: on a page, each subscriber (and each latest() caller) runs in its own task: no single long task of every re-draw
+    const own = hasDoc && !E.noTimers ? (f) => setTimeout(f, 0) : (f) => f();
     function emit(src) {
       const j = S.mem; if (!j) return;
-      for (const f of Array.from(subs)) { try { f(copy(j), { src, at: S.at, age: age(j.t, now() / 1000) }); } catch (e) { /* one widget never breaks the rest */ } }
-      if (hasDoc && !E.noChannel) { try { root.dispatchEvent(new CustomEvent('nq-feed', { detail: { src, t: +j.t } })); } catch (e) { /* none */ } }   // window 'nq-feed': a page re-reads
+      for (const f of Array.from(subs)) own(() => { try { f(copy(j), { src, at: S.at, age: age(j.t, now() / 1000) }); } catch (e) { /* one widget never breaks the rest */ } });
+      if (hasDoc && !E.noChannel) own(() => { try { root.dispatchEvent(new CustomEvent('nq-feed', { detail: { src, t: +j.t } })); } catch (e) { /* none */ } });   // window 'nq-feed': a page re-reads
     }
     function keep(j, src, at) {
       const nowS = now() / 1000; if (!okPost(j, nowS)) return false;
@@ -192,7 +194,7 @@
     }
 
     /** the newest post now: the kept one when read < 60 s ago, else the network (one flight); null only with no post at all */
-    function latest(opts) { return refresh(!!(opts && opts.force)); }
+    function latest(opts) { const p = refresh(!!(opts && opts.force)); return hasDoc && !E.noTimers ? p.then((v) => new Promise((r) => own(() => r(v)))) : p; }
     /** the kept post, synchronously (localStorage / this page / another tab), or null */
     function cached() { return copy(S.mem); }
     /** cb(post, {src: cache|net|peer, at, age}) now (when a post is kept) and on every newer post; returns the unsubscribe */

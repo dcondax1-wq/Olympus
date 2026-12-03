@@ -173,6 +173,8 @@
   }
   const absUrl = (u) => { try { return new URL(u, document.baseURI).href; } catch (e) { return String(u); } };
 
+  // fix-pcfeed 12-03: every caller gets its answer in its own task, so the callers' re-draws are not one long task after the read
+  const later = (v) => (SHARED && typeof setTimeout === 'function' ? new Promise((r) => setTimeout(() => r(v), 0)) : v);
   async function fetchLatest(opts) {
     const o = opts || {}, f = o.fetch || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) return null;
@@ -186,10 +188,10 @@
     for (const u of feedUrls(feed)) {
       try {
         const j = await shared('poll ' + u, async () => { const r = await f(u, { cache: 'no-store' }); if (!r || !r.ok) return null; const t = await r.text(); const ks = feedKeys(feed); return parseLatest(ks.length ? await keepSigned(t, ks) : t); });
-        if (j) return SHARED ? copy(j) : j;
+        if (j) return later(SHARED ? copy(j) : j);
       } catch (e) { /* next */ }
     }
-    return null;
+    return later(null);
   }
 
   function mergeTrades(a, b) {
