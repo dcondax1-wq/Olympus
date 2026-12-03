@@ -139,7 +139,7 @@
           root.add(cable);
           var node = h.glowSprite(F.mode === 'dark' ? '#3a1020' : F.color, F.mode === 'flicker' ? 0.7 : 0.62), pip = h.glowSprite(F.color, 0.22);
           node.position.set(x, y, 0.02); pip.position.set(x, y, 0.03); root.add(node); root.add(pip);
-          var lab = h.textSprite(p.short, { height: 0.15, color: F.mode === 'flicker' ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: F.mode !== 'flicker' });
+          var lab = h.textSprite(p.short, { height: 0.16, color: F.mode === 'flicker' || F.mode === 'dark' ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: F.mode === 'pulse' });
           lab.position.set(x * 1.24, y * 1.24, 0.02); root.add(lab);
           nodes.push({ id: p.id, obj: node, cable: cable, F: F });
           if (F.mode === 'pulse' && !calm) for (var k = 0; k < F.n; k++) {
@@ -352,7 +352,7 @@
     nm.appendChild(el('span', 'xp-port-name', p.name));
     nm.appendChild(el('span', 'xp-cad', p.cadence));
     btn.appendChild(nm);
-    btn.appendChild(ageChip(p, now, state.demo));
+    if (state.demo || (p.state !== 'down' && p.state !== 'unknown')) btn.appendChild(ageChip(p, now, state.demo));   // DOWN / NO DATE: the pill alone (one mark)
     // the chip already says LIVE / STALE <date>; a pill only where it adds the state word (LATE, CHECK, DOWN, NO DATE): no doubled badges
     if (p.state !== 'live' && p.state !== 'stale') btn.appendChild(pillOf(p));
     c.appendChild(btn);
