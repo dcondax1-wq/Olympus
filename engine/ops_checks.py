@@ -947,7 +947,7 @@ def mffu_check_notice(hb: dict, view: dict, now) -> dict | None:
             se = sub.get("eval") or {}
             from . import accounts
             v = accounts.eval_view(se.get("days") or {}, se.get("start"), trading_day(now), now=now, plan=sub.get("plan_rules"),
-                                   anchor=se.get("anchor"))
+                                   anchor=se.get("anchor"), nt=se.get("nt"))
             rows.append({"name": (sub.get("account") or {}).get("name") or sub.get("name"), "balance": v["balance"],
                          "floor": v["floor"], "room": v["room"], "to_target": v["to_target"], "anchor": v.get("anchor")})
         except Exception:
