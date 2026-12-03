@@ -576,6 +576,11 @@
         lb.style.left = (p.fx * 100) + '%'; lb.style.top = 'calc(' + (p.fy * 100) + '% - 30px)'; lb.style.height = Math.max(44, 30 + (b.fy - p.fy) * (stage.clientHeight || 440)) + 'px';
         lb.appendChild(el('span', 'xcd-tag__n', DCODE[t.id] || t.name)); lb.appendChild(el('b', 'xcd-tag__v', t.score ? pct(t.score.pct).replace('.0%', '%') : DASH));
         lb.addEventListener('click', function () { open(k); }); labels.appendChild(lb);
+      });
+      // the list: its own tasks after a paint, 4 rows per slice (motion: no task over 120 ms at 4x CPU)
+      var rowsTodo = D.towers.map(function (t, k) { return [t, k]; });
+      function listSlice() {
+        rowsTodo.splice(0, 4).forEach(function (tk) { var t = tk[0], k = tk[1];
         var row = el('button', 'xcd-item' + (t.age.lag > 1 ? ' is-stale' : ''), null, { type: 'button' });
         row.appendChild(el('span', 'xcd-item__n', t.name));
         var v = el('b', 'xcd-item__v'); decode(v, t.stat ? t.stat.v : DASH, true); row.appendChild(v);
@@ -584,7 +589,10 @@
         row.addEventListener('click', function () { open(k); });
         if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(row, { z: 1 }); } catch (e) { /* v6 kit */ } }
         list.appendChild(row);
-      });
+        });
+        if (rowsTodo.length) later(listSlice);
+      }
+      later(listSlice);
       if (D.odds) {
         var cp = dproj(CORE_AT, asp), ob = el('button', 'xcd-tag xcd-tag--core', null, { type: 'button', 'aria-label': 'Odds sims: ' + (D.odds.stat ? D.odds.stat.v : DASH) });
         ob.style.left = (cp.fx * 100) + '%'; ob.style.top = (cp.fy * 100 + 7) + '%';
@@ -594,6 +602,7 @@
       idle(function () { if (!gl && w.NQX.gl) { try { gl = districtGl(stage, D); } catch (e) { gl = null; } } });
     }
     function idle(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 900 }); else setTimeout(fn, 60); }
+    function later(fn) { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(fn, 0); }); }
     var src = ctx.base.replace(/\/?$/, '/') + 'district.json';
     var p = ctx.feed && typeof ctx.feed.json === 'function' ? ctx.feed.json(src) : null;
     if (!p || typeof p.then !== 'function') p = fetch(src).then(function (r) { if (!r.ok) throw new Error('district ' + r.status); return r.json(); });
