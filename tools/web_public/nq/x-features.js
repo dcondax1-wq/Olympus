@@ -229,7 +229,20 @@ function el(tag, cls, text, attrs) {
 function svg(tag, attrs) { const n = document.createElementNS(SVGNS, tag); for (const k of Object.keys(attrs || {})) n.setAttribute(k, String(attrs[k])); return n; }
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
+const ICON = { radar: 'target', payout: 'wallet', shield: 'shield', streak: 'flame' };
+const SRC = { radar: 'SRC brief.json', payout: 'SRC Accounts wall', shield: 'SRC Accounts + PC post', streak: 'SRC PC hands-off' };
+/** a holo panel: design's card() (v7 holo layers, icon from NQX.icons) when the kit is on the page, else our own stand-in with the same parts */
 function panel(name, title, micro) {
+  const DS = window.NQX && window.NQX.design, IC = window.NQX && window.NQX.icons;
+  if (DS && typeof DS.card === 'function') {
+    try {
+      const ic = IC && typeof IC.names === 'function' && IC.names().indexOf(ICON[name]) >= 0 ? ICON[name] : undefined;
+      const k = DS.card({ title, icon: ic, micro: SRC[name] || micro, z: 2, cls: `xf-card xf-dk xf-${name}` });
+      k.el.setAttribute('data-xf', name);
+      const age = el('span', 'xf-age', DASH, { 'data-xf-age': '' }); k.head.appendChild(age);
+      return { c: k.el, body: k.body, age, k };
+    } catch (_) { /* own panel */ }
+  }
   const c = el('section', `xf-card xf-${name}`, null, { 'data-xf': name, 'aria-label': title });
   for (const k of ['tl', 'tr', 'bl', 'br']) c.appendChild(el('i', `xf-br xf-br--${k}`, null, { 'aria-hidden': 'true' }));
   const h = el('header', 'xf-head');
@@ -278,9 +291,10 @@ function drawRadar(P, R, demo) {
   S.appendChild(svg('line', { x1: -95, y1: 0, x2: 95, y2: 0, class: 'xf-axis' })); S.appendChild(svg('line', { x1: 0, y1: -95, x2: 0, y2: 95, class: 'xf-axis' }));
   const mx = Math.max(...R.levels.map((l) => l.dist), 1);
   R.levels.forEach((l, i) => {
-    const r = 14 + 76 * Math.sqrt(l.dist / mx), a = (l.above ? -1 : 1) * (Math.PI / 2) + (i % 2 ? 0.55 : -0.55) * (1 + (i >> 1) * 0.35);
+    const k = R.levels.slice(0, i).filter((m) => m.above === l.above).length, off = [-0.45, 0.45, -1.05, 1.05, -1.4, 1.4][k] || 0;
+    const r = 14 + 76 * Math.sqrt(l.dist / mx), a = (l.above ? -1 : 1) * (Math.PI / 2) + off;
     const x = Math.cos(a) * r, y = Math.sin(a) * r, g = svg('g', { class: `xf-blip ${l.above ? 'up' : 'dn'}${i === 0 ? ' near' : ''}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
-    g.appendChild(svg('circle', { r: i === 0 ? 5 : 3.5 })); const tx = svg('text', { x: 7, y: 3 }); tx.textContent = l.name; g.appendChild(tx);
+    g.appendChild(svg('circle', { r: i === 0 ? 5 : 3.5 })); const lf = x < 0, tx = svg('text', { x: lf ? -7 : 7, y: 3, 'text-anchor': lf ? 'end' : 'start' }); tx.textContent = l.name; g.appendChild(tx);
     S.appendChild(g);
   });
   const core = svg('circle', { r: 4, class: 'xf-core' }); S.appendChild(core);
@@ -482,7 +496,7 @@ export function mount(host, a, b) {
   const demo = !!ctx.demo || /[?&]demo=1\b/.test(location.search || '');
   const list = name === 'all' ? NAMES : NAMES.includes(name) && (!tile || TILE[name]) ? [name] : [];
   host.classList.add('xf-root');
-  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=2', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
+  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=3', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
   const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1]); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
   let alive = true, timer = 0;
   const draw = async () => {
@@ -496,7 +510,7 @@ export function mount(host, a, b) {
         const t0 = performance.now();
         await new Promise((r) => requestAnimationFrame(r));     // one widget per frame: no long task
         (tile ? TILE[n] : DRAW[n])(P[n], v, !!(S && S.demo));
-        P[n].c.classList.remove('xf-scan'); void P[n].c.offsetWidth; P[n].c.classList.add('xf-scan');
+        if (P[n].k) P[n].k.refresh(); else { P[n].c.classList.remove('xf-scan'); void P[n].c.offsetWidth; P[n].c.classList.add('xf-scan'); }
         P[n].c.dataset.ms = String(Math.round(performance.now() - t0));
       } catch (e) { P[n].body.textContent = ''; P[n].body.appendChild(el('p', 'xf-empty', `${DASH} could not draw`)); }
     }

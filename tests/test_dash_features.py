@@ -50,12 +50,24 @@ def part_a():
     check("a. reduced motion turns the motion off", "prefers-reduced-motion: reduce" in css)
 
 
+KIT = {}
+
+
 def new_page(br, origin, reduced=False):
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
                          reduced_motion="reduce" if reduced else "no-preference")
     off = []
-    ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin)
-              else (None if AK.is_status_feed(r.request.url) else off.append(r.request.url), r.abort()))   # the public PC status topic: sanctioned, aborted
+    def route(r):
+        u = r.request.url
+        path = u[len(origin):].split("?")[0] if u.startswith(origin) else ""
+        if path in KIT:     # design's v7 kit with its real type
+            return r.fulfill(status=200, body=KIT[path], content_type="text/css" if path.endswith(".css") else "application/javascript")
+        if u.startswith(origin):
+            return r.continue_()
+        if not AK.is_status_feed(u):     # the public PC status topic: sanctioned, still aborted
+            off.append(u)
+        r.abort()
+    ctx.route("**/*", route)
     p = ctx.new_page()
     errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
@@ -66,7 +78,8 @@ def new_page(br, origin, reduced=False):
 def drawn(p):
     p.wait_for_function("document.querySelectorAll('.xf-card').length === 4 && !document.querySelector('.xf-body .xf-empty[data-x]') "
                         "&& [...document.querySelectorAll('.xf-body')].every((b) => !/Loading/.test(b.textContent))", timeout=60000)
-    p.wait_for_timeout(600)
+    p.wait_for_timeout(1200)
+    p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
 
 
 def part_b(br, origin):
@@ -176,6 +189,17 @@ def part_e(br, origin):
     ctx.close()
 
 
+def kit_overrides():
+    """design's v7 kit (x-design / x-icons) from origin/dash7-design when that branch is here (never committed in this lane), else the local files"""
+    import subprocess
+    ov = {}
+    for f in ("x-design.css", "x-design-more.css", "x-design.js", "x-icons.js"):
+        r = subprocess.run(["git", "show", f"origin/dash7-design:tools/web_public/nq/{f}"], capture_output=True, cwd=ROOT)
+        if r.returncode == 0:
+            ov[f"/nq/{f}"] = r.stdout
+    return ov
+
+
 def main():
     part_a()
     try:
@@ -183,6 +207,7 @@ def main():
     except ImportError as e:
         print(f"  SKIP browser parts: {e}")
         return AK.finish()
+    KIT.update(kit_overrides())
     srv, origin = AK.serve()
     with sync_playwright() as pw:
         br = pw.chromium.launch()
