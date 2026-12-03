@@ -10,7 +10,7 @@ Sources (futures only, never Yahoo):
   LIVE      LIT    research/odeon/cloud_trades.json accounts[] (the PC's closed MFFU eval trades from its heartbeat)
             ALL    data/pc_days/<day>/trades.jsonl.gz (tools/live_trades.py: the PC's data branch, engine/datapipe.py, pulled by
                    tools/data_pull.py or --fetch): every live trade of every account, keyed per account ("ak": z50k Zlarior 50K,
-                   z25k2 Zlarior 25K #2, atlas25f ATLAS funded 25K, rapid25 Rapid 25K; "a4" = the last 4 digits only). No branch
+                   z25k2 Zlarior 25K #2, atlas25f ATLAS funded 25K, rapid25 Rapid 25K; never a last 4: the branch's "a4" is dropped here). No branch
                    yet (before the PC's first upload) = no such rows: the file is built from the rest, nothing fails
   replay    tools/web_public/odeon/trades.json ids: a row whose trade Odeon can play gets "odeon" = that reel id
   twin      a LIVE row gets the PAPER trade with the same entry minute ("twin"), and the BACKTEST trade within 10 minutes when there is one
@@ -138,7 +138,7 @@ def branch_live(pc_days: str | None = None) -> tuple:
     for t in LT.load(d):
         r = row(t["bot"], "atlas" if t["bot"] == "ATLAS" else "zlarior", "live", {**t, "risk_usd": t.get("risk_usd")}, t.get("m") or "")
         r["id"] = f"live.{t['ak']}.{r['id'].split('.', 2)[2]}"
-        r.update({"ak": t["ak"], "an": t["an"], "a4": t.get("a4"), "data": 1})
+        r.update({"ak": t["ak"], "an": t["an"], "data": 1})   # never the last 4 (lead 2026-12-03): an account is its key + label
         rows.append(r)
     ds = LT.days(d)
     return rows, ({"days": len(ds), "from": ds[0], "to": ds[-1], "bars": sorted(LT.bar_days(d))[-60:]} if ds else None)
@@ -188,10 +188,9 @@ def build(pc_days: str | None = None) -> dict:
         k = f"{r['src']}_{r['bot'].lower()}"
         upto[k] = max(upto.get(k, ""), r["day"])
         if r["src"] == "live":
-            a = accts.setdefault(r["ak"], {"name": r["an"], "bot": r["bot"], "n": 0, "from": r["day"], "to": r["day"], "a4": None})
+            a = accts.setdefault(r["ak"], {"name": r["an"], "bot": r["bot"], "n": 0, "from": r["day"], "to": r["day"]})
             a["n"] += 1
             a["to"] = max(a["to"], r["day"])
-            a["a4"] = r.get("a4") or a["a4"]
     for r in uniq:
         r.pop("data", None)
     ref = {}

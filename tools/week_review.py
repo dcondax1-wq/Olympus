@@ -724,6 +724,11 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
 
 
 def write(doc: dict, path: str = OUT) -> str:
+    try:                                   # the file is public: a bot the owner's switch hides (BLITZ) is left out (fix-blitzpublic 2026-12-03)
+        from engine import hidden_bots as HB
+        doc = HB.scrub_public(doc)
+    except Exception:  # noqa: BLE001
+        pass
     s = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
     if len(s.encode("utf-8")) > MAX_BYTES:                       # keep the file small: drop the oldest weeks' long lists first
         for w in doc["weeks"][::-1]:

@@ -79,7 +79,7 @@ PUBLISH_SCRUBBED = {
     "brain/learn.json", "business/lab.json", "cities/brain-data.json", "cities/hub-data.json", "clio/hub.json",
     "colosseum/extra.json", "demeter/jarvis.json", "ergasterion/lessons.json", "ergasterion/queue.json", "hephaestus/data.json",
     "hestia/jarvis.json", "hub/help.json", "hub/whatsnew.json", "mind/starter/manifest.json", "mind/starter/starter_pack.json",
-    "nq/strategies.json", "nq/week_review.json", "olympus/people.json", "olympus/polis-demo.json", "plutus/plans.json",
+    "nq/strategies.json", "olympus/people.json", "olympus/polis-demo.json", "plutus/plans.json",
     "plutus/roadmap.json", "research/hub.json", "pillars/pillars-data.json",
 }
 

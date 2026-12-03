@@ -365,8 +365,9 @@ def test_live():
         lv = [t for t in tb["trades"] if t["src"] == "live"]
         reels = {t["id"]: t for t in ob["trades"] if t.get("ak")}
         dl = [t for t in lv if t.get("ak") in ("z50k", "z25k2", "atlas25f") and t["day"] >= DAY1]
-        check("d. trades.json: the data branch's LIVE rows per account (ak / an / a4), one id each, the old heartbeat row kept; accts + data_branch say what is in",
-              sorted((t["ak"], t["an"], t["a4"]) for t in dl) == [("atlas25f", "ATLAS funded 25K", "9012"), ("z25k2", "Zlarior 25K #2", "5678"), ("z50k", "Zlarior 50K", "1234")]
+        check("d. trades.json: the data branch's LIVE rows per account (ak / an, never a last 4), one id each, the old heartbeat row kept; accts + data_branch say what is in",
+              sorted((t["ak"], t["an"]) for t in dl) == [("atlas25f", "ATLAS funded 25K"), ("z25k2", "Zlarior 25K #2"), ("z50k", "Zlarior 50K")]
+              and not any("a4" in t for t in dl) and not any("a4" in a for a in tb["accts"].values())   # lead 2026-12-03: no last 4 in the public trades.json
               and len({t["id"] for t in lv}) == len(lv) and any(t["day"] == "2026-10-28" for t in lv)
               and tb["accts"]["z25k2"]["n"] == 1 and tb["data_branch"]["days"] == 2 and tb["data_branch"]["bars"] == [DAY1], (dl, tb.get("accts"), tb.get("data_branch")))
         check("d. Odeon: a live trade whose day has bars gets a reel per account (real.<account>...); the day without bars has none -> the page says replay later",

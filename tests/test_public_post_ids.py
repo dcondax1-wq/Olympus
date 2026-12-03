@@ -90,6 +90,10 @@ def main() -> int:
     labels = SP._labels({"c": p})
     part = PR.public({"x": {"ck": {"pl": [["ATLAS", "run", f"armed ({IDS['a25']})"]]}}}, labels)
     check("b. a part without the mf rows still gets the label (labels from the whole post)", part["x"]["ck"]["pl"][0][2] == "armed (ATLAS funded 25K)", part)
+    tj = open(os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "tools", "trading_export.py"), encoding="utf-8").read()
+    check("c. trading/trades.json (public, rebuilt nightly by tools/trading_export.py) carries no a4 / l4, and the exporter writes none",
+          '"a4"' not in tj and '"l4"' not in tj and '"a4":' not in src and "\"a4\": t.get" not in src)
     fx = os.path.join(ROOT, "tests", "fixtures", "nq_home", "real_post_2026-11-27.json")
     doc = json.load(open(fx, encoding="utf-8"))
     raw = json.dumps(doc)
