@@ -549,15 +549,18 @@ def part_o(b):
         "dd": AB.chat_class(AB.from_report({"key": "guard:dd:lit:75", "title": "room"})),
         "your call": AB.chat_class({"kind": "tp_alert", "key": "tpa:1", "title": "ATLAS 25K is +2.6R and turning"}),
         "test": AB.chat_class({"kind": "test"}),
+        "remote answer": AB.chat_class({"kind": "remote", "key": "remote:t1:done", "title": "Remote status: done"}),
     }
     want = {"entry": "entry", "exit": "exit", "report open": "entry", "day": "result", "week": "result", "passed": "result",
             "payout": "result", "feed stale": "info", "fast feed": "info", "restarted": "info", "clock": "info", "update": "info",
             "ready": "info", "brief": "info", "digest": "info", "back": "info", "no stop": "emergency", "halt": "emergency",
             "hedge": "emergency", "bot down": "emergency", "pc silent": "emergency", "dd": "emergency", "your call": "your_call",
-            "test": "test"}
+            "test": "test", "remote answer": "asked"}
     bad = {k: (cls[k], v) for k, v in want.items() if cls[k] != v}
     check("o. every alert's class: entries / exits / results vs emergencies vs the rest", not bad, str(bad))
     s = N.merge({})
+    check("o. the answer to the owner's own remote command still rides Telegram (he asked for it)",
+          AB.chat_ok({"kind": "remote", "key": "remote:t1:done"}, s) and AB.route({"kind": "remote", "key": "r"}, s) == "chat")
     check("o. the setting: telegram_kinds defaults to entry, exit, result; other_alerts 'updates'; the chat last resort on",
           s["telegram_kinds"] == ["entry", "exit", "result"] and s["other_alerts"] == "updates" and s["emergency_chat_fallback"] is True)
     real = N.merge(json.load(open(os.path.join(ROOT, "notify_settings.json"), encoding="utf-8")))

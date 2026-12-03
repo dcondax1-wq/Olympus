@@ -779,7 +779,8 @@ UPDATES_SKIP = ("digest:", "setup:", "prog:")        # never a line of their own
 
 
 def chat_class(ev: dict) -> str:
-    """entry | exit | result | your_call | emergency | info | test, of one bus event. Pure, never raises."""
+    """entry | exit | result | your_call | emergency | info | asked | test, of one bus event. Pure, never raises.
+    asked = the answer to the owner's own remote command (kind "remote"): he asked, so it goes everywhere as before."""
     try:
         ev = _d(ev)
         k = str(ev.get("kind") or "")
@@ -787,6 +788,8 @@ def chat_class(ev: dict) -> str:
         nt = str(ev.get("notify_type") or NOTIFY_TYPE.get(k) or "")
         if k == "test":
             return "test"
+        if k == "remote":
+            return "asked"
         if key.startswith("ka:entry"):                 # the 7-day keep-alive's own trade: an entry / exit like any other
             return "entry"
         if key.startswith("ka:result"):
@@ -831,7 +834,7 @@ def chat_kinds(s: dict | None = None) -> tuple:
 def chat_allows(cls: str, s: dict | None = None) -> bool:
     """True = Telegram / Discord may carry this class (the old direct senders: engine/alerts, tools/cloud_monitor). Never raises."""
     kinds = chat_kinds(s)
-    return cls == "test" or "all" in kinds or cls in kinds
+    return cls in ("test", "asked") or "all" in kinds or cls in kinds
 
 
 def chat_ok(ev: dict, s: dict | None = None) -> bool:
