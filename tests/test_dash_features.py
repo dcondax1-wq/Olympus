@@ -46,7 +46,7 @@ def part_a():
     check("a. no WebGL context of its own, no innerHTML, no storage, no outside URL",
           "getContext" not in js and "innerHTML" not in js and "localStorage" not in js and not re.search(r"https?://(?!www.w3.org/2000/svg)", js))
     check("a. NQX.features.mount + names, BLITZ filter, Accounts' build imported", "window.NQX.features" in js and "HIDE = /blitz" in js
-          and "from './x-accounts.js?v=10'" in js and "XA.build(" in js)
+          and "x-accounts.js" in js and "XA.build(" in js and "NQX.accounts" in js)
     check("a. reduced motion turns the motion off", "prefers-reduced-motion: reduce" in css)
 
 
@@ -146,6 +146,21 @@ def part_d(br, origin):
     ctx.close()
 
 
+def part_e(br, origin):
+    ctx, p, errs, off = new_page(br, origin)
+    p.goto(f"{origin}/nq/lab-features.html?demo=1&tile=1")
+    p.wait_for_function("document.querySelectorAll('.xf-tile').length === 2 && [...document.querySelectorAll('.xf-tile .xf-v')].length === 2", timeout=60000)
+    p.wait_for_timeout(800)
+    T = p.evaluate("""[...document.querySelectorAll('.xf-tile')].map((c) => { const r = c.getBoundingClientRect();
+      return { n: c.dataset.xf, w: Math.round(r.width), h: Math.round(r.height), v: c.querySelector('.xf-v').textContent, l: c.querySelector('.xf-l').textContent, age: c.querySelector('.xf-age').textContent }; })""")
+    ok = len(T) == 2 and all(150 <= t["w"] <= 200 and 140 <= t["h"] <= 190 for t in T)
+    check("e. Command tiles ~170 x 150: radar 'pts to the nearest level', shield 'losers' of the tightest account, each with an age", ok
+          and T[0]["v"] == "140 pts" and "PDL" in T[0]["l"] and T[1]["v"].endswith("losers") and T[0]["age"] != "—", T)
+    check("e. no console error, no sideways scroll", not errs and AK.no_sideways(p), errs[:3])
+    shot(p, "v7-features-tiles-390")
+    ctx.close()
+
+
 def main():
     part_a()
     try:
@@ -160,6 +175,7 @@ def main():
             part_b(br, origin)
             part_c(br, origin)
             part_d(br, origin)
+            part_e(br, origin)
         finally:
             br.close()
     srv.shutdown()

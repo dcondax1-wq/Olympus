@@ -7,7 +7,17 @@
 //   the bot's risk per trade = owner-approved sizing (eval two_week room_f 0.4: never more than 40% of the room) + the last real trade's risk
 //   (trading/trades.json src live); discipline = the PC's weekly hands-off score (engine/handsoff.compact via lite.pc.remote.handsoff).
 // No BLITZ, no account ids / digits / names (lane names only, from Accounts). Missing = "—". Text only through textContent.
-import * as XA from './x-accounts.js?v=10';
+// The Accounts lane module: the instance the page already has (window.NQX.accounts), else the frame's own slot URL (frame owns the ?v)
+let XA = (typeof window !== 'undefined' && window.NQX && window.NQX.accounts && window.NQX.accounts.build) ? window.NQX.accounts : null;
+export async function accountsApi(src) {
+  if (XA) return XA;
+  const W = typeof window !== 'undefined' ? window : {};
+  if (W.NQX && W.NQX.accounts && W.NQX.accounts.build) return (XA = W.NQX.accounts);
+  let u = src || null;
+  try { const sl = document.querySelector('[data-nqx="accounts"][data-src]'); if (!u && sl) u = sl.getAttribute('data-src'); } catch (_) { /* no frame */ }
+  XA = await import(new URL(u || './x-accounts.js?v=10', import.meta.url).href);
+  return XA;
+}
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -177,7 +187,7 @@ export function streak(lite, trades, t) {
 /** the whole model (tests compare it with the source files) */
 export function model(src, t) {
   const S = isObj(src) ? src : {};
-  let W = null; try { W = S.wall || (S.acc ? XA.build(S.acc, t) : null); } catch (_) { W = null; }
+  let W = null; try { W = S.wall || (S.acc && XA ? XA.build(S.acc, t) : null); } catch (_) { W = null; }
   const lite = S.acc && isObj(S.acc.lite) ? S.acc.lite : null;
   return { radar: radar(S.brief, lite, t), payout: payout(W), shield: shield(W, lite, S.trades), streak: streak(lite, S.trades, t) };
 }
@@ -211,11 +221,13 @@ function setAge(node, s, fresh, old, label) {
 function decode(node, text) {
   const s = String(text);
   if (node.textContent === s) return;
+  const DS = window.NQX && window.NQX.design;
+  if (DS && typeof DS.decode === 'function') { try { DS.decode(node, s); return; } catch (_) { /* own */ } }
   if (reduced() || !/\d/.test(s)) { node.textContent = s; return; }
-  const t0 = performance.now(), G = '0123456789';
+  const t0 = performance.now(), G = '▮▯';
   const step = (now) => {
     const k = Math.min(1, (now - t0) / 300);
-    node.textContent = k >= 1 ? s : s.replace(/\d/g, (d, i) => (i / s.length < k ? d : G[(Math.random() * 10) | 0]));
+    node.textContent = k >= 1 ? s : s.replace(/\d/g, (d, i) => (i / s.length < k ? d : G[(Math.random() * 2) | 0]));
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -338,6 +350,37 @@ function drawShield(P, rows, demo) {
   b.appendChild(el('p', 'xf-foot', 'Room and daily loss: the Accounts wall. Risk per trade: the last real trade on that account, never above the eval rule (at most 40% of the room, sizes follow the stop). The shield cracks at 75%, 50% and 25% room left.'));
 }
 
+
+// -- the Command tiles (~170 x 150 at 390, <= 4 words): the same model, the one number that matters
+function tileShell(P, ageS, fresh, old, label, demo) { P.body.textContent = ''; setAge(P.age, ageS, fresh, old, label); if (demo && !P.c.querySelector('.xf-demo')) demoChip(P.c); }
+function drawRadarTile(P, R, demo) {
+  tileShell(P, R.price ? R.price.ageS : null, 1200, 6 * 3600, 'price', demo);
+  const n = R.has ? R.levels[0] : null, b = P.body;
+  const S = svg('svg', { viewBox: '-50 -50 100 100', class: 'xf-tile-radar', 'aria-hidden': 'true' });
+  for (const r of [16, 32, 47]) S.appendChild(svg('circle', { r, class: 'xf-ring' }));
+  if (R.has) { const mx = Math.max(...R.levels.map((l) => l.dist), 1); R.levels.forEach((l, i) => { const r = 8 + 38 * Math.sqrt(l.dist / mx), a = (l.above ? -1 : 1) * Math.PI / 2 + (i % 2 ? 0.6 : -0.6);
+    S.appendChild(svg('circle', { cx: (Math.cos(a) * r).toFixed(1), cy: (Math.sin(a) * r).toFixed(1), r: i ? 2.5 : 4, class: `xf-tblip ${l.above ? 'up' : 'dn'}` })); }); }
+  S.appendChild(svg('circle', { r: 3, class: 'xf-core' }));
+  const w = el('div', 'xf-tile-vis'); w.appendChild(el('i', 'xf-sweep xf-sweep--tile', null, { 'aria-hidden': 'true' })); w.appendChild(S); b.appendChild(w);
+  num2(b, n ? (n.above ? 'up' : 'dn') : '', n ? `${Math.round(n.dist).toLocaleString('en-US')} pts` : DASH, n ? `${n.name} · ${usd(n.usd)}/MNQ` : 'no levels');
+  P.c.setAttribute('aria-label', n ? `Next sweep: ${n.name}, ${pts(n.dist)} points away, ${usd(n.usd)} per micro` : 'Next sweep: no levels');
+}
+function drawShieldTile(P, rows, demo) {
+  const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
+  tileShell(P, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC', demo);
+  const have = rows.filter((r) => r.frac !== null), w = have.sort((a, b) => a.frac - b.frac)[0] || null, b = P.body;
+  const S = svg('svg', { viewBox: '-50 -52 100 104', class: 'xf-sh-svg xf-tile-shield', 'aria-hidden': 'true' });
+  const id = `xfst-${Math.random().toString(36).slice(2, 7)}`, cp = svg('clipPath', { id }); cp.appendChild(svg('path', { d: SHIELD_D })); S.appendChild(cp);
+  S.appendChild(svg('path', { d: SHIELD_D, class: 'xf-sh-back' }));
+  const h = 96 * (w ? w.frac : 0); S.appendChild(svg('rect', { x: -50, y: 48 - h, width: 100, height: h + 4, class: 'xf-sh-fill', 'clip-path': `url(#${id})` }));
+  S.appendChild(svg('path', { d: SHIELD_D, class: 'xf-sh-edge' }));
+  for (let i = 0; i < (w ? w.cracks : 0); i++) S.appendChild(svg('path', { d: CRACKS[i], class: 'xf-sh-crack' }));
+  const v = el('div', `xf-tile-vis xf-sh ${w ? w.lvl : 'none'}`); v.appendChild(S); b.appendChild(v);
+  const L = w ? (w.losersDay !== null ? Math.min(w.losersDay, w.losersFloor ?? w.losersDay) : w.losersFloor) : null;
+  num2(b, w ? (w.lvl === 'bad' ? 'warn' : 'mint') : '', L === null ? DASH : `${L} loser${L === 1 ? '' : 's'}`, w ? `${w.name} · ${usd(w.room)} room` : 'no room numbers');
+  P.c.setAttribute('aria-label', w ? `Risk shield: ${w.name} can take ${L === null ? 'unknown' : L} losers, ${usd(w.room)} room left` : 'Risk shield: no numbers');
+}
+
 // -- streak
 function drawStreak(P, s, demo) {
   const b = P.body; b.textContent = '';
@@ -375,6 +418,8 @@ async function getJSON(ctx, base, p) {
 const CACHE = { p: null, at: 0 };
 async function loadAll(ctx, base, demo) {
   const t = Date.now() / 1000;
+  await accountsApi(ctx.accountsSrc).catch(() => null);
+  if (!XA) return { acc: null, brief: await getJSON(ctx, base, 'brief.json'), trades: null, demo };
   if (demo) {     // the Accounts lane's own labelled EXAMPLE fixture (its helper scripts first, as its wall does)
     await XA.load(base, { lite: null, home: {}, biz: null, payday: null, forecast: null, ledger: null }).catch(() => null);
     const acc = XA.demoFeed(t);
@@ -398,16 +443,19 @@ async function loadAll(ctx, base, demo) {
 }
 
 const DRAW = { radar: drawRadar, payout: drawPayout, shield: drawShield, streak: drawStreak };
+const TILE = { radar: drawRadarTile, shield: drawShieldTile };
+const TILE_TITLE = { radar: ['Next sweep', 'LIT · RADAR'], shield: ['Risk shield', 'RISK · ROOM'] };
 const TITLE = { radar: ['Next setup radar', 'LIT · LIQUIDITY'], payout: ['Payout countdown', 'MONEY · NEXT PAY'], shield: ['Risk shield', 'RISK · ROOM LEFT'], streak: ['Discipline streak', 'YOU · HANDS-OFF'] };
 
 export function mount(host, a, b) {
-  const name = typeof a === 'string' ? a : 'all', ctx = isObj(a) ? a : isObj(b) ? b : {};
+  let name = typeof a === 'string' ? a : 'all'; const ctx = isObj(a) ? a : isObj(b) ? b : {};
+  const tile = /-tile$/.test(name) || !!ctx.compact; name = name.replace(/-tile$/, '');
   const base = ctx.base ? new URL(ctx.base, location.href).href : new URL('./', import.meta.url).href;
   const demo = !!ctx.demo || /[?&]demo=1\b/.test(location.search || '');
-  const list = name === 'all' ? NAMES : NAMES.includes(name) ? [name] : [];
+  const list = name === 'all' ? NAMES : NAMES.includes(name) && (!tile || TILE[name]) ? [name] : [];
   host.classList.add('xf-root');
-  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=1', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
-  const P = {}; for (const n of list) { P[n] = panel(n, TITLE[n][0], TITLE[n][1]); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
+  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=2', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
+  const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1]); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
   let alive = true, timer = 0;
   const draw = async () => {
     if (!alive) return;
@@ -419,7 +467,7 @@ export function mount(host, a, b) {
         const v = n === 'radar' ? M.radar : n === 'payout' ? M.payout : n === 'shield' ? M.shield : M.streak;
         const t0 = performance.now();
         await new Promise((r) => requestAnimationFrame(r));     // one widget per frame: no long task
-        DRAW[n](P[n], v, !!(S && S.demo));
+        (tile ? TILE[n] : DRAW[n])(P[n], v, !!(S && S.demo));
         P[n].c.classList.remove('xf-scan'); void P[n].c.offsetWidth; P[n].c.classList.add('xf-scan');
         P[n].c.dataset.ms = String(Math.round(performance.now() - t0));
       } catch (e) { P[n].body.textContent = ''; P[n].body.appendChild(el('p', 'xf-empty', `${DASH} could not draw`)); }
@@ -431,4 +479,4 @@ export function mount(host, a, b) {
   return { refresh: () => { CACHE.at = 0; return draw(); }, destroy: () => { alive = false; clearInterval(timer); for (const n of list) P[n].c.remove(); } };
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.features = { mount, model, names: NAMES.slice(), radar, payout, shield, streak }; }
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.features = { mount, model, names: NAMES.slice(), tiles: Object.keys(TILE), accountsApi, radar, payout, shield, streak }; }

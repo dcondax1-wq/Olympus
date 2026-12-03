@@ -123,8 +123,18 @@
 .xf-st-cost { margin: 4px 2px 0; font-size: 12px; color: var(--xf-gold); }
 .xf-st-ev { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--xf-dim); }
 
+/* the Command tiles (~170 x 150) */
+.xf-tile { padding: 10px 10px 8px; min-height: 150px; display: flex; flex-direction: column; }
+.xf-tile .xf-head { margin: 0 2px 4px; } .xf-tile .xf-title { font-size: 14px; } .xf-tile .xf-age { grid-column: 1 / -1; text-align: left; font-size: 10px; }
+.xf-tile .xf-micro { font-size: 8.5px; } .xf-tile .xf-demo { top: 8px; right: 20px; }
+.xf-tile .xf-body { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; flex: 1; }
+.xf-tile .xf-v { font-size: 15px; white-space: normal; } .xf-tile .xf-num { overflow: hidden; } .xf-tile .xf-l { font-size: 10.5px; }
+.xf-tile-vis { position: relative; width: 56px; height: 58px; padding: 0; border: 0; background: none; display: block; }
+.xf-tile-radar, .xf-tile-shield { width: 56px; height: 56px; overflow: visible; display: block; margin: 0; }
+.xf-sweep--tile { width: 56px; max-width: none; }
+.xf-tblip { fill: var(--xf-mint); filter: drop-shadow(0 0 3px var(--xf-mint)); } .xf-tblip.up { fill: #c9a6ff; }
 @media (min-width: 760px) { .xf-root { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xf-shields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xf-shield { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) {
-  .xf-card::before, .xf-sweep, .xf-blip.near circle, .xf-win.open .xf-dot, .xf-energy-fill::after, .xf-sh.bad .xf-sh-svg { animation: none !important; }
+  .xf-card::before, .xf-sweep, .xf-sweep--tile, .xf-blip.near circle, .xf-win.open .xf-dot, .xf-energy-fill::after, .xf-sh.bad .xf-sh-svg { animation: none !important; }
   .xf-card.xf-scan::after { animation: none; } .xf-energy-fill, .xf-st-arc { transition: none; }
 }
