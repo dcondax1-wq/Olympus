@@ -721,6 +721,8 @@
   /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
   function feedAmbient(S) {
     var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
+    // the WORLD's weather only from a CURRENT VIX (the previous trading day's close or newer): stale data never paints the sky
+    if (st && v && behind(v.date, S.today) > 0) st = null;
     // the world's own sky / fog / lightning (gl world.weather) when the engine has it; else our cloud + lightning content
     if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i }); } catch (e) { /* optional */ } }
     // v8: GPU rain over the world, only in a real 'storm' (brief VIX band); one emitter per page, its rate follows the band

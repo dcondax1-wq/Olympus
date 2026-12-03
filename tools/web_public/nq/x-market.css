@@ -369,3 +369,4 @@
 .xm-lv.taken{opacity:.62}
 .xm-lsub{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--x-muted,#6f6884);white-space:nowrap;overflow:hidden}
 .xm-lsub em{margin-left:0!important}
+.xm-wx-cell .x-age{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8.5px;letter-spacing:.5px}
