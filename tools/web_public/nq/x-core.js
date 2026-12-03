@@ -422,7 +422,12 @@
       try { gl = scene3d(stage, api); } catch (e) { gl = null; if (w.console) console.warn('core: 3D off', e); }
     }
 
-    function show(key, reveal) {
+    // motion: no task over 120 ms -> work is staged: frame A (poster, chips, labels) now, B (HUD numbers, tiles, 3D fan) in the next
+    // task after a paint, the 3D engine + the sample paths in idle time
+    function later(fn) { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(fn, 0); }); }
+    function idle(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 900 }); else setTimeout(fn, 60); }
+    var seq = 0;
+    function show(key, reveal, staged) {
       var v = api.views.filter(function (x) { return x.key === key; })[0] || api.views[0];
       if (!v) return;
       api.key = v.key;
@@ -439,6 +444,9 @@
         var lag = tdBehind(v.asof);   // the run starts from these balances: more than 1 trading day old = its odds are out of date
         runline.appendChild(el('span', 'xcore-chip' + (lag > 1 ? ' is-stale' : ''), (lag > 1 ? 'STALE · ' : '') + 'balances ' + day(v.asof)));
       }
+      var my = ++seq;
+      function partB() {
+      if (my !== seq || dead) return;
       heads.textContent = '';
       v.head.forEach(function (hd) {
         var b = el('div', 'xcore-h' + (hd.hot ? ' is-hot' : '') + (hd.v === DASH ? ' is-none' : ''));
@@ -446,6 +454,16 @@
         b.appendChild(val); b.appendChild(el('span', 'xcore-h__k', hd.k)); if (hd.sub) b.appendChild(el('span', 'xcore-h__s', hd.sub));
         heads.appendChild(b);
       });
+      grid.textContent = '';
+      v.stats.forEach(function (st) {
+        var c = el('div', 'xcore-stat' + (st.bad ? ' is-bad' : '') + (st.v === DASH ? ' is-none' : ''));
+        c.appendChild(el('span', 'xcore-stat__k', st.k)); var b2 = el('b', 'xcore-stat__v'); decode(b2, st.v, reveal); c.appendChild(b2);
+        if (st.sub) c.appendChild(el('span', 'xcore-stat__s', st.sub));
+        if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(c, { z: 1 }); } catch (e) { /* v6 kit */ } }
+        grid.appendChild(c);
+      });
+      if (gl) { if (gl.build) gl.build(v, g, reveal); else gl.want = { v: v, g: g }; }
+      }
       // end labels at the real fan ends
       ends.textContent = ''; axis.textContent = '';
       if (g && g.p50) {
@@ -465,15 +483,7 @@
       var ax = el('span', 'xcore-ax', v.ticks ? v.ticks.join(' · ') : (v.from ? day(v.from) + ' → ' + day(v.to) : v.horizon ? 'session 1 → ' + v.horizon : ''));
       axis.appendChild(ax);
       what.textContent = v.what || '';
-      grid.textContent = '';
-      v.stats.forEach(function (st) {
-        var c = el('div', 'xcore-stat' + (st.bad ? ' is-bad' : '') + (st.v === DASH ? ' is-none' : ''));
-        c.appendChild(el('span', 'xcore-stat__k', st.k)); var b2 = el('b', 'xcore-stat__v'); decode(b2, st.v, reveal); c.appendChild(b2);
-        if (st.sub) c.appendChild(el('span', 'xcore-stat__s', st.sub));
-        if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(c, { z: 1 }); } catch (e) { /* v6 kit */ } }
-        grid.appendChild(c);
-      });
-      if (gl) { if (gl.build) gl.build(v, g, reveal); else gl.want = { v: v, g: g }; }
+      if (staged) later(partB); else partB();
     }
 
     function render(doc, fresh) {
@@ -488,10 +498,17 @@
         tabs.appendChild(b);
       });
       foot.textContent = 'Sources: ' + (doc.sources || []).join(' · ') + ' · core.json made ' + (doc.made || DASH) + '. ' + (doc.market || '') + ' Estimates, not promises.';
-      ensureGl();
-      show(api.key, true);
-      paths(doc);
-      if (DZ && typeof DZ.scan === 'function') { try { DZ.scan(stage); } catch (e) { /* v6 kit */ } }
+      show(api.key, true, true);
+      idle(function () {
+        if (dead) return;
+        ensureGl();
+        if (gl && api.cur) { if (gl.build) gl.build(api.cur.v, api.cur.g, true); else gl.want = api.cur; }
+        paths(doc);
+        if (DZ && typeof DZ.scan === 'function') { try { DZ.scan(stage); } catch (e) { /* v6 kit */ } }
+        spin(fresh);
+      });
+    }
+    function spin(fresh) {
       if (fresh) { root.classList.add('is-spin'); setTimeout(function () { root.classList.remove('is-spin'); }, 1700); if (gl && gl.spinUp) gl.spinUp(); else if (gl) setTimeout(function () { if (gl.spinUp) gl.spinUp(); }, 900); }
     }
 
@@ -523,7 +540,7 @@
           if (dead) return;
           var seen = store(SEEN), changed = !api.doc || api.doc.made !== doc.made;
           if (!changed) return;
-          render(doc, seen !== doc.made);   // a new run since this phone last looked: the core spins up
+          later(function () { if (!dead) render(doc, seen !== doc.made); });   // its own task (a memoized feed resolves inside mount's); a new run = spin-up
           store(SEEN, doc.made || '');
         })
         .catch(function (e) {
