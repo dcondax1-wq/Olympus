@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""CLAUDE WATCH (w8-watch 2026-12-03, owner: "a little spot on the dashboard which you're updating, where I can see updates ... you're
+gonna keep making sure it's all right constantly. So have a spot that does that on its own").
+
+A cloud health check in plain owner words. It reads
+  - the PC's status post (tools/truth_check.pc_post, the topic from the site's status_feed.json) and its truth per account (truth_of),
+  - the feed problems of the published site (truth_check.feed_checks),
+  - the Board (tools/board.gather: PC age, accounts the post does not carry, owner notes),
+  - the MFFU 7-day clocks (engine/clock7.from_post),
+and writes tools/web_public/nq/updates.json:
+  {"v": 1, "t": now, "items": [{"t", "lvl": ok|info|warn|bad, "k", "txt" (<= 120 chars), "src": "claude"}, ...]}   newest first, <= 20.
+A previous item with the same k is replaced; a warn / bad one that is gone (or now fine) leaves an "ok" line "Fixed: ...".
+
+    python -X utf8 tools/claude_watch.py --dry-run          print the items, write nothing
+    python -X utf8 tools/claude_watch.py                    write tools/web_public/nq/updates.json
+    python -X utf8 tools/claude_watch.py --push             + commit ONLY nq/updates.json in the GitHub Pages checkout and push it
+    --site DIR|URL (default the live site), --feed FILE (a saved PC post instead of ntfy), --offline (no board git fetch / ntfy),
+    --pages DIR (the Pages checkout, default /home/user/dcondax1-wq.github.io)
+
+Read only everywhere else: never trades, arms, routes, never runs gh_publish, never touches another file of the Pages repo.
+Privacy: engine/hidden_bots.scrub_public + tools/site_privacy.clean_string on every line, no account ids / last-4 digits.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from tools import truth_check as TC  # noqa: E402
+
+OUT = os.path.join(ROOT, "tools", "web_public", "nq", "updates.json")
+PAGES = "/home/user/dcondax1-wq.github.io"
+PAGES_REL = "nq/updates.json"
+SITE = "https://dcondax1-wq.github.io"
+MAX_ITEMS = 20
+MAX_TXT = 120
+LEVELS = ("bad", "warn", "info", "ok")
+ET = dt.timezone(dt.timedelta(hours=-5))
+# MFFU max drawdown per plan (engine rules): room under a quarter of it = warn, under a tenth = bad
+DD = {"builder50k": 2000.0, "builder25k": 1000.0, "rapideod25": 1000.0}
+PC_LATE_S, PC_SILENT_S = 25 * 60, 60 * 60
+# accounts.json keys of truth_check's account keys (the board rows the truth already covers)
+BIZ = {k: s["biz"] for k, s in TC.ACCTS.items()}
+# truth_check problems this watch already says in its own words (the PC line)
+OWN = re.compile(r"PC's report is|no truth to compare with|bot is not running live", re.I)
+ID_RX = re.compile(r"\b(?:mffu50k_eval|b25k_\d|acct_[a-z]|atlas25f|rapid25|x:[\w-]+)\b|\[id=[^\]]*\]|\bl4\b|\blast-?4\b", re.I)
+LONG_DIGITS = re.compile(r"(?<![\d$,.])\d{4,}(?![\d,.%])")
+
+
+def _et():
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo("America/New_York")
+    except Exception:  # noqa: BLE001
+        return ET
+
+
+def _d(x):
+    return x if isinstance(x, dict) else {}
+
+
+def _l(x):
+    return x if isinstance(x, list) else []
+
+
+def _f(x):
+    return TC._f(x)
+
+
+def usd(v) -> str:
+    """$1,133 (no cents): the owner reads whole dollars"""
+    if v is None:
+        return "-"
+    return ("-" if v < 0 else "") + "${:,.0f}".format(abs(v))
+
+
+def ago(s) -> str:
+    if s is None:
+        return "?"
+    s = max(0, int(s))
+    return f"{s // 60} min" if s < 3600 else f"{s / 3600:.1f} h" if s < 172800 else f"{s / 86400:.0f} days"
+
+
+def day_words(s) -> str:
+    """'2026-12-09' -> 'Dec 9'"""
+    try:
+        d = dt.date.fromisoformat(str(s)[:10])
+        return f"{d:%b} {d.day}"
+    except (TypeError, ValueError):
+        return str(s or "?")
+
+
+# ------------------------------------------------------------------------------------------------ privacy
+def clean(txt: str) -> str:
+    """One line for the public page: no internal account ids, no long digit runs (ids / last-4), hidden bots gone, <= 120 chars."""
+    s = re.sub(r"\s+", " ", str(txt or "")).strip()
+    s = ID_RX.sub("", s)
+    s = LONG_DIGITS.sub(lambda m: m.group(0) if re.fullmatch(r"20\d\d", m.group(0)) else "", s)
+    try:
+        from tools import site_privacy
+        s = site_privacy.clean_string(s)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from engine import hidden_bots
+        s = hidden_bots.clean_text(s)
+    except Exception:  # noqa: BLE001
+        pass
+    s = re.sub(r"\s+([,:;.)])", r"\1", re.sub(r"\s{2,}", " ", s)).strip(" ,;")
+    return s if len(s) <= MAX_TXT else s[:MAX_TXT - 3].rstrip() + "..."
+
+
+def scrub_doc(doc: dict) -> dict:
+    """The whole document through engine/hidden_bots.scrub_public (an item naming a hidden bot goes)."""
+    try:
+        from engine import hidden_bots
+        out = hidden_bots.scrub_public(doc)
+        return out if isinstance(out, dict) else doc
+    except Exception:  # noqa: BLE001
+        return doc
+
+
+# ------------------------------------------------------------------------------------------------ gather
+def collect(site: str = SITE, now: float | None = None, feed_file: str | None = None, offline: bool = False, board=None) -> dict:
+    """Every source, each failure written down instead of raised. board: a ready board dict (tests) or None to gather it."""
+    now = float(now or time.time())
+    errs = []
+    L, why = None, ""
+    if feed_file:
+        L, why = TC.pc_post(None, feed_file)
+    elif offline:
+        why = "offline"
+    else:
+        cfg, err = TC.get(site, "status_feed.json")
+        if err:
+            errs.append(f"status_feed.json: {err}")
+        L, why = TC.pc_post(cfg)
+    T = TC.truth_of(L, now) if L else {}
+    R = {"problems": [], "info": []}
+    if not offline or feed_file:
+        tmp = None
+        try:
+            ff = feed_file
+            if L and not ff:                                   # the same post for feed_checks (no second ntfy read)
+                fd, tmp = tempfile.mkstemp(suffix=".json")
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    json.dump(L, fh)
+                ff = tmp
+            R = TC.feed_checks(site, now, ff) if ff or not L else R
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"feed checks: {e.__class__.__name__}")
+        finally:
+            if tmp:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+    if board is None:
+        try:
+            from tools import board as BD
+            board = BD.gather(offline=offline, now=int(now))
+        except Exception as e:  # noqa: BLE001
+            board = {}
+            errs.append(f"board: {e.__class__.__name__}")
+    k7 = None
+    try:
+        from engine import clock7
+        k7 = clock7.from_post(L, now) if L else None
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"7-day clocks: {e.__class__.__name__}")
+    return {"now": now, "post": L, "why": why, "truth": T, "feed": R, "board": _d(board), "k7": k7, "errs": errs}
+
+
+# ------------------------------------------------------------------------------------------------ the lines
+def _it(lvl, k, txt, now) -> dict:
+    k = re.sub(r"\s+", " ", LONG_DIGITS.sub("", ID_RX.sub("", str(k)))).strip()[:60]
+    return {"t": int(now), "lvl": lvl if lvl in LEVELS else "info", "k": k, "txt": clean(txt), "src": "claude"}
+
+
+def _pc_item(F, now) -> dict:
+    L = F.get("post")
+    stop = TC.bot_stopped(L) if L else ""
+    if not L:
+        bt = _f(_d(_d(F.get("board")).get("pc")).get("t"))
+        if bt:
+            a = now - bt
+            lvl = "ok" if a <= PC_LATE_S else "warn" if a <= PC_SILENT_S else "bad"
+            return _it(lvl, "pc", f"PC report {ago(a)} old (heartbeat)" + (": fine" if lvl == "ok" else ": the PC is quiet, check it is on"), now)
+        return _it("bad", "pc", "No PC report in the last 70 min: is the PC on and the bot running?", now)
+    if stop:
+        return _it("warn", "pc", f"PC says: {stop}. Accounts show the last live balances", now)
+    rt = _f(_d(L.get("reporter")).get("t")) or _f(L.get("t"))
+    a = now - rt if rt else None
+    if a is None:
+        return _it("info", "pc", "PC report in, time unknown", now)
+    if a <= PC_LATE_S:
+        return _it("ok", "pc", f"PC report {ago(a)} old: fine", now)
+    return _it("warn" if a <= PC_SILENT_S else "bad", "pc", f"PC report {ago(a)} old: late (it posts every 15 min)", now)
+
+
+def _acct_item(k, row, now) -> dict | None:
+    spec = TC.ACCTS.get(k, {})
+    name = spec.get("name") or row.get("name") or k
+    bal, room = row.get("balance"), row.get("room")
+    dd = DD.get(spec.get("plan"))
+    lvl = "info"
+    if row.get("stopped"):
+        return _it("info", f"acct:{k}", f"{name}: last live balance {usd(bal)}", now)
+    if room is not None and dd:
+        lvl = "bad" if room <= dd * 0.10 else "warn" if room <= dd * 0.25 else "info"
+    room_t = f", room {usd(room)}" if room is not None else ""
+    today = row.get("today")
+    today_t = f", today {'+' if today >= 0 else ''}{usd(today)}" if today not in (None, 0, 0.0) else ""
+    if row.get("funded"):
+        tp = row.get("to_payout")
+        head = "payout ready" if tp == 0 else f"{usd(tp)} to payout" if tp is not None else "funded"
+        txt = f"{name}: {head}{room_t}{today_t}"
+    else:
+        tt = row.get("to_target")
+        head = "target reached" if tt is not None and tt <= 0 else f"{usd(tt)} to pass" if tt is not None else f"balance {usd(bal)}"
+        txt = f"{name}: {head}{room_t}{today_t}"
+    if lvl != "info":
+        txt += " (low room: careful)" if lvl == "warn" else " (room almost gone)"
+    return _it(lvl, f"acct:{k}", txt, now)
+
+
+def _board_accts(F, now) -> list:
+    """Board rows with PC numbers the post's truth does not carry (e.g. a new Rapid from the lifecycle block)."""
+    have = {BIZ.get(k) for k in _d(F.get("truth"))} | set(_d(F.get("truth")))
+    out = []
+    for r in _l(_d(F.get("board")).get("accounts")):
+        r = _d(r)
+        key = str(r.get("key") or "")
+        if not key or key in have or r.get("plan_only") or _f(r.get("balance")) is None or str(r.get("src") or "PLAN").startswith("PLAN"):
+            continue
+        stage = str(r.get("chip") or r.get("stage") or "").lower()
+        tp = _f(r.get("to_pass"))
+        head = "funded" if "funded" in stage else "failed" if "fail" in stage else \
+            f"{usd(tp)} to pass" if tp is not None and tp > 0 else "passed" if tp == 0 else f"balance {usd(_f(r['balance']))}"
+        room = _f(r.get("room"))
+        out.append(_it("bad" if "fail" in stage else "info", f"acct:{key}",
+                       f"{r.get('name') or key}: {head}" + (f", room {usd(room)}" if room is not None else ""), now))
+    return out
+
+
+def _k7_item(F, now) -> dict | None:
+    k7 = _d(F.get("k7"))
+    rows = [r for r in _l(k7.get("a")) if isinstance(r, dict) and r.get("hard")]
+    if not rows:
+        return None
+    worst = [r for r in rows if r.get("lvl") in ("warn", "bad")]
+    if not worst:
+        nxt = min(r["hard"] for r in rows)
+        return _it("ok", "k7", f"7-day clocks: all OK, next {day_words(nxt)}", now)
+    r = min(worst, key=lambda x: (x.get("left") if x.get("left") is not None else 99))
+    left = r.get("left")
+    when = "TODAY" if left == 0 else "PASSED" if left is not None and left < 0 else f"in {left} day{'s' if left != 1 else ''}"
+    ka = {True: "keep-alive ON", False: "keep-alive OFF: one small trade keeps it open"}.get(r.get("on"), "")
+    more = f" (+{len(worst) - 1} more)" if len(worst) > 1 else ""
+    return _it("bad" if any(x.get("lvl") == "bad" for x in worst) else "warn", "k7",
+               f"7-day clock: {r.get('nm')} last day {day_words(r['hard'])} ({when}){more}" + (f", {ka}" if ka else ""), now)
+
+
+def _feed_key(p) -> str:
+    """A stable, public-safe key: no ids, no numbers (an age or a $ changes every run)."""
+    where = ID_RX.sub("", str(p.get("where") or ""))
+    what = re.sub(r"[\d$,.:+#-]+", "", ID_RX.sub("", str(p.get("what") or "")))[:40]
+    return "feed:" + re.sub(r"\s+", " ", f"{where}|{what}").strip()[:54]
+
+
+def _money_of(s):
+    m = re.search(r"-?\$?\s?([\d,]+(?:\.\d+)?)", str(s or ""))
+    try:
+        v = float(m.group(1).replace(",", "")) if m else None
+    except ValueError:
+        return None
+    return -v if v is not None and str(s).strip().startswith("-") else v
+
+
+FILE_WORDS = {"edge.json": "edge", "trading/trades.json": "trades", "business/payday.json": "payday", "business/fleet_plan.json": "fleet plan",
+              "home.json": "home", "data.json": "data", "nq/brief.json": "NQ brief", "kalshi/k8.json": "Kalshi", "nq/news_week.json": "news"}
+
+
+def _feed_items(F, now, covered=()) -> list:
+    """truth_check's problems in owner words. Stale site files are one line; an account the Board already shows with PC numbers
+    is not called missing; the PC-age / no-post lines are this watch's own 'pc' line."""
+    out, stale = [], []
+    cov = {str(c).lower() for c in covered if c}
+    for p in _l(_d(F.get("feed")).get("problems")):
+        p = _d(p)
+        what = str(p.get("what") or "")
+        where = str(p.get("where") or "")
+        if OWN.search(what):
+            continue
+        lvl = "bad" if p.get("level") == "bad" else "warn"
+        if where.startswith("PC status post") and "is not in the PC's report" in what:
+            nm = what.split(" is not in the PC's report")[0]
+            if nm.lower() in cov:
+                continue
+            txt = nm + ": not in the PC's report yet"
+        elif "could not load" in what:
+            txt = f"Site file {where} did not load"
+        elif re.search(r"\bold \(allowed", what):
+            stale.append((where, what.split(" old (allowed")[0]))
+            continue
+        elif where.startswith("edge.json eh"):
+            m = re.search(r"data to (\d{4}-\d{2}-\d{2})", what)
+            txt = f"ATLAS edge light on the site uses old data (to {day_words(m.group(1)) if m else '?'})"
+        elif p.get("wrong") and p.get("right"):
+            who = what.split(":")[0] if ":" in what else \
+                next((sp["name"] for sp in TC.ACCTS.values() if sp["name"] in what), None) or \
+                (TC.ACCTS["z50k"]["name"] if "50K" in what else "an account")
+            w, r = _money_of(p["wrong"]), _money_of(p["right"])
+            txt = (f"Site file {where.split(' ')[0]} shows {who} at {usd(w) if w is not None else p['wrong']}, "
+                   f"the PC says {usd(r) if r is not None else p['right']} (pages using the PC report are right)")
+        else:
+            txt = f"{where}: {re.split(r': LEAD_WIRES', what)[0]}"
+        out.append(_it(lvl, _feed_key(p), txt, now))
+    if stale:
+        names = [FILE_WORDS.get(w, w) for w, _ in stale]
+        oldest = max(stale, key=lambda x: _age_s(x[1]))[1]
+        txt = (f"{len(stale)} site files not refreshed: " if len(stale) > 1 else "Site file not refreshed: ") + \
+            ", ".join(names) + f" (oldest {oldest})"
+        out.append(_it("warn", "feed:stale", txt, now))
+    return out
+
+
+def _age_s(words: str) -> float:
+    m = re.match(r"([\d.]+) (min|h|days)", str(words))
+    return float(m.group(1)) * {"min": 60, "h": 3600, "days": 86400}[m.group(2)] if m else 0.0
+
+
+def items(F: dict) -> list:
+    """This run's lines, worst first (the summary line on top)."""
+    now = F["now"]
+    cur = [_pc_item(F, now)]
+    T = _d(F.get("truth"))
+    for k in TC.ACCTS:
+        if k in T:
+            it = _acct_item(k, T[k], now)
+            if it:
+                cur.append(it)
+    cur += _board_accts(F, now)
+    k7 = _k7_item(F, now)
+    if k7:
+        cur.append(k7)
+    covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
+    cur += _feed_items(F, now, covered)
+    on = _l(_d(F.get("board")).get("open_notes"))
+    if on:
+        cur.append(_it("info", "notes", f"{len(on)} note{'s' if len(on) > 1 else ''} from you waiting for Claude", now))
+    for e in F.get("errs") or []:
+        cur.append(_it("info", "err:" + e.split(":")[0], f"Claude could not read {e}", now))
+    seen, uniq = set(), []
+    for it in cur:
+        if it["k"] not in seen and it["txt"] not in seen and it["txt"]:
+            seen.update((it["k"], it["txt"]))
+            uniq.append(it)
+    uniq.sort(key=lambda x: LEVELS.index(x["lvl"]))
+    nb = sum(1 for x in uniq if x["lvl"] in ("warn", "bad"))
+    hh = dt.datetime.fromtimestamp(now, _et()).strftime("%I:%M %p ET").lstrip("0")
+    head = _it("bad" if any(x["lvl"] == "bad" for x in uniq) else "warn" if nb else "ok", "watch",
+               f"Claude checked at {hh}: " + (f"{nb} thing{'s' if nb > 1 else ''} to look at" if nb else "all fine"), now)
+    return [head] + uniq
+
+
+# ------------------------------------------------------------------------------------------------ merge with the last file
+def merge(prev: dict | None, cur: list, now: float) -> dict:
+    """The new document: this run's lines first, then the history (Fixed lines + still-wanted older lines), <= 20, newest first.
+    A previous warn / bad line whose k is gone or now ok / info leaves 'Fixed: <old text>'. A Fixed line for a k that is a problem
+    again goes."""
+    now = int(now)
+    cur_k = {x["k"]: x for x in cur}
+    hist, fixed = [], []
+    for p in _l(_d(prev).get("items")):
+        if not isinstance(p, dict) or not p.get("k"):
+            continue
+        k = str(p["k"])
+        if k.startswith("fixed:"):
+            base = k[6:]
+            if base in cur_k and cur_k[base]["lvl"] in ("warn", "bad"):
+                continue                                         # broken again: the Fixed line goes
+            hist.append(p)
+            continue
+        if k == "watch":
+            continue
+        if p.get("lvl") in ("warn", "bad") and (k not in cur_k or cur_k[k]["lvl"] in ("ok", "info")):
+            fixed.append({"t": now, "lvl": "ok", "k": "fixed:" + k, "txt": clean("Fixed: " + str(p.get("txt") or k)), "src": "claude"})
+    fk = {x["k"] for x in fixed}
+    hist = [h for h in hist if h["k"] not in fk]
+    hist.sort(key=lambda x: -int(_f(x.get("t")) or 0))
+    out = list(cur) + fixed + hist
+    seen, uniq = set(), []
+    for it in out:
+        if it["k"] in seen:
+            continue
+        seen.add(it["k"])
+        uniq.append(it)
+    return scrub_doc({"v": 1, "t": now, "items": uniq[:MAX_ITEMS]})
+
+
+def load(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            j = json.load(fh)
+        return j if isinstance(j, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write(doc: dict, path: str = OUT) -> str:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+    os.replace(path + ".tmp", path)
+    return path
+
+
+# ------------------------------------------------------------------------------------------------ push (Pages checkout, one file)
+def _git(repo, *args, check=True):
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, timeout=120)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args[:2])}: {(r.stderr or r.stdout).strip()[:200]}")
+    return r
+
+
+def push(doc: dict, pages: str = PAGES, rel: str = PAGES_REL, run=_git) -> str:
+    """Pull (fast-forward only), write nq/updates.json, commit ONLY that path, push. Returns a plain result line."""
+    if not os.path.isdir(os.path.join(pages, ".git")):
+        return f"no Pages checkout at {pages}: not pushed"
+    run(pages, "pull", "--ff-only", "-q")
+    dst = os.path.join(pages, rel)
+    write(doc, dst)
+    run(pages, "add", "--", rel)
+    if not run(pages, "diff", "--cached", "--name-only", "--", rel, check=False).stdout.strip():
+        return "Pages copy unchanged: nothing to push"
+    run(pages, "commit", "-q", "-m", "claude watch: nq/updates.json", "--", rel)
+    run(pages, "push", "-q", "origin", "HEAD")
+    return f"pushed {rel}"
+
+
+# ------------------------------------------------------------------------------------------------ main
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Claude's health check -> nq/updates.json (the dashboard's Updates spot).")
+    ap.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
+    ap.add_argument("--push", action="store_true", help="also commit + push nq/updates.json in the Pages checkout (that file only)")
+    ap.add_argument("--site", default=SITE)
+    ap.add_argument("--feed", default=None, help="a saved PC post instead of ntfy")
+    ap.add_argument("--offline", action="store_true", help="no ntfy, no board git fetch")
+    ap.add_argument("--pages", default=PAGES)
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args(argv)
+    now = time.time()
+    F = collect(a.site, now, a.feed, a.offline)
+    prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
+    prev = prev or load(a.out)
+    doc = merge(prev, items(F), now)
+    if a.dry_run:
+        for it in doc["items"]:
+            print(f"[{it['lvl']:4}] {it['txt']}")
+        return 0
+    write(doc, a.out)
+    print(f"wrote {os.path.relpath(a.out, ROOT)}: {len(doc['items'])} items, "
+          f"{sum(1 for x in doc['items'] if x['lvl'] in ('warn', 'bad') and x['k'] != 'watch' and not x['k'].startswith('fixed:'))} to look at")
+    if a.push:
+        try:
+            print(push(doc, a.pages))
+        except Exception as e:  # noqa: BLE001
+            print(f"push failed: {e}")
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
