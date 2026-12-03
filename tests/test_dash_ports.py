@@ -84,6 +84,17 @@ const out = {};
     out.a_gl = await p.evaluate(() => ({ gl: !!(window.NQX.gl && window.NQX.gl.view), views: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().views : null,
       box: document.querySelectorAll('.xp-gl').length, q: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().quality : null,
       svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
+    // v7: tapping a fiber jack opens the holo detail; the fiber light follows the real age
+    await p.click('.xp-port[data-port="trades"] .xp-port-btn');
+    await p.waitForSelector('.xp-jack[data-port="trades"]');
+    await p.dispatchEvent('.xp-jack[data-port="trades"]', 'click');
+    out.a_holo = await p.evaluate(() => { const h = document.querySelector('.xp-holo'); return h ? h.innerText : null; });
+    out.a_fiber = await p.evaluate(() => { const f = window.NQX.ports._view.fiber;
+      return { fresh: f({ id: 'pc', state: 'live', age: 60 }), old: f({ id: 'pc', state: 'live', age: 1900 }), late: f({ id: 'pc', state: 'late', age: 5000 }),
+        stale: f({ id: 'brief', state: 'stale' }), down: f({ id: 'home', state: 'down' }), paused: f({ id: 'trades', state: 'paused' }) }; });
+    if (shots) { await p.evaluate(() => document.querySelector('.xp-bay-card, .xp-bay').scrollIntoView({ block: 'start' })); await p.waitForTimeout(400); await p.screenshot({ path: shots.replace('dash6', 'dash7') + '/02-ports-390-holo.png' }); }
+    await p.click('.xp-holo-x');
+    out.a_holo_closed = await p.evaluate(() => !document.querySelector('.xp-holo'));
     if (shots) { await p.click('.xp-port[data-port="trades"] .xp-port-btn'); await p.screenshot({ path: shots + '/01-ports-390-nopc.png', fullPage: true }); }
   }
   // demo: a fixture, never the real files, DEMO on screen
@@ -115,6 +126,7 @@ const out = {};
         ticksOld: st({ lite: Object.assign({}, f5, { tr: { on: true, d: 300, l: '2026-11-24' } }) }, 'ticks'),
         roll7: st({ dec: { summary: { roll_day: '2026-12-10' } } }, 'roll'), roll2: st({ dec: { summary: { roll_day: '2026-12-05' } } }, 'roll').state,
         brief1: st({ brief: { day: '2026-12-01', built_at: '2026-12-01T11:25:59Z' } }, 'brief').label, liq1: st({ liq: { for_session: '2026-12-01', asof: '2026-11-30T17:00:00-0500' } }, 'liq').label,
+        volOld: st({ regime: { asof: '2026-11-27', regime: 'busy' }, bias: { day: '2026-11-30', bias: 'NEUTRAL' } }, 'vol').parts.map((x) => x.state),
         notAsked: st({}, 'brief').state, failed: st({ brief: null }, 'brief').state, nodate: st({ brief: {} }, 'brief').state,
       };
     }, [+now, fresh(300), fresh(7200), fresh(18000), fresh(300, { ck: { srv: 1, nt: [0, 0, 1] } }), fresh(300, { ck: { srv: 1, nt: [1, 1, 0] } })]);
@@ -209,13 +221,13 @@ def main():
     check("a liquidity map: LIVE only when it is for today", (a["liq"]["state"] == "live") == (lday == "2026-12-03"), (lday, a["liq"]))
     check("b a Dec 1 brief / map on Dec 3 = STALE · Dec 1", o["b"]["brief1"] == "STALE · Dec 1" and o["b"]["liq1"] == "STALE · Dec 1", o["b"])
     parts = {p["k"]: p for p in a["vol"]["parts"] or []}
-    check("a VIX/regime/bias STALE, regime part Nov 27", a["vol"]["state"] == "stale" and parts.get("Regime", {}).get("date") == "Nov 27"
-          and parts["Regime"]["state"] == "stale", a["vol"])
+    worst_part = max([p["state"] for p in parts.values()], key=lambda x: {"down": 4, "stale": 3, "late": 2, "warn": 2, "unknown": 1, "paused": 1, "live": 0}[x])
+    check("a VIX/regime/bias: the port = its worst part, every part dated", a["vol"]["state"] == worst_part and all(p["date"] for p in parts.values()), a["vol"])
+    check("b old regime (Nov 27) / bias (Nov 30) on Dec 3 = STALE parts", o["b"]["volOld"] == ["stale", "stale"], o["b"].get("volOld"))
     bv = (json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("market") or {}).get("vix") or {}
     vb = parts.get("VIX (brief)", {})
     check("a VIX part comes from brief.json (LIT's source) with its own date", vb.get("date") and bv.get("date") and vb["date"].split()[-1] == str(int(bv["date"][-2:])), (vb, bv))
     check("a ports.json VIX shown as its own file + date, never as LIT's band", "ports.json VIX" in parts and "LIT" not in (a["vol"]["value"] or ""), a["vol"])
-    check("a bias part dated + stale", parts.get("Bias", {}).get("state") == "stale" and parts["Bias"]["date"], parts.get("Bias"))
     check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "nt", "bars")), [a[k] for k in ("pc", "nt", "bars")])
     live = sum(1 for x in a.values() if x["state"] == "live")
     check("a header score counts LIVE only", re.search(rf"(?<!\d){live}\s*of 15", o["a_head"] or "") is not None, (live, o["a_head"]))
@@ -224,7 +236,8 @@ def main():
     check("a GET only", set(o["a_methods"]) <= {"GET"}, o["a_methods"])
     check("a no console error", not o["a_errs"], o["a_errs"])
     check("a no sideways scroll at 390", o["a_scroll"] <= 0, o["a_scroll"])
-    check("a live pulses only on live/late cables", o["a_pulses"] == sum(1 for x in a.values() if x["state"] in ("live", "late", "warn")), o["a_pulses"])
+    nlit = sum(1 for x in a.values() if x["state"] in ("live", "late", "warn"))
+    check("a light pulses only on live / late fibers (2-3 per live, 1 per late)", nlit <= o["a_pulses"] <= 3 * nlit, (o["a_pulses"], nlit))
     g = o["a_gl"]
     if g["gl"]:
         check("a 3D through NQX.gl.view only: one view, one box", g["views"] == 1 and g["box"] == 1, g)
@@ -236,6 +249,13 @@ def main():
     check("demo: DEMO visible, 15 ports", "DEMO" in dm["text"] and dm["n"] == 15, dm["text"][:200])
     check("demo: no console error", not o["demo_errs"], o["demo_errs"])
     check("score text is the plain number (no 0-9 odometer strip)", (dm["score"] or "").strip().isdigit() and len(dm["score"].strip()) <= 2, dm["score"])
+    hl = o.get("a_holo") or ""
+    check("v7 tap a fiber -> holo detail (name, state, light, why)", "trades.json" in hl and "PAUSED" in hl and "LIGHT" in hl and "WHY" in hl, hl[:300])
+    check("v7 holo closes", o.get("a_holo_closed"), o.get("a_holo_closed"))
+    fb = o["a_fiber"]
+    check("v7 fiber: live = mint pulses, fresher = faster + brighter", fb["fresh"]["mode"] == "pulse" and fb["fresh"]["color"] == "#77db89" and fb["fresh"]["speed"] > fb["old"]["speed"] and fb["fresh"]["bright"] > fb["old"]["bright"], fb)
+    check("v7 fiber: late = slow gold, stale = red flicker, down = dark, paused = grey breath", fb["late"]["color"] == "#f1c14b" and fb["late"]["speed"] < fb["old"]["speed"]
+          and fb["stale"]["mode"] == "flicker" and fb["down"]["mode"] == "dark" and fb["paused"]["mode"] == "breath", fb)
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
