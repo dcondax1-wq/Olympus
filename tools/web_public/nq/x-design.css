@@ -10,7 +10,7 @@
 --x-up: #77db89; --x-up-rgb: 119, 219, 137; --x-dn: #ff6b81; --x-dn-line: #ff4d6a; --x-dn-rgb: 255, 77, 106; --x-warn: #f1c14b;
 --x-text: #f2eefa; --x-soft: #cfc7de; --x-muted: #9d95b0;
 --x-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
---x-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+--x-display: "Space Grotesk", "Space Grotesk Fallback", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
 --x-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 --x-fs-2xs: 10px; --x-fs-xs: 11px; --x-fs-sm: 13px; --x-fs-md: 15px; --x-fs-lg: 18px; --x-fs-xl: 24px; --x-fs-2xl: 32px;
 --x-fs-3xl: clamp(36px, 10vw, 48px); --x-fs-hero: var(--x-t-hero);
@@ -229,7 +229,7 @@ html.sun .x-card { background: #000; border-color: #8a6cc0; box-shadow: none; -w
 html.sun .x-muted, html.sun .x-k, html.sun .x-metric__k, html.sun .x-tile__k { color: #ddd6ea; }
 /* ==== v7 OLYMPUS 3000 (art director, 2026-12-03): holo panels, edge-light sweep, HUD brackets, mono data, decode, scan line, depth z1-z3, holo dock.
    Every v6 class keeps working; v7 restyles them. Animations: transform/opacity only, paused off screen (.x-off), off under reduced motion / x-calm. */
-:where(:root) { --x-data: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; --x-holo-a: rgba(26, 16, 44, .5); --x-holo-b: rgba(6, 3, 12, .72); --x-hud: rgba(218, 203, 240, .75); }
+:where(:root) { --x-data: "JetBrains Mono", "JetBrains Mono Fallback", "SF Mono", ui-monospace, Menlo, Consolas, monospace; --x-holo-a: rgba(26, 16, 44, .5); --x-holo-b: rgba(6, 3, 12, .72); --x-hud: rgba(218, 203, 240, .75); }
 /* data = mono (tabular by design); titles = Space Grotesk */
 .x-num, .x-big__usd, .x-big__r, .x-tile__v, .x-metric__v, .x-ring__val, .x-bar__val, .x-ticker__v, .x-age { font-family: var(--x-data) !important; letter-spacing: -.02em; }
 .x-big__usd { font-weight: 700; } .x-big--hero .x-big__usd { letter-spacing: -.05em; }
@@ -320,3 +320,6 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 /* gl direct mode: .nqgl-hole on a 3D view's ancestors = clear (no fill, blur, texture, glow pool); brackets + edge stay */
 .x-card.nqgl-hole, .x-holo.nqgl-hole { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .nqgl-hole > .x-holo-tex, .nqgl-hole > .x-hero__floor, .nqgl-hole > .x-scan { display: none; }
+/* size-matched local fallbacks: the web fonts swap in without moving the layout (CLS; measured: mono same width, line 102/30; Grotesk 7.6% wider than Arial) */
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Menlo"), local("Courier New"), local("Liberation Mono"); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans"); size-adjust: 107.6%; ascent-override: 91%; descent-override: 27%; line-gap-override: 0%; }

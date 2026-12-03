@@ -42,3 +42,4 @@ All of it is transform/opacity only. Loops: only the `live` edge (one per screen
 - Buttons are holo (outline + glow, mono caps); gold is an accent outline, not a solid fill.
 - Station flights: x-design listens for gl's window event `nqx-gl-station`. On arrival (340 ms) every panel on screen re-runs the edge sweep and scan by itself, so lanes do nothing.
 - gl direct mode: `.nqgl-hole` (set by x-gl) clears a card's fill, blur, texture and glow pool; brackets and the edge light stay.
+- Fonts: x-design.css ships size-matched local fallbacks ("JetBrains Mono Fallback", "Space Grotesk Fallback"), so the web fonts swap in without moving the layout. Use var(--x-data) / var(--x-display), not the raw family names.

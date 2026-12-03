@@ -38,8 +38,8 @@ def static():
     icons = icons_p.read_text(encoding="utf-8") if icons_p.exists() else ""
     check("a. v7 budget: x-design.css <= 44 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
           len(core.encode()) <= 44000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
-    check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>), no @import / @font-face / Cinzel in the CSS",
-          "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
+    check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>); @font-face only for size-matched local() fallbacks (CLS); no @import / Cinzel",
+          "@import" not in css and all("src: local(" in f for f in re.findall(r"@font-face \{[^}]*\}", css)) and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
     dock = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"]
     check("a. x-icons.js: the 9 dock icons + common ones, drawn with setAttribute (no innerHTML), no emoji",
           all(f"    {n}: [[" in icons for n in dock) and icons.count(": [[") >= 40 and "innerHTML" not in re.sub(r"/\*.*?\*/", "", icons, flags=re.S)
