@@ -534,7 +534,7 @@
     var head = el('header', 'xcore-head');
     head.appendChild(el('div', 'xcore-kick', 'CORE · RESEARCH DISTRICT'));
     var title = el('h2', 'xcore-title'); var tn = el('span', 'xcore-num', DASH); title.appendChild(tn); title.appendChild(d.createTextNode(' research hubs live'));
-    var sub = el('p', 'xcore-sub', 'Tower height = each hub’s own out-of-sample hit rate. Tap a tower to fly in.');
+    var sub = el('p', 'xcore-sub', 'Tower height = each hub’s own out-of-sample hit rate (gold = 60%+, violet = below, dim = stale). Tap a tower to fly in.');
     head.appendChild(title); head.appendChild(sub);
     var stage = el('div', 'xcd-stage'), post = el('div', 'xcd-poster'), labels = el('div', 'xcd-labels');
     var scoreChip = el('div', 'xcd-score');
@@ -571,7 +571,7 @@
       api.D = D;
       D.towers.forEach(function (t) { t.age = hubAge(t.asof); });
       decode(tn, String(D.towers.length), true);
-      scoreChip.textContent = D.scores && D.scores.text ? 'Nightly grade ' + day(D.scores.day) + ': ' + D.scores.text : '';
+      scoreChip.textContent = D.scores && num(D.scores.right) != null && num(D.scores.calls) != null ? 'Grade ' + day(D.scores.day) + ' \u00b7 ' + D.scores.right + ' of ' + D.scores.calls + ' right' : '';
       var asp = aspect();
       districtPoster(post, D, asp);
       labels.textContent = ''; list.textContent = '';

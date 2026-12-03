@@ -118,11 +118,11 @@ html.x-lowpower .xcore-h { -webkit-backdrop-filter: none; backdrop-filter: none;
 .xcd-stage.is-flying .xcd-labels { opacity: 0; }
 .xcd-tag { position: absolute; transform: translateX(-50%); pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; cursor: pointer; color: #fff; }
-.xcd-tag__n { font: 600 8.5px/1.1 var(--c-mono); letter-spacing: .08em; text-transform: uppercase; color: #cfc7de; white-space: nowrap;
+.xcd-tag__n { font: 600 11px/1.1 var(--c-mono); letter-spacing: .08em; text-transform: uppercase; color: #cfc7de; white-space: nowrap;
   padding: 2px 4px; border-radius: 4px; background: rgba(5, 3, 10, .72); }
 .xcd-tag__v { font: 700 10.5px/1.1 var(--c-mono); color: var(--c-g); white-space: nowrap; text-shadow: 0 0 8px rgba(241, 193, 75, .55);
   padding: 1px 4px; border-radius: 4px; background: rgba(5, 3, 10, .72); max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
-.xcd-tag__v { font-size: 10px; }
+.xcd-tag__v { font-size: 12px; }
 .xcd-tag--core { transform: translateX(-50%); height: auto; }
 .xcd-tag--core .xcd-tag__v { color: #fff; }
 .xcd-tag:focus-visible { outline: 2px solid var(--c-g); outline-offset: 2px; border-radius: 6px; }
