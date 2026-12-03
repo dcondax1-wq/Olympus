@@ -61,7 +61,7 @@ const out = {};
     p.on('pageerror', (e) => errs.push(String(e)));
     p.on('request', (r) => methods.push(r.method()));
     await p.route('**/home.json', (r) => r.fulfill({ path: homeFx, contentType: 'application/json' }));
-    await p.route(/ntfy\.sh/, (r) => r.abort());
+    await p.route(/ntfy\.sh/, (r) => r.fulfill({ status: 200, contentType: 'application/x-ndjson', body: '' }));
     return { p, errs, methods };
   }
   const fresh = (age, extra) => Object.assign({ kind: 'le-live', t: +now / 1000 - age, reporter: { t: +now / 1000 - age }, ck: { srv: 1, nt: [1, 1, 1] } }, extra || {});
@@ -96,6 +96,10 @@ const out = {};
         // Thanksgiving (Thu 11-26) is closed: Wed 11-25 -> Fri 11-27 = 1 trading day
         thx: C.behind('2026-11-25', '2026-11-27'), wkend: C.behind('2026-12-04', '2026-12-07'),
         satDue: C.dueToday(Date.UTC(2026, 11, 5, 16), 8), satClose: C.lastClose(Date.UTC(2026, 11, 5, 16)),
+        ticksOk: st({ lite: Object.assign({}, f5, { tr: { on: true, d: 312, l: '2026-12-02', h: 0, e: 0 } }) }, 'ticks').state,
+        ticksOff: st({ lite: Object.assign({}, f5, { tr: { on: false, d: 312, l: '2026-12-02' } }) }, 'ticks').state,
+        ticksOld: st({ lite: Object.assign({}, f5, { tr: { on: true, d: 300, l: '2026-11-24' } }) }, 'ticks'),
+        roll7: st({ dec: { summary: { roll_day: '2026-12-10' } } }, 'roll'), roll2: st({ dec: { summary: { roll_day: '2026-12-05' } } }, 'roll').state,
         notAsked: st({}, 'brief').state, failed: st({ brief: null }, 'brief').state, nodate: st({ brief: {} }, 'brief').state,
       };
     }, [+now, fresh(300), fresh(7200), fresh(18000), fresh(300, { ck: { srv: 1, nt: [0, 0, 1] } }), fresh(300, { ck: { srv: 1, nt: [1, 1, 0] } })]);
@@ -105,6 +109,7 @@ const out = {};
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
     }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
     out.b_text = await p.textContent('#ports');
+    out.b_health = await p.evaluate((now) => window.NQX.ports.health({ now, noStreams: true, feed: { json: (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null), pc: { cached: () => null, latest: () => Promise.resolve(null) } } }), +now);
     out.b_errs = errs;
   }
   // c: reduced motion + desktop
@@ -158,7 +163,7 @@ def main():
         return finish()
     o = json.loads(r.stdout.strip().splitlines()[-1])
     a = {x["id"]: x for x in o["a"]}
-    check("a 13 ports", len(a) == 13, list(a))
+    check("a 15 ports", len(a) == 15, list(a))
     check("a trades.json STALE · Nov 18", a["trades"]["state"] == "stale" and a["trades"]["label"] == "STALE · Nov 18", a["trades"])
     check("a brief STALE · Dec 1", a["brief"]["label"] == "STALE · Dec 1", a["brief"])
     check("a liquidity map STALE · Dec 1", a["liq"]["label"] == "STALE · Dec 1", a["liq"])
@@ -168,7 +173,7 @@ def main():
     check("a bias part dated + stale", parts.get("Bias", {}).get("state") == "stale" and parts["Bias"]["date"], parts.get("Bias"))
     check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "nt", "bars")), [a[k] for k in ("pc", "nt", "bars")])
     live = sum(1 for x in a.values() if x["state"] == "live")
-    check("a header score counts LIVE only", re.search(rf"(?<!\d){live}\s*of 13", o["a_head"] or "") is not None, (live, o["a_head"]))
+    check("a header score counts LIVE only", re.search(rf"(?<!\d){live}\s*of 15", o["a_head"] or "") is not None, (live, o["a_head"]))
     check("a every non-live port says when", all(x["label"] != "LIVE" or x["state"] == "live" for x in a.values()))
     check("a tap opens feeds + why", not o["a_more_hidden"] and "Feeds" in o["a_more"] and "Why" in o["a_more"], o["a_more"])
     check("a GET only", set(o["a_methods"]) <= {"GET"}, o["a_methods"])
@@ -181,6 +186,11 @@ def main():
     check("b bars none DOWN, 10 min LIVE", (b["barsNone"], b["bars10"]) == ("down", "live"), b)
     check("b Thanksgiving + weekend trading days", b["thx"] == 1 and b["wkend"] == 1, b)
     check("b Saturday: brief due Fri, last close Fri", b["satDue"] == "2026-12-04" and b["satClose"] == "2026-12-04", b)
+    check("b ticks live / off DOWN / old STALE with date", b["ticksOk"] == "live" and b["ticksOff"] == "down" and b["ticksOld"]["label"] == "STALE · Nov 24", b)
+    check("b roll in 7 days LIVE, in 2 days CHECK", b["roll7"]["state"] == "live" and "in 7 days" in b["roll7"]["value"] and b["roll2"] == "warn", b)
+    h = o["b_health"] or {}
+    check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name"), h)
+    check("b health(): matches the section's count", h.get("live") == sum(1 for x in a.values() if x["state"] == "live"), (h, [x["state"] for x in a.values()]))
     check("b not asked = NO DATE, failed = DOWN, no date = NO DATE", (b["notAsked"], b["failed"], b["nodate"]) == ("unknown", "down", "unknown"), b)
     t = o["b_text"] or ""
     check("b privacy: no BLITZ / acctc / long id on screen", not re.search(r"blitz|acctc|acctrb|\d{6,}", t, re.I), re.findall(r"blitz|acctc|\d{6,}", t, re.I))

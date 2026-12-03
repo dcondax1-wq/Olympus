@@ -80,6 +80,9 @@
     { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt)', cadence: 'with each PC post', kind: 'stream',
       feeds: 'The bot\'s orders: every live trade goes through it.',
       why: 'Closed or disconnected = no trades, whatever the signals say.' },
+    { id: 'ticks', name: 'Tick recorder', short: 'TICKS', src: 'PC post (tr: engine/tickrec)', cadence: 'each session (NinjaTrader ticks)', kind: 'daily',
+      feeds: 'Order-flow research: the tick days behind the order-flow studies.',
+      why: 'Missed days leave holes no one can record later.' },
     { id: 'home', name: 'home.json', short: 'HOME', src: 'home.json', cadence: 'each site build (no fixed clock)', kind: 'daily', unknown: true,
       feeds: 'The first paint of every tab: accounts, board, goals.',
       why: 'An old build means first-paint numbers are old until the PC post lands.' },
@@ -107,6 +110,9 @@
     { id: 'health', name: 'Data health', short: 'HEALTH', src: 'nq/data_health.json', cadence: 'nightly (tools/data_pull.py)', kind: 'daily',
       feeds: 'System + research: are the NQ / ES / VIX bar files complete?',
       why: 'Gaps in the bars make every backtest number wrong.' },
+    { id: 'roll', name: 'Contract roll', short: 'ROLL', src: 'nq/december.json (summary.roll_day)', cadence: 'quarterly (Mar / Jun / Sep / Dec)', kind: 'event',
+      feeds: 'Chart + bot: which NQ contract month the bars and orders use.',
+      why: 'Around the roll the old month thins out: wrong month = bad fills.' },
     { id: 'site', name: 'Site build', short: 'SITE', src: 'sw.js', cadence: 'each publish (no fixed clock)', kind: 'site',
       feeds: 'Every page: the app version the phone runs.',
       why: 'An old version can hide a fix that already shipped.' }
@@ -131,7 +137,7 @@
   }
   function postT(L) { var r = isObj(L) && isObj(L.reporter) ? num(L.reporter.t) : null; return r || (isObj(L) ? num(L.t) : null); }
 
-  // raw = { lite, bars, home, brief, econ, week, liq, vol, regime, bias, trades, review, health, site:{ver, ms}, arrivals:{pc:[s..], bars:[s..]} }
+  // raw = { lite, bars, dec, home, brief, econ, week, liq, vol, regime, bias, trades, review, health, site:{ver, ms}, arrivals:{pc:[s..], bars:[s..]} }
   // a key that is present but null = that fetch failed (down); undefined = not asked.
   function evaluate(raw, nowMs) {
     raw = raw || {};
@@ -225,6 +231,27 @@
           r.state = v === undefined ? 'unknown' : dd.state; fill(r, wd, now);
           r.value = v === null ? 'data_health.json did not load.' : isObj(v) ? (v.status ? String(v.status).toUpperCase() + ': ' : '') + words(clean(v.say || ''), 10) : '';
           if (isObj(v) && v.status === 'red' && r.state === 'live') r.state = 'late';   // the file is fresh but says the bars are broken
+        } else if (P.id === 'ticks') {
+          var tr = isObj(L) && isObj(L.tr) ? L.tr : null;
+          if (!L) { r.state = L === undefined ? 'unknown' : 'down'; r.value = 'No PC post: recorder state unknown.'; }
+          else if (!tr) { r.state = 'unknown'; r.value = 'The PC did not send it.'; }
+          else {
+            var wtr = tr.l ? when(tr.l) : null, dtr = daily(wtr, close, false);
+            r.state = tr.on === false ? 'down' : wtr ? dtr.state : 'unknown';
+            if (r.state === 'live' && (num(tr.e) || num(tr.h))) r.state = 'warn';
+            if (wtr) { r.date = dayLabel(wtr.day); r.age = (now - (dUTC(wtr.day) + 21 * 3600e3)) / 1000; }
+            r.value = (tr.on === false ? 'OFF' : 'Recording') + (num(tr.d) != null ? ': ' + tr.d + ' tick days' : '') + (wtr ? ', last ' + dayLabel(wtr.day) : '') +
+              (num(tr.h) ? ', ' + tr.h + ' holes' : '') + (num(tr.e) ? ', ' + tr.e + ' errors' : '') + '.';
+          }
+        } else if (P.id === 'roll') {
+          v = raw.dec; var rd = isObj(v) && isObj(v.summary) ? String(v.summary.roll_day || '') : '';
+          if (v === null) { r.state = 'down'; r.value = 'december.json did not load.'; }
+          else if (/^\d{4}-\d{2}-\d{2}$/.test(rd)) {
+            var tday = et(now).day, dl = Math.round((dUTC(rd) - dUTC(tday)) / 864e5);
+            r.state = dl >= 0 && dl <= 3 ? 'warn' : 'live'; r.date = dayLabel(rd);
+            r.value = dl < 0 ? 'Rolled on ' + dayLabel(rd) + ': front month now.' : dl === 0 ? 'Roll day is TODAY.' : 'Roll on ' + dayLabel(rd) + ': in ' + dl + ' day' + (dl === 1 ? '' : 's') + '.';
+            fill(r, when(v.made), now); r.date = dayLabel(rd);
+          } else if (v !== undefined) { r.state = 'unknown'; r.value = 'No roll day in it.'; }
         } else if (P.id === 'site') {
           v = raw.site;
           if (v === null) { r.state = 'down'; r.value = 'Could not read the app version.'; }
@@ -294,12 +321,41 @@
       return { times: times.sort(), newest: newest };
     });
   }
+  var CACHE = { p: null, at: 0, s: null, sat: 0 };
+  function loadShared(ctx) {
+    if (CACHE.p && Date.now() - CACHE.at < 60000) return CACHE.p;
+    CACHE.at = Date.now(); CACHE.p = load(ctx); return CACHE.p;
+  }
+  function streamsShared(ctx) {
+    if (CACHE.s && Date.now() - CACHE.sat < 60000) return CACHE.s;
+    CACHE.sat = Date.now(); CACHE.s = loadStreams(ctx); return CACHE.s;
+  }
+  // the Command tile (frame): the SAME model as the section. {live, total, worst: {name, ageS} | null, t}; nothing known = nulls
+  function health(ctx) {
+    ctx = ctx || {};
+    return loadShared(ctx).then(function (raw) {
+      // the section's 12 h read when it already ran, else only the newest chart post (since=latest, a few KB: the Command screen stays light)
+      var sp = CACHE.s && Date.now() - CACHE.sat < 60000 ? CACHE.s : getJson(ctx, '../status_feed.json').then(function (feed) {
+        if (!isObj(feed) || !feed.topic) return null;
+        return readTopic(topicUrl(feed, feed.bars_topic || feed.topic + '-bars', 'latest'), ['le-bars']).then(function (x) { return { bars: x ? x.newest : null }; });
+      });
+      return sp.then(function (s) { return s; }, function () { return null; }).then(function (s) {
+        var r = {}; Object.keys(raw).forEach(function (k) { r[k] = raw[k]; });
+        r.bars = s && s.bars ? s.bars : null;
+        var list = evaluate(r, ctx.now ? +ctx.now : Date.now()), known = list.filter(function (p) { return p.state !== 'unknown'; });
+        if (!known.length) return { live: null, total: null, worst: null, t: Date.now() };
+        var sc = score(list), w = null;
+        list.forEach(function (p) { if (p.state !== 'live' && (!w || RANK[p.state] > RANK[w.state])) w = p; });
+        return { live: sc.live, total: sc.total, worst: w ? { name: w.name, ageS: w.age != null ? Math.round(w.age) : null, state: w.state, label: w.label } : null, t: Date.now() };
+      });
+    }, function () { return { live: null, total: null, worst: null, t: Date.now() }; });
+  }
   function load(ctx) {
     var J = function (u) { return getJson(ctx, u); };
     var jobs = {
       home: J('../home.json'), brief: J('brief.json'), econ: J('econ_calendar.json'), week: J('weekahead.json'), liq: J('hubs/liquidity.json'),
       vol: J('ports.json'), regime: J('lit_regime.json'), bias: J('bias.json'), trades: J('../trading/trades.json'), review: J('week_review.json'),
-      health: J('data_health.json'), site: siteVer(), lite: pcLite(ctx)
+      health: J('data_health.json'), dec: J('december.json'), site: siteVer(), lite: pcLite(ctx)
     };
     var keys = Object.keys(jobs);
     return Promise.all(keys.map(function (k) { return jobs[k]; })).then(function (vals) { var raw = {}; keys.forEach(function (k, i) { raw[k] = vals[i]; }); return raw; });
@@ -495,7 +551,7 @@
 
   function skeleton(root) {
     root.textContent = '';
-    var h = el('div', 'xp-head x-card is-loading'); h.appendChild(el('div', 'x-k xp-k', 'Data ports')); h.appendChild(el('div', 'xp-score', '…')); h.appendChild(el('div', 'xp-asof', 'Reading 13 feeds'));
+    var h = el('div', 'xp-head x-card is-loading'); h.appendChild(el('div', 'x-k xp-k', 'Data ports')); h.appendChild(el('div', 'xp-score', '…')); h.appendChild(el('div', 'xp-asof', 'Reading ' + PORTS.length + ' feeds'));
     root.appendChild(h);
     var b = el('div', 'xp-bay x-card is-loading'); root.appendChild(b);
   }
@@ -508,10 +564,11 @@
     var draw = function () { render(root, evaluate(state.raw, state.now()), state); };
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
     skeleton(root);
-    load(ctx).then(function (raw) {
+    loadShared(ctx).then(function (raw0) {
+      var raw = {}; Object.keys(raw0).forEach(function (k) { raw[k] = raw0[k]; });
       state.raw = raw; draw();
       var go = function () {
-        loadStreams(ctx).then(function (s) {
+        streamsShared(ctx).then(function (s) {
           if (s.bars) state.raw.bars = s.bars; else if (state.raw.bars === undefined) state.raw.bars = null;
           state.raw.arrivals = s.arrivals || {}; draw();
         });
@@ -527,5 +584,5 @@
     return api();
   }
 
-  NQX.ports = { mount: mount, core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor } };
+  NQX.ports = { mount: mount, health: health, core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor } };
 })();
