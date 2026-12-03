@@ -379,7 +379,7 @@
       }
       // v7: the heartbeat runs down the rack's front edge (colour = the PC pulse; none when silent) + a slow rise of violet motes
       var beatM = keep(new T.SpriteMaterial({ map: glowT, color: HEX.mint, transparent: true, blending: T.AdditiveBlending, depthWrite: false })), beat = new T.Sprite(beatM);
-      beat.scale.set(0.5, 0.5, 1); grp.add(beat);
+      beat.scale.set(0.3, 0.3, 1); grp.add(beat);   // the same size as Core's path pulses (one family)
       var rail = new T.Mesh(keep(new T.BoxGeometry(0.03, n * H + 0.2, 0.03)), keep(new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.7 })));
       rail.position.set(-1.21, 0, 0.66); grp.add(rail);
       var NP = o.quality === 'low' ? 40 : 90, pos = new Float32Array(NP * 3), seed = [];
