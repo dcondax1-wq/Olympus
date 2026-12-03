@@ -306,7 +306,7 @@
    "est": false,
    "bucket": "platform error",
    "usd": -302.26,
-   "evidence": "data/pc_days/2026-11-27/gaps.json not_routed 10:10: '[ATLAS ...6018] S/R LONG ... NOT routed on account B: STARTUP DISARMED until reconciled: the bot's NinjaTrader state file was unreadable (JSONDecodeError; kept as ninj",
+   "evidence": "data/pc_days/2026-11-27/gaps.json not_routed 10:10: '[ATLAS …] S/R LONG ... NOT routed on account B: STARTUP DISARMED until reconciled: the bot's NinjaTrader state file was unreadable (JSONDecodeError; kept as ninj",
    "src": "research/missed-audit-2026-12-01/rows.json"
   },
   {
@@ -745,7 +745,7 @@
     "ATLAS 25K",
     "Zlarior 25K #2"
    ],
-   "evidence": "data/pc_days/2026-11-27/gaps.json not_routed 10:10: '[ATLAS ...6018] S/R LONG ... NOT routed on account B: STARTUP DISARMED until reconciled: the bot's NinjaTrader state file was unreadable (JSONDecodeError; kept as ninj"
+   "evidence": "data/pc_days/2026-11-27/gaps.json not_routed 10:10: '[ATLAS …] S/R LONG ... NOT routed on account B: STARTUP DISARMED until reconciled: the bot's NinjaTrader state file was unreadable (JSONDecodeError; kept as ninj"
   },
   {
    "bucket": "not armed",

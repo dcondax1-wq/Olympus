@@ -124,12 +124,21 @@ def bucket_of(cause: str) -> str | None:
     return "other"
 
 
+_ID_RX = re.compile(r"(MFFU[A-Z]*|Sim|APEX[A-Z]*|LUCID[A-Z]*)?(?:…|\.\.\.)\d{3,}|MFFU[A-Z]*\d{3,}")
+
+
+def mask_ids(text):
+    """'[ATLAS ...6018]' / 'MFFUSFBLDR…6018' / 'MFFUEVBLDR123456' -> '[ATLAS …]' / '…': never an account id fragment."""
+    return _ID_RX.sub("…", text) if isinstance(text, str) else text
+
+
 class Ledger:
     def __init__(self):
         self.trades: dict = {}          # (acct, day, HH:MM, lane) -> trade
         self.notes: list = []
 
     def put(self, acct, day, when, lane, *, twin, live, bucket, evidence, src, est=False, qty=None):
+        evidence = mask_ids(evidence)       # landing 12-03: the repo is public; no account id digits in the ledger's evidence
         k = (acct, day, hhmm(when), str(lane or "").split(" (")[0])
         old = self.trades.get(k) or {}
         self.trades[k] = {**old, "acct": acct, "day": day, "when": hhmm(when), "lane": k[3], "twin": _f(twin), "live": _f(live),
