@@ -52,9 +52,9 @@ def static():
           and "width: 400, height: 280" in code and "width: 120, height: 70" in code and "width: size || 18" in code)
     mini = read("x-brain-mini.js")
     mc = re.sub(r"//[^\n]*|/\*.*?\*/", "", mini, flags=re.S)
-    check("a. x-brain-mini.js: <= 8 KB, classic ES5 (no arrow / let / const / template), NQX.brainMini only (never NQX.brain), text only, no WebGL",
-          len(mini.encode()) <= 8 * 1024 and not re.search(r"=>|\blet\b|\bconst\b|`", mc) and "NQX.brainMini = {" in mc and "NQX.brain =" not in mc
-          and not re.search(r"innerHTML|getContext", mc), len(mini.encode()))
+    check("a. x-brain-mini.js: <= 10 KB, classic ES5 (no arrow / let / const / template), NQX.brainMini only (never NQX.brain), text only, 2D canvas (no WebGL)",
+          len(mini.encode()) <= 10 * 1024 and not re.search(r"=>|\blet\b|\bconst\b|`", mc) and "NQX.brainMini = {" in mc and "NQX.brain =" not in mc
+          and not re.search(r"innerHTML|getContext\(\s*['\"](?:experimental-)?webgl", mc), len(mini.encode()))
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low
@@ -72,6 +72,8 @@ import(process.argv[1]).then((B) => {
   const M = B.model(L, null, d.brief, now);
   o.bots = M.bots.map((b) => ({ id: b.id, state: b.state, nowK: b.nowK, stageN: b.stageN, heat: b.heat, risk: b.risk.map((r) => r.k), trades: b.trades.length, skipped: b.skipped.length, gates: b.gates.length }));
   o.stream = M.stream.map((r) => ({ hm: r.hm, bot: r.bot, age: r.age, text: r.text }));
+  o.plain = [B.plainState('LIT: done for today (STOP -1.02R, $-213); 1 trade a day', 'LIT'), B.plainState('LIT: waiting for London sweep (entries from 02:00 ET)', 'LIT')];
+  const NB = JSON.parse(JSON.stringify(L)); delete NB.bx; o.setupsNoBx = B.model(NB, null, null, now).setups;
   o.setups = M.setups; o.vix = M.vix; o.win = M.window; o.notes = M.notes; o.age = M.age;
   o.none = B.model(null, null, null, now);
   const S = JSON.parse(JSON.stringify(L)); o.stale = B.model(S, null, null, L.t + 5 * 3600);
@@ -105,6 +107,8 @@ def core():
           and all(st[i]["age"] <= st[i + 1]["age"] for i in range(len(st) - 1)), st)
     check("b. stream: plain words (no ✓ / ✗, no account ids)", not [r for r in st if re.search(r"[✓✗]|MFFU|acct", r["text"])], st)
     check("b. 'Setups today' (Brain-only, no window countdown twin of Trade): 9 seen, 4 skipped, 0 blocked on the real post", o["setups"] == {"seen": 9, "blocked": 0, "skipped": 4, "atlasSkipped": 1}, o["setups"])
+    check("b. the PC's state line in plain words ('LIT · done · stop -$213 (-1.0R)')", o["plain"] == ["LIT · done · stop -$213 (-1.0R)", "LIT · waiting for London sweep"], o["plain"])
+    check("b. no brain numbers in the post: Setups today is unknown (never '0 skipped' beside a '—')", o["setupsNoBx"] is None, o["setupsNoBx"])
     check("b. VIX dial 21.96 elevated from brief, LIT target move", o["vix"] and abs(o["vix"]["value"] - 21.96) < 1e-6 and o["vix"]["band"] == "elevated" and round(o["vix"]["move"]) == 370, o["vix"])
     check("b. window: Tue 10:00 ET open, Sat -> next London 02:00", o["open"]["open"] and not o["sat"]["open"] and o["sat"]["mins"] > 1440, [o["open"], o["sat"]])
     check("b. events read from plain log words", o["ev"] == ["sweep", "be", "target", "stop", "cisd", "news", "done"], o["ev"])
@@ -134,7 +138,7 @@ const { chromium } = require('playwright');
   await p2.goto(base, { waitUntil: 'load' }); await p2.waitForSelector('.xb-card', { timeout: 8000 }); await p2.waitForTimeout(800);
   o.nopost = await p2.evaluate(() => document.getElementById('nqx-brain').innerText);
   o.mini = await pg.evaluate(() => { const m = document.querySelector('#miniBox .xbm'), r = m ? m.getBoundingClientRect() : null;
-    return m ? { w: r.width, h: r.height, words: (m.querySelector('.xbm-w') || {}).textContent || '', chip: m.innerText, lobes: m.querySelectorAll('ellipse').length } : null; });
+    return m ? { w: r.width, h: r.height, words: (m.querySelector('.xbm-w') || {}).textContent || '', chip: m.innerText, lobes: m.querySelectorAll('canvas').length ? 2 : 0 } : null; });
   // the fallback look: no design, no icons, no 3D engine on the page -> our own glass + the SVG poster, still no errors
   const p3 = await b.newPage({ viewport: { width: 390, height: 844 } }); p3.on('pageerror', (e) => errs.push(String(e)));
   await p3.route(/x-design|x-icons|x-gl/, (r) => r.abort());

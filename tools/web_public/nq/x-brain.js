@@ -109,6 +109,17 @@ function shortThought(t) {
   return line.length > 96 ? line.slice(0, 94).replace(/\s+\S*$/, '') + '…' : line;
 }
 
+/** the PC's state line in short words: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' -> 'LIT · done · stop -$213 (-1.0R)' */
+export function plainState(ms, name) {
+  const t = clean(String(ms || '').replace(/^(LIT|ATLAS):\s*/i, ''), 200);
+  const d = /done for (?:the day|today)\s*\((TARGET|STOP|BE|BREAK-?EVEN|FLAT)[^,]*?(-?\d+(?:\.\d+)?)R,\s*(-?\$-?[\d,]+)\)/i.exec(t);
+  if (d) { const u = num(d[3].replace(/[$,]/g, '')), r = num(d[2]); return `${name} · done · ${d[1].toLowerCase().replace('break-even', 'BE')} ${usd(u, true)} (${fmtR(r)})`; }
+  if (/done for (the day|today)/i.test(t)) return `${name} · done today`;
+  const w = /^waiting for (.+?)(?:\s*\((.+)\))?$/i.exec(t);
+  if (w) return `${name} · waiting for ${w[1]}`;
+  return `${name} · ${shortThought(t)}`;
+}
+
 function glanceBots(lite, home) {
   const H = isObj(home) ? home : {}, L = isObj(lite) ? lite : {};
   const g = (isObj(H.live) && isObj(H.live.pc) && isObj(H.live.pc.glance) && H.live.pc.glance) || (isObj(L.pc) && isObj(L.pc.glance) && L.pc.glance) || (isObj(L.glance) && L.glance) || null;
@@ -197,7 +208,7 @@ export function model(lite, home, brief, nowS) {
   const ms = L && isObj(L.pc) && L.pc.model_state ? L.pc.model_state : L ? L.model_state : null;
   if (ms && !HIDE.test(String(ms)) && pcT !== null) {
     const b = /atlas/i.test(String(ms)) && !/^LIT/i.test(String(ms)) ? bots[1] : bots[0], p = etParts(pcT);
-    rows.push({ bot: b.id, name: b.name, tone: b.tone, hm: p ? p.hm : '', at: pcT, age: Math.max(0, now - pcT), text: shortThought(String(ms).replace(/^(LIT|ATLAS):\s*/i, '')), full: clean(ms, 300), k: eventOf(ms), now: true });
+    rows.push({ bot: b.id, name: b.name, tone: b.tone, hm: p ? p.hm : '', at: pcT, age: Math.max(0, now - pcT), text: plainState(String(ms), b.name), full: clean(ms, 300), k: eventOf(ms), now: true });
   }
   rows.sort((a, b) => (b.at || 0) - (a.at || 0));
   const seen = new Set(), stream = [];
@@ -210,7 +221,7 @@ export function model(lite, home, brief, nowS) {
   }).sort((a, b) => Math.abs(a.dist === null ? 1e9 : a.dist) - Math.abs(b.dist === null ? 1e9 : b.dist)).slice(0, 4);
   const any = bots.some((b) => b.nowK && b.nowK !== 'done');
   const XL = L && isObj(L.bx) && isObj(L.bx.lit) && Array.isArray(L.bx.lit.n) ? L.bx.lit.n : null, AB = L && isObj(L.ab) ? L.ab : null;
-  const setups = XL || AB ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
+  const setups = XL ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
   return { t: postT, age: postAge, setups, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
 }
 
@@ -391,7 +402,7 @@ function gl3d(host, getM) {
               const v = b.heat[d.k] || 0, pulse = v >= 0.99 ? 0.75 + 0.25 * Math.sin(t * 4.2) : 1, s = 1 + v * 1.6 * pulse;
               d.core.scale.set(s, s, s); d.core.material.opacity = 0.25 + 0.75 * v;
               if (d.glow) { d.glow.material.opacity = v * pulse; const g = 0.25 + v * 0.75; d.glow.scale.set(g, g, 1); }
-              if (v >= 0.5 && !d.lab && H.textSprite) { d.lab = H.textSprite(d.label, { height: 0.15, color: 'white', weight: 600 }); d.lab.position.set(d.p[0], d.p[1] + 0.17, d.p[2] + 0.05); root.add(d.lab); }
+              if (v >= 0.5 && !d.lab && H.textSprite) { d.lab = H.textSprite(d.label, { height: 0.16, color: 'white', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); d.lab.position.set(d.p[0], d.p[1] + 0.2, d.p[2] + 0.12); d.lab.renderOrder = 10; root.add(d.lab); }
               if (d.lab) d.lab.visible = v >= 0.5;
               hot = Math.max(hot, v);
             }
