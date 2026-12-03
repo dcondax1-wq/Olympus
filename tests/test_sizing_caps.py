@@ -91,13 +91,17 @@ def lit_cases():
     for m in ("eval", "fast_eval", "safe_eval"):
         r = lq(60.0, 200.0, st_of(profit=-1900.0, room=100.0, session=3), cfg={**LSZ, "mode": m})
         check(f"LIT {m}: room $100, 60-pt stop -> skip", int(r["qty"]) == 0, r)
-    # the minimum-days trade: kept (1 micro) when it fits, skipped when it does not
+    # e1-mindays: the live config follows MFFU's Builder 1 day -> no min-days trade at all
     r = lq(40.0, 150.0, st_of(profit=3050.0, room=2950.0, session=6, days_traded=1))
-    check("LIT min-days trade after an early target: 1 micro", int(r["qty"]) == 1 and r.get("lock") == "min_days", r)
-    r = lq(40.0, 150.0, st_of(profit=3050.0, room=60.0, session=6, days_traded=1))
+    check("LIT live (MFFU Builder: 1 day): no min-days trade after an early target", int(r["qty"]) == 0, r)
+    # the minimum-days trade (a firm needing 2 days): kept (1 micro) when it fits, skipped when it does not
+    L2 = {**LSZ, "two_week": {**(LSZ.get("two_week") or {}), "min_days": 2}}
+    r = lq(40.0, 150.0, st_of(profit=3050.0, room=2950.0, session=6, days_traded=1), cfg=L2)
+    check("LIT min-days trade after an early target (min_days 2): 1 micro", int(r["qty"]) == 1 and r.get("lock") == "min_days", r)
+    r = lq(40.0, 150.0, st_of(profit=3050.0, room=60.0, session=6, days_traded=1), cfg=L2)
     check("LIT min-days trade: skipped when 1 micro ($82.40) does not fit the room ($60)", int(r["qty"]) == 0, r)
     for m in ("eval", "safe_eval"):
-        r = lq(40.0, 150.0, st_of(profit=3050.0, room=60.0, session=12, days_traded=1), cfg={**LSZ, "mode": m})
+        r = lq(40.0, 150.0, st_of(profit=3050.0, room=60.0, session=12, days_traded=1), cfg={**L2, "mode": m})
         check(f"LIT {m} min-days trade: skipped when 1 micro does not fit the room", int(r["qty"]) == 0, r)
     # the eval weekly loss stop as a ceiling (switch wk_loss_usd 1200): week -$1,150 -> $50 left -> skip; -$1,000 -> 2
     W = {**LSZ, "wk_loss_usd": 1200}
