@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 import threading
 
@@ -58,8 +59,11 @@ def pct(n):
 
 
 def part_a():
-    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "core_build.py")], capture_output=True, text=True, timeout=120)
+    tmp = os.path.join(tempfile.mkdtemp(), "core.json")
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "core_build.py"), tmp], capture_output=True, text=True, timeout=120)
     check("a. core_build runs", r.returncode == 0, r.stderr[-400:])
+    fresh, pub = load(tmp), load(os.path.join(NQ, "core.json"))
+    check("a. the published core.json = a fresh build (only its made time differs)", {k: v for k, v in fresh.items() if k != "made"} == {k: v for k, v in pub.items() if k != "made"})
     core, pf, mc = load(os.path.join(NQ, "core.json")), load(os.path.join(NQ, "payfan.json")), load(os.path.join(ROOT, "research", "lab", "montecarlo.json"))
     txt = json.dumps(core)
     check("a. no BLITZ, no 'Zlarior', no broker ids", not re.search(r"blitz|zlarior|MFFU[A-Z]{2,}\d|\d{6,}", txt, re.I), re.findall(r"blitz|zlarior|\d{6,}", txt, re.I)[:5])
@@ -159,6 +163,7 @@ const { chromium } = require('playwright');
     await pg.waitForTimeout(600); o.first = await pg.evaluate(read);
     for (const k of keys) {
       await pg.click(`.xcore-tab[data-k="${k}"]`); await pg.waitForTimeout(450);
+      await pg.waitForFunction(() => ![...document.querySelectorAll('.xcore-h__v,.xcore-stat__v,.xcore-chip--n')].some((e) => /[\u2580-\u259f]/.test(e.textContent)), null, { timeout: 8000 }).catch(() => {});   // numbers done decoding
       o.tabs[k] = await pg.evaluate(read); delete o.tabs[k].text;
       if (shots && name === '3d') { await pg.waitForTimeout(1500); await pg.screenshot({ path: `${shots}/core-390-${k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png` }); }
     }

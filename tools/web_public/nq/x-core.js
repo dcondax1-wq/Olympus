@@ -10,7 +10,7 @@
   w.NQX = w.NQX || {};
   if (w.NQX.core) return;
 
-  var DASH = '—', SEEN = 'nqx.core.made', HERE = (d.currentScript && d.currentScript.src) || location.href;
+  var MEMO = {}, DASH = '—', SEEN = 'nqx.core.made', HERE = (d.currentScript && d.currentScript.src) || location.href;
   // the fan's screen layout (fractions of the stage), shared by the 3D view, the SVG poster and the HTML end labels
   var L = { x0: 0.36, x1: 0.84, y0: 0.40, y1: 0.90, cx: 0.2, cy: 0.66 };
   var COL = { violet: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', lav: '#dacbf0' };
@@ -362,7 +362,8 @@
     ctx = ctx || {};
     var src = ctx.src || ((ctx.base || new URL('.', HERE).href).replace(/\/?$/, '/') + 'core.json');
     if (ctx.feed && typeof ctx.feed.json === 'function') { try { var p = ctx.feed.json(src); if (p && p.then) return p; } catch (e) { /* fall through */ } }
-    return fetch(src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); });
+    if (!MEMO[src]) MEMO[src] = fetch(src).then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); });
+    return MEMO[src];   // one request per page, shared by mount() and summary()
   }
   function summary(ctx) {
     var none = { sims: null, passOdds: null, medianDays: null, asOf: null };
@@ -510,10 +511,14 @@
         .catch(function () { /* the fan without its sample paths */ });
     }
     var lastFetch = 0, dead = false;
-    function load() {
+    // first load: ONE request, through the page's memoized feed (ctx.feed.json) when the frame gives one; a later refresh (tab back
+    // after 10 min) asks the network again with no-store so a new run's date shows
+    function load(again) {
       lastFetch = Date.now();
-      return fetch(src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); })
+      var p = !again && ctx.feed && typeof ctx.feed.json === 'function' ? ctx.feed.json(src) : null;
+      if ((!p || typeof p.then !== 'function') && !again) p = getDoc({ src: src });
+      if (!p || typeof p.then !== 'function') p = fetch(src, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); });
+      return p
         .then(function (doc) {
           if (dead) return;
           var seen = store(SEEN), changed = !api.doc || api.doc.made !== doc.made;
@@ -524,17 +529,15 @@
         .catch(function (e) {
           if (dead || api.doc) return;
           root.classList.add('is-empty');
-          title.textContent = 'Core offline';
-          sub.textContent = 'core.json did not load, so no simulation numbers are shown (never stand-ins).';
-          if (w.console) console.warn('core:', e && e.message);
+          sub.textContent = 'The simulation file did not load: no numbers shown (never stand-ins).';   // silent "—" state (tN stays "—")
         });
     }
-    function onVis() { if (d.visibilityState === 'visible' && Date.now() - lastFetch > 10 * 6e4) load(); }
+    function onVis() { if (d.visibilityState === 'visible' && Date.now() - lastFetch > 10 * 6e4) load(true); }
     d.addEventListener('visibilitychange', onVis);
     var ready = load();
     api.ready = ready;
     api.setView = function (k) { show(k, true); };
-    api.refresh = load;
+    api.refresh = function () { return load(true); };
     api.destroy = function () { dead = true; d.removeEventListener('visibilitychange', onVis); if (gl && gl.view && gl.view.remove) gl.view.remove(); root.textContent = ''; };
     return api;
   }

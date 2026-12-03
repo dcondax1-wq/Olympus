@@ -114,7 +114,7 @@ def fleet_study():
     return None
 
 
-def build():
+def build(out=OUT):
     pf = _load(PAYFAN)
     acc = accounts(pf)
     studies = [s for s in (lit_study(_load(MC)), fleet_study()) if s]
@@ -126,11 +126,13 @@ def build():
            "sources": ["nq/payfan.json", "research/lab/montecarlo.json", "research/fleetplan-*/results.json"]}
     txt = json.dumps(doc, separators=(",", ":"))
     assert "blitz" not in txt.lower()
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8") as f:
         f.write(txt)
     return doc
 
 
 if __name__ == "__main__":
-    d = build()
-    print("core.json:", d["total"], "futures,", len(d["accounts"]), "accounts,", len(d["studies"]), "studies ->", OUT)
+    import sys
+    dest = sys.argv[1] if len(sys.argv) > 1 else OUT          # tests write to a temp file (no churn in the published one)
+    d = build(dest)
+    print("core.json:", d["total"], "futures,", len(d["accounts"]), "accounts,", len(d["studies"]), "studies ->", dest)
