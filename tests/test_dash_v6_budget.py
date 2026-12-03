@@ -169,7 +169,7 @@ def lane_files(over: str) -> dict:
 
 INIT = r"""(() => {
   const B = window.__bud = { lcp: 0, cls: 0, long: [], gl: 0, glCanvases: 0, errs: [] };
-  try { new PerformanceObserver(l => { for (const e of l.getEntries()) B.lcp = e.renderTime || e.loadTime || e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) { B.lcp = e.renderTime || e.loadTime || e.startTime; const n = e.element; (B.lcpEls = B.lcpEls || []).push([Math.round(B.lcp), e.size, n ? n.tagName + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?', (e.url || '').slice(-30)]); } }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
   B.shifts = [];
   const nm = n => !n ? '?' : (n.id ? '#' + n.id : (n.closest && n.closest('[id]') ? '#' + n.closest('[id]').id + ' ' : '') + (n.className && n.className.baseVal === undefined ? '.' + String(n.className).trim().split(/\s+/)[0] : n.nodeName.toLowerCase()));
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) { B.cls += e.value; B.shifts.push([window.__sec || 'first', Math.round(e.value * 1000) / 1000, (e.sources || []).slice(0, 3).map(x => nm(x.node)).join(' | ')]); } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
@@ -257,6 +257,7 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             R["idle"] = {"kb": round(sum(r["kb"] for r in idle), 1), "req": len(idle),
                          "top": sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in idle), key=lambda x: -x[0])[:6]}
             B = pg.evaluate("window.__bud")
+            R["lcp_els"] = B.get("lcpEls", [])
             R["first"] = {"kb": round(sum(r["kb"] for r in first), 1), "req": len(first), "lcp": round(B["lcp"]), "cls": round(B["cls"], 3),
                           "long": [x for x in B["long"] if x[1] > BUDGET["long_ms"]], "load_s": round(time.time() - t0, 1),
                           "by_lane": by_lane(first)}
@@ -443,6 +444,8 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             print(f"  {sec:9} {who[:70]:70} x{n:<3} {mx}")
     for g in R.get("gl_by", []):
         print(f"WebGL context: section {g[0]}  from {g[1]}")
+    if R.get("lcp_els"):
+        print("LCP candidates (ms, size px2, element): " + " | ".join(f"{t} {sz} {el} {u}".strip() for t, sz, el, u in R["lcp_els"]))
     if R.get("shifts"):
         print("biggest layout shifts (section, value, what moved):")
         for x in R["shifts"]:
