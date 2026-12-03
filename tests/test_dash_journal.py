@@ -249,6 +249,17 @@ def browser():
                   ["50k", 26210.5, False] in fills and any(f[0] == "25k2" and f[2] for f in fills), fills)
             est = p.evaluate("(() => { const t = NQX.journal.last.S.all.find(x => x.k === '25k2'); return NQX.journal.caption(t, null, null); })()")
             check("c. the estimate says '~ estimate' in the caption", "~ estimate" in est, est)
+            bs = p.evaluate("""(() => { const J = NQX.journal, b0 = Date.UTC(2026, 10, 26, 14, 0) / 1000;
+              const base = { bot: 'LIT', side: 'long', dir: 1, t: b0, etDay: '2026-11-26', entry: 25000, stop: 24950, target: 25200, pts: 50, risk: 250, r: 2, usd: 500, open: false, steps: [], src: 'upload', srcDay: '2026-11-26' };
+              const a = J.botSaw(base, [['2026-11-24', 19.9], ['2026-11-25', 25.6], ['2026-11-26', 30.1]]), old = J.botSaw({ ...base, etDay: '2026-11-10' }, [['2026-11-25', 25.6]]);
+              const none = J.botSaw({ bot: 'ATLAS', side: 'short', dir: -1, t: b0, etDay: '2026-11-26', entry: null, stop: null, target: null, pts: 0, risk: null, r: null, usd: null, open: false, steps: [] }, null);
+              return { a: a.map(r => r.k + '=' + r.v), old: old[2].v, none: none.map(r => r.v), age: J.sawAge(base, base.t + 86400 * 3) }; })()""")
+            check("c. [v8] bot card: LIT sweep extreme = 1 tick inside the stop", any(x.startswith("SWEEP=") and "24,950.25" in x for x in bs["a"]), bs)
+            check("c. [v8] bot card: the VIX band = the dated close the day before (band named, its date)", "VIX BAND=VIX 25+ \u00b7 25.60 (close Nov 25)" in bs["a"], bs)
+            check("c. [v8] bot card: no VIX for a trade the published close does not cover (never a guess)", bs["old"] == "\u2014", bs)
+            check("c. [v8] bot card: R row = stop pts, $ risk, target R, result", "R=stop 50.00 pts \u00b7 $250 risk \u00b7 target 4.0R \u00b7 result +2.00R" in bs["a"], bs)
+            check("c. [v8] bot card: missing fields are \u2014, never made up", bs["none"] == ["\u2014", "\u2014", "\u2014", "\u2014"], bs)
+            check("c. [v8] bot card: the source + its age", bs["age"] == "upload 2026-11-26 · trade 3 d ago", bs)
             txt = p.inner_text("#journal")
             check("c. still no account digits after the feed (l4 never shown)", not re.search(r"\b(999[123]|60(16|17|18))\b", txt))
             check("c. no console error", not errs, errs)
@@ -278,6 +289,19 @@ def browser():
                   and p.evaluate("Math.min(...['width','height'].map(k => document.querySelector('.xj-srci').getBoundingClientRect()[k]))") >= 44
                   and p.evaluate("document.querySelector('.xj-whyn').getBoundingClientRect().height") < 22, p.inner_text(".xj-whyn"))
             ctx.close()
+            # [v8 perf] a hidden tab (the frame shows PERF) parses only: no cards, no tunnel until the panel shows
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            ctx.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.id = 'hid'; s.textContent = '#journal{display:none}'; document.head.appendChild(s); })")
+            p.goto(lab)
+            p.wait_for_function("window.NQX && NQX.journal.last", timeout=60000)
+            p.wait_for_timeout(2500)
+            hid = p.evaluate("[NQX.journal.last.ready(), document.querySelectorAll('#journal .xj-card:not(.xj-skel)').length, !!NQX.journal.last.tunnel()]")
+            p.evaluate("document.getElementById('hid').remove(); dispatchEvent(new CustomEvent('nqx:tab', { detail: { tab: 'journal' } }))")
+            p.wait_for_function(ready, timeout=15000)
+            shown = p.evaluate("document.querySelectorAll('#journal .xj-card:not(.xj-skel)').length")
+            check("d. [v8] hidden tab: no build until shown, then the cards build", hid == [False, 0, False] and shown > 0, [hid, shown])
+            check("d. [v8] hidden tab: no console error", not errs, errs)
+            ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(lab + "?demo=1")
             p.wait_for_function(ready, timeout=60000)
@@ -300,6 +324,14 @@ def browser():
                     pass
                 st = p.evaluate("(() => { const R = NQX.journal.last.S.R; return { v3: !!R.v3, frames: R.v3 ? R.v3.frames : 0, q: R.v3 ? R.v3.quality : '', on3d: !!R.on3d, cls: R.stage.className, gl: (NQX.gl.stats().rendering || []).join(',') }; })()")
                 check("e. 3D replay: one x-gl view (no own context), drawing, the stage switches to 3D", st["v3"] and st["frames"] > 0 and st["on3d"] and "is-3d" in st["cls"] and "xj-gl" in st["gl"], st)
+                # v8: the replay is a sheet ABOVE the page: never a direct (see-through) view; the walls, comet, sweep are in the scene
+                check("e. [v8] the 3D replay draws in blit mode (a direct view would show the journal through the sheet)",
+                      p.evaluate("(() => { const b = document.querySelector('.xj-gl'); return b && b.__nqgl ? b.__nqgl.cur : null; })()") == "blit")
+                wl = p.evaluate("(NQX.journal.last.S.R.walls || []).map(w => !!(w.lab && w.lab.parent === w.g && w.lab.visible && w.lab.material.map))")
+                check("e. [v8] the entry / stop / target walls each carry their price label in the scene", len(wl) == 3 and all(wl), wl)
+                saw = p.evaluate("[...document.querySelectorAll('.xj-saw .xj-sawr dt')].map(e => e.textContent)")
+                check("e. [v8] the 'what the bot saw' card: model state, sweep, VIX band, R", len(saw) == 4 and saw == ["MODEL STATE", "SWEEP", "VIX BAND", "R"], saw)
+                check("e. [v8] the bot card names its source + age", bool(p.evaluate("(document.querySelector('.xj-sawage') || {}).textContent || ''")))
                 p.keyboard.press("Escape")
                 p.wait_for_timeout(300)
                 check("e. closing the replay frees its 3D view (the tunnel's stays)", p.evaluate("NQX.gl.stats().views") == v0, (v0, p.evaluate("NQX.gl.stats().views")))
@@ -364,8 +396,11 @@ def tunnel_section():
                 if mode == "3d" and st["live"]:
                     check("g. [3d] one gate's labels at rest ($ + day line), no ghosted second gate", st.get("labels", 0) <= 2, st)
                 p.click(".xjt-btn >> text=Older")
-                p.wait_for_timeout(1200)
-                check(f"g. [{mode}] the Older button flies one gate deeper", p.evaluate("NQX.journal.last.tunnel().state().focus") == 4)
+                try:   # a software-GL headless frame can take > 1 s: wait for the flight (up to 6 s), then read
+                    p.wait_for_function("NQX.journal.last.tunnel().state().focus == 4", timeout=6000)
+                except Exception:
+                    pass
+                _fo = p.evaluate("NQX.journal.last.tunnel().state()"); check(f"g. [{mode}] the Older button flies one gate deeper", _fo["focus"] == 4, {k: _fo.get(k) for k in ("focus", "live", "n", "frames")})
                 p.click(".xjt-hud")
                 p.wait_for_timeout(500)
                 card = p.inner_text(".xjt-card")

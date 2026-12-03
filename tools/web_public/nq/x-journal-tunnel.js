@@ -66,8 +66,13 @@ export function mountTunnel(host, o) {
     card.appendChild(h('p', 'xjt-who', `${t.acct} · ${t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'LIT'} · ${t.side}`));
     const g = h('dl', 'xjt-grid');
     const kv = (k, v) => { const d = h('div'); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); g.appendChild(d); };
-    kv('RULE', t.open ? '—' : F.rule(t)); kv('IN TRADE', t.open ? '—' : F.dur(t)); kv('WHY', F.why(t));
+    kv('RULE', t.open ? '—' : F.rule(t)); kv('IN TRADE', t.open ? '—' : F.dur(t));
     card.appendChild(g);
+    // what the bot saw at the fill (model state, sweep, VIX band, R): real fields only, — when missing, the source's age under it
+    if (F.saw) { const sw = h('dl', 'xjt-saw'); sw.setAttribute('aria-label', 'What the bot saw');
+      F.saw(t).forEach((r, k) => { const d = h('div', r.tone || ''); d.style.setProperty('--i', String(k)); d.appendChild(h('dt', '', r.k)); d.appendChild(h('dd', '', r.v + (r.est ? '  ≈' : ''))); sw.appendChild(d); });
+      card.appendChild(sw); if (F.age) card.appendChild(h('small', 'xjt-age', F.age(t))); }
+    else kv('WHY', F.why(t));
     const go = h('button', 'xjt-go', '3D replay'); go.type = 'button'; go.addEventListener('click', (e) => { e.stopPropagation(); closeCard(); o.onReplay(t.id); });
     card.appendChild(go);
     card.hidden = false; S.card = i; x.focus();
@@ -142,8 +147,11 @@ export function mountTunnel(host, o) {
         const walls = new T.InstancedMesh(wallGeo, wallMat, 60); walls.frustumCulled = false; root.add(walls);
         const streakN = 260, sp = new Float32Array(streakN * 3), seed = (k) => { const a = Math.random() * Math.PI * 2, r = 2.0 + Math.random() * 0.4; sp[k * 3] = Math.cos(a) * r; sp[k * 3 + 1] = Math.sin(a) * r; sp[k * 3 + 2] = -Math.random() * 40; };
         for (let k = 0; k < streakN; k++) seed(k);
-        const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
-        const streaks = new T.Points(sg, new T.PointsMaterial({ color: Cc.lav || Cc.violet, size: 0.035, transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false })); streaks.frustumCulled = false; root.add(streaks);
+        // v8: light trails: each streak is a line whose tail stretches with the flying speed (short sparks at rest, warp lines in flight)
+        const lp = new Float32Array(streakN * 6), sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(lp, 3));
+        const smat = new T.LineBasicMaterial({ color: Cc.lav || Cc.violet, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false });
+        const streaks = new T.LineSegments(sg, smat); streaks.frustumCulled = false; root.add(streaks);
+        let vel = 0, lastZ = S.z, arrived = -1, pulse = null;
         let shell = null;   // v7: a holographic glass cylinder (fresnel rim, iridescence, scan lines) around the flight
         if (c.h.holoMesh) { try { shell = c.h.holoMesh(new T.CylinderGeometry(2.45, 2.45, 46, 40, 1, true), { color: Cc.violet, opacity: 0.32 }); shell.rotation.x = Math.PI / 2; shell.frustumCulled = false; root.add(shell); wallMat.opacity = 0.18; } catch (_) { shell = null; } }
         const m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
@@ -193,8 +201,18 @@ export function mountTunnel(host, o) {
             c.camera.position.set(pathX(S.z), pathY(S.z), S.z); c.camera.lookAt(pathX(look), pathY(look), look);
             placeWalls();
             if (shell) shell.position.set(pathX(S.z - 18), pathY(S.z - 18), S.z - 18);
-            for (let k = 0; k < streakN; k++) { sp[k * 3 + 2] += (dt || 0.016) * 6; if (sp[k * 3 + 2] > S.z + 1 || sp[k * 3 + 2] < S.z - 40) { seed(k); sp[k * 3 + 2] = S.z - 20 - Math.random() * 20; } }
-            sg.attributes.position.needsUpdate = true; streaks.position.set(pathX(S.z), pathY(S.z), 0);
+            const ddt = Math.max(0.008, dt || 0.016); vel += (Math.min(40, Math.abs(S.z - lastZ) / ddt) - vel) * Math.min(1, ddt * 10); lastZ = S.z;
+            const len = 0.12 + vel * 0.09;
+            for (let k = 0; k < streakN; k++) { sp[k * 3 + 2] += ddt * (6 + vel); if (sp[k * 3 + 2] > S.z + 1 || sp[k * 3 + 2] < S.z - 40) { seed(k); sp[k * 3 + 2] = S.z - 20 - Math.random() * 20; }
+              lp[k * 6] = lp[k * 6 + 3] = sp[k * 3]; lp[k * 6 + 1] = lp[k * 6 + 4] = sp[k * 3 + 1]; lp[k * 6 + 2] = sp[k * 3 + 2]; lp[k * 6 + 5] = sp[k * 3 + 2] - len; }
+            sg.attributes.position.needsUpdate = true; streaks.position.set(pathX(S.z), pathY(S.z), 0); smat.opacity = Math.min(0.9, 0.45 + vel * 0.05);
+            if (vel > 0.05) c.invalidate(120);   // let the trails settle after a flight
+            // v8: arriving at a gate: a burst of its colour + a springy ring pulse (meaning: you are AT this trade now)
+            const at = nearest();
+            if (Math.abs(S.goal - S.z) < 0.01 && at >= 0 && at !== arrived) { arrived = at; const g = pickables[at];
+              if (g && !REDUCE) { const w = want[at]; if (w) c.h.burst(gates, { at: [w.x, w.y + w.r, w.z], color: w.col, count: 36, speed: 1.1, size: 0.08 }); pulse = { g, t: 0 }; c.invalidate(950); } }
+            if (Math.abs(S.goal - S.z) > 0.3) arrived = -1;
+            if (pulse) { pulse.t += ddt; const k = pulse.t; const sc = 1 + 0.16 * Math.exp(-k * 5) * Math.sin(k * 18); pulse.g.scale.setScalar(sc); if (k > 0.9) { pulse.g.scale.setScalar(1); pulse = null; } }
             for (const g of pickables) g.rotation.z = t0 * 0.25 + g.userData.i;
             let mk = 0; const f0 = nearest();
             for (const w of want) { if (mk >= 2) break; if (!made.has(w.i) && Math.abs(w.i - f0) <= 3) { made.add(w.i); makeLabels(w); mk++; } }

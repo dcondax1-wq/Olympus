@@ -28,18 +28,28 @@ const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce
 const num = C.num;
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const clear = (el) => { while (el && el.firstChild) el.removeChild(el.firstChild); };
-const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const money = (v) => C.usd(v, true);
+let NF2 = null, NF0 = null;   // cached number formats (toLocaleString makes a new one per call)
+const px = (v) => { if (num(v) === null) return '-'; try { return (NF2 || (NF2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(num(v)); } catch (_) { return num(v).toFixed(2); } };
+const money = (v) => { const n = num(v); if (n === null) return '-'; const a = Math.round(Math.abs(n)); if (a === 0) return '$0'; let t; try { t = (NF0 || (NF0 = new Intl.NumberFormat('en-US'))).format(a); } catch (_) { t = String(a); } return `${n < 0 ? '-' : '+'}$${t}`; };   // = C.usd(v, true)
 const rtxt = (v) => (num(v) === null ? '' : `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(2)}R`);
 const tone = (v) => (num(v) === null ? '' : Math.round(v) > 0 ? 'pos' : Math.round(v) < 0 ? 'neg' : 'flat');
 const dur = (s) => { if (num(s) === null || s < 0) return '-'; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const ago = (t) => { const s = Date.now() / 1000 - t; if (!(s >= 0)) return ''; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`; };
 const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
 const addDays = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const shortDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+/* v8 perf: one cached formatter each (a new Intl.DateTimeFormat per call cost ~70 ms per build at 4x CPU) */
+const FMT = {}; const fmt = (k, o) => FMT[k] || (FMT[k] = (() => { try { return new Intl.DateTimeFormat('en-US', o); } catch (_) { return null; } })());
+const memo = (f) => { const m = new Map(); return (k) => { if (m.has(k)) return m.get(k); const v = f(k); if (m.size > 4000) m.clear(); m.set(k, v); return v; }; };
+const ET_P = { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' };
+const etOf = memo((v) => { const F = fmt('et', ET_P); if (!F || typeof F.formatToParts !== 'function') return C.et(v); try { const p = {}; for (const x of F.formatToParts(new Date(v * 1000))) p[x.type] = x.value; return { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, wd: p.weekday, md: `${+p.month}/${+p.day}` }; } catch (_) { return C.et(v); } });
+const et = (t) => (num(t) === null ? null : etOf(Math.floor(num(t))));
+const cmeDay = (t) => (num(t) === null ? '' : (et(num(t) + 7 * 3600) || {}).day || '');   // 17:00 ET rolls to the next CME day (same rule as replaycore)
+setTimeout(() => { et(Date.now() / 1000); setTimeout(() => { shortDay('2026-01-02'); monthName('2026-01'); px(1); money(1); }, 0); }, 0);   // the first time-zone formatter costs ~40 ms at 4x CPU: pay it in its own task while the fetch runs
+const fmtDay = (k, o) => memo((day) => { const F = fmt(k, { ...o, timeZone: 'UTC' }); try { return F ? F.format(new Date(`${day}T12:00:00Z`)) : day; } catch (_) { return day; } });
+const shortDay = fmtDay('sd', { month: 'short', day: 'numeric' });
 const monthKey = (day) => String(day || '').slice(0, 7);
-const monthName = (k) => { try { return new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return k; } };
-const longDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+const monthName0 = fmtDay('mn', { month: 'short', year: 'numeric' }); const monthName = (k) => monthName0(`${k}-15`);
+const longDay = fmtDay('ld', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 /** a public account name: no digit runs, no ids, never BLITZ */
 export function label(s) { const t = cleanName(String(s || '').replace(/\.{2,}\s*\d*/g, '')); return HIDE.test(t) ? '' : t; }
 /** the plan names without a stage (the stage comes from the data at trade time: stageAt) */
@@ -124,7 +134,7 @@ export function fromFeed(lite, bars) {
     const rk = C.riskUsd(a, g);
     out.push({ id: `fd.${a.k}.${Math.round(a.t || g.t)}`, t: a.t || g.t, xt: a.xt, dir: g.dir, side: g.side, bot, member: g.member || a.member || '',
       k: a.k, acct: '', botKnown, qty: a.qty, entry: a.entry ?? g.entry, stop: g.stop ?? a.stop, target: g.target ?? a.target, exit: num(a.exit), usd: a.usd,
-      r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (C.et(ft) || {}).day || '' : '', srcT: ft });
+      r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (et(ft) || {}).day || '' : '', srcT: ft });
   }
   return out;
 }
@@ -170,8 +180,8 @@ export function merge(...lists) {
 }
 /** finish a row: CME day, month, the $ one R is, the exit price when only $ is known, the haystack for search */
 export function finish(t, st) {
-  const p = C.et(t.t) || {};
-  t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
+  const p = et(t.t) || {};
+  t.day = cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
   if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay, t.t) || ''; t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
   const pts = num(t.entry) !== null && num(t.stop) !== null ? Math.abs(t.entry - t.stop) : null;
   if (num(t.risk) === null && pts && num(t.qty) !== null) t.risk = pts * t.qty * C.PT_USD;
@@ -283,6 +293,41 @@ export function stepsFor(t, events) {
 function sweepOf(steps) {
   const s = (steps || []).find((x) => /swept/i.test(x.text)); if (!s) return '';
   const m = /swept\s+(.+?)(?::|\(|$)/i.exec(s.text); return m ? m[1].trim() : '';
+}
+
+/** the VIX band label (the brain's bands) */
+const vixBand = (v) => (v < 15 ? 'VIX <15' : v < 20 ? 'VIX 15-20' : v < 25 ? 'VIX 20-25' : 'VIX 25+');
+/**
+ * "what the bot saw" at the fill, from logged fields only (— when missing, never made up): model state (the bot's last logged step
+ * before the fill, or the PC's live words for an open trade), the sweep (LIT's stop sits 1 tick beyond the swept extreme, so the extreme
+ * = stop -/+ 1 tick), the VIX band (the last published VIX close before the trade's day, <= 4 days back: ports.json's 30 days +
+ * brief.json; none older = —), R (stop size, $ at risk, room to the target, the result). vix = [[date, close], ..] sorted, or null.
+ */
+export function botSaw(t, vix, live) {
+  const rows = [], lit = t.bot !== 'ATLAS';
+  const st = (t.steps || []).filter((x) => x.t <= t.t + 60), last = st[st.length - 1];
+  const ms = last ? String(last.text).replace(/^swept/i, 'Swept') : t.open && live ? String(live) : '';
+  rows.push({ k: 'MODEL STATE', v: ms ? (ms.length > 90 ? ms.slice(0, 89) + '…' : ms) : '—' });
+  const sw = t.sweep || sweepOf(t.steps), lvl = lit && num(t.stop) !== null && num(t.entry) !== null ? t.stop + t.dir * 0.25 : null;
+  rows.push({ k: 'SWEEP', v: sw || lvl !== null ? `${sw ? sw.split(',')[0].trim() : t.dir === 1 ? 'Swept low' : 'Swept high'}${lvl !== null ? ` @ ${px(lvl)}` : ''}` : '—' });
+  let vb = '—';
+  const prev = Array.isArray(vix) ? vix.filter((r) => r[0] < t.etDay).pop() : null;   // the last close BEFORE the trade's day (the bot sizes on yesterday's)
+  const vd = prev ? Math.round((Date.parse(`${t.etDay}T12:00:00Z`) - Date.parse(`${prev[0]}T12:00:00Z`)) / 864e5) : null;
+  if (vd !== null && vd >= 1 && vd <= 4) vb = `${vixBand(prev[1])} · ${prev[1].toFixed(2)} (close ${shortDay(prev[0])})`;
+  rows.push({ k: 'VIX BAND', v: vb });
+  const rk = [];
+  if (t.pts) rk.push(`stop ${t.pts.toFixed(2)} pts`);
+  if (num(t.risk) !== null) rk.push(`${money(t.risk).replace('+', '')} risk`);
+  if (num(t.target) !== null && num(t.entry) !== null && t.pts) { const tr = Math.abs(t.target - t.entry) / t.pts; rk.push(`target ${tr.toFixed(1)}R${lit && tr >= 7.95 ? ' (banked at 8R)' : ''}`); }
+  if (!t.open && num(t.r) !== null) rk.push(`result ${rtxt(t.r)}`);
+  rows.push({ k: 'R', v: rk.length ? rk.join(' · ') : '—', tone: t.open ? '' : tone(t.usd) });
+  return rows;
+}
+/** the age of a trade row's source: "upload to 2026-11-27 · 6 d old" */
+export function sawAge(t, now) {
+  const src = t.src === 'demo' ? 'DEMO fixture' : t.src === 'feed' ? 'PC feed' : t.src === 'review' ? 'weekly review' : 'upload';
+  const d = Math.floor(((now || Date.now() / 1000) - t.t) / 86400);
+  return t.src === 'demo' ? 'DEMO fixture · not a real trade' : `${src} ${t.srcDay || ''} · trade ${d < 1 ? 'today' : d === 1 ? '1 d ago' : d + ' d ago'}`.replace('  ', ' ');
 }
 
 /* =========================================================================================== narration */
@@ -408,7 +453,7 @@ const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', clos
 const DSI = { chev: 'forward', back: 'back', up: 'trendUp', dn: 'trendDown' };
 function icon(n) {
   const I = typeof window !== 'undefined' && window.NQX && window.NQX.icons;     // x-design v6's one icon set when loaded
-  if (I && I.get) { try { const sv = I.get(DSI[n] || n, { size: n === 'up' || n === 'dn' ? 12 : 20 }); if (sv) { sv.classList.add('xj-i', `xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); return sv; } } catch (_) { /* mine below */ } }
+  if (I && I.get) { try { const sv = I.get(DSI[n] || n, { size: n === 'up' || n === 'dn' ? 12 : 20 }); if (sv) { sv.classList.add('xj-i', `xj-ds-${n}`);   /* not xj-i-<n>: the set's pause / play are strokes, our fill rule would blank them */ sv.setAttribute('aria-hidden', 'true'); return sv; } } catch (_) { /* mine below */ } }
   const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
   sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', `xj-i xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', ICONS[n] || ''); sv.appendChild(pa); return sv;
 }
@@ -435,6 +480,14 @@ function mount(el, ctx) {
   if (!c.base) S.base = new URL('./', import.meta.url).href;
   clear(el); el.classList.add('xj', 'x-root');
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
+  // the VIX close the bots sized their day on (brief.json, dated): fetched once, lazily (the replay / tunnel card); never on DEMO
+  let vixP = null;
+  const loadVix = () => vixP || (vixP = S.demo ? Promise.resolve(S.vix = null) : Promise.all([getJSON(new URL('ports.json', S.base).href), getJSON(new URL('brief.json', S.base).href)]).then(([po, br]) => {
+    const m = new Map();   // date -> the VIX close (ports.json: 30 days, [date, vix9d, vix, vix3m]; brief.json: the newest close)
+    for (const r of (po && po.vol && Array.isArray(po.vol.vix_hist) ? po.vol.vix_hist : [])) if (Array.isArray(r) && num(r[2]) !== null) m.set(String(r[0]), +r[2]);
+    const b = br && br.market && br.market.vix; if (b && b.date && num(b.value) !== null) m.set(String(b.date), +b.value);
+    S.vix = [...m].filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort((x, y) => (x[0] < y[0] ? -1 : 1)); }));
+  const liveMS = () => { const f = c.feed || {}, L = f.lite || {}, X = window.X; return (typeof L.model_state === 'string' && L.model_state) || (typeof f.model_state === 'string' && f.model_state) || (X && X.live && typeof X.live.model_state === 'string' ? X.live.model_state : ''); };
   // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real');
@@ -668,6 +721,8 @@ function mount(el, ctx) {
     const fact = (k, v, cls) => { const d = h('div', `xj-fact ${cls || ''}`); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', v)); facts.appendChild(d); };
     fact('Result', t.open ? 'open' : money(t.usd), tone(t.usd)); fact('R', t.open ? '—' : rtxt(t.r), tone(t.usd)); fact('Rule', t.open ? '—' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); fact('Time', t.open ? '—' : dur(t.xt - t.t));
     ov.appendChild(facts);
+    // what the bot saw at the fill: a holo card that tilts under the finger (spring), rows light up one by one
+    R.saw = h('section', 'xj-saw x-holo'); R.saw.setAttribute('aria-label', 'What the bot saw'); ov.appendChild(R.saw); drawSaw(R); tilt(R.saw); if (S.vix === undefined) loadVix().then(() => { if (S.R === R && S.vix) drawSaw(R); });
     const det = h('details', 'xj-det'); det.appendChild(h('summary', '', 'Prices'));
     const grid = h('dl', 'xj-lv big');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
@@ -692,16 +747,36 @@ function mount(el, ctx) {
       if (S.R !== R) return;
       if (events && !t.steps) t.steps = stepsFor(t, events);
       R.F = num(t.entry) !== null ? frameOf(t, bars) : null;
+      drawSaw(R);   // the bot's step log is in now: model state + the swept level's name
       mount3d(R);
       R.n = R.F ? R.F.bars.length : 60;
       R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars: entry → exit only';
       R.kind.className = `xj-kind ${R.F ? 'bars' : 'sketch'}`;
       clear(R.steps);
-      for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (C.et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
+      for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
       R.steps.hidden = !(t.steps && t.steps.length);
       if (REDUCE) { R.p = R.n - 1; paint(); } else { R.p = 0; paint(); play(); }
     };
     if (t.bars) ready(t.bars, null); else dayData(S, t.day).then((d) => ready(d && d.bars, d && d.events));
+  }
+  function drawSaw(R) {
+    const t = R.t, box = R.saw; clear(box);
+    const hd = h('div', 'xj-sawh'); hd.appendChild(h('b', '', 'WHAT THE BOT SAW')); hd.appendChild(h('small', `xj-sawage${t.src === 'demo' ? ' demo' : ''}`, sawAge(t))); box.appendChild(hd);
+    const dl = h('dl', 'xj-sawg');
+    botSaw(t, S.vix, liveMS()).forEach((r, i) => { const d = h('div', `xj-sawr${r.tone ? ' ' + r.tone : ''}`); d.style.setProperty('--i', String(i));
+      d.appendChild(h('dt', '', r.k)); d.appendChild(h('dd', '', r.v + (r.est ? '  ≈' : ''))); dl.appendChild(d); });
+    box.appendChild(dl);
+  }
+  /** the tilt-under-the-finger: a damped spring toward the pointer (rotateX/Y <= 7deg), back to flat on leave; off for reduced motion */
+  function tilt(el) {
+    if (REDUCE) return;
+    let gx = 0, gy = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0;
+    const step = () => { vx = (vx + (gx - x) * 0.16) * 0.72; vy = (vy + (gy - y) * 0.16) * 0.72; x += vx; y += vy;
+      el.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`); el.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`); el.style.setProperty('--gx', `${(50 + x * 40).toFixed(1)}%`);
+      raf = Math.abs(gx - x) + Math.abs(gy - y) + Math.abs(vx) + Math.abs(vy) > 0.002 ? requestAnimationFrame(step) : 0; };
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+    el.addEventListener('pointermove', (e) => { const b = el.getBoundingClientRect(); gx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1)); gy = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1)); go(); });
+    el.addEventListener('pointerleave', () => { gx = 0; gy = 0; go(); });
   }
   /**
    * the 3D replay (x-gl, the page's ONE WebGL engine; never our own context): candles as glowing bars, entry / stop / target as see-through
@@ -713,6 +788,17 @@ function mount(el, ctx) {
     if (!G || typeof G.view !== 'function' || !R.F || R.v3) return;
     const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box); R.glBox = box;
     const t = R.t, B = R.F.bars, n = B.length;
+    // bloom only where the GPU copy is quick (x-gl measured it): on a slow-copy device the blit already costs, the glow sprites carry the light
+    let slowCopy = true; try { const st = G.stats && G.stats(); slowCopy = !st || !!st.copySlow || st.quality === 'low'; } catch (_) { /* unknown: no bloom */ }
+    // the finger: drag = orbit (springs back), hover = a small parallax tilt
+    const aim = { x: 0, y: 0, drag: false, px: 0, py: 0, ox: 0, oy: 0 };
+    const onMove = (e) => { const b = R.stage.getBoundingClientRect(); if (!b.width) return;
+      if (aim.drag) { aim.ox = Math.max(-0.7, Math.min(0.7, aim.ox + (e.clientX - aim.px) / b.width * 2.2)); aim.oy = Math.max(-0.3, Math.min(0.35, aim.oy + (e.clientY - aim.py) / b.height * 1.2)); aim.px = e.clientX; aim.py = e.clientY; }
+      else if (e.pointerType === 'mouse') { aim.x = ((e.clientX - b.left) / b.width) * 2 - 1; aim.y = ((e.clientY - b.top) / b.height) * 2 - 1; } };
+    const onDown = (e) => { aim.drag = true; aim.px = e.clientX; aim.py = e.clientY; };
+    const onUp = () => { aim.drag = false; };
+    R.stage.addEventListener('pointermove', onMove); R.stage.addEventListener('pointerdown', onDown); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    R.unaim = () => { R.stage.removeEventListener('pointermove', onMove); R.stage.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); };
     try {
       R.v3 = G.view(box, (c) => {
         const T = c.THREE, Cc = c.C, W = 5.0, HH = 2.5, grp = new T.Group(); c.scene.add(grp);
@@ -726,44 +812,92 @@ function mount(el, ctx) {
           m.compose(new T.Vector3(X(i), (Y(b[1]) + Y(b[4])) / 2, 0), new T.Quaternion(), new T.Vector3(bw, Math.max(0.008, Math.abs(Y(b[4]) - Y(b[1]))), bw)); body[k].setMatrixAt(j, m);
           m.compose(new T.Vector3(X(i), (Y(b[2]) + Y(b[3])) / 2, 0), new T.Quaternion(), new T.Vector3(bw * 0.18, Math.max(0.008, Y(b[2]) - Y(b[3])), bw * 0.18)); wick[k].setMatrixAt(j, m); });
         for (const q of body.concat(wick)) { q.count = 0; q.frustumCulled = false; grp.add(q); }   // instance bounds are not tracked: never cull
-        // the levels: planes reaching back into the depth from the entry bar on, a bright front edge, a label
-        const x0 = X(R.F.entryI) - W / n / 2, span = W / 2 - x0;
-        const level = (v, col, op, txt) => {
+        // the walls: entry / stop / target as holo glass (a shelf into the depth + an upright fin on the front edge) from the entry bar on;
+        // a wall flashes and throws sparks the moment price touches it
+        const x0 = X(R.F.entryI) - W / n / 2, span = W / 2 - x0, walls = [];
+        const wall = (v, col, txt, up) => {
           if (num(v) === null) return;
-          const pl = new T.Mesh(new T.PlaneGeometry(span, 1.4), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false }));
-          pl.rotation.x = -Math.PI / 2; pl.position.set(x0 + span / 2, Y(v), -0.55); grp.add(pl);
-          const edge = c.h.ribbon([[x0, Y(v), 0.15], [W / 2, Y(v), 0.15]], { width: 0.012, color: col, opacity: 0.9 }); grp.add(edge);
-          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.12, color: col }); lab.position.set(x0 + 0.62, Y(v) + 0.1, 0.2); grp.add(lab);
+          const g2 = new T.Group(); g2.position.set(x0 + span / 2, Y(v), 0); grp.add(g2);
+          const shelf = c.h.holoMesh ? c.h.holoMesh(new T.BoxGeometry(span, 0.012, 1.1), { color: col, opacity: 0.16, lines: 14 }) : new T.Mesh(new T.BoxGeometry(span, 0.03, 1.3), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14, depthWrite: false }));
+          shelf.position.z = -0.42; g2.add(shelf);
+          const fin = new T.Mesh(new T.PlaneGeometry(span, 0.2), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.06, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+          fin.position.z = 0.15; g2.add(fin);
+          const edge = c.h.ribbon([[-span / 2, 0, 0.16], [span / 2, 0, 0.16]], { width: 0.014, color: col, opacity: 0.95 }); g2.add(edge);
+          // a dark halo keeps the label legible over the glass; ENTRY sits at the far end (the fill's candles are at the near end)
+          const lab = c.h.textSprite(`${txt} ${px(v)}`, { height: 0.13, color: col, glowColor: 'rgba(0,0,0,.9)' });
+          lab.position.set(txt === 'ENTRY' ? span / 2 - 0.7 : -span / 2 + 0.62, 0.11 * up, 0.42); lab.renderOrder = 5; g2.add(lab);
+          walls.push({ v, col, fin, g: g2, lab, hit: false, flash: 0 });
         };
-        level(t.target, Cc.mint, 0.10, 'TGT'); level(t.stop, Cc.red, 0.14, 'STOP'); level(t.entry, Cc.gold, 0.16, 'ENTRY');
+        R.walls = walls; wall(t.target, Cc.mint, 'TGT', t.dir); wall(t.stop, Cc.red, 'STOP', -t.dir); wall(t.entry, Cc.gold, 'ENTRY', t.dir);   // labels away from each other
         const zone = (a, b, col, op) => { if (num(a) === null || num(b) === null) return; const hgt = Math.abs(Y(a) - Y(b)); const z = new T.Mesh(new T.BoxGeometry(span, hgt, 0.5), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); z.position.set(x0 + span / 2, (Y(a) + Y(b)) / 2, -0.3); grp.add(z); };
-        zone(t.entry, t.stop, Cc.red, 0.07); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.05);
-        const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.03, color: 'gold', opacity: 0.9 }); grp.add(rib);
+        zone(t.entry, t.stop, Cc.red, 0.06); if (num(t.target) !== null && Math.abs(t.target - t.entry) < (hi - lo) * 1.6) zone(t.entry, t.target, Cc.mint, 0.045);
+        // the sweep: LIT's swept extreme (1 tick inside the stop) as a violet line up to the entry; sparks on the bar that took it
+        const lit = t.bot !== 'ATLAS', swL = lit && num(t.stop) !== null ? t.stop + t.dir * 0.25 : null;
+        let swI = -1;
+        if (swL !== null) {
+          for (let i = R.F.entryI; i >= 0; i--) { const b = B[i]; if (t.dir === 1 ? b[3] <= swL + 0.25 : b[2] >= swL - 0.25) { swI = i; break; } }
+          const sx = X(Math.max(0, swI < 0 ? 0 : swI - 3));
+          grp.add(c.h.ribbon([[sx, Y(swL), 0.18], [X(R.F.entryI), Y(swL), 0.18]], { width: 0.016, color: 'violet', opacity: 0.95 }));
+          const sl = c.h.textSprite('SWEEP', { height: 0.1, color: 'violet', glowColor: 'rgba(0,0,0,.9)' }); sl.renderOrder = 5; sl.position.set(sx + 0.24, Y(swL) - t.dir * 0.1, 0.2); grp.add(sl);
+        }
+        // the price: a gold ribbon drawing on, a bright comet head gliding between closes, a short hot light trail behind it
+        const rib = c.h.ribbon(B.slice(0, 2).map((b, i) => [X(i), Y(b[4]), 0.2]), { width: 0.028, color: 'gold', opacity: 0.85 }); grp.add(rib);
+        const trail = c.h.ribbon([[0, 0, 0.22], [0.01, 0, 0.22]], { width: 0.075, color: 'gold', opacity: 0.5 }); grp.add(trail);
+        const head = c.h.glowSprite(Cc.gold, 0.42), core = c.h.glowSprite('white', 0.12); grp.add(head); grp.add(core);
         const ent = c.h.glowSprite(Cc.gold, 0.35); ent.position.set(X(R.F.entryI), Y(t.entry), 0.25); ent.visible = false; grp.add(ent);
         const win = Math.round(t.usd || 0) >= 0, ex = c.h.glowSprite(win ? Cc.mint : Cc.red, 0.5); ex.visible = false; grp.add(ex);
         if (num(t.exit) !== null) ex.position.set(X(R.F.exitI), Y(t.exit), 0.25);
+        c.h.burst(grp, { at: [0, -40, 0], count: 1, life: 0.05 });   // warms the spark shader with the scene (no compile hitch at the first real burst)
         c.camera.position.set(0, 0.9, 5.9); c.camera.lookAt(0, 0.22, 0);
-        let lastK = -1, burst = false, clock = 0;
+        let lastK = -1, burst = false, swept = false, clock = 0, rBest = 0, rWorst = 0, tone0 = '';
+        const cam = { x: 0, vx: 0, yaw: 0, vyaw: 0, pit: 0, vpit: 0 };
+        const spring = (o, k, goal, dt) => { const a = (goal - o[k]) * 60 - o['v' + k] * 11; o['v' + k] += a * dt; o[k] += o['v' + k] * dt; };   // critically-ish damped
+        const closeAt = (p) => { const i = Math.max(0, Math.min(n - 1, Math.floor(p))), f = Math.min(1, p - i), a = B[i][4], b = i + 1 < n ? B[i + 1][4] : a; return [X(i) + (i + 1 < n ? f * W / n : 0), a + (b - a) * f]; };
         return {
           update(dt) {
             const RR = S.R === R ? R : null; if (!RR) return;
-            clock += dt || 0;
+            dt = Math.min(0.05, dt || 0.016); clock += dt;
             const k = Math.min(n, Math.floor(RR.p) + 1);
             if (k !== lastK) {
               lastK = k;
               for (const q of [0, 1]) { let cnt = 0; while (cnt < idx[q].length && idx[q][cnt] < k) cnt++; body[q].count = cnt; wick[q].count = cnt; body[q].instanceMatrix.needsUpdate = true; wick[q].instanceMatrix.needsUpdate = true; }
               if (k >= 2) rib.setPoints(B.slice(0, k).map((b, i) => [X(i), Y(b[4]), 0.2]));
               ent.visible = k > R.F.entryI;
+              if (swI >= 0 && k > swI && !swept) { swept = true; c.h.burst(grp, { at: [X(swI), Y(swL), 0.3], color: 'violet', count: 26, speed: 1.1, size: 0.1 }); }
+              if (k <= swI) swept = false;
+              // a wall touched by this bar (after the fill): flash + sparks where price met it
+              const b = B[k - 1];
+              for (const w2 of walls) { const touch = k - 1 > R.F.entryI && b[3] <= w2.v && b[2] >= w2.v;
+                if (touch && !w2.hit) { w2.hit = true; w2.flash = 1; c.h.burst(grp, { at: [X(k - 1), Y(w2.v), 0.3], color: w2.col, count: 22, speed: 1.2, size: 0.1 }); }
+                if (k - 1 <= R.F.entryI) w2.hit = false; }
               const out = !t.open && num(t.exit) !== null && k > R.F.exitI; ex.visible = out;
-              if (out && !burst) { burst = true; c.h.burst(grp, { at: [ex.position.x, ex.position.y, 0.3], color: win ? Cc.mint : Cc.red, count: 40 }); }
+              if (out && !burst) { burst = true; c.h.burst(grp, { at: [ex.position.x, ex.position.y, 0.3], color: win ? Cc.mint : Cc.red, count: 48 }); }
               if (!out) burst = false;
             }
-            grp.rotation.y = Math.sin(clock * 0.35) * 0.09 - 0.12; grp.rotation.x = 0.06;
+            // the comet: between closes, the trail = the last ~8 bars + the head, colored by the open R; +1R, +2R.. throw mint sparks
+            const [hx, hp] = closeAt(RR.p), hy = Y(hp); head.position.set(hx, hy, 0.24); core.position.set(hx, hy, 0.26);
+            const pulse = 1 + Math.sin(clock * 6) * 0.08; head.scale.setScalar(0.42 * pulse); ent.scale.setScalar(0.35 * (1 + Math.sin(clock * 3) * 0.12));
+            const i0 = Math.max(0, Math.floor(RR.p) - 8), tp = []; for (let i = i0; i <= Math.min(n - 1, Math.floor(RR.p)); i++) tp.push([X(i), Y(B[i][4]), 0.22]); tp.push([hx, hy, 0.22]);
+            if (tp.length >= 2) trail.setPoints(tp);
+            const inT = RR.p >= R.F.entryI && (t.open || RR.p <= R.F.exitI + 1), r = inT && t.pts ? (hp - t.entry) * t.dir / t.pts : 0;
+            const tn = !inT ? 'gold' : r >= 0 ? 'mint' : 'red'; if (tn !== tone0) { tone0 = tn; trail.setColor(tn); head.material.color = c.h.color(tn); }
+            if (inT && Math.floor(r) > rBest && r >= 1) { rBest = Math.floor(r); c.h.burst(grp, { at: [hx, hy, 0.3], color: 'mint', count: 16 + rBest * 6, speed: 1, size: 0.09 }); }
+            if (inT && r <= -0.5 && rWorst === 0) { rWorst = -1; c.h.burst(grp, { at: [hx, hy, 0.3], color: 'red', count: 12, speed: 0.8, size: 0.08 }); }
+            if (RR.p < R.F.entryI) { rBest = 0; rWorst = 0; }
+            for (const w2 of walls) { w2.flash *= Math.pow(0.04, dt); w2.fin.material.opacity = 0.06 + w2.flash * 0.5; w2.fin.scale.y = 1 + w2.flash * 0.8; }
+            // the camera follows the head (spring), the finger orbits / tilts, a slow idle drift keeps it alive
+            spring(cam, 'x', Math.max(-1.3, Math.min(1.3, hx * 0.5)), dt);
+            spring(cam, 'yaw', aim.ox + aim.x * 0.12 + Math.sin(clock * 0.3) * 0.05 - 0.1, dt);
+            spring(cam, 'pit', aim.oy + aim.y * 0.06 + 0.06, dt);
+            if (!aim.drag) { aim.ox *= Math.pow(0.25, dt); aim.oy *= Math.pow(0.25, dt); }
+            grp.rotation.y = cam.yaw; grp.rotation.x = cam.pit;
+            c.camera.position.x = cam.x; c.camera.lookAt(cam.x * 0.85, 0.22, 0);
           },
           dispose() {},
         };
-      }, { host: R.stage, mode: 'blit', poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
-      // (blit, always: the replay sheet sits ABOVE the page; a direct view would show the journal through it)
+      // blit, always: the replay is a full-screen sheet ABOVE the page, so a direct view (drawn on the page-wide canvas behind
+      // everything, its hosts made see-through) would show the journal through the sheet
+      }, { host: R.stage, mode: 'blit', fx: slowCopy ? undefined : { bloom: 1.1, threshold: 0.45, vignette: 0.45 }, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
       // switch to 3D the moment the first 3D frame lands, even when the replay is paused (paint() is not running then)
       let tries = 0; const on = setInterval(() => { tries++; if (S.R !== R || !R.v3 || tries > 60) { clearInterval(on); return; }
         if (!R.on3d && (R.v3.frames > 0 || box.classList.contains('nqgl-drawn')) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); clearInterval(on); } }, 250);
@@ -779,12 +913,14 @@ function mount(el, ctx) {
   function paint() {
     const R = S.R; if (!R) return;
     const t = R.t, at = atTime(R);
-    const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
+    // the 2D chart is hidden under the 3D: skip its redraw then (one less canvas paint in the same frame as the 3D), keep its close
+    const close = R.on3d && R.F ? (() => { const B = R.F.bars, i = Math.min(B.length - 1, Math.floor(R.p)), f = R.p - Math.floor(R.p), b = B[i];
+      return i === Math.floor(R.p) && f < 0.999 ? b[1] + (b[4] - b[1]) * Math.max(0.15, f) : b[4]; })() : drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
     if (R.v3 && !R.on3d && (R.v3.frames > 0 || (R.glBox && R.glBox.classList.contains('nqgl-drawn'))) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;
-    R.hudClock.textContent = `${(C.et(at) || {}).hm || '--:--'} ET`;
+    R.hudClock.textContent = `${(et(at) || {}).hm || '--:--'} ET`;
     let pl = null, r = null;
     if (end || (t.xt && at >= t.xt)) { pl = t.usd; r = t.r; } else if (R.F && at >= t.t && num(close) !== null && t.pts) { r = (close - t.entry) * t.dir / t.pts; pl = num(t.risk) !== null ? r * t.risk : null; }
     R.hudPl.textContent = r === null ? '' : `${pl !== null ? money(pl) + ' · ' : ''}${rtxt(r)}`; R.hudPl.className = tone(pl ?? r);
@@ -822,6 +958,7 @@ function mount(el, ctx) {
     const R = S.R; if (!R) return;
     pause(); S.R = null;
     if (R.v3) { try { R.v3.remove(); } catch (_) { /* gone */ } R.v3 = null; }
+    if (R.unaim) R.unaim();
     document.removeEventListener('keydown', R.onKey); window.removeEventListener('resize', R.onResize);
     document.body.style.overflow = R.bodyOverflow || '';
     if (R.ov && R.ov.parentNode) R.ov.parentNode.removeChild(R.ov);
@@ -871,19 +1008,32 @@ function mount(el, ctx) {
     if (S.gap) { cov.appendChild(document.createTextNode(' ')); cov.appendChild(h('em', 'xj-part', 'partial')); }
     cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
   }
-  function setAll(rows, srcLine, st) {
-    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && (num(t.entry) !== null || t.src === 'review'));   // a booked trade with no prices still counts (shown as —)
-    S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
+  /* v8 perf (motion r1): build only while the panel is on screen (a hidden tab keeps just the parsed json), in slices < 50 ms */
+  const yieldT = () => new Promise((r) => setTimeout(r, 0));
+  const onScreen = () => !document.hidden && el.isConnected && el.getClientRects().length > 0;
+  let pend = null;
+  const whenShown = (fn) => { if (onScreen()) { pend = null; return fn(); } pend = fn; return null; };
+  const flush = () => { if (pend && onScreen()) { const f = pend; pend = null; f(); } };
+  try { if (typeof IntersectionObserver === 'function') new IntersectionObserver(() => flush(), { rootMargin: '200px' }).observe(el); } catch (_) { /* old browser: nqx:tab only */ }
+  addEventListener('nqx:tab', () => setTimeout(flush, 30)); document.addEventListener('visibilitychange', flush);
+  async function setAll(rows, srcLine, st) {
+    const gen = S.gen = (S.gen || 0) + 1, all = []; let t0 = performance.now();
+    for (const t0r of rows) {
+      const t = finish(t0r, st); if (t.acct && (num(t.entry) !== null || t.src === 'review')) all.push(t);   // a booked trade with no prices still counts (shown as —)
+      if (performance.now() - t0 > 30) { await yieldT(); if (gen !== S.gen) return; t0 = performance.now(); }
+    }
+    S.all = all; S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     setCover(S.all);
-    drawChips(); render(); S.ready = true;
+    drawChips(); if (performance.now() - t0 > 20) { await yieldT(); if (gen !== S.gen) return; }
+    render(); S.ready = true;
     if (c.tunnel !== false && !S.tunLoading) {
       S.tunLoading = true;
-      idle(() => import('./x-journal-tunnel.js?v=1').then((m) => {
+      idle(() => { loadVix(); return import('./x-journal-tunnel.js?v=1').then((m) => {
         S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
-          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase() } });
+          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase(), saw: (t) => botSaw(t, S.vix, liveMS()), age: (t) => sawAge(t) } });
         S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
         try { if (DS && DS.parallax) DS.parallax(tunHost, 0.04); } catch (_) { /* no depth scroll */ }
-      }).catch(() => { tunHost.hidden = true; }));
+      }).catch(() => { tunHost.hidden = true; }); });
     }
   }
   async function load() {
@@ -896,16 +1046,18 @@ function mount(el, ctx) {
     const wUrl = new URL('week_review.json', S.base).href;
     const wShared = F0.wr && Array.isArray(F0.wr.weeks) ? Promise.resolve(F0.wr) : typeof F0.json === 'function' ? Promise.resolve(F0.json(wUrl)).catch(() => null).then((d) => d || getJSON(wUrl)) : getJSON(wUrl);
     const [tj, idx, wr] = await Promise.all([shared, getJSON(new URL('replay/index.json', S.base).href), wShared]);
+    await yieldT();   // the json parse and the build run in separate frames
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
     let lite = feedLite;
     if (!lite && window.NQ_FEED && window.NQ_FEED.lite) lite = window.NQ_FEED.lite;
     if (lite) await loadLive();
     const up = tj ? fromTradesJson(tj) : [], fd = lite ? fromFeed(lite, c.feed && c.feed.bars) : [], W = wr ? fromWeekReview(wr) : { rows: [], days: new Set() };
+    await yieldT();
     const rows = merge(up, fd, W.rows);
     // the coverage: the daily upload's last day -> the PC feed's first trade day; a hole between them is said, never hidden
     const upTo = tj ? [tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '' : '';
-    const fdDays = fd.map((t) => (C.et(t.t) || {}).day).filter(Boolean).sort();
-    const today = (C.et(Date.now() / 1000) || {}).day || '';
+    const fdDays = fd.map((t) => (et(t.t) || {}).day).filter(Boolean).sort();
+    const today = (et(Date.now() / 1000) || {}).day || '';
     S.gap = null;
     // the days no source covers between the upload's end and the feed's first trade (or today without a feed); the weekly review covers its days
     const endDay = fdDays.length ? addDays(fdDays[0], -1) : today && upTo && addDays(upTo, 3) < today ? today : '';
@@ -925,7 +1077,8 @@ function mount(el, ctx) {
     const nStale = parts.filter((x) => x.includes('(stale)')).length;
     micro.textContent = `SRC ${parts.length ? parts.map((x) => x.split(' ')[0]).join(' · ') : 'none'}${nStale ? ` · ${nStale} stale` : ''}`;
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
-    setAll(rows, line, lite ? stages(lite) : {});
+    const st = lite ? stages(lite) : {};
+    whenShown(() => setAll(rows, line, st));
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
     if (lite && num(lite.t)) { if (!setAgeChip(lite.t, false, `Real trades · ${line}`)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
     // the hero ages its NEWEST source; a stale one is said in the sources line
@@ -940,5 +1093,5 @@ function mount(el, ctx) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.journal = { mount, label, result, stages, stageAt, fromWeekReview, caption, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
+window.NQX.journal = { mount, label, result, stages, stageAt, fromWeekReview, caption, botSaw, sawAge, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
 const _m = mount; window.NQX.journal.mount = (el, ctx) => (window.NQX.journal.last = _m(el, ctx));
