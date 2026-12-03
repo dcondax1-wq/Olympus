@@ -46,10 +46,29 @@ ACCTS = [
     {"id": "z25k2", "feed": "b25k_2", "name": "Zlarior 25K #2", "plan": "Builder 25K eval", "twin": ["LIT"], "stage": "eval"},
     {"id": "rapid", "feed": "rapid", "name": "Rapid EOD 25K", "plan": "Rapid EOD 25K eval", "twin": ["LIT", "ATLAS"], "stage": "eval"},
     {"id": "atlas25", "feed": "atlas", "name": "ATLAS 25K", "plan": "Builder 25K funded", "twin": ["ATLAS"], "stage": "funded"},
+    # e6-rapid23: the 2nd / 3rd Rapid (engine/rapid slots rapid2 / rapid3), bought 2026-12-03
+    {"id": "rapid2", "feed": "rapid2", "name": "Rapid EOD 25K #2", "plan": "Rapid EOD 25K eval", "twin": ["LIT", "ATLAS"], "stage": "eval"},
+    {"id": "rapid3", "feed": "rapid3", "name": "Rapid EOD 25K #3", "plan": "Rapid EOD 25K eval", "twin": ["LIT", "ATLAS"], "stage": "eval"},
 ]
 BY_ID = {a["id"]: a for a in ACCTS}
 FEED_TO_ID = {a["feed"]: a["id"] for a in ACCTS}
-FEED_TO_ID.update({"lit": "z50k", "zlarior": "z50k", "atlas": "atlas25"})
+FEED_TO_ID.update({"lit": "z50k", "zlarior": "z50k", "atlas": "atlas25", "acctb": "atlas25", "acct_b": "atlas25", "x:b25k_2": "z25k2"})
+
+
+def acct_id(acct, src="") -> str:
+    """A PC account id / order tag -> this page's account id; "unknown" (not shown) when it is none of them. e6-rapid23 (lead 12-03):
+    never a default of the 50K (a Rapid's ATLAS trade was booked to it); BLITZ on a Rapid ("acctrb*") is hidden BLITZ money."""
+    a, s = str(acct or "").strip().lower(), str(src or "").strip().lower()
+    if re.search(r"acct_?rb\d*(?![a-z])|blitz|acct_?c(?![a-z])", a + " " + s):
+        return "unknown"
+    if a in FEED_TO_ID:
+        return FEED_TO_ID[a]
+    m = re.search(r"(?:acct_?r|rapid)([23])?(?![0-9a-z])", a + " " + s)
+    if m:
+        return "rapid" + (m.group(1) or "")
+    if "b25k" in a or "b25k" in s:
+        return "z25k2"
+    return "unknown"
 MEMBER_WORDS = {"ema_lon_vix": "EMA (London, VIX band)", "macd_sweep": "MACD after a sweep", "sr_nyreclaim": "S/R New York reclaim",
                 "EMA": "EMA", "MACD": "MACD", "S/R": "S/R", "LIT": "LIT"}
 REJECT_GLOSS = {"idm": "no inducement before the sweep", "t15": "the 15-minute check said no", "target": "failed the target check"}
@@ -257,7 +276,9 @@ def ledger_trades(days: list) -> list:
             if t is None or pnl is None or tday(t) not in days:
                 continue
             a = str(r.get("acct") or r.get("account") or "").lower()
-            aid = FEED_TO_ID.get(a) or ("atlas25" if "atlas" in a else "z25k2" if "25k" in a and "2" in a else "rapid" if "rapid" in a else "z50k")
+            aid = acct_id(a, r.get("src"))
+            if aid not in BY_ID:
+                continue                                       # an account this page does not know: left out, never the 50K
             sig = (aid, int(_f(r.get("entry_t")) or 0), round(pnl, 2))
             if sig in seen:
                 continue
@@ -298,24 +319,53 @@ def _card(base: dict) -> dict:
 
 
 def cards_from_feed(lite) -> list:
-    """The feed's recent closed trades (board.trades = ATLAS lane, with at[] giving the prices) as cards."""
+    """The feed's recent closed trades as cards, one per account and trade. The "at" block (engine/feed_trades) is the per-account record
+    with prices; the board's trade log tags every PC account "lit" and keeps ONE row per signal (engine/live_board.trade_log), so a board
+    row is matched to its "at" owner by entry time AND $ (lead 12-03: the Nov 27 10:10 +$304.10 was the Rapid's, shown on the 50K), and
+    every "at" row the board does not have becomes its own card. An unknown account id is left out, never the 50K by default."""
     out = []
     if not isinstance(lite, dict):
         return out
-    px = {}
+    at = []                                               # [aid, entry_t, usd, prices, row]
     for a in _l(lite.get("at", {}).get("a") if isinstance(lite.get("at"), dict) else None):
+        aid = acct_id(_d(a).get("id"))
         for tr in _l(_d(a).get("tr")):
-            if isinstance(tr, list) and len(tr) >= 10:
-                px[int(tr[0])] = {"entry": tr[4], "stop": tr[5], "target": tr[6]}
+            if isinstance(tr, list) and len(tr) >= 10 and tr[1]:
+                at.append([aid, int(tr[0]), _f(tr[8]), {"entry": tr[4], "stop": tr[5], "target": tr[6]}, tr])
+    used = set()
+
+    def owner(et_, u, acct):
+        if acct in ("atlas", "acctb", "acct_b"):          # account B's own log: its own account
+            hit = [i for i, r in enumerate(at) if r[1] == et_ and r[0] == "atlas25"]
+        else:
+            hit = [i for i, r in enumerate(at) if r[1] == et_ and i not in used and r[2] is not None and u is not None and abs(r[2] - u) < 0.01
+                   and r[0] != "atlas25"]
+            hit.sort(key=lambda i: at[i][0] != "z50k")    # several accounts with the same $: the board's "lit" row is the first PC account (the 50K)
+        return hit[0] if hit else None
+
     for t in _l(_d(lite.get("board")).get("trades")):
-        aid = FEED_TO_ID.get(str(t.get("acct")))
-        if not aid or t.get("open") or _f(t.get("usd")) is None or not t.get("entry_t"):
+        if t.get("open") or _f(t.get("usd")) is None or not t.get("entry_t"):
             continue
-        p = px.get(int(t["entry_t"]), {})
-        out.append(_card({"acct": aid, "day": t.get("day") or tday(t["entry_t"]), "bot": "ATLAS", "setup": MEMBER_WORDS.get(t.get("key"), t.get("member")),
-                          "side": str(t.get("side") or "").upper(), "qty": t.get("qty"), "in_hm": hm(t["entry_t"]), "out_hm": hm(t["exit_t"]) if t.get("exit_t") else None,
+        et_ = int(t["entry_t"])
+        i = owner(et_, _f(t.get("usd")), str(t.get("acct") or "").lower())
+        aid = at[i][0] if i is not None else acct_id(t.get("acct"))
+        if aid not in BY_ID:
+            continue
+        if i is not None:
+            used.add(i)
+        p = at[i][3] if i is not None else {}
+        out.append(_card({"acct": aid, "day": t.get("day") or tday(et_), "bot": "ATLAS" if aid == "atlas25" or t.get("key") not in (None, "lit") else None,
+                          "setup": MEMBER_WORDS.get(t.get("key"), t.get("member")),
+                          "side": str(t.get("side") or "").upper(), "qty": t.get("qty"), "in_hm": hm(et_), "out_hm": hm(t["exit_t"]) if t.get("exit_t") else None,
                           "entry": p.get("entry"), "stop": p.get("stop"), "target": p.get("target"), "usd": _f(t.get("usd")), "r": _f(t.get("r")),
-                          "exit": t.get("exit"), "mode": "paper" if t.get("src") == "paper" else "live", "src": "feed", "in_t": t["entry_t"]}))
+                          "exit": t.get("exit"), "mode": "paper" if t.get("src") == "paper" else "live", "src": "feed", "in_t": et_}))
+    for i, (aid, et_, u, p, tr) in enumerate(at):         # the "at" rows the board does not carry (the other accounts on the same signal)
+        if i in used or aid not in BY_ID or u is None:
+            continue
+        out.append(_card({"acct": aid, "day": tday(et_), "bot": "ATLAS" if aid == "atlas25" else None, "setup": None,
+                          "side": "LONG" if (_f(tr[2]) or 0) > 0 else "SHORT", "qty": tr[3], "in_hm": hm(et_), "out_hm": hm(tr[1]),
+                          "entry": p["entry"], "stop": p["stop"], "target": p["target"], "usd": u, "r": _f(tr[9]), "exit": tr[7],
+                          "mode": "live", "src": "feed", "in_t": et_}))
     return out
 
 
@@ -532,7 +582,7 @@ def grade(w: dict, ctx: dict) -> dict:
     rows = []
     # money
     rows.append({"k": "Money", "e": "🟢" if t["usd"] > 0 else "🟡" if t["usd"] == 0 else "🔴", "v": usd(t["usd"]) if t["n"] else "$0 (no trades)",
-                 "t": "Net live $ across the 4 accounts." + (" A flat week is not a loss: the setups did not come." if t["n"] == 0 else "")})
+                 "t": "Net live $ across every live account." + (" A flat week is not a loss: the setups did not come." if t["n"] == 0 else "")})
     # bot = backtest
     if t["twin_trades"] == 0 and t["n"] == 0:
         rows.append({"k": "Bot = backtest", "e": "🟢", "v": "nothing to match", "t": "The twin took no trade; the live bots took none. Same."})
@@ -599,18 +649,20 @@ def now_pieces(lite, now: int, today: str) -> dict:
     mf = next((x for x in _l(_d(lite.get("mf")).get("a")) if x.get("id") == "atlas"), None)
     if mf and _d(mf.get("f")):
         try:
-            from engine.mffu_view import money_view
+            from engine.mffu_view import money_view, payout_line
             b = _d(_d(lite.get("board")).get("atlas"))
-            mv = money_view(b.get("balance"), b.get("floor"), b.get("room"), True, "Builder 25K ATLAS")
+            f0 = _d(mf.get("f"))   # e6-minfirst: the tracker's payouts taken ("pn") + its first-at-min flag ("fm"; absent = min-first)
+            mv = money_view(b.get("balance"), b.get("floor"), b.get("room"), True, "Builder 25K ATLAS",
+                            first_at_min=None if f0.get("fm") is None else bool(f0.get("fm")), payouts_n=f0.get("pn"))
         except Exception:  # noqa: BLE001
-            mv = {}
+            mv, payout_line = {}, (lambda _m: "")
         f = mf["f"]
         cp = _f(f.get("cp")) or 0.0
         bd = _f(f.get("bd")) or 0.0
         out["payout"] = {"name": "ATLAS 25K", "profit": cp, "best_day": bd, "days": f.get("cd"), "ask": mv.get("payout_ask") or 1000, "at": mv.get("payout_at") or 2100,
                          "need": mv.get("payout_need"), "first_min_profit": 1350,
                          "best_ratio": round(bd / cp, 2) if cp > 0 else None, "ratio_ok": (bd <= 0.5 * cp) if cp > 0 else False,
-                         "note": "Plan: the first payout waits for the max request ($1,000 at $2,100 profit). MFFU rule: the best day must be <= 50% of the cycle's profit, over 2+ traded days."}
+                         "note": f"Plan: {payout_line(mv) or 'the first payout at MFFU minimum ($250 at $1,350), then $1,000 at $2,100.'} MFFU rule: the best day must be <= 50% of the cycle's profit, over 2+ traded days."}
     for ln, bot in ((k, k) for k in ("lit", "atlas")):
         for g in _l(_d(lite.get("glog")).get(ln)):
             if isinstance(g, list) and len(g) >= 2:
@@ -662,7 +714,7 @@ def blitz_block(lite) -> dict:
              for r in _d(fw.get("rules")).values() if str(r.get("bot")).upper() == "BLITZ"]
     state = None
     for p in _l(_d(_d(lite).get("ck")).get("pl")):
-        if isinstance(p, list) and p and p[0] == "BLITZ":
+        if isinstance(p, list) and p and p[0] in ("LAB", "BLITZ"):     # e4-publabel: LAB = the public label (older posts: BLITZ)
             state = p[2] if len(p) > 2 else p[1]
     ev = sum(int(r.get("n") or 0) for r in rules)
     return {"state": mask(state, 80) if state else "off (hidden, paper only)", "rules": rules, "events": ev, "data_end": fw.get("data_end"),

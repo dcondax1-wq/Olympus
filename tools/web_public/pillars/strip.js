@@ -4,8 +4,8 @@
 // and it redraws on the page's 'nq-refresh'. createElement / textContent only. Read only.
 // BLITZ (owner 2026-11-23: one of the 4 pillars) shows only as "built · OFF": no live BLITZ number while hidden_bots holds it.
 // The switch for that chip is ONE line: pillarscore.js SHOW_BLITZ_PILLAR (true = the owner's choice; false = BLITZ off the pillars).
-import * as P from './pillarscore.js?v=p10';
-import * as PF from './pillarsfeed.js?v=p13';
+import * as P from './pillarscore.js?v=p9e6m';
+import * as PF from './pillarsfeed.js?v=p12e6m';
 
 const BASE = new URL('./', import.meta.url);
 const CSS = `.pstrip{margin:10px 0 4px}.pstrip .ph{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px}

@@ -178,3 +178,18 @@ main#app .ag-card .note { font-size: 0.9375rem; }
 .hsrc { font-size: .74rem; opacity: .7; }
 .hb-bar i.med { width: 2px; margin-left: -1px; top: 2px; bottom: 2px; background: rgba(218,203,240,.85); }
 .hb-ref { margin: 4px 0 0; font-size: .76rem; opacity: .6; }
+
+/* e5-leakcard 2026-12-02: the leak ledger card (leakcard.js). Olympus night: violet lines, gold accents, mint = came back, never brown */
+.lk-box { display: grid; gap: 10px; min-width: 0; }
+.lk-line { margin: 0; font: 600 14px/1.4 var(--ag-sans); color: #f3eefc; overflow-wrap: anywhere; }
+.lk-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lk-tile { display: grid; gap: 4px; min-height: 44px; padding: 8px 10px; border-radius: 12px; background: #16131e; border: 1px solid #3e255e; min-width: 0; }
+.lk-tile.bad { border-color: #4d2e76; box-shadow: 0 0 10px rgba(157, 89, 238, .25); }
+.lk-k { font: 600 12px var(--ag-sans); color: #b9add0; overflow-wrap: anywhere; }
+.lk-v { font: 800 18px var(--ag-sans); color: #f1c14b; }
+.lk-tile.good .lk-v { color: #77db89; }
+.lk-sub { margin: 2px 0 0; font: 700 12px var(--ag-sans); color: #9d59ee; letter-spacing: .04em; text-transform: uppercase; }
+.lk-top { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lk-top li { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 10px; background: #16131e; border: 1px solid #3e255e; min-width: 0; }
+.lk-what { font: 600 13px var(--ag-sans); color: #e6def5; overflow-wrap: anywhere; min-width: 0; }
+.lk-usd { font: 800 14px var(--ag-sans); color: #f1c14b; white-space: nowrap; }

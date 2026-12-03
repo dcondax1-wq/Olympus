@@ -9,8 +9,10 @@
 // API:
 //   planOf(acct)                -> 'builder50k' | 'builder25k' | 'rapid25' | 'rapid50'
 //   goal(acct)                  -> { kind: 'pass' | 'payout' | 'none', plan, start, profit, goalAt, left, frac, big, unit, ask, toYou,
-//                                    earliestAt, earliestLeft, line, has }
-//     acct = { key?, name?, plan?, stage: 'Eval' | 'Funded' (or status 'funded'), balance (NinjaTrader $25,401 or MFFU $401: both read right) }
+//                                    earliestAt, earliestLeft, line, has, first?, thenAsk?, thenAt? }
+//     acct = { key?, name?, plan?, stage: 'Eval' | 'Funded' (or status 'funded'), balance (NinjaTrader $25,401 or MFFU $401: both read right),
+//              payouts? (payouts taken), firstAtMin? (the PC's flag; only false turns min-first off) }
+//   e6-minfirst: before payout #1 a Builder's goal is the FIRST payout at MFFU's minimum ($250 at $1,350), then the max ($1,000 at $2,100)
 //   usd(v)                      -> '$1,234'
 // Never guesses a date: a date belongs to the forecast (research/forecast/forecast.json), not to this model.
 
@@ -39,6 +41,13 @@ export function profitOf(balance, start, funded) {
   return r2(b - start);
 }
 
+/** min-first: a Builder (it has a max) before payout #1, unless the PC says first_at_min false */
+export function minFirst(a, P) {
+  if (!P || P.payMax == null) return false;
+  const n = num(a && (a.payouts ?? a.payoutsN));
+  return !(n !== null && n > 0) && !(a && a.firstAtMin === false);
+}
+
 export function goal(a) {
   const key = planOf(a), P = PLANS[key], funded = isFunded(a), bal = num(a && a.balance);
   const base = { plan: key, label: P.label, start: P.start, has: bal !== null };
@@ -54,10 +63,20 @@ export function goal(a) {
       line: left <= 0 ? `Target of ${usd(P.target)} reached: stop this eval and ask MFFU for the funded account.`
         : `${usd(left)} more to the ${usd(P.target)} target (${usd(Math.max(0, profit))} made${profit < 0 ? `, ${usd(-profit)} below the start` : ''}).` };
   }
+  // e6-minfirst (owner 2026-11-23, docs/ACCOUNT_RULES.md 'Bot extras'): the FIRST payout at MFFU's minimum above the buffer ($250 at $1,350
+  // on a Builder 25K), then the max. The default until payout #1 is recorded (acct.payouts > 0); only an explicit acct.firstAtMin === false
+  // keeps the max. A Rapid asks its minimum anyway (no max).
+  if (minFirst(a, P)) {
+    const ask = P.payMin, goalAt = P.buffer + ask, thenAt = P.buffer + P.payMax, left = Math.max(0, r2(goalAt - profit)), toYou = r2(ask * P.split);
+    return { ...base, kind: 'payout', profit, goalAt, left, frac: Math.max(0, Math.min(1, profit / goalAt)), big: left <= 0 ? 'Ready' : usd(left),
+      unit: left <= 0 ? '' : `to ${usd(goalAt)}`, ask, toYou, earliestAt: goalAt, earliestLeft: left, first: true, thenAsk: P.payMax, thenAt,
+      line: `MFFU shows ${usd(profit)} of profit. First payout: ${usd(ask)} at ${usd(goalAt)} (${left <= 0 ? 'ready' : `${usd(left)} to go`}). `
+        + `Then ${usd(P.payMax)} at ${usd(thenAt)}.` };
+  }
   const ask = P.payMax ?? P.payMin, goalAt = P.buffer + (P.keep || 0) + ask, earliestAt = P.buffer + (P.keep || 0) + P.payMin;
   const left = Math.max(0, r2(goalAt - profit)), earliestLeft = Math.max(0, r2(earliestAt - profit)), toYou = r2(ask * P.split);
   return { ...base, kind: 'payout', profit, goalAt, left, frac: Math.max(0, Math.min(1, profit / goalAt)), big: left <= 0 ? 'Ready' : usd(left),
-    unit: left <= 0 ? '' : `to ${usd(goalAt)}`, ask, toYou, earliestAt, earliestLeft,
+    unit: left <= 0 ? '' : `to ${usd(goalAt)}`, ask, toYou, earliestAt, earliestLeft, first: false,
     line: `MFFU shows ${usd(profit)} of profit. Goal: ask ${usd(ask)} at ${usd(goalAt)} (${usd(toYou)} to you at ${Math.round(P.split * 100)}%)`
       + (left <= 0 ? ': ready to ask.' : `, ${usd(left)} to go.`)
       + (earliestAt < goalAt ? ` Earliest MFFU allows: ${usd(P.payMin)} at ${usd(earliestAt)}${earliestLeft > 0 ? ` (${usd(earliestLeft)} to go)` : ' (allowed now)'}.` : '') };

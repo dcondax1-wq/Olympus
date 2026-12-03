@@ -1,7 +1,7 @@
 // TODAY'S BATTLE PLAN + ALERT HISTORY on nq/ (night-nq-main 2026-11-27). Its own deferred module (never blocks the first paint): reads
 // ./brief.json, ./news_week.json and ../board/board.json once, takes the page's merged PC state from nq.js (window.NQ_HOME + the 'nq-home'
 // event: the same post the hero shows, never a 2nd feed read), and draws #battle + #alertsDrawer (textContent / createElement only).
-import * as P from './plancore.js?v=4';
+import * as P from './plancore.js?v=4e6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };

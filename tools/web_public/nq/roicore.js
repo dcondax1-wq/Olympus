@@ -44,7 +44,7 @@ export function model(roi, lite) {
   const spent = lo === null ? null : { lo, hi: hi ?? lo, text: hi && hi !== lo ? `${usd(lo)}-${usd(hi)}` : usd(lo), items: arr(R.spent) };
   const net = spent ? { lo: (E.usd || 0) - spent.hi, hi: (E.usd || 0) - spent.lo } : null;
   return {
-    rows, best: isObj(R.best) ? R.best : null, spent, earned: E, net,
+    rows, best: isObj(R.best) ? R.best : null, spent, earned: E, net, held: num(R.held), funded: num(R.funded),
     earnedText: !E.has ? 'none recorded yet' : E.n ? `${usd(E.usd)} from ${E.n} payout${E.n === 1 ? '' : 's'}` : '$0 so far (no payout taken yet)',
     caveat: 'Honest caveat: in a 2025-like or 2021-25 market every eval here loses money (it passes 7-21% of the time and rarely reaches a payout). '
       + 'The plus numbers need LIT to keep trading like it did in 2026.',

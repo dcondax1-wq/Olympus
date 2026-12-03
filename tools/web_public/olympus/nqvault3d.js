@@ -100,7 +100,7 @@ export function mount(host, o) {
   const k = o.tick((dt) => { if (!dead) draw(dt); }, { el: host });
   k.start();
   try { draw(0); } catch (e) { stop(); if (o.lost) o.lost(); return null; }     // a render that throws = no 3D (the 2D stays)
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); if (o.lost) o.lost(); });
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (dead) return; stop(); if (o.lost) o.lost(); });   // f2-budget: our own stop() loses it on purpose: not a failure
 
   function stop() {
     if (dead) return; dead = true;
@@ -108,7 +108,8 @@ export function mount(host, o) {
     if (ro) ro.disconnect();
     scene.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); });
     if (scene.environment) scene.environment.dispose(); if (pm) pm.dispose();
-    renderer.dispose(); if (cv.parentNode) cv.parentNode.removeChild(cv);
+    renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* gone */ }   // f2-budget (D8): release the context now, not at GC
+    if (cv.parentNode) cv.parentNode.removeChild(cv);
   }
   if (o.add) o.add(stop);
   return { set(v) { value = Math.max(0, Math.min(1, +v || 0)); if (value < .999) showerT = -1; }, stop };

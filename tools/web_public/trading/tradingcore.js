@@ -20,7 +20,10 @@ export const ACCTS = {
   atlas25f: { name: 'ATLAS funded 25K', bot: 'ATLAS', ids: ['atlas', 'acctb', 'account_b'] },
   atlas25e: { name: 'ATLAS eval 25K, before funded', bot: 'ATLAS', ids: [] },     // the same MFFU login before it was funded: never the funded account's $
   rapid25: { name: 'Rapid 25K', bot: null, ids: ['rapid', 'acctr', 'rapid25k', 'rapid_25k', 'rapideod', 'rapid_eod'] },
+  rapid2: { name: 'Rapid EOD 25K #2', bot: null, ids: ['rapid2', 'acctr2', 'acct_r2'] },   // the 2nd / 3rd Rapid (engine/rapid SLOTS): their own cards, never the 1st's
+  rapid3: { name: 'Rapid EOD 25K #3', bot: null, ids: ['rapid3', 'acctr3', 'acct_r3'] },
 };
+const RAPID_N = /^(?:rapid|acct_?r)([23])(?:_|$)/;     // rapid2 / rapid2_atlas / acctr3 / acct_r3 -> that slot's key (acct_rb* = BLITZ: hidden)
 export const FEED_FRESH_S = 36 * 3600;   // a PC feed older than this is not read for trades (the same 36 hours the banner calls stale)
 export const REPLAY_LATER = 'Replay after tonight\'s data upload';
 export const SRC_WORDS = { live: 'LIVE from the PC (the real MFFU eval)', paper: 'PAPER (the cloud\'s practice twin)', backtest: 'BACKTEST (a replay of the rules, not money made)' };
@@ -41,7 +44,9 @@ const ATLAS_RX = /atlas|ema|macd|sr_/;
 export function acctKey(id, bot) {
   const a = String(id == null ? '' : id).trim().toLowerCase().split('/').pop();
   if (!a) return bot === 'ATLAS' ? 'atlas25f' : bot === 'LIT' ? 'z50k' : null;
-  if (/blitz|acctc|acct_c|atlas_v2/.test(a)) return null;
+  if (/blitz|acctc|acct_c|acct_?rb\d?$|atlas_v2/.test(a)) return null;
+  const n = RAPID_N.exec(a);
+  if (n) return 'rapid' + n[1];
   for (const k of Object.keys(ACCTS)) if (ACCTS[k].ids.includes(a) || (k === 'rapid25' && a.startsWith('rapid'))) return k;
   return /^[a-z0-9_]{2,24}$/.test(a) ? a : null;
 }

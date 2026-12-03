@@ -73,7 +73,7 @@ def test_static():
           js.count("starts Monday") >= 2 and 'id="srToday"' in html and 'id="pracCard"' in html)
     check("a. text only (no innerHTML / eval), GET only", not re.search(r"\.innerHTML|insertAdjacentHTML|\beval\s*\(|new Function|method:\s*['\"]POST", js))
     check("a. the Brain: brainview.js imported lazily (IntersectionObserver), mount(el, { s, getState }) and a plain sentence when it is missing",
-          "import('./brainview.js?v=2')" in js and "IntersectionObserver" in js and "getState" in js and "not on this copy of the site yet" in js)
+          "import('./brainview.js?v=3')" in js and "IntersectionObserver" in js and "getState" in js and "not on this copy of the site yet" in js)
     cyan = re.findall(r"#(?:67e8f9|22d3ee|06b6d4|0ff|00ffff)\b", js + css + nav, re.I)
     check("a. OLYMPUS NIGHT: black, violet, gold, mint; no cyan, no olive / brown", not cyan and not re.search(r"olive|brown", re.sub(r"--ag-olive|/\*.*?\*/", "", css + nav, flags=re.S), re.I), cyan)
     small = [x for x in re.findall(r"(\d+(?:\.\d+)?)px[/ ]", re.sub(r"/\*.*?\*/", "", css + nav, flags=re.S)) if float(x) < 12 and float(x) > 4]

@@ -7,8 +7,8 @@
 //   - trade timelines = odeon/trades.json (the real ledger + paper + the backtest replays, with each engine event's time and the bars);
 //   - research lobes = cities/brain-data.json (the Research Brain's findings per family; BLITZ is hidden, as everywhere).
 // Read only: nothing here arms, starts, stops or orders anything.
-import { LIT_STAGES, stageN, lobeState } from '../../nq/braincore.js?v=9';
-import { pillarOf } from '../../pillars/pillarof.js?v=p2';
+import { LIT_STAGES, stageN, lobeState } from '../../nq/braincore.js?v=b11e6m';
+import { pillarOf } from '../../pillars/pillarof.js?v=p3';
 export { pillarOf };
 
 export const FRESH_S = 20 * 60;           // the PC posts every 15 minutes (pc_feed.js FRESH_S)

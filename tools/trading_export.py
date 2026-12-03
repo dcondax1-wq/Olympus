@@ -10,7 +10,7 @@ Sources (futures only, never Yahoo):
   LIVE      LIT    research/odeon/cloud_trades.json accounts[] (the PC's closed MFFU eval trades from its heartbeat)
             ALL    data/pc_days/<day>/trades.jsonl.gz (tools/live_trades.py: the PC's data branch, engine/datapipe.py, pulled by
                    tools/data_pull.py or --fetch): every live trade of every account, keyed per account ("ak": z50k Zlarior 50K,
-                   z25k2 Zlarior 25K #2, atlas25f ATLAS funded 25K, rapid25 Rapid 25K; never a last 4: the branch's "a4" is dropped here). No branch
+                   z25k2 Zlarior 25K #2, atlas25f ATLAS funded 25K, rapid25 Rapid 25K; no account digits: the repo is public). No branch
                    yet (before the PC's first upload) = no such rows: the file is built from the rest, nothing fails
   replay    tools/web_public/odeon/trades.json ids: a row whose trade Odeon can play gets "odeon" = that reel id
   twin      a LIVE row gets the PAPER trade with the same entry minute ("twin"), and the BACKTEST trade within 10 minutes when there is one
@@ -138,7 +138,7 @@ def branch_live(pc_days: str | None = None) -> tuple:
     for t in LT.load(d):
         r = row(t["bot"], "atlas" if t["bot"] == "ATLAS" else "zlarior", "live", {**t, "risk_usd": t.get("risk_usd")}, t.get("m") or "")
         r["id"] = f"live.{t['ak']}.{r['id'].split('.', 2)[2]}"
-        r.update({"ak": t["ak"], "an": t["an"], "data": 1})   # never the last 4 (lead 2026-12-03): an account is its key + label
+        r.update({"ak": t["ak"], "an": t["an"], "data": 1})   # never the account digits: the repo is public
         rows.append(r)
     ds = LT.days(d)
     return rows, ({"days": len(ds), "from": ds[0], "to": ds[-1], "bars": sorted(LT.bar_days(d))[-60:]} if ds else None)
@@ -231,6 +231,19 @@ def main(argv=None) -> int:
             same = False
         print("trades.json is current" if same else "trades.json is STALE: run python tools/trading_export.py")
         return 0 if same else 1
+    old_live = [t for t in ((_load(a.out, {}) or {}).get("trades") or []) if t.get("src") == "live"]
+    new_live = [t for t in json.loads(text)["trades"] if t.get("src") == "live"]
+    if len(new_live) < len(old_live) and a.pc_days is None:
+        # the data branch was not readable here (the cloud): never shrink the real trade history; only scrub account digits
+        b = _load(a.out, {}) or {}
+        for t in b.get("trades") or []:
+            t.pop("a4", None)
+        for x in (b.get("accts") or {}).values():
+            x.pop("a4", None)
+        with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(dump(b))
+        print(f"kept {a.out}: the rebuild had {len(new_live)} live trades vs {len(old_live)} in the file (data branch not readable here)")
+        return 0
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)

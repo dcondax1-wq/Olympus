@@ -1,10 +1,10 @@
 {
  "v": 1,
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "note": "Every MFFU account ever bought, by lane name (never an MFFU or NinjaTrader account id). Owner's real CLUB prices (CLAUDE.md, docs/ACCOUNT_RULES.md), never list prices. A reset or re-buy = one more row in 'resets' (day, usd). Claude keeps this current when the owner buys, resets or loses an account; tests/test_roi_ledger.py checks it matches roi.json 'spent'.",
  "total_usd": {
-  "lo": 295.0,
-  "hi": 315.0,
+  "lo": 489.4,
+  "hi": 509.4,
   "note": "the two Builder 25Ks were $43 + $63 or $63 + $63 (= roi.json spent): the per-row ranges overlap, this is the real total range"
  },
  "accounts": [
@@ -44,6 +44,24 @@
    "pc": "rapid",
    "plan": "Rapid EOD 25K",
    "bought": "2026-11-18",
+   "usd": 97.2,
+   "stage": "eval",
+   "resets": []
+  },
+  {
+   "lane": "Rapid EOD 25K #2",
+   "pc": "rapid2",
+   "plan": "Rapid EOD 25K",
+   "bought": "2026-12-03",
+   "usd": 97.2,
+   "stage": "eval",
+   "resets": []
+  },
+  {
+   "lane": "Rapid EOD 25K #3",
+   "pc": "rapid3",
+   "plan": "Rapid EOD 25K",
+   "bought": "2026-12-03",
    "usd": 97.2,
    "stage": "eval",
    "resets": []

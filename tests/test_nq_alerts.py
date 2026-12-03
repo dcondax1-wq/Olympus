@@ -132,7 +132,7 @@ def node():
     check("b. 15-day-old, future and unknown-chip notices dropped", o["old"] == 0, o["old"])
     check("b. nothing in -> nothing out (no made-up notice)", o["empty"] == [0, 0, 0, 0], o["empty"])
     check("b. times: '8:00 ET' today, weekday 2 days ago, m/d 10 days ago", o["when"][0] == "8:00 ET" and re.match(r"^[A-Z][a-z]{2} \d", o["when"][1]) and o["when"][2].startswith("11/22"), o["when"])
-    check("b. names: Zlarior 25K #2, a broker id -> 'An account', rapid3 -> 'Rapid3', none -> 'The PC'", o["names"] == ["Zlarior 25K #2", "An account", "Rapid3", "The PC"], o["names"])
+    check("b. names: Zlarior 25K #2, a broker id -> 'An account', rapid3 -> 'Rapid EOD 25K #3' (e6-rapid23: the 3rd Rapid slot), none -> 'The PC'", o["names"] == ["Zlarior 25K #2", "An account", "Rapid EOD 25K #3", "The PC"], o["names"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

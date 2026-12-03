@@ -154,7 +154,7 @@ const stub = `window.PC_FEED={fetchLatest:async()=>(${JSON.stringify(P)})};`;
   const ctx = await ctxOf(390, 844), p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://site.local/nq/bare.html', { waitUntil: 'load' });
   o.mount = await p.evaluate(async () => {
-    const M = await import('./brainview.js?v=2'), host = document.getElementById('host');
+    const M = await import('./brainview.js?v=3'), host = document.getElementById('host');
     const h = M.mount(host, { s: 'lit' }); await new Promise((r) => setTimeout(r, 800));
     const a = [host.querySelector('.bv-name') && host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];
     h.setStrategy('poseidon'); const b2 = [host.querySelector('.bv-name').textContent, host.querySelectorAll('.bv-node').length];

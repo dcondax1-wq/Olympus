@@ -86,7 +86,8 @@ def part_b():
     check("b. the 25K #2 / Rapid twin check starts at their own first day (nothing 'missed' before they existed)", tw["z25k2"]["expected"] == 0 or all(r["day"] >= "2026-11-18" for r in tw["z25k2"]["rows"]), tw["z25k2"]["rows"])
     check("b. the PC-off week (Nov 9-13) says why (bot not running) and the grade is not an A", "bot not running" in json.dumps(ws[2]["twin"]) and ws[2]["grade"]["letter"] != "A")
     check("b. this week's grade = process only: quiet + matching, Rapid's 7-day clock at 1 day = B (money is not in the letter)", w0["grade"]["letter"] == "B" and any(r["k"] == "Money" for r in w0["grade"]["rows"]))
-    check("b. payout (ATLAS 401 of 2,100, best day 128% = not yet OK), 7-day clock (Rapid warn), waiting-for (2 bots)", w0["payout"]["profit"] == 401 and w0["payout"]["ratio_ok"] is False and w0["payout"]["need"] > 1600
+    check("b. payout (ATLAS 401 of its $1,350 first payout at MFFU's minimum, e6-minfirst; best day 128% = not yet OK), 7-day clock (Rapid warn), waiting-for (2 bots)",
+          w0["payout"]["profit"] == 401 and w0["payout"]["ratio_ok"] is False and (w0["payout"]["ask"], w0["payout"]["at"]) == (250.0, 1350.0) and 900 < w0["payout"]["need"] < 1000
           and any(k["lvl"] == "warn" for k in w0["clock"]) and len(w0["waiting"]["bots"]) == 2, (w0["payout"], w0["clock"]))
     check("b. order-flow week (paper rows) + today's line; BLITZ off + paper-only wording", w0["of"]["rows_n"] > 0 and "OF paper" in w0["of"]["today"]["line"] and "paper" in w0["blitz"]["text"].lower())
     check("b. next week: Dec 4 jobs report listed (calendar file)", any("Payrolls" in e["title"] for e in w0["next"]["events"]), w0["next"])
@@ -134,7 +135,7 @@ def part_c(doc):
     check("c. $ and R words", o["usd"] == ["+$514", "-$113", "+$0", "-", "-$5", "+$1,234,567"] and o["r"] == ["+6.6R", "-1.0R", ""], (o["usd"], o["r"]))
     check("c. quiet week hero = $0, flat, 4 stat tiles; Nov 16 week hero is a dollar sum", o["hero"]["big"] == "$0" and o["hero"]["tone"] == "flat" and len(o["hero"]["stats"]) == 4 and o["hero1"]["big"].startswith(("+", "-")), (o["hero"], o["hero1"]["big"]))
     check("c. day dots: 5 days, Thanksgiving week shows early-halt days as quiet / past", len(o["dots"]) == 5, o["dots"])
-    check("c. payout 19% of the way; age words; card title + when", o["pay"] == 19 and o["age"][0] == "built just now" and o["age"][1] == "ok" and o["age"][2] == "bad" and "SHORT" in o["card"] and "11/18 04:50→05:08 ET" == o["when"], o)
+    check("c. payout 30% of the way (401 of the $1,350 first payout); age words; card title + when", o["pay"] == 30 and o["age"][0] == "built just now" and o["age"][1] == "ok" and o["age"][2] == "bad" and "SHORT" in o["card"] and "11/18 04:50→05:08 ET" == o["when"], o)
     check("c. twin status icons; unknown status does not throw; why-bars scale to the biggest", o["tw"][0] == "❌" and o["tw"][1] == "weird" and o["why"][0]["pct"] == 100 and o["why"][1]["pct"] == 50 and "1 of 2" in o["why"][0]["would"], o["why"])
     check("c. clock rows: warn at 1 day left is 'bad', ok is ok, missing data says so", o["clock"][0].startswith("bad|") and o["clock"][1].startswith("ok|") and "no clock data" in o["clock"][2], o["clock"])
 

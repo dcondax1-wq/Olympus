@@ -43,6 +43,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `FIX_CLOCK_OFF.bat` | `tools\bat\FIX_CLOCK_OFF.bat` | menu M -> 21 |
 | `FRESH_START.bat` | `tools\bat\FRESH_START.bat` | menu M -> 27 |
 | `GITHUB_SIGNIN.bat` | `tools\bat\GITHUB_SIGNIN.bat` | menu M -> 14 |
+| `GITHUB_TOKEN.bat` | `tools\bat\GITHUB_TOKEN.bat` | menu M -> 44 (private repo token, once: docs/GO_PRIVATE.md) |
 | `GO_LIVE_EVAL.bat` | `tools\bat\GO_LIVE_EVAL.bat` | menu M -> 9 |
 | `KALSHI_KEY_SETUP.bat` | `tools\bat\KALSHI_KEY_SETUP.bat` | menu M -> 33 |
 | `KALSHI_LIVE.bat` | `tools\bat\KALSHI_LIVE.bat` | menu M -> 34 |

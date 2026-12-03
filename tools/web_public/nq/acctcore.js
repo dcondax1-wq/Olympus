@@ -8,7 +8,7 @@
 // -> { pc: {ageS, text, level}, banner: {level, title, text} | null, cards: [card], counts }
 // Never a broker id, name or last 4 digits (lead 2026-12-03): an account is its public label, matched by the PC id. Nothing here places, arms or changes anything.
 
-import * as GM from './goals_model.js?v=1';
+import * as GM from './goals_model.js?v=1e6m';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -89,8 +89,8 @@ export function actDay(base, today, minuteET, etDate) {
 }
 
 // ------------------------------------------------------------------------------------------------ which PC ids, bots and payday row an account is
-const PLAN_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
-const PAYDAY_OF = { zlarior: 'Z50', fresh25: 'N25', atlas: 'A25', rapid1: 'R25' };
+const PLAN_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'], rapid2: ['rapid2'], rapid3: ['rapid3'] };
+const PAYDAY_OF = { zlarior: 'Z50', fresh25: 'N25', atlas: 'A25', rapid1: 'R25', rapid2: 'R25', rapid3: 'R25' };
 function idsOf(card, biz) {
   const p = arr(isObj(biz) ? biz.accounts : null).find((a) => isObj(a) && a.key === card.key);
   const ids = arr(p && p.pc).map(String);
@@ -166,17 +166,22 @@ export function card(a, ctx) {
   const roomLvl = roomFrac === null ? 'none' : roomFrac < 0.25 ? 'bad' : roomFrac < 0.5 ? 'warn' : 'ok';
   // QA #4: ONE goals model for nq/ and nq/accounts (goals_model.js, night-nq-main): to pass = the plan's target; to payout = the max ask
   // above the buffer (Builder 25K $1,000 at $2,100, 50K $2,000 at $4,100, Rapid $500 at $2,100 incl. the bot's $500 keep), earliest ask too
-  const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null });
+  // e6-minfirst: the tracker's payouts taken (mf f.pn) -> the first payout at MFFU's minimum until payout #1 (goals_model.minFirst)
+  const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null, payouts: num(mf && isObj(mf.f) ? mf.f.pn : null) });
   const goal = funded
-    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
-      sub: G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
+    ? { label: G.first || G.ask === null ? 'To first payout' : 'To next payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
+      sub: G.first ? `first ${money(G.ask)} at ${money(G.goalAt)}, then ${money(G.thenAsk)} at ${money(G.thenAt)}`
+        : G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
       note: G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && G.earliestLeft !== null ? (G.earliestLeft > 0 ? `MFFU allows the first ${money(G.earliestAt - (G.goalAt - G.ask))} ask at ${money(G.earliestAt)} (${money(G.earliestLeft)} to go)` : 'MFFU already allows a smaller first ask') : '' }
     : { label: 'To pass', text: G.left === null ? '-' : G.left <= 0 ? 'Target reached' : money(G.left), sub: `target +${money(G.goalAt)}`, frac: G.frac,
       note: G.profit !== null && G.profit < 0 ? `${money(-G.profit)} below the start: ${money(G.left)} to make back and reach +${money(G.goalAt)}` : '' };
   const P = paydayRow(a, ids, payday);
   // QA #4: the date from the forecast, the $ from the ONE goals model (the plan's ask x the split: $800 on a Builder 25K), never two different $
   // find-site-paydate 2026-12-02: these dates are the replay research (business/payday.json), not the live pace: said so
-  const eta = P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
+  // e6-walk: PASSED = the PC's own eval status (engine/lifecycle "passed"), never "$ at the target": a Rapid also needs its best day <= 30%
+  // and 4 trading days. Then the replay dates ("Funded ~ / 1st payout ~") and the pass chance are for an account still trading to pass
+  const passed = !funded && !!a.has && /^passed$/i.test(String(a.status || ''));
+  const eta = passed ? 'Passed: stop this eval and ask MFFU for the funded account (the pass protocol)' : P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
     : `Funded ~${monDay(P.funded_med) || '?'} · 1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'}`) + (P.like ? ` (like ${P.like})` : '') : '';
   return {
     key: String(a.key), name: safeName(PLAN_IDS[a.key] || !mf || !mf.nm ? a.name : mf.nm), plan: a.plan || '', stage: funded ? 'Funded' : 'Eval', l4, has: !!a.has, dot: a.dot, ageS,
@@ -185,7 +190,7 @@ export function card(a, ctx) {
     todayN: a.has ? num(a.today) : null, balanceN: a.has ? num(a.balance) : null, roomN: a.has ? (RN.counted ? RN.room : num(a.room)) : null,
     today: a.has ? money(a.today, true) : '-', todayLvl: num(a.today) === null ? 'none' : a.today > 0 ? 'ok' : a.today < 0 ? 'bad' : 'none',
     room: a.has ? money(RN.counted ? RN.room : a.room) : '-', roomOf: a.mll ? money(a.mll) : '', roomFrac, roomLvl, roomNote: RN.note,
-    goal, eta, etaNote: P ? 'estimate from 1,000 replays, not a promise' : '',
+    goal, eta, passed, etaNote: P && !passed ? 'estimate from 1,000 replays, not a promise' : '',
     bots: botsOf(a, ids, lite, isObj(lite) && isObj(lite.pc) ? lite.pc.glance : null), clock,
     ageText: a.has ? `PC ${ago(ageS)}` : a.dot === 'plan' ? 'plan only: no PC numbers yet' : 'no PC numbers yet',
     ntRow: isObj(a.ntRow) ? a.ntRow : null,   // day-nttruth: NinjaTrader's own row (nqdesk.ntRowFor); the page reads it with nqdesk.ntTruth
@@ -314,7 +319,7 @@ export function extras(c, ctx) {
   const nt = typeof ctx.ntTruth === 'function' && c.ntRow ? ctx.ntTruth(c.ntRow, { inTrade: live.state !== 'none' ? live.state === 'in' : null,
     side: pos && pos.side, openUsd: pos && pos.now, today: c.todayN }, lt) : null;
   if (nt && nt.todayUsd !== null) c.ntToday = nt.todayUsd;          // the strip's "Today, all accounts" counts NinjaTrader's (totals)
-  return { ids, live, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
+  return { ids, live, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: c.passed ? null : forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
     seg: k7Segments(c.clock), ring: ringDash(c.roomFrac, 34), nt };
 }
 
@@ -342,7 +347,7 @@ export function totals(cards) {
 }
 
 // ------------------------------------------------------------------------------------------------ day-healthqa 2026-11-27: live, today, hands steps
-const GLANCE_ID = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', rapid: 'rapid', b25k_2: 'b25k_2' };
+const GLANCE_ID = { mffu50k_eval: 'lit', lit: 'lit', atlas: 'atlas', acct_b: 'atlas', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3', b25k_2: 'b25k_2' };
 /** the PC's glance row of an account (lite.pc.glance.bots[]: per account id: on, armed, wait, stage, pos when in a trade) */
 function glanceOf(ids, lite) {
   const bots = arr(isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance.bots : null).filter(isObj);

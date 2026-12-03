@@ -36,15 +36,16 @@ import(process.argv[2]).then((M) => {
     { key: 'zlarior', pc: ['mffu50k_eval'], plan: 'MFFU Builder 50K', stage: 'eval' }, { key: 'rapid1', pc: ['rapid'], plan: 'MFFU Rapid EOD 25K', stage: 'funded' },
     { key: 'blitz', pc: ['blitz'], stage: 'funded' }] };
   const lite = (bal, f, eq, extra, sd) => ({ board: { atlas: { status: 'funded', balance: bal, room: 887, mll: 1000, plan: 'MFFU Builder 25K funded' } },
-    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', l4: '7350', sd: sd || '2026-11-17', lt: '2026-11-19', eq, ...(f ? { f } : {}) }, { id: 'mffu50k_eval', nm: 'Zlarior 50K', eq: [1, 2] }] }, ...(extra || {}) });
+    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', l4: '2222', sd: sd || '2026-11-17', lt: '2026-11-19', eq, ...(f ? { f } : {}) }, { id: 'mffu50k_eval', nm: 'Zlarior 50K', eq: [1, 2] }] }, ...(extra || {}) });
   const o = {};
   // 1. today: ATLAS funded since Nov 17, balance $24,887 (-$113), no traded day in its cycle yet
   const A = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, st: 'building', ft: '2026-11-19' }, [0, -60, -113]), null, biz, coach, today);
   o.now = A.map((a) => [a.id, a.verdict, a.reason, a.need && a.need.text, a.need && a.need.usd, a.need && a.need.days, a.proj && a.proj.text, a.checks.map((c) => [c.k, c.ok, c.text]), a.steps.length]);
   // 2. ready: $27,250, cycle +$2,250, best day $600, 5 days, first trade long ago
-  o.ready = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5, ef: '2026-11-21', pn: 0, mr: 1000, ft: '2026-11-03' }, [400, 900, 1500, 2250]), null, biz, coach, today)[0];
+  // e6-minfirst 12-03: absent fm = min-first now; these three pin the max-ask path explicitly (fm: 0)
+  o.ready = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5, ef: '2026-11-21', pn: 0, mr: 1000, ft: '2026-11-03', fm: 0 }, [400, 900, 1500, 2250]), null, biz, coach, today)[0];
   // 3. allowed but smaller: $26,500 (+$400 above the buffer), consistency fine -> MFFU pays $400, the plan waits for $1,000; pace +$200 a day
-  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03' }, [700, 900, 1100, 1300, 1500], null, '2026-11-10'), null, biz, coach, today)[0];
+  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03', fm: 0 }, [700, 900, 1100, 1300, 1500], null, '2026-11-10'), null, biz, coach, today)[0];
   o.losing = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, ft: '2026-11-11' }, [0, -60, -113], null, '2026-11-10'), null, biz, coach, today)[0];
   // 4. consistency broken: best day $1,400 of a $2,300 cycle (61%)
   o.cons = M.model(lite(27300, { cp: 2300, bd: 1400, cd: 3, pn: 0, ft: '2026-11-03' }, [1400, 1800, 2300]), null, biz, coach, today)[0];
@@ -52,7 +53,7 @@ import(process.argv[2]).then((M) => {
   o.wait = M.model(lite(25000, null, [0, 0]), null, biz, coach, today)[0];
   o.ids = A.map((a) => a.id);
   // TODAY (2026-11-20 10:20 ET, the PC's post): ATLAS won +$514.18 -> $25,401.38, room $1,401.38; cycle +$401, best day $514, 2 days
-  o.today = M.model(lite(25401.38, { cp: 401, bd: 514, cd: 2, ef: '2026-11-20', pn: 0, mr: 0, st: 'consistency' }, [0, -113, 401]), null, biz, coach, today)[0];
+  o.today = M.model(lite(25401.38, { cp: 401, bd: 514, cd: 2, ef: '2026-11-20', pn: 0, mr: 0, st: 'consistency', fm: 0 }, [0, -113, 401]), null, biz, coach, today)[0];
   o.pace = [M.pace([0, 100, 300]), M.pace([1, 2]), M.pace(null)];
   o.sp = [M.sessionPace(401.38, '2026-11-17', '2026-11-30'), M.sessionPace(401, '2026-11-17', '2026-11-20'), M.sessionPace(null, '2026-11-17', '2026-11-30')];
   o.td = [M.addTradingDays('2026-11-20', 1), M.addTradingDays('2026-11-20', 6)];
@@ -126,6 +127,37 @@ import(m).then((M) => {
           o.get("b", {}).get("src") == "pc" and o["b"].get("date") == "2026-12-10" and "the PC's payout card" in (o["b"].get("text") or ""), o)
 
 
+def test_bestday():
+    """e2-bestday 2026-12-03: the consistency row uses NinjaTrader's own best day (the PC's payout card pyc.bd) for ATLAS, else the book's f.bd."""
+    exe = shutil.which("node")
+    if not exe:
+        return
+    js = r"""
+const [m, cp] = process.argv.slice(1); const { createRequire } = require('module'); const C = createRequire(cp)(cp);
+import(m).then((M) => {
+  const lite = (pyc) => ({ board: { atlas: { status: 'funded', plan: 'MFFU Builder 25K funded', balance: 25883, room: 1000, mll: 1000 } },
+    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', sd: '2026-11-17', lt: '2026-12-01', eq: [0, -113, 401, 883], f: { cp: 883, bd: 514, cd: 3, ef: '2026-11-20', pn: 0, fm: 1 } }] },
+    ...(pyc ? { pyc } : {}) });
+  const cons = (l) => (M.model(l, null, null, C, '2026-12-02').find((x) => x.id === 'atlas').checks || []).find((c) => c.k === 'cons');
+  const a = cons(lite(null)), b = cons(lite({ s: 'building', bd: 300, bdb: 514 })), h = cons(lite({ s: 'building', bd: 700, bdb: 514 }));
+  console.log(JSON.stringify({ a: { ok: a.ok, text: a.text }, b: { ok: b.ok, text: b.text }, h: { ok: h.ok, text: h.text } }));
+});"""
+    tmp = tempfile.mkdtemp(prefix="payready-bd-")
+    try:
+        m = os.path.join(tmp, "payready.mjs")
+        shutil.copy(os.path.join(WEB, "nq", "payready.js"), m)
+        r = subprocess.run([exe, "-e", js, "file://" + m, os.path.join(WEB, "business", "payoutcoach.js")], capture_output=True, text=True, timeout=60)
+        o = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {"err": r.stderr[-500:]}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("e. no payout card: the book's best day $514 (58% of $883): consistency not met",
+          o.get("a", {}).get("ok") is False and "$514" in (o["a"].get("text") or ""), o)
+    check("e. lead RT D3: NinjaTrader $300 under the book's $514: still $514, consistency NOT met (never '50% OK' on a big book day)",
+          o.get("b", {}).get("ok") is False and "$514" in (o["b"].get("text") or ""), o)
+    check("e. NinjaTrader $700 over the book's $514: the row says $700, not met",
+          o.get("h", {}).get("ok") is False and "$700" in (o["h"].get("text") or ""), o)
+
+
 def test_core():
     exe = shutil.which("node")
     if not exe:
@@ -194,6 +226,7 @@ if __name__ == "__main__":
     test_core()
     test_idle_words()
     test_paydate()
+    test_bestday()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)

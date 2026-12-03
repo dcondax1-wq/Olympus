@@ -1,0 +1,32 @@
+{
+ "id": "scores",
+ "days": [
+  {
+   "day": "2026-12-02",
+   "right": 4,
+   "calls": 13,
+   "hubs": {
+    "dayplan": [
+     4,
+     11
+    ],
+    "liquidity": [
+     0,
+     1
+    ],
+    "intermarket": [
+     0,
+     1
+    ],
+    "news": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "right": 4,
+ "calls": 13,
+ "text": "4 of 13 proven calls right over 1 day(s)",
+ "src": "tools/hubs/nightly.py (grade_all.py per day)"
+}
