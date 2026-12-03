@@ -15,7 +15,8 @@ import * as WM from './x-worlds-m.js?v=11';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
-const COST = { max: 0, frames: 0 };   // this lane's own work per frame (ms), for the motion budget
+const COST = { max: 0, frames: 0, plates: 0 };
+const tierN = (n) => { const t = NS.gl && NS.gl.tier; return Math.round(n * (t === 'low' ? 0.35 : t === 'mid' ? 0.65 : 1)); };   // gl v8 device tier   // this lane's own work per frame (ms), for the motion budget
 const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
@@ -103,7 +104,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
   const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
   if (!calm()) { window.addEventListener('deviceorientation', onTilt, { passive: true }); window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
   const v = G.view(view, (c) => {
-    const T = c.THREE, h = c.h, S = c.scene, cam = c.camera;
+    const T = c.THREE, h = c.h, S = c.scene, cam = c.camera; COST.plates = 0;
     cam.fov = 42; cam.near = 0.1; cam.far = 200; cam.updateProjectionMatrix();
     const night = isDay(Date.now() / 1000) ? 0 : 1;
     // sky dome + ground
@@ -133,10 +134,15 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       const lake = new T.Mesh(new T.PlaneGeometry(0.55, LEN + 1.5), mat); lake.rotation.x = -Math.PI / 2; lake.position.set(L.x, 0.03, Z0 - LEN / 2); S.add(lake);
       if (!L.taken) {   // only the full pools get a plate in the sky (the drained ones are in the strip below): staggered, never stacked
         const lab = WM.plate(T, L.label.split(' / ')[0].replace(' (part)', ''), px(L.price), L.side > 0 ? COL.gold : COL.mint);
-        lab.scale.multiplyScalar(1.9); lab.position.set(L.x, 2.4, Z0 - LEN * (0.3 + 0.16 * lk)); lk += 1; S.add(lab);
+        lab.scale.multiplyScalar(1.9); lab.position.set(L.x, 2.4, Z0 - LEN * (0.3 + 0.16 * lk)); lk += 1; S.add(lab); COST.plates += 1;
       }
-      let spark = null;
-      if (L.taken && L.ix !== null) { spark = h.glowSprite(L.side > 0 ? 'gold' : 'mint', 1.1); spark.position.set(L.x, 0.25, Lo.zT(L.ix)); S.add(spark); }
+      let spark = null, em = null;
+      if (L.taken && L.ix !== null) {
+        spark = h.glowSprite(L.side > 0 ? 'gold' : 'mint', 1.1); spark.position.set(L.x, 0.25, Lo.zT(L.ix)); S.add(spark);
+        if (typeof h.emitter === 'function') {   // gl v8: the drained pool's liquidity pours up where it was taken (a real sweep, not decoration)
+          try { em = h.emitter({ preset: 'liquidity', max: tierN(260), color: L.side > 0 ? 'gold' : 'mint', shape: 'ring', at: [L.x, 0.1, Lo.zT(L.ix)], radius: 0.35, rate: tierN(22) }); S.add(em); } catch (_) { em = null; }
+        }
+      }
       return { mat, spark };
     });
     // ships + beacons
@@ -153,10 +159,14 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       beacon(s.xs, 'red'); beacon(s.xt, 'gold');
       const lab = h.textSprite(s.open ? `${s.side > 0 ? 'LONG' : 'SHORT'} ${px(s.e)}` : `${usd(s.usd)}`, { height: 0.4, color: s.open ? 'white' : s.usd > 0 ? 'mint' : 'red', weight: 700 });
       lab.position.set(s.x, fly + 0.75, s.z); S.add(lab);
+      if (!s.open && s.usd > 0 && typeof h.emitter === 'function') {   // a winning closed trade: a money burst at its exit, now and every 9 s
+        try { const em = h.emitter({ preset: 'money', max: tierN(200), shape: 'sphere', at: [s.x, fly, s.z], radius: 0.3, rate: 0 }); S.add(em); g.userData.money = em; } catch (_) { /* no particles */ }
+      }
       return { g, s };
     });
     // districts: one per account, behind the skyline
     const nD = PL.length, dz = Z0 - LEN - 3.5, dw = Math.min(5.5, 14 / Math.max(1, nD));
+    const topH = Math.max(0.6, ...PL.map((P) => (P.size === null ? 0.6 : 0.8 + P.size * 3.2)));
     const dists = PL.map((P, i) => {
       const g = new T.Group(), x0 = (nD === 1 ? 0 : (i / (nD - 1) - 0.5) * (14 - dw)); g.position.set(x0, 0, dz); g.scale.setScalar(1.25);
       const hgt = P.size === null ? 0.6 : 0.8 + P.size * 3.2, col = P.armed === 'armed' ? 'gold' : P.armed === 'on' ? 'mint' : 'violet';
@@ -170,7 +180,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       }
       const glow = h.glowSprite(col, hgt * 1.4); glow.material.opacity = P.armed === 'armed' || P.armed === 'on' ? 0.45 : 0.15; glow.position.y = hgt * 0.6; g.add(glow);
       const lab = WM.plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint);
-      lab.scale.multiplyScalar(nD > 4 ? 2.3 : 2.8); lab.position.set(0, hgt + 1.3 + (nD > 4 && i % 2 ? 1.5 : 0), 0); g.add(lab);   // 5+ accounts: plates staggered, never stacked
+      lab.scale.multiplyScalar(nD > 4 ? 2.2 : 2.5); lab.position.set(0, (nD > 3 ? topH * 0.55 + 0.4 : hgt + 1.3) + (nD > 3 && i % 2 ? 1.4 : 0), 0); g.add(lab); COST.plates += 1;   // 4+ accounts: two even rows over the tallest district, never stacked
       S.add(g); return { g, P, hgt };
     });
     const tmp = new T.Vector3(); let t0 = null;
@@ -190,7 +200,10 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         cam.position.set(Math.sin(yaw) * dist, ht, cz + Math.cos(yaw) * dist); cam.lookAt(0, 0, cz - 7.5);
         sky.material.uniforms.uT.value = t; mesh.material.uniforms.uT.value = t;
         lakes.forEach((L, i) => { L.mat.uniforms.uT.value = t; if (L.spark) L.spark.material.opacity = 0.5 + 0.4 * Math.sin(t * 3 + i); });
-        ships.forEach((S2, i) => { S2.g.position.y = S2.g.userData.fly + Math.sin(t * 1.4 + i) * 0.08; });
+        ships.forEach((S2, i) => {
+          S2.g.position.y = S2.g.userData.fly + Math.sin(t * 1.4 + i) * 0.08;
+          const em = S2.g.userData.money; if (em && t - (S2.g.userData.last || -99) > 9) { S2.g.userData.last = t; try { em.burst(tierN(90)); } catch (_) { /* fine */ } }
+        });
         picks.length = 0; const w = view.clientWidth, hh = view.clientHeight;
         dists.forEach((D) => { tmp.set(D.g.position.x, D.hgt * 0.75, D.g.position.z).project(cam); picks.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: 40, i: D.P.i }); });
         const ms = performance.now() - c0; COST.frames += 1; if (ms > COST.max) COST.max = ms;
