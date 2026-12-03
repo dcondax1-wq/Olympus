@@ -72,8 +72,8 @@ def accounts(pf):
             # the fan end is a payout figure only where the fan counts payouts (funded: balance + payouts taken, gross)
             "payout_p50": _num(p50[-1]) if (stage == "funded" and p50) else None,
             "fan_means": a.get("paid_note"),
-            # the run's own sample paths (P passed / paid, B blown, A alive): drawn faint under the 3 percentile lines
-            "paths": [{"r": q.get("r"), "y": q.get("y")} for q in (a.get("paths") or []) if q.get("r") in ("P", "B", "A")],
+            # the run's own sample paths live in nq/payfan_paths.json under this key (x-core loads them lazily)
+            "paths_key": LANE.get(name, name),
         })
     order = {"Builder 50K": 0, "25K #2": 1, "ATLAS 25K": 2}
     out.sort(key=lambda r: order.get(r["name"], 9))

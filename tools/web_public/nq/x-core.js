@@ -483,10 +483,26 @@
       foot.textContent = 'Sources: ' + (doc.sources || []).join(' · ') + ' · core.json made ' + (doc.made || DASH) + '. ' + (doc.market || '') + ' Estimates, not promises.';
       ensureGl();
       show(api.key, true);
+      paths(doc);
       if (DZ && typeof DZ.scan === 'function') { try { DZ.scan(stage); } catch (e) { /* v6 kit */ } }
       if (fresh) { root.classList.add('is-spin'); setTimeout(function () { root.classList.remove('is-spin'); }, 1700); if (gl && gl.spinUp) gl.spinUp(); else if (gl) setTimeout(function () { if (gl.spinUp) gl.spinUp(); }, 900); }
     }
 
+    // the runs' own sample paths: nq/payfan_paths.json, fetched lazily after the first paint; used only when it is the SAME run
+    // (its build day = the account's run day), else the fan shows the percentiles alone
+    function paths(doc) {
+      var want = (doc.accounts || []).filter(function (a) { return a.paths_key && !a.paths; });
+      if (!want.length) return;
+      fetch(base.replace(/\/?$/, '/') + 'payfan_paths.json?t=' + encodeURIComponent(doc.made || ''), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('paths ' + r.status); return r.json(); })
+        .then(function (pd) {
+          if (dead || api.doc !== doc) return;
+          var day0 = String(pd.built || '').slice(0, 10), got = 0;
+          want.forEach(function (a) { var p = (pd.accounts || {})[a.paths_key]; if (p && p.length && day0 === a.made) { a.paths = p.filter(function (q) { return /^[PBA]$/.test(q.r); }); got++; } });
+          if (got) { api.views = views(doc); show(api.key, false); }
+        })
+        .catch(function () { /* the fan without its sample paths */ });
+    }
     var lastFetch = 0, dead = false;
     function load() {
       lastFetch = Date.now();

@@ -35,6 +35,8 @@ import payout25 as P25  # noqa: E402
 
 U, SA, np = BL.U, BL.SA, BL.np
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "payfan.json")
+LANE = {"Zlarior 50K": "Builder 50K", "Zlarior 25K #2": "25K #2", "ATLAS 25K": "ATLAS 25K"}   # the deck's public lane names
+OUT_PATHS = os.path.join(ROOT, "tools", "web_public", "nq", "payfan_paths.json")
 H = 60                                         # sessions ahead
 BLOCK = 5
 CME_CLOSED = {"2026-11-26", "2026-12-25", "2027-01-01", "2027-03-26"}
@@ -310,8 +312,11 @@ def main(argv=None):
         out["accounts"][nm] = r
         print(nm, {k: v for k, v in r.items() if k not in ("fan", "note", "lines")}, f"({time.time() - t0:.0f}s)", flush=True)
     if not a.no_save:
+        # the sample paths go to their own file (the deck's Core loads it lazily); payfan.json stays small for the live payfan card
+        pdoc = {"v": 1, "built": out["built"], "asof": out["asof"], "accounts": {LANE.get(k, k): r.pop("paths", []) for k, r in out["accounts"].items()}}   # lane names (deck rule)
         json.dump(out, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
-        print("wrote", os.path.relpath(OUT, ROOT))
+        json.dump(pdoc, open(OUT_PATHS, "w", encoding="utf-8"), separators=(",", ":"))
+        print("wrote", os.path.relpath(OUT, ROOT), "+", os.path.relpath(OUT_PATHS, ROOT))
     return 0
 
 
