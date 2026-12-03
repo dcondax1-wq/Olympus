@@ -47,7 +47,7 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-design.js?v=1", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-design.js?v=1", "x-market.js?v=1"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -174,6 +174,12 @@ def page_checks(page, label, demo):
         check(f"c. {label}: DEMO label", "DEMO DATA" in txt)
         a = page.inner_text(".xm-now"); page.wait_for_timeout(1300); b = page.inner_text(".xm-now")
         check(f"c. {label}: the clock ticks", a != b and a.startswith("08:2"), (a, b))
+        page.wait_for_timeout(2500)
+        gl = page.evaluate("""() => { const w = document.querySelector('.xm-ringwrap'), r = w.querySelector('.xm-ring');
+          return { on: w.classList.contains('gl-on'), svg: getComputedStyle(r).opacity, has: !!(window.NQX && NQX.gl), canvases: document.querySelectorAll('canvas').length,
+                   q: window.NQX && NQX.gl && NQX.gl.stats ? JSON.stringify(NQX.gl.stats()).slice(0, 200) : '' }; }""")
+        check(f"c. {label}: the ring is never blank (3D on the shared canvas, or the SVG poster)", (gl["on"] and gl["svg"] == "0") or (not gl["on"] and gl["svg"] != "0"), gl)
+        print("   gl:", gl)
         rows = page.eval_on_selector_all(".xm-lv, .xm-row", "es => es.map(e => e.getBoundingClientRect().height)")
         check(f"c. {label}: ladder + clock rows are >= 40 px tall", rows and min(rows) >= 40, rows)
 

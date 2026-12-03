@@ -537,47 +537,57 @@
     svg.appendChild(g);
     return { svg: svg, needle: g, arcs: arcs };
   }
-  /** the 3D ring on the page's ONE shared WebGL canvas (NQX.gl.view). Tilted torus arcs: the open session lit, the others dim; bot windows
-   *  in gold / mint on inner rings; today's releases as glowing beads; a live needle. Any failure (no gl, no WebGL, reduced motion) = the SVG stays. */
+  /** the 3D ring on the page's ONE shared WebGL canvas (NQX.gl.view, dash-gl): tilted glowing arcs, the open session lit and the
+   *  others dim, bot windows gold / mint on inner rings, today's releases as glowing beads, a live needle. still: true = it renders
+   *  only when the 1 s tick invalidates it. gl 'off' (reduced motion, no WebGL, Save-Data) = the poster = our SVG ring stays. */
   function glRing(host, S, ctl) {
     var G = window.NQX && window.NQX.gl;
-    if (RM || !G || typeof G.view !== 'function') return null;
+    if (!G || typeof G.view !== 'function') return null;
+    var wrap = host.parentNode;
     try {
-      return G.view(host, function (g) {
-        var T = (g && g.THREE) || window.THREE, scene = g && g.scene, cam = g && g.camera;
-        if (!T || !scene) return null;
-        var root = new T.Group(); root.rotation.x = -0.95; scene.add(root);
-        if (cam && cam.position) { cam.position.set(0, 0, 5.2); if (cam.lookAt) cam.lookAt(0, 0, 0); }
-        function arc(r, m0, m1, w, color, op) {
+      return G.view(host, function (c) {
+        var T = c.THREE, scene = c.scene, H = c.h || {}, C = c.C || {};
+        var root = new T.Group(); root.rotation.x = -0.62; root.scale.setScalar(0.86); scene.add(root);
+        function mat(col, op) { return new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending }); }
+        function arc(r, m0, m1, w, col, op) {
           var span = ((m1 - m0 + 1440) % 1440 || 1440) / 1440 * Math.PI * 2;
-          var m = new T.Mesh(new T.TorusGeometry(r, w, 10, Math.max(8, Math.round(span * 24)), span),
-            new T.MeshBasicMaterial({ color: color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false }));
+          var m = new T.Mesh(new T.TorusGeometry(r, w, 8, Math.max(8, Math.round(span * 20)), span), mat(col, op));
           m.rotation.z = Math.PI / 2 - ang(m0) - span; root.add(m); return m;   // clockwise from 18:00 at the top
         }
-        var sess = {};
-        SESS.forEach(function (s) { sess[s.k] = arc(1.6, s.from, s.to, s.k === 'break' ? 0.025 : 0.06, SCOL[s.k], 0.25); });
-        S.wins.forEach(function (w) { arc(w.bot === 'LIT' ? 1.3 : 1.15, w.from, w.to, 0.035, w.bot === 'LIT' ? '#f1c14b' : '#77db89', 0.7); });
+        var col = { asia: C.violet || '#9d59ee', london: C.gold || '#f1c14b', ny: C.mint || '#77db89', 'break': C.red || '#ff5a6e' }, sess = {};
+        SESS.forEach(function (s) { sess[s.k] = arc(1.62, s.from, s.to, s.k === 'break' ? 0.04 : 0.11, col[s.k], 0.3); });
+        S.wins.forEach(function (w) { arc(w.bot === 'LIT' ? 1.3 : 1.12, w.from, w.to, 0.055, w.bot === 'LIT' ? col.london : col.ny, 0.8); });
+        var bead = new T.SphereGeometry(1, 12, 10);
         S.evs.forEach(function (e) {
           if (tradeDay(e.at) !== S.today) return;
-          var a = ang(et(e.at).mod), b = new T.Mesh(new T.SphereGeometry(e.tier.t === 1 ? 0.08 : 0.06, 12, 10), new T.MeshBasicMaterial({ color: e.tier.t === 1 ? '#ff6b81' : '#f1c14b' }));
-          b.position.set(1.82 * Math.sin(a), 1.82 * Math.cos(a), 0); root.add(b);
+          var a = ang(et(e.at).mod), b = new T.Mesh(bead, mat(e.tier.t === 1 ? col['break'] : col.london, 1));
+          b.scale.setScalar(e.tier.t === 1 ? 0.085 : 0.06); b.position.set(1.82 * Math.sin(a), 1.82 * Math.cos(a), 0); root.add(b);
+          if (H.glowSprite) { var g = H.glowSprite(e.tier.t === 1 ? col['break'] : col.london, 0.5); g.position.copy(b.position); root.add(g); }
         });
-        var nd = new T.Group(), bar = new T.Mesh(new T.BoxGeometry(0.03, 1.1, 0.03), new T.MeshBasicMaterial({ color: '#f6e7b8' }));
-        bar.position.y = 1.15; nd.add(bar);
-        var tip = new T.Mesh(new T.SphereGeometry(0.1, 16, 12), new T.MeshBasicMaterial({ color: '#f1c14b' })); tip.position.y = 1.6; nd.add(tip);
+        var nd = new T.Group(), bar = new T.Mesh(new T.BoxGeometry(0.03, 1.15, 0.03), mat('#f6e7b8', 1));
+        bar.position.y = 1.08; nd.add(bar);
+        var tip = new T.Mesh(bead, mat(col.london, 1)); tip.scale.setScalar(0.11); tip.position.y = 1.62; nd.add(tip);
+        if (H.glowSprite) { var tg = H.glowSprite(col.london, 0.7); tg.position.y = 1.62; nd.add(tg); }
         root.add(nd);
-        ctl.gl = true; host.classList.add('gl-on');
+        if (wrap) wrap.classList.add('gl-on');
+        ctl.gl = true;
         return {
-          frame: function () {
+          update: function () {
             var t = S.now(), p = et(t), k = ctl.sess;
             nd.rotation.z = -ang(p.mod + p.s / 60);
-            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 0.95 : 0.22;
-            root.rotation.z = Math.sin(t / 9) * 0.04;
+            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 1 : 0.22;
           },
-          dispose: function () { scene.remove(root); ctl.gl = false; host.classList.remove('gl-on'); }
+          resize: function () {},
+          dispose: function () { ctl.gl = false; if (wrap) wrap.classList.remove('gl-on'); bead.dispose(); }
         };
-      });
+      }, { still: true, poster: function () { return function () {}; } });     // the poster = the SVG ring already in place
     } catch (e) { return null; }
+  }
+  /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
+  function feedAmbient(S) {
+    var G = window.NQX && window.NQX.gl, px = S.px;
+    if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
+    try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
   }
 
   // ------------------------------------------------------------------------------------------------ the cards
@@ -819,7 +829,7 @@
     var lvCard = grid.appendChild(levelsCard(S));
     function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
       if (!isObj(d) || S.demo) return;
-      S.feed = d; S.px = livePrice(d, D.liq, D.brief);
+      S.feed = d; S.px = livePrice(d, D.liq, D.brief); feedAmbient(S);
       var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
       if (typeof tick === 'function') tick();
     }
@@ -833,6 +843,8 @@
       grid.appendChild(weekCard(S));
       root.appendChild(el('p', 'xm-foot', 'Display only · times ET · every number dated'));
       refs.gl = glRing(refs.glHost, S, refs.glCtl);     // the 3D ring once the page is idle (the SVG ring is its poster)
+      if (!refs.gl && !(window.NQX && window.NQX.gl)) window.addEventListener('load', function () { if (!refs.gl) { refs.gl = glRing(refs.glHost, S, refs.glCtl); feedAmbient(S); } });
+      feedAmbient(S);
     });
     function tick() {
       var t = S.now(), p = et(t), mk = marketNow(t, D.cal);
@@ -842,6 +854,7 @@
       refs.clockPill.className = 'xm-pill ' + (mk.open ? 'ok' : 'bad');
       var sk = mk.open && mk.sess ? mk.sess.k : '';
       if (refs.glCtl.sess !== sk || !refs.arcLit) { refs.glCtl.sess = sk; refs.arcLit = 1; for (var ak in refs.arcs) if (Object.prototype.hasOwnProperty.call(refs.arcs, ak)) refs.arcs[ak].setAttribute('opacity', ak === sk ? '0.95' : '0.28'); }
+      if (refs.gl && refs.gl.invalidate) refs.gl.invalidate();
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
       refs.nextSess.textContent = ns ? ns.name + ' · ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + WDN[et(ns.at).wd] + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
@@ -867,7 +880,7 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); if (refs.gl && refs.gl.dispose) try { refs.gl.dispose(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
   }
 
   // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)

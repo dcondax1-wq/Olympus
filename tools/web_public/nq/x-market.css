@@ -250,3 +250,5 @@
 .xm-row .v{text-align:right}
 .xm-evs{grid-template-columns:minmax(0,1fr)}.xm-ev{min-width:0;overflow:hidden}.xm-ev summary{min-width:0}
 .xm-evc{margin-left:auto}
+.xm-ringwrap.gl-on .xm-ring{opacity:0}
+.xm-ringwrap .xm-gl{position:absolute;inset:0;z-index:1}
