@@ -154,8 +154,8 @@ def core(page):
     check("b. done for today: glance stage/wait, model_state 'LIT:' line, same day <= 6 h only, other bot's line ignored", o["done"] == [True, False, False, True, False], o["done"])
     check("b. window line: 'LIT done for today; next 02:00 ET' (Fri -> Mon), ATLAS still shown when open",
           o["wt"].startswith("LIT done for today; next 02:00 ET (in 2d") and "ATLAS open" in o["wt"] and o["wt2"].startswith("LIT open"), (o["wt"], o["wt2"]))
-    check("b. bot rows: LIT done -> 'done · 02:00 · 2d ..', ATLAS open -> 'open · 2h 00m'",
-          o["rows"][0].startswith("LIT:done:done · 02:00 · 2d") and o["rows"][1] == "ATLAS:open:open · 2h 00m", o["rows"])
+    check("b. bot rows: LIT done -> '02:00 · 2d ..' (the dot says done), ATLAS open -> 'open · 2h 00m'",
+          o["rows"][0].startswith("LIT:done:02:00 · 2d") and o["rows"][1] == "ATLAS:open:open · 2h 00m", o["rows"])
     check("b. window line after ATLAS closes: just 'LIT done for today; next 02:00 ET'", o["wtFri"].startswith("LIT done for today; next 02:00 ET") and "open" not in o["wtFri"], o["wtFri"])
     check("b. CME calendar: Dec 24 half day, Dec 25 closed", o["hol"] == ["Thu Dec 24: half day, halt 13:15 ET", "Fri Dec 25: CME closed, no session"], o["hol"])
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
@@ -236,7 +236,7 @@ def browser():
             import datetime as _dt, zoneinfo as _zi
             _h = _dt.datetime.now(_zi.ZoneInfo("America/New_York")).hour
             if 2 <= _h < 15 and _dt.datetime.now(_zi.ZoneInfo("America/New_York")).weekday() < 5:
-                check("c. feed {} + stubbed pc_feed: LIT row 'done · 02:00 · ..'", "done · 02:00" in win, win)
+                check("c. feed {} + stubbed pc_feed: LIT row state done, '02:00 · ..'", "02:00 ·" in win and pg.get_attribute(".xm-bot", "data-state") == "done", win)
             else:
                 check("c. feed {} + stubbed pc_feed: the LIT row never says 'open' when done", not re.search(r"LIT\s*open", win), win)
             pg.close()
