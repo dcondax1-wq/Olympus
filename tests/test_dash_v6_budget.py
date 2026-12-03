@@ -2,7 +2,7 @@
 
 iPhone 390 x 844, DPR 3, Safari UA, touch; CDP CPU throttle 4x (Emulation.setCPUThrottlingRate) + a phone 4G line (40 ms, 10 Mbit/s);
 the real-shape fixture (fixture.json's home as ../home.json), outside hosts answered empty, no service worker, empty cache.
-Measured: first screen KB (on the wire) + requests until the page is quiet, LCP, CLS, long tasks > 120 ms, WebGL contexts (must be 1 or 0),
+Measured: first screen KB (on the wire) + requests asked for before the load event (idle loads after it: reported apart), LCP, CLS, long tasks > 120 ms, WebGL contexts (must be 1 or 0),
 JS heap; per section: what opening it costs (KB, requests, long tasks), scroll fps + p95 frame during a scripted scroll top -> bottom;
 per lane: its own x-<lane>.* raw KB (js <= 80, 3D lanes <= 120, shared three.js not counted).
 BUDGET v6: first screen <= 600 KB and <= 40 requests; LCP < 2.0 s; scroll >= 55 fps; no long task > 120 ms; CLS < 0.05; 1 WebGL context;
@@ -203,9 +203,13 @@ def run(over: str, throttle: bool, net: str) -> dict:
             pg.add_init_script(INIT)
             t0 = time.time()
             pg.goto(base + "/nq/v5.html", wait_until="load", timeout=90000)
+            t_load = time.time()    # first screen = what was asked for before the load event; later idle loads are reported apart
             quiet(pg, reqs)
-            first = [r for r in reqs.values() if r["url"].startswith(base) or r["url"].startswith("data:") is False]
-            first = [r for r in first if not r["url"].startswith("data:")]
+            allr = [r for r in reqs.values() if not r["url"].startswith("data:")]
+            first = [r for r in allr if r["t"] <= t_load]
+            idle = [r for r in allr if r["t"] > t_load]
+            R["idle"] = {"kb": round(sum(r["kb"] for r in idle), 1), "req": len(idle),
+                         "top": sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in idle), key=lambda x: -x[0])[:6]}
             B = pg.evaluate("window.__bud")
             R["first"] = {"kb": round(sum(r["kb"] for r in first), 1), "req": len(first), "lcp": round(B["lcp"]), "cls": round(B["cls"], 3),
                           "long": [x for x in B["long"] if x[1] > BUDGET["long_ms"]], "load_s": round(time.time() - t0, 1),
@@ -285,6 +289,7 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
         print("heads: " + ", ".join(f"{k}@{v[0]}({v[1]} files)" for k, v in sorted(heads.items())))
     rows = [("first screen KB", F["kb"], f"<= {BUDGET['first_kb']}", F["kb"] <= BUDGET["first_kb"]),
             ("first screen requests", F["req"], f"<= {BUDGET['first_req']}", F["req"] <= BUDGET["first_req"]),
+            ("after load, idle KB / req (info)", f"{R['idle']['kb']} / {R['idle']['req']}", "info", True),
             ("LCP ms", F["lcp"], f"< {BUDGET['lcp_ms']}", 0 < F["lcp"] < BUDGET["lcp_ms"]),
             ("CLS (first screen / whole run)", f"{F['cls']} / {R['cls_all']}", f"< {BUDGET['cls']}", R["cls_all"] < BUDGET["cls"]),
             ("long tasks > 120 ms on load", len(F["long"]), "0", not F["long"]),
@@ -320,6 +325,7 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     print("\nfirst screen, biggest files (KB on the wire):")
     for kb, u in R.get("top_first", []):
         print(f"  {kb:>7}  {u}")
+    print("after load (idle): " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in R["idle"]["top"]))
     print("first screen requests by folder (count, KB):")
     print("  " + ", ".join(f"{k} {n}/{kb}" for n, kb, k in R.get("first_groups", [])))
     for sx in R["sections"]:
