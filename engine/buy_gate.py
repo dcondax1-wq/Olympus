@@ -162,6 +162,8 @@ def line(g: dict, sh: dict | None = None) -> str:
         parts.append(f"business {SE.usd(w5['biz'])}, {SE.usd(w5['under'])} under its best" + (f" (STOP since {w5['since']})" if w5["stop"] else ""))
     if g.get("cap"):
         parts.append(cap_line(g["cap"]))
+        if g["verdict"] == "OK" and g["cap"].get("room", 1) <= 0:      # lead D4 nit: never a bare "OK to buy" at a full cap
+            head = "Buy gate: OK (LIT) but the funded cap is full"
     out = head + " · " + " · ".join(parts)
     if g["verdict"] == "STOP":
         out += " · starts again when the shadow eval passes"

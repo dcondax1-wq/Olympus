@@ -267,7 +267,8 @@ def part_cap():
         t = BG.tiny(g)
         js = json.dumps(t)
         check("cap6 refresh: the verdict is untouched (display only), the private line names the cap, tiny fc [6, 5], < 400 B",
-              g["verdict"] == "OK" and "MFFU funded cap: 1 funded + 5 evals = 6 of 5" in g["line"] and "$" not in t["l"]
+              g["verdict"] == "OK" and "MFFU funded cap: 1 funded + 5 evals = 6 of 5" in g["line"]
+              and g["line"].startswith("Buy gate: OK (LIT) but the funded cap is full") and "$" not in t["l"]
               and t["fc"] == [6, 5] and len(js.encode()) < 400)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
