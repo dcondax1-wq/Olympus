@@ -765,7 +765,6 @@
     es.appendChild(card({ title: 'Metric grid', icon: 'grid', demo: demo, body: [grid(d.metrics)] }).el);
     es.appendChild(ticker(d.tick, { label: 'Market and bots' }));
 
-    [].forEach.call(root.querySelectorAll('.x-card__head'), function (hd) { if (!hd.querySelector('.x-micro')) { var mi = el('span', 'x-micro', demo ? 'SRC fixture' : 'SRC —'), ag = hd.querySelector('.x-age'); if (ag) hd.insertBefore(mi, ag); else hd.appendChild(mi); } });   /* every lab panel head: a real-meta micro row */
     enter(root);
     return { demo: DEMO, sheet: shDemo, hero: h };
   }
