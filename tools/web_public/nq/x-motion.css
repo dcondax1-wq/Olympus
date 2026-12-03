@@ -1,7 +1,7 @@
 /* DASH v6 motion layer (dash-motion 2026-12-03): the timing tokens, odometer, press, tilt, section entry, the Low switch.
  * design owns looks (colours, glass, glow); this file owns time and cost. html[data-motion=low] (set by x-motion.js) = still + cheap. */
 :root {
-  /* the source of truth for timing: x-design v6 reads these (--x-fast/med/slow/ease/spring/blur = var(--nqm-*)), so never var(--x-*) here (a cycle empties both) */
+  /* the source of truth for timing: x-design v6 reads these (--x-fast/med/slow/ease/spring/blur = var(--nqm-*)), so never read the x- tokens here (a cycle empties both) */
   --nqm-fast: 200ms; --nqm-base: 280ms; --nqm-slow: 350ms;
   --nqm-ease: cubic-bezier(.2, .8, .2, 1);          /* ease-out: every enter / settle */
   --nqm-spring: cubic-bezier(.34, 1.4, .5, 1);      /* a small overshoot: dock, press release */
