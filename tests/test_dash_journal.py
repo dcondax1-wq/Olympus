@@ -41,7 +41,10 @@ def static():
           and not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|#a52a2a", CSS + JS, re.I))
     check("a. reduced motion handled (CSS + JS)", "prefers-reduced-motion" in CSS and "REDUCE" in JS)
     check("a. the notes say they stay on this phone", "Saved on this phone only" in JS)
-    check("a. v6 budget: x-journal.js <= 80 KB, x-journal.css <= 24 KB", len(JS.encode()) <= 80000 and len(CSS.encode()) <= 24000, (len(JS.encode()), len(CSS.encode())))
+    TUN = AK.read(os.path.join(NQ, "x-journal-tunnel.js"))
+    check("a. v7 budget (3D lane): x-journal.js + x-journal-tunnel.js <= 140 KB, the tunnel lazy (dynamic import), css <= 32 KB",
+          len(JS.encode()) + len(TUN.encode()) <= 140000 and "import('./x-journal-tunnel.js" in JS and len(CSS.encode()) <= 32000, (len(JS.encode()), len(TUN.encode()), len(CSS.encode())))
+    check("a. v7 tunnel: 3D only through NQX.gl.view, text only, no own context", "G.view(" in TUN and not re.search(r"innerHTML|getContext\(['\"]webgl", TUN))
     check("a. v6: 3D only through CSS (the flip / tilt / plane); no own WebGL context, no three.js", "preserve-3d" in CSS and "rotateY(180deg)" in CSS
           and not re.search(r"getContext\(['\"](webgl|experimental-webgl)|three\.module|three\.js|from 'three", JS, re.I))
     check("a. v6: no emoji (SVG line icons)", not re.search("[\U0001F300-\U0001FAFF]", JS))
@@ -281,6 +284,8 @@ def browser():
                 ctx, p, errs, seen, off = AK.page(br, origin)
                 p.goto(lab + "?demo=1&gl=high&glmode=blit")
                 p.wait_for_function(ready, timeout=60000)
+                p.wait_for_timeout(1500)
+                v0 = p.evaluate("NQX.gl.stats().views")
                 p.evaluate("NQX.journal.last.open(NQX.journal.last.S.view[3].id)")
                 try:
                     p.wait_for_function("NQX.journal.last.S.R && NQX.journal.last.S.R.on3d", timeout=30000)
@@ -290,7 +295,7 @@ def browser():
                 check("e. 3D replay: one x-gl view (no own context), drawing, the stage switches to 3D", st["v3"] and st["frames"] > 0 and st["on3d"] and "is-3d" in st["cls"] and "xj-gl" in st["gl"], st)
                 p.keyboard.press("Escape")
                 p.wait_for_timeout(300)
-                check("e. closing the replay frees the 3D view", p.evaluate("NQX.gl.stats().views") == 0, p.evaluate("NQX.gl.stats().views"))
+                check("e. closing the replay frees its 3D view (the tunnel's stays)", p.evaluate("NQX.gl.stats().views") == v0, (v0, p.evaluate("NQX.gl.stats().views")))
                 check("e. no console error", not errs, errs)
                 ctx.close()
                 ctx, p, errs, seen, off = AK.page(br, origin, reduced=True)
@@ -306,6 +311,59 @@ def browser():
     finally:
         srv.shutdown()
     review_section(body)
+    tunnel_section()
+
+
+def tunnel_section():
+    """g. v7 the time tunnel (x-journal-tunnel.js): lazy after the first render; the gates = the trades in view (filters too); fly (slider /
+    buttons / api) -> the HUD names the gate with its real $; tap -> the holo card -> the 3D replay; 3D off (reduced motion) = the drawn poster,
+    still usable; with x-gl (when here): ONE engine view, drawing"""
+    srv, origin = AK.serve({"/nq/week_review.json": None})
+    lab = f"{origin}/nq/lab-journal.html"
+    try:
+        with AK.browser() as br:
+            for mode in ("poster", "3d"):
+                if mode == "3d" and not os.path.exists(os.path.join(NQ, "x-gl.js")):
+                    print("[SKIP] g. 3D tunnel: x-gl.js not in this checkout")
+                    continue
+                ctx, p, errs, seen, off = AK.page(br, origin, reduced=(mode == "poster"))
+                p.goto(lab + ("?demo=1" if mode == "poster" else "?demo=1&gl=high&glmode=blit"))
+                p.wait_for_function("window.NQX && NQX.journal.last && NQX.journal.last.ready() && NQX.journal.last.tunnel()", timeout=60000)
+                p.evaluate("document.querySelector('.xj-tunhost').scrollIntoView()")
+                p.wait_for_timeout(2500 if mode == "3d" else 600)
+                st = p.evaluate("NQX.journal.last.tunnel().state()")
+                n = p.evaluate("NQX.journal.last.S.view.length")
+                check(f"g. [{mode}] the tunnel holds one gate per trade in view", st["n"] == n == 10, (st, n))
+                if mode == "poster":
+                    check("g. [poster] reduced motion: the drawn 2D tunnel, no engine view", not st["live"] and st["frames"] > 0 and "is-poster" in p.get_attribute(".xjt-stage", "class"), st)
+                else:
+                    check("g. [3d] ONE x-gl view, drawing", st["live"] and st["view"] and st["view"]["frames"] > 0 and p.evaluate("NQX.gl.stats().views") >= 1, st)
+                p.evaluate("NQX.journal.last.tunnel().focus(3)")
+                p.wait_for_timeout(1500)
+                st = p.evaluate("NQX.journal.last.tunnel().state()")
+                t3 = p.evaluate("(() => { const t = NQX.journal.last.S.view[3]; return { usd: t.usd, acct: t.acct }; })()")
+                hud = p.inner_text(".xjt-hud")
+                money = ("+" if t3["usd"] > 0 else "-" if t3["usd"] < 0 else "") + "$" + f"{abs(round(t3['usd'])):,}"
+                check(f"g. [{mode}] flying to gate 4: the HUD names it with its real $ + account", st["focus"] == 3 and "GATE 4/10" in hud and money in hud and t3["acct"] in hud, (st, hud, money))
+                p.click(".xjt-btn >> text=Older")
+                p.wait_for_timeout(1200)
+                check(f"g. [{mode}] the Older button flies one gate deeper", p.evaluate("NQX.journal.last.tunnel().state().focus") == 4)
+                p.click(".xjt-hud")
+                p.wait_for_timeout(500)
+                card = p.inner_text(".xjt-card")
+                check(f"g. [{mode}] tap the HUD -> the holo card with the trade's $ and rule", p.is_visible(".xjt-card") and "RULE" in card and "3D replay" in card, card)
+                p.click(".xjt-go")
+                p.wait_for_selector(".xj-ov", timeout=5000)
+                check(f"g. [{mode}] the holo card's 3D replay opens the replay of that trade", p.evaluate("NQX.journal.last.S.R.t.id === NQX.journal.last.S.view[4].id"))
+                p.keyboard.press("Escape")
+                p.click(".xj-chip[data-k=res][data-v=win]")
+                p.wait_for_timeout(600)
+                check(f"g. [{mode}] a filter rebuilds the tunnel (wins only)", p.evaluate("NQX.journal.last.tunnel().state().n") == p.evaluate("NQX.journal.last.S.view.length") < 10)
+                bad = p.evaluate("""() => [...document.querySelectorAll('.xjt button, .xjt input')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.width < 43.5 || r.height < 43.5); }).map(e => e.className)""")
+                check(f"g. [{mode}] tunnel taps >= 44 px, no sideways scroll, no console error", not bad and AK.no_sideways(p) and not errs, (bad, errs))
+                ctx.close()
+    finally:
+        srv.shutdown()
 
 
 def review_section(body):

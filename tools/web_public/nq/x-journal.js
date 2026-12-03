@@ -450,6 +450,8 @@ function mount(el, ctx) {
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
+  // v7: the time tunnel (x-journal-tunnel.js, lazy after the first render); its height is held from the start (no layout jump)
+  const tunHost = h('div', 'xj-tunhost'); if (c.tunnel !== false) el.appendChild(tunHost);
   const bar = h('div', 'xj-filters');
   const chips = h('div', 'xj-row'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Filters'); bar.appendChild(chips);
   const sBtn = h('button', 'xj-chip xj-ico'); sBtn.type = 'button'; sBtn.setAttribute('aria-label', 'Search'); sBtn.appendChild(icon('search')); chips.appendChild(sBtn);
@@ -580,6 +582,7 @@ function mount(el, ctx) {
   function render() {
     S.view = S.all.filter(pass);
     drawSum();
+    if (S.tun) S.tun.set(S.view, S.gap);
     clear(list);
     if (!S.all.length) {
       const msg = S.demo ? 'No fixture trades.' : 'No real bot trade in the uploads or feed yet.';
@@ -854,6 +857,14 @@ function mount(el, ctx) {
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     setCover(S.all);
     drawChips(); render(); S.ready = true;
+    if (c.tunnel !== false && !S.tunLoading) {
+      S.tunLoading = true;
+      idle(() => import('./x-journal-tunnel.js?v=1').then((m) => {
+        S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
+          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase() } });
+        S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
+      }).catch(() => { tunHost.hidden = true; }));
+    }
   }
   async function load() {
     if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'No trade record Nov 2 – Nov 6', sub: 'DEMO gap (fixture)' };
@@ -898,7 +909,7 @@ function mount(el, ctx) {
   load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
   /** a newer PC feed: reload in place (no remount, no layout jump) */
   const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
-  const api = { S, update, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
+  const api = { S, update, tunnel: () => S.tun, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
   return api;
 }
 
