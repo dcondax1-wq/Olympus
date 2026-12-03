@@ -121,7 +121,7 @@
   function disposeView(v) {
     if (v.inst && v.inst.dispose) { try { v.inst.dispose(); } catch (e) { warn('view dispose failed', e); } }
     if (v.scene) disposeTree(v.scene);
-    if (v.cv && v.cv.parentNode) v.cv.parentNode.removeChild(v.cv);
+    if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
     if (v.cur) { v.el.classList.remove('nqgl-direct'); if (v.host) v.host.classList.remove('nqgl-hole'); v.cur = null; }
   }
@@ -210,7 +210,7 @@
   }
   function finishReady() { if (readyRes) { readyRes({ quality: S.q, THREE: S.T }); readyRes = null; } }
   function applyDpr() {
-    var dp = w.devicePixelRatio || 1;
+    var dp = w.devicePixelRatio || 1; S.dprSeen = Math.min(dp, 2);
     S.dpr = S.q === 'low' ? Math.min(dp, 1.25) : Math.min(dp, 2);
     if (S.R) { S.R.setPixelRatio(S.dpr); S.cw = S.ch = 0; }
   }
@@ -361,24 +361,27 @@
   }
 
   /* quality probe: rolling median of frame gaps while drawing; forced quality (?gl= / setQuality) never moves */
-  var P = { gaps: [], bad: 0 };
+  var P = { gaps: [], slow: 0, verySlow: 0, from: 0 };
   function probe(gap) {
     if (forced || gap > 250) return;
+    var t = now(); if (!P.from) P.from = t + 2500; if (t < P.from) return;   // skip the busy first seconds after load
     P.gaps.push(gap); if (P.gaps.length < 45) return;
     var s = P.gaps.slice().sort(function (a, b) { return a - b; }), med = s[s.length >> 1];
     P.gaps.length = 0;
-    if (med > 27) P.bad += 2; else if (med > 19) P.bad += 1; else { P.bad = 0; return; }
-    if (P.bad < 2) return;
-    P.bad = 0;
-    if (S.q === 'high') setQuality(med > 27 ? 'off' : 'low');
-    else if (S.q === 'low' && med > 27) setQuality('off');
+    P.verySlow = med > 27 ? P.verySlow + 1 : 0;                              // ~30 fps or worse (iOS Low Power Mode caps at 30)
+    P.slow = med > 19 ? P.slow + 1 : 0;
+    if (P.verySlow >= 2) { P.verySlow = P.slow = 0; setQuality('off'); }   // two windows in a row (~3 s): posters, save the battery
+    else if (P.slow >= 2 && S.q === 'high') { P.slow = 0; setQuality('low'); }
   }
 
   d.addEventListener('visibilitychange', function () { S.hidden = !!d.hidden; if (S.hidden) stop(); else { S.last = S.lastRaf = 0; kick(); } });
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
   w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
   w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = now(); kick(); }, { passive: true });
-  w.addEventListener('resize', function () { S.views.forEach(function (v) { v.dirty = true; }); kick(); });
+  w.addEventListener('resize', function () {
+    if (S.R && Math.min(w.devicePixelRatio || 1, 2) !== S.dprSeen) { S.dprSeen = Math.min(w.devicePixelRatio || 1, 2); applyDpr(); }
+    S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); kick();
+  });
   if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', function () { if (mqReduce.matches && !forced) toOff(); });
 
   /* ---------- the ambient background ---------- */
@@ -666,7 +669,8 @@
         visible: S.views.filter(function (v) { return v.vis; }).length,
         rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on,
         copySlow: B.slow, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
-        canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null };
+        canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null,
+        mem: S.R ? { geometries: S.R.info.memory.geometries, textures: S.R.info.memory.textures, programs: (S.R.info.programs || []).length } : null };
     }
   };
   w.NQX.gl = api;

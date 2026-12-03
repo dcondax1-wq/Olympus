@@ -113,6 +113,18 @@ def browser() -> None:
         orb_b = p.evaluate("document.getElementById('vOrb').__nqgl.frames")
         check("b. scrolled to: the far view renders, the ones now off screen stop", far1 > 0 and "vFar" in st2["rendering"] and orb_a == orb_b,
               (far1, st2["rendering"], orb_a, orb_b))
+        mem0 = p.evaluate("NQX.gl.stats().mem")
+        p.evaluate("""(async () => { const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:160px';
+          document.body.appendChild(host);
+          for (let i = 0; i < 40; i++) { const v = NQX.gl.view(host, c => { const g = new c.THREE.Mesh(new c.THREE.TorusKnotGeometry(0.6, 0.2, 64, 8), c.h.glowMat('gold'));
+              c.scene.add(g, c.h.textSprite('$' + i), c.h.ringGauge({ value: 0.5 }), c.h.ribbon([[0, 0, 0], [1, 1, 0], [2, 0, 0]])); c.h.burst(c.scene, {});
+              return { update: () => { g.rotation.y += 0.1; } }; });
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); v.remove(); }
+          host.remove(); })()""")
+        p.wait_for_timeout(300)
+        mem1 = p.evaluate("NQX.gl.stats().mem")
+        print("   mem", mem0, mem1); check("b. 40 views mounted + removed: GPU geometries / textures back to where they were (no leak), views count back",
+              mem1["geometries"] <= mem0["geometries"] and mem1["textures"] <= mem0["textures"] + 1 and p.evaluate("NQX.gl.stats().views") == st2["views"], (mem0, mem1))
         p.evaluate("""(() => { const g = document.querySelector('.nqgl-canvas').getContext('webgl2'); window.__lc = g.getExtension('WEBGL_lose_context'); window.__lc.loseContext(); })()""")
         p.wait_for_function("NQX.gl.stats().lost", timeout=5000)
         p.evaluate("window.__lc.restoreContext()")
