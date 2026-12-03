@@ -461,11 +461,17 @@
       else { core.add(new T.Mesh(new T.IcosahedronGeometry(0.3, 2), h.glowMat('violet', { power: 1.8, intensity: 1.8 }))); core.add(h.glowSprite('gold', 0.8)); }
       var ring = new T.Mesh(new T.TorusGeometry(0.62, 0.008, 6, 96), new T.MeshBasicMaterial({ color: h.color('gold'), transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false }));
       ring.rotation.x = 1.25; core.add(ring);
+      // gl v8 GPU particles when the engine has them: a gentle compute flow off the core ring, a burst when a hub opens
+      var em = null;
+      if (typeof h.emitter === 'function') {
+        try { em = h.emitter({ preset: 'liquidity', shape: 'ring', at: CORE_AT, radius: 0.6, rate: (w.NQX.gl.tier === 'low' || low()) ? 0 : 14 }); scene.add(em); } catch (e) { em = null; }
+      }
       S.flyTo = function (k) {   // k = tower index, -1 = the core, null = home
         var from = { p: camPos.slice(), l: camLook.slice() }, to;
         if (k == null) to = { p: DCAM.pos.slice(), l: DCAM.look.slice() };
         else { var tp = k < 0 ? CORE_AT : [tops[k].base[0], GROUND + tops[k].ht * 0.6, tops[k].base[2]]; to = { p: [tp[0] * 0.75, tp[1] + 0.55, tp[2] + 3.1], l: tp }; }
         S.fly = { from: from, to: to, t0: 0, ms: low() ? 1 : 650 }; S.home = k == null; c.invalidate(800);
+        if (em && k != null && k >= 0 && !low()) { try { c.invalidate(em.burst(90, { color: tops[k].fresh ? 'gold' : 'violet', at: tops[k].p })); } catch (e) { /* old engine */ } }
       };
       S.aspect = Math.max(0.3, (stage.clientWidth || 358) / (stage.clientHeight || 440));
       return {
