@@ -5,9 +5,9 @@
 // (../pc_feed.js: board_trades + "at", read here once per refresh, used for trades only while it is fresh: C.feedRows).
 import * as C from './tradingcore.js?v=5e6';
 import * as T from '../olympus/truth.js';
-import * as DK from '../nq/nqdesk.js?v=19e6';
+import * as DK from '../nq/nqdesk.js?v=19e6m';
 import * as NB from '../nq/nqbars.js?v=b2';
-import * as PR from '../nq/payready.js?v=8';
+import * as PR from '../nq/payready.js?v=9';
 import * as LK from './leakcard.js?v=1';   // e5-leakcard: the leak ledger card (./leaks.json)
 import * as MG from './merged.js?v=1';     // round 3: Odeon reels + the Why study as cards   // nqdash3 round 2: payout readiness per funded account   // the PC's chart post (le-bars): an open trade's stop as it is now and the last price   // nqdash3: the accounts strip (the same cards as the NQ page)
 

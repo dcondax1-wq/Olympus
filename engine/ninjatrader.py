@@ -3201,7 +3201,7 @@ class NinjaTraderAdapter:
                 self._log("error", "NinjaTrader " + msg)
 
     # e7 2026-12-02: the retired legs (exit_fill_px / exit_kind / stop_moved) were memory only: a restart between a broker fill
-    # and the lane's booking (account B's moved stop, engine/hand_truth, of_lane, blitz_lane) lost the real exit price and the
+    # and the lane's booking (account B's moved stop, engine/hand_truth, the order-flow lane, blitz_lane) lost the real exit price and the
     # booking fell back to a guess. The last HIST_KEEP of TODAY's trading day are saved and restored (never as open legs).
     HIST_KEEP = 20
 

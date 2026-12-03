@@ -8,7 +8,7 @@
 // -> { pc: {ageS, text, level}, banner: {level, title, text} | null, cards: [card], counts }
 // Never a broker id or name: only the last 4 digits (mf "l4"). Nothing here places, arms or changes anything.
 
-import * as GM from './goals_model.js?v=1e6';
+import * as GM from './goals_model.js?v=1e6m';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
