@@ -262,6 +262,20 @@ def browser() -> None:
         cls = p.evaluate("window.__cls")
         check("b6. lab at 390: CLS < 0.05 while the 3D, posters and status chips arrive", cls < 0.05, cls)
         ctx.close()
+        # b8. phones: at DPR 2 (the iPhone cap) and DPR 3 + isMobile + hasTouch, an on-screen view counts as visible and draws
+        for name, opt in (("DPR 2", {"device_scale_factor": 2}), ("iPhone-like (DPR 3, mobile, touch)", {"device_scale_factor": 3, "is_mobile": True, "has_touch": True})):
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, **opt)
+            p = ctx.new_page()
+            p.goto(url + "?gl=high")
+            p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+            ok8 = True
+            try:
+                p.wait_for_function("document.getElementById('vRing').__nqgl.vis && document.getElementById('vRing').__nqgl.frames > 0 && NQX.gl.stats().visible >= 1", timeout=20000)
+            except Exception:  # noqa: BLE001
+                ok8 = False
+            st8 = p.evaluate("[NQX.gl.stats().visible, NQX.gl.stats().dpr, document.getElementById('vRing').__nqgl.frames]")
+            check(f"b8. {name}: the on-screen view is visible and draws; DPR capped at 2", ok8 and st8[1] <= 2, st8)
+            ctx.close()
         # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io
