@@ -1,0 +1,447 @@
+/* DASH v7 lane CORE (dash-core 2026-12-03): the supercomputer. window.NQX.core.mount(el, ctx) -> {setView(key), refresh(), destroy()}
+ * Shows the simulations we really ran (nq/core.json, built by tools/core_build.py from nq/payfan.json, research/lab/montecarlo.json and
+ * research/fleetplan-*): a glowing compute core (racks of light cores, heat shimmer, data streams) with the simulated futures fanning
+ * out of it as light paths at their real percentiles (or the study's real sample paths), the headline raised above it.
+ * Truth: a number that is not in core.json shows "—"; every run carries its own date; BLITZ never appears; lanes, never account ids.
+ * 3D through the shared engine only (NQX.gl.view; never an own context). 3D off / no WebGL / reduced motion = the SVG poster. */
+(function () {
+  'use strict';
+  var w = window, d = document;
+  w.NQX = w.NQX || {};
+  if (w.NQX.core) return;
+
+  var DASH = '—', SEEN = 'nqx.core.made', HERE = (d.currentScript && d.currentScript.src) || location.href;
+  // the fan's screen layout (fractions of the stage), shared by the 3D view, the SVG poster and the HTML end labels
+  var L = { x0: 0.33, x1: 0.84, y0: 0.40, y1: 0.90, cx: 0.15, cy: 0.66 };
+  var COL = { violet: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', lav: '#dacbf0' };
+
+  function el(tag, cls, txt, attrs) {
+    var e = d.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function svgEl(tag, attrs) { var e = d.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function num(x) { return typeof x === 'number' && isFinite(x) ? x : null; }
+  function fmtInt(n) { return Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function usd(n, signed) { n = num(n); if (n == null) return DASH; return (n < 0 ? '-$' : signed && n > 0 ? '+$' : '$') + fmtInt(n); }
+  function pct(n) { n = num(n); return n == null ? DASH : (Math.round(n * 10) / 10).toFixed(1) + '%'; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function day(s) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : DASH; }
+  function daysOld(s) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5) : null; }
+  function low() { try { return !!(w.NQX.motion && w.NQX.motion.low()) || (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function store(k, v) { try { if (v === undefined) return w.localStorage.getItem(k); w.localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+
+  /* ---------- the views (all from core.json; missing = "—") ---------- */
+  function views(doc) {
+    var out = [];
+    (doc.accounts || []).forEach(function (a) {
+      if (/blitz/i.test(a.name || '')) return;
+      var f = a.fan || {}, n = (f.p50 || []).length, ev = a.stage === 'eval';
+      var lines = [];
+      if (ev && num(a.pass_line) != null) lines.push({ y: a.pass_line, label: 'pass ' + usd(a.pass_line, true), color: 'gold' });
+      if (num(a.start) != null) lines.push({ y: a.start, label: 'now ' + usd(a.start, true), color: 'lav', faint: true });
+      out.push({
+        key: 'a:' + a.name, tab: a.name, kind: 'fan', n: a.n, made: a.made, asof: a.asof,
+        what: (ev ? 'eval' : 'funded') + ' · next ' + (a.horizon || n || DASH) + ' sessions · ' + (a.fan_means || ''),
+        x: n > 1 ? null : [], p10: f.p10 || [], p50: f.p50 || [], p90: f.p90 || [], start: a.start, lines: lines,
+        from: a.from, to: a.to,
+        head: [
+          { k: 'pass odds', v: pct(a.pass_odds), hot: ev },
+          { k: 'median to pass', v: num(a.pass_median) == null ? DASH : Math.round(a.pass_median) + ' days', sub: num(a.pass_median) == null ? '' : '~' + day(a.pass_median_date) },
+          { k: 'payout P50', v: usd(a.payout_p50), sub: num(a.payout_p50) == null ? '' : 'in ' + (a.horizon || n) + ' sessions, gross' }
+        ],
+        stats: [
+          { k: 'first payout odds', v: pct(a.first_odds), sub: 'within ' + (a.horizon || n) + ' sessions' },
+          { k: 'first payout, median', v: day(a.first_median_date), sub: num(a.first_median) == null ? '' : 'session ' + Math.round(a.first_median) },
+          { k: 'risk of ruin', v: pct(a.ruin), sub: 'account blown in the run', bad: (num(a.ruin) || 0) >= 10 },
+          { k: 'fan end P10 / P90', v: usd((f.p10 || [])[n - 1]) + ' / ' + usd((f.p90 || [])[n - 1]), sub: day(a.to) }
+        ]
+      });
+    });
+    (doc.studies || []).forEach(function (s) {
+      if (s.id === 'fleet') {
+        var pts = s.points || [];
+        out.push({
+          key: 'fleet', tab: s.title, kind: 'fan', n: s.n, made: s.made, what: s.what,
+          p10: [0].concat(pts.map(function (p) { return p.p10; })), p50: [0].concat(pts.map(function (p) { return p.p50; })),
+          p90: [0].concat(pts.map(function (p) { return p.p90; })), start: 0, lines: [{ y: 0, label: '$0', color: 'lav', faint: true }],
+          from: s.made, to: pts.length ? pts[pts.length - 1].date : null, ticks: pts.map(function (p) { return day(p.date); }),
+          head: [
+            { k: 'cash P50 by ' + (pts.length ? day(pts[pts.length - 1].date) : DASH), v: usd(pts.length ? pts[pts.length - 1].p50 : null, true), hot: true },
+            { k: 'mean', v: usd(pts.length ? pts[pts.length - 1].mean : null, true) },
+            { k: 'below $0', v: pct(s.below0) }
+          ],
+          stats: pts.map(function (p) { return { k: day(p.date) + ' P50', v: usd(p.p50, true), sub: 'P10 ' + usd(p.p10, true) + ' · P90 ' + usd(p.p90, true), bad: (num(p.p50) || 0) < 0 }; })
+        });
+      } else if (s.id === 'lit') {
+        var lines2 = [];
+        if (num(s.pass_line) != null) lines2.push({ y: s.pass_line, label: 'pass ' + usd(s.pass_line, true), color: 'gold' });
+        if (num(s.floor) != null) lines2.push({ y: s.floor, label: 'max loss ' + usd(s.floor), color: 'red', faint: true });
+        out.push({
+          key: 'lit', tab: s.title, kind: 'paths', n: s.n, made: s.made, what: s.what + ' · ' + (s.paths || []).length + ' of its sample paths drawn',
+          paths: s.paths || [], lines: lines2, horizon: 60,
+          head: [
+            { k: 'pass odds', v: pct(s.pass_odds), hot: true },
+            { k: 'median to pass', v: num(s.median_days) == null ? DASH : Math.round(s.median_days) + ' days', sub: 'trading days' },
+            { k: 'risk of ruin', v: pct(s.ruin) }
+          ],
+          stats: (s.steps || []).map(function (t) { return { k: 'in ' + t.label.replace('w', ' weeks'), v: pct(t.pass), sub: 'fail ' + pct(t.fail) }; })
+            .concat([{ k: 'drawdown P90', v: usd(s.dd_p90), sub: 'deepest dip, 9 in 10 runs' }])
+        });
+      }
+    });
+    return out;
+  }
+
+  /* screen-fraction geometry of a view: [{fx, fy}] lists (shared by 3D + poster + labels) */
+  function geom(v) {
+    var ys = [], i;
+    (v.lines || []).forEach(function (l) { ys.push(l.y); });
+    if (v.kind === 'paths') (v.paths || []).forEach(function (p) { ys = ys.concat(p.y); });
+    else ys = ys.concat(v.p10, v.p50, v.p90);
+    ys = ys.filter(function (y) { return num(y) != null; });
+    if (!ys.length) return null;
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), pad = (hi - lo || 1) * 0.06;
+    lo -= pad; hi += pad;
+    function fy(y) { return L.y1 - (y - lo) / (hi - lo) * (L.y1 - L.y0); }
+    function line(arr, n) { var o = []; n = n || arr.length; for (i = 0; i < arr.length; i++) if (num(arr[i]) != null) o.push({ fx: L.x0 + (n > 1 ? i / (n - 1) : 0) * (L.x1 - L.x0), fy: fy(arr[i]) }); return o; }
+    var g = { lo: lo, hi: hi, fy: fy, lines: (v.lines || []).map(function (l) { return { fy: fy(l.y), l: l }; }) };
+    if (v.kind === 'paths') g.paths = (v.paths || []).map(function (p) { return { r: p.r, pts: line(p.y, v.horizon || 60) }; });
+    else { var n = v.p50.length; g.p10 = line(v.p10, n); g.p50 = line(v.p50, n); g.p90 = line(v.p90, n); }
+    return g;
+  }
+
+  /* ---------- the SVG poster (3D off, and until the first 3D frame) ---------- */
+  function poster(host, v, g) {
+    host.textContent = '';
+    var s = svgEl('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', class: 'xcore-poster__svg' });
+    host.appendChild(s);
+    if (!g) return;
+    function P(pts) { return pts.map(function (p) { return (p.fx * 100).toFixed(2) + ',' + (p.fy * 100).toFixed(2); }).join(' '); }
+    g.lines.forEach(function (l) { s.appendChild(svgEl('line', { x1: L.x0 * 100, x2: L.x1 * 100, y1: l.fy * 100, y2: l.fy * 100, class: 'xcore-pl xcore-pl--' + l.l.color })); });
+    if (g.paths) g.paths.forEach(function (p) { s.appendChild(svgEl('polyline', { points: P([{ fx: L.cx + 0.04, fy: L.cy }].concat(p.pts)), class: 'xcore-pp xcore-pp--' + p.r })); });
+    else {
+      var band = g.p90.concat(g.p10.slice().reverse());
+      s.appendChild(svgEl('polygon', { points: P(band), class: 'xcore-pband' }));
+      [['p10', 'violet'], ['p90', 'mint'], ['p50', 'gold']].forEach(function (q) {
+        s.appendChild(svgEl('polyline', { points: P([{ fx: L.cx + 0.04, fy: L.cy }].concat(g[q[0]])), class: 'xcore-pf xcore-pf--' + q[1] }));
+      });
+    }
+  }
+
+  /* ---------- the 3D supercomputer (shared engine) ---------- */
+  function scene3d(stage, api) {
+    var G = w.NQX.gl;
+    if (!G || typeof G.view !== 'function') return null;
+    var box = el('div', 'xcore-gl');
+    stage.insertBefore(box, stage.firstChild);
+    var S = { spin: 1, spinT: 0, want: null, aspect: 1 };
+    var view = G.view(box, function (c) {
+      var T = c.THREE, h = c.h, scene = c.scene, cam = c.camera;
+      var H = Math.tan((cam.fov || 35) * Math.PI / 360) * cam.position.z;
+      function wx(fx) { return (fx * 2 - 1) * H * S.aspect; }
+      function wy(fy) { return (1 - fy * 2) * H; }
+      // racks of light cores behind the core
+      var root = new T.Group(); scene.add(root);
+      var racks = new T.Group(); racks.position.z = -4.2; root.add(racks);
+      var COLS = 11, ROWS = 26, N = COLS * ROWS, dummy = new T.Object3D();
+      var cells = new T.InstancedMesh(new T.BoxGeometry(0.2, 0.035, 0.03), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending }), N);
+      cells.frustumCulled = false;
+      var base = [h.color('violetMid'), h.color('violet'), h.color('gold'), h.color('mint')], tmp = new T.Color(), heat = new Float32Array(N);
+      for (var i = 0; i < N; i++) {
+        var cx = i % COLS, ry = Math.floor(i / COLS), ang = (cx - (COLS - 1) / 2) * 0.2;
+        dummy.position.set(Math.sin(ang) * 6.2, (ry - (ROWS - 1) / 2) * 0.24, -Math.cos(ang) * 6.2 + 6.2);
+        dummy.rotation.set(0, -ang, 0); dummy.updateMatrix(); cells.setMatrixAt(i, dummy.matrix);
+        heat[i] = Math.random(); cells.setColorAt(i, base[0]);
+      }
+      racks.add(cells);
+      // rack frames (thin glowing uprights)
+      var upMat = new T.MeshBasicMaterial({ color: h.color('violetDeep'), transparent: true, opacity: 0.6, depthWrite: false });
+      for (var u = 0; u <= COLS; u++) {
+        var ua = (u - COLS / 2) * 0.2, up = new T.Mesh(new T.BoxGeometry(0.015, ROWS * 0.24, 0.015), upMat);
+        up.position.set(Math.sin(ua) * 6.2, 0, -Math.cos(ua) * 6.2 + 6.2); racks.add(up);
+      }
+      // the core
+      var core = new T.Group(); core.scale.setScalar(0.72); scene.add(core);
+      var inner = new T.Mesh(new T.IcosahedronGeometry(0.12, 2), new T.MeshBasicMaterial({ color: h.color('white') }));
+      var shell = new T.Mesh(new T.IcosahedronGeometry(0.36, 3), h.glowMat('violet', { power: 1.8, intensity: 1.8 }));
+      var cage = new T.Mesh(new T.IcosahedronGeometry(0.46, 1), new T.MeshBasicMaterial({ color: h.color('violet'), wireframe: true, transparent: true, opacity: 0.35, depthWrite: false }));
+      var halo = h.glowSprite('violet', 2.1), hot = h.glowSprite('gold', 0.9);
+      core.add(halo); core.add(shell); core.add(inner); core.add(cage); core.add(hot);
+      var rings = [];
+      [[0.62, 'gold', 1.2], [0.78, 'violet', -0.8], [0.94, 'mint', 0.5]].forEach(function (r, k) {
+        var m = new T.Mesh(new T.TorusGeometry(r[0], 0.008, 6, 96), new T.MeshBasicMaterial({ color: h.color(r[1]), transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false }));
+        m.rotation.set(1.1 + k * 0.5, k * 0.7, 0); m.userData.s = r[2]; core.add(m); rings.push(m);
+      });
+      // heat shimmer: rising soft lights over the core
+      var shim = [];
+      for (var q = 0; q < 5; q++) { var sp = h.glowSprite(q % 2 ? 'violet' : 'gold', 0.5); sp.material.opacity = 0; core.add(sp); shim.push({ s: sp, t: q / 5 }); }
+      // data streams: racks -> core
+      var NS = 110, spos = new Float32Array(NS * 3), sfrom = new Float32Array(NS * 3), sk = new Float32Array(NS), sv = new Float32Array(NS);
+      var sgeo = new T.BufferGeometry(); sgeo.setAttribute('position', new T.BufferAttribute(spos, 3));
+      var streams = new T.Points(sgeo, new T.PointsMaterial({ color: h.color('#dacbf0'), size: 0.05, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false }));
+      streams.frustumCulled = false; scene.add(streams);
+      function spawn(j) {
+        var a = (Math.random() - 0.5) * 1.8, yy = (Math.random() - 0.5) * 4;
+        sfrom[j * 3] = Math.sin(a) * 6.2 * 0.6; sfrom[j * 3 + 1] = yy; sfrom[j * 3 + 2] = -4.2 + (1 - Math.cos(a)) * 2;
+        sk[j] = 0; sv[j] = 0.25 + Math.random() * 0.5;
+      }
+      for (var j = 0; j < NS; j++) { spawn(j); sk[j] = Math.random(); }
+      // the fan
+      var fan = new T.Group(); scene.add(fan);
+      var pulses = [];
+      function clearFan() {
+        while (fan.children.length) { var o = fan.children.pop(); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map && !x.isSprite) x.material.map.dispose(); x.material.dispose(); } }); }
+        pulses = [];
+      }
+      function V(p, z) { return [wx(p.fx), wy(p.fy), z || 0]; }
+      function build(v, g, reveal) {
+        clearFan();
+        if (!g) return 0;
+        var corePt = { fx: L.cx + 0.03, fy: L.cy }, ms = reveal ? 1100 : 0;
+        g.lines.forEach(function (l) {
+          var r = h.ribbon([V({ fx: L.x0, fy: l.fy }, -0.05), V({ fx: L.x1, fy: l.fy }, -0.05)], { width: 0.012, color: l.l.color === 'lav' ? 'violet' : l.l.color, opacity: l.l.faint ? 0.35 : 0.7 });
+          fan.add(r);
+        });
+        if (g.paths) {
+          g.paths.forEach(function (p, k) {
+            var pts = [V(corePt)].concat(p.pts.map(function (x) { return V(x, -0.02 * (k % 5)); }));
+            var r = h.ribbon(pts, { width: 0.016, color: p.r === 'F' ? 'red' : p.r === 'P' ? 'mint' : 'violet', opacity: p.r === 'F' ? 0.8 : 0.42 });
+            fan.add(r); if (reveal) r.reveal(700 + (k % 10) * 60);
+            if (k % 7 === 0) pulses.push({ pts: pts, t: Math.random(), sp: 0.22 + Math.random() * 0.2, s: addPulse(p.r === 'F' ? 'red' : 'gold', 0.18) });
+          });
+        } else {
+          // the P10-P90 band (80% of the futures land inside it)
+          var a = g.p90, b = g.p10, n = Math.min(a.length, b.length);
+          if (n > 1) {
+            var pos = new Float32Array((n + 1) * 6), al = new Float32Array((n + 1) * 2), idx = [];
+            var c0 = V(corePt);
+            pos.set([c0[0], c0[1], -0.1, c0[0], c0[1], -0.1], 0); al.set([0.05, 0.05], 0);
+            for (var i2 = 0; i2 < n; i2++) {
+              var A = V(a[i2], -0.1), B = V(b[i2], -0.1);
+              pos.set([A[0], A[1], A[2], B[0], B[1], B[2]], (i2 + 1) * 6); al.set([0.32, 0.32], (i2 + 1) * 2);
+              idx.push(i2 * 2, i2 * 2 + 1, i2 * 2 + 2, i2 * 2 + 1, i2 * 2 + 3, i2 * 2 + 2);
+            }
+            var bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(pos, 3)); bg.setAttribute('a', new T.BufferAttribute(al, 1)); bg.setIndex(idx);
+            var bm = new T.ShaderMaterial({
+              uniforms: { uC: { value: h.color('violet') }, uT: { value: 0 } },
+              vertexShader: 'attribute float a; varying float vA; varying vec2 vP; void main(){ vA = a; vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+              fragmentShader: 'uniform vec3 uC; uniform float uT; varying float vA; varying vec2 vP; void main(){ float s = 0.75 + 0.25 * sin(vP.x * 9.0 - uT * 2.0); gl_FragColor = vec4(uC * s, vA * s); }',
+              transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
+            });
+            var band = new T.Mesh(bg, bm); band.frustumCulled = false; band.userData.band = bm; fan.add(band);
+          }
+          [['p10', 'violet', 0.03, 0.9], ['p90', 'mint', 0.03, 0.9], ['p50', 'gold', 0.055, 1]].forEach(function (q, k) {
+            var pts2 = [V(corePt)].concat(g[q[0]].map(function (x) { return V(x); }));
+            var r2 = h.ribbon(pts2, { width: q[2], color: q[1], opacity: q[3] });
+            fan.add(r2); if (reveal) r2.reveal(900 + k * 150);
+            for (var m2 = 0; m2 < (q[0] === 'p50' ? 3 : 2); m2++) pulses.push({ pts: pts2, t: m2 / 3 + k * 0.1, sp: 0.18 + k * 0.03, s: addPulse(q[1], q[0] === 'p50' ? 0.32 : 0.22) });
+          });
+        }
+        return ms;
+      }
+      function addPulse(color, size) { var s = h.glowSprite(color, size); fan.add(s); return s; }
+      function along(pts, t) {
+        var n = pts.length - 1, f = Math.max(0, Math.min(0.9999, t)) * n, i = Math.floor(f), k = f - i, A = pts[i], B = pts[i + 1];
+        return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k];
+      }
+      function place() { core.position.set(wx(L.cx), wy(L.cy), 0); }
+      S.build = function (v, g, reveal) { place(); var ms = build(v, g, reveal); c.invalidate(ms + 200); return ms; };
+      S.spinUp = function () { S.spin = 7; S.spinT = 0; c.invalidate(1800); try { h.burst(core, { at: [0, 0, 0], color: 'gold', count: 70, speed: 1.4, life: 1.1, size: 0.1 }); } catch (e) { /* engine without burst */ } };
+      S.aspect = Math.max(0.3, (stage.clientWidth || 390) / (stage.clientHeight || 380)); place();
+      if (S.want) { S.build(S.want.v, S.want.g, true); S.want = null; }
+      var flick = 0;
+      return {
+        update: function (dt, t) {
+          dt = Math.min(0.05, dt || 0.016);
+          if (S.spin > 1) { S.spinT += dt; S.spin = 1 + 6 * Math.max(0, 1 - S.spinT / 1.6); }
+          var sp = S.spin;
+          core.rotation.y += dt * 0.35 * sp; cage.rotation.x += dt * 0.25 * sp; cage.rotation.y -= dt * 0.4 * sp;
+          rings.forEach(function (r) { r.rotation.z += dt * r.userData.s * sp; });
+          var br = 1 + Math.sin(t * 2.1) * 0.06 + (sp - 1) * 0.08;
+          shell.scale.setScalar(br); halo.scale.setScalar(2.1 * br + (sp - 1) * 0.15); hot.material.opacity = 0.55 + Math.sin(t * 3.3) * 0.2 + (sp - 1) * 0.06;
+          shim.forEach(function (o) {
+            o.t += dt * 0.35 * (0.6 + sp * 0.4); if (o.t > 1) o.t -= 1;
+            o.s.position.set(Math.sin(o.t * 9 + t) * 0.08, 0.15 + o.t * 0.9, 0.05); o.s.material.opacity = Math.sin(o.t * Math.PI) * 0.45;
+            o.s.scale.setScalar(0.35 + o.t * 0.5);
+          });
+          // rack lights: a running wave of compute, sharper while spinning up
+          flick += dt;
+          if (flick > 0.06) {
+            flick = 0;
+            for (var i3 = 0; i3 < N; i3++) {
+              heat[i3] = heat[i3] * 0.86 + (Math.random() < 0.035 * sp ? 1 : 0);
+              var wv = 0.5 + 0.5 * Math.sin(t * 1.6 - (i3 % COLS) * 0.7 + Math.floor(i3 / COLS) * 0.25), hh = Math.min(1, heat[i3] + wv * 0.25);
+              tmp.copy(base[0]).lerp(hh > 0.8 ? base[(i3 % 3) ? 2 : 3] : base[1], hh); cells.setColorAt(i3, tmp);
+            }
+            cells.instanceColor.needsUpdate = true;
+          }
+          racks.rotation.y = Math.sin(t * 0.07) * 0.06; racks.position.x = wx(L.cx) * 0.3;
+          // streams into the core
+          var cp = core.position;
+          for (var j2 = 0; j2 < NS; j2++) {
+            sk[j2] += dt * sv[j2] * (0.7 + sp * 0.3);
+            if (sk[j2] >= 1) spawn(j2);
+            var e = sk[j2] * sk[j2];
+            spos[j2 * 3] = sfrom[j2 * 3] + (cp.x - sfrom[j2 * 3]) * e; spos[j2 * 3 + 1] = sfrom[j2 * 3 + 1] + (cp.y - sfrom[j2 * 3 + 1]) * e;
+            spos[j2 * 3 + 2] = sfrom[j2 * 3 + 2] + (cp.z - sfrom[j2 * 3 + 2]) * e;
+          }
+          sgeo.attributes.position.needsUpdate = true;
+          // light pulses running out along the real paths
+          pulses.forEach(function (p) { p.t += dt * p.sp; if (p.t > 1) p.t -= 1; var q2 = along(p.pts, p.t); p.s.position.set(q2[0], q2[1], q2[2] + 0.01); p.s.material.opacity = Math.sin(p.t * Math.PI); });
+          fan.children.forEach(function (o) { if (o.userData.band) o.userData.band.uniforms.uT.value = t; });
+        },
+        resize: function (wd, ht) { S.aspect = Math.max(0.3, wd / (ht || 1)); if (api.cur) S.build(api.cur.v, api.cur.g, false); },
+        dispose: function () { clearFan(); }
+      };
+    }, { host: stage, poster: function () { return function () {}; } });
+    S.view = view;
+    return S;
+  }
+
+  /* ---------- numbers that decode in (scramble -> value, 300 ms) ---------- */
+  function decode(node, text, on) {
+    if (!on || low() || !/\d/.test(text)) { node.textContent = text; return; }
+    var t0 = 0, glyph = '0123456789';
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / 300), keep = Math.floor(text.length * k), s = '';
+      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); s += i < keep || !/\d/.test(ch) ? ch : glyph.charAt((Math.random() * 10) | 0); }
+      node.textContent = s;
+      if (k < 1) w.requestAnimationFrame(step);
+    }
+    w.requestAnimationFrame(step);
+  }
+
+  /* ---------- mount ---------- */
+  function mount(root, ctx) {
+    ctx = ctx || {};
+    var base = ctx.base || new URL('.', HERE).href;
+    var src = ctx.src || (base.replace(/\/?$/, '/') + 'core.json');
+    root.classList.add('xcore', 'x-root');
+    root.textContent = '';
+    var api = { cur: null, doc: null, views: [], key: null };
+    var head = el('header', 'xcore-head');
+    var kick = el('div', 'xcore-kick', 'CORE · SUPERCOMPUTER');
+    var title = el('h2', 'xcore-title'); var tN = el('span', 'xcore-num', DASH); title.appendChild(tN); title.appendChild(d.createTextNode(' futures simulated'));
+    var sub = el('p', 'xcore-sub', 'Every number is from a run we really did, with its date.');
+    head.appendChild(kick); head.appendChild(title); head.appendChild(sub);
+    var tabs = el('div', 'xcore-tabs', null, { role: 'tablist', 'aria-label': 'Simulation' });
+    var stage = el('div', 'xcore-stage');
+    var post = el('div', 'xcore-poster'); var orb = el('div', 'xcore-orb', null, { 'aria-hidden': 'true' });
+    var hud = el('div', 'xcore-hud');
+    var runline = el('div', 'xcore-run');
+    var heads = el('div', 'xcore-heads');
+    hud.appendChild(runline); hud.appendChild(heads);
+    var ends = el('div', 'xcore-ends', null, { 'aria-hidden': 'true' });
+    var axis = el('div', 'xcore-axis', null, { 'aria-hidden': 'true' });
+    var corner = ['tl', 'tr', 'bl', 'br'].map(function (k) { return el('i', 'xcore-br xcore-br--' + k); });
+    stage.appendChild(post); stage.appendChild(orb); stage.appendChild(ends); stage.appendChild(axis); stage.appendChild(hud);
+    corner.forEach(function (c) { stage.appendChild(c); });
+    var what = el('p', 'xcore-what');
+    var grid = el('div', 'xcore-grid');
+    var foot = el('p', 'xcore-foot');
+    [head, tabs, stage, what, grid, foot].forEach(function (n) { root.appendChild(n); });
+    stage.style.setProperty('--cx', (L.cx * 100) + '%'); stage.style.setProperty('--cy', (L.cy * 100) + '%');
+
+    var gl = null;
+    function ensureGl() {
+      if (gl || !w.NQX.gl) return;
+      try { gl = scene3d(stage, api); } catch (e) { gl = null; if (w.console) console.warn('core: 3D off', e); }
+    }
+
+    function show(key, reveal) {
+      var v = api.views.filter(function (x) { return x.key === key; })[0] || api.views[0];
+      if (!v) return;
+      api.key = v.key;
+      [].forEach.call(tabs.children, function (b) { var on = b.getAttribute('data-k') === v.key; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.classList.toggle('is-on', on); });
+      var g = geom(v);
+      api.cur = { v: v, g: g };
+      poster(post, v, g);
+      // run line: N futures, run date (age), as-of
+      runline.textContent = '';
+      var nn = el('span', 'xcore-chip xcore-chip--n'); decode(nn, (num(v.n) == null ? DASH : fmtInt(v.n)) + ' futures', reveal); runline.appendChild(nn);
+      var old = daysOld(v.made), rc = el('span', 'xcore-chip' + (old != null && old > 7 ? ' is-old' : ''), 'run ' + day(v.made) + (old == null ? '' : old === 0 ? ' · today' : ' · ' + old + 'd ago'));
+      runline.appendChild(rc);
+      if (v.asof && v.asof !== v.made) runline.appendChild(el('span', 'xcore-chip', 'balances ' + day(v.asof)));
+      heads.textContent = '';
+      v.head.forEach(function (hd) {
+        var b = el('div', 'xcore-h' + (hd.hot ? ' is-hot' : '') + (hd.v === DASH ? ' is-none' : ''));
+        var val = el('b', 'xcore-h__v'); decode(val, hd.v, reveal);
+        b.appendChild(val); b.appendChild(el('span', 'xcore-h__k', hd.k)); if (hd.sub) b.appendChild(el('span', 'xcore-h__s', hd.sub));
+        heads.appendChild(b);
+      });
+      // end labels at the real fan ends
+      ends.textContent = ''; axis.textContent = '';
+      if (g && g.p50) {
+        var lab = [['P90', g.p90, v.p90, 'mint'], ['P50', g.p50, v.p50, 'gold'], ['P10', g.p10, v.p10, 'violet']], prev = -1;
+        lab.forEach(function (q) {
+          var last = q[1][q[1].length - 1], val2 = q[2][q[2].length - 1]; if (!last) return;
+          var y = Math.max(last.fy, prev + 0.075); prev = y;
+          var t = el('span', 'xcore-end xcore-end--' + q[3]); t.style.top = (y * 100) + '%';
+          t.appendChild(el('b', '', usd(val2, true))); t.appendChild(el('i', '', q[0])); ends.appendChild(t);
+        });
+      }
+      if (g) g.lines.forEach(function (l) { var t2 = el('span', 'xcore-ln xcore-ln--' + l.l.color, l.l.label); t2.style.top = (l.fy * 100) + '%'; axis.appendChild(t2); });
+      var ax = el('span', 'xcore-ax', v.ticks ? v.ticks.join(' · ') : (v.from ? day(v.from) + ' → ' + day(v.to) : v.horizon ? 'session 1 → ' + v.horizon : ''));
+      axis.appendChild(ax);
+      what.textContent = v.what || '';
+      grid.textContent = '';
+      v.stats.forEach(function (st) {
+        var c = el('div', 'xcore-stat' + (st.bad ? ' is-bad' : '') + (st.v === DASH ? ' is-none' : ''));
+        c.appendChild(el('span', 'xcore-stat__k', st.k)); var b2 = el('b', 'xcore-stat__v'); decode(b2, st.v, reveal); c.appendChild(b2);
+        if (st.sub) c.appendChild(el('span', 'xcore-stat__s', st.sub));
+        grid.appendChild(c);
+      });
+      if (gl) { if (gl.build) gl.build(v, g, reveal); else gl.want = { v: v, g: g }; }
+    }
+
+    function render(doc, fresh) {
+      api.doc = doc; api.views = views(doc);
+      decode(tN, num(doc.total) == null ? DASH : fmtInt(doc.total), true);
+      tabs.textContent = '';
+      api.views.forEach(function (v) {
+        var b = el('button', 'xcore-tab', v.tab, { type: 'button', role: 'tab', 'data-k': v.key });
+        b.addEventListener('click', function () { show(v.key, true); });
+        tabs.appendChild(b);
+      });
+      foot.textContent = 'Sources: ' + (doc.sources || []).join(' · ') + ' · core.json made ' + (doc.made || DASH) + '. ' + (doc.market || '') + ' Estimates, not promises.';
+      ensureGl();
+      show(api.key, true);
+      if (fresh) { root.classList.add('is-spin'); setTimeout(function () { root.classList.remove('is-spin'); }, 1700); if (gl && gl.spinUp) gl.spinUp(); else if (gl) setTimeout(function () { if (gl.spinUp) gl.spinUp(); }, 900); }
+    }
+
+    var lastFetch = 0, dead = false;
+    function load() {
+      lastFetch = Date.now();
+      return fetch(src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); })
+        .then(function (doc) {
+          if (dead) return;
+          var seen = store(SEEN), changed = !api.doc || api.doc.made !== doc.made;
+          if (!changed) return;
+          render(doc, seen !== doc.made);   // a new run since this phone last looked: the core spins up
+          store(SEEN, doc.made || '');
+        })
+        .catch(function (e) {
+          if (dead || api.doc) return;
+          root.classList.add('is-empty');
+          title.textContent = 'Core offline';
+          sub.textContent = 'core.json did not load, so no simulation numbers are shown (never stand-ins).';
+          if (w.console) console.warn('core:', e && e.message);
+        });
+    }
+    function onVis() { if (d.visibilityState === 'visible' && Date.now() - lastFetch > 10 * 6e4) load(); }
+    d.addEventListener('visibilitychange', onVis);
+    var ready = load();
+    api.ready = ready;
+    api.setView = function (k) { show(k, true); };
+    api.refresh = load;
+    api.destroy = function () { dead = true; d.removeEventListener('visibilitychange', onVis); if (gl && gl.view && gl.view.remove) gl.view.remove(); root.textContent = ''; };
+    return api;
+  }
+
+  w.NQX.core = { mount: mount, version: '7.0.0', _views: views };
+})();

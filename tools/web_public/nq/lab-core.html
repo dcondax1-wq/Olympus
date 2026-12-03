@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Core lab</title>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="x-design.css?v=7"><!-- design (dash-design) + the shared 3D engine (dash-gl): frame loads both on the page -->
+<link rel="stylesheet" href="x-gl.css?v=2">
+<link rel="stylesheet" href="x-core.css?v=1">
+<style>html,body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(157,89,238,.25),transparent 60%),#000;color:#f2eefb;overflow-x:hidden}main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}</style>
+<!-- DASH v7 lane "core" lab: mounts the CORE section alone (the simulations we really ran: nq/core.json from tools/core_build.py).
+     3D through the shared engine (x-gl.js; ?gl=high|low|off forces its quality). Read only. -->
+</head>
+<body>
+<main><div id="room"></div></main>
+<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
+<script defer src="x-gl.js?v=2"></script>
+<script defer src="x-core.js?v=1"></script>
+<script type="module">
+window.__room = window.NQX.core.mount(document.getElementById('room'), { base: new URL('.', location.href).href });
+</script>
+</body>
+</html>

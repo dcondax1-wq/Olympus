@@ -780,6 +780,7 @@ AREAS["nq"].append("rapid_slots_e6")   # e6-rapid23 2026-12-03: the 2nd / 3rd Ra
 AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px with 3 Rapids + a passed 50K (no overflow, counts, passed card)
 AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_accounts", "dash_perf", "dash_cockpit", "dash_journal") if x not in AREAS["nq"]]   # DASH v5 2026-12-03: lab pages nq/lab-<lane>.html (x-<lane>.js/.css); nq/index.html untouched
 
+AREAS["nq"].append("dash_core")   # DASH v7 2026-12-03: the Core supercomputer (nq/x-core.js, lab-core.html, core.json from tools/core_build.py)
 
 AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
 
