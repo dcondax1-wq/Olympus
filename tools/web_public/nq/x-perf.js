@@ -1,0 +1,829 @@
+/* THE PERFORMANCE ROOM (DASH v5 lane "perf", 2026-12-03): live results vs the backtest, honestly.
+   window.NQX.perf.mount(el, ctx)   ctx = { feed, base, demo }
+     feed  optional { trades, wr, edge, lite }: trades = ../trading/trades.json, wr = nq/week_review.json, edge = ../edge.json,
+           lite = the PC's status post (NQ_FEED.latest()). Anything missing is fetched (GET, same origin) or read from window.NQ_EARLY.
+     base  the nq/ folder URL ('./' on nq pages)
+     demo  true = nq/x-perf.fixture.json (EXAMPLE numbers) with a DEMO banner
+   window.NQX.perf.core = the pure maths (node-tested: tests/test_dash_perf.py). No DOM there.
+   Truth rules: only CLOSED LIVE trades count (src "live" in trades.json, mode "live" in week_review.json, the PC's fills "at");
+   paper / backtest / hidden bots never enter the live numbers. Account ids are never read into the view. Text only via textContent.
+   Sends nothing, stores nothing. Safari 16 safe (ES2017: no optional chaining, no nullish operator). */
+(function (root) {
+  'use strict';
+  var HIDE = /blitz|acct_?c\b|acctc|acctrb|cloud|paper|backtest/i;
+  var ACCT = {                         // every known spelling -> one key; bot = the bot that account runs
+    z50k: 'z50k', mffu50k_eval: 'z50k', zlarior: 'z50k', lit: 'z50k',
+    atlas25: 'atlas25', atlas25f: 'atlas25', atlas: 'atlas25', acct_b: 'atlas25',
+    z25k2: 'z25k2', b25k_2: 'z25k2', rapid: 'rapid'
+  };
+  var INFO = {
+    z50k: { name: 'Zlarior 50K', bot: 'LIT', botName: 'Zlarior', color: '#9d59ee' },
+    atlas25: { name: 'ATLAS 25K', bot: 'ATLAS', botName: 'ATLAS', color: '#77db89', only: true },
+    z25k2: { name: 'Zlarior 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#c9a7f5' },
+    rapid: { name: 'Rapid EOD 25K', bot: 'LIT', botName: 'Zlarior', color: '#dacbf0' }
+  };
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MIN_N = 30;
+
+  function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+  function okN(x) { return typeof x === 'number' && isFinite(x); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function arr(x) { return Array.isArray(x) ? x : []; }
+  function botTag(b) { var s = String(b || '').toUpperCase(); return s === 'LIT' || s === 'ZLARIOR' ? 'LIT' : s === 'ATLAS' ? 'ATLAS' : null; }
+  function acctKey(id) { var s = String(id || '').toLowerCase(); if (!s || HIDE.test(s)) return null; return ACCT[s] || null; }
+
+  var fmtET = null;
+  function et(t) {                    // epoch s -> {day, hm, hour, dow} in New York time
+    if (!okN(t)) return null;
+    try {
+      if (!fmtET) fmtET = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      var p = {}; fmtET.formatToParts(new Date(t * 1000)).forEach(function (x) { p[x.type] = x.value; });
+      var day = p.year + '-' + p.month + '-' + p.day, hh = +p.hour % 24;
+      return { day: day, hm: (hh < 10 ? '0' : '') + hh + ':' + p.minute, hour: hh };
+    } catch (e) { return null; }
+  }
+  function cmeDay(e) {                // a fill's CME session day: from 18:00 ET it is the next day; a weekend rolls to Monday
+    var n = dayNum(e.day) + (e.hour >= 18 ? 1 : 0), d = new Date(n * 864e5), w = d.getUTCDay();
+    if (w === 6) d = new Date((n + 2) * 864e5); else if (w === 0) d = new Date((n + 1) * 864e5);
+    return d.toISOString().slice(0, 10);
+  }
+  function dayDow(d) { var a = String(d).split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])).getUTCDay(); }
+  function dayNum(d) { var a = String(d).split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5; }
+  function hmMin(s) { var m = /^(\d{1,2}):(\d{2})/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }
+  function isDay(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  /* ---------- 1. collect: every closed live trade, once ---------- */
+  function collect(src) {
+    src = isObj(src) ? src : {};
+    var map = {}, order = [], seen = { trades: 0, wr: 0, pc: 0 };
+    function put(o, from) {
+      if (!o.acct || !okN(o.usd) || !isDay(o.day)) return;
+      var key = o.acct + '|' + (okN(o.t) ? Math.round(o.t / 60) : o.day + ' ' + o.hm);
+      var have = map[key];
+      if (!have) { o.from = [from]; map[key] = o; order.push(key); seen[from]++; return; }
+      for (var k in o) if (have[k] == null && o[k] != null) have[k] = o[k];
+      if (have.from.indexOf(from) < 0) have.from.push(from);
+    }
+    // week_review.json (the site build's book of every live trade per account)
+    var wr = src.wr;
+    arr(isObj(wr) && wr.weeks).forEach(function (w) {
+      arr(isObj(w) && w.accounts).forEach(function (a) {
+        if (!isObj(a)) return;
+        var ak = acctKey(a.id); if (!ak) return;
+        arr(a.trades).forEach(function (t) {
+          if (!isObj(t) || (t.mode && t.mode !== 'live')) return;
+          var inM = hmMin(t.in_hm), outM = hmMin(t.out_hm), mins = inM != null && outM != null ? (outM - inM + 1440) % 1440 : null;
+          put({ acct: ak, day: t.day, t: okN(t.in_t) ? t.in_t : null, hm: t.in_hm || '', mins: mins, usd: t.usd, r: okN(t.r) ? t.r : null,
+            side: t.side || '', exit: t.exit || '', qty: okN(t.qty) ? t.qty : null, bot: botTag(t.bot) }, 'wr');
+        });
+      });
+    });
+    // trades.json (the trading site's ledger: src live only; backtest kept apart below)
+    var tj = src.trades, bt = { LIT: [], ATLAS: [] };
+    arr(isObj(tj) && tj.trades).forEach(function (t) {
+      if (!isObj(t)) return;
+      if (t.src === 'backtest') {
+        var b = String(t.bot || '').toUpperCase();
+        if (bt[b] && okN(t.usd) && isDay(t.day)) bt[b].push({ day: t.day, usd: t.usd, r: okN(t.r) ? t.r : null, hm: t.hm || '', t: t.t, mins: okN(t.xt) && okN(t.t) ? Math.round((t.xt - t.t) / 60) : null });
+        return;
+      }
+      if (t.src !== 'live') return;
+      var ak = acctKey(t.ak) || acctKey(t.acct); if (!ak) return;
+      put({ acct: ak, day: t.day, t: okN(t.t) ? t.t : null, hm: t.hm || '', mins: okN(t.xt) && okN(t.t) ? Math.round((t.xt - t.t) / 60) : null,
+        usd: t.usd, r: okN(t.r) ? t.r : null, side: t.side || '', exit: t.k || '', qty: okN(t.q) ? t.q : null, bot: botTag(t.bot) }, 'trades');
+    });
+    // the PC's newest fills (status post ext "at": [in_t, out_t, side, qty, ., ., ., exit, usd, r])
+    var lite = src.lite, tags = {};
+    // the PC's board trades name the bot of a fill: "lit" = Zlarior's own book on the 50K, "atlas" = the ATLAS 25K. Matched on
+    // account + entry minute + $; a fill they do not name (the combo copies on the other accounts) stays untagged
+    var BOOK = { LIT: 'z50k', ATLAS: 'atlas25' };
+    arr(isObj(lite) && isObj(lite.board) && lite.board.trades).concat(arr(isObj(lite) && lite.board_trades)).forEach(function (b) {
+      if (!isObj(b) || !okN(b.entry_t) || b.src === 'paper' || b.open) return;
+      var g = botTag(b.acct); if (g && okN(b.usd)) tags[BOOK[g] + '|' + Math.round(b.entry_t / 60) + '|' + r2(b.usd)] = g;
+    });
+    arr(isObj(lite) && isObj(lite.at) && lite.at.a).forEach(function (a) {
+      if (!isObj(a)) return;
+      var ak = acctKey(a.id); if (!ak) return;
+      arr(a.tr).forEach(function (r) {
+        if (!Array.isArray(r) || !okN(+r[0]) || r[1] == null || !okN(+r[1]) || !okN(r[8])) return;
+        if (+r[3] === 1 && +r[1] - +r[0] <= 600 && r[8] === 0) return;            // keep-alive
+        var e = et(+r[0]); if (!e) return;
+        put({ acct: ak, day: cmeDay(e), t: +r[0], hm: e.hm, mins: Math.round((+r[1] - +r[0]) / 60), usd: r[8], r: okN(r[9]) ? r[9] : null,
+          side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null, bot: tags[ak + '|' + Math.round(+r[0] / 60) + '|' + r2(r[8])] || null }, 'pc');
+      });
+    });
+    var live = order.map(function (k) { return map[k]; });
+    live.forEach(function (t) {
+      var e = okN(t.t) ? et(t.t) : null;
+      t.hour = e ? e.hour : (hmMin(t.hm) != null ? Math.floor(hmMin(t.hm) / 60) : null);
+      if (!t.hm && e) t.hm = e.hm;
+      if (!t.bot) t.bot = INFO[t.acct] && INFO[t.acct].only ? INFO[t.acct].bot : '?';   // combo accounts (LIT + ATLAS): no tag = untagged
+    });
+    live.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : (a.t || 0) - (b.t || 0); });
+    bt.LIT.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    bt.ATLAS.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    return { live: live, bt: bt, seen: seen };
+  }
+
+  /* ---------- 2. stats over any trade list ---------- */
+  function stats(list, opt) {
+    list = arr(list); opt = opt || {};
+    var n = list.length, out = { n: n };
+    if (!n) return out;
+    var gw = 0, gl = 0, w = 0, l = 0, net = 0, cum = 0, peak = 0, dd = 0, rs = [], mins = [], days = {};
+    list.forEach(function (t) {
+      net += t.usd; cum += t.usd; if (cum > peak) peak = cum; if (cum - peak < dd) dd = cum - peak;
+      if (t.usd > 0) { gw += t.usd; w++; } else if (t.usd < 0) { gl += -t.usd; l++; }
+      if (okN(t.r)) rs.push(t.r);
+      if (okN(t.mins) && t.mins >= 0) mins.push(t.mins);
+      days[t.day] = (days[t.day] || 0) + t.usd;
+    });
+    var dk = Object.keys(days).sort(), best = null, worst = null;
+    dk.forEach(function (d) { var v = r2(days[d]); if (!best || v > best.usd) best = { day: d, usd: v }; if (!worst || v < worst.usd) worst = { day: d, usd: v }; });
+    var from = list[0].day, to = isDay(opt.to) && opt.to > list[n - 1].day ? opt.to : list[n - 1].day;
+    var span = Math.max(1, dayNum(to) - dayNum(from) + 1);
+    var avgR = rs.length ? rs.reduce(function (s, x) { return s + x; }, 0) / rs.length : null;
+    var sdR = rs.length > 1 ? Math.sqrt(rs.reduce(function (s, x) { return s + (x - avgR) * (x - avgR); }, 0) / (rs.length - 1)) : null;
+    out.from = from; out.to = to; out.spanDays = span;
+    out.net = r2(net); out.wins = w; out.losses = l;
+    out.winPct = Math.round(w / n * 1000) / 10;
+    out.pf = gl > 0 ? Math.round(gw / gl * 100) / 100 : null;       // null + wins = "no losing trade yet"
+    out.avgWin = w ? r2(gw / w) : null; out.avgLoss = l ? r2(-gl / l) : null;
+    out.exp = r2(net / n);
+    out.maxDD = r2(dd);
+    out.best = best; out.worst = worst; out.tradeDays = dk.length;
+    out.avgMins = mins.length ? Math.round(mins.reduce(function (s, x) { return s + x; }, 0) / mins.length) : null;
+    out.perWeek = Math.round(n / (span / 7) * 100) / 100;
+    out.perMonth = Math.round(net / (span / 30.4375));
+    out.avgR = avgR == null ? null : Math.round(avgR * 100) / 100; out.sdR = sdR; out.nR = rs.length;
+    return out;
+  }
+
+  /* ---------- 3. equity + drawdown per CME day ---------- */
+  function equity(list, accts) {
+    list = arr(list);
+    var days = [], byDay = {};
+    list.forEach(function (t) { if (!byDay[t.day]) { byDay[t.day] = { day: t.day, usd: 0, n: 0, per: {} }; days.push(t.day); } var d = byDay[t.day]; d.usd += t.usd; d.n++; d.per[t.acct] = (d.per[t.acct] || 0) + t.usd; });
+    days.sort();
+    var cum = 0, peak = 0, run = {}, pts = [];
+    (accts || []).forEach(function (a) { run[a] = 0; });
+    days.forEach(function (k) {
+      var d = byDay[k]; cum += d.usd; if (cum > peak) peak = cum;
+      var per = {}; Object.keys(run).forEach(function (a) { run[a] += d.per[a] || 0; per[a] = r2(run[a]); });
+      pts.push({ day: k, usd: r2(d.usd), n: d.n, cum: r2(cum), dd: r2(cum - peak), per: per });
+    });
+    return pts;
+  }
+
+  /* ---------- 4. calendar months (Mon-Fri grid) ---------- */
+  function months(pts) {
+    var by = {}, keys = [];
+    arr(pts).forEach(function (p) { var m = p.day.slice(0, 7); if (!by[m]) { by[m] = { ym: m, usd: 0, n: 0, days: {} }; keys.push(m); } by[m].usd += p.usd; by[m].n += p.n; by[m].days[p.day] = p; });
+    keys.sort();
+    return keys.map(function (m) {
+      var y = +m.slice(0, 4), mo = +m.slice(5, 7), last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), weeks = [], wk = null;
+      for (var d = 1; d <= last; d++) {
+        var ds = m + '-' + (d < 10 ? '0' : '') + d, dw = dayDow(ds);
+        if (dw === 0 || dw === 6) continue;
+        if (!wk || dw === 1) { wk = [null, null, null, null, null]; weeks.push(wk); }
+        wk[dw - 1] = { day: ds, d: d, p: by[m].days[ds] || null };
+      }
+      return { ym: m, label: MON[mo - 1] + ' ' + y, usd: r2(by[m].usd), n: by[m].n, weeks: weeks };
+    });
+  }
+
+  /* ---------- 5. splits ---------- */
+  function split(list, keyFn, keys) {
+    var g = {};
+    arr(list).forEach(function (t) { var k = keyFn(t); if (k == null) return; if (!g[k]) g[k] = []; g[k].push(t); });
+    var ks = keys || Object.keys(g).sort();
+    return ks.map(function (k) { var s = stats(g[k] || []); return { key: k, n: s.n || 0, usd: s.net || 0, winPct: s.n ? s.winPct : null, avgR: s.avgR == null ? null : s.avgR }; });
+  }
+  function splits(list) {
+    var hrs = {}; arr(list).forEach(function (t) { if (okN(t.hour)) hrs[t.hour] = 1; });
+    return {
+      bot: split(list, function (t) { return t.bot; }, ['LIT', 'ATLAS', '?'].filter(function (b) { return arr(list).some(function (t) { return t.bot === b; }); })),
+      acct: split(list, function (t) { return t.acct; }),
+      hour: split(list, function (t) { return okN(t.hour) ? t.hour : null; }, Object.keys(hrs).map(Number).sort(function (a, b) { return a - b; })),
+      dow: split(list, function (t) { return DOW[dayDow(t.day)]; }, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
+    };
+  }
+
+  /* ---------- 6. R histogram ---------- */
+  var BINS = [{ lo: -99, hi: -0.5, label: '-1R' }, { lo: -0.5, hi: 0.5, label: '~0' }, { lo: 0.5, hi: 1.5, label: '1R' }, { lo: 1.5, hi: 2.5, label: '2R' },
+    { lo: 2.5, hi: 3.5, label: '3R' }, { lo: 3.5, hi: 4.5, label: '4R' }, { lo: 4.5, hi: 5.5, label: '5R' }, { lo: 5.5, hi: 6.5, label: '6R' },
+    { lo: 6.5, hi: 7.5, label: '7R' }, { lo: 7.5, hi: 99, label: '8R+' }];
+  function hist(list) {
+    var c = BINS.map(function (b) { return { label: b.label, n: 0 }; }), tot = 0;
+    arr(list).forEach(function (t) { if (!okN(t.r)) return; tot++; for (var i = 0; i < BINS.length; i++) if (t.r >= BINS[i].lo && t.r < BINS[i].hi) { c[i].n++; break; } });
+    c.forEach(function (b) { b.pct = tot ? b.n / tot : 0; });
+    return { bins: c, n: tot };
+  }
+
+  /* ---------- 7. live vs backtest (judged in R: live size is smaller than the backtest's) ---------- */
+  function verdict(live, bt) {
+    var n = live && live.n || 0;
+    if (!n) return { word: 'no trades', tone: 'flat', line: 'No closed live trades yet, so nothing to compare.', early: true };
+    if (!bt || !bt.n || bt.avgR == null || live.avgR == null) return { word: 'no backtest', tone: 'flat', line: 'No backtest trades in the feed to compare with.', early: n < MIN_N };
+    var sd = bt.sdR || 1, se = sd / Math.sqrt(Math.max(1, live.nR)), z = (live.avgR - bt.avgR) / se;
+    var word = z > 1 ? 'above' : z < -1 ? 'below' : 'on track', tone = word === 'above' ? 'up' : word === 'below' ? 'dn' : 'gold';
+    var line = 'Live ' + fmtR(live.avgR) + ' a trade vs ' + fmtR(bt.avgR) + ' in the backtest' +
+      (word === 'on track' ? ': inside the normal swing.' : word === 'above' ? ': better than the backtest so far.' : ': worse than the backtest so far.');
+    return { word: word, tone: tone, line: line, z: Math.round(z * 100) / 100, early: n < MIN_N,
+      warn: n < MIN_N ? 'Only ' + n + ' live trade' + (n === 1 ? '' : 's') + ': too few to judge (need ' + MIN_N + '). One big winner or loser can flip this.' : '' };
+  }
+
+  /* ---------- 8. the whole room ---------- */
+  function room(src, opt) {
+    opt = opt || {};
+    var c = collect(src), filt = opt.acct || 'all';
+    var accts = [];
+    c.live.forEach(function (t) { if (accts.indexOf(t.acct) < 0) accts.push(t.acct); });
+    accts.sort(function (a, b) { return a === 'z50k' ? -1 : b === 'z50k' ? 1 : a < b ? -1 : 1; });
+    var list = filt === 'all' ? c.live : c.live.filter(function (t) { return t.acct === filt; });
+    var asof = asOf(src, c.live);
+    var s = stats(list, { to: asof.day });
+    var bots = ['LIT', 'ATLAS'].map(function (b) {
+      var l = c.live.filter(function (t) { return t.bot === b; }), ls = stats(l, { to: asof.day }), bs = stats(c.bt[b]);
+      return { bot: b, name: b === 'LIT' ? 'Zlarior (LIT)' : 'ATLAS', live: ls, bt: bs, ref: refs(src, b, bs), verdict: verdict(ls, bs) };
+    });
+    var hl = hist(list), hb = hist(filt === 'all' ? c.bt.LIT.concat(c.bt.ATLAS) : (INFO[filt] ? c.bt[INFO[filt].bot] : []));
+    var eq = equity(list, accts.filter(function (a) { return filt === 'all' || a === filt; }));
+    var out = { accts: accts, acct: filt, list: list, all: c.live, stats: s, equity: eq, months: months(eq), splits: splits(list),
+      hist: { live: hl, bt: hb }, bots: bots, asof: asof, sources: srcAges(src, c, opt.now), seen: c.seen };
+    var live = out.sources.filter(function (x) { return x.n && x.ageS != null; }).sort(function (a, b) { return a.ageS - b.ageS; })[0];
+    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age } : null;
+    out.nAccts = filt === 'all' ? accts.length : 1;
+    return out;
+  }
+  function asOf(src, live) {
+    var d = live.length ? live[live.length - 1].day : null;
+    var wr = src && src.wr; if (isObj(wr) && isDay(wr.today) && (!d || wr.today > d)) d = wr.today;
+    return { day: d };
+  }
+  function refs(src, bot, bs) {          // the published backtest numbers, word for word
+    var out = [], tj = src && src.trades, e = src && src.edge;
+    if (bot === 'LIT' && isObj(tj) && isObj(tj.lit_ref)) {
+      [['h1', 'Backtest Jan–Jun 2026'], ['h2', 'Backtest Jul–Oct 2026']].forEach(function (p) {
+        var x = tj.lit_ref[p[0]]; if (!isObj(x)) return;
+        out.push({ label: p[1], from: x.from, to: x.to, n: x.trades, perWeek: x.per_week, winPct: x.win_pct, pf: x.pf, perMonth: x.per_month, net: x.net, maxDD: x.max_dd });
+      });
+    }
+    if (bot === 'ATLAS' && bs && bs.n) out.push({ label: 'Backtest 2026 (research)', from: bs.from, to: bs.to, n: bs.n, perWeek: bs.perWeek, winPct: bs.winPct, pf: bs.pf, perMonth: bs.perMonth, net: bs.net, maxDD: bs.maxDD });
+    var eb = isObj(e) && isObj(e.bots) ? e.bots[bot === 'LIT' ? 'lit' : 'atlas'] : null;
+    if (isObj(eb)) out.push({ label: 'Edge check, last ' + (eb.sessions || '?') + ' sessions', to: eb.to, n: eb.n, perWeek: eb.tpw, winPct: eb.win, pf: eb.pf, perMonth: eb.usd_month, light: eb.light });
+    return out;
+  }
+  function srcAges(src, c, now) {
+    now = okN(now) ? now : Date.now() / 1000;
+    var out = [], tj = src && src.trades, wr = src && src.wr, e = src && src.edge, lite = src && src.lite;
+    function lastDay(from) { var d = null; c.live.forEach(function (t) { if (t.from.indexOf(from) >= 0 && (!d || t.day > d)) d = t.day; }); return d; }
+    function cnt(from) { return c.live.filter(function (t) { return t.from.indexOf(from) >= 0; }).length; }
+    if (isObj(wr)) out.push({ name: 'Week review (site build)', t: okN(wr.built_t) ? wr.built_t : null, to: lastDay('wr'), n: cnt('wr') });
+    if (isObj(tj)) { var up = isObj(tj.upto) ? [tj.upto.live_lit, tj.upto.live_atlas].filter(isDay).sort().pop() : null;
+      out.push({ name: 'Trade ledger (trading site)', t: okN(tj.cloud_t) ? tj.cloud_t : null, to: up || lastDay('trades'), n: cnt('trades') }); }
+    if (isObj(lite) && isObj(lite.at)) out.push({ name: 'PC fills (status post)', t: okN(+lite.at.t) ? +lite.at.t : okN(+lite.t) ? +lite.t : null, to: lastDay('pc'), n: cnt('pc') });
+    if (isObj(e)) { var bt = Date.parse(e.built); out.push({ name: 'Edge check (backtest re-run)', t: isFinite(bt) ? bt / 1000 : null, to: isObj(e.bots) && isObj(e.bots.lit) ? e.bots.lit.to : null, n: null }); }
+    out.forEach(function (s) { s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS); });
+    return out;
+  }
+
+  /* ---------- words + numbers ---------- */
+  function money(v, sign) {
+    if (!okN(v)) return '–';
+    var a = Math.abs(v), s = a >= 1000 ? a.toLocaleString('en-US', { maximumFractionDigits: 0 }) : a.toLocaleString('en-US', { minimumFractionDigits: a % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + '$' + s;
+  }
+  function fmtR(v) { return okN(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + 'R' : '–'; }
+  function ageWord(s) { if (!okN(s)) return 'age unknown'; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min old'; if (s < 129600) return Math.round(s / 3600) + ' h old'; var d = Math.round(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' old'; }
+  function md(d) { if (!isDay(d)) return '–'; return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
+  function mins(m) { if (!okN(m)) return '–'; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+
+  /* ---------- payouts (business/accounts.json accounts[].funded.payouts [{day, usd}]): gold markers on the equity ---------- */
+  function payouts(src, R) {
+    var out = [], biz = src && src.biz, pts = R && R.equity || [];
+    arr(isObj(biz) && biz.accounts).forEach(function (a) {
+      if (!isObj(a)) return; var ak = acctKey(a.key) || acctKey(arr(a.pc)[0]); if (!ak) return;
+      if (R && R.acct && R.acct !== 'all' && R.acct !== ak) return;
+      arr(isObj(a.funded) && a.funded.payouts).forEach(function (p) {
+        if (!isObj(p) || !isDay(p.day) || !okN(+p.usd)) return;
+        var i = null; for (var k = 0; k < pts.length; k++) if (pts[k].day <= p.day) i = k;
+        out.push({ acct: ak, day: p.day, usd: +p.usd, i: i });
+      });
+    });
+    return out;
+  }
+  var core = { payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
+    money: money, fmtR: fmtR, ageWord: ageWord, md: md, et: et, acctKey: acctKey, INFO: INFO, MIN_N: MIN_N, BINS: BINS };
+
+  /* =================================== VIEW =================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; }
+  function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, String(at[k])); return e; }
+  function tone(v) { return okN(v) ? (v > 0 ? 'up' : v < 0 ? 'dn' : 'flat') : 'flat'; }
+  function card(title, kicker) { var c = h('section', 'x-card xp-card'); var hd = h('div', 'x-card__head xp-hd'); if (kicker) hd.appendChild(h('span', 'x-k xp-kick', kicker)); hd.appendChild(h('h3', 'x-card__title xp-h', title)); c.appendChild(hd); return c; }
+  // the data-age chip (design system x-age levels): every card says how old its numbers are
+  function ageChip(R, demo) {
+    var a = R && R.age, lvl = demo ? 'demo' : !a || a.ageS == null ? 'none' : a.ageS <= 2 * 86400 ? 'fresh' : a.ageS <= 7 * 86400 ? 'stale' : 'old';
+    return h('span', 'x-age x-age--' + lvl + ' xp-age xp-age--' + lvl, demo ? 'DEMO' : a ? 'to ' + md(a.to) + ' · ' + a.age : 'age unknown');
+  }
+  function reduced() { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  function getJSON(u) {
+    return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function early(rel, base) {             // the page head's NQ_EARLY promises (index.html), else a fresh GET
+    var E = root.NQ_EARLY && root.NQ_EARLY.json;
+    if (E && E[rel] && typeof E[rel].then === 'function') return E[rel].then(function (x) { return x || getJSON(base + rel); });
+    return getJSON(base + rel);
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
+
+  function load(ctx) {
+    var base = ctx.base || './', f = isObj(ctx.feed) ? ctx.feed : {};
+    if (ctx.demo) return getJSON(base + 'x-perf.fixture.json').then(function (x) { return { src: isObj(x) ? x : {}, demo: true }; });
+    var F = root.NQ_FEED;
+    return Promise.all([
+      f.trades ? f.trades : early('../trading/trades.json', base),
+      f.wr ? f.wr : getJSON(base + 'week_review.json'),
+      f.edge ? f.edge : early('../edge.json', base),
+      f.biz ? f.biz : early('../business/accounts.json', base),
+      f.lite ? f.lite : F && F.latest ? withTimeout(Promise.resolve().then(function () { return F.latest(); }).catch(function () { return null; }), 8000)
+        : root.PC_FEED && root.PC_FEED.fetchLatest ? withTimeout(Promise.resolve().then(function () { return root.PC_FEED.fetchLatest({ feedUrl: base + '../status_feed.json' }); }).catch(function () { return null; }), 12000) : null
+    ]).then(function (a) {
+      var src = { trades: a[0], wr: a[1], edge: a[2], biz: a[3], lite: a[4] };
+      if (!a[0] && !a[1] && !a[4]) return getJSON(base + 'x-perf.fixture.json').then(function (x) { return { src: isObj(x) ? x : {}, demo: true, fellBack: true }; });
+      return { src: src, demo: false };
+    });
+  }
+
+  function mount(el, ctx) {
+    if (!el) return null;
+    ctx = ctx || {};
+    var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
+    el.classList.add('xp'); el.classList.add('x-root');
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(skeleton());
+    var started = false;
+    function start() {
+      if (started) return; started = true;
+      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; draw(); })
+        .catch(function () { S.data = {}; draw(); });
+    }
+    if ('IntersectionObserver' in root && !ctx.eager) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+      io.observe(el);
+    } else start();
+    if (root.NQ_FEED && root.NQ_FEED.on && !ctx.demo && !(ctx.feed && ctx.feed.lite)) {
+      try { root.NQ_FEED.on(function (p) { if (!S.data || S.demo || !isObj(p)) return; var k = JSON.stringify([p.at && p.at.t]); if (k === S.liteKey) return; S.liteKey = k; S.data.lite = p; draw(); }); } catch (e) { /* history alone still draws */ }
+    }
+
+    /* ======================= v6: the PERF deck ======================= */
+    function draw() {
+      var R = core.room(S.data || {}, { acct: S.acct });
+      R.payouts = core.payouts(S.data || {}, R);
+      S.R = R;
+      if (S.gl && S.gl.dispose) { try { S.gl.dispose(); } catch (e) { /* gone */ } }
+      S.gl = null;
+      while (el.firstChild) el.removeChild(el.firstChild);
+      el.appendChild(head(R));
+      if (!R.all.length) {
+        var c = h('section', 'xp-glass xp-empty');
+        c.appendChild(h('b', null, 'No closed live trade yet'));
+        c.appendChild(h('span', null, 'Fills in after the first close.'));
+        el.appendChild(c);
+      } else {
+        el.appendChild(ribbonCard(R));
+        el.appendChild(tiles(R));
+        el.appendChild(ringsCard(R));
+        el.appendChild(monthsCard(R));
+      }
+      el.appendChild(moreCard(R));
+      el.appendChild(footer(R));
+    }
+
+    function head(R) {
+      var w = h('header', 'xp-top');
+      if (S.demo) { var b = h('div', 'xp-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
+      var row = h('div', 'xp-toprow');
+      var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
+      row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
+      if (R.all.length) {
+        var lt = R.all[R.all.length - 1];
+        w.appendChild(h('p', 'xp-sub', R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day)));
+      }
+      if (R.accts.length > 1) {
+        var tabs = h('div', 'xp-tabs'); tabs.setAttribute('role', 'tablist');
+        ['all'].concat(R.accts).forEach(function (a) {
+          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All ' + R.accts.length : (INFO[a] ? INFO[a].name : a));
+          bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', S.acct === a ? 'true' : 'false');
+          bt.addEventListener('click', function () { S.acct = a; S.scrub = null; S.cal = null; draw(); });
+          tabs.appendChild(bt);
+        });
+        w.appendChild(tabs);
+      }
+      return w;
+    }
+
+    /* ----- the 3D equity ribbon (NQX.gl, one shared context) or its 2D poster ----- */
+    function ribbonCard(R) {
+      var c = h('section', 'xp-glass xp-rib'), s = R.stats;
+      var top = h('div', 'xp-rib-top');
+      var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); top.appendChild(big);
+      top.appendChild(h('div', 'xp-big-l', S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '')));
+      c.appendChild(top);
+      var stage = h('div', 'xp-stage'); stage.setAttribute('role', 'img');
+      stage.setAttribute('aria-label', 'Equity ' + money(s.net, true) + ', worst drawdown ' + money(s.maxDD) + (R.payouts.length ? ', ' + R.payouts.length + ' payouts' : ''));
+      c.appendChild(stage);
+      var read = h('div', 'xp-read'); read.setAttribute('aria-live', 'polite'); c.appendChild(read);
+      var leg = h('div', 'xp-legend');
+      [['gold', 'equity'], ['dn', 'drawdown'], ['pay', R.payouts.length ? 'payout' : 'no payout yet']].forEach(function (l) { var x = h('span', 'xp-lg'); x.appendChild(h('i', l[0])); x.appendChild(document.createTextNode(l[1])); leg.appendChild(x); });
+      c.appendChild(leg);
+      var pts = R.equity, n = pts.length, poster = null;
+      function show(i) {
+        if (!n) return; i = Math.max(0, Math.min(n - 1, i)); S.scrub = i;
+        var p = pts[i];
+        while (read.firstChild) read.removeChild(read.firstChild);
+        read.appendChild(h('b', null, DOW[dayDow(p.day)] + ' ' + md(p.day)));
+        read.appendChild(h('span', tone(p.usd), money(p.usd, true)));
+        read.appendChild(h('span', 'flat', 'total'));
+        read.appendChild(h('span', tone(p.cum), money(p.cum, true)));
+        if (p.dd < 0) read.appendChild(h('span', 'dn', 'DD ' + money(p.dd)));
+        if (S.gl && S.gl.mark) S.gl.mark(i);
+        if (poster) poster.mark(i);
+      }
+      function at(ev) {
+        var r = stage.getBoundingClientRect(); if (!r.width) return; var fx = (ev.clientX - r.left) / r.width;
+        if (S.gl && S.gl.pick && !poster) { show(S.gl.pick(fx)); return; }
+        show(Math.round((fx - 0.06) / 0.88 * (n - 1)));
+      }
+      stage.addEventListener('pointerdown', at);
+      stage.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'mouse' || ev.buttons) at(ev); });
+      stage.tabIndex = 0;
+      stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
+      var G = root.NQX && root.NQX.gl;
+      function drawPoster() { poster = posterRibbon(stage, pts, R.payouts); var mine = poster; return function () { if (mine.svg.parentNode) mine.svg.parentNode.removeChild(mine.svg); if (poster === mine) poster = null; }; }
+      if (G && typeof G.view === 'function') { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
+      if (!S.gl) drawPoster();
+      show(S.scrub == null ? n - 1 : S.scrub);
+      return c;
+    }
+
+    // 2D poster: the same ribbon drawn flat with depth (back face + glow); also the no-WebGL / reduced-motion view
+    function posterRibbon(stage, pts, pays) {
+      var W = 360, H = 170, n = pts.length, P = { l: 22, r: 22, t: 16, b: 26 }, D = 14;
+      var vals = [0].concat(pts.map(function (p) { return p.cum; })), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      if (hi === lo) { hi += 100; lo -= 100; }
+      function X(i) { return P.l + (n <= 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (n - 1)); }
+      function Y(v) { return P.t + (hi - v) / (hi - lo) * (H - P.t - P.b); }
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-poster', 'aria-hidden': 'true' });
+      var defs = sv('defs', {});
+      var g1 = sv('linearGradient', { id: 'xpRibF', x1: 0, y1: 0, x2: 0, y2: 1 });
+      g1.appendChild(sv('stop', { offset: '0', 'stop-color': '#f1c14b', 'stop-opacity': '.55' })); g1.appendChild(sv('stop', { offset: '1', 'stop-color': '#9d59ee', 'stop-opacity': '.05' }));
+      var g2 = sv('linearGradient', { id: 'xpRibB', x1: 0, y1: 0, x2: 0, y2: 1 });
+      g2.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee', 'stop-opacity': '.45' })); g2.appendChild(sv('stop', { offset: '1', 'stop-color': '#9d59ee', 'stop-opacity': '0' }));
+      var fl = sv('filter', { id: 'xpGlow', x: '-20%', y: '-50%', width: '140%', height: '200%' }); fl.appendChild(sv('feGaussianBlur', { stdDeviation: '3' }));
+      defs.appendChild(g1); defs.appendChild(g2); defs.appendChild(fl); svg.appendChild(defs);
+      for (var k = 0; k < 5; k++) svg.appendChild(sv('line', { x1: P.l, x2: W - P.r, y1: P.t + k * (H - P.t - P.b) / 4, y2: P.t + k * (H - P.t - P.b) / 4, 'class': 'xp-gridl' }));
+      var z0 = Y(0);
+      svg.appendChild(sv('line', { x1: P.l, x2: W - P.r, y1: z0, y2: z0, 'class': 'xp-zero' }));
+      function path(dx, dy) { var d = 'M' + (X(0) + dx) + ' ' + (z0 + dy); pts.forEach(function (p, i) { d += ' L' + (X(i) + dx) + ' ' + (Y(p.cum) + dy); }); return d; }
+      svg.appendChild(sv('path', { d: path(D, -D * 0.6) + ' L' + (X(n - 1) + D) + ' ' + (z0 - D * 0.6) + ' Z', fill: 'url(#xpRibB)', 'class': 'xp-back' }));
+      svg.appendChild(sv('path', { d: path(D, -D * 0.6), 'class': 'xp-backline' }));
+      pts.forEach(function (p, i) { if (i) svg.appendChild(sv('line', { x1: X(i), y1: Y(p.cum), x2: X(i) + D, y2: Y(p.cum) - D * 0.6, 'class': 'xp-rung' })); });
+      svg.appendChild(sv('path', { d: path(0, 0) + ' L' + X(n - 1) + ' ' + z0 + ' Z', fill: 'url(#xpRibF)' }));
+      // drawdown dips glow red
+      pts.forEach(function (p, i) {
+        if (p.dd >= 0) return;
+        var x0 = i ? X(i - 1) : X(0), y0 = i ? Y(pts[i - 1].cum) : z0;
+        svg.appendChild(sv('line', { x1: x0, y1: y0, x2: X(i), y2: Y(p.cum), 'class': 'xp-dip', filter: 'url(#xpGlow)' }));
+        svg.appendChild(sv('line', { x1: x0, y1: y0, x2: X(i), y2: Y(p.cum), 'class': 'xp-dipc' }));
+      });
+      var line = sv('path', { d: path(0, 0), 'class': 'xp-front' }); svg.appendChild(line);
+      pays.forEach(function (py) { var i = py.i; if (i == null) return; var g = sv('g', { 'class': 'xp-pay' }); g.appendChild(sv('line', { x1: X(i), x2: X(i), y1: P.t, y2: H - P.b })); g.appendChild(sv('circle', { cx: X(i), cy: P.t + 4, r: 4 })); svg.appendChild(g); });
+      var cur = sv('line', { x1: 0, x2: 0, y1: P.t - 6, y2: H - P.b + 4, 'class': 'xp-cursor' }), dot = sv('circle', { r: 4.5, 'class': 'xp-curdot' });
+      svg.appendChild(cur); svg.appendChild(dot);
+      var tl = sv('text', { x: P.l, y: H - 8, 'class': 'xp-ax' }); tl.textContent = md(pts[0].day); svg.appendChild(tl);
+      var tr = sv('text', { x: W - P.r, y: H - 8, 'class': 'xp-ax', 'text-anchor': 'end' }); tr.textContent = md(pts[n - 1].day); svg.appendChild(tr);
+      stage.appendChild(svg);
+      return { svg: svg, mark: function (i) { cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(pts[i].cum)); dot.setAttribute('class', 'xp-curdot ' + tone(pts[i].usd)); } };
+    }
+
+    // 3D: an extruded equity ribbon in the shared x-gl context (lane gl: NQX.gl.view(el, setup, {poster})). The engine owns the one WebGL
+    // context, pauses off screen and runs the 2D poster when quality is 'off' (reduced motion, no WebGL, slow phone).
+    function glRibbon(G, stage, pts, pays, drawPoster) {
+      var api = { idx: pts.length - 1, mark: function (i) { api.idx = i; if (api.inv) api.inv(400); } };
+      var v = G.view(stage, function (c) {
+        var T = c.THREE, C = c.C || {}, n = pts.length;
+        var vals = [0].concat(pts.map(function (p) { return p.cum; })), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+        if (hi === lo) { hi += 1; lo -= 1; }
+        var W = 7.2, HH = 2.3, Z = 0.8;
+        function X(i) { return -W / 2 + (n <= 1 ? W / 2 : i * W / (n - 1)); }
+        function Y(x) { return (x - lo) / (hi - lo) * HH - HH / 2 - 0.1; }
+        var gold = new T.Color(C.gold || '#f1c14b'), red = new T.Color(C.red || '#ff5a6e'), vio = new T.Color(C.violet || '#9d59ee');
+        var ddMin = Math.min.apply(null, [-1].concat(pts.map(function (p) { return p.dd; })));
+        var pos = [], col = [], idx = [], floor = -HH / 2 - 0.35;
+        pts.forEach(function (p, i) {
+          var k = p.dd < 0 ? Math.min(1, 0.15 + 0.75 * p.dd / ddMin) : 0, cc = gold.clone().lerp(red, k);
+          pos.push(X(i), Y(p.cum), -Z / 2, X(i), Y(p.cum), Z / 2, X(i), floor, Z / 2);
+          col.push(cc.r * 0.55, cc.g * 0.55, cc.b * 0.55, cc.r, cc.g, cc.b, vio.r * 0.18, vio.g * 0.18, vio.b * 0.22);
+          if (i) { var a = (i - 1) * 3, b = i * 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2); }
+        });
+        var geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false });
+        var grp = new T.Group(); grp.add(new T.Mesh(geo, mat));
+        var mats = [mat], geos = [geo];
+        if (c.h && c.h.ribbon) {
+          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.09, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
+          var dips = []; pts.forEach(function (p, i) { if (i && p.dd < 0) dips.push(i); });
+          dips.forEach(function (i) { var d = c.h.ribbon([[X(i - 1), Y(pts[i - 1].cum), Z / 2 + 0.02], [X(i), Y(pts[i].cum), Z / 2 + 0.02]], { width: 0.16, color: 'red', opacity: 0.9 }); grp.add(d); });
+        }
+        var zl = new T.BufferGeometry().setFromPoints([new T.Vector3(-W / 2, Y(0), Z / 2), new T.Vector3(W / 2, Y(0), Z / 2)]), zm = new T.LineBasicMaterial({ color: 0xdacbf0, transparent: true, opacity: 0.3 });
+        grp.add(new T.Line(zl, zm)); geos.push(zl); mats.push(zm);
+        pays.forEach(function (py) {
+          if (py.i == null) return; var g2 = new T.OctahedronGeometry(0.12), m2 = new T.MeshBasicMaterial({ color: gold }), o = new T.Mesh(g2, m2);
+          o.position.set(X(py.i), Y(pts[py.i].cum) + 0.38, Z / 2); grp.add(o); geos.push(g2); mats.push(m2);
+          if (c.h && c.h.glowSprite) { var gs = c.h.glowSprite('gold', 0.5); gs.position.copy(o.position); grp.add(gs); }
+        });
+        var cg = new T.SphereGeometry(0.075, 16, 12), cm = new T.MeshBasicMaterial({ color: 0xffffff }), cur = new T.Mesh(cg, cm); grp.add(cur); geos.push(cg); mats.push(cm);
+        var halo = c.h && c.h.glowSprite ? c.h.glowSprite('gold', 0.45) : null; if (halo) grp.add(halo);
+        grp.rotation.x = 0.16; c.scene.add(grp);
+        c.camera.position.set(0, 0.55, 6.4); c.camera.lookAt(0, -0.1, 0);
+        api.inv = c.invalidate;
+        api.pick = function (fx) {            // a tap at fx (0..1 across the view) -> the nearest day on screen
+          grp.updateMatrixWorld(); var best = 0, bd = 9;
+          for (var i = 0; i < n; i++) { var q = new T.Vector3(X(i), Y(pts[i].cum), Z / 2).applyMatrix4(grp.matrixWorld).project(c.camera), d = Math.abs((q.x + 1) / 2 - fx); if (d < bd) { bd = d; best = i; } }
+          return best;
+        };
+        return {
+          update: function (dt, t) {
+            var s = (t || 0) / 1000; grp.rotation.y = -0.16 + Math.sin(s * 0.3) * 0.04;
+            var i = api.idx; if (pts[i]) { cur.position.set(X(i), Y(pts[i].cum), Z / 2 + 0.03); if (halo) halo.position.copy(cur.position); }
+          },
+          resize: function () {},
+          dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
+        };
+      }, { poster: function () { return drawPoster(); } });
+      if (!v) return null;
+      api.dispose = function () { if (v.remove) v.remove(); };
+      stage.classList.add('xp-3d');
+      return api;
+    }
+
+    /* ----- odometer tiles ----- */
+    function odo(text) {
+      var w = h('span', 'xp-odo'); w.setAttribute('aria-label', text); w.appendChild(h('span', 'xp-sr', text));
+      String(text).split('').forEach(function (ch) {
+        if (!/\d/.test(ch)) { var s = h('span', 'xp-och', ch); s.setAttribute('aria-hidden', 'true'); w.appendChild(s); return; }
+        var cell = h('span', 'xp-od'), col = h('span', 'xp-odc'); cell.setAttribute('aria-hidden', 'true');
+        for (var d = 0; d <= 9; d++) col.appendChild(h('span', null, d));
+        col.style.transform = 'translateY(0)'; col.setAttribute('data-d', ch);
+        cell.appendChild(col); w.appendChild(cell);
+      });
+      var go = function () { [].forEach.call(w.querySelectorAll('.xp-odc'), function (c) { c.style.transform = 'translateY(' + (-10 * +c.getAttribute('data-d')) + '%)'; }); };
+      if (reduced() || el.classList.contains('xp-still')) { w.classList.add('still'); go(); } else if (root.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(go); }); else go();
+      return w;
+    }
+    function tiles(R) {
+      var s = R.stats, g = h('section', 'xp-tiles');
+      var pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
+      [['Net', money(s.net, true), tone(s.net)], ['$ / month', money(s.perMonth, true), tone(s.perMonth)], ['Max DD', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
+        ['PF', pf, 'flat'], ['Win', s.winPct + '%', 'flat'], ['Trades / wk', String(s.perWeek), 'flat']].forEach(function (k) {
+        var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k[0])); var v = h('b', 'xp-tv ' + k[2]); v.appendChild(odo(k[1])); t.appendChild(v); g.appendChild(t);
+      });
+      if (s.n < MIN_N) { var w = h('p', 'xp-early', s.n + ' trades · small sample'); g.appendChild(w); }
+      tilt(g);
+      return g;
+    }
+    function tilt(box) {
+      if (reduced()) return;
+      box.addEventListener('pointermove', function (ev) { var t = ev.target.closest && ev.target.closest('.xp-tilt'); if (!t || ev.pointerType === 'touch' && !ev.buttons) return; var r = t.getBoundingClientRect(); t.style.setProperty('--rx', ((0.5 - (ev.clientY - r.top) / r.height) * 8).toFixed(2) + 'deg'); t.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - 0.5) * 8).toFixed(2) + 'deg'); });
+      box.addEventListener('pointerleave', function () { [].forEach.call(box.querySelectorAll('.xp-tilt'), function (t) { t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); }); });
+      box.addEventListener('pointerup', function () { [].forEach.call(box.querySelectorAll('.xp-tilt'), function (t) { t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); }); });
+    }
+
+    /* ----- the bot split: two rings ----- */
+    function ringsCard(R) {
+      var c = h('section', 'xp-glass xp-rings');
+      R.bots.forEach(function (b) {
+        var L = b.live, d = h('div', 'xp-ring xp-tilt');
+        var S2 = 72, r = 30, C = 2 * Math.PI * r, wp = L.n ? L.winPct / 100 : 0;
+        var svg = sv('svg', { viewBox: '0 0 ' + S2 + ' ' + S2, 'class': 'xp-ringsvg', 'aria-hidden': 'true' });
+        svg.appendChild(sv('circle', { cx: 36, cy: 36, r: r, 'class': 'xp-rtrack' }));
+        var arc = sv('circle', { cx: 36, cy: 36, r: r, 'class': 'xp-rarc ' + tone(L.net || 0), 'stroke-dasharray': (C * wp).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 36 36)' });
+        svg.appendChild(arc);
+        var mid = sv('text', { x: 36, y: 40, 'text-anchor': 'middle', 'class': 'xp-rmid' }); mid.textContent = L.n ? Math.round(L.winPct) + '%' : '—'; svg.appendChild(mid);
+        d.appendChild(svg);
+        var tx = h('div', 'xp-rtx');
+        tx.appendChild(h('span', 'xp-tk', b.bot === 'LIT' ? 'Zlarior · LIT' : 'ATLAS'));
+        tx.appendChild(h('b', 'xp-rv ' + tone(L.net || 0), L.n ? money(L.net, true) : '—'));
+        tx.appendChild(h('span', 'xp-rs', (L.n || 0) + ' tr · ' + fmtR(L.avgR) + ' vs ' + fmtR(b.bt.avgR)));
+        tx.appendChild(h('span', 'xp-pill ' + b.verdict.tone + (b.verdict.early ? ' early' : ''), b.verdict.word));
+        d.appendChild(tx);
+        d.setAttribute('aria-label', (b.bot === 'LIT' ? 'Zlarior' : 'ATLAS') + ': ' + (L.n || 0) + ' trades, ' + money(L.net || 0, true) + ', win ' + (L.winPct || 0) + '%, ' + b.verdict.word);
+        c.appendChild(d);
+      });
+      var un = R.list.filter(function (t) { return t.bot === '?'; });
+      if (un.length) { var u = h('p', 'xp-un', un.length + ' untagged (combo fills) · ' + money(un.reduce(function (a, t) { return a + t.usd; }, 0), true)); c.appendChild(u); }
+      tilt(c);
+      return c;
+    }
+
+    /* ----- monthly bars ----- */
+    function monthsCard(R) {
+      var c = h('section', 'xp-glass xp-months'), ms = R.months, W = 360, H = 120, P = { t: 18, b: 22 };
+      c.appendChild(h('div', 'xp-tk', 'By month'));
+      var max = 1; ms.forEach(function (m) { if (Math.abs(m.usd) > max) max = Math.abs(m.usd); });
+      var anyNeg = ms.some(function (m) { return m.usd < 0; }), z = anyNeg ? P.t + (H - P.t - P.b) / 2 : H - P.b, sc = (anyNeg ? (H - P.t - P.b) / 2 : H - P.t - P.b) / max;
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-mbars', role: 'img', 'aria-label': ms.map(function (m) { return m.label + ' ' + money(m.usd, true); }).join(', ') });
+      svg.appendChild(sv('line', { x1: 0, x2: W, y1: z, y2: z, 'class': 'xp-zero' }));
+      var bw = Math.min(64, W / Math.max(ms.length, 1) * 0.6), step = W / Math.max(ms.length, 1);
+      ms.forEach(function (m, i) {
+        var x = step * i + (step - bw) / 2, hh = Math.max(2, Math.abs(m.usd) * sc), y = m.usd >= 0 ? z - hh : z;
+        svg.appendChild(sv('rect', { x: x, y: y, width: bw, height: hh, rx: 6, 'class': 'xp-mb ' + tone(m.usd) }));
+        var v = sv('text', { x: x + bw / 2, y: m.usd >= 0 ? y - 5 : y + hh + 12, 'text-anchor': 'middle', 'class': 'xp-mv ' + tone(m.usd) }); v.textContent = shortMoney(m.usd); svg.appendChild(v);
+        var l = sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'xp-ax' }); l.textContent = m.label.slice(0, 3); svg.appendChild(l);
+      });
+      c.appendChild(svg);
+      return c;
+    }
+
+    /* ----- detail behind a tap: calendar, splits, R spread, live vs backtest table ----- */
+    function moreCard(R) {
+      var d = h('details', 'xp-more'), sm = h('summary', 'xp-moresum', 'Details');
+      d.appendChild(sm);
+      var built = false;
+      d.addEventListener('toggle', function () {
+        if (!d.open || built) return; built = true;
+        var box = h('div', 'xp-morebox');
+        if (R.all.length) { box.appendChild(calendarCard(R)); box.appendChild(splitsCard(R)); box.appendChild(histCard(R)); }
+        box.appendChild(vsCard(R));
+        d.appendChild(box);
+      });
+      return d;
+    }
+
+    /* ----- calendar heatmap ----- */
+    function calendarCard(R) {
+      var c = card('Daily P&L calendar', scopeWord(R) + ' · mint = green day, red = red day'); c.firstChild.appendChild(ageChip(R, S.demo));
+      var max = 1; R.equity.forEach(function (p) { if (Math.abs(p.usd) > max) max = Math.abs(p.usd); });
+      var det = h('div', 'xp-read');
+      R.months.forEach(function (m) {
+        var mh = h('div', 'xp-mh'); mh.appendChild(h('b', null, m.label)); mh.appendChild(h('span', tone(m.usd), money(m.usd, true) + ' · ' + m.n + ' trade' + (m.n === 1 ? '' : 's'))); c.appendChild(mh);
+        var g = h('div', 'xp-cal'); ['M', 'T', 'W', 'T', 'F'].forEach(function (d) { g.appendChild(h('span', 'xp-cdw', d)); });
+        m.weeks.forEach(function (wk) {
+          wk.forEach(function (cell) {
+            if (!cell) { g.appendChild(h('span', 'xp-cc blank')); return; }
+            var p = cell.p, b = h('button', 'xp-cc' + (p ? ' ' + tone(p.usd) : '') + (S.cal === cell.day ? ' sel' : ''));
+            b.type = 'button';
+            b.appendChild(h('span', 'xp-cd', cell.d));
+            if (p) { var a = 0.18 + 0.82 * Math.min(1, Math.abs(p.usd) / max); b.style.setProperty('--a', a.toFixed(2)); b.appendChild(h('span', 'xp-cv', shortMoney(p.usd))); }
+            b.setAttribute('aria-label', md(cell.day) + (p ? ': ' + money(p.usd, true) + ', ' + p.n + ' trades' : ': no trade'));
+            b.addEventListener('click', function () { S.cal = cell.day; calDetail(det, R, cell.day); [].forEach.call(c.querySelectorAll('.xp-cc.sel'), function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); });
+            g.appendChild(b);
+          });
+        });
+        c.appendChild(g);
+      });
+      c.appendChild(det);
+      calDetail(det, R, S.cal || (R.equity.length ? R.equity[R.equity.length - 1].day : null));
+      return c;
+    }
+    function calDetail(det, R, day) {
+      while (det.firstChild) det.removeChild(det.firstChild);
+      if (!day) return;
+      var tr = R.list.filter(function (t) { return t.day === day; });
+      det.appendChild(h('b', null, md(day) + ' (' + DOW[dayDow(day)] + ')'));
+      if (!tr.length) { det.appendChild(h('span', 'flat', 'no live trade')); return; }
+      tr.forEach(function (t) { det.appendChild(h('span', tone(t.usd), (INFO[t.acct] ? INFO[t.acct].name : '') + ' ' + (t.side || '') + ' ' + (t.hm || '') + ' ET · ' + money(t.usd, true) + (okN(t.r) ? ' · ' + fmtR(t.r) : '') + (t.exit ? ' · ' + String(t.exit).toLowerCase() : ''))); });
+    }
+    function shortMoney(v) { var a = Math.abs(v); return (v < 0 ? '−' : '+') + (a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : Math.round(a)); }
+
+    /* ----- stats grid ----- */
+    function statsCard(R) {
+      var s = R.stats, c = card('The numbers', scopeWord(R) + ' · ' + md(s.from) + ' – ' + md(s.to) + ' · ' + s.spanDays + ' days'); c.firstChild.appendChild(ageChip(R, S.demo));
+      var g = h('div', 'x-grid xp-grid4');
+      var pf = s.pf == null ? (s.wins ? 'no loss yet' : '–') : s.pf.toFixed(2);
+      [
+        ['Trades', s.n, 'flat'], ['Trades / week', s.perWeek, 'flat'], ['Win rate', s.winPct + '%', 'flat'], ['Profit factor', pf, s.pf == null ? 'flat' : s.pf >= 1 ? 'up' : 'dn'],
+        ['Avg win', money(s.avgWin, true), 'up'], ['Avg loss', money(s.avgLoss), 'dn'], ['Per trade (expectancy)', money(s.exp, true), tone(s.exp)], ['Max drawdown', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
+        ['Best day', s.best ? money(s.best.usd, true) + ' · ' + md(s.best.day) : '–', 'up'], ['Worst day', s.worst ? money(s.worst.usd, true) + ' · ' + md(s.worst.day) : '–', s.worst && s.worst.usd < 0 ? 'dn' : 'flat'],
+        ['Avg time in trade', mins(s.avgMins), 'flat'], ['$ a month (pace)', money(s.perMonth, true), tone(s.perMonth)]
+      ].forEach(function (k) { var t = h('div', 'x-metric xp-stat' + (k[2] === 'up' ? ' is-up' : k[2] === 'dn' ? ' is-dn' : '')); t.appendChild(h('span', 'x-metric__k xp-sl', k[0])); t.appendChild(h('b', 'x-metric__v x-num xp-sv ' + k[2], k[1])); g.appendChild(t); });
+      c.appendChild(g);
+      return c;
+    }
+
+    /* ----- splits ----- */
+    function splitsCard(R) {
+      var c = card('Where the money comes from', 'Splits · ' + scopeWord(R)); c.firstChild.appendChild(ageChip(R, S.demo));
+      var sp = R.splits;
+      [['By bot (the trade\'s own tag)', sp.bot, function (k) { return k === 'LIT' ? 'Zlarior (LIT)' : k === 'ATLAS' ? 'ATLAS' : 'Untagged'; }],
+        ['By account', sp.acct, function (k) { return INFO[k] ? INFO[k].name : k; }],
+        ['By entry hour (ET)', sp.hour, function (k) { var hh = +k; return (hh % 12 || 12) + (hh < 12 ? ' am' : ' pm'); }],
+        ['By weekday', sp.dow, function (k) { return k; }]].forEach(function (blk) {
+        c.appendChild(h('h4', 'xp-h4', blk[0]));
+        var max = 1; blk[1].forEach(function (x) { if (Math.abs(x.usd) > max) max = Math.abs(x.usd); });
+        var list = h('div', 'xp-bars');
+        blk[1].forEach(function (x) {
+          var row = h('div', 'xp-bar'); row.appendChild(h('span', 'xp-bl', blk[2](x.key)));
+          var track = h('span', 'xp-bt'), fill = h('i', tone(x.usd)); var w = (Math.abs(x.usd) / max * 50);
+          fill.style.width = w.toFixed(1) + '%'; fill.style.left = x.usd < 0 ? (50 - w).toFixed(1) + '%' : '50%';
+          track.appendChild(fill); row.appendChild(track);
+          row.appendChild(h('b', 'xp-bv ' + tone(x.usd), x.n ? money(x.usd, true) : '–'));
+          row.appendChild(h('span', 'xp-bn', x.n ? x.n + ' · ' + x.winPct + '%' : 'none'));
+          list.appendChild(row);
+        });
+        c.appendChild(list);
+      });
+      c.appendChild(h('p', 'xp-hint', 'Right column: trades · win rate. Zlarior\'s accounts also run ATLAS (combo), so one account can hold both bots; a PC fill with no bot tag shows as Untagged and stays out of the live-vs-backtest check. With this few trades a split is a story, not a rule.'));
+      return c;
+    }
+
+    /* ----- live vs backtest ----- */
+    function vsCard(R) {
+      var c = card('Live vs backtest', 'Per bot, every account it runs on'); c.classList.add('xp-wide'); c.firstChild.appendChild(ageChip(R, S.demo));
+      R.bots.forEach(function (b) {
+        var box = h('div', 'xp-vs'), top = h('div', 'xp-vs-top');
+        top.appendChild(h('b', 'xp-vs-name', b.name));
+        top.appendChild(h('span', 'xp-pill ' + b.verdict.tone + (b.verdict.early ? ' early' : ''), (b.verdict.early && b.live.n ? 'early read: ' : '') + b.verdict.word));
+        box.appendChild(top);
+        box.appendChild(h('p', 'xp-note', b.verdict.line));
+        if (b.verdict.warn) box.appendChild(h('p', 'xp-warn', b.verdict.warn));
+        var tbl = h('div', 'xp-tbl'), cols = [{ label: 'Live so far', live: true, from: b.live.from, to: b.live.to, n: b.live.n || 0, perWeek: b.live.perWeek, winPct: b.live.winPct, pf: b.live.pf, perMonth: b.live.perMonth, avgR: b.live.avgR, net: b.live.net, maxDD: b.live.maxDD, wins: b.live.wins }].concat(b.ref.slice(0, 3));
+        tbl.style.setProperty('--cols', cols.length);
+        tbl.appendChild(h('span', 'xp-th', ''));
+        cols.forEach(function (col) { var th = h('span', 'xp-th' + (col.live ? ' live' : ''), col.label); tbl.appendChild(th); });
+        var rows = [
+          ['Dates', function (x) { return x.from ? md(x.from) + ' – ' + md(x.to) : x.to ? 'to ' + md(x.to) : '–'; }],
+          ['Trades', function (x) { return okN(x.n) ? String(x.n) : '–'; }],
+          ['Trades / week', function (x) { return okN(x.perWeek) ? x.perWeek.toFixed(2) : '–'; }],
+          ['Win rate', function (x) { return okN(x.winPct) ? x.winPct + '%' : '–'; }],
+          ['Profit factor', function (x) { return okN(x.pf) ? x.pf.toFixed(2) : x.live && x.wins ? 'no loss yet' : '–'; }],
+          ['Avg R / trade', function (x) { return x.live ? fmtR(x.avgR) : x.label.indexOf('research') >= 0 ? fmtR(b.bt.avgR) : '–'; }],
+          ['$ a month', function (x) { return okN(x.perMonth) ? money(x.perMonth, true) : '–'; }],
+          ['Max drawdown', function (x) { return okN(x.maxDD) ? money(x.maxDD) : '–'; }]
+        ];
+        rows.forEach(function (rw) {
+          tbl.appendChild(h('span', 'xp-td l', rw[0]));
+          cols.forEach(function (col) { tbl.appendChild(h('span', 'xp-td' + (col.live ? ' live' : ''), rw[1](col))); });
+        });
+        var sc = h('div', 'xp-tblwrap'); sc.appendChild(tbl); box.appendChild(sc);
+        c.appendChild(box);
+      });
+      c.appendChild(h('p', 'xp-hint', 'Backtest $ are at the backtest\'s size (LIT: $800 risk); live trades run smaller, so the verdict compares R a trade, not $. Backtests are replays on CME NQ futures bars with costs in, not money made.'));
+      return c;
+    }
+
+    /* ----- R histogram ----- */
+    function histCard(R) {
+      var c = card('R-multiple spread', scopeWord(R) + ' · how big wins and losses are'); c.firstChild.appendChild(ageChip(R, S.demo));
+      var L = R.hist.live, B = R.hist.bt, W = 360, H = 150, P = { l: 8, r: 8, t: 16, b: 22 }, nb = L.bins.length, bw = (W - P.l - P.r) / nb;
+      var mx = 0.05; L.bins.concat(B.bins).forEach(function (b) { if (b.pct > mx) mx = b.pct; });
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-hist', role: 'img', 'aria-label': 'R distribution: ' + L.n + ' live trades vs ' + B.n + ' backtest trades' });
+      L.bins.forEach(function (b, i) {
+        var x = P.l + i * bw, hh = (H - P.t - P.b) * b.pct / mx, hb = (H - P.t - P.b) * B.bins[i].pct / mx;
+        if (B.n) svg.appendChild(sv('rect', { x: x + 2, y: H - P.b - hb, width: bw - 4, height: Math.max(0, hb), 'class': 'xp-hb' }));
+        if (b.n) {
+          svg.appendChild(sv('rect', { x: x + bw * 0.22, y: H - P.b - hh, width: bw * 0.56, height: Math.max(1, hh), rx: 2, 'class': 'xp-hl ' + (i === 0 ? 'dn' : i === 1 ? 'flat' : 'up') }));
+          var t = sv('text', { x: x + bw / 2, y: H - P.b - hh - 4, 'class': 'xp-hn', 'text-anchor': 'middle' }); t.textContent = String(b.n); svg.appendChild(t);
+        }
+        var lb = sv('text', { x: x + bw / 2, y: H - 6, 'class': 'xp-ax', 'text-anchor': 'middle' }); lb.textContent = b.label; svg.appendChild(lb);
+      });
+      c.appendChild(svg);
+      var leg = h('div', 'xp-legend');
+      var a = h('span', 'xp-lg'); a.appendChild(h('i', 'live')); a.appendChild(document.createTextNode('live (' + L.n + ' trades, count on top)')); leg.appendChild(a);
+      if (B.n) { var b2 = h('span', 'xp-lg'); b2.appendChild(h('i', 'bt')); b2.appendChild(document.createTextNode('backtest share (' + B.n + ' trades)')); leg.appendChild(b2); }
+      c.appendChild(leg);
+      c.appendChild(h('p', 'xp-hint', 'The plan is many −1R losses paid for by a few far targets (up to 8R). Bars are the share of trades in each bucket.'));
+      return c;
+    }
+
+    function footer(R) {
+      var f = h('footer', 'xp-foot');
+      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.age)); });
+      if (!R.sources.length) f.appendChild(h('span', null, 'No feed could be read.'));
+      f.appendChild(h('span', 'xp-fine', S.demo ? 'DEMO fixture.' : 'Closed live trades only. Display only.'));
+      return f;
+    }
+
+    function scopeWord(R) { return S.acct === 'all' ? 'Combined, ' + R.nAccts + ' account' + (R.nAccts === 1 ? '' : 's') : 'One account: ' + (INFO[S.acct] ? INFO[S.acct].name : ''); }
+    function skeleton() {
+      var s = h('div', 'x-card xp-skel'); s.setAttribute('aria-busy', 'true');
+      s.appendChild(h('div', 'xp-kick', 'Performance room'));
+      for (var i = 0; i < 4; i++) s.appendChild(h('div', 'x-skel xp-sk' + (i === 0 ? ' x-skel--big big' : ' x-skel--line')));
+      s.appendChild(h('p', 'xp-hint', 'Reading the trade feeds…'));
+      return s;
+    }
+
+    var api = { redraw: function () { if (S.data) draw(); }, setAcct: function (a) { S.acct = a; if (S.data) draw(); }, state: S };
+    if (reduced()) el.classList.add('xp-still');
+    return api;
+  }
+
+  var NQX = root.NQX = root.NQX || {};
+  NQX.perf = { mount: mount, core: core };
+  if (typeof module !== 'undefined' && module.exports) module.exports = core;
+})(typeof window !== 'undefined' ? window : globalThis);
