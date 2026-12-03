@@ -33,3 +33,10 @@ All of it is transform/opacity only. Loops: only the `live` edge (one per screen
 - The hero number is light: stacked glow, a scanline texture inside the glyphs, a gold baseline beam, a dotted HUD grid inside the hero only, and a mono readout of the REAL data time ("T 14:02 ET", "DEMO DATA" or "NO DATA").
 - decode(): unlocked digits show block glyphs, never other digits, so no frame shows a believable wrong $ (qa).
 - Window for a direct-mode 3D view: `card({window: true})` makes that card clear (no blur, a faint top/bottom shade for the labels, edges and HUD kept), and `.x-window` frames the 3D area inside it.
+
+## v7.4 (critic round 0)
+- Type rule: ALL data is mono (JetBrains Mono), heroes included. Titles, kickers and section names use Space Grotesk; body text uses the system UI font.
+- Reveal: panels are VISIBLE by default. `.x-enter` only plays a fade-up when the observer fires (12% before the panel reaches the screen), so full-page screenshots, headless runs, reduced motion and slow phones never show a black void. Lanes: never start anything at opacity 0 waiting for an observer.
+- Depth reads in a still: z1 dim (smaller blur, faint brackets), z2 default, z3 bright rim + inner top glow + a 1 px violet/gold chromatic edge split + a deep shadow.
+- Every panel head gets a mono micro row: pass `micro: 'SRC <real source>'`. No invented IDs or hashes (truth rule).
+- Buttons are holo (outline + glow, mono caps); gold is an accent outline, not a solid fill.

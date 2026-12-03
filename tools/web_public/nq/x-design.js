@@ -603,7 +603,7 @@
     var io = new W.IntersectionObserver(function (es) {
       var k = 0;
       es.forEach(function (e) { if (!e.isIntersecting) return; var n = e.target; n.style.setProperty('--x-delay', Math.min(k++, 6) * 60 + 'ms'); n.classList.add('is-in'); replay(n.querySelector(':scope > .x-edge'), 'is-sweep'); io.unobserve(n); });
-    }, { rootMargin: '0px 0px -6% 0px' });
+    }, { rootMargin: '0px 0px 12% 0px' });
     for (var i = 0; i < list.length; i++) { if (list[i].classList.contains('is-in')) continue; list[i].classList.add('x-enter'); io.observe(list[i]); }
   }
 
@@ -752,6 +752,7 @@
     es.appendChild(card({ title: 'Metric grid', icon: 'grid', demo: demo, body: [grid(d.metrics)] }).el);
     es.appendChild(ticker(d.tick, { label: 'Market and bots' }));
 
+    [].forEach.call(root.querySelectorAll('.x-card__head'), function (hd) { if (!hd.querySelector('.x-micro')) { var mi = el('span', 'x-micro', demo ? 'SRC fixture' : 'SRC —'), ag = hd.querySelector('.x-age'); if (ag) hd.insertBefore(mi, ag); else hd.appendChild(mi); } });   /* every lab panel head: a real-meta micro row */
     enter(root);
     return { demo: DEMO, sheet: shDemo, hero: h };
   }

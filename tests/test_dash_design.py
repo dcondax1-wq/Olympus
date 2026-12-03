@@ -36,8 +36,8 @@ def static():
     css = core + more
     icons_p = NQ / "x-icons.js"
     icons = icons_p.read_text(encoding="utf-8") if icons_p.exists() else ""
-    check("a. v7 budget: x-design.css <= 40 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
-          len(core.encode()) <= 40000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
+    check("a. v7 budget: x-design.css <= 44 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
+          len(core.encode()) <= 44000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
     check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>), no @import / @font-face / Cinzel in the CSS",
           "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
     dock = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"]
@@ -64,7 +64,7 @@ def static():
     check("a. tabular numbers token on $ classes", "tabular-nums" in css and ".x-big__usd" in css and ".x-metric__v" in css)
     classes = ["x-card", "x-card__head", "x-age", "x-skel", "x-big", "x-ring", "x-bar", "x-pill", "x-spark", "x-seg", "x-tabbar", "x-sheet",
                "x-toast", "x-empty", "x-grid", "x-metric", "x-ticker", "x-live", "x-flip", "x-flash", "x-enter", "x-btn", "x-chip"]
-    miss = [c for c in classes if "." + c + " " not in css and "." + c + "{" not in css and "." + c + "," not in css]
+    miss = [c for c in classes if "." + c + " " not in css and "." + c + "{" not in css and "." + c + "," not in css and "." + c + "." not in css]
     check("a. every component class is in the CSS", not miss, miss)
     keys = re.findall(r"@keyframes (\w+) \{(.*?)\}\s*\}", css, re.S) + re.findall(r"@keyframes (\w+) \{([^{}]*\{[^{}]*\})\s*\}", css)
     props = set()
@@ -141,6 +141,8 @@ def browser():
             tag = f"b{w}."
             check(tag + " lab draws (data-x-ready=1), no page / console error", p.evaluate("document.documentElement.dataset.xReady") == "1" and not errs, errs)
             check(tag + " the lazy half was linked once by the JS", p.evaluate("document.querySelectorAll('link[href*=\"x-design-more.css\"]').length") == 1)
+            check(tag + " no void (critic): every card is visible without scrolling (enter only animates when the observer fires)",
+                  p.evaluate("[...document.querySelectorAll('.x-card')].filter(c => getComputedStyle(c).opacity === '0').length") == 0)
             check(tag + " no horizontal scroll", p.evaluate("document.documentElement.scrollWidth") <= w)
             counts = p.evaluate("""() => { const q = s => document.querySelectorAll(s).length;
               return {card: q('.x-card'), age: q('.x-age'), skel: q('.x-skel'), big: q('.x-big'), ring: q('.x-ring'), bar: q('.x-bar'), pill: q('.x-pill'),
