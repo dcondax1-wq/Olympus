@@ -80,7 +80,7 @@ def feed_fixture():
 
 def browser():
     body, keep = fixture()
-    srv, origin = AK.serve({"/trading/trades.json": body})
+    srv, origin = AK.serve({"/trading/trades.json": body, "/nq/week_review.json": None})   # the review gets its own section (f)
     lab = f"{origin}/nq/lab-journal.html"
     ready = "window.NQX && NQX.journal.last && NQX.journal.last.ready()"
     try:
@@ -303,6 +303,45 @@ def browser():
                 ctx.close()
             else:
                 print("[SKIP] e. 3D replay: x-gl.js not in this checkout (dash-gl lands it)")
+    finally:
+        srv.shutdown()
+    review_section(body)
+
+
+def review_section(body):
+    """f. week_review.json (the weekly book; Perf reads it too): a trade inside the upload->feed hole is listed, the days it covers close the
+    gap, and the same trade under another account name (review 50K vs the PC fill on the Rapid) is ONE trade with the fill's account"""
+    et = ZoneInfo("America/New_York")
+    t20 = int(dt.datetime(2026, 11, 20, 3, 45, tzinfo=et).timestamp())
+    lite, bars = feed_fixture()
+    t27 = lite["at"]["a"][0]["tr"][0][0]
+    lite["at"]["a"].append({"id": "rapid", "tr": [[t27, t27 + 1800, 1, 1, 26287.25, 26210.75, 26440.25, "TARGET", 304.1, 2.0]]})
+    days = [{"d": d, "state": "past"} for d in ("2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27")]
+    wr = {"today": "2026-11-27", "built_t": t27, "weeks": [{"days": days, "accounts": [
+        {"id": "atlas25", "name": "ATLAS 25K", "trades": [{"day": "2026-11-20", "bot": "ATLAS", "side": "SHORT", "qty": 1, "in_hm": "03:45", "out_hm": "05:10", "entry": 26380.75, "stop": 26419.5,
+                                                          "target": 26123.75, "usd": 514.18, "r": 6.63, "exit": "TARGET", "mode": "live", "in_t": t20}]},
+        {"id": "z50k", "name": "Zlarior 50K", "trades": [{"day": "2026-11-27", "bot": "ATLAS", "side": "LONG", "qty": 1, "in_hm": "10:10", "out_hm": "10:40", "usd": 304.1, "r": 1.93, "exit": "TARGET", "mode": "live", "in_t": t27},
+                                                         {"day": "2026-11-27", "bot": "LIT", "side": "LONG", "qty": 1, "usd": 1.0, "mode": "paper", "in_t": t27 + 99}]},
+        {"id": "acctc", "name": "BLITZ", "trades": [{"day": "2026-11-20", "usd": 999.0, "mode": "live", "in_t": t20 + 60, "side": "LONG"}]}]}]}
+    srv, origin = AK.serve({"/trading/trades.json": body, "/nq/week_review.json": json.dumps(wr)})
+    try:
+        with AK.browser() as br:
+            ctx, p, errs, seen, off = AK.page(br, origin)
+            p.goto(f"{origin}/nq/lab-journal.html")
+            p.wait_for_function("window.NQX && NQX.journal.last && NQX.journal.last.ready()", timeout=60000)
+            p.evaluate("([lite, bars]) => NQX.journal.last.update({ lite, bars })", [lite, bars])
+            p.wait_for_function("NQX.journal.last.S.all.some(t => t.src === 'feed')", timeout=20000)
+            p.wait_for_timeout(500)
+            rows = p.evaluate("NQX.journal.last.S.all.map(t => [t.etDay, t.k, t.bot, Math.round(t.usd * 100) / 100, t.src, t.acct])")
+            n20 = [r for r in rows if r[0] == "2026-11-20"]
+            check("f. the weekly review's 11-20 ATLAS +$514.18 is listed (ATLAS 25K funded: after its funded day)", n20 == [["2026-11-20", "atlas", "ATLAS", 514.18, "review", "ATLAS 25K funded"]], n20)
+            n27 = [r for r in rows if r[0] == "2026-11-27" and abs(r[3] - 304.1) < 1]
+            check("f. the same 11-27 trade (review: 50K, PC fill: Rapid) is ONE row with the fill's account and the review's bot", len(n27) == 1 and n27[0][1] == "rapid" and n27[0][2] == "ATLAS", n27)
+            check("f. paper rows and BLITZ from the review never show", not any(abs(r[3] - 1.0) < 0.01 or abs(r[3] - 999) < 0.01 for r in rows), rows)
+            check("f. the review covers Nov 19-26 (weekends are not trading days): no gap row, no partial", p.evaluate("document.querySelectorAll('.xj-gap').length") == 0
+                  and "partial" not in p.inner_text(".xj-cov").lower(), p.inner_text(".xj-cov"))
+            check("f. no console error", not errs, errs)
+            ctx.close()
     finally:
         srv.shutdown()
 
