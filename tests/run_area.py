@@ -762,5 +762,6 @@ AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market B
 AREAS["privacy"].append("public_lane_label")   # e4-publabel 2026-12-02: the hidden lane is "LAB" in the public status post (ck.pl), never its name
 
 
+AREAS["pc"].append("nt_shared_close")   # e7 2026-12-02: a no-bracket exit never blind-closes another lane's trade on a shared account
 if __name__ == "__main__":
     sys.exit(main())
