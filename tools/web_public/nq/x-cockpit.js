@@ -484,7 +484,7 @@ function gl3d(st, c) {
         resize: (w, hh) => { pxH = hh || 300; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
         dispose: () => { S = null; if (arc) arc.geometry.dispose(); }
       };
-    }, { poster, still: true, host: st.closest('.xc-card') || null });   // direct mode (slow copies): gl opens the card (.nqgl-hole); the stage goes see-through in CSS
+    }, { poster, still: true, host: st.closest('.xc-card') || null, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 } });   // direct mode (slow copies): gl opens the card (.nqgl-hole); the stage goes see-through in CSS
     st.__gl = { set: (...a) => S && S.set(...a), view: { dispose: () => v && v.remove && v.remove() } };
   } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
 }

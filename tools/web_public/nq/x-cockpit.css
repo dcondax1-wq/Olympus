@@ -65,7 +65,7 @@
   background: radial-gradient(80% 70% at 30% 50%, rgba(157, 89, 238, .16), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .45)); }
 .xc-css3d { position: absolute; inset: 14px 46% 14px 6px; perspective: 520px; perspective-origin: 40% 40%; }
 .xc-slab { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-18deg); }
-.xc-stage.is-gl .xc-slab { visibility: hidden; }
+.xc-stage.is-gl.nqgl-drawn .xc-slab { visibility: hidden; }   /* the CSS ladder until x-gl's first real frame: never a blank stage while it warms up */
 .xc-stage.nqgl-direct { background: none; }   /* x-gl direct mode draws behind the page: let it through */
 .xc-plane { position: absolute; left: 14%; right: 0; height: 22px; margin-top: -11px; border-radius: 6px; transform: rotateX(68deg);
   border: 1px solid currentColor; background: linear-gradient(90deg, currentColor, transparent 92%); opacity: .55; color: var(--xc-glow);

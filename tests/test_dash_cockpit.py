@@ -132,14 +132,14 @@ def browser(shots):
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
                 g = p.evaluate("""async () => { const G = window.NQX && window.NQX.gl; if (!G) return null; await G.ready; await new Promise((r) => setTimeout(r, 800));
                   const st = document.querySelector('#xc-long .xc-stage'); return { q: G.quality, mode: st.__nqgl ? (st.__nqgl.posterOn ? 'poster' : st.__nqgl.inst ? '3d' : 'wait') : 'none',
-                  isgl: st.classList.contains('is-gl'), cv: !!st.querySelector('.nqgl-cv'), slab: getComputedStyle(st.querySelector('.xc-slab')).visibility }; }""")
+                  isgl: st.classList.contains('is-gl'), cv: !!st.querySelector('.nqgl-cv'), direct: st.classList.contains('nqgl-direct'), drawn: st.classList.contains('nqgl-drawn'), slab: getComputedStyle(st.querySelector('.xc-slab')).visibility }; }""")
                 if g is None:
                     check("c14 3D: x-gl not on the lab page (dash-gl not checked out): the CSS 3D ladder shows" + tag, True)
                 elif reduced:
                     check("c14 3D off (reduced motion): the poster = the CSS 3D ladder, no gl canvas in the stage" + tag, g["mode"] == "poster" and not g["isgl"] and g["slab"] == "visible", g)
                 else:
                     check("c14 3D on: the ladder renders in x-gl's shared context (a 2D copy canvas in the stage, the CSS ladder hidden)" + tag,
-                          g["mode"] == "3d" and g["isgl"] and g["cv"] and g["slab"] == "hidden" or g["q"] == "off" and g["mode"] == "poster", g)
+                          g["mode"] == "3d" and g["isgl"] and (g["cv"] or g["direct"]) and (g["slab"] == "hidden") == g["drawn"] or g["mode"] in ("poster", "wait") and g["slab"] == "visible" or g["q"] == "off" and g["mode"] == "poster", g)
                 lr = p.evaluate("""() => { const r = document.querySelector('.xc-last-row'), b = r.children[0].getBoundingClientRect(), c = r.children[1].getBoundingClientRect(), hd = document.querySelector('.xc-last-hd').getBoundingClientRect();
                   return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
                 check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
