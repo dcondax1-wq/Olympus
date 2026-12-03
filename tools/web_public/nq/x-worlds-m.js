@@ -22,6 +22,7 @@ const usd = (v, sign) => { const x = num(v); if (x === null) return DASH; const 
 const ago = (s) => { const v = num(s); if (v === null) return DASH; if (v < 90) return 'just now'; if (v < 3600) return Math.round(v / 60) + 'm ago'; if (v < 86400 * 2) return Math.round(v / 3600) + 'h ago'; return Math.round(v / 86400) + 'd ago'; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const SVGNS = 'http://www.w3.org/2000/svg';
+const COST = { max: 0, frames: 0 };   // the planets' own update cost per frame (ms), for the budget test
 const sv = (tag, a) => { const e = document.createElementNS(SVGNS, tag); for (const k in a || {}) e.setAttribute(k, String(a[k])); return e; };
 
 // ------------------------------------------------------------------------------------------------ the model (pure)
@@ -219,6 +220,7 @@ function scene3d(view, PL, nqText, onPick) {
     const tmp = new T.Vector3();
     return {
       update(dt, t) {
+        const t0 = performance.now();
         shell.rotation.y += dt * 0.12; wire.rotation.y -= dt * 0.05; halo.material.opacity = 0.45 + 0.1 * Math.sin(t * 0.9);
         pts.length = 0;
         const w = view.clientWidth, hh = view.clientHeight;
@@ -235,6 +237,7 @@ function scene3d(view, PL, nqText, onPick) {
           tmp.copy(q.g.position).project(cam);
           pts.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: Math.max(26, q.r * hh * 0.28), i: q.P.i });
         }
+        const ms = performance.now() - t0; COST.frames += 1; if (ms > COST.max) COST.max = ms;   // motion: this lane's own per-frame cost
       },
       resize(w, hh) {   // fit the outer orbit (+ a planet and its label) to the width: tan(17.5 deg) = 0.315
         const R = orbitOf(n - 1, n).a + 0.6, d = Math.max(5.5, R / (0.315 * Math.max(0.3, Math.min(1.4, w / hh))) * 0.78);
@@ -327,4 +330,4 @@ export function mount(host, ctx) {
 }
 
 NS.worlds = NS.worlds || {};
-Object.assign(NS.worlds, { mount, planets });
+Object.assign(NS.worlds, { mount, planets, cost: () => ({ ...COST }) });

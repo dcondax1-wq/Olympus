@@ -59,3 +59,10 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 .xw-nq { margin: 0 4px 10px; }
 .xw-legend { font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .xw-planet::after { animation: none; opacity: .4; } }
+/* motion r0b: CLS 0 - every row keeps its height before the data lands (head, the NQ line = 2 lines, the 4 planet chips = 2 rows, the caption) */
+.xw-head { min-height: 30px; }
+.xw-chip { display: inline-block; min-width: 9em; text-align: center; white-space: nowrap; }
+.xw-nq { min-height: 2.8em; }
+.xw-list { min-height: 136px; align-content: start; }
+.xw-legend { min-height: 2.8em; }
+@media (min-width: 700px) { .xw-list { min-height: 64px; } .xw-nq, .xw-legend { min-height: 1.4em; } }
