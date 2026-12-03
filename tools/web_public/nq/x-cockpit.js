@@ -768,7 +768,7 @@ function draw(root, M, demo) {
 
 // the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
 // so the real card is never taller than what was reserved (motion 12-03: the skeleton -> card swap moved the chart)
-const HOLD = { open: 840, last: 560, bare: 310 };   // bare = the no-report / no-trade card (~305 px measured by critic + motion with real fonts)
+const HOLD = { open: 840, last: 560, bare: 360 };   // bare = the no-report / no-trade card: it first draws ~350 px, settles ~317 (motion round 3, real fonts): 360 covers both, no growth
 // the reserve lives in a CSS variable (min-height: var(--xc-hold)), not in the slot's inline min-height: frame's slot loader writes and later
 // clears that inline style for its own placeholder, which wiped the reserve and collapsed the slot (motion v7 round 2: CLS 0.138)
 const getHold = (el) => parseFloat(el.style.getPropertyValue('--xc-hold')) || 0;
