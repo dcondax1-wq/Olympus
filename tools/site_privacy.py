@@ -562,7 +562,7 @@ def status_canaries(ttl: float = 3600.0) -> tuple:
     return v
 
 
-def public_status(obj, extra=None):
+def public_status(obj, extra=None, labels=None):
     """the dict tools/pc_report.py posts to the PUBLIC ntfy status topic: no PC name, no login, no broker account id, no folder,
     no tailnet address, no key, no canary (extra=None: status_canaries(); pass () for none)"""
     if extra is None:
@@ -573,7 +573,52 @@ def public_status(obj, extra=None):
         if isinstance(o, list):
             return [drop(v) for v in o]
         return o
-    return clean_obj(drop(obj), extra)
+    return no_last4(clean_obj(drop(obj), extra), labels)
+
+
+# no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…6018", "routing to MFFUEVBLDR…6016", at.a[].l4 "6018" were public).
+# clean_obj masks an id to PREFIX…dddd; here that becomes the account's public label, taken from the post's own rows ({"l4", "nm"}:
+# "Zlarior 50K", "ATLAS funded 25K", "Rapid 25K" ...), "an MFFU account" when none says. Every "l4" / "last4" field goes: readers match
+# accounts by their "id" (mffu50k_eval, atlas, b25k_2, rapid ...). The private alerts (Telegram / the private topic) keep last-4.
+L4_KEYS = {"l4", "last4", "a4"}
+MASKED_ID_RX = re.compile(r"\b(?:[A-Za-z]{2,16}\s?)?(?:\u2026|\.\.\.|\u00b7\u00b7)\s?(\d{4})\b")
+
+
+def _labels(o, out=None) -> dict:
+    out = {} if out is None else out
+    if isinstance(o, dict):
+        l4 = str(o.get("l4") or o.get("last4") or "")
+        nm = o.get("nm") or o.get("label") or o.get("name")
+        if re.fullmatch(r"\d{4}", l4) and isinstance(nm, str) and nm.strip() and not re.search(r"\d{4}", nm):
+            out.setdefault(l4, nm.strip())
+        for v in o.values():
+            _labels(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            _labels(v, out)
+    return out
+
+
+def no_last4(obj, labels=None):
+    """the public post without any account last-4: masked ids -> public labels, l4 fields dropped. Never raises."""
+    try:
+        lab = _labels(obj) if labels is None else dict(labels)
+
+        def txt(s):
+            if not isinstance(s, str) or not MASKED_ID_RX.search(s):
+                return s
+            s = MASKED_ID_RX.sub(lambda m: lab.get(m.group(1), "an MFFU account"), s)
+            return re.sub(r"\b(\w+) \1\b", r"\1", s)          # "ATLAS ATLAS funded 25K" -> "ATLAS funded 25K"
+
+        def go(o):
+            if isinstance(o, dict):
+                return {k: go(v) for k, v in o.items() if str(k).lower() not in L4_KEYS}
+            if isinstance(o, list):
+                return [go(v) for v in o]
+            return txt(o)
+        return go(obj)
+    except Exception:  # noqa: BLE001
+        return obj
 
 
 _SCRUB_CACHE_MAX = 20000

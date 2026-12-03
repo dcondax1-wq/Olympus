@@ -216,10 +216,10 @@ def browser(post, now):
     check("b. no fatal", "fatal" not in o, o.get("fatal"))
     errs = [e for k in ("errors", "flatErrors", "nqErrors", "brainErrors", "hubErrors") for e in (o.get(k) or [])]
     check("b. no page error on the 4 pages", not errs, errs[:4])
-    check("b. Pillars: the 3D temple mounts (r160, 3 columns while BLITZ is hidden, <= 24 draw calls in the scene pass)", str(o.get("mode", "")).startswith("3d") and (o.get("stats") or {}).get("cols") == 3
+    check("b. Pillars: the 3D temple mounts (r160, 4 columns, <= 24 draw calls in the scene pass)", str(o.get("mode", "")).startswith("3d") and (o.get("stats") or {}).get("cols") == 4
           and (o.get("stats") or {}).get("three") == "160" and 0 < (o.get("stats") or {}).get("calls", 99) <= 24, (o.get("mode"), o.get("stats")))
-    check("b. Pillars: 3 tabs (BLITZ hidden, fix-blitzpublic 2026-12-03) with a status word each, the names over the columns", [t.split(":")[0] for t in o.get("tabs", [])] == ["lit", "atlas", "of"] and len(o.get("tips", [])) == 3
-          and "COLLECTING" in o["tabs"][2], (o.get("tabs"), o.get("tips")))
+    check("b. Pillars: 4 tabs with a status word each, the names over the columns", [t.split(":")[0] for t in o.get("tabs", [])] == ["lit", "atlas", "blitz", "of"] and len(o.get("tips", [])) == 4
+          and "OFF" in o["tabs"][2] and "COLLECTING" in o["tabs"][3], (o.get("tabs"), o.get("tips")))
     L = o.get("lit") or {}
     check("b. LIT panel: accounts + ARMED + the 7-day clock + last trade + 3 spans and the live-settings row + CISD now + today",
           len(L.get("accts", [])) >= 3 and "ARMED" in L.get("arm", []) and L.get("clock", 0) >= 2 and "Last trade" in (L.get("last") or "") and L.get("spans") == 4
@@ -227,7 +227,9 @@ def browser(post, now):
     OF = o.get("of") or {}
     check("b. ORDER FLOW panel: 23 of 60 tick days (bar ~38%), OF1-OF3 waiting, the backfill step now, #of in the address",
           "23 of 60" in OF.get("ticks", "") and OF.get("bar") == "38%" and OF.get("designs") == ["OF1:waiting", "OF2:waiting", "OF3:waiting"] and OF.get("now") == ["backfill"] and OF.get("hash") == "#of", OF)
-    check("b. BLITZ: no tab and no panel while hidden (the public site)", o.get("blitzTab") is False and not o.get("blitz"), (o.get("blitzTab"), o.get("blitz")))
+    B = o.get("blitz") or {}
+    check("b. BLITZ panel (owner 2026-11-23, pillarscore SHOW_BLITZ_PILLAR): OFF, its Rapid accounts OFF, PF 1.70 / 1.62 / 1.05, every step off, no thinking today",
+          B.get("status") == "OFF" and B.get("arm") and all(a.startswith("OFF") for a in B["arm"]) and B.get("spans") == ["1.70", "1.62", "1.05"] and B.get("off") == 6 and "OFF" in B.get("today", ""), B)
     T = o.get("ofToday") or {}
     check("b. ORDER FLOW today (no tick line in the post): NOT READY, the waiting line, the first-result dates", T.get("status") == "NOT READY" and "Waiting" in T.get("ticks", "")
           and "2027-02-22" in T.get("ready", "") and "about about" not in T.get("ready", "") and T.get("nullText") is False, T)
@@ -235,10 +237,10 @@ def browser(post, now):
     check("b. ATLAS panel: its 3 lobes + 3 spans + the last-40 row", A.get("lobes") == 3 and A.get("spans") == 4, A)
     check("b. a tap on a column picks that pillar", o.get("colPick") == "of", o.get("colPick"))
     check("b. no sideways scroll at 390 (Pillars, NQ, Hub)", o.get("wide") is False and o.get("nqWide") is False and o.get("hubWide") is False, (o.get("wide"), o.get("nqWide"), o.get("hubWide")))
-    check("b. 2D fallback: 3 columns (BLITZ hidden), a tap picks", o.get("flat") == ["2d", 3] and o.get("flatPick") == "lit", (o.get("flat"), o.get("flatPick")))
+    check("b. 2D fallback: 4 columns, a tap picks", o.get("flat") == ["2d", 4] and o.get("flatPick") == "lit", (o.get("flat"), o.get("flatPick")))
     NQ = o.get("nq") or {}
-    check("b. NQ page: a Pillars link in the header + 3 chips (BLITZ hidden), each opening its pillar", NQ.get("link") and [c.split(":")[0] for c in NQ.get("chips", [])] == ["lit", "atlas", "of"]
-          and NQ.get("hrefs") == ["#lit", "#atlas", "#of"], NQ)
+    check("b. NQ page: a Pillars link in the header + 4 chips (BLITZ as 'built · OFF', the owner's pillar), each opening its pillar", NQ.get("link") and [c.split(":")[0] for c in NQ.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
+          and NQ.get("hrefs") == ["#lit", "#atlas", "#blitz", "#of"], NQ)
     BR = o.get("brain") or {}
     check("b. Strategy Brain: the 3 shown pillars are the first lobes (BLITZ hidden), a Pillars link, research neurons orbit them",
           (BR.get("chips") or [])[:3] == ["lit", "atlas", "of"] and "blitz" not in (BR.get("chips") or []) and BR.get("link") and (BR.get("stats") or {}).get("neurons", 0) > 150, BR)

@@ -12,7 +12,8 @@ owner's switch at its default (dashboard_view.json "hidden_bots": ["blitz"], eng
              tools/site_privacy.scrub (the public build's last step), weekahead.build, nq_howto_build.render,
              jarvis_search_build.public_docs, build_strats.hidden_rooms, apps_list_build;
              an empty switch ([]) leaves BLITZ in (it can come back with one switch).
-  e. MODEL   pillars/pillarscore.build (the Home / NQ / Pillars chips): no BLITZ pillar while hidden; back with hidden_bots [].
+  e. MODEL   pillars/pillarscore.build (the Home / NQ / Pillars chips): the owner's BLITZ pillar (2026-11-23) stays behind ONE flag,
+             SHOW_BLITZ_PILLAR (true), only as "built · OFF"; false = off the pillars too.
   f. PAGES   every page module that lists the bots, loaded as a PAGE would (a document, no switch said): no BLITZ row / card /
              lane / lobe / tab. In node with no document (the old unit tests) they still list it, as the switch [] does.
 
@@ -62,8 +63,8 @@ CODE_BASELINE = {
     "nq/trading_home_core.js": 5, "nq/week.js": 8, "nqdeep.js": 2, "olympus/acct_live.js": 4, "olympus/people-core.js": 6,
     "olympus/people-data.js": 1, "olympus/people-talk.js": 3, "olympus/pulse.js": 1, "olympus/truth.js": 27,
     "olympus/zeus_core.js": 3, "pc/pccore.js": 11, "pc_feed.js": 5, "pillars/data.js": 8, "pillars/datacore.js": 8,
-    "pillars/hero.js": 1, "pillars/pillarof.js": 11, "pillars/pillars.js": 2, "pillars/pillarscore.js": 17,
-    "pillars/strip.js": 3, "planner/plannercore.js": 9, "plutus/plutus.js": 5, "plutus/plutusroadmap.js": 2,
+    "pillars/hero.js": 1, "pillars/pillarof.js": 11, "pillars/pillars.js": 2, "pillars/pillarscore.js": 26,
+    "pillars/strip.js": 5, "planner/plannercore.js": 9, "plutus/plutus.js": 5, "plutus/plutusroadmap.js": 2,
     "plutus/roadmapfallback.js": 17, "polis/poliscore.js": 12, "polish.css": 5, "polish.js": 32, "pro.js": 1, "realcore.js": 22,
     "statuscore.js": 21, "sw.js": 6, "trading/merged.js": 2, "trading/tradingcore.js": 4, "warroom/warcore.js": 23,
     "warroom/warroom.js": 1, "widget/nq-now.js": 3, "zenith.js": 2, "zenith_agora.css": 5, "zenith_money.js": 3,
@@ -256,7 +257,7 @@ globalThis.OLY_HIDDEN = new Set(['blitz']);
 const data = { pillars: P.PILLAR_BASE };
 const ids = (d, c) => P.build(d, c || { nowS: 0 }).map((m) => m.id).join(',');
 console.log(JSON.stringify({ dflt: ids(data), stamped: ids({ ...data, hidden_bots: [] }), home: ids(data, { nowS: 0, home: { hidden_bots: ['blitz'] } }),
-  chips: P.chips(P.build(data, { nowS: 0 })).map((c) => c.name).join(','), shown: (globalThis.OLY_HIDDEN = new Set(), ids(data)) }));
+  flag: P.SHOW_BLITZ_PILLAR, line: (P.chips(P.build(data, { nowS: 0 })).find((c) => c.id === 'blitz') || {}).line }));
 """
     r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True, timeout=60)
     try:
@@ -264,10 +265,9 @@ console.log(JSON.stringify({ dflt: ids(data), stamped: ids({ ...data, hidden_bot
     except (ValueError, IndexError):
         check("e. pillarscore runs in node", False, (r.stdout + r.stderr)[-300:])
         return
-    check("e. pillarscore.build: no BLITZ pillar by default (switch not said = hidden)", "blitz" not in o["dflt"].split(",") and "lit" in o["dflt"], o["dflt"])
-    check("e. pillarscore.build: home.json's hidden_bots stamp hides it; hidden_bots [] brings it back",
-          "blitz" not in o["home"].split(",") and "blitz" in o["stamped"].split(",") and "blitz" in o["shown"].split(","), json.dumps(o))
-    check("e. the Home / NQ chips: no BLITZ chip", "BLITZ" not in o["chips"], o["chips"])
+    check("e. pillarscore: the owner's BLITZ pillar (2026-11-23) stays as one switch, SHOW_BLITZ_PILLAR = true", o["flag"] is True, o)
+    check("e. pillarscore.build with the flag on: BLITZ is a pillar even while hidden, and only as 'built · OFF' (no live number)",
+          "blitz" in o["dflt"].split(",") and "blitz" in o["home"].split(",") and o["line"] == "built · OFF", json.dumps(o))
 
 
 PAGE_JS = r"""

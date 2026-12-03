@@ -85,7 +85,8 @@ def part_a():
     check("a. a plain rejection is only order_rejected", [g["kind"] for g in B.order_rejected("zlarior", "price outside the band")] == ["order_rejected"])
     pub = B.public({"accounts": [{"name": "MFFUEVBLDR000006017"}], "host": "DESKTOP-ABC", "events": [{"text": "routed to MFFUEVBLDR000006016"}]})
     s = json.dumps(pub)
-    check("a. public(): broker ids cut to the last 4 digits, no PC name", "000006017" not in s and "6017" in s and "000006016" not in s and "DESKTOP-ABC" not in s, s)
+    check("a. public(): no broker id and no last 4 digits (lead 2026-12-03: an id becomes its public label, else 'an MFFU account'), no PC name",
+          "6017" not in s and "6016" not in s and "an MFFU account" in s and "DESKTOP-ABC" not in s, s)
     B.emit("balance", "blitz", "BLITZ balance", {"balance": 25500})
     b = B.build(plan_doc=PLAN, now=NOW)
     check("a. BLITZ (hidden) never on the board: no row, no event", not any(r["key"] == "blitz" for r in b["accounts"])

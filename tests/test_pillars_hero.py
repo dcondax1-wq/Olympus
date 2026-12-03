@@ -118,17 +118,17 @@ def browser():
     errs = [e for k in ("gateErrors", "zenErrors", "nqErrors", "pillarsErrors", "accErrors", "brainErrors") for e in (o.get(k) or [])]
     check("b. no page error on Home, Zenith, NQ, Pillars, Accounts, Brain", not errs, errs[:4])
     G = o.get("gate") or {}
-    check("b. Home: the hero band at the top (under the title), live, 3D, 3 chips to their pillars (BLITZ hidden), every tap >= 44 px",
-          G.get("live") == "1" and G.get("top", 999) < 160 and G.get("mode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "of"]
+    check("b. Home: the hero band at the top (under the title), live, 3D, 4 chips to their pillars (BLITZ 'built · OFF': the owner's pillar), every tap >= 44 px",
+          G.get("live") == "1" and G.get("top", 999) < 160 and G.get("mode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
           and all("#" + c.split("|")[0] == c.split("|")[1] for c in G.get("chips", [])) and G.get("small") == 0, G)
     check("b. Home: the 6 dashboards and More still on the first 390 x 844 screen; no sideways scroll", o.get("gateMore", 999) <= 844 and o.get("gateWide") is False, o.get("gateMore"))
     check("b. Home: the 'What's new: The Four Pillars' toast the first time, not the second", (o.get("toast1") or "").startswith("What's new: The Four Pillars") and o.get("toast2") is False, (o.get("toast1"), o.get("toast2")))
     Z = o.get("zen") or {}
-    check("b. Zenith: the big hero on Today (live, 3D, 3 chips: BLITZ hidden), hidden on another route, back on Today",
-          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 3 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
+    check("b. Zenith: the big hero on Today (live, 3D, 4 chips), hidden on another route, back on Today",
+          Z.get("live") == "1" and not Z.get("hidden") and Z.get("mode") == "3d" and len(Z.get("chips", [])) == 4 and o.get("zenOther") is True and o.get("zenBack") is False, (Z, o.get("zenOther"), o.get("zenBack")))
     N = o.get("nq") or {}
-    check("b. NQ: the hero (live, 3 chips: BLITZ hidden, taps >= 44 px), no toast, no pillars / lab / insights data file read",
-          N.get("live") == "1" and len(N.get("chips", [])) == 3 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
+    check("b. NQ: the hero (live, 4 chips, taps >= 44 px), no toast, no pillars / lab / insights data file read",
+          N.get("live") == "1" and len(N.get("chips", [])) == 4 and N.get("small") == 0 and o.get("nqToast") is False and o.get("nqData") == [], (N, o.get("nqToast"), o.get("nqData")))
     F = o.get("fx") or {}
     check("b. Pillars: the particle field behind the content (z -1, no taps, body transparent), <= 90 motes, drawing; the tabs still take taps",
           F.get("canvas") and F.get("z") == "-1" and F.get("pe") == "none" and (F.get("stats") or {}).get("motes", 99) <= 90 and (F.get("stats") or {}).get("frames", 0) > 10

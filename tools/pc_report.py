@@ -1203,7 +1203,12 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
             exts[-1]["x"].pop(k)
             if k not in cut:
                 cut.append(k)
-    pub = public(core)
+    try:                                           # the public labels of every account in the whole post (core + parts): a part's id text
+        from tools import site_privacy as _sp      # becomes its label even when its mf rows travel in another part (no last-4 public)
+        labels = _sp._labels({"c": core, "x": exts})
+    except Exception:  # noqa: BLE001
+        labels = None
+    pub = public(core, labels)
     wp = core.get("wp")
     if isinstance(pub, dict) and isinstance(wp, dict):
         try:                                       # public keys and hex ids only (app_block_ok): posted as made, never re-masked
@@ -1212,7 +1217,7 @@ def split(out: dict, max_bytes: int = MAX_STATUS_BYTES, parts: int | None = None
                 pub["wp"] = wp
         except Exception:  # noqa: BLE001
             pass
-    return pub, [public(e) for e in exts]
+    return pub, [public(e, labels) for e in exts]
 
 
 def armed_core(glance) -> dict:
@@ -1293,12 +1298,12 @@ def ext_hash(exts) -> str:
     return hashlib.sha1(json.dumps(keep, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 
-def public(out: dict) -> dict:
+def public(out: dict, labels=None) -> dict:
     """The PUBLIC topic's privacy pass (tools/site_privacy.public_status, docs/PRIVACY.md): no PC name, no login, no broker account
     id (last 4 digits only), no personal folder, no email. If it cannot run, only the bare status goes out, never the raw cut."""
     try:
         from tools import site_privacy
-        return site_privacy.public_status(out)
+        return site_privacy.public_status(out, labels=labels)
     except Exception:  # noqa: BLE001
         return {k: out[k] for k in ("v", "kind", "lite", "src", "t", "every_s", "trimmed") if k in out}
 

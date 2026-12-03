@@ -140,6 +140,9 @@ export const PILLAR_BASE = [
   { id: 'blitz', name: 'BLITZ', alias: 'the scalper', color: '#9d59ee', bot: 'blitz', state: 'off', status: 'Paper, hidden; built and OFF' },
   { id: 'of', name: 'POSEIDON', alias: 'ticks', color: '#c9a7ff', bot: null, state: 'notready', status: 'Not ready', study_days: 60 },
 ];
+/** OWNER CHOICE 2026-11-23 ("Orderflow and BLITZ alongside LIT and ATLAS"): BLITZ stays one of the pillars, shown only as
+ *  "built · OFF" (no live BLITZ number), even while hidden_bots hides BLITZ everywhere else. false = BLITZ off the pillars too (one line). */
+export const SHOW_BLITZ_PILLAR = true;
 /** the bots the owner's switch hides (dashboard_view.json "hidden_bots", stamped on home.json / pillars-data.json; the page's
  *  window.OLY_HIDDEN): a list there wins ([] = show all); nothing said on a page = BLITZ hidden (engine/hidden_bots.DEFAULT) */
 export function hiddenOf(data, ctx) {
@@ -151,7 +154,7 @@ export function hiddenOf(data, ctx) {
 /** the pillars in the owner's order: LIT, ATLAS, BLITZ (unless hidden), ORDER FLOW */
 export function build(data, ctx) {
   const ps = arr(isObj(data) ? data.pillars : null).filter(isObj);
-  const hid = hiddenOf(data, ctx);                                   // fix-blitzpublic 2026-12-03: the public pages never show a hidden bot
+  const h0 = hiddenOf(data, ctx), hid = { has: (id) => h0.has(id) && !(id === 'blitz' && SHOW_BLITZ_PILLAR) };   // OLY_HIDDEN may be any {has}   // fix-blitzpublic: hidden bots off the pages, except the owner's BLITZ pillar chip (below)
   const order = ['lit', 'atlas', 'blitz', 'of'].filter((id) => !hid.has(id));
   const sample = !!(isObj(data) && data.lessons_sample), lsrc = isObj(data) ? str(data.lessons_src, 80) : '';
   return order.map((id) => ps.find((p) => p.id === id)).filter(Boolean).map((p) => ({ ...pillar(p, ctx), lessonsSample: sample, lessonsSrc: lsrc }));
