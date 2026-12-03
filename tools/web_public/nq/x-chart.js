@@ -31,7 +31,7 @@ function sessC(t) { const p = etc(t); if (!p) return null; const m = +p.hm.slice
  *  sessions' highs / lows ("(part)" when the feed starts after the session began), the PC's pdh / pdl / onh / onl, and the first sweep
  *  of each level (a later bar trades past it by a tick and closes back inside). Checked against B.levels in tests/test_dash_chart.py. */
 const SESS_NAME = { asia: 'Asia', london: 'London', ny: 'New York' }, SESS_FROM = { asia: 1080, london: 120, ny: 480 };
-const LVN = { pdh: ['PD high', 1], pdl: ['PD low', -1], onh: ['Globex high', 1], onl: ['Globex low', -1] };
+const LVN = { pdh: ['PD high', 1], pdl: ['PD low', -1], onh: ['Globex high', 1], onl: ['Globex low', -1] };   // onh / onl = the overnight (Globex) range, from the PC only
 export function levelsFast(bars, post, tick) {
   const tk = num(tick) || 0.25, out = [], sw = [];
   if (bars.length < 2) return { levels: out, sweeps: sw };
@@ -61,6 +61,39 @@ export function levelsFast(bars, post, tick) {
     }
   }
   return { levels: out.slice(0, 8), sweeps: sw };
+}
+/** v8: EQUAL HIGHS / LOWS (resting liquidity): two swing highs (lows) within tol points, at least 6 bars apart, the later one not
+ *  closed through between them; level = the higher high (lower low); the first sweep after the second swing is found like the others. */
+export function eqLevels(bars, tick, tol) {
+  const tk = num(tick) || 0.25, T0 = tol || 1.5, out = [], sw = [], n = bars.length, sh = [], sl = [];
+  for (let i = 2; i < n - 2; i += 1) {
+    const h = bars[i][2], l = bars[i][3];
+    if (h > bars[i - 1][2] && h > bars[i - 2][2] && h >= bars[i + 1][2] && h >= bars[i + 2][2]) sh.push(i);
+    if (l < bars[i - 1][3] && l < bars[i - 2][3] && l <= bars[i + 1][3] && l <= bars[i + 2][3]) sl.push(i);
+  }
+  const pairs = (idx, k, side) => {
+    for (let a = idx.length - 1; a >= 1 && out.filter((x) => x.side === side).length < 2; a -= 1) {
+      for (let b = a - 1; b >= 0; b -= 1) {
+        const i = idx[b], j = idx[a]; if (j - i < 6) continue;
+        const pi = bars[i][k], pj = bars[j][k]; if (Math.abs(pi - pj) > T0) continue;
+        const lvl = side > 0 ? Math.max(pi, pj) : Math.min(pi, pj);
+        let clean = true; for (let m = i + 1; m < j; m += 1) if (side > 0 ? bars[m][4] > lvl : bars[m][4] < lvl) { clean = false; break; }
+        if (!clean || out.some((x) => Math.abs(x.price - lvl) < T0)) continue;
+        out.push({ k: (side > 0 ? 'eqh' : 'eql') + j, label: side > 0 ? 'Equal highs' : 'Equal lows', price: lvl, side, i0: j + 1, part: false, src: 'eq', pair: [i, j] });
+        break;
+      }
+    }
+  };
+  pairs(sh, 2, 1); pairs(sl, 3, -1);
+  for (const L of out) {
+    for (let i = L.i0; i < n; i += 1) {
+      const b = bars[i];
+      if (L.side > 0 && b[2] >= L.price + tk && b[4] < L.price) { sw.push({ i, price: b[2], side: 1, label: L.label, k: L.k }); break; }
+      if (L.side < 0 && b[3] <= L.price - tk && b[4] > L.price) { sw.push({ i, price: b[3], side: -1, label: L.label, k: L.k }); break; }
+      if ((L.side > 0 && b[4] > L.price) || (L.side < 0 && b[4] < L.price)) break;
+    }
+  }
+  return { levels: out, sweeps: sw };
 }
 /** the post's bars as objects, with volume when the PC sends it (post.vol = one integer per bar, optional; post.v is the format version) */
 export function barsOf(post) {
@@ -179,13 +212,14 @@ function mount(root, ctx) {
   const live = el('button', 'xch-live', 'Live ▸'); live.type = 'button'; live.hidden = true; live.setAttribute('aria-label', 'Back to the newest bar');
   live.addEventListener('click', () => { st.mom = 0; if (RM) { fit(); clampRight(); } else st.snap = st.bars.length - 1 + PAD_R; draw(); });
   const d3 = el('button', 'xch-3d', '3D'); d3.type = 'button'; d3.setAttribute('aria-pressed', 'false'); d3.title = 'Tilt the chart in 3D (CSS only: no WebGL)';
-  d3.addEventListener('click', () => { st.d3 = !st.d3; d3.setAttribute('aria-pressed', String(st.d3)); st.cross = null; depth(); draw(); });
+  d3.addEventListener('click', () => { st.d3 = !st.d3; cvB.style.transform = ''; d3.setAttribute('aria-pressed', String(st.d3)); st.cross = null; depth(); draw(); });
   head.append(seg, age, live);
   // the readout (OHLC under the finger, else the newest bar)
   const box = el('div', 'xch-box');
   const stage = el('div', 'xch-stage'), cvB = el('canvas', 'xch-cvb'), glow = el('div', 'xch-glow');   // back layer: sessions, grid, levels, volume; front: candles, trades, axes
   const cv = el('canvas', 'xch-cv'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'NQ candle chart'); cvB.setAttribute('aria-hidden', 'true');
-  stage.append(cvB, glow, cv);
+  const cvX = el('canvas', 'xch-cvx'); cvX.setAttribute('aria-hidden', 'true');   // v8 perf: the fx layer (pulse, scan line, sparks, 'taken'): only it redraws during an animation
+  stage.append(cvB, glow, cv, cvX);
   const leg = el('div', 'xch-leg'); leg.setAttribute('aria-live', 'off');
   const msg = el('div', 'xch-msg', 'Loading the PC’s chart…');
   const tip = el('div', 'xch-tip'); tip.hidden = true;
@@ -210,7 +244,7 @@ function mount(root, ctx) {
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
     cd.body.append(head, box, tog, foot); root.appendChild(cd.el);
   } else root.append(head, box, tog, foot);
-  const gF = cv.getContext('2d'), gB = cvB.getContext('2d');
+  const gF = cv.getContext('2d'), gB = cvB.getContext('2d'), gX = cvX.getContext('2d');
   let g = gF;
 
   // ---------------------------------------------------------------- v7: the 3D depth mode (NQX.gl.view: the page's ONE WebGL context)
@@ -256,23 +290,24 @@ function mount(root, ctx) {
     root.add(bodies, wicks);
     if (vmax > 0) {
       const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, blending: T.AdditiveBlending, depthWrite: false }), vols = new T.InstancedMesh(box1, vm, m);
-      bars.forEach((b, k) => { const hh = (b.v || 0) / vmax * H * 0.45; M4.compose(V.set(X(k), -H / 2 - 0.25 + hh / 2, -0.9), Q, Sc.set(sx * 0.5, Math.max(0.001, hh), sx * 0.5)); vols.setMatrixAt(k, M4); vols.setColorAt(k, col(b.c >= b.o)); });
+      bars.forEach((b, k) => { const hh = (b.v || 0) / vmax * H * 0.2; M4.compose(V.set(X(k), -H / 2 - 0.35 + hh / 2, -1.4), Q, Sc.set(sx * 0.5, Math.max(0.001, hh), sx * 0.5)); vols.setMatrixAt(k, M4); vols.setColorAt(k, col(b.c >= b.o)); });
       root.add(vols);
     }
     // laser planes: the session / prior-day levels as horizontal sheets of light with their labels
     const ly3 = [];
     if (st.show.lv) for (const L of st.lv.levels) {
       if (L.price < lo - (hi - lo) * 0.2 || L.price > hi + (hi - lo) * 0.2) continue;
-      const cc = new T.Color(L.src === 'pc' ? C.violet : C.gold), y = Y(L.price);
-      const pl = new T.Mesh(new T.PlaneGeometry(W + 0.6, 1.6), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: 0.07, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false }));
+      const cc = new T.Color(L.src === 'pc' ? C.violet : L.src === 'eq' ? '#dacbf0' : C.gold), y = Y(L.price), taken = st.lv.sweeps.some((x) => x.k === L.k);   // v8: a taken level is a dim plane
+      const pl = new T.Mesh(new T.PlaneGeometry(W + 0.6, 1.6), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: taken ? 0.025 : 0.08, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false }));
       pl.rotation.x = -Math.PI / 2; pl.position.set(0, y, -0.2); root.add(pl);
-      const edge = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.008, 0.008), new T.MeshBasicMaterial({ color: cc })); edge.position.set(0, y, 0.6); root.add(edge);
+      const edge = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.008, 0.008), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: taken ? 0.35 : 1 })); edge.position.set(0, y, 0.6); root.add(edge);
       if (c.h && c.h.textSprite && !ly3.some((v) => Math.abs(v - y) < 0.24)) { ly3.push(y);
-        const nm = L.label.replace('New York', 'NY').replace('London', 'LDN').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
-        const t = c.h.textSprite(nm, { height: 0.2, color: L.src === 'pc' ? C.violet : C.gold, font: FN }); t.position.set(-W / 2 + t.scale.x / 2 + 0.05, y + 0.14, 0.6); root.add(t); }
+        const nm = L.label.replace('Equal highs', 'EQH').replace('Equal lows', 'EQL').replace('Globex high', 'ONH').replace('Globex low', 'ONL').replace('New York', 'NY').replace('London', 'LDN').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        const t = c.h.textSprite(nm, { height: 0.2, color: L.src === 'pc' ? C.violet : C.gold, font: FN }); t.position.set(-W / 2 + t.scale.x / 2 + 0.35, y + 0.14, 0.6); root.add(t); }
     }
     // beacons (trades) + heat haze (sweeps)
     const at = (t) => { const f = idxOf(st.bars, t, st.tf); return f < i0 || f > i1 + 1 ? null : X(Math.floor(f) - i0); };
+    const exD = new Set();                                     // one $ label per exit point (the 50K + 25K #2 share it)
     if (st.show.tr) for (const r of [...st.tr.closed, ...st.tr.open]) {
       for (const [t, p, cl] of [[r.t, r.e, r.color], [r.xt, r.x, (r.usd || 0) >= 0 ? C.up : C.dn]]) {
         if (t == null || p == null) continue; const x = at(t); if (x == null) continue;
@@ -280,14 +315,19 @@ function mount(root, ctx) {
         const beam = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, H * 0.45, 6), new T.MeshBasicMaterial({ color: new T.Color(cl), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
         beam.position.set(x, Y(p) + H * 0.225, 0.35); root.add(beam);
       }
+      const xk = r.xt + ':' + r.x;
+      if (r.xt != null && r.x != null && r.usd != null && c.h && c.h.textSprite && at(r.xt) != null && !exD.has(xk)) { exD.add(xk);   // v8: the exit's $ then R, floating over its beacon
+        const lbl = c.h.textSprite(B.moneyS(r.usd) + (r.r != null ? ' ' + (r.r >= 0 ? '+' : '') + r.r.toFixed(1) + 'R' : ''), { height: 0.22, color: r.usd >= 0 ? C.up : C.dn, font: FN });
+        lbl.position.set(Math.max(-W / 2 + lbl.scale.x / 2 + 0.3, at(r.xt)), Y(r.x) + 0.42, 0.9); root.add(lbl);
+      }
     }
     if (st.show.lv && c.h && c.h.glowSprite) for (const s0 of st.lv.sweeps) { const x = at(s0.t); if (x == null) continue; const hz = c.h.glowSprite('#ff8a50', 0.9); hz.scale.set(1.4, 0.55, 1); hz.material.opacity = 0.55; hz.position.set(x, Y(s0.price), 0.2); root.add(hz); }
     // the last price as a floating label
-    if (c.h && c.h.textSprite) { const lb = bars[m - 1], t = c.h.textSprite(fmt(lb.c), { height: 0.26, color: lb.c >= lb.o ? C.up : C.dn, font: FN }); t.position.set(Math.min(W / 2 - t.scale.x / 2, X(m - 1) + t.scale.x / 2 + 0.15), Y(lb.c) + 0.22, 0.4); root.add(t); }
+    if (c.h && c.h.textSprite) { const lb = bars[m - 1], t = c.h.textSprite(fmt(lb.c), { height: 0.26, color: lb.c >= lb.o ? C.up : C.dn, font: FN }); t.position.set(Math.min(W / 2 - t.scale.x / 2, X(m - 1) + t.scale.x / 2 + 0.15), Y(lb.c) + 0.38, 0.9); root.add(t); }
     const cam = c.camera;
     return {
       update(dt, t) { const asp = Math.max(0.4, cam.aspect || 1), yaw = O.yaw + (O.drag || RM ? 0 : Math.sin(t * 0.00025) * 0.06), r = Math.max(5, Math.min(14, 3.25 / (0.315 * asp)));   // fit the 6-unit chart to the view's width
-        cam.position.set(Math.sin(yaw) * r * Math.cos(O.pitch), Math.sin(O.pitch) * r, Math.cos(yaw) * r * Math.cos(O.pitch)); cam.lookAt(0.2, -0.2, 0); },
+        cam.position.set(Math.sin(yaw) * r * Math.cos(O.pitch), Math.sin(O.pitch) * r, Math.cos(yaw) * r * Math.cos(O.pitch)); cam.lookAt(0.2, 0.35, 0); },
       resize() {}, dispose() {}, still: !!RM,
     };
   }
@@ -311,9 +351,16 @@ function mount(root, ctx) {
     const src = st.src, post0 = st.post;
     st.lvT = setTimeout(() => {
       if (src !== st.src) return;
-      const L = levelsFast(src.map((b) => [b.t, b.o, b.h, b.l, b.c]), post0, num(post0 && post0.tick) || 0.25);
-      st.lv = { levels: L.levels.map((x) => ({ ...x, t: src[Math.min(x.i0, src.length - 1)] ? src[Math.min(x.i0, src.length - 1)].t : 0 })),
-        sweeps: L.sweeps.map((x) => ({ ...x, t: src[x.i].t })) };
+      const raw = src.map((b) => [b.t, b.o, b.h, b.l, b.c]), tk = num(post0 && post0.tick) || 0.25;
+      const L = levelsFast(raw, post0, tk), E = eqLevels(raw, tk);
+      const tOf = (i) => (src[Math.min(i, src.length - 1)] ? src[Math.min(i, src.length - 1)].t : 0);
+      st.lv = { levels: L.levels.concat(E.levels).map((x) => ({ ...x, t: tOf(x.i0) })), sweeps: L.sweeps.concat(E.sweeps).map((x) => ({ ...x, t: src[x.i].t })) };
+      // v8: a sweep the screen has not shown yet plays its "taken" animation once (on the first load: only the newest one, if in the last 2 h)
+      const key = (x) => x.k + ':' + x.t, now0 = performance.now();
+      if (!st.seenSw) { st.seenSw = new Set(st.lv.sweeps.map(key)); const nw = st.lv.sweeps.slice().sort((a, b) => b.t - a.t)[0]; if (nw && src.length && src[src.length - 1].t - nw.t <= 7200) st.seenSw.delete(key(nw)); }
+      st.anim = st.lv.sweeps.filter((x) => !st.seenSw.has(key(x))).map((x) => ({ k: x.k, t0: now0 + 350 }));
+      for (const x of st.lv.sweeps) st.seenSw.add(key(x));
+      if (RM) st.anim = [];
       draw();
     }, 0);
     st.tr = st.post ? tradesOf(st.post) : { open: [], closed: [], groups: [] };
@@ -403,7 +450,8 @@ function mount(root, ctx) {
   }
 
   // ---------------------------------------------------------------- drawing (only on demand)
-  function draw() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  function draw() { st.dirty = true; if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  const low = () => { const h = document.documentElement.classList; return h.contains('x-lowpower') || h.contains('x-calm') || !!(NS.motion && NS.motion.low && NS.motion.low()); };   // the page's low tier: no glow passes
   function frame(ts) {
     st.raf = 0; st.frames = (st.frames || 0) + 1;
     if (st.mom && !st.drag) {                                  // the momentum after a flick
@@ -415,9 +463,13 @@ function mount(root, ctx) {
       st.right += (st.snap - st.right) * 0.22;
       if (Math.abs(st.snap - st.right) < 0.05) { st.right = st.snap; st.snap = null; fit(); } else clampRight();
     }
-    const p0 = performance.now(); paint(ts); st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest paint, for the budget tests
-    const pulsing = !RM && ts - st.pulseT < 900;
-    if (st.mom || pulsing || st.snap != null || ts - (st.scanT || -1e9) < 650) draw();
+    if (st.mom || st.snap != null) st.dirty = true;
+    const p0 = performance.now();
+    if (st.dirty) { st.dirty = false; st.lowFx = low(); paint(ts); }    // v8 perf: the chart repaints only when the view or the data changed
+    const fxOn = fxPaint(ts);                                  // the fx layer every animation frame (cheap)
+    st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest frame of the chart, for the budget tests
+    if (st.mom || st.snap != null) draw();
+    else if (fxOn && !st.raf && st.alive) st.raf = requestAnimationFrame(frame);
   }
   function clampRight() {
     const n = st.bars.length, vis = plotW() / st.bw;
@@ -430,7 +482,7 @@ function mount(root, ctx) {
     const w = Math.round(r.width), h = Math.round(r.height);
     if (!w || !h) return;
     if (!st.w) st.bw = Math.max(4, Math.min(12, (w - 64) / 58));       // the first view: about 58 bars (~5 hours of 5m) on any width
-    if (w !== st.w || h !== st.h || cv.width !== Math.round(w * dpr)) { st.w = w; st.h = h; for (const c of [cv, cvB]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } st.dpr = dpr; }
+    if (w !== st.w || h !== st.h || cv.width !== Math.round(w * dpr)) { st.w = w; st.h = h; for (const c of [cv, cvB, cvX]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } st.dpr = dpr; }
     placeThumb();
     if (st.follow) fit();
     draw();
@@ -453,6 +505,7 @@ function mount(root, ctx) {
     g.stroke();
   }
   function beacon(x, y, col) {
+    if (st.lowFx) return;
     g.save(); g.globalCompositeOperation = 'lighter';
     const bg = g.createLinearGradient(0, TOP, 0, y); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(1, col);
     g.globalAlpha = 0.35; g.fillStyle = bg; g.fillRect(x - 1, TOP, 2, Math.max(0, y - TOP));
@@ -460,6 +513,7 @@ function mount(root, ctx) {
     g.globalAlpha = 0.45; g.fillStyle = rg; g.fillRect(x - 12, y - 12, 24, 24); g.restore();
   }
   function haze(x, y, side) {
+    if (st.lowFx) return;
     const r = Math.max(14, Math.min(42, st.bw * 4));
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(2, 1);
     const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, 'rgba(255,170,80,0.34)'); hg.addColorStop(0.45, 'rgba(255,77,106,0.16)'); hg.addColorStop(1, 'rgba(255,77,106,0)');
@@ -468,6 +522,17 @@ function mount(root, ctx) {
     for (let k = 1; k <= 3; k += 1) { const yy = y - side * (6 + k * 6); g.beginPath();
       for (let dx = -r * 1.4; dx <= r * 1.4; dx += 3) { const yv = yy + Math.sin(dx / 5 + k * 1.7) * 1.6; if (dx === -r * 1.4) g.moveTo(x + dx, yv); else g.lineTo(x + dx, yv); }
       g.globalAlpha = 0.9 - k * 0.25; g.stroke(); }
+    g.restore();
+  }
+  // v8: the price's light trail (the last 48 closes, additive, brightening toward now) + a short particle burst from the newest
+  // candle when new bars land (up = sparks rise, down = they fall). Both are drawn from the real closes only.
+  function trail(i0, i1, S, ts) {
+    const n = st.bars.length, a = Math.max(i0, n - 48), b = Math.min(i1, n - 1); if (b - a < 2 || st.stale) return;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+    for (let i = a + 1; i <= b; i += 1) { const f = (i - a) / (b - a); g.strokeStyle = 'rgba(218,203,240,' + (0.05 + 0.4 * f * f).toFixed(3) + ')'; g.lineWidth = 1 + 1.5 * f;
+      g.beginPath(); g.moveTo(xOf(i - 1), S.y(st.bars[i - 1].c)); g.lineTo(xOf(i), S.y(st.bars[i].c)); g.stroke(); }
+    if (b === n - 1) { const hx = xOf(b), hy = S.y(st.bars[b].c), rg = g.createRadialGradient(hx, hy, 0, hx, hy, 9); rg.addColorStop(0, 'rgba(255,255,255,0.9)'); rg.addColorStop(1, 'rgba(218,203,240,0)'); g.fillStyle = rg; g.fillRect(hx - 9, hy - 9, 18, 18);
+      const lb = st.bars[b]; fxG.spark = { hx, hy, up: lb.c >= lb.o }; }
     g.restore();
   }
   let bc = null;
@@ -482,7 +547,32 @@ function mount(root, ctx) {
   }
   function vline(x, y0, y1, color, dash) { g.strokeStyle = color; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(Math.round(x) + 0.5, y0); g.lineTo(Math.round(x) + 0.5, y1); g.stroke(); g.setLineDash([]); }
 
+  let fxG = { taken: [], spark: null, pill: null, PW: 0, PH: 0 }, fxWas = false;
+  /** the fx layer: the price pill's pulse, the data scan line, the spark burst, the 'taken' rings. Returns true while something moves. */
+  function fxPaint(ts) {
+    const pa = ts - st.pulseT, sa = ts - (st.scanT || -1e9), tk = fxG.taken.filter(() => st.anim).map((x) => ({ ...x, a: (ts - ((st.anim.find((y) => y.k === x.k) || {}).t0 || -1e9)) / 1200 })).filter((x) => x.a < 1);
+    const on = !RM && (pa < 900 || sa < 900 || tk.length > 0);
+    if (!on && !fxWas) return false;
+    const dpr = st.dpr || 1; gX.setTransform(1, 0, 0, 1, 0, 0); gX.clearRect(0, 0, cvX.width, cvX.height); fxWas = on;
+    if (!on) return false;
+    const G0 = g; g = gX; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.save(); g.beginPath(); g.rect(0, 0, st.w, st.h); g.clip(); g.globalCompositeOperation = 'lighter';
+    if (fxG.pill && pa < 900) { const k = 1 - pa / 900, P0 = fxG.pill, rg = g.createRadialGradient(P0.x + P0.w / 2, P0.y + 10, 4, P0.x + P0.w / 2, P0.y + 10, 30);
+      rg.addColorStop(0, P0.col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.55 * k; g.fillStyle = rg; g.fillRect(P0.x - 16, P0.y - 20, P0.w + 32, 60); g.globalAlpha = 1; }
+    if (sa >= 0 && sa < 650 && fxG.PH) { const sy = TOP + fxG.PH * (sa / 650), sg = g.createLinearGradient(0, sy - 18, 0, sy + 2); sg.addColorStop(0, 'rgba(157,89,238,0)'); sg.addColorStop(1, 'rgba(157,89,238,0.35)');
+      g.fillStyle = sg; g.fillRect(0, sy - 18, fxG.PW, 20); hline(sy, 0, fxG.PW, 'rgba(218,203,240,0.8)'); }
+    if (fxG.spark && sa > 0 && sa < 900) { const p0 = sa / 900, S0 = fxG.spark, col = S0.up ? '119,219,137' : '255,77,106';
+      for (let k = 0; k < 16; k += 1) { const ang = (k / 16) * Math.PI - (S0.up ? Math.PI : 0), sp = 18 + (k * 7) % 22, px = S0.hx + Math.cos(ang) * sp * p0 * 1.2, py = S0.hy + Math.sin(ang) * sp * p0 * 1.4 + (S0.up ? -10 : 10) * p0;
+        g.fillStyle = 'rgba(' + col + ',' + (0.9 * (1 - p0)).toFixed(3) + ')'; g.fillRect(px - 1, py - 1, 2, 2); } }
+    for (const T0 of tk) { if (T0.a <= 0) continue;
+      g.strokeStyle = 'rgba(' + T0.rgb + ',' + (1 - T0.a).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(T0.xs, T0.sy0, 4 + T0.a * 26, 0, Math.PI * 2); g.stroke();
+      const px = T0.xs - (T0.xs - T0.xa) * T0.a, pg = g.createLinearGradient(px - 40, 0, px + 40, 0); pg.addColorStop(0, 'rgba(255,255,255,0)'); pg.addColorStop(0.5, 'rgba(255,255,255,' + (0.9 * (1 - T0.a)).toFixed(3) + ')'); pg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = pg; g.fillRect(px - 40, T0.y - 1.5, 80, 3); }
+    g.restore(); g = G0;
+    return true;
+  }
   function paint(ts) {
+    fxG = { taken: [], spark: null, pill: null, PW: 0, PH: 0 };
     if (!st.w) return;
     const dpr = st.dpr || 1;
     gF.setTransform(dpr, 0, 0, dpr, 0, 0); gB.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -585,14 +675,18 @@ function mount(root, ctx) {
         const y = S.y(L.price); if (y < TOP || y > TOP + PH) continue;
         const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
         if (xa > PW) continue;
-        const col = L.src === 'pc' ? C.violet : C.gold;
-        const rgb = L.src === 'pc' ? '157,89,238' : '241,193,75';  // v7: a laser plane: an additive light band + a bright core line
+        const col = L.src === 'pc' ? C.violet : L.src === 'eq' ? '#dacbf0' : C.gold;
+        const rgb = L.src === 'pc' ? '157,89,238' : L.src === 'eq' ? '218,203,240' : '241,193,75';  // v7 laser plane; v8: cut where the price took it
+        const swp = st.lv.sweeps.find((x) => x.k === L.k), sf = swp ? idxOf(st.bars, swp.t, st.tf) : -1, xs = swp && sf >= 0 ? Math.min(PW, xOf(Math.floor(sf))) : PW;
         g.save(); g.globalCompositeOperation = 'lighter';
         const lg = g.createLinearGradient(0, y - 10, 0, y + 10); lg.addColorStop(0, 'rgba(' + rgb + ',0)'); lg.addColorStop(0.5, 'rgba(' + rgb + ',0.13)'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
-        g.fillStyle = lg; g.fillRect(xa, y - 10, PW - xa, 20);
-        const fx = g.createLinearGradient(xa, 0, PW, 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.7)');
-        g.globalCompositeOperation = 'source-over'; hline(y, xa, PW, fx, [], 1); hline(y, xa, PW, 'rgba(255,255,255,0.18)', [], 0.5); g.restore();
-        const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        g.fillStyle = lg; g.fillRect(xa, y - 10, Math.max(0, xs - xa), 20);
+        const fx = g.createLinearGradient(xa, 0, Math.max(xa + 1, xs), 0); fx.addColorStop(0, 'rgba(' + rgb + ',0.2)'); fx.addColorStop(0.15, 'rgba(' + rgb + ',0.85)'); fx.addColorStop(1, 'rgba(' + rgb + ',0.75)');
+        g.globalCompositeOperation = 'source-over'; hline(y, xa, xs, fx, [], 1); hline(y, xa, xs, 'rgba(255,255,255,0.18)', [], 0.5);
+        if (swp && xs < PW) { hline(y, xs, PW, 'rgba(' + rgb + ',0.32)', [2, 4], 1); used.push({ x: xs + 3, y: y - 14, w: 34, h: 11 }); text('TAKEN', xs + 4, y - 8, 'rgba(' + rgb + ',0.9)', '800 8.5px ' + FN); }
+        if (swp && st.anim && st.anim.some((x) => x.k === L.k)) fxG.taken.push({ k: L.k, xs, xa, y, sy0: S.y(swp.price), rgb });   // v8: its "taken" animation runs on the fx layer
+        g.restore();
+        const short = L.label.replace('Equal highs', 'EQH').replace('Equal lows', 'EQL').replace('New York', 'NY').replace('London', 'LDN').replace('Globex high', 'ONH').replace('Globex low', 'ONL').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
       }
@@ -637,7 +731,8 @@ function mount(root, ctx) {
       g.fillStyle = cg; g.fill(P[k]); g.restore();
     }
     if (forming) { g.strokeStyle = ink(forming.up); g.lineWidth = 1; g.strokeRect(forming.x - body / 2 + 0.5, forming.ya + 0.5, body - 1, forming.hh - 1); }
-    if (!st.stale && !st.drag && !st.mom && st.snap == null) bloom(P, ink);   // v7: bloom (a cheap downsample-and-add glow; skipped while the finger moves)
+    if (!st.stale && !st.drag && !st.mom && st.snap == null && !st.lowFx) bloom(P, ink);   // v7: bloom (candle paths at 1/5 scale; skipped while the finger moves)
+    if (!st.lowFx) trail(i0, i1, S, ts);
     g.globalAlpha = 1;
     // trades: entry arrows (account colour), exit dots with $
     const lab = [];
@@ -661,7 +756,8 @@ function mount(root, ctx) {
         g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
         if (r.usd == null) continue;
         const same = lab.find((L) => Math.abs(L.x - x) < 2 && Math.abs(L.py - y) < 2);   // the 50K + 25K #2 exit on one dot: one $ (their sum)
-        if (same) { same.usd += r.usd; same.t = B.moneyS(same.usd); same.good = same.usd >= 0; } else lab.push({ x, py: y, y: y + (r.s > 0 ? -14 : 14), usd: r.usd, t: B.moneyS(r.usd), good });
+        const rT = r.r != null ? ' · ' + (r.r >= 0 ? '+' : '') + r.r.toFixed(1) + 'R' : '';   // v8: $ first, R second (the same signal's R once)
+        if (same) { same.usd += r.usd; same.t = B.moneyS(same.usd) + same.rT; same.good = same.usd >= 0; } else lab.push({ x, py: y, y: y + (r.s > 0 ? -14 : 14), usd: r.usd, rT, t: B.moneyS(r.usd) + rT, good });
       }
       // the open trade: entry / stop / target with $ at each
       for (const r of st.tr.groups) {
@@ -671,7 +767,8 @@ function mount(root, ctx) {
           if (p == null) continue;
           const y = S.y(p); if (y < TOP - 2 || y > TOP + PH + 2) continue;
           hline(y, ex, PW, col, dash, 1.4);
-          const usd = kind === 'Entry' ? (r.tags.length > 1 ? ' ' + r.tags.join(' + ') : '') : ' ' + B.moneyS((p - r.e) * r.s * q * MICRO_USD);
+          const rk = r.sl != null && r.sl !== r.e ? ((st.bars[n - 1].c - r.e) * r.s) / Math.abs(r.e - r.sl) : null;   // v8: the open trade's R now (last close vs entry, over the stop distance)
+          const usd = kind === 'Entry' ? (r.tags.length > 1 ? ' ' + r.tags.join(' + ') : '') + (rk != null ? ' ' + (rk >= 0 ? '+' : '') + rk.toFixed(1) + 'R' : '') : ' ' + B.moneyS((p - r.e) * r.s * q * MICRO_USD);
           pill(kind + usd, PW - 4, y, 'rgba(7,5,11,0.86)', col, 'right');
         }
         if (r.sl != null && r.tp != null) {                    // the risk / reward zones, faint
@@ -697,11 +794,8 @@ function mount(root, ctx) {
     const lyy = S.y(st.bars[n - 1].c), cyy0 = st.cross ? Math.max(TOP, Math.min(TOP + PH, st.cross.y)) : -99;
     for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10px ' + FN); }
     // the right-edge price label: pulses when the price changes
-    const age0 = ts - st.pulseT, pulse = !RM && age0 < 900 ? 1 - age0 / 900 : 0;
-    g.save();
-    if (pulse) { g.shadowColor = lcol; g.shadowBlur = 18 * pulse; }
+    fxG.pill = { x: PW + 2, y: ly - 10, w: AX_R - 4, col: lcol };   // its pulse glow lives on the fx layer
     g.fillStyle = lcol; roundRect(PW + 2, ly - 10, AX_R - 4, 20, 5); g.fill();
-    g.restore();
     text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 10.5px ' + FN, 'center');
     // the time axis
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(0, TOP + PH, st.w, AX_B);
@@ -715,14 +809,7 @@ function mount(root, ctx) {
       vline(x, TOP + PH, TOP + PH + 4, C.line);
       text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px ' + FF, 'center');
     }
-    // v7: the data scan line (650 ms after new bars)
-    const sa = ts - (st.scanT || -1e9);
-    if (sa >= 0 && sa < 650) {
-      const sy = TOP + PH * (sa / 650);
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const sg = g.createLinearGradient(0, sy - 18, 0, sy + 2); sg.addColorStop(0, 'rgba(157,89,238,0)'); sg.addColorStop(1, 'rgba(157,89,238,0.35)');
-      g.fillStyle = sg; g.fillRect(0, sy - 18, PW, 20); hline(sy, 0, PW, 'rgba(218,203,240,0.8)'); g.restore();
-    }
+    fxG.PW = PW; fxG.PH = PH;
     // the crosshair
     const X = st.cross;
     if (X) {
@@ -891,6 +978,7 @@ function mount(root, ctx) {
   document.addEventListener('visibilitychange', onVis);
   const tick = setInterval(() => { if (!document.hidden) { if (!shared || st.demo) poll(false); words(); } }, shared ? 30000 : POLL_MS);
   const ageTick = setInterval(() => { if (!document.hidden) words(); }, 30000);
+  // (v8 tried a scroll parallax on the back layer: it moved the price grid and volume against the candles, so it is off: readability first)
   const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
   resize();
@@ -905,5 +993,5 @@ function mount(root, ctx) {
   return api;
 }
 
-NS.chart = { mount, pure: { levelsFast, barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
+NS.chart = { mount, pure: { levelsFast, eqLevels, barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
 try { window.dispatchEvent(new Event('nqx-chart-ready')); } catch (e) { /* mount on load */ }

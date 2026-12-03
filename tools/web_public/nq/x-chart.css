@@ -115,3 +115,8 @@
 .xch-leg .lnum { font-weight: 600; font-family: var(--x-data, ui-monospace, Menlo, monospace); }
 .xch-card .x-micro { margin-left: auto; margin-right: 6px; }
 .xch-card .xch-src { margin-left: 0; }
+
+/* v8 perf: the fx layer on top (pulse, scan line, sparks, 'taken'); it follows the front layer in the CSS tilt */
+.xch-cvx { pointer-events: none; }
+.xch-box.d3 .xch-cvx { transform: rotateX(13deg) translateZ(16px); }
+.xch-box.gl3d .xch-cvx { opacity: 0; }
