@@ -83,6 +83,31 @@ def main() -> int:
     t = G.tiny(g) or {}
     check("the graduation card id riding the public bzl block is neutral (no BLITZ)", t.get("card") and "blitz" not in str(t["card"]).lower(), t)
 
+    # D7 re-RT: the graduation card lands in tools/web_public/business/decisions.json (public site): neutral words, no code paths
+    import re as _re
+    import tempfile
+    feed = {"bzl": {"on": True, "account": "Sim101", "g": "graduated", "f": 41, "n": 41, "pf": 1.6, "net": 2100, "dd": -600,
+                    "slip": 1.2, "pm": 800, "ga": "the ATLAS funded 25K", "gs": "$150 risk a trade", "since": "2027-01-20"}}
+    with tempfile.TemporaryDirectory() as td:
+        dp = os.path.join(td, "decisions.json")
+        json.dump({"v": 1, "kind": "olympus-decisions", "items": []}, open(dp, "w"))
+        c = G.card_from_feed(feed)
+        r = G.add_card(c, dp)
+        raw = open(dp, encoding="utf-8").read()
+        it = (json.loads(raw).get("items") or [{}])[0]
+        check("public card: added once, the owner's question in neutral words",
+              r.get("added") and it.get("question", "").startswith("Lab lane graduated: put it on the ATLAS funded 25K"), (r, it.get("question")))
+        check("public card: never says BLITZ anywhere in decisions.json", "blitz" not in raw.lower(), raw[:400])
+        paths = _re.findall(r"(?:engine|tools|data|research)/[\w./-]+|\b\w+\.(?:py|json)\b", raw)
+        check("public card: no code / file paths in decisions.json", not paths, paths)
+        check("public card: still a real card ($ impact, yes/no/later, the typed live phrase)", "$" in it.get("impact", "")
+              and it.get("options") == ["yes", "no", "later"] and "live phrase" in it.get("applies", ""), it)
+        raw_in = dict(G.card(dict(n=41, pf=1.6, net=2100, dd=-600, slip=1.2, per_month=800), {}), status="open")
+        dp2 = os.path.join(td, "d2.json")
+        json.dump({"v": 1, "kind": "olympus-decisions", "items": []}, open(dp2, "w"))
+        G.add_card(raw_in, dp2)
+        check("add_card neutralizes a raw card too (any caller)", "blitz" not in open(dp2, encoding="utf-8").read().lower())
+
     n = sum(RES)
     print(f"\n{n}/{len(RES)} passed")
     return 0 if n == len(RES) else 1

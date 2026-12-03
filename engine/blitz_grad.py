@@ -61,6 +61,35 @@ def public_sim(s) -> str:
     return t if _SIM_RX.match(t) else "a Sim account"
 
 
+# D7 re-RT 2026-12-02: the card lands in tools/web_public/business/decisions.json (public site): the hidden lane is "Lab lane" there
+# and no code / file path rides it. Applied where the card leaves the PC's private files (card_from_feed, add_card).
+_PAREN_PATH_RX = re.compile(r"\s*\([^()]*(?:engine|tools|data|research)/[^()]*\)")
+_PATH_RX = re.compile(r"(?:engine|tools|data|research)/[\w./-]+|\b[\w-]+\.(?:py|json)\b")
+PUBLIC_SOURCE = "the practice lane's tracker on the PC (its status post)"
+
+
+def _neutral(t: str) -> str:
+    t = _PAREN_PATH_RX.sub("", str(t))
+    t = re.sub(r"(?i)\bBLITZ\b", "Lab lane", t)
+    t = _PATH_RX.sub("the bot", t)
+    return re.sub(r"\s{2,}", " ", t).strip()
+
+
+def public_card(item: dict) -> dict:
+    """The Decide card as it may appear on the public site: neutral lane name, no paths (numbers and options unchanged)."""
+    out = {}
+    for k, v in (item or {}).items():
+        if k == "source":
+            out[k] = PUBLIC_SOURCE
+        elif k == "from":
+            out[k] = "lab_grad"
+        elif isinstance(v, str) and k not in ("id", "status", "added"):
+            out[k] = _neutral(v)
+        else:
+            out[k] = v
+    return out
+
+
 BACKTEST = "2026 backtest at $150 a trade: +$934 a month Jan-Jun, +$689 Jul-Nov; 2021-25 only about +$73 a month (weak)"
 
 
@@ -243,7 +272,7 @@ def add_card(item: dict, path: str = DECISIONS) -> dict:
         return {"ok": False, "why": "not a BLITZ graduation card"}
     if any(str(i.get("id")) == DECIDE_ID for i in doc["items"]):
         return {"ok": True, "added": False, "why": "already on the Decide card"}
-    doc["items"] = doc["items"] + [dict(item, status="open")]
+    doc["items"] = doc["items"] + [dict(public_card(item), status="open")]
     doc["updated"] = dt.date.today().isoformat()
     _wj(path, doc)
     return {"ok": True, "added": True}
@@ -259,7 +288,7 @@ def card_from_feed(feed) -> dict | None:
     n = b.get("f") if b.get("f") is not None else b.get("n")   # "f" = forward (graduation) trades; "n" in lane_tiny is today's closes
     st = {"n": n, "pf": b.get("pf"), "net": b.get("net") or 0, "dd": b.get("dd") or 0, "slip": b.get("slip"),
           "per_month": b.get("pm") or 0}
-    return card(st, {"account": b.get("account"), "grad_account": b.get("ga"), "grad_size": b.get("gs")}, b.get("since"))
+    return public_card(card(st, {"account": b.get("account"), "grad_account": b.get("ga"), "grad_size": b.get("gs")}, b.get("since")))
 
 
 def main(argv=None) -> int:
