@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Cockpit lab</title>
 <link rel="stylesheet" href="x-design.css?v=7" onerror="this.remove()">
-<script defer src="x-icons.js?v=1" onerror="this.remove()"></script><script defer src="x-design.js?v=7" onerror="this.remove()"></script>
+<script defer src="x-icons.js?v=2" onerror="this.remove()"></script><script defer src="x-design.js?v=7" onerror="this.remove()"></script>
 <link rel="stylesheet" href="x-motion.css?v=2" onerror="this.remove()">
 <script defer src="x-motion.js?v=1" onerror="this.remove()"></script>
 <link rel="stylesheet" href="x-gl.css?v=2" onerror="this.remove()">
@@ -24,7 +24,7 @@
 <!-- DASH v5 lane "cockpit": the live trade cockpit alone. ?demo=1 = fixture data (labelled DEMO DATA); &s=long|short|be|flat|stale|none|all -->
 <p class="lab-h">Cockpit lab · <a href="?demo=1&amp;s=all">all</a><a href="?demo=1&amp;s=long">long pair</a><a href="?demo=1&amp;s=short">ATLAS short</a><a href="?demo=1&amp;s=be">break-even</a><a href="?demo=1&amp;s=stale">stale</a><a href="?demo=1&amp;s=flat">flat</a><a href="?demo=1&amp;s=none">no report</a><a href="?">real feed</a></p>
 <div id="lab"></div>
-<script defer src="../pc_feed.js?v=n12"></script>
+<script defer src="../pc_feed.js?v=n14"></script>
 <script type="module">
   import './x-cockpit.js?v=3';
   const q = new URLSearchParams(location.search), demo = q.get('demo') === '1', s = q.get('s') || 'long', lab = document.getElementById('lab');

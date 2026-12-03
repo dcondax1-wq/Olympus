@@ -90,7 +90,7 @@
   function loadFeed() {
     if (w.PC_FEED) return Promise.resolve(w.PC_FEED);
     return new Promise(function (res) {
-      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n13'; s.async = true;
+      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n14'; s.async = true;
       s.onload = function () { res(w.PC_FEED || null); }; s.onerror = function () { res(null); };
       d.head.appendChild(s);
     });

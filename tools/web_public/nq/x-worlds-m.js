@@ -323,7 +323,7 @@ export function mount(host, ctx) {
   };
   const refresh = async () => {
     await Promise.all([loadScript(REL(base, './x-design.js?v=7'), () => !!(NS.design && NS.design.sheet)),
-      loadScript(REL(base, '../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+      loadScript(REL(base, '../pc_feed.js?v=n14'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
     const A = await accountsApi(base); if (!alive) return;
     if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }
     const t = Date.now() / 1000; let src = null;

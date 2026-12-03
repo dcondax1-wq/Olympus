@@ -731,7 +731,7 @@ function loadScript(src, test) {
 }
 async function load0(base, feed) {
   const F = isObj(feed) ? feed : {}, u = (p) => new URL(p, base).href;
-  await Promise.all([loadScript(u('../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  await Promise.all([loadScript(u('../pc_feed.js?v=n14'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
     try { return await Promise.race([P.fetchLatest({ feedUrl: u('../status_feed.json') }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; } })();
   if (isObj(F.json)) EARLY = F.json;   // frame's ctx.feed.json: { '../home.json': Promise, ... }
@@ -775,7 +775,7 @@ export function mount(host, ctx) {
   };
   skeleton(host);
   // the design kit is a deferred classic script on the page: wait for it briefly, then draw with whatever is there
-  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=7', base).href, () => !!KIT()));
+  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=2', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=7', base).href, () => !!KIT()));
   ready.then(refresh);
   if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
   return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };

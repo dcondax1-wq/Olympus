@@ -51,8 +51,8 @@
   sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
   play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
-<script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
-<script src="../olympus/olympus.js?v=o31" data-app="nq"></script>
+<script defer src="../pc_feed.js?v=n14"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
+<script src="../olympus/olympus.js?v=o33" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
@@ -115,7 +115,7 @@ html.nqgl-show .nqgl-canvas { opacity: 1; }
     <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds land brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds land brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=2" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
   <i hidden class="nqf-lanehome" data-nqx="features" data-src="x-features.js?v=2" data-css="x-features.css?v=2" data-module></i><!-- v7: the features lane (radar, shield) lives in Command's tiles: loaded by x-frame-cmd.js through NQF.need('features'), never auto-mounted -->
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
@@ -235,7 +235,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     <section class="nqx-slot" id="nqx-core" data-nqx="core" data-src="x-core.js?v=1" data-css="x-core.css?v=1" data-h="955" aria-label="Core: the supercomputer and its simulations" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden>
-    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=3" data-css="x-market.css?v=3" data-h="2720" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
+    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=4" data-css="x-market.css?v=4" data-h="2720" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden>
     <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=3" data-css="x-ports.css?v=3" data-module data-h="1735" aria-label="Data Ports: every feed and its age" hidden></section>
@@ -413,6 +413,6 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=71" defer></script><script src="x-frame-cmd.js?v=71" defer></script>
+<script src="nqnav.js?v=9" defer></script><script src="x-frame.js?v=71" defer></script><script src="x-frame-cmd.js?v=71" defer></script>
 </body>
 </html>
