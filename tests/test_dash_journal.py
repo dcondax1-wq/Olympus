@@ -329,10 +329,15 @@ def tunnel_section():
                     print("[SKIP] g. 3D tunnel: x-gl.js not in this checkout")
                     continue
                 ctx, p, errs, seen, off = AK.page(br, origin, reduced=(mode == "poster"))
-                p.goto(lab + ("?demo=1" if mode == "poster" else "?demo=1&gl=high&glmode=blit"))
+                p.goto(lab + ("?demo=1" if mode == "poster" else "?demo=1&gl=high"))
                 p.wait_for_function("window.NQX && NQX.journal.last && NQX.journal.last.ready() && NQX.journal.last.tunnel()", timeout=60000)
                 p.evaluate("document.querySelector('.xj-tunhost').scrollIntoView()")
-                p.wait_for_timeout(5200 if mode == "3d" else 600)   # past the 4.5 s own watchdog
+                p.wait_for_timeout(600)
+                if mode == "3d":
+                    try:   # the engine's warm-up can be slow in a software-GL headless run: wait for the first 3D frame (then back from the poster)
+                        p.wait_for_function("(() => { const s = NQX.journal.last.tunnel().state(); return s.live && s.view && s.view.frames > 0; })()", timeout=20000)
+                    except Exception:
+                        pass
                 st = p.evaluate("NQX.journal.last.tunnel().state()")
                 n = p.evaluate("NQX.journal.last.S.view.length")
                 check(f"g. [{mode}] the tunnel holds one gate per trade in view", st["n"] == n == 10, (st, n))

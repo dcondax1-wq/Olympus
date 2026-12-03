@@ -705,7 +705,7 @@ function mount(el, ctx) {
   function mount3d(R) {
     const G = window.NQX && window.NQX.gl;
     if (!G || typeof G.view !== 'function' || !R.F || R.v3) return;
-    const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box);
+    const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box); R.glBox = box;
     const t = R.t, B = R.F.bars, n = B.length;
     try {
       R.v3 = G.view(box, (c) => {
@@ -756,7 +756,10 @@ function mount(el, ctx) {
           },
           dispose() {},
         };
-      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => {}; } });
+      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
+      // switch to 3D the moment the first 3D frame lands, even when the replay is paused (paint() is not running then)
+      let tries = 0; const on = setInterval(() => { tries++; if (S.R !== R || !R.v3 || tries > 60) { clearInterval(on); return; }
+        if (!R.on3d && (R.v3.frames > 0 || box.classList.contains('nqgl-drawn')) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); clearInterval(on); } }, 250);
     } catch (_) { R.v3 = null; }
   }
   /** the time at the playhead: a bar's close (bars) or a share of entry..exit (sketch) */
@@ -770,7 +773,7 @@ function mount(el, ctx) {
     const R = S.R; if (!R) return;
     const t = R.t, at = atTime(R);
     const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
-    if (R.v3 && !R.on3d && R.v3.frames > 0 && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
+    if (R.v3 && !R.on3d && (R.v3.frames > 0 || (R.glBox && R.glBox.classList.contains('nqgl-drawn'))) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;

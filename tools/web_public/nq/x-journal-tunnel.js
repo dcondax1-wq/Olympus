@@ -206,10 +206,15 @@ export function mountTunnel(host, o) {
           dispose() {},
           still: true,
         };
-      }, { host: stage, still: true, mode: 'blit', poster: () => { S.live = false; stage.classList.add('is-poster'); drawPoster(); return () => { stage.classList.remove('is-poster'); }; } });
+      }, { host: stage, still: true, mode: 'blit', poster: () => { S.live = false; stage.classList.add('is-poster'); drawPoster(); return () => { S.live = true; stage.classList.remove('is-poster'); }; } });   // undo = the 3D took over
       S.live = true;
       // our own watchdog: no 3D frame after 4.5 s -> the drawn tunnel (never a blank or frozen stage)
-      setTimeout(() => { if (S.live && S.v && !(S.v.frames > 0)) { S.live = false; stage.classList.add('is-poster'); drawPoster(); } }, 4500);
+      setTimeout(() => { if (S.live && S.v && !((S.v.frames > 0 || view.classList.contains('nqgl-drawn')))) { S.live = false; stage.classList.add('is-poster'); drawPoster(); } }, 4500);
+      // ... and back to 3D the moment the engine's first frame lands (its warm-up can take longer on a slow phone)
+      let tries = 0; const back = setInterval(() => { tries++; if (!S.v || tries > 40) { clearInterval(back); return; }
+        if (!S.live && (S.v.frames > 0 || view.classList.contains('nqgl-drawn')) && S.v.quality !== 'off') { S.live = true; stage.classList.remove('is-poster'); if (S.v.invalidate) S.v.invalidate(600); clearInterval(back); }
+        else if (S.live && (S.v.frames > 0 || view.classList.contains('nqgl-drawn'))) clearInterval(back);
+        else if (S.v.invalidate) S.v.invalidate(400); }, 500);   // a still view: keep asking for its first frame through the engine's warm-up
     } catch (_) { S.live = false; stage.classList.add('is-poster'); drawPoster(); }
   }
 
