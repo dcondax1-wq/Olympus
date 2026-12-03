@@ -41,6 +41,10 @@ MODEL = """(now) => { const X = window.NQX.cockpit, out = {};
   bl.post.ac.acctc = ['BLITZ 25K', 'BLITZ', 'SIM']; out.blitz = X.model(bl, now);
   out.win = [X.nextWindow(now).text, X.nextWindow(now + 7 * 3600).text, X.nextWindow(now + 24 * 3600 + 9 * 3600).text];
   out.done = [X.nextWindow(now, 'LIT').text, X.nextWindow(now + 24 * 3600, 'LIT').text];
+  const ms = X.demoInput('flat', now); ms.lite = { t: now - 240, pc: { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' } };
+  out.ms = X.model(ms, now); const ms2 = X.demoInput('flat', now); ms2.lite = { t: now - 240, model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' };
+  out.ms2 = X.model(ms2, now); const ms3 = X.demoInput('flat', now); ms3.lite = { t: now - 30 * 3600, model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' };
+  out.ms3 = X.model(ms3, now);
   out.ins = [X.insOf({ ins: 'NQ' }).pv, X.insOf({}).pv, X.insOf({}).unit];
   const nq = X.demoInput('short', now); nq.post.open[0].ins = 'NQ'; out.nq = X.model(nq, now).cards[0];
   return JSON.parse(JSON.stringify(out)); }"""
@@ -76,6 +80,9 @@ def models(p):
     check("b17 LIT done for today (glance 'Done for today (10/10)'): no 'window open', next entries tomorrow 02:00 ET", F["done"] and F["next"]["done"]
           and F["next"]["text"] == "LIT done for today; next entries tomorrow 02:00 ET (in 16 h 43 min)" and "open now" not in F["next"]["text"], F["next"])
     check("b18 done on a Friday: next entries Monday 02:00, the market reopens Sunday 18:00", "next entries Monday 02:00 ET (in 64 h 43 min). The market reopens Sunday 18:00 ET" in m["done"][1], m["done"])
+    check("b17b no glance block: the post's model_state 'LIT: done for today ...' (lite.pc and lite) -> done; a day-old one -> not",
+          m["ms"]["next"].get("done") and m["ms"]["done"]["text"] == "LIT: done for today (STOP -1.02R, $-213); 1 trade a day" and "open now" not in m["ms"]["next"]["text"]
+          and m["ms2"]["next"].get("done") and not m["ms3"]["next"].get("done"), [m["ms"]["next"], m["ms3"]["next"]])
     check("b19 NinjaTrader day $ for the same 2 accounts beside the bot's trade $ (+$2,229 vs +$2,232)", F["last"]["nt"] and F["last"]["nt"]["usd"] == 2229 and round(F["last"]["usd"]) == 2232, F["last"].get("nt"))
     check("b20 instrument: a row saying NQ = $20 a point, none = MNQ $2 (labelled)", m["ins"] == [20, 2, "micros (MNQ)"] and m["nq"]["unit"] == "minis (NQ)" and m["nq"]["accts"][0]["per"] == 60, m["ins"])
 

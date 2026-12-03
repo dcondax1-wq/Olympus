@@ -104,10 +104,16 @@ function glanceRisk(lite, bot) {
 export function doneToday(lite, bot, nowS) {
   const g = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null, t = g ? num(g.t) : null;
   const b = g ? arr(g.bots).find((x) => isObj(x) && String(x.id || '').toLowerCase() === String(bot).toLowerCase()) : null;
-  if (!b || t == null || nowS - t > 6 * 3600) return null;
-  const a = B.et(t), n = B.et(nowS); if (!a || !n || a.day !== n.day) return null;
-  const txt = [b.stage, b.wait].map((x) => String(x || '')).find((x) => /done for today/i.test(x));
-  return txt ? { text: txt.replace(/[<>]/g, '').slice(0, 80), age: Math.max(0, nowS - t) } : null;
+  const sameDay = (tt) => { const x = B.et(tt), n = B.et(nowS); return tt != null && nowS - tt <= 6 * 3600 && !!x && !!n && x.day === n.day; };
+  const txt = b && sameDay(t) ? [b.stage, b.wait].map((x) => String(x || '')).find((x) => /done for today/i.test(x)) : null;
+  if (txt) return { text: txt.replace(/[<>]/g, '').slice(0, 80), age: Math.max(0, nowS - t) };
+  // fallback (a post with no glance block): the core post's model_state line "LIT: done for today (STOP -1.02R, $-213); 1 trade a day", same ET day as the post
+  const L = isObj(lite) ? lite : {}, pt = num(L.t), ms = [L.model_state, isObj(L.pc) ? L.pc.model_state : null];
+  const want = new RegExp('^\\s*' + String(bot).replace(/[^A-Za-z0-9]/g, '') + '\\s*:', 'i');
+  for (const m of ms) for (const line of (Array.isArray(m) ? m : [m]).map((x) => String(x == null ? '' : x)).join('\n').split('\n')) {
+    if (want.test(line) && /done for today/i.test(line) && sameDay(pt)) return { text: line.trim().replace(/[<>]/g, '').slice(0, 90), age: Math.max(0, nowS - pt) };
+  }
+  return null;
 }
 /** NinjaTrader's own realized $ today for these chart keys (the PC's nt block, rows [l4, id, p, u, c, r, dt]); null unless every one is known today */
 export function ntDay(lite, keys, nowS) {
