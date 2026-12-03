@@ -53,6 +53,16 @@ def sizing_checks():
     r = q_of(copy.deepcopy(LSZ), s2)
     check("mindays: live config, passed on session 1 -> session 2 makes NO trade (MFFU needs 1 day)", r["qty"] == 0
           and (LSZ.get("two_week") or {}).get("min_days") == 1, r)
+    # lead red team D4 on e1-mindays: in "auto" the session after a pass (1 traded day) made the 1-micro step before; with
+    # min_days 1 it must not jump to funded sizing on the same eval account -> 0 / lock passed (strictly fewer trades)
+    for fst in (None, {"room": 2000.0, "cum": 0.0}):
+        ra = q_of({**copy.deepcopy(LSZ), "mode": "auto", "two_week_until": 0}, {**s2, **({"funded": fst} if fst else {})})
+        check(f"mindays: auto, passed on session 1, session 2, funded state {'given' if fst else 'unknown'}: 0, lock passed",
+              ra["qty"] == 0 and ra.get("lock") == "passed", ra)
+    s3a = sz.eval_state({"2026-10-19": 3050.0, "2026-10-20": 10.0}, 0.0, session=3, today="2026-10-21")
+    ra = q_of({**copy.deepcopy(LSZ), "mode": "auto", "two_week_until": 0}, {**s3a, "funded": {"room": 2000.0, "cum": 0.0}})
+    check("mindays: auto with 2 traded days: funded sizing as before (unchanged)", ra["qty"] > 1
+          and "auto: eval passed -> funded sizing" in ra["reasons"], ra)
     from engine import multi_account as MAc
     c25 = MAc.sizing_cfg(LSZ, {"preset": "mffu_builder_25k", "rules": MAc.PRESETS["mffu_builder_25k"]["rules"], "mode": "two_week"})
     check("mindays: the Builder 25K #2 inherits min_days 1", c25["two_week"].get("min_days") == 1, c25["two_week"])

@@ -539,6 +539,12 @@ def lit_qty_core(qty: int, trade: dict, cfg: dict | None = None, room: float | N
             mind = (c.get("two_week") or {}).get("min_days", TW_DEFAULT["min_days"])
             if mind and _num(st.get("days_traded"), 1.0) < float(mind):
                 mode = "two_week"
+            elif _num(st.get("days_traded"), 1.0) < AUTO_FUNDED_DAYS:
+                # e1-mindays (lead red team D4): auto switched to funded sizing only after 2 traded days (the old min_days 2,
+                # with the 1-micro step before). With MFFU's Builder 1 day the account is still the passed EVAL then: no
+                # trade, never funded sizing on it (strictly fewer trades than before)
+                return {"qty": 0, "mult": 0.0, "lock": "passed",
+                        "reasons": reasons + ["auto: eval passed, still the eval account (< 2 traded days): no new trade"]}
             else:
                 out = lit_qty_core(qty, trade, {**c, "mode": "funded"}, room=None, max_micros=max_micros,
                                    state=st.get("funded"), learning=learning)
@@ -762,6 +768,7 @@ TW_PV, TW_COMM, TW_SLIP = 2.0, LIVE_COMM, 0.25   # MFFU MNQ round trip $1.90 = L
 TW_DLL_SLIP = 0.5                            # the soft daily loss cap assumes 2 ticks of stop slippage (2026-10-18)
 TW_50K = {"target": 3000.0, "mll": 2000.0, "lock": 100.0, "dll": 1000.0, "max_micros": 40, "scale": 1.0}
 TW_25K = {"target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 600.0, "max_micros": 20, "scale": 0.5}
+AUTO_FUNDED_DAYS = 2        # mode auto: funded sizing only from the 2nd traded day (e1-mindays: never earlier than before)
 TW_DEFAULT = {"base": "need", "need_buf": 1.0, "usd": 800.0, "ref": 25.0, "max_usd": None, "wk": True,
               "press_at": None, "press_mult": 1.0, "press_room": None, "protect_over": None, "protect_keep": 0.0,
               "room_f": 0.6, "dll_cap": True, "stop_at_target": True, "min_days": 2}
