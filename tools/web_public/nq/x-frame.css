@@ -481,3 +481,7 @@ html[data-nqf] #app > header.nqf-top::after { left: auto; right: 6px; height: 12
 .nqf-verdict[data-v="wait"] { box-shadow: 0 0 16px rgba(241, 193, 75, .4); border-color: rgba(241, 193, 75, .65) !important; }
 .nqf-verdict[data-v="halt"] { box-shadow: 0 0 16px rgba(255, 107, 129, .45); border-color: rgba(255, 107, 129, .7) !important; }
 .nqf-day b { text-shadow: 0 0 12px currentColor; }
+/* critic v7: System's "Every NQ room" row = a z1 holo panel (design's .x-holo); the read-only note = one mono micro line */
+.nqf-roomsln.x-holo { border-style: solid !important; background: linear-gradient(160deg, rgba(22, 19, 30, .78), rgba(10, 8, 16, .7)); font-family: var(--x-data, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.nqf-about > summary { font: 600 10px/1.2 var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--x-muted, #9d95b0); }
+.nqf-about > summary::before { font-family: var(--x-data, ui-monospace, monospace); }

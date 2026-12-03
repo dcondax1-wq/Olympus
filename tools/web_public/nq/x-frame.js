@@ -267,6 +267,7 @@
     var changed = id !== S.tab, from = S.tab ? panel(S.tab) : null, dir = S.tab && IDS.indexOf(id) < IDS.indexOf(S.tab) ? -1 : 1;
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
+    if (changed || !S.stationed) station(id, dir);   // gl v7: the world flies to the section's station on EVERY switch, first paint and deep links too
     if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
     if (id !== 'command' && S.ready) (w.requestAnimationFrame || setTimeout)(function () { setTimeout(later, 0); });   // the old cards' styles/scripts after the tap's frame (motion v7: onTap 133 ms)
     paintBars();
@@ -292,10 +293,13 @@
     if (o.focus) { var b = (S.bar && !wide() ? S.bar : S.seg); var a = b && b.querySelector('[data-tab="' + id + '"]'); if (a) try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
   }
   /** a section transition: x-motion's when it is there (NQX.motion.section(from, to, {dir})), else a 260 ms slide + fade (transform / opacity) */
+  function station(id, dir) {
+    var G = w.NQX && w.NQX.gl; if (!G || typeof G.station !== 'function') return;   // gl not in yet: 'nqx-gl-ready' below catches up
+    S.stationed = id; try { G.station(id, { dir: dir || 1 }); } catch (e) { /* the world stays where it is */ }
+  }
+  w.addEventListener('nqx-gl-ready', function () { if (S.tab) station(S.tab, 1); });
   function transition(from, to, dir) {
     if (!to) return;
-    var G = w.NQX && w.NQX.gl, st = to.getAttribute && to.getAttribute('data-nqf-panel');   // v7: every section is a station in the world: the camera flies there
-    if (G && typeof G.station === 'function' && st) { try { G.station(st, { dir: dir }); } catch (e) { /* the world stays where it is */ } }
     var M = w.NQX && w.NQX.motion;
     if (M && typeof M.low === 'function' && M.low()) return;
     if (M && typeof M.section === 'function') { try { M.section(from, to, { dir: dir }); return; } catch (e) { /* ours below */ } }
