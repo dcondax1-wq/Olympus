@@ -46,6 +46,7 @@ METRICS_JS = r"""(sel) => {
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 10);
   return { words, longest: longest.slice(0, 160), fonts: top(fonts), families: top(fams), radii: top(radii), bgs: top(bgs),
            smallTaps: taps.length, smallTapEx: taps.slice(0, 8), emoji: (root.innerText.match(/\p{Extended_Pictographic}/gu) || []).length,
+           emojiWhere: [...root.querySelectorAll(':scope > *')].map(c => [(c.id || c.className || c.tagName).toString().slice(0, 30), ((c.innerText || '').match(/\p{Extended_Pictographic}/gu) || []).join('')]).filter(x => x[1]),
            dollars: (root.innerText.match(/\$\s?-?\d/g) || []).length, dashes: (root.innerText.match(/—/g) || []).length,
            stale: (root.innerText.match(/STALE/g) || []).length, height: Math.round(root.getBoundingClientRect().height) };
 }"""
