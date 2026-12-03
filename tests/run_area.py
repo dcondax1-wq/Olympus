@@ -741,6 +741,8 @@ AREAS["pc"] += ["nt_withdrawn_late_report", "stale_closing_alert"]   # find-bot-
 AREAS["pc"].append("nt_late_fill_shared")   # find-bot-stalealert3 2026-12-03: a late fill never closes another lane's trade
 AREAS["pc"].append("nt_add_withdrawn")   # find-bot 2026-12-02: a withdrawn scale-in add that ran anyway grows the bracket
 AREAS["pc"].append("safety_flat_gaps")   # find-bot 2026-12-02: wall-clock flat nets: early close, failing poll, leg tick error
+for _a in [a for a in AREAS if "account_b_start" in AREAS[a]]:   # find-bot 2026-12-02: ATLAS restored with an open trade but not started = loud
+    AREAS[_a].append("atlas_unmanaged")
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
