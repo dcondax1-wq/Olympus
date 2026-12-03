@@ -211,13 +211,20 @@ def rapid(st: dict, key: str, name: str | None = None, split: float = 0.9) -> di
     tn = _f(st.get("today_net"), 0.0) or 0.0
     out = {"key": key, "name": nm, "kind": "rapid", "ready": bool(a.get("ready")) and st.get("stage") == "funded",
            "amount": float(_f(a.get("request"), 0.0) or 0.0), "to_you": float(_f(a.get("to_you"), 0.0) or 0.0), "guard": None,
-           "why": [], "cycle": "", "today_net": tn, "near_live": tn >= WARN_10K_AT, "lost": False}
+           "why": [], "cycle": "", "today_net": tn,
+           "near_live": tn >= WARN_10K_AT and st.get("stage") == "funded", "lost": False}   # the live move is a sim-funded rule
     if not out["ready"]:
         out["amount"] = out["to_you"] = 0.0
         if st.get("stage") == "funded":
             out["why"] = [a["wait"] if a.get("wait") else
                           f"{usd(a.get('since_short'))} more net since the last payout (MFFU's rule)" if a.get("since_short")
                           is not None else f"{usd(a.get('to_next'))} to go (the bot keeps {usd(a.get('keep_at'))} in)"]
+    if out["near_live"]:
+        # WORKLIST #20 (2026-12-02): MFFU's Rapid EOD 25K / DLL pages now say the live move "follows the same rules as standard
+        # Rapid": $10,000 net in ONE day = automatic live, every sim account sleeps. The guard words, like the Builder #5 guard
+        # (warn only: the bot's own sizing keeps far below; it never trades into the line on purpose)
+        out["guard"] = "live_day"
+        out["why"] = [f"STOP adding trades today: {usd(tn)} today; MFFU moves a Rapid to LIVE at $10,000 in one day"]
     return out
 
 
@@ -237,7 +244,8 @@ def alerts(views: list, now, sent: dict | None = None) -> list:
         if v["kind"] == "rapid" and v.get("near_live") and (day_sess or day_after):
             d = day_sess or day_after
             add(f"rapid10k:{v['key']}:{d}", f"{nm}: {usd(v['today_net'])} today, near MFFU's $10,000 live line",
-                f"One day of $10,000 net moves a Rapid to LIVE and puts every MFFU sim account to sleep. Today is "
+                f"MFFU (Rapid EOD pages, same as plain Rapid): one day of $10,000 net moves a Rapid to LIVE (profit above "
+                f"$10,000 that day is forfeited) and puts every MFFU sim account to sleep. Today is "
                 f"{usd(v['today_net'])}. Do not add hand trades today; tell Claude to check the sizing.", "problem")
         if v.get("guard") == "stop":
             add(f"payout5:stop:{v['key']}:{v.get('acct_start') or '-'}", f"{nm}: do not take payout #5: close after payout 4",
@@ -348,13 +356,14 @@ def block(views: list) -> dict:
     """The phone card (small, no ids): per account one line; the #5 guard in words."""
     rows = []
     for v in views:
-        if v.get("guard") in ("stop", "live"):
+        if v.get("guard") in ("stop", "live", "live_day"):
             line = "STOP: do not take payout #5, close after payout 4" if v["guard"] == "stop" else v["why"][0]
         elif v.get("ready"):
             line = f"REQUEST PAYOUT TODAY: {usd(v['amount'])} ({usd(v['to_you'])} to you)" + (" - the LAST one (#4)" if v.get("guard") == "last" else "")
         else:
             line = (v.get("why") or ["building"])[0]
-        rows.append({"name": v["name"], "line": str(line)[:140], "ready": bool(v.get("ready")), "stop": v.get("guard") == "stop"})
+        rows.append({"name": v["name"], "line": str(line)[:140], "ready": bool(v.get("ready")),
+                     "stop": v.get("guard") in ("stop", "live_day")})
     return {"v": 1, "rows": rows}
 
 
