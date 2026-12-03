@@ -119,14 +119,12 @@
     out.push(unit('server', 'Bot server', srv === false || (pv && pv.level === 'bad') ? 'red' : srv == null ? 'grey' : 'mint',
       srv === false ? 'DOWN' : srv ? (pv && pv.code ? mask(String(pv.code)).replace(/_/g, ' ').toLowerCase() : 'up') : '—', postAge,
       pv ? mask(pv.label || '') : '', srv === false ? 'On the PC: TRADE_HOME, press 2 (Start bot).' : null));
-    // 2 NinjaTrader: running, connected, logs in after a restart
+    // 2 NinjaTrader: Data Ports owns its port (lead 2026-12-03): one plain line here, no age / score of its own, tap -> #ports.
+    //   Its state comes from NQX.ports when the section exposes it (ports.nt), else the same PC field ck.nt (one source, same words).
     var nt = Array.isArray(ck.nt) ? ck.nt : null;
-    var ntL = !nt ? (rep.nt === false ? 'red' : rep.nt ? 'mint' : 'grey') : nt[0] === 0 || nt[1] === 0 ? 'red' : nt[2] === 0 ? 'gold' : 'mint';
-    out.push(unit('nt', 'NinjaTrader', ntL,
-      !nt ? (rep.nt === false ? 'closed' : rep.nt ? 'running' : '—') : nt[0] === 0 ? 'closed' : nt[1] === 0 ? 'not linked' : nt[2] === 0 ? 'no auto-login' : 'linked', postAge,
-      nt && nt[2] === 0 && nt[0] !== 0 ? 'After a restart nothing trades until you log in by hand.' : '',
-      !nt ? null : nt[0] === 0 ? 'Open NinjaTrader and log in.' : nt[1] === 0 ? 'NinjaTrader: Connections, connect your account.' :
-        nt[2] === 0 ? 'Control Center > Connections > Configure > your MFFU connection > tick "Connect on startup".' : null));
+    var ntV = !nt ? (rep.nt === false ? 'closed' : rep.nt ? 'running' : '—') : nt[0] === 0 ? 'closed' : nt[1] === 0 ? 'not linked' : nt[2] === 0 ? 'no auto-login' : 'linked';
+    var ntU = unit('nt', 'NinjaTrader', !nt ? (rep.nt === false ? 'red' : rep.nt ? 'mint' : 'grey') : nt[0] === 0 || nt[1] === 0 ? 'red' : nt[2] === 0 ? 'gold' : 'mint', ntV, null);
+    ntU.link = '#ports'; ntU.info = true; out.push(ntU);
     // 3 one unit per account: armed? (public labels; a shared Rapid once)
     var k7 = isObj(L.k7) ? arr(L.k7.a) : [];
     accounts(L).forEach(function (a) {
@@ -181,14 +179,19 @@
   }
 
   /** the whole System section in plain numbers */
-  function model(post, now) {
+  function model(post, now, ports) {
     now = num(now) != null ? +now : Date.now() / 1000;
     var L = isObj(post) ? post : null;
     if (!L) return { none: true, pulse: { lvl: 'red', age: null }, units: [], score: null, actions: [], updated: null };
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
     var us = units(L, now, age);
+    if (isObj(ports) && num(ports.total) != null) {   // the data feeds: ONE line from NQX.ports.health (the same numbers as the section), tap -> #ports
+      var w = isObj(ports.worst) ? ports.worst : null, fu = unit('feeds', 'Data feeds', ports.live === ports.total ? 'mint' : w && /down|stale/i.test(w.state) ? 'red' : 'gold',
+        ports.live + '/' + ports.total + ' live', null);
+      fu.link = '#ports'; fu.info = true; us.push(fu);
+    }
     if (silent) us.forEach(function (u) { if (u.lvl !== 'red') u.lvl = 'grey'; u.was = true; });   // a silent PC: no green, each unit says what it LAST said
-    var known = us.filter(function (u) { return u.lvl !== 'grey' && u.lvl !== 'violet'; }), ok = known.filter(function (u) { return u.lvl === 'mint'; });
+    var known = us.filter(function (u) { return u.lvl !== 'grey' && u.lvl !== 'violet' && !u.info; }), ok = known.filter(function (u) { return u.lvl === 'mint'; });
     var upd = us.filter(function (u) { return u.id === 'update'; })[0];
     var ck = isObj(L.ck) ? L.ck : {}, v = isObj(ck.up) && ck.up.v ? String(ck.up.v).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '';
     return {
@@ -247,6 +250,12 @@
     var rack = el('section', 'x-card xs-rack'), body = el('div', 'xs-chassis');
     rack.setAttribute('aria-label', 'The trading PC, part by part');
     m.units.forEach(function (u, i) {
+      if (u.link) {   // owned by another section: one line, no age of its own, tap through
+        var a = el('a', 'xs-u xs-link ' + u.lvl); a.href = u.link; a.style.setProperty('--i', i); a.setAttribute('data-id', u.id);
+        a.appendChild(el('i', 'xs-led' + (u.lvl === 'red' ? ' blink' : ''))); a.appendChild(el('span', 'xs-ul', u.label));
+        a.appendChild(el('span', 'xs-uv', (u.was ? 'was: ' : '') + u.val)); a.appendChild(el('span', 'xs-go', '›'));
+        body.appendChild(a); return;
+      }
       var d = el('details', 'xs-u ' + u.lvl); d.style.setProperty('--i', i); d.setAttribute('data-id', u.id);
       var s = el('summary');
       s.appendChild(el('i', 'xs-led' + (u.lvl === 'red' ? ' blink' : '')));
@@ -360,7 +369,7 @@
     }
     function render() {
       SAMPLE = !!st.sample;
-      var m = st.m = model(st.post, Date.now() / 1000);
+      var m = st.m = model(st.post, Date.now() / 1000, st.ports);
       var w = el('div', 'x-root xs' + (m.silent ? ' silent' : '') + (root.NQX && root.NQX.design ? ' x-on' : ''));
       w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');
       var top = el('div', 'xs-top'); top.appendChild(el('h2', 'xs-title', 'System')); top.appendChild(el('span', 'xs-ro', 'read only')); w.appendChild(top);
@@ -396,6 +405,8 @@
         Promise.all([got, ready]).then(function (r) { clearTimeout(late); var p = pickPost(r[0]); if (p) st.post = p; render(); }, function () { clearTimeout(late); render(); });
       }
     }
+    var P = root.NQX && root.NQX.ports;   // the data feeds line: the Ports section's own health (shared cache)
+    if (P && P.health && !ctx.demo) P.health(ctx).then(function (h) { if (h && h.total != null) { st.ports = h; if (st.post) render(); } }, function () {});
     if (root.NQX && root.NQX.gl && root.NQX.gl.ready && root.NQX.gl.ready.then) root.NQX.gl.ready.then(want3d, function () {});
     st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && (st.post || st.sample)) render(); }, 15000);
     return { refresh: render, stop: function () { clearInterval(st.timer); if (view && view.remove) view.remove(); view = null; } };

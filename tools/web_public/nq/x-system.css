@@ -50,6 +50,8 @@
 .xs-u{border-radius:10px;border:1px solid rgba(77,46,118,.7);background:linear-gradient(180deg,#1b1625,#110d18);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 rgba(0,0,0,.6);
   transform:translateZ(0);transition:transform .2s ease-out,border-color .2s;animation:xs-in .35s ease-out both;animation-delay:calc(var(--i,0) * 35ms)}
 .xs-u[open]{border-color:color-mix(in srgb,var(--c) 70%,transparent);transform:translateZ(14px);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 18px color-mix(in srgb,var(--c) 25%,transparent)}
+.xs-link{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:0 10px;color:inherit;text-decoration:none}
+.xs-go{color:var(--glow);font-size:20px;line-height:1;width:44px;text-align:center}
 .xs-u summary,.xs-need summary{list-style:none;display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:0 10px;cursor:pointer}
 .xs-u summary::-webkit-details-marker,.xs-need summary::-webkit-details-marker{display:none}
 .xs-led{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c),0 0 14px var(--c)}

@@ -53,6 +53,8 @@ def part_a():
 require('./pchealth_core.js');
 const S = require('./x-system.js'), fx = require(%r), A = fx.anchor;
 console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A + 1800).pulse.lvl, s: S.model(fx.post, A + 3 * 3600), z: S.model(null, A),
+  p: S.model(fx.post, A + 240, { live: 11, total: 13, worst: { name: 'Bias', state: 'stale' } }).units.filter((u) => u.id === 'feeds')[0],
+  ps: S.model(fx.post, A + 240, { live: 11, total: 13 }).score.of,
   cpu: S.model(Object.assign({}, fx.post, { sys: { cpu: 93 } }), A + 240).units.filter((u) => u.id === 'cpu')[0] }));
 """ % FILTER)
     m, s, z = o["m"], o["s"], o["z"]
@@ -62,13 +64,15 @@ console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A
           list(U) == ["server", "nt", "acc_lit", "acc_atlas", "acc_rapid", "acc_b25k_2", "update", "disk", "cpu", "clock", "restart", "alerts"], list(U))
     check("a. accounts by public label; the Rapid marked as traded by both", [U[k]["label"] for k in ("acc_lit", "acc_atlas", "acc_rapid", "acc_b25k_2")] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"]
           and "Zlarior and ATLAS" in U["acc_rapid"]["more"], [U[k] for k in ("acc_rapid",)])
-    check("a. NinjaTrader gold 'no auto-login' with the one fix", U["nt"]["lvl"] == "gold" and U["nt"]["val"] == "no auto-login" and "Connect on startup" in (U["nt"]["fix"] or ""), U["nt"])
+    check("a. NinjaTrader: one line 'no auto-login' (gold), no age of its own, tap -> #ports, not scored (Data Ports owns it)", U["nt"]["lvl"] == "gold" and U["nt"]["val"] == "no auto-login"
+          and U["nt"]["age"] is None and U["nt"]["link"] == "#ports" and U["nt"]["info"], U["nt"])
+    check("a. data feeds: one line from NQX.ports.health '11/13 live', tap -> #ports, not scored", (o["p"]["val"], o["p"]["link"], o["p"]["age"], o["ps"]) == ("11/13 live", "#ports", None, o["m"]["score"]["of"]), o["p"])
     check("a. bot update: newer waiting (gold), bc74f71 -> d41e9a2, the screen / bot-code update lanes, age from the last install", U["update"]["lvl"] == "gold" and "bc74f71" in U["update"]["more"]
           and "Screen updates: every 15 min · Bot code: after 16:00 (midday OFF)" in U["update"]["more"] and U["update"]["age"] == 2 * 86400 + 240, U["update"])
     check("a. CPU not sent = '—' grey, never a number; sent = its %", U["cpu"]["val"] == "—" and U["cpu"]["lvl"] == "grey" and o["cpu"]["val"] == "93%" and o["cpu"]["lvl"] == "red", (U["cpu"], o["cpu"]))
     check("a. disk 50 GB free mint with the self-heal age; clock on time; restart = info (violet) with its ET time", U["disk"]["val"] == "50 GB free" and U["disk"]["age"] is not None
           and U["clock"]["val"] == "on time" and U["restart"]["lvl"] == "violet" and U["restart"]["val"].endswith("ET"), (U["disk"], U["clock"], U["restart"]))
-    check("a. health score counts real LEDs only (not CPU / alerts not sent / restart info): 7 of 9", (m["score"]["ok"], m["score"]["of"]) == (7, 9), m["score"])
+    check("a. health score counts real LEDs only (not CPU / alerts not sent / restart info / NinjaTrader owned by Ports): 7 of 8", (m["score"]["ok"], m["score"]["of"]) == (7, 8), m["score"])
     check("a. needs you: the PC's need line first with its fix", m["actions"][0]["id"] == "need" and m["actions"][0]["fix"], m["actions"][:1])
     check("a. silent: no green unit, each says 'was', no score, the silent card first", all(u["lvl"] != "mint" and u.get("was") for u in s["units"]) and s["score"] is None
           and s["actions"][0]["id"] == "silent", (s["units"][:2], s["score"]))
@@ -119,7 +123,7 @@ def part_c(shots: bool):
             ("demo-1440", 1440, 900, "?demo=1&gl=lab", None, False), ("silent-390", 390, 844, "", silent, False),
             ("none-390", 390, 844, "", None, False), ("reduced-390", 390, 844, "?demo=1", None, True)]
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
-      units: document.querySelectorAll('.xs-u').length, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
+      units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
       demo: document.querySelectorAll('.x-age--demo').length, gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-led')).backgroundColor === 'rgb(119, 219, 137)').length,
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
@@ -138,9 +142,6 @@ def part_c(shots: bool):
             pg.goto(base + "/nq/lab-system.html" + q, wait_until="domcontentloaded")
             pg.wait_for_selector(".xs-none" if name == "none-390" else ".xs-head", timeout=15000)
             pg.wait_for_timeout(2500 if "gl" in q else 1000)
-            if name == "demo-390":
-                pg.click(".xs-u[data-id=nt] summary")
-                pg.wait_for_timeout(300)
             o = pg.evaluate(read)
             o["errs"] = errs
             out[name] = o
@@ -156,8 +157,8 @@ def part_c(shots: bool):
               not re.search(BAD, t) and not any(f in t for f in FRAGS) and o["side"] <= 0 and o["small"] == 0 and not o["errs"],
               {k: o[k] for k in ("side", "small", "errs")} | {"hit": re.findall(r".{15}(?:" + BAD + "|1111|2222).{5}", t)[:3]})
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
-    check("c. demo: 12 rack units, DEMO banner + DEMO chips on every age, the NT fix opens on tap", D["units"] == 12 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 12
-          and "Connect on startup" in D["text"], {k: D[k] for k in ("units", "banner", "demo")})
+    check("c. demo: 12 rack units, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 12 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 11
+          and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
     check("c. demo without the engine: the CSS rack poster, no WebGL", not D["hasGl"] and D["gl"] == 0, D)
     if G["gl"]:
         check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context", G["hasGl"] and G["gl"] == 1, G)
