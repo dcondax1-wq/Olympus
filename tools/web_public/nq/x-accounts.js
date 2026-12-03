@@ -490,7 +490,17 @@ function glRings(row, specs) {
   if (!G) return null;
   try {
     return G.view(row, (c) => {
-      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: sp.big ? 'violet' : 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
+      // v7 (gl faaf2557): the hero = the v6 ringGauge (solid arc + track) with an energyRing over it (flowing light on the filled part = the
+      // real room %); exact palette (toneMap off). Older engines: the ringGauge alone, still.
+      const C = c.C || {}, flow = typeof c.h.energyRing === 'function';
+      const mk = (sp) => {
+        const col = C[GLC[sp.tone]] || GLC[sp.tone] || 'mint';
+        const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: col, track: sp.big ? 'violet' : 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) });   // ticks = the rule line (gl 9c65b1c6)
+        if (!(sp.big && flow)) return g;
+        const e = c.h.energyRing({ radius: 1, tube: 0.05, value: 0, color: col, dashes: 30, speed: 0.4 }); e.position.z = 0.02;
+        const grp = new c.THREE.Group(); grp.add(g, e); grp.set = (v) => Math.max(g.set(v), e.set(v)); return grp;
+      };
+      const gs = specs.map((sp) => { const g = mk(sp); c.scene.add(g); return g; });
       const place = (w, h) => {
         if (!w || !h) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
@@ -506,7 +516,7 @@ function glRings(row, specs) {
       if (c.invalidate) c.invalidate(ms + 120);
       row.classList.add('xa-gl');
       return { update() {}, resize(w, h) { place(w, h); if (c.invalidate) c.invalidate(60); }, dispose() { row.classList.remove('xa-gl'); } };
-    }, { still: true, poster() { return () => {}; } });
+    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
   } catch (_) { return null; }   // the posters stay
 }
 
