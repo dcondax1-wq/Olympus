@@ -304,15 +304,18 @@
   // the page scrolls down and comes back on any scroll up, near the top, or at the very end (the usual phone toolbar); wide screens keep it
   // in the bar (CSS). Read only: a class, nothing else.
   function hideOnScroll(f) {
-    // fix-kitscroll: scrollHeight in a scroll frame forced a full layout (372 ms on a phone). The page height is cached by a ResizeObserver
-    // (read where layout is clean); the class flips only when the state changes.
+    // fix-kitscroll: no layout reads in the rAF (they forced a full layout: 372 ms frames on a phone). The page height is cached by a
+    // ResizeObserver (read where layout is clean); the class flips only when the state changes.
     var last = w.scrollY || 0, ticking = false, hid = false, pageH = 0;
     function measure() { pageH = d.documentElement.scrollHeight; }
     if (w.ResizeObserver && d.body) { try { new w.ResizeObserver(measure).observe(d.body); } catch (e) { pageH = 0; } }
-    var sy = w.scrollY || 0;   // read in the scroll event (it runs before the frame's rAF callbacks, while layout is still clean)
+    // the scroll position and the window height are read in the scroll / resize events (they run before the frame's rAF callbacks, while
+    // layout is still clean): on the v8 page window.innerHeight inside a rAF forced a full layout (137 ms measured at 4x CPU)
+    var sy = w.scrollY || 0, vh = w.innerHeight || 800;
+    w.addEventListener('resize', function () { vh = w.innerHeight || vh; }, { passive: true });
     function upd() {
       ticking = false;
-      var y = sy, end = y + w.innerHeight >= (pageH || d.documentElement.scrollHeight) - 8, h = hid;
+      var y = sy, end = y + vh >= (pageH || d.documentElement.scrollHeight) - 8, h = hid;
       if (y < 120 || end || y < last - 4) h = false;
       else if (y > last + 4) h = true;
       if (h !== hid) { hid = h; f.classList.toggle('nqn-hide', h); }
