@@ -22,7 +22,7 @@
 .xch-live { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--x-gold); background: rgba(7, 5, 12, 0.85); color: var(--x-gold);
   font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(241, 193, 75, 0.3); cursor: pointer; touch-action: manipulation; }
 .xch-live[hidden] { display: none; }
-.xch-box { position: relative; height: min(60vh, 420px); min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
+.xch-box { position: relative; height: 400px; min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
   border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(77, 46, 118, 0.35) inset, 0 0 28px rgba(157, 89, 238, 0.18); }
 @media (min-width: 900px) { .xch-box { height: 560px; } }
 .xch-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
