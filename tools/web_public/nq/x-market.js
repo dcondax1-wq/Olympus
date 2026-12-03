@@ -617,7 +617,9 @@
   }
   /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
   function feedAmbient(S) {
-    var G = window.NQX && window.NQX.gl, px = S.px;
+    var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
+    // the whole world's sky follows the real storm level (gl's world layer; brief.json VIX only, never demo)
+    if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i, movePts: v.move, date: v.date }); } catch (e) { /* optional */ } }
     if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
     try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
   }
