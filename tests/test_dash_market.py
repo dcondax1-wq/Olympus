@@ -132,7 +132,8 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
     C.takenOf({ name: 'Prior day high', price: 26900 }, px2, null), C.takenOf({ name: 'Prior day high', price: 27000 }, px2, null), C.takenOf({ name: 'NQ now', price: 1, kind: 'price' }, px2, sess)];
   const bb = [[T0, 0, 26950, 26940, 0], [T0 + 300, 0, 26960, 26945, 0], [T0 + 600, 0, 26955, 26930, 0]];
   out.tkToday = [C.takenOf({ name: 'Asia high', price: 26960, kind: 'sweep' }, px2, null, bb, '2026-12-04'), C.takenOf({ name: 'Asia high', price: 26950, kind: 'sweep' }, px2, null, bb, '2026-12-04'), C.takenOf({ name: 'Overnight high', price: 27100, kind: 'on' }, px2, null, bb, '2026-12-04')];
-  out.nd = [C.nextDraw(null), C.nextDraw({ v: 1, pending: true, levels: [] }), C.nextDraw({ v: 1, t: 1796387280, levels: [{ k: 'PDH', px: 27012.25, taken: false, p_next: 0.46 }, { k: 'ONL', px: 26862.5, taken: true, p_next: 0.9 }, { k: 'PWH', px: 27144, taken: false, p_next: 0.3 }] })];
+  out.nd = [C.nextDraw(null), C.nextDraw({ v: 1, pending: true, levels: [] }), C.nextDraw({ v: 1, t: 1796387280, levels: [{ k: 'PDH', label: 'Prior day high', px: 27012.25, taken: false, p_next: 0.46, n: 240 }, { k: 'ONL', px: 26862.5, taken: true, p_next: 0.9 }, { k: 'PWH', px: 27144, taken: false, p_next: 0.3 }, { k: 'PWL', px: 26500, taken: false, p_next: null }] }),
+    C.nextDraw({ v: 1, t: 1, levels: [{ k: 'PWL', px: 26500, taken: false, p_next: null }] })];
   out.dur = [C.dur(65), C.dur(3725), C.dur(90000)];
   out.behind = [C.behind('2026-12-03', '2026-12-03'), C.behind('2026-12-02', '2026-12-03'), C.behind('2026-12-04', '2026-12-07'), C.behind('2026-11-27', '2026-12-03')];
   return out; }"""
@@ -188,7 +189,7 @@ def core(page):
           o["tk"] == [False, False, True, True, None, None], o["tk"])
     check("b. v8 today-formed level: taken only if a LATER bar went beyond it (26,960 = the high: open; 26,950: taken; never reached: unknown)", o["tkToday"] == [False, True, None], o["tkToday"])
     check("b. v8 next draw: no file / pending -> research pending; else the OPEN level with the highest p_next (a taken one never)",
-          o["nd"][0]["pending"] and o["nd"][1]["pending"] and o["nd"][2]["k"] == "PDH" and o["nd"][2]["p"] == 0.46, o["nd"])
+          o["nd"][0]["pending"] and o["nd"][1]["pending"] and o["nd"][2]["k"] == "Prior day high" and o["nd"][2]["p"] == 0.46 and o["nd"][2]["n"] == 240 and o["nd"][3].get("none"), o["nd"])
     check("b. age / countdown text", o["age"] == ["just now", "10 min old", "2 h old", "3 days old"] and o["dur"] == ["1:05", "1h 02m", "1d 1h"], (o["age"], o["dur"]))
 
 
@@ -207,7 +208,7 @@ def page_checks(page, label, demo):
         wk = page.inner_text(".xm-week")
         check(f"c. {label}: week strip shows its items (Fri: T1 08:30 Jobs report; Mon: the keep-alive), no emoji", "08:30 Jobs report" in wk and "Keep-alive" in wk and not re.search("[\U0001F300-\U0001FAFF]", wk), wk)
         lq = page.inner_text(".xm-levels")
-        check(f"c. {label}: liquidity map: next likely draw from the (demo) research file, TAKEN + OPEN badges, session levels from bars", "NEXT LIKELY DRAW" in lq and "Prior day high 27,012.25" in lq and "46% next" in lq and "TAKEN" in lq and "OPEN" in lq and "Asia high" in lq, lq[:500])
+        check(f"c. {label}: liquidity map: next likely draw from the (demo) research file, TAKEN + OPEN badges, session levels from bars", "NEXT LIKELY DRAW" in lq and "Prior day high 27,012.25" in lq and "46% next · based on 240 days" in lq and "TAKEN" in lq and "OPEN" in lq and "Asia high" in lq, lq[:500])
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
         wx = page.inner_text(".xm-wx")
         check(f"c. {label}: weather = brief VIX band (demo 19.4 normal): NORMAL, expected move \u00b1$658 \u00b7 \u00b1329 pts, target \u00b1$658",

@@ -494,9 +494,10 @@
    *  highest p_next, else {pending: true}. Never invented: no file / no levels / pending = "research pending". */
   function nextDraw(dr) {
     if (!isObj(dr) || dr.pending || !arr(dr.levels).length) return { pending: true };
-    var best = null;
-    arr(dr.levels).forEach(function (l) { if (isObj(l) && !l.taken && num(l.p_next) != null && num(l.px) && (!best || l.p_next > best.p_next)) best = l; });
-    return best ? { k: str(best.k), px: num(best.px), p: num(best.p_next), t: num(dr.t) || parseT(dr.t) } : { pending: true };
+    var best = null;     // p_next is null when the research says it is not significant: such a level is never "the next draw"
+    arr(dr.levels).forEach(function (l) { if (isObj(l) && !l.taken && l.p_next != null && num(l.p_next) != null && num(l.px) && (!best || l.p_next > best.p_next)) best = l; });
+    if (!best) return arr(dr.levels).length ? { none: true, pending: true, t: num(dr.t) || parseT(dr.t) } : { pending: true };
+    return { k: str(best.label || best.k), px: num(best.px), p: num(best.p_next), n: num(best.n), t: num(dr.t) || parseT(dr.t) || parseT(dr.day) };
   }
 
   /** the bot-window line: an open window whose bot says it is done for today reads "LIT done for today; next 02:00 ET (in ..)" */
@@ -995,11 +996,12 @@
     // the next likely draw (research file), or "research pending"
     var nx = el('div', 'xm-lq-next' + (nd.pending ? ' pending' : ''));
     nx.appendChild(el('span', 'xm-wx-k', 'NEXT LIKELY DRAW'));
-    if (nd.pending) nx.appendChild(el('b', null, 'research pending'));
+    if (nd.none) nx.appendChild(el('b', null, 'no significant draw today'));
+    else if (nd.pending) nx.appendChild(el('b', null, 'research pending'));
     else {
       var dd = px ? nd.px - px.price : null;
       nx.appendChild(el('b', 'x-num', nd.k + ' ' + fmtPx(nd.px) + (dd != null ? ' · ' + (dd >= 0 ? '+' : '-') + fmtUsd(Math.abs(dd) * MNQ).replace('-', '') + ' · ' + fmtPts(dd) : '')));
-      nx.appendChild(el('span', 'xm-wx-s', Math.round(nd.p * 100) + '% next' ));
+      nx.appendChild(el('span', 'xm-wx-s', Math.round(nd.p * 100) + '% next' + (nd.n ? ' · based on ' + nd.n + ' days' : '')));
       nx.appendChild(nd.t ? ageChip(S, ymdOfT(nd.t)) : chipEl('none', 'no date'));
     }
     c.appendChild(nx);

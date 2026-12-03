@@ -31,7 +31,7 @@
         for (var i = 0; i < 173; i += 1) { var p = 26925 + 40 * Math.sin(i / 9) + 15 * Math.sin(i / 3.7) - i * 0.05; out.push([t0 + i * 300, p, p + 4, p - 4, p + 1]); }
         return out;
       })(),
-      draws: { v: 1, t: 1796387280, levels: [{ k: 'Prior day high', px: 27012.25, taken: false, p_next: 0.46 }, { k: 'Overnight low', px: 26862.5, taken: false, p_next: 0.38 }] },
+      draws: { v: 1, t: 1796387280, day: '2026-12-04', levels: [{ k: 'PDH', label: 'Prior day high', px: 27012.25, side: 'above', taken: false, p_next: 0.46, n: 240 }, { k: 'ONL', label: 'Overnight low', px: 26862.5, side: 'below', taken: false, p_next: null, n: 240 }] },
       home: { live: { pc: { glance: { t_ago_min: 2, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 38.5], ['London low', 26871.0, -66.25]] }, { id: 'atlas', lv: [['EMA 20', 26921.5, -15.75]] }] } } }, generated_t: null }
     };
   };
