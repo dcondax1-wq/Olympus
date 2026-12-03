@@ -181,7 +181,10 @@ def plan(a) -> list:
     if "livegap" not in skip:              # day-batch6 2026-11-26: live vs twin per account / day -> research/livegap/daily.json + journal.jsonl
         out.append(("livegap", [["tools/livegap_daily.py"]]))   # read only: never trades, sizes or edits a live file
     if "edge" not in skip:
-        out.append(("edge", [["tools/edge_health.py"] + (["--fetch"] if a.fetch else [])]))
+        # day-stalefiles 2026-12-03: ATLAS's edge light reads the stored run atlas_fresh_fixed, which stopped at 11-19 because nothing re-ran it:
+        # replay the members on the newest bars, save the run, THEN the edge light (tools/web_public/edge.json eh.a)
+        out.append(("edge", [["tools/atlas_more.py", "fresh"], ["tools/atlas_edge_fresh.py", "save"],
+                             ["tools/edge_health.py"] + (["--fetch"] if a.fetch else [])]))
     if "costs" not in skip:                # day-atlasedge (TOP25 #8 + #14): still profitable at the real measured fill costs? ALARM ONLY
         out.append(("costs", [["tools/cost_alarm.py"]]))     # -> research/lab/costs.json; never changes a bot, a size or a setting
     if "anatomy" not in skip:
@@ -203,7 +206,7 @@ def plan(a) -> list:
     if "nqsite" not in skip:               # afternoon landing 2026-11-27: the NQ site's data cards (read only; web data, never a bot file)
         out.append(("nqsite", [["tools/nq_ports.py"], ["tools/nq_thoughts.py"], ["tools/build_replay.py"], ["tools/build_of_room.py"],
                                ["tools/week_review.py"], ["tools/roi_build.py"], ["tools/refresh_backtests.py"], ["tools/build_strats.py"],
-                               ["tools/weekahead.py"], ["tools/lit_regime.py"], ["tools/payfan_build.py"], ["tools/core_build.py"], ["tools/bias_build.py"]]))
+                               ["tools/trading_export.py"], ["tools/weekahead.py"], ["tools/lit_regime.py"], ["tools/payfan_build.py"], ["tools/core_build.py"], ["tools/bias_build.py"]]))
     return out
 
 

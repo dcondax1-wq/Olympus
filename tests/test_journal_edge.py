@@ -318,7 +318,7 @@ def test_page():
                   d["tiles"][0] == "120" and d["tiles"][1].startswith("+$") and d["tiles"][3].startswith("+$43,8") and "a trade at" in d["sum"] and "not money made" in d["src"] and "Data to Oct 14, 2026" in d["src"]
                   and d["pressed"][:2] == ["Zlarior", "2026"] and d["live"] and not d["nodata"], d)
             check("c. the losing run: 'Normal: Zlarior has lost N trades in a row (about $... at $128 a trade)' from the feed's real trades, the 2026 basis, the bars, the drawdown left ($1,025)",
-                  d["head"].startswith("Normal") and "at $128 a trade" in d["head"] and d["lvl"] == "ok" and d["runLines"] >= 4 and d["bars"] >= 6, (d["head"], d["runLines"], d["bars"]))
+                  d["head"].startswith("Normal") and re.search(r"at \$\d+ a trade", d["head"]) and d["lvl"] == "ok" and d["runLines"] >= 4 and d["bars"] >= 6, (d["head"], d["runLines"], d["bars"]))
             check("c. fills vs plan from the feed's 'fq': the audit lines (3 trades, slippage, 1 missed), the months and the two checks (Zlarior 'Check', ATLAS 'OK')",
                   d["fill"].startswith("From the PC's fill check") and d["fillLines"][0].startswith("3 Zlarior trades checked") and len(d["checks"]) == 4
                   and any("Zlarior 50K" in c and "Check" in c for c in d["checks"]) and any(c.startswith("ATLAS") and "OK" in c for c in d["checks"]), (d["fill"], d["checks"]))
@@ -326,7 +326,7 @@ def test_page():
                   any("build-up" in g for g in d["grp"]) and any("London box" in g for g in d["grp"]) and "pays the most per trade" in d["grpLine"] and d["heat"] >= 5 * 8
                   and any("Most trades start at" in x for x in d["heatLines"]), (d["grp"], d["grpLine"], d["heatLines"]))
             check("c. MAE / MFE: the meaning line, 4 lines in $ at the real size, 120 dots, the last 10 trades; equity: the curve, the deepest drawdown and 3 dated drawdowns",
-                  d["mae"][0].startswith("MAE = how far") and "$128 a trade" in d["mae"][0] and len(d["mae"]) == 5 and d["dots"] == 120 and d["list"] == 10 and d["eq"] == 1 and "Deepest drawdown" in d["eqLine"] and d["dd"] == 3, (d["mae"], d["dots"], d["eqLine"]))
+                  d["mae"][0].startswith("MAE = how far") and re.search(r"\$\d+ a trade", d["mae"][0]) and len(d["mae"]) == 5 and d["dots"] == 120 and d["list"] == 10 and d["eq"] == 1 and "Deepest drawdown" in d["eqLine"] and d["dd"] == 3, (d["mae"], d["dots"], d["eqLine"]))
             AK.shot(p, "edge-390-zlarior")
             t = AK.taps(p)
             check("c. every tap target >= 44 x 44 px, no sideways scroll, Jarvis's corner free, no console error, nothing off the site (ntfy answered by the stub)",

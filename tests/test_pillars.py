@@ -355,8 +355,14 @@ def p4_node(post, now):
     q = p4_post(post, now)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
         json.dump(q, fh); pf = fh.name
+    # day-stalefiles 2026-12-03: trades.json is refreshed nightly now; these pins were made on the file as of Nov 20, so read that slice of it
+    with open(os.path.join(PUB, "trading", "trades.json"), encoding="utf-8") as fh:
+        tj = json.load(fh)
+    tj["trades"] = [t for t in tj["trades"] if t.get("day", "") <= "2026-11-20"]
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump(tj, fh); tjf = fh.name.replace("\\", "/")
     js = NODE4 % {"dc": os.path.join(WEB, "datacore.js"), "tc": os.path.join(WEB, "todaycore.js"), "bc": os.path.join(PUB, "brain", "braincore.js"), "feed": os.path.join(WEB, "pillarsfeed.js"),
-                  "pcfeed": os.path.join(PUB, "pc_feed.js"), "now": now, "post": pf, "data": os.path.join(WEB, "pillars-data.json"), "trades": os.path.join(PUB, "trading", "trades.json"),
+                  "pcfeed": os.path.join(PUB, "pc_feed.js"), "now": now, "post": pf, "data": os.path.join(WEB, "pillars-data.json"), "trades": tjf,
                   "biz": os.path.join(PUB, "business", "accounts.json"), "learn": os.path.join(PUB, "brain", "learn.json")}
     with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, dir=WEB) as fh:
         fh.write(js); mf = fh.name

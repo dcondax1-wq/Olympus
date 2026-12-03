@@ -47,7 +47,20 @@ OUT_FRESH = os.path.join(ROOT, "research", "second", "atlas_more_fresh.json")
 OUT_DIAG = os.path.join(ROOT, "research", "second", "atlas_more_diag.json")
 CBOE = os.path.join(ROOT, "research", "runs", "_cache", "edge", "VIX_History.csv")      # gitignored, CBOE's free daily file
 CBOE_VXN = os.path.join(ROOT, "research", "runs", "_cache", "edge", "VXN_History.csv")
-FRESH = ("2026-10-19", "2026-11-19")
+def _newest_day():
+    """Newest session in data/NQ_5m.csv (the cloud's nightly pull) so the fresh replay (and ATLAS's edge light) keeps up; fallback = the old fixed end."""
+    try:
+        import datetime as _d
+        from zoneinfo import ZoneInfo as _Z
+        with open(os.path.join(ROOT, "data", "NQ_5m.csv"), "rb") as f:
+            f.seek(0, 2); f.seek(max(0, f.tell() - 4096))
+            t = int(f.read().decode("utf-8", "ignore").strip().splitlines()[-1].split(",")[0])
+        return _d.datetime.fromtimestamp(t + 6 * 3600, _Z("America/New_York")).date().isoformat()
+    except Exception:
+        return "2026-11-19"
+
+
+FRESH = ("2026-10-19", max("2026-11-19", _newest_day()))
 PV, COMM, SLIP = 2.0, 1.90, 0.25
 BASE_STUCK = 100.0
 IDLE_N = 5                      # sessions without a trade while under $100 of room = MFFU's 7-day inactivity close

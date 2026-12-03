@@ -1,569 +1,649 @@
 {
- "made": "2026-11-27T05:29:40+00:00",
+ "made": "2026-12-03T23:35:28+00:00",
  "design": "research/orderflow/DESIGN_v4.md",
- "tick_days": 51,
- "first": "2026-09-27",
- "last": "2026-11-26",
- "half_split_after": "2026-10-28",
+ "tick_days": 1,
+ "first": "2026-12-02",
+ "last": "2026-12-02",
+ "half_split_after": "2026-12-02",
  "tests": {
   "V1.LIT": {
-   "rows": 18,
-   "with_read": 18,
+   "rows": 1,
+   "with_read": 1,
    "need": 20,
-   "kept": 1,
-   "kept_share": 0.056,
-   "all_usd": 5682.18,
-   "kept_usd": -1.9,
-   "kept_mean_usd": -1.9,
-   "skip_usd": 5684.08,
-   "gain": -336.258,
-   "p": 0.5017,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": -3.8,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": -3.8,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    -475.06,
+    null,
     null
    ],
    "reached_floor": false,
    "p_adj": null,
-   "verdict": "TOO FEW (18 of 20)"
+   "verdict": "TOO FEW (1 of 20)"
   },
   "V1.laneA": {
-   "rows": 93,
-   "with_read": 93,
+   "rows": 2,
+   "with_read": 2,
    "need": 40,
-   "kept": 17,
-   "kept_share": 0.183,
-   "all_usd": -347.2,
-   "kept_usd": -843.8,
-   "kept_mean_usd": -49.64,
-   "skip_usd": 496.6,
-   "gain": 0.136,
-   "p": 0.3553,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": 118.7,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": 118.7,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    0.664,
-    -0.697
-   ],
-   "reached_floor": true,
-   "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 11,
-    "kept_usd": -97.9,
-    "skip_usd": 1680.4,
-    "gain": -0.185,
-    "halves_gain": [
-     0.318,
-     -0.784
-    ]
-   },
-   "p_adj": 1.0,
-   "verdict": "NO"
-  },
-  "V1.alone": {
-   "trades": 275,
-   "need": 40,
-   "per_week": 27.0,
-   "mean_usd": -9.02,
-   "net_usd": -2481.0,
-   "usd_month": -1022.0,
-   "won": 46.9,
-   "pf": 0.87,
-   "max_dd": 3086.5,
-   "p": 0.7103,
-   "halves_mean_usd": [
-    -8.47,
-    -9.76
-   ],
-   "reached_floor": true,
-   "p_adj": 1.0,
-   "verdict": "NO"
-  },
-  "V2.LIT": {
-   "rows": 18,
-   "with_read": 17,
-   "need": 20,
-   "kept": 7,
-   "kept_share": 0.389,
-   "all_usd": 5682.18,
-   "kept_usd": 3316.5,
-   "kept_mean_usd": 473.79,
-   "skip_usd": 2365.68,
-   "gain": 258.724,
-   "p": 0.2342,
-   "halves_gain": [
-    265.982,
-    -152.067
+    null,
+    null
    ],
    "reached_floor": false,
-   "p_adj": null,
-   "verdict": "TOO FEW (17 of 20)"
-  },
-  "V2.laneA": {
-   "rows": 93,
-   "with_read": 47,
-   "need": 40,
-   "kept": 73,
-   "kept_share": 0.785,
-   "all_usd": -347.2,
-   "kept_usd": -244.2,
-   "kept_mean_usd": -3.35,
-   "skip_usd": -103.0,
-   "gain": -0.002,
-   "p": 0.3157,
-   "halves_gain": [
-    0.284,
-    -0.791
-   ],
-   "reached_floor": true,
    "info_taken_only": {
-    "rows": 40,
-    "with_read": 23,
-    "kept": 29,
-    "kept_usd": 753.9,
-    "skip_usd": 828.6,
-    "gain": -0.556,
+    "rows": 1,
+    "with_read": 1,
+    "kept": 0,
+    "kept_usd": 0.0,
+    "skip_usd": -81.9,
+    "gain": null,
     "halves_gain": [
-     0.098,
-     -1.393
+     null,
+     null
     ]
    },
-   "p_adj": 1.0,
-   "verdict": "NO"
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
   },
-  "V2.alone": {
-   "trades": 214,
+  "V1.alone": {
+   "trades": 7,
    "need": 40,
-   "per_week": 21.0,
-   "mean_usd": -7.5,
-   "net_usd": -1604.1,
-   "usd_month": -661.0,
-   "won": 45.8,
-   "pf": 0.88,
-   "max_dd": 4444.6,
-   "p": 0.6515,
+   "per_week": 35.0,
+   "mean_usd": -96.04,
+   "net_usd": -672.3,
+   "usd_month": -14118.0,
+   "won": 14.3,
+   "pf": 0.05,
+   "max_dd": 672.3,
+   "p": 0.9768,
    "halves_mean_usd": [
-    -6.09,
-    -8.93
-   ],
-   "reached_floor": true,
-   "p_adj": 1.0,
-   "verdict": "NO"
-  },
-  "V3.LIT": {
-   "rows": 18,
-   "with_read": 18,
-   "need": 20,
-   "kept": 3,
-   "kept_share": 0.167,
-   "all_usd": 5682.18,
-   "kept_usd": 9.1,
-   "kept_mean_usd": 3.03,
-   "skip_usd": 5673.08,
-   "gain": -375.172,
-   "p": 0.6337,
-   "halves_gain": [
-    -555.156,
+    -96.04,
     null
    ],
    "reached_floor": false,
    "p_adj": null,
-   "verdict": "TOO FEW (18 of 20)"
+   "verdict": "TOO FEW (7 of 40)"
   },
-  "V3.laneA": {
-   "rows": 93,
-   "with_read": 93,
-   "need": 40,
-   "kept": 15,
-   "kept_share": 0.161,
-   "all_usd": -347.2,
-   "kept_usd": 1546.0,
-   "kept_mean_usd": 103.07,
-   "skip_usd": -1893.2,
-   "gain": 0.669,
-   "p": 0.0552,
-   "halves_gain": [
-    0.829,
-    0.465
-   ],
-   "reached_floor": true,
-   "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 10,
-    "kept_usd": 1084.5,
-    "skip_usd": 498.0,
-    "gain": 0.403,
-    "halves_gain": [
-     1.007,
-     -0.537
-    ]
-   },
-   "p_adj": 0.552,
-   "verdict": "NO"
-  },
-  "V3.alone": {
-   "trades": 86,
-   "need": 40,
-   "per_week": 8.4,
-   "mean_usd": 16.58,
-   "net_usd": 1425.6,
-   "usd_month": 587.0,
-   "won": 54.7,
-   "pf": 1.24,
-   "max_dd": 1326.7,
-   "p": 0.2152,
-   "halves_mean_usd": [
-    8.15,
-    27.22
-   ],
-   "reached_floor": true,
-   "p_adj": 1.0,
-   "verdict": "NO"
-  },
-  "V4.LIT": {
-   "rows": 18,
-   "with_read": 18,
+  "V2.LIT": {
+   "rows": 1,
+   "with_read": 1,
    "need": 20,
-   "kept": 8,
-   "kept_share": 0.444,
-   "all_usd": 5682.18,
-   "kept_usd": 2824.28,
-   "kept_mean_usd": 353.03,
-   "skip_usd": 2857.9,
-   "gain": 67.245,
-   "p": 0.4497,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": -3.8,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": -3.8,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    86.397,
-    126.2
+    null,
+    null
    ],
    "reached_floor": false,
    "p_adj": null,
-   "verdict": "TOO FEW (18 of 20)"
+   "verdict": "TOO FEW (1 of 20)"
   },
-  "V4.laneA": {
-   "rows": 93,
-   "with_read": 93,
+  "V2.laneA": {
+   "rows": 2,
+   "with_read": 1,
    "need": 40,
-   "kept": 38,
-   "kept_share": 0.409,
-   "all_usd": -347.2,
-   "kept_usd": -1070.7,
-   "kept_mean_usd": -28.18,
-   "skip_usd": 723.5,
-   "gain": -0.198,
-   "p": 0.7413,
+   "kept": 2,
+   "kept_share": 1.0,
+   "all_usd": 118.7,
+   "kept_usd": 118.7,
+   "kept_mean_usd": 59.35,
+   "skip_usd": 0.0,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    -0.35,
-    -0.012
+    null,
+    null
    ],
-   "reached_floor": true,
+   "reached_floor": false,
    "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 12,
-    "kept_usd": 368.2,
-    "skip_usd": 1214.3,
-    "gain": -0.362,
+    "rows": 1,
+    "with_read": 1,
+    "kept": 1,
+    "kept_usd": -81.9,
+    "skip_usd": 0.0,
+    "gain": null,
     "halves_gain": [
-     -0.724,
-     0.047
+     null,
+     null
     ]
    },
-   "p_adj": 1.0,
-   "verdict": "NO"
+   "p_adj": null,
+   "verdict": "TOO FEW (1 of 40)"
   },
-  "V4.alone": {
+  "V2.alone": {
    "trades": 5,
    "need": 40,
-   "per_week": 0.5,
-   "mean_usd": 11.1,
-   "net_usd": 55.5,
-   "usd_month": 23.0,
-   "won": 40.0,
-   "pf": 1.23,
-   "max_dd": 158.6,
-   "p": 0.4283,
+   "per_week": 25.0,
+   "mean_usd": 103.9,
+   "net_usd": 519.5,
+   "usd_month": 10910.0,
+   "won": 60.0,
+   "pf": 5.0,
+   "max_dd": 117.4,
+   "p": 0.2472,
    "halves_mean_usd": [
-    -68.9,
-    64.43
+    103.9,
+    null
    ],
    "reached_floor": false,
    "p_adj": null,
    "verdict": "TOO FEW (5 of 40)"
   },
-  "V5.LIT": {
-   "rows": 18,
-   "with_read": 18,
+  "V3.LIT": {
+   "rows": 1,
+   "with_read": 1,
    "need": 20,
-   "kept": 10,
-   "kept_share": 0.556,
-   "all_usd": 5682.18,
-   "kept_usd": -1249.1,
-   "kept_mean_usd": -124.91,
-   "skip_usd": 6931.28,
-   "gain": -991.32,
-   "p": 0.9938,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": -3.8,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": -3.8,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    -1576.476,
-    -24.2
-   ],
-   "reached_floor": false,
-   "p_adj": null,
-   "verdict": "TOO FEW (18 of 20)"
-  },
-  "V5.laneA": {
-   "rows": 93,
-   "with_read": 93,
-   "need": 40,
-   "kept": 57,
-   "kept_share": 0.613,
-   "all_usd": -347.2,
-   "kept_usd": 807.2,
-   "kept_mean_usd": 14.16,
-   "skip_usd": -1154.4,
-   "gain": 0.512,
-   "p": 0.0394,
-   "halves_gain": [
-    0.732,
-    0.224
-   ],
-   "reached_floor": true,
-   "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 24,
-    "kept_usd": 1370.4,
-    "skip_usd": 212.1,
-    "gain": 0.319,
-    "halves_gain": [
-     1.06,
-     -0.499
-    ]
-   },
-   "p_adj": 0.4608,
-   "verdict": "NO"
-  },
-  "V5.alone": {
-   "trades": 8,
-   "need": 40,
-   "per_week": 0.8,
-   "mean_usd": 26.85,
-   "net_usd": 214.8,
-   "usd_month": 88.0,
-   "won": 50.0,
-   "pf": 1.74,
-   "max_dd": 123.4,
-   "p": 0.2394,
-   "halves_mean_usd": [
-    25.18,
-    31.85
-   ],
-   "reached_floor": false,
-   "p_adj": null,
-   "verdict": "TOO FEW (8 of 40)"
-  },
-  "V6.LIT": {
-   "rows": 18,
-   "with_read": 18,
-   "need": 20,
-   "kept": 16,
-   "kept_share": 0.889,
-   "all_usd": 5682.18,
-   "kept_usd": 6265.98,
-   "kept_mean_usd": 391.62,
-   "skip_usd": -583.8,
-   "gain": 683.524,
-   "p": 0.0404,
-   "halves_gain": [
-    852.982,
+    null,
     null
    ],
    "reached_floor": false,
    "p_adj": null,
-   "verdict": "TOO FEW (18 of 20)"
+   "verdict": "TOO FEW (1 of 20)"
   },
-  "V6.laneA": {
-   "rows": 93,
-   "with_read": 93,
+  "V3.laneA": {
+   "rows": 2,
+   "with_read": 2,
    "need": 40,
-   "kept": 71,
-   "kept_share": 0.763,
-   "all_usd": -347.2,
-   "kept_usd": -556.9,
-   "kept_mean_usd": -7.84,
-   "skip_usd": 209.7,
-   "gain": -0.068,
-   "p": 0.6141,
+   "kept": 1,
+   "kept_share": 0.5,
+   "all_usd": 118.7,
+   "kept_usd": -81.9,
+   "kept_mean_usd": -81.9,
+   "skip_usd": 200.6,
+   "gain": -3.006,
+   "p": 1.0,
    "halves_gain": [
-    -0.831,
-    0.586
+    -3.006,
+    null
    ],
-   "reached_floor": true,
+   "reached_floor": false,
    "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 29,
-    "kept_usd": 1384.4,
-    "skip_usd": 198.1,
-    "gain": 0.56,
+    "rows": 1,
+    "with_read": 1,
+    "kept": 1,
+    "kept_usd": -81.9,
+    "skip_usd": 0.0,
+    "gain": null,
     "halves_gain": [
-     -0.041,
-     0.999
+     null,
+     null
     ]
    },
-   "p_adj": 1.0,
-   "verdict": "NO"
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
   },
-  "V6.alone": {
-   "trades": 152,
+  "V3.alone": {
+   "trades": 1,
    "need": 40,
-   "per_week": 14.9,
-   "mean_usd": 29.04,
-   "net_usd": 4414.2,
-   "usd_month": 1818.0,
-   "won": 55.9,
-   "pf": 1.52,
-   "max_dd": 2209.4,
-   "p": 0.0384,
+   "per_week": 5.0,
+   "mean_usd": 305.1,
+   "net_usd": 305.1,
+   "usd_month": 6407.0,
+   "won": 100.0,
+   "pf": null,
+   "max_dd": 0.0,
+   "p": 0.5107,
    "halves_mean_usd": [
-    8.64,
-    52.32
-   ],
-   "reached_floor": true,
-   "p_adj": 0.4608,
-   "verdict": "NO"
-  },
-  "V7.LIT": {
-   "rows": 18,
-   "with_read": 3,
-   "need": 20,
-   "kept": 16,
-   "kept_share": 0.889,
-   "all_usd": 5682.18,
-   "kept_usd": 5462.98,
-   "kept_mean_usd": 341.44,
-   "skip_usd": 219.2,
-   "gain": 231.836,
-   "p": 0.3357,
-   "halves_gain": [
-    266.675,
-    -192.467
+    305.1,
+    null
    ],
    "reached_floor": false,
    "p_adj": null,
-   "verdict": "TOO FEW (3 of 20)"
+   "verdict": "TOO FEW (1 of 40)"
   },
-  "V7.laneA": {
-   "rows": 93,
-   "with_read": 93,
-   "need": 40,
-   "kept": 40,
-   "kept_share": 0.43,
-   "all_usd": -347.2,
-   "kept_usd": 1097.5,
-   "kept_mean_usd": 27.44,
-   "skip_usd": -1444.7,
-   "gain": 0.371,
-   "p": 0.1078,
+  "V4.LIT": {
+   "rows": 1,
+   "with_read": 1,
+   "need": 20,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": -3.8,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": -3.8,
+   "gain": null,
+   "p": null,
    "halves_gain": [
-    -0.106,
-    0.914
+    null,
+    null
    ],
-   "reached_floor": true,
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (1 of 20)"
+  },
+  "V4.laneA": {
+   "rows": 2,
+   "with_read": 2,
+   "need": 40,
+   "kept": 1,
+   "kept_share": 0.5,
+   "all_usd": 118.7,
+   "kept_usd": 200.6,
+   "kept_mean_usd": 200.6,
+   "skip_usd": -81.9,
+   "gain": 3.006,
+   "p": 0.5005,
+   "halves_gain": [
+    3.006,
+    null
+   ],
+   "reached_floor": false,
    "info_taken_only": {
-    "rows": 40,
-    "with_read": 40,
-    "kept": 19,
-    "kept_usd": 1695.9,
-    "skip_usd": -113.4,
-    "gain": 0.448,
+    "rows": 1,
+    "with_read": 1,
+    "kept": 0,
+    "kept_usd": 0.0,
+    "skip_usd": -81.9,
+    "gain": null,
     "halves_gain": [
-     0.044,
-     1.001
+     null,
+     null
     ]
    },
-   "p_adj": 0.9702,
-   "verdict": "NO"
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
+  },
+  "V4.alone": {
+   "trades": 0,
+   "need": 40,
+   "per_week": 0.0,
+   "p": null,
+   "reached_floor": false,
+   "halves_mean_usd": [
+    null,
+    null
+   ],
+   "p_adj": null,
+   "verdict": "TOO FEW (0 of 40)"
+  },
+  "V5.LIT": {
+   "rows": 1,
+   "with_read": 1,
+   "need": 20,
+   "kept": 1,
+   "kept_share": 1.0,
+   "all_usd": -3.8,
+   "kept_usd": -3.8,
+   "kept_mean_usd": -3.8,
+   "skip_usd": 0.0,
+   "gain": null,
+   "p": null,
+   "halves_gain": [
+    null,
+    null
+   ],
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (1 of 20)"
+  },
+  "V5.laneA": {
+   "rows": 2,
+   "with_read": 2,
+   "need": 40,
+   "kept": 0,
+   "kept_share": 0.0,
+   "all_usd": 118.7,
+   "kept_usd": 0.0,
+   "kept_mean_usd": null,
+   "skip_usd": 118.7,
+   "gain": null,
+   "p": null,
+   "halves_gain": [
+    null,
+    null
+   ],
+   "reached_floor": false,
+   "info_taken_only": {
+    "rows": 1,
+    "with_read": 1,
+    "kept": 0,
+    "kept_usd": 0.0,
+    "skip_usd": -81.9,
+    "gain": null,
+    "halves_gain": [
+     null,
+     null
+    ]
+   },
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
+  },
+  "V5.alone": {
+   "trades": 0,
+   "need": 40,
+   "per_week": 0.0,
+   "p": null,
+   "reached_floor": false,
+   "halves_mean_usd": [
+    null,
+    null
+   ],
+   "p_adj": null,
+   "verdict": "TOO FEW (0 of 40)"
+  },
+  "V6.LIT": {
+   "rows": 1,
+   "with_read": 1,
+   "need": 20,
+   "kept": 1,
+   "kept_share": 1.0,
+   "all_usd": -3.8,
+   "kept_usd": -3.8,
+   "kept_mean_usd": -3.8,
+   "skip_usd": 0.0,
+   "gain": null,
+   "p": null,
+   "halves_gain": [
+    null,
+    null
+   ],
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (1 of 20)"
+  },
+  "V6.laneA": {
+   "rows": 2,
+   "with_read": 2,
+   "need": 40,
+   "kept": 2,
+   "kept_share": 1.0,
+   "all_usd": 118.7,
+   "kept_usd": 118.7,
+   "kept_mean_usd": 59.35,
+   "skip_usd": 0.0,
+   "gain": null,
+   "p": null,
+   "halves_gain": [
+    null,
+    null
+   ],
+   "reached_floor": false,
+   "info_taken_only": {
+    "rows": 1,
+    "with_read": 1,
+    "kept": 1,
+    "kept_usd": -81.9,
+    "skip_usd": 0.0,
+    "gain": null,
+    "halves_gain": [
+     null,
+     null
+    ]
+   },
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
+  },
+  "V6.alone": {
+   "trades": 3,
+   "need": 40,
+   "per_week": 15.0,
+   "mean_usd": 172.77,
+   "net_usd": 518.3,
+   "usd_month": 10884.0,
+   "won": 100.0,
+   "pf": null,
+   "max_dd": 0.0,
+   "p": 0.1236,
+   "halves_mean_usd": [
+    172.77,
+    null
+   ],
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (3 of 40)"
+  },
+  "V7.LIT": {
+   "rows": 1,
+   "with_read": 0,
+   "need": 20,
+   "kept": 1,
+   "kept_share": 1.0,
+   "all_usd": -3.8,
+   "kept_usd": -3.8,
+   "kept_mean_usd": -3.8,
+   "skip_usd": 0.0,
+   "gain": null,
+   "p": null,
+   "halves_gain": [
+    null,
+    null
+   ],
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (0 of 20)"
+  },
+  "V7.laneA": {
+   "rows": 2,
+   "with_read": 2,
+   "need": 40,
+   "kept": 1,
+   "kept_share": 0.5,
+   "all_usd": 118.7,
+   "kept_usd": 200.6,
+   "kept_mean_usd": 200.6,
+   "skip_usd": -81.9,
+   "gain": 3.006,
+   "p": 0.5017,
+   "halves_gain": [
+    3.006,
+    null
+   ],
+   "reached_floor": false,
+   "info_taken_only": {
+    "rows": 1,
+    "with_read": 1,
+    "kept": 0,
+    "kept_usd": 0.0,
+    "skip_usd": -81.9,
+    "gain": null,
+    "halves_gain": [
+     null,
+     null
+    ]
+   },
+   "p_adj": null,
+   "verdict": "TOO FEW (2 of 40)"
   },
   "V7.alone": {
-   "trades": 44,
+   "trades": 1,
    "need": 40,
-   "per_week": 4.3,
-   "mean_usd": -13.87,
-   "net_usd": -610.1,
-   "usd_month": -251.0,
-   "won": 52.3,
-   "pf": 0.87,
-   "max_dd": 2011.9,
-   "p": 0.6169,
+   "per_week": 5.0,
+   "mean_usd": 50.6,
+   "net_usd": 50.6,
+   "usd_month": 1063.0,
+   "won": 100.0,
+   "pf": null,
+   "max_dd": 0.0,
+   "p": 0.5025,
    "halves_mean_usd": [
-    -33.14,
-    7.24
+    50.6,
+    null
    ],
-   "reached_floor": true,
-   "p_adj": 1.0,
-   "verdict": "NO"
+   "reached_floor": false,
+   "p_adj": null,
+   "verdict": "TOO FEW (1 of 40)"
   }
  },
- "laneA_rows": 93,
- "lit_bars_to": "2026-11-26",
- "lit_rows": 18,
+ "laneA_rows": 2,
+ "lit_bars_to": "2026-12-03",
+ "lit_rows": 1,
  "forward": {
   "from": "2026-11-27",
-  "days": 0,
-  "watch": {},
-  "line": "forward: 0 tick days from 2026-11-27 yet (watch list W1-W4 waits)"
+  "days": 1,
+  "watch": {
+   "W1": {
+    "feature": "V7",
+    "use": "taken",
+    "rows": 1,
+    "with_read": 1,
+    "need": 20,
+    "kept": 0,
+    "kept_share": 0.0,
+    "all_usd": -81.9,
+    "kept_usd": 0.0,
+    "kept_mean_usd": null,
+    "skip_usd": -81.9,
+    "gain": null,
+    "p": null,
+    "halves_gain": [
+     null,
+     null
+    ],
+    "reached_floor": false,
+    "good": false,
+    "p_adj": null,
+    "verdict": "TOO FEW"
+   },
+   "W2": {
+    "feature": "V6",
+    "use": "alone",
+    "trades": 3,
+    "need": 40,
+    "per_week": 15.0,
+    "mean_usd": 172.77,
+    "net_usd": 518.3,
+    "usd_month": 10884.0,
+    "won": 100.0,
+    "pf": null,
+    "max_dd": 0.0,
+    "p": 0.1268,
+    "halves_mean_usd": [
+     172.77,
+     null
+    ],
+    "reached_floor": false,
+    "good": true,
+    "p_adj": null,
+    "verdict": "TOO FEW"
+   },
+   "W3": {
+    "feature": "V5",
+    "use": "laneA",
+    "rows": 2,
+    "with_read": 2,
+    "need": 40,
+    "kept": 0,
+    "kept_share": 0.0,
+    "all_usd": 118.7,
+    "kept_usd": 0.0,
+    "kept_mean_usd": null,
+    "skip_usd": 118.7,
+    "gain": null,
+    "p": null,
+    "halves_gain": [
+     null,
+     null
+    ],
+    "reached_floor": false,
+    "good": false,
+    "p_adj": null,
+    "verdict": "TOO FEW"
+   },
+   "W4": {
+    "feature": "V3",
+    "use": "laneA",
+    "rows": 2,
+    "with_read": 2,
+    "need": 40,
+    "kept": 1,
+    "kept_share": 0.5,
+    "all_usd": 118.7,
+    "kept_usd": -81.9,
+    "kept_mean_usd": -81.9,
+    "skip_usd": 200.6,
+    "gain": -3.006,
+    "p": 1.0,
+    "halves_gain": [
+     -3.006,
+     null
+    ],
+    "reached_floor": false,
+    "good": false,
+    "p_adj": null,
+    "verdict": "TOO FEW"
+   }
+  },
+  "line": "forward (1 days from 2026-11-27): W1 V7 TOO FEW, W2 V6 TOO FEW, W3 V5 TOO FEW, W4 V3 TOO FEW"
  },
- "holm_m": 12,
+ "holm_m": 0,
  "ranking": [
-  {
-   "id": "V6",
-   "name": "VWAP location",
-   "candidate_in": [],
-   "best_raw_p": 0.0384,
-   "cost": "cheap (running price x volume sum)"
-  },
-  {
-   "id": "V5",
-   "name": "Delta slope into entry",
-   "candidate_in": [],
-   "best_raw_p": 0.0394,
-   "cost": "cheap (3-bar delta sum)"
-  },
-  {
-   "id": "V3",
-   "name": "Absorption strength (volume vs range)",
-   "candidate_in": [],
-   "best_raw_p": 0.0552,
-   "cost": "medium (bar volume / range, 12-bar median)"
-  },
-  {
-   "id": "V7",
-   "name": "First-15-minute delta",
-   "candidate_in": [],
-   "best_raw_p": 0.1078,
-   "cost": "cheap (one delta sum at 09:45)"
-  },
   {
    "id": "V2",
    "name": "Delta divergence at the extreme",
    "candidate_in": [],
-   "best_raw_p": 0.3157,
+   "best_raw_p": null,
    "cost": "cheap (running CVD + 12-bar extreme)"
-  },
-  {
-   "id": "V1",
-   "name": "Stacked imbalances",
-   "candidate_in": [],
-   "best_raw_p": 0.3553,
-   "cost": "medium (per-price buckets of one bar)"
   },
   {
    "id": "V4",
    "name": "Large-lot prints",
    "candidate_in": [],
-   "best_raw_p": 0.7413,
+   "best_raw_p": null,
    "cost": "cheap (signed sum of big prints)"
+  },
+  {
+   "id": "V5",
+   "name": "Delta slope into entry",
+   "candidate_in": [],
+   "best_raw_p": null,
+   "cost": "cheap (3-bar delta sum)"
+  },
+  {
+   "id": "V6",
+   "name": "VWAP location",
+   "candidate_in": [],
+   "best_raw_p": null,
+   "cost": "cheap (running price x volume sum)"
+  },
+  {
+   "id": "V7",
+   "name": "First-15-minute delta",
+   "candidate_in": [],
+   "best_raw_p": null,
+   "cost": "cheap (one delta sum at 09:45)"
+  },
+  {
+   "id": "V1",
+   "name": "Stacked imbalances",
+   "candidate_in": [],
+   "best_raw_p": null,
+   "cost": "medium (per-price buckets of one bar)"
+  },
+  {
+   "id": "V3",
+   "name": "Absorption strength (volume vs range)",
+   "candidate_in": [],
+   "best_raw_p": null,
+   "cost": "medium (bar volume / range, 12-bar median)"
   }
  ],
- "verdict_line": "v4 on 51 real tick days (2026-09-27..2026-11-26): 0 of 21 tests CANDIDATE; 12 reached their floor (Holm over those)."
+ "verdict_line": "v4 on 1 real tick days (2026-12-02..2026-12-02): 0 of 21 tests CANDIDATE; 0 reached their floor (Holm over those)."
 }

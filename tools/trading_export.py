@@ -244,6 +244,27 @@ def main(argv=None) -> int:
             fh.write(dump(b))
         print(f"kept {a.out}: the rebuild had {len(new_live)} live trades vs {len(old_live)} in the file (data branch not readable here)")
         return 0
+    if a.pc_days is None and old_live:
+        # day-stalefiles 2026-12-03: the cloud only holds the PC's last few days (data/pc_days/, ntfy answers), so a rebuild has FEWER live
+        # rows per account than the file: carry the older real rows forward (by id, no digits) instead of dropping them
+        b = json.loads(text)
+        have = {t.get("id") for t in b["trades"]}
+        lost = [t for t in old_live if t.get("id") not in have]
+        if lost:
+            for t in lost:
+                t.pop("a4", None)
+            b["trades"] = sorted(b["trades"] + lost, key=lambda r: (r["t"], r["src"], r["bot"], r.get("m") or ""))
+            b["n"] = len(b["trades"])
+            b["accts"] = {}
+            for r in b["trades"]:
+                if r.get("src") == "live" and r.get("ak"):
+                    ac = b["accts"].setdefault(r["ak"], {"name": r.get("an"), "bot": r["bot"], "n": 0, "from": r["day"], "to": r["day"]})
+                    ac["n"] += 1
+                    ac["from"], ac["to"] = min(ac["from"], r["day"]), max(ac["to"], r["day"])
+            for r in b["trades"]:
+                k = f"{r['src']}_{r['bot'].lower()}"
+                b["upto"][k] = max(b["upto"].get(k, ""), r["day"])
+            text = dump(b)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
