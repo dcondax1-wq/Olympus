@@ -738,3 +738,4 @@ AREAS["nq"].append("hub_orderflow")   # brain-orderflow 2026-12-02: order-flow b
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px with 3 Rapids + a passed 50K (no overflow, counts, passed card)

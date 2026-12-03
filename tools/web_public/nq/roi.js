@@ -25,7 +25,7 @@ function render() {
   } else best.appendChild(el('p', 'rb-line', 'Every MFFU slot you can fund is in use: the next buy is a re-buy when an account fails.'));
   const so = $('sofar'); so.textContent = '';
   const cell = (k, v, cls) => { const d = el('div', 'sf-cell'); d.append(el('span', null, k), el('b', cls || null, v)); return d; };
-  so.append(cell('Spent on today\'s 4 accounts', M.spent ? M.spent.text : 'not recorded'), cell('Paid to you so far', M.earnedText, M.earned.usd > 0 ? 'ok' : ''),
+  so.append(cell(M.spent && M.spent.items.length ? `Spent on today's ${M.spent.items.length} account${M.spent.items.length === 1 ? '' : 's'}` : 'Spent on your accounts', M.spent ? M.spent.text : 'not recorded'), cell('Paid to you so far', M.earnedText, M.earned.usd > 0 ? 'ok' : ''),
     cell('Net so far', M.net ? `${C.usd(M.net.lo, true)}${M.net.hi !== M.net.lo ? ' to ' + C.usd(M.net.hi, true) : ''}` : '-', M.net && M.net.hi > 0 ? 'ok' : 'bad'));
   const list = $('plans'); list.textContent = '';
   for (const r of M.rows) {

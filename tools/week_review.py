@@ -532,7 +532,7 @@ def grade(w: dict, ctx: dict) -> dict:
     rows = []
     # money
     rows.append({"k": "Money", "e": "🟢" if t["usd"] > 0 else "🟡" if t["usd"] == 0 else "🔴", "v": usd(t["usd"]) if t["n"] else "$0 (no trades)",
-                 "t": "Net live $ across the 4 accounts." + (" A flat week is not a loss: the setups did not come." if t["n"] == 0 else "")})
+                 "t": "Net live $ across every live account." + (" A flat week is not a loss: the setups did not come." if t["n"] == 0 else "")})
     # bot = backtest
     if t["twin_trades"] == 0 and t["n"] == 0:
         rows.append({"k": "Bot = backtest", "e": "🟢", "v": "nothing to match", "t": "The twin took no trade; the live bots took none. Same."})
