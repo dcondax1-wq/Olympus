@@ -180,7 +180,7 @@
     });
   }
   var io = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } });
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); var t = e.target; (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { load(t); }, 0); }); } });   // the lane's mount runs after the frame (motion: no 250 ms task in the observer)
   }, { rootMargin: '1000px 0px' }) : null;
   function mountSlot(slot) {
     var lane = slot.getAttribute('data-nqx');
@@ -263,7 +263,7 @@
     mountPanel(id);
     if (changed) {
       try { w.dispatchEvent(new CustomEvent('nqx:tab', { detail: { tab: id } })); } catch (e) { /* old */ }
-      try { w.dispatchEvent(new Event('resize')); } catch (e) { /* old */ }
+      setTimeout(function () { try { w.dispatchEvent(new Event('resize')); } catch (e) { /* old */ } }, 60);   // after the tap's frame (motion: onTap 162 ms)
     }
     if (o.target) {
       var t = o.target;
