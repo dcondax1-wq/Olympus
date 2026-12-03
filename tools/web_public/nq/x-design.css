@@ -44,6 +44,9 @@
 .x-row { display: flex; align-items: center; gap: var(--x-3); min-width: 0; flex-wrap: wrap; }
 .x-split { display: flex; align-items: center; justify-content: space-between; gap: var(--x-3); min-width: 0; }
 .x-stack > * + * { margin-top: var(--x-3); }
+/* fonts win over the site kit (agora.css: html[data-theme="agora"] h1-h3 = serif): headings in the deck use the display font, titles the UI font */
+:root:root .x-root :is(h1, h2, h3, h4, h5, h6), :root:root[data-nqf] :is(h1, h2, h3, h4, h5, h6) { font-family: var(--x-display); }
+:root:root .x-root .x-card__title, :root:root[data-nqf] .x-card__title, :root .x-card__title, :root .x-empty__t, :root .x-k { font-family: var(--x-font); }
 /* 3. SECTION HEADER (icon + title + one line + right slot) */
 .x-sechead { display: flex; align-items: center; gap: var(--x-3); margin: var(--x-6) 0 var(--x-3); min-width: 0; }
 .x-sechead__ico { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border-radius: 12px; color: var(--x-lav); font-size: 18px;
@@ -181,16 +184,9 @@
 .x-btn--gold { color: #120c00; border-color: transparent; background: linear-gradient(180deg, #ffd86b, var(--x-gold)); box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 8px 22px -8px rgba(var(--x-gold-rgb), .9); }
 .x-btn--ghost { background: rgba(0, 0, 0, .3); box-shadow: none; border-color: var(--x-line); color: var(--x-soft); }
 .x-ibtn { display: inline-grid; place-items: center; width: var(--x-tap); height: var(--x-tap); border-radius: 14px; cursor: pointer; color: var(--x-lav); font-size: 20px; border: 1px solid var(--x-line-soft); background: rgba(var(--x-violet-rgb), .08); transition: transform var(--x-fast) var(--x-spring); }
-.x-btn:focus-visible, .x-ibtn:focus-visible, .x-tab:focus-visible, .x-expand > summary:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
+.x-btn:focus-visible, .x-ibtn:focus-visible, .x-tab:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
 .x-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: var(--x-r-pill); white-space: nowrap; font-size: var(--x-fs-xs); font-weight: 700; color: var(--x-soft); border: 1px solid var(--x-line); background: rgba(var(--x-violet-rgb), .07); }
 .x-chip--gold { color: var(--x-gold); border-color: rgba(var(--x-gold-rgb), .45); }
-.x-expand { border-top: 1px solid var(--x-line-soft); margin-top: var(--x-3); }
-.x-expand > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--x-tap); list-style: none; cursor: pointer; font-size: var(--x-fs-sm); font-weight: 650; color: var(--x-lav); }
-.x-expand > summary::-webkit-details-marker { display: none; }
-.x-expand > summary .x-ico { transition: transform var(--x-med) var(--x-ease); }
-.x-expand[open] > summary .x-ico { transform: rotate(180deg); }
-.x-expand[open] > :not(summary) { animation: xDrop var(--x-med) var(--x-ease); }
-@keyframes xDrop { from { opacity: 0; transform: translateY(-6px); } }
 /* 11. DOCK / TAB BAR (floating glass) */
 .x-tabbar { position: fixed; z-index: var(--x-z-dock); left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; gap: 2px; padding: 6px;
   border-radius: 24px; background: rgba(12, 9, 20, .72); border: 1px solid rgba(var(--x-violet-rgb), .3); box-shadow: 0 1px 0 var(--x-card-hi) inset, 0 18px 40px rgba(0, 0, 0, .7), 0 0 30px -8px rgba(var(--x-violet-rgb), .5);
@@ -225,11 +221,11 @@
 .x-off *, .x-off::after, .x-off::before { animation-play-state: paused !important; }
 /* 13. REDUCED MOTION, LOW POWER, SUNLIGHT */
 @media (prefers-reduced-motion: reduce) {
-  .x-skel::after, .x-pill[data-state="go"]::after, .x-live::after, .x-dot, .x-age::before, .x-flip.is-flip-up, .x-flip.is-flip-dn, .x-flash.is-flash-up::before, .x-flash.is-flash-dn::before, .x-ring.x-pop, .x-expand[open] > :not(summary) { animation: none !important; }
+  .x-skel::after, .x-pill[data-state="go"]::after, .x-live::after, .x-dot, .x-age::before, .x-flip.is-flip-up, .x-flip.is-flip-dn, .x-flash.is-flash-up::before, .x-flash.is-flash-dn::before, .x-ring.x-pop { animation: none !important; }
   .x-live::after { opacity: .4; }
   .x-enter, .x-enter.is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
   .x-tilt, .x-tilt.is-tilting { transform: none !important; transition: none !important; } .x-tilt__sheen { display: none; }
-  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d::before, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
+  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d::before, .x-card::after { transition: none !important; }
 }
 html.x-calm .x-skel::after, html.x-calm .x-pill::after, html.x-calm .x-live::after, html.x-calm .x-dot, html.x-calm .x-age::before { animation: none !important; }
 html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar, html[data-motion=low] .x-glass--blur, html[data-motion=low] .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }

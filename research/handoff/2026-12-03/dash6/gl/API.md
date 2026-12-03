@@ -28,7 +28,7 @@ var v = NQX.gl.view(el, function (c) {
   still: false,
   mode: 'auto'                     // 'blit' | 'direct' | 'auto'
 });
-v.invalidate(700); v.remove(); v.frames; v.mode; v.quality;
+v.invalidate(700); v.remove(); v.frames; v.mode ('3d'|'poster'|'wait'); v.draw ('blit'|'direct'); v.quality;
 ```
 - `el` must have a size (give it a height). If it is `position: static` it becomes `relative`.
 - Draws only while on screen (IntersectionObserver) and while the tab is visible. One rAF loop for the page.
@@ -84,3 +84,26 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
 - The quality probe sets `html.x-lowpower` (design's solid-glass class) when it drops to low/off.
 - Events: window `nqx-gl-ready` (NQX.gl exists), `nqx-gl-live` (3D up, detail = {quality}).
 - `NQX.gl.choice` = saved user choice ('auto' if none); `stats().forced` = ?gl= or saved choice.
+
+## Head 6 (motion round 2, journal)
+- No drawing while the page scrolls: blit views are skipped (their 2D copies scroll with the page) unless a finger is down;
+  the ambient target is not re-rendered; only direct views redraw (they must move with the page).
+- three.js boots when a view comes within one screen of the viewport (load + idle <= 600 ms), else load + 3 s + idle (<= 3 s).
+  The 85-100 ms task when it arrives is three.js's module parse/compile (670 KB raw); it can't be split, so it is pushed later instead.
+- Gotchas: InstancedMesh (or any mesh whose geometry/instances change after the first frame): set `mesh.frustumCulled = false`
+  (three caches the bounds; an instance count of 0 at first makes it vanish). Still views: keep `invalidate(ms)` windows short
+  (the ms a tween returns); each drawn frame of a blit view is a copy.
+
+## Head 9 (critic round 2)
+- First real frame: the view's el gets `.nqgl-drawn` and a bubbling `nqx-gl-drawn` event. Keep your own poster visible until then
+  (e.g. `.my-view:not(.nqgl-drawn) .my-poster { display: block }`).
+- Watchdog: a visible view that has not drawn 4 s after the 3D is up shows its poster (never an empty box); it keeps trying and
+  hides the poster on its first frame.
+- Direct mode without `opts.host`: x-gl lets the painted ancestors up to the card (first painted ancestor with a border radius) through.
+- Ambient grid: dimmer (behind glass) and faded out over the bottom 140 px (the dock).
+
+## Head 10 (motion round 5)
+- Warm-up queue: each view's textures + shaders are prepared one object per slice, in idle callbacks that stop when < 4 ms of idle
+  time is left; one view at a time. Its first draw comes in a later rAF, and at most ONE view draws its first frame per rAF.
+  4 views mounting together at 4x CPU (software GL): worst long task 169 ms -> 80 ms (the rest is the lab's other animated views).
+- Ambient grid: the receding (diagonal on screen) lines are at 45% of the horizontals (streaks across cards).

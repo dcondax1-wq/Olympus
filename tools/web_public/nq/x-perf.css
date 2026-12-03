@@ -232,3 +232,9 @@
 .xp-ph--months { height: 178px; } .xp-ph--more { height: 50px; } .xp-ph--foot { height: 104px; background: none; border: 0; } .xp-ph--empty { height: 120px; }
 .xp-age-line { display: inline-block; margin-top: 6px; }
 .xp-stage > .xp-poster { z-index: 1; }
+/* critic round 2 */
+.xp-rib .xp-read { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.xp-subrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xp-subtx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xp-subrow > .x-age { flex: none; }
+.xp-tabs { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 28px; }

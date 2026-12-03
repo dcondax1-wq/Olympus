@@ -8,7 +8,10 @@
 
 /* ---------------------------------------------------------------- section head, hero, tiles */
 .xa-fleet { display: grid; gap: var(--x-3); margin-bottom: var(--x-4); }
-.xa-count { margin-left: auto; font: 600 var(--x-t-body)/1 var(--x-display); color: var(--x-gold); white-space: nowrap; }
+.xa-count { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--x-r-pill); border: 1px solid var(--x-line-2);
+  background: var(--x-glass); font: 600 var(--x-t-caption)/1 var(--x-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.xa-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.xa-c-ok { color: var(--x-up); } .xa-c-warn { color: var(--x-gold); } .xa-c-dn { color: var(--x-dn); }
 .xa-hero0 .x-big__r:empty, .xa-hero0 .x-big__r { display: none; }
 .xa-hsub { margin: var(--x-1) 0 0; font-size: var(--x-t-caption); color: var(--x-muted); letter-spacing: .06em; text-transform: uppercase; }
 .xa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -66,9 +69,9 @@
 .xa-ring--hero .xa-rsvg { filter: drop-shadow(0 0 12px rgba(var(--x-violet-rgb), .55)); }
 .xa-mini { padding-top: var(--x-2); padding-bottom: var(--x-2); } .xa-mini .x-card__head { margin-bottom: 2px; } .xa-mini .x-card__body { padding-top: 0; } .xa-mini .xa-src { color: var(--x-muted); }
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
-.xa-main.nqgl-view > canvas { z-index: 0; }
+.xa-grid.nqgl-view > canvas { z-index: 3; pointer-events: none; }   /* one view over the grid: the rings sit on top of the glass cards */
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl .xa-rsvg { visibility: hidden; } .xa-main.xa-gl .xa-rtick { visibility: visible; }
+.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
 .xa-rtrack { fill: var(--x-bg1); stroke: var(--x-line-2); stroke-width: 6; }
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
@@ -94,7 +97,7 @@
 
 /* ---------------------------------------------------------------- skeleton, misc */
 .xa-sk0 { border-radius: var(--x-r-card); background: var(--x-glass); animation: xa-shim 1.4s linear infinite; }
-.xa-skf { height: 423px; margin-bottom: var(--x-4); } .xa-skt { height: 273px; } .xa-skt2 { height: 353px; }
+.xa-skf { height: 423px; margin-bottom: var(--x-4); } .xa-skt { height: 273px; } .xa-skt2 { height: 353px; } .xa-skm { height: 72px; }
 @media (min-width: 720px) { .xa-skf { height: 330px; } }
 .xa-empty { padding: var(--x-4); border: 1px dashed var(--x-line-2); border-radius: var(--x-r-tile); color: var(--x-muted); text-align: center; }
 .xa-fine, .xa-dim { font-size: var(--x-t-caption); color: var(--x-muted); } .xa-fine { margin: var(--x-3) 2px 0; }

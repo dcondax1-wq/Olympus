@@ -4,7 +4,7 @@
   --xc-card: var(--x-card-a, #16131e); --xc-line: var(--x-line, #3e255e); --xc-line2: var(--x-line-2, #4d2e76);
   --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #f1c14b); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #ff6b81);
   --xc-text: var(--x-text, #f2eefb); --xc-dim: var(--x-soft, #b7abcc); --xc-mute: var(--x-muted, #8a7fa0);
-  --xc-num: var(--x-mono, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif));
+  --xc-num: var(--x-display, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif));
   --xc-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1));
   display: block; color: var(--xc-text); font: 15px/1.35 var(--x-font, var(--oly-ui, -apple-system, system-ui, sans-serif)); max-width: 760px; margin: 0 auto;
 }
@@ -121,10 +121,11 @@
 .xc-last.pos { border-color: rgba(119, 219, 137, .32); } .xc-last.neg { border-color: rgba(248, 113, 113, .32); }
 .xc-last-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .xc-why { color: var(--xc-dim); font-size: 13px; } .xc-when { margin-left: auto; color: var(--xc-mute); font-size: 12px; }
-.xc-last-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px; }
-.xc-last-m { display: flex; flex-direction: column; }
+.xc-last-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; }
+.xc-rchip { flex: 0 0 auto; white-space: nowrap; font-size: 15px; font-weight: 800; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.xc-last-k { display: block; margin-top: 2px; }
 .xc-mid { font-size: 34px; line-height: 1; font-weight: 800; }
-.xc-nt { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.xc-nt { margin: 8px 0 0; font-size: 14px; } .xc-nt b { font-weight: 800; } .xc-nt-age { color: var(--xc-mute); font-size: 12px; }
 .xc-none .xc-wait-h { display: block; margin-bottom: 4px; }
 
 .xc-skel .xc-sk { height: 16px; margin: 10px 0; border-radius: 8px; background: linear-gradient(90deg, #1f1a2b, #2b2340, #1f1a2b); background-size: 200% 100%; animation: xc-shim 1.4s infinite linear; }
