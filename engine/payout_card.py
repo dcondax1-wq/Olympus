@@ -298,9 +298,9 @@ def alerts(p: dict, view: dict | None, now, sent: dict | None = None) -> list:
             title = f"PAYOUT ALLOWED: {p['name']} can request {usd(p['amount'])}"
         body = (f"NinjaTrader shows {usd(p['profit'])} profit (MFFU from $0). MFFU pays above the {usd(p['buffer'])} buffer: request "
                 f"{usd(p['amount'])}, {usd(p['to_you'])} reaches you, {usd(p['keep'])} stays in. Payout {n} of 4."
-                + (" " + PA.holiday_note(day) if PA.holiday_note(day) else "")
                 + ("" if p.get("ready") else f" Your plan waits for {usd(p['ask_amount'])} at {usd(p['ask_goal'])}: the Decide card asks.")
                 + " " + steps)
+        title, body = PA.with_holiday(title, body, day)             # WORKLIST #10: last, never cutting a step
         out.append({"key": key, "covered": False, "title": title[:120], "body": body[:600]})
     elif ap_ready and ap_amt > 0:
         key = f"pcard:hold:{st}:{n}"

@@ -335,8 +335,38 @@ def part_hol():
     check("hol. ... and not on a normal day", "Holiday" not in c2["applies"], c2["applies"])
 
 
+def part_hol_fit():
+    """lead red team D4 (2026-12-02): the holiday line must never push a safety sentence past the [:600] cut. Every alert body
+    on Dec 23 / 24 / 30 / 31 at its longest (payout #4, payout_card's allowed + plan-wait text) keeps its full text."""
+    from engine import payout_card as PC
+    from tests.test_payout_card import tr
+    p3 = {"2026-10-01": 1000, "2026-10-10": 1000, "2026-10-20": 1000}
+    v4 = {**PA.builder(b25(GOOD, p3, prior=3000), "atlas"), "name": "Builder 25K #2 (funded)"}
+    v1 = {**PA.builder(b25(GOOD), "atlas"), "name": "Builder 25K #2 (funded)"}
+    vr = PA.rapid(rap(), "rapid3", "Rapid EOD 25K #3")
+    for d in (23, 24, 30, 31):
+        now = ts(2026, 12, d, 16, 20) if d in (23, 30) else ts(2026, 12, d, 13, 20)
+        if PA.after_close(now) is None:                     # Dec 31 may be a full day: then after 16:10
+            now = ts(2026, 12, d, 16, 20)
+        for v in (v4, v1, vr):
+            a = [x for x in PA.alerts([v], now) if x["key"].startswith("payout:")]
+            raw = a[0]["body"] if a else ""
+            ok = a and len(raw) < 600 and "TRADE_HOME -> P." in raw and "Holiday" in (raw + a[0]["title"])
+            if v is v4:
+                ok = ok and raw.rstrip().endswith("do NOT request (that would be #5).") is False and \
+                    "if it shows 4, do NOT request (that would be #5)." in raw
+            check(f"hol-fit. Dec {d} {v['name']}: body < 600, safety sentences whole, the holiday words kept", ok,
+                  (len(raw), raw[-160:]))
+        pl = PC.plan(tr(profit=1563.0, cycle_profit=1563.0, first_at_min=False, ask_amount=1000.0), 1563.0, f"2026-12-{d}")
+        pa = PC.alerts(pl, {"ready": False}, now)
+        body = pa[0]["body"] if pa else ""
+        check(f"hol-fit. Dec {d} payout_card: < 600, 'Then tell Olympus you took it: TRADE_HOME -> P.' whole, holiday words kept",
+              pa and len(body) < 600 and "Then tell Olympus you took it: TRADE_HOME -> P." in body
+              and "Holiday" in (body + pa[0]["title"]), (len(body), body[-120:]))
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_rt2, part_one, part_hol):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_rt2, part_one, part_hol, part_hol_fit):
         try:
             f()
         except Exception as e:  # noqa: BLE001

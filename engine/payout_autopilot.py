@@ -83,6 +83,32 @@ def holiday_note(day) -> str:
             f"hours (weekdays, not holidays), so a later request may land only on {land}.")
 
 
+def holiday_short(day) -> str:
+    """The short holiday words (title or a tight body): 'Holiday: request by 12:00 ET Thu Dec 24' / 'Holiday: request now'."""
+    full = holiday_note(day)
+    if not full:
+        return ""
+    if full.startswith("Holiday: request it now"):
+        return "Holiday: request now"
+    d = dt.date.fromisoformat(str(day)[:10])
+    eve = dt.date(d.year, 12, 24 if d.day <= 24 else 31)
+    return f"Holiday: request by 12:00 ET {eve.strftime('%a %b')} {eve.day}"
+
+
+def with_holiday(title: str, body: str, day, limit: int = 600, tlimit: int = 120) -> tuple:
+    """lead red team D4 (2026-12-02): add the holiday line LAST, only where it fits whole, so no safety sentence (the #4 /
+    #5 warning, 'TRADE_HOME -> P') is ever pushed past the alert's cut. Full line if the body has room, else the short
+    words, else the short words in the title. (title, body) unchanged on other days. Pure."""
+    full = holiday_note(day)
+    if not full:
+        return title, body
+    for extra in (full, holiday_short(day) + "."):
+        if len(body) + 1 + len(extra) < limit:
+            return title, body + " " + extra
+    tag = " · " + holiday_short(day)
+    return (title + tag if len(title) + len(tag) <= tlimit else title), body
+
+
 def active() -> bool:
     """The autopilot owns the phone's "payout ready" alert (lead 2026-11-23: ONE alert per payout event), so the bot's own pushes
     (funded_life.notices "PAYOUT READY" via account_b._funded_lifecycle, RapidAtlas "rapidpay:") stay off the phone; they still
@@ -226,11 +252,11 @@ def alerts(views: list, now, sent: dict | None = None) -> list:
         cyc = v.get("cycle") if v["kind"] == "builder" else day_after
         last = v.get("guard") == "last"
         title = f"REQUEST PAYOUT TODAY: {nm} {usd(v['amount'])}" + (" (payout #4, the LAST)" if last else "")
-        hol = holiday_note(day_after)
-        body = (f"{usd(v['to_you'])} reaches you. " + (hol + " " if hol else "") + STEPS.format(acct=nm, amt=usd(v["amount"]))
+        body = (f"{usd(v['to_you'])} reaches you. " + STEPS.format(acct=nm, amt=usd(v["amount"]))
                 + (" This is payout #4: after it, close the account (never take #5: MFFU moves you to live). First check MFFU's "
                     "Payouts page shows exactly 3 paid: if it shows 4, do NOT request (that would be #5)." if last else "")
                 + (f" Payout {v['next_n']} of 4." if v["kind"] == "builder" and not last else ""))
+        title, body = with_holiday(title, body, day_after)          # WORKLIST #10: last, only where it fits whole
         add(f"payout:{v['key']}:{cyc}", title, body)
     return out
 
