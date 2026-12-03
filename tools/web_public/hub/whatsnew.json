@@ -149,7 +149,7 @@
    "day": "2026-11-20",
    "status": "pc",
    "title": "A push for every trade, on every account",
-   "what": "Two pushes per trade: the entry (side, size, price, $ at risk, $ to the target) and the exit ($ result, today's $, balance, $ to pass). Zlarior 50K, Zlarior 25K #2, ATLAS 25K and the Rapid EOD 25K once added. Never paper or BLITZ.",
+   "what": "Two pushes per trade: the entry (side, size, price, $ at risk, $ to the target) and the exit ($ result, today's $, balance, $ to pass). Zlarior 50K, Zlarior 25K #2, ATLAS 25K and the Rapid EOD 25K once added. Never paper.",
    "money": "Example: 'closed LONG +$312 (target), balance $49,505, $3,495 to pass'.",
    "href": "manual.html#day",
    "label": "A normal day"

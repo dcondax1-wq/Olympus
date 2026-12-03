@@ -53,23 +53,6 @@
     "pnl": {
      "today": -60
     }
-   },
-   {
-    "id": "acct_c",
-    "name": "BLITZ 25K",
-    "kind": "eval",
-    "conn": {
-     "connected": true
-    },
-    "eval": {
-     "room": 560,
-     "mll": 1000,
-     "dll": 600,
-     "dll_used": 0
-    },
-    "pnl": {
-     "today": 0
-    }
    }
   ]
  },

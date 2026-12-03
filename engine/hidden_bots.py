@@ -224,3 +224,111 @@ class ScrubMiddleware:
                 return
             await send(msg)
         await self.inner(scope, receive, _send)
+
+
+# ------------------------------------------------------------------------------------------ the PUBLIC site's deeper pass
+# fix-blitzpublic 2026-12-03 (QA audit: BLITZ was on the public site in chips, pillars, meta text and research JSON). scrub() above
+# drops a hidden bot's keys and items by id; the public site also carries FREE TEXT ("Zlarior + ATLAS + BLITZ", research notes,
+# lane ids acctc / acctrb*). scrub_public() = scrub() + the lanes BLITZ runs on + every word that names it, in keys, items and text.
+# Used by tools/site_privacy.scrub (the public build's last step) and tools/hide_public.py (the committed tools/web_public files).
+# Never touches "hidden_bots" (the pages read it to know what to hide).
+import re as _re
+
+PUBLIC_WORDS = {
+    "blitz": r"blitz\w*|acctc(?![a-z])\w*|acctrb\d*(?![a-z])\w*|account[ _]c\b|scalp:blitz\w*",
+}
+_LIST_JOIN = r"(?:\s*(?:,|/|\+|&|·|\||;)\s*|\s+(?:and|or|plus)\s+)"
+_TAIL = r"(?:\s*\((?:[^()]{0,40})\))?(?:\s+(?:\d+K|paper|lane|eval|live|OFF|on|scalp(?:er)?)\b)*"
+
+
+def _alt(hide) -> str:
+    return "(?:" + "|".join(PUBLIC_WORDS.get(b, _re.escape(b) + r"\w*") for b in hide) + ")"
+
+
+def _word_rx(hide):
+    return _re.compile(r"(?<![a-z])" + _alt(hide), _re.I) if hide else None   # "sn_blitz_today" too
+
+
+def mentions(s, hide=None) -> bool:
+    """True when the text names a hidden bot (BLITZ, its lanes acctc / acctrb*, account C)."""
+    hide = hidden() if hide is None else tuple(hide)
+    rx = _word_rx(hide)
+    if not rx or not isinstance(s, str):
+        return False
+    return bool(rx.search(s))
+
+
+def clean_text(s: str, hide=None) -> str:
+    """The text without the hidden bots: "A, B and BLITZ 25K" -> "A, B"; "(LIT / ATLAS / BLITZ)" -> "(LIT / ATLAS)"; a sentence
+    still about one is dropped; a text that is only about one becomes ""."""
+    hide = hidden() if hide is None else tuple(hide)
+    if not isinstance(s, str) or not mentions(s, hide):
+        return s
+    w = _alt(hide)
+    out = s
+    for sep in _SEPS:              # "Zlarior: ... · BLITZ paper: ..."
+        if sep in out:
+            parts = out.split(sep)
+            keep = [p for p in parts if not mentions(p, hide)]
+            if keep and len(keep) < len(parts):
+                out = sep.join(keep)
+    # an item in a list: ", BLITZ 25K" / " / BLITZ" / " + BLITZ (if you say yes)" / " and BLITZ"
+    out = _re.sub(_LIST_JOIN + r"(?<![a-z])" + w + _TAIL, "", out, flags=_re.I)
+    # the first item of a list: "BLITZ, " / "BLITZ / "
+    out = _re.sub(r"(?<![a-z])" + w + _TAIL + r"\s*(?:,|/|\+|·)\s*(?=\w)", "", out, flags=_re.I)
+    if mentions(out, hide):        # still there: drop each sentence / line that names it
+        lines = []
+        for line in out.split("\n"):
+            parts = _re.split(r"(?<=[.!?:])\s+", line)
+            keep = [p for p in parts if not mentions(p, hide)]
+            if keep or not line.strip():
+                lines.append(" ".join(keep))
+        out = "\n".join(lines)
+    if mentions(out, hide):
+        out = ""
+    return _re.sub(r"[ \t]{2,}", " ", out).strip() if out != s else out
+
+
+_TEXT_FIELDS = ID_FIELDS + ("text", "t", "q", "a", "msg", "message", "note", "what", "why", "summary", "headline", "line", "desc",
+                            "description", "plain", "body", "idea", "topic", "file", "path", "href", "url", "link", "slug", "tag", "tags")
+
+
+def scrub_public(obj, hide=None):
+    """scrub() + free text: a dict key that names a hidden bot goes, a list item whose own id / title / text names one goes,
+    every other string is clean_text()-ed. "hidden_bots" is kept as it is. hide=None reads the switch; () = unchanged."""
+    hide = hidden() if hide is None else tuple(hide)
+    if not hide:
+        return obj
+    keys, ids, pre = _rules(hide)
+    keys = keys | {"acctrb", "acctrb2", "acctrb3", "rapid_blitz", "blitzlane"}
+    pre = pre + ("acctrb", "rapid_blitz", "blitzlane")
+
+    def key_hidden(k) -> bool:
+        k = str(k)
+        if k in KEEP_KEYS:
+            return False
+        lk = k.lower()
+        return lk in keys or lk.startswith(pre) or mentions(k, hide)
+
+    def item_hidden(x) -> bool:
+        if _item_hidden(x, ids, pre):
+            return True
+        if isinstance(x, str):
+            return mentions(x, hide) and not clean_text(x, hide)
+        if isinstance(x, dict):
+            for f in _TEXT_FIELDS:
+                v = x.get(f)
+                if isinstance(v, str) and mentions(v, hide) and (f in ID_FIELDS[:6] or f in ("lane", "slug", "file", "path", "href",
+                                                                                              "url", "link", "tag") or not clean_text(v, hide)):
+                    return True
+        return False
+
+    def go(o):
+        if isinstance(o, dict):
+            return {k: (v if str(k) in KEEP_KEYS else go(v)) for k, v in o.items() if not key_hidden(k)}
+        if isinstance(o, (list, tuple)):
+            return [go(v) for v in o if not item_hidden(v)]
+        if isinstance(o, str):
+            return clean_text(o, hide)
+        return o
+    return go(obj)

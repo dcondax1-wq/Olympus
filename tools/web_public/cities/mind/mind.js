@@ -2,7 +2,7 @@
 // research findings), home.json and the PC's status post (pc_feed.js). Built with createElement / textContent and SVG nodes only
 // (no innerHTML of data). Read only: no arm / start / stop / order anywhere.
 import * as M from './mindcore.js?v=m10';
-import * as P from '../../pillars/pillarscore.js?v=p9';
+import * as P from '../../pillars/pillarscore.js?v=p10';
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';

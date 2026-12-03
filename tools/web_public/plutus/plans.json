@@ -384,42 +384,6 @@
     },
     "funded_label": "funded study",
     "source": "research/second/atlas_funded.json (funded stage, price now $43), sn_plan.json (from purchase)"
-   },
-   {
-    "id": "blitz_25k",
-    "name": "BLITZ on a Builder 25K",
-    "price": 63.0,
-    "funded_per_month": {
-     "H1": 322,
-     "H2": 82
-    },
-    "first_pay_from_funded": null,
-    "first_pay_from_purchase": {
-     "H1": 57.0,
-     "H2": 67.0
-    },
-    "eval_2w_pass": {
-     "H1": 49.6,
-     "H2": 36.2
-    },
-    "eval_2w_fail": {
-     "H1": 26.9,
-     "H2": 21.7
-    },
-    "net_per_month_from_purchase": {
-     "H1": 289,
-     "H2": 52
-    },
-    "model_per_month": {
-     "H1": 191,
-     "H2": 140
-    },
-    "funded_label": "funded estimate (6-month Monte Carlo at the $150 size; many accounts get stuck with too little room)",
-    "funded_stuck_pct": {
-     "H1": 24.0,
-     "H2": 58.9
-    },
-    "source": "research/scalp/blitz_funded_study.json (funded stage only), ab_blitz_final.json (slot, later-break size), sn_plan.json"
    }
   ],
   "corr_pairs": [
@@ -430,12 +394,12 @@
    },
    {
     "a": "LIT",
-    "b": "BLITZ",
+    "b": "",
     "rho": -0.061
    },
    {
     "a": "ATLAS",
-    "b": "BLITZ",
+    "b": "",
     "rho": -0.001
    },
    {
@@ -519,26 +483,6 @@
      "joint_breach_windows_per_path": 0.0
     }
    },
-   "1 account: BLITZ 25K": {
-    "H1": {
-     "per_month": 191,
-     "p10_net_6m": -126,
-     "evals_per_month": 0.27,
-     "fails_per_month": 0.11,
-     "first_payout_session_med": 57.0,
-     "fees_6m": 104,
-     "joint_breach_windows_per_path": 0.0
-    },
-    "H2": {
-     "per_month": 140,
-     "p10_net_6m": -126,
-     "evals_per_month": 0.27,
-     "fails_per_month": 0.1,
-     "first_payout_session_med": 67.0,
-     "fees_6m": 103,
-     "joint_breach_windows_per_path": 0.0
-    }
-   },
    "2 accounts: LIT 50K + ATLAS 25K": {
     "H1": {
      "per_month": 1341,
@@ -557,46 +501,6 @@
      "first_payout_session_med": 30.0,
      "fees_6m": 235,
      "joint_breach_windows_per_path": 0.02
-    }
-   },
-   "2 accounts: LIT 50K + BLITZ 25K": {
-    "H1": {
-     "per_month": 909,
-     "p10_net_6m": 1598,
-     "evals_per_month": 0.52,
-     "fails_per_month": 0.18,
-     "first_payout_session_med": 40.0,
-     "fees_6m": 238,
-     "joint_breach_windows_per_path": 0.035
-    },
-    "H2": {
-     "per_month": 616,
-     "p10_net_6m": 1156,
-     "evals_per_month": 0.51,
-     "fails_per_month": 0.17,
-     "first_payout_session_med": 50.0,
-     "fees_6m": 232,
-     "joint_breach_windows_per_path": 0.007
-    }
-   },
-   "3 accounts: LIT 50K + ATLAS 25K + BLITZ 25K": {
-    "H1": {
-     "per_month": 1532,
-     "p10_net_6m": 5292,
-     "evals_per_month": 0.96,
-     "fails_per_month": 0.46,
-     "first_payout_session_med": 19.0,
-     "fees_6m": 353,
-     "joint_breach_windows_per_path": 0.09
-    },
-    "H2": {
-     "per_month": 1136,
-     "p10_net_6m": 3549,
-     "evals_per_month": 0.92,
-     "fails_per_month": 0.42,
-     "first_payout_session_med": 29.0,
-     "fees_6m": 337,
-     "joint_breach_windows_per_path": 0.07
     }
    },
    "4 accounts: + a LIT copy on a 25K": {
@@ -618,37 +522,17 @@
      "fees_6m": 426,
      "joint_breach_windows_per_path": 0.23
     }
-   },
-   "6 accounts: + a 2nd ATLAS 25K + a 2nd BLITZ 25K": {
-    "H1": {
-     "per_month": 1669,
-     "p10_net_6m": 4596,
-     "evals_per_month": 1.65,
-     "fails_per_month": 0.65,
-     "first_payout_session_med": 21.0,
-     "fees_6m": 587,
-     "joint_breach_windows_per_path": 1.415
-    },
-    "H2": {
-     "per_month": 1203,
-     "p10_net_6m": 2748,
-     "evals_per_month": 1.63,
-     "fails_per_month": 0.63,
-     "first_payout_session_med": 30.0,
-     "fees_6m": 578,
-     "joint_breach_windows_per_path": 1.4
-    }
    }
   },
-  "first_payout_note": "From the funded start (the repo's own figure) and from the purchase (adds the eval, about 5-6 sessions, and 2 sessions of paperwork); the model's from-purchase medians are shown for ATLAS and BLITZ.",
-  "model_note": "Model: the same sampled 2026 sessions drive every account (research/second/sn_plan.json), daily steps, 2026 only: LIT is under-modelled (model $718 / $477 against the funded study's $907 / $914), ATLAS matches, BLITZ is in the research's range."
+  "first_payout_note": "From the funded start (the repo's own figure) and from the purchase (adds the eval, about 5-6 sessions, and 2 sessions of paperwork)",
+  "model_note": "Model: the same sampled 2026 sessions drive every account (research/second/sn_plan.json), daily steps, 2026 only: LIT is under-modelled (model $718 / $477 against the funded study's $907 / $914), ATLAS matches is in the research's range."
  },
  "notes": [
-  "Copies of one strategy take the same trades (MFFU forbids long and short at once across your accounts), so those accounts rise and fall together: the study measured a 0.85 correlation between two of them. LIT, ATLAS and BLITZ are different strategies: their daily correlation in 2026 is LIT x ATLAS +0.14, LIT x BLITZ -0.06, ATLAS x BLITZ 0.00.",
+  "Copies of one strategy take the same trades (MFFU forbids long and short at once across your accounts), so those accounts rise and fall together: the study measured a 0.85 correlation between two of them. LIT, ATLAS are different strategies:",
   "The study covers 6 months from the purchase. Later months continue at the months 4-6 rate: an extension, not a measurement.",
   "MFFU allows 1 funded Builder 50K and 2 funded Builder 25K per person: 3 accounts is the cap; more accounts must be another firm.",
   "First payout is shown from the purchase (the plan rows) and from the funded start (the strategy rows): the funded start is about 5-6 eval sessions and 2 paperwork sessions later than the purchase.",
   "All rows and the 3-firm trio (Builder 50K + LucidPro 50K + FundedNext Rapid Daily 50K, three copies of LIT) come from one study run with the live LIT trades and, for the Builder rows, the live sizing; the firms' rules are as researched on 2026-10-19.",
-  "The Builder 50K 2-week pass / fail is the engine's own two_week sizing (uprisk.py); the Builder 25K row is LIT on a 25K: ATLAS and BLITZ have their own eval and money figures in the strategy table."
+  "The Builder 50K 2-week pass / fail is the engine's own two_week sizing (uprisk.py)"
  ]
 }

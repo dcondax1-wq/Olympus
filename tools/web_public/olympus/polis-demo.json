@@ -671,53 +671,6 @@
     ]
    },
    {
-    "id": "blitz25k",
-    "name": "BLITZ 25K",
-    "stage": "eval",
-    "bot": "BLITZ",
-    "balance": 24880.0,
-    "profit": -120.0,
-    "target": 1500.0,
-    "progress": 0.0,
-    "growth": 0.12,
-    "rings": 0,
-    "olives": 0,
-    "thirsty": true,
-    "room": 880.0,
-    "mll": 1000.0,
-    "payouts": null,
-    "line": "Below its start by $120: a thirsty tree.",
-    "facts": [
-     {
-      "t": "$24,880",
-      "src": "data.json",
-      "at": "accounts/blitz25k/eval/balance"
-     },
-     {
-      "t": "-$120",
-      "src": "data.json",
-      "at": "accounts/blitz25k/eval/profit"
-     },
-     {
-      "t": "$1,500",
-      "src": "data.json",
-      "at": "accounts/blitz25k/eval/target_balance - start_balance",
-      "how": "target minus start"
-     },
-     {
-      "t": "Drawdown left $880 of $1,000 max loss",
-      "src": "data.json",
-      "at": "accounts/blitz25k/eval/room, mll"
-     },
-     {
-      "t": "$120",
-      "src": "data.json",
-      "at": "accounts/blitz25k/eval/profit",
-      "how": "minus the profit"
-     }
-    ]
-   },
-   {
     "id": "cloud_paper",
     "name": "Paper (cloud)",
     "stage": "paper",

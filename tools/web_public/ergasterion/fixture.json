@@ -32,22 +32,6 @@
     "pnl": {
      "today": -60
     }
-   },
-   {
-    "id": "acct_c",
-    "name": "BLITZ 25K",
-    "conn": {
-     "connected": true
-    },
-    "eval": {
-     "room": 560,
-     "mll": 1000,
-     "paused": true
-    },
-    "pnl": {
-     "today": 0
-    },
-    "paused": true
    }
   ]
  },
@@ -402,7 +386,7 @@
    },
    {
     "ago_h": 75,
-    "who": "blitz",
+    "who": "",
     "kind": "run",
     "ok": true,
     "text": "Example: 4 research runs stored (other tests): 4 rejected.",

@@ -343,9 +343,20 @@ def build() -> dict:
             "said_when": "2026-11-23 23:00 ET", "pillars": pillars, "sources": SRC}
 
 
+def _public(doc):
+    """the file is public: the bots the owner's switch hides (dashboard_view.json, engine/hidden_bots; default BLITZ) stay out"""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return HB.scrub_public(doc)
+    except ImportError:
+        return doc
+
+
 def main(argv) -> int:
     d = build()
-    text = json.dumps(d, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+    text = json.dumps(_public(d), separators=(",", ":"), ensure_ascii=False, sort_keys=True)
     if "--check" in argv:
         try:
             cur = open(OUT, encoding="utf-8").read()

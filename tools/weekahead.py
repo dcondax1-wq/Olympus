@@ -118,12 +118,25 @@ def build(start, nq=NQ, root=ROOT):
         {"id": "blitz", "name": "BLITZ", "emoji": "🌩️", "state": "paper",
          "need": "Paper lane only (needs 40 trades before any money)"},
     ]
+    bots = [b for b in bots if not _hidden(b["id"])]          # the page is public: a bot the owner's switch hides stays off it
     return {"v": 1, "kind": "weekahead", "start": iso[0], "end": iso[-1], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "bars_to": int(rows[-1][0]) if rows else None, "paper_only": True,
             "note": "A plan to read: nothing here changes a bot, a size or an account.",
             "days": out_days, "bots": bots,
             "reminders": [{"emoji": "🔄", "day": "2026-12-10", "what": "Roll day: MNQ 12-26 -> 03-27, the bot switches by itself"}],
             "keepalive": {"day": "2026-12-01", "t": KEEPALIVE_AT, "last_day": last_day}}
+
+
+def _hidden(bot: str) -> bool:
+    """engine/hidden_bots (dashboard_view.json "hidden_bots", default BLITZ): True = keep it off the public week-ahead"""
+    import sys
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return HB.is_hidden(bot)
+    except ImportError:
+        return bot == "blitz"
 
 
 def main():

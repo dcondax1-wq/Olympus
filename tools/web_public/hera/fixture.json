@@ -342,29 +342,6 @@
     ],
     "payback": 4
    }
-  },
-  {
-   "id": "blitz25",
-   "label": "BLITZ on a 25K",
-   "price": 63.0,
-   "H1": {
-    "net12": 2518,
-    "first": [
-     "2026-12-23",
-     "2027-02-11",
-     "2027-05-25"
-    ],
-    "payback": 4
-   },
-   "H2": {
-    "net12": 2318,
-    "first": [
-     "2026-12-24",
-     "2027-03-02",
-     "2027-06-30"
-    ],
-    "payback": 4
-   }
   }
  ],
  "order": {
@@ -382,23 +359,23 @@
    }
   },
   "if_waiting": {
-   "H2": "LIT 50K, then BLITZ 25K, then ATLAS 25K",
-   "H1": "LIT 50K, then BLITZ 25K, then ATLAS 25K"
+   "H2": "LIT 50K, then then ATLAS 25K",
+   "H1": "LIT 50K, then then ATLAS 25K"
   }
  },
  "todo": [
-  "Run LIT, ATLAS and BLITZ together. Nothing to buy. The first ATLAS payout is expected 2026-11-24 to 2027-02-22.",
+  "Run LIT, ATLAS together. Nothing to buy. The first ATLAS payout is expected 2026-11-24 to 2027-02-22.",
   "Keep all three trading. Request the first ATLAS payout once it reaches its payout floor (2026-11-24 to 2027-02-22 is the range). A failed eval costs a new one.",
   "Request payouts as each account reaches its floor. When an account has had its 5th payout, buy the next ATLAS 25K eval ($43) first.",
   "Request payouts as each account reaches its floor. When an account has had its 5th payout, buy the next ATLAS 25K eval ($43) first.",
   "Request payouts as each account reaches its floor. When an account has had its 5th payout, buy the next ATLAS 25K eval ($43) first.",
   "Request payouts as each account reaches its floor. When an account has had its 5th payout, buy the next ATLAS 25K eval ($43) first.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes.",
-  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then BLITZ 25K, as each one finishes."
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes.",
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes.",
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes.",
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes.",
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes.",
+  "Payouts fade as accounts finish their 5. Re-buy ATLAS 25K first, then LIT 50K, then as each one finishes."
  ],
  "caveats": [
   "These are study numbers from 2026 paper results. They are not promises.",

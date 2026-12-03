@@ -12,7 +12,7 @@ def main():
     assert any(e["t"] == "15:33" for e in ev["2026-12-01"]), "keep-alive Tue 15:33"
     assert any("LAST DAY" in e["what"] for e in ev["2026-12-02"]), "7-day last day Wed"
     assert any(r["day"] == "2026-12-10" for r in j["reminders"]), "roll Dec 10"
-    assert [b["id"] for b in j["bots"]] == ["lit", "atlas", "poseidon", "blitz"]
+    assert [b["id"] for b in j["bots"]] == ["lit", "atlas", "poseidon"], "BLITZ is hidden (dashboard_view.json): never on the public week-ahead"
     assert j["bots"][0]["cap"] == 80.0 and j["paper_only"]
     assert not re.search(r"\d{6,}", json.dumps({k: v for k, v in j.items() if k != "bars_to"})), "no account ids"
     css = open(os.path.join(ROOT, "tools/web_public/nq/weekahead.css")).read()

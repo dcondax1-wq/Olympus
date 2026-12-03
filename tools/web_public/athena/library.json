@@ -19,7 +19,6 @@
   "research/writeups/2026-11-15-atlas-deep.md",
   "research/writeups/2026-11-15-s2-edge.md",
   "research/writeups/account-4-2026-11-14.md",
-  "research/writeups/atlas-blitz-edge-2026-10-30.md",
   "research/writeups/atlas-edge-2026-10-30b.md",
   "research/writeups/atlas-fills-2026-11-20.md",
   "research/writeups/atlas-funded.md",
@@ -908,21 +907,6 @@
    ],
    "title": "Skipping LIT to protect a second account",
    "short": "Letting the second account (ATLAS) block LIT's opposite trade made the 2021 to 2025 result worse. LIT keeps priority.",
-   "body": [
-    "Do not redo it unless you have a genuinely new idea."
-   ],
-   "src": [
-    "docs/CLAUDE_REFERENCE.md"
-   ]
-  },
-  {
-   "id": "x-blitz",
-   "kind": "rejected",
-   "tags": [
-    "rejected"
-   ],
-   "title": "A scalper like a person",
-   "short": "A fast scalping strategy on its own 25K account, with many exit and filter ideas (about 2,000 variants), did not beat today's rule.",
    "body": [
     "Do not redo it unless you have a genuinely new idea."
    ],
@@ -2402,9 +2386,9 @@
    "short": "MFFU lets one person hold 1 funded Builder 50K and 2 funded Builder 25Ks.",
    "body": [
     "Worth adopting (the owner decides), 2026-11-03.",
-    "Today - Zlarior (LIT) on the 50K, ATLAS on one 25K, the other 25K (BLITZ's) off. Every slot was priced the same way - 6 months of eval -> 2 sessions of paperwork -> funded -> MFFU payouts -> the next eval, net of every eval, 1,000 Monte Carlo paths of the real sessions, live eval and funded sizing, $1.90 a micro.",
-    "Per month (H1 Jan-Jun 2026 / H2 Jul-Oct 2026 / 2021-25 reference) - LIT 50K $823 / $798 / -$7; ATLAS 25K $568 / $382 / -$2; LIT 25K $375 / $331 / -$15 (room 0.8) or $334 / $269 / -$7 (the fleet's 25K preset, 50% room); BLITZ 25K $286 / $52 / -$39.",
-    "So the free 25K earns most as a Zlarior copy - better than BLITZ in all three spans. The three bots' daily results are uncorrelated (LIT-ATLAS -0.01 / -0.03 / +0.11), while Zlarior copies move together (0.8-0.9).",
+    "Every slot was priced the same way - 6 months of eval -> 2 sessions of paperwork -> funded -> MFFU payouts -> the next eval, net of every eval, 1,000 Monte Carlo paths of the real sessions, live eval and funded sizing, $1.90 a micro.",
+    "Per month (H1 Jan-Jun 2026 / H2 Jul-Oct 2026 / 2021-25 reference) - LIT 50K $823 / $798 / -$7; ATLAS 25K $568 / $382 / -$2; LIT 25K $375 / $331 / -$15 (room 0.8) or $334 / $269 / -$7 (the fleet's 25K preset, 50% room)",
+    "The three bots' daily results are uncorrelated (LIT-ATLAS -0.01 / -0.03 / +0.11), while Zlarior copies move together (0.8-0.9).",
     "Beyond MFFU every extra LIT 50K-type account adds about $790 a month in a 2026-like market and costs about $25 a month (its evals) in a 2021-25-like one.",
     "Words used here: [[micro]]."
    ],
@@ -2423,8 +2407,8 @@
    "body": [
     "Worth adopting (the owner decides), 2026-11-03.",
     "(1) The eval size solved state by state (dynamic programming on Jan-Jun 2026, checked on Jul-Oct and 2021-25) - a better pass / fail frontier than any room share (2-week fails 17.8 / 20.9 / 24.9% -> 2.9 / 2.9 / 8.3% at about the same pass rate) but $18 / $34 / $3 a month less per slot and slower passes, so not adopted.",
-    "(2) Where each bot should sit - a Zlarior copy on the free MFFU 25K pays $334-375 / $269-331 / -$7..-15 a month vs BLITZ's $286 / $52 / -$39; ATLAS stays on its 25K (it is worth more than a 2nd Zlarior 25K and is the only bot uncorrelated with Zlarior).",
-    "With LIT 50K copies at other firms, 6 accounts make about $3,900 a month on Jul-Oct trades. (3) Slippage - Zlarior and ATLAS survive +4 ticks a round trip; BLITZ's 2021-25 edge is gone at +2."
+    "ATLAS stays on its 25K (it is worth more than a 2nd Zlarior 25K and is the only bot uncorrelated with Zlarior).",
+    "With LIT 50K copies at other firms, 6 accounts make about $3,900 a month on Jul-Oct trades. (3) Slippage - Zlarior and ATLAS survive +4 ticks a round trip"
    ],
    "src": [
     "research/writeups/2026-11-03-night-rnd.md"
@@ -2487,25 +2471,6 @@
    ],
    "src": [
     "research/writeups/account-4-2026-11-14.md"
-   ]
-  },
-  {
-   "id": "l-atlas-blitz-edge-2026-10-30",
-   "kind": "learned",
-   "tags": [
-    "learned"
-   ],
-   "title": "ATLAS + BLITZ edge night (2026-10-30)",
-   "short": "20 hypotheses were written down first, then tested with costs in on CME NQ futures (2026 1m pick on H1 / check on H2, 2021-25 5m reference), random controls, neighbours and per-year checks.",
-   "body": [
-    "Worth adopting (the owner decides), 2026-10-30.",
-    "BLITZ - one sizing change holds - on the 25K eval, the day's FIRST band break on a side trades half size and a LATER same-side break 1.75 x today's size (never more than the room). Same trades.",
-    "2-week pass / fail 47.9 / 23.5 (today 36.1 / 37.8), 36.2 / 21.7 (36.2 / 34.8), 24.7 / 48.4 (20.4 / 50.2) in H1 / H2 / 2021-25; whole 25K slot $286 / $52 / -$39 a month (today $270 / $37 / -$40); 54 of 54 room-capped neighbours do the same; shuffled sizes reach it in 0-7.5% of draws; random directions with the same...",
-    "Weak spots - H2 decides fewer evals in 2 weeks (58% vs 71%: fewer fail), a later break can risk up to $1,050, and the 25K slot still loses ~$40 a month in 2021-25.",
-    "Rejected - trend-day size from the range so far / first hour / overnight range / gap / VIX change / 2-sigma excursion / VWAP (430 tilts, survivors at chance), the 10:30 check (H1 slot $270 -> $54). BLITZ's 2021-25 edge is gone at +1 tick a side."
-   ],
-   "src": [
-    "research/writeups/atlas-blitz-edge-2026-10-30.md"
    ]
   },
   {
@@ -2644,13 +2609,13 @@
     "learned"
    ],
    "title": "Three MFFU Builder levers for money sooner",
-   "short": "Same trades, costs, sizing and Monte Carlo paths as stack-one-account (LIT live twoweek / UP50, ATLAS account-B need size + zombie rule, BLITZ account C; 1,000 paths of 126 sessions per half, 5-session blocks).",
+   "short": "1,000 paths of 126 sessions per half, 5-session blocks).",
    "body": [
     "Worth adopting (the owner decides), 2026-11-16.",
     "1) EVAL RESCUE - Zlarior's hole ($1,145 room, $3,687 to go, 2026-11-07 numbers) passes at a median 14-15 sessions (2-week pass 25-29%); a fresh 50K passes at 8-9 (48%).",
     "Buying a fresh Builder 50K now and running both on the same signal (first pass kept) moves the first funded payout from 53 / 50 to 46.5 / 44 sessions (about Feb 1 / Jan 27 -> Jan 21 / Jan 19) and the seat from $739 / $709 to $777 / $754 a month after the extra $91.80.",
     "It pays at every hole with room <= $1,145 tested and not at room $1,500. ATLAS 25K the same way ($43) - 35 / 56 -> 31 / 47 sessions, $599 / $381 -> $617 / $412. Rescue sizings - bigger (55-70% of the room) pass sooner but fail 18-30% of hole evals in 2 weeks; smaller (25-30%) are slower: rejected.",
-    "2) The second Builder 25K - LIT eval then LIT + ATLAS $250 funded gives the first payout in 33 / 34 sessions and $553 / $456 a month vs the LIT 25K copy's 45 / 44 and $346 / $298, daily correlation with ATLAS's own 25K 0.52 / 0.36; ATLAS + BLITZ is as rich in H1 but 0.82-0.84 alike to ATLAS's 25K and fails 37% of..."
+    "2) The second Builder 25K - LIT eval then LIT + ATLAS $250 funded gives the first payout in 33 / 34 sessions and $553 / $456 a month vs the LIT 25K copy's 45 / 44 and $346 / $298, daily correlation with ATLAS's own 25K 0.52 / 0.36"
    ],
    "src": [
     "research/writeups/builder-levers-2026-11-16.md"
@@ -3259,11 +3224,11 @@
    "tags": [
     "learned"
    ],
-   "title": "Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup memory...",
-   "short": "Can think for itself.\" engine/mind.py remembers every historical setup of each bot (631 Zlarior, 1,129 ATLAS, 330 BLITZ) with the features the live bot can compute, and for a live setup shows the nearest past setups (win %, average R, $ at today's...",
+   "title": "Mind - a thinking layer for Zlarior, ATLAS (similar-setup memory...",
+   "short": "",
    "body": [
     "A finding, nothing changed, 2026-10-29.",
-    "Tested honestly (fit on 2026 H1, checked on 2026 H2 and 2021-25), similarity does not predict the outcome for any bot (2026 H2 rank correlation of predicted vs real R: Zlarior +0.00 - the setups it rated best made 0.30R less than those it rated worst -, ATLAS -0.25, BLITZ -0.05), so the dashboards show it as...",
+    "Tested honestly (fit on 2026 H1, checked on 2026 H2 and 2021-25), similarity does not predict the outcome for any bot (2026 H2 rank correlation of predicted vs real R: Zlarior +0.00 - the setups it rated best made 0.30R less than those it rated worst -, ATLAS -0.25 -0.05), so the dashboards show it as...",
     "With 5 years as memory (fit 2021-25) ATLAS similarity did separate 2026 (top third +1.7R / +1.8R vs bottom +0.5R / +0.2R, p 0.03 in each half), but the same check a year earlier (fit 2021-24, check 2025) shows nothing (+0.23R / +0.24R): not confirmed.",
     "A small logistic model gives the trend-day odds at 10:30 ET: AUC 0.66 on 2026 H2 and 0.63 on 2021-25; when it said >= 60%, 51% of 2021-25 days were trend days (base rate 33%).",
     "Mind writes an if-then game plan per bot at 01:45 / 10:45 ET, reviews every closed trade (grade, right / wrong, lesson, luck or skill) and runs a nightly self-research job that tests its own ideas on 2026 H1 (pick) / H2 (check) / 2021-25: the first run noticed 9 patterns, tested 22 size / skip rules (with its..."
@@ -3593,26 +3558,6 @@
    ]
   },
   {
-   "id": "l-scalp-na-mffu",
-   "kind": "learned",
-   "tags": [
-    "learned"
-   ],
-   "title": "BLITZ (the noise-area scalp) on MFFU",
-   "short": "Picked on 2026 H1, checked on H2, 2021-25 on 5m bars as the reference; costs as before ($1.90 a micro, 1 tick on every market / stop fill, same-bar tie = loss).",
-   "body": [
-    "A promising lead, paper first, 2026-10-28.",
-    "93 filters + 90 filter pairs, 4,800 exits, 896 eval / funded sizes, 1,536 whole-account slots, 22 ATLAS and 121 LIT combinations.",
-    "One filter holds - trade only when yesterday's 09:30-16:00 range was at least 0.8 x its 14-day average - avg R a trade +0.098 -> +0.150 (H1), +0.066 -> +0.171 (H2), +0.007 -> +0.016 (2021-25); at $150 a trade PF 1.63 / 1.49 / 1.06, +$912 / +$577 / +$89 a month, 7-9 trades a week; random directions lose (p 0.025 /...",
-    "No exit change, daily profit stop or \"need\" pass-maximizer holds. Alone on an MFFU 25K the eval passes 31-35% in 2 weeks (2021-25 17%) but the whole account slot pays $224 / $3 / -$40 a month (H1 / H2 / 2021-25).",
-    "Inside ATLAS's 25K it lifts H2 (2-week pass 43.5 -> 55.1%) but adds dead evals (H1 0.8 -> 3.4%, 2021-24 27 -> 36%) and only ~$25-35 a month funded.",
-    "Words used here: [[pf]], [[micro]]."
-   ],
-   "src": [
-    "research/writeups/scalp-na-mffu.md"
-   ]
-  },
-  {
    "id": "l-second-account-b",
    "kind": "learned",
    "tags": [
@@ -3755,11 +3700,11 @@
     "learned"
    ],
    "title": "More strategies on ONE MFFU account",
-   "short": "Stored LIT (live), ATLAS (live EMA + MACD + S/R, never opposite LIT) and BLITZ (account C, never opposite LIT / ATLAS) trades were merged onto one account.",
+   "short": "Stored LIT (live), ATLAS (live EMA + MACD + S/R, never opposite LIT) trades were merged onto one account.",
    "body": [
     "A promising lead, paper first, 2026-11-16.",
     "LIT keeps its live size. Each added trade risks min($ cap, 30% of the room, the soft daily loss left), so one full stop-out never goes past the $1,000 soft daily loss. Costs are in, and every mix runs on the same Monte Carlo paths as LIT alone.",
-    "Builder 50K - ATLAS $500 on the FUNDED account only (the eval stays LIT alone) moves the first funded payout from 26 / 23.5 to 17 / 15 sessions (Jan-Jun / Jul-Oct) and the 6-month account from $779 / $753 to $1,202 / $1,205 a month after fees. Adding BLITZ $300 too gives 15 / 13 sessions and $1,313 / $1,347.",
+    "Builder 50K - ATLAS $500 on the FUNDED account only (the eval stays LIT alone) moves the first funded payout from 26 / 23.5 to 17 / 15 sessions (Jan-Jun / Jul-Oct) and the 6-month account from $779 / $753 to $1,202 / $1,205 a month after fees.",
     "Putting ATLAS in the eval passes faster (median 5-6 sessions instead of 9) but fails more evals in 2 weeks (3.1% / 1.6% vs 0.8% / 0.2%; 2021-25 20% vs 0.6%). Rapid EOD 50K - LIT + ATLAS $500 halves the slow 30%-rule eval (median 22 / 21 sessions instead of 40 / 38). That is still about a month, not 2 weeks.",
     "The account pays $5,022 / $2,301 a month instead of $815 / $799. In 2021-25 every mix makes about $0 a month."
    ],
@@ -3887,8 +3832,8 @@
    "short": "And why they win.",
    "body": [
     "A finding, nothing changed, 2026-11-18.",
-    "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run litlive, 2026 on 1m), ATLAS 1,288 account trades, BLITZ 2,198 - with MAE / MFE in R and $ and the minutes to each, exit, session, weekday, VIX band, ranges, gaps, prior-day levels...",
-    "Losers mostly never worked (Zlarior 62% of 2026's lost $, ATLAS 58%, BLITZ 72%); real shake-outs are rare (a 50% wider stop would have won 0-9% of Zlarior / ATLAS stop-outs); nothing known at the entry separates losers from winners better than chance; a pre-declared careful-human checklist would have skipped as...",
+    "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run litlive, 2026 on 1m), ATLAS 1,288 account trades 2,198 - with MAE / MFE in R and $ and the minutes to each, exit, session, weekday, VIX band, ranges, gaps, prior-day levels...",
+    "real shake-outs are rare (a 50% wider stop would have won 0-9% of Zlarior / ATLAS stop-outs); nothing known at the entry separates losers from winners better than chance; a pre-declared careful-human checklist would have skipped as...",
     "Four rules (Zlarior trend-pullback x1.25 and checklist skip, ATLAS London-open x1.25 and checklist skip) all fail the adopt bar. Nothing changes.",
     "Words used here: [[vix-band]]."
    ],

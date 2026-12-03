@@ -198,7 +198,9 @@
   }
 
   function drawBlitz(w) {
-    var b = w.blitz || {};
+    // fix-blitzpublic 2026-12-03: a bot the owner's switch hides has no data in the public file (week_review.json) and no card here
+    if (!w.blitz || !document.querySelector('#blitz')) return;
+    var b = w.blitz;
     var kids = [h('p', 'wk-note', b.text || 'No BLITZ data.')];
     (b.rules || []).forEach(function (r) { kids.push(h('p', 'wk-note', '• ' + r.desc + ': ' + (r.n || 0) + ' paper trades, ' + (r.status || ''))); });
     kids.push(h('p', 'wk-note', 'State: ' + (b.state || 'unknown') + '.'));

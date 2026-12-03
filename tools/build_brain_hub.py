@@ -221,8 +221,19 @@ def build() -> dict:
     return {"v": 1, "built": built, "fam": FAMILIES, "n": out_nodes, "e": sorted([list(e) for e in edges])}
 
 
+def _public(doc):
+    """the file is public: the bots the owner's switch hides (dashboard_view.json, engine/hidden_bots; default BLITZ) stay out"""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return HB.scrub_public(doc)
+    except ImportError:
+        return doc
+
+
 def dump(doc: dict) -> str:
-    return json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n"
+    return json.dumps(_public(doc), ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def main(argv) -> int:

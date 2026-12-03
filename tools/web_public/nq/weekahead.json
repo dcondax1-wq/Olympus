@@ -84,13 +84,6 @@
    "emoji": "🔱",
    "state": "practice",
    "need": "Practice only: records order flow, places no trades"
-  },
-  {
-   "id": "blitz",
-   "name": "BLITZ",
-   "emoji": "🌩️",
-   "state": "paper",
-   "need": "Paper lane only (needs 40 trades before any money)"
   }
  ],
  "reminders": [

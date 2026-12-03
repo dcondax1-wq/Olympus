@@ -587,6 +587,33 @@ def _scrub_cache_path():
     return v or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs", "site_privacy_cache.json")
 
 
+# hidden bots (fix-blitzpublic 2026-12-03, QA audit: BLITZ was on the public site): a published JSON file that names a bot the
+# owner's switch hides (dashboard_view.json "hidden_bots", engine/hidden_bots) goes out without it (keys, items and free text).
+# agency/ holds business leads (a shop may be called "... Blitz"): not a bot, never touched.
+HIDDEN_SKIP = ("agency/",)
+HIDDEN_EXT = {".json", ".webmanifest"}
+
+
+def _hidden_bots() -> tuple:
+    try:
+        from engine import hidden_bots as HB
+        return tuple(HB.hidden())
+    except Exception:  # noqa: BLE001
+        return ("blitz",)
+
+
+def hide_bots_doc(rel: str, doc, hide=None):
+    """doc without the hidden bots (engine/hidden_bots.scrub_public); doc itself when nothing is hidden or rel is skipped."""
+    hide = _hidden_bots() if hide is None else tuple(hide)
+    if not hide or str(rel).startswith(HIDDEN_SKIP):
+        return doc
+    try:
+        from engine import hidden_bots as HB
+        return HB.scrub_public(doc, hide)
+    except Exception:  # noqa: BLE001
+        return doc
+
+
 def _scrub_key(vals) -> str:
     """what a 'clean' verdict depends on besides the file's own bytes: this module's code and the canary values"""
     import hashlib
@@ -598,6 +625,7 @@ def _scrub_key(vals) -> str:
         h.update(b"?")
     for v in vals:
         h.update(b"\0" + str(v).encode("utf-8", "replace"))
+    h.update(("\0hidden:" + ",".join(_hidden_bots())).encode("utf-8"))
     return h.hexdigest()
 
 
@@ -614,6 +642,12 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
     files = list(iter_files(site)) if only is None else [(os.path.join(site, *r.split("/")), r) for r in only
                                                           if os.path.isfile(os.path.join(site, *r.split("/")))]
     cpath, key, seen, clean_now = _scrub_cache_path(), _scrub_key(vals), set(), []
+    hide = _hidden_bots()
+    try:
+        from engine import hidden_bots as HB
+        _HB_RX = HB._word_rx(hide) if hide else None
+    except Exception:  # noqa: BLE001
+        _HB_RX = None
     if cpath:
         try:
             with open(cpath, encoding="utf-8") as fh:
@@ -644,16 +678,20 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
             text = raw.decode("utf-8")
             low = text.lower()
             n = _hits(text) + sum(low.count(str(v).lower()) for v in vals)
-            if not n:
+            hb = bool(hide) and ext in HIDDEN_EXT and not rel.startswith(HIDDEN_SKIP) and _HB_RX is not None and bool(_HB_RX.search(text))
+            if not n and not hb:
                 if fp:
                     clean_now.append(fp)
                 continue
-            if ext == ".json":
+            if ext in HIDDEN_EXT and (ext == ".json" or hb):
                 try:
                     doc = json.loads(text)
                 except ValueError:
                     continue
-                new_doc = clean_obj(doc, vals)
+                new_doc = clean_obj(doc, vals) if n else doc
+                if hb:
+                    new_doc = hide_bots_doc(rel, new_doc, hide)
+                    n += 1
                 if new_doc == doc:
                     continue
                 pretty = "\n" in text.strip()

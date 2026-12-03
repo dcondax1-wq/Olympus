@@ -297,12 +297,35 @@ def write_agents(out_dir: str) -> str:
     return "agents-now.json: %d agents bundled" % len(body["agents"])
 
 
+def public_docs(docs: list) -> list:
+    """the index is public: a doc ABOUT a bot the owner's switch hides (dashboard_view.json, engine/hidden_bots; default BLITZ)
+    goes, and the other docs' text leaves it out ("LIT, ATLAS, BLITZ" -> "LIT, ATLAS")"""
+    try:
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from engine import hidden_bots as HB
+        hide = HB.hidden()
+    except Exception:  # noqa: BLE001
+        return docs
+    if not hide:
+        return docs
+    out = []
+    for d in docs:
+        if any(HB.mentions(x, hide) for x in (d[1], d[3]) if isinstance(x, str)):
+            continue
+        d = [HB.clean_text(x, hide) if isinstance(x, str) else x for x in d]
+        if d[1]:
+            out.append(d)
+    return out
+
+
 def build(site: str | None = None) -> dict:
     src = Src(site)
     docs = []
     for part in (apps, writeups, runs, rejected, events, quiz, money, kalshi, terms_and_rules):
         docs.extend(part(src))
     docs = [d for d in docs if d[1]]
+    docs = public_docs(docs)
     counts = {k: sum(1 for d in docs if d[0] == k) for k in KINDS}
     rows = [[KINDS.index(d[0]), d[1], d[2], d[3], d[4], d[5]] for d in docs]
     body = {"v": 1, "kinds": KINDS, "counts": counts, "docs": rows}

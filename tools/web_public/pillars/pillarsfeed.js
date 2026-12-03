@@ -3,7 +3,7 @@
 import * as D from '../nq/nqdesk.js?v=19';
 import * as K7 from '../nq/clock7.js?v=4';
 import * as A from '../nq/acctcore.js?v=7';
-import * as P from './pillarscore.js?v=p9';
+import * as P from './pillarscore.js?v=p10';
 
 export function etNow(t) {
   try {
@@ -26,6 +26,6 @@ export function cardsFrom(src) {
 }
 export function modelFrom(src) {
   const s = src || {}, t = +s.nowS || Date.now() / 1000, { cards, home: h } = cardsFrom(s);
-  return P.build(s.data, { nowS: t, glance: P.glanceOf(s.lite, h), lite: s.lite, cards, file: s.file });
+  return P.build(s.data, { nowS: t, glance: P.glanceOf(s.lite, h), lite: s.lite, cards, file: s.file, home: h });
 }
 export const ago = A.ago, PC_FRESH_S = A.PC_FRESH_S;

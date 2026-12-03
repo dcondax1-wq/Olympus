@@ -1,7 +1,7 @@
 {
  "v": 1,
  "demo": true,
- "note": "EXAMPLE numbers, not real: the bots that reported a few minutes ago, with made-up trades, shown until the site's own home.json is there. Ages are counted back from now. hidden_bots = the repo's dashboard_view.json (owner 2026-11-15: BLITZ off every page, the example too).",
+ "note": "EXAMPLE numbers, not real: the bots that reported a few minutes ago, with made-up trades, shown until the site's own home.json is there. Ages are counted back from now. hidden_bots = the repo's dashboard_view.json (owner 2026-11-15:",
  "home": {
   "home_only": true,
   "hidden_bots": [
@@ -14,26 +14,6 @@
     "running": true,
     "second": {
      "t_ago_min": 4
-    },
-    "blitz": {
-     "t_ago_min": 4,
-     "paper": true,
-     "eval": {
-      "start_balance": 25000,
-      "balance": 24860,
-      "profit": -140,
-      "today": 0,
-      "floor": 24300,
-      "room": 560,
-      "target": 26500,
-      "to_target": 1640,
-      "status": "open",
-      "dll": 600
-     },
-     "state": {
-      "text": "No more checks today; the next at 11:00 ET on the next trading day."
-     },
-     "today": []
     },
     "glance": {
      "v": 1,
