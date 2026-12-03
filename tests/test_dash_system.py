@@ -60,8 +60,8 @@ console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A
     m, s, z = o["m"], o["s"], o["z"]
     U = {u["id"]: u for u in m["units"]}
     check("a. pulse: 4 min mint, 30 min gold, 3 h red + silent", (m["pulse"]["lvl"], o["g"], s["pulse"]["lvl"], s["silent"]) == ("mint", "gold", "red", True), (m["pulse"], o["g"]))
-    check("a. v7 blades in order: server, NinjaTrader, accounts, alerts, update, disk, clock (BLD-01..07; BLITZ key gone)",
-          list(U) == ["server", "nt", "accounts", "alerts", "update", "disk", "clock"] and U["server"]["code"] == "BLD-01", list(U))
+    check("a. v7 blades in order: server, NinjaTrader, accounts, alerts, update, disk, clock (each labelled with its REAL source field; BLITZ key gone)",
+          list(U) == ["server", "nt", "accounts", "alerts", "update", "disk", "clock"] and U["server"]["code"] == "ck.srv" and U["disk"]["code"] == "sh.free", list(U))
     check("a. ONE accounts blade '4/4 armed', the 4 public labels behind the tap, the Rapid traded by both", U["accounts"]["val"] == "4/4 armed"
           and [a["label"] for a in U["accounts"]["accs"]] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "Zlarior and ATLAS" in U["accounts"]["more"], U["accounts"])
     check("a. telemetry strip: CPU '—' (not sent) + last restart with its age", [t["k"] for t in m["tele"]] == ["CPU", "RESTART"] and m["tele"][0]["v"] == "—" and m["tele"][1]["age"] is not None, m["tele"])
@@ -141,10 +141,11 @@ def part_c(shots: bool):
             pg = ctx.new_page()
             errs = []
             pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
-            pg.on("console", lambda m, errs=errs: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+            pg.on("console", lambda m, errs=errs: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text and "fonts.g" not in m.text else None)
             pg.add_init_script("window.__LITE__ = " + json.dumps(lite) + ";")
             pg.add_init_script(count)
             pg.route("**/ntfy.sh/**", lambda route: route.fulfill(status=200, content_type="application/x-ndjson", body=""))
+            pg.route("**/fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
             pg.goto(base + "/nq/lab-system.html" + q, wait_until="domcontentloaded")
             pg.wait_for_selector(".xs-none" if name == "none-390" else ".xs-head", timeout=15000)
             pg.wait_for_timeout(3500 if "gl=high" in q else 1200)

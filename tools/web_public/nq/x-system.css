@@ -17,18 +17,18 @@
 .xs-banner.sample{color:#fff3c9;border:1px dashed rgba(241,193,75,.75);background:linear-gradient(90deg,rgba(241,193,75,.14),transparent);box-shadow:none}
 
 /* ------------------------------------------------------------------ the holo panel */
-.xs-holo{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:28px 14px 14px;border:0;
+.xs:not(.x-on) .xs-holo{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:28px 14px 14px;border:0;
   background:radial-gradient(120% 80% at 0% 0%,rgba(157,89,238,.16),transparent 55%),linear-gradient(180deg,rgba(24,18,36,.82),rgba(4,3,8,.9));
   box-shadow:0 0 0 1px rgba(157,89,238,.28) inset,0 24px 50px rgba(0,0,0,.65),0 0 40px rgba(157,89,238,.18);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
 /* the edge sweep: a conic light turning behind a 1px window (no @property needed: the big layer rotates, the panel clips it) */
-.xs-holo::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(0deg);
+.xs:not(.x-on) .xs-holo::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(0deg);
   background:conic-gradient(from 0deg,transparent 0 62%,rgba(157,89,238,.95) 72%,rgba(241,193,75,.85) 76%,transparent 84%);animation:xs-sweep 7s linear infinite;animation-delay:var(--ph,0s)}
-.xs-holo::after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:21px;background:inherit;
+.xs:not(.x-on) .xs-holo::after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:21px;background:inherit;
   background:radial-gradient(120% 80% at 0% 0%,rgba(157,89,238,.14),transparent 55%),linear-gradient(180deg,#151020,#05040a)}
 .xs-br{position:absolute;width:14px;height:14px;border:2px solid var(--gold);opacity:.85;filter:drop-shadow(0 0 4px rgba(241,193,75,.7));pointer-events:none}
 .xs-br.tl{left:8px;top:8px;border-right:0;border-bottom:0}.xs-br.tr{right:8px;top:8px;border-left:0;border-bottom:0}
 .xs-br.bl{left:8px;bottom:8px;border-right:0;border-top:0}.xs-br.br{right:8px;bottom:8px;border-left:0;border-top:0}
-.xs-micro{position:absolute;left:28px;top:9px;font:600 9.5px var(--mono);letter-spacing:1.8px;color:var(--glow);text-transform:uppercase;opacity:.9}
+.xs:not(.x-on) .xs-micro{position:absolute;left:28px;top:9px;font:600 9.5px var(--mono);letter-spacing:1.8px;color:var(--glow);text-transform:uppercase;opacity:.9}
 .xs-micro::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);vertical-align:1px;animation:xs-blip 2.4s ease-in-out infinite}
 .xs.silent .xs-micro::after,.xs-head.none .xs-micro::after{background:var(--red);box-shadow:none;animation:none}
 /* the scan line: once, only when a NEW post lands */
@@ -141,3 +141,8 @@
 @media (max-width:359px){.xs-hrow{grid-template-columns:1fr;justify-items:center}}
 @media (prefers-reduced-motion:reduce){.xs *,.xs *::before,.xs *::after,.xs-holo::before{animation:none!important;transition:none!important}.xs-chassis,.xs-u[open]{transform:none}}
 html.x-calm .xs *,html.x-calm .xs *::before,html.x-calm .xs *::after,html.x-lowpower .xs *,html.x-lowpower .xs *::before,html.x-lowpower .xs *::after{animation:none!important}
+/* design v7 on the page: its holo panel; we keep only the micro-label placement + our padding */
+.xs.x-on .xs-holo{position:relative;padding:30px 14px 14px}
+.xs.x-on .xs-micro{position:absolute;left:18px;top:10px;z-index:2}
+.xs .xs-code{font-family:var(--x-data,var(--mono))}
+.xs .xs-uv,.xs .xs-tele,.xs .xs-age{font-family:var(--x-data,var(--mono))}

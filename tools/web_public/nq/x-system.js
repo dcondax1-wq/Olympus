@@ -210,7 +210,8 @@
     });
     var ORDER = ['server', 'nt', 'accounts', 'feeds', 'alerts', 'update', 'disk', 'clock'];
     us.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
-    us.forEach(function (u, i) { u.code = 'BLD-' + (i < 9 ? '0' : '') + (i + 1); });
+    var SRC = { server: 'ck.srv', nt: 'ck.nt', accounts: 'ar', feeds: 'ports', alerts: 'al · df', update: 'ck.up', disk: 'sh.free', clock: 'ck.clk' };
+    us.forEach(function (u) { u.code = SRC[u.id] || ''; });   // the blade's real source field (design v7: micro text = real meta only)
     if (silent) us.forEach(function (u) { if (u.lvl !== 'red') u.lvl = 'grey'; u.was = true; });   // a silent PC: no green, each unit says what it LAST said
     var known = us.filter(function (u) { return u.lvl !== 'grey' && u.lvl !== 'violet' && !u.info; }), ok = known.filter(function (u) { return u.lvl === 'mint'; });
     var upd = us.filter(function (u) { return u.id === 'update'; })[0];
@@ -244,15 +245,18 @@
   var LVL_WORD = { mint: 'OK', gold: 'watch', red: 'needs you', grey: 'not sent', violet: 'info' };
 
   // v7 "OLYMPUS 3000": holo panels (HUD corner brackets, an edge light sweep, mono micro-labels); a scan line only when a NEW post lands
-  function holo(cls, micro) {
-    var p = el('section', 'x-card xs-holo ' + cls);
+  // design v7 owns the holo panel (NQX.design.holo: edge light, HUD brackets, scan line); ours is the fallback. Micro-labels name
+  // REAL meta only (design rule): the source fields, never a made-up code.
+  function holo(cls, micro, z, live) {
+    var p = el('section', 'x-card xs-holo ' + cls), X = D();
+    if (X && X.holo) { X.holo(p, { z: z || 2, live: !!live }); if (micro) p.appendChild(el('span', 'x-micro xs-micro', micro)); return p; }
     ['tl', 'tr', 'bl', 'br'].forEach(function (k) { p.appendChild(el('i', 'xs-br ' + k)); });
     if (micro) p.appendChild(el('div', 'xs-micro', micro));
     return p;
   }
   // the node head: the PC's pulse ring + the machine health score + the build chip
   function drawHead(m) {
-    var P = m.pulse, box = holo('xs-head ' + P.lvl + (m.none ? ' none' : ''), 'NODE OLY-PC · HEARTBEAT');
+    var P = m.pulse, box = holo('xs-head ' + P.lvl + (m.none ? ' none' : ''), 'SRC PC status post', 3, !m.none && !m.silent);
     var row = el('div', 'xs-hrow');
     var ring = el('div', 'xs-ring'), s = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' }), C = 2 * Math.PI * 52;
     s.appendChild(sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-rt' }));
@@ -267,7 +271,7 @@
     var r = el('div', 'xs-score');
     r.appendChild(el('small', 'xs-k', 'MACHINE HEALTH'));
     var big = el('div', 'xs-big x-num');
-    if (m.score) { big.appendChild(el('b', m.score.lvl, String(m.score.ok))); big.appendChild(el('span', null, '/' + m.score.of)); big.appendChild(el('em', null, ' OK')); }
+    if (m.score) { var sb = el('b', m.score.lvl, String(m.score.ok)); sb.setAttribute('data-dec', String(m.score.ok)); big.appendChild(sb); big.appendChild(el('span', null, '/' + m.score.of)); big.appendChild(el('em', null, ' OK')); }
     else big.appendChild(el('b', 'grey xs-dash', '—'));
     r.appendChild(big);
     if (m.none) { r.appendChild(el('span', 'x-age xs-none', 'no post')); row.appendChild(r); box.appendChild(row); return box; }   // ONE chip, nothing empty
@@ -280,7 +284,7 @@
   // the rack: blades with 3 status LEDs, a mono code, the value and its age; the heartbeat runs down the spine; a red blade shows
   // its one-line fix right there; tap = the detail. Owned-elsewhere blades (NinjaTrader, feeds) are links to #ports.
   function drawRack(m) {
-    var rack = holo('xs-rack', 'RACK A · ' + m.units.length + ' BLADES'), body = el('div', 'xs-chassis');
+    var rack = holo('xs-rack', 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
     rack.setAttribute('aria-label', 'The trading PC, blade by blade');
     var spine = el('div', 'xs-spine ' + m.pulse.lvl); spine.setAttribute('aria-hidden', 'true'); spine.appendChild(el('i', 'xs-beam')); body.appendChild(spine);
     m.units.forEach(function (u, i) {
@@ -322,7 +326,7 @@
   }
 
   function drawNeeds(m) {
-    var s = holo('xs-needs', 'QUEUE · OWNER ACTIONS'), h = el('div', 'x-card__head');
+    var s = holo('xs-needs', 'SRC ck.need · pchealth', 1), h = el('div', 'x-card__head');
     var X = D(), tt = el('h3', 'x-card__title', 'Needs you');
     if (X && X.icon) tt.insertBefore(X.icon('alert'), tt.firstChild);
     h.appendChild(tt); h.appendChild(el('span', 'xs-n x-num', String(m.actions.length)));
@@ -486,6 +490,10 @@
       }
       if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
       host.textContent = ''; host.appendChild(w);
+      if (X && fresh) {   // a NEW post: the scan line passes once over each panel, the score decodes in
+        if (X.scan) Array.prototype.forEach.call(w.querySelectorAll('.xs-holo'), function (p) { X.scan(p); });
+        var sbn = w.querySelector('[data-dec]'); if (sbn && X.decode) X.decode(sbn, sbn.getAttribute('data-dec'));
+      }
       want3d();
     }
     function demo() {
