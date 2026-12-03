@@ -66,6 +66,17 @@ def kit_table():
     return out
 
 
+def _public_text(s):
+    """the list is public: a bot the owner's switch hides (dashboard_view.json, engine/hidden_bots) is left out of a purpose line"""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return HB.clean_text(s)
+    except ImportError:
+        return s
+
+
 def build():
     rows, groups = built_ins()
     kit = kit_table()
@@ -76,7 +87,7 @@ def build():
         # "../<id>/" in apps.js is relative to jarvis/; from the dashboard's root page it is "<id>/" ("" = the dashboard itself)
         path = re.sub(r"^\.\./", "", r["url"])
         out.append(dict(id=r["id"], name=r["name"], glyph=glyph, colour=r["accent"], group=r["group"], groupName=groups.get(r["group"], r["group"].title()),
-                        purpose=r["sub"], path=path, live=r["live"]))
+                        purpose=_public_text(r["sub"]), path=path, live=r["live"]))
     return out
 
 

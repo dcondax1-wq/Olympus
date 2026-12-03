@@ -116,8 +116,8 @@ export function duration(mins) {
 export const WINDOWS = [
   { id: 'asia', label: 'Asia slot', from: '18:00', to: '02:00', who: 'paper copy only', tone: 'info', note: 'LIT\'s Asia slot, simulated; never a real order' },
   { id: 'london', label: 'London entries', from: '02:00', to: '08:00', who: 'LIT', tone: 'ok', note: 'LIT looks for a sweep; most trades come here' },
-  { id: 'nyam', label: 'New York morning', from: '08:00', to: '12:00', who: 'LIT, BLITZ paper from 11:00', tone: 'ok', note: 'LIT can still enter' },
-  { id: 'nypm', label: 'New York afternoon', from: '12:00', to: '15:30', who: 'LIT, BLITZ paper', tone: 'ok', note: 'entries stop at 15:30' },
+  { id: 'nyam', label: 'New York morning', from: '08:00', to: '12:00', who: 'LIT', tone: 'ok', note: 'LIT can still enter' },
+  { id: 'nypm', label: 'New York afternoon', from: '12:00', to: '15:30', who: 'LIT', tone: 'ok', note: 'entries stop at 15:30' },
   { id: 'winddown', label: 'No new trades', from: '15:30', to: '15:55', who: 'LIT closes open trades', tone: 'warn', note: 'last entry was 15:30; open trades are closed at 15:55' },
   { id: 'flat', label: 'Flat time', from: '15:55', to: '16:10', who: 'everything closed', tone: 'warn', note: 'MFFU needs you flat by 16:10' },
   { id: 'break', label: 'CME break', from: '17:00', to: '18:00', who: 'no prices', tone: 'off', note: 'the exchange pauses; nothing trades' },
@@ -191,7 +191,7 @@ export function marketAhead(n, start, days) {
 
 // ------------------------------------------------------------------------------------------------ the bots' status and drawdown left (home.json, read only)
 const PLANS = { zlarior: { name: 'Zlarior (MFFU 50K)', mll: 2000 }, atlas: { name: 'ATLAS (25K)', mll: 1000 }, blitz: { name: 'BLITZ (25K)', mll: 1000 } };
-const ORDER = ['zlarior', 'atlas', 'blitz'];
+const ORDER = ['zlarior', 'atlas', 'blitz'].filter((k) => k !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));   // fix-blitzpublic 2026-12-03: a hidden BLITZ has no row (nothing said = hidden)
 function acctKey(a) {
   if (!isObj(a)) return null;
   const s = [a.id, a.name, a.strategy, a.plan, a.source, a.bot, a.label].map((x) => String(x || '')).join(' ').toLowerCase();

@@ -60,9 +60,11 @@ function model() {
 }
 
 /* ---------------- drawing ---------------- */
+// fix-blitzpublic 2026-12-03: a bot the owner's switch hides (home.json hidden_bots; nothing said = BLITZ) has no tab and no page here
+const shownIds = () => DC.IDS.filter((id) => !(Array.isArray(S.site.hidden) ? S.site.hidden : ['blitz']).includes(id));
 function drawTabs(all) {
   const box = $('dtabs'); box.replaceChildren();
-  for (const id of DC.IDS) {
+  for (const id of shownIds()) {
     const p = all.find((x) => x.id === id) || { name: NAMES[id], color: '#9d59ee', statusWord: '' };
     box.append(el('a', { class: 'ptab', role: 'tab', href: '#' + id, 'data-p': id, style: `--c:${p.color}`, 'aria-selected': String(S.id === id) },
       el('b', { text: p.name }), el('small', { text: String(p.statusWord || '').split(' · ')[0] })));
@@ -214,12 +216,12 @@ function render() {
     el('a', { href: '../cities/hub.html', text: 'Research ›' }), el('a', { href: '../nq/accounts.html', text: 'Accounts ›' }));
   document.documentElement.dataset.ready = '1';
 }
-function route() { const h = location.hash.slice(1); S.id = DC.IDS.includes(h) ? h : 'lit'; if (S.site.pillarsData) { render(); scrollTo(0, 0); } }
+function route() { const h = location.hash.slice(1); S.id = shownIds().includes(h) ? h : 'lit'; if (S.site.pillarsData) { render(); scrollTo(0, 0); } }
 addEventListener('hashchange', route);
 window.PILLAR_DATA = { model: () => S.model, ready: () => document.documentElement.dataset.ready === '1' };
 
 (async function main() {
-  const h = location.hash.slice(1); S.id = DC.IDS.includes(h) ? h : 'lit';
+  const h = location.hash.slice(1); S.id = shownIds().includes(h) ? h : 'lit';
   await loadSite();
   if (!S.site.pillarsData) { $('data').replaceChildren(el('p', { class: 'muted', text: 'The pillars data did not load. Pull to refresh.' })); return; }
   render();

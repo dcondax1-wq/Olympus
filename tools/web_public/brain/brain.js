@@ -88,7 +88,7 @@ async function startScene() {
   const mode2d = q.get('lite') === '2d';
   if (!mode2d) {
     try {
-      const mod = await import('./brain-scene.js?v=b3');
+      const mod = await import('./brain-scene.js?v=b4');
       const low = mod.isLowPower(window);
       S.scene = await mod.create($('c'), B.REGIONS, { onPick: (id) => go(id), reduce: REDUCE, low, onFrame: placeTags });
     } catch (_) { S.scene = null; }

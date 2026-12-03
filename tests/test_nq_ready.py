@@ -68,7 +68,8 @@ def static():
     check("a. NQ home: a 'Ready' button next to the others (right after POSEIDON), brainlink >= 44 px",
           bool(m) and idx.index("POSEIDON</a>") < idx.index('id="readyDoor"') < idx.index('href="week.html"')
           and ".brainlink{min-height:44px" in theme)
-    for f in ("strat.html", "orderflow.html", "pchealth.html", "index.html"):
+    check("a. ready.html: no BLITZ room link (BLITZ hidden on the public site, fix-blitzpublic 2026-12-03)", "s=blitz" not in h)
+    for f in ("orderflow.html", "pchealth.html", "index.html"):
         check(f"a. ready.html links a real page: {f}", f'href="{f}' in h and os.path.exists(os.path.join(NQ, f)))
 
 

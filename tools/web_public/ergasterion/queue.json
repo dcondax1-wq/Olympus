@@ -359,6 +359,7 @@
   "Payday levers + cross-bot loss cuts (2026-11-20, payday-plan-2026-11-20.md, tools/money/payday_plan.py,",
   "Zlarior more money, 2 pre-registered batches (2026-11-19, lit-more-money-2026-11-19.md, tools/lit_more_money.py,",
   "ATLAS more money (2026-11-19, atlas-more-money-2026-11-19.md, tools/atlas_more.py, research/second/atlas_more.json, Lab",
+  "BLITZ review (2026-11-18, blitz-review-2026-11-18.md, tools/blitz_review.py, research/scalp/blitz_review.json, Lab kind",
   "Third strategy hunt (2026-11-19, third-strategy-2026-11-18.md, tools/third_strategy.py, research/second/third_strategy.json,",
   "Setup grade, \"trade like a calm person\" (2026-11-18, setup-grade-2026-11-18.md, tools/setup_grade.py, Lab kind",
   "Win / loss anatomy rules (2026-11-18, win-loss-anatomy-2026-11-18.md): tools/win_loss_anatomy.py, ZEUS Lab kind",
@@ -532,7 +533,7 @@
   {
    "d": "2026-11-19",
    "who": "atlas",
-   "text": "same-side adds as a sensitivity), every bot sized from ONE shared room…",
+   "text": "Bots as they are today (Zlarior 120 + 511 trades, ATLAS raw members, BLITZ alone, the post-close lead as a sensitivity), one net position (first-in; same-side adds as a sensitivity), every bot sized from ONE shared room…",
    "src": "research/writeups/one-account-combo-2026-11-19.md",
    "kind": "done"
   },
@@ -560,7 +561,7 @@
   {
    "d": "2026-11-18",
    "who": "atlas",
-   "text": "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run lit_live, 2026 on 1m), ATLAS 1,288 account trades 2,198 - with MAE / MFE in R an…",
+   "text": "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run lit_live, 2026 on 1m), ATLAS 1,288 account trades, BLITZ 2,198 - with MAE / MFE in R an…",
    "src": "research/writeups/win-loss-anatomy-2026-11-18.md",
    "kind": "finding"
   },
@@ -594,9 +595,9 @@
   },
   {
    "d": "2026-11-18",
-   "who": "",
+   "who": "blitz",
    "text": "Owner - \"I expect all of our strategies to be better\", \"high win rate / profit\".",
-   "src": "research/writeups-review-2026-11-18.md",
+   "src": "research/writeups/blitz-review-2026-11-18.md",
    "kind": "rejected"
   },
   {
@@ -721,7 +722,7 @@
   {
    "d": "2026-11-16",
    "who": "atlas",
-   "text": "Stored LIT (live), ATLAS (live EMA + MACD + S/R, never opposite LIT) trades were merged onto one account.",
+   "text": "Stored LIT (live), ATLAS (live EMA + MACD + S/R, never opposite LIT) and BLITZ (account C, never opposite LIT / ATLAS) trades were merged onto one account.",
    "src": "research/writeups/stack-one-account-2026-11-16.md",
    "kind": "promising"
   },
@@ -735,7 +736,7 @@
   {
    "d": "2026-11-16",
    "who": "dev",
-   "text": "1,000 paths of 126 sessions per half, 5-session blocks). 1) EVAL…",
+   "text": "Same trades, costs, sizing and Monte Carlo paths as stack-one-account (LIT live two_week / UP50, ATLAS account-B need size + zombie rule, BLITZ account C; 1,000 paths of 126 sessions per half, 5-session blocks). 1) EVAL…",
    "src": "research/writeups/builder-levers-2026-11-16.md",
    "kind": "adopt-candidate"
   },
@@ -769,7 +770,7 @@
   },
   {
    "d": "2026-11-13",
-   "who": "",
+   "who": "blitz",
    "text": "Each hypothesis was written before the run, with a new angle against the rejected list.",
    "src": "research/writeups/nq-new-strategies-2026-11-13.md",
    "kind": "rejected"
@@ -839,15 +840,22 @@
   },
   {
    "d": "2026-11-04",
+   "who": "atlas",
+   "text": "ATLAS (EMA + MACD + S/R) and BLITZ (noise-area scalp) re-tested for the 25K accounts with 43 BLITZ and 29 ATLAS versions (stop multiple, entry window, daily loss cap, trades a day, hold time, breakeven, trail, day filte…",
+   "src": "research/writeups/2026-11-04_second_strategies_night.md",
+   "kind": "rejected"
+  },
+  {
+   "d": "2026-11-04",
    "who": "chrysos",
-   "text": "Run all three accounts at once (LIT 50K, ATLAS 25K): buying all three on day 1 beats every staggered order, and the fees are only $198. - Then: LIT on the 50K second: the biggest total ($6,549 in 12 months) b…",
+   "text": "Run all three accounts at once (LIT 50K, ATLAS 25K, BLITZ 25K): buying all three on day 1 beats every staggered order, and the fees are only $198. - Then: LIT on the 50K second: the biggest total ($6,549 in 12 months) b…",
    "src": "research/writeups/2026-11-04_money_roadmap.md",
    "kind": "finding"
   },
   {
    "d": "2026-11-04",
    "who": "lit",
-   "text": "Part A closes the open items from the Plutus fix - lit_funded_firms.py rerun with today's live trades and the live presets (eval room 0.8, funded 60% / = $1,500 / winner = $2,000), the Builder 25K row refreshed g…",
+   "text": "Part A closes the open items from the Plutus fix - lit_funded_firms.py rerun with today's live trades and the live presets (eval room 0.8, funded 60% / = $1,500 / winner = $2,000), the Builder 25K row refreshed, BLITZ g…",
    "src": "research/writeups/2026-11-04_lit_ideas_round3.md",
    "kind": "rejected"
   }
@@ -1185,7 +1193,7 @@
    ]
   },
   {
-   "text": "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run lit_live, 2026 on 1m), ATLAS 1,288 account trades 2,198 - with MAE / MFE in R an…",
+   "text": "I expect all of our strategies to be better.\" Every trade of the repo's own backtests (costs in) was taken apart - Zlarior 631 (run lit_live, 2026 on 1m), ATLAS 1,288 account trades, BLITZ 2,198 - with MAE / MFE in R an…",
    "cat": "NQ strategy",
    "who": "atlas",
    "d": "2026-11-18",
@@ -1202,14 +1210,14 @@
   {
    "text": "Owner - \"I expect all of our strategies to be better\", \"high win rate / profit\".",
    "cat": "NQ strategy",
-   "who": "",
+   "who": "blitz",
    "d": "2026-11-18",
    "kind": "rejected",
    "strength": 1,
    "merged": 1,
    "sources": [
     {
-     "src": "research/writeups-review-2026-11-18.md",
+     "src": "research/writeups/blitz-review-2026-11-18.md",
      "d": "2026-11-18"
     }
    ]
@@ -1290,9 +1298,9 @@
    ]
   },
   {
-   "text": "Tested and rejected:",
+   "text": "Tested and rejected: BLITZ review (2026-11-18, blitz-review-2026-11-18.md, tools/blitz_review.py, research/scalp/blitz_review.json, Lab kind",
    "cat": "NQ strategy",
-   "who": "",
+   "who": "blitz",
    "d": "2026-11-18",
    "kind": "rejected",
    "strength": 1,
@@ -1499,7 +1507,7 @@
   {
    "text": "Each hypothesis was written before the run, with a new angle against the rejected list.",
    "cat": "NQ strategy",
-   "who": "",
+   "who": "blitz",
    "d": "2026-11-13",
    "kind": "rejected",
    "strength": 1,
@@ -1573,7 +1581,22 @@
    ]
   },
   {
-   "text": "Run all three accounts at once (LIT 50K, ATLAS 25K): buying all three on day 1 beats every staggered order, and the fees are only $198. - Then: LIT on the 50K second: the biggest total ($6,549 in 12 months) b…",
+   "text": "ATLAS (EMA + MACD + S/R) and BLITZ (noise-area scalp) re-tested for the 25K accounts with 43 BLITZ and 29 ATLAS versions (stop multiple, entry window, daily loss cap, trades a day, hold time, breakeven, trail, day filte…",
+   "cat": "NQ strategy",
+   "who": "atlas",
+   "d": "2026-11-04",
+   "kind": "rejected",
+   "strength": 1,
+   "merged": 1,
+   "sources": [
+    {
+     "src": "research/writeups/2026-11-04_second_strategies_night.md",
+     "d": "2026-11-04"
+    }
+   ]
+  },
+  {
+   "text": "Run all three accounts at once (LIT 50K, ATLAS 25K, BLITZ 25K): buying all three on day 1 beats every staggered order, and the fees are only $198. - Then: LIT on the 50K second: the biggest total ($6,549 in 12 months) b…",
    "cat": "money",
    "who": "chrysos",
    "d": "2026-11-04",
@@ -1588,7 +1611,7 @@
    ]
   },
   {
-   "text": "Part A closes the open items from the Plutus fix - lit_funded_firms.py rerun with today's live trades and the live presets (eval room 0.8, funded 60% / = $1,500 / winner = $2,000), the Builder 25K row refreshed g…",
+   "text": "Part A closes the open items from the Plutus fix - lit_funded_firms.py rerun with today's live trades and the live presets (eval room 0.8, funded 60% / = $1,500 / winner = $2,000), the Builder 25K row refreshed, BLITZ g…",
    "cat": "NQ strategy",
    "who": "lit",
    "d": "2026-11-04",
@@ -1635,7 +1658,7 @@
   {
    "text": "(1) The eval size solved state by state (dynamic programming on Jan-Jun 2026, checked on Jul-Oct and 2021-25) - a better pass / fail frontier than any room share (2-week fails 17.8 / 20.9 / 24.9% - 2.9 / 2.9 / 8.3% at a…",
    "cat": "NQ strategy",
-   "who": "",
+   "who": "blitz",
    "d": "2026-11-03",
    "kind": "adopt-candidate",
    "strength": 1,
@@ -1643,6 +1666,21 @@
    "sources": [
     {
      "src": "research/writeups/2026-11-03-night-rnd.md",
+     "d": "2026-11-03"
+    }
+   ]
+  },
+  {
+   "text": "So the free 25K earns most as a Zlarior copy - better than BLITZ in all three spans.",
+   "cat": "money",
+   "who": "chrysos",
+   "d": "2026-11-03",
+   "kind": "adopt-candidate",
+   "strength": 1,
+   "merged": 1,
+   "sources": [
+    {
+     "src": "research/writeups/2026-11-03-money-plan.md",
      "d": "2026-11-03"
     }
    ]
@@ -1665,14 +1703,29 @@
   {
    "text": "ES fails the PF 1.1 test in every span, so the NQ + ES 25K was not built.",
    "cat": "NQ strategy",
-   "who": "",
+   "who": "blitz",
    "d": "2026-10-30",
    "kind": "rejected",
    "strength": 1,
    "merged": 1,
    "sources": [
     {
-     "src": "research/writeups-edge-2026-10-30b.md",
+     "src": "research/writeups/blitz-edge-2026-10-30b.md",
+     "d": "2026-10-30"
+    }
+   ]
+  },
+  {
+   "text": "BLITZ - one sizing change holds - on the 25K eval, the day's FIRST band break on a side trades half size and a LATER same-side break 1.75 x today's size (never more than the room).",
+   "cat": "NQ strategy",
+   "who": "atlas",
+   "d": "2026-10-30",
+   "kind": "adopt-candidate",
+   "strength": 1,
+   "merged": 1,
+   "sources": [
+    {
+     "src": "research/writeups/atlas-blitz-edge-2026-10-30.md",
      "d": "2026-10-30"
     }
    ]
@@ -1693,6 +1746,21 @@
    ]
   },
   {
+   "text": "BLITZ trades with VIX under 16.9 made 64% of its 2026 R with 33% of the trades",
+   "cat": "NQ strategy",
+   "who": "mind",
+   "d": "2026-10-29",
+   "kind": "observation",
+   "strength": 1,
+   "merged": 1,
+   "sources": [
+    {
+     "src": "research/mind/proposals_seed.json",
+     "d": "2026-10-29"
+    }
+   ]
+  },
+  {
    "text": "9 of the last 17 ATLAS losses came when the 5m ATR is above 1.34x its 7-day median (its top third) (16 of its last 40 trades, history + live, were there)",
    "cat": "NQ strategy",
    "who": "mind",
@@ -1700,6 +1768,21 @@
    "kind": "observation",
    "strength": 1,
    "merged": 5,
+   "sources": [
+    {
+     "src": "research/mind/proposals_seed.json",
+     "d": "2026-10-29"
+    }
+   ]
+  },
+  {
+   "text": "7 of the last 12 BLITZ losses came in New York lunch (21 of its last 40 trades, history + live, were there)",
+   "cat": "NQ strategy",
+   "who": "mind",
+   "d": "2026-10-29",
+   "kind": "observation",
+   "strength": 1,
+   "merged": 1,
    "sources": [
     {
      "src": "research/mind/proposals_seed.json",
@@ -1768,17 +1851,17 @@
    "text": "The H2 gain of the pick (fail in 2 weeks 17.4% vs 21.7%) rests on 31 trades and does not hold in 2021-25.",
    "was": "",
    "d": "2026-10-31",
-   "who": "",
+   "who": "blitz",
    "cat": "NQ strategy",
-   "src": "research/writeups-streak-size-2026-10-31.md"
+   "src": "research/writeups/blitz-streak-size-2026-10-31.md"
   },
   {
    "text": "If shuffled outcomes do as well, the previous result carries no information.",
    "was": "",
    "d": "2026-10-31",
-   "who": "",
+   "who": "blitz",
    "cat": "NQ strategy",
-   "src": "research/writeups-streak-size-2026-10-31.md"
+   "src": "research/writeups/blitz-streak-size-2026-10-31.md"
   },
   {
    "text": "That does not hold afterwards: H2 +0.93 / +0.14 / +0.92, 2025 +0.04 / -0.03 / +0.28, 2021-24 +0.04 / +0.16 / -0.12.",
@@ -2083,7 +2166,7 @@
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (done): ONE account, several bots - Zlarior + ATLAS () on a Builder 50K, Builder 25K or Rapid EOD 25K",
+   "text": "Write-up (done): ONE account, several bots - Zlarior + ATLAS (+ BLITZ) on a Builder 50K, Builder 25K or Rapid EOD 25K",
    "src": "research/writeups/one-account-combo-2026-11-19.md"
   },
   {
@@ -2144,11 +2227,11 @@
   },
   {
    "t": 1795003200,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (rejected):",
-   "src": "research/writeups-review-2026-11-18.md"
+   "text": "Write-up (rejected): BLITZ review (2026-11-18 night) - today's rule measured honestly, why its trades win and lose, 8 new exit ide…",
+   "src": "research/writeups/blitz-review-2026-11-18.md"
   },
   {
    "t": 1795003200,
@@ -2179,7 +2262,7 @@
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "the losers are mostl…",
+   "text": "Write-up (finding): Why we win, why we lose (2026-11-18) - every Zlarior, ATLAS and BLITZ trade taken apart; the losers are mostl…",
    "src": "research/writeups/win-loss-anatomy-2026-11-18.md"
   },
   {
@@ -2363,7 +2446,7 @@
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (promising): More strategies on ONE MFFU account - LIT + ATLAS () on the Builder 50K and on a Rapid EOD 50K",
+   "text": "Write-up (promising): More strategies on ONE MFFU account - LIT + ATLAS (+ BLITZ) on the Builder 50K and on a Rapid EOD 50K",
    "src": "research/writeups/stack-one-account-2026-11-16.md"
   },
   {
@@ -2488,7 +2571,7 @@
   },
   {
    "t": 1794571200,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
    "text": "Write-up (rejected): New NQ strategies for more eval accounts (Team E2, 2026-11-13). Seven new families, one real but small edge (…",
@@ -2587,7 +2670,7 @@
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (rejected): Second strategies night - ATLAS the 25K accounts (72 new versions, none beats today), how they c…",
+   "text": "Write-up (rejected): Second strategies night - ATLAS and BLITZ on the 25K accounts (72 new versions, none beats today), how they c…",
    "src": "research/writeups/2026-11-04_second_strategies_night.md"
   },
   {
@@ -2608,7 +2691,7 @@
   },
   {
    "t": 1793766720,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "4 research runs stored (other): 2 rejected, 2 open.",
@@ -2675,12 +2758,12 @@
    "who": "chrysos",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (adopt-candidate):",
+   "text": "Write-up (adopt-candidate): The money plan on today's settings (2026-11-03 night) - put Zlarior on the free MFFU 25K instead of BLITZ (+$…",
    "src": "research/writeups/2026-11-03-money-plan.md"
   },
   {
    "t": 1793707200,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
    "text": "Write-up (adopt-candidate): Night R&D 2026-11-03 (money + eval agent) - the biggest lever is WHERE the bots sit, not a new rule; Zlarior…",
@@ -2728,11 +2811,11 @@
   },
   {
    "t": 1793448000,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (rejected):",
-   "src": "research/writeups-streak-size-2026-10-31.md"
+   "text": "Write-up (rejected): BLITZ in-day streak size (2026-10-31 evening) - size the day's next BLITZ trade by how its previous one ended",
+   "src": "research/writeups/blitz-streak-size-2026-10-31.md"
   },
   {
    "t": 1793448000,
@@ -2752,7 +2835,7 @@
   },
   {
    "t": 1793382240,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "2 research runs stored (risk): 2 rejected.",
@@ -2768,7 +2851,7 @@
   },
   {
    "t": 1793379120,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "5 research runs stored (risk): 4 rejected, 1 open.",
@@ -2784,7 +2867,7 @@
   },
   {
    "t": 1793373240,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "1 research run stored (other): 1 open.",
@@ -2800,26 +2883,26 @@
   },
   {
    "t": 1793361600,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (rejected):",
-   "src": "research/writeups-edge-2026-10-30b.md"
+   "text": "Write-up (rejected): BLITZ edge, rounds 2-4 (2026-10-30 afternoon) - funded size, eval rules, signal facts, a momentum-regime gate…",
+   "src": "research/writeups/blitz-edge-2026-10-30b.md"
   },
   {
    "t": 1793361600,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (info):",
-   "src": "research/writeups-2026-backtest.md"
+   "text": "Write-up (info): BLITZ - the whole 2026 backtest on its own 25K (live rule, account C, live eval and funded sizes) - +$8,351 a…",
+   "src": "research/writeups/blitz-2026-backtest.md"
   },
   {
    "t": 1793361600,
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (rejected): Discretion score for ATLAS - judging each trade before entry and sizing the good ones…",
+   "text": "Write-up (rejected): Discretion score for ATLAS and BLITZ (2026-10-30) - judging each trade before entry and sizing the good ones…",
    "src": "research/writeups/discretion-score-2026-10-30.md"
   },
   {
@@ -2837,6 +2920,14 @@
    "ok": true,
    "text": "Write-up (promising): ATLAS edge, day session (2026-10-30 b) - the stop hunts pay most on the FUNDED 25K; the NA day-hold member's…",
    "src": "research/writeups/atlas-edge-2026-10-30b.md"
+  },
+  {
+   "t": 1793361600,
+   "who": "atlas",
+   "kind": "writeup",
+   "ok": true,
+   "text": "Write-up (adopt-candidate): ATLAS + BLITZ edge night (2026-10-30) - BLITZ - size the 25K eval by the day's break count (first band break…",
+   "src": "research/writeups/atlas-blitz-edge-2026-10-30.md"
   },
   {
    "t": 1793316860,
@@ -2864,7 +2955,7 @@
   },
   {
    "t": 1793315280,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "3 research runs stored (risk): 1 adopted, 2 rejected.",
@@ -2875,16 +2966,16 @@
    "who": "mind",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (finding): Mind - a thinking layer for Zlarior, ATLAS (similar-setup memory, regime and trend-day odds, game p…",
+   "text": "Write-up (finding): Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup memory, regime and trend-day odds, game p…",
    "src": "research/writeups/mind.md"
   },
   {
    "t": 1793275200,
-   "who": "",
+   "who": "blitz",
    "kind": "writeup",
    "ok": true,
-   "text": "trading \"like a person\" (structure stops,…",
-   "src": "research/writeups-25k.md"
+   "text": "Write-up (rejected): BLITZ on its own MFFU Builder 25K (account C) - keep today's rule; trading \"like a person\" (structure stops,…",
+   "src": "research/writeups/blitz-25k.md"
   },
   {
    "t": 1793275200,
@@ -2912,7 +3003,7 @@
   },
   {
    "t": 1793239080,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "3 research runs stored (other): 2 rejected, 1 open.",
@@ -2920,7 +3011,7 @@
   },
   {
    "t": 1793207940,
-   "who": "",
+   "who": "blitz",
    "kind": "run",
    "ok": true,
    "text": "2 research runs stored (other): 2 open.",
@@ -2971,7 +3062,7 @@
    "who": "atlas",
    "kind": "writeup",
    "ok": true,
-   "text": "Write-up (promising):",
+   "text": "Write-up (promising): BLITZ (the noise-area scalp) on MFFU - it pays as an add-on on LIT's funded 50K (about +$290-300 a month in b…",
    "src": "research/writeups/scalp-na-mffu.md"
   },
   {
@@ -4226,6 +4317,21 @@
     "text": "9 of the last 17 ATLAS losses came when the 5m ATR is above 1.34x its 7-day median (its top third) (16 of its last 40 trades, history + live, were there)",
     "bot": "atlas",
     "score": 0.53
+   },
+   {
+    "text": "BLITZ trades with VIX under 16.9 made 64% of its 2026 R with 33% of the trades",
+    "bot": "blitz",
+    "score": 0.64
+   },
+   {
+    "text": "7 of the last 12 BLITZ losses came in New York lunch (21 of its last 40 trades, history + live, were there)",
+    "bot": "blitz",
+    "score": 0.58
+   },
+   {
+    "text": "7 of the last 12 BLITZ losses came on shorts (20 of its last 40 trades, history + live, were there)",
+    "bot": "blitz",
+    "score": 0.58
    }
   ],
   "source": "research/mind/proposals_seed.json"

@@ -193,6 +193,32 @@
    ]
   },
   {
+   "id": "bot:blitz",
+   "name": "Asterope",
+   "meaning": "lightning",
+   "title": "The BLITZ bot (25K, paper)",
+   "kind": "bot",
+   "area": "trading",
+   "app": "hestia",
+   "seed": 3137146127,
+   "temperament": "wry",
+   "voice": {
+    "pitch": 0.88,
+    "rate": 1.02
+   },
+   "sources": [
+    "../home.json"
+   ],
+   "home": {
+    "scene": "ergasterion",
+    "place": "blitz"
+   },
+   "bio": "The quick third NQ strategy on its own 25K account. Paper only.",
+   "aliases": [
+    "blitz"
+   ]
+  },
+  {
    "id": "bot:kalshi",
    "name": "Eutychos",
    "meaning": "the fortunate",

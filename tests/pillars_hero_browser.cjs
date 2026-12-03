@@ -53,7 +53,7 @@ const out = {};
     out.lessons = await p.evaluate(() => { const s = document.getElementById('pLessons'); return s && { sample: !!document.getElementById('pLessonsSample'), lines: s.querySelectorAll('li').length, src: s.querySelector('.src').textContent }; });
     if (SHOTS) await p.screenshot({ path: SHOTS + '/5_pillars_fx.png' });
     if (SHOTS) { await p.evaluate(() => document.getElementById('pLessons').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await p.screenshot({ path: SHOTS + '/6_pillars_lessons.png' }); }
-    await p.click('.ptab[data-p="blitz"]'); await p.waitForTimeout(100);
+    await p.click('.ptab[data-p="atlas"]'); await p.waitForTimeout(100);   // fix-blitzpublic: BLITZ has no tab while hidden (ATLAS has a spans table too)
     out.swap = await p.evaluate(() => document.getElementById('panel').classList.contains('swap'));
     await p.waitForTimeout(1200);
     out.pulse = await p.evaluate(async () => { const b = document.querySelector('#spans tbody td:nth-child(5)'); const before = window.__livefx ? window.__livefx.pulses() : -1;
@@ -76,7 +76,7 @@ const out = {};
     // ---- the Strategy Brain still mounts with its pillar sheets + lessons ----
     ctx = await ctxOf();
     ({ p, errs } = await go(ctx, '/cities/mind/', 4000));
-    await p.click('button.lobe[data-lobe="blitz"]'); await p.waitForTimeout(600);
+    await p.click('button.lobe[data-lobe="atlas"]'); await p.waitForTimeout(600);   // fix-blitzpublic: BLITZ has no lobe while hidden
     out.brain = await p.evaluate(() => [...document.querySelectorAll('#body h3')].map((h) => h.textContent));
     out.brainErrors = errs; await ctx.close();
   } catch (e) { out.fatal = String(e && e.stack || e); }

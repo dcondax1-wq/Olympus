@@ -141,12 +141,12 @@ export const PILLAR_BASE = [
   { id: 'of', name: 'POSEIDON', alias: 'ticks', color: '#c9a7ff', bot: null, state: 'notready', status: 'Not ready', study_days: 60 },
 ];
 /** the bots the owner's switch hides (dashboard_view.json "hidden_bots", stamped on home.json / pillars-data.json; the page's
- *  window.OLY_HIDDEN): a list there wins ([] = show all); nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT) */
+ *  window.OLY_HIDDEN): a list there wins ([] = show all); nothing said on a page = BLITZ hidden (engine/hidden_bots.DEFAULT) */
 export function hiddenOf(data, ctx) {
   const c = isObj(ctx) ? ctx : {};
   for (const h of [isObj(data) ? data.hidden_bots : null, c.hidden, isObj(c.home) ? c.home.hidden_bots : null]) if (Array.isArray(h)) return new Set(h.map((x) => String(x).toLowerCase()));
   const g = globalThis.OLY_HIDDEN; if (g && typeof g.has === 'function') return g;
-  return new Set(['blitz']);
+  return new Set(typeof document !== 'undefined' ? ['blitz'] : []);   // a page: BLITZ hidden; node (unit tests): the switch says
 }
 /** the pillars in the owner's order: LIT, ATLAS, BLITZ (unless hidden), ORDER FLOW */
 export function build(data, ctx) {

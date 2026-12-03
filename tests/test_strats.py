@@ -40,7 +40,8 @@ def J(s):
 def test_builder():
     r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "build_strats.py"), "--check"], capture_output=True, text=True, timeout=300)
     check("a. strats/<s>.json are fresh: tools/build_strats.py --check (rebuild them with it when the research changes)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
-    rooms = {s: J(s) for s in ("lit", "atlas", "blitz", "poseidon")}
+    rooms = {s: J(s) for s in ("lit", "atlas", "poseidon")}
+    check("a. BLITZ is hidden (dashboard_view.json, fix-blitzpublic 2026-12-03): no public BLITZ room file", not os.path.exists(os.path.join(D, "strats", "blitz.json")))
     cols = ["src", "day", "t", "xt", "side", "e", "sl", "tg", "x", "k", "usd", "r", "q", "acct", "tag", "why"]
     bad = [(s, i) for s, d in rooms.items() for i, x in enumerate(d["trades"]) if len(x) != 16 or x[0] not in ("live", "paper", "backtest", "skip")]
     check("a. the same 16 columns in every room, src only live / paper / backtest / skip", all(d["cols"] == cols for d in rooms.values()) and not bad, bad[:3])
@@ -53,12 +54,10 @@ def test_builder():
     check("a. ATLAS: the combined book (1,288 backtest trades) with entry / stop / target / exit joined on every one + its real trades",
           sum(1 for x in at["trades"] if x[0] == "backtest") == 1288 + ((at["data_to"].get("fresh") or {}).get("n") or 0) and all(x[5] is not None and x[6] is not None for x in at["trades"] if x[0] == "backtest")
           and at["data_to"]["prices_joined"] == "1288 of 1288" and any(x[0] == "live" for x in at["trades"]))
-    check("a. BLITZ and POSEIDON are PAPER; Zlarior and ATLAS are not", rooms["blitz"]["paper"] and rooms["poseidon"]["paper"] and not rooms["lit"]["paper"] and not rooms["atlas"]["paper"])
+    check("a. POSEIDON is PAPER; Zlarior and ATLAS are not", rooms["poseidon"]["paper"] and not rooms["lit"]["paper"] and not rooms["atlas"]["paper"])
     po = rooms["poseidon"]["trades"]
     check("a. POSEIDON keeps its skipped signals with why (taken ones = paper)", any(x[0] == "skip" and x[15].count("skipped:") for x in po) and any(x[0] == "paper" for x in po),
           [x[15] for x in po[:2]])
-    check("a. BLITZ: no prices in its source = null prices (never invented), the paper summary carried with its honest note",
-          all(x[5] is None for x in rooms["blitz"]["trades"]) and rooms["blitz"]["data_to"]["paper_summary"]["n"] > 0 and "not in the cloud" in rooms["blitz"]["data_to"]["paper_note"])
     check("a. equity: the backtest curve + one curve per real account (Zlarior 50K, ATLAS funded)",
           rooms["lit"]["equity"]["backtest"] and "Zlarior 50K" in rooms["lit"]["equity"]["live"] and rooms["atlas"]["equity"]["live"])
     check("a. the room files stay phone-light (each < 320 KB)", all(os.path.getsize(os.path.join(D, "strats", s + ".json")) < 320_000 for s in rooms))
@@ -68,7 +67,7 @@ def test_static():
     html, js, css = (AK.read(os.path.join(D, n)) for n in ("strat.html", "strat.js", "strat.css"))
     home, nav = AK.read(os.path.join(D, "index.html")), AK.read(os.path.join(D, "stratnav.css"))
     check("a. strat.html: the 4 tabs, window.NQ_STRAT set before the chart modules, strat.js + nqchartfeed.js, the chart card ids nqchart.js needs",
-          all(f'href="strat.html?s={s}"' in html for s in ("lit", "atlas", "blitz", "poseidon")) and html.index("window.NQ_STRAT") < html.index('src="nqchartfeed.js')
+          all(f'href="strat.html?s={s}"' in html for s in ("lit", "atlas", "poseidon")) and "s=blitz" not in html and html.index("window.NQ_STRAT") < html.index('src="nqchartfeed.js')
           and 'src="strat.js?v=' in html and all(f'id="{i}"' in html for i in ("chartCard", "chartBox", "chart", "chartChips", "chartTrades", "chartMsg", "brainMount")))
     check("a. day-roomslive: honest 'starts Monday' states for the practice lanes before any trade, the Today strip + the practice card in the page",
           js.count("starts Monday") >= 2 and 'id="srToday"' in html and 'id="pracCard"' in html)
@@ -80,7 +79,7 @@ def test_static():
     small = [x for x in re.findall(r"(\d+(?:\.\d+)?)px[/ ]", re.sub(r"/\*.*?\*/", "", css + nav, flags=re.S)) if float(x) < 12 and float(x) > 4]
     check("a. text >= 12 px in the room's styles", not [x for x in re.findall(r"font:\s*\d+\s+(\d+(?:\.\d+)?)px", css + nav) if float(x) < 12], small)
     m = re.search(r'<nav class="snav" id="stratNav"[^>]*>(.*?)</nav>', home, re.S)
-    check("a. the NQ home: #stratNav with the 4 rooms as plain links (no script), its own small stylesheet", m and m.group(1).count('href="strat.html?s=') == 4
+    check("a. the NQ home: #stratNav with the 3 rooms as plain links (no script; BLITZ hidden), its own small stylesheet", m and m.group(1).count('href="strat.html?s=') == 3 and 's=blitz' not in m.group(1)
           and "<script" not in m.group(1) and 'href="stratnav.css?v=' in home)
 
 
@@ -127,7 +126,7 @@ def test_page(shots=False):
             "return { update() { window.__bvu = (window.__bvu || 0) + 1; }, setStrategy() {}, destroy() {} }; }")
     try:
         with AK.browser() as br:
-            for s, w, h in (("lit", 390, 844), ("lit", 1440, 900), ("atlas", 390, 844), ("blitz", 390, 844), ("poseidon", 390, 844)):
+            for s, w, h in (("lit", 390, 844), ("lit", 1440, 900), ("atlas", 390, 844), ("poseidon", 390, 844)):
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock=mock)
                 p.clock.set_fixed_time(dt.datetime.fromtimestamp(NOW, dt.timezone.utc))
                 if s != "atlas":
@@ -194,8 +193,8 @@ def test_page(shots=False):
             p.clock.set_fixed_time(dt.datetime.fromtimestamp(NOW, dt.timezone.utc))
             T.open_chart(p, origin)
             n = p.evaluate("() => [...document.querySelectorAll('#stratNav a')].map((a) => { const r = a.getBoundingClientRect(); return [a.getAttribute('href'), Math.round(r.height), Math.round(r.width)]; })")
-            check("d. the NQ home: 4 room links (Zlarior / ATLAS / BLITZ / POSEIDON), each >= 44 px, no sideways scroll",
-                  [x[0] for x in n] == [f"strat.html?s={s}" for s in ("lit", "atlas", "blitz", "poseidon")] and all(x[1] >= 44 and x[2] >= 44 for x in n) and AK.no_sideways(p), n)
+            check("d. the NQ home: 3 room links (Zlarior / ATLAS / POSEIDON; BLITZ hidden), each >= 44 px, no sideways scroll",
+                  [x[0] for x in n] == [f"strat.html?s={s}" for s in ("lit", "atlas", "poseidon")] and all(x[1] >= 44 and x[2] >= 44 for x in n) and AK.no_sideways(p), n)
             ctx.close()
     finally:
         srv.shutdown()

@@ -11,7 +11,7 @@
   "research/writeups/2026-11-04_lit_ideas_round2.md",
   "research/writeups/2026-11-04_second_strategies_night.md",
   "research/writeups/atlas.md",
-  "research/writeups-25k.md",
+  "research/writeups/blitz-25k.md",
   "tools/web_public/athena/library.json",
   "tools/web_public/jarvis/obsidian.js",
   "tools/web_public/plutus/plans.json"
@@ -871,6 +871,17 @@
    "links": 3
   },
   {
+   "path": "Research/What we learned/ATLAS + BLITZ edge night.md",
+   "title": "ATLAS + BLITZ edge night",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 251,
+   "links": 2
+  },
+  {
    "path": "Research/What we learned/ATLAS - account B (EMA + MACD + S-R) tuned as a whole for the Builder.md",
    "title": "ATLAS - account B (EMA + MACD + S-R) tuned as a whole for the Builder",
    "type": "research",
@@ -924,6 +935,17 @@
    ],
    "words": 253,
    "links": 2
+  },
+  {
+   "path": "Research/What we learned/BLITZ (the noise-area scalp) on MFFU.md",
+   "title": "BLITZ (the noise-area scalp) on MFFU",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 225,
+   "links": 4
   },
   {
    "path": "Research/What we learned/Bias, filters and timing.md",
@@ -1245,6 +1267,17 @@
    "links": 4
   },
   {
+   "path": "Research/What we learned/Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup.md",
+   "title": "Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 274,
+   "links": 2
+  },
+  {
    "path": "Research/What we learned/Momentum scalps for a third account.md",
    "title": "Momentum scalps for a third account",
    "type": "research",
@@ -1520,6 +1553,17 @@
    "links": 4
   },
   {
+   "path": "Research/Writeups/BLITZ research - its own Builder 25K.md",
+   "title": "BLITZ research - its own Builder 25K",
+   "type": "research",
+   "tags": [
+    "research",
+    "second-strategies"
+   ],
+   "words": 467,
+   "links": 4
+  },
+  {
    "path": "Research/Writeups/Kalshi edges - why it loses and what might work.md",
    "title": "Kalshi edges - why it loses and what might work",
    "type": "research",
@@ -1550,6 +1594,17 @@
     "lit"
    ],
    "words": 357,
+   "links": 4
+  },
+  {
+   "path": "Research/Writeups/Second strategies night - ATLAS and BLITZ on the 25K.md",
+   "title": "Second strategies night - ATLAS and BLITZ on the 25K",
+   "type": "research",
+   "tags": [
+    "research",
+    "second-strategies"
+   ],
+   "words": 464,
    "links": 4
   },
   {
@@ -2258,7 +2313,8 @@
    "tags": [
     "trading",
     "strategy",
-    "atlas"
+    "atlas",
+    "blitz"
    ],
    "words": 402,
    "links": 7

@@ -262,19 +262,8 @@ def build():
                        "open": sum(c["v"] == "o" for c in cs), "waiting": len(w), "rejected_list": tar_n, "ledger": led_n, "neurons": neurons}}
 
 
-def _public(doc):
-    """the file is public: the bots the owner's switch hides (dashboard_view.json, engine/hidden_bots; default BLITZ) stay out"""
-    if ROOT not in sys.path:
-        sys.path.insert(0, ROOT)
-    try:
-        from engine import hidden_bots as HB
-        return HB.scrub_public(doc)
-    except ImportError:
-        return doc
-
-
 def dump(h) -> str:
-    return json.dumps(_public(h), ensure_ascii=False, separators=(",", ":")) + "\n"
+    return json.dumps(h, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def main(argv=None) -> int:

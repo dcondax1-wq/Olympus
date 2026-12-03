@@ -16,6 +16,13 @@
    "room": 840,
    "mll": 1000,
    "risk": 150
+  },
+  {
+   "key": "blitz",
+   "kind": "eval",
+   "room": 560,
+   "mll": 1000,
+   "risk": 120
   }
  ],
  "money": {

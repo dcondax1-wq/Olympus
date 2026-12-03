@@ -10,7 +10,7 @@ replayed Nov 20 brain + an "ofp" / "ab" sample (tests/fixtures/brains/post_bx_20
   d. ATLAS: per lobe window -> checks (value, need) -> armed -> trade; EMA armed SHORT 26,380.75 (6 micros, $78); S/R's failing check red;
      account B's skip + why; BLITZ (paper): band ready -> break now; POSEIDON (paper): levels / touched 2 of 3 / 1 absorbed / 1 taken / +2.00R
   e. no "bx" = the stages from the glance + an honest note; no post at all = an honest line; an unknown strategy = said so; junk never throws
-  f. browser: brains.html at 390 (one brain + 4 chips >= 44 px) and 1440 (4 brains), no text < 12 px, no sideways scroll, no errors;
+  f. browser: brains.html at 390 (one brain + 3 chips >= 44 px) and 1440 (3 brains; BLITZ hidden), no text < 12 px, no sideways scroll, no errors;
      mount() into a bare host: draws, setStrategy() switches, destroy() empties it
     python -X utf8 -m tests.test_nq_brainview
 """
@@ -188,10 +188,10 @@ def browser():
         check("f. the browser harness runs", False, o["fail"])
         return
     ph, dk = o["phone"], o["desk"]
-    check("f. 390: one brain (ATLAS from ?s=atlas), 4 chips >= 44 px with ATLAS pressed, the veil lifted, >= 12 px, no sideways scroll, no errors",
-          ph["shown"] == ["atlas"] and len(ph["chips"]) == 4 and all(c[1] >= 44 for c in ph["chips"]) and ["ATLAS", ph["chips"][1][1], "true"] == ph["chips"][1]
+    check("f. 390: one brain (ATLAS from ?s=atlas), 3 chips >= 44 px (BLITZ hidden, fix-blitzpublic 2026-12-03) with ATLAS pressed, the veil lifted, >= 12 px, no sideways scroll, no errors",
+          ph["shown"] == ["atlas"] and len(ph["chips"]) == 3 and "BLITZ" not in [c[0] for c in ph["chips"]] and all(c[1] >= 44 for c in ph["chips"]) and ["ATLAS", ph["chips"][1][1], "true"] == ph["chips"][1]
           and ph["veil"] == "ready" and ph["small"] == 0 and ph["sw"] <= 0 and not ph["errs"], ph)
-    check("f. 1440: all 4 brains, no chips, no sideways scroll, no errors", dk["shown"] == ["lit", "atlas", "blitz", "poseidon"] and not dk["chips"] and dk["sw"] <= 0 and not dk["errs"], dk)
+    check("f. 1440: all 3 brains (BLITZ hidden), no chips, no sideways scroll, no errors", dk["shown"] == ["lit", "atlas", "poseidon"] and not dk["chips"] and dk["sw"] <= 0 and not dk["errs"], dk)
     m = o["mount"]
     check("f. mount() into a bare host (the post via PC_FEED): LIT with 9 gates, setStrategy -> POSEIDON 5 gates, destroy() empties the host; its CSS loaded once",
           m[0] == ["LIT", 9] and m[1] == ["POSEIDON", 5] and m[2] == 0 and m[3] is True and not m[5], m)

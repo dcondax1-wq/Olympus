@@ -112,7 +112,7 @@ export function botsOf(card, ids, lite, glance) {
   const s = card.has ? st() : 'unknown';
   const names = gid === 'atlas' ? ['ATLAS'] : isRapid(card, ids) ? ['LIT', 'ATLAS'] : ['LIT'];
   const out = names.map((n) => ({ name: n, state: s }));
-  if (card.stage !== 'Funded') out.push({ name: 'BLITZ', state: 'paper' });
+  if (card.stage !== 'Funded' && !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined')) out.push({ name: 'BLITZ', state: 'paper' });   // fix-blitzpublic 2026-12-03: hidden (nothing said = hidden)
   return out;
 }
 export const BOT_WORD = { armed: 'ARMED', on: 'ON, not armed', off: 'OFF', unknown: 'not reported', paper: 'paper only' };
