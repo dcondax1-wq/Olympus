@@ -10,9 +10,9 @@ import * as B from './nqbars.js?v=b2';
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, MIN_BW = 2.2, MAX_BW = 46, PAD_R = 4, LONG_MS = 380, MV_PX = 8;
 const C = { bg: '#07050b', grid: 'rgba(157,89,238,0.10)', axis: '#9a95a8', ink: '#ebe9f1', up: '#77db89', dn: '#ff5d73', gold: '#f1c14b',
-  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(241,193,75,0.10)', newsE: 'rgba(241,193,75,0.55)' };
+  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(157,89,238,0.10)', newsE: '#f1c14b' };   // design: gold only at full alpha (low alpha over violet looks muddy)
 const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3', amber: '#ffb347', sky: '#9fb2ff' };
-const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(241,193,75,0.045)', ny: 'rgba(119,219,137,0.04)' };
+const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(218,203,240,0.05)', ny: 'rgba(119,219,137,0.04)' };
 const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
 const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
 let FF = 'system-ui, -apple-system, sans-serif';             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
@@ -22,6 +22,10 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const fmt = (p) => B.px(p);
 const now = () => Date.now() / 1000;
 
+// perf (motion 2026-12-03): Intl time-zone formatting was the paint's hot path; each bar's ET parts are computed once
+const ETC = new Map();
+function etc(t) { let p = ETC.get(t); if (p === undefined) { if (ETC.size > 6000) ETC.clear(); p = B.et(t); ETC.set(t, p); } return p; }
+function sessC(t) { const p = etc(t); if (!p) return null; const m = +p.hm.slice(0, 2) * 60 + +p.hm.slice(3); return m >= 1080 || m < 120 ? 'asia' : m < 480 ? 'london' : m < 1020 ? 'ny' : null; }
 // ------------------------------------------------------------------------------------------------ pure data (node-testable through NQX.chart.pure)
 /** the post's bars as objects, with volume when the PC sends it (post.vol = one integer per bar, optional; post.v is the format version) */
 export function barsOf(post) {
@@ -62,7 +66,7 @@ export function gaps(bars, tf) {
     const a = bars[i - 1].t + tf, b = bars[i].t;
     if (b - a < tf) continue;
     let closed = false;
-    for (let t = a; t < b && t < a + 4 * 86400; t += 300) { if (!B.sessionOf(t)) { closed = true; break; } }
+    for (let t = a; t < b && t < a + 4 * 86400; t += 300) { if (!sessC(t)) { closed = true; break; } }
     out.push({ i, from: a, to: b, mins: Math.round((b - a) / 60), closed });
   }
   return out;
@@ -147,7 +151,7 @@ function mount(root, ctx) {
   const cv = el('canvas', 'xch-cv'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'NQ candle chart'); cvB.setAttribute('aria-hidden', 'true');
   stage.append(cvB, glow, cv);
   const leg = el('div', 'xch-leg'); leg.setAttribute('aria-live', 'off');
-  const msg = el('p', 'xch-msg', 'Loading the PC’s chart…');
+  const msg = el('div', 'xch-msg', 'Loading the PC’s chart…');
   const tip = el('div', 'xch-tip'); tip.hidden = true;
   box.append(stage, leg, msg, tip);
   // overlay toggles
@@ -162,7 +166,7 @@ function mount(root, ctx) {
   const DS = NS.design && NS.design.card && NS.design.age ? NS.design : null;   // design v6: a glass card with its title, icon and the shared age chip
   let dAge = null, dTitle = null;
   if (DS) {
-    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 20 * 60, stale: B.FRESH_S } });   // bars come ~hourly: LIVE < 20 min, STALE after 80
+    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
     dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
     const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC'); cd.head.insertBefore(src, dAge ? dAge.el : null);
     age.hidden = true;                                           // the card's chip is the ONE age
@@ -182,9 +186,16 @@ function mount(root, ctx) {
     for (const o of opts) { const b = segBtns[o.tf]; b.classList.toggle('na', !o.ok); b.hidden = !o.ok; b.title = o.ok ? '' : 'The PC sends ' + ((num(st.post && st.post.tf) || 300) / 60) + '-minute bars only'; }
     placeThumb();
     if (!opts.some((o) => o.tf === st.tf && o.ok)) st.tf = (opts.find((o) => o.ok) || { tf: 300 }).tf;
-    const L = B.levels(st.src.map((b) => [b.t, b.o, b.h, b.l, b.c]), st.post, num(st.post && st.post.tick) || 0.25);
-    st.lv = { levels: L.levels.map((x) => ({ ...x, t: st.src[Math.min(x.i0, st.src.length - 1)] ? st.src[Math.min(x.i0, st.src.length - 1)].t : 0 })),
-      sweeps: L.sweeps.map((x) => ({ ...x, t: st.src[x.i].t })) };
+    // perf: the session levels + sweeps (nqbars.levels: an Intl call per bar) run in their own task after the candles paint
+    clearTimeout(st.lvT);
+    const src = st.src, post0 = st.post;
+    st.lvT = setTimeout(() => {
+      if (src !== st.src) return;
+      const L = B.levels(src.map((b) => [b.t, b.o, b.h, b.l, b.c]), post0, num(post0 && post0.tick) || 0.25);
+      st.lv = { levels: L.levels.map((x) => ({ ...x, t: src[Math.min(x.i0, src.length - 1)] ? src[Math.min(x.i0, src.length - 1)].t : 0 })),
+        sweeps: L.sweeps.map((x) => ({ ...x, t: src[x.i].t })) };
+      draw();
+    }, 0);
     st.tr = st.post ? tradesOf(st.post) : { open: [], closed: [], groups: [] };
     rebuild();
   }
@@ -217,14 +228,16 @@ function mount(root, ctx) {
   // the words: data age (honest), what is missing
   function words() {
     const n = st.src.length, p = st.post;
-    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n;
+    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n; if (DS) head.hidden = !n;   // critic r1: no bars = no controls, a short card
     if (dTitle) dTitle.lastChild.textContent = 'NQ · ' + st.tf / 60 + ' min';
     if (dAge && !st.demo) dAge.set(n ? Math.min(num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), st.src[n - 1].t + (num(p.tf) || 300)) * 1000 : null);
     if (!n) {
       age.className = 'xch-age x-age x-age--old x-age--none none';
       ageT.textContent = st.why === 'offline' ? 'no connection' : 'no bars'; ageS.textContent = '';
       msg.hidden = false;
-      msg.textContent = st.why === 'offline' ? 'No connection · retrying every 2 min' : 'No bars yet · PC silent';
+      msg.textContent = '';
+      if (DS && DS.empty) msg.appendChild(DS.empty({ title: 'No bars yet', text: st.why === 'offline' ? 'No connection · retrying every 2 min' : 'PC silent' }));
+      else msg.textContent = st.why === 'offline' ? 'No connection · retrying every 2 min' : 'No bars yet · PC silent';
       msg.title = st.why === 'offline' ? '' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
       foot.textContent = '';
       requestAnimationFrame(resize);
@@ -291,7 +304,7 @@ function mount(root, ctx) {
     live.hidden = st.follow;
   }
   function resize() {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect(), dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1, Math.sqrt(1.6e6 / Math.max(1, r.width * r.height))));   // perf: at most ~1.6 M backing pixels a layer (a phone keeps its full 3x)
     const w = Math.round(r.width), h = Math.round(r.height);
     if (!w || !h) return;
     if (!st.w) st.bw = Math.max(4, Math.min(12, (w - 64) / 58));       // the first view: about 58 bars (~5 hours of 5m) on any width
@@ -331,11 +344,15 @@ function mount(root, ctx) {
       const k = Math.max(10, Math.floor(st.w / 16)), cw = st.w / k;
       for (let i = 0; i < k; i += 1) { const mid = st.h * (0.5 + 0.18 * Math.sin(i * 0.55) - 0.08 * Math.cos(i * 1.7)), hh = st.h * (0.08 + 0.05 * ((i * 7) % 3)), x = (i + 0.5) * cw;
         g.beginPath(); g.moveTo(Math.round(x) + 0.5, mid - hh); g.lineTo(Math.round(x) + 0.5, mid + hh); g.stroke(); g.fillRect(x - cw * 0.3, mid - hh * 0.55, cw * 0.6, hh * 1.1); }
+      // critic r1: a radial mask so the silhouette fades toward the centre line (reads as an outline, not noise)
+      g.globalCompositeOperation = 'destination-in';
+      const mk = g.createRadialGradient(st.w / 2, st.h / 2, 0, st.w / 2, st.h / 2, st.w * 0.62); mk.addColorStop(0, 'rgba(0,0,0,0.15)'); mk.addColorStop(0.55, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0.2)');
+      g.fillStyle = mk; g.fillRect(0, 0, st.w, st.h); g.globalCompositeOperation = 'source-over';
       return;
     }
     const i0 = Math.max(0, Math.floor(iOf(0)) - 1), i1 = Math.min(n - 1, Math.ceil(st.right) + 1);
     const S = yScale(i0, i1); if (!S) return;
-    const lastDay = (B.et(st.bars[n - 1].t) || {}).day;
+    const lastDay = (etc(st.bars[n - 1].t) || {}).day;
     g.save(); g.beginPath(); g.rect(0, 0, PW, st.h); g.clip();
     // sessions (Asia / London / NY)
     if (st.show.sess) {
@@ -346,7 +363,7 @@ function mount(root, ctx) {
         const nm = { asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' }[run.k], lx = Math.max(xa, sEnd) + 5; g.font = '800 9.5px ' + FF; const lw = g.measureText(nm).width;
         if (lx + lw < xb - 2) { text(nm, lx, TOP + 10, SESS_INK[run.k], '800 9.5px ' + FF); sEnd = lx + lw + 4; } };
       for (let i = i0; i <= i1; i += 1) {
-        const k = B.sessionOf(st.bars[i].t);
+        const k = sessC(st.bars[i].t);
         if (run && run.k === k && i === run.b + 1) run.b = i; else { flush(); run = k ? { k, a: i, b: i } : null; }
       }
       flush();
@@ -404,8 +421,8 @@ function mount(root, ctx) {
         const y = S.y(L.price); if (y < TOP || y > TOP + PH) continue;
         const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
         if (xa > PW) continue;
-        const col = L.src === 'pc' ? C.violet : 'rgba(241,193,75,0.75)';
-        g.save(); if (!RM) { g.shadowColor = L.src === 'pc' ? C.violet : C.gold; g.shadowBlur = 7; } hline(y, xa, PW, L.src === 'pc' ? 'rgba(157,89,238,0.8)' : 'rgba(241,193,75,0.55)', [], 1.2); g.restore();
+        const col = L.src === 'pc' ? C.violet : C.gold;
+        g.save(); hline(y, xa, PW, 'rgba(157,89,238,0.16)', [], 5); hline(y, xa, PW, L.src === 'pc' ? C.violet : C.gold, [2, 3], 1); g.restore();
         const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
@@ -416,7 +433,6 @@ function mount(root, ctx) {
         const fi = Math.floor(idxOf(st.bars, s.t, st.tf)); if (fi < i0 || fi > i1) continue;
         const x = xOf(fi), y = S.y(s.price) + (s.side > 0 ? -8 : 8);
         g.fillStyle = C.gold; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill();
-        if (!RM) { g.shadowColor = C.gold; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; }
         text('sweep', x + 7, y, C.gold, '800 9.5px ' + FF);
       }
     }
@@ -429,13 +445,13 @@ function mount(root, ctx) {
       g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(L.x - 2, y - 6, w, 12);
       text(L.t, L.x, y, C.dn, '700 9.5px ' + FF);
     }
-    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px ' + FF, 'center');
+    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(157,89,238,0.16)', '900 34px ' + FF, 'center');
     // candles (other days greyed, the forming bar hollow, everything grey when the feed is stale)
     const bw = st.bw, body = Math.max(1, Math.min(bw * 0.68, bw - 1.5));
     const P = { up: new Path2D(), dn: new Path2D(), upO: new Path2D(), dnO: new Path2D(), wUp: new Path2D(), wDn: new Path2D(), wUpO: new Path2D(), wDnO: new Path2D() };
     let forming = null;
     for (let i = i0; i <= i1; i += 1) {
-      const b = st.bars[i], x = xOf(i), up = b.c >= b.o, old = (B.et(b.t) || {}).day !== lastDay;
+      const b = st.bars[i], x = xOf(i), up = b.c >= b.o, old = (etc(b.t) || {}).day !== lastDay;
       const ya = S.y(Math.max(b.o, b.c)), yb = S.y(Math.min(b.o, b.c)), hh = Math.max(1, yb - ya), xr = Math.round(x) + 0.5;
       const w0 = P[(up ? 'wUp' : 'wDn') + (old ? 'O' : '')]; w0.moveTo(xr, S.y(b.h)); w0.lineTo(xr, S.y(b.l));
       if (i === n - 1 && num(st.post && st.post.f) === 1) { forming = { x, ya, hh, up }; continue; }
@@ -444,7 +460,7 @@ function mount(root, ctx) {
     const ink = (up) => (st.stale ? (up ? '#8f9a92' : '#a08a8f') : up ? C.up : C.dn);
     for (const [k, up, old] of [['upO', 1, 1], ['dnO', 0, 1], ['up', 1, 0], ['dn', 0, 0]]) {
       g.save(); g.globalAlpha = old ? 0.42 : 1;
-      if (!old && !st.stale && !RM && bw >= 3) { g.shadowColor = ink(up); g.shadowBlur = Math.min(10, bw); }   // the glow: one blurred fill per colour (cheap)
+      if (!old && !st.stale && bw >= 3) { g.globalAlpha = 0.22; g.strokeStyle = ink(up); g.lineWidth = Math.min(5, bw * 0.6); g.lineJoin = 'round'; g.stroke(P[k]); g.globalAlpha = 1; }   // the glow: one wide soft stroke per colour (no shadowBlur: cheap raster)
       g.strokeStyle = ink(up); g.lineWidth = 1; g.stroke(P[(up ? 'wUp' : 'wDn') + (old ? 'O' : '')]);
       const cg = g.createLinearGradient(0, TOP, 0, TOP + PH); cg.addColorStop(0, ink(up)); cg.addColorStop(1, up ? (st.stale ? '#6f7a72' : '#3fae55') : (st.stale ? '#806a6f' : '#c43a4f'));
       g.fillStyle = cg; g.fill(P[k]); g.restore();
@@ -492,7 +508,7 @@ function mount(root, ctx) {
       for (const L of lab) {
         g.font = '800 11px ' + FF;
         const w = g.measureText(L.t).width + 8;
-        g.save(); g.fillStyle = 'rgba(7,5,11,0.88)'; if (!RM) { g.shadowColor = L.good ? C.up : C.dn; g.shadowBlur = 8; } roundRect(L.x - w / 2, L.y - 9, w, 18, 9); g.fill(); g.restore();
+        g.save(); g.fillStyle = 'rgba(7,5,11,0.88)'; roundRect(L.x - w / 2, L.y - 9, w, 18, 9); g.fill(); g.restore();
         g.strokeStyle = L.good ? 'rgba(119,219,137,0.7)' : 'rgba(255,93,115,0.7)'; g.lineWidth = 1; roundRect(L.x - w / 2, L.y - 9, w, 18, 9); g.stroke();
         text(L.t, L.x, L.y + 0.5, L.good ? C.up : C.dn, '800 11px ' + FF, 'center');
       }
@@ -518,7 +534,7 @@ function mount(root, ctx) {
     hline(TOP + PH, 0, PW, C.line);
     const stepM = [15, 30, 60, 120, 180, 360, 720, 1440].find((m) => (m * 60 / st.tf) * st.bw >= 62) || 1440;   // a label every ~62 px or more
     for (let i = Math.max(0, i0); i <= i1; i += 1) {
-      const b = st.bars[i], p = B.et(b.t); if (!p) continue;
+      const b = st.bars[i], p = etc(b.t); if (!p) continue;
       const mins = +p.hm.slice(0, 2) * 60 + +p.hm.slice(3);
       if (mins % stepM !== 0) continue;
       const x = xOf(i); if (x < 16 || x > PW - 16) continue;
@@ -540,13 +556,13 @@ function mount(root, ctx) {
       g.font = '800 11px ' + FF; const cw = g.measureText(cxT).width + 14, cx0 = cx > PW / 2 ? 6 : PW - cw - 6, cyy = cy < TOP + 24 ? cy + 16 : cy - 16;
       g.fillStyle = 'rgba(22,19,30,0.94)'; roundRect(cx0, cyy - 10, cw, 20, 10); g.fill(); g.strokeStyle = C.violet; g.lineWidth = 1; g.stroke();
       text(cxT, cx0 + 7, cyy + 0.5, (og ? (cp - og.e) * og.s : dp) >= 0 ? C.up : C.dn, '800 11px ' + FF);
-      const b = st.bars[ci], p = B.et(b.t);
+      const b = st.bars[ci], p = etc(b.t);
       const tl = (p ? p.hm : '') + ' ET';
       g.font = '700 10.5px ' + FF; const tw = g.measureText(tl).width + 10;
       g.fillStyle = C.violet; roundRect(Math.max(0, Math.min(PW - tw, cx - tw / 2)), TOP + PH + 1, tw, AX_B - 2, 4); g.fill();
       text(tl, Math.max(tw / 2, Math.min(PW - tw / 2, cx)), TOP + PH + AX_B / 2, '#fff', '700 10.5px ' + FF, 'center');
       legend(b, p);
-    } else legend(st.bars[n - 1], B.et(st.bars[n - 1].t));
+    } else legend(st.bars[n - 1], etc(st.bars[n - 1].t));
   }
   // the readout: DOM (crisp text, no canvas cost)
   let legKey = '';
@@ -680,7 +696,8 @@ function mount(root, ctx) {
   const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
   resize();
-  poll(true); loadNews();
+  // perf: the card paints first (skeleton height fixed), the data pass runs in the next frame + task (no long task at mount)
+  requestAnimationFrame(() => setTimeout(() => { poll(true); loadNews(); }, 0));
 
   const api = {
     state: st, redraw: draw, setTf, setPost,

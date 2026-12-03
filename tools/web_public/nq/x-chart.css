@@ -22,7 +22,7 @@
 .xch-live { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--x-gold); background: rgba(7, 5, 12, 0.85); color: var(--x-gold);
   font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(241, 193, 75, 0.3); cursor: pointer; touch-action: manipulation; }
 .xch-live[hidden] { display: none; }
-.xch-box { position: relative; height: min(60vh, 420px); min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
+.xch-box { position: relative; height: 400px; min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
   border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(77, 46, 118, 0.35) inset, 0 0 28px rgba(157, 89, 238, 0.18); }
 @media (min-width: 900px) { .xch-box { height: 560px; } }
 .xch-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
@@ -78,7 +78,8 @@
 .xch-age.none::before { content: ""; display: inline-block !important; width: 7px; height: 7px; border-radius: 50%; background: var(--x-red); }
 .xch-tf[hidden] { display: none; }
 .xch-seg { background: rgba(157, 89, 238, 0.10); border-color: var(--x-line2); }
-.xch-box.empty { height: 220px; min-height: 220px; }
+.xch-box.empty { height: 180px !important; min-height: 180px !important; }
+.xch-head[hidden] { display: none; }
 .xch-box.empty .xch-msg { color: #cfc3e6; font-weight: 700; }
 
 /* design v6: inside the glass card */
@@ -94,3 +95,7 @@
 .xch-tog { gap: 5px; }
 .xch-chip { padding: 0 8px; }
 .xch-3d { min-width: 0; padding: 0 10px; }
+
+/* critic r1: the segment thumb in the dock's family (violet fill, gold top hairline), no glow box */
+.xch-thumb { background: linear-gradient(180deg, rgba(157, 89, 238, 0.55), rgba(157, 89, 238, 0.32)); box-shadow: inset 0 1px 0 var(--x-gold, #f1c14b), 0 0 0 1px rgba(157, 89, 238, 0.45); }
+.xch-tf[aria-pressed="true"] { color: #fff; }

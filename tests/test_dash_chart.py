@@ -173,7 +173,7 @@ def test_real(br, shots):
         open_lab(p, origin, "")
         s = p.evaluate(SNAP)
         shot(p, "8-v6-empty", shots)
-        check("c. an empty feed: never blank, never fake: 'has not sent chart bars yet', no candle", s["bars"] == 0 and "No bars yet" in s["msg"] and p.evaluate("document.querySelector('.xch-box').getBoundingClientRect().height") <= 230 and not errs, (s, errs[:3]))
+        check("c. an empty feed: never blank, never fake: 'has not sent chart bars yet', no candle", s["bars"] == 0 and "No bars yet" in s["msg"] and p.evaluate("document.querySelector('.xch-box').getBoundingClientRect().height") <= 190 and not errs, (s, errs[:3]))
         ctx.close()
     finally:
         srv.shutdown()
