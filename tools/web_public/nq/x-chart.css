@@ -100,7 +100,7 @@
 .xch-thumb { background: linear-gradient(180deg, rgba(157, 89, 238, 0.55), rgba(157, 89, 238, 0.32)); box-shadow: inset 0 1px 0 var(--x-gold, #f1c14b), 0 0 0 1px rgba(157, 89, 238, 0.45); }
 .xch-tf[aria-pressed="true"] { color: #fff; }
 /* motion r3: no layout shift after mount. The footer reserves its two lines; the chip row keeps its space while loading */
-.xch-foot { min-height: 34px; }
+.xch-foot { min-height: 34px; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 17px; }   /* fixed: no shift when the words change */
 .xch-msg { position: absolute; }
 /* critic r2: the quote row is a muted caption (no outlined box); it lights up only under the crosshair */
 .xch-leg { border-color: transparent; background: linear-gradient(180deg, rgba(5, 3, 8, 0.85), rgba(5, 3, 8, 0)); -webkit-backdrop-filter: none; backdrop-filter: none; }
