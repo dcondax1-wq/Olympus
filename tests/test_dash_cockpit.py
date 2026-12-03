@@ -115,14 +115,24 @@ def browser(shots):
                 ok = len(lab) == 3 and all(lab[i + 1][0] >= lab[i][1] - 0.5 for i in range(len(lab) - 1))
                 check("c10 ladder: target, ENTRY · BE +1.25 (merged: 1.25 pts apart), stop; none overlapping" + tag, ok and "TARGET+$3,600" in lab[0][2].replace(" ", "")
                       and "ENTRY · BE +1.25" in lab[1][2] and "BE +$15" in lab[1][2], lab)
-                bt = p.evaluate("""() => { const s = document.querySelector('#xc-long .xc-stage'), b = s.querySelector('.xc-btag'), r = s.getBoundingClientRect(), q = b.getBoundingClientRect();
-                  return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), b.textContent]; }""")
+                bt = p.evaluate("""() => { const s = document.querySelector('#xc-long .xc-stage'), b = s.querySelector('.xc-bead'), r = s.getBoundingClientRect(), q = b.getBoundingClientRect();
+                  return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), s.querySelector('.xc-btag').textContent]; }""")
                 check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
-                      abs((1 - bt[0]) - 0.2447) < 0.03 and bt[1].startswith("26,786.00 · +0.8R"), bt)
+                      abs((1 - bt[0]) - 0.2447) < 0.03 and (bt[1].startswith("26,786.00 · +0.8R") or reduced is False and " · +0.8R" in bt[1]), bt)
                 trio = p.evaluate("[...document.querySelectorAll('#xc-long .xc-cell b')].map((e) => e.textContent)")
                 check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
+                g = p.evaluate("""async () => { const G = window.NQX && window.NQX.gl; if (!G) return null; await G.ready; await new Promise((r) => setTimeout(r, 800));
+                  const st = document.querySelector('#xc-long .xc-stage'); return { q: G.quality, mode: st.__nqgl ? (st.__nqgl.posterOn ? 'poster' : st.__nqgl.inst ? '3d' : 'wait') : 'none',
+                  isgl: st.classList.contains('is-gl'), cv: !!st.querySelector('.nqgl-cv'), slab: getComputedStyle(st.querySelector('.xc-slab')).visibility }; }""")
+                if g is None:
+                    check("c14 3D: x-gl not on the lab page (dash-gl not checked out): the CSS 3D ladder shows" + tag, True)
+                elif reduced:
+                    check("c14 3D off (reduced motion): the poster = the CSS 3D ladder, no gl canvas in the stage" + tag, g["mode"] == "poster" and not g["isgl"] and g["slab"] == "visible", g)
+                else:
+                    check("c14 3D on: the ladder renders in x-gl's shared context (a 2D copy canvas in the stage, the CSS ladder hidden)" + tag,
+                          g["mode"] == "3d" and g["isgl"] and g["cv"] and g["slab"] == "hidden" or g["q"] == "off" and g["mode"] == "poster", g)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])

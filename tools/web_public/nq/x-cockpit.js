@@ -333,6 +333,7 @@ function stage(c, M) {
   const btag = h('span', 'xc-btag x-num'); st.appendChild(btag);
   const fill = h('i', 'xc-rail'); slab.appendChild(fill);
   st.__layout = (Mx) => {
+    st.__lastM = Mx;
     const L = ladderLayout(c, Mx.price ? Mx.price.px : null), H = st.clientHeight || 230;
     // BE (+1.25 pts) sits a hair above the entry: under 24 px apart they share one row "ENTRY 26,754.75 · BE +1.25"
     const iE = L.planes.findIndex((p) => p.kind === 'entry'), iB = L.planes.findIndex((p) => p.kind === 'be'), LB = [...labels.children];
@@ -361,32 +362,54 @@ function stage(c, M) {
 }
 
 // ---- the 3D view in NQX.gl's shared context (gl lane: nq/x-gl.js). Any failure keeps the CSS 3D ladder. --------------------------------
-const COL = { stop: 0xf87171, bestop: 0x77db89, entry: 0xf2eefb, be: 0x77db89, target: 0xf1c14b };
+const COL = { stop: '#f87171', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
 function gl3d(st, c) {
   const G = window.NQX && window.NQX.gl;
-  if (!G || typeof G.view !== 'function' || reduced()) return;
+  if (!G || typeof G.view !== 'function') {     // x-gl loads later on some pages: try once more after the page's load
+    if (!st.__glWait) { st.__glWait = true; addEventListener('load', () => { if (st.isConnected && !st.__gl && window.NQX && window.NQX.gl && window.NQX.gl.view) { gl3d(st, c); if (st.__lastM) st.__layout(st.__lastM); } }, { once: true }); }
+    return;
+  }
   let S = null;
+  const poster = () => { st.classList.remove('is-gl'); return () => st.classList.add('is-gl'); };   // 3D off: the CSS 3D ladder is the poster
   try {
+    st.classList.add('is-gl');
     const v = G.view(st, (ctx) => {
-      const T = ctx.THREE, scene = ctx.scene, cam = ctx.camera; if (!T || !scene || !cam) return null;
-      const W = 3.2, D = 1.4, Hh = 2.4, grp = new T.Group(); grp.rotation.x = 0.32; grp.rotation.y = -0.38; scene.add(grp);
+      const T = ctx.THREE, scene = ctx.scene, cam = ctx.camera, H = ctx.h;
+      const INSET = 14, grp = new T.Group(); scene.add(grp);
+      let vw = 3.8, vh = 3.8, W = 1.6, cx = -0.9, pxH = 236;
       const planes = c.levels.map((l) => {
-        const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ color: COL[l.kind] || 0x9d59ee, transparent: true, opacity: l.kind === 'entry' ? 0.18 : 0.28, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
-        m.rotation.x = -Math.PI / 2; grp.add(m);
-        const edge = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: COL[l.kind] || 0x9d59ee, transparent: true, opacity: 0.95 })); m.add(edge);
-        return m;
+        const g = new T.Group();
+        const m = new T.Mesh(new T.PlaneGeometry(1, 0.5), new T.MeshBasicMaterial({ color: new T.Color(COL[l.kind] || '#9d59ee'), transparent: true, opacity: l.kind === 'entry' ? 0.14 : 0.26, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
+        const e = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: new T.Color(COL[l.kind] || '#9d59ee'), transparent: true, opacity: 0.95 }));
+        m.add(e); m.rotation.x = -Math.PI / 2 + 0.42; g.add(m);
+        if (H && H.glowSprite && l.kind !== 'entry') { const gs = H.glowSprite(COL[l.kind], 1); gs.material.opacity = 0.35; g.add(gs); g.__glow = gs; }
+        g.__m = m; grp.add(g); return g;
       });
-      const rail = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, Hh, 8), new T.MeshBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.5 })); rail.position.x = -W / 2 + 0.25; grp.add(rail);
-      const bead = new T.Mesh(new T.SphereGeometry(0.085, 20, 14), new T.MeshBasicMaterial({ color: 0xf1c14b })); bead.position.x = rail.position.x; grp.add(bead);
-      const halo = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), new T.MeshBasicMaterial({ color: 0xf1c14b, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false })); bead.add(halo);
-      cam.position.set(0, 0, 4.4); cam.lookAt(0, 0, 0);
-      const yOf = (f) => Hh / 2 - f * Hh;
-      let goal = 0, cur = 0, stale = false;
-      S = { set: (L, cc, Mx) => { L.planes.forEach((p, i) => { if (planes[i]) planes[i].position.y = yOf(p.y); }); if (L.bead != null) goal = yOf(L.bead); stale = !!(Mx.price && Mx.price.stale); bead.material.color.setHex(stale ? 0x8a7fa0 : 0xf1c14b); if (v && v.invalidate) v.invalidate(); } };
-      return { update: (dt, t) => { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 6); bead.position.y = cur; halo.scale.setScalar(stale ? 1 : 1 + 0.12 * Math.sin((t || 0) * 3)); grp.rotation.y = -0.38 + 0.05 * Math.sin((t || 0) * 0.4); return Math.abs(goal - cur) > 1e-3 || !stale; },
-        dispose: () => { scene.remove(grp); grp.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } };
-    });
-    if (v) { st.classList.add('is-gl'); st.__gl = { set: (...a) => S && S.set(...a), view: v }; }
+      const rail = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 8), new T.MeshBasicMaterial({ color: new T.Color('#9d59ee'), transparent: true, opacity: 0.55 })); grp.add(rail);
+      const fill = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1, 10), new T.MeshBasicMaterial({ color: new T.Color('#77db89'), transparent: true, opacity: 0.9 })); grp.add(fill);
+      const bead = new T.Mesh(new T.SphereGeometry(0.09, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); grp.add(bead);
+      const halo = H && H.glowSprite ? H.glowSprite('gold', 0.7) : null; if (halo) bead.add(halo);
+      grp.rotation.y = -0.32;
+      let L0 = null, stale = false, goal = 0, cur = null, y0 = 0;
+      const fit = () => { const a = Math.min(y0, cur), b = Math.max(y0, cur); fill.position.y = (a + b) / 2; fill.scale.y = Math.max(0.001, b - a); fill.visible = bead.visible && b - a > 0.005; };
+      const yOf = (f) => { const inner = (pxH - 2 * INSET) / pxH; return (0.5 - (INSET / pxH + f * inner)) * vh; };   // the same rows as the HTML labels
+      const place = () => {
+        if (!L0) return;
+        const left = -vw / 2, slabW = vw * 0.54; W = slabW * 0.78; cx = left + slabW * 0.14 + W / 2 + vw * 0.02;
+        L0.planes.forEach((p, i) => { const g = planes[i]; if (!g) return; g.position.set(cx, yOf(p.y), 0); g.__m.scale.set(W, 1, 1); if (g.__glow) { g.__glow.position.x = -W / 2 + 0.1; g.__glow.scale.set(0.9, 0.9, 1); } });
+        const rx = left + slabW * 0.09 + vw * 0.02; rail.position.set(rx, 0, 0); fill.position.x = rx;
+        const pe = L0.planes.find((p) => p.kind === 'entry'); y0 = pe ? yOf(pe.y) : 0; fill.material.color.set(c.openUsd != null && c.openUsd < 0 ? '#f87171' : '#77db89'); rail.scale.y = vh * (pxH - 2 * INSET) / pxH; bead.position.x = rx;
+        if (L0.bead != null) { goal = yOf(L0.bead); if (cur == null) cur = goal; bead.visible = true; } else bead.visible = false;
+        bead.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; if (cur != null) fit();
+      };
+      S = { set: (L, cc, Mx) => { L0 = L; stale = !!(Mx.price && Mx.price.stale); place(); ctx.invalidate(700); } };
+      return {
+        update: (dt) => { if (cur != null) { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 8); bead.position.y = cur; fit(); } },
+        resize: (w, hh) => { pxH = hh || 236; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
+        dispose: () => { S = null; }
+      };
+    }, { poster, still: true });
+    st.__gl = { set: (...a) => S && S.set(...a), view: { dispose: () => v && v.remove && v.remove() } };
   } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
 }
 

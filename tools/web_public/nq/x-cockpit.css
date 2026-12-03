@@ -74,7 +74,7 @@
   background: radial-gradient(circle at 35% 30%, #fff6d6, var(--xc-gold) 45%, #a5781a); box-shadow: 0 0 0 4px rgba(241, 193, 75, .18), 0 0 22px var(--xc-gold);
   transition: top .5s var(--xc-ease); animation: xc-beat 1.8s var(--xc-ease) infinite; }
 .xc-bead.stale { background: radial-gradient(circle at 35% 30%, #ddd, var(--xc-mute)); box-shadow: none; animation: none; }
-.xc-btag { position: absolute; left: calc(6px + 5% + 14px); margin-top: -11px; height: 22px; padding: 0 7px; display: inline-flex; align-items: center; z-index: 3;
+.xc-btag { position: absolute; left: calc(6px + 3%); margin-top: -36px; height: 22px; padding: 0 7px; display: inline-flex; align-items: center; z-index: 3;
   border-radius: 999px; font-size: 11px; font-weight: 800; color: #1a1204; background: var(--xc-gold); box-shadow: 0 0 14px rgba(241, 193, 75, .55); transition: top .5s var(--xc-ease); white-space: nowrap; }
 .xc-btag.stale { background: var(--xc-mute); box-shadow: none; }
 .xc-labels { position: absolute; inset: 0 8px 0 auto; width: 46%; }
