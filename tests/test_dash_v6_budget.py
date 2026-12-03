@@ -222,7 +222,9 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
                     st = st.get("parent")
                 inner = [u for u in urls if not u.endswith("/v5.html")]
                 return (inner or urls or [(e.get("initiator") or {}).get("url", "")[-40:]])[0]
-            cdp.on("Network.requestWillBeSent", lambda e: reqs.__setitem__(e["requestId"], {"url": e["request"]["url"], "kb": 0.0, "t": time.time(), "by": who(e)}))
+            cdp.on("Network.requestWillBeSent", lambda e: reqs.__setitem__(e["requestId"], {"url": e["request"]["url"], "kb": 0.0, "t": time.time(), "by": who(e), "m": e["request"].get("method", ""), "rt": e.get("type", ""), "redir": bool(e.get("redirectResponse"))}))
+            if os.environ.get("BUDGET_DEBUG_URL"):
+                cdp.on("Network.responseReceived", lambda e: os.environ["BUDGET_DEBUG_URL"] in e["response"]["url"] and print("DBGRESP", round(time.time() % 1000, 1), e["response"]["status"], e["response"].get("headers", {}).get("content-length"), e["response"].get("fromServiceWorker"), e["response"].get("fromDiskCache"), e["response"]["url"][-30:], flush=True))
             cdp.on("Network.loadingFinished", lambda e: reqs.get(e["requestId"]) is not None and reqs[e["requestId"]].__setitem__("kb", e.get("encodedDataLength", 0) / 1024))
             if throttle:
                 cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
@@ -305,6 +307,12 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
                 return sorted(([n, k + " <- " + ", ".join(f"{w} {m}" for w, m in sorted(by[k].items(), key=lambda x: -x[1]))] for k, n in c.items() if n > 1), key=lambda x: -x[0])
             R["dup_first"] = dups(first)
             R["dup_all"] = dups(allr + [r for r in reqs.values() if r not in allr])
+            if os.environ.get("BUDGET_DEBUG_URL"):
+                print("DBG NQ_FEED", pg.evaluate("window.NQ_FEED && NQ_FEED.info ? NQ_FEED.info() : null"),
+                      pg.evaluate("(async () => { try { const r = await fetch('https://ntfy.sh/olympus-nq-status-dec434bd8a54f135/json?poll=1&since=70m', {cache: 'no-store'}); const t = await r.text(); return [r.status, t.length, t.slice(0, 120)]; } catch (e) { return String(e); } })()"))
+                for rid, r in reqs.items():
+                    if os.environ["BUDGET_DEBUG_URL"] in r["url"]:
+                        print("DBG", rid, round(r["t"] - t_load, 1), r.get("m"), r.get("rt"), r.get("redir"), r["url"][-45:], r.get("by"))
             R["top_first"] = sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in first), key=lambda x: -x[0])[:15]
             b.close()
     finally:
