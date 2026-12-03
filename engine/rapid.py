@@ -435,8 +435,10 @@ def lane_spec(blk: dict, cfg: dict | None = None, slot: str = "rapid", dup: bool
     P = plan_info(blk)
     two = slot in SLOTS[1:]
     s = {"id": slot if two else LANE_ID, "name": P["label"] + (f" #{slot_no(slot)}" if two and dup else ""), "preset": P["preset"], "mode": "funded" if funded else "two_week",
-         "adapter": "ninjatrader" if cfg.get("adapter") == "ninjatrader" else "paper", "nt_account": blk["account"],
+         "adapter": _broker(blk, cfg), "nt_account": blk["account"],
          "eval_start": blk.get("eval_start") or "", "enabled": True, "armed": armed, "lane": "rapid"}
+    if s["adapter"] == "hyperprop" and blk.get("hp_account_id"):
+        s["hp_account_id"] = str(blk["hp_account_id"])
     if two:
         s["slot"] = slot
     if armed and cfg.get("confirm"):
@@ -446,6 +448,14 @@ def lane_spec(blk: dict, cfg: dict | None = None, slot: str = "rapid", dup: bool
     if lit_bank_on(blk):
         s["lit_bank"] = True                    # the 25K's "bank at the room" option (OFF unless the owner said yes)
     return s
+
+
+def _broker(blk: dict, cfg: dict) -> str:
+    """The Rapid's route: paper when the bot is paper; "hyperprop" only when its local block says "broker": "hyperprop"
+    (day-hyperprop, engine/hyperprop.py, OFF by default); else NinjaTrader exactly as before."""
+    if cfg.get("adapter") != "ninjatrader":
+        return "paper"
+    return "hyperprop" if (blk or {}).get("broker") == "hyperprop" else "ninjatrader"
 
 
 def atlas_block(blk: dict) -> dict:
@@ -601,8 +611,14 @@ class RapidAtlas(AB.AccountB):
         d = os.path.dirname(self.state_path)
         log_dir = os.path.join(ROOT, "logs") if self.real_bot() else d
         t = "acctr" + suffix(self.slot)
-        return {**c, "nt_file_tag": t + "_", "nt_state_path": os.path.join(d, f"ninjatrader_state_{t}.json"),
-                "nt_audit_log": os.path.join(log_dir, f"ninjatrader_oif_{t}.log")}
+        out = {**c, "nt_file_tag": t + "_", "nt_state_path": os.path.join(d, f"ninjatrader_state_{t}.json"),
+               "nt_audit_log": os.path.join(log_dir, f"ninjatrader_oif_{t}.log")}
+        hp = getattr(self, "hp_route", None)           # day-hyperprop: this Rapid's local block routes it to Hyperprop
+        if hp and out.get("adapter") == "ninjatrader":
+            out["adapter"] = "hyperprop"
+            if hp.get("hp_account_id"):
+                out["hp_account_id"] = hp["hp_account_id"]
+        return out
 
     # ---- one book for the account
     def _funded_state(self, today):
@@ -901,7 +917,12 @@ def build_atlas(bot, blk: dict | None, slot: str = "rapid", **kw):
     except Exception:
         lit_acct = None
     spec = AB.normalize(atlas_block(blk), lit_account=lit_acct)
-    return RapidAtlas(bot, spec, slot=slot, **kw).start() if spec else None
+    if not spec:
+        return None
+    ra = RapidAtlas(bot, spec, slot=slot, **kw)
+    if blk.get("broker") == "hyperprop":
+        ra.hp_route = {"hp_account_id": str(blk.get("hp_account_id") or "")}
+    return ra.start()
 
 
 # ---------------------------------------------------------------------------------------------------------------- status

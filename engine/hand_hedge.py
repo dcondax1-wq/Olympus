@@ -178,11 +178,56 @@ def bot_held(bot, router=None) -> set:
     return out
 
 
+def _all_adapters(bot, router=None) -> list:
+    ads = [getattr(bot, "adapter", None)] + [getattr(getattr(bot, a, None), "adapter", None)
+                                             for a in ("acct_b", "acct_r", "acct_r2", "acct_r3", "acct_c", "acct_rb", "acct_rb2",
+                                                       "acct_rb3")]
+    for r in (router, getattr(bot, "accts", None)):
+        ads += [getattr(a, "adapter", None) for a in (getattr(r, "accounts", None) or [])]
+    ads += [getattr(x, "adapter", None) for x in (getattr(bot, "acct_x", None) or {}).values()]
+    out = []
+    for ad in ads:
+        if ad is not None and all(ad is not o for o in out):
+            out.append(ad)
+    return out
+
+
+def hyperprop_opposite(d: int, bot, router=None, now=None) -> str | None:
+    """day-hyperprop: the same rule for accounts the bot reaches through engine/hyperprop.py (NinjaTrader cannot see them).
+    Reads each Hyperprop adapter's last REST snapshot (refreshed every poll by its tick). A position the other way that no open
+    bracket of that adapter explains refuses the entry on ANY account; a snapshot that is missing or older than
+    hyperprop.SNAP_STALE_S refuses too (fails CLOSED: the side is unknown). No Hyperprop adapter = None at once (today's bot)."""
+    try:
+        hps = [ad for ad in _all_adapters(bot, router) if getattr(ad, "name", None) == "hyperprop" and not getattr(ad, "disabled", None)]
+        if not hps:
+            return None
+        from .hyperprop import SNAP_STALE_S, nt_name
+        now = time.time() if now is None else float(now)
+        for ad in hps:
+            snap = getattr(ad, "snap", None)
+            age = (float(ad.clock()) - float(snap["t"])) if snap else None
+            if snap is None or age is None or age > SNAP_STALE_S:
+                return (f"hedging guard: Hyperprop account ..{str(ad.account)[-4:]} positions unreadable"
+                        f"{'' if age is None else f' ({age:.0f}s old)'}: no entry on any account until it reads again")
+            if _open_legs(ad):
+                continue                                  # a bot bracket there: the ledger checks own that case
+            for c, p in (snap.get("pos") or {}).items():
+                if str(c).upper().startswith(("NQ", "MNQ")) and (1 if p["qty"] > 0 else -1) == -int(d):
+                    return (f"hedging guard: Hyperprop shows {_side(-int(d))} {abs(p['qty'])} {nt_name(c) or c} on account "
+                            f"..{str(ad.account)[-4:]} that no bot trade explains (a hand trade?): no {_side(d)} entry on any account")
+        return None
+    except Exception:
+        return "hedging guard: Hyperprop check failed (fails closed)"
+
+
 def opposite_hand(d: int, bot, router=None, own=None, now=None, notify=None) -> str | None:
     """Why a bot entry of direction d must not go (a position no bot lane explains holds the other side on an MFFU account,
     the entering one included; or an account shows open P&L its files do not explain), else None. own: the caller's account
     (kept for the callers; it is checked like every other one: a hand NQ mini against the bot's MNQ there is a hedge too).
     notify(title, body, key): the one stale-feed notice a day. Never raises (an error = None: the ledger checks still run)."""
+    hp = hyperprop_opposite(d, bot, router, now)       # day-hyperprop: no Hyperprop adapter = None (today's bot unchanged)
+    if hp:
+        return hp
     try:
         folder = folder_of(bot)
         if not folder:

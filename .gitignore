@@ -428,3 +428,6 @@ data/of_gitpush.json
 data/nt_recon.json
 data/payout_card.json
 data/payout_detect.json
+# day-hyperprop: the Hyperprop allowlist + state (account ids are private); the key itself lives outside the repo
+data/hp_accounts_allow.json
+data/hyperprop_state*.json

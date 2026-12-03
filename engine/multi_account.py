@@ -53,7 +53,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACCOUNTS_PATH = os.path.join(ROOT, "data", "accounts.json")         # gitignored: the owner's extra accounts (no phrase in it)
 MODES = ("two_week", "eval", "safe_eval", "fast_eval", "normal", "funded", "auto")
 EVAL_MODES = ("two_week", "eval", "safe_eval", "fast_eval")
-ADAPTERS_OK = ("paper", "ninjatrader")
+ADAPTERS_OK = ("paper", "ninjatrader", "hyperprop")   # hyperprop: a Rapid slot routed to engine/hyperprop.py (OFF by default)
 VERSION = 1
 _ID = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
 
@@ -259,6 +259,8 @@ def normalize(spec: dict, primary: dict | None = None, seen_ids=(), seen_names=(
            "lit_sizing": dict(s.get("lit_sizing") or {}), "problem": None}
     if s.get("lane"):
         out["lane"] = str(s.get("lane"))     # "rapid": LIT's lane of the Rapid EOD (engine/rapid.py: ATLAS shares the account)
+    if s.get("hp_account_id") and out.get("lane") == "rapid":
+        out["hp_account_id"] = str(s.get("hp_account_id"))   # engine/hyperprop: the Hyperprop account id (local block only)
     if s.get("slot") in ("rapid2", "rapid3") and out.get("lane") == "rapid":
         out["slot"] = s.get("slot")          # the 2nd / 3rd Rapid (engine/rapid.py, data/rapid2.json): its own ATLAS / lifecycle key
     if s.get("combo"):
@@ -284,7 +286,9 @@ def normalize(spec: dict, primary: dict | None = None, seen_ids=(), seen_names=(
         out["problem"] = f"unknown mode {out['mode']}"
     elif out["adapter"] not in ADAPTERS_OK:
         out["problem"] = f"adapter {out['adapter']} cannot route several accounts (ninjatrader or paper only)"
-    elif out["adapter"] == "ninjatrader":
+    elif out["adapter"] == "hyperprop" and out.get("lane") != "rapid":
+        out["problem"] = "adapter hyperprop is only for a Rapid slot (engine/hyperprop.py --use)"
+    elif out["adapter"] in ("ninjatrader", "hyperprop"):
         nm = out["nt_account"]
         if not nm or any(c in nm for c in ";\r\n|"):
             out["problem"] = "nt_account missing or invalid"
@@ -313,7 +317,7 @@ def specs_from_cfg(cfg: dict) -> list:
             continue
         n = normalize(r, prim, ids, names)
         ids.add(n["id"])
-        if n["adapter"] == "ninjatrader" and n["nt_account"]:
+        if n["adapter"] in ("ninjatrader", "hyperprop") and n["nt_account"]:
             names.add(n["nt_account"])
         out.append(n)
     return out
@@ -1602,6 +1606,7 @@ class AccountRouter:
         d = os.path.dirname(self.state_path)
         return {**base, "adapter": s["adapter"], "nt_account": s["nt_account"], "armed": bool(s.get("armed")),
                 "confirm": s.get("confirm") or "", "params": p, "nt_file_tag": f"{acc.id}_",
+                **({"hp_account_id": s["hp_account_id"]} if s.get("hp_account_id") else {}),
                 "nt_state_path": os.path.join(d, f"ninjatrader_state_{acc.id}.json"),
                 "nt_audit_log": os.path.join(os.path.join(ROOT, "logs") if self.real_bot() else d, f"ninjatrader_oif_{acc.id}.log")}
 

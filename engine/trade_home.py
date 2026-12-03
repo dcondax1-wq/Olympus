@@ -34,6 +34,10 @@ PLAN_MENU = (
     {"n": "6", "key": "fundednext", "label": "FundedNext", "price": "OFF", "who": "needs your written yes",
      "off": "FundedNext is OFF. It needs your written yes first (it bans bots that use Telegram and our alerts use it). Nothing added."},
     {"n": "7", "key": "lucidpro50k", "label": "LucidPro 50K eval", "price": "your price", "who": "Zlarior; HELD until Lucid's written OK"},
+    # day-hyperprop: a Rapid EOD 25K bought on Hyperprop (NinjaTrader cannot reach it): the same Rapid slot, routed to engine/hyperprop.py.
+    # Name = the Hyperprop account id tools/bat/HYPERPROP_KEY.bat printed (menu M -> 44). Added HELD + DISARMED like every other plan.
+    {"n": "8", "key": "rapideod25hp", "label": "Rapid EOD 25K on Hyperprop", "price": "$97.20 (CLUB)", "who": "Zlarior + ATLAS via your Hyperprop key",
+     "as": "rapideod25"},
 )
 ENGINE_PLANS = ("builder50k", "builder25k", "rapideod25", "rapideod", "lucidpro50k")   # the keys that go to engine.accounts add
 
@@ -348,14 +352,20 @@ def add_flow(ask=input, out=say, run=None, today=None, unseen=None, add_fn=None,
         if add_fn is None:
             from engine import account_cli as _ac
             add_fn = _ac.add
-        r = add_fn(plan["key"], name) or {}
+        r = add_fn(plan.get("as") or plan["key"], name) or {}
         hide = lambda s: str(s).replace(name, _mask(name))   # noqa: E731  - the Name stays private on screen
         if not r.get("ok"):
             return False, "[FIX] NOT ADDED: " + hide(r.get("error")) + " Nothing changed."
+        if plan.get("as"):                   # day-hyperprop: route that Rapid slot to Hyperprop (DISARMED, local file only)
+            from engine import hyperprop as _hp
+            u = _hp.use_slot(name)
+            if not u.get("ok"):
+                return False, "[FIX] Added on NinjaTrader's route, NOT on Hyperprop: " + hide(u.get("error"))
+            out("  " + hide(u.get("say")))
         for ln in [r.get("say")] + [f"- {n}" for n in (r.get("notes") or [])]:
             if ln:
                 out("  " + hide(ln))
-    ok, line = check(name, plan["key"])
+    ok, line = check(name, plan.get("as") or plan["key"])
     out("  " + line)
     return ok, ("[OK] Added HELD. " if ok else "[FIX] Added HELD, but the check above is not green. ") + NEXT_SENTENCE
 
@@ -522,6 +532,7 @@ MORE_TOOLS = (
     ("41", "Postcards stop", "tools/bat/POSTCARD_STOP.bat"),
     ("42", "NinjaTrader folder out of OneDrive", "tools/bat/NT_OFF_ONEDRIVE.bat"),   # day-ops2: the health check's OneDrive WARN
     ("43", "Restore on a new PC (from the weekly backup)", "tools/bat/RESTORE_NEW_PC.bat"),   # day-ops2: disaster recovery
+    ("44", "Hyperprop key (Rapid on Hyperprop, Plan B)", "tools/bat/HYPERPROP_KEY.bat"),   # day-hyperprop: docs/HYPERPROP_SETUP.md
 )
 
 
