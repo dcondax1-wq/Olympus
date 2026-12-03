@@ -315,6 +315,23 @@ def forming_open(df, secs: int, now: int):
         return None
 
 
+def safety_flat_due(now, flat_mod: int, all_hours: bool = False) -> bool:
+    """The wall-clock safety flatten is due at `now`: 3 min after the day's flat minute, which is flat_mod or, on a CME
+    early close (Dec 24 13:15 ET), 5 min before the halt (engine/cme_calendar.flat_cut; find-bot 2026-12-02: the safety net
+    used flat_mod only, so on a half day it came after the halt). LIT all_hours: 18:00-24:00 is the next trading day, not
+    past its flat. Never raises (falls back to flat_mod)."""
+    e = _et(int(now))
+    mod = e.hour * 60 + e.minute
+    if all_hours and mod >= 1080:
+        return False
+    try:
+        from .cme_calendar import flat_cut
+        cut = flat_cut(e.date().isoformat(), int(flat_mod)) if mod < 1080 else int(flat_mod)
+    except Exception:
+        cut = int(flat_mod)
+    return mod >= cut + 3
+
+
 def next_wake(now: float, offsets=(2.0, 32.0)) -> float:
     """The next poll time after `now`: `offsets` seconds after each minute boundary (2 s after a bar closes, and a mid-minute
     poll). The old loop slept 60 s after each poll (not aligned to the minute, ~31 s late on average)."""
@@ -3514,9 +3531,7 @@ class LiveBot:
         # flat_mod, flatten the routed position from the wall clock instead (prop rule: never hold through the close).
         flat_mod = int(merge_params(self.cfg.get("params", {}))["flat_mod"])
         e = _et(now)
-        past_flat = e.hour * 60 + e.minute >= flat_mod + 3
-        if past_flat and self._lit_all_hours() and e.hour * 60 + e.minute >= 1080:
-            past_flat = False                 # LIT all_hours: 18:00-24:00 is the start of the next trading day, not past its flat
+        past_flat = safety_flat_due(now, flat_mod, self._lit_all_hours())   # LIT all_hours: 18:00-24:00 is the next day
         if self._open_routed is not None and past_flat and self._open_routed not in self._flattened \
                 and pos is not None and pos.get("entry_t") == self._open_routed and not self._hand_waiting(self._open_routed, now):
             self._log("risk", f"SAFETY FLATTEN: {e:%H:%M} ET is past flat time {flat_mod // 60:02d}:{flat_mod % 60:02d} and the model still shows "
@@ -4042,12 +4057,43 @@ class LiveBot:
                 self._note_error(f"poll failed: {e.__class__.__name__}: {e}")
                 self.health["ok"] = False
                 traceback.print_exc()
+                self._safety_flat_fallback()
             try:
                 wait = self._sleep_s()
             except Exception as e:                  # (2026-11-03) a failing wait computation must never end the poll loop
                 wait = 30.0
                 self._note_error(f"poll wait failed: {e.__class__.__name__}: {e}")
             self.stop_flag.wait(wait)
+
+    def _safety_flat_fallback(self):
+        """find-bot 2026-12-02: a poll that raises (no bars, a model error) skipped poll_once's clock-based SAFETY FLATTEN.
+        Past the day's flat (+3 min, early closes too), a routed position still held is closed from the wall clock here,
+        once (_flattened), exactly like that safety net (the NinjaTrader adapter's own flat time runs before the fetch too).
+        Never raises."""
+        try:
+            et_ = self._open_routed
+            if et_ is None or self.kill or not self.cfg or int(et_) in self._flattened:
+                return
+            now = int(self.clock())
+            flat_mod = int(merge_params(self.cfg.get("params", {}))["flat_mod"])
+            if not safety_flat_due(now, flat_mod, self._lit_all_hours()) or self._hand_waiting(et_, now):
+                return
+            sym = self.cfg.get("sym", "NQ")
+            self._log("risk", f"SAFETY FLATTEN: {_et(now):%H:%M} ET is past the flat time and the poll is failing - flattening the "
+                              f"routed position from {_et(int(et_)):%H:%M} ET from the clock")
+            if self._open_src:
+                self._second_flatten(int(et_), "TIME SAFETY", sym, now)
+            else:
+                self._flattened.add(int(et_))
+                self._route({"sym": sym, "side": "exit", "qty": int(self._open_qty or 0) + self._adds_qty(int(et_)),
+                             "reason": "TIME SAFETY", "entry_t": int(et_)})
+                self._open_routed = None
+            self._save_state()
+        except Exception as e:
+            try:
+                self._note_error(f"safety flatten fallback failed: {e.__class__.__name__}: {e}")
+            except Exception:
+                pass
 
     def _sleep_s(self):
         """Seconds to the next poll: aligned to the minute (cfg poll_offsets, default 2 s and 32 s after each minute boundary,

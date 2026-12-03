@@ -32,7 +32,7 @@
     if (!m) return null;
     const who = m[1].trim(), low = who.toLowerCase();
     const acc = isObj(L.ck) && Array.isArray(L.ck.acc) ? L.ck.acc.find((r) => Array.isArray(r) && String(r[0]).toLowerCase() === low) : null;
-    const key = /atlas/i.test(who) ? 'atlas' : /rapid/i.test(who) ? 'rapid' : /#2/.test(who) ? 'b25k_2' : /zlarior|lit/i.test(who) ? 'lit' : null;
+    const key = /atlas/i.test(who) ? 'atlas' : /rapid/i.test(who) ? 'rapid' + ((/#\s*([23])\b/.exec(who) || [])[1] || '') : /#2/.test(who) ? 'b25k_2' : /zlarior|lit/i.test(who) ? 'lit' : null;
     const ar = isObj(L.ar) && key && Array.isArray(L.ar[key]) ? L.ar[key] : null;
     return (acc && acc[1]) || (ar && ar[0]) ? who : null;
   }
@@ -51,7 +51,7 @@
     // the fast status post has no accounts[]: its board.lit and the glance bots (Rapid, 25K #2) stand in, so "armed" counts all four, not just ATLAS
     if (!rows.some((a) => !a.synthetic) && isObj(lite)) {
       const gl = isObj(lite.pc) && isObj(lite.pc.glance) && Array.isArray(lite.pc.glance.bots) ? lite.pc.glance.bots.filter(isObj) : [];
-      const lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {}, nm = { lit: 'Zlarior 50K', rapid: 'Rapid EOD 25K', b25k_2: 'Zlarior 25K #2' };
+      const lf = isObj(lite.life) && isObj(lite.life.acc) ? lite.life.acc : {}, nm = { lit: 'Zlarior 50K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2' };
       const lit = isObj(bd.lit) ? bd.lit : null;
       if (lit) rows.unshift({ id: 'lit', name: 'Zlarior 50K', plan: lit.plan || 'Builder 50K', kind: 'eval', source: 'pc', badge: lit.badge, synthetic: true, conn: { running: bd.running },
         eval: { balance: lit.balance, floor: lit.floor, room: lit.room, to_target: lit.to_target, today: lit.today_pnl, status: lit.status } });

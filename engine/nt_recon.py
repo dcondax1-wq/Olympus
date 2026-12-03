@@ -167,18 +167,25 @@ def snapshot(L: dict | None, nt_rows: dict | None, now) -> dict:
     return out
 
 
-def reconcile(snap: dict, prev_close: dict | None = None) -> list:
-    """[{label, bot_day, nt_day, day_gap, bal_gap, src, off}] (pure). prev_close = {Name: NinjaTrader cash at the previous close}."""
+def reconcile(snap: dict, prev_close: dict | None = None, payouts: dict | None = None) -> list:
+    """[{label, bot_day, nt_day, day_gap, bal_gap, src, off}] (pure). prev_close = {Name: NinjaTrader cash at the previous close}.
+    payouts = {Name: $} a payout that left NinjaTrader's cash this day (engine/payout_detect.drops_on, e2-paydetect): added back, so a
+    Rapid payout day is not a false "the bot booked it wrong" (the row carries "pay")."""
     rows = []
     for lab, s in sorted((snap or {}).items()):
+        pay = _f(_d(payouts).get(s.get("nm")), 0.0) or 0.0
+        cash = s["nt_cash"] + pay
         pc = _f(_d(prev_close).get(s.get("nm")))
-        nt_day, src = (round(s["nt_cash"] - pc, 2), "cash") if pc is not None else (s.get("nt_real"), "realized")
+        nt_day, src = (round(cash - pc, 2), "cash") if pc is not None else (s.get("nt_real"), "realized")
         bd = _f(s.get("bot_day"))
         day_gap = round(bd - nt_day, 2) if bd is not None and nt_day is not None else None
-        bal_gap = round(s["bot_bal"] - s["nt_cash"], 2)
+        bal_gap = round(s["bot_bal"] - cash, 2)
         off = (day_gap is not None and abs(day_gap) > TOL) or abs(bal_gap) > TOL
-        rows.append({"label": lab, "bot_day": bd, "nt_day": nt_day, "day_gap": day_gap, "bot_bal": s["bot_bal"], "nt_bal": s["nt_cash"],
-                     "bal_gap": bal_gap, "src": src, "off": bool(off)})
+        r = {"label": lab, "bot_day": bd, "nt_day": nt_day, "day_gap": day_gap, "bot_bal": s["bot_bal"], "nt_bal": s["nt_cash"],
+             "bal_gap": bal_gap, "src": src, "off": bool(off)}
+        if pay:
+            r["pay"] = round(pay, 2)
+        rows.append(r)
     return rows
 
 
@@ -246,7 +253,12 @@ def tick(now=None, root: str = ROOT, sender=None, inputs=None) -> dict:
             d0 = just = pend["day"]
             cl = _d(st.get("closes"))
             prev = _d(cl.get("last")) if cl.get("day") == prev_trading_day(d0) else {}
-            rr = reconcile(pend.get("rows") or {}, prev)
+            try:
+                from . import payout_detect as _pd
+                pays = _pd.drops_on(d0, root)
+            except Exception:  # noqa: BLE001
+                pays = {}
+            rr = reconcile(pend.get("rows") or {}, prev, pays)
             a = alert_of(d0, rr)
             sent = bool((sender or _send)(a)) if a else False
             st["hist"] = (st["hist"] + [{"day": d0, "rows": rr, "alert": bool(a), "sent": sent}])[-KEEP_DAYS:]

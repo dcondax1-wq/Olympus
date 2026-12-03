@@ -394,6 +394,14 @@ def ceilings(r: dict, trade: dict, cfg: dict, room: float | None = None, state: 
     return out
 
 
+def passed_earlier(state: dict | None, target: float) -> bool:
+    """WORKLIST #18 (2026-12-02): MFFU passes an eval at the END OF DAY its balance reaches the target. Once an earlier session
+    closed at or above the target (eval_state "peak_eod"), the eval stays passed even if a later 1-micro minimum-days trade
+    loses (profit + cum < target again): never re-open "one winner passes" sizing on an eval MFFU already passed."""
+    p = _num((state or {}).get("peak_eod"))
+    return p is not None and p >= float(target)
+
+
 def eval_lock(r: dict, cfg: dict, state: dict | None) -> dict:
     """Pass / fail lock of an eval account (2026-10-20, engine/eval_life.py), every eval mode incl. two_week's after_mode
     (safe_eval after session 10, which has no stop_at_target of its own). Acts only with a known eval state:
@@ -421,18 +429,20 @@ def eval_lock(r: dict, cfg: dict, state: dict | None) -> dict:
         out.update(qty=0, mult=0.0, lock="failed")
         out["reasons"].append(f"eval failed: room ${room:,.0f} to the max-loss floor: no new trade")
         return out
-    if prof is None or prof + cum < tgt:
+    early = passed_earlier(state, tgt)
+    if prof is None or (prof + cum < tgt and not early):
         return r
     mind = tw.get("min_days", TW_DEFAULT["min_days"])
     dtr = _num(state.get("days_traded"), 1.0)
-    if mind and prof >= tgt and cum == 0 and not state.get("n_today") and dtr < float(mind):
+    if mind and (prof >= tgt or early) and cum == 0 and not state.get("n_today") and dtr < float(mind):
         if q != 1:
             out.update(qty=1, mult=round(out.get("mult", 1.0) / q, 4) if q else 0.0)
             out["reasons"].append(f"eval passed: minimum-days trade ({int(dtr)} of {int(mind)} trading days) -> 1 micro")
         out["lock"] = "min_days"
         return out
     out.update(qty=0, mult=0.0, lock="passed")
-    out["reasons"].append(f"eval passed (+${prof + cum:,.0f} >= ${tgt:,.0f}): no new trade on this eval")
+    out["reasons"].append(f"eval passed (+${prof + cum:,.0f} >= ${tgt:,.0f}): no new trade on this eval" if prof + cum >= tgt else
+                          f"eval passed at an earlier close (+${_num(state.get('peak_eod')):,.0f} >= ${tgt:,.0f}): no new trade on this eval")
     return out
 
 
@@ -534,11 +544,18 @@ def lit_qty_core(qty: int, trade: dict, cfg: dict | None = None, room: float | N
         # the funded fallback, the smallest size). Never "one winner passes" sizing on a passed / funded account.
         st = state or {}
         tgt_usd = float(((c.get("two_week") or {}).get("acct") or {}).get("target", TW_50K["target"]))
-        passed = state is not None and _num(st.get("profit")) is not None and float(st["profit"]) >= tgt_usd
+        passed = state is not None and _num(st.get("profit")) is not None and (float(st["profit"]) >= tgt_usd
+                                                                              or passed_earlier(st, tgt_usd))
         if passed:
             mind = (c.get("two_week") or {}).get("min_days", TW_DEFAULT["min_days"])
             if mind and _num(st.get("days_traded"), 1.0) < float(mind):
                 mode = "two_week"
+            elif float(st["profit"]) < tgt_usd:
+                # lead red team D4 (2026-12-02): passed at an EARLIER close, under the target now (a lost minimum-days trade):
+                # this is still the passed EVAL account, never funded sizing on it -> no trade (like eval_lock "passed")
+                return {"qty": 0, "mult": 0.0, "lock": "passed",
+                        "reasons": reasons + [f"auto: eval passed at an earlier close (+${_num(st.get('peak_eod')):,.0f} >= "
+                                              f"${tgt_usd:,.0f}): no new trade on this eval"]}
             else:
                 out = lit_qty_core(qty, trade, {**c, "mode": "funded"}, room=None, max_micros=max_micros,
                                    state=st.get("funded"), learning=learning)
@@ -795,12 +812,13 @@ def two_week_qty(trade: dict, state: dict, cfg: dict | None = None, acct: dict |
     room = _num(state.get("room"))
     sess = int(state.get("session") or 1)
     need = float(A["target"]) - profit - cum
+    early = passed_earlier(state, A["target"])            # WORKLIST #18: passed at an earlier close stays passed
     note = (lambda s: why.append(s)) if why is not None else (lambda s: None)
-    if c["stop_at_target"] and need <= 0:
+    if c["stop_at_target"] and (need <= 0 or early):
         # MFFU may need 2 trading days (help guide 1, plan page 2): once the target was reached on an EARLIER session and the
         # eval has fewer than min_days traded days, ONE 1-micro trade on a later session (state days_traded; unknown = 1)
         dtr = _num(state.get("days_traded"), 1.0)
-        if (c.get("min_days") and profit >= float(A["target"]) and cum == 0 and not state.get("n_today")
+        if (c.get("min_days") and (profit >= float(A["target"]) or early) and cum == 0 and not state.get("n_today")
                 and dtr < float(c["min_days"])):
             # the 1 micro must fit too (2026-10-24 cap invariant): the room cap and the soft daily loss, else skip
             l1 = (risk + SLIP) * PV + COMM
@@ -901,11 +919,13 @@ def eval_state(day_pnl: dict, today_cum: float = 0.0, plan: dict | None = None, 
     if A.get("floor0") is not None:          # eval anchor (anchor_days): the broker's floor; its EOD high = floor + mll
         floor = min(float(A["floor0"]), float(A["lock"]))
         peak = float(A["floor0"]) + float(A["mll"])
+    peak_eod = 0.0                           # the highest END-OF-DAY profit of the earlier sessions (WORKLIST #18: pass latch)
     for d in sorted(day_pnl):
         bal += float(day_pnl[d])
         peak = max(peak, bal)
+        peak_eod = max(peak_eod, bal)
         floor = min(max(floor, peak - float(A["mll"])), float(A["lock"]))
-    out = {"profit": round(bal, 2), "cum": float(today_cum), "room": round(bal + today_cum - floor, 2),
+    out = {"profit": round(bal, 2), "cum": float(today_cum), "room": round(bal + today_cum - floor, 2), "peak_eod": round(peak_eod, 2),
            "session": int(session) if session is not None else len(day_pnl) + 1, "n_today": 0,
            "days_traded": sum(1 for v in day_pnl.values() if abs(float(v)) > 1e-9)}   # earlier sessions with a closed trade
     if today:
@@ -978,7 +998,7 @@ def eval_clock(day_pnl: dict, start: str | None, today: str, session_over: bool 
         status = "unknown"
     elif sess == 0:
         status = "not started"
-    elif bal >= float(A["target"]):
+    elif bal >= float(A["target"]) or passed_earlier(st, A["target"]):
         status = "passed"
     elif st["room"] <= 0:
         status = "failed"

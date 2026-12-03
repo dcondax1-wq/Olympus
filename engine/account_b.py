@@ -816,6 +816,41 @@ class AccountB:
         except Exception:
             pass
 
+    def _push_unmanaged(self, why):
+        """find-bot 2026-12-02: B did not start (no start day / a spec problem) but its state file still holds an OPEN trade
+        from before the restart: no adapter runs, so nothing manages it and nothing flattens it at 15:55 (only MFFU's 16:10
+        auto-close). One loud alert a day (app notice + the private 'problems' alert on the real NinjaTrader bot, not soft)
+        to check NinjaTrader's Positions by hand. Never raises, never sends an order."""
+        try:
+            if self.open_t is None:
+                return
+            now = int(self.clock())
+            key = f"{self.PUSH_SUFFIX.strip(':')}:unmanaged:{trading_day(now)}:{self.name}"
+            if key in self.notified:
+                return
+            self.notified.append(key)
+            pv = self.prov.get(int(self.open_t)) or {}
+            side = "LONG" if pv.get("dir") == 1 else "SHORT" if pv.get("dir") == -1 else "a"
+            what = f"{side} {pv.get('qty') or '?'} MNQ from {_et(int(self.open_t)):%H:%M} ET"
+            title = f"{self.label}: an open trade is NOT managed"
+            body = (f"{what} may still be open, but {self.label} did not start ({str(why)[:120]}): no stop check, no 15:55 flat. "
+                    "Check NinjaTrader Positions and close it by hand.")
+            self.log("risk", f"{title}: {body}")
+            self._push_text(title, body, key)
+            send = PROBLEM_SENDER
+            if send is None:
+                if not (self.real_bot() and (self.bot.cfg or {}).get("adapter") == "ninjatrader"):
+                    return
+                from . import notify
+
+                def send(p):
+                    threading.Thread(target=notify.instant_problem, args=(p,), name="atlas_unmanaged", daemon=True).start()
+                    return "queued"
+            send({"key": key, "code": "atlas_unmanaged", "bot": "atlas", "soft": False, "tags": "rotating_light",
+                  "title": title, "body": body})
+        except Exception:
+            pass
+
     def start(self):
         self._load()
         miss = self.no_start()
@@ -826,9 +861,11 @@ class AccountB:
             except Exception:
                 self.log("risk", f"did not start: {miss}")
             self._push_no_start(miss)
+            self._push_unmanaged(miss)
             return self
         if self.problem:
             self.log("risk", f"NOT trading: {self.problem}")
+            self._push_unmanaged(self.problem)
             return self
         try:
             cfg = self.adapter_cfg()
@@ -839,8 +876,11 @@ class AccountB:
                 self.adapter = ADAPTERS[cfg["adapter"]](cfg)
         except Exception as e:
             self.problem = f"adapter failed: {e.__class__.__name__}: {e}"
+            self._push_unmanaged(self.problem)
         self._wire_push()
         dis = self.disabled_reason()
+        if dis and not self.problem:
+            self._push_unmanaged(dis)    # red team: an adapter created but disabled (not armed / lock held) with a restored trade
         ev = self.eval_view()
         if self.funded():
             F = self.spec["funded"]
@@ -1286,7 +1326,7 @@ class AccountB:
         self.notified.append(key)
         txt = {"passed": (f"{self.label} EVAL PASSED \U0001F389", f"balance ${ev['balance']:,.0f} (target ${ev['target']:,.0f}): no new "
                                                                    "trade on this eval. MFFU locks it until the funded account is "
-                                                                   "issued: send Claude the new account name. Request the funded account in the MFFU dashboard, "
+                                                                   "issued. Request the funded account in the MFFU dashboard, "
                                                                    "then run the funded switch with its new Name: Start page > Accounts > "
                                                                    f"Passed → funded, or {FUNDED_CMD}. The bot never switches by itself."),
                "failed": (f"{self.label} EVAL FAILED", f"balance ${ev['balance']:,.0f} reached the max-loss floor ${ev['floor']:,.0f}: no "

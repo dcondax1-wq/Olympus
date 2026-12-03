@@ -45,7 +45,7 @@ def run(feed=None, dry: bool = False, decisions: str | None = None, fetch=None) 
     c = G.card_from_feed(feed)
     if c is None:
         b = feed.get("bzl") if isinstance(feed.get("bzl"), dict) else {}
-        pl = next((p for p in ((feed.get("ck") or {}).get("pl") or []) if isinstance(p, list) and p and p[0] == "BLITZ"), None)
+        pl = next((p for p in ((feed.get("ck") or {}).get("pl") or []) if isinstance(p, list) and p and p[0] in ("LAB", "BLITZ")), None)   # e4-publabel: LAB = the public label
         words = (f"{b.get('f') or 0} of {b.get('need') or G.GATE['n']} forward trades" if b else
                  (str(pl[2])[:120] if pl and len(pl) > 2 else "no BLITZ practice numbers in the post"))
         return {"ok": True, "added": False, "line": f"BLITZ has not graduated ({words}): no Decide card."}

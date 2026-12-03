@@ -78,8 +78,9 @@ def closed_leg(adapter, et_, now) -> tuple:
                    and int(lg.get("filled") or 0) > 0 for lg in mine):
             return None, None
         moved = any(lg.get("stop_moved") for lg in mine)
+        tmoved = any(lg.get("target_moved") for lg in mine)     # find-leak-handmove2: a target pulled in by hand, same at-once rule
         last = max(float(_num(lg.get("closed_at")) or 0) for lg in mine)
-        if not moved and float(now) - last < BRACKET_GRACE_S:
+        if not (moved or tmoved) and float(now) - last < BRACKET_GRACE_S:
             return None, None
         if len(mine) == 1:
             h = dict(mine[0])
@@ -92,6 +93,8 @@ def closed_leg(adapter, et_, now) -> tuple:
         d = 1 if int(h.get("dir") or 1) == 1 else -1
         if moved:
             why = "STOP (moved by hand)"
+        elif tmoved:
+            why = "TARGET (moved by hand)"
         elif all(lg.get("exit_kind") == "TARGET" or lg.get("closed") == "target filled" for lg in mine):
             why = "TARGET"
         elif abs(float(h["exit_fill_px"]) - float(h["fill_px"])) <= 1.0:

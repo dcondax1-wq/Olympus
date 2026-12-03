@@ -3,7 +3,7 @@
 Owner 2026-11-20: "make sure you have all the rules for each account memorized". One page per account, plain words.
 Source of truth: `research/lit/mffu_rules.json` (MFFU's public help center + plan pages, each value with its URL and the
 date checked). `python -X utf8 -m tests.test_account_rules` fails if a number the bot uses drifts from it.
-Last full check: **2026-11-26** (`docs/MFFU_RULES_RECHECK_2026-11-26.md`: 46/46 watched rules unchanged, 5 notes). Re-check anything older than 7 days before a buy or a payout.
+Last full check: **2026-12-02** (`docs/MFFU_RULES_RECHECK_2026-12-02.md`: 46/46 watched rules unchanged, prices unchanged, 1 rule now published: the Rapid EOD live path; before that 2026-11-26). Re-check anything older than 7 days before a buy or a payout.
 **Daily watcher** (tools/rules_watch.py, 2026-11-23): every weekday after 17:05 ET the PC reads MFFU's own help pages (46 rules: DLL,
 MLL, consistency, buffers, payout min / max, accounts per user, inactivity, news window, the Rapid $10,000 live day) and compares them
 with this file. A real change = ONE phone alert "MFFU rule changed: <rule> was X, now Y (source); the bot still uses X until Claude
@@ -85,7 +85,7 @@ All checked 2026-11-20 ([Builder 50K guide](https://help.myfundedfutures.com/en/
 | Min days | **4** trading days | not stated |
 | News | allowed | **banned**: flat, no orders, **2 min before to 2 min after** FOMC, minutes, jobs, CPI |
 | Payouts | - | **daily**, **$500 min, no max**, above the **$1,100 buffer**, each later one needs **$250 net since the last**, **90%** to you |
-| Live | - | path not published for Rapid EOD |
+| Live | - | **same as plain Rapid** (MFFU's Rapid EOD pages, 2026-12-02): automatic at **$10,000 net in one day**, or the risk team's invite; every sim account then sleeps |
 | Bot extras (stricter) | soft day stop $500, a winning day kept under 30% x $1,500 x 0.95 | news window 3 min before / 2.5 min after; keeps $500 above the buffer; ATLAS $250 a trade |
 Checked 2026-11-20 ([Rapid EOD 25K](https://help.myfundedfutures.com/en/articles/16727601-rapid-eod-25k-a-comprehensive-look),
 [DLL version](https://help.myfundedfutures.com/en/articles/18337038-rapid-eod-with-dll-a-detailed-look),
@@ -102,7 +102,7 @@ Checked 2026-11-20 ([Rapid EOD 25K](https://help.myfundedfutures.com/en/articles
 | Costs | CME pro data, commissions and platform come out of the live balance |
 | Bots | allowed, must follow CME rules; nothing public about unattended |
 | After a live breach | **21 days**: no sim trading, no new evals or resets |
-| Rapid live | plain Rapid: automatic at $10,000 net in one day; up to $5,000 to a Reserve; several Rapids combined; all sims and new buys suspended |
+| Rapid live | plain Rapid AND Rapid EOD (25K + DLL pages, 2026-12-02): automatic at $10,000 net in one day (above $10,000 that day forfeited) or the risk team; up to $5,000 to a Reserve; several Rapids combined; all sims and new buys suspended |
 Checked 2026-11-20 ([live FAQ](https://help.myfundedfutures.com/en/articles/12109396-comprehensive-faq-live-accounts-at-myfunded-futures),
 [going live](https://help.myfundedfutures.com/en/articles/10101257), [Rapid live](https://help.myfundedfutures.com/en/articles/13134718-understanding-rapid-live)).
 

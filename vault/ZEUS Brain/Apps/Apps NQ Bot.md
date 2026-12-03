@@ -15,7 +15,7 @@ door: "NQ Bot"
 | Ares (`ares`) | trading | The war room: GO, WAIT or HALT | `../data.json`, `jarvis.json`, `rules.json`, `../home.json` | `tests.test_ares_page` |
 | Argus (`argus`) | trading | The hundred eyes: what to fix | bundled fixture / its own files | `tests.test_argus_page` |
 | Board (`board`) | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../nq/fixture.json` | `tests.test_board` |
-| The Brain (`brain`) | trading | Every bot as one 3D brain: next trade | `fixture.json` | `tests.test_brain` |
+| The Brain (`brain`) | trading | Every bot as one 3D brain: next trade | `learn.json`, `fixture.json` | `tests.test_brain` |
 | Chronos (`chronos`) (retired) | trading | Time and the session clock | `../odeon/trades.json`, `fixture.json` | `tests.test_chronos_page` |
 | Delphi (`delphi`) (retired) | trading | The oracle's briefing: plan, target, go / no-go | `fixture.json`, `../home.json`, `../ledger/rules.json` | `tests.test_delphi_page` |
 | Demeter (`demeter`) | trading | Account health: drawdown dials, payout rules | `fixture.json`, `../home.json`, `../ledger/rules.json`, `../plutus/roadmap.json` | `tests.test_demeter_page` |
@@ -29,7 +29,7 @@ door: "NQ Bot"
 | Labyrinth (`labyrinth`) | trading | The risk maze: size your eval | `../odeon/trades.json`, `../home.json`, `fixture.json` | `tests.test_labyrinth_page` |
 | Moirai (`moirai`) | trading | The three fates: pass, bust and time of | `fixture.json`, `../ledger/rules.json` | `tests.test_moirai_page` |
 | Nemesis (`nemesis`) | trading | The fallen trades: what went wrong | `../odeon/trades.json`, `../home.json`, `fixture.json` | `tests.test_nemesis_page` |
-| NQ (`nq`) | trading | The NQ bots, right now: status, drawdown left | `../home.json`, `../business/accounts.json`, `../business/payday.json`, `../status_feed.json`, `../odeon/trades.json`, ... | `tests.test_nq_page` |
+| NQ (`nq`) | trading | The NQ bots, right now: status, drawdown left | `../home.json`, `../business/accounts.json`, `../business/payday.json`, `../business/forecast.json`, `plan12.json`, ... | `tests.test_nq_page` |
 | Odeon (`odeon`) | trading | Every trade, replayed in 3D | `trades.json` | `tests.test_odeon_page` |
 | Oracle (`oracle`) | trading | The market radar, live | bundled fixture / its own files | `tests.test_oracle_page` |
 | Pantheon (`pantheon`) | trading | The data gods: rates, liquidity, fear | `jarvis.json`, `pantheon.json`, `fixture.json` | `tests.test_pantheon` |

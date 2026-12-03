@@ -82,8 +82,10 @@ svg text { font-family: var(--ag-sans); }
 .acts .btn { min-height: 44px; width: 100%; }
 
 /* the how-to sheet */
-.veil { position: fixed; inset: 0; z-index: 40; background: rgba(var(--oly-th-n2-rgb, 12, 10, 8), .62); }
-.sheet { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; max-height: 88vh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px calc(var(--sr) + 18px) calc(var(--sb) + 18px) calc(var(--sl) + 18px);
+/* f2-nqpage 2026-12-03: the veil + sheet sit where the kit's own sheet does (agora.css .ag-scrim 80 / .ag-sheet 81): over the app bar (70) and the
+   NQ dock (60-63), so a tap anywhere outside the sheet, the top included, closes it (was 40 / 41: the app bar took the tap) */
+.veil { position: fixed; inset: 0; z-index: 80; background: rgba(var(--oly-th-n2-rgb, 12, 10, 8), .62); }
+.sheet { position: fixed; z-index: 81; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; max-height: 88vh; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 16px calc(var(--sr) + 18px) calc(var(--sb) + 18px) calc(var(--sl) + 18px);
   border-radius: 20px 20px 0 0; border: 1px solid var(--oly-th-n9, #4a3d28); border-bottom: 0; background: linear-gradient(180deg, var(--ag-raise, var(--oly-th-n5, #26211b)), var(--ag-panel, var(--oly-th-n4, #1d1914))); box-shadow: 0 -10px 30px rgba(0, 0, 0, .45); animation: nq-up .32s ease-out; }
 @keyframes nq-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheethead { flex-wrap: nowrap; align-items: flex-start; } .sheethead h2 { font-size: 19px; line-height: 1.25; }

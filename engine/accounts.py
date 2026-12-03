@@ -369,7 +369,10 @@ def _iso_week(day: str) -> str:
     return f"{y}-W{w:02d}"
 
 
-def eval_view(days: dict, start: str | None, today: str, now=None, plan=None, anchor=None) -> dict:
+NT_FRESH_S = 180                 # engine/broker_balance.MAX_AGE_S: an accounts.csv row older than this is not read
+
+
+def eval_view(days: dict, start: str | None, today: str, now=None, plan=None, anchor=None, nt=None) -> dict:
     """The eval numbers of one account from its P&L per day (the "0000-00-00" key = P&L before eval_start): balance,
     trailing floor, room, progress, session N of 10, today's daily-loss use. The rules of engine/sizing.mffu_eval.
     anchor = the broker's balance + floor on a day (engine/sizing.anchor_days); None = as before."""
@@ -392,6 +395,15 @@ def eval_view(days: dict, start: str | None, today: str, now=None, plan=None, an
     out = _eval_view_out(P, ev, td, target_bal, sess, start, days, clock)
     if ex:
         out["anchor"] = sizing.eval_anchor(anchor)
+    try:                                 # f1-roomtext: NinjaTrader's fresh row caps the shown room (broker_balance.cap_state's rule)
+        if isinstance(nt, dict) and nt.get("equity") is not None and float(nt.get("age_s") or 0) <= NT_FRESH_S \
+                and out.get("room") is not None and out.get("floor") is not None:
+            rr = round(float(nt["equity"]) - float(out["floor"]), 2)
+            out["nt"] = {"cash": nt.get("cash"), "equity": round(float(nt["equity"]), 2), "real_room": rr,
+                         "ledger_room": out["room"], "age_s": int(float(nt.get("age_s") or 0))}
+            out["room"] = round(min(float(out["room"]), rr), 2)
+    except (TypeError, ValueError):
+        pass
     return out
 
 
@@ -468,7 +480,8 @@ def _pc_section(meta: dict, pc: dict, lm: dict, today: str, now: int) -> dict:
     return {**meta, "badge": None if no_pc else "LIVE" if badge == "LIVE ACCOUNT" else badge, "broker_account": ak.get("name"), "adapter": adapter,
             "conn": conn, "no_pc_numbers": True if no_pc else None,
             "eval": None if no_pc else eval_view(days, start, today, now, plan=(acct or {}).get("plan_rules"),
-                                                   anchor=((acct or {}).get("eval") or {}).get("anchor"))
+                                                   anchor=((acct or {}).get("eval") or {}).get("anchor"),
+                                                   nt=((acct or {}).get("eval") or {}).get("nt"))
             if meta.get("kind") in ("eval", "funded") else None,
             "pnl": None if no_pc else _pnl_views(days, today), "position": pos, "orders": list((acct or {}).get("orders") or []),
             "trades": trades, "days": [[d, round(v, 2)] for d, v in sorted(days.items()) if d != "0000-00-00"],

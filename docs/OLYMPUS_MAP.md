@@ -116,6 +116,32 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Argo | hera/ | Payout plan |
 | Labyrinth | pnyx/ | Rules and size calculator: eval sizing |
 
+## The NQ home frame (DASH v5, dash-frame 2026-12-03)
+
+**PREVIEW**: `nq/v5.html` is the frame page (`<html data-nqf>`, noindex); `nq/index.html` stays the current page until the owner says "switch to v5".
+v5-only files: `nq/x-frame.js` + `nq/x-frame.css` (also holds v5's overrides of nq.css / nqnav's dock), `nq/todaycard-v5.js`, `nq/x-frame-feeds.js` (the journal's chart posts).
+Lab: `nq/lab-frame.html`; tests: `tests.test_dash_frame` (v5 with the real-shape fixture + index.html untouched).
+Verdict: GO / WAIT / HALT from the gate rows only with a PC post under 20 min old; every live bot done for today = grey DONE; no post = grey NO DATA, an old one = grey STALE.
+A lane whose file is not on the site = a grey "coming" card (its old cards stay).
+- **Top bar** `#nqfTop` (sticky): icon, Ask Jarvis, the verdict (`#nqfVerdict`, see above; tap = the gate card), the PC pill with its age (nqnav, `[data-nq-pc-pill]`), DEMO / LITE.
+- **Screen 1** `#nqfNow`: the banner, the Today card (with the next news), the hero (today's $, each account).
+- **Tabs** (`[data-nqf-panel]`): Trade (chart, News today, Brain now, status lines, plan, alerts, gates, thinking, plan, the day) · Accounts (vault,
+  Account details fold, per-account fold) · Perf (week, December, numbers, backtest, strategy rooms, pillars) · Market (ports, news week, 3D land) ·
+  System (quality checks, the bots 3D) · Journal (story, last 10 trades, past days) · More (every NQ room, Live door, the More card).
+  Phones: a bottom bar (nqnav's dock look; nqnav skips its global dock on a `data-nqf` page). 1100 px+: screen 1 sticky on the left, a segmented
+  bar + the tab's cards in 2 columns on the right.
+- **Deep links**: `#trade #accounts #perf #market #system #journal #more` (+ aliases performance, accts, news, pc, health, trades, chart, now);
+  an old card id (`#gateCard`, `#pastCard`, ...) opens its tab and keeps the card pinned ~5 s while the cards above fill in. An inline boot line
+  picks the tab before the first paint; the URL follows through replaceState; the visit's last tab is in sessionStorage `nqf.tab`.
+  `?tabs=all` shows every panel stacked.
+- **Lane slots**: `<section class="nqx-slot" id="nqx-<lane>" data-nqx="<lane>" data-src="" data-css="" hidden>` (cockpit + chart on Trade,
+  accounts, perf, market, system, journal on theirs). A lane file sets `(window.NQX = window.NQX || {}).<lane> = { mount: function (el, ctx) {} }`;
+  the frame mounts it on the tab's FIRST open and unhides the slot only after mount returns (a throw keeps it hidden). Wiring a lane = fill
+  `data-src` / `data-css` (loaded on first open). Late lane: `dispatchEvent(new CustomEvent('nqx:ready', { detail: '<lane>' }))`.
+  `ctx = { feed: { json(url), home(), pc, early }, base, demo, tab }`: `feed.json` = the page's early read (`window.NQ_EARLY`) or one
+  same-origin GET; `feed.pc` = `window.NQ_FEED` (nqfeed.js). Each switch fires `nqx:tab` (`detail.tab`) and a window resize.
+- `window.NQF = { TABS, tabOf, verdict, show(tab, {target, scroll}), current(), ctx, mount }`.
+
 ## Pages inside the NQ app (home buttons)
 
 | Page | Where | What is there |

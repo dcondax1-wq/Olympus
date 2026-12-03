@@ -27,6 +27,9 @@ _No period table published for this one yet; see the write-ups._
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-02 Rapid EOD 25K plan
+> 2026-12-02 Rapid EOD 25K plan (helper research, local only): keep the Rapid preset LIT+ATLAS lanes, $12,449 / $3,549 / -$19 per $97.20 eval; passes by 10/20/30 days 4/27/55% (Jan-Jun), 2/16/37% (Jul-Oct); LIT alone almost never passes (30% best-day rule).
+
 > [!failure]- Rule-native layer
 > 2nd target / 1R / scalp / profit lock: no sooner payout. Lead only: BLITZ max 3/day on the Rapid (chance-level by count; 2021-25 2-week eval fails 2.9% -> 6.0%). Watch on paper.
 > Write-ups: [[rule-native-2026-11-17|Rule-native search]]

@@ -35,6 +35,61 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
   pc/control.html: checklist + Status / Update now / Restart / Pause today / Resume (one Commit tap via control/inbox/). PC post
   carries ck (checklist) + p4 (LIT/ATLAS/BLITZ/Order Flow states). Lead wires: LEAD_WIRES.md there.
 
+## 2026-12-02 landing "payout lock-in + Market Brain" (pc, gate SAME 2,304; PC applies 16:00-17:30 ET when flat, or 17:02)
+- BOT (all red-teamed): moved stop booked at its fill (day-atlasmiss-rt); 9 order-failure holes (wave-execfail-rt: restart with an open trade, account not listed, same signal twice, double close, lost state); late MARKET fill during an exit (find-bot-latefill); hedge guard sees unconfirmed closes incl. the bot's own (find-bot-hedgeclose-rt); payout readiness "pr" + max-loss backstop (wave-mffurules-rt); payout card / pass protocol / nightly NT reconcile (h2-*-rt); Dec 10 roll + holidays checked (wave-calendar-rt); nightly PC evidence to pc-data (wave-datadock-rt) + OF year to of-store (wave-ofgit-rt); BLITZ paper fixes + "bzl" no longer cut from the ext post (wave-blitz-rt, research-blitzlab); Rapid #2 alert names (wave-newaccts-rt); 3rd Rapid slot (find-money-rapid3, RT PASS; inert until data/rapid3.json); Rapid eval pass line = max($1,500, best/0.3+$10) (find-money-rapidpass); paylines / combo-funded note / Rapid big-day alert (find-money-*); payout_engine ET fix + faster replay tests (h8-testspeed).
+- SITE: Market Brain (nq/market.html, hubs in nq/hubs/*.json, Brain-now strip on NQ home, Jarvis "what to expect"), cleaner NQ cards (day-cleandash), Strategies page, real-trade replay, ~15 money-number fixes (find-site-all: open-trade room, $1,350 first-payout line/date, idle day 7, NT room, no "+"), test fixes (find-tests-*).
+- RESEARCH (all logged in TESTED_AND_REJECTED): forecasts that beat baseline OOS = day RANGE + which levels get taken + gap-to-settle + news move bands; direction, regime, twins, OF patterns, 12 context rules, 6 news-day skips, 6 new strategy families = NO. Fleet plan K (3 Rapids), payout max (Rapid 1-micro proposal), firm-2 (FundedNext / Lucid fit), BLITZ lab (grad gate unsound; proposal).
+- NOT landed yet: day-privaterepo-rt (RT FIX done, land 12-03), find-bot-withdrawn (RT FIX: 3 holes, author fixing), find-bot-addwithdrawn / safetyflat / atlasrestore (RT running), find-leak-* (D9), hubs nightly build schedule (trigger trig_01DWbzzSN3uisZhkz7dgoV7y 21:41 ET builds branches; PC-side 01:55/09:25 builds not wired yet).
+
+## 2026-12-01 night landing "auto truth" (owner: "these should be fixed automatically ... tonight")
+- Hand close booked at NinjaTrader's own realized $ (engine/hand_truth.py; waits up to 75 s for the NT export, no model exit sent while waiting, else the market estimate "about $X"). 12-01 hand closes were booked $0.21/$0.10/$0.10 by old code (real +$662/+$333/+$335); the 50K re-anchored to $51,063 at 18:00.
+- Funded book anchors to NinjaTrader: MFFU/NT show sim funded cash from $0 ($880 = $25,880); broker_balance.row(funded=True) reads it as start + cash (exact $0.00 refused). ATLAS funded book corrects at the 12-02 18:00 close; the phone shows NT numbers at once (below).
+- Status post money from NinjaTrader all day (engine/nt_money.py, board cards src "nt" when the NT row < 5 min, else "bot"); room = cash - floor. Reporting only.
+- Web push: one retry on network/429/5xx, a phone dropped only when another phone answered; alert_bus isolates channels. ck.og (POSEIDON graduation) always reported.
+- 12-01 evening: Draws hub + Ready + Insta card published (le-public-v241). OF year ask posted 19:05 (bf89e4e1a5); nightly harvest 20:07 ET scheduled.
+
+## 2026-12-01 evening: Draws hub + DOL engine (owner: "draw on liquidity works... where the market wants to go")
+- engine/dol_map.py: look-ahead-free liquidity map (EQ, PDH/L, PWH/L, sessions, OR, 1h/4h FVG, swings, round numbers) + walk-forward hit-probability model (AUC 0.83, calibrated; clear pools hit 41% vs blocked 14%). Not imported by the live loop.
+- Research NO: 60 hybrid exits (partials at the likely draw, EV-max target, RR/DOL blend, clear-draw hold, trail behind swept pools, exit on opposite draw) x 5 bots: 0 beat live on both 2026 halves (research/dol-engine-2026-12-01/RESULT.md).
+- Phone: nq/dol.html "Draws" (after Ready): ladder with "Where NQ wants to go" (research market_wants), honest results. Refresh data: `python tools/dol_hub_export.py` after a new research hub.json.
+
+## 2026-12-01 afternoon landing "ready wave" (pc, gate SAME; PC applies at 16:00+ when flat)
+- Hand close by NinjaTrader's Close button (OCO legs cancelled first) now booked as "closed outside the bot" after 2 flat polls (day-handclose-cancel-rt); tp_alert sees combo25 (day-tpalert).
+- BLITZ Sim practice lane (engine/blitz_lane.py, blitz_grad.py; OFF until owner `/blitzlane on`; Sim/Playback only; gate 40 trades PF 1.30, $1,500 DD, slip <= 2 ticks). Cloud job still to wire: `python -X utf8 -m engine.blitz_grad decide`.
+- POSEIDON graduation tracker (engine/of_grad.py, ck.og; 30 Sim trades from Nov 28, PF 1.20, $1,200 + full-year check) + one Decide card when it passes (tools/of_graduate.py).
+- Order-flow year to the cloud: PC "last call" pages in the last hour before ntfy reset, flat only (engine/ofbackfill.py, OFP2 packing ~43 days/page). Cloud: post one ask after 18:19 ET (`python tools/of_backfill.py --wait 0`), harvest nightly ~20:00 ET (`--harvest --push`). LC floor 12 kept in the final 15 min (status ticks may pause up to 15 min after hours).
+- Phone Ready board nq/ready.html (BLITZ + POSEIDON progress, Today only if the day matches).
+- Research NO: learned walk-forward exit (0 of 4 picks pass; misses the 5-8R runners). docs/TESTED_AND_REJECTED.md.
+- Lead fixes at landing: BLITZ card counts forward trades ("f"), bzl ahead of ofp/ofl in EXT_ORDER, test_of_grad writer check narrowed.
+
+## Owner decisions 2026-12-01 (chat)
+- Decide fast-entry: YES. Not yet applied: the switch is PC-local (python -X utf8 -m engine.fast_entry --on at the PC); shipping it as a
+  tracked switch through the update was blocked by the session's safety check -> the owner runs the one line at the PC (or says so).
+- Dec 3: the owner buys 1-2 more accounts, NOT a 50K (25K size). Prepare the add-account steps + which plan (Builder 25K $63 vs the $43 one).
+- Insta card: no account rows (done, publishes 19:02 ET). Targets: keep far targets (closer / DOL / BE all NO, 4 studies); owner-discretion
+  take-profit alert (day-tpalert) building; missed-trade audit + fresh data (research-missed-audit) building.
+
+## 2026-11-30 night landing (pc 47d9e5f2b, PC updated 23:24 ET by remote Update now; gate SAME 2,304; RT PASS all)
+- day-acctb-anchor-rt: funded books (ATLAS funded, Rapid/combo25/lit25 funded, funded extras) re-anchor to NinjaTrader cash at the
+  day roll (first anchor = 12-01 close, 18:00 ET); profit-form cash ($580) handled. day-handclose-extras: hand close on multi_account
+  LIT lanes. day-nttruth: "nt" block (masked last4) + phone shows NinjaTrader truth / "differs" line. day-pcdisk: tick retention
+  (ES rows dropped, zstd, keep 365 d NQ, deletions only < 2.5 GB). day-notify-fix-rt: 60 kinds audited, dedupe, hang guard 1 channel.
+- Night edge hunt (research/night-2026-11-30/, 12 agents + skeptics): ALL NO (OF filter, POSEIDON x6, LIT/ATLAS exits x17, BLITZ x5,
+  A+/B grade, 12 pro-trader rules). Earlier tonight: ES/factory x8 NO, sh_asia WATCH / sh_trend NO, MACD BE x6 NO.
+- Open: numba cache trap in tools/stophunt (paper hunts 'error'); hedge_close topic shared ATLAS/BLITZ; owner: NinjaTrader
+  'Connect on startup' OFF, CLEAN_STORAGE optional now (auto-clean tonight).
+
+## 2026-11-30 Monday midday landing (pc, gate SAME 2,304 polls; PC applies at 16:00 ET "Update now" or 17:02)
+- Owner hand-closed ALL trades (50K ~08:25, ATLAS funded + 25K #2 ~10:05, about +$900 / +$180 / +$180): the bot never saw it -> "in trade · $0".
+  Fix day-handclose (LiveBot._hand_close_sync + AccountB.heal_hand_close, inherited by Rapid / combo25): books ~$ at the market,
+  frees the account, "✋ You closed ..." push, no order. RT #53/#53b PASS. Not covered: multi_account LIT lanes on extras (follow-up).
+- day-onesentence (on rt51): every push one sentence <= 110 chars. day-fastpost: event post within ~60 s of a money change,
+  core every 10 min in RTH, cap 218/day. day-oflane-kill. day-appqa site fixes published 10:2x ET.
+- Today's records stay wrong until the owner taps Remote Flatten (asked 11:00 ET) or 15:55; balances re-anchor to NinjaTrader at the close.
+- Empire results (3 PM report): news / breakout / fills / sizing / firms all NO; factory harness ready (land research-only).
+## 2026-11-30 strategy factory (branch empire-factory, research only, nothing live touched)
+- `tools/factory/run.py <specs> --batch <tag>`: spec (DESIGN + signals) -> pick Jan-Jun 2026, check Jul-Nov + 2021-25, costs in, MFFU 50K/25K evals, flip placebo + Holm, look-ahead cut check, corr with LIT/ATLAS/BLITZ -> `research/factory/<name>/CARD.md` (PASS / WATCH / NO). Contract `research/factory/SPEC.md`; tests `python -X utf8 -m tests.test_factory` (run_area area `factory`). Examples ORB + VWAP fade: both NO. Books cache ends 2026-10-16 (rebuild `python tools/factory/books.py`, needs numba).
+
 ## 2026-11-29 Sunday landing (~14:45 ET, before the PC's 17:02 update + 18:00 open)
 - Landed: funded_life "building" label (red team #49), Dec 10 roll gaps (team-rollcheck-rt, #50: contract_expiry reads every spelling, _broker_net sees an old-contract position), Week Ahead card, LIT regime meter, P&L calendar, payout fan chart, Bias card ("not a trade signal"), site-sweep label fixes, research: ATLAS fresh (EMA carries; 4 trades = the window), POSEIDON levels (5 trades carry it; level fills lost, chase fills won), bias + biasfilter + ATLAS pre-market (all REJECTED, TESTED_AND_REJECTED). Nightly nqsite now also runs weekahead / lit_regime / payfan_build / bias_build.
 - Not landed: team-killdrill (POSEIDON Sim lane ignores pause + phone flatten: needs a fix branch + red team), team-speed (never pushed), team-bias research (never pushed). Telegram flatten stays refused unless the owner says "yes Telegram flatten".
@@ -273,6 +328,7 @@ Rules: MFFU ONLY ("We stick with MFFU"). Limits: max 5 sim-funded, Builder 1x50K
 - World-to-world jump (night-warp 2026-11-19, owner: "crazy effects world to world"): tapping into another app now launches a hyperspace jump (olympus/warp.js, canvas 2D at <= 2x: shockwave from the tap, light streaks with motion-blur trails in the destination world's colours, the world's flourish: ZEUS lightning / Money coins / Kalshi hex rings / city towers / Lab sonar / HOME streaks falling inward into a gold orb, then a flash), the page opens at 250 ms behind it and arrives through a cross-document View Transition with its world's signature (olympus/warp.css: zeus jolt + bolt, money coin turn + diamond, kalshi wheel, city rises + skyline, lab scan line, home settles + gold ring); effect 720 ms + load; tap = go now; reduced motion / 3D Off = 150 ms fade + 200 ms fade; 'oly.warp' = off|fade. Hooked through themes.js (loads warp.js, reads the arrival hand-off in <head>), agora.css @import, inline opt-in on Jarvis / Zenith / Kalshi, a tag on Doors / ZEUS hub / Help / Atlas. tests.test_warp 32/32 (olympus area); shots + 6 s film research/handoff/2026-11-19/warp/. Lead: precache olympus/warp.js + warp.css and bump the Jarvis / Kalshi / root worker caches.
 
 ## Waiting on the owner (newest first)
+- 2026-12-02: (1) Dec 3: buy Rapid EOD 25K #1 now; #2 once the 3rd-slot update is on the PC (it lands 12-02 16:00-17:30). Then TRADE_HOME 4 to add, type the START phrase to arm. (2) Ask MFFU support: "I hold a funded Builder 25K; if my Builder 50K eval passes, can I hold both funded Builders?" (5 sim-funded cap too). (3) Yes/no: Rapid funded trades 1 micro under $100 room (research-payoutmax: +$1-2.3k/yr per Rapid). (4) Yes/no: make the repo private (docs/GO_PRIVATE.md after day-privaterepo lands). (5) Optional: "use the new BLITZ rule" (80/160-trade graduation).
 - 2026-11-27 14:20 ET: (1) NinjaTrader > Connections > Configure > MFFU connection > tick Connect on startup. (2) NinjaScript Editor > F5 once (loads the new tick recorder; when flat). (3) Text /oflane on in Telegram (practice, no money; runs Monday). (4) Optional: after 18:00 text /insta 2026-11-27 for today's +$608 card. MFFU last day Wed Dec 2 (keep-alive filled Nov 25).
 - 2026-11-27 07:30 ET: Optional: text /oflane on in Telegram (practice account, no money). Decide card oflane-sim. It starts Monday 09:20 ET (the PC updates after 16:00 today).
 - 2026-11-27: (1) NinjaTrader Control Center > Connections > Configure > the MFFU connection > tick 'Connect on startup' (else a restart = no trading until login). (2) MFFU 7-day rule: all 4 accounts need a fill by Tue 12-01 (bots likely trade first; keep-alive is the net, OFF). (3) Optional, only if he turns the OF lane on: NinjaTrader Accounts > Add Sim account 'Sim102'.

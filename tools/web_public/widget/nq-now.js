@@ -22,7 +22,7 @@
   const VERSION = 'nqnow1';
   const FRESH_S = 20 * 60, SILENT_S = 60 * 60, MNQ_USD = 2;
   const HIDDEN = ['blitz'];                     // BLITZ is paper and hidden
-  const BOT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid', rapid2: 'Rapid #2', b25k_2: 'Z 25K #2' };
+  const BOT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid', rapid2: 'Rapid #2', rapid3: 'Rapid #3', b25k_2: 'Z 25K #2' };
   const IS_SCRIPTABLE = typeof ListWidget !== 'undefined' && typeof Request !== 'undefined';
   const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
   const okN = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -275,7 +275,7 @@
       : m.stale ? 'As of ' + spokenTime(m.asOf) + ', ' : '';
     const pct = okN(m.chgPct) ? ', ' + (m.chgPct >= 0 ? 'up ' : 'down ') + Math.abs(m.chgPct).toFixed(1) + ' percent' : '';
     const s1 = lead + 'NQ ' + (okN(m.price) ? Math.round(m.price).toLocaleString('en-US') : 'has no price') + pct + '.';
-    const bots = (m.chips || []).filter((c) => c.id !== 'rapid' && c.id !== 'rapid2' && c.id !== 'b25k_2').map(sayBot);
+    const bots = (m.chips || []).filter((c) => !/^rapid\d?$/.test(String(c.id)) && c.id !== 'b25k_2').map(sayBot);
     const tr = m.trades === 0 ? 'no trades today' : okN(m.trades) ? m.trades + ' trade' + (m.trades === 1 ? '' : 's') + ' today' : 'today';
     const s2 = (bots.length ? bots.join(', ') + ', ' : '') + tr + ', ' + dollars(m.today) + '.';
     return [s1, s2.charAt(0).toUpperCase() + s2.slice(1), sayNext(m.next)].filter(Boolean).join(' ');

@@ -98,7 +98,7 @@ const KIND = { eval_passed: ['win', 'up'], eval_failed: ['loss', 'down'], accoun
   payout_requested: ['money', 'up'], balance: ['info', ''], bot_started: ['start', 'up'], bot_stopped: ['stop', 'bad'], pc_silent: ['warn', 'bad'], owner_note: ['note', ''],
   claude_note: ['note', ''], plan_changed: ['info', ''], daily_review: ['info', ''], brief: ['info', ''], risk_alert: ['warn', 'bad'], weekly_review: ['info', ''],
   combo_trade: ['entry', 'warm'], self_heal: ['warn', 'bad'] };
-const ACCT = { zlarior: 'Zlarior 50K', lit: 'Zlarior', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS', rapid1: 'Rapid EOD 25K' };
+const ACCT = { zlarior: 'Zlarior 50K', lit: 'Zlarior', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3' };
 export function alerts(home, lite, board, nowS) {
   const out = [], seen = new Set(), push = (r) => { const k = `${Math.round(r.t / 60)}|${r.text.slice(0, 40)}`; if (!r.t || seen.has(k)) return; seen.add(k); out.push(r); };
   const ev = (t, kind, acct, text, src) => {

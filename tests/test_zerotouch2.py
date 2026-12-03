@@ -240,7 +240,7 @@ def test_checklist(tmp):
     nc = CK.need({"srv": 1, "nt": [1, 1, None], "acc": [["Zlarior 50K", 1, 1, 1]], "pl": [["LIT", "run", ""]]})
     check("c. Connect on startup unknown (None): nothing", nc is None, nc)
     check("c. one line per pillar: LIT, ATLAS, BLITZ, Order Flow", CK.pillar_lines(b) == [
-        "LIT: running, armed (LIVE)", "ATLAS: running, armed", "BLITZ: off (hidden, paper only)", "Order Flow: recording ticks: 12 of 60 study days"],
+        "LIT: running, armed (LIVE)", "ATLAS: running, armed", "Lab: off (hidden, paper only)", "Order Flow: recording ticks: 12 of 60 study days"],
         CK.pillar_lines(b))
     check("c. small (<= 600 bytes) and no account id / folder", len(json.dumps(b, separators=(",", ":"))) <= 600, len(json.dumps(b)))
     cases = [

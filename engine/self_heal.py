@@ -18,6 +18,13 @@ the bot server, never on a trade: it never starts, stops, arms or routes the bot
                                                                           both snapshot first (a commit at refs/olympus/self-heal)
                a hand edit of any other tracked file                      never touched: the alert names the file
   disk         free space on the bot's drive under 10 GB                  the weekly clean at once; still under 2 GB: alert
+  tracked_link a link / junction in the bot folder over git-tracked files  the real folder put back (copy back, check, link off,
+               (MAKE ROOM before f3c16671 could move research\runs)        rename, check; any error = the link as it was); outside
+                                                                            trading, flat; the sh line "put research/runs back"
+  room         free under 15 GB (or 10 % of the drive), once a day,       tools/make_room.py auto as an idle detached child (20 min):
+               weekdays 17:05-01:30 ET or the weekend, every account flat   cleans + moves research/runs/_cache, backups, old logs
+                                                                            sub-folders to the other internal disk (junction); the
+                                                                            rest = "needs a click" (TRADE HOME d). day-autoroom
   oif          a bot order file (oif_le_*) in NinjaTrader's incoming\     withdrawn (deleted; a copy in logs/self_heal/oif/): it must
                for 2+ min (NinjaTrader was off), or in le_outbox\          never run late. The adapter's own rule
                                                                             (engine/ninjatrader._sweep_stale_oifs) when no bot runs
@@ -287,7 +294,8 @@ class Ctx:
     """Everything a remedy reads or runs, injectable for the tests (temp folders, fake git / processes / pip / clock)."""
 
     def __init__(self, root: str = ROOT, now=None, apply: bool = False, env=None, git=None, procs=None, ping=None, run=None,
-                 nt=..., temp=None, pkgs=None, sync_clock=None, flat=None, is_windows=None, say=SAY_OFF, open_nt=None):
+                 nt=..., temp=None, pkgs=None, sync_clock=None, flat=None, is_windows=None, say=SAY_OFF, open_nt=None, spawn=None,
+                 total=None):
         self.root = root
         self.now = time.time() if now is None else float(now)
         self.apply = apply
@@ -307,6 +315,8 @@ class Ctx:
         self.stamp = _et(self.now).strftime("%Y%m%d-%H%M")
         self.home = os.path.join(root, LOG_DIR_REL)
         self.moved: list = []                # fix_update: [(rel, copy path or None)] it moved / removed (restore_untracked)
+        self.spawn = spawn                   # fix_room: fn(cmd) starts the hands-free MAKE ROOM child (None = a detached idle process)
+        self.total = total                   # fn() -> the bot drive's size in bytes (None = shutil.disk_usage)
 
     def procs(self) -> list:
         if self._procs is None:
@@ -1310,6 +1320,186 @@ def fix_disk(ctx, state: dict, force_clean=False, disk_free=None) -> tuple:
 
 
 # ------------------------------------------------------------------------------------------------ one run
+# ------------------------------------------------------------------------------------------------ auto room (day-autoroom 2026-12-02)
+# Owner 2026-12-02: no time for PC steps ("figure it out"). When the disk is low, once a day, outside the trading day (weekdays from
+# 17:05 ET, weekends any time) and with every account flat: tools/make_room.py auto runs as a detached, idle-priority child (20-minute
+# budget): the self-heal clean + pip / npm / old TEMP, then MOVES what is safe with the bot running (research/runs/_cache, backups, logs
+# sub-folders untouched for a day) to the other internal disk behind a junction (copy -> check -> rename -> junction -> delete; any
+# error = back), then git gc. Ticks / depth / NinjaTrader's history / hibernation / DISM are listed as "needs a click" (TRADE HOME d).
+# The next hourly run reads logs/self_heal/room.json: the "sh" line shows free before -> after + moved; ONE phone line a day when it
+# freed / moved 1 GB+, or when under 2 GB stays free and it could not fix (the disk alert, once a day).
+ROOM_LOW_GB = 15.0
+ROOM_LOW_FRAC = 0.10
+ROOM_GOOD = GB                             # 1 GB freed or moved = worth one phone line
+ROOM_FILE = "room.json"
+
+
+def _room_start(ctx, cmd) -> bool:
+    if ctx.spawn is not None:
+        return bool(ctx.spawn(cmd))
+    flags = 0
+    if os.name == "nt":                     # IDLE_PRIORITY_CLASS | CREATE_NO_WINDOW | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        flags = 0x00000040 | 0x08000000 | 0x00000008 | 0x00000200
+    subprocess.Popen(cmd, cwd=ctx.root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=flags, close_fds=True, start_new_session=(os.name != "nt"))
+    return True
+
+
+def room_low(ctx, free) -> bool:
+    if free is None:
+        return False
+    try:
+        total = ctx.total() if ctx.total else shutil.disk_usage(ctx.root).total
+    except Exception:  # noqa: BLE001
+        total = 0
+    return free < ROOM_LOW_GB or (total > 0 and free * GB < ROOM_LOW_FRAC * total)
+
+
+def fix_room(ctx, state: dict, free=None) -> list:
+    """Collect a finished hands-free run (items + the sh numbers), else start one when due. Never raises (run() wraps it)."""
+    from tools import make_room as MR
+    items = []
+    out = os.path.join(ctx.home, ROOM_FILE)
+    r = _read_json(out, None)
+    if isinstance(r, dict) and r.get("t_end") and float(r["t_end"]) > float(state.get("room_seen") or 0):
+        if ctx.apply:
+            state["room_seen"] = int(r["t_end"])
+        for t in r.get("tl") or []:                    # links over git-tracked files the child put back (or could not)
+            if not (isinstance(t, list) and len(t) >= 3):
+                continue
+            if t[1]:
+                items.append(item("tracked_link", "tracked_link", "fixed", f"put the real {t[0]} back from the other disk", paths=[t[0]]))
+                if ctx.apply:
+                    state["tl"] = {"t": int(r["t_end"]), "p": t[0]}
+            else:
+                items.append(item("tracked_link", "tracked_link", "need", f"{t[0]} is a link to another disk and could not be put back: "
+                                  f"{str(t[2])[:110]}", "send Claude a photo of TRADE HOME 1 (status); the update may stop until it is back",
+                                  paths=[t[0]]))
+        kept = []
+        for d in r.get("done") or []:                  # what a killed run left, put right: logged; in doubt KEPT = needs you
+            if not (isinstance(d, list) and d):
+                continue
+            if MR.KEPT in str(d[0]):
+                kept.append(str(d[0]))
+            elif any(w in str(d[0]) for w in ("interrupted", "half copy", "half put-back", "old copy")):
+                items.append(item("disk", "room_fix", "fixed", str(d[0])[:160]))
+        if kept:
+            items.append(item("disk", "room_kept", "need", f"a moved folder's leftover was kept (it may hold the only copy): {kept[0][:120]}"
+                              + (f" (+{len(kept) - 1} more)" if len(kept) > 1 else ""),
+                              "nothing was deleted; send Claude a photo of TRADE HOME 1 (status)"))
+        if r.get("mode") == "repair":
+            pass
+        elif r.get("ok"):
+            b, a, mv = r.get("free_before"), r.get("free_after"), int(r.get("moved") or 0)
+            freed = max(0, int(a or 0) - int(b or 0)) if a is not None and b is not None else 0
+            clicks = [c for c in r.get("click") or [] if isinstance(c, list) and c and c[1]]
+            click_gb = sum(int(c[1] or 0) for c in clicks) / GB
+            if ctx.apply:
+                state["room"] = {"t": int(r["t_end"]), "b": round((b or 0) / GB, 1), "a": round((a or 0) / GB, 1), "mv": round(mv / GB, 1),
+                                 "to": r.get("to"), "ck": round(click_gb, 1)}
+            text = (f"auto room: freed {freed / GB:.1f} GB on the bot's drive"
+                    + (f", moved {mv / GB:.1f} GB to {r.get('to')}" if mv else "")
+                    + (f" (now {a / GB:.1f} GB free)" if a is not None else "")
+                    + (f"; {click_gb:.0f} GB more needs a click (TRADE HOME d after 5 PM with the bot stopped)" if click_gb >= 1 else ""))
+            it = item("disk", "room", "fixed" if (freed or mv) else "info", text, freed=freed)
+            if freed + mv >= ROOM_GOOD:
+                it["good"] = (f"PC freed {freed / GB:.1f} GB by itself" + (f" (moved {mv / GB:.1f} GB to {r.get('to')})" if mv else "")
+                              + (f". {a / GB:.0f} GB free now." if a is not None else "."))
+            items.append(it)
+            if a is not None and a / GB < DISK_RED_GB:
+                items.append(item("disk", "disk", "need", f"only {a / GB:.1f} GB free after the automatic clean and moves",
+                                  "after 5 PM: close NinjaTrader, stop the bot, TRADE HOME d (Make room), then START the bot"))
+        else:
+            items.append(item("disk", "room", "info", f"auto room did not run: {r.get('why') or 'unknown'}"))
+    # start one?
+    day = _et(ctx.now).strftime("%Y-%m-%d")
+    if state.get("room_day") == day or not room_low(ctx, free):
+        return items
+    if not MR.auto_window(ctx.now) or not MR.auto_window(ctx.now + MR.AUTO_BUDGET_S + 600):   # it must END before 01:50 ET too
+        return items
+    if not (ctx.is_windows or ctx.spawn is not None):
+        return items
+    lock = out + ".lock"
+    try:
+        if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 3600:
+            return items + [item("disk", "room", "info", "auto room is running")]
+    except OSError:
+        pass
+    why = trade_open(ctx)
+    if why:
+        return items + [item("disk", "room", "info", f"auto room waits: {why}")]
+    if not ctx.apply:
+        return items + [item("disk", "room", "would", f"would start auto room ({free:.1f} GB free)")]
+    cmd = [sys.executable, "-X", "utf8", os.path.join(ctx.root, "tools", "make_room.py"), "auto", "--bot", ctx.root, "--out", out]
+    if ctx.nt:
+        cmd += ["--nt", ctx.nt]
+    state["room_day"] = day                  # once a day, even when the start fails (no retry storm)
+    try:
+        ok = _room_start(ctx, cmd)
+    except Exception as e:  # noqa: BLE001
+        return items + [item("disk", "room", "info", f"auto room could not start ({e.__class__.__name__})")]
+    if not ok:
+        return items + [item("disk", "room", "info", "auto room could not start")]
+    return items + [item("disk", "room", "info", f"auto room started ({free:.1f} GB free): result in the next hourly run")]
+
+
+def room_may_run(ctx) -> str | None:
+    """None when a hands-free MAKE ROOM child may run now, else why not: outside the trading day, ending before 01:50 ET too."""
+    from tools import make_room as MR
+    if in_trading(ctx.now) or not MR.auto_window(ctx.now) or not MR.auto_window(ctx.now + MR.AUTO_BUDGET_S + 600):
+        return "after 17:05 ET (weekdays) or at the weekend"
+    return None
+
+
+def _room_running(ctx) -> bool:
+    lock = os.path.join(ctx.home, ROOM_FILE + ".lock")
+    try:
+        return os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 3600
+    except OSError:
+        return False
+
+
+def fix_tracked_links(ctx, state: dict | None = None) -> list:
+    """Red team 2026-12-02. (a) a link / junction whose target is gone (the other disk off / BitLocker-locked / unplugged): a NEEDS YOU
+    item (the bot cannot write there). (b) a link over git-tracked files (MAKE ROOM before f3c16671 could move research\\runs) or what a
+    killed run left (.le_old / .le_back): put right by the idle child (tools/make_room.py auto --mode repair: 20-minute budget, never into
+    the trading day, every account flat), at most once an hour; its result comes back through fix_room (the sh line "put ... back")."""
+    from tools import make_room as MR
+    state = {} if state is None else state
+    out = []
+    for base, rel, _tgt in MR.dangling(ctx.root, ctx.nt):
+        where = "the bot folder" if base == "bot" else "NinjaTrader's folder"
+        out.append(item("dangling", "dangling", "need", f"{rel} in {where} points at a disk that is not there (off, unplugged or locked)",
+                        "turn the other disk on / unlock it (BitLocker), then restart the PC", paths=[rel]))
+    links = MR.find_tracked_links(ctx.root)
+    left = MR.leftovers(ctx.root, ctx.nt)
+    if not links and not left:
+        return out
+    what = ", ".join(links + [os.path.basename(p) for p in left])[:120]
+    why = room_may_run(ctx)
+    if why:
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: put right {why}")]
+    busy = trade_open(ctx)
+    if busy:
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: put right once flat ({busy})")]
+    if _room_running(ctx):
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: the background run is busy")]
+    if ctx.now - float(state.get("repair_t") or 0) < 3600:
+        return out
+    if not (ctx.is_windows or ctx.spawn is not None):
+        return out
+    if not ctx.apply:
+        return out + [item("tracked_link", "tracked_link", "would", f"would put right {what} (in the background)")]
+    cmd = [sys.executable, "-X", "utf8", os.path.join(ctx.root, "tools", "make_room.py"), "auto", "--mode", "repair", "--bot", ctx.root,
+           "--out", os.path.join(ctx.home, ROOM_FILE)] + (["--nt", ctx.nt] if ctx.nt else [])
+    state["repair_t"] = int(ctx.now)
+    try:
+        ok = _room_start(ctx, cmd)
+    except Exception as e:  # noqa: BLE001
+        return out + [item("tracked_link", "tracked_link", "info", f"{what}: the background run could not start ({e.__class__.__name__})")]
+    return out + [item("tracked_link", "tracked_link", "info", f"{what}: putting right in the background" if ok else f"{what}: could not start")]
+
+
 def fix_site(ctx) -> list:
     """REPORT ONLY (day-quality 2026-11-20): this week's site faults (tools/site_checks.py): a Kalshi cache name that is not its
     css/js ?v, a worker precaching an older ?v than its pages load, the phone / PC launcher copies drifting apart, and a tracked
@@ -1381,6 +1571,11 @@ def run(ctx, state: dict | None = None, force_clean: bool = False, only=None, di
     state = {} if state is None else state
     items = []
     busy = None
+    if not only or "tracked_link" in only:              # before the update check: a link over tracked files can block the update
+        try:
+            items += fix_tracked_links(ctx, state)
+        except Exception as e:  # noqa: BLE001
+            items.append(item("tracked_link", "tracked_link", "info", f"check failed softly ({e.__class__.__name__}: {str(e)[:80]})"))
     for name, fn in REMEDIES:
         if only and name not in only:
             continue
@@ -1403,6 +1598,15 @@ def run(ctx, state: dict | None = None, force_clean: bool = False, only=None, di
             items += its
         except Exception as e:  # noqa: BLE001
             items.append(item("disk", "disk", "info", f"check failed softly ({e.__class__.__name__}: {str(e)[:80]})"))
+    if not only or "room" in only:
+        try:
+            free = free_gb(ctx.root) if disk_free is None else disk_free
+            rm = fix_room(ctx, state, free)
+            if any(i["status"] == "need" and i["key"] == "disk" for i in rm):     # ONE disk alert: the auto room's, with its click
+                items = [i for i in items if not (i["status"] == "need" and i["key"] == "disk")]
+            items += rm
+        except Exception as e:  # noqa: BLE001
+            items.append(item("disk", "room", "info", f"auto room failed softly ({e.__class__.__name__}: {str(e)[:80]})"))
     return {"t": int(ctx.now), "apply": ctx.apply, "items": items, "clean": cl,
             "fixed": [i for i in items if i["status"] == "fixed"], "need": [i for i in items if i["status"] == "need"]}
 
@@ -1419,17 +1623,29 @@ def tiny(state: dict, now) -> dict:
     words = {"update_blocked": "the update is blocked", "server": "the bot server is down", "disk": "the disk is nearly full",
              "pip": "a package will not install", "clock": "the PC clock is off: " + CLOCK_FIX_SAY, "git_lock": "a git lock is stuck",
              "oif_stuck": "an old order file is stuck", "pid": "a pid file is stuck",
-             "nt": "NinjaTrader is closed: open it and log in"}
+             "nt": "NinjaTrader is closed: open it and log in",
+             "tracked_link": "a code folder is a link to another disk",
+             "dangling": "a moved folder's disk is missing (turn it on / unlock it)",
+             "room_kept": "a moved folder's leftover was kept (nothing deleted)"}
     line = ("Self-heal: " + ("needs you: " + ", ".join(words.get(k, k) for k in need) if need else "all fine") + f" · fixed {fixed} this week"
             + (f" · {free:.0f} GB free" if isinstance(free, (int, float)) and free >= 10 else f" · {free:.1f} GB free" if isinstance(free, (int, float)) else "")
             + (f" · bot folder {sz.get('bot')} GB" if sz.get("bot") is not None else "")
             + (" (" + ", ".join(f"{k} {v:.2f}" for k, v in big) + ")" if big else "")
             + (f" · last clean freed {float(state.get('freed') or 0):.2f} GB" if state.get("clean_t") else ""))
+    rm = state.get("room") if isinstance(state.get("room"), dict) and now - float((state.get("room") or {}).get("t") or 0) <= 7 * 86400 else None
+    tl = state.get("tl") if isinstance(state.get("tl"), dict) and now - float((state.get("tl") or {}).get("t") or 0) <= 7 * 86400 else None
+    if tl:                                                # day-autoroom: a folder MAKE ROOM had moved, put back (research/runs)
+        line = line.replace("Self-heal: ", f"Self-heal: put {tl.get('p')} back · ", 1)
+    if rm:                                                # day-autoroom: free before -> after + moved, in front (the line is cut at 240)
+        line = line.replace("Self-heal: ", f"Self-heal: auto room {rm.get('b')}->{rm.get('a')} GB free"
+                            + (f", moved {rm.get('mv')} GB to {rm.get('to')}" if rm.get("mv") else "") + " · ", 1)
     return {"t": int(state.get("t") or now), "ok": not need, "fixed": fixed, "need": need,
             **({"blk": list(state.get("blk") or [])[:3]} if state.get("blk") and "update_blocked" in need else {}),
             **({"pk": state["pk"]} if isinstance(state.get("pk"), dict) else {}),
             "free": (round(free) if free >= 10 else round(free, 1)) if isinstance(free, (int, float)) else None, "bot": sz.get("bot"), "big": [[k, v] for k, v in big],
-            "freed": round(float(state.get("freed") or 0) / 1, 2) if state.get("clean_t") else None, "line": line[:240]}
+            "freed": round(float(state.get("freed") or 0) / 1, 2) if state.get("clean_t") else None,
+            **({"rm": [rm.get("b"), rm.get("a"), rm.get("mv"), rm.get("to")]} if rm else {}),
+            **({"tl": tl.get("p")} if tl else {}), "line": line[:240]}
 
 
 def read_tiny(root: str = ROOT, now=None) -> dict | None:
@@ -1482,6 +1698,31 @@ def alert(ctx, it: dict, board=None, push=None) -> dict:
     return res
 
 
+def good_news(ctx, text: str, board=None, push=None) -> dict:
+    """One board event + one normal-priority phone line (auto room freed space by itself)."""
+    res = {"board": False, "push": False}
+    try:
+        if board is None:
+            from . import board_events
+            board = board_events.emit
+        res["board"] = bool(board("self_heal", "pc", text[:290], {"fault": "disk", "key": "room_good"}))
+    except Exception:
+        pass
+    m = {"key": "heal:room_good", "kind": "pc_health", "title": "PC freed space by itself", "body": text[:300], "priority": "default",
+         "tags": "white_check_mark", "t": int(ctx.now)}
+    try:
+        from . import notify as _nt
+        if _nt.quiet(ctx.now):
+            m["priority"] = "low"
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        res["push"] = bool((push or _push)(m))
+    except Exception:
+        pass
+    return res
+
+
 def _push(m: dict) -> bool:
     """The phone app first (engine/push), else the private ntfy topic (tools/pc_report): the report's own way."""
     try:
@@ -1523,6 +1764,10 @@ def heal(ctx, force_clean: bool = False, board=None, push=None, disk_free=None) 
         if ctx.now - float(sent.get(it["key"]) or 0) >= ALERT_EVERY_S:
             res.setdefault("alerts", []).append({"key": it["key"], **alert(ctx, it, board=board, push=push)})
             sent[it["key"]] = int(ctx.now)
+    for it in res["items"]:                              # auto room's good news: ONE plain phone line a day (never "needs you")
+        if it.get("good") and ctx.now - float(sent.get("room_good") or 0) >= ALERT_EVERY_S:
+            res.setdefault("alerts", []).append({"key": "room_good", **good_news(ctx, it["good"], board=board, push=push)})
+            sent["room_good"] = int(ctx.now)
     state["sent"] = {k: v for k, v in sent.items() if ctx.now - float(v) < 7 * 86400}
     state["t"] = int(ctx.now)
     state["need"] = [i["key"] for i in res["need"]]
