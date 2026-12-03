@@ -323,7 +323,9 @@
     if (F && F.cached) { var k = F.cached(); if (k) keep(k, true); }
     if (F && F.on) F.on(function (lite, meta) { keep(lite, !!(meta && meta.src === 'cache')); paint(); });
     if (html.classList.contains('framed')) framed = true;
-    if (!framed) {
+    var nqf = html.hasAttribute('data-nqf');   // dash-frame 2026-12-03: the NQ home's own tab bar (x-frame.js) takes the dock's place; its top bar holds the pill
+    if (!framed && nqf) { html.classList.add('nqnav-on'); setupPTR(); }
+    if (!framed && !nqf) {
       html.classList.add('nqnav-on');
       d.body.appendChild(buildDock());
       var f = makePill(); f.classList.add('nqn-float'); d.body.appendChild(f);

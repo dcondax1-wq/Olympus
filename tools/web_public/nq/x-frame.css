@@ -1,0 +1,122 @@
+/* DASH v5 frame (dash-frame 2026-12-03): the NQ home's shell, with x-frame.js. OLYMPUS NIGHT: black, cards #16131e, violet #3e255e / #4d2e76
+ * outlines + #9d59ee glow, gold #f1c14b accents, mint #77db89 good, red #ff6b81 bad. Phone first (390 px): sticky top bar, screen 1, the tab's
+ * panel, a bottom tab bar (nqnav's dock look). 1100 px+: screen 1 on the left (sticky), the segmented bar + the panel's cards in 2 columns on
+ * the right. Every motion is off under prefers-reduced-motion. Lanes style their own module (x-<lane>.css); this file only places them. */
+:root {
+  --nqf-bg: #000; --nqf-card: #16131e; --nqf-line: #3e255e; --nqf-line2: #4d2e76; --nqf-glow: #9d59ee;
+  --nqf-gold: #f1c14b; --nqf-mint: #77db89; --nqf-red: #ff6b81; --nqf-text: #ece6f7; --nqf-dim: #a99cc0;
+  --nqf-top: 60px;
+}
+html[data-nqf] #app { padding-top: 0; }
+
+/* ---------- the top bar (html[data-ag-noshell]: no AGORA back row / compact bar; gate-nav's "Home" row above is the way back) ---------- */
+html[data-nqf] #app > header.nqf-top { position: sticky; top: 0; z-index: 40; display: flex !important; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: var(--nqf-top); margin: 0 calc(-1 * (var(--sr, 0px) + 16px)) 0; padding: calc(var(--st, 0px) + 8px) calc(var(--sr, 0px) + 12px) 8px calc(var(--sl, 0px) + 12px);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .95), rgba(10, 7, 16, .88)); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--nqf-line); box-shadow: 0 1px 0 rgba(157, 89, 238, .16), 0 10px 26px rgba(0, 0, 0, .55); animation: none; }
+html[data-nqf] #app > header.nqf-top::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(157, 89, 238, .9), rgba(241, 193, 75, .6), rgba(157, 89, 238, .9), transparent); }
+html.framed[data-nqf] #app > header.nqf-top { padding-top: 6px; }
+html[data-nqf] #app > header.nqf-top .brand { position: relative; flex: 0 1 auto; gap: 9px; min-width: 0; }
+html[data-nqf] #app > header.nqf-top .brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 14px rgba(157, 89, 238, .35); }
+html[data-nqf] #app > header.nqf-top .brand h1 { font-size: 22px; line-height: 1; letter-spacing: .04em; }
+html[data-nqf] #app > header.nqf-top .brand h1::after { display: none; }
+html[data-nqf] #app > header.nqf-top .brand .sub { display: none; }
+html[data-nqf] #app > header.nqf-top > .tags { display: flex; flex: 0 1 auto; gap: 6px; min-width: 0; padding: 0; }
+/* DEMO / LITE: a small badge on the icon's corner (phone room); the words stay for screen readers */
+html[data-nqf] #app > header.nqf-top > .tags > .tag { position: absolute; left: calc(var(--sl, 0px) + 6px); top: calc(var(--st, 0px) + 2px); min-height: 16px; padding: 0 5px; font-size: 9.5px; z-index: 1; }
+html[data-nqf] #app > header.nqf-top > .tags > #lite { left: calc(var(--sl, 0px) + 6px); top: auto; bottom: 2px; }
+.nqf-pcslot { display: inline-flex; min-width: 0; }
+.nqf-pcslot .nqn-pill { min-height: 44px; padding: 0 11px 0 10px; box-shadow: 0 0 12px rgba(157, 89, 238, .22); }
+
+/* the verdict: GO mint, WAIT gold, HALT red; the count under the word */
+.nqf-verdict { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; min-width: 44px; padding: 0 11px 0 9px; border-radius: 12px;
+  border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: var(--nqf-text); font: 800 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: .06em; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.nqf-verdict i { width: 9px; height: 9px; border-radius: 50%; background: var(--nqf-dim); flex: none; }
+.nqf-verdict b { font-weight: 800; }
+.nqf-verdict small { font: 600 11px/1 system-ui, -apple-system, sans-serif; color: var(--nqf-dim); letter-spacing: 0; }
+.nqf-verdict[data-v="go"] { border-color: rgba(119, 219, 137, .55); box-shadow: 0 0 16px rgba(119, 219, 137, .22), inset 0 0 12px rgba(119, 219, 137, .08); }
+.nqf-verdict[data-v="go"] b { color: var(--nqf-mint); } .nqf-verdict[data-v="go"] i { background: var(--nqf-mint); box-shadow: 0 0 10px var(--nqf-mint); }
+.nqf-verdict[data-v="wait"] { border-color: rgba(241, 193, 75, .5); }
+.nqf-verdict[data-v="wait"] b { color: var(--nqf-gold); } .nqf-verdict[data-v="wait"] i { background: var(--nqf-gold); box-shadow: 0 0 8px var(--nqf-gold); }
+.nqf-verdict[data-v="halt"] { border-color: rgba(255, 107, 129, .6); box-shadow: 0 0 16px rgba(255, 107, 129, .2); }
+.nqf-verdict[data-v="halt"] b { color: var(--nqf-red); } .nqf-verdict[data-v="halt"] i { background: var(--nqf-red); box-shadow: 0 0 10px var(--nqf-red); }
+.nqf-verdict:focus-visible { outline: 2px solid var(--nqf-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nqf-verdict[data-v="go"] i { animation: nqf-beat 2.2s ease-in-out infinite; }
+  .nqf-verdict[data-v="halt"] i { animation: nqf-beat 1.2s ease-in-out infinite; }
+}
+@keyframes nqf-beat { 50% { transform: scale(1.35); opacity: .7; } }
+@media (max-width: 380px) { .nqf-verdict small { display: none; } html[data-nqf] #app > header.nqf-top .brand h1 { font-size: 19px; } }
+
+/* ---------- screen 1 + the panels ---------- */
+.nqf-grid, .nqf-now, .nqf-main, .nqf-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
+.nqf-panel > *, .nqf-now > * { min-width: 0; }
+.nqf-now { position: relative; }
+.nqx-slot { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .nqf-panel.nqf-in { animation: nqf-in .24s cubic-bezier(.2, .9, .25, 1) both; }
+}
+@keyframes nqf-in { from { opacity: 0; transform: translateY(10px); } }
+/* a panel's heading strip on phones: which tab you are in, right under screen 1 */
+.nqf-panel::before { content: attr(aria-label); display: block; margin: 6px 2px -2px; font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--nqf-gold); text-shadow: 0 0 12px rgba(241, 193, 75, .35); }
+html.nqf-all .nqf-panel::before { margin-top: 18px; }
+html.nqf-all .nqf-seg, html.nqf-all .nqf-bar { display: none !important; }
+
+/* More: every room as a 2-column grid of big doors */
+.nqf-doors { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
+.nqf-doors > a { display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center; }
+.nqf-doors > a.primary { grid-column: 1 / -1; }
+
+/* ---------- the bottom tab bar (phones, tablets): nqnav's dock look (.nqn-dock / .nqn-tab), 7 tabs ---------- */
+.nqf-bar .nqn-tab svg { fill: none; }
+.nqf-bar .nqn-tab span { font-size: 11px; }
+@media (max-width: 400px) { .nqf-bar { padding-left: 2px; padding-right: 2px; } .nqf-bar .nqn-tab { min-width: 0; } .nqf-bar .nqn-tab span { font-size: 10.5px; letter-spacing: -.02em; } }
+html.framed .nqf-bar { display: flex !important; }   /* inside Jarvis the tabs are still the way around this page */
+html.framed[data-nqf] body { padding-bottom: calc(var(--nqnav-h, 60px) + 24px); }
+
+/* the segmented bar: only at 1100 px+ */
+.nqf-seg { display: none; }
+
+/* ---------- 1100 px+: a trading terminal ---------- */
+@media (min-width: 1100px) {
+  html[data-nqf] #app { max-width: 1480px; }
+  html[data-nqf] #app > header.nqf-top { margin: 0; border-radius: 0 0 16px 16px; padding-left: 18px; padding-right: 18px; }
+  html[data-nqf] #app > header.nqf-top .brand .sub { display: block; margin-top: 4px; font-size: 13px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .tag { position: static; min-height: 24px; font-size: 11px; }
+  .nqf-grid { grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .nqf-now { position: sticky; top: calc(var(--nqf-top) + 12px); max-height: calc(100vh - var(--nqf-top) - 24px); overflow: auto; overscroll-behavior: contain;
+    padding: 2px 6px 12px 2px; scrollbar-width: thin; scrollbar-color: var(--nqf-line2) transparent; }
+  .nqf-seg { position: sticky; top: calc(var(--nqf-top) + 8px); z-index: 30; display: flex; gap: 4px; padding: 5px; border-radius: 16px;
+    background: rgba(22, 19, 30, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--nqf-line);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 10px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(157, 89, 238, .14); }
+  .nqf-sg { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 11px; color: var(--nqf-dim);
+    text-decoration: none; font: 700 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: color .18s, background .18s, box-shadow .18s; }
+  .nqf-sg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nqf-sg:hover { color: var(--nqf-text); background: rgba(77, 46, 118, .25); }
+  .nqf-sg.is-on { color: var(--nqf-gold); background: radial-gradient(120% 120% at 50% 0%, rgba(157, 89, 238, .4), rgba(77, 46, 118, .22) 60%);
+    box-shadow: inset 0 0 0 1px var(--nqf-line2), 0 0 18px rgba(157, 89, 238, .35); }
+  .nqf-sg.is-on svg { filter: drop-shadow(0 0 6px rgba(241, 193, 75, .55)); }
+  .nqf-sg:focus-visible { outline: 2px solid var(--nqf-gold); outline-offset: 1px; }
+  .nqf-bar { display: none !important; }
+  html.nqnav-on[data-nqf] body { padding-bottom: 32px !important; }
+  html.nqnav-on[data-nqf] .oly-home, html.nqnav-on[data-nqf] .oly-ask-btn { bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* the panel's cards in 2 columns; the wide ones (chart, lane modules, 3D, long tables) span both */
+  .nqf-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .nqf-panel::before { grid-column: 1 / -1; display: none; }
+  .nqf-panel > .nqx-slot, .nqf-panel > #chartCard, .nqf-panel > #newsStrip, .nqf-panel > #status, .nqf-panel > #src, .nqf-panel > #biasCard, .nqf-panel > #battle, .nqf-panel > #alertsDrawer, .nqf-panel > #landCard,
+  .nqf-panel > #sceneCard, .nqf-panel > #storyCard, .nqf-panel > #waCard, .nqf-panel > #decCard, .nqf-panel > #brainNow, .nqf-panel > #ports,
+  .nqf-panel > #acctMore, .nqf-panel > #botsMore, .nqf-panel > #stratNav, .nqf-panel > #pillarsStrip, .nqf-panel > #roomsCard, .nqf-panel > .nq-doors,
+  .nqf-panel > #moreCard, .nqf-panel > #tradesCard, .nqf-panel > #thinkCard { grid-column: 1 / -1; }
+  #acctMore[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #acctMore[open] > summary { grid-column: 1 / -1; }
+  .nqf-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #foot { max-width: 900px; margin-left: auto; margin-right: auto; text-align: center; }
+}
+@media (min-width: 1500px) { .nqf-grid { grid-template-columns: 460px minmax(0, 1fr); } }
+@media print { .nqf-bar, .nqf-seg { display: none !important; } .nqf-panel[hidden] { display: grid !important; } }
+@media (forced-colors: active) { .nqf-sg.is-on, .nqf-verdict { outline: 2px solid CanvasText; } }
+/* sticky needs no scrolling ancestor: the page's overflow-x: hidden (nq.css body, nqnav's html) becomes clip (same look, no scroll box) */
+html[data-nqf], html[data-nqf] body, html[data-nqf].nqnav-on { overflow-x: clip !important; }

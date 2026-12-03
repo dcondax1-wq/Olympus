@@ -110,7 +110,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
       const f = path.join(SITE, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
       return r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'application/octet-stream' }); });
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto('http://site.local/nq/index.html?demo=1', { waitUntil: 'load' });
+    await p.goto('http://site.local/nq/index.html?demo=1#perf', { waitUntil: 'load' });   // dash-frame 12-03: the December card lives in the Performance tab
     await p.waitForFunction(() => !document.getElementById('decCard').hidden, null, { timeout: 15000 }).catch(() => {});
     const k = withFile ? 'file' : 'none';
     o[k] = await p.evaluate(() => { const c = document.getElementById('decCard'), cells = [...c.querySelectorAll('.dc-cell')];

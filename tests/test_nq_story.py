@@ -133,7 +133,7 @@ const fs = require('fs'), path = require('path'), SITE = process.argv[1];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 (async () => {
   const b = await chromium.launch(), o = {};
-  for (const [pg, q, k, sel] of [['index.html', '?demo=1', 'card', '#storyCard'], ['story.html', '?day=2026-11-26', 'page', '#storyPage']]) {
+  for (const [pg, q, k, sel] of [['index.html', '?demo=1#journal', 'card', '#storyCard'], ['story.html', '?day=2026-11-26', 'page', '#storyPage']]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.hostname !== 'site.local') return r.fulfill({ status: 404, body: '' });
       const f = path.join(SITE, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
