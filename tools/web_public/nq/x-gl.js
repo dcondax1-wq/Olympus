@@ -41,7 +41,7 @@
 
   var S = {
     q: firstQuality(), T: null, R: null, canvas: null, views: [], raf: 0, last: 0, t: 0, lost: false, lostTimer: 0,
-    hidden: !!d.hidden, scrollAt: -1e9, inputAt: 0, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
+    hidden: !!d.hidden, scrollAt: -1e9, inputAt: 0, touchAt: -1e9, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
   };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
@@ -98,14 +98,15 @@
       invalidate: function (ms) { invalidate(v, ms); },
       get frames() { return v.frames; },
       get quality() { return S.q; },
-      get mode() { return v.posterOn ? 'poster' : (v.inst ? (v.cur || 'blit') : 'wait'); }
+      get mode() { return v.posterOn ? 'poster' : (v.inst ? '3d' : 'wait'); },   // frozen: '3d' | 'poster' | 'wait'
+      get draw() { return v.cur || null; }                                          // 'blit' | 'direct' (how the 3D reaches the screen)
     };
     S.views.push(v);
     measure(v);
     if (io) io.observe(el);
     if (ro) ro.observe(el);
     if (S.q === 'off') showPoster(v);
-    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else if (!S.T) boot(true); }
+    else { el.classList.add('nqgl-wait'); if (S.up) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
     return v.handle;
   }
   function invalidate(v, ms) { v.dirty = true; if (ms) v.until = Math.max(v.until, now() + ms); kick(); }
@@ -129,15 +130,86 @@
     try { v.inst = v.setup(ctx) || {}; } catch (e) { warn('view setup failed', e); fail(v); return; }
     if (v.inst.still) v.still = true;
     v.sized = false; v.dirty = true;
-    precompile(v.scene, v.camera, function () { v.compiled = true; v.dirty = true; kick(); }, function () { return !v.dead && !!v.scene; });
+    precompile(v.scene, v.camera, function () {
+      var pw = Math.floor(v.w * S.dpr), ph = Math.floor(v.h * S.dpr);       // the 2D copy canvas, allocated now too
+      if (v.cv && pw && ph) { v.cv.width = pw; v.cv.height = ph; }
+      v.compiled = true; v.dirty = true; kick();
+    }, function () { return !v.dead && !!v.scene; });
   }
-  function precompile(scene, cam, done, alive) {   // shader compiles in their own idle task, not inside a drawn frame
-    var go = function () {
-      if (alive && !alive()) return;
-      try { S.R.compile(scene, cam); } catch (e) { /* compiled at the first draw instead */ }
-      done();
+  /* Warm-up queue (motion): a view's shaders + textures are prepared in small slices, one job at a time, each slice in its own
+     idle callback and stopped when < 4 ms of idle time is left; the view's first draw then happens in a later rAF, one new view per frame. */
+  var WQ = [], wBusy = false;
+  function precompile(scene, cam, done, alive) { WQ.push({ scene: scene, cam: cam, done: done, alive: alive, items: null, i: 0 }); pump(); }
+  function pump() {
+    if (wBusy || !WQ.length) return;
+    wBusy = true;
+    var run = function (dl) {
+      wBusy = false;
+      var t0 = now(), left = function () { return dl && dl.timeRemaining ? dl.timeRemaining() > 4 : now() - t0 < 8; };
+      while (WQ.length) {
+        var j = WQ[0];
+        if (j.alive && !j.alive()) { WQ.shift(); continue; }
+        if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
+          j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
+        }
+        var did = 0;   // at least one object per callback: a busy page (rIC fired by its timeout, 0 ms left) must still make progress
+        while (j.i < j.items.length && (did++ === 0 || left())) warmOne(j, j.items[j.i++]);
+        if (j.i < j.items.length) break;
+        WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
+        if (!left()) break;
+      }
+      if (WQ.length) pump();
     };
-    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 300 }); else setTimeout(go, 16);
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 16);
+  }
+  function warmOne(j, o) {
+    var R = S.R; if (!R) return;
+    try {
+      [].concat(o.material || []).forEach(function (m) {
+        for (var k in m) { var x = m[k]; if (x && x.isTexture && x.image && R.initTexture) R.initTexture(x); }
+        if (m.uniforms) for (var u in m.uniforms) { var y = m.uniforms[u] && m.uniforms[u].value; if (y && y.isTexture && y.image && R.initTexture) R.initTexture(y); }
+      });
+      // compile just this object: everything else in its scene hidden for the call (programs are cached by three)
+      var hid = [];
+      j.scene.traverse(function (x) { if (x !== o && (x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible) { x.visible = false; hid.push(x); } });
+      var p = o.parent, pv = []; while (p) { if (!p.visible) { p.visible = true; pv.push(p); } p = p.parent; }
+      // one hidden draw into a 1x1 target: compiles + links the program AND uploads the buffers, so the real first frame is cheap
+      if (!S.warmRT) S.warmRT = new S.T.WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: false });
+      var prev = R.getRenderTarget();
+      try { R.setRenderTarget(S.warmRT); R.render(j.scene, j.cam); }
+      finally { R.setRenderTarget(prev); hid.forEach(function (x) { x.visible = true; }); pv.forEach(function (x) { x.visible = false; }); }
+      // three links lazily: the wait for the driver (and the uniform lookup) lands on the first draw unless asked for here
+      [].concat(o.material || []).forEach(function (m) { var pr = R.properties.get(m).currentProgram; if (pr) { pr.getUniforms(); pr.getAttributes(); } });
+    } catch (e) { /* compiled at the first draw instead */ }
+  }
+  /* the first real frame: el gets .nqgl-drawn + a bubbling 'nqx-gl-drawn' event; a poster shown meanwhile (watchdog) goes away */
+  function drew(v) {
+    v.el.classList.add('nqgl-drawn');
+    if (v.posterOn && v.watch) { v.watch = false; hidePoster(v); }
+    try { v.el.dispatchEvent(new CustomEvent('nqx-gl-drawn', { bubbles: true })); } catch (e) { /* old */ }
+  }
+  /* watchdog: a view on screen that has not drawn 4 s after the 3D is up shows its poster (never an empty box); it keeps trying */
+  setInterval(function () {
+    if (!S.R || S.q === 'off' || S.hidden) return;
+    var t = now();
+    S.views.forEach(function (v) {
+      if (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h) { v.seen = 0; return; }
+      if (!v.seen) v.seen = t; else if (t - v.seen > 4000) { v.watch = true; showPoster(v); warn('a view has not drawn in 4 s: poster shown', v.el.id || v.el.className); }
+    });
+  }, 1000);
+  /* direct mode needs the cards around the view to let the canvas through: opts.host, else the nearest painted ancestors (up to the card) */
+  function hostsOf(v) {
+    if (v.hosts) return v.hosts;
+    var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
+    while (!v.host && e && e !== d.body && n++ < 8) {
+      var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
+      if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
+      var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
+      if (painted) out.push(e);
+      if (painted && parseFloat(cs.borderTopLeftRadius) > 0) break;            // the card: stop there
+      e = e.parentElement;
+    }
+    v.hosts = out; return out;
   }
   function fail(v) { disposeView(v); showPoster(v); }
   function disposeView(v) {
@@ -145,7 +217,7 @@
     if (v.scene) disposeTree(v.scene);
     if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
-    if (v.cur) { v.el.classList.remove('nqgl-direct'); if (v.host) v.host.classList.remove('nqgl-hole'); v.cur = null; }
+    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); }); v.cur = null; v.hosts = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -180,24 +252,32 @@
   }
 
   /* ---------- boot: three.js after first paint ---------- */
+  /* three.js (163 KB gz) is never on the first screen: the page alone -> load + 3 s + idle (<= 3 s more), CSS poster until then;
+     a view within one screen of the viewport -> load + idle (<= 600 ms). */
+  var bootIO = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { bootIO.disconnect(); boot(true); } });
+  }, { rootMargin: '100% 0px' }) : null;
   function boot(soon) {
-    if (S.q === 'off') return;
-    if (soon && S.bootTimer) { clearTimeout(S.bootTimer); S.bootTimer = 0; S.loadStarted = false; }   // a view arrived: no need to wait
-    if (S.loadStarted) return;
-    S.loadStarted = true;
+    if (S.q === 'off' || S.T || S.importing) return;
+    if (soon && S.bootSoon) return;
+    if (!soon && S.bootTimer) return;
+    if (soon) S.bootSoon = true;
     var go = function () {
+      if (S.importing || S.T || S.q === 'off') return;
+      S.importing = true; S.loadStarted = true;
+      clearTimeout(S.bootTimer);
       var imp; try { imp = new Function('u', 'return import(u)'); } catch (e) { imp = null; }   // eslint-disable-line no-new-func
       if (!imp) { toOff('no dynamic import'); return; }
-      imp(THREE_URL).then(start, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
+      imp(THREE_URL).then(function (T) { startLater(T); }, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
     };
-    var started = false, once = function () { if (!started) { started = true; S.bootTimer = 0; go(); } };
-    // a view on the page: three.js after load + idle; ambient only: after LCP (load + 1.5 s, then idle up to 2.5 s): off the first-screen budget
-    var later = function () {
-      var wait = S.views.length ? 60 : 1500;
-      S.bootTimer = setTimeout(function () { if (w.requestIdleCallback) w.requestIdleCallback(once, { timeout: S.views.length ? 900 : 2500 }); else setTimeout(once, 120); }, wait);
-    };
+    var idle = function (ms) { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: ms }); else setTimeout(go, 120); };
+    var later = function () { if (soon) idle(600); else S.bootTimer = setTimeout(function () { idle(3000); }, 3000); };
     if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
+    if (!soon) S.bootTimer = S.bootTimer || 1;
   }
+  /* boot steps, each in its own idle task (QA: no task > 120 ms): import -> context -> helpers + ambient -> one view per task */
+  function step(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 200 }); else setTimeout(fn, 16); }
+  function startLater(T) { step(function () { start(T); }); }
   function start(T) {
     if (S.q === 'off') { finishReady(); return; }
     S.T = T;
@@ -232,12 +312,24 @@
       kick();
     }, false);
     applyDpr();
-    H = makeHelpers(T);
-    api.THREE = T; api.h = H;
-    initAmbient(T);
-    S.views.forEach(function (v) { if (!v.inst && !v.posterOn) build(v); });
-    finishReady();
-    kick();
+    sizeCanvas([]);                                     // allocate the drawing buffer now, not inside the first frame
+    copyProbe();
+    step(function () {
+      if (!S.R || S.q === 'off') return;
+      H = makeHelpers(T);
+      api.THREE = T; api.h = H;
+      initAmbient(T);
+      S.up = true;
+      finishReady();
+      kick();
+      var q = S.views.slice(), next = function () {   // views waiting since before the 3D was up: one setup per task
+        var v; while ((v = q.shift()) && (v.inst || v.posterOn || v.dead)) { /* skip */ }
+        if (!v) return;
+        if (S.up && S.q !== 'off') build(v);
+        if (q.length) step(next);
+      };
+      step(next);
+    });
   }
   function finishReady() { if (readyRes) { readyRes({ quality: S.q, THREE: S.T }); readyRes = null; } }
   function applyDpr() {
@@ -262,8 +354,8 @@
     d.documentElement.classList.remove('nqgl-off');
     if (was === 'off') {
       S.views.forEach(function (v) { hidePoster(v); v.el.classList.add('nqgl-wait'); });
-      if (S.R) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
-      else boot();
+      if (S.up) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
+      else boot(true);
     } else { applyDpr(); S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); kick(); }
   }
 
@@ -284,19 +376,38 @@
   function modeOf(v) {
     if (v.mode === 'blit' || v.mode === 'direct') return v.mode;
     if (MODE) return MODE;
-    return v.still ? 'blit' : (B.slow ? 'direct' : 'blit');
+    return B.slow ? 'direct' : 'blit';   // slow copies (readback): every view draws direct, so no copy ever lands in a frame
   }
   function setMode(v, m) {
     if (v.cur === m) return;
     v.cur = m; v.sized = false; v.dirty = true;
     v.el.classList.toggle('nqgl-direct', m === 'direct');
-    if (v.host) v.host.classList.toggle('nqgl-hole', m === 'direct');
+    hostsOf(v).forEach(function (h) { h.classList.toggle('nqgl-hole', m === 'direct'); });
     if (v.cv) v.cv.style.display = m === 'direct' ? 'none' : '';
     if (m === 'blit' && v.cx && v.cv.width) v.cx.clearRect(0, 0, v.cv.width, v.cv.height);
   }
+  /* before any view draws: two test copies (64x64) from the shared canvas in idle time. The first pays the one-off pipeline flush
+     off-frame; the second times a copy. Slow (> 2.5 ms) -> animated views start in direct mode: no slow copies ever reach a frame. */
+  function copyProbe() {
+    if (MODE || B.probed) return; B.probed = true;
+    var go = function () {
+      if (!S.R || S.lost) return;
+      try {
+        var c = d.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d');
+        S.R.setScissorTest(false); S.R.setViewport(0, 0, 32, 32); S.R.clear(true, true, false);
+        x.drawImage(S.canvas, 0, 0, 64, 64, 0, 0, 64, 64);
+        S.R.clear(true, true, false);
+        var t0 = now(); x.drawImage(S.canvas, 0, 0, 64, 64, 0, 0, 64, 64); var ms = now() - t0;
+        c.width = c.height = 0;
+        B.probeMs = Math.round(ms * 10) / 10;
+        if (ms > 2.5) { B.slow = true; warn('copies are slow here (' + B.probeMs + ' ms probe): animated views draw direct'); }
+      } catch (e) { /* the live probe (blitTime) still decides */ }
+    };
+    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 200 }); else setTimeout(go, 0);
+  }
   function blitTime(ms) {
     if (B.slow || MODE) return;
-    B.times.push(ms); if (B.times.length < 8) return;
+    B.times.push(ms); if (B.times.length < 3) return;
     var t = B.times.slice().sort(function (a, b) { return a - b; }), med = t[t.length >> 1];
     B.times.length = 0;
     if (med > 2.5) { B.slow = true; warn('copies are slow here (' + med.toFixed(1) + ' ms): animated views draw direct'); }
@@ -312,8 +423,14 @@
       if (v.cur === 'direct') { directs.push(v); if (needs(v, tNow)) dNeed = true; }
       else if (needs(v, tNow)) blits.push(v);
     }
+    // at most one view draws its FIRST frame per rAF (geometry uploads), so several views mounting together never stack into one task
+    // (the slot is spent only by a view that really draws: one clipped off screen must not starve the others)
+    var firsts = 0, gate = function (x) { return x.frames > 0 || firsts === 0; };
+    blits = blits.filter(function (x) { if (!gate(x)) return false; if (!x.frames) firsts++; return true; });
     var amb = A.on && A.ready && !A.paused;
-    var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.inputAt < 2500;
+    var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.touchAt < 2500;
+    // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
+    if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
     // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
     var ambDue = amb && (!A.drawn || (!scrolling && !idle && tNow - A.at >= 32));
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
@@ -341,7 +458,8 @@
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
-      try { if (drawDirect(v, dt)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
+      if (!gate(v)) continue;
+      try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) { if (v.frames === 1) firsts++; S.rendered.push(v.handle); } } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
   }
@@ -378,20 +496,20 @@
     v.cx.clearRect(0, 0, pw, ph);
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
     if (!v.still) blitTime(now() - t0);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
   }
-  function drawDirect(v, dt) {
+  function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
     if (x1 - x0 < 1 || y1 - y0 < 1) return false;
-    prep(v, dt, v.w, v.h);
+    if (frozen && v.sized) { /* keep the last pose */ } else prep(v, dt, v.w, v.h);
     var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
     R.clearDepth();
     R.render(v.scene, v.camera);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
     return true;
   }
 
@@ -413,6 +531,7 @@
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
   w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
   w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = S.inputAt = now(); kick(); }, { passive: true });
+  ['pointerdown', 'touchstart', 'touchmove'].forEach(function (ev) { w.addEventListener(ev, function () { S.touchAt = now(); }, { passive: true, capture: true }); });
   ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
     w.addEventListener(ev, function () { var idle = now() - S.inputAt > 20000; S.inputAt = now(); if (idle || !S.raf) kick(); }, { passive: true, capture: true });
   });
@@ -456,9 +575,10 @@
     '    float dd = hz - uv.y; float z = 0.32 / dd;',
     '    vec2 gp = vec2((uv.x - 0.5) * asp * z * 2.2, z * 1.3 + uTime * 0.12);',
     '    vec2 gw = fwidth(gp); vec2 gl = abs(fract(gp - 0.5) - 0.5) / max(gw, 1e-4);',
-    '    float line = 1.0 - min(min(gl.x, gl.y), 1.0);',
+    '    float line = max((1.0 - min(gl.y, 1.0)), (1.0 - min(gl.x, 1.0)) * 0.45);',   // the receding (diagonal) lines fainter than the horizontals
     '    float fade = clamp(1.0 - z / 9.0, 0.0, 1.0) * smoothstep(0.0, 0.05, dd);',
-    '    col += vio * line * fade * (0.30 - uLow * 0.1);',
+    '    float dock = smoothstep(0.0, 140.0 * uDpr / uRes.y, uv.y);',   // fades out over the bottom 140 px (the dock)
+    '    col += vio * line * fade * dock * (0.17 - uLow * 0.05);',
     '    col += vec3(0.05, 0.02, 0.09) * smoothstep(0.0, 0.34, dd);',
     '  }',
     '  col += vio * 0.22 * exp(-abs(uv.y - hz) * uRes.y / (14.0 * uDpr));',
@@ -516,7 +636,7 @@
     });
     A.mesh = new T.Mesh(new T.PlaneGeometry(2, 2), A.mat); A.mesh.frustumCulled = false;
     A.scene.add(A.mesh);
-    A.rt = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false });
+    A.rt = new T.WebGLRenderTarget(Math.max(4, Math.round(S.W * (S.q === 'low' ? 0.6 : 1))), Math.max(4, Math.round(S.H * (S.q === 'low' ? 0.6 : 1))), { depthBuffer: false, stencilBuffer: false });
     A.cscene = new T.Scene();
     var cm = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { uT: { value: A.rt.texture } }, vertexShader: AMB_V,
       fragmentShader: 'uniform sampler2D uT; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(uT, vUv).rgb, 1.0); }', depthTest: false, depthWrite: false }));
@@ -731,7 +851,7 @@
       return { quality: S.q, live: !!S.R && !S.lost && S.q !== 'off', lost: S.lost, frames: S.frames, views: S.views.length,
         visible: S.views.filter(function (v) { return v.vis; }).length,
         rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on,
-        copySlow: B.slow, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
+        copySlow: B.slow, copyProbeMs: B.probeMs == null ? null : B.probeMs, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
         canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null,
         forced: forced || null, choice: lsGet('nqgl.q') || 'auto', motionOff: !!S.motionOff,
         mem: S.R ? { geometries: S.R.info.memory.geometries, textures: S.R.info.memory.textures, programs: (S.R.info.programs || []).length } : null };

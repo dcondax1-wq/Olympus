@@ -282,7 +282,7 @@
   }
   /* expand({summary, body, open}) - tap to see the detail (<details>, so it works with no JS too) */
   function expand(o) {
-    o = o || {};
+    o = o || {}; more();
     var d = el('details', 'x-expand'), s = el('summary', '');
     s.appendChild(el('span', '', o.summary || 'Details')); s.appendChild(icon('down')); d.appendChild(s);
     [].concat(o.body || []).forEach(function (n) { if (n) d.appendChild(typeof n === 'string' ? el('p', 'x-p', n) : n); });
