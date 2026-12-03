@@ -163,7 +163,7 @@ function mount(root, ctx) {
   // the v5 design tokens (x-design.css) when the page has them; the OLYMPUS NIGHT values above otherwise
   try { const cs = getComputedStyle(root), tk = (n) => cs.getPropertyValue(n).trim();
     for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line'], ['axis', '--x-muted']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n);
-    if (tk('--x-mono')) FN = tk('--x-mono') + ', ui-monospace, Menlo, monospace';
+    if (tk('--x-data') || tk('--x-mono')) FN = (tk('--x-data') || tk('--x-mono')) + ', ui-monospace, Menlo, monospace';   // design v7: --x-data (JetBrains Mono)
     if (tk('--x-display')) { FF = tk('--x-display') + ', system-ui, -apple-system, sans-serif'; C.grid = 'rgba(157,89,238,0.07)'; } } catch (e) { /* the defaults */ }
   // the head: timeframe switch, data age, Live
   const head = el('div', 'xch-head');
@@ -200,11 +200,11 @@ function mount(root, ctx) {
   tog.appendChild(d3);
   const foot = el('p', 'xch-foot');
   const DS = NS.design && NS.design.card && NS.design.age ? NS.design : null;   // design v6: a glass card with its title, icon and the shared age chip
-  let dAge = null, dTitle = null;
+  let dAge = null, dTitle = null, dCard = null;
   if (DS) {
-    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
-    dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
-    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC · bars hourly');
+    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', z: 2, micro: st.demo ? 'FIXTURE' : 'PC · HOURLY', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
+    dCard = cd; dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
+    const src = el('small', 'xch-src', DS.version && /^[7-9]/.test(DS.version) ? '' : st.demo ? 'fixture' : 'PC · bars hourly'); if (!src.textContent) src.hidden = true;
     cd.head.insertBefore(src, dAge ? dAge.el : null);   // critic r2: the chip's age is the newest BAR's, and the PC sends bars about hourly
     age.hidden = true;                                           // the card's chip is the ONE age
     if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
@@ -297,7 +297,7 @@ function mount(root, ctx) {
   function warm(list, done) { let i = 0; const step = () => { const e = Math.min(list.length, i + 40); for (; i < e; i += 1) etc(list[i]); if (i < list.length) setTimeout(step, 0); else done(); }; step(); }
   function setPost(post, lite, why) {
     if (post && !st.warmed) { const ts = B.unpack(post).map((b) => b[0]); st.warmed = true; warm(ts, () => setPost(post, lite, why)); return; }
-    if (post && post !== st.post && !RM) st.scanT = performance.now();   // v7: a scan line sweeps the chart when new bars arrive
+    if (post && post !== st.post && !RM) { if (dCard && dCard.refresh) { try { dCard.refresh(); } catch (e) { /* the chart's own scan */ } } st.scanT = performance.now(); }   // v7: a scan line sweeps the chart (+ design's panel scan) when new bars arrive
     if (post) st.post = post;
     if (lite) st.lite = lite;
     if (why != null) st.why = why;
@@ -756,7 +756,10 @@ function mount(root, ctx) {
     const l1 = el('div', 'l1');
     l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' pts (' + (Math.abs(pct) < 0.005 ? (d === 0 ? '0.00%' : '<0.01%') : (d >= 0 ? '+' : '') + pct.toFixed(2) + '%') + ')'));
     const l2 = el('div', 'l2');
-    for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''); s.append(el('i', '', k), document.createTextNode(fmt(v))); l2.appendChild(s); }
+    let cNode = null;
+    for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''), tn = el('b', 'lnum', fmt(v)); s.append(el('i', '', k), tn); l2.appendChild(s); if (k === 'C') cNode = tn; }
+    if (!st.cross && cNode && st.legC !== undefined && st.legC !== b.c && NS.design && NS.design.decode && !RM) { try { NS.design.decode(cNode, fmt(b.c)); } catch (e) { /* plain text stays */ } }   // design v7: a new close decodes in
+    if (!st.cross) st.legC = b.c;
     if (b.v != null) { const s = el('span', 'lv'); s.append(el('i', '', 'V '), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l1.appendChild(s); }   // volume only when the PC sent it (demo: the fixture)
     leg.append(l1, l2);
     leg.classList.toggle('on', !!st.cross);
