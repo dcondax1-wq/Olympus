@@ -202,8 +202,38 @@ def part_g():
     check("g3 the module never writes control/command.json or arms anything", "command.json" not in me and "arm(" not in me)
 
 
+def part_h():
+    """e2-bestday 2026-12-03: "bd" = NinjaTrader's own best day this cycle (data/nt_recon.json day $, from the cycle start)."""
+    tmp = tempfile.mkdtemp(prefix="pcard_bd_")
+    try:
+        os.makedirs(os.path.join(tmp, "data"))
+        rec = {"t": int(AFTER), "hist": [
+            {"day": "2026-11-14", "rows": [{"label": "ATLAS funded 25K", "nt_day": 900.0}]},          # before the cycle: out
+            {"day": "2026-11-20", "rows": [{"label": "ATLAS funded 25K", "nt_day": 514.0}, {"label": "Zlarior 50K", "nt_day": 2000.0}]},
+            {"day": "2026-12-01", "rows": [{"label": "ATLAS funded 25K", "nt_day": 662.0}]},
+            {"day": "2026-12-02", "rows": [{"label": "ATLAS funded 25K", "nt_day": -120.0}]}]}
+        json.dump(rec, open(os.path.join(tmp, "data", "nt_recon.json"), "w"))
+        check("h1 the NinjaTrader best day from the cycle start: $662 (not the 50K's $2,000, not a day before the cycle)",
+              C.nt_best_day(tmp, "2026-11-17") == 662.0, C.nt_best_day(tmp, "2026-11-17"))
+        check("h2 a later cycle start (after a payout) drops the older days", C.nt_best_day(tmp, "2026-12-02") is None
+              or C.nt_best_day(tmp, "2026-12-02") <= 0, C.nt_best_day(tmp, "2026-12-02"))
+        check("h3 no recon file: None", C.nt_best_day(os.path.join(tmp, "none"), "2026-11-17") is None)
+        p = C.plan(tr(cycle_start="2026-11-17", best_day=514.0), 883.0, "2026-12-02")
+        check("h4 the plan keeps the cycle start", p.get("cycle_start") == "2026-11-17", p.get("cycle_start"))
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p, None))
+        t = C.read_tiny(tmp, now=AFTER)
+        check("h5 read_tiny carries bd $662 (NinjaTrader) next to the book's $514; posted although building with no book gap (it is news)",
+              t is not None and t.get("bd") == 662 and t.get("bdb") == 514, t)
+        raw = json.dumps(t, separators=(",", ":"))
+        check("h6 still <= 300 bytes, no account id", len(raw) <= 300 and "MFFU" not in raw, len(raw))
+        os.remove(os.path.join(tmp, "data", "nt_recon.json"))
+        check("h7 no NinjaTrader days: no bd (the building card stays off the post)", C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
-    for part in (part_a, part_b, part_c, part_d, part_e, part_f, part_g):
+    for part in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h):
         try:
             part()
         except Exception as e:  # noqa: BLE001

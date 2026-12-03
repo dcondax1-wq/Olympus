@@ -528,7 +528,10 @@
         // $401 cycle profit. Before the first payout the cycle starts at the funded start, so the coach counts it from there (null);
         // after a payout the book's cycle start stays (a past fact the site cannot see in NinjaTrader's numbers)
         const paid = f && n(f.pn) != null && n(f.pn) > 0;
-        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: f ? n(f.bd) : null, cycle_days: f ? n(f.cd) : null,
+        // e2-bestday 2026-12-03: MFFU's 50% rule on NinjaTrader's own best day this cycle (engine/payout_card "pyc".bd from data/nt_recon) when
+        // the post carries it for ATLAS; else the book's f.bd
+        const ntBd = id === 'atlas' && isObj(lite) && isObj(lite.pyc) ? n(lite.pyc.bd) : null;
+        const st = { balance: bal, cycle_start_balance: paid && n(f.cp) != null ? r2(bal - n(f.cp)) : null, best_day: ntBd != null ? Math.max(0, ntBd) : (f ? n(f.bd) : null), cycle_days: f ? n(f.cd) : null,
           payouts_n: f ? n(f.pn) : null, eligible_from: f && f.ef ? f.ef : null, room: n(card.room), first_at_min: !!(f && f.fm) };   // night-payfirst
         try { c = coach.coach(st, /50K/i.test(String(card.plan || '')) || +card.mll >= 2000 ? 'builder50k' : 'builder25k', today || etParts(Date.now() / 1000).day); } catch (e) { c = null; }
       }

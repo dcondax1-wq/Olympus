@@ -126,6 +126,35 @@ import(m).then((M) => {
           o.get("b", {}).get("src") == "pc" and o["b"].get("date") == "2026-12-10" and "the PC's payout card" in (o["b"].get("text") or ""), o)
 
 
+def test_bestday():
+    """e2-bestday 2026-12-03: the consistency row uses NinjaTrader's own best day (the PC's payout card pyc.bd) for ATLAS, else the book's f.bd."""
+    exe = shutil.which("node")
+    if not exe:
+        return
+    js = r"""
+const [m, cp] = process.argv.slice(1); const { createRequire } = require('module'); const C = createRequire(cp)(cp);
+import(m).then((M) => {
+  const lite = (pyc) => ({ board: { atlas: { status: 'funded', plan: 'MFFU Builder 25K funded', balance: 25883, room: 1000, mll: 1000 } },
+    mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', sd: '2026-11-17', lt: '2026-12-01', eq: [0, -113, 401, 883], f: { cp: 883, bd: 514, cd: 3, ef: '2026-11-20', pn: 0, fm: 1 } }] },
+    ...(pyc ? { pyc } : {}) });
+  const cons = (l) => (M.model(l, null, null, C, '2026-12-02').find((x) => x.id === 'atlas').checks || []).find((c) => c.k === 'cons');
+  const a = cons(lite(null)), b = cons(lite({ s: 'building', bd: 300, bdb: 514 }));
+  console.log(JSON.stringify({ a: { ok: a.ok, text: a.text }, b: { ok: b.ok, text: b.text } }));
+});"""
+    tmp = tempfile.mkdtemp(prefix="payready-bd-")
+    try:
+        m = os.path.join(tmp, "payready.mjs")
+        shutil.copy(os.path.join(WEB, "nq", "payready.js"), m)
+        r = subprocess.run([exe, "-e", js, "file://" + m, os.path.join(WEB, "business", "payoutcoach.js")], capture_output=True, text=True, timeout=60)
+        o = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {"err": r.stderr[-500:]}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    check("e. no payout card: the book's best day $514 (58% of $883): consistency not met",
+          o.get("a", {}).get("ok") is False and "$514" in (o["a"].get("text") or ""), o)
+    check("e. the payout card's NinjaTrader best day $300 (34%): consistency met, the row says $300",
+          o.get("b", {}).get("ok") is True and "$300" in (o["b"].get("text") or ""), o)
+
+
 def test_core():
     exe = shutil.which("node")
     if not exe:
@@ -194,6 +223,7 @@ if __name__ == "__main__":
     test_core()
     test_idle_words()
     test_paydate()
+    test_bestday()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
     sys.exit(0 if ok == n else 1)
