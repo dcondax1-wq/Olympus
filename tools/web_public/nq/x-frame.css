@@ -123,3 +123,32 @@ html.framed[data-nqf] body { padding-bottom: calc(var(--nqnav-h, 60px) + 24px); 
 @media (forced-colors: active) { .nqf-sg.is-on, .nqf-verdict { outline: 2px solid CanvasText; } }
 /* sticky needs no scrolling ancestor: the page's overflow-x: hidden (nq.css body, nqnav's html) becomes clip (same look, no scroll box) */
 html[data-nqf], html[data-nqf] body, html[data-nqf].nqnav-on { overflow-x: clip !important; }
+/* a lane slot waiting for its files: a skeleton that holds the lane's height (CLS), shimmer by transform only */
+.nqx-slot.nqx-wait { position: relative; overflow: hidden; border-radius: 18px; background: var(--nqf-card); border: 1px solid var(--nqf-line); }
+.nqx-slot.nqx-wait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(157, 89, 238, .12), transparent); transform: translateX(-100%); }
+@media (prefers-reduced-motion: no-preference) { .nqx-slot.nqx-wait::after { animation: nqf-sh 1.4s ease-in-out infinite; } }
+@keyframes nqf-sh { to { transform: translateX(100%); } }
+/* DASH v5 QA (lead 12-03): on the NQ home the "Main copy: ..." line (olympus/gate-nav.js) read like debug text and pushed the first $ down 67 px:
+   gone here (the same link is in More > Every NQ room: Accounts). The Ask Jarvis button sits in the top bar, never over a card. */
+html[data-nqf] body > .gn-facts, html[data-nqf] .gn-facts { display: none !important; }
+html[data-nqf] #nqfTop .oly-ask-btn.nqf-ask { position: static !important; flex: none; width: 44px; height: 44px; margin: 0; box-shadow: 0 0 12px rgba(157, 89, 238, .25);
+  border-color: var(--nqf-line2); background: var(--nqf-card); color: var(--nqf-gold); opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+html[data-nqf] body.oly-has-ask { padding-bottom: 0; }
+@media (max-width: 430px) {   /* room for the Ask button: the icon says NQ, the word goes to screen readers only */
+  html[data-nqf] #app > header.nqf-top .brand h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* a clamped long card (data-nqf-clamp): the rest fades out above its "Show all" button */
+.nqf-clamped { overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+.nqf-more { justify-self: center; min-height: 44px; min-width: 160px; margin-top: -4px; border-radius: 999px; border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: var(--nqf-gold); font-weight: 700; }
+/* CLS (DASH v5 budget < 0.05): the Today card draws ~2 s after load (todaycard.js); its place is held from the first paint (it pushed the hero down:
+   0.62). x-frame.js hides the hold if the card never draws. The Home row gate-nav.js puts above the page after load: its 54 px held too. */
+html[data-nqf] #todayCard[data-todo="wait"] { min-height: 600px; margin: 0; border-radius: 18px; background: #16131e; border: 1px solid #3e255e; overflow: hidden; position: relative; }
+html[data-nqf] #todayCard[data-todo="wait"] .tdc-h { padding: 14px; display: flex; justify-content: space-between; color: #a99cc0; }
+html[data-nqf] #todayCard[data-todo="wait"] h2 { margin: 0; font-size: 22px; color: #ece6f7; }
+html[data-nqf] #todayCard { min-height: 600px; }   /* kept after it draws: it draws at ~520 px, then the Market Brain lines bring it to ~610 (no shrink, no jump) */
+@media (min-width: 1100px) { html[data-nqf] #todayCard[data-todo="wait"], html[data-nqf] #todayCard { min-height: 540px; } }
+html[data-nqf]:not(.framed) body { padding-top: 54px; }
+html[data-nqf]:not(.framed) body > .gn-row { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
+.nqf-verdict { min-width: 112px; justify-content: flex-start; }
+.nqf-pcslot { min-width: 148px; justify-content: flex-end; }
+@media (max-width: 380px) { .nqf-verdict { min-width: 76px; } .nqf-pcslot { min-width: 0; } }

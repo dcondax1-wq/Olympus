@@ -67,6 +67,9 @@ def static() -> None:
           all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
           and not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css, re.I)
           and "prefers-reduced-motion: no-preference" in css and "overflow-x: clip" in css)
+    check("a. the 3D loaders are inert until their tab opens (type text/x-nqf-lazy), the Pillars 3D import waits for its tab",
+          html.count('type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2"') == 2 and 'src="../olympus/lazy3d.js' not in html
+          and "go.d = 1; import('../pillars/hero.js" in html)
     check("a. lab page: the frame alone with stand-in lanes, noindex", os.path.isfile(os.path.join(NQ, "lab-frame.html"))
           and 'name="robots" content="noindex"' in read(os.path.join(NQ, "lab-frame.html")))
 
@@ -74,6 +77,12 @@ def static() -> None:
 class _Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):  # noqa: D401
         pass
+
+    def handle(self):   # a page closed mid-file: not an error
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
 
 def serve():
@@ -125,7 +134,7 @@ def lab(b, base: str) -> None:
           pg.is_hidden("#nqx-system") and pg.is_visible("#labSys") and not errs, errs)
     pg.click(".nqf-bar [data-tab=journal]")
     early = pg.evaluate("document.getElementById('nqx-journal').hidden")
-    pg.wait_for_function("!document.getElementById('nqx-journal').hidden", timeout=5000)
+    pg.wait_for_function("!!document.querySelector('#nqx-journal [data-lab=journal]')", timeout=8000)
     check("b. a lane that arrives late (nqx:ready) mounts into the open tab", early is True and pg.is_visible("#nqx-journal [data-lab=journal]"))
     pg.focus(".nqf-bar [data-tab=journal]")
     pg.keyboard.press("ArrowRight")
@@ -176,9 +185,28 @@ def home(b, base: str) -> None:
         check(f"c. home {w}: no page errors", not errs, errs)
         pg.close()
     pg = b.new_page(viewport={"width": 390, "height": 844})
+    pg.add_init_script("(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl++; return o.call(this, t, ...a); }; })()")
+    reqs: list[str] = []
+    pg.on("request", lambda r: reqs.append(r.url))
+    pg.goto(base + "/nq/index.html?demo=1")
+    pg.wait_for_function("window.NQF && document.querySelector('#gates .dk-gate')", timeout=20000)
+    pg.wait_for_timeout(5000)
+    check("c. home 390, Trade: no WebGL context, no three.js / Cinzel / 3D modules on the first screen (the 3D loaders wake with their tab)",
+          pg.evaluate("window.__gl") == 0 and not [r for r in reqs if any(k in r for k in ("three.module", "cinzel", "nqland.js", "nqscene.js", "pillars/hero.js"))],
+          (pg.evaluate("window.__gl"), [r for r in reqs if "three" in r or "cinzel" in r]))
+    check("c. home 390: the 'Main copy' line is gone, Ask Jarvis sits in the top bar (never over a card), the Home row's place is held",
+          pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
+          and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54)
+    check("c. home 390: a wired lane that is not on the site gives its old card back (the chart card is in Trade)",
+          pg.evaluate("document.getElementById('chartCard').closest('[data-nqf-panel]').id") == "nqf-trade" if not os.path.isfile(os.path.join(NQ, "x-chart.js"))
+          else pg.evaluate("document.getElementById('chartCard').closest('[data-nqf-panel]').id") == "nqf-more")
+    pg.evaluate("NQF.show('market')")
+    pg.wait_for_timeout(2500)
+    check("c. home: the Ports card (3+ screens) is clamped with a 'Show all' button",
+          pg.evaluate("(() => { const p = document.getElementById('ports'); return p.hidden || (p.getBoundingClientRect().height <= 700 && !document.querySelector('.nqf-more').hidden); })()"))
     pg.goto(base + "/nq/index.html?demo=1#gateCard")
     pg.wait_for_function("window.NQF && NQF.current()")
-    pg.wait_for_timeout(5600)   # the cards above fill in: the frame keeps the card pinned for ~5 s
+    pg.wait_for_timeout(8600)   # the cards above fill in: the frame keeps the card pinned for ~8 s
     check("c. home: #gateCard (the Ares link) opens Trade and scrolls to the card",
           pg.evaluate("NQF.current()") == "trade" and pg.evaluate("Math.abs(document.getElementById('gateCard').getBoundingClientRect().top) < 300"))
     pg.goto(base + "/nq/index.html?demo=1#journal")

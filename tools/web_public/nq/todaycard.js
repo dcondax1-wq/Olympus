@@ -33,8 +33,14 @@
     var dot = el('i', 'tdc-dot ' + a.state); dot.setAttribute('aria-hidden', 'true'); top.appendChild(dot);
     top.appendChild(el('b', 'tdc-an', a.name));
     top.appendChild(el('span', 'tdc-st ' + a.state, a.stateText));
-    top.appendChild(el('span', 'tdc-goal' + (a.payNow ? ' pay' : ''), a.goal));
+    var unknown = a.room == null;   // DASH v5 (lead 12-03): no room in this report -> one link to the Accounts tab (its model has it), never "unknown"
+    if (!(unknown && a.goalN == null && !a.payNow)) top.appendChild(el('span', 'tdc-goal' + (a.payNow ? ' pay' : ''), a.goal));
     li.appendChild(top);
+    if (unknown) {
+      var p = el('p', 'tdc-room'), lk = el('a', 'tdc-see', 'Room and target: see Accounts \u203a'); lk.href = '#accounts';
+      p.appendChild(lk); if (a.nt) p.appendChild(document.createTextNode(' · NinjaTrader')); li.appendChild(p);
+      return li;
+    }
     var bar = el('div', 'tdc-bar ' + a.level); bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', a.name + ': ' + a.roomText + (a.level === 'red' ? ', under one stop' : a.level === 'amber' ? ', under half' : ''));
     var fill = el('i', 'tdc-fill'); var v = a.frac == null ? 0 : a.frac;

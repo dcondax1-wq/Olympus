@@ -64,7 +64,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
       const hm = document.querySelector('.oly-home'); if (hm) { hm.style.transition = 'none'; hm.classList.remove('oly-away'); hm.style.transform = 'none'; }
       const R = (s) => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null; };
       const tabs = [...document.querySelectorAll('.nqn-tab')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
-      return { dock: R('.nqn-dock'), seg: R('.nqf-seg'), pill: R('.nqn-float'), home: R('.oly-home'), ask: R('.oly-ask-btn'), tabs, vh: innerHeight, vw: innerWidth };
+      /* dash-frame 12-03: Ask Jarvis rides in the NQ home's top bar there (body > = a floater only) */ return { dock: R('.nqn-dock'), seg: R('.nqf-seg'), pill: R('.nqn-float'), home: R('.oly-home'), ask: R('body > .oly-ask-btn'), tabs, vh: innerHeight, vw: innerWidth };
     });
     await ctx.close();
   }

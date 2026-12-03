@@ -9,8 +9,8 @@
   var reduce = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var demo = /[?&]demo=1\b/.test(w.location.search || '');
   var all = /[?&]tabs=all\b/.test(w.location.search || '');
+  var nolanes = /[?&]lanes=0\b/.test(w.location.search || '');
 
-  // id, label (bar), long label, 24x24 stroke icon
   var TABS = [
     ['trade', 'Trade', 'Trade: the open trade and the chart', 'M7 4v3M7 17v3M17 6v3M17 15v4M5 7h4v10H5zM15 9h4v6h-4z'],
     ['accounts', 'Accounts', 'Accounts: eval and payout progress', 'M3 7h18v12H3zM3 11h18M7 15h4M16 4H8'],
@@ -42,11 +42,11 @@
     if (ALIAS[k]) return { tab: ALIAS[k], target: null };
     if (!/^[A-Za-z][\w-]{0,80}$/.test(h)) return null;
     var t = d.getElementById(h); if (!t) return null;
+    var mv = t.getAttribute('data-nqx-moved'), sl = mv && d.getElementById('nqx-' + mv); if (sl && !sl.hidden) t = sl;
     var p = t.closest ? t.closest('[data-nqf-panel]') : null;
     return p ? { tab: p.getAttribute('data-nqf-panel'), target: t } : { tab: null, target: t };
   }
 
-  // ---------- the feed context the lanes get ----------
   var ctx = {
     base: base, demo: demo, tab: null,
     feed: {
@@ -56,7 +56,7 @@
         if (E && E[u]) return E[u];
         if (typeof fetch !== 'function') return Promise.resolve(null);
         var url; try { url = new w.URL(u, base).href; } catch (e) { return Promise.resolve(null); }
-        if (url.indexOf(w.location.origin) !== 0) return Promise.resolve(null);   // same origin only
+        if (url.indexOf(w.location.origin) !== 0) return Promise.resolve(null);
         return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
       },
       home: function () { return ctx.feed.json('../home.json'); },
@@ -64,43 +64,125 @@
     }
   };
 
-  // ---------- lane slots ----------
-  function loadFiles(slot, then) {
-    var lane = slot.getAttribute('data-nqx'), src = slot.getAttribute('data-src'), css = slot.getAttribute('data-css');
-    if (S.loading[lane]) return; S.loading[lane] = 1;
-    if (css && !d.querySelector('link[data-nqx-css="' + lane + '"]')) {
-      var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = css; l.setAttribute('data-nqx-css', lane); d.head.appendChild(l);
-    }
-    if (!src) return;
-    var s = d.createElement('script'); s.src = src; s.setAttribute('data-nqx-src', lane);
-    if (/\.mjs\b|[?&]module\b/.test(src) || slot.hasAttribute('data-module')) s.type = 'module';
-    s.onload = then; s.onerror = function () { if (w.console) console.warn('nqx: ' + lane + ' did not load'); };
-    d.body.appendChild(s);
+  var SHIM = {   // each lane's own ctx shape (DASH v5 lead 12-03), from the one page feed
+    chart: function (c) { return { base: c.base, demo: c.demo }; },
+    cockpit: function (c) { return { base: c.base, demo: c.demo }; },      // reads the chart post + 'nq-bars' itself
+    accounts: function (c) { return { base: c.base, demo: c.demo, feed: { get lite() { var F = w.NQ_FEED; return F && F.latest ? F.latest() : undefined; } } }; },
+    perf: function (c) { return { base: c.base, demo: c.demo, feed: {} }; },
+    system: function (c) { var F = w.NQ_FEED; return { base: c.base, demo: c.demo, feed: F && F.cached ? F.cached() : null }; }
+  };
+  function addCss(href, key) {
+    if (!href || d.querySelector('link[data-nqx-css="' + key + '"]')) return;
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.setAttribute('data-nqx-css', key); d.head.appendChild(l);
   }
+  var jsP = {};
+  function addJs(src, module) {
+    if (jsP[src]) return jsP[src];
+    jsP[src] = new Promise(function (res, rej) {
+      var s = d.createElement('script'); s.src = src; if (module) s.type = 'module'; else s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { rej(new Error('load ' + src)); };
+      d.body.appendChild(s);
+    });
+    return jsP[src];
+  }
+  var kitP = null;
+  function kit() {
+    if (kitP) return kitP;
+    var m = d.getElementById('nqfMain'), css = m && m.getAttribute('data-kit-css'), js = m && m.getAttribute('data-kit-js');
+    addCss(css, 'design');
+    kitP = js && !(w.NQX && w.NQX.design) ? addJs(js, false).then(null, function () { /* the lanes have their own fallback look */ }) : Promise.resolve();
+    return kitP;
+  }
+  function tabOfSlot(slot) { var p = slot.closest && slot.closest('[data-nqf-panel]'); return p ? p.getAttribute('data-nqf-panel') : null; }
+  function done(slot, ok) {
+    var lane = slot.getAttribute('data-nqx');
+    slot.classList.remove('nqx-wait'); slot.style.minHeight = '';
+    if (!ok) {
+      slot.hidden = true; S.mounted[lane] = 0;
+      String(slot.getAttribute('data-replaces') || '').split(/\s+/).forEach(function (id) {
+        var o = id && d.getElementById(id), t = d.querySelector('template[data-nqf-home="' + id + '"]'); if (!o || !t) return;
+        t.parentNode.replaceChild(o, t); o.removeAttribute('data-nqx-moved'); if (o.getAttribute('data-nqf-open')) { o.open = true; o.removeAttribute('data-nqf-open'); }
+        try { w.dispatchEvent(new CustomEvent('nqx:restored', { detail: id })); } catch (e) { /* old */ }
+      });
+      return;
+    }
+    slot.hidden = false; slot.setAttribute('data-nqx-on', '1');
+    var more = panel('more'), anchor = d.getElementById('moreCard');
+    String(slot.getAttribute('data-replaces') || '').split(/\s+/).forEach(function (id) {
+      var o = id && d.getElementById(id); if (!o || !more || o.closest('[data-nqf-panel="more"]')) return;
+      o.setAttribute('data-nqx-moved', lane); if (o.tagName === 'DETAILS') o.open = false;
+      if (anchor && anchor.parentNode === more) more.insertBefore(o, anchor.nextSibling); else more.appendChild(o);
+      anchor = o;
+    });
+  }
+  function mountNow(slot) {
+    var lane = slot.getAttribute('data-nqx'), X = w.NQX && w.NQX[lane];
+    if (slot.childElementCount && !slot.hasAttribute('data-nqx-on')) { done(slot, true); return; }
+    if (!X || typeof X.mount !== 'function') { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' has no mount'); return; }
+    try {
+      ctx.tab = tabOfSlot(slot);
+      X.mount(slot, SHIM[lane] ? SHIM[lane](ctx) : ctx);
+      done(slot, true);
+    } catch (e) { slot.textContent = ''; done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' mount failed', e); }
+  }
+  function load(slot) {
+    var lane = slot.getAttribute('data-nqx');
+    if (S.loading[lane]) return; S.loading[lane] = 1;
+    kit().then(function () {
+      addCss(slot.getAttribute('data-css'), lane);
+      var src = slot.getAttribute('data-src');
+      if ((w.NQX && w.NQX[lane]) || !src) { mountNow(slot); return; }
+      addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },
+        function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
+    });
+  }
+  var io = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } });
+  }, { rootMargin: '1000px 0px' }) : null;
   function mountSlot(slot) {
     var lane = slot.getAttribute('data-nqx');
-    if (!lane || S.mounted[lane]) return;
-    var X = w.NQX && w.NQX[lane];
-    if (!X || typeof X.mount !== 'function') { loadFiles(slot, function () { mountSlot(slot); }); return; }
+    if (!lane || S.mounted[lane] || nolanes) return;
+    if (!slot.getAttribute('data-src') && !(w.NQX && w.NQX[lane] && w.NQX[lane].mount)) return;
     S.mounted[lane] = 1;
-    try {
-      ctx.tab = slot.closest ? (slot.closest('[data-nqf-panel]') || {}).getAttribute && slot.closest('[data-nqf-panel]').getAttribute('data-nqf-panel') : null;
-      X.mount(slot, ctx);
-      slot.hidden = false; slot.setAttribute('data-nqx-on', '1');
-    } catch (e) { slot.hidden = true; if (w.console) console.warn('nqx: ' + lane + ' mount failed', e); }
+    slot.hidden = false; slot.classList.add('nqx-wait'); slot.style.minHeight = (+slot.getAttribute('data-h') || 240) + 'px';
+    if (io) io.observe(slot); else load(slot);
+  }
+  function wake3d(p) {   // the page's inert 3D loaders (type text/x-nqf-lazy) whose card is in this panel: now a real lazy3d tag (it waits until near)
+    [].forEach.call(d.querySelectorAll('script[type="text/x-nqf-lazy"]'), function (x) {
+      var t = d.querySelector(x.getAttribute('data-near') || '#none'); if (!t || !p.contains(t) || x.hasAttribute('data-woke')) return;
+      var card = t.closest('[id]'), rep = card && d.querySelector('[data-nqx][data-src]:not([data-src=""])[data-replaces~="' + (t.closest('.ag-card') || card).id + '"]');
+      if (rep && !p.matches('[data-nqf-panel="more"]') && rep.getAttribute('data-nqx-on') !== '0') return;   // a lane takes this card's place: it wakes in More
+      x.setAttribute('data-woke', '1');
+      var s = d.createElement('script'); s.src = x.getAttribute('data-load');
+      ['data-src', 'data-near', 'data-skip', 'data-event', 'data-fail'].forEach(function (a) { if (x.hasAttribute(a)) s.setAttribute(a, x.getAttribute(a)); });
+      d.body.appendChild(s);
+    });
+  }
+  function clamp(p) {   // [data-nqf-clamp="px"]: a long card shows its first px with a "Show all" button (Ports was 3.4 phone screens)
+    [].forEach.call(p.querySelectorAll('[data-nqf-clamp]'), function (c) {
+      if (c.hasAttribute('data-nqf-cl')) return; c.setAttribute('data-nqf-cl', '1');
+      var px = +c.getAttribute('data-nqf-clamp') || 640, btn = el('button', 'btn nqf-more', 'Show all'); btn.type = 'button'; btn.hidden = true;
+      btn.setAttribute('aria-expanded', 'false'); c.parentNode.insertBefore(btn, c.nextSibling);
+      function fit() { var long = c.scrollHeight > px + 160; if (!long && !c.classList.contains('nqf-open')) { c.classList.remove('nqf-clamped'); btn.hidden = true; return; }
+        if (!c.classList.contains('nqf-open')) { c.classList.add('nqf-clamped'); c.style.maxHeight = px + 'px'; } btn.hidden = false; }
+      btn.addEventListener('click', function () { var on = !c.classList.contains('nqf-open'); c.classList.toggle('nqf-open', on); c.classList.toggle('nqf-clamped', !on);
+        c.style.maxHeight = on ? '' : px + 'px'; btn.textContent = on ? 'Show less' : 'Show all'; btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (!on) scrollToY(c.getBoundingClientRect().top + w.scrollY - topH() - 8); });
+      if (w.ResizeObserver) new w.ResizeObserver(fit).observe(c); fit(); setTimeout(fit, 1500);
+    });
   }
   function mountPanel(id) {
     var p = panel(id); if (!p) return;
     S.opened[id] = 1;
+    wake3d(p); clamp(p);
     [].forEach.call(p.querySelectorAll('[data-nqx]'), mountSlot);
   }
   w.addEventListener('nqx:ready', function (e) {
     var lane = e && e.detail, slot = lane && d.querySelector('[data-nqx="' + lane + '"]'); if (!slot) return;
-    var p = slot.closest && slot.closest('[data-nqf-panel]');
-    if (all || !p || S.opened[p.getAttribute('data-nqf-panel')]) mountSlot(slot);
+    var t = tabOfSlot(slot);
+    if (all || !t || S.opened[t]) { if (S.mounted[lane] && !slot.hasAttribute('data-nqx-on') && !S.loading[lane]) { S.loading[lane] = 1; mountNow(slot); } else mountSlot(slot); }
   });
 
-  // ---------- switching ----------
   function topH() { var t = d.getElementById('nqfTop'); return t ? t.getBoundingClientRect().height : 0; }
   function wide() { return !!(w.matchMedia && w.matchMedia('(min-width: 1100px)').matches); }
   function scrollToY(y) { try { w.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { w.scrollTo(0, Math.max(0, y)); } }
@@ -139,6 +221,7 @@
       if (t.tagName === 'DETAILS') t.open = true;
       var dt = t.closest && t.closest('details'); if (dt) dt.open = true;
       (w.requestAnimationFrame || setTimeout)(function () { scrollToY(t.getBoundingClientRect().top + w.scrollY - topH() - (wide() ? 64 : 8)); });
+      pin(id, t);
     } else if (o.scroll) {
       var p = panel(id); if (!p) return;
       var y = p.getBoundingClientRect().top + w.scrollY - topH() - (wide() ? 64 : 8);
@@ -146,11 +229,23 @@
     }
     if (o.focus) { var b = (S.bar && !wide() ? S.bar : S.seg); var a = b && b.querySelector('[data-tab="' + id + '"]'); if (a) try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
   }
+  var pinT = 0;
+  function pin(tab, t) {   // the cards above the target fill in late: keep it in place ~8 s, unless the owner moves
+    clearInterval(pinT);
+    var moved = false, mv = function () { moved = true; }, t0 = Date.now();
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (k) { w.addEventListener(k, mv, { passive: true, once: true }); });
+    pinT = setInterval(function () {
+      if (moved || S.tab !== tab || Date.now() - t0 > 8000) { clearInterval(pinT); return; }
+      if (Date.now() - t0 < 700) return;   // the smooth scroll first
+      var dy = t.getBoundingClientRect().top - topH() - (wide() ? 64 : 8);
+      if (Math.abs(dy) > 4) w.scrollTo(0, Math.max(0, w.scrollY + dy));
+    }, 250);
+  }
   function onTap(e) {
     var a = e.target.closest && e.target.closest('[data-tab]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault(); tick();
     var id = a.getAttribute('data-tab');
-    if (id === S.tab) { scrollToY(0); return; }   // the tab you are on: back to the top (screen 1)
+    if (id === S.tab) { scrollToY(0); return; }
     show(id, { scroll: true });
   }
   function onKey(e) {
@@ -182,7 +277,6 @@
     });
   }
 
-  // ---------- the verdict (GO / WAIT / HALT from the page's own gate card) ----------
   /** verdict(levels): the top bar's word from each account's level ('go' | 'wait' | 'halt'): GO when any account may trade */
   function verdict(levels) {
     var n = levels.length, go = 0, wait = 0, halt = 0;
@@ -208,7 +302,15 @@
     if (b) b.addEventListener('click', function () { tick(); show('trade', { target: d.getElementById('gateCard') }); });
   }
 
-  // ---------- start ----------
+  function seatAsk() {
+    var tags = d.querySelector('#nqfTop > .tags'); if (!tags) return;
+    function move() { var b = d.querySelector('body > .oly-ask-btn'); if (!b) return false; tags.insertBefore(b, tags.firstChild); b.classList.add('nqf-ask'); return true; }
+    if (move() || !w.MutationObserver) return;
+    var mo = new MutationObserver(function () { if (move()) mo.disconnect(); });
+    mo.observe(d.body, { childList: true });
+    setTimeout(function () { mo.disconnect(); }, 15000);
+  }
+
   function start() {
     var html = d.documentElement;
     if (all) html.classList.add('nqf-all');
@@ -216,27 +318,19 @@
     var first = tabOf(w.location.hash);
     var id = first && first.tab ? first.tab : (ss() && IDS.indexOf(ss()) >= 0 ? ss() : 'trade');
     show(id, { url: !!(first && first.tab), target: first && first.tab ? first.target : null });
-    if (first && first.tab && first.target) {   // the cards above fill in after the first paint: settle on the card again, unless the owner moved
-      var moved = false, mv = function () { moved = true; };
-      ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (k) { w.addEventListener(k, mv, { passive: true, once: true }); });
-      var t0 = Date.now(), pin = setInterval(function () {   // ~5 s at most, 4 times a second, only when the card drifted
-        if (moved || S.tab !== first.tab || Date.now() - t0 > 5000) { clearInterval(pin); return; }
-        var dy = first.target.getBoundingClientRect().top - topH() - (wide() ? 64 : 8);
-        if (Math.abs(dy) > 4) w.scrollTo(0, Math.max(0, w.scrollY + dy));
-      }, 250);
-    }
     if (all) IDS.forEach(mountPanel);
     S.ready = true;
     w.addEventListener('hashchange', function () { var t = tabOf(w.location.hash); if (t && t.tab) show(t.tab, { target: t.target, scroll: !t.target }); });
-    // an in-page link to a card in another tab (the old "jump" links, the hero's chips): open its tab first
     d.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || a.hasAttribute('data-tab')) return;
       var t = tabOf(a.getAttribute('href')); if (!t || !t.tab) return;
       e.preventDefault(); show(t.tab, { target: t.target, scroll: !t.target });
     });
     watchGates();
+    seatAsk();
+    setTimeout(function () { var t = d.getElementById('todayCard'); if (t && t.getAttribute('data-todo') === 'wait') t.hidden = true; }, 12000);
     html.classList.add('nqf-ready');
   }
-  w.NQF = { TABS: TABS, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot };
+  w.NQF = { TABS: TABS, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, SHIM: SHIM };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
