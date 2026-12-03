@@ -45,9 +45,16 @@ ACCTS = {   # docs/ACCOUNT_RULES.md; start = first session the bot could trade i
     "rapid25k": {"name": "Rapid EOD 25K (LIT + ATLAS <= $250, eval)", "bots": ["LIT", "ATLAS"], "start": "2026-11-20",
                  "start_bal": 25000.0, "atlas_risk": 250.0,
                  "acct": {"target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 500.0, "max_micros": 20, "scale": 0.5}},
+    # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K (engine/rapid slots rapid2 / rapid3), bought Dec 3, the same rules as the 1st
+    **{f"rapid{n}_25k": {"name": f"Rapid EOD 25K #{n} (LIT + ATLAS <= $250, eval)", "bots": ["LIT", "ATLAS"], "start": "2026-12-03",
+                         "start_bal": 25000.0, "atlas_risk": 250.0,
+                         "acct": {"target": 1500.0, "mll": 1000.0, "lock": 100.0, "dll": 500.0, "max_micros": 20, "scale": 0.5}} for n in (2, 3)},
     "atlas25": {"name": "ATLAS (Builder 25K: eval Nov 6-17, funded from Nov 18)", "bots": ["ATLAS"], "start": "2026-11-06",
                 "start_bal": 25000.0},
 }
+# the accounts added after the 50K (e6-rapid23: + the 2nd / 3rd Rapid) and the balances the 2026-11-24 replay saw
+NEW_ACCTS = ("z25k2", "rapid25k", "rapid2_25k", "rapid3_25k")
+BAL_SEEN = {"z25k2": 25024.0, "rapid25k": 24976.0}
 # trades the cloud has no row for but the account balance pins exactly (inferred; the PC's day folder confirms or refutes)
 INFERRED = {("ATLAS", "2026-11-20", "EMA"): {"q": 1, "why": "CONFIRMED by data/pc_days/2026-11-20 trades: SELL 1 at 26,380.75, "
                                                          "TARGET +$514.18 (account acctb); 1 micro = the funded best-day cap"}}
@@ -286,17 +293,18 @@ def audit():
                  "trade explains it: an EXTRA). Funded: $401 = Nov 18 -$112.80 + Nov 20 1 micro +$512.4 (inferred)."),
         "trades": AL}
     # ---- the two new LIT accounts
-    for key in ("z25k2", "rapid25k"):
+    for key in NEW_ACCTS:
         A = ACCTS[key]
         tt = [t for t in lit if t["day"] >= A["start"]]
         at = [t for t in atl if t["day"] >= A["start"] and not t["one_position_skip"]] if "ATLAS" in A["bots"] else []
-        bal = {"z25k2": 25024.0, "rapid25k": 24976.0}[key]
+        bal = BAL_SEEN.get(key, A["start_bal"])          # a Rapid #2 / #3 with no PC balance in this replay: its start (no move)
         res["accounts"][key] = {
             "name": A["name"], "start": A["start"], "bars_to": bars_to, "twin_lit_trades": len(tt),
             "twin_atlas_trades": [{"when": _hm(t["entry_t"]), "member": t["member"], "r": t["r"],
                                    "usd_at_250_risk": round(t["r"] * A.get("atlas_risk", 0), 2)} for t in at],
             "twin_usd": round(sum(t["r"] * A.get("atlas_risk", 0) for t in at), 2),
-            "live_usd_balance": round(bal - A["start_bal"], 2), "balance_src": "PC live via ntfy, 2026-11-24 11:00 ET (board)",
+            "live_usd_balance": round(bal - A["start_bal"], 2),
+            "balance_src": "PC live via ntfy, 2026-11-24 11:00 ET (board)" if key in BAL_SEEN else "none yet (bought 2026-12-03): the start balance",
             "note": ("no LIT twin trade from the start to the last bar we have; the small balance move is unexplained from the cloud"
                      + ("; the Rapid account's 'armed' check is still on the owner's to-do (board 'WAITING ON THE OWNER'), so ATLAS's "
                         "Nov 20 +6.6R twin trade may not have been eligible" if key == "rapid25k" else ""))}
@@ -318,7 +326,7 @@ def audit():
         if key == "atlas25":
             seen = sum(r["live_usd"] for r in a["trades"])
             causes[(key, "EXTRA: unexplained balance move")] += a["live_usd_balance"]["total"] - seen
-        if key in ("z25k2", "rapid25k"):
+        if key in NEW_ACCTS:
             causes[(key, "MISSED or not armed (ATLAS on Rapid)" if a["twin_usd"] else "EXTRA: unexplained balance move")] += \
                 a["live_usd_balance"] - a["twin_usd"]
     rank = sorted(({"account": k, "cause": c, "usd_vs_twin": round(v, 2)} for (k, c), v in causes.items()), key=lambda x: x["usd_vs_twin"])

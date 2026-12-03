@@ -5,10 +5,10 @@
 // ?demo=1 the example; ?demo=1&silent=4d (or 90m, 5h) the example with a silent PC; ?flat=1 the 2D columns; ?howto=1 opens the sheet.
 import * as C from './nqcore.js?v=d6';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
 import * as T from '../olympus/truth.js';
-import * as D from './nqdesk.js?v=19';
+import * as D from './nqdesk.js?v=19e6';
 import * as GM from './goals_model.js?v=1';             // night-nq-main: ONE goals model (QA #4)
 import { unpack as unpackBars } from './nqbars.js?v=b2';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
-import * as G from './nqgoals.js?v=14';
+import * as G from './nqgoals.js?v=14e6';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
 const O = window.OLYMPUS || null;
@@ -171,7 +171,7 @@ export function haltClose(brief, nowS) {
 // never in the first paint's way (it reads window.NQ_HOME at start, then the 'nq-home' events)
 function loadPlan() {
   if (S.planAsked) return; S.planAsked = true;
-  const go = () => { if (S.planIn) return; S.planIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./plan.js?v=4', import.meta.url).href; document.head.appendChild(t); };
+  const go = () => { if (S.planIn) return; S.planIn = true; const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./plan.js?v=4e6', import.meta.url).href; document.head.appendChild(t); };
   const card = $('battle');
   if (card && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' }); io.observe(card); }
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(go, { timeout: 4000 });
@@ -304,7 +304,7 @@ function chartOf(post) {
   } catch (_) { return null; }
 }
 // day-appqa: an open trade the status post lists with its prices (lite.at) but the chart post does not (25K #2 on 11-30) joins the opens
-const AT_KEY = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid' };
+const AT_KEY = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };
 function withAtOpens(c) {
   const at = S.lite && S.lite.at && Array.isArray(S.lite.at.a) ? S.lite.at.a : [];
   if (!c || !at.length) return c;
@@ -415,7 +415,7 @@ function render() {
 }
 
 // ------------------------------------------------------------------------------------------------ v4: goals, numbers, the 3D landscape
-const EQ_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
+const EQ_IDS = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'], rapid2: ['rapid2'], rapid3: ['rapid3'] };
 const V4 = { open: null, wins: null, fracs: null, land: 'none', vault: null, pay: null, payP: null };
 function renderV4(home, file, nowS) {
   const chart = deskChart(), A = D.accounts(home, S.biz, nowS, chart);

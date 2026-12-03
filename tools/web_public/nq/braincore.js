@@ -7,8 +7,8 @@
 //   brain(bot, src, nowS) -> { bot, name, what, mode, on, armed, steps[], current, regions[], thoughts[], watch[], memory, grade, plan, risk[],
 //                              accounts[], payout, health[], replay, cards{} }
 // LIT's ten stages and their words are engine/brain.py STAGES (the bot's own brain); ATLAS is three lobes (EMA, MACD, S/R) and a shared risk gate.
-import { etParts, updated, ageLevel, accounts as deskAccounts, feedAge } from './nqdesk.js?v=19';
-import { goals as goalTiles, clock } from './nqgoals.js?v=14';
+import { etParts, updated, ageLevel, accounts as deskAccounts, feedAge } from './nqdesk.js?v=19e6';
+import { goals as goalTiles, clock } from './nqgoals.js?v=14e6';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -190,7 +190,7 @@ export function thoughts(g, lite, bot) {
 
 // audit E3 (2026-11-22): the core post's "ar" = {glance bot id: [on 1/0, armed 1/0]} rides EVERY 15-minute post (the glance rides the ext,
 // up to 44 min old): preferred when present; without it (an older PC) the glance as before. Desk account keys -> PC ids (= nq.js EQ_IDS).
-const AR_IDS = { zlarior: ['lit', 'mffu50k_eval'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
+const AR_IDS = { zlarior: ['lit', 'mffu50k_eval'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'], rapid2: ['rapid2'], rapid3: ['rapid3'] };
 export function arOf(lite, ids) {
   const ar = isObj(lite) && isObj(lite.ar) ? lite.ar : null;
   if (!ar) return null;
@@ -213,7 +213,7 @@ export function brain(bot, src, nowS) {
   const pcStopped = pc.running === false || String(pc.adapter || '').toLowerCase() === 'paper';
   const ar = arOf(lite, bot), isOn = ar ? ar.on : !!(g && g.on), isArmed = ar ? ar.armed : !!(g && g.armed);
   const home = S.home || {}, A = deskAccounts(home, S.biz, nowS, null);
-  const mine = A.filter((a) => (bot === 'lit' ? ['zlarior', 'fresh25', 'rapid1'] : ['atlas', 'rapid1']).includes(a.key));
+  const mine = A.filter((a) => (bot === 'lit' ? ['zlarior', 'fresh25', 'rapid1', 'rapid2', 'rapid3'] : ['atlas', 'rapid1', 'rapid2', 'rapid3']).includes(a.key));
   const st = steps(bot, g, nowS, pcStopped), cur = st.find((x) => x.state === 'now') || null;
   const last = num(isObj(lite) ? lite.price : null) ?? num(g && g.px);   // glance v2 posts the last price every run
   const fa = feedAge(home, nowS), gt = num(isObj(pc.glance) ? pc.glance.t : null), gAge = gt !== null ? Math.max(0, nowS - gt) : null;

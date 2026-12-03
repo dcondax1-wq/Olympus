@@ -10,7 +10,7 @@ export const PRIV_FRESH_S = 20, PUB_FRESH_S = 20 * 60;
 // the bots' glance
 export function bots(lite) {
   const out = {};
-  for (const b of arr(obj(obj(obj(lite).pc).glance).bots)) if (isObj(b) && /^(lit|atlas|rapid)$/.test(String(b.id))) out[b.id] = b;
+  for (const b of arr(obj(obj(obj(lite).pc).glance).bots)) if (isObj(b) && /^(lit|atlas|rapid[23]?)$/.test(String(b.id))) out[b.id] = b;
   return out;
 }
 /** "Displacement (4/10)" -> { label, n, of } (n null when the PC did not count) */
