@@ -356,7 +356,7 @@ const chip = (sec, warn, bad, demo) => {
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
   const D = DZ();
-  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, z: o.z, live: o.live, micro: o.micro, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
+  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, z: o.z, live: o.live, window: o.window, micro: o.micro, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
   const el = h('section', `xb-card xb-own ${o.cls || ''}`), head = h('header', 'xb-head'), ht = h('div', 'xb-ht');
   ht.appendChild(icon(o.icon)); ht.appendChild(h('h3', '', o.title)); head.appendChild(ht);
   if (o.ts !== undefined || o.demo) head.appendChild(chip(o.ts === null || o.ts === undefined ? null : AGE.now - o.ts, 20 * 60, o.stale || 3600, o.demo));
@@ -658,8 +658,8 @@ function draw(root, M, S, only1) {
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
-  const mind = panel({ title: 'Brain', icon: 'brain', z: 3, live: true, micro: 'SRC PC post', ts: M.t, demo: S.demo, cls: 'xb-mind' });
-  if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
+  const mind = panel({ title: 'Brain', icon: 'brain', z: 3, live: true, window: true, micro: 'SRC PC post', ts: M.t, demo: S.demo, cls: 'xb-mind' });
+  if (!S.stage) { S.stage = h('div', 'xb-stage x-window'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
   poster(tilt, M, (id) => sheet(root, S.M, id, S.hooks));

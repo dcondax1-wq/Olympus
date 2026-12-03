@@ -212,3 +212,4 @@
 .xb-step.xb-pass { background: var(--xb-good); box-shadow: 0 0 6px rgba(119, 219, 137, .6); }
 .xb-step.xb-failstep { background: var(--xb-badl); box-shadow: 0 0 6px rgba(255, 77, 106, .7); }
 @media (prefers-reduced-motion: no-preference) { .xb-dec { animation: xb-in .35s var(--xb-ease) both; animation-delay: calc(var(--i, 0) * 50ms); } }
+.xb-stage.xb-3d { background: none; }   /* over gl's direct-mode hole: nothing of ours between the 3D and the eye */
