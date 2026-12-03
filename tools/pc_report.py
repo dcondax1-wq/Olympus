@@ -580,7 +580,10 @@ def mode_of(hb: dict | None) -> str | None:
 
 OP_MAX_AGE_S = 3 * 86400        # day-atlasmiss: an order problem older than this is not news any more
 OP_SKIP = ("ninjatrader_state_simcheck.json",)
-OP_LANES = {"": "lit", "acctb": "atlas", "acctc": "acctc"}
+OP_LANES = {"": "lit", "acctb": "atlas"}
+# e6-hideblitz: BLITZ is hidden on the public feed: its own lane, account C (engine/account_c tag "acctc_") and BLITZ on each Rapid
+# (engine/rapid_blitz tags "acctrb", "acctrb2", "acctrb3")
+OP_HIDDEN = re.compile(r"blitz|^acctc(?:_|$)|^acctrb\d*(?:_|$)", re.I)
 
 
 def order_problems(root: str = ROOT, now=None) -> dict | None:
@@ -594,7 +597,8 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
         rows = []
         for p in _glob.glob(os.path.join(root, "data", "ninjatrader_state*.json")):
             name = os.path.basename(p)
-            if name in OP_SKIP or name.startswith("_") or "blitz" in name.lower():   # rt: BLITZ stays hidden on the public feed
+            tag = name[len("ninjatrader_state"):-len(".json")].strip("_")
+            if name in OP_SKIP or name.startswith("_") or "blitz" in name.lower() or OP_HIDDEN.search(tag):   # BLITZ stays hidden
                 continue
             op = _d(read_json(p, {})).get("order_problem")
             if not isinstance(op, dict) or not op.get("text"):
@@ -602,7 +606,6 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
             t = int(num(op.get("t")) or 0)
             if not t or now - t > OP_MAX_AGE_S:
                 continue
-            tag = name[len("ninjatrader_state"):-len(".json")].strip("_")
             lane = OP_LANES.get(tag) or re.sub(r"\d{3,}", "#", tag)[:16]
             rows.append((t, lane, re.sub(r"\d{6,}", "#", str(op["text"]))[:100]))
         rows.sort(reverse=True)
