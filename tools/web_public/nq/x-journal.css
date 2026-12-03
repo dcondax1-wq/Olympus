@@ -36,6 +36,7 @@
 .xj-herok { width: 100%; font-size: 12px; letter-spacing: .04em; color: var(--xj-dim); }
 .xj-cov { margin: 4px 0 10px; min-height: 1.4em; font: 700 13px/1.35 system-ui, sans-serif; color: var(--x-soft, #cfcadb); }
 .xj-cov.partial { color: var(--xj-gold); }
+.xj-srcl { margin: -6px 0 10px; min-height: 1.3em; font: 600 11px/1.3 var(--x-mono, ui-monospace, monospace); color: var(--xj-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xj-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .xj-stat { padding: 7px 10px; border-radius: 12px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .18); min-width: 0; }
 .xj-stat small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--xj-dim); }
