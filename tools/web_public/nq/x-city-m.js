@@ -10,8 +10,8 @@
 // Data: x-worlds-landm.js city() (the live bars post, else the dated futures file) + x-worlds-m.js accountsPlanets() (accounts snapshot).
 // 3D: the ONE shared engine (NQX.gl.view); 3D off -> a 2D poster of the same skyline. Text via textContent only. Sends nothing.
 // API: window.NQX.city.mount(el, ctx = { base?, demo? }) -> { refresh(), model(), destroy() }
-import * as LAND from './x-worlds-landm.js?v=4';
-import * as WM from './x-worlds-m.js?v=11';
+import * as LAND from './x-worlds-landm.js?v=5';
+import * as WM from './x-worlds-m.js?v=12';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
@@ -85,7 +85,7 @@ const LAKE_F = 'uniform vec3 uC; uniform float uOn; uniform float uT; varying ve
   + 'void main(){ float e = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y) * smoothstep(0.0, 0.03, vUv.x) * smoothstep(1.0, 0.97, vUv.x);'
   + ' float wav = 0.6 + 0.4 * sin(vUv.x * 90.0 - uT * 1.6 + sin(vUv.y * 9.0) * 2.0);'
   + ' float rim = smoothstep(0.35, 0.0, abs(vUv.y - 0.5) - 0.32);'
-  + ' gl_FragColor = vec4(uC * (e * wav * 0.32 * uOn + rim * (0.12 + 0.3 * uOn)), (e * 0.6 * uOn + rim * 0.4)); }';
+  + ' float near = smoothstep(0.0, 0.45, vUv.x);' + ' gl_FragColor = vec4(uC * (e * wav * 0.26 * uOn + rim * (0.08 + 0.22 * uOn)) * near, (e * 0.5 * uOn + rim * 0.3) * near); }';
 const SKY_F = 'uniform float uNight; uniform float uT; varying vec3 vP;'
   + 'float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
   + 'void main(){ vec3 d = normalize(vP); float y = d.y;'
@@ -127,15 +127,15 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
     let rise = 0;   // the city grows out of the ground on arrival (0 -> 1), tower by tower from the open to now
     // lakes
     let lk = 0;
-    const lakes = [], ships = [], dists = [], JOBS = [];
+    const lakes = [], ships = [], dists = [], JOBS = [], PLATES = [];
     const lakeJob = (L) => {
       const col = h.color(L.side > 0 ? 'gold' : 'mint');
       const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uC: { value: col }, uOn: { value: L.taken ? 0.12 : 1 }, uT: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv.yx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: LAKE_F });
-      const lake = new T.Mesh(new T.PlaneGeometry(0.55, LEN + 1.5), mat); lake.rotation.x = -Math.PI / 2; lake.position.set(L.x, 0.03, Z0 - LEN / 2); S.add(lake);
+      const lake = new T.Mesh(new T.PlaneGeometry(0.32, LEN + 1.5), mat); lake.rotation.x = -Math.PI / 2; lake.position.set(L.x, 0.03, Z0 - LEN / 2); S.add(lake);
       if (!L.taken) {   // only the full pools get a plate in the sky (the drained ones are in the strip below): staggered, never stacked
         const lab = WM.plate(T, L.label.split(' / ')[0].replace(' (part)', ''), px(L.price), L.side > 0 ? COL.gold : COL.mint);
-        lab.scale.multiplyScalar(1.9); lab.position.set(L.x, 2.4, Z0 - LEN * (0.3 + 0.16 * lk)); lk += 1; S.add(lab); COST.plates += 1;
+        lab.scale.multiplyScalar(1.9); lab.position.set(L.x, 2.4, Z0 - LEN * (0.3 + 0.16 * lk)); lk += 1; S.add(lab); COST.plates += 1; PLATES.push(lab);
       }
       let spark = null, em = null;
       if (L.taken && L.ix !== null) {
@@ -183,7 +183,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       }
       const glow = h.glowSprite(col, hgt * 1.4); glow.material.opacity = P.armed === 'armed' || P.armed === 'on' ? 0.45 : 0.15; glow.position.y = hgt * 0.6; g.add(glow);
       const lab = WM.plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint);
-      lab.scale.multiplyScalar(nD > 4 ? 2.2 : 2.5); lab.position.set(0, (nD > 3 ? topH * 0.55 + 0.4 : hgt + 1.3) + (nD > 3 && i % 2 ? 1.4 : 0), 0); g.add(lab); COST.plates += 1;   // 4+ accounts: two even rows over the tallest district, never stacked
+      lab.scale.multiplyScalar(nD > 4 ? 2.2 : 2.5); lab.position.set(0, (nD > 3 ? topH * 0.55 + 0.4 : hgt + 1.3) + (nD > 3 && i % 2 ? 1.4 : 0), 0); g.add(lab); COST.plates += 1; PLATES.push(lab);   // 4+ accounts: two even rows over the tallest district, never stacked
       S.add(g); return { g, P, hgt };
     };
     PL.forEach((P, i) => JOBS.push(() => dists.push(distJob(P, i))));
@@ -211,6 +211,11 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         });
         picks.length = 0; const w = view.clientWidth, hh = view.clientHeight;
         dists.forEach((D) => { tmp.set(D.g.position.x, D.hgt * 0.75, D.g.position.z).project(cam); picks.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: 40, i: D.P.i }); });
+        for (const pl of PLATES) {   // critic v8 r1: a plate near the card edge grows toward the middle, never off the card
+          pl.getWorldPosition(tmp); tmp.project(cam);
+          const cx = tmp.x > 0.45 ? 0.5 + Math.min(0.5, (tmp.x - 0.45) * 2.2) : tmp.x < -0.45 ? 0.5 - Math.min(0.5, (-0.45 - tmp.x) * 2.2) : 0.5;
+          pl.center.x += (cx - pl.center.x) * Math.min(1, dt * 6);
+        }
         const ms = performance.now() - c0; COST.frames += 1; if (ms > COST.max) COST.max = ms;
       },
       resize() {},
@@ -264,6 +269,7 @@ export function mount(host, ctx) {
       r.textContent = `${L.label} ${px(L.price)} · ${L.taken ? `taken ${L.at ? etParts(L.at).hm : ''}` : 'full'}`; lakesEl.appendChild(r);
     }
     if (Lo && !Lo.lakes.length) lakesEl.appendChild(el('span', 'xc-lake', 'No levels in this data yet'));
+    else if (Lo && !Lo.lakes.some((L) => L.taken)) lakesEl.appendChild(el('span', 'xc-lake xc-lake-none', 'No pool taken yet this session'));
     distEl.textContent = '';
     PL.forEach((P) => {
       const b = el('button', 'xc-dist'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.key = P.key; b.dataset.armed = P.armed;

@@ -31,7 +31,8 @@ export function landOf(post) {
   const tf = num(post.tf) || B.TF, lastT = raw[raw.length - 1][0], lm = sessionMin(lastT);
   const open = lm === null ? lastT - 6.5 * 3600 : lastT - lm * 60;          // the halt / weekend edge: the last 6.5 hours
   const vol = Array.isArray(post.vol) && post.vol.length === raw.length ? post.vol : null;
-  const idx = []; for (let i = 0; i < raw.length; i += 1) if (raw[i][0] >= open) idx.push(i);
+  let idx = []; for (let i = 0; i < raw.length; i += 1) if (raw[i][0] >= open) idx.push(i);
+  if (idx.length < 36) { idx = []; for (let i = Math.max(0, raw.length - 276); i < raw.length; i += 1) idx.push(i); }   // just after 18:00 ET: the last ~23 h
   if (idx.length < 2) return null;
   const t0 = raw[idx[0]][0], path = idx.map((i) => raw[i][4]);   // the bars in order (a gap in the feed is not drawn as a cliff)
   const act = vol ? idx.map((i) => Math.max(0, num(vol[i]) || 0)) : null;   // no volume from the PC = no rivers (never a stand-in)
@@ -160,7 +161,8 @@ export function city() {
   if (live) { try { raw = B.unpack(live); } catch (_) { raw = []; } } else if (file && Array.isArray(file.bars)) raw = file.bars.filter((b) => Array.isArray(b) && b.length >= 5);
   if (raw.length < 2) return null;
   const lastT = raw[raw.length - 1][0], lm = sessionMin(lastT), open = lm === null ? lastT - 6.5 * 3600 : lastT - lm * 60;
-  const bars = raw.filter((b) => b[0] >= open);
+  let bars = raw.filter((b) => b[0] >= open);
+  if (bars.length < 36) bars = raw.slice(-Math.min(raw.length, 276));   // a session just opened (18:00 ET): keep the one before in view
   const L = [];
   if (live) {   // the PC's own levels (prior day / Globex) + the sessions' highs and lows (nqbars.levels)
     let lv = { levels: [] }; try { lv = B.levels(raw, live, num(live.tick) || 0.25); } catch (_) { /* none */ }

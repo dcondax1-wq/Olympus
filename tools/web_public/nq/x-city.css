@@ -38,3 +38,6 @@ html.nqgl-off .xc-poster { opacity: 1 !important; }
 .xc-dv { font: 700 16px/1.2 var(--x-data); font-variant-numeric: tabular-nums; }
 @media (min-width: 700px) { .xc-dists { grid-template-columns: repeat(4, 1fr); min-height: 64px; } }
 @media (prefers-reduced-motion: reduce) { .xc-dist { transition: none; } }
+/* critic v8 r1: one label per level - with the 3D on, full pools are labelled in the sky; the strip keeps the drained ones (+ their time) */
+html:not(.nqgl-off) .xc-lake[data-taken="0"] { display: none; }
+html.nqgl-off .xc-lake-none { display: none; }
