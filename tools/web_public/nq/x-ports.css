@@ -219,3 +219,5 @@
 .xp-root .xp-jack-t { font: 700 10.5px/1 var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); letter-spacing: .05em; fill: rgba(235, 233, 241, .78); }
 .xp-root .xp-jack.is-stale .xp-jack-t, .xp-root .xp-jack.is-down .xp-jack-t { fill: #ff6b81; }
 .xp-foot { min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.xp-packet { fill: #e6fff0; }
+.xp-packet.is-bad { fill: #ff6b81; }
