@@ -335,6 +335,17 @@ def browser() -> None:
             except ImportError:
                 print("SKIP backdrop pixel (no PIL)")
             ctx.close()
+        # v8. no per-frame writes to <html> classes (each real flip restyles the whole page): motion's finding
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        p = ctx.new_page()
+        p.goto(url + "?gl=high&glmode=direct")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 5", timeout=25000)
+        n_html = p.evaluate("""(async () => { const cl = document.documentElement.classList; let n = 0;
+          ['add', 'remove', 'toggle'].forEach(k => { const o = cl[k].bind(cl); cl[k] = function () { n++; return o.apply(null, arguments); }; });
+          const f0 = NQX.gl.stats().frames; for (let i = 0; i < 6; i++) { scrollBy(0, 30); await new Promise(r => setTimeout(r, 300)); }
+          return [n, NQX.gl.stats().frames - f0]; })()""")
+        check("v8. <html> classList untouched while drawing and scrolling (frames ran, <= 2 class writes)", n_html[1] > 0 and n_html[0] <= 2, n_html)
+        ctx.close()
         # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io

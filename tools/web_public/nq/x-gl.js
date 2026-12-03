@@ -60,7 +60,7 @@
     if (d.getElementById('nqglCrit')) return;
     var st = d.createElement('style'); st.id = 'nqglCrit';
     st.textContent = 'html.nqgl-amb{background:#000}html.nqgl-amb body,html.nqgl-amb[data-theme] body,html.nqgl-amb[data-oly-scheme] body{background:transparent!important}' +
-      '.nqgl-canvas{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}html:not(.nqgl-live):not(.nqgl-show) .nqgl-canvas{opacity:0}' +
+      '.nqgl-canvas{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}html:not(.nqgl-live) .nqgl-canvas:not(.nqgl-show){opacity:0}' +
       '.nqgl-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}' +
       '.nqgl-hole{background-color:transparent!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
     (d.head || d.documentElement).insertBefore(st, (d.head || d.documentElement).firstChild);   // first: x-gl.css (later) wins on looks
@@ -380,7 +380,7 @@
   function toOff(why) {
     if (why) warn('3D off: ' + why);
     S.q = 'off'; stop();
-    d.documentElement.classList.remove('nqgl-live', 'nqgl-show');
+    d.documentElement.classList.remove('nqgl-live'); showDirect(false, true);
     d.documentElement.classList.add('nqgl-off');
     S.views.forEach(function (v) { disposeView(v); showPoster(v); });
     finishReady();
@@ -483,7 +483,7 @@
     // lightning flash: A.activeUntil); a slow 8 fps drift otherwise (none on software GL); frozen after 20 s idle or while scrolling
     var active = tNow < (A.activeUntil || 0), every = active ? 32 : (B.probeMs === 'software' ? 1e9 : 125);
     var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && !warming && tNow - A.at >= every));   // the world holds still while a view warms up
-    d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
+    showDirect(directs.length > 0);
     if (!blits.length && !ambDue && !directs.length && !(amb && scrolling)) { S.last = S.lastRaf = 0; return; }   // nothing to draw: sleep until kick()
     if (!blits.length && !dNeed && !ambDue && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // nothing moved
     var gap = S.last ? tNow - S.last : 1000;
@@ -513,6 +513,15 @@
       try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) { if (v.frames === 1) firsts++; S.rendered.push(v.handle); } } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
+  }
+  /* direct views need the canvas visible even without the ambient: a class on the CANVAS (not <html>, whose flips restyle the
+     whole page), written only on a real change, and off only after 600 ms without direct views (no flicker on a frame gap) */
+  function showDirect(on, now2) {
+    var t = now();
+    if (on) S.showSeen = t;
+    var want = on || (!now2 && t - (S.showSeen || 0) < 600);
+    if (want === !!S.showOn || !S.canvas) return;
+    S.showOn = want; S.canvas.classList.toggle('nqgl-show', want);
   }
   function sizeCanvas(list) {
     var W = d.documentElement.clientWidth || w.innerWidth, Hh = w.innerHeight;
@@ -1062,7 +1071,7 @@
       return Promise.resolve(DOE ? 'device' : 'pointer');
     },
     get x() { return TL.x; }, get y() { return TL.y; }, get source() { return TL.src; },
-    get enabled() { return !tiltOff(); }, set enabled(on) { TL.disabled = !on; if (!on) { TL.tx = TL.ty = 0; } kick(); },   // a user setting / tests
+    get enabled() { return !tiltOff(); }, set enabled(on) { TL.disabled = !on; if (!on) { TL.tx = TL.ty = 0; } A.drawn = false; A.activeUntil = now() + 1500; kick(); },   // a user setting / tests
     set: function (x, y) { if (TL.src === 'frame') return; TL.tx = Math.max(-1, Math.min(1, +x || 0)); TL.ty = Math.max(-1, Math.min(1, +y || 0)); TL.src = TL.src || 'api'; S.inputAt = now(); A.activeUntil = now() + 1500; kick(); }   // tests / lanes
   };
   var world = {

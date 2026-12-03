@@ -56,3 +56,8 @@ jumps), 340 ms + up to 280 ms by distance (pass `{ms}` to force). FOV kick + chr
   world's hill / sun don't show through your stage window. Works in copy and direct mode, in the element's rounded shape.
   `NQX.gl.view(el, setup, { backdrop: 'opaque', host: card, fx: {...} })`. Off by default (cards that should show the world keep it).
   Use it for stages that own their rect: brain, city / research hubs, accounts vaults.
+
+## Head 4 (motion: no page restyles)
+- The "direct views visible" flag is a class on the CANVAS (`.nqgl-canvas.nqgl-show`), not on <html>, written only on a real change
+  and cleared only after 600 ms without direct views. Test: <html> classList untouched while drawing + scrolling.
+- Toggling tilt (or tilt.set) wakes the world so the camera settles (render on demand).
