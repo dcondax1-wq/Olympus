@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash", "cockpit")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash7", "cockpit")
 NOW = 1796307420                       # Thu 2026-12-03 09:17 ET (14:17 UTC)
 
 
@@ -121,8 +121,13 @@ def browser(shots):
                   return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), s.querySelector('.xc-btag').textContent]; }""")
                 check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
                       abs((1 - bt[0]) - 0.2447) < 0.03 and (bt[1].startswith("26,786.00 · +0.8R") or reduced is False and " · +0.8R" in bt[1]), bt)
-                trio = p.evaluate("[...document.querySelectorAll('#xc-long .x-tile__v')].map((e) => e.textContent)")
-                check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
+                p.wait_for_timeout(400)
+                trio = p.evaluate("['risk', 'stop', 'tgt'].map((k) => document.querySelector('#xc-long .xc-meter [data-k=' + k + ']').textContent)")
+                check("c11 energy meter ends: 1R $450, to stop $825, to target $3,225" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
+                mt = p.evaluate("""() => { const m = document.querySelector('#xc-long .xc-meter'), b = m.querySelector('.xc-m-bar').getBoundingClientRect(), e = m.querySelector('.xc-m-ent').getBoundingClientRect(), k = m.querySelector('.xc-m-mk').getBoundingClientRect();
+                  return [(e.left + e.width / 2 - b.left) / b.width, (k.left + k.width / 2 - b.left) / b.width, m.querySelector('.xc-m-chg').className]; }""")
+                check("c18 energy meter: entry at 11% (stop 26,717.25 .. target 27,054.75), the charge mint up to the price at 20%" + tag,
+                      abs(mt[0] - 37.5 / 337.5) < 0.02 and abs(mt[1] - 68.75 / 337.5) < 0.03 and "pos" in mt[2], mt)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
                 g = p.evaluate("""async () => { const G = window.NQX && window.NQX.gl; if (!G) return null; await G.ready; await new Promise((r) => setTimeout(r, 800));
