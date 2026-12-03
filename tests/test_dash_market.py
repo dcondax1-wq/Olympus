@@ -50,7 +50,8 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=1"])
+    check("a. lab-market.html: loads only files on this branch (x-market + pc_feed); the shared kit only with ?kit=1",
+          re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-market.css?v=1", "../pc_feed.js?v=n12", "x-market.js?v=1"] and "q.get('kit') !== '1'" in lab)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -200,6 +201,8 @@ def browser():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=WEB))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/nq/lab-market.html"
+    KIT = all(os.path.exists(os.path.join(NQ, f)) for f in ("x-design.js", "x-icons.js", "x-gl.js"))   # the shared kit, when it is on this checkout
+    print("   kit:", "loaded (?kit=1)" if KIT else "not on this branch (the deck's own look)")
     try:
         with sync_playwright() as pw:
             br = pw.chromium.launch()
@@ -208,17 +211,20 @@ def browser():
                     label = f"{w} {'demo' if demo else 'real'}"
                     shot = w == 390 or demo
                     pg = br.new_page(viewport={"width": w, "height": h}, device_scale_factor=2 if shot else 1)
-                    errs, methods = [], []
+                    errs, methods, cons = [], [], []
                     pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+                    pg.on("console", lambda m, cons=cons: cons.append(m.text) if m.type == "error" else None)
                     pg.on("request", lambda r, m=methods: m.append(r.method))
-                    pg.route(re.compile(r"https://[^/]*ntfy[^/]*/.*"), lambda r: r.fulfill(status=404, body=""))   # no outside network in the test
-                    pg.goto(base + ("?demo=1" if demo else ""))
+                    pg.route(re.compile(r"https://[^/]*ntfy[^/]*/.*"), lambda r: r.fulfill(status=200, body=""))   # no outside network in the test
+                    q = "&".join(x for x in ("demo=1" if demo else "", "kit=1" if KIT else "") if x)
+                    pg.goto(base + ("?" + q if q else ""))
                     pg.wait_for_selector(".xm-week", timeout=8000)
                     pg.wait_for_timeout(400)
                     if w == 390 and demo:
                         core(pg)
                     page_checks(pg, label, demo)
                     check(f"c. {label}: no page error, GET only", not errs and set(methods) <= {"GET"}, (errs, set(methods)))
+                    check(f"c. {label}: 0 console errors (no 404s)", not [c for c in cons if "ntfy" not in c], cons)
                     if shot:
                         pg.screenshot(path=os.path.join(SHOTS, f"market_{w}_{'demo' if demo else 'real'}{'_full' if w == 390 else ''}.png"), full_page=True)
                     if w == 390 and demo:
