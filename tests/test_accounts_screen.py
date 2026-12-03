@@ -381,8 +381,8 @@ def part_d():
                     check("d. 390 px: 5 cards from the PC post (the new Rapid EOD 25K #2 last), 'PC 4 min ago' green, the red 7-day banner up",
                           o["keys"] == ["zlarior", "atlas", "rapid1", "fresh25", "rapid2"] and o["pc"] == "PC 4 min ago" and o["lvl"] == "ok" and o["banner"]
                           and "at risk" in o["bt"] and o["k7"] == ["ok", "ok", "bad", "warn", "ok"] and "Rapid EOD 25K #2" in o["h"], o)
-                    check("d. the words: +$401 funded, Keep-alive ON, LIT · ARMED, BLITZ · paper only, no ··dddd, MFFU's last day",
-                          all(s in o["txt"] for s in ("+$401", "Keep-alive ON", "LIT · ARMED", "BLITZ · paper only", "MFFU's last day", "1st payout")) and "··0007" not in o["txt"], o["txt"][:300])
+                    check("d. the words: +$401 funded, Keep-alive ON, LIT · ARMED, never BLITZ (hidden since publish 4), no ··dddd, MFFU's last day",
+                          all(s in o["txt"] for s in ("+$401", "Keep-alive ON", "LIT · ARMED", "MFFU's last day", "1st payout")) and "blitz" not in o["txt"].lower() and "··0007" not in o["txt"], o["txt"][:300])
                 else:
                     check("d. every account traded: no banner, every clock green", not o["banner"] and set(o["k7"]) == {"ok"}, o)
                 check(f"d. {name}: taps >= 44 px, no sideways scroll, nothing fetched off the site (ntfy mocked), no console error",

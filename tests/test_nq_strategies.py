@@ -280,9 +280,9 @@ def browser():
     for k in ("full-390", "full-1440"):
         s = out[k]
         C = {c["id"]: c for c in s["cards"]}
-        check(f"c. {k}: 6 cards, totals +$2,577, MACD +$1,695 week, LIT armed, BLITZ off, regimes drawn, room links, SAMPLE banner, as-of line",
-              list(C) == ["lit", "atlas_ema", "atlas_macd", "atlas_sr", "blitz", "poseidon"] and s["week"] == "+$2,577" and C["atlas_macd"]["tiles"][0] == "+$1,695"
-              and C["atlas_macd"]["last"][0] == "+$1,695" and C["lit"]["state"] == "Armed · live" and C["blitz"]["state"] == "Off (paper)" and C["lit"]["regs"] == 4
+        check(f"c. {k}: 5 cards (BLITZ hidden on the public page since publish 4), totals +$2,577, MACD +$1,695 week, LIT armed, regimes drawn, room links, SAMPLE banner, as-of line",
+              list(C) == ["lit", "atlas_ema", "atlas_macd", "atlas_sr", "poseidon"] and s["week"] == "+$2,577" and C["atlas_macd"]["tiles"][0] == "+$1,695"
+              and C["atlas_macd"]["last"][0] == "+$1,695" and C["lit"]["state"] == "Armed · live" and "blitz" not in C and C["lit"]["regs"] == 4
               and C["poseidon"]["room"] == "strat.html?s=poseidon" and s["sample"] and s["asof"].startswith("Research as of Dec 1, 4:00 PM ET") and s["pc"] == "PC reported 2 min ago",
               (s["week"], [c["tiles"][:1] for c in s["cards"]], s["asof"], s["pc"]))
     n = out["nofile-390"]

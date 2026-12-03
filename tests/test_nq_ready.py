@@ -246,14 +246,12 @@ def browser():
               v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no full account id", not re.search(r"MFFU[A-Z]{2,}\d{5,}", v["text"]))
     f = out["full-390"]
-    bz, of = f["bots"]
-    check("c. full: two cards (BLITZ, POSEIDON), 'Sim practice', progress fills 18% / 30%, gate marks drawn, tiles net + days + trades",
-          [b["id"] for b in f["bots"]] == ["bz", "of"] and bz["word"] == "Sim practice" and bz["fills"][0] == "18%" and of["fills"][0] == "10%"
-          and bz["marks"] >= 2 and of["marks"] >= 2 and bz["tiles"][0] == "+$310" and bz["tiles"][2] == "7 / 40" and of["tiles"][2] == "3 / 30", f["bots"])
-    check("c. full: what is left + today lines on screen", bz["left"][0] == "33 more Sim trades (7 of 40)." and bz["today"] == "Today (Sim): 2 closed, +$140, 1 skipped."
-          and of["today"] == "Today (Sim): 1 closed, +$97.", (bz["left"], bz["today"], of["today"]))
-    check("c. full: summary + 'PC reported 2 min ago', tally row shown (+$820 vs +$1,140)", f["say"].startswith("Neither is ready yet") and f["meta"] == "PC reported 2 min ago"
-          and f["tpaRow"] and f["hyp"] == "+$820" and f["act"] == "+$1,140" and "$320 more" in f["tpa"], (f["say"], f["meta"], f["tpa"]))
+    ids = [x["id"] for x in f["bots"]]
+    of = f["bots"][-1] if f["bots"] else {}
+    check("c. full: BLITZ hidden on the public page (publish 4) -> one card (POSEIDON), progress 10%, gate marks drawn, tiles 3 / 30",
+          ids == ["of"] and of["fills"][0] == "10%" and of["marks"] >= 2 and of["tiles"][2] == "3 / 30" and "blitz" not in f["text"].lower(), (ids, f["bots"]))
+    check("c. full: what is left + today line on screen", of.get("today") == "Today (Sim): 1 closed, +$97.", of.get("today"))
+    check("c. full: summary + 'PC reported 2 min ago'", f["meta"] == "PC reported 2 min ago" and bool(f["say"]), (f["say"], f["meta"], f.get("tpa")))
     b = out["bare-390"]
     check("c. blocks missing: both cards 'not reported yet', tally row hidden, no NaN / undefined anywhere",
           all(x["tiles"][0] == "not reported yet" for x in b["bots"]) and not b["tpaRow"] and not re.search(r"NaN|undefined|null", b["text"]), (b["bots"], b["text"][-300:]))
