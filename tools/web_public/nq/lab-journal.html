@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Trade Journal · lab</title>
+<!-- DASH v5 lane "journal" lab: mounts nq/x-journal.js alone. ?demo=1 = fixture trades (stamped DEMO); no flag = the real trades
+     (../trading/trades.json src "live" + the PC feed when pc_feed.js has one). Not linked from the site; the frame lane wires the module. -->
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="x-design.css?v=1">
+<script defer src="x-design.js?v=1"></script>
+<link rel="stylesheet" href="x-journal.css?v=1">
+<style>html, body { margin: 0; background: #000; } body { padding: 12px 16px 40px; overflow-x: hidden; } .lab { font: 12px system-ui, sans-serif; color: #6f6485; margin: 0 0 8px; }</style>
+<script src="../pc_feed.js?v=n11"></script>
+</head>
+<body>
+<p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b">demo</a> · <a href="?" style="color:#f1c14b">real</a></p>
+<div id="journal"></div>
+<script type="module">
+  import './x-journal.js?v=1';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
+  const demo = /[?&]demo=1\b/.test(location.search);
+  const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo });
+  boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
+  // the page's own data path (what the frame lane passes): the PC status post + the chart posts (the bot's fills + recent 5-min bars)
+  async function chartPosts(lite) {
+    try {
+      const B = await import('./nqbars.js?v=b2'), C = await import('./replaycore.js?v=1');
+      const feed = await (await fetch('../status_feed.json', { cache: 'no-cache' })).json(), posts = [];
+      for (const u of B.feedUrls(feed)) {
+        const r = await fetch(u, { cache: 'no-cache' }).catch(() => null); if (!r || !r.ok) continue;
+        for (const line of (await r.text()).split('\n')) { if (!line.trim()) continue; try { const q = await B.parseVerified(line, feed, Date.now() / 1000); if (q && !posts.some((x) => x.rt === q.rt && x.t0 === q.t0)) posts.push(q); } catch (e) { /* next */ } }
+      }
+      if (!posts.length) return null;
+      posts.sort((a, b) => (+a.rt || +a.t || 0) - (+b.rt || +b.t || 0));
+      const closed = []; for (const q of posts) for (const x of q.closed || []) if (x && !closed.some((y) => y.k === x.k && y.t === x.t)) closed.push(x);
+      return { bars: { ...posts[posts.length - 1], closed }, candles: C.mergeBars(...posts.map((q) => B.unpack(q))) };
+    } catch (e) { return null; }
+  }
+  if (!demo && window.PC_FEED && window.PC_FEED.fetchLatest) {
+    Promise.race([window.PC_FEED.fetchLatest({ feedUrl: new URL('../status_feed.json', location.href).href }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))])
+      .then(async (lite) => { if (!(lite && (lite.at || lite.board))) return; const cp = await chartPosts(lite); window.NQX.journal.last.update({ lite, ...(cp || {}) }); });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,729 @@
+// NQ TRADE JOURNAL (DASH v5 lane "journal", 2026-12-03). Every bot trade as a rich card (newest first): date / time ET, the account's
+// public name, side, entry / stop / exit, $ then R, the rule that closed it, time in trade and a mini chart (the real 5-minute bars of that
+// day when published, else a clearly labelled SKETCH from entry / stop / exit). Filters (account, bot, win / loss, month) + search.
+// Tap a card: a full-screen REPLAY of the trade bar by bar (play / pause / speed / scrub) with entry, stop and target lines and a narrated
+// caption built from the bot's own logged steps (replay/<day>.json: "swept Asia high ... -> LIT short at 29,945, stop 29,987.50").
+// The rules come from the existing replay engine (replaycore.js: frame, walk, whyTxt, et, cmeDay, nameOf, group); sharecard.js draws the
+// Share image (names only). Owner notes per trade live in localStorage ONLY (try/catch; one phone, never uploaded; the UI says so).
+// Data (GET only): ../trading/trades.json (the PC's real MFFU trades, src "live"), the PC feed the page already loaded (ctx.feed: ext "at"
+// + board.trades, through livecore.trades), replay/<cmeDay>.json for bars + the bots' step log. Demo (?demo=1 / ctx.demo): fixture trades
+// stamped DEMO. Real mode shows real trades only, each with its source date. BLITZ / acctc / acctrb* never. Never an account id or digit run.
+// Text only through textContent. Safari 16 (ES module like nq.js). Reduced motion: no autoplay, no card motion. Hook: window.NQX.journal.
+import * as C from './replaycore.js?v=1';
+// livecore.js (the PC feed reader) and sharecard.js (the Share image) load only when needed (V5 speed budget: first screen light)
+let L = null;
+const loadLive = () => import('./livecore.js?v=3').then((m) => (L = m)).catch(() => null);
+const loadCard = () => import('./sharecard.js?v=4');
+/** sharecard.js's cleanName, kept here so the list never waits for the share module: digit runs >= 4, firm ids, e-mails go */
+function cleanName(s) {
+  let t = String(s || '').replace(/\S+@\S+/g, '').replace(/\b[A-Z]{2,8}[-_]?\d{4,}\w*\b/gi, '').replace(/\.{2,}\s*\d+/g, '')
+    .replace(/#?\b\d{4,}\b/g, '').replace(/#\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/^[-·:,]+|[-·:,]+$/g, '').trim();
+  return t.slice(0, 26) || 'Account';
+}
+
+const NOTE_KEY = 'nqx.journal.notes.v1';
+const HIDE = /blitz|^acctc$|^acct_c$|^acctrb/i;
+const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
+const num = C.num;
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const clear = (el) => { while (el && el.firstChild) el.removeChild(el.firstChild); };
+const px = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const money = (v) => C.usd(v, true);
+const rtxt = (v) => (num(v) === null ? '' : `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(2)}R`);
+const tone = (v) => (num(v) === null ? '' : Math.round(v) > 0 ? 'pos' : Math.round(v) < 0 ? 'neg' : 'flat');
+const dur = (s) => { if (num(s) === null || s < 0) return '-'; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+const ago = (t) => { const s = Date.now() / 1000 - t; if (!(s >= 0)) return ''; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`; };
+const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
+const addDays = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const shortDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+const monthKey = (day) => String(day || '').slice(0, 7);
+const monthName = (k) => { try { return new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return k; } };
+const longDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
+/** a public account name: no digit runs, no ids, never BLITZ */
+export function label(s) { const t = cleanName(String(s || '').replace(/\.{2,}\s*\d*/g, '')); return HIDE.test(t) ? '' : t; }
+/** the plan names without a stage (the stage comes from the data at trade time: stageAt) */
+const BASE = { '50k': '50K', '25k2': '25K #2', rapid: 'Rapid 25K', atlas: 'ATLAS 25K' };
+const baseName = (k, fallback) => BASE[k] || (/^rapid\d$/.test(k) ? `Rapid 25K #${k.slice(5)}` : fallback);
+const LIFE_K = { atlas: 'atlas', lit: '50k', mffu50k_eval: '50k', rapid: 'rapid', 'x:b25k_2': '25k2', b25k_2: '25k2' };
+/**
+ * each account's stage from the PC feed: life.acc (stage now) + mf.a (sd = the start day of that account; a "funded" account's start = its
+ * funded day). {k: {stage, funded}}. A trade before the funded day was the eval; unknown = no stage shown.
+ */
+export function stages(lite) {
+  const out = {}, L0 = lite && typeof lite === 'object' ? lite : {};
+  const acc = L0.life && L0.life.acc && typeof L0.life.acc === 'object' ? L0.life.acc : {};
+  for (const id of Object.keys(acc)) { const k = LIFE_K[id] || C.nameOf(id).k; const st = String((acc[id] || {}).stage || '').toLowerCase(); if (k !== 'other' && (st === 'eval' || st === 'funded')) out[k] = { stage: st, funded: null }; }
+  const mf = L0.mf && Array.isArray(L0.mf.a) ? L0.mf.a : [];
+  for (const a of mf) {
+    if (!a || !a.id) continue; const k = LIFE_K[a.id] || C.nameOf(a.id).k; if (k === 'other') continue;
+    const funded = /funded/i.test(String(a.nm || '')), sd = /^\d{4}-\d{2}-\d{2}$/.test(String(a.sd || '')) ? a.sd : null;
+    out[k] = out[k] || { stage: funded ? 'funded' : '', funded: null };
+    if (funded && sd) { out[k].stage = 'funded'; out[k].funded = sd; }
+    const ft = num(a.ft); if (funded && ft) { out[k].stage = 'funded'; out[k].fundedT = ft; }   // a funded-start time, when the PC sends one
+  }
+  return out;
+}
+/** the stage at the trade: eval accounts were always evals; a funded account was an eval up to and on its funded day; else '' */
+export function stageAt(info, day, t) {
+  if (!info) return '';
+  if (info.stage === 'funded' && info.fundedT && num(t) !== null) return t > info.fundedT ? 'funded' : 'eval';
+  if (info.stage === 'eval') return 'eval';
+  // the funded day itself belongs to the eval (that day's trade is the one that passed it: 11-17 ATLAS +$1,792 cleared the target);
+  // funded = strictly after it, or after a funded-start time when the feed sends one (info.fundedT)
+  if (info.stage === 'funded') return info.fundedT ? null : info.funded ? (day > info.funded ? 'funded' : 'eval') : '';
+  return '';
+}
+/** the same account under one public name in both sources (the replay engine's names: 50K eval, 25K #2 eval, Rapid 25K, ATLAS funded) */
+export function acctKey(id, an, bot) {
+  const n = C.nameOf(id); if (n.k !== 'other') return n.k;
+  const s = String(an || '');
+  if (/atlas/i.test(s) || bot === 'ATLAS') return 'atlas';
+  if (/50k/i.test(s)) return '50k';
+  if (/25k\s*#?2/i.test(s)) return '25k2';
+  if (/rapid/i.test(s)) return 'rapid';
+  return 'other';
+}
+export function pubName(id, an, bot) {
+  const n = C.nameOf(id); if (n.k !== 'other') return n.name;
+  const s = String(an || '');
+  if (/zlarior|50k/i.test(s)) return '50K eval';
+  if (/atlas/i.test(s) && /fund/i.test(s)) return 'ATLAS funded';
+  return label(s) || (bot === 'ATLAS' ? 'ATLAS funded' : 'Account');
+}
+/** win / loss / flat by $ (R when no $) */
+export function result(t) { const v = num(t.usd) !== null ? Math.round(t.usd) : num(t.r) !== null ? Math.round(t.r * 10) : null; return v === null ? 'open' : v > 0 ? 'win' : v < 0 ? 'loss' : 'flat'; }
+
+/* =========================================================================================== data: real */
+/** trades.json -> journal rows: src "live" only (the PC's real MFFU fills), names cleaned, BLITZ never */
+export function fromTradesJson(d) {
+  const T = d && Array.isArray(d.trades) ? d.trades : [], out = [];
+  const up = (d && d.upto) || {}, built = d && num(d.cloud_t);
+  for (const r of T) {
+    if (!r || r.src !== 'live' || num(r.t) === null || num(r.e) === null) continue;
+    if (HIDE.test(String(r.acct || '')) || HIDE.test(String(r.ak || '')) || HIDE.test(String(r.an || ''))) continue;
+    const bot = /atlas/i.test(r.bot) ? 'ATLAS' : 'LIT', dir = /short/i.test(r.side) ? -1 : 1;
+    out.push({ id: `tj.${r.id || r.t}`, t: num(r.t), xt: num(r.xt), dir, side: dir === 1 ? 'long' : 'short', bot, member: String(r.m || '').slice(0, 8),
+      k: acctKey(r.acct, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
+      exit: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.k || '').toUpperCase(), risk: num(r.risk), open: num(r.xt) === null,
+      src: 'upload', srcDay: up[bot === 'ATLAS' ? 'live_atlas' : 'live_lit'] || r.day || '', srcT: built });
+  }
+  return out;
+}
+/** the PC feed (ext "at" + board.trades + chart post) -> journal rows, one per account, through the replay engine's own grouping */
+export function fromFeed(lite, bars) {
+  if (!lite || typeof lite !== 'object' || !L) return [];
+  let rows = [];
+  try { rows = L.trades(lite, bars || null); } catch (_) { return []; }
+  const sigs = C.group(rows), out = [], ft = num(lite.t);
+  for (const g of sigs) for (const a of g.accts) {
+    if (HIDE.test(a.k) || a.k === 'other') continue;
+    const bot = g.bot === 'ATLAS' ? 'ATLAS' : 'LIT';
+    const rk = C.riskUsd(a, g);
+    out.push({ id: `fd.${a.k}.${Math.round(a.t || g.t)}`, t: a.t || g.t, xt: a.xt, dir: g.dir, side: g.side, bot, member: g.member || a.member || '',
+      k: a.k, acct: '', qty: a.qty, entry: a.entry ?? g.entry, stop: g.stop ?? a.stop, target: g.target ?? a.target, exit: num(a.exit), usd: a.usd,
+      r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (C.et(ft) || {}).day || '' : '', srcT: ft });
+  }
+  return out;
+}
+/** both sources merged: the same account + side + entry within 2 min = one trade (the feed's fuller / newer row wins the gaps) */
+export function merge(...lists) {
+  const keep = [];
+  const acctK = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9#]/g, '').replace(/zlarior|eval|funded|25k$/g, (m) => (m === '25k' ? m : ''));
+  for (const t of [].concat(...lists).filter((x) => x && num(x.t) !== null).sort((a, b) => a.t - b.t)) {
+    const k = keep.find((x) => x.dir === t.dir && Math.abs(x.t - t.t) <= 120 && (x.k ? x.k === t.k : acctK(x.acct) === acctK(t.acct)));
+    if (!k) { keep.push({ ...t }); continue; }
+    for (const f of ['xt', 'qty', 'entry', 'stop', 'target', 'exit', 'usd', 'r', 'why', 'risk', 'member']) if (k[f] == null || k[f] === '') k[f] = t[f];
+    if (num(t.exit) !== null && t.src === 'feed') k.exit = t.exit;   // the bot's fill (the chart post) beats anything else
+    if (k.xt != null) k.open = false;
+  }
+  return keep.sort((a, b) => b.t - a.t);
+}
+/** finish a row: CME day, month, the $ one R is, the exit price when only $ is known, the haystack for search */
+export function finish(t, st) {
+  const p = C.et(t.t) || {};
+  t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
+  if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay, t.t) || ''; t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
+  const pts = num(t.entry) !== null && num(t.stop) !== null ? Math.abs(t.entry - t.stop) : null;
+  if (num(t.risk) === null && pts && num(t.qty) !== null) t.risk = pts * t.qty * C.PT_USD;
+  if (num(t.r) === null && num(t.usd) !== null && num(t.risk)) t.r = t.usd / t.risk;
+  if (num(t.exit) === null && !t.open && num(t.r) !== null && pts) t.exit = Math.round((t.entry + t.dir * t.r * pts) * 4) / 4, t.exitEst = true;
+  if (!t.why && !t.open && num(t.exit) !== null && pts) {        // no rule sent: read it off the price (stop / target / breakeven), marked
+    const tick = 1.0;
+    if (num(t.stop) !== null && (t.exit - t.stop) * t.dir <= tick) t.why = 'STOP';
+    else if (num(t.target) !== null && (t.exit - t.target) * t.dir >= -tick) t.why = 'TARGET';
+    else if (Math.abs(t.exit - t.entry) <= tick) t.why = 'BE';
+    if (t.why) t.whyEst = true;
+  }
+  t.pts = pts; t.res = result(t);
+  t.hay = [t.etDay, t.hm, t.wd, t.acct, t.stage || '', t.bot, t.member, t.side, C.whyTxt(t.why), t.res, monthName(t.month)].join(' ').toLowerCase();
+  return t;
+}
+
+/* =========================================================================================== data: demo fixtures */
+const ET0 = (y, m, d, hh, mm) => { // an ET wall clock to epoch (EST in winter, EDT before Nov 1): good enough for fixtures
+  const off = (m > 3 && m < 11) || (m === 3 && d >= 8) || (m === 11 && d < 1) ? 4 : 5; return Date.UTC(y, m - 1, d, hh + off, mm) / 1000; };
+const DEMO = [
+  // [y, m, d, hh, mm, bot, member, acct, side, entry, stop, exitR, why, mins, qty, sweep]
+  [2026, 12, 2, 2, 30, 'ATLAS', 'MACD', 'ATLAS funded 25K', 'long', 25600, 25578.75, 8, 'TARGET', 100, 2, 'the London open low'],
+  [2026, 12, 2, 2, 30, 'ATLAS', 'MACD', '50K eval', 'long', 25600, 25578.75, 7.97, 'TARGET', 100, 3, 'the London open low'],
+  [2026, 12, 1, 9, 42, 'LIT', '', '50K eval', 'short', 25810.5, 25842.25, -1.02, 'STOP', 34, 4, 'the overnight high'],
+  [2026, 11, 26, 3, 15, 'LIT', '', '50K eval', 'long', 25040, 25011.75, 4.1, 'TARGET', 141, 4, 'the overnight low'],
+  [2026, 11, 24, 8, 5, 'ATLAS', 'EMA', 'ATLAS funded 25K', 'short', 25390.25, 25431.5, 0, 'BE', 62, 2, 'the Asia high'],
+  [2026, 11, 20, 4, 10, 'LIT', '', '25K #2 eval', 'short', 24820.75, 24851, 2.6, 'TIME', 205, 2, 'the Tokyo high'],
+  [2026, 11, 18, 10, 20, 'ATLAS', 'S/R', 'ATLAS funded 25K', 'long', 24710, 24688.5, -1, 'STOP', 18, 2, 'the opening-range low'],
+  [2026, 11, 13, 6, 40, 'LIT', '', '50K eval', 'long', 25155.5, 25120.25, 8, 'TARGET', 188, 3, 'the Asia low and equal lows'],
+  [2026, 10, 30, 3, 50, 'LIT', '', '50K eval', 'short', 26040, 26079.75, -1.01, 'STOP', 51, 3, 'the Frankfurt high'],
+  [2026, 10, 28, 9, 55, 'ATLAS', 'MACD', 'ATLAS funded 25K', 'long', 25880.25, 25850, 1.5, 'CUT', 96, 2, 'the prior-day low'],
+];
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+/** demo bars that walk: drift up to the sweep, take it by a few ticks, the entry, then the trade's own path to its exit */
+function demoBars(t, xt, dir, entry, stop, exit, seed) {
+  const R = rng(seed), risk = Math.abs(entry - stop), out = [];
+  const t0 = Math.floor(t / 300) * 300 - 14 * 300, t1 = Math.floor(xt / 300) * 300 + 8 * 300;
+  const sweepX = stop + dir * 0.25 * 1;                     // the sweep extreme: 1 tick inside the stop (the stop sits 1 tick beyond)
+  const way = [[t0, entry + dir * risk * 0.9], [t - 1500, entry + dir * risk * 0.3], [t - 600, sweepX], [t, entry], [t + (xt - t) * 0.35, entry + (exit - entry) * 0.45 - dir * risk * 0.25],
+    [xt, exit], [t1, exit + dir * risk * 0.4 * (R() - 0.3)]];
+  let prev = way[0][1];
+  for (let b = t0; b <= t1; b += 300) {
+    let k = 0; while (k < way.length - 2 && way[k + 1][0] <= b) k++;
+    const [a0, p0] = way[k], [a1, p1] = way[k + 1], f = Math.max(0, Math.min(1, (b + 300 - a0) / Math.max(300, a1 - a0)));
+    const c = p0 + (p1 - p0) * f + (R() - 0.5) * risk * 0.22, o = prev;
+    let hi = Math.max(o, c) + R() * risk * 0.16, lo = Math.min(o, c) - R() * risk * 0.16;
+    if (b <= t - 600 && b + 300 > t - 600) { if (dir === 1) lo = sweepX; else hi = sweepX; }            // the sweep bar
+    if (b >= t) { if (dir === 1) lo = Math.max(lo, stop + 0.5); else hi = Math.min(hi, stop - 0.5); }      // after the entry: the stop holds ...
+    if (b + 300 > xt && b <= xt) { if (exit === stop || (dir === 1 ? exit < entry - risk * 0.9 : exit > entry + risk * 0.9)) { if (dir === 1) lo = Math.min(lo, exit); else hi = Math.max(hi, exit); } else { hi = Math.max(hi, exit); lo = Math.min(lo, exit); } }
+    const q = (v) => Math.round(v * 4) / 4;
+    out.push([b, q(o), q(hi), q(lo), q(c)]); prev = c;
+  }
+  return out;
+}
+export function demoTrades() {
+  return DEMO.map((d, i) => {
+    const [y, m, dd, hh, mm, bot, member, acct, side, entry, stop, xr, why, mins, qty, sweep] = d;
+    const dir = side === 'long' ? 1 : -1, t = ET0(y, m, dd, hh, mm), xt = t + mins * 60, risk = Math.abs(entry - stop);
+    const exit = Math.round((entry + dir * xr * risk) * 4) / 4, target = Math.round((entry + dir * (bot === 'LIT' ? 8 : 8) * risk) * 4) / 4;
+    const usd = Math.round((exit - entry) * dir * qty * C.PT_USD - 2.5 * qty);
+    const bars = demoBars(t, xt, dir, entry, stop, exit, 7 + i * 31);
+    const steps = bot === 'LIT' ? [
+      { t: t - 600, text: `Price swept ${sweep} by 3 ticks: the sweep a ${side} needs (LIT step 2)` },
+      { t: t - 300, text: 'displacement + the 5m CISD closed back through: the setup is on (LIT steps 4-5)' }]
+      : [{ t: t - 600, text: `ATLAS ${member}: ${sweep} tested, the signal bar closed back inside` }];
+    return { id: `demo.${i}`, t, xt, dir, side, bot, member, acct, qty, entry, stop, target, exit, usd, r: usd / (risk * qty * C.PT_USD), why, risk: risk * qty * C.PT_USD,
+      open: false, src: 'demo', srcDay: 'fixture', bars, steps, sweep };
+  });
+}
+
+/* =========================================================================================== bars + the bot's step log */
+const DAYS = new Map();   // day -> Promise<{bars, events} | null>
+function getJSON(url) {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 9000) : 0;
+  return fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }).then((r) => (r.ok ? r.json() : null)).catch(() => null).finally(() => clearTimeout(tm));
+}
+function dayData(S, day) {
+  if (!day) return Promise.resolve(null);
+  if (S.candles && S.candles.length) {        // the page's own recent 5-min bars cover days the replay files do not have yet
+    const key = `${day}|c`;
+    if (!DAYS.has(key)) DAYS.set(key, rawDay(S, day).then((d) => { const bars = C.mergeBars(d ? d.bars : [], S.candles); return bars.length ? { bars, events: d ? d.events : [] } : null; }));
+    return DAYS.get(key);
+  }
+  return rawDay(S, day);
+}
+function rawDay(S, day) {
+  if (!DAYS.has(day)) {
+    const known = !S.replayIdx || S.replayIdx.has(day);
+    DAYS.set(day, known ? getJSON(new URL(`replay/${day}.json`, S.base).href).then((d) => (d && Array.isArray(d.bars) ? { bars: d.bars, events: Array.isArray(d.events) ? d.events : [] } : null)) : Promise.resolve(null));
+  }
+  return DAYS.get(day);
+}
+/** the trade's bars window (replaycore.frame) or null */
+function frameOf(t, bars) {
+  if (!bars || !bars.length) return null;
+  const F = C.frame({ t: t.t, xt: t.xt, dir: t.dir, entry: t.entry, stop: t.stop, target: t.target }, bars, 12, 6);
+  return F.bars.length >= 4 ? F : null;
+}
+/** the bot's logged steps for this trade (the replay day's LIT setup whose entry is the nearest, same side; ATLAS: same member) */
+export function stepsFor(t, events) {
+  const E = Array.isArray(events) ? events : [];
+  const ent = E.filter((e) => e.kind === 'entry' && e.side === t.side && (t.bot === 'ATLAS' ? e.bot === 'ATLAS' : e.bot === 'LIT') && Math.abs(e.t - t.t) <= 20 * 60)
+    .sort((a, b) => Math.abs(a.t - t.t) - Math.abs(b.t - t.t))[0];
+  if (!ent) return [];
+  return E.filter((e) => e.id === ent.id && e.kind === 'step' && e.t <= t.t + 60).map((e) => ({ t: e.t, text: String(e.text || '').slice(0, 160) }));
+}
+/** "Price swept the Asia high, Tokyo high" from the bot's step-2 line */
+function sweepOf(steps) {
+  const s = (steps || []).find((x) => /swept/i.test(x.text)); if (!s) return '';
+  const m = /swept\s+(.+?)(?::|\(|$)/i.exec(s.text); return m ? m[1].trim() : '';
+}
+
+/* =========================================================================================== narration */
+/** the caption at time `at` (null = the end): before the entry the setup, then the entry line, open R / $, the exit line */
+export function caption(t, at, closePx) {
+  const pts = t.pts || 0, who = t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'LIT';
+  const sw = t.sweep || sweepOf(t.steps);
+  const entryLine = `${sw ? `Price swept ${sw} → ` : ''}${who} ${t.side} at ${px(t.entry)}, stop ${px(t.stop)}${t.bot === 'LIT' && sw ? (t.dir === 1 ? ' (1 tick under the sweep)' : ' (1 tick over the sweep)') : ''}${pts ? `, ${pts.toFixed(2)} pts` : ''}${num(t.risk) ? ` = ${money(t.risk).replace('+', '')} at risk` : ''}.`;
+  if (at !== null && at < t.t) {
+    const seen = (t.steps || []).filter((s) => s.t <= at);
+    return seen.length ? seen[seen.length - 1].text.replace(/^swept/i, 'Price swept') : `Before the trade: ${who} is watching for its setup.`;
+  }
+  const done = at === null || (t.xt !== null && at >= t.xt);
+  if (!done) {
+    if (num(closePx) === null || !pts) return entryLine;
+    const r = (closePx - t.entry) * t.dir / pts, u = num(t.risk) !== null ? r * t.risk : null;
+    return `In the trade: ${rtxt(r)}${u !== null ? ` (${money(u)})` : ''} open at ${px(closePx)}. ${t.target ? `Target ${px(t.target)}.` : ''}`;
+  }
+  if (t.open) return `Still open. ${entryLine}`;
+  return `Out at ${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' (~ estimate: no fill reported, from the $ and R)' : ''} by ${C.whyTxt(t.why)}: ${money(t.usd)} (${rtxt(t.r)}) after ${dur(t.xt - t.t)}.`;
+}
+
+/* =========================================================================================== drawing */
+const COL = { bg: '#04030a', grid: 'rgba(157,89,238,.10)', up: '#77db89', dn: '#ff5d6c', ink: '#f4effb', dim: '#a99cc2', gold: '#f1c14b', vio: '#9d59ee', red: '#ff5d6c' };
+function setup(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(120, cv.clientWidth || 300), H = Math.max(60, cv.clientHeight || 90);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); return { g, W, H };
+}
+/** the sketch path when no bars are published: entry -> a wobble -> the exit (straight, honest, labelled) */
+function sketchPath(t) {
+  const pts = t.pts || Math.abs((t.exit ?? t.entry) - t.entry) || 10, ex = num(t.exit) ?? t.entry;
+  return [[0, t.entry + t.dir * pts * 0.15], [0.12, t.entry], [0.4, t.entry + (ex - t.entry) * 0.35 - t.dir * pts * 0.3], [0.7, t.entry + (ex - t.entry) * 0.75], [1, ex]];
+}
+/**
+ * draw a trade: bars (candles, up to playhead p = fractional bar index) or the sketch (p in 0..1 of the path).
+ * mini = the card thumbnail (no text but the SKETCH tag).
+ */
+function drawTrade(cv, t, F, p, mini) {
+  const { g, W, H } = setup(cv);
+  const padL = mini ? 4 : 8, padR = mini ? 4 : 8, padT = mini ? 6 : 34, padB = mini ? 6 : 22;
+  const B = F ? F.bars : null;
+  let lo = Infinity, hi = -Infinity;
+  const take = (v) => { if (num(v) !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } };
+  if (B) for (const b of B) { take(b[2]); take(b[3]); } else for (const q of sketchPath(t)) take(q[1]);
+  take(t.entry); take(t.stop); take(t.exit);
+  if (num(t.target) !== null && (!mini || Math.abs(t.target - t.entry) < (hi - lo) * 1.6)) take(t.target);
+  if (!(hi > lo)) { hi = (t.entry || 1) + 1; lo = (t.entry || 1) - 1; }
+  const pad = (hi - lo) * 0.08; hi += pad; lo -= pad;
+  const y = (v) => padT + (hi - v) / (hi - lo) * (H - padT - padB);
+  const n = B ? B.length : 1, cw = (W - padL - padR) / Math.max(1, n), x = (i) => padL + (i + 0.5) * cw;
+  // background + grid
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = COL.grid; g.lineWidth = 1;
+  for (let k = 1; k < 4; k++) { const yy = Math.round(padT + k * (H - padT - padB) / 4) + 0.5; g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); }
+  // zones: risk (red) and reward (mint) from the entry bar on
+  const ex0 = B ? x(F.entryI) - cw / 2 : padL + (W - padL - padR) * 0.12;
+  if (num(t.stop) !== null) { g.fillStyle = 'rgba(255,93,108,.10)'; g.fillRect(ex0, Math.min(y(t.entry), y(t.stop)), W - padR - ex0, Math.abs(y(t.stop) - y(t.entry))); }
+  if (num(t.target) !== null) { g.fillStyle = 'rgba(119,219,137,.08)'; g.fillRect(ex0, Math.min(y(t.entry), y(t.target)), W - padR - ex0, Math.abs(y(t.target) - y(t.entry))); }
+  // level lines
+  const line = (v, col, dash, tag) => {
+    if (num(v) === null) return; const yy = Math.round(y(v)) + 0.5;
+    g.save(); g.strokeStyle = col; g.lineWidth = mini ? 1 : 1.25; g.setLineDash(dash); g.beginPath(); g.moveTo(padL, yy); g.lineTo(W - padR, yy); g.stroke(); g.restore();
+    if (!mini && tag) tags.push({ s: `${tag} ${px(v)}`, col, y: Math.max(2, Math.min(H - 18, yy - 8)) });
+  };
+  const tags = [];
+  line(t.target, COL.up, [6, 4], 'TGT'); line(t.stop, COL.red, [4, 3], 'STOP'); line(t.entry, COL.gold, [], 'ENTRY');
+  tags.sort((p, q) => p.y - q.y);
+  for (let k = 1; k < tags.length; k++) if (tags[k].y < tags[k - 1].y + 18) tags[k].y = tags[k - 1].y + 18;
+  for (let k = tags.length - 1; k >= 0; k--) if (tags[k].y > H - 18) { tags[k].y = H - 18; if (k && tags[k - 1].y > tags[k].y - 18) tags[k - 1].y = tags[k].y - 18; }
+  const drawTags = () => { for (const L of tags) {
+    g.font = '800 11px system-ui, sans-serif'; const tw = g.measureText(L.s).width + 10;
+    g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(W - padR - tw, L.y, tw, 16); g.strokeStyle = L.col; g.lineWidth = 1; g.strokeRect(W - padR - tw + 0.5, L.y + 0.5, tw - 1, 15);
+    g.fillStyle = L.col; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(L.s, W - padR - 5, L.y + 8.5);
+  } };
+  let lastC = null;
+  if (B) {
+    const upto = Math.min(n - 1, Math.floor(p)), frac = p - Math.floor(p);
+    const bw = Math.max(1, Math.min(10, cw * 0.62));
+    for (let i = 0; i <= upto; i++) {
+      const b = B[i]; let o = b[1], hh = b[2], ll = b[3], c = b[4];
+      if (i === upto && frac < 0.999 && !mini && i === Math.floor(p)) {            // the playhead bar grows from its open
+        const f = Math.max(0.15, frac); c = o + (c - o) * f; hh = Math.max(o, c, o + (hh - o) * f); ll = Math.min(o, c, o + (ll - o) * f);
+      }
+      const col = c >= o ? COL.up : COL.dn, xx = x(i);
+      g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(xx) + 0.5, y(hh)); g.lineTo(Math.round(xx) + 0.5, y(ll)); g.stroke();
+      g.fillStyle = col; const top = y(Math.max(o, c)); g.fillRect(xx - bw / 2, top, bw, Math.max(1, y(Math.min(o, c)) - top));
+      lastC = c;
+    }
+    const dot = (i, v, col) => { if (i > upto) return; g.save(); g.shadowColor = col; g.shadowBlur = mini ? 6 : 14; g.fillStyle = col; g.beginPath(); g.arc(x(i), y(v), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill(); g.restore(); };
+    dot(F.entryI, t.entry, COL.gold);
+    if (!t.open && num(t.exit) !== null) dot(F.exitI, t.exit, Math.round(t.usd || 0) >= 0 ? COL.up : COL.red);
+    if (!mini) { g.strokeStyle = 'rgba(241,193,75,.55)'; g.lineWidth = 1; const xx = Math.round(x(Math.min(n - 1, p))) + 0.5; g.beginPath(); g.moveTo(xx, padT); g.lineTo(xx, H - padB); g.stroke(); }
+  } else {
+    // the sketch: a glowing path from entry to exit, clearly tagged
+    const P = sketchPath(t), ww = W - padL - padR, end = Math.max(0, Math.min(1, p));
+    g.save(); g.strokeStyle = COL.vio; g.shadowColor = COL.vio; g.shadowBlur = mini ? 6 : 12; g.lineWidth = mini ? 1.6 : 2.4; g.setLineDash([5, 4]); g.beginPath();
+    let last = P[0];
+    g.moveTo(padL + P[0][0] * ww, y(P[0][1]));
+    for (let k = 1; k < P.length; k++) {
+      const [f0, v0] = P[k - 1], [f1, v1] = P[k];
+      if (f0 >= end) break;
+      const f = Math.min(1, (end - f0) / (f1 - f0)), vv = v0 + (v1 - v0) * f;
+      g.lineTo(padL + (f0 + (f1 - f0) * f) * ww, y(vv)); last = [f0 + (f1 - f0) * f, vv];
+    }
+    g.stroke(); g.restore(); lastC = last[1];
+    g.fillStyle = COL.gold; g.beginPath(); g.arc(padL + 0.12 * ww, y(t.entry), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill();
+    if (end >= 1 && num(t.exit) !== null) { g.fillStyle = Math.round(t.usd || 0) >= 0 ? COL.up : COL.red; g.beginPath(); g.arc(padL + ww, y(t.exit), mini ? 2.6 : 5, 0, Math.PI * 2); g.fill(); }
+    if (mini) { g.fillStyle = 'rgba(241,193,75,.9)'; g.font = '800 9px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('SKETCH', padL + 2, 2); }
+  }
+  drawTags();
+  return lastC;
+}
+
+/* =========================================================================================== notes (this phone only) */
+function notesAll() { try { const v = JSON.parse(localStorage.getItem(NOTE_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } }
+function noteGet(id) { const v = notesAll()[id]; return typeof v === 'string' ? v : ''; }
+function noteSet(id, text) {
+  try { const all = notesAll(); const s = String(text || '').slice(0, 2000); if (s.trim()) all[id] = s; else delete all[id]; localStorage.setItem(NOTE_KEY, JSON.stringify(all)); return true; } catch (_) { return false; }
+}
+
+/* =========================================================================================== the journal */
+function mount(el, ctx) {
+  const c = ctx || {};
+  let demo = !!c.demo;
+  try { if (!demo && /[?&]demo=1\b/.test(location.search)) demo = true; } catch (_) { /* file */ }
+  const S = { el, demo, base: new URL(c.base || './', (typeof location !== 'undefined' && location.href) || import.meta.url).href, all: [], view: [],
+    candles: c.feed && Array.isArray(c.feed.candles) ? c.feed.candles : null, f: { acct: 'all', bot: 'all', res: 'all', month: 'all', q: '' }, meta: null, replayIdx: null, R: null, ready: false, shown: 30 };
+  if (!c.base) S.base = new URL('./', import.meta.url).href;
+  clear(el); el.classList.add('xj', 'x-root');
+  const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
+  // ------------------------------------------------ the frame (skeleton first: never blank)
+  const head = h('header', 'xj-head');
+  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'TRADE JOURNAL')); tt.appendChild(h('h2', '', 'Bot trades listed'));
+  const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
+  head.appendChild(tt);
+  const ageBox = h('div', 'xj-agebox'); if (DS && !demo) head.appendChild(ageBox);
+  const src = h('p', 'xj-src', 'Loading the trades…'); head.appendChild(src);
+  const cov = h('p', 'xj-cov', '\u00a0'); head.appendChild(cov);
+  const sum = h('div', 'xj-sum'); head.appendChild(sum);
+  const eq = h('canvas', 'xj-eq'); eq.setAttribute('aria-hidden', 'true'); head.appendChild(eq);
+  const rec = h('a', 'xj-rec', 'Complete record (all accounts, every day) →'); rec.href = c.recordHref || 'pnl.html'; head.appendChild(rec);
+  head.appendChild(h('p', 'xj-note', 'These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.'));
+  el.appendChild(head);
+  const bar = h('div', 'xj-filters');
+  const search = h('input', 'xj-search'); search.type = 'search'; search.placeholder = 'Search: date, account, MACD, stop…'; search.setAttribute('aria-label', 'Search the trades');
+  bar.appendChild(search);
+  const chips = h('div', 'xj-chips'); bar.appendChild(chips);
+  el.appendChild(bar);
+  const list = h('div', 'xj-list'); list.setAttribute('role', 'list'); el.appendChild(list);
+  for (let i = 0; i < 3; i++) list.appendChild(h('div', 'xj-card xj-skel'));
+  // placeholders with the final heights (CLS < 0.05): 4 stat cells + the 4 filter rows with only "All" until the trades arrive
+  for (const k of ['Net of these', 'Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); d.appendChild(h('small', 'xj-sub', '\u00a0')); sum.appendChild(d); }
+  const more = h('button', 'xj-more', 'Show more'); more.type = 'button'; more.hidden = true; el.appendChild(more);
+  more.addEventListener('click', () => { S.shown += 30; render(); });
+  let qT = 0;
+  search.addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { S.f.q = search.value.trim().toLowerCase(); S.shown = 30; render(); }, 120); });
+
+  // ------------------------------------------------ filters
+  function chipRow(key, label, opts) {
+    const row = h('div', 'xj-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
+    row.appendChild(h('span', 'xj-rowl', label));
+    for (const [v, txt] of opts) {
+      const b = h('button', 'xj-chip', txt); b.type = 'button'; b.dataset.k = key; b.dataset.v = v; b.setAttribute('aria-pressed', String(S.f[key] === v));
+      b.addEventListener('click', () => { S.f[key] = v; S.shown = 30; for (const x of row.querySelectorAll('.xj-chip')) x.setAttribute('aria-pressed', String(x.dataset.v === v)); render(); });
+      row.appendChild(b);
+    }
+    return row;
+  }
+  function drawChips() {
+    clear(chips);
+    const accts = [...new Set(S.all.map((t) => t.acct))].sort(), months = [...new Set(S.all.map((t) => t.month))].sort().reverse();
+    chips.appendChild(chipRow('acct', 'Account', [['all', 'All'], ...accts.map((a) => [a, a])]));
+    chips.appendChild(chipRow('bot', 'Bot', [['all', 'All'], ['LIT', 'Zlarior · LIT'], ['ATLAS', 'ATLAS']]));
+    chips.appendChild(chipRow('res', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['flat', 'Breakeven']]));
+    chips.appendChild(chipRow('month', 'Month', [['all', 'All'], ...months.map((m) => [m, monthName(m)])]));
+  }
+  drawChips();
+  const pass = (t) => (S.f.acct === 'all' || t.acct === S.f.acct) && (S.f.bot === 'all' || t.bot === S.f.bot) && (S.f.res === 'all' || t.res === S.f.res)
+    && (S.f.month === 'all' || t.month === S.f.month) && (!S.f.q || S.f.q.split(/\s+/).every((w) => t.hay.includes(w) || noteGet(t.id).toLowerCase().includes(w)));
+
+  // ------------------------------------------------ summary + equity line
+  function drawSum() {
+    clear(sum);
+    const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
+    const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
+    const cell = (k, v, cls, sub) => { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', cls || '', v)); if (sub) d.appendChild(h('small', 'xj-sub', sub)); sum.appendChild(d); };
+    cell('Net of these', money(net), tone(net), `${V.length} trade${V.length === 1 ? '' : 's'} listed`);
+    cell('Win rate', V.length ? `${Math.round(w.length / V.length * 100)}%` : '-', '', `${w.length}W · ${l.length}L`);
+    cell('PF', gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '-', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : '', `won ${C.usd(gw)} · lost ${C.usd(gl)}`);
+    cell('Avg R', rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '-', '', 'per closed trade');
+    // equity curve of the filtered trades, oldest -> newest
+    const E = V.slice().sort((a, b) => a.t - b.t); let run = 0; const pts = [0, ...E.map((t) => (run += t.usd || 0))];
+    const { g, W, H } = setup(eq);
+    if (pts.length < 2) return;
+    const mn = Math.min(...pts), mx = Math.max(...pts), yy = (v) => 6 + (mx - v) / ((mx - mn) || 1) * (H - 12), xx = (i) => 4 + i / (pts.length - 1) * (W - 8);
+    const z = yy(0); g.strokeStyle = 'rgba(169,156,194,.25)'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, z); g.lineTo(W, z); g.stroke(); g.setLineDash([]);
+    const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, 'rgba(241,193,75,.35)'); grad.addColorStop(1, 'rgba(157,89,238,0)');
+    g.beginPath(); g.moveTo(xx(0), z); pts.forEach((v, i) => g.lineTo(xx(i), yy(v))); g.lineTo(xx(pts.length - 1), z); g.closePath(); g.fillStyle = grad; g.fill();
+    g.save(); g.shadowColor = '#f1c14b'; g.shadowBlur = 10; g.strokeStyle = '#f1c14b'; g.lineWidth = 2; g.beginPath(); pts.forEach((v, i) => (i ? g.lineTo(xx(i), yy(v)) : g.moveTo(xx(i), yy(v)))); g.stroke(); g.restore();
+  }
+
+  // ------------------------------------------------ cards
+  let io = null;
+  try { io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); idle(() => thumb(e.target)); } }, { rootMargin: '300px' }) : null; } catch (_) { io = null; }
+  function thumb(cv) {
+    const t = S.byId[cv.dataset.id]; if (!t) return;
+    const go = (bars) => { const F = frameOf(t, bars); cv.dataset.kind = F ? 'bars' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const tag = cv.parentNode && cv.parentNode.querySelector('.xj-thtag'); if (tag) tag.textContent = F ? '5-min bars' : 'sketch · no bars'; };
+    if (t.bars) return go(t.bars);
+    dayData(S, t.day).then((d) => { if (d && !t.steps) t.steps = stepsFor(t, d.events); go(d && d.bars); });
+  }
+  function card(t) {
+    const a = h('article', `xj-card ${t.res}`); a.setAttribute('role', 'listitem'); a.tabIndex = 0; a.dataset.id = t.id;
+    a.setAttribute('aria-label', `${t.wd} ${t.etDay} ${t.hm} ET, ${t.acct}, ${t.bot} ${t.side}, ${t.open ? 'open' : money(t.usd)}. Tap to replay.`);
+    const top = h('div', 'xj-ctop');
+    const when = h('div', 'xj-when'); when.appendChild(h('b', '', `${t.wd} ${longDay(t.etDay).replace(/^\w+, /, '')}`)); when.appendChild(h('span', '', `${t.hm} ET`)); top.appendChild(when);
+    const pl = h('div', `xj-pl ${tone(t.usd)}`); pl.appendChild(h('b', '', t.open ? 'OPEN' : money(t.usd))); pl.appendChild(h('small', '', t.open ? '' : rtxt(t.r))); top.appendChild(pl);
+    a.appendChild(top);
+    const tags = h('div', 'xj-tags');
+    tags.appendChild(h('span', 'xj-tag acct', t.acct));
+    tags.appendChild(h('span', `xj-tag bot ${t.bot.toLowerCase()}`, t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'Zlarior · LIT'));
+    tags.appendChild(h('span', `xj-tag side ${t.side}`, t.side === 'long' ? '▲ LONG' : '▼ SHORT'));
+    if (t.qty) tags.appendChild(h('span', 'xj-tag', `${t.qty} MNQ`));
+    a.appendChild(tags);
+    const mid = h('div', 'xj-mid');
+    const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); th.appendChild(h('span', 'xj-thtag', '…')); mid.appendChild(th);
+    const lv = h('dl', 'xj-lv');
+    const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); lv.appendChild(d); };
+    kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}`, 'x');
+    kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t)); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
+    mid.appendChild(lv); a.appendChild(mid);
+    const foot = h('div', 'xj-foot');
+    foot.appendChild(h('span', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture · not a real trade' : t.src === 'feed' ? `source: PC feed ${t.srcDay}` : `source: daily upload to ${t.srcDay}`));
+    const nt = noteGet(t.id); if (nt) foot.appendChild(h('span', 'xj-hasnote', '✎ note'));
+    foot.appendChild(h('span', 'xj-play', '▶ Replay'));
+    a.appendChild(foot);
+    const open = () => openReplay(t.id);
+    a.addEventListener('click', open);
+    a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    if (io) io.observe(cv); else setTimeout(() => thumb(cv), 0);
+    return a;
+  }
+  function render() {
+    S.view = S.all.filter(pass);
+    drawSum();
+    clear(list);
+    if (!S.all.length) {
+      const msg = S.demo ? 'No fixture trades.' : 'No real bot trade found yet in the PC\'s uploads or feed.';
+      let e = null; try { e = DS && DS.empty ? DS.empty({ title: 'No trades yet', text: msg }) : null; } catch (_) { e = null; }
+      list.appendChild(e || h('p', 'xj-none', msg)); more.hidden = true; return;
+    }
+    if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches these filters.')); more.hidden = true; return; }
+    let lastM = '', gapDone = !S.gap || (S.f.month !== 'all' && !gapMonths().includes(S.f.month));
+    const gapRow = () => { gapDone = true; const g = h('div', 'xj-gap'); g.setAttribute('role', 'listitem'); g.appendChild(h('b', '', S.gap.text)); if (S.gap.sub) g.appendChild(h('small', '', S.gap.sub)); list.appendChild(g); };
+    for (const t of S.view.slice(0, S.shown)) {
+      if (!gapDone && t.etDay < S.gap.from) gapRow();
+      if (t.month !== lastM) { lastM = t.month; const mm = S.view.filter((x) => x.month === t.month && !x.open), net = mm.reduce((s, x) => s + (x.usd || 0), 0);
+        const part = S.gap && gapMonths().includes(t.month);
+        const sep = h('div', 'xj-month'); const nm = h('span', '', monthName(t.month)); if (part) nm.appendChild(h('em', 'xj-part', 'partial'));
+        sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} trade${mm.length === 1 ? '' : 's'} listed`)); list.appendChild(sep); }
+      list.appendChild(card(t));
+    }
+    if (!gapDone && S.view.length <= S.shown) gapRow();
+    more.hidden = S.view.length <= S.shown;
+  }
+
+  // ------------------------------------------------ the full-screen replay
+  function openReplay(id) {
+    const t = S.byId[id]; if (!t) return;
+    closeReplay();
+    const R = S.R = { t, F: null, p: 0, n: 1, playing: false, speed: 2, last: 0, raf: 0, frames: 0, prevFocus: document.activeElement };
+    const ov = h('div', 'xj-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Replay: ${t.bot} ${t.side} ${t.etDay}`);
+    R.ov = ov;
+    const top = h('div', 'xj-ovtop');
+    const x = h('button', 'xj-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close the replay'); x.addEventListener('click', closeReplay);
+    const ttl = h('div', 'xj-ovt'); ttl.appendChild(h('b', '', `${t.bot === 'ATLAS' ? `ATLAS${t.member ? ' ' + t.member : ''}` : 'Zlarior · LIT'} ${t.side.toUpperCase()}`));
+    ttl.appendChild(h('span', '', `${t.wd} ${longDay(t.etDay).replace(/^\w+, /, '')} · ${t.hm} ET · ${t.acct}`));
+    top.appendChild(ttl); top.appendChild(x); ov.appendChild(top);
+    const stage = h('div', 'xj-stage'); const cv = h('canvas'); cv.setAttribute('role', 'img'); stage.appendChild(cv);
+    const hud = h('div', 'xj-hud'); R.hudClock = h('b', '', '--:-- ET'); R.hudPl = h('span', '', ''); hud.appendChild(R.hudClock); hud.appendChild(R.hudPl); stage.appendChild(hud);
+    R.kind = h('span', 'xj-kind', 'loading…'); stage.appendChild(R.kind);
+    ov.appendChild(stage); R.cv = cv;
+    R.cap = h('p', 'xj-cap'); R.cap.setAttribute('aria-live', 'polite'); ov.appendChild(R.cap);
+    const ctl = h('div', 'xj-ctl');
+    R.btn = h('button', 'xj-pbtn', '▶'); R.btn.type = 'button'; R.btn.setAttribute('aria-label', 'Play'); R.btn.addEventListener('click', () => (R.playing ? pause() : play()));
+    ctl.appendChild(R.btn);
+    const sp = h('div', 'xj-speed'); sp.setAttribute('role', 'group'); sp.setAttribute('aria-label', 'Speed');
+    for (const v of [1, 2, 4, 8]) { const b = h('button', 'xj-chip', `${v}x`); b.type = 'button'; b.dataset.v = String(v); b.setAttribute('aria-pressed', String(v === R.speed));
+      b.addEventListener('click', () => { R.speed = v; for (const y of sp.querySelectorAll('button')) y.setAttribute('aria-pressed', String(+y.dataset.v === v)); }); sp.appendChild(b); }
+    ctl.appendChild(sp);
+    const nav = h('div', 'xj-nav');
+    const idx = S.view.findIndex((z) => z.id === t.id);
+    const prevB = h('button', 'xj-chip', '‹ Newer'); prevB.type = 'button'; prevB.disabled = idx <= 0; prevB.addEventListener('click', () => openReplay(S.view[idx - 1].id));
+    const nextB = h('button', 'xj-chip', 'Older ›'); nextB.type = 'button'; nextB.disabled = idx < 0 || idx >= S.view.length - 1; nextB.addEventListener('click', () => openReplay(S.view[idx + 1].id));
+    nav.appendChild(prevB); nav.appendChild(nextB); ctl.appendChild(nav);
+    ov.appendChild(ctl);
+    R.scrub = h('input', 'xj-scrub'); R.scrub.type = 'range'; R.scrub.min = '0'; R.scrub.max = '1000'; R.scrub.value = '0'; R.scrub.setAttribute('aria-label', 'Scrub through the trade');
+    R.scrub.addEventListener('input', () => { pause(); R.p = (+R.scrub.value / 1000) * (R.n - 1); paint(); });
+    ov.appendChild(R.scrub);
+    // the numbers grid
+    const grid = h('dl', 'xj-lv big');
+    const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
+    kv('Result', t.open ? 'open' : `${money(t.usd)} · ${rtxt(t.r)}`, tone(t.usd)); kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? ' (from the price)' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t));
+    kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Target', px(t.target), 'tg');
+    kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' ~ estimate' : ''}`, 'x'); kv('Size', t.qty ? `${t.qty} MNQ` : '-'); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
+    ov.appendChild(grid);
+    // the bot's steps (when logged)
+    R.steps = h('ol', 'xj-steps'); ov.appendChild(R.steps);
+    // notes
+    const nb = h('div', 'xj-notes');
+    const nl = h('label', 'xj-nl', 'My note on this trade'); const ta = h('textarea', 'xj-ta'); ta.id = `xjn-${t.id.replace(/[^a-z0-9]/gi, '')}`; nl.htmlFor = ta.id;
+    ta.rows = 3; ta.maxLength = 2000; ta.placeholder = 'What did you see? Would you take it again?'; ta.value = noteGet(t.id);
+    const nm = h('small', 'xj-nm', 'Saved on this phone only (this browser). Not uploaded, not shared, not backed up.');
+    let nT = 0; ta.addEventListener('input', () => { clearTimeout(nT); nT = setTimeout(() => { nm.textContent = noteSet(t.id, ta.value) ? 'Saved on this phone only (this browser). Not uploaded, not shared, not backed up.' : 'This browser blocks saving (private mode?): the note will be lost when you close it.'; }, 300); });
+    nb.appendChild(nl); nb.appendChild(ta); nb.appendChild(nm); ov.appendChild(nb);
+    // share
+    const shareB = h('button', 'xj-share', '📸 Share this trade'); shareB.type = 'button'; R.shareMsg = h('small', 'xj-nm', '');
+    shareB.addEventListener('click', () => share(t));
+    ov.appendChild(shareB); ov.appendChild(R.shareMsg);
+    ov.appendChild(h('p', 'xj-srcd', t.src === 'demo' ? 'DEMO fixture trade with made-up bars: not a real result.' : `Real trade · ${t.src === 'feed' ? `PC feed ${t.srcDay}` : `daily upload to ${t.srcDay}`}. Bars: replay/${t.day}.json when published.`));
+    document.body.appendChild(ov);
+    R.bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    R.onKey = (e) => { if (e.key === 'Escape') closeReplay(); else if (e.key === ' ' && e.target === ov) { e.preventDefault(); R.playing ? pause() : play(); } };
+    document.addEventListener('keydown', R.onKey);
+    R.onResize = () => paint(); window.addEventListener('resize', R.onResize);
+    x.focus();
+    const ready = (bars, events) => {
+      if (S.R !== R) return;
+      if (events && !t.steps) t.steps = stepsFor(t, events);
+      R.F = frameOf(t, bars);
+      R.n = R.F ? R.F.bars.length : 60;
+      R.kind.textContent = R.F ? '5-min bars' : 'SKETCH · no bars published for this day: entry → exit only, the path between is not real';
+      R.kind.className = `xj-kind ${R.F ? 'bars' : 'sketch'}`;
+      clear(R.steps);
+      for (const s of t.steps || []) { const li = h('li'); li.dataset.t = String(s.t); li.appendChild(h('b', '', (C.et(s.t) || {}).hm || '')); li.appendChild(document.createTextNode(s.text)); R.steps.appendChild(li); }
+      R.steps.hidden = !(t.steps && t.steps.length);
+      if (REDUCE) { R.p = R.n - 1; paint(); } else { R.p = 0; paint(); play(); }
+    };
+    if (t.bars) ready(t.bars, null); else dayData(S, t.day).then((d) => ready(d && d.bars, d && d.events));
+  }
+  /** the time at the playhead: a bar's close (bars) or a share of entry..exit (sketch) */
+  function atTime(R) {
+    const t = R.t;
+    if (R.F) { const b = R.F.bars[Math.min(R.n - 1, Math.floor(R.p))]; return b[0] + C.TF * Math.min(1, R.p - Math.floor(R.p) + (R.p >= R.n - 1 ? 1 : 0)); }
+    const f = R.p / (R.n - 1), span = Math.max(300, (t.xt || t.t + 3600) - t.t);
+    return f < 0.12 ? t.t - (0.12 - f) / 0.12 * 1800 : t.t + (f - 0.12) / 0.88 * span;
+  }
+  function paint() {
+    const R = S.R; if (!R) return;
+    const t = R.t, at = atTime(R);
+    const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
+    R.frames++;
+    R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
+    const end = R.p >= R.n - 1;
+    R.hudClock.textContent = `${(C.et(at) || {}).hm || '--:--'} ET`;
+    let pl = null, r = null;
+    if (end || (t.xt && at >= t.xt)) { pl = t.usd; r = t.r; } else if (R.F && at >= t.t && num(close) !== null && t.pts) { r = (close - t.entry) * t.dir / t.pts; pl = num(t.risk) !== null ? r * t.risk : null; }
+    R.hudPl.textContent = r === null ? '' : `${pl !== null ? money(pl) + ' · ' : ''}${rtxt(r)}`; R.hudPl.className = tone(pl ?? r);
+    const capT = end ? null : at;
+    const txt = !R.F && capT !== null && capT >= t.t && (!t.xt || capT < t.xt) ? `${caption(t, t.t, null)} (Sketch: the path between entry and exit is not published.)` : caption(t, capT, close);
+    if (R.cap.textContent !== txt) R.cap.textContent = txt;
+    R.cv.setAttribute('aria-label', txt);
+    for (const li of R.steps.querySelectorAll('li')) li.className = +li.dataset.t <= at ? 'on' : '';
+  }
+  function play() {
+    const R = S.R; if (!R || R.playing) return;
+    if (R.p >= R.n - 1) R.p = 0;
+    R.playing = true; R.btn.textContent = '❚❚'; R.btn.setAttribute('aria-label', 'Pause'); R.last = performance.now();
+    const loop = () => {
+      if (!R.playing || S.R !== R) return;
+      const now = performance.now(), dt = Math.min(0.25, (now - R.last) / 1000); R.last = now;
+      R.p = Math.min(R.n - 1, R.p + dt * R.speed * (R.F ? 1.5 : 6));
+      paint();
+      if (R.p >= R.n - 1) { pause(); return; }
+      R.raf = requestAnimationFrame(loop);
+    };
+    R.raf = requestAnimationFrame(loop);
+  }
+  function pause() { const R = S.R; if (!R) return; R.playing = false; cancelAnimationFrame(R.raf); R.btn.textContent = '▶'; R.btn.setAttribute('aria-label', 'Play'); }
+  function closeReplay() {
+    const R = S.R; if (!R) return;
+    pause(); S.R = null;
+    document.removeEventListener('keydown', R.onKey); window.removeEventListener('resize', R.onResize);
+    document.body.style.overflow = R.bodyOverflow || '';
+    if (R.ov && R.ov.parentNode) R.ov.parentNode.removeChild(R.ov);
+    render();
+    const back = list.querySelector(`[data-id="${CSS && CSS.escape ? CSS.escape(R.t.id) : R.t.id}"]`) || R.prevFocus; try { if (back && back.focus) back.focus(); } catch (_) { /* gone */ }
+  }
+
+  // ------------------------------------------------ share (sharecard.js: names only, no ids)
+  async function share(t) {
+    const R = S.R; const msg = R ? R.shareMsg : null; const say = (s) => { if (msg) msg.textContent = s; };
+    try {
+      const day = await dayData(S, t.day);
+      const F = frameOf(t, t.bars || (day && day.bars));
+      const { cardModel, draw: drawCard } = await loadCard();
+      const M = cardModel({ day: t.etDay, total: t.usd, source: t.src === 'demo' ? 'backtest' : 'live', accounts: [],
+        trades: [{ name: label(t.acct), side: t.side, usd: t.usd, r: t.r, t: t.t, xt: t.xt, entry: t.entry, exit: t.exit }], bars: F ? F.bars : [] });
+      const cv = document.createElement('canvas'); drawCard(cv, M, { size: 'post', style: 'prime' });
+      const b = await new Promise((res) => cv.toBlob((x) => res(x), 'image/png'));
+      if (!b) { say('Could not make the image on this browser.'); return; }
+      const name = `olympus-nq-trade-${t.etDay}-${t.hm.replace(':', '')}.png`;
+      let f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (_) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) {
+        try { await navigator.share({ files: [f], title: 'OLYMPUS · NQ' }); say('Shared.'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      say(t.src === 'demo' ? 'Saved (DEMO card, stamped not live).' : 'Saved. Post it from your photos.');
+    } catch (_) { say('Could not make the image.'); }
+  }
+
+  // ------------------------------------------------ load
+  let ageEl = null;
+  function setAge(ts) {
+    if (!DS || !DS.age) return;
+    try { if (!ageEl) { ageEl = DS.age(ts, { fresh: 3600, stale: 86400, demo: S.demo }); ageBox.appendChild(ageEl.el); } else ageEl.set(ts); } catch (_) { /* optional */ }
+  }
+  function gapMonths() { if (!S.gap) return []; const out = []; for (let m = monthKey(S.gap.from); m <= monthKey(S.gap.to); m = monthKey(addDays(`${m}-28`, 7))) out.push(m); return out; }
+  function setCover(rows) {
+    const days = rows.map((t) => t.etDay).filter(Boolean).sort();
+    const range = days.length ? `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}` : '';
+    const part = S.gap ? ` · partial: no record ${shortDay(S.gap.from)}${S.gap.to !== S.gap.from ? ' – ' + shortDay(S.gap.to) : ''}` : '';
+    cov.textContent = days.length ? `${rows.length} trade${rows.length === 1 ? '' : 's'} listed (${range})${part}` : '\u00a0';
+    cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
+  }
+  function setAll(rows, srcLine, st) {
+    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && num(t.entry) !== null);
+    S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
+    src.textContent = srcLine;
+    setCover(S.all);
+    drawChips(); render(); S.ready = true;
+  }
+  async function load() {
+    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'DEMO gap row: No trade record Nov 2 – Nov 6', sub: 'How a missing stretch of data looks (fixture).' };
+      setAll(D, 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
+    const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
+    const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
+    if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
+    let lite = feedLite;
+    if (!lite && window.NQ_FEED && window.NQ_FEED.lite) lite = window.NQ_FEED.lite;
+    if (lite) await loadLive();
+    const up = tj ? fromTradesJson(tj) : [], fd = lite ? fromFeed(lite, c.feed && c.feed.bars) : [];
+    const rows = merge(up, fd);
+    // the coverage: the daily upload's last day -> the PC feed's first trade day; a hole between them is said, never hidden
+    const upTo = tj ? [tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '' : '';
+    const fdDays = fd.map((t) => (C.et(t.t) || {}).day).filter(Boolean).sort();
+    const today = (C.et(Date.now() / 1000) || {}).day || '';
+    S.gap = null;
+    if (upTo && fdDays.length) {
+      const from = addDays(upTo, 1), to = addDays(fdDays[0], -1);
+      if (from <= to) S.gap = { from, to, text: `No trade record ${shortDay(from)}${from !== to ? ' – ' + shortDay(to) : ''}`, sub: `The daily upload stopped ${upTo}; the PC feed's trades start ${fdDays[0]}. Trades in between are not listed here.` };
+    } else if (upTo && !fdDays.length && today && addDays(upTo, 3) < today) {
+      S.gap = { from: addDays(upTo, 1), to: today, text: `No trade record since ${shortDay(addDays(upTo, 1))}`, sub: `The daily upload stopped ${upTo} and the PC feed is not loaded.` };
+    }
+    const parts = [];
+    if (tj) parts.push(`daily upload to ${[tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '?'}${num(tj.cloud_t) ? ` (built ${ago(tj.cloud_t)})` : ''}`);
+    if (lite && num(lite.t)) parts.push(`PC feed ${ago(lite.t)}`);
+    const line = rows.length ? `Real trades only. Sources: ${parts.join(' + ')}` : (tj || lite ? `No real trade in the ${parts.join(' + ')}.` : 'Could not load the trades (offline?). Try again later.');
+    setAll(rows, line, lite ? stages(lite) : {});
+    const newest = Math.max(0, ...[lite && num(lite.t), tj && num(tj.cloud_t)].filter((v) => v));
+    if (newest) setAge(newest);
+  }
+  load().catch(() => { src.textContent = 'Could not load the trades.'; clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
+  /** a newer PC feed: reload in place (no remount, no layout jump) */
+  const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
+  const api = { S, update, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
+  return api;
+}
+
+window.NQX = window.NQX || {};
+window.NQX.journal = { mount, label, result, stages, stageAt, caption, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
+const _m = mount; window.NQX.journal.mount = (el, ctx) => (window.NQX.journal.last = _m(el, ctx));
