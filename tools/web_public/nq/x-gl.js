@@ -41,7 +41,7 @@
 
   var S = {
     q: firstQuality(), T: null, R: null, canvas: null, views: [], raf: 0, last: 0, t: 0, lost: false, lostTimer: 0,
-    hidden: !!d.hidden, scrollAt: -1e9, inputAt: 0, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
+    hidden: !!d.hidden, scrollAt: -1e9, inputAt: 0, touchAt: -1e9, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
   };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
@@ -105,7 +105,7 @@
     if (io) io.observe(el);
     if (ro) ro.observe(el);
     if (S.q === 'off') showPoster(v);
-    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else if (!S.T) boot(true); }
+    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
     return v.handle;
   }
   function invalidate(v, ms) { v.dirty = true; if (ms) v.until = Math.max(v.until, now() + ms); kick(); }
@@ -180,23 +180,28 @@
   }
 
   /* ---------- boot: three.js after first paint ---------- */
+  /* three.js (163 KB gz) is never on the first screen: the page alone -> load + 3 s + idle (<= 3 s more), CSS poster until then;
+     a view within one screen of the viewport -> load + idle (<= 600 ms). */
+  var bootIO = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { bootIO.disconnect(); boot(true); } });
+  }, { rootMargin: '100% 0px' }) : null;
   function boot(soon) {
-    if (S.q === 'off') return;
-    if (soon && S.bootTimer) { clearTimeout(S.bootTimer); S.bootTimer = 0; S.loadStarted = false; }   // a view arrived: no need to wait
-    if (S.loadStarted) return;
-    S.loadStarted = true;
+    if (S.q === 'off' || S.T || S.importing) return;
+    if (soon && S.bootSoon) return;
+    if (!soon && S.bootTimer) return;
+    if (soon) S.bootSoon = true;
     var go = function () {
+      if (S.importing || S.T || S.q === 'off') return;
+      S.importing = true; S.loadStarted = true;
+      clearTimeout(S.bootTimer);
       var imp; try { imp = new Function('u', 'return import(u)'); } catch (e) { imp = null; }   // eslint-disable-line no-new-func
       if (!imp) { toOff('no dynamic import'); return; }
       imp(THREE_URL).then(start, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
     };
-    var started = false, once = function () { if (!started) { started = true; S.bootTimer = 0; go(); } };
-    // a view on the page: three.js after load + idle; ambient only: after LCP (load + 1.5 s, then idle up to 2.5 s): off the first-screen budget
-    var later = function () {
-      var wait = S.views.length ? 60 : 1500;
-      S.bootTimer = setTimeout(function () { if (w.requestIdleCallback) w.requestIdleCallback(once, { timeout: S.views.length ? 900 : 2500 }); else setTimeout(once, 120); }, wait);
-    };
+    var idle = function (ms) { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: ms }); else setTimeout(go, 120); };
+    var later = function () { if (soon) idle(600); else S.bootTimer = setTimeout(function () { idle(3000); }, 3000); };
     if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
+    if (!soon) S.bootTimer = S.bootTimer || 1;
   }
   function start(T) {
     if (S.q === 'off') { finishReady(); return; }
@@ -263,7 +268,7 @@
     if (was === 'off') {
       S.views.forEach(function (v) { hidePoster(v); v.el.classList.add('nqgl-wait'); });
       if (S.R) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
-      else boot();
+      else boot(true);
     } else { applyDpr(); S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); kick(); }
   }
 
@@ -313,7 +318,9 @@
       else if (needs(v, tNow)) blits.push(v);
     }
     var amb = A.on && A.ready && !A.paused;
-    var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.inputAt < 2500;
+    var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.touchAt < 2500;
+    // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
+    if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
     // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
     var ambDue = amb && (!A.drawn || (!scrolling && !idle && tNow - A.at >= 32));
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
@@ -413,6 +420,7 @@
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
   w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
   w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = S.inputAt = now(); kick(); }, { passive: true });
+  ['pointerdown', 'touchstart', 'touchmove'].forEach(function (ev) { w.addEventListener(ev, function () { S.touchAt = now(); }, { passive: true, capture: true }); });
   ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
     w.addEventListener(ev, function () { var idle = now() - S.inputAt > 20000; S.inputAt = now(); if (idle || !S.raf) kick(); }, { passive: true, capture: true });
   });

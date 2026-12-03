@@ -84,3 +84,12 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
 - The quality probe sets `html.x-lowpower` (design's solid-glass class) when it drops to low/off.
 - Events: window `nqx-gl-ready` (NQX.gl exists), `nqx-gl-live` (3D up, detail = {quality}).
 - `NQX.gl.choice` = saved user choice ('auto' if none); `stats().forced` = ?gl= or saved choice.
+
+## Head 6 (motion round 2, journal)
+- No drawing while the page scrolls: blit views are skipped (their 2D copies scroll with the page) unless a finger is down;
+  the ambient target is not re-rendered; only direct views redraw (they must move with the page).
+- three.js boots when a view comes within one screen of the viewport (load + idle <= 600 ms), else load + 3 s + idle (<= 3 s).
+  The 85-100 ms task when it arrives is three.js's module parse/compile (670 KB raw); it can't be split, so it is pushed later instead.
+- Gotchas: InstancedMesh (or any mesh whose geometry/instances change after the first frame): set `mesh.frustumCulled = false`
+  (three caches the bounds; an instance count of 0 at first makes it vanish). Still views: keep `invalidate(ms)` windows short
+  (the ms a tween returns); each drawn frame of a blit view is a copy.
