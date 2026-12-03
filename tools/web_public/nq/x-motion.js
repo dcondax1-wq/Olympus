@@ -37,6 +37,8 @@
   function apply() {
     var l = low();
     html.setAttribute('data-motion', l ? 'low' : 'full');
+    // design's own switches (x-design v6): x-calm stops every loop, x-lowpower drops the glass blur
+    if (html.classList) { html.classList.toggle('x-calm', l); html.classList.toggle('x-lowpower', l); }
     try { w.dispatchEvent(new CustomEvent('nqx:motion', { detail: { mode: setting, low: l } })); } catch (e) { /* old */ }
     if (l) killTilts();
   }
@@ -112,8 +114,13 @@
   }
 
   /* ---------- spring ---------- */
-  function spring(o) {
-    o = o || {};
+  function spring(a, b) {   // spring({from, to, onUpdate}) or spring(el, {from, to, prop: 'x' | 'scrollLeft'})
+    var o = a || {};
+    if (a && a.nodeType === 1) {
+      var el = a, prop = (b && b.prop) || 'x'; o = {}; for (var k in (b || {})) o[k] = b[k];
+      var user = o.onUpdate;
+      o.onUpdate = function (x) { if (prop === 'scrollLeft') el.scrollLeft = x; else el.style.transform = 'translateX(' + x.toFixed(2) + 'px)'; if (user) user(x); };
+    }
     var x = +o.from || 0, to = +o.to || 0, v = +o.velocity || 0, k = o.stiffness || 260, c = o.damping || 22, m = o.mass || 1;
     var up = o.onUpdate || function () {}, fin = o.onDone || function () {};
     if (low() || !w.requestAnimationFrame) { up(to); fin(to); return function () {}; }
@@ -214,12 +221,18 @@
   function press(el) { if (el) el.classList.add('nqm-press'); return el; }
 
   /* ---------- section entry ---------- */
-  function section(el, dir) {
-    if (!el || low()) return;
+  function section(el, dir, o3) {   // section(el, dir) or section(fromEl, toEl, {dir}); returns a Promise that ends with the entry
+    if (el && dir && dir.nodeType === 1) { el = dir; dir = (o3 && o3.dir) || 0; }
+    if (typeof Promise !== 'function') { enter(el, dir); return undefined; }
+    return new Promise(function (res) { enter(el, dir, res); });
+  }
+  function enter(el, dir, res) {
+    res = res || function () {};
+    if (!el || low()) { res(); return; }
     var c = dir > 0 ? 'nqm-in-r' : dir < 0 ? 'nqm-in-l' : 'nqm-in';
     el.classList.remove('nqm-in', 'nqm-in-l', 'nqm-in-r'); void el.offsetWidth; el.classList.add(c);
     var t = setTimeout(clean, DUR.slow + 80);
-    function clean() { clearTimeout(t); el.classList.remove(c); el.removeEventListener('animationend', clean); }
+    function clean() { clearTimeout(t); el.classList.remove(c); el.removeEventListener('animationend', clean); res(); }
     el.addEventListener('animationend', clean);
   }
 

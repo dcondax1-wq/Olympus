@@ -28,7 +28,7 @@ def static() -> None:
     check("a. one API: tick, tilt, press, spring, section, toggle, gyro, mode/set/low",
           all(f"{k}: {k}" in js for k in ("tick", "tilt", "press", "spring", "section", "toggle", "gyro")) and "set: set" in js and "low: low" in js)
     check("a. OLYMPUS NIGHT colours only (no cyan/brown/olive); low mode kills animation, transition, blur and tilt; switch taps 44 px",
-          not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css + lab, re.I) and "html[data-motion=low] { --nqx-blur: 0px; }" in css
+          not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css + lab, re.I) and "html[data-motion=low] { --nqx-blur: 0px; --x-blur: 0px; }" in css
           and "animation-duration: .001ms" in css and "html[data-motion=low] .nqm-tilt" in css and "min-height: 44px" in css)
     check("a. lab says DEMO and is noindex", ">DEMO<" in lab and 'name="robots" content="noindex"' in lab)
 
@@ -73,7 +73,10 @@ def browser() -> None:
             pg.wait_for_timeout(900)
             back = pg.evaluate("Math.abs(parseFloat(document.getElementById('tiltCard').style.getPropertyValue('--nqm-ry')))")
             check("b. tilt: the card turns toward the pointer (rotateY > 3 deg) and settles back (< 0.2)", ry > 3 and back < 0.2, (ry, back))
+            r = pg.evaluate("async () => { const a = document.getElementById('tickCard'), b = document.getElementById('secCard'); const t0 = performance.now(); await NQX.motion.section(a, b, {dir: 1}); const el = document.getElementById('ball'); await new Promise(r => NQX.motion.spring(el, {from: 0, to: 40, onDone: r})); return [Math.round(performance.now() - t0) > 200, el.style.transform, b.className.includes('nqm-in')]; }")
+            check("b. frame's shapes: section(fromEl, toEl, {dir}) resolves after the entry; spring(el, {from, to}) moves el to 40 px", r == [True, "translateX(40px)", False], r)
             pg.click("#sw [data-m=low]")
+            check("b. Low also sets design's switches: html.x-calm + html.x-lowpower", pg.evaluate("['x-calm','x-lowpower'].every(c => document.documentElement.classList.contains(c))"))
             check("b. switch Low: html[data-motion=low], Low pressed", pg.evaluate("document.documentElement.dataset.motion") == "low"
                   and pg.get_attribute("#sw [data-m=low]", "aria-pressed") == "true")
             pg.reload(); pg.wait_for_function("window.NQX && NQX.motion")
