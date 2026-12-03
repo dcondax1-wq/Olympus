@@ -744,6 +744,7 @@ AREAS["pc"].append("safety_flat_gaps")   # find-bot 2026-12-02: wall-clock flat 
 for _a in [a for a in AREAS if "account_b_start" in AREAS[a]]:   # find-bot 2026-12-02: ATLAS restored with an open trade but not started = loud
     AREAS[_a].append("atlas_unmanaged")
 AREAS["pc"].append("nt_modify_entry")   # find-bot 2026-12-02: a stop move for one entry never moves another entry's stop
+AREAS["pc"].append("nt_kill_suffix")   # find-bot 2026-12-02: the account kill names an extra contract like every other close
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
