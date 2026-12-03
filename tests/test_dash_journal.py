@@ -52,7 +52,7 @@ def fixture():
     """trades.json: 2 live trades (one on a replay day with bars, one without), a backtest row, a paper row and a BLITZ row"""
     base = json.load(open(os.path.join(AK.WEB, "trading", "trades.json"), encoding="utf-8"))
     live = [t for t in base["trades"] if t.get("src") == "live"]
-    keep = [t for t in live if t["day"] in ("2026-11-17", "2026-10-28", "2026-11-06")]
+    keep = [t for t in live if t["day"] in ("2026-11-17", "2026-10-28", "2026-11-06", "2026-11-18")]
     nobars = dict(keep[0], id="live.z50k.2026-09-02_0400_long", day="2026-09-02", t=1788336000, xt=1788339600, a4="6016")
     bt = dict(keep[0], src="backtest", id="backtest.x", t=keep[0]["t"] - 86400 * 3)
     pp = dict(keep[0], src="paper", id="paper.x", t=keep[0]["t"] - 86400 * 4)
@@ -168,7 +168,7 @@ def browser():
             cls = p.evaluate("""new Promise((res) => { let v = 0; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) v += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {} setTimeout(() => res(v), 300); })""")
             check("d. CLS < 0.05 (placeholders hold the final heights)", cls < 0.05, cls)
             S = p.evaluate("NQX.journal.last.S.all.map(t => ({src: t.src, acct: t.acct, day: t.etDay, id: t.id}))")
-            check("c. real: the live rows only (no backtest / paper / BLITZ)", len(S) == 4 and all(x["src"] == "upload" for x in S), S)
+            check("c. real: the live rows only (no backtest / paper / BLITZ)", len(S) == 5 and all(x["src"] == "upload" for x in S), S)
             txt = p.inner_text("#journal")
             check("c. BLITZ never on screen", "blitz" not in txt.lower())
             check("c. no account digits on screen", not re.search(r"\b60(16|17|18)\b", txt) and "a4" not in txt, re.findall(r"\b\d{4}\b", txt)[:20])
@@ -205,9 +205,12 @@ def browser():
             check("c. headline: N trades listed (range) + partial, net of these (not the account P&L)", re.search(r"\d+ trades listed \(Sep 2 – Nov 27\) · partial: no record Nov 19 – Nov 26", cov)
                   and "net of these" in p.inner_text(".xj-sum").lower() and "complete record" in p.inner_text(".xj-rec").lower(), cov)
             names = p.evaluate("Object.fromEntries(NQX.journal.last.S.all.map(t => [t.etDay + ' ' + t.bot + ' ' + t.k, t.acct]))")
-            check("c. stage at trade time: ATLAS 11-06 = eval (funded from 11-17), 11-17 = funded, the 50K = eval",
-                  names.get("2026-11-06 ATLAS atlas") == "ATLAS 25K eval" and names.get("2026-11-17 ATLAS atlas") == "ATLAS 25K funded"
+            check("c. stage at trade time: ATLAS 11-06 = eval, 11-17 (the funded day: the trade that passed) = eval, the 50K = eval",
+                  names.get("2026-11-06 ATLAS atlas") == "ATLAS 25K eval" and names.get("2026-11-17 ATLAS atlas") == "ATLAS 25K eval"
                   and names.get("2026-11-27 LIT 50k") == "50K eval", names)
+            check("c. funded = strictly after the funded day: ATLAS 11-18 = funded", names.get("2026-11-18 ATLAS atlas") == "ATLAS 25K funded", names)
+            st = p.evaluate("[NQX.journal.stageAt({stage: 'funded', funded: '2026-11-17'}, '2026-11-17'), NQX.journal.stageAt({stage: 'funded', funded: '2026-11-17'}, '2026-11-18'), NQX.journal.stageAt({stage: 'funded', fundedT: 1000}, '2026-11-17', 999), NQX.journal.stageAt({stage: 'funded', fundedT: 1000}, '2026-11-17', 1001), NQX.journal.stageAt(null, '2026-11-17')]")
+            check("c. stageAt: on the funded day = eval, after = funded, a funded-start time wins, unknown = no stage", st == ["eval", "funded", "eval", "funded", ""], st)
             fills = p.evaluate("NQX.journal.last.S.all.filter(t => t.etDay === '2026-11-27').map(t => [t.k, t.exit, !!t.exitEst])")
             check("c. fill over estimate: the 50K exit = the bot's fill 26,210.50 (no ~); the 25K #2 with no fill = ~ estimate",
                   ["50k", 26210.5, False] in fills and any(f[0] == "25k2" and f[2] for f in fills), fills)

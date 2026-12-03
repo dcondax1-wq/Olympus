@@ -60,14 +60,18 @@ export function stages(lite) {
     const funded = /funded/i.test(String(a.nm || '')), sd = /^\d{4}-\d{2}-\d{2}$/.test(String(a.sd || '')) ? a.sd : null;
     out[k] = out[k] || { stage: funded ? 'funded' : '', funded: null };
     if (funded && sd) { out[k].stage = 'funded'; out[k].funded = sd; }
+    const ft = num(a.ft); if (funded && ft) { out[k].stage = 'funded'; out[k].fundedT = ft; }   // a funded-start time, when the PC sends one
   }
   return out;
 }
-/** the stage on the trade's day: eval accounts were always evals; a funded account was an eval before its funded day; else '' */
-export function stageAt(info, day) {
+/** the stage at the trade: eval accounts were always evals; a funded account was an eval up to and on its funded day; else '' */
+export function stageAt(info, day, t) {
   if (!info) return '';
+  if (info.stage === 'funded' && info.fundedT && num(t) !== null) return t > info.fundedT ? 'funded' : 'eval';
   if (info.stage === 'eval') return 'eval';
-  if (info.stage === 'funded') return info.funded ? (day >= info.funded ? 'funded' : 'eval') : '';
+  // the funded day itself belongs to the eval (that day's trade is the one that passed it: 11-17 ATLAS +$1,792 cleared the target);
+  // funded = strictly after it, or after a funded-start time when the feed sends one (info.fundedT)
+  if (info.stage === 'funded') return info.fundedT ? null : info.funded ? (day > info.funded ? 'funded' : 'eval') : '';
   return '';
 }
 /** the same account under one public name in both sources (the replay engine's names: 50K eval, 25K #2 eval, Rapid 25K, ATLAS funded) */
@@ -139,7 +143,7 @@ export function merge(...lists) {
 export function finish(t, st) {
   const p = C.et(t.t) || {};
   t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
-  if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay); t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
+  if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay, t.t) || ''; t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
   const pts = num(t.entry) !== null && num(t.stop) !== null ? Math.abs(t.entry - t.stop) : null;
   if (num(t.risk) === null && pts && num(t.qty) !== null) t.risk = pts * t.qty * C.PT_USD;
   if (num(t.r) === null && num(t.usd) !== null && num(t.risk)) t.r = t.usd / t.risk;
