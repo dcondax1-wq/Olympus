@@ -62,4 +62,4 @@ Back to NinjaTrader later: `python -X utf8 -m engine.hyperprop --unuse "<id>"` (
 | order id in the command status | `order_id` | the exact match |
 | WebSocket payload keys | `order` / `trade` / `position` | only used as a wake-up; REST is the truth |
 | `account_id` on every position / order row | present | a row without it = unscoped: no entry, the stop is unprovable (closed after 2 min) |
-| account display name | `name` / `nickname` / `label` | not used: the account id is typed |
+| account display name | `name` / `nickname` / `label` | not used: the account is picked by number (TRADE_HOME > 1 > H) |
