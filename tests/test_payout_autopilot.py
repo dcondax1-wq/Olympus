@@ -155,6 +155,17 @@ def part_d():
 
 def part_e():
     sess = ts(2026, 11, 24, 11, 0)
+    # WORKLIST #20 (MFFU's Rapid EOD pages, 2026-12-02: the live move = plain Rapid, $10,000 in one day): the phone card shows
+    # the Rapid live guard like the Builder #5 guard (a STOP row), the alert quotes MFFU's own rule
+    vg = PA.rapid(rap(False, today_net=6400.0), "rapid", "Rapid EOD 25K")
+    bl = PA.block([vg])["rows"][0]
+    check("e. #20 a $6,400 funded Rapid day: phone card STOP row 'no more trades today ... LIVE at $10,000'", vg["guard"] == "live_day"
+          and bl["stop"] and "LIVE" in bl["line"] and "$10,000" in bl["line"], bl)
+    check("e. #20 a $5,900 day: no guard", PA.rapid(rap(False, today_net=5900.0), "rapid")["guard"] is None)
+    check("e. #20 a ready payout + a $6,400 day: the guard row wins on the card", PA.block([PA.rapid(rap(True, today_net=6400.0), "rapid")])["rows"][0]["stop"])
+    ag = PA.alerts([vg], sess)
+    check("e. #20 the alert names MFFU's rule (Rapid EOD = plain Rapid; above $10,000 that day forfeited)", ag and
+          "forfeited" in ag[0]["body"] and "Rapid EOD" in ag[0]["body"], ag)
     v = PA.rapid(rap(False, today_net=6400.0), "rapid")
     a = PA.alerts([v], sess)
     check("e. a $6,400 Rapid day: ONE alert near MFFU's $10,000 live line, in the session", len(a) == 1 and "10,000" in a[0]["title"]
