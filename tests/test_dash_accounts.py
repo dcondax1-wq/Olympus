@@ -120,7 +120,7 @@ def part_b(br, origin):
     g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-main')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
-          g["st"] is not None and all(m in ("3d", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
+          g["st"] is not None and all(m in ("3d", "blit", "direct", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
     AK.shot(p, "v6-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)

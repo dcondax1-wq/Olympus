@@ -398,7 +398,7 @@ const TONE = { up: 'var(--x-up)', warn: 'var(--x-gold)', dn: 'var(--x-dn-line)',
 function ring(o) {
   const w = el('div', 'xa-ring xa-t-' + (o.tone || 'up')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${o.label}: ${o.value}`);
   if (o.k) w.dataset.k = o.k;
-  w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up';
+  w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up'; if (o.tick !== undefined && o.tick !== null) w.dataset.tick = String(clamp01(o.tick));
   const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
   const SZ = o.size || 84;
   const s = sv('svg', { viewBox: '0 0 64 64', width: SZ, height: SZ, class: 'xa-rsvg', 'aria-hidden': 'true' });   // fixed size: no layout shift
@@ -435,7 +435,7 @@ function glRings(row, specs) {
   if (!G) return null;
   try {
     return G.view(row, (c) => {
-      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid' }); c.scene.add(g); return g; });
+      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
       const place = (w, h) => {
         if (!w || !h) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
@@ -549,7 +549,7 @@ function vault(T, onOpen, demo, nowS) {
   main.append(hr, side);
   inner.appendChild(main);
   main.dataset.k = 'rings';
-  requestAnimationFrame(() => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up' }))));
+  requestAnimationFrame(() => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', tick: r.dataset.tick !== undefined ? +r.dataset.tick : null }))));
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }

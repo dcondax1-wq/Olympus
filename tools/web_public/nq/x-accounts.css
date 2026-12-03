@@ -68,7 +68,7 @@
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
 .xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl .xa-rsvg { visibility: hidden; } .xa-main.xa-gl .xa-rtick { visibility: visible; }
+.xa-main.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
 .xa-rtrack { fill: var(--x-bg1); stroke: var(--x-line-2); stroke-width: 6; }
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
