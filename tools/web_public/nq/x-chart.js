@@ -1,0 +1,623 @@
+// DASH v5 lane "chart" (2026-12-03): the PRO NQ CHART. One canvas 2D, drawn at devicePixelRatio, only when something changed
+// (no idle loop: the tab hidden = nothing runs). window.NQX.chart.mount(el, ctx) with ctx = {feed, base, demo}:
+//   feed: status_feed.json (else it is fetched from base), base: the nq/ folder URL ('./' by default), demo: fixture mode (x-chart-demo.js).
+// Data = the PC's "le-bars" post (nqbars.js: parse / unpack / levels / sessions / freshness): the same bars the old card shows. When the page
+// already polls it (window.NQCHART from nqchartfeed.js) this module reads that copy and its 'nq-bars' event; alone it polls ntfy itself.
+// TRUTH: every candle, level, trade and $ comes from the post; news times from news_week.json / econ_calendar.json. What the PC does not send
+// (1-minute bars, volume) is said in words, never drawn. Read only: it sends nothing, stores nothing, places nothing. textContent only.
+import * as B from './nqbars.js?v=b2';
+
+const NS = (window.NQX = window.NQX || {});
+const POLL_MS = 120000, MIN_BW = 2.2, MAX_BW = 46, PAD_R = 4, LONG_MS = 380, MV_PX = 8;
+const C = { bg: '#07050b', grid: 'rgba(157,89,238,0.10)', axis: '#9a95a8', ink: '#ebe9f1', up: '#77db89', dn: '#ff5d73', gold: '#f1c14b',
+  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(241,193,75,0.10)', newsE: 'rgba(241,193,75,0.55)' };
+const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3', amber: '#ffb347', sky: '#9fb2ff' };
+const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(241,193,75,0.045)', ny: 'rgba(119,219,137,0.04)' };
+const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
+const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
+const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const num = B.num;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (p) => B.px(p);
+const now = () => Date.now() / 1000;
+
+// ------------------------------------------------------------------------------------------------ pure data (node-testable through NQX.chart.pure)
+/** the post's bars as objects, with volume when the PC sends it (post.vol = one integer per bar, optional; post.v is the format version) */
+export function barsOf(post) {
+  const raw = B.unpack(post), v = post && Array.isArray(post.vol) && post.vol.length === raw.length ? post.vol : null;
+  return raw.map((b, i) => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: v && num(v[i]) != null ? Math.max(0, num(v[i])) : null, i0: i, i1: i }));
+}
+/** the timeframes this post can show: tf (seconds) of the source and every multiple the switch offers; 1 min only if the PC sends 1-min bars */
+export function tfs(post) {
+  const base = (post && num(post.tf)) || B.TF;
+  return [60, 300, 900].map((tf) => ({ tf, ok: tf >= base && tf % base === 0, label: tf / 60 + 'm' }));
+}
+/** source bars -> bars of tf seconds (aligned on the clock: :00 :15 :30 :45 for 15 min); keeps i0 / i1 = the source indexes */
+export function aggregate(src, tf) {
+  if (!src.length) return [];
+  const base = src.length > 1 ? Math.min(...src.slice(1).map((b, i) => b.t - src[i].t).filter((x) => x > 0)) : tf;
+  if (tf <= base) return src.slice();
+  const out = [];
+  for (const b of src) {
+    const k = Math.floor(b.t / tf) * tf, last = out[out.length - 1];
+    if (last && last.t === k) { last.h = Math.max(last.h, b.h); last.l = Math.min(last.l, b.l); last.c = b.c; last.i1 = b.i1; if (b.v != null) last.v = (last.v || 0) + b.v; }
+    else out.push({ t: k, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, i0: b.i0, i1: b.i1 });
+  }
+  return out;
+}
+/** fractional index of epoch t in bars (tf seconds each); -1 before the first bar, -2 after the last one */
+export function idxOf(bars, t, tf) {
+  if (!bars.length || t == null) return -1;
+  if (t < bars[0].t) return -1;
+  if (t >= bars[bars.length - 1].t + tf) return -2;               // after the last bar (an upcoming news time)
+  let lo = 0, hi = bars.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (bars[m].t <= t) lo = m; else hi = m - 1; }
+  return lo + Math.min(0.999, Math.max(0, (t - bars[lo].t) / tf));
+}
+/** the holes in the feed: [{i (the bar after the hole), from, to, mins, closed (the CME's daily / weekend close, not the feed)}] */
+export function gaps(bars, tf) {
+  const out = [];
+  for (let i = 1; i < bars.length; i += 1) {
+    const a = bars[i - 1].t + tf, b = bars[i].t;
+    if (b - a < tf) continue;
+    let closed = false;
+    for (let t = a; t < b && t < a + 4 * 86400; t += 300) { if (!B.sessionOf(t)) { closed = true; break; } }
+    out.push({ i, from: a, to: b, mins: Math.round((b - a) / 60), closed });
+  }
+  return out;
+}
+/** ET wall date + time ("2026-12-03", "08:30") -> epoch seconds */
+export function etEpoch(day, hmText) {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || '')), h = /^(\d{1,2}):(\d{2})$/.exec(String(hmText || ''));
+  if (!d || !h) return null;
+  const wall = Date.UTC(+d[1], +d[2] - 1, +d[3], +h[1], +h[2]) / 1000, p = B.et(wall + 5 * 3600);
+  return p ? wall - p.off : null;
+}
+/** high-impact news as [{t, hm, title}] from news_week.json and / or econ_calendar.json (deduped by minute) */
+export function newsOf(...docs) {
+  const by = new Map();
+  for (const d of docs) {
+    for (const e of (d && Array.isArray(d.events) ? d.events : [])) {
+      if (!e || typeof e !== 'object') continue;
+      const imp = String(e.impact == null ? 'high' : e.impact).toLowerCase();
+      if (imp !== 'high' && imp !== '3') continue;
+      const t = etEpoch(e.date, e.time); if (t == null) continue;
+      const title = String(e.title || 'News').replace(/[<>]/g, '').slice(0, 48), x = by.get(t);
+      if (!x) by.set(t, { t, hm: String(e.time), title, more: 0, titles: [title] });
+      else if (!x.titles.some((y) => y.slice(0, 10).toLowerCase() === title.slice(0, 10).toLowerCase())) { x.titles.push(title); x.more += 1; }
+    }
+  }
+  return [...by.values()].sort((a, b) => a.t - b.t);
+}
+/** the trades of the post: {open: [...], closed: [...]} with the account's tag + colour (never an id beyond the public key) */
+export function tradesOf(post) {
+  const ac = (post && post.ac && typeof post.ac === 'object') ? post.ac : {};
+  const known = {}; for (const a of B.ACCTS) known[a.k] = a;
+  const meta = (k) => { const a = known[k], v = Array.isArray(ac[k]) ? ac[k] : []; return { tag: a ? a.tag : String(v[0] || k).slice(0, 10), color: ACOL[a ? a.color : 'rose'] || ACOL.rose }; };
+  const ok = (r) => r && typeof r === 'object' && /^[a-z0-9_]{1,24}$/.test(String(r.k || '')) && num(r.t) != null && num(r.e) != null;
+  const open = (Array.isArray(post && post.open) ? post.open : []).filter(ok).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: num(r.q) || 0, t: num(r.t), e: num(r.e), sl: num(r.sl), tp: num(r.tp), be: !!r.be, ...meta(r.k) }));
+  const closed = (Array.isArray(post && post.closed) ? post.closed : []).filter(ok).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: num(r.q) || 0, t: num(r.t), e: num(r.e), xt: num(r.xt), x: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.why || ''), ...meta(r.k) }));
+  // the same signal on two accounts (50K + 25K #2) = one set of lines with the micros added up
+  const groups = [];
+  for (const r of open) {
+    const g0 = groups.find((x) => x.s === r.s && x.e === r.e && x.sl === r.sl && x.tp === r.tp);
+    if (g0) { g0.q += r.q; g0.tags.push(r.tag); g0.t = Math.min(g0.t, r.t); g0.be = g0.be || r.be; } else groups.push({ ...r, tags: [r.tag] });
+  }
+  return { open, closed, groups };
+}
+/** a round step for n price lines over span */
+export function niceStep(span, n) {
+  const raw = Math.max(span, 0.25) / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+
+// ------------------------------------------------------------------------------------------------ the view
+function mount(root, ctx) {
+  ctx = ctx || {};
+  const base = String(ctx.base || './').replace(/([^/])$/, '$1/');
+  const st = { post: null, lite: null, why: '', news: [], tf: 300, src: [], bars: [], gaps: [], lv: { levels: [], sweeps: [] }, tr: { open: [], closed: [], groups: [] },
+    right: 0, bw: 9, follow: true, cross: null, show: { sess: true, lv: true, tr: true, news: true }, lastPx: null, pulseT: 0, demo: !!ctx.demo,
+    w: 0, h: 0, raf: 0, mom: 0, alive: true, fetchedAt: 0, busy: false };
+  root.textContent = '';
+  root.classList.add('xch', 'x-root');
+  // the v5 design tokens (x-design.css) when the page has them; the OLYMPUS NIGHT values above otherwise
+  try { const cs = getComputedStyle(root), tk = (n) => cs.getPropertyValue(n).trim();
+    for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n); } catch (e) { /* the defaults */ }
+  // the head: timeframe switch, data age, Live
+  const head = el('div', 'xch-head');
+  const seg = el('div', 'xch-seg x-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Candle size');
+  const segBtns = {};
+  for (const x of [60, 300, 900]) {
+    const b = el('button', 'xch-tf x-seg__btn', x / 60 + 'm'); b.type = 'button'; b.dataset.tf = String(x); b.setAttribute('aria-pressed', String(x === st.tf)); b.setAttribute('aria-selected', String(x === st.tf));
+    b.addEventListener('click', () => setTf(x)); seg.appendChild(b); segBtns[x] = b;
+  }
+  const age = el('span', 'xch-age x-age x-age--none'); age.setAttribute('role', 'status');
+  const ageT = el('span', 'xch-aget', 'Loading the PC’s bars…'), ageS = el('small', 'xch-ages'); age.append(ageT, ageS);
+  const live = el('button', 'xch-live', 'Live ▸'); live.type = 'button'; live.hidden = true; live.setAttribute('aria-label', 'Back to the newest bar');
+  live.addEventListener('click', () => { st.follow = true; st.mom = 0; fit(); clampRight(); draw(); });
+  head.append(seg, age, live);
+  // the readout (OHLC under the finger, else the newest bar)
+  const box = el('div', 'xch-box');
+  const cv = el('canvas', 'xch-cv'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'NQ candle chart');
+  const leg = el('div', 'xch-leg'); leg.setAttribute('aria-live', 'off');
+  const msg = el('p', 'xch-msg', 'Loading the PC’s chart…');
+  const tip = el('div', 'xch-tip'); tip.hidden = true;
+  box.append(cv, leg, msg, tip);
+  // overlay toggles
+  const tog = el('div', 'xch-tog'); tog.setAttribute('role', 'group'); tog.setAttribute('aria-label', 'Show on the chart');
+  for (const [k, name] of [['sess', 'Sessions'], ['lv', 'Levels'], ['tr', 'Trades'], ['news', 'News']]) {
+    const b = el('button', 'xch-chip', name); b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+    b.addEventListener('click', () => { st.show[k] = !st.show[k]; b.setAttribute('aria-pressed', String(st.show[k])); draw(); });
+    tog.appendChild(b);
+  }
+  const foot = el('p', 'xch-foot');
+  root.append(head, box, tog, foot);
+  const g = cv.getContext('2d');
+
+  // ---------------------------------------------------------------- data in
+  function setPost(post, lite, why) {
+    if (post) st.post = post;
+    if (lite) st.lite = lite;
+    if (why != null) st.why = why;
+    st.src = st.post ? barsOf(st.post) : [];
+    const opts = tfs(st.post);
+    for (const o of opts) { const b = segBtns[o.tf]; b.classList.toggle('na', !o.ok); b.title = o.ok ? '' : 'The PC sends ' + ((num(st.post && st.post.tf) || 300) / 60) + '-minute bars only'; }
+    if (!opts.some((o) => o.tf === st.tf && o.ok)) st.tf = (opts.find((o) => o.ok) || { tf: 300 }).tf;
+    const L = B.levels(st.src.map((b) => [b.t, b.o, b.h, b.l, b.c]), st.post, num(st.post && st.post.tick) || 0.25);
+    st.lv = { levels: L.levels.map((x) => ({ ...x, t: st.src[Math.min(x.i0, st.src.length - 1)] ? st.src[Math.min(x.i0, st.src.length - 1)].t : 0 })),
+      sweeps: L.sweeps.map((x) => ({ ...x, t: st.src[x.i].t })) };
+    st.tr = st.post ? tradesOf(st.post) : { open: [], closed: [], groups: [] };
+    rebuild();
+  }
+  function rebuild() {
+    st.bars = aggregate(st.src, st.tf);
+    st.gaps = gaps(st.bars, st.tf);
+    for (const x of [60, 300, 900]) { segBtns[x].setAttribute('aria-pressed', String(x === st.tf)); segBtns[x].setAttribute('aria-selected', String(x === st.tf)); }
+    const last = st.bars[st.bars.length - 1];
+    if (last && st.lastPx != null && last.c !== st.lastPx) st.pulseT = performance.now();
+    st.lastPx = last ? last.c : null;
+    if (st.follow) fit();
+    else st.right = Math.min(st.right, st.bars.length - 1 + PAD_R);
+    words();
+    draw();
+  }
+  function setTf(tf) {
+    const o = tfs(st.post).find((x) => x.tf === tf);
+    if (!o || !o.ok) { flash(tf === 60 ? 'The PC sends 5-minute bars only: 1-minute candles need a new feed field (asked for).' : 'Not in this feed.'); return; }
+    const mid = st.bars.length ? st.bars[Math.max(0, Math.min(st.bars.length - 1, Math.round(st.right)))].t : null;
+    st.tf = tf; st.bw = Math.max(MIN_BW, Math.min(MAX_BW, st.bw)); rebuild();
+    if (!st.follow && mid != null) { st.right = idxOf(st.bars, mid, st.tf); draw(); }
+  }
+  function fit() { st.right = st.bars.length - 1 + PAD_R; st.follow = true; live.hidden = true; }
+  let flashT = 0;
+  function flash(text) { tip.textContent = text; tip.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => { tip.hidden = true; }, 3200); }
+
+  // the words: data age (honest), what is missing
+  function words() {
+    const n = st.src.length, p = st.post;
+    if (!n) {
+      age.className = 'xch-age x-age x-age--none none';
+      ageT.textContent = st.why === 'offline' ? 'No connection' : 'No bars'; ageS.textContent = '';
+      msg.hidden = false;
+      msg.textContent = st.why === 'offline' ? 'This phone cannot reach the chart feed right now. It tries again every 2 minutes.' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
+      foot.textContent = '';
+      return;
+    }
+    msg.hidden = true;
+    // ONE age (lead / QA 2026-12-03): the newest bar's, its source in small text
+    const lastT = st.src[n - 1].t, tf0 = num(p.tf) || 300, dataT = Math.min(num(p.t) || lastT + tf0, lastT + tf0), a = Math.max(0, now() - dataT), mins = Math.floor(a / 60);
+    const cls = a < 20 * 60 ? 'fresh' : a <= B.FRESH_S ? 'stale' : 'old';
+    age.className = 'xch-age x-age x-age--' + (st.demo ? 'demo' : cls) + ' ' + (st.demo ? 'demo' : { fresh: 'live', stale: 'warm', old: 'old' }[cls]);
+    ageT.textContent = (st.demo ? 'DEMO · ' : '') + (cls === 'fresh' ? 'LIVE · last bar ' + (mins < 1 ? 'just now' : mins + ' min ago') : 'Last bar ' + B.hm(dataT, now()) + ' · ' + B.ageWords(a) + ' old');
+    ageS.textContent = st.demo ? 'demo fixture' : 'PC NinjaTrader';
+    age.title = 'The newest bar ends ' + B.hm(dataT, now()) + (st.demo ? ' (demo data)' : ', from the PC\u2019s NinjaTrader');
+    st.stale = cls === 'old';
+    const parts = st.demo ? ['DEMO DATA: made-up bars and volume for review only; the real chart shows volume only once the PC sends it.'] : [];
+    if (!st.src.some((b) => b.v != null)) parts.push('Volume: the PC does not send it yet.');
+    const hole = st.gaps.filter((x) => !x.closed);
+    if (hole.length) parts.push(hole.length + ' feed gap' + (hole.length > 1 ? 's' : '') + ' (red dashes).');
+    if (st.tr.open.length) parts.push(st.tr.open.length + ' open trade' + (st.tr.open.length > 1 ? 's' : '') + ': gold dashes = entry, red = stop, mint = target.');
+    parts.push('Long-press for prices · pinch to zoom · drag to scroll back.');
+    foot.textContent = parts.join(' ');
+  }
+
+  // ---------------------------------------------------------------- geometry
+  const AX_R = 64, AX_B = 20, TOP = 40;   // TOP: the readout's strip (the DOM legend sits there, never over a candle)
+  const plotW = () => st.w - AX_R;
+  const plotH = () => st.h - AX_B - TOP;
+  const xOf = (i) => plotW() - (st.right - i) * st.bw - st.bw * 0.5;
+  const iOf = (x) => st.right - (plotW() - x - st.bw * 0.5) / st.bw;
+  function yScale(i0, i1) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = Math.max(0, i0); i <= Math.min(st.bars.length - 1, i1); i += 1) { const b = st.bars[i]; if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; }
+    if (!isFinite(lo)) return null;
+    const span = Math.max(hi - lo, 2);
+    if (st.show.tr) for (const r of st.tr.groups) for (const p of [r.e, r.sl, r.tp]) if (p != null && p > lo - span * 3 && p < hi + span * 3) { lo = Math.min(lo, p); hi = Math.max(hi, p); }   // the open trade's stop + target always in view
+    const pad = (hi - lo) * 0.08 + 0.5, vh = st.bars.some((b) => b.v != null) ? 0.16 : 0;
+    const H = plotH() * (1 - vh), y0 = TOP;
+    lo -= pad; hi += pad;
+    return { lo, hi, y: (p) => y0 + (hi - p) / (hi - lo) * H, p: (y) => hi - (y - y0) / H * (hi - lo), volTop: TOP + H, volH: plotH() * vh };
+  }
+
+  // ---------------------------------------------------------------- drawing (only on demand)
+  function draw() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  function frame(ts) {
+    st.raf = 0;
+    if (st.mom && !st.drag) {                                  // the momentum after a flick
+      st.right -= st.mom; st.mom *= 0.92;
+      clampRight();
+      if (Math.abs(st.mom) < 0.02) st.mom = 0;
+    }
+    paint(ts);
+    const pulsing = !RM && ts - st.pulseT < 900;
+    if (st.mom || pulsing) draw();
+  }
+  function clampRight() {
+    const n = st.bars.length, vis = plotW() / st.bw;
+    st.right = Math.max(Math.min(vis * 0.3, n - 1), Math.min(n - 1 + PAD_R, st.right));
+    st.follow = st.right >= n - 1 + PAD_R - 0.5;
+    live.hidden = st.follow;
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+    const w = Math.round(r.width), h = Math.round(r.height);
+    if (!w || !h) return;
+    if (!st.w) st.bw = Math.max(4, Math.min(12, (w - 64) / 58));       // the first view: about 58 bars (~5 hours of 5m) on any width
+    if (w !== st.w || h !== st.h || cv.width !== Math.round(w * dpr)) { st.w = w; st.h = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); st.dpr = dpr; }
+    if (st.follow) fit();
+    draw();
+  }
+  function text(t, x, y, color, font, align, base0) {
+    g.fillStyle = color; g.font = font || '600 11px system-ui, -apple-system, sans-serif'; g.textAlign = align || 'left'; g.textBaseline = base0 || 'middle'; g.fillText(t, x, y);
+  }
+  function pill(t, x, y, fill, ink, align) {
+    g.font = '700 11px system-ui, -apple-system, sans-serif';
+    const w = g.measureText(t).width + 10, x0 = align === 'right' ? x - w : x;
+    g.fillStyle = fill; roundRect(x0, y - 9, w, 18, 5); g.fill();
+    text(t, x0 + 5, y + 0.5, ink, '700 11px system-ui, -apple-system, sans-serif');
+    return w;
+  }
+  function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function hline(y, x0, x1, color, dash, wdt) { g.strokeStyle = color; g.lineWidth = wdt || 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(x1, Math.round(y) + 0.5); g.stroke(); g.setLineDash([]); }
+  function vline(x, y0, y1, color, dash) { g.strokeStyle = color; g.lineWidth = 1; g.setLineDash(dash || []); g.beginPath(); g.moveTo(Math.round(x) + 0.5, y0); g.lineTo(Math.round(x) + 0.5, y1); g.stroke(); g.setLineDash([]); }
+
+  function paint(ts) {
+    if (!st.w) return;
+    const dpr = st.dpr || 1;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = C.bg; g.fillRect(0, 0, st.w, st.h);
+    hline(TOP - 1, 0, st.w, 'rgba(62,37,94,0.6)');
+    const n = st.bars.length, PW = plotW(), PH = plotH();
+    if (!n) return;
+    const i0 = Math.max(0, Math.floor(iOf(0)) - 1), i1 = Math.min(n - 1, Math.ceil(st.right) + 1);
+    const S = yScale(i0, i1); if (!S) return;
+    const lastDay = (B.et(st.bars[n - 1].t) || {}).day;
+    g.save(); g.beginPath(); g.rect(0, 0, PW, st.h); g.clip();
+    // sessions (Asia / London / NY)
+    if (st.show.sess) {
+      let run = null;
+      const flush = () => { if (!run) return; const xa = xOf(run.a) - st.bw / 2, xb = xOf(run.b) + st.bw / 2; g.fillStyle = SESS_TINT[run.k]; g.fillRect(xa, TOP, xb - xa, PH);
+        if (xb - xa > 36) text({ asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' }[run.k], Math.max(xa, 0) + 5, TOP + 9, SESS_INK[run.k], '800 9.5px system-ui, sans-serif'); };
+      for (let i = i0; i <= i1; i += 1) {
+        const k = B.sessionOf(st.bars[i].t);
+        if (run && run.k === k && i === run.b + 1) run.b = i; else { flush(); run = k ? { k, a: i, b: i } : null; }
+      }
+      flush();
+    }
+    // the grid + the price axis
+    const step = niceStep(S.hi - S.lo, Math.max(3, Math.round(PH / 56)));
+    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) hline(S.y(p), 0, PW, C.grid);
+    // news bands
+    if (st.show.news) {
+      for (const e of st.news) {
+        const fi = idxOf(st.bars, e.t, st.tf);
+        let x;
+        if (fi >= 0) x = xOf(fi - 0.5);
+        else if (e.t > st.bars[n - 1].t) x = xOf(n - 1 + (e.t - st.bars[n - 1].t) / st.tf - 0.5);   // upcoming: past the last bar
+        else continue;
+        if (x < -40 || x > PW + 4) continue;
+        const wdt = Math.max(3, st.bw * (900 / st.tf));      // the 15 minutes after the release
+        g.fillStyle = C.news; g.fillRect(x, TOP, wdt, PH);
+        vline(x, TOP, TOP + PH, C.newsE, [3, 3]);
+        const nl = '⚡ ' + e.hm + (e.more ? ' +' + e.more : '') + (st.bw > 7 ? ' ' + e.title.slice(0, 16) : '');
+        g.font = '700 9.5px system-ui, sans-serif'; const nr = x + 3 + g.measureText(nl).width > PW - 2;
+        text(nl, nr ? x - 3 : x + 3, (S.volH ? S.volTop : TOP + PH) - 8, C.gold, '700 9.5px system-ui, sans-serif', nr ? 'right' : 'left');
+      }
+    }
+    // feed gaps (red) and market closes (quiet); their labels are placed after the level tags (never stacked)
+    const gapLab = [], used = [];
+    for (const x of st.gaps) {
+      if (x.i < i0 || x.i > i1 + 1) continue;
+      const gx = xOf(x.i - 0.5);
+      if (x.closed) { vline(gx, TOP, TOP + PH, 'rgba(154,149,168,0.25)', [1, 4]); continue; }
+      vline(gx, TOP, TOP + PH, 'rgba(255,93,115,0.75)', [4, 3]);
+      gapLab.push({ x: gx + 3, t: 'feed gap ' + (x.mins >= 90 ? Math.round(x.mins / 60) + 'h' : x.mins + 'm') });
+    }
+    // volume
+    if (S.volH > 0) {
+      let vmax = 0; for (let i = i0; i <= i1; i += 1) vmax = Math.max(vmax, st.bars[i].v || 0);
+      if (vmax > 0) for (let i = i0; i <= i1; i += 1) {
+        const b = st.bars[i]; if (b.v == null) continue;
+        const hh = (b.v / vmax) * (S.volH - 4);
+        g.fillStyle = b.c >= b.o ? 'rgba(119,219,137,0.32)' : 'rgba(255,93,115,0.32)';
+        g.fillRect(xOf(i) - Math.max(1, st.bw * 0.36), S.volTop + S.volH - hh, Math.max(1, st.bw * 0.72), hh);
+      }
+    }
+    // levels (session highs / lows, prior day) + sweeps
+    if (st.show.lv) {
+      const tags = [];
+      for (const L of st.lv.levels) {
+        const y = S.y(L.price); if (y < TOP || y > TOP + PH) continue;
+        const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
+        if (xa > PW) continue;
+        const col = L.src === 'pc' ? C.violet : 'rgba(241,193,75,0.75)';
+        hline(y, xa, PW, col, [2, 3]);
+        const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
+        if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
+      }
+      for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px system-ui, sans-serif'; const w = g.measureText(s0).width + 6; used.push({ x: t.x - 2, y: t.y - 13, w, h: 11 });
+        g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px system-ui, sans-serif'); }
+      for (const s of st.lv.sweeps) {
+        const fi = Math.floor(idxOf(st.bars, s.t, st.tf)); if (fi < i0 || fi > i1) continue;
+        const x = xOf(fi), y = S.y(s.price) + (s.side > 0 ? -8 : 8);
+        g.fillStyle = C.gold; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill();
+        if (!RM) { g.shadowColor = C.gold; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; }
+        text('sweep', x + 7, y, C.gold, '800 9.5px system-ui, sans-serif');
+      }
+    }
+    g.font = '700 9.5px system-ui, sans-serif';
+    for (const L of gapLab) {
+      const w = g.measureText(L.t).width + 4; let y = TOP + 28;
+      const hit = (yy) => used.some((u) => L.x < u.x + u.w && L.x + w > u.x && yy - 6 < u.y + u.h && yy + 6 > u.y);
+      for (let k = 0; k < 30 && hit(y); k += 1) y += 13;
+      used.push({ x: L.x, y: y - 6, w, h: 12 });
+      g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(L.x - 2, y - 6, w, 12);
+      text(L.t, L.x, y, C.dn, '700 9.5px system-ui, sans-serif');
+    }
+    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px system-ui, sans-serif', 'center');
+    // candles (other days greyed, the forming bar hollow, everything grey when the feed is stale)
+    const bw = st.bw, body = Math.max(1, Math.min(bw * 0.68, bw - 1.5));
+    for (let i = i0; i <= i1; i += 1) {
+      const b = st.bars[i], x = xOf(i), up = b.c >= b.o;
+      const oldDay = (B.et(b.t) || {}).day !== lastDay;
+      const col = st.stale ? (up ? '#8f9a92' : '#a08a8f') : up ? C.up : C.dn;
+      g.globalAlpha = oldDay ? 0.42 : 1;
+      vline(x, S.y(b.h), S.y(b.l), col);
+      const ya = S.y(Math.max(b.o, b.c)), yb = S.y(Math.min(b.o, b.c)), hh = Math.max(1, yb - ya);
+      if (i === n - 1 && num(st.post && st.post.f) === 1) { g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x - body / 2 + 0.5, ya + 0.5, body - 1, hh - 1); }
+      else { g.fillStyle = col; g.fillRect(x - body / 2, ya, body, hh); }
+    }
+    g.globalAlpha = 1;
+    // trades: entry arrows (account colour), exit dots with $
+    const lab = [];
+    if (st.show.tr) {
+      for (const r of [...st.tr.closed, ...st.tr.open]) {
+        const ei = Math.floor(idxOf(st.bars, r.t, st.tf));
+        if (ei >= i0 && ei <= i1) {
+          const x = xOf(ei), y = S.y(r.e);
+          g.fillStyle = r.color; g.beginPath();
+          if (r.s > 0) { g.moveTo(x, y + 2); g.lineTo(x - 6, y + 12); g.lineTo(x + 6, y + 12); } else { g.moveTo(x, y - 2); g.lineTo(x - 6, y - 12); g.lineTo(x + 6, y - 12); }
+          g.closePath(); g.fill();
+        }
+        if (r.xt == null) continue;
+        const xi = Math.floor(idxOf(st.bars, r.xt, st.tf));
+        if (xi < i0 || xi > i1) continue;
+        const b = st.bars[xi], x = xOf(xi), px0 = r.x != null ? r.x : r.s > 0 ? b.h : b.l, y = S.y(px0) + (r.x != null ? 0 : r.s > 0 ? -10 : 10);
+        const good = (r.usd || 0) >= 0;
+        g.fillStyle = good ? C.up : C.dn; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
+        if (r.usd == null) continue;
+        const same = lab.find((L) => Math.abs(L.x - x) < 2 && Math.abs(L.py - y) < 2);   // the 50K + 25K #2 exit on one dot: one $ (their sum)
+        if (same) { same.usd += r.usd; same.t = B.moneyS(same.usd); same.good = same.usd >= 0; } else lab.push({ x, py: y, y: y + (r.s > 0 ? -14 : 14), usd: r.usd, t: B.moneyS(r.usd), good });
+      }
+      // the open trade: entry / stop / target with $ at each
+      for (const r of st.tr.groups) {
+        const ef = idxOf(st.bars, r.t, st.tf), ex = Math.max(0, xOf(ef === -2 ? n - 1 : Math.max(0, Math.floor(ef))));
+        const q = r.q || 1;
+        for (const [kind, p, col, dash] of [['Entry', r.e, C.gold, [6, 4]], [r.be ? 'Stop (BE)' : 'Stop', r.sl, C.dn, []], ['Target', r.tp, C.up, []]]) {
+          if (p == null) continue;
+          const y = S.y(p); if (y < TOP - 2 || y > TOP + PH + 2) continue;
+          hline(y, ex, PW, col, dash, 1.4);
+          const usd = kind === 'Entry' ? (r.tags.length > 1 ? ' ' + r.tags.join(' + ') : '') : ' ' + B.moneyS((p - r.e) * r.s * q * MICRO_USD);
+          pill(kind + usd, PW - 4, y, 'rgba(7,5,11,0.86)', col, 'right');
+        }
+        if (r.sl != null && r.tp != null) {                    // the risk / reward zones, faint
+          g.fillStyle = 'rgba(255,93,115,0.07)'; g.fillRect(ex, Math.min(S.y(r.e), S.y(r.sl)), PW - ex, Math.abs(S.y(r.e) - S.y(r.sl)));
+          g.fillStyle = 'rgba(119,219,137,0.06)'; g.fillRect(ex, Math.min(S.y(r.e), S.y(r.tp)), PW - ex, Math.abs(S.y(r.e) - S.y(r.tp)));
+        }
+      }
+      for (const L of lab) {
+        g.font = '800 11px system-ui, sans-serif';
+        const w = g.measureText(L.t).width + 8;
+        g.fillStyle = 'rgba(7,5,11,0.82)'; roundRect(L.x - w / 2, L.y - 8, w, 16, 4); g.fill();
+        text(L.t, L.x, L.y + 0.5, L.good ? C.up : C.dn, '800 11px system-ui, sans-serif', 'center');
+      }
+    }
+    // the last price line
+    const last = st.bars[n - 1], ly = S.y(last.c), lcol = st.stale ? C.old : last.c >= last.o ? C.up : C.dn;
+    hline(ly, 0, PW, lcol, [1, 3]);
+    g.restore();
+    // the right axis
+    g.fillStyle = C.bg; g.fillRect(PW, 0, AX_R, st.h);
+    vline(PW, TOP, TOP + PH, C.line);
+    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10.5px system-ui, sans-serif'); }
+    // the right-edge price label: pulses when the price changes
+    const age0 = ts - st.pulseT, pulse = !RM && age0 < 900 ? 1 - age0 / 900 : 0;
+    g.save();
+    if (pulse) { g.shadowColor = lcol; g.shadowBlur = 18 * pulse; }
+    g.fillStyle = lcol; roundRect(PW + 2, ly - 10, AX_R - 4, 20, 5); g.fill();
+    g.restore();
+    text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 11px system-ui, sans-serif', 'center');
+    // the time axis
+    g.fillStyle = C.bg; g.fillRect(0, TOP + PH, st.w, AX_B);
+    hline(TOP + PH, 0, PW, C.line);
+    const stepM = [15, 30, 60, 120, 180, 360, 720, 1440].find((m) => (m * 60 / st.tf) * st.bw >= 62) || 1440;   // a label every ~62 px or more
+    for (let i = Math.max(0, i0); i <= i1; i += 1) {
+      const b = st.bars[i], p = B.et(b.t); if (!p) continue;
+      const mins = +p.hm.slice(0, 2) * 60 + +p.hm.slice(3);
+      if (mins % stepM !== 0) continue;
+      const x = xOf(i); if (x < 16 || x > PW - 16) continue;
+      vline(x, TOP + PH, TOP + PH + 4, C.line);
+      text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px system-ui, sans-serif', 'center');
+    }
+    // the crosshair
+    const X = st.cross;
+    if (X) {
+      const ci = Math.max(i0, Math.min(i1, Math.round(iOf(X.x)))), cx = xOf(ci), cy = Math.max(TOP, Math.min(TOP + PH, X.y));
+      vline(cx, TOP, TOP + PH, 'rgba(235,233,241,0.55)', [3, 3]);
+      hline(cy, 0, PW, 'rgba(235,233,241,0.55)', [3, 3]);
+      g.fillStyle = C.violet; roundRect(PW + 2, cy - 10, AX_R - 4, 20, 5); g.fill();
+      text(fmt(S.p(cy)), PW + AX_R / 2, cy + 0.5, '#fff', '800 11px system-ui, sans-serif', 'center');
+      const b = st.bars[ci], p = B.et(b.t);
+      const tl = (p ? p.hm : '') + ' ET';
+      g.font = '700 10.5px system-ui, sans-serif'; const tw = g.measureText(tl).width + 10;
+      g.fillStyle = C.violet; roundRect(Math.max(0, Math.min(PW - tw, cx - tw / 2)), TOP + PH + 1, tw, AX_B - 2, 4); g.fill();
+      text(tl, Math.max(tw / 2, Math.min(PW - tw / 2, cx)), TOP + PH + AX_B / 2, '#fff', '700 10.5px system-ui, sans-serif', 'center');
+      legend(b, p);
+    } else legend(st.bars[n - 1], B.et(st.bars[n - 1].t));
+  }
+  // the readout: DOM (crisp text, no canvas cost)
+  let legKey = '';
+  function legend(b, p) {
+    const key = st.tf + ':' + b.t + ':' + b.c + ':' + !!st.cross;
+    if (key === legKey) return; legKey = key;
+    leg.textContent = '';
+    const d = b.c - b.o, pct = b.o ? (d / b.o) * 100 : 0, cls = d >= 0 ? 'up' : 'dn';
+    const l1 = el('div', 'l1');
+    l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' pts (' + (Math.abs(pct) < 0.005 ? (d === 0 ? '0.00%' : '<0.01%') : (d >= 0 ? '+' : '') + pct.toFixed(2) + '%') + ')'));
+    const l2 = el('div', 'l2');
+    for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''); s.append(el('i', '', k), document.createTextNode(fmt(v))); l2.appendChild(s); }
+    if (b.v != null) { const s = el('span', 'lv'); s.append(el('i', '', 'V '), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l1.appendChild(s); }   // volume only when the PC sent it (demo: the fixture)
+    leg.append(l1, l2);
+    leg.classList.toggle('on', !!st.cross);
+  }
+
+  // ---------------------------------------------------------------- gestures: drag-pan + momentum, pinch-zoom, long-press crosshair
+  const T = { mode: '', x0: 0, y0: 0, r0: 0, d0: 0, bw0: 0, mid: 0, timer: 0, hist: [] };
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function zoomAt(x, bw) {
+    const fi = iOf(x); st.bw = Math.max(MIN_BW, Math.min(MAX_BW, bw));
+    if (!st.follow) st.right = fi + (plotW() - x - st.bw * 0.5) / st.bw;
+    clampRight(); if (st.follow) fit(); draw();
+  }
+  function crossAt(p) { st.cross = p; tip.hidden = true; draw(); }
+  cv.addEventListener('touchstart', (e) => {
+    st.mom = 0;
+    if (e.touches.length === 2) {
+      clearTimeout(T.timer); const a = pt(e.touches[0]), b = pt(e.touches[1]);
+      T.mode = 'pinch'; T.d0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; T.bw0 = st.bw; T.mid = (a.x + b.x) / 2; st.cross = null; e.preventDefault(); return;
+    }
+    if (e.touches.length !== 1) return;
+    const p = pt(e.touches[0]); T.mode = 'wait'; T.x0 = p.x; T.y0 = p.y; T.r0 = st.right; T.hist = [{ x: p.x, t: performance.now() }];
+    clearTimeout(T.timer);
+    T.timer = setTimeout(() => { if (T.mode === 'wait') { T.mode = 'cross'; crossAt(p); if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) { /* none */ } } }, LONG_MS);
+  }, { passive: false });
+  cv.addEventListener('touchmove', (e) => {
+    if (T.mode === 'pinch' && e.touches.length >= 2) {
+      const a = pt(e.touches[0]), b = pt(e.touches[1]); e.preventDefault();
+      zoomAt(T.mid, T.bw0 * (Math.hypot(a.x - b.x, a.y - b.y) / T.d0)); return;
+    }
+    if (e.touches.length !== 1) return;
+    const p = pt(e.touches[0]);
+    if (T.mode === 'cross') { e.preventDefault(); crossAt(p); return; }
+    if (T.mode === 'wait') {
+      const dx = p.x - T.x0, dy = p.y - T.y0;
+      if (Math.abs(dx) < MV_PX && Math.abs(dy) < MV_PX) return;
+      clearTimeout(T.timer);
+      T.mode = Math.abs(dx) > Math.abs(dy) ? 'pan' : 'scroll';  // a vertical swipe scrolls the page (touch-action: pan-y)
+    }
+    if (T.mode === 'pan') {
+      e.preventDefault(); st.drag = true;
+      st.right = T.r0 - (p.x - T.x0) / st.bw; clampRight();
+      T.hist.push({ x: p.x, t: performance.now() }); if (T.hist.length > 6) T.hist.shift();
+      draw();
+    }
+  }, { passive: false });
+  const touchEnd = (e) => {
+    clearTimeout(T.timer);
+    if (T.mode === 'pan' && !RM && T.hist.length > 1) {
+      const a = T.hist[0], b = T.hist[T.hist.length - 1], dt = Math.max(16, b.t - a.t);
+      if (performance.now() - b.t < 80) st.mom = ((b.x - a.x) / dt) * 16 / st.bw;   // bars per frame
+    }
+    if (T.mode === 'cross') { setTimeout(() => { if (T.mode !== 'cross') { st.cross = null; legKey = ''; draw(); } }, 1600); }
+    if (e.touches && e.touches.length) return;
+    T.mode = ''; st.drag = false; draw();
+  };
+  cv.addEventListener('touchend', touchEnd); cv.addEventListener('touchcancel', touchEnd);
+  // a mouse: drag to pan, hover = crosshair, trackpad pinch / ctrl-wheel = zoom, sideways wheel = pan
+  let md = null;
+  cv.addEventListener('mousedown', (e) => { const p = pt(e); md = { x: p.x, r: st.right, hist: [{ x: p.x, t: performance.now() }] }; st.mom = 0; st.drag = true; });
+  window.addEventListener('mousemove', (e) => {
+    if (md) { const p = pt(e); st.right = md.r - (p.x - md.x) / st.bw; clampRight(); md.hist.push({ x: p.x, t: performance.now() }); if (md.hist.length > 6) md.hist.shift(); st.cross = null; draw(); return; }
+    if (e.target === cv) crossAt(pt(e));
+  });
+  window.addEventListener('mouseup', () => {
+    if (!md) return;
+    const a = md.hist[0], b = md.hist[md.hist.length - 1];
+    if (!RM && md.hist.length > 1 && performance.now() - b.t < 80) st.mom = ((b.x - a.x) / Math.max(16, b.t - a.t)) * 16 / st.bw;
+    md = null; st.drag = false; draw();
+  });
+  cv.addEventListener('mouseleave', () => { if (!md) { st.cross = null; legKey = ''; draw(); } });
+  cv.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.shiftKey) { e.preventDefault(); zoomAt(pt(e).x, st.bw * Math.exp(-e.deltaY * 0.01)); }
+    else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); st.right += e.deltaX / st.bw; clampRight(); draw(); }
+  }, { passive: false });
+  cv.tabIndex = 0;
+  cv.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { st.right -= 3; } else if (e.key === 'ArrowRight') { st.right += 3; } else if (e.key === '+' || e.key === '=') { zoomAt(plotW() / 2, st.bw * 1.2); return; }
+    else if (e.key === '-') { zoomAt(plotW() / 2, st.bw / 1.2); return; } else if (e.key === 'End') { st.follow = true; fit(); } else return;
+    e.preventDefault(); clampRight(); draw();
+  });
+
+  // ---------------------------------------------------------------- the feed (the page's copy, else our own poll; paused when hidden)
+  const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
+  async function getJSON(url, cache) {
+    try { const r = await fetch(url, { cache: cache || 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+  }
+  async function getText(url) {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 7000) : 0;
+    try { const r = await fetch(url, { cache: 'no-store', ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(tm); }
+  }
+  async function poll(force) {
+    if (!st.alive || st.busy || (!force && document.hidden)) return;
+    st.busy = true;
+    try {
+      if (st.demo) { const D = NS.chartDemo; if (D) setPost(D.post(now()), D.lite ? D.lite(now()) : null, ''); return; }
+      if (page) { if (page.S.post || page.S.why) setPost(page.S.post, page.S.lite, page.S.why); return; }
+      let feed = ctx.feed && typeof ctx.feed === 'object' ? ctx.feed : st.feedDoc;
+      if (!feed) feed = st.feedDoc = await getJSON(new URL('../status_feed.json', new URL(base, location.href)).href);
+      const urls = B.feedUrls(feed);
+      if (!urls.length) { setPost(null, null, 'nofeed'); return; }
+      let reached = false, got = null;
+      for (const u of urls) { const t = await getText(u); if (t == null) continue; reached = true; const p = await B.parseVerified(t, feed); if (p) { got = p; break; } }
+      setPost(got, null, got ? '' : reached ? 'none' : 'offline');
+    } finally { st.busy = false; st.fetchedAt = Date.now(); }
+  }
+  async function loadNews() {
+    if (st.demo && NS.chartDemo && NS.chartDemo.news) { st.news = newsOf(NS.chartDemo.news(now())); draw(); return; }
+    const u = (f) => new URL(f, new URL(base, location.href)).href;
+    const [a, b] = await Promise.all([getJSON(u('news_week.json')), getJSON(u('econ_calendar.json'))]);
+    st.news = newsOf(a, b); draw();
+  }
+  const onBars = () => poll(true);
+  const onVis = () => { if (!document.hidden) { poll(false); words(); draw(); } };
+  if (page) window.addEventListener('nq-bars', onBars);
+  document.addEventListener('visibilitychange', onVis);
+  const tick = setInterval(() => { if (!document.hidden) { if (!page || st.demo) poll(false); words(); } }, page ? 30000 : POLL_MS);
+  const ageTick = setInterval(() => { if (!document.hidden) words(); }, 30000);
+  const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
+  resize();
+  poll(true); loadNews();
+
+  const api = {
+    state: st, redraw: draw, setTf, setPost,
+    destroy() { st.alive = false; clearInterval(tick); clearInterval(ageTick); if (RO) RO.disconnect(); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('nq-bars', onBars); cancelAnimationFrame(st.raf); },
+  };
+  root.__xchart = api;
+  return api;
+}
+
+NS.chart = { mount, pure: { barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
+try { window.dispatchEvent(new Event('nqx-chart-ready')); } catch (e) { /* mount on load */ }

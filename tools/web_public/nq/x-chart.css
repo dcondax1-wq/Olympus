@@ -1,0 +1,49 @@
+/* DASH v5 lane "chart" (2026-12-03): the pro NQ chart (x-chart.js). OLYMPUS NIGHT: black, violet outlines + glow, gold accents, mint up,
+   red down. Every rule is scoped under .xch so nothing else on the page changes. Phone first (390 px): every control >= 44 px tall. */
+.xch { --x-bg: #07050b; --x-card: #16131e; --x-line: #3e255e; --x-line2: #4d2e76; --x-glow: #9d59ee; --x-gold: #f1c14b; --x-mint: #77db89; --x-red: #ff5d73;
+  --x-ink: #ebe9f1; --x-mute: #9a95a8; color: var(--x-ink); font: 600 13px/1.35 var(--ag-sans, system-ui, -apple-system, sans-serif); }
+.xch-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.xch-seg { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--x-card); border: 1px solid var(--x-line); box-shadow: 0 0 14px rgba(157, 89, 238, 0.14); }
+.xch-tf { min-width: 50px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--x-mute); font: 800 14px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.xch-tf[aria-pressed="true"] { color: #000; background: linear-gradient(180deg, #f7d77a, var(--x-gold)); box-shadow: 0 0 14px rgba(241, 193, 75, 0.45); }
+.xch-tf.na { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 1px; }
+.xch-tf:focus-visible, .xch-live:focus-visible, .xch-chip:focus-visible, .xch-cv:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
+.xch-age { flex: 1 1 140px; min-width: 0; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor; background: rgba(7, 5, 12, 0.7);
+  font-weight: 700; font-size: 12px; }
+.xch-age.live { color: var(--x-mint); box-shadow: 0 0 12px rgba(119, 219, 137, 0.22); }
+.xch-age.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--x-mint); vertical-align: 1px; animation: xchBlink 2s ease-in-out infinite; }
+.xch-age.warm, .xch-age.demo { color: var(--x-gold); }
+.xch-age.old { color: var(--x-red); }
+.xch-age { height: auto; min-height: 28px; display: inline-block; line-height: 1.3; padding: 4px 12px; white-space: normal; letter-spacing: 0; text-transform: none; }
+.xch-ages { display: block; }
+.xch-age::before { display: none; }
+.xch-ages { font-size: 10px; font-weight: 600; color: var(--x-mute); letter-spacing: 0.02em; }
+.xch-age.none { color: var(--x-mute); }
+.xch-live { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--x-gold); background: rgba(7, 5, 12, 0.85); color: var(--x-gold);
+  font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(241, 193, 75, 0.3); cursor: pointer; touch-action: manipulation; }
+.xch-live[hidden] { display: none; }
+.xch-box { position: relative; height: min(60vh, 420px); min-height: 300px; border-radius: 16px; overflow: hidden; background: var(--x-bg);
+  border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(77, 46, 118, 0.35) inset, 0 0 28px rgba(157, 89, 238, 0.18); }
+@media (min-width: 900px) { .xch-box { height: 560px; } }
+.xch-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.xch-leg { position: absolute; left: 6px; top: 3px; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 9px; pointer-events: none;
+  background: rgba(7, 5, 12, 0.72); border: 1px solid rgba(157, 89, 238, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 11.5px; line-height: 1.3; }
+.xch-leg.on { border-color: var(--x-glow); box-shadow: 0 0 14px rgba(157, 89, 238, 0.35); }
+.xch-leg .l1 { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
+.xch-leg .l1 b { color: var(--x-gold); font-weight: 800; }
+.xch-leg .lt { color: var(--x-mute); }
+.xch-leg .l2 { display: flex; gap: 8px; flex-wrap: nowrap; white-space: nowrap; font-variant-numeric: tabular-nums; color: #cfc3e6; }
+.xch-leg .lv { color: #cfc3e6; font-variant-numeric: tabular-nums; } .xch-leg .lv i { font-style: normal; color: var(--x-mute); }
+.xch-leg .l2 i { font-style: normal; color: var(--x-mute); margin-right: 2px; }
+.xch-leg .up { color: var(--x-mint); } .xch-leg .dn { color: var(--x-red); }
+.xch-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 360px); margin: 0; text-align: center; color: var(--x-mute); }
+.xch-msg[hidden], .xch-tip[hidden] { display: none; }
+.xch-tip { position: absolute; left: 10px; right: 74px; bottom: 28px; padding: 8px 10px; border-radius: 10px; background: rgba(22, 19, 30, 0.95); border: 1px solid var(--x-gold); color: var(--x-gold); font-size: 13px; }
+.xch-tog { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
+.xch-tog::-webkit-scrollbar { display: none; }
+.xch-chip { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-line); background: var(--x-card); color: var(--x-mute);
+  font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.xch-chip[aria-pressed="true"] { color: var(--x-gold); border-color: var(--x-gold); background: linear-gradient(180deg, rgba(241, 193, 75, 0.12), rgba(241, 193, 75, 0.03)); }
+.xch-foot { margin: 8px 2px 0; color: var(--x-mute); font-size: 12px; font-weight: 600; }
+@keyframes xchBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .xch-age.live::before { animation: none; } }
