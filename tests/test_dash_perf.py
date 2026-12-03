@@ -95,6 +95,11 @@ let junk = 'ok';
 try { for (const j of [null, 1, 'x', [], {}, { trades: 5 }, { trades: { trades: [null, 1, { src: 'live' }] }, wr: { weeks: [null, { accounts: 7 }] }, lite: { at: { a: [{ id: 'z50k', tr: [null, [1]] }] } } }])
   { const r = C.room(j); if (!r || !Array.isArray(r.all)) junk = 'bad'; } } catch (e) { junk = String(e); }
 out.junk = junk;
+const tsE = (d, hm) => Math.floor(Date.parse(d + 'T' + hm + ':00-05:00') / 1000);
+const gapSrc = { trades: { upto: { live_lit: '2026-11-18' }, trades: [T({ day: '2026-11-17', t: tsE('2026-11-17', '03:00'), usd: 100, r: 1 })] },
+  lite: { at: { t: tsE('2026-11-30', '12:00'), a: [{ id: 'atlas', tr: [[tsE('2026-11-27', '10:00'), tsE('2026-11-27', '10:30'), 1, 1, 0, 0, 0, 'TARGET', 200, 2]] }] } } };
+out.gaps = C.room(gapSrc).gaps;
+out.nogap = C.room({ trades: gapSrc.trades, wr: { today: '2026-11-30', weeks: [{ key: '2026-11-16', accounts: [] }] }, lite: gapSrc.lite }).gaps;
 console.log(JSON.stringify(out));
 """
 
@@ -132,6 +137,8 @@ def node():
     check("b. sources with counts + age", [x[1] for x in o["src"]] == [2, 3, 3, None] and o["src"][0][3] == "20 h old", o["src"])
     check("b. account filter: ATLAS only", o["filt"]["n"] == 3 and o["filt"]["net"] == 350, o["filt"])
     check("b. money / R words", o["money"] == ["+$1,235", "−$12.50", "$0", "–", "−1.03R", "+6.60R"], o["money"])
+    check("b. coverage: a stretch no source covers is a gap (ledger to Nov 18, PC fills from Nov 27 = Nov 19-26); the weekly book closes it",
+          o["gaps"] == [["2026-11-19", "2026-11-26"]] and o["nogap"] == [], (o["gaps"], o["nogap"]))
     check("b. red team: junk feeds never throw", o["junk"] == "ok", o["junk"])
 
 
