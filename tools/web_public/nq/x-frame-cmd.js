@@ -49,7 +49,7 @@
     if (!m || typeof m !== 'object') return false;
     return { fleet: { today: m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT },
       tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
-        return { name: t.name, has: p != null, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
+        return { name: t.name, has: p != null, goalLabel: t.goalLabel, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
   }
   // ---------- drawing ----------
   function chip(ageS, demo) {
@@ -82,9 +82,11 @@
     var has = F && F.today != null && (demo || age != null);
     var big = el('b', 'xc-big ' + (has ? (F.todayLvl || 'none') : 'none'), has ? F.todayText : '—');
     big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : 'Today: no numbers yet');
-    if (has && S.lastBig && S.lastBig !== F.todayText && !reduce) big.classList.add('xc-tick');
+    var M = w.NQX && w.NQX.motion, prev = S.lastBig;
+    if (has && prev && prev !== F.todayText && !reduce && !(M && M.tick)) big.classList.add('xc-tick');
     S.lastBig = has ? F.todayText : null;
     hero.appendChild(big);
+    if (has && prev && prev !== F.todayText && M && typeof M.tick === 'function') try { M.tick(big, prev, F.todayText); } catch (e) { /* plain text stays */ }
     // the verdict
     var vd = el('a', 'xc-verdict ' + (V ? V.v : 'none')); vd.href = '#gateCard';
     vd.appendChild(el('i')); vd.appendChild(el('b', null, V ? V.word : '…')); if (V && V.sub && V.v !== 'none') vd.appendChild(el('small', null, V.sub));   // 'no PC report' is said once: the red card above
@@ -101,6 +103,7 @@
       c.appendChild(ring(frac, tone));
       c.appendChild(el('em', null, t.ring && t.ring.pct != null && t.has ? t.ring.pct + '%' : '—'));
       c.appendChild(el('small', null, shortName(t.name)));
+      if (t.goalLabel) c.appendChild(el('small', 'xc-gl', 'to ' + t.goalLabel));
       rings.appendChild(c);
     });
     ta.appendChild(rings); grid.appendChild(ta);
@@ -124,11 +127,16 @@
   function brainMini(box) {   // the brain lane's own mini view, kept across redraws
     if (S.brain && S.brain.el) { box.appendChild(S.brain.el); return; }
     if (S.brain === false) { box.appendChild(el('b', 'none', '—')); box.appendChild(el('span', null, 'coming')); return; }
+    if (S.brain === 'lane') {   // the brain lane is there without a mini view: a calm brain glyph (no number), the tile opens the section
+      var I = w.NQX && w.NQX.icons, g = el('span', 'xc-glyph'); try { if (I && I.get) g.appendChild(I.get('brain', { size: 56 })); } catch (e) { /* plain */ }
+      box.appendChild(g); box.appendChild(el('span', null, 'open')); return;
+    }
     box.appendChild(el('b', 'none', '—'));
-    if (S.brain === 'wait') return;
+    if (S.brain === 'wait' || !S.late) return;
     S.brain = 'wait';
     w.NQF.need('brain').then(function (B) {
-      if (!B || typeof B.mini !== 'function') { S.brain = false; draw(); return; }
+      if (!B) { S.brain = false; draw(); return; }
+      if (typeof B.mini !== 'function') { S.brain = 'lane'; draw(); return; }
       var host = el('div', 'xc-brainhost');
       try { var h = B.mini(host, w.NQF.ctx); S.brain = { el: host, h: h }; } catch (e) { S.brain = false; }
       draw();
@@ -144,6 +152,7 @@
   // ---------- 3D: a card leans toward the finger (CSS perspective; off with reduced motion) ----------
   function tilt(root) {
     if (reduce) return;
+    var M = w.NQX && w.NQX.motion; if (M && typeof M.tilt === 'function') { root.setAttribute('data-nqf-mtilt', '1'); }
     root.addEventListener('pointermove', function (e) {
       var c = e.target.closest && e.target.closest('.nqf-tilt'); if (!c || e.pointerType === 'touch' && !e.isPrimary) return;
       var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
@@ -156,7 +165,9 @@
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
     S.root = root; tilt(root);
-    draw(); model(); ports();
+    draw(); model();
+    var late = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 400); })(function () { S.late = true; ports(); draw(); }, { timeout: 2500 }); };   // after the first paint (ports' ask: not in the LCP path)
+    if (d.readyState === 'complete') late(); else w.addEventListener('load', late, { once: true });
     w.addEventListener('nqf:verdict', draw);
     var Q = w.NQ_FEED; if (Q && Q.on) try { Q.on(function () { if (Date.now() / 1000 - S.at > 30) model(); }); } catch (e) { /* the 90 s tick below */ }
     setInterval(function () { if (d.hidden) return; if (Date.now() / 1000 - S.at > 90) model(); else draw(); }, 30000);

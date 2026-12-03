@@ -311,3 +311,11 @@ html[data-nqf] #app > header.nqf-top > .tags > * { min-height: 44px; }
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }   /* those sections show the day $ themselves: one place per screen */
 .nqf-pcslot .nqn-pill { min-height: 44px !important; }
 @media (max-width: 430px) { .nqf-day small { display: none; } html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict small { display: none; } .nqf-pcslot .nqn-pill { padding: 0 10px 0 9px; } }
+/* v6 design wiring: Space Grotesk for the figures (design v6), the rings' goal line, the brain glyph */
+.xc-big, .xc-pv > b, .xc-r em, .nqf-day b { font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; }
+.xc-r small.xc-gl { font-size: 10px; color: #6f6485; margin-top: -2px; }
+.xc-glyph { display: inline-flex; color: #c9a7ff; filter: drop-shadow(0 0 10px rgba(157, 89, 238, .7)); }
+.xc-glyph svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+@media (prefers-reduced-motion: no-preference) { .xc-glyph { animation: nqf-breathe 3.2s ease-in-out infinite; } }
+@keyframes nqf-breathe { 50% { transform: scale(1.06); opacity: .75; } }
+.nqf-dk svg.x-ico, .nqf-sg svg.x-ico { fill: none; stroke: currentColor; }
