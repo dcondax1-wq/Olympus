@@ -440,7 +440,9 @@ function gl3d(st, c) {
       // the reticle: outer progress ring (entry -> target), inner ring with 4 gaps that turns, crosshair ticks
       const ret = new T.Group(); ret.scale.setScalar(1.35); bead.add(ret);
       const track = new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)); ret.add(track);
-      let arc = null; const setArc = (f) => { if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
+      // gl v7: the progress arc is an energy ring (flowing dashes on the filled part); the v6 ring geometry when the helper is not there
+      const er = H && H.energyRing ? H.energyRing({ radius: 0.313, tube: 0.014, color: 'gold', value: 0, dashes: 28, speed: 0.6 }) : null; if (er) ret.add(er);
+      let arc = null; const setArc = (f) => { if (er) { er.set(Math.max(0, f)); if (er.setColor) er.setColor(f >= 0 ? 'gold' : '#ff6b81'); return; } if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
         arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
       const inner = new T.Group(); ret.add(inner);
       for (let i = 0; i < 4; i++) inner.add(new T.Mesh(new T.RingGeometry(0.19, 0.2, 24, 1, i * Math.PI / 2 + 0.25, Math.PI / 2 - 0.5), basic('#f2eefb', 0.55)));
@@ -482,7 +484,7 @@ function gl3d(st, c) {
         resize: (w, hh) => { pxH = hh || 300; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
         dispose: () => { S = null; if (arc) arc.geometry.dispose(); }
       };
-    }, { poster, still: true });
+    }, { poster, still: true, host: st.closest('.xc-card') || null });   // direct mode (slow copies): gl opens the card (.nqgl-hole); the stage goes see-through in CSS
     st.__gl = { set: (...a) => S && S.set(...a), view: { dispose: () => v && v.remove && v.remove() } };
   } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
 }

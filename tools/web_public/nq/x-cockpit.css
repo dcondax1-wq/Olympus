@@ -66,6 +66,7 @@
 .xc-css3d { position: absolute; inset: 14px 46% 14px 6px; perspective: 520px; perspective-origin: 40% 40%; }
 .xc-slab { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-18deg); }
 .xc-stage.is-gl .xc-slab { visibility: hidden; }
+.xc-stage.nqgl-direct { background: none; }   /* x-gl direct mode draws behind the page: let it through */
 .xc-plane { position: absolute; left: 14%; right: 0; height: 22px; margin-top: -11px; border-radius: 6px; transform: rotateX(68deg);
   border: 1px solid currentColor; background: linear-gradient(90deg, currentColor, transparent 92%); opacity: .55; color: var(--xc-glow);
   box-shadow: 0 0 18px currentColor, inset 0 0 12px currentColor; transition: top .5s var(--xc-ease); }
@@ -168,7 +169,7 @@
 .xc-m-mk { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; transition: left .5s var(--xc-ease);
   background: radial-gradient(circle at 35% 30%, #fff6d6, var(--xc-gold) 50%, #a5781a); box-shadow: 0 0 0 3px rgba(241, 193, 75, .25), 0 0 16px var(--xc-gold); }
 .xc-m-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 8px; align-items: end; }
-.xc-m-ends span { display: flex; flex-direction: column; min-width: 0; }
+.xc-m-ends > span { display: flex; flex-direction: column; min-width: 0; }
 .xc-m-ends small { font-family: var(--xc-mono); font-size: 10px; letter-spacing: .1em; color: var(--xc-mute); white-space: nowrap; }
 .xc-m-ends b { font-size: 18px; font-weight: 800; white-space: nowrap; }
 .xc-m-c { align-items: center; } .xc-m-c b { font-size: 14px; color: var(--xc-dim); }
