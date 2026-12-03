@@ -67,10 +67,22 @@ def main() -> int:
               p and p["side"] == "LONG" and int(p["qty"]) == 2 and atl.legs and atl.legs[0]["status"] == "protected", (res, p))
         check("... the answer says why (no flatten while another lane holds the account)",
               "another lane" in str(res.get("note") or res.get("error") or ""), res)
+        alerts = []
+        lit._alert_fn = lambda t: alerts.append(t)
+        r1 = lit.send({"sym": "NQ", "side": "exit", "qty": 3, "reason": "TIME", "entry_t": ET0 - 1200})
+        r2 = lit.send({"sym": "NQ", "side": "exit", "qty": 3, "reason": "TIME", "entry_t": ET0 - 1200})
+        check("D2: the refused flatten answers NOT ok (the lane must not book itself flat) and alerts ONCE",
+              r1.get("ok") is False and r2.get("ok") is False and len(alerts) == 1 and "another lane" in alerts[0], (r1, alerts))
         res = lit.send({"sym": "NQ", "side": "exit", "reason": "RECONCILE", "entry_t": None})
         fake.process()
         p = atl.position_for(inst)
         check("a no-entry exit (reconcile) from the lane without a bracket: also not sent", p and p["side"] == "LONG", (res, p))
+        # D2: an adapter of a STOPPED bot (its lock given back) keeps its frozen legs in memory: it never refuses a later flatten
+        old_atl = mk(tmp, fake, now, "acctr_", "nt_acctr_old.json")
+        old_atl.legs = [dict(atl.legs[0], entry_t=ET0 - 3600)]
+        old_atl.release_lock()
+        check("D2: a stopped bot's adapter (lock released) is not a sibling", old_atl._stopped and lit._sibling_holds() is not None
+              and "acctr_" in lit._sibling_holds(), lit._sibling_holds())
         res = atl.send({"sym": "NQ", "side": "exit", "qty": 2, "reason": "TIME", "entry_t": ET0})
         fake.process()
         p = atl.position_for(inst)
@@ -85,6 +97,8 @@ def main() -> int:
         fake2.process()
         p = solo.position_for(inst)
         check("one lane on its account: the 'in case' flatten still goes (flat)", (p or {}).get("side") == "FLAT", (res, p))
+        old_atl.legs[0]["status"] = "protected"
+        check("D2: ... with only the stopped adapter left holding legs, no sibling blocks", lit._sibling_holds() is None, lit._sibling_holds())
         # the kill switch is never held back
         atl.send({"sym": "NQ", "side": "buy", "qty": 1, "stop": PX - 20, "target": PX + 80, "entry": PX, "entry_t": ET0 + 900})
         res = lit.send({"sym": "NQ", "side": "exit", "reason": "KILL SWITCH", "entry_t": None})

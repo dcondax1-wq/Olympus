@@ -1005,6 +1005,7 @@ class NinjaTraderAdapter:
         self.state_problem = None                      # the state file was unreadable: entries blocked until the account is flat
         self.listed_seen = None                        # last time le_feed\\accounts.csv listed this account fresh (_account_not_listed)
         self._global_kill = False                      # True only inside kill(scope="global"): FLATTENEVERYTHING may be written
+        self._stopped = False                          # release_lock() ran: the bot that owned this adapter stopped
         self.disabled = self._live_gate()
         self.lock_problem = None if self.disabled else self._acquire_lock()
         if self.lock_problem:
@@ -1086,6 +1087,7 @@ class NinjaTraderAdapter:
 
     def release_lock(self):
         """The bot stopped (LiveBot.stop): give the account back so a Sim check or another start can take it. Never raises."""
+        self._stopped = True                   # D2: its frozen legs never block another lane's flatten (_sibling_holds)
         key = getattr(self, "_lock_key", None)
         fh = _LOCKS.pop(key, None) if key else None
         self._lock_key = None
@@ -2245,8 +2247,17 @@ class NinjaTraderAdapter:
             sib = self._sibling_holds()
             if sib:
                 note = f"exit {why}: no open bracket of this lane; {sib}: no CLOSEPOSITION (it would close that trade)"
-                self._log("risk", "NinjaTrader: " + note)
-                return {"ok": True, "adapter": self.name, "note": note}
+                # D2: NOT ok (the lane must not book itself flat on a close that never went out); the owner hears it once
+                k = (int(et_) if et_ else None, why)
+                told = getattr(self, "_sib_told", None)
+                if told is None:
+                    told = self._sib_told = set()
+                if k not in told:
+                    told.add(k)
+                    self._risk(note + ". If this lane really holds contracts, flatten them in NinjaTrader.", alert=True)
+                else:
+                    self._log("risk", "NinjaTrader: " + note)
+                return {"ok": False, "adapter": self.name, "error": note}
         res = self._close(legs, why)
         return {"adapter": self.name, "account": self.account, **res}
 
@@ -2258,7 +2269,8 @@ class NinjaTraderAdapter:
             me = str(self.account or "").strip().lower()
             mine = os.path.normcase(os.path.abspath(self.state_path))
             for ad in list(_ADAPTERS):
-                if ad is self or getattr(ad, "readonly", False) or str(getattr(ad, "account", "") or "").strip().lower() != me:
+                if ad is self or getattr(ad, "readonly", False) or getattr(ad, "_stopped", False) \
+                        or str(getattr(ad, "account", "") or "").strip().lower() != me:
                     continue
                 if os.path.normcase(os.path.abspath(getattr(ad, "state_path", "") or "")) == mine:
                     continue
