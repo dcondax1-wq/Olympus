@@ -167,11 +167,17 @@ def browser():
             dec = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); return [u.classList.contains('x-dec'), u.classList.contains('is-decoding'), u.textContent, u.getAttribute('aria-label')]; }""")
             check(tag + " v7 decode: a tick decodes the hero to the exact new text (glyphs lock, no aria-label left, not stuck decoding)",
                   dec[0] and not dec[1] and re.match(r"^[+-]?\$[\d,]+$", dec[2] or "") and dec[3] is None, dec)
+            frames = p.evaluate("""() => new Promise(res => { const n = document.createElement('b'); document.body.appendChild(n); const out = [];
+                  NQX.design.decode(n, '-$1,234.56'); const t0 = performance.now();
+                  (function f() { out.push(n.textContent); if (performance.now() - t0 < 420) requestAnimationFrame(f); else { n.remove(); res(out); } })(); })""")
+            fin = "-$1,234.56"
+            liar = [f for f in frames if len(f) == len(fin) and any(c.isdigit() and c != fin[i] for i, c in enumerate(f))]
+            check(tag + " v7 decode truth (qa): no frame ever shows a wrong digit (unlocked digits are block glyphs); ends exact", not liar and frames[-1] == fin, (liar[:3], frames[-1]))
             hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
                   return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
-                          [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud')),
+                          [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud') && k.querySelector(':scope > .x-ruler')),
                           getComputedStyle(c.querySelector('.x-big__usd')).fontFamily.split(',')[0]]; }""")
-            check(tag + " v7 holo: every card has the edge light + HUD brackets + scan line; the hero is z3 with a live edge; data in the mono font",
+            check(tag + " v7 holo: every card has the edge light + HUD brackets + ruler + scan line; the hero is z3 with a live edge; data in the mono font",
                   hol[:4] == [True, True, True, "3"] and hol[4] and "JetBrains Mono" in hol[5], hol)
             p.click("[data-xl=scan]")
             p.wait_for_timeout(80)

@@ -25,3 +25,10 @@ All of it is transform/opacity only. Loops: only the `live` edge (one per screen
 
 ## Dock (v7, 11 stations)
 `NQX.icons.dock`: command, trade, accounts, worlds, brain, core, market, ports, journal, perf, system (worlds + core icons are new).
+
+## v7.2 (lead 11:51 + qa)
+- Glass is SEE-THROUGH now (~0.35 fill, backdrop blur + saturate, inner top highlight, violet bloom under). The gl world glows through. html.x-lowpower / data-motion=low make it solid.
+- Fewer boxes: tiles, metrics and nested cards inside a card have no outline; light and depth separate them. Don't add your own borders inside a card.
+- Every panel gets a comet on its rim (visible even in a still; sweeps on refresh, turns on live panels) and a tick ruler on its bottom edge.
+- The hero number is light: stacked glow, a scanline texture inside the glyphs, a gold baseline beam, a dotted HUD grid inside the hero only, and a mono readout of the REAL data time ("T 14:02 ET", "DEMO DATA" or "NO DATA").
+- decode(): unlocked digits show block glyphs, never other digits, so no frame shows a believable wrong $ (qa).

@@ -158,23 +158,23 @@
     node.setAttribute('data-z', o.z || (o.raise ? 3 : 2));
     var edge = el('span', 'x-edge' + (o.live ? ' is-live' : ''), '', { 'aria-hidden': 'true' });
     node.insertBefore(el('span', 'x-holo-tex', '', { 'aria-hidden': 'true' }), node.firstChild);
-    node.appendChild(edge); node.appendChild(el('span', 'x-hud', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-scan', '', { 'aria-hidden': 'true' }));
+    node.appendChild(edge); node.appendChild(el('span', 'x-hud', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-ruler', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-scan', '', { 'aria-hidden': 'true' }));
     return node;
   }
   function replay(n, cls) { if (!n || reduced()) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); }
   /* scan(panel) - the refresh effect: a scan line passes once and the edge light sweeps; call it when the panel's data updates */
   function scan(node) { replay(node.querySelector(':scope > .x-scan'), 'is-run'); replay(node.querySelector(':scope > .x-edge'), 'is-sweep'); }
-  /* decode(node, text, ms) - the number materializes: glyphs scramble, then lock left to right (300 ms). textContent ends exact; reduced motion = instant */
+  /* decode(node, text, ms) - the number materializes: unlocked digits show block glyphs (never other digits), then lock left to right (300 ms). textContent ends exact; reduced motion = instant */
   function decode(node, text, ms) {
     text = String(text);
     if (reduced() || D.hidden || !W.requestAnimationFrame) { node.textContent = text; return; }
-    var dur = ms || 300, t0 = null, id = (node._xdc || 0) + 1, G = '0123456789$#%&*+=<>/';
+    var dur = ms || 300, t0 = null, id = (node._xdc || 0) + 1, G = '\u2591\u2592\u2593\u2588\u2596\u2597\u2598\u259d\u2590\u258c';   /* block glyphs only: no frame ever shows a believable wrong $ (qa) */
     node._xdc = id; node.classList.add('x-dec', 'is-decoding'); node.setAttribute('aria-label', text);
     function step(t) {
       if (node._xdc !== id) return;
       if (t0 == null) t0 = t;
       var p = Math.min(1, (t - t0) / dur), lock = Math.floor(p * text.length), out = '';
-      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); out += i < lock || !/[0-9]/.test(ch) ? ch : G.charAt(Math.floor(Math.random() * 10)); }
+      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); out += i < lock || !/[0-9]/.test(ch) ? ch : G.charAt(Math.floor(Math.random() * G.length)); }
       node.textContent = p >= 1 ? text : out;
       if (p < 1) W.requestAnimationFrame(step); else { node.classList.remove('is-decoding'); node.removeAttribute('aria-label'); }
     }
@@ -312,7 +312,10 @@
     k.appendChild(lab); k.appendChild(a.el); c.body.appendChild(k);
     var b = big({ usd: o.usd, r: o.r, size: 'hero', live: o.live !== false, sub: o.sub }); c.body.appendChild(b.el);
     c.el.appendChild(el('span', 'x-hero__floor', '', { 'aria-hidden': 'true' }));
-    function set(usd, r, ts) { if (c.el.isConnected) scan(c.el); b.set(usd, r); var t = tone(num(usd)); c.el.classList.remove('is-up', 'is-dn'); if (t !== 'flat') c.el.classList.add('is-' + t); if (ts !== undefined) a.set(ts); }
+    var ro = el('span', 'x-readout', '', { 'aria-hidden': 'true' }); c.el.appendChild(ro);
+    function readout(t) { var ms = toMs(t); ro.textContent = ao.demo ? 'DEMO DATA' : ms == null ? 'NO DATA' : 'T ' + fmtClock(ms) + ' ET'; }   /* real data time only */
+    var lastTs = o.ts;
+    function set(usd, r, ts) { if (c.el.isConnected) scan(c.el); b.set(usd, r); var t = tone(num(usd)); c.el.classList.remove('is-up', 'is-dn'); if (t !== 'flat') c.el.classList.add('is-' + t); if (ts !== undefined) { lastTs = ts; a.set(ts); } readout(lastTs); }
     set(o.usd, o.r);
     return { el: c.el, set: set, age: a };
   }
