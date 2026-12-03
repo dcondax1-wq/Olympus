@@ -115,6 +115,7 @@ AREAS["nq"].append("hub_edge")            # brain-edge 2026-12-02: the `edge` hu
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
 AREAS["nq"].append("market_page")       # brain-page 2026-12-02: the Market Brain (nq/market*: 7 hubs, bias, levels ladder, How sure is it?; marketcore.js + Jarvis "what to expect")
 AREAS["nq"].append("brain_live")        # brain-live 2026-12-02: Market Brain LIVE (nq/brainnow.*: range used, called levels hit, news countdown, gap; marketcore live(); tools/hubs/grade_all.py -> today_grade.json); its own line
+AREAS["nq"].append("nq_today")          # f2-command 2026-12-03: the TODAY command card on the NQ home (nq/todaycore.js + todaycard.*)
 AREAS["nq"].append("hub_liquidity")     # brain-liquidity 2026-12-02: Market Brain hub `liquidity` (tools/hubs/build_liquidity.py + grade, no-look-ahead); its own line
 AREAS["nq"].append("hub_twins")          # brain-twins 2026-12-02: the Twins hub (tools/hubs/twins.py analog memory, no-future-trades / bars check); its own line
 AREAS["nq"].append("nq_alerts")         # h7-alertlog 2026-12-02: the Alerts Center (nq/alerts*: last 50 bot notices, filter chips); its own line
