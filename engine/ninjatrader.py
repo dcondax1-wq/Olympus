@@ -1676,6 +1676,18 @@ class NinjaTraderAdapter:
         fam = self._nq_family()                 # e7: a hand NQ mini (= 10 MNQ) / another month is size on this account too
         if fam:
             f0 = fam[0]
+            try:                                # D2: an OLD contract month (a stale row after the roll) blocks every entry: say how to clear it
+                cur = {inst_key(i)[1:] for i in insts.values() if inst_key(i)}
+                k0 = inst_key(f0["instrument"])
+                day = _trading_day(self.clock())
+                told = self.__dict__.setdefault("_oldmonth_told", set())
+                if k0 and cur and k0[1:] not in cur and (f0["instrument"], day) not in told:
+                    told.add((f0["instrument"], day))
+                    self._risk(f"NinjaTrader shows {f0['side']} {f0['qty']} {f0['instrument']} (an old contract month) on {self.account}: "
+                               "every new entry is blocked until it is gone. Close it in NinjaTrader (Positions tab > Close); if "
+                               "NinjaTrader shows no such position (a stale row), restart NinjaTrader to clear it.", alert=True)
+            except Exception:
+                pass
             return {"ok": False, "error": f"REFUSED: NinjaTrader shows {f0['side']} {f0['qty']} {f0['instrument']} on {self.account} "
                                           f"(= {f0['micros']} MNQ): not adding to it"}
         conn = self.connections()

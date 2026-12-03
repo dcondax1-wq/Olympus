@@ -63,6 +63,18 @@ def main() -> int:
         r = ad.send({"sym": "NQ", "side": "add", "qty": 2, "stop": SM.ENTRY, "entry_t": SM.ET0, "n": 1, "dir": 1})
         check("the hand NQ is gone: the add goes as before", r.get("ok") or r.get("pending"), r)
         _ = micro
+        # D2: a stale non-flat row of an OLD contract month blocks every entry until NinjaTrader clears it: one clear alert
+        tmp2 = tempfile.mkdtemp(dir=tmp)
+        now2 = [SM.ET0 + 5]
+        ad2, fake2 = SM.adapter(tmp2, now2)
+        got = []
+        ad2._alert_fn = lambda t: got.append(t)
+        hand(fake2, ad2.account, "MNQ 09-26", 2)
+        r1 = ad2.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": SM.STOP, "target": SM.TARGET, "entry": SM.ENTRY, "entry_t": SM.ET0})
+        r2 = ad2.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": SM.STOP, "target": SM.TARGET, "entry": SM.ENTRY, "entry_t": SM.ET0 + 60})
+        old = [t for t in got if "old contract month" in t]
+        check("D2: an old-month MNQ 09-26 row blocks the entry, ONE alert naming the fix (close / clear it in NinjaTrader)",
+              not r1.get("ok") and not r2.get("ok") and len(old) == 1 and "close" in old[0].lower(), (r1, got))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\nnt mini size: {'ALL PASS' if not FAILS else 'FAILED: ' + str(FAILS)}")
