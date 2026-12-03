@@ -338,12 +338,14 @@ function mount(el, ctx) {
   const S = { el, demo, base: new URL(c.base || './', (typeof location !== 'undefined' && location.href) || import.meta.url).href, all: [], view: [],
     candles: c.feed && Array.isArray(c.feed.candles) ? c.feed.candles : null, f: { acct: 'all', bot: 'all', res: 'all', month: 'all', q: '' }, meta: null, replayIdx: null, R: null, ready: false, shown: 30 };
   if (!c.base) S.base = new URL('./', import.meta.url).href;
-  clear(el); el.classList.add('xj');
+  clear(el); el.classList.add('xj', 'x-root');
+  const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
   // ------------------------------------------------ the frame (skeleton first: never blank)
   const head = h('header', 'xj-head');
   const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'TRADE JOURNAL')); tt.appendChild(h('h2', '', 'Every bot trade'));
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
   head.appendChild(tt);
+  const ageBox = h('div', 'xj-agebox'); if (DS && !demo) head.appendChild(ageBox);
   const src = h('p', 'xj-src', 'Loading the trades…'); head.appendChild(src);
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   const eq = h('canvas', 'xj-eq'); eq.setAttribute('aria-hidden', 'true'); head.appendChild(eq);
@@ -450,7 +452,11 @@ function mount(el, ctx) {
     S.view = S.all.filter(pass);
     drawSum();
     clear(list);
-    if (!S.all.length) { list.appendChild(h('p', 'xj-none', S.demo ? 'No fixture trades.' : 'No real bot trade found yet in the PC\'s uploads or feed.')); more.hidden = true; return; }
+    if (!S.all.length) {
+      const msg = S.demo ? 'No fixture trades.' : 'No real bot trade found yet in the PC\'s uploads or feed.';
+      let e = null; try { e = DS && DS.empty ? DS.empty({ title: 'No trades yet', text: msg }) : null; } catch (_) { e = null; }
+      list.appendChild(e || h('p', 'xj-none', msg)); more.hidden = true; return;
+    }
     if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches these filters.')); more.hidden = true; return; }
     let lastM = '';
     for (const t of S.view.slice(0, S.shown)) {
@@ -608,6 +614,11 @@ function mount(el, ctx) {
   }
 
   // ------------------------------------------------ load
+  let ageEl = null;
+  function setAge(ts) {
+    if (!DS || !DS.age) return;
+    try { if (!ageEl) { ageEl = DS.age(ts, { fresh: 3600, stale: 86400, demo: S.demo }); ageBox.appendChild(ageEl.el); } else ageEl.set(ts); } catch (_) { /* optional */ }
+  }
   function setAll(rows, srcLine) {
     S.all = rows.map(finish).filter((t) => t.acct && num(t.entry) !== null);
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
@@ -629,6 +640,8 @@ function mount(el, ctx) {
     if (lite && num(lite.t)) parts.push(`PC feed ${ago(lite.t)}`);
     const line = rows.length ? `${rows.length} real trade${rows.length === 1 ? '' : 's'} · ${parts.join(' + ')}` : (tj || lite ? `No real trade in the ${parts.join(' + ')}.` : 'Could not load the trades (offline?). Try again later.');
     setAll(rows, line);
+    const newest = Math.max(0, ...[lite && num(lite.t), tj && num(tj.cloud_t)].filter((v) => v));
+    if (newest) setAge(newest);
   }
   load().catch(() => { src.textContent = 'Could not load the trades.'; clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
   /** a newer PC feed: reload in place (no remount, no layout jump) */

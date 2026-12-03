@@ -1,11 +1,11 @@
 /* NQ TRADE JOURNAL (DASH v5 lane "journal", 2026-12-03). OLYMPUS NIGHT: black #000, cards #16131e, violet outlines #3e255e / #4d2e76 +
    #9d59ee glow, bright gold #f1c14b accents, mint #77db89 good, red #ff5d6c bad. Phone first (390 px), taps >= 44 px, no sideways scroll,
    reduced motion = no card motion. Everything is scoped under .xj / .xj-ov. */
-.xj { --xj-bg: #000; --xj-card: #16131e; --xj-l1: #3e255e; --xj-l2: #4d2e76; --xj-glow: #9d59ee; --xj-gold: #f1c14b; --xj-mint: #77db89; --xj-red: #ff5d6c;
-  --xj-ink: #f4effb; --xj-dim: #a99cc2; color: var(--xj-ink); font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+.xj { --xj-bg: var(--x-bg0, #000); --xj-card: var(--x-bg3, #16131e); --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee);
+  --xj-gold: var(--x-gold, #f1c14b); --xj-mint: var(--x-up, #77db89); --xj-red: var(--x-dn, #f87171); --xj-ink: var(--x-text, #f4effb); --xj-dim: var(--x-muted, #a99cc2); color: var(--xj-ink); font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   display: block; max-width: 1100px; margin: 0 auto; min-width: 0; }
 .xj *, .xj-ov * { box-sizing: border-box; }
-.xj .pos, .xj-ov .pos { color: #77db89; } .xj .neg, .xj-ov .neg { color: #ff5d6c; } .xj .flat, .xj-ov .flat { color: #f1c14b; }
+.xj .pos, .xj-ov .pos { color: #77db89; } .xj .neg, .xj-ov .neg { color: var(--x-dn, #f87171); } .xj .flat, .xj-ov .flat { color: #f1c14b; }
 
 /* ---------- header: title, source line, stats, equity */
 .xj-head { position: relative; padding: 14px 14px 10px; border-radius: 20px; border: 1px solid var(--xj-l2); overflow: hidden;
@@ -139,3 +139,6 @@
   .xj-card, .xj-ov, .xj-skel, .xj-steps li { transition: none !important; animation: none !important; }
   .xj-card:hover, .xj-card:active { transform: none !important; }
 }
+
+/* the design system's age chip in the header (when x-design.js is loaded): its own slot, height reserved */
+.xj-agebox { min-height: 26px; margin-top: 6px; display: flex; align-items: center; }
