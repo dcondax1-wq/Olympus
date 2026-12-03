@@ -63,8 +63,8 @@ console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A
     check("a. accounts by public label; the Rapid marked as traded by both", [U[k]["label"] for k in ("acc_lit", "acc_atlas", "acc_rapid", "acc_b25k_2")] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"]
           and "Zlarior and ATLAS" in U["acc_rapid"]["more"], [U[k] for k in ("acc_rapid",)])
     check("a. NinjaTrader gold 'no auto-login' with the one fix", U["nt"]["lvl"] == "gold" and U["nt"]["val"] == "no auto-login" and "Connect on startup" in (U["nt"]["fix"] or ""), U["nt"])
-    check("a. bot update: newer waiting (gold), bc74f71 -> d41e9a2, the midday-OFF rule, age from the last install", U["update"]["lvl"] == "gold" and "bc74f71" in U["update"]["more"]
-          and "Midday updates OFF" in U["update"]["more"] and U["update"]["age"] == 2 * 86400 + 240, U["update"])
+    check("a. bot update: newer waiting (gold), bc74f71 -> d41e9a2, the screen / bot-code update lanes, age from the last install", U["update"]["lvl"] == "gold" and "bc74f71" in U["update"]["more"]
+          and "Screen updates: every 15 min · Bot code: after 16:00 (midday OFF)" in U["update"]["more"] and U["update"]["age"] == 2 * 86400 + 240, U["update"])
     check("a. CPU not sent = '—' grey, never a number; sent = its %", U["cpu"]["val"] == "—" and U["cpu"]["lvl"] == "grey" and o["cpu"]["val"] == "93%" and o["cpu"]["lvl"] == "red", (U["cpu"], o["cpu"]))
     check("a. disk 50 GB free mint with the self-heal age; clock on time; restart = info (violet) with its ET time", U["disk"]["val"] == "50 GB free" and U["disk"]["age"] is not None
           and U["clock"]["val"] == "on time" and U["restart"]["lvl"] == "violet" and U["restart"]["val"].endswith("ET"), (U["disk"], U["clock"], U["restart"]))

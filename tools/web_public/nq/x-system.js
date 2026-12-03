@@ -142,7 +142,7 @@
     var v = up.v ? String(up.v).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '';
     out.push(unit('update', 'Bot update', win.lvl === 'red' ? 'red' : !v ? 'grey' : up.p ? 'gold' : 'mint',
       win.lvl === 'red' ? 'HELD BACK' : up.p ? 'newer waiting' : v ? 'up to date' : '—', ut != null ? now - ut : null,
-      (v ? 'Running ' + v + (up.p ? ', next ' + String(up.p).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '') + '. ' : '') + 'Midday updates OFF: only 16:00-01:50 ET, when flat. ' + win.say.replace(/ Waiting: \w+\./, ''),
+      (v ? 'Running ' + v + (up.p ? ', next ' + String(up.p).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '') + '. ' : '') + fastLine(up) + ' ' + win.say.replace(/ Waiting: \w+\./, ''),
       win.lvl === 'red' ? 'Send /update force in Telegram, or UPDATE.bat on the PC.' : null));
     // 5 disk
     var free = sh ? num(sh.free) : null, shAge = sh && num(sh.t) != null ? now - sh.t : null;
@@ -171,6 +171,13 @@
         (rc ? 'Phone commands ' + (rc.on ? 'on' : 'off') + (rc.last ? ', last: ' + mask(String(rc.last).replace(/^remote:\s*/i, '').replace(/^last\s+(cmd\s+)?/i, '')) : '') + '.' : ''),
       al.tg === false ? 'TRADE_HOME, press 5 (Phone alerts).' : null));
     return out;
+  }
+
+  // the update lanes (lead 2026-12-03): screen-only updates apply every 15 min, even in trading hours; bot code midday only with
+  // the PC's fast_update flag, else 16:00-01:50 ET when flat. Until the PC reports the flag (ck.up.fu / fast_update) it shows OFF.
+  function fastLine(up) {
+    var f = up.fu != null ? up.fu : up.fast_update, on = f === true || f === 1;
+    return 'Screen updates: every 15 min · Bot code: ' + (on ? 'midday ON (fast update)' : 'after 16:00 (midday OFF)') + '.';
   }
 
   /** the whole System section in plain numbers */
