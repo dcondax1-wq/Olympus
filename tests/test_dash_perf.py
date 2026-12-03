@@ -175,6 +175,9 @@ def browser(shots=False):
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
                 pg.on("console", lambda m, errs=errs, kill=kill: errs.append("console: " + m.text) if m.type == "error" and "ntfy" not in m.text and not (kill and "404" in m.text) else None)
                 pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
+                for dz in ("x-design.css", "x-design.js"):      # the design lane's kit is not on this branch: an empty stand-in when absent
+                    if not os.path.exists(os.path.join(NQ, dz)):
+                        pg.route("**/" + dz + "*", lambda route, req=None, ct=("text/css" if dz.endswith("css") else "text/javascript"): route.fulfill(status=200, body="", content_type=ct))
                 if kill:
                     for pat in ("**/trades.json", "**/week_review.json", "**/edge.json"):
                         pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
@@ -222,7 +225,7 @@ def browser(shots=False):
     check("c. v6: the first view is short (<= 140 words before Details)", out["demo-390"]["words"] <= 140, out["demo-390"]["words"])
     r = out["real-390"]
     check("c. real feeds: no DEMO chip, a real net $, every part, the early-read line, sources with age",
-          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "old" in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
+          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "small sample" in r["text"] and "old" in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
     n = out["nodata-390"]
     check("c. no live files: falls back to the fixture and says the live files did not load", n["demo"] and "did not load" in n["demo"][0], n["demo"])
 

@@ -407,7 +407,7 @@
       var w = h('header', 'xp-top');
       if (S.demo) { var b = h('div', 'xp-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
       var row = h('div', 'xp-toprow');
-      var tt = h('div', 'xp-tt'); tt.appendChild(h('div', 'xp-kick', 'Perf')); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
+      var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
       row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
       if (R.all.length) {
         var lt = R.all[R.all.length - 1];
@@ -566,10 +566,10 @@
       var s = R.stats, g = h('section', 'xp-tiles');
       var pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
       [['Net', money(s.net, true), tone(s.net)], ['$ / month', money(s.perMonth, true), tone(s.perMonth)], ['Max DD', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
-        ['PF', pf, s.pf == null ? 'flat' : s.pf >= 1 ? 'up' : 'dn'], ['Win', s.winPct + '%', 'flat'], ['Trades / wk', String(s.perWeek), 'flat']].forEach(function (k) {
+        ['PF', pf, 'flat'], ['Win', s.winPct + '%', 'flat'], ['Trades / wk', String(s.perWeek), 'flat']].forEach(function (k) {
         var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k[0])); var v = h('b', 'xp-tv ' + k[2]); v.appendChild(odo(k[1])); t.appendChild(v); g.appendChild(t);
       });
-      if (s.n < MIN_N) { var w = h('p', 'xp-early', s.n + ' trades · early read (30 needed)'); g.appendChild(w); }
+      if (s.n < MIN_N) { var w = h('p', 'xp-early', s.n + ' trades · small sample'); g.appendChild(w); }
       tilt(g);
       return g;
     }
@@ -727,7 +727,7 @@
         top.appendChild(h('span', 'xp-pill ' + b.verdict.tone + (b.verdict.early ? ' early' : ''), (b.verdict.early && b.live.n ? 'early read: ' : '') + b.verdict.word));
         box.appendChild(top);
         box.appendChild(h('p', 'xp-note', b.verdict.line));
-        if (b.verdict.warn) box.appendChild(h('p', 'xp-warn', '⚠ ' + b.verdict.warn));
+        if (b.verdict.warn) box.appendChild(h('p', 'xp-warn', b.verdict.warn));
         var tbl = h('div', 'xp-tbl'), cols = [{ label: 'Live so far', live: true, from: b.live.from, to: b.live.to, n: b.live.n || 0, perWeek: b.live.perWeek, winPct: b.live.winPct, pf: b.live.pf, perMonth: b.live.perMonth, avgR: b.live.avgR, net: b.live.net, maxDD: b.live.maxDD, wins: b.live.wins }].concat(b.ref.slice(0, 3));
         tbl.style.setProperty('--cols', cols.length);
         tbl.appendChild(h('span', 'xp-th', ''));
