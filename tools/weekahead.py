@@ -118,22 +118,33 @@ def build(start, nq=NQ, root=ROOT):
         {"id": "blitz", "name": "BLITZ", "emoji": "🌩️", "state": "paper",
          "need": "Paper lane only (needs 40 trades before any money)"},
     ]
-    return {"v": 1, "kind": "weekahead", "start": iso[0], "end": iso[-1], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    out = {"v": 1, "kind": "weekahead", "start": iso[0], "end": iso[-1], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "bars_to": int(rows[-1][0]) if rows else None, "paper_only": True,
             "note": "A plan to read: nothing here changes a bot, a size or an account.",
             "days": out_days, "bots": bots,
             "reminders": [{"emoji": "🔄", "day": "2026-12-10", "what": "Roll day: MNQ 12-26 -> 03-27, the bot switches by itself"}],
             "keepalive": {"day": "2026-12-01", "t": KEEPALIVE_AT, "last_day": last_day}}
+    try:                                   # f2-nqpage: hidden bots off the published file (engine/hidden_bots.py, dashboard_view.json; owner
+        import sys                         # 2026-11-15: BLITZ off every page, while its engine keeps running on paper). The nightly runs this
+        if ROOT not in sys.path:           # file as a script (learn_night): the repo root is not on sys.path then
+            sys.path.insert(0, ROOT)
+        from engine import hidden_bots
+        return hidden_bots.publish(out)
+    except Exception:  # noqa: BLE001     # fail CLOSED (D8): no scrub = BLITZ off anyway, never the raw list
+        out["bots"] = [b for b in out["bots"] if str(b.get("id", "")).lower() != "blitz"]
+        out["hidden_bots"] = ["blitz"]
+        return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2026-11-30")
+    ap.add_argument("--out", default=OUT, help="where to write (tests: a temp file; default the published nq/weekahead.json)")
     a = ap.parse_args()
     j = build(a.start)
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(a.out, "w", encoding="utf-8") as f:
         json.dump(j, f, ensure_ascii=False, indent=1)
-    print("wrote", OUT)
+    print("wrote", a.out)
 
 
 if __name__ == "__main__":
