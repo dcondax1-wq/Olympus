@@ -98,7 +98,8 @@
       invalidate: function (ms) { invalidate(v, ms); },
       get frames() { return v.frames; },
       get quality() { return S.q; },
-      get mode() { return v.posterOn ? 'poster' : (v.inst ? (v.cur || 'blit') : 'wait'); }
+      get mode() { return v.posterOn ? 'poster' : (v.inst ? '3d' : 'wait'); },   // frozen: '3d' | 'poster' | 'wait'
+      get draw() { return v.cur || null; }                                          // 'blit' | 'direct' (how the 3D reaches the screen)
     };
     S.views.push(v);
     measure(v);
@@ -348,7 +349,7 @@
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
-      try { if (drawDirect(v, dt)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
+      try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
   }
@@ -387,11 +388,11 @@
     if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false;
   }
-  function drawDirect(v, dt) {
+  function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
     if (x1 - x0 < 1 || y1 - y0 < 1) return false;
-    prep(v, dt, v.w, v.h);
+    if (frozen && v.sized) { /* keep the last pose */ } else prep(v, dt, v.w, v.h);
     var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);

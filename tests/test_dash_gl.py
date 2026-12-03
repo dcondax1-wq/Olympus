@@ -156,8 +156,8 @@ def browser() -> None:
             p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
             p.wait_for_timeout(600)
             st = p.evaluate("NQX.gl.stats()")
-            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole')]; })()")
-            want = [True, mode, mode == "direct", mode == "direct"]
+            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole'), v.handle.mode, v.handle.draw]; })()")
+            want = [True, mode, mode == "direct", mode == "direct", "3d", mode]
             check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
                   [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
             ctx.close()

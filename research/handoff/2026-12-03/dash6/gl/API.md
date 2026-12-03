@@ -28,7 +28,7 @@ var v = NQX.gl.view(el, function (c) {
   still: false,
   mode: 'auto'                     // 'blit' | 'direct' | 'auto'
 });
-v.invalidate(700); v.remove(); v.frames; v.mode; v.quality;
+v.invalidate(700); v.remove(); v.frames; v.mode ('3d'|'poster'|'wait'); v.draw ('blit'|'direct'); v.quality;
 ```
 - `el` must have a size (give it a height). If it is `position: static` it becomes `relative`.
 - Draws only while on screen (IntersectionObserver) and while the tab is visible. One rAF loop for the page.
