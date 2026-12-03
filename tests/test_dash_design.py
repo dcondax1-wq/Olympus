@@ -172,6 +172,8 @@ def browser():
             frames = p.evaluate("""() => new Promise(res => { const n = document.createElement('b'); document.body.appendChild(n); const out = [];
                   NQX.design.decode(n, '-$1,234.56'); const t0 = performance.now();
                   (function f() { out.push(n.textContent); if (performance.now() - t0 < 420) requestAnimationFrame(f); else { n.remove(); res(out); } })(); })""")
+            sync = p.evaluate("""() => { const n = document.createElement('b'); document.body.appendChild(n); NQX.design.decode(n, '+$643'); const t = n.textContent; n.remove(); return t; }""")
+            check(tag + " v7 decode: the first frame is written at once, same length as the value (no empty box, no layout shift)", len(sync) == len("+$643") and sync[:2] == "+$", sync)
             fin = "-$1,234.56"
             liar = [f for f in frames if len(f) == len(fin) and any(c.isdigit() and c != fin[i] for i, c in enumerate(f))]
             check(tag + " v7 decode truth (qa): no frame ever shows a wrong digit (unlocked digits are block glyphs); ends exact", not liar and frames[-1] == fin, (liar[:3], frames[-1]))

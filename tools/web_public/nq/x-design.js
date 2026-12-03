@@ -178,6 +178,9 @@
       node.textContent = p >= 1 ? text : out;
       if (p < 1) W.requestAnimationFrame(step); else { node.classList.remove('is-decoding'); node.removeAttribute('aria-label'); }
     }
+    /* the first frame is written NOW (same length as the final text), so the box never starts empty: no layout shift (accounts, CLS) */
+    var first = ''; for (var q = 0; q < text.length; q++) { var cq = text.charAt(q); first += /[0-9]/.test(cq) ? G.charAt(q % G.length) : cq; }
+    node.textContent = first;
     W.requestAnimationFrame(step);
   }
   /* parallax(node, depth) - floats a panel by scroll (depth 0.02-0.12; deeper = moves more). One shared rAF scroll loop; off under reduced motion */
