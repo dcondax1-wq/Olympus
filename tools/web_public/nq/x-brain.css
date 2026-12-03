@@ -186,3 +186,30 @@
 .xb-tlink { margin-top: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--xb-g); text-decoration: none; font-size: 13px; font-weight: 700; }
 /* the brains full-bleed in their card */
 .xb-mind .xb-stage { margin-left: calc(-1 * var(--x-4, 14px)); margin-right: calc(-1 * var(--x-4, 14px)); border-radius: 0; }
+
+/* v7: the decision network in the poster */
+.xb-fire { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xb-fire-ok { stroke: var(--xb-good); } .xb-fire-no { stroke: var(--xb-badl); stroke-dasharray: 2 0; }
+.xb-gold .xb-fire-no, .xb-violet .xb-fire-no { opacity: .9; }
+.xb-failring { fill: none; stroke: var(--xb-badl); stroke-width: 1.2; opacity: .55; }
+.xb-failring.xb-failnow { opacity: 1; stroke-width: 1.8; }
+.xb-3d .xb-fire, .xb-3d .xb-failring { opacity: 0 !important; }
+/* v7: decisions as holo cards */
+.xb-dlist { display: grid; gap: 8px; }
+.xb-dec { position: relative; padding: 10px 12px 10px 14px; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(120deg, rgba(157, 89, 238, .12), rgba(0, 0, 0, .35) 55%); border: 1px solid var(--xb-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.xb-dec::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--xb-v); box-shadow: 0 0 12px var(--xb-v); }
+.xb-dec.xb-gold::before { background: var(--xb-g); box-shadow: 0 0 12px var(--xb-g); }
+.xb-dec.xb-dec-no { border-color: rgba(255, 77, 106, .28); }
+.xb-dtop { display: flex; align-items: center; gap: 8px; }
+.xb-dtop .xb-age, .xb-dtop .x-age { margin-left: auto; }
+.xb-dsrc { font: 600 12px/1 var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); color: var(--xb-mut); text-transform: uppercase; letter-spacing: .08em; }
+.xb-verdict { margin: 6px 0 8px; font: 600 14px/1.35 var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); color: var(--xb-tx); overflow-wrap: anywhere; }
+.xb-dec-no .xb-verdict { color: var(--xb-bad); }
+.xb-path { display: flex; gap: 4px; }
+.xb-step { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.xb-step.xb-pass { background: var(--xb-good); box-shadow: 0 0 6px rgba(119, 219, 137, .6); }
+.xb-step.xb-failstep { background: var(--xb-badl); box-shadow: 0 0 6px rgba(255, 77, 106, .7); }
+@media (prefers-reduced-motion: no-preference) { .xb-dec { animation: xb-in .35s var(--xb-ease) both; animation-delay: calc(var(--i, 0) * 50ms); } }
+.xb-stage.xb-3d { background: none; }   /* over gl's direct-mode hole: nothing of ours between the 3D and the eye */

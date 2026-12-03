@@ -15,7 +15,7 @@ const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinit
 const arr = (v) => (Array.isArray(v) ? v : []);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const HIDE = /blitz|acctc|acctrb|poseidon/i;
-const clean = (v, n) => String(v == null ? '' : v).replace(/✓/g, 'ok').replace(/\s*✗/g, '').replace(/\$-(\d)/g, '-$$$1').replace(/>=/g, '≥').replace(/<=/g, '≤')
+const clean = (v, n) => String(v == null ? '' : v).replace(/\u2713/g, 'ok').replace(/\s*\u2717/g, '').replace(/\$-(\d)/g, '-$$$1').replace(/>=/g, '≥').replace(/<=/g, '≤')
   .replace(/[<>]/g, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '').replace(/\b[A-Z]{4,}\d*[-…]+\d{3,}\b/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 200);
 const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const a = '$' + Math.round(Math.abs(n)).toLocaleString('en-US'); return n < 0 && Math.round(n) ? '-' + a : sign && Math.round(n) > 0 ? '+' + a : a; };
 const fmtR = (v) => { const n = num(v); if (n === null) return ''; const t = Math.abs(n).toFixed(1); return (n < 0 ? '-' : n > 0 ? '+' : '') + t + 'R'; };
@@ -126,6 +126,98 @@ function glanceBots(lite, home) {
   return { g, bot: (id) => arr(g && g.bots).find((b) => isObj(b) && b.id === id) || null };
 }
 
+// ------------------------------------------------------------------------------------------------ v7: the decision log + the network it fires through
+// LIT's pipeline as network layers, in the order a setup passes them (bx.lit.s checks; 5m CISD has no check of its own: it is the trigger)
+export const LIT_NET = [
+  { k: 'window', label: 'Window', x: 0.50, y: 0.08 }, { k: 'depth', label: 'Sweep depth', x: 0.28, y: 0.22 }, { k: 'idm', label: 'Inducement', x: 0.70, y: 0.30 },
+  { k: 'disp', label: 'Displacement', x: 0.36, y: 0.42 }, { k: 'cisd', label: '5m CISD', x: 0.66, y: 0.52 }, { k: 'monday', label: 'Side rule', x: 0.26, y: 0.62 },
+  { k: 'stop', label: 'Stop size', x: 0.62, y: 0.72 }, { k: 'target', label: 'Target room', x: 0.34, y: 0.82 }, { k: 'entry', label: 'Entry', x: 0.56, y: 0.94 },
+];
+const LIT_STAGE_NODE = { 2: 'depth', 3: 'idm', 4: 'disp', 5: 'cisd', 6: 'stop', 7: 'cisd', 8: 'entry', 9: 'entry' };
+const LIT_STATUS = { filled: 'filled', armed: 'armed', tapped: 'armed', entering: 'armed', rejected: 'blocked', blocked: 'blocked' };
+/** the decision log: every check the bots made, newest first. Each: { bot, hm, at, age, side, verdict, ok, path: [{k, label, ok, txt}], failAt } */
+export function decisionsOf(L, nowS) {
+  const out = [], postT = isObj(L) ? num(L.t) : null; if (!isObj(L)) return out;
+  const bxT = isObj(L.bx) ? num(L.bx.t) || postT : postT, X = isObj(L.bx) && isObj(L.bx.lit) ? L.bx.lit : null;
+  const lab = (k) => (LIT_NET.find((n) => n.k === k) || { label: k }).label;
+  for (const r of arr(X && X.s).filter((r) => Array.isArray(r) && r.length >= 5)) {
+    const chk = {}; for (const c of arr(r[4])) if (Array.isArray(c)) chk[c[0]] = c;
+    const path = [], st = LIT_STATUS[r[2]] || 'blocked'; let failAt = null;
+    for (const n of LIT_NET) {
+      if (n.k === 'entry') { const ok = st !== 'blocked' && !(chk.day && !chk.day[1]); path.push({ k: 'entry', label: 'Entry', ok, txt: chk.day && !chk.day[1] ? 'a trade already today' : st }); if (!ok && failAt === null) failAt = 'entry'; break; }
+      if (n.k === 'cisd') { path.push({ k: 'cisd', label: n.label, ok: true, txt: 'the trigger' }); continue; }
+      const c = chk[n.k]; if (!c) continue;
+      path.push({ k: n.k, label: n.label, ok: !!c[1], txt: clean(c[2], 40) });
+      if (!c[1] && (failAt === null || n.k === r[3])) { failAt = n.k; if (n.k === r[3]) break; }
+    }
+    const fa = failAt ? path.findIndex((p) => p.k === failAt) : -1; if (fa >= 0) path.length = fa + 1;
+    const at = bxT !== null ? instantOf(r[0], bxT) : null, side = r[1] === 'L' ? 'LONG' : 'SHORT';
+    const why = failAt ? path[path.length - 1] : null;
+    out.push({ bot: 'lit', name: 'LIT', tone: 'violet', hm: String(r[0]).slice(0, 5), at, age: at !== null ? Math.max(0, nowS - at) : null, side, src: 'setup',
+      ok: !failAt, verdict: failAt ? `blocked at ${lab(failAt).toLowerCase()}${why && why.txt ? ': ' + why.txt : ''}` : st === 'filled' ? 'filled' : 'armed', path, failAt });
+  }
+  // the sweeps LIT logged (glog): a depth check each ("Swept PDH 26,435.75 (7.70 ATR deep; deep enough + check mark)")
+  for (const g of arr(isObj(L.glog) ? L.glog.lit : null)) {
+    if (!Array.isArray(g) || g.length < 2) continue;
+    const t = String(g[1]), m = /Swept\s+(.+?)\s+\(([\d.]+)\s*ATR deep;\s*([^)]*)\)/i.exec(t); if (!m) continue;
+    const ok = /deep enough|\u2713/.test(m[3]) && !/\u2717|needs/.test(m[3]), at = postT !== null ? instantOf(g[0], num(isObj(L.pc) && L.pc.t) || postT) : null;
+    out.push({ bot: 'lit', name: 'LIT', tone: 'violet', hm: String(g[0]).slice(0, 5), at, age: at !== null ? Math.max(0, nowS - at) : null, side: '', src: 'sweep', ok,
+      verdict: `${clean(m[1], 28)} swept ${m[2]} ATR: ${ok ? 'deep enough' : 'too shallow'}`, path: [{ k: 'depth', label: 'Sweep depth', ok, txt: `${m[2]} ATR` }], failAt: ok ? null : 'depth' });
+  }
+  // ATLAS: each member's checks now (bx.atlas.l), its first failing check or armed
+  const A = isObj(L.bx) && isObj(L.bx.atlas) ? arr(L.bx.atlas.l).filter(Array.isArray) : [];
+  A.forEach((l) => {
+    const checks = arr(l[3]).filter(Array.isArray), path = [{ k: `${l[0]}`, label: clean(l[0], 6), ok: true, txt: clean(l[1], 12) }];
+    let failAt = null;
+    for (const c of checks) { path.push({ k: `${l[0]}:${clean(c[0], 30)}`, label: clean(c[0], 30), ok: !!c[1], txt: clean(c[2], 24) }); if (!c[1]) { failAt = path[path.length - 1].k; break; } }
+    const armed = Array.isArray(l[4]) && !failAt; if (armed) path.push({ k: 'armed', label: 'Armed', ok: true, txt: `${String(l[4][0]).toUpperCase()} ${pxs(l[4][1])}` });
+    out.push({ bot: 'atlas', name: 'ATLAS', tone: 'gold', member: clean(l[0], 6), hm: bxT !== null && etParts(bxT) ? etParts(bxT).hm : '', at: bxT, age: bxT !== null ? Math.max(0, nowS - bxT) : null,
+      side: armed ? String(l[4][0]).toUpperCase() : '', src: 'lobe', ok: !failAt, verdict: armed ? `${clean(l[0], 6)} armed ${String(l[4][0]).toUpperCase()} ${pxs(l[4][1])}` : failAt ? `${clean(l[0], 6)}: ${path[path.length - 1].label}: no` : `${clean(l[0], 6)} ${clean(l[1], 12)}`, path, failAt });
+  });
+  // today's real trades: a full path to the entry
+  const today = etParts(nowS) ? etParts(nowS).day : '';
+  for (const t of arr(isObj(L.board) ? L.board.trades : null).filter(isObj)) {
+    if (t.acct !== 'lit' && t.acct !== 'atlas') continue;
+    const et = num(t.entry_t), p = et !== null ? etParts(et) : null; if (!p || (p.day !== today && String(t.day || '') !== today)) continue;
+    const lit = t.acct === 'lit', usdv = num(t.usd);
+    out.push({ bot: t.acct, name: lit ? 'LIT' : 'ATLAS', tone: lit ? 'violet' : 'gold', hm: p.hm, at: et, age: Math.max(0, nowS - et), side: String(t.side || '').toUpperCase().slice(0, 5), src: 'trade', ok: true,
+      verdict: `${String(t.side || '').toUpperCase().slice(0, 5)} ${String(t.exit || (t.open ? 'open' : '')).toLowerCase()} ${t.est ? '~' : ''}${usd(usdv, true)} (${fmtR(t.r)})${t.src === 'paper' ? ' · paper' : ''}`,
+      path: lit ? LIT_NET.map((n) => ({ k: n.k, label: n.label, ok: true, txt: '' })) : [{ k: clean(t.member, 6) || 'ATLAS', label: clean(t.member, 6) || 'ATLAS', ok: true, txt: '' }, { k: 'armed', label: 'Armed', ok: true, txt: '' }], failAt: null, usd: usdv, r: num(t.r) });
+  }
+  return out.filter((d) => d.at !== null).sort((a, b) => b.at - a.at);
+}
+/** the network each brain fires through: LIT = its 9 pipeline nodes; ATLAS = one branch per member (its checks) joining at Armed.
+ *  Each node carries today's real pass / fail counts from the decision log. */
+export function netOf(bot, decisions, stageN) {
+  const D = decisions.filter((d) => d.bot === bot), nodes = [];
+  if (bot === 'lit') for (const n of LIT_NET) nodes.push({ ...n });
+  else {
+    const members = []; for (const d of D) if (d.src === 'lobe' && members.indexOf(d.member) < 0) members.push(d.member);
+    members.forEach((m, i) => {
+      const d = D.find((x) => x.src === 'lobe' && x.member === m), steps = d.path.filter((p) => p.k !== 'armed'), x = members.length === 1 ? 0.5 : 0.18 + (0.64 * i) / (members.length - 1);
+      steps.forEach((p, j) => nodes.push({ k: p.k, label: p.label, x, y: 0.08 + (0.66 * j) / Math.max(1, steps.length) }));
+    });
+    nodes.push({ k: 'armed', label: 'Armed', x: 0.5, y: 0.82 });
+    nodes.push({ k: 'trade', label: 'Trade', x: 0.5, y: 0.95 });
+  }
+  for (const n of nodes) { n.pass = 0; n.fail = 0; }
+  const byK = {}; nodes.forEach((n, i) => { byK[n.k] = i; });
+  for (const d of D) for (const p of d.path) { const i = byK[p.k]; if (i === undefined) continue; if (p.ok) nodes[i].pass++; else nodes[i].fail++; }
+  if (bot === 'atlas') for (const d of D) if (d.src === 'trade') nodes[byK.trade].pass++;
+  const links = [];
+  if (bot === 'lit') for (let i = 0; i < nodes.length - 1; i++) links.push([i, i + 1]);
+  else {
+    let prev = null, prevX = null;
+    nodes.forEach((n, i) => { if (n.k === 'armed' || n.k === 'trade') return; if (prev !== null && prevX === n.x) links.push([prev, i]); else if (prev !== null) links.push([prev, byK.armed]); prev = i; prevX = n.x; });
+    if (prev !== null) links.push([prev, byK.armed]);
+    links.push([byK.armed, byK.trade]);
+  }
+  const fires = D.slice(0, 6).map((d) => ({ ids: d.path.map((p) => byK[p.k]).filter((i) => i !== undefined), fail: d.failAt ? byK[d.failAt] : null, ok: d.ok, at: d.at, src: d.src }))
+    .filter((f) => f.ids.length);
+  const nowNode = bot === 'lit' && stageN && LIT_STAGE_NODE[stageN] ? byK[LIT_STAGE_NODE[stageN]] : null;
+  return { nodes, links, fires, now: nowNode === undefined ? null : nowNode };
+}
+
 /** The whole Brain from the real post. lite = the PC post (NQ_FEED), home = ../home.json, brief = brief.json, nowS = epoch s. Pure. */
 export function model(lite, home, brief, nowS) {
   const L = isObj(lite) ? lite : null, now = num(nowS) !== null ? num(nowS) : Date.now() / 1000;
@@ -222,7 +314,9 @@ export function model(lite, home, brief, nowS) {
   const any = bots.some((b) => b.nowK && b.nowK !== 'done');
   const XL = L && isObj(L.bx) && isObj(L.bx.lit) && Array.isArray(L.bx.lit.n) ? L.bx.lit.n : null, AB = L && isObj(L.ab) ? L.ab : null;
   const setups = XL ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
-  return { t: postT, age: postAge, setups, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
+  const decisions = decisionsOf(L, now);
+  for (const b of bots) b.net = netOf(b.id, decisions, b.stageN);
+  return { t: postT, age: postAge, setups, decisions, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
 }
 
 // ------------------------------------------------------------------------------------------------ drawing (browser only)
@@ -262,7 +356,7 @@ const chip = (sec, warn, bad, demo) => {
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
   const D = DZ();
-  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
+  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, z: o.z, live: o.live, window: o.window, micro: o.micro, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
   const el = h('section', `xb-card xb-own ${o.cls || ''}`), head = h('header', 'xb-head'), ht = h('div', 'xb-ht');
   ht.appendChild(icon(o.icon)); ht.appendChild(h('h3', '', o.title)); head.appendChild(ht);
   if (o.ts !== undefined || o.demo) head.appendChild(chip(o.ts === null || o.ts === undefined ? null : AGE.now - o.ts, 20 * 60, o.stale || 3600, o.demo));
@@ -287,13 +381,15 @@ function gyri(g, cx, cy, rx, ry, flip, cls) {
     g.appendChild(sv('path', { d: `M${x0},${y} Q${cx},${y - 16 + (i % 2) * 30} ${x1},${y + 6}`, class: cls }));
   }
 }
-const POS = (lobe, R) => {   // a region's spot in the poster
+const POS = (lobe, R) => {   // a node's spot in the poster
   const left = lobe === 0, cx = left ? 118 : 282, rx = 92, ry = 104;
-  return { x: cx + (left ? -1 : 1) * (R.x - 0.45) * rx * 1.55, y: 140 + (R.y - 0.45) * ry * 1.7 };
+  return { x: cx + (left ? -1 : 1) * (R.x - 0.5) * rx * 1.25, y: 140 + (R.y - 0.5) * ry * 1.75 };
 };
+const nodeLabel = (b, i) => (b.net.now === i || (b.net.fires[0] && b.net.fires[0].fail === i));
 
+/** the 2D poster (3D off, before the engine, and the tap targets): each brain's real decision network, the newest decision's path drawn */
 function poster(host, M, onLobe) {
-  const svg = sv('svg', { viewBox: '0 0 400 280', width: 400, height: 280, preserveAspectRatio: 'xMidYMid meet', class: 'xb-poster', role: 'img', 'aria-label': 'The bot brain: LIT on the left, ATLAS on the right; lit neurons are real events' });
+  const svg = sv('svg', { viewBox: '0 0 400 280', width: 400, height: 280, preserveAspectRatio: 'xMidYMid meet', class: 'xb-poster', role: 'img', 'aria-label': 'The two bot brains as their decision networks: LIT left, ATLAS right; the newest decision\'s path is drawn' });
   const defs = sv('defs');
   for (const [id, c0, c1] of [['xbV', '#b98cff', '#2a1552'], ['xbG', '#f7d77c', '#3a2a08']]) {
     const g = sv('radialGradient', { id, cx: '50%', cy: '42%', r: '62%' });
@@ -307,21 +403,28 @@ function poster(host, M, onLobe) {
   svg.appendChild(sv('ellipse', { cx: 200, cy: 262, rx: 150, ry: 12, class: 'xb-floor' }));
   M.bots.forEach((b, i) => {
     const g = sv('g', { class: `xb-lobe xb-${b.tone}${b.nowK ? ' xb-active' : ''}`, tabindex: '0', role: 'button', 'aria-label': `${b.name}: ${b.state}. Open its day.` });
-    const cx = i === 0 ? 118 : 282, flip = i === 1;
+    const cx = i === 0 ? 118 : 282, flip = i === 1, N = b.net.nodes;
     g.appendChild(sv('path', { d: lobePath(cx, 140, 96, 108, flip, i ? 2.1 : 0.7), class: 'xb-shell', fill: `url(#${i ? 'xbG' : 'xbV'})` }));
     const gy = sv('g', { class: 'xb-gyri' }); gyri(gy, cx, 140, 96, 108, flip, 'xb-gy'); g.appendChild(gy);
     const net = sv('g', { class: 'xb-net' });
-    for (const [a, c] of LINKS) {
-      const A = POS(i, REGIONS.find((r) => r.k === a)), C = POS(i, REGIONS.find((r) => r.k === c)), hot = Math.min(b.heat[a], b.heat[c]);
-      net.appendChild(sv('line', { x1: A.x.toFixed(1), y1: A.y.toFixed(1), x2: C.x.toFixed(1), y2: C.y.toFixed(1), class: `xb-syn${hot > 0.2 ? ' xb-syn-on' : ''}`, style: `opacity:${(0.18 + hot * 0.7).toFixed(2)}` }));
+    for (const [a, c] of b.net.links) {
+      const A = POS(i, N[a]), C = POS(i, N[c]), act = Math.min(1, (N[a].pass + N[a].fail + N[c].pass + N[c].fail) / 6);
+      net.appendChild(sv('line', { x1: A.x.toFixed(1), y1: A.y.toFixed(1), x2: C.x.toFixed(1), y2: C.y.toFixed(1), class: 'xb-syn', style: `opacity:${(0.2 + act * 0.5).toFixed(2)}` }));
+    }
+    const F = b.net.fires[0];
+    if (F && F.ids.length > 1) {
+      const pts = F.ids.map((k) => POS(i, N[k])).map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+      net.appendChild(sv('polyline', { points: pts, class: `xb-fire ${F.ok ? 'xb-fire-ok' : 'xb-fire-no'}`, filter: 'url(#xbGlow)' }));
     }
     g.appendChild(net);
-    for (const R of REGIONS) {
-      const p = POS(i, R), v = b.heat[R.k] || 0, n = sv('g', { class: `xb-n${v >= 0.99 ? ' xb-now' : v > 0.2 ? ' xb-lit' : ''}`, 'data-k': R.k });
-      n.appendChild(sv('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: (3 + v * 5).toFixed(1), class: 'xb-dot', filter: v > 0.2 ? 'url(#xbGlow)' : null, style: `opacity:${(0.35 + v * 0.65).toFixed(2)}` }));
-      if (v >= 0.5) { const t = sv('text', { x: p.x.toFixed(1), y: (p.y - 11).toFixed(1), class: 'xb-nl', 'text-anchor': 'middle' }); t.textContent = R.label; n.appendChild(t); }
-      g.appendChild(n);
-    }
+    N.forEach((n, k) => {
+      const q = POS(i, n), act = n.pass + n.fail, isNow = b.net.now === k, isFail = F && F.fail === k;
+      const c = sv('g', { class: `xb-n${isNow ? ' xb-now' : act ? ' xb-lit' : ''}`, 'data-k': n.k });
+      c.appendChild(sv('circle', { cx: q.x.toFixed(1), cy: q.y.toFixed(1), r: (3 + Math.min(5, act) * 0.8).toFixed(1), class: 'xb-dot', filter: act || isNow ? 'url(#xbGlow)' : null, style: `opacity:${(act || isNow ? 0.95 : 0.4).toFixed(2)}` }));
+      if (n.fail) c.appendChild(sv('circle', { cx: q.x.toFixed(1), cy: q.y.toFixed(1), r: (6 + Math.min(5, n.fail) * 1.2).toFixed(1), class: `xb-failring${isFail ? ' xb-failnow' : ''}` }));
+      if (nodeLabel(b, k)) { const t = sv('text', { x: q.x.toFixed(1), y: (q.y - 11).toFixed(1), class: 'xb-nl', 'text-anchor': 'middle' }); t.textContent = n.label.length > 16 ? n.label.slice(0, 15) + '…' : n.label; c.appendChild(t); }
+      g.appendChild(c);
+    });
     const lab = sv('text', { x: cx, y: 28, class: 'xb-ln', 'text-anchor': 'middle' }); lab.textContent = b.name; g.appendChild(lab);
     g.addEventListener('click', () => onLobe(b.id));
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLobe(b.id); } });
@@ -333,97 +436,140 @@ function poster(host, M, onLobe) {
 }
 
 /** the 3D brain through the ONE shared engine (x-gl: NQX.gl.view(el, setup, {poster})). The engine owns the canvas, DPR, pausing off
- *  screen / hidden tab and the quality tier; quality 'off' (reduced motion, Save-Data, no WebGL, slow phone) = our SVG poster stays. */
-const L3 = (i, R) => {   // a region's spot on the front of lobe i (x0 = brain middle), in world units
-  const side = i ? 1 : -1, lx = (R.x - 0.45) * 1.05, ly = (0.45 - R.y) * 1.55, rx = 0.78, ry = 1.0, rz = 0.95;
-  const q = 1 - (lx / rx) * (lx / rx) - (ly / ry) * (ly / ry);
-  return [side * (0.86 + lx), ly, rz * Math.sqrt(Math.max(0.05, q)) * 0.98];
+ *  screen / hidden tab, post-FX and the quality tier; quality 'off' (reduced motion, Save-Data, no WebGL, slow phone) = our SVG poster.
+ *  Each brain = a particle cortex around its REAL decision network: nodes = the checks (size = today's checks there, a red halo = fails),
+ *  links = the pipeline; on news the last decisions replay as light trails along their real path, ending red at the failing check. */
+const L3 = (i, R) => {   // a node's spot inside lobe i (x0 = brain middle), in world units
+  const side = i ? 1 : -1, lx = (R.x - 0.5) * 0.95, ly = (0.5 - R.y) * 1.6;
+  const q = 1 - (lx / 0.78) * (lx / 0.78) - (ly / 1.0) * (ly / 1.0);
+  return [side * 0.86 + side * lx, ly, 0.75 * Math.sqrt(Math.max(0.05, q)) + 0.25];
 };
+const FIRE_S = 1.25, FIRE_GAP = 0.6;   // one decision's trail: 0.95 s; the next starts 0.55 s later
 function gl3d(host, getM) {
   const G = window.NQX && window.NQX.gl;
   if (!G || typeof G.view !== 'function' || motionLow()) return null;
+  let handle = null;
   try {
-    return G.view(host, (ctx) => {
+    handle = G.view(host, (ctx) => {
       const T = ctx.THREE, H = ctx.h || {}, scene = ctx.scene, cam = ctx.camera, hi = ctx.quality !== 'low';
       host.parentNode.parentNode.classList.add('xb-3d');
       cam.position.set(0, 0.1, 5.4); cam.lookAt(0, 0, 0);
-      const COL = ['#9d59ee', '#f1c14b'], root = new T.Group(); root.rotation.x = 0.12; scene.add(root);
+      const COL = ['#9d59ee', '#f1c14b'], OK = new T.Color('#77db89'), BAD = new T.Color('#ff4d6a'), LITE = [new T.Color('#d9c2ff'), new T.Color('#ffe39a')], root = new T.Group(); root.rotation.x = 0.12; scene.add(root);
       const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
         g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
         const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t; })();
-      const coreGeo = new T.SphereGeometry(0.045, 10, 8);   // one geometry for all 18 neurons
+      const coreGeo = new T.SphereGeometry(0.05, 10, 8);
       let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      // the cortex (built once): a point cloud on a folded ellipsoid + a fresnel shell + the name
       const lobes = [0, 1].map((i) => {
         const side = i ? 1 : -1, grp = new T.Group(); grp.position.x = side * 0.86; root.add(grp);
-        // the cortex: a point cloud on a folded ellipsoid (gyri = sine folds), flat on the middle side, a sparse core inside
         const N = hi ? 1800 : 900, P = new Float32Array(N * 3);
         for (let k = 0; k < N; k++) {
-          const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
-          let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
+          const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, sq = Math.sqrt(1 - u * u);
+          let x = sq * Math.cos(th), y = u, z = sq * Math.sin(th);
           const fold = 1 + 0.075 * Math.sin(x * 11 + y * 4) * Math.cos(y * 9 - z * 3) + 0.035 * Math.sin(z * 15 + x * 5);
           const r = k % 7 === 0 ? Math.pow(rnd(), 0.5) * 0.85 : fold;
           x *= r * 0.78; y *= r * 1.0; z *= r * 0.95;
-          if (x * side < 0) x *= 0.55;                                        // the medial side is flatter (the two halves meet)
+          if (x * side < 0) x *= 0.55;
           P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z;
         }
         const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(P, 3));
-        const pm = new T.PointsMaterial({ color: COL[i], map: dotTex, size: hi ? 0.062 : 0.075, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
+        const pm = new T.PointsMaterial({ map: dotTex, color: COL[i], size: hi ? 0.055 : 0.07, transparent: true, opacity: 0.4, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
         grp.add(new T.Points(pg, pm));
         let shell = null;
-        if (H.glowMat) { shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.55 })); shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
-        // neurons + synapses (world coords, so they sit on the front of the cortex)
-        const dots = REGIONS.map((R) => {
-          const p = L3(i, R), core = new T.Mesh(coreGeo, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 }));
-          core.position.set(p[0], p[1], p[2]); root.add(core);
-          const glow = H.glowSprite ? H.glowSprite(COL[i], 0.5) : null; if (glow) { glow.position.copy(core.position); root.add(glow); }
-          return { k: R.k, label: R.label, core, glow, lab: null, p };   // the label sprite is made the first time the neuron lights (a canvas each)
-        });
-        const LP = new Float32Array(LINKS.length * 6);
-        LINKS.forEach(([a, c], j) => { const A = dots.find((d) => d.k === a).p, C2 = dots.find((d) => d.k === c).p; LP.set(A, j * 6); LP.set(C2, j * 6 + 3); });
-        const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(LP, 3));
-        const lm = new T.LineBasicMaterial({ color: COL[i], transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false });
-        root.add(new T.LineSegments(lg, lm));
-        const sparks = LINKS.map(([a, c], j) => ({ a: dots.find((d) => d.k === a).p, c: dots.find((d) => d.k === c).p, ka: a, kc: c, sp: null, off: j * 0.37, col: i ? '#ffe39a' : '#d9c2ff' }));   // a spark sprite is made when its path first goes hot
+        if (H.holoMesh) { shell = H.holoMesh(new T.SphereGeometry(1, 40, 28), { color: COL[i], opacity: 0.55, lines: 22 }); }   // v7 holographic glass
+        else if (H.glowMat) shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.5 }));
+        if (shell) { shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
         const name = H.textSprite ? H.textSprite(i ? 'ATLAS' : 'LIT', { height: 0.2, color: COL[i], weight: 800 }) : null;
         if (name) { name.position.set(side * 0.86, 1.22, 0.2); root.add(name); }
-        return { grp, pm, shell, dots, lm, sparks };
+        return { pm, shell, net: null, key: '' };
       });
+      // the network (rebuilt only when its shape changes): node cores + fail halos + link lines with per-vertex colour + a pool of trail heads
+      const buildNet = (i, b) => {
+        const L = lobes[i], old = L.net;
+        if (old) { root.remove(old.grp); old.grp.traverse((o) => { if (o.geometry && o.geometry !== coreGeo) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+        const grp = new T.Group(); root.add(grp);
+        const N = b.net.nodes, pos = N.map((n) => L3(i, n));
+        const cores = N.map((n, k) => {
+          const m = new T.Mesh(coreGeo, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); m.renderOrder = 6;
+          m.position.set(pos[k][0], pos[k][1], pos[k][2]); const sc = 1 + Math.min(5, n.pass + n.fail) * 0.22; m.scale.set(sc, sc, sc); grp.add(m);
+          let halo = null; if (n.fail && H.glowSprite) { halo = H.glowSprite('#ff4d6a', 0.34 + Math.min(5, n.fail) * 0.08); halo.position.copy(m.position); halo.material.opacity = 0.6; halo.material.depthTest = false; halo.renderOrder = 5; grp.add(halo); }
+          let glow = null; if (H.glowSprite) { glow = H.glowSprite(COL[i], 0.62); glow.position.copy(m.position); glow.material.opacity = (n.pass + n.fail) ? 0.85 : 0.3; glow.material.depthTest = false; glow.renderOrder = 5; grp.add(glow); }
+          return { m, halo, glow, lab: null, n };
+        });
+        const LP = new Float32Array(b.net.links.length * 6), LC = new Float32Array(b.net.links.length * 6), base = new T.Color(COL[i]).multiplyScalar(0.55);
+        b.net.links.forEach(([a, c], j) => { LP.set(pos[a], j * 6); LP.set(pos[c], j * 6 + 3); for (let v = 0; v < 2; v++) LC.set([base.r, base.g, base.b], j * 6 + v * 3); });
+        const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(LP, 3)); lg.setAttribute('color', new T.BufferAttribute(LC, 3));
+        const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false, depthTest: false }));
+        lines.renderOrder = 4; grp.add(lines);
+        const heads = [0, 1, 2, 3].map(() => { const sp = H.glowSprite ? H.glowSprite('#ffffff', 0.55) : null; if (sp) { sp.visible = false; sp.material.depthTest = false; sp.renderOrder = 7; grp.add(sp); } return sp; });
+        const linkOf = {}; b.net.links.forEach(([a, c], j) => { linkOf[a + '-' + c] = j; linkOf[c + '-' + a] = j; });
+        const fires = b.net.fires.slice(0, 4).reverse();
+        const ribbons = fires.map((F) => {   // the trail itself: a glowing ribbon along the decision's real path, revealed by uR
+          if (!H.ribbon || F.ids.length < 2) return null;
+          const r = H.ribbon(F.ids.map((k) => pos[k]), { width: 0.06, color: F.ok ? '#77db89' : i ? '#ffe39a' : '#d9c2ff', opacity: 0 });
+          if (r.material) { r.material.depthTest = false; } r.renderOrder = 5; grp.add(r); return r;
+        });
+        L.net = { grp, cores, pos, lines, LC, base, heads, linkOf, fires, ribbons };
+      };
+      let replay0 = -1, lastKey = '', tNow = 0, landed = {};
+      const sync = (M) => {
+        const key = M.bots.map((b) => b.net.nodes.map((n) => n.k + n.pass + n.fail).join(',')).join('|') + (M.decisions[0] ? M.decisions[0].at : '');
+        if (key === lastKey) return; lastKey = key;
+        M.bots.forEach((b, i) => buildNet(i, b));
+        replay0 = tNow; landed = {};   // new decisions: replay the last ones as light trails
+        if (handle && handle.invalidate) handle.invalidate(Math.round((FIRE_GAP * 3 + FIRE_S) * 1000) + 300);
+      };
+      const label = (L, k, on) => {
+        const c = L.cores[k]; if (!c) return;
+        if (on && !c.lab && H.textSprite) { const t = c.n.label.length > 16 ? c.n.label.slice(0, 15) + '…' : c.n.label; c.lab = H.textSprite(t, { height: 0.14, color: '#cfc6e0', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); c.lab.position.set(L.pos[k][0], L.pos[k][1] + 0.17, L.pos[k][2] + 0.12); c.lab.renderOrder = 10; L.grp.add(c.lab); }
+        if (c.lab) c.lab.visible = on;
+      };
       return {
         update(dt, t) {
-          const M = getM(); if (!M) return;
-          root.rotation.y = Math.sin(t * 0.16) * 0.32; root.rotation.x = 0.12 + Math.sin(t * 0.11) * 0.05;
+          tNow = t; const M = getM(); if (!M) return;
+          sync(M);
+          root.rotation.y = Math.sin(t * 0.16) * 0.3; root.rotation.x = 0.12 + Math.sin(t * 0.11) * 0.05;
           lobes.forEach((L, i) => {
-            const b = M.bots[i]; if (!b) return;
-            const breathe = 0.5 + 0.5 * Math.sin(t * 1.05 + i * 1.7), act = b.nowK ? 1 : 0;
-            L.pm.opacity = 0.32 + 0.16 * breathe + 0.12 * act;
-            if (L.shell && L.shell.material.uniforms) L.shell.material.uniforms.uO.value = 0.35 + 0.25 * breathe + 0.2 * act;
-            let hot = 0;
-            for (const d of L.dots) {
-              const v = b.heat[d.k] || 0, pulse = v >= 0.99 ? 0.75 + 0.25 * Math.sin(t * 4.2) : 1, s = 1 + v * 1.6 * pulse;
-              d.core.scale.set(s, s, s); d.core.material.opacity = 0.25 + 0.75 * v;
-              if (d.glow) { d.glow.material.opacity = v * pulse; const g = 0.25 + v * 0.75; d.glow.scale.set(g, g, 1); }
-              if (v >= 0.5 && !d.lab && H.textSprite) { d.lab = H.textSprite(d.label, { height: 0.16, color: 'white', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); d.lab.position.set(d.p[0], d.p[1] + 0.2, d.p[2] + 0.12); d.lab.renderOrder = 10; root.add(d.lab); }
-              if (d.lab) d.lab.visible = v >= 0.5;
-              hot = Math.max(hot, v);
-            }
-            L.lm.opacity = 0.12 + 0.3 * hot;
-            for (const S of L.sparks) {
-              const v = Math.min(b.heat[S.ka] || 0, b.heat[S.kc] || 0) || ((b.heat[S.ka] || 0) >= 0.99 || (b.heat[S.kc] || 0) >= 0.99 ? 0.4 : 0);
-              if (v > 0.2 && !S.sp && H.glowSprite) { S.sp = H.glowSprite(S.col, 0.16); root.add(S.sp); }
-              if (!S.sp) continue;
-              S.sp.visible = v > 0.2;
-              if (!S.sp.visible) continue;
-              const f = (t * 0.55 + S.off) % 1;
-              S.sp.position.set(S.a[0] + (S.c[0] - S.a[0]) * f, S.a[1] + (S.c[1] - S.a[1]) * f, S.a[2] + (S.c[2] - S.a[2]) * f);
-              S.sp.material.opacity = v * Math.sin(f * Math.PI);
-            }
+            const b = M.bots[i], NN = L.net; if (!b || !NN) return;
+            const breathe = 0.5 + 0.5 * Math.sin(t * 1.05 + i * 1.7);
+            L.pm.opacity = 0.14 + 0.08 * breathe + (b.nowK ? 0.05 : 0);
+            if (L.shell && L.shell.material.uniforms) L.shell.material.uniforms.uO.value = 0.3 + 0.2 * breathe;
+            // links back to their resting colour, then the trails paint over them
+            for (let j = 0; j < NN.LC.length; j += 3) { NN.LC[j] = NN.base.r; NN.LC[j + 1] = NN.base.g; NN.LC[j + 2] = NN.base.b; }
+            NN.cores.forEach((c, k) => { const isNow = b.net.now === k; c.m.material.opacity = isNow ? 0.75 + 0.25 * Math.sin(t * 4.2) : 0.6; label(NN, k, isNow || (b.net.fires[0] && b.net.fires[0].fail === k)); });
+            NN.fires.forEach((F, f) => {
+              const head = NN.heads[f], p = (t - replay0 - f * FIRE_GAP) / FIRE_S;
+              if (!head) return;
+              if (replay0 < 0 || p < 0 || p > 1.6 || F.ids.length < 1) { head.visible = false; const rb0 = NN.ribbons[f]; if (rb0 && rb0.material && rb0.material.uniforms) rb0.material.uniforms.uO.value = 0; return; }
+              const segs = Math.max(1, F.ids.length - 1), x = Math.min(1, p) * segs, s0 = Math.min(segs - 1, Math.floor(x)), fr = x - s0;
+              const a = NN.pos[F.ids[s0]], c = NN.pos[F.ids[Math.min(F.ids.length - 1, s0 + 1)]];
+              head.visible = p <= 1.05; head.position.set(a[0] + (c[0] - a[0]) * fr, a[1] + (c[1] - a[1]) * fr, a[2] + (c[2] - a[2]) * fr);
+              const fade = p > 1 ? Math.max(0, 1 - (p - 1) / 0.6) : 1, col = F.ok ? OK : LITE[i];
+              head.material.color.copy(p >= 0.98 && !F.ok ? BAD : col); head.material.opacity = fade;
+              for (let q = 0; q < Math.min(segs, Math.ceil(x)); q++) {   // the trail: segments already crossed light up
+                const j = NN.linkOf[F.ids[q] + '-' + F.ids[q + 1]]; if (j === undefined) continue;
+                const last = q === segs - 1 && !F.ok && p >= 0.98, cc = last ? BAD : col;
+                for (let v = 0; v < 2; v++) { const o = j * 6 + v * 3; NN.LC[o] = Math.max(NN.LC[o], cc.r * fade); NN.LC[o + 1] = Math.max(NN.LC[o + 1], cc.g * fade); NN.LC[o + 2] = Math.max(NN.LC[o + 2], cc.b * fade); }
+              }
+              if (F.fail !== null && p >= 0.98 && NN.cores[F.fail] && NN.cores[F.fail].halo) NN.cores[F.fail].halo.material.opacity = 0.55 + 0.45 * fade;
+              if (p >= 1 && !landed[i + ':' + f] && H.burst) {   // the decision lands: a burst at its last node (mint = passed, red = blocked there)
+                landed[i + ':' + f] = 1; const end = NN.pos[F.ids[F.ids.length - 1]];
+                const ms = H.burst(NN.grp, { at: end, color: F.ok ? '#77db89' : '#ff4d6a', count: 36, life: 0.8, speed: 0.9, size: 0.1 });
+                if (handle && handle.invalidate) handle.invalidate((ms || 800) + 50);
+              }
+              const rb = NN.ribbons[f];
+              if (rb && rb.material && rb.material.uniforms) { rb.material.uniforms.uR.value = Math.min(1, Math.max(0, p)); rb.material.uniforms.uO.value = p < 0 ? 0 : fade * 0.9; }
+            });
+            NN.lines.geometry.attributes.color.needsUpdate = true;
           });
         },
         resize(w, h) { cam.aspect = w / Math.max(1, h); cam.position.z = w / h < 1.3 ? 6.6 : 5.4; cam.updateProjectionMatrix(); },
         still: true,
-        dispose() { dotTex.dispose(); host.parentNode && host.parentNode.parentNode && host.parentNode.parentNode.classList.remove('xb-3d'); },
+        dispose() { dotTex.dispose(); coreGeo.dispose(); host.parentNode && host.parentNode.parentNode && host.parentNode.parentNode.classList.remove('xb-3d'); },
       };
-    }, { poster: () => () => {} });
+    }, { poster: () => () => {}, fx: { bloom: 0.9, threshold: 0.86 }, host: host.closest ? host.closest('.x-card') || undefined : undefined });
+    return handle;
   } catch (e) { return null; }
 }
 
@@ -492,6 +638,21 @@ function sheet(root, M, id, hooks) {
   if (hooks && hooks.opened) hooks.opened(id);
 }
 
+/** numbers / verdicts materialise: a 300 ms scramble -> the real text (design's decode() when present; nothing under reduced motion) */
+const SCR = '0123456789$+-.%#/<>';
+function decodeIn(box) {
+  const D = DZ(); const els = [].slice.call(box.querySelectorAll('[data-decode]'));
+  if (D && typeof D.decode === 'function') { for (const e of els) { try { D.decode(e, e.getAttribute('data-decode')); } catch (_) { /* as is */ } } return; }
+  if (reduced() || !HAS_DOM || !window.requestAnimationFrame) return;
+  const t0 = performance.now(), dur = 300;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / dur);
+    for (const e of els) { const f = e.getAttribute('data-decode'), n = Math.floor(f.length * k); let o = f.slice(0, n); for (let i = n; i < f.length; i++) o += f[i] === ' ' ? ' ' : SCR[(i * 7 + Math.floor(performance.now() / 40)) % SCR.length]; e.textContent = o; }
+    if (k < 1) requestAnimationFrame(step); else for (const e of els) e.textContent = e.getAttribute('data-decode');
+  };
+  requestAnimationFrame(step);
+}
+
 function draw(root, M, S, only1) {
   clear(root);
   AGE.now = S.nowS(); AGE.demo = S.demo;
@@ -504,8 +665,8 @@ function draw(root, M, S, only1) {
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
-  const mind = panel({ title: 'Brain', icon: 'brain', ts: M.t, demo: S.demo, cls: 'xb-mind' });
-  if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
+  const mind = panel({ title: 'Brain', icon: 'brain', z: 3, live: true, window: true, micro: 'SRC PC post', ts: M.t, demo: S.demo, cls: 'xb-mind' });
+  if (!S.stage) { S.stage = h('div', 'xb-stage x-window'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
   poster(tilt, M, (id) => sheet(root, S.M, id, S.hooks));
@@ -525,21 +686,29 @@ function draw(root, M, S, only1) {
   for (const n of M.notes.slice(lead ? 0 : 1, 2)) mind.body.appendChild(h('p', 'xb-note', n));
   root.appendChild(mind.el);
   if (only1) return { stage, tilt, count: null, bar: null };
-  // 2. the thought stream (the lead line above is its newest step)
-  const ts = panel({ title: 'Thought stream', icon: 'layers', ts: M.stream.length ? M.stream[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-stream' });
-  const ol = h('ol', 'xb-list', '', { 'aria-label': 'The last steps the bots logged' });
-  if (M.stream.length < 2) ol.appendChild(h('li', 'xb-muted', M.stream.length ? 'No earlier step in this post.' : 'No steps logged in this post.'));
-  M.stream.slice(lead ? 1 : 0).forEach((r, i) => {
-    const li = h('li', `xb-row xb-${r.tone}${r.now ? ' xb-row-now' : ''}`, '', { title: r.full, style: `--i:${i}` });
-    li.appendChild(h('span', 'xb-t', r.hm));
-    li.appendChild(h('span', 'xb-bot', r.name));
-    li.appendChild(h('span', 'xb-tx', r.text));
-    li.appendChild(chip(r.age, 3 * 3600, 12 * 3600));
-    ol.appendChild(li);
+  // 2. the decision log as holo cards: each real check path, the verdict decoding in
+  const dc = panel({ title: 'Decisions', icon: 'layers', z: 2, micro: 'SRC PC', ts: M.t, demo: S.demo, cls: 'xb-decs' });   // the chip = the post's age; each card carries its decision's own age
+  const list = h('div', 'xb-dlist', '', { role: 'list', 'aria-label': 'The last decisions the bots made' });
+  if (!M.decisions.length) list.appendChild(h('p', 'xb-muted', 'No decisions logged in this post.'));
+  M.decisions.slice(0, 6).forEach((d, i) => {
+    const c = h('div', `xb-dec xb-${d.tone}${d.ok ? ' xb-dec-ok' : ' xb-dec-no'}`, '', { role: 'listitem', style: `--i:${i}` });
+    const top = h('div', 'xb-dtop');
+    top.appendChild(h('span', 'xb-bot', d.name)); top.appendChild(h('span', 'xb-t', d.hm)); top.appendChild(h('span', 'xb-dsrc', d.src === 'setup' ? 'setup' : d.src === 'sweep' ? 'sweep' : d.src === 'lobe' ? 'lobe' : 'trade'));
+    top.appendChild(chip(d.age, 3 * 3600, 12 * 3600, S.demo)); c.appendChild(top);
+    const v = h('p', 'xb-verdict', d.verdict); v.setAttribute('data-decode', d.verdict); c.appendChild(v);
+    const path = h('div', 'xb-path', '', { 'aria-label': d.path.map((p) => `${p.label} ${p.ok ? 'passed' : 'failed'}`).join(', ') });
+    d.path.forEach((p) => { const st = h('span', `xb-step${p.ok ? ' xb-pass' : ' xb-failstep'}`, '', { title: `${p.label}${p.txt ? ': ' + p.txt : ''}` }); path.appendChild(st); });
+    c.appendChild(path);
+    if (D && typeof D.holo === 'function') { try { D.holo(c, { z: 1 }); } catch (_) { /* plain */ } }
+    list.appendChild(c);
   });
-  ts.body.appendChild(ol); root.appendChild(ts.el);
+  dc.body.appendChild(list); root.appendChild(dc.el);
+  if (S.scanned && D && typeof D.scan === 'function') for (const c of [mind.el, dc.el]) { try { D.scan(c); } catch (_) { /* none */ } }
+  S.scanned = true;
+  if (D && typeof D.parallax === 'function') { try { D.parallax(dc.el, 0.03); } catch (_) { /* flat */ } }
+  decodeIn(list);
   // 3. watching now: the window, the VIX band, the levels
-  const wn = panel({ title: 'Watching now', icon: 'eye', ts: M.t, demo: S.demo, cls: 'xb-watch' });
+  const wn = panel({ title: 'Watching now', icon: 'eye', z: 1, ts: M.t, demo: S.demo, cls: 'xb-watch' });
   const grid = h('div', 'xb-wgrid x-grid');
   const su = M.setups, win = h('div', 'xb-tile x-tile xb-setups');
   const wk = h('span', 'xb-k x-tile__k'); wk.appendChild(icon('target', 14)); wk.appendChild(h('span', '', 'Setups today')); win.appendChild(wk);
@@ -568,6 +737,7 @@ function draw(root, M, S, only1) {
   }
   wn.body.appendChild(lv);
   root.appendChild(wn.el);
+  if (D && typeof D.parallax === 'function') { try { D.parallax(wn.el, 0.05); } catch (_) { /* flat */ } }
   return { stage, tilt, count: null, bar: null };
 }
 
@@ -620,7 +790,7 @@ export function mount(el, ctx) {
   let parts = null, view = null, untilt = () => {}, timer = 0, glTry = 0;
   const S = source(ctx, () => render());
   S.hooks = isObj(ctx) && ctx.hooks ? ctx.hooks : null;
-  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(700); };
+  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(2900); };
   function render() {
     if (S.dead) return;
     S.M = S.model();

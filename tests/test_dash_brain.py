@@ -55,6 +55,7 @@ def static():
     check("a. x-brain-mini.js: <= 10 KB, classic ES5 (no arrow / let / const / template), NQX.brainMini only (never NQX.brain), text only, 2D canvas (no WebGL)",
           len(mini.encode()) <= 10 * 1024 and not re.search(r"=>|\blet\b|\bconst\b|`", mc) and "NQX.brainMini = {" in mc and "NQX.brain =" not in mc
           and not re.search(r"innerHTML|getContext\(\s*['\"](?:experimental-)?webgl", mc), len(mini.encode()))
+    check("a. no text check / cross marks in the lane (design v7: icons or mint/red words)", not re.search("[\u2713\u2714\u2717\u2718]", js + css + mini))
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low
@@ -74,6 +75,8 @@ import(process.argv[1]).then((B) => {
   o.stream = M.stream.map((r) => ({ hm: r.hm, bot: r.bot, age: r.age, text: r.text }));
   o.plain = [B.plainState('LIT: done for today (STOP -1.02R, $-213); 1 trade a day', 'LIT'), B.plainState('LIT: waiting for London sweep (entries from 02:00 ET)', 'LIT')];
   const NB = JSON.parse(JSON.stringify(L)); delete NB.bx; o.setupsNoBx = B.model(NB, null, null, now).setups;
+  o.dec = M.decisions.map((d) => [d.hm, d.bot, d.src, d.ok, d.verdict, d.path.length, d.failAt]);
+  o.net = M.bots.map((b) => ({ n: b.net.nodes.map((x) => [x.k, x.pass, x.fail]), links: b.net.links.length, fires: b.net.fires.length, now: b.net.now }));
   o.setups = M.setups; o.vix = M.vix; o.win = M.window; o.notes = M.notes; o.age = M.age;
   o.none = B.model(null, null, null, now);
   const S = JSON.parse(JSON.stringify(L)); o.stale = B.model(S, null, null, L.t + 5 * 3600);
@@ -107,6 +110,18 @@ def core():
           and all(st[i]["age"] <= st[i + 1]["age"] for i in range(len(st) - 1)), st)
     check("b. stream: plain words (no ✓ / ✗, no account ids)", not [r for r in st if re.search(r"[✓✗]|MFFU|acct", r["text"])], st)
     check("b. 'Setups today' (Brain-only, no window countdown twin of Trade): 9 seen, 4 skipped, 0 blocked on the real post", o["setups"] == {"seen": 9, "blocked": 0, "skipped": 4, "atlasSkipped": 1}, o["setups"])
+    dec = o["dec"]
+    check("v7. decision log from the real post: 3 LIT setups + 3 logged sweeps + 2 ATLAS lobes, newest first, no BLITZ", len(dec) == 8 and all(d[1] in ("lit", "atlas") for d in dec)
+          and sorted([d[2] for d in dec]) == ["lobe", "lobe", "setup", "setup", "setup", "sweep", "sweep", "sweep"], dec)
+    stop = [d for d in dec if d[0] == "10:20"][0]
+    check("v7. the 10:20 SHORT walks 7 checks and stops red at the stop size: 330.2 pts (8-80)", stop[3] is False and stop[6] == "stop" and stop[5] == 7 and "330.2 pts" in stop[4], stop)
+    check("v7. a logged sweep is a depth check: 0.18 ATR = too shallow, 7.70 ATR = deep enough", any("0.18 ATR: too shallow" in d[4] and d[3] is False for d in dec) and any("7.70 ATR: deep enough" in d[4] and d[3] for d in dec), dec)
+    check("v7. EMA lobe armed SHORT 26,380.75; S/R stops at its unswept day level", any(d[4] == "EMA armed SHORT 26,380.75" and d[3] for d in dec) and any(d[4].startswith("S/R:") and not d[3] for d in dec), dec)
+    ln, an = o["net"]
+    lk = {k: (p_, f_) for k, p_, f_ in ln["n"]}
+    check("v7. LIT network: 9 nodes in pipeline order, today's real counts (sweep depth 3 pass / 2 fail, stop 0 / 1), the now node = displacement (4/10)",
+          [k for k, _, _ in ln["n"]] == ["window", "depth", "idm", "disp", "cisd", "monday", "stop", "target", "entry"] and lk["depth"] == (3, 2) and lk["stop"] == (0, 1) and ln["now"] == 3 and ln["links"] == 8, ln)
+    check("v7. ATLAS network: a branch per member joining at Armed -> Trade; fires = its decisions", any(k == "armed" for k, _, _ in an["n"]) and an["n"][-1][0] == "trade" and an["fires"] == 2, an)
     check("b. the PC's state line in plain words ('LIT · done · stop -$213 (-1.0R)')", o["plain"] == ["LIT · done · stop -$213 (-1.0R)", "LIT · waiting for London sweep"], o["plain"])
     check("b. no brain numbers in the post: Setups today is unknown (never '0 skipped' beside a '—')", o["setupsNoBx"] is None, o["setupsNoBx"])
     check("b. VIX dial 21.96 elevated from brief, LIT target move", o["vix"] and abs(o["vix"]["value"] - 21.96) < 1e-6 and o["vix"]["band"] == "elevated" and round(o["vix"]["move"]) == 370, o["vix"])
@@ -127,9 +142,9 @@ const { chromium } = require('playwright');
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await pg.goto(base + '?demo=1', { waitUntil: 'load' }); await pg.waitForSelector('.xb-row', { timeout: 8000 });
+  await pg.goto(base + '?demo=1', { waitUntil: 'load' }); await pg.waitForSelector('.xb-dec', { timeout: 8000 });
   o.info = await pg.evaluate(() => ({ demo: !!document.querySelector('.xb-demo'), lobes: document.querySelectorAll('#nqx-brain .xb-lobe').length,
-    lit: document.querySelectorAll('#nqx-brain .xb-n.xb-now').length, rows: document.querySelectorAll('.xb-row').length,
+    lit: document.querySelectorAll('#nqx-brain .xb-n.xb-now').length, rows: document.querySelectorAll('.xb-dec').length,
     tags: [...document.querySelectorAll('.xb-tag')].map((t) => t.getBoundingClientRect().height), sw: document.documentElement.scrollWidth, txt: document.body.innerText }));
   await pg.click('.xb-tag.xb-violet'); await pg.waitForSelector('dialog.xb-sheet[open]', { timeout: 3000 });
   o.sheet = await pg.evaluate(() => { const d = document.querySelector('dialog.xb-sheet'), a = d.querySelector('a.xb-link'); return { t: d.innerText, href: a ? a.getAttribute('href') : '' }; });
@@ -142,7 +157,7 @@ const { chromium } = require('playwright');
   // the fallback look: no design, no icons, no 3D engine on the page -> our own glass + the SVG poster, still no errors
   const p3 = await b.newPage({ viewport: { width: 390, height: 844 } }); p3.on('pageerror', (e) => errs.push(String(e)));
   await p3.route(/x-design|x-icons|x-gl/, (r) => r.abort());
-  await p3.goto(base + '?demo=1', { waitUntil: 'load' }); await p3.waitForSelector('.xb-row', { timeout: 8000 });
+  await p3.goto(base + '?demo=1', { waitUntil: 'load' }); await p3.waitForSelector('.xb-dec', { timeout: 8000 });
   o.bare = await p3.evaluate(() => ({ own: document.querySelectorAll('.xb-own').length, poster: !!document.querySelector('.xb-poster'), threeD: !!document.querySelector('.xb-3d'), demo: document.body.innerText.indexOf('DEMO') >= 0 }));
   o.errs = errs; await b.close(); console.log(JSON.stringify(o));
 })().catch((e) => { console.log(JSON.stringify({ fatal: String(e) })); });
@@ -171,8 +186,9 @@ def browser():
         check("d. browser run", False, o["fatal"])
         return
     info, sh, t2, mi, bare = o["info"], o["sheet"], o["nopost"], o["mini"], o["bare"]
-    check("d. 390 demo: DEMO banner, 2 lobes, live neurons, stream rows", info["demo"] and info["lobes"] == 2 and info["lit"] >= 2 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
+    check("d. 390 demo: DEMO banner, 2 lobes, the now node, decision cards", info["demo"] and info["lobes"] == 2 and info["lit"] >= 1 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
     check("d. lobe tags >= 44 px, no sideways scroll", all(h >= 44 for h in info["tags"]) and info["sw"] <= 390, info["tags"])
+    check("d. no check / cross text marks on screen or in the sheet", not re.search("[\u2713\u2714\u2717\u2718]", info["txt"] + sh["t"]))
     check("d. no BLITZ / account names on screen", not re.search(r"blitz|zlarior|mffu|acct", info["txt"], re.I))
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
           and not re.search(r"balance\s*\$|room\s*\$", sh["t"], re.I), sh)
