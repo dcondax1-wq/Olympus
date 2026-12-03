@@ -132,9 +132,17 @@
     });
   }
   function tabOfSlot(slot) { var p = slot.closest && slot.closest('[data-nqf-panel]'); return p ? p.getAttribute('data-nqf-panel') : null; }
+  /** keep a mounted lane's reserve until it has grown into it (or 4 s): a lane that draws in steps never pulls the rows below it up and down (motion v7: System 0.07) */
+  function hold(slot, ok) {
+    var h = parseFloat(slot.style.minHeight) || 0; if (!ok || !h) { slot.style.minHeight = ''; return; }
+    var t0 = Date.now(), iv = setInterval(function () {
+      var inner = 0; for (var c = slot.firstElementChild; c; c = c.nextElementSibling) { var r = c.getBoundingClientRect(); inner = Math.max(inner, r.bottom - slot.getBoundingClientRect().top); }
+      if (inner >= h - 8 || Date.now() - t0 > 4000) { clearInterval(iv); slot.style.minHeight = ''; }
+    }, 200);
+  }
   function done(slot, ok) {
     var lane = slot.getAttribute('data-nqx');
-    slot.classList.remove('nqx-wait'); slot.style.minHeight = '';
+    slot.classList.remove('nqx-wait'); hold(slot, ok);
     if (!ok) {
       slot.classList.add('nqx-coming'); slot.hidden = false; slot.textContent = ''; S.mounted[lane] = 1;   // a grey 'coming' card, never a stand-in number
       var cb = el('b', null, (slot.getAttribute('aria-label') || lane).split(':')[0] + ': coming'); slot.appendChild(cb);

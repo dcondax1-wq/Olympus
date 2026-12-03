@@ -459,16 +459,15 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 
 /* ===== critic v7 r1 ===== */
 /* 1. no report today: the '—' at hero size in glowing mono light, the chip right under it */
-.xc-reactor[data-day="none"] .xc-big { font-size: clamp(64px, 20vw, 96px); color: #cdb8f5; text-shadow: 0 0 18px rgba(157, 89, 238, .85), 0 0 46px rgba(157, 89, 238, .45); }
+.xc-reactor[data-day="none"] .xc-big { color: #cdb8f5; text-shadow: 0 0 18px rgba(157, 89, 238, .85), 0 0 46px rgba(157, 89, 238, .45); }
 .xc-reactor[data-day="none"] .xc-rx-hud > .xc-age { justify-self: center; margin-top: 2px; }
 .xc-reactor[data-day="on"] .xc-big.ok { text-shadow: 0 0 22px rgba(119, 219, 137, .7), 0 0 60px rgba(119, 219, 137, .3); }
 .xc-reactor[data-day="on"] .xc-big.bad { text-shadow: 0 0 22px rgba(255, 107, 129, .7), 0 0 60px rgba(255, 107, 129, .3); }
 /* 2. with the 3D core: each account rides its satellite (labels pinned per frame); the chip grid only for the poster */
-.xc-reactor.xc-3d .xc-rx-labels { position: absolute; inset: 0; display: block; pointer-events: none; }
+.xc-reactor.xc-3d .xc-rx-labels { display: block; padding: 0; }
 .xc-reactor.xc-3d .xc-rl { position: absolute; left: 0; top: 0; padding: 2px 7px; gap: 4px; border-radius: 8px; background: rgba(5, 3, 10, .62); border-color: rgba(157, 89, 238, .55);
   box-shadow: 0 0 10px rgba(157, 89, 238, .25); will-change: transform; white-space: nowrap; }
 .xc-reactor.xc-3d .xc-rl b { font-size: 12px; } .xc-reactor.xc-3d .xc-rl small { font-size: 9px; letter-spacing: .08em; }
-.xc-reactor.xc-3d { min-height: 380px; }
 /* 3. the top bar as a holo strip: glass, bracket corners, mono micro type, the verdict + day glowing (the dock's language) */
 html[data-nqf] #app > header.nqf-top { background: linear-gradient(180deg, rgba(22, 19, 30, .82), rgba(5, 3, 10, .7)); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   border-bottom: 1px solid rgba(157, 89, 238, .38); box-shadow: 0 1px 0 rgba(241, 193, 75, .18), 0 10px 30px -12px rgba(0, 0, 0, .8), 0 0 24px -8px rgba(157, 89, 238, .35); }
@@ -485,3 +484,11 @@ html[data-nqf] #app > header.nqf-top::after { left: auto; right: 6px; height: 12
 .nqf-roomsln.x-holo { border-style: solid !important; background: linear-gradient(160deg, rgba(22, 19, 30, .78), rgba(10, 8, 16, .7)); font-family: var(--x-data, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
 .nqf-about > summary { font: 600 10px/1.2 var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--x-muted, #9d95b0); }
 .nqf-about > summary::before { font-family: var(--x-data, ui-monospace, monospace); }
+/* motion v7 r1 (Command CLS 0.355): the core card keeps ONE height in every state (3D on/off, report/no report); the top row keeps its height when the
+   chip moves under the '—'; design's ruler (if a panel gets one) sits out of the flow */
+.xc-reactor { height: 400px; min-height: 0; } @media (min-width: 1100px) { .xc-reactor { height: 460px; } }
+.xc-rx-top { min-height: 28px; }
+#nqfCmd .x-ruler { position: absolute !important; left: 14px; right: 14px; bottom: 6px; }
+.xc-rx-labels { inset: 0; padding: 12px; align-content: end; pointer-events: none; }   /* ONE box in both modes (the whole card); the poster's chips sit at its bottom */
+.xc-reactor.xc-3d .xc-rl { visibility: hidden; }   /* a label appears only once pinned to its satellite (hidden -> shown is not a shift) */
+.xc-feat .xc-fbox { min-height: 156px; }

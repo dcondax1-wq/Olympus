@@ -108,7 +108,7 @@
         var R = rings[i], lb = L[i]; if (!R.sat.visible) { lb.style.visibility = 'hidden'; continue; }
         R.sat.getWorldPosition(v3); v3.project(c.camera);
         var x = (v3.x + 1) / 2 * VW, y = (1 - v3.y) / 2 * VH + top;
-        lb.style.visibility = ''; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
+        lb.style.visibility = 'visible'; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
       }
     };
     apply();
