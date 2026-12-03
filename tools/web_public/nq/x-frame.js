@@ -143,6 +143,7 @@
   function done(slot, ok) {
     var lane = slot.getAttribute('data-nqx');
     slot.classList.remove('nqx-wait'); hold(slot, ok);
+    if (!ok && slot.hasAttribute('data-quiet')) { slot.hidden = true; slot.textContent = ''; S.mounted[lane] = 1; return; }   // a quiet slot (Command's Updates) never shows a 'coming' card
     if (!ok) {
       slot.classList.add('nqx-coming'); slot.hidden = false; slot.textContent = ''; S.mounted[lane] = 1;   // a grey 'coming' card, never a stand-in number
       var cb = el('b', null, (slot.getAttribute('aria-label') || lane).split(':')[0] + ': coming'); slot.appendChild(cb);
@@ -501,6 +502,53 @@
     ambient();
     html.classList.add('nqf-ready');
   }
+  // ---------- v8: NQX.tilt, the ONE tilt + scroll parallax source for every lane (and the shared 3D world) ----------
+  // get() -> {x, y, sy}: x/y in -1..1 (phone tilt, or the pointer on a desktop), sy = scroll in screens; on(fn) -> off(); live = tilt flowing.
+  // CSS: --nq-tx / --nq-ty / --nq-sy on <html>. iPhone asks for motion only inside a tap (never a prompt out of the blue); a 'no' is kept.
+  // Off (all 0) with reduced motion or NQX.motion.low(); paused while the tab is hidden. One rAF, only while something moves.
+  (function () {
+    var X = w.NQX = w.NQX || {}; if (X.tilt) return;
+    var T = { x: 0, y: 0, sy: 0 }, goal = { x: 0, y: 0 }, subs = [], raf = 0, base = null, asked = false, root = d.documentElement;
+    var off = function () { try { return reduce || !!(X.motion && X.motion.low && X.motion.low()); } catch (e) { return reduce; } };
+    var clamp1 = function (v) { return v > 1 ? 1 : v < -1 ? -1 : v; };
+    function frame() {
+      raf = 0; if (d.hidden) return;
+      var k = off() ? 1 : 0.12, still = true;
+      if (off()) { goal.x = goal.y = 0; }
+      ['x', 'y'].forEach(function (a) { var v = T[a] + (goal[a] - T[a]) * k; if (Math.abs(v - T[a]) > 0.0005) still = false; T[a] = Math.abs(v) < 0.0005 ? 0 : v; });
+      var sy = (w.scrollY || 0) / Math.max(1, w.innerHeight); if (Math.abs(sy - T.sy) > 0.0005) { T.sy = sy; still = false; }
+      root.style.setProperty('--nq-tx', T.x.toFixed(3)); root.style.setProperty('--nq-ty', T.y.toFixed(3)); root.style.setProperty('--nq-sy', T.sy.toFixed(3));
+      for (var i = 0; i < subs.length; i++) { try { subs[i](T); } catch (e) { /* a lane's own */ } }
+      if (!still) kick();
+    }
+    function kick() { if (!raf) raf = (w.requestAnimationFrame || setTimeout)(frame); }
+    function orient(e) {
+      if (e.gamma == null || e.beta == null) return; X.tilt.live = true;
+      if (!base) base = { b: e.beta, g: e.gamma };
+      base.b += (e.beta - base.b) * 0.01; base.g += (e.gamma - base.g) * 0.01;   // the resting pose drifts toward how the phone is held
+      goal.x = clamp1((e.gamma - base.g) / 25); goal.y = clamp1((e.beta - base.b) / 25); kick();
+    }
+    function listen() { w.addEventListener('deviceorientation', orient, { passive: true }); }
+    var DO = w.DeviceOrientationEvent;
+    if (DO && typeof DO.requestPermission === 'function') {   // iOS 13+: only from a user gesture, once
+      w.addEventListener('pointerup', function ask() {
+        if (asked || off()) return; asked = true; w.removeEventListener('pointerup', ask, true);
+        try { DO.requestPermission().then(function (r) { if (r === 'granted') listen(); }, function () { /* no: the scroll parallax stays */ }); } catch (e) { /* old */ }
+      }, true);
+    } else if (DO) listen();
+    if (w.matchMedia && w.matchMedia('(pointer: fine)').matches) w.addEventListener('pointermove', function (e) {
+      if (X.tilt.live && e.pointerType !== 'mouse') return;
+      goal.x = clamp1((e.clientX / Math.max(1, w.innerWidth)) * 2 - 1) * 0.6; goal.y = clamp1((e.clientY / Math.max(1, w.innerHeight)) * 2 - 1) * 0.6; kick();
+    }, { passive: true });
+    w.addEventListener('scroll', kick, { passive: true });
+    d.addEventListener('visibilitychange', kick);
+    X.tilt = { live: false, get: function () { return { x: T.x, y: T.y, sy: T.sy }; },
+      on: function (fn) { subs.push(fn); kick(); return function () { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
+      get enabled() { return !off(); } };
+    kick();
+  })();
+  ctx.tilt = w.NQX.tilt;   // every lane gets it in ctx too
+
   w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday, have: have, addJs: addJs, base: base };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();

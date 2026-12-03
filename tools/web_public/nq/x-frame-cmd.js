@@ -64,6 +64,9 @@
 
   // ---------- numbers decode in (scramble -> value, ~300 ms; at once with reduced motion) ----------
   function decode(node, text) {
+    var D = w.NQX && w.NQX.design;   // v8: holographic rolling numerals (design's odometer) once x-design is in
+    if (D && typeof D.odometer === 'function' && /\d/.test(text) && !reduce) { if (node._odoT !== text) { node._odoT = text; try { D.odometer(node, text); return; } catch (e) { /* plain below */ } } else return; }
+    node._odoT = null;
     if (node.textContent === text) return;
     if (reduce || !/\d/.test(text)) { node.textContent = text; return; }
     var t0 = 0, chars = '0123456789', run = function (ts) {
@@ -80,6 +83,12 @@
   var CORE = { ok: { color: 'mint', color2: 'violetDeep', turbulence: 0.2, pulse: 0 }, bad: { color: '#ff4d6a', color2: '#3e0a1a', turbulence: 0.9, pulse: 0 },
     open: { color: 'gold', color2: 'violetMid', turbulence: 0.45, pulse: 1 }, none: { color: 'violet', color2: 'violetDeep', turbulence: 0.3, pulse: 0 } };
   var RR = [1.2, 1.46, 1.72, 1.98];   // the 4 orbits stay inside the card (camera z 7.4, 35 deg: half height 2.33)
+  function dot(T) {   // a soft round glow for the particles (a 32 px canvas, made once)
+    if (S.dot) return S.dot;
+    var cv = d.createElement('canvas'); cv.width = cv.height = 32; var x = cv.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); S.dot = new T.CanvasTexture(cv); return S.dot;
+  }
   function reactorSetup(c) {
     var T = c.THREE, H = c.h, g = new T.Group(); c.scene.add(g);
     var pp = c.el.querySelector('.xc-rx-poster'); if (pp) pp.hidden = true;   // the static poster (first paint) gives way to the 3D core
@@ -96,8 +105,31 @@
       ring.rotation.z += i * Math.PI / 2;   // each orbit starts a quarter turn on (the 4 satellites never bunch up; the arc still = the real %)
       var sf = new T.Group(); sf.rotation.z = ring.rotation.z; sf.scale.copy(ring.scale); holder.add(sf);   // the ring's own frame (energyRing starts at 12 o'clock, clockwise),
       var sat = H.glowSprite('violet', 0.34); sat.visible = false; sf.add(sat);   // a sibling, not a child of the mesh (gl's warm-up hides a mesh's children's parent)
-      rings.push({ holder: holder, ring: ring, sat: sat, r: RR[i], spin: 0.05 + i * 0.02, tone: '' });
+      var trail = [];   // v8 light trail: 7 fading glints behind the satellite, along its real arc
+      for (var k = 1; k <= 7; k++) { var tg = H.glowSprite('violet', 0.3 - k * 0.03); tg.material.opacity = 0.55 - k * 0.07; tg.visible = false; sf.add(tg); trail.push(tg); }
+      rings.push({ holder: holder, ring: ring, sat: sat, trail: trail, sf: sf, r: RR[i], spin: 0.05 + i * 0.02, tone: '', v: 0 });
     }
+    // v8 particles that mean something: each account's progress streams into the core (density = its real %; colour = its status)
+    var NP = 160, pg = new T.BufferGeometry(), pp = new Float32Array(NP * 3), pc = new Float32Array(NP * 3), pa = [];
+    pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('color', new T.BufferAttribute(pc, 3));
+    var pts = new T.Points(pg, new T.PointsMaterial({ size: 0.16, map: dot(T), alphaTest: 0.01, vertexColors: true, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
+    pts.frustumCulled = false; g.add(pts);
+    for (var q = 0; q < NP; q++) pa.push({ ring: q % 4, t: Math.random(), sp: 0.18 + Math.random() * 0.22, on: false, j: (Math.random() - 0.5) * 0.4 });
+    var vs = new T.Vector3(), cc = new T.Color();
+    var flow = function (dt) {
+      for (var q = 0; q < NP; q++) {
+        var P = pa[q], R = rings[P.ring];
+        P.on = !!(R && R.sat.visible && Math.floor(q / 4) / (NP / 4) < 0.1 + R.v * 0.9);   // more progress = a denser stream
+        if (!P.on) { pp[q * 3] = pp[q * 3 + 1] = pp[q * 3 + 2] = 9999; continue; }
+        P.t += dt * P.sp; if (P.t > 1) P.t -= 1;
+        R.sat.getWorldPosition(vs); g.worldToLocal(vs);
+        var e = P.t * P.t, sw = Math.sin(P.t * Math.PI) * P.j;   // accelerates into the core, a slight swirl
+        pp[q * 3] = vs.x * (1 - e) + sw; pp[q * 3 + 1] = vs.y * (1 - e) + sw * 0.5; pp[q * 3 + 2] = vs.z * (1 - e);
+        cc.set(COL[R.tone || 'none']); var f = 0.35 + 0.65 * (1 - P.t);
+        pc[q * 3] = cc.r * f; pc[q * 3 + 1] = cc.g * f; pc[q * 3 + 2] = cc.b * f;
+      }
+      pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+    };
     S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
     // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
     var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
@@ -113,7 +145,7 @@
     };
     apply();
     return {
-      update: function (dt) { g.rotation.y += dt * 0.08; pin(); },
+      update: function (dt) { g.rotation.y += dt * 0.08; flow(dt); pin(); },
       resize: function (wd, ht) { VW = wd; VH = ht; c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
       dispose: function () { if (rx) rx.classList.remove('xc-3d'); S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
     };
@@ -132,7 +164,9 @@
         var R = G.rings[i], t = T[i], tn = tone(t), v = t && t.has && t.ring && t.ring.frac != null ? Math.max(0, Math.min(1, t.ring.frac)) : 0;
         if (R.ring.set) try { R.ring.set(v); } catch (e) { /* stays */ }
         if (R.tone !== tn) { R.tone = tn; if (R.ring.setColor) R.ring.setColor(COL[tn]); R.sat.material.color = new G.T.Color(COL[tn]); }
-        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has);
+        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has); R.v = R.sat.visible ? v : 0;
+        for (var k = 0; k < R.trail.length; k++) { var ak = a - (k + 1) * 0.06, tg = R.trail[k]; tg.position.set(Math.cos(ak) * R.r, Math.sin(ak) * R.r, 0);
+          tg.visible = R.sat.visible && ak > 0; if (R.tone && tg.material.color) tg.material.color = new G.T.Color(COL[R.tone]); }
       }
       G.c.invalidate && G.c.invalidate(1500);
     }
