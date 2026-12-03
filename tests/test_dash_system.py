@@ -27,7 +27,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash", "system")
 FAILS: list = []
-FRAGS = ["6016", "6018", "016", "018"]   # the fixture's account ids end ...6016 / ...6018: no 3+ digit piece of them may show
+FRAGS = ["1111", "2222", "111", "222"]   # the fixture's account ids end ...1111 / ...2222: no 3+ digit piece of them may show
 
 
 def check(name, ok, info=""):
@@ -79,7 +79,7 @@ console.log(JSON.stringify({ m4, b30: m30.beat.lvl, m3h, m0 }));
     check("a. no post: honest line, no lanes, no number", z["none"] and not z["lanes"] and "nothing made up" in z["line"], z)
     txt = json.dumps(o)
     txt = re.sub(r":\s?-?[\d.]+", ":0", json.dumps(o, ensure_ascii=False))
-    check("a. no 3+ digit fragment of a fixture account id in the model", not any(f in txt for f in ("6016", "6018")) and not re.search(r"…\d", txt), re.findall(r".{20}(?:6016|6018|…\d).{5}", txt)[:3])   # numbers (times, ages, $) are fine; ids hide in text
+    check("a. no 3+ digit fragment of a fixture account id in the model", not any(f in txt for f in ("1111", "2222")) and not re.search(r"…\d", txt), re.findall(r".{20}(?:1111|2222|…\d).{5}", txt)[:3])   # numbers (times, ages, $) are fine; ids hide in text
     check("a. never BLITZ / acctc / a 6+ digit id in the model", not re.search(r"BLITZ|acctc|acctrb|MFFU[A-Z]*\d", txt) and not re.search(r"\d{6,}", txt), re.findall(r".{20}(?:BLITZ|acctc|MFFU|\d{6,}).{5}", txt)[:4])
 
 
@@ -165,7 +165,7 @@ def part_c(shots: bool):
     for name, o in out.items():
         t = o["text"]
         check(f"c. {name}: no BLITZ / acctc / long id, no sideways scroll, no error, GET only",
-              not re.search(r"BLITZ|acctc|acctrb|MFFU[A-Z]*\d", t) and not re.search(r"\d{6,}", t) and o["side"] <= 0 and not o["errs"] and not o["sends"],
+              not re.search(r"BLITZ|acctc|acctrb|MFFU[A-Z]+|MFFU[A-Z]*\d|…\d", t) and not re.search(r"\d{6,}", t) and o["side"] <= 0 and not o["errs"] and not o["sends"],
               {k: o[k] for k in ("side", "errs", "sends")} | {"hit": re.findall(r".{15}(?:BLITZ|acctc|MFFU|\d{6,}).{5}", t)[:3]})
     D = out["demo-390"]
     D = out["demo-390"]
