@@ -207,6 +207,9 @@ def case_missing_file():
             now[0] += 20                               # > LATE_POS_WAIT_S
             ad.tick()
         kept = any((x.get("watch") or {}).get("leftover") or (x.get("watch") or {}).get("no_close") for x in ad.watch)
+        miss = [a for a in alerts if "position file is missing" in str(a)]
+        check("position file missing > 10 s: ONE alert (late fill, check NinjaTrader Positions), nothing sent",
+              len(miss) == 1, str(alerts)[-400:])
         check("position file missing > 10 s after a late fill: still watched (never cleared as flat)", kept,
               [x.get("watch") for x in ad.watch])
         fake._write_pos("Sim101", "MNQ 12-26")          # the file is back: SHORT 2
@@ -220,8 +223,28 @@ def case_missing_file():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def case_missing_4h():
+    """Red team (stalealert6): the file never comes back: the 4 h watch cap alerts (it was silent with held False)."""
+    tmp, fake, ad, now, alerts = _mk()
+    try:
+        fake.close_cancels = False
+        stop_id = _trade_slow_cancel(fake, ad, now)
+        fake._fill(stop_id, 2, 24990.0)
+        for q in [os.path.join(dp, f) for dp, _, fs in os.walk(tmp) for f in fs if f.endswith("_Sim101_Position.txt")]:
+            os.remove(q)
+        ad.tick()
+        n0 = len(alerts)
+        now[0] += 4 * 3600 + 60
+        ad.tick()
+        check("4 h cap with the late fill unresolved: the drop alerts", any("stopped watching" in str(a) for a in alerts[n0:]),
+              str(alerts[n0:])[:300])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     case_missing_file()
+    case_missing_4h()
     case_lag()
     case_two_legs()
     case_rearm()

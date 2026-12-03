@@ -2151,6 +2151,14 @@ class NinjaTraderAdapter:
                 file_new = p is not None and float(p.get("mtime") or 0) >= g["mtime"] - 0.001
                 fresh = file_new or (p is not None and now - g["seen"] >= self.LATE_POS_WAIT_S)
                 proven_flat = file_new and p.get("side") == "FLAT" and not self.nt_reset
+                if p is None and now - g["seen"] >= self.LATE_POS_WAIT_S and w.get("alert_due") and not w.get("missing_said"):
+                    # stalealert6 (red team): no position file at all: say so once (never a close: the position is unknown)
+                    w["missing_said"] = True
+                    ln_ = int(w.get("late_net") or 0)
+                    self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                               f"({w['alert_due']}), and NinjaTrader's position file is missing (NinjaTrader restarted / "
+                               "frozen?): check NinjaTrader Positions and close it by hand if it is open", alert=True)
+                    w["alert_due"] = None
                 if fresh:
                     pnet = (int(p.get("qty") or 0) if p["side"] == "LONG" else -int(p.get("qty") or 0)) if held else 0
                     foreign = held and pnet != g["net"]
@@ -2191,7 +2199,8 @@ class NinjaTraderAdapter:
                 continue
             if now - float(w["since"]) > 4 * 3600:
                 self._risk(f"stopped watching the closed trade {lg['entry_id']} after 4 h: orders {live or 'none'} still "
-                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader", alert=bool(held or live))
+                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader",
+                           alert=bool(held or live or w.get("leftover") or w.get("no_close")))
                 lg.pop("watch", None)
                 continue
             keep.append(lg)
