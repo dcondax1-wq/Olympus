@@ -2,7 +2,7 @@
 rem Add a new MFFU account to the bot (double-click). It only ADDS the account, disarmed: nothing trades until you
 rem press START BOT and type the live phrase yourself. Uses engine/account_cli.py and engine/lit25.py.
 rem First it prints what it detected (engine/onboard.py: plan from the Name, 25K / 50K from the balance, passed or fresh).
-rem A refused add (wrong Name, wrong size, one Rapid only) says [NOT ADDED] and never "Done ... START BOT" (night-money 2026-11-18).
+rem A refused add (wrong Name, wrong size, all 3 Rapid slots taken) says [NOT ADDED] and never "Done ... START BOT" (night-money 2026-11-18).
 setlocal EnableExtensions
 cd /d "%~dp0"
 title Liquidity Engine - ADD ACCOUNT

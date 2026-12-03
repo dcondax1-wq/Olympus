@@ -81,6 +81,7 @@ export function acctKey(id, an, bot) {
   if (/atlas/i.test(s) || bot === 'ATLAS') return 'atlas';
   if (/50k/i.test(s)) return '50k';
   if (/25k\s*#?2/i.test(s)) return '25k2';
+  const rn = /rapid[^#]*#\s*([23])\b/i.exec(s); if (rn) return `rapid${rn[1]}`;   // w8-rapidtonight: 'Rapid EOD 25K #2 / #3' never merge into the 1st Rapid
   if (/rapid/i.test(s)) return 'rapid';
   return 'other';
 }
@@ -127,7 +128,7 @@ export function fromFeed(lite, bars) {
   return out;
 }
 /** week_review.json (the site build's book of every live trade per account, weekly) -> journal rows; {rows, days} (days = the days it covers) */
-const WR_K = { z50k: '50k', mffu50k_eval: '50k', z25k2: '25k2', b25k_2: '25k2', atlas25: 'atlas', atlas25f: 'atlas', atlas: 'atlas', rapid: 'rapid', rapid25: 'rapid' };
+const WR_K = { z50k: '50k', mffu50k_eval: '50k', z25k2: '25k2', b25k_2: '25k2', atlas25: 'atlas', atlas25f: 'atlas', atlas: 'atlas', rapid: 'rapid', rapid25: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };   // w8-rapidtonight: the 2nd / 3rd Rapid EOD 25K keep their own rows
 export function fromWeekReview(d) {
   const rows = [], days = new Set();
   for (const w of (d && Array.isArray(d.weeks) ? d.weeks : [])) {

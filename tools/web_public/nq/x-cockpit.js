@@ -10,7 +10,7 @@
 import * as B from './nqbars.js?v=b2';
 
 export const PT_USD = 2;              // MNQ: $2 a point a contract (the bots trade micros); a row that names its instrument wins (insOf)
-const AT_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid' };   // chart key -> the PC's id (nqbars AT_K, reversed)
+const AT_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };   // chart key -> the PC's id (nqbars AT_K, reversed)
 /** $ a point a contract + the words, from a row's own instrument field (ins / sym); none = MNQ, labelled so */
 export function insOf(r) { const v = String((isObj(r) && (r.ins || r.sym)) || '').toUpperCase();
   return /^NQ/.test(v) ? { pv: 20, unit: 'minis (NQ)', said: true } : { pv: PT_USD, unit: 'micros (MNQ)', said: /^MNQ/.test(v) }; }
@@ -20,7 +20,7 @@ export const STALE_S = 1200;          // lead 12-03: red STALE (and the bead fre
 export const BANK_R = 8;              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
 export const BE_OFF = 1.25;           // LIT breakeven + costs: at +1R the stop goes to entry + 1.25 pts (5 ticks; live_model_lit.json be_off, STRATEGY.md section 8)
 const WINDOWS = [{ id: 'london', label: 'London', from: 120, to: 480 }, { id: 'ny', label: 'New York', from: 480, to: 930 }];   // = nqgoals.js ENTRY
-const LIT_KEYS = { z50k: 1, z25k2: 1, rapid: 1, rapid25: 1 };
+const LIT_KEYS = { z50k: 1, z25k2: 1, rapid: 1, rapid25: 1, rapid2: 1, rapid3: 1 };   // w8-rapidtonight: Rapid #2 / #3 (2026-12-03)
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = B.num;
