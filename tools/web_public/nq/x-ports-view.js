@@ -134,15 +134,19 @@
           var F = fiber(p), a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R;
           var tw = a - 0.55, mid = new T.Vector3(Math.cos(tw) * R * 0.55, Math.sin(tw) * R * 0.55, 0.18);
           var curve = new T.QuadraticBezierCurve3(new T.Vector3(x, y, 0), mid, new T.Vector3(0, 0, 0));
-          var lit = F.mode === 'pulse';
-          var cable = h.ribbon(curve.getPoints(28), { width: lit ? 0.05 : 0.03, color: F.mode === 'flicker' ? '#5a1626' : lit ? 'violet' : 'violetDeep', opacity: lit ? 0.9 : 0.45 });
+          var lit = F.mode === 'pulse', cable;
+          if (h.fiber) {   // gl v7: a real fiber-optic tube; its pulses = the feed's real age (count, speed, colour from fiber())
+            cable = h.fiber(curve.getPoints(10), { radius: lit ? 0.024 : 0.016, color: F.mode === 'flicker' ? '#3a0e1a' : lit ? 'violetDeep' : '#1c1428',
+              pulseColor: F.mode === 'flicker' ? '#ff4d6a' : F.color, speed: calm ? 0 : lit ? F.speed * 0.35 : F.mode === 'flicker' ? 0.035 : 0 });
+            cable.setPulses(lit ? Array.apply(null, Array(Math.max(1, F.n - 1))).map(function (_, k, A) { return (k / A.length + i * 0.071) % 1; }) : F.mode === 'flicker' ? [(i * 0.13) % 1] : []);
+          } else cable = h.ribbon(curve.getPoints(28), { width: lit ? 0.05 : 0.03, color: F.mode === 'flicker' ? '#5a1626' : lit ? 'violet' : 'violetDeep', opacity: lit ? 0.9 : 0.45 });
           root.add(cable);
           var node = h.glowSprite(F.mode === 'dark' ? '#3a1020' : F.color, F.mode === 'flicker' ? 0.7 : 0.62), pip = h.glowSprite(F.color, 0.22);
           node.position.set(x, y, 0.02); pip.position.set(x, y, 0.03); root.add(node); root.add(pip);
           var lab = h.textSprite(p.short, { height: 0.16, color: F.mode === 'flicker' || F.mode === 'dark' ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: F.mode === 'pulse' });
           lab.position.set(x * 1.24, y * 1.24, 0.02); root.add(lab);
           nodes.push({ id: p.id, obj: node, cable: cable, F: F });
-          if (F.mode === 'pulse' && !calm) for (var k = 0; k < F.n; k++) {
+          if (F.mode === 'pulse' && !calm && !h.fiber) for (var k = 0; k < F.n; k++) {
             var dot = h.glowSprite(F.color, 0.12 + 0.2 * F.bright); dot.material.opacity = F.bright;
             root.add(dot); trains.push({ dot: dot, curve: curve, off: k / F.n + i * 0.071, sp: F.speed * 0.5 });
           }
@@ -184,7 +188,7 @@
           dispose: function () {}
         };
       }, {
-        host: cardEl, still: calm,
+        host: cardEl, still: calm, fx: { bloom: 0.55, threshold: 0.72 },
         poster: function () { host.classList.remove('is-3d'); return function () { check(0); }; }
       });
       var check = function (n) {
