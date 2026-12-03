@@ -210,7 +210,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       },
       resize() {},
     };
-  }, { host: view.closest('.xc-stage') || view, poster: () => () => {}, still: false, fx: { bloom: 0.45, threshold: 0.8 } });
+  }, { host: view.closest('.xc-stage') || view, poster: () => () => {}, still: false, backdrop: 'opaque', fx: { bloom: 0.45, threshold: 0.8 } });   // gl 37079bd3: the world stays behind the stage
   const pd = (e) => { drag.down = true; drag.x0 = e.clientX; drag.v = 0; drag.moved = 0; };
   const pm = (e) => { if (!drag.down) return; const dx = (e.clientX - drag.x0) / Math.max(1, view.clientWidth); drag.x0 = e.clientX; drag.yaw -= dx * 2.4; drag.v = -dx * 2.4 * 60; drag.moved += Math.abs(dx); };
   const pu = (e) => {
