@@ -485,7 +485,7 @@ function mount(root, ctx) {
     leg.textContent = '';
     const d = b.c - b.o, pct = b.o ? (d / b.o) * 100 : 0, cls = d >= 0 ? 'up' : 'dn';
     const l1 = el('div', 'l1');
-    l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' (' + (d >= 0 ? '+' : '') + pct.toFixed(2) + '%)'));
+    l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' pts (' + (Math.abs(pct) < 0.005 ? (d === 0 ? '0.00%' : '<0.01%') : (d >= 0 ? '+' : '') + pct.toFixed(2) + '%') + ')'));
     const l2 = el('div', 'l2');
     for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''); s.append(el('i', '', k), document.createTextNode(fmt(v))); l2.appendChild(s); }
     if (b.v != null) { const s = el('span', 'lv'); s.append(el('i', '', 'V '), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l1.appendChild(s); }   // volume only when the PC sent it (demo: the fixture)
