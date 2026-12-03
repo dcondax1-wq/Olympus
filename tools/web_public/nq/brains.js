@@ -1,6 +1,6 @@
 // THE FOUR BRAINS page (nq/brains.html, day-brains 2026-11-27): LIT, ATLAS, BLITZ, POSEIDON side by side (wide) or one at a time with
 // chips (phone). One read of the PC's post (../pc_feed.js PC_FEED.fetchLatest) shared by the four brainview mounts (getState), every 60 s.
-import { mount, STRATS } from './brainview.js?v=2';
+import { mount, STRATS } from './brainview.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };

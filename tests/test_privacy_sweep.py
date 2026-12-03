@@ -213,7 +213,7 @@ def self_test() -> bool:
     real_gh = "ghp_" + "Q7mZ2vK9pL4xR8tN1wB6yH3jF5dC0sGaE2uT"
     ok = not looks_fake_key(real_gh[4:]) and looks_fake_key("ghp_" + "x" * 36) and looks_fake_key("abcdefghijklmnopqrstuvwxyz0123456789")
     ok &= bool(RULES[0][2].search("token=" + real_gh))
-    ok &= not looks_fake_id("618293570") and looks_fake_id("000006016") and looks_fake_id("123456789")
+    ok &= not looks_fake_id("618293570") and looks_fake_id("000007316") and looks_fake_id("123456789")
     em = [r for r in RULES if r[0] == "email"][0][2]
     ok &= bool(em.search("mail me: someone.real" + "@gmail.com")) and bool(re.search("@" + WEBMAIL + "$", "a@" + "outlook.com"))
     return ok

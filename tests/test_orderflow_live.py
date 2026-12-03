@@ -92,7 +92,7 @@ def static():
     h = open(os.path.join(NQ, "orderflow-live.html"), encoding="utf-8").read()
     head = h.split("</head>")[0]
     check("a. html: pc_feed.js -> nqfeed.js in <head>; ready_core -> oflivecore -> orderflow-live.js; nqnav dock; links real pages",
-          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in head
+          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in head
           and h.index('<script src="ready_core.js') < h.index('<script src="oflivecore.js') < h.index('<script src="orderflow-live.js?v=') and "nqnav.js" in h
           and all(os.path.exists(os.path.join(NQ, f)) for f in re.findall(r'href="([a-z_-]+\.html)"', h)))
 

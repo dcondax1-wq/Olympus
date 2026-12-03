@@ -30,8 +30,8 @@ def check(name, cond, info=""):
     print(("[PASS] " if cond else "[FAIL] ") + name + ("" if cond else f"  -> {str(info)[:400]}"), flush=True)
 
 
-OLD, NEW = "MFFUEVBLDR000006018", "MFFUSFBLDR000006018"
-LIT = "MFFUEVBLDR000006016"
+OLD, NEW = "MFFUEVBLDR000007350", "MFFUSFBLDR000007350"
+LIT = "MFFUEVBLDR000007316"
 OK = lambda: (True, "selftest faked")  # noqa: E731
 ORIG = {k: getattr(G, k) for k in ("nt_account_names", "nt_balances", "role_of", "bot_running", "arm_b", "SECOND_PATH",
                                     "ALLOW_PATH", "CFG", "SELFTEST", "arm_problem", "env_has_live", "server_up", "server_stale",
@@ -118,13 +118,13 @@ def main():
 
     # ---------------------------------------------------------------- b. adversarial NinjaTrader lists
     lists = [
-        ("2 candidates", [LIT, NEW, "MFFUSFBLDR000016018"], {}, None),
-        ("other plan letters only (Rapid)", [LIT, "MFFUSFRPD000006018"], {}, None),
-        ("Sim / Lucid / another firm with the same last 4", [LIT, "Sim101", "LTP50K6018", "FNX256018", "APEX-6018"], {}, None),
+        ("2 candidates", [LIT, NEW, "MFFUSFBLDR000017350"], {}, None),
+        ("other plan letters only (Rapid)", [LIT, "MFFUSFRPD000007350"], {}, None),
+        ("Sim / Lucid / another firm with the same last 4", [LIT, "Sim101", "LTP50K7350", "FNX257350", "APEX-7350"], {}, None),
         ("same last 4 but a 50K balance", [LIT, NEW], {NEW: 50211.0}, None),
         ("Zlarior's own account is never offered", [LIT], {}, None),
-        ("an eval (EV) of the same digits is not a funded rename", [LIT, "MFFUEVBLDR000016018"], {}, None),
-        ("case / spaces differences still match the one funded account", [LIT, " mffusfbldr000006018 "], {}, "mffusfbldr000006018"),
+        ("an eval (EV) of the same digits is not a funded rename", [LIT, "MFFUEVBLDR000017350"], {}, None),
+        ("case / spaces differences still match the one funded account", [LIT, " mffusfbldr000007350 "], {}, "mffusfbldr000007350"),
         ("the one true rename", [LIT, NEW, "Sim101"], {NEW: 25000.0}, NEW),
     ]
     for nm, nt, bal, want in lists:
@@ -271,7 +271,7 @@ def main():
         AR.save([AR.row("Zlarior 50K", True), AR.row("ATLAS 25K", False, f"{OLD} is not in NinjaTrader; {NEW} looks like its funded rename", "x")])
         g = AR.glance_reason("ATLAS") or ""
         check("e1. the phone's reason never carries a full account Name (last 4 only), <= 110 chars",
-              g.startswith("ATLAS is NOT armed") and OLD not in g and NEW not in g and "...6018" in g and len(g) <= 110, g)
+              g.startswith("ATLAS is NOT armed") and OLD not in g and NEW not in g and "...7350" in g and len(g) <= 110, g)
         check("e2. mask keeps plain words and dates", AR.mask("the live phrase was not typed on 2026-11-23, Sim101") ==
               "the live phrase was not typed on 2026-11-23, Sim101", AR.mask("the live phrase was not typed on 2026-11-23, Sim101"))
         AR.save([AR.row("Zlarior 50K", True), AR.row("ATLAS 25K", True)])

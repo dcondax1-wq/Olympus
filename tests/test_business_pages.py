@@ -82,7 +82,7 @@ FEED = {"kind": "le-live", "t": 1794965360, "reporter": {"t": 1794965404},
                       "eval": {"start_balance": 25000.0, "balance": 25000.0, "profit": 0.0, "to_target": 1500.0, "floor": 24000.0, "room": 1000.0, "dll": 600.0,
                                "dll_used": 0.0, "today": 0.0, "session": 1, "status": "open"}}],
         "brd": {"t": 1794965408, "ac": [["zlarior", "eval", 49193, 1025, 3807, 0], ["atlas", "PASSED", 26946, None, 0, 1]], "ev": [], "on": 0},
-        "mf": {"t": 1794965360, "a": [{"id": "mffu50k_eval", "sd": "2026-10-19", "l4": "6016", "td": 13, "bd": ["2026-10-20", 640], "wd": ["2026-11-16", -129],
+        "mf": {"t": 1794965360, "a": [{"id": "mffu50k_eval", "sd": "2026-10-19", "l4": "7316", "td": 13, "bd": ["2026-10-20", 640], "wd": ["2026-11-16", -129],
                                        "eq": [-678, -807], "n": 14, "w": 5},
                                       {"id": "b25k_2", "sd": "2026-11-18"},
                                       {"id": "atlas", "sd": "2026-11-17", "f": {"cp": 0, "bd": 0, "cd": 0, "pn": 0, "mr": 0}}]}}
@@ -138,8 +138,8 @@ def part_mffu():
         check(f"m. ({k}) 3 real accounts, each its own card: Zlarior 50K Evaluation, Zlarior 25K #2 Evaluation, ATLAS Sim Funded; no extra card",
               len(cs) == 3 and z.get("st") == "Evaluation" and n.get("st") == "Evaluation" and a.get("st") == "Sim Funded" and n.get("bal") == 25000
               and a.get("bal") == 25000 and z.get("bal") == 49192.78, list(cs))
-        check(f"m. ({k}) Zlarior 50K the MFFU way: ...6016, start Oct 19, P&L -$807.22, floor $48,168.20, $1,024.58 left, $3,807.22 to the target, 13 days, 14 trades 36%",
-              z.get("l4") == "6016" and z.get("sd") == "2026-10-19" and z.get("pnl") == -807.22 and z.get("floor") == 48168.2 and z.get("room") == 1024.58
+        check(f"m. ({k}) Zlarior 50K the MFFU way: no last 4, start Oct 19, P&L -$807.22, floor $48,168.20, $1,024.58 left, $3,807.22 to the target, 13 days, 14 trades 36%",
+              z.get("l4") is None and z.get("sd") == "2026-10-19" and z.get("pnl") == -807.22 and z.get("floor") == 48168.2 and z.get("room") == 1024.58
               and z.get("tgt") == 3807.22 and z.get("td") == 13 and z.get("min") == 1 and z.get("n") == 14 and z.get("wp") == 36 and z.get("best") == 640
               and z.get("eq") == 2 and z.get("dll") == 1000 and z.get("dllLeft") == 1000, z)
         check(f"m. ({k}) ATLAS funded: payout coach says not yet ($1,350 more over the $1,100 buffer), 50% rule shown, start Nov 17",
@@ -207,9 +207,9 @@ def part_b():
             o = p.evaluate("""() => ({ n: document.querySelectorAll('#list .mf').length, keys: [...document.querySelectorAll('#list .mf')].map((c) => c.dataset.key),
                 st: [...document.querySelectorAll('#list .mf-st')].map((e) => e.textContent), h: [...document.querySelectorAll('#list h2')].map((e) => e.textContent),
                 txt: document.getElementById('list').textContent, planned: document.getElementById('plannedBox').hidden, eq: document.querySelectorAll('canvas.eq').length })""")
-            check("b. MFFU view (fed the 2026-11-18 PC post): 3 cards Zlarior 50K / ATLAS Sim Funded / Zlarior 25K #2 (the owner's names), ...6016, floor, payout, PLAN list, equity line",
+            check("b. MFFU view (fed the 2026-11-18 PC post): 3 cards Zlarior 50K / ATLAS Sim Funded / Zlarior 25K #2 (the owner's names), ...7316, floor, payout, PLAN list, equity line",
                   o["n"] == 3 and o["st"] == ["Evaluation", "Sim Funded", "Evaluation"] and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"]
-                  and "account …6016" in o["txt"] and "$48,168.20" in o["txt"] and "Requestable now $0.00" in o["txt"] and "Live from your PC" in o["txt"]
+                  and "account …7316" in o["txt"] and "$48,168.20" in o["txt"] and "Requestable now $0.00" in o["txt"] and "Live from your PC" in o["txt"]
                   and not o["planned"] and o["eq"] == 1, o)
             check("b. MFFU view at 390 px: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))

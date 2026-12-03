@@ -87,8 +87,19 @@ def problems(doc: dict) -> list[str]:
     return p
 
 
+def public(doc: dict) -> dict:
+    """the page is public: the bots the owner's switch hides (dashboard_view.json, engine/hidden_bots) are left out of it"""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from engine import hidden_bots as HB
+        return HB.scrub_public(doc)
+    except ImportError:
+        return doc
+
+
 def render(doc: dict) -> str:
-    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+    return json.dumps(public(doc), indent=1, ensure_ascii=False) + "\n"
 
 
 def main(argv=None) -> int:

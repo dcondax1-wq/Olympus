@@ -86,7 +86,7 @@ export function accountView(key, a) {
 // the Zenith page's window.OLY_HIDDEN when there; a hidden BLITZ is left out
 const hiddenOf = (h) => { const o = h && typeof h === 'object' ? h : {}, b = o.board && typeof o.board === 'object' ? o.board : {};
   const L = Array.isArray(o.hidden_bots) ? o.hidden_bots : Array.isArray(b.hidden_bots) ? b.hidden_bots : null;
-  return (k) => (L ? L.map(String).includes(k) : !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has(k))); };
+  return (k) => (L ? L.map(String).includes(k) : globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has(k) : k === 'blitz' && typeof document !== 'undefined'); };   // nothing said = BLITZ hidden
 export function buildAccounts(home) {
   const list = isObj(home) && Array.isArray(home.accounts) ? home.accounts : [], found = {};
   for (const a of list) { const k = matchKey(a); if (k && !found[k] && !a.error) found[k] = a; }

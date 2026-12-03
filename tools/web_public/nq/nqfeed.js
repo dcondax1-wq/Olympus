@@ -6,7 +6,7 @@
 //     at once with its real report time "t", so a page shows numbers + their true age in the first paint, then the new post replaces it
 //   - one request in flight per page; across tabs / hub iframes a 8 s localStorage lease + BroadcastChannel: one tab fetches, all get it
 //   - the status_feed.json settings (topic, keys) are cached too: the ntfy poll starts without that extra round trip; revalidated each load
-//   - retries with backoff (2, 4, 8, 16, 30, 60 s) while the page is visible, at once when the phone comes back online
+//   - retries with backoff (20, 40, 60, 120, 300 s) while the page is visible, at once when the phone comes back online
 //   - while visible, a tiny "anything new?" poll every 60 s (ntfy since=<time>: empty answer = a few hundred bytes); only a new post
 //     triggers the full read, so a new report shows within ~1 minute instead of the pages' 5-minute refresh
 //   - wraps PC_FEED.fetchLatest on the page (data-wrap="0" on the tag turns that off): pages that already call it get all of the above
@@ -15,7 +15,7 @@
 (function (root) {
   'use strict';
   const V = 1, KEY = 'olympus.nqfeed.v1', CFG_KEY = 'olympus.nqfeed.cfg.v1', LEASE_KEY = 'olympus.nqfeed.lease', CH = 'olympus-nq-feed';
-  const FRESH_MS = 60000, LEASE_MS = 8000, PROBE_MS = 60000, FULL_MS = 5 * 60000, BACKOFF = [2000, 4000, 8000, 16000, 30000, 60000], HARD_MS = 15000;
+  const FRESH_MS = 60000, LEASE_MS = 8000, PROBE_MS = 60000, FULL_MS = 5 * 60000, BACKOFF = [20000, 40000, 60000, 120000, 300000], HARD_MS = 15000;   // a failed read walks 4 ntfy windows: slow retries
   const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
   const okN = (v) => typeof v === 'number' && Number.isFinite(v);
   const copy = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
@@ -140,6 +140,8 @@
     function refresh(force) {
       if (S.inflight) return S.inflight;
       if (!force && S.mem && now() - S.at < FRESH_MS) return Promise.resolve(copy(S.mem));
+      // after a failure, callers wait for the queued retry (only it forces)
+      if (!force && S.fails > 0 && S.retryAt > now()) return Promise.resolve(copy(S.mem));
       S.inflight = (async () => {
         try {
           if (!force && leaseHeld() && bc) { if (await waitPeer(LEASE_MS)) return copy(S.mem); }
@@ -178,7 +180,12 @@
         const r = await net(`${base}/${encodeURIComponent(cfg.topic)}/json?poll=1&since=${since}`, { cache: 'no-store' });
         S.stats.probe++;
         const t = r && r.ok ? await r.text() : '';
-        if (!/"event":"message"/.test(t || '')) { S.stats.probeEmpty++; return false; }
+        if (!/"event":"message"/.test(t || '')) {
+          S.stats.probeEmpty++;
+          // nothing new: the kept post is confirmed current for 60 s
+          if (S.mem && r && r.ok) S.at = Math.max(S.at, now());
+          return false;
+        }
       } catch (e) { return false; } finally { S.probing = false; }
       await refresh(true);
       return true;

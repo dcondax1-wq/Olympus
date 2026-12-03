@@ -26,7 +26,7 @@ from engine import keepalive as K, go as G, monday as M, recovery as R, self_hea
 
 RES = []
 PH = "I ACCEPT LIVE RISK"
-LIT, ATL, SIM = "MFFUEVBLDR000006016", "MFFUEVBLDR000006018", "Sim101"
+LIT, ATL, SIM = "MFFUEVBLDR000007316", "MFFUEVBLDR000007350", "Sim101"
 
 
 def check(name, cond, info=""):

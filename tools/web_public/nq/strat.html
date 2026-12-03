@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ Strategy Room</title>
-<meta name="description" content="One strategy room each for Zlarior, ATLAS, BLITZ (paper) and POSEIDON (order flow, paper): the live chart with only its marks, every trade it ever took, equity live vs backtest, the numbers by period and its brain.">
+<meta name="description" content="One strategy room each for Zlarior, ATLAS and POSEIDON (order flow, paper): the live chart with only its marks, every trade it ever took, equity live vs backtest, the numbers by period and its brain.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,12 +12,12 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- day-strats 2026-11-27 (owner: "complete charts of each strategy: Zlarior, ATLAS, BLITZ and order flow; I want to see everything"). One STRATEGY ROOM
-     per strategy (?s=lit | atlas | blitz | poseidon): (1) the live chart (nqchart.js, filtered to this strategy: window.NQ_STRAT) + today's signals,
+<!-- day-strats 2026-11-27 (owner: "complete charts of each strategy; I want to see everything"). One STRATEGY ROOM
+     per strategy (?s=lit | atlas | poseidon; a bot the hidden_bots switch hides has no room here): (1) the live chart (nqchart.js, filtered to this strategy: window.NQ_STRAT) + today's signals,
      (2) every trade on a tappable history chart, (3) equity live vs backtest by account, (4) the numbers by period, (5) the Brain (brainview.js, the
      brains helper's module, loaded when its card nears the screen). Data: strats/<s>.json (tools/build_strats.py) + the PC's public post (pc_feed.js)
-     + of_room.json. Read only; text only via textContent. BLITZ and POSEIDON trade on PAPER only and say so everywhere. -->
-<script>(function () { var s = (new URLSearchParams(location.search).get('s') || 'lit').toLowerCase(); if (!/^(lit|atlas|blitz|poseidon)$/.test(s)) s = 'lit';
+     + of_room.json. Read only; text only via textContent. POSEIDON trades on PAPER only and says so everywhere. -->
+<script>(function () { var s = (new URLSearchParams(location.search).get('s') || 'lit').toLowerCase(); if (!/^(lit|atlas|poseidon)$/.test(s)) s = 'lit';
   window.NQ_STRAT = s; document.documentElement.setAttribute('data-strat', s); })();</script>
 <link rel="stylesheet" href="nq.css?v=a13">
 <link rel="stylesheet" href="strat.css?v=2">
@@ -33,13 +33,12 @@
   <nav class="sr-tabs" id="srTabs" aria-label="Strategy rooms">
     <a href="strat.html?s=lit" data-s="lit"><b>Zlarior</b><small>LIT · live</small></a>
     <a href="strat.html?s=atlas" data-s="atlas"><b>ATLAS</b><small>live</small></a>
-    <a href="strat.html?s=blitz" data-s="blitz"><b>BLITZ</b><small>paper</small></a>
     <a href="strat.html?s=poseidon" data-s="poseidon"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>
   <p class="sr-what" id="srWhat"></p>
   <!-- day-roomslive 2026-11-28: today at a glance (armed, today's $ per account for this strategy, the next trigger) -->
   <section class="sr-today" id="srToday" aria-label="Today" aria-live="polite"></section>
-  <!-- the PRACTICE ledger (POSEIDON: the Sim lane "ofl" + the shipped lane day; BLITZ: its paper lane), honest until it starts -->
+  <!-- the PRACTICE ledger (POSEIDON: the Sim lane "ofl" + the shipped lane day), honest until it starts -->
   <section class="ag-card card sr-card" id="pracCard" aria-labelledby="pracH" hidden>
     <div class="row"><h2 id="pracH">Practice ledger</h2><span class="sr-chip" id="pracChip">-</span></div>
     <ol class="sr-sigs" id="pracList"></ol>

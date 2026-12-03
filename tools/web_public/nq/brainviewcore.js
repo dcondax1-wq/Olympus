@@ -20,12 +20,13 @@ const usd = (v) => (num(v) === null ? '-' : `${num(v) < 0 ? '-' : ''}$${Math.rou
 const pxs = (v) => (num(v) === null ? '-' : num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pts = (v) => (num(v) === null ? '' : `${Math.round(Math.abs(num(v)) * 100) / 100} pts`);
 const MNQ = 2;
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (the site is public)
 export const STRATS = [
   { s: 'lit', name: 'LIT', what: 'Liquidity sweeps: a level is swept, trapped traders, a strong move back, then a 5-minute change of state.', bot: 'lit', paper: false },
   { s: 'atlas', name: 'ATLAS', what: 'Three lobes: EMA trend pullback (London), MACD sweep divergence, S/R day-level reclaim (NY). Each 1 trade a day.', bot: 'atlas', paper: false },
   { s: 'blitz', name: 'BLITZ', what: "The opening-range band break. PAPER only: it never trades an account.", bot: 'blitz', paper: true },
   { s: 'poseidon', name: 'POSEIDON', what: 'Order flow: at a key level, does the tape absorb the push (a trap) or let it run? PAPER bot while it learns.', bot: 'of', paper: true },
-];
+].filter((x) => x.s !== 'blitz' || !hidB());
 export function ageWords(s) { const n = num(s); if (n === null) return 'age unknown'; if (n < 90) return 'just now'; if (n < 3600) return `${Math.round(n / 60)} min ago`; if (n < 172800) return `${Math.round(n / 3600)} h ago`; return `${Math.round(n / 86400)} days ago`; }
 const lvOfAge = (s, warn, bad) => (num(s) === null ? 'bad' : s > bad ? 'bad' : s > warn ? 'warn' : 'ok');
 /** find-site-brainroom 2026-12-02: the room of a bot's account: the post's board card first (engine/nt_money lays NinjaTrader's

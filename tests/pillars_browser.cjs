@@ -42,8 +42,10 @@ const out = {};
       bar: (document.querySelector('#pTicks .bar i') || {}).style ? document.querySelector('#pTicks .bar i').style.width : '', now: [...document.querySelectorAll('#pChain li.now')].map((x) => x.dataset.step),
       hash: location.hash }));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/3_pillars_orderflow_full.png', fullPage: true });
-    await p.click('.ptab[data-p="blitz"]'); await p.waitForTimeout(400);
-    out.blitz = await p.evaluate(() => ({ status: document.getElementById('pStatus').textContent, arm: [...document.querySelectorAll('#pAccounts .arm')].map((x) => x.textContent),
+    // fix-blitzpublic 2026-12-03: BLITZ is hidden on the public pages (no tab): its panel is read only when it is shown
+    out.blitzTab = !!(await p.$('.ptab[data-p="blitz"]'));
+    if (out.blitzTab) await p.click('.ptab[data-p="blitz"]'); await p.waitForTimeout(400);
+    if (out.blitzTab) out.blitz = await p.evaluate(() => ({ status: document.getElementById('pStatus').textContent, arm: [...document.querySelectorAll('#pAccounts .arm')].map((x) => x.textContent),
       spans: [...document.querySelectorAll('#spans tbody tr')].map((r) => r.children[3].textContent), off: document.querySelectorAll('#pChain li.off').length, today: document.getElementById('pToday').textContent }));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/4_pillars_blitz.png', fullPage: true });
     await p.click('.ptab[data-p="atlas"]'); await p.waitForTimeout(400);
@@ -98,8 +100,8 @@ const out = {};
     await p.click('#tabs button[data-tab="lab"]'); await p.waitForSelector('#labTable', { timeout: 15000 });
     await p.click('#labPil [data-pil="lit"]'); await p.waitForTimeout(300);
     out.hubLab = await p.evaluate(() => ({ n: document.querySelectorAll('#labTable .lr').length, live: [...document.querySelectorAll('#labTable .lr .ln')].map((x) => x.textContent).filter((t) => /ATLAS/.test(t)).length }));
-    await p.click('#labPil [data-pil="blitz"]'); await p.waitForTimeout(300);
-    out.hubLabBlitz = await p.evaluate(() => document.querySelectorAll('#labTable .lr').length);
+    out.hubLabBlitzChip = !!(await p.$('#labPil [data-pil="blitz"]'));
+    if (out.hubLabBlitzChip) { await p.click('#labPil [data-pil="blitz"]'); await p.waitForTimeout(300); out.hubLabBlitz = await p.evaluate(() => document.querySelectorAll('#labTable .lr').length); }
     out.hubWide = await wide(p);
     out.hubErrors = errs; await ctx.close();
   } catch (e) { out.fatal = String(e && e.stack || e); }

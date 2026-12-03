@@ -50,7 +50,7 @@
     const at = ((raw.at && raw.at.a) || []).find((x) => x && x.id === 'atlas');
     const routed = (at && at.tr || []).filter((r) => Array.isArray(r)).map((r) => ({ t: r[0], side: +r[2] === -1 ? 'sell' : 'buy', qty: r[3], strategy: '', reason: r[7] || 'open', pnl: r[8] }));
     const p = A.position && A.position.side ? { side: A.position.side, qty: A.position.qty, strategy: '', entry: A.position.entry, stop: A.position.stop, target: A.position.target } : null;
-    const ab = { label: 'ATLAS', account: 'MFFU account …' + (mf.l4 || '····'), plan_label: String(A.plan || 'MFFU Builder 25K'), kind: String(A.badge || 'LIVE').toUpperCase(), enabled: true,
+    const ab = { label: 'ATLAS', account: 'MFFU account (ATLAS funded 25K)', /* lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id */ plan_label: String(A.plan || 'MFFU Builder 25K'), kind: String(A.badge || 'LIVE').toUpperCase(), enabled: true,
       stage: funded ? 'funded' : 'eval', keys: String(A.method || 'EMA · MACD · S/R').split(/\s*·\s*/), day_pnl: A.today_pnl, week_pnl: A.week_pnl, entries_today: A.trades_today,
       open: p, routed, funded: F, note: `PC report${mins != null ? ' · ' + mins + ' min ago' : ''}`,
       eval: { balance: A.balance, floor: A.floor, room: A.room, status: funded ? 'funded' : (A.status || 'open'), session: A.session, start: mf.sd || null,

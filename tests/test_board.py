@@ -83,9 +83,10 @@ def part_a():
     got = B.order_rejected("atlas", "max order quantity, Limit 0, Scope MNQ")
     check("a. order_rejected on 'Limit 0' logs order_rejected AND account_locked", [g["kind"] for g in got] == ["order_rejected", "account_locked"], got)
     check("a. a plain rejection is only order_rejected", [g["kind"] for g in B.order_rejected("zlarior", "price outside the band")] == ["order_rejected"])
-    pub = B.public({"accounts": [{"name": "MFFUEVBLDR000006017"}], "host": "DESKTOP-ABC", "events": [{"text": "routed to MFFUEVBLDR000006016"}]})
+    pub = B.public({"accounts": [{"name": "MFFUEVBLDR000007338"}], "host": "DESKTOP-ABC", "events": [{"text": "routed to MFFUEVBLDR000007316"}]})
     s = json.dumps(pub)
-    check("a. public(): broker ids cut to the last 4 digits, no PC name", "000006017" not in s and "6017" in s and "000006016" not in s and "DESKTOP-ABC" not in s, s)
+    check("a. public(): no broker id and no last 4 digits (lead 2026-12-03: an id becomes its public label, else 'an MFFU account'), no PC name",
+          "7338" not in s and "7316" not in s and "an MFFU account" in s and "DESKTOP-ABC" not in s, s)
     B.emit("balance", "blitz", "BLITZ balance", {"balance": 25500})
     b = B.build(plan_doc=PLAN, now=NOW)
     check("a. BLITZ (hidden) never on the board: no row, no event", not any(r["key"] == "blitz" for r in b["accounts"])
@@ -237,11 +238,11 @@ def part_d():
           zs["balance"] == 49192.78 and zs["room"] == 1024.58 and "BOT STOPPED: PAPER NUMBERS" in head and T.bot_stopped(lite) == "", (zs, head))
     part_d_funded(T)
     shared = os.environ["LE_BOARD_SHARED"]
-    T.write_note("ATLAS 26,946.10 passed, ends 6017 MFFUEVBLDR000006017", kind="owner_note", acct="atlas", src="owner", via="chat", now=NOW - 50)
+    T.write_note("ATLAS 26,946.10 passed, ends 7338 MFFUEVBLDR000007338", kind="owner_note", acct="atlas", src="owner", via="chat", now=NOW - 50)
     T.write_note("Noted", now=NOW - 40, answers=["x1"])
     rows = B.read_jsonl(shared)
     check("d. note / owner write data/board/shared.jsonl, privacy-cleaned (no full broker id), owner via chat = answered",
-          len(rows) == 2 and rows[0]["src"] == "owner" and "000006017" not in json.dumps(rows) and rows[1]["data"]["answers"] == ["x1"]
+          len(rows) == 2 and rows[0]["src"] == "owner" and "000007338" not in json.dumps(rows) and rows[1]["data"]["answers"] == ["x1"]
           and B.open_notes(rows) == [], rows)
     out = os.path.join(TMP, "pub", "board.json")
     T.publish(T.gather(offline=True, now=NOW), path=out)

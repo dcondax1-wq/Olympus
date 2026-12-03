@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NQ</title>
-<meta name="description" content="OLYMPUS NQ: the NQ bots, right now. Zlarior (LIT 50K), ATLAS 25K and BLITZ 25K: status with the exact age of the last report, drawdown left, today's P&L in $ with R, eval progress, the last 10 trades and the rule that closed each, and how to bring reporting back.">
+<meta name="description" content="OLYMPUS NQ: the NQ bots, right now. Zlarior (LIT 50K) and ATLAS 25K: status with the exact age of the last report, drawdown left, today's P&L in $ with R, eval progress, the last 10 trades and the rule that closed each, and how to bring reporting back.">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,12 +30,12 @@
 <link rel="stylesheet" href="../olympus/olympus.css?v=o7">
 <link rel="stylesheet" href="../olympus/agora.css?v=a11">
 <script src="../olympus/themes.js?v=o11"></script>
-<script defer src="../pc_feed.js?v=n13"></script><script defer src="nqfeed.js?v=2"></script><script defer src="prcore.js?v=2"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
+<script defer src="../pc_feed.js?v=n13"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=2"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o32" data-app="nq"></script>
 <script src="../olympus/intro-app.js?v=i14" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=12" defer></script>
-<script src="../olympus/gate-nav.js?v=g14" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=13" defer></script>
+<script src="../olympus/gate-nav.js?v=g15" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a13">
 <link rel="stylesheet" href="../nqdeep.css?v=2" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
@@ -58,7 +58,7 @@
 <main id="app">
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">NQ</h1><p class="sub">Are the bots on, and how much $ each account can still lose before it fails.</p></div></div>
-    <div class="tags"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the four pillars: LIT, ATLAS, BLITZ, ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">🔱 POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: BLITZ and POSEIDON on their way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
+    <div class="tags"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the pillars: LIT, ATLAS, ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">🔱 POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <section class="opb" id="opBanner" role="alert" hidden></section>
   <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
@@ -112,11 +112,10 @@
   <link rel="stylesheet" href="brainnow.css?v=1" media="print" onload="this.media='all'"><script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'marketcore.js?v=2';
     a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=1'; document.body.appendChild(b); today(); }; a.onerror = today; document.body.appendChild(a);
     function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=1'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=1'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
-  <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the 4 STRATEGY ROOMS (strat.html?s=...), plain links (no script) -->
+  <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
     <a href="strat.html?s=lit" style="--c:#f1c14b"><b>Zlarior</b><small>LIT · live</small></a>
     <a href="strat.html?s=atlas" style="--c:#b48cf2"><b>ATLAS</b><small>live</small></a>
-    <a href="strat.html?s=blitz" style="--c:#f472b6"><b>BLITZ</b><small>paper</small></a>
     <a href="strat.html?s=poseidon" style="--c:#77db89"><b>POSEIDON</b><small>order flow · paper</small></a>
   </nav>
 
@@ -134,8 +133,8 @@
     <p class="btext" id="bannerText">The bots may still be trading; this page just is not hearing from them.</p>
     <button type="button" class="btn primary" id="bannerBtn" data-howto aria-haspopup="dialog" aria-expanded="false">Bring the bots back (3 steps)</button>
   </section>
-  <section class="phero" id="pillarsStrip" data-auto="nq" data-toast="0" aria-label="The Four Pillars" hidden>
-    <div class="ph-head"><b>The Four Pillars</b><span class="ph-acts"><a class="ph-open ph-brain" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" href="../pillars/">Open</a></span></div>
+  <section class="phero" id="pillarsStrip" data-auto="nq" data-toast="0" aria-label="The Pillars" hidden>
+    <div class="ph-head"><b>The Pillars</b><span class="ph-acts"><a class="ph-open ph-brain" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" href="../pillars/">Open</a></span></div>
     <div class="ph-stage" aria-hidden="true"></div>
     <nav class="ph-chips"></nav>
   </section>

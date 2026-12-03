@@ -140,10 +140,22 @@ export const PILLAR_BASE = [
   { id: 'blitz', name: 'BLITZ', alias: 'the scalper', color: '#9d59ee', bot: 'blitz', state: 'off', status: 'Paper, hidden; built and OFF' },
   { id: 'of', name: 'POSEIDON', alias: 'ticks', color: '#c9a7ff', bot: null, state: 'notready', status: 'Not ready', study_days: 60 },
 ];
-/** the four pillars in the owner's order: LIT, ATLAS, BLITZ, ORDER FLOW */
+/** OWNER CHOICE 2026-11-23 ("Orderflow and BLITZ alongside LIT and ATLAS"): BLITZ stays one of the pillars, shown only as
+ *  "built · OFF" (no live BLITZ number), even while hidden_bots hides BLITZ everywhere else. false = BLITZ off the pillars too (one line). */
+export const SHOW_BLITZ_PILLAR = true;
+/** the bots the owner's switch hides (dashboard_view.json "hidden_bots", stamped on home.json / pillars-data.json; the page's
+ *  window.OLY_HIDDEN): a list there wins ([] = show all); nothing said on a page = BLITZ hidden (engine/hidden_bots.DEFAULT) */
+export function hiddenOf(data, ctx) {
+  const c = isObj(ctx) ? ctx : {};
+  for (const h of [isObj(data) ? data.hidden_bots : null, c.hidden, isObj(c.home) ? c.home.hidden_bots : null]) if (Array.isArray(h)) return new Set(h.map((x) => String(x).toLowerCase()));
+  const g = globalThis.OLY_HIDDEN; if (g && typeof g.has === 'function') return g;
+  return new Set(typeof document !== 'undefined' ? ['blitz'] : []);   // a page: BLITZ hidden; node (unit tests): the switch says
+}
+/** the pillars in the owner's order: LIT, ATLAS, BLITZ (unless hidden), ORDER FLOW */
 export function build(data, ctx) {
   const ps = arr(isObj(data) ? data.pillars : null).filter(isObj);
-  const order = ['lit', 'atlas', 'blitz', 'of'];
+  const h0 = hiddenOf(data, ctx), hid = { has: (id) => h0.has(id) && !(id === 'blitz' && SHOW_BLITZ_PILLAR) };   // OLY_HIDDEN may be any {has}   // fix-blitzpublic: hidden bots off the pages, except the owner's BLITZ pillar chip (below)
+  const order = ['lit', 'atlas', 'blitz', 'of'].filter((id) => !hid.has(id));
   const sample = !!(isObj(data) && data.lessons_sample), lsrc = isObj(data) ? str(data.lessons_src, 80) : '';
   return order.map((id) => ps.find((p) => p.id === id)).filter(Boolean).map((p) => ({ ...pillar(p, ctx), lessonsSample: sample, lessonsSrc: lsrc }));
 }

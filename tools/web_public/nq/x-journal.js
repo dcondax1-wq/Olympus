@@ -13,7 +13,7 @@ import * as C from './replaycore.js?v=1';
 // livecore.js (the PC feed reader) and sharecard.js (the Share image) load only when needed (V5 speed budget: first screen light)
 let L = null;
 const loadLive = () => import('./livecore.js?v=3').then((m) => (L = m)).catch(() => null);
-const loadCard = () => import('./sharecard.js?v=4');
+const loadCard = () => import('./sharecard.js?v=5');
 /** sharecard.js's cleanName, kept here so the list never waits for the share module: digit runs >= 4, firm ids, e-mails go */
 function cleanName(s) {
   let t = String(s || '').replace(/\S+@\S+/g, '').replace(/\b[A-Z]{2,8}[-_]?\d{4,}\w*\b/gi, '').replace(/\.{2,}\s*\d+/g, '')
@@ -441,8 +441,9 @@ function mount(el, ctx) {
   const chipBox = h('span', 'xj-chipbox'); chipBox.appendChild(badge); tt.appendChild(chipBox); head.appendChild(tt);
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
-  head.appendChild(h('p', 'xj-whyn', 'Bot trades: upload + weekly review + PC feed, each once. Hand trades: Full record.'));
+  head.appendChild(h('p', 'xj-whyn', 'Bot trades from upload, weekly review, PC feed'));
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
+  const srcl = h('p', 'xj-srcl', ' '); head.appendChild(srcl);   // each source with its own age (a stale one is said here, not on the hero)
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
@@ -885,14 +886,18 @@ function mount(el, ctx) {
         sub: `Upload stopped ${upTo}${wrTo ? ` · weekly review to ${wrTo}` : ''}${fdDays.length ? ` · feed from ${fdDays[0]}` : ' · no PC feed'}` };
     }
     const parts = [];
-    if (tj) parts.push(`upload to ${shortDay(upTo || '?')}`);
-    if (wr && W.days.size) parts.push(`review to ${shortDay([...W.days].sort().pop())}`);
+    const dayOld = (d) => (Date.now() - Date.parse(`${d}T21:00:00Z`)) / 86400000 > 3;
+    const wrTo = W.days.size ? [...W.days].sort().pop() : '';
+    if (tj) parts.push(`upload ${shortDay(upTo || '?')}${upTo && dayOld(upTo) ? ' (stale)' : ''}`);
+    if (wr && wrTo) parts.push(`review ${shortDay(wrTo)}${dayOld(wrTo) ? ' (stale)' : ''}`);
     if (lite && num(lite.t)) parts.push(`feed ${ago(lite.t)}`);
+    srcl.textContent = parts.length ? parts.join(' · ') : '\u00a0';
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
     if (lite && num(lite.t)) { if (!setAgeChip(lite.t, false, `Real trades · ${line}`)) setBadge(`REAL · ${short(nowS - lite.t)}`, nowS - lite.t > 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
-    else if (upTo) { const d = (Date.parse(`${upTo}T21:00:00Z`) / 1000) || nowS; if (!setAgeChip(d, true, `Real trades · ${line}`)) setBadge(`REAL · to ${shortDay(upTo)} · ${short(nowS - d)} old`, nowS - d > 3 * 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
+    // the hero ages its NEWEST source; a stale one is said in the sources line
+    else if (upTo || wrTo) { const last = [upTo, wrTo].filter(Boolean).sort().pop(), d = (Date.parse(`${last}T21:00:00Z`) / 1000) || nowS; if (!setAgeChip(d, true, `Real trades · ${line}`)) setBadge(`REAL · to ${shortDay(last)} · ${short(nowS - d)} old`, nowS - d > 3 * 86400 ? 'old' : 'fresh', `Real trades · ${line}`); }
     else setBadge(rows.length ? 'REAL' : 'NO DATA', 'old', line);
   }
   load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });

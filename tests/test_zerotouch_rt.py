@@ -29,7 +29,7 @@ def check(name, ok, info=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  [{str(info)[:300]}]"))
 
 
-ARMED = [("lit", "Zlarior 50K ..6016", "MFFUEVBLDR000006016"), ("atlas", "ATLAS 25K ..6018", "MFFUSFBLDR000006018")]
+ARMED = [("lit", "Zlarior 50K ..6016", "MFFUEVBLDR000007316"), ("atlas", "ATLAS 25K ..6018", "MFFUSFBLDR000007350")]
 
 
 def main() -> int:
@@ -68,7 +68,7 @@ def main() -> int:
     real = {k: getattr(G, k) for k in ("bot_running", "keepalive_missing", "_open", "keepalive_consent", "CFG")}
     tmpd = tempfile.mkdtemp()
     G.CFG = os.path.join(tmpd, "start_bot.json")
-    json.dump({"lit": "MFFUEVBLDR000006016", "atlas": "MFFUSFBLDR000006018"}, open(G.CFG, "w"))
+    json.dump({"lit": "MFFUEVBLDR000007316", "atlas": "MFFUSFBLDR000007350"}, open(G.CFG, "w"))
     calls = []
     G.bot_running = lambda: True
     G.keepalive_missing = lambda: ["ATLAS 25K ..6018"]

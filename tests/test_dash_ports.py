@@ -80,6 +80,7 @@ const out = {};
     out.a_more = await p.textContent('.xp-port[data-port="trades"] .xp-more');
     out.a_more_hidden = await p.evaluate(() => document.querySelector('.xp-port[data-port="trades"] .xp-more').hidden);
     out.a_pulses = await p.evaluate(() => document.querySelectorAll('animateMotion').length);
+    await p.waitForFunction(() => !(window.NQX.gl && window.NQX.gl.view) || document.querySelector('.xp-gl'), null, { timeout: 6000 }).catch(() => null);
     out.a_gl = await p.evaluate(() => ({ gl: !!(window.NQX.gl && window.NQX.gl.view), views: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().views : null,
       box: document.querySelectorAll('.xp-gl').length, q: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().quality : null,
       svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
@@ -121,7 +122,7 @@ const out = {};
     await p.evaluate(([now, lite]) => {
       const el = document.getElementById('ports');
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
-    }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
+    }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987651234', 1]] } })]);
     // a 3D engine that throws, or says quality high but never draws: the SVG poster must stay (never a blank box)
     out.b_poster = await p.evaluate(async (now) => {
       const real = window.NQX.gl, res = {};
@@ -201,7 +202,7 @@ def main():
     o = json.loads(r.stdout.strip().splitlines()[-1])
     a = {x["id"]: x for x in o["a"]}
     check("a 15 ports", len(a) == 15, list(a))
-    check("a trades.json STALE · Nov 18", a["trades"]["state"] == "stale" and a["trades"]["label"] == "STALE · Nov 18", a["trades"])
+    check("a trades.json PAUSED · Nov 18 (data push off on purpose until the private repo)", a["trades"]["state"] == "paused" and a["trades"]["label"] == "PAUSED · Nov 18" and "private repo" in a["trades"]["value"], a["trades"])
     bday = json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("day")
     lday = json.load(open(os.path.join(NQ, "hubs", "liquidity.json"), encoding="utf-8")).get("for_session")
     check("a brief: LIVE only when it is for today (Dec 3)", (a["brief"]["state"] == "live") == (bday == "2026-12-03"), (bday, a["brief"]))
@@ -258,7 +259,7 @@ def main():
     kit = o["c_kit"]
     if kit["kit"]:
         check("c v6 kit: one design age chip per port, a pill only on LATE/CHECK/DOWN/NO DATE", kit["ages"] == 15 and kit["pills"] == kit["notLiveStale"], kit)
-        check("c v6 kit: stale chip carries the date", kit["staleChip"] == "STALE Nov 18", kit)
+        check("c v6 kit: stale chip carries the date", kit["staleChip"] == "since Nov 18", kit)
     else:
         print("SKIP c v6 kit checks (x-design v6 not on this checkout)")
     check("c no sideways scroll at 1440", o["c_scroll"] <= 0, o["c_scroll"])

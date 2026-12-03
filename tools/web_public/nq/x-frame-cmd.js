@@ -30,9 +30,9 @@
       .then(function (r) { return { home: r[0], biz: r[1], payday: r[2], forecast: r[3], ledger: r[4], lite: r[5] }; });
   }
   function model() {
-    var N = w.NQF; if (!N || S.busy || !S.late) return;   // never on the critical path
+    var N = w.NQF; if (!N || S.busy) return;
     S.busy = true;
-    N.need('accounts').then(function (A) {
+    accounts().then(function (A) {
       if (!A || typeof A.build !== 'function') { S.W = false; draw(); return null; }
       var t = Date.now() / 1000, ctx = N.ctx;
       if (ctx.demo && A.demoFeed) { S.W = A.build(A.demoFeed(t), t); S.at = t; draw(); return null; }
@@ -44,10 +44,19 @@
     }).then(function () { S.busy = false; }, function () { S.busy = false; S.W = false; draw(); });
   }
 
+  /** the Accounts lane at once (lead 2026-12-03: the real day $ on screen < 1.5 s): its module straight away (modulepreload in the head),
+   * not behind the kit or the idle callback; the same URL as the slot, so need('accounts') later reuses it. ONE rule: Accounts' summary(). */
+  function accounts() {
+    var N = w.NQF, X = w.NQX && w.NQX.accounts; if (X) return Promise.resolve(X);
+    var slot = d.querySelector('[data-nqx="accounts"][data-src]'), src = slot && slot.getAttribute('data-src');
+    if (!src || (N.have && !N.have('accounts'))) return N.need('accounts');
+    return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
+  }
   /** NQX.accounts.summary() (accounts a69846f4: the wall's own build()) -> the shape draw() reads */
   function fromSummary(m) {
     if (!m || typeof m !== 'object') return false;
-    return { fleet: { today: m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT },
+    var stale = !!m.todayStale;   // accounts a17b58da: a report not from TODAY's CME trading day -> today null + todayStale (one rule for both screens)
+    return { fleet: { today: stale ? null : m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT, stale: stale },
       tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
         return { name: t.name, has: p != null, goalLabel: t.goalLabel, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
   }
@@ -78,17 +87,18 @@
     var hero = el('div', 'xc-hero nqf-tilt'), top = el('div', 'xc-ht'), V0 = V;
     top.appendChild(el('span', 'xc-k', 'Today'));
     var age = F && F.reportT ? Date.now() / 1000 - F.reportT : null;
-    top.appendChild(W === null ? el('span', 'xc-age none', 'loading') : chip(age, demo));
-    hero.appendChild(top);
     var has = F && F.today != null && (demo || age != null); void V0;
-    var big = el('b', 'xc-big ' + (has ? (F.todayLvl || 'none') : 'none'), has ? F.todayText : '—');
-    big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : 'Today: no numbers yet');
+    top.appendChild(W === null ? el('span', 'xc-age none', 'loading') : has || demo ? chip(age, demo) : el('span', 'xc-age none', 'no report today'));
+    hero.appendChild(top);
+    // loading: a muted digit-free stand-in as wide as the number (motion: the real value is not a new, larger LCP); no report today: '—'
+    var big = el('b', 'xc-big ' + (has ? (F.todayLvl || 'none') : W === null ? 'none xc-stand' : 'none'), has ? F.todayText : W === null ? '\u2212$\u2014\u2014\u2014' : '—');
+    big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : W === null ? 'Today: loading' : 'Today: no report from today');
     var M = w.NQX && w.NQX.motion, prev = S.lastBig;
     if (has && prev && prev !== F.todayText && !reduce && !(M && M.tick)) big.classList.add('xc-tick');
     S.lastBig = has ? F.todayText : null;
     hero.appendChild(big);
     if (has && prev && prev !== F.todayText && M && typeof M.tick === 'function') try { M.tick(big, prev, F.todayText); } catch (e) { /* plain text stays */ }
-    if (!has) hero.classList.add('xc-nodata');   // no number: a compact hero (critic round 1), the verdict lives in the top bar on every section
+    // critic r3: one hero size with or without a number (no empty card, no layout jump when the number lands)
     root.appendChild(hero);
     // the tiles
     var grid = el('div', 'xc-grid');
@@ -160,8 +170,11 @@
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
     S.root = root; tilt(root);
-    draw();
-    var late = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 400); })(function () { S.late = true; model(); ports(); draw(); }, { timeout: 2500 }); };   // Accounts' summary, Ports' health, the brain mini: after the first paint (motion budget)   // after the first paint (ports' ask: not in the LCP path)
+    // the Olympus veil hides main#app until OLYMPUS.ready(); nq.js (which called it) loads after the load event, so the veil kept the page
+    // invisible until ~2 s (motion: LCP). Command is truthful ('—' / stand-ins), so lift the veil once it is painted.
+    (w.requestAnimationFrame || setTimeout)(function () { try { var O = w.OLYMPUS; if (O && typeof O.ready === 'function') O.ready(); } catch (e) { /* the veil's own 12 s fallback */ } });
+    draw(); model();
+    var late = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 400); })(function () { S.late = true; ports(); draw(); }, { timeout: 2500 }); };   // Accounts' summary, Ports' health, the brain mini: after the first paint (motion budget)   // after the first paint (ports' ask: not in the LCP path)
     if (d.readyState === 'complete') late(); else w.addEventListener('load', late, { once: true });
     w.addEventListener('nqf:verdict', draw);
     var Q = w.NQ_FEED; if (Q && Q.on) try { Q.on(function () { if (Date.now() / 1000 - S.at > 30) model(); }); } catch (e) { /* the 90 s tick below */ }

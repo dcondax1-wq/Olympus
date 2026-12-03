@@ -73,17 +73,17 @@ def fixture():
                           "conn": {"present": True, "t": T, "running": True, "connected": True}, "eval": ev(25000.0, 24000.0, 1000.0, 0.0, 25000.0),
                           "pnl": {"today": 0.0}, "running": True, "trades": [], "days": []}]}
     mf = {"t": T, "a": [
-        {"id": "mffu50k_eval", "nm": "Zlarior 50K", "sd": "2026-10-19", "l4": "6016", "td": 1, "lt": "2026-11-16", "bd": ["2026-11-16", -129], "wd": ["2026-11-16", -129],
+        {"id": "mffu50k_eval", "nm": "Zlarior 50K", "sd": "2026-10-19", "l4": "7316", "td": 1, "lt": "2026-11-16", "bd": ["2026-11-16", -129], "wd": ["2026-11-16", -129],
          "eq": [-678, -807], "n": 1, "al": -129, "bt": -129, "wt": -129, "ct": 1},
-        {"id": "b25k_2", "nm": "Zlarior 25K #2", "sd": "2026-11-18", "l4": "6019"},
-        {"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "6018", "td": 2, "lt": "2026-11-19", "bd": ["2026-11-19", 186], "wd": ["2026-11-18", -113],
+        {"id": "b25k_2", "nm": "Zlarior 25K #2", "sd": "2026-11-18", "l4": "7361"},
+        {"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "7350", "td": 2, "lt": "2026-11-19", "bd": ["2026-11-19", 186], "wd": ["2026-11-18", -113],
          "eq": [0, -113, 73], "n": 2, "w": 1, "pf": 1.65, "aw": 186, "al": -113, "bt": 186, "wt": -113, "ct": 4,
          "f": {"cp": 73, "bd": 186, "cd": 2, "ef": "2026-11-20", "pn": 0, "mr": 0, "st": "consistency"}}]}
     at = {"t": T, "a": [
-        {"id": "mffu50k_eval", "l4": "6016", "tr": [[et(2026, 11, 16, 9, 56), et(2026, 11, 16, 10, 40), 1, 1, 27799.5, 27735.25, 28174.0, "STOP", -129.4, -1.01],
+        {"id": "mffu50k_eval", "l4": "7316", "tr": [[et(2026, 11, 16, 9, 56), et(2026, 11, 16, 10, 40), 1, 1, 27799.5, 27735.25, 28174.0, "STOP", -129.4, -1.01],
                                                      [ENTRY, None, 1, 6, 27390.0, 27370.0, 27480.0, None, None, None]]},
-        {"id": "b25k_2", "l4": "6019", "tr": [[ENTRY, None, 1, 3, 27390.25, 27370.0, 27480.0, None, None, None]]},
-        {"id": "atlas", "l4": "6018", "tr": [[et(2026, 11, 18, 9, 30), et(2026, 11, 18, 9, 50), -1, 2, 27395.5, 27422.5, 27179.5, "STOP", -112.8, -1.04],
+        {"id": "b25k_2", "l4": "7361", "tr": [[ENTRY, None, 1, 3, 27390.25, 27370.0, 27480.0, None, None, None]]},
+        {"id": "atlas", "l4": "7350", "tr": [[et(2026, 11, 18, 9, 30), et(2026, 11, 18, 9, 50), -1, 2, 27395.5, 27422.5, 27179.5, "STOP", -112.8, -1.04],
                                              [A_IN, A_OUT, -1, 2, 27420.0, 27446.0, 27373.5, "TARGET", 186.0, 1.79]]}]}
     life = {"acc": {"atlas": {"label": "ATLAS 25K", "stage": "funded", "since": T - 86400, "bal": 25073.2},
                     "lit": {"label": "Zlarior 50K", "stage": "eval", "since": T - 86400, "bal": 49192.78},
@@ -128,13 +128,13 @@ def part_b():
       const X = require({json.dumps(os.path.join(BIZ, "mffucenter.js"))});
       const cases = {json.dumps(NAME_CASES)};
       console.log('@@' + JSON.stringify({{ names: cases.map((c) => [X.ownerName(...c[0]), c[1]]), rules: X.RULES, cme: X.CME, t1: X.T1, flat: X.FLAT,
-        junk: [X.ownerName(), X.ownerName(null, 5, [1], {{}}), X.ownerName('x', 'MFFUEVBLDR000006016', '', 'eval')],
+        junk: [X.ownerName(), X.ownerName(null, 5, [1], {{}}), X.ownerName('x', 'MFFUEVBLDR000007316', '', 'eval')],
         td: [X.tradingDay({et(2026, 11, 18, 17, 59)}), X.tradingDay({et(2026, 11, 18, 18, 0)})], asof: X.asOf({T}, {NOW}), asof2: X.asOf({T - 86400 * 2}, {NOW}),
         asof3: X.asOf({et(2026, 11, 7, 16, 10)}, {NOW}), end: [X.dayEnd({NOW}).text, X.dayEnd({et(2026, 11, 19, 16, 30)}).text, X.dayEnd({et(2026, 11, 21, 12, 0)}).text,
         X.dayEnd({et(2026, 11, 19, 19, 0)}).text] }}));""")
     bad = [x for x in r.get("names") or [] if x[0] != x[1]]
     check(f"b. ownerName (page) = engine/mffu_view.owner_name (PC) on all {len(NAME_CASES)} cases; junk is a plain word, never an id",
-          r.get("names") and not bad and r.get("junk", [None])[0] == "Zlarior" and all(isinstance(x, str) and "6016" not in x for x in r.get("junk") or [1]), bad or r.get("error"))
+          r.get("names") and not bad and r.get("junk", [None])[0] == "Zlarior" and all(isinstance(x, str) and "7316" not in x for x in r.get("junk") or [1]), bad or r.get("error"))
     R, L = r.get("rules") or {}, rules["limits"]
     b5, b2 = R.get("builder50k") or {}, R.get("builder25k") or {}
     keys = {"target": "target", "mll": "mll", "lock": "lock", "dll": "dll", "max_micros": "max_micros", "max_minis": "max_minis", "buffer": "buffer", "pay_min": "pay_min",
@@ -225,8 +225,7 @@ def part_c():
           [x["key"] for x in b["accts"]] == ["zlarior", "atlas", "fresh25"] and [z.get("name"), a.get("name"), n.get("name")] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"]
           and [z["chip"]["text"], a["chip"]["text"], n["chip"]["text"]] == ["Evaluation", "Sim Funded", "Evaluation"] and b["planned"] and b["planned"][0][0] == "rapid1"
           and b["planned"][0][1].startswith("Pass: make $1,500 in at least"), ([x["key"] for x in b["accts"]], b["planned"]))
-    check("c. which account is which: ...6016 = Zlarior 50K, ...6018 = ATLAS 25K funded, ...6019 = Zlarior 25K #2 (the push alerts name the last 4)",
-          b["decoder"] == [["6016", "Zlarior 50K"], ["6018", "ATLAS 25K funded"], ["6019", "Zlarior 25K #2"]], b["decoder"])
+    check("c. no last-4 decoder on the page any more"+" (lead 2026-12-03: never an account's last 4 on a page)", b["decoder"] == [], b["decoder"])
     check("c. every card says live + 'as of 10:10 AM ET (2 min ago)'", all(x["src"]["kind"] == "live" and x["src"]["asof"] == "as of 10:10 AM ET" and x["src"]["ago"] == "2 min ago"
                                                                                for x in b["accts"]), [x["src"] for x in b["accts"]])
     zm, am = z.get("money", {}), a.get("money", {})
@@ -308,7 +307,7 @@ def part_c2(r):
           [x["key"] for x in rp.get("accts") or []] == ["zlarior", "atlas", "rapid1", "fresh25"] and R.get("name") == "Rapid EOD 25K"
           and (R.get("chip") or {}).get("text") == "Evaluation" and not rp.get("planned") and (t.get("v"), t.get("min_days"), t.get("cons")) == (1500, 4, 0.3)
           and (R.get("money") or {}).get("lock_at") == 25100 and "used today" in (ru.get("dll") or ["", ""])[1] and "None on" not in (ru.get("dll") or ["", ""])[1]
-          and "Allowed on Rapid EOD 25K evaluations" in (ru.get("news") or ["", ""])[1] and ["0004", "Rapid EOD 25K"] in (rp.get("decoder") or []),
+          and "Allowed on Rapid EOD 25K evaluations" in (ru.get("news") or ["", ""])[1] and not (rp.get("decoder") or []),
           {"keys": [x["key"] for x in rp.get("accts") or []], "planned": rp.get("planned"), "card": R})
 
 
@@ -338,10 +337,10 @@ def part_d():
             check("d. the page fed the fixture: 'Live from your PC' (green), 3 cards Zlarior 50K / ATLAS 25K funded / Zlarior 25K #2 with MFFU's chips",
                   "Live from your PC" in o["st"] and "live" in o["stc"] and o["keys"] == ["zlarior", "atlas", "fresh25"]
                   and o["h"] == ["Zlarior 50K", "ATLAS 25K funded", "Zlarior 25K #2"] and o["chips"] == ["Evaluation", "Sim Funded", "Evaluation"], o)
-            check("d. Right now: each account one tap away (+ the rule to watch), the 2 open longs with live $, the newest trades by account, which-account-is-which (...6016 = Zlarior 50K)",
+            check("d. Right now: each account one tap away (+ the rule to watch), the 2 open longs with live $, the newest trades by account, which-account-is-which (...7316 = Zlarior 50K)",
                   o["rows"] == ["#acct-zlarior", "#acct-atlas", "#acct-fresh25"] and "Zlarior 50K · 9:42 AM · LONG 6 micros at 27,390" in o["now"]
                   and "+$144.00 now" in o["now"] and "+$70.50 now" in o["now"] and "watch: Holiday hours" in o["now"]
-                  and "ATLAS 25K funded · 3:05 AM · SHORT 2 micros at 27,420" in o["now"] and "…6016 = Zlarior 50K" in o["now"]
+                  and "ATLAS 25K funded · 3:05 AM · SHORT 2 micros at 27,420" in o["now"] and "…7316 = Zlarior 50K" in o["now"]
                   and "ends at 4:10 PM ET" in o["now"], o["now"][:600])
             check("d. the cards: 2 open trades (+$144.00 now at NQ 27,402), MFFU balance +$73.20 from $0, the payout checklist, the rules (holiday = close), equity lines",
                   o["pos"] == 2 and "+$144.00" in o["txt"] and "NQ 27,402" in o["txt"] and "+$73.20" in o["txt"] and "bot ledger $25,073.20" in o["txt"]

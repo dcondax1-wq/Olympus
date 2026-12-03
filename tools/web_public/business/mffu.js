@@ -117,7 +117,7 @@
     top.appendChild(el('h2', null, a.name));
     top.appendChild(el('span', 'mf-st ' + a.chip.cls, a.chip.text));
     box.appendChild(top);
-    box.appendChild(el('p', 'mf-sub', a.plan + (a.l4 ? ' · account …' + a.l4 : '') + (a.base && a.base.notInPlan ? ' · on your PC, not in the plan yet' : '')));
+    box.appendChild(el('p', 'mf-sub', a.plan + (a.base && a.base.notInPlan ? ' · on your PC, not in the plan yet' : '')));
     box.appendChild(el('p', 'mf-src ' + a.src.kind, src(a)));
     if (a.life_why && /locked|failed|passed|lost/.test(a.stage)) box.appendChild(el('p', 'warn mf-why', a.life_why));
     const m = a.money;

@@ -41,7 +41,7 @@
     { key: 'atlas', name: 'ATLAS', who: 'ATLAS 25K', mark: 'A', colour: '#4b7a99', app: 'nq' },
     { key: 'blitz', name: 'BLITZ', who: 'BLITZ 25K', mark: 'Β', colour: '#c96a4a', app: 'nq' },
     { key: 'kalshi', name: 'Kalshi', who: 'the Kalshi bot', mark: 'K', colour: '#7f8a52', app: 'kalshi' }
-  ];
+  ].filter(function (b) { return b.key !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'); });   // a hidden BLITZ: no ship (fix-blitzpublic 2026-12-03)
   var LIVE_S = 1200, QUIET_S = 7200;   // a report in the last 20 minutes = live; older than 2 hours = the ship stays in port
   function report(key, home, kalshi) {
     var h = obj(home), live = obj(h.live), pc = obj(live.pc), board = obj(h.board);

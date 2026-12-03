@@ -11,7 +11,7 @@
      and the PC's real ntfy posts. ?now=<epoch ms> pins the clock (tests). ?nopc=1 skips the PC post (no network). ?nogl=1 = no 3D engine (the SVG poster). ?nokit=1 = without x-design v6 (the lane's own fallback look). Not linked from anywhere. -->
 <link rel="stylesheet" href="x-design.css?v=7">
 <link rel="stylesheet" href="x-gl.css?v=2">
-<link rel="stylesheet" href="x-ports.css?v=3">
+<link rel="stylesheet" href="x-ports.css?v=4">
 <style>
   html { background: #000; } body { color: #ebe9f1; }
   body { margin: 0; font: 500 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
@@ -26,7 +26,7 @@
 <script src="../pc_feed.js"></script>
 <script>if (!/[?&]nokit=1/.test(location.search)) document.write('<script src="x-icons.js?v=1"><\/script><script src="x-design.js?v=7"><\/script>');
 if (!/[?&]nogl=1/.test(location.search)) document.write('<script src="x-gl.js?v=2"><\/script>');</script>
-<script src="x-ports.js?v=3"></script>
+<script src="x-ports.js?v=4"></script>
 <script>
   (function () {
     var q = new URLSearchParams(location.search), now = +q.get('now') || null;

@@ -39,6 +39,7 @@ export const BUILD_HELP = { working: 'a commit in the last 15 minutes', quiet: '
 export const WORK_MIN = 15;
 export const JOB_WORD = { wheel: 'turning the search wheel', scribe: 'writing it down', oracle: 'reading the tripod', smith: 'hammering at the anvil', scales: 'weighing risk against reward' };
 
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
 export const STATIONS = [
   { id: 'chrysos', who: 'Chrysanthe', name: 'Chrysos', role: 'Prop-firm eval and payout planner', group: 'Money machines', hall: 'money', job: 'scribe', x: -10.5, z: -7.5 },
   { id: 'mercury', who: 'Hermolaos', name: 'Mercury', role: 'Deal finder (prop-firm sales and codes)', group: 'Money machines', hall: 'money', job: 'wheel', x: -6.5, z: -7.5 },
@@ -55,7 +56,7 @@ export const STATIONS = [
   { id: 'cronos', who: 'Horaios', name: 'Cronos', role: 'The night clock: refreshes every research app', group: 'Jobs', hall: 'research', job: 'wheel', x: -6.5, z: 5.2 },
   { id: 'queue', who: 'Kalamos', name: 'The queue', role: 'ChatGPT / Claude task queue (handoff/QUEUE.md)', group: 'People and agents', hall: 'library', job: 'scribe', x: 4.3, z: 3.8 },
   { id: 'dev', who: 'Epistates', name: 'Dev agents', role: 'The coding agents of this project (branches, commits, write-ups)', group: 'People and agents', hall: 'library', job: 'scribe', x: 8.7, z: 3.8 },
-];
+].filter((x) => x.id !== 'blitz' || !hidB());
 export const IDS = STATIONS.map((s) => s.id);
 export const STATUS_WORD = { working: 'Working', idle: 'Idle', stale: 'Stale', failed: 'Failed', sample: 'Sample data' };
 export const STATUS_HELP = { working: 'ran recently', idle: 'quiet, nothing wrong', stale: 'old or missing data', failed: 'its last run failed', sample: 'demo numbers, not real' };
@@ -483,7 +484,7 @@ export function resolveBuilders(doc, now) {
 }
 
 // ------------------------------------------------------------------ people: every worker and every builder is an individual you can talk to (docs/PERSONA_API.md)
-const SCANNERS = ['chrysos', 'mercury', 'sibyl', 'oikos', 'arbiter'], BOTS = ['lit', 'atlas', 'blitz', 'kalshi'];
+const SCANNERS = ['chrysos', 'mercury', 'sibyl', 'oikos', 'arbiter'], BOTS = ['lit', 'atlas', 'blitz', 'kalshi'].filter((id) => id !== 'blitz' || !hidB());
 /** the shared person id of a station worker: scanner:chrysos, bot:lit, mind, job:<id> for the jobs, the queue and the dev agents (the roster's own people) */
 const JOBS = ['prometheus', 'hephaestus', 'cronos', 'queue', 'dev'];
 export function personId(id) { return SCANNERS.includes(id) ? 'scanner:' + id : BOTS.includes(id) ? 'bot:' + id : id === 'mind' ? 'mind' : JOBS.includes(id) ? 'job:' + id : 'villager:' + clean(id, 20); }

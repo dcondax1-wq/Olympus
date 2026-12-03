@@ -34,7 +34,7 @@ def ts(y, m, d, hh, mm=0, ss=0) -> int:
 DAY = "2026-11-20"
 LIT_T = ts(2026, 11, 20, 6, 16)
 ATL_T = ts(2026, 11, 20, 3, 45)
-REAL_A, REAL_B, REAL_X = "MFFUEVBLD50K00006018", "MFFUSFRPD25K0000025", "MFFUEVBLD25K0000778"
+REAL_A, REAL_B, REAL_X = "MFFUEVBLD50K00007350", "MFFUSFRPD25K0000025", "MFFUEVBLD25K0000778"
 
 
 def _line(t_ms, acct, cmd, tag=""):
@@ -121,7 +121,7 @@ def t_fills(root):
     check("the 25K #2's CLOSEPOSITION at 15:55 is a row (lane b25k_2, no price: NinjaTrader has none)",
           len(cl) == 1 and cl[0]["lane"] == "b25k_2" and cl[0].get("fill_px") is None and cl[0]["order_type"] == "CLOSEPOSITION", cl)
     blob = json.dumps(rows)
-    check("account names masked (no full NinjaTrader name)", not any(n in blob for n in (REAL_A, REAL_B, REAL_X)) and "6018" in blob)
+    check("account names masked (no full NinjaTrader name)", not any(n in blob for n in (REAL_A, REAL_B, REAL_X)) and "7350" in blob)
     check("every row has the one schema's keys", all(set(DP.FILL_FIELDS) >= set(k for k in r if k in DP.FILL_FIELDS) for r in rows)
           and all(k in e for k in ("lane", "leg", "intended_px", "slip_ticks", "signal_t", "send_t", "ack_t", "fill_t")))
 

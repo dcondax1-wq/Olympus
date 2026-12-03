@@ -74,3 +74,8 @@ and the Me hub's files (`me.json`, its cards / home / health-history kinds) are 
 - Public status topic: `tools/pc_report.lite()` ends with `public()`.
 - Cloud PC-silent alert (`tools/pc_silent_check.py`): to the private topic only through the secret LE_NTFY_TOPIC (never printed); its fallback on the public status topic is plain text with no $, names or ids (`tests.test_notify` d).
 - Tests: `python -X utf8 -m tests.test_privacy_sweep` (seconds: keys, webhooks, webmail, MFFU ids, the owner's name, phones in any tracked file), `python -X utf8 -m tests.test_public_build_privacy` (`--fast` without the full build), `tests.test_private_link`, `tests.test_repo_secrets` (`--state <state.json>` for the real account ids, `--history` for the history).
+- Hidden bots on the public site (fix-blitzpublic 2026-12-03): while `dashboard_view.json` hides BLITZ (default), no public page shows it.
+  Data: `site_privacy.scrub` runs `engine/hidden_bots.scrub_public` on every published JSON (keys, rows, lane ids acctc / acctrb*, free text);
+  `python tools/hide_public.py` cleans committed hand-made files (`ship.py` runs its `--check`). Pages: modules that list the bots hide BLITZ when
+  nothing says otherwise (`window.OLY_HIDDEN`; a page = hidden). Guard: `python -X utf8 -m tests.test_no_blitz_public` (data, page text, frozen
+  code counts, generators on BLITZ fixtures, every page module). `hidden_bots: []` brings BLITZ back on the next publish.

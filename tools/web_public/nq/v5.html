@@ -51,14 +51,15 @@
   sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
   play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s4'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
-<script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
+<script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=3"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o31" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
 <link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
-<link rel="stylesheet" href="x-frame.css?v=5"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
+<link rel="modulepreload" href="x-accounts.js?v=10"><!-- the day $ (Accounts' summary) starts at once: real number < 1.5 s -->
+<link rel="stylesheet" href="x-frame.css?v=6"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
@@ -91,8 +92,8 @@
     </section>
   </div>
   <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
-    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=2" data-css="x-cockpit.css?v=2" data-module data-h="280" aria-label="Cockpit: the open trade" hidden></section>
-    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=2" data-css="x-chart.css?v=2" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
+    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=3" data-css="x-cockpit.css?v=2" data-module data-h="280" aria-label="Cockpit: the open trade" hidden></section>
+    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=3" data-css="x-chart.css?v=3" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
     <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
     <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
       <div class="row"><h2 id="chartH">Live chart</h2><span class="ctools"><button type="button" class="btn ctog" id="chart3dBtn" aria-pressed="false" hidden>3D</button><span class="pill" id="chartPill">Loading</span></span></div>
@@ -131,21 +132,9 @@
       <div class="dk-gates" id="gates"></div>
       <a class="dk-more" href="../ares/">Check a trade by hand (the Ares calculator)</a>
     </section>
-    <section class="ag-card card" id="planCard" aria-labelledby="planH">
-      <h2 id="planH">The plan for today</h2>
-      <p class="plan" id="planRule">LIT looks for one trade between 02:00 and 15:30 ET and is flat by 15:55 ET.</p>
-      <p class="lead" id="planNow" hidden></p>
-      <p class="note" id="planNote" hidden></p>
-    </section>
-    <!-- round 3 (Kairos merged here): the trading day on one line -->
-    <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
-      <h2 id="dayH">The bots' day</h2>
-      <div id="dayLine"></div>
-      <a class="dk-more" href="../kairos/">The full day ring (Kairos)</a>
-    </section>
   </div>
   <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden>
-    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=10" data-css="x-accounts.css?v=10" data-module data-h="560" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
+    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=20" data-css="x-accounts.css?v=10" data-module data-h="560" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
     <!-- v4: ATLAS's first payout as a vault (DESIGN's NQFX.vault: a drawn vault at once, a 3D steel door + coins after load + idle) -->
     <section class="ag-card card" id="vaultCard" aria-labelledby="vaultH">
       <div class="row"><h2 id="vaultH">ATLAS first payout</h2><span class="pill" id="vaultPill"></span></div>
@@ -178,7 +167,7 @@
     </details>
   </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
-    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=3" data-css="x-brain.css?v=3" data-module data-h="1150" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
+    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=4" data-css="x-brain.css?v=3" data-module data-h="1150" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
     <!-- nqdash3: what each bot is thinking: before the trade (lean, news, levels, window, what it waits for), in it, after it -->
     <section class="ag-card card" id="thinkCard" aria-labelledby="thinkH">
       <div class="row"><h2 id="thinkH">What the bots are thinking</h2><span class="pill" id="thinkPill"></span></div>
@@ -190,10 +179,10 @@
     <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=3" data-css="x-market.css?v=3" data-h="560" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden>
-    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=3" data-css="x-ports.css?v=3" data-module data-h="560" aria-label="Data Ports: every feed and its age" hidden></section>
+    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=4" data-css="x-ports.css?v=4" data-module data-h="560" aria-label="Data Ports: every feed and its age" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-journal" data-nqf-panel="journal" role="tabpanel" aria-label="Journal" hidden>
-    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=2" data-css="x-journal.css?v=2" data-module data-h="600" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
+    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=3" data-css="x-journal.css?v=3" data-module data-h="600" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
     <!-- round 3 (Chronos merged here): replay a past day; its trade file (~0.5 MB) loads only when this card comes into view -->
     <section class="ag-card card dk-lazy" id="pastCard" aria-labelledby="pastH">
       <h2 id="pastH">Replay a past day</h2>
@@ -240,6 +229,20 @@
     <details class="nqf-about"><summary>Read only: this page never trades</summary><p class="foot" id="foot">NQ reads the site's own published files and sends nothing. It cannot start, stop or change a bot, and it never places an order. The eval accounts are MyFundedFutures practice evals (simulated money). A flame burns only when that bot reported in the last 20 minutes. A ~ means an estimate; R = the $ one trade risks.</p></details>
   </div>
   <div class="nqf-panel" id="nqf-more" data-nqf-panel="more" role="tabpanel" aria-label="More" hidden>
+    <!-- critic r3: the plan + the bots' day prose live in More (Trade = cockpit + chart + gates) -->
+    <section class="ag-card card" id="planCard" aria-labelledby="planH">
+      <h2 id="planH">The plan for today</h2>
+      <p class="plan" id="planRule">LIT looks for one trade between 02:00 and 15:30 ET and is flat by 15:55 ET.</p>
+      <p class="lead" id="planNow" hidden></p>
+      <p class="note" id="planNote" hidden></p>
+    </section>
+    <!-- round 3 (Kairos merged here): the trading day on one line -->
+    <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
+      <h2 id="dayH">The bots' day</h2>
+      <div id="dayLine"></div>
+      <a class="dk-more" href="../kairos/">The full day ring (Kairos)</a>
+    </section>
+
     <section class="ag-card card nqf-rooms" id="roomsCard" aria-labelledby="roomsH"><h2 id="roomsH">Every NQ room</h2><div class="tags nqf-doors"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the four pillars: LIT, ATLAS and ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a></div></section>
     <div class="nq-doors" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><a class="btn primary" id="liveDoor" href="live.html" style="display:flex;align-items:center;justify-content:center;flex:1 1 200px;min-height:52px;font-weight:800">LIVE NOW: trades, accounts, setups ›</a><a class="btn" id="chartJump" href="#chartCard" style="display:flex;align-items:center;justify-content:center;flex:0 1 150px;min-height:52px;font-weight:800">Live chart</a></div>
     <!-- critic round 2: the old Week-in-review and Story cards (emoji) live in More on the deck -->
@@ -343,14 +346,14 @@
 <link rel="stylesheet" href="biascard.css?v=2"><script defer src="biascard.js?v=2"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
 <script src="../olympus/themes.js?v=o11" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=12" defer></script>
-<script src="../olympus/gate-nav.js?v=g14" defer></script>
+<script src="../olympus/agora-ui.js?v=13" defer></script>
+<script src="../olympus/gate-nav.js?v=g15" defer></script>
 <link rel="stylesheet" href="brainnow.css?v=1">
-<script type="module" src="nq.js?v=r53"></script>
+<script type="module" src="nq.js?v=r54"></script>
 </template>
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=5" defer></script><script src="x-frame-cmd.js?v=4" defer></script>
+<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=6" defer></script><script src="x-frame-cmd.js?v=6" defer></script>
 </body>
 </html>

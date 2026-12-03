@@ -153,8 +153,8 @@ def browser() -> None:
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(url + "?gl=high&glmode=" + mode)
-            p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
-            p.wait_for_timeout(600)
+            p.evaluate("document.getElementById('vOrb').scrollIntoView({block: 'center'})")
+            p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vOrb').__nqgl.frames > 0", timeout=8000)
             st = p.evaluate("NQX.gl.stats()")
             orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole'), v.handle.mode, v.handle.draw]; })()")
             want = [True, mode, mode == "direct", mode == "direct", "3d", mode]
@@ -215,6 +215,15 @@ def browser() -> None:
         tl = time.monotonic()
         p.wait_for_function("NQX.gl.stats().frames > 0", timeout=20000)
         check("b5. ambient-only page: three.js requested >= 3 s after load (off the first screen), then the ambient draws", bool(t3) and t3[0] - tl >= 2.8, [round(x - tl, 2) for x in t3])
+        ctx.close()
+        # b6. layout stability: no shift while the 3D / posters / status arrive (budget CLS < 0.05)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("window.__cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({type: 'layout-shift', buffered: true});")
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_timeout(3500)
+        cls = p.evaluate("window.__cls")
+        check("b6. lab at 390: CLS < 0.05 while the 3D, posters and status chips arrive", cls < 0.05, cls)
         ctx.close()
         # b4. the ambient at DPR 2 lines up with the screen (the horizon glow ~66 % down), not zoomed
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)

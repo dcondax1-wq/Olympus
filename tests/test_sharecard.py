@@ -1,7 +1,7 @@
 """day-sharecard 2026-11-27 (owner: "when we have good days I want a sick image to post on insta that shows daily PNL").
 tools/web_public/nq/share.html + share.js (page) + sharecard.js (pure model + canvas drawing) + share.css + sharebtn.js (the green-day button).
   a. static: read only (no innerHTML / storage / sends beyond the site's own feed), OLYMPUS NIGHT, >= 12 px, button wired on home + accounts
-  b. node: cardModel / textOf on account names carrying ids ("MFFU 50K Eval 1234567", "...6016", "#99887766"): no 5+ digit run, firm id or
+  b. node: cardModel / textOf on account names carrying ids ("MFFU 50K Eval 1234567", "...7316", "#99887766"): no 5+ digit run, firm id or
      e-mail reaches the drawn text; hide $ -> no "$"; hide balances -> no balance; a BACKTEST day says so; sharebtn.todayUsd (today only)
   c. browser 390x844 + 1440x900: today from a green PC post (+$660, the live pipeline) -> canvas 1080x1350, story 1080x1920, a real PNG,
      3 styles draw, Download gives a .png; a past replay day (2026-11-20, ATLAS +$1,659 backtest) stamped BACKTEST; the green-day button on
@@ -44,7 +44,7 @@ def green_post(t, today_usd=660.0):
     et = dt.datetime.fromtimestamp(t, ZoneInfo("America/New_York"))
     if et.hour >= 18:                     # day-sharefix: an evening clock -> the trade sits in that ET day's session (15:00 ET)
         e = int(et.replace(hour=15, minute=0, second=0, microsecond=0).timestamp())
-    p["at"]["a"] += [{"id": "mffu50k_eval", "l4": "6016", "tr": [[e, e + 1800, 1, 3, 25650.0, 25630.0, 25760.0, "TARGET", today_usd, 3.3]]}]
+    p["at"]["a"] += [{"id": "mffu50k_eval", "l4": "7316", "tr": [[e, e + 1800, 1, 3, 25650.0, 25630.0, 25760.0, "TARGET", today_usd, 3.3]]}]
     p["accounts"][0]["pnl"]["today"] = today_usd
     p["accounts"][0]["pnl"]["week"] = today_usd + 300
     return p
@@ -67,7 +67,7 @@ function ctx() {
 }
 const bars = Array.from({ length: 60 }, (_, i) => [1795129200 + i * 300, 26500 + i, 26510 + i, 26490 + i, 26502 + i]);
 const base = { day: '2026-12-01', source: 'live', bars, week: 900, streak: { kind: 'W', n: 2 },
-  accounts: [{ name: 'MFFU 50K Eval 1234567', usd: 662, balance: 50662 }, { name: 'Zlarior 25K #2 ...6016', usd: 335, balance: 99887766 }, { name: 'ATLAS a@b.com', usd: 333 }],
+  accounts: [{ name: 'MFFU 50K Eval 1234567', usd: 662, balance: 50662 }, { name: 'Zlarior 25K #2 ...7316', usd: 335, balance: 99887766 }, { name: 'ATLAS a@b.com', usd: 333 }],
   trades: [{ name: 'x', side: 'SHORT', usd: 662, r: 3.3, t: bars[10][0], xt: bars[20][0], entry: 26512, exit: 26520 }] };
 const days = { green: { ...base, total: 1330 }, red: { ...base, total: -412, accounts: [{ name: 'Zlarior 50K 1234567', usd: -300, balance: 49700 }, { name: 'ATLAS', usd: -112 }],
     trades: [{ name: 'x', side: 'LONG', usd: -300, r: -1, t: bars[5][0], xt: bars[9][0], entry: 26505, exit: 26498 }], streak: { kind: 'L', n: 1 } },
@@ -134,7 +134,7 @@ import * as S from '%s';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const src = { day: '2026-11-24', total: 1260, source: 'live', week: 1560,
-  accounts: [{ name: 'MFFU 50K Eval 1234567', usd: 660, balance: 2104 }, { name: 'Zlarior 25K #2 ...6016', usd: 600, balance: 99887766 }, { name: 'ATLAS a@b.com', usd: -40 }],
+  accounts: [{ name: 'MFFU 50K Eval 1234567', usd: 660, balance: 2104 }, { name: 'Zlarior 25K #2 ...7316', usd: 600, balance: 99887766 }, { name: 'ATLAS a@b.com', usd: -40 }],
   trades: [{ name: 'Zlarior 50K', side: 'LONG', usd: 660, r: 3.3, t: 1, xt: 2 }, { name: 'x', side: 'SHORT', usd: 600, r: 2.1, t: 3, xt: 4 }, { name: 'y', usd: -40, r: -1, t: 5 }],
   streak: { kind: 'W', n: 2 }, bars: [] };
 const M = S.cardModel(src);
