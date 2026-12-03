@@ -72,6 +72,9 @@ def test_demo(br, origin, shots):
     check("b. demo: ~340 5m candles, a red feed gap, news bands, levels + sweeps, one open trade + 2 closed, DEMO in the age badge, no error",
           s["bars"] > 300 and s["tf"] == 300 and s["gaps"] >= 1 and s["news"] >= 2 and s["lv"] >= 4 and s["sw"] >= 1 and s["open"] == 1 and s["closed"] == 2
           and s["age"].startswith("DEMO") and "demo" in s["ageCls"] and not errs, (s, errs[:3]))
+    par = p.evaluate("""async () => { const B = await import('./nqbars.js?v=b2'), post = NQX.chartDemo.post(Date.now() / 1000), raw = B.unpack(post);
+      const a = B.levels(raw, post, 0.25), b = NQX.chart.pure.levelsFast(raw, post, 0.25); return JSON.stringify(a) === JSON.stringify(b) ? 'same' : JSON.stringify([a, b]).slice(0, 300); }""")
+    check("b. levelsFast (cached ET parts) gives exactly nqbars.levels' levels + sweeps", par == "same", par)
     check("b. drawn at devicePixelRatio 2 (canvas px = 2 x css px), the readout shows NQ 5m + O H L C + V",
           abs(s["cw"] - 2 * s["cssw"]) <= 2 and "NQ 5m" in s["leg"] and all(k in s["leg"] for k in "OHLCV"), (s["cw"], s["cssw"], s["leg"]))
     check("b. taps >= 44 px, no sideways scroll at 390", not AK.taps(p) and AK.no_sideways(p), AK.taps(p)[:4])
