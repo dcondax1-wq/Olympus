@@ -50,9 +50,10 @@ def static():
     check("a. ES5 for Safari 16: no arrow functions, let, const, class, template strings", not re.search(r"=>|\blet\s|\bconst\s|\bclass\s|`", code))
     check("a. canvas 2D only: never a WebGL context of its own (the deck's ONE context is x-gl's)", "webgl" not in code.lower() and "getContext('2d')" in code)
     check("a. the API: NQX.film = { play, skip, state }, data-auto, window.__nqxFilm, 'nqx-film-end'",
-          all(k in js for k in ("W.NQX.film = { play: play, skip:", "data-auto", "W.__nqxFilm", "'nqx-film-end'")))
+          all(k in js for k in ("W.NQX.film = { play: play, boot: boot, skip:", "data-auto", "W.__nqxFilm", "'nqx-film-end'")))
     check("a. the off switches: reduced motion, NQX.motion.low(), Save-Data, ?film=0, automation unless ?film=1, once per New York day",
           all(k in js for k in ("prefers-reduced-motion", "M.low()", "saveData", "film=0", "navigator.webdriver && !forced", "'nqx.film.day'", "America/New_York")))
+    check("a. decode shows block glyphs only while unlocked: never another digit (no believable wrong $)", "GLYPHS = '\\u2588" in js)
     check("a. localStorage only inside try/catch", all("try" in ln for ln in js.splitlines() if "localStorage" in ln and not ln.strip().startswith("*")))
     check("a. the day $ comes from Command itself (#nqfCmd .xc-big) or frame's play({day}), '—' when none: never invented",
           "#nqfCmd .xc-big" in js and "'—'" in js and not re.search(r"\$\d", code))
@@ -148,6 +149,12 @@ def browser():
             fcp = pg.evaluate("window.__fcp")
             check("b. first paint is not held: first-contentful-paint happened (the film is an overlay over a painted page)", fcp > 0, fcp)
             check("b. 0 console errors, 0 page errors", not errs, errs)
+            ctx.close()
+            # 1b. frame's boot({onDone}): called once when it does not play (automation)
+            ctx, pg, errs = page(b, base, "?film=0")
+            pg.wait_for_function("window.NQX && window.NQX.film", timeout=20000)
+            got = pg.evaluate("new Promise((r) => { let n = 0; window.NQX.film.boot({ onDone: (s) => { n++; setTimeout(() => r([n, s]), 300); } }); })")
+            check("b. NQX.film.boot({onDone}): onDone runs exactly once even when the film does not play", got == [1, "off"], got)
             ctx.close()
             # 2. a tap skips it, and never lands on Command
             ctx, pg, errs = page(b, base, "?film=1")

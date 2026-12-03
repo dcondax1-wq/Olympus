@@ -6,7 +6,8 @@
  *              x-frame-cmd's Accounts model) or handed in by frame (play({ day, lvl, age })). No number yet = "—". Demo = DEMO. Never invented.
  *   1.45-2.00  a gold shockwave opens onto Command (the film masked away inside the ring), then 'nqx-film-end'
  * Canvas 2D only: the deck's ONE WebGL context belongs to x-gl.js (never a second one here).
- * API  NQX.film = { play(opts) -> true if it plays, skip(), state() }  opts: { force, day, lvl ('ok'|'bad'|''), age, demo }
+ * API  NQX.film = { play(opts) / boot(opts) -> true if it plays, skip(), state() }  opts: { force, day, lvl ('ok'|'bad'|''), age, demo, onDone(state) }
+ *      boot() calls onDone exactly once: at the end, or at once (async) when it does not play. The end runs NQX.design.scan on Command's first panels.
  *      <script defer src="x-film.js?v=1" data-auto></script> = play() as soon as the script runs (frame's one wiring line).
  * Plays only on the first visit of the New York day (localStorage 'nqx.film.day', try/catch) unless ?film=1 / opts.force; never with
  * ?film=0, prefers-reduced-motion, NQX.motion.low() (Low / battery saver / weak phone), Save-Data, or automation (navigator.webdriver)
@@ -63,7 +64,7 @@
       DAY.age = a ? (a.textContent || '').trim() : '';
     } catch (e) { /* the film shows "—" */ }
   }
-  var GLYPHS = '0123456789$+-.,#%&@*';
+  var GLYPHS = '\u2588\u2593\u2592\u2591\u259a\u259e';   // block glyphs only: no frame ever shows a believable wrong $ (design / qa rule)
   function decode(text, k, t) {   // scramble -> the value, left to right
     var out = '', n = text.length, i, fixed = Math.floor(k * (n + 2));
     for (i = 0; i < n; i++) {
@@ -239,8 +240,20 @@
       W.removeEventListener('pointerup', up, true); W.removeEventListener('pointercancel', up, true); W.removeEventListener('resize', onSize);
     } catch (e) { /* */ }
     c = null; cv = null; el = null; racks = []; streams = [];
+    if (st.state === 'done' || st.state === 'skipped') arrive();
     try { W.dispatchEvent(new CustomEvent('nqx-film-end', { detail: { how: st.state } })); } catch (e) { /* old browser */ }
+    done1();
   }
+  function arrive() {   // the hand-off looks continuous: Command's first holo panels get design's edge sweep + scan line (NQX.design.scan)
+    try {
+      var D = W.NQX.design; if (!D || typeof D.scan !== 'function') return;
+      var list = d.querySelectorAll('#nqfCmd .x-holo, #nqfCmd .xc-hero, #nqfCmd .xc-grid > *'), n = 0;
+      for (var i = 0; i < list.length && n < 4; i++) { if (list[i].getClientRects().length) { D.scan(list[i]); n++; } }
+      st.scanned = n;
+    } catch (e) { /* the panels are simply there */ }
+  }
+  var onDone = null;
+  function done1() { var f = onDone; onDone = null; if (typeof f === 'function') { try { f(st.state); } catch (e) { /* the host's own problem */ } } }
   function fail(e) { st.err = String((e && e.message) || e || 'error'); finish('failed'); }
   function skip(e) {
     if (done || skipping || !el) return;
@@ -283,6 +296,13 @@
       return true;
     } catch (e) { fail(e); return false; }
   }
-  W.NQX.film = { play: play, skip: function () { skip(null); }, state: function () { return st.state; } };
+  function boot(o) {   // frame's call: play if it should, and onDone(state) exactly once either way (at once, async, when it does not play)
+    o = o || {};
+    if (typeof o.onDone === 'function') onDone = o.onDone;
+    var p = play(o);
+    if (!p && onDone) setTimeout(done1, 0);
+    return p;
+  }
+  W.NQX.film = { play: play, boot: boot, skip: function () { skip(null); }, state: function () { return st.state; } };
   try { if (me && me.hasAttribute('data-auto')) play(); } catch (e) { /* never throws */ }
 }());
