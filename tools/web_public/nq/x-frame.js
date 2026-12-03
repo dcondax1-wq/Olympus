@@ -528,10 +528,11 @@
   }
   // ---------- v8: NQX.tilt, the ONE tilt + scroll parallax source for every lane (and the shared 3D world) ----------
   // get() -> {x, y, sy}: x/y in -1..1 (phone tilt, or the pointer on a desktop), sy = scroll in screens; on(fn) -> off(); live = tilt flowing.
-  // CSS: --nq-tx / --nq-ty / --nq-sy on <html>. iPhone asks for motion only inside a tap (never a prompt out of the blue); a 'no' is kept.
+  // CSS: --nq-tx / --nq-ty on <html> (written only when they change; scroll sy goes to on() subscribers, never the root). iPhone asks for motion only inside a tap (never a prompt out of the blue); a 'no' is kept.
   // Off (all 0) with reduced motion or NQX.motion.low(); paused while the tab is hidden. One rAF, only while something moves.
   (function () {
     var X = w.NQX = w.NQX || {}; if (X.tilt) return;
+    var SY = w.scrollY || 0, VH = w.innerHeight || 1, lastX = '', lastY = '';
     var T = { x: 0, y: 0, sy: 0 }, goal = { x: 0, y: 0 }, subs = [], raf = 0, base = null, asked = false, root = d.documentElement;
     var off = function () { try { return reduce || !!(X.motion && X.motion.low && X.motion.low()); } catch (e) { return reduce; } };
     var clamp1 = function (v) { return v > 1 ? 1 : v < -1 ? -1 : v; };
@@ -540,8 +541,9 @@
       var k = off() ? 1 : 0.12, still = true;
       if (off()) { goal.x = goal.y = 0; }
       ['x', 'y'].forEach(function (a) { var v = T[a] + (goal[a] - T[a]) * k; if (Math.abs(v - T[a]) > 0.0005) still = false; T[a] = Math.abs(v) < 0.0005 ? 0 : v; });
-      var sy = (w.scrollY || 0) / Math.max(1, w.innerHeight); if (Math.abs(sy - T.sy) > 0.0005) { T.sy = sy; still = false; }
-      root.style.setProperty('--nq-tx', T.x.toFixed(3)); root.style.setProperty('--nq-ty', T.y.toFixed(3)); root.style.setProperty('--nq-sy', T.sy.toFixed(3));
+      var sy = SY / Math.max(1, VH); if (Math.abs(sy - T.sy) > 0.0005) { T.sy = sy; still = false; }   // cached in the events: no layout read inside the frame (motion v8)
+      var sx = T.x.toFixed(3), sty = T.y.toFixed(3);   // the root vars only when their text changes (an inherited var on <html> restyles the whole page); scroll is for subscribers only
+      if (sx !== lastX) { lastX = sx; root.style.setProperty('--nq-tx', sx); } if (sty !== lastY) { lastY = sty; root.style.setProperty('--nq-ty', sty); }
       for (var i = 0; i < subs.length; i++) { try { subs[i](T); } catch (e) { /* a lane's own */ } }
       if (!still) kick();
     }
@@ -580,7 +582,8 @@
       if (X.tilt.live && e.pointerType !== 'mouse') return;
       goal.x = clamp1((e.clientX / Math.max(1, w.innerWidth)) * 2 - 1) * 0.6; goal.y = clamp1((e.clientY / Math.max(1, w.innerHeight)) * 2 - 1) * 0.6; kick();
     }, { passive: true });
-    w.addEventListener('scroll', kick, { passive: true });
+    w.addEventListener('scroll', function () { SY = w.scrollY || 0; kick(); }, { passive: true });
+    w.addEventListener('resize', function () { VH = w.innerHeight || 1; SY = w.scrollY || 0; }, { passive: true });
     d.addEventListener('visibilitychange', kick);
     X.tilt = { live: false, enable: enable, get: function () { return { x: T.x, y: T.y, sy: T.sy }; },
       on: function (fn) { subs.push(fn); kick(); return function () { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
