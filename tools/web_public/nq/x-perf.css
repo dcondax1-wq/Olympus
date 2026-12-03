@@ -230,3 +230,5 @@
 .xp-ph { display: block; border-radius: 22px; background: linear-gradient(160deg, rgba(36, 28, 52, .45), rgba(8, 6, 14, .6)); border: 1px solid rgba(157, 89, 238, .16); }
 .xp-ph--head { height: 124px; background: none; border: 0; } .xp-ph--rib { height: 387px; } .xp-ph--stats { height: 400px; } .xp-ph--bots { height: 276px; }
 .xp-ph--months { height: 178px; } .xp-ph--more { height: 50px; } .xp-ph--foot { height: 104px; background: none; border: 0; } .xp-ph--empty { height: 120px; }
+.xp-age-line { display: inline-block; margin-top: 6px; }
+.xp-stage > .xp-poster { z-index: 1; }

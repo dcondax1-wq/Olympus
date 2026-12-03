@@ -223,7 +223,7 @@ def browser(shots=False):
         check(f"c. {k}: DEMO chip, ribbon (net $ hero) + 6 stat tiles + 2 bot rings + month bars + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
               d["demo"] and "DEMO" in d["demo"][0] and d["parts"] == parts and d["tiles"] == ["$ / month", "Per trade", "Max DD", "PF", "Win", "Trades / wk"]
               and d["rings"] == ["Zlarior · LIT", "ATLAS"] and len(d["pills"]) == 2 and d["months"] == 3 and d["ages"] >= 1
-              and d["tabs"] == ["All 4", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "total" in d["scrub"] and "ET" in d["cal"]
+              and d["tabs"] == ["All", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "total" in d["scrub"] and "ET" in d["cal"]
               and d["moreParts"] == ["Daily P&L calendar", "Where the money comes from", "R-multiple spread", "Live vs backtest"] and d["tabbed"][0] == "ATLAS 25K", d)
     check("c. v6: the first view is short (<= 140 words before Details)", out["demo-390"]["words"] <= 140, out["demo-390"]["words"])
     rr = out["real-390"]

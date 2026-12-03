@@ -439,15 +439,14 @@
       var D = KIT();
       if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub, right: ageEl(R) }); sh.classList.add('xp-sechead'); w.appendChild(sh); }
       else {
-        var row = h('div', 'xp-toprow');
-        var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
-        row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
+        w.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
         w.appendChild(h('p', 'xp-sub', sub));
+        var ag = ageChip(R, S.demo); ag.classList.add('xp-age-line'); w.appendChild(ag);
       }
       if (R.accts.length > 1) {
         var tabs = h('div', 'xp-tabs'); tabs.setAttribute('role', 'tablist');
         ['all'].concat(R.accts).forEach(function (a) {
-          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All ' + R.accts.length : (INFO[a] ? INFO[a].name : a));
+          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All' : (INFO[a] ? INFO[a].name : a));
           bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', S.acct === a ? 'true' : 'false');
           bt.addEventListener('click', function () { S.acct = a; S.scrub = null; S.cal = null; draw(); });
           tabs.appendChild(bt);
@@ -500,10 +499,12 @@
       stage.tabIndex = 0;
       stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
       var G = root.NQX && root.NQX.gl;
-      function drawPoster() { poster = posterRibbon(stage, pts, R.payouts); var mine = poster; return function () { if (mine.svg.parentNode) mine.svg.parentNode.removeChild(mine.svg); if (poster === mine) poster = null; }; }
+      // the 2D poster shows at once and stays until the 3D view has really drawn a frame: never an empty hero
+      function dropPoster() { if (poster && poster.svg.parentNode) poster.svg.parentNode.removeChild(poster.svg); poster = null; }
+      function drawPoster() { if (!poster) { poster = posterRibbon(stage, pts, R.payouts); if (S.scrub != null) poster.mark(S.scrub); } return dropPoster; }
+      drawPoster();
       var M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
-      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
-      if (!S.gl) drawPoster();
+      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { S.gl = null; } }
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
     }
@@ -550,7 +551,7 @@
 
     // 3D: an extruded equity ribbon in the shared x-gl context (lane gl: NQX.gl.view(el, setup, {poster})). The engine owns the one WebGL
     // context, pauses off screen and runs the 2D poster when quality is 'off' (reduced motion, no WebGL, slow phone).
-    function glRibbon(G, stage, pts, pays, drawPoster) {
+    function glRibbon(G, stage, pts, pays, drawPoster, dropPoster) {
       var api = { idx: pts.length - 1, mark: function (i) { api.idx = i; if (api.inv) api.inv(400); } };
       var v = G.view(stage, function (c) {
         var T = c.THREE, C = c.C || {}, n = pts.length;
@@ -597,6 +598,7 @@
         };
         return {
           update: function (dt, t) {
+            if (dropPoster) { var dp = dropPoster; dropPoster = null; setTimeout(dp, 60); }   // the first 3D frame is on screen: the poster goes
             var s = (t || 0) / 1000; grp.rotation.y = -0.16 + Math.sin(s * 0.3) * 0.04;
             var i = api.idx; if (pts[i]) { cur.position.set(X(i), Y(pts[i].cum), Z / 2 + 0.03); if (halo) halo.position.copy(cur.position); }
           },
