@@ -471,11 +471,13 @@
   /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
   // the design's age-chip markup (x-age[data-age]); a daily file is 'min' while it is the current trading day's, 'stale' after
   function chipEl(lvl, txt) { var V5 = { live: 'fresh', min: 'fresh', stale: 'stale', none: 'none', demo: 'demo' }, e = el('span', 'x-age x-age--' + V5[lvl], txt); e.setAttribute('data-age', lvl); e.setAttribute('role', 'status'); return e; }
+  /** CME fully closed weekdays from december.json (the chips skip them, like the ladder's prevTradeDay) */
+  function closedDays(cal) { return arr(cal && cal.days).filter(function (x) { return x && x.market === 'closed'; }).map(function (x) { return str(x.day); }); }
   function ageChip(S, ymd, lag) {
     if (S.demo) return chipEl('demo', 'DEMO');
     if (!ymd) return chipEl('none', 'no data');
     var d = DS();                         // one shared code path: x-design age(ts, {tradingDay, lag}) (weekdays in New York time)
-    if (d && d.age) { try { var o = { tradingDay: true, lag: lag || 1 }; if (S.pinned) o.now = S.now() * 1000; return d.age(etEpoch(ymd, 720) * 1000, o).el; } catch (e) { /* our own below */ } }
+    if (d && d.age) { try { var o = { tradingDay: true, lag: lag || 1, holidays: closedDays(S.cal) }; if (S.pinned) o.now = S.now() * 1000; return d.age(etEpoch(ymd, 720) * 1000, o).el; } catch (e) { /* our own below */ } }
     var b = behind(ymd, S.today);
     return b > (lag || 1) - 1 ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
