@@ -687,7 +687,7 @@ function draw(root, M, S, only1) {
   root.appendChild(mind.el);
   if (only1) return { stage, tilt, count: null, bar: null };
   // 2. the decision log as holo cards: each real check path, the verdict decoding in
-  const dc = panel({ title: 'Decisions', icon: 'layers', z: 2, micro: 'SRC bx · glog · trades', ts: M.decisions.length ? M.decisions[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-decs' });
+  const dc = panel({ title: 'Decisions', icon: 'layers', z: 2, micro: 'SRC PC', ts: M.t, demo: S.demo, cls: 'xb-decs' });   // the chip = the post's age; each card carries its decision's own age
   const list = h('div', 'xb-dlist', '', { role: 'list', 'aria-label': 'The last decisions the bots made' });
   if (!M.decisions.length) list.appendChild(h('p', 'xb-muted', 'No decisions logged in this post.'));
   M.decisions.slice(0, 6).forEach((d, i) => {
