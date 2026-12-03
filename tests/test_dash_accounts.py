@@ -299,12 +299,12 @@ def part_k(br, origin):
     """lead v7: nq/x-accounts-day.js = THE day $ for Command's hero (tiny, 1 import, one fetch) and the SAME function the wall uses"""
     src = AK.read(os.path.join(NQ, "x-accounts-day.js"))
     imps = re.findall(r"^import .* from '([^']+)'", src, re.M)
-    check("k. x-accounts-day.js is tiny and fetches NOTHING (it takes home.json + the post the page holds): <= 1 import, <= 9 KB, no fetch; x-accounts.js imports its merged + dayOf",
-          len(imps) <= 1 and len(src.encode()) <= 9000 and not re.search(r"\bfetch\(|fetchLatest|XMLHttpRequest", src) and "import { dayOf, merged, lifeAccounts } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
+    check("k. x-accounts-day.js is tiny and fetches NOTHING (it takes home.json + the post the page holds): <= 1 import, <= 9 KB, no fetch; x-accounts.js imports its dayView + dayOf + merged",
+          len(imps) <= 1 and len(src.encode()) <= 9000 and not re.search(r"\bfetch\(|fetchLatest|XMLHttpRequest", src) and "import { dayOf, dayView, merged, lifeAccounts } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
     ctx, p, errs, off = lab(br, origin)
     post = json.loads(AK.read(POST))
     trim = json.loads(AK.read(POST)); trim.pop("accounts", None)
-    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=2'); const now = Date.now() / 1000;
+    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=3'); const now = Date.now() / 1000;
       const demo = NQX.accounts.demoFeed(now), W = NQX.accounts.build(demo, now), d = await D.get({ home: demo.home, post: demo.lite, nowS: now });
       const at = (p) => (p.reporter && p.reporter.t) || p.t, r1 = await D.get({ home: {}, post: real, nowS: at(real) + 60 }), w1 = NQX.accounts.build({ lite: real, home: {}, biz: null }, at(real) + 60);
       const r2 = await D.get({ home: {}, post: trim, nowS: at(trim) + 60 }), old = await D.get({ home: {}, post: real, nowS: at(real) + 3 * 86400 });

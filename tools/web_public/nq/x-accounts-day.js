@@ -8,7 +8,7 @@
 //       per live account (BLITZ never): NinjaTrader's realized today when its row is fresh (<= 5 min older than the report) > eval.today /
 //       pnl.today > its board card's today_pnl > its glance row's day. Only a report of TODAY's CME trading day counts (else usd null,
 //       stale true: "— · no report today").
-//   NQX.accountsDay.get({ home, post, nowS }) -> Promise<dayOf(merged(home, post))>   (home = NQ_EARLY's home.json; post = the PC post or null)
+//   NQX.accountsDay.get({ home, post, nowS }) -> Promise<dayOf(dayView(home, post))>   (home = NQ_EARLY's home.json; post = the PC post or null)
 import { tradingDay } from './clock7.js?v=4';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -60,6 +60,17 @@ export function merged(home, post, nowS, coach) {
   return out;
 }
 
+/** dayView(home, post): the light view dayOf needs (motion r10: PC_FEED.homeOver costs ~200 ms cold at 4x CPU; the day $ needs none of it).
+ *  The post when it is there (it is newer than the published home.json): its accounts (+ a trimmed post's life rows), board, NinjaTrader
+ *  rows, glance and report time; else home.json as published. The wall and Command both call dayOf(dayView(...)): one derivation. */
+export function dayView(home, post) {
+  const H = isObj(home) ? home : {}, P = isObj(post) && num(post.t) !== null ? post : null;
+  if (!P) return H;
+  const accs = arr(P.accounts).filter(isObj).map((a) => (a.live === undefined ? { ...a, live: a.source !== 'cloud' } : a)).concat(lifeAccounts(P));
+  return { accounts: accs.length ? accs : arr(H.accounts), board: isObj(P.board) ? P.board : H.board, nt: isObj(P.nt) ? P.nt : H.nt,
+    pc_feed: { t: num(P.t), report_t: num(isObj(P.reporter) && P.reporter.t) || num(P.t) }, live: { pc: isObj(P.pc) ? P.pc : null, reporter: P.reporter }, pc: P.pc };
+}
+
 export function dayOf(view, nowS) {
   const V = isObj(view) ? view : {}, now = num(nowS) || Date.now() / 1000;
   const pf = isObj(V.pc_feed) ? V.pc_feed : null, live = isObj(V.live) ? V.live : {};
@@ -91,7 +102,7 @@ export function dayOf(view, nowS) {
 
 export async function get(o) {
   const O = isObj(o) ? o : {}, t = num(O.nowS) || Date.now() / 1000;
-  return dayOf(merged(O.home, O.post, t, O.coach), t);
+  return dayOf(dayView(O.home, O.post), t);   // ~10 ms at 4x: no homeOver
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accountsDay = { get, dayOf, merged, lifeAccounts }; }
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accountsDay = { get, dayOf, dayView, merged, lifeAccounts }; }

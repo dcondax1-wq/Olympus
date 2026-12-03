@@ -15,7 +15,7 @@ import * as A from './acctcore.js?v=9';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
-import { dayOf, merged, lifeAccounts } from './x-accounts-day.js?v=2';   // THE data merge + THE day $ (one derivation for the wall and Command's hero)
+import { dayOf, dayView, merged, lifeAccounts } from './x-accounts-day.js?v=3';   // THE data merge + THE day $ (one derivation for the wall and Command's hero)
 export { lifeAccounts };
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -215,7 +215,7 @@ export function build(src, t) {
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
   // THE merge (x-accounts-day.merged: homeOver + the life rows), shared with Command's hero; F kept for older pages without it
-  const h = F && F.homeOver ? merged(home, lite, t, coach) : home;
+  const h = isObj(S.h) ? S.h : F && F.homeOver ? merged(home, lite, t, coach) : home;   // S.h = precomputed in its own task (mount)
   // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
   const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
   const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
@@ -224,7 +224,7 @@ export function build(src, t) {
   const M = A.build(accts, k7, ctx);
   let pay = [];
   try { pay = coach ? payModel(lite, h, biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
-  const used = {}, tiles = [], DAY = dayOf(h, t);
+  const used = {}, tiles = [], DAY = dayOf(dayView(home, lite), t);   // the SAME light view Command's hero uses (one derivation)
   for (const c of M.cards) {
     if (HIDE.test(`${c.key} ${c.name}`)) continue;
     c.x = A.extras(c, ctx);
@@ -764,6 +764,11 @@ export function mount(host, ctx) {
   const refresh = async () => {
     if (C.demo) { draw(); return; }
     const d = await load(base, C.feed); if (!alive) return;
+    // motion r10: no task > 120 ms at 4x. The merge (PC_FEED.homeOver, ~200 ms cold) runs alone in its own task, build + paint after
+    const task = () => new Promise((r) => setTimeout(r, 0));
+    await task(); if (!alive) return;
+    try { const F = window.PC_FEED; if (F && F.homeOver) d.h = merged(d.home, d.lite, Date.now() / 1000); } catch (_) { d.h = null; }
+    await task(); if (!alive) return;
     data = d; draw();
   };
   skeleton(host);
