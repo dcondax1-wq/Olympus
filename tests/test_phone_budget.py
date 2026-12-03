@@ -373,6 +373,19 @@ def test_lazy_hd(br, origin):
     g2 = p.evaluate("[OLYMPUS.gl(), window.NQ.gl().owner, window.NQ.S.scene, getComputedStyle(document.getElementById('fallback')).visibility]")
     check("b. HD: one 3D slot: on the landscape card the landscape holds it, the columns show their 2D picture, still at most 1 live context",
           g2[0]["live"] <= 1 and g2[1] == "land" and g2[2] == "2d" and g2[3] == "visible", g2)
+    # D8 red team (2026-12-03): every swap must RELEASE its context (Chrome: "Too many active WebGL contexts" at ~16): 21 swaps between the
+    # columns and the landscape, then at most 2 contexts not lost (made - lost: a removed canvas whose context was never lost still counts)
+    for i in range(21):
+        k = "sceneCard" if i % 2 == 0 else "landCard"
+        p.evaluate(f"document.getElementById('{k}').scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+        try:
+            p.wait_for_function(f"window.NQ.gl().owner === '{'scene' if i % 2 == 0 else 'land'}'", timeout=8000)
+        except Exception:  # noqa: BLE001
+            pass
+        p.wait_for_timeout(250)
+    p.wait_for_timeout(800)
+    g3 = p.evaluate("OLYMPUS.gl()")
+    check("b. HD: 21 slot swaps release every context: at most 2 active WebGL contexts after (made - lost)", g3["made"] - g3["lost"] <= 2 and g3["made"] >= 10, g3)
     check("b. HD: no console error, no page error (a missing optional data file in the source tree is the browser's own network line)",
           not [e for e in p.__errs if "Failed to load resource" not in e], p.__errs)
     ctx.close()
