@@ -294,7 +294,7 @@ function drawRadar(P, R, demo) {
   b.appendChild(wrap);
   const w = el('div', `xf-win ${R.win.open ? 'open' : 'shut'}`);
   w.appendChild(el('span', 'xf-dot', null, { 'aria-hidden': 'true' }));
-  w.appendChild(el('span', '', R.done ? `${R.win.text} (${R.done})` : R.win.text));
+  w.appendChild(el('span', '', R.done ? `${R.win.text}${(/\(([^)]*)\)/.exec(R.done) || [])[1] ? ` (${/\(([^)]*)\)/.exec(R.done)[1]})` : ''}` : R.win.text));
   if (R.win.open && R.win.spanMin) { const bar = el('i', 'xf-winbar'); bar.style.setProperty('--f', String(Math.max(0, Math.min(1, R.win.leftMin / R.win.spanMin)))); w.appendChild(bar); }
   b.appendChild(w);
   const ul = el('ul', 'xf-levels');
