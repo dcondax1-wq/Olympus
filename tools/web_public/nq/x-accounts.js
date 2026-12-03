@@ -847,8 +847,10 @@ export function mount(host, ctx) {
     // motion r10: no task > 120 ms at 4x. The merge (PC_FEED.homeOver, ~200 ms cold) runs alone in its own task, build + paint after
     const task = () => new Promise((r) => setTimeout(r, 0));
     await task(); if (!alive) return;
-    try { const F = window.PC_FEED; if (F && F.homeOver) d.h = merged(d.home, d.lite, Date.now() / 1000); } catch (_) { d.h = null; }
-    await task(); if (!alive) return;
+    if (d.h === undefined || C.feed) {   // a summary() reader may have merged this same load already (one merge per load)
+      try { const F = window.PC_FEED; d.h = F && F.homeOver ? merged(d.home, d.lite, Date.now() / 1000) : null; } catch (_) { d.h = null; }
+      await task(); if (!alive) return;
+    }
     data = d; draw();
   };
   skeleton(host);
@@ -872,8 +874,16 @@ export function load(base, feed) {
 /** summary(base, nowS?) for the Command hero (frame lane): the SAME numbers as the wall, by the same build.
  *  -> { today: $ | null, todayText, todayLvl 'ok'|'bad'|'none', reportT (epoch s) | null, ageS | null, n, armed, on,
  *       tiles: [{ key, name, stage, today: $ | null, room: $ | null, roomPct 0-100 | null, roomLvl, goal: '$1,760' | 'Ready' | '—', goalPct | null, goalLabel }] } */
+// motion v8 r1: summary / snapshot built in the fetch's .then (226 ms frame). Now: the json lands -> own task: the merge (cached on the
+// shared load result, so the wall and every reader pay it once) -> own task: build. Each slice well under 120 ms at 4x.
+const slice = () => new Promise((r) => setTimeout(r, 0));
+async function loaded(base) {
+  const d = await load(base); await slice();
+  if (d.h === undefined) { try { const F = window.PC_FEED; d.h = F && F.homeOver ? merged(d.home, d.lite, Date.now() / 1000) : null; } catch (_) { d.h = null; } await slice(); }
+  return d;
+}
 export async function summary(base, nowS) {
-  const t = num(nowS) || Date.now() / 1000, W = build(await load(base), t), f = W.fleet;
+  const t = num(nowS) || Date.now() / 1000, W = build(await loaded(base), t), f = W.fleet;
   return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
     n: f.n, armed: f.armed, on: f.on,
     tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
@@ -891,7 +901,7 @@ export async function summary(base, nowS) {
  *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null }, dll: { used $, of $, pct, lvl } | null (daily loss used),
  *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
 export async function snapshot(base, nowS, opts) {
-  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await load(base), t), f = W.fleet;
+  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await loaded(base), t), f = W.fleet;
   const fr = (x) => (x === null || x === undefined ? null : Math.round(Math.max(0, Math.min(1, x)) * 100));
   const accounts = W.tiles.map((x) => {
     const F = x.ring.firstMin ? firstOf(x.G) : null, toGo = x.funded ? (x.ring.firstMin ? Math.max(0, Math.round(F.at - (x.G.profit || 0))) : x.G.left) : x.G.left;
