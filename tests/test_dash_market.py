@@ -21,7 +21,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "market")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash8", "market")
 RESULTS = []
 DEMO_NOW = 1796390880          # Fri 2026-12-04 08:28:00 ET
 
@@ -119,6 +119,20 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
   out.storm = [C.stormOf({ value: 12.5, band: 'low' }), C.stormOf({ value: 18.4, band: 'normal' }), C.stormOf({ value: 28.3, band: 'elevated' }), C.stormOf({ value: 31, band: '' }), C.stormOf(null)].map(x => x ? x.k : null);
   out.kinds = ['Keep-alive window for any account', 'Roll day: MNQ 12-26 -> 03-27', 'Payout ready', 'Non-Farm Payrolls (jobs report)', 'LAST DAY of the clock'].map(C.kindIcon);
   out.wk = C.week({ days: [{ day: '2026-12-07', events: [{ emoji: '\ud83d\udd11', t: '15:33', what: 'Keep-alive window' }] }], reminders: [{ emoji: '\ud83d\udd04', day: '2026-12-10', what: 'Roll day' }] }, null, null, C.etEpoch('2026-12-04', 600), []).map(d => d.items.map(i => i.icon + '|' + i.text).join(';'));
+  const post = { kind: 'le-bars', n: 3, tf: 300, tick: 0.25, t0: 1000, p0: 100000, b: [0, 8, 4, 2, 4, 6, 2, -1, -3, 2, 9, 1], g: [[2, 5000]] };
+  out.unp = C.unpackBars(post);
+  out.unpBad = C.unpackBars(Object.assign({}, post, { kind: 'x' })).length;
+  const T0 = C.etEpoch('2026-12-03', 1080), bars = [];
+  for (let i = 0; i < 173; i++) { const p = 26925 + 40 * Math.sin(i / 9) + 15 * Math.sin(i / 3.7) - i * 0.05; bars.push([T0 + i * 300, p, p + 4, p - 4, p + 1]); }
+  bars.unshift([T0 - 600, 1, 99999, 0, 1]);          // yesterday's bar: never counted
+  out.shl = C.sessionHL(bars, '2026-12-04');
+  out.slv = C.sessionLevels(bars, '2026-12-04').map(l => l.name + ':' + l.taken);
+  const px2 = { price: 26937.25 }, sess = { hi: 26990, lo: 26860 };
+  out.tk = [C.takenOf({ name: 'Prior day high', price: 27012.25 }, px2, sess), C.takenOf({ name: 'Prior day low', price: 26850 }, px2, sess), C.takenOf({ name: 'Overnight low', price: 26862.5 }, px2, sess),
+    C.takenOf({ name: 'Prior day high', price: 26900 }, px2, null), C.takenOf({ name: 'Prior day high', price: 27000 }, px2, null), C.takenOf({ name: 'NQ now', price: 1, kind: 'price' }, px2, sess)];
+  const bb = [[T0, 0, 26950, 26940, 0], [T0 + 300, 0, 26960, 26945, 0], [T0 + 600, 0, 26955, 26930, 0]];
+  out.tkToday = [C.takenOf({ name: 'Asia high', price: 26960, kind: 'sweep' }, px2, null, bb, '2026-12-04'), C.takenOf({ name: 'Asia high', price: 26950, kind: 'sweep' }, px2, null, bb, '2026-12-04'), C.takenOf({ name: 'Overnight high', price: 27100, kind: 'on' }, px2, null, bb, '2026-12-04')];
+  out.nd = [C.nextDraw(null), C.nextDraw({ v: 1, pending: true, levels: [] }), C.nextDraw({ v: 1, t: 1796387280, levels: [{ k: 'PDH', px: 27012.25, taken: false, p_next: 0.46 }, { k: 'ONL', px: 26862.5, taken: true, p_next: 0.9 }, { k: 'PWH', px: 27144, taken: false, p_next: 0.3 }] })];
   out.dur = [C.dur(65), C.dur(3725), C.dur(90000)];
   out.behind = [C.behind('2026-12-03', '2026-12-03'), C.behind('2026-12-02', '2026-12-03'), C.behind('2026-12-04', '2026-12-07'), C.behind('2026-11-27', '2026-12-03')];
   return out; }"""
@@ -166,22 +180,34 @@ def core(page):
     check("b. trading days behind: same day 0, yesterday 0, Fri->Mon 0 (weekend), Nov 27->Dec 3 = 3 (STALE)", o["behind"] == [0, 0, 0, 3], o["behind"])
     check("b. storm level from the brief's VIX band (value only when no band)", o["storm"] == ["calm", "normal", "storm", "storm", None], o["storm"])
     check("b. week-plan items get deck icons by kind, never their emoji", o["kinds"] == ["lock", "refresh", "dollar", "news", "lock"] and "lock|15:33 Keep-alive window" in o["wk"] and "refresh|Roll day" in o["wk"] and not re.search("[\U0001F300-\U0001FAFF]", "".join(o["wk"])), (o["kinds"], o["wk"]))
+    ref = page.evaluate("""async (post) => { const B = await import('./nqbars.js?v=b2'); return B.unpack(post); }""", {"kind": "le-bars", "n": 3, "tf": 300, "tick": 0.25, "t0": 1000, "p0": 100000, "b": [0, 8, 4, 2, 4, 6, 2, -1, -3, 2, 9, 1], "g": [[2, 5000]]})
+    check("b. v8 unpackBars = nqbars.js unpack (deltas, gaps, tick); wrong kind -> []", o["unp"] == ref and len(ref) == 3 and o["unpBad"] == 0, (o["unp"], ref))
+    check("b. v8 session high/low from today's bars only (yesterday's spike ignored)", o["shl"] and o["shl"]["n"] == 173 and o["shl"]["hi"] < 27000, o["shl"])
+    check("b. v8 Asia + London high/low formed today, each TAKEN only when a later bar went through", len(o["slv"]) == 4 and o["slv"][0].startswith("Asia high:") and o["slv"][2].startswith("London high:"), o["slv"])
+    check("b. v8 taken: PDH 27,012 over the session high -> open; PDL under the low -> open; ONL inside -> taken; no bars: only what price proves, else null",
+          o["tk"] == [False, False, True, True, None, None], o["tk"])
+    check("b. v8 today-formed level: taken only if a LATER bar went beyond it (26,960 = the high: open; 26,950: taken; never reached: unknown)", o["tkToday"] == [False, True, None], o["tkToday"])
+    check("b. v8 next draw: no file / pending -> research pending; else the OPEN level with the highest p_next (a taken one never)",
+          o["nd"][0]["pending"] and o["nd"][1]["pending"] and o["nd"][2]["k"] == "PDH" and o["nd"][2]["p"] == 0.46, o["nd"])
     check("b. age / countdown text", o["age"] == ["just now", "10 min old", "2 h old", "3 days old"] and o["dur"] == ["1:05", "1h 02m", "1d 1h"], (o["age"], o["dur"]))
 
 
 def page_checks(page, label, demo):
     txt = page.inner_text("#deck")
-    for want in ("SESSION CLOCK", "NEXT NEWS", "KEY LEVELS", "MARKET WEATHER", "WEEK AHEAD"):
+    for want in ("SESSION CLOCK", "NEXT NEWS", "LIQUIDITY MAP", "MARKET WEATHER", "WEEK AHEAD"):
         check(f"c. {label}: card '{want}'", want in txt.upper(), txt[:300])
     check(f"c. {label}: never BLITZ / account ids", not re.search(r"blitz|acct[a-z]*\d|@gmail", txt, re.I), re.findall(r"(?i)blitz|acct\w+", txt))
     check(f"c. {label}: no sideways scroll", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
     if not demo:
+        check(f"c. {label}: liquidity map says 'research pending' while liquidity_draws.json is the placeholder", "research pending" in page.inner_text(".xm-levels"))
         check(f"c. {label}: real files older than a trading day carry a STALE chip with their date", page.locator(".x-age--stale").count() >= 1 and "STALE · " in txt, txt[:200])
     if demo:
         band = page.inner_text(".xm-band")
         check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Jobs report" in band and "in" in page.get_attribute(".xm-band", "class"), band)
         wk = page.inner_text(".xm-week")
         check(f"c. {label}: week strip shows its items (Fri: T1 08:30 Jobs report; Mon: the keep-alive), no emoji", "08:30 Jobs report" in wk and "Keep-alive" in wk and not re.search("[\U0001F300-\U0001FAFF]", wk), wk)
+        lq = page.inner_text(".xm-levels")
+        check(f"c. {label}: liquidity map: next likely draw from the (demo) research file, TAKEN + OPEN badges, session levels from bars", "NEXT LIKELY DRAW" in lq and "Prior day high 27,012.25" in lq and "46% next" in lq and "TAKEN" in lq and "OPEN" in lq and "Asia high" in lq, lq[:500])
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
         wx = page.inner_text(".xm-wx")
         check(f"c. {label}: weather = brief VIX band (demo 19.4 normal): NORMAL, expected move \u00b1$658 \u00b7 \u00b1329 pts, target \u00b1$658",

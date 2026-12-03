@@ -1,0 +1,7 @@
+{
+ "v": 1,
+ "t": null,
+ "pending": true,
+ "note": "Placeholder (dash8-market): the research agent replaces this with {v: 1, t, levels: [{k, px, taken, p_next}]}. While pending, the Market liquidity map says 'research pending'.",
+ "levels": []
+}
