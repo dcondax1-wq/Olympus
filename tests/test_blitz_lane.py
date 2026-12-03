@@ -361,7 +361,7 @@ def part_e():
         r1, r2 = G.add_card(c, p), G.add_card(c, p)
         items = json.load(open(p))["items"]
         check("e8 the cloud adds the card once from the status post", r1.get("added") and not r2.get("added")
-              and [i["id"] for i in items] == ["x", "blitz-graduated"] and items[1]["status"] == "open", (r1, r2, items[-1].get("question")))
+              and [i["id"] for i in items] == ["x", G.DECIDE_ID] and items[1]["status"] == "open", (r1, r2, items[-1].get("question")))
         c2 = G.card_from_feed({"bzl": dict(feed["bzl"], n=2)})
         check("e10 the card counts forward trades (f), not today's closes (n)", "41" in json.dumps(c2) and "2 trades" not in json.dumps(c2),
               json.dumps(c2)[:200])
@@ -369,19 +369,19 @@ def part_e():
 
 
 def part_f():
-    from engine import pc_checklist as PC
+    from engine import blitz_grad as G, pc_checklist as PC
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import pc_report as PR
     bl = {"on": True, "account": "Sim101", "day": DAY, "n": 2, "usd": 120, "o": 0, "sk": 1, "f": 12, "need": 40, "pf": 1.4, "net": 300,
           "dd": -150, "slip": 0.8, "g": "collecting"}
     pl = PC.pillars(None, None, None, True, None, bl)
-    bz = [p for p in pl if p[0] == "BLITZ"][0]
+    bz = [p for p in pl if PC.is_lane(p)][0]
     check("f1 the BLITZ pillar shows the practice lane's progress", bz[1] == "paper" and "12 of 40 to graduate" in bz[2] and "Sim101" in bz[2], bz)
     check("f2 the ext post carries 'bzl'; only a new trade / the gate state is news", "bzl" in PR.EXT_ORDER
           and PR._news_of("bzl", {**bl, "pf": 1.5, "net": 330}) == PR._news_of("bzl", bl)
           and PR._news_of("bzl", {**bl, "n": 3}) != PR._news_of("bzl", bl))
     pl0 = PC.pillars(None, None, None, True, {"paper": True, "fresh": True, "today_n": 1}, None)
-    check("f3 without the practice lane the paper lane words stay", [p for p in pl0 if p[0] == "BLITZ"][0][2] == "paper lane: 1 trades today")
+    check("f3 without the practice lane the paper lane words stay", [p for p in pl0 if PC.is_lane(p)][0][2] == "paper lane: 1 trades today")
     # f4 (research-blitzlab 2026-12-02): on a full status post (block sizes as the PC's real 2-part ext on 2026-12-02) "bzl" must
     # still ride an ext post; near the end of EXT_ORDER it was cut from every post after 08:26 ET, so the graduation card never reached the cloud
     sizes = {"rc": 308, "ck": 825, "rd": 23, "fl": 164, "brd": 705, "life": 391, "mf": 1102, "fq": 525, "tpa": 49, "k7": 757,
@@ -389,7 +389,7 @@ def part_f():
              "ofp": 280, "abl": 300, "sh": 200, "bf": 1800, "glog": 900, "bx": 600}
     full = {"v": 1, "kind": "le-live", "t": 1796190990, "src": "pc_report"}
     full.update({k: {"s": "x" * max(1, n - 10)} for k, n in sizes.items()})
-    grad = dict(bl, g="graduated", f=41, card="blitz-graduated", pm=640, since=DAY, ga="the ATLAS funded 25K (next to ATLAS)",
+    grad = dict(bl, g="graduated", f=41, card=G.DECIDE_ID, pm=640, since=DAY, ga="the ATLAS funded 25K (next to ATLAS)",
                 gs="$150 risk a trade (about 1-3 micros)")
     for nm, blk in (("collecting", bl), ("graduated", grad)):
         core, exts = PR.split(dict(full, bzl=blk))
