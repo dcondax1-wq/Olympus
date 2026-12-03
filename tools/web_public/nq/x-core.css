@@ -98,3 +98,4 @@ html.x-lowpower .xcore-h { -webkit-backdrop-filter: none; backdrop-filter: none;
 .xcore--v7 .xcore-stat { border-color: transparent; background: transparent; box-shadow: none; }
 .xcore-gl, .xcore-poster, .xcore-orb, .xcore-hud, .xcore-ends, .xcore-axis { isolation: auto; }
 .xcore--v7 .xcore-h { border-color: rgba(77, 46, 118, .35); }
+.xcore-real { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 6px; font: 800 10px/1 var(--c-mono); letter-spacing: .12em; color: #000; background: var(--c-m); }

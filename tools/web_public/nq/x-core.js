@@ -388,6 +388,7 @@
     var title = el('h2', 'xcore-title'); var tN = el('span', 'xcore-num', DASH); title.appendChild(tN); title.appendChild(d.createTextNode(' futures simulated'));
     var sub = el('p', 'xcore-sub', 'Every number is from a run we really did, with its date.');
     head.appendChild(kick); head.appendChild(title); head.appendChild(sub);
+    if (ctx.demo || /[?&]demo=1\b/.test(location.search)) head.appendChild(el('span', 'xcore-real', 'REAL RUNS \u00b7 no demo data for Core'));   // QA: demo mode still shows the real runs, said plainly
     var tabs = el('div', 'xcore-tabs', null, { role: 'tablist', 'aria-label': 'Simulation' });
     var stage = el('div', 'xcore-stage');
     var post = el('div', 'xcore-poster'); var orb = el('div', 'xcore-orb', null, { 'aria-hidden': 'true' });
