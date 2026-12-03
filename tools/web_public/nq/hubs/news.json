@@ -1,23 +1,23 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-02T12:23 ET",
- "headline": "Next big one: Jobs report (NFP) Fri 08:30 ET - 4 times in 5 NQ runs less than 299 pts ($598 per MNQ) within the hour; size it, don't guess its direction.",
+ "asof": "2026-12-02T21:09 ET",
+ "headline": "Next big one: Jobs report (NFP) Fri 08:30 ET - 4 times in 5 NQ runs less than 293 pts ($585 per MNQ) within the hour; size it, don't guess its direction.",
  "today": [
   {
    "k": "Thu Dec 03 08:30 ET - Jobless claims",
-   "v": "15 min: half the time it runs 62+ pts, 4 in 5 under 101; 60 min: 92 / 147 pts",
-   "why": "241 past releases. 60-min run p50 92 pts ($185/MNQ), p80 147 pts ($293/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 61+ pts, 4 in 5 under 99; 60 min: 90 / 143 pts",
+   "why": "241 past releases. 60-min run p50 90 pts ($181/MNQ), p80 143 pts ($287/MNQ). First 5-min move continued 49% / faded 36% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Thu Dec 03 10:00 ET - ISM services",
-   "v": "15 min: half the time it runs 117+ pts, 4 in 5 under 169; 60 min: 166 / 266 pts",
-   "why": "60 past releases. 60-min run p50 166 pts ($331/MNQ), p80 266 pts ($531/MNQ). First 5-min move continued 48% / faded 30% by 60 min; settles in ~5 min; both sides of the pre-news 30-min range taken 10%; day range 0.99x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 114+ pts, 4 in 5 under 166; 60 min: 162 / 260 pts",
+   "why": "60 past releases. 60-min run p50 162 pts ($324/MNQ), p80 260 pts ($520/MNQ). First 5-min move continued 48% / faded 30% by 60 min; settles in ~5 min; both sides of the pre-news 30-min range taken 10%; day range 0.99x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Fri Dec 04 08:30 ET - Jobs report (NFP)",
-   "v": "15 min: half the time it runs 167+ pts, 4 in 5 under 225; 60 min: 195 / 299 pts",
-   "why": "37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ). First 5-min move continued 38% / faded 32% by 60 min; settles in ~45 min; both sides of the pre-news 30-min range taken 51%; day range 1.16x ATR. Direction: not forecast (no surprise data)."
+   "v": "15 min: half the time it runs 163+ pts, 4 in 5 under 220; 60 min: 191 / 293 pts",
+   "why": "37 past releases. 60-min run p50 191 pts ($381/MNQ), p80 293 pts ($585/MNQ). First 5-min move continued 38% / faded 32% by 60 min; settles in ~45 min; both sides of the pre-news 30-min range taken 51%; day range 1.16x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Fri Dec 04 10:00 ET - UMich sentiment",
@@ -93,13 +93,13 @@
   },
   {
    "k": "ISM manufacturing (dates by rule): median first move",
-   "v": "1m 11 (2026, n 11) / 5m 23 / 15m 34 / 60m 65 pts (= 0.09 ATR at 15m; $68/MNQ)",
-   "n": 60
+   "v": "1m 15 (2026, n 12) / 5m 23 / 15m 36 / 60m 64 pts (= 0.10 ATR at 15m; $72/MNQ)",
+   "n": 61
   },
   {
    "k": "ISM manufacturing: first 5-min move by 60 min",
-   "v": "continues 48% / holds 10% / fades 42%; settles ~5 min (p80 36); both-way sweep 17%; day range 1.00x ATR",
-   "n": 60
+   "v": "continues 48% / holds 10% / fades 43%; settles ~5 min (p80 35); both-way sweep 16%; day range 0.99x ATR",
+   "n": 61
   },
   {
    "k": "ISM services (dates by rule): median first move",
@@ -114,7 +114,7 @@
   {
    "k": "Does the first 5-min move tell you where it is at 60 min? (Holm over 8 kinds)",
    "v": "CPI continues 25% vs 52% on plain days (Holm p 0.013). Everything else: a coin flip like any other hour.",
-   "n": 552
+   "n": 553
   },
   {
    "k": "Plain day at 08:15 (baseline)",
@@ -174,22 +174,22 @@
  ],
  "score": {
   "hits": 784,
-  "tries": 962,
-  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 481 releases at 60 min (target 80%) and 83% of 481 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 48% (n 345): the event bands are needed and roughly calibrated. Direction is not forecast.",
+  "tries": 964,
+  "what": "Walk-forward, out-of-sample: the stated p80 band held the realised max run 80% of 482 releases at 60 min (target 80%) and 83% of 482 at 15 min; the p50 band held 53% at 60 min (target 50%). A plain-day band at the same clock time would have held only 48% (n 346): the event bands are needed and roughly calibrated. Direction is not forecast.",
   "by_h": {
    "15": {
-    "n": 481,
+    "n": 482,
     "in50": 260,
     "in80": 400,
-    "naive_n": 345,
+    "naive_n": 346,
     "naive80": 142
    },
    "60": {
-    "n": 481,
+    "n": 482,
     "in50": 257,
     "in80": 384,
-    "naive_n": 345,
-    "naive80": 164
+    "naive_n": 346,
+    "naive80": 165
    }
   },
   "by_kind_60": {
@@ -224,9 +224,9 @@
     "in80_pct": 80.4
    },
    "ism_m": {
-    "n": 51,
-    "in50_pct": 47.1,
-    "in80_pct": 74.5
+    "n": 52,
+    "in50_pct": 46.2,
+    "in80_pct": 73.1
    },
    "ism_s": {
     "n": 51,
@@ -237,7 +237,7 @@
  },
  "src": "tools/hubs/build_news.py",
  "method": "Event study on NQ 1m/5m futures bars at every dated US release in the repo calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14).",
- "atr14": 986.8,
+ "atr14": 944.2,
  "kinds": {
   "cpi": {
    "n": 36,
@@ -510,49 +510,49 @@
    "sweep2": 40.2
   },
   "ism_m": {
-   "n": 60,
+   "n": 61,
    "mv1": {
-    "n": 11,
-    "med_pts": 11.0,
-    "p80_pts": 32.2,
-    "med_atr": 0.018,
-    "exc_med_u": 1.407,
-    "exc_p80_u": 1.8982
+    "n": 12,
+    "med_pts": 14.8,
+    "p80_pts": 51.7,
+    "med_atr": 0.023,
+    "exc_med_u": 1.615,
+    "exc_p80_u": 2.4552
    },
    "mv5": {
-    "n": 60,
+    "n": 61,
     "med_pts": 22.8,
-    "p80_pts": 36.5,
-    "med_atr": 0.065,
-    "exc_med_u": 2.3881,
-    "exc_p80_u": 3.4366
+    "p80_pts": 37.5,
+    "med_atr": 0.069,
+    "exc_med_u": 2.4105,
+    "exc_p80_u": 3.4479
    },
    "mv15": {
-    "n": 60,
-    "med_pts": 34.0,
-    "p80_pts": 75.9,
-    "med_atr": 0.092,
-    "exc_med_u": 3.4449,
-    "exc_p80_u": 4.9041
+    "n": 61,
+    "med_pts": 36.0,
+    "p80_pts": 83.2,
+    "med_atr": 0.095,
+    "exc_med_u": 3.5114,
+    "exc_p80_u": 5.0518
    },
    "mv60": {
-    "n": 60,
-    "med_pts": 64.9,
-    "p80_pts": 121.0,
+    "n": 61,
+    "med_pts": 64.5,
+    "p80_pts": 120.5,
     "med_atr": 0.233,
-    "exc_med_u": 6.1991,
-    "exc_p80_u": 8.2148
+    "exc_med_u": 6.2135,
+    "exc_p80_u": 8.275
    },
    "cont": {
-    "n": 60,
-    "continues": 48.3,
-    "holds": 10.0,
-    "fades": 41.7
+    "n": 61,
+    "continues": 47.5,
+    "holds": 9.8,
+    "fades": 42.6
    },
    "settle_med": 5.0,
-   "settle_p80": 36.0,
-   "day_x_med": 1.0,
-   "sweep2": 16.7
+   "settle_p80": 35.0,
+   "day_x_med": 0.99,
+   "sweep2": 16.4
   },
   "ism_s": {
    "n": 60,

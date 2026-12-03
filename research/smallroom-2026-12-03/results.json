@@ -1,0 +1,683 @@
+{
+ "design": "research/smallroom-2026-12-03/DESIGN.md",
+ "n": 2000,
+ "spans": {
+  "H1": {
+   "V_funded": 3838,
+   "starts": {
+    "main": {
+     "V0": {
+      "what": "today",
+      "p_pass": 88.3,
+      "p_fail": 0.0,
+      "p_stuck": 6.2,
+      "p_open60": 5.5,
+      "p_pass10": 61.4,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3391,
+      "small_trades_per_path": 5.15
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 87.0,
+      "p_fail": 0.0,
+      "p_stuck": 6.8,
+      "p_open60": 6.3,
+      "p_pass10": 56.4,
+      "days_to_pass_med": 7.0,
+      "ev_usd": 3337,
+      "small_trades_per_path": 5.65,
+      "vs_today": {
+       "better": 13,
+       "worse": 41,
+       "p": 0.00017512673440589488,
+       "p_holm": 0.0016
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 87.2,
+      "p_fail": 0.0,
+      "p_stuck": 3.8,
+      "p_open60": 9.0,
+      "p_pass10": 47.0,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 3349,
+      "small_trades_per_path": 5.39,
+      "vs_today": {
+       "better": 147,
+       "worse": 169,
+       "p": 0.23741825277278786,
+       "p_holm": 0.9497
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 88.3,
+      "p_fail": 0.0,
+      "p_stuck": 6.2,
+      "p_open60": 5.5,
+      "p_pass10": 61.4,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3391,
+      "small_trades_per_path": 5.15,
+      "vs_today": {
+       "better": 0,
+       "worse": 0,
+       "p": 1.0,
+       "p_holm": 1.0
+      }
+     }
+    },
+    "room250": {
+     "V0": {
+      "what": "today",
+      "p_pass": 77.5,
+      "p_fail": 0.0,
+      "p_stuck": 11.4,
+      "p_open60": 11.1,
+      "p_pass10": 42.9,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 2975,
+      "small_trades_per_path": 5.47
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 76.3,
+      "p_fail": 0.0,
+      "p_stuck": 12.2,
+      "p_open60": 11.6,
+      "p_pass10": 39.5,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 2929,
+      "small_trades_per_path": 6.01,
+      "vs_today": {
+       "better": 11,
+       "worse": 35,
+       "p": 0.0005355850721002753
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 80.0,
+      "p_fail": 0.0,
+      "p_stuck": 6.2,
+      "p_open60": 13.8,
+      "p_pass10": 32.9,
+      "days_to_pass_med": 13.0,
+      "ev_usd": 3073,
+      "small_trades_per_path": 5.67,
+      "vs_today": {
+       "better": 246,
+       "worse": 195,
+       "p": 0.01716930230319528
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 77.5,
+      "p_fail": 0.0,
+      "p_stuck": 11.4,
+      "p_open60": 11.1,
+      "p_pass10": 42.9,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 2975,
+      "small_trades_per_path": 5.47,
+      "vs_today": {
+       "better": 0,
+       "worse": 0,
+       "p": 1.0
+      }
+     }
+    },
+    "room782": {
+     "V0": {
+      "what": "today",
+      "p_pass": 98.0,
+      "p_fail": 0.0,
+      "p_stuck": 1.0,
+      "p_open60": 1.1,
+      "p_pass10": 74.5,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3760,
+      "small_trades_per_path": 1.13
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 75.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 25.1,
+      "p_pass10": 66.0,
+      "days_to_pass_med": 4.0,
+      "ev_usd": 2877,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 97.8,
+      "p_fail": 0.0,
+      "p_stuck": 1.1,
+      "p_open60": 1.1,
+      "p_pass10": 73.2,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3754,
+      "small_trades_per_path": 1.24,
+      "vs_today": {
+       "better": 3,
+       "worse": 6,
+       "p": 0.5078125
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 96.5,
+      "p_fail": 0.0,
+      "p_stuck": 0.6,
+      "p_open60": 2.9,
+      "p_pass10": 71.9,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3706,
+      "small_trades_per_path": 1.34,
+      "vs_today": {
+       "better": 25,
+       "worse": 53,
+       "p": 0.00203114037416273
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 97.9,
+      "p_fail": 0.0,
+      "p_stuck": 1.1,
+      "p_open60": 1.1,
+      "p_pass10": 74.5,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3758,
+      "small_trades_per_path": 1.13,
+      "vs_today": {
+       "better": 0,
+       "worse": 1,
+       "p": 1.0
+      }
+     }
+    }
+   }
+  },
+  "H2": {
+   "V_funded": 3300,
+   "starts": {
+    "main": {
+     "V0": {
+      "what": "today",
+      "p_pass": 70.8,
+      "p_fail": 0.0,
+      "p_stuck": 6.5,
+      "p_open60": 22.7,
+      "p_pass10": 48.6,
+      "days_to_pass_med": 7.0,
+      "ev_usd": 2335,
+      "small_trades_per_path": 4.52
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 72.2,
+      "p_fail": 0.0,
+      "p_stuck": 7.0,
+      "p_open60": 20.9,
+      "p_pass10": 48.1,
+      "days_to_pass_med": 7.0,
+      "ev_usd": 2381,
+      "small_trades_per_path": 4.67,
+      "vs_today": {
+       "better": 60,
+       "worse": 32,
+       "p": 0.004609105461459266,
+       "p_holm": 0.0323
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 68.5,
+      "p_fail": 0.0,
+      "p_stuck": 4.5,
+      "p_open60": 27.1,
+      "p_pass10": 37.0,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 2260,
+      "small_trades_per_path": 4.1,
+      "vs_today": {
+       "better": 238,
+       "worse": 283,
+       "p": 0.05379122767832017,
+       "p_holm": 0.2926
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 71.0,
+      "p_fail": 0.0,
+      "p_stuck": 7.0,
+      "p_open60": 21.9,
+      "p_pass10": 48.6,
+      "days_to_pass_med": 7.0,
+      "ev_usd": 2345,
+      "small_trades_per_path": 4.55,
+      "vs_today": {
+       "better": 13,
+       "worse": 7,
+       "p": 0.26317596435546875,
+       "p_holm": 0.9497
+      }
+     }
+    },
+    "room250": {
+     "V0": {
+      "what": "today",
+      "p_pass": 51.3,
+      "p_fail": 0.0,
+      "p_stuck": 13.7,
+      "p_open60": 35.0,
+      "p_pass10": 31.6,
+      "days_to_pass_med": 8.0,
+      "ev_usd": 1695,
+      "small_trades_per_path": 4.21
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 51.6,
+      "p_fail": 0.0,
+      "p_stuck": 13.6,
+      "p_open60": 34.9,
+      "p_pass10": 30.3,
+      "days_to_pass_med": 8.0,
+      "ev_usd": 1703,
+      "small_trades_per_path": 4.28,
+      "vs_today": {
+       "better": 30,
+       "worse": 25,
+       "p": 0.5900533317766357
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 50.0,
+      "p_fail": 0.0,
+      "p_stuck": 4.5,
+      "p_open60": 45.6,
+      "p_pass10": 18.8,
+      "days_to_pass_med": 14.0,
+      "ev_usd": 1648,
+      "small_trades_per_path": 4.04,
+      "vs_today": {
+       "better": 326,
+       "worse": 354,
+       "p": 0.30047671092201284
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 51.4,
+      "p_fail": 0.0,
+      "p_stuck": 13.6,
+      "p_open60": 35.0,
+      "p_pass10": 31.6,
+      "days_to_pass_med": 8.0,
+      "ev_usd": 1696,
+      "small_trades_per_path": 4.21,
+      "vs_today": {
+       "better": 8,
+       "worse": 7,
+       "p": 1.0
+      }
+     }
+    },
+    "room782": {
+     "V0": {
+      "what": "today",
+      "p_pass": 91.8,
+      "p_fail": 0.0,
+      "p_stuck": 2.0,
+      "p_open60": 6.2,
+      "p_pass10": 65.8,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3029,
+      "small_trades_per_path": 1.59
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 67.8,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 32.2,
+      "p_pass10": 58.1,
+      "days_to_pass_med": 5.0,
+      "ev_usd": 2237,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 92.3,
+      "p_fail": 0.0,
+      "p_stuck": 2.1,
+      "p_open60": 5.5,
+      "p_pass10": 65.5,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3046,
+      "small_trades_per_path": 1.69,
+      "vs_today": {
+       "better": 21,
+       "worse": 11,
+       "p": 0.11018416518345475
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 90.2,
+      "p_fail": 0.0,
+      "p_stuck": 1.1,
+      "p_open60": 8.7,
+      "p_pass10": 64.0,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 2977,
+      "small_trades_per_path": 1.43,
+      "vs_today": {
+       "better": 69,
+       "worse": 101,
+       "p": 0.017168697345158922
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 91.8,
+      "p_fail": 0.0,
+      "p_stuck": 2.1,
+      "p_open60": 6.0,
+      "p_pass10": 65.8,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 3031,
+      "small_trades_per_path": 1.59,
+      "vs_today": {
+       "better": 3,
+       "worse": 2,
+       "p": 1.0
+      }
+     }
+    }
+   }
+  },
+  "REF": {
+   "V_funded": 217,
+   "starts": {
+    "main": {
+     "V0": {
+      "what": "today",
+      "p_pass": 32.6,
+      "p_fail": 0.0,
+      "p_stuck": 51.6,
+      "p_open60": 15.8,
+      "p_pass10": 18.2,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 71,
+      "small_trades_per_path": 9.22
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 33.2,
+      "p_fail": 0.0,
+      "p_stuck": 48.9,
+      "p_open60": 17.9,
+      "p_pass10": 16.9,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 72,
+      "small_trades_per_path": 10.66,
+      "vs_today": {
+       "better": 86,
+       "worse": 74,
+       "p": 0.3845671514777665,
+       "p_holm": 0.9497
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 28.3,
+      "p_fail": 0.0,
+      "p_stuck": 45.5,
+      "p_open60": 26.2,
+      "p_pass10": 12.4,
+      "days_to_pass_med": 12.0,
+      "ev_usd": 61,
+      "small_trades_per_path": 7.85,
+      "vs_today": {
+       "better": 225,
+       "worse": 311,
+       "p": 0.0002344906197491646,
+       "p_holm": 0.0019
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 33.3,
+      "p_fail": 0.0,
+      "p_stuck": 50.6,
+      "p_open60": 16.1,
+      "p_pass10": 18.1,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 72,
+      "small_trades_per_path": 9.45,
+      "vs_today": {
+       "better": 29,
+       "worse": 15,
+       "p": 0.048766765904474596,
+       "p_holm": 0.2926
+      }
+     }
+    },
+    "room250": {
+     "V0": {
+      "what": "today",
+      "p_pass": 21.1,
+      "p_fail": 0.0,
+      "p_stuck": 63.0,
+      "p_open60": 15.9,
+      "p_pass10": 10.8,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 46,
+      "small_trades_per_path": 7.27
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 0.0,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 100.0,
+      "p_pass10": 0.0,
+      "days_to_pass_med": null,
+      "ev_usd": 0,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 21.1,
+      "p_fail": 0.0,
+      "p_stuck": 61.4,
+      "p_open60": 17.5,
+      "p_pass10": 10.1,
+      "days_to_pass_med": 11.0,
+      "ev_usd": 46,
+      "small_trades_per_path": 8.03,
+      "vs_today": {
+       "better": 46,
+       "worse": 45,
+       "p": 1.0
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 16.5,
+      "p_fail": 0.0,
+      "p_stuck": 57.8,
+      "p_open60": 25.8,
+      "p_pass10": 5.5,
+      "days_to_pass_med": 16.5,
+      "ev_usd": 36,
+      "small_trades_per_path": 6.77,
+      "vs_today": {
+       "better": 155,
+       "worse": 247,
+       "p": 5.17763893427563e-06
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 21.6,
+      "p_fail": 0.0,
+      "p_stuck": 62.9,
+      "p_open60": 15.6,
+      "p_pass10": 11.0,
+      "days_to_pass_med": 10.0,
+      "ev_usd": 47,
+      "small_trades_per_path": 7.31,
+      "vs_today": {
+       "better": 15,
+       "worse": 6,
+       "p": 0.0783538818359375
+      }
+     }
+    },
+    "room782": {
+     "V0": {
+      "what": "today",
+      "p_pass": 54.0,
+      "p_fail": 0.0,
+      "p_stuck": 30.6,
+      "p_open60": 15.4,
+      "p_pass10": 30.7,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 117,
+      "small_trades_per_path": 6.42
+     },
+     "V1": {
+      "what": "skip while small",
+      "p_pass": 35.8,
+      "p_fail": 0.0,
+      "p_stuck": 0.0,
+      "p_open60": 64.2,
+      "p_pass10": 26.9,
+      "days_to_pass_med": 6.0,
+      "ev_usd": 78,
+      "small_trades_per_path": 0.0
+     },
+     "V2": {
+      "what": "1 micro while small",
+      "p_pass": 54.4,
+      "p_fail": 0.0,
+      "p_stuck": 29.2,
+      "p_open60": 16.4,
+      "p_pass10": 30.1,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 118,
+      "small_trades_per_path": 7.71,
+      "vs_today": {
+       "better": 62,
+       "worse": 56,
+       "p": 0.6454967635578217
+      }
+     },
+     "V3": {
+      "what": "LIT only while small",
+      "p_pass": 51.9,
+      "p_fail": 0.0,
+      "p_stuck": 25.2,
+      "p_open60": 22.9,
+      "p_pass10": 30.0,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 113,
+      "small_trades_per_path": 5.26,
+      "vs_today": {
+       "better": 116,
+       "worse": 158,
+       "p": 0.013108848722825367
+      }
+     },
+     "V4": {
+      "what": "ATLAS half outside SB hours while small",
+      "p_pass": 54.0,
+      "p_fail": 0.0,
+      "p_stuck": 31.1,
+      "p_open60": 14.8,
+      "p_pass10": 30.6,
+      "days_to_pass_med": 9.0,
+      "ev_usd": 117,
+      "small_trades_per_path": 6.65,
+      "vs_today": {
+       "better": 16,
+       "worse": 17,
+       "p": 1.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "verdict": {
+  "V2": "NO",
+  "V3": "NO",
+  "V4": "NO"
+ }
+}

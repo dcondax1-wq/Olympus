@@ -38,7 +38,7 @@
     var el = empty('#hero');
     el.setAttribute('data-tone', hv.tone);
     var top = h('div', 'wk-hero-top', '', [
-      h('div', '', '', [h('div', 'wk-label', w ? w.label + (C.rel && C.rel(w, AT) === 'this' && !w.complete ? ' · so far' : C.rel && C.rel(w, AT) !== 'this' && w.current ? ' · the newest week in this file' : '') : 'No week'), h('div', 'wk-big ' + hv.tone, hv.big), h('div', 'wk-sub', 'live net $ across the 4 accounts')]),
+      h('div', '', '', [h('div', 'wk-label', w ? w.label + (C.rel && C.rel(w, AT) === 'this' && !w.complete ? ' · so far' : C.rel && C.rel(w, AT) !== 'this' && w.current ? ' · the newest week in this file' : '') : 'No week'), h('div', 'wk-big ' + hv.tone, hv.big), h('div', 'wk-sub', 'live net $ across every live account')]),
       hv.grade ? (function () { var a = h('a', 'wk-gradechip', '', [h('b', '', hv.grade.letter), h('span', '', hv.grade.emoji)]); a.href = '#grade'; a.setAttribute('aria-label', 'Process grade ' + hv.grade.letter + ': jump to the Grade'); return a; })() : null
     ]);
     el.appendChild(top);

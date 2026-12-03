@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NQ brain lab</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<!-- DASH v6 brain lab (dash-brain 2026-12-03): the Brain lane alone (x-brain.js + x-brain.css), mounted the way the frame does
+     (NQX.brain.mount(el, ctx)). Live: the PC post through pc_feed.js + nqfeed.js. ?demo=1: x-brain-demo.json (a real past post, labelled DEMO).
+     x-gl.js / x-gl.css (dash-gl) give the 3D; without them the SVG poster draws (never blank). Not linked from anywhere. -->
+<link rel="stylesheet" href="x-brain.css?v=1" data-nqx-css="brain">
+<style>
+  html, body { background: #000; color: #f2eefb; margin: 0; }
+  body { font: 500 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #a99cc0; margin: 4px 0 12px; }
+</style>
+<link rel="stylesheet" href="x-gl.css?v=1">
+<script defer src="x-gl.js?v=1"></script>
+<script defer src="../pc_feed.js?v=n12"></script><script defer src="nqfeed.js?v=2"></script>
+</head>
+<body>
+<main>
+  <h1>Brain lab</h1>
+  <section id="nqx-brain" class="nqx-slot" aria-label="Brain: the bots' mind"></section>
+</main>
+<script type="module">
+  import { mount } from './x-brain.js?v=1';
+  const go = () => { const demo = /[?&]demo=1\b/.test(location.search); window.__xb = mount(document.getElementById('nqx-brain'), { base: new URL('./', location.href).href, demo }); };
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+</script>
+</body>
+</html>

@@ -17,10 +17,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/>=/g, '≥').replace(/
 export const PT_USD = 2;                    // $ a point a contract: the bots trade MNQ micros (CLAUDE.md sizing; tests check a real row)
 export const FRESH_S = 20 * 60, OLD_S = 60 * 60;   // the PC posts every 15 min: <= 20 min green, <= 60 gold, older red (pc_feed / acctcore)
 export const POLL_MS = 22000;               // the page asks the feed every 22 s while on screen (pc_feed.js shares one answer for 20 s: 22 always gets a new one)
-export const BOT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid EOD', blitz: 'BLITZ' };
+export const BOT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid EOD', rapid2: 'Rapid EOD #2', rapid3: 'Rapid EOD #3', blitz: 'BLITZ' };
 // the PC account ids of each card (business/accounts.json "pc"; acctcore PLAN_IDS) and the chart post's account keys (nqbars ACCTS)
-export const IDS_OF = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'] };
-export const CHART_KEY = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid' };
+export const IDS_OF = { zlarior: ['mffu50k_eval', 'lit'], fresh25: ['b25k_2'], atlas: ['atlas', 'acct_b'], rapid1: ['rapid'], rapid2: ['rapid2'], rapid3: ['rapid3'] };
+export const CHART_KEY = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };
 const LIT_IDS = ['mffu50k_eval', 'lit', 'b25k_2'];
 export const HIDDEN = ['blitz', 'acctc', 'acct_c'];          // BLITZ is hidden from the owner (paper): never a card, a row or a streak
 

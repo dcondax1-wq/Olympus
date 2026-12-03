@@ -94,7 +94,7 @@ h3{margin:0;font-size:16px}
 .foot{color:var(--mut);font-size:13px}
 .foot p{margin:4px 0}
 .paper{color:var(--grey)}
-.links a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
+.links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--gold)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 

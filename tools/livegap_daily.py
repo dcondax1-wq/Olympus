@@ -30,6 +30,23 @@ BOT_ACCT = {"LIT": "z50k", "ATLAS": "atlas25"}
 ACCT_OF_ROW = {"zlarior": "z50k", "acctb": "atlas25", "atlas": "atlas25"}
 
 
+def acct_of_row(acct, bot) -> str:
+    """A live row's account id -> the livegap account key. e6-rapid23: a Rapid's (rapid / rapid2 / rapid3, acctr*) or the 25K #2's row
+    is that account (was: the bot's default, so a Rapid LIT trade read as an EXTRA on the 50K)."""
+    import re
+    a = str(acct or "").strip().lower()
+    if a in ACCT_OF_ROW:
+        return ACCT_OF_ROW[a]
+    m = re.match(r"(?:acct_?r|rapid)([23])?(?![0-9k])", a)
+    if m:
+        return f"rapid{m.group(1)}_25k" if m.group(1) else "rapid25k"
+    if a.startswith("rapid"):
+        return "rapid25k"
+    if "b25k" in a:
+        return "z25k2"
+    return BOT_ACCT.get(bot, "?")
+
+
 def diffs_of(key, r):
     """One audit trade row -> its differences [(kind, usd, detail)]."""
     parts = r.get("parts") or {}
@@ -83,7 +100,7 @@ def build(R, live_rows, twins, today=None):
                 D["diffs"].append(j)
                 lines.append(j)
     for r in extras(live_rows, twins):
-        key = ACCT_OF_ROW.get(str(r.get("acct", "")).lower(), BOT_ACCT.get(r["bot"], "?"))
+        key = acct_of_row(r.get("acct", ""), r["bot"])
         D = days[(key, r["day"])]
         D["live_trades"] += 1
         D["live_usd"] += float(r.get("usd") or 0.0)

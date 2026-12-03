@@ -1,0 +1,183 @@
+"""DASH v6 gl lane (dash-gl 2026-12-03): the ONE shared 3D engine nq/x-gl.js + x-gl.css and its lab nq/lab-gl.html.
+
+a. static: ES5-safe (no let/const/arrow/class/template strings; one dynamic import() inside new Function), textContent only, three.js from the
+   vendored ../jarvis/three.module.min.js (no CDN), size <= 120 KB, the API names lanes use
+b. lab (390, ?gl=high): exactly 1 WebGL context with 5 views mounted; views off screen do not render, they start when scrolled to; the ambient
+   draws; still views stop after their tween; context lost -> restored -> drawing again; 0 page errors
+c. WebGL disabled: quality 'off', every view shows its poster (the lane's own or the default glow), the CSS background shows, 0 page errors
+d. prefers-reduced-motion: 'off' (posters), three.js never downloaded
+Run: python -X utf8 -m tests.test_dash_gl          (--no-browser skips b-d)
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import re
+import sys
+import threading
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "tools", "web_public")
+NQ = os.path.join(WEB, "nq")
+RES: list[bool] = []
+ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"]
+COUNT = """(() => { const seen = new Set(); window.__glctx = () => seen.size; const o = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (k, a) { const c = o.call(this, k, a); if (c && /webgl/i.test(k)) seen.add(this); return c; }; })();"""
+NOGL = """(() => { const o = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (k, a) { return /webgl/i.test(k) ? null : o.call(this, k, a); }; })();"""
+
+
+def check(name: str, ok, detail=None) -> None:
+    RES.append(bool(ok))
+    print(("[ok] " if ok else "[FAIL] ") + name + ("" if ok or detail is None else f"  -> {str(detail)[:600]}"))
+
+
+def read(p: str) -> str:
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def static() -> None:
+    js, css, lab = read(os.path.join(NQ, "x-gl.js")), read(os.path.join(NQ, "x-gl.css")), read(os.path.join(NQ, "lab-gl.html"))
+    code = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", re.sub(r"/\*.*?\*/", "", js, flags=re.S))
+    check("a. x-gl.js ES5-safe: no let / const / arrow / class / template string",
+          not re.search(r"\b(let|const|class)\s|=>|`", code), re.findall(r"\b(?:let|const|class)\s|=>|`", code)[:5])
+    check("a. one dynamic import() and only inside new Function (Safari 16 / old parsers)", re.sub(r"/\*.*?\*/", "", js, flags=re.S).count("import(") == 1 and "new Function('u', 'return import(u)')" in js)
+    check("a. textContent only (no innerHTML / outerHTML / insertAdjacentHTML / document.write)",
+          not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js + lab))
+    check("a. three.js is the vendored copy (../jarvis/three.module.min.js), no CDN", "../jarvis/three.module.min.js" in js
+          and not re.search(r"https?://", code) and os.path.exists(os.path.join(WEB, "jarvis", "three.module.min.js")))
+    check("a. x-gl.js <= 120 KB, x-gl.css <= 8 KB", len(js.encode()) <= 120_000 and len(css.encode()) <= 8_000, (len(js), len(css)))
+    check("a. the API: ready, view, ambient.setPrice / setPrices, h.glowMat / glowSprite / textSprite / ringGauge / burst / ribbon, stats",
+          all(k in js for k in ("ready: ready", "view: view", "ambient: ambient", "setPrice:", "setPrices:", "glowMat: glowMat", "glowSprite: glowSprite",
+                                "textSprite: textSprite", "ringGauge: ringGauge", "burst: burst", "ribbon: ribbon", "stats: function")))
+    check("a. DPR capped at 2; context loss handled; views watched (IntersectionObserver) and the hidden tab stops the loop",
+          "Math.min(dp, 2)" in js and "webglcontextlost" in js and "webglcontextrestored" in js and "IntersectionObserver" in js and "visibilitychange" in js)
+    check("a. palette only: violet / gold / mint / red, no cyan", "#9d59ee" in js and "#f1c14b" in js and "#77db89" in js
+          and not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee", js + css, re.I))
+    check("a. the lab says DEMO", lab.count("DEMO") >= 4)
+
+
+def serve():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a, **k):  # quiet
+            pass
+    h = functools.partial(Q, directory=WEB)
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s
+
+
+def browser() -> None:
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as e:  # noqa: BLE001
+        print(f"SKIP b-d. browser part: {e.__class__.__name__}")
+        return
+    s = serve()
+    url = f"http://127.0.0.1:{s.server_address[1]}/nq/lab-gl.html"
+    with sync_playwright() as pw:
+        try:
+            b = pw.chromium.launch(args=ARGS)
+        except Exception:  # noqa: BLE001  (pip playwright newer than the pre-installed browser)
+            b = pw.chromium.launch(args=ARGS, executable_path=next(os.path.join(r, f) for r, _, fs in os.walk("/opt/pw-browsers") for f in fs if f in ("chrome", "headless_shell")))
+        # b. live
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+        ctx.add_init_script(COUNT)
+        p = ctx.new_page()
+        errs: list[str] = []
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.stats().live && NQX.gl.stats().frames > 5", timeout=20000)
+        p.click("#more")
+        p.wait_for_timeout(1200)
+        st = p.evaluate("NQX.gl.stats()")
+        check("b. 5 views mounted on ONE WebGL context (the page's only one)", st["views"] >= 5 and p.evaluate("window.__glctx()") == 1,
+              (st, p.evaluate("window.__glctx()")))
+        check("b. the ambient draws, quality high, DPR <= 2", st["ambient"] and st["quality"] == "high" and st["dpr"] <= 2, st)
+        far0 = p.evaluate("document.getElementById('vFar').__nqgl.frames")
+        check("b. the view below the fold has not rendered", far0 == 0 and "vFar" not in st["rendering"], (far0, st["rendering"]))
+        check("b. on-screen views render; each has its 2D copy canvas", "vRibbon" in st["rendering"] or "vOrb" in st["rendering"]
+              and p.evaluate("document.querySelectorAll('.nqgl-view .nqgl-cv').length") >= 5, st)
+        ring_a = p.evaluate("document.getElementById('vRing').__nqgl.frames")
+        p.wait_for_timeout(800)
+        ring_b = p.evaluate("document.getElementById('vRing').__nqgl.frames")
+        check("b. a still view (the ring) stops once its tween is done", ring_a > 0 and ring_b == ring_a, (ring_a, ring_b))
+        p.evaluate("document.getElementById('vFar').scrollIntoView()")
+        p.wait_for_timeout(1000)
+        st2 = p.evaluate("NQX.gl.stats()")
+        far1 = p.evaluate("document.getElementById('vFar').__nqgl.frames")
+        orb_a = p.evaluate("document.getElementById('vOrb').__nqgl.frames")
+        p.wait_for_timeout(500)
+        orb_b = p.evaluate("document.getElementById('vOrb').__nqgl.frames")
+        check("b. scrolled to: the far view renders, the ones now off screen stop", far1 > 0 and "vFar" in st2["rendering"] and orb_a == orb_b,
+              (far1, st2["rendering"], orb_a, orb_b))
+        p.evaluate("""(() => { const g = document.querySelector('.nqgl-canvas').getContext('webgl2'); window.__lc = g.getExtension('WEBGL_lose_context'); window.__lc.loseContext(); })()""")
+        p.wait_for_function("NQX.gl.stats().lost", timeout=5000)
+        p.evaluate("window.__lc.restoreContext()")
+        p.wait_for_function("!NQX.gl.stats().lost", timeout=5000)
+        f_a = p.evaluate("document.getElementById('vFar').__nqgl.frames")
+        p.wait_for_timeout(700)
+        f_b = p.evaluate("document.getElementById('vFar').__nqgl.frames")
+        check("b. context lost -> restored -> the view draws again, still 1 context", f_b > f_a and p.evaluate("window.__glctx()") == 1, (f_a, f_b))
+        check("b. 0 page errors", not errs, errs)
+        ctx.close()
+        # b2. both draw modes, forced: blit (2D copy in the DOM) and direct (scissor into the shared canvas, host card lets it through)
+        for mode in ("blit", "direct"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844})
+            ctx.add_init_script(COUNT)
+            p = ctx.new_page()
+            errs = []
+            p.on("pageerror", lambda e: errs.append(str(e)))
+            p.goto(url + "?gl=high&glmode=" + mode)
+            p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
+            p.wait_for_timeout(600)
+            st = p.evaluate("NQX.gl.stats()")
+            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole')]; })()")
+            want = [True, mode, mode == "direct", mode == "direct"]
+            check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
+                  [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
+            ctx.close()
+        # c. no WebGL
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script(NOGL)
+        p = ctx.new_page()
+        errs = []
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(url)
+        p.wait_for_function("NQX.gl.quality === 'off'", timeout=20000)
+        p.wait_for_timeout(300)
+        n_view = p.evaluate("document.querySelectorAll('.nqgl-view').length")
+        n_post = p.evaluate("document.querySelectorAll('.nqgl-view.nqgl-poster').length")
+        check("c. WebGL disabled: quality off, every view is a poster (never blank)", n_view >= 4 and n_post == n_view, (n_view, n_post))
+        check("c. the lane's own poster draws (the ring's 2D number)", p.evaluate("!!document.querySelector('#vRing .poster-num')"))
+        check("c. the CSS background shows (no WebGL canvas visible)", p.evaluate(
+            "getComputedStyle(document.querySelector('.nqgl-bg')).visibility === 'visible' && !document.querySelector('.nqgl-canvas')"))
+        check("c. 0 page errors", not errs, errs)
+        ctx.close()
+        # d. reduced motion
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        p = ctx.new_page()
+        got: list[str] = []
+        p.on("request", lambda r: got.append(r.url))
+        p.goto(url)
+        p.wait_for_timeout(1500)
+        check("d. reduced motion: off, posters, three.js never downloaded", p.evaluate("NQX.gl.quality") == "off"
+              and p.evaluate("document.querySelectorAll('.nqgl-poster').length") >= 4 and not any("three.module" in u for u in got))
+        ctx.close()
+        b.close()
+    s.shutdown()
+
+
+def main() -> int:
+    static()
+    if "--no-browser" not in sys.argv:
+        browser()
+    bad = RES.count(False)
+    print(f"\n{len(RES) - bad}/{len(RES)} passed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

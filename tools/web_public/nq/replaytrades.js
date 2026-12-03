@@ -5,7 +5,7 @@
 // Data (GET only, same as the NQ chart): ../status_feed.json, the PC's status post (../pc_feed.js fetchLatest: ext "at" + board.trades),
 // the chart posts of the last 12 h (nqbars.js feedUrls, signed lines only when the feed pins a key) and, for an older day,
 // replay/<day>.json (the theater's bars). Text only through textContent; no storage; nothing here trades. Hook: window.NQTRADES.
-import * as L from './livecore.js?v=3';
+import * as L from './livecore.js?v=3e6';
 import * as B from './nqbars.js?v=b2';
 import * as C from './replaycore.js?v=1';
 

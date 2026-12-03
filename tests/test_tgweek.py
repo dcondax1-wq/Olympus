@@ -80,8 +80,8 @@ def main():
     js = open(os.path.join(ROOT, "tools", "web_public", "nq", "braincore.js"), encoding="utf-8").read()
     check("the phone's NQ Brain plan: 'Half day: closes 13:15 ET' (braincore.js, cache v7 through brain.js / brain.html)",
           "`Half day: closes ${str(brief.early_close, 80)} ET`" in js
-          and "braincore.js?v=10" in open(os.path.join(ROOT, "tools", "web_public", "nq", "brain.js"), encoding="utf-8").read()
-          and 'src="brain.js?v=10"' in open(os.path.join(ROOT, "tools", "web_public", "nq", "brain.html"), encoding="utf-8").read())
+          and "braincore.js?v=" in open(os.path.join(ROOT, "tools", "web_public", "nq", "brain.js"), encoding="utf-8").read()
+          and 'src="brain.js?v=' in open(os.path.join(ROOT, "tools", "web_public", "nq", "brain.html"), encoding="utf-8").read())
     from engine import live_board as LB
     nw = LB.next_windows(ts(2026, 11, 27, 8), [(120, 930)], n=1)
     check("the phone's next window Fri: 'Fri 02:00-13:00 ET', early_close 13:15", nw and nw[0]["label"] == "Fri 02:00-13:00 ET"

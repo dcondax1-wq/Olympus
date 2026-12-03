@@ -3,14 +3,16 @@ does not have, "account does not exist", yet the 50K's eval ledger kept -$965.20
 previous days at 18:00 and the per-trade void, engine/live.py _void_unplaced_exits, could no longer see it).
 
 void_days(days, folder): the earlier trading days (YYYY-MM-DD keys of LiveBot._eval_prev) to set to $0: NinjaTrader's Log
-for that calendar date (<NinjaTrader 8>\\log\\log.YYYYMMDD.*.txt) refused at least one of the bot's PLACE orders with
+lines of that TRADING day (18:00 ET the evening before on; e7 2026-12-02, was the calendar date's file) (<NinjaTrader 8>\\log\\log.YYYYMMDD.*.txt) refused at least one of the bot's PLACE orders with
 "account does not exist" and shows no Execution at all (nothing filled on any account). A day without its log file, or
 with any fill, is left as booked. Read-only; never raises.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import glob
 import os
+import time
 
 
 def _log_text(folder: str, day: str) -> str | None:
@@ -18,7 +20,7 @@ def _log_text(folder: str, day: str) -> str | None:
     if not fs:
         return None
     out = []
-    for f in fs:
+    for f in sorted(fs):
         try:
             with open(f, encoding="utf-8", errors="replace") as fh:
                 out.append(fh.read())
@@ -27,12 +29,46 @@ def _log_text(folder: str, day: str) -> str | None:
     return "\n".join(out)
 
 
+def _line_day(line: str) -> str | None:
+    """The CME trading day of one Log line (its PC-local time, read as ET: 18:00 and later = the next day), None when the
+    line has no readable time."""
+    try:
+        loc = _dt.datetime.strptime(line[:19], "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    try:
+        from .ninjatrader import ET
+        et = _dt.datetime.fromtimestamp(time.mktime(loc.timetuple()), ET).replace(tzinfo=None)
+    except Exception:
+        et = loc
+    d = et.date() + _dt.timedelta(days=1) if et.hour >= 18 else et.date()
+    return d.isoformat()
+
+
 def refused_day(folder: str, day: str) -> bool:
-    txt = _log_text(folder, day)
-    if not txt:
+    """True only when the trading day's lines (18:00 ET the evening before -> 17:00 ET; e7 2026-12-02: the logs of the
+    calendar day before AND the day itself) show a refused PLACE ("account does not exist") and no Execution. A fill
+    line whose time cannot be read, or a missing / unreadable log of the day itself, = not void."""
+    try:
+        d0 = _dt.date.fromisoformat(day)
+    except ValueError:
         return False
-    low = txt.lower()
-    return "place;" in low and "account does not exist" in low and "execution=" not in low
+    if _log_text(folder, day) is None:
+        return False
+    texts = [_log_text(folder, (d0 - _dt.timedelta(days=1)).isoformat()) or "", _log_text(folder, day) or ""]
+    refused = False
+    cur = None
+    for txt in texts:
+        for line in txt.splitlines():
+            ld = _line_day(line)
+            if ld is not None:
+                cur = ld
+            low = line.lower()
+            if "execution=" in low and (ld is None and cur is None or (ld or cur) == day):
+                return False
+            if (ld or cur) == day and "place;" in low and "account does not exist" in low:
+                refused = True
+    return refused
 
 
 def void_days(days: dict, folder: str | None) -> list:

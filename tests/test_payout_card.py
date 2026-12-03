@@ -202,8 +202,53 @@ def part_g():
     check("g3 the module never writes control/command.json or arms anything", "command.json" not in me and "arm(" not in me)
 
 
+def part_h():
+    """e2-bestday 2026-12-03: "bd" = NinjaTrader's own best day this cycle (data/nt_recon.json day $, from the cycle start)."""
+    tmp = tempfile.mkdtemp(prefix="pcard_bd_")
+    try:
+        os.makedirs(os.path.join(tmp, "data"))
+        rec = {"t": int(AFTER), "hist": [
+            {"day": "2026-11-14", "rows": [{"label": "ATLAS funded 25K", "nt_day": 900.0}]},          # before the cycle: out
+            {"day": "2026-11-20", "rows": [{"label": "ATLAS funded 25K", "nt_day": 380.0}, {"label": "Zlarior 50K", "nt_day": 2000.0}]},
+            {"day": "2026-12-01", "rows": [{"label": "ATLAS funded 25K", "nt_day": 400.0}]},
+            {"day": "2026-12-02", "rows": [{"label": "ATLAS funded 25K", "nt_day": -120.0}]}]}
+        json.dump(rec, open(os.path.join(tmp, "data", "nt_recon.json"), "w"))
+        check("h1 the NinjaTrader best day from the cycle start: $400 (not the 50K's $2,000, not a day before the cycle)",
+              C.nt_best_day(tmp, "2026-11-17") == 400.0, C.nt_best_day(tmp, "2026-11-17"))
+        check("h2 a later cycle start (after a payout) drops the older days", C.nt_best_day(tmp, "2026-12-02") is None
+              or C.nt_best_day(tmp, "2026-12-02") <= 0, C.nt_best_day(tmp, "2026-12-02"))
+        check("h3 no recon file: None", C.nt_best_day(os.path.join(tmp, "none"), "2026-11-17") is None)
+        p = C.plan(tr(cycle_start="2026-11-17", best_day=514.0), 883.0, "2026-12-02")
+        check("h4 the plan keeps the cycle start", p.get("cycle_start") == "2026-11-17", p.get("cycle_start"))
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p, None))
+        check("h5 lead RT D3: NinjaTrader $400 (only reconciled days) vs the book $514, cycle $883: never shown as 50% OK; the building "
+              "card stays off (same verdict as the book: over 50%)", C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
+        pe = C.plan(tr(cycle_start="2026-11-17", best_day=514.0, profit=1563.0, cycle_profit=1563.0), 1563.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(pe, None))
+        t = C.read_tiny(tmp, now=AFTER)
+        check("h5b posted anyway: bd = max(NinjaTrader $400, book $514) = $514 (the conservative side), bdb $514",
+              t is not None and t.get("bd") == 514 and t.get("bdb") == 514, t)
+        rec["hist"][2]["rows"][0]["nt_day"] = 600.0          # NinjaTrader $600 over 50% of $883, the book $300 under
+        json.dump(rec, open(os.path.join(tmp, "data", "nt_recon.json"), "w"))
+        p6 = C.plan(tr(cycle_start="2026-11-17", best_day=300.0), 883.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p6, None))
+        t = C.read_tiny(tmp, now=AFTER)
+        check("h6 NinjaTrader $600 over 50% while the book's $300 is under: posted although building (it flips the verdict), bd 600",
+              t is not None and t.get("bd") == 600 and t.get("bdb") == 300, t)
+        raw = json.dumps(t, separators=(",", ":"))
+        check("h6b still <= 300 bytes, no account id", len(raw) <= 300 and "MFFU" not in raw, len(raw))
+        p8 = C.plan(tr(cycle_start="2026-11-17", best_day=514.0), 883.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p8, None))
+        check("h8 the same 50% verdict (NinjaTrader $600, book $514, both over): the building card stays off the full post",
+              C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
+        os.remove(os.path.join(tmp, "data", "nt_recon.json"))
+        check("h7 no NinjaTrader days: no bd (the building card stays off the post)", C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
-    for part in (part_a, part_b, part_c, part_d, part_e, part_f, part_g):
+    for part in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h):
         try:
             part()
         except Exception as e:  # noqa: BLE001

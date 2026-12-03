@@ -1161,8 +1161,12 @@ class AccountC:
             if sz["qty"] < 1:
                 why = "size 0 (" + "; ".join(sz["reasons"][-2:]) + ")"
         tgr = float((self.spec.get("params") or {}).get("tgt_r", BZ.TGT_R))
+        tgt_pts = tgr * max(risk, TICK)
+        cap_pts = _num(sz.get("tgt_pts"))     # engine/rapid_blitz: the 30% best-day cap binds -> the OCO limit at the cap price
+        if cap_pts is not None and not (0 < cap_pts < tgt_pts):
+            cap_pts = None
         act = {"sym": sym, "side": "buy" if D == 1 else "sell", "qty": int(sz["qty"]), "stop": _tick(st, D),
-               "target": _tick(fill + D * tgr * max(risk, TICK), D, target=True), "entry": fill, "entry_t": tb, "src": "blitz",
+               "target": _tick(fill + D * (cap_pts or tgt_pts), D, target=True), "entry": fill, "entry_t": tb, "src": "blitz",
                "strategy": "BLITZ"}
         if not why:
             why = self.guard(act, tb, now)
@@ -1175,8 +1179,11 @@ class AccountC:
         self.open_t = tb
         self.prov[tb] = {"key": "blitz", "short": "BLITZ", "qty": q, "dir": D, "est": est, "entry": fill, "stop": act["stop"],
                          "stop_now": act["stop"], "target": act["target"], "t": int(self.clock()), "risk_pts": risk, "day": day, "sig_t": sig_t}
+        if cap_pts:
+            self.prov[tb]["cap_pts"] = round(float(cap_pts), 2)
         self.log("system", f"{head}: ROUTED MARKET {q} MNQ on {self.name} ({int(self.clock()) - tb} s after the open), stop {act['stop']:,.2f} "
-                           f"(1.5 x 5m ATR), OCO limit {act['target']:,.2f} (20R); size {'; '.join(sz['reasons'][-1:])}")
+                           f"(1.5 x 5m ATR), OCO limit {act['target']:,.2f} ({'best-day cap +' + format(cap_pts, 'g') + ' pts' if cap_pts else '20R'}); "
+                           f"size {'; '.join(sz['reasons'][-1:])}")
         rr = self.route(act)
         if rr.get("ok") is not False:
             self._push_entry(act, q)

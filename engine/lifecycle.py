@@ -222,18 +222,31 @@ def detect(f: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ the texts
+def funded_steps(label: str) -> str:
+    """WORKLIST #19 (2026-12-02): the passed push points to the PC Start page one tap (engine/onboard), like the 50K's
+    EVAL PASSED text (engine/eval_life.passed_payload): the owner never sends names or types commands (owner 2026-11-26)."""
+    lab = str(label or "")
+    who = "Zlarior + ATLAS" if "Rapid" in lab else "ATLAS" if lab.startswith("ATLAS") else "Zlarior"
+    cap = ("" if "Rapid" in lab else
+           " MFFU's 50K guide says one Builder funded per user (ATLAS's 25K is one): if MFFU will not activate it, ask support "
+           "(docs/MFFU_SUPPORT_ASKS.md)." if "50K" in lab else
+           " MFFU allows 2 Builder 25K funded per user (ATLAS's is one), 5 funded in all." if "25K" in lab else "")
+    return (f"1) Check MFFU shows PASSED and sign the funded agreement. 2) On the PC Start page tap 'Move {who} here (funded)' on "
+            f"the new account Name (no command; not armed), then START BOT.{cap}")
+
+
 def texts(stage: str, label: str, d: dict) -> tuple:
     """(title, body) of a stage's push, $ first, plain words."""
     size = ("Rapid 25K" if "25K" in label else "Rapid 50K" if "50K" in label else "Rapid") if "Rapid" in label else \
         "25K" if "25K" in label else "50K"
     if stage == "passed":
         return (f"{label} PASSED: {money(d.get('balance'))}",
-                "MFFU locks it until the funded account is issued. Send Claude the new account name. No more orders go to it; "
-                "the other accounts keep trading.")
+                ("MFFU locks it until the funded account is issued. No more orders go to it; the other accounts keep trading. "
+                 + funded_steps(label))[:600])
     if stage == "locked":
         return (f"{label} LOCKED by MFFU",
                 f"Orders are refused ({d.get('why') or 'risk rule'}). The bot stopped sending orders to it (no retries); the other "
-                "accounts keep trading. If it just passed: send Claude the new funded account name.")
+                "accounts keep trading. If it just passed: " + funded_steps(label))
     if stage == "failed":
         return (f"{label} FAILED: {money(d.get('balance'))}",
                 f"The balance reached the max-loss floor {money(d.get('floor'))}. No more orders go to it; the other accounts keep "

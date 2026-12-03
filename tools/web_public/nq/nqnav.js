@@ -1,5 +1,5 @@
 /* NQ nav (night-nq-nav 2026-11-27): ONE line makes any NQ page part of the NQ app.
- *     <script src="nqnav.js?v=7" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
+ *     <script src="nqnav.js?v=7e6" defer></script>          (pages in tools/web_public/nq/; it loads nqnav.css itself)
  * - The dock: Home, Live, Chart, Accounts, Order flow, Brain, PC health; the page you are on lit (gold icon, violet ink that slides between
  *   pages through the View Transitions API; older browsers get a short fade). A page may name its tab: <script ... data-tab="live">.
  *   A tab whose page is not there yet (orderflow.html, pchealth.html, chart.html during the sprint) uses its fallback or hides (HEAD probe,
@@ -66,7 +66,7 @@
     if (s < 48 * 3600) return Math.round(s / 3600) + 'h';
     return Math.round(s / 86400) + 'd';
   }
-  var NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD #2', b25k_2: 'Zlarior 25K #2', of: 'POSEIDON · order flow' };   // engine/brain_glance ids
+  var NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2', of: 'POSEIDON · order flow' };   // engine/brain_glance ids
   function armedOf(lite) {
     var ar = lite && lite.ar, out = [];
     if (!ar || typeof ar !== 'object') return null;
@@ -90,7 +90,7 @@
   function loadFeed() {
     if (w.PC_FEED) return Promise.resolve(w.PC_FEED);
     return new Promise(function (res) {
-      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n12'; s.async = true;
+      var s = d.createElement('script'); s.src = base + '../pc_feed.js?v=n13'; s.async = true;
       s.onload = function () { res(w.PC_FEED || null); }; s.onerror = function () { res(null); };
       d.head.appendChild(s);
     });

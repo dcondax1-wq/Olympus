@@ -11,7 +11,7 @@ const okN = (x) => typeof x === 'number' && Number.isFinite(x);
 const r2 = (v) => Math.round(v * 100) / 100;
 const PAPER = /blitz|acct_c|cloud|paper|backtest/i;
 // week_review.json ids -> the PC account ids the feed uses (tools/week_review.py ACCOUNTS "feed")
-export const WR_TO_PC = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', rapid: 'rapid', atlas25: 'atlas' };
+export const WR_TO_PC = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', rapid: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3', atlas25: 'atlas' };
 export const NT_FRESH_S = 1800;          // an "nt" row older than 30 min is not today's truth any more
 export const SRC_WORD = { nt: 'NinjaTrader', bot: 'estimate (bot fills)', book: 'estimate (bot record)' };
 

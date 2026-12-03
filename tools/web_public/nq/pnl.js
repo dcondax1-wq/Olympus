@@ -1,6 +1,6 @@
 // P&L CALENDAR PAGE (h6-pnlcal 2026-12-02). Rules in pnlcore.js (pure, node-tested); this file fetches and draws.
 // GET only: ./week_review.json + the PC's public status post (window.NQ_FEED). Text only through textContent. Sends nothing, stores nothing.
-import * as C from './pnlcore.js?v=1';
+import * as C from './pnlcore.js?v=1e6';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
