@@ -89,6 +89,7 @@ export function step(s, t, ms, gap, work, maxQ, minQ) {
   if ((gap || 0) !== s.gap) { s.gap = gap || 0; clearWin(s); s.warm = Math.max(s.warm, 10); s.tWarm = 0; return s; }   // a new deliberate cap
   if (s.warm > 0) {                                                                            // warm-up: 20 frames or 1 s, whichever is first
     if (!s.tWarm) s.tWarm = t;
+    if (!s.tChange) s.tChange = t;                                                            // f2-budget: the first climb waits upAfterMs from the FIRST frame, not from page start
     if (--s.warm > 0 && t - s.tWarm < 1000) return s;
     s.warm = 0;
   }

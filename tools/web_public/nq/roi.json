@@ -1,14 +1,14 @@
 {
  "v": 1,
- "made": "2026-11-27",
+ "made": "2026-12-03",
  "rows": [
   {
    "key": "mffu_builder_50k",
    "name": "Builder 50K",
    "price": 91.8,
    "cap": 1,
-   "used": 1,
-   "free": 0,
+   "used": 0,
+   "free": 1,
    "markets": {
     "H2": {
      "pass": 83.3,
@@ -70,8 +70,8 @@
    "name": "Builder 25K",
    "price": 63.0,
    "cap": 2,
-   "used": 2,
-   "free": 0,
+   "used": 1,
+   "free": 1,
    "markets": {
     "H2": {
      "pass": 82.0,
@@ -133,8 +133,8 @@
    "name": "Rapid EOD 25K",
    "price": 97.2,
    "cap": 3,
-   "used": 1,
-   "free": 1,
+   "used": 0,
+   "free": 3,
    "markets": {
     "H2": {
      "pass": 85.0,
@@ -197,7 +197,7 @@
    "price": 165.0,
    "cap": 3,
    "used": 0,
-   "free": 1,
+   "free": 3,
    "markets": {
     "H2": {
      "pass": 91.0,
@@ -272,18 +272,30 @@
    "src": "docs/ACCOUNT_RULES.md"
   },
   {
+   "name": "Rapid EOD 25K #2 eval",
+   "usd": 97.2,
+   "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"
+  },
+  {
+   "name": "Rapid EOD 25K #3 eval",
+   "usd": 97.2,
+   "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"
+  },
+  {
    "name": "ATLAS's Builder 25K eval (now funded)",
    "usd": 43.0,
    "usd_hi": 63.0,
    "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"
   }
  ],
- "spent_lo": 295.0,
- "spent_hi": 315.0,
+ "spent_lo": 489.4,
+ "spent_hi": 509.4,
  "slots": {
-  "used": 4,
+  "used": 1,
   "cap": 5
  },
+ "held": 6,
+ "funded": 1,
  "markets": {
   "H2": "2026 Jul-Oct-like (the fair test)",
   "H1": "2026 Jan-Jun-like (good)",
@@ -296,7 +308,7 @@
   "key": "mffu_rapid_eod_50k",
   "name": "Rapid EOD 50K",
   "price": 165.0,
-  "line": "Best next buy: a Rapid EOD 50K at $165.00 (your last free funded slot). In a 2026-like market it returns about $54 per $1 of fees, $13,100 in 6 months, first payout in about 2.2 months. In a 2025-like market it loses about $303 in 6 months, so buy it only while LIT is trading like 2026.",
+  "line": "Best next buy: a Rapid EOD 50K at $165.00 (4 free funded slots of MFFU's 5). In a 2026-like market it returns about $54 per $1 of fees, $13,100 in 6 months, first payout in about 2.2 months. In a 2025-like market it loses about $303 in 6 months, so buy it only while LIT is trading like 2026.",
   "card": "Decide the 'plan-rapid50k-max2-rebuys' card first (the fleet plan's #1 move)"
  }
 }

@@ -163,7 +163,7 @@ def plan(t: dict, nt_profit=None, today: str | None = None) -> dict:
             "keep": round(prof - (amount if eligible else 0.0), 2), "eligible_from": efrom, "cycle_profit": cprof,
             "cycle_days": cdays, "cycle_days_need": cneed, "best_day": best, "pace": pace, "eta_eligible": eta_min,
             "eta_plan": eta_plan, "days": days, "why": why[:4], "lost": lost, "stop4": n >= 4,
-            "acct_start": str(t.get("start") or "")}
+            "acct_start": str(t.get("start") or ""), "cycle_start": str(t.get("cycle_start") or t.get("start") or "")}
 
 
 def line(p: dict) -> str:
@@ -185,6 +185,13 @@ def line(p: dict) -> str:
 def card_id(p: dict) -> str:
     st = str(p.get("acct_start") or "").replace("-", "")[:8] or "0"
     return f"atlas-payout{int(p.get('next_n') or 1)}-{st}"
+
+
+def _hol(day) -> str:
+    """WORKLIST #10: the holiday payout-timing line (payout_autopilot.holiday_note) with a leading space, or ''."""
+    from . import payout_autopilot as PA
+    h = PA.holiday_note(day) if day else ""
+    return " " + h if h else ""
 
 
 def card(p: dict) -> dict:
@@ -209,7 +216,8 @@ def card(p: dict) -> dict:
             "impact_usd": int(round(p["to_you"])), "options": ["yes", "no", "later"], "status": "open",
             "recommend": rec, "recommend_why": rwhy,
             "source": "engine/payout_card.py on the PC (data/payout_card.json, status block pyc) + NinjaTrader's cash",
-            "applies": "YES = you request it in the MFFU dashboard yourself (Payouts); nothing changes in the bot.",
+            "applies": "YES = you request it in the MFFU dashboard yourself (Payouts); nothing changes in the bot."
+                       + _hol(p.get("today")),
             "risk": f"After it MFFU's floor sits at +$100; the {usd(p['buffer'])} buffer is what protects the account.",
             "added": p.get("today") or dt.date.today().isoformat(), "from": "payout_card"}
 
@@ -292,6 +300,7 @@ def alerts(p: dict, view: dict | None, now, sent: dict | None = None) -> list:
                 f"{usd(p['amount'])}, {usd(p['to_you'])} reaches you, {usd(p['keep'])} stays in. Payout {n} of 4."
                 + ("" if p.get("ready") else f" Your plan waits for {usd(p['ask_amount'])} at {usd(p['ask_goal'])}: the Decide card asks.")
                 + " " + steps)
+        title, body = PA.with_holiday(title, body, day)             # WORKLIST #10: last, never cutting a step
         out.append({"key": key, "covered": False, "title": title[:120], "body": body[:600]})
     elif ap_ready and ap_amt > 0:
         key = f"pcard:hold:{st}:{n}"
@@ -371,6 +380,25 @@ def tick(now=None, root: str = ROOT, sender=None, pv=None) -> dict:
         return {"error": e.__class__.__name__, "alerts": []}
 
 
+def nt_best_day(root: str = ROOT, cycle_start: str | None = None, label: str = NAME) -> float | None:
+    """e2-bestday 2026-12-03: NinjaTrader's OWN best day of this payout cycle (MFFU's 50% rule): the largest day $ of this account in
+    data/nt_recon.json (engine/nt_recon: NinjaTrader's cash change close to close, a detected payout added back) from cycle_start on.
+    None = no NinjaTrader day in the cycle yet. Never raises."""
+    try:
+        st = _rj(os.path.join(root, "data", "nt_recon.json"))
+        best = None
+        for h in (st or {}).get("hist") or []:
+            if not isinstance(h, dict) or (cycle_start and str(h.get("day") or "") < str(cycle_start)):
+                continue
+            for r in h.get("rows") or []:
+                v = _f(r.get("nt_day")) if isinstance(r, dict) and r.get("label") == label else None
+                if v is not None and (best is None or v > best):
+                    best = v
+        return None if best is None else round(best, 2)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | None:
     """The status post's "pyc" block from data/payout_card.json (None when missing, older than 6 h, or nothing to act on: still
     building with the book within $5 of NinjaTrader; red team 2026-12-02: the two ext posts have ~400 B left for pyc + pps + recon)."""
@@ -381,9 +409,22 @@ def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | N
     if now - (_f(st.get("t"), 0.0) or 0.0) > max_age_s:
         return None
     p = st["plan"]
-    if src_state(p) == "building" and abs(_f(p.get("gap"), 0.0) or 0.0) <= SAME_USD:
+    bdn = nt_best_day(root, p.get("cycle_start") or None)
+    bdb = _f(p.get("best_day"))
+    # lead RT 2026-12-03 (D3): NinjaTrader's days are only the RECONCILED ones (after 18:05 ET), so today's big day can be missing: the
+    # 50% rule takes the larger of NinjaTrader's and the book's best day (the conservative side), never NinjaTrader's alone
+    bd = None if bdn is None else (bdn if bdb is None else max(bdn, bdb))
+    half = 0.5 * (_f(p.get("cycle_profit"), 0.0) or 0.0)
+    # news only when NinjaTrader's best day flips MFFU's 50% verdict against the book's (the ext posts are full: no post for a few $)
+    bd_news = bd is not None and (bdb is None or (bd <= half) != (bdb <= half))
+    if src_state(p) == "building" and abs(_f(p.get("gap"), 0.0) or 0.0) <= SAME_USD and not bd_news:
         return None                                # rt: the ext posts are full; "building" with no book gap tells nobody anything
-    return tiny(p, card_on=card_id(p) in (st.get("cards") or {}))
+    out = tiny(p, card_on=card_id(p) in (st.get("cards") or {}))
+    if out is not None and bd is not None:
+        out["bd"] = round(bd)                      # e2-bestday: max(NinjaTrader's best day this cycle, the book's): the phone's 50% rule
+        if bdb is not None:
+            out["bdb"] = round(bdb)                # the book's, for "NinjaTrader $X, the book $Y"
+    return out
 
 
 def main(argv=None) -> int:

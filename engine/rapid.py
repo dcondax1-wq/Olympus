@@ -555,8 +555,40 @@ def _open_leg(ad, d=None):
         if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES:
             ld = int(lg.get("dir") or (1 if str(lg.get("side") or "").upper() == "BUY" else -1))
             if d is None or ld == d:
+                _stale_closing(ad, lg)
                 return lg
     return None
+
+
+# find-bot-stalealert (red team): a 'closing' leg the partner lane never resolves (its account has a problem and stops
+# ticking, NinjaTrader frozen) keeps every guard above failing closed all day, silently. Once a guard has seen the same
+# closing leg for STALE_CLOSING_S, that leg's own adapter raises ONE alert (per leg, per process). Never raises.
+STALE_CLOSING_S = 600
+_STALE_SEEN: dict = {}
+_STALE_CLOCK = None                     # tests: a fake clock; None = time.time
+
+
+def _stale_closing(ad, lg):
+    try:
+        if lg.get("status") != "closing":
+            return
+        import time as _t
+        now = float((_STALE_CLOCK or _t.time)())
+        key = (id(ad), str(lg.get("entry_id") or id(lg)))
+        rec = _STALE_SEEN.setdefault(key, {"first": now, "said": False})
+        if rec["said"] or now - rec["first"] < STALE_CLOSING_S:
+            return
+        rec["said"] = True
+        mins = int((now - rec["first"]) // 60)
+        side = "LONG" if int(lg.get("dir") or 0) == 1 or str(lg.get("side") or "").upper() == "BUY" else "SHORT"
+        text = (f"{side} {lg.get('instrument') or 'MNQ'} close on {getattr(ad, 'account', '?')} not confirmed by NinjaTrader for "
+                f"{mins} min: entries that would trade against it (or share the account) are blocked - check NinjaTrader "
+                "Positions / Orders (flatten by hand if it is still open)")
+        risk = getattr(ad, "_risk", None)
+        if callable(risk):
+            risk(text, alert=True)
+    except Exception:
+        pass
 
 
 class RapidAtlas(AB.AccountB):
@@ -736,6 +768,14 @@ class RapidAtlas(AB.AccountB):
             pv = ab.prov.get(int(ab.open_t)) or {}
             if int(pv.get("dir") or 0) == -d:
                 return f"ATLAS's 25K holds a {'SHORT' if d == 1 else 'LONG'} position"
+        if ab is not None and ab is not self:
+            # find-bot 2026-12-02: B's close sent (open_t already None) but not confirmed by NinjaTrader: the opposite side
+            # still waits (hedge across accounts), as account C's _leg_opposite does
+            try:
+                if _open_leg(getattr(ab, "adapter", None), -d):
+                    return f"ATLAS's 25K close of its {'SHORT' if d == 1 else 'LONG'} is not confirmed by NinjaTrader yet"
+            except Exception:
+                return "ATLAS's 25K: NinjaTrader state unreadable (fails closed)"
         return None
 
     def news_at(self, now, pre=None, post=None):
@@ -905,6 +945,28 @@ def build_atlas(bot, blk: dict | None, slot: str = "rapid", **kw):
 
 
 # ---------------------------------------------------------------------------------------------------------------- status
+def _status_anchor(account: str, sp: str, start: str | None) -> dict | None:
+    """The eval anchor of this account for the status text (display only): data/eval_anchor.json by its Name, or the bot's own
+    NinjaTrader day-close anchor (broker_balance.json) for this eval; the newest as_of wins. None = no anchor. Never raises."""
+    try:
+        from . import broker_balance as BB
+        from . import eval_life as EL
+        from . import sizing as sz
+        f = EL.load_anchor(account, path=os.path.join(sp, EL.ANCHOR_FILE), main=False)
+        b = None
+        try:
+            with open(os.path.join(sp, BB.STATE_FILE), encoding="utf-8") as fh:
+                rec = ((json.load(fh) or {}).get("accounts") or {}).get(str(account).strip()) or {}
+            if rec.get("eval_start") == (start or None):
+                b = rec.get("anchor")
+        except (OSError, ValueError, AttributeError):
+            b = None
+        a = sz.newest_anchor(f, b)
+        return None if a and start and a["as_of"] < str(start) else a
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def status(p: str | None = None, state_path: str | None = None, slot: str = "rapid") -> dict:
     if p is None and slot in SLOTS[1:]:
         p = slot_path(slot)
@@ -936,6 +998,11 @@ def status(p: str | None = None, state_path: str | None = None, slot: str = "rap
             days[str(d)] = round(days.get(str(d), 0.0) + float(pnl), 2)
     paid = sum(float(v) for v in (blk.get("payouts") or {}).values()) if funded else 0.0
     bal = P["start"] + sum(days.values()) - paid
+    anc = None if funded else _status_anchor(blk["account"], sp, start)
+    if anc:
+        # f1-roomtext 2026-12-03: NinjaTrader's day-close balance (it holds every lane's trades and hand trades on this account)
+        # + this account's closes after it; the lane-only sum missed the ATLAS lane (the 25K #2 read $375 of room, real ~$1,000)
+        bal = anc["balance"] + sum(v for d, v in days.items() if d[:10] > anc["as_of"])
     out = {"on": True, "account": blk["account"], "stage": blk.get("stage") or "eval", "armed": blk.get("armed") is True,
            "start": start, "balance": round(bal, 2), "days_traded": len([v for v in days.values() if abs(v) > 1e-9]),
            "today_net": round(days.get(_today(), 0.0), 2), "label": nm}   # today_net: engine/payout_autopilot's $10k-day check

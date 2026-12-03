@@ -1440,6 +1440,73 @@ def t_redteam_1121():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ------------------------------------------------------------------------------------------------ e7: hand trades
+def t_hand_hedge_e7():
+    """e7 2026-12-02: the keep-alive gate asks engine.hand_hedge (a hand position the other way on ANY MFFU account, or
+    open P&L NinjaTrader's files cannot explain) before its order, like every strategy entry (MFFU: no hedging)."""
+    print("e7. keep-alive vs a hand trade (hand_hedge)", flush=True)
+    from engine import hand_hedge as HH
+    orig = HH.opposite_hand
+    for blocked in (True, False):
+        env = Env()
+        try:
+            bot = Bot(env.tmp, env.adapter(), env.now)
+            seen = []
+
+            def fake(d, b, router=None, own=None, now=None, notify=None, _bl=blocked):
+                seen.append(d)
+                return "hedging guard: NinjaTrader shows SHORT 1 NQ on account ..0001 (a hand trade?)" if _bl else None
+            HH.opposite_hand = fake
+            g = K.targets(bot)[0]
+            why = K._gate(bot, g, "mffu_builder_50k", ts(2026, 11, 20, 15, 33, 2), PX, ts(2026, 11, 20, 15, 32), K.load_config(bot))
+            if blocked:
+                check("a hand SHORT on another account: the keep-alive BUY is refused by the hedging guard",
+                      isinstance(why, str) and "hedging guard" in why and seen == [1], (why, seen))
+            else:
+                check("no hand position: the gate passes and asked the guard for the BUY side",
+                      isinstance(why, dict) and why.get("side") == "buy" and seen == [1], (why, seen))
+        finally:
+            HH.opposite_hand = orig
+            env.done()
+
+
+def t_hedge_stuck_d2():
+    """D2 red team 2026-12-03: a stuck unexplained-P&L read (hand_hedge.pnl_blind) blocks the keep-alive every day: MFFU's
+    7-day clock runs on. After the 2nd session in a row blocked all window by the hedging guard: ONE extra alert naming the
+    fix, and the PC checklist (engine/pc_checklist.need) shows it; a keep-alive that passes clears it."""
+    print("e7-D2. the hedging guard blocks 2 sessions in a row: one alert + the phone checklist", flush=True)
+    from engine import hand_hedge as HH
+    from engine import pc_checklist as PCK
+    orig = HH.opposite_hand
+    env = Env()
+    hook(env)
+    try:
+        HH.opposite_hand = lambda *a, **k: ("hedging guard: NinjaTrader shows open P&L $35 on account ..0001 but no position "
+                                           "file for it (NinjaTrader restarted?)")
+        bot = Bot(env.tmp, env.adapter(), env.now)
+        replay(env, bot, ts(2026, 11, 20, 8), ts(2026, 11, 20, 17))
+        stuck = [p for k, p in env.alerts if str(p.get("key", "")).startswith("ka:hedge2:")]
+        check("D2: Fri blocked all window by the hedging guard: no entry, no 'stuck' alert yet (1 session)",
+              not env.entries("Sim101") and not stuck, [p.get("key") for _, p in env.alerts])
+        replay(env, bot, ts(2026, 11, 23, 8), ts(2026, 11, 23, 17))
+        stuck = [p for k, p in env.alerts if str(p.get("key", "")).startswith("ka:hedge2:")]
+        check("D2: Mon blocked again (2 sessions in a row): ONE alert naming the fix (restart NinjaTrader / flatten)",
+              len(stuck) == 1 and "2 sessions in a row" in stuck[0]["body"] and "NinjaTrader" in stuck[0]["body"], stuck)
+        hs = K.hedge_stuck(path=K.state_path_for(bot), now=ts(2026, 11, 23, 17))
+        check("D2: K.hedge_stuck lists the account for the PC checklist", hs == ["Zlarior 50K"], hs)
+        nd = PCK.need({"nt": [1, 1, 1], "acc": [["Zlarior 50K", 1, 1, 1]], "kah": hs})
+        check("D2: the phone checklist's one thing names it", nd and nd.get("k") == "ka_hedge" and "Zlarior 50K" in nd["t"], nd)
+        HH.opposite_hand = orig
+        replay(env, bot, ts(2026, 11, 24, 8), ts(2026, 11, 24, 17))
+        check("D2: the guard clears, the keep-alive goes and the stuck mark is gone",
+              len(env.entries("Sim101")) == 1 and K.hedge_stuck(path=K.state_path_for(bot), now=ts(2026, 11, 24, 17)) == [],
+              (env.entries("Sim101"), K.hedge_stuck(path=K.state_path_for(bot), now=ts(2026, 11, 24, 17))))
+    finally:
+        HH.opposite_hand = orig
+        K.ALERT_HOOK = None
+        env.done()
+
+
 def main() -> int:
     t_plan()
     t_one()
@@ -1467,6 +1534,8 @@ def main() -> int:
     t_more_stops()
     t_words()
     t_redteam_1121()
+    t_hand_hedge_e7()
+    t_hedge_stuck_d2()
     bad = [n for n, ok in RESULTS if not ok]
     print(f"\n{len(RESULTS) - len(bad)}/{len(RESULTS)} passed" + (f"; FAILED: {bad}" if bad else ""))
     return 1 if bad else 0

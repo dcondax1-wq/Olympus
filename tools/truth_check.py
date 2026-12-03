@@ -39,7 +39,12 @@ FEEDS = ["home.json", "data.json", "trading/trades.json", "business/payday.json"
 ACCTS = {"z50k": {"name": "Zlarior 50K", "pc": ("mffu50k_eval", "lit"), "plan": "builder50k", "biz": "zlarior"},
          "z25k2": {"name": "Zlarior 25K #2", "pc": ("b25k_2",), "plan": "builder25k", "biz": "fresh25"},
          "atlas": {"name": "ATLAS 25K", "pc": ("atlas", "acct_b"), "plan": "builder25k", "biz": "atlas"},
-         "rapid": {"name": "Rapid EOD 25K", "pc": ("rapid",), "plan": "rapideod25", "biz": "rapid1"}}
+         "rapid": {"name": "Rapid EOD 25K", "pc": ("rapid",), "plan": "rapideod25", "biz": "rapid1"},
+         # e6-rapid23: the 2nd / 3rd Rapid (engine/rapid slots rapid2 / rapid3), their own accounts
+         "rapid2": {"name": "Rapid EOD 25K #2", "pc": ("rapid2",), "plan": "rapideod25", "biz": "rapid2"},
+         "rapid3": {"name": "Rapid EOD 25K #3", "pc": ("rapid3",), "plan": "rapideod25", "biz": "rapid3"}}
+# the trades.json account key of each (tools/live_trades.ACCOUNTS)
+AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25", "rapid2": "rapid2", "rapid3": "rapid3"}
 # plan constants a page may print that are not an account's state (start, floors, buffers, targets, payout lines)
 CONST = {25000, 24000, 25100, 26100, 26350, 26500, 26850, 27100, 52600, 26000, 50000, 48000, 50100, 52100, 53000, 53600, 54100, 51000, 24500, 25500, 26250}
 # how old each feed may be before it is called stale (seconds)
@@ -232,7 +237,6 @@ def feed_checks(site: str, now: float, feed_file: str | None = None) -> dict:
         flag("warn", "home.json live.eval", "the 50K eval block (read by older apps) is the cloud's paper twin", money(_f(le["balance"])), money(T["z50k"]["balance"]))
     # trades.json: the last closed trade per account
     tj = _d(F.get("trading/trades.json"))
-    AK = {"z50k": "z50k", "z25k2": "z25k2", "atlas": "atlas25f", "rapid": "rapid25"}
     for k, row in T.items():
         last = row.get("last")
         if not last:

@@ -36,8 +36,9 @@ def part_a():
     P = {r["name"]: r for r in F["rows"]}
     check("a. the owner's real prices: Builder 50K $91.80, 25K $63, Rapid EOD 25K $97.20, Rapid EOD 50K $165",
           [P[n]["price"] for n in ("Builder 50K", "Builder 25K", "Rapid EOD 25K", "Rapid EOD 50K")] == [91.8, 63.0, 97.2, 165.0], P.keys())
-    check("a. MFFU slots today: Builder 50K / 25K full; Rapid EOD 25K and 50K one free (the 5th funded slot)",
-          [P[n]["free"] for n in ("Builder 50K", "Builder 25K", "Rapid EOD 25K", "Rapid EOD 50K")] == [0, 0, 1, 1])
+    check("a. MFFU sim-funded slots today (e6-walk 2026-12-03, lead: funded accounts only, an eval uses none): ATLAS 25K is the one funded -> "
+          "Builder 50K 1 free, Builder 25K 1, Rapid EOD 25K 3, Rapid EOD 50K 3; 1 of 5 used",
+          [P[n]["free"] for n in ("Builder 50K", "Builder 25K", "Rapid EOD 25K", "Rapid EOD 50K")] == [1, 1, 3, 3] and F["slots"] == {"used": 1, "cap": 5})
     b = F["best"]
     check("a. best next buy = the free plan with the most 2026-like $ (Rapid EOD 50K); the line names its 2025-like loss and the card to decide",
           b["key"] == "mffu_rapid_eod_50k" and "2025-like market it loses" in b["line"] and "plan-rapid50k" in b["card"], b)
@@ -61,14 +62,14 @@ console.log(JSON.stringify({ none: { e: none.earnedText, spent: none.spent.text,
 """)
     R = {r["name"]: r for r in o["none"]["rows"]}
     z = R["Builder 50K"]
-    check("b. a plan card: $38 per $1 (2026-like) vs $0.29 (2025-like), payback at the first payout ~1.6 months, slots full = re-buy only",
-          z["goodPer"] == 37.78 and z["badPer"] == 0.29 and any("about 1.6 months" in l for l in z["lines"]) and "re-buy only" in z["slot"]
+    check("b. a plan card: $38 per $1 (2026-like) vs $0.29 (2025-like), payback at the first payout ~1.6 months, its funded slot free (the 50K is an eval)",
+          z["goodPer"] == 37.78 and z["badPer"] == 0.29 and any("about 1.6 months" in l for l in z["lines"]) and z["slot"] == "1 free MFFU slot"
           and z["verdict"] == "+EV only in a 2026-like market", z)
-    check("b. Rapid EOD 50K: one free slot, $54 per $1 in a 2026-like market", R["Rapid EOD 50K"]["free"] and R["Rapid EOD 50K"]["goodPer"] == 54.18, R["Rapid EOD 50K"])
-    check("b. spent so far = $295-$315 (a range: which 25K cost $43 is not recorded); no tracker = 'none recorded yet'; net = -$315 to -$295",
-          o["none"]["spent"] == "$295-$315" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -315, "hi": -295}, o["none"])
-    check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$485 to +$505); a tracker with 0 payouts = '$0 so far'",
-          o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 485, "hi": 505} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
+    check("b. Rapid EOD 50K: a free slot (only ATLAS is funded), $54 per $1 in a 2026-like market", R["Rapid EOD 50K"]["free"] and R["Rapid EOD 50K"]["goodPer"] == 54.18, R["Rapid EOD 50K"])
+    check("b. spent so far = $489-$509 (6 accounts; a range: which 25K cost $43 is not recorded); no tracker = 'none recorded yet'; net = -$509.40 to -$489.40",
+          o["none"]["spent"] == "$489-$509" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -509.4, "hi": -489.4}, o["none"])
+    check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$290.60 to +$310.60); a tracker with 0 payouts = '$0 so far'",
+          o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 290.6, "hi": 310.6} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
     check("b. the honest caveat names the 2025-like market", "2025-like" in o["cav"] and "loses money" in o["cav"])
 
 
@@ -91,9 +92,10 @@ def part_c():
             p.wait_for_timeout(300)
             o = p.evaluate("""() => ({ best: document.getElementById('best').textContent, plans: document.querySelectorAll('.rp').length,
                 bestCard: (document.querySelector('.rp.best h2') || {}).textContent, so: document.getElementById('sofar').textContent, cav: document.getElementById('caveat').textContent })""")
-            check("c. roi.html 390: the best move (Rapid EOD 50K), spent / paid / net, 4 plan cards (the best one marked), the caveat",
-                  "Best next money move" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4 and o["bestCard"] == "Rapid EOD 50K"
-                  and "$295-$315" in o["so"] and "2025-like" in o["cav"], o)
+            check("c. roi.html 390: 'You hold 6 accounts (1 funded)', the best move (Rapid EOD 50K), spent on today's 6 accounts $489-$509, "
+                  "4 plan cards (the best one marked), the caveat",
+                  "You hold 6 accounts (1 funded). If you buy again" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4
+                  and o["bestCard"] == "Rapid EOD 50K" and "Spent on today's 6 accounts" in o["so"] and "$489-$509" in o["so"] and "2025-like" in o["cav"], o)
             check("c. roi.html: taps >= 44 px, no sideways scroll, no text under 12 px, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not p.evaluate(SMALL) and not off and not errs, (AK.taps(p)[:3], p.evaluate(SMALL)[:3], off[:2], errs[:2]))
             if "--shots" in sys.argv:

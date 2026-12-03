@@ -151,6 +151,13 @@ def main() -> int:
         L.open_t = T0 - 600
         check("d. LIT's lane holds a trade: ATLAS blocked (either side)", A.lit_opposite(1) and A.lit_opposite(-1))
         L.open_t = None
+        # find-bot 2026-12-02: LIT's close sent but not confirmed by NinjaTrader (open_t already None, the leg "closing"):
+        # the position may still be there, ATLAS must not open on the same account (as RapidAtlas / ComboAtlas check)
+        keep_ad = L.adapter
+        L.adapter = type("_Ad", (), {"legs": [{"status": "closing", "dir": 1, "side": "BUY", "entry_t": T0 - 600}]})()
+        check("d. LIT's close not confirmed (leg 'closing'): ATLAS blocked (either side)",
+              bool(A.lit_opposite(1)) and bool(A.lit_opposite(-1)), (A.lit_opposite(1), A.lit_opposite(-1)))
+        L.adapter = keep_ad
         b.state = {"model": "lit", "position": pos_at(T0 - 600), "lit": {}}
         check("d. LIT in a trade (on the 50K): ATLAS blocked here too", bool(A.lit_opposite(1)) and bool(A.lit_opposite(-1)))
         b.state = {"model": "lit", "position": None, "lit": {}, "setups": {"short": {"tapped_t": None}}}

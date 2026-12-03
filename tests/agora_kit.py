@@ -77,8 +77,8 @@ def static_kit(app, name, reads=(), storage=None, allow_urls=()):
     check(f"a. the files: {', '.join(names)}", all(os.path.isfile(os.path.join(d, n)) for n in names), [n for n in names if not os.path.isfile(os.path.join(d, n))])
     html, js, core, css = (read(os.path.join(d, n)) for n in ("index.html", f"{app}.js", f"{app}core.js", f"{app}.css"))
     lines = html.splitlines()
-    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o31" in ln), -1)
-    check(f'a. the kit: olympus.css?v=o7, agora.css after it, themes.js, olympus.js?v=o31 data-app="{app}", the intro tag on the very next line',
+    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o32" in ln), -1)
+    check(f'a. the kit: olympus.css?v=o7, agora.css after it, themes.js, olympus.js?v=o32 data-app="{app}", the intro tag on the very next line',
           html.index("../olympus/olympus.css?v=o7") < html.index("../olympus/agora.css") < html.index(f"{app}.css") and "../olympus/themes.js?v=o11" in html
           and f'data-app="{app}"' in lines[i] and lines[i + 1].strip() == INCLUDE and html.count("intro-app.js") == 1, lines[i:i + 2])
     check("a. AGORA: <html data-theme=\"agora\">, the a11y layer and the sound kit, the page is an ES module",
@@ -280,7 +280,7 @@ SIDEWAYS = "() => document.documentElement.scrollWidth <= innerWidth + 1"
 CORNER = """() => { const W = innerWidth, H = innerHeight, bad = [], de = document.documentElement, was = de.classList.contains('framed');
   // in Jarvis's frame the kit never mounts the Ask Jarvis button (olympus.js), so its 72 px pad (body.oly-has-ask) is not there either
   const ask = document.body.classList.contains('oly-has-ask'); document.body.classList.remove('oly-has-ask');
-  de.classList.add('framed'); void de.offsetHeight; window.scrollTo(0, document.documentElement.scrollHeight);
+  de.classList.add('framed'); void de.offsetHeight; window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });   /* f2-nqpage: never a page's smooth scroll (measured mid-way) */
   for (const e of document.querySelectorAll('button, input, select, textarea, summary, a[href]')) { if (/oly-/.test(e.className + ' ' + e.id)) continue; const r = e.getBoundingClientRect(); if (!r.width) continue;
     if (r.right > W - 80 && r.bottom > H - 160 && r.left < W && r.top < H) bad.push(e.id || e.className || e.tagName); }
   if (!was) de.classList.remove('framed');

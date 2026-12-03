@@ -13,7 +13,8 @@ function weekModel(J, todayIso, k7) {
     for (const a of live) if (a.hard === d.day) ev.push({ emoji: '⚠️', t: '', what: `LAST DAY of the MFFU 7-day clock for ${a.nm || 'an account'} (last fill ${ISO(a.lf) ? a.lf.slice(5) : '?'}): a fill by today or the account closes`, lit: ISO(a.act) ? `Keep-alive acts ${a.act.slice(5)} 15:33 if nothing trades` : '' });
     return { day: d.day, wd: d.wd, today: d.day === todayIso, hot: ev.some((e) => e.emoji === '⚠️' || e.emoji === '📰'), events: ev, quiet: !ev.length };
   });
-  return { has: true, days, bots: J.bots || [], reminders: J.reminders || [], range: `${J.start} to ${J.end}` };
+  const hid = Array.isArray(J.hidden_bots) ? J.hidden_bots.map((x) => String(x).toLowerCase()) : ['blitz'];   // f2-nqpage: hidden bots never show (an old file without the stamp: BLITZ stays off)
+  return { has: true, days, bots: (J.bots || []).filter((x) => x && !hid.includes(String(x.id || '').toLowerCase())), reminders: J.reminders || [], range: `${J.start} to ${J.end}` };
 }
 if (typeof module !== 'undefined') module.exports = { weekModel };
 if (typeof document !== 'undefined') (function () {

@@ -406,14 +406,75 @@ def quota_holds(q: dict | None, n_posts: int) -> bool:
     return bool(q) and int(q.get("remaining") or 0) - int(n_posts) - 1 < TRADE_ALERT_RESERVE
 
 
-def server_up(port=PORT_DEFAULT, http=None) -> bool:
-    st, txt = (http or default_http)("GET", f"http://127.0.0.1:{port}/api/health/ping", None, None, 4)
+SERVER_PING_TIMEOUT_S = 8          # f1-srvflag 2026-12-02: 4 s once was too short for a busy / just-restarted bot (a false "server down")
+SERVER_RETRY_SLEEP_S = 2
+
+
+def _ok_json(st, txt) -> bool:
     if st != 200:
         return False
     try:
         return bool(json.loads(txt).get("ok"))
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
+
+
+def server_up(port=PORT_DEFAULT, http=None) -> bool:
+    """The bot server answers on this PC. f1-srvflag (2026-12-02 22:00 ET a running bot was posted as "server down"): /api/health/ping
+    (a sync route that also reads the heartbeat's status: slow under load), then the bare async /api/health/alive (the hang guard's
+    ping: answered by the event loop itself), then the ping once more after SERVER_RETRY_SLEEP_S. Any one = up. Never raises."""
+    get = http or default_http
+    base = f"http://127.0.0.1:{port}"
+    try:
+        if _ok_json(*get("GET", base + "/api/health/ping", None, None, SERVER_PING_TIMEOUT_S)):
+            return True
+        if _ok_json(*get("GET", base + "/api/health/alive", None, None, 4)):
+            return True
+        if SERVER_RETRY_SLEEP_S:
+            time.sleep(SERVER_RETRY_SLEEP_S)
+        return _ok_json(*get("GET", base + "/api/health/ping", None, None, SERVER_PING_TIMEOUT_S))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+HB_VOUCH_S = 180                  # at most this old (and at most 2 beats + 30 s) a heartbeat vouches the server process is alive
+
+
+def server_hb(hb, hb_age, src) -> bool:
+    """The bot's OWN fresh heartbeat (logs/pc_hb, written by the server process itself) says it runs: running true, at most
+    min(HB_VOUCH_S, 2 beats + 30 s) old (a crashed server stops beating: after that it is down again). The 'heartbeat truth' that
+    wins over a failed port probe (f1-srvflag)."""
+    if not isinstance(hb, dict) or src != "pc_hb" or hb_age is None or not hb.get("running"):
+        return False
+    return 0 <= hb_age <= min(HB_VOUCH_S, 2 * int(num(hb.get("every_s")) or 60) + 30)
+
+
+PROBE_VOUCH_MAX_S = 300           # red team D1: the heartbeat vouches for at most this long a run of failed probes (> hang_guard's
+PROBE_FILE = "probe.json"         # 150 s): a hung event loop keeps the heartbeat THREAD beating running=True, so past it = down again
+
+
+def probe_window(snap: dict, work: str) -> dict:
+    """Keeps when the port probe started failing (work/probe.json "fail_since") and withdraws the heartbeat's vouch once the
+    failures last longer than PROBE_VOUCH_MAX_S. A probe that answers clears it. Changes snap in place; never raises."""
+    try:
+        p = os.path.join(work, PROBE_FILE)
+        t = int(snap.get("t") or time.time())
+        if snap.get("server"):
+            if os.path.exists(p):
+                write_json(p, {"fail_since": None, "ok_t": t})
+            return snap
+        rec = read_json(p, {}) or {}
+        since = int(num(rec.get("fail_since")) or 0) or t
+        if since > t:
+            since = t
+        if not num(rec.get("fail_since")):
+            write_json(p, {"fail_since": since})
+        snap["probe_fail_s"] = t - since
+        if snap.get("server_hb") and t - since > PROBE_VOUCH_MAX_S:
+            snap["server_hb"] = False
+    except Exception:  # noqa: BLE001
+        pass
+    return snap
 
 
 # ------------------------------------------------------------------------------------------------ what the PC sees
@@ -519,7 +580,10 @@ def mode_of(hb: dict | None) -> str | None:
 
 OP_MAX_AGE_S = 3 * 86400        # day-atlasmiss: an order problem older than this is not news any more
 OP_SKIP = ("ninjatrader_state_simcheck.json",)
-OP_LANES = {"": "lit", "acctb": "atlas", "acctc": "acctc"}
+OP_LANES = {"": "lit", "acctb": "atlas"}
+# e6-hideblitz: BLITZ is hidden on the public feed: its own lane, account C (engine/account_c tag "acctc_") and BLITZ on each Rapid
+# (engine/rapid_blitz tags "acctrb", "acctrb2", "acctrb3")
+OP_HIDDEN = re.compile(r"blitz|^acctc(?:_|$)|^acctrb\d*(?:_|$)", re.I)
 
 
 def order_problems(root: str = ROOT, now=None) -> dict | None:
@@ -533,7 +597,8 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
         rows = []
         for p in _glob.glob(os.path.join(root, "data", "ninjatrader_state*.json")):
             name = os.path.basename(p)
-            if name in OP_SKIP or name.startswith("_") or "blitz" in name.lower():   # rt: BLITZ stays hidden on the public feed
+            tag = name[len("ninjatrader_state"):-len(".json")].strip("_")
+            if name in OP_SKIP or name.startswith("_") or "blitz" in name.lower() or OP_HIDDEN.search(tag):   # BLITZ stays hidden
                 continue
             op = _d(read_json(p, {})).get("order_problem")
             if not isinstance(op, dict) or not op.get("text"):
@@ -541,7 +606,6 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
             t = int(num(op.get("t")) or 0)
             if not t or now - t > OP_MAX_AGE_S:
                 continue
-            tag = name[len("ninjatrader_state"):-len(".json")].strip("_")
             lane = OP_LANES.get(tag) or re.sub(r"\d{3,}", "#", tag)[:16]
             rows.append((t, lane, re.sub(r"\d{6,}", "#", str(op["text"]))[:100]))
         rows.sort(reverse=True)
@@ -561,6 +625,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
             "entry_hours": entry_hours(now), "mode": mode_of(hb)}
     feed = _d(_d(_d(hb).get("health")).get("feed"))
     bar_age = num(feed.get("age_1m_s"))
+    snap["server_hb"] = (not snap["server"]) and server_hb(hb, snap["hb_age"], src)   # probe failed, the bot's own beat says it runs
     snap["bar_age"] = (bar_age + snap["hb_age"]) if (bar_age is not None and snap["hb_age"] is not None) else None
     snap["feed_flag"] = bool(feed.get("stale")) or bool(feed.get("entries_blocked") and "stale" in str(feed.get("block") or "").lower())
     fresh_hb = snap["hb_age"] is not None and snap["hb_age"] <= HB_STALE_S
@@ -765,7 +830,7 @@ def conditions(snap: dict) -> dict:
     # a real eval is never resumed by tools/bat/BOTS_BACK.bat (paper / Sim only): tools/bat/GO_LIVE_EVAL.bat brings it back and you type the phrase
     back = ("Double-click tools/bat/GO_LIVE_EVAL.bat on the PC (it brings the bot back; you type the phrase)." if snap.get("mode") == "LIVE"
             else "Double-click tools/bat/BOTS_BACK.bat on the PC.")
-    if mo and not snap.get("server"):
+    if mo and not snap.get("server") and not snap.get("server_hb"):
         out["bot_down"] = "The bot server on the PC is not answering. " + back
     elif mo and (hb_age is None or hb_age > HB_STALE_S):
         out["bot_down"] = ("The bot has not reported for " + (span(hb_age) if hb_age is not None else "a long time") + ". " + back)
@@ -807,7 +872,7 @@ def full(snap: dict) -> dict:
            "pc": {k: pc.get(k) for k in ("running", "adapter", "position", "model_state", "host", "model", "present", "t", "age_s", "silent", "every_s",
                                          "glance")
                   if pc.get(k) is not None} if pc else {"present": False},
-           "reporter": {"t": snap["t"], "server": bool(snap.get("server")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
+           "reporter": {"t": snap["t"], "server": bool(snap.get("server") or snap.get("server_hb")), "nt": snap.get("nt"), "market_open": snap.get("market_open"),
                         "mode": snap.get("mode"), "hb_src": snap.get("hb_src"), "problems": sorted(conditions(snap))}}
     if bd and not bd.get("error"):
         b = {k: bd.get(k) for k in ("v", "kind", "t", "data_t", "where", "today", "host", "running", "level") if bd.get(k) is not None}
@@ -918,7 +983,7 @@ def full(snap: dict) -> dict:
         except Exception:  # noqa: BLE001
             _bp = None
         ck = _pcc.block(snap.get("ck_local"), glance=pc.get("glance"), blitz=L.get("blitz") or bd.get("blitz"), tr=snap.get("tr"), bp=_bp,
-                        sh=snap.get("sh"), nt_running=snap.get("nt"), server=snap.get("server"),
+                        sh=snap.get("sh"), nt_running=snap.get("nt"), server=snap.get("server"), hb_up=snap.get("server_hb"),
                         running=pc.get("running") if pc else None, bl=snap.get("bzl"), og=snap.get("og"))
         out["ck"] = ck
         out["p4"] = [p[1] for p in ck.get("pl") or []]
@@ -2540,6 +2605,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     if not dry and http is None:
         tick_autopilot_kick(root)
     snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     if app_push is None and http is None:           # Olympus phone notifications, the real run: the PC's own push key (made once)
         try:                                        # + its phones ride the core post (wp); the alerts go to the phones first
             from engine import push as _push
@@ -2564,7 +2630,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t"):   # the fast ticks' record (fast_tick) is kept
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t"):   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
@@ -2574,8 +2640,10 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
         sig = core_sig(status)
         # day-fastpost: the last core (this task's or a 60-s tick's) is younger than the hour's cadence and nothing a reader acts on
         # changed: no core, no ext this run (the tick posts the next one on time)
-        quiet = core_fresh(last, snap["t"]) and last.get("core_sig") == sig and last.get("fp") == fp
-        due = bool(exts) and not quiet and ext_due(last, h, snap["t"])
+        cks = ck_sig(exts)
+        ck_moved = ck_urgent(last, cks, snap["t"])                             # f1-srvflag: the phone's server flag flipped
+        quiet = core_fresh(last, snap["t"]) and last.get("core_sig") == sig and last.get("fp") == fp and not ck_moved
+        due = bool(exts) and not quiet and ext_due(last, h, snap["t"], cks)
         quota = None if dry else ntfy_quota(cfg["ntfy"], http=http)
         rec["ntfy_quota"] = quota
         if due and not dry and (day_used(work, snap["t"]) + len(exts) > NTFY_DAY_CAP - TRADE_ALERT_RESERVE or quota_holds(quota, len(exts))):
@@ -2594,7 +2662,9 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
             posted += 1
             ext_n += 1
         if due and not dry:
-            rec["ext_t"], rec["ext_h"] = snap["t"], h
+            if ck_moved:
+                rec["ck_t"] = snap["t"]
+            rec["ext_t"], rec["ext_h"], rec["ck_s"] = snap["t"], h, cks
         if num(rec.get("ext_t")):
             status["xt"] = int(rec["ext_t"])         # when the extras last went (readers merge the newest ext with this core)
         body = json.dumps(status, separators=(",", ":"), default=str, ensure_ascii=False)
@@ -2827,20 +2897,49 @@ def core_fresh(last: dict, now) -> bool:
     return _age(last, "status_t", now) < schedule(now)["core"] - TICK_SLACK_S
 
 
-def ext_due(last: dict, h: str, now) -> bool:
-    """The ext may ride this core post: refreshed every ext_every, or its news changed and ext_news passed (both per hour kind)."""
+def ck_sig(exts) -> str:
+    """The PC checklist's srv + need key as the ext carries it ("1|", "0|server", "1|probe"): what the phone's 'needs you' line says."""
+    for e in exts or []:
+        ck = _d(_d(_d(e).get("x")).get("ck"))
+        if ck:
+            return f"{ck.get('srv')}|{_d(ck.get('need')).get('k') or ''}"
+    return ""
+
+
+CK_MIN_GAP_S = 900               # red team D1: a srv flip forces the ext at most every 15 min (a flip-flop burned ntfy's day in 77 min)
+
+
+def ck_urgent(last: dict, cks: str | None, now) -> bool:
+    """The checklist's srv (0 <-> 1) changed since the last ext and the last forced ext is CK_MIN_GAP_S old: post the ext now.
+    A need-only change (srv the same, e.g. the soft "probe" note) waits for the normal cadence."""
+    prev = _d(last).get("ck_s")
+    if cks is None or prev is None:
+        return False
+    if str(cks).split("|")[0] == str(prev).split("|")[0]:
+        return False
+    return int(now) - int(num(_d(last).get("ck_t")) or 0) >= CK_MIN_GAP_S
+
+
+def ext_due(last: dict, h: str, now, cks: str | None = None) -> bool:
+    """The ext may ride this core post: refreshed every ext_every, or its news changed and ext_news passed (both per hour kind), or
+    (f1-srvflag 2026-12-02) the checklist's srv / need changed since the last ext (cks vs last ck_s): a stale "Bot server is down"
+    stayed on the phone up to an hour after the server came back."""
     s, a = schedule(now), _age(last, "ext_t", now)
+    if ck_urgent(last, cks, now):
+        return True
     return a >= s["ext_every"] - TICK_SLACK_S or (h != _d(last).get("ext_h") and a >= s["ext_news"] - TICK_SLACK_S)
 
 
-def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, used: int = 0, has_ext: bool = True) -> dict:
+def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, used: int = 0, has_ext: bool = True,
+              cks: str | None = None) -> dict:
     """What one tick posts: {"post": bool, "why": "event" | "cadence" | why held, "ext": bool, "n": messages}. Pure (tests)."""
     from engine import state_pulse as SP
     last, now = _d(last), int(now)
     cadence = not core_fresh(last, now)
     changed = bool(last.get("fp")) and fp != last.get("fp")
     room = FAST_DAY_CAP - TRADE_ALERT_RESERVE - int(used or 0)
-    ext_c = bool(has_ext) and ext_due(last, h, now)
+    ext_c = bool(has_ext) and ext_due(last, h, now, cks)
+    ck_moved = bool(has_ext) and ck_urgent(last, cks, now)   # f1-srvflag: a srv flip, at most every CK_MIN_GAP_S
     if changed:
         ev_ago = now - max(int(num(last.get("ev_t")) or 0), int(num(_d(pulse_st).get("post_t")) or 0))
         n_today = SP.day_count(_d(pulse_st), now)
@@ -2856,7 +2955,7 @@ def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, us
             held = f"{FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the rest of the day is kept"
         if not cadence:
             return {"post": False, "why": held, "ext": False, "n": 0}
-    if not cadence:
+    if not cadence and not ck_moved:
         return {"post": False, "why": "nothing new", "ext": False, "n": 0}
     n = 1 + (EXT_PARTS if ext_c else 0)
     if room < n and ext_c:
@@ -2864,7 +2963,7 @@ def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, us
     if room < n:
         return {"post": False, "why": f"{FAST_DAY_CAP - TRADE_ALERT_RESERVE} posts today: the 15-minute task keeps the core going",
                 "ext": False, "n": 0}
-    return {"post": True, "why": "cadence", "ext": ext_c, "n": n}
+    return {"post": True, "why": "cadence" if cadence else "checklist", "ext": ext_c, "n": n}
 
 
 def day_budget(day: str = "2026-12-01", tick_s: int = 60) -> dict:
@@ -2915,6 +3014,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             res["held"] = "no status topic"
             return res
         snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+        probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
         t = snap["t"]
         if http is None:
             try:                                    # the phone app's push set-up rides every core post (as in run_once)
@@ -2930,7 +3030,8 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
         last = read_json(os.path.join(work, "last.json"), {}) or {}
         fp, h = fingerprint(out), ext_hash(exts)
         pst = SP.read_state(work)
-        plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts))
+        cks = ck_sig(exts)
+        plan = fast_plan(last, fp, h, t, pst, 0 if dry else day_used(work, t), bool(exts), cks)
         res.update(post=plan["post"], why=plan["why"])
         if not plan["post"]:
             res["held"] = plan["why"]
@@ -2959,7 +3060,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             res["held"] = err
         cur = read_json(os.path.join(work, "last.json"), {}) or {}   # the newest file (a full run may have finished meanwhile)
         if ext_n == len(exts) and plan["ext"]:
-            cur.update(ext_t=t, ext_h=h)
+            cur.update(ext_t=t, ext_h=h, ck_s=cks, **({"ck_t": t} if ck_urgent(last, cks, t) else {}))
         if not err:
             cur.update(status_t=t, core_sig=core_sig(status), fp=fp, tick_t=t)
             if plan["why"] == "event":
@@ -2996,6 +3097,7 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
         res["held"] = "ntfy budget (ntfy's own count): the last posts of the day are kept for trade alerts"
         return res
     snap = gather(t, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     snap["pulse"] = snap["t"]
     if http is None:
         try:                                        # the phone app's push set-up rides every core post (as in run_once)
@@ -3060,6 +3162,11 @@ def after_run(quiet: bool = True) -> None:
     try:                           # h2-passprotocol: nothing trades a passed eval (NinjaTrader at the target, the bot not stood down)
         from engine import pass_protocol as _pps
         _pps.tick()
+    except Exception:
+        pass
+    try:                           # e2-paydetect: a funded Rapid payout seen as NinjaTrader's cash drop, asked ONCE (YES records it)
+        from engine import payout_detect as _pdt
+        _pdt.tick()
     except Exception:
         pass
     try:                           # h2-reconcile: snapshot after the close, reconcile after the 18:00 roll, one alert a day when off by > $5

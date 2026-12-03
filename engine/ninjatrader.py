@@ -58,6 +58,7 @@ import secrets
 import sys
 import threading
 import time
+import weakref
 import zlib
 from collections import deque
 from zoneinfo import ZoneInfo
@@ -77,6 +78,9 @@ ALLOW_PATH = os.path.join(ROOT, "data", "nt_accounts_allow.json")
 ALLOW_ENV = "NINJATRADER_ALLOW"
 LOCK_DIR = "le_locks"                    # <NinjaTrader 8>\le_locks\<account>.lock: one bot process per account (OS file lock)
 _LOCKS: dict = {}                        # lock path -> open file handle held by THIS process (released when it exits)
+# e7 2026-12-02: every order-sending adapter of THIS process (several lanes share one NinjaTrader account: the Rapid's LIT +
+# ATLAS + BLITZ lanes, LIT25, the combo): flatten() asks it before a blind CLOSEPOSITION (_sibling_holds)
+_ADAPTERS = weakref.WeakSet()
 FEED_DIR = "le_feed"
 SIM_ACCOUNT = re.compile(r"^(Sim|Playback)\d+$")     # NinjaTrader's own simulation accounts: Sim101, Sim102, Playback101
 
@@ -366,10 +370,16 @@ def entry_never_placed(adapter, entry_t, res, now=None) -> bool:
     # entry was never dropped, the lane kept a position the broker never had until the model's exit booked paper $ for it.
     if any((lg.get("status") in OPEN_STATUSES and not lg.get("closed")) or int(lg.get("filled") or 0) > 0 for lg in mine):
         return False
+    try:                                                  # find-bot 2026-12-02: withdrawn, but it may still run (45 s)
+        if callable(getattr(adapter, "withdrawn_live", None)) and adapter.withdrawn_live(entry_t):
+            return False
+    except Exception:
+        return False
     if rl and not all(x.get("state") in DEAD for x in rl) and not mine and not _no_trace(adapter, entry_t, rl, now):
         return False                                      # a leg was still working when it answered: unknown since
     try:
-        insts = set((adapter._instruments() or {}).values()) if callable(getattr(adapter, "_instruments", None)) else set()
+        insts = set(adapter._sweep_instruments()) if callable(getattr(adapter, "_sweep_instruments", None)) else \
+            set((adapter._instruments() or {}).values()) if callable(getattr(adapter, "_instruments", None)) else set()
         for inst in insts:
             p = adapter.position_for(inst)
             if p and p.get("side") not in (None, "FLAT") and int(p.get("qty") or 0) != 0:
@@ -1001,11 +1011,14 @@ class NinjaTraderAdapter:
         self.state_problem = None                      # the state file was unreadable: entries blocked until the account is flat
         self.listed_seen = None                        # last time le_feed\\accounts.csv listed this account fresh (_account_not_listed)
         self._global_kill = False                      # True only inside kill(scope="global"): FLATTENEVERYTHING may be written
+        self._stopped = False                          # release_lock() ran: the bot that owned this adapter stopped
         self.disabled = self._live_gate()
         self.lock_problem = None if self.disabled else self._acquire_lock()
         if self.lock_problem:
             self.disabled = self.lock_problem
         self._restore()
+        if not readonly:
+            _ADAPTERS.add(self)
         if not readonly and not self.lock_problem:
             self._sweep_stale_oifs(max_age=10.0)
             self._sweep_outbox(max_age=10.0)
@@ -1080,6 +1093,7 @@ class NinjaTraderAdapter:
 
     def release_lock(self):
         """The bot stopped (LiveBot.stop): give the account back so a Sim check or another start can take it. Never raises."""
+        self._stopped = True                   # D2: its frozen legs never block another lane's flatten (_sibling_holds)
         key = getattr(self, "_lock_key", None)
         fh = _LOCKS.pop(key, None) if key else None
         self._lock_key = None
@@ -1109,6 +1123,13 @@ class NinjaTraderAdapter:
             print(f"[ninjatrader] {kind}: {text}")
 
     def _alert(self, text):
+        try:                                   # e7 2026-12-02 (lead): no full account Name leaves the PC in a phone alert (...last4)
+            from .notify import mask_ids
+            text = mask_ids(text)
+            if self.account and len(str(self.account)) > 6 and not self.sim:     # D2: any letter case
+                text = re.sub(re.escape(str(self.account)), "..." + str(self.account)[-4:], text, flags=re.I)
+        except Exception:
+            pass
         try:
             if self._alert_fn is not None:
                 self._alert_fn(text)
@@ -1124,8 +1145,8 @@ class NinjaTraderAdapter:
     def _push_account(self):
         if self.sim:
             return self.account                  # "Sim101" (a Sim account is never a phone alert: engine/notify.real_trade)
-        if self.push_as:
-            return str(self.push_as.get("account") or self.account)
+        if self.push_as:                         # D2: a sub-account without its label: ...last4, never the full Name
+            return str(self.push_as.get("account") or ("..." + str(self.account or "")[-4:]))
         try:
             from . import push
             from .lab_adapter import live_model
@@ -1236,6 +1257,27 @@ class NinjaTraderAdapter:
         for leg in self.legs:
             if leg["instrument"] not in out:
                 out.append(leg["instrument"])
+        return out
+
+    ROLL_LOOKBACK_DAYS = 10             # the old contract stays checked until it expires (roll = 8 days before expiry)
+
+    def _sweep_instruments(self) -> list:
+        """find-bot 2026-12-02: _our_instruments + the PREVIOUS quarterly contract for ROLL_LOOKBACK_DAYS after a roll (Dec 10:
+        MNQ 12-26 next to MNQ 03-27), for every "is the account flat / close it all" check (the flat-time sweep, the kill,
+        a flatten without legs, the state-problem flat checks, entry_never_placed). A position left on the old contract was
+        invisible to them. Pinned contracts (nt_instrument) add nothing. Never raises."""
+        out = list(self._our_instruments())
+        try:
+            day = _et(self.clock()).date() - dt.timedelta(days=self.ROLL_LOOKBACK_DAYS)
+            roots = [("micro", MICRO.get(self.sym, "MNQ"))] + ([("mini", MINI.get(self.sym, "NQ"))] if self.contract_mode == "auto" else [])
+            for kind, root in roots:
+                if self.inst_override.get(kind):
+                    continue
+                old = nt_instrument(root, day)
+                if old not in out:
+                    out.append(old)
+        except Exception:
+            pass
         return out
 
     # ------------------------------------------------------------------ writing order instruction files
@@ -1374,7 +1416,26 @@ class NinjaTraderAdapter:
         except OSError:
             return False                 # gone already (NinjaTrader took it at the last moment) or locked (taking it now)
 
+    def _note_target_req(self, lines):
+        """find-leak-handmove3 (red team): every bot CHANGE of a target's limit (today only the scale-in Sim proof, _add_proof) is
+        the bot's own target: kept on the leg as target_req, so _tick_leg never reads its fill as 'moved by hand'. Set BEFORE the
+        file is written (NinjaTrader may apply it even when the pick-up check fails). Never raises."""
+        try:
+            for ln in lines or []:
+                f = str(ln).split(";")
+                if len(f) < 11 or f[0] != "CHANGE":
+                    continue
+                px = float(f[6]) if f[6] not in ("", None) else 0.0
+                if px <= 0:
+                    continue
+                for lg in list(self.legs) + list(self.history)[-10:]:
+                    if lg.get("target_id") == f[10]:
+                        lg["target_req"] = px
+        except (TypeError, ValueError, AttributeError):
+            pass
+
     def _send_lines(self, lines: list, label: str) -> dict:
+        self._note_target_req(lines)
         w = self._write_oif(lines, label)
         if not w["ok"]:
             return w
@@ -1474,6 +1535,18 @@ class NinjaTraderAdapter:
             if same_instrument(p["instrument"], instrument):
                 return p
         return None
+
+    def _nq_family(self) -> list:
+        """e7 2026-12-02 (lead): every non-FLAT NQ / MNQ position of this account, any contract month:
+        [{"instrument", "side", "qty", "micros"}] with micros = qty x 10 for an NQ mini (MNQ = 1)."""
+        out = []
+        for p in self.positions()["positions"]:
+            k = inst_key(p["instrument"])
+            if not k or k[0] not in ("NQ", "MNQ") or p.get("side") not in ("LONG", "SHORT") or not int(p.get("qty") or 0):
+                continue
+            q = int(p["qty"])
+            out.append({"instrument": p["instrument"], "side": p["side"], "qty": q, "micros": q * (10 if k[0] == "NQ" else 1)})
+        return out
 
     def _all_disconnected(self, conn: dict) -> bool:
         """Every connection file says DISCONNECTED (the old rule) AND NinjaTrader does not list this bot's own account as live
@@ -1628,6 +1701,12 @@ class NinjaTraderAdapter:
         open_legs = [lg for lg in self.legs if lg["status"] in OPEN_STATUSES]
         if open_legs:
             return {"ok": False, "error": f"REFUSED: the bracket of the entry at {_et(open_legs[0]['entry_t']):%H:%M} ET is still open"}
+        wd = self.withdrawn_live()
+        if wd:
+            # find-bot 2026-12-02: a withdrawn entry may still run (NinjaTrader read the file at the last moment, then
+            # _tick_withdrawn adopts its fill): a 2nd entry now would be a double size
+            return {"ok": False, "error": f"REFUSED: the entry {wd[0]['entry_id']} withdrawn {self.clock() - float(wd[0].get('t') or 0):.0f}s "
+                                          f"ago may still run (NinjaTrader slow): no new entry for up to {self.pending_timeout:.0f}s"}
         if self.nt_reset:
             return {"ok": False, "error": "REFUSED: " + self._reset_text()}
         if self.state_problem and not self._state_problem_resolved():
@@ -1661,6 +1740,23 @@ class NinjaTraderAdapter:
             p = self.position_for(inst)
             if p and p["side"] != "FLAT":
                 return {"ok": False, "error": f"REFUSED: NinjaTrader shows {p['side']} {p['qty']} {inst} on {self.account}: not adding to it"}
+        fam = self._nq_family()                 # e7: a hand NQ mini (= 10 MNQ) / another month is size on this account too
+        if fam:
+            f0 = fam[0]
+            try:                                # D2: an OLD contract month (a stale row after the roll) blocks every entry: say how to clear it
+                cur = {inst_key(i)[1:] for i in insts.values() if inst_key(i)}
+                k0 = inst_key(f0["instrument"])
+                day = _trading_day(self.clock())
+                told = self.__dict__.setdefault("_oldmonth_told", set())
+                if k0 and cur and k0[1:] not in cur and (f0["instrument"], day) not in told:
+                    told.add((f0["instrument"], day))
+                    self._risk(f"NinjaTrader shows {f0['side']} {f0['qty']} {f0['instrument']} (an old contract month) on {self.account}: "
+                               "every new entry is blocked until it is gone. Close it in NinjaTrader (Positions tab > Close); if "
+                               "NinjaTrader shows no such position (a stale row), restart NinjaTrader to clear it.", alert=True)
+            except Exception:
+                pass
+            return {"ok": False, "error": f"REFUSED: NinjaTrader shows {f0['side']} {f0['qty']} {f0['instrument']} on {self.account} "
+                                          f"(= {f0['micros']} MNQ): not adding to it"}
         conn = self.connections()
         if self._all_disconnected(conn):
             return {"ok": False, "error": f"REFUSED: NinjaTrader reports every connection DISCONNECTED ({', '.join(conn)})"}
@@ -1878,6 +1974,8 @@ class NinjaTraderAdapter:
             # save): never send the same ids twice; the regular tick manages it (and resizes it to the filled quantity)
             lg["status"] = "protected"     # bracket_qty stays as saved (0 = unknown): the tick resizes both legs to the fill
             lg.setdefault("bracket_at", self.clock())
+            if lg.get("target_rr"):        # find-leak-handmove3: an E5 target recomputed here may not be the price NinjaTrader holds
+                lg["target_px_unsure"] = True   # (partial fills before the crash): never read its fill as 'moved by hand' 
             self._log("system", f"NinjaTrader: the stop/target of {lg['instrument']} were already at NinjaTrader: not sent again")
             self._save()
             return {"ok": True, "stop": lg["stop"], "target": lg["target"], "note": "bracket already placed"}
@@ -1913,7 +2011,15 @@ class NinjaTraderAdapter:
         legs = [lg for lg in self.legs if lg["status"] == "protected"]
         et_ = (action or {}).get("entry_t")
         if et_:
-            legs = [lg for lg in legs if lg["entry_t"] == int(et_)] or legs
+            mine = [lg for lg in legs if lg["entry_t"] == int(et_)]
+            if legs and not mine:
+                # find-bot 2026-12-02: never another entry's bracket (was: fall back to every protected leg, so a stale move
+                # set the CURRENT trade's stop to an old trade's price); flatten() refuses the same case
+                note = (f"stop move for the entry at {_et(int(et_)):%H:%M} ET; the open bracket belongs to the entry at "
+                        f"{_et(legs[0]['entry_t']):%H:%M} ET: not touched")
+                self._log("system", "NinjaTrader: " + note)
+                return {"ok": False, "error": "REFUSED: " + note}
+            legs = mine
         if not legs:
             return {"ok": False, "error": "no protected bracket to modify"}
         px = _tick(new_stop)
@@ -1926,6 +2032,19 @@ class NinjaTraderAdapter:
         if not r["ok"]:
             return {"ok": False, "error": r.get("error")}
         self._sleep(min(0.5, self.verify_wait))
+        if self.nt_reset:
+            # e7 2026-12-02: NinjaTrader restarted mid-trade (its reports wiped): it may not know this order id any more, so the
+            # CHANGE can be ignored. Never book the new stop as working; the leg keeps its last confirmed stop. Told once a leg.
+            tell = [lg for lg in legs if lg.get("reset_move_told") != px]
+            for lg in tell:
+                lg["reset_move_told"] = px
+            if tell:
+                self._risk(f"stop move to {fmt_px(px)} sent after a NinjaTrader restart: NinjaTrader cannot confirm it. Check the "
+                           f"stop line of the open {legs[0]['instrument']} trade in NinjaTrader now and drag it to {fmt_px(px)} "
+                           "if it did not move.", alert=True)
+            self._save()
+            return {"ok": False, "stop": px, "error": "NinjaTrader restarted (reports reset): stop move not confirmed; check the "
+                                                      "stop line in NinjaTrader"}
         out, ok = [], True
         for lg in legs:
             st = self.read_order(lg["stop_id"])
@@ -2005,6 +2124,15 @@ class NinjaTraderAdapter:
         if p is None or p["side"] != want or int(p["qty"]) != self._total(lg):
             return {"ok": False, "error": f"REFUSED: NinjaTrader shows {p and p['side']} {p and p['qty']} {lg['instrument']}, "
                                           f"the bot's bracket holds {want} {self._total(lg)}: not adding"}
+        # e7: the account's whole NQ family (NQ = 10 MNQ, any month) must be exactly the bot's own bracket: a hand NQ next to it
+        # is size the add's cap never saw
+        mine = sum(self._total(x) * (10 if x["instrument"] != inst else 1) for x in legs)
+        fam = self._nq_family()
+        held = sum(f["micros"] for f in fam)
+        if any(f["side"] != want for f in fam) or held != mine:
+            return {"ok": False, "error": f"REFUSED: NinjaTrader shows {held} MNQ-equivalent on {self.account} "
+                                          f"({', '.join(f['side'] + ' ' + str(f['qty']) + ' ' + f['instrument'] for f in fam) or 'none'}), "
+                                          f"the bot's bracket holds {mine}: not adding"}
         conn = self.connections()
         if self._all_disconnected(conn):
             return {"ok": False, "error": f"REFUSED: NinjaTrader reports every connection DISCONNECTED ({', '.join(conn)})"}
@@ -2018,7 +2146,14 @@ class NinjaTraderAdapter:
         self._save()
         r = self._send_lines([place_line(self.account, lg["instrument"], lg["side"], qty, "MARKET", order_id=aid)], "ADD")
         if not r["ok"]:
-            if r.get("withdrawn") or not r.get("file"):    # withdrawn unprocessed / never written: it cannot run
+            if r.get("withdrawn"):
+                # find-bot 2026-12-02: withdrawn = deleted unprocessed, but NinjaTrader may have read it at the last moment
+                # (the entry's withdrawn list is watched for the same reason). Kept "sent": tick() notes a late fill and grows
+                # the bracket over it (was "rejected": a late run left those micros without a stop); no report within
+                # pending_timeout -> "rejected" (no cancel: it never ran)
+                a["withdrawn"] = True
+                a["note"] = "withdrawn unprocessed (watched in case it ran)"
+            elif not r.get("file"):                         # never written: it cannot run
                 a["status"] = "rejected"
                 a["note"] = "not delivered"
             self._save()
@@ -2081,7 +2216,7 @@ class NinjaTraderAdapter:
 
     def _close(self, legs: list, why: str) -> dict:
         """CLOSEPOSITION for the legs' instruments; once NinjaTrader shows them flat, cancel any leg still working."""
-        insts = sorted({lg["instrument"] for lg in legs}) or self._our_instruments()
+        insts = sorted({lg["instrument"] for lg in legs}) or self._sweep_instruments()
         r = self._send_lines([close_line(self.account, i + self.close_suffix) for i in insts], f"CLOSE ({why})")
         # wave-execfail 2026-12-02: a flatten NinjaTrader cannot confirm (disconnected) is retried every 30 s; the phone heard every
         # retry (a 10-minute disconnect = 20 pushes). Now: the first attempt always, then at most one alert per 5 min per trade
@@ -2171,50 +2306,120 @@ class NinjaTraderAdapter:
             lg["watch"] = {"since": self.clock(), "why": why, "filled": snap, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0}
             self.watch.append(lg)
 
+    LATE_POS_WAIT_S = 10                # a position file not rewritten this long after a late fill is trusted anyway
+
     def _tick_watch(self, now):
-        keep = []
-        for lg in self.watch:
+        """Retired legs whose orders can still fill (see _start_watch). find-bot-stalealert2-4 (red team): a late fill is
+        closed (CLOSEPOSITION) only when NinjaTrader's position equals exactly what the late fills of EVERY watched leg on
+        that contract explain (late_net, signed: entry / add = the leg's side, stop / target = the other side), judged only
+        on a position file written after the last late fill (or LATE_POS_WAIT_S later). Anything else on a shared account
+        (another lane's trade) = ONE alert, nothing sent; re-checked every tick, so once the other trade ends the rest is
+        closed. Never cleared as flat on a position file older than the fill."""
+        seen = {}
+        for lg in self.watch:                                       # pass 1: every leg's late fills
             w = lg.setdefault("watch", {"since": now, "why": "?", "filled": {}, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0})
-            inst = lg["instrument"]
             for a in lg.get("adds") or []:
                 if a.get("status") in ("sent", "cancel_sent"):
                     self._note_add(lg, a)
+                    # red team (find-bot-addwithdrawn): a withdrawn add never reported within pending_timeout did not run
+                    # (as in _tick_leg); without this a retired leg stayed watched for 4 h
+                    if a.get("status") == "sent" and a.get("withdrawn") and now - float(a.get("sent_at") or now) > self.pending_timeout \
+                            and self.read_order(a["id"]) is None:
+                        a["status"] = "rejected"
             late, live = [], []
             for oid in self._watch_ids(lg):
                 st = self.read_order(oid)
                 if not st:
                     continue
                 if int(st["filled"]) > int(w["filled"].get(oid, 0)):
-                    late.append(f"{oid} +{int(st['filled']) - int(w['filled'].get(oid, 0))} @ {st['avg']}")
+                    dq = int(st["filled"]) - int(w["filled"].get(oid, 0))
+                    late.append(f"{oid} +{dq} @ {st['avg']}")
                     w["filled"][oid] = int(st["filled"])
+                    d0 = 1 if int(lg.get("dir") or 1) == 1 else -1
+                    w["late_net"] = int(w.get("late_net") or 0) + (-d0 if oid in (lg.get("stop_id"), lg.get("target_id")) else d0) * dq
+                    w["late_mtime"] = max(float(w.get("late_mtime") or 0), float(st.get("mtime") or 0))
+                    w["late_seen"] = now
                 if st["state"] in LIVE_STATES | {PARTFILLED}:
                     live.append(oid)
-            open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
-            p = self.position_for(inst)
-            held = bool(p and p["side"] != "FLAT")
             if late:
                 w["leftover"] = 1
                 w["close_at"] = 0.0
-                self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
-                           f"({'; '.join(late)}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
-                           + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
-            if w["leftover"] and held and not open_same and now - float(w["close_at"] or 0) >= 30:
-                w["close_at"] = now
-                self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
-                p = self.position_for(inst)
-                held = bool(p and p["side"] != "FLAT")
-            if w["leftover"] and not held:
-                w["leftover"] = 0
-                self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
+                w["alert_due"] = "; ".join(late)
+            seen[id(lg)] = (late, live)
+        groups = {}                                                 # the contract's open late fills, all legs together
+        for lg in self.watch:
+            w = lg["watch"]
+            if w.get("leftover") or w.get("no_close"):
+                g = groups.setdefault(lg["instrument"], {"net": 0, "mtime": 0.0, "seen": 0.0, "closed_at": None})
+                g["net"] += int(w.get("late_net") or 0)
+                g["mtime"] = max(g["mtime"], float(w.get("late_mtime") or 0))
+                g["seen"] = max(g["seen"], float(w.get("late_seen") or 0))
+        keep = []
+        for lg in self.watch:                                       # pass 2: decide
+            w = lg["watch"]
+            late, live = seen.get(id(lg), ([], []))
+            inst = lg["instrument"]
+            open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
+            p = self.position_for(inst)
+            held = bool(p and p["side"] != "FLAT")
+            g = groups.get(inst)
+            if g is not None and (w.get("leftover") or w.get("no_close")):
+                # stalealert5 (red team): the LATE_POS_WAIT_S fallback may only let a close / an alert through; "flat" (clear) is
+                # proven only by a FLAT file written after the fill and never while NinjaTrader's reports were reset (as
+                # _is_flat): a missing / stale file (NinjaTrader frozen, outgoing\ wiped on its restart) keeps the watch
+                file_new = p is not None and float(p.get("mtime") or 0) >= g["mtime"] - 0.001
+                fresh = file_new or (p is not None and now - g["seen"] >= self.LATE_POS_WAIT_S)
+                proven_flat = file_new and p.get("side") == "FLAT" and not self.nt_reset
+                if p is None and now - g["seen"] >= self.LATE_POS_WAIT_S and w.get("alert_due") and not w.get("missing_said"):
+                    # stalealert6 (red team): no position file at all: say so once (never a close: the position is unknown)
+                    w["missing_said"] = True
+                    ln_ = int(w.get("late_net") or 0)
+                    self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                               f"({w['alert_due']}), and NinjaTrader's position file is missing (NinjaTrader restarted / "
+                               "frozen?): check NinjaTrader Positions and close it by hand if it is open", alert=True)
+                    w["alert_due"] = None
+                if fresh:
+                    pnet = (int(p.get("qty") or 0) if p["side"] == "LONG" else -int(p.get("qty") or 0)) if held else 0
+                    foreign = held and pnet != g["net"]
+                    if w.get("alert_due") and not foreign:
+                        self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
+                                   f"({w['alert_due']}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
+                                   + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
+                        w["alert_due"] = None
+                    if foreign and not w.get("no_close"):
+                        w["no_close"], w["leftover"] = True, 0
+                        if not w.get("foreign_said"):
+                            w["foreign_said"] = True
+                            ln_ = int(w.get("late_net") or 0)
+                            self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                                       f"({w.get('alert_due') or 'reported earlier'}) while another trade is open on {self.account} "
+                                       f"(NinjaTrader shows {p['side']} {p['qty']}): NOT closed by the bot (it would close the "
+                                       f"other trade too) - check NinjaTrader and close the extra {abs(ln_)} by hand", alert=True)
+                        w["alert_due"] = None
+                    elif not foreign and w.get("no_close") and held:
+                        w["no_close"], w["leftover"], w["close_at"] = False, 1, 0.0     # the other trade ended: close the rest
+                        self._log("risk", f"NinjaTrader: {inst} now shows exactly the late fills ({p['side']} {p['qty']}): closing them")
+                    if w.get("leftover") and held and not foreign and not open_same and not w.get("no_close") \
+                            and now - float(w.get("close_at") or 0) >= 30:
+                        if g["closed_at"] != now:                                   # one CLOSEPOSITION per contract per tick
+                            g["closed_at"] = now
+                            self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
+                        w["close_at"] = now
+                    elif proven_flat and (w.get("leftover") or w.get("no_close")):
+                        w["leftover"], w["no_close"], w["late_net"] = 0, False, 0       # flat on a file written after the fill
+                        self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
             if live and now - float(w["cancel_at"] or 0) >= 30:
                 w["cancel_at"] = now
                 self._send_lines([cancel_line(i) for i in live], "CANCEL (closed trade's order still working)")
-            if not live and not w["leftover"] and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []):
+            if not live and not w.get("leftover") and not w.get("no_close") \
+                    and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []) \
+                    and now >= float(w.get("until") or 0):
                 lg.pop("watch", None)
                 continue
             if now - float(w["since"]) > 4 * 3600:
                 self._risk(f"stopped watching the closed trade {lg['entry_id']} after 4 h: orders {live or 'none'} still "
-                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader", alert=bool(held or live))
+                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader",
+                           alert=bool(held or live or w.get("leftover") or w.get("no_close")))
                 lg.pop("watch", None)
                 continue
             keep.append(lg)
@@ -2232,8 +2437,46 @@ class NinjaTraderAdapter:
                     f"{_et(legs[0]['entry_t']):%H:%M} ET: not touched")
             self._log("system", "NinjaTrader: " + note)
             return {"ok": True, "note": note}
+        if not legs:
+            # e7 2026-12-02: no open bracket of ours = a blind CLOSEPOSITION of the whole account + contract. While another lane of
+            # this process holds an open bracket on the SAME account it would close THAT trade (its stop + target left working on a
+            # flat account). Not sent; the kill switch (kill()) still flattens everything.
+            sib = self._sibling_holds()
+            if sib:
+                note = f"exit {why}: no open bracket of this lane; {sib}: no CLOSEPOSITION (it would close that trade)"
+                # D2: NOT ok (the lane must not book itself flat on a close that never went out); the owner hears it once
+                k = (int(et_) if et_ else None, why)
+                told = getattr(self, "_sib_told", None)
+                if told is None:
+                    told = self._sib_told = set()
+                if k not in told:
+                    told.add(k)
+                    self._risk(note + ". If this lane really holds contracts, flatten them in NinjaTrader.", alert=True)
+                else:
+                    self._log("risk", "NinjaTrader: " + note)
+                return {"ok": False, "adapter": self.name, "error": note}
         res = self._close(legs, why)
         return {"adapter": self.name, "account": self.account, **res}
+
+    def _sibling_holds(self) -> str | None:
+        """Why another order adapter of this process holds the same NinjaTrader account now (an open / pending / closing
+        bracket, or a retired one whose order can still fill), else None. An older adapter object of this same lane (same
+        state file, a restarted LiveBot) is not another lane. Never raises (an error = None: the old behaviour)."""
+        try:
+            me = str(self.account or "").strip().lower()
+            mine = os.path.normcase(os.path.abspath(self.state_path))
+            for ad in list(_ADAPTERS):
+                if ad is self or getattr(ad, "readonly", False) or getattr(ad, "_stopped", False) \
+                        or str(getattr(ad, "account", "") or "").strip().lower() != me:
+                    continue
+                if os.path.normcase(os.path.abspath(getattr(ad, "state_path", "") or "")) == mine:
+                    continue
+                for lg in list(getattr(ad, "legs", None) or []):
+                    if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES:
+                        return f"another lane on this account ({getattr(ad, 'file_tag', '') or 'main'}) holds a bracket ({lg.get('status')})"
+            return None
+        except Exception:
+            return None
 
     def has_open_bracket(self, entry_t=None) -> bool:
         """LiveBot asks this before sending a stop move: True once a stop of ours is working for that entry."""
@@ -2288,10 +2531,13 @@ class NinjaTraderAdapter:
         return self._kill_account(legs)
 
     def _kill_account(self, legs) -> dict:
-        insts = list(self._our_instruments())
+        insts = list(self._sweep_instruments())
         for p in self.positions()["positions"]:
             if p["side"] != "FLAT" and not any(same_instrument(p["instrument"], i) for i in insts):
-                insts.append(p["instrument"])
+                # find-bot 2026-12-02: the file's raw name ('MNQ 12-26 Globex', 'MNQ DEC26 Globex') normalized to the bot's
+                # spelling ('MNQ 12-26') before close_suffix is added (was 'MNQ 12-26 Globex Globex' with nt_close_suffix set)
+                k = inst_key(p["instrument"])
+                insts.append(f"{k[0]} {k[1]:02d}-{k[2]:02d}" if k else p["instrument"])
         held = [i for i in insts if (lambda p: p and p["side"] != "FLAT")(self.position_for(i))]
         ids_all = self._live_ids(legs + list(self.watch))
         risky = [i for i in ids_all if not any(i in (lg["stop_id"], lg["target_id"]) for lg in legs + list(self.watch))]
@@ -2371,13 +2617,26 @@ class NinjaTraderAdapter:
                                     "you check NinjaTrader and run python -m engine.ninjatrader --confirm-reset. Check "
                                     "NinjaTrader Orders + Positions now.")
                     self._state_problem_resolved()
-                self._tick_withdrawn(now)
-                for lg in list(self.legs):
-                    if lg.get("carried") and self._tick_carried(lg):
-                        continue
-                    self._tick_leg(lg, now)
-                self._tick_watch(now)
-                self._tick_flat_time(now)
+                leg_err = None
+                try:
+                    self._tick_withdrawn(now)
+                    for lg in list(self.legs):
+                        if lg.get("carried") and self._tick_carried(lg):
+                            continue
+                        self._tick_leg(lg, now)
+                    self._tick_watch(now)
+                except Exception as e:
+                    leg_err = e
+                # find-bot 2026-12-02: the flat time runs even when a leg's tick raised (it used to be skipped with it); its
+                # own error is logged here so it never hides the leg error, which is raised on to the usual handler
+                try:
+                    self._tick_flat_time(now)
+                except Exception as e:
+                    self._log("error", f"NinjaTrader flat-time check failed: {e.__class__.__name__}: {e}")
+                    if leg_err is None:
+                        raise
+                if leg_err is not None:
+                    raise leg_err
                 self._save()
                 return {"ok": True, "legs": len(self.legs)}
         except Exception as e:
@@ -2425,7 +2684,7 @@ class NinjaTraderAdapter:
             self.state_problem = None
             self._log("system", "NinjaTrader: the owner confirmed the account after the unreadable state file: entries allowed")
             return True
-        if not all((lambda p: bool(p and p["side"] == "FLAT"))(self.position_for(i)) for i in self._our_instruments()):
+        if not all((lambda p: bool(p and p["side"] == "FLAT"))(self.position_for(i)) for i in self._sweep_instruments()):
             if not self._flat_by_account_row(sp):
                 return False
         orphans = [oid for oid in self._audit_ids()
@@ -2472,7 +2731,7 @@ class NinjaTraderAdapter:
         """The account is provably flat from NinjaTrader's own account row (see above). Records its reads in sp["pnl_reads"]
         (they survive in the state file); any non-zero / stale / missing read starts over. Never raises; unclear = False."""
         try:
-            for i in self._our_instruments():
+            for i in self._sweep_instruments():
                 p = self.position_for(i)
                 if p and (p.get("side") != "FLAT" or int(p.get("qty") or 0) != 0):
                     sp.pop("pnl_reads", None)
@@ -2596,7 +2855,31 @@ class NinjaTraderAdapter:
             lg["seen_ids"] = [oid for oid in (lg["entry_id"], lg["stop_id"], lg["target_id"]) if self.read_order(oid) is not None]
             lg["after_reset"] = True       # a working order NinjaTrader does not re-report is not "never placed"
 
+    def withdrawn_live(self, entry_t=None) -> list:
+        """The withdrawn entries (of entry_t, any when None) that may still run: inside pending_timeout, as _tick_withdrawn
+        watches them. Never raises."""
+        try:
+            now = float(self.clock())
+            self._clamp_withdrawn(now)
+            return [w for w in self.withdrawn if isinstance(w, dict) and now - float(w.get("t") or 0) < self.pending_timeout
+                    and (entry_t is None or int((w.get("leg") or {}).get("entry_t") or 0) == int(entry_t))]
+        except Exception:
+            return []
+
+    WITHDRAWN_WATCH_S = 1800            # a withdrawn entry nobody reported in its window stays on the late-fill watch this long
+
+    def _clamp_withdrawn(self, now):
+        """find-bot-withdrawn2: a withdrawal stamped in the future (the clock stepped back by FIX_CLOCK / NTP, or a state file
+        saved before such a step) counts from now: it blocks new entries for at most pending_timeout, never for the jump."""
+        for w in self.withdrawn:
+            try:
+                if isinstance(w, dict) and float(w.get("t") or 0) > float(now):
+                    w["t"] = float(now)
+            except (TypeError, ValueError):
+                w["t"] = float(now)
+
     def _tick_withdrawn(self, now):
+        self._clamp_withdrawn(now)
         keep = []
         for w in self.withdrawn:
             st = self.read_order(w["entry_id"])
@@ -2606,8 +2889,27 @@ class NinjaTraderAdapter:
                            f"{st['filled']} {lg['instrument']} @ {st['avg']}. Protecting it now.", alert=True)
                 lg["status"] = "pending"
                 self.legs.append(lg)
+            elif st and st["state"] not in DEAD:
+                # find-bot-withdrawn2 (red team): NinjaTrader took the file late and reports it working, 0 filled. Adopted as a
+                # pending leg: _tick_leg protects a later fill and cancels it once pending_timeout has run from the withdrawal
+                # (dropping it here lifted the entry block and its later fill was never adopted = double size, half unstopped)
+                lg = w["leg"]
+                lg["status"] = "pending"
+                lg["sent_at"] = float(w.get("t") or now)
+                self.legs.append(lg)
+                self._log("risk", f"NinjaTrader: the withdrawn entry {w['entry_id']} was taken late ({st['state']}, nothing "
+                                  "filled yet): watched as a pending entry (protected if it fills, cancelled if it does not)")
             elif st is None and now - w["t"] < self.pending_timeout:
                 keep.append(w)
+            elif st is None:
+                # find-bot-stalealert (red team): nothing reported in the window. NinjaTrader may still report it later (frozen,
+                # catching up): the entry goes on the retired-order watch for WITHDRAWN_WATCH_S, so a late fill is closed at
+                # once + alert (_tick_watch's late-fill path) instead of an unstopped position nobody knows until 15:55
+                lg = w["leg"]
+                lg["watch"] = {"since": now, "why": "withdrawn entry (no report in the window)", "filled": {lg["entry_id"]: 0},
+                               "cancel_at": 0.0, "close_at": 0.0, "leftover": 0, "until": float(now) + self.WITHDRAWN_WATCH_S}
+                if not any(x is lg for x in self.watch):
+                    self.watch.append(lg)
         self.withdrawn = keep
 
     def _tick_leg(self, lg, now):
@@ -2676,6 +2978,10 @@ class NinjaTraderAdapter:
         for a in lg.get("adds") or []:
             if a.get("status") == "sent":
                 self._note_add(lg, a)
+                if a["status"] == "sent" and a.get("withdrawn") and now - float(a.get("sent_at") or now) > self.pending_timeout \
+                        and self.read_order(a["id"]) is None:
+                    a["status"] = "rejected"                # withdrawn and never reported: it did not run
+                    continue
                 if a["status"] == "sent" and now - float(a.get("sent_at") or now) > self.pending_timeout:
                     self._send_lines([cancel_line(a["id"])], "CANCEL (add never filled)")
                     a["status"] = "cancel_sent"
@@ -2727,6 +3033,17 @@ class NinjaTraderAdapter:
                     lg["stop_moved"] = True
                     self._note_problem(f"stop filled at {fmt_px(x['avg'])}, not at the bot's stop {fmt_px(lg['stop'])}: moved by hand")
             except (TypeError, ValueError):
+                pass
+            try:                                       # find-leak-handmove2: a TARGET (a limit: fills at its price or better) filled
+                #                                        clearly SHORT of the bot's target = pulled in by hand; booked at once, like a moved stop
+                tref = float(lg["target"])
+                if lg.get("target_req") is not None:   # the bot's own last requested target counts as the bot's (the nearer of the two)
+                    tref = min(tref * lg["dir"], float(lg["target_req"]) * lg["dir"]) * lg["dir"]
+                if name == "TARGET" and not lg.get("target_px_unsure") and x.get("avg") is not None \
+                        and (tref - float(x["avg"])) * lg["dir"] > STOP_MOVED_PTS:
+                    lg["target_moved"] = True
+                    self._note_problem(f"target filled at {fmt_px(x['avg'])}, not at the bot's target {fmt_px(lg['target'])}: moved by hand")
+            except (TypeError, ValueError, KeyError):
                 pass
             if other and other["state"] in LIVE_STATES:
                 self._send_lines([cancel_line(other_id)], "CANCEL (OCO leftover)")
@@ -2831,7 +3148,7 @@ class NinjaTraderAdapter:
                 self._close([lg], why="flat time")
         if not (flat <= mod < 1020):                  # the account itself: only between flat time and the 17:00 close
             return
-        for inst in self._our_instruments():
+        for inst in self._sweep_instruments():
             p = self.position_for(inst)
             if p and p["side"] != "FLAT" and self.clock() - self._flat_tries.get(inst, 0) > 30:
                 self._flat_tries[inst] = self.clock()
@@ -2857,7 +3174,8 @@ class NinjaTraderAdapter:
         blob = {"version": 1, "day": _trading_day(self.clock()), "account": self.account, "saved_at": int(self.clock()),
                 "legs": self.legs, "withdrawn": self.withdrawn, "watch": self.watch, "killed": self.killed,
                 "seen_pos": self.seen_pos, "nt_reset": self.nt_reset, "state_problem": self.state_problem,
-                "entries_day": self.entries_day, "order_problem": self.order_problem, "listed_seen": self.listed_seen}
+                "entries_day": self.entries_day, "order_problem": self.order_problem, "listed_seen": self.listed_seen,
+                "history": self._hist_today()}
         try:
             key = json.dumps({k: v for k, v in blob.items() if k != "saved_at"}, sort_keys=True, default=str)
             if key == getattr(self, "_saved_key", None) and os.path.exists(self.state_path) \
@@ -2881,6 +3199,22 @@ class NinjaTraderAdapter:
             else:
                 self.last_error = msg
                 self._log("error", "NinjaTrader " + msg)
+
+    # e7 2026-12-02: the retired legs (exit_fill_px / exit_kind / stop_moved) were memory only: a restart between a broker fill
+    # and the lane's booking (account B's moved stop, engine/hand_truth, the order-flow lane, blitz_lane) lost the real exit price and the
+    # booking fell back to a guess. The last HIST_KEEP of TODAY's trading day are saved and restored (never as open legs).
+    HIST_KEEP = 20
+
+    def _hist_today(self) -> list:
+        try:
+            day = _trading_day(self.clock())
+            out = []
+            for h in list(self.history)[-self.HIST_KEEP:]:
+                if isinstance(h, dict) and _trading_day(float(h.get("closed_at") or h.get("entry_t") or 0)) == day:
+                    out.append(h)
+            return out
+        except Exception:
+            return []
 
     def _bak_usable(self):
         """The last-good copy (<state>.bak) when the main file is torn: a state object of this account, and NO order of this
@@ -2974,6 +3308,13 @@ class NinjaTraderAdapter:
         self.seen_pos = {k: v for k, v in (s.get("seen_pos") or {}).items() if isinstance(v, dict)}
         self.nt_reset = s.get("nt_reset") if isinstance(s.get("nt_reset"), dict) else None
         self.state_problem = s.get("state_problem") if isinstance(s.get("state_problem"), dict) else None
+        try:                                             # e7: today's retired legs (their exit fills) are back after a restart
+            day = _trading_day(self.clock())
+            for h in (s.get("history") or [])[-self.HIST_KEEP:]:
+                if isinstance(h, dict) and _trading_day(float(h.get("closed_at") or h.get("entry_t") or 0)) == day:
+                    self.history.append(h)
+        except Exception:
+            pass
         ed = s.get("entries_day")
         if isinstance(ed, dict) and ed.get("day") == s.get("day"):
             self.entries_day = {"day": ed.get("day"), "n": int(ed.get("n") or 0),
@@ -3099,8 +3440,10 @@ class NinjaTraderAdapter:
         conn = self.connections()
         if self._all_disconnected(conn):
             out.append(f"every NinjaTrader connection DISCONNECTED ({', '.join(conn)})")
-        insts = self._our_instruments()
-        bad = self._contract_mismatch(insts)
+        # find-bot 2026-12-02: the roll check is about where NEW orders go (today's contracts); a leg still open on the old
+        # contract is managed on its own instrument and must not block every entry until it closes
+        _i = self._instruments()
+        bad = self._contract_mismatch([_i["micro"]] + ([_i["mini"]] if self.contract_mode == "auto" else []))
         if bad:
             out.append(bad)
         open_legs = [lg for lg in self.legs if lg["status"] in OPEN_STATUSES]

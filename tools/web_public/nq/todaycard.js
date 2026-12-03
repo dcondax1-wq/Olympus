@@ -1,0 +1,98 @@
+/* TODAY command card (f2-command 2026-12-03): the top of the NQ home, "what matters right now" in one card.
+   Rules: todaycore.js (node-tested, tests/test_nq_today.py). Inputs, all GET, nothing sent:
+     - the PC status post via window.NQ_FEED (the one shared read every NQ widget uses)
+     - nq/hubs/index.json + dayplan / news / liquidity / intermarket .json (re-read every 10 min)
+   Every value set with textContent. Effects: a glow pulse on the LIVE dot, the room bars fill smoothly; prefers-reduced-motion = still.
+   Loaded after the page's load event (off the eager-JS budget), next to marketcore.js. Tests: window.TODAY_CARD_FIXTURE = {lite, now, ix, hubs}. */
+(function () {
+  'use strict';
+  var box = document.getElementById('todayCard'), C = window.TodayCore;
+  if (!box || !C) return;
+  var FX = window.TODAY_CARD_FIXTURE || null, HUB_MS = 10 * 60000, TICK_MS = 30000, T0 = Date.now();
+  var S = { lite: null, ix: null, hubs: null, hubsAt: 0, drawn: false };
+  var HUBS = new URL('hubs/', document.currentScript ? document.currentScript.src : location.href).href;
+  function nowS() { return FX && FX.now ? FX.now + Math.floor((Date.now() - T0) / 1000) : Math.floor(Date.now() / 1000); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function getJson(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function loadHubs() {
+    S.hubsAt = Date.now();
+    return getJson(HUBS + 'index.json').then(function (ix) {
+      var ids = ['dayplan', 'news', 'liquidity', 'intermarket'];
+      return Promise.all(ids.map(function (id) { return getJson(HUBS + id + '.json'); })).then(function (list) {
+        var h = {}, any = false; ids.forEach(function (id, i) { if (list[i]) { h[id] = list[i]; any = true; } });
+        S.ix = ix; S.hubs = any ? h : null; draw();
+      });
+    });
+  }
+
+  function row(a) {
+    var li = el('li', 'tdc-a ' + a.state + ' ' + a.level); li.setAttribute('data-acct', a.id); li.setAttribute('data-level', a.level); li.setAttribute('data-state', a.state);
+    var top = el('div', 'tdc-at');
+    var dot = el('i', 'tdc-dot ' + a.state); dot.setAttribute('aria-hidden', 'true'); top.appendChild(dot);
+    top.appendChild(el('b', 'tdc-an', a.name));
+    top.appendChild(el('span', 'tdc-st ' + a.state, a.stateText));
+    top.appendChild(el('span', 'tdc-goal' + (a.payNow ? ' pay' : ''), a.goal));
+    li.appendChild(top);
+    var bar = el('div', 'tdc-bar ' + a.level); bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', a.name + ': ' + a.roomText + (a.level === 'red' ? ', under one stop' : a.level === 'amber' ? ', under half' : ''));
+    var fill = el('i', 'tdc-fill'); var v = a.frac == null ? 0 : a.frac;
+    fill.style.setProperty('--v', still || S.drawn ? String(v) : '0'); bar.appendChild(fill); li.appendChild(bar);
+    if (!still && !S.drawn) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.setProperty('--v', String(v)); }); });
+    li.appendChild(el('p', 'tdc-room', a.roomText + (a.nt ? ' · NinjaTrader' : '') + (a.state === 'unarmed' && a.nar ? ' · ' + a.nar : '')));
+    return li;
+  }
+  function mline(label, text, cls) { var p = el('p', 'tdc-m ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + text)); return p; }
+
+  function draw() {
+    var v = C.build({ lite: S.lite, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS() });
+    box.textContent = '';
+    box.hidden = false;
+    box.setAttribute('data-todo', v.todo.lvl);
+    var h = el('div', 'tdc-h'); var h2 = el('h2', null, 'Today'); h2.id = 'tdcH'; h.appendChild(h2);
+    var age = el('span', 'tdc-age ' + (!v.report.t || v.report.stale ? 'bad' : 'ok'), v.report.t ? 'PC ' + (v.report.ageText === 'just now' ? 'just now' : v.report.ageText + ' ago') : 'no PC report');
+    age.id = 'tdcAge'; h.appendChild(age); box.appendChild(h);
+
+    // (4) what to do: first, so it is the first thing read
+    var td = v.todo, tl = el(td.href ? 'a' : 'p', 'tdc-do ' + td.lvl); tl.id = 'tdcDo';
+    if (td.href) tl.href = td.href;
+    tl.appendChild(el('span', 'tdc-doi', td.lvl === 'ok' ? '✓' : td.lvl === 'gold' ? '$' : '!'));
+    tl.appendChild(el('span', 'tdc-dot2', td.text + (td.more ? '  (+' + td.more + ' more)' : '')));
+    box.appendChild(tl);
+    if (td.more) {
+      var dd = el('details', 'tdc-more'); dd.appendChild(el('summary', null, 'All ' + td.all.length + ' things to check'));
+      var ol = el('ol'); td.all.forEach(function (x) { ol.appendChild(el('li', 'tdc-mi ' + x.lvl, x.text)); }); dd.appendChild(ol); box.appendChild(dd);
+    }
+
+    // (1) the accounts
+    if (v.accounts.length) {
+      var ul = el('ul', 'tdc-accts'); ul.id = 'tdcAccts'; ul.setAttribute('aria-label', 'Each account: armed, $ to pass or payout, room left');
+      v.accounts.forEach(function (a) { ul.appendChild(row(a)); }); box.appendChild(ul);
+    } else box.appendChild(el('p', 'tdc-m', S.lite ? 'The PC report has no account lines yet.' : 'Waiting for the PC report...'));
+
+    // (2) the next entry windows
+    if (v.windowText) { var w = mline('Entries', v.windowText, 'tdc-win' + (v.windows.some(function (x) { return x.open; }) ? ' open' : '')); w.id = 'tdcWin'; box.appendChild(w); }
+
+    // (3) the market
+    var mk = v.market, mb = el('div', 'tdc-mk'); mb.id = 'tdcMk';
+    if (!mk.ok) mb.appendChild(el('p', 'tdc-m dim', mk.text));
+    else {
+      if (mk.range) mb.appendChild(mline('Range', mk.range.text + ' = ' + mk.range.usd + ' · ' + mk.range.what));
+      if (mk.levels.length) mb.appendChild(mline('Likely taken', mk.levels.map(function (x) { return x.name + (x.price ? ' ' + x.price : '') + ' ' + x.pText; }).join(' · ')));
+      if (mk.news) mb.appendChild(mline('News', mk.news.name + ' ' + mk.news.time + ' (' + mk.news.inText + ')' + (mk.news.band ? ': moves ' + mk.news.band + ' (' + mk.news.bandUsd + ')' : '')));
+      mb.appendChild(el('p', 'tdc-honest', mk.honest));
+    }
+    box.appendChild(mb);
+    var go = el('a', 'tdc-go', 'Market Brain ›'); go.href = 'market.html'; box.appendChild(go);
+    S.drawn = true;
+  }
+
+  if (FX) { S.lite = FX.lite || null; S.ix = FX.ix || null; S.hubs = FX.hubs || null; draw(); if (!FX.ix && !FX.hubs && FX.fetchHubs) loadHubs(); return; }
+  var F = window.NQ_FEED;
+  if (F) { try { S.lite = F.cached() || null; F.on(function (lite) { S.lite = lite; draw(); }); } catch (e) { /* no feed */ } }
+  addEventListener('nq-feed', function () { if (window.NQ_FEED) { try { S.lite = window.NQ_FEED.cached() || S.lite; draw(); } catch (e) { /* keep */ } } });
+  draw();
+  loadHubs();
+  setInterval(function () { if (document.hidden) return; if (Date.now() - S.hubsAt > HUB_MS) loadHubs(); draw(); }, TICK_MS);
+})();

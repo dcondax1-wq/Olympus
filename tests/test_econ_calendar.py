@@ -119,7 +119,7 @@ def part_b():
     check("b. textContent only", not re.search(r"innerHTML|insertAdjacentHTML|document\.write|outerHTML", js))
     check("b. GET only, the local file only", 'method: "GET"' in js and re.findall(r'fetch\("([^"?]+)', js) == ["./econ_calendar.json"])
     check("b. NQ home carries the strip (hidden until data), its css + js", 'id="newsStrip"' in html and "newsstrip.js" in html and "newsstrip.css" in html
-          and html.index('id="newsStrip"') < html.index('id="chartCard"'))
+          and html.index('id="chartCard"') < html.index('id="newsStrip"') < html.index('id="stratNav"'))   # f2-nqpage: right under the live chart (the owner's #1 ask: the chart under the hero)
     css = open(os.path.join(WEB, "nq", "newsstrip.css"), encoding="utf-8").read()
     check("b. OLYMPUS NIGHT colours", all(c in css for c in ("#16131e", "#9d59ee", "#f1c14b", "#77db89")))
 

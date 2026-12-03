@@ -235,6 +235,16 @@ class SharedAtlas(AB.AccountB):
         ln = self.lane()
         if ln is not None and ln.open_t is not None:
             return "LIT holds a trade on this account"
+        if ln is not None:
+            # find-bot 2026-12-02: LIT's close sent but not confirmed (open_t already None, its leg open / "closing"): the
+            # position may still be there; the same check as RapidAtlas / ComboAtlas (never two positions on one account)
+            try:
+                from .rapid import _open_leg
+                lg = _open_leg(getattr(ln, "adapter", None))
+            except Exception:
+                return "LIT's lane: NinjaTrader state unreadable (fails closed)"
+            if lg:
+                return f"LIT's lane still shows a {lg.get('status')} bracket at NinjaTrader (not confirmed flat)"
         if st.get("position"):
             return "LIT is in a trade"
         if st.get("enter_now"):

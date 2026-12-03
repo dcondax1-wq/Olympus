@@ -82,3 +82,62 @@ stash list") and the update goes on. It runs inside the server's own daily / hou
 still alert "needs you"): second_model.json, live_model*.json, data/, journals and everything `never()` protects. Never weekdays
 01:50-16:00 ET, never with a trade open. A manual UPDATE.bat / START pull does not park. Get an edit back: `git stash list`,
 `git stash show -p stash@{0}`, `git stash pop`. Tests: tests/test_zerotouch2.py a.
+
+## Auto room (day-autoroom 2026-12-02)
+
+The owner has no time for PC steps. When the bot's drive has under 15 GB free (or under 10 % of the drive), once a day, on weekdays
+from 17:05 ET (after the MFFU halt; a run must also end before 01:50 ET) or any time at the weekend, and only with every account flat,
+the hourly self-heal starts `tools/make_room.py auto` as a detached, idle-priority child (background CPU and disk priority, 20-minute
+budget, one at a time: `logs/self_heal/room.json.lock`). It:
+
+1. cleans what needs no administrator: the self-heal clean, pip and npm caches, TEMP files older than 7 days;
+2. moves only what is safe with the bot RUNNING to the other INTERNAL disk (fixed, NTFS, SATA / NVMe ..., never USB or unknown) at
+   `<disk>\LE_STORAGE`, a junction at the old path: `research\runs\_cache`, `backups`, `logs` sub-folders untouched 7+ days and not this month's
+   (never `logs\self_heal`, `logs\connect-*`, never `research\runs` itself: git tracks it). Copy -> check -> rename -> junction -> delete;
+   any error puts it back. A folder already moved is skipped;
+3. `git gc` (no `--prune=now`), only with no git running.
+
+Ticks, depth, order flow, all of `logs`, NinjaTrader's history, hibernation and the Windows cleanup are listed as "needs a click"
+(TRADE HOME d after 5 PM with the bot stopped and NinjaTrader closed). The next hourly run reads `logs/self_heal/room.json`: the "sh"
+line starts "auto room 3.0->10.4 GB free, moved 6.1 GB to D:" (field `rm`), and ONE phone line a day says "PC freed 7.4 GB by itself
+(moved 6.1 GB to D:)" when it freed or moved 1 GB+. When under 2 GB stays free and it could not fix, it sends ONE disk alert naming the click.
+Tests: tests/test_make_room.py part g.
+
+### A moved code folder put back (tracked_link)
+
+MAKE ROOM before f3c16671 (2026-12-02 16:56 ET) could move `research\runs`, where git tracks ~2,300 files; a junction there can stop
+the auto-update. Every hourly run looks for a link / junction in the bot folder (3 levels, never through a link) that holds git-tracked
+files and, weekdays after 17:05 ET (ending before 01:50) or at the weekend, with no trade open, starts the same idle child
+(`make_room.py auto --mode repair`, 20-minute budget, at most once an hour) to put the real folder back: copy back (stops at the
+deadline) -> check count + size -> link off -> rename into place -> check; any error = the link exactly as it was. The copy on the other disk is deleted only under `LE_STORAGE`.
+The "sh" line starts "put research/runs back" (field `tl`) for a week; if it cannot (too little room, the other disk missing) it is a
+"needs you" item ("a code folder is a link to another disk"), one alert a day.
+
+### Red team 2026-12-02 (day-autoroom3)
+
+- Never a put-back or move inside the trading day: the hourly run only reports; the idle child starts only when it can also END
+  before 01:50 ET (a 01:45 start is refused), and its copies stop at the 20-minute deadline (rolled back).
+- A run killed between its steps (reboot, Task Scheduler, Ctrl+C) is put right at the start of the next run (`recover`):
+  `<src>.le_old` without `<src>` -> renamed back; `<src>.le_old` next to a working link -> the duplicate deleted; `<link>.le_back`
+  with the link still there -> deleted (runs again); without the link -> renamed into place (it was checked); a half copy in
+  `LE_STORAGE` of a folder still in place -> deleted. Never deleted: a folder a junction points at, or one holding it, or the only copy.
+  A Ctrl+C / SystemExit inside a move or put-back rolls back first, then goes on up.
+- A junction whose disk is gone (off, unplugged, BitLocker-locked after a reboot) is a NEEDS YOU item ("dangling": turn the disk
+  on / unlock it, then restart the PC), one alert a day.
+- Nothing the bot writes during the session moves by itself: `logs` sub-folders only when untouched 7+ days AND not this month's.
+
+### Re-check 2026-12-02 (day-autoroom4): never the only copy
+
+`recover()` deletes ONLY a provable duplicate: every file of the leftover must exist in the folder in use at the same relative path
+with the same size (an old copy: the same or bigger; a half put-back: the same or bigger in the target), compared file by file,
+never by totals. A folder reached through a junction (LE_STORAGE\bot\logs\2026-10 after a click-move of the whole logs) is the
+same folder, never a half copy, and nothing inside or holding a junction target is ever deleted. In doubt both stay and the line
+says "kept: check" -> ONE NEEDS YOU item ("a moved folder's leftover was kept (nothing deleted)"). Tests: tests/test_make_room.py part j.
+
+### Re-check 2 2026-12-02 (day-autoroom5): identical, not bigger
+
+An old copy (`.le_old`) is deleted only when every file in it is IDENTICAL in the folder in use: same relative path, same size AND
+the same modified time (copy2 keeps the time, so a line appended or a same-size rewrite on either side after the copy differs). In
+doubt: KEPT (needs you). MAKE ROOM's own 'late' step compares each old file with a snapshot taken before the copy: a file changed only
+on the old side is copied over (a same-size rewrite too); a file changed on BOTH sides is never overwritten and the old folder stays
+(KEPT). Tests: tests/test_make_room.py part k.

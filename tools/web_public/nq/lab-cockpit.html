@@ -7,11 +7,11 @@
 <title>Cockpit lab</title>
 <link rel="stylesheet" href="x-design.css?v=6">
 <script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=6"></script>
-<link rel="stylesheet" href="x-motion.css?v=1">
+<link rel="stylesheet" href="x-motion.css?v=2">
 <script defer src="x-motion.js?v=1"></script>
-<link rel="stylesheet" href="x-gl.css?v=1">
-<script src="x-gl.js?v=1"></script>
-<link rel="stylesheet" href="x-cockpit.css?v=1">
+<link rel="stylesheet" href="x-gl.css?v=2">
+<script src="x-gl.js?v=2"></script>
+<link rel="stylesheet" href="x-cockpit.css?v=2">
 <style>
   html, body { margin: 0; background: #000; color: #f2eefb; }
   body { padding: 16px; font-family: -apple-system, system-ui, sans-serif; }
@@ -26,7 +26,7 @@
 <div id="lab"></div>
 <script defer src="../pc_feed.js?v=n12"></script>
 <script type="module">
-  import './x-cockpit.js?v=1';
+  import './x-cockpit.js?v=2';
   const q = new URLSearchParams(location.search), demo = q.get('demo') === '1', s = q.get('s') || 'long', lab = document.getElementById('lab');
   const list = demo && s === 'all' ? ['long', 'short', 'be', 'stale', 'flat', 'none'] : [s];
   list.forEach((k, i) => {

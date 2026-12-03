@@ -83,10 +83,11 @@ def test_node():
     keys = [g["key"] for g in o["goals"]]
     a = G.get("atlas", {})
     check("a. the order: ATLAS's payout first, then the evals, the planned Rapid, the fleet last", keys[0] == "atlas" and keys[-1] == "fleet" and keys.index("rapid1") > keys.index("fresh25"), keys)
-    check("a. ATLAS in MFFU's terms: profit $401 shown as its balance; the goal ask $1,000 at $2,100: $1,698.62 left, 19%; '$800 to you at the 80% split'",
-          a.get("kind") == "payout" and abs(a.get("left", 0) - 1698.62) < 0.01 and abs(a.get("frac", 0) - 401.38 / 2100) < 1e-6 and a.get("big") == "$1,699"
-          and a.get("goal") == "Ask $1,000 at $2,100" and abs(a.get("balance", 0) - 401.38) < 0.01 and a.get("goalAt") == 2100 and a.get("earliest") == 1350
-          and "$800 to you at the 80% split" in a["lines"][1] and "its profit: $401 (max-loss floor" in a["lines"][0] and "it stops at +$100" in a["lines"][0], a)
+    check("a. ATLAS in MFFU's terms: profit $401 shown as its balance; before payout #1 the FIRST payout at MFFU's minimum (e6-minfirst, owner 11-23): "
+          "$250 at $1,350: $948.62 left, 30%; '$200 to you at the 80% split', then $1,000 at $2,100",
+          a.get("kind") == "payout" and abs(a.get("left", 0) - 948.62) < 0.01 and abs(a.get("frac", 0) - 401.38 / 1350) < 1e-6 and a.get("big") == "$949"
+          and a.get("goal") == "First payout: $250 at $1,350" and abs(a.get("balance", 0) - 401.38) < 0.01 and a.get("goalAt") == 1350 and a.get("earliest") == 1350
+          and "$200 to you at the 80% split" in a["lines"][1] and "Then $1,000 at $2,100" in a["lines"][1] and "its profit: $401 (max-loss floor" in a["lines"][0] and "it stops at +$100" in a["lines"][0], a)
     check("a. ... earliest: the minimum $250 ask at $1,350: '$949 more' (= the payout coach's need_more, the 'to payout' every page shows)",
           "Earliest: the minimum $250 ask at $1,350: $949 more." in a["lines"][2], a.get("lines"))
     check("a. ... the rules as chips: traded days (the PC's tracker) and the best day <= 50%",
@@ -112,7 +113,7 @@ def test_node():
     check("a. ... and no balance-looking $ that is not a target / ask / start", bad == [], bad)
     na = {g["key"]: g for g in o["noPlan"]}.get("atlas", {})
     check("a. without the PC's tracker (no payready row) ATLAS still has its goal from the board balance ($25,401 -> MFFU's $401) and the plan constants",
-          abs(na.get("left", 0) - 1698.62) < 0.01 and "Earliest: the minimum $250 ask at $1,350: $949 more." in na["lines"][2] and na["chips"][0]["ok"] is None
+          abs(na.get("left", 0) - 948.62) < 0.01 and "Earliest: the minimum $250 ask at $1,350: $949 more." in na["lines"][2] and na["chips"][0]["ok"] is None
           and na.get("when") == "about Dec 18-31 (estimate, 2026-like market)", na)
     w = o["when"]
     check("a. when(): reached / a range at a pace (Nov 27 - Dec 3 for $1,000 at $200 a day from Fri Nov 20: 5 to 9 trading days) / the plan's date when the pace is negative / no pace",
@@ -206,16 +207,16 @@ def test_page():
             p.wait_for_timeout(1800)
             s = p.evaluate(SNAP)
             t = {x["key"]: x for x in s["tiles"]}
-            check("c. the goals strip: 5 rings, ATLAS first with '$1,699' left at 19%, Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
-                  [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 5 and t["atlas"]["big"] == "$1,699" and t["atlas"]["pct"] == "19%"
+            check("c. the goals strip: 5 rings, ATLAS first with '$949' left at 30% (to its $1,350 first payout), Zlarior 50K '+$3,807', 25K #2 '+$1,500', the fleet '1 of 5'; the PC's age on it",
+                  [x["key"] for x in s["tiles"]][0] == "atlas" and len(s["tiles"]) == 5 and t["atlas"]["big"] == "$949" and t["atlas"]["pct"] == "30%"
                   and t["zlarior"]["big"] == "$3,807" and t["fresh25"]["big"] == "$1,500" and t["fleet"]["big"] == "1 of 5" and s["age"].startswith("updated 10 min"), s["tiles"])
             check("c. the chart box keeps its size (300-441 px tall); the goals strip (in the fold) sits below the chart",
                   s["goalBottom"] > s["chartTop"] and 299 <= s["box"] <= 441, (s["goalBottom"], s["chartTop"], s["box"]))
             p.locator('#goals .gl-tile[data-key="atlas"]').click()
             p.wait_for_timeout(300)
             d = p.evaluate(SNAP)
-            check("c. tap ATLAS: its rules open below (MFFU's $401, the $1,000 ask at $2,100, $800 to you, the $250 minimum at $1,350, the date estimate), aria-expanded",
-                  "Ask $1,000 at $2,100" in d["detail"] and "$800 to you" in d["detail"] and "$1,350: $949 more" in d["detail"] and "Dec 18-31 (estimate" in d["detail"]
+            check("c. tap ATLAS: its rules open below (MFFU's $401, the first $250 at $1,350, $200 to you, then $1,000 at $2,100, the date estimate), aria-expanded",
+                  "First payout: $250 at $1,350" in d["detail"] and "$200 to you" in d["detail"] and "Then $1,000 at $2,100" in d["detail"] and "$1,350: $949 more" in d["detail"] and "Dec 18-31 (estimate" in d["detail"]
                   and "its profit: $401" in d["detail"]
                   and {x["key"]: x for x in d["tiles"]}["atlas"]["exp"] == "true", d["detail"])
             p.locator('#goals .gl-tile[data-key="atlas"]').click()
@@ -224,9 +225,9 @@ def test_page():
             p.evaluate("document.querySelector('#vaultCard').scrollIntoView()")
             p.wait_for_function("window.OLYMPUS_NQFX && document.querySelector('#vault').getAttribute('aria-label')", timeout=30000)
             v = p.evaluate("() => ({ hidden: document.querySelector('#vaultCard').hidden, pill: document.querySelector('#vaultPill').textContent, note: document.querySelector('#vaultNote').textContent, aria: document.querySelector('#vault').getAttribute('aria-label') || '', h: document.querySelector('#vault').getBoundingClientRect().height, kids: document.querySelector('#vault').children.length })")
-            check("c. the ATLAS payout vault (DESIGN's NQFX.vault): 19%, MFFU's $401 of $2,100, $800 to you, the study's date; a fixed 4:3 box drawn at once",
-                  not v["hidden"] and v["pill"] == "19%" and "MFFU shows $401 of profit" in v["note"] and "$1,699 to go" in v["note"] and "Earliest MFFU allows: $250 at $1,350" in v["note"]
-                  and "$401 of $2,100" in v["aria"] and 200 <= v["h"] <= 341 and v["kids"] >= 1, v)
+            check("c. the ATLAS payout vault (DESIGN's NQFX.vault): 30%, MFFU's $401 of the $1,350 first payout ($949 to go), then $1,000 at $2,100; a fixed 4:3 box drawn at once",
+                  not v["hidden"] and v["pill"] == "30%" and "MFFU shows $401 of profit" in v["note"] and "First payout: $250 at $1,350 ($949 to go)" in v["note"]
+                  and "Then $1,000 at $2,100" in v["note"] and "$401 of $1,350" in v["aria"] and 200 <= v["h"] <= 341 and v["kids"] >= 1, v)
             p.evaluate("document.querySelector('#numCard').scrollIntoView()")
             p.wait_for_timeout(1500)
             n = p.evaluate(SNAP)
@@ -250,8 +251,8 @@ def test_page():
             p.evaluate("document.querySelector('#landCard').scrollIntoView()")
             p.wait_for_timeout(2500)
             r = p.evaluate(SNAP)
-            check("c. reduced motion + LITE: '$1,699' at once, no burst canvas, the 3D not fetched, the 2D landscape drawn, no error",
-                  {x["key"]: x for x in r["tiles"]}["atlas"]["big"] == "$1,699" and r["bursts"] == 0 and not r["land"] and r["fbPaths"] >= 2
+            check("c. reduced motion + LITE: '$949' at once, no burst canvas, the 3D not fetched, the 2D landscape drawn, no error",
+                  {x["key"]: x for x in r["tiles"]}["atlas"]["big"] == "$949" and r["bursts"] == 0 and not r["land"] and r["fbPaths"] >= 2
                   and not any("nqland" in u for u in seen) and not errs, (r, errs[:2]))
             ctx.close()
     finally:

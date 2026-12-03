@@ -53,7 +53,9 @@ export function lean(pal, t) {
   return q;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+// f2-budget (D8 re-check): no probe context at all (each mount made one; losing it on purpose blacked the screen on a bare three.js page):
+// the browser's WebGL support is enough here, createStage's own renderer.getContext() is the real test
+function webgl() { return typeof window.WebGL2RenderingContext === 'function' || typeof window.WebGLRenderingContext === 'function'; }
 export function prefersReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 /** the tier the owner chose (OLYMPUS.fx()), forced by ?q=, else high (low under reduced motion is NOT implied here: the scene decides) */
 export function tierNow() {
@@ -518,7 +520,7 @@ export function createStage(box, opts) {
   H.dispose = () => {
     if (dead) return; dead = true; cancelAnimationFrame(raf); if (offT) { clearTimeout(offT); offT = 0; }
     try { document.removeEventListener('visibilitychange', vis); if (ro) ro.disconnect(); if (io) io.disconnect(); leaveRQ(); offRQ(); } catch (e) { /* nothing */ }
-    try { scene.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); D.dispose(); renderer.dispose(); if (own && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); } catch (e) { /* nothing */ }
+    try { scene.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); D.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* gone */ } if (own && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); } catch (e) { /* nothing */ }
   };
   size();
   return H;

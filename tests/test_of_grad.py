@@ -27,6 +27,20 @@ sys.path.insert(0, ROOT)
 RES: list = []
 
 
+
+OWN_SWITCH = re.compile(r"^(?:CFG_NAME|SWITCH)\b[^\n]*?\"([^\"/\\\\]+\.json)\"", re.M)
+
+
+def writes_of_switch(src: str) -> bool:
+    """True when this module's source writes the order-flow lane's switch (data/of_lane.json) outside engine/of_lane.
+    A module with its OWN switch file (CFG_NAME = "blitz_lane.json"; SWITCH = os.path.join(ROOT, "data", "of_gitpush.json")) may
+    write that one with its own set_switch / CFG_NAME / SWITCH; a write of of_lane.json or a call of of_lane.set_switch still counts."""
+    lane = re.search(r"of_lane\.json[\"']\s*\)\s*,\s*[\"']w|of_lane\.set_switch\(|_ofl\w*\.set_switch\(|\bL\.set_switch\(", src)
+    own = OWN_SWITCH.search(src)
+    if own and own.group(1) != "of_lane.json":
+        return bool(lane)
+    return bool(lane or re.search(r"set_switch\(|CFG_NAME\)\s*,\s*[\"']w", src))
+
 def check(name, ok, info=""):
     RES.append(bool(ok))
     print(("[PASS] " if ok else "[FAIL] ") + name + ("" if ok else f"  -> {str(info)[:600]}"), flush=True)
@@ -273,15 +287,18 @@ def main():
         for f in files:
             if f.endswith(os.path.join("engine", "of_lane.py")) or os.sep + "web_public" + os.sep in f:
                 continue
-            src = open(f, encoding="utf-8", errors="replace").read()
-            own = re.search(r"^CFG_NAME\b.*?=\s*\"([^\"]+)\"", src, re.M)   # a lane with its OWN switch (engine/blitz_lane: blitz_lane.json)
-            if own and own.group(1) != "of_lane.json":   # its set_switch / CFG_NAME writes are its own: only a write of of_lane.json counts
-                if re.search(r"of_lane\.json[\"']\s*\)\s*,\s*[\"']w|of_lane\.set_switch\(|_ofl\w*\.set_switch\(", src):
-                    writers.append(os.path.relpath(f, ROOT))
-                continue
-            if re.search(r"set_switch\(|of_lane\.json[\"']\s*\)\s*,\s*[\"']w|CFG_NAME\)\s*,\s*[\"']w", src):
+            if writes_of_switch(open(f, encoding="utf-8", errors="replace").read()):
                 writers.append(os.path.relpath(f, ROOT))
     check("i nothing but engine/of_lane (+ Telegram /oflane through it) writes the switch", writers == [], writers)
+    # f2-pcreds: the classifier itself. A module with its OWN switch file (engine/blitz_lane: CFG_NAME = "blitz_lane.json";
+    # engine/ofgitpush: SWITCH = ...data/of_gitpush.json) may set_switch its own file; a write of of_lane.json is still caught anywhere
+    own_ok = 'SWITCH = os.path.join(ROOT, "data", "of_gitpush.json")\ndef set_switch(on):\n    _write_json(SWITCH, {"on": on})\nset_switch(True)\n'
+    own_bad = own_ok + 'json.dump({"on": False}, open(os.path.join(ROOT, "data", "of_lane.json"), "w"))\n'
+    via_lane = 'SWITCH = os.path.join(ROOT, "data", "of_gitpush.json")\nfrom engine import of_lane\nof_lane.set_switch(False, "x")\n'
+    plain = 'from engine import of_lane as L\nL.set_switch(False, "x")\n'
+    check("i the switch check: an own switch (SWITCH / CFG_NAME of another file) is allowed; of_lane.json writes and of_lane.set_switch are still caught",
+          not writes_of_switch(own_ok) and writes_of_switch(own_bad) and writes_of_switch(via_lane) and writes_of_switch(plain),
+          [writes_of_switch(x) for x in (own_ok, own_bad, via_lane, plain)])
     n_ok = sum(RES)
     print(f"\n{n_ok}/{len(RES)} passed")
     return 0 if n_ok == len(RES) else 1
