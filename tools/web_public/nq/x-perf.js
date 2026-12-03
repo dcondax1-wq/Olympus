@@ -388,8 +388,9 @@
     /* ======================= v6: the PERF deck ======================= */
     // design's kit (x-design v6) when the page has it; the room's own markup otherwise
     function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
-    var AGE = { fresh: 3600, stale: 26 * 3600 };
-    function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { fresh: AGE.fresh, stale: AGE.stale, demo: S.demo }).el; return ageChip(R, S.demo); }
+    // closed trades are a daily ledger: design's trading-day chip ("today" / "Nov 27", red "STALE Nov 27" past 1 trading day)
+    var AGE = { tradingDay: true, lag: 1 };
+    function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { tradingDay: true, lag: 1, demo: S.demo }).el; return ageChip(R, S.demo); }
     function box(R, title, icon, cls, body) {
       var D = KIT();
       if (D) { var k = D.card({ title: title, icon: icon, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); return k.el; }
@@ -460,8 +461,9 @@
     function ribbonCard(R) {
       var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
       if (D && D.hero) {
-        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, fresh: AGE.fresh, stale: AGE.stale, demo: S.demo, sub: scope });
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, demo: S.demo, sub: scope });
         c = hr.el; c.classList.add('xp-rib', 'xp-kit');
+        if (hr.age && hr.age.el && hr.age.el.parentNode) hr.age.el.parentNode.replaceChild(ageEl(R), hr.age.el);   // the hero's chip on the same trading-day rule
       } else {
         c = h('section', 'xp-glass xp-rib');
         var top = h('div', 'xp-rib-top');

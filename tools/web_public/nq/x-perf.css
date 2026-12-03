@@ -232,3 +232,4 @@
 .xp-ph--months { height: 178px; } .xp-ph--more { height: 50px; } .xp-ph--foot { height: 104px; background: none; border: 0; } .xp-ph--empty { height: 120px; }
 .xp-age-line { display: inline-block; margin-top: 6px; }
 .xp-stage > .xp-poster { z-index: 1; }
+.xp-kit .x-big__r { display: none; }   /* no summed R: 10 combo fills carry none */
