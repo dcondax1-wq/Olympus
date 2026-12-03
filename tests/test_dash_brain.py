@@ -39,7 +39,9 @@ def read(p):
 def static():
     js, css, lab, demo = read("x-brain.js"), read("x-brain.css"), read("lab-brain.html"), read("x-brain-demo.json")
     code = re.sub(r"//[^\n]*", "", js)
-    check("a. ES module with mount + model, registers NQX.brain", "export function mount(el, ctx)" in js and "export function model(" in js and "N.brain = { mount" in js)
+    check("a. ES module with mount + mini + model, registers NQX.brain", "export function mount(el, ctx)" in js and "export function mini(el, ctx)" in js and "export function model(" in js and "N.brain = { mount, mini" in js)
+    check("a. design v6: x-root, design card / sechead / age / icons when present, own fallback otherwise", "'x-root'" in js and "D.card(" in js and "D.sechead(" in js and "D.age(" in js and "I.get(k" in js and "xb-own" in js)
+    check("a. an estimated trade $ shows '~' (same source as Journal: board.trades)", js.count("t.est ? '~' : ''") >= 3)
     check("a. text only (no innerHTML / insertAdjacentHTML / eval)", not re.search(r"innerHTML|insertAdjacentHTML|\beval\(", code))
     check("a. never its own WebGL context (3D only through NQX.gl.view)", not re.search(r"getContext\(\s*['\"](?:experimental-)?webgl|WebGLRenderer\(", code) and "G.view(" in code)
     check("a. Safari 16 safe (no lookbehind, no .at())", not re.search(r"\(\?<[=!]|\.at\(", code))
@@ -113,15 +115,22 @@ const { chromium } = require('playwright');
   const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.goto(base + '?demo=1', { waitUntil: 'load' }); await pg.waitForSelector('.xb-row', { timeout: 8000 });
-  o.info = await pg.evaluate(() => ({ demo: !!document.querySelector('.xb-demo'), lobes: document.querySelectorAll('.xb-lobe').length,
-    lit: document.querySelectorAll('.xb-n.xb-now').length, rows: document.querySelectorAll('.xb-row').length,
+  o.info = await pg.evaluate(() => ({ demo: !!document.querySelector('.xb-demo'), lobes: document.querySelectorAll('#nqx-brain .xb-lobe').length,
+    lit: document.querySelectorAll('#nqx-brain .xb-n.xb-now').length, rows: document.querySelectorAll('.xb-row').length,
     tags: [...document.querySelectorAll('.xb-tag')].map((t) => t.getBoundingClientRect().height), sw: document.documentElement.scrollWidth, txt: document.body.innerText }));
   await pg.click('.xb-tag.xb-violet'); await pg.waitForSelector('dialog.xb-sheet[open]', { timeout: 3000 });
   o.sheet = await pg.evaluate(() => { const d = document.querySelector('dialog.xb-sheet'), a = d.querySelector('a.xb-link'); return { t: d.innerText, href: a ? a.getAttribute('href') : '' }; });
   const p2 = await b.newPage({ viewport: { width: 390, height: 844 } }); p2.on('pageerror', (e) => errs.push(String(e)));
   await p2.route(/status_feed\.json|ntfy|home\.json/, (r) => r.abort()); await p2.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   await p2.goto(base, { waitUntil: 'load' }); await p2.waitForSelector('.xb-card', { timeout: 8000 }); await p2.waitForTimeout(800);
-  o.nopost = await p2.evaluate(() => document.querySelector('.xb-card').innerText);
+  o.nopost = await p2.evaluate(() => document.getElementById('nqx-brain').innerText);
+  o.mini = await pg.evaluate(() => { const m = document.querySelector('#miniBox .xb-mini'), r = m ? m.getBoundingClientRect() : null;
+    return m ? { w: r.width, h: r.height, words: (m.querySelector('.xb-mini-w') || {}).textContent || '', chip: m.innerText, lobes: m.querySelectorAll('.xb-lobe').length } : null; });
+  // the fallback look: no design, no icons, no 3D engine on the page -> our own glass + the SVG poster, still no errors
+  const p3 = await b.newPage({ viewport: { width: 390, height: 844 } }); p3.on('pageerror', (e) => errs.push(String(e)));
+  await p3.route(/x-design|x-icons|x-gl/, (r) => r.abort());
+  await p3.goto(base + '?demo=1', { waitUntil: 'load' }); await p3.waitForSelector('.xb-row', { timeout: 8000 });
+  o.bare = await p3.evaluate(() => ({ own: document.querySelectorAll('.xb-own').length, poster: !!document.querySelector('.xb-poster'), threeD: !!document.querySelector('.xb-3d'), demo: document.body.innerText.indexOf('DEMO') >= 0 }));
   o.errs = errs; await b.close(); console.log(JSON.stringify(o));
 })().catch((e) => { console.log(JSON.stringify({ fatal: String(e) })); });
 """
@@ -148,15 +157,18 @@ def browser():
     if "fatal" in o:
         check("d. browser run", False, o["fatal"])
         return
-    info, sh, t2 = o["info"], o["sheet"], o["nopost"]
+    info, sh, t2, mi, bare = o["info"], o["sheet"], o["nopost"], o["mini"], o["bare"]
     check("d. 390 demo: DEMO banner, 2 lobes, live neurons, stream rows", info["demo"] and info["lobes"] == 2 and info["lit"] >= 2 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
     check("d. lobe tags >= 44 px, no sideways scroll", all(h >= 44 for h in info["tags"]) and info["sw"] <= 390, info["tags"])
     check("d. no BLITZ / account names on screen", not re.search(r"blitz|zlarior|mffu|acct", info["txt"], re.I))
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
           and not re.search(r"balance\s*\$|room\s*\$", sh["t"], re.I), sh)
-    check("d. no post on the page: still draws, no stand-in $", "BRAIN" in t2.upper() and "$" not in t2.split("VIX")[0], t2[:300])
+    check("d. no post on the page: still draws, no stand-in $", "BRAIN" in t2.upper() and "No PC report" in t2 and "$" not in t2.split("VIX")[0], t2[:300])
+    check("d. mini(): ~160x120 tile, two lobes, <= 4 words, DEMO chip on the demo post", mi and 130 <= mi["w"] <= 200 and 100 <= mi["h"] <= 140 and mi["lobes"] == 2
+          and 0 < len(mi["words"].split()) <= 4 and "DEMO" in mi["chip"], mi)
+    check("d. without design / icons / 3D engine: own glass cards + SVG poster, DEMO still said", bare["own"] >= 3 and bare["poster"] and not bare["threeD"] and bare["demo"], bare)
     gl_here = os.path.exists(os.path.join(NQ, "x-gl.js"))   # dash-gl's engine: on the landed tree; a lone dash-brain checkout 404s it (the poster draws)
-    errs = [e for e in o["errs"] if gl_here or "Failed to load resource" not in e]
+    errs = [e for e in o["errs"] if "Failed to load resource" not in e or (gl_here and "x-gl" in e)]   # the bare run aborts them on purpose
     check("d. no console errors", not errs, errs)
 
 

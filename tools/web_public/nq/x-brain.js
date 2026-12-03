@@ -58,6 +58,7 @@ export function instantOf(hm, refS) {
 export function ageText(sec) { const n = num(sec); if (n === null) return '-'; if (n < 90) return 'now'; if (n < 3600) return `${Math.round(n / 60)} min`; if (n < 172800) return `${Math.round(n / 3600)} h`; return `${Math.round(n / 86400)} d`; }
 export const ageLevel = (sec, warn, bad) => (num(sec) === null ? 'bad' : sec > bad ? 'bad' : sec > warn ? 'warn' : 'ok');
 const sessionOf = (min) => (min === null ? '' : min >= 1080 || min < 120 ? 'Asia' : min < 480 ? 'London' : 'New York');
+const durS = (min) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`; };
 const dur = (min) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`; };
 
 /** LIT's entry window (02:00-15:30 ET, Mon-Fri): open now or the next one + the minutes to it */
@@ -138,10 +139,10 @@ export function model(lite, home, brief, nowS) {
     }
     const tradesToday = trades.filter((t) => t.acct === B.id && (String(t.day || '') === todayET || (num(t.entry_t) !== null && etParts(num(t.entry_t)) && etParts(num(t.entry_t)).day === todayET)))
       .map((t) => ({ hm: num(t.entry_t) !== null && etParts(num(t.entry_t)) ? etParts(num(t.entry_t)).hm : '', side: String(t.side || '').toUpperCase().slice(0, 5), exit: String(t.exit || (t.open ? 'OPEN' : '')).toUpperCase().slice(0, 10),
-        usd: num(t.usd), r: num(t.r), paper: t.src === 'paper', member: clean(t.member, 12), open: !!t.open, at: num(t.exit_t) || num(t.entry_t) }));
+        usd: num(t.usd), r: num(t.r), est: !!(t.est || t.usd_est), paper: t.src === 'paper', member: clean(t.member, 12), open: !!t.open, at: num(t.exit_t) || num(t.entry_t) }));
     for (const t of tradesToday) {
       const k = t.open ? 'entry' : /STOP/.test(t.exit) ? 'stop' : /TARGET/.test(t.exit) ? 'target' : /BE|BREAK/.test(t.exit) ? 'be' : null;
-      if (k && t.at) events.push({ k, hm: etParts(t.at) ? etParts(t.at).hm : '', at: t.at, age: Math.max(0, now - t.at), session: '', text: `${t.side} ${t.exit || 'open'} ${usd(t.usd, true)}${t.paper ? ' (paper)' : ''}` });
+      if (k && t.at) events.push({ k, hm: etParts(t.at) ? etParts(t.at).hm : '', at: t.at, age: Math.max(0, now - t.at), session: '', text: `${t.side} ${t.exit || 'open'} ${t.est ? '~' : ''}${usd(t.usd, true)}${t.paper ? ' (paper)' : ''}` });
     }
     // the state the bot is in NOW (from its stage / lobe states) lights its neuron fully while the post is fresh
     let nowK = null, stageText = '', stageN = null;
@@ -190,7 +191,7 @@ export function model(lite, home, brief, nowS) {
   }
   for (const b of bots) for (const t of b.trades) {
     if (!t.at) continue;
-    const p = etParts(t.at), txt = t.open ? `In a ${t.side.toLowerCase()} trade${t.member ? ' (' + t.member + ')' : ''}` : `${t.side} ${t.exit ? t.exit.toLowerCase() : 'closed'}${t.member ? ' (' + t.member + ')' : ''}: ${usd(t.usd, true)}, ${fmtR(t.r)}${t.paper ? ' · paper' : ''}`;
+    const p = etParts(t.at), txt = t.open ? `In a ${t.side.toLowerCase()} trade${t.member ? ' (' + t.member + ')' : ''}` : `${t.side} ${t.exit ? t.exit.toLowerCase() : 'closed'}${t.member ? ' (' + t.member + ')' : ''}: ${t.est ? '~' : ''}${usd(t.usd, true)}, ${fmtR(t.r)}${t.paper ? ' · paper' : ''}`;
     rows.push({ bot: b.id, name: b.name, tone: b.tone, hm: p ? p.hm : '', at: t.at, age: Math.max(0, now - t.at), text: txt, full: txt, k: t.open ? 'entry' : /STOP/.test(t.exit) ? 'stop' : /TARGET/.test(t.exit) ? 'target' : null });
   }
   const ms = L && isObj(L.pc) && L.pc.model_state ? L.pc.model_state : L ? L.model_state : null;
@@ -223,12 +224,35 @@ const ICON = {
   brain: 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h0a3 3 0 0 1-3-3',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
-  wave: 'M3 12h3l2-6 4 12 3-9 2 3h4',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  sparkle: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
   close: 'M6 6l12 12M18 6L6 18',
-  arrow: 'M5 12h14M13 6l6 6-6 6',
+  forward: 'M5 12h14M13 6l6 6-6 6',
 };
-const icon = (k) => { const s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'xb-ic' }); s.appendChild(sv('path', { d: ICON[k] })); return s; };
-const chip = (sec, warn, bad) => { const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec !== null && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c; };
+const DZ = () => (HAS_DOM && window.NQX && window.NQX.design && typeof window.NQX.design.card === 'function' ? window.NQX.design : null);
+/** an icon from the design set (NQX.icons, v6) when it is on the page, else our own line icon of the same name */
+const icon = (k, size) => {
+  const I = HAS_DOM && window.NQX && window.NQX.icons;
+  if (I && typeof I.get === 'function') { try { const n = I.get(k, { size: size || 18 }); if (n) return n; } catch (_) { /* ours */ } }
+  const s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'xb-ic' }); s.appendChild(sv('path', { d: ICON[k] || ICON.sparkle })); return s;
+};
+const AGE = { now: 0, demo: false };   // the clock the chips read (the demo post's own "now" on ?demo=1)
+/** the one age chip style: design's age() (LIVE / 7 min / STALE 14:02 / DEMO) when present, else ours. sec = age in seconds. */
+const chip = (sec, warn, bad, demo) => {
+  const D = DZ();
+  if (D && D.age) { try { return D.age(sec === null || sec === undefined ? null : AGE.now - sec, { now: AGE.now, fresh: Math.min(warn, 120), stale: bad, demo: !!demo }).el; } catch (_) { /* ours */ } }
+  if (demo) return h('span', 'xb-age xb-age-demo', 'DEMO');
+  const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec !== null && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c;
+};
+/** a glass panel: design's card() when present, else our own glass section with the same parts */
+const panel = (o) => {
+  const D = DZ();
+  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
+  const el = h('section', `xb-card xb-own ${o.cls || ''}`), head = h('header', 'xb-head'), ht = h('div', 'xb-ht');
+  ht.appendChild(icon(o.icon)); ht.appendChild(h('h3', '', o.title)); head.appendChild(ht);
+  if (o.ts !== undefined || o.demo) head.appendChild(chip(o.ts === null || o.ts === undefined ? null : AGE.now - o.ts, 20 * 60, o.stale || 3600, o.demo));
+  el.appendChild(head); const body = h('div', 'xb-body'); el.appendChild(body); return { el, body };
+};
 
 /** an organic lobe outline (polar wobble), mirrored for the right lobe; cx/cy centre in the 400x280 poster */
 function lobePath(cx, cy, rx, ry, flip, seed) {
@@ -407,7 +431,7 @@ function sheet(root, M, id, hooks) {
   const top = h('div', 'xb-sh-top');
   top.appendChild(h('span', 'xb-grab', '', { 'aria-hidden': 'true' }));
   const tl = h('div', 'xb-sh-title'); tl.appendChild(h('b', '', b.name)); tl.appendChild(h('span', `xb-pill xb-st-${b.nowK || 'idle'}`, b.state)); top.appendChild(tl);
-  const x = h('button', 'xb-x', '', { type: 'button', 'aria-label': 'Close' }); x.appendChild(icon('close')); x.addEventListener('click', () => dlg.close()); top.appendChild(x);
+  const x = h('button', 'xb-x', '', { type: 'button', 'aria-label': 'Close' }); x.appendChild(icon('close', 20)); x.addEventListener('click', () => dlg.close()); top.appendChild(x);
   dlg.appendChild(top);
   dlg.appendChild(h('p', 'xb-sh-what', b.what));
   const st = h('div', 'xb-sh-grid');
@@ -429,7 +453,7 @@ function sheet(root, M, id, hooks) {
     const r = h('div', 'xb-trade');
     r.appendChild(h('span', 'xb-t', t.hm || '-'));
     r.appendChild(h('span', 'xb-tx', `${t.member ? t.member + ' · ' : ''}${t.side} · ${t.exit || 'open'}${t.paper ? ' · paper' : ''}`));
-    r.appendChild(h('b', t.usd === null ? '' : t.usd >= 0 ? 'xb-good' : 'xb-bad', usd(t.usd, true)));
+    r.appendChild(h('b', t.usd === null ? '' : t.usd >= 0 ? 'xb-good' : 'xb-bad', (t.est ? '~' : '') + usd(t.usd, true), t.est ? { title: 'estimated (no fill yet)' } : null));
     r.appendChild(h('span', 'xb-r', fmtR(t.r)));
     tr.appendChild(r);
   }
@@ -444,7 +468,7 @@ function sheet(root, M, id, hooks) {
     for (const s of b.skipped) { const row = h('div', 'xb-kv'); row.appendChild(h('span', 'xb-t', `${s.hm} ${s.side || ''}`.trim())); row.appendChild(h('span', 'xb-tx', s.why)); sk.appendChild(row); }
     dlg.appendChild(sk);
   }
-  const a = h('a', 'xb-link', '', { href: '#accounts' }); a.appendChild(h('span', '', 'Balance, room and payout: Accounts')); a.appendChild(icon('arrow'));
+  const a = h('a', 'xb-link', '', { href: '#accounts' }); a.appendChild(h('span', '', 'Balance, room and payout: Accounts')); a.appendChild(icon('forward', 18));
   a.addEventListener('click', () => { try { dlg.close(); } catch (_) { /* closed */ } });
   dlg.appendChild(a);
   try { dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); }
@@ -453,13 +477,15 @@ function sheet(root, M, id, hooks) {
 
 function draw(root, M, S) {
   clear(root);
-  const card = h('div', 'xb-card');
-  if (S.demo) card.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
-  const head = h('header', 'xb-head');
-  const ht = h('div', 'xb-ht'); ht.appendChild(icon('brain')); ht.appendChild(h('h3', '', 'Brain')); head.appendChild(ht);
-  head.appendChild(chip(M.age, 20 * 60, 60 * 60));
-  card.appendChild(head);
-  // the brain stage
+  AGE.now = S.nowS(); AGE.demo = S.demo;
+  const D = DZ(), lead = M.stream[0];
+  // the section top: one line of what the bots are doing
+  const sub = !M.t ? 'No PC report yet' : M.bots.map((b) => `${b.name} ${b.state}`).join(' · ');
+  if (D && D.sechead) root.appendChild(D.sechead({ icon: 'brain', title: 'Brain', sub }));
+  else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
+  if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
+  // 1. the mind: the brain stage, the lobe tags, the one live thought
+  const mind = panel({ title: 'Mind', icon: 'sparkle', ts: M.t, demo: S.demo, cls: 'xb-mind' });
   if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
@@ -472,18 +498,16 @@ function draw(root, M, S) {
     tags.appendChild(t);
   }
   stage.appendChild(tags);
-  card.appendChild(stage);
-  // the one live thought
-  const lead = M.stream[0];
+  mind.body.appendChild(stage);
   const now = h('div', 'xb-now');
   if (lead) { now.appendChild(h('span', `xb-dotb xb-${lead.tone}`, '', { 'aria-hidden': 'true' })); now.appendChild(h('p', '', lead.text)); }
   else now.appendChild(h('p', 'xb-muted', M.notes[0] || 'No thought logged yet.'));
-  card.appendChild(now);
-  for (const n of M.notes.slice(lead ? 0 : 1, 2)) card.appendChild(h('p', 'xb-note', n));
-  // thought stream
-  const ts = h('section', 'xb-sec xb-stream', '', { 'aria-label': 'Thought stream: the last steps' });
-  const th = h('h4', ''); th.appendChild(icon('wave')); th.appendChild(h('span', '', 'Thought stream')); ts.appendChild(th);
-  const ol = h('ol', 'xb-list');
+  mind.body.appendChild(now);
+  for (const n of M.notes.slice(lead ? 0 : 1, 2)) mind.body.appendChild(h('p', 'xb-note', n));
+  root.appendChild(mind.el);
+  // 2. the thought stream (the lead line above is its newest step)
+  const ts = panel({ title: 'Thought stream', icon: 'layers', ts: M.stream.length ? M.stream[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-stream' });
+  const ol = h('ol', 'xb-list', '', { 'aria-label': 'The last steps the bots logged' });
   if (M.stream.length < 2) ol.appendChild(h('li', 'xb-muted', M.stream.length ? 'No earlier step in this post.' : 'No steps logged in this post.'));
   M.stream.slice(lead ? 1 : 0).forEach((r, i) => {
     const li = h('li', `xb-row xb-${r.tone}${r.now ? ' xb-row-now' : ''}`, '', { title: r.full, style: `--i:${i}` });
@@ -493,41 +517,39 @@ function draw(root, M, S) {
     li.appendChild(chip(r.age, 3 * 3600, 12 * 3600));
     ol.appendChild(li);
   });
-  ts.appendChild(ol); card.appendChild(ts);
-  // watching now
-  const wn = h('section', 'xb-sec xb-watch', '', { 'aria-label': 'Watching now' });
-  const wh = h('h4', ''); wh.appendChild(icon('eye')); wh.appendChild(h('span', '', 'Watching now')); wn.appendChild(wh);
-  const grid = h('div', 'xb-wgrid');
-  const win = h('div', `xb-tile xb-win${M.window.open ? ' xb-open' : ''}`);
-  win.appendChild(h('span', 'xb-k', M.window.label));
-  win.appendChild(h('b', 'xb-big', M.window.mins === null ? '-' : M.window.open ? dur(M.window.mins) : dur(M.window.mins), { 'data-xb-count': '1' }));
+  ts.body.appendChild(ol); root.appendChild(ts.el);
+  // 3. watching now: the window, the VIX band, the levels
+  const wn = panel({ title: 'Watching now', icon: 'eye', ts: M.t, demo: S.demo, cls: 'xb-watch' });
+  const grid = h('div', 'xb-wgrid x-grid');
+  const win = h('div', `xb-tile x-tile xb-win${M.window.open ? ' xb-open' : ''}`);
+  const wk = h('span', 'xb-k x-tile__k'); wk.appendChild(icon('clock', 14)); wk.appendChild(h('span', '', M.window.open ? 'Window open' : 'Next window')); win.appendChild(wk);
+  win.appendChild(h('b', 'xb-big x-num', M.window.mins === null ? '—' : durS(M.window.mins), { 'data-xb-count': '1' }));
   const litDone = M.bots[0] && M.bots[0].nowK === 'done';
-  win.appendChild(h('span', 'xb-sub', litDone ? 'LIT is done today' : M.window.open ? 'left · closes 15:30 ET' : 'until entries open'));
+  win.appendChild(h('span', 'xb-sub', litDone ? 'LIT is done today' : M.window.open ? `${M.window.label.replace(' window open', '')} · to 15:30 ET` : 'London 02:00 ET'));
   if (litDone) win.classList.add('xb-done');
   const bar = h('div', 'xb-bar'); const bi = h('i'); bi.style.transform = `scaleX(${(M.window.frac || 0).toFixed(3)})`; bar.appendChild(bi); win.appendChild(bar);
   grid.appendChild(win);
-  const vx = h('div', 'xb-tile xb-vix');
-  vx.appendChild(h('span', 'xb-k', 'VIX band'));
+  const vx = h('div', 'xb-tile x-tile xb-vix');
+  const vk = h('span', 'xb-k x-tile__k'); vk.appendChild(icon('bolt', 14)); vk.appendChild(h('span', '', 'VIX band')); vx.appendChild(vk);
   vx.appendChild(dial(M.vix));
   if (M.vix) {
-    const vr = h('div', 'xb-vrow'); vr.appendChild(h('b', `xb-big xb-${M.vix.tone}`, M.vix.value.toFixed(1))); vr.appendChild(h('span', 'xb-sub', M.vix.band)); vx.appendChild(vr);
-    const vs = h('span', 'xb-sub', M.vix.move !== null ? `target ±${Math.round(M.vix.move)} pts` : ''); vx.appendChild(vs);
-    vx.appendChild(chip(M.vix.age, 2 * 86400, 4 * 86400));
-  } else vx.appendChild(h('span', 'xb-sub', '- not in this build'));
+    const vr = h('div', 'xb-vrow'); vr.appendChild(h('b', `xb-big x-num xb-${M.vix.tone}`, M.vix.value.toFixed(1))); vr.appendChild(h('span', 'xb-sub', M.vix.band)); vx.appendChild(vr);
+    if (M.vix.move !== null) vx.appendChild(h('span', 'xb-sub', `target ±${Math.round(M.vix.move)} pts`));
+    vx.appendChild(chip(M.vix.age, 26 * 3600, 2 * 86400, S.demo));
+  } else vx.appendChild(h('span', 'xb-sub', '— not in this build'));
   grid.appendChild(vx);
-  wn.appendChild(grid);
+  wn.body.appendChild(grid);
   const lv = h('div', 'xb-levels');
-  if (!M.levels.length) lv.appendChild(h('p', 'xb-muted', 'No sweep levels in this post (the PC trims them when quiet).'));
+  if (!M.levels.length) lv.appendChild(h('p', 'xb-muted', 'No sweep levels in this post.'));
   for (const l of M.levels) {
     const r = h('div', `xb-lv xb-${l.side || 'flat'}`);
     r.appendChild(h('span', 'xb-lvn', l.name));
-    r.appendChild(h('b', 'xb-lvp', pxs(l.px)));
-    r.appendChild(h('span', 'xb-lvd', l.dist === null ? '-' : `${l.dist > 0 ? '▲' : '▼'} ${Math.abs(l.dist).toFixed(1)} pts · ${usd(l.micro)}/micro`));
+    r.appendChild(h('b', 'xb-lvp x-num', pxs(l.px)));
+    r.appendChild(h('span', 'xb-lvd', l.dist === null ? '—' : `${l.dist > 0 ? '▲' : '▼'} ${Math.abs(l.dist).toFixed(1)} pts · ${usd(l.micro)}/micro`));
     lv.appendChild(r);
   }
-  wn.appendChild(lv);
-  card.appendChild(wn);
-  root.appendChild(card);
+  wn.body.appendChild(lv);
+  root.appendChild(wn.el);
   return { stage, tilt, count: win.querySelector('[data-xb-count]'), bar: bi };
 }
 
@@ -548,55 +570,94 @@ const cssOnce = () => {
   document.head.appendChild(l);
 };
 
-/** mount(el, ctx): ctx = { base, demo, feed: { json(u), home(), pc } } (the frame's ctx; every field optional). Returns { update, destroy }. */
-export function mount(el, ctx) {
-  cssOnce();
-  const C = isObj(ctx) ? ctx : {}, F = isObj(C.feed) ? C.feed : {};
-  const demo = !!C.demo, S = { M: null, demo, hooks: C.hooks || null, lite: null, home: null, brief: null, dead: false };
-  el.classList.add('xb-root');
+/** the brain's data, shared by mount() and mini(): the PC post (NQ_FEED, live), ../home.json, brief.json; ?demo = x-brain-demo.json */
+function source(ctx, onChange) {
+  const C = isObj(ctx) ? ctx : {}, F = isObj(C.feed) ? C.feed : {}, demo = !!C.demo;
+  const S = { demo, lite: null, home: null, brief: null, dead: false };
   const at = (u) => { try { return new URL(u, C.base || (HAS_DOM ? document.baseURI : '')).href; } catch (_) { return u; } };
   const json = (u) => (typeof F.json === 'function' ? Promise.resolve(F.json(u)).catch(() => null)
     : typeof fetch === 'function' ? fetch(at(u), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null));
-  let parts = null, view = null, untilt = () => {}, unsub = null, timer = 0;
-  const nowS = () => (demo && S.lite && num(S.lite.t) ? num(S.lite.t) + 120 : Date.now() / 1000);
-  const render = () => {
+  S.nowS = () => (demo && S.lite && num(S.lite.t) ? num(S.lite.t) + 120 : Date.now() / 1000);
+  S.model = () => model(S.lite, S.home, S.brief, S.nowS());
+  const fire = () => { if (!S.dead) onChange(S); };
+  let unsub = null;
+  const brief = json('brief.json').then((b) => { S.brief = b; });
+  if (demo) Promise.all([json('x-brain-demo.json'), brief]).then(([d]) => { S.lite = d && isObj(d.lite) ? d.lite : null; S.brief = (d && d.brief) || S.brief; fire(); });
+  else {
+    const home = typeof F.home === 'function' ? Promise.resolve(F.home()).catch(() => null) : json('../home.json');
+    Promise.all([home, brief]).then(([hm]) => { S.home = hm; fire(); });
+    const NF = HAS_DOM ? window.NQ_FEED : null;
+    if (NF && typeof NF.on === 'function') unsub = NF.on((post) => { S.lite = post; fire(); });
+    else if (NF && typeof NF.cached === 'function') S.lite = NF.cached();
+  }
+  S.stop = () => { S.dead = true; if (unsub) unsub(); };
+  return S;
+}
+
+/** mount(el, ctx): the Brain section. ctx = { base, demo, feed: { json(u), home(), pc } } (the frame's ctx; every field optional).
+ *  Returns { update(lite), open('lit'|'atlas'), model(), destroy() }. */
+export function mount(el, ctx) {
+  cssOnce();
+  el.classList.add('xb-root', 'x-root');
+  let parts = null, view = null, untilt = () => {}, timer = 0, glTry = 0;
+  const S = source(ctx, () => render());
+  S.hooks = isObj(ctx) && ctx.hooks ? ctx.hooks : null;
+  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); };
+  function render() {
     if (S.dead) return;
-    S.M = model(S.lite, S.home, S.brief, nowS());
+    S.M = S.model();
     const first = !parts;
     parts = draw(el, S.M, S);
     if (first) {
-      untilt = tiltOn(parts.stage, parts.tilt); view = gl3d(S.glEl, () => S.M);
-      if (!view && HAS_DOM) {   // the engine may arrive after us (deferred x-gl.js): try again on load and once more a little later
-        const late = () => { if (!view && !S.dead && S.glEl) view = gl3d(S.glEl, () => S.M); };
-        if (document.readyState !== 'complete') window.addEventListener('load', late, { once: true });
-        setTimeout(late, 2500);
+      untilt = tiltOn(parts.stage, parts.tilt); want3d();
+      // load order never matters: no engine yet = the poster now, the 3D the moment NQX.gl turns up (its ready promise, the page load, or a short poll)
+      if (!view && HAS_DOM) {
+        const G = window.NQX && window.NQX.gl;
+        if (G && G.ready && typeof G.ready.then === 'function') G.ready.then(want3d, () => {});
+        if (document.readyState !== 'complete') window.addEventListener('load', want3d, { once: true });
+        glTry = setInterval(() => { want3d(); if (view || S.dead || ++glTry > 40) clearInterval(glTry); }, 1500);
       }
-    }
-    else if (view && view.invalidate) view.invalidate(400);
-  };
+    } else if (view && view.invalidate) view.invalidate(400);
+  }
   const tick = () => {
     if (S.dead || !parts || !S.M) return;
-    const W = windowOf(nowS()); if (parts.count) parts.count.textContent = W.mins === null ? '-' : dur(W.mins);
+    const W = windowOf(S.nowS()); if (parts.count) parts.count.textContent = W.mins === null ? '—' : durS(W.mins);
     if (parts.bar) parts.bar.style.transform = `scaleX(${(W.frac || 0).toFixed(3)})`;
   };
   render();
-  const brief = json('brief.json').then((b) => { S.brief = b; });
-  if (demo) {
-    Promise.all([json('x-brain-demo.json'), brief]).then(([d]) => { S.lite = d && isObj(d.lite) ? d.lite : null; S.brief = (d && d.brief) || S.brief; render(); });
-  } else {
-    const home = typeof F.home === 'function' ? Promise.resolve(F.home()).catch(() => null) : json('../home.json');
-    Promise.all([home, brief]).then(([hm]) => { S.home = hm; render(); });
-    const NF = HAS_DOM ? window.NQ_FEED : null;
-    if (NF && typeof NF.on === 'function') unsub = NF.on((post) => { S.lite = post; render(); });
-    else if (NF && typeof NF.cached === 'function') { S.lite = NF.cached(); render(); }
-  }
   timer = setInterval(() => { if (!HAS_DOM || document.visibilityState !== 'hidden') tick(); }, 30000);
   return {
     update(lite) { S.lite = lite; render(); },
     open(id) { if (S.M) sheet(el, S.M, id, S.hooks); },
     model() { return S.M; },
-    destroy() { S.dead = true; clearInterval(timer); untilt(); if (unsub) unsub(); if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root'); },
+    destroy() { S.stop(); clearInterval(timer); clearInterval(glTry); untilt(); if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root', 'x-root'); },
   };
 }
 
-if (HAS_DOM) { const N = window.NQX = window.NQX || {}; N.brain = { mount, model, BOTS, REGIONS }; try { document.dispatchEvent(new CustomEvent('nqx:ready', { detail: { lane: 'brain' } })); } catch (_) { /* old */ } }
+/** mini(el, ctx): the Command overview's "Brain pulse" tile (~160x120 css px): the two lobes as the poster (no extra 3D context),
+ *  at most 4 words, the post's age (DEMO on ?demo=1). The frame makes the tile a link to #brain. Returns { destroy() }. */
+export function mini(el, ctx) {
+  cssOnce();
+  el.classList.add('xb-root', 'x-root', 'xb-mini-root');
+  const S = source(ctx, () => paint());
+  function paint() {
+    if (S.dead) return;
+    const M = S.model(); AGE.now = S.nowS();
+    clear(el);
+    const box = h('div', 'xb-mini');
+    poster(box, M, () => {});
+    const b = M.bots.find((x) => x.nowK && x.nowK !== 'done') || M.bots.find((x) => x.nowK) || null;
+    const words = !M.t ? 'No report yet' : b ? `${b.name} ${b.state}`.split(' ').slice(0, 4).join(' ') : 'Both bots idle';
+    const foot = h('div', 'xb-mini-foot');
+    foot.appendChild(h('span', `xb-mini-w${b ? ' xb-' + b.tone : ''}`, words));
+    foot.appendChild(chip(M.age, 20 * 60, 60 * 60, S.demo));
+    box.appendChild(foot);
+    box.setAttribute('aria-label', `Brain: ${words}`);
+    el.appendChild(box);
+  }
+  paint();
+  const timer = setInterval(() => { if (!HAS_DOM || document.visibilityState !== 'hidden') paint(); }, 60000);
+  return { destroy() { S.stop(); clearInterval(timer); clear(el); el.classList.remove('xb-root', 'x-root', 'xb-mini-root'); } };
+}
+
+if (HAS_DOM) { const N = window.NQX = window.NQX || {}; N.brain = { mount, mini, model, BOTS, REGIONS }; try { document.dispatchEvent(new CustomEvent('nqx:ready', { detail: { lane: 'brain' } })); } catch (_) { /* old */ } }
