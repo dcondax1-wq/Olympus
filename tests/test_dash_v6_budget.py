@@ -44,6 +44,9 @@ def git(*a: str) -> str:
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=False).stdout
 
 
+BASE_FILES: set = set()   # with --base: the web files on the base ref; a lane's NEW data file (not on base) rides with the lane
+
+
 def overlay_heads(tmp: str) -> dict:
     """origin/dash-frame's v5.html + x-frame.*, then each origin/dash-<lane>'s own nq/x-<lane>* / lab-<lane>.html / vendor files on top"""
     git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*", "+refs/heads/dash7-*:refs/remotes/origin/dash7-*")
@@ -60,7 +63,8 @@ def overlay_heads(tmp: str) -> dict:
         vendor = re.compile(rf"^{re.escape(NQREL)}vendor/")
         sha = git("rev-parse", "--short", "origin/" + br).strip()
         files = [f for f in git("ls-tree", "-r", "--name-only", "origin/" + br, "--", NQREL).splitlines()
-                 if own.match(f) or (lane == "frame" and frame_page.match(f)) or (lane == "gl" and vendor.match(f))]
+                 if own.match(f) or (lane == "frame" and frame_page.match(f)) or (lane == "gl" and vendor.match(f))
+                 or (BASE_FILES and f.endswith(".json") and f not in BASE_FILES)]
         for f in files:
             blob = subprocess.run(["git", "show", f"origin/{br}:{f}"], cwd=ROOT, capture_output=True, check=False).stdout
             dst = os.path.join(tmp, f[len("tools/web_public/"):])
@@ -416,6 +420,7 @@ def main() -> int:
         if "--base" in a:
             bdir = tempfile.mkdtemp(prefix="v6base-")
             ROOTWEB[0] = base_tree(a[a.index("--base") + 1], bdir)
+            BASE_FILES.update(git("ls-tree", "-r", "--name-only", a[a.index("--base") + 1], "--", NQREL).splitlines())
             print("base:", a[a.index("--base") + 1], git("rev-parse", "--short", a[a.index("--base") + 1]).strip())
         heads = overlay_heads(tmp) if tmp else None
         try:
