@@ -1,7 +1,7 @@
 // DASH v7 lane "worlds" (2026-12-03): THE NQ LANDSCAPE feeder. The ridges of the page background (x-gl ambient, setLand) are the
 // real last-session NQ price path: the PC's "le-bars" post (the chart lane's feed: window.NQCHART.S.post + its 'nq-bars' event when the
-// page has it, else nqbars.feedUrls -> ntfy). The glowing rivers = each bar's volume when the PC sends it, else the bar's range (said so in
-// state().act). The horizon arc = the CME session clock (18:00 ET -> 17:00 ET). No bars = no ridges (never fake): the floor stays plain.
+// page has it, else nqbars.feedUrls -> ntfy). The glowing rivers = each bar's volume when the PC sends it (post.vol); none = no rivers.
+// The horizon arc = the CME session clock (18:00 ET -> 17:00 ET). No bars = no ridges (never fake): the floor stays plain.
 // API (ES module, also window.NQX.worlds.land): start({ base?, demo? }) -> state(); stop(); state() -> { n, from, to, last, act, clock, why }.
 // Read only: sends nothing, stores nothing. Auto-starts on import unless <html data-nqw-land="0">.
 import * as B from './nqbars.js?v=b2';
@@ -23,7 +23,7 @@ export function sessionMin(t) {
 export function clockOf(t) { const m = sessionMin(t); return m === null ? null : Math.max(0, Math.min(1, m / SESSION_MIN)); }
 
 /** the last session's bars out of a post: bars from the newest bar's session open (18:00 ET before it) to it.
- *  -> { path: [close per bar], vol: [activity per slot], act: 'volume' | 'range', n, from, to, last } | null */
+ *  -> { path: [close per bar], vol: [volume per bar] | null, act: 'volume' | null, n, from, to, last } | null */
 export function landOf(post) {
   let raw; try { raw = B.unpack(post); } catch (_) { raw = []; }
   if (!raw.length) return null;
@@ -33,8 +33,8 @@ export function landOf(post) {
   const idx = []; for (let i = 0; i < raw.length; i += 1) if (raw[i][0] >= open) idx.push(i);
   if (idx.length < 2) return null;
   const t0 = raw[idx[0]][0], path = idx.map((i) => raw[i][4]);   // the bars in order (a gap in the feed is not drawn as a cliff)
-  const act = idx.map((i) => (vol ? Math.max(0, num(vol[i]) || 0) : Math.max(0, raw[i][2] - raw[i][3])));
-  return { path, vol: act, act: vol ? 'volume' : 'range', n: idx.length, from: t0, to: lastT, last: raw[raw.length - 1][4] };
+  const act = vol ? idx.map((i) => Math.max(0, num(vol[i]) || 0)) : null;   // no volume from the PC = no rivers (never a stand-in)
+  return { path, vol: act, act: vol ? 'volume' : null, n: idx.length, from: t0, to: lastT, last: raw[raw.length - 1][4] };
 }
 
 function gl() { return NS.gl && NS.gl.ambient && typeof NS.gl.ambient.setLand === 'function' ? NS.gl.ambient : null; }

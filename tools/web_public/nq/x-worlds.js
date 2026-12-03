@@ -15,6 +15,7 @@ const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const DASH = '—';
+const decode = (n, t) => { try { if (NS.design && typeof NS.design.decode === 'function' && !(NS.design.reduced && NS.design.reduced())) NS.design.decode(n, t); } catch (_) { /* plain text stays */ } };
 const COL = { violet: '#9d59ee', deep: '#3e255e', mid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', mute: '#a89cc0' };
 const LVL = { ok: COL.mint, warn: COL.gold, bad: COL.red };
 const usd = (v, sign) => { const x = num(v); if (x === null) return DASH; const a = Math.round(Math.abs(x)).toLocaleString('en-US'); return (x < 0 ? '-' : sign && x > 0 ? '+' : '') + '$' + a; };
@@ -53,6 +54,30 @@ export function planets(W, src) {
       goal: T.ring ? { big: T.ring.big === '-' ? DASH : T.ring.big, unit: T.ring.unit || '', pct: num(T.ring.pct), sub: T.ring.sub || '' } : null,
       age: T.source ? { text: T.source.age, lvl: T.source.lvl, s: num(T.source.ageS), from: T.source.text } : { text: 'not reported', lvl: 'none', s: null, from: '' },
       clock: T.clock ? T.clock.text : '',
+    };
+  });
+}
+
+/** accounts lane's frozen snapshot (dash7-accounts NQX.accounts.snapshot) -> the same planets. Preferred over build when present. */
+export function planetsFromSnap(S) {
+  return arr(S && S.accounts).filter((a) => isObj(a) && !HIDE.test(`${a.key} ${a.name}`)).map((a, i) => {
+    const big = /50\s*K/i.test(a.name || ''), start = big ? 50000 : 25000, bal = a.has ? num(a.balance) : null;
+    const nt = bal === null ? null : a.funded ? start + bal : bal;
+    const R = isObj(a.room) ? a.room : {}, rf = num(R.pct) === null ? null : Math.max(0, Math.min(1, num(R.pct) / 100));
+    const pr = isObj(a.progress) ? a.progress : null, ageS = num(a.ageS);
+    const stageText = { passed: 'PASSED', ready: 'PAYOUT READY', funded: 'FUNDED', eval: 'EVAL' }[a.stage] || '';
+    return {
+      key: a.key, name: a.name, i, stage: a.stage, stageText, funded: !!a.funded, has: !!a.has,
+      bal: { usd: bal, text: usd(bal), sub: a.funded ? 'MFFU profit (from $0)' : `start ${usd(start)}` },
+      size: nt === null ? null : Math.max(0.45, Math.min(1.15, Math.sqrt(Math.max(0, nt) / 50000))),
+      room: { frac: rf, usd: num(R.usd), of: num(R.of) === null ? '' : usd(R.of), lvl: R.lvl || 'none', note: '' },
+      moons: isObj(a.payouts) ? num(a.payouts.n) : null, armed: a.armed || 'unknown',
+      armedText: { armed: 'ARMED', on: 'ON', off: 'OFF' }[a.armed] || 'NOT REPORTED', today: num(a.today),
+      goal: pr ? { big: num(pr.toGo) === null ? DASH : num(pr.toGo) <= 0 ? 'Ready' : usd(pr.toGo), unit: pr.label || '', pct: num(pr.pct),
+        sub: pr.then && num(pr.then.ask) !== null ? `then ${usd(pr.then.ask)} at ${usd(pr.then.at)}` : '' } : null,
+      age: { text: ageS === null ? 'not reported' : ago(ageS), lvl: ageS === null ? 'none' : ageS > 7200 ? 'bad' : ageS > 1800 ? 'warn' : 'ok', s: ageS,
+        from: { nt: 'NinjaTrader', bot: 'Bot ledger', pc: 'PC report' }[a.source] || 'No PC numbers' },
+      clock: '',
     };
   });
 }
@@ -124,8 +149,8 @@ function poster(svgHost, PL, nq) {
     s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: COL.deep, 'stroke-width': 2.5 }));
     if (f !== null) s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: LVL[P.room.lvl] || COL.mute, 'stroke-width': 2.5, 'stroke-linecap': 'round',
       'stroke-dasharray': `${(C * f).toFixed(1)} ${C.toFixed(1)}`, transform: `rotate(-90 ${x} ${y})` }));
-    s.appendChild(sv('circle', { cx: x, cy: y, r, fill: P.funded ? '#2a1c0a' : '#1d1233', stroke: P.funded ? COL.gold : COL.violet, 'stroke-width': 1.2, 'stroke-dasharray': P.size === null ? '3 3' : '' }));
-    for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const ma = m * 1.25 - 0.6; s.appendChild(sv('circle', { cx: x + Math.cos(ma) * (r + 12), cy: y + Math.sin(ma) * (r + 12), r: 2.6, fill: COL.white })); }
+    s.appendChild(sv('circle', { cx: x, cy: y, r, fill: '#1d1233', stroke: COL.violet, 'stroke-width': 1.2, 'stroke-dasharray': P.size === null ? '3 3' : '' }));
+    for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const ma = m * 1.25 - 0.6; s.appendChild(sv('circle', { cx: x + Math.cos(ma) * (r + 12), cy: y + Math.sin(ma) * (r + 12), r: 2.6, fill: COL.gold })); }
     const lb = sv('text', { x, y: y + r + 18, 'text-anchor': 'middle', class: 'xw-svg-l' }); lb.textContent = P.name; s.appendChild(lb);
   });
   svgHost.appendChild(s);
@@ -156,15 +181,15 @@ function scene3d(view, PL, nqText, onPick) {
         new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.7, depthWrite: false }));
       root.add(line);
       const g = new T.Group(), r = 0.18 + 0.2 * (P.size || 0.6);
-      const body = new T.Mesh(new T.SphereGeometry(r, 32, 20), new T.MeshBasicMaterial({ color: P.funded ? 0x2a1c0a : 0x1a0f30 }));
-      const rim = new T.Mesh(new T.SphereGeometry(r * 1.04, 32, 20), h.glowMat(P.funded ? 'gold' : 'violet', { power: 2.0, intensity: 1.2 }));
+      const body = new T.Mesh(new T.SphereGeometry(r, 32, 20), new T.MeshBasicMaterial({ color: 0x1a0f30 }));
+      const rim = new T.Mesh(new T.SphereGeometry(r * 1.04, 32, 20), h.glowMat('violet', { power: 2.0, intensity: P.funded ? 1.6 : 1.2 }));
       g.add(body, rim);
       const gc = glowOf(P.armed); let glow = null;
       if (gc) { glow = h.glowSprite(gc, r * 6); glow.material.opacity = 0.5; g.add(glow); }
       const ring = h.ringGauge({ radius: r * 1.7, tube: 0.022, color: P.room.lvl === 'ok' ? 'mint' : P.room.lvl === 'warn' ? 'gold' : P.room.lvl === 'bad' ? 'red' : 'violetMid' });
       if (P.room.frac !== null) ring.set(P.room.frac); g.add(ring);
       const moons = [];
-      for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const mo = new T.Mesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: h.color('white') })); g.add(mo); moons.push(mo); }
+      for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const mo = new T.Mesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: h.color('gold') })); g.add(mo); moons.push(mo); }
       const lbl = h.textSprite(P.name, { height: 0.3, color: 'white', weight: 700 }); lbl.position.set(0, -r * 1.7 - 0.28, 0.3);
       const val = h.textSprite(P.bal.text, { height: 0.27, color: P.funded ? 'gold' : 'mint', weight: 700 }); val.position.set(0, -r * 1.7 - 0.6, 0.3);
       g.add(lbl, val); root.add(g);
@@ -219,7 +244,7 @@ export function mount(host, ctx) {
   const nqText = () => { const L = LAND.state(); return L.last ? `${L.last.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${ago(Date.now() / 1000 - L.last.t)}` : DASH; };
   const landWords = () => {
     const L = LAND.state();
-    nqLine.textContent = L.last ? `NQ ${nqText()} · ridges = ${L.n} bars of the last session · rivers = bar ${L.act}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH} · no bars from the PC yet: the ridges stay flat`;
+    nqLine.textContent = L.last ? `NQ ${nqText()} · ridges = ${L.n} bars of the last session · ${L.act ? 'rivers = bar volume' : 'no volume from the PC yet: no rivers'}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH} · no bars from the PC yet: the ridges stay flat`;
   };
   const pick = (i) => {
     const P = PL[i]; if (!P) return;
@@ -231,7 +256,7 @@ export function mount(host, ctx) {
     PL.forEach((P) => {
       const b = el('button', 'xw-planet'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.key = P.key; b.dataset.armed = P.armed;
       const dot = el('i', 'xw-dot'); dot.dataset.lvl = P.room.lvl;
-      const nm = el('span', 'xw-pn', P.name), v = el('b', 'xw-pv', P.bal.text), rm = el('small', 'xw-pr', P.room.frac === null ? `room ${DASH}` : `room ${Math.round(P.room.frac * 100)}%`);
+      const nm = el('span', 'xw-pn', P.name), v = el('b', 'xw-pv', P.bal.text); decode(v, P.bal.text); const rm = el('small', 'xw-pr', P.room.frac === null ? `room ${DASH}` : `room ${Math.round(P.room.frac * 100)}%`);
       b.append(dot, nm, v, rm); b.setAttribute('aria-label', `${P.name}: ${P.bal.text}, ${rm.textContent}, ${P.armedText}. Open its numbers`);
       b.addEventListener('click', () => pick(P.i)); list.appendChild(b);
     });
@@ -254,6 +279,12 @@ export function mount(host, ctx) {
     const A = await accountsApi(base); if (!alive) return;
     if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }
     const t = Date.now() / 1000; let src = null;
+    if (typeof A.snapshot === 'function') {   // the accounts lane's one read-only source (dash7)
+      let S = null; try { S = await A.snapshot(base, t, { demo }); } catch (_) { S = null; }
+      if (!alive) return;
+      if (S && !demo && !arr(S.accounts).length) { demo = true; try { S = await A.snapshot(base, t, { demo: true }); } catch (_) { S = null; } }
+      if (S) { demo = demo || !!S.demo; PL = planetsFromSnap(S); draw(); return; }
+    }
     if (!demo) { try { src = await A.load(base, C.feed); W = A.build(src, t); } catch (_) { W = null; } }
     if (!alive) return;
     if (demo || !W || !W.tiles.length) { demo = true; src = A.demoFeed(t); W = A.build(src, t); }

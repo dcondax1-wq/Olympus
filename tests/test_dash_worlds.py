@@ -135,7 +135,7 @@ def browser() -> None:
               const et = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h + 5, mi) / 1000;   // EST (December)
               return { n: o && o.n, path: o && o.path.length, act: o && o.act, sat: L.clockOf(et(2026, 12, 5, 12, 0)), halt: L.clockOf(et(2026, 12, 3, 17, 30)),
                 open: L.clockOf(et(2026, 12, 3, 18, 0)), mid: L.clockOf(et(2026, 12, 4, 5, 30)), none: L.landOf(null) } }""")
-            check("d. landOf: the last session's bars", d["n"] and d["n"] == d["path"] and d["act"] in ("volume", "range"), d)
+            check("d. landOf: the last session's bars", d["n"] and d["n"] == d["path"] and d["act"] in ("volume", None), d)
             check("d. clockOf: weekend + halt = null, 18:00 = 0, 05:30 = 0.5", d["sat"] is None and d["halt"] is None and d["open"] == 0 and abs(d["mid"] - 0.5) < 1e-6 and d["none"] is None, d)
             ctx.close()
         finally:
