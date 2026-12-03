@@ -168,6 +168,7 @@
   }
   function pillOf(p) { var d = DZ(); return d && d.pill ? stamp(d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }), p.state) : el('span', 'xp-tag is-' + p.state, p.label); }
 
+  function frame(f) { return W.requestAnimationFrame ? W.requestAnimationFrame(f) : setTimeout(f, 16); }
   function stamp(n, st) { n.classList.add('xp-pill', 'is-' + st); return n; }
 
   function render(root, list, state) {
@@ -202,7 +203,8 @@
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
-    state.view = gl3d(bayEl, bayCard, list, changed);
+    state.view = null;
+    frame(function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed); });
     bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
       var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
       var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
@@ -210,17 +212,20 @@
       card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
     });
     // the ports, worst first
+    // motion round 2: the cards + bay first; the port rows over the next frames (one group per frame), never one long task
+    var gen = state.gen = (state.gen || 0) + 1, tasks = [];
     var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['live', 'Live']];
-    GROUPS.forEach(function (g) {
+    GROUPS.forEach(function (g) { tasks.push(function () {
       var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
       if (!ps.length) return;
       var sec = el('div', 'xp-group is-' + g[0]);
       sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
       var grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
       ps.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
-      sec.appendChild(grid); root.appendChild(sec);
-    });
-    root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+      sec.appendChild(grid); root.insertBefore(sec, foot);
+    }); });
+    var foot = root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+    (function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); })();
   }
 
   // one 52 px row per port: icon · name (+ cadence) · the age chip · the state pill; the last value + why behind a tap

@@ -285,16 +285,15 @@
     if (!url) return Promise.resolve(null);
     return Promise.race([fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }), wait(12000)]).then(function (txt) {
       if (txt == null) return null;
-      var times = [], newest = null, nT = -1;
-      String(txt).split('\n').forEach(function (line) {
-        if (!line.trim()) return;
-        var m, j; try { m = JSON.parse(line); } catch (e) { return; }
-        if (!isObj(m) || (m.event && m.event !== 'message') || typeof m.message !== 'string') return;
-        try { j = JSON.parse(m.message); } catch (e) { return; }
-        if (!isObj(j) || kinds.indexOf(j.kind) < 0) return;
-        var t = num(m.time); if (t) times.push(t);
-        if (t && t >= nT) { nT = t; newest = j; if (!j.rt) j.rt = t; }
-      });
+      // cheap scan (motion round 2): no JSON.parse per post; the time + kind come from the raw line, only the newest post is parsed in full
+      var times = [], best = null, nT = -1, lines = String(txt).split('\n'), KR = /\\"kind\\":\\"([\w-]+)\\"/, TR = /"time":(\d{9,11})/;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i]; if (line.length < 20 || line.indexOf('"event":"message"') < 0) continue;
+        var km = KR.exec(line), tm = TR.exec(line); if (!km || !tm || kinds.indexOf(km[1]) < 0) continue;
+        var t = +tm[1]; times.push(t); if (t >= nT) { nT = t; best = line; }
+      }
+      var newest = null;
+      if (best) { try { var m = JSON.parse(best), j = JSON.parse(m.message); if (isObj(j) && kinds.indexOf(j.kind) >= 0) { newest = j; if (!j.rt) j.rt = nT; } } catch (e) { newest = null; } }
       return { times: times.sort(), newest: newest };
     });
   }
