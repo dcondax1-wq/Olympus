@@ -383,3 +383,8 @@ html[data-nqf]:not(.framed) body { padding-top: 0 !important; }
 .nqf-pc:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
 html[data-nqf] #app > header.nqf-top > .tags > .nqf-pc { flex: none !important; padding: 0 11px 0 10px !important; }
 @media (max-width: 430px) { html[data-nqf] #app > header.nqf-top { padding-left: 12px; padding-right: 12px; } }   /* the 12 px side gutter (critic round 2) */
+/* publish 4 (critic r3 + motion LCP): the loading stand-in is muted and as wide as a number; the banner stacks (one line + a full-width button) */
+.xc-big.xc-stand { color: #3e3550; text-shadow: none; letter-spacing: .02em; }
+html[data-nqf] #nqf-command > .banner { display: grid; gap: 8px; }
+html[data-nqf] #nqf-command > .banner .btitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-nqf] #nqf-command > .banner .btn { width: 100%; }

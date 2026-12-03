@@ -415,7 +415,7 @@
       var F = w.NQ_FEED, lite = null; try { lite = F && F.cached ? F.cached() : null; } catch (e) { lite = null; }
       var N = w.NQNAV, t = lite && isFinite(+lite.t) ? +lite.t : null, age = t == null ? null : Math.max(0, Date.now() / 1000 - t);
       var arm = N && N.armedOf && lite ? N.armedOf(lite) : null;
-      var txt = age == null ? '…' : (N && N.ago ? N.ago(age) : Math.round(age / 60) + 'm') + (arm ? ' · ' + arm.length : '');
+      var txt = age == null ? '—' : (N && N.ago ? N.ago(age) : Math.round(age / 60) + 'm') + (arm ? ' · ' + arm.length : '');
       c.setAttribute('data-lv', age == null ? 'none' : age < 1200 ? 'ok' : age < 3600 ? 'warn' : 'bad');
       c.querySelector('small').textContent = txt;
       c.setAttribute('aria-label', age == null ? 'PC report: none yet. Tap for details' : 'PC report ' + txt.replace(' · ', ' ago, armed bots: ') + '. Tap for details');
