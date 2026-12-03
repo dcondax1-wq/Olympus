@@ -170,7 +170,7 @@ html[data-nqf] .oly-home { display: none !important; }
 
 /* =============================== DASH v6 "OLYMPUS DECK" =============================== */
 /* depth: a black field with slow violet / gold light (x-gl paints its ambient into #nqfBg after load; these blobs are the CSS poster) */
-html[data-nqf], html[data-nqf] body { background: #000 !important; }
+html[data-nqf] { background: #000 !important; } html[data-nqf] body { background: transparent !important; }   /* x-gl's ambient shows through the body */
 .nqf-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(120% 70% at 50% -10%, #120b1f 0%, #050308 55%, #000 100%); }
 .nqf-bg > i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(60px); opacity: .5; will-change: transform; }
 .nqf-bg > i:nth-child(1) { left: -25vmax; top: -30vmax; background: radial-gradient(circle, rgba(157, 89, 238, .55), transparent 62%); }
@@ -311,3 +311,28 @@ html[data-nqf] #app > header.nqf-top > .tags > * { min-height: 44px; }
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }   /* those sections show the day $ themselves: one place per screen */
 .nqf-pcslot .nqn-pill { min-height: 44px !important; }
 @media (max-width: 430px) { .nqf-day small { display: none; } html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict small { display: none; } .nqf-pcslot .nqn-pill { padding: 0 10px 0 9px; } }
+/* v6 design wiring: Space Grotesk for the figures (design v6), the rings' goal line, the brain glyph */
+.xc-big, .xc-pv > b, .xc-r em, .nqf-day b { font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; }
+.xc-r small.xc-gl { font-size: 10px; color: #6f6485; margin-top: -2px; }
+.xc-glyph { display: inline-flex; color: #c9a7ff; filter: drop-shadow(0 0 10px rgba(157, 89, 238, .7)); }
+.xc-glyph svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+@media (prefers-reduced-motion: no-preference) { .xc-glyph { animation: nqf-breathe 3.2s ease-in-out infinite; } }
+@keyframes nqf-breathe { 50% { transform: scale(1.06); opacity: .75; } }
+.nqf-dk svg.x-ico, .nqf-sg svg.x-ico { fill: none; stroke: currentColor; }
+
+/* ---- v6 round: gl owns the ambient (its .nqgl-bg poster + canvas): ours only without it; no doubled kickers; one top bar everywhere ---- */
+html.nqgl-amb .nqf-bg { display: none; }
+.nqf-panel:has(> .nqx-slot[data-nqx-on])::before { display: none; }   /* the lane draws its own section head (critic round 1) */
+/* the same top bar on every section: the day chip keeps its place (hidden where the section shows the day itself), PC age >= 96 px */
+html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: inline-flex !important; visibility: hidden; }
+html[data-nqf-tab="command"] #app > header.nqf-top > .tags > #nqfVerdict { display: inline-flex !important; }
+.nqf-day[data-none="1"] { visibility: hidden; }
+.nqf-pcslot .nqn-pill { min-width: 96px; justify-content: center; }
+/* Command without a PC report: a compact hero (the muted "—" mark, the dot chip) and a one-line red card with its button */
+.xc-hero.xc-nodata { min-height: 0; padding: 14px 18px; grid-template-columns: 1fr auto; align-items: center; }
+.xc-hero.xc-nodata .xc-big { font-size: 44px; margin: 0; color: #6f6485; text-shadow: none; }
+html[data-nqf] #nqf-command > .banner { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 18px; }
+html[data-nqf] #nqf-command > .banner .btext { display: none; }
+html[data-nqf] #nqf-command > .banner .btitle { flex: 1; margin: 0; font-size: 15px; line-height: 1.25; }
+html[data-nqf] #nqf-command > .banner .btn { flex: none; min-height: 44px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+html[data-nqf] #nqf-command > .banner .btitle { font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; font-weight: 700; }

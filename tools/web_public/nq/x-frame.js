@@ -53,17 +53,20 @@
     return p ? { tab: p.getAttribute('data-nqf-panel'), target: t } : { tab: null, target: t };
   }
 
+  var MEMO = {};
   var ctx = {
     base: base, demo: demo, tab: null,
     feed: {
       early: w.NQ_EARLY || null,
+      /** json(url): ONE read per file for the whole page (motion budget: trades.json was fetched 4 times): the page's early read, else one GET,
+       *  the Promise kept 60 s and shared by every lane (lanes: use ctx.feed.json, never your own fetch) */
       json: function (u) {
-        var E = w.NQ_EARLY && w.NQ_EARLY.json;
-        if (E && E[u]) return E[u];
-        if (typeof fetch !== 'function') return Promise.resolve(null);
         var url; try { url = new w.URL(u, base).href; } catch (e) { return Promise.resolve(null); }
-        if (url.indexOf(w.location.origin) !== 0) return Promise.resolve(null);
-        return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        var m = MEMO[url], now = Date.now(); if (m && now - m.t < 60000) return m.p;
+        var E = w.NQ_EARLY && w.NQ_EARLY.json, early = E && (E[u] || E['./' + u.replace(/^\.\//, '')]);
+        var p = early && !m ? early : typeof fetch !== 'function' || url.indexOf(w.location.origin) !== 0 ? Promise.resolve(null)
+          : fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        MEMO[url] = { t: now, p: p }; return p;
       },
       home: function () { return ctx.feed.json('../home.json'); },
       get pc() { return w.NQ_FEED || null; }
@@ -77,7 +80,7 @@
     perf: function (c) { return { base: c.base, demo: c.demo, feed: {} }; },
     system: function (c) { var F = w.NQ_FEED; return { base: c.base, demo: c.demo, feed: F && F.cached ? F.cached() : null }; },
     market: function (c) { return c.feed.home().then(function (h) { return { base: c.base, demo: c.demo, feed: h ? { home: h } : {} }; }); },   // no lite: it fetches + polls the PC post itself (pc_feed.js)
-    journal: function (c) { var F = w.NQ_FEED, l = F && F.cached ? F.cached() : null; return { base: c.base, demo: c.demo, feed: l ? { lite: l } : null, recordHref: '#perf' }; }
+    journal: function (c) { var F = w.NQ_FEED, l = F && F.cached ? F.cached() : null; return c.feed.json('../trading/trades.json').then(function (tj) { var f = {}; if (l) f.lite = l; if (tj) f.trades = tj; return { base: c.base, demo: c.demo, feed: l || tj ? f : null, recordHref: '#perf' }; }); }
   };
   function addCss(href, key) {
     if (!href || d.querySelector('link[data-nqx-css="' + key + '"]')) return;
@@ -93,22 +96,35 @@
     });
     return jsP[src];
   }
+  /** the lanes / kits on the site: #nqfMain data-have="design icons motion gl cockpit ..." (the landing lists what it ships): nothing else is
+   * ever requested, so a lane not shipped yet costs no request and no console error; its slot shows a grey 'coming' card */
+  function have(k) { var m = d.getElementById('nqfMain'), h = m && m.getAttribute('data-have'); return h == null ? true : (' ' + h + ' ').indexOf(' ' + k + ' ') >= 0; }
+  function attr(n) { var m = d.getElementById('nqfMain'); return m ? m.getAttribute(n) : null; }
   var kitP = null;
-  function kit() {
+  function kit() {   // design v6 (+ its icons), x-motion and x-gl: classic scripts, before any lane (gl before brain / ports / market mount)
     if (kitP) return kitP;
-    var m = d.getElementById('nqfMain'), css = m && m.getAttribute('data-kit-css'), js = m && m.getAttribute('data-kit-js');
-    addCss(css, 'design');
-    var mo = m && m.getAttribute('data-motion-js'), soft = function () { /* optional: the shell keeps its own look / motion */ };
-    kitP = Promise.all([js && !(w.NQX && w.NQX.design) ? addJs(js, false).then(paintIcons, soft) : Promise.resolve(),
-      mo && !(w.NQX && w.NQX.motion) ? addJs(mo, true).then(null, soft) : Promise.resolve()]).then(function () {});
+    var soft = function () { /* optional: the shell keeps its own look / motion / CSS depth */ }, ps = [];
+    var icons = have('icons') && attr('data-icons-js') && !(w.NQX && w.NQX.icons) ? addJs(attr('data-icons-js'), false).then(paintIcons, soft) : Promise.resolve();
+    ps.push(icons);
+    if (have('design')) { addCss(attr('data-kit-css'), 'design'); if (attr('data-kit-js') && !(w.NQX && w.NQX.design)) ps.push(icons.then(function () { return addJs(attr('data-kit-js'), false); }).then(paintIcons, soft)); }   // icons before the design kit (design v6)
+    if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) ps.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
+    if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) ps.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
+    kitP = Promise.all(ps).then(function () {});
     return kitP;
+  }
+  /** x-gl's ambient (it draws itself once loaded): the faint gold NQ ribbon from the REAL price only (a PC post under 20 min old) */
+  function glFeed() {
+    var G = w.NQX && w.NQX.gl, A = G && G.ambient, F = w.NQ_FEED; if (!A || typeof A.setPrice !== 'function') return;
+    d.getElementById('nqfBg') && d.getElementById('nqfBg').classList.add('nqf-bg-gl');
+    var feed = function (lite) { try { if (lite && isFinite(+lite.price) && isFinite(+lite.t) && Date.now() / 1000 - (+lite.t) < 1200) A.setPrice(+lite.price); } catch (e) { /* no ribbon */ } };
+    try { if (F && F.cached) feed(F.cached()); if (F && F.on) F.on(feed); } catch (e) { /* no ribbon */ }
   }
   /** need(lane): the lane's files without mounting it (Command's tiles use Accounts' model, Brain's mini view, the Ports health) */
   function need(lane) {
     var slot = d.querySelector('[data-nqx="' + lane + '"]');
     return kit().then(function () {
       if (w.NQX && w.NQX[lane]) return w.NQX[lane];
-      var src = slot && slot.getAttribute('data-src'); if (!src) return null;
+      var src = slot && slot.getAttribute('data-src'); if (!src || !have(lane)) return null;
       addCss(slot.getAttribute('data-css'), lane);
       return addJs(src, slot.hasAttribute('data-module')).then(function () { return (w.NQX && w.NQX[lane]) || null; }, function () { return null; });
     });
@@ -125,6 +141,7 @@
         var o = id && d.getElementById(id), t = d.querySelector('template[data-nqf-home="' + id + '"]'); if (!o || !t) return;
         t.parentNode.replaceChild(o, t); o.removeAttribute('data-nqx-moved'); if (o.getAttribute('data-nqf-open')) { o.open = true; o.removeAttribute('data-nqf-open'); }
         try { w.dispatchEvent(new CustomEvent('nqx:restored', { detail: id })); } catch (e) { /* old */ }
+        if (id === 'chartCard' && S.heldView && w.NQCHART && w.NQCHART.loadView) { S.heldView = false; w.NQCHART.S.viewLoad = false; w.NQCHART.loadView(); }
       });
       return;
     }
@@ -154,9 +171,10 @@
     var lane = slot.getAttribute('data-nqx');
     if (S.loading[lane]) return; S.loading[lane] = 1;
     kit().then(function () {
-      addCss(slot.getAttribute('data-css'), lane);
+      if (have(lane)) addCss(slot.getAttribute('data-css'), lane);
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane]) || !src) { mountNow(slot); return; }
+      if (!have(lane)) { done(slot, false); return; }   // not shipped: 'coming', no request
       addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },
         function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
     });
@@ -169,7 +187,7 @@
     if (!lane || S.mounted[lane] || nolanes) return;
     if (!slot.getAttribute('data-src') && !(w.NQX && w.NQX[lane] && w.NQX[lane].mount)) return;
     S.mounted[lane] = 1;
-    slot.hidden = false; slot.classList.add('nqx-wait'); slot.style.minHeight = (+slot.getAttribute('data-h') || 240) + 'px';
+    slot.hidden = false; slot.classList.add('nqx-wait'); slot.style.minHeight = (+(wide() && slot.getAttribute('data-h-wide')) || +slot.getAttribute('data-h') || 240) + 'px';   // the lane's own skeleton height (CLS)
     if (io) io.observe(slot); else load(slot);
   }
   function wake3d(p) {   // the page's inert 3D loaders (type text/x-nqf-lazy) whose card is in this panel: now a real lazy3d tag (it waits until near)
@@ -202,11 +220,12 @@
     wake3d(p); clamp(p);
     [].forEach.call(p.querySelectorAll('[data-nqx]'), mountSlot);
   }
-  w.addEventListener('nqx:ready', function (e) {
-    var lane = e && e.detail, slot = lane && d.querySelector('[data-nqx="' + lane + '"]'); if (!slot) return;
+  function onReady(e) {   // 'nqx:ready' with detail 'lane' or {lane}, on window or document
+    var x = e && e.detail, lane = x && typeof x === 'object' ? x.lane : x, slot = lane && /^[a-z]+$/.test(lane) && d.querySelector('[data-nqx="' + lane + '"]'); if (!slot) return;
     var t = tabOfSlot(slot);
     if (all || !t || S.opened[t]) { if (S.mounted[lane] && !slot.hasAttribute('data-nqx-on') && !S.loading[lane]) { S.loading[lane] = 1; mountNow(slot); } else mountSlot(slot); }
-  });
+  }
+  w.addEventListener('nqx:ready', onReady); d.addEventListener('nqx:ready', onReady);
 
   function topH() { var t = d.getElementById('nqfTop'); return t ? t.getBoundingClientRect().height : 0; }
   function wide() { return !!(w.matchMedia && w.matchMedia('(min-width: 1100px)').matches); }
@@ -263,6 +282,7 @@
   function transition(from, to, dir) {
     if (!to) return;
     var M = w.NQX && w.NQX.motion;
+    if (M && typeof M.low === 'function' && M.low()) return;
     if (M && typeof M.section === 'function') { try { M.section(from, to, { dir: dir }); return; } catch (e) { /* ours below */ } }
     to.classList.remove('nqf-in-l', 'nqf-in-r'); void to.offsetWidth; to.classList.add(dir < 0 ? 'nqf-in-l' : 'nqf-in-r');
   }
@@ -293,7 +313,7 @@
     else if (e.key === 'Home') n = K[0]; else if (e.key === 'End') n = K[K.length - 1];
     if (!n) return; e.preventDefault(); show(n, { focus: true });
   }
-  function icon(T) { var D = w.NQX && w.NQX.design, x = null; try { x = D && D.icon ? D.icon(T[0]) : null; } catch (e) { x = null; } return x && x.nodeType === 1 ? x : svg(T[3]); }
+  function icon(T) { var I = w.NQX && w.NQX.icons, D = w.NQX && w.NQX.design, x = null; try { x = I && I.get ? I.get(T[0]) : D && D.icon ? D.icon(T[0]) : null; } catch (e) { x = null; } return x && x.nodeType === 1 ? x : svg(T[3]); }
   function paintIcons() {   // design v6's icon set, when the kit ships one, replaces the shell's own line icons
     [S.bar, S.seg].forEach(function (nav) { if (!nav) return; [].forEach.call(nav.querySelectorAll('[data-tab]'), function (a) {
       var T = TABS[IDS.indexOf(a.getAttribute('data-tab'))], old = a.querySelector('svg'); if (!T || !old) return;
@@ -352,6 +372,12 @@
     }
     return false;
   }
+  /** LIT's next entry window after a done day: the next weekday 02:00 ET (Sunday's reopen counts for Monday) */
+  function nextEntry() {
+    var wd = null; try { wd = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date()); } catch (e) { return '02:00 ET'; }
+    var next = { Mon: 'Tue', Tue: 'Wed', Wed: 'Thu', Thu: 'Fri', Fri: 'Mon', Sat: 'Mon', Sun: 'Mon' }[wd] || '';
+    return next + ' 02:00 ET';
+  }
   function botOn(lite, bot) { var g = lite && lite.pc && lite.pc.glance, bots = (g && g.bots) || []; for (var i = 0; i < bots.length; i++) if (bots[i] && bots[i].id === bot) return bots[i].on !== false && !!bots[i].armed; return false; }
   function readGates() {
     var box = d.getElementById('gates'), b = d.getElementById('nqfVerdict'); if (!box || !b) return;
@@ -364,7 +390,7 @@
     else {
       var litDone = doneToday(lite, 'lit'), atlasOn = botOn(lite, 'atlas') && !doneToday(lite, 'atlas');
       V = verdict(lv, litDone);   // LIT done for today = grey DONE (QA 12-03: never a green GO after the day's trade)
-      if (litDone && atlasOn) V.sub = 'LIT · ATLAS on';
+      if (litDone) V.sub = atlasOn ? 'LIT · ATLAS on' : 'next ' + nextEntry();
     }
     S.verdict = V;
     b.setAttribute('data-v', V.v); b.querySelector('b').textContent = V.word; b.querySelector('small').textContent = V.sub;
@@ -389,18 +415,9 @@
     setTimeout(function () { mo.disconnect(); }, 15000);
   }
 
-  /** x-gl's ambient background behind everything, after load + idle (three.js is not on the first paint); CSS depth until then / without it */
-  function ambient() {
-    var m = d.getElementById('nqfMain'), src = m && m.getAttribute('data-gl-js'), bg = d.getElementById('nqfBg'); if (!src || !bg) return;
-    var go = function () {
-      if (d.documentElement.classList.contains('nqf-lite')) return;
-      addJs(src, true).then(function () {
-        var G = w.NQX && w.NQX.gl; if (!G) return;
-        try { if (typeof G.ambient === 'function') { G.ambient(bg, { demo: demo }); bg.classList.add('nqf-bg-gl'); } } catch (e) { if (w.console) console.warn('nqx: gl ambient', e); }
-      }, function () { /* the CSS background stays */ });
-    };
-    var idle = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 600); })(go, { timeout: 2500 }); };
-    if (d.readyState === 'complete') idle(); else w.addEventListener('load', idle, { once: true });
+  function ambient() {   // x-gl paints the page's ambient itself once loaded: load the kit (gl included) right after the first paint
+    var go = function () { kit(); };
+    if (d.readyState === 'complete') setTimeout(go, 0); else w.addEventListener('load', go, { once: true });
   }
   function start() {
     var html = d.documentElement;
@@ -419,9 +436,11 @@
     });
     watchGates();
     seatAsk();
+    var NC = w.NQCHART, cc = d.getElementById('chartCard');   // the chart lane has the old card's place: the old view (lightweight-charts 61 KB gz + nqchart.js) never loads
+    if (NC && NC.S && cc && cc.getAttribute('data-nqx-moved') && !NC.S.viewLoad) { NC.S.viewLoad = true; S.heldView = true; }
     ambient();
     html.classList.add('nqf-ready');
   }
-  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday };
+  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday, have: have, addJs: addJs, base: base };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();

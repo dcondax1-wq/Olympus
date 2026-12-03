@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-03 09:09 ET",
+ "built": "2026-12-03 10:11 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-11-30",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 4
  },
- "pc": "PC last reported Dec 3 8:59 ET",
+ "pc": "PC last reported Dec 3 10:04 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 51867.34,
-   "src": "PC live, Dec 3 8:59 ET",
+   "src": "PC live, Dec 3 10:04 ET",
    "room": 1788.24,
    "to_pass": 1132.66,
    "trades": 4,
@@ -32,7 +32,7 @@
    "start": 51311.33,
    "wins": 2,
    "losses": 2,
-   "r_week": 7.03,
+   "r_week": 6.02,
    "room_start": 1232.23,
    "to_pass_start": 1688.67,
    "consistency": {
@@ -47,22 +47,22 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25882.96,
-   "src": "PC live, Dec 3 8:59 ET",
+   "src": "PC live, Dec 3 10:04 ET",
    "room": 1000.0,
    "to_pass": null,
-   "trades": 3,
-   "win_pct": 67,
-   "usd_week": 594.4,
+   "trades": 1,
+   "win_pct": 100,
+   "usd_week": 676.2,
    "best_day": {
     "day": "2026-12-02",
     "usd": 676.2
    },
    "strat": "ATLAS",
-   "start": 25288.56,
-   "wins": 2,
-   "losses": 1,
+   "start": 25206.76,
+   "wins": 1,
+   "losses": 0,
    "r_week": 7.96,
-   "room_start": 405.6,
+   "room_start": 323.8,
    "consistency": {
     "rule": "funded: best day at most 50% of the cycle profit",
     "line": "best day 12-02 +$676 = 77% of the cycle profit (over 50%: payout waits for more days)."
@@ -75,7 +75,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 25368.72,
-   "src": "PC live, Dec 3 8:59 ET",
+   "src": "PC live, Dec 3 10:04 ET",
    "room": null,
    "to_pass": 1131.28,
    "trades": 3,
@@ -103,7 +103,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": 25669.84,
-   "src": "PC live, Dec 3 8:59 ET",
+   "src": "PC live, Dec 3 10:04 ET",
    "room": null,
    "to_pass": 830.16,
    "trades": 4,
@@ -150,11 +150,11 @@
   },
   {
    "name": "ATLAS",
-   "trades": 3,
+   "trades": 1,
    "target": "2-4 a week",
-   "pf": 8.26,
-   "usd": 594.4,
-   "win_pct": 67,
+   "pf": "no loss",
+   "usd": 676.2,
+   "win_pct": 100,
    "exp_tpw": [
     3.12,
     4.38
@@ -167,7 +167,7 @@
    "exp_usd_week": 92.0,
    "plan_usd_month": 500.0,
    "verdict": "ahead",
-   "why": "+$594 vs about $92 expected"
+   "why": "+$676 vs about $92 expected"
   }
  ],
  "light": {
@@ -177,14 +177,14 @@
  "changes": {
   "n": 200,
   "items": [
-   "privacy (landing 12-03): leak ledger masks account ids in evidence; real last-4 out of...",
-   "DASH v5 journal lane (squash of dash-journal 0d39f735, test account digits faked to 1111; lab page...",
-   "run_area: DASH v5 lane suites in nq; main guard moved to the end (lines appended after it never...",
-   "DASH v5 system lane",
-   "Landing 12-03 round 1: bump_versions --apply",
-   "Landing 12-03 round 1 wiring: jarvis sw sheets.css in SHELL; CLAUDE.md first payout at MFFU's...",
-   "DASH v5 cockpit: done-for-today falls back to the post's model_state line when the glance block is...",
-   "DASH v5 cockpit QA3: last trade labelled bot fills + NinjaTrader day $ beside it, LIT..."
+   "Olympus Deck v6 preview (nq/v5.html): 13 lanes + design v6 + shared 3D engine; index.html...",
+   "Olympus Deck preview: lead wiring (design v6 tokens, x-gl css, icons, Space Grotesk)",
+   "DASH v6 motion: follow x-design v6 (--x-* tokens, html.x-calm + x-lowpower in Low), frame's call...",
+   "dash-gl: direct draw mode (auto when 2D copies are slow), ambient-only first-frame fix, mode tests",
+   "dash-market v6: x-design v6 (sechead, icons, tilt, age-chip markup, --x tokens, no per-card blur,...",
+   "DASH v6 journal (motion r1): the list builds 10 rows now + idle chunks of 6 (no long task at 4x),...",
+   "DASH v6 ports (motion round 1): honour NQX.motion.low() / x-lowpower (no SVG pulses, still 3D...",
+   "DASH v6 cockpit: the price ladder in x-gl's shared WebGL context (still view, planes + bead + rail..."
   ]
  },
  "next": {
@@ -218,8 +218,8 @@
   "steps": []
  },
  "pace": {
-  "usd_month": 6980.0,
-  "line": "On pace for $6,980 a month (estimate: this week's +$1,290 x 4.3; one week is noise, the plan says about $2,156). Eval $ is not cash until the account passes and pays out.",
+  "usd_month": 7420.0,
+  "line": "On pace for $7,420 a month (estimate: this week's +$1,372 x 4.3; one week is noise, the plan says about $2,156). Eval $ is not cash until the account passes and pays out.",
   "basis": "this week"
  },
  "twins": {
@@ -241,18 +241,18 @@
       "twin_exit": null,
       "twin_r": null,
       "status": "extra",
-      "live_r": null,
+      "live_r": -1.01,
       "live_usd": -245.7
      },
      {
       "day": "2026-12-01",
       "time": "03:00",
-      "side": "SHORT",
+      "side": "LONG",
       "who": "-",
       "twin_exit": null,
       "twin_r": null,
       "status": "extra",
-      "live_r": null,
+      "live_r": 0.0,
       "live_usd": 0.21
      },
      {
@@ -296,9 +296,9 @@
      "not live yet": 0
     },
     "twin_r": -1.01,
-    "live_r": 8.05,
+    "live_r": 7.04,
     "verdict": "differs from the twin",
-    "line": "twin 2 trades -1.01R, live 3 trades +8.05R; 2 missed; 3 extra (no twin)."
+    "line": "twin 2 trades -1.01R, live 3 trades +7.04R; 2 missed; 3 extra (no twin)."
    },
    {
     "name": "ATLAS",
@@ -313,17 +313,6 @@
       "status": "missed",
       "live_r": null,
       "live_usd": null
-     },
-     {
-      "day": "2026-11-30",
-      "time": "02:10",
-      "side": "SHORT",
-      "who": "-",
-      "twin_exit": null,
-      "twin_r": null,
-      "status": "extra",
-      "live_r": null,
-      "live_usd": -81.9
      },
      {
       "day": "2026-11-30",
@@ -348,17 +337,6 @@
       "live_usd": null
      },
      {
-      "day": "2026-12-01",
-      "time": "03:00",
-      "side": "SHORT",
-      "who": "-",
-      "twin_exit": null,
-      "twin_r": null,
-      "status": "extra",
-      "live_r": null,
-      "live_usd": 0.1
-     },
-     {
       "day": "2026-12-02",
       "time": "02:30",
       "side": "LONG",
@@ -373,13 +351,13 @@
     "n": {
      "matched": 1,
      "missed": 3,
-     "extra": 2,
+     "extra": 0,
      "not live yet": 0
     },
     "twin_r": 5.91,
     "live_r": 7.96,
     "verdict": "differs from the twin",
-    "line": "twin 4 trades +5.91R, live 3 trades +7.96R; 3 missed; 2 extra (no twin)."
+    "line": "twin 4 trades +5.91R, live 1 trades +7.96R; 3 missed."
    }
   ],
   "note": "R only (the twin's $ is at the research size). Days after the cloud's last bars are not compared."
@@ -402,13 +380,13 @@
   "bot": "Zlarior",
   "day": "2026-11-30",
   "time": "02:10",
-  "side": null,
+  "side": "SHORT",
   "usd": -245.7,
-  "r": null,
+  "r": -1.01,
   "exit": "STOP",
-  "mfe_r": null,
-  "cause": "never",
-  "lesson": "It never worked: a clean 1R loss, the normal cost of the setup. Only worth a look if 3 or more in a row."
+  "mfe_r": 6.33,
+  "cause": "turned",
+  "lesson": "It worked first (+0.5R or more), then turned. Break-even and the 15-minute check protect most of these; a give-back under 1R is the price of the edge."
  },
  "kalshi": null,
  "calendar": [
@@ -499,8 +477,8 @@
  ],
  "missing": [],
  "sources": {
-  "trades": "data pipe (pulled), PC status post",
+  "trades": "PC status post",
   "plan_updated": "2026-11-20",
-  "board_pc": "Dec 3 8:59 ET"
+  "board_pc": "Dec 3 10:04 ET"
  }
 }
