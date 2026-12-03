@@ -531,6 +531,7 @@
     [head, stage, sheet, list].forEach(function (x) { host.appendChild(x); });
     var DZ = w.NQX.design;
     if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3, live: true }); } catch (e) { /* v6 kit */ } }
+    if (DZ && typeof DZ.parallax === 'function') { try { DZ.parallax(stage, 0.04); } catch (e) { /* v6 kit */ } }   // design's shared scroll/tilt depth (off under reduced motion)
     var gl = null, sel = null;
     function aspect() { return Math.max(0.3, (stage.clientWidth || 358) / (stage.clientHeight || 440)); }
     function open(k) {

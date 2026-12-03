@@ -134,7 +134,7 @@ html.x-lowpower .xcore-h { -webkit-backdrop-filter: none; backdrop-filter: none;
 .xcd-item.is-on { border-color: var(--c-g); box-shadow: 0 0 16px rgba(241, 193, 75, .35); }
 .xcd-item.is-stale .xcd-item__s { color: var(--c-g); }
 .xcd-item__n { font: 700 10px/1.2 var(--x-font, system-ui); letter-spacing: .06em; text-transform: uppercase; color: #cfc7de; }
-.xcd-item__v { font: 700 15px/1.15 var(--c-mono); color: #fff; }
+.xcd-item__v { font: 700 14px/1.2 var(--c-mono); color: #fff; max-width: 100%; min-height: 2.4em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .xcd-item__k { font: 500 10px/1.25 var(--x-font, system-ui); color: var(--c-mut); }
 .xcd-item__s { font: 500 9.5px/1.25 var(--c-mono); color: var(--c-mut); }
 .xcore--v7 .xcd-item { border-color: transparent; background: transparent; }
