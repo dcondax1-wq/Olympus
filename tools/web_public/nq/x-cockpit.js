@@ -768,7 +768,7 @@ function draw(root, M, demo) {
 
 // the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
 // so the real card is never taller than what was reserved (motion 12-03: the skeleton -> card swap moved the chart)
-const HOLD = { open: 840, last: 560, bare: 400 };
+const HOLD = { open: 840, last: 560, bare: 310 };   // bare = the no-report / no-trade card (~305 px measured by critic + motion with real fonts)
 // the reserve lives in a CSS variable (min-height: var(--xc-hold)), not in the slot's inline min-height: frame's slot loader writes and later
 // clears that inline style for its own placeholder, which wiped the reserve and collapsed the slot (motion v7 round 2: CLS 0.138)
 const getHold = (el) => parseFloat(el.style.getPropertyValue('--xc-hold')) || 0;
@@ -828,7 +828,7 @@ export function mount(el, ctx0) {
   const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : openFresh(kp);
   const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
   const pre = Math.ceil(el.getBoundingClientRect().height || 0);   // frame's slot placeholder (data-h): never start below it, a shrink is a shift too
-  skeleton(el, Math.max(pre, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare));   // no post yet: guess the common flat day (a trade earlier today)
+  skeleton(el, Math.max(pre, opn ? HOLD.open : cls ? HOLD.last : HOLD.bare));   // the state the page already knows; no post yet = the bare card (critic v8 r1: no empty landscape)
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
     const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = openFresh(post) ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; if (H < (getHold(el) || 0)) return; sk.style.height = (H - 12) + 'px'; setHold(el, H); };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
