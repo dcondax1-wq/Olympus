@@ -106,3 +106,6 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - fiber: `o.head` / `.setHead(w)` = bead width in world units (default 0.3) for crisp beads on short fibers (ports).
 - Terrain contours fainter (stripes through cards).
 - Bloom under DOM text: keep view bloom low (~0.3) / threshold high (~0.85) where text sits over the 3D (accounts' finding).
+- energyRing `tube` is the torus tube radius in world units; under view bloom it reads ~2-4x thicker: use 0.01-0.02 with fx (journal).
+- Forced `mode: 'blit'` is fine for still views that must scroll smoothly in CI (journal: 57 fps blit vs 13 fps direct in SwiftShader);
+  on a GPU direct scrolling is a few quads per frame.
