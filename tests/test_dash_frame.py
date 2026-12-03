@@ -211,12 +211,12 @@ def home(b, base: str) -> None:
         pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
         cmd = pg.inner_text("#nqfCmd")
-        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, the reactor core (opens Accounts) + 5 holo tiles (Brain / Core / Ports / Next setup / Risk shield), ~30 words (<= 36)",
+        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, the reactor core (opens Accounts) + 5 holo tiles (Brain / Core / Ports / Next setup / Risk shield), <= 80 words (v7: 4 ring labels + 5 tiles with their lanes' one-liners)",
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
               and pg.evaluate("document.querySelector('#nqfCmd .xc-reactor').getAttribute('href')") == "#accounts"
               and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#brain,#core,#ports,#trade,#accounts"
               and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() == "—")
-              and len(cmd.split()) <= 36, (len(cmd.split()), cmd[:200]))
+              and len(cmd.split()) <= 80, (len(cmd.split()), cmd[:200]))
         check(f"c. v5 {w}: no sideways scroll, a verdict from the real gate rows (never a stand-in)",
               sw <= w
               and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")

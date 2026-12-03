@@ -27,14 +27,21 @@
   // ---------- the Accounts model (the one place the account $ come from) ----------
   function fromSummary(m) {
     if (!m || typeof m !== 'object') return false;
-    return { fleet: { today: m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT },
+    var stale = !!m.todayStale;   // accounts a17b58da: ONE Today rule (a report from today's CME trading day, else '—' + 'no report today')
+    return { fleet: { today: stale ? null : m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT, stale: stale },
       tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
         return { name: t.name, has: p != null, goalLabel: t.goalLabel, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
   }
+  function accounts() {   // the slot's own URL (one module instance), not behind the kit or the idle callback
+    var N = w.NQF, X = w.NQX && w.NQX.accounts; if (X) return Promise.resolve(X);
+    var slot = d.querySelector('[data-nqx="accounts"][data-src]'), src = slot && slot.getAttribute('data-src');
+    if (!src || (N.have && !N.have('accounts'))) return N.need('accounts');
+    return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
+  }
   function model() {
-    var N = w.NQF; if (!N || S.busy || !S.late) return;   // never on the critical path
+    var N = w.NQF; if (!N || S.busy) return;   // at once (lead: the real day $ < 1.5 s); x-accounts.js is modulepreloaded in the head
     S.busy = true;
-    N.need('accounts').then(function (A) {
+    accounts().then(function (A) {
       if (!A || typeof A.build !== 'function') { S.W = false; paint(); return null; }
       var t = Date.now() / 1000, ctx = N.ctx;
       if (ctx.demo && A.demoFeed) { S.W = A.build(A.demoFeed(t), t); S.at = t; paint(); return null; }
@@ -147,7 +154,7 @@
       hud.appendChild(el('b', 'xc-big none', '—')); hud.appendChild(el('div', 'xc-rx-labels')); rx.appendChild(hud); root.appendChild(rx);
       var grid = el('div', 'xc-grid');
       [['xc-brain', 'brain', 'BRAIN', 'Brain: open the section', 'xc-mini'], ['xc-coret', 'core', 'CORE', 'Core, the supercomputer: open the section', 'xc-pv'],
-        ['xc-ports', 'ports', 'DATA PORTS', 'Data Ports: open the section', 'xc-pv'], ['xc-feat xc-radar', 'trade', 'NEXT SETUP', 'Next setup radar: open Trade', 'xc-fbox'],
+        ['xc-ports xc-wide', 'ports', 'DATA PORTS', 'Data Ports: open the section', 'xc-pv'], ['xc-feat xc-radar xc-wide', 'trade', 'NEXT SETUP', 'Next setup radar: open Trade', 'xc-fbox'],
         ['xc-feat xc-shield xc-wide', 'accounts', 'RISK SHIELD', 'Risk shield: open Accounts', 'xc-fbox']].forEach(function (t) {
         var a = holoTile(t[0], t[1], t[2], t[3]); a.appendChild(el('div', t[4])); grid.appendChild(a); });
       root.appendChild(grid);
@@ -163,12 +170,13 @@
     if (!S.root) return;
     var N = w.NQF, demo = !!(N && N.ctx.demo), W = S.W, F = W && W.fleet;
     var age = F && F.reportT ? Date.now() / 1000 - F.reportT : null, has = !!(F && F.today != null && (demo || age != null));
-    E.age.className = 'xc-age ' + (demo ? 'demo' : W === null ? 'none' : ageLvl(age));
-    E.ageT.textContent = demo ? 'DEMO' : W === null ? '' : age == null ? '' : ago(age);
-    E.age.setAttribute('aria-label', demo ? 'example numbers' : age == null ? 'no PC report' : 'PC report ' + ago(age));
-    E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : 'none');
-    decode(E.big, has ? F.todayText : '—');
-    E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : 'Today: no numbers yet');
+    E.age.className = 'xc-age ' + (demo ? 'demo' : W === null || !has ? 'none' : ageLvl(age));
+    E.ageT.textContent = demo ? 'DEMO' : W === null ? '' : !has ? 'NO REPORT TODAY' : ago(age);
+    E.age.setAttribute('aria-label', demo ? 'example numbers' : W === null ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
+    // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
+    E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : W === null ? 'none xc-stand' : 'none');
+    decode(E.big, has ? F.todayText : W === null ? '\u2212$\u2014\u2014\u2014' : '—');
+    E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : W === null ? 'Today: loading' : 'Today: no report from today');
     S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
     // the ring labels (mono micro-labels; the same tiles as Accounts)
     E.labels.textContent = '';
@@ -227,7 +235,7 @@
   function features() {
     var N = w.NQF;
     N.need('features').then(function (X) {
-      [['radar', E.radarBox], ['shield', E.shieldBox]].forEach(function (p) {
+      [['radar-tile', E.radarBox], ['shield-tile', E.shieldBox]].forEach(function (p) {
         if (!X || typeof X.mount !== 'function') { dash(p[1]); return; }
         p[1].textContent = '';
         try { X.mount(p[1], p[0], N.ctx); } catch (e) { dash(p[1]); }
@@ -255,9 +263,10 @@
 
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
-    S.root = root; build(root); tilt(root); paint();
+    S.root = root; build(root); tilt(root); paint(); model();
     var late = function () { idle(function () {
-      S.late = true; model(); ports(); core(); brainMini(); features();
+      S.late = true; ports(); core(); brainMini(); features();
+      var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=1', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
       var go = function () { reactor(); };   // the 3D core once the shared engine is on the page (x-gl loads after the first paint)
       if (w.NQX && w.NQX.gl) go(); else { var n = 0, iv = setInterval(function () { if ((w.NQX && w.NQX.gl) || ++n > 40) { clearInterval(iv); go(); } }, 250); }
     }); };

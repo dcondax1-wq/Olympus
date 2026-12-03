@@ -429,3 +429,13 @@ html[data-nqf] #app > header.nqf-top > .tags > .nqf-pc { flex: none !important; 
 /* the floating holo dock */
 @media (min-width: 1100px) { .xc-reactor { min-height: 460px; } .xc-rx-labels { top: 390px; } }
 .xc-rl.none i { background: #6f6485; box-shadow: none; } .xc-rl.bad i { background: #ff6b81; box-shadow: 0 0 6px #ff6b81; }
+/* publish 4 (critic r3 + motion LCP): the loading stand-in is muted and as wide as a number; the banner stacks (one line + a full-width button) */
+.xc-big.xc-stand { color: #3e3550; text-shadow: none; letter-spacing: .02em; }
+html[data-nqf] #nqf-command > .banner { display: grid; gap: 8px; }
+html[data-nqf] #nqf-command > .banner .btitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
+/* v7: the poster image (painted with the HTML: the LCP) + a glow in the day's colour (the 3D core replaces both) */
+.xc-po-img { position: relative; width: min(100%, 380px); height: auto; }
+.xc-po-glow { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: var(--rx); opacity: .28; filter: blur(30px); }
+.xc-big.xc-stand { color: #3e3550; text-shadow: none; }
+.xc-feat { min-height: 0; } .xc-feat .xc-fbox { min-height: 0; align-content: start; }
