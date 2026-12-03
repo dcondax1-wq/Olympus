@@ -367,4 +367,4 @@ export function mount(host, ctx) {
 }
 
 NS.worlds = NS.worlds || {};
-Object.assign(NS.worlds, { mount, planets, cost: () => ({ ...COST }) });
+Object.assign(NS.worlds, { mount, planets, planetsFromSnap, cost: () => ({ ...COST }) });

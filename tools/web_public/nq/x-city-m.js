@@ -11,7 +11,7 @@
 // 3D: the ONE shared engine (NQX.gl.view); 3D off -> a 2D poster of the same skyline. Text via textContent only. Sends nothing.
 // API: window.NQX.city.mount(el, ctx = { base?, demo? }) -> { refresh(), model(), destroy() }
 import * as LAND from './x-worlds-landm.js?v=4';
-import * as WM from './x-worlds-m.js?v=10';
+import * as WM from './x-worlds-m.js?v=11';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
@@ -97,6 +97,11 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
   const G = NS.gl; if (!G || typeof G.view !== 'function') return null;
   const picks = [];
   const drag = { yaw: 0, v: 0, down: false, x0: 0 };
+  const par = { tx: 0, ty: 0, x: 0, y: 0, sc: 0 };   // parallax: phone tilt (where the browser gives it without a prompt) + the card's scroll position
+  const onTilt = (e) => { if (e.gamma == null) return; par.tx = Math.max(-1, Math.min(1, e.gamma / 30)); par.ty = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30)); };
+  const onScroll = () => { const b = view.getBoundingClientRect(), vh = window.innerHeight || 800; par.sc = Math.max(-1, Math.min(1, (b.top + b.height / 2 - vh / 2) / vh)); };
+  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+  if (!calm()) { window.addEventListener('deviceorientation', onTilt, { passive: true }); window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
   const v = G.view(view, (c) => {
     const T = c.THREE, h = c.h, S = c.scene, cam = c.camera;
     cam.fov = 42; cam.near = 0.1; cam.far = 200; cam.updateProjectionMatrix();
@@ -165,7 +170,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       }
       const glow = h.glowSprite(col, hgt * 1.4); glow.material.opacity = P.armed === 'armed' || P.armed === 'on' ? 0.45 : 0.15; glow.position.y = hgt * 0.6; g.add(glow);
       const lab = WM.plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint);
-      lab.scale.multiplyScalar(2.8); lab.position.set(0, hgt + 1.3, 0); g.add(lab);
+      lab.scale.multiplyScalar(nD > 4 ? 2.3 : 2.8); lab.position.set(0, hgt + 1.3 + (nD > 4 && i % 2 ? 1.5 : 0), 0); g.add(lab);   // 5+ accounts: plates staggered, never stacked
       S.add(g); return { g, P, hgt };
     });
     const tmp = new T.Vector3(); let t0 = null;
@@ -180,7 +185,8 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
           mesh.instanceMatrix.needsUpdate = true;
         }
         if (!drag.down) { drag.v *= Math.pow(0.04, dt); drag.yaw += drag.v * dt; drag.yaw *= Math.pow(0.35, dt); }   // springy: flicks coast, then settle home
-        const yaw = Math.sin(t * 0.06) * 0.22 + drag.yaw, dist = 18 - 5 * e, ht = 16 - 6.5 * e, cz = Z0 - LEN * 0.35;   // fly in from high above, then a slow drift
+        par.x += (par.tx - par.x) * Math.min(1, dt * 4); par.y += (par.ty + par.sc - par.y) * Math.min(1, dt * 4);
+        const yaw = Math.sin(t * 0.06) * 0.22 + drag.yaw + par.x * 0.18, dist = 18 - 5 * e, ht = 16 - 6.5 * e + par.y * 1.6, cz = Z0 - LEN * 0.35;   // fly in from high above, then a slow drift
         cam.position.set(Math.sin(yaw) * dist, ht, cz + Math.cos(yaw) * dist); cam.lookAt(0, 0, cz - 7.5);
         sky.material.uniforms.uT.value = t; mesh.material.uniforms.uT.value = t;
         lakes.forEach((L, i) => { L.mat.uniforms.uT.value = t; if (L.spark) L.spark.material.opacity = 0.5 + 0.4 * Math.sin(t * 3 + i); });
@@ -201,7 +207,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
     if (best) onPick(best.i);
   };
   view.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
-  return { v, destroy() { view.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); try { v.remove(); } catch (_) { /* gone */ } } };
+  return { v, destroy() { window.removeEventListener('deviceorientation', onTilt); window.removeEventListener('scroll', onScroll); view.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); try { v.remove(); } catch (_) { /* gone */ } } };
 }
 
 // ------------------------------------------------------------------------------------------------ mount

@@ -79,6 +79,12 @@ def browser() -> None:
             txt = p.evaluate("() => document.body.innerText")
             check("b. no BLITZ / acctc / acctrb", not re.search(r"blitz|acctc|acctrb", txt, re.I))
             check("b. no account-id digits", not re.search(r"(?<![\d$,.])\d{6,}(?![\d,])", txt), re.findall(r"\d{6,}", txt)[:3])
+            six = p.evaluate("""async () => { await NQX.worlds.ready; const acc = (key, name, plan, bal) => ({ key, name, plan, start: 25000, stage: 'eval', funded: false, has: true, balance: bal,
+                room: { usd: 900, pct: 90, of: 1000, lvl: 'ok' }, payouts: { n: 0 }, armed: 'on', source: 'pc', ageS: 60, progress: null, today: 0 });
+              const S = { accounts: [acc('zlarior', 'Builder 50K', 'Builder 50K', 51240), acc('atlas', 'ATLAS 25K', 'Builder 25K', 890), acc('fresh25', '25K #2', 'Builder 25K', 25240),
+                acc('rapid1', 'Rapid #1', 'Rapid EOD 25K', 25560), acc('rapid2', 'Rapid #2', 'Rapid EOD 25K', 25000), acc('rapid3', 'Rapid #3', 'Rapid EOD 25K', 25000), acc('acctc', 'BLITZ', 'x', 1)] };
+              return NQX.worlds.planetsFromSnap(S).map(x => x.name) }""")
+            check("b. the 2 new Rapid EOD 25K become districts with no code change (BLITZ never)", len(six) == 6 and "Rapid #3" in six and "BLITZ" not in six, six)
             check("b. no console error", not errs, errs[:3])
             ctx.close()
 
