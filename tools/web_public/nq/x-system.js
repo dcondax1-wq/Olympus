@@ -22,11 +22,14 @@
   }
   function cut(t, n) { t = String(t == null ? '' : t); return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, '').replace(/[\s,;:(-]+$/, '') + '…'; }
   function ago(s) { return s == null ? 'no time on it' : ageText(s) + ' ago'; }
-  // privacy: any broker account id keeps its last 4 only; never BLITZ
+  // privacy (lead 2026-12-03): the public page shows NO part of an account id, not even the last 4: any id or id fragment
+  // becomes the word "account" (lanes and accounts are named by their public labels elsewhere); never BLITZ
   function mask(t) {
     return String(t == null ? '' : t).replace(/[\x00-\x1f\x7f]/g, ' ')
-      .replace(/\b[A-Z]{3,}[A-Z0-9_-]*?(?:…|\.\.\.)?(\d{4})\b/g, '…$1')
-      .replace(/\d{6,}/g, function (m) { return '…' + m.slice(-4); })
+      .replace(/\b[A-Z]{3,}[A-Z0-9_-]*?(?:…|\.\.\.)?\d{3,}\b/g, 'account')
+      .replace(/(?:…|\.\.\.)\d{3,}\b/g, 'account')
+      .replace(/\d{6,}/g, 'account')
+      .replace(/\b(ATLAS|LIT) account\b/g, '$1')
       .replace(/\bBLITZ\b/gi, 'a paper lane').replace(/\s+/g, ' ').trim();
   }
   function usd(v, sign) {
@@ -115,7 +118,7 @@
         last: log ? { at: String(log[0] || '').slice(0, 5) + ' ET', say: cut(mask(log[1]), 160) } : null,
         ka: { lvl: kaLvl, say: kaOn === false ? 'Keep-alive OFF: MFFU closes the account after 7 days with no trade.' :
           (kaOn ? 'Keep-alive on' : 'Keep-alive not sent') + (left != null ? ' · ' + left + ' day' + (left === 1 ? '' : 's') + ' left on the 7-day clock' : '') + (k && k.hard ? ' (MFFU last day ' + k.hard + ')' : '') },
-        win: win, acc: laneAcc(L, D.id)
+        win: win, acc: laneAcc(L, D.id), age: b ? gAge : null, stale: !!silent
       };
       if (silent) { ['feed', 'ka', 'win', 'acc'].forEach(function (x) { if (o[x].lvl === 'mint') o[x].lvl = 'grey'; }); }
       return o;
@@ -253,14 +256,29 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; }
   function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
-  function pill(txt, lvl) { return el('span', 'xs-pill ' + (lvl || 'grey'), txt); }
-  function ageTag(s, prefix) { return el('span', 'xs-age', (prefix || '') + ago(s)); }
-  function sectionHead(title, sub) {
-    var h = el('div', 'xs-h'); h.appendChild(el('h3', null, title)); if (sub) h.appendChild(el('span', 'xs-hs', sub)); return h;
+  // DASH v5 design system (nq/x-design.css, lane design): x-card / x-card__head / x-card__title / x-age / x-pill[data-state].
+  // Our own .xs-* look stays as the fallback when x-design.css is not on the page (the root gets "x-on" when NQX.design is there).
+  var PSTATE = { mint: 'go', gold: 'wait', red: 'halt', grey: 'off', violet: 'off' };
+  var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none' };
+  function pill(txt, lvl) { var p = el('span', 'x-pill x-pill--sm xs-pill ' + (lvl || 'grey'), txt); p.setAttribute('data-state', PSTATE[lvl] || 'off'); return p; }
+  function ageTag(s, prefix, lvl) {   // the age chip: fresh / stale / old by the caller's own rule (each part of the PC has its own rhythm)
+    var c = el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? (prefix === 'demo' ? 'demo' : 'no time') : (prefix || '') + ago(s));
+    return c;
+  }
+  function sectionHead(title, sub, age, lvl) {
+    var h = el('div', 'x-card__head xs-h'); h.appendChild(el('h3', 'x-card__title', title));
+    if (sub) h.appendChild(el('span', 'xs-hs', sub));
+    if (age !== undefined) h.appendChild(ageTag(age, '', lvl));
+    return h;
+  }
+  function emptyLine(text, kind, since) {
+    var D = root.NQX && root.NQX.design;
+    if (D && D.empty) return D.empty({ kind: kind || 'empty', title: text, since: since });
+    return el('p', 'xs-ok', text);
   }
 
   function drawBeat(m) {
-    var B = m.beat, box = el('section', 'xs-beat ' + B.lvl);
+    var B = m.beat, box = el('section', 'x-card x-card--raise xs-beat ' + B.lvl);
     box.setAttribute('aria-live', 'polite');
     var ring = el('div', 'xs-ring');
     var s = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
@@ -304,13 +322,14 @@
   }
 
   function drawLane(l) {
-    var c = el('article', 'xs-lane');
+    var c = el('article', 'x-card xs-lane');
     c.setAttribute('data-lane', l.id);
     var hd = el('div', 'xs-lh');
-    var nm = el('div'); nm.appendChild(el('b', 'xs-ln', l.name)); nm.appendChild(el('div', 'xs-lsub', l.sub)); hd.appendChild(nm);
+    var nm = el('div'); nm.appendChild(el('b', 'xs-ln', l.name)); nm.appendChild(el('div', 'xs-lsub', l.sub)); nm.appendChild(ageTag(l.age, 'read ', l.feed.lvl)); hd.appendChild(nm);
     var ps = el('div', 'xs-pills');
-    ps.appendChild(pill(l.on == null ? 'ON ?' : l.on ? 'ON' : 'OFF', l.on == null ? 'grey' : l.on ? 'mint' : 'red'));
-    ps.appendChild(pill(l.armed == null ? 'ARMED ?' : l.armed ? 'ARMED' : 'NOT ARMED', l.armed == null ? 'grey' : l.armed ? 'gold' : 'red'));
+    var was = l.stale ? ' (last post)' : '';   // a silent PC: the pills say what it LAST said, hollow, never green
+    ps.appendChild(pill((l.on == null ? 'ON ?' : l.on ? 'ON' : 'OFF') + was, l.stale || l.on == null ? 'grey' : l.on ? 'mint' : 'red'));
+    ps.appendChild(pill((l.armed == null ? 'ARMED ?' : l.armed ? 'ARMED' : 'NOT ARMED') + was, l.stale || l.armed == null ? 'grey' : l.armed ? 'gold' : 'red'));
     hd.appendChild(ps);
     c.appendChild(hd);
     if (l.day != null || l.room != null) {
@@ -335,9 +354,9 @@
   }
 
   function drawActions(m) {
-    var s = el('section', 'xs-sec');
-    s.appendChild(sectionHead('Needs you', m.actions.length ? m.actions.length + ' item' + (m.actions.length === 1 ? '' : 's') : 'nothing'));
-    if (!m.actions.length) { s.appendChild(el('p', 'xs-ok', m.none ? 'No PC post yet, so no checks.' : 'Nothing needs you at the PC.')); return s; }
+    var s = el('section', 'x-card xs-sec');
+    s.appendChild(sectionHead('Needs you', m.actions.length ? m.actions.length + ' item' + (m.actions.length === 1 ? '' : 's') : '', m.none ? null : m.beat.age, m.beat.lvl));
+    if (!m.actions.length) { s.appendChild(emptyLine(m.none ? 'No PC post yet, so no checks.' : 'Nothing needs you at the PC.', 'empty')); return s; }
     var ul = el('ul', 'xs-acts');
     m.actions.forEach(function (a, i) {
       var li = el('li', 'xs-act ' + a.lvl); li.style.setProperty('--i', i);
@@ -351,14 +370,14 @@
   }
 
   function drawAlerts(m, loaded) {
-    var A = m.alerts, s = el('section', 'xs-sec xs-alerts');
-    s.appendChild(sectionHead('Alerts · last 24 h', A.total ? A.total + ' notice' + (A.total === 1 ? '' : 's') : ''));
+    var A = m.alerts, s = el('section', 'x-card xs-sec xs-alerts'), nA = A.rows.length ? Date.now() / 1000 - A.rows[0].t : null;
+    s.appendChild(sectionHead('Alerts · last 24 h', A.total ? A.total + ' notice' + (A.total === 1 ? '' : 's') : '', nA, nA == null ? 'grey' : nA < 3600 ? 'mint' : 'gold'));
     var chips = el('div', 'xs-chips');
     [['problems', 'Problems', 'red'], ['trades', 'Trades', 'gold'], ['money', 'Money', 'mint'], ['updates', 'Updates', 'violet']].forEach(function (c) {
       var p = el('span', 'xs-chip ' + c[2]); p.appendChild(el('b', null, String(A.counts[c[0]]))); p.appendChild(document.createTextNode(' ' + c[1])); chips.appendChild(p);
     });
     s.appendChild(chips);
-    if (!A.rows.length) { s.appendChild(el('p', 'xs-ok', loaded ? 'No notice from the PC in the last 24 hours.' : 'Reading the notices...')); return s; }
+    if (!A.rows.length) { s.appendChild(loaded ? emptyLine('No notice from the PC in the last 24 hours.', 'empty') : el('div', 'x-skel x-skel--line xs-sk')); return s; }
     var ol = el('ol', 'xs-tl');
     A.rows.forEach(function (r) {
       var li = el('li', r.cat);
@@ -373,13 +392,13 @@
   }
 
   function drawData(m, loaded) {
-    var s = el('section', 'xs-sec');
+    var s = el('section', 'x-card xs-sec');
     s.appendChild(sectionHead('Data health', loaded ? '' : 'loading...'));
     var ul = el('ul', 'xs-data');
     m.data.forEach(function (r) {
       var li = el('li', r.lvl); li.appendChild(el('i', 'xs-dot'));
       var b = el('div'); b.appendChild(el('b', null, r.title)); b.appendChild(el('span', null, r.say)); li.appendChild(b);
-      li.appendChild(r.post ? el('span', 'xs-age', 'with the post') : ageTag(r.age, 'checked '));
+      li.appendChild(r.post ? el('span', 'x-age x-age--none xs-age', 'with the post') : ageTag(r.age, '', r.age == null ? 'grey' : r.age < 36 * 3600 ? 'mint' : r.age < 72 * 3600 ? 'gold' : 'red'));
       ul.appendChild(li);
     });
     s.appendChild(ul);
@@ -427,7 +446,7 @@
       var now = Date.now() / 1000;
       if (!st.sample) st.extra.alerts = alertsFrom(st.post);
       var m = model(st.post, st.extra, now);
-      var w = el('div', 'xs' + (m.silent ? ' silent' : ''));
+      var w = el('div', 'x-root xs' + (m.silent ? ' silent' : '') + (root.NQX && root.NQX.design ? ' x-on' : ''));
       w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');   // the pulse / trace keep their phase across the 15 s redraw
       if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'SAMPLE DATA: a real post of Nov 27 moved to now. Not your PC right now.'));
       if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT for ' + ageText(m.beat.age) + '. Everything below is its last post, not live: no green until it posts again.'));
@@ -437,7 +456,9 @@
       top.appendChild(el('span', 'xs-ro', 'read only'));
       w.appendChild(top);
       w.appendChild(drawBeat(m));
-      var nl = el('div', 'xs-line'); nl.appendChild(el('small', null, 'Right now')); nl.appendChild(el('p', null, m.line)); w.appendChild(nl);
+      var nl = el('div', 'x-card x-card--flat xs-line'), nh = el('div', 'x-card__head xs-h');
+      nh.appendChild(el('h3', 'x-card__title', 'Right now')); nh.appendChild(ageTag(m.beat.age, '', m.beat.lvl)); nl.appendChild(nh);
+      nl.appendChild(el('p', null, m.line)); w.appendChild(nl);
       if (m.lanes.length) {
         var lg = el('div', 'xs-lanes'); m.lanes.forEach(function (l) { lg.appendChild(drawLane(l)); }); w.appendChild(lg);
       }

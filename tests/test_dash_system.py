@@ -27,6 +27,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash", "system")
 FAILS: list = []
+FRAGS = ["6016", "6018", "016", "018"]   # the fixture's account ids end ...6016 / ...6018: no 3+ digit piece of them may show
 
 
 def check(name, ok, info=""):
@@ -77,7 +78,8 @@ console.log(JSON.stringify({ m4, b30: m30.beat.lvl, m3h, m0 }));
           and s["actions"][0]["id"] == "silent" and "silent" in s["line"], (s["lanes"], s["actions"][:1], s["line"]))
     check("a. no post: honest line, no lanes, no number", z["none"] and not z["lanes"] and "nothing made up" in z["line"], z)
     txt = json.dumps(o)
-    txt = re.sub(r":\s?-?[\d.]+", ":0", json.dumps(o, ensure_ascii=False))   # numbers (times, ages, $) are fine; ids hide in text
+    txt = re.sub(r":\s?-?[\d.]+", ":0", json.dumps(o, ensure_ascii=False))
+    check("a. no 3+ digit fragment of a fixture account id in the model", not any(f in txt for f in ("6016", "6018")) and not re.search(r"…\d", txt), re.findall(r".{20}(?:6016|6018|…\d).{5}", txt)[:3])   # numbers (times, ages, $) are fine; ids hide in text
     check("a. never BLITZ / acctc / a 6+ digit id in the model", not re.search(r"BLITZ|acctc|acctrb|MFFU[A-Z]*\d", txt) and not re.search(r"\d{6,}", txt), re.findall(r".{20}(?:BLITZ|acctc|MFFU|\d{6,}).{5}", txt)[:4])
 
 
@@ -124,7 +126,9 @@ def part_c(shots: bool):
       beat: (document.querySelector('.xs-beat') || {}).className, lanes: document.querySelectorAll('.xs-lane').length,
       banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent), acts: document.querySelectorAll('.xs-act').length,
       tl: document.querySelectorAll('.xs-tl li').length, data: document.querySelectorAll('.xs-data li').length,
+      greenPill: [...document.querySelectorAll('.xs-lane .x-pill[data-state="go"]')].length,
       mintPills: [...document.querySelectorAll('.xs-lane .xs-rows li')].filter((l) => getComputedStyle(l.querySelector('.xs-dot')).backgroundColor === 'rgb(119, 219, 137)').length,
+      design: { root: !!document.querySelector('.x-root.x-on'), cards: document.querySelectorAll('.x-card').length, pills: document.querySelectorAll('.x-pill[data-state]').length, ages: document.querySelectorAll('.x-age').length },
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
     out = {}
     with sync_playwright() as pw:
@@ -164,11 +168,15 @@ def part_c(shots: bool):
               not re.search(r"BLITZ|acctc|acctrb|MFFU[A-Z]*\d", t) and not re.search(r"\d{6,}", t) and o["side"] <= 0 and not o["errs"] and not o["sends"],
               {k: o[k] for k in ("side", "errs", "sends")} | {"hit": re.findall(r".{15}(?:BLITZ|acctc|MFFU|\d{6,}).{5}", t)[:3]})
     D = out["demo-390"]
+    D = out["demo-390"]
+    check("c. no 3+ digit fragment of a fixture account id on screen (lead: not even the last 4)", not any(f in o["text"] for o in out.values() for f in FRAGS) and not any(re.search(r"…\d", o["text"]) for o in out.values()),
+          [re.findall(r".{20}(?:" + "|".join(FRAGS) + r").{5}", o["text"])[:2] for o in out.values()])
+    check("c. design system on: x-root + x-card + x-pill[data-state] + x-age chips", D["design"]["root"] and D["design"]["cards"] >= 5 and D["design"]["pills"] >= 4 and D["design"]["ages"] >= 5, D["design"])
     check("c. demo: mint heartbeat, 2 lanes, sample banner, action cards, alerts timeline, data rows",
           "mint" in (D["beat"] or "") and D["lanes"] == 2 and any("SAMPLE" in b for b in D["banner"]) and D["acts"] >= 2 and D["tl"] >= 4 and D["data"] >= 5, D)
     check("c. demo: '4 of 4 armed' + 'The fix:' + '$1,009' on screen", "4 of 4 armed" in D["text"] and "The fix:" in D["text"] and "$1,009" in D["text"], D["text"][:600])
     S = out["silent-390"]
-    check("c. silent PC: red heartbeat, the SILENT banner, no mint dot on any lane row", "red" in (S["beat"] or "") and any("PC SILENT" in b for b in S["banner"]) and S["mintPills"] == 0, S)
+    check("c. silent PC: red heartbeat, the SILENT banner, no mint dot or green pill on a lane", "red" in (S["beat"] or "") and any("PC SILENT" in b for b in S["banner"]) and S["mintPills"] == 0 and S["greenPill"] == 0, S)
     N = out["none-390"]
     check("c. no post: the honest 'No PC post' banner, no lane", any("No PC post" in b for b in N["banner"]) and N["lanes"] == 0, N)
     check("c. reduced motion: the pulse does not animate", out["demo-reduced"]["anim"] == "none", out["demo-reduced"]["anim"])
