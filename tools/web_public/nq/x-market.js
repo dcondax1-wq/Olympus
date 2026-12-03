@@ -474,10 +474,20 @@
   /** a design-system icon (NQX.icons via x-design), or a quiet glyph without it */
   function ico(name, glyph) { var d = DS(); if (d && d.icon) { try { return d.icon(name, { size: 16 }); } catch (e) { /* fall through */ } } return el('i', 'xm-ico', glyph || ''); }
   /** a glass card that tilts a little under the finger (x-design tilt(); our own CSS 3D without it; off with reduced motion) */
+  /** card(cls, title, pill, chip, icon, o) - o = {z: 1|2|3, live, micro: 'SRC <real file>'}: a v7 holo panel when x-design v7 is loaded */
+  var MICRO = { 'xm-wx': 'SRC brief.json vix', 'xm-clock': 'SRC brief.json bots', 'xm-news': 'SRC econ_calendar.json', 'xm-levels': 'SRC PC post + brief + liquidity', 'xm-week': 'SRC weekahead + december.json' };
   function card(cls, title, pill, chip, icon) {
     var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h'), t = el('h3', 'x-card__title');
     if (icon && DS()) t.appendChild(ico(icon)); t.appendChild(document.createTextNode(title)); h.appendChild(t);
+    var k = cls.split(' ')[0], d = DS();
+    if (d && d.holo) {
+      var hero = k === 'xm-wx';
+      try { d.holo(c, { z: hero ? 3 : 2, live: hero && !lowMotion() }); } catch (e) { /* the v6 look stays */ }
+      c.setAttribute('data-z', hero ? '3' : '2');
+    }
+    var mic = d && d.holo && MICRO[k] ? el('span', 'x-micro xm-micro', MICRO[k]) : null;
     var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
+    if (mic) h.appendChild(mic);
     c.appendChild(h);
     if (DS() && DS().tilt && !lowMotion()) DS().tilt(c);
     return c;
@@ -495,6 +505,8 @@
     var b = behind(ymd, S.today);
     return b > (lag || 1) - 1 ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
+  /** numbers decode in (x-design v7), plain text without it */
+  function setNum(node, text) { var d = DS(); if (d && d.decode && !lowMotion()) { try { d.decode(node, text); return; } catch (e) { /* plain */ } } node.textContent = text; }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
   /** detail behind a tap (the v6 rule: about 12 words a card, the rest here) */
@@ -624,7 +636,8 @@
     svg.appendChild(sv('circle', { cx: 20, cy: 92, r: 4, fill: '#f1c14b' }));
     var now = sv('text', { x: 20, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); now.textContent = 'NOW'; svg.appendChild(now);
     var end = sv('text', { x: 340, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); end.textContent = '+48H'; svg.appendChild(end);
-    [[3600, '1H'], [6 * 3600, '6H'], [24 * 3600, '24H']].forEach(function (m) { var q = arcPt(0.04 + Math.sqrt(m[0] / WX_H) * 0.92), x = sv('text', { x: q[0].toFixed(1), y: (q[1] + 14).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); x.textContent = m[1]; svg.appendChild(x); });
+    var near = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).map(function (e) { return arcPt(0.04 + Math.sqrt((e.at - t) / WX_H) * 0.92)[0]; });
+    [[3600, '1H'], [6 * 3600, '6H'], [24 * 3600, '24H']].forEach(function (m) { var q = arcPt(0.04 + Math.sqrt(m[0] / WX_H) * 0.92); if (near.some(function (x) { return Math.abs(x - q[0]) < 34; })) return; var x = sv('text', { x: q[0].toFixed(1), y: (q[1] + 14).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); x.textContent = m[1]; svg.appendChild(x); });
     var up = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).slice(0, 6), lastX = -99;
     up.forEach(function (e, i) {
       var f = Math.sqrt((e.at - t) / WX_H), p = arcPt(0.04 + f * 0.92), t1 = e.tier.t === 1;   // sqrt time: the next hours get room
@@ -712,7 +725,7 @@
     view.appendChild(el('i', 'xm-wx-rain'));
     var top = view.appendChild(el('div', 'xm-wx-top'));
     top.appendChild(el('span', 'xm-wx-k', 'STORM INDEX'));
-    top.appendChild(el('b', 'xm-wx-word', st ? st.word : '—'));
+    setNum(top.appendChild(el('b', 'xm-wx-word', '')), st ? st.word : '—');
     top.appendChild(el('span', 'xm-wx-vix x-num', v ? 'VIX ' + v.value.toFixed(1) + (v.vxn ? ' · VXN ' + v.vxn.toFixed(1) : '') : 'VIX —'));
     var arc = sv('svg', { viewBox: '0 0 360 112', 'class': 'xm-wx-arc', role: 'img', 'aria-label': 'Releases in the next 48 hours' });
     view.appendChild(arc); refs.wxArc = arc; refs.wxNext = null;
@@ -720,7 +733,8 @@
     band.style.setProperty('--xm-bh', (v && v.move != null ? Math.round(10 + Math.min(1, v.move / 600) * 34) : 10) + 'px');
     var bl = band.appendChild(el('div', 'xm-wx-bl'));
     bl.appendChild(el('span', 'xm-wx-k', 'EXPECTED MOVE'));
-    bl.appendChild(el('b', 'x-num', v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' · ' + String.fromCharCode(177) + fmtPts(v.move) : '—'));
+    setNum(bl.appendChild(el('b', 'x-num', '')), v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' · ' + String.fromCharCode(177) + fmtPts(v.move) : '—');
+    if (DS() && DS().parallax && !lowMotion()) { try { DS().parallax(top, 0.06); DS().parallax(arc, 0.03); DS().parallax(band, 0.05); } catch (e) { /* static */ } }
     refs.wxCd = view.appendChild(el('div', 'xm-wx-next x-num', ''));
     var hud = el('div', 'xm-wx-hud');
     function cell(k, val, sub, o) { var x = el('div', 'xm-wx-cell'); x.appendChild(el('span', 'xm-wx-k', k)); x.appendChild(el('b', null, val)); if (sub) x.appendChild(el('span', 'xm-wx-s', sub)); x.appendChild(o ? ageChip(S, o.date) : chipEl('none', 'no data')); hud.appendChild(x); }
@@ -952,6 +966,7 @@
       if (!isObj(d) || S.demo) return;
       S.feed = d; S.px = livePrice(d, D.liq, D.brief); feedAmbient(S);
       var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
+      var d = DS(); if (d && d.scan) { try { d.scan(n); } catch (e) { /* no scan */ } }
       if (typeof tick === 'function') tick();
     }
     function onHome(e) { setFeed(e && e.detail); }   // the page's merged PC post (nq.js 'nq-home')
