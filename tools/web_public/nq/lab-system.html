@@ -3,28 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Machine Room lab</title>
+<title>System lab</title>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="x-design.css?v=1"><!-- the v5 design system (branch dash-design; the frame lane loads it on the page) -->
-<link rel="stylesheet" href="x-system.css?v=1">
-<style>html,body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(157,89,238,.22),transparent 60%),#000;color:#f2eefb;overflow-x:hidden}main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}</style>
-<!-- DASH v5 lane "system" lab: mounts THE MACHINE ROOM alone. ?demo=1 = the fixture (x-system-demo.json, a real Nov 27 post moved to now);
-     without it = the PC's live public post (pc_feed.js + nqfeed.js). Read only. -->
+<link rel="stylesheet" href="x-design.css?v=1"><!-- the design system (branch dash-design; frame loads it on the page) -->
+<link rel="stylesheet" href="x-system.css?v=2">
+<style>html,body{margin:0;background:radial-gradient(120% 50% at 50% -10%,rgba(157,89,238,.25),transparent 60%),#000;color:#f2eefb;overflow-x:hidden}main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}</style>
+<!-- DASH v6 lane "system" lab: mounts the SYSTEM section alone. ?demo=1 = the cleaned fixture (x-system-demo.json, shown DEMO);
+     without it = the PC's live public post. ?gl=lab = a stand-in for the shared engine NQX.gl (ONE WebGL context, lab only) until
+     x-gl.js lands; on the real page the module uses NQX.gl.view and never makes its own context. Read only. -->
 <script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>
 </head>
 <body>
 <main><div id="room"></div></main>
 <script src="pchealth_core.js"></script>
-<script src="alerts_core.js"></script>
 <script src="x-design.js?v=1"></script>
-<script src="x-system.js?v=1"></script>
-<script>
-(function () {
-  var demo = /[?&]demo=1\b/.test(location.search);
-  window.__room = window.NQX.system.mount(document.getElementById('room'), { feed: window.__LITE__ || null, base: new URL('.', location.href).href, demo: demo });
-})();
+<script src="x-system.js?v=2"></script>
+<script type="module">
+const q = location.search, demo = /[?&]demo=1\b/.test(q);
+if (/[?&]gl=lab\b/.test(q) && !(window.NQX && window.NQX.gl)) {
+  // lab-only stand-in of the x-gl API: view(el, setup) -> setup({scene, camera, THREE, el, quality}) -> {update, resize, dispose}
+  let THREE = null, res = null; const ready = new Promise((r) => { res = r; });
+  window.NQX = window.NQX || {};
+  window.NQX.gl = { ready, view(el, setup) {
+    const go = () => {
+      const cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;height:100%;display:block'; el.appendChild(cv);
+      const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+      const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50), v = setup({ scene, camera, THREE, el, quality: 'high' });
+      const size = () => { const w = el.clientWidth, h = el.clientHeight; R.setSize(w, h, false); v.resize(w, h); }; size();
+      let t0 = performance.now(), last = t0; const loop = (n) => { v.update((n - last) / 1000, (n - t0) / 1000); last = n; R.render(scene, camera); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop); window.__glCtx = (window.__glCtx || 0) + 1;
+    };
+    if (THREE) go(); else ready.then(go);
+    return { remove() {} };
+  } };
+  import('../jarvis/three.module.min.js').then((m) => { THREE = m; res(); });
+}
+window.__room = window.NQX.system.mount(document.getElementById('room'), { feed: window.__LITE__ || null, base: new URL('.', location.href).href, demo });
 </script>
 </body>
 </html>

@@ -1,17 +1,16 @@
-// THE MACHINE ROOM (DASH v5 lane "system", 2026-12-03): a mission-control view of the bot PC for the NQ page.
-// Read only: it draws the PC's public status post (pc_feed.js / nqfeed.js: the ~15 min core post + the ~hourly ext part), plus the
-// site's own data_health.json, econ_calendar.json and december.json. It sends nothing, arms nothing, trades nothing.
-//   window.NQX.system.mount(el, ctx)   ctx = { feed: <the PC post or null>, base: <URL of the nq folder>, demo: <true = fixture> }
-//   window.NQX.system.model(post, extra, nowS)   the pure part (node-testable): every number + its age, no DOM
-// Truth rules: every line says how old it is; a silent PC = a red banner and no green anywhere; BLITZ (blitz / acctc / acctrb*) is
-// never shown; broker ids are cut to their last 4. Text only through textContent. ES5-style for Safari 16.
+// SYSTEM, DASH v6 "OLYMPUS DECK" (lane system, 2026-12-03): the trading PC as a server rack. One glance: is the machine alive,
+// what's broken, and the one fix. Read only: it draws the PC's public status post (pc_feed.js / nqfeed.js), nothing else.
+// The data feeds (bars, calendar, roll, ticks, site build) live in the Data Ports section (lane ports): never here.
+//   window.NQX.system.mount(el, ctx)   ctx = { feed, base, demo }   (3D via NQX.gl.view when the shared engine is on the page)
+//   window.NQX.system.model(post, nowS)   pure + node-testable: every unit, its LED, its age
+// Truth: every unit says how old it is; a silent PC = every LED grey "last said"; no green from a stand-in ("—" when not sent);
+// BLITZ never; no part of an account id ever (public labels only). textContent only. ES5-style for Safari 16.
 (function (root) {
   'use strict';
   var NQX = root.NQX = root.NQX || {};
-  var MINT_S = 20 * 60, GOLD_S = 60 * 60;          // heartbeat: mint < 20 min, gold < 60 min, red after (owner lane spec)
+  var MINT_S = 20 * 60, GOLD_S = 60 * 60;          // the PC pulse: mint < 20 min, gold < 60 min, red after
   var HIDE = /blitz|^acctc|^acctrb/i;
   var RANK = { red: 3, gold: 2, mint: 1, grey: 0 };
-
   function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
   function arr(x) { return Array.isArray(x) ? x : []; }
   function num(v) { return v == null || v === '' || !isFinite(+v) ? null : +v; }
@@ -57,10 +56,6 @@
   }
   function glanceOf(L) { return isObj(L.pc) && isObj(L.pc.glance) ? L.pc.glance : isObj(L.glance) ? L.glance : null; }
   function botOf(G, id) { return G ? arr(G.bots).filter(function (b) { return isObj(b) && b.id === id; })[0] || null : null; }
-  var LANES = [
-    { id: 'lit', name: 'Zlarior', sub: 'LIT · Builder 50K', acc: function (l) { return /zlarior/i.test(l) && /50k/i.test(l); }, k7: ['mffu50k_eval', 'lit', 'zlarior'] },
-    { id: 'atlas', name: 'ATLAS', sub: 'EMA · MACD · S/R · 25K funded', acc: function (l) { return /atlas/i.test(l); }, k7: ['atlas'] }
-  ];
   var ACC_NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD #2', rapid3: 'Rapid EOD #3', b25k_2: 'Zlarior 25K #2' };
   // which lane trades which account (engine/brain_glance.extra): ATLAS = atlas; a Rapid = LIT + ATLAS when LIT is flat (SHARED,
   // counted once); every other extra account trades the LIT setups. QA 2026-12-03: lanes and accounts shown apart, never double-counted.
@@ -71,12 +66,6 @@
       return { id: k, name: ACC_NAMES[k] || 'Extra account', on: !!ar[k][0], armed: !!ar[k][1], lanes: lanesOfAcc(k), shared: lanesOfAcc(k).length > 1 };
     });
   }
-  function laneAcc(L, id) {
-    var a = accounts(L).filter(function (x) { return x.lanes.indexOf(id) >= 0; }), n = a.filter(function (x) { return x.armed; }).length;
-    return { n: n, of: a.length, lvl: !a.length ? 'grey' : n === a.length ? 'mint' : 'red',
-      say: !a.length ? 'No account sent.' : n + ' of ' + a.length + ' armed: ' + a.map(function (x) { return x.name + (x.shared ? ' (shared)' : '') + (x.armed ? '' : ' NOT armed'); }).join(', ') };
-  }
-
   // the hourly auto-update: only when flat and outside 01:50-16:00 ET (pchealth wording, engine/auto_update)
   function updWindow(L, now) {
     var p = etParts(now), up = isObj(L.ck) && isObj(L.ck.up) ? L.ck.up : {};
@@ -89,63 +78,6 @@
     if (shut) return { lvl: up.p ? 'gold' : 'mint', say: 'Update window shut until 16:00 ET (trading hours).' + pend };
     if (pos) return { lvl: 'gold', say: 'Update window open, but waits until the trade is closed.' + pend };
     return { lvl: 'mint', say: 'Update window open: it updates itself within the hour.' + pend };
-  }
-
-  function lanes(L, now, silent) {
-    var G = glanceOf(L), gT = G ? num(G.t) : null, gAge = gT != null ? now - gT : null;
-    var ck = isObj(L.ck) ? L.ck : {}, ar = isObj(L.ar) ? L.ar : {}, glog = isObj(L.glog) ? L.glog : {};
-    var k7 = isObj(L.k7) ? arr(L.k7.a) : [];
-    var win = updWindow(L, now);
-    return LANES.map(function (D) {
-      var b = botOf(G, D.id), a = Array.isArray(ar[D.id]) ? ar[D.id] : null;
-      var on = a ? !!a[0] : b ? !!b.on : null, armed = a ? !!a[1] : b ? !!b.armed : null;
-      var row = arr(ck.acc).filter(function (r) { return Array.isArray(r) && D.acc(String(r[0])); })[0] || null;
-      var k = k7.filter(function (x) { return isObj(x) && D.k7.indexOf(x.id) >= 0; })[0] || null;
-      var px = b ? num(b.px) : null;
-      var feedLvl = !b ? 'grey' : lvlOfAge(gAge, MINT_S, GOLD_S);
-      var logs = arr(glog[D.id]).filter(Array.isArray).concat(b ? arr(b.log).filter(Array.isArray) : []);
-      var log = logs.filter(function (r) { return !/^Now:/i.test(String(r[1] || '')); })[0] || logs[0] || null;   // a real decision, not the 'Now:' echo
-      var kaOn = row ? (row[3] == null ? null : !!row[3]) : k ? !!k.on : null;
-      var left = k ? num(k.left) : null;
-      var kaLvl = kaOn === false ? 'red' : k ? (k.lvl === 'bad' ? 'red' : k.lvl === 'warn' ? 'gold' : 'mint') : kaOn ? 'mint' : 'grey';
-      var o = {
-        id: D.id, name: D.name, sub: D.sub,
-        on: on, armed: armed,
-        mode: b && b.mode ? mask(b.mode) : '',
-        day: b ? num(b.day) : null, room: b ? num(b.room) : null, mll: b ? num(b.mll) : null,
-        feed: { lvl: feedLvl, say: !b ? 'The PC did not send this lane.' : (px != null ? 'NQ ' + px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' · ' : '') + 'read ' + ago(gAge) },
-        now: b ? mask([b.stage, b.wait].filter(Boolean).join(' · ')) : '', stage: b && b.stage ? mask(b.stage) : '', wait: b && b.wait ? mask(b.wait) : '',
-        last: log ? { at: String(log[0] || '').slice(0, 5) + ' ET', say: cut(mask(log[1]), 160) } : null,
-        ka: { lvl: kaLvl, say: kaOn === false ? 'Keep-alive OFF: MFFU closes the account after 7 days with no trade.' :
-          (kaOn ? 'Keep-alive on' : 'Keep-alive not sent') + (left != null ? ' · ' + left + ' day' + (left === 1 ? '' : 's') + ' left on the 7-day clock' : '') + (k && k.hard ? ' (MFFU last day ' + k.hard + ')' : '') },
-        win: win, acc: laneAcc(L, D.id), age: b ? gAge : null, stale: !!silent
-      };
-      if (silent) { ['feed', 'ka', 'win', 'acc'].forEach(function (x) { if (o[x].lvl === 'mint') o[x].lvl = 'grey'; }); }
-      return o;
-    });
-  }
-  function armedCount(L) {   // unique accounts (a shared Rapid counts once)
-    var a = accounts(L);
-    return { n: a.filter(function (x) { return x.armed; }).length, of: a.length, shared: a.filter(function (x) { return x.shared; }).length };
-  }
-
-  // "what the bot is doing right now" in one sentence, from the glance (+ the model state line)
-  function nowLine(L, lns, silent, age) {
-    if (silent) return 'The PC has been silent for ' + ageText(age) + ': nobody can say what the bot is doing right now.';
-    var bits = [];
-    lns.forEach(function (l) {
-      if (l.on === false) { bits.push(l.name + ' is off'); return; }
-      if (l.armed === false) { bits.push(l.name + ' runs but is NOT armed'); return; }
-      var segs = l.wait.replace(/\s*\(no entries yet\)/i, '').replace(/…$/, '').split(/:\s/), w = l.stage ? l.stage + ', ' : '', n = 0;
-      while (n < segs.length && (n === 0 || (w + ': ' + segs[n]).length < 80)) { var sg = segs[n]; if ((n || w) && /^[A-Z][a-z]/.test(sg)) sg = sg.charAt(0).toLowerCase() + sg.slice(1); w += (n ? ': ' : '') + sg.replace(/\s*\([^)]*$/, '').replace(/\.$/, ''); n++; }
-      w = w.replace(/,\s*$/, '');
-      if (w) bits.push(l.name + ': ' + (/^[A-Z][a-z]/.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w));
-    });
-    if (!bits.length && L.model_state) bits.push(mask(L.model_state));
-    var c = armedCount(L);
-    var s = bits.join('. ');
-    if (c.of) s += (s ? '. ' : '') + 'Accounts: ' + c.n + ' of ' + c.of + ' armed' + (c.shared ? ' (' + c.shared + ' shared by both lanes, counted once)' : '') + '.';
-    return s || 'The PC did not say what it is doing.';
   }
 
   // the action cards: the ONE thing at the PC (ck.need) first, then every red / amber check of pchealth_core with its one fix
@@ -172,83 +104,93 @@
     return out.slice(0, 8);
   }
 
-  // the alerts timeline: the last 24 h, newest first; repeats of the same sentence fold into one row "×3"
-  var CAT_ICON = { problems: '⚠', trades: '⇄', money: '$', updates: '↻' };
-  function alerts24(list, now) {
-    var rows = arr(list).filter(function (x) { return isObj(x) && num(x.t) != null && now - x.t <= 86400 && now - x.t >= -300 && x.text; })
-      .sort(function (a, b) { return b.t - a.t; });
-    var out = [], counts = { problems: 0, trades: 0, money: 0, updates: 0 };
-    rows.forEach(function (x) {
-      var cat = counts[x.cat] != null ? x.cat : 'updates', txt = mask(x.text);
-      counts[cat]++;
-      var prev = out[out.length - 1];
-      if (prev && prev.say === txt) { prev.n++; prev.first = x.t; return; }
-      out.push({ t: x.t, first: x.t, at: etHM(x.t), cat: cat, icon: CAT_ICON[cat], say: txt, n: 1 });
-    });
-    return { rows: out.slice(0, 24), counts: counts, total: rows.length };
-  }
 
-  // data health: bar files (NQ / ES groups), the ES-NQ cross check, the roll, the news calendar, the tick recorder
-  var DH = { green: 'mint', amber: 'gold', red: 'red' };
-  function dataRows(L, x, now) {
-    var out = [], dh = isObj(x.dh) ? x.dh : null;
-    if (dh) {
-      var dAge = num(dh.built_t) != null ? now - dh.built_t : null, old = dAge == null || dAge > 36 * 3600;
-      ['NQ', 'ES'].forEach(function (s) {
-        var fs = arr(dh.files).filter(function (f) { return isObj(f) && String(f.file || '').indexOf(s + '_') === 0; });
-        if (!fs.length) return;
-        var lv = worst(fs.map(function (f) { return DH[f.status] || 'grey'; })), bad = fs.filter(function (f) { return DH[f.status] === lv; })[0];
-        var last = fs.map(function (f) { return f.last; }).filter(Boolean)[0];
-        out.push({ id: 'bars' + s, lvl: old && lv === 'mint' ? 'gold' : lv, title: s + ' bars (' + fs.length + ' files)',
-          say: (lv === 'mint' ? 'All current' : cut(bad && bad.say || bad && bad.file || '', 90)) + (last ? '. Last bar ' + last : '') + '.', age: dAge });
-      });
-      arr(dh.cross).forEach(function (c, i) {
-        if (!isObj(c) || !DH[c.status]) return;   // a cross check that could not run yet is not a data problem
-        out.push({ id: 'cross' + i, lvl: DH[c.status] || 'grey', title: c.what || 'ES / NQ match', say: cut(c.say, 90), age: dAge });
-      });
-    } else out.push({ id: 'bars', lvl: 'grey', title: 'Bar feeds', say: 'The data check could not be read.', age: null });
-    var rd = isObj(x.dec) ? String(x.dec.roll_day || '') : '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(rd)) {
-      var p = etParts(now), dl = p ? Math.round((Date.parse(rd + 'T12:00:00Z') - Date.parse(p.day + 'T12:00:00Z')) / 86400000) : null;
-      out.push({ id: 'roll', lvl: dl == null ? 'grey' : dl < 0 ? 'mint' : dl <= 3 ? 'gold' : 'mint', title: 'Contract roll',
-        say: dl == null ? 'Roll day ' + rd + '.' : dl < 0 ? 'Rolled on ' + rd + ' (front month now).' : dl === 0 ? 'Roll day is TODAY (' + rd + ').' : 'Roll on ' + rd + ': in ' + dl + ' day' + (dl === 1 ? '' : 's') + '.',
-        age: num(x.dec.made_t) != null ? now - x.dec.made_t : null });
-    }
-    if (isObj(x.cal)) {
-      var cAge = num(x.cal.built_t) != null ? now - x.cal.built_t : null;
-      out.push({ id: 'cal', lvl: lvlOfAge(cAge, 36 * 3600, 72 * 3600), title: 'News calendar', say: cAge == null ? 'No build time on it.' : cAge < 36 * 3600 ? 'Fresh: CPI / NFP / FOMC days known.' : 'Old: the news days may be missing.', age: cAge });
-    }
-    var tr = isObj(L && L.tr) ? L.tr : null;
-    if (tr) out.push({ id: 'ticks', lvl: tr.on ? (num(tr.e) ? 'gold' : 'mint') : 'gold', title: 'Order-flow recorder', say: (tr.on ? 'Recording' : 'OFF') + (num(tr.d) != null ? ': ' + tr.d + ' tick days' + (tr.l ? ', last ' + tr.l : '') : '') + '.', age: null, post: true });
+  // ------------------------------------------------------------------------------------------------ the rack units
+  function unit(id, label, lvl, val, age, more, fix) { return { id: id, label: label, lvl: lvl, val: val, age: age, more: more || '', fix: fix || null }; }
+  function lastEvent(L, kind) {
+    var ev = isObj(L.brd) ? arr(L.brd.ev) : [];
+    return ev.filter(function (e) { return Array.isArray(e) && e[1] === kind && num(e[0]) != null; }).sort(function (a, b) { return b[0] - a[0]; })[0] || null;
+  }
+  function units(L, now, postAge) {
+    var ck = isObj(L.ck) ? L.ck : {}, rep = isObj(L.reporter) ? L.reporter : {}, sh = isObj(L.sh) ? L.sh : null, al = isObj(L.al) ? L.al : {};
+    var pv = isObj(L.pc_verdict) ? L.pc_verdict : null, out = [];
+    // 1 the bot server (+ its own verdict word)
+    var srv = ck.srv != null ? !!ck.srv : rep.server != null ? !!rep.server : null;
+    out.push(unit('server', 'Bot server', srv === false || (pv && pv.level === 'bad') ? 'red' : srv == null ? 'grey' : 'mint',
+      srv === false ? 'DOWN' : srv ? (pv && pv.code ? mask(String(pv.code)).replace(/_/g, ' ').toLowerCase() : 'up') : '—', postAge,
+      pv ? mask(pv.label || '') : '', srv === false ? 'On the PC: TRADE_HOME, press 2 (Start bot).' : null));
+    // 2 NinjaTrader: running, connected, logs in after a restart
+    var nt = Array.isArray(ck.nt) ? ck.nt : null;
+    var ntL = !nt ? (rep.nt === false ? 'red' : rep.nt ? 'mint' : 'grey') : nt[0] === 0 || nt[1] === 0 ? 'red' : nt[2] === 0 ? 'gold' : 'mint';
+    out.push(unit('nt', 'NinjaTrader', ntL,
+      !nt ? (rep.nt === false ? 'closed' : rep.nt ? 'running' : '—') : nt[0] === 0 ? 'closed' : nt[1] === 0 ? 'not linked' : nt[2] === 0 ? 'no auto-login' : 'linked', postAge,
+      nt && nt[2] === 0 && nt[0] !== 0 ? 'After a restart nothing trades until you log in by hand.' : '',
+      !nt ? null : nt[0] === 0 ? 'Open NinjaTrader and log in.' : nt[1] === 0 ? 'NinjaTrader: Connections, connect your account.' :
+        nt[2] === 0 ? 'Control Center > Connections > Configure > your MFFU connection > tick "Connect on startup".' : null));
+    // 3 one unit per account: armed? (public labels; a shared Rapid once)
+    var k7 = isObj(L.k7) ? arr(L.k7.a) : [];
+    accounts(L).forEach(function (a) {
+      var k = k7.filter(function (x) { return isObj(x) && (x.id === a.id || (a.id === 'lit' && x.id === 'mffu50k_eval')); })[0];
+      var left = k ? num(k.left) : null;
+      out.push(unit('acc_' + a.id, a.name, a.armed ? (k && k.lvl === 'bad' ? 'red' : k && k.lvl === 'warn' ? 'gold' : 'mint') : 'red',
+        a.armed ? 'armed' : a.on ? 'NOT armed' : 'off', postAge,
+        (a.shared ? 'Traded by Zlarior and ATLAS. ' : '') + (left != null ? left + ' day' + (left === 1 ? '' : 's') + ' left on the 7-day rule.' : ''),
+        a.armed ? null : 'On the PC: TRADE_HOME, press 2 and type your arm phrase yourself.'));
+    });
+    // 4 the bot update: version, a waiting version, held back, when it may update (16:00-01:50 ET, flat only)
+    var up = isObj(ck.up) ? ck.up : {}, win = updWindow(L, now), ut = num(al.ut);
+    var v = up.v ? String(up.v).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '';
+    out.push(unit('update', 'Bot update', win.lvl === 'red' ? 'red' : !v ? 'grey' : up.p ? 'gold' : 'mint',
+      win.lvl === 'red' ? 'HELD BACK' : up.p ? 'newer waiting' : v ? 'up to date' : '—', ut != null ? now - ut : null,
+      (v ? 'Running ' + v + (up.p ? ', next ' + String(up.p).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '') + '. ' : '') + 'Midday updates OFF: only 16:00-01:50 ET, when flat. ' + win.say.replace(/ Waiting: \w+\./, ''),
+      win.lvl === 'red' ? 'Send /update force in Telegram, or UPDATE.bat on the PC.' : null));
+    // 5 disk
+    var free = sh ? num(sh.free) : null, shAge = sh && num(sh.t) != null ? now - sh.t : null;
+    out.push(unit('disk', 'Disk', free == null ? 'grey' : free < 8 ? 'red' : free < 15 ? 'gold' : 'mint', free == null ? '—' : free + ' GB free', shAge,
+      sh && num(sh.bot) != null ? 'Bot folder ' + num(sh.bot) + ' GB.' : '', free != null && free < 15 ? 'TRADE_HOME.bat, menu 14 (clean storage).' : null));
+    // 6 CPU: the PC does not send it (honest "—", never a made-up %)
+    var cpu = isObj(L.sys) ? num(L.sys.cpu) : null;
+    out.push(unit('cpu', 'CPU', cpu == null ? 'grey' : cpu > 90 ? 'red' : cpu > 70 ? 'gold' : 'mint', cpu == null ? '—' : Math.round(cpu) + '%', cpu == null ? null : postAge,
+      cpu == null ? 'The PC does not send its CPU load yet.' : ''));
+    // 7 clock drift
+    var clk = Array.isArray(ck.clk) ? ck.clk : null, off = clk ? num(clk[1]) : null;
+    out.push(unit('clock', 'Clock', !clk ? 'grey' : clk[0] ? 'mint' : 'red', !clk ? '—' : off == null || Math.abs(off) < 1 ? 'on time' : (off > 0 ? '+' : '') + off + ' s', postAge,
+      '', clk && !clk[0] ? 'Right-click FIX_CLOCK.bat > Run as administrator.' : null));
+    // 8 last restart (the board's "bot started" event)
+    var bs = lastEvent(L, 'bot_started');
+    out.push(unit('restart', 'Last restart', bs ? 'violet' : 'grey', bs ? etHM(bs[0]) : '—', bs ? now - bs[0] : null, bs ? 'The bot server started (info, not scored).' : 'No restart in the post.'));
+    // 9 alerts delivery: Telegram set up, the ntfy channel (last check, budget), the last answer, phone commands
+    var df = isObj(L.df) ? L.df : null, rc = isObj(L.rc) ? L.rc : null;
+    var p = df && Array.isArray(df.p) ? df.p : null, pAge = p && num(p[0]) != null ? now - p[0] : null;
+    var used = df && Array.isArray(df.nu) ? num(df.nu[0]) : null;
+    var aL = al.tg === false || (p && !p[1]) || (used != null && used >= 200) ? 'gold' : al.tg || p ? 'mint' : 'grey';
+    if (used != null && used >= 245) aL = 'red';
+    out.push(unit('alerts', 'Alerts', aL,
+      (al.tg === true ? 'Telegram on' : al.tg === false ? 'Telegram off' : 'Telegram —') + (used != null ? ' · ntfy ' + used + '/250' : ''), pAge != null ? pAge : df && num(df.s) != null ? now - df.s : null,
+      (p ? 'Last data check ' + ago(pAge) + (p[1] ? '.' : ' FAILED.') + ' ' : '') + (df && num(df.s) != null ? 'Last answer sent ' + ago(now - df.s) + '. ' : '') +
+        (rc ? 'Phone commands ' + (rc.on ? 'on' : 'off') + (rc.last ? ', last: ' + mask(String(rc.last).replace(/^remote:\s*/i, '').replace(/^last\s+(cmd\s+)?/i, '')) : '') + '.' : ''),
+      al.tg === false ? 'TRADE_HOME, press 5 (Phone alerts).' : null));
     return out;
   }
 
-  /** the whole room in plain numbers. extra = { dh, cal, dec, alerts: [] } */
-  function model(post, extra, now) {
-    extra = extra || {};
+  /** the whole System section in plain numbers */
+  function model(post, now) {
     now = num(now) != null ? +now : Date.now() / 1000;
     var L = isObj(post) ? post : null;
-    if (!L) return { none: true, beat: { lvl: 'red', age: null, say: 'No post from the PC on this phone yet.' }, lanes: [], line: 'No PC post yet: nothing to show, nothing made up.', actions: [], alerts: alerts24(extra.alerts, now), data: dataRows(null, extra, now) };
+    if (!L) return { none: true, pulse: { lvl: 'red', age: null }, units: [], score: null, actions: [], updated: null };
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
-    var ext = num(L.ext_t), extAge = ext != null ? now - ext : null;
-    var ck = isObj(L.ck) ? L.ck : {}, up = isObj(ck.up) ? ck.up : {}, rc = isObj(L.rc) ? L.rc : null, al = isObj(L.al) ? L.al : {};
-    var rcLast = rc && rc.last ? mask(String(rc.last).replace(/^remote:\s*/i, '').replace(/^last\s+(cmd\s+)?/i, '')) : '';
-    var lns = lanes(L, now, silent);
+    var us = units(L, now, age);
+    if (silent) us.forEach(function (u) { if (u.lvl !== 'red') u.lvl = 'grey'; u.was = true; });   // a silent PC: no green, each unit says what it LAST said
+    var known = us.filter(function (u) { return u.lvl !== 'grey' && u.lvl !== 'violet'; }), ok = known.filter(function (u) { return u.lvl === 'mint'; });
+    var upd = us.filter(function (u) { return u.id === 'update'; })[0];
+    var ck = isObj(L.ck) ? L.ck : {}, v = isObj(ck.up) && ck.up.v ? String(ck.up.v).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '';
     return {
       none: false, silent: silent,
-      beat: { lvl: lvl, age: age, t: t, frac: age == null ? 1 : Math.min(1, age / GOLD_S),
-        say: age == null ? 'The post has no time on it.' : silent ? 'SILENT for ' + ageText(age) : 'Last post ' + ago(age) },
-      ext: { age: extAge, lvl: extAge == null ? 'grey' : lvlOfAge(extAge, 2 * 3600, 6 * 3600) },
-      version: { v: up.v ? String(up.v).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '', pend: up.p ? String(up.p).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '',
-        upd: num(al.ut) != null ? now - al.ut : null,
-        rc: rc ? { on: !!rc.on, say: rcLast, st: String(rc.st || ''), age: num(rc.t) != null ? now - rc.t : null } : null,
-        seen: rc && rc.seen ? { v: String(rc.seen).replace(/[^0-9a-z]/gi, '').slice(0, 7), age: num(rc.seen_t) != null ? now - rc.seen_t : null } : null },
-      verdict: isObj(L.pc_verdict) ? { label: mask(L.pc_verdict.label || L.pc_verdict.code || ''), lvl: L.pc_verdict.level === 'good' ? 'mint' : L.pc_verdict.level === 'bad' ? 'red' : 'gold' } : null,
-      lanes: lns, armed: armedCount(L),
-      line: nowLine(L, lns, silent, age),
-      actions: actions(L, now, silent),
-      alerts: alerts24(extra.alerts, now),
-      data: dataRows(L, extra, now).map(function (r) { if (silent && r.post && r.lvl === 'mint') r.lvl = 'grey'; return r; })
+      pulse: { lvl: lvl, age: age, frac: age == null ? 1 : Math.min(1, age / GOLD_S) },
+      units: us,
+      score: silent ? null : { ok: ok.length, of: known.length, lvl: worst(known.map(function (u) { return u.lvl; })) },
+      updated: { v: v, age: upd ? upd.age : null },
+      actions: actions(L, now, silent)
     };
   }
 
@@ -256,176 +198,139 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; }
   function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
-  // DASH v5 design system (nq/x-design.css, lane design): x-card / x-card__head / x-card__title / x-age / x-pill[data-state].
-  // Our own .xs-* look stays as the fallback when x-design.css is not on the page (the root gets "x-on" when NQX.design is there).
-  var PSTATE = { mint: 'go', gold: 'wait', red: 'halt', grey: 'off', violet: 'off' };
-  var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none' };
-  function pill(txt, lvl) { var p = el('span', 'x-pill x-pill--sm xs-pill ' + (lvl || 'grey'), txt); p.setAttribute('data-state', PSTATE[lvl] || 'off'); return p; }
-  var SAMPLE = false;   // demo mode: every age chip becomes a DEMO chip (x-age--demo), so no sample number can pass for live
-  function ageTag(s, prefix, lvl) {   // the age chip: fresh / stale / old by the caller's own rule (each part of the PC has its own rhythm)
-    if (SAMPLE) return el('span', 'x-age x-age--demo xs-age xs-demo', 'DEMO' + (s == null ? '' : ' · ' + ageText(s)));
-    var c = el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? (prefix === 'demo' ? 'demo' : 'no time') : (prefix || '') + ago(s));
-    return c;
+  var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none', violet: 'fresh' };
+  var SAMPLE = false;
+  function short(s) { s = Math.max(0, Math.round(s)); return s < 90 ? s + 's' : s < 5400 ? Math.round(s / 60) + 'm' : s < 172800 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
+  function ageTag(s, lvl, compact) {   // compact = the rack rows (4m / 2h / 3d); demo = the dashed gold DEMO chip style
+    if (SAMPLE) return el('span', 'x-age x-age--demo xs-age xs-demo', compact ? (s == null ? 'DEMO' : short(s)) : 'DEMO' + (s == null ? '' : ' · ' + ageText(s)));
+    if (compact) return el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? '—' : short(s));
+    return el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? '—' : ageText(s));
   }
-  function sectionHead(title, sub, age, lvl) {
-    var h = el('div', 'x-card__head xs-h'); h.appendChild(el('h3', 'x-card__title', title));
-    if (sub) h.appendChild(el('span', 'xs-hs', sub));
-    if (age !== undefined) h.appendChild(ageTag(age, '', lvl));
-    return h;
-  }
-  function emptyLine(text, kind, since) {
-    var D = root.NQX && root.NQX.design;
-    if (D && D.empty) return D.empty({ kind: kind || 'empty', title: text, since: since });
-    return el('p', 'xs-ok', text);
-  }
+  var LVL_WORD = { mint: 'OK', gold: 'watch', red: 'needs you', grey: 'not sent', violet: 'info' };
 
-  function drawBeat(m) {
-    var B = m.beat, box = el('section', 'x-card x-card--raise xs-beat ' + B.lvl);
-    box.setAttribute('aria-live', 'polite');
-    var ring = el('div', 'xs-ring');
-    var s = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
+  // the pulse ring + the health score + "updated X ago · version": the whole state in one look
+  function drawHead(m) {
+    var P = m.pulse, box = el('section', 'x-card x-card--raise xs-head ' + P.lvl);
+    var ring = el('div', 'xs-ring'), s = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' }), C = 2 * Math.PI * 52;
     s.appendChild(sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-rt' }));
-    var C = 2 * Math.PI * 52, arc = sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-ra', 'stroke-dasharray': (C * (1 - B.frac)).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 60 60)' });
-    s.appendChild(arc);
-    ring.appendChild(s);
-    ring.appendChild(el('span', 'xs-pulse'));
-    ring.appendChild(el('span', 'xs-pulse b'));
-    var mid = el('div', 'xs-rmid');
-    mid.appendChild(el('b', null, B.age == null ? '—' : ageText(B.age)));
-    mid.appendChild(el('small', null, m.none ? 'no post' : B.lvl === 'red' ? 'silent' : 'since post'));
-    ring.appendChild(mid);
-    box.appendChild(ring);
-    var txt = el('div', 'xs-bt');
-    var kh = el('div', 'xs-k', 'PC HEARTBEAT'); if (SAMPLE) { kh.appendChild(document.createTextNode(' ')); kh.appendChild(ageTag(B.age)); } txt.appendChild(kh);
-    txt.appendChild(el('div', 'xs-big', B.say));
-    if (m.verdict && !m.silent) txt.appendChild(pill(m.verdict.label, m.verdict.lvl));
-    var ecg = sv('svg', { viewBox: '0 0 240 40', 'class': 'xs-ecg', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    var g = sv('g', { 'class': 'xs-ecgg' });
-    var beat = 'l14 0 l4 -6 l4 6 l6 0 l3 8 l5 -30 l5 30 l3 -8 l16 0';
-    var d = B.lvl === 'red' ? 'M0 22 L480 22' : 'M0 22 ' + new Array(9).join(beat + ' ');
-    g.appendChild(sv('path', { d: d }));
-    ecg.appendChild(g);
-    txt.appendChild(ecg);
-    if (!m.none) {
-      var V = m.version, meta = el('div', 'xs-ver');
-      meta.appendChild(el('span', null, 'Bot version '));
-      meta.appendChild(el('b', null, V.v || 'not sent'));
-      if (V.pend) { meta.appendChild(el('span', null, ' · newer ')); meta.appendChild(el('b', 'gold', V.pend)); meta.appendChild(el('span', null, ' waiting')); }
-      txt.appendChild(meta);
-      var ln = [];
-      if (V.upd != null) ln.push('Last update installed ' + ago(V.upd));
-      if (V.rc) ln.push('Phone command: ' + (V.rc.on ? (V.rc.say || 'none yet') : 'off') + (V.rc.age != null ? ' (' + ago(V.rc.age) + ')' : ''));
-      if (V.seen) ln.push('Newest code seen ' + V.seen.v + (V.seen.age != null ? ', ' + ago(V.seen.age) : ''));
-      ln.push('Hourly report ' + ago(m.ext.age));
-      ln.forEach(function (x) { txt.appendChild(el('div', 'xs-sm', x)); });
+    s.appendChild(sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-ra', 'stroke-dasharray': (C * (1 - P.frac)).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 60 60)' }));
+    ring.appendChild(s); ring.appendChild(el('span', 'xs-pulse')); ring.appendChild(el('span', 'xs-pulse b'));
+    var mid = el('div', 'xs-rmid'); mid.appendChild(el('b', 'x-num', P.age == null ? '—' : ageText(P.age))); mid.appendChild(el('small', null, m.none ? 'no post' : m.silent ? 'silent' : 'PC seen'));
+    ring.appendChild(mid); box.appendChild(ring);
+    var r = el('div', 'xs-score');
+    r.appendChild(el('small', 'x-k', 'Machine health'));
+    var big = el('div', 'xs-big x-num');
+    if (m.score) { big.appendChild(el('b', m.score.lvl, String(m.score.ok))); big.appendChild(el('span', null, '/' + m.score.of)); big.appendChild(el('em', null, ' OK')); }
+    else big.appendChild(el('b', 'grey', '—'));
+    r.appendChild(big);
+    if (m.updated) {
+      var u = el('div', 'xs-upd');
+      u.appendChild(el('span', null, m.updated.age == null ? 'Updated —' : 'Updated ' + ago(m.updated.age)));
+      if (m.updated.v) u.appendChild(el('code', null, m.updated.v));
+      r.appendChild(u);
     }
-    box.appendChild(txt);
+    r.appendChild(ageTag(P.age, P.lvl));
+    box.appendChild(r);
     return box;
   }
 
-  function drawLane(l) {
-    var c = el('article', 'x-card xs-lane');
-    c.setAttribute('data-lane', l.id);
-    var hd = el('div', 'xs-lh');
-    var nm = el('div'); nm.appendChild(el('b', 'xs-ln', l.name)); nm.appendChild(el('div', 'xs-lsub', l.sub)); nm.appendChild(ageTag(l.age, 'read ', l.feed.lvl)); hd.appendChild(nm);
-    var ps = el('div', 'xs-pills');
-    var was = l.stale ? ' (last post)' : '';   // a silent PC: the pills say what it LAST said, hollow, never green
-    ps.appendChild(pill((l.on == null ? 'ON ?' : l.on ? 'ON' : 'OFF') + was, l.stale || l.on == null ? 'grey' : l.on ? 'mint' : 'red'));
-    ps.appendChild(pill((l.armed == null ? 'ARMED ?' : l.armed ? 'ARMED' : 'NOT ARMED') + was, l.stale || l.armed == null ? 'grey' : l.armed ? 'gold' : 'red'));
-    hd.appendChild(ps);
-    c.appendChild(hd);
-    if (l.day != null || l.room != null) {
-      var mn = el('div', 'xs-money');
-      var d1 = el('div'); d1.appendChild(el('small', null, 'Today')); d1.appendChild(el('b', l.day > 0 ? 'mint' : l.day < 0 ? 'red' : '', l.day == null ? '—' : usd(l.day, true))); mn.appendChild(d1);
-      var d2 = el('div'); d2.appendChild(el('small', null, 'Room to the floor')); d2.appendChild(el('b', null, l.room == null ? '—' : usd(l.room))); mn.appendChild(d2);
-      if (l.room != null && l.mll) {
-        var bar = el('div', 'xs-bar'), f = el('i'); f.style.width = Math.max(2, Math.min(100, 100 * l.room / l.mll)).toFixed(0) + '%'; bar.appendChild(f); mn.appendChild(bar);
+  // the rack: 1U units, LED + label + short value + age; tap = one line of detail + the fix
+  function drawRack(m) {
+    var rack = el('section', 'x-card xs-rack'), body = el('div', 'xs-chassis');
+    rack.setAttribute('aria-label', 'The trading PC, part by part');
+    m.units.forEach(function (u, i) {
+      var d = el('details', 'xs-u ' + u.lvl); d.style.setProperty('--i', i); d.setAttribute('data-id', u.id);
+      var s = el('summary');
+      s.appendChild(el('i', 'xs-led' + (u.lvl === 'red' ? ' blink' : '')));
+      s.appendChild(el('span', 'xs-ul', u.label));
+      s.appendChild(el('span', 'xs-uv', (u.was ? 'was: ' : '') + u.val));
+      s.appendChild(ageTag(u.age, u.lvl, true));
+      d.appendChild(s);
+      var more = el('div', 'xs-more');
+      var stl = el('div', 'xs-stl'); stl.appendChild(el('span', 'xs-st ' + u.lvl, u.was ? 'last post' : LVL_WORD[u.lvl])); stl.appendChild(el('span', null, u.age == null ? 'no time on it' : ago(u.age))); more.appendChild(stl);
+      if (u.more) more.appendChild(el('p', null, u.more));
+      if (u.fix) { var f = el('p', 'xs-fix'); f.appendChild(el('b', null, 'Fix ')); f.appendChild(document.createTextNode(u.fix)); more.appendChild(f); }
+      d.appendChild(more);
+      body.appendChild(d);
+    });
+    rack.appendChild(body);
+    return rack;
+  }
+
+  function drawNeeds(m) {
+    var s = el('section', 'x-card xs-needs'), h = el('div', 'x-card__head');
+    h.appendChild(el('h3', 'x-card__title', 'Needs you')); h.appendChild(el('span', 'xs-n x-num', m.actions.length ? String(m.actions.length) : '0'));
+    s.appendChild(h);
+    if (!m.actions.length) { s.appendChild(el('p', 'xs-ok', m.none ? 'No PC post yet.' : 'Nothing. All quiet.')); return s; }
+    m.actions.forEach(function (a) {
+      var d = el('details', 'xs-need ' + a.lvl), su = el('summary');
+      su.appendChild(el('i', 'xs-led')); su.appendChild(el('span', null, a.title)); d.appendChild(su);
+      var more = el('div', 'xs-more');
+      more.appendChild(el('p', null, cut(a.say, 120)));
+      if (a.fix) { var f = el('p', 'xs-fix'); f.appendChild(el('b', null, 'Fix ')); f.appendChild(document.createTextNode(a.fix)); more.appendChild(f); }
+      d.appendChild(more); s.appendChild(d);
+    });
+    return s;
+  }
+
+  // ------------------------------------------------------------------------------------------------ 3D: the rack in the shared engine
+  // NQX.gl.view(el, setup) (lane gl): ONE WebGL context for the page; we never make our own. setup gets {scene, camera, THREE, el, quality}.
+  var HEX = { mint: 0x77db89, gold: 0xf1c14b, red: 0xf87171, grey: 0x4a4458, violet: 0x9d59ee };
+  function rackScene(getUnits) {
+    return function (o) {
+      var T = o.THREE, scene = o.scene, cam = o.camera, n = Math.max(1, getUnits().length), H = 0.26, top = n * H / 2;
+      var grp = new T.Group(), leds = [], glows = [], made = [];
+      function keep(x) { made.push(x); return x; }
+      var bodyM = keep(new T.MeshBasicMaterial({ color: 0x0d0a14 })), unitM = keep(new T.MeshBasicMaterial({ color: 0x16131e }));
+      var edgeM = keep(new T.LineBasicMaterial({ color: 0x9d59ee, transparent: true, opacity: 0.85 })), edge2 = keep(new T.LineBasicMaterial({ color: 0x4d2e76 }));
+      var shell = keep(new T.BoxGeometry(2.4, n * H + 0.3, 1.3));
+      grp.add(new T.Mesh(shell, bodyM)); grp.add(new T.LineSegments(keep(new T.EdgesGeometry(shell)), edgeM));
+      var uG = keep(new T.BoxGeometry(2.2, H * 0.82, 0.08)), uE = keep(new T.EdgesGeometry(uG)), ledG = keep(new T.SphereGeometry(0.055, 12, 8));
+      var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      var g2 = cv.getContext('2d'), rg = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.3, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g2.fillStyle = rg; g2.fillRect(0, 0, 64, 64);
+      var glowT = keep(new T.CanvasTexture(cv));
+      for (var i = 0; i < n; i++) {
+        var y = top - H / 2 - i * H, slab = new T.Mesh(uG, unitM); slab.position.set(0, y, 0.66); grp.add(slab);
+        var se = new T.LineSegments(uE, edge2); se.position.copy(slab.position); grp.add(se);
+        for (var j = 0; j < 3; j++) {
+          var lm = keep(new T.MeshBasicMaterial({ color: HEX.grey })), led = new T.Mesh(ledG, lm);
+          led.position.set(-0.95 + j * 0.13, y, 0.72); grp.add(led); leds.push({ m: lm, i: i, j: j });
+          var sm = keep(new T.SpriteMaterial({ map: glowT, color: HEX.grey, transparent: true, blending: T.AdditiveBlending, depthWrite: false })), sp = new T.Sprite(sm);
+          sp.scale.set(0.42, 0.42, 1); sp.position.copy(led.position); grp.add(sp); glows.push({ m: sm, i: i, j: j });
+        }
+        for (var k = 0; k < 8; k++) {   // the drive-bay stripes: a little machine texture
+          var b = new T.Mesh(keep(new T.BoxGeometry(0.1, H * 0.5, 0.02)), unitM); b.position.set(0.1 + k * 0.13, y, 0.71); grp.add(b);
+        }
       }
-      c.appendChild(mn);
-    }
-    if (l.now) { var nw = el('div', 'xs-now'); nw.appendChild(el('small', null, 'Now')); nw.appendChild(el('span', null, l.now)); c.appendChild(nw); }
-    var rows = el('ul', 'xs-rows');
-    function row(lv, k, v) { var li = el('li', lv); li.appendChild(el('i', 'xs-dot')); li.appendChild(el('span', 'xs-rk', k)); li.appendChild(el('span', 'xs-rv', v)); rows.appendChild(li); }
-    row(l.acc.lvl, 'Accounts', l.acc.say);
-    row(l.feed.lvl, 'Feed', l.feed.say);
-    row('violet', 'Last decision', l.last ? l.last.at + ' · ' + l.last.say : 'none sent');
-    row(l.ka.lvl, '7-day rule', l.ka.say);
-    row(l.win.lvl, 'Updates', l.win.say);
-    c.appendChild(rows);
-    return c;
+      scene.add(grp);
+      var fov = (cam.fov || 32) * Math.PI / 180, fit = 1;
+      function frame(asp) {   // the whole rack in view whatever the box's shape
+        var hh = n * H / 2 + 0.45, ww = 1.6, d = Math.max(hh / Math.tan(fov / 2), ww / (Math.tan(fov / 2) * Math.max(0.3, asp))) * 1.08;
+        cam.position.set(d * 0.32, d * 0.12, d); cam.lookAt(0, 0, 0); fit = d;
+      }
+      frame(cam.aspect || 1.6);
+      var on = o.quality !== 'low';
+      return {
+        update: function (dt, t) {
+          var us = getUnits();
+          grp.rotation.y = -0.22 + (on ? Math.sin(t * 0.25) * 0.1 : 0);
+          leds.forEach(function (L, idx) {
+            var u = us[L.i] || { lvl: 'grey' }, c = HEX[u.lvl] || HEX.grey, lit = L.j === 0 || (u.lvl === 'mint' && L.j === 1 && ((t * 2 + L.i) % 3) < 1.6);
+            var blink = u.lvl === 'red' && L.j === 0 ? (Math.sin(t * 7) > 0 ? 1 : 0.15) : 1;
+            L.m.color.setHex(lit ? c : 0x1a1622); glows[idx].m.color.setHex(c); glows[idx].m.opacity = lit ? 0.9 * blink : 0;
+          });
+        },
+        resize: function (w, h) { cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); frame(cam.aspect); },
+        dispose: function () { scene.remove(grp); made.forEach(function (x) { if (x.dispose) x.dispose(); }); }
+      };
+    };
   }
 
-  function drawActions(m) {
-    var s = el('section', 'x-card xs-sec');
-    s.appendChild(sectionHead('Needs you', m.actions.length ? m.actions.length + ' item' + (m.actions.length === 1 ? '' : 's') : '', m.none ? null : m.beat.age, m.beat.lvl));
-    if (!m.actions.length) { s.appendChild(emptyLine(m.none ? 'No PC post yet, so no checks.' : 'Nothing needs you at the PC.', 'empty')); return s; }
-    var ul = el('ul', 'xs-acts');
-    m.actions.forEach(function (a, i) {
-      var li = el('li', 'xs-act ' + a.lvl); li.style.setProperty('--i', i);
-      li.appendChild(el('div', 'xs-at', a.title));
-      li.appendChild(el('div', 'xs-as', a.say));
-      if (a.fix) { var f = el('div', 'xs-fix'); f.appendChild(el('b', null, 'The fix: ')); f.appendChild(document.createTextNode(a.fix)); li.appendChild(f); }
-      ul.appendChild(li);
-    });
-    s.appendChild(ul);
-    return s;
-  }
-
-  function drawAlerts(m, loaded) {
-    var A = m.alerts, s = el('section', 'x-card xs-sec xs-alerts'), nA = A.rows.length ? Date.now() / 1000 - A.rows[0].t : null;
-    s.appendChild(sectionHead('Alerts · last 24 h', A.total ? A.total + ' notice' + (A.total === 1 ? '' : 's') : '', nA, nA == null ? 'grey' : nA < 3600 ? 'mint' : 'gold'));
-    var chips = el('div', 'xs-chips');
-    [['problems', 'Problems', 'red'], ['trades', 'Trades', 'gold'], ['money', 'Money', 'mint'], ['updates', 'Updates', 'violet']].forEach(function (c) {
-      var p = el('span', 'xs-chip ' + c[2]); p.appendChild(el('b', null, String(A.counts[c[0]]))); p.appendChild(document.createTextNode(' ' + c[1])); chips.appendChild(p);
-    });
-    s.appendChild(chips);
-    if (!A.rows.length) { s.appendChild(loaded ? emptyLine('No notice from the PC in the last 24 hours.', 'empty') : el('div', 'x-skel x-skel--line xs-sk')); return s; }
-    var ol = el('ol', 'xs-tl');
-    A.rows.forEach(function (r) {
-      var li = el('li', r.cat);
-      li.appendChild(el('span', 'xs-ti', r.icon));
-      var tm = el('div', 'xs-tt', r.at + ' · ' + ageText(Date.now() / 1000 - r.t) + ' ago' + (r.n > 1 ? ' · ×' + r.n + ' since ' + etHM(r.first) : ''));
-      li.appendChild(tm);
-      li.appendChild(el('div', 'xs-tx', r.say));
-      ol.appendChild(li);
-    });
-    s.appendChild(ol);
-    return s;
-  }
-
-  function drawData(m, loaded) {
-    var s = el('section', 'x-card xs-sec');
-    s.appendChild(sectionHead('Data health', loaded ? '' : 'loading...'));
-    var ul = el('ul', 'xs-data');
-    m.data.forEach(function (r) {
-      var li = el('li', r.lvl); li.appendChild(el('i', 'xs-dot'));
-      var b = el('div'); b.appendChild(el('b', null, r.title)); b.appendChild(el('span', null, r.say)); li.appendChild(b);
-      li.appendChild(r.post ? el('span', 'x-age x-age--none xs-age', 'with the post') : ageTag(r.age, '', r.age == null ? 'grey' : r.age < 36 * 3600 ? 'mint' : r.age < 72 * 3600 ? 'gold' : 'red'));
-      ul.appendChild(li);
-    });
-    s.appendChild(ul);
-    return s;
-  }
-
-  function skeleton(host) {
-    host.textContent = '';
-    var w = el('div', 'xs xs-skel');
-    w.appendChild(el('div', 'xs-sk big')); w.appendChild(el('div', 'xs-sk')); w.appendChild(el('div', 'xs-sk')); host.appendChild(w);
-  }
-
-  function loadScript(src) {
-    return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); });
-  }
-  function getJSON(url) {
-    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  }
-  function parseET(s) {   // "2026-12-02 08:53 ET" -> epoch s (Dec = EST; summer EDT detected through Intl)
-    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || ''));
-    if (!m) return null;
-    var guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] + 5, +m[5]) / 1000, p = etParts(guess);
-    return p && p.h !== +m[4] ? guess - 3600 : guess;
-  }
-  function shiftTimes(o, d) {   // demo: every epoch second in the fixture moved to "now"
+  function loadScript(src) { return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
+  function getJSON(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function shiftTimes(o, d) {
     if (Array.isArray(o)) return o.map(function (x) { return shiftTimes(x, d); });
     if (isObj(o)) { var r = {}; for (var k in o) r[k] = shiftTimes(o[k], d); return r; }
     return typeof o === 'number' && o > 1.7e9 && o < 2.2e9 ? o + d : o;
@@ -434,97 +339,39 @@
   function mount(host, ctx) {
     ctx = ctx || {};
     var base = String(ctx.base || '').replace(/\/?$/, '/');
-    var st = { post: null, extra: { alerts: [] }, sample: false, dataLoaded: false, alertsLoaded: false, timer: 0 };
-    skeleton(host);
+    var st = { post: null, sample: false, timer: 0, m: null };
+    var stage = el('div', 'xs-stage'), glHost = el('div', 'xs-gl'), view = null;
+    glHost.setAttribute('aria-hidden', 'true');
+    host.textContent = '';
+    var sk = el('div', 'x-root xs'); sk.appendChild(el('div', 'x-skel x-skel--big xs-sk')); sk.appendChild(el('div', 'x-skel x-skel--box xs-sk')); host.appendChild(sk);
     function pickPost(f) { return isObj(f) ? (isObj(f.lite) ? f.lite : f.ck || f.t || f.ar ? f : null) : null; }
-    function alertsFrom(post) {
-      var C = root.ALERTS_CORE, keep = [];
-      try { var s = localStorage.getItem('olympus.alerts.v1'); keep = s ? JSON.parse(s) : []; } catch (e) { keep = []; }
-      if (st.sample) return st.extra.alerts;
-      if (!C) return arr(keep);
-      return C.merge(arr(keep), post ? C.extract(post) : [], Date.now() / 1000);
+    function want3d() {
+      var G = root.NQX && root.NQX.gl;
+      if (view || !G || !G.view) return;
+      try { view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; })); stage.classList.add('has-gl'); } catch (e) { view = null; }
     }
     function render() {
-      var now = Date.now() / 1000;
       SAMPLE = !!st.sample;
-      if (!st.sample) st.extra.alerts = alertsFrom(st.post);
-      var m = model(st.post, st.extra, now);
+      var m = st.m = model(st.post, Date.now() / 1000);
       var w = el('div', 'x-root xs' + (m.silent ? ' silent' : '') + (root.NQX && root.NQX.design ? ' x-on' : ''));
-      w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');   // the pulse / trace keep their phase across the 15 s redraw
-      if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'DEMO · SAMPLE DATA: a cleaned post of Nov 27 moved to now. Not your PC right now.'));
-      if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT for ' + ageText(m.beat.age) + '. Everything below is its last post, not live: no green until it posts again.'));
-      if (m.none && !st.sample) w.appendChild(el('div', 'xs-banner', 'No PC post on this phone yet. Nothing below is made up.'));
-      var top = el('div', 'xs-top');
-      top.appendChild(el('h2', 'xs-title', 'The Machine Room'));
-      top.appendChild(el('span', 'xs-ro', 'read only'));
-      w.appendChild(top);
-      w.appendChild(drawBeat(m));
-      var nl = el('div', 'x-card x-card--flat xs-line'), nh = el('div', 'x-card__head xs-h');
-      nh.appendChild(el('h3', 'x-card__title', 'Right now')); nh.appendChild(ageTag(m.beat.age, '', m.beat.lvl)); nl.appendChild(nh);
-      nl.appendChild(el('p', null, m.line)); w.appendChild(nl);
-      if (m.lanes.length) {
-        var lg = el('div', 'xs-lanes'); m.lanes.forEach(function (l) { lg.appendChild(drawLane(l)); }); w.appendChild(lg);
+      w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');
+      var top = el('div', 'xs-top'); top.appendChild(el('h2', 'xs-title', 'System')); top.appendChild(el('span', 'xs-ro', 'read only')); w.appendChild(top);
+      if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'DEMO: a cleaned Nov 27 post, not your PC.'));
+      if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT ' + ageText(m.pulse.age) + ' · showing its last post'));
+      if (m.none && !st.sample) w.appendChild(el('div', 'xs-banner', 'No PC post yet · nothing made up'));
+      w.appendChild(drawHead(m));
+      if (m.units.length) {
+        stage.textContent = ''; stage.appendChild(glHost); stage.appendChild(drawRack(m)); w.appendChild(stage);
       }
-      var below = el('div', 'xs-below');
-      below.appendChild(drawActions(m));
-      below.appendChild(drawAlerts(m, st.alertsLoaded || st.sample));
-      below.appendChild(drawData(m, st.dataLoaded));
-      w.appendChild(below);
-      w.appendChild(el('p', 'xs-foot', 'Reads the PC\'s public status post only (core ~15 min, report ~hourly). Nothing here arms or trades. Ages count up live.'));
-      host.textContent = '';
-      host.appendChild(w);
-      watchBelow(below);
-    }
-    var io = null, belowDone = false;
-    function watchBelow(node) {
-      if (belowDone) return;
-      if (!('IntersectionObserver' in root)) { loadBelow(); return; }
-      if (io) io.disconnect();
-      io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loadBelow(); } }, { rootMargin: '600px' });
-      io.observe(node);
-    }
-    function loadBelow() {
-      if (belowDone || st.sample) return;
-      belowDone = true;
-      var need = [];
-      if (!root.PCHEALTH) need.push(loadScript(base + 'pchealth_core.js'));
-      if (!root.ALERTS_CORE) need.push(loadScript(base + 'alerts_core.js'));
-      Promise.all(need.concat([getJSON(base + 'data_health.json'), getJSON(base + 'econ_calendar.json'), getJSON(base + 'december.json')])).then(function (r) {
-        var dh = r[need.length], cal = r[need.length + 1], dec = r[need.length + 2];
-        if (dh) st.extra.dh = dh;
-        if (cal) st.extra.cal = { built_t: num(cal.built_t) != null ? cal.built_t : parseET(cal.built) };
-        if (dec) st.extra.dec = { roll_day: isObj(dec.summary) ? dec.summary.roll_day : null, made_t: Date.parse(String(dec.made || '').replace(' UTC', 'Z').replace(' ', 'T')) / 1000 || null };
-        st.dataLoaded = true;
-        render();
-        history();
-      });
-    }
-    function history() {   // the last 24 h of the PC's own signed posts on its public ntfy topic (same as nq/alerts.html)
-      var F = root.PC_FEED, C = root.ALERTS_CORE;
-      if (!C) { st.alertsLoaded = true; render(); return; }
-      getJSON(base + '../status_feed.json').then(function (cfg) {
-        if (!cfg || !/^[A-Za-z0-9_-]{1,64}$/.test(String(cfg.topic || ''))) return null;
-        var nb = String(cfg.ntfy || 'https://ntfy.sh').replace(/\/+$/, '');
-        if (!/^https:\/\//.test(nb)) return null;
-        return fetch(nb + '/' + encodeURIComponent(cfg.topic) + '/json?poll=1&since=24h', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-          var ks = F && F.feedKeys ? F.feedKeys(cfg) : [];
-          return ks.length && F.keepSigned ? F.keepSigned(t, ks) : (F ? '' : t);
-        });
-      }).then(function (t) {
-        if (t) {
-          var fresh = []; C.posts(t).forEach(function (p) { if (p && +p.t) fresh = fresh.concat(C.extract(p)); });
-          var keep = C.merge(alertsFrom(st.post), fresh, Date.now() / 1000);
-          try { localStorage.setItem('olympus.alerts.v1', JSON.stringify(keep)); } catch (e) { /* private mode */ }
-        }
-        st.alertsLoaded = true; render();
-      }, function () { st.alertsLoaded = true; render(); });
+      w.appendChild(drawNeeds(m));
+      host.textContent = ''; host.appendChild(w);
+      want3d();
     }
     function demo() {
       return getJSON(base + 'x-system-demo.json').then(function (fx) {
         if (!fx) { render(); return; }
-        var d = Math.round(Date.now() / 1000 - 240 - fx.anchor), s = shiftTimes(fx, d);
-        st.sample = true; st.post = s.post; st.extra = { dh: s.dh, cal: s.cal, dec: s.dec, alerts: s.alerts };
-        st.dataLoaded = st.alertsLoaded = true;
+        var s = shiftTimes(fx, Math.round(Date.now() / 1000 - 240 - fx.anchor));
+        st.sample = true; st.post = s.post;
         if (!root.PCHEALTH) loadScript(base + 'pchealth_core.js').then(render); else render();
       });
     }
@@ -534,17 +381,19 @@
       var Q = root.NQ_FEED;
       if (!st.post && Q && Q.cached) st.post = pickPost(Q.cached());
       if (Q && Q.on) Q.on(function (j) { var p = pickPost(j); if (p && (!st.post || (postT(p) || 0) >= (postT(st.post) || 0))) { st.post = p; render(); } });
-      if (st.post) render();
+      var ready = root.PCHEALTH ? Promise.resolve() : loadScript(base + 'pchealth_core.js');
+      if (st.post) ready.then(render);
       else {
         var got = Q && Q.latest ? Q.latest() : root.PC_FEED && root.PC_FEED.fetchLatest ? root.PC_FEED.fetchLatest({ feedUrl: new URL(base + '../status_feed.json', location.href).href }) : Promise.resolve(null);
-        var late = setTimeout(function () { if (!st.post) render(); }, 6000);   // skeleton, then an honest "no post" (never a stale green)
-        got.then(function (j) { clearTimeout(late); var p = pickPost(j); if (p) st.post = p; render(); }, function () { clearTimeout(late); render(); });
+        var late = setTimeout(function () { if (!st.post) render(); }, 6000);
+        Promise.all([got, ready]).then(function (r) { clearTimeout(late); var p = pickPost(r[0]); if (p) st.post = p; render(); }, function () { clearTimeout(late); render(); });
       }
     }
+    if (root.NQX && root.NQX.gl && root.NQX.gl.ready && root.NQX.gl.ready.then) root.NQX.gl.ready.then(want3d, function () {});
     st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && (st.post || st.sample)) render(); }, 15000);
-    return { refresh: render, stop: function () { clearInterval(st.timer); if (io) io.disconnect(); } };
+    return { refresh: render, stop: function () { clearInterval(st.timer); if (view && view.remove) view.remove(); view = null; } };
   }
 
-  NQX.system = { mount: mount, model: model, mask: mask, ageText: ageText, MINT_S: MINT_S, GOLD_S: GOLD_S };
+  NQX.system = { mount: mount, model: model, mask: mask, ageText: ageText, rackScene: rackScene, MINT_S: MINT_S, GOLD_S: GOLD_S };
   if (typeof module !== 'undefined' && module.exports) module.exports = NQX.system;
 })(typeof window !== 'undefined' ? window : globalThis);
