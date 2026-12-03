@@ -27,6 +27,7 @@ const MNQ_PV = 2;              // $ per point per MNQ micro
 const ROOM_F = 0.4;            // live_model.json lit_sizing.two_week.room_f (owner-approved: eval risk <= 40% of the room)
 const DASH = '—';
 export const NAMES = ['radar', 'payout', 'shield', 'streak'];
+export const V8 = ['next', 'tonight', 'payouts'];      // DASH v8 money cards (mount by name; 'all' stays the 4 above)
 
 // ------------------------------------------------------------------------------------------------ formatting
 export function usd(v, sign) {
@@ -210,12 +211,62 @@ export function streak(lite, trades, t) {
     ageS: lt !== null && ho ? Math.max(0, t - lt) : null, ruleRun: live.length ? run : null, liveN: live.length };
 }
 
+
+// ------------------------------------------------------------------------------------------------ v8 (pure): TONIGHT · PAYOUT COUNTDOWNS · WHAT MAKES $ NEXT
+// Tonight (owner 12-03 ~20:00 ET): 2 new Rapid EOD 25K accounts. The bot's slots: Rapid #2 (data/rapid2.json) and #3 (data/rapid3.json,
+// find-money-rapid3 landed 12-02); steps from docs/ADD_RAPID_25K.md. A step is DONE only when the PC post shows it (Accounts' build).
+const RAPID_NEW = ['rapid2', 'rapid3'];
+export function tonight(W, t) {
+  const tiles = arr(W && W.tiles).filter((T) => isObj(T) && !HIDE.test(`${T.key} ${T.name}`));
+  const E = etNow(t);
+  const slots = RAPID_NEW.map((k, i) => {
+    const T = tiles.find((x) => x.key === k) || null;
+    const armed = T && T.armed ? T.armed.state : null, days = T && T.days ? num(T.days.n) : null;
+    const steps = [
+      { id: 'buy', text: 'Buy on MFFU: Rapid EOD 25K, code CLUB ($97.20)', done: T ? true : null },
+      { id: 'add', text: 'Add it: PC link + /add-account/, plan Rapid EOD 25K', done: !!T },
+      { id: 'arm', text: 'Start it: type your live phrase, the bot arms it when flat', done: T ? (armed === 'armed' ? true : armed === 'off' ? false : null) : false },
+      { id: 'report', text: 'PC reports its numbers ($25,000 start)', done: T ? !!T.has : false },
+      { id: 'trade', text: 'First trade (MFFU needs 4 trading days)', done: T ? days !== null && days > 0 : false },
+    ];
+    const n = steps.filter((x) => x.done === true).length;
+    return { key: k, name: `Rapid #${i + 2}`, found: !!T, armed, steps, n, of: steps.length, ageS: T ? num(T.source && T.source.ageS) : null };
+  });
+  const builders = tiles.filter((x) => /^(zlarior|fresh25|atlas)$/.test(x.key)).length, rapids = tiles.filter((x) => /^rapid/.test(x.key)).length;
+  const total = builders + rapids + slots.filter((x) => !x.found).length;
+  return { slots, done: slots.reduce((a, x) => a + x.n, 0), of: slots.reduce((a, x) => a + x.of, 0), etMin: E ? E.min : null, startsAt: 20 * 60,
+    cap: { total, limit: 5, over: Math.max(0, total - 5) },
+    ageS: (() => { const a = slots.map((x) => x.ageS).filter((x) => x !== null); return a.length ? Math.max(...a) : null; })() };
+}
+/** per FUNDED account: $ to the next request (Accounts' ring), the request, the days MFFU still needs (payout() above, funded only) */
+export function payouts(W) { return payout(W).filter((r) => r.funded); }
+/** the ONE next money action, from real data only, in this order: a payout you can ask now > an account that is OFF > tonight's
+ *  new Rapids not trading yet > the funded account nearest its request > the eval nearest its pass. */
+export function next(W, ton) {
+  const tiles = arr(W && W.tiles).filter((T) => isObj(T) && !HIDE.test(`${T.key} ${T.name}`));
+  const P = payout(W);
+  const ready = P.find((r) => r.funded && r.ready);
+  if (ready) return { kind: 'ask', head: `Ask for your ${ready.kind}`, usd: ready.ask, name: ready.name, why: `${ready.name}: MFFU's rules are met. Request it in MFFU's dashboard.`, pct: 100, ageS: ready.ageS };
+  const off = tiles.find((T) => T.has && T.armed && T.armed.state === 'off');
+  if (off) return { kind: 'arm', head: `${off.name} is OFF`, usd: null, hero: 'OFF', name: off.name, why: 'An account that is off cannot earn. START BOT and your phrase arm it.', pct: null, ageS: num(off.source && off.source.ageS) };
+  const tn = ton && arr(ton.slots).find((x) => x.found && x.armed === 'off');
+  if (tn) return { kind: 'tonight', head: `Arm ${tn.name}`, usd: null, name: tn.name, hero: `${tn.n}/${tn.of}`, why: `${tn.name} is added but OFF: type your phrase at START (the bot waits until flat).`, pct: Math.round((tn.n / tn.of) * 100), ageS: tn.ageS };
+  const near = (rows) => rows.filter((r) => r.left !== null && r.left > 0).sort((a, b) => a.left - b.left)[0] || null;
+  const f = near(P.filter((r) => r.funded));
+  if (f) return { kind: 'payout', head: `${usd(f.left)} more on ${f.name}`, usd: f.left, name: f.name, ask: f.ask,
+    why: `then a ${f.ask !== null ? usd(f.ask) + ' ' : ''}${f.kind} request${f.daysLeft ? ` (and ${f.daysLeft} more traded day${f.daysLeft === 1 ? '' : 's'})` : ''}`, eta: f.eta, pct: f.pct, ageS: f.ageS };
+  const e = near(P.filter((r) => !r.funded));
+  if (e) return { kind: 'pass', head: `${usd(e.left)} to pass ${e.name}`, usd: e.left, name: e.name, why: 'a pass turns the eval into a funded account', eta: e.eta, pct: e.pct, ageS: e.ageS };
+  return { kind: 'none', head: DASH, usd: null, name: '', why: 'No account numbers from the PC yet.', pct: null, ageS: null };
+}
+
 /** the whole model (tests compare it with the source files) */
 export function model(src, t) {
   const S = isObj(src) ? src : {};
   let W = null; try { W = S.wall || (S.acc && XA ? XA.build(S.acc, t) : null); } catch (_) { W = null; }
   const lite = S.acc && isObj(S.acc.lite) ? S.acc.lite : null;
-  return { radar: radar(S.brief, lite, t), payout: payout(W), shield: shield(W, lite, S.trades), streak: streak(lite, S.trades, t) };
+  const ton = tonight(W, t);
+  return { radar: radar(S.brief, lite, t), payout: payout(W), shield: shield(W, lite, S.trades), streak: streak(lite, S.trades, t), tonight: ton, payouts: payouts(W), next: next(W, ton) };
 }
 
 // ------------------------------------------------------------------------------------------------ the view (browser only)
@@ -229,17 +280,17 @@ function el(tag, cls, text, attrs) {
 function svg(tag, attrs) { const n = document.createElementNS(SVGNS, tag); for (const k of Object.keys(attrs || {})) n.setAttribute(k, String(attrs[k])); return n; }
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
-const ICON = { radar: 'target', payout: 'wallet', shield: 'shield', streak: 'flame' };
-const SRC = { radar: 'SRC brief · last close', payout: 'SRC PC report · Accounts', shield: 'SRC PC report · Accounts', streak: 'SRC PC hands-off score' };
+const ICON = { next: 'dollar', tonight: 'rocket', payouts: 'trophy', radar: 'target', payout: 'wallet', shield: 'shield', streak: 'flame' };
+const SRC = { next: 'SRC PC report · Accounts', tonight: 'SRC PC report · Accounts', payouts: 'SRC PC report · Accounts', radar: 'SRC brief · last close', payout: 'SRC PC report · Accounts', shield: 'SRC PC report · Accounts', streak: 'SRC PC hands-off score' };
 // design's one age style (x-design age chip): the brief / price by the clock, the PC report by trading days
-const AGEOPT = { radar: { fresh: 3600, stale: 26 * 3600 }, payout: { tradingDay: true, lag: 1 }, shield: { tradingDay: true, lag: 1 }, streak: { tradingDay: true, lag: 1 } };
+const AGEOPT = { next: { tradingDay: true, lag: 1 }, tonight: { fresh: 1800, stale: 3 * 3600 }, payouts: { tradingDay: true, lag: 1 }, radar: { fresh: 3600, stale: 26 * 3600 }, payout: { tradingDay: true, lag: 1 }, shield: { tradingDay: true, lag: 1 }, streak: { tradingDay: true, lag: 1 } };
 /** a holo panel: design's card() (v7 holo layers, icon from NQX.icons) when the kit is on the page, else our own stand-in with the same parts */
 function panel(name, title, micro, demo) {
   const DS = window.NQX && window.NQX.design, IC = window.NQX && window.NQX.icons;
   if (DS && typeof DS.card === 'function') {
     try {
       const ic = IC && typeof IC.names === 'function' && IC.names().indexOf(ICON[name]) >= 0 ? ICON[name] : undefined;
-      const k = DS.card({ title, icon: ic, micro: SRC[name] || micro, z: 2, ts: null, ageOpts: AGEOPT[name], demo: !!demo, cls: `xf-card xf-dk xf-${name}` });
+      const k = DS.card({ title, icon: ic, micro: SRC[name] || micro, z: name === 'next' ? 3 : 2, tilt: V8.includes(name), live: name === 'next', ts: null, ageOpts: AGEOPT[name], demo: !!demo, cls: `xf-card xf-dk xf-${name}` });
       k.el.setAttribute('data-xf', name);
       return { c: k.el, body: k.body, age: { design: k, name }, k };
     } catch (_) { /* own panel */ }
@@ -410,6 +461,13 @@ function drawRadarTile(P, R, demo) {
     S.appendChild(svg('circle', { cx: (Math.cos(a) * r).toFixed(1), cy: (Math.sin(a) * r).toFixed(1), r: i ? 2.5 : 4, class: `xf-tblip ${l.above ? 'up' : 'dn'}` })); }); }
   S.appendChild(svg('circle', { r: 3, class: 'xf-core' }));
   const w = el('div', 'xf-tile-vis'); w.appendChild(el('i', 'xf-sweep xf-sweep--tile', null, { 'aria-hidden': 'true' })); w.appendChild(S); b.appendChild(w);
+  if (R.done) {      // LIT took its 1 trade today: no sweep to wait for (qa 12-03), the same rule as the full radar
+    P.c.classList.add('xf-done');
+    num2(b, '', 'LIT done', (R.win.text.split(' · ')[1] || 'next window tomorrow'));
+    P.c.setAttribute('aria-label', `Next sweep: ${R.win.text}`);
+    return;
+  }
+  P.c.classList.remove('xf-done');
   num2(b, n ? (n.above ? 'up' : 'dn') : '', n ? `${Math.round(n.dist).toLocaleString('en-US')} pts` : DASH, n ? `${n.name} · ${usd(n.usd)}/MNQ` : 'no levels');
   P.c.setAttribute('aria-label', n ? `Next sweep: ${n.name}, ${pts(n.dist)} points away, ${usd(n.usd)} per micro` : 'Next sweep: no levels');
 }
@@ -454,6 +512,99 @@ function drawStreak(P, s, demo) {
   b.appendChild(el('p', 'xf-foot', 'Every week starts at 100; a hand-closed trade, a kill, a stop, a pause or a settings edit takes points off (engine/handsoff.py). Letting the bot run is the edge.'));
 }
 
+
+// -- v8 views ------------------------------------------------------------------------------------------------
+function ringSvg(pct, cls, label) {
+  const S = svg('svg', { viewBox: '-50 -50 100 100', class: `xf8-ring ${cls || ''}`, role: 'img', 'aria-label': label || '' });
+  const C = 2 * Math.PI * 42, f = pct === null || pct === undefined ? 0 : Math.max(0, Math.min(1, pct / 100));
+  const g = svg('linearGradient', { id: `xf8g${Math.random().toString(36).slice(2, 7)}`, x1: 0, y1: 0, x2: 1, y2: 1 });
+  g.appendChild(svg('stop', { offset: '0', class: 'xf8-s0' })); g.appendChild(svg('stop', { offset: '1', class: 'xf8-s1' }));
+  const defs = svg('defs', {}); defs.appendChild(g); S.appendChild(defs);
+  S.appendChild(svg('circle', { r: 42, class: 'xf8-track' }));
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * 2 * Math.PI; S.appendChild(svg('line', { x1: (Math.cos(a) * 46).toFixed(1), y1: (Math.sin(a) * 46).toFixed(1), x2: (Math.cos(a) * (i % 3 ? 47.5 : 49)).toFixed(1), y2: (Math.sin(a) * (i % 3 ? 47.5 : 49)).toFixed(1), class: 'xf8-tick' })); }
+  const arc = svg('circle', { r: 42, class: 'xf8-arc', stroke: `url(#${g.getAttribute('id')})`, 'stroke-dasharray': `${(C * f).toFixed(1)} ${C.toFixed(1)}`, transform: 'rotate(-90)' });
+  arc.style.setProperty('--c', C.toFixed(1)); S.appendChild(arc);
+  if (f > 0) { const a = f * 2 * Math.PI - Math.PI / 2; S.appendChild(svg('circle', { cx: (Math.cos(a) * 42).toFixed(1), cy: (Math.sin(a) * 42).toFixed(1), r: 3.2, class: 'xf8-head' })); }
+  return S;
+}
+function particles(host, n) {   // meaningful: the stream's density = how far along the money is (n = 4..18); CSS only, off under reduced motion
+  const w = el('div', 'xf8-flow', null, { 'aria-hidden': 'true' });
+  for (let i = 0; i < n; i++) { const p = el('i', 'xf8-p'); p.style.setProperty('--i', String(i)); p.style.setProperty('--x', String(((i * 37) % 100) / 100)); w.appendChild(p); }
+  host.appendChild(w);
+}
+function drawNext(P, N, demo) {
+  const b = P.body; b.textContent = '';
+  setAge(P.age, N.ageS, 1200, 3600, 'PC report · Accounts');
+  if (demo) demoChip(P.c);
+  P.c.setAttribute('data-kind', N.kind);
+  const stage = el('div', 'xf8-next');
+  particles(stage, N.pct === null ? 6 : 4 + Math.round((N.pct / 100) * 14));
+  const vis = el('div', 'xf8-next-vis'); vis.appendChild(ringSvg(N.pct, 'big', N.pct === null ? '' : `${N.pct}% of the way`));
+  const core = el('div', 'xf8-next-core');
+  const big = el('b', 'xf8-hero'); decode(big, N.usd !== null ? usd(N.usd) : N.hero || DASH); core.appendChild(big);
+  core.appendChild(el('span', 'xf8-hero-l', N.kind === 'ask' ? 'ready to ask' : N.kind === 'payout' ? 'more profit' : N.kind === 'pass' ? 'to pass' : N.kind === 'tonight' ? 'steps done' : N.kind === 'arm' ? 'not trading' : 'no data'));
+  vis.appendChild(core); stage.appendChild(vis);
+  b.appendChild(stage);
+  b.appendChild(el('p', 'xf8-head-line', N.head));
+  b.appendChild(el('p', 'xf8-why', N.why));
+  if (N.eta) b.appendChild(el('p', 'xf8-eta', N.eta));
+  b.appendChild(el('p', 'xf-foot', 'Picks ONE action from the PC report, in this order: a payout you can ask now, an account that is off, tonight\'s new Rapids, the funded account nearest its request, the eval nearest its pass. $ from the Accounts wall.'));
+}
+function drawTonight(P, T, demo) {
+  const b = P.body; b.textContent = '';
+  setAge(P.age, T.ageS, 1200, 3600, 'PC report · Accounts');
+  if (demo) demoChip(P.c);
+  const top = el('div', 'xf8-ton-top');
+  const pct = T.of ? Math.round((T.done / T.of) * 100) : 0;
+  top.appendChild(ringSvg(pct, 'small', `${T.done} of ${T.of} steps done`));
+  const tt = el('div', 'xf8-ton-tt');
+  num2(tt, T.done === T.of ? 'mint' : 'gold', `${T.done}/${T.of}`, 'steps done (seen in the PC post)');
+  const left = T.etMin !== null ? T.startsAt - T.etMin : null;
+  tt.appendChild(el('span', 'xf-l', left !== null && left > 0 ? `starts ~20:00 ET (in ${dur(left)})` : 'tonight, from ~20:00 ET'));
+  top.appendChild(tt); b.appendChild(top);
+  const cols = el('div', 'xf8-ton-cols');
+  for (const sl of T.slots) {
+    const c = el('div', `xf8-slot ${sl.found ? 'found' : ''}`, null, { 'data-key': sl.key });
+    const h = el('div', 'xf8-slot-h'); h.appendChild(el('b', '', sl.name)); h.appendChild(el('span', `xf-chip ${sl.n === sl.of ? 'mint' : 'violet'}`, sl.found ? `${sl.n}/${sl.of}` : 'not yet')); c.appendChild(h);
+    const ol = el('ol', 'xf8-steps');
+    sl.steps.forEach((st, i) => {
+      const li = el('li', st.done === true ? 'done' : st.done === null ? 'unk' : '', null, { 'data-step': st.id });
+      li.style.setProperty('--d', String(i));
+      li.appendChild(el('i', 'xf8-chk', st.done === true ? '✓' : st.done === null ? '?' : String(i + 1), { 'aria-hidden': 'true' }));
+      li.appendChild(el('span', '', st.text));
+      li.setAttribute('aria-label', `${st.text}: ${st.done === true ? 'done' : st.done === null ? 'not visible from here' : 'not yet'}`);
+      ol.appendChild(li);
+    });
+    c.appendChild(ol); cols.appendChild(c);
+  }
+  b.appendChild(cols);
+  if (T.cap.over > 0) b.appendChild(el('p', 'xf8-warn', `MFFU funds at most ${T.cap.limit} accounts at a time: with both new Rapids you hold ${T.cap.total}. All pass = one waits for a free funded place.`));
+  b.appendChild(el('p', 'xf-foot', 'Steps from docs/ADD_RAPID_25K.md. A tick appears only when the PC post shows it (added, armed, numbers, first trade); "?" = the purchase itself is not visible from here.'));
+}
+function drawPayouts(P, rows, demo) {
+  const b = P.body; b.textContent = '';
+  const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
+  setAge(P.age, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report · Accounts');
+  if (demo) demoChip(P.c);
+  if (!rows.length) { b.appendChild(el('p', 'xf-empty', `${DASH} No funded account yet: a pass makes one.`)); return; }
+  const g = el('div', 'xf8-pays');
+  for (const r of rows) {
+    const c = el('div', `xf8-pay ${r.ready ? 'ready' : ''}`, null, { 'data-key': r.key });
+    const v = el('div', 'xf8-pay-vis'); v.appendChild(ringSvg(r.pct, 'mid', `${r.name}: ${r.pct === null ? 'no numbers' : r.pct + '%'} to the ${r.kind}`));
+    const core = el('div', 'xf8-pay-core'); const big = el('b', 'xf8-pay-v'); decode(big, r.ready ? 'READY' : r.left === null ? DASH : usd(r.left)); core.appendChild(big);
+    core.appendChild(el('span', 'xf8-hero-l', r.ready ? 'ask now' : r.kind)); v.appendChild(core); c.appendChild(v);
+    const kv = el('dl', 'xf-kv');
+    const add = (k, x) => { kv.appendChild(el('dt', '', k)); const dd = el('dd', ''); decode(dd, x); kv.appendChild(dd); };
+    add('Request', r.ask === null ? DASH : usd(r.ask));
+    add('Traded days needed', r.daysLeft === null ? DASH : String(r.daysLeft));
+    add('Per minimum day', r.pace === null ? DASH : usd(r.pace));
+    const side = el('div', 'xf8-pay-side'); side.appendChild(el('b', 'xf-sh-n', r.name)); side.appendChild(kv); if (r.eta) side.appendChild(el('p', 'xf-pay-eta', r.eta)); c.appendChild(side);
+    g.appendChild(c);
+  }
+  b.appendChild(g);
+  b.appendChild(el('p', 'xf-foot', '$ to the request: the Accounts wall (from Accounts). Sim-funded accounts start at $0; the 1st payout at MFFU\'s minimum, then the max request; only 5 sim payouts per account.'));
+}
+
 // ------------------------------------------------------------------------------------------------ data + mount
 function demoBrief(t) {
   return { day: 'DEMO', built_at: new Date((t - 2 * 3600) * 1000).toISOString(), market: { last: 27376.75 }, data: {},
@@ -491,19 +642,19 @@ async function loadAll(ctx, base, demo) {
   return CACHE.p;
 }
 
-const DRAW = { radar: drawRadar, payout: drawPayout, shield: drawShield, streak: drawStreak };
+const DRAW = { radar: drawRadar, payout: drawPayout, shield: drawShield, streak: drawStreak, next: drawNext, tonight: drawTonight, payouts: drawPayouts };
 const TILE = { radar: drawRadarTile, shield: drawShieldTile };
 const TILE_TITLE = { radar: ['Next sweep', 'LIT · RADAR'], shield: ['Risk shield', 'RISK · ROOM'] };
-const TITLE = { radar: ['Next setup radar', 'LIT · LIQUIDITY'], payout: ['Payout countdown', 'MONEY · NEXT PAY'], shield: ['Risk shield', 'RISK · ROOM LEFT'], streak: ['Discipline streak', 'YOU · HANDS-OFF'] };
+const TITLE = { next: ['What makes $ next', 'MONEY · NEXT ACTION'], tonight: ['Tonight: 2 new Rapids', 'SETUP · RAPID EOD 25K'], payouts: ['Payout countdowns', 'MONEY · FUNDED'], radar: ['Next setup radar', 'LIT · LIQUIDITY'], payout: ['Payout countdown', 'MONEY · NEXT PAY'], shield: ['Risk shield', 'RISK · ROOM LEFT'], streak: ['Discipline streak', 'YOU · HANDS-OFF'] };
 
 export function mount(host, a, b) {
   let name = typeof a === 'string' ? a : 'all'; const ctx = isObj(a) ? a : isObj(b) ? b : {};
   const tile = /-tile$/.test(name) || !!ctx.compact; name = name.replace(/-tile$/, '');
   const base = ctx.base ? new URL(ctx.base, location.href).href : new URL('./', import.meta.url).href;
   const demo = !!ctx.demo || /[?&]demo=1\b/.test(location.search || '');
-  const list = name === 'all' ? NAMES : NAMES.includes(name) && (!tile || TILE[name]) ? [name] : [];
+  const list = name === 'all' ? NAMES : name === 'v8' ? V8 : (NAMES.includes(name) || V8.includes(name)) && (!tile || TILE[name]) ? [name] : [];
   host.classList.add('xf-root');
-  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=3', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
+  try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=4', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
   const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1], demo); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
   let alive = true, timer = 0;
   const draw = async () => {
@@ -513,7 +664,7 @@ export function mount(host, a, b) {
     const t = Date.now() / 1000, M = model(S || {}, t);
     for (const n of list) {
       try {
-        const v = n === 'radar' ? M.radar : n === 'payout' ? M.payout : n === 'shield' ? M.shield : M.streak;
+        const v = M[n];
         const t0 = performance.now();
         await new Promise((r) => requestAnimationFrame(r));     // one widget per frame: no long task
         (tile ? TILE[n] : DRAW[n])(P[n], v, !!(S && S.demo));
@@ -528,4 +679,4 @@ export function mount(host, a, b) {
   return { refresh: () => { CACHE.at = 0; return draw(); }, destroy: () => { alive = false; clearInterval(timer); for (const n of list) P[n].c.remove(); } };
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.features = { mount, model, names: NAMES.slice(), tiles: Object.keys(TILE), accountsApi, radar, payout, shield, streak }; }
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.features = { mount, model, names: NAMES.slice(), v8: V8.slice(), tonight, payouts, next, tiles: Object.keys(TILE), accountsApi, radar, payout, shield, streak }; }

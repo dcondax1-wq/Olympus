@@ -42,7 +42,7 @@ def shot(p, name):
 
 def part_a():
     js, css = AK.read(JS), AK.read(CSS)
-    check("a. x-features.js <= 80 KB, .css <= 20 KB", len(js.encode()) <= 80 * 1024 and len(css.encode()) <= 20 * 1024, (len(js), len(css)))
+    check("a. x-features.js <= 80 KB, .css <= 24 KB", len(js.encode()) <= 80 * 1024 and len(css.encode()) <= 24 * 1024, (len(js), len(css)))
     check("a. no WebGL context of its own, no innerHTML, no storage, no outside URL",
           "getContext" not in js and "innerHTML" not in js and "localStorage" not in js and not re.search(r"https?://(?!www.w3.org/2000/svg)", js))
     check("a. NQX.features.mount + names, BLITZ filter, Accounts' build imported", "window.NQX.features" in js and "HIDE = /blitz" in js
@@ -162,6 +162,45 @@ def part_f(br, origin):
                    [json.loads(AK.read(BRIEF))])
     check("f. radar: PC model_state 'LIT: done for today' -> no open window, 'LIT done today · next 02:00 ET'",
           not R["win"]["open"] and R["win"]["text"].startswith("LIT done today · next 02:00 ET") and "STOP -1.02R" in R["done"], R["win"])
+    T = p.evaluate("""async ([b]) => { const host = document.getElementById('xf'); host.textContent = ''; const d = document.createElement('div'); host.appendChild(d);
+        NQX.features.mount(d, 'radar-tile', { src: { lite: { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day', t: Date.now() / 1000 }, home: {}, biz: null, payday: null, forecast: null, ledger: null }, brief: b, trades: null });
+        await new Promise((r) => d.addEventListener('xf:drawn', r, { once: true })); await new Promise((r) => setTimeout(r, 900));
+        return { v: d.querySelector('.xf-v').textContent, l: d.querySelector('.xf-l').textContent, done: !!d.querySelector('.xf-done') }; }""", [json.loads(AK.read(BRIEF))])
+    check("f. Command tile: LIT done today -> 'LIT done · next …', dimmed (qa)", T["v"] == "LIT done" and T["l"].startswith("next") and T["done"], T)
+    ctx.close()
+
+
+def part_g(br, origin):
+    """v8: tonight (a Rapid #2 row in the post -> found, steps from the post), payout countdowns (funded only, Accounts' $), next action"""
+    post = json.loads(AK.read(POST))
+    t = post["t"]
+    post["accounts"].append({"id": "rapid2", "plan": "Rapid EOD 25K", "kind": "eval", "source": "pc", "live": True, "src": "nt",
+                             "conn": {"present": True, "t": t, "running": True, "connected": True},
+                             "eval": {"start_balance": 25000, "balance": 25000, "room": 1000, "mll": 1000, "to_target": 1500, "target_balance": 26500,
+                                      "today": 0, "dll": 500, "dll_used": 0, "status": "open"}})
+    biz, brief, trades = json.loads(AK.read(BIZ)), json.loads(AK.read(BRIEF)), json.loads(AK.read(TRADES))
+    ctx, p, errs, off = new_page(br, origin)
+    p.goto(f"{origin}/nq/lab-features.html?w=none")
+    p.wait_for_function("window.NQX && window.NQX.features && window.NQX.accounts", timeout=60000)
+    r = p.evaluate("""async ([post, biz, brief, trades]) => { const host = document.getElementById('xf'); host.textContent = '';
+        const src = { lite: post, home: {}, biz, payday: null, forecast: null, ledger: null };
+        NQX.features.mount(host, 'v8', { src, brief, trades });
+        await new Promise((r) => host.addEventListener('xf:drawn', r, { once: true })); await new Promise((r) => setTimeout(r, 1500));
+        const acc = await NQX.accounts.load('./', src), t = Date.now() / 1000, W = NQX.accounts.build(acc, t), M = NQX.features.model({ acc, brief, trades }, t);
+        return { M, cards: [...host.querySelectorAll('.xf-card')].map((c) => c.dataset.xf), text: host.innerText,
+                 funded: W.tiles.filter((x) => x.funded).map((x) => ({ key: x.key, big: x.ring.big })) }; }""", [post, biz, brief, trades])
+    M = r["M"]
+    check("g. v8 cards next / tonight / payouts", r["cards"] == ["next", "tonight", "payouts"], r["cards"])
+    s2 = {x["key"]: x for x in M["tonight"]["slots"]}
+    check("g. tonight: Rapid #2 found from the post (added + numbers ticked, arm '?' while the post has no armed state), Rapid #3 not yet",
+          s2["rapid2"]["found"] and [st["done"] for st in s2["rapid2"]["steps"]] == [True, True, None, True, False] and not s2["rapid3"]["found"], s2)
+    check("g. payout countdowns = funded only, $ = Accounts' ring", [x["key"] for x in M["payouts"]] == [x["key"] for x in r["funded"]]
+          and all(("$" + format(x["left"], ",")) == f["big"] for x, f in zip(M["payouts"], r["funded"]) if x["left"]), (M["payouts"], r["funded"]))
+    n = M["next"]
+    check("g. next $: no payout ready, nothing OFF -> the funded account nearest its request (ATLAS: $ to go + the $250 request)",
+          n["kind"] == "payout" and n["name"] == "ATLAS 25K" and n["ask"] == 250 and n["usd"] == M["payouts"][0]["left"], n)
+    check("g. no BLITZ / PC names, no console error", not any(w in r["text"] for w in ("BLITZ", "rapid2", "Zlarior")) and not errs and not off, (errs[:3], off[:3]))
+    shot(p, "v8-features-money-390")
     ctx.close()
 
 
@@ -217,6 +256,7 @@ def main():
             part_d(br, origin)
             part_e(br, origin)
             part_f(br, origin)
+            part_g(br, origin)
         finally:
             br.close()
     srv.shutdown()
