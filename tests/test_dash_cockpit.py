@@ -40,6 +40,9 @@ MODEL = """(now) => { const X = window.NQX.cockpit, out = {};
   const bl = X.demoInput('long', now); bl.post.open.push({ k: 'acctc', s: 1, q: 9, t: now - 60, e: 26700, sl: 26690, tp: 26800 });
   bl.post.ac.acctc = ['BLITZ 25K', 'BLITZ', 'SIM']; out.blitz = X.model(bl, now);
   out.win = [X.nextWindow(now).text, X.nextWindow(now + 7 * 3600).text, X.nextWindow(now + 24 * 3600 + 9 * 3600).text];
+  out.done = [X.nextWindow(now, 'LIT').text, X.nextWindow(now + 24 * 3600, 'LIT').text];
+  out.ins = [X.insOf({ ins: 'NQ' }).pv, X.insOf({}).pv, X.insOf({}).unit];
+  const nq = X.demoInput('short', now); nq.post.open[0].ins = 'NQ'; out.nq = X.model(nq, now).cards[0];
   return JSON.parse(JSON.stringify(out)); }"""
 
 
@@ -69,6 +72,12 @@ def models(p):
     check("b14 BLITZ never shows", len(m["blitz"]["cards"]) == 1 and all(a["k"] != "acctc" for cc in m["blitz"]["cards"] for a in cc["accts"]))
     check("b15 next window in ET (09:17 Thu: NY open; 16:17: London 02:00 in 9 h 43 min; Fri 18:17: Monday)",
           m["win"][0].startswith("New York window open now, until 15:30") and "in 9 h 43 min" in m["win"][1] and "on Monday" in m["win"][2], m["win"])
+    F = m["flat"]
+    check("b17 LIT done for today (glance 'Done for today (10/10)'): no 'window open', next entries tomorrow 02:00 ET", F["done"] and F["next"]["done"]
+          and F["next"]["text"] == "LIT done for today; next entries tomorrow 02:00 ET (in 16 h 43 min)" and "open now" not in F["next"]["text"], F["next"])
+    check("b18 done on a Friday: next entries Monday 02:00, the market reopens Sunday 18:00", "next entries Monday 02:00 ET (in 64 h 43 min). The market reopens Sunday 18:00 ET" in m["done"][1], m["done"])
+    check("b19 NinjaTrader day $ for the same 2 accounts beside the bot's trade $ (+$2,229 vs +$2,232)", F["last"]["nt"] and F["last"]["nt"]["usd"] == 2229 and round(F["last"]["usd"]) == 2232, F["last"].get("nt"))
+    check("b20 instrument: a row saying NQ = $20 a point, none = MNQ $2 (labelled)", m["ins"] == [20, 2, "micros (MNQ)"] and m["nq"]["unit"] == "minis (NQ)" and m["nq"]["accts"][0]["per"] == 60, m["ins"])
 
 
 def browser(shots):
@@ -89,6 +98,9 @@ def browser(shots):
                 check("c1 every scenario draws" + tag, n["cards"] == 6 and n["lad"] == 4 and n["demo"] == 6, n)
                 check("c2 the stale card wears STALE" + tag, n["stale"] >= 1)
                 check("c3 flat says No trade open" + tag, n["flat"] == ["No trade open"])
+                ft = p.evaluate("document.querySelector('.xc-card.flat').textContent")
+                check("c3b flat: the $ is labelled bot fills, NinjaTrader's day $ on its own labelled line, done for today" + tag,
+                      "TRADE RESULT (BOT FILLS)" in ft and "NinjaTrader day: +$2,229" in ft and "DONE FOR TODAY" in ft and "open now" not in ft, ft[:300])
                 check("c4 no BLITZ on screen" + tag, not n["blitz"])
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])

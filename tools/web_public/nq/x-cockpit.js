@@ -9,7 +9,11 @@
 // The price's age is always on screen; after 2 minutes it freezes with a STALE badge. BLITZ never shows. Read only: sends nothing, stores nothing.
 import * as B from './nqbars.js?v=b2';
 
-export const PT_USD = 2;              // MNQ: $2 a point a contract
+export const PT_USD = 2;              // MNQ: $2 a point a contract (the bots trade micros); a row that names its instrument wins (insOf)
+const AT_ID = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid: 'rapid', rapid25: 'rapid' };   // chart key -> the PC's id (nqbars AT_K, reversed)
+/** $ a point a contract + the words, from a row's own instrument field (ins / sym); none = MNQ, labelled so */
+export function insOf(r) { const v = String((isObj(r) && (r.ins || r.sym)) || '').toUpperCase();
+  return /^NQ/.test(v) ? { pv: 20, unit: 'minis (NQ)', said: true } : { pv: PT_USD, unit: 'micros (MNQ)', said: /^MNQ/.test(v) }; }
 export const TICK = 0.25;
 export const STALE_S = 120;           // the owner's rule: the price freezes with a "stale" badge after 2 minutes
 export const BANK_R = 8;
@@ -44,16 +48,21 @@ export function ageShort(s) {
 }
 
 // ------------------------------------------------------------------------------------------------ the next entry window (ET)
-export function nextWindow(nowS) {
+export function nextWindow(nowS, done) {
   const p = B.et(nowS); if (!p) return { open: false, text: '' };
   const mod = +p.hm.slice(0, 2) * 60 + +p.hm.slice(3), wd = p.wd;          // 0 = Sun
   const weekend = wd === 6 || (wd === 0 && mod < 1080) || (wd === 5 && mod >= 1020);
   const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const d = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
   const inW = !weekend && WINDOWS.find((w) => mod >= w.from && mod < w.to);
-  if (inW) return { open: true, label: inW.label, text: `${inW.label} window open now, until ${hm(inW.to)} ET (${d(inW.to - mod)} left)` };
-  let add = mod < 120 ? 120 - mod : 1440 - mod + 120;
-  if (wd === 5 && mod >= 930) add += 2 * 1440; else if (wd === 6) add += 1440;
+  if (inW && !done) return { open: true, label: inW.label, text: `${inW.label} window open now, until ${hm(inW.to)} ET (${d(inW.to - mod)} left)` };
+  let add = mod < 120 && !done ? 120 - mod : 1440 - mod + 120;
+  if (wd === 5 && (mod >= 930 || done)) add += 2 * 1440; else if (wd === 6) add += 1440;
+  if (done) {      // the bot finished today: its next entries are the next weekday's London 02:00 (Fri -> Mon; the CME reopens Sun 18:00 ET)
+    const day = add < 1440 + 120 && wd !== 5 && wd !== 6 ? 'tomorrow' : 'Monday';
+    return { open: false, done: true, label: 'London', inMin: add,
+      text: `${done} done for today; next entries ${day} 02:00 ET (in ${d(add)})${day === 'Monday' ? '. The market reopens Sunday 18:00 ET' : ''}` };
+  }
   const when = add < 1440 ? `in ${d(add)}` : 'on Monday';
   return { open: false, label: 'London', text: `Next entry window: London 02:00 ET (${when})`, inMin: add };
 }
@@ -91,6 +100,28 @@ function glanceRisk(lite, bot) {
   return r != null && r > 0 ? r : null;
 }
 
+/** the bot's own state in the PC glance: {text, age} when it says it is done for today (same ET day, <= 6 h old), else null */
+export function doneToday(lite, bot, nowS) {
+  const g = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null, t = g ? num(g.t) : null;
+  const b = g ? arr(g.bots).find((x) => isObj(x) && String(x.id || '').toLowerCase() === String(bot).toLowerCase()) : null;
+  if (!b || t == null || nowS - t > 6 * 3600) return null;
+  const a = B.et(t), n = B.et(nowS); if (!a || !n || a.day !== n.day) return null;
+  const txt = [b.stage, b.wait].map((x) => String(x || '')).find((x) => /done for today/i.test(x));
+  return txt ? { text: txt.replace(/[<>]/g, '').slice(0, 80), age: Math.max(0, nowS - t) } : null;
+}
+/** NinjaTrader's own realized $ today for these chart keys (the PC's nt block, rows [l4, id, p, u, c, r, dt]); null unless every one is known today */
+export function ntDay(lite, keys, nowS) {
+  const nt = isObj(lite) && isObj(lite.nt) ? lite.nt : null, T = nt ? num(nt.t) : null;
+  if (!nt || T == null) return null;
+  const a = B.et(T), n = B.et(nowS); if (!a || !n || a.day !== n.day) return null;
+  let sum = 0;
+  for (const k of keys) {
+    const id = AT_ID[k], row = id ? arr(nt.a).find((r) => Array.isArray(r) && String(r[1] || '') === id) : null, v = row ? num(row[5]) : null;
+    if (v == null) return null; sum += v;
+  }
+  return { usd: sum, age: Math.max(0, nowS - T) };
+}
+
 export function vixNote(brief, nowS) {
   const v = isObj(brief) && isObj(brief.market) && isObj(brief.market.vix) ? brief.market.vix : null;
   if (!v || num(v.value) == null) return null;
@@ -106,12 +137,12 @@ export function model(input, nowS) {
   const I = isObj(input) ? input : {}, post = isObj(I.post) ? I.post : null, lite = isObj(I.lite) ? I.lite : null;
   const bars = post ? B.unpack(post) : [], A = names(post);
   const price = livePrice(bars, I.pc || B.pcNow(lite), now);
-  const vix = vixNote(I.brief, now), next = nextWindow(now);
+  const vix = vixNote(I.brief, now), done = doneToday(lite, 'lit', now), next = nextWindow(now, done ? 'LIT' : '');
   const postT = bars.length ? bars[bars.length - 1][0] + B.TF : null;
-  if (!post || !bars.length) return { state: 'none', price, cards: [], last: null, next, vix, postT: null };
+  if (!post || !bars.length) return { state: 'none', price, cards: [], last: null, next, vix, done, postT: null };
   const ok = (r) => isObj(r) && /^[a-z0-9_]{1,24}$/.test(String(r.k || '')) && !hidden(r.k, A[r.k]) && num(r.e) != null && num(r.t) != null;
   const opens = arr(post.open).filter(ok).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: Math.max(1, Math.round(num(r.q) || 1)), t: num(r.t), e: num(r.e),
-    sl: num(r.sl), tp: num(r.tp), be: !!r.be, bot: botOf(r.k, A) }));
+    sl: num(r.sl), tp: num(r.tp), be: !!r.be, bot: botOf(r.k, A), ins: insOf(r) }));
   // one card per signal: same bot, same side, opened within 10 minutes (the 50K + 25K #2 LIT pair)
   const groups = [];
   for (const r of opens.sort((a, b) => a.t - b.t)) {
@@ -127,9 +158,10 @@ export function model(input, nowS) {
     const tot = rows.reduce((s, r) => s + (r.usd || 0), 0);
     last = { side: h.s > 0 ? 'LONG' : 'SHORT', bot: h.bot, why: B.whyText(h.why), xt: h.xt, when: B.hm(h.xt, now), ago: Math.max(0, now - h.xt), usd: Math.round(tot * 100) / 100,
       r: h.r, exit: h.x, sign: tot > 0.5 ? 'pos' : tot < -0.5 ? 'neg' : '',
-      accts: rows.map((r) => ({ k: r.k, name: (A[r.k] && A[r.k].name) || r.k, tag: (A[r.k] && A[r.k].tag) || r.k, usd: r.usd, r: r.r, q: r.q })) };
+      accts: rows.map((r) => ({ k: r.k, name: (A[r.k] && A[r.k].name) || r.k, tag: (A[r.k] && A[r.k].tag) || r.k, usd: r.usd, r: r.r, q: r.q })),
+      nt: B.et(h.xt) && B.et(now) && B.et(h.xt).day === B.et(now).day ? ntDay(lite, rows.map((r) => r.k), now) : null };
   }
-  return { state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
+  return { state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
 }
 
 function card(g, A, price, lite, vix, now) {
@@ -138,11 +170,11 @@ function card(g, A, price, lite, vix, now) {
   // 1R in points: the stop's distance while it is where it started; after a move, the PC glance's risk $ for the lead account's size
   let riskPts = null, riskSrc = '';
   if (!moved && sl != null && Math.abs(e - sl) >= TICK) { riskPts = Math.abs(e - sl); riskSrc = 'stop'; }
-  else { const rk = glanceRisk(lite, g.bot); if (rk != null) { riskPts = rk / (lead.q * PT_USD); riskSrc = 'glance'; } }
+  else { const rk = glanceRisk(lite, g.bot); if (rk != null) { riskPts = rk / (lead.q * lead.ins.pv); riskSrc = 'glance'; } }
   const toR = (p) => (riskPts && p != null ? ((p - e) * dir) / riskPts : null);
   const nowR = toR(P), stopR = toR(sl), tgtR = toR(tp);
   const accts = g.rows.map((r) => {
-    const per = r.q * PT_USD, open = P != null ? (P - r.e) * dir * per : null;
+    const per = r.q * r.ins.pv, open = P != null ? (P - r.e) * dir * per : null;
     return { k: r.k, name: (A[r.k] && A[r.k].name) || `Account ${r.k}`, tag: (A[r.k] && A[r.k].tag) || r.k, q: r.q, e: r.e, per,
       open, risk: riskPts ? riskPts * per : null, toStop: r.sl != null && P != null ? Math.abs(P - r.sl) * per : null,
       atStop: r.sl != null ? (r.sl - r.e) * dir * per : null, atTarget: r.tp != null ? (r.tp - r.e) * dir * per : null, toTarget: r.tp != null && P != null ? Math.abs(r.tp - P) * per : null };
@@ -174,7 +206,7 @@ function card(g, A, price, lite, vix, now) {
   return { key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
     riskPts, riskSrc, nowR, stopR, tgtR, accts, rungs, openUsd, risk: sum('risk'), sign: openUsd == null ? '' : openUsd > 0.5 ? 'pos' : openUsd < -0.5 ? 'neg' : '',
     toStopPts: P != null && sl != null ? Math.abs(P - sl) : null, toStopUsd: sum('toStop'), toTgtPts: P != null && tp != null ? Math.abs(tp - P) : null, toTgtUsd: sum('toTarget'),
-    lines, vix: g.bot === 'LIT' ? vix : null, opened: B.hm(g.t, now) };
+    lines, vix: g.bot === 'LIT' ? vix : null, opened: B.hm(g.t, now), unit: lead.ins.unit, pv: lead.ins.pv };
 }
 
 // ------------------------------------------------------------------------------------------------ demo fixtures (?demo=1; always labelled DEMO)
@@ -202,7 +234,8 @@ export function demoInput(kind, nowS) {
   }
   if (kind === 'none') return { post: null, lite: null, brief: null, pc: null };
   const age = kind === 'stale' ? 23 * 60 : 6;
-  return { post, lite: { pc: { glance: { t: now - age, bots: [{ id: 'lit', pos: kind === 'be' ? { risk_usd: 300 } : null }] } } },
+  const nt = kind === 'flat' ? { t: now - 90, a: [['0000', 'mffu50k_eval', 'F', 0, null, 1486, 0], ['0000', 'b25k_2', 'F', 0, null, 743, 0]] } : undefined;
+  return { post, lite: { nt, pc: { glance: { t: now - age, bots: [{ id: 'lit', pos: kind === 'be' ? { risk_usd: 300 } : null, stage: kind === 'flat' ? 'Done for today (10/10)' : null }] } } },
     pc: { px: last, t: now - age },
     brief: { built_at: new Date((now - 3 * 3600) * 1000).toISOString(), market: { vix: { value: 21.96, band: 'elevated', day_move_pts: 370.1, date: '2026-11-30' } } } };
 }
@@ -257,7 +290,7 @@ function drawCard(c, M, demo) {
   const hd = h('header', 'xc-hd');
   hd.appendChild(h('span', 'xc-pill side', c.side));
   hd.appendChild(h('b', 'xc-bot', c.bot));
-  hd.appendChild(h('span', 'xc-accts', `${c.accts.map((a) => a.q).join(' + ')} micros (MNQ)`)); hd.lastChild.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', ');
+  hd.appendChild(h('span', 'xc-accts', `${c.accts.map((a) => a.q).join(' + ')} ${c.unit}`)); hd.lastChild.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', ');
   const tm = h('span', 'xc-time ag-num', dur(c.since)); tm.setAttribute('data-since', String(c.t)); tm.title = `Opened ${c.opened}`; hd.appendChild(tm);
   s.appendChild(hd);
   s.appendChild(priceChip(M.price, demo));
@@ -298,15 +331,17 @@ function drawFlat(M, demo) {
   s.appendChild(priceChip(M.price, demo));
   if (M.last) {
     const L = M.last, w = h('div', 'xc-money');
-    w.appendChild(h('span', 'xc-k', `LAST TRADE · ${L.bot} ${L.side} · ${L.why}${L.accts.length > 1 ? ` · TOTAL OF ${L.accts.length} ACCOUNTS` : ''}`));
+    w.appendChild(h('span', 'xc-k', `LAST TRADE · ${L.bot} ${L.side} · ${L.why} · TRADE RESULT (BOT FILLS)${L.accts.length > 1 ? `, TOTAL OF ${L.accts.length} ACCOUNTS` : ''}`));
     w.appendChild(h('b', 'xc-big ag-num ' + L.sign, moneyS(L.usd)));
     w.appendChild(h('span', 'xc-r ag-num ' + L.sign, `${L.r != null ? rTxt(L.r) + ' · ' : ''}closed ${L.when}${L.exit != null ? ' at ' + px(L.exit) : ''}`));
+    if (L.nt) w.appendChild(h('span', 'xc-nt ag-num ' + sgn(L.nt.usd), `NinjaTrader day: ${moneyS(L.nt.usd)} (the same ${L.accts.length === 1 ? 'account' : L.accts.length + ' accounts'}, its own fills, ${ageShort(L.nt.age)})`));
     if (L.accts.length > 1) { const per = h('div', 'xc-per'); for (const a of L.accts) { const x = h('span', 'xc-per-a'); x.appendChild(h('small', '', a.name)); x.appendChild(h('b', 'ag-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } w.appendChild(per); }
     s.appendChild(w);
   } else s.appendChild(h('p', 'xc-honest', 'No closed trade in the PC\'s chart report (it holds today\'s trades).'));
   const nx = h('div', 'xc-next' + (M.next.open ? ' open' : ''));
-  nx.appendChild(h('span', 'xc-k', M.next.open ? 'ENTRY WINDOW' : 'NEXT WINDOW'));
+  nx.appendChild(h('span', 'xc-k', M.next.open ? 'ENTRY WINDOW' : M.next.done ? 'DONE FOR TODAY' : 'NEXT WINDOW'));
   nx.appendChild(h('p', 'xc-win', M.next.text));
+  if (M.done) nx.appendChild(h('p', 'xc-sub', `The bot says: "${M.done.text}" (PC report ${ageShort(M.done.age)})`));
   nx.appendChild(h('p', 'xc-sub', 'LIT entry windows: London 02:00-08:00 and New York 08:00-15:30 ET, Mon-Fri.'));
   s.appendChild(nx);
   return s;
@@ -326,7 +361,7 @@ function draw(root, M, demo) {
   }
   if (M.state === 'flat') { root.appendChild(drawFlat(M, demo)); return; }
   for (const c of M.cards) root.appendChild(drawCard(c, M, demo));
-  if (M.postAge != null) root.appendChild(h('p', 'xc-foot', `Open trades as of the PC's chart report ${ageShort(M.postAge).replace(' old', ' ago')}. $ = points x contracts x $2 (MNQ).`));
+  if (M.postAge != null) root.appendChild(h('p', 'xc-foot', `Open trades as of the PC's chart report ${ageShort(M.postAge).replace(' old', ' ago')}. $ = points x contracts x $${M.cards[0].pv} (${M.cards[0].unit.replace(/^.*\((.*)\)$/, '$1')}).`));
 }
 
 function skeleton(root) { clear(root); const s = h('div', 'xc-card xc-skel'); s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
@@ -381,7 +416,7 @@ export function mount(el, ctx0) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.cockpit = { mount, model, demoInput, nextWindow, livePrice };
+window.NQX.cockpit = { mount, model, demoInput, nextWindow, livePrice, insOf, doneToday, ntDay };
 for (const el of document.querySelectorAll('[data-nqx="cockpit"]')) {
   const q = new URLSearchParams(location.search);
   mount(el, { base: el.getAttribute('data-base') || '', demo: q.get('demo') === '1' || el.hasAttribute('data-demo'), scenario: el.getAttribute('data-scenario') || q.get('s') || 'long' });

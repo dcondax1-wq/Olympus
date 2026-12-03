@@ -46,6 +46,7 @@
 .xc-big.pos { text-shadow: 0 0 24px rgba(119, 219, 137, .35); }
 .xc-big.neg { text-shadow: 0 0 24px rgba(248, 113, 113, .35); }
 .xc-r { font-size: 18px; font-weight: 700; color: var(--xc-dim); }
+.xc-nt { margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--xc-dim); }
 .xc-per { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; width: 100%; }
 .xc-per-a { flex: 1 1 140px; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--xc-line); background: rgba(0, 0, 0, .35); }
 .xc-per-a small { color: var(--xc-dim); font-size: 12px; }
