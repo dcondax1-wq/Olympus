@@ -435,7 +435,7 @@
       if (!mine.length) return { bot: b, state: 'none', val: '—' };
       if (doneToday(feed, b.toLowerCase(), t)) {
         var nx = nextWindow(etEpoch(addDays(et(t).ymd, 1), 0), mine, cal), at = nx ? (nx.state === 'open' ? etEpoch(nx.ymd, nx.w.from) : nx.at) : null;
-        return { bot: b, state: 'done', val: at ? 'done · ' + hmOf(nx.w.from) + ' · ' + dur(at - t) : 'done today' };
+        return { bot: b, state: 'done', val: at ? hmOf(nx.w.from) + ' · ' + dur(at - t) : 'done today' };
       }
       var nw = nextWindow(t, mine, cal);
       if (!nw) return { bot: b, state: 'none', val: '—' };
@@ -886,7 +886,7 @@
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
       refs.nextSess.textContent = ns ? ns.name + ' · ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + WDN[et(ns.at).wd] + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
-      botRows(t, S.wins, D.cal, S.feed).forEach(function (r) { var x = refs.bots[r.bot]; if (!x) return; x.v.textContent = r.val; x.row.setAttribute('data-state', r.state); });
+      botRows(t, S.wins, D.cal, S.feed).forEach(function (r) { var x = refs.bots[r.bot]; if (!x) return; x.v.textContent = r.val; x.row.setAttribute('data-state', r.state); x.row.setAttribute('aria-label', r.bot + ' ' + ({ open: 'window open', done: 'done for today, next window', next: 'next window' }[r.state] || '') + ' ' + r.val); });
       (refs.newsCd || []).forEach(function (x) {
         var d = x.ev.at - t;
         if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? dur(d) : 'LIVE +' + dur(-d); x.card.className = 'xm-n t1 live'; }

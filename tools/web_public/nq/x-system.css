@@ -40,12 +40,14 @@
 /* the stage: the 3D rack (shared engine) above the readable units */
 .xs-stage{display:grid;gap:0}
 .xs-gl{display:none;height:240px;margin:0 0 -10px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
-.xs-stage.has-gl .xs-gl{display:block}
+.xs-stage.gl-on:not(.has-gl) .xs-gl{display:block;margin-bottom:-240px;opacity:0}
+.xs-stage.has-gl .xs-gl{display:block;margin-bottom:-10px;opacity:1;transition:opacity var(--x-med,280ms) ease-out}
 .xs-rack{padding:12px 12px 14px;perspective:1100px}
 .xs-chassis{display:grid;gap:6px;transform:rotateX(7deg);transform-origin:50% 0;transform-style:preserve-3d;
   padding:10px;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px),linear-gradient(180deg,#120e19,#07050b);
   border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 18px 30px rgba(157,89,238,.07),0 24px 40px rgba(0,0,0,.7)}
 .xs-stage.has-gl .xs-chassis{transform:none}
+.xs-stage>.xs-rack{position:relative;z-index:1}
 /* one 1U unit */
 .xs-u{border-radius:10px;border:1px solid rgba(77,46,118,.7);background:linear-gradient(180deg,#1b1625,#110d18);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 rgba(0,0,0,.6);
   transform:translateZ(0);transition:transform .2s ease-out,border-color .2s;animation:xs-in .35s ease-out both;animation-delay:calc(var(--i,0) * 35ms)}
@@ -80,7 +82,7 @@
 @keyframes xs-blink{to{opacity:.2}}
 @keyframes xs-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes xs-sk{from{background-position:200% 0}to{background-position:-200% 0}}
-@media (min-width:760px){.xs{grid-template-columns:1fr 1fr;align-items:start}.xs>.xs-top,.xs>.xs-banner{grid-column:1/-1}.xs-stage{grid-row:span 2}.xs-gl{height:280px}}
+@media (min-width:760px){.xs{grid-template-columns:1fr 1fr;align-items:start}.xs>.xs-top,.xs>.xs-banner{grid-column:1/-1}.xs-stage{grid-row:span 2}.xs-gl{height:280px}.xs-stage.gl-on:not(.has-gl) .xs-gl{margin-bottom:-280px}}
 @media (max-width:359px){.xs-head{grid-template-columns:1fr;justify-items:center}}
 @media (prefers-reduced-motion:reduce){.xs *,.xs *::before,.xs *::after{animation:none!important;transition:none!important}.xs-chassis,.xs-u[open]{transform:none}}
 .xs-q{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -93,3 +95,5 @@
 .xs-head.none .xs-ra{stroke-opacity:.6}.xs-head.none .xs-ring svg{filter:none}.xs-head.none .xs-pulse{display:none}.xs-head.none .xs-rmid b{text-shadow:none;opacity:.7}
 .xs-big .xs-dash{color:var(--mut);text-shadow:none;font-weight:500;font-size:26px;letter-spacing:0}
 .x-chip.xs-ro{letter-spacing:.4px;text-transform:none}
+/* critic r2: the value is white, the LED + age chip carry the state; only warnings / faults keep their colour */
+.xs-u.mint .xs-uv,.xs-u.violet .xs-uv,.xs-link.mint .xs-uv{color:var(--fg)}

@@ -70,7 +70,7 @@
 
 /* the live thought */
 .xb-now { display: flex; gap: 10px; align-items: flex-start; margin: 12px 2px 4px; }
-.xb-now p { margin: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--xb-tx); }
+.xb-now p { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--xb-tx); }
 .xb-dotb { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--xb-v); box-shadow: 0 0 12px var(--xb-v); }
 .xb-dotb.xb-gold { background: var(--xb-g); box-shadow: 0 0 12px var(--xb-g); }
 .xb-note { margin: 6px 2px 0; font-size: 13px; color: var(--xb-g); }

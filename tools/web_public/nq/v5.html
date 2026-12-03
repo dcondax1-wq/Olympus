@@ -56,9 +56,44 @@
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
-<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
-<link rel="stylesheet" href="x-frame.css?v=4"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
+<style id="x-gl-css">/* x-gl.css (dash7-gl), inlined: one request less on screen 1 (lead 2026-12-03); re-inline when gl changes it */
+/* DASH v7 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
+   then .nqgl-canvas (the one WebGL canvas: the live ambient). Views: .nqgl-view holds a .nqgl-cv 2D canvas (the 3D copy). */
+html.nqgl-amb { background: #000; }
+html.nqgl-amb body, html.nqgl-amb[data-theme] body, html.nqgl-amb[data-oly-scheme] body { background: transparent !important; }
+.nqgl-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -2; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(60% 38% at 22% 18%, rgba(157, 89, 238, .20), transparent 70%),
+    radial-gradient(48% 30% at 82% 34%, rgba(77, 46, 118, .42), transparent 72%),
+    radial-gradient(30% 16% at 60% 52%, rgba(241, 193, 75, .05), transparent 70%),
+    linear-gradient(#07030d, #0b0514 60%, #050208);
+  transition: opacity .7s ease-out, visibility 0s linear .7s; }
+.nqgl-bg::before { content: ""; position: absolute; left: 50%; top: 58%; width: 190vw; height: 190vw; transform: translateX(-50%); border-radius: 50%;
+  border-top: 2px solid rgba(241, 193, 75, .55); box-shadow: 0 -2px 22px rgba(241, 193, 75, .25), inset 0 2px 30px rgba(157, 89, 238, .25); }
+/* the landscape silhouette (no grid floor): two ridge layers fading into fog */
+.nqgl-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 60%; bottom: 0;
+  background: linear-gradient(rgba(77, 46, 118, .55), rgba(6, 3, 12, .96) 55%), #06030c;
+  -webkit-clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%);
+  clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%); }
+.nqgl-canvas { position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .7s ease-out; }
+html.nqgl-live .nqgl-canvas { opacity: 1; }
+html.nqgl-live .nqgl-bg { opacity: 0; visibility: hidden; }
+html.nqgl-off .nqgl-canvas { display: none; }
+
+.nqgl-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.nqgl-wait { background: radial-gradient(55% 60% at 50% 50%, rgba(157, 89, 238, .14), transparent 72%); }
+/* the default poster (3D off and the lane gave no poster): a still violet light with a gold core, never blank */
+.nqgl-poster { background:
+    radial-gradient(30% 34% at 50% 50%, rgba(241, 193, 75, .10), transparent 70%),
+    radial-gradient(60% 64% at 50% 50%, rgba(157, 89, 238, .26), transparent 72%); }
+@media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
+/* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */
+html.nqgl-show .nqgl-canvas { opacity: 1; }
+.nqgl-hole { background-color: transparent !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+</style><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
+<link rel="modulepreload" href="x-accounts-day.js?v=3"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
+<link rel="stylesheet" href="x-frame.css?v=71"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
@@ -80,10 +115,29 @@
     <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts brain brainmini market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=2">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds land brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
+  <i hidden class="nqf-lanehome" data-nqx="features" data-src="x-features.js?v=2" data-css="x-features.css?v=2" data-module></i><!-- v7: the features lane (radar, shield) lives in Command's tiles: loaded by x-frame-cmd.js through NQF.need('features'), never auto-mounted -->
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
-    <section class="nqf-cmd" id="nqfCmd" aria-label="Command: the state of the money at a glance"></section>
+    <section class="nqf-cmd" id="nqfCmd" aria-label="Command: the state of the money at a glance"><!-- v7: the static skeleton below is the first paint (the LCP: the big "—"); x-frame-cmd.js fills it in place, the 3D core swaps in after the first paint -->
+      <a class="xc-reactor" href="#accounts" aria-label="The core: today across the accounts and each account's progress. Opens Accounts"><div class="xc-rx-gl"><div class="xc-rx-poster" aria-hidden="true"><i class="xc-po-glow"></i><img class="xc-po-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzODAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSItMTkwIC0xNTAgMzgwIDMwMCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJwIiBjeD0iLjQyIiBjeT0iLjM4Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY0ZmIiLz48c3RvcCBvZmZzZXQ9Ii4xOCIgc3RvcC1jb2xvcj0iI2UzYzhmZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjOWQ1OWVlIi8+PHN0b3Agb2Zmc2V0PSIuNzgiIHN0b3AtY29sb3I9IiM0ZDJlNzYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxYTBmMmEiLz48L3JhZGlhbEdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iaCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjA3Y2ZmIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjOWQ1OWVlIiBzdG9wLW9wYWNpdHk9Ii4xOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlkNTllZSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImciPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM5ZDU5ZWUiIHN0b3Atb3BhY2l0eT0iLjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5ZDU5ZWUiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJzIj48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjYzlhN2ZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlOWQ3ZmYiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PC9yYWRpYWxHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InIiIHgxPSIwIiB4Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOWQ1OWVlIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2M5YTdmZiIgc3RvcC1vcGFjaXR5PSIuODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMWMxNGIiIHN0b3Atb3BhY2l0eT0iLjUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48Y2lyY2xlIHI9IjE0OCIgZmlsbD0idXJsKCNoKSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNyKSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGVsbGlwc2Ugcng9IjkyIiByeT0iMzQiIHRyYW5zZm9ybT0icm90YXRlKC0xNCkiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNyIvPjxlbGxpcHNlIHJ4PSIxMTIiIHJ5PSI0MSIgdHJhbnNmb3JtPSJyb3RhdGUoLTQpIiBzdHJva2UtZGFzaGFycmF5PSIyIDYiLz48ZWxsaXBzZSByeD0iMTMyIiByeT0iNDgiIHRyYW5zZm9ybT0icm90YXRlKDYpIiBzdHJva2UtZGFzaGFycmF5PSI3IDkiLz48ZWxsaXBzZSByeD0iMTUyIiByeT0iNTUiIHRyYW5zZm9ybT0icm90YXRlKDE2KSIgc3Ryb2tlLWRhc2hhcnJheT0iMyA4Ii8+PC9nPjxjaXJjbGUgcj0iNzAiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIHI9IjUwIiBmaWxsPSJ1cmwoI3ApIi8+PGNpcmNsZSByPSI1MCIgZmlsbD0idXJsKCNzKSIvPjxwYXRoIGQ9Ik0tMzAtMjJjMTQtMTIgMzgtMTAgNTAgNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+" width="380" height="300" alt="" fetchpriority="high" decoding="sync"></div></div>
+        <div class="xc-rx-hud"><div class="xc-rx-top"><span class="xc-micro">CORE // DAY P&amp;L</span><span class="xc-age none"><i></i><b></b></span></div><b class="xc-big none xc-stand" aria-label="Today: loading">−$———</b><div class="xc-rx-labels"></div></div></a>
+      <div class="xc-grid">
+        <a class="xc-tile xc-holo nqf-tilt xc-brain" href="#brain" aria-label="Brain: open the section"><i class="xc-sweep"></i><span class="xc-tl">BRAIN</span><div class="xc-mini"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-coret" href="#core" aria-label="Core, the supercomputer: open the section"><i class="xc-sweep"></i><span class="xc-tl">CORE</span><div class="xc-pv"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-ports xc-wide" href="#ports" aria-label="Data Ports: open the section"><i class="xc-sweep"></i><span class="xc-tl">DATA PORTS</span><div class="xc-pv"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-feat xc-radar xc-wide" href="#trade" aria-label="Next setup radar: open Trade"><i class="xc-sweep"></i><span class="xc-tl">NEXT SETUP</span><div class="xc-fbox"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-feat xc-shield xc-wide" href="#accounts" aria-label="Risk shield: open Accounts"><i class="xc-sweep"></i><span class="xc-tl">RISK SHIELD</span><div class="xc-fbox"><b class="none">—</b></div></a>
+      </div>
+    </section>
+    <style id="x-film-css">/* x-film.css?v=1 (dash7-film), inlined: one request less on screen 1 (lead 2026-12-03) */
+/* DASH v7 FILM lane (nq/x-film.js): the 2-second first-visit boot overlay. The film styles itself inline (it covers the screen from its
+   first frame); this sheet only keeps the page still under it and hides it for reduced motion. */
+html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
+.nqx-film { position: fixed; inset: 0; z-index: 2147483002; background: #000; contain: strict; }
+.nqx-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .nqx-film { display: none; } }
+</style><script defer src="x-film.js?v=1" data-auto></script><!-- film (dash7-film): the 2-s first-visit boot, a 2D overlay over the painted Command (once per NY day; off with reduced motion / ?film=0) -->
     <section class="banner" id="banner" data-level="bad" aria-labelledby="bannerTitle" hidden>
       <p class="btitle" id="bannerTitle">Last report from your PC: unknown.</p>
       <p class="btext" id="bannerText">The bots may still be trading; this page just is not hearing from them.</p>
@@ -91,7 +145,7 @@
     </section>
   </div>
   <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
-    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=2" data-css="x-cockpit.css?v=2" data-module data-h="280" aria-label="Cockpit: the open trade" hidden></section>
+    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=7" data-css="x-cockpit.css?v=7" data-module data-h="560" aria-label="Cockpit: the open trade" hidden></section>
     <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=2" data-css="x-chart.css?v=2" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
     <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
     <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
@@ -131,21 +185,9 @@
       <div class="dk-gates" id="gates"></div>
       <a class="dk-more" href="../ares/">Check a trade by hand (the Ares calculator)</a>
     </section>
-    <section class="ag-card card" id="planCard" aria-labelledby="planH">
-      <h2 id="planH">The plan for today</h2>
-      <p class="plan" id="planRule">LIT looks for one trade between 02:00 and 15:30 ET and is flat by 15:55 ET.</p>
-      <p class="lead" id="planNow" hidden></p>
-      <p class="note" id="planNote" hidden></p>
-    </section>
-    <!-- round 3 (Kairos merged here): the trading day on one line -->
-    <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
-      <h2 id="dayH">The bots' day</h2>
-      <div id="dayLine"></div>
-      <a class="dk-more" href="../kairos/">The full day ring (Kairos)</a>
-    </section>
   </div>
   <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden>
-    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=10" data-css="x-accounts.css?v=10" data-module data-h="560" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
+    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=40" data-css="x-accounts.css?v=10" data-module data-h="1500" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
     <!-- v4: ATLAS's first payout as a vault (DESIGN's NQFX.vault: a drawn vault at once, a 3D steel door + coins after load + idle) -->
     <section class="ag-card card" id="vaultCard" aria-labelledby="vaultH">
       <div class="row"><h2 id="vaultH">ATLAS first payout</h2><span class="pill" id="vaultPill"></span></div>
@@ -177,8 +219,11 @@
     <section id="bots" class="cards" aria-label="Each account"></section>
     </details>
   </div>
+  <div class="nqf-panel" id="nqf-worlds" data-nqf-panel="worlds" role="tabpanel" aria-label="Worlds" hidden>
+    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=2" data-css="x-worlds.css?v=6" data-module data-h="540" aria-label="Worlds: the accounts as planets" hidden></section>
+  </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
-    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=2" data-css="x-brain.css?v=2" data-module data-h="1150" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
+    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=3" data-css="x-brain.css?v=3" data-module data-h="1045" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
     <!-- nqdash3: what each bot is thinking: before the trade (lean, news, levels, window, what it waits for), in it, after it -->
     <section class="ag-card card" id="thinkCard" aria-labelledby="thinkH">
       <div class="row"><h2 id="thinkH">What the bots are thinking</h2><span class="pill" id="thinkPill"></span></div>
@@ -186,14 +231,17 @@
       <p class="note">From the PC's own report (its brain glance). The lean is the side of the setup it has armed; it never trades a lean alone.</p>
     </section>
   </div>
+  <div class="nqf-panel" id="nqf-core" data-nqf-panel="core" role="tabpanel" aria-label="Core" hidden>
+    <section class="nqx-slot" id="nqx-core" data-nqx="core" data-src="x-core.js?v=1" data-css="x-core.css?v=1" data-h="955" aria-label="Core: the supercomputer and its simulations" hidden></section>
+  </div>
   <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden>
-    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=2" data-css="x-market.css?v=2" data-h="560" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
+    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=3" data-css="x-market.css?v=3" data-h="2720" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden>
-    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=2" data-css="x-ports.css?v=2" data-module data-h="560" aria-label="Data Ports: every feed and its age" hidden></section>
+    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=3" data-css="x-ports.css?v=3" data-module data-h="1735" aria-label="Data Ports: every feed and its age" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-journal" data-nqf-panel="journal" role="tabpanel" aria-label="Journal" hidden>
-    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=2" data-css="x-journal.css?v=2" data-module data-h="600" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
+    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=2" data-css="x-journal.css?v=2" data-module data-h="6135" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
     <!-- round 3 (Chronos merged here): replay a past day; its trade file (~0.5 MB) loads only when this card comes into view -->
     <section class="ag-card card dk-lazy" id="pastCard" aria-labelledby="pastH">
       <h2 id="pastH">Replay a past day</h2>
@@ -202,7 +250,7 @@
     </section>
   </div>
   <div class="nqf-panel" id="nqf-perf" data-nqf-panel="perf" role="tabpanel" aria-label="Performance" hidden>
-    <section class="nqx-slot" id="nqx-perf" data-nqx="perf" data-src="x-perf.js?v=2" data-css="x-perf.css?v=2" data-h="640" data-replaces="numCard factsCard" aria-label="Performance" hidden></section>
+    <section class="nqx-slot" id="nqx-perf" data-nqx="perf" data-src="x-perf.js?v=2" data-css="x-perf.css?v=2" data-h="1700" data-replaces="numCard factsCard" aria-label="Performance" hidden></section>
     <section class="ag-card card" id="factsCard" aria-labelledby="factsH">
       <div class="row"><h2 id="factsH">What the testing says</h2><span class="pill warn" id="factsPill">Backtest, not a promise</span></div>
       <div class="facts" id="facts"></div>
@@ -221,7 +269,7 @@
     </section></div>
   </div>
   <div class="nqf-panel" id="nqf-system" data-nqf-panel="system" role="tabpanel" aria-label="System" hidden>
-    <section class="nqx-slot" id="nqx-system" data-nqx="system" data-src="x-system.js?v=2" data-css="x-system.css?v=2" data-h="520" data-replaces="qualCard sceneCard" aria-label="System: PC and bot health" hidden></section>
+    <section class="nqx-slot" id="nqx-system" data-nqx="system" data-src="x-system.js?v=8" data-css="x-system.css?v=8" data-h="1080" data-replaces="qualCard sceneCard" aria-label="System: PC and bot health" hidden></section>
     <section class="ag-card card" id="qualCard" aria-labelledby="qualH">
       <div class="row"><h2 id="qualH">Quality checks</h2><span class="pill" id="qualPill"></span></div>
       <div id="qual"></div>
@@ -236,10 +284,24 @@
       <div class="legend" id="legend"></div>
       <p class="note" id="sceneNote"></p>
     </section>
-    <a class="nqf-roomsln" href="#more"><span>Every NQ room</span><i aria-hidden="true">›</i></a>
+    <a class="nqf-roomsln x-holo" data-z="1" href="#more"><span>Every NQ room</span><i aria-hidden="true">›</i></a>
     <details class="nqf-about"><summary>Read only: this page never trades</summary><p class="foot" id="foot">NQ reads the site's own published files and sends nothing. It cannot start, stop or change a bot, and it never places an order. The eval accounts are MyFundedFutures practice evals (simulated money). A flame burns only when that bot reported in the last 20 minutes. A ~ means an estimate; R = the $ one trade risks.</p></details>
   </div>
   <div class="nqf-panel" id="nqf-more" data-nqf-panel="more" role="tabpanel" aria-label="More" hidden>
+    <!-- critic r3: the plan + the bots' day prose live in More (Trade = cockpit + chart + gates) -->
+    <section class="ag-card card" id="planCard" aria-labelledby="planH">
+      <h2 id="planH">The plan for today</h2>
+      <p class="plan" id="planRule">LIT looks for one trade between 02:00 and 15:30 ET and is flat by 15:55 ET.</p>
+      <p class="lead" id="planNow" hidden></p>
+      <p class="note" id="planNote" hidden></p>
+    </section>
+    <!-- round 3 (Kairos merged here): the trading day on one line -->
+    <section class="ag-card card" id="dayCard" aria-labelledby="dayH">
+      <h2 id="dayH">The bots' day</h2>
+      <div id="dayLine"></div>
+      <a class="dk-more" href="../kairos/">The full day ring (Kairos)</a>
+    </section>
+
     <section class="ag-card card nqf-rooms" id="roomsCard" aria-labelledby="roomsH"><h2 id="roomsH">Every NQ room</h2><div class="tags nqf-doors"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the four pillars: LIT, ATLAS and ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a></div></section>
     <div class="nq-doors" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><a class="btn primary" id="liveDoor" href="live.html" style="display:flex;align-items:center;justify-content:center;flex:1 1 200px;min-height:52px;font-weight:800">LIVE NOW: trades, accounts, setups ›</a><a class="btn" id="chartJump" href="#chartCard" style="display:flex;align-items:center;justify-content:center;flex:0 1 150px;min-height:52px;font-weight:800">Live chart</a></div>
     <!-- critic round 2: the old Week-in-review and Story cards (emoji) live in More on the deck -->
@@ -316,7 +378,7 @@
     if (!/[?&]lanes=0\b/.test(q)) [].forEach.call(d.querySelectorAll('[data-nqx][data-replaces]'), function (s) { var m = d.getElementById('nqf-more'); if (!s.getAttribute('data-src') || !m) return;
       s.getAttribute('data-replaces').split(/\s+/).forEach(function (id) { var o = d.getElementById(id); if (!o) return; var t = d.createElement('template'); t.setAttribute('data-nqf-home', id); o.parentNode.insertBefore(t, o);
         o.setAttribute('data-nqx-moved', s.getAttribute('data-nqx')); if (o.tagName === 'DETAILS' && o.open) { o.setAttribute('data-nqf-open', '1'); o.open = false; } m.appendChild(o); }); }); })();</script>
-  <script>(function () { var d = document, h = (location.hash || '').slice(1), T = ['command', 'trade', 'accounts', 'brain', 'market', 'ports', 'journal', 'perf', 'system', 'more'], A = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports' }, k = h.toLowerCase(), t = null;
+  <script>(function () { var d = document, h = (location.hash || '').slice(1), T = ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system', 'more'], A = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports', world: 'worlds', landscape: 'worlds', supercore: 'core', sim: 'core', sims: 'core' }, k = h.toLowerCase(), t = null;
     if (/[?&]tabs=all\b/.test(location.search)) { [].forEach.call(d.querySelectorAll('[data-nqf-panel]'), function (p) { p.hidden = false; }); return; }
     if (T.indexOf(k) >= 0) t = k; else if (A[k]) t = A[k]; else if (/^[A-Za-z][\w-]{0,80}$/.test(h)) { var e = d.getElementById(h); if (e && e.getAttribute('data-nqx-moved')) e = d.getElementById('nqx-' + e.getAttribute('data-nqx-moved')); var p = e && e.closest && e.closest('[data-nqf-panel]'); if (p) t = p.getAttribute('data-nqf-panel'); }
     if (!t) { try { t = sessionStorage.getItem('nqf.tab'); } catch (x) { t = null; } }
@@ -351,6 +413,6 @@
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=4" defer></script><script src="x-frame-cmd.js?v=3" defer></script>
+<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=71" defer></script><script src="x-frame-cmd.js?v=71" defer></script>
 </body>
 </html>

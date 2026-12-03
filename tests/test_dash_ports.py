@@ -85,6 +85,16 @@ const out = {};
       svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
     if (shots) { await p.click('.xp-port[data-port="trades"] .xp-port-btn'); await p.screenshot({ path: shots + '/01-ports-390-nopc.png', fullPage: true }); }
   }
+  // demo: a fixture, never the real files, DEMO on screen
+  {
+    const { p, errs } = await page(390, 844), got = [];
+    p.on('request', (r) => { if (/\.json(\?|$)/.test(r.url()) || /ntfy/.test(r.url())) got.push(r.url()); });
+    await p.goto(base + 'nq/lab-ports.html?demo=1&now=' + now, { waitUntil: 'load' });
+    await p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
+    out.demo = await p.evaluate(() => ({ text: document.getElementById('ports').innerText, n: document.querySelectorAll('.xp-port').length,
+      score: (document.querySelector('.xp-score-n') || {}).textContent }));
+    out.demo_fetch = got; out.demo_errs = errs;
+  }
   // b: the stream ports + privacy, through the core and a mounted raw set
   {
     const { p, errs } = await page(390, 844);
@@ -103,6 +113,7 @@ const out = {};
         ticksOff: st({ lite: Object.assign({}, f5, { tr: { on: false, d: 312, l: '2026-12-02' } }) }, 'ticks').state,
         ticksOld: st({ lite: Object.assign({}, f5, { tr: { on: true, d: 300, l: '2026-11-24' } }) }, 'ticks'),
         roll7: st({ dec: { summary: { roll_day: '2026-12-10' } } }, 'roll'), roll2: st({ dec: { summary: { roll_day: '2026-12-05' } } }, 'roll').state,
+        brief1: st({ brief: { day: '2026-12-01', built_at: '2026-12-01T11:25:59Z' } }, 'brief').label, liq1: st({ liq: { for_session: '2026-12-01', asof: '2026-11-30T17:00:00-0500' } }, 'liq').label,
         notAsked: st({}, 'brief').state, failed: st({ brief: null }, 'brief').state, nodate: st({ brief: {} }, 'brief').state,
       };
     }, [+now, fresh(300), fresh(7200), fresh(18000), fresh(300, { ck: { srv: 1, nt: [0, 0, 1] } }), fresh(300, { ck: { srv: 1, nt: [1, 1, 0] } })]);
@@ -111,6 +122,21 @@ const out = {};
       const el = document.getElementById('ports');
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
     }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
+    // a 3D engine that throws, or says quality high but never draws: the SVG poster must stay (never a blank box)
+    out.b_poster = await p.evaluate(async (now) => {
+      const real = window.NQX.gl, res = {};
+      for (const kind of ['throws', 'nodraw']) {
+        window.NQX.gl = kind === 'throws' ? { view: () => { throw new Error('no webgl'); } }
+          : { view: () => ({ frames: 0, quality: 'high', mode: 'blit', remove() {} }), ready: Promise.resolve({ quality: 'high' }) };
+        const host = document.createElement('div'); host.style.width = '360px'; document.body.appendChild(host);
+        window.NQX.ports.mount(host, { now, raw: { health: { built_t: now / 1000 - 600, status: 'green', say: 'ok' } } });
+        await new Promise((r) => setTimeout(r, 1500));
+        const bay = host.querySelector('.xp-bay'), svg = host.querySelector('.xp-bay-svg');
+        res[kind] = { bay: !!bay, is3d: bay ? bay.classList.contains('is-3d') : null, svgVisible: svg ? getComputedStyle(svg).opacity !== '0' && svg.getBoundingClientRect().height > 100 : false };
+        host.remove();
+      }
+      window.NQX.gl = real; return res;
+    }, +now);
     out.b_text = await p.evaluate(() => { const c = document.getElementById('ports').cloneNode(true); c.querySelectorAll('.x-odo').forEach((x) => { x.textContent = x.getAttribute('data-n') || ''; }); return c.textContent; });
     out.b_health = await p.evaluate((now) => window.NQX.ports.health({ now, noStreams: true, feed: { json: (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null), pc: { cached: () => null, latest: () => Promise.resolve(null) } } }), +now);
     out.b_errs = errs;
@@ -129,9 +155,9 @@ const out = {};
     // without x-design v6 (the lane's own look): still every port, no sideways scroll
     const k = await page(390, 844);
     await k.p.goto(base + 'nq/lab-ports.html?nopc=1&nokit=1&now=' + now, { waitUntil: 'load' });
-    await k.p.waitForSelector('.xp-port');
+    await k.p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
     out.c_nokit = await k.p.evaluate(() => [document.querySelectorAll('.xp-port').length, document.documentElement.scrollWidth - innerWidth, !!document.querySelector('.xp-nokit')]);
-    out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForSelector('.xp-port');
+    out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
       return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, notLiveStale: document.querySelectorAll('.xp-port:not(.is-live):not(.is-stale)').length, ages: document.querySelectorAll('.xp-port .x-age').length,
         staleChip: [...document.querySelectorAll('.xp-port[data-port="trades"] .x-age')].map((x) => x.textContent)[0] || null })); });
     if (shots) await d.p.screenshot({ path: shots + '/03-ports-1440.png', fullPage: true });
@@ -176,11 +202,18 @@ def main():
     a = {x["id"]: x for x in o["a"]}
     check("a 15 ports", len(a) == 15, list(a))
     check("a trades.json STALE · Nov 18", a["trades"]["state"] == "stale" and a["trades"]["label"] == "STALE · Nov 18", a["trades"])
-    check("a brief STALE · Dec 1", a["brief"]["label"] == "STALE · Dec 1", a["brief"])
-    check("a liquidity map STALE · Dec 1", a["liq"]["label"] == "STALE · Dec 1", a["liq"])
+    bday = json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("day")
+    lday = json.load(open(os.path.join(NQ, "hubs", "liquidity.json"), encoding="utf-8")).get("for_session")
+    check("a brief: LIVE only when it is for today (Dec 3)", (a["brief"]["state"] == "live") == (bday == "2026-12-03"), (bday, a["brief"]))
+    check("a liquidity map: LIVE only when it is for today", (a["liq"]["state"] == "live") == (lday == "2026-12-03"), (lday, a["liq"]))
+    check("b a Dec 1 brief / map on Dec 3 = STALE · Dec 1", o["b"]["brief1"] == "STALE · Dec 1" and o["b"]["liq1"] == "STALE · Dec 1", o["b"])
     parts = {p["k"]: p for p in a["vol"]["parts"] or []}
     check("a VIX/regime/bias STALE, regime part Nov 27", a["vol"]["state"] == "stale" and parts.get("Regime", {}).get("date") == "Nov 27"
           and parts["Regime"]["state"] == "stale", a["vol"])
+    bv = (json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("market") or {}).get("vix") or {}
+    vb = parts.get("VIX (brief)", {})
+    check("a VIX part comes from brief.json (LIT's source) with its own date", vb.get("date") and bv.get("date") and vb["date"].split()[-1] == str(int(bv["date"][-2:])), (vb, bv))
+    check("a ports.json VIX shown as its own file + date, never as LIT's band", "ports.json VIX" in parts and "LIT" not in (a["vol"]["value"] or ""), a["vol"])
     check("a bias part dated + stale", parts.get("Bias", {}).get("state") == "stale" and parts["Bias"]["date"], parts.get("Bias"))
     check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "nt", "bars")), [a[k] for k in ("pc", "nt", "bars")])
     live = sum(1 for x in a.values() if x["state"] == "live")
@@ -197,6 +230,11 @@ def main():
         check("a 3D off (headless = software GL) -> the SVG poster shows", g["q"] != "off" or g["svgShown"], g)
     else:
         print("SKIP a x-gl checks (x-gl not on this checkout)")
+    dm = o["demo"]
+    check("demo: no real file / ntfy fetched", not o["demo_fetch"], o["demo_fetch"])
+    check("demo: DEMO visible, 15 ports", "DEMO" in dm["text"] and dm["n"] == 15, dm["text"][:200])
+    check("demo: no console error", not o["demo_errs"], o["demo_errs"])
+    check("score text is the plain number (no 0-9 odometer strip)", (dm["score"] or "").strip().isdigit() and len(dm["score"].strip()) <= 2, dm["score"])
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
@@ -209,6 +247,8 @@ def main():
     check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name") and any(x["id"] == "nt" and x["state"] == "down" for x in h.get("ports", [])), h)
     check("b health(): matches the section's count", h.get("live") == sum(1 for x in a.values() if x["state"] == "live"), (h, [x["state"] for x in a.values()]))
     check("b not asked = NO DATE, failed = DOWN, no date = NO DATE", (b["notAsked"], b["failed"], b["nodate"]) == ("unknown", "down", "unknown"), b)
+    for k, v in (o.get("b_poster") or {}).items():
+        check(f"b 3D {k}: SVG poster shows, no empty box", v["bay"] and not v["is3d"] and v["svgVisible"], v)
     t = o["b_text"] or ""
     check("b privacy: no BLITZ / acctc / long id on screen", not re.search(r"blitz|acctc|acctrb|\d{6,}", t, re.I), re.findall(r"blitz|acctc|\d{6,}", t, re.I))
     check("b no console error", not o["b_errs"], o["b_errs"])

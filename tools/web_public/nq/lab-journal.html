@@ -11,8 +11,8 @@
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="x-design.css?v=6">
-<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=6"></script>
+<link rel="stylesheet" href="x-design.css?v=7">
+<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
 <link rel="stylesheet" href="x-gl.css?v=2">
 <script defer src="x-gl.js?v=2"></script>
 <link rel="stylesheet" href="x-journal.css?v=1">
@@ -25,7 +25,7 @@
 <script type="module">
   import './x-journal.js?v=1';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
   const demo = /[?&]demo=1\b/.test(location.search);
-  const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo });
+  const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo, title: true });
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
   // the page's own data path (what the frame lane passes): the PC status post + the chart posts (the bot's fills + recent 5-min bars)
   async function chartPosts(lite) {
