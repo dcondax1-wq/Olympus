@@ -1,0 +1,52 @@
+== COLD (first visit) {"ttfb": 410, "dcl": 1252, "load": 1579, "paint": {"first-paint": 1060, "first-contentful-paint": 1060}, "sw": true}
+  LCP cand {'t': 1060, 'size': 320, 'url': '', 'el': 'B in nqfPc', 'txt': 'PC'}
+  LCP cand {'t': 1232, 'size': 1088, 'url': '', 'el': 'SPAN.oly-veil-pre in undefined', 'txt': 'OLYMPUS'}
+  LCP cand {'t': 2500, 'size': 2128, 'url': '', 'el': 'B.xc-big.none in nqfCmd', 'txt': '—'}
+  LCP cand {'t': 3320, 'size': 15372, 'url': '', 'el': 'B.xc-big.bad in nqfCmd', 'txt': '-$424'}
+  render-blocking (end ms, url):
+    [855, '/olympus/olympus.js?v=o31']
+    [838, '/nq/nqtheme.css?v=11']
+    [811, '/nq/x-design.css?v=7']
+    [810, '/olympus/warp.css?v=w3']
+    [800, '/nq/x-frame.css?v=5']
+    [760, '/nq/x-gl.css?v=2']
+    [702, '/nq/nq.css?v=a12']
+    [615, '/olympus/agora.css?v=a11']
+    [547, '/olympus/olympus.css?v=o7']
+  resources finishing last before LCP (start, end, blocking, type, url, KB):
+    [3249, 3294, 'non-blocking', 'fetch', '/nq/hubs/news.json', 0]
+    [3250, 3292, 'non-blocking', 'fetch', '/nq/hubs/intermarket.json', 0]
+    [3248, 3284, 'non-blocking', 'fetch', '/nq/hubs/dayplan.json', 0]
+    [2911, 3043, 'non-blocking', 'fetch', 'https://ntfy.sh/olympus-nq-status-dec434bd8a54f135-bars/json?poll=1&si', 0]
+    [2899, 2957, 'non-blocking', 'fetch', '/nq/hubs/index.json', 1]
+    [2812, 2878, 'non-blocking', 'fetch', '/nq/roi_ledger.json', 1]
+    [2812, 2873, 'non-blocking', 'fetch', '/business/forecast.json', 1]
+    [2811, 2868, 'non-blocking', 'fetch', '/business/payday.json', 1]
+    [2403, 2841, 'non-blocking', 'script', '/nq/brainnow.js?v=1', 4]
+    [2591, 2824, 'non-blocking', 'fetch', '/sw.js', 0]
+== WARM (same browser, SW + cache) {"ttfb": 3, "dcl": 499, "load": 508, "paint": {"first-paint": 172, "first-contentful-paint": 308}, "sw": true}
+  LCP cand {'t': 308, 'size': 900, 'url': 'https://dcondax1-wq.github.io/nq/icon.svg', 'el': 'IMG in nqfTop', 'txt': ''}
+  LCP cand {'t': 448, 'size': 1088, 'url': '', 'el': 'SPAN.oly-veil-pre in undefined', 'txt': 'OLYMPUS'}
+  LCP cand {'t': 1196, 'size': 2128, 'url': '', 'el': 'B.xc-big.none in nqfCmd', 'txt': '—'}
+  LCP cand {'t': 2240, 'size': 15372, 'url': '', 'el': 'B.xc-big.bad in nqfCmd', 'txt': '-$424'}
+  render-blocking (end ms, url):
+    [108, '/olympus/warp.css?v=w3']
+    [66, '/nq/nqtheme.css?v=11']
+    [64, '/nq/x-frame.css?v=5']
+    [63, '/nq/x-design.css?v=7']
+    [62, '/nq/x-gl.css?v=2']
+    [57, '/nq/nq.css?v=a12']
+    [54, '/olympus/olympus.js?v=o31']
+    [51, '/olympus/agora.css?v=a11']
+    [50, '/olympus/olympus.css?v=o7']
+  resources finishing last before LCP (start, end, blocking, type, url, KB):
+    [2159, 2194, 'non-blocking', 'fetch', '/board/board.json', 0]
+    [1997, 2126, 'non-blocking', 'fetch', 'https://ntfy.sh/olympus-nq-status-dec434bd8a54f135-bars/json?poll=1&si', 0]
+    [2046, 2048, 'non-blocking', 'script', '/nq/plancore.js?v=4e6', 0]
+    [1898, 2045, 'non-blocking', 'fetch', '/nq/roi_ledger.json', 0]
+    [2033, 2035, 'non-blocking', 'script', '/nq/plan.js?v=4e6', 0]
+    [2029, 2032, 'non-blocking', 'script', '/nq/briefcore.js?v=1', 0]
+    [1897, 2016, 'non-blocking', 'fetch', '/business/forecast.json', 0]
+    [1998, 2004, 'non-blocking', 'script', '/nq/briefme.js?v=1', 0]
+    [1696, 1936, 'non-blocking', 'fetch', '/sw.js', 0]
+    [1896, 1936, 'non-blocking', 'fetch', '/business/payday.json', 0]
