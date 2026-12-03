@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-11-28",
+ "updated": "2026-12-03",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
  "items": [
   {
@@ -906,6 +906,33 @@
    "recommend_why": "Honest answer: yes only while LIT trades like 2026, and it is in a dry spell now. The kit is ready, so the buy takes about 15 minutes the day LIT shows a good stretch (for example Zlarior room back above $2,000). Buying into a 2025-like stretch loses about $300 to $600.",
    "revisit": "when the Zlarior 50K room is back above $2,000 or LIT has two good weeks",
    "valued": "2026-11-27 tools/roi_build.py (price $165, 6 months, 1,000 paths a market, fees counted; $ a month = net 6 months / 6)",
+   "answered": null
+  },
+  {
+   "id": "first-payout-min-50k-25k2",
+   "question": "Funded 50K and funded 25K #2: take the FIRST payout at MFFU's minimum ($500 at $2,600 / $250 at $1,350), like ATLAS?",
+   "why": "You said for ATLAS: take it sooner so we can buy more accounts. Same rule on the next two funded Builders: the first request on the first day MFFU allows one, then the max ($2,000 / $1,000) every time. Only 4 payouts per Builder, so one of them is small.",
+   "impact": "50K, 90 days: +$58 (Jan-Jun-like), +$52 (Jul-Oct-like), +$9 (2021-25) to you, first cash about 4 days sooner. 25K #2, 90 days: -$13 / -$9 / +$13 (a tie), first cash 1-1.5 weeks sooner. Over a full year if both survive: about -$250 to -$300 in a 2026-like market (+$20 in 2021-25). Same risk of losing the account.",
+   "impact_usd": 14,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/payoutmax-2026-12-02/RESULT_fan50k.md",
+   "applies": "YES = engine/funded_life first_at_min for the funded 50K + 25K #2 plans (like account_b.ATLAS_FIRST_AT_MIN); the payout push / alert only, never sizing or strategy. The lead wires it after a yes. A note '50K only' = the 50K alone.",
+   "added": "2026-12-03",
+   "usd_month": 14,
+   "usd_month_by": {
+    "jan_jun": 15,
+    "jul_oct": 14,
+    "y2021_25": 7
+   },
+   "risk": "No extra risk of losing the account (5.1% vs 5.2% before payout 1 on the 50K). The cost is a smaller payout slot: about $110 a year on the 50K and $150-190 on the 25K #2 in a 2026-like market.",
+   "recommend": "yes",
+   "recommend_why": "On the 50K it pays more in every market at 90 days and sooner; the year-end cost is 2%. On the 25K #2 it is your call: same money at 90 days, cash a week sooner, about $170 less over a year. Answer '50K only' if you want just the 50K.",
+   "valued": "2026-12-03 research/payoutmax-2026-12-02/fan50k.py (same engine + paths as payoutmax; $ to you after MFFU's 80%; $ a month = 90-day difference of both accounts / 3)",
    "answered": null
   }
  ],
