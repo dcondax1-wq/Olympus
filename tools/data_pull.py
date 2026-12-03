@@ -144,6 +144,21 @@ def complete_days(out_dir: str = OUT) -> list:
     return out
 
 
+def _has_rows(files: dict, day_dir: str, path: str) -> bool:
+    """A bars file with rows: the manifest's count, else (a pc-data day of the first dock version) the file itself, decoded."""
+    info = files.get(path)
+    if not isinstance(info, dict):
+        return False
+    if "rows" in info:
+        return bool(info.get("rows"))
+    try:
+        from engine import pcbars
+        with open(os.path.join(day_dir, *path.split("/")), "rb") as fh:
+            return len(pcbars.decode(fh.read())) > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DATA) -> tuple:
     """({tf: frame of the preferred root}, [notes]) over every pulled day."""
     import pandas as pd
@@ -159,10 +174,14 @@ def gather(out_dir: str, sym: str, days: list | None = None, data_dir: str = DAT
             continue
         files = man.get("files") or {}
         for tf in ("1m", "5m"):
-            root = next((r for r in PREFER[sym] if (files.get(f"bars/{r}_{tf}.csv.gz") or {}).get("rows")), None)
+            root = next((r for r in PREFER[sym] if _has_rows(files, d, f"bars/{r}_{tf}.csv.gz")), None)
             if root is None:
                 continue
             code = _contract_code((man.get("chart") or {}).get(root))
+            if anchor and not code:                     # e5-datapath: a pc-data day packed before the dock wrote the contract:
+                notes.append(f"{sym} {day}: {root} {tf} chart contract unknown (no 'chart' in its manifest): nothing imported "
+                             f"for this day (fails closed at the roll); the PC's next pack carries it")
+                continue
             if anchor and code and code != anchor:
                 notes.append(f"{sym} {day}: chart on {man['chart'][root]} but data/{sym}_rolls.json is anchored to {anchor}: "
                              f"record the roll first (docs/ROLL_DEC_2026.md), nothing imported for this day")
