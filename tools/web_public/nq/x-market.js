@@ -471,11 +471,13 @@
   /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
   // the design's age-chip markup (x-age[data-age]); a daily file is 'min' while it is the current trading day's, 'stale' after
   function chipEl(lvl, txt) { var V5 = { live: 'fresh', min: 'fresh', stale: 'stale', none: 'none', demo: 'demo' }, e = el('span', 'x-age x-age--' + V5[lvl], txt); e.setAttribute('data-age', lvl); e.setAttribute('role', 'status'); return e; }
-  function ageChip(S, ymd) {
+  function ageChip(S, ymd, lag) {
     if (S.demo) return chipEl('demo', 'DEMO');
     if (!ymd) return chipEl('none', 'no data');
+    var d = DS();                         // one shared code path: x-design age(ts, {tradingDay, lag}) (weekdays in New York time)
+    if (d && d.age) { try { var o = { tradingDay: true, lag: lag || 1 }; if (S.pinned) o.now = S.now() * 1000; return d.age(etEpoch(ymd, 720) * 1000, o).el; } catch (e) { /* our own below */ } }
     var b = behind(ymd, S.today);
-    return b ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
+    return b > (lag || 1) - 1 ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
@@ -624,7 +626,7 @@
     var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
     var cy = ymdOfT(S.econT), cb = behind(cy, S.today);
     var c = card('xm-news', 'Next news', pill(up.length ? String(up.length) : '0', up.length ? 'mid' : 'ok'),
-      S.demo ? ageChip(S, cy) : cb > 5 ? chipEl('stale', 'STALE · ' + dayLabel(cy)) : chipEl(cy ? 'min' : 'none', cy ? 'cal ' + dayLabel(cy) : 'no data'), 'news');
+      ageChip(S, cy, 6), 'news');
     refs.newsCd = [];
     if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar.' : 'No calendar file reached.');
     var list = el('div', 'xm-nlist');
@@ -789,7 +791,7 @@
     var S = {
       now: function () { return t0 != null ? t0 + (Date.now() / 1000 - w0) : Date.now() / 1000; },
       brief: D.brief, econ: D.econ, newsWeek: D.newsWeek, wa: D.wa, cal: D.cal, lr: D.lr, bias: D.bias, liq: D.liq, hubNews: D.hubNews, health: D.health,
-      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo
+      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo, pinned: t0 != null
     };
     S.econT = D.econ ? parseT(D.econ.built) : D.newsWeek ? parseT(D.newsWeek.built) : null;
     S.evs = newsEvents(D.econ, D.newsWeek);
