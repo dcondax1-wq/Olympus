@@ -100,6 +100,8 @@ const gapSrc = { trades: { upto: { live_lit: '2026-11-18' }, trades: [T({ day: '
   lite: { at: { t: tsE('2026-11-30', '12:00'), a: [{ id: 'atlas', tr: [[tsE('2026-11-27', '10:00'), tsE('2026-11-27', '10:30'), 1, 1, 0, 0, 0, 'TARGET', 200, 2]] }] } } };
 out.gaps = C.room(gapSrc).gaps;
 out.short = C.room({ trades: gapSrc.trades, lite: { at: { t: tsE('2026-11-30', '12:00'), a: [gapSrc.lite.at.a[0], { id: 'mffu50k_eval', tr: [] }, { id: 'rapid', tr: [[tsE('2026-11-27', '10:00'), tsE('2026-11-27', '10:30'), 1, 1, 0, 0, 0, 'x', 5, 1]] }] } } }).gaps;
+out.merge = C.collect({ wr: { today: '2026-11-27', weeks: [{ accounts: [{ id: 'z50k', trades: [{ day: '2026-11-27', in_t: tsE('2026-11-27', '10:10'), in_hm: '10:10', usd: 304.1, r: 1.93, side: 'LONG', bot: 'ATLAS', mode: 'live' }] }] }] },
+  lite: { at: { t: 1, a: [{ id: 'rapid', tr: [[tsE('2026-11-27', '10:10'), tsE('2026-11-27', '10:25'), 1, 1, 0, 0, 0, 'TARGET', 304.1, null]] }] } } }).live.map((t) => [t.acct, t.bot, t.r, t.usd]);
 out.nogap = C.room({ trades: gapSrc.trades, wr: { today: '2026-11-30', weeks: [{ key: '2026-11-16', accounts: [] }] }, lite: gapSrc.lite }).gaps;
 console.log(JSON.stringify(out));
 """
@@ -140,6 +142,8 @@ def node():
     check("b. money / R words", o["money"] == ["+$1,235", "−$12.50", "$0", "–", "−1.03R", "+6.60R"], o["money"])
     check("b. coverage: a stretch no source covers is a gap (ledger to Nov 18, PC fills from Nov 27 = Nov 19-26); the weekly book closes it",
           o["gaps"] == [["2026-11-19", "2026-11-26"]] and o["nogap"] == [] and o["short"] == [["2026-11-19", "2026-11-26"]], (o["gaps"], o["nogap"]))
+    check("b. one list with Journal: a book row with the same minute + side + $ as a PC fill on another account = one trade, on the fill's account, keeping the book's bot tag and R",
+          o["merge"] == [["rapid", "ATLAS", 1.93, 304.1]], o["merge"])
     check("b. red team: junk feeds never throw", o["junk"] == "ok", o["junk"])
 
 

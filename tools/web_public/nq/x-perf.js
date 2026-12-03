@@ -113,6 +113,18 @@
           side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null, bot: tags[ak + '|' + Math.round(+r[0] / 60) + '|' + r2(r[8])] || null }, 'pc');
       });
     });
+    // one list with Journal: a book-only row (week_review) with the same entry minute + side + $ as a PC fill on another account is
+    // the same trade filed under the wrong account: keep the fill (the broker's account), drop the book row
+    order = order.filter(function (k) {
+      var t = map[k]; if (t.from.length !== 1 || t.from[0] !== 'wr' || !okN(t.t)) return true;
+      var m = Math.round(t.t / 60);
+      var hit = null;
+      order.forEach(function (k2) { var u = map[k2]; if (!hit && u !== t && u.from.indexOf('pc') >= 0 && u.acct !== t.acct && okN(u.t) && Math.round(u.t / 60) === m && r2(u.usd) === r2(t.usd) && (!t.side || !u.side || String(t.side).toUpperCase() === String(u.side).toUpperCase())) hit = u; });
+      if (!hit) return true;
+      for (var f in t) if (hit[f] == null && t[f] != null && f !== 'acct') hit[f] = t[f];          // the book's bot tag / R carry over
+      hit.from.push('wr');
+      return false;
+    });
     var live = order.map(function (k) { return map[k]; });
     live.forEach(function (t) {
       var e = okN(t.t) ? et(t.t) : null;
