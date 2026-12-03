@@ -14,7 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REAL = set(['0c064516a0ec5302', 'f9f6d07ef81e1c00', '25dcece36ebd3d3c', '413796c28a957ba7', 'dde66966c76b6d05'])
-CTX = [re.compile(r'(?<=[A-Za-z_\-])\d*?(\d{4})(?![0-9])'), re.compile(r'(?<=["\'])0+(\d{4})(?=["\'])'), re.compile(r'(?:…\s?|··|\.\.\.)(\d{4})(?![0-9])'),
+CTX = [re.compile(r'(?:(?<=[A-Za-z_])|(?<=[A-Za-z0-9]-))\d*?(\d{4})(?![0-9])'),   # "-6017" alone is an amount, not an id re.compile(r'(?<=["\'])0+(\d{4})(?=["\'])'), re.compile(r'(?:…\s?|··|\.\.\.)(\d{4})(?![0-9])'),
        re.compile(r'(?<=["\'])(\d{4})(?=["\'])'), re.compile(r'\b(?:ending|ends|account|acct|last4|l4) (\d{4})(?![0-9])')]
 SKIP_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".glb", ".zip", ".pdf", ".ico", ".woff", ".woff2", ".mp3", ".wav", ".mp4")
 
