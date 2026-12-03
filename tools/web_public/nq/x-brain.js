@@ -356,7 +356,7 @@ const chip = (sec, warn, bad, demo) => {
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
   const D = DZ();
-  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
+  if (D) { try { const c = D.card({ title: o.title, icon: o.icon, z: o.z, live: o.live, micro: o.micro, ts: o.ts === undefined ? undefined : o.ts === null ? null : o.ts, demo: o.demo, ageOpts: { now: AGE.now, fresh: 120, stale: o.stale || 3600 }, cls: `xb-card ${o.cls || ''}` }); return { el: c.el, body: c.body }; } catch (_) { /* ours */ } }
   const el = h('section', `xb-card xb-own ${o.cls || ''}`), head = h('header', 'xb-head'), ht = h('div', 'xb-ht');
   ht.appendChild(icon(o.icon)); ht.appendChild(h('h3', '', o.title)); head.appendChild(ht);
   if (o.ts !== undefined || o.demo) head.appendChild(chip(o.ts === null || o.ts === undefined ? null : AGE.now - o.ts, 20 * 60, o.stale || 3600, o.demo));
@@ -650,7 +650,7 @@ function draw(root, M, S, only1) {
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
-  const mind = panel({ title: 'Brain', icon: 'brain', ts: M.t, demo: S.demo, cls: 'xb-mind' });
+  const mind = panel({ title: 'Brain', icon: 'brain', z: 3, live: true, micro: 'SRC PC post', ts: M.t, demo: S.demo, cls: 'xb-mind' });
   if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
@@ -672,7 +672,7 @@ function draw(root, M, S, only1) {
   root.appendChild(mind.el);
   if (only1) return { stage, tilt, count: null, bar: null };
   // 2. the decision log as holo cards: each real check path, the verdict decoding in
-  const dc = panel({ title: 'Decisions', icon: 'layers', ts: M.decisions.length ? M.decisions[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-decs' });
+  const dc = panel({ title: 'Decisions', icon: 'layers', z: 2, micro: 'SRC bx · glog · trades', ts: M.decisions.length ? M.decisions[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-decs' });
   const list = h('div', 'xb-dlist', '', { role: 'list', 'aria-label': 'The last decisions the bots made' });
   if (!M.decisions.length) list.appendChild(h('p', 'xb-muted', 'No decisions logged in this post.'));
   M.decisions.slice(0, 6).forEach((d, i) => {
@@ -684,12 +684,15 @@ function draw(root, M, S, only1) {
     const path = h('div', 'xb-path', '', { 'aria-label': d.path.map((p) => `${p.label} ${p.ok ? 'passed' : 'failed'}`).join(', ') });
     d.path.forEach((p) => { const st = h('span', `xb-step${p.ok ? ' xb-pass' : ' xb-failstep'}`, '', { title: `${p.label}${p.txt ? ': ' + p.txt : ''}` }); path.appendChild(st); });
     c.appendChild(path);
+    if (D && typeof D.holo === 'function') { try { D.holo(c, { z: 1 }); } catch (_) { /* plain */ } }
     list.appendChild(c);
   });
   dc.body.appendChild(list); root.appendChild(dc.el);
+  if (S.scanned && D && typeof D.scan === 'function') for (const c of [mind.el, dc.el]) { try { D.scan(c); } catch (_) { /* none */ } }
+  S.scanned = true;
   decodeIn(list);
   // 3. watching now: the window, the VIX band, the levels
-  const wn = panel({ title: 'Watching now', icon: 'eye', ts: M.t, demo: S.demo, cls: 'xb-watch' });
+  const wn = panel({ title: 'Watching now', icon: 'eye', z: 1, ts: M.t, demo: S.demo, cls: 'xb-watch' });
   const grid = h('div', 'xb-wgrid x-grid');
   const su = M.setups, win = h('div', 'xb-tile x-tile xb-setups');
   const wk = h('span', 'xb-k x-tile__k'); wk.appendChild(icon('target', 14)); wk.appendChild(h('span', '', 'Setups today')); win.appendChild(wk);

@@ -204,8 +204,8 @@
 .xb-dec.xb-dec-no { border-color: rgba(255, 77, 106, .28); }
 .xb-dtop { display: flex; align-items: center; gap: 8px; }
 .xb-dtop .xb-age, .xb-dtop .x-age { margin-left: auto; }
-.xb-dsrc { font: 600 12px/1 var(--x-mono, ui-monospace, Menlo, monospace); color: var(--xb-mut); text-transform: uppercase; letter-spacing: .08em; }
-.xb-verdict { margin: 6px 0 8px; font: 600 14px/1.35 var(--x-mono, ui-monospace, Menlo, monospace); color: var(--xb-tx); overflow-wrap: anywhere; }
+.xb-dsrc { font: 600 12px/1 var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); color: var(--xb-mut); text-transform: uppercase; letter-spacing: .08em; }
+.xb-verdict { margin: 6px 0 8px; font: 600 14px/1.35 var(--x-data, var(--x-mono, ui-monospace, Menlo, monospace)); color: var(--xb-tx); overflow-wrap: anywhere; }
 .xb-dec-no .xb-verdict { color: var(--xb-bad); }
 .xb-path { display: flex; gap: 4px; }
 .xb-step { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
