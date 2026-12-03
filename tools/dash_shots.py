@@ -20,7 +20,7 @@ import sys
 import threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = {"dash-critic", "dash6-brief"}
+SKIP = {"dash-critic", "dash6-brief", "dash7-critic", "dash7-brief"}
 
 METRICS_JS = r"""(sel) => {
   const root = document.querySelector(sel) || document.body;
@@ -59,16 +59,19 @@ def sh(args, cwd=ROOT, check=True):
     return r
 
 
-def build(wt: str) -> dict:
-    """worktree = origin/dash-frame + every origin/dash-<lane>; returns {merged, conflicts, heads}"""
-    sh(["git", "fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*"])
+def build(wt: str, base: str = "origin/dash-frame", pats: str = r"dash-[a-z0-9]+") -> dict:
+    """worktree = base + every origin branch matching pats (a regex on the branch name); returns {merged, conflicts, heads}"""
+    sh(["git", "fetch", "-q", "origin", "+refs/heads/dash*:refs/remotes/origin/dash*"])
+    if base.startswith("origin/"):
+        sh(["git", "fetch", "-q", "origin", f"+refs/heads/{base[7:]}:refs/remotes/{base}"], check=False)
     refs = [l.split() for l in sh(["git", "for-each-ref", "--format=%(refname:short) %(objectname:short)", "refs/remotes/origin/"]).stdout.splitlines()]
-    lanes = sorted(r[0].split("/", 1)[1] for r in refs if re.match(r"origin/dash-[a-z0-9]+$", r[0]) and r[0].split("/", 1)[1] not in SKIP | {"dash-frame"})
-    heads = {r[0].split("/", 1)[1]: r[1] for r in refs if r[0].startswith("origin/dash")}
+    lanes = sorted(r[0].split("/", 1)[1] for r in refs if re.fullmatch("origin/(" + pats + ")", r[0])
+                   and r[0].split("/", 1)[1] not in SKIP and r[0] != base)
+    heads = {r[0].split("/", 1)[1]: r[1] for r in refs if r[0].startswith("origin/dash") or r[0] == base}
     if os.path.isdir(wt):
         sh(["git", "worktree", "remove", "--force", wt], check=False)
     sh(["git", "worktree", "prune"])
-    sh(["git", "worktree", "add", "-q", "--force", "-B", "critic-scratch", wt, "origin/dash-frame"])
+    sh(["git", "worktree", "add", "-q", "--force", "-B", "critic-scratch", wt, base])
     sh(["git", "config", "user.email", "critic@local"], cwd=wt)
     sh(["git", "config", "user.name", "critic"], cwd=wt)
     merged, conflicts = [], {}
@@ -216,10 +219,12 @@ def main() -> None:
     ap.add_argument("--wt", default=os.environ.get("CRITIC_WT", os.path.join(os.path.dirname(ROOT), "critic-scratch")))
     ap.add_argument("--no-merge", action="store_true", help="reuse the worktree as it is")
     ap.add_argument("--only", default="")
+    ap.add_argument("--base", default="origin/dash-frame", help="tree to merge lanes into (v7: origin/pc)")
+    ap.add_argument("--lanes", default=r"dash-[a-z0-9]+", help="regex of lane branch names (v7: dash7-[a-z0-9]+|dash-worlds|dash-core|dash-features)")
     ap.add_argument("--live", default="", help="shoot this published URL (real data) instead of a local merge")
     a = ap.parse_args()
     out = os.path.join(a.out, f"round{a.round}")
-    info = {"live": a.live} if a.live else ({} if a.no_merge else build(a.wt))
+    info = {"live": a.live} if a.live else ({} if a.no_merge else build(a.wt, a.base, a.lanes))
     m = shots("" if a.live else os.path.join(a.wt, "tools", "web_public"), out, [x for x in a.only.split(",") if x] or None, a.live)
     m["build"] = info
     compact(out)
