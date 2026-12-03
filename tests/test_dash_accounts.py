@@ -213,6 +213,18 @@ def part_g(br, origin):
     ctx.close()
 
 
+def part_h(br, origin):
+    """motion r1: mounting moves nothing. A slow feed keeps the skeleton up; the swap to the real vaults must not shift the page (CLS < 0.05)"""
+    ctx, p, errs, off = lab(br, origin)
+    p.evaluate("""() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift' });
+      const w = document.getElementById('wall'); window.__wall.destroy(); window.__wall = window.NQX.accounts.mount(w, { base: './', demo: true }); }""")
+    p.wait_for_selector(".xa-vault", timeout=30000)
+    p.wait_for_timeout(900)
+    o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => s.getAttribute('width') === '84' && s.getAttribute('height') === '84') })")
+    check("h. mount = no page jump (CLS < 0.05 over the remount), ring svgs carry a fixed 84 x 84 size", o["cls"] < 0.05 and o["svg"], o)
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -243,6 +255,7 @@ def main():
                 part_e(br, origin)
                 part_f(br, origin)
                 part_g(br, origin)
+                part_h(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
