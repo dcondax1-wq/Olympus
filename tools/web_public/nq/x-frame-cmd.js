@@ -248,7 +248,7 @@
     S.root = root; build(root); tilt(root); paint(); model();
     var late = function () { idle(function () {
       S.late = true; ports(); core(); brainMini(); features();
-      var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=1', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
+      var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=2', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
       var go = function () { reactor(); };   // the 3D core once the shared engine is on the page (x-gl loads after the first paint)
       if (w.NQX && w.NQX.gl) go(); else { var n = 0, iv = setInterval(function () { if ((w.NQX && w.NQX.gl) || ++n > 40) { clearInterval(iv); go(); } }, 250); }
     }); };

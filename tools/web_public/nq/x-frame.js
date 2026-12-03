@@ -259,7 +259,7 @@
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
     if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
-    if (id !== 'command' && S.ready) later();
+    if (id !== 'command' && S.ready) (w.requestAnimationFrame || setTimeout)(function () { setTimeout(later, 0); });   // the old cards' styles/scripts after the tap's frame (motion v7: onTap 133 ms)
     paintBars();
     ss(id);
     if (o.url !== false) { try { w.history.replaceState(w.history.state, '', '#' + (o.target && o.target.id ? o.target.id : id)); } catch (e) { /* file:// */ } }
