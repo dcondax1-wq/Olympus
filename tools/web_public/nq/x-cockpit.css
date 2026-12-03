@@ -22,7 +22,9 @@
 /* the card itself is design's x-card (glass, rim light, tilt); these are only the look-alike without x-design (zero specificity) and the trade tint */
 :where(.nqx-cockpit) :where(.xc-card) { position: relative; overflow: hidden; border-radius: 20px; padding: 14px; isolation: isolate;
   background: linear-gradient(160deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .82) 38%, rgba(8, 6, 14, .92)); border: 1px solid rgba(157, 89, 238, .34); }
-.nqx-cockpit .xc-card { margin: 0 0 12px; }
+.nqx-cockpit .xc-card { margin: 0 0 12px; width: auto; }
+/* the column edges line up with the chart's: the slot's full width, no own inset (critic round 1) */
+.nqx-cockpit.nqx-cockpit { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
 .xc-card.long { border-color: rgba(119, 219, 137, .34); } .xc-card.short { border-color: rgba(255, 107, 129, .34); }
 .xc-card.is-pos { box-shadow: var(--x-e2, 0 18px 40px -18px rgba(0, 0, 0, .9)), 0 0 36px -8px rgba(119, 219, 137, .35); }
 .xc-card.is-neg { box-shadow: var(--x-e2, 0 18px 40px -18px rgba(0, 0, 0, .9)), 0 0 36px -8px rgba(255, 107, 129, .32); }
@@ -106,7 +108,7 @@
 .xc-wait { display: flex; align-items: center; gap: 14px; }
 .xc-ringw { position: relative; flex: 0 0 116px; height: 116px; }
 .xc-ring { width: 116px; height: 116px; filter: drop-shadow(0 0 10px rgba(157, 89, 238, .55)); }
-.xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .18); stroke-width: 8; }
+.xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .4); stroke-width: 8; }
 .xc-ring-arc { fill: none; stroke: url(#xcRingG); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .8s var(--xc-ease); }
 .xc-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .xc-ring-mid b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--xc-gold); text-shadow: 0 0 18px rgba(241, 193, 75, .45); }

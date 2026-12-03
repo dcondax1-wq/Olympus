@@ -318,6 +318,7 @@ function mkExpand(summary, nodes) {
 }
 function priceRow(M) {
   const w = h('div', 'xc-px' + (M.price && M.price.stale ? ' stale' : ''));
+  if (!M.price) { w.appendChild(h('span', 'x-age x-age--none xc-nopx', 'NQ price · no bars')); return w; }   // one chip, not two blanks (critic round 1)
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
   if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
@@ -443,7 +444,7 @@ function gl3d(st, c) {
 
 // ---- the open trade ----------------------------------------------------------------------------------------------------------------------
 function tradeCard(c, M, demo) {
-  const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: ageOf(M.price ? M.price.t : null, false),   // the price's real age even on DEMO (the section head says DEMO)
+  const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: M.price ? ageOf(M.price.t, false) : null,   // the price's real age even on DEMO (the section head says DEMO)
     cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}` });
   const s = card.el, B0 = card.body;
   s.setAttribute('aria-label', `${c.bot} ${c.side}, ${c.q} ${c.unit}`);
@@ -509,7 +510,7 @@ function ringFrac(M, now) {
 }
 function flatCard(M, demo) {
   const none = M.state === 'none';
-  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: ageOf(M.price ? M.price.t : null, false),   // the price's real age even on DEMO (the section head says DEMO)
+  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: M.price ? ageOf(M.price.t, false) : null,   // the price's real age even on DEMO (the section head says DEMO)
     cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : '') });
   const s = card.el, B0 = card.body;
   const top = h('div', 'xc-wait');
@@ -559,8 +560,8 @@ function draw(root, M, demo) {
     if (demo) chip.textContent = 'DEMO DATA';
     const D = DZ();
     let top;
-    if (D && D.sechead) top = D.sechead({ icon: 'trade', kicker: 'TRADE', title, right: chip });
-    else { top = h('header', 'x-sechead'); const tt = h('div', 'xc-tt'); tt.appendChild(h('span', 'xc-kick', 'TRADE')); tt.appendChild(h('h2', 'xc-title', title)); top.appendChild(tt); top.appendChild(chip); }
+    if (D && D.sechead) top = D.sechead({ icon: 'trade', title, right: chip });   // no kicker: frame's section head already says TRADE (critic round 1)
+    else { top = h('header', 'x-sechead'); const tt = h('div', 'xc-tt'); tt.appendChild(h('h2', 'xc-title', title)); top.appendChild(tt); top.appendChild(chip); }
     top.classList.add('xc-top');
     root.appendChild(top);
     const body = M.state === 'open' ? M.cards.map((c) => tradeCard(c, M, demo)) : [flatCard(M, demo)];
