@@ -393,8 +393,9 @@ function stage(c, M) {
 const COL = { stop: '#f87171', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
 function gl3d(st, c) {
   const G = window.NQX && window.NQX.gl;
-  if (!G || typeof G.view !== 'function') {     // x-gl loads later on some pages: try once more after the page's load
-    if (!st.__glWait) { st.__glWait = true; addEventListener('load', () => { if (st.isConnected && !st.__gl && window.NQX && window.NQX.gl && window.NQX.gl.view) { gl3d(st, c); if (st.__lastM) st.__layout(st.__lastM); } }, { once: true }); }
+  if (!G || typeof G.view !== 'function') {     // x-gl loads later on some pages: gl's 'nqx-gl-ready' (or the page's load) mounts the 3D view then
+    if (!st.__glWait) { st.__glWait = true; const go = () => { if (st.isConnected && !st.__gl && window.NQX && window.NQX.gl && window.NQX.gl.view) { gl3d(st, c); if (st.__lastM) st.__layout(st.__lastM); } };
+      addEventListener('nqx-gl-ready', go, { once: true }); addEventListener('load', go, { once: true }); }
     return;
   }
   let S = null;
