@@ -754,5 +754,9 @@ AREAS["pc"].append("roll_leftover")   # find-bot 2026-12-02: after the roll, a p
 AREAS["pc"].append("roll_eve")   # e3-rolleve 2026-12-03: roll eve safety net (engine/roll_auto.eve_check: LE_Feed not verified by 18:00 ET -> TRADE HOME R push)
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["fleet"].append("update_gate_news")   # e3-gatenews 2026-12-03: update gate news part (funded Rapid news-window probe, research/speed/news_probe.py)
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["fleet"].append("rapid_blitz_cap")   # e4-blitzcap 2026-12-02: BLITZ on the Rapid: the 30% best-day cap holds for the 20R target (OCO limit at the cap price)
+
+
 if __name__ == "__main__":
     sys.exit(main())

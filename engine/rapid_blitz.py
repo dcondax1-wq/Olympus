@@ -90,6 +90,7 @@ class RapidBlitz(AC.AccountC):
         self.slot = slot if slot in ("rapid2", "rapid3") else "rapid"
         self.blk = dict(blk or {})
         self.P = RP.plan_info(self.blk)
+        self._df1 = None                  # the last poll's 1m bars (the capped OCO limit's fill check)
         super().__init__(bot, spec, state_path=state_path or _state_path(getattr(bot, "state_path", None), self.slot),
                          adapter_factory=adapter_factory)
         self.label = self.spec["label"]
@@ -202,12 +203,86 @@ class RapidBlitz(AC.AccountC):
         q, usd, loss1 = RP.stack_qty(r, room, cum, int(R["max_micros"]), float(R["dll"]), BLITZ_USD, SLIP)
         why = [f"${usd:,.0f} risk (min ${BLITZ_USD:,.0f}, 30% of the ${room:,.0f} room, the ${float(R['dll']):,.0f} day left) / "
                f"${loss1:,.2f} a micro -> {q}"]
+        out = {}
         if q > 0:
             q2, cap = RP.best_day_cap(q, None, r, float(R["target"]), self.day_pnl(AC.trading_day(self.clock())))
             if q2 < q:
                 why.append(f"best-day rule 30%: a 2R winner pays <= ${cap:,.0f} -> {q2}")
                 q = q2
-        return {"qty": int(q), "reasons": why}
+            tp = cap_target_pts(q, r, cap, self.tgt_r())
+            if tp is not None:
+                # bug 2026-12-02: the cap above sized a 2R winner, but BLITZ's OCO limit sits at 20R and the trail lets a winner
+                # run: one winner could push the day past 30% (pass line $1,500 -> ~$1,980). The limit goes at the cap price
+                out["tgt_pts"] = tp
+                why.append(f"best-day rule 30%: OCO limit at +{tp:g} pts ({q} x ${tp * AC.PV - AC.COMM:,.2f} <= ${cap:,.0f}), not 20R")
+        return {"qty": int(q), "reasons": why, **out}
+
+    def tgt_r(self) -> float:
+        from . import blitz as BZ
+        return float((self.spec.get("params") or {}).get("tgt_r", BZ.TGT_R))
+
+    # ---- the best-day cap's OCO limit: book what the broker did
+    def tick(self, df1, sym, now):
+        self._df1 = df1
+        self._cap_check(sym, now)            # a limit filled in bars already closed: booked before the model's own exit
+        super().tick(df1, sym, now)
+        self._cap_check(sym, now)
+
+    def _cap_hit(self, pv: dict, et_: int, upto: int) -> bool:
+        """The bars from the entry bar to `upto` went 1 tick THROUGH the capped OCO limit (the broker's limit filled)."""
+        from . import blitz as BZ
+        try:
+            br = BZ._bars_of(self._df1, int(et_) - 1, int(upto))
+            if br is None or not len(br[0]):
+                return False
+            px, d = float(pv["target"]), int(pv.get("dir") or 1)
+            return bool(br[2].max() >= px + AC.TICK - 1e-9) if d == 1 else bool(br[3].min() <= px - AC.TICK + 1e-9)
+        except Exception:
+            return False
+
+    def _cap_x(self, pv: dict, et_: int, x: dict | None = None) -> dict:
+        """The model exit as the broker's capped limit filled it (TARGET at the cap price)."""
+        d = int(pv.get("dir") or 1)
+        fill = float(pv.get("fill_model") or pv.get("entry"))
+        pts = d * (float(pv["target"]) - fill)
+        risk = float(pv.get("risk_model") or pv.get("risk_pts") or 0.0) or AC.TICK
+        x = dict(x or {})
+        t = int(x.get("exit_t") or self.clock())
+        x.update(entry_t=int(pv["model_entry_t"]), exit_t=t, exit_bar_t=int(x.get("exit_bar_t") or t - 60), exit=float(pv["target"]),
+                 kind="target", pts=pts, risk=risk, r=pts / risk, pnl_pm=pts * AC.PV - AC.COMM, bars=x.get("bars"), cap=True)
+        return x
+
+    def _cap_check(self, sym, now):
+        """An open capped trade whose limit the closed bars went through: booked as TARGET at the cap now (BLITZ flat at
+        NinjaTrader by its OCO; no trail on a dead order, LIT / ATLAS not kept waiting). Never raises."""
+        try:
+            if self.open_t is None or self._df1 is None:
+                return
+            et_ = int(self.open_t)
+            pv = self.prov.get(et_) or {}
+            if not pv.get("cap_pts") or pv.get("final") or pv.get("model_entry_t") is None:
+                return
+            if (pv.get("closing") or {}) and not pv["closing"].get("done"):
+                return
+            if self._cap_hit(pv, et_, int(now) - 60):
+                self.log("system", f"BLITZ's best-day-capped limit {float(pv['target']):,.2f} filled on {self.name}: booked as TARGET")
+                AC.AccountC._on_exit(self, self._cap_x(pv, et_, {"exit_t": int(now)}), sym, now)
+        except Exception as e:
+            self.log("error", f"best-day cap check failed: {e.__class__.__name__}: {e}")
+
+    def _on_exit(self, x, sym, now):
+        et_, pv = self._model_pv(x["entry_t"])
+        if pv is not None and pv.get("cap_pts") and not pv.get("final") and not x.get("cap"):
+            try:
+                if self._cap_hit(pv, int(et_), int(x.get("exit_bar_t") or x["exit_t"])):
+                    x = {**self._cap_x(pv, int(et_), x), "kind": "target"}
+                else:
+                    cx = self._cap_x(pv, int(et_), x)
+                    if float(x["pnl_pm"]) > float(cx["pnl_pm"]):
+                        x = cx                    # never above the broker's limit
+            except Exception as e:
+                self.log("error", f"best-day cap booking check failed: {e.__class__.__name__}: {e} (the model's exit booked)")
+        return super()._on_exit(x, sym, now)
 
     # ---- one position on the account, no hedge across accounts
     def same_account_busy(self) -> str | None:
@@ -273,6 +348,21 @@ class RapidBlitz(AC.AccountC):
                 return RP._open_leg(self.adapter) is None
             except Exception:
                 return False
+
+
+def cap_target_pts(q: int, risk_pts: float, cap_usd, tgt_r: float, tick: float = 0.25) -> float | None:
+    """Points to BLITZ's OCO limit so q micros winning there keep the day <= the best-day cap $ (rounded DOWN to a tick);
+    None when the 20R target already fits (or no cap / no size)."""
+    try:
+        q, r, cap = int(q), float(risk_pts), float(cap_usd)
+    except (TypeError, ValueError):
+        return None
+    if q <= 0 or r <= 0:
+        return None
+    pts = int(((cap / q) + AC.COMM) / AC.PV / tick + 1e-9) * tick
+    if pts >= float(tgt_r) * r - 1e-9:
+        return None
+    return round(max(tick, pts), 2)
 
 
 def build(bot, blk: dict | None, slot: str = "rapid", **kw):
