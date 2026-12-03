@@ -30,7 +30,7 @@
   // the page's own data path (what the frame lane passes): the PC status post + the chart posts (the bot's fills + recent 5-min bars)
   async function chartPosts(lite) {
     try {
-      const B = await import('./nqbars.js?v=b2'), C = await import('./replaycore.js?v=1');
+      const B = await import('./nqbars.js?v=b3'), C = await import('./replaycore.js?v=1');
       const feed = await (await fetch('../status_feed.json', { cache: 'no-cache' })).json(), posts = [];
       for (const u of B.feedUrls(feed)) {
         const r = await fetch(u, { cache: 'no-cache' }).catch(() => null); if (!r || !r.ok) continue;

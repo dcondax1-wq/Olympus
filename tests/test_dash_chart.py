@@ -48,7 +48,7 @@ def test_static():
     check("a. the module draws fixture data only in demo mode (NS.chartDemo read behind st.demo); the demo post says src 'demo' and the badge says DEMO",
           js.count("NS.chartDemo") == 4 and "st.demo ? 'DEMO" in js and "src: 'demo'" in demo and "sym: 'NQ DEMO'" in demo)
     check("a. the module mounts as window.NQX.chart.mount(el, ctx) and reuses nqbars.js (the real feed rules: parse, unpack, levels) and shows ONE age (the newest bar), source in small text",
-          "NS.chart = { mount" in js and "from './nqbars.js?v=b2'" in js and "B.parseVerified" in js and "B.levels" in js and js.count("ageT.textContent") == 2)
+          "NS.chart = { mount" in js and "from './nqbars.js?v=b3'" in js and "B.parseVerified" in js and "B.levels" in js and js.count("ageT.textContent") == 2)
     check("a. CPU: frames only on demand (no setInterval drawing), polls skip a hidden tab, ResizeObserver; reduced motion = no pulse, no momentum",
           "document.hidden" in js and "ResizeObserver" in js and "prefers-reduced-motion" in js and js.count("requestAnimationFrame(frame)") == 1 and "!RM" in js)
 
@@ -73,7 +73,7 @@ def test_demo(br, origin, shots):
     check("b. demo: ~340 5m candles, a red feed gap, news bands, levels + sweeps, one open trade + 2 closed, DEMO in the age badge, no error",
           s["bars"] > 300 and s["tf"] == 300 and s["gaps"] >= 1 and s["news"] >= 2 and s["lv"] >= 4 and s["sw"] >= 1 and s["open"] == 1 and s["closed"] == 2
           and s["age"].startswith("DEMO") and "demo" in s["ageCls"] and not errs, (s, errs[:3]))
-    par = p.evaluate("""async () => { const B = await import('./nqbars.js?v=b2'), post = NQX.chartDemo.post(Date.now() / 1000), raw = B.unpack(post);
+    par = p.evaluate("""async () => { const B = await import('./nqbars.js?v=b3'), post = NQX.chartDemo.post(Date.now() / 1000), raw = B.unpack(post);
       const a = B.levels(raw, post, 0.25), b = NQX.chart.pure.levelsFast(raw, post, 0.25); return JSON.stringify(a) === JSON.stringify(b) ? 'same' : JSON.stringify([a, b]).slice(0, 300); }""")
     check("b. levelsFast (cached ET parts) gives exactly nqbars.levels' levels + sweeps", par == "same", par)
     check("b. drawn at devicePixelRatio 2 (canvas px = 2 x css px), the readout shows NQ 5m + O H L C + V",

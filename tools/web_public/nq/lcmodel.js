@@ -1,5 +1,5 @@
 // LIVE CHART model (day-livechart 2026-11-27): PURE (no DOM / network / storage), node-tested by tests/test_livechart.py (its docstring lists the inputs).
-import { et, px, ageWords, num } from './nqbars.js?v=b2';
+import { et, px, ageWords, num } from './nqbars.js?v=b3';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});

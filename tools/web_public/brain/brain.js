@@ -5,7 +5,7 @@
 // Text only through textContent / createElement. Storage: none. Read only: GET requests; nothing is sent, armed or placed.
 // ?at=<ISO> pins the clock, ?lite=2d forces the flat brain, ?lite=1 the low tier, ?fx=hq pins hq (tests and screenshots). window.BRAIN = the test hook.
 import * as B from './braincore.js?v=b11e6m';
-import * as NB from '../nq/nqbars.js?v=b2';
+import * as NB from '../nq/nqbars.js?v=b3';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);

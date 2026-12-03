@@ -3,7 +3,7 @@
 // window.NQCHART.S (nq.js's desk cards read S.post / S.model) and announced with the 'nq-bars' event. The VIEW (nqchart.js: the
 // chart, the overlay, the live layer, lcmodel.js) loads when the card comes near the screen or when the page is idle after load,
 // whichever comes first. Read only: it sends nothing, stores nothing, places nothing.
-import * as B from './nqbars.js?v=b2';
+import * as B from './nqbars.js?v=b3';
 
 const POLL_MS = 120000, TIMEOUT_MS = 7000, VIEW = './nqchart.js?v=d4e6';
 const S = { lite: null, priv: null, privSeen: [], privOn: false, privFails: 0, brief: null, ofroom: null, live: null, replay: null, playing: 0, sweepSeen: null, glLines: [], emaS: null,

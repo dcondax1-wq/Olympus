@@ -7,7 +7,7 @@ import * as C from './nqcore.js?v=d6';   // d6 (night-seedata): today's $ in the
 import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
-import { unpack as unpackBars } from './nqbars.js?v=b2';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
+import { unpack as unpackBars } from './nqbars.js?v=b3';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
 import * as G from './nqgoals.js?v=16';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
@@ -179,7 +179,7 @@ function loadPlan() {
 // TODAY'S STORY (story.js + storycore.js): the card + the hero's one line; added when the browser is idle (the hero line wants it early)
 function loadStory() {
   if (S.storyIn) return; S.storyIn = true;
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=4', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./story.js?v=5', import.meta.url).href; document.head.appendChild(t); }, { timeout: 4000 });
 }
 // MARKET PORTS (ports.js + portscore.js; nq/ports.json from tools/nq_ports.py): code-split like plan.js, near its section or when idle
 function loadPorts() {

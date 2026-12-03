@@ -5,7 +5,7 @@
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=10';
-import * as B from './nqbars.js?v=b2';
+import * as B from './nqbars.js?v=b3';
 import * as L from './livecore.js?v=4e6';
 
 const $ = (id) => document.getElementById(id);

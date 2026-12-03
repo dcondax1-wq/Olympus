@@ -7,7 +7,7 @@
 //              nq/thoughts/<day>.json (the PC's own day thought log, engine/thoughtlog.py -> tools/nq_thoughts.py) when published
 //   context    nq/ports.json (the normal Asia range, the prior day's levels, today's CME half day)
 import * as SC from './storycore.js?v=3';
-import { feedUrls, parse as parseBars, parseVerified, unpack } from './nqbars.js?v=b2';
+import { feedUrls, parse as parseBars, parseVerified, unpack } from './nqbars.js?v=b3';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };

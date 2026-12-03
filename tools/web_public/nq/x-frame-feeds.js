@@ -1,7 +1,7 @@
 // DASH v5 preview (dash-frame 2026-12-03): the journal lane's chart posts, loaded only after the Journal tab mounted (lead's wiring note):
 // ctx.feed = { lite, bars, candles }: bars = the newest chart post + every post's closed rows (like replaytrades joinPosts), candles = mergeBars
 // of the unpacked posts. GET only (the site's status_feed.json + the PC's ntfy topic), text only, no storage. The lab's own pattern (lab-journal.html).
-import * as B from './nqbars.js?v=b2';
+import * as B from './nqbars.js?v=b3';
 import * as C from './replaycore.js?v=1';
 
 async function chartPosts() {

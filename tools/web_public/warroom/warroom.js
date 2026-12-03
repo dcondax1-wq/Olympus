@@ -4,7 +4,7 @@
 // Text only through textContent. Storage: this phone's own conveniences only (the alert switch, what it already alerted, today's changes).
 // Read only: GET requests to the site and the PC's public status topic; nothing is sent, armed, placed or closed. window.WARROOM = the test hook.
 import * as C from './warcore.js?v=w6e6m';
-import * as NB from '../nq/nqbars.js?v=b2';
+import * as NB from '../nq/nqbars.js?v=b3';
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
