@@ -102,9 +102,9 @@ def part_b():
     check("b. a reset adds its price to the account's cost", o["reset"]["cost"] == {"lo": 183.6, "hi": 183.6} and o["reset"]["resets"] == 1, o["reset"])
     pa = {r["lane"]: r for r in o["paid"]["rows"]}["ATLAS 25K"]
     check("b. an $800 payout paid = cash: ATLAS net +$737 to +$757, ROI 1170%-1760%", pa["net"] == {"lo": 737, "hi": 757} and pa["roi"] == {"lo": 1170, "hi": 1760}, pa)
-    check("b. buy next = the PC's fleet line (with slots), else roi.json's best (none: 6 accounts fill MFFU's 5 funded slots), else an honest 'not sent'",
-          o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] is None
-          and o["none"]["src"] is None, (o["fl"], o["nofl"]))
+    check("b. buy next = the PC's fleet line (with slots), else roi.json's best, else an honest 'not sent'",
+          o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] == "roi"
+          and "Rapid EOD 50K" in o["nofl"]["text"] and o["none"]["src"] is None, (o["fl"], o["nofl"]))
     check("b. no ledger = empty totals, no throw", o["empty"]["n"] == 0)
 
 
@@ -128,7 +128,7 @@ def part_c():
                     best: document.getElementById('best').textContent })""")
                 check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), the live fleet buy-next line, the eval-economics cards still drawn",
                       "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned: 4/5" in o["txt"] and o["plans"] >= 4
-                      and "You hold 6 accounts" in o["best"] and "Every MFFU slot you can fund is in use" in o["best"], (o["txt"][:300], o["plans"]))
+                      and "You hold 6 accounts (1 funded)" in o["best"] and "in use" not in o["best"], (o["txt"][:300], o["plans"]))
                 check(f"c. {name}: no account id on the page", not re.search(r"MFFU(EV|SF)\d|\b\d{6,}\b", o["txt"]))
                 check(f"c. {name}: taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                       not AK.taps(p) and AK.no_sideways(p) and not off and not errs, (AK.taps(p)[:4], off[:3], errs[:3]))

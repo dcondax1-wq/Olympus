@@ -90,10 +90,14 @@ def part_b():
     R = json.load(open(os.path.join(NQ, "roi.json"), encoding="utf-8"))
     lo, hi = sum(x["usd"] for x in RB.SPENT), sum(x.get("usd_hi", x["usd"]) for x in RB.SPENT)
     check("b. ROI spend = today's 6 accounts at the owner's prices: $91.80 + $63 + 3 x $97.20 + $43 (or $63) = $489.40-$509.40 (was 1 Rapid: "
-          "net overstated by $194.40); roi.json carries it; 3 Rapids use all 3 Rapid slots, 6 used of MFFU's 5 funded",
+          "net overstated by $194.40); roi.json carries it",
           len(RB.SPENT) == 6 and round(lo, 2) == 489.40 and round(hi, 2) == 509.40 and len(R.get("spent") or []) == 6
-          and R.get("spent_lo") == 489.40 and R.get("spent_hi") == 509.40 and RB.USED_TOTAL == 6
-          and next(u for k, _n, _p, _c, u in RB.PLANS if k == "mffu_rapid_eod_25k") == 3, (lo, hi, R.get("spent_lo"), R.get("spent_hi"), RB.USED_TOTAL))
+          and R.get("spent_lo") == 489.40 and R.get("spent_hi") == 509.40, (lo, hi, R.get("spent_lo"), R.get("spent_hi")))
+    check("b. MFFU's sim-funded slots count FUNDED accounts only (an eval uses none): 6 held, 1 funded (ATLAS 25K) -> 1 of 5 used, "
+          "a best next buy still named; never 'every slot is in use'",
+          RB.held() == (6, {"mffu_builder_25k": 1}) and RB.USED_TOTAL == 1 and R.get("held") == 6 and R.get("funded") == 1
+          and R.get("slots") == {"used": 1, "cap": 5} and isinstance(R.get("best"), dict) and "last free" not in R["best"]["line"]
+          and "slot you can fund is in use" not in AK.read(os.path.join(NQ, "roi.js")), (RB.held(), R.get("slots"), R.get("best")))
     css = AK.read(os.path.join(NQ, "market.css"))
     check("b. market.css: the footer links are >= 44 px wide too (the 'Draws' link was 39 px)", re.search(r"\.links a\{[^}]*min-width:44px", css))
 
@@ -123,6 +127,10 @@ def part_c():
                     p.goto(f"{origin}/nq/{pg}?welcome=0&intro=0&at={at}", timeout=60000)
                     p.wait_for_timeout(4500)
                     row = {"side": AK.no_sideways(p), "over": p.evaluate(OVER), "errs": errs[:3], "off": off[:3], "taps": AK.taps(p)[:3]}
+                    if pg == "roi.html":
+                        b = p.evaluate("document.getElementById('best').textContent")
+                        check("c. ROI at 390 px: 'You hold 6 accounts (1 funded). If you buy again, ...' (neutral; never 'every slot is in use')",
+                              "You hold 6 accounts (1 funded). If you buy again" in b and "in use" not in b, b)
                     if pg == "accounts.html":
                         row["sum"] = p.evaluate("document.getElementById('sum').textContent")
                         check("c. NQ Accounts at 390 px: '6 accounts · 6 live from the PC'", row["sum"].startswith("6 accounts · 6 live"), row["sum"])
