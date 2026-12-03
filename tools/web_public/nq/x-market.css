@@ -261,3 +261,13 @@
 .xm-dv{font-size:var(--x-t-body,14px)}
 .xm-root .x-sechead{margin:0 0 12px}
 .xm-ev .x-ico{flex:none;color:var(--x-gold,#f1c14b)}
+
+/* motion r1: fewer, cheaper shadows on scrolling cards; no animated box-shadow; nothing heavy in low mode */
+.xm-card{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(157,89,238,.18) inset;will-change:auto}
+.xm-card:hover{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(157,89,238,.3) inset}
+.xm-ring{filter:drop-shadow(0 0 10px rgba(157,89,238,.45))}
+.xm-dsvg{filter:none}
+.xm-band.in,.xm-band.xm-ev.in{animation:none;box-shadow:0 0 16px rgba(255,107,129,.4)}
+.xm-lv.now{box-shadow:0 0 0 1px rgba(241,193,75,.7) inset}
+.xm-low .xm-ring,.xm-low .xm-now{filter:none;text-shadow:none}
+.xm-low .xm-card,.xm-low .xm-lv{transform:none!important;transition:none}

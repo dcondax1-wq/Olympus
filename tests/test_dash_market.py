@@ -35,7 +35,10 @@ def static():
     js = open(os.path.join(NQ, "x-market.js"), encoding="utf-8").read()
     css = open(os.path.join(NQ, "x-market.css"), encoding="utf-8").read()
     lab = open(os.path.join(NQ, "lab-market.html"), encoding="utf-8").read()
-    for f, src in (("x-market.js", js), ("x-market.css", css), ("lab-market.html", lab)):
+    demo = open(os.path.join(NQ, "x-market-demo.js"), encoding="utf-8").read()
+    check("a. x-market-demo.js: ES5, no BLITZ, only loaded lazily (x-market.js has no fixture inline)",
+          not re.search(r"=>|\blet\s|\bconst\s|`|blitz|acct", re.sub(r"//[^\n]*", "", demo), re.I) and "marketDemo" in demo and "Non-Farm" not in js)
+    for f, src in (("x-market.js", js), ("x-market-demo.js", demo), ("x-market.css", css), ("lab-market.html", lab)):
         check(f"a. {f}: no innerHTML / eval / sends", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function|sendBeacon|method:\s*['\"](POST|PUT|DELETE)|XMLHttpRequest", src))
         check(f"a. {f}: no cyan / brown / olive", not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|brown", src, re.I))
         check(f"a. {f}: futures only (no Yahoo / CFD)", not re.search(r"yahoo|\bcfd\b|\^NDX|\^GSPC", src, re.I))
