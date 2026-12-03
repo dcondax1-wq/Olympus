@@ -751,6 +751,7 @@ for _a in [a for a in AREAS if "account_b_start" in AREAS[a]]:   # find-bot 2026
 AREAS["pc"].append("nt_modify_entry")   # find-bot 2026-12-02: a stop move for one entry never moves another entry's stop
 AREAS["pc"].append("nt_kill_suffix")   # find-bot 2026-12-02: the account kill names an extra contract like every other close
 AREAS["pc"].append("roll_leftover")   # find-bot 2026-12-02: after the roll, a position on the old contract is never invisible
+AREAS["pc"].append("roll_eve")   # e3-rolleve 2026-12-03: roll eve safety net (engine/roll_auto.eve_check: LE_Feed not verified by 18:00 ET -> TRADE HOME R push)
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
