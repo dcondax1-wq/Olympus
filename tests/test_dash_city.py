@@ -104,7 +104,7 @@ def browser() -> None:
             ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
             ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
             page = ('<!doctype html><html data-nqgl-ambient="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-city.css?v=2"></head><body><section id="c"></section>'
+                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-city.css?v=3"></head><body><section id="c"></section>'
                     '<script src="x-gl.js?v=2"></script><script type="module" src="x-city.js?v=1"></script>'
                     '<script type="module">window.__c = NQX.city.mount(document.getElementById("c"), {});</script></body></html>')
             ctx.route(re.compile(r".*/nq/__city\.html$"), lambda r: r.fulfill(status=200, content_type="text/html", body=page))
