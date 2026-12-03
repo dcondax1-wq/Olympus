@@ -96,8 +96,11 @@
     { id: 'site', name: 'Site build', short: 'SITE', src: 'sw.js', cadence: 'each publish (no fixed clock)', kind: 'site' }
   ];
 
-  var RANK = { down: 4, stale: 3, late: 2, warn: 2, unknown: 1, live: 0 };
-  var LABEL = { live: 'LIVE', late: 'LATE', warn: 'CHECK', stale: 'STALE', down: 'DOWN', unknown: 'NO DATE' };
+  var RANK = { down: 4, stale: 3, late: 2, warn: 2, unknown: 1, paused: 1, live: 0 };
+  var LABEL = { live: 'LIVE', late: 'LATE', warn: 'CHECK', stale: 'STALE', down: 'DOWN', unknown: 'NO DATE', paused: 'PAUSED' };
+  // feeds paused ON PURPOSE (lead 12-03): the PC's data-branch push of trades.json is off until the private repo lands. A paused feed is
+  // not "live" and not a fault; it says so with its last date. Once the feed is fresh again (<= 1 trading day) it shows its real state.
+  var PAUSED = { trades: 'Paused until the private repo lands (the PC\'s data push is off by design).' };
   var STREAM_LIVE = 35 * 60, STREAM_LATE = 3 * 3600;   // = pchealth_core FRESH_S / LATE_S (the PC posts every 15 min)
 
   function byDays(n) { return n <= 0 ? 'live' : n === 1 ? 'late' : 'stale'; }
@@ -244,8 +247,9 @@
           }
         }
       } catch (e) { r.state = 'unknown'; r.value = 'Could not read this feed.'; }
+      if (PAUSED[P.id] && r.state === 'stale') { r.state = 'paused'; r.notes.unshift(PAUSED[P.id]); r.value = r.value + ' Paused until the private repo lands.'; }
       r.value = clean(r.value);
-      r.label = LABEL[r.state] + (r.state === 'stale' && r.date ? ' · ' + r.date : '');
+      r.label = LABEL[r.state] + ((r.state === 'stale' || r.state === 'paused') && r.date ? ' · ' + r.date : '');
       out.push(r);
     });
     return out;
@@ -255,7 +259,7 @@
   function fmtPx(p) { return (+p).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
   function score(list) {
-    var c = { live: 0, late: 0, warn: 0, stale: 0, down: 0, unknown: 0 };
+    var c = { live: 0, late: 0, warn: 0, stale: 0, down: 0, unknown: 0, paused: 0 };
     list.forEach(function (p) { c[p.state]++; });
     return { live: c.live, total: list.length, counts: c, worst: list.reduce(function (w, p) { return RANK[p.state] > RANK[w] ? p.state : w; }, 'live') };
   }

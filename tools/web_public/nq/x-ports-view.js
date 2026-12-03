@@ -161,7 +161,7 @@
   function DZ() { return NQX.design && NQX.design.card ? NQX.design : null; }
   var ICON = { pc: 'cpu', bars: 'trendUp', nt: 'link', ticks: 'bolt', home: 'layers', brief: 'news', econ: 'calendar', week: 'calendar', liq: 'target',
     vol: 'flame', trades: 'wallet', review: 'grid', health: 'shield', roll: 'refresh', site: 'wifi' };
-  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
+  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off', paused: 'off' };
   function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
   // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
   function ageChip(p, now, demo) {
@@ -172,7 +172,7 @@
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
-    if (p.date) o.label = function (lvl) { return lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
+    if (p.date) o.label = function (lvl) { return p.state === 'paused' ? 'since ' + p.date : lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
     var a = d.age(ms, o);
     // an older x-design without {label}: put the same words on it ourselves (level + colour stay the helper's)
     if (o.label && a.el && typeof o.label === 'function') { var want = o.label(a.level || a.el.getAttribute('data-age'), ms, now); if (want && a.el.textContent !== want) a.el.textContent = want; }
@@ -197,7 +197,7 @@
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
     big.appendChild(el('span', 'xp-score-t', 'feeds live'));
     var chips = el('div', 'xp-chips');
-    ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) {
+    ['late', 'warn', 'stale', 'down', 'unknown', 'paused'].forEach(function (k) {
       if (!sc.counts[k]) return;
       var t = sc.counts[k] + ' ' + LABEL[k].toLowerCase();
       chips.appendChild(d && d.pill ? stamp(d.pill(PILLS[k], t, { sm: true }), k) : el('span', 'xp-chip is-' + k, t));
@@ -227,7 +227,7 @@
     // motion round 6: frame 1 = the cards; then the SVG bay alone; then rows, at most 4 per frame; the 3D view when the page is idle
     var gen = state.gen = (state.gen || 0) + 1, tasks = [];
     tasks.push(function () { bayEl.appendChild(bay(list)); });
-    var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['live', 'Live']];
+    var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['paused', 'Paused on purpose'], ['live', 'Live']];
     GROUPS.forEach(function (g) {
       var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
       if (!ps.length) return;
