@@ -395,7 +395,11 @@ def evening_extra(day: str, pa_path=None, digest_path=None, fleet=None) -> str:
         pass
     try:
         from engine import alert_bus as AB
-        dg = [x for x in AB.digest_peek(day, digest_path) if x][:4]
+        # w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits, results; "I don't want any of the extra stuff"): the low-priority
+        # lines stay on the dashboard's Updates spot, not in the evening result (telegram_kinds "info" / "all" brings them back)
+        dg = [x for x in AB.digest_peek(day, digest_path) if x][:4]          # marked as carried either way (no second digest)
+        if not AB.chat_allows("info"):
+            dg = []
         if dg:
             out.append("Also: " + "; ".join(dg))
     except Exception:

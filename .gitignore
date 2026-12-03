@@ -336,6 +336,7 @@ data/*.json.*.tmp
 data/rules_watch.json
 data/fleet_mgr.json
 data/alert_bus_sent.json
+data/updates_feed.json
 data/alert_bus.jsonl
 data/alert_bus_sent.json.*.tmp
 # the phone pages' press logs (engine/account_box.py, engine/alerts_box.py): masked, machine-local

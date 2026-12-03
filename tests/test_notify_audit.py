@@ -214,7 +214,10 @@ def all_channels():
                 ev = dict(ev, only=["telegram", "discord", "ntfy", "webpush"], need=4, backoff=())
                 ev.pop("photo", None)
                 ev.pop("more_photos", None)
-                A.deliver(ev, cfg=cfg, path=os.path.join(td, "s.json"), log_path=os.path.join(td, "l.jsonl"), now=T0)
+                # w8-tgquiet 2026-12-03: Telegram carries entries / exits / results only (tests.test_alert_bus part o proves the routing);
+                # this audit checks the WORDING every channel would show, so it delivers with the old routing (telegram_kinds "all")
+                A.deliver(ev, cfg=cfg, path=os.path.join(td, "s.json"), log_path=os.path.join(td, "l.jsonl"), now=T0,
+                          s=N.merge({"telegram_kinds": ["all"]}))
                 texts = {ch: v[-1] for ch, v in got.items()}
                 out.append((name, texts, money))
     finally:

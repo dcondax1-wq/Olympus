@@ -75,9 +75,17 @@ def chat_on(lm=None):
     return os.environ.get("LE_ALERTS_CHAT", "") == "1" or bool(((lm or {}).get("alerts") or {}).get("chat"))
 
 
-def send_alert(text, lm=None):
+def send_alert(text, lm=None, cls="info"):
+    """Telegram / Discord (off unless chat_on). w8-tgquiet 2026-12-03: only the classes notify_settings.json telegram_kinds lets
+    through (engine/alert_bus.chat_allows; default entries, exits, results of REAL trades): this cloud paper twin's lines are "info"."""
     sent = []
     if not chat_on(lm if lm is not None else _LM):
+        return sent
+    try:
+        from engine import alert_bus as _ab
+        if not _ab.chat_allows(cls):
+            return sent
+    except Exception:
         return sent
     tok, chat = os.environ.get("TG_TOKEN", ""), os.environ.get("TG_CHAT", "")
     if tok and chat:
@@ -854,7 +862,7 @@ def run(out):
     for n in outage_notices:
         if n["key"].startswith("pc_offline:"):
             pc_alert_at = now
-            sent = send_alert("SURFACE OFFLINE: " + n["body"]) or sent
+            sent = send_alert("SURFACE OFFLINE: " + n["body"], cls="emergency") or sent
         other_notices.append(n)
     pc_line = push.pc_checkin_line(pc, now)
     print(f"surface: {pc_line['text']}" + (f" -> {', '.join(n['key'] for n in outage_notices)}" if outage_notices else ""))

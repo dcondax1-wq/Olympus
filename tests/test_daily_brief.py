@@ -157,10 +157,20 @@ def part_f():
               "REQUEST PAYOUT" not in G.evening_extra("2026-11-24", pa_path=old, digest_path=os.path.join(tmp, "d0.json"), fleet=""))
         dg = os.path.join(tmp, "digest.json")
         AB.digest_add("Update applied", "a1 -> b2", key="u:1", path=dg)
-        ex = G.evening_extra("2026-11-24", pa_path=pa, digest_path=dg, fleet="buy a Rapid EOD 50K ($165 with CLUB)")
+        keep_ca = AB.chat_allows
+        AB.chat_allows = lambda cls, s=None: True              # telegram_kinds ["all"]: the old evening message, with "Also:"
+        try:
+            ex = G.evening_extra("2026-11-24", pa_path=pa, digest_path=dg, fleet="buy a Rapid EOD 50K ($165 with CLUB)")
+        finally:
+            AB.chat_allows = keep_ca
         check("f. the evening message adds: payout ready $, the #5 stop, Tomorrow: <next move>, Also: <digest line>",
               "REQUEST PAYOUT TODAY: ATLAS 25K $1,000" in ex and "Do not take payout #5 on Zlarior 25K #2" in ex
               and "Tomorrow: buy a Rapid EOD 50K ($165 with CLUB)" in ex and "Also: Update applied: a1 -> b2" in ex, ex)
+        dgx = os.path.join(tmp, "digest_w8.json")
+        AB.digest_add("Update applied", "a1 -> b2", key="u:1", path=dgx)
+        exd = G.evening_extra("2026-11-24", pa_path=pa, digest_path=dgx, fleet="buy a Rapid EOD 50K ($165 with CLUB)")
+        check("w8-tgquiet: by default (telegram_kinds entry, exit, result) the evening result has no 'Also:' extras, the money lines stay",
+              "Also:" not in exd and "REQUEST PAYOUT TODAY: ATLAS 25K $1,000" in exd and "digest" not in exd.lower(), exd)
         tue_eve = ts(2026, 11, 24, 16, 25)
         r = AB.digest_flush(now=tue_eve, path=dg, cfg={"telegram": None, "discord": None, "ntfy": False, "webpush": False})
         check("f. a trading day: the 16:20 digest sends nothing (the day summary carried it): ONE evening message",

@@ -84,8 +84,13 @@ def part_c(b):
     check("c. de-dup: same key = one delivery", r1 == "sent" and r2 == "dup" and r3 == "dup", f"{r1} {r2} {r3}")
     check("c. de-dup: ntfy called once", b.net.hit().count("ntfy") == 1, str(b.net.hit()))
     r = AB.send_critical({"kind": "problem", "key": "cond:x:1", "title": "t", "body": "b", "notify_type": "problems"}, wait=True)
-    check("c. Telegram set up = the bus: Telegram first", r == "sent" and b.net.hit()[-2:][0] == "telegram"
-          or "telegram" in b.net.hit(), str(b.net.hit()))
+    # w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits, results only): an ops problem with Telegram set up = the Updates spot
+    check("c. Telegram set up = the bus: an ops problem goes to the Updates spot, not Telegram", r == "sent" and "telegram" not in b.net.hit(),
+          str(b.net.hit()))
+    r = AB.send_critical({"kind": "problem", "key": "cond:no_stop:1", "title": "No stop on your trade", "body": "b",
+                          "notify_type": "problems"}, wait=True)
+    check("c. Telegram set up = the bus: an emergency goes to ntfy + the app (Telegram only as the last resort)",
+          r == "sent" and "telegram" not in b.net.hit() and "ntfy" in b.net.hit(), str(b.net.hit()))
 
 
 def part_d(b):

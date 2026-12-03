@@ -290,7 +290,9 @@ async def api_alerts_save(req: Request):
 async def api_alerts_send(req: Request):
     from engine import alerts
     body = await req.json()
-    return J(alerts.send(body.get("text", "Liquidity Engine test alert ✅"), body.get("kind", "signal"), force=bool(body.get("force"))))
+    # red team w8-tgquiet-rt: no kind = the Settings page's "Test alert" button (kind "test": Telegram / Discord still carry it;
+    # as "signal" engine/alerts' telegram_kinds gate refused it and the page said "Nothing configured yet")
+    return J(alerts.send(body.get("text", "Liquidity Engine test alert ✅"), body.get("kind", "test"), force=bool(body.get("force"))))
 
 
 # phone app notifications (Web Push, engine/push.py): data/push.json holds the VAPID private key + the app's subscription

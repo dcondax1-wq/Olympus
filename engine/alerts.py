@@ -104,6 +104,19 @@ def _short(text: str, kind: str) -> str:
         return text
 
 
+# w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits and results only): this old direct path's kinds -> the bus's classes
+LEGACY_CLASS = {"entry": "entry", "exit": "exit", "daily": "result", "test": "test"}
+
+
+def _chat_class_ok(kind: str) -> bool:
+    """True = Telegram / Discord may carry this kind (engine/alert_bus.chat_allows; force=True never overrides it). Never raises."""
+    try:
+        from . import alert_bus
+        return alert_bus.chat_allows(LEGACY_CLASS.get(str(kind), "info"))
+    except Exception:
+        return str(kind) in LEGACY_CLASS
+
+
 def send(text: str, kind: str = "signal", force: bool = False) -> dict:
     """Send to every configured channel when this kind of alert is enabled and chat alerts are switched on. Never raises."""
     _push_system(text, kind)
@@ -112,6 +125,8 @@ def send(text: str, kind: str = "signal", force: bool = False) -> dict:
     cfg = load()
     if not force and not cfg["events"].get(kind, False):
         return {"sent": False, "reason": f"{kind} alerts are off"}
+    if not _chat_class_ok(kind):
+        return {"sent": False, "reason": f"{kind}: not for Telegram / Discord (notify_settings.json telegram_kinds)"}
     res = {}
     if cfg["telegram_token"] and cfg["telegram_chat"]:
         try:

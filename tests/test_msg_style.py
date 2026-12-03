@@ -212,8 +212,11 @@ def t_channels(tmp):
     try:
         cfg = {"telegram": {"token": "123456:" + "A" * 35, "chat_id": "1"}, "discord": {"webhook": "https://discord.com/api/webhooks/123456/" + "b" * 30},
                "ntfy": False, "webpush": False}
+        # w8-tgquiet: a missed trade is no longer a Telegram message (telegram_kinds = entry, exit, result); "all" = the old routing,
+        # so this still checks the two chat channels' wording
         AB.deliver({"kind": "report", "key": "cond:missed:9", "title": "MISSED TRADE", "body": corpus()[9][3], "report": True,
-                    "only": ["telegram", "discord"], "need": 2}, cfg=cfg, path=os.path.join(tmp, "s.json"), log_path=os.path.join(tmp, "l.jsonl"))
+                    "only": ["telegram", "discord"], "need": 2}, cfg=cfg, path=os.path.join(tmp, "s.json"), log_path=os.path.join(tmp, "l.jsonl"),
+                   s=N.merge({"telegram_kinds": ["all"]}))
         tg = [json.loads(b)["text"] for u, h, b in calls if "telegram" in u]
         dc = [json.loads(b)["content"] for u, h, b in calls if "discord" in u]
         check("Telegram and Discord carry the same ONE sentence", tg and dc and tg[0] == dc[0] and not rules(tg[0]), (tg, dc))
@@ -315,13 +318,32 @@ def t_dups(tmp):
         evs = [{"kind": "problem", "key": "fast:feed_stale:1", "title": "FEED STALE", "body": "Bars 4 min old.", "report": True},
                {"kind": "report", "key": "cond:feed_stale:2", "title": "FEED STALE (still)", "body": "Bars 9 min old.", "report": True},
                {"kind": "problem", "key": "crit:feed_stale:2026-11-30", "title": "Feed stale", "body": "x", "report": True}]
-        rs = [AB.send(e, cfg=cfg, wait=True) for e in evs]
-        dg = json.load(open(AB.DIGEST_PATH)) if os.path.exists(AB.DIGEST_PATH) else {}
-        check("FEED STALE from fast_alarm, the report and alerts_plus: ONE Telegram, the others wait in the digest",
-              len(sent) == 1 and rs[1:] == ["dup", "dup"] and len(dg.get("items") or []) == 2, (rs, sent, dg))
-        AB.send({"kind": "problem", "key": "back:feed_stale:3", "title": "Back to normal", "body": "Bars fresh.", "report": True}, cfg=cfg, wait=True)
-        AB.send({"kind": "problem", "key": "fast:feed_stale:4", "title": "FEED STALE", "body": "Again.", "report": True}, cfg=cfg, wait=True)
-        check("'Back to normal' goes, and the NEXT time it happens rings again", len(sent) == 3 and "feed stale" in sent[-1].lower(), sent)
+        from engine import notify as _N
+        keep_s = _N.settings
+        _N.settings = lambda *a, **k: _N.merge({"telegram_kinds": ["all"]})    # the old routing: the topic logic itself
+        try:
+            rs = [AB.send(e, cfg=cfg, wait=True) for e in evs]
+            dg = json.load(open(AB.DIGEST_PATH)) if os.path.exists(AB.DIGEST_PATH) else {}
+            check("FEED STALE from fast_alarm, the report and alerts_plus: ONE Telegram, the others wait in the digest",
+                  len(sent) == 1 and rs[1:] == ["dup", "dup"] and len(dg.get("items") or []) == 2, (rs, sent, dg))
+            AB.send({"kind": "problem", "key": "back:feed_stale:3", "title": "Back to normal", "body": "Bars fresh.", "report": True}, cfg=cfg, wait=True)
+            AB.send({"kind": "problem", "key": "fast:feed_stale:4", "title": "FEED STALE", "body": "Again.", "report": True}, cfg=cfg, wait=True)
+            check("'Back to normal' goes, and the NEXT time it happens rings again", len(sent) == 3 and "feed stale" in sent[-1].lower(), sent)
+        finally:
+            _N.settings = keep_s
+        # w8-tgquiet 2026-12-03 (owner: "the feed is stale. All of that I want deleted from the Telegram"): the default sends none
+        sent.clear()
+        st = AB._state()
+        st["topics"], st["keys"] = {}, {}
+        AB._save_state(st)
+        rs = [AB.send(dict(e, key=e["key"] + "0"), cfg=cfg, wait=True) for e in evs]
+        AB.send({"kind": "problem", "key": "back:feed_stale:30", "title": "Back to normal", "body": "Bars fresh.", "report": True}, cfg=cfg, wait=True)
+        from engine import updates_feed as UF
+        feed = UF.read(path=os.path.join(tmp, "updates_feed.json"))
+        check("default: FEED STALE x3 + 'Back to normal': NO Telegram; the Updates spot has the problem (warn) and the all-clear (ok)",
+              sent == [] and rs == ["sent", "dup", "dup"] and any(x["lvl"] == "warn" and "stale" in x["txt"].lower() for x in feed)
+              and any(x["lvl"] == "ok" for x in feed), (rs, sent, feed))
+        sent.clear()
         sent.clear()
         AB.send({"kind": "report", "key": "guard:dll:a:1", "title": "ATLAS 25K: daily loss limit near (80%)", "body": "$100 left.", "report": True}, cfg=cfg, wait=True)
         AB.send({"kind": "report", "key": "guard:dll:b:1", "title": "Zlarior 50K: daily loss limit near (75%)", "body": "$300 left.", "report": True}, cfg=cfg, wait=True)
