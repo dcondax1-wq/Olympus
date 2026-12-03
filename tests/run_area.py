@@ -735,6 +735,7 @@ AREAS["pc"].append("find_money_combofunded")   # find-money 2026-12-02: the comb
 AREAS["fleet"].append("find_money_paylines")   # find-money 2026-12-02: ATLAS first payout line + the Rapid 30% pass line
 AREAS["fleet"].append("find_money_bestday")   # find-money 2026-12-02: one push when a Rapid eval day moves the 30% pass line
 AREAS["nq"].append("hub_orderflow")   # brain-orderflow 2026-12-02: order-flow brain hub (tools/hubs/of_brain.py, build_orderflow.py, grade_orderflow.py -> nq/hubs/orderflow.json)
+AREAS["pc"].append("nt_mini_size")   # e7 2026-12-02: a hand NQ mini (= 10 MNQ, any month) blocks the bot's entry / add on that account
 if __name__ == "__main__":
     sys.exit(main())
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)

@@ -1475,6 +1475,18 @@ class NinjaTraderAdapter:
                 return p
         return None
 
+    def _nq_family(self) -> list:
+        """e7 2026-12-02 (lead): every non-FLAT NQ / MNQ position of this account, any contract month:
+        [{"instrument", "side", "qty", "micros"}] with micros = qty x 10 for an NQ mini (MNQ = 1)."""
+        out = []
+        for p in self.positions()["positions"]:
+            k = inst_key(p["instrument"])
+            if not k or k[0] not in ("NQ", "MNQ") or p.get("side") not in ("LONG", "SHORT") or not int(p.get("qty") or 0):
+                continue
+            q = int(p["qty"])
+            out.append({"instrument": p["instrument"], "side": p["side"], "qty": q, "micros": q * (10 if k[0] == "NQ" else 1)})
+        return out
+
     def _all_disconnected(self, conn: dict) -> bool:
         """Every connection file says DISCONNECTED (the old rule) AND NinjaTrader does not list this bot's own account as live
         in le_feed\\accounts.csv. A connection file is written only when a connection changes state (connection_view), so a
@@ -1661,6 +1673,11 @@ class NinjaTraderAdapter:
             p = self.position_for(inst)
             if p and p["side"] != "FLAT":
                 return {"ok": False, "error": f"REFUSED: NinjaTrader shows {p['side']} {p['qty']} {inst} on {self.account}: not adding to it"}
+        fam = self._nq_family()                 # e7: a hand NQ mini (= 10 MNQ) / another month is size on this account too
+        if fam:
+            f0 = fam[0]
+            return {"ok": False, "error": f"REFUSED: NinjaTrader shows {f0['side']} {f0['qty']} {f0['instrument']} on {self.account} "
+                                          f"(= {f0['micros']} MNQ): not adding to it"}
         conn = self.connections()
         if self._all_disconnected(conn):
             return {"ok": False, "error": f"REFUSED: NinjaTrader reports every connection DISCONNECTED ({', '.join(conn)})"}
@@ -2005,6 +2022,15 @@ class NinjaTraderAdapter:
         if p is None or p["side"] != want or int(p["qty"]) != self._total(lg):
             return {"ok": False, "error": f"REFUSED: NinjaTrader shows {p and p['side']} {p and p['qty']} {lg['instrument']}, "
                                           f"the bot's bracket holds {want} {self._total(lg)}: not adding"}
+        # e7: the account's whole NQ family (NQ = 10 MNQ, any month) must be exactly the bot's own bracket: a hand NQ next to it
+        # is size the add's cap never saw
+        mine = sum(self._total(x) * (10 if x["instrument"] != inst else 1) for x in legs)
+        fam = self._nq_family()
+        held = sum(f["micros"] for f in fam)
+        if any(f["side"] != want for f in fam) or held != mine:
+            return {"ok": False, "error": f"REFUSED: NinjaTrader shows {held} MNQ-equivalent on {self.account} "
+                                          f"({', '.join(f['side'] + ' ' + str(f['qty']) + ' ' + f['instrument'] for f in fam) or 'none'}), "
+                                          f"the bot's bracket holds {mine}: not adding"}
         conn = self.connections()
         if self._all_disconnected(conn):
             return {"ok": False, "error": f"REFUSED: NinjaTrader reports every connection DISCONNECTED ({', '.join(conn)})"}
