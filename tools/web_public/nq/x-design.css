@@ -324,3 +324,4 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 @font-face { font-family: "JetBrains Mono Fallback"; src: local("Menlo"), local("Courier New"), local("Liberation Mono"); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
 @font-face { font-family: "Space Grotesk Fallback"; src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans"); size-adjust: 107.6%; ascent-override: 91%; descent-override: 27%; line-gap-override: 0%; }
 .x-big__usd:empty::before, .x-tile__v:empty::before, .x-metric__v:empty::before { content: "\00a0"; }   /* an empty number keeps its line box */
+.x-big__usd { min-height: 1em; }   /* one line at its own size (line-height 1), even for "—" */
