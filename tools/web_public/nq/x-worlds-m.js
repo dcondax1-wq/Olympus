@@ -132,7 +132,7 @@ function makeSheet() {
 }
 
 // ------------------------------------------------------------------------------------------------ the orbits (shared by 3D and the poster)
-function orbitOf(i, n) { const a = 1.2 + i * (n > 4 ? 0.42 : 0.55); return { a, b: a * 0.62, speed: 0.05 / Math.pow(a, 1.5), phase: i * (Math.PI * 2 / Math.max(1, n)) + 0.5 }; }
+function orbitOf(i, n) { const a = 1.25 + i * (n > 4 ? 0.42 : 0.55); return { a, b: a * 0.78, speed: 0.05 / Math.pow(a, 1.5), phase: i * (Math.PI * 2 / Math.max(1, n)) + 0.5 }; }
 const glowOf = (s) => (s === 'armed' ? COL.gold : s === 'on' ? COL.mint : null);
 
 /** the SVG poster: the same orbits, still (3D off / before the first frame) */
@@ -189,11 +189,11 @@ function scene3d(view, PL, nqText, onPick) {
     cam.position.set(0, 3.6, 8.2); cam.lookAt(0, -0.15, 0);
     const root = new T.Group(); S.add(root);
     // the NQ world: a dark core, a violet holo shell (lat/long lines), a gold glow, the label
-    const core = new T.Mesh(new T.SphereGeometry(0.5, 40, 28), new T.MeshBasicMaterial({ color: 0x0b0616 }));
-    const shell = new T.Mesh(new T.SphereGeometry(0.53, 40, 28), h.glowMat('violet', { power: 2.2, intensity: 1.4 }));
-    const wire = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(0.55, 14, 9)), new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.35, depthWrite: false }));
-    const halo = h.glowSprite('violet', 3.4); halo.material.opacity = 0.55;
-    const nqL = h.textSprite('NQ', { height: 0.36, color: 'gold', weight: 800 }); nqL.position.set(0, 0.02, 0.75);
+    const core = new T.Mesh(new T.SphereGeometry(0.66, 40, 28), new T.MeshBasicMaterial({ color: 0x0b0616 }));
+    const shell = new T.Mesh(new T.SphereGeometry(0.7, 40, 28), h.glowMat('violet', { power: 2.0, intensity: 1.8 }));
+    const wire = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(0.72, 14, 9)), new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.35, depthWrite: false }));
+    const halo = h.glowSprite('violet', 4.6); halo.material.opacity = 0.7; const halo2 = h.glowSprite('gold', 2.2); halo2.material.opacity = 0.25; root.add(halo2);
+    const nqL = h.textSprite('NQ', { height: 0.36, color: 'gold', weight: 800 }); nqL.position.set(0, 0.02, 0.95);
     root.add(halo, core, shell, wire, nqL);
     // orbits + planets
     const n = PL.length, P3 = [];
@@ -202,7 +202,7 @@ function scene3d(view, PL, nqText, onPick) {
       const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(curve.getPoints(128).map((p) => new T.Vector3(p.x, 0, p.y))),
         new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.7, depthWrite: false }));
       root.add(line);
-      const g = new T.Group(), r = 0.1 + 0.3 * (P.size || 0.5);
+      const g = new T.Group(), r = 0.13 + 0.38 * (P.size || 0.5);
       const stc = P.armed === 'armed' ? 'gold' : P.armed === 'on' ? 'mint' : 'violet';
       const mat = new T.ShaderMaterial({ vertexShader: PLANET_V, fragmentShader: PLANET_F,
         uniforms: { uC: { value: h.color('violet') }, uRim: { value: h.color(stc) }, uL: { value: new T.Vector3(-0.6, 0.7, 0.5) }, uR: { value: r }, uT: { value: 0 } } });
@@ -215,7 +215,7 @@ function scene3d(view, PL, nqText, onPick) {
       if (P.room.frac !== null) ring.set(P.room.frac); ring.rotation.set(-1.2, 0.25, 0); g.add(ring);   // a tilted Saturn ring: lit = room left, the gap = room used
       const moons = [];
       for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const mo = new T.Mesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: h.color('gold') })); g.add(mo); moons.push(mo); }
-      const lab = plate(T, P.name, P.bal.text, P.funded ? COL.gold : COL.mint); root.add(g, lab);
+      const lab = plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint); root.add(g, lab);
       const lead = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: h.color('violet'), transparent: true, opacity: 0.6, depthTest: false }));
       lead.renderOrder = 19; lead.frustumCulled = false; root.add(lead);
       P3.push({ g, o, r, ring, moons, glow, P, mat, lab, lead, ang: o.phase });
@@ -232,19 +232,20 @@ function scene3d(view, PL, nqText, onPick) {
           q.g.position.set(Math.cos(q.ang) * q.o.a, 0, Math.sin(q.ang) * q.o.b);
           q.mat.uniforms.uT.value = t;
           // the plate sits outside the orbit, away from the NQ world, joined by a leader line
-          const dx = Math.cos(q.ang), dz = Math.sin(q.ang), L = 0.55 + q.r;
-          q.lab.position.set(q.g.position.x + dx * L, 0.55 + q.r, q.g.position.z + dz * L * 0.8);
-          const lp = q.lead.geometry.attributes.position; lp.setXYZ(0, q.g.position.x + dx * q.r, q.r * 0.6, q.g.position.z + dz * q.r); lp.setXYZ(1, q.lab.position.x, q.lab.position.y - 0.2, q.lab.position.z); lp.needsUpdate = true;
+          // the plate floats over its planet, pulled a little toward the middle so it never leaves the card
+          q.lab.position.set(q.g.position.x * 0.8, q.r * 1.9 + 0.5, q.g.position.z * 0.8 - q.r * 1.2 - 0.35);
+          const lp = q.lead.geometry.attributes.position; lp.setXYZ(0, q.g.position.x, q.r * 1.05, q.g.position.z); lp.setXYZ(1, q.lab.position.x, q.lab.position.y - 0.2, q.lab.position.z); lp.needsUpdate = true;
           q.moons.forEach((m, k) => { const a = t * (0.9 + k * 0.15) + k * 1.26; m.position.set(Math.cos(a) * q.r * 2.2, Math.sin(a * 0.7) * q.r * 0.4, Math.sin(a) * q.r * 2.2); });
           if (q.glow) q.glow.material.opacity = 0.38 + 0.14 * Math.sin(t * 2 + q.o.phase);
           tmp.copy(q.g.position).project(cam);
           pts.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: Math.max(26, q.r * hh * 0.28), i: q.P.i });
+          tmp.copy(q.lab.position).project(cam); pts.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: 30, i: q.P.i });   // the plate taps too
         }
         const ms = performance.now() - t0; COST.frames += 1; if (ms > COST.max) COST.max = ms;   // motion: this lane's own per-frame cost
       },
       resize(w, hh) {   // fit the outer orbit (+ a planet and its label) to the width: tan(17.5 deg) = 0.315
-        const R = orbitOf(n - 1, n).a + 0.6, d = Math.max(5.5, R / (0.315 * Math.max(0.3, Math.min(1.4, w / hh))) * 0.78);
-        cam.position.set(0, d * 0.95, d * 0.62); cam.lookAt(0, -0.3, 0);
+        const R = orbitOf(n - 1, n).a + 0.45, d = Math.max(4.5, R / (0.315 * Math.max(0.3, Math.min(1.4, w / hh))) * 0.8);
+        cam.position.set(0, d * 0.98, d * 0.5); cam.lookAt(0, 0, -0.75);   // the system sits in the middle of the card
       },
     };
   }, { host: view.closest('.xw-stage') || view, poster: () => () => {}, still: false });
@@ -265,10 +266,15 @@ export function mount(host, ctx) {
   head.append(h2, st);
   const stage = el('div', 'xw-stage'); const view = el('div', 'xw-view'); const post = el('div', 'xw-poster');
   view.setAttribute('aria-hidden', 'true'); stage.append(post, view);
-  const nqLine = el('p', 'xw-nq', `NQ ${DASH}`);
+  const bar = el('div', 'xw-bar'), nqLine = el('span', 'xw-nq', `NQ ${DASH}`), info = el('button', 'xw-info', 'i');
+  info.type = 'button'; info.setAttribute('aria-expanded', 'false'); info.setAttribute('aria-label', 'What the worlds and the landscape show');
+  const more = el('div', 'xw-more'); more.hidden = true; const landLine = el('p', 'xw-more-p', '');
+  bar.append(nqLine, info);
+  info.addEventListener('click', () => { more.hidden = !more.hidden; info.setAttribute('aria-expanded', String(!more.hidden)); });
   const list = el('div', 'xw-list'); list.setAttribute('role', 'list');
   const legend = el('p', 'xw-legend', 'Size = account size · ring = drawdown room left · moons = payouts · glow = bot armed');
-  host.append(head, nqLine, stage, list, legend);
+  more.append(landLine, legend);
+  host.append(head, bar, more, stage, list);
   holo(stage, 2);
   let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null;
 
@@ -276,7 +282,8 @@ export function mount(host, ctx) {
   const landWords = () => {
     const L = LAND.state();
     const where = L.src === 'file' ? `the ${L.session.slice(5)} session (futures file)` : 'the last session';
-    nqLine.textContent = L.last ? `NQ ${nqText()} · ridges = ${L.n} bars of ${where} · ${L.act ? 'rivers = bar volume' : 'no volume from the PC yet: no rivers'}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH} · no bars yet: the ridges stay flat`;
+    nqLine.textContent = L.last ? `NQ ${nqText()}${L.src === 'file' ? ' · file' : ''}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
+    landLine.textContent = L.last ? `Background ridges = ${L.n} five-minute bars of ${where}; ${L.act ? 'the glowing river = bar volume' : 'no volume from the PC yet, so no river'}.` : 'No NQ bars yet: the ridges stay flat.';
   };
   const pick = (i) => {
     const P = PL[i]; if (!P) return;

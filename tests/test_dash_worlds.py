@@ -64,7 +64,7 @@ def serve():
 
 
 ARGS = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"]
-TAPS = """() => [...document.querySelectorAll('.xw button, .x-sheet:not([hidden]) .x-sheet__close')].filter((e) => e.offsetParent)
+TAPS = """() => [...document.querySelectorAll('.xw button, .x-sheet:not([hidden]) .x-sheet__close')].filter((e) => e.offsetParent && !(e.closest('.xw-list') && e.closest('.xw-list').getBoundingClientRect().width < 2))
   .map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length"""
 
 
@@ -100,8 +100,10 @@ def browser() -> None:
             check("b. sizes, rooms, armed from the accounts model", all(x is not None for x in m["sizes"]) and all(x is not None for x in m["rooms"]) and "armed" in m["armed"], m)
             check("b. the landscape: demo bars in, DEMO labelled, the volume river in gl's world", m["land"]["n"] > 10 and m["land"]["demo"] and m["land3"], m["land"])
             check("b. no sideways scroll", m["sx"] <= 390, m["sx"])
+            chip = p.evaluate("() => { const n = document.querySelector('.xw-nq'), r = n.getBoundingClientRect(); return { t: n.textContent, h: r.height } }")
+            check("b. one NQ chip row (price · age), legend behind (i)", chip["t"].startswith("NQ ") and chip["h"] < 40 and p.evaluate("() => document.querySelector('.xw-more').hidden"), chip)
             p.screenshot(path=os.path.join(SHOTS, "worlds-390.png"))
-            p.click(".xw-planet[data-key='atlas']")
+            p.evaluate("() => document.querySelector(\".xw-planet[data-key='atlas']\").click()")   # the chips are screen-reader only once the 3D plates show
             p.wait_for_timeout(700)
             sh = p.evaluate("() => { const s = document.querySelector('.xw-sheet:not([hidden])'); return s ? s.innerText : '' }")
             check("b. ATLAS sheet: balance, room, payouts, bot, DEMO age", all(k.lower() in sh.lower() for k in ("$890", "Drawdown room left", "Payouts taken", "ARMED", "DEMO")), sh[:300])
@@ -150,7 +152,7 @@ def browser() -> None:
             ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
             ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
             page = ('<!doctype html><html data-nqgl-ambient="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-worlds.css?v=4"></head><body><section id="w"></section>'
+                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-worlds.css?v=5"></head><body><section id="w"></section>'
                     '<script src="x-gl.js?v=2"></script><script type="module" src="x-worlds-land.js?v=2"></script><script type="module" src="x-worlds.js?v=2"></script>'
                     '<script type="module">window.__w = NQX.worlds.mount(document.getElementById("w"), {});</script></body></html>')
             ctx.route(re.compile(r".*/nq/__frame\.html$"), lambda r: r.fulfill(status=200, content_type="text/html", body=page))
@@ -165,7 +167,7 @@ def browser() -> None:
                 pass
             p.wait_for_timeout(4000)
             e = p.evaluate("() => ({ land: NQX.worlds.land ? NQX.worlds.land.state() : null, gl: !!(NQX.worlds.land && NQX.worlds.land.state().river),"
-                           " planets: document.querySelectorAll('.xw-planet').length, nq: (document.querySelector('.xw-nq') || {}).textContent })")
+                           " planets: document.querySelectorAll('.xw-planet').length, nq: (document.querySelector('.xw-more-p') || {}).textContent })")
             check("e. loaded as type=module: no 'export' / 'import' errors", not errs3, errs3[:3])
             check("e. no live bars: the landscape from the futures file (dated, with volume)", e["land"] and e["land"]["src"] == "file" and e["land"]["n"] > 100 and e["land"]["act"] == "volume" and e["gl"], e)
             check("e. the Worlds section mounts through the module loader", e["planets"] >= 1 and "futures file" in (e["nq"] or ""), e)
