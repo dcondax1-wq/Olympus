@@ -1,11 +1,13 @@
-"""DASH v5 frame (dash-frame 2026-12-03): the NQ home's shell (nq/x-frame.js + x-frame.css, nq/index.html, nq/lab-frame.html).
+"""DASH v5 frame (dash-frame 2026-12-03): the v5 PREVIEW page nq/v5.html (x-frame.js + x-frame.css + todaycard-v5.js + x-frame-feeds.js) and
+the frame lab nq/lab-frame.html. nq/index.html stays the current page (no frame) until the owner says "switch to v5".
 
-a. static: index.html is a frame page (data-nqf), 7 tab panels, 7 lane slots (#nqx-<lane>), every old card id still on the page, the boot line
-   before the first paint, x-frame.js ES5-safe (Safari 16), text only through textContent, nqnav gives the frame its dock place
-b. lab page (390 px): the bottom bar's 7 tabs switch panels, the hash follows, a lane mounts on its tab's first open only (lazy), a late lane
-   mounts on nqx:ready, a lane that throws stays hidden, #pastCard opens its tab, the verdict reads the gate rows, keyboard arrows move tabs
-c. NQ home ?demo=1 at 390 and 1440: no sideways scroll, the top bar sticks, the right tab from a deep link (#journal, #gateCard), every tab
-   shows something, the 1440 layout is 2 columns with the segmented bar (the bottom bar hidden), no page errors
+a. static: index.html carries no frame; v5.html is a frame page (data-nqf), 7 tab panels, 8 lane slots wired, every old card id kept, the boot
+   line before the first paint, x-frame.js ES5-safe, textContent only, the 3D loaders inert until their tab, no stand-in $ anywhere
+b. lab (390): the bottom bar's 7 tabs, lazy lane mounts, a late lane (nqx:ready), a failing lane -> a grey "coming" card, #pastCard deep link,
+   keyboard, the verdict from the gate rows (and grey NO DATA without them), verdict(): DONE / NO DATA
+c. v5.html with the real-shape fixture (fixture.json's home as ../home.json, no ?demo, outside hosts answered empty) at 390 and 1440: 0 page
+   errors, 0 console errors (but 404s of lane files not on this disk), every lane on disk mounted / every missing one a grey "coming" card,
+   no sideways scroll, the top bar sticks, 0 WebGL on the first screen, Ask in the top bar, Ports clamped, deep links
 Run: python -X utf8 -m tests.test_dash_frame          (--no-browser skips b and c)
 """
 from __future__ import annotations
@@ -41,28 +43,30 @@ def read(p: str) -> str:
 
 
 def static() -> None:
-    html, js, css = read(os.path.join(NQ, "index.html")), read(os.path.join(NQ, "x-frame.js")), read(os.path.join(NQ, "x-frame.css"))
-    nav = read(os.path.join(NQ, "nqnav.js"))
-    check("a. index.html is a frame page (data-nqf + data-ag-noshell), loads x-frame.css and x-frame.js",
-          re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'href="x-frame.css?v=' in html and 'src="x-frame.js?v=' in html)
+    idx, html = read(os.path.join(NQ, "index.html")), read(os.path.join(NQ, "v5.html"))
+    js, css = read(os.path.join(NQ, "x-frame.js")), read(os.path.join(NQ, "x-frame.css"))
+    shared = read(os.path.join(NQ, "nq.css")) + read(os.path.join(NQ, "nqnav.js")) + read(os.path.join(NQ, "todaycard.js"))
+    check("a. index.html stays the current page: no frame (no x-frame.js / data-nqf / lane slot); nq.css, nqnav.js, todaycard.js carry no v5 change",
+          "x-frame" not in idx and "data-nqf" not in idx and "data-nqx" not in idx and "data-nqf" not in shared and "nqf-" not in shared and "tdc-see" not in shared)
+    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, todaycard-v5.js, design kit v2",
+          re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
+          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "todaycard-v5.js" in html and 'data-kit-js="x-design.js?v=2"' in html)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
     check("a. 7 tab panels in order; only Trade shown in the markup", panels == TABS
-          and re.search(r'data-nqf-panel="trade"[^>]*role="tabpanel"[^>]*aria-label="Trade">', html)
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
-    check("a. a lane slot per lane: <section id=\"nqx-<lane>\" data-nqx=\"<lane>\"> hidden until mounted",
-          all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}"[^>]*hidden>', html) for ln in LANES))
+    check("a. 7 lane slots wired (data-src x-<lane>.js), chart / cockpit / accounts / journal as ES modules, hidden until mounted",
+          all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}" data-src="x-{ln}\.js\?v=\d+"[^>]*hidden>', html) for ln in LANES)
+          and all(re.search(rf'id="nqx-{ln}"[^>]*data-module', html) for ln in ("chart", "cockpit", "accounts", "journal")))
     ids = re.findall(r'\bid="([^"]+)"', html)
     missing = [i for i in OLD_IDS if i not in ids]
     dup = sorted({i for i in ids if ids.count(i) > 1})
-    check("a. every old card is still on the page (nothing lost), no id twice", not missing and not dup, (missing, dup))
-    check("a. the boot line picks the tab before the first paint (hash, an old card id, the visit's last tab; ?tabs=all shows them all)",
-          "dash-frame: the right tab before the first paint" in html and "sessionStorage.getItem('nqf.tab')" in html and "tabs=all" in html)
+    check("a. every old card is still on v5 (nothing lost: replaced ones go to More), no id twice", not missing and not dup, (missing, dup))
+    check("a. the boot line picks the tab before the first paint and moves a wired lane's old cards to More (?lanes=0: never)",
+          "dash-frame: the right tab before the first paint" in html and "sessionStorage.getItem('nqf.tab')" in html and "data-nqf-home" in html and "lanes=0" in html)
     check("a. x-frame.js is ES5 for Safari 16: no arrow functions, let/const, classes, template strings, optional chaining",
           not re.search(r"=>|\blet |\bconst |\bclass |`|\?\.", js))
     check("a. text only through textContent, same-origin reads only, sessionStorage only (no localStorage)",
           "innerHTML" not in js and "insertAdjacentHTML" not in js and "localStorage" not in js and "w.location.origin" in js)
-    check("a. nqnav gives the frame page its place: no global dock, no floating pill there (the top bar holds the pill)",
-          "var nqf = html.hasAttribute('data-nqf')" in nav and "if (!framed && !nqf)" in nav and 'data-nq-pc-pill' in html)
     check("a. OLYMPUS NIGHT colours, no cyan/brown/olive; motion only under no-preference; sticky without a scrolling parent (clip)",
           all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
           and not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css, re.I)
@@ -70,8 +74,9 @@ def static() -> None:
     check("a. the 3D loaders are inert until their tab opens (type text/x-nqf-lazy), the Pillars 3D import waits for its tab",
           html.count('type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2"') == 2 and 'src="../olympus/lazy3d.js' not in html
           and "go.d = 1; import('../pillars/hero.js" in html)
-    check("a. lab page: the frame alone with stand-in lanes, noindex", os.path.isfile(os.path.join(NQ, "lab-frame.html"))
-          and 'name="robots" content="noindex"' in read(os.path.join(NQ, "lab-frame.html")))
+    lab = read(os.path.join(NQ, "lab-frame.html"))
+    check("a. no stand-in number: the lab's screen 1 says '—' loading (no $), its gate rows only with ?gates=1, no LAB tag on the logo; noindex",
+          not re.search(r"\+\$\d|\$\d", lab) and "<b>—</b>" in lab and ">LAB<" not in lab and 'name="robots" content="noindex"' in lab)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -113,7 +118,7 @@ def lab(b, base: str) -> None:
     pg = b.new_page(viewport={"width": 390, "height": 844})
     errs: list[str] = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(base + "/nq/lab-frame.html?demo=1&late=1&throw=1")
+    pg.goto(base + "/nq/lab-frame.html?demo=1&late=1&throw=1&gates=1")
     pg.wait_for_function("window.NQF && document.querySelector('.nqf-bar')")
     bar = pg.evaluate("[...document.querySelectorAll('.nqf-bar [data-tab]')].map(a => a.dataset.tab)")
     check("b. lab 390: the bottom bar has the 7 tabs, Trade on, the cockpit + chart lanes mounted (and only those: lazy)",
@@ -130,8 +135,9 @@ def lab(b, base: str) -> None:
           and pg.get_attribute(".nqf-bar [data-tab=accounts]", "aria-selected") == "true")
     pg.click(".nqf-bar [data-tab=system]")
     pg.wait_for_timeout(300)
-    check("b. a lane that throws stays hidden; the tab's other cards still show; the page has no error",
-          pg.is_hidden("#nqx-system") and pg.is_visible("#labSys") and not errs, errs)
+    check("b. a lane that throws becomes a grey 'coming' card (no number); the tab's other cards still show; the page has no error",
+          pg.evaluate("document.getElementById('nqx-system').classList.contains('nqx-coming')") and "coming" in pg.inner_text("#nqx-system")
+          and not re.search(r"\\d", pg.inner_text("#nqx-system")) and pg.is_visible("#labSys") and not errs, errs)
     pg.click(".nqf-bar [data-tab=journal]")
     early = pg.evaluate("document.getElementById('nqx-journal').hidden")
     pg.wait_for_function("!!document.querySelector('#nqx-journal [data-lab=journal]')", timeout=8000)
@@ -145,74 +151,91 @@ def lab(b, base: str) -> None:
     check("b. tabOf: names, aliases, card ids; junk is not ours",
           pg.evaluate("[NQF.tabOf('#perf').tab, NQF.tabOf('#performance').tab, NQF.tabOf('#gateCard').tab, NQF.tabOf('#<img>'), NQF.tabOf('#nope')]")
           == ["perf", "perf", "trade", None, None])
-    check("b. verdict(): any GO -> GO, else WAIT, all HALT -> HALT, none -> '-'",
-          pg.evaluate("[NQF.verdict(['halt','go']).word, NQF.verdict(['wait','halt']).word, NQF.verdict(['halt']).word, NQF.verdict([]).word]")
-          == ["GO", "WAIT", "HALT", "-"])
+    check("b. verdict(): any GO -> GO, else WAIT, all HALT -> HALT, every live bot done for today -> grey DONE (never green GO), nothing -> grey NO DATA",
+          pg.evaluate("[NQF.verdict(['halt','go']).word, NQF.verdict(['wait','halt']).word, NQF.verdict(['halt']).word, NQF.verdict(['go'], true).v, NQF.verdict([]).v]")
+          == ["GO", "WAIT", "HALT", "done", "none"])
+    pg.goto(base + "/nq/lab-frame.html")
+    pg.wait_for_function("window.NQF && NQF.current()")
+    pg.wait_for_timeout(400)
+    check("b. the lab without test rows: grey NO DATA, no number in screen 1's stand-in",
+          pg.evaluate("document.getElementById('nqfVerdict').dataset.v") == "none" and not re.search(r"\\$|\\d", pg.inner_text("#labNow")))
     pg.close()
 
 
+def v5_page(b, base: str, w: int, h: int, q: str = ""):
+    """v5.html with the real-shape fixture: fixture.json's home as ../home.json, no ?demo; outside hosts (ntfy) answered empty"""
+    import json
+    home = json.loads(read(os.path.join(NQ, "fixture.json")))["home"]
+    pg = b.new_page(viewport={"width": w, "height": h})
+    errs: list[str] = []
+    on_disk = lambda u: os.path.isfile(os.path.join(WEB, u.split("?")[0].split(base, 1)[-1].lstrip("/")))
+    def con(m):
+        if m.type != "error":
+            return
+        u = (m.location or {}).get("url", "")
+        if "Failed to load resource" in m.text and re.search(r"/nq/x-[a-z-]+\.(js|css)", u) and not on_disk(u):
+            return   # a lane file not on this disk (it lands with its lane): the slot shows "coming"
+        errs.append(m.text[:160] + " @ " + u[-60:])
+    pg.on("console", con)
+    pg.on("pageerror", lambda e: errs.append("page: " + str(e)[:160]))
+    pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
+             else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json") if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
+    pg.add_init_script("(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl++; return o.call(this, t, ...a); }; })()")
+    pg.goto(base + "/nq/v5.html" + q)
+    pg.wait_for_function("window.NQF && document.querySelector('#gates .dk-gate, #gates .dk-none')", timeout=30000)
+    return pg, errs
+
+
 def home(b, base: str) -> None:
+    lanes_here = [ln for ln in LANES if os.path.isfile(os.path.join(NQ, f"x-{ln}.js"))]
     for w, h in ((390, 844), (1440, 900)):
-        pg = b.new_page(viewport={"width": w, "height": h})
-        errs: list[str] = []
-        pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/nq/index.html?demo=1")
-        pg.wait_for_function("window.NQF && document.querySelector('#gates .dk-gate')", timeout=20000)
-        pg.wait_for_timeout(600)
+        pg, errs = v5_page(b, base, w, h)
+        pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
-        vis = pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()")
-        check(f"c. home {w}: Trade open, the chart in it, no sideways scroll, a verdict word in the top bar",
-              vis == "nqf-trade" and (pg.is_visible("#chartCard") or pg.evaluate("!document.getElementById('nqx-chart').hidden")) and sw <= w and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") != "none",
-              (vis, sw))
+        check(f"c. v5 {w}: Trade open, no sideways scroll, a verdict from the real gate rows (never a stand-in)",
+              pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-trade" and sw <= w
+              and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")
+              and pg.inner_text("#nqfVerdict").strip() != "…", (sw, pg.inner_text("#nqfVerdict")))
+        if w == 390:
+            check("c. v5 390, first screen: 0 WebGL, no 'Main copy' line, Ask Jarvis in the top bar, the top bar at 54 px (the Home row's place held)",
+                  pg.evaluate("window.__gl") == 0 and pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
+                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54,
+                  (pg.evaluate("window.__gl"), pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")))
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)
-        top = pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")
-        check(f"c. home {w}: the top bar sticks after a scroll", top == 0, top)
-        shown = {}
+        check(f"c. v5 {w}: the top bar sticks after a scroll", pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 0)
+        state = {}
         for t in TABS:
             pg.evaluate(f"NQF.show('{t}')")
-            pg.wait_for_timeout(120)
-            shown[t] = pg.evaluate(f"[...document.getElementById('nqf-{t}').children].filter(c => c.getBoundingClientRect().height > 20).length")
-        check(f"c. home {w}: every tab shows at least one card", all(v > 0 for v in shown.values()), shown)
+            for sl in pg.evaluate(f"[...document.querySelectorAll('#nqf-{t} [data-nqx]')].map(s => s.id)"):
+                pg.evaluate(f"document.getElementById('{sl}').scrollIntoView()")
+                try:
+                    pg.wait_for_function(f"(() => {{ const s = document.getElementById('{sl}'); return s.hasAttribute('data-nqx-on') || s.classList.contains('nqx-coming'); }})()", timeout=25000)
+                except Exception:   # noqa: BLE001
+                    pass
+                state[sl[4:]] = pg.evaluate(f"(() => {{ const s = document.getElementById('{sl}'); return s.classList.contains('nqx-coming') ? 'coming' : s.hasAttribute('data-nqx-on') ? 'on' : 'stuck'; }})()")
+        check(f"c. v5 {w}: every lane on this disk mounted ({', '.join(lanes_here) or 'none'}), every missing one a grey 'coming' card",
+              all(state.get(ln) == ("on" if ln in lanes_here else "coming") for ln in LANES), state)
+        pg.evaluate("NQF.show('market')")
+        pg.wait_for_timeout(1500)
+        check(f"c. v5 {w}: the Ports card (3+ screens) is clamped with a 'Show all' button",
+              pg.evaluate("(() => { const p = document.getElementById('ports'); return p.hidden || p.closest('[hidden]') || (p.getBoundingClientRect().height <= 700 && !document.querySelector('.nqf-more').hidden); })()"))
         if w == 1440:
-            cols = pg.evaluate("getComputedStyle(document.getElementById('nqfGrid')).gridTemplateColumns.split(' ').length")
-            check("c. home 1440: 2 columns (screen 1 | the tab), the segmented bar shown, the bottom bar hidden",
-                  cols == 2 and pg.is_visible("#nqfSeg") and pg.is_hidden(".nqf-bar"), cols)
+            check("c. v5 1440: 2 columns (screen 1 | the tab), the segmented bar shown, the bottom bar hidden",
+                  pg.evaluate("getComputedStyle(document.getElementById('nqfGrid')).gridTemplateColumns.split(' ').length") == 2 and pg.is_visible("#nqfSeg") and pg.is_hidden(".nqf-bar"))
         else:
-            check("c. home 390: the bottom bar shown (7 tabs within the screen), the segmented bar hidden",
-                  pg.is_visible(".nqf-bar") and pg.is_hidden("#nqfSeg")
+            check("c. v5 390: our bottom bar shown (7 tabs within the screen, >= 44 px), nqnav's own dock + floating pill hidden",
+                  pg.is_visible(".nqf-bar") and pg.is_hidden("#nqfSeg") and pg.evaluate("[...document.querySelectorAll('.nqn-dock:not(.nqf-bar), .nqn-float')].every(e => getComputedStyle(e).display === 'none')")
                   and pg.evaluate(f"[...document.querySelectorAll('.nqf-bar .nqn-tab')].every(t => {{ const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= {w} && r.width >= 44; }})"))
-        check(f"c. home {w}: no page errors", not errs, errs)
+        check(f"c. v5 {w}: 0 page errors, 0 console errors (real-shape fixture, no ?demo)", not errs, errs[:6])
         pg.close()
-    pg = b.new_page(viewport={"width": 390, "height": 844})
-    pg.add_init_script("(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl++; return o.call(this, t, ...a); }; })()")
-    reqs: list[str] = []
-    pg.on("request", lambda r: reqs.append(r.url))
-    pg.goto(base + "/nq/index.html?demo=1")
-    pg.wait_for_function("window.NQF && document.querySelector('#gates .dk-gate')", timeout=20000)
-    pg.wait_for_timeout(5000)
-    check("c. home 390, Trade: no WebGL context, no three.js / Cinzel / 3D modules on the first screen (the 3D loaders wake with their tab)",
-          pg.evaluate("window.__gl") == 0 and not [r for r in reqs if any(k in r for k in ("three.module", "cinzel", "nqland.js", "nqscene.js", "pillars/hero.js"))],
-          (pg.evaluate("window.__gl"), [r for r in reqs if "three" in r or "cinzel" in r]))
-    check("c. home 390: the 'Main copy' line is gone, Ask Jarvis sits in the top bar (never over a card), the Home row's place is held",
-          pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
-          and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54)
-    check("c. home 390: a wired lane that is not on the site gives its old card back (the chart card is in Trade)",
-          pg.evaluate("document.getElementById('chartCard').closest('[data-nqf-panel]').id") == "nqf-trade" if not os.path.isfile(os.path.join(NQ, "x-chart.js"))
-          else pg.evaluate("document.getElementById('chartCard').closest('[data-nqf-panel]').id") == "nqf-more")
-    pg.evaluate("NQF.show('market')")
-    pg.wait_for_timeout(2500)
-    check("c. home: the Ports card (3+ screens) is clamped with a 'Show all' button",
-          pg.evaluate("(() => { const p = document.getElementById('ports'); return p.hidden || (p.getBoundingClientRect().height <= 700 && !document.querySelector('.nqf-more').hidden); })()"))
-    pg.goto(base + "/nq/index.html?demo=1#gateCard")
-    pg.wait_for_function("window.NQF && NQF.current()")
+    pg, errs = v5_page(b, base, 390, 844, "#gateCard")
     pg.wait_for_timeout(8600)   # the cards above fill in: the frame keeps the card pinned for ~8 s
-    check("c. home: #gateCard (the Ares link) opens Trade and scrolls to the card",
+    check("c. v5: #gateCard (the Ares link) opens Trade and keeps the card in view",
           pg.evaluate("NQF.current()") == "trade" and pg.evaluate("Math.abs(document.getElementById('gateCard').getBoundingClientRect().top) < 300"))
-    pg.goto(base + "/nq/index.html?demo=1#journal")
-    pg.wait_for_function("window.NQF && NQF.current()")
-    check("c. home: #journal opens Journal (the story, the last 10 trades, past days)",
-          pg.evaluate("NQF.current()") == "journal" and pg.evaluate("!document.getElementById('nqf-journal').hidden && !!document.getElementById('tradesCard')"))
+    pg.close()
+    pg, errs = v5_page(b, base, 390, 844, "#journal")
+    check("c. v5: #journal opens Journal", pg.evaluate("NQF.current()") == "journal")
     pg.close()
 
 

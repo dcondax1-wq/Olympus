@@ -142,13 +142,28 @@ html[data-nqf] body.oly-has-ask { padding-bottom: 0; }
 .nqf-more { justify-self: center; min-height: 44px; min-width: 160px; margin-top: -4px; border-radius: 999px; border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: var(--nqf-gold); font-weight: 700; }
 /* CLS (DASH v5 budget < 0.05): the Today card draws ~2 s after load (todaycard.js); its place is held from the first paint (it pushed the hero down:
    0.62). x-frame.js hides the hold if the card never draws. The Home row gate-nav.js puts above the page after load: its 54 px held too. */
-html[data-nqf] #todayCard[data-todo="wait"] { min-height: 600px; margin: 0; border-radius: 18px; background: #16131e; border: 1px solid #3e255e; overflow: hidden; position: relative; }
+html[data-nqf] #todayCard.nqf-hold { min-height: 620px; }
+html[data-nqf] #todayCard { margin: 10px 0 12px; }   /* todaycard.css (not render-blocking) gives it these: held from the first paint */
+html[data-nqf] #todayCard[data-todo="wait"] { min-height: 620px; margin: 10px 0 12px; border-radius: 18px; background: #16131e; border: 1px solid #3e255e; overflow: hidden; position: relative; }
 html[data-nqf] #todayCard[data-todo="wait"] .tdc-h { padding: 14px; display: flex; justify-content: space-between; color: #a99cc0; }
 html[data-nqf] #todayCard[data-todo="wait"] h2 { margin: 0; font-size: 22px; color: #ece6f7; }
-html[data-nqf] #todayCard { min-height: 600px; }   /* kept after it draws: it draws at ~520 px, then the Market Brain lines bring it to ~610 (no shrink, no jump) */
-@media (min-width: 1100px) { html[data-nqf] #todayCard[data-todo="wait"], html[data-nqf] #todayCard { min-height: 540px; } }
+@media (min-width: 1100px) { html[data-nqf] #todayCard[data-todo="wait"], html[data-nqf] #todayCard.nqf-hold { min-height: 540px; } }
 html[data-nqf]:not(.framed) body { padding-top: 54px; }
 html[data-nqf]:not(.framed) body > .gn-row { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
 .nqf-verdict { min-width: 112px; justify-content: flex-start; }
 .nqf-pcslot { min-width: 148px; justify-content: flex-end; }
 @media (max-width: 380px) { .nqf-verdict { min-width: 76px; } .nqf-pcslot { min-width: 0; } }
+/* v5 preview: pc's shared files stay untouched for index.html; their v5 differences live here */
+@media (min-width: 1100px) { html[data-nqf] #app { max-width: 1480px; grid-template-columns: minmax(0, 1fr); } }   /* nq.css's 2-column #app: the frame lays out its own */
+html[data-nqf] .nqn-dock:not(.nqf-bar), html[data-nqf] .nqn-float { display: none !important; }   /* nqnav's page dock + floating pill: the frame's tab bar + top-bar pill replace them */
+.tdc-see { color: #c9a7ff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }   /* todaycard-v5: the Accounts tab has this account's room + target */
+/* a lane whose module is not on the site yet: a grey "coming" card, never a stand-in number */
+.nqx-slot.nqx-coming { display: block; padding: 14px 16px; border-radius: 18px; border: 1px dashed var(--nqf-line2); background: rgba(22, 19, 30, .6); color: var(--nqf-dim); font: 600 14px/1.4 system-ui, -apple-system, sans-serif; }
+.nqx-slot.nqx-coming b { display: block; color: #cfc6e0; font-size: 15px; margin-bottom: 2px; }
+.nqf-verdict[data-v="done"] b, .nqf-verdict[data-v="none"] b { color: #b7aecb; }
+.nqf-verdict[data-v="done"] i, .nqf-verdict[data-v="none"] i { background: #6f6485; box-shadow: none; animation: none; }
+/* the top bar never squeezes the logo: grey verdicts drop their small line on phones; the kit's round Home seat stays off the cards
+   (the Home row at the top of the page is the way back) */
+html[data-nqf] #app > header.nqf-top .brand { flex: none; }
+@media (max-width: 430px) { .nqf-verdict[data-v="none"] small, .nqf-verdict[data-v="done"] small { display: none; } .nqf-verdict { min-width: 0; } }
+html[data-nqf] .oly-home { display: none !important; }

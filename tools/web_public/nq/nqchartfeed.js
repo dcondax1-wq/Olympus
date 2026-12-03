@@ -81,6 +81,5 @@ const watch = () => { if (card && typeof IntersectionObserver === 'function') {
 } };
 const watchIdle = () => (typeof requestIdleCallback === 'function' ? requestIdleCallback(watch, { timeout: 2500 }) : setTimeout(watch, 1500));   // idle: the effects kit (vault) gets its turn too
 if (document.readyState === 'complete') watchIdle(); else addEventListener('load', watchIdle, { once: true });
-const idle = () => { if (card && card.hasAttribute('data-nqx-moved')) { addEventListener('nqx:restored', idle, { once: true }); return; }   // dash-frame: the chart lane has the card's place (back = loaded then)
-  (typeof requestIdleCallback === 'function' ? requestIdleCallback(loadView, { timeout: 2500 }) : setTimeout(loadView, 1500)); };
+const idle = () => (typeof requestIdleCallback === 'function' ? requestIdleCallback(loadView, { timeout: 2500 }) : setTimeout(loadView, 1500));
 if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });

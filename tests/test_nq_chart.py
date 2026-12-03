@@ -92,7 +92,7 @@ def test_static():
     check("a. the card sits right under the hero (day-poseidon: the owner's #1 ask; was after the banner) and before the columns, with its chips, chart box, as-of line, trades list and the attribution link (TradingView + tradingview.com)",
           html.index('id="hero"') < html.index('id="chartCard"') < html.index('id="status"') < html.index('id="sceneCard"') and all(f'id="{i}"' in html for i in ("chartChips", "chartBox", "chartAsOf", "chartTrades", "chartPill", "chartWhole"))
           and re.search(r'<a class="attrib"[^>]+href="https://www\.tradingview\.com/"[^>]*>Chart: TradingView Lightweight Charts', html))
-    check("a. its own module after nq.js (a chart failure never touches the rest of the page), the stylesheet bumped", html.index('src="nq.js') < html.index('src="nqchartfeed.js?v=') and "nq.css?v=a13" in html   # dash-frame 12-03 a13 (the frame: #app one column, x-frame.css lays it out); night-nq-main 2026-11-27 bumped a9 -> a11 (the wide desk + hero); day-nqports a12 (#ports full width)
+    check("a. its own module after nq.js (a chart failure never touches the rest of the page), the stylesheet bumped", html.index('src="nq.js') < html.index('src="nqchartfeed.js?v=') and "nq.css?v=a12" in html   # night-nq-main 2026-11-27 bumped a9 -> a11 (the wide desk + hero); day-nqports a12 (#ports full width)
           and "nqchart" not in AK.read(os.path.join(D, "nq.js")))
     bad = [p for p in (r"\.innerHTML", r"outerHTML", r"insertAdjacentHTML", r"document\.write", r"\beval\s*\(", r"new Function", r"\bimport\s*\(") if re.search(p, js) or re.search(p, core)]
     check("a. text only through textContent (no innerHTML / eval / dynamic import), no storage but the one 2D / 3D choice (nq.chart.view), sends nothing (GET only, no POST / beacon / socket)",
@@ -223,13 +223,11 @@ SNAP = """() => { const C = window.NQCHART, S = C.S, ts = S.chart ? S.chart.time
     none: (document.querySelector('#chartTrades .cnone') || {}).textContent || '', lr: lr ? [Math.round(lr.from), Math.round(lr.to)] : null, n: S.model ? S.model.n : 0,
     box: document.querySelector('#chartBox').getBoundingClientRect().height, empty: document.querySelector('#chartBox').classList.contains('empty'),
     whole: document.querySelector('#chartWhole').hidden ? '' : document.querySelector('#chartWhole').textContent, key: !document.querySelector('#chartKey').hidden,
-    top: document.querySelector('#chartCard').getBoundingClientRect().top + scrollY, afterHero: (() => { const h = document.getElementById('hero'), c = document.getElementById('chartCard'); if (!h || !c) return false; /* dash-frame 12-03: the hero ends screen 1, the chart opens the Trade tab: no shown card between them */ return ![...document.querySelectorAll('#app section, #app p, #app nav, #app details, #app div.nq-doors')].some((e) => (h.compareDocumentPosition(e) & 4) && !(h.compareDocumentPosition(e) & 16) && (c.compareDocumentPosition(e) & 2) && !(e.compareDocumentPosition(c) & 16) && e.getBoundingClientRect().height > 0); })(), heroBottom: document.querySelector('#hero').getBoundingClientRect().bottom + scrollY, boxBottom: document.querySelector('#chartBox').getBoundingClientRect().bottom + scrollY,
+    top: document.querySelector('#chartCard').getBoundingClientRect().top + scrollY, afterHero: (() => { let e = document.getElementById('hero') && document.getElementById('hero').nextElementSibling; while (e && e.tagName === 'SCRIPT') e = e.nextElementSibling; return !!e && e.id === 'chartCard'; })(), heroBottom: document.querySelector('#hero').getBoundingClientRect().bottom + scrollY, boxBottom: document.querySelector('#chartBox').getBoundingClientRect().bottom + scrollY,
     lib: !!window.LightweightCharts, err: S.err, mode: S.mode, pr: pr ? [pr.from, pr.to] : null, dots: [...document.querySelectorAll('#chartChips .chip .cdot')].length }; }"""
 
 
 def open_chart(p, origin, q=""):
-    if "lanes=0" not in q:   # dash-frame 12-03: the OLD chart card (with the DASH v5 lanes on, the chart lane takes its place in Trade)
-        q += ("&" if "?" in q else "?") + "lanes=0"
     AK.open_app(p, origin, "nq", q)
     p.wait_for_function("window.NQCHART && window.NQCHART.ready()", timeout=60000, polling=200)
     p.wait_for_timeout(400)

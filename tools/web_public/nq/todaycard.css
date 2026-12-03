@@ -58,4 +58,3 @@ a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-
   .tdc-dot.live { animation: none; box-shadow: 0 0 8px rgba(119, 219, 137, .7); }
   .tdc-fill { transition: none; }
 }
-.tdc-see { color: #c9a7ff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }   /* DASH v5: the Accounts tab has this account's room + target */

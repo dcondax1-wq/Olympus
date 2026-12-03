@@ -70,8 +70,8 @@
     accounts: function (c) { return { base: c.base, demo: c.demo, feed: { get lite() { var F = w.NQ_FEED; return F && F.latest ? F.latest() : undefined; } } }; },
     perf: function (c) { return { base: c.base, demo: c.demo, feed: {} }; },
     system: function (c) { var F = w.NQ_FEED; return { base: c.base, demo: c.demo, feed: F && F.cached ? F.cached() : null }; },
-    market: function (c) { var F = w.NQ_FEED; return c.feed.home().then(function (h) { return { base: c.base, demo: c.demo, feed: { home: h || undefined, lite: F && F.cached ? F.cached() : undefined } }; }); },
-    journal: function (c) { var F = w.NQ_FEED, l = F && F.cached ? F.cached() : null; return { base: c.base, demo: c.demo, feed: l ? { lite: l } : undefined }; }
+    market: function (c) { return c.feed.home().then(function (h) { return { base: c.base, demo: c.demo, feed: h ? { home: h } : {} }; }); },   // no lite: it fetches + polls the PC post itself (pc_feed.js)
+    journal: function (c) { var F = w.NQ_FEED, l = F && F.cached ? F.cached() : null; return { base: c.base, demo: c.demo, feed: l ? { lite: l } : null, recordHref: '#perf' }; }
   };
   function addCss(href, key) {
     if (!href || d.querySelector('link[data-nqx-css="' + key + '"]')) return;
@@ -100,7 +100,9 @@
     var lane = slot.getAttribute('data-nqx');
     slot.classList.remove('nqx-wait'); slot.style.minHeight = '';
     if (!ok) {
-      slot.hidden = true; S.mounted[lane] = 0;
+      slot.classList.add('nqx-coming'); slot.hidden = false; slot.textContent = ''; S.mounted[lane] = 1;   // a grey 'coming' card, never a stand-in number
+      var cb = el('b', null, (slot.getAttribute('aria-label') || lane).split(':')[0] + ': coming'); slot.appendChild(cb);
+      slot.appendChild(el('span', null, 'This part of the new dashboard is not on the site yet.'));
       String(slot.getAttribute('data-replaces') || '').split(/\s+/).forEach(function (id) {
         var o = id && d.getElementById(id), t = d.querySelector('template[data-nqf-home="' + id + '"]'); if (!o || !t) return;
         t.parentNode.replaceChild(o, t); o.removeAttribute('data-nqx-moved'); if (o.getAttribute('data-nqf-open')) { o.open = true; o.removeAttribute('data-nqf-open'); }
@@ -109,6 +111,7 @@
       return;
     }
     slot.hidden = false; slot.setAttribute('data-nqx-on', '1');
+    if (lane === 'journal' && !demo) addJs(base + 'x-frame-feeds.js?v=1', true).then(null, function () { /* the uploads stay */ });
     var more = panel('more'), anchor = d.getElementById('moreCard');
     String(slot.getAttribute('data-replaces') || '').split(/\s+/).forEach(function (id) {
       var o = id && d.getElementById(id); if (!o || !more || o.closest('[data-nqf-panel="more"]')) return;
@@ -282,26 +285,45 @@
   }
 
   /** verdict(levels): the top bar's word from each account's level ('go' | 'wait' | 'halt'): GO when any account may trade */
-  function verdict(levels) {
+  /** verdict(levels, done): GO only when an account may trade AND its bots still can today; every live bot done = grey DONE; nothing = grey NO DATA */
+  function verdict(levels, done) {
     var n = levels.length, go = 0, wait = 0, halt = 0;
     levels.forEach(function (l) { if (l === 'go') go++; else if (l === 'halt') halt++; else if (l === 'wait') wait++; });
-    if (!n) return { v: 'none', word: '-', sub: 'no accounts yet' };
+    if (!n) return { v: 'none', word: 'NO DATA', sub: '' };
+    if (done) return { v: 'done', word: 'DONE', sub: 'for today' };
     if (go) return { v: 'go', word: 'GO', sub: go + ' of ' + n };
     if (wait) return { v: 'wait', word: 'WAIT', sub: halt ? halt + ' halted' : 'all ' + n };
     return { v: 'halt', word: 'HALT', sub: 'all ' + n };
   }
+  /** botsDone(post): every LIT / ATLAS bot the PC runs today says it is done for the day (its glance: LIT stage "Done for today", ATLAS lobes all done) */
+  function botsDone(lite) {
+    var g = lite && lite.pc && lite.pc.glance, bots = g && g.bots, live = [];
+    if (!bots || !bots.length) return false;
+    for (var i = 0; i < bots.length; i++) { var b = bots[i]; if (b && (b.id === 'lit' || b.id === 'atlas') && b.on !== false) live.push(b); }
+    if (!live.length) return false;
+    return live.every(function (b) {
+      if (/done/i.test(String(b.stage || ''))) return true;
+      var lo = b.lobes || []; return lo.length > 0 && lo.every(function (x) { return x && x.st === 'done'; });
+    });
+  }
   function readGates() {
     var box = d.getElementById('gates'), b = d.getElementById('nqfVerdict'); if (!box || !b) return;
-    var rows = box.querySelectorAll('.dk-gate'); if (!rows.length && !box.querySelector('.dk-none')) return;
+    var rows = box.querySelectorAll('.dk-gate');
     var lv = [].map.call(rows, function (r) { return /\bgo\b/.test(r.className) ? 'go' : /\bhalt\b/.test(r.className) ? 'halt' : 'wait'; });
-    var V = verdict(lv); S.verdict = V;
+    var F = w.NQ_FEED, lite = null; try { lite = F && F.cached ? F.cached() : null; } catch (e) { lite = null; }
+    var age = lite && isFinite(+lite.t) ? Date.now() / 1000 - (+lite.t) : null, V;
+    if (!demo && age === null) V = { v: 'none', word: 'NO DATA', sub: 'no PC report' };   // gate rows without a PC post are not a verdict
+    else if (!demo && age > 20 * 60) V = { v: 'none', word: 'STALE', sub: 'PC ' + (age < 3600 ? Math.round(age / 60) + 'm' : age < 172800 ? Math.round(age / 3600) + 'h' : Math.round(age / 86400) + 'd') };
+    else V = verdict(lv, botsDone(lite));
+    S.verdict = V;
     b.setAttribute('data-v', V.v); b.querySelector('b').textContent = V.word; b.querySelector('small').textContent = V.sub;
-    b.setAttribute('aria-label', 'Bots verdict: ' + V.word + ', ' + V.sub + (demo ? ' (example numbers)' : '') + '. Tap for each account');
+    b.setAttribute('aria-label', 'Bots verdict: ' + V.word + (V.sub ? ', ' + V.sub : '') + (demo ? ' (example numbers)' : '') + '. Tap for each account');
   }
   function watchGates() {
     var box = d.getElementById('gates'); if (!box) return;
     readGates();
     if (w.MutationObserver) new MutationObserver(readGates).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    var F = w.NQ_FEED; if (F && F.on) try { F.on(function () { readGates(); }); } catch (e) { /* the gate rows still drive it */ }
     var b = d.getElementById('nqfVerdict');
     if (b) b.addEventListener('click', function () { tick(); show('trade', { target: d.getElementById('gateCard') }); });
   }
@@ -332,7 +354,13 @@
     });
     watchGates();
     seatAsk();
-    setTimeout(function () { var t = d.getElementById('todayCard'); if (t && t.getAttribute('data-todo') === 'wait') t.hidden = true; }, 12000);
+    (function () {   // the Today card: its place held until 3 s after its first draw (its Market Brain lines come a moment later), never for ever
+      var t = d.getElementById('todayCard'), t0 = Date.now(); if (!t) return; t.classList.add('nqf-hold');
+      var iv = setInterval(function () {
+        if (t.getAttribute('data-todo') !== 'wait') { clearInterval(iv); setTimeout(function () { t.classList.remove('nqf-hold'); }, 3000); }
+        else if (Date.now() - t0 > 12000) { clearInterval(iv); t.classList.remove('nqf-hold'); t.hidden = true; }
+      }, 250);
+    })();
     html.classList.add('nqf-ready');
   }
   w.NQF = { TABS: TABS, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, SHIM: SHIM };

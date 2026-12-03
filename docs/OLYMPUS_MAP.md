@@ -118,9 +118,12 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 
 ## The NQ home frame (DASH v5, dash-frame 2026-12-03)
 
-`nq/index.html` is a frame page (`<html data-nqf>`): `nq/x-frame.js` + `nq/x-frame.css` (lab: `nq/lab-frame.html`, tests: `tests.test_dash_frame`).
-- **Top bar** `#nqfTop` (sticky): icon, the verdict GO / WAIT / HALT (`#nqfVerdict`, read from the page's own `#gates` rows that nq.js draws from
-  the PC's numbers; tap = the gate card), the PC pill with its age (nqnav, `[data-nq-pc-pill]`), DEMO / LITE.
+**PREVIEW**: `nq/v5.html` is the frame page (`<html data-nqf>`, noindex); `nq/index.html` stays the current page until the owner says "switch to v5".
+v5-only files: `nq/x-frame.js` + `nq/x-frame.css` (also holds v5's overrides of nq.css / nqnav's dock), `nq/todaycard-v5.js`, `nq/x-frame-feeds.js` (the journal's chart posts).
+Lab: `nq/lab-frame.html`; tests: `tests.test_dash_frame` (v5 with the real-shape fixture + index.html untouched).
+Verdict: GO / WAIT / HALT from the gate rows only with a PC post under 20 min old; every live bot done for today = grey DONE; no post = grey NO DATA, an old one = grey STALE.
+A lane whose file is not on the site = a grey "coming" card (its old cards stay).
+- **Top bar** `#nqfTop` (sticky): icon, Ask Jarvis, the verdict (`#nqfVerdict`, see above; tap = the gate card), the PC pill with its age (nqnav, `[data-nq-pc-pill]`), DEMO / LITE.
 - **Screen 1** `#nqfNow`: the banner, the Today card (with the next news), the hero (today's $, each account).
 - **Tabs** (`[data-nqf-panel]`): Trade (chart, News today, Brain now, status lines, plan, alerts, gates, thinking, plan, the day) · Accounts (vault,
   Account details fold, per-account fold) · Perf (week, December, numbers, backtest, strategy rooms, pillars) · Market (ports, news week, 3D land) ·

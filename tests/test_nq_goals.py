@@ -200,7 +200,7 @@ def test_page():
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = page(br)
-            NC.open_chart(p, origin, "?tabs=all&lanes=0")   # dash-frame 12-03: this suite checks the old stacked layout (all tabs shown)
+            NC.open_chart(p, origin)
             p.evaluate("document.getElementById('acctMore').open = true")    # day-cleandash: the strip is in the fold
             p.wait_for_function("document.querySelector('#goalAge').textContent.startsWith('updated')", timeout=30000)
             p.wait_for_timeout(1800)
@@ -244,7 +244,7 @@ def test_page():
             ctx.close()
             # reduced motion + LITE: the numbers at once, no burst, no 3D fetched, the 2D picture
             ctx, p, errs, seen, off = page(br, reduced=True, lite=True)
-            NC.open_chart(p, origin, "?tabs=all&lanes=0")   # dash-frame 12-03: this suite checks the old stacked layout (all tabs shown)
+            NC.open_chart(p, origin)
             p.evaluate("document.getElementById('acctMore').open = true")    # day-cleandash: the strip is in the fold
             p.wait_for_function("document.querySelector('#goalAge').textContent.startsWith('updated')", timeout=30000)
             p.evaluate("document.querySelector('#landCard').scrollIntoView()")

@@ -232,7 +232,7 @@ def browser():
             # the NQ home's button opens the board (the home page itself: the button is there, visible, >= 44 px tall)
             ctx = br.new_context(viewport={"width": 390, "height": 844})
             pg = ctx.new_page()
-            pg.goto(base + "/nq/index.html#more", wait_until="domcontentloaded")   # dash-frame 12-03: the room doors live in More
+            pg.goto(base + "/nq/index.html", wait_until="domcontentloaded")
             pg.wait_for_selector("#readyDoor", timeout=20000)
             out["home"] = pg.evaluate("() => { const b = document.getElementById('readyDoor').getBoundingClientRect(); return { h: b.height, w: b.width, href: document.getElementById('readyDoor').getAttribute('href') }; }")
             ctx.close()

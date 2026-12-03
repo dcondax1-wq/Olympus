@@ -228,7 +228,7 @@ def browser():
                 ctx.close()
             ctx = br.new_context(viewport={"width": 390, "height": 844})
             pg = ctx.new_page()
-            pg.goto(base + "/nq/index.html#more", wait_until="domcontentloaded")   # dash-frame 12-03: the room doors live in More
+            pg.goto(base + "/nq/index.html", wait_until="domcontentloaded")
             pg.wait_for_selector("#marketDoor", timeout=20000)
             out["home"] = pg.evaluate("() => { const e = document.getElementById('marketDoor'), b = e.getBoundingClientRect(); return { h: b.height, w: b.width, href: e.getAttribute('href') }; }")
             ctx.close()

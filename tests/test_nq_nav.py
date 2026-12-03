@@ -101,7 +101,7 @@ def part_b():
         return
     srv, origin = AK.serve({"/home.json": None})
     shots = "--shots" in sys.argv
-    want = {"live.html": "live", "accounts.html": "accounts", "brain.html": "brain"}   # dash-frame 12-03: the home has its own 7-section bar (below)
+    want = {"index.html": "home", "live.html": "live", "accounts.html": "accounts", "brain.html": "brain"}
     try:
         with AK.browser() as br:
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock={"json?poll=1": post(4 * 60)})
@@ -122,22 +122,10 @@ def part_b():
                 if shots:
                     os.makedirs(SHOTS, exist_ok=True)
                     p.screenshot(path=os.path.join(SHOTS, f"nav-390-{tab}.png"))
-            # dash-frame 2026-12-03 (DASH v5): the NQ home's bottom bar is its 7 sections (x-frame.js, nqnav's dock look); the pill rides in its top bar
-            p.goto(f"{origin}/nq/index.html")
-            p.wait_for_function("window.NQF && document.querySelector('[data-nq-pc-pill] .nqn-pill') && /PC \\d/.test(document.querySelector('[data-nq-pc-pill] .nqn-pill').textContent)", timeout=60000)
-            h = p.evaluate("""() => { const tabs = [...document.querySelectorAll('.nqn-dock .nqn-tab')]; const d = document.querySelector('.nqn-dock');
-              return { tabs: tabs.map((a) => a.dataset.tab), small: tabs.filter((a) => { const r = a.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,
-                pill: document.querySelector('[data-nq-pc-pill] .nqn-pill').textContent, float: !!document.querySelector('.nqn-float'),
-                dockB: Math.round(d.getBoundingClientRect().bottom) - innerHeight, on2: document.documentElement.classList.contains('nqnav-on') }; }""")
-            check("b. index.html (the frame): the bottom bar = its 7 sections, every tab >= 44 px, at the bottom; the pill 'PC 4m · 2 armed' in the top bar, no floating copy",
-                  h["tabs"] == ["trade", "accounts", "perf", "market", "system", "journal", "more"] and h["small"] == 0 and h["dockB"] == 0
-                  and h["pill"] == "PC 4m · 2 armed" and not h["float"] and h["on2"] and AK.no_sideways(p), h)
-            p.goto(f"{origin}/nq/brain.html")   # the checks below continue on a dock page
-            p.wait_for_function("window.NQNAV && document.querySelector('.nqn-float') && /PC \\d/.test(document.querySelector('.nqn-float').textContent)", timeout=60000)
             check("b. no console error, nothing off the site but the mocked PC feed", not errs and not off and p.mocked, (errs[:3], off[:3]))
 
             # the sheet
-            p.click("[data-nq-pc-pill] .nqn-pill, .nqn-float")   # dash-frame: on the home the pill is in the top bar
+            p.click(".nqn-float")
             p.wait_for_selector(".nqn-sheet")
             sh = p.evaluate("document.querySelector('.nqn-sheet').textContent")
             check("b. tap the pill = the sheet: heartbeat 4m, server answering, verdict, armed Zlarior + ATLAS, never BLITZ, Refresh + PC health",

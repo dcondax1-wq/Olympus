@@ -70,9 +70,9 @@ const out = {};
     await p.click('#flat .col[data-p="lit"]'); await p.waitForTimeout(300); out.flatPick = await p.evaluate(() => document.getElementById('panel').dataset.p);
     out.flatErrors = errs; await ctx.close();
     // ---- the NQ page: header link + the 4-chip strip ----
-    ({ p, ctx, errs } = await page('/nq/' + AT + '#perf', false));   // dash-frame 12-03: the strip lives in the Perf tab, the Pillars door in More
+    ({ p, ctx, errs } = await page('/nq/' + AT, false));
     await p.waitForFunction(() => document.querySelectorAll('#pillarsStrip .pc').length === 4, null, { timeout: 20000 }).catch(() => {});
-    out.nq = await p.evaluate(() => ({ link: !!document.querySelector('.top a[href="../pillars/"], #roomsCard a[href="../pillars/"]'), chips: [...document.querySelectorAll('#pillarsStrip .pc')].map((c) => c.dataset.p + ':' + c.querySelector('span').textContent),
+    out.nq = await p.evaluate(() => ({ link: !!document.querySelector('.top a[href="../pillars/"]'), chips: [...document.querySelectorAll('#pillarsStrip .pc')].map((c) => c.dataset.p + ':' + c.querySelector('span').textContent),
       hrefs: [...document.querySelectorAll('#pillarsStrip .pc')].map((c) => c.getAttribute('href').replace(/^.*\/pillars\//, '')) }));
     out.nqWide = await wide(p);
     if (SHOTS) { await p.evaluate(() => document.getElementById('pillarsStrip').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await p.screenshot({ path: SHOTS + '/5_nq_pillars_strip.png' }); }

@@ -64,7 +64,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
       const hm = document.querySelector('.oly-home'); if (hm) { hm.style.transition = 'none'; hm.classList.remove('oly-away'); hm.style.transform = 'none'; }
       const R = (s) => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null; };
       const tabs = [...document.querySelectorAll('.nqn-tab')].map((t) => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
-      /* dash-frame 12-03: Ask Jarvis rides in the NQ home's top bar there (body > = a floater only) */ return { dock: R('.nqn-dock'), seg: R('.nqf-seg'), pill: R('.nqn-float'), home: R('.oly-home'), ask: R('body > .oly-ask-btn'), tabs, vh: innerHeight, vw: innerWidth };
+      return { dock: R('.nqn-dock'), pill: R('.nqn-float'), home: R('.oly-home'), ask: R('.oly-ask-btn'), tabs, vh: innerHeight, vw: innerWidth };
     });
     await ctx.close();
   }
@@ -95,8 +95,7 @@ def browser():
         fl = [x for x in (v["pill"], v["home"], v["ask"]) if x]
         tops = sorted({round(x[1]) for x in fl})
         check(f"{w} px: dock flush with the bottom, the floaters in one row (same top), none over a tab or each other",
-              ((v["dock"] and abs(v["dock"][3] - v["vh"]) <= 1) or (int(w) >= 1100 and v.get("seg")))   # dash-frame 12-03: 1100 px+ = the top segmented bar, no bottom dock
-              and len(tops) == 1 and not any(hit(f, t) for f in fl for t in v["tabs"])
+              v["dock"] and abs(v["dock"][3] - v["vh"]) <= 1 and len(tops) == 1 and not any(hit(f, t) for f in fl for t in v["tabs"])
               and not any(hit(a, b) for i, a in enumerate(fl) for b in fl[i + 1:]), v)
 
 
