@@ -797,7 +797,7 @@ export async function summary(base, nowS) {
 /** snapshot(base?, nowS?, opts?): THE read-only account numbers for other lanes (worlds = planets, features = payout countdown / risk shield),
  *  so one number lives in one place. The same build() as the wall. Frozen plain objects; never ids, digits or names (lane names only).
  *  opts.demo = the labelled example. -> Promise<{ t, demo, reportT, ageS, n, armed, accounts: [{
- *    key, name, stage ('eval'|'funded'|'ready'|'passed'), funded, has,
+ *    key, name, stage ('eval'|'funded'|'ready'|'passed'), funded, has, start: $ (the plan's start: 50000 | 25000), plan ('Builder 50K' | 'Builder 25K' | 'Rapid EOD 25K' ...),
  *    balance: $ (eval: the account balance; funded: MFFU's profit from $0) | null, today: $ | null,
  *    progress: { kind: 'pass'|'payout', pct 0-100 | null, toGo: $ | null, label ('to pass'|'1st payout'|'to payout'), target: $ (profit to reach) | null, then: { ask, at } | null },
  *    room: { usd | null, pct 0-100 | null, of: $ (the max loss) | null, lvl 'ok'|'warn'|'bad'|'none' },
@@ -809,7 +809,7 @@ export async function snapshot(base, nowS, opts) {
   const fr = (x) => (x === null || x === undefined ? null : Math.round(Math.max(0, Math.min(1, x)) * 100));
   const accounts = W.tiles.map((x) => {
     const F = x.ring.firstMin ? firstOf(x.G) : null, toGo = x.funded ? (x.ring.firstMin ? Math.max(0, Math.round(F.at - (x.G.profit || 0))) : x.G.left) : x.G.left;
-    return Object.freeze({ key: x.key, name: x.name, stage: x.stage, funded: x.funded, has: x.has, balance: x.balanceN, today: x.today.usd,
+    return Object.freeze({ key: x.key, name: x.name, stage: x.stage, funded: x.funded, has: x.has, start: x.G.start, plan: x.G.label, balance: x.balanceN, today: x.today.usd,
       progress: Object.freeze({ kind: x.funded ? 'payout' : 'pass', pct: fr(x.ring.frac), toGo: x.has ? toGo : null, label: x.ring.firstMin ? '1st payout' : x.funded ? 'to payout' : 'to pass',
         target: x.funded ? (F ? F.at : x.G.goalAt) : x.G.goalAt, then: F ? Object.freeze({ ask: F.thenAsk, at: F.thenAt }) : null }),
       room: Object.freeze({ usd: x.room.usd, pct: fr(x.room.frac), of: num(String(x.room.of || '').replace(/[$,]/g, '')), lvl: x.room.lvl }),

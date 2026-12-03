@@ -272,6 +272,7 @@ def part_j(br, origin):
     check("j. snapshot(): 4 accounts by lane name, THE count (3 armed), ATLAS funded +$890, 1st payout $460 to go to $1,350 then $1,000 at $2,100, room $900 (90%), best 58% vs 50%, payouts 0",
           sn["n"] == 4 and sn["armed"] == 3 and [x["name"] for x in sn["accounts"]] == ["Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"]
           and a.get("balance") == 890 and a["progress"]["toGo"] == 460 and a["progress"]["target"] == 1350 and a["progress"]["then"] == {"ask": 1000, "at": 2100}
+          and a["start"] == 25000 and A["zlarior"]["start"] == 50000 and A["rapid1"]["plan"] == "Rapid EOD 25K"
           and a["room"]["usd"] == 900 and a["room"]["pct"] == 90 and a["best"]["pct"] == 58 and a["best"]["ok"] is False and a["payouts"]["n"] == 0 and sn["demo"], a)
     z = A.get("zlarior", {})
     check("j. snapshot(): Builder 50K eval $51,240, $1,760 to pass (target $3,000), armed; no ids / digits anywhere",
