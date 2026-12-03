@@ -9,6 +9,7 @@
               signal's lines once (50K + 25K #2), the closed trades' $; then an empty feed = the honest "has not sent chart bars yet"
 Run: python tests/test_dash_chart.py [--shots]   (--shots writes research/handoff/2026-12-03/dash/chart/*.png)
 """
+import json
 import os
 import re
 import sys
@@ -193,6 +194,15 @@ def test_real(br, shots):
         src = p.evaluate("(() => { const m = document.querySelector('.xch-card .x-micro'); if (m && m.textContent) return m.textContent.indexOf('HOURLY') >= 0 ? 'bars hourly' : m.textContent; const e = document.querySelector('.xch-src'); return e ? e.textContent : (window.NQX && NQX.design ? 'MISSING' : 'no design'); })()")
         check("c. the source tag next to the age chip says the PC sends bars hourly (when design v6 is on the page)", src in ("PC · bars hourly", "bars hourly", "no design"), src)
         shot(p, "5-real-fixture", shots)
+        ctx.close()
+        # ONE shared bars reader (motion 12-03): a page with NQ_EARLY (the NQ page) -> the chart never fetches the bars topic itself
+        ctx, p, errs, seen, off = AK.page(br, origin, mock={f"/{NC.TOPIC}-bars/json": NC.ndjson(post)})
+        ctx.add_init_script("window.NQ_EARLY = { text: { 'https://ntfy.sh/%s-bars/json?poll=1&since=latest': Promise.resolve(%s) } };" % (NC.TOPIC, json.dumps(NC.ndjson(post))))
+        p.clock.set_fixed_time(dt.datetime.fromtimestamp(now, dt.timezone.utc))
+        open_lab(p, origin, "")
+        sh = p.evaluate(SNAP)
+        check("c. shared reader: on a page with NQ_EARLY the chart takes the head's early bars (180) and makes NO bars-topic request of its own",
+              sh["src"] == 180 and not [u for u in p.mocked if "-bars/json" in u] and not errs, (sh["src"], p.mocked[:3], errs[:3]))
         ctx.close()
         ctx, p, errs, seen, off = AK.page(br, origin, mock={f"/{NC.TOPIC}-bars/json": ""})
         open_lab(p, origin, "")
