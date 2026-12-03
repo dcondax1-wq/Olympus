@@ -236,7 +236,7 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; }
   function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
   var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none', violet: 'fresh' };
-  var SAMPLE = false;
+  var SAMPLE = false, LOADING = false;   // LOADING = the first paint before any post: the dark rack at its final size (motion: CLS), no verdict yet
   function short(s) { s = Math.max(0, Math.round(s)); return s < 90 ? s + 's' : s < 5400 ? Math.round(s / 60) + 'm' : s < 172800 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
   function D() { return root.NQX && root.NQX.design; }
   function ageTag(s, lvl, compact, fr, stl) {   // v6: design's ONE age chip (LIVE / "7 min" / red STALE 14:02 / DEMO), our own as the fallback
@@ -279,7 +279,7 @@
     else big.appendChild(el('b', 'grey xs-dash', '—'));
     r.appendChild(big);
     if (m.none) {   // critic v7 r1: ONE mark: the glowing "—" in the ring + the chip; no big empty score
-      r.textContent = ''; r.appendChild(el('small', 'xs-k', 'MACHINE HEALTH')); r.appendChild(el('span', 'x-age xs-none', 'no post'));
+      r.textContent = ''; r.appendChild(el('small', 'xs-k', 'MACHINE HEALTH')); r.appendChild(el('span', 'x-age xs-none', LOADING ? 'loading…' : 'no post'));
       row.appendChild(r); box.appendChild(row); return box;
     }
     if (m.updated && m.updated.v) { var u = el('div', 'xs-upd'); u.appendChild(el('code', null, 'Build ' + m.updated.v + (m.updated.age != null ? ' · ' + ageText(m.updated.age) : ''))); r.appendChild(u); }
@@ -291,8 +291,8 @@
   // the rack: blades with 3 status LEDs, a mono code, the value and its age; the heartbeat runs down the spine; a red blade shows
   // its one-line fix right there; tap = the detail. Owned-elsewhere blades (NinjaTrader, feeds) are links to #ports.
   function drawRack(m) {
-    var rack = holo('xs-rack' + (m.none ? ' offline' : ''), m.none ? 'NO SIGNAL · waiting for the PC' : 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
-    if (m.none) body.appendChild(el('i', 'xs-nosig'));
+    var rack = holo('xs-rack' + (m.none && !LOADING ? ' offline' : ''), m.none ? (LOADING ? 'SRC PC status post · connecting' : 'NO SIGNAL · waiting for the PC') : 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
+    if (m.none) body.appendChild(el('i', 'xs-nosig' + (LOADING ? ' idle' : '')));   // same box either way: the scan only runs once we KNOW there is no post
     rack.setAttribute('aria-label', 'The trading PC, blade by blade');
     var spine = el('div', 'xs-spine ' + m.pulse.lvl); spine.setAttribute('aria-hidden', 'true'); spine.appendChild(el('i', 'xs-beam')); body.appendChild(spine);
     m.units.forEach(function (u, i) {
@@ -336,6 +336,17 @@
       rack.appendChild(tl);
     }
     return rack;
+  }
+
+  // the 2D rack picture (poster): a tilted CSS rack whose LEDs are the units' REAL states; the 3D view replaces it in place
+  function drawPoster(m) {
+    var po = el('div', 'xs-poster'), box = el('div', 'xs-mini');
+    po.setAttribute('aria-hidden', 'true');
+    m.units.forEach(function (u) {
+      var sl = el('div', 'xs-slab ' + u.lvl); sl.appendChild(el('i')); sl.appendChild(el('i')); sl.appendChild(el('i')); sl.appendChild(el('b')); box.appendChild(sl);
+    });
+    po.appendChild(box);
+    return po;
   }
 
   function drawNeeds(m) {
@@ -453,10 +464,11 @@
     ctx = ctx || {};
     var base = String(ctx.base || '').replace(/\/?$/, '/');
     var st = { post: null, sample: false, timer: 0, m: null };
-    var stage = el('div', 'xs-stage'), glHost = el('div', 'xs-gl'), view = null;
+    var stage = el('div', 'xs-stage'), vis = el('div', 'xs-vis'), glHost = el('div', 'xs-gl'), view = null;
+    vis.appendChild(glHost);   // motion (CLS): ONE fixed picture box; the CSS rack poster sits under the 3D view and fades out when it draws
     glHost.setAttribute('aria-hidden', 'true');
     host.textContent = '';
-    var sk = el('div', 'x-root xs'); sk.appendChild(el('div', 'x-skel x-skel--big xs-sk')); sk.appendChild(el('div', 'x-skel x-skel--box xs-sk')); host.appendChild(sk);
+    st.loading = true;   // motion: no skeleton -> rack jump; the first paint IS the rack (dark, 'loading…'), at its final height
     function pickPost(f) { return isObj(f) ? (isObj(f.lite) ? f.lite : f.ck || f.t || f.ar ? f : null) : null; }
     function want3d() {
       var G = root.NQX && root.NQX.gl;
@@ -496,7 +508,7 @@
       return bar;
     }
     function render() {
-      SAMPLE = !!st.sample;
+      SAMPLE = !!st.sample; LOADING = !!st.loading && !st.post && !st.sample;
       var m = st.m = model(st.post, Date.now() / 1000, st.ports);
       var pt = st.post ? postT(st.post) : null, fresh = pt != null && st.lastT != null && pt > st.lastT;
       st.lastT = pt;
@@ -509,7 +521,9 @@
       if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT ' + ageText(m.pulse.age) + ' · showing its last post'));
       w.appendChild(drawHead(m));
       if (m.units.length) {
-        stage.textContent = ''; stage.appendChild(glHost); stage.appendChild(drawRack(m));
+        var old = vis.querySelector('.xs-poster'); if (old) vis.removeChild(old);
+        vis.insertBefore(drawPoster(m), glHost);
+        stage.textContent = ''; stage.appendChild(vis); stage.appendChild(drawRack(m));
         var qb = qualityBar(); if (qb) stage.appendChild(qb);
         w.appendChild(stage);
       }
@@ -529,7 +543,7 @@
         if (!root.PCHEALTH) loadScript(base + 'pchealth_core.js').then(render); else render();
       });
     }
-    if (ctx.demo) demo();
+    if (ctx.demo) { render(); demo(); }
     else {
       st.post = pickPost(ctx.feed);
       var Q = root.NQ_FEED;
@@ -539,8 +553,9 @@
       if (st.post) ready.then(render);
       else {
         var got = Q && Q.latest ? Q.latest() : root.PC_FEED && root.PC_FEED.fetchLatest ? root.PC_FEED.fetchLatest({ feedUrl: new URL(base + '../status_feed.json', location.href).href }) : Promise.resolve(null);
-        var late = setTimeout(function () { if (!st.post) render(); }, 6000);
-        Promise.all([got, ready]).then(function (r) { clearTimeout(late); var p = pickPost(r[0]); if (p) st.post = p; render(); }, function () { clearTimeout(late); render(); });
+        render();   // first paint: the loading rack
+        var late = setTimeout(function () { st.loading = false; if (!st.post) render(); }, 6000);
+        Promise.all([got, ready]).then(function (r) { clearTimeout(late); st.loading = false; var p = pickPost(r[0]); if (p) st.post = p; render(); }, function () { clearTimeout(late); st.loading = false; render(); });
       }
     }
     var P = root.NQX && root.NQX.ports;   // the data feeds line: the Ports section's own health (shared cache)

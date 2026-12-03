@@ -128,7 +128,8 @@ def part_c(shots: bool):
       HTMLCanvasElement.prototype.getContext = function (k, o) { const c = g.call(this, k, o); if (c && /webgl/i.test(String(k)) && !this.__n) { this.__n = 1; window.__glCtx++; } return c; }; })();"""
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
-      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, nosig: !!document.querySelector('.xs-rack.offline .xs-nosig'), poster: !!document.querySelector('.xs-gl.nqgl-poster'), build: (document.querySelector('.xs-upd code') || {}).textContent || null,
+      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, cls: window.__cls || 0, slabs: document.querySelectorAll('.xs-poster .xs-slab').length,
+      posterOn: (() => { const p = document.querySelector('.xs-poster'); return !!p && getComputedStyle(p).opacity !== '0' && p.getBoundingClientRect().height > 100; })(), nosig: !!document.querySelector('.xs-rack.offline .xs-nosig'), poster: !!document.querySelector('.xs-gl.nqgl-poster'), build: (document.querySelector('.xs-upd code') || {}).textContent || null,
       gap: (() => { const h = document.querySelector('.xs-head'), r = document.querySelector('.xs-rack'); return h && r ? Math.round(r.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : null; })(),
       white: [...document.querySelectorAll('.xs-u.mint .xs-uv')].filter((e) => getComputedStyle(e).color === 'rgb(119, 219, 137)').length, qon: (document.querySelector('.xs-qb[aria-pressed=true]') || {}).textContent || null, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-leds i')).backgroundColor === 'rgb(119, 219, 137)').length,
@@ -145,6 +146,7 @@ def part_c(shots: bool):
             pg.on("console", lambda m, errs=errs: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text and "fonts.g" not in m.text else None)
             pg.add_init_script("window.__LITE__ = " + json.dumps(lite) + ";")
             pg.add_init_script(count)
+            pg.add_init_script("window.__cls = 0; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}")
             pg.route("**/ntfy.sh/**", lambda route: route.fulfill(status=200, content_type="application/x-ndjson", body=""))
             pg.route("**/fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
             pg.goto(base + "/nq/lab-system.html" + q, wait_until="domcontentloaded")
@@ -172,21 +174,23 @@ def part_c(shots: bool):
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
     check("c. demo: 7 blades, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 7 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 6
           and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
-    check("c. critic r2: one build chip 'Build bc74f71 · 2.0 days', mint values white (state = LED + chip), no empty gap above the rack with 3D off",
-          (D["build"] or "").startswith("Build bc74f71") and D["white"] == 0 and D["gap"] is not None and D["gap"] < 40, {k: D[k] for k in ("build", "white", "gap")})
+    check("c. critic r2: one build chip 'Build bc74f71 · 2.0 days', mint values white (state = LED + chip), the space above the rack is the CSS rack poster (one slab per blade), never an empty gap",
+          (D["build"] or "").startswith("Build bc74f71") and D["white"] == 0 and D["slabs"] == D["units"] and D["posterOn"], {k: D[k] for k in ("build", "white", "slabs", "units", "posterOn")})
     check("c. 3D off (?gl=off): the CSS-3D rack poster, no WebGL context", not D["hasGl"] and D["gl"] == 0, {k: D[k] for k in ("hasGl", "gl")})
     if G["gl"]:
         # at DPR 2 on CI's software GL the engine's own 4 s watchdog may show the poster (our CSS rack) before the first frame: that IS the
         # designed fallback (never an empty box); at DPR 1 the 3D rack must really draw
         drew = G["hasGl"] or (shots and G["poster"])
         check("c. with the engine: the 3D rack draws through NQX.gl.view (or the engine's poster fallback at DPR 2 in CI), exactly 1 WebGL context, the 3D switch shows High under ?gl=high",
-              drew and G["gl"] == 1 and G["qbar"] == 4 and G["qon"] == "High" and (G["gap"] is None or G["gap"] < 40 or G["hasGl"]), {k: G[k] for k in ("hasGl", "poster", "gl", "qbar", "qon", "gap")})
+              drew and G["gl"] == 1 and G["qbar"] == 4 and G["qon"] == "High", {k: G[k] for k in ("hasGl", "poster", "gl", "qbar", "qon", "gap")})
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
     check("c. no post: the dark rack with the NO SIGNAL scan (7 dark blades, no green, no DEMO), ONE 'no post' chip, dim ring, no banner, no needs card",
           "no post" in N["text"] and N["chips"] == 1 and N["dim"] and not N["banner"] and N["units"] == 7 and N["green"] == 0 and N["nosig"]
           and "NEEDS YOU" not in N["text"].upper(), {k: N[k] for k in ("units", "chips", "dim", "banner", "green", "nosig")})
+    check("c. motion budget: layout shift < 0.05 in every run (the picture box is fixed; the first paint is the rack at its final size)",
+          all(o["cls"] < 0.05 for o in out.values()), {k: round(o["cls"], 3) for k, o in out.items()})
     check("c. reduced motion: the pulse does not animate", out["reduced-390"]["anim"] == "none", out["reduced-390"]["anim"])
     if not has_design:
         print("SKIP c. design tokens: nq/x-design.css not on this branch (lands with the lead's merge)")

@@ -60,15 +60,11 @@
 
 /* ------------------------------------------------------------------ the rack */
 .xs-stage{display:grid;gap:0}
-.xs-gl{display:none;height:260px;margin:0 0 -10px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
-.xs-stage.gl-on:not(.has-gl) .xs-gl{display:block;margin-bottom:-260px;opacity:0}
-.xs-stage.has-gl .xs-gl{display:block;opacity:1;transition:opacity var(--x-med,280ms) ease-out}
 .xs-stage>.xs-rack{position:relative;z-index:1}
 .xs-rack{perspective:1100px}
 .xs-chassis{position:relative;display:grid;gap:7px;padding:10px 10px 10px 24px;border-radius:14px;transform:rotateX(6deg);transform-origin:50% 0;transform-style:preserve-3d;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 2px,transparent 2px 6px),linear-gradient(180deg,#120d1a,#050309);
   border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 20px 34px rgba(157,89,238,.08),0 26px 44px rgba(0,0,0,.7)}
-.xs-stage.has-gl .xs-chassis{transform:none}
 /* the spine: the heartbeat runs down the rack (mint while the PC posts, a still red line when it is silent) */
 .xs-spine{position:absolute;left:10px;top:12px;bottom:12px;width:2px;border-radius:2px;overflow:hidden;background:linear-gradient(180deg,rgba(157,89,238,.15),rgba(157,89,238,.45),rgba(157,89,238,.15))}
 .xs-spine.mint{--c:var(--mint)}.xs-spine.gold{--c:var(--gold)}.xs-spine.red{--c:var(--red);background:rgba(255,107,129,.35)}
@@ -137,7 +133,7 @@
 @keyframes xs-scan{from{transform:translateY(0);opacity:1}to{transform:translateY(240px);opacity:0}}
 @keyframes xs-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes xs-sk{from{background-position:200% 0}to{background-position:-200% 0}}
-@media (min-width:760px){.xs{grid-template-columns:1fr 1fr;align-items:start}.xs>.xs-top,.xs>.xs-banner{grid-column:1/-1}.xs-stage{grid-row:span 2}.xs-gl{height:300px}.xs-stage.gl-on:not(.has-gl) .xs-gl{margin-bottom:-300px}}
+@media (min-width:760px){.xs{grid-template-columns:1fr 1fr;align-items:start}.xs>.xs-top,.xs>.xs-banner{grid-column:1/-1}.xs-stage{grid-row:span 2}.xs-vis{height:300px}}
 @media (max-width:359px){.xs-hrow{grid-template-columns:1fr;justify-items:center}}
 @media (prefers-reduced-motion:reduce){.xs *,.xs *::before,.xs *::after,.xs-holo::before{animation:none!important;transition:none!important}.xs-chassis,.xs-u[open]{transform:none}}
 html.x-calm .xs *,html.x-calm .xs *::before,html.x-calm .xs *::after,html.x-lowpower .xs *,html.x-lowpower .xs *::before,html.x-lowpower .xs *::after{animation:none!important}
@@ -155,3 +151,18 @@ html.x-calm .xs *,html.x-calm .xs *::before,html.x-calm .xs *::after,html.x-lowp
 .xs-head.none .xs-rmid b.xs-nodash{font-family:var(--x-data,var(--mono));font-size:34px;opacity:1;color:var(--red);text-shadow:0 0 16px rgba(255,107,129,.8)}
 .xs-rack.offline .xs-micro{color:var(--red)}
 .xs-rack.offline .xs-micro::after{background:var(--red);box-shadow:none;animation:none}
+.xs-nosig.idle{animation:none;opacity:0}
+/* motion (CLS): the needs card + the 3D switch keep a reserved slot so a late post does not push the page */
+/* the picture box (motion, CLS): fixed height, always filled: the CSS rack poster, then the 3D view fades in over it */
+.xs-vis{position:relative;height:240px;margin-bottom:-6px;pointer-events:none}
+.xs-gl{position:absolute;inset:0;opacity:0;transition:opacity var(--x-med,280ms) ease-out;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.xs-stage.has-gl .xs-gl{opacity:1}
+.xs-poster{position:absolute;inset:0;display:grid;place-items:center;perspective:700px;transition:opacity var(--x-med,280ms) ease-out}
+.xs-stage.has-gl .xs-poster{opacity:0}
+.xs-mini{width:150px;display:grid;gap:4px;padding:10px 10px 12px;border-radius:8px;transform:rotateY(-24deg) rotateX(8deg);transform-style:preserve-3d;
+  background:linear-gradient(180deg,#140f1d,#06040a);border:1px solid rgba(157,89,238,.8);box-shadow:0 0 30px rgba(157,89,238,.35),14px 18px 40px rgba(0,0,0,.7),inset 0 0 18px rgba(157,89,238,.15)}
+.xs-slab{display:flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:3px;background:linear-gradient(180deg,#1b1526,#0e0a15);border:1px solid rgba(77,46,118,.8)}
+.xs-slab i{width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c),0 0 10px var(--c)}
+.xs-slab.grey i{background:#2a2433;box-shadow:none}
+.xs-slab b{flex:1;height:6px;margin-left:6px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(157,89,238,.35) 0 6px,transparent 6px 9px)}
+@media (min-width:760px){.xs-vis{height:300px}}
