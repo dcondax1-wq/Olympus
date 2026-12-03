@@ -714,7 +714,18 @@ export function mount(el, ctx0) {
   };
   const load = async () => {
     if (demo) { st.input = demoInput(kind, Date.now() / 1000); render(); return; }
-    const f = isObj(ctx.feed) && (ctx.feed.post || ctx.feed.lite) ? ctx.feed : fromPage();
+    let f = isObj(ctx.feed) && (ctx.feed.post || ctx.feed.lite) ? ctx.feed : fromPage();
+    // motion 12-03: never a second fetch of the bars topic on a page that has the chart. Use the page's own data: the chart's 'nq-bars'
+    // event, or the head's early bars request (NQ_EARLY, awaited, not consumed). Only a page with neither (the lab) fetches for itself.
+    if (!(f && (f.post || f.lite))) {
+      const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
+      const pageHasFeed = !!(window.NQCHART || k || document.getElementById('chartCard'));
+      if (pageHasFeed) {
+        const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => { const post = t ? B.parse(t) : null; return post ? { post, lite: null, pc: null } : new Promise(() => {}); }).catch(() => new Promise(() => {})) : new Promise(() => {});
+        const viaEvent = new Promise((r) => addEventListener('nq-bars', () => r(fromPage()), { once: true }));
+        f = await Promise.race([viaEvent, viaEarly, new Promise((r) => setTimeout(() => r(null), 15000))]);
+      }
+    }
     st.input = f && (f.post || f.lite) ? f : await fetchOwn(base);
     render();
   };
