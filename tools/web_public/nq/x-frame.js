@@ -109,9 +109,19 @@
     var icons = have('icons') && attr('data-icons-js') && !(w.NQX && w.NQX.icons) ? addJs(attr('data-icons-js'), false).then(paintIcons, soft) : Promise.resolve();
     ps.push(icons);
     if (have('design')) { addCss(attr('data-kit-css'), 'design'); if (attr('data-kit-js') && !(w.NQX && w.NQX.design)) ps.push(icons.then(function () { return addJs(attr('data-kit-js'), false); }).then(paintIcons, soft)); }   // icons before the design kit (design v6)
-    if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) ps.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
-    if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) ps.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
-    kitP = Promise.all(ps).then(function () {});
+    // v8 budget (motion): x-motion + x-gl (heavy 3D) never on the first screen: after the load event + idle; a lane that mounts after that still waits for them
+    var heavy = new Promise(function (res) {
+      var go = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 300); })(function () {
+        var hs = [];
+        if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) hs.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
+        if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) hs.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
+        Promise.all(hs).then(function () { res(); }, function () { res(); });
+      }, { timeout: 1500 }); };
+      if (d.readyState === 'complete') go(); else w.addEventListener('load', go, { once: true });
+    });
+    var light = Promise.all(ps).then(function () {});
+    kitP = d.readyState === 'complete' ? Promise.all([light, heavy]).then(function () {}) : light;   // before load: lanes on screen 1 (Updates) need only design + icons
+    if (d.readyState !== 'complete') w.addEventListener('load', function () { kitP = Promise.all([light, heavy]).then(function () {}); }, { once: true });   // any lane asking after load waits for gl + motion again
     return kitP;
   }
   /** x-gl's ambient (it draws itself once loaded): the faint gold NQ ribbon from the REAL price only (a PC post under 20 min old) */

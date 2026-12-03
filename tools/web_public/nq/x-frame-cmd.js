@@ -39,11 +39,15 @@
     return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
   }
   /** the hero's day $ first (lead 16:20): accounts' x-accounts-day.js (4.6 KB, 1 import, the PC post fetch shared with the page), modulepreloaded */
+  function dayUrl(N) {   // the ONE URL: the head's modulepreload (so the module is fetched once, never a stale ?v of its own)
+    var l = d.querySelector('link[rel="modulepreload"][href*="x-accounts-day.js"]');
+    return l ? l.href : (N.base || '') + 'x-accounts-day.js';
+  }
   function day() {   // accounts c3cad22d: the module fetches nothing; it gets the SAME inputs as the wall (home.json from NQ_EARLY + the PC post the page holds)
     var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
     var Q = w.NQ_FEED, cap = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]).then(null, function () { return null; }); };
     var home = cap(N.ctx.feed.json('../home.json'), 6000), post = Q && Q.latest ? cap(Promise.resolve().then(function () { return Q.latest(); }), 3000) : Promise.resolve(null);
-    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=3', true), home, post]).then(function (r) {
+    Promise.all([N.addJs(dayUrl(N), true), home, post]).then(function (r) {
       var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
       return Promise.resolve(X.get({ home: r[1], post: r[2] })).then(function (v) { S.D = v && typeof v === 'object' ? v : false; paint(); });
     }).then(null, function () { S.D = false; paint(); });
@@ -133,14 +137,15 @@
     var em = null; try { if (H.emitter) { em = H.emitter({ preset: 'money', shape: 'sphere', radius: 0.9 }); if (em && em.isObject3D) g.add(em); else if (em && em.object) g.add(em.object); } } catch (e) { em = null; }
     S.gl = { c: c, core: core, rings: rings, T: T, em: em }; S.rings = rings;
     // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
-    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
+    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null, settle = 3;
     if (rx) rx.classList.add('xc-3d');
     var pin = function () {
       var L = E.labels && E.labels.children, top = c.el.offsetTop || 0; if (!L || !VW) return;
+      if (settle > 0) { settle--; return; }   // hidden (CSS) for the first frames after the switch: poster band -> satellite is never one visible jump (motion v8 CLS)
       for (var i = 0; i < rings.length && i < L.length; i++) {
         var R = rings[i], lb = L[i]; if (!R.sat.visible) { lb.style.visibility = 'hidden'; continue; }
         R.sat.getWorldPosition(v3); v3.project(c.camera);
-        var x = (v3.x + 1) / 2 * VW, y = (1 - v3.y) / 2 * VH + top;
+        var x = (v3.x + 1) / 2 * VW - (E.labels.offsetLeft || 0), y = (1 - v3.y) / 2 * VH + top - (E.labels.offsetTop || 0) - (E.labels.parentNode ? E.labels.parentNode.offsetTop : 0);   // relative to the labels' own box
         lb.style.visibility = 'visible'; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
       }
     };
