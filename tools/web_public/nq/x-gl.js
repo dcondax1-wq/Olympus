@@ -22,7 +22,7 @@
   var me = d.currentScript;
   var base = (function () { try { return new w.URL('./', me && me.src ? me.src : w.location.href).href; } catch (e) { return ''; } })();
   var THREE_URL = (me && me.getAttribute('data-three')) || base + '../jarvis/three.module.min.js';
-  var C = { violet: '#9d59ee', violetDeep: '#3e255e', violetMid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff5a6e', white: '#f6f1ff', card: '#16131e', black: '#000000' };
+  var C = { violet: '#9d59ee', violetDeep: '#3e255e', violetMid: '#4d2e76', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', card: '#16131e', black: '#000000' };
   var RANK = { off: 0, low: 1, high: 2 };
 
   function lsGet(k) { try { return w.localStorage.getItem(k); } catch (e) { return null; } }
@@ -33,6 +33,7 @@
   function firstQuality() {
     if (forced) return forced;
     if (mqReduce && mqReduce.matches) return 'off';
+    try { if (w.NQX && w.NQX.motion && w.NQX.motion.low && w.NQX.motion.low()) return 'off'; } catch (e) { /* not there */ }
     var c = w.navigator.connection; if (c && c.saveData) return 'off';
     if (!w.WebGLRenderingContext) return 'off';
     return (w.navigator.hardwareConcurrency || 4) <= 2 ? 'low' : 'high';
@@ -40,7 +41,7 @@
 
   var S = {
     q: firstQuality(), T: null, R: null, canvas: null, views: [], raf: 0, last: 0, t: 0, lost: false, lostTimer: 0,
-    hidden: !!d.hidden, scrollAt: -1e9, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
+    hidden: !!d.hidden, scrollAt: -1e9, inputAt: 0, touchAt: -1e9, iv: [], frames: 0, rendered: [], dpr: 1, W: 0, H: 0, cw: 0, ch: 0, booted: false, loadStarted: false
   };
   var readyRes; var ready = new Promise(function (r) { readyRes = r; });
 
@@ -48,9 +49,20 @@
   var bg = null;
   function ensureBg() {
     if (bg || !d.body || !ambientWanted()) return;
+    critCss();
     bg = d.createElement('div'); bg.className = 'nqgl-bg'; bg.setAttribute('aria-hidden', 'true');
+    bg.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;overflow:hidden';
     d.body.insertBefore(bg, d.body.firstChild);
     d.documentElement.classList.add('nqgl-amb');
+  }
+  /* the layout-critical rules ship inside x-gl.js too: a page that forgets x-gl.css can never be shoved or hidden by the engine */
+  function critCss() {
+    if (d.getElementById('nqglCrit')) return;
+    var st = d.createElement('style'); st.id = 'nqglCrit';
+    st.textContent = 'html.nqgl-amb{background:#000}html.nqgl-amb body,html.nqgl-amb[data-theme] body,html.nqgl-amb[data-oly-scheme] body{background:transparent!important}' +
+      '.nqgl-canvas{position:fixed;left:0;top:0;z-index:-1;pointer-events:none}html:not(.nqgl-live):not(.nqgl-show) .nqgl-canvas{opacity:0}' +
+      '.nqgl-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block}';
+    (d.head || d.documentElement).insertBefore(st, (d.head || d.documentElement).firstChild);   // first: x-gl.css (later) wins on looks
   }
   function ambientWanted() { return d.documentElement.getAttribute('data-nqgl-ambient') !== '0'; }
 
@@ -86,14 +98,15 @@
       invalidate: function (ms) { invalidate(v, ms); },
       get frames() { return v.frames; },
       get quality() { return S.q; },
-      get mode() { return v.posterOn ? 'poster' : (v.inst ? (v.cur || 'blit') : 'wait'); }
+      get mode() { return v.posterOn ? 'poster' : (v.inst ? '3d' : 'wait'); },   // frozen: '3d' | 'poster' | 'wait'
+      get draw() { return v.cur || null; }                                          // 'blit' | 'direct' (how the 3D reaches the screen)
     };
     S.views.push(v);
     measure(v);
     if (io) io.observe(el);
     if (ro) ro.observe(el);
     if (S.q === 'off') showPoster(v);
-    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else boot(); }
+    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
     return v.handle;
   }
   function invalidate(v, ms) { v.dirty = true; if (ms) v.until = Math.max(v.until, now() + ms); kick(); }
@@ -106,6 +119,7 @@
     v.camera = new T.PerspectiveCamera(35, Math.max(1, v.w) / Math.max(1, v.h), 0.1, 100);
     v.camera.position.set(0, 0, 6);
     v.cv = d.createElement('canvas'); v.cv.className = 'nqgl-cv'; v.cv.setAttribute('aria-hidden', 'true');
+    v.cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block';
     v.el.insertBefore(v.cv, v.el.firstChild);
     v.cx = v.cv.getContext('2d');
     var ctx = {
@@ -115,15 +129,84 @@
     };
     try { v.inst = v.setup(ctx) || {}; } catch (e) { warn('view setup failed', e); fail(v); return; }
     if (v.inst.still) v.still = true;
-    v.sized = false; v.dirty = true; kick();
+    v.sized = false; v.dirty = true;
+    precompile(v.scene, v.camera, function () { v.compiled = true; v.dirty = true; kick(); }, function () { return !v.dead && !!v.scene; });
+  }
+  /* Warm-up queue (motion): a view's shaders + textures are prepared in small slices, one job at a time, each slice in its own
+     idle callback and stopped when < 4 ms of idle time is left; the view's first draw then happens in a later rAF, one new view per frame. */
+  var WQ = [], wBusy = false;
+  function precompile(scene, cam, done, alive) { WQ.push({ scene: scene, cam: cam, done: done, alive: alive, items: null, i: 0 }); pump(); }
+  function pump() {
+    if (wBusy || !WQ.length) return;
+    wBusy = true;
+    var run = function (dl) {
+      wBusy = false;
+      var t0 = now(), left = function () { return dl && dl.timeRemaining ? dl.timeRemaining() > 4 : now() - t0 < 8; };
+      while (WQ.length) {
+        var j = WQ[0];
+        if (j.alive && !j.alive()) { WQ.shift(); continue; }
+        if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
+          j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
+        }
+        while (j.i < j.items.length && left()) warmOne(j, j.items[j.i++]);
+        if (j.i < j.items.length) break;
+        WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
+        if (!left()) break;
+      }
+      if (WQ.length) pump();
+    };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 16);
+  }
+  function warmOne(j, o) {
+    var R = S.R; if (!R) return;
+    try {
+      [].concat(o.material || []).forEach(function (m) {
+        for (var k in m) { var x = m[k]; if (x && x.isTexture && x.image && R.initTexture) R.initTexture(x); }
+        if (m.uniforms) for (var u in m.uniforms) { var y = m.uniforms[u] && m.uniforms[u].value; if (y && y.isTexture && y.image && R.initTexture) R.initTexture(y); }
+      });
+      // compile just this object: everything else in its scene hidden for the call (programs are cached by three)
+      var hid = [];
+      j.scene.traverse(function (x) { if (x !== o && (x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible) { x.visible = false; hid.push(x); } });
+      var p = o.parent, pv = []; while (p) { if (!p.visible) { p.visible = true; pv.push(p); } p = p.parent; }
+      try { R.compile(j.scene, j.cam); } finally { hid.forEach(function (x) { x.visible = true; }); pv.forEach(function (x) { x.visible = false; }); }
+    } catch (e) { /* compiled at the first draw instead */ }
+  }
+  /* the first real frame: el gets .nqgl-drawn + a bubbling 'nqx-gl-drawn' event; a poster shown meanwhile (watchdog) goes away */
+  function drew(v) {
+    v.el.classList.add('nqgl-drawn');
+    if (v.posterOn && v.watch) { v.watch = false; hidePoster(v); }
+    try { v.el.dispatchEvent(new CustomEvent('nqx-gl-drawn', { bubbles: true })); } catch (e) { /* old */ }
+  }
+  /* watchdog: a view on screen that has not drawn 4 s after the 3D is up shows its poster (never an empty box); it keeps trying */
+  setInterval(function () {
+    if (!S.R || S.q === 'off' || S.hidden) return;
+    var t = now();
+    S.views.forEach(function (v) {
+      if (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h) { v.seen = 0; return; }
+      if (!v.seen) v.seen = t; else if (t - v.seen > 4000) { v.watch = true; showPoster(v); warn('a view has not drawn in 4 s: poster shown', v.el.id || v.el.className); }
+    });
+  }, 1000);
+  /* direct mode needs the cards around the view to let the canvas through: opts.host, else the nearest painted ancestors (up to the card) */
+  function hostsOf(v) {
+    if (v.hosts) return v.hosts;
+    var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
+    while (!v.host && e && e !== d.body && n++ < 8) {
+      var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
+      if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
+      var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
+      if (painted) out.push(e);
+      if (painted && parseFloat(cs.borderTopLeftRadius) > 0) break;            // the card: stop there
+      e = e.parentElement;
+    }
+    v.hosts = out; return out;
   }
   function fail(v) { disposeView(v); showPoster(v); }
   function disposeView(v) {
     if (v.inst && v.inst.dispose) { try { v.inst.dispose(); } catch (e) { warn('view dispose failed', e); } }
     if (v.scene) disposeTree(v.scene);
-    if (v.cv && v.cv.parentNode) v.cv.parentNode.removeChild(v.cv);
+    if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
-    if (v.cur) { v.el.classList.remove('nqgl-direct'); if (v.host) v.host.classList.remove('nqgl-hole'); v.cur = null; }
+    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); }); v.cur = null; v.hosts = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -158,23 +241,37 @@
   }
 
   /* ---------- boot: three.js after first paint ---------- */
-  function boot() {
-    if (S.loadStarted || S.q === 'off') return;
-    S.loadStarted = true;
+  /* three.js (163 KB gz) is never on the first screen: the page alone -> load + 3 s + idle (<= 3 s more), CSS poster until then;
+     a view within one screen of the viewport -> load + idle (<= 600 ms). */
+  var bootIO = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { bootIO.disconnect(); boot(true); } });
+  }, { rootMargin: '100% 0px' }) : null;
+  function boot(soon) {
+    if (S.q === 'off' || S.T || S.importing) return;
+    if (soon && S.bootSoon) return;
+    if (!soon && S.bootTimer) return;
+    if (soon) S.bootSoon = true;
     var go = function () {
+      if (S.importing || S.T || S.q === 'off') return;
+      S.importing = true; S.loadStarted = true;
+      clearTimeout(S.bootTimer);
       var imp; try { imp = new Function('u', 'return import(u)'); } catch (e) { imp = null; }   // eslint-disable-line no-new-func
       if (!imp) { toOff('no dynamic import'); return; }
       imp(THREE_URL).then(start, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
     };
-    var later = function () { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 900 }); else setTimeout(go, 120); };
-    if (d.readyState === 'complete') later(); else w.addEventListener('load', function () { setTimeout(later, 60); });
+    var idle = function (ms) { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: ms }); else setTimeout(go, 120); };
+    var later = function () { if (soon) idle(600); else S.bootTimer = setTimeout(function () { idle(3000); }, 3000); };
+    if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
+    if (!soon) S.bootTimer = S.bootTimer || 1;
   }
   function start(T) {
     if (S.q === 'off') { finishReady(); return; }
     S.T = T;
     try { if (T.ColorManagement) T.ColorManagement.enabled = false; } catch (e) { /* frozen in some builds */ }
     ensureBg();
+    critCss();
     var cv = d.createElement('canvas'); cv.className = 'nqgl-canvas'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none';
     d.body.insertBefore(cv, bg ? bg.nextSibling : d.body.firstChild);
     var R;
     try {
@@ -195,7 +292,7 @@
       S.lost = false; clearTimeout(S.lostTimer);
       if (S.q === 'off') return;
       S.cw = S.ch = 0;                                   // resize again; three re-uploads geometry/textures itself
-      if (A.mesh) A.tex.needsUpdate = A.rib.needsUpdate = true;
+      if (A.mesh) { A.tex.needsUpdate = A.rib.needsUpdate = true; A.drawn = false; }
       S.views.forEach(function (v) { v.dirty = true; v.sized = false; if (v.inst && v.inst.restore) try { v.inst.restore(); } catch (e) { /* lane */ } });
       if (A.on) d.documentElement.classList.add('nqgl-live');
       kick();
@@ -210,7 +307,7 @@
   }
   function finishReady() { if (readyRes) { readyRes({ quality: S.q, THREE: S.T }); readyRes = null; } }
   function applyDpr() {
-    var dp = w.devicePixelRatio || 1;
+    var dp = w.devicePixelRatio || 1; S.dprSeen = Math.min(dp, 2);
     S.dpr = S.q === 'low' ? Math.min(dp, 1.25) : Math.min(dp, 2);
     if (S.R) { S.R.setPixelRatio(S.dpr); S.cw = S.ch = 0; }
   }
@@ -232,15 +329,15 @@
     if (was === 'off') {
       S.views.forEach(function (v) { hidePoster(v); v.el.classList.add('nqgl-wait'); });
       if (S.R) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
-      else boot();
+      else boot(true);
     } else { applyDpr(); S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); kick(); }
   }
 
   /* ---------- the loop ---------- */
   function kick() { if (!S.raf && S.R && !S.hidden && !S.lost && S.q !== 'off') S.raf = w.requestAnimationFrame(frame); }
   function stop() { if (S.raf) w.cancelAnimationFrame(S.raf); S.raf = 0; }
-  function needs(v, tNow) { return v.inst && v.vis && v.w > 0 && v.h > 0 && (!v.still || v.dirty || tNow < v.until); }
-  function shown(v) { return v.inst && v.vis && v.w > 0 && v.h > 0; }
+  function needs(v, tNow) { return v.inst && v.compiled && v.vis && v.w > 0 && v.h > 0 && (!v.still || v.dirty || tNow < v.until); }
+  function shown(v) { return v.inst && v.compiled && v.vis && v.w > 0 && v.h > 0; }
 
   /* Two ways a view reaches the screen:
      blit   (default): rendered in a corner of the shared canvas, copied the same frame into the view's own 2D canvas (in the DOM:
@@ -259,13 +356,13 @@
     if (v.cur === m) return;
     v.cur = m; v.sized = false; v.dirty = true;
     v.el.classList.toggle('nqgl-direct', m === 'direct');
-    if (v.host) v.host.classList.toggle('nqgl-hole', m === 'direct');
+    hostsOf(v).forEach(function (h) { h.classList.toggle('nqgl-hole', m === 'direct'); });
     if (v.cv) v.cv.style.display = m === 'direct' ? 'none' : '';
     if (m === 'blit' && v.cx && v.cv.width) v.cx.clearRect(0, 0, v.cv.width, v.cv.height);
   }
   function blitTime(ms) {
     if (B.slow || MODE) return;
-    B.times.push(ms); if (B.times.length < 24) return;
+    B.times.push(ms); if (B.times.length < 3) return;
     var t = B.times.slice().sort(function (a, b) { return a - b; }), med = t[t.length >> 1];
     B.times.length = 0;
     if (med > 2.5) { B.slow = true; warn('copies are slow here (' + med.toFixed(1) + ' ms): animated views draw direct'); }
@@ -281,15 +378,24 @@
       if (v.cur === 'direct') { directs.push(v); if (needs(v, tNow)) dNeed = true; }
       else if (needs(v, tNow)) blits.push(v);
     }
-    var amb = A.on && A.mesh && !A.paused;
-    var scrolling = tNow - S.scrollAt < 160;
+    // at most one view draws its FIRST frame per rAF (geometry uploads), so several views mounting together never stack into one task
+    var firsts = 0, gate = function (x) { if (x.frames) return true; return firsts++ === 0; };
+    blits = blits.filter(gate); directs = directs.filter(gate);
+    var amb = A.on && A.ready && !A.paused;
+    var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.touchAt < 2500;
+    // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
+    if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
+    // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
+    var ambDue = amb && (!A.drawn || (!scrolling && !idle && tNow - A.at >= 32));
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
-    if (!blits.length && !amb && !directs.length) { S.last = S.lastRaf = 0; return; }   // nothing to draw: the loop sleeps until kick()
-    if (!blits.length && !dNeed && !amb && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // direct still views: drawn, nothing moved
+    if (!blits.length && !ambDue && !directs.length && !(amb && scrolling)) { S.last = S.lastRaf = 0; return; }   // nothing to draw: sleep until kick()
+    if (!blits.length && !dNeed && !ambDue && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // nothing moved
     var gap = S.last ? tNow - S.last : 1000;
-    if (S.lastRaf && (blits.length || dNeed)) probe(tNow - S.lastRaf);
+    if (S.lastRaf && (blits.length || dNeed) && touched) probe(tNow - S.lastRaf);
     S.lastRaf = tNow;
-    if (!blits.length && !dNeed && !(directs.length && scrolling) && gap < 30) { S.raf = w.requestAnimationFrame(frame); return; }   // ambient alone: ~30 fps
+    var fast = touched || (directs.length && scrolling);                        // untouched: animated views at ~30 fps (battery)
+    if (!ambDue && !(directs.length && scrolling) && !(blits.length || dNeed)) { S.raf = w.requestAnimationFrame(frame); return; }
+    if (!fast && gap < 30) { S.raf = w.requestAnimationFrame(frame); return; }
     var dt = S.last ? Math.min(0.1, gap / 1000) : 0.016; S.last = tNow; S.t += dt; S.frames++;
     sizeCanvas(blits);
     var bufH = R.getDrawingBufferSize(S.iv.v2 || (S.iv.v2 = new T.Vector2())).y;
@@ -300,13 +406,13 @@
     }
     R.setScissorTest(false);
     if (amb) {
+      if (ambDue) { A.tick(Math.min(0.1, (tNow - (A.at || tNow)) / 1000) || 0.016); A.at = tNow; A.drawn = true; R.setRenderTarget(A.rt); R.render(A.scene, A.cam);   /* the target keeps its own viewport (setViewport would scale it by the DPR) */ R.setRenderTarget(null); }
       R.setViewport(0, S.ch - S.H, S.W, S.H);
-      A.tick(dt);
-      R.render(A.scene, A.cam);
+      R.render(A.cscene, A.cam);                                                 // the low-res ambient, upscaled (it is a glow)
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
-      try { if (drawDirect(v, dt)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
+      try { if (drawDirect(v, dt, scrolling && tNow - S.touchAt > 300)) S.rendered.push(v.handle); } catch (e) { warn('view crashed', e); fail(v); }
     }
     S.raf = w.requestAnimationFrame(frame);
   }
@@ -343,43 +449,57 @@
     v.cx.clearRect(0, 0, pw, ph);
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
     if (!v.still) blitTime(now() - t0);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
   }
-  function drawDirect(v, dt) {
+  function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
     if (x1 - x0 < 1 || y1 - y0 < 1) return false;
-    prep(v, dt, v.w, v.h);
+    if (frozen && v.sized) { /* keep the last pose */ } else prep(v, dt, v.w, v.h);
     var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
     R.clearDepth();
     R.render(v.scene, v.camera);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
     return true;
   }
 
   /* quality probe: rolling median of frame gaps while drawing; forced quality (?gl= / setQuality) never moves */
-  var P = { gaps: [], bad: 0 };
+  var P = { gaps: [], slow: 0, verySlow: 0, from: 0 };
   function probe(gap) {
     if (forced || gap > 250) return;
+    var t = now(); if (!P.from) P.from = t + 2500; if (t < P.from) return;   // skip the busy first seconds after load
     P.gaps.push(gap); if (P.gaps.length < 45) return;
     var s = P.gaps.slice().sort(function (a, b) { return a - b; }), med = s[s.length >> 1];
     P.gaps.length = 0;
-    if (med > 27) P.bad += 2; else if (med > 19) P.bad += 1; else { P.bad = 0; return; }
-    if (P.bad < 2) return;
-    P.bad = 0;
-    if (S.q === 'high') setQuality(med > 27 ? 'off' : 'low');
-    else if (S.q === 'low' && med > 27) setQuality('off');
+    P.verySlow = med > 27 ? P.verySlow + 1 : 0;                              // ~30 fps or worse (iOS Low Power Mode caps at 30)
+    P.slow = med > 19 ? P.slow + 1 : 0;
+    if (P.verySlow >= 2) { P.verySlow = P.slow = 0; d.documentElement.classList.add('x-lowpower'); setQuality('off'); }   // two windows in a row (~3 s): posters, save the battery
+    else if (P.slow >= 2 && S.q === 'high') { P.slow = 0; d.documentElement.classList.add('x-lowpower'); setQuality('low'); }
   }
 
   d.addEventListener('visibilitychange', function () { S.hidden = !!d.hidden; if (S.hidden) stop(); else { S.last = S.lastRaf = 0; kick(); } });
   w.addEventListener('pagehide', function () { S.hidden = true; stop(); });
   w.addEventListener('pageshow', function () { S.hidden = !!d.hidden; S.last = S.lastRaf = 0; kick(); });
-  w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = now(); kick(); }, { passive: true });
-  w.addEventListener('resize', function () { S.views.forEach(function (v) { v.dirty = true; }); kick(); });
+  w.addEventListener('scroll', function () { A.scroll = w.pageYOffset || 0; S.scrollAt = S.inputAt = now(); kick(); }, { passive: true });
+  ['pointerdown', 'touchstart', 'touchmove'].forEach(function (ev) { w.addEventListener(ev, function () { S.touchAt = now(); }, { passive: true, capture: true }); });
+  ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+    w.addEventListener(ev, function () { var idle = now() - S.inputAt > 20000; S.inputAt = now(); if (idle || !S.raf) kick(); }, { passive: true, capture: true });
+  });
+  w.addEventListener('resize', function () {
+    if (S.R && Math.min(w.devicePixelRatio || 1, 2) !== S.dprSeen) { S.dprSeen = Math.min(w.devicePixelRatio || 1, 2); applyDpr(); }
+    S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); A.drawn = false; kick();
+  });
   if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', function () { if (mqReduce.matches && !forced) toOff(); });
+  /* the page's one motion switch (motion lane): NQX.motion.low() -> 3D off (posters); 'nqx:motion' {detail: {low}} flips it live */
+  function motionLow() { try { return !!(w.NQX.motion && w.NQX.motion.low && w.NQX.motion.low()); } catch (e) { return false; } }
+  w.addEventListener('nqx:motion', function (e) {
+    var low = e && e.detail && typeof e.detail.low === 'boolean' ? e.detail.low : motionLow();
+    if (low) { if (S.q !== 'off') { S.motionOff = true; toOff('motion switch'); } }
+    else if (S.motionOff && !(mqReduce && mqReduce.matches)) { S.motionOff = false; setQuality(forced && forced !== 'off' ? forced : 'high'); }
+  });
 
   /* ---------- the ambient background ---------- */
   var A = { on: false, paused: false, mesh: null, scene: null, cam: null, tex: null, rib: null, prices: [], scroll: 0, ribOn: 0, ribTarget: 0 };
@@ -408,9 +528,10 @@
     '    float dd = hz - uv.y; float z = 0.32 / dd;',
     '    vec2 gp = vec2((uv.x - 0.5) * asp * z * 2.2, z * 1.3 + uTime * 0.12);',
     '    vec2 gw = fwidth(gp); vec2 gl = abs(fract(gp - 0.5) - 0.5) / max(gw, 1e-4);',
-    '    float line = 1.0 - min(min(gl.x, gl.y), 1.0);',
+    '    float line = max((1.0 - min(gl.y, 1.0)), (1.0 - min(gl.x, 1.0)) * 0.45);',   // the receding (diagonal) lines fainter than the horizontals
     '    float fade = clamp(1.0 - z / 9.0, 0.0, 1.0) * smoothstep(0.0, 0.05, dd);',
-    '    col += vio * line * fade * (0.30 - uLow * 0.1);',
+    '    float dock = smoothstep(0.0, 140.0 * uDpr / uRes.y, uv.y);',   // fades out over the bottom 140 px (the dock)
+    '    col += vio * line * fade * dock * (0.17 - uLow * 0.05);',
     '    col += vec3(0.05, 0.02, 0.09) * smoothstep(0.0, 0.34, dd);',
     '  }',
     '  col += vio * 0.22 * exp(-abs(uv.y - hz) * uRes.y / (14.0 * uDpr));',
@@ -468,17 +589,28 @@
     });
     A.mesh = new T.Mesh(new T.PlaneGeometry(2, 2), A.mat); A.mesh.frustumCulled = false;
     A.scene.add(A.mesh);
+    A.rt = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false });
+    A.cscene = new T.Scene();
+    var cm = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { uT: { value: A.rt.texture } }, vertexShader: AMB_V,
+      fragmentShader: 'uniform sampler2D uT; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(uT, vUv).rgb, 1.0); }', depthTest: false, depthWrite: false }));
+    cm.frustumCulled = false; A.cscene.add(cm);
     A.on = ambientWanted();
     if (A.prices.length) writeRibbon();
-    if (A.on) d.documentElement.classList.add('nqgl-live');
+    var sc = new T.Scene(); sc.add(A.mesh.clone()); sc.add(cm.clone());
+    precompile(sc, A.cam, function () { A.ready = true; if (A.on && S.q !== 'off') d.documentElement.classList.add('nqgl-live'); kick(); });
   }
   A.tick = function (dt) {
     var u = A.mat.uniforms;
     u.uTime.value += dt;
-    u.uRes.value.set(S.W * S.dpr, S.H * S.dpr); u.uDpr.value = S.dpr;
-    u.uScroll.value = (A.scroll || 0) / Math.max(1, S.H);
+    var k = S.q === 'low' ? 0.6 : 1, rw = Math.max(4, Math.round(S.W * k)), rh = Math.max(4, Math.round(S.H * k));   // ambient at 1 CSS px per pixel (0.6 low)
+    if (A.rt.width !== rw || A.rt.height !== rh) A.rt.setSize(rw, rh);
+    u.uRes.value.set(rw, rh); u.uDpr.value = k;
+    A.scrollS = (A.scrollS || 0) + ((A.scroll || 0) - (A.scrollS || 0)) * Math.min(1, dt * 5);   // parallax glides after a scroll
+    u.uScroll.value = A.scrollS / Math.max(1, S.H);
+    if (Math.abs((A.scroll || 0) - A.scrollS) > 0.5) A.drawn = false;
     u.uLow.value = S.q === 'low' ? 1 : 0;
     A.ribOn += (A.ribTarget - A.ribOn) * Math.min(1, dt * 1.5);
+    if (Math.abs(A.ribTarget - A.ribOn) > 0.01) A.drawn = false;                // keep drawing until the ribbon has faded in
     u.uRibOn.value = A.ribOn;
   };
   function writeRibbon() {
@@ -490,7 +622,7 @@
       var f = i / 63 * (n - 1), a = Math.floor(f), b = Math.min(n - 1, a + 1), x = p[a] + (p[b] - p[a]) * (f - a);
       A.ribData[i * 4] = Math.round((x - lo) / span * 255); A.ribData[i * 4 + 3] = 255;
     }
-    A.rib.needsUpdate = true; A.ribTarget = 1; kick();
+    A.rib.needsUpdate = true; A.ribTarget = 1; A.drawn = false; kick();
   }
   var ambient = {
     setPrice: function (px) { px = +px; if (!isFinite(px) || px <= 0) return; A.prices.push(px); if (A.prices.length > 120) A.prices.shift(); writeRibbon(); },
@@ -558,7 +690,7 @@
       s.setText(text);
       return s;
     }
-    /* torus ring gauge: g = ringGauge({radius, tube, value, color, track}); g.set(0.42) tweens (600 ms; call ctx.invalidate(700) in still views) */
+    /* torus ring gauge: g = ringGauge({radius, tube, value, color, track, ticks: [0.5]}); g.set(0.42) tweens (600 ms; call ctx.invalidate(700) in still views) */
     function ringGauge(o) {
       o = o || {};
       var r = o.radius || 1, tb = o.tube || 0.06, g = new T.Group(), seg = o.segments || 160;
@@ -566,13 +698,19 @@
       var mat = new T.ShaderMaterial({
         uniforms: { uV: { value: 0 }, uC: { value: col(o.color || 'gold') } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform float uV; uniform vec3 uC; varying vec2 vUv; void main(){ if (vUv.x > uV) discard; float head = smoothstep(uV - 0.12, uV, vUv.x); float rim = 1.0 - abs(vUv.y - 0.5) * 1.2; gl_FragColor = vec4(uC * (0.55 + 0.75 * head) * (0.7 + 0.5 * rim), 1.0); }',
+        fragmentShader: 'uniform float uV; uniform vec3 uC; varying vec2 vUv; void main(){ if (vUv.x > uV) discard; float head = smoothstep(uV - 0.12, uV, vUv.x); float rim = 1.0 - abs(vUv.y - 0.5) * 1.2; gl_FragColor = vec4(min(uC * (0.9 + 0.25 * head) * (0.88 + 0.2 * rim) + vec3(0.12) * head * rim, vec3(1.0)), 1.0); }',
         side: T.DoubleSide
       });
       var arc = new T.Mesh(new T.TorusGeometry(r, tb, 12, seg), mat);
       var holder = new T.Group(); holder.rotation.z = -Math.PI / 2; holder.scale.x = -1;   // 12 o'clock, clockwise
       holder.add(track); holder.add(arc);
       var head = glowSprite(o.color || 'gold', tb * 9); g.add(holder); g.add(head);
+      // fixed rule marks: ticks: [0.5] (or [{at: 0.3, color: 'red'}]) = a short bar across the ring at that fraction
+      (o.ticks || []).forEach(function (tk) {
+        var at = typeof tk === 'number' ? tk : +tk.at, a = Math.PI / 2 - at * Math.PI * 2;
+        var bar = new T.Mesh(new T.PlaneGeometry(tb * 4.2, tb * 0.55), new T.MeshBasicMaterial({ color: col((tk && tk.color) || o.tickColor || 'white'), transparent: true, opacity: 0.9, depthWrite: false }));
+        bar.position.set(Math.cos(a) * r, Math.sin(a) * r, 0.02); bar.rotation.z = a; g.add(bar);
+      });
       var cur = 0, from = 0, to = 0, t0 = 0, dur = 600;
       function place(v) {
         mat.uniforms.uV.value = v; var a = Math.PI / 2 - v * Math.PI * 2;
@@ -658,6 +796,7 @@
     h: null,
     THREE: null,
     get quality() { return S.q; },
+    get choice() { return lsGet('nqgl.q') || 'auto'; },   // the saved user choice ('auto' = none); ?gl= in the URL is stats().forced
     setQuality: function (q) { setQuality(q, true); },
     clearQuality: function () { lsSet('nqgl.q', null); forced = null; },
     boot: boot,
@@ -666,10 +805,15 @@
         visible: S.views.filter(function (v) { return v.vis; }).length,
         rendering: S.rendered.map(function (h) { return h.el.id || h.el.className; }), dpr: S.dpr, ambient: ambient.on,
         copySlow: B.slow, modeForced: MODE, direct: S.views.filter(function (v) { return v.cur === 'direct'; }).map(function (v) { return v.el.id || v.el.className; }),
-        canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null };
+        canvas: S.canvas ? [S.canvas.width, S.canvas.height] : null,
+        forced: forced || null, choice: lsGet('nqgl.q') || 'auto', motionOff: !!S.motionOff,
+        mem: S.R ? { geometries: S.R.info.memory.geometries, textures: S.R.info.memory.textures, programs: (S.R.info.programs || []).length } : null };
     }
   };
   w.NQX.gl = api;
+  function fire(n, det) { try { w.dispatchEvent(new CustomEvent(n, { detail: det })); } catch (e) { /* old */ } }
+  fire('nqx-gl-ready', { quality: S.q });   // NQX.gl exists now (for lane modules that loaded first); NQX.gl.ready = the 3D itself
+  ready.then(function (r) { fire('nqx-gl-live', r); });
   if (S.q === 'off') {
     var off = function () { d.documentElement.classList.add('nqgl-off'); ensureBg(); finishReady(); };
     if (d.body) off(); else d.addEventListener('DOMContentLoaded', off);

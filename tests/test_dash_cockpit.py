@@ -39,6 +39,7 @@ MODEL = """(now) => { const X = window.NQX.cockpit, out = {};
   for (const k of ['long', 'short', 'be', 'stale', 'flat', 'none']) out[k] = X.model(X.demoInput(k, now), now);
   const bl = X.demoInput('long', now); bl.post.open.push({ k: 'acctc', s: 1, q: 9, t: now - 60, e: 26700, sl: 26690, tp: 26800 });
   bl.post.ac.acctc = ['BLITZ 25K', 'BLITZ', 'SIM']; out.blitz = X.model(bl, now);
+  const P = (age) => X.livePrice([], { px: 26800, t: now - age }, now); out.ages = [P(60), P(360), P(1500)].map((x) => [x.live, x.stale]);
   out.win = [X.nextWindow(now).text, X.nextWindow(now + 7 * 3600).text, X.nextWindow(now + 24 * 3600 + 9 * 3600).text];
   out.done = [X.nextWindow(now, 'LIT').text, X.nextWindow(now + 24 * 3600, 'LIT').text];
   const ms = X.demoInput('flat', now); ms.lite = { t: now - 240, pc: { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' } };
@@ -77,6 +78,7 @@ def models(p):
     check("b15 next window in ET (09:17 Thu: NY open; 16:17: London 02:00 in 9 h 43 min; Fri 18:17: Monday)",
           m["win"][0].startswith("New York window open now, until 15:30") and "in 9 h 43 min" in m["win"][1] and "on Monday" in m["win"][2], m["win"])
     F = m["flat"]
+    check("b21 price age rule (lead 12-03): LIVE <= 2 min, 6 min = neither live nor STALE, red STALE after 20 min", m["ages"] == [[True, False], [False, False], [False, True]], m["ages"])
     check("b17 LIT done for today (glance 'Done for today (10/10)'): no 'window open', next entries tomorrow 02:00 ET", F["done"] and F["next"]["done"]
           and F["next"]["text"] == "LIT done for today; next entries tomorrow 02:00 ET (in 16 h 43 min)" and "open now" not in F["next"]["text"], F["next"])
     check("b18 done on a Friday: next entries Monday 02:00, the market reopens Sunday 18:00", "next entries Monday 02:00 ET (in 64 h 43 min). The market reopens Sunday 18:00 ET" in m["done"][1], m["done"])
@@ -98,7 +100,7 @@ def browser(shots):
                 if not reduced:
                     models(p)
                 n = p.evaluate("""() => ({ cards: document.querySelectorAll('.xc-card').length, lad: document.querySelectorAll('.xc-stage .xc-bead').length,
-                  stale: document.querySelectorAll('.xc-age.is-stale').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
+                  stale: document.querySelectorAll('[data-xc-age][data-age="stale"]').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
                   flat: [...document.querySelectorAll('.xc-flat:not(.xc-none) .xc-wait-h')].map((e) => e.textContent),
                   blitz: /blitz/i.test(document.body.textContent) })""")
                 tag = " (reduced motion)" if reduced else ""
@@ -107,7 +109,7 @@ def browser(shots):
                 check("c3 flat + bot done: LIT done for today" + tag, n["flat"] == ["LIT done for today"], n["flat"])
                 ft = p.evaluate("document.querySelector('.xc-flat').textContent")
                 check("c3b flat: the $ is labelled bot fills, NinjaTrader's day $ on its own labelled line, done for today" + tag,
-                      "trade result (bot fills)" in ft and "NinjaTrader day: +$2,229" in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
+                      "Result (bot fills)" in ft and "NinjaTrader day +$2,229" in ft and "Bot:" not in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
                 check("c4 no BLITZ on screen" + tag, not n["blitz"])
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 lab = p.evaluate("""() => [...document.querySelectorAll('#xc-long .xc-lab')].filter((e) => !e.hidden).map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.textContent]; })""")
@@ -119,7 +121,7 @@ def browser(shots):
                   return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), s.querySelector('.xc-btag').textContent]; }""")
                 check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
                       abs((1 - bt[0]) - 0.2447) < 0.03 and (bt[1].startswith("26,786.00 · +0.8R") or reduced is False and " · +0.8R" in bt[1]), bt)
-                trio = p.evaluate("[...document.querySelectorAll('#xc-long .xc-cell b')].map((e) => e.textContent)")
+                trio = p.evaluate("[...document.querySelectorAll('#xc-long .x-tile__v')].map((e) => e.textContent)")
                 check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
@@ -133,6 +135,14 @@ def browser(shots):
                 else:
                     check("c14 3D on: the ladder renders in x-gl's shared context (a 2D copy canvas in the stage, the CSS ladder hidden)" + tag,
                           g["mode"] == "3d" and g["isgl"] and g["cv"] and g["slab"] == "hidden" or g["q"] == "off" and g["mode"] == "poster", g)
+                lr = p.evaluate("""() => { const r = document.querySelector('.xc-last-row'), b = r.children[0].getBoundingClientRect(), c = r.children[1].getBoundingClientRect(), hd = document.querySelector('.xc-last-hd').getBoundingClientRect();
+                  return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
+                check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
+                fa = p.evaluate("[document.querySelectorAll('.xc-card .x-card__head .x-age').length, [...document.querySelectorAll('.xc-px .x-age')].map((e) => e.getAttribute('data-age'))]")
+                check("c16 every shown price carries its age chip on the price line (open + flat; none on card heads); the 23-min one is STALE" + tag,
+                      fa[0] == 0 and len([x for x in fa[1] if x]) == 5 and fa[1].count("stale") == 1 and fa[1].count("live") == 4, fa)
+                fl = p.evaluate("""() => { const X = window.NQX.cockpit, now = Date.now() / 1000, I = X.demoInput('flat', now); I.pc.t = now - 600; return X.model(I, now).price; }""")
+                check("c17 flat price 10 min old: not STALE on the flat card's PC cadence (LIVE <= 20 min)", fl["live"] is False and fl["stale"] is False, fl)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])

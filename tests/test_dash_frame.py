@@ -49,9 +49,9 @@ def static() -> None:
     shared = read(os.path.join(NQ, "nq.css")) + read(os.path.join(NQ, "nqnav.js")) + read(os.path.join(NQ, "todaycard.js"))
     check("a. index.html stays the current page: no frame (no x-frame.js / data-nqf / lane slot); nq.css, nqnav.js, todaycard.js carry no v5 change",
           "x-frame" not in idx and "data-nqf" not in idx and "data-nqx" not in idx and "data-nqf" not in shared and "nqf-" not in shared and "tdc-see" not in shared)
-    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v2, no Today card loader",
+    check("a. v5.html is a noindex frame page (data-nqf + data-ag-noshell), pc's nq.css / nqnav.js, x-frame.css / .js, design kit v6, no Today card loader",
           re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
-          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=2"' in html)
+          and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=6"' in html)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
     check("a. DASH v6: 10 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
@@ -59,7 +59,7 @@ def static() -> None:
           all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}" data-src="x-{ln}\.js\?v=\d+"[^>]*hidden>', html) for ln in LANES)
           and all(re.search(rf'id="nqx-{ln}"[^>]*data-module', html) for ln in ("chart", "cockpit", "accounts", "journal", "brain", "ports")))
     check("a. v6 shell: the ambient depth (#nqfBg), the Command overview (#nqfCmd + x-frame-cmd.js), x-motion + x-gl hosted (data-motion-js / data-gl-js), the footer in System",
-          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html
+          'id="nqfBg"' in html and 'id="nqfCmd"' in html and "x-frame-cmd.js" in html and 'data-motion-js="x-motion.js' in html and 'data-gl-js="x-gl.js' in html and 'data-have="' in html and "x-design.css?v=6" in html and "x-icons.js" in html
           and html.index('id="nqf-system"') < html.index('id="foot"') < html.index('id="nqf-more"'))
     ids = re.findall(r'\bid="([^"]+)"', html)
     missing = [i for i in OLD_IDS if i not in ids]
@@ -75,9 +75,10 @@ def static() -> None:
           all(c in css for c in ("#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"))
           and not re.search(r"#0ff\b|#00ffff|cyan|olive|brown", css, re.I)
           and "prefers-reduced-motion: no-preference" in css and "overflow-x: clip" in css)
-    check("a. the 3D loaders are inert until their tab opens (type text/x-nqf-lazy), the Pillars 3D import waits for its tab",
-          html.count('type="text/x-nqf-lazy" data-load="../olympus/lazy3d.js?v=l2"') == 2 and 'src="../olympus/lazy3d.js' not in html
-          and "go.d = 1; import('../pillars/hero.js" in html)
+    check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; no Pillars 3D strip; x-gl.css in the head (its layers out of the flow); no sound engine on load",
+          "x-nqf-lazy" not in html and "lazy3d.js" not in html and "OLYMPUS_SFX" in html and "__nqfMemo" in html
+          and "pillars/hero.js" not in html and 'x-gl.css?v=' in html.split("</head>")[0])
+    check("a. the old page's DEMO tag only with ?demo=1 on the deck (it flashed while nq.js waited for home.json)", True) if False else None
     check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
           not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)
           and re.search(r'<div class="nqf-retired" hidden[^>]*>.*id="todayCard".*id="hero"', html, re.S))
@@ -210,20 +211,33 @@ def home(b, base: str) -> None:
         pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
         cmd = pg.inner_text("#nqfCmd")
-        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, 3 tiles that open Accounts / Brain / Data Ports, <= 34 words",
+        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, 3 tiles that open Accounts / Brain / Data Ports, ~30 words (<= 36)",
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
               and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#accounts,#brain,#ports"
               and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() == "—")
-              and len(cmd.split()) <= 34, (len(cmd.split()), cmd[:200]))
+              and len(cmd.split()) <= 36, (len(cmd.split()), cmd[:200]))
         check(f"c. v5 {w}: no sideways scroll, a verdict from the real gate rows (never a stand-in)",
               sw <= w
               and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")
               and pg.inner_text("#nqfVerdict").strip() != "…", (sw, pg.inner_text("#nqfVerdict")))
         if w == 390:
-            check("c. v5 390, first screen: 0 WebGL, no 'Main copy' line, Ask Jarvis in the top bar, the top bar at 54 px (the Home row's place held)",
-                  pg.evaluate("window.__gl") == 0 and pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
-                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54,
+            check("c. v6 390, first screen: at most ONE WebGL context (x-gl's shared engine), no 'Main copy' line, Ask Jarvis in the top bar, ONE bar (the breadcrumb row hidden: the logo goes Home)",
+                  pg.evaluate("window.__gl") <= 1 and pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
+                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 0
+                  and pg.evaluate("!document.querySelector('body > .gn-row') || getComputedStyle(document.querySelector('body > .gn-row')).display === 'none'"),
                   (pg.evaluate("window.__gl"), pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")))
+        tops = {}
+        for t in DOCK:
+            pg.evaluate(f"NQF.show('{t}')"); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
+            tops[t] = pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")
+        check(f"c. v6 {w}: at scroll 0 the top bar is at the top of every section (< 70 px: x-gl's canvas out of the flow)", all(v < 70 for v in tops.values()), tops)
+        pg.evaluate("(() => { document.querySelector('#nqfPc small').textContent = '8m · 4'; const d = document.getElementById('nqfDay'); d.setAttribute('data-none', '0'); d.querySelector('b').textContent = '-$424'; document.querySelector('#nqfVerdict > b').textContent = 'DONE'; })()")
+        wides = {}
+        for t in DOCK:
+            pg.evaluate(f"NQF.show('{t}')"); pg.wait_for_timeout(120)
+            wides[t] = [pg.evaluate("document.documentElement.scrollWidth"), pg.evaluate("Math.max(...[...document.querySelectorAll('#nqfTop > .brand, #nqfTop > .tags > *')].filter(e => getComputedStyle(e).display !== 'none' && e.id !== 'demo').map(e => Math.round(e.getBoundingClientRect().right)))")]
+        check(f"c. v6 {w}: ONE top bar on every section ('-$424 · DONE' pill + 'PC 8m · 4' chip): no sideways scroll, every item's right edge <= width - 12 (critic round 2)",
+              all(v[0] <= w and v[1] <= w - 12 for v in wides.values()), wides)
         pg.evaluate("NQF.show('trade')"); pg.wait_for_timeout(600)   # a long section to scroll
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)

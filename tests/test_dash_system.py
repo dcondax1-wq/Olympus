@@ -126,7 +126,9 @@ def part_c(shots: bool):
       HTMLCanvasElement.prototype.getContext = function (k, o) { const c = g.call(this, k, o); if (c && /webgl/i.test(String(k)) && !this.__n) { this.__n = 1; window.__glCtx++; } return c; }; })();"""
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
-      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
+      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, build: (document.querySelector('.xs-upd code') || {}).textContent || null,
+      gap: (() => { const h = document.querySelector('.xs-head'), r = document.querySelector('.xs-rack'); return h && r ? Math.round(r.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : null; })(),
+      white: [...document.querySelectorAll('.xs-u.mint .xs-uv')].filter((e) => getComputedStyle(e).color === 'rgb(119, 219, 137)').length, qon: (document.querySelector('.xs-qb[aria-pressed=true]') || {}).textContent || null, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-led')).backgroundColor === 'rgb(119, 219, 137)').length,
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
@@ -162,13 +164,15 @@ def part_c(shots: bool):
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
     check("c. demo: 12 rack units, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 12 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 11
           and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
+    check("c. critic r2: one build chip 'Build bc74f71 · 2.0 days', mint values white (state = LED + chip), no empty gap above the rack with 3D off",
+          (D["build"] or "").startswith("Build bc74f71") and D["white"] == 0 and D["gap"] is not None and D["gap"] < 40, {k: D[k] for k in ("build", "white", "gap")})
     check("c. 3D off (?gl=off): the CSS-3D rack poster, no WebGL context", not D["hasGl"] and D["gl"] == 0, {k: D[k] for k in ("hasGl", "gl")})
     if G["gl"]:
-        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context, the 3D switch shows", G["hasGl"] and G["gl"] == 1 and G["qbar"] == 4, {k: G[k] for k in ("hasGl", "gl", "qbar")})
+        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context, the 3D switch shows High pressed under ?gl=high", G["hasGl"] and G["gl"] == 1 and G["qbar"] == 4 and G["qon"] == "High", {k: G[k] for k in ("hasGl", "gl", "qbar", "qon")})
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
-    check("c. no post: ONE empty state (the head card 'Waiting for the PC'), no banner, no unit, no needs card", "Waiting for the PC" in N["text"] and not N["banner"]
+    check("c. no post: ONE empty state (the head card, '—' + one 'no post' chip, dim ring), no banner, no unit, no needs card", "no post" in N["text"] and N["chips"] == 1 and N["dim"] and not N["banner"]
           and N["units"] == 0 and "NEEDS YOU" not in N["text"].upper() and "made up" not in N["text"], N)
     check("c. reduced motion: the pulse does not animate", out["reduced-390"]["anim"] == "none", out["reduced-390"]["anim"])
     if not has_design:

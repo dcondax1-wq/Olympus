@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
@@ -88,8 +89,11 @@ def browser() -> None:
         p = ctx.new_page()
         errs: list[str] = []
         p.on("pageerror", lambda e: errs.append(str(e)))
+        p.add_init_script("window.__glev = []; ['nqx-gl-ready', 'nqx-gl-live'].forEach(n => addEventListener(n, () => window.__glev.push(n)));")
         p.goto(url + "?gl=high")
         p.wait_for_function("NQX.gl.stats().live && NQX.gl.stats().frames > 5", timeout=20000)
+        check("b. events: 'nqx-gl-ready' (API there) then 'nqx-gl-live' (3D up); stats().forced = the ?gl= value",
+              p.evaluate("window.__glev") == ["nqx-gl-ready", "nqx-gl-live"] and p.evaluate("NQX.gl.stats().forced") == "high", p.evaluate("window.__glev"))
         p.click("#more")
         p.wait_for_timeout(1200)
         st = p.evaluate("NQX.gl.stats()")
@@ -113,6 +117,18 @@ def browser() -> None:
         orb_b = p.evaluate("document.getElementById('vOrb').__nqgl.frames")
         check("b. scrolled to: the far view renders, the ones now off screen stop", far1 > 0 and "vFar" in st2["rendering"] and orb_a == orb_b,
               (far1, st2["rendering"], orb_a, orb_b))
+        mem0 = p.evaluate("NQX.gl.stats().mem")
+        p.evaluate("""(async () => { const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:160px';
+          document.body.appendChild(host);
+          for (let i = 0; i < 40; i++) { const v = NQX.gl.view(host, c => { const g = new c.THREE.Mesh(new c.THREE.TorusKnotGeometry(0.6, 0.2, 64, 8), c.h.glowMat('gold'));
+              c.scene.add(g, c.h.textSprite('$' + i), c.h.ringGauge({ value: 0.5 }), c.h.ribbon([[0, 0, 0], [1, 1, 0], [2, 0, 0]])); c.h.burst(c.scene, {});
+              return { update: () => { g.rotation.y += 0.1; } }; });
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); v.remove(); }
+          host.remove(); })()""")
+        p.wait_for_timeout(300)
+        mem1 = p.evaluate("NQX.gl.stats().mem")
+        print("   mem", mem0, mem1); check("b. 40 views mounted + removed: GPU geometries / textures back to where they were (no leak), views count back",
+              mem1["geometries"] <= mem0["geometries"] and mem1["textures"] <= mem0["textures"] + 1 and p.evaluate("NQX.gl.stats().views") == st2["views"], (mem0, mem1))
         p.evaluate("""(() => { const g = document.querySelector('.nqgl-canvas').getContext('webgl2'); window.__lc = g.getExtension('WEBGL_lose_context'); window.__lc.loseContext(); })()""")
         p.wait_for_function("NQX.gl.stats().lost", timeout=5000)
         p.evaluate("window.__lc.restoreContext()")
@@ -121,6 +137,12 @@ def browser() -> None:
         p.wait_for_timeout(700)
         f_b = p.evaluate("document.getElementById('vFar').__nqgl.frames")
         check("b. context lost -> restored -> the view draws again, still 1 context", f_b > f_a and p.evaluate("window.__glctx()") == 1, (f_a, f_b))
+        p.evaluate("window.dispatchEvent(new CustomEvent('nqx:motion', {detail: {low: true}}))")
+        p.wait_for_timeout(200)
+        low = p.evaluate("[NQX.gl.quality, document.querySelectorAll('.nqgl-view.nqgl-poster').length, document.querySelectorAll('.nqgl-view').length]")
+        p.evaluate("window.dispatchEvent(new CustomEvent('nqx:motion', {detail: {low: false}}))")
+        p.wait_for_function("NQX.gl.quality === 'high' && document.querySelectorAll('.nqgl-view.nqgl-poster').length === 0", timeout=8000)
+        check("b. the page's motion switch ('nqx:motion' low) -> posters; back -> 3D again", low[0] == "off" and low[1] == low[2] > 0, low)
         check("b. 0 page errors", not errs, errs)
         ctx.close()
         # b2. both draw modes, forced: blit (2D copy in the DOM) and direct (scissor into the shared canvas, host card lets it through)
@@ -134,11 +156,84 @@ def browser() -> None:
             p.wait_for_function("NQX.gl.stats().frames > 8", timeout=20000)
             p.wait_for_timeout(600)
             st = p.evaluate("NQX.gl.stats()")
-            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole')]; })()")
-            want = [True, mode, mode == "direct", mode == "direct"]
+            orb = p.evaluate("(() => { const v = document.getElementById('vOrb').__nqgl; return [v.frames, v.cur, v.el.classList.contains('nqgl-direct'), v.host.classList.contains('nqgl-hole'), v.handle.mode, v.handle.draw]; })()")
+            want = [True, mode, mode == "direct", mode == "direct", "3d", mode]
             check(f"b2. glmode={mode}: the orb draws in {mode} mode (host card hole only in direct), 1 context, 0 errors",
                   [orb[0] > 0] + orb[1:] == want and p.evaluate("window.__glctx()") == 1 and not errs, (orb, st, errs))
             ctx.close()
+        # b3. a page that forgot x-gl.css + a view mounted while its panel is hidden (frame tabs) starts drawing when shown
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/x-gl.css*", lambda r: r.fulfill(status=404, body=""))
+        p = ctx.new_page()
+        errs = []
+        p.on("pageerror", lambda e: errs.append(str(e)))
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.stats().frames > 3", timeout=20000)
+        lay = p.evaluate("""[getComputedStyle(document.querySelector('.nqgl-canvas')).position, document.querySelector('main').getBoundingClientRect().top,
+          getComputedStyle(document.querySelector('#vRing .nqgl-cv')).position, getComputedStyle(document.body).backgroundColor]""")
+        check("b3. no x-gl.css: the canvas is still fixed behind (page not shoved), view canvases absolute, body transparent",
+              lay[0] == "fixed" and lay[1] < 5 and lay[2] == "absolute" and lay[3] in ("rgba(0, 0, 0, 0)", "transparent"), lay)
+        p.evaluate("""(() => { const pan = document.createElement('div'); pan.id = 'pan'; pan.hidden = true; pan.style.cssText = 'position:fixed;left:0;top:200px;width:390px';
+          const el = document.createElement('div'); el.id = 'vHid'; el.style.height = '200px'; pan.appendChild(el); document.body.appendChild(pan);
+          NQX.gl.view(el, c => { const m = new c.THREE.Mesh(new c.THREE.IcosahedronGeometry(1, 2), c.h.glowMat('mint')); c.scene.add(m); return { update: dt => { m.rotation.y += dt; } }; }); })()""")
+        p.wait_for_timeout(800)
+        h0 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
+        p.evaluate("document.getElementById('pan').hidden = false")
+        p.wait_for_timeout(1200)
+        h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
+        check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        dr = p.evaluate("[document.getElementById('vHid').classList.contains('nqgl-drawn'), document.getElementById('vRing').classList.contains('nqgl-drawn')]")
+        check("b3. a view that drew gets .nqgl-drawn (lanes keep their poster until then)", all(dr), dr)
+        p.evaluate("""(() => { const card = document.createElement('section'); card.id = 'autoCard'; card.style.cssText = 'position:fixed;left:0;top:300px;width:300px;border-radius:20px;background:rgba(22,19,30,.8)';
+          const el = document.createElement('div'); el.style.height = '150px'; card.appendChild(el); document.body.appendChild(card);
+          NQX.gl.view(el, c => { c.scene.add(c.h.glowSprite('gold', 1)); return { update: () => {} }; }, { mode: 'direct' }); })()""")
+        p.wait_for_timeout(800)
+        check("b3. direct view without opts.host: its painted card is found and let through (.nqgl-hole)", p.evaluate("document.getElementById('autoCard').classList.contains('nqgl-hole')"))
+        check("b3. 0 page errors", not errs, errs)
+        ctx.close()
+        # b5. scrolling redraws no blit view (their 2D copies scroll with the page); an ambient-only page loads three.js >= 3 s after load
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        p = ctx.new_page()
+        p.goto(url + "?gl=high&glmode=blit")
+        p.wait_for_function("NQX.gl.stats().frames > 8 && document.getElementById('vRibbon').__nqgl.frames > 3", timeout=20000)
+        p.evaluate("window.scrollTo(0, 40)")
+        p.wait_for_timeout(100)
+        r0 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        p.evaluate("new Promise(r => { let i = 0; const t = setInterval(() => { scrollBy(0, (i % 2) ? 2 : -2); if (++i > 20) { clearInterval(t); r(); } }, 50); })")
+        r1 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        p.wait_for_timeout(600)
+        r2 = p.evaluate("document.getElementById('vRibbon').__nqgl.frames")
+        check("b5. while the page scrolls, an animated blit view is not redrawn; it resumes after", r1 - r0 <= 2 and r2 > r1, (r0, r1, r2))
+        ctx.close()
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/_ambient_only.html*", lambda r: r.fulfill(status=200, content_type="text/html",
+                  body='<!doctype html><html><head><link rel="stylesheet" href="x-gl.css?v=1"></head><body><h1>x</h1><script src="x-gl.js?v=1"></script></body></html>'))
+        p = ctx.new_page()
+        t3: list[float] = []
+        p.on("request", lambda r: t3.append(time.monotonic()) if "three.module" in r.url else None)
+        p.goto(url.replace("lab-gl.html", "_ambient_only.html") + "?gl=high", wait_until="load")
+        tl = time.monotonic()
+        p.wait_for_function("NQX.gl.stats().frames > 0", timeout=20000)
+        check("b5. ambient-only page: three.js requested >= 3 s after load (off the first screen), then the ambient draws", bool(t3) and t3[0] - tl >= 2.8, [round(x - tl, 2) for x in t3])
+        ctx.close()
+        # b4. the ambient at DPR 2 lines up with the screen (the horizon glow ~66 % down), not zoomed
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.stats().frames > 5", timeout=20000)
+        p.add_style_tag(content="main{visibility:hidden}")
+        p.wait_for_timeout(700)
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(p.screenshot())).convert("L")
+            w_, h_ = im.size
+            band = range(int(h_ * 0.3), int(h_ * 0.8))
+            row = max(band, key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))
+            check("b4. ambient at DPR 2: the horizon glow sits ~66 % down the screen (not zoomed / flipped)", 0.6 < row / h_ < 0.72, row / h_)
+        except ImportError:
+            print("SKIP b4 (no PIL)")
+        ctx.close()
         # c. no WebGL
         ctx = b.new_context(viewport={"width": 390, "height": 844})
         ctx.add_init_script(NOGL)

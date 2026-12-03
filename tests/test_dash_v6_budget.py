@@ -2,7 +2,7 @@
 
 iPhone 390 x 844, DPR 3, Safari UA, touch; CDP CPU throttle 4x (Emulation.setCPUThrottlingRate) + a phone 4G line (40 ms, 10 Mbit/s);
 the real-shape fixture (fixture.json's home as ../home.json), outside hosts answered empty, no service worker, empty cache.
-Measured: first screen KB (on the wire) + requests until the page is quiet, LCP, CLS, long tasks > 120 ms, WebGL contexts (must be 1 or 0),
+Measured: first screen KB (on the wire) + requests asked for before the load event (idle loads after it: reported apart), LCP, CLS, long tasks > 120 ms, WebGL contexts (must be 1 or 0),
 JS heap; per section: what opening it costs (KB, requests, long tasks), scroll fps + p95 frame during a scripted scroll top -> bottom;
 per lane: its own x-<lane>.* raw KB (js <= 80, 3D lanes <= 120, shared three.js not counted).
 BUDGET v6: first screen <= 600 KB and <= 40 requests; LCP < 2.0 s; scroll >= 55 fps; no long task > 120 ms; CLS < 0.05; 1 WebGL context;
@@ -10,7 +10,8 @@ lane js <= 80 KB (3D <= 120); 0 console errors.
 
   python -X utf8 -m tests.test_dash_v6_budget                 the working tree as it is
   python -X utf8 -m tests.test_dash_v6_budget --heads         origin/dash-frame's page + every origin/dash-<lane> head's own files on top
-  ... --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
+  python -X utf8 -m tests.test_dash_v6_budget --url https://dcondax1-wq.github.io/nq/v5.html   the published page (real Pages gzip, real data)
+  ... --q "?glmode=blit"  (default: x-gl picks its mode itself, as on a phone)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ NQREL = "tools/web_public/nq/"
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
 BUDGET = {"first_kb": 600, "first_req": 40, "lcp_ms": 2000, "fps": 55, "long_ms": 120, "cls": 0.05, "gl": 1, "lane_kb": 80, "lane3d_kb": 120}
 LANES_3D = {"gl", "brain", "ports", "chart", "perf"}   # lanes allowed 120 KB (they draw 3D through x-gl)
+EXTRA = {"design": ["icons", "style"]}   # files a lane ships under another x- name
 SHARED = {"frame", "design", "gl", "motion"}            # whole-page layers: their files load on every section
 
 
@@ -48,7 +50,8 @@ def overlay_heads(tmp: str) -> dict:
     got: dict = {}
     for br in heads:
         lane = br[len("dash-"):]
-        own = re.compile(rf"^{re.escape(NQREL)}(x-{re.escape(lane)}[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
+        names = "|".join(re.escape(n) for n in [lane] + EXTRA.get(lane, []))
+        own = re.compile(rf"^{re.escape(NQREL)}(x-(?:{names})[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
         frame_page = re.compile(rf"^{re.escape(NQREL)}(v5\.html|fixture\.json)$")
         vendor = re.compile(rf"^{re.escape(NQREL)}vendor/")
         sha = git("rev-parse", "--short", "origin/" + br).strip()
@@ -166,11 +169,18 @@ SCROLL = r"""async () => {
 }"""
 
 
-def run(over: str, throttle: bool, net: str) -> dict:
+def run(over: str, throttle: bool, net: str, q: str = "", live: str = "") -> dict:
     from playwright.sync_api import sync_playwright
+    if live:
+        return run_live(live, throttle, net)
     home = json.loads(open(os.path.join(over or WEB, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json"))
                            else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
     srv, base = serve(over)
+    return _browse(base, base + "/nq/v5.html" + q, home, srv, throttle, net)
+
+
+def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> dict:
+    from playwright.sync_api import sync_playwright
     R: dict = {"sections": [], "errors": []}
     try:
         with sync_playwright() as pw:
@@ -195,15 +205,20 @@ def run(over: str, throttle: bool, net: str) -> dict:
                     R["errors"].append(m.text[:140] + (" @ " + u[-50:] if u else ""))
             pg.on("console", con)
             pg.on("pageerror", lambda e: R["errors"].append("page: " + str(e)[:160]))
-            pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
-                     else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
-                           if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
+            if home is not None:   # local: the fixture's home, outside hosts answered empty; live: everything real
+                pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
+                         else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
+                               if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
             pg.add_init_script(INIT)
             t0 = time.time()
-            pg.goto(base + "/nq/v5.html", wait_until="load", timeout=90000)
+            pg.goto(page_url, wait_until="load", timeout=90000)
+            t_load = time.time()    # first screen = what was asked for before the load event; later idle loads are reported apart
             quiet(pg, reqs)
-            first = [r for r in reqs.values() if r["url"].startswith(base) or r["url"].startswith("data:") is False]
-            first = [r for r in first if not r["url"].startswith("data:")]
+            allr = [r for r in reqs.values() if not r["url"].startswith("data:")]
+            first = [r for r in allr if r["t"] <= t_load]
+            idle = [r for r in allr if r["t"] > t_load]
+            R["idle"] = {"kb": round(sum(r["kb"] for r in idle), 1), "req": len(idle),
+                         "top": sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in idle), key=lambda x: -x[0])[:6]}
             B = pg.evaluate("window.__bud")
             R["first"] = {"kb": round(sum(r["kb"] for r in first), 1), "req": len(first), "lcp": round(B["lcp"]), "cls": round(B["cls"], 3),
                           "long": [x for x in B["long"] if x[1] > BUDGET["long_ms"]], "load_s": round(time.time() - t0, 1),
@@ -234,11 +249,26 @@ def run(over: str, throttle: bool, net: str) -> dict:
             R["cls_all"] = round(B["cls"], 3)
             R["all_by_lane"] = by_lane(list(reqs.values()))
             R["shifts"] = sorted(B.get("shifts", []), key=lambda x: -x[1])[:12]
+            grp: dict = {}
+            for r in first:
+                u = r["url"].split(base, 1)[-1].split("?")[0]
+                k = "/".join(u.split("/")[:2]) + "/" + ("x-*" if "/x-" in u else "*." + u.rsplit(".", 1)[-1] if "." in u.rsplit("/", 1)[-1] else "")
+                g = grp.setdefault(k, [0, 0.0])
+                g[0] += 1
+                g[1] += r["kb"]
+            R["first_groups"] = sorted(([v[0], round(v[1], 1), k] for k, v in grp.items()), key=lambda x: -x[0])[:14]
             R["top_first"] = sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in first), key=lambda x: -x[0])[:15]
             b.close()
     finally:
         srv.shutdown()
     return R
+
+
+def run_live(url: str, throttle: bool, net: str) -> dict:
+    """the published page as is: real Pages gzip + cache headers, real data, real outside hosts (cold cache)"""
+    srv = type("S", (), {"shutdown": lambda self: None})()
+    base = re.match(r"^https?://[^/]+", url).group(0)
+    return _browse(base, url, None, srv, throttle, net)
 
 
 def quiet(pg, reqs: dict, settle: float = 2.5, cap: float = 25.0) -> None:
@@ -270,11 +300,12 @@ def mark(ok: bool) -> str:
 def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     miss: list[str] = []
     F = R["first"]
-    print("\n=== DASH v6 budget: v5.html, iPhone 390 DPR 3, CPU 4x, 4G ===")
+    print(f"\n=== DASH v6 budget: v5.html{R.get('query', '')}, iPhone 390 DPR 3, CPU 4x, 4G ===")
     if heads:
         print("heads: " + ", ".join(f"{k}@{v[0]}({v[1]} files)" for k, v in sorted(heads.items())))
     rows = [("first screen KB", F["kb"], f"<= {BUDGET['first_kb']}", F["kb"] <= BUDGET["first_kb"]),
             ("first screen requests", F["req"], f"<= {BUDGET['first_req']}", F["req"] <= BUDGET["first_req"]),
+            ("after load, idle KB / req (info)", f"{R['idle']['kb']} / {R['idle']['req']}", "info", True),
             ("LCP ms", F["lcp"], f"< {BUDGET['lcp_ms']}", 0 < F["lcp"] < BUDGET["lcp_ms"]),
             ("CLS (first screen / whole run)", f"{F['cls']} / {R['cls_all']}", f"< {BUDGET['cls']}", R["cls_all"] < BUDGET["cls"]),
             ("long tasks > 120 ms on load", len(F["long"]), "0", not F["long"]),
@@ -310,6 +341,9 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     print("\nfirst screen, biggest files (KB on the wire):")
     for kb, u in R.get("top_first", []):
         print(f"  {kb:>7}  {u}")
+    print("after load (idle): " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in R["idle"]["top"]))
+    print("first screen requests by folder (count, KB):")
+    print("  " + ", ".join(f"{k} {n}/{kb}" for n, kb, k in R.get("first_groups", [])))
     for sx in R["sections"]:
         if sx.get("top"):
             print(f"  open {sx['tab']:9} " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in sx["top"] if kb >= 5))
@@ -343,11 +377,16 @@ def main() -> int:
     try:
         heads = overlay_heads(tmp) if tmp else None
         try:
-            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g")
+            q = a[a.index("--q") + 1] if "--q" in a else ""   # x-gl picks its own mode, as on the phone (--q "?glmode=blit" forces copies)
+            live = a[a.index("--url") + 1] if "--url" in a else ""
+            R = run(tmp, "--no-throttle" not in a, "none" if "--net" in a and a[a.index("--net") + 1] == "none" else "4g", q, live)
+            if live:
+                R["query"] = " LIVE " + live
+            R.setdefault("query", q)
         except ImportError as e:
             print(f"SKIP: playwright missing ({e})")
             return 0
-        miss = report(R, lane_files(tmp), heads)
+        miss = report(R, {} if R.get("query", "").startswith(" LIVE") else lane_files(tmp), heads)
         if "--json" in a:
             with open(a[a.index("--json") + 1], "w", encoding="utf-8") as f:
                 json.dump({"result": R, "misses": miss, "heads": heads, "at": time.strftime("%Y-%m-%d %H:%M:%S")}, f, indent=1)

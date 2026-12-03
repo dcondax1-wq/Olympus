@@ -28,12 +28,22 @@ Every v5 class and helper still works. v6 restyles them and adds the pieces belo
 `--x-t-caption` 11 (labels, small caps) · `--x-t-body` 14 · `--x-t-title` 18 · `--x-t-stat` 24 (tile values) · `--x-t-hero` 44-72 (the one hero).
 Numbers: `font-family: var(--x-display)` + `.x-num` (tabular). Radii: `--x-r-card` 20, `--x-r-tile` 14. `tests/test_dash_design.py` lints every `x-<lane>.css`: warn-only by default, `DASH_TYPE_LINT=strict` makes it fail.
 
+## No number = "—" (critic round 1)
+A missing value is ONE mark: an em dash "—" in the stat font, muted (class `.x-none`). `fmtUsd(null)` returns it, and `tile({v: null})`, `big({usd: null})` and `grid([{v: null}])` add `.x-none` on their own. Never $0, never a grey bar, never "coming".
+
+## Gold on glass
+Gold strokes or arcs over violet glass use `--x-gold-glass` (#f1c14b) at FULL alpha. Low-alpha gold over violet blends brown. For a softer gold, use thinner lines, not opacity.
+
+## Fonts vs the site kit (critic round 2)
+agora.css sets every h1-h3 under html[data-theme="agora"] to a serif. x-design overrides that for headings inside `.x-root` and `[data-nqf]` (`:root:root` specificity): display font (Space Grotesk) for headings, UI font for `.x-card__title`. Lanes: never set a heading font yourself, and keep your module inside `.x-root`.
+
 ## Glass and blur (gl + motion)
 Cards are translucent with NO per-card blur, because blur over the animated x-gl background re-blurs every frame on an iPhone. Real blur only on `.x-glass--blur` (top bar), the dock and sheets. `html.x-lowpower` turns it off.
 
 ## Age chip markup (the only one)
 `NQX.design.age(ts, {fresh: 120, stale: 900})` gives `<span class="x-age" data-age="live|min|stale|none|demo" role="status">LIVE | 7 min | STALE 14:02 | no data | DEMO</span>`.
-fresh/stale are seconds; for a daily file use `{fresh: 3600, stale: 26 * 3600}`. Never build your own.
+fresh/stale are in seconds. For a DAILY file (calendar, VIX, regime, bias) use `age(ts, {tradingDay: true, lag: 1, holidays: [...CME closed days, YYYY-MM-DD]})`: it shows "today" or "Nov 28" while the file is at most `lag` trading days behind (Friday's file is fine on Monday), otherwise red "STALE Nov 18". `{label: 'text'}` or `{label: fn(level, ms, now)}` changes only the words; the level and colour stay the helper's. Never build your own chip.
+Odometer: digits are drawn by CSS, so `textContent` is the exact number (no "0123456789" for screen readers or text scans).
 
 ## Tokens (all `--x-*`, zero specificity)
 | Group | Tokens |
@@ -50,7 +60,7 @@ fresh/stale are seconds; for a daily file use `{fresh: 3600, stale: 26 * 3600}`.
 |---|---|---|
 | Glass panel | `x-card` (rim light, gold hairline on focus/raise), `x-glass` | `card({...})` |
 | 3D tilt | `x-tilt` + `x-tilt__sheen`, `x-lift` (translateZ child) | `tilt(el)` |
-| Hero number | `x-hero` > `x-big--hero`, `x-hero__floor` light pool | `hero({k, usd, r, ts, demo, sub, icon})` returns `.set(usd, r, ts)` |
+| Hero number | `x-hero` > `x-big--hero`, `x-hero__floor` light pool | `hero({k, usd, r, ts, demo, sub, icon, ageOpts})` (ageOpts = any age() option; r null = no R pill) returns `.set(usd, r, ts)` |
 | Odometer | `x-odo` > `x-odo__d` | `odometer(node, text)` |
 | Stat tile | `x-tile` > `__k` `__v` `__s` `__spark` | `tile({...})` |
 | Section header | `x-sechead` > `__ico` `__t` | `sechead({icon, kicker, title, sub, right})` |
