@@ -72,7 +72,7 @@ import(process.argv[1]).then((B) => {
   const M = B.model(L, null, d.brief, now);
   o.bots = M.bots.map((b) => ({ id: b.id, state: b.state, nowK: b.nowK, stageN: b.stageN, heat: b.heat, risk: b.risk.map((r) => r.k), trades: b.trades.length, skipped: b.skipped.length, gates: b.gates.length }));
   o.stream = M.stream.map((r) => ({ hm: r.hm, bot: r.bot, age: r.age, text: r.text }));
-  o.vix = M.vix; o.win = M.window; o.notes = M.notes; o.age = M.age;
+  o.setups = M.setups; o.vix = M.vix; o.win = M.window; o.notes = M.notes; o.age = M.age;
   o.none = B.model(null, null, null, now);
   const S = JSON.parse(JSON.stringify(L)); o.stale = B.model(S, null, null, L.t + 5 * 3600);
   o.junk = [null, 1, 'x', [], {}, { glog: 5 }, { glog: { lit: [[1], ['zz', null]] }, pc: { glance: { bots: 3 } } }, { t: 'x', board: { trades: [1, null] } }]
@@ -104,11 +104,12 @@ def core():
     check("b. stream: <= 8 rows, newest first, each with HH:MM + age", 0 < len(st) <= 8 and all(re.match(r"^\d\d:\d\d$", r["hm"]) and r["age"] is not None for r in st)
           and all(st[i]["age"] <= st[i + 1]["age"] for i in range(len(st) - 1)), st)
     check("b. stream: plain words (no ✓ / ✗, no account ids)", not [r for r in st if re.search(r"[✓✗]|MFFU|acct", r["text"])], st)
+    check("b. 'Setups today' (Brain-only, no window countdown twin of Trade): 9 seen, 4 skipped, 0 blocked on the real post", o["setups"] == {"seen": 9, "blocked": 0, "skipped": 4, "atlasSkipped": 1}, o["setups"])
     check("b. VIX dial 21.96 elevated from brief, LIT target move", o["vix"] and abs(o["vix"]["value"] - 21.96) < 1e-6 and o["vix"]["band"] == "elevated" and round(o["vix"]["move"]) == 370, o["vix"])
     check("b. window: Tue 10:00 ET open, Sat -> next London 02:00", o["open"]["open"] and not o["sat"]["open"] and o["sat"]["mins"] > 1440, [o["open"], o["sat"]])
     check("b. events read from plain log words", o["ev"] == ["sweep", "be", "target", "stop", "cisd", "news", "done"], o["ev"])
     n = o["none"]
-    check("c. no post: an honest note, every neuron dark, no stream", n["notes"] and "nothing made up" in n["notes"][0] and not n["stream"]
+    check("c. no post: an honest note, every neuron dark, no stream", n["notes"] and n["notes"][0] == "No PC report yet." and not n["stream"]
           and all(v == 0 for b in n["bots"] for v in b["heat"].values()), n["notes"])
     s = o["stale"]
     check("c. a 5 h old post: says so, heat capped", any("old" in x for x in s["notes"]) and all(v <= 0.35 for b in s["bots"] for v in b["heat"].values()), s["notes"])

@@ -121,7 +121,7 @@ export function model(lite, home, brief, nowS) {
   const postT = L ? num(L.t) : null, postAge = postT !== null ? Math.max(0, now - postT) : null;
   const pcT = L && isObj(L.pc) ? num(L.pc.t) || postT : postT;
   const G = glanceBots(L, home), notes = [];
-  if (!L) notes.push('No PC report on this page yet: the brain stays dark, nothing made up.');
+  if (!L) notes.push('No PC report yet.');
   else if (postAge > 3600) notes.push(`The PC's last report is ${ageText(postAge)} old: the brain shows that moment, not now.`);
   const todayET = etParts(now) ? etParts(now).day : '';
   const trades = arr(L && isObj(L.board) ? L.board.trades : null).filter(isObj);
@@ -209,7 +209,9 @@ export function model(lite, home, brief, nowS) {
     return { name: clean(nm, 28), px: num(p), dist, side: dist === null ? '' : dist > 0 ? 'above' : 'below', micro: dist === null ? null : Math.abs(dist) * 2 };
   }).sort((a, b) => Math.abs(a.dist === null ? 1e9 : a.dist) - Math.abs(b.dist === null ? 1e9 : b.dist)).slice(0, 4);
   const any = bots.some((b) => b.nowK && b.nowK !== 'done');
-  return { t: postT, age: postAge, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
+  const XL = L && isObj(L.bx) && isObj(L.bx.lit) && Array.isArray(L.bx.lit.n) ? L.bx.lit.n : null, AB = L && isObj(L.ab) ? L.ab : null;
+  const setups = XL || AB ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
+  return { t: postT, age: postAge, setups, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
 }
 
 // ------------------------------------------------------------------------------------------------ drawing (browser only)
@@ -416,8 +418,8 @@ function dial(V) {
   const s = sv('svg', { viewBox: '0 0 120 70', width: 120, height: 70, class: 'xb-dial', role: 'img', 'aria-label': V ? `VIX ${V.value.toFixed(1)}, ${V.band}` : 'VIX not in this build' });
   const arc = (a0, a1) => { const p = (a) => [60 + 48 * Math.cos(Math.PI * (1 - a)), 62 - 48 * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A48 48 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   s.appendChild(sv('path', { d: arc(0, 1), class: 'xb-dial-bg' }));
-  for (const [a, b, c] of [[0, 1 / 6, 'good'], [1 / 6, 1 / 3, 'calm'], [1 / 3, 2 / 3, 'warn'], [2 / 3, 1, 'bad']]) s.appendChild(sv('path', { d: arc(a + 0.008, b - 0.008), class: `xb-dial-z xb-z-${c}` }));
   if (V) {
+    if (V.frac > 0.01) s.appendChild(sv('path', { d: arc(0, V.frac), class: 'xb-dial-v' }));
     const a = Math.PI * (1 - V.frac), x = 60 + 40 * Math.cos(a), y = 62 - 40 * Math.sin(a);
     s.appendChild(sv('line', { x1: 60, y1: 62, x2: x.toFixed(1), y2: y.toFixed(1), class: 'xb-needle' }));
   }
@@ -483,7 +485,9 @@ function draw(root, M, S) {
   const D = DZ(), lead = M.stream[0];
   // the section top: one line of what the bots are doing
   const sub = !M.t ? 'No PC report yet' : M.bots.map((b) => `${b.name} ${b.state}`).join(' · ');
-  if (D && D.sechead) root.appendChild(D.sechead({ icon: 'brain', title: 'Brain', sub }));
+  const framed = !!(root.closest && root.closest('[data-nqf-panel]'));
+  if (framed) root.appendChild(h('p', 'xb-kick', sub));
+  else if (D && D.sechead) root.appendChild(D.sechead({ icon: 'brain', title: 'Brain', sub }));
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
@@ -523,13 +527,11 @@ function draw(root, M, S) {
   // 3. watching now: the window, the VIX band, the levels
   const wn = panel({ title: 'Watching now', icon: 'eye', ts: M.t, demo: S.demo, cls: 'xb-watch' });
   const grid = h('div', 'xb-wgrid x-grid');
-  const win = h('div', `xb-tile x-tile xb-win${M.window.open ? ' xb-open' : ''}`);
-  const wk = h('span', 'xb-k x-tile__k'); wk.appendChild(icon('clock', 14)); wk.appendChild(h('span', '', M.window.open ? 'Window open' : 'Next window')); win.appendChild(wk);
-  win.appendChild(h('b', 'xb-big x-num', M.window.mins === null ? '—' : durS(M.window.mins), { 'data-xb-count': '1' }));
-  const litDone = M.bots[0] && M.bots[0].nowK === 'done';
-  win.appendChild(h('span', 'xb-sub', litDone ? 'LIT is done today' : M.window.open ? `${M.window.label.replace(' window open', '')} · to 15:30 ET` : 'London 02:00 ET'));
-  if (litDone) win.classList.add('xb-done');
-  const bar = h('div', 'xb-bar'); const bi = h('i'); bi.style.transform = `scaleX(${(M.window.frac || 0).toFixed(3)})`; bar.appendChild(bi); win.appendChild(bar);
+  const su = M.setups, win = h('div', 'xb-tile x-tile xb-setups');
+  const wk = h('span', 'xb-k x-tile__k'); wk.appendChild(icon('target', 14)); wk.appendChild(h('span', '', 'Setups today')); win.appendChild(wk);
+  win.appendChild(h('b', 'xb-big x-num', su && su.seen !== null ? String(su.seen) : '—'));
+  win.appendChild(h('span', 'xb-sub', su ? `${su.skipped} skipped · ${su.blocked} blocked` : 'not in this post'));
+  const tl = h('a', 'xb-tlink', '', { href: '#trade' }); tl.appendChild(h('span', '', 'Window: Trade')); tl.appendChild(icon('forward', 14)); win.appendChild(tl);
   grid.appendChild(win);
   const vx = h('div', 'xb-tile x-tile xb-vix');
   const vk = h('span', 'xb-k x-tile__k'); vk.appendChild(icon('bolt', 14)); vk.appendChild(h('span', '', 'VIX band')); vx.appendChild(vk);
@@ -552,7 +554,7 @@ function draw(root, M, S) {
   }
   wn.body.appendChild(lv);
   root.appendChild(wn.el);
-  return { stage, tilt, count: win.querySelector('[data-xb-count]'), bar: bi };
+  return { stage, tilt, count: null, bar: null };
 }
 
 function tiltOn(stage, tilt) {

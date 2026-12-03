@@ -111,9 +111,8 @@
 .xb-bar { margin-top: auto; height: 6px; border-radius: 3px; background: rgba(157, 89, 238, .18); overflow: hidden; }
 .xb-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--xb-v), var(--xb-g)); transform-origin: left; transition: transform .6s var(--xb-ease); }
 .xb-dial { width: 100%; max-width: 132px; height: auto; display: block; margin: 2px auto -4px; }
-.xb-dial-bg { fill: none; stroke: rgba(157, 89, 238, .14); stroke-width: 10; stroke-linecap: round; }
-.xb-dial-z { fill: none; stroke-width: 6; stroke-linecap: round; }
-.xb-z-good { stroke: var(--xb-good); } .xb-z-calm { stroke: var(--xb-v); } .xb-z-warn { stroke: var(--xb-g); } .xb-z-bad { stroke: var(--xb-bad); }
+.xb-dial-bg { fill: none; stroke: rgba(157, 89, 238, .28); stroke-width: 8; stroke-linecap: round; }
+.xb-dial-v { fill: none; stroke: var(--xb-g); stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .6)); }
 .xb-needle { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .9)); }
 .xb-hub { fill: var(--xb-g); }
 .xb-vrow { display: flex; align-items: baseline; gap: 8px; }
@@ -182,3 +181,8 @@
 .xb-mini-w { font-size: 12px; font-weight: 700; color: var(--xb-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xb-mini-w.xb-violet { color: var(--xb-v); } .xb-mini-w.xb-gold { color: var(--xb-g); }
 .xb-mini .xb-age, .xb-mini .x-age { padding: 3px 6px; }
+.xb-kick { margin: 0 2px 2px; font-size: 13px; color: var(--xb-mut); }
+.xb-now p.xb-muted { font-size: 14px; font-weight: 500; color: var(--xb-mut); }
+.xb-tlink { margin-top: auto; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--xb-g); text-decoration: none; font-size: 13px; font-weight: 700; }
+/* the brains full-bleed in their card */
+.xb-mind .xb-stage { margin-left: calc(-1 * var(--x-4, 14px)); margin-right: calc(-1 * var(--x-4, 14px)); border-radius: 0; }
