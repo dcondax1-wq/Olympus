@@ -119,10 +119,10 @@
   }
 
   // ---------------------------------------------------------------- card
-  /* card({title, icon, ts, ageOpts, demo, tone: 'up'|'dn', raise, tilt, busy, skel, body: node|[nodes], foot}) -> {el, body, head, setBusy(b), age} */
+  /* card({title, icon, micro, window (clear glass for a direct-mode 3D view; put .x-window inside), ts, ageOpts, demo, tone: 'up'|'dn', raise, z: 1|2|3, live (edge light keeps turning), tilt, busy, skel, body, foot}) -> {el, body, head, age, setBusy(b), refresh(ts)} -> {el, body, head, setBusy(b), age} */
   function card(o) {
     o = o || {};
-    var c = el('section', 'x-card' + (o.raise ? ' x-card--raise' : '') + (o.tone === 'up' ? ' x-card--up' : o.tone === 'dn' ? ' x-card--dn' : '') + (o.cls ? ' ' + o.cls : ''));
+    var c = el('section', 'x-card' + (o.window ? ' x-card--window' : '') + (o.raise ? ' x-card--raise' : '') + (o.tone === 'up' ? ' x-card--up' : o.tone === 'dn' ? ' x-card--dn' : '') + (o.cls ? ' ' + o.cls : ''));
     var head = el('header', 'x-card__head'), body = el('div', 'x-card__body'), a = null;
     if (o.title) { var h = el('h3', 'x-card__title', o.title); if (o.icon) h.insertBefore(icon(o.icon), h.firstChild); head.appendChild(h); var id = 'xc' + Math.random().toString(36).slice(2, 8); h.id = id; c.setAttribute('aria-labelledby', id); }
     if (o.ts !== undefined || o.demo) { a = age(o.ts, Object.assign ? Object.assign({ demo: o.demo }, o.ageOpts || {}) : { demo: o.demo }); head.appendChild(a.el); }
@@ -137,9 +137,11 @@
       else c.removeAttribute('aria-busy');
     }
     if (o.busy) setBusy(true);
+    holo(c, o);
+    if (o.micro) { var mi = el('span', 'x-micro', o.micro); if (a) head.insertBefore(mi, a.el); else head.appendChild(mi); if (!head.parentNode) c.insertBefore(head, body); }
     if (o.tilt) tilt(c);
     offscreen(c);
-    return { el: c, body: body, head: head, age: a, setBusy: setBusy };
+    return { el: c, body: body, head: head, age: a, setBusy: setBusy, refresh: function (ts) { if (a && ts !== undefined) a.set(ts); scan(c); } };
   }
   /* offscreen(node) - one shared IntersectionObserver: .x-off while the card is out of view, so its loops (pulses, glow, sheen) pause */
   var offIO = null;
@@ -147,6 +149,53 @@
     if (!W.IntersectionObserver) return node;
     if (!offIO) offIO = new W.IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('x-off', !e.isIntersecting); }); }, { rootMargin: '80px 0px' });
     offIO.observe(node); return node;
+  }
+  /* holo(node, {z, live}) - v7 holo layers on any panel: edge-light ring (sweeps once on enter), HUD corner brackets, scan line, glass texture */
+  function holo(node, o) {
+    o = o || {};
+    if (node._xholo) return node; node._xholo = 1;
+    if (!node.classList.contains('x-card')) node.classList.add('x-holo');
+    node.setAttribute('data-z', o.z || (o.raise ? 3 : 2));
+    var edge = el('span', 'x-edge' + (o.live ? ' is-live' : ''), '', { 'aria-hidden': 'true' });
+    node.insertBefore(el('span', 'x-holo-tex', '', { 'aria-hidden': 'true' }), node.firstChild);
+    node.appendChild(edge); node.appendChild(el('span', 'x-hud', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-ruler', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-scan', '', { 'aria-hidden': 'true' }));
+    return node;
+  }
+  function replay(n, cls) { if (!n || reduced()) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); }
+  /* scan(panel) - the refresh effect: a scan line passes once and the edge light sweeps; call it when the panel's data updates */
+  function scan(node) { replay(node.querySelector(':scope > .x-scan'), 'is-run'); replay(node.querySelector(':scope > .x-edge'), 'is-sweep'); }
+  /* decode(node, text, ms) - the number materializes: unlocked digits show block glyphs (never other digits), then lock left to right (300 ms). textContent ends exact; reduced motion = instant */
+  function decode(node, text, ms) {
+    text = String(text);
+    if (reduced() || D.hidden || !W.requestAnimationFrame) { node.textContent = text; return; }
+    var dur = ms || 300, t0 = null, id = (node._xdc || 0) + 1, G = '\u2591\u2592\u2593\u2588\u2596\u2597\u2598\u259d\u2590\u258c';   /* block glyphs only: no frame ever shows a believable wrong $ (qa) */
+    node._xdc = id; node.classList.add('x-dec', 'is-decoding'); node.setAttribute('aria-label', text);
+    function step(t) {
+      if (node._xdc !== id) return;
+      if (t0 == null) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), lock = Math.floor(p * text.length), out = '';
+      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); out += i < lock || !/[0-9]/.test(ch) ? ch : G.charAt(Math.floor(Math.random() * G.length)); }
+      node.textContent = p >= 1 ? text : out;
+      if (p < 1) W.requestAnimationFrame(step); else { node.classList.remove('is-decoding'); node.removeAttribute('aria-label'); }
+    }
+    /* the first frame is written NOW (same length as the final text), so the box never starts empty: no layout shift (accounts, CLS) */
+    var first = ''; for (var q = 0; q < text.length; q++) { var cq = text.charAt(q); first += /[0-9]/.test(cq) ? G.charAt(q % G.length) : cq; }
+    node.textContent = first;
+    W.requestAnimationFrame(step);
+  }
+  /* parallax(node, depth) - floats a panel by scroll (depth 0.02-0.12; deeper = moves more). One shared rAF scroll loop; off under reduced motion */
+  var parList = [], parRaf = 0;
+  function parTick() {
+    parRaf = 0; var vh = W.innerHeight || 800;
+    for (var i = 0; i < parList.length; i++) { var p = parList[i], r = p.n.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) continue;
+      p.n.style.setProperty('--x-py', (-(r.top + r.height / 2 - vh / 2) * p.d).toFixed(1) + 'px'); }
+  }
+  function parallax(node, depth) {
+    if (reduced() || !node) return node;
+    node.classList.add('x-par'); parList.push({ n: node, d: depth == null ? 0.05 : depth });
+    if (parList.length === 1) W.addEventListener('scroll', function () { if (!parRaf) parRaf = W.requestAnimationFrame(parTick); }, { passive: true });
+    if (!parRaf) parRaf = W.requestAnimationFrame(parTick);
+    return node;
   }
   /* skeleton(['big','line','line w60','box']) -> [nodes] */
   function skeleton(kinds) {
@@ -170,8 +219,8 @@
       if (n == null) { u.textContent = '—'; u.classList.add('x-none'); cur = null; return; }
       u.classList.remove('x-none');
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
-      else if (cur == null) countUp(u, 0, n, fmt);
-      else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); }
+      else if (cur == null) { if (o.countUp) countUp(u, 0, n, fmt); else decode(u, fmt(n)); }
+      else if (cur !== n) { if (o.odometer) { if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); } else { decode(u, fmt(n)); flash(u, n > cur ? 'up' : 'dn'); } }
       cur = n;
       w.setAttribute('aria-label', fmt(n) + (rr == null ? '' : ', ' + fmtR(rr)));
     }
@@ -261,12 +310,15 @@
   function hero(o) {
     o = o || {};
     var ao = { demo: o.demo, fresh: o.fresh, stale: o.stale }; if (o.ageOpts) for (var q in o.ageOpts) if (Object.prototype.hasOwnProperty.call(o.ageOpts, q)) ao[q] = o.ageOpts[q];
-    var c = card({ raise: true, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, ao);
+    var c = card({ raise: true, z: 3, live: o.live !== false, micro: o.micro, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, ao);
     var lab = el('span', 'x-k', o.k || 'Today'); if (o.icon) lab.insertBefore(icon(o.icon), lab.firstChild);
     k.appendChild(lab); k.appendChild(a.el); c.body.appendChild(k);
     var b = big({ usd: o.usd, r: o.r, size: 'hero', live: o.live !== false, sub: o.sub }); c.body.appendChild(b.el);
     c.el.appendChild(el('span', 'x-hero__floor', '', { 'aria-hidden': 'true' }));
-    function set(usd, r, ts) { b.set(usd, r); var t = tone(num(usd)); c.el.classList.remove('is-up', 'is-dn'); if (t !== 'flat') c.el.classList.add('is-' + t); if (ts !== undefined) a.set(ts); }
+    var ro = el('span', 'x-readout', '', { 'aria-hidden': 'true' }); c.el.appendChild(ro);
+    function readout(t) { var ms = toMs(t); ro.textContent = ao.demo ? 'DEMO DATA' : ms == null ? 'NO DATA' : 'T ' + fmtClock(ms) + ' ET'; }   /* real data time only */
+    var lastTs = o.ts;
+    function set(usd, r, ts) { if (c.el.isConnected) scan(c.el); b.set(usd, r); var t = tone(num(usd)); c.el.classList.remove('is-up', 'is-dn'); if (t !== 'flat') c.el.classList.add('is-' + t); if (ts !== undefined) { lastTs = ts; a.set(ts); } readout(lastTs); }
     set(o.usd, o.r);
     return { el: c.el, set: set, age: a };
   }
@@ -553,8 +605,8 @@
     if (reduced() || !W.IntersectionObserver) return;
     var io = new W.IntersectionObserver(function (es) {
       var k = 0;
-      es.forEach(function (e) { if (!e.isIntersecting) return; var n = e.target; n.style.setProperty('--x-delay', Math.min(k++, 6) * 60 + 'ms'); n.classList.add('is-in'); io.unobserve(n); });
-    }, { rootMargin: '0px 0px -6% 0px' });
+      es.forEach(function (e) { if (!e.isIntersecting) return; var n = e.target; n.style.setProperty('--x-delay', Math.min(k++, 6) * 60 + 'ms'); n.classList.add('is-in'); replay(n.querySelector(':scope > .x-edge'), 'is-sweep'); io.unobserve(n); });
+    }, { rootMargin: '0px 0px 12% 0px' });
     for (var i = 0; i < list.length; i++) { if (list[i].classList.contains('is-in')) continue; list[i].classList.add('x-enter'); io.observe(list[i]); }
   }
 
@@ -587,7 +639,7 @@
 
     // 1. hero + tiles (what screen 1 looks like)
     var hs = section(root, 'command', 'Command', 'One glance: the day in $, then R. Tap and tilt the card.'); hs.parentNode.replaceChild(sechead({ icon: 'command', kicker: 'Overview', title: 'Command', sub: 'One glance: the day in $, then R.' }), hs.parentNode.firstChild);
-    var h = hero({ k: 'Today · all accounts', icon: 'bolt', usd: d.today.usd, r: d.today.r, demo: demo, sub: 'LIT +$512 · ATLAS +$131' });
+    var h = hero({ k: 'Today · all accounts', icon: 'bolt', usd: d.today.usd, r: d.today.r, demo: demo, sub: 'LIT +$512 · ATLAS +$131' }); parallax(h.el, 0.03);
     hs.appendChild(h.el);
     var tiles = el('div', 'x-grid');
     d.tiles.forEach(function (t) { tiles.appendChild(tile(t)); });
@@ -595,14 +647,30 @@
     var tickBtn = el('button', 'x-btn x-btn--gold', 'Simulate a tick', { type: 'button', 'data-xl': 'tick' }); var tv = d.today.usd;
     tickBtn.insertBefore(icon('bolt'), tickBtn.firstChild);
     tickBtn.addEventListener('click', function () { var dv = Math.round((Math.random() - 0.4) * 160) || 7; tv += dv; h.set(tv, tv / 400); });
-    var tb = el('div', 'x-row'); tb.appendChild(tickBtn); tb.appendChild(el('span', 'x-muted xl-small', 'digits roll (odometer)')); h.el.querySelector('.x-card__body').appendChild(tb);
+    var tb = el('div', 'x-row'); tb.appendChild(tickBtn); tb.appendChild(el('span', 'x-muted xl-small', 'the number decodes in')); h.el.querySelector('.x-card__body').appendChild(tb);
+
+    // 1b. v7 holo: depth levels, edge light, scan refresh, decode, micro-labels, parallax
+    var hz = section(root, 'layers', 'Holo panels', 'Depth z1-z3, edge light, HUD brackets, scan on refresh.');
+    hz.parentNode.replaceChild(sechead({ icon: 'layers', kicker: 'v7 · Olympus 3000', title: 'Holo panels', sub: 'Depth z1-z3, edge light, HUD brackets, scan on refresh.' }), hz.parentNode.firstChild);
+    var zc = [];
+    [1, 2, 3].forEach(function (z) {
+      var v = el('b', 'x-num xl-zval', fmtUsd([310, 1180, 2310][z - 1], { sign: true }));
+      var c = card({ title: 'Depth z' + z, icon: ['grid', 'layers', 'sparkle'][z - 1], micro: 'SRC fixture', demo: demo, z: z, live: z === 3, tilt: true, body: [v, el('p', 'x-p xl-small', ['flat, quiet', 'the default card', 'the hero layer: live edge light'][z - 1])] });
+      parallax(c.el, [0.02, 0.04, 0.07][z - 1]); hz.appendChild(c.el); zc.push({ c: c, v: v });
+    });
+    var acts = el('div', 'x-row'), rb = el('button', 'x-btn', 'Refresh data', { type: 'button', 'data-xl': 'scan' }), db = el('button', 'x-btn x-btn--gold', 'Decode a number', { type: 'button', 'data-xl': 'decode' });
+    rb.insertBefore(icon('refresh'), rb.firstChild); db.insertBefore(icon('sparkle'), db.firstChild);
+    rb.addEventListener('click', function () { zc.forEach(function (z) { z.c.refresh(); }); });
+    db.addEventListener('click', function () { zc.forEach(function (z) { var n = Math.round((Math.random() - 0.3) * 4000); decode(z.v, fmtUsd(n, { sign: true })); z.v.className = 'x-num xl-zval ' + (n >= 0 ? 'x-up' : 'x-dn'); z.c.refresh(); }); });
+    acts.appendChild(rb); acts.appendChild(db);
+    hz.appendChild(card({ title: 'Effects', icon: 'bolt', body: [acts, el('p', 'x-p xl-small', 'Scan line + edge sweep run once per refresh. Numbers decode in 300 ms.')] }).el);
 
     // 2. icon set + dock
     var ic = section(root, 'grid', 'Icons', 'One line set, 24 px grid, currentColor. No emoji.');
-    var dockItems = (W.NQX.icons ? W.NQX.icons.dock : ['command', 'trade', 'accounts', 'brain', 'market', 'ports', 'journal', 'perf', 'system']);
+    var dockItems = (W.NQX.icons ? W.NQX.icons.dock : ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system']);
     var dg = el('div', 'xl-icons xl-icons--dock');
     dockItems.forEach(function (n) { var b = el('div', 'xl-icon'); b.appendChild(icon(n, { size: 28 })); b.appendChild(el('span', '', W.NQX.icons ? W.NQX.icons.label(n) : n)); dg.appendChild(b); });
-    ic.appendChild(card({ title: 'Dock · 9 sections', icon: 'layers', body: [dg] }).el);
+    ic.appendChild(card({ title: 'Dock · 11 stations', icon: 'layers', body: [dg] }).el);
     var cg = el('div', 'xl-icons');
     (W.NQX.icons ? W.NQX.icons.names() : []).filter(function (n) { return dockItems.indexOf(n) < 0; }).forEach(function (n) { var b = el('div', 'xl-icon xl-icon--sm'); b.appendChild(icon(n, { size: 22 })); b.appendChild(el('span', '', n)); cg.appendChild(b); });
     ic.appendChild(card({ title: 'Common', icon: 'sparkle', body: [cg] }).el);
@@ -687,12 +755,22 @@
     es.appendChild(card({ title: 'Metric grid', icon: 'grid', demo: demo, body: [grid(d.metrics)] }).el);
     es.appendChild(ticker(d.tick, { label: 'Market and bots' }));
 
+    [].forEach.call(root.querySelectorAll('.x-card__head'), function (hd) { if (!hd.querySelector('.x-micro')) { var mi = el('span', 'x-micro', demo ? 'SRC fixture' : 'SRC —'), ag = hd.querySelector('.x-age'); if (ag) hd.insertBefore(mi, ag); else hd.appendChild(mi); } });   /* every lab panel head: a real-meta micro row */
     enter(root);
     return { demo: DEMO, sheet: shDemo, hero: h };
   }
 
+  /* gl station flights: window 'nqx-gl-station' fires at the start of the 340 ms flight; on arrival the panels on screen re-run the edge sweep + scan */
+  W.addEventListener('nqx-gl-station', function () {
+    if (reduced()) return;
+    setTimeout(function () {
+      var vh = W.innerHeight || 800, list = D.querySelectorAll('.x-card, .x-holo');
+      for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (r.bottom > 0 && r.top < vh && r.width) scan(list[i]); }
+    }, 340);
+  });
+
   NQX.design = {
-    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '7.0.0', mount: mount, holo: holo, scan: scan, decode: decode, parallax: parallax, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,

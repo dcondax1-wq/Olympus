@@ -36,11 +36,11 @@ def static():
     css = core + more
     icons_p = NQ / "x-icons.js"
     icons = icons_p.read_text(encoding="utf-8") if icons_p.exists() else ""
-    check("a. v6 budget: x-design.css <= 30 KB (design allowance), x-design.js + x-icons.js <= 80 KB",
-          len(core.encode()) <= 30000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
-    check("a. fonts: Google Fonts only (Space Grotesk via the page's <link>), no @import / @font-face / Cinzel in the CSS",
-          "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core)
-    dock = ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system"]
+    check("a. v7 budget: x-design.css <= 44 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
+          len(core.encode()) <= 44000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
+    check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>); @font-face only for size-matched local() fallbacks (CLS); no @import / Cinzel",
+          "@import" not in css and all("src: local(" in f for f in re.findall(r"@font-face \{[^}]*\}", css)) and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
+    dock = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"]
     check("a. x-icons.js: the 9 dock icons + common ones, drawn with setAttribute (no innerHTML), no emoji",
           all(f"    {n}: [[" in icons for n in dock) and icons.count(": [[") >= 40 and "innerHTML" not in re.sub(r"/\*.*?\*/", "", icons, flags=re.S)
           and not re.search("[\U0001F300-\U0001FAFF]", icons + js))
@@ -64,7 +64,7 @@ def static():
     check("a. tabular numbers token on $ classes", "tabular-nums" in css and ".x-big__usd" in css and ".x-metric__v" in css)
     classes = ["x-card", "x-card__head", "x-age", "x-skel", "x-big", "x-ring", "x-bar", "x-pill", "x-spark", "x-seg", "x-tabbar", "x-sheet",
                "x-toast", "x-empty", "x-grid", "x-metric", "x-ticker", "x-live", "x-flip", "x-flash", "x-enter", "x-btn", "x-chip"]
-    miss = [c for c in classes if "." + c + " " not in css and "." + c + "{" not in css and "." + c + "," not in css]
+    miss = [c for c in classes if "." + c + " " not in css and "." + c + "{" not in css and "." + c + "," not in css and "." + c + "." not in css]
     check("a. every component class is in the CSS", not miss, miss)
     keys = re.findall(r"@keyframes (\w+) \{(.*?)\}\s*\}", css, re.S) + re.findall(r"@keyframes (\w+) \{([^{}]*\{[^{}]*\})\s*\}", css)
     props = set()
@@ -141,6 +141,8 @@ def browser():
             tag = f"b{w}."
             check(tag + " lab draws (data-x-ready=1), no page / console error", p.evaluate("document.documentElement.dataset.xReady") == "1" and not errs, errs)
             check(tag + " the lazy half was linked once by the JS", p.evaluate("document.querySelectorAll('link[href*=\"x-design-more.css\"]').length") == 1)
+            check(tag + " no void (critic): every card is visible without scrolling (enter only animates when the observer fires)",
+                  p.evaluate("[...document.querySelectorAll('.x-card')].filter(c => getComputedStyle(c).opacity === '0').length") == 0)
             check(tag + " no horizontal scroll", p.evaluate("document.documentElement.scrollWidth") <= w)
             counts = p.evaluate("""() => { const q = s => document.querySelectorAll(s).length;
               return {card: q('.x-card'), age: q('.x-age'), skel: q('.x-skel'), big: q('.x-big'), ring: q('.x-ring'), bar: q('.x-bar'), pill: q('.x-pill'),
@@ -152,7 +154,7 @@ def browser():
                   and "live:LIVE" in levels and "min:7 min" in levels and any(re.match(r"stale:STALE \d\d:\d\d$", x) for x in levels), levels)
             check(tag + " STALE chip is red", p.evaluate("getComputedStyle(document.querySelector('.x-age[data-age=stale]')).borderTopColor") == "rgba(255, 77, 106, 0.7)")
             ic = p.evaluate("[...document.querySelectorAll('.xl-icons--dock svg.x-ico')].map(s => s.dataset.icon)")
-            check(tag + " the dock icon set draws 9 SVG icons in order", ic == ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system"], ic)
+            check(tag + " the dock icon set draws 9 SVG icons in order", ic == ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"], ic)
             check(tag + " every icon has drawn strokes (a real bounding box)", p.evaluate("[...document.querySelectorAll('.xl-icon svg')].every(s => s.getBBox().width > 4)"))
             check(tag + " the stale state says 'No data since HH:MM ET'",
                   p.evaluate("[...document.querySelectorAll('.x-empty__t')].some(t => /^No data since \\d\\d:\\d\\d ET$/.test(t.textContent))"))
@@ -164,11 +166,31 @@ def browser():
                   return [c('.x-big.is-up .x-big__usd'), c('.x-big.is-dn .x-big__usd')]; }""") == ["rgb(119, 219, 137)", "rgb(255, 107, 129)"])
             p.click("[data-xl=tick]")
             p.wait_for_timeout(900)
-            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); const sr = u.querySelector('.x-odo__t');
-                  return [u.classList.contains('x-odo'), sr && sr.textContent, u.textContent,
-                  [...u.querySelectorAll('.x-odo__d, .x-odo__c')].map(c => c.dataset.c || String(c.style.getPropertyValue('--x-n')).trim()).join('')]; }""")
-            check(tag + " odometer: digits roll to the exact new text; textContent = that text (no 0123456789 for readers / scans)",
-                  odo[0] and odo[1] == odo[2] == odo[3] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            dec = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); return [u.classList.contains('x-dec'), u.classList.contains('is-decoding'), u.textContent, u.getAttribute('aria-label')]; }""")
+            check(tag + " v7 decode: a tick decodes the hero to the exact new text (glyphs lock, no aria-label left, not stuck decoding)",
+                  dec[0] and not dec[1] and re.match(r"^[+-]?\$[\d,]+$", dec[2] or "") and dec[3] is None, dec)
+            frames = p.evaluate("""() => new Promise(res => { const n = document.createElement('b'); document.body.appendChild(n); const out = [];
+                  NQX.design.decode(n, '-$1,234.56'); const t0 = performance.now();
+                  (function f() { out.push(n.textContent); if (performance.now() - t0 < 420) requestAnimationFrame(f); else { n.remove(); res(out); } })(); })""")
+            sync = p.evaluate("""() => { const n = document.createElement('b'); document.body.appendChild(n); NQX.design.decode(n, '+$643'); const t = n.textContent; n.remove(); return t; }""")
+            check(tag + " v7 decode: the first frame is written at once, same length as the value (no empty box, no layout shift)", len(sync) == len("+$643") and sync[:2] == "+$", sync)
+            fin = "-$1,234.56"
+            liar = [f for f in frames if len(f) == len(fin) and any(c.isdigit() and c != fin[i] for i, c in enumerate(f))]
+            check(tag + " v7 decode truth (qa): no frame ever shows a wrong digit (unlocked digits are block glyphs); ends exact", not liar and frames[-1] == fin, (liar[:3], frames[-1]))
+            hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
+                  return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
+                          [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud') && k.querySelector(':scope > .x-ruler')),
+                          getComputedStyle(c.querySelector('.x-big__usd')).fontFamily.split(',')[0]]; }""")
+            check(tag + " v7 holo: every card has the edge light + HUD brackets + ruler + scan line; the hero is z3 with a live edge; data in the mono font",
+                  hol[:4] == [True, True, True, "3"] and hol[4] and "JetBrains Mono" in hol[5], hol)
+            st = p.evaluate("""() => new Promise(res => { document.querySelectorAll('.x-scan.is-run').forEach(s => s.classList.remove('is-run'));
+                  dispatchEvent(new CustomEvent('nqx-gl-station', {detail: {name: 'command'}}));
+                  setTimeout(() => res(document.querySelectorAll('.x-scan.is-run').length), 420); })""")
+            check(tag + " v7 station: a gl 'nqx-gl-station' flight re-runs the scan on the panels on screen after 340 ms", st >= 1, st)
+            p.click("[data-xl=scan]")
+            p.wait_for_timeout(80)
+            sc = p.evaluate("[...document.querySelectorAll('.x-scan.is-run')].length")
+            check(tag + " v7 scan: 'Refresh data' runs the scan line on the refreshed panels", sc >= 3, sc)
             td = p.evaluate("""() => { const A = (ts, now, o) => { const a = NQX.design.age(ts, Object.assign({now: now, tradingDay: true}, o || {})); return a.level + ':' + a.text; };
                   return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
                           A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'}),
@@ -220,7 +242,8 @@ def browser():
         hero = p.evaluate("document.querySelector('.x-big--hero .x-big__usd').textContent")
         hidden = p.evaluate("[...document.querySelectorAll('.x-card')].filter(c => getComputedStyle(c).opacity !== '1').length")
         tilted = p.evaluate("[...document.querySelectorAll('.x-tilt')].filter(c => getComputedStyle(c).transform !== 'none').length")
-        check("b. reduced motion: no animation running, final numbers at once, every card visible, no tilt", running == 0 and hero == "+$643" and hidden == 0 and tilted == 0, [running, hero, hidden, tilted])
+        pv = p.evaluate("[...document.querySelectorAll('.x-par')].length")
+        check("b. reduced motion: no animation running, final numbers at once, every card visible, no tilt, no parallax", pv == 0 and running == 0 and hero == "+$643" and hidden == 0 and tilted == 0, [running, hero, hidden, tilted])
         ctx.close()
         b.close()
     srv.shutdown()

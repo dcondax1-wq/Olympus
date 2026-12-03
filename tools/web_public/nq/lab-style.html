@@ -11,13 +11,15 @@
      Fixture data only (every card says DEMO). The deep background here is a static CSS stand-in for x-gl's animated one. -->
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="x-design.css?v=7">
 <style>
-  html, body { margin: 0; min-height: 100%; background: #000; color: #f2eefa; }
+  html, body { margin: 0; min-height: 100%; color: #f2eefa; } body { background: transparent; }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(70% 40% at 15% 0%, rgba(157, 89, 238, .34), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(90, 40, 170, .3), transparent 70%),
       radial-gradient(50% 30% at 30% 100%, rgba(241, 193, 75, .08), transparent 70%), linear-gradient(180deg, #05030a, #000 60%); }
+  /* a stand-in for the gl world (x-gl draws the real one): glowing ridge lines + stars, so the see-through glass has something to show */
+  html { background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-width='1.4'%3E%3Cpath d='M0 520 L60 470 L110 500 L170 410 L230 455 L290 380 L350 430 L400 400' stroke='%239d59ee' stroke-opacity='.8'/%3E%3Cpath d='M0 600 L70 560 L140 590 L200 520 L260 560 L330 500 L400 540' stroke='%23f1c14b' stroke-opacity='.45'/%3E%3Cpath d='M0 700 L80 660 L150 690 L220 630 L300 670 L400 620' stroke='%2377db89' stroke-opacity='.35'/%3E%3C/g%3E%3Cg fill='%23dacbf0'%3E%3Ccircle cx='40' cy='80' r='1'/%3E%3Ccircle cx='160' cy='40' r='1.2'/%3E%3Ccircle cx='300' cy='120' r='1'/%3E%3Ccircle cx='360' cy='60' r='.8'/%3E%3Ccircle cx='220' cy='200' r='1'/%3E%3Ccircle cx='90' cy='260' r='.8'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% fixed no-repeat; }
   body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
     background-image: linear-gradient(rgba(157, 89, 238, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(157, 89, 238, .07) 1px, transparent 1px); background-size: 32px 32px;
     -webkit-mask-image: radial-gradient(80% 60% at 50% 20%, #000, transparent); mask-image: radial-gradient(80% 60% at 50% 20%, #000, transparent); }
@@ -51,13 +53,14 @@
   .xl-rings { justify-content: space-around; }
   .xl-live { display: inline-block; font: 700 40px/1 var(--x-display); color: var(--x-up); }
   .x-hero .x-row { margin-top: 14px; }
+  .xl-zval { display: block; font: 700 30px/1 var(--x-data); margin: 2px 0 6px; }
   .x-grid + .xl-small, .xl-calls + .xl-small { margin-top: 12px; }
   .xl-calls { display: grid; gap: 8px; } .xl-call { padding: 6px 0; border-top: 1px solid var(--x-line-soft); } .xl-call code { font: 12px/1.3 var(--x-mono); color: var(--x-lav); word-break: break-word; min-width: 0; }
 </style>
 </head>
 <body>
 <header class="xl-top x-root">
-  <span class="xl-ver">OLYMPUS DECK · v6</span>
+  <span class="xl-ver">OLYMPUS 3000 · v7</span>
   <div class="x-split"><h1 class="x-h1">Style guide</h1><span class="x-demo">DEMO</span></div>
   <p class="x-p">The NQ dashboard's look. Every number here is fixture data.</p>
 </header>
