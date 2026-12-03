@@ -72,6 +72,8 @@ def accounts(pf):
             # the fan end is a payout figure only where the fan counts payouts (funded: balance + payouts taken, gross)
             "payout_p50": _num(p50[-1]) if (stage == "funded" and p50) else None,
             "fan_means": a.get("paid_note"),
+            # the run's own sample paths (P passed / paid, B blown, A alive): drawn faint under the 3 percentile lines
+            "paths": [{"r": q.get("r"), "y": q.get("y")} for q in (a.get("paths") or []) if q.get("r") in ("P", "B", "A")],
         })
     order = {"Builder 50K": 0, "25K #2": 1, "ATLAS 25K": 2}
     out.sort(key=lambda r: order.get(r["name"], 9))
@@ -118,7 +120,9 @@ def build():
     studies = [s for s in (lit_study(_load(MC)), fleet_study()) if s]
     total = sum(a["n"] or 0 for a in acc) + sum(s["n"] or 0 for s in studies)
     doc = {"v": 1, "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-           "total": total or None, "market": (pf or {}).get("market"), "accounts": acc, "studies": studies,
+           "total": total or None, "market": (pf or {}).get("market"), "state_source": (pf or {}).get("state_source"),
+           "left_out": (pf or {}).get("left_out") or [],
+           "runs": sorted({d for d in [a["made"] for a in acc] + [s["made"] for s in studies] if d}), "accounts": acc, "studies": studies,
            "sources": ["nq/payfan.json", "research/lab/montecarlo.json", "research/fleetplan-*/results.json"]}
     txt = json.dumps(doc, separators=(",", ":"))
     assert "blitz" not in txt.lower()

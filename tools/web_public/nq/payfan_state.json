@@ -1,0 +1,39 @@
+{
+ "asof": "2026-12-03",
+ "source": "PC status post (tools/board.py fetch_lite: board cards + mf block)",
+ "accounts": {
+  "Zlarior 50K": {
+   "stage": "eval",
+   "plan": "builder50k",
+   "mix": "LIT",
+   "profit": 1867.34,
+   "peak": 2079.1,
+   "sessions": 33,
+   "note": "eval +$1,867, needs +$3,000 then funds (PC post 2026-12-03)"
+  },
+  "Zlarior 25K #2": {
+   "stage": "eval",
+   "plan": "builder25k",
+   "mix": "LIT+ATLAS",
+   "profit": 669.0,
+   "peak": 882.0,
+   "sessions": 11,
+   "note": "eval +$669, needs +$1,500 then funds (PC post 2026-12-03)"
+  },
+  "ATLAS 25K": {
+   "stage": "funded",
+   "plan": "builder25k",
+   "mix": "ATLAS",
+   "profit": 882.96,
+   "peak": 883.0,
+   "cycle_days": [
+    676.0,
+    320.0
+   ],
+   "note": "funded balance $883 (MFFU shows profit), cycle profit $996 over 5 days, best day $676 (PC post 2026-12-03)"
+  }
+ },
+ "left_out": [
+  "Rapid EOD 25K: no Rapid plan in the simulator (uprisk.EPLAN)"
+ ]
+}

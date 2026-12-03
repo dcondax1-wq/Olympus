@@ -12,7 +12,7 @@
 
   var DASH = '—', SEEN = 'nqx.core.made', HERE = (d.currentScript && d.currentScript.src) || location.href;
   // the fan's screen layout (fractions of the stage), shared by the 3D view, the SVG poster and the HTML end labels
-  var L = { x0: 0.33, x1: 0.84, y0: 0.40, y1: 0.90, cx: 0.15, cy: 0.66 };
+  var L = { x0: 0.36, x1: 0.84, y0: 0.40, y1: 0.90, cx: 0.2, cy: 0.66 };
   var COL = { violet: '#9d59ee', gold: '#f1c14b', mint: '#77db89', red: '#ff4d6a', white: '#f6f1ff', lav: '#dacbf0' };
 
   function el(tag, cls, txt, attrs) {
@@ -30,6 +30,12 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function day(s) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : DASH; }
   function daysOld(s) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? Math.floor((Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5) : null; }
+  function tdBehind(s) {   // trading days (Mon-Fri) from s to today
+    var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])), now = new Date(), end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), n = 0;
+    while (d.getTime() < end) { d.setUTCDate(d.getUTCDate() + 1); var wd = d.getUTCDay(); if (wd && wd < 6) n++; }
+    return n;
+  }
   function low() { try { return !!(w.NQX.motion && w.NQX.motion.low()) || (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
   function store(k, v) { try { if (v === undefined) return w.localStorage.getItem(k); w.localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
@@ -41,23 +47,31 @@
       var f = a.fan || {}, n = (f.p50 || []).length, ev = a.stage === 'eval';
       var lines = [];
       if (ev && num(a.pass_line) != null) lines.push({ y: a.pass_line, label: 'pass ' + usd(a.pass_line, true), color: 'gold' });
-      if (num(a.start) != null) lines.push({ y: a.start, label: 'now ' + usd(a.start, true), color: 'lav', faint: true });
+      if (num(a.start) != null) lines.push({ y: a.start, label: 'start ' + day(a.asof) + ' ' + usd(a.start, true), color: 'lav', faint: true });
       out.push({
         key: 'a:' + a.name, tab: a.name, kind: 'fan', n: a.n, made: a.made, asof: a.asof,
         what: (ev ? 'eval' : 'funded') + ' · next ' + (a.horizon || n || DASH) + ' sessions · ' + (a.fan_means || ''),
-        x: n > 1 ? null : [], p10: f.p10 || [], p50: f.p50 || [], p90: f.p90 || [], start: a.start, lines: lines,
-        from: a.from, to: a.to,
-        head: [
-          { k: 'pass odds', v: pct(a.pass_odds), hot: ev },
+        p10: f.p10 || [], p50: f.p50 || [], p90: f.p90 || [], start: a.start, lines: lines, paths: a.paths || [], horizon: a.horizon || n,
+        from: a.from, to: a.to, cap: ev ? a.pass_line : null,
+        head: ev ? [
+          { k: 'pass odds', v: pct(a.pass_odds), hot: true },
           { k: 'median to pass', v: num(a.pass_median) == null ? DASH : Math.round(a.pass_median) + ' days', sub: num(a.pass_median) == null ? '' : '~' + day(a.pass_median_date) },
-          { k: 'payout P50', v: usd(a.payout_p50), sub: num(a.payout_p50) == null ? '' : 'in ' + (a.horizon || n) + ' sessions, gross' }
+          { k: 'risk of ruin', v: pct(a.ruin), sub: 'blown in the run', bad: (num(a.ruin) || 0) >= 10 }
+        ] : [
+          { k: 'first payout odds', v: pct(a.first_odds), hot: true },
+          { k: 'first payout', v: day(a.first_median_date), sub: num(a.first_median) == null ? '' : 'median · session ' + Math.round(a.first_median) },
+          { k: 'payout P50', v: usd(a.payout_p50), sub: num(a.payout_p50) == null ? '' : (a.horizon || n) + ' sessions, gross' }
         ],
-        stats: [
+        stats: (ev ? [
           { k: 'first payout odds', v: pct(a.first_odds), sub: 'within ' + (a.horizon || n) + ' sessions' },
-          { k: 'first payout, median', v: day(a.first_median_date), sub: num(a.first_median) == null ? '' : 'session ' + Math.round(a.first_median) },
+          { k: 'first payout, median', v: day(a.first_median_date), sub: num(a.first_median) == null ? '' : 'session ' + Math.round(a.first_median) }
+        ] : [
           { k: 'risk of ruin', v: pct(a.ruin), sub: 'account blown in the run', bad: (num(a.ruin) || 0) >= 10 },
-          { k: 'fan end P10 / P90', v: usd((f.p10 || [])[n - 1]) + ' / ' + usd((f.p90 || [])[n - 1]), sub: day(a.to) }
-        ]
+          { k: 'start balance', v: usd(a.start, true), sub: 'MFFU profit · ' + day(a.asof) }
+        ]).concat([
+          { k: 'fan end P10 / P90', v: usd((f.p10 || [])[n - 1]) + ' / ' + usd((f.p90 || [])[n - 1]), sub: day(a.to) },
+          { k: 'paths drawn', v: (a.paths || []).length ? String((a.paths || []).length) : DASH, sub: 'of ' + (num(a.n) == null ? DASH : fmtInt(a.n)) + ' · mint pass · red blown' }
+        ])
       });
     });
     (doc.studies || []).forEach(function (s) {
@@ -99,8 +113,8 @@
   function geom(v) {
     var ys = [], i;
     (v.lines || []).forEach(function (l) { ys.push(l.y); });
-    if (v.kind === 'paths') (v.paths || []).forEach(function (p) { ys = ys.concat(p.y); });
-    else ys = ys.concat(v.p10, v.p50, v.p90);
+    (v.paths || []).forEach(function (p) { ys = ys.concat(p.y); });
+    if (v.kind !== 'paths') ys = ys.concat(v.p10, v.p50, v.p90);
     ys = ys.filter(function (y) { return num(y) != null; });
     if (!ys.length) return null;
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), pad = (hi - lo || 1) * 0.06;
@@ -108,8 +122,8 @@
     function fy(y) { return L.y1 - (y - lo) / (hi - lo) * (L.y1 - L.y0); }
     function line(arr, n) { var o = []; n = n || arr.length; for (i = 0; i < arr.length; i++) if (num(arr[i]) != null) o.push({ fx: L.x0 + (n > 1 ? i / (n - 1) : 0) * (L.x1 - L.x0), fy: fy(arr[i]) }); return o; }
     var g = { lo: lo, hi: hi, fy: fy, lines: (v.lines || []).map(function (l) { return { fy: fy(l.y), l: l }; }) };
-    if (v.kind === 'paths') g.paths = (v.paths || []).map(function (p) { return { r: p.r, pts: line(p.y, v.horizon || 60) }; });
-    else { var n = v.p50.length; g.p10 = line(v.p10, n); g.p50 = line(v.p50, n); g.p90 = line(v.p90, n); }
+    g.paths = (v.paths || []).map(function (p) { return { r: p.r, pts: line(p.y, v.horizon || 60) }; });
+    if (v.kind !== 'paths') { var n = v.p50.length; g.p10 = line(v.p10, n); g.p50 = line(v.p50, n); g.p90 = line(v.p90, n); }
     return g;
   }
 
@@ -121,8 +135,8 @@
     if (!g) return;
     function P(pts) { return pts.map(function (p) { return (p.fx * 100).toFixed(2) + ',' + (p.fy * 100).toFixed(2); }).join(' '); }
     g.lines.forEach(function (l) { s.appendChild(svgEl('line', { x1: L.x0 * 100, x2: L.x1 * 100, y1: l.fy * 100, y2: l.fy * 100, class: 'xcore-pl xcore-pl--' + l.l.color })); });
-    if (g.paths) g.paths.forEach(function (p) { s.appendChild(svgEl('polyline', { points: P([{ fx: L.cx + 0.04, fy: L.cy }].concat(p.pts)), class: 'xcore-pp xcore-pp--' + p.r })); });
-    else {
+    g.paths.forEach(function (p) { s.appendChild(svgEl('polyline', { points: P([{ fx: L.cx + 0.04, fy: L.cy }].concat(p.pts)), class: 'xcore-pp xcore-pp--' + p.r + (g.p50 ? ' is-faint' : '') })); });
+    if (g.p50) {
       var band = g.p90.concat(g.p10.slice().reverse());
       s.appendChild(svgEl('polygon', { points: P(band), class: 'xcore-pband' }));
       [['p10', 'violet'], ['p90', 'mint'], ['p50', 'gold']].forEach(function (q) {
@@ -143,28 +157,28 @@
       var H = Math.tan((cam.fov || 35) * Math.PI / 360) * cam.position.z;
       function wx(fx) { return (fx * 2 - 1) * H * S.aspect; }
       function wy(fy) { return (1 - fy * 2) * H; }
-      // racks of light cores behind the core
+      // racks: a curved wall of tiny round LEDs behind the core, mostly dim; a brightness wave of compute sweeps it
       var root = new T.Group(); scene.add(root);
-      var racks = new T.Group(); racks.position.z = -4.2; root.add(racks);
-      var COLS = 11, ROWS = 26, N = COLS * ROWS, dummy = new T.Object3D();
-      var cells = new T.InstancedMesh(new T.BoxGeometry(0.2, 0.035, 0.03), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending }), N);
-      cells.frustumCulled = false;
-      var base = [h.color('violetMid'), h.color('violet'), h.color('gold'), h.color('mint')], tmp = new T.Color(), heat = new Float32Array(N);
+      var racks = new T.Group(); racks.position.z = -4.6; root.add(racks);
+      var COLS = 13, ROWS = 30, PER = 3, N = COLS * ROWS * PER;
+      var lpos = new Float32Array(N * 3), lcol = new Float32Array(N * 3), heat = new Float32Array(N), kind = new Uint8Array(N);
       for (var i = 0; i < N; i++) {
-        var cx = i % COLS, ry = Math.floor(i / COLS), ang = (cx - (COLS - 1) / 2) * 0.2;
-        dummy.position.set(Math.sin(ang) * 6.2, (ry - (ROWS - 1) / 2) * 0.24, -Math.cos(ang) * 6.2 + 6.2);
-        dummy.rotation.set(0, -ang, 0); dummy.updateMatrix(); cells.setMatrixAt(i, dummy.matrix);
-        heat[i] = Math.random(); cells.setColorAt(i, base[0]);
+        var cx = Math.floor(i / (ROWS * PER)), ry = Math.floor(i / PER) % ROWS, led = i % PER, ang = (cx - (COLS - 1) / 2) * 0.17;
+        var r0 = 6.2, lx = (led - 1) * 0.06;
+        lpos.set([Math.sin(ang) * r0 + Math.cos(ang) * lx, (ry - (ROWS - 1) / 2) * 0.2, -Math.cos(ang) * r0 + r0 + Math.sin(ang) * lx], i * 3);
+        heat[i] = Math.random() * 0.3; kind[i] = Math.random() < 0.12 ? (Math.random() < 0.5 ? 2 : 3) : 1;
       }
-      racks.add(cells);
-      // rack frames (thin glowing uprights)
-      var upMat = new T.MeshBasicMaterial({ color: h.color('violetDeep'), transparent: true, opacity: 0.6, depthWrite: false });
+      var lgeo = new T.BufferGeometry(); lgeo.setAttribute('position', new T.BufferAttribute(lpos, 3)); lgeo.setAttribute('color', new T.BufferAttribute(lcol, 3));
+      var leds = new T.Points(lgeo, new T.PointsMaterial({ map: (h.glowSprite('violet', 1).material.map), size: 0.075, vertexColors: true, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false }));
+      leds.frustumCulled = false; racks.add(leds);
+      var base = [h.color('violetDeep'), h.color('violet'), h.color('gold'), h.color('mint')], tmp = new T.Color();
+      var upMat = new T.MeshBasicMaterial({ color: h.color('violetDeep'), transparent: true, opacity: 0.45, depthWrite: false });
       for (var u = 0; u <= COLS; u++) {
-        var ua = (u - COLS / 2) * 0.2, up = new T.Mesh(new T.BoxGeometry(0.015, ROWS * 0.24, 0.015), upMat);
+        var ua = (u - COLS / 2) * 0.17, up = new T.Mesh(new T.BoxGeometry(0.012, ROWS * 0.2, 0.012), upMat);
         up.position.set(Math.sin(ua) * 6.2, 0, -Math.cos(ua) * 6.2 + 6.2); racks.add(up);
       }
       // the core
-      var core = new T.Group(); core.scale.setScalar(0.72); scene.add(core);
+      var core = new T.Group(); core.scale.setScalar(0.5); scene.add(core);
       var inner = new T.Mesh(new T.IcosahedronGeometry(0.12, 2), new T.MeshBasicMaterial({ color: h.color('white') }));
       var shell = new T.Mesh(new T.IcosahedronGeometry(0.36, 3), h.glowMat('violet', { power: 1.8, intensity: 1.8 }));
       var cage = new T.Mesh(new T.IcosahedronGeometry(0.46, 1), new T.MeshBasicMaterial({ color: h.color('violet'), wireframe: true, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -185,7 +199,7 @@
       streams.frustumCulled = false; scene.add(streams);
       function spawn(j) {
         var a = (Math.random() - 0.5) * 1.8, yy = (Math.random() - 0.5) * 4;
-        sfrom[j * 3] = Math.sin(a) * 6.2 * 0.6; sfrom[j * 3 + 1] = yy; sfrom[j * 3 + 2] = -4.2 + (1 - Math.cos(a)) * 2;
+        sfrom[j * 3] = Math.sin(a) * 6.2 * 0.6; sfrom[j * 3 + 1] = yy; sfrom[j * 3 + 2] = -4.6 + (1 - Math.cos(a)) * 2;
         sk[j] = 0; sv[j] = 0.25 + Math.random() * 0.5;
       }
       for (var j = 0; j < NS; j++) { spawn(j); sk[j] = Math.random(); }
@@ -205,14 +219,21 @@
           var r = h.ribbon([V({ fx: L.x0, fy: l.fy }, -0.05), V({ fx: L.x1, fy: l.fy }, -0.05)], { width: 0.012, color: l.l.color === 'lav' ? 'violet' : l.l.color, opacity: l.l.faint ? 0.35 : 0.7 });
           fan.add(r);
         });
-        if (g.paths) {
+        if (g.paths.length) {
+          var alone = !g.p50, segs = [], cols = [], C3 = { P: h.color('mint'), B: h.color('red'), A: h.color('violet'), F: h.color('red') };
           g.paths.forEach(function (p, k) {
-            var pts = [V(corePt)].concat(p.pts.map(function (x) { return V(x, -0.02 * (k % 5)); }));
-            var r = h.ribbon(pts, { width: 0.016, color: p.r === 'F' ? 'red' : p.r === 'P' ? 'mint' : 'violet', opacity: p.r === 'F' ? 0.8 : 0.42 });
-            fan.add(r); if (reveal) r.reveal(700 + (k % 10) * 60);
-            if (k % 7 === 0) pulses.push({ pts: pts, t: Math.random(), sp: 0.22 + Math.random() * 0.2, s: addPulse(p.r === 'F' ? 'red' : 'gold', 0.18) });
+            var pts = [V(corePt, -0.15)].concat(p.pts.map(function (x) { return V(x, -0.15 - 0.01 * (k % 7)); })), cc = C3[p.r] || C3.A;
+            var gain = (alone ? (p.r === 'B' || p.r === 'F' ? 0.9 : 0.5) : (p.r === 'B' ? 0.42 : 0.2));
+            for (var q2 = 1; q2 < pts.length; q2++) { segs.push(pts[q2 - 1][0], pts[q2 - 1][1], pts[q2 - 1][2], pts[q2][0], pts[q2][1], pts[q2][2]); cols.push(cc.r * gain, cc.g * gain, cc.b * gain, cc.r * gain, cc.g * gain, cc.b * gain); }
+            if (k % (alone ? 6 : 12) === 0) pulses.push({ pts: pts, t: Math.random(), sp: 0.2 + Math.random() * 0.2, s: addPulse(p.r === 'B' || p.r === 'F' ? 'red' : alone ? 'gold' : 'mint', alone ? 0.18 : 0.12) });
           });
-        } else {
+          var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array(segs), 3)); pg.setAttribute('color', new T.BufferAttribute(new Float32Array(cols), 3));
+          var pl = new T.LineSegments(pg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+          pl.frustumCulled = false;
+          var c0p = V(corePt), pivot = new T.Group(); pivot.position.set(c0p[0], c0p[1], 0); pl.position.set(-c0p[0], -c0p[1], 0); pivot.add(pl); fan.add(pivot);
+          if (reveal) { var t0r = 0; pivot.scale.set(0.001, 0.2, 1); pl.onBeforeRender = function () { var tn = (w.performance || Date).now(); if (!t0r) t0r = tn; var k3 = Math.min(1, (tn - t0r) / 1100), e3 = 1 - Math.pow(1 - k3, 3); pivot.scale.set(Math.max(0.001, e3), 0.2 + 0.8 * e3, 1); if (k3 >= 1) pl.onBeforeRender = function () {}; }; }
+        }
+        if (g.p50) {
           // the P10-P90 band (80% of the futures land inside it)
           var a = g.p90, b = g.p10, n = Math.min(a.length, b.length);
           if (n > 1) {
@@ -269,14 +290,17 @@
           });
           // rack lights: a running wave of compute, sharper while spinning up
           flick += dt;
-          if (flick > 0.06) {
+          if (flick > 0.07) {
             flick = 0;
+            var ca = lgeo.attributes.color.array;
             for (var i3 = 0; i3 < N; i3++) {
-              heat[i3] = heat[i3] * 0.86 + (Math.random() < 0.035 * sp ? 1 : 0);
-              var wv = 0.5 + 0.5 * Math.sin(t * 1.6 - (i3 % COLS) * 0.7 + Math.floor(i3 / COLS) * 0.25), hh = Math.min(1, heat[i3] + wv * 0.25);
-              tmp.copy(base[0]).lerp(hh > 0.8 ? base[(i3 % 3) ? 2 : 3] : base[1], hh); cells.setColorAt(i3, tmp);
+              heat[i3] = heat[i3] * 0.9 + (Math.random() < 0.006 * sp ? 1 : 0);
+              var col = Math.floor(i3 / (ROWS * PER)), row = Math.floor(i3 / PER) % ROWS;
+              var wv = Math.pow(0.5 + 0.5 * Math.sin(t * 1.4 - col * 0.55 + row * 0.12), 6), hh = Math.min(1, heat[i3] + wv * 0.55);
+              tmp.copy(base[0]).multiplyScalar(0.55).lerp(base[kind[i3] === 1 ? 1 : kind[i3]], hh);
+              ca[i3 * 3] = tmp.r; ca[i3 * 3 + 1] = tmp.g; ca[i3 * 3 + 2] = tmp.b;
             }
-            cells.instanceColor.needsUpdate = true;
+            lgeo.attributes.color.needsUpdate = true;
           }
           racks.rotation.y = Math.sin(t * 0.07) * 0.06; racks.position.x = wx(L.cx) * 0.3;
           // streams into the core
@@ -388,7 +412,10 @@
       var nn = el('span', 'xcore-chip xcore-chip--n'); decode(nn, (num(v.n) == null ? DASH : fmtInt(v.n)) + ' futures', reveal); runline.appendChild(nn);
       var old = daysOld(v.made), rc = el('span', 'xcore-chip' + (old != null && old > 7 ? ' is-old' : ''), 'run ' + day(v.made) + (old == null ? '' : old === 0 ? ' · today' : ' · ' + old + 'd ago'));
       runline.appendChild(rc);
-      if (v.asof && v.asof !== v.made) runline.appendChild(el('span', 'xcore-chip', 'balances ' + day(v.asof)));
+      if (v.asof) {
+        var lag = tdBehind(v.asof);   // the run starts from these balances: more than 1 trading day old = its odds are out of date
+        runline.appendChild(el('span', 'xcore-chip' + (lag > 1 ? ' is-stale' : ''), (lag > 1 ? 'STALE · ' : '') + 'balances ' + day(v.asof)));
+      }
       heads.textContent = '';
       v.head.forEach(function (hd) {
         var b = el('div', 'xcore-h' + (hd.hot ? ' is-hot' : '') + (hd.v === DASH ? ' is-none' : ''));
@@ -400,8 +427,12 @@
       ends.textContent = ''; axis.textContent = '';
       if (g && g.p50) {
         var lab = [['P90', g.p90, v.p90, 'mint'], ['P50', g.p50, v.p50, 'gold'], ['P10', g.p10, v.p10, 'violet']], prev = -1;
-        lab.forEach(function (q) {
+        // equal ends merge into one label ("P50–P90 +$3,000 (pass cap)")
+        var merged = [];
+        lab.forEach(function (q) { var val = q[2][q[2].length - 1], m = merged[merged.length - 1]; if (m && m[2][m[2].length - 1] === val) { m[0] = q[0] + '\u2013' + m[0]; m[3] = q[3]; } else merged.push(q.slice()); });
+        merged.forEach(function (q) {
           var last = q[1][q[1].length - 1], val2 = q[2][q[2].length - 1]; if (!last) return;
+          if (q[0].indexOf('\u2013') > 0 && num(v.cap) != null && val2 === v.cap) q[0] += ' (pass cap)';
           var y = Math.max(last.fy, prev + 0.075); prev = y;
           var t = el('span', 'xcore-end xcore-end--' + q[3]); t.style.top = (y * 100) + '%';
           t.appendChild(el('b', '', usd(val2, true))); t.appendChild(el('i', '', q[0])); ends.appendChild(t);
@@ -425,6 +456,8 @@
     function render(doc, fresh) {
       api.doc = doc; api.views = views(doc);
       decode(tN, num(doc.total) == null ? DASH : fmtInt(doc.total), true);
+      var runs = doc.runs || [];
+      sub.textContent = (runs.length ? 'Runs ' + day(runs[0]) + (runs.length > 1 ? ' \u2013 ' + day(runs[runs.length - 1]) : '') + '. ' : '') + 'Every number is from a run we really did, with its date.';
       tabs.textContent = '';
       api.views.forEach(function (v) {
         var b = el('button', 'xcore-tab', v.tab, { type: 'button', role: 'tab', 'data-k': v.key });

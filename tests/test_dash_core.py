@@ -77,6 +77,9 @@ def part_a():
                 and a["payout_p50"] == (s["fan"]["p50"][-1] if not ev else None))
         ok = ok and same
     check("a. every account number equals payfan.json (eval payout P50 = null, not made up)", ok)
+    check("a. each account carries its run's own sample paths (P / B / A)", all(a["paths"] == [{"r": q["r"], "y": q["y"]} for q in src[a["name"]].get("paths", [])] and
+          len(a["paths"]) >= 48 for a in acc.values()), [len(a["paths"]) for a in acc.values()])
+    check("a. the fan starts from today's PC balances when payfan read them (asof = state)", core.get("state_source") is not None, core.get("state_source"))
     lit = next(s for s in core["studies"] if s["id"] == "lit")
     check("a. LIT study = montecarlo.json (n, pass 60, median days, fail 60, date)", (lit["n"], lit["pass_odds"], lit["median_days"], lit["ruin"], lit["made"]) ==
           (next(c for c in mc["cases"] if c["mode"] == "live")["n"], mc["prob"]["pass_60"], mc["prob"]["pass_days_median"], mc["prob"]["fail_60"], mc["built"][:10]), lit)
@@ -110,10 +113,17 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 def expected(core):
     """the headline + tile texts each tab must show (mirrors x-core.js's views() on core.json)."""
     out = {}
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+    def day(s):
+        return f"{mon[int(s[5:7]) - 1]} {int(s[8:10])}" if s else DASH
     for a in core["accounts"]:
         ev = a["stage"] == "eval"
-        out["a:" + a["name"]] = {"n": fmt_int(a["n"]) + " futures", "head": [pct(a["pass_odds"]), DASH if a["pass_median"] is None else f"{round(a['pass_median'])} days", usd(a["payout_p50"])],
-                                 "stats": [pct(a["first_odds"]), None, pct(a["ruin"]), None], "ev": ev}
+        head = ([pct(a["pass_odds"]), DASH if a["pass_median"] is None else f"{round(a['pass_median'])} days", pct(a["ruin"])] if ev
+                else [pct(a["first_odds"]), day(a["first_median_date"]), usd(a["payout_p50"])])
+        stats = ([pct(a["first_odds"]), day(a["first_median_date"]), None, str(len(a["paths"]))] if ev
+                 else [pct(a["ruin"]), usd(a["start"], True), None, str(len(a["paths"]))])
+        out["a:" + a["name"]] = {"n": fmt_int(a["n"]) + " futures", "head": head, "stats": stats, "ev": ev}
     lit = next(s for s in core["studies"] if s["id"] == "lit")
     out["lit"] = {"n": fmt_int(lit["n"]) + " futures", "head": [pct(lit["pass_odds"]), f"{round(lit['median_days'])} days", pct(lit["ruin"])],
                   "stats": [pct(s["pass"]) for s in lit["steps"]] + [usd(lit["dd_p90"])]}
