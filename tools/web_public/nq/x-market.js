@@ -551,8 +551,8 @@
     });
     [[1080, '18'], [120, '02'], [480, '08'], [720, '12']].forEach(function (x) {     // hour marks sit ON the ring, one size
       var q = pt(R0, ang(x[0]));
-      svg.appendChild(sv('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 7.5, fill: '#0b0812', stroke: '#4d2e76', 'stroke-width': 1 }));
-      var lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
+      svg.appendChild(sv('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 7.5, fill: '#0b0812', stroke: '#4d2e76', 'stroke-width': 1, 'class': 'xm-mark' }));
+      var lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk xm-mark' });
       lb.textContent = x[1]; svg.appendChild(lb);
     });
     var fa = ang(955), f0 = pt(58, fa), f1 = pt(80, fa);
@@ -575,11 +575,13 @@
     var G = window.NQX && window.NQX.gl;
     if (!G || typeof G.view !== 'function') return null;
     var wrap = host.parentNode;
+    // the SVG ring hides only once the 3D one really drew a frame (gl's 'nqx-gl-drawn'): never two rings, never none
+    host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
     try {
       return G.view(host, function (c) {
         var T = c.THREE, scene = c.scene, H = c.h || {}, C = c.C || {};
-        var root = new T.Group(); root.rotation.x = -0.62; root.scale.setScalar(0.86); scene.add(root);
-        function mat(col, op) { return new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending }); }
+        var root = new T.Group(); root.rotation.x = -0.18; root.scale.setScalar(0.98); scene.add(root);   // = the SVG ring: 10deg tilt, R 92/220
+        function mat(col, op) { var m = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }); m.toneMapped = false; return m; }   // full palette colour (not dimmed by tone mapping)
         function arc(r, m0, m1, w, col, op) {
           var span = ((m1 - m0 + 1440) % 1440 || 1440) / 1440 * Math.PI * 2;
           var m = new T.Mesh(new T.TorusGeometry(r, w, 8, Math.max(8, Math.round(span * 20)), span), mat(col, op));
@@ -600,13 +602,12 @@
         var tip = new T.Mesh(bead, mat(col.london, 1)); tip.scale.setScalar(0.11); tip.position.y = 1.62; nd.add(tip);
         if (H.glowSprite) { var tg = H.glowSprite(col.london, 0.7); tg.position.y = 1.62; nd.add(tg); }
         root.add(nd);
-        if (wrap) wrap.classList.add('gl-on');
         ctl.gl = true;
         return {
           update: function () {
             var t = S.now(), p = et(t), k = ctl.sess;
             nd.rotation.z = -ang(p.mod + p.s / 60);
-            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 1 : 0.22;
+            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 1 : 0.3;
           },
           resize: function () {},
           dispose: function () { ctl.gl = false; if (wrap) wrap.classList.remove('gl-on'); bead.dispose(); }
@@ -686,7 +687,8 @@
         }
         var glow = H.glowSprite ? H.glowSprite('#f1c14b', 3.2) : null;                // a warm light where the horizon band sits
         if (glow) { glow.scale.set(9, 0.9, 1); glow.position.set(0, -1.05, -1.5); if (glow.material) glow.material.opacity = 0.35; root.add(glow); }
-        var wrap = host.parentNode; if (wrap) wrap.classList.add('gl-on');
+        var wrap = host.parentNode;
+        host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
         return {
           update: function (dt, t) {
             dt = Math.min(dt || 0.016, 0.05);
@@ -953,14 +955,17 @@
     evs.appendChild(refs.band);
     root.appendChild(evs);
     var grid = el('div', 'xm-grid');
-    grid.appendChild(weatherCard(S, refs));          // v7: the hero = weather over the NQ world
+    var wxSlot = grid.appendChild(el('section', 'xm-card xm-skel xm-wx'));   // v7 hero: built in the first frame (motion: no 170 ms task)
     grid.appendChild(clockCard(S, refs));
     // budget (motion r1): one card per frame, so no build task tops ~50 ms; placeholders keep the height (no layout shift)
     var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
     var newsSlot = grid.appendChild(el('section', 'xm-card xm-skel')), lvCard = grid.appendChild(el('section', 'xm-card xm-skel xm-levels'));
     raf(function () {
+      var w = weatherCard(S, refs); grid.replaceChild(w, wxSlot); tick();
+      raf(function () {
       var n = newsCard(S, refs); grid.replaceChild(n, newsSlot); tick();
       raf(function () { var l = levelsCard(S); if (lvCard.parentNode) grid.replaceChild(l, lvCard); lvCard = l; });
+      });
     });
     function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
       if (!isObj(d) || S.demo) return;

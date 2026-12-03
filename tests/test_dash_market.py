@@ -189,9 +189,9 @@ def page_checks(page, label, demo):
         check(f"c. {label}: the clock ticks", a != b and a.startswith("08:2"), (a, b))
         page.wait_for_timeout(2500)
         gl = page.evaluate("""() => { const w = document.querySelector('.xm-ringwrap'), r = w.querySelector('.xm-ring');
-          return { on: w.classList.contains('gl-on'), svg: getComputedStyle(r).opacity, has: !!(window.NQX && NQX.gl), canvases: document.querySelectorAll('canvas').length,
+          return { on: w.classList.contains('gl-on'), svg: w.classList.contains('gl-on') ? getComputedStyle(r.querySelector('.xm-needle')).opacity : getComputedStyle(r).opacity, marks: getComputedStyle(r.querySelector('.xm-mark')).opacity, has: !!(window.NQX && NQX.gl), canvases: document.querySelectorAll('canvas').length,
                    q: window.NQX && NQX.gl && NQX.gl.stats ? JSON.stringify(NQX.gl.stats()).slice(0, 200) : '' }; }""")
-        check(f"c. {label}: the ring is never blank (3D on the shared canvas, or the SVG poster)", (gl["on"] and gl["svg"] == "0") or (not gl["on"] and gl["svg"] != "0"), gl)
+        check(f"c. {label}: one ring only: 3D drawn -> the SVG keeps just its hour marks; else the SVG ring", (gl["on"] and gl["svg"] == "0" and gl["marks"] != "0") or (not gl["on"] and gl["svg"] != "0"), gl)
         print("   gl:", gl)
         rows = page.eval_on_selector_all(".xm-lv, .xm-row", "es => es.map(e => e.getBoundingClientRect().height)")
         check(f"c. {label}: ladder + clock rows are >= 40 px tall", rows and min(rows) >= 40, rows)
