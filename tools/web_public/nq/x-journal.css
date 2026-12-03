@@ -17,7 +17,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
   box-shadow: var(--xj-rim), 0 18px 48px rgba(0, 0, 0, .6), 0 0 40px rgba(157, 89, 238, .16); }
 .xj-head::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 0% 0%, rgba(157, 89, 238, .26), transparent 60%), radial-gradient(60% 50% at 100% 0%, rgba(241, 193, 75, .10), transparent 60%); }
-.xj-head > :is(.xj-title, .xj-hero, .xj-whyn, .xj-cov, .xj-srcl, .xj-sum, .xj-tl, .xj-hfoot, .xj-micro) { position: relative; }   /* not the holo's own overlays */
+.xj-head > :is(.xj-title, .xj-hero, .xj-whyn, .xj-cov, .xj-srcd, .xj-sum, .xj-tl, .xj-hfoot, .xj-micro) { position: relative; }   /* not the holo's own overlays */
 .xj-sh.x-sechead { margin: 0 0 2px; }
 .xj-sh .xj-badge { margin-left: auto; }
 .xj-title { display: flex; align-items: center; gap: 8px; min-height: 26px; }
@@ -36,18 +36,25 @@
 .xj-herok { width: 100%; font-size: 12px; letter-spacing: .04em; color: var(--xj-dim); }
 .xj-cov { margin: 4px 0 10px; min-height: 1.4em; font: 700 13px/1.35 system-ui, sans-serif; color: var(--x-soft, #cfcadb); }
 .xj-cov.partial { color: var(--xj-gold); }
-.xj-srcl { margin: -6px 0 10px; min-height: 2.6em; font: 600 11px/1.3 var(--x-data, var(--x-mono, ui-monospace, monospace)); color: var(--xj-dim); }
+.xj-srcd { margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(157, 89, 238, .28); border-radius: 10px; background: rgba(12, 6, 22, .55); }
+.xj-srcd[hidden] { display: none; }
+.xj-srcd > .xj-whyn { margin: 0 0 4px; }
+.xj-srci { width: 44px; min-height: 44px; margin: -9px 0 -9px auto; border: 0; background: transparent; color: var(--xj-dim); }
+.xj-srci[aria-expanded="true"] { color: var(--xj-gold); }
+.xj-srci + .xj-chipbox { margin-left: 0; }
+.xj-srcl { margin: 0; font: 600 11px/1.3 var(--x-data, var(--x-mono, ui-monospace, monospace)); color: var(--xj-dim); }
 .xj-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .xj-stat { padding: 7px 10px; border-radius: 12px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .18); min-width: 0; }
 .xj-stat small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--xj-dim); }
 .xj-stat b { display: block; font: 700 18px/1.25 var(--x-data, var(--x-display, system-ui)); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* timeline: one bar a day, hatched gap, months to tap */
 .xj-tl { margin-top: 12px; min-height: 84px; }
-.xj-tlbars { width: 0; min-width: 100%; display: flex; align-items: flex-end; gap: 2px; height: 40px; padding: 0 2px; border-bottom: 1px solid rgba(157, 89, 238, .25); }
+.xj-tlbars { position: relative; width: 0; min-width: 100%; display: flex; align-items: flex-end; gap: 2px; height: 40px; padding: 0 2px; border-bottom: 1px solid rgba(190, 140, 255, .7);
+  box-shadow: 0 6px 14px -6px rgba(157, 89, 238, .9); -webkit-box-reflect: below 1px linear-gradient(transparent 55%, rgba(0, 0, 0, .28)); }
 .xj-tld { flex: 1 1 0; min-width: 2px; height: 3px; border-radius: 2px 2px 0 0; background: rgba(154, 149, 168, .18); }
-.xj-tld.up { background: linear-gradient(180deg, #a6f0b4, var(--xj-mint)); box-shadow: 0 0 8px rgba(119, 219, 137, .45); }
-.xj-tld.dn { background: linear-gradient(180deg, #fca5a5, var(--xj-red)); }
-.xj-tld.flat { background: var(--xj-gold); height: 6px !important; }
+.xj-tld.up { background: linear-gradient(180deg, #e2ffe8, #a6f0b4 22%, var(--xj-mint)); box-shadow: 0 0 10px rgba(119, 219, 137, .6), 0 0 2px #e2ffe8; }
+.xj-tld.dn { background: linear-gradient(180deg, #fca5a5, var(--xj-red)); box-shadow: 0 0 8px rgba(248, 113, 113, .5); }
+.xj-tld.flat { background: var(--xj-gold); box-shadow: 0 0 8px rgba(241, 193, 75, .55); height: 6px !important; }
 .xj-tld.gap { height: 100%; border-radius: 0; background: repeating-linear-gradient(135deg, rgba(154, 149, 168, .28) 0 3px, transparent 3px 6px); }
 .xj-tlm { display: flex; gap: 2px; }
 .xj-tlbtn { flex: 1 1 0; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0 0 10px 10px; background: transparent; color: var(--xj-dim);

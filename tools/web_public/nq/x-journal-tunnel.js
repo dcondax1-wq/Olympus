@@ -149,12 +149,12 @@ export function mountTunnel(host, o) {
         const m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
         const placeWalls = () => { const z0 = Math.ceil(S.z / 0.75) * 0.75; for (let k = 0; k < 60; k++) { const z = z0 - k * 0.75; m4.compose(new T.Vector3(pathX(z), pathY(z), z), q, one); walls.setMatrixAt(k, m4); } walls.instanceMatrix.needsUpdate = true; };
         // the gates (data): one torus per trade, size = $, colour = result; a label sprite with the $ and the day; month markers
-        const pickables = [], labels = [], want = [], made = new Set();
+        const pickables = [], labels = [], want = [], made = new Set(); S.labs = labels;
         const makeLabels = (w) => {
           const lab = c.h.textSprite(`${w.t.open ? 'OPEN' : F.money(w.t.usd)}`, { height: 0.16, color: w.col }); lab.position.set(w.x, w.y + w.r + 0.36, w.z); gates.add(lab); labels.push({ s: lab, z: w.z, a: 1 });
           const sub = c.h.textSprite(`${F.day(w.t)} · ${w.t.acct}`, { height: 0.09, color: 'white' }); sub.position.set(w.x, w.y + w.r + 0.17, w.z); gates.add(sub); labels.push({ s: sub, z: w.z, a: 0.75 });
           lab.frustumCulled = false; sub.frustumCulled = false;
-        };   // labels fade with distance: only the gates just ahead are read (no pile-up of far text)
+        };   // one gate's label at a time (the shown one): no ghosted or stacked text
         S.rebuild = () => {
           root.remove(gates); gates.traverse((x) => { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); } });
           gates = new T.Group(); root.add(gates); pickables.length = 0; labels.length = 0; made.clear();
@@ -200,7 +200,7 @@ export function mountTunnel(host, o) {
             for (const w of want) { if (mk >= 2) break; if (!made.has(w.i) && Math.abs(w.i - f0) <= 3) { made.add(w.i); makeLabels(w); mk++; } }
             if (mk) c.invalidate(120);                                     // more labels to make next frame
             if (Math.abs(S.goal - S.z) > 0.002 || drag) c.invalidate(250);   // a STILL view: it draws only while flying (scrolling the page costs nothing)
-            for (const L of labels) { const d = S.z - L.z; const v = d < STAND - 0.6 ? 0 : Math.max(0, Math.min(1, 1 - (d - STAND - 0.3) / 2.4)); L.s.material.opacity = L.a * v; L.s.visible = v > 0.02; }   // gates nearer than the one shown: no label
+            for (const L of labels) { const d = S.z - L.z; const v = Math.max(0, Math.min(1, 1.6 - Math.abs(d - STAND) / (SPACE * 0.42))); L.s.material.opacity = L.a * v; L.s.visible = v > 0.02; }   // one label: the gate shown; its neighbours cross-fade only mid-flight
             S.frames++;
           },
           dispose() {},
@@ -229,7 +229,7 @@ export function mountTunnel(host, o) {
   try { new ResizeObserver(() => { if (!S.live) drawPoster(); }).observe(stage); } catch (_) { /* old browser */ }
   return {
     set, focus: (i) => fly(i), open: openCard, close: closeCard,
-    state: () => ({ z: S.z, goal: S.goal, focus: nearest(), n: S.T.length, live: S.live, frames: S.frames, card: S.card, view: S.v ? { frames: S.v.frames, quality: S.v.quality } : null }),
+    state: () => ({ z: S.z, goal: S.goal, focus: nearest(), n: S.T.length, live: S.live, frames: S.frames, card: S.card, labels: (S.labs || []).filter((L) => L.s.visible && L.s.material.opacity > 0.5).length, view: S.v ? { frames: S.v.frames, quality: S.v.quality } : null }),
     remove() { try { if (S.v) S.v.remove(); } catch (_) { /* gone */ } cancelAnimationFrame(raf); if (wrap.parentNode) wrap.parentNode.removeChild(wrap); },
   };
 }

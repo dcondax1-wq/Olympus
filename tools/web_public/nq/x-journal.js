@@ -439,11 +439,15 @@ function mount(el, ctx) {
   // no title of our own: the page's section header already says Journal (ctx.title: true adds one, e.g. the lab)
   const tt = h('div', 'xj-title'); if (c.title) tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
   const chipBox = h('span', 'xj-chipbox'); chipBox.appendChild(badge); tt.appendChild(chipBox); head.appendChild(tt);
+  // v7: ONE mono SRC line; the per-source ages + the why sit behind (i) (critic r1: no wall of source text)
+  const srcB = h('button', 'xj-chip xj-ico xj-srci'); srcB.type = 'button'; srcB.setAttribute('aria-label', 'Sources and their ages'); srcB.setAttribute('aria-expanded', 'false'); srcB.appendChild(icon('info')); tt.insertBefore(srcB, chipBox);
+  const srcd = h('div', 'xj-srcd'); srcd.hidden = true;
+  srcB.addEventListener('click', () => { srcd.hidden = !srcd.hidden; srcB.setAttribute('aria-expanded', String(!srcd.hidden)); });
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
-  head.appendChild(h('p', 'xj-whyn', 'Bot trades from upload, weekly review, PC feed'));
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
-  const srcl = h('p', 'xj-srcl', ' '); head.appendChild(srcl);   // each source with its own age (a stale one is said here, not on the hero)
+  srcd.appendChild(h('p', 'xj-whyn', 'Bot trades from upload, weekly review, PC feed'));
+  const srcl = h('p', 'xj-srcl', ' '); srcd.appendChild(srcl); head.appendChild(srcd);   // each source with its own age (a stale one is said here, not on the hero)
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
@@ -453,7 +457,7 @@ function mount(el, ctx) {
   el.appendChild(head);
   // v7 holo: the head is a z3 holo panel (edge light, HUD brackets, scan line) with a mono micro row of its REAL sources (x-design v7 when loaded)
   const holo = (node, o) => { try { if (DS && DS.holo) DS.holo(node, o); } catch (_) { /* v6 look */ } };
-  const micro = h('small', 'x-micro xj-micro', 'SRC trades.json · week_review.json · status feed'); head.insertBefore(micro, head.firstChild);
+  const micro = h('small', 'x-micro xj-micro', demo ? 'SRC demo fixture' : 'SRC upload · review · feed'); head.insertBefore(micro, head.firstChild);
   holo(head, { z: 3 });
   // v7: the time tunnel (x-journal-tunnel.js, lazy after the first render); its height is held from the start (no layout jump)
   const tunHost = h('div', 'xj-tunhost'); if (c.tunnel !== false) el.appendChild(tunHost);
@@ -915,6 +919,8 @@ function mount(el, ctx) {
     if (wr && wrTo) parts.push(`review ${shortDay(wrTo)}${dayOld(wrTo) ? ' (stale)' : ''}`);
     if (lite && num(lite.t)) parts.push(`feed ${ago(lite.t)}`);
     srcl.textContent = parts.length ? parts.join(' · ') : '\u00a0';
+    const nStale = parts.filter((x) => x.includes('(stale)')).length;
+    micro.textContent = `SRC ${parts.length ? parts.map((x) => x.split(' ')[0]).join(' · ') : 'none'}${nStale ? ` · ${nStale} stale` : ''}`;
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);

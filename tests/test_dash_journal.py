@@ -270,7 +270,12 @@ def browser():
             p.wait_for_timeout(500)
             wd = p.evaluate("[document.querySelector('.xj-head').getBoundingClientRect().right, innerWidth, document.documentElement.scrollWidth]")
             check("d. inside an auto-sized grid (the frame's panel) at 390: nothing wider than the screen", wd[0] <= wd[1] and wd[2] <= wd[1], wd)
-            check("d. one visible muted line explains the count", "weekly review" in p.inner_text(".xj-whyn").lower() and p.is_visible(".xj-whyn")
+            mic = p.inner_text(".xj-micro")
+            check("d. ONE mono SRC line names the real sources (no wall of text); details hidden", mic.upper().startswith("SRC") and "\n" not in mic.strip()
+                  and not p.is_visible(".xj-srcd"), mic)
+            p.click(".xj-srci")
+            check("d. (i) opens the why line + each source's age, (i) >= 44 px", "weekly review" in p.inner_text(".xj-whyn").lower() and p.is_visible(".xj-whyn")
+                  and p.evaluate("Math.min(...['width','height'].map(k => document.querySelector('.xj-srci').getBoundingClientRect()[k]))") >= 44
                   and p.evaluate("document.querySelector('.xj-whyn').getBoundingClientRect().height") < 22, p.inner_text(".xj-whyn"))
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
@@ -356,6 +361,8 @@ def tunnel_section():
                 hud = p.inner_text(".xjt-hud")
                 money = ("+" if t3["usd"] > 0 else "-" if t3["usd"] < 0 else "") + "$" + f"{abs(round(t3['usd'])):,}"
                 check(f"g. [{mode}] flying to gate 4: the HUD names it with its real $ + account", st["focus"] == 3 and "GATE 4/10" in hud and money in hud and t3["acct"] in hud, (st, hud, money))
+                if mode == "3d" and st["live"]:
+                    check("g. [3d] one gate's labels at rest ($ + day line), no ghosted second gate", st.get("labels", 0) <= 2, st)
                 p.click(".xjt-btn >> text=Older")
                 p.wait_for_timeout(1200)
                 check(f"g. [{mode}] the Older button flies one gate deeper", p.evaluate("NQX.journal.last.tunnel().state().focus") == 4)
@@ -418,8 +425,9 @@ def review_section(body):
             p.wait_for_timeout(1200)
             check("f. a booked trade with no prices: listed, its replay opens and draws no made-up path", p.evaluate("!!document.querySelector('.xj-ov') && NQX.journal.last.S.R.F === null"))
             p.keyboard.press("Escape")
-            src = p.inner_text(".xj-srcl")
+            src = p.text_content(".xj-srcl"); mic = p.inner_text(".xj-micro")
             check("f. the sources line ages each source; the old upload says (stale) there", "upload Nov 18 (stale)" in src and "review Nov 27" in src and "feed" in src, src)
+            check("f. the one SRC line still flags the stale source", re.search(r"\d stale", mic.lower()) and "upload" in mic.lower(), mic)
             check("f. no console error", not errs, errs)
             ctx.close()
     finally:
