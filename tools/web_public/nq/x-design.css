@@ -325,3 +325,8 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 @font-face { font-family: "Space Grotesk Fallback"; src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans"); size-adjust: 107.6%; ascent-override: 91%; descent-override: 27%; line-gap-override: 0%; }
 .x-big__usd:empty::before, .x-tile__v:empty::before, .x-metric__v:empty::before { content: "\00a0"; }   /* an empty number keeps its line box */
 .x-big__usd { min-height: 1em; }   /* one line at its own size (line-height 1), even for "—" */
+/* v7.9 (critic r1 + gl): readable glass. Data panels ~0.58 dark fill + 14 px blur (>= 4.5:1 for text over the world); the gl world also dims at data stations */
+.x-card, .x-holo { --x-blur: 14px; background: linear-gradient(165deg, rgba(34, 20, 58, .62), rgba(10, 6, 18, .56) 50%, rgba(4, 2, 8, .64)); }
+.x-hero { background-image: radial-gradient(rgba(218, 203, 240, .12) 1px, transparent 1.2px), linear-gradient(165deg, rgba(34, 20, 58, .66), rgba(10, 6, 18, .6) 50%, rgba(4, 2, 8, .68)); }
+.x-card[data-z="3"], .x-card--raise { background: linear-gradient(165deg, rgba(34, 20, 58, .72), rgba(8, 5, 14, .68) 50%, rgba(4, 2, 8, .74)); }
+:where(:root) { --x-muted: #aaa3bd; }
