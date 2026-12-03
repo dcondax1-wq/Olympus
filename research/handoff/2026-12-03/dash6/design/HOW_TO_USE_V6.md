@@ -34,6 +34,9 @@ A missing value is ONE mark: an em dash "—" in the stat font, muted (class `.x
 ## Gold on glass
 Gold strokes or arcs over violet glass use `--x-gold-glass` (#f1c14b) at FULL alpha. Low-alpha gold over violet blends brown. For a softer gold, use thinner lines, not opacity.
 
+## Fonts vs the site kit (critic round 2)
+agora.css sets every h1-h3 under html[data-theme="agora"] to a serif. x-design overrides that for headings inside `.x-root` and `[data-nqf]` (`:root:root` specificity): display font (Space Grotesk) for headings, UI font for `.x-card__title`. Lanes: never set a heading font yourself, and keep your module inside `.x-root`.
+
 ## Glass and blur (gl + motion)
 Cards are translucent with NO per-card blur, because blur over the animated x-gl background re-blurs every frame on an iPhone. Real blur only on `.x-glass--blur` (top bar), the dock and sheets. `html.x-lowpower` turns it off.
 
