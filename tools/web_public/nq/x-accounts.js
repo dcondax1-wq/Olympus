@@ -186,8 +186,17 @@ function tileOf(c, row, pay, lite, used) {
     today: { usd: todayN, text: todayN === null ? '-' : usd(todayN, true), lvl: todayN === null ? 'none' : todayN > 0 ? 'ok' : todayN < 0 ? 'bad' : 'none' },
     armed: { state: st, text: { armed: 'ARMED', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
     source, clock: c.clock ? { left: c.clock.left, lvl: c.clock.lvl, text: c.clock.leftText, hard: c.clock.hardText } : null,
-    profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G,
+    profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
   };
+}
+
+/** the last real fills of an account from the PC post's board list (acct lit = the 50K, atlas; paper / open rows out), newest first */
+function tradesOf(key, h, lite) {
+  const acct = { zlarior: 'lit', atlas: 'atlas' }[key]; if (!acct) return [];
+  const B = isObj(lite) && isObj(lite.board) ? lite.board : isObj(h) && isObj(h.board) ? h.board : {};
+  return arr(B.trades).filter((t) => isObj(t) && t.acct === acct && t.src !== 'paper' && !t.open && num(t.usd) !== null)
+    .sort((a, b) => (num(b.exit_t) || 0) - (num(a.exit_t) || 0) || String(b.day || '').localeCompare(String(a.day || ''))).slice(0, 5)
+    .map((t) => ({ day: /^\d{4}-\d{2}-\d{2}$/.test(String(t.day || '')) ? t.day : null, side: /^(LONG|SHORT)$/.test(String(t.side)) ? t.side : null, usd: num(t.usd), r: num(t.r), exit: String(t.exit || '').slice(0, 10) }));
 }
 
 /** the payout date math for the sheet: plain lines from the payout tracker (funded) or the goals model + research (eval) */
@@ -234,7 +243,9 @@ export function build(src, t) {
     c.x = A.extras(c, ctx);
     if (c.x.ids.some((i) => HIDE.test(i))) continue;
     const p = c.stage === 'Funded' ? pay.find((q) => c.x.ids.includes(String(q.id))) || null : null;
-    tiles.push(tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used));
+    const T0 = tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used);
+    T0.trades = tradesOf(c.key, h, lite);
+    tiles.push(T0);
   }
   // the fleet strip
   const fundedT = tiles.filter((x) => x.funded && x.room.usd !== null), evalT = tiles.filter((x) => !x.funded && x.has && x.target);
@@ -257,8 +268,8 @@ export function build(src, t) {
   // acctcore's 7-day banner names accounts by their PC name: the same alert here with lane names only (public site)
   const risk = tiles.filter((x) => x.clock && x.clock.lvl === 'bad');
   const banner = risk.length ? { level: 'bad', title: `7-DAY RULE: ${risk.length === 1 ? '1 account' : risk.length + ' accounts'} at risk`,
-    text: `${risk.map((x) => `${x.name} (${x.clock.left < 0 ? 'PAST its last day' : x.clock.left === 0 ? 'last day TODAY' : x.clock.text})`).join(', ')}. One filled trade resets it: let the bot trade or place 1 MNQ before 3:50 PM ET while every account is flat.`
-      + (M.pc.level !== 'ok' ? ` The PC last reported ${M.pc.ageS === null ? 'never' : A.ago(M.pc.ageS)}.` : '') }
+    text: `${risk.map((x) => `${x.name} ${x.clock.left < 0 ? 'past' : x.clock.left === 0 ? 'today' : x.clock.text}`).join(' · ')} · one fill resets it`
+      + (M.pc.level !== 'ok' ? ` · PC ${M.pc.ageS === null ? 'silent' : A.ago(M.pc.ageS)}` : '') }
     : M.banner && M.banner.level !== 'bad' ? M.banner : null;
   return { pc: M.pc, banner, tiles, fleet, ledgerAt: L ? String(S.ledger.updated || '') : '' };
 }
@@ -273,7 +284,10 @@ export function demoFeed(nowS) {
   const lite = {
     v: 1, t, reporter: { t },
     board: { v: 1, t, lit: { name: 'Zlarior', balance: 51240, floor: 49380, room: 1860, mll: 2000, to_target: 1760, target_balance: 53000, profit: 1240, today_pnl: 312, status: 'open', dll: 1000, dll_used: 0, src: 'nt' },
-      atlas: { name: 'ATLAS', plan: 'MFFU Builder 25K funded', balance: 25890, floor: 24990, room: 900, mll: 1000, profit: 890, today_pnl: 164, status: 'funded', dll: 600, src: 'nt' } },
+      atlas: { name: 'ATLAS', plan: 'MFFU Builder 25K funded', balance: 25890, floor: 24990, room: 900, mll: 1000, profit: 890, today_pnl: 164, status: 'funded', dll: 600, src: 'nt' },
+      trades: [{ acct: 'atlas', src: 'live', day: d(0), exit_t: t - 3600, side: 'SHORT', usd: 164.5, r: 1.6, exit: 'TARGET' }, { acct: 'atlas', src: 'live', day: d(-2), exit_t: t - 3 * 86400, side: 'LONG', usd: 325, r: 2.1, exit: 'TARGET' },
+        { acct: 'atlas', src: 'live', day: d(-6), exit_t: t - 7 * 86400, side: 'SHORT', usd: -113, r: -1, exit: 'STOP' }, { acct: 'lit', src: 'live', day: d(0), exit_t: t - 5400, side: 'LONG', usd: 312, r: 0.8, exit: 'TIME' },
+        { acct: 'lit', src: 'live', day: d(-1), exit_t: t - 86400, side: 'SHORT', usd: -402, r: -1, exit: 'STOP' }, { acct: 'atlas', src: 'paper', day: d(-1), side: 'LONG', usd: 999, r: 3, exit: 'TARGET' }] },
     accounts: [acc('mffu50k_eval', 'Builder 50K', 51240, 1860, 2000, 1760, 312, 1000), acc('b25k_2', 'Builder 25K', 25240, 1000, 1000, 1260, -86, 600),
       acc('rapid', 'Rapid EOD 25K', 25560, 860, 1000, 940, 0, 500)],
     mf: { a: [
@@ -293,19 +307,20 @@ export function demoFeed(nowS) {
   return { home: {}, lite, biz, payday: null, forecast: null, ledger: { updated: today, total_usd: { lo: 295, hi: 315 } } };
 }
 
-// ------------------------------------------------------------------------------------------------ drawing (DASH v5 design system: window.NQX.design)
-// Compact by contract (lead 12-03): 4-6 tiles fit one 390 px screen; every detail lives in the bottom sheet. Flat by contract: no 3D in this lane.
+// ------------------------------------------------------------------------------------------------ drawing (DASH v6 "OLYMPUS DECK": the vaults)
+// v6 brief: glass vault cards with CSS 3D tilt, rings through the ONE shared 3D engine (NQX.gl.view, lane gl: this lane never makes
+// a WebGL context of its own), odometer numbers, a payout path, ~70% less text (numbers + icons + short labels), details in the sheet.
+// Every ring also has an SVG poster (the gl lane's fallback rule: low power / reduced motion / no WebGL = still beautiful, never blank).
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs || {}) e.setAttribute(k, String(attrs[k])); return e; }
 const clamp01 = (f) => Math.max(0, Math.min(1, num(f) || 0));
+const REDUCED = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+let UID = 0;
 
 // a tiny stand-in when x-design.js did not load: same calls, plain looks (never blank)
 const FALLBACK = {
-  age(ts, o) { const s = el('span', 'x-age xa-age'); const set = () => { const a = ts == null ? null : Date.now() / 1000 - ts; s.textContent = o && o.demo ? 'DEMO data' : a === null ? 'no data' : A.ago(a); }; set(); return { el: s, update: set }; },
-  ring(o) { const w = el('div', 'x-ring xa-fring'); w.append(el('b', 'x-ring__val', o.text), el('span', 'x-ring__lbl', o.label || '')); return { el: w }; },
-  bar(o) { const w = el('div', 'x-bar xa-fbar'), tr = el('div', 'x-bar__track'), f = el('i', 'x-bar__fill'); f.style.width = `${Math.round(clamp01(o.value) * 100)}%`; tr.appendChild(f); w.appendChild(tr); return { el: w }; },
-  pill(state, text) { const p = el('span', 'x-pill x-pill--sm', text); p.dataset.state = state; return p; },
-  grid(items) { const g = el('div', 'x-grid'); for (const it of items) { const m = el('div', 'x-metric'); m.append(el('span', 'x-metric__k', it.k), el('b', 'x-metric__v', it.v), el('span', 'x-metric__s', it.s || '')); g.appendChild(m); } return g; },
-  empty(o) { return el('p', 'x-empty', o.title || 'No data yet'); },
+  age(ts, o) { const s = el('span', 'x-age xa-age'); const set = () => { const a = ts == null ? null : Date.now() / 1000 - ts; s.textContent = o && o.demo ? 'DEMO' : a === null ? 'no data' : A.ago(a); }; set(); return { el: s, update: set }; },
   sheet() {
     const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', '✕'), body = el('div', 'x-sheet__body');
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
@@ -316,112 +331,270 @@ const FALLBACK = {
     return { el: sh, body, open() { if (!sh.parentNode) document.body.append(back, sh); open = true; back.hidden = sh.hidden = false; document.addEventListener('keydown', key); x.focus(); }, close, isOpen: () => open };
   },
 };
-const DS = () => (typeof window !== 'undefined' && window.NQX && window.NQX.design && window.NQX.design.bar ? window.NQX.design : FALLBACK);
-const PILL = { armed: ['go', 'ARMED'], on: ['wait', 'ON'], off: ['halt', 'OFF'], unknown: ['off', 'NO REPORT'] };
+const DS = () => (typeof window !== 'undefined' && window.NQX && window.NQX.design && window.NQX.design.sheet ? window.NQX.design : FALLBACK);
 const AGE = { fresh: A.PC_FRESH_S, stale: A.PC_OLD_S };   // the PC posts every 15 min: fresh <= 20 min, old > 60 min
+const ARMED = { armed: ['go', 'ARMED'], on: ['wait', 'ON'], off: ['halt', 'OFF'], unknown: ['off', '—'] };
 
-function fleetCard(W, demo) {
-  const f = W.fleet, d = DS(), box = el('section', 'x-card x-card--raise xa-fleet');
-  box.setAttribute('aria-label', 'All accounts together');
-  const hd = el('header', 'x-card__head xa-fhead');
-  const tt = el('div', 'xa-ftitle');
-  tt.append(el('h2', 'x-card__title', 'Accounts'),
-    el('span', 'xa-count', `${f.n} account${f.n === 1 ? '' : 's'} · ${f.armed} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`));
-  hd.append(tt, d.age(W.fleet.reportT, { demo, ...AGE }).el);
+// ---- icons (one line set, 24 px grid, stroke = currentColor; swapped for design's v6 set when NQX.design.icon exists)
+const ICON = {
+  shield: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+  coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8M9 14.5c0 1 1.3 1.8 3 1.8s3-.8 3-1.8M12 6.5v11',
+  scale: 'M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0L5 8zm14 0l-3 6a3 3 0 0 0 6 0l-3-6zM8 20h8',
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
+  cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  vault: 'M4 5h16v14H4zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 9v-1M15 12h1M7 19v2M17 19v2',
+};
+function icon(name, cls) {
+  const d = typeof window !== 'undefined' && window.NQX && window.NQX.design && typeof window.NQX.design.icon === 'function' ? window.NQX.design.icon(name) : null;
+  if (d && d.nodeType) { d.classList.add('xa-ic'); if (cls) d.classList.add(cls); return d; }
+  const s = sv('svg', { viewBox: '0 0 24 24', class: 'xa-ic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  s.appendChild(sv('path', { d: ICON[name] || ICON.vault }));
+  return s;
+}
+
+// ---- odometer: each digit rolls once from 0 to its value (the brief's "short odometer tick"), the rest is static; aria = the text
+function odo(text, cls, k) {
+  const w = el('span', 'xa-odo x-num' + (cls ? ' ' + cls : '')); w.setAttribute('role', 'text'); w.setAttribute('aria-label', text); if (k) w.dataset.k = k;
+  const vis = el('span', 'xa-odo-v'); vis.setAttribute('aria-hidden', 'true'); vis.textContent = text; w.appendChild(vis);   // plain copy (tests, copy-paste, no-JS)
+  const roll = el('span', 'xa-odo-r'); roll.setAttribute('aria-hidden', 'true');
+  const strips = [];
+  for (const ch of String(text)) {
+    if (/\d/.test(ch)) { const d = el('span', 'xa-dg'), s = el('span', 'xa-strip'); for (let i = 0; i <= 9; i++) s.appendChild(el('span', null, String(i))); d.appendChild(s); roll.appendChild(d); strips.push([s, +ch]); }
+    else roll.appendChild(el('span', 'xa-ch', ch));
+  }
+  w.appendChild(roll);
+  if (REDUCED()) strips.forEach(([s, v]) => { s.style.transform = `translateY(${-v * 1.05}em)`; });
+  else requestAnimationFrame(() => requestAnimationFrame(() => strips.forEach(([s, v], i) => { s.style.transitionDelay = `${i * 40}ms`; s.style.transform = `translateY(${-v * 1.05}em)`; })));
+  return w;
+}
+
+// ---- rings: the shared 3D engine when it is there (lane gl), the SVG poster always (its fallback + the text layer)
+const TONE = { up: '#77db89', warn: '#f1c14b', dn: '#ef4444', gold: '#f1c14b', violet: '#9d59ee', none: '#6f6385' };
+function ring(o) {
+  const w = el('div', 'xa-ring xa-t-' + (o.tone || 'up')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${o.label}: ${o.value}`);
+  if (o.k) w.dataset.k = o.k;
+  const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
+  const s = sv('svg', { viewBox: '0 0 64 64', class: 'xa-rsvg', 'aria-hidden': 'true' });
+  const defs = sv('defs'), g = sv('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 });
+  g.append(sv('stop', { offset: 0, 'stop-color': TONE.violet }), sv('stop', { offset: 1, 'stop-color': TONE[o.tone] || TONE.up }));
+  defs.appendChild(g); s.appendChild(defs);
+  s.append(sv('circle', { cx: 32, cy: 32, r, class: 'xa-rtrack' }),
+    sv('circle', { cx: 32, cy: 32, r, class: 'xa-rarc', stroke: `url(#${id})`, 'stroke-opacity': f > 0 ? 1 : 0, 'stroke-dasharray': `${(C * f).toFixed(2)} ${(C * (1 - f) + 0.01).toFixed(2)}`, transform: 'rotate(-90 32 32)' }));
+  if (o.tick !== undefined && o.tick !== null) { const a = (clamp01(o.tick) * 360 - 90) * Math.PI / 180; s.appendChild(sv('line', { x1: 32 + 21 * Math.cos(a), y1: 32 + 21 * Math.sin(a), x2: 32 + 31 * Math.cos(a), y2: 32 + 31 * Math.sin(a), class: 'xa-rtick' })); }
+  w.appendChild(s);
+  const mid = el('div', 'xa-rmid'); mid.append(el('b', 'x-num', o.value), el('small', null, o.sub || ''));
+  w.appendChild(mid);
+  w.appendChild(el('span', 'xa-rlab', o.label));
+  glRing(w, s, f, o.tone || 'up');
+  return w;
+}
+/** hand the ring to the shared engine (NQX.gl.view, lane gl). Defensive about the API until it is final: the poster stays visible unless
+ *  the engine says the view is live (returns an object with live true / or calls back). Never creates a WebGL context here. */
+function glRing(w, poster, frac, tone) {
+  const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl ? window.NQX.gl : null;
+  if (!G || REDUCED()) return;
+  try {
+    let v = null;
+    if (typeof G.ring === 'function') v = G.ring(w, { value: frac, tone, color: TONE[tone] || TONE.up });
+    else if (typeof G.view === 'function') v = G.view(w, (x) => (x && typeof x.ring === 'function' ? x.ring({ value: frac, tone, color: TONE[tone] || TONE.up }) : null));
+    const live = () => w.classList.add('xa-gl');
+    if (v && v.live === true) live(); else if (v && typeof v.then === 'function') v.then((r) => { if (r && r.live !== false) live(); }).catch(() => {});
+    else if (v && typeof v.on === 'function') v.on('live', live);
+  } catch (_) { /* the poster stays */ }
+}
+
+// ---- 3D tilt (CSS only; touch + pointer; off with reduced motion)
+function tilt(node) {
+  if (REDUCED()) return;
+  let raf = 0;
+  const set = (x, y) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { node.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`); node.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`); node.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`); }); };
+  const at = (cx, cy) => { const r = node.getBoundingClientRect(); set((cx - r.left) / r.width - 0.5, (cy - r.top) / r.height - 0.5); };
+  const off = () => { cancelAnimationFrame(raf); node.style.removeProperty('--rx'); node.style.removeProperty('--ry'); };
+  node.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') at(e.clientX, e.clientY); });
+  node.addEventListener('pointerleave', off);
+  node.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) at(t.clientX, t.clientY); }, { passive: true });
+  node.addEventListener('touchend', off, { passive: true });
+}
+
+// ---- fleet header
+function fleetHead(W, demo) {
+  const f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
+  const hd = el('header', 'xa-fh');
+  const t = el('div', 'xa-ft'); t.append(icon('vault', 'xa-ic-g'), el('h2', null, 'Accounts'));
+  const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
+  cnt.textContent = `${f.n} · ${f.armed} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;
+  cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
+  hd.append(t, cnt, DS().age(f.reportT, { demo, ...AGE }).el);
   box.appendChild(hd);
-  const net = f.net, k = (v) => (Math.abs(v) >= 1000 ? `$${Math.round(v / 100) / 10}K` : usd(v));
-  box.appendChild(d.grid([
-    { k: 'Room', v: f.room === null ? '-' : usd(f.room), s: f.roomN ? `${f.roomN} funded` : 'none funded' },
-    { k: 'Evals', v: f.evalMade === null ? '-' : usd(f.evalMade, true), s: f.evalN ? `${Math.round((f.evalFrac || 0) * 100)}% of ${k(f.evalNeed)}` : 'none reporting', tone: f.evalMade > 0 ? 'up' : f.evalMade < 0 ? 'dn' : '' },
-    { k: 'Banked', v: f.paid === null ? '$0' : usd(f.paid), s: f.paidN ? `${f.paidN} payout${f.paidN === 1 ? '' : 's'}` : 'none yet', tone: f.paid > 0 ? 'up' : '' },
-    { k: 'Net', v: net ? usd(net.lo, true) : '-', s: net ? `earned ${usd(f.earnedUsd)}` : 'no cost data', tone: net && net.hi < 0 ? 'dn' : net ? 'up' : '' },
-  ]));
-  const t = el('p', 'xa-today');
-  t.append(el('span', null, net ? `Spent ${f.spentText} · earned ${usd(f.earnedUsd)}` : 'Costs not recorded'),
-    el('b', 'x-num xa-' + f.todayLvl, `${f.todayText} today`));
-  box.appendChild(t);
+  const g = el('div', 'xa-fg');
+  const cell = (ic, k, label, text, sub, tone) => { const c = el('div', 'xa-fc xa-' + (tone || 'n')); const top = el('span', 'xa-fl'); top.append(icon(ic), el('span', null, label)); c.append(top, odo(text, 'xa-fv', k), el('small', null, sub)); return c; };
+  const net = f.net;
+  g.append(cell('shield', 'f-room', 'Room', f.room === null ? '—' : usd(f.room), f.roomN ? `${f.roomN} funded` : 'none funded', 'gold'),
+    cell('target', 'f-evals', 'Evals', f.evalMade === null ? '—' : usd(f.evalMade, true), f.evalN ? `${Math.round((f.evalFrac || 0) * 100)}% of ${usd(f.evalNeed)}` : '—', f.evalMade > 0 ? 'up' : f.evalMade < 0 ? 'dn' : 'n'),
+    cell('coin', 'f-banked', 'Banked', f.paid === null ? '$0' : usd(f.paid), f.paidN ? `${f.paidN} payout${f.paidN === 1 ? '' : 's'}` : 'none yet', f.paid > 0 ? 'up' : 'n'),
+    cell('scale', 'f-net', 'Net', net ? usd(net.lo, true) : '—', net ? `spent ${f.spentText}` : 'no cost data', net && net.hi < 0 ? 'dn' : net ? 'up' : 'n'));
+  box.appendChild(g);
+  const td = el('p', 'xa-ftoday'); td.append(icon('bolt'), el('span', null, 'Today'), el('b', 'x-num xa-' + f.todayLvl, f.todayText));
+  td.lastChild.dataset.k = 'f-today';
+  box.appendChild(td);
   return box;
 }
 
-function tileEl(T, onOpen, demo, nowS) {
-  const d = DS(), art = el('article', `x-card xa-tile xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata'));
-  art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
-  art.setAttribute('aria-label', `${T.name}, ${T.stageText}, room ${T.room.text}. Open the rules and the payout date math.`);
-  // row 1: name + stage, the balance under it | the armed pill + today's $
-  const r1 = el('div', 'xa-r1'), nm = el('div', 'xa-nm');
-  const line = el('div', 'xa-nml'); line.append(el('b', null, T.name), el('span', 'xa-stage', T.stageText));
-  const bl = el('span', 'xa-bal x-num', `${T.balance}${T.funded ? ' profit' : ''} · `);
-  bl.appendChild(el('b', 'xa-tod xa-' + T.today.lvl, T.today.text === '-' ? 'today -' : `${T.today.text} today`));
-  const src = el('span', 'xa-src');
-  src.append(el('span', null, T.source.text), d.age(T.source.ageS === null ? null : nowS - T.source.ageS, { demo, ...AGE }).el);
-  nm.append(line, src, bl);
-  const rt = el('div', 'xa-rt'), pv = PILL[T.armed.state] || PILL.unknown;
-  rt.append(d.pill(pv[0], pv[1], { sm: true }));
-  r1.append(nm, rt); art.appendChild(r1);
-  // row 2: room to the floor ($ + floor gauge) | the ring to pass / to the next payout
-  const r2 = el('div', 'xa-r2'), rm = el('div', 'xa-room xa-r-' + T.room.lvl);
-  const rl = el('div', 'xa-rl'); rl.append(el('b', 'xa-huge x-num', T.room.text), el('span', 'xa-rof', T.room.frac === null ? 'room: not reported' : `room · ${Math.round(T.room.frac * 100)}% of ${T.room.of}`));
-  rm.append(rl, d.bar({ kind: 'floor', value: T.room.frac ?? 0, label: '', floor: 0 }).el);
-  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 72, stroke: 5, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
-  rg.el.classList.add('xa-ring');
-  r2.append(rm, rg.el); art.appendChild(r2);
-  // row 3: consistency micro-bar, traded days, data source + age
-  const r3 = el('div', 'xa-r3');
-  const cs = el('span', 'xa-cons' + (T.cons.none ? ' xa-cnone' : T.cons.ok === false ? ' xa-cbad' : ' xa-cok'));
-  if (T.cons.none) cs.textContent = 'No consistency rule';
-  else {
-    const mb = el('i', 'xa-cbar'), fl = el('i', 'xa-cfill'), ln = el('i', 'xa-cline');
-    fl.style.width = `${Math.round(clamp01(T.cons.frac) * 100)}%`; ln.style.left = `${Math.round(T.cons.rule * 100)}%`; mb.append(fl, ln);
-    mb.setAttribute('role', 'img'); mb.setAttribute('aria-label', T.cons.text);
-    cs.append(mb, el('span', 'x-num', T.cons.frac === null ? `best day ≤ ${Math.round(T.cons.rule * 100)}%` : `best day ${Math.round(T.cons.frac * 100)}%/${Math.round(T.cons.rule * 100)}%`));
+// ---- the payout path: today -> 1st payout (MFFU minimum) -> the max; an ETA only from the PC's own payout card (never a guess)
+export function pathOf(T) {
+  if (!T.funded || T.G.profit === null || T.G.goalAt === null) return null;
+  const P = T.G, first = !!T.ring.firstMin, steps = [{ k: 'now', label: 'Today', usd: P.profit, at: 0 }];
+  if (first) steps.push({ k: 'first', label: '1st payout', ask: P.earliestAt - (P.goalAt - P.ask), at: P.earliestAt });
+  steps.push({ k: 'max', label: first ? 'Then' : 'Payout', ask: P.ask, at: P.goalAt });
+  const eta = T.pay && T.pay.proj && T.pay.proj.src === 'pc' && T.pay.proj.date ? T.pay.proj.date : null;
+  return { steps, frac: clamp01(P.profit / P.goalAt), eta };
+}
+function pathEl(T) {
+  const p = pathOf(T); if (!p) return null;
+  const w = el('div', 'xa-path'); w.setAttribute('role', 'img');
+  w.setAttribute('aria-label', 'Payout path: ' + p.steps.map((s) => s.k === 'now' ? `today ${usd(s.usd, true)}` : `${s.label} ${usd(s.ask)} at ${usd(s.at)}`).join(', ') + (p.eta ? `, the PC says about ${p.eta}` : ''));
+  const tr = el('div', 'xa-ptrack'), fl = el('i', 'xa-pfill'); fl.style.width = `${Math.round(p.frac * 100)}%`; tr.appendChild(fl);
+  for (const s of p.steps) {
+    const x = s.k === 'now' ? p.frac : s.at / p.steps[p.steps.length - 1].at, n = el('span', 'xa-pnode xa-pn-' + s.k + (T.G.profit >= (s.at || 0) && s.k !== 'now' ? ' xa-done' : ''));
+    n.style.left = `${Math.round(clamp01(x) * 100)}%`; n.dataset.k = 'path-' + s.k;
+    const lab = el('span', 'xa-plab'); lab.append(el('b', 'x-num', s.k === 'now' ? usd(s.usd, true) : usd(s.ask)), el('small', null, s.k === 'now' ? 'today' : `at ${usd(s.at)}`));
+    n.appendChild(lab); tr.appendChild(n);
   }
-  const dy = el('span', 'xa-days x-num' + (T.days.ok ? ' xa-ok' : ' xa-warn'),
-    T.days.need === null ? `${T.days.n ?? '-'} days` : T.days.ok ? `${T.days.n} day${T.days.n === 1 ? '' : 's'} ✓` : `${T.days.n ?? '-'}/${T.days.need} days`);
-  dy.title = T.days.text;
-  r3.append(cs, dy); art.appendChild(r3);
-  if (T.clock && T.clock.lvl !== 'ok') art.appendChild(el('p', 'xa-k7 xa-' + T.clock.lvl, `7-day rule: ${T.clock.text}`));
+  w.appendChild(tr);
+  if (p.eta) w.appendChild(el('small', 'xa-peta', `PC: ~${payNice(p.eta)}`));
+  return w;
+}
+
+// ---- one vault
+function vault(T, onOpen, demo, nowS) {
+  const art = el('article', `xa-vault xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata'));
+  art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
+  art.setAttribute('aria-label', `${T.name}, ${T.stageText}, room ${T.room.text}. Open details.`);
+  const inner = el('div', 'xa-vin');
+  // head: name · stage · armed dot · age
+  const hd = el('header', 'xa-vh'), av = ARMED[T.armed.state] || ARMED.unknown;
+  const nm = el('b', 'xa-vname', T.name); nm.dataset.k = 'name';
+  const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
+  const arm = el('span', 'xa-arm xa-a-' + av[0], av[1]); arm.dataset.k = 'armed';
+  hd.append(nm, stg, arm);
+  inner.appendChild(hd);
+  const sub = el('div', 'xa-vsub');
+  const bal = el('span', 'x-num', `${T.balance}${T.funded ? ' profit' : ''}`); bal.dataset.k = 'bal';
+  const tod = el('span', 'x-num xa-' + T.today.lvl, T.today.text === '-' ? 'today —' : `${T.today.text} today`); tod.dataset.k = 'today';
+  const src = el('span', 'xa-src'); src.dataset.k = 'src';
+  src.append(el('span', null, T.source.kind === 'nt' ? 'NT' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : '—'),
+    DS().age(T.source.ageS === null ? null : nowS - T.source.ageS, { demo, ...AGE }).el);
+  src.title = T.source.text;
+  sub.append(bal, tod, src);
+  inner.appendChild(sub);
+  // hero: the room to the floor
+  const hero = el('div', 'xa-hero xa-r-' + T.room.lvl);
+  const hl = el('span', 'xa-hl'); hl.append(icon('shield'), el('span', null, 'Room'));
+  hero.append(hl, T.room.usd === null ? Object.assign(el('b', 'xa-big x-num', '—'), { title: 'room: not reported' }) : odo(T.room.text, 'xa-big', 'room'),
+    el('small', 'xa-hof', T.room.frac === null ? 'not reported' : `of ${T.room.of}`));
+  if (T.room.usd === null) hero.children[1].dataset.k = 'room';
+  inner.appendChild(hero);
+  // three rings: room % · to pass / to payout · best day vs the rule (or traded days when there is no rule)
+  const rings = el('div', 'xa-rings');
+  rings.appendChild(ring({ k: 'ring-room', label: 'Room', frac: T.room.frac, value: T.room.frac === null ? '—' : `${Math.round(T.room.frac * 100)}%`, sub: 'left',
+    tone: T.room.lvl === 'bad' ? 'dn' : T.room.lvl === 'warn' ? 'warn' : T.room.lvl === 'none' ? 'none' : 'up' }));
+  rings.appendChild(ring({ k: 'ring-goal', label: T.ring.firstMin ? '1st payout' : T.funded ? 'Payout' : 'Pass', frac: T.ring.frac, value: T.ring.big, sub: T.ring.big === 'Ready' || T.ring.big === 'Target' ? '' : 'to go',
+    tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'gold' : 'up' }));
+  if (!T.cons.none) rings.appendChild(ring({ k: 'ring-cons', label: `Best ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
+    value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, sub: 'best day', tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
+  else rings.appendChild(ring({ k: 'ring-days', label: 'Days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
+    value: T.days.n === null ? '—' : String(T.days.n), sub: T.days.need ? `of ${T.days.need}` : 'traded', tone: T.days.ok ? 'up' : 'warn' }));
+  inner.appendChild(rings);
+  // foot: traded days (when the third ring is the rule) + the 7-day clock
+  const ft = el('div', 'xa-vf');
+  if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
+  if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
+  if (ft.childNodes.length) inner.appendChild(ft);
+  const pe = pathEl(T); if (pe) inner.appendChild(pe);
+  art.appendChild(inner);
   const open = () => onOpen(T);
   art.addEventListener('click', open);
   art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  tilt(art);
   return art;
 }
 
+// ---- the detail sheet: short rules, last trades, the 7-day clock, the payout math (the long rule list folded)
+const SHORT = {
+  'builder50k:eval': [['Max loss', '$2,000 EOD · stops $50,100'], ['Daily loss', '$1,000 soft'], ['Target', '+$3,000'], ['Best day', 'no rule'], ['Min days', '1']],
+  'builder25k:eval': [['Max loss', '$1,000 EOD · stops $25,100'], ['Daily loss', '$600 soft'], ['Target', '+$1,500'], ['Best day', 'no rule'], ['Min days', '1']],
+  'builder25k:funded': [['Max loss', '$1,000 EOD · floor stops +$100'], ['Daily loss', '$600 soft'], ['Buffer', '$1,100'], ['Best day', '≤ 50% of the cycle'], ['Min days', '2 a cycle'], ['Payouts', '$250 at $1,350 · then $1,000 at $2,100']],
+  'builder50k:funded': [['Max loss', '$2,000 EOD · floor stops +$100'], ['Daily loss', '$1,000 soft'], ['Buffer', '$2,100'], ['Best day', '≤ 50% of the cycle'], ['Min days', '2 a cycle'], ['Payouts', '$500-$2,000 · max at $4,100']],
+  'rapid25:eval': [['Max loss', '$1,000 EOD · stops +$100'], ['Daily loss', '$500 soft (option)'], ['Target', '+$1,500'], ['Best day', '≤ 30% of profit'], ['Min days', '4']],
+  'rapid25:funded': [['Max loss', '$1,000 EOD · keep $100'], ['News', 'flat ±2 min'], ['Buffer', '$1,100'], ['Best day', 'no rule'], ['Payouts', 'daily · $500 min · 90%']],
+};
+SHORT['rapid50:eval'] = SHORT['rapid25:eval']; SHORT['rapid50:funded'] = SHORT['rapid25:funded'];
+const TRADE_ACCT = { zlarior: 'lit', atlas: 'atlas' };
 function sheetBody(T, demo) {
-  const d = DS(), out = [];
-  out.push(el('p', 'xa-shsub', `${T.stageText} · ${(RULES[T.kind] || { title: T.planLabel }).title}`));
-  out.push(d.grid([
-    { k: 'Balance', v: T.balance, s: T.balanceSub }, { k: 'Room', v: T.room.text, s: T.room.of ? `of ${T.room.of} max loss` : '' },
-    { k: T.ring.firstMin ? 'To 1st payout' : T.funded ? 'To payout' : 'To pass', v: T.ring.big, s: T.ring.sub || '' }, { k: 'Today', v: T.today.text, tone: T.today.lvl === 'ok' ? 'up' : T.today.lvl === 'bad' ? 'dn' : '' },
-    { k: 'Consistency', v: T.cons.none ? 'none' : T.cons.frac === null ? '-' : `${Math.round(T.cons.frac * 100)}%`, s: T.cons.text, tone: T.cons.ok === false ? 'dn' : '' },
-    { k: 'Traded days', v: T.days.n === null ? '-' : String(T.days.n), s: T.days.text },
-  ], { cols: 3 }));
-  out.push(el('h3', 'xa-h3', T.funded ? 'Next payout: the date math' : 'To pass: the math'));
+  const out = [];
+  const head = el('div', 'xa-shead');
+  head.append(el('span', 'xa-stage', T.stageText), el('span', null, (RULES[T.kind] || { title: T.planLabel }).title));
+  out.push(head);
+  const kpi = el('div', 'xa-skpi');
+  const k = (label, v, tone, key) => { const c = el('div', 'xa-sk'); c.append(el('small', null, label), el('b', 'x-num xa-' + (tone || 'n'), v)); if (key) c.dataset.k = key; return c; };
+  kpi.append(k('Balance', T.balance, '', 's-bal'), k('Room', T.room.text, T.room.lvl === 'bad' ? 'dn' : '', 's-room'),
+    k(T.ring.firstMin ? 'To 1st payout' : T.funded ? 'To payout' : 'To pass', T.ring.big, 'gold', 's-goal'), k('Today', T.today.text, T.today.lvl === 'ok' ? 'up' : T.today.lvl === 'bad' ? 'dn' : '', 's-today'));
+  out.push(kpi);
+  // rules, short
+  out.push(el('h3', 'xa-h3', 'Rules'));
+  const dl = el('dl', 'xa-rules');
+  for (const [a, b] of SHORT[T.kind] || []) dl.append(el('dt', null, a), el('dd', null, b));
+  const now = el('dd', 'xa-' + (T.cons.ok === false ? 'dn' : 'up'), T.cons.none ? '—' : T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}% now`);
+  dl.append(el('dt', null, 'Best day now'), now, el('dt', null, 'Days now'), el('dd', 'x-num', T.days.need === null ? String(T.days.n ?? '—') : `${T.days.n ?? '—'} / ${T.days.need}`));
+  out.push(dl);
+  // the 7-day clock
+  out.push(el('h3', 'xa-h3', '7-day clock'));
+  if (T.clock) {
+    const k7 = el('div', 'xa-k7'); k7.setAttribute('role', 'img'); k7.setAttribute('aria-label', `7-day rule: ${T.clock.text}`);
+    const seg = T.seg || []; for (let i = 0; i < 7; i++) k7.appendChild(el('i', 'xa-k7s xa-k7-' + (seg[i] || 'spent')));
+    out.push(k7, el('p', 'xa-k7t xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn'), `${T.clock.text} · ${T.clock.hard}`));
+  } else out.push(el('p', 'xa-dim', '— not reported'));
+  // last trades (the PC post's board list, real fills only)
+  out.push(el('h3', 'xa-h3', 'Last trades'));
+  if (T.trades && T.trades.length) {
+    const ul = el('ul', 'xa-trades');
+    for (const t of T.trades) {
+      const li = el('li'); li.append(el('span', 'x-num xa-dim', t.day ? payNice(t.day) : '—'), el('span', 'xa-side xa-' + (t.side === 'LONG' ? 'up' : 'dn'), t.side || '—'),
+        el('b', 'x-num xa-' + (t.usd > 0 ? 'up' : t.usd < 0 ? 'dn' : 'n'), usd(t.usd, true)), el('span', 'xa-dim', [t.r !== null ? `${t.r > 0 ? '+' : ''}${t.r.toFixed(1)}R` : '', t.exit || ''].filter(Boolean).join(' · ')));
+      ul.appendChild(li);
+    }
+    out.push(ul);
+  } else out.push(el('p', 'xa-dim', '— none in the PC post'));
+  // the payout / pass math (checks), then every rule folded
+  out.push(el('h3', 'xa-h3', T.funded ? 'Payout math' : 'Pass math'));
   const ul = el('ul', 'xa-math'); for (const l of dateMath(T)) ul.appendChild(el('li', /^×/.test(l) ? 'no' : /^✓/.test(l) ? 'ok' : '', l)); out.push(ul);
-  const R = RULES[T.kind];
-  out.push(el('h3', 'xa-h3', `MFFU rules · ${R ? R.title : T.planLabel}`));
-  const dl = el('dl', 'xa-rules'); for (const [k, v] of R ? R.rows : []) dl.append(el('dt', null, k), el('dd', null, v)); out.push(dl);
-  const cm = el('ul', 'xa-common'); for (const l of COMMON) cm.appendChild(el('li', null, l)); out.push(cm);
-  out.push(el('p', 'xa-fine', `${demo ? 'EXAMPLE numbers. ' : ''}Rules from MFFU's help center, last full check ${RULES_CHECKED}. Numbers: ${T.source.text}, ${T.source.age}. Read only: nothing here places, arms or changes anything.`));
+  const det = el('details', 'xa-all'); det.appendChild(el('summary', null, 'All MFFU rules'));
+  const R = RULES[T.kind], dl2 = el('dl', 'xa-rules'); for (const [a, b] of R ? R.rows : []) dl2.append(el('dt', null, a), el('dd', null, b));
+  const cm = el('ul', 'xa-common'); for (const l of COMMON) cm.appendChild(el('li', null, l));
+  det.append(dl2, cm); out.push(det);
+  out.push(el('p', 'xa-fine', `${demo ? 'DEMO numbers. ' : ''}${T.source.text} · ${T.source.age} · rules checked ${RULES_CHECKED} · read only`));
   return out;
 }
 
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  s.appendChild(el('div', 'x-skel x-skel--box xa-skf'));
-  for (let i = 0; i < 4; i++) s.appendChild(el('div', 'x-skel x-skel--box xa-skt'));
+  s.appendChild(el('div', 'xa-sk0 xa-skf')); for (let i = 0; i < 2; i++) s.appendChild(el('div', 'xa-sk0 xa-skt'));
   host.appendChild(s);
 }
 
 function render(host, W, demo, openTile, nowS) {
   host.textContent = '';
   if (W.banner) { const b = el('div', 'xa-banner xa-' + W.banner.level); b.setAttribute('role', 'alert'); b.append(el('b', null, W.banner.title), el('span', null, W.banner.text)); host.appendChild(b); }
-  host.appendChild(fleetCard(W, demo));
-  if (!W.tiles.length) { host.appendChild(DS().empty({ title: 'No accounts yet', text: 'The PC has not reported and no account is on the plan.' })); return; }
+  host.appendChild(fleetHead(W, demo));
+  if (!W.tiles.length) { host.appendChild(el('p', 'xa-empty', '— no accounts yet')); return; }
   const g = el('div', 'xa-grid'); g.setAttribute('aria-label', 'Each account');
-  for (const T of W.tiles) g.appendChild(tileEl(T, openTile, demo, nowS));
+  W.tiles.forEach((T, i) => { const v = vault(T, openTile, demo, nowS); v.style.setProperty('--i', String(i)); g.appendChild(v); });
   host.appendChild(g);
-  host.appendChild(el('p', 'xa-fine', demo ? 'EXAMPLE numbers (demo): not your accounts. Tap a tile for its rules and payout math.' : "Funded accounts show MFFU's way: profit from $0. Tap a tile for its rules and the payout date math."));
+  if (demo) host.appendChild(el('p', 'xa-fine', 'DEMO numbers · not your accounts'));
 }
 
 // ------------------------------------------------------------------------------------------------ loading
@@ -445,7 +618,7 @@ async function load(base, feed) {
 
 export function mount(host, ctx) {
   const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
-  host.classList.add('xacc', 'x-root');
+  host.classList.add('xacc', 'x-root', 'xa-v6');
   let timer = 0, alive = true, data = null, demo = !!C.demo, sh = null, lastW = null;
   const openTile = (T) => {
     const d = DS();
@@ -460,7 +633,7 @@ export function mount(host, ctx) {
     let W = null; try { W = build(demo ? demoFeed(t) : data, t); } catch (e) { W = null; }
     // never blank: nothing at all from the site -> the labelled example; a throw -> an honest line
     if (W && !demo && !W.tiles.length) { demo = true; W = build(demoFeed(t), t); }
-    if (!W) { host.textContent = ''; host.appendChild(DS().empty({ kind: 'error', title: 'The accounts could not be read right now', text: 'They refresh by themselves.' })); return; }
+    if (!W) { host.textContent = ''; host.appendChild(el('p', 'xa-empty', '— accounts not readable right now · retrying')); return; }
     lastW = W; render(host, W, demo, openTile, t);
     host.dataset.state = demo ? 'demo' : 'live';
   };
