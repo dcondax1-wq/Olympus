@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash7", "cockpit")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash8", "cockpit")
 NOW = 1796307420                       # Thu 2026-12-03 09:17 ET (14:17 UTC)
 
 
@@ -107,6 +107,12 @@ def browser(shots):
                 check("c1 every scenario draws" + tag, n["cards"] == 6 and n["lad"] == 4 and n["demo"] == 6, n)
                 check("c2 the stale card wears STALE" + tag, n["stale"] >= 1)
                 check("c3 flat + bot done: LIT done for today" + tag, n["flat"] == ["LIT done for today"], n["flat"])
+                fb = p.evaluate("""() => { const f = document.querySelector('.xc-flat:not(.xc-none)'); return [[...f.querySelectorAll('.xc-bot-t b')].map((e) => e.textContent), [...f.querySelectorAll('.xc-bot-t span')].map((e) => e.textContent),
+                  (f.querySelector('.xc-replay .ln') || { getAttribute: () => '' }).getAttribute('points').split(' ').length, /blitz/i.test(f.textContent)]; }""")
+                check("c20 v8 flat: per-bot rings LIT (done · 02:00 ET) + ATLAS (armed, from the glance), the last trade replayed from its real path" + tag,
+                      fb[0] == ["LIT", "ATLAS"] and fb[1] == ["done · 02:00 ET", "armed"] and fb[2] >= 3 and not fb[3], fb)
+                tr = p.evaluate("(document.querySelector('#xc-long .xc-trail polyline:not(.g)') || { getAttribute: () => '' }).getAttribute('points').split(' ').length")
+                check("c21 v8 live: the trade's real path since entry is drawn (poster SVG trail; the 3D tube uses the same points)" + tag, tr >= 3, tr)
                 ft = p.evaluate("document.querySelector('.xc-flat').textContent")
                 check("c3b flat: the $ is labelled bot fills, NinjaTrader's day $ on its own labelled line, done for today" + tag,
                       "Result (bot fills)" in ft and "NinjaTrader day +$2,229" in ft and "Bot:" not in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
@@ -168,6 +174,13 @@ def browser(shots):
               const t0 = Date.now(); while (Date.now() - t0 < 2000 && !el.querySelector('.xc-none')) await new Promise((r) => setTimeout(r, 100));
               const out = [!!el.querySelector('.xc-none'), Date.now() - t0]; delete window.NQCHART; el.remove(); return out; }""")
             check("c19 critic v7 P0: the chart answered 'no report' before the cockpit mounted -> 'No open trade' at once (no endless skeleton, no own fetch)", nc[0] and nc[1] < 1500, nc)
+            bu = []
+            for sc in ("fill", "tp", "long"):
+                p.goto(f"{origin}/nq/lab-cockpit.html?demo=1&s={sc}")
+                p.wait_for_selector(".xc-card"); p.wait_for_timeout(2500)
+                bu.append(p.evaluate("window.NQX.cockpit.bursts().map((k) => k.split(':')[0])"))
+            check("c22 v8 particles only on REAL fresh events: a fill <= 5 min (orders), a target hit <= 5 min (money); none for a 41-min-old trade",
+                  bu[1] in (["tp"], []) and bu[2] == [] and (bu[0] == ["fill"] or bu[0] == []), bu)
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
             if shots:
