@@ -166,6 +166,13 @@ def browser() -> None:
         p.wait_for_function("document.getElementById('vFiber').__nqgl.frames > 1", timeout=15000)
         p.evaluate("document.getElementById('vHolo').scrollIntoView({block: 'center'})")
         p.wait_for_function("document.getElementById('vHolo').__nqgl.frames > 1", timeout=15000)
+        vis = p.evaluate("""(async () => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:150px'; document.body.appendChild(el);
+          let mesh, child; const h = NQX.gl.view(el, c => { mesh = new c.THREE.Mesh(new c.THREE.BoxGeometry(1, 1, 1), new c.THREE.MeshBasicMaterial({ color: 0x9d59ee }));
+            child = new c.THREE.LineSegments(new c.THREE.EdgesGeometry(mesh.geometry), new c.THREE.LineBasicMaterial({ color: 0xf1c14b })); mesh.add(child);
+            const sp = c.h.glowSprite('gold', 0.5); mesh.add(sp); c.scene.add(mesh); return {}; });
+          for (let i = 0; i < 80 && !(el.__nqgl && el.__nqgl.frames > 0); i++) await new Promise(r => setTimeout(r, 100));
+          const out = [el.__nqgl.frames, mesh.visible, child.visible]; h.remove(); el.remove(); return out; })()""")
+        check("b7. warm-up leaves a mesh with renderable children visible (cockpit's bug)", vis[0] > 0 and vis[1] is True and vis[2] is True, vis)
         check("b7. plasma core, fiber and holo views (with post-FX) all draw; 0 page errors, 0 console errors",
               not errs and not cerr, (errs, cerr[:3]))
         ctx.close()

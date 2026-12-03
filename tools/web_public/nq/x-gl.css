@@ -30,4 +30,4 @@ html.nqgl-off .nqgl-canvas { display: none; }
 @media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
 /* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */
 html.nqgl-show .nqgl-canvas { opacity: 1; }
-.nqgl-hole { background-color: rgba(22, 19, 30, .22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nqgl-hole { background-color: transparent !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

@@ -58,3 +58,20 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - Views draw only on screen; `.nqgl-drawn` + `nqx-gl-drawn` on the first frame; a 4 s watchdog shows your poster if not.
 - Posters for 3D off (reduced motion, motion switch, Save-Data, no WebGL, slow phone). Never blank.
 - Anything that looks like data must be data: the ridge, the arc and ring values come from real numbers only.
+
+## Head 2 (11:15 ET): lane feedback
+- `NQX.gl.world.weather({band: 'calm'|'normal'|'storm', intensity 0..1})` (market, real VIX only): fog thickens with intensity,
+  the sky darkens, lightning flashes only in 'storm'. `weather(null)` clears.
+- `NQX.gl.world.clock(v)`: hand the real session clock 0..1 (worlds); `null` = no session (halt / weekend: no gold);
+  `undefined` = x-gl's own RTH clock (weekends now show no gold either).
+- `NQX.gl.world.horizonY()`: where the horizon sits on screen now (0 top .. 1 bottom).
+- Sky: aurora curtains (never a void); terrain: gold crests, violet valleys, contours on mountains only.
+- Ribbon: brighter (gold reads #f1c14b at full alpha).
+- FIX (cockpit): the warm-up could leave a mesh with renderable children (edges, sprites) invisible. Visibility is now restored
+  exactly; regression test added.
+- Warm-up: every object's shader compile is submitted first (KHR_parallel_shader_compile = off the main thread where the
+  driver has it), then each finishes in its own slice. Lane setups and posters run in their own idle task, not inside the
+  lane's view() call.
+- DIRECT mode (weak GPUs / slow copies): every painted ancestor of the view up to the page gets `.nqgl-hole` (transparent,
+  no blur), so the 3D shows at full colour (measured: identical to copy mode). Design: in `.nqgl-hole`, card pseudo-element
+  fills that cover the interior should go transparent too. Weak GPUs also get a half-res world.
