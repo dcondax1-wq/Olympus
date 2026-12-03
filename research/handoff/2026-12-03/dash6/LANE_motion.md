@@ -1,0 +1,6 @@
+YOUR LANE: motion = PERFORMANCE + MOTION GUARDIAN (branch dash-motion from origin/dash-frame).
+1) Build the budget harness tests/test_dash_v6_budget.py: load nq/v5.html with all lanes at 390 (iPhone UA, DPR 2/3), CPU throttle 4x (CDP Emulation.setCPUThrottlingRate), real-shape fixture; measure first-screen KB + requests, LCP, CLS, long tasks > 120 ms, scroll fps (rAF timing during a scripted scroll through every section), WebGL contexts (must be 1), JS heap; print a table per lane. Run it every ~45 min on the newest lane heads (fetch origin/dash-*) and SEND each lane its concrete fixes directly (send_message to its session; ids in the brief). Cc the lead a 5-line summary each round.
+2) Own the shared motion layer nq/x-motion.js/.css: section transitions, the odometer number tick (NQX.motion.tick(el, from, to)), press states, a spring helper, the gyro/touch tilt helper for cards (NQX.motion.tilt(el)), low-power + reduced-motion switches (one setting the user can toggle; persisted in localStorage with try/catch). Coordinate with design (it owns looks; you own timing/perf).
+Truth/never-blank rules apply. Report heads to the lead.
+
+Start now. First message the lead your plan in 5 lines.

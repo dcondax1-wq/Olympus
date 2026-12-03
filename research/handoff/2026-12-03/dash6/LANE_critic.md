@@ -1,0 +1,5 @@
+YOUR LANE: critic = DESIGN CRITIC (branch dash-critic from origin/dash-frame, only screenshots + a report file + tools/dash_shots.py).
+Every ~45 min: build the preview locally from the newest heads (origin/dash-frame + every origin/dash-<lane> merged in a scratch branch, never pushed elsewhere), screenshot every section at 390x844 (DPR 2) and 1440, real-shape data, and judge it against the owner's ask ("looks like 2000's" -> make it 2026 world-class, 3D, organized) and the benchmarks in the brief. For each lane send ONE short message (send_message to its session id) with the top 3 concrete fixes (what, where, how: spacing, hierarchy, contrast, too much text, weak 3D, inconsistent tokens, misaligned grid, ugly empty states), ranked. Be specific and visual, not generic. Push the shots to research/handoff/2026-12-03/dash6/critic/round<N>/ and a 1-page scorecard (each section 1-10) to the lead every round.
+Also check consistency across sections: same card style, same age chips, same number sizes, same icon set, dock order Command · Trade · Accounts · Brain · Market · Data Ports · Journal · Perf · System.
+
+Start now. First message the lead your plan in 5 lines.

@@ -1,0 +1,7 @@
+YOUR LANE: ports = the DATA PORTS section (branch dash-ports from origin/dash-frame). Every data feed the dashboard and the bot depend on, as a living patch-bay.
+- One "port" per feed: PC status post (ntfy le-live), chart posts (bars), NinjaTrader state (from the PC post), home.json, brief.json, econ calendar, weekahead, liquidity map, VIX/regime/bias, trades.json upload, week_review.json, data_health.json, the site build version. Each: status LED (live/late/STALE/down), age, last value in plain words, expected cadence, an arrival sparkline (last N arrivals when you can tell), and on tap: what it feeds and why it matters in one line.
+- 3D: a patch-bay / server-rack scene via NQX.gl.view (one shared context): cables from each port into a central core, light pulses travel along a cable when that feed updates; a stale port glows red and its cable goes dark. 2D poster fallback.
+- Header: "11 of 13 feeds live" style health score. Must tell the TRUTH: today trades.json stops 11-18, brief levels ~Nov 30, bias Dec 1, LIT regime Nov 27 are stale: they must show STALE with the date.
+- Nothing invented: if a feed's cadence is unknown, say so. Read data_health.json and the market/system lanes' code for existing staleness logic; reuse. Module nq/x-ports.js/.css, NQX.ports.mount(el, ctx), lab nq/lab-ports.html, tests/test_dash_ports.py. Note for the lead any feed that is broken at the source (with the file that writes it).
+
+Start now. First message the lead your plan in 5 lines.
