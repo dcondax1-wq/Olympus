@@ -21,9 +21,6 @@ const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const usd = A.money;
 const HIDE = /blitz|acctc|acctrb/i;
-const SVG = 'http://www.w3.org/2000/svg';
-const REDUCED = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
-let UID = 0;
 
 // ------------------------------------------------------------------------------------------------ names (lane names only)
 export const LANE_NAME = { zlarior: 'Builder 50K', atlas: 'ATLAS 25K', fresh25: '25K #2', rapid1: 'Rapid #1' };
@@ -176,12 +173,14 @@ export function build(src, t) {
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
   const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, coach) : home;
-  const accts = D.accounts(h, S.biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
+  // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
+  const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
+  const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
   const k7 = K7.rows(lite, t).filter((r) => !HIDE.test(String(r.id))), et = etNow(t);
-  const ctx = { ntTruth: D.ntTruth, lite, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
+  const ctx = { ntTruth: D.ntTruth, lite, biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
   const M = A.build(accts, k7, ctx);
   let pay = [];
-  try { pay = coach ? payModel(lite, h, S.biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
+  try { pay = coach ? payModel(lite, h, biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
   const used = {}, tiles = [];
   for (const c of M.cards) {
     if (HIDE.test(`${c.key} ${c.name}`)) continue;
@@ -203,6 +202,10 @@ export function build(src, t) {
     spentLo: lo, spentHi: hi, spentText: lo === null ? 'not recorded' : hi !== lo ? `${usd(lo)}-${usd(hi)}` : usd(lo),
     net: lo === null ? null : { lo: earnedUsd - hi, hi: earnedUsd - lo }, earnedUsd,
     today: T.today, todayText: T.todayText, todayLvl: T.todayLvl,
+    // THE account count + armed status for the whole page (lead 12-03): real accounts (tiles), not lanes or bots
+    n: tiles.length, nLive: tiles.filter((x) => x.has).length, armed: tiles.filter((x) => x.armed.state === 'armed').length,
+    on: tiles.filter((x) => x.armed.state === 'on').length, off: tiles.filter((x) => x.armed.state === 'off').length,
+    reportT: M.pc.ageS === null ? null : t - M.pc.ageS,
   };
   // acctcore's 7-day banner names accounts by their PC name: the same alert here with lane names only (public site)
   const risk = tiles.filter((x) => x.clock && x.clock.lvl === 'bad');
@@ -243,173 +246,135 @@ export function demoFeed(nowS) {
   return { home: {}, lite, biz, payday: null, forecast: null, ledger: { updated: today, total_usd: { lo: 295, hi: 315 } } };
 }
 
-// ------------------------------------------------------------------------------------------------ drawing
+// ------------------------------------------------------------------------------------------------ drawing (DASH v5 design system: window.NQX.design)
+// Compact by contract (lead 12-03): 4-6 tiles fit one 390 px screen; every detail lives in the bottom sheet. Flat by contract: no 3D in this lane.
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
-function sv(tag, attrs) { const e = document.createElementNS(SVG, tag); for (const k in attrs || {}) e.setAttribute(k, String(attrs[k])); return e; }
-const pctW = (f) => `${Math.round(Math.max(0, Math.min(1, f || 0)) * 1000) / 10}%`;
+const clamp01 = (f) => Math.max(0, Math.min(1, num(f) || 0));
 
-function stat(label, value, sub, cls) {
-  const d = el('div', 'xa-stat ' + (cls || ''));
-  d.append(el('span', 'xa-k', label), el('b', 'xa-v', value));
-  if (sub) d.appendChild(el('small', 'xa-s', sub));
-  return d;
-}
-function fleetBox(W, demo) {
-  const f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
-  const head = el('div', 'xa-fhead');
-  head.append(el('h2', 'xa-title', 'Accounts wall'), el('span', 'xa-age xa-' + (demo ? 'warn' : W.pc.level), demo ? 'EXAMPLE numbers' : W.pc.text));
-  box.appendChild(head);
-  const g = el('div', 'xa-fgrid');
-  g.appendChild(stat('Funded room', f.room === null ? '-' : usd(f.room), f.roomN ? `above the floor · ${f.roomN} funded` : 'no funded account yet', 'gold'));
-  const ev = stat('Eval progress', f.evalMade === null ? '-' : usd(f.evalMade, true), f.evalN ? `of ${usd(f.evalNeed)} · ${Math.round((f.evalFrac || 0) * 100)}% across ${f.evalN} eval${f.evalN === 1 ? '' : 's'}` : 'no eval reporting', 'violet');
-  const tr = el('i', 'xa-mini'), fl = el('i'); fl.style.width = pctW(f.evalFrac); tr.appendChild(fl); ev.appendChild(tr);
-  g.appendChild(ev);
-  g.appendChild(stat('Payouts banked', f.paid === null ? '$0' : usd(f.paid), f.paidText, f.paid ? 'mint' : ''));
-  const net = f.net;
-  g.appendChild(stat('Spent vs earned', net ? (net.lo === net.hi ? usd(net.lo, true) : `${usd(net.lo, true)}`) : '-',
-    net ? `earned ${usd(f.earnedUsd)} − spent ${f.spentText}` : 'cost not recorded', net && net.hi < 0 ? 'red' : 'mint'));
-  box.appendChild(g);
+// a tiny stand-in when x-design.js did not load: same calls, plain looks (never blank)
+const FALLBACK = {
+  age(ts, o) { const s = el('span', 'x-age xa-age'); const set = () => { const a = ts == null ? null : Date.now() / 1000 - ts; s.textContent = o && o.demo ? 'DEMO data' : a === null ? 'no data' : A.ago(a); }; set(); return { el: s, update: set }; },
+  ring(o) { const w = el('div', 'x-ring xa-fring'); w.append(el('b', 'x-ring__val', o.text), el('span', 'x-ring__lbl', o.label || '')); return { el: w }; },
+  bar(o) { const w = el('div', 'x-bar xa-fbar'), tr = el('div', 'x-bar__track'), f = el('i', 'x-bar__fill'); f.style.width = `${Math.round(clamp01(o.value) * 100)}%`; tr.appendChild(f); w.appendChild(tr); return { el: w }; },
+  pill(state, text) { const p = el('span', 'x-pill x-pill--sm', text); p.dataset.state = state; return p; },
+  grid(items) { const g = el('div', 'x-grid'); for (const it of items) { const m = el('div', 'x-metric'); m.append(el('span', 'x-metric__k', it.k), el('b', 'x-metric__v', it.v), el('span', 'x-metric__s', it.s || '')); g.appendChild(m); } return g; },
+  empty(o) { return el('p', 'x-empty', o.title || 'No data yet'); },
+  sheet() {
+    const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', '✕'), body = el('div', 'x-sheet__body');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    const hd = el('div', 'x-sheet__head'); hd.append(h, x); sh.append(hd, body); back.hidden = sh.hidden = true;
+    let open = false; const key = (e) => { if (e.key === 'Escape') close(); };
+    function close() { open = false; back.hidden = sh.hidden = true; document.removeEventListener('keydown', key); }
+    back.addEventListener('click', close); x.addEventListener('click', close);
+    return { el: sh, body, open() { if (!sh.parentNode) document.body.append(back, sh); open = true; back.hidden = sh.hidden = false; document.addEventListener('keydown', key); x.focus(); }, close, isOpen: () => open };
+  },
+};
+const DS = () => (typeof window !== 'undefined' && window.NQX && window.NQX.design && window.NQX.design.bar ? window.NQX.design : FALLBACK);
+const PILL = { armed: ['go', 'ARMED'], on: ['wait', 'ON'], off: ['halt', 'OFF'], unknown: ['off', 'NO REPORT'] };
+const AGE = { fresh: A.PC_FRESH_S, stale: A.PC_OLD_S };   // the PC posts every 15 min: fresh <= 20 min, old > 60 min
+
+function fleetCard(W, demo) {
+  const f = W.fleet, d = DS(), box = el('section', 'x-card x-card--raise xa-fleet');
+  box.setAttribute('aria-label', 'All accounts together');
+  const hd = el('header', 'x-card__head xa-fhead');
+  const tt = el('div', 'xa-ftitle');
+  tt.append(el('h2', 'x-card__title', 'Accounts'),
+    el('span', 'xa-count', `${f.n} account${f.n === 1 ? '' : 's'} · ${f.armed} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`));
+  hd.append(tt, d.age(W.fleet.reportT, { demo, ...AGE }).el);
+  box.appendChild(hd);
+  const net = f.net, k = (v) => (Math.abs(v) >= 1000 ? `$${Math.round(v / 100) / 10}K` : usd(v));
+  box.appendChild(d.grid([
+    { k: 'Room', v: f.room === null ? '-' : usd(f.room), s: f.roomN ? `${f.roomN} funded` : 'none funded' },
+    { k: 'Evals', v: f.evalMade === null ? '-' : usd(f.evalMade, true), s: f.evalN ? `${Math.round((f.evalFrac || 0) * 100)}% of ${k(f.evalNeed)}` : 'none reporting', tone: f.evalMade > 0 ? 'up' : f.evalMade < 0 ? 'dn' : '' },
+    { k: 'Banked', v: f.paid === null ? '$0' : usd(f.paid), s: f.paidN ? `${f.paidN} payout${f.paidN === 1 ? '' : 's'}` : 'none yet', tone: f.paid > 0 ? 'up' : '' },
+    { k: 'Net', v: net ? usd(net.lo, true) : '-', s: net ? `earned ${usd(f.earnedUsd)}` : 'no cost data', tone: net && net.hi < 0 ? 'dn' : net ? 'up' : '' },
+  ]));
   const t = el('p', 'xa-today');
-  t.append(el('span', null, 'Today, all accounts '), el('b', 'xa-' + f.todayLvl, f.todayText));
+  t.append(el('span', null, net ? `Spent ${f.spentText} · earned ${usd(f.earnedUsd)}` : 'Costs not recorded'),
+    el('b', 'x-num xa-' + f.todayLvl, `${f.todayText} today`));
   box.appendChild(t);
   return box;
 }
 
-function ringSvg(frac, id) {
-  const r = 38, C = 2 * Math.PI * r, f = frac === null || frac === undefined ? 0 : Math.max(0, Math.min(1, frac));
-  const s = sv('svg', { viewBox: '0 0 96 96', width: 96, height: 96, 'aria-hidden': 'true', class: 'xa-rsvg' });
-  const defs = sv('defs'), lg = sv('linearGradient', { id, x1: '0', y1: '0', x2: '1', y2: '1' });
-  lg.append(sv('stop', { offset: '0', 'stop-color': '#f1c14b' }), sv('stop', { offset: '1', 'stop-color': '#77db89' }));
-  defs.appendChild(lg); s.appendChild(defs);
-  s.append(sv('circle', { cx: 48, cy: 48, r, class: 'xa-rtrack' }));
-  const arc = sv('circle', { cx: 48, cy: 48, r, class: 'xa-rarc', stroke: `url(#${id})`, 'stroke-dasharray': `${(C * f).toFixed(2)} ${(C * (1 - f) + 0.01).toFixed(2)}`, transform: 'rotate(-90 48 48)' });
-  s.appendChild(arc);
-  return s;
-}
-
-function tileEl(T, onOpen) {
-  const art = el('article', `xa-tile xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata'));
+function tileEl(T, onOpen, demo, nowS) {
+  const d = DS(), art = el('article', `x-card xa-tile xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata'));
   art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
-  art.setAttribute('aria-label', `${T.name}, ${T.stageText}. Tap for the rules and the payout date math.`);
-  // head: name, stage, armed pill
-  const hd = el('header', 'xa-th');
-  const nm = el('div', 'xa-nm'); nm.appendChild(el('b', null, T.name)); if (T.planLabel !== T.name) nm.appendChild(el('small', null, T.planLabel));
-  hd.append(nm, el('span', 'xa-stage', T.stageText), el('span', 'xa-pill xa-p-' + T.armed.state, T.armed.text));
-  art.appendChild(hd);
-  // balance + today
-  const bl = el('div', 'xa-bal');
-  const b1 = el('div'); b1.append(el('span', 'xa-k', 'Balance'), el('b', 'xa-big', T.balance), el('small', 'xa-s', T.balanceSub));
-  const b2 = el('div', 'xa-tod'); b2.append(el('span', 'xa-k', 'Today'), el('b', 'xa-mid xa-' + T.today.lvl, T.today.text));
-  bl.append(b1, b2); art.appendChild(bl);
-  // body: room gauge (left) + progress ring (right)
-  const body = el('div', 'xa-body');
-  const rm = el('div', 'xa-room xa-r-' + T.room.lvl);
-  rm.append(el('span', 'xa-k', 'Room to the floor'), el('b', 'xa-huge', T.room.text));
-  const gauge = el('div', 'xa-gauge'); gauge.setAttribute('role', 'img');
-  gauge.setAttribute('aria-label', T.room.frac === null ? 'Room: not reported' : `Room ${T.room.text} of ${T.room.of}, ${Math.round(T.room.frac * 100)} percent`);
-  const gf = el('i', 'xa-gfill'); gf.style.setProperty('--w', pctW(T.room.frac)); gauge.append(el('i', 'xa-gfloor'), gf);
-  rm.append(gauge, el('small', 'xa-s', T.room.frac === null ? 'not reported' : `of ${T.room.of} max loss · ${Math.round(T.room.frac * 100)}% left`));
-  if (T.room.note) rm.appendChild(el('small', 'xa-s xa-note', T.room.note));
-  const rg = el('div', 'xa-ring'); rg.setAttribute('role', 'img');
-  rg.setAttribute('aria-label', `${T.ring.big} ${T.ring.unit}${T.ring.pct === null ? '' : `, ${T.ring.pct} percent`}`);
-  rg.appendChild(ringSvg(T.ring.frac, `xa-g${++UID}`));
-  const mid = el('div', 'xa-rmid'); mid.append(el('b', null, T.ring.big), el('small', null, T.ring.unit), el('em', null, T.ring.pct === null ? '' : `${T.ring.pct}%`));
-  rg.appendChild(mid);
-  body.append(rm, rg); art.appendChild(body);
-  // consistency bar + days
-  const cs = el('div', 'xa-cons' + (T.cons.none ? ' xa-none' : T.cons.ok === false ? ' xa-bad' : ' xa-ok'));
-  cs.appendChild(el('span', 'xa-k', T.cons.none ? 'Consistency' : `Consistency · best day ≤ ${Math.round(T.cons.rule * 100)}%`));
-  if (!T.cons.none) {
-    const bar = el('div', 'xa-cbar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', T.cons.text);
-    const cf = el('i', 'xa-cfill'); cf.style.setProperty('--w', pctW(T.cons.frac));
-    const ln = el('i', 'xa-cline'); ln.style.left = pctW(T.cons.rule);
-    bar.append(cf, ln); cs.appendChild(bar);
+  art.setAttribute('aria-label', `${T.name}, ${T.stageText}, room ${T.room.text}. Open the rules and the payout date math.`);
+  // row 1: name + stage, the balance under it | the armed pill + today's $
+  const r1 = el('div', 'xa-r1'), nm = el('div', 'xa-nm');
+  const line = el('div', 'xa-nml'); line.append(el('b', null, T.name), el('span', 'xa-stage', T.stageText));
+  const bl = el('span', 'xa-bal x-num', `${T.balance}${T.funded ? ' profit' : ''} · `);
+  bl.appendChild(el('b', 'xa-tod xa-' + T.today.lvl, T.today.text === '-' ? 'today -' : `${T.today.text} today`));
+  nm.append(line, bl);
+  const rt = el('div', 'xa-rt'), pv = PILL[T.armed.state] || PILL.unknown;
+  const src = el('span', 'xa-src');
+  src.append(el('span', null, T.source.text), d.age(T.source.ageS === null ? null : nowS - T.source.ageS, { demo, ...AGE }).el);
+  rt.append(d.pill(pv[0], pv[1], { sm: true }), src);
+  r1.append(nm, rt); art.appendChild(r1);
+  // row 2: room to the floor ($ + floor gauge) | the ring to pass / to the next payout
+  const r2 = el('div', 'xa-r2'), rm = el('div', 'xa-room xa-r-' + T.room.lvl);
+  const rl = el('div', 'xa-rl'); rl.append(el('b', 'xa-huge x-num', T.room.text), el('span', 'xa-rof', T.room.frac === null ? 'room: not reported' : `room · ${Math.round(T.room.frac * 100)}% of ${T.room.of}`));
+  rm.append(rl, d.bar({ kind: 'floor', value: T.room.frac ?? 0, label: '', floor: 0 }).el);
+  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 58, stroke: 6, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
+  rg.el.classList.add('xa-ring');
+  r2.append(rm, rg.el); art.appendChild(r2);
+  // row 3: consistency micro-bar, traded days, data source + age
+  const r3 = el('div', 'xa-r3');
+  const cs = el('span', 'xa-cons' + (T.cons.none ? ' xa-cnone' : T.cons.ok === false ? ' xa-cbad' : ' xa-cok'));
+  if (T.cons.none) cs.textContent = 'No consistency rule';
+  else {
+    const mb = el('i', 'xa-cbar'), fl = el('i', 'xa-cfill'), ln = el('i', 'xa-cline');
+    fl.style.width = `${Math.round(clamp01(T.cons.frac) * 100)}%`; ln.style.left = `${Math.round(T.cons.rule * 100)}%`; mb.append(fl, ln);
+    mb.setAttribute('role', 'img'); mb.setAttribute('aria-label', T.cons.text);
+    cs.append(mb, el('span', 'x-num', T.cons.frac === null ? `best day ≤ ${Math.round(T.cons.rule * 100)}%` : `best day ${Math.round(T.cons.frac * 100)}%/${Math.round(T.cons.rule * 100)}%`));
   }
-  cs.appendChild(el('small', 'xa-s', T.cons.text));
-  art.appendChild(cs);
-  const dy = el('div', 'xa-days' + (T.days.ok ? ' xa-ok' : ' xa-warn'));
-  const dots = el('span', 'xa-dots'); dots.setAttribute('aria-hidden', 'true');
-  const nd = T.days.need || 0, nn = T.days.n || 0;
-  for (let i = 0; i < Math.min(8, Math.max(nd, nn)); i++) dots.appendChild(el('i', i < nn ? 'on' : ''));
-  dy.append(el('span', 'xa-k', 'Traded days'), dots, el('small', 'xa-s', T.days.text));
-  art.appendChild(dy);
-  // foot: data source + age, 7-day clock
-  const ft = el('footer', 'xa-tf');
-  const so = el('span', 'xa-src xa-' + T.source.lvl); so.append(el('i', 'xa-dot'), el('span', null, `${T.source.text} · ${T.source.age}`));
-  ft.appendChild(so);
-  if (T.clock) ft.appendChild(el('span', 'xa-k7 xa-' + T.clock.lvl, `7-day: ${T.clock.text}`));
-  art.appendChild(ft);
-  const open = () => onOpen(T, art);
+  const dy = el('span', 'xa-days x-num' + (T.days.ok ? ' xa-ok' : ' xa-warn'),
+    T.days.need === null ? `${T.days.n ?? '-'} days` : T.days.ok ? `${T.days.n} days ✓` : `${T.days.n ?? '-'}/${T.days.need} days`);
+  dy.title = T.days.text;
+  r3.append(cs, dy); art.appendChild(r3);
+  if (T.clock && T.clock.lvl !== 'ok') art.appendChild(el('p', 'xa-k7 xa-' + T.clock.lvl, `7-day rule: ${T.clock.text}`));
+  const open = () => onOpen(T);
   art.addEventListener('click', open);
   art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  if (!REDUCED) tilt(art);
   return art;
 }
 
-function tilt(node) {
-  let fine = false; try { fine = matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (_) { /* old Safari */ }
-  if (!fine) return;
-  let raf = 0;
-  node.addEventListener('pointermove', (e) => {
-    const r = node.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => { node.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`); node.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`); node.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`); });
-  });
-  node.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); node.style.removeProperty('--rx'); node.style.removeProperty('--ry'); });
-}
-
-function sheet(root) {
-  const wrap = el('div', 'xa-sheetwrap'); wrap.hidden = true;
-  const back = el('div', 'xa-back'); const box = el('div', 'xa-sheet'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.tabIndex = -1;
-  wrap.append(back, box); root.appendChild(wrap);
-  let last = null;
-  const close = () => { wrap.classList.remove('xa-in'); setTimeout(() => { wrap.hidden = true; }, REDUCED ? 0 : 260); if (last) try { last.focus(); } catch (_) { /* gone */ } };
-  back.addEventListener('click', close);
-  wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  return {
-    open(T, from) {
-      last = from; box.textContent = '';
-      box.setAttribute('aria-label', `${T.name}: rules and payout date math`);
-      const grab = el('i', 'xa-grab'); grab.setAttribute('aria-hidden', 'true');
-      const h = el('header', 'xa-sh'); const x = el('button', 'xa-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', close);
-      const tt = el('div'); tt.append(el('b', null, T.name), el('small', null, `${T.stageText} · ${(RULES[T.kind] || { title: T.planLabel }).title}`));
-      h.append(tt, x); box.append(grab, h);
-      const sum = el('div', 'xa-shsum');
-      sum.append(stat('Balance', T.balance, T.balanceSub), stat('Room', T.room.text, T.room.of ? `of ${T.room.of}` : ''), stat(T.funded ? 'To payout' : 'To pass', T.ring.big, T.ring.sub || ''));
-      box.appendChild(sum);
-      box.appendChild(el('h3', 'xa-h3', T.funded ? 'Next payout: the date math' : 'To pass: the math'));
-      const ul = el('ul', 'xa-math'); for (const l of dateMath(T)) ul.appendChild(el('li', /^×/.test(l) ? 'no' : /^✓/.test(l) ? 'ok' : '', l)); box.appendChild(ul);
-      const R = RULES[T.kind];
-      box.appendChild(el('h3', 'xa-h3', `MFFU rules · ${R ? R.title : T.planLabel}`));
-      const tb = el('dl', 'xa-rules');
-      for (const [k, v] of R ? R.rows : []) { tb.append(el('dt', null, k), el('dd', null, v)); }
-      box.appendChild(tb);
-      const cm = el('ul', 'xa-common'); for (const l of COMMON) cm.appendChild(el('li', null, l)); box.appendChild(cm);
-      box.appendChild(el('p', 'xa-fine', `Rules from MFFU's help center, last full check ${RULES_CHECKED}. Data: ${T.source.text}, ${T.source.age}. Read only: nothing here places, arms or changes anything.`));
-      wrap.hidden = false; void wrap.offsetWidth; wrap.classList.add('xa-in');
-      try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
-    },
-    close,
-  };
+function sheetBody(T, demo) {
+  const d = DS(), out = [];
+  out.push(el('p', 'xa-shsub', `${T.stageText} · ${(RULES[T.kind] || { title: T.planLabel }).title}`));
+  out.push(d.grid([
+    { k: 'Balance', v: T.balance, s: T.balanceSub }, { k: 'Room', v: T.room.text, s: T.room.of ? `of ${T.room.of} max loss` : '' },
+    { k: T.funded ? 'To payout' : 'To pass', v: T.ring.big, s: T.ring.sub || '' }, { k: 'Today', v: T.today.text, tone: T.today.lvl === 'ok' ? 'up' : T.today.lvl === 'bad' ? 'dn' : '' },
+    { k: 'Consistency', v: T.cons.none ? 'none' : T.cons.frac === null ? '-' : `${Math.round(T.cons.frac * 100)}%`, s: T.cons.text, tone: T.cons.ok === false ? 'dn' : '' },
+    { k: 'Traded days', v: T.days.n === null ? '-' : String(T.days.n), s: T.days.text },
+  ], { cols: 3 }));
+  out.push(el('h3', 'xa-h3', T.funded ? 'Next payout: the date math' : 'To pass: the math'));
+  const ul = el('ul', 'xa-math'); for (const l of dateMath(T)) ul.appendChild(el('li', /^×/.test(l) ? 'no' : /^✓/.test(l) ? 'ok' : '', l)); out.push(ul);
+  const R = RULES[T.kind];
+  out.push(el('h3', 'xa-h3', `MFFU rules · ${R ? R.title : T.planLabel}`));
+  const dl = el('dl', 'xa-rules'); for (const [k, v] of R ? R.rows : []) dl.append(el('dt', null, k), el('dd', null, v)); out.push(dl);
+  const cm = el('ul', 'xa-common'); for (const l of COMMON) cm.appendChild(el('li', null, l)); out.push(cm);
+  out.push(el('p', 'xa-fine', `${demo ? 'EXAMPLE numbers. ' : ''}Rules from MFFU's help center, last full check ${RULES_CHECKED}. Numbers: ${T.source.text}, ${T.source.age}. Read only: nothing here places, arms or changes anything.`));
+  return out;
 }
 
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  s.appendChild(el('div', 'xa-sk xa-skf'));
-  const g = el('div', 'xa-grid'); for (let i = 0; i < 4; i++) g.appendChild(el('div', 'xa-sk xa-skt')); s.appendChild(g);
+  s.appendChild(el('div', 'x-skel x-skel--box xa-skf'));
+  for (let i = 0; i < 4; i++) s.appendChild(el('div', 'x-skel x-skel--box xa-skt'));
   host.appendChild(s);
 }
 
-function render(host, W, demo, sh) {
+function render(host, W, demo, openTile, nowS) {
   host.textContent = '';
   if (W.banner) { const b = el('div', 'xa-banner xa-' + W.banner.level); b.setAttribute('role', 'alert'); b.append(el('b', null, W.banner.title), el('span', null, W.banner.text)); host.appendChild(b); }
-  host.appendChild(fleetBox(W, demo));
-  if (!W.tiles.length) { host.appendChild(el('p', 'xa-empty', 'No account numbers yet: the PC has not reported and no account is on the plan.')); return; }
+  host.appendChild(fleetCard(W, demo));
+  if (!W.tiles.length) { host.appendChild(DS().empty({ title: 'No accounts yet', text: 'The PC has not reported and no account is on the plan.' })); return; }
   const g = el('div', 'xa-grid'); g.setAttribute('aria-label', 'Each account');
-  W.tiles.forEach((T, i) => { const n = tileEl(T, sh.open); n.style.setProperty('--i', String(i)); g.appendChild(n); });
+  for (const T of W.tiles) g.appendChild(tileEl(T, openTile, demo, nowS));
   host.appendChild(g);
-  host.appendChild(el('p', 'xa-fine', demo ? 'EXAMPLE numbers (demo): not your accounts.' : 'Funded accounts show MFFU\'s way: profit from $0. Tap a tile for its rules and the payout date math.'));
+  host.appendChild(el('p', 'xa-fine', demo ? 'EXAMPLE numbers (demo): not your accounts. Tap a tile for its rules and payout math.' : "Funded accounts show MFFU's way: profit from $0. Tap a tile for its rules and the payout date math."));
 }
 
 // ------------------------------------------------------------------------------------------------ loading
@@ -433,27 +398,36 @@ async function load(base, feed) {
 
 export function mount(host, ctx) {
   const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
-  host.classList.add('xacc');
-  const sh = sheet(document.body);
-  let timer = 0, alive = true, data = null, demo = !!C.demo;
+  host.classList.add('xacc', 'x-root');
+  let timer = 0, alive = true, data = null, demo = !!C.demo, sh = null, lastW = null;
+  const openTile = (T) => {
+    const d = DS();
+    if (!sh) sh = d.sheet({ title: '' });
+    sh.el.classList.add('xa-sheet');
+    const t = sh.el.querySelector('.x-sheet__title'); if (t) t.textContent = T.name;
+    sh.body.textContent = ''; for (const n of sheetBody(T, demo)) sh.body.appendChild(n);
+    sh.el.dataset.key = T.key; sh.open(); try { sh.body.scrollTop = 0; } catch (_) { /* old Safari */ }
+  };
   const draw = () => {
-    const t = Date.now() / 1000, src = demo ? demoFeed(t) : data;
-    let W = null; try { W = build(src, t); } catch (e) { W = null; }
-    if (!W) { host.textContent = ''; host.appendChild(el('p', 'xa-empty', 'The accounts could not be read right now. They refresh by themselves.')); return; }
-    // never blank: no real account numbers at all -> the labelled example, then an honest line
-    if (!demo && !W.tiles.some((x) => x.has) && !W.tiles.length) { demo = true; W = build(demoFeed(t), t); }
-    render(host, W, demo, sh);
+    const t = Date.now() / 1000;
+    let W = null; try { W = build(demo ? demoFeed(t) : data, t); } catch (e) { W = null; }
+    // never blank: nothing at all from the site -> the labelled example; a throw -> an honest line
+    if (W && !demo && !W.tiles.length) { demo = true; W = build(demoFeed(t), t); }
+    if (!W) { host.textContent = ''; host.appendChild(DS().empty({ kind: 'error', title: 'The accounts could not be read right now', text: 'They refresh by themselves.' })); return; }
+    lastW = W; render(host, W, demo, openTile, t);
     host.dataset.state = demo ? 'demo' : 'live';
   };
   const refresh = async () => {
-    if (demo && C.demo) { draw(); return; }
+    if (C.demo) { draw(); return; }
     const d = await load(base, C.feed); if (!alive) return;
     data = d; draw();
   };
   skeleton(host);
-  refresh();
+  // the design kit is a deferred classic script on the page: wait for it briefly, then draw with whatever is there
+  const ready = DS() !== FALLBACK ? Promise.resolve() : loadScript(new URL('./x-design.js?v=1', base).href, () => DS() !== FALLBACK);
+  ready.then(refresh);
   if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
-  return { refresh, destroy() { alive = false; clearInterval(timer); sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };
+  return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };
 }
 
 if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath }; }
