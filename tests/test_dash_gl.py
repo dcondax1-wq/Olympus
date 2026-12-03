@@ -316,6 +316,25 @@ def browser() -> None:
         f1 = p.evaluate("NQX.gl.stats().frames")
         check("v8. render on demand: an idle page (nothing moving) draws no frames for 4 s on software GL", f1 - f0 == 0, (f0, f1))
         ctx.close()
+        # v8. backdrop: a lane stage can hide the world behind it (brain / city / vaults), in both draw modes
+        for mode in ("blit", "direct"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844})
+            p = ctx.new_page()
+            p.goto(url + "?gl=high&glmode=" + mode)
+            p.wait_for_function("NQX.gl.world.ready", timeout=25000)
+            p.evaluate("""(() => { document.querySelector('main').style.visibility = 'hidden'; NQX.gl.tilt.enabled = false;
+              const el = document.createElement('div'); el.id = 'bd'; el.style.cssText = 'position:fixed;left:40px;top:260px;width:300px;height:200px'; document.body.appendChild(el);
+              NQX.gl.view(el, c => { const s2 = c.h.glowSprite('gold', 0.4); s2.position.set(2.5, 1.2, 0); c.scene.add(s2); return {}; }, { backdrop: 'opaque' }); })()""")
+            p.wait_for_function("document.getElementById('bd').__nqgl.frames > 0", timeout=20000)
+            p.wait_for_timeout(500)
+            try:
+                import io
+                from PIL import Image
+                px = Image.open(io.BytesIO(p.screenshot(clip={"x": 150, "y": 330, "width": 2, "height": 2}))).convert("RGB").getpixel((0, 0))
+                check(f"v8. backdrop 'opaque' ({mode}): the world is hidden behind the stage (pixel dark: {px})", max(px) <= 20, px)
+            except ImportError:
+                print("SKIP backdrop pixel (no PIL)")
+            ctx.close()
         # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io

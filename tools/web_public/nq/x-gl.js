@@ -88,6 +88,7 @@
     var v = {
       el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, mode: opts.mode || 'auto', host: opts.host || null,
       clip: el.closest ? el.closest('[data-nqgl-clip]') : null, cur: null,
+      backdrop: opts.backdrop == null || opts.backdrop === false ? 0 : (opts.backdrop === true || opts.backdrop === 'opaque' ? 1 : Math.max(0, Math.min(1, +opts.backdrop || 0))),
       fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold, toneMap: opts.fx.toneMap !== false } : null, inst: null, scene: null, camera: null,
       cv: null, cx: null, vis: !io, w: 0, h: 0, sized: false, dirty: true, until: 0, ticks: [], frames: 0, dead: false, posterOn: false, posterUndo: null
     };
@@ -545,6 +546,7 @@
     if (v.fx) FX.composite(v, v.fx, true); else R.render(v.scene, v.camera);
     var t0 = now();
     v.cx.clearRect(0, 0, pw, ph);
+    if (v.backdrop) { v.cx.fillStyle = 'rgba(7,4,12,' + v.backdrop + ')'; v.cx.fillRect(0, 0, pw, ph); }   // the stage hides the world behind it
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
     if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
@@ -580,6 +582,10 @@
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
+    if (v.backdrop) {   // the lane's stage hides the world behind it (opaque or dimmed), in the element's rounded shape
+      if (v.rad == null) v.rad = parseFloat(w.getComputedStyle(v.el).borderTopLeftRadius) || 0;
+      FX.fill(7 / 255, 4 / 255, 12 / 255, v.backdrop, r.width * S.dpr, r.height * S.dpr, v.rad * S.dpr);
+    }
     FX.composite(v, v.fx || NOFX, true);
     if (fresh && v.frames === 1) drew(v);
     return fresh;

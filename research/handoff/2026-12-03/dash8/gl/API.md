@@ -50,3 +50,9 @@ jumps), 340 ms + up to 280 ms by distance (pass `{ms}` to force). FOV kick + chr
   particles alive, a new price, lightning, content invalidate(ms)); a slow 8 fps drift otherwise; NO idle drift on software GL;
   frozen while scrolling and after 20 s idle. Measured: idle ambient page, software GL, 10 s -> 0 frames, 0 ms long tasks.
   World content that animates continuously should call c.invalidate(ms) (or set an emitter's rate, which keeps it awake).
+
+## Head 3 (16:35 ET): stages hide the world
+- View option `backdrop`: `'opaque'` (or `true`, = 1) or a number 0..1 = a dark stage (#07040c at that alpha) behind your 3D, so the
+  world's hill / sun don't show through your stage window. Works in copy and direct mode, in the element's rounded shape.
+  `NQX.gl.view(el, setup, { backdrop: 'opaque', host: card, fx: {...} })`. Off by default (cards that should show the world keep it).
+  Use it for stages that own their rect: brain, city / research hubs, accounts vaults.
