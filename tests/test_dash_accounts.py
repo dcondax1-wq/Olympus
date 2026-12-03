@@ -114,13 +114,14 @@ def part_b(br, origin):
     check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"] == "ON", r)
     check("b. phone: no sideways scroll, the lane's own text >= the 11 px caption role (the kit's labels are design's), taps >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0, (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
     p.mouse.move(120, 520)
-    tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card') && v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
-    check("b. every vault is a design glass card with the CSS 3D tilt and design's icons", tilt["c"] and tilt["ico"] >= 4, tilt)
+    tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card')), tilt: [...document.querySelectorAll('.xa-vault')].some((v) => v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
+    check("b. every vault is a design glass card with design's icons; no CSS tilt while the engine draws the rings (its canvas does not tilt)", tilt["c"] and not tilt["tilt"] and tilt["ico"] >= 4, tilt)
     p.wait_for_timeout(1500)
-    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-main')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
-      st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
-    check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
-          g["st"] is not None and all(m in ("3d", "blit", "direct", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
+    g = p.evaluate("""() => { const gr = document.querySelector('.xa-grid'); return { mode: gr.__nqgl ? gr.__nqgl.handle.mode : null, own: document.querySelectorAll('.xa-main').length,
+      perCard: [...document.querySelectorAll('.xa-main')].filter((m) => m.__nqgl).length, posters: document.querySelectorAll('.xa-vault .xa-rsvg').length,
+      st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null }; }""")
+    check("b. motion r4: ONE shared-engine view over the whole grid (one first draw), none per card; every vault keeps its SVG posters (3 each)",
+          g["st"] is not None and g["mode"] in ("3d", "blit", "direct", "poster", "wait") and g["perCard"] == 0 and g["posters"] == 3 * g["own"] and g["st"]["views"] == 1, g)
     AK.shot(p, "v6-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)
@@ -250,8 +251,9 @@ def part_f(br, origin):
     p.wait_for_timeout(200)
     o = p.evaluate("""() => ({ tf: getComputedStyle(document.querySelector('.xa-vault')).transform, rx: document.querySelector('.xa-vault').style.getPropertyValue('--x-rx'),
       n: document.querySelectorAll('.xa-vault').length, room: document.querySelector('[data-k="f-room"]').getAttribute('aria-label') })""")
-    pm = p.evaluate("[...document.querySelectorAll('.xa-main')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
-    check("f. reduced motion: the engine is off -> the SVG posters show (never blank)", pm and all(v == "visible" and m in ("poster", "none") for m, v in pm), pm)
+    pm = p.evaluate("() => { const gr = document.querySelector('.xa-grid'); return { mode: gr.__nqgl ? gr.__nqgl.handle.mode : 'none', vis: [...document.querySelectorAll('.xa-main .xa-rsvg')].map((x) => getComputedStyle(x).visibility),"
+                    " tilt: [...document.querySelectorAll('.xa-vault')].some((v) => v.classList.contains('x-tilt')) }; }")
+    check("f. reduced motion: the engine is off -> every SVG poster shows (never blank)", pm["mode"] in ("poster", "none") and pm["vis"] and all(v == "visible" for v in pm["vis"]), pm)
     check("f. reduced motion: no tilt (flat transform), every number still there", o["tf"] in ("none", "") and not o["rx"] and o["n"] == 4 and o["room"] == "$900", o)
     ctx.close()
 
