@@ -479,7 +479,7 @@
     /* ======================= v6: the PERF deck ======================= */
     // design's kit (x-design v6) when the page has it; the room's own markup otherwise
     function V7() { var D = KIT(); return !!(D && D.holo && D.decode && D.scan); }    // design v7: holo panels, decode, micro-labels
-    function srcMicro(R) { var n = R.sources.filter(function (x) { return x.n; }).length; return 'SRC ' + n + ' FEED' + (n === 1 ? '' : 'S') + ' · ' + R.list.length + ' TR'; }
+    function srcMicro(R) { var n = R.sources.filter(function (x) { return x.n; }).length; return 'SRC ' + n + ' FEED' + (n === 1 ? '' : 'S') + ' · ' + R.list.length + ' TRADE' + (R.list.length === 1 ? '' : 'S'); }
     function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
     // closed trades are a daily ledger: design's trading-day chip ("today" / "Nov 27", red "STALE Nov 27" past 1 trading day)
     var AGE = { tradingDay: true, lag: 1 };
