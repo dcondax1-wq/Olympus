@@ -149,6 +149,22 @@ def main() -> int:
     check("d. a g2 graduation survives a round trip through g1 (card kept)", gc["state"] == "graduated" and gc.get("card")
           and gc.get("since") == gg.get("since"), (gb["state"], gc["state"]))
 
+    # D7 re-RT: a damaged file (by_rule not a dict, or its entries not dicts) never raises: the tracker keeps scoring
+    for bad in ([1, 2], "x", 7, {"g1": "shelved", "g2": [1]}, {"g1": None}):
+        try:
+            gx = G.evaluate(good42, {}, {"state": "collecting", "rule": "g1", "by_rule": bad}, 1_800_000_000)
+            ok_ = gx["state"] == "graduated"
+        except Exception as e:  # noqa: BLE001
+            ok_, gx = False, f"{e.__class__.__name__}: {e}"
+        check(f"d. by_rule = {bad!r} in the saved file: no error, scored normally", ok_, gx if not ok_ else "")
+
+    try:
+        gx = G.evaluate(good42, {}, {"state": "shelved", "rule": ["g1"], "by_rule": []}, 1_800_000_000)
+        ok_ = gx["state"] == "shelved"
+    except Exception as e:  # noqa: BLE001
+        ok_, gx = False, f"{e.__class__.__name__}: {e}"
+    check("d. a damaged rule value in the saved file: no error (an old-format shelving still kept)", ok_, gx if not ok_ else "")
+
     n_ok = sum(RES)
     print(f"\n{n_ok}/{len(RES)} passed")
     return 0 if n_ok == len(RES) else 1

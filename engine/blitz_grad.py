@@ -286,9 +286,11 @@ def evaluate(trades: list, cfg: dict | None = None, prev: dict | None = None, no
     # a reached state is kept PER RULE (red team 2026-12-02: g1 shelved -> g2 -> back to g1 + winners used to re-score into a
     # graduation): by_rule[rule] holds each rule's graduation / shelving once reached; never carried from one rule to the other
     keep = ("state", "why", "since", "card")
-    by = {r: dict(x) for r, x in (prev.get("by_rule") or {}).items() if r in RULES and isinstance(x, dict)}
+    br = prev.get("by_rule")                                   # a damaged file (not a dict) is ignored, never raises
+    by = {r: dict(x) for r, x in (br.items() if isinstance(br, dict) else ()) if r in RULES and isinstance(x, dict)}
     if prev.get("state") in ("graduated", "shelved"):
-        by.setdefault(prev.get("rule") or "g1", {k: prev.get(k) for k in keep})       # files written before by_rule existed
+        pr = prev.get("rule") if prev.get("rule") in RULES else "g1"
+        by.setdefault(pr, {k: prev.get(k) for k in keep})       # files written before by_rule existed
     if (by.get(rule) or {}).get("state") in ("graduated", "shelved"):
         out.update({k: by[rule].get(k) for k in keep})
     elif v["state"] in ("graduated", "shelved"):
