@@ -162,7 +162,7 @@ def home(b, base: str) -> None:
         sw = pg.evaluate("document.documentElement.scrollWidth")
         vis = pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()")
         check(f"c. home {w}: Trade open, the chart in it, no sideways scroll, a verdict word in the top bar",
-              vis == "nqf-trade" and pg.is_visible("#chartCard") and sw <= w and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") != "none",
+              vis == "nqf-trade" and (pg.is_visible("#chartCard") or pg.evaluate("!document.getElementById('nqx-chart').hidden")) and sw <= w and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") != "none",
               (vis, sw))
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)

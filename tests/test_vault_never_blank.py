@@ -48,7 +48,7 @@ def run(pw, args, init=None, wait=6000, block_kit=False, probe=STATE):
             p.add_init_script(init)
         if block_kit:                                   # the effects kit never arrives (slow phone / a failed fetch): QA's second-sweep shot
             p.route("**/olympus/nqfx.js*", lambda r: r.abort())
-        p.goto(f"{ORIGIN}/nq/index.html?at={at}#accounts")   # dash-frame 12-03: the vault lives in the Accounts tab
+        p.goto(f"{ORIGIN}/nq/index.html?at={at}&lanes=0#accounts")   # dash-frame 12-03: the old vault card, in the Accounts tab (lanes=0: the accounts lane would take its place)
         p.wait_for_timeout(2500)
         p.evaluate("document.getElementById('vaultCard') && document.getElementById('vaultCard').scrollIntoView({block: 'center'})")
         p.wait_for_timeout(wait)

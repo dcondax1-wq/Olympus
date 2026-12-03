@@ -69,7 +69,9 @@
     cockpit: function (c) { return { base: c.base, demo: c.demo }; },      // reads the chart post + 'nq-bars' itself
     accounts: function (c) { return { base: c.base, demo: c.demo, feed: { get lite() { var F = w.NQ_FEED; return F && F.latest ? F.latest() : undefined; } } }; },
     perf: function (c) { return { base: c.base, demo: c.demo, feed: {} }; },
-    system: function (c) { var F = w.NQ_FEED; return { base: c.base, demo: c.demo, feed: F && F.cached ? F.cached() : null }; }
+    system: function (c) { var F = w.NQ_FEED; return { base: c.base, demo: c.demo, feed: F && F.cached ? F.cached() : null }; },
+    market: function (c) { var F = w.NQ_FEED; return c.feed.home().then(function (h) { return { base: c.base, demo: c.demo, feed: { home: h || undefined, lite: F && F.cached ? F.cached() : undefined } }; }); },
+    journal: function (c) { var F = w.NQ_FEED, l = F && F.cached ? F.cached() : null; return { base: c.base, demo: c.demo, feed: l ? { lite: l } : undefined }; }
   };
   function addCss(href, key) {
     if (!href || d.querySelector('link[data-nqx-css="' + key + '"]')) return;
@@ -119,11 +121,13 @@
     var lane = slot.getAttribute('data-nqx'), X = w.NQX && w.NQX[lane];
     if (slot.childElementCount && !slot.hasAttribute('data-nqx-on')) { done(slot, true); return; }
     if (!X || typeof X.mount !== 'function') { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' has no mount'); return; }
+    var fail = function (e) { slot.textContent = ''; done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' mount failed', e); };
     try {
       ctx.tab = tabOfSlot(slot);
-      X.mount(slot, SHIM[lane] ? SHIM[lane](ctx) : ctx);
-      done(slot, true);
-    } catch (e) { slot.textContent = ''; done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' mount failed', e); }
+      var c = SHIM[lane] ? SHIM[lane](ctx) : ctx;
+      if (c && typeof c.then === 'function') c.then(function (x) { try { X.mount(slot, x); done(slot, true); } catch (e) { fail(e); } }, fail);
+      else { X.mount(slot, c); done(slot, true); }
+    } catch (e) { fail(e); }
   }
   function load(slot) {
     var lane = slot.getAttribute('data-nqx');

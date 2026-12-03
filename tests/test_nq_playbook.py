@@ -122,7 +122,7 @@ def browser():
                 ctx.close()
             ctx = br.new_context(viewport={"width": 390, "height": 844})
             pg = ctx.new_page()
-            pg.goto(base + "/nq/index.html", wait_until="domcontentloaded")
+            pg.goto(base + "/nq/index.html#more", wait_until="domcontentloaded")   # dash-frame 12-03: the More card lives in the More tab
             pg.wait_for_selector("#playbookDoor", state="attached", timeout=20000)
             out["home"] = pg.evaluate("() => { const b = document.getElementById('playbookDoor'); b.scrollIntoView(); const r = b.getBoundingClientRect(); return { h: r.height, w: r.width }; }")
             ctx.close()

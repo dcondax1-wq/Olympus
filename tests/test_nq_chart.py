@@ -228,6 +228,8 @@ SNAP = """() => { const C = window.NQCHART, S = C.S, ts = S.chart ? S.chart.time
 
 
 def open_chart(p, origin, q=""):
+    if "lanes=0" not in q:   # dash-frame 12-03: the OLD chart card (with the DASH v5 lanes on, the chart lane takes its place in Trade)
+        q += ("&" if "?" in q else "?") + "lanes=0"
     AK.open_app(p, origin, "nq", q)
     p.wait_for_function("window.NQCHART && window.NQCHART.ready()", timeout=60000, polling=200)
     p.wait_for_timeout(400)

@@ -193,6 +193,7 @@ def test_page(shots=False):
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, mock=mock)
             p.clock.set_fixed_time(dt.datetime.fromtimestamp(NOW, dt.timezone.utc))
             T.open_chart(p, origin)
+            p.evaluate("window.NQF && NQF.show('perf')"); p.wait_for_timeout(300)   # dash-frame 12-03: the strategy rooms live in the Perf tab
             n = p.evaluate("() => [...document.querySelectorAll('#stratNav a')].map((a) => { const r = a.getBoundingClientRect(); return [a.getAttribute('href'), Math.round(r.height), Math.round(r.width)]; })")
             check("d. the NQ home: 4 room links (Zlarior / ATLAS / BLITZ / POSEIDON), each >= 44 px, no sideways scroll",
                   [x[0] for x in n] == [f"strat.html?s={s}" for s in ("lit", "atlas", "blitz", "poseidon")] and all(x[1] >= 44 and x[2] >= 44 for x in n) and AK.no_sideways(p), n)
