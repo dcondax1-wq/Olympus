@@ -376,6 +376,8 @@ function stage(c, M) {
       k.textContent = merge ? 'ENTRY · BE +1.25' : 'ENTRY'; LB[iE].classList.toggle('merged', merge);
       let sm = LB[iE].querySelector('.xc-lab-px'); if (merge && !sm) { sm = h('span', 'xc-lab-px x-num'); LB[iE].appendChild(sm); }
       if (sm) { sm.hidden = !merge; sm.textContent = merge ? `BE ${moneyS(L.planes[iB].usd)}` : ''; } u.textContent = px(L.planes[iE].px); }
+    const iS = L.planes.findIndex((p) => p.kind === 'bestop');      // the stop moved to break-even + costs sits 1.25 pts off the entry: one label (BE STOP) for both
+    if (iE >= 0 && iS >= 0) LB[iE].hidden = Math.abs(L.planes[iE].y - L.planes[iS].y) * H < 24;
     const vis = L.planes.map((p, i) => i).filter((i) => !LB[i].hidden);
     const tops = spread(vis.map((i) => L.planes[i].y), H - 32, 32);
     vis.forEach((i, j) => { LB[i].style.transform = `translateY(${tops[j] + 1}px)`; });
@@ -436,7 +438,7 @@ function gl3d(st, c) {
       const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.075, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); bead.add(core);
       const halo = H && H.glowSprite ? H.glowSprite('gold', 0.8) : null; if (halo) bead.add(halo);
       // the reticle: outer progress ring (entry -> target), inner ring with 4 gaps that turns, crosshair ticks
-      const ret = new T.Group(); bead.add(ret);
+      const ret = new T.Group(); ret.scale.setScalar(1.35); bead.add(ret);
       const track = new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)); ret.add(track);
       let arc = null; const setArc = (f) => { if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
         arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
@@ -445,6 +447,16 @@ function gl3d(st, c) {
       for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.PlaneGeometry(0.07, 0.008), basic('#f1c14b', 0.85)); const a = i * Math.PI / 2; t.position.set(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0); t.rotation.z = a; ret.add(t); }
       // a column of light from the bead (profit only): additive, fades upward
       const beam = new T.Mesh(new T.PlaneGeometry(0.05, 1), basic('#77db89', 0.35)); beam.visible = false; add(beam);
+      // depth: a faint holo grid wall behind the planes + a sparse field of motes (decoration only: no data in them)
+      const gridG = new T.BufferGeometry(), gv = [];
+      for (let i = 0; i <= 8; i++) { const x = -1 + i * 0.25; gv.push(x, -1, 0, x, 1, 0); }
+      for (let j = 0; j <= 8; j++) { const y = -1 + j * 0.25; gv.push(-1, y, 0, 1, y, 0); }
+      gridG.setAttribute('position', new T.Float32BufferAttribute(gv, 3));
+      const wall = add(new T.LineSegments(gridG, new T.LineBasicMaterial({ color: new T.Color('#9d59ee'), transparent: true, opacity: 0.13, depthWrite: false })));
+      const mg = new T.BufferGeometry(), mv = []; let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+      for (let i = 0; i < 70; i++) mv.push((rnd() - 0.5) * 2, (rnd() - 0.5) * 2, (rnd() - 0.5) * 0.8);
+      mg.setAttribute('position', new T.Float32BufferAttribute(mv, 3));
+      const motes = add(new T.Points(mg, new T.PointsMaterial({ color: new T.Color('#f1c14b'), size: 0.025, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending })));
       grp.rotation.y = -0.32;
       let L0 = null, stale = false, goal = 0, cur = null, y0 = 0, frac = 0, t0 = 0;
       const fit = () => { const a = Math.min(y0, cur), b = Math.max(y0, cur); fill.position.y = (a + b) / 2; fill.scale.y = Math.max(0.001, b - a); fill.visible = bead.visible && b - a > 0.005;
@@ -455,6 +467,7 @@ function gl3d(st, c) {
         const left = -vw / 2, slabW = vw * 0.54; W = slabW * 0.74; cx = left + slabW * 0.2 + W / 2 + vw * 0.02;
         L0.planes.forEach((p, i) => { const g = planes[i]; if (!g) return; g.position.set(cx, yOf(p.y), 0); g.__m.scale.set(W, 1, 1); if (g.__glow) { g.__glow.position.x = -W / 2 + 0.1; g.__glow.scale.set(0.9, 0.9, 1); } });
         const rx = left + slabW * 0.12 + vw * 0.02; rail.position.set(rx, 0, 0); fill.position.x = rx;
+        wall.position.set(cx, 0, -0.6); wall.scale.set(W * 0.62, vh * 0.46, 1); motes.position.set(cx, 0, 0); motes.scale.set(W * 0.6, vh * 0.48, 1);
         const pe = L0.planes.find((p) => p.kind === 'entry'); y0 = pe ? yOf(pe.y) : 0; fill.material.color.set(c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#77db89'); rail.scale.y = vh * (pxH - 2 * INSET) / pxH; bead.position.x = rx;
         if (L0.bead != null) { goal = yOf(L0.bead); if (cur == null) cur = goal; bead.visible = true; } else bead.visible = false;
         core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; ret.visible = !stale || true; setArc(frac); if (cur != null) fit();
@@ -464,7 +477,7 @@ function gl3d(st, c) {
       return {
         update: (dt, t) => {
           if (cur != null) { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 8); bead.position.y = cur; fit(); }
-          t0 += dt || 0.016; inner.rotation.z = -t0 * 0.9; planes.forEach((g, i) => { if (g.__scan) g.__scan.position.y = 0.15 * Math.sin(t0 * 1.4 + i); });
+          t0 += dt || 0.016; inner.rotation.z = -t0 * 0.9; motes.rotation.y = t0 * 0.05; planes.forEach((g, i) => { if (g.__scan) g.__scan.position.y = 0.15 * Math.sin(t0 * 1.4 + i); });
         },
         resize: (w, hh) => { pxH = hh || 300; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
         dispose: () => { S = null; if (arc) arc.geometry.dispose(); }
@@ -500,7 +513,7 @@ function meter(c) {
   }
   bar.appendChild(mk); m.appendChild(bar);
   const ends = h('div', 'xc-m-ends');
-  const l = h('span', 'xc-m-l'); l.appendChild(h('small', '', c.moved ? 'STOP · BE' : 'STOP')); const lv = h('b', 'x-num neg'); lv.setAttribute('data-k', 'stop'); l.appendChild(lv); const lp = h('small', 'x-num'); lp.setAttribute('data-k', 'stopp'); l.appendChild(lp);
+  const l = h('span', 'xc-m-l'); l.appendChild(h('small', '', c.moved ? 'GIVE-BACK' : 'STOP')); const lv = h('b', 'x-num neg'); lv.setAttribute('data-k', 'stop'); l.appendChild(lv); const lp = h('small', 'x-num'); lp.setAttribute('data-k', 'stopp'); l.appendChild(lp);
   const mid = h('span', 'xc-m-c'); mid.appendChild(h('small', '', '1R')); const rv = h('b', 'x-num'); rv.setAttribute('data-k', 'risk'); mid.appendChild(rv);
   const r = h('span', 'xc-m-r'); r.appendChild(h('small', '', 'TARGET')); const tv = h('b', 'x-num pos'); tv.setAttribute('data-k', 'tgt'); r.appendChild(tv); const tp = h('small', 'x-num'); tp.setAttribute('data-k', 'tgtp'); r.appendChild(tp);
   ends.appendChild(l); ends.appendChild(mid); ends.appendChild(r); m.appendChild(ends);
