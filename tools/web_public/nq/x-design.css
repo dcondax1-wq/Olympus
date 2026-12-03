@@ -232,3 +232,52 @@ html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar, html[data-motion=low]
 @media (prefers-reduced-transparency: reduce) { .x-glass--blur, .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); } }
 html.sun .x-card { background: #000; border-color: #8a6cc0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.sun .x-muted, html.sun .x-k, html.sun .x-metric__k, html.sun .x-tile__k { color: #ddd6ea; }
+/* ==== v7 OLYMPUS 3000 (art director, 2026-12-03): holo panels, edge-light sweep, HUD brackets, mono data, decode, scan line, depth z1-z3, holo dock.
+   Every v6 class keeps working; v7 restyles them. Animations: transform/opacity only, paused off screen (.x-off), off under reduced motion / x-calm. */
+:where(:root) { --x-data: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; --x-holo-a: rgba(26, 16, 44, .5); --x-holo-b: rgba(6, 3, 12, .72);
+  --x-edge: conic-gradient(from 0deg, transparent 0 62%, rgba(var(--x-violet-rgb), .0) 64%, rgba(var(--x-violet-rgb), .9) 74%, #fff 76%, rgba(var(--x-gold-rgb), .95) 78%, transparent 86%); --x-hud: rgba(218, 203, 240, .75); }
+/* data = mono (tabular by design); titles = Space Grotesk */
+.x-num, .x-big__usd, .x-big__r, .x-tile__v, .x-metric__v, .x-ring__val, .x-bar__val, .x-ticker__v, .x-age { font-family: var(--x-data) !important; letter-spacing: -.02em; }
+.x-big__usd { font-weight: 700; } .x-big--hero .x-big__usd { letter-spacing: -.05em; }
+/* micro-label: tiny mono caps for real meta (source, unit, window), never a made-up code */
+.x-micro { display: inline-block; font: 600 9px/1 var(--x-data); letter-spacing: .16em; text-transform: uppercase; color: rgba(218, 203, 240, .62); white-space: nowrap; }
+.x-card__head .x-micro { margin-left: auto; } .x-card__head .x-micro + .x-age { margin-left: 8px; }
+/* HOLO PANEL: every card is one (.x-holo works alone too). Depth z1-z3: data-z on the card */
+.x-card, .x-holo { background: radial-gradient(120% 80% at 0% 0%, rgba(var(--x-violet-rgb), .2), transparent 55%), linear-gradient(160deg, var(--x-holo-a), var(--x-holo-b));
+  border-color: rgba(var(--x-violet-rgb), .34); overflow: visible; }
+.x-holo { position: relative; isolation: isolate; border: 1px solid rgba(var(--x-violet-rgb), .34); border-radius: var(--x-r-card); }
+.x-card[data-z="1"] { box-shadow: var(--x-e1), 0 0 18px -8px rgba(var(--x-violet-rgb), .5); }
+.x-card[data-z="3"], .x-card--raise { box-shadow: 0 1px 0 var(--x-card-hi) inset, 0 30px 70px -18px rgba(0, 0, 0, .9), 0 0 60px -10px rgba(var(--x-violet-rgb), .55), 0 0 0 1px rgba(var(--x-violet-rgb), .45); }
+/* edge light: a conic sweep runs around the border (the ring is masked; the gradient turns by transform) */
+.x-edge { position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.x-edge::before { content: ""; position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; margin: -80% 0 0 -80%; background: var(--x-edge); opacity: 0; transform: rotate(0deg); }
+.x-edge.is-sweep::before { animation: xSweep 1.4s var(--x-ease) 1; } .x-live-edge .x-edge::before, .x-edge.is-live::before { opacity: .9; animation: xSpin 7s linear infinite; }
+@keyframes xSweep { 0% { opacity: 0; transform: rotate(-40deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: rotate(320deg); } }
+@keyframes xSpin { to { transform: rotate(360deg); } }
+/* HUD corner brackets: one element, eight thin gradients */
+.x-hud { position: absolute; inset: 7px; pointer-events: none; z-index: 1; opacity: .8; --c: var(--x-hud); --l: 12px;
+  background: linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 0 0 / 1.5px var(--l), linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 100% 0 / 1.5px var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 0 100% / 1.5px var(--l), linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1.5px, linear-gradient(var(--c), var(--c)) 100% 100% / 1.5px var(--l); background-repeat: no-repeat; }
+.x-card--up .x-hud { --c: rgba(var(--x-up-rgb), .85); } .x-card--dn .x-hud { --c: rgba(var(--x-dn-rgb), .9); } .x-card[data-z="3"] .x-hud, .x-card--raise .x-hud { --c: rgba(var(--x-gold-rgb), .9); --l: 16px; }
+/* scan line: a bright line passes once when the data refreshes (NQX.design.scan(card)) */
+.x-scan { position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; overflow: hidden; }
+.x-scan::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40%; opacity: 0; transform: translateY(-100%);
+  background: linear-gradient(180deg, transparent, rgba(var(--x-violet-rgb), .12) 70%, rgba(236, 226, 255, .55) 98%, transparent); }
+.x-scan.is-run::before { animation: xScan .7s var(--x-ease) 1; }
+@keyframes xScan { 0% { opacity: 1; transform: translateY(-100%); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(250%); } }
+/* faint scan texture on holo glass (static, no animation) */
+.x-card > .x-card__body { position: relative; z-index: 2; } .x-card > .x-card__head { position: relative; z-index: 2; }
+.x-holo-tex { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; opacity: .35; background: repeating-linear-gradient(180deg, rgba(236, 226, 255, .035) 0 1px, transparent 1px 3px); }
+/* decode: scrambling glyphs look dimmer until they lock */
+.x-dec { color: inherit; } .x-dec.is-decoding { text-shadow: 0 0 12px rgba(var(--x-violet-rgb), .8); }
+/* parallax depth (NQX.design.parallax): translate only */
+.x-par { will-change: transform; transform: translate3d(0, var(--x-py, 0px), 0); }
+/* holo dock v7: floating bar with an edge light, a lit active station */
+.x-tabbar { border-radius: 26px; background: linear-gradient(180deg, rgba(30, 18, 52, .62), rgba(6, 3, 12, .82)); border-color: rgba(var(--x-violet-rgb), .45);
+  box-shadow: 0 0 0 1px rgba(var(--x-violet-rgb), .12) inset, 0 20px 50px rgba(0, 0, 0, .8), 0 0 40px -6px rgba(var(--x-violet-rgb), .6); }
+.x-tab__ico .x-ico { width: 24px; height: 24px; }
+.x-tab[aria-current="page"], .x-tab[aria-selected="true"] { background: radial-gradient(70% 100% at 50% 100%, rgba(var(--x-violet-rgb), .5), transparent 75%); }
+.x-tab > span:last-child { font: 600 8.5px/1 var(--x-data); letter-spacing: .12em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .x-edge::before, .x-scan::before, .x-par { animation: none !important; transform: none !important; } .x-edge.is-live::before, .x-live-edge .x-edge::before { opacity: .5; } }
+html.x-calm .x-edge::before, html.x-calm .x-scan::before { animation: none !important; }

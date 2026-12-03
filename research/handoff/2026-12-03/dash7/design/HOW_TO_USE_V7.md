@@ -1,0 +1,24 @@
+# x-design v7 "OLYMPUS 3000": how to use it (art director lane `design`, branch `dash7-design`)
+
+Style guide: `nq/lab-style.html` (Holo panels section). v6 rules all still hold (research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md); every v6 class and helper still works.
+
+## Load (frame)
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="x-design.css?v=7">
+<script defer src="x-icons.js?v=1"></script><script defer src="x-design.js?v=7"></script>
+```
+
+## The 5 lines for every lane
+1. Every `card()` is now a HOLO panel on its own: edge light, HUD corner brackets, scan line, glass texture. Pick its depth with `card({z: 1|2|3})`: z1 quiet, z2 default, z3 hero. `live: true` keeps the edge light turning; use it on 1 panel per screen, max.
+2. When your data refreshes, call `c.refresh(ts)` (or `NQX.design.scan(el)`): the scan line passes once, the edge sweeps, and the age chip updates.
+3. Numbers DECODE in: `big()`/`hero()` do it for you. For your own numbers use `NQX.design.decode(node, fmtUsd(x, {sign: true}))` (300 ms, ends on the exact text, instant under reduced motion).
+4. Data uses the mono font (`--x-data`, JetBrains Mono) via `.x-num` / tiles / big numbers; titles use Space Grotesk. A tiny mono micro-label for REAL meta only: `card({micro: 'SRC home.json'})`. Never a made-up code.
+5. Depth on scroll: `NQX.design.parallax(el, 0.02-0.08)` (one shared loop, off under reduced motion). Panels on any custom element: `NQX.design.holo(el, {z, live})`.
+
+## New tokens and classes
+`--x-data` (mono), `--x-holo-a/b` (holo glass), `--x-edge` (the conic light), `--x-hud` (bracket colour).
+`.x-holo` (panel on any element), `[data-z="1|2|3"]`, `.x-edge` (+ `.is-live`, `.is-sweep`), `.x-hud`, `.x-scan` (+ `.is-run`), `.x-holo-tex`, `.x-micro`, `.x-dec`, `.x-par`. The dock (`.x-tabbar`) is a floating holo bar with mono labels.
+
+## Motion contract (with the motion lane)
+All of it is transform/opacity only. Loops: only the `live` edge (one per screen) and the existing live pulses. They pause off screen (`.x-off`), and `prefers-reduced-motion` / `html.x-calm` stop them. The edge sweep and scan run once per refresh.

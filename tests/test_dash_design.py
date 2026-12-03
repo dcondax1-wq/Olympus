@@ -36,10 +36,10 @@ def static():
     css = core + more
     icons_p = NQ / "x-icons.js"
     icons = icons_p.read_text(encoding="utf-8") if icons_p.exists() else ""
-    check("a. v6 budget: x-design.css <= 30 KB (design allowance), x-design.js + x-icons.js <= 80 KB",
-          len(core.encode()) <= 30000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
-    check("a. fonts: Google Fonts only (Space Grotesk via the page's <link>), no @import / @font-face / Cinzel in the CSS",
-          "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core)
+    check("a. v7 budget: x-design.css <= 40 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
+          len(core.encode()) <= 40000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
+    check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>), no @import / @font-face / Cinzel in the CSS",
+          "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
     dock = ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system"]
     check("a. x-icons.js: the 9 dock icons + common ones, drawn with setAttribute (no innerHTML), no emoji",
           all(f"    {n}: [[" in icons for n in dock) and icons.count(": [[") >= 40 and "innerHTML" not in re.sub(r"/\*.*?\*/", "", icons, flags=re.S)
@@ -164,11 +164,19 @@ def browser():
                   return [c('.x-big.is-up .x-big__usd'), c('.x-big.is-dn .x-big__usd')]; }""") == ["rgb(119, 219, 137)", "rgb(255, 107, 129)"])
             p.click("[data-xl=tick]")
             p.wait_for_timeout(900)
-            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); const sr = u.querySelector('.x-odo__t');
-                  return [u.classList.contains('x-odo'), sr && sr.textContent, u.textContent,
-                  [...u.querySelectorAll('.x-odo__d, .x-odo__c')].map(c => c.dataset.c || String(c.style.getPropertyValue('--x-n')).trim()).join('')]; }""")
-            check(tag + " odometer: digits roll to the exact new text; textContent = that text (no 0123456789 for readers / scans)",
-                  odo[0] and odo[1] == odo[2] == odo[3] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            dec = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); return [u.classList.contains('x-dec'), u.classList.contains('is-decoding'), u.textContent, u.getAttribute('aria-label')]; }""")
+            check(tag + " v7 decode: a tick decodes the hero to the exact new text (glyphs lock, no aria-label left, not stuck decoding)",
+                  dec[0] and not dec[1] and re.match(r"^[+-]?\$[\d,]+$", dec[2] or "") and dec[3] is None, dec)
+            hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
+                  return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
+                          [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud')),
+                          getComputedStyle(c.querySelector('.x-big__usd')).fontFamily.split(',')[0]]; }""")
+            check(tag + " v7 holo: every card has the edge light + HUD brackets + scan line; the hero is z3 with a live edge; data in the mono font",
+                  hol[:4] == [True, True, True, "3"] and hol[4] and "JetBrains Mono" in hol[5], hol)
+            p.click("[data-xl=scan]")
+            p.wait_for_timeout(80)
+            sc = p.evaluate("[...document.querySelectorAll('.x-scan.is-run')].length")
+            check(tag + " v7 scan: 'Refresh data' runs the scan line on the refreshed panels", sc >= 3, sc)
             td = p.evaluate("""() => { const A = (ts, now, o) => { const a = NQX.design.age(ts, Object.assign({now: now, tradingDay: true}, o || {})); return a.level + ':' + a.text; };
                   return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
                           A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'}),
@@ -220,7 +228,8 @@ def browser():
         hero = p.evaluate("document.querySelector('.x-big--hero .x-big__usd').textContent")
         hidden = p.evaluate("[...document.querySelectorAll('.x-card')].filter(c => getComputedStyle(c).opacity !== '1').length")
         tilted = p.evaluate("[...document.querySelectorAll('.x-tilt')].filter(c => getComputedStyle(c).transform !== 'none').length")
-        check("b. reduced motion: no animation running, final numbers at once, every card visible, no tilt", running == 0 and hero == "+$643" and hidden == 0 and tilted == 0, [running, hero, hidden, tilted])
+        pv = p.evaluate("[...document.querySelectorAll('.x-par')].length")
+        check("b. reduced motion: no animation running, final numbers at once, every card visible, no tilt, no parallax", pv == 0 and running == 0 and hero == "+$643" and hidden == 0 and tilted == 0, [running, hero, hidden, tilted])
         ctx.close()
         b.close()
     srv.shutdown()
