@@ -12,6 +12,9 @@ A dry run of HIS path, in a temp world (no real NinjaTrader, no real account, no
   f. the add page's slot line counts 3 Rapid evals; a 4th Rapid is refused in plain words; MFFU's 5-funded cap note shows
   g. same sizing as Rapid #1: the 3 LIT lanes are the same preset / mode / max micros (no sizing change)
   h. pass protocol leaves the Rapid #3 row out of the Builder-eval rows, and the alert name of '#3' stays '#3'
+  i. phone screens (node, w8-rapidtonight-rt): the journal files 'Rapid EOD 25K #2' under Rapid #2 (not the Builder 25K #2) and an
+     ATLAS trade on a Rapid under that Rapid; the chart shows each Rapid trade once (the post keys Rapid #1 'rapid25'); the
+     performance page keeps Rapid #2 / #3 (and trades.json's 'rapid25')
 
     python -X utf8 -m tests.test_tonight_rapid23        # ~3 s
 """
@@ -20,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -140,6 +144,51 @@ def run(tmp):
     check("h. an alert for 'Rapid EOD 25K #3' keeps its #3", nm == "Rapid EOD 25K #3", nm)
 
 
+NODE_JS = r"""
+globalThis.window = globalThis;
+globalThis.document = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, getElementById() { return null; },
+  createElement() { return { style: {}, setAttribute() {}, appendChild() {} }; } };
+const J = await import('./tools/web_public/nq/x-journal.js');
+const B = await import('./tools/web_public/nq/nqbars.js');
+await import('./tools/web_public/nq/x-perf.js');
+const out = {};
+out.ak = [['', 'Rapid EOD 25K #2', 'LIT'], ['', 'Rapid EOD 25K #3', 'LIT'], ['', 'Rapid EOD 25K', 'LIT'], ['', 'Rapid EOD 25K #2 (ATLAS)', 'ATLAS'],
+  ['', 'Zlarior 25K #2', 'LIT'], ['', 'ATLAS funded 25K', 'ATLAS'], ['', 'Zlarior 50K', 'LIT']].map((a) => J.acctKey(...a));
+out.tj = J.fromTradesJson({ trades: [{ src: 'live', ak: 'rapid2', an: 'Rapid #2', bot: 'LIT', t: 1764772000, e: 25000, side: 'LONG' },
+  { src: 'live', ak: 'rapid25', an: 'Rapid 25K', bot: 'ATLAS', t: 1764772600, e: 25000, side: 'LONG' }] }).map((r) => r.k);
+const t0 = 1764770400, n = 30, b = []; for (let i = 0; i < n; i++) b.push(0, 4, -4, 1);
+const tr = [[t0 + 600, t0 + 1800, 1, 4, 25001, 24990, 25010, 'TARGET', 72, 1]];
+const post = { kind: B.KIND, t: t0 + n * 300, t0, p0: 100000, n, b, tf: 300, ac: { rapid25: ['Rapid 25K', 'LIT', 'LIVE'], rapid2: ['Rapid 25K #2', 'LIT', 'LIVE'] },
+  closed: ['rapid25', 'rapid2'].map((k) => ({ k, s: 1, q: 4, t: t0 + 600, e: 25001, xt: t0 + 1800, x: 25010, usd: 72, r: 1, why: 'TARGET' })) };
+const m = B.model(post, 'all', t0 + n * 300 + 60, { at: { a: [{ id: 'rapid', tr }, { id: 'rapid2', tr }, { id: 'rapid3', tr }] } });
+out.chart = m.list.map((r) => r.k).sort();
+const P = window.NQX && window.NQX.perf ? window.NQX.perf.core : null;
+out.perf = P ? ['rapid', 'rapid25', 'rapid2', 'rapid3', 'blitz'].map((k) => P.acctKey(k)) : null;
+out.perfNames = P ? ['rapid2', 'rapid3'].map((k) => (P.INFO[k] || {}).name || null) : null;
+console.log(JSON.stringify(out));
+"""
+
+
+def screens():
+    """i. the phone's journal / chart / performance modules on Rapid #2 / #3 rows (node; skipped with a note when node is missing)"""
+    if not shutil.which("node"):
+        print("[SKIP] i. node not installed: phone screen checks not run", flush=True)
+        return
+    r = subprocess.run(["node", "--input-type=module", "-e", NODE_JS], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    try:
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        check("i. phone modules load in node", False, (r.stdout[-400:], r.stderr[-400:]))
+        return
+    check("i. journal: 'Rapid EOD 25K #2' is Rapid #2 (never the Builder 25K #2), #3 its own, ATLAS on a Rapid stays on that Rapid",
+          o["ak"] == ["rapid2", "rapid3", "rapid", "rapid2", "25k2", "atlas", "50k"], o["ak"])
+    check("i. journal: trades.json rows (ak, no acct) keep their Rapid", o["tj"] == ["rapid2", "rapid"], o["tj"])
+    check("i. chart: each Rapid trade is ONE row (Rapid #1 keyed 'rapid25' like the post), #3 filled from the status post",
+          o["chart"] == ["rapid2", "rapid25", "rapid3"], o["chart"])
+    check("i. performance: Rapid #1 (also 'rapid25'), #2, #3 counted, BLITZ never", o["perf"] == ["rapid", "rapid", "rapid2", "rapid3", None]
+          and o["perfNames"] == ["Rapid EOD 25K #2", "Rapid EOD 25K #3"], (o.get("perf"), o.get("perfNames")))
+
+
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="tonight_r23_")
     keep = {k: getattr(G, k) for k in ("CFG", "SECOND_PATH", "ALLOW_PATH", "ACCOUNTS_PATH", "ANCHOR_PATH", "bot_running", "nt_balances")}
@@ -151,6 +200,7 @@ def main() -> int:
         for k, v in keep.items():
             setattr(G, k, v)
         shutil.rmtree(tmp, ignore_errors=True)
+    screens()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed", flush=True)
     return 0 if ok == n else 1

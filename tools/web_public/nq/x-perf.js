@@ -14,13 +14,16 @@
   var ACCT = {                         // every known spelling -> one key; bot = the bot that account runs
     z50k: 'z50k', mffu50k_eval: 'z50k', zlarior: 'z50k', lit: 'z50k',
     atlas25: 'atlas25', atlas25f: 'atlas25', atlas: 'atlas25', acct_b: 'atlas25',
-    z25k2: 'z25k2', b25k_2: 'z25k2', rapid: 'rapid'
+    z25k2: 'z25k2', b25k_2: 'z25k2', rapid: 'rapid', rapid25: 'rapid',
+    rapid2: 'rapid2', rapid3: 'rapid3'   // w8-rapidtonight-rt: the 2nd / 3rd Rapid EOD 25K (and trades.json's 'rapid25') were dropped
   };
   var INFO = {
     z50k: { name: 'Zlarior 50K', bot: 'LIT', botName: 'Zlarior', color: '#9d59ee' },
     atlas25: { name: 'ATLAS 25K', bot: 'ATLAS', botName: 'ATLAS', color: '#77db89', only: true },
     z25k2: { name: 'Zlarior 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#c9a7f5' },
-    rapid: { name: 'Rapid EOD 25K', bot: 'LIT', botName: 'Zlarior', color: '#dacbf0' }
+    rapid: { name: 'Rapid EOD 25K', bot: 'LIT', botName: 'Zlarior', color: '#dacbf0' },
+    rapid2: { name: 'Rapid EOD 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#f1c14b' },
+    rapid3: { name: 'Rapid EOD 25K #3', bot: 'LIT', botName: 'Zlarior', color: '#e8a0c8' }
   };
   var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
