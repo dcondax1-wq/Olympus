@@ -287,7 +287,12 @@
       out.push({ name: 'Trade ledger (trading site)', t: okN(tj.cloud_t) ? tj.cloud_t : null, to: up || lastDay('trades'), n: cnt('trades') }); }
     if (isObj(lite) && isObj(lite.at)) out.push({ name: 'PC fills (status post)', t: okN(+lite.at.t) ? +lite.at.t : okN(+lite.t) ? +lite.t : null, to: lastDay('pc'), n: cnt('pc') });
     if (isObj(e)) { var bt = Date.parse(e.built); out.push({ name: 'Edge check (backtest re-run)', t: isFinite(bt) ? bt / 1000 : null, to: isObj(e.bots) && isObj(e.bots.lit) ? e.bots.lit.to : null, n: null }); }
-    out.forEach(function (s) { s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS); });
+    var today = et(now);
+    out.forEach(function (s) {
+      s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS);
+      var b = s.t ? et(s.t) : null;              // the exact build date (ET): no "N days" rounding to argue about
+      s.built = !b ? 'build time unknown' : today && b.day === today.day ? 'updated ' + b.hm + ' ET' : 'updated ' + md(b.day);
+    });
     return out;
   }
 
@@ -876,7 +881,7 @@
 
     function footer(R) {
       var f = h('footer', 'xp-foot');
-      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.age)); });
+      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.built)); });
       if (!R.sources.length) f.appendChild(h('span', null, 'No feed could be read.'));
       f.appendChild(h('span', 'xp-fine', S.demo ? 'DEMO fixture.' : 'Closed live trades only. Display only.'));
       return f;

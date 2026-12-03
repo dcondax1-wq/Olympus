@@ -85,7 +85,7 @@ const lite2 = { board: { trades: [{ acct: 'lit', entry_t: ts('2026-11-05', '03:0
 out.tag2 = C.room({ lite: lite2 }).all.map((t) => t.acct + ':' + t.bot); out.dow = R.splits.dow.map((x) => [x.key, x.n, x.usd]); out.hour = R.splits.hour.map((x) => [x.key, x.n]);
 out.hist = R.hist.live.bins.map((b) => b.n); out.bth = R.hist.bt.n;
 out.bots = R.bots.map((b) => [b.bot, b.live.n, b.bt.n, b.verdict.word, b.verdict.early, !!b.verdict.warn, b.ref.map((r) => r.label)]);
-out.src = R.sources.map((s) => [s.name, s.n, s.to, s.age]);
+out.src = R.sources.map((s) => [s.name, s.n, s.to, s.age, s.built]);
 out.filt = C.room({ trades: tj, wr, lite }, { acct: 'atlas25' }).stats;
 out.mins = R.stats.avgMins;
 out.money = [C.money(1234.5, true), C.money(-12.5), C.money(0), C.money(NaN), C.fmtR(-1.034), C.fmtR(6.6)];
@@ -134,7 +134,7 @@ def node():
           o["bots"][0][:3] == ["LIT", 2, 2] and o["bots"][1][:3] == ["ATLAS", 3, 1] and o["bots"][0][4] is True and o["bots"][0][5] is True
           and o["bots"][0][6] == ["Edge check, last 40 sessions"] and o["bots"][1][6] == ["Backtest 2026 (research)"], o["bots"])
     check("b. verdict in R: on track / above / below / no trades; 40 trades = not early", o["v"] == ["on track", "above", "below", "no trades", False], o["v"])
-    check("b. sources with counts + age", [x[1] for x in o["src"]] == [2, 3, 3, None] and o["src"][0][3] == "20 h old", o["src"])
+    check("b. sources with counts + age", [x[1] for x in o["src"]] == [2, 3, 3, None] and o["src"][0][3] == "20 h old" and o["src"][0][4] == "updated Nov 7" and o["src"][3][4] == "updated Nov 7", o["src"])
     check("b. account filter: ATLAS only", o["filt"]["n"] == 3 and o["filt"]["net"] == 350, o["filt"])
     check("b. money / R words", o["money"] == ["+$1,235", "−$12.50", "$0", "–", "−1.03R", "+6.60R"], o["money"])
     check("b. coverage: a stretch no source covers is a gap (ledger to Nov 18, PC fills from Nov 27 = Nov 19-26); the weekly book closes it",
@@ -237,7 +237,7 @@ def browser(shots=False):
     check("c. no big layout jump: the placeholders at mount hold about the final height (here no PC feed / kit: within 300 px; the real page with kit + PC feed measured 5 px)", rr["h0"] > 1000 and abs(rr["h1"] - rr["h0"]) <= 300, (rr["h0"], rr["h1"]))
     r = out["real-390"]
     check("c. real feeds: no DEMO chip, a real net $, every part, the early-read line, sources with age",
-          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "small sample" in r["text"] and "old" in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
+          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "small sample" in r["text"] and "updated " in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
     n = out["nodata-390"]
     check("c. no live files: falls back to the fixture and says the live files did not load", n["demo"] and "did not load" in n["demo"][0], n["demo"])
 
