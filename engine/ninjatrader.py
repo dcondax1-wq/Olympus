@@ -2032,6 +2032,19 @@ class NinjaTraderAdapter:
         if not r["ok"]:
             return {"ok": False, "error": r.get("error")}
         self._sleep(min(0.5, self.verify_wait))
+        if self.nt_reset:
+            # e7 2026-12-02: NinjaTrader restarted mid-trade (its reports wiped): it may not know this order id any more, so the
+            # CHANGE can be ignored. Never book the new stop as working; the leg keeps its last confirmed stop. Told once a leg.
+            tell = [lg for lg in legs if lg.get("reset_move_told") != px]
+            for lg in tell:
+                lg["reset_move_told"] = px
+            if tell:
+                self._risk(f"stop move to {fmt_px(px)} sent after a NinjaTrader restart: NinjaTrader cannot confirm it. Check the "
+                           f"stop line of the open {legs[0]['instrument']} trade in NinjaTrader now and drag it to {fmt_px(px)} "
+                           "if it did not move.", alert=True)
+            self._save()
+            return {"ok": False, "stop": px, "error": "NinjaTrader restarted (reports reset): stop move not confirmed; check the "
+                                                      "stop line in NinjaTrader"}
         out, ok = [], True
         for lg in legs:
             st = self.read_order(lg["stop_id"])
