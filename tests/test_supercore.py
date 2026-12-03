@@ -172,6 +172,15 @@ def test_browser():
                 p.wait_for_timeout(300)
                 p.screenshot(path=os.path.join(SHOTS, name + ".png"))
                 ctx.close()
+            # 6. a short phone (iPhone SE, 390 x 667): the word and its subtitle sit above the boot log, never on it
+            ctx, p, errs, _s, _o = AK.page(br, origin, w=390, h=667, storage={"olympus.theme": "night"})
+            p.goto(f"{origin}/gate/?intro=1&scat=4.9&now={GP.NOW}")
+            p.wait_for_function("window.__olySupercore && (window.__olySupercore.hold || 0) > 2 && window.__olySupercore.gl !== 'loading'", timeout=60000, polling=200)
+            p.wait_for_timeout(300)
+            lay = p.evaluate("window.__olySupercore.layout")
+            p.screenshot(path=os.path.join(SHOTS, "4_end_olympus_390x667.png"))
+            check("b. 390 x 667: OLYMPUS and its subtitle end above the boot log (no overlap)", lay and lay["wordTop"] > 40 and lay["subBottom"] < lay["logTop"], lay)
+            ctx.close()
             check("b. 3 frames saved (start / mid / end) in research/handoff/2026-12-03/supercore/", len([f for f in os.listdir(SHOTS) if f.endswith(".png")]) >= 3)
     finally:
         srv.shutdown()

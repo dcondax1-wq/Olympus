@@ -196,16 +196,16 @@ export function create(canvas, o) {
   return {
     get frames() { return frames; },
     size,
-    render(t, C, hallA, ign, flare) {
+    render(t, C, hallA, ign, flare, coreA = 1) {
       U.uTime.value = t; U.uA.value = hallA;
       camera.position.set(-C.x, C.y, C.z); camera.lookAt(-C.x, C.y, C.z + 1);   // looking down +z: x mirrors (the hall is symmetric)
       const k = 0.04 + 0.96 * (1 - Math.pow(1 - Math.min(1, ign), 3));
-      core.scale.setScalar(k); cU.uFlare.value = flare;
+      core.scale.setScalar(k * (0.4 + 0.6 * coreA)); core.visible = coreA > 0.01; cU.uA.value = coreA; cU.uFlare.value = flare;
       lattice.rotation.y = t * 0.6; lattice.rotation.x = t * 0.23;
       rings.forEach((r, i) => { r.rotation.z = t * (0.5 + i * 0.3); });
       latM.opacity = 0.8 * Math.min(1, Math.max(0, (t - 0.6) / 0.8)); ringM.opacity = latM.opacity * 0.9;
       halo.scale.setScalar(3.2 + 18 * flare); hot.scale.setScalar(1.1 + 6 * flare);
-      halo.material.opacity = 0.75 + 0.25 * Math.sin(t * 5);
+      halo.material.opacity = (0.75 + 0.25 * Math.sin(t * 5)) * coreA; hot.material.opacity = coreA; latM.opacity *= coreA; ringM.opacity *= coreA;
       renderer.render(scene, camera); frames++;
     },
     dispose() {

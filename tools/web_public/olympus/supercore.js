@@ -227,7 +227,9 @@
   }
   function drawCore(t, C, A, ign, flare) {
     var p = P(CORE[0], CORE[1], CORE[2], C); if (!p) return null;
-    var R0 = 0.42 * p[2] * (0.04 + 0.96 * ease(ign)), x = p[0], y = p[1], i, k;
+    var gone = sm(ramp(t, 4.15, 4.6)); A *= 1 - gone;   // the core gives way to the word (its subtitle stays readable)
+    if (A <= 0.003) return [p[0], p[1], 0];
+    var R0 = 0.42 * p[2] * (0.04 + 0.96 * ease(ign)) * (1 - 0.6 * gone), x = p[0], y = p[1], i, k;
     c.globalCompositeOperation = 'lighter';
     var halo = R0 * (4.2 + 10 * flare);
     c.globalAlpha = Math.min(1, (0.75 + 0.25 * Math.sin(t * 5)) * A); c.drawImage(SPR.v, x - halo, y - halo, halo * 2, halo * 2);
@@ -273,9 +275,12 @@
     gx2.fillStyle = gr; gx2.fillRect(0, 0, g.width, g.height);
     return { img: g, gold: gc, w: g.width, h: g.height, fs: fs };
   }
+  function logTop() { return VH - 34 - LINES.length * (VW < 360 ? 9.5 : 10.5) * 1.55 - SAFE_B; }
+  function wordY() { return word ? Math.min(VH * 0.46, logTop() - word.h / 2 - 52) : VH * 0.46; }   // 52 = the subtitle + a gap above the log
   function drawWord(t, from) {
     if (!word) return;
-    var wx = CX, wy = VH * 0.46, i, p, k, x, y, burst = Math.max(VW, VH) * 0.45;
+    var wx = CX, wy = wordY(); st.layout = { wordTop: Math.round(wy - word.h / 2), subBottom: Math.round(wy + word.h / 2 + 26), logTop: Math.round(logTop() - 10), vh: VH };
+    var i, p, k, x, y, burst = Math.max(VW, VH) * 0.45;
     var fx = from ? from[0] : CX, fy = from ? from[1] : HY;
     var on = ramp(t, 3.55, 3.7), fade = 1 - sm(ramp(t, 4.55, 4.95));
     if (on > 0 && fade > 0) {
@@ -313,7 +318,7 @@
 
   /* ------------------------------------------------------------------ the boot log */
   function drawLog(t, A) {
-    var fs = VW < 360 ? 9.5 : 10.5, lh = fs * 1.55, x = 16, n = LINES.length, y0 = VH - 34 - n * lh - SAFE_B;
+    var fs = VW < 360 ? 9.5 : 10.5, lh = fs * 1.55, x = 16, n = LINES.length, y0 = logTop();
     c.save(); c.font = '500 ' + fs + 'px ' + MONO; c.textBaseline = 'middle';
     var pad = 11, cw = c.measureText('M').width, out = [];
     for (var i = 0; i < n; i++) {
@@ -391,7 +396,7 @@
       var ign = ramp(t, 0.12, 1.1), flare = sm(ramp(t, 3.35, 3.6)) * (1 - sm(ramp(t, 3.7, 4.5))), hallA = sm(ramp(t, 0.5, 1.2)) * (1 - 0.7 * sm(ramp(t, 3.6, 4.4)));
       // the 3D cross-fades in under the 2D layer once it has drawn (no black frame: the 2D hall stays until it is in)
       if (gl) {
-        try { gl.render(t, C, hallA, ign, flare); } catch (e) { glFail(e); }
+        try { gl.render(t, C, hallA, ign, flare, 1 - sm(ramp(t, 4.15, 4.6))); } catch (e) { glFail(e); }
         if (gl) { glOn = sm(ramp(t, glAt + 0.05, glAt + 0.45)); glCv.style.opacity = String(glOn); }
       }
       c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -417,7 +422,7 @@
       // 4. the shockwave opens onto the Home: a gold ring, and the film masked away inside it
       var hs = ramp(t, 5.25, 6.2);
       if (hs > 0) {
-        var ox = CX, oy = VH * 0.46, rr = ease(hs) * Math.hypot(VW, VH) * 1.05;
+        var ox = CX, oy = wordY(), rr = ease(hs) * Math.hypot(VW, VH) * 1.05;
         c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = rgba(GOLD, 0.9 * (1 - hs)); c.lineWidth = 3 + 10 * (1 - hs);
         c.shadowColor = rgba(VIOLET, 1); c.shadowBlur = 24; c.beginPath(); c.arc(ox, oy, rr, 0, 6.2832); c.stroke(); c.restore();
         var m = 'radial-gradient(circle at ' + ox.toFixed(0) + 'px ' + oy.toFixed(0) + 'px, transparent ' + Math.max(0, rr - 50).toFixed(0) + 'px, #000 ' + (rr + 30).toFixed(0) + 'px)';
