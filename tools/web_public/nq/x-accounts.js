@@ -478,6 +478,14 @@ function dotTex(T3) {   // a soft round mote as a 16x16 data texture (no 2D canv
 }
 function moneyStream(c, frac, colr) {
   const T3 = c.THREE; if (!T3 || !(frac > 0 && frac < 1)) return null;
+  if (c.h && typeof c.h.emitter === 'function') {   // gl v8 (dash8-gl f6cda081): the engine's GPU emitter, money preset, aimed along the bar
+    const tier = (window.NQX.gl && window.NQX.gl.tier) || 'high', k = tier === 'low' ? 0.5 : 1, life = 1.4;
+    const em = c.h.emitter({ preset: 'money', shape: 'point', max: tier === 'low' ? 160 : 400, life, size: 0.17, spread: 0.12, dir: [1, 0, 0], gravity: [0, 0, 0], drag: 0, rate: 0 });
+    c.scene.add(em);
+    const E = { gl: true, a: [0, 0], b: [0, 0], amp: 0, tick() {} };
+    E.place = () => { const d = Math.max(0.01, E.b[0] - E.a[0]); em.set({ at: [E.a[0], E.a[1], 0.05], speed: d / (life * 1.4), spread: Math.min(0.3, E.amp / d) }); em.rate = Math.round((8 + 22 * frac) * k); };
+    return E;
+  }
   const n = Math.round(10 + 26 * frac), pos = new Float32Array(n * 3), ph = new Float32Array(n), jy = new Float32Array(n);
   for (let i = 0; i < n; i++) { ph[i] = i / n; jy[i] = (Math.random() * 2 - 1); }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(pos, 3));
@@ -528,7 +536,7 @@ function glRings(row, specs, money) {
         if (!mny) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, R = row.getBoundingClientRect(), b = row.querySelector('[data-k="ring-goal"] .xa-cells');
         if (!b) return; const r = b.getBoundingClientRect(), y = h / 2 - (r.top + r.height / 2 - R.top), xa = r.left - R.left + r.width * money.frac, xb = r.right - R.left;
-        mny.a = [(xa - w / 2) * upp, y * upp]; mny.b = [(xb - w / 2) * upp, y * upp]; mny.amp = r.height * 1.4 * upp;
+        mny.a = [(xa - w / 2) * upp, y * upp]; mny.b = [(xb - w / 2) * upp, y * upp]; mny.amp = r.height * 1.4 * upp; if (mny.place) mny.place();
       };
       place(row.clientWidth, row.clientHeight); placeM(row.clientWidth, row.clientHeight);
       let ms = 0; gs.forEach((g, i) => { ms = Math.max(ms, g.set(specs[i].frac)); });

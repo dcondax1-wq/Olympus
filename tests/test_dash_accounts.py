@@ -137,7 +137,8 @@ def part_b(br, origin):
     AK.shot(p, "v7-accounts-sheet-390")
     check("b. the sheet's close is a 44 px tap", p.evaluate(TAPS) == 0)
     p.keyboard.press("Escape")
-    p.wait_for_timeout(450)
+    try: p.wait_for_function("document.querySelector('.x-sheet.xa-sheet').hidden", timeout=2500)   # a busy gl page can take > 450 ms
+    except Exception: pass
     check("b. Escape closes the sheet", p.evaluate("document.querySelector('.x-sheet.xa-sheet').hidden"))
     off = [u for u in off if not re.match(r"https://fonts\.(googleapis|gstatic)\.com/", u)]   # Google Fonts: allowed by the brief (design's Space Grotesk)
     check("b. nothing off the site, no console error, CLS < 0.05", not off and not errs and p.evaluate("window.__cls") < 0.05, (off[:3], errs[:3], p.evaluate("window.__cls")))
