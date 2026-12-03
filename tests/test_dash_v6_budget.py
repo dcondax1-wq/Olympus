@@ -52,7 +52,7 @@ def overlay_heads(tmp: str) -> dict:
     git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*", "+refs/heads/dash7-*:refs/remotes/origin/dash7-*",
         "+refs/heads/dash8-*:refs/remotes/origin/dash8-*")
     pick: dict = {}   # lane -> branch: dash8-<lane> (v8) wins over dash7-<lane> (v7) over dash-<lane>
-    for pre in ("dash-", "dash7-", "dash8-"):
+    for pre in ("dash-", "dash7-") if "--v7" in sys.argv else ("dash-", "dash7-", "dash8-"):   # --v7 = the frozen v7 heads only
         for r in git("branch", "-r", "--list", f"origin/{pre}*").split():
             br = r.strip().split("/", 1)[1]
             pick[br[len(pre):]] = br
