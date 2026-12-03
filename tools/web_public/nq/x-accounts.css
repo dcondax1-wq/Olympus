@@ -1,0 +1,81 @@
+/* THE ACCOUNTS WALL (DASH v5 lane "accounts"): LAYOUT ONLY. Colours, type, cards, bars, rings, pills, the sheet = x-design.css tokens
+   (--x-*); the fallbacks after each var() keep OLYMPUS NIGHT if the kit is missing: black, #16131e, #3e255e / #4d2e76, #9d59ee,
+   gold #f1c14b, mint #77db89, red. Compact: 4-6 tiles on one 390 px screen. No 3D. */
+.xacc { display: block; max-width: 1400px; margin: 0 auto; color: var(--x-text, #f4effc); }
+.xacc .x-num { font-variant-numeric: tabular-nums; }
+.xa-ok { color: var(--x-up, #77db89); } .xa-bad { color: var(--x-dn, #f87171); } .xa-warn { color: var(--x-gold, #f1c14b); } .xa-none { color: var(--x-soft, #c9bfdc); }
+
+/* fleet card */
+.xa-fleet { margin: 0 0 var(--x-3, 12px); padding: var(--x-3, 12px); }
+.xa-fhead { display: flex; align-items: center; justify-content: space-between; gap: var(--x-2, 8px); margin-bottom: var(--x-2, 8px); }
+.xa-ftitle { min-width: 0; } .xa-ftitle .x-card__title { margin: 0; }
+.xa-count { display: block; font-size: 13px; color: var(--x-gold, #f1c14b); font-weight: 650; }
+.xa-fleet .x-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.xa-fleet .x-metric { padding: 7px 5px; min-width: 0; } .xa-fleet .x-metric__v { font-size: 15px; white-space: nowrap; letter-spacing: -.02em; } .xa-fleet .x-metric__s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xa-today { display: flex; justify-content: space-between; gap: 8px; margin: var(--x-2, 8px) 2px 0; font-size: 12px; color: var(--x-soft, #c9bfdc); }
+.xa-today b { font-size: 14px; white-space: nowrap; }
+
+/* banner (7-day rule / PC silent) */
+.xa-banner { display: block; border-radius: var(--x-r-md, 14px); padding: 10px 12px; margin-bottom: var(--x-3, 12px); border: 1px solid; font-size: 13px; }
+.xa-banner b { display: block; margin-bottom: 2px; }
+.xa-banner.xa-bad { border-color: var(--x-dn-line, #ef4444); background: rgba(239, 68, 68, .08); color: #ffd5d5; }
+.xa-banner.xa-warn { border-color: var(--x-gold, #f1c14b); background: rgba(241, 193, 75, .07); color: #ffeab6; }
+
+/* tiles: one column on the phone, then 2, then auto */
+.xa-grid { display: grid; grid-template-columns: 1fr; gap: var(--x-2, 8px); }
+@media (min-width: 720px) { .xa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--x-3, 12px); } .xa-fleet .x-metric__v { font-size: 20px; } }
+@media (min-width: 1280px) { .xa-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } }
+.xa-tile { position: relative; padding: 10px 12px; cursor: pointer; min-width: 0; outline: none; -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--x-fast, 160ms), box-shadow var(--x-fast, 160ms); }
+.xa-tile:focus-visible { outline: 2px solid var(--x-violet, #9d59ee); outline-offset: 2px; }
+.xa-tile:active { opacity: .9; }
+.xa-st-funded { border-color: rgba(241, 193, 75, .4); }
+.xa-st-ready, .xa-st-passed { border-color: rgba(119, 219, 137, .6); box-shadow: 0 0 0 1px rgba(119, 219, 137, .2), 0 10px 30px -14px rgba(119, 219, 137, .55); }
+.xa-nodata { opacity: .75; }
+
+.xa-r1 { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--x-2, 8px); }
+.xa-nm { min-width: 0; } .xa-nml { display: flex; align-items: center; gap: 6px; } .xa-nml b { font-size: 16px; white-space: nowrap; }
+.xa-stage { font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--x-line-2, #4d2e76); color: var(--x-lav, #dacbf0); }
+.xa-st-funded .xa-stage { color: var(--x-gold, #f1c14b); border-color: rgba(241, 193, 75, .5); }
+.xa-st-ready .xa-stage, .xa-st-passed .xa-stage { color: #062a10; background: var(--x-up, #77db89); border-color: var(--x-up, #77db89); }
+.xa-bal { display: block; white-space: nowrap; font-size: 13px; color: var(--x-soft, #c9bfdc); margin-top: 1px; }
+.xa-rt { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+.xa-tod { font-size: 13px; } .xa-tod.xa-none { color: var(--x-soft, #c9bfdc); }
+
+.xa-r2 { display: grid; grid-template-columns: 1fr 72px; gap: var(--x-3, 12px); align-items: center; margin: -6px 0 2px; }
+.xa-room { min-width: 0; } .xa-rl { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.xa-huge { font-size: 24px; font-weight: 800; line-height: 1.05; }
+.xa-r-ok .xa-huge { color: var(--x-up, #77db89); } .xa-r-warn .xa-huge { color: var(--x-gold, #f1c14b); } .xa-r-bad .xa-huge { color: var(--x-dn, #f87171); }
+.xa-rof { font-size: 12px; color: var(--x-soft, #c9bfdc); }
+.xa-ring .x-ring__val { font-size: 13px; letter-spacing: -.02em; } .xa-ring .x-ring__lbl { font-size: 10px; letter-spacing: 0; margin-top: 1px; text-transform: none; }
+
+.xa-r3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--x-soft, #c9bfdc); }
+.xa-cons { display: inline-flex; align-items: center; gap: 6px; } .xa-cnone { color: var(--x-muted, #9a95a8); }
+.xa-cbar { position: relative; display: inline-block; width: 40px; height: 6px; border-radius: 6px; background: rgba(157, 89, 238, .16); }
+.xa-cfill { position: absolute; left: 0; top: 0; bottom: 0; max-width: 100%; border-radius: 6px; background: var(--x-up, #77db89); }
+.xa-cbad .xa-cfill { background: var(--x-dn-line, #ef4444); } .xa-cbad { color: var(--x-dn, #f87171); }
+.xa-cline { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--x-gold, #f1c14b); border-radius: 1px; }
+.xa-src { display: flex; align-items: center; gap: 6px; margin: 2px 0 1px; font-size: 12px; color: var(--x-soft, #c9bfdc); }
+.xa-k7 { margin: 4px 0 0; font-size: 12px; font-weight: 700; }
+
+/* skeleton, fine print */
+.xa-skf { display: block; height: 150px; margin-bottom: 12px; } .xa-skt { display: block; height: 140px; margin-bottom: 8px; }
+.xa-fine { font-size: 12px; color: var(--x-muted, #9a95a8); margin: 10px 2px 0; }
+
+/* the sheet body (the sheet itself is the kit's x-sheet) */
+.xa-sheet .x-sheet__body { font-size: 13px; }
+.xa-shsub { margin: 0 0 10px; color: var(--x-gold, #f1c14b); font-size: 13px; }
+.xa-h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--x-gold, #f1c14b); }
+.xa-math, .xa-common { margin: 0; padding: 0 0 0 16px; } .xa-math li { margin: 4px 0; }
+.xa-math li.ok, .xa-math li.no { list-style: none; margin-left: -16px; } .xa-math li.ok { color: var(--x-up, #77db89); } .xa-math li.no { color: var(--x-dn, #f87171); }
+.xa-common li { font-size: 12px; color: var(--x-soft, #c9bfdc); margin: 3px 0; }
+.xa-rules { display: grid; grid-template-columns: max-content 1fr; gap: 5px 10px; margin: 0 0 10px; font-size: 13px; }
+.xa-rules dt { color: var(--x-soft, #c9bfdc); } .xa-rules dd { margin: 0; }
+
+/* the stand-ins when x-design.js is missing (FALLBACK in x-accounts.js) */
+.xa-fbar .x-bar__track { position: relative; height: 8px; border-radius: 8px; background: rgba(157, 89, 238, .16); overflow: hidden; }
+.xa-fbar .x-bar__fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--x-up, #77db89); }
+.xa-fring { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 5px solid #3e255e; text-align: center; }
+.xa-fsheet:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; max-height: 86vh; overflow: auto; padding: 16px; background: #16131e; border-top: 1px solid #4d2e76; }
+
+@media (prefers-reduced-motion: reduce) { .xacc *, .xa-sheet * { animation: none !important; transition: none !important; } }

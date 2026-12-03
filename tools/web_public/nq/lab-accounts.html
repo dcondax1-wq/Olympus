@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accounts Wall lab</title>
+<meta name="description" content="DASH v5 lab: the Accounts Wall alone (one tile per MFFU account + the fleet strip). ?demo=1 = EXAMPLE numbers.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="x-design.css?v=1"><!-- DASH v5 design kit (branch dash-design; the frame lane loads it on the page) -->
+<link rel="stylesheet" href="x-accounts.css?v=5">
+<style>
+  html, body { margin: 0; background: #000; }
+  main { padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 1440px; margin: 0 auto; }
+  .lab-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 12px -apple-system, system-ui, sans-serif; color: #a99cc0; }
+  .lab-bar a { color: #f1c14b; text-decoration: none; }
+</style>
+<script src="../pc_feed.js?v=n12"></script>
+<script src="../business/payoutcoach.js?v=4"></script>
+<script defer src="x-design.js?v=1"></script>
+</head>
+<body>
+<main class="x-root">
+  <div class="lab-bar"><a href="./">‹ NQ</a><span id="labMode">lab · accounts</span></div>
+  <div id="wall" aria-label="Accounts wall"></div>
+</main>
+<script type="module">
+  import './x-accounts.js?v=5';
+  var q = new URLSearchParams(location.search), demo = q.get('demo') === '1';
+  document.getElementById('labMode').textContent = 'lab · accounts · ' + (demo ? 'demo (EXAMPLE numbers)' : 'live');
+  window.__wall = window.NQX.accounts.mount(document.getElementById('wall'), { base: './', demo: demo });
+</script>
+</body>
+</html>
