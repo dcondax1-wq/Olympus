@@ -86,9 +86,9 @@ def part_b(br, origin):
     ctx, p, errs, off = new_page(br, origin)
     p.goto(f"{origin}/nq/lab-features.html?demo=1")
     drawn(p)
-    cards = p.evaluate("[...document.querySelectorAll('.xf-card')].map((c) => ({ n: c.dataset.xf, age: c.querySelector('.xf-age').textContent, demo: !!c.querySelector('.xf-demo'), ms: +c.dataset.ms }))")
+    cards = p.evaluate("[...document.querySelectorAll('.xf-card')].map((c) => ({ n: c.dataset.xf, age: (c.querySelector('.x-age') || c.querySelector('.xf-age')).textContent, demo: !!c.querySelector('.xf-demo, .x-age--demo'), ms: +c.dataset.ms }))")
     check("b. 4 cards in order radar / payout / shield / streak, each with an age, each DEMO", [c["n"] for c in cards] == ["radar", "payout", "shield", "streak"]
-          and all(c["age"] and c["age"] != "—" for c in cards) and all(c["demo"] for c in cards), cards)
+          and all(c["age"] and c["age"] not in ("—", "no data") for c in cards) and all(c["demo"] for c in cards), cards)
     check("b. no draw over 120 ms", max(c["ms"] for c in cards) < 120, [c["ms"] for c in cards])
     txt = p.evaluate("document.getElementById('xf').innerText")
     check("b. demo numbers: shield 50K room $1,860, risk $744 (40%), payout $1,760 to pass; ATLAS 1st payout $250", "$1,860" in txt and "$744" in txt and "$1,760" in txt and "$250" in txt, txt[:300])
@@ -180,7 +180,7 @@ def part_e(br, origin):
     p.wait_for_function("document.querySelectorAll('.xf-tile').length === 2 && [...document.querySelectorAll('.xf-tile .xf-v')].length === 2", timeout=60000)
     p.wait_for_timeout(800)
     T = p.evaluate("""[...document.querySelectorAll('.xf-tile')].map((c) => { const r = c.getBoundingClientRect();
-      return { n: c.dataset.xf, w: Math.round(r.width), h: Math.round(r.height), v: c.querySelector('.xf-v').textContent, l: c.querySelector('.xf-l').textContent, age: c.querySelector('.xf-age').textContent }; })""")
+      return { n: c.dataset.xf, w: Math.round(r.width), h: Math.round(r.height), v: c.querySelector('.xf-v').textContent, l: c.querySelector('.xf-l').textContent, age: (c.querySelector('.x-age') || c.querySelector('.xf-age')).textContent }; })""")
     ok = len(T) == 2 and all(150 <= t["w"] <= 200 and 140 <= t["h"] <= 190 for t in T)
     check("e. Command tiles ~170 x 150: radar 'pts to the nearest level', shield 'losers' of the tightest account, each with an age", ok
           and T[0]["v"] == "140 pts" and "PDL" in T[0]["l"] and T[1]["v"].endswith("losers") and T[0]["age"] != "—", T)

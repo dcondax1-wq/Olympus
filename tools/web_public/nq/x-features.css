@@ -129,8 +129,8 @@
 .xf-tile { padding: 10px 10px 8px; min-height: 150px; display: flex; flex-direction: column; }
 .xf-tile .xf-head { margin: 0 2px 4px; } .xf-tile .xf-title { font-size: 14px; } .xf-tile .xf-age { grid-column: 1 / -1; text-align: left; font-size: 10px; }
 .xf-tile .xf-micro { font-size: 8.5px; } .xf-tile .xf-demo { top: 8px; right: 20px; }
-.xf-tile .xf-body { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; flex: 1; }
-.xf-tile .xf-v { font-size: 15px; white-space: normal; } .xf-tile .xf-num { overflow: hidden; } .xf-tile .xf-l { font-size: 10.5px; }
+.xf-tile .xf-body, .xf-tile.xf-dk .x-card__body { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; flex: 1; }
+.xf-tile .xf-v { font-size: 15px; white-space: nowrap; } .xf-tile .xf-num { overflow: hidden; } .xf-tile .xf-l { font-size: 10.5px; }
 .xf-tile-vis { position: relative; width: 56px; height: 58px; padding: 0; border: 0; background: none; display: block; }
 .xf-tile-radar, .xf-tile-shield { width: 56px; height: 56px; overflow: visible; display: block; margin: 0; }
 .xf-sweep--tile { width: 56px; max-width: none; }
@@ -147,3 +147,5 @@
 .xf-dk .x-card__head { flex-wrap: wrap; row-gap: 4px; }
 .xf-dk .x-card__title { flex: 1 1 100%; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
 .xf-dk .x-micro { margin-right: auto; }
+.xf-tile.xf-dk .x-micro { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.xf-tile.xf-dk .x-card__head { margin-bottom: 4px; }

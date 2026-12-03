@@ -230,17 +230,18 @@ function svg(tag, attrs) { const n = document.createElementNS(SVGNS, tag); for (
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
 const ICON = { radar: 'target', payout: 'wallet', shield: 'shield', streak: 'flame' };
-const SRC = { radar: 'SRC brief.json', payout: 'SRC Accounts wall', shield: 'SRC Accounts + PC post', streak: 'SRC PC hands-off' };
+const SRC = { radar: 'SRC brief · last close', payout: 'SRC PC report · Accounts', shield: 'SRC PC report · Accounts', streak: 'SRC PC hands-off score' };
+// design's one age style (x-design age chip): the brief / price by the clock, the PC report by trading days
+const AGEOPT = { radar: { fresh: 3600, stale: 26 * 3600 }, payout: { tradingDay: true, lag: 1 }, shield: { tradingDay: true, lag: 1 }, streak: { tradingDay: true, lag: 1 } };
 /** a holo panel: design's card() (v7 holo layers, icon from NQX.icons) when the kit is on the page, else our own stand-in with the same parts */
-function panel(name, title, micro) {
+function panel(name, title, micro, demo) {
   const DS = window.NQX && window.NQX.design, IC = window.NQX && window.NQX.icons;
   if (DS && typeof DS.card === 'function') {
     try {
       const ic = IC && typeof IC.names === 'function' && IC.names().indexOf(ICON[name]) >= 0 ? ICON[name] : undefined;
-      const k = DS.card({ title, icon: ic, micro: SRC[name] || micro, z: 2, cls: `xf-card xf-dk xf-${name}` });
+      const k = DS.card({ title, icon: ic, micro: SRC[name] || micro, z: 2, ts: null, ageOpts: AGEOPT[name], demo: !!demo, cls: `xf-card xf-dk xf-${name}` });
       k.el.setAttribute('data-xf', name);
-      const age = el('span', 'xf-age', DASH, { 'data-xf-age': '' }); k.head.appendChild(age);
-      return { c: k.el, body: k.body, age, k };
+      return { c: k.el, body: k.body, age: { design: k, name }, k };
     } catch (_) { /* own panel */ }
   }
   const c = el('section', `xf-card xf-${name}`, null, { 'data-xf': name, 'aria-label': title });
@@ -253,6 +254,12 @@ function panel(name, title, micro) {
   return { c, body, age };
 }
 function setAge(node, s, fresh, old, label) {
+  if (node && node.design) {      // design's age chip (one style deck-wide); the source words go in the micro row
+    const k = node.design, mi = k.head && k.head.querySelector('.x-micro');
+    if (mi && label) mi.textContent = `SRC ${label}`;
+    if (k.age) k.age.set(s === null || s === undefined ? null : Date.now() - s * 1000);
+    return;
+  }
   node.textContent = s === null || s === undefined ? `${label || 'data'} · age unknown` : `${label ? label + ' · ' : ''}${ago(s)}`;
   node.setAttribute('data-lvl', ageLvl(s, fresh, old));
 }
@@ -277,12 +284,12 @@ function num2(parent, cls, text, label) {
   if (label) w.appendChild(el('span', 'xf-l', label));
   parent.appendChild(w); return w;
 }
-function demoChip(c) { c.appendChild(el('span', 'xf-demo', 'DEMO')); }
+function demoChip(c) { if (!c.querySelector('.x-age--demo, .xf-demo')) c.appendChild(el('span', 'xf-demo', 'DEMO')); }
 
 // -- radar
 function drawRadar(P, R, demo) {
   const b = P.body; b.textContent = '';
-  setAge(P.age, R.price ? R.price.ageS : null, 1200, 6 * 3600, R.price ? R.price.src : 'price');
+  setAge(P.age, R.price ? R.price.ageS : null, 1200, 6 * 3600, R.price ? (R.price.src === 'PC live price' ? 'PC live price' : 'brief · last close') : 'brief');
   if (demo) demoChip(P.c);
   if (!R.has) { b.appendChild(el('p', 'xf-empty', `${DASH} No LIT levels yet: brief.json has no watch list or no price.`)); return; }
   const wrap = el('div', 'xf-radar-wrap');
@@ -327,7 +334,7 @@ function drawRadar(P, R, demo) {
 function drawPayout(P, rows, demo) {
   const b = P.body; b.textContent = '';
   const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
-  setAge(P.age, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report');
+  setAge(P.age, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report · Accounts');
   if (demo) demoChip(P.c);
   if (!rows.length) { b.appendChild(el('p', 'xf-empty', `${DASH} No accounts from the Accounts lane yet.`)); return; }
   for (const r of rows) {
@@ -358,7 +365,7 @@ const CRACKS = ['M-6,-40 L2,-22 L-8,-6 L4,10', 'M22,-28 L12,-12 L20,4 L10,22', '
 function drawShield(P, rows, demo) {
   const b = P.body; b.textContent = '';
   const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
-  setAge(P.age, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report');
+  setAge(P.age, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report · Accounts');
   if (demo) demoChip(P.c);
   if (!rows.length) { b.appendChild(el('p', 'xf-empty', `${DASH} No accounts from the Accounts lane yet.`)); return; }
   const grid = el('div', 'xf-shields');
@@ -393,9 +400,9 @@ function drawShield(P, rows, demo) {
 
 
 // -- the Command tiles (~170 x 150 at 390, <= 4 words): the same model, the one number that matters
-function tileShell(P, ageS, fresh, old, label, demo) { P.body.textContent = ''; setAge(P.age, ageS, fresh, old, label); if (demo && !P.c.querySelector('.xf-demo')) demoChip(P.c); }
+function tileShell(P, ageS, fresh, old, label, demo) { P.body.textContent = ''; setAge(P.age, ageS, fresh, old, label); if (demo) demoChip(P.c); }
 function drawRadarTile(P, R, demo) {
-  tileShell(P, R.price ? R.price.ageS : null, 1200, 6 * 3600, 'price', demo);
+  tileShell(P, R.price ? R.price.ageS : null, 1200, 6 * 3600, R.price && R.price.src === 'PC live price' ? 'PC price' : 'brief', demo);
   const n = R.has ? R.levels[0] : null, b = P.body;
   const S = svg('svg', { viewBox: '-50 -50 100 100', class: 'xf-tile-radar', 'aria-hidden': 'true' });
   for (const r of [16, 32, 47]) S.appendChild(svg('circle', { r, class: 'xf-ring' }));
@@ -408,7 +415,7 @@ function drawRadarTile(P, R, demo) {
 }
 function drawShieldTile(P, rows, demo) {
   const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
-  tileShell(P, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC', demo);
+  tileShell(P, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC report', demo);
   const ruled = rows.filter((r) => r.worst !== null).sort((a, b) => a.worst - b.worst || a.room - b.room);
   const w = ruled[0] || rows.filter((r) => r.frac !== null).sort((a, b) => a.frac - b.frac)[0] || null, b = P.body;
   const S = svg('svg', { viewBox: '-50 -52 100 104', class: 'xf-sh-svg xf-tile-shield', 'aria-hidden': 'true' });
@@ -419,7 +426,7 @@ function drawShieldTile(P, rows, demo) {
   for (let i = 0; i < (w ? w.cracks : 0); i++) S.appendChild(svg('path', { d: CRACKS[i], class: 'xf-sh-crack' }));
   const v = el('div', `xf-tile-vis xf-sh ${w ? w.lvl : 'none'}`); v.appendChild(S); b.appendChild(v);
   const L = w ? w.worst : null;
-  num2(b, w ? (w.lvl === 'bad' || (L !== null && L <= 1) ? 'warn' : 'mint') : '', L === null ? DASH : `≥ ${L} loser${L === 1 ? '' : 's'}`, w ? `${w.name} · max ${usd(w.max)}` : 'no room numbers');
+  num2(b, w ? (w.lvl === 'bad' || (L !== null && L <= 1) ? 'warn' : 'mint') : '', L === null ? DASH : `≥${L} loser${L === 1 ? '' : 's'}`, w ? `${w.name} · max ${usd(w.max)}` : 'no room numbers');
   P.c.setAttribute('aria-label', w ? `Risk shield: ${w.name} can take ${L === null ? 'unknown' : L} losers, ${usd(w.room)} room left` : 'Risk shield: no numbers');
 }
 
@@ -497,7 +504,7 @@ export function mount(host, a, b) {
   const list = name === 'all' ? NAMES : NAMES.includes(name) && (!tile || TILE[name]) ? [name] : [];
   host.classList.add('xf-root');
   try { if (!document.querySelector('link[href*="x-features.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-features.css?v=3', import.meta.url).href; document.head.appendChild(l); } } catch (_) { /* page links it */ }
-  const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1]); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
+  const P = {}; for (const n of list) { P[n] = panel(n, (tile ? TILE_TITLE : TITLE)[n][0], (tile ? TILE_TITLE : TITLE)[n][1], demo); if (tile) P[n].c.classList.add('xf-tile'); P[n].body.appendChild(el('p', 'xf-empty', 'Loading…')); host.appendChild(P[n].c); }
   let alive = true, timer = 0;
   const draw = async () => {
     if (!alive) return;
