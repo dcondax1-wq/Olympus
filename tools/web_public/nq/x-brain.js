@@ -606,7 +606,7 @@ export function mount(el, ctx) {
   let parts = null, view = null, untilt = () => {}, timer = 0, glTry = 0;
   const S = source(ctx, () => render());
   S.hooks = isObj(ctx) && ctx.hooks ? ctx.hooks : null;
-  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(6000); };
+  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(700); };
   function render() {
     if (S.dead) return;
     S.M = S.model();
@@ -622,10 +622,10 @@ export function mount(el, ctx) {
         if (document.readyState !== 'complete') window.addEventListener('load', want3d, { once: true });
         glTry = setInterval(() => { want3d(); if (view || S.dead || ++glTry > 40) clearInterval(glTry); }, 1500);
       }
-    } else if (view && view.invalidate) view.invalidate(6000);
+    } else if (view && view.invalidate) view.invalidate(700);
   }
   const live = () => !!(S.M && S.M.age !== null && S.M.age < 3600 && S.M.bots.some((b) => b.nowK && b.nowK !== 'done'));
-  const pulse = setInterval(() => { if (view && view.invalidate && live() && (!HAS_DOM || document.visibilityState !== 'hidden')) view.invalidate(2100); }, 2000);
+  const pulse = setInterval(() => { if (view && view.invalidate && live() && (!HAS_DOM || document.visibilityState !== 'hidden')) view.invalidate(750); }, 3000);   // one heartbeat (~half the neuron's 1.5 s pulse) every 3 s while a bot is live
   const onMotion = () => {
     if (motionLow()) { if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } view = null; if (S.stage) S.stage.classList.remove('xb-3d'); }
     else want3d();
