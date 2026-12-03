@@ -106,7 +106,7 @@
     if (io) io.observe(el);
     if (ro) ro.observe(el);
     if (S.q === 'off') showPoster(v);
-    else { el.classList.add('nqgl-wait'); if (S.R) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
+    else { el.classList.add('nqgl-wait'); if (S.up) build(v); else if (!S.T) { if (bootIO) bootIO.observe(el); else boot(true); } }
     return v.handle;
   }
   function invalidate(v, ms) { v.dirty = true; if (ms) v.until = Math.max(v.until, now() + ms); kick(); }
@@ -267,13 +267,16 @@
       clearTimeout(S.bootTimer);
       var imp; try { imp = new Function('u', 'return import(u)'); } catch (e) { imp = null; }   // eslint-disable-line no-new-func
       if (!imp) { toOff('no dynamic import'); return; }
-      imp(THREE_URL).then(start, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
+      imp(THREE_URL).then(function (T) { startLater(T); }, function (e) { warn('three.js did not load', e); toOff('three.js did not load'); });
     };
     var idle = function (ms) { if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: ms }); else setTimeout(go, 120); };
     var later = function () { if (soon) idle(600); else S.bootTimer = setTimeout(function () { idle(3000); }, 3000); };
     if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
     if (!soon) S.bootTimer = S.bootTimer || 1;
   }
+  /* boot steps, each in its own idle task (QA: no task > 120 ms): import -> context -> helpers + ambient -> one view per task */
+  function step(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 200 }); else setTimeout(fn, 16); }
+  function startLater(T) { step(function () { start(T); }); }
   function start(T) {
     if (S.q === 'off') { finishReady(); return; }
     S.T = T;
@@ -310,12 +313,22 @@
     applyDpr();
     sizeCanvas([]);                                     // allocate the drawing buffer now, not inside the first frame
     copyProbe();
-    H = makeHelpers(T);
-    api.THREE = T; api.h = H;
-    initAmbient(T);
-    S.views.forEach(function (v) { if (!v.inst && !v.posterOn) build(v); });
-    finishReady();
-    kick();
+    step(function () {
+      if (!S.R || S.q === 'off') return;
+      H = makeHelpers(T);
+      api.THREE = T; api.h = H;
+      initAmbient(T);
+      S.up = true;
+      finishReady();
+      kick();
+      var q = S.views.slice(), next = function () {   // views waiting since before the 3D was up: one setup per task
+        var v; while ((v = q.shift()) && (v.inst || v.posterOn || v.dead)) { /* skip */ }
+        if (!v) return;
+        if (S.up && S.q !== 'off') build(v);
+        if (q.length) step(next);
+      };
+      step(next);
+    });
   }
   function finishReady() { if (readyRes) { readyRes({ quality: S.q, THREE: S.T }); readyRes = null; } }
   function applyDpr() {
@@ -340,7 +353,7 @@
     d.documentElement.classList.remove('nqgl-off');
     if (was === 'off') {
       S.views.forEach(function (v) { hidePoster(v); v.el.classList.add('nqgl-wait'); });
-      if (S.R) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
+      if (S.up) { applyDpr(); S.views.forEach(function (v) { if (!v.inst) build(v); }); if (A.on) d.documentElement.classList.add('nqgl-live'); kick(); }
       else boot(true);
     } else { applyDpr(); S.views.forEach(function (v) { v.dirty = true; v.sized = false; }); kick(); }
   }
