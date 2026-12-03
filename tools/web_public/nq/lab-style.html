@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="x-design.css?v=7">
+<link rel="stylesheet" href="x-design.css?v=8">
 <style>
   html, body { margin: 0; min-height: 100%; color: #f2eefa; } body { background: transparent; }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -34,7 +34,7 @@
   .xl-row > .x-ticker { grid-column: 1 / -1; }
   .xl-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
   .xl-icons--dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .xl-icon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; color: var(--x-lav); background: rgba(157, 89, 238, .07); border: 1px solid var(--x-line-soft); font-size: 11px; text-align: center; }
+  .xl-icon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; color: #f2eefa; font-size: 11px; text-align: center; }
   .xl-icon span { color: var(--x-muted); font-weight: 600; } .xl-icon--sm { padding: 10px 2px 8px; font-size: 10px; }
   .xl-icons--dock .xl-icon { color: var(--x-text); } .xl-icons--dock .x-ico { filter: drop-shadow(0 0 6px rgba(157, 89, 238, .8)); }
   .xl-sws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -60,13 +60,13 @@
 </head>
 <body>
 <header class="xl-top x-root">
-  <span class="xl-ver">OLYMPUS 3000 · v7</span>
+  <span class="xl-ver">OLYMPUS BEYOND · v8</span>
   <div class="x-split"><h1 class="x-h1">Style guide</h1><span class="x-demo">DEMO</span></div>
   <p class="x-p">The NQ dashboard's look. Every number here is fixture data.</p>
 </header>
 <main id="lab"><span class="x-skel x-skel--big"></span><span class="x-skel x-skel--box"></span></main>
-<script src="x-icons.js?v=2"></script>
-<script src="x-design.js?v=7"></script>
+<script src="x-icons.js?v=1"></script>
+<script src="x-design.js?v=8"></script>
 <script>
   (function () {
     var el = document.getElementById('lab');

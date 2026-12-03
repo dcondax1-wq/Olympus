@@ -36,8 +36,8 @@ def static():
     css = core + more
     icons_p = NQ / "x-icons.js"
     icons = icons_p.read_text(encoding="utf-8") if icons_p.exists() else ""
-    check("a. v7 budget: x-design.css <= 44 KB (design allowance, v7 holo layer), x-design.js + x-icons.js <= 80 KB",
-          len(core.encode()) <= 44000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
+    check("a. v8 budget: x-design.css <= 50 KB (design allowance, v8 layer), x-design.js + x-icons.js <= 80 KB",
+          len(core.encode()) <= 50000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
     check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>); @font-face only for size-matched local() fallbacks (CLS); no @import / Cinzel",
           "@import" not in css and all("src: local(" in f for f in re.findall(r"@font-face \{[^}]*\}", css)) and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
     dock = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"]
@@ -50,8 +50,8 @@ def static():
     check("a. glass: cards are translucent with no per-card blur (gl: re-blurs every frame); real blur only on .x-glass--blur / dock / sheet; solid under low power",
           "@supports ((-webkit-backdrop-filter" in core and ".x-glass--blur {" in core and "html.x-lowpower" in core and "prefers-reduced-transparency" in core
           and "backdrop-filter" not in re.search(r"\n\.x-card \{[^}]*\}", core).group(0))
-    check("a. motion: no drop-shadow() filters (repaint every animated frame); loops pause off screen (.x-off)",
-          "drop-shadow" not in css and ".x-off *" in core and "function offscreen(" in js)
+    check("a. motion: no drop-shadow() filters except the one static hero-numeral edge (repaints only on a value change); loops pause off screen (.x-off)",
+          re.sub(r"\.x-hero \.x-big__usd \{ filter: drop-shadow[^}]*\}", "", css).count("drop-shadow") == 0 and ".x-off *" in core and "function offscreen(" in js)
     check("a. 5 type roles + 2 radii tokens (critic round 0)", all(t in core for t in ("--x-t-caption: 11px", "--x-t-body: 14px", "--x-t-title: 18px", "--x-t-stat: 24px", "--x-t-hero:", "--x-r-card: 20px", "--x-r-tile: 14px")))
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
             "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
@@ -177,6 +177,18 @@ def browser():
             fin = "-$1,234.56"
             liar = [f for f in frames if len(f) == len(fin) and any(c.isdigit() and c != fin[i] for i, c in enumerate(f))]
             check(tag + " v7 decode truth (qa): no frame ever shows a wrong digit (unlocked digits are block glyphs); ends exact", not liar and frames[-1] == fin, (liar[:3], frames[-1]))
+            rl = p.evaluate("""() => { const n = document.createElement('b'); document.body.appendChild(n); NQX.design.roll(n, '-$2,405'); const r = [n.textContent, !!n.querySelector('.x-roll'), [...n.querySelectorAll('.x-roll > span')].map(s => s.textContent).join('')]; n.remove(); return r; }""")
+            check(tag + " v8 roll: holographic numerals roll in only the new real glyphs; textContent exact at once", rl == ["-$2,405", True, "-$2,405"], rl)
+            v8 = p.evaluate("""() => { const c = document.querySelector('.x-hero'); return [!!c.querySelector(':scope > .x-spec'), getComputedStyle(c.querySelector('.x-edge'), '::after').backgroundImage.startsWith('conic-gradient'),
+                  /drop-shadow/.test(getComputedStyle(c.querySelector('.x-big__usd')).filter) && /rgba[(]157, 89, 238/.test(getComputedStyle(document.querySelector('.x-tile__v')).textShadow)]; }""")
+            check(tag + " v8: specular glass layer, gradient ring on the rim, chromatic edge on the numerals", v8 == [True, True, True], v8)
+            tl = p.evaluate("""() => { const h = document.documentElement, c = document.querySelector('.x-hero'), xy = () => getComputedStyle(c).translate.split(' ').map(parseFloat);
+                  const a = xy(); h.style.setProperty('--nq-tx', '1'); h.style.setProperty('--nq-ty', '-0.5'); const b = xy();
+                  h.style.removeProperty('--nq-tx'); h.style.removeProperty('--nq-ty'); return [+(b[0] - (a[0] || 0)).toFixed(2), +(b[1] - (a[1] || 0)).toFixed(2)]; }""")
+            check(tag + " v8 page tilt: frame's --nq-tx/--nq-ty float a z3 panel by depth (7 px at full tilt), on top of its scroll depth", tl == [7, -3.5], tl)
+            pv = p.evaluate("""() => { let reads = 0; const g = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { reads++; return g.call(this); };
+                  return new Promise(res => { scrollBy(0, 120); requestAnimationFrame(() => requestAnimationFrame(() => { Element.prototype.getBoundingClientRect = g; res(reads); })); }); }""")
+            check(tag + " v8 parallax: a scroll frame does no layout reads (positions cached; motion)", pv == 0, pv)
             hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
                   return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
                           [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud') && k.querySelector(':scope > .x-ruler')),
