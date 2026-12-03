@@ -111,6 +111,21 @@ const out = {};
       const el = document.getElementById('ports');
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
     }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
+    // a 3D engine that throws, or says quality high but never draws: the SVG poster must stay (never a blank box)
+    out.b_poster = await p.evaluate(async (now) => {
+      const real = window.NQX.gl, res = {};
+      for (const kind of ['throws', 'nodraw']) {
+        window.NQX.gl = kind === 'throws' ? { view: () => { throw new Error('no webgl'); } }
+          : { view: () => ({ frames: 0, quality: 'high', mode: 'blit', remove() {} }), ready: Promise.resolve({ quality: 'high' }) };
+        const host = document.createElement('div'); host.style.width = '360px'; document.body.appendChild(host);
+        window.NQX.ports.mount(host, { now, raw: { health: { built_t: now / 1000 - 600, status: 'green', say: 'ok' } } });
+        await new Promise((r) => setTimeout(r, 1500));
+        const bay = host.querySelector('.xp-bay'), svg = host.querySelector('.xp-bay-svg');
+        res[kind] = { bay: !!bay, is3d: bay ? bay.classList.contains('is-3d') : null, svgVisible: svg ? getComputedStyle(svg).opacity !== '0' && svg.getBoundingClientRect().height > 100 : false };
+        host.remove();
+      }
+      window.NQX.gl = real; return res;
+    }, +now);
     out.b_text = await p.evaluate(() => { const c = document.getElementById('ports').cloneNode(true); c.querySelectorAll('.x-odo').forEach((x) => { x.textContent = x.getAttribute('data-n') || ''; }); return c.textContent; });
     out.b_health = await p.evaluate((now) => window.NQX.ports.health({ now, noStreams: true, feed: { json: (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null), pc: { cached: () => null, latest: () => Promise.resolve(null) } } }), +now);
     out.b_errs = errs;
@@ -129,9 +144,9 @@ const out = {};
     // without x-design v6 (the lane's own look): still every port, no sideways scroll
     const k = await page(390, 844);
     await k.p.goto(base + 'nq/lab-ports.html?nopc=1&nokit=1&now=' + now, { waitUntil: 'load' });
-    await k.p.waitForSelector('.xp-port');
+    await k.p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
     out.c_nokit = await k.p.evaluate(() => [document.querySelectorAll('.xp-port').length, document.documentElement.scrollWidth - innerWidth, !!document.querySelector('.xp-nokit')]);
-    out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForSelector('.xp-port');
+    out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
       return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, notLiveStale: document.querySelectorAll('.xp-port:not(.is-live):not(.is-stale)').length, ages: document.querySelectorAll('.xp-port .x-age').length,
         staleChip: [...document.querySelectorAll('.xp-port[data-port="trades"] .x-age')].map((x) => x.textContent)[0] || null })); });
     if (shots) await d.p.screenshot({ path: shots + '/03-ports-1440.png', fullPage: true });
@@ -209,6 +224,8 @@ def main():
     check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name") and any(x["id"] == "nt" and x["state"] == "down" for x in h.get("ports", [])), h)
     check("b health(): matches the section's count", h.get("live") == sum(1 for x in a.values() if x["state"] == "live"), (h, [x["state"] for x in a.values()]))
     check("b not asked = NO DATE, failed = DOWN, no date = NO DATE", (b["notAsked"], b["failed"], b["nodate"]) == ("unknown", "down", "unknown"), b)
+    for k, v in (o.get("b_poster") or {}).items():
+        check(f"b 3D {k}: SVG poster shows, no empty box", v["bay"] and not v["is3d"] and v["svgVisible"], v)
     t = o["b_text"] or ""
     check("b privacy: no BLITZ / acctc / long id on screen", not re.search(r"blitz|acctc|acctrb|\d{6,}", t, re.I), re.findall(r"blitz|acctc|\d{6,}", t, re.I))
     check("b no console error", not o["b_errs"], o["b_errs"])

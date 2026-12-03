@@ -141,9 +141,16 @@
         };
       }, {
         host: cardEl, still: calm,
-        poster: function () { host.classList.remove('is-3d'); return function () { host.classList.add('is-3d'); }; }
+        poster: function () { host.classList.remove('is-3d'); return function () { check(0); }; }
       });
-      if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off' && box.isConnected) host.classList.add('is-3d'); });
+      // the SVG poster stays until the 3D has REALLY drawn: quality on AND frames > 0 (a view that fails / never draws = the poster, never a blank box)
+      var check = function (n) {
+        n = n || 0;
+        if (!box.isConnected) return;
+        var drawn = !!(v && v.frames > 0);
+        if (drawn && v.quality !== 'off') host.classList.add('is-3d'); else { host.classList.remove('is-3d'); if (n < 8) setTimeout(function () { check(n + 1); }, 700); }
+      };
+      if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off') check(0); });
       return { dispose: function () { try { v.remove(); } catch (e) { /* gone */ } if (box.parentNode) box.parentNode.removeChild(box); } };
     } catch (e) { if (box.parentNode) box.parentNode.removeChild(box); return null; }
   }
@@ -164,7 +171,10 @@
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
     if (p.date) o.label = function (lvl) { return lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
-    return d.age(ms, o).el;
+    var a = d.age(ms, o);
+    // an older x-design without {label}: put the same words on it ourselves (level + colour stay the helper's)
+    if (o.label && a.el && typeof o.label === 'function') { var want = o.label(a.level || a.el.getAttribute('data-age'), ms, now); if (want && a.el.textContent !== want) a.el.textContent = want; }
+    return a.el;
   }
   function pillOf(p) { var d = DZ(); return d && d.pill ? stamp(d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }), p.state) : el('span', 'xp-tag is-' + p.state, p.label); }
 
