@@ -8,7 +8,7 @@
   var I = NQX.ports && NQX.ports._i;
   if (!I) return;
   var RANK = I.RANK, LABEL = I.LABEL, PORTS = I.PORTS, evaluate = I.evaluate, score = I.score, loadShared = I.loadShared, streamsShared = I.streamsShared,
-    ago = I.ago, clock = I.clock, etMs = I.etMs, sparkFor = I.sparkFor;
+    ago = I.ago, clock = I.clock, etMs = I.etMs, sparkFor = I.sparkFor, demoRaw = I.demoRaw;
   // what each port feeds + why it matters (shown on tap; kept here so the Command screen never downloads it)
   var WHY = {
     pc: ['Command, Accounts, System: live money, armed state, the bot\'s verdict.', 'If it goes quiet, nothing on the phone is live: the PC may be off or asleep.'],
@@ -163,8 +163,9 @@
   var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
   function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
   // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
-  function ageChip(p, now) {
+  function ageChip(p, now, demo) {
     var d = DZ(), ms = p.age != null ? now - p.age * 1000 : null;
+    if (demo) return d && d.age ? d.age(ms, { demo: true }).el : el('span', 'xp-age', 'DEMO');
     if (ms == null && p.day) ms = etMs(p.day, 16, 0);
     if (!d || !d.age) return el('span', 'xp-age', p.age != null ? ago(p.age) + ' old' : p.date || 'age —');
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
@@ -189,7 +190,8 @@
     // the health score
     var big = el('div', 'xp-score');
     var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
-    if (d && d.odometer) d.odometer(n, String(sc.live)); else n.textContent = String(sc.live);
+    if (d && d.odometer) d.odometer(n, String(sc.live));
+    if (n.textContent !== String(sc.live)) n.textContent = String(sc.live);   // an odometer that leaves 0-9 strips in the text: plain number instead
     n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
     big.appendChild(el('span', 'xp-score-t', 'feeds live'));
@@ -200,10 +202,10 @@
       chips.appendChild(d && d.pill ? stamp(d.pill(PILLS[k], t, { sm: true }), k) : el('span', 'xp-chip is-' + k, t));
     });
     if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
-    var asof = el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each feed judged by its own date');
+    var asof = el('div', 'xp-asof', state.demo ? 'DEMO data: made-up feeds to show every state' : 'Checked ' + clock(now) + ' · each feed judged by its own date');
     var head;
-    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', body: [big, chips, asof] }).el; }
-    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
+    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] }).el; }
+    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
     var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
@@ -249,7 +251,7 @@
     nm.appendChild(el('span', 'xp-port-name', p.name));
     nm.appendChild(el('span', 'xp-cad', p.cadence));
     btn.appendChild(nm);
-    btn.appendChild(ageChip(p, now));
+    btn.appendChild(ageChip(p, now, state.demo));
     // the chip already says LIVE / STALE <date>; a pill only where it adds the state word (LATE, CHECK, DOWN, NO DATE): no doubled badges
     if (p.state !== 'live' && p.state !== 'stale') btn.appendChild(pillOf(p));
     c.appendChild(btn);
@@ -290,6 +292,7 @@
       if (!force && sig === state.sig) return;
       state.sig = sig; render(root, list, state);
     };
+    if (ctx.demo) { state.demo = true; state.raw = demoRaw(state.now()); draw(); return api(); }   // DEMO: no fetch at all
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
     skeleton(root);
     loadShared(ctx).then(function (raw0) {

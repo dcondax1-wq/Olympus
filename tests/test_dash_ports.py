@@ -85,6 +85,16 @@ const out = {};
       svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
     if (shots) { await p.click('.xp-port[data-port="trades"] .xp-port-btn'); await p.screenshot({ path: shots + '/01-ports-390-nopc.png', fullPage: true }); }
   }
+  // demo: a fixture, never the real files, DEMO on screen
+  {
+    const { p, errs } = await page(390, 844), got = [];
+    p.on('request', (r) => { if (/\.json(\?|$)/.test(r.url()) || /ntfy/.test(r.url())) got.push(r.url()); });
+    await p.goto(base + 'nq/lab-ports.html?demo=1&now=' + now, { waitUntil: 'load' });
+    await p.waitForFunction(() => document.querySelectorAll('.xp-port').length >= 15, null, { timeout: 8000 }).catch(() => null);
+    out.demo = await p.evaluate(() => ({ text: document.getElementById('ports').innerText, n: document.querySelectorAll('.xp-port').length,
+      score: (document.querySelector('.xp-score-n') || {}).textContent }));
+    out.demo_fetch = got; out.demo_errs = errs;
+  }
   // b: the stream ports + privacy, through the core and a mounted raw set
   {
     const { p, errs } = await page(390, 844);
@@ -220,6 +230,11 @@ def main():
         check("a 3D off (headless = software GL) -> the SVG poster shows", g["q"] != "off" or g["svgShown"], g)
     else:
         print("SKIP a x-gl checks (x-gl not on this checkout)")
+    dm = o["demo"]
+    check("demo: no real file / ntfy fetched", not o["demo_fetch"], o["demo_fetch"])
+    check("demo: DEMO visible, 15 ports", "DEMO" in dm["text"] and dm["n"] == 15, dm["text"][:200])
+    check("demo: no console error", not o["demo_errs"], o["demo_errs"])
+    check("score text is the plain number (no 0-9 odometer strip)", (dm["score"] or "").strip().isdigit() and len(dm["score"].strip()) <= 2, dm["score"])
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)

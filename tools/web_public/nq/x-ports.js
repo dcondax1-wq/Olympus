@@ -310,8 +310,26 @@
     CACHE.sat = Date.now(); CACHE.s = loadStreams(ctx); return CACHE.s;
   }
   // the Command tile (frame): the SAME model as the section. {live, total, worst: {name, ageS} | null, t}; nothing known = nulls
+  // DEMO fixture (ctx.demo, the lab's ?demo=1): made-up feeds around `now`, one of each state; never fetched, always badged DEMO on screen
+  function demoRaw(now) {
+    var s = now / 1000, e = et(now), day = e.day, prev = prevTD(isTD(day) ? day : lastTDonOrBefore(day)), old = addDays(day, -9);
+    return {
+      lite: { kind: 'le-live', t: s - 240, reporter: { t: s - 240 }, ck: { srv: 1, nt: [1, 1, 0] }, tr: { on: true, d: 300, l: prev, h: 0, e: 0 } },
+      bars: { rt: s - 7200, b: [] }, home: { built: new Date(now - 3 * 3600e3).toISOString() },
+      brief: { day: day, built_at: new Date(now - 2 * 3600e3).toISOString(), market: { vix: { value: 17.2, date: prev, band: 'normal' } } },
+      econ: null, week: { start: addDays(day, -2), end: addDays(day, 2), made: old }, liq: { for_session: old, asof: old },
+      vol: { vol: { vix_date: old, vix: 22.1 } }, regime: { asof: prev, regime: 'normal' }, bias: { day: day, bias: 'NEUTRAL', placeholder: true },
+      trades: { upto: { live_lit: old }, n: 40 }, review: { today: prev, weeks: [1, 2] }, health: { built_t: s - 5 * 3600, status: 'green', say: 'clean (DEMO)' },
+      dec: { summary: { roll_day: addDays(day, 2) }, made: old }, site: { ver: 'v000', ms: now - 3600e3 }
+    };
+  }
   function health(ctx) {
     ctx = ctx || {};
+    if (ctx.demo) {
+      var nd = ctx.now ? +ctx.now : Date.now(), dl = evaluate(demoRaw(nd), nd), ds = score(dl);
+      return Promise.resolve({ demo: true, ports: dl.map(function (p) { return { id: p.id, name: p.name, state: p.state, label: p.label, value: p.value, ageS: p.age != null ? Math.round(p.age) : null }; }),
+        live: ds.live, total: ds.total, worst: null, t: Date.now() });
+    }
     return loadShared(ctx).then(function (raw) {
       // the section's 12 h read when it already ran, else only the newest chart post (since=latest, a few KB: the Command screen stays light)
       var sp = CACHE.s && Date.now() - CACHE.sat < 60000 ? CACHE.s : getJson(ctx, '../status_feed.json').then(function (feed) {
@@ -378,7 +396,7 @@
     if (!el0) return null;
     ctx = ctx || {};
     var inner = null, stopped = false;
-    if (!ctx.raw) loadShared(ctx);
+    if (!ctx.raw && !ctx.demo) loadShared(ctx);
     view().then(function (V) { if (!stopped) inner = V.mount(el0, ctx); }, function () {
       el0.textContent = ''; var p = D.createElement('p'); p.className = 'xp-foot'; p.textContent = 'Data Ports could not load. Pull to refresh.'; el0.appendChild(p);
     });
@@ -391,5 +409,5 @@
 
   NQX.ports = { mount: mount, health: health, view: view,
     core: { PORTS: PORTS, evaluate: evaluate, score: score, behind: behind, dueToday: dueToday, lastClose: lastClose, when: when, isTD: isTD, sparkFor: sparkFor },
-    _i: { RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
+    _i: { demoRaw: demoRaw, RANK: RANK, LABEL: LABEL, PORTS: PORTS, evaluate: evaluate, score: score, loadShared: loadShared, streamsShared: streamsShared, ago: ago, clock: clock, etMs: etMs, sparkFor: sparkFor } };
 })();
