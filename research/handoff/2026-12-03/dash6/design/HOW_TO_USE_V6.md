@@ -28,6 +28,12 @@ Every v5 class and helper still works. v6 restyles them and adds the pieces belo
 `--x-t-caption` 11 (labels, small caps) · `--x-t-body` 14 · `--x-t-title` 18 · `--x-t-stat` 24 (tile values) · `--x-t-hero` 44-72 (the one hero).
 Numbers: `font-family: var(--x-display)` + `.x-num` (tabular). Radii: `--x-r-card` 20, `--x-r-tile` 14. `tests/test_dash_design.py` lints every `x-<lane>.css`: warn-only by default, `DASH_TYPE_LINT=strict` makes it fail.
 
+## No number = "—" (critic round 1)
+A missing value is ONE mark: an em dash "—" in the stat font, muted (class `.x-none`). `fmtUsd(null)` returns it, and `tile({v: null})`, `big({usd: null})` and `grid([{v: null}])` add `.x-none` on their own. Never $0, never a grey bar, never "coming".
+
+## Gold on glass
+Gold strokes or arcs over violet glass use `--x-gold-glass` (#f1c14b) at FULL alpha. Low-alpha gold over violet blends brown. For a softer gold, use thinner lines, not opacity.
+
 ## Glass and blur (gl + motion)
 Cards are translucent with NO per-card blur, because blur over the animated x-gl background re-blurs every frame on an iPhone. Real blur only on `.x-glass--blur` (top bar), the dock and sheets. `html.x-lowpower` turns it off.
 

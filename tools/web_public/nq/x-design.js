@@ -167,7 +167,8 @@
       w.classList.remove('is-up', 'is-dn'); if (t !== 'flat') w.classList.add('is-' + t);
       u.classList.remove('is-up', 'is-dn'); if (o.live && t !== 'flat') u.classList.add('is-' + t);
       r.textContent = rr == null ? '' : fmtR(rr);
-      if (n == null) { u.textContent = '—'; cur = null; return; }
+      if (n == null) { u.textContent = '—'; u.classList.add('x-none'); cur = null; return; }
+      u.classList.remove('x-none');
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
       else if (cur == null) countUp(u, 0, n, fmt);
       else if (cur !== n) { if (o.odometer === false) { u.textContent = fmt(n); flip(u, n > cur ? 'up' : 'dn'); } else if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); }
@@ -273,7 +274,7 @@
     o = o || {};
     var t = el('div', 'x-tile' + (o.tone === 'up' || o.tone === 'dn' ? ' is-' + o.tone : '')), k = el('span', 'x-tile__k', o.k || '');
     if (o.icon) k.insertBefore(icon(o.icon), k.firstChild);
-    t.appendChild(k); t.appendChild(el('b', 'x-tile__v x-num', o.v == null ? '—' : o.v));
+    t.appendChild(k); t.appendChild(el('b', 'x-tile__v x-num' + (o.v == null || o.v === '—' ? ' x-none' : ''), o.v == null ? '—' : o.v));
     if (o.s) t.appendChild(el('span', 'x-tile__s', o.s));
     if (o.spark && o.spark.length > 1) { var sp = spark(o.spark, { h: 30, zero: false, tone: o.tone, dot: false }); sp.classList.add('x-tile__spark'); t.appendChild(sp); }
     return t;
@@ -515,7 +516,7 @@
     var g = el('div', 'x-grid' + (o && o.cols === 3 ? ' x-grid--3' : ''));
     (items || []).forEach(function (it) {
       var m = el('div', 'x-metric' + (it.tone === 'up' || it.tone === 'dn' ? ' is-' + it.tone : ''));
-      m.appendChild(el('span', 'x-metric__k', it.k)); m.appendChild(el('b', 'x-metric__v x-num', it.v == null ? '—' : it.v));
+      m.appendChild(el('span', 'x-metric__k', it.k)); m.appendChild(el('b', 'x-metric__v x-num' + (it.v == null || it.v === '—' ? ' x-none' : ''), it.v == null ? '—' : it.v));
       if (it.s) m.appendChild(el('span', 'x-metric__s', it.s));
       g.appendChild(m);
     });
@@ -622,6 +623,13 @@
     cs.appendChild(card({ title: 'Live feed', icon: 'wifi', ts: now - 20e3, tilt: true, body: [big({ usd: 642.5, r: 1.6, sub: 'LIT on the 50K' }).el] }).el);
     cs.appendChild(card({ title: 'Minutes old', icon: 'clock', ts: now - 7 * 60e3, tilt: true, body: [big({ usd: -180, r: -0.5, size: 'sm', countUp: false }).el] }).el);
     cs.appendChild(card({ title: 'Stale feed', icon: 'alert', ts: now - 3 * 3600e3, tone: 'dn', body: [empty({ kind: 'stale', since: now - 3 * 3600e3, text: 'The PC stopped reporting. Last report shown.' })] }).el);
+    var calls = el('div', 'xl-calls');
+    [['NQX.design.age(ts)', now - 20e3, {}], ['age(ts, {fresh: 120, stale: 1800})', now - 7 * 60e3, {}], ['age(ts) · old', now - 3 * 3600e3, {}],
+     ['age(ts, {tradingDay: true, lag: 1, holidays})', now - 86400e3, { tradingDay: true }], ['age(null)', null, {}], ['card({demo: true})', null, { demo: true }]]
+      .forEach(function (c) { var r = el('div', 'x-split xl-call'); r.appendChild(el('code', '', c[0])); r.appendChild(age(c[1], c[2]).el); calls.appendChild(r); });
+    cs.appendChild(card({ title: 'Age chip · the only one', icon: 'clock', body: [calls, el('p', 'x-p xl-small', 'No own chips: Perf, Journal, Ports and Chart switch to these calls.')] }).el);
+    var nn = el('div', 'x-grid'); nn.appendChild(tile({ k: 'Today', icon: 'dollar', v: null, s: 'no PC report yet' })); nn.appendChild(tile({ k: 'Week', icon: 'trendUp', v: '+$1,180', s: '+2.9R', tone: 'up' }));
+    cs.appendChild(card({ title: 'No number = —', icon: 'info', body: [nn, el('p', 'x-p xl-small', 'Missing: a muted em dash in the stat font. Never $0, a bar or "coming".')] }).el);
     cs.appendChild(card({ title: 'Loading', icon: 'refresh', ts: null, busy: true, body: [el('p', 'x-p', 'real content')] }).el);
     cs.appendChild(card({ title: 'Demo', icon: 'eye', demo: true, raise: true, body: [el('div', 'x-row', '')] }).el);
     cs.lastChild.querySelector('.x-row').appendChild(demoBadge()); cs.lastChild.querySelector('.x-row').appendChild(el('span', 'x-p', 'Fixture data: always says DEMO.'));

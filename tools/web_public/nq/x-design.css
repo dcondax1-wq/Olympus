@@ -6,7 +6,7 @@
 --x-card-a: #16131e; --x-card-b: #050309; --x-card-hi: rgba(236, 226, 255, .08);
 --x-line: #3e255e; --x-line-2: #4d2e76; --x-line-soft: rgba(157, 89, 238, .18); --x-rim: rgba(186, 140, 255, .55);
 --x-violet: #9d59ee; --x-violet-rgb: 157, 89, 238; --x-lav: #dacbf0; --x-deep: #2a1748;
---x-gold: #f1c14b; --x-gold-rgb: 241, 193, 75; --x-hair: linear-gradient(90deg, transparent, rgba(241, 193, 75, .85), transparent);
+--x-gold: #f1c14b; --x-gold-rgb: 241, 193, 75; --x-gold-glass: #f1c14b; /* gold on glass: always full alpha (low-alpha gold over violet turns brown) */ --x-hair: linear-gradient(90deg, transparent, rgba(241, 193, 75, .85), transparent);
 --x-up: #77db89; --x-up-rgb: 119, 219, 137; --x-dn: #ff6b81; --x-dn-line: #ff4d6a; --x-dn-rgb: 255, 77, 106; --x-warn: #f1c14b;
 --x-text: #f2eefa; --x-soft: #cfc7de; --x-muted: #9d95b0;
 --x-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
@@ -117,6 +117,8 @@
 .x-odo__c { display: inline-block; height: 1em; } .x-odo__c::before { content: attr(data-c); }
 .x-odo__d { display: inline-block; height: 1em; overflow: hidden; }
 .x-odo__d::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; white-space: pre; line-height: 1; transform: translateY(calc(var(--x-n, 0) * -10%)); transition: transform var(--x-slow) var(--x-spring); }
+/* the one 'no number' mark: an em dash in the stat font, muted */
+.x-none { color: var(--x-muted) !important; font-family: var(--x-display); font-weight: 600; text-shadow: none !important; }
 /* 6. STAT TILE + METRIC GRID */
 .x-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--x-2); }
 .x-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
