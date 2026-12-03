@@ -8,7 +8,7 @@
 const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
 const SPACE = 1.9;                     // world units between two gates
-const STAND = 4.3;                     // the camera stands this far in front of the gate it shows (the whole ring + its label in view)
+const STAND = 5.4;                     // the camera stands this far in front of the gate it shows (the whole ring + its label in view)
 const pathX = (z) => Math.sin(z * 0.075) * 0.9, pathY = (z) => Math.cos(z * 0.055) * 0.45 - 0.1;
 
 /**
@@ -164,7 +164,7 @@ export function mountTunnel(host, o) {
             const z = zOf(i), x = pathX(z), y = pathY(z), r = 0.35 + 0.95 * Math.sqrt(Math.abs(t.usd || 0) / mx);
             const col = t.res === 'win' ? Cc.mint : t.res === 'loss' ? Cc.red : Cc.gold;
             let ring = null;
-            if (c.h.energyRing) { try { ring = c.h.energyRing({ radius: r, tube: 0.03 + 0.025 * (r / 1.3), color: col, value: 1, dashes: 18, speed: 0.4 }); } catch (_) { ring = null; } }   // v7: a full energy ring (value 1 = a whole gate, not a %)
+            if (c.h.energyRing) { try { ring = c.h.energyRing({ radius: r, tube: 0.009 + 0.006 * (r / 1.3), color: col, value: 1, dashes: 24, speed: 0.4 }); } catch (_) { ring = null; } }   // v7: a full energy ring (value 1 = a whole gate, not a %)
             if (!ring) ring = new T.Mesh(new T.TorusGeometry(r, 0.035 + 0.03 * (r / 1.3), 10, 64), c.h.glowMat ? c.h.glowMat(col, { intensity: 1.6 }) : new T.MeshBasicMaterial({ color: col }));
             ring.position.set(x, y, z); ring.userData.i = i; ring.traverse((o) => { o.userData.i = i; o.frustumCulled = false; }); gates.add(ring); pickables.push(ring);
             const core = c.h.glowSprite(col, r * 0.9); core.position.set(x, y, z - 0.02); core.material.opacity = 0.35; gates.add(core);
@@ -200,7 +200,7 @@ export function mountTunnel(host, o) {
             for (const w of want) { if (mk >= 2) break; if (!made.has(w.i) && Math.abs(w.i - f0) <= 3) { made.add(w.i); makeLabels(w); mk++; } }
             if (mk) c.invalidate(120);                                     // more labels to make next frame
             if (Math.abs(S.goal - S.z) > 0.002 || drag) c.invalidate(250);   // a STILL view: it draws only while flying (scrolling the page costs nothing)
-            for (const L of labels) { const d = S.z - L.z; const v = d < 0.6 ? 0 : Math.max(0, Math.min(1, 1 - (d - STAND - 0.3) / 2.4)); L.s.material.opacity = L.a * v; L.s.visible = v > 0.02; }
+            for (const L of labels) { const d = S.z - L.z; const v = d < STAND - 0.6 ? 0 : Math.max(0, Math.min(1, 1 - (d - STAND - 0.3) / 2.4)); L.s.material.opacity = L.a * v; L.s.visible = v > 0.02; }   // gates nearer than the one shown: no label
             S.frames++;
           },
           dispose() {},
