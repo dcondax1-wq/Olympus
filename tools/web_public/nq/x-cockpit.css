@@ -4,7 +4,7 @@
   --xc-card: var(--x-card-a, #16131e); --xc-line: var(--x-line, #3e255e); --xc-line2: var(--x-line-2, #4d2e76);
   --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #f1c14b); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #ff6b81);
   --xc-text: var(--x-text, #f2eefb); --xc-dim: var(--x-soft, #b7abcc); --xc-mute: var(--x-muted, #8a7fa0);
-  --xc-num: var(--x-display, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif));
+  --xc-num: var(--x-data, var(--x-display, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif)));
   --xc-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1));
   display: block; color: var(--xc-text); font: 15px/1.35 var(--x-font, var(--oly-ui, -apple-system, system-ui, sans-serif)); max-width: 760px; margin: 0 auto;
 }
@@ -61,11 +61,12 @@
 .xc-age.is-stale { color: var(--xc-bad); border-color: rgba(248, 113, 113, .5); font-weight: 800; }
 
 /* the ladder stage: the 3D view (x-gl) or the CSS 3D fallback; HTML labels on the right either way */
-.xc-stage { position: relative; height: 236px; margin: 10px -6px 4px; border-radius: 16px;
+.xc-stage { position: relative; height: 280px; margin: 10px -6px 4px; border-radius: 16px;
   background: radial-gradient(80% 70% at 30% 50%, rgba(157, 89, 238, .16), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .45)); }
 .xc-css3d { position: absolute; inset: 14px 46% 14px 6px; perspective: 520px; perspective-origin: 40% 40%; }
 .xc-slab { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-18deg); }
-.xc-stage.is-gl .xc-slab { visibility: hidden; }
+.xc-stage.is-gl.nqgl-drawn .xc-slab { visibility: hidden; }   /* the CSS ladder until x-gl's first real frame: never a blank stage while it warms up */
+.xc-stage.nqgl-direct { background: none; }   /* x-gl direct mode draws behind the page: let it through */
 .xc-plane { position: absolute; left: 14%; right: 0; height: 22px; margin-top: -11px; border-radius: 6px; transform: rotateX(68deg);
   border: 1px solid currentColor; background: linear-gradient(90deg, currentColor, transparent 92%); opacity: .55; color: var(--xc-glow);
   box-shadow: 0 0 18px currentColor, inset 0 0 12px currentColor; transition: top .5s var(--xc-ease); }
@@ -132,8 +133,63 @@
 .xc-skel .xc-sk:nth-child(2) { height: 58px; width: 55%; } .xc-skel .xc-sk:nth-child(3) { height: 200px; }
 @keyframes xc-shim { to { background-position: -200% 0; } }
 @keyframes xc-beat { 50% { box-shadow: 0 0 0 8px rgba(241, 193, 75, .08), 0 0 30px var(--xc-gold); } }
+/* ===== v7 "OLYMPUS 3000": the holographic targeting HUD ===== */
+.nqx-cockpit { --xc-mono: var(--x-data, var(--x-mono, "JetBrains Mono", "Space Mono", ui-monospace, monospace)); }
+.xc-holo { overflow: visible; }
+.xc-holo::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;   /* the light tracing the card edge */
+  background: conic-gradient(from var(--xc-a, 0deg), transparent 0 70%, rgba(157, 89, 238, .9) 80%, rgba(241, 193, 75, .95) 86%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: xc-edge 6s linear infinite; opacity: .85; }
+@property --xc-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes xc-edge { to { --xc-a: 360deg; } }
+.xc-brk { position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3; border: 0 solid var(--xc-gold); opacity: .9; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .7)); }
+.xc-brk.tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+.xc-brk.tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+.xc-brk.bl { bottom: 6px; left: 6px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+.xc-brk.br { bottom: 6px; right: 6px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
+.xc-holo.is-scan .x-card__body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40px; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, transparent, rgba(157, 89, 238, .16), transparent); animation: xc-scan .9s var(--xc-ease) 1 forwards; }
+.xc-holo .x-card__body { position: relative; }
+@keyframes xc-scan { from { transform: translateY(-40px); opacity: 1; } to { transform: translateY(640px); opacity: 0; } }
+.xc-micro { font-family: var(--xc-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--xc-dim); }
+.xc-micro .xc-q, .xc-micro .xc-time { font-family: var(--xc-mono); font-size: 12px; }
+.xc-sep { color: var(--xc-glow); opacity: .8; }
+.xc-standby { color: var(--xc-glow); text-shadow: 0 0 8px rgba(157, 89, 238, .8); }
+.xc-flat.is-open .xc-standby { color: var(--xc-good); text-shadow: 0 0 8px rgba(119, 219, 137, .7); }
+/* the energy meter: stop | entry | target, the charge from the entry to the price */
+.xc-meter { margin-top: 10px; }
+.xc-m-bar { position: relative; height: 14px; border-radius: 999px; overflow: visible; background: linear-gradient(90deg, rgba(255, 107, 129, .14), rgba(157, 89, 238, .14) 20%, rgba(241, 193, 75, .16));
+  box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .35), inset 0 0 12px rgba(0, 0, 0, .6); }
+.xc-m-risk { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px 0 0 999px; background: repeating-linear-gradient(135deg, rgba(255, 107, 129, .22) 0 4px, transparent 4px 8px); }
+.xc-m-chg { position: absolute; top: 2px; bottom: 2px; border-radius: 999px; transition: left .5s var(--xc-ease), width .5s var(--xc-ease); }
+.xc-m-chg.pos { background: linear-gradient(90deg, rgba(119, 219, 137, .55), var(--xc-good)); box-shadow: 0 0 14px rgba(119, 219, 137, .8); }
+.xc-m-chg.neg { background: linear-gradient(90deg, var(--xc-bad), rgba(255, 107, 129, .55)); box-shadow: 0 0 14px rgba(255, 107, 129, .8); }
+.xc-m-ent { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--xc-text); opacity: .8; }
+.xc-m-tick { position: absolute; top: 3px; bottom: 3px; width: 1px; background: rgba(241, 193, 75, .35); }
+.xc-m-mk { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; transition: left .5s var(--xc-ease);
+  background: radial-gradient(circle at 35% 30%, #fff6d6, var(--xc-gold) 50%, #a5781a); box-shadow: 0 0 0 3px rgba(241, 193, 75, .25), 0 0 16px var(--xc-gold); }
+.xc-m-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 8px; align-items: end; }
+.xc-m-ends > span { display: flex; flex-direction: column; min-width: 0; }
+.xc-m-ends small { font-family: var(--xc-mono); font-size: 10px; letter-spacing: .1em; color: var(--xc-mute); white-space: nowrap; }
+.xc-m-ends b { font-size: 18px; font-weight: 800; white-space: nowrap; }
+.xc-m-c { align-items: center; } .xc-m-c b { font-size: 14px; color: var(--xc-dim); }
+.xc-m-r { align-items: flex-end; text-align: right; }
+/* the standby scope */
+.xc-ringw { flex-basis: 132px; height: 132px; } .xc-ring { width: 132px; height: 132px; }
+.xc-ring-out { fill: none; stroke: rgba(157, 89, 238, .35); stroke-width: 1; stroke-dasharray: 2 5; }
+.xc-ring-tick { stroke: var(--xc-gold); stroke-width: 2; opacity: .8; }
+.xc-ring-sweep { transform-origin: 66px 66px; animation: xc-spin 4s linear infinite; }
+.xc-ring-sweep line { stroke: rgba(241, 193, 75, .55); stroke-width: 1.5; }
+@keyframes xc-spin { to { transform: rotate(360deg); } }
+.xc-last-hd.xc-micro .xc-why { font-family: var(--x-font, system-ui); text-transform: none; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
+  .xc-holo::after, .xc-ring-sweep, .xc-holo.is-scan .x-card__body::before { animation: none; }
+  .xc-ring-sweep { display: none; } .xc-m-chg, .xc-m-mk { transition: none; }
+
   .xc-bead, .xc-skel .xc-sk { animation: none; }
   .xc-plane, .xc-rail, .xc-bead, .xc-btag, .xc-lab, .xc-ring-arc, .xc-chev { transition: none; }
 }
 html.sun .xc-card { background: #000; box-shadow: none; }
+/* motion's odometer columns clip (overflow hidden): a glow inside them shows as a box mid-roll, so no glow there */
+.nqx-cockpit .nqm-col, .nqx-cockpit .nqm-strip, .nqx-cockpit .x-odo__d { text-shadow: none; }
+.nqx-cockpit { min-height: var(--xc-hold, 0px); }

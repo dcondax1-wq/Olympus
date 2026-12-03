@@ -219,7 +219,8 @@ function card(g, A, price, lite, vix, now) {
   const short = moved ? (sl != null && Math.abs(sl - e - dir * BE_OFF) < TICK / 2 ? 'Stop at break-even + costs' : 'Stop moved: profit locked')
     : sl != null ? `Stop 1 tick past the sweep ${dir > 0 ? 'low' : 'high'} ${px(sweep)}` : 'No stop in the report';
   const openUsd = sum('open');
-  return { levels, short, perAll, key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
+  const toGoal = P != null && tp != null && Math.abs(tp - e) >= TICK ? ((P - e) * dir) / Math.abs(tp - e) : null;   // the reticle's arc: the way from the entry to the target
+  return { levels, short, perAll, toGoal, atStopUsd: sum('atStop'), atTgtUsd: sum('atTarget'), key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
     riskPts, riskSrc, nowR, stopR, tgtR, accts, rungs, openUsd, risk: sum('risk'), sign: openUsd == null ? '' : openUsd > 0.5 ? 'pos' : openUsd < -0.5 ? 'neg' : '',
     toStopPts: P != null && sl != null ? Math.abs(P - sl) : null, toStopUsd: sum('toStop'), toTgtPts: P != null && tp != null ? Math.abs(tp - P) : null, toTgtUsd: sum('toTarget'),
     lines, vix: g.bot === 'LIT' ? vix : null, opened: B.hm(g.t, now), unit: lead.ins.unit, pv: lead.ins.pv };
@@ -302,10 +303,10 @@ function ageOf(ts, demo, o) {
 }
 function mkCard(o) {
   const D = DZ();
-  if (D && D.card) { const c = D.card({ title: o.title, icon: o.icon, tilt: !reduced(), cls: o.cls }); if (o.chip) c.head.appendChild(o.chip); return c; }
+  if (D && D.card) { const c = D.card({ title: o.title, icon: o.icon, tilt: !reduced(), cls: o.cls, z: o.z, live: !!o.live, micro: o.micro }); if (o.chip) c.head.appendChild(o.chip); c.v7 = !!D.holo; return c; }
   const el = h('section', 'x-card ' + (o.cls || '')), head = h('header', 'x-card__head'), body = h('div', 'x-card__body');
   head.appendChild(h('h3', 'x-card__title', o.title)); if (o.chip) head.appendChild(o.chip); el.appendChild(head); el.appendChild(body);
-  return { el, head, body };
+  return { el, head, body, v7: false };
 }
 function mkTile(k, icon, tone) {
   const D = DZ();
@@ -375,6 +376,8 @@ function stage(c, M) {
       k.textContent = merge ? 'ENTRY · BE +1.25' : 'ENTRY'; LB[iE].classList.toggle('merged', merge);
       let sm = LB[iE].querySelector('.xc-lab-px'); if (merge && !sm) { sm = h('span', 'xc-lab-px x-num'); LB[iE].appendChild(sm); }
       if (sm) { sm.hidden = !merge; sm.textContent = merge ? `BE ${moneyS(L.planes[iB].usd)}` : ''; } u.textContent = px(L.planes[iE].px); }
+    const iS = L.planes.findIndex((p) => p.kind === 'bestop');      // the stop moved to break-even + costs sits 1.25 pts off the entry: one label (BE STOP) for both
+    if (iE >= 0 && iS >= 0) LB[iE].hidden = Math.abs(L.planes[iE].y - L.planes[iS].y) * H < 24;
     const vis = L.planes.map((p, i) => i).filter((i) => !LB[i].hidden);
     const tops = spread(vis.map((i) => L.planes[i].y), H - 32, 32);
     vis.forEach((i, j) => { LB[i].style.transform = `translateY(${tops[j] + 1}px)`; });
@@ -398,7 +401,10 @@ function stage(c, M) {
 }
 
 // ---- the 3D view in NQX.gl's shared context (gl lane: nq/x-gl.js). Any failure keeps the CSS 3D ladder. --------------------------------
-const COL = { stop: '#f87171', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
+const COL = { stop: '#ff6b81', bestop: '#77db89', entry: '#f2eefb', be: '#77db89', target: '#f1c14b' };
+// ---- v7 "OLYMPUS 3000": the targeting HUD. The 3D (one shared x-gl context): the planes around the live price, a targeting reticle on the bead
+// (an outer ring whose arc = the way from entry to target, an inner ring that turns slowly, crosshair ticks), a soft column of light rising from
+// the bead while the trade is in profit. Still view: it draws on data changes (+ a short tween), never every frame.
 function gl3d(st, c) {
   const G = window.NQX && window.NQX.gl;
   if (!G || typeof G.view !== 'function') {     // x-gl loads later on some pages: gl's 'nqx-gl-ready' (or the page's load) mounts the 3D view then
@@ -407,59 +413,134 @@ function gl3d(st, c) {
     return;
   }
   let S = null;
-  const poster = () => { st.classList.remove('is-gl'); return () => st.classList.add('is-gl'); };   // 3D off: the CSS 3D ladder is the poster
+  const poster = () => { st.classList.remove('is-gl'); return () => st.classList.add('is-gl'); };   // 3D off: the CSS 3D HUD is the poster
   try {
     st.classList.add('is-gl');
     const v = G.view(st, (ctx) => {
       const T = ctx.THREE, scene = ctx.scene, cam = ctx.camera, H = ctx.h;
       const INSET = 14, grp = new T.Group(); scene.add(grp);
-      let vw = 3.8, vh = 3.8, W = 1.6, cx = -0.9, pxH = 236;
+      const add = (o) => { grp.add(o); return o; };
+      const basic = (col, op) => new T.MeshBasicMaterial({ color: new T.Color(col), transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
+      let vw = 3.8, vh = 3.8, W = 1.6, cx = -0.9, pxH = 300;
       const planes = c.levels.map((l) => {
-        const g = new T.Group();
-        const m = new T.Mesh(new T.PlaneGeometry(1, 0.5), new T.MeshBasicMaterial({ color: new T.Color(COL[l.kind] || '#9d59ee'), transparent: true, opacity: l.kind === 'entry' ? 0.14 : 0.26, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
-        const e = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: new T.Color(COL[l.kind] || '#9d59ee'), transparent: true, opacity: 0.95 }));
-        m.add(e); m.rotation.x = -Math.PI / 2 + 0.42; g.add(m);
-        if (H && H.glowSprite && l.kind !== 'entry') { const gs = H.glowSprite(COL[l.kind], 1); gs.material.opacity = 0.35; g.add(gs); g.__glow = gs; }
-        g.__m = m; grp.add(g); return g;
+        const g = new T.Group(), col = COL[l.kind] || '#9d59ee';
+        // no renderable nested under another renderable (x-gl's warm-up hides a mesh whose children are meshes): a Group holds them side by side
+        const m = new T.Group(), geo = new T.PlaneGeometry(1, 0.34);
+        m.add(new T.Mesh(geo, basic(col, l.kind === 'entry' ? 0.12 : 0.22)));
+        m.add(new T.LineSegments(new T.EdgesGeometry(geo), new T.LineBasicMaterial({ color: new T.Color(col), transparent: true, opacity: 0.95 })));
+        const scan = new T.Mesh(new T.PlaneGeometry(1, 0.012), basic(col, 0.8)); scan.position.y = 0.1; m.add(scan);   // a holo scan line across each plane
+        m.rotation.x = -0.95; g.add(m);   // tilted back ~55 deg: a floating holo plane in perspective
+        if (H && H.glowSprite && l.kind !== 'entry') { const gs = H.glowSprite(col, 1); gs.material.opacity = 0.32; g.add(gs); g.__glow = gs; }
+        g.__m = m; g.__scan = scan; add(g); return g;
       });
-      const rail = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 8), new T.MeshBasicMaterial({ color: new T.Color('#9d59ee'), transparent: true, opacity: 0.55 })); grp.add(rail);
-      const fill = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1, 10), new T.MeshBasicMaterial({ color: new T.Color('#77db89'), transparent: true, opacity: 0.9 })); grp.add(fill);
-      const bead = new T.Mesh(new T.SphereGeometry(0.09, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); grp.add(bead);
-      const halo = H && H.glowSprite ? H.glowSprite('gold', 0.7) : null; if (halo) bead.add(halo);
+      const rail = add(new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1, 8), basic('#9d59ee', 0.55)));
+      const fill = add(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1, 10), basic('#77db89', 0.9)));
+      const bead = add(new T.Group()), core = new T.Mesh(new T.SphereGeometry(0.075, 24, 16), new T.MeshBasicMaterial({ color: new T.Color('#f1c14b') })); bead.add(core);
+      const halo = H && H.glowSprite ? H.glowSprite('gold', 0.8) : null; if (halo) bead.add(halo);
+      // the reticle: outer progress ring (entry -> target), inner ring with 4 gaps that turns, crosshair ticks
+      const ret = new T.Group(); ret.scale.setScalar(1.35); bead.add(ret);
+      const track = new T.Mesh(new T.RingGeometry(0.3, 0.315, 64), basic('#9d59ee', 0.35)); ret.add(track);
+      // gl v7: the progress arc is an energy ring (flowing dashes on the filled part); the v6 ring geometry when the helper is not there
+      const er = H && H.energyRing ? H.energyRing({ radius: 0.313, tube: 0.014, color: 'gold', value: 0, dashes: 28, speed: 0.6 }) : null; if (er) ret.add(er);
+      let arc = null; const setArc = (f) => { if (er) { er.set(Math.max(0, f)); if (er.setColor) er.setColor(f >= 0 ? 'gold' : '#ff6b81'); return; } if (arc) { ret.remove(arc); arc.geometry.dispose(); } const k = Math.max(0.001, Math.min(1, f));
+        arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
+      const inner = new T.Group(); ret.add(inner);
+      for (let i = 0; i < 4; i++) inner.add(new T.Mesh(new T.RingGeometry(0.19, 0.2, 24, 1, i * Math.PI / 2 + 0.25, Math.PI / 2 - 0.5), basic('#f2eefb', 0.55)));
+      for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.PlaneGeometry(0.07, 0.008), basic('#f1c14b', 0.85)); const a = i * Math.PI / 2; t.position.set(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0); t.rotation.z = a; ret.add(t); }
+      // a column of light from the bead (profit only): additive, fades upward
+      const beam = new T.Mesh(new T.PlaneGeometry(0.05, 1), basic('#77db89', 0.35)); beam.visible = false; add(beam);
+      // depth: a faint holo grid wall behind the planes + a sparse field of motes (decoration only: no data in them)
+      const gridG = new T.BufferGeometry(), gv = [];
+      for (let i = 0; i <= 8; i++) { const x = -1 + i * 0.25; gv.push(x, -1, 0, x, 1, 0); }
+      for (let j = 0; j <= 8; j++) { const y = -1 + j * 0.25; gv.push(-1, y, 0, 1, y, 0); }
+      gridG.setAttribute('position', new T.Float32BufferAttribute(gv, 3));
+      const wall = add(new T.LineSegments(gridG, new T.LineBasicMaterial({ color: new T.Color('#9d59ee'), transparent: true, opacity: 0.13, depthWrite: false })));
+      const mg = new T.BufferGeometry(), mv = []; let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+      for (let i = 0; i < 70; i++) mv.push((rnd() - 0.5) * 2, (rnd() - 0.5) * 2, (rnd() - 0.5) * 0.8);
+      mg.setAttribute('position', new T.Float32BufferAttribute(mv, 3));
+      const motes = add(new T.Points(mg, new T.PointsMaterial({ color: new T.Color('#f1c14b'), size: 0.025, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending })));
       grp.rotation.y = -0.32;
-      let L0 = null, stale = false, goal = 0, cur = null, y0 = 0;
-      const fit = () => { const a = Math.min(y0, cur), b = Math.max(y0, cur); fill.position.y = (a + b) / 2; fill.scale.y = Math.max(0.001, b - a); fill.visible = bead.visible && b - a > 0.005; };
-      const yOf = (f) => { const inner = (pxH - 2 * INSET) / pxH; return (0.5 - (INSET / pxH + f * inner)) * vh; };   // the same rows as the HTML labels
+      let L0 = null, stale = false, goal = 0, cur = null, y0 = 0, frac = 0, t0 = 0;
+      const fit = () => { const a = Math.min(y0, cur), b = Math.max(y0, cur); fill.position.y = (a + b) / 2; fill.scale.y = Math.max(0.001, b - a); fill.visible = bead.visible && b - a > 0.005;
+        beam.visible = bead.visible && !stale && cur > y0 + 0.01; if (beam.visible) { const top = yOf(0); beam.position.set(bead.position.x, (cur + top) / 2, -0.01); beam.scale.y = Math.max(0.001, top - cur); } };
+      const yOf = (f) => { const inner2 = (pxH - 2 * INSET) / pxH; return (0.5 - (INSET / pxH + f * inner2)) * vh; };   // the same rows as the HTML labels
       const place = () => {
         if (!L0) return;
-        const left = -vw / 2, slabW = vw * 0.54; W = slabW * 0.78; cx = left + slabW * 0.14 + W / 2 + vw * 0.02;
+        const left = -vw / 2, slabW = vw * 0.54; W = slabW * 0.74; cx = left + slabW * 0.2 + W / 2 + vw * 0.02;
         L0.planes.forEach((p, i) => { const g = planes[i]; if (!g) return; g.position.set(cx, yOf(p.y), 0); g.__m.scale.set(W, 1, 1); if (g.__glow) { g.__glow.position.x = -W / 2 + 0.1; g.__glow.scale.set(0.9, 0.9, 1); } });
-        const rx = left + slabW * 0.09 + vw * 0.02; rail.position.set(rx, 0, 0); fill.position.x = rx;
-        const pe = L0.planes.find((p) => p.kind === 'entry'); y0 = pe ? yOf(pe.y) : 0; fill.material.color.set(c.openUsd != null && c.openUsd < 0 ? '#f87171' : '#77db89'); rail.scale.y = vh * (pxH - 2 * INSET) / pxH; bead.position.x = rx;
+        const rx = left + slabW * 0.12 + vw * 0.02; rail.position.set(rx, 0, 0); fill.position.x = rx;
+        wall.position.set(cx, 0, -0.6); wall.scale.set(W * 0.62, vh * 0.46, 1); motes.position.set(cx, 0, 0); motes.scale.set(W * 0.6, vh * 0.48, 1);
+        const pe = L0.planes.find((p) => p.kind === 'entry'); y0 = pe ? yOf(pe.y) : 0; fill.material.color.set(c.openUsd != null && c.openUsd < 0 ? '#ff6b81' : '#77db89'); rail.scale.y = vh * (pxH - 2 * INSET) / pxH; bead.position.x = rx;
         if (L0.bead != null) { goal = yOf(L0.bead); if (cur == null) cur = goal; bead.visible = true; } else bead.visible = false;
-        bead.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; if (cur != null) fit();
+        core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; ret.visible = !stale || true; setArc(frac); if (cur != null) fit();
       };
-      S = { set: (L, cc, Mx) => { L0 = L; stale = !!(Mx.price && Mx.price.stale); place(); ctx.invalidate(700); } };
+      S = { set: (L, cc, Mx) => { L0 = L; stale = !!(Mx.price && Mx.price.stale); frac = cc.toGoal != null ? cc.toGoal : 0; place(); ctx.invalidate(900); } };
       setTimeout(() => { if (st.__lastM && st.__layout) st.__layout(st.__lastM); }, 0);   // the view builds after three.js loads: lay out the data it missed
       return {
-        update: (dt) => { if (cur != null) { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 8); bead.position.y = cur; fit(); } },
-        resize: (w, hh) => { pxH = hh || 236; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
-        dispose: () => { S = null; }
+        update: (dt, t) => {
+          if (cur != null) { cur += (goal - cur) * Math.min(1, (dt || 0.016) * 8); bead.position.y = cur; fit(); }
+          t0 += dt || 0.016; inner.rotation.z = -t0 * 0.9; motes.rotation.y = t0 * 0.05; planes.forEach((g, i) => { if (g.__scan) g.__scan.position.y = 0.15 * Math.sin(t0 * 1.4 + i); });
+        },
+        resize: (w, hh) => { pxH = hh || 300; const a = (w || 1) / (hh || 1); vh = 2 * cam.position.z * Math.tan((cam.fov * Math.PI / 180) / 2); vw = vh * a; place(); },
+        dispose: () => { S = null; if (arc) arc.geometry.dispose(); }
       };
-    }, { poster, still: true });
+    }, { poster, still: true, host: st.closest('.xc-card') || null, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 } });   // direct mode (slow copies): gl opens the card (.nqgl-hole); the stage goes see-through in CSS
     st.__gl = { set: (...a) => S && S.set(...a), view: { dispose: () => v && v.remove && v.remove() } };
   } catch (e) { st.classList.remove('is-gl'); st.__gl = null; }
 }
 
-// ---- the open trade ----------------------------------------------------------------------------------------------------------------------
+// ---- v7 helpers: holo frame (HUD corner brackets + the edge sweep), decode-in numbers, the energy meter ------------------------------------
+function holo(el) { el.classList.add('xc-holo'); for (const k of ['tl', 'tr', 'bl', 'br']) { const b = h('i', 'xc-brk ' + k); b.setAttribute('aria-hidden', 'true'); el.appendChild(b); } return el; }
+/** numbers materialise: scramble -> the value in ~300 ms the first time (design's decode() when it ships); later changes tick (x-motion) */
+function decodeIn(el, text) {
+  const D = DZ();
+  if (D && typeof D.decode === 'function') { try { D.decode(el, text); return; } catch (e) { /* ours below */ } }
+  if (reduced() || typeof requestAnimationFrame !== 'function' || !/\d/.test(text)) { el.textContent = text; return; }
+  const t0 = performance.now(), dur = 300, G = '0123456789';
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), n = Math.floor(text.length * k);
+    el.textContent = k >= 1 ? text : text.slice(0, n) + text.slice(n).replace(/\d/g, () => G[(Math.random() * 10) | 0]);
+    if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function setNum(el, v, fmt) { if (!el) return; if (el.dataset.v == null || el.dataset.v === '') { const n = num(v); if (n == null) { el.textContent = '—'; return; } el.dataset.v = String(n); decodeIn(el, fmt(n)); } else tickTo(el, v, fmt); }
+
+/** the P&L energy meter: stop ... entry ... target on one bar; the charge fills from the entry to the price (mint up / red down) */
+function meter(c) {
+  const m = h('div', 'xc-meter'); m.setAttribute('role', 'img');
+  const bar = h('div', 'xc-m-bar'); const zone = h('i', 'xc-m-risk'), chg = h('i', 'xc-m-chg'), mk = h('i', 'xc-m-mk'), ent = h('i', 'xc-m-ent');
+  bar.appendChild(zone); bar.appendChild(chg); bar.appendChild(ent);
+  if (c.riskPts && c.stop != null && c.target != null) {                // one notch per R
+    const span = Math.abs(c.target - c.stop), top = c.tgtR != null ? c.tgtR : BANK_R, step = top > 10 ? 2 : 1;
+    for (let k = step; k < top - 0.25; k += step) { const n = h('i', 'xc-m-tick'); n.style.left = ((Math.abs(c.entry + k * c.riskPts * c.dir - c.stop) / span) * 100) + '%'; bar.appendChild(n); }
+  }
+  bar.appendChild(mk); m.appendChild(bar);
+  const ends = h('div', 'xc-m-ends');
+  const l = h('span', 'xc-m-l'); l.appendChild(h('small', '', c.moved ? 'GIVE-BACK' : 'STOP')); const lv = h('b', 'x-num neg'); lv.setAttribute('data-k', 'stop'); l.appendChild(lv); const lp = h('small', 'x-num'); lp.setAttribute('data-k', 'stopp'); l.appendChild(lp);
+  const mid = h('span', 'xc-m-c'); mid.appendChild(h('small', '', '1R')); const rv = h('b', 'x-num'); rv.setAttribute('data-k', 'risk'); mid.appendChild(rv);
+  const r = h('span', 'xc-m-r'); r.appendChild(h('small', '', 'TARGET')); const tv = h('b', 'x-num pos'); tv.setAttribute('data-k', 'tgt'); r.appendChild(tv); const tp = h('small', 'x-num'); tp.setAttribute('data-k', 'tgtp'); r.appendChild(tp);
+  ends.appendChild(l); ends.appendChild(mid); ends.appendChild(r); m.appendChild(ends);
+  m.__set = (cc, P) => {
+    const span = cc.stop != null && cc.target != null ? Math.abs(cc.target - cc.stop) : 0;
+    const f = (p) => (span ? Math.max(0, Math.min(1, Math.abs(p - cc.stop) / span * (Math.sign((p - cc.stop) * cc.dir) || 1))) : 0);
+    const fe = f(cc.entry); ent.style.left = (fe * 100) + '%'; zone.style.width = (fe * 100) + '%';
+    if (P != null && span) { const fp = f(P), a = Math.min(fe, fp), b = Math.max(fe, fp); chg.style.left = (a * 100) + '%'; chg.style.width = ((b - a) * 100) + '%'; chg.className = 'xc-m-chg ' + (fp >= fe ? 'pos' : 'neg'); mk.style.left = (fp * 100) + '%'; mk.hidden = false; }
+    else mk.hidden = true;
+    m.setAttribute('aria-label', `Energy meter: ${cc.openUsd != null ? moneyS(cc.openUsd) : 'no price'} between the stop (${money(cc.atStopUsd)}) and the target (${moneyS(cc.atTgtUsd)})`);
+  };
+  return m;
+}
+
+// ---- the open trade: the targeting HUD ------------------------------------------------------------------------------------------------------
 function tradeCard(c, M, demo) {
   const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: null,   // one age chip per card: the price's, on the price line (QA 12-03)
-    cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}` });
-  const s = card.el, B0 = card.body;
+    cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}`, z: 3, live: true, micro: 'SRC PC chart post' });   // the one live panel on the Trade screen
+  const s = card.v7 ? card.el : holo(card.el), B0 = card.body;
   s.setAttribute('aria-label', `${c.bot} ${c.side}, ${c.q} ${c.unit}`);
-  const hd = h('div', 'xc-hd');
+  // the micro-label line (mono): side · size · time in the trade
+  const hd = h('div', 'xc-hd xc-micro');
   hd.appendChild(h('span', 'xc-pill side', c.side));
-  const q = h('span', 'xc-q', `${c.accts.map((a) => a.q).join(' + ')} ${c.unit.replace(/^.*\((.*)\)$/, '$1')}`); q.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', '); hd.appendChild(q);
+  const q = h('span', 'xc-q', `${c.accts.map((a) => a.q).join('+')} ${c.unit.replace(/^.*\((.*)\)$/, '$1')}`); q.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', '); hd.appendChild(q);
+  hd.appendChild(h('span', 'xc-sep', '//'));
   const tm = h('span', 'xc-time x-num', dur(c.since)); tm.setAttribute('data-since', String(c.t)); tm.title = `In the trade since ${c.opened}`; hd.appendChild(tm);
   B0.appendChild(hd);
   // the hero: $ first (all the accounts of this signal), R second
@@ -477,10 +558,7 @@ function tradeCard(c, M, demo) {
   B0.appendChild(hero);
   B0.appendChild(priceRow(M));
   B0.appendChild(stage(c, M));
-  // three tiles: risk, to stop, to target
-  const g = h('div', 'x-grid xc-trio');
-  const tR = mkTile('Risk 1R', 'shield'), tS = mkTile(c.moved ? 'Give-back' : 'Stop', 'trendDown', 'dn'), tT = mkTile('Target', 'target', 'up');
-  g.appendChild(tR); g.appendChild(tS); g.appendChild(tT); B0.appendChild(g);
+  const mt = meter(c); B0.appendChild(mt);
   // one line, the rest behind a tap
   const ul = h('ul', 'xc-lines'); for (const l of c.lines) ul.appendChild(h('li', '', l));
   B0.appendChild(mkExpand(c.short, [ul, c.vix ? h('p', 'xc-fine', `${c.vix.text} (VIX of ${c.vix.date})`) : null,
@@ -489,26 +567,33 @@ function tradeCard(c, M, demo) {
     const cc = Mx.cards.find((x) => x.key === c.key) || c;
     s.classList.toggle('is-pos', cc.sign === 'pos'); s.classList.toggle('is-neg', cc.sign === 'neg');
     const q1 = (k) => s.querySelector(`[data-k="${k}"]`);
-    tickTo(q1('open'), cc.openUsd, moneyS); q1('open').className = 'xc-big x-num ' + cc.sign;
+    setNum(q1('open'), cc.openUsd, moneyS); q1('open').className = 'xc-big x-num ' + cc.sign;
     q1('r').textContent = cc.nowR != null ? rTxt(cc.nowR) : cc.riskPts ? '—' : '1R not in the report'; q1('r').className = 'xc-r x-num ' + cc.sign;
-    cc.accts.forEach((a, i) => { const b = q1('acct' + i); if (b) { tickTo(b, a.open, moneyS); b.className = 'x-num ' + sgn(a.open); } });
-    tR.__v.textContent = cc.risk != null ? money(cc.risk) : '—'; tR.__s.textContent = cc.riskPts ? pts(cc.riskPts) : ' ';
-    tickTo(tS.__v, cc.toStopUsd, money); tS.__s.textContent = cc.toStopPts != null ? pts(cc.toStopPts) : ' ';
-    tickTo(tT.__v, cc.toTgtUsd, money); tT.__s.textContent = cc.toTgtPts != null ? pts(cc.toTgtPts) : ' ';
+    cc.accts.forEach((a, i) => { const b = q1('acct' + i); if (b) { setNum(b, a.open, moneyS); b.className = 'x-num ' + sgn(a.open); } });
+    q1('risk').textContent = cc.risk != null ? money(cc.risk) : '—';
+    setNum(q1('stop'), cc.toStopUsd, money); q1('stopp').textContent = cc.toStopPts != null ? pts(cc.toStopPts) : '';
+    setNum(q1('tgt'), cc.toTgtUsd, money); q1('tgtp').textContent = cc.toTgtPts != null ? pts(cc.toTgtPts) : '';
+    mt.__set(cc, Mx.price ? Mx.price.px : null);
     const pe = s.querySelector('[data-px]'); if (pe && Mx.price) pe.textContent = px(Mx.price.px);
     const stg = s.querySelector('.xc-stage'); if (stg && stg.__layout) stg.__layout(Mx);
+    if (card.refresh) { if (s.__seen !== (Mx.price ? Mx.price.t : 0)) { s.__seen = Mx.price ? Mx.price.t : 0; card.refresh(); } }   // design v7: the scan line + edge sweep once per new price
+    else { s.classList.remove('is-scan'); void s.offsetWidth; s.classList.add('is-scan'); }
   };
   return s;
 }
 
-// ---- flat: the countdown ring + the last trade --------------------------------------------------------------------------------------------
+// ---- flat: the HUD in standby (the countdown reticle) + the last trade decoded ---------------------------------------------------------------
 function ring(frac) {
-  const sz = 116, r = 50, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, class: 'xc-ring', 'aria-hidden': 'true' });
+  const sz = 132, r = 52, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, class: 'xc-ring', 'aria-hidden': 'true' });
   const defs = sv('defs', {}), gr = sv('linearGradient', { id: 'xcRingG', x1: '0', y1: '0', x2: '1', y2: '1' });
   gr.appendChild(sv('stop', { offset: '0', 'stop-color': '#9d59ee' })); gr.appendChild(sv('stop', { offset: '1', 'stop-color': '#f1c14b' })); defs.appendChild(gr); s.appendChild(defs);
-  s.appendChild(sv('circle', { cx: sz / 2, cy: sz / 2, r, class: 'xc-ring-track' }));
-  const arc = sv('circle', { cx: sz / 2, cy: sz / 2, r, class: 'xc-ring-arc', 'stroke-dasharray': `${C}`, 'stroke-dashoffset': `${C * (1 - Math.max(0, Math.min(1, frac)))}`, transform: `rotate(-90 ${sz / 2} ${sz / 2})` });
+  const c0 = sz / 2;
+  s.appendChild(sv('circle', { cx: c0, cy: c0, r: 62, class: 'xc-ring-out' }));                        // the standby scope: outer hairline + 4 crosshair ticks
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; s.appendChild(sv('line', { x1: c0 + Math.cos(a) * 58, y1: c0 + Math.sin(a) * 58, x2: c0 + Math.cos(a) * 65, y2: c0 + Math.sin(a) * 65, class: 'xc-ring-tick' })); }
+  s.appendChild(sv('circle', { cx: c0, cy: c0, r, class: 'xc-ring-track' }));
+  const arc = sv('circle', { cx: c0, cy: c0, r, class: 'xc-ring-arc', 'stroke-dasharray': `${C}`, 'stroke-dashoffset': `${C * (1 - Math.max(0, Math.min(1, frac)))}`, transform: `rotate(-90 ${c0} ${c0})` });
   s.appendChild(arc); s.__set = (f) => arc.setAttribute('stroke-dashoffset', String(C * (1 - Math.max(0, Math.min(1, f)))));
+  const sweep = sv('g', { class: 'xc-ring-sweep' }); sweep.appendChild(sv('line', { x1: c0, y1: c0, x2: c0, y2: c0 - 62 })); s.appendChild(sweep);   // the scanning radar arm (CSS turns it; off with reduced motion)
   return s;
 }
 function ringFrac(M, now) {
@@ -519,15 +604,15 @@ function ringFrac(M, now) {
 }
 function flatCard(M, demo) {
   const none = M.state === 'none';
-  // flat: no trade rides on the price, so the PC report's own cadence (posts every 15 min: fresh <= 20 min, STALE after 60; nqdesk AGE_LIMITS.pc), not the 2-minute trade rule
   const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: null,
-    cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : '') });
-  const s = card.el, B0 = card.body;
+    cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : ''), z: 2, micro: none ? null : 'SRC PC status post' });
+  const s = card.v7 ? card.el : holo(card.el), B0 = card.body;
   const top = h('div', 'xc-wait');
   const rw = h('div', 'xc-ringw'); const rg = ring(ringFrac(M, M.at)); rw.appendChild(rg);
   const mid = h('div', 'xc-ring-mid'); const cd = h('b', 'x-num'); cd.setAttribute('data-k', 'cd'); mid.appendChild(cd); mid.appendChild(h('small', '', M.next.open ? `${M.next.label === 'New York' ? 'NY' : M.next.label} window left` : 'to 02:00 ET')); rw.appendChild(mid);
   top.appendChild(rw);
   const tx = h('div', 'xc-wait-t');
+  tx.appendChild(h('span', 'xc-micro xc-standby', none ? 'HUD // NO SIGNAL' : M.next.open ? 'HUD // ARMED' : 'HUD // STANDBY'));
   tx.appendChild(h('b', 'xc-wait-h', none ? 'No open trade' : M.next.done ? 'LIT done for today' : M.next.open ? `${M.next.label} window open` : 'No trade open'));
   tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
   tx.appendChild(priceRow(M));
@@ -538,19 +623,19 @@ function flatCard(M, demo) {
   else B0.appendChild(h('p', 'xc-fine', 'No closed trade in today\'s chart report.'));
   s.__update = (Mx) => {
     const now = Date.now() / 1000, n = Mx.next, left = n.open ? n.leftMin - (now - Mx.at) / 60 : n.inMin - (now - Mx.at) / 60;
-    const cdEl = s.querySelector('[data-k="cd"]'); if (cdEl) cdEl.textContent = hmLeft(left);
+    const cdEl = s.querySelector('[data-k="cd"]'); if (cdEl) { const t = hmLeft(left); if (!cdEl.textContent) decodeIn(cdEl, t); else if (cdEl.textContent !== t) cdEl.textContent = t; }
     rg.__set(ringFrac(Mx, now));
     const pe = s.querySelector('[data-px]'); if (pe && Mx.price) pe.textContent = px(Mx.price.px);
   };
   return s;
 }
+/** the last trade as a decoded log card: a mono header line, then $ (decodes in) + the R pill on one baseline, NinjaTrader's own day $, the chips */
 function lastCard(L) {
   const c = h('section', 'xc-last ' + L.sign); c.setAttribute('aria-label', 'Last trade');
-  const hd = h('div', 'xc-last-hd'); hd.appendChild(h('span', 'xc-k', 'LAST TRADE')); hd.appendChild(h('span', 'xc-pill side ' + (L.side === 'LONG' ? 'long' : 'short'), L.side)); hd.appendChild(h('span', 'xc-why', L.why));
+  const hd = h('div', 'xc-last-hd xc-micro'); hd.appendChild(h('span', '', 'LOG // LAST TRADE')); hd.appendChild(h('span', 'xc-pill side ' + (L.side === 'LONG' ? 'long' : 'short'), L.side)); hd.appendChild(h('span', 'xc-why', L.why));
   hd.appendChild(h('span', 'xc-when x-num', L.when)); c.appendChild(hd);
-  // $ and R on one baseline right under the header (critic round 2), the label short; the bot's fills, NinjaTrader's own day $ on its own line
   const row = h('div', 'xc-last-row');
-  row.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd)));
+  const m = h('b', 'xc-mid x-num ' + L.sign); decodeIn(m, moneyS(L.usd)); row.appendChild(m);
   if (L.r != null) row.appendChild(h('span', 'xc-rchip x-num ' + L.sign, rTxt(L.r)));
   c.appendChild(row);
   c.appendChild(h('span', 'xc-k xc-last-k', `Result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`));
@@ -564,7 +649,15 @@ function draw(root, M, demo) {
   const shape = shapeOf(M);
   if (root.__shape !== shape) {
     for (const g of root.querySelectorAll('.xc-stage')) if (g.__gl && g.__gl.view && g.__gl.view.dispose) { try { g.__gl.view.dispose(); } catch (e) { /* gone */ } }
+    // the reserve: before the first real paint it only grows (the guess made at mount never shrinks into a shift); later a real state change
+    // (a trade opens or closes) sets that state's height, and within one state it only grows
     clear(root); root.__shape = shape;
+    const cur = getHold(root) || 0, key = stateKey(M);
+    const want = holdOf(M);
+    if (want >= cur || !root.__painted || root.__held === key) setHold(root, Math.max(cur, want));   // grow now, never shrink on its own
+    if (want < cur) shrinkLater(root, want); else root.__want = null;   // a smaller card (a guess corrected, or a trade closed): the spare room goes at the next tap
+    root.__held = key;
+    const MM = M; requestAnimationFrame(() => requestAnimationFrame(() => learnHeight(root, MM)));
     // the section head (design's sechead): icon + kicker + title + one status chip
     const title = M.state === 'open' ? (M.cards.length > 1 ? `${M.cards.length} trades open` : `${M.cards[0].bot} in a trade`) : M.state === 'flat' ? 'Flat' : 'Waiting for the PC';
     const chip = demo ? ageOf(null, true) : h('span', 'x-age ' + (M.state === 'none' ? 'x-age--old' : 'x-age--fresh'), M.state === 'none' ? (M.pcAge != null ? `PC silent ${ageShort(M.pcAge).replace(' old', '')}` : 'no report') : M.state === 'open' ? 'IN TRADE' : 'FLAT');
@@ -581,7 +674,38 @@ function draw(root, M, demo) {
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
 }
 
-function skeleton(root, px0) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
+// the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
+// so the real card is never taller than what was reserved (motion 12-03: the skeleton -> card swap moved the chart)
+const HOLD = { open: 840, last: 560, bare: 400 };
+// the reserve lives in a CSS variable (min-height: var(--xc-hold)), not in the slot's inline min-height: frame's slot loader writes and later
+// clears that inline style for its own placeholder, which wiped the reserve and collapsed the slot (motion v7 round 2: CLS 0.138)
+const getHold = (el) => parseFloat(el.style.getPropertyValue('--xc-hold')) || 0;
+const setHold = (el, px0) => el.style.setProperty('--xc-hold', Math.round(px0) + 'px');
+// a viewer's own measured heights win over the defaults on the next visit (per-viewer convenience only; the page works without storage)
+try { const m = JSON.parse(localStorage.getItem('nqx.cockpit.h') || 'null'); if (m && typeof m === 'object') for (const k of Object.keys(HOLD)) if (m[k] > 150 && m[k] < 1600) HOLD[k] = Math.ceil(m[k]); } catch (e) { /* private mode */ }
+const stateKey = (M) => (M.state === 'open' ? 'open' : M.last ? 'last' : 'bare');
+const holdOf = (M) => HOLD[stateKey(M)];
+/** an open trade in a post only counts for the reserve when the post is fresh (<= 20 min): a stale cached post must not reserve 840 */
+function openFresh(post) {
+  if (!isObj(post) || !Array.isArray(post.open) || !post.open.length) return false;
+  const bars = B.unpack(post), t = bars.length ? bars[bars.length - 1][0] + B.TF : num(post.t);
+  return t != null && Date.now() / 1000 - t <= 1200;
+}
+/** a smaller reserve waits for the user's next tap / the tab being left (a shift right after input is not a layout shift to the eye or to CLS) */
+function shrinkLater(root, px0) {
+  root.__want = px0;
+  if (root.__wantHooked) return; root.__wantHooked = true;
+  const go = () => { if (root.__want != null) { setHold(root, root.__want); root.__want = null; } };
+  addEventListener('pointerdown', go, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) go(); });
+}
+function learnHeight(root, M) {      // after the first real paint: never shrink the reserve, and remember the real height for this state
+  const lc = root.lastElementChild; if (!lc) return;
+  const hgt = Math.ceil(lc.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 12); if (!(hgt > 150)) return; root.__painted = true;   // the content's own height, not the reserve
+  const k = stateKey(M); setHold(root, Math.max(getHold(root) || 0, hgt));
+  try { const m = JSON.parse(localStorage.getItem('nqx.cockpit.h') || '{}') || {}; m[k] = hgt; localStorage.setItem('nqx.cockpit.h', JSON.stringify(m)); } catch (e) { /* private mode */ }
+}
+function skeleton(root, px0) { clear(root); root.__shape = ''; setHold(root, px0); const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -608,12 +732,13 @@ export function mount(el, ctx0) {
   const st = { input: null, brief: null, M: null, timer: 0, sim: 0 };
   // reserve the final height in one step (motion round 1): an open trade already known to the page = the trade card's ~700 px, else the flat card's 440
   const known = isObj(ctx.feed) && ctx.feed.post ? ctx.feed : fromPage();
-  // measured at 390 with x-design v6 (motion round 2): open trade 705, flat + last trade 420, flat with no closed trade / no report ~300
-  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
+  // measured at 390 (v7 HUD, x-design): open trade 742, flat + last trade 460, flat with no closed trade / no report ~305
+  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : openFresh(kp);
   const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
-  skeleton(el, opn ? 705 : cls ? 420 : 300);
+  const pre = Math.ceil(el.getBoundingClientRect().height || 0);   // frame's slot placeholder (data-h): never start below it, a shrink is a shift too
+  skeleton(el, Math.max(pre, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare));   // no post yet: guess the common flat day (a trade earlier today)
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
-    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? 705 : Array.isArray(post.closed) && post.closed.length ? 420 : 300; sk.style.height = (H - 12) + 'px'; };
+    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = openFresh(post) ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; if (H < (getHold(el) || 0)) return; sk.style.height = (H - 12) + 'px'; setHold(el, H); };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
     const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => (t ? B.parse(t) : null)).catch(() => null) : new Promise(() => {});   // the same promise the chart awaits (not consumed)
     const viaEvent = new Promise((r) => addEventListener('nq-bars', () => { const f = fromPage(); r(f && f.post); }, { once: true }));
@@ -629,8 +754,23 @@ export function mount(el, ctx0) {
   };
   const load = async () => {
     if (demo) { st.input = demoInput(kind, Date.now() / 1000); render(); return; }
-    const f = isObj(ctx.feed) && (ctx.feed.post || ctx.feed.lite) ? ctx.feed : fromPage();
-    st.input = f && (f.post || f.lite) ? f : await fetchOwn(base);
+    let f = isObj(ctx.feed) && (ctx.feed.post || ctx.feed.lite) ? ctx.feed : fromPage();
+    // motion 12-03: never a second fetch of the bars topic on a page that has the chart. Use the page's own data: the chart's 'nq-bars'
+    // event, or the head's early bars request (NQ_EARLY, awaited, not consumed). Only a page with neither (the lab) fetches for itself.
+    const C = window.NQCHART, chartDone = () => !!(window.NQCHART && window.NQCHART.S && window.NQCHART.S.fetchedAt > 0);
+    if (!(f && (f.post || f.lite)) && !chartDone()) {
+      const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
+      const pageHasFeed = !!(C || k || document.getElementById('chartCard'));
+      if (pageHasFeed) {
+        const never = new Promise(() => {});
+        const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => { const post = t ? B.parse(t) : null; return post ? { post, lite: null, pc: null } : never; }).catch(() => never) : never;
+        const viaEvent = new Promise((r) => addEventListener('nq-bars', () => r(fromPage()), { once: true }));
+        const viaPoll = new Promise((r) => { const t0 = Date.now(), iv = setInterval(() => { if (chartDone() || Date.now() - t0 > 3000) { clearInterval(iv); r(fromPage()); } }, 250); });   // the chart may have answered before we listened
+        f = await Promise.race([viaEvent, viaEarly, viaPoll]);
+      }
+    } else if (!(f && (f.post || f.lite)) && chartDone()) f = fromPage();
+    // the chart has answered (even "no report"): draw from its answer, honest "no report" when it has none; fetch only on a page without the chart
+    st.input = f && (f.post || f.lite || chartDone()) ? f : (window.NQCHART || document.getElementById('chartCard') ? (f || { post: null, lite: null, pc: null }) : await fetchOwn(base));
     render();
   };
   if (!demo) {

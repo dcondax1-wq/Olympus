@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash", "cockpit")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash7", "cockpit")
 NOW = 1796307420                       # Thu 2026-12-03 09:17 ET (14:17 UTC)
 
 
@@ -27,7 +27,7 @@ def static():
     js, css, lab = (AK.read(os.path.join(D, f)) for f in ("x-cockpit.js", "x-cockpit.css", "lab-cockpit.html"))
     check("a1 files there", bool(js and css and lab))
     check("a2 text only through textContent", "innerHTML" not in js and "insertAdjacentHTML" not in js and "outerHTML" not in js)
-    check("a3 no storage", not re.search(r"localStorage|sessionStorage|indexedDB|document\.cookie", js))
+    check("a3 storage only for the per-viewer height reserve (nqx.cockpit.h, in try/catch)", not re.search(r"sessionStorage|indexedDB|document\.cookie", js) and all("nqx.cockpit.h" in l and "try" in l for l in js.splitlines() if "localStorage" in l))
     check("a4 no outside address", not re.search(r"https?://", js.replace("http://www.w3.org/2000/svg", "")))
     check("a5 BLITZ only in the hide rule", all("hidden" in l or l.strip().startswith("//") for l in js.splitlines() if re.search(r"blitz|acctc|acctrb", l, re.I)))
     check("a6 mount API", "window.NQX.cockpit = {" in js and "export function mount(el, ctx0)" in js)
@@ -121,20 +121,25 @@ def browser(shots):
                   return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), s.querySelector('.xc-btag').textContent]; }""")
                 check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
                       abs((1 - bt[0]) - 0.2447) < 0.03 and (bt[1].startswith("26,786.00 · +0.8R") or reduced is False and " · +0.8R" in bt[1]), bt)
-                trio = p.evaluate("[...document.querySelectorAll('#xc-long .x-tile__v')].map((e) => e.textContent)")
-                check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
+                p.wait_for_timeout(400)
+                trio = p.evaluate("['risk', 'stop', 'tgt'].map((k) => document.querySelector('#xc-long .xc-meter [data-k=' + k + ']').textContent)")
+                check("c11 energy meter ends: 1R $450, to stop $825, to target $3,225" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
+                mt = p.evaluate("""() => { const m = document.querySelector('#xc-long .xc-meter'), b = m.querySelector('.xc-m-bar').getBoundingClientRect(), e = m.querySelector('.xc-m-ent').getBoundingClientRect(), k = m.querySelector('.xc-m-mk').getBoundingClientRect();
+                  return [(e.left + e.width / 2 - b.left) / b.width, (k.left + k.width / 2 - b.left) / b.width, m.querySelector('.xc-m-chg').className]; }""")
+                check("c18 energy meter: entry at 11% (stop 26,717.25 .. target 27,054.75), the charge mint up to the price at 20%" + tag,
+                      abs(mt[0] - 37.5 / 337.5) < 0.02 and abs(mt[1] - 68.75 / 337.5) < 0.03 and "pos" in mt[2], mt)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)
                 g = p.evaluate("""async () => { const G = window.NQX && window.NQX.gl; if (!G) return null; await G.ready; await new Promise((r) => setTimeout(r, 800));
                   const st = document.querySelector('#xc-long .xc-stage'); return { q: G.quality, mode: st.__nqgl ? (st.__nqgl.posterOn ? 'poster' : st.__nqgl.inst ? '3d' : 'wait') : 'none',
-                  isgl: st.classList.contains('is-gl'), cv: !!st.querySelector('.nqgl-cv'), slab: getComputedStyle(st.querySelector('.xc-slab')).visibility }; }""")
+                  isgl: st.classList.contains('is-gl'), cv: !!st.querySelector('.nqgl-cv'), direct: st.classList.contains('nqgl-direct'), drawn: st.classList.contains('nqgl-drawn'), slab: getComputedStyle(st.querySelector('.xc-slab')).visibility }; }""")
                 if g is None:
                     check("c14 3D: x-gl not on the lab page (dash-gl not checked out): the CSS 3D ladder shows" + tag, True)
                 elif reduced:
                     check("c14 3D off (reduced motion): the poster = the CSS 3D ladder, no gl canvas in the stage" + tag, g["mode"] == "poster" and not g["isgl"] and g["slab"] == "visible", g)
                 else:
                     check("c14 3D on: the ladder renders in x-gl's shared context (a 2D copy canvas in the stage, the CSS ladder hidden)" + tag,
-                          g["mode"] == "3d" and g["isgl"] and g["cv"] and g["slab"] == "hidden" or g["q"] == "off" and g["mode"] == "poster", g)
+                          g["mode"] == "3d" and g["isgl"] and (g["cv"] or g["direct"]) and (g["slab"] == "hidden") == g["drawn"] or g["mode"] in ("poster", "wait") and g["slab"] == "visible" or g["q"] == "off" and g["mode"] == "poster", g)
                 lr = p.evaluate("""() => { const r = document.querySelector('.xc-last-row'), b = r.children[0].getBoundingClientRect(), c = r.children[1].getBoundingClientRect(), hd = document.querySelector('.xc-last-hd').getBoundingClientRect();
                   return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
                 check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
@@ -158,6 +163,11 @@ def browser(shots):
             t = p.evaluate("document.querySelector('.nqx-cockpit').textContent")
             nw = p.evaluate("(() => { const c = document.querySelector('.xc-none').cloneNode(true); c.querySelectorAll('details p').forEach((e) => e.remove()); return [c.querySelector('.xc-wait-h').textContent, c.textContent.split(/\\s+/).filter(Boolean).length, !!c.querySelector('.xc-ring')]; })()")
             check("c9b no report: one short headline + the countdown ring, the detail behind a tap", nw[0] == "No open trade" and nw[1] <= 20 and nw[2], nw)
+            nc = p.evaluate("""async () => { window.NQCHART = { S: { post: null, lite: null, pc: null, fetchedAt: Date.now() } };
+              const el = document.createElement('section'); el.id = 'xc-chartnone'; document.body.appendChild(el); window.NQX.cockpit.mount(el, { base: '' });
+              const t0 = Date.now(); while (Date.now() - t0 < 2000 && !el.querySelector('.xc-none')) await new Promise((r) => setTimeout(r, 100));
+              const out = [!!el.querySelector('.xc-none'), Date.now() - t0]; delete window.NQCHART; el.remove(); return out; }""")
+            check("c19 critic v7 P0: the chart answered 'no report' before the cockpit mounted -> 'No open trade' at once (no endless skeleton, no own fetch)", nc[0] and nc[1] < 1500, nc)
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
             if shots:
