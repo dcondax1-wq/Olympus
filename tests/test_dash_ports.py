@@ -103,6 +103,7 @@ const out = {};
         ticksOff: st({ lite: Object.assign({}, f5, { tr: { on: false, d: 312, l: '2026-12-02' } }) }, 'ticks').state,
         ticksOld: st({ lite: Object.assign({}, f5, { tr: { on: true, d: 300, l: '2026-11-24' } }) }, 'ticks'),
         roll7: st({ dec: { summary: { roll_day: '2026-12-10' } } }, 'roll'), roll2: st({ dec: { summary: { roll_day: '2026-12-05' } } }, 'roll').state,
+        brief1: st({ brief: { day: '2026-12-01', built_at: '2026-12-01T11:25:59Z' } }, 'brief').label, liq1: st({ liq: { for_session: '2026-12-01', asof: '2026-11-30T17:00:00-0500' } }, 'liq').label,
         notAsked: st({}, 'brief').state, failed: st({ brief: null }, 'brief').state, nodate: st({ brief: {} }, 'brief').state,
       };
     }, [+now, fresh(300), fresh(7200), fresh(18000), fresh(300, { ck: { srv: 1, nt: [0, 0, 1] } }), fresh(300, { ck: { srv: 1, nt: [1, 1, 0] } })]);
@@ -191,8 +192,11 @@ def main():
     a = {x["id"]: x for x in o["a"]}
     check("a 15 ports", len(a) == 15, list(a))
     check("a trades.json STALE · Nov 18", a["trades"]["state"] == "stale" and a["trades"]["label"] == "STALE · Nov 18", a["trades"])
-    check("a brief STALE · Dec 1", a["brief"]["label"] == "STALE · Dec 1", a["brief"])
-    check("a liquidity map STALE · Dec 1", a["liq"]["label"] == "STALE · Dec 1", a["liq"])
+    bday = json.load(open(os.path.join(NQ, "brief.json"), encoding="utf-8")).get("day")
+    lday = json.load(open(os.path.join(NQ, "hubs", "liquidity.json"), encoding="utf-8")).get("for_session")
+    check("a brief: LIVE only when it is for today (Dec 3)", (a["brief"]["state"] == "live") == (bday == "2026-12-03"), (bday, a["brief"]))
+    check("a liquidity map: LIVE only when it is for today", (a["liq"]["state"] == "live") == (lday == "2026-12-03"), (lday, a["liq"]))
+    check("b a Dec 1 brief / map on Dec 3 = STALE · Dec 1", o["b"]["brief1"] == "STALE · Dec 1" and o["b"]["liq1"] == "STALE · Dec 1", o["b"])
     parts = {p["k"]: p for p in a["vol"]["parts"] or []}
     check("a VIX/regime/bias STALE, regime part Nov 27", a["vol"]["state"] == "stale" and parts.get("Regime", {}).get("date") == "Nov 27"
           and parts["Regime"]["state"] == "stale", a["vol"])
