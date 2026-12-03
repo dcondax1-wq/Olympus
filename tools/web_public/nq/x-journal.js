@@ -78,10 +78,12 @@ export function stageAt(info, day, t) {
 export function acctKey(id, an, bot) {
   const n = C.nameOf(id); if (n.k !== 'other') return n.k;
   const s = String(an || '');
+  // a Rapid's name first (w8-rapidtonight-rt): 'Rapid EOD 25K #2' also matches the 25K #2 rule below, and an ATLAS trade on a Rapid is that Rapid's
+  const rn = /rapid[^#]*#\s*([23])\b/i.exec(s); if (rn) return `rapid${rn[1]}`;   // w8-rapidtonight: 'Rapid EOD 25K #2 / #3' never merge into the 1st Rapid
+  if (/rapid/i.test(s)) return 'rapid';
   if (/atlas/i.test(s) || bot === 'ATLAS') return 'atlas';
   if (/50k/i.test(s)) return '50k';
   if (/25k\s*#?2/i.test(s)) return '25k2';
-  if (/rapid/i.test(s)) return 'rapid';
   return 'other';
 }
 export function pubName(id, an, bot) {
@@ -104,7 +106,7 @@ export function fromTradesJson(d) {
     if (HIDE.test(String(r.acct || '')) || HIDE.test(String(r.ak || '')) || HIDE.test(String(r.an || ''))) continue;
     const bot = /atlas/i.test(r.bot) ? 'ATLAS' : 'LIT', dir = /short/i.test(r.side) ? -1 : 1;
     out.push({ id: `tj.${r.id || r.t}`, t: num(r.t), xt: num(r.xt), dir, side: dir === 1 ? 'long' : 'short', bot, member: String(r.m || '').slice(0, 8),
-      k: acctKey(r.acct, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
+      k: acctKey(r.acct || r.ak, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
       exit: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.k || '').toUpperCase(), risk: num(r.risk), open: num(r.xt) === null,
       src: 'upload', srcDay: up[bot === 'ATLAS' ? 'live_atlas' : 'live_lit'] || r.day || '', srcT: built });
   }
@@ -127,7 +129,7 @@ export function fromFeed(lite, bars) {
   return out;
 }
 /** week_review.json (the site build's book of every live trade per account, weekly) -> journal rows; {rows, days} (days = the days it covers) */
-const WR_K = { z50k: '50k', mffu50k_eval: '50k', z25k2: '25k2', b25k_2: '25k2', atlas25: 'atlas', atlas25f: 'atlas', atlas: 'atlas', rapid: 'rapid', rapid25: 'rapid' };
+const WR_K = { z50k: '50k', mffu50k_eval: '50k', z25k2: '25k2', b25k_2: '25k2', atlas25: 'atlas', atlas25f: 'atlas', atlas: 'atlas', rapid: 'rapid', rapid25: 'rapid', rapid2: 'rapid2', rapid3: 'rapid3' };   // w8-rapidtonight: the 2nd / 3rd Rapid EOD 25K keep their own rows
 export function fromWeekReview(d) {
   const rows = [], days = new Set();
   for (const w of (d && Array.isArray(d.weeks) ? d.weeks : [])) {

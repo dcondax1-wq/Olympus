@@ -182,7 +182,7 @@ def guard(lc_rows: dict, nt_rows: dict, pos: dict, now, seen: dict | None = None
                             "body": (f"NinjaTrader shows a position on the passed {label}. No bot adds to it; it closes at its own stop / "
                                      "target. If MFFU already locked the account or you want it flat: close it in NinjaTrader.")[:600]})
             continue
-        if stage in STAND_DOWN or stage in ("funded", "payout_ready") or "Rapid" in label or key in ("atlas", "rapid", "rapid2") or not row.get("fresh"):
+        if stage in STAND_DOWN or stage in ("funded", "payout_ready") or "Rapid" in label or key in ("atlas", "rapid", "rapid2", "rapid3") or not row.get("fresh"):
             continue
         start, cash = _norm_cash(row)
         if start is None:
@@ -213,7 +213,7 @@ def evals_now(lc_rows: dict, nt_rows: dict) -> list:
     by_hash = {LC.acct_hash(n): r for n, r in (nt_rows or {}).items() if isinstance(r, dict)}
     out = []
     for k, r in sorted((lc_rows or {}).items()):
-        if not isinstance(r, dict) or k in ("atlas", "rapid", "rapid2") or "Rapid" in str(r.get("label") or ""):
+        if not isinstance(r, dict) or k in ("atlas", "rapid", "rapid2", "rapid3") or "Rapid" in str(r.get("label") or ""):
             continue
         if r.get("stage") not in (None, "eval", "passed"):
             continue

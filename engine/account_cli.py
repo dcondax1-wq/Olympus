@@ -11,9 +11,9 @@ What each plan becomes (research/writeups/builder-levers-2026-11-16.md, stack-on
   builder25k  LIT on the eval (preset mffu_builder_25k), then LIT + ATLAS $250 once funded. The ATLAS part is OFF until the
               owner says (--bots lit+atlas records his yes; its lane on a 2nd 25K still has to be wired: told at add time).
               --bots atlas = ATLAS's own 25K (account B), only while ATLAS has none (engine/go.add_account).
-  rapideod    LIT + ATLAS on one account: engine/rapid.py (data/rapid.json), ONE Rapid only (owner: "I'll stick with 1 rapid").
+  rapideod    LIT + ATLAS on one account: engine/rapid.py (data/rapid.json), up to 3 Rapids (slots rapid / rapid2 / rapid3, find-money-rapid3).
   rapideod25  the Rapid EOD 25K (owner 2026-11-18): the same lanes and rules at the 25K's numbers (engine/rapid.PLANS,
-              research/writeups/rapid-25k-vs-50k-2026-11-17.md); still ONE Rapid at a time (a 50K or a 25K).
+              research/writeups/rapid-25k-vs-50k-2026-11-17.md); shares the same 3 Rapid slots as the 50K.
   lucidpro50k the SECOND FIRM (day-nqdash3 2026-11-22, research/writeups/corvette-plan-2026-11-21.md): a LucidPro 50K (DLL ON)
               with LIT copied onto it (engine/multi_account preset lucid_pro_50k, rules cited in research/lit/lucid_rules.json).
               Lucid's own caps (10 evals, 5 funded per household), never counted as MFFU slots. OFF until the owner has

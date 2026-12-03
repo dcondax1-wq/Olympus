@@ -3,9 +3,10 @@
 The bot trades it with Zlarior + ATLAS (ATLAS at most $250 a trade), on the Rapid EOD 25K's own rules, from its first trade.
 It becomes **Rapid #2** by itself. Your Rapid from Nov 20 stays Rapid #1, and nothing about it changes.
 
-**Buy 1, not 2.** The bot runs at most **2 Rapids** at once (your current one + this one). MFFU also allows only 5 funded
-accounts in all: your 3 Builders (50K, 25K #2, ATLAS 25K) + 2 Rapids = 5. A 3rd Rapid would have no funded place to go,
-so the add page refuses it in plain words.
+**Up to 3 Rapids** (find-money-rapid3, 2026-12-02): your Rapid from Nov 20 = #1, new ones become **#2** and **#3** by
+themselves; a 4th is refused in plain words. MFFU allows 5 funded accounts in all: 3 Builders (50K, 25K #2, ATLAS 25K) + 3 Rapids
+= 6 if every eval passes, so one pass would wait for a free slot (the add screen says so). Tonight's 2-account steps:
+`docs/TONIGHT_2026-12-03.md`.
 
 1. **Buy it.** MFFU, Rapid EOD 25K, code **CLUB**: **$97.20**. Pick the same version as your first one (the DLL version:
    a $500 day loss = a pause for the day, not a fail).
@@ -33,5 +34,5 @@ so the add page refuses it in plain words.
 | News | allowed in the eval | (funded: flat 3 min before to 2.5 min after big news) |
 
 Full rules: `docs/ACCOUNT_RULES.md` section 5. Something says NOT ADDED: read the reason on the page (wrong plan for the Name,
-already added, both Rapid slots taken). The 7-day keep-alive covers the new account by itself once it is ON.
+already added, all 3 Rapid slots taken). The 7-day keep-alive covers the new account by itself once it is ON.
 Console line (same thing as step 3): `python -X utf8 -m engine.accounts add --plan rapideod25 --name "PASTE-NAME-HERE"`

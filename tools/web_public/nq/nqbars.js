@@ -288,8 +288,9 @@ export function freshness(m, pc, nowS) {
 /** what the card shows for one account filter ('all' or a key) at nowS (seconds) */
 // day-appqa2: the fast status post (lite.at: [entry_t, exit_t, dir, qty, entry, stop, target, why, usd, r]) names every account's closed trades with
 // prices; the chart post can miss an account (25K #2, Rapid) or an exit price ("Stop hit at -"). Rows the chart post has keep its words; gaps fill.
-const AT_K = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid' };
-const AT_NAME = { rapid: ['Rapid EOD 25K', 'LIT', 'Rapid'] };
+// the chart post keys the 1st Rapid 'rapid25' (tools/live_trades.ACCOUNTS via pc_report._chart_accounts): 'rapid' here made every Rapid #1 trade a 2nd row (w8-rapidtonight-rt)
+const AT_K = { mffu50k_eval: 'z50k', b25k_2: 'z25k2', atlas: 'atlas25f', rapid: 'rapid25', rapid2: 'rapid2', rapid3: 'rapid3' };   // w8-rapidtonight: + Rapid #2 / #3
+const AT_NAME = { rapid25: ['Rapid EOD 25K', 'LIT', 'Rapid'], rapid2: ['Rapid EOD 25K #2', 'LIT', 'Rapid #2'], rapid3: ['Rapid EOD 25K #3', 'LIT', 'Rapid #3'] };
 function withAtClosed(post, lite) {
   const at = isObj(lite) && isObj(lite.at) && Array.isArray(lite.at.a) ? lite.at.a : [];
   if (!at.length || !isObj(post)) return post;
