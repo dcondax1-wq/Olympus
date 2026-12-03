@@ -293,7 +293,10 @@
   }
   function readTopic(url, kinds) {
     if (!url) return Promise.resolve(null);
-    return Promise.race([fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }), wait(12000)]).then(function (txt) {
+    return Promise.race([fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }), wait(12000)]).then(function (txt) { return parseTopic(txt, kinds); });
+  }
+  function parseTopic(txt, kinds) {
+    {
       if (txt == null) return null;
       // cheap scan (motion round 2): no JSON.parse per post; the time + kind come from the raw line, only the newest post is parsed in full
       var times = [], best = null, nT = -1, lines = String(txt).split('\n'), KR = /\\"kind\\":\\"([\w-]+)\\"/, TR = /"time":(\d{9,11})/;
@@ -305,7 +308,7 @@
       var newest = null;
       if (best) { try { var m = JSON.parse(best), j = JSON.parse(m.message); if (isObj(j) && kinds.indexOf(j.kind) >= 0) { newest = j; if (!j.rt) j.rt = nT; } } catch (e) { newest = null; } }
       return { times: times.sort(), newest: newest };
-    });
+    }
   }
   var CACHE = { p: null, at: 0, s: null, sat: 0 };
   function loadShared(ctx) {
@@ -339,10 +342,7 @@
     }
     return loadShared(ctx).then(function (raw) {
       // the section's 12 h read when it already ran, else only the newest chart post (since=latest, a few KB: the Command screen stays light)
-      var sp = CACHE.s && Date.now() - CACHE.sat < 60000 ? CACHE.s : getJson(ctx, '../status_feed.json').then(function (feed) {
-        if (!isObj(feed) || !feed.topic) return null;
-        return readTopic(topicUrl(feed, feed.bars_topic || feed.topic + '-bars', 'latest'), ['le-bars']).then(function (x) { return { bars: x ? x.newest : null }; });
-      });
+      var sp = CACHE.s && Date.now() - CACHE.sat < 60000 ? CACHE.s : sharedBars(ctx).then(function (b) { return { bars: b }; });
       return sp.then(function (s) { return s; }, function () { return null; }).then(function (s) {
         var r = {}; Object.keys(raw).forEach(function (k) { r[k] = raw[k]; });
         r.bars = s && s.bars ? s.bars : null;
@@ -366,19 +366,36 @@
     return Promise.all(keys.map(function (k) { return jobs[k]; })).then(function (vals) { var raw = {}; keys.forEach(function (k, i) { raw[k] = vals[i]; }); return raw; });
   }
   // lazy, after the first paint: the chart post + the arrival history of both channels
+  // the chart post + the arrival history, from the PAGE's shared readers first (motion: the bars topic was fetched 6x per visit):
+  //  1. NQCHART.S.post (nqchartfeed.js, announced by 'nq-bars'), 2. NQ_EARLY.text (the v5 head's since=latest bars read + since=70m status read),
+  //  3. only on a page with neither (the lab): our own since=latest / since=70m reads.
+  function earlyText(re) { var X = W.NQ_EARLY && W.NQ_EARLY.text; if (!X) return null; for (var k in X) if (Object.prototype.hasOwnProperty.call(X, k) && re.test(k)) return Promise.resolve(X[k]); return null; }
+  function chartPost() { var C = W.NQCHART && W.NQCHART.S; return C && isObj(C.post) && C.post.kind === 'le-bars' ? C.post : null; }
+  function sharedBars(ctx) {
+    var c = chartPost(); if (c) return Promise.resolve(c);
+    var e = earlyText(/-bars\/json\?poll=1&since=latest$/);
+    if (e) return e.then(function (t) { var x = parseTopic(t, ['le-bars']); return (x && x.newest) || chartPost(); });
+    if (W.NQ_EARLY) return new Promise(function (res) {   // a v5 page without the head read: wait for the chart's own post
+      var done = function () { W.removeEventListener('nq-bars', done); res(chartPost()); };
+      W.addEventListener('nq-bars', done); setTimeout(done, 8000);
+    });
+    return getJson(ctx, '../status_feed.json').then(function (feed) { return isObj(feed) && feed.topic ? readTopic(topicUrl(feed, feed.bars_topic || feed.topic + '-bars', 'latest'), ['le-bars']).then(function (x) { return x ? x.newest : null; }) : null; });
+  }
+  function sharedArrivals(ctx) {
+    var e = earlyText(/\/json\?poll=1&since=70m$/);
+    if (e) return e.then(function (t) { var x = parseTopic(t, ['le-live']); return x ? x.times : null; });
+    if (W.NQ_EARLY) return Promise.resolve(null);
+    return getJson(ctx, '../status_feed.json').then(function (feed) { return isObj(feed) && feed.topic ? readTopic(topicUrl(feed, feed.topic, '70m'), ['le-live']).then(function (x) { return x ? x.times : null; }) : null; });
+  }
   function loadStreams(ctx) {
-    return getJson(ctx, '../status_feed.json').then(function (feed) {
-      if (!isObj(feed) || !feed.topic) return { bars: null, arrivals: {} };
-      var bt = feed.bars_topic || feed.topic + '-bars';
-      return Promise.all([readTopic(topicUrl(feed, feed.topic, '12h'), ['le-live']), readTopic(topicUrl(feed, bt, '12h'), ['le-bars'])]).then(function (x) {
-        return { bars: x[1] ? x[1].newest : null, arrivals: { pc: x[0] ? x[0].times : null, nt: x[0] ? x[0].times : null, bars: x[1] ? x[1].times : null } };
-      });
-    }, function () { return { bars: null, arrivals: {} }; });
+    return Promise.all([sharedBars(ctx).catch(function () { return null; }), sharedArrivals(ctx).catch(function () { return null; })]).then(function (x) {
+      return { bars: x[0] || null, arrivals: { pc: x[1], nt: x[1] } };
+    });
   }
 
-  // arrivals in the last 12 h as 24 half-hour buckets (only from the channel's own server times; never filled in)
+  // arrivals in the last 70 min (the window the page's shared status read holds) as 14 five-minute buckets; server times only, never filled in
   function sparkFor(times, nowMs) {
-    var n = 24, span = 12 * 3600, end = nowMs / 1000, b = []; for (var i = 0; i < n; i++) b.push(0);
+    var n = 14, span = 70 * 60, end = nowMs / 1000, b = []; for (var i = 0; i < n; i++) b.push(0);
     (times || []).forEach(function (t) { var k = Math.floor((t - (end - span)) / (span / n)); if (k >= 0 && k < n) b[k]++; });
     return b;
   }

@@ -362,7 +362,7 @@
     c.appendChild(btn);
     var more = el('div', 'xp-more'); more.hidden = !state.open[p.id];
     more.appendChild(el('p', 'xp-val', p.value || '—'));
-    if (p.arrivals && p.arrivals.length) { var sp = el('div', 'xp-sp'); sp.appendChild(spark(sparkFor(p.arrivals, now), p.state)); sp.appendChild(el('span', '', p.arrivals.length + ' posts in 12 h')); more.appendChild(sp); }
+    if (p.arrivals && p.arrivals.length) { var sp = el('div', 'xp-sp'); sp.appendChild(spark(sparkFor(p.arrivals, now), p.state)); sp.appendChild(el('span', '', p.arrivals.length + ' posts in 70 min')); more.appendChild(sp); }
     var wy = WHY[p.id] || ['', ''];
     more.appendChild(rowKV('Feeds', wy[0]));
     more.appendChild(rowKV('Why', wy[1]));

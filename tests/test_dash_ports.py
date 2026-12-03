@@ -107,6 +107,24 @@ const out = {};
       score: (document.querySelector('.xp-score-n') || {}).textContent }));
     out.demo_fetch = got; out.demo_errs = errs;
   }
+  // shared readers: on a page with NQ_EARLY the chart post + status history come from it, never our own ntfy fetch (motion)
+  {
+    const { p } = await page(390, 844), hits = [];
+    p.on('request', (r) => { if (/ntfy/.test(r.url())) hits.push(r.url()); });
+    await p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now, { waitUntil: 'load' });
+    await p.waitForSelector('.xp-port');
+    hits.length = 0;
+    out.shared = await p.evaluate(async (now) => {
+      const t = now / 1000, msg = (j, tm) => JSON.stringify({ event: 'message', time: tm, message: JSON.stringify(j) });
+      window.NQ_EARLY = { json: {}, text: {
+        'https://ntfy.sh/abc-bars/json?poll=1&since=latest': Promise.resolve(msg({ kind: 'le-bars', t: t - 300, b: [1, 2, 3] }, t - 300)),
+        'https://ntfy.sh/abc/json?poll=1&since=70m': Promise.resolve([msg({ kind: 'le-live', t: t - 3000 }, t - 3000), msg({ kind: 'le-live', t: t - 600 }, t - 600)].join('\n')) } };
+      const h = await window.NQX.ports.health({ now, feed: { json: (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null), pc: { cached: () => null, latest: () => Promise.resolve(null) } } });
+      const bars = h.ports.find((x) => x.id === 'bars');
+      return { bars: bars.state, value: bars.value };
+    }, +now);
+    out.shared_hits = hits.slice();
+  }
   // b: the stream ports + privacy, through the core and a mounted raw set
   {
     const { p, errs } = await page(390, 844);
@@ -256,6 +274,7 @@ def main():
     check("v7 fiber: live = mint pulses, fresher = faster + brighter", fb["fresh"]["mode"] == "pulse" and fb["fresh"]["color"] == "#77db89" and fb["fresh"]["speed"] > fb["old"]["speed"] and fb["fresh"]["bright"] > fb["old"]["bright"], fb)
     check("v7 fiber: late = slow gold, stale = red flicker, down = dark, paused = grey breath", fb["late"]["color"] == "#f1c14b" and fb["late"]["speed"] < fb["old"]["speed"]
           and fb["stale"]["mode"] == "flicker" and fb["down"]["mode"] == "dark" and fb["paused"]["mode"] == "breath", fb)
+    check("shared readers: chart post from NQ_EARLY (LIVE, 3 bars), no own ntfy fetch", o["shared"]["bars"] == "live" and "3 bars" in o["shared"]["value"] and not o["shared_hits"], (o["shared"], o["shared_hits"]))
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
     check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
