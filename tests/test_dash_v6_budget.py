@@ -279,6 +279,8 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             R["gl"] = B["gl"]
             R["gl_by"] = B.get("glBy", [])
             R["loaf"] = B.get("loaf", [])
+            R["renderer"] = pg.evaluate("""(() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl'); const x = g && g.getExtension('WEBGL_debug_renderer_info');
+              const r = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; const k = g && g.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); return r; } catch (e) { return ''; } })()""")
             R["heap_mb"] = round(m.get("JSHeapUsedSize", 0) / 1048576, 1)
             R["cls_all"] = round(B["cls"], 3)
             R["all_by_lane"] = by_lane(list(reqs.values()))
@@ -339,10 +341,18 @@ def by_lane(rs: list) -> dict:
     return {k: [round(v[0], 1), v[1]] for k, v in out.items()}
 
 
+def sw_compile(R: dict, x) -> bool:
+    """an x-gl idle warm-up slice on a software renderer (SwiftShader/llvmpipe have no KHR_parallel_shader_compile, so one program
+    compiles synchronously there; on a phone GPU it compiles off-thread). Reported on its own line, not hidden."""
+    return bool(re.search(r"swiftshader|llvmpipe", R.get("renderer", ""), re.I)) and x[3].startswith("/nq/x-gl.js IdleRequestCallback")
+
+
 def js_long(R: dict) -> int:
     """Long Animation Frames whose longest script ran > 120 ms (our JS); frames with no script on top are native raster/compositing"""
     n = 0
     for x in R.get("loaf", []):
+        if sw_compile(R, x):
+            continue
         m = re.search(r"(\d+)ms$", x[3])
         if m and not x[3].startswith("style/layout/paint") and int(m.group(1)) > BUDGET["long_ms"]:
             n += 1
@@ -366,7 +376,8 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             ("CLS (first screen / whole run)", f"{F['cls']} / {R['cls_all']}", f"< {BUDGET['cls']}", R["cls_all"] < BUDGET["cls"]),
             ("long tasks > 120 ms on load", len(F["long"]), "0", not F["long"]),
             ("our-JS frames > 120 ms (LoAF script time)", js_long(R), "0", js_long(R) == 0),
-            ("native-only slow frames > 120 ms (info)", sum(1 for x in R.get("loaf", []) if x[1] > 120) - js_long(R), "info", True),
+            ("x-gl shader compile slices, software GL only (info)", sum(1 for x in R.get("loaf", []) if x[1] > 120 and sw_compile(R, x)), "info", True),
+            ("native-only slow frames > 120 ms (info)", sum(1 for x in R.get("loaf", []) if x[1] > 120 and not sw_compile(R, x)) - js_long(R), "info", True),
             ("WebGL contexts (whole run)", R["gl"], f"<= {BUDGET['gl']}", R["gl"] <= BUDGET["gl"]),
             ("JS heap MB (end)", R["heap_mb"], "info", True),
             ("console / page errors", len(R["errors"]), "0", not R["errors"]),
