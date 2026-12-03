@@ -612,7 +612,7 @@
           resize: function () {},
           dispose: function () { ctl.gl = false; if (wrap) wrap.classList.remove('gl-on'); bead.dispose(); }
         };
-      }, { still: true, poster: function () { return function () {}; }, fx: { bloom: 0.35, threshold: 0.85 } });     // the poster = the SVG ring already in place
+      }, { still: true, poster: function () { return function () {}; }, fx: { bloom: 0.35, threshold: 0.85, toneMap: false } });     // the poster = the SVG ring already in place
     } catch (e) { return null; }
   }
   /** v7: Market = weather over the WORLD (gl world.add): cloud banks over the landscape, lightning only in a real 'storm';
