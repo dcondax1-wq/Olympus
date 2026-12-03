@@ -394,7 +394,7 @@
       if (litDone) V.sub = atlasOn ? 'LIT · ATLAS on' : 'next ' + nextEntry();
     }
     S.verdict = V;
-    b.setAttribute('data-v', V.v); b.querySelector('b').textContent = V.word; b.querySelector('small').textContent = V.sub;
+    b.setAttribute('data-v', V.v); b.querySelector(':scope > b').textContent = V.word; b.querySelector(':scope > small').textContent = V.sub;
     b.setAttribute('aria-label', 'Bots verdict: ' + V.word + (V.sub ? ', ' + V.sub : '') + (demo ? ' (example numbers)' : '') + '. Tap for each account');
     try { w.dispatchEvent(new CustomEvent('nqf:verdict', { detail: V })); } catch (e) { /* old */ }
   }
@@ -407,6 +407,23 @@
     if (b) b.addEventListener('click', function () { tick(); show('trade', { target: d.getElementById('gateCard') }); });
   }
 
+  /** the top bar's PC chip (critic round 2: 'PC 6m · 4'): the report's age + how many bots are armed (nqnav's own rule, BLITZ never counted);
+   *  a tap opens nqnav's PC sheet (its pill stays hidden) */
+  function pcChip() {
+    var c = d.getElementById('nqfPc'); if (!c) return;
+    var paint = function () {
+      var F = w.NQ_FEED, lite = null; try { lite = F && F.cached ? F.cached() : null; } catch (e) { lite = null; }
+      var N = w.NQNAV, t = lite && isFinite(+lite.t) ? +lite.t : null, age = t == null ? null : Math.max(0, Date.now() / 1000 - t);
+      var arm = N && N.armedOf && lite ? N.armedOf(lite) : null;
+      var txt = age == null ? '…' : (N && N.ago ? N.ago(age) : Math.round(age / 60) + 'm') + (arm ? ' · ' + arm.length : '');
+      c.setAttribute('data-lv', age == null ? 'none' : age < 1200 ? 'ok' : age < 3600 ? 'warn' : 'bad');
+      c.querySelector('small').textContent = txt;
+      c.setAttribute('aria-label', age == null ? 'PC report: none yet. Tap for details' : 'PC report ' + txt.replace(' · ', ' ago, armed bots: ') + '. Tap for details');
+    };
+    paint(); setInterval(paint, 30000);
+    var F = w.NQ_FEED; if (F && F.on) try { F.on(paint); } catch (e) { /* the timer paints */ }
+    c.addEventListener('click', function () { tick(); var p = d.querySelector('[data-nq-pc-pill] .nqn-pill') || d.querySelector('.nqn-float'); if (p) p.click(); });
+  }
   function seatAsk() {
     var tags = d.querySelector('#nqfTop > .tags'); if (!tags) return;
     function move() { var b = d.querySelector('body > .oly-ask-btn'); if (!b) return false; tags.insertBefore(b, tags.firstChild); b.classList.add('nqf-ask'); return true; }
@@ -450,6 +467,7 @@
     });
     watchGates();
     seatAsk();
+    pcChip();
     var NC = w.NQCHART, cc = d.getElementById('chartCard');   // the chart lane has the old card's place: the old view (lightweight-charts 61 KB gz + nqchart.js) never loads
     if (NC && NC.S && cc && cc.getAttribute('data-nqx-moved') && !NC.S.viewLoad) { NC.S.viewLoad = true; S.heldView = true; }
     ambient();

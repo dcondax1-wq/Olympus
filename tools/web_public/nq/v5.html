@@ -76,8 +76,8 @@
        panel (data-nqf-panel) holding the old cards (every id kept, nothing lost) and one lane slot (data-nqx="<lane>": window.NQX.<lane>.mount(el, ctx)
        on the tab's first open; data-src / data-css load the lane's files then). #<cardId> deep links open the right tab. -->
   <header class="top nqf-top" id="nqfTop">
-    <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">NQ</h1><p class="sub">Are the bots on, and how much $ each account can still lose before it fails.</p></div></div>
-    <div class="tags"><a class="nqf-day" id="nqfDay" href="#command" aria-label="Today across the accounts: loading" hidden><b>—</b><small></small></a><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><i aria-hidden="true"></i><b>…</b><small>loading</small></button><span class="nqf-pcslot" data-nq-pc-pill></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
+    <div class="brand"><a class="nqf-home" href="../gate/index.html" aria-label="Back to Home"><img src="icon.svg" alt="" width="44" height="44"></a><div><h1 class="ag-title">NQ</h1><p class="sub">Are the bots on, and how much $ each account can still lose before it fails.</p></div></div>
+    <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
   <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts brain brainmini market ports journal perf system" data-kit-js="x-design.js?v=6" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=2">
@@ -188,34 +188,12 @@
   </div>
   <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden>
     <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=2" data-css="x-market.css?v=2" data-h="560" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
-    <section class="ag-card card pt" id="ports" aria-labelledby="portsH" data-nqf-clamp="620" hidden><div class="row"><h2 id="portsH">Market ports</h2></div><p class="pt-intro">What the wider market says today, from free public data: context for your decisions, never a trade signal.</p></section>
-    <section class="ag-card card" id="newsCard" aria-labelledby="newsH">
-      <div class="row"><h2 id="newsH">News this week</h2><span class="pill" id="newsSrc"></span></div>
-      <p class="note">High-impact US releases (jobs, inflation, the Fed) from the bot's own calendar. Big releases move NQ fast; a crossed-out one is over.</p>
-      <div id="newsWeek"></div>
-    </section>
-    <!-- v4: today's NQ as a 3D price landscape, our trades as beacons (nqland.js, lazy; a 2D picture without WebGL or on LITE) -->
-    <section class="ag-card card" id="landCard" aria-labelledby="landH">
-      <h2 id="landH">Today's market in 3D</h2>
-      <div class="land" id="land" role="img" aria-label="Today's NQ price as a landscape with our trades as beacons">
-        <div class="l3d" id="land3d" hidden></div>
-        <svg class="land-fb" id="landFb" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true"></svg>
-      </div>
-      <p class="note" id="landNote">Today's 5-minute bars from your PC. A green beacon is a winning trade, red a loss, gold an open one.</p>
-    </section>
   </div>
   <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden>
     <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=2" data-css="x-ports.css?v=2" data-module data-h="560" aria-label="Data Ports: every feed and its age" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-journal" data-nqf-panel="journal" role="tabpanel" aria-label="Journal" hidden>
     <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=2" data-css="x-journal.css?v=2" data-module data-h="600" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
-    <section class="ag-card card st" id="storyCard" aria-labelledby="storyH" hidden></section>
-    <section class="ag-card card" id="tradesCard" aria-labelledby="tradesH">
-      <h2 id="tradesH">The last 10 trades</h2>
-      <p class="note" id="tradesNote"></p>
-      <ol class="trades" id="trades"></ol>
-      <p><a class="btn brainlink" id="replayTradeDoor" href="replay.html#tradeCard" aria-label="Replay a real trade: the price path, every account's $ and what the bot would have made">&#9654; Replay a real trade</a></p><!-- day-replay 12-02 -->
-    </section>
     <!-- round 3 (Chronos merged here): replay a past day; its trade file (~0.5 MB) loads only when this card comes into view -->
     <section class="ag-card card dk-lazy" id="pastCard" aria-labelledby="pastH">
       <h2 id="pastH">Replay a past day</h2>
@@ -225,13 +203,6 @@
   </div>
   <div class="nqf-panel" id="nqf-perf" data-nqf-panel="perf" role="tabpanel" aria-label="Performance" hidden>
     <section class="nqx-slot" id="nqx-perf" data-nqx="perf" data-src="x-perf.js?v=2" data-css="x-perf.css?v=2" data-h="640" data-replaces="numCard factsCard" aria-label="Performance" hidden></section>
-    <section class="ag-card card wa" id="waCard" aria-labelledby="waH" hidden></section>
-    <section class="ag-card card dc" id="decCard" aria-labelledby="decH" hidden></section>
-    <!-- v4: the numbers (today / this week per account, win rate and PF over the real fills, the last 10, the session clock, the VIX band) -->
-    <section class="ag-card card" id="numCard" aria-labelledby="numH">
-      <div class="row"><h2 id="numH">The numbers</h2><span class="pill" id="numPill"></span></div>
-      <div id="nums"></div>
-    </section>
     <section class="ag-card card" id="factsCard" aria-labelledby="factsH">
       <div class="row"><h2 id="factsH">What the testing says</h2><span class="pill warn" id="factsPill">Backtest, not a promise</span></div>
       <div class="facts" id="facts"></div>
@@ -271,6 +242,21 @@
   <div class="nqf-panel" id="nqf-more" data-nqf-panel="more" role="tabpanel" aria-label="More" hidden>
     <section class="ag-card card nqf-rooms" id="roomsCard" aria-labelledby="roomsH"><h2 id="roomsH">Every NQ room</h2><div class="tags nqf-doors"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the four pillars: LIT, ATLAS and ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a></div></section>
     <div class="nq-doors" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><a class="btn primary" id="liveDoor" href="live.html" style="display:flex;align-items:center;justify-content:center;flex:1 1 200px;min-height:52px;font-weight:800">LIVE NOW: trades, accounts, setups ›</a><a class="btn" id="chartJump" href="#chartCard" style="display:flex;align-items:center;justify-content:center;flex:0 1 150px;min-height:52px;font-weight:800">Live chart</a></div>
+    <!-- critic round 2: the old Week-in-review and Story cards (emoji) live in More on the deck -->
+    <section class="ag-card card wa" id="waCard" aria-labelledby="waH" hidden></section>
+    <section class="ag-card card dc" id="decCard" aria-labelledby="decH" hidden></section>
+    <!-- v4: the numbers (today / this week per account, win rate and PF over the real fills, the last 10, the session clock, the VIX band) -->
+    <section class="ag-card card" id="numCard" aria-labelledby="numH">
+      <div class="row"><h2 id="numH">The numbers</h2><span class="pill" id="numPill"></span></div>
+      <div id="nums"></div>
+    </section>
+    <section class="ag-card card st" id="storyCard" aria-labelledby="storyH" hidden></section>
+    <section class="ag-card card" id="tradesCard" aria-labelledby="tradesH">
+      <h2 id="tradesH">The last 10 trades</h2>
+      <p class="note" id="tradesNote"></p>
+      <ol class="trades" id="trades"></ol>
+      <p><a class="btn brainlink" id="replayTradeDoor" href="replay.html#tradeCard" aria-label="Replay a real trade: the price path, every account's $ and what the bot would have made">&#9654; Replay a real trade</a></p><!-- day-replay 12-02 -->
+    </section>
     <section class="ag-card card" id="moreCard" aria-labelledby="moreH">
       <h2 id="moreH">More</h2>
       <div class="acts">
@@ -284,7 +270,23 @@
       </div>
     </section>
     <nav class="hx-jump" id="jump" hidden aria-label="Jump to a card on this page"><a href="#chartCard">Chart</a><a href="#battle">Plan</a><a href="#storyCard">Story</a><a href="#waCard">Week</a><a href="#decCard">December</a><a href="#ports">Market</a><a href="#acctMore">Accounts</a><a href="#thinkCard">Bots</a><a href="#tradesCard">Trades</a><a href="#newsCard">News</a><a href="#qualCard">Checks</a></nav>
-    <div class="nqf-retired" hidden aria-hidden="true"><!-- v6: the old screen 1 (Today card, the old hero) retired on the deck: Command owns the day $, Accounts the account $ -->
+    <div class="nqf-retired" hidden aria-hidden="true"><!-- QA 12-03: the legacy Market ports card (an 8-day-old VIX 28.29 "ELEVATED" against today's brief 18.4) and the old 3D market card are retired on the deck: x-market + Data Ports replace them -->
+    <section class="ag-card card pt" id="ports" aria-labelledby="portsH" data-nqf-clamp="620" hidden><div class="row"><h2 id="portsH">Market ports</h2></div><p class="pt-intro">What the wider market says today, from free public data: context for your decisions, never a trade signal.</p></section>
+    <section class="ag-card card" id="newsCard" aria-labelledby="newsH">
+      <div class="row"><h2 id="newsH">News this week</h2><span class="pill" id="newsSrc"></span></div>
+      <p class="note">High-impact US releases (jobs, inflation, the Fed) from the bot's own calendar. Big releases move NQ fast; a crossed-out one is over.</p>
+      <div id="newsWeek"></div>
+    </section>
+    <!-- v4: today's NQ as a 3D price landscape, our trades as beacons (nqland.js, lazy; a 2D picture without WebGL or on LITE) -->
+    <section class="ag-card card" id="landCard" aria-labelledby="landH">
+      <h2 id="landH">Today's market in 3D</h2>
+      <div class="land" id="land" role="img" aria-label="Today's NQ price as a landscape with our trades as beacons">
+        <div class="l3d" id="land3d" hidden></div>
+        <svg class="land-fb" id="landFb" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+      <p class="note" id="landNote">Today's 5-minute bars from your PC. A green beacon is a winning trade, red a loss, gold an open one.</p>
+    </section>
+    <!-- v6: the old screen 1 (Today card, the old hero) retired on the deck: Command owns the day $, Accounts the account $ -->
     <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
          bar, the next entry window per bot, the Market Brain's range + 2 likeliest levels + next news (with their hit rate), one "what to do" line.
          GET only, textContent only; loaded after the page's load event with marketcore.js (off the eager-JS budget). -->

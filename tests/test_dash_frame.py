@@ -221,22 +221,23 @@ def home(b, base: str) -> None:
               and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")
               and pg.inner_text("#nqfVerdict").strip() != "…", (sw, pg.inner_text("#nqfVerdict")))
         if w == 390:
-            check("c. v6 390, first screen: at most ONE WebGL context (x-gl's shared engine), no 'Main copy' line, Ask Jarvis in the top bar, the top bar at 54 px",
+            check("c. v6 390, first screen: at most ONE WebGL context (x-gl's shared engine), no 'Main copy' line, Ask Jarvis in the top bar, ONE bar (the breadcrumb row hidden: the logo goes Home)",
                   pg.evaluate("window.__gl") <= 1 and pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
-                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54,
+                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 0
+                  and pg.evaluate("!document.querySelector('body > .gn-row') || getComputedStyle(document.querySelector('body > .gn-row')).display === 'none'"),
                   (pg.evaluate("window.__gl"), pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")))
         tops = {}
         for t in DOCK:
             pg.evaluate(f"NQF.show('{t}')"); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
             tops[t] = pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")
         check(f"c. v6 {w}: at scroll 0 the top bar is at the top of every section (< 70 px: x-gl's canvas out of the flow)", all(v < 70 for v in tops.values()), tops)
-        pg.evaluate("(() => { const p = document.querySelector('.nqf-pcslot .nqn-pill span'); if (p) p.textContent = 'PC 8m · 4 armed'; const d = document.getElementById('nqfDay'); d.hidden = false; d.setAttribute('data-none', '0'); d.querySelector('b').textContent = '-$424'; })()")
+        pg.evaluate("(() => { document.querySelector('#nqfPc small').textContent = '8m · 4'; const d = document.getElementById('nqfDay'); d.setAttribute('data-none', '0'); d.querySelector('b').textContent = '-$424'; document.querySelector('#nqfVerdict > b').textContent = 'DONE'; })()")
         wides = {}
         for t in DOCK:
             pg.evaluate(f"NQF.show('{t}')"); pg.wait_for_timeout(120)
-            wides[t] = [pg.evaluate("document.documentElement.scrollWidth"), pg.evaluate("Math.round(document.querySelector('.nqf-pcslot').getBoundingClientRect().right)")]
-        check(f"c. v6 {w}: the top bar fits every section with a long PC pill ('PC 8m · 4 armed') and the day chip: no sideways scroll, the pill inside the screen",
-              all(v[0] <= w and v[1] <= w for v in wides.values()), wides)
+            wides[t] = [pg.evaluate("document.documentElement.scrollWidth"), pg.evaluate("Math.max(...[...document.querySelectorAll('#nqfTop > .brand, #nqfTop > .tags > *')].filter(e => getComputedStyle(e).display !== 'none' && e.id !== 'demo').map(e => Math.round(e.getBoundingClientRect().right)))")]
+        check(f"c. v6 {w}: ONE top bar on every section ('-$424 · DONE' pill + 'PC 8m · 4' chip): no sideways scroll, every item's right edge <= width - 12 (critic round 2)",
+              all(v[0] <= w and v[1] <= w - 12 for v in wides.values()), wides)
         pg.evaluate("NQF.show('trade')"); pg.wait_for_timeout(600)   # a long section to scroll
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)
