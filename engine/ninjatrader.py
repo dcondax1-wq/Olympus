@@ -374,7 +374,8 @@ def entry_never_placed(adapter, entry_t, res, now=None) -> bool:
     if rl and not all(x.get("state") in DEAD for x in rl) and not mine and not _no_trace(adapter, entry_t, rl, now):
         return False                                      # a leg was still working when it answered: unknown since
     try:
-        insts = set((adapter._instruments() or {}).values()) if callable(getattr(adapter, "_instruments", None)) else set()
+        insts = set(adapter._sweep_instruments()) if callable(getattr(adapter, "_sweep_instruments", None)) else \
+            set((adapter._instruments() or {}).values()) if callable(getattr(adapter, "_instruments", None)) else set()
         for inst in insts:
             p = adapter.position_for(inst)
             if p and p.get("side") not in (None, "FLAT") and int(p.get("qty") or 0) != 0:
@@ -1243,6 +1244,27 @@ class NinjaTraderAdapter:
                 out.append(leg["instrument"])
         return out
 
+    ROLL_LOOKBACK_DAYS = 10             # the old contract stays checked until it expires (roll = 8 days before expiry)
+
+    def _sweep_instruments(self) -> list:
+        """find-bot 2026-12-02: _our_instruments + the PREVIOUS quarterly contract for ROLL_LOOKBACK_DAYS after a roll (Dec 10:
+        MNQ 12-26 next to MNQ 03-27), for every "is the account flat / close it all" check (the flat-time sweep, the kill,
+        a flatten without legs, the state-problem flat checks, entry_never_placed). A position left on the old contract was
+        invisible to them. Pinned contracts (nt_instrument) add nothing. Never raises."""
+        out = list(self._our_instruments())
+        try:
+            day = _et(self.clock()).date() - dt.timedelta(days=self.ROLL_LOOKBACK_DAYS)
+            roots = [("micro", MICRO.get(self.sym, "MNQ"))] + ([("mini", MINI.get(self.sym, "NQ"))] if self.contract_mode == "auto" else [])
+            for kind, root in roots:
+                if self.inst_override.get(kind):
+                    continue
+                old = nt_instrument(root, day)
+                if old not in out:
+                    out.append(old)
+        except Exception:
+            pass
+        return out
+
     # ------------------------------------------------------------------ writing order instruction files
     def _audit(self, name, lines):
         try:
@@ -2107,7 +2129,7 @@ class NinjaTraderAdapter:
 
     def _close(self, legs: list, why: str) -> dict:
         """CLOSEPOSITION for the legs' instruments; once NinjaTrader shows them flat, cancel any leg still working."""
-        insts = sorted({lg["instrument"] for lg in legs}) or self._our_instruments()
+        insts = sorted({lg["instrument"] for lg in legs}) or self._sweep_instruments()
         r = self._send_lines([close_line(self.account, i + self.close_suffix) for i in insts], f"CLOSE ({why})")
         # wave-execfail 2026-12-02: a flatten NinjaTrader cannot confirm (disconnected) is retried every 30 s; the phone heard every
         # retry (a 10-minute disconnect = 20 pushes). Now: the first attempt always, then at most one alert per 5 min per trade
@@ -2384,7 +2406,7 @@ class NinjaTraderAdapter:
         return self._kill_account(legs)
 
     def _kill_account(self, legs) -> dict:
-        insts = list(self._our_instruments())
+        insts = list(self._sweep_instruments())
         for p in self.positions()["positions"]:
             if p["side"] != "FLAT" and not any(same_instrument(p["instrument"], i) for i in insts):
                 # find-bot 2026-12-02: the file's raw name ('MNQ 12-26 Globex', 'MNQ DEC26 Globex') normalized to the bot's
@@ -2537,7 +2559,7 @@ class NinjaTraderAdapter:
             self.state_problem = None
             self._log("system", "NinjaTrader: the owner confirmed the account after the unreadable state file: entries allowed")
             return True
-        if not all((lambda p: bool(p and p["side"] == "FLAT"))(self.position_for(i)) for i in self._our_instruments()):
+        if not all((lambda p: bool(p and p["side"] == "FLAT"))(self.position_for(i)) for i in self._sweep_instruments()):
             if not self._flat_by_account_row(sp):
                 return False
         orphans = [oid for oid in self._audit_ids()
@@ -2584,7 +2606,7 @@ class NinjaTraderAdapter:
         """The account is provably flat from NinjaTrader's own account row (see above). Records its reads in sp["pnl_reads"]
         (they survive in the state file); any non-zero / stale / missing read starts over. Never raises; unclear = False."""
         try:
-            for i in self._our_instruments():
+            for i in self._sweep_instruments():
                 p = self.position_for(i)
                 if p and (p.get("side") != "FLAT" or int(p.get("qty") or 0) != 0):
                     sp.pop("pnl_reads", None)
@@ -2990,7 +3012,7 @@ class NinjaTraderAdapter:
                 self._close([lg], why="flat time")
         if not (flat <= mod < 1020):                  # the account itself: only between flat time and the 17:00 close
             return
-        for inst in self._our_instruments():
+        for inst in self._sweep_instruments():
             p = self.position_for(inst)
             if p and p["side"] != "FLAT" and self.clock() - self._flat_tries.get(inst, 0) > 30:
                 self._flat_tries[inst] = self.clock()
@@ -3258,8 +3280,10 @@ class NinjaTraderAdapter:
         conn = self.connections()
         if self._all_disconnected(conn):
             out.append(f"every NinjaTrader connection DISCONNECTED ({', '.join(conn)})")
-        insts = self._our_instruments()
-        bad = self._contract_mismatch(insts)
+        # find-bot 2026-12-02: the roll check is about where NEW orders go (today's contracts); a leg still open on the old
+        # contract is managed on its own instrument and must not block every entry until it closes
+        _i = self._instruments()
+        bad = self._contract_mismatch([_i["micro"]] + ([_i["mini"]] if self.contract_mode == "auto" else []))
         if bad:
             out.append(bad)
         open_legs = [lg for lg in self.legs if lg["status"] in OPEN_STATUSES]
