@@ -33,6 +33,7 @@
 .xch-leg .l1 b { color: var(--x-gold); font-weight: 800; }
 .xch-leg .lt { color: var(--x-mute); }
 .xch-leg .l2 { display: flex; gap: 8px; flex-wrap: nowrap; white-space: nowrap; font-variant-numeric: tabular-nums; color: #cfc3e6; }
+.xch-leg .lv { color: #cfc3e6; font-variant-numeric: tabular-nums; } .xch-leg .lv i { font-style: normal; color: var(--x-mute); }
 .xch-leg .l2 i { font-style: normal; color: var(--x-mute); margin-right: 2px; }
 .xch-leg .up { color: var(--x-mint); } .xch-leg .dn { color: var(--x-red); }
 .xch-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 360px); margin: 0; text-align: center; color: var(--x-mute); }

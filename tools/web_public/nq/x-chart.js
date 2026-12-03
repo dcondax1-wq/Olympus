@@ -212,7 +212,7 @@ function mount(root, ctx) {
     ageS.textContent = st.demo ? 'demo fixture' : 'PC NinjaTrader';
     age.title = 'The newest bar ends ' + B.hm(dataT, now()) + (st.demo ? ' (demo data)' : ', from the PC\u2019s NinjaTrader');
     st.stale = cls === 'old';
-    const parts = [];
+    const parts = st.demo ? ['DEMO DATA: made-up bars and volume for review only; the real chart shows volume only once the PC sends it.'] : [];
     if (!st.src.some((b) => b.v != null)) parts.push('Volume: the PC does not send it yet.');
     const hole = st.gaps.filter((x) => !x.closed);
     if (hole.length) parts.push(hole.length + ' feed gap' + (hole.length > 1 ? 's' : '') + ' (red dashes).');
@@ -324,13 +324,14 @@ function mount(root, ctx) {
         text(nl, nr ? x - 3 : x + 3, (S.volH ? S.volTop : TOP + PH) - 8, C.gold, '700 9.5px system-ui, sans-serif', nr ? 'right' : 'left');
       }
     }
-    // feed gaps (red) and market closes (quiet)
+    // feed gaps (red) and market closes (quiet); their labels are placed after the level tags (never stacked)
+    const gapLab = [], used = [];
     for (const x of st.gaps) {
       if (x.i < i0 || x.i > i1 + 1) continue;
       const gx = xOf(x.i - 0.5);
       if (x.closed) { vline(gx, TOP, TOP + PH, 'rgba(154,149,168,0.25)', [1, 4]); continue; }
       vline(gx, TOP, TOP + PH, 'rgba(255,93,115,0.75)', [4, 3]);
-      text('feed gap ' + (x.mins >= 90 ? Math.round(x.mins / 60) + 'h' : x.mins + 'm'), gx + 3, TOP + 34, C.dn, '700 9.5px system-ui, sans-serif');
+      gapLab.push({ x: gx + 3, t: 'feed gap ' + (x.mins >= 90 ? Math.round(x.mins / 60) + 'h' : x.mins + 'm') });
     }
     // volume
     if (S.volH > 0) {
@@ -355,7 +356,7 @@ function mount(root, ctx) {
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
       }
-      for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px system-ui, sans-serif'; const w = g.measureText(s0).width + 6;
+      for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px system-ui, sans-serif'; const w = g.measureText(s0).width + 6; used.push({ x: t.x - 2, y: t.y - 13, w, h: 11 });
         g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px system-ui, sans-serif'); }
       for (const s of st.lv.sweeps) {
         const fi = Math.floor(idxOf(st.bars, s.t, st.tf)); if (fi < i0 || fi > i1) continue;
@@ -365,6 +366,16 @@ function mount(root, ctx) {
         text('sweep', x + 7, y, C.gold, '800 9.5px system-ui, sans-serif');
       }
     }
+    g.font = '700 9.5px system-ui, sans-serif';
+    for (const L of gapLab) {
+      const w = g.measureText(L.t).width + 4; let y = TOP + 28;
+      const hit = (yy) => used.some((u) => L.x < u.x + u.w && L.x + w > u.x && yy - 6 < u.y + u.h && yy + 6 > u.y);
+      for (let k = 0; k < 30 && hit(y); k += 1) y += 13;
+      used.push({ x: L.x, y: y - 6, w, h: 12 });
+      g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(L.x - 2, y - 6, w, 12);
+      text(L.t, L.x, y, C.dn, '700 9.5px system-ui, sans-serif');
+    }
+    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px system-ui, sans-serif', 'center');
     // candles (other days greyed, the forming bar hollow, everything grey when the feed is stale)
     const bw = st.bw, body = Math.max(1, Math.min(bw * 0.68, bw - 1.5));
     for (let i = i0; i <= i1; i += 1) {
@@ -469,7 +480,7 @@ function mount(root, ctx) {
   // the readout: DOM (crisp text, no canvas cost)
   let legKey = '';
   function legend(b, p) {
-    const key = b.t + ':' + b.c + ':' + !!st.cross;
+    const key = st.tf + ':' + b.t + ':' + b.c + ':' + !!st.cross;
     if (key === legKey) return; legKey = key;
     leg.textContent = '';
     const d = b.c - b.o, pct = b.o ? (d / b.o) * 100 : 0, cls = d >= 0 ? 'up' : 'dn';
@@ -477,7 +488,7 @@ function mount(root, ctx) {
     l1.append(el('b', '', 'NQ ' + st.tf / 60 + 'm'), el('span', 'lt', (p ? (p.day.slice(5).replace('-', '/') + ' ' + p.hm) : '') + ' ET'), el('span', 'lc ' + cls, (d >= 0 ? '+' : '') + fmt(d) + ' (' + (d >= 0 ? '+' : '') + pct.toFixed(2) + '%)'));
     const l2 = el('div', 'l2');
     for (const [k, v] of [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]]) { const s = el('span', ''); s.append(el('i', '', k), document.createTextNode(fmt(v))); l2.appendChild(s); }
-    if (b.v != null) { const s = el('span', ''); s.append(el('i', '', 'V'), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l2.appendChild(s); }
+    if (b.v != null) { const s = el('span', 'lv'); s.append(el('i', '', 'V '), document.createTextNode(Math.round(b.v).toLocaleString('en-US'))); l1.appendChild(s); }   // volume only when the PC sent it (demo: the fixture)
     leg.append(l1, l2);
     leg.classList.toggle('on', !!st.cross);
   }
