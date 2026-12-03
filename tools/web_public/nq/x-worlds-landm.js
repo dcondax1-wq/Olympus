@@ -150,13 +150,48 @@ export function stop() {
   const A = amb(); if (A && st.fed) A.clearPrice(); st.fed = false; st.sent = '';
   if (RIV.handle) { RIV.handle.remove(); RIV.handle = null; RIV.set = null; }
 }
+/** NQ CITY data (DASH v8, worlds lane): the session's bars, the liquidity levels (taken = traded through after they formed) and
+ *  our trades, from the SAME source as the ridge: the live post, else the futures file (no trades in the file), else the demo post.
+ *  -> { bars: [[t, o, h, l, c]], levels: [{ k, label, price, side, taken, at }], trades: [{ k, side, e, sl, tp, t, x, xt, usd, open }], src, session, demo, t } | null */
+const CITY_HIDE = /blitz|acctc|acctrb/i;
+export function city() {
+  const live = st.post, file = !live ? st.file : null;
+  let raw = [];
+  if (live) { try { raw = B.unpack(live); } catch (_) { raw = []; } } else if (file && Array.isArray(file.bars)) raw = file.bars.filter((b) => Array.isArray(b) && b.length >= 5);
+  if (raw.length < 2) return null;
+  const lastT = raw[raw.length - 1][0], lm = sessionMin(lastT), open = lm === null ? lastT - 6.5 * 3600 : lastT - lm * 60;
+  const bars = raw.filter((b) => b[0] >= open);
+  const L = [];
+  if (live) {   // the PC's own levels (prior day / Globex) + the sessions' highs and lows (nqbars.levels)
+    let lv = { levels: [] }; try { lv = B.levels(raw, live, num(live.tick) || 0.25); } catch (_) { /* none */ }
+    for (const x of lv.levels) L.push({ k: x.k, label: x.label, price: x.price, side: x.side, from: raw[Math.min(raw.length - 1, x.i0 || 0)][0] });
+  } else if (file && file.lv) {
+    if (num(file.lv.pdh) !== null) L.push({ k: 'pdh', label: 'PD high', price: +file.lv.pdh, side: 1, from: bars[0][0] });
+    if (num(file.lv.pdl) !== null) L.push({ k: 'pdl', label: 'PD low', price: +file.lv.pdl, side: -1, from: bars[0][0] });
+  }
+  const M = [];   // one lake per price: "PD high / New York high" share the water
+  for (const x of L) { const m = M.find((y) => Math.abs(y.price - x.price) < 0.01 && y.side === x.side); if (m) { m.label += ` / ${x.label}`; m.from = Math.min(m.from, x.from); } else M.push({ ...x }); }
+  const levels = M.map((x) => {   // taken = a bar after it formed traded through it (the pool is drained)
+    const hit = bars.find((b) => b[0] >= x.from && (x.side > 0 ? b[2] >= x.price : b[3] <= x.price));
+    return { ...x, taken: !!hit, at: hit ? hit[0] : null };
+  });
+  const trades = [];
+  if (live) {
+    for (const [rows, isOpen] of [[live.open, true], [live.closed, false]]) for (const r of Array.isArray(rows) ? rows : []) {
+      if (!r || CITY_HIDE.test(String(r.k || '')) || num(r.e) === null || num(r.t) === null || r.t < bars[0][0]) continue;
+      trades.push({ k: String(r.k), side: num(r.s) === -1 ? -1 : 1, e: +r.e, sl: num(r.sl), tp: num(r.tp), t: +r.t, x: num(r.x), xt: num(r.xt), usd: num(r.usd), open: isOpen });
+    }
+  }
+  return { bars, levels, trades, src: live ? (st.demo ? 'demo' : 'live') : 'file', session: file ? String(file.session || '') : null, demo: st.demo, t: lastT };
+}
+
 /** what the landscape shows right now (for labels): { on, demo, n, from, to, last: {px, t} | null, act, clock, why } */
 export function state() {
   return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: st.last, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
 }
 
 NS.worlds = NS.worlds || {};
-NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin };
+NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin, city };
 if (document.documentElement.getAttribute('data-nqw-land') !== '0' && !NS.worlds.landManual) {
   const go = () => { if (!st.on) start(document.documentElement.getAttribute('data-nqw-demo') === '1' ? { demo: true } : {}); };
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', go, { once: true });

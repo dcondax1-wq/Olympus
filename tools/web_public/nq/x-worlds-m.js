@@ -86,17 +86,34 @@ export function planetsFromSnap(S) {
 
 // ------------------------------------------------------------------------------------------------ data
 const REL = (b, p) => new URL(p, b).href;
-async function accountsApi(base) {
+export async function accountsApi(base) {
   if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
   try { await import(REL(base, './x-accounts.js?v=10')); } catch (_) { /* below */ }
   return NS.accounts && NS.accounts.build ? NS.accounts : null;
 }
-function loadScript(src, ok) {
+export function loadScript(src, ok) {
   return new Promise((res) => { if (ok()) { res(); return; } const s = document.createElement('script'); s.src = src; s.defer = true; s.onload = s.onerror = () => res(); document.head.appendChild(s); setTimeout(res, 4000); });
 }
 
 // ------------------------------------------------------------------------------------------------ the holo sheet
-function rows(P, demo) {
+/** the accounts as planets for another view (NQ City districts): { PL, demo } | null; same reads as Worlds (snapshot, else build) */
+export async function accountsPlanets(base, o) {
+  const O = isObj(o) ? o : {}; let demo = !!O.demo;
+  await Promise.all([loadScript(REL(base, '../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  const A = await accountsApi(base); if (!A) return null;
+  const t = Date.now() / 1000;
+  if (typeof A.snapshot === 'function') {
+    let S = null; try { S = await A.snapshot(base, t, { demo }); } catch (_) { S = null; }
+    if (S && !demo && !arr(S.accounts).length) { demo = true; try { S = await A.snapshot(base, t, { demo: true }); } catch (_) { S = null; } }
+    if (S) return { PL: planetsFromSnap(S), demo: demo || !!S.demo };
+  }
+  let src = null, W = null;
+  if (!demo) { try { src = await A.load(base, O.feed); W = A.build(src, t); } catch (_) { W = null; } }
+  if (demo || !W || !W.tiles.length) { demo = true; src = A.demoFeed(t); W = A.build(src, t); }
+  return { PL: planets(W, src), demo };
+}
+
+export function rows(P, demo) {
   const R = [
     ['Balance', P.bal.text, P.bal.sub],
     ['Drawdown room left', P.room.usd === null ? DASH : usd(P.room.usd), P.room.frac === null ? (P.room.note || 'not reported') : `${Math.round(P.room.frac * 100)}% of ${P.room.of || 'the max loss'} left`],
@@ -117,7 +134,7 @@ function rows(P, demo) {
   if (P.clock) out.push(el('p', 'xw-note', `7-day rule: ${P.clock}`));
   return out;
 }
-function makeSheet() {
+export function makeSheet() {
   const D = NS.design && NS.design.sheet ? NS.design : null;
   if (D) { const s = D.sheet({ title: '' }); s.el.classList.add('xw-sheet'); return { open(title, nodes) { const t = s.el.querySelector('.x-sheet__title'); if (t) t.textContent = title; s.body.textContent = ''; nodes.forEach((n) => s.body.appendChild(n)); s.open(); }, close() { s.close(); }, el: s.el }; }
   // stand-in when the design kit is missing: a plain dialog (never blank)
