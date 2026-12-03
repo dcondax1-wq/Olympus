@@ -164,6 +164,10 @@ def part_d(br, origin):
     ctx, p, errs, off = lab(br, origin, w=1440, h=900)
     cols = p.evaluate("getComputedStyle(document.querySelector('.xa-grid')).gridTemplateColumns.split(' ').length")
     check("d. 1440: >= 2 vault columns, no sideways scroll, no console error", cols >= 2 and AK.no_sideways(p) and not errs, (cols, errs[:3]))
+    sm = p.evaluate("""async () => { const a = await NQX.accounts.summary('./'), b = await NQX.accounts.summary('./');
+      return { n: a.n, k: a.tiles.length, names: a.tiles.map((x) => x.name), same: JSON.stringify(a.tiles) === JSON.stringify(b.tiles), load: typeof NQX.accounts.load }; }""")
+    check("d. frame's helper: NQX.accounts.summary(base) = the wall's own build (lane names, the count), load exported and shared (20 s cache)",
+          sm["load"] == "function" and sm["n"] == sm["k"] and sm["same"] and set(sm["names"]) <= {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, sm)
     AK.shot(p, "v6-accounts-1440")
     ctx.close()
 

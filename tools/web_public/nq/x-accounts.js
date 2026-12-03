@@ -606,7 +606,7 @@ function loadScript(src, test) {
   if (test()) return Promise.resolve(true);
   return new Promise((res) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(test()); s.onerror = () => res(false); document.head.appendChild(s); setTimeout(() => res(test()), 8000); });
 }
-async function load(base, feed) {
+async function load0(base, feed) {
   const F = isObj(feed) ? feed : {}, u = (p) => new URL(p, base).href;
   await Promise.all([loadScript(u('../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
@@ -650,4 +650,25 @@ export function mount(host, ctx) {
   return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath }; }
+/** load(base, feed): the wall's 6 reads (home, business/accounts, payday, forecast, roi_ledger, the PC post). Calls within 20 s share one
+ *  fetch (frame's Command hero and the wall read the SAME data, never twice over the network). A feed object skips the cache. */
+const CACHE = new Map();
+export function load(base, feed) {
+  const b = new URL(base || './', typeof location !== 'undefined' ? location.href : 'http://x/').href;
+  if (isObj(feed)) return load0(b, feed);
+  const hit = CACHE.get(b), now = Date.now();
+  if (hit && now - hit.t < 20000) return hit.p;
+  const p = load0(b, null); CACHE.set(b, { t: now, p }); return p;
+}
+/** summary(base, nowS?) for the Command hero (frame lane): the SAME numbers as the wall, by the same build.
+ *  -> { today: $ | null, todayText, todayLvl 'ok'|'bad'|'none', reportT (epoch s) | null, ageS | null, n, armed, on,
+ *       tiles: [{ key, name, stage, today: $ | null, room: $ | null, roomPct 0-100 | null, roomLvl, goal: '$1,760' | 'Ready' | '—', goalPct | null, goalLabel }] } */
+export async function summary(base, nowS) {
+  const t = num(nowS) || Date.now() / 1000, W = build(await load(base), t), f = W.fleet;
+  return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
+    n: f.n, armed: f.armed, on: f.on,
+    tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
+      roomLvl: x.room.lvl, goal: x.ring.big === '-' ? '—' : x.ring.big, goalPct: x.ring.pct, goalLabel: x.ring.firstMin ? '1st payout' : x.funded ? 'payout' : 'pass' })) };
+}
+
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary }; }
