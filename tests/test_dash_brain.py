@@ -50,6 +50,11 @@ def static():
     check("a. motion budget: still 3D view (renders only on news / a live pulse), NQX.motion.low() + 'nqx:motion' -> poster, SVGs sized before CSS (no CLS)",
           "still: true" in code and "invalidate(2100)" in code and "'nqx:motion'" in code and "motionLow()" in code
           and "width: 400, height: 280" in code and "width: 120, height: 70" in code and "width: size || 18" in code)
+    mini = read("x-brain-mini.js")
+    mc = re.sub(r"//[^\n]*|/\*.*?\*/", "", mini, flags=re.S)
+    check("a. x-brain-mini.js: <= 8 KB, classic ES5 (no arrow / let / const / template), NQX.brainMini only (never NQX.brain), text only, no WebGL",
+          len(mini.encode()) <= 8 * 1024 and not re.search(r"=>|\blet\b|\bconst\b|`", mc) and "NQX.brainMini = {" in mc and "NQX.brain =" not in mc
+          and not re.search(r"innerHTML|getContext", mc), len(mini.encode()))
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low
@@ -127,8 +132,8 @@ const { chromium } = require('playwright');
   await p2.route(/status_feed\.json|ntfy|home\.json/, (r) => r.abort()); await p2.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   await p2.goto(base, { waitUntil: 'load' }); await p2.waitForSelector('.xb-card', { timeout: 8000 }); await p2.waitForTimeout(800);
   o.nopost = await p2.evaluate(() => document.getElementById('nqx-brain').innerText);
-  o.mini = await pg.evaluate(() => { const m = document.querySelector('#miniBox .xb-mini'), r = m ? m.getBoundingClientRect() : null;
-    return m ? { w: r.width, h: r.height, words: (m.querySelector('.xb-mini-w') || {}).textContent || '', chip: m.innerText, lobes: m.querySelectorAll('.xb-lobe').length } : null; });
+  o.mini = await pg.evaluate(() => { const m = document.querySelector('#miniBox .xbm'), r = m ? m.getBoundingClientRect() : null;
+    return m ? { w: r.width, h: r.height, words: (m.querySelector('.xbm-w') || {}).textContent || '', chip: m.innerText, lobes: m.querySelectorAll('ellipse').length } : null; });
   // the fallback look: no design, no icons, no 3D engine on the page -> our own glass + the SVG poster, still no errors
   const p3 = await b.newPage({ viewport: { width: 390, height: 844 } }); p3.on('pageerror', (e) => errs.push(String(e)));
   await p3.route(/x-design|x-icons|x-gl/, (r) => r.abort());
@@ -167,7 +172,7 @@ def browser():
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
           and not re.search(r"balance\s*\$|room\s*\$", sh["t"], re.I), sh)
     check("d. no post on the page: still draws, no stand-in $", "BRAIN" in t2.upper() and "No PC report" in t2 and "$" not in t2.split("VIX")[0], t2[:300])
-    check("d. mini(): ~160x120 tile, two lobes, <= 4 words, DEMO chip on the demo post", mi and 130 <= mi["w"] <= 200 and 100 <= mi["h"] <= 140 and mi["lobes"] == 2
+    check("d. x-brain-mini.js: ~160x120 tile, two lobes, <= 4 words, DEMO chip on the demo post", mi and 130 <= mi["w"] <= 200 and 100 <= mi["h"] <= 140 and mi["lobes"] == 2
           and 0 < len(mi["words"].split()) <= 4 and "DEMO" in mi["chip"], mi)
     check("d. without design / icons / 3D engine: own glass cards + SVG poster, DEMO still said", bare["own"] >= 3 and bare["poster"] and not bare["threeD"] and bare["demo"], bare)
     gl_here = os.path.exists(os.path.join(NQ, "x-gl.js"))   # dash-gl's engine: on the landed tree; a lone dash-brain checkout 404s it (the poster draws)
