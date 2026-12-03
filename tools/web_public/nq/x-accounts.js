@@ -15,6 +15,7 @@ import * as A from './acctcore.js?v=9';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
+import { dayOf } from './x-accounts-day.js?v=1';   // THE day $ (one derivation for the wall and Command's hero)
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -248,7 +249,7 @@ export function build(src, t) {
   const M = A.build(accts, k7, ctx);
   let pay = [];
   try { pay = coach ? payModel(lite, h, biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
-  const used = {}, tiles = [];
+  const used = {}, tiles = [], DAY = dayOf(lite, t);
   for (const c of M.cards) {
     if (HIDE.test(`${c.key} ${c.name}`)) continue;
     c.x = A.extras(c, ctx);
@@ -256,6 +257,8 @@ export function build(src, t) {
     const p = c.stage === 'Funded' ? pay.find((q) => c.x.ids.includes(String(q.id))) || null : null;
     const T0 = tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used, M.pc.ageS);
     T0.trades = tradesOf(c.key, h, lite);
+    { const id = c.x.ids.find((i) => Object.prototype.hasOwnProperty.call(DAY.byId, i)), v = id ? DAY.byId[id] : null;   // the vault's today = dayOf's, never a second rule
+      T0.today = { usd: v, text: v === null ? '-' : usd(v, true), lvl: v === null ? 'none' : v > 0 ? 'ok' : v < 0 ? 'bad' : 'none', stale: DAY.stale }; }
     tiles.push(T0);
   }
   // the fleet strip
@@ -264,8 +267,8 @@ export function build(src, t) {
   const E = ROI.earned(lite), L = isObj(S.ledger) && isObj(S.ledger.total_usd) ? S.ledger.total_usd : null;
   const lo = L ? num(L.lo) : null, hi = L ? num(L.hi) ?? lo : null, earnedUsd = E.has ? E.usd : 0;
   const T = A.totals(M.cards.filter((c) => !HIDE.test(c.key)));
-  const repT = M.pc.ageS === null ? null : t - M.pc.ageS, todayOk = repT !== null && K7.tradingDay(repT) === K7.tradingDay(t);
-  if (!todayOk) { T.today = null; T.todayText = '-'; T.todayLvl = 'none'; for (const x of tiles) x.today = { usd: null, text: '-', lvl: 'none', stale: true }; }
+  // the fleet's Today = dayOf (x-accounts-day.js): the same function Command's hero calls; only a report of today's trading day counts
+  const todayOk = !DAY.stale; T.today = DAY.usd; T.todayText = DAY.usd === null ? '-' : DAY.text; T.todayLvl = DAY.lvl;
   const fleet = {
     room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length,
     evalMade: evalT.length ? made : null, evalNeed: evalT.length ? need : null, evalFrac: need ? Math.max(0, Math.min(1, made / need)) : null, evalN: evalT.length,

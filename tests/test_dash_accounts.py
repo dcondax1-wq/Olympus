@@ -288,6 +288,28 @@ def part_j(br, origin):
     ctx.close()
 
 
+def part_k(br, origin):
+    """lead v7: nq/x-accounts-day.js = THE day $ for Command's hero (tiny, 1 import, one fetch) and the SAME function the wall uses"""
+    src = AK.read(os.path.join(NQ, "x-accounts-day.js"))
+    imps = re.findall(r"^import .* from '([^']+)'", src, re.M)
+    check("k. x-accounts-day.js is tiny: <= 1 import (clock7), <= 6 KB, and x-accounts.js imports its dayOf (one derivation, not a fork)",
+          len(imps) <= 1 and len(src.encode()) <= 6000 and "import { dayOf } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
+    ctx, p, errs, off = lab(br, origin)
+    post = json.loads(AK.read(POST))
+    trim = json.loads(AK.read(POST)); trim.pop("accounts", None)
+    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=1'); const now = Date.now() / 1000;
+      const demo = NQX.accounts.demoFeed(now), W = NQX.accounts.build(demo, now), d = await NQX.accountsDay.get({ post: demo.lite, nowS: now });
+      const at = (p) => (p.reporter && p.reporter.t) || p.t, r1 = D.dayOf(real, at(real) + 60), w1 = NQX.accounts.build({ lite: real, home: {}, biz: null }, at(real) + 60);
+      const r2 = D.dayOf(trim, at(trim) + 60), old = D.dayOf(real, at(real) + 3 * 86400);
+      return { demo: [d.usd, W.fleet.today, d.text, d.n, d.stale], real: [r1.usd, w1.fleet.today, r1.n], trim: [r2.usd, r2.n], old: [old.usd, old.stale, old.text] }; }""", [post, trim])
+    check("k. the hero's day $ = the wall's Today: DEMO +$390 (4 accounts, NinjaTrader's fresh rows), the real 11-27 post $0 from 4 accounts on its own day, the trimmed post (glance rows) too",
+          o["demo"][0] == 390 and o["demo"][0] == o["demo"][1] and o["demo"][2] == "+$390" and o["demo"][3] == 4 and not o["demo"][4]
+          and o["real"][0] == 0 and o["real"][0] == o["real"][1] and o["real"][2] == 4 and o["trim"] == [0, 4], o)
+    check("k. a report from an earlier trading day -> usd null, stale, '—' (the page-wide rule)", o["old"] == [None, True, "—"], o["old"])
+    check("k. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -321,6 +343,7 @@ def main():
                 part_h(br, origin)
                 part_i(br, origin)
                 part_j(br, origin)
+                part_k(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
