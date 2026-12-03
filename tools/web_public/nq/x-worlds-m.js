@@ -189,7 +189,7 @@ const PLANET_F = 'uniform vec3 uC; uniform vec3 uRim; uniform vec3 uL; uniform f
   + ' float fr = pow(1.0 - max(n.z, 0.0), 2.6); col += uRim * fr * 1.1;'
   + ' gl_FragColor = vec4(col, 1.0); }';
 /** a label plate: name over $ on a dark rounded backing (mono $), drawn once into a canvas sprite */
-function plate(T, name, val, valCol) {
+export function plate(T, name, val, valCol) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), W = 300, H = 112; c.width = W; c.height = H;
   x.fillStyle = 'rgba(10,6,20,.82)'; x.strokeStyle = 'rgba(157,89,238,.75)'; x.lineWidth = 3;
   const rr = 22; x.beginPath(); x.moveTo(rr, 2); x.arcTo(W - 2, 2, W - 2, H - 2, rr); x.arcTo(W - 2, H - 2, 2, H - 2, rr); x.arcTo(2, H - 2, 2, 2, rr); x.arcTo(2, 2, W - 2, 2, rr); x.closePath(); x.fill(); x.stroke();

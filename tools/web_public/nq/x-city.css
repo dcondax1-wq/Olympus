@@ -21,8 +21,9 @@
 html.nqgl-off .xc-poster { opacity: 1 !important; }
 .xc-sky { position: absolute; left: 12px; bottom: 10px; z-index: 2; font: 600 10px/1 var(--x-data); letter-spacing: .08em; color: var(--x-muted); padding: 5px 8px; border-radius: 999px; background: rgba(5, 3, 9, .7); pointer-events: none; }
 .xc-empty { color: var(--x-muted); font: 500 13px var(--x-data); padding: 16px; }
-.xc-lakes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 2px 8px; min-height: 30px; }
-.xc-lake { font: 600 11px/1 var(--x-data); padding: 7px 9px; border-radius: 999px; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); color: var(--x-text); }
+.xc-lakes { display: flex; flex-wrap: nowrap; gap: 6px; margin: 10px 0 8px; padding: 0 2px 4px; min-height: 34px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.xc-lakes::-webkit-scrollbar { display: none; }
+.xc-lake { flex: none; white-space: nowrap; font: 600 11px/1 var(--x-data); padding: 7px 9px; border-radius: 999px; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); color: var(--x-text); }
 .xc-lake[data-side="hi"] { border-color: rgba(241, 193, 75, .55); color: var(--x-gold); }
 .xc-lake[data-side="lo"] { border-color: rgba(119, 219, 137, .5); color: var(--x-up); }
 .xc-lake[data-taken="1"] { opacity: .6; border-style: dashed; }

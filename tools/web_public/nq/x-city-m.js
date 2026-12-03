@@ -11,7 +11,7 @@
 // 3D: the ONE shared engine (NQX.gl.view); 3D off -> a 2D poster of the same skyline. Text via textContent only. Sends nothing.
 // API: window.NQX.city.mount(el, ctx = { base?, demo? }) -> { refresh(), model(), destroy() }
 import * as LAND from './x-worlds-landm.js?v=4';
-import * as WM from './x-worlds-m.js?v=9';
+import * as WM from './x-worlds-m.js?v=10';
 
 const NS = (window.NQX = window.NQX || {});
 const DASH = '—';
@@ -120,28 +120,34 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
     mesh.frustumCulled = false; S.add(mesh);
     let rise = 0;   // the city grows out of the ground on arrival (0 -> 1), tower by tower from the open to now
     // lakes
+    let lk = 0;
     const lakes = Lo.lakes.map((L) => {
       const col = h.color(L.side > 0 ? 'gold' : 'mint');
       const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uC: { value: col }, uOn: { value: L.taken ? 0.12 : 1 }, uT: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv.yx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: LAKE_F });
       const lake = new T.Mesh(new T.PlaneGeometry(0.55, LEN + 1.5), mat); lake.rotation.x = -Math.PI / 2; lake.position.set(L.x, 0.03, Z0 - LEN / 2); S.add(lake);
-      const lab = h.textSprite(`${L.label} ${px(L.price)}${L.taken ? ' · taken' : ''}${L.out ? ' (off map)' : ''}`, { height: 0.42, color: L.taken ? '#a89cc0' : L.side > 0 ? 'gold' : 'mint', weight: 700 });
-      lab.position.set(L.x, 0.6, Z0 - 1.2); S.add(lab);
+      if (!L.taken) {   // only the full pools get a plate in the sky (the drained ones are in the strip below): staggered, never stacked
+        const lab = WM.plate(T, L.label.split(' / ')[0].replace(' (part)', ''), px(L.price), L.side > 0 ? COL.gold : COL.mint);
+        lab.scale.multiplyScalar(1.9); lab.position.set(L.x, 2.4, Z0 - LEN * (0.3 + 0.16 * lk)); lk += 1; S.add(lab);
+      }
       let spark = null;
       if (L.taken && L.ix !== null) { spark = h.glowSprite(L.side > 0 ? 'gold' : 'mint', 1.1); spark.position.set(L.x, 0.25, Lo.zT(L.ix)); S.add(spark); }
       return { mat, spark };
     });
     // ships + beacons
     const ships = Lo.ships.map((s) => {
-      const g = new T.Group(); g.position.set(s.x, 0.25, s.z);
-      const hull = new T.Mesh(new T.ConeGeometry(0.16, 0.5, 4), new T.MeshBasicMaterial({ color: h.color(s.side > 0 ? 'mint' : 'red'), transparent: true, opacity: s.open ? 1 : 0.45 }));
+      const tw = Lo.towers[s.i], fly = (tw ? tw.h : 1) + 1.2;
+      const g = new T.Group(); g.position.set(s.x, fly, s.z); g.userData.fly = fly;
+      const trail = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, fly, 6), new T.MeshBasicMaterial({ color: h.color(s.side > 0 ? 'mint' : 'red'), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
+      trail.position.set(s.x, fly / 2, s.z); S.add(trail);
+      const hull = new T.Mesh(new T.ConeGeometry(0.28, 0.8, 4), new T.MeshBasicMaterial({ color: h.color(s.side > 0 ? 'mint' : 'red'), transparent: true, opacity: s.open ? 1 : 0.45 }));
       hull.rotation.z = s.side > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(hull);   // long points right (up in price), short left
-      const gl = h.glowSprite(s.side > 0 ? 'mint' : 'red', 1.0); gl.material.opacity = s.open ? 0.8 : 0.3; g.add(gl); S.add(g);
-      const beacon = (z, col) => { if (z === null) return null; const b = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.2, 8), new T.MeshBasicMaterial({ color: h.color(col), transparent: true, opacity: s.open ? 0.85 : 0.25, blending: T.AdditiveBlending, depthWrite: false }));
+      const gl = h.glowSprite(s.side > 0 ? 'mint' : 'red', 1.8); gl.material.opacity = s.open ? 0.8 : 0.3; g.add(gl); S.add(g);
+      const beacon = (z, col) => { if (z === null) return null; const b = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 3.2, 8), new T.MeshBasicMaterial({ color: h.color(col), transparent: true, opacity: s.open ? 0.85 : 0.25, blending: T.AdditiveBlending, depthWrite: false }));
         b.position.set(z, 1.6, s.z); S.add(b); const tip = h.glowSprite(col, 0.6); tip.position.set(z, 3.25, s.z); S.add(tip); return b; };
       beacon(s.xs, 'red'); beacon(s.xt, 'gold');
       const lab = h.textSprite(s.open ? `${s.side > 0 ? 'LONG' : 'SHORT'} ${px(s.e)}` : `${usd(s.usd)}`, { height: 0.4, color: s.open ? 'white' : s.usd > 0 ? 'mint' : 'red', weight: 700 });
-      lab.position.set(s.x, 0.95, s.z); S.add(lab);
+      lab.position.set(s.x, fly + 0.75, s.z); S.add(lab);
       return { g, s };
     });
     // districts: one per account, behind the skyline
@@ -158,8 +164,8 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         e.position.copy(b.position); g.add(e);
       }
       const glow = h.glowSprite(col, hgt * 1.4); glow.material.opacity = P.armed === 'armed' || P.armed === 'on' ? 0.45 : 0.15; glow.position.y = hgt * 0.6; g.add(glow);
-      const nm = h.textSprite(P.name, { height: 0.5, color: 'white', weight: 700 }); nm.position.set(0, hgt + 0.8, 0); g.add(nm);
-      const bal = h.textSprite(P.bal.usd === null ? 'not reported' : P.bal.text, { height: 0.44, color: P.bal.usd === null ? '#a89cc0' : P.funded ? 'gold' : 'mint', weight: 700 }); bal.position.set(0, hgt + 0.25, 0); g.add(bal);
+      const lab = WM.plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint);
+      lab.scale.multiplyScalar(2.8); lab.position.set(0, hgt + 1.3, 0); g.add(lab);
       S.add(g); return { g, P, hgt };
     });
     const tmp = new T.Vector3(); let t0 = null;
@@ -178,7 +184,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         cam.position.set(Math.sin(yaw) * dist, ht, cz + Math.cos(yaw) * dist); cam.lookAt(0, 0, cz - 7.5);
         sky.material.uniforms.uT.value = t; mesh.material.uniforms.uT.value = t;
         lakes.forEach((L, i) => { L.mat.uniforms.uT.value = t; if (L.spark) L.spark.material.opacity = 0.5 + 0.4 * Math.sin(t * 3 + i); });
-        ships.forEach((S2, i) => { S2.g.position.y = 0.25 + Math.sin(t * 1.4 + i) * 0.06; });
+        ships.forEach((S2, i) => { S2.g.position.y = S2.g.userData.fly + Math.sin(t * 1.4 + i) * 0.08; });
         picks.length = 0; const w = view.clientWidth, hh = view.clientHeight;
         dists.forEach((D) => { tmp.set(D.g.position.x, D.hgt * 0.75, D.g.position.z).project(cam); picks.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: 40, i: D.P.i }); });
         const ms = performance.now() - c0; COST.frames += 1; if (ms > COST.max) COST.max = ms;
