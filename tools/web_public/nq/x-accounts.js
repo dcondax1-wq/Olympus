@@ -212,7 +212,14 @@ export function dateMath(t) {
 }
 
 /** the whole wall. src = { home, lite, biz, payday, forecast, ledger, coach, feedApi } */
+// motion v8 r2: the same load result built again within a second (features' 3 panels, the hero, the wall) = the same model, built once
+const BMEMO = new WeakMap();
 export function build(src, t) {
+  const m = isObj(src) ? BMEMO.get(src) : null, tt = num(t) || Date.now() / 1000;
+  if (m && Math.abs(m.t - tt) < 1) return m.W;
+  const W = build0(src, tt); if (isObj(src) && W) BMEMO.set(src, { t: tt, W }); return W;
+}
+function build0(src, t) {
   const S = isObj(src) ? src : {}, F = S.feedApi || (typeof window !== 'undefined' ? window.PC_FEED : null);
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
@@ -816,7 +823,13 @@ async function load0(base, feed) {
   const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json'), '../home.json'), F.biz || getJSON(u('../business/accounts.json'), '../business/accounts.json'),
     F.payday || getJSON(u('../business/payday.json'), '../business/payday.json'), F.forecast || getJSON(u('../business/forecast.json'), '../business/forecast.json'),
     F.ledger || getJSON(u('./roi_ledger.json'), './roi_ledger.json'), lite]);
-  return { home, biz, payday, forecast, ledger, lite: L };
+  const d = { home, biz, payday, forecast, ledger, lite: L };
+  // motion v8 r2: the merge (PC_FEED.homeOver, the heavy part) runs HERE in its own task, never in a reader's fetch continuation: every
+  // reader of load() (the wall, summary, snapshot, features' build) gets d.h ready and its build() is the light part only
+  await new Promise((r) => setTimeout(r, 0));
+  try { const P = window.PC_FEED; d.h = P && P.homeOver ? merged(home, L, Date.now() / 1000) : null; } catch (_) { d.h = null; }
+  await new Promise((r) => setTimeout(r, 0));
+  return d;
 }
 
 export function mount(host, ctx) {
@@ -847,7 +860,7 @@ export function mount(host, ctx) {
     // motion r10: no task > 120 ms at 4x. The merge (PC_FEED.homeOver, ~200 ms cold) runs alone in its own task, build + paint after
     const task = () => new Promise((r) => setTimeout(r, 0));
     await task(); if (!alive) return;
-    if (d.h === undefined || C.feed) {   // a summary() reader may have merged this same load already (one merge per load)
+    if (d.h === undefined) {   // load() merges in its own task now (motion r2); kept for a hand-made feed object
       try { const F = window.PC_FEED; d.h = F && F.homeOver ? merged(d.home, d.lite, Date.now() / 1000) : null; } catch (_) { d.h = null; }
       await task(); if (!alive) return;
     }
