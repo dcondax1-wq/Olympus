@@ -387,11 +387,18 @@
       var pg = keep(new T.BufferGeometry()); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
       var motes = new T.Points(pg, keep(new T.PointsMaterial({ color: 0x9d59ee, size: 0.035, transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false })));
       grp.add(motes);
-      var span = n * H + 1.2;
+      var span = n * H + 1.2, enc = null, cable = null, H7 = o.h || {};
+      // gl v7: a holographic enclosure around the rack + a fiber uplink whose light pulses run at the PC's REAL post rhythm
+      if (H7.holoMesh) { enc = H7.holoMesh(keep(new T.BoxGeometry(2.75, n * H + 0.7, 1.7)), { color: 'violet', opacity: 0.32, lines: 22 }); grp.add(enc); }
+      if (H7.fiber) {
+        cable = H7.fiber([[0.7, top + 0.15, -0.2], [1.1, top + 0.7, -0.5], [1.9, top + 1.3, -0.9], [3.2, top + 1.8, -1.4]], { radius: 0.03, color: 'violetMid', pulseColor: 'mint', speed: 0.3 });
+        if (cable.setPulses) cable.setPulses([0, 0.34, 0.67]);
+        grp.add(cable);
+      }
       scene.add(grp);
       var fov = (cam.fov || 32) * Math.PI / 180, fit = 1;
       function frame(asp) {   // the whole rack in view whatever the box's shape
-        var hh = n * H / 2 + 0.45, ww = 1.6, d = Math.max(hh / Math.tan(fov / 2), ww / (Math.tan(fov / 2) * Math.max(0.3, asp))) * 1.08;
+        var hh = n * H / 2 + 0.45, ww = 1.6, d = Math.max(hh / Math.tan(fov / 2), ww / (Math.tan(fov / 2) * Math.max(0.3, asp))) * 1.28;
         cam.position.set(d * 0.32, d * 0.12, d); cam.lookAt(0, 0, 0); fit = d;
       }
       frame(cam.aspect || 1.6);
@@ -403,6 +410,10 @@
           grp.rotation.y = -0.22 + (on ? Math.sin(t * 0.25) * 0.1 : 0);
           var pl = getPulse ? getPulse() : 'mint', ph = (t % 2.4) / 2.4;
           beat.visible = pl === 'mint' || pl === 'gold'; beatM.color.setHex(HEX[pl] || HEX.mint);
+          if (cable && cable.setSpeed) {   // uplink pulses: fresh post = brisk mint, late = slow gold, silent = still
+            var cs = pl === 'mint' ? 0.32 : pl === 'gold' ? 0.1 : 0;
+            if (cable.__s !== cs) { cable.__s = cs; cable.setSpeed(cs); if (cable.setColor) cable.setColor('violetMid', pl === 'gold' ? 'gold' : pl === 'mint' ? 'mint' : 'violetMid'); }
+          }
           beat.position.set(-1.21, top + 0.1 - ph * (n * H + 0.2), 0.68); beatM.opacity = 0.9 * Math.sin(ph * Math.PI);
           if (on) { for (var q2 = 0; q2 < NP; q2++) { var y = pos[q2 * 3 + 1] + dt * (0.12 + seed[q2] * 0.2); pos[q2 * 3 + 1] = y > span / 2 ? -span / 2 : y; } pg.attributes.position.needsUpdate = true; }
           leds.forEach(function (L, idx) {
@@ -442,6 +453,7 @@
         // has-gl = it drew a frame: the rack scene shows above the units. Poster (3D off) = our CSS-3D rack, neither class.
         view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; }, function () { stage.classList.add('has-gl'); }, function () { return st.m ? (st.m.silent ? 'red' : st.m.pulse.lvl) : 'grey'; }), {
           poster: function () { stage.classList.remove('has-gl', 'gl-on'); return function () { stage.classList.add('gl-on'); }; },
+          fx: { bloom: 0.9, threshold: 0.55 },   // gl v7 post-FX: the LEDs bloom
           host: stage   // gl: the card the view sits in (it lets the card's glass through)
         });
         glHost.addEventListener('nqx-gl-drawn', function () { stage.classList.add('has-gl'); });   // the engine's own first-frame signal too
