@@ -527,7 +527,9 @@
         var qb = qualityBar(); if (qb) stage.appendChild(qb);
         w.appendChild(stage);
       }
-      if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
+      var UP = root.NQX && root.NQX.updates;   // v8: the Updates feed (x-updates.js) replaces the old Needs-you card: ONE place for problems
+      if (UP && UP.feed) { if (!st.feedHost) { st.feedHost = el('div', 'xs-feedhost'); UP.feed(st.feedHost, ctx); } w.appendChild(st.feedHost); }
+      else if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
       host.textContent = ''; host.appendChild(w);
       if (X && fresh) {   // a NEW post: the scan line passes once over each panel, the score decodes in
         if (X.scan) Array.prototype.forEach.call(w.querySelectorAll('.xs-holo'), function (p) { X.scan(p); });
