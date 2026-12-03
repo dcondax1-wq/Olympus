@@ -99,7 +99,7 @@ def browser(shots):
                     models(p)
                 n = p.evaluate("""() => ({ cards: document.querySelectorAll('.xc-card').length, lad: document.querySelectorAll('.xc-stage .xc-bead').length,
                   stale: document.querySelectorAll('.xc-age.is-stale').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
-                  flat: [...document.querySelectorAll('.xc-flat .xc-wait-h')].map((e) => e.textContent),
+                  flat: [...document.querySelectorAll('.xc-flat:not(.xc-none) .xc-wait-h')].map((e) => e.textContent),
                   blitz: /blitz/i.test(document.body.textContent) })""")
                 tag = " (reduced motion)" if reduced else ""
                 check("c1 every scenario draws" + tag, n["cards"] == 6 and n["lad"] == 4 and n["demo"] == 6, n)
@@ -136,12 +136,14 @@ def browser(shots):
             p.goto(f"{origin}/nq/lab-cockpit.html")
             p.wait_for_selector(".xc-none", timeout=30000)
             t = p.evaluate("document.querySelector('.nqx-cockpit').textContent")
+            nw = p.evaluate("(() => { const c = document.querySelector('.xc-none').cloneNode(true); c.querySelectorAll('details p').forEach((e) => e.remove()); return [c.querySelector('.xc-wait-h').textContent, c.textContent.split(/\\s+/).filter(Boolean).length, !!c.querySelector('.xc-ring')]; })()")
+            check("c9b no report: one short headline + the countdown ring, the detail behind a tap", nw[0] == "No open trade" and nw[1] <= 20 and nw[2], nw)
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
             if shots:
                 os.makedirs(SHOTS, exist_ok=True)
                 ctx, p, errs, seen, off = AK.page(br, origin)
-                for s in ("long", "be", "stale", "flat"):
+                for s in ("long", "be", "stale", "flat", "none"):
                     p.goto(f"{origin}/nq/lab-cockpit.html?demo=1&s={s}")
                     p.wait_for_selector(".xc-card")
                     p.wait_for_timeout(900)

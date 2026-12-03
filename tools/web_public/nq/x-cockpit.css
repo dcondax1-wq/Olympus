@@ -12,7 +12,10 @@
 .nqx-cockpit .x-num { font-family: var(--xc-num); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .nqx-cockpit .pos { color: var(--xc-good); } .nqx-cockpit .neg { color: var(--xc-bad); }
 .xc-top { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
-.xc-title { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--xc-gold); }
+.xc-top { justify-content: space-between; }
+.xc-tt { display: flex; flex-direction: column; gap: 2px; }
+.xc-kick { font-size: 11px; font-weight: 800; letter-spacing: .2em; color: var(--xc-gold); }
+.nqx-cockpit .xc-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .01em; text-transform: none; color: var(--xc-text); }
 .xc-k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-mute); }
 .xc-fine { margin: 8px 0 0; color: var(--xc-mute); font-size: 12px; }
 
@@ -109,8 +112,8 @@
 .xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .18); stroke-width: 8; }
 .xc-ring-arc { fill: none; stroke: url(#xcRingG); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .8s var(--xc-ease); }
 .xc-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.xc-ring-mid b { font-size: 19px; font-weight: 800; color: var(--xc-gold); }
-.xc-ring-mid small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--xc-mute); }
+.xc-ring-mid b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--xc-gold); text-shadow: 0 0 18px rgba(241, 193, 75, .45); }
+.xc-ring-mid small { margin-top: 4px; max-width: 84px; text-align: center; font-size: 9px; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-mute); }
 .xc-wait-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .xc-wait-h { font-size: 21px; line-height: 1.15; font-weight: 800; }
 .xc-wait-s { color: var(--xc-gold); font-size: 14px; font-weight: 700; }

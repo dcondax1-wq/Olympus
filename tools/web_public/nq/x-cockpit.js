@@ -143,9 +143,10 @@ export function model(input, nowS) {
   const I = isObj(input) ? input : {}, post = isObj(I.post) ? I.post : null, lite = isObj(I.lite) ? I.lite : null;
   const bars = post ? B.unpack(post) : [], A = names(post);
   const price = livePrice(bars, I.pc || B.pcNow(lite), now);
+  const pcAge = lite && num(lite.t) != null ? Math.max(0, now - num(lite.t)) : null;
   const vix = vixNote(I.brief, now), done = doneToday(lite, 'lit', now), next = nextWindow(now, done ? 'LIT' : '');
   const postT = bars.length ? bars[bars.length - 1][0] + B.TF : null;
-  if (!post || !bars.length) return { at: now, state: 'none', price, cards: [], last: null, next, vix, done, postT: null };
+  if (!post || !bars.length) return { at: now, pcAge, state: 'none', price, cards: [], last: null, next, vix, done, postT: null };
   const ok = (r) => isObj(r) && /^[a-z0-9_]{1,24}$/.test(String(r.k || '')) && !hidden(r.k, A[r.k]) && num(r.e) != null && num(r.t) != null;
   const opens = arr(post.open).filter(ok).map((r) => ({ k: r.k, s: num(r.s) === -1 ? -1 : 1, q: Math.max(1, Math.round(num(r.q) || 1)), t: num(r.t), e: num(r.e),
     sl: num(r.sl), tp: num(r.tp), be: !!r.be, bot: botOf(r.k, A), ins: insOf(r) }));
@@ -167,7 +168,7 @@ export function model(input, nowS) {
       accts: rows.map((r) => ({ k: r.k, name: (A[r.k] && A[r.k].name) || r.k, tag: (A[r.k] && A[r.k].tag) || r.k, usd: r.usd, r: r.r, q: r.q })),
       nt: B.et(h.xt) && B.et(now) && B.et(h.xt).day === B.et(now).day ? ntDay(lite, rows.map((r) => r.k), now) : null };
   }
-  return { at: now, state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
+  return { at: now, pcAge, state: cards.length ? 'open' : 'flat', price, cards, last, next, vix, done, postT, postAge: postT != null ? Math.max(0, now - postT) : null };
 }
 
 function card(g, A, price, lite, vix, now) {
@@ -264,7 +265,7 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 const sgn = (v) => (v == null ? '' : v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
-const hmLeft = (m) => { const n = Math.max(0, Math.round(m)); return n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')} m` : `${n} m`; };
+const hmLeft = (m) => { const n = Math.max(0, Math.floor(m)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 const LVL = { stop: 'STOP', bestop: 'BE STOP', entry: 'ENTRY', be: 'BE +1.25', target: 'TARGET' };
 
 /** a number that ticks to its new value: motion's odometer when loaded, else a short roll (reduced motion: at once) */
@@ -459,19 +460,22 @@ function ringFrac(M, now) {
   return span > 0 ? 1 - left / span : 0;
 }
 function flatCard(M, demo) {
-  const s = h('article', 'x-card xc-card xc-flat' + (M.next.open ? ' is-open' : ''));
+  const none = M.state === 'none';
+  const s = h('article', 'x-card xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : ''));
   const top = h('div', 'xc-wait');
   const rw = h('div', 'xc-ringw'); const rg = ring(ringFrac(M, M.at)); rw.appendChild(rg);
-  const mid = h('div', 'xc-ring-mid'); const cd = h('b', 'x-num'); cd.setAttribute('data-k', 'cd'); mid.appendChild(cd); mid.appendChild(h('small', '', M.next.open ? 'left' : 'to go')); rw.appendChild(mid);
+  const mid = h('div', 'xc-ring-mid'); const cd = h('b', 'x-num'); cd.setAttribute('data-k', 'cd'); mid.appendChild(cd); mid.appendChild(h('small', '', M.next.open ? `${M.next.label === 'New York' ? 'NY' : M.next.label} window left` : 'to 02:00 ET')); rw.appendChild(mid);
   top.appendChild(rw);
   const tx = h('div', 'xc-wait-t');
-  tx.appendChild(h('span', 'xc-pill', M.next.open ? 'WINDOW OPEN' : 'FLAT'));
-  tx.appendChild(h('b', 'xc-wait-h', M.next.done ? 'LIT done for today' : M.next.open ? `${M.next.label} window` : 'No trade open'));
+  tx.appendChild(h('b', 'xc-wait-h', none ? 'No open trade' : M.next.done ? 'LIT done for today' : M.next.open ? `${M.next.label} window open` : 'No trade open'));
   tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
   tx.appendChild(priceRow(M, demo));
   top.appendChild(tx); s.appendChild(top);
   if (M.done) { const f = h('p', 'xc-fine', `Bot: "${M.done.text}"`); s.appendChild(f); }
-  if (M.last) s.appendChild(lastCard(M.last));
+  if (none) {
+    const d = h('details', 'xc-more'); const sm = h('summary', 'xc-line'); sm.appendChild(h('span', '', 'Why nothing shows')); sm.appendChild(h('i', 'xc-chev')); d.appendChild(sm);
+    d.appendChild(h('p', 'xc-fine', 'No chart report from the PC yet. It posts about hourly while the bots trade (01:50-16:10 ET) and at each entry or exit.')); s.appendChild(d);
+  } else if (M.last) s.appendChild(lastCard(M.last));
   else s.appendChild(h('p', 'xc-fine', 'No closed trade in today\'s chart report.'));
   s.__update = (Mx) => {
     const now = Date.now() / 1000, n = Mx.next, left = n.open ? n.leftMin - (now - Mx.at) / 60 : n.inMin - (now - Mx.at) / 60;
@@ -494,26 +498,21 @@ function lastCard(L) {
   return c;
 }
 
-function noneCard(M, demo) {
-  const s = h('article', 'x-card xc-card xc-none x-empty');
-  s.appendChild(h('b', 'xc-wait-h', 'No chart report from the PC yet'));
-  s.appendChild(h('p', 'xc-fine', 'Open trades show here once the PC posts (about hourly, 01:50-16:10 ET, and at each entry or exit).'));
-  if (M.price) s.appendChild(priceRow(M, demo));
-  s.appendChild(h('p', 'xc-wait-s', M.next.text));
-  s.__update = () => {};
-  return s;
-}
-
 const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
 function draw(root, M, demo) {
   const shape = shapeOf(M);
   if (root.__shape !== shape) {
     for (const g of root.querySelectorAll('.xc-stage')) if (g.__gl && g.__gl.view && g.__gl.view.dispose) { try { g.__gl.view.dispose(); } catch (e) { /* gone */ } }
     clear(root); root.__shape = shape;
-    const top = h('div', 'xc-top'); top.appendChild(h('h2', 'xc-title', 'Trade'));
-    if (demo) top.appendChild(h('span', 'x-age x-age--demo', 'DEMO DATA'));
+    // the section head: kicker + title + one status chip
+    const top = h('header', 'xc-top x-card__head'); const tt = h('div', 'xc-tt'); tt.appendChild(h('span', 'xc-kick', 'TRADE'));
+    tt.appendChild(h('h2', 'xc-title x-card__title', M.state === 'open' ? (M.cards.length > 1 ? `${M.cards.length} trades open` : `${M.cards[0].bot} in a trade`) : M.state === 'flat' ? 'Flat' : 'Waiting for the PC'));
+    top.appendChild(tt);
+    const chip = h('span', 'x-age ' + (demo ? 'x-age--demo' : M.state === 'none' ? 'x-age--old' : M.price && M.price.stale ? 'x-age--stale' : 'x-age--fresh'),
+      demo ? 'DEMO DATA' : M.state === 'none' ? (M.pcAge != null ? `PC silent ${ageShort(M.pcAge).replace(' old', '')}` : 'no report') : M.state === 'open' ? 'LIVE' : 'FLAT');
+    top.appendChild(chip);
     root.appendChild(top);
-    const body = M.state === 'none' ? [noneCard(M, demo)] : M.state === 'flat' ? [flatCard(M, demo)] : M.cards.map((c) => tradeCard(c, M, demo));
+    const body = M.state === 'open' ? M.cards.map((c) => tradeCard(c, M, demo)) : [flatCard(M, demo)];
     for (const b of body) root.appendChild(b);
   }
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
