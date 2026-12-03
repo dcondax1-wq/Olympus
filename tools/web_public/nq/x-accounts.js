@@ -48,7 +48,8 @@ const RULES = {
     ['Daily loss', '$600 soft (pause)'], ['Size', 'max 2 minis / 20 micros'], ['Buffer', '$1,100 must stay in the account'],
     ['First payout', 'at least $250 above the buffer ($1,350 profit), 48 h after the first funded trade'],
     ['Every payout', '$250 min, $1,000 max a request; 2+ traded days in the cycle; best day at most 50% of the cycle profit; as often as every 2 days'],
-    ['Split', '80% to you ($1,000 asked = $800 lands)'], ['Count', '5 sim payouts, then MFFU moves you to live'], ['Our goal', 'ask the max: $1,000 at $2,100 profit'],
+    ['Split', '80% to you ($1,000 asked = $800 lands)'], ['Count', '5 sim payouts, then MFFU moves you to live'],
+    ['Our plan', '1st payout at MFFU\'s minimum: $250 at $1,350 profit (owner 2026-11-23: take it sooner, buy more accounts); every later one the max: $1,000 at $2,100'],
     ['News / inactivity', 'allowed / 7 calendar days']] },
   'builder50k:funded': { title: 'Builder 50K sim funded', rows: [
     ['Balance', 'MFFU shows it from $0; the floor starts at -$2,000 and stops at +$100'], ['Daily loss', '$1,000 soft (pause)'], ['Size', 'max 4 minis / 40 micros'],
@@ -107,6 +108,41 @@ function consOf(kind, G, mf, pay) {
   return { cons, days };
 }
 
+/** the small first payout (owner 2026-11-23, ATLAS): the PC's tracker says so (mf f.fm / the coach's first_at_min) and no payout taken yet */
+function firstMin(mf, pay, G) {
+  const f = mf && isObj(mf.f) ? mf.f : null, co = pay && pay.coach ? pay.coach : null;
+  const taken = num(f && f.pn) || num(co && co.payouts_n) || 0;
+  return !taken && G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && !!((f && f.fm) || (co && co.first_at_min));
+}
+/** ONE armed source for the page (lead 12-03, = the system lane x-system.js): the PC's `ar` block, per real account,
+ *  [on, armed] keyed lit (the 50K) | atlas | b25k_2 | rapid | a new account's PC id. -> 'armed' | 'on' | 'off' | null (not sent) */
+function armedOf(ids, lite) {
+  const ar = isObj(lite) && isObj(lite.ar) ? lite.ar : null; if (!ar) return null;
+  const k = ids.includes('lit') || ids.includes('mffu50k_eval') ? 'lit' : ids.includes('atlas') || ids.includes('acct_b') ? 'atlas' : ids.find((i) => Array.isArray(ar[i]));
+  const a = k && Array.isArray(ar[k]) ? ar[k] : null;
+  return a ? (a[1] ? 'armed' : a[0] ? 'on' : 'off') : null;
+}
+
+/** a trimmed PC post has no "accounts" list: the lifecycle block (life.acc: x:b25k_2, rapid, ... with bal + stage) still carries every
+ *  lane's balance (tools/board.py lite_live, wave-newaccts 2026-12-02). Only the ids the post's mf block lists (no ghosts), never lit /
+ *  atlas (their board cards carry them) or BLITZ. -> account rows in the PC's own "accounts" shape (no room: life does not send it) */
+export function lifeAccounts(lite) {
+  const L = isObj(lite) ? lite : {}, life = isObj(L.life) && isObj(L.life.acc) ? L.life.acc : null;
+  if (!life || arr(L.accounts).length) return [];
+  const mfIds = new Set(arr(isObj(L.mf) ? L.mf.a : null).filter(isObj).map((r) => String(r.id)));
+  const out = [];
+  for (const [lk, v] of Object.entries(life)) {
+    const pid = String(lk).split(':').pop(), bal = isObj(v) ? num(v.bal) : null;
+    if (bal === null || ['lit', 'atlas', 'acct_c', 'acct_b'].includes(pid) || /^fleet/.test(pid) || HIDE.test(`${pid} ${v.label || ''}`) || (mfIds.size && !mfIds.has(pid))) continue;
+    const stg = String(v.stage || '').toLowerCase(), big = /50\s*k/i.test(String(v.label || ''));
+    const funded = stg === 'funded' || stg === 'payout_ready', start = big ? 50000 : 25000;
+    out.push({ id: pid, name: String(v.label || pid), plan: String(v.label || ''), kind: funded ? 'funded' : 'eval', source: 'pc', live: true, from_life: true,
+      conn: { t: num(L.t) }, eval: { balance: bal, mll: big ? 2000 : 1000, start_balance: start, status: funded ? 'funded' : stg === 'passed' ? 'passed' : 'open',
+        to_target: funded ? null : Math.max(0, Math.round((start * 1.06 - bal) * 100) / 100) } });
+  }
+  return out;
+}
+
 function tileOf(c, row, pay, lite, used) {
   const ids = c.x.ids, funded = c.stage === 'Funded';
   const G = GM.goal({ key: c.key, name: c.name, plan: c.plan, stage: c.stage, balance: c.balanceN });
@@ -119,15 +155,19 @@ function tileOf(c, row, pay, lite, used) {
   let ring;
   if (!funded) ring = { frac: G.frac, big: G.left === null ? '-' : G.left <= 0 ? 'Target' : usd(G.left), unit: G.left === null ? 'no numbers yet' : G.left <= 0 ? 'reached' : 'to pass',
     sub: `target +${usd(G.goalAt)}` + (G.profit !== null && G.profit < 0 ? ` · ${usd(-G.profit)} below the start` : ''), made: G.profit };
-  else if (pay && pay.has && pay.need) ring = { frac: pay.need.frac, big: pay.eligible && pay.need.usd <= 0 ? 'Ready' : usd(pay.need.usd), unit: pay.eligible && pay.need.usd <= 0 ? 'to ask' : 'to payout',
-    sub: pay.need.text, made: G.profit };
-  else ring = { frac: G.frac, big: G.left === null ? '-' : G.left <= 0 ? 'Ready' : usd(G.left), unit: G.left === null ? 'no numbers yet' : G.left <= 0 ? 'to ask' : 'to payout',
+  else if (firstMin(mf, pay, G) && G.profit !== null) {
+    // owner 2026-11-23 (docs/ACCOUNT_RULES.md "Bot extras"): the FIRST payout at MFFU's minimum ($250 at $1,350 on a 25K), then the max
+    // ($1,000 at $2,100). The $ = earliestAt - the SAME MFFU profit the board shows (G.profit from the card's balance), whole dollars.
+    const left = Math.max(0, Math.round(G.earliestAt - G.profit));
+    ring = { frac: Math.max(0, Math.min(1, G.profit / G.earliestAt)), big: left <= 0 ? 'Ready' : usd(left), unit: left <= 0 ? 'to ask' : '1st payout',
+      sub: `1st payout at MFFU's minimum: ${usd(G.earliestAt - (G.goalAt - G.ask))} at ${usd(G.earliestAt)} profit · then ${usd(G.ask)} at ${usd(G.goalAt)}`, made: G.profit, firstMin: true };
+  } else ring = { frac: G.frac, big: G.left === null ? '-' : G.left <= 0 ? 'Ready' : usd(G.left), unit: G.left === null ? 'no numbers yet' : G.left <= 0 ? 'to ask' : 'to payout',
     sub: G.ask !== null ? `ask ${usd(G.ask)} at ${usd(G.goalAt)}` : '', made: G.profit };
   ring.pct = ring.frac === null || ring.frac === undefined ? null : Math.round(Math.max(0, Math.min(1, ring.frac)) * 100);
   const { cons, days } = consOf(kind, G, mf, pay);
   const todayN = num(c.ntToday) ?? c.todayN;
   const bots = arr(c.bots).filter((b) => b && !HIDE.test(b.name) && b.state !== 'paper');
-  const st = bots.length ? bots[0].state : 'unknown';
+  const st = armedOf(ids, lite) || (bots.length ? bots[0].state : 'unknown');
   const ntFresh = !!(c.x.nt && c.x.nt.fresh), src = row && row.src;
   const source = { kind: ntFresh || src === 'nt' ? 'nt' : src === 'bot' ? 'bot' : c.has ? 'pc' : 'none',
     text: ntFresh || src === 'nt' ? 'NinjaTrader' : src === 'bot' ? 'Bot ledger' : c.has ? 'PC report' : 'No PC numbers', ageS: c.has ? num(c.ageS) : null };
@@ -172,7 +212,9 @@ export function build(src, t) {
   const S = isObj(src) ? src : {}, F = S.feedApi || (typeof window !== 'undefined' ? window.PC_FEED : null);
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
-  const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, coach) : home;
+  const h0 = lite && F && F.homeOver ? F.homeOver(home, lite, t, coach) : home;
+  const life = lifeAccounts(lite), have = new Set(arr(h0.accounts).filter((a) => isObj(a) && a.live).map((a) => String(a.id)));
+  const h = life.length ? { ...h0, accounts: arr(h0.accounts).filter((a) => !(isObj(a) && life.some((x) => x.id === a.id) && !a.live)).concat(life.filter((x) => !have.has(x.id))) } : h0;
   // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
   const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
   const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
@@ -315,7 +357,7 @@ function tileEl(T, onOpen, demo, nowS) {
   const r2 = el('div', 'xa-r2'), rm = el('div', 'xa-room xa-r-' + T.room.lvl);
   const rl = el('div', 'xa-rl'); rl.append(el('b', 'xa-huge x-num', T.room.text), el('span', 'xa-rof', T.room.frac === null ? 'room: not reported' : `room · ${Math.round(T.room.frac * 100)}% of ${T.room.of}`));
   rm.append(rl, d.bar({ kind: 'floor', value: T.room.frac ?? 0, label: '', floor: 0 }).el);
-  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 66, stroke: 5, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
+  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 72, stroke: 5, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
   rg.el.classList.add('xa-ring');
   r2.append(rm, rg.el); art.appendChild(r2);
   // row 3: consistency micro-bar, traded days, data source + age
@@ -329,7 +371,7 @@ function tileEl(T, onOpen, demo, nowS) {
     cs.append(mb, el('span', 'x-num', T.cons.frac === null ? `best day ≤ ${Math.round(T.cons.rule * 100)}%` : `best day ${Math.round(T.cons.frac * 100)}%/${Math.round(T.cons.rule * 100)}%`));
   }
   const dy = el('span', 'xa-days x-num' + (T.days.ok ? ' xa-ok' : ' xa-warn'),
-    T.days.need === null ? `${T.days.n ?? '-'} days` : T.days.ok ? `${T.days.n} days ✓` : `${T.days.n ?? '-'}/${T.days.need} days`);
+    T.days.need === null ? `${T.days.n ?? '-'} days` : T.days.ok ? `${T.days.n} day${T.days.n === 1 ? '' : 's'} ✓` : `${T.days.n ?? '-'}/${T.days.need} days`);
   dy.title = T.days.text;
   r3.append(cs, dy); art.appendChild(r3);
   if (T.clock && T.clock.lvl !== 'ok') art.appendChild(el('p', 'xa-k7 xa-' + T.clock.lvl, `7-day rule: ${T.clock.text}`));
@@ -344,7 +386,7 @@ function sheetBody(T, demo) {
   out.push(el('p', 'xa-shsub', `${T.stageText} · ${(RULES[T.kind] || { title: T.planLabel }).title}`));
   out.push(d.grid([
     { k: 'Balance', v: T.balance, s: T.balanceSub }, { k: 'Room', v: T.room.text, s: T.room.of ? `of ${T.room.of} max loss` : '' },
-    { k: T.funded ? 'To payout' : 'To pass', v: T.ring.big, s: T.ring.sub || '' }, { k: 'Today', v: T.today.text, tone: T.today.lvl === 'ok' ? 'up' : T.today.lvl === 'bad' ? 'dn' : '' },
+    { k: T.ring.firstMin ? 'To 1st payout' : T.funded ? 'To payout' : 'To pass', v: T.ring.big, s: T.ring.sub || '' }, { k: 'Today', v: T.today.text, tone: T.today.lvl === 'ok' ? 'up' : T.today.lvl === 'bad' ? 'dn' : '' },
     { k: 'Consistency', v: T.cons.none ? 'none' : T.cons.frac === null ? '-' : `${Math.round(T.cons.frac * 100)}%`, s: T.cons.text, tone: T.cons.ok === false ? 'dn' : '' },
     { k: 'Traded days', v: T.days.n === null ? '-' : String(T.days.n), s: T.days.text },
   ], { cols: 3 }));

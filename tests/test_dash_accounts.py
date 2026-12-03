@@ -176,6 +176,39 @@ def part_c(br, origin):
     ctx.close()
 
 
+def part_e(br, origin):
+    """lead 12-03 (QA on real live data): the TRIMMED post (no "accounts" list: the evals sit in life.acc, filtered by mf.a ids)"""
+    d = json.loads(AK.read(POST))
+    d.pop("accounts", None)
+    d["life"]["acc"]["x:ghost9"] = {"label": "Old Builder 25K", "stage": "eval", "bal": 24100}      # a removed account: never shown (not in mf.a)
+    ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+    p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
+    p.wait_for_selector(".xa-tile", timeout=30000)
+    p.evaluate("""([post, biz]) => { const w = document.getElementById('wall'); window.__wall.destroy();
+      window.__wall = window.NQX.accounts.mount(w, { base: './', feed: { lite: JSON.parse(post), home: {}, biz: JSON.parse(biz), payday: null, forecast: null } }); }""",
+               [json.dumps(d), AK.read(BIZ)])
+    p.wait_for_function("document.getElementById('wall').dataset.state === 'live' && document.querySelectorAll('.xa-tile').length > 0", timeout=30000)
+    p.wait_for_timeout(300)
+    T = {x["key"]: x for x in p.evaluate(TILES)}
+    check("e. trimmed post: 25K #2 ($25,019) and Rapid #1 ($24,995) read from life.acc, armed from the PC's ar block (not NO REPORT); the ghost row stays out",
+          T.get("fresh25", {}).get("bal", "").startswith("$25,019") and T.get("rapid1", {}).get("bal", "").startswith("$24,995")
+          and T.get("fresh25", {}).get("pill") == "ARMED" and T.get("rapid1", {}).get("pill") == "ARMED" and len(T) == 4, T)
+    cnt = p.evaluate("document.querySelector('.xa-count').textContent")
+    ev = p.evaluate("() => [...document.querySelectorAll('.xa-fleet .x-metric')].map((m) => [...m.children].map((c) => c.textContent)).find((x) => x[0] === 'Evals')")
+    check("e. ONE armed source (ar): 4 accounts · 4 armed; the fleet's Evals counts all 3 evals (of $6K)", cnt == "4 accounts · 4 armed" and ev and "of $6K" in ev[2], (cnt, ev))
+    a = T.get("atlas", {})
+    check("e. ATLAS: the ring = $ to the FIRST payout at MFFU's minimum ($1,350 - $401 = $949), labelled 1st payout",
+          a.get("ring") == "$949" and "1st payout" in p.evaluate("document.querySelector('.xa-tile[data-key=\"atlas\"] .x-ring__lbl').textContent"), a)
+    p.click('.xa-tile[data-key="atlas"]')
+    p.wait_for_timeout(450)
+    sh = p.evaluate("document.querySelector('.x-sheet.xa-sheet').textContent")
+    i1, i2 = sh.find("$250 at $1,350"), sh.find("$1,000 at $2,100")
+    check("e. the sheet says the same, in that order: 1st payout $250 at $1,350, then $1,000 at $2,100 (no 'ask the max' goal)",
+          0 <= i1 < i2 and "Our plan" in sh and "ask the max" not in sh and "To 1st payout" in sh, (i1, i2))
+    check("e. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_d(br, origin):
     ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
     p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
@@ -202,6 +235,7 @@ def main():
                 part_b(br, origin)
                 part_c(br, origin)
                 part_d(br, origin)
+                part_e(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
