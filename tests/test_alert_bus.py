@@ -566,6 +566,8 @@ def part_o(b):
         "atlas no start": AB.chat_class(AB.from_problem({"code": "atlas_no_start", "key": "acctb:nostart:2026-12-03:atlas", "soft": True},
                                                         {"title": "ATLAS 25K did not start", "body": "b"})),
         "back feed": AB.chat_class(AB.from_report({"key": "back:feed_stale", "title": "Back to normal", "body": "bars again"})),
+        "roll done": AB.chat_class({"kind": "remote", "key": "roll:done:2026-12-12", "title": "Roll done: MNQ 03-27"}),
+        "roll eve": AB.chat_class({"kind": "remote", "key": "rollauto:eve:2026-12-12", "title": "Tonight: TRADE HOME -> R (roll) after 5 PM"}),
     }
     want = {"entry": "entry", "exit": "exit", "report open": "entry", "day": "result", "week": "result", "passed": "result",
             "payout": "result", "feed stale": "info", "fast feed": "info", "restarted": "info", "clock": "info", "update": "info",
@@ -573,7 +575,7 @@ def part_o(b):
             "hedge": "emergency", "bot down": "emergency", "pc silent": "emergency", "dd": "emergency", "your call": "your_call",
             "test": "test", "remote answer": "asked", "unmanaged": "emergency", "7-day today": "emergency", "kill": "emergency",
             "floor": "emergency", "frozen": "emergency", "passed open": "emergency", "nt down": "emergency", "ka eve": "info",
-            "atlas no start": "info", "back feed": "info"}
+            "atlas no start": "info", "back feed": "info", "roll done": "info", "roll eve": "your_call"}
     bad = {k: (cls[k], v) for k, v in want.items() if cls[k] != v}
     check("o. every alert's class: entries / exits / results vs emergencies vs the rest", not bad, str(bad))
     s = N.merge({})

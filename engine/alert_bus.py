@@ -797,8 +797,13 @@ def chat_class(ev: dict) -> str:
         nt = str(ev.get("notify_type") or NOTIFY_TYPE.get(k) or "")
         if k == "test":
             return "test"
-        if k == "remote":
+        if k == "remote" and not key.startswith(("roll:", "rollauto:")):
             return "asked"
+        # red team w8-tgquiet-rt: engine/roll_auto borrows kind "remote" for its own notices (nobody asked for them): "Roll done",
+        # "Bars back on your chart" = the Updates spot; the roll-eve "TRADE HOME -> R tonight" is a hands-only step (no new entries
+        # until it is done) = the private ntfy topic + the app, like a "your call", never Telegram
+        if key.startswith("rollauto:eve:"):
+            return "your_call"
         if key.startswith("ka:entry"):                 # the 7-day keep-alive's own trade: an entry / exit like any other
             return "entry"
         if key.startswith("ka:result"):
