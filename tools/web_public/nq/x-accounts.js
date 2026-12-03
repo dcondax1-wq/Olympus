@@ -106,7 +106,7 @@ function consOf(kind, G, mf, pay) {
             text: `Best day ${usd(best)} = ${Math.round(fr * 100)}% of ${usd(base)} (max ${Math.round(C.rule * 100)}%)` + (ok ? '' : ` · ${usd(more)} more on other days`) }; })();
   const days = need === null ? { n, need: null, text: n === null ? 'Traded days: not sent' : `${n} traded day${n === 1 ? '' : 's'} (no minimum)`, ok: true }
     : { n, need, ok: n !== null && n >= need, text: n === null ? `Traded days: not sent (${need} needed)`
-      : `${n} traded day${n === 1 ? '' : 's'}${/funded/.test(kind) ? ' this cycle' : ''} · ${need} needed${n >= need ? ' ✓' : ` · ${need - n} to go`}` };
+      : `${n} traded day${n === 1 ? '' : 's'}${/funded/.test(kind) ? ' this cycle' : ''} · ${need} needed${n >= need ? ' · met' : ` · ${need - n} to go`}` };   // design: no text symbols
   return { cons, days };
 }
 
@@ -202,7 +202,7 @@ export function dateMath(t) {
   const co = p.coach || {};
   out.push(co.payouts_n > 0 ? `${co.payouts_n} payout${co.payouts_n === 1 ? '' : 's'} taken: the next one as soon as the cycle rules are met (every 2 days at most).`
     : co.eligible_from ? `First request allowed from ${payNice(co.eligible_from)} (48 h after the first funded trade).` : 'First request: 48 h after the first funded trade (none yet).');
-  for (const k of arr(p.checks)) out.push(`${k.ok ? '✓' : '×'} ${k.label}: ${k.text}`);
+  for (const k of arr(p.checks)) out.push({ ok: !!k.ok, text: `${k.label}: ${k.text}` });   // a check row: the sheet draws its check / close icon
   if (p.need && p.need.planText) out.push(p.need.planText);
   if (p.proj && p.proj.text) out.push('Projected: ' + p.proj.text);
   const it = idleText(p.trade_by, p.idle_days, payNice); if (it) out.push('Inactivity: ' + it.text);
@@ -314,8 +314,8 @@ let UID = 0;
 const FALLBACK = {
   age(ts, o) { const s = el('span', 'x-age xa-age'); const set = () => { const a = ts == null ? null : Date.now() / 1000 - ts; s.textContent = o && o.demo ? 'DEMO' : a === null ? 'no data' : A.ago(a); }; set(); return { el: s, update: set }; },
   sheet() {
-    const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', '✕'), body = el('div', 'x-sheet__body');
-    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    const back = el('div', 'x-sheet-back'), sh = el('div', 'x-sheet x-root xa-fsheet'), h = el('h2', 'x-sheet__title'), x = el('button', 'x-sheet__close', ''), body = el('div', 'x-sheet__body');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.appendChild(icon('x'));
     const hd = el('div', 'x-sheet__head'); hd.append(h, x); sh.append(hd, body); back.hidden = sh.hidden = true;
     let open = false; const key = (e) => { if (e.key === 'Escape') close(); };
     function close() { open = false; back.hidden = sh.hidden = true; document.removeEventListener('keydown', key); }
@@ -664,7 +664,7 @@ function sheetBody(T, demo) {
   // the payout / pass math (checks), then every rule folded
   out.push(el('h3', 'xa-h3', T.funded ? 'Payout math' : 'Pass math'));
   const ul = el('ul', 'xa-math');
-  for (const l of dateMath(T)) { const m = /^([✓×])\s*/.exec(l), li = el('li', m ? (m[1] === '✓' ? 'ok' : 'no') : ''); if (m) li.appendChild(icon(m[1] === '✓' ? 'check' : 'x')); li.appendChild(document.createTextNode(m ? l.slice(m[0].length) : l)); ul.appendChild(li); }
+  for (const l of dateMath(T)) { const chk = isObj(l), li = el('li', chk ? (l.ok ? 'ok' : 'no') : ''); if (chk) { li.appendChild(icon(l.ok ? 'check' : 'x')); li.setAttribute('aria-label', `${l.ok ? 'done' : 'not yet'}: ${l.text}`); } li.appendChild(document.createTextNode(chk ? l.text : l)); ul.appendChild(li); }
   out.push(ul);
   const det = el('details', 'xa-all'); det.appendChild(el('summary', null, 'All MFFU rules'));
   const R = RULES[T.kind], dl2 = el('dl', 'xa-rules'); for (const [a, b] of R ? R.rows : []) dl2.append(el('dt', null, a), el('dd', null, b));

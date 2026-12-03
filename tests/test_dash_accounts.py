@@ -68,6 +68,7 @@ def part_a():
     check("a. design v6 rule 1: --x-* tokens only (no raw hex in x-accounts.css / the ring colours), type on the 5 roles (11 / 14 / 18 / 24 or --x-t-*)",
           not hexes and not sizes and "var(--x-t-body)" in css, (hexes, sizes))
     check("a. reduced motion: every animation / transition off and the 3D tilt flattened", "@media (prefers-reduced-motion: reduce)" in css and "animation: none !important" in css and "transform: none !important" in css)
+    check("a. design: no text symbols for states (no ✓ × ✕ ✔ ✘ in the module: check / close icons or words)", not re.search(r"[✓×✕✔✘]", js), re.findall(r".{20}[✓×✕✔✘].{5}", js)[:3])
     check("a. text only through textContent (no innerHTML / insertAdjacentHTML / document.write)", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js + lab))
     imps = re.findall(r"from '\./([a-z_0-9]+)\.js", js)
     check("a. the maths is reused: nqdesk, clock7, acctcore, goals_model, roicore, payready", {"nqdesk", "clock7", "acctcore", "goals_model", "roicore", "payready"} <= set(imps), imps)
