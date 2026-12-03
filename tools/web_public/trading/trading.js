@@ -8,6 +8,7 @@ import * as T from '../olympus/truth.js';
 import * as DK from '../nq/nqdesk.js?v=19';
 import * as NB from '../nq/nqbars.js?v=b2';
 import * as PR from '../nq/payready.js?v=7';
+import * as LK from './leakcard.js?v=1';   // e5-leakcard: the leak ledger card (./leaks.json)
 import * as MG from './merged.js?v=1';     // round 3: Odeon reels + the Why study as cards   // nqdash3 round 2: payout readiness per funded account   // the PC's chart post (le-bars): an open trade's stop as it is now and the last price   // nqdash3: the accounts strip (the same cards as the NQ page)
 
 const O = window.OLYMPUS || null;
@@ -402,13 +403,19 @@ function watchMerged() {
     io.observe(card);
   }
 }
+// e5-leakcard 2026-12-02: the leak ledger (./leaks.json, nightly): drawn once, again on each refresh; a missing file says so plainly
+function renderLeaks() {
+  if (S.leakBusy) return; S.leakBusy = true;
+  getJSON('./leaks.json').then((j) => { try { LK.draw($('leaks'), LK.view(j), $('leakPill'), $('leakSrc')); } catch (_) { /* the rest of the page still draws */ } })
+    .finally(() => { S.leakBusy = false; });
+}
 function renderFiltered() { renderCal(); renderTrades(); renderEdge(); renderEquity(); renderDeep(); }
 function render() {
   model();
   $('demo').hidden = !S.demo;
   if (!S.srcPicked) { S.src = C.defaultSrc(S.rows); S.srcPicked = true; }
   if (S.acct !== 'all' && !S.srcPicked2) { S.srcPicked2 = true; if (C.liveAccounts(S.rows).some((a) => a.k === S.acct)) S.src = 'live'; }
-  renderBanner(); renderToday(); renderAccts(); renderPay(); watchMerged(); renderFilters(); renderFiltered(); renderStats(); renderRules(); renderTwins();
+  renderBanner(); renderToday(); renderAccts(); renderPay(); if (!S.leakAt || Date.now() - S.leakAt > 5 * 60000) { S.leakAt = Date.now(); renderLeaks(); } watchMerged(); renderFilters(); renderFiltered(); renderStats(); renderRules(); renderTwins();
   const n = C.counts(S.rows);
   say(`${S.live.head} ${n.live} live, ${n.paper} paper and ${n.backtest} backtest trades.${S.demo ? ' Example numbers, not real.' : ''}`);
   S.ready = true;
