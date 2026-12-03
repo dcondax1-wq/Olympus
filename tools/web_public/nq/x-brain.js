@@ -245,7 +245,8 @@ const chip = (sec, warn, bad, demo) => {
   const D = DZ();
   if (D && D.age) { try { return D.age(sec === null || sec === undefined ? null : AGE.now - sec, { now: AGE.now, fresh: Math.min(warn, 120), stale: bad, demo: !!demo }).el; } catch (_) { /* ours */ } }
   if (demo) return h('span', 'xb-age xb-age-demo', 'DEMO');
-  const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec !== null && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c;
+  if (sec === null || sec === undefined) return h('span', 'xb-age xb-age-none', 'no data');
+  const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c;
 };
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
@@ -491,7 +492,7 @@ function draw(root, M, S) {
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
-  const mind = panel({ title: 'Mind', icon: 'sparkle', ts: M.t, demo: S.demo, cls: 'xb-mind' });
+  const mind = panel({ title: 'Brain', icon: 'brain', ts: M.t, demo: S.demo, cls: 'xb-mind' });
   if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
