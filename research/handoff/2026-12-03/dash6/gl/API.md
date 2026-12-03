@@ -107,3 +107,12 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
   time is left; one view at a time. Its first draw comes in a later rAF, and at most ONE view draws its first frame per rAF.
   4 views mounting together at 4x CPU (software GL): worst long task 169 ms -> 80 ms (the rest is the lab's other animated views).
 - Ambient grid: the receding (diagonal on screen) lines are at 45% of the horizontals (streaks across cards).
+
+## Head 11 (QA / motion: the first-frame block)
+- Warm-up now does one hidden 1x1 draw per object (compile + link + buffer/texture upload), so a view's real first frame costs ~0 ms to render.
+- The drawing buffer, the ambient target and each view's 2D copy canvas are allocated outside frames.
+- Copy probe: before any view draws, two 64x64 test copies in idle time (the first pays the one-off pipeline flush off-frame, the
+  second is timed). Slow (> 2.5 ms) -> EVERY view draws direct (still ones too), so no readback ever lands in a frame.
+  `stats().copyProbeMs`, `stats().copySlow`.
+- Lab, software GL, no throttle: no x-gl rAF or idle callback over 20 ms. The one remaining ~150 ms task is three.js's own
+  module parse/evaluate (670 KB raw), which can't be split; it only happens after load + idle, when a view is within a screen.
