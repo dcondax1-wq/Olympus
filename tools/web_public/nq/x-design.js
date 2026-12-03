@@ -222,11 +222,12 @@
     if (W.NQX && W.NQX.icons) return W.NQX.icons.get(name, o);
     return el('span', 'x-ico', '•', { 'aria-hidden': 'true' });
   }
-  /* sechead({icon, title, sub, right: node}) - the section header (Command, Trade, ...) */
+  /* sechead({icon, kicker, title, sub, right: node}) - kicker = small gold caps above the title - the section header (Command, Trade, ...) */
   function sechead(o) {
     o = o || {};
     var h = el('header', 'x-sechead'), ic = el('span', 'x-sechead__ico', '', { 'aria-hidden': 'true' }), t = el('div', 'x-sechead__t');
     ic.appendChild(icon(o.icon || 'command')); h.appendChild(ic);
+    if (o.kicker) t.appendChild(el('span', 'x-sechead__kick', o.kicker));
     t.appendChild(el(o.level || 'h2', '', o.title || '')); if (o.sub) t.appendChild(el('p', '', o.sub)); h.appendChild(t);
     if (o.right) h.appendChild(o.right);
     return h;
@@ -557,7 +558,7 @@
     while (root.firstChild) root.removeChild(root.firstChild);
 
     // 1. hero + tiles (what screen 1 looks like)
-    var hs = section(root, 'command', 'Command', 'One glance: the day in $, then R. Tap and tilt the card.');
+    var hs = section(root, 'command', 'Command', 'One glance: the day in $, then R. Tap and tilt the card.'); hs.parentNode.replaceChild(sechead({ icon: 'command', kicker: 'Overview', title: 'Command', sub: 'One glance: the day in $, then R.' }), hs.parentNode.firstChild);
     var h = hero({ k: 'Today · all accounts', icon: 'bolt', usd: d.today.usd, r: d.today.r, demo: demo, sub: 'LIT +$512 · ATLAS +$131' });
     hs.appendChild(h.el);
     var tiles = el('div', 'x-grid');

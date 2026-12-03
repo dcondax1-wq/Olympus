@@ -24,6 +24,17 @@ Every v5 class and helper still works. v6 restyles them and adds the pieces belo
 9. Missing data shows "—" (`fmtUsd(null)`), never $0 or a green verdict. Fixture data shows `NQX.design.demoBadge()` or `card({demo: true})`. Never blank: `card({busy: true})` gives skeletons with a fixed height.
 10. Motion is design's tokens only (`--x-fast` 200, `--x-med` 280, `--x-slow` 350 ms, `--x-ease`, `--x-spring`), transform/opacity only. Reduced motion, `html.x-lowpower` and `html.x-calm` turn it off. 3D tilt is CSS only; WebGL goes through `NQX.gl.view` (gl lane).
 
+## Type: 5 roles only (critic round 0)
+`--x-t-caption` 11 (labels, small caps) · `--x-t-body` 14 · `--x-t-title` 18 · `--x-t-stat` 24 (tile values) · `--x-t-hero` 44-72 (the one hero).
+Numbers: `font-family: var(--x-display)` + `.x-num` (tabular). Radii: `--x-r-card` 20, `--x-r-tile` 14. `tests/test_dash_design.py` lints every `x-<lane>.css`: warn-only by default, `DASH_TYPE_LINT=strict` makes it fail.
+
+## Glass and blur (gl + motion)
+Cards are translucent with NO per-card blur, because blur over the animated x-gl background re-blurs every frame on an iPhone. Real blur only on `.x-glass--blur` (top bar), the dock and sheets. `html.x-lowpower` turns it off.
+
+## Age chip markup (the only one)
+`NQX.design.age(ts, {fresh: 120, stale: 900})` gives `<span class="x-age" data-age="live|min|stale|none|demo" role="status">LIVE | 7 min | STALE 14:02 | no data | DEMO</span>`.
+fresh/stale are seconds; for a daily file use `{fresh: 3600, stale: 26 * 3600}`. Never build your own.
+
 ## Tokens (all `--x-*`, zero specificity)
 | Group | Tokens |
 |---|---|
@@ -42,7 +53,7 @@ Every v5 class and helper still works. v6 restyles them and adds the pieces belo
 | Hero number | `x-hero` > `x-big--hero`, `x-hero__floor` light pool | `hero({k, usd, r, ts, demo, sub, icon})` returns `.set(usd, r, ts)` |
 | Odometer | `x-odo` > `x-odo__d` | `odometer(node, text)` |
 | Stat tile | `x-tile` > `__k` `__v` `__s` `__spark` | `tile({...})` |
-| Section header | `x-sechead` > `__ico` `__t` | `sechead({icon, title, sub, right})` |
+| Section header | `x-sechead` > `__ico` `__t` | `sechead({icon, kicker, title, sub, right})` |
 | Age chip | `x-age[data-age=live/min/stale/none/demo]` | `age(ts, {fresh, stale})` |
 | Expand | `details.x-expand` | `expand({summary, body, open})` |
 | Icon button | `x-ibtn` (44 px) | `ibtn(icon, label, onClick)` |
@@ -51,4 +62,4 @@ Every v5 class and helper still works. v6 restyles them and adds the pieces belo
 | Dock | `x-tabbar` (floating glass) > `x-tab` | `tabbar([{id, label, icon}], {value, onChange})` |
 | Hairline | `hr.x-hair` | |
 
-Dock icons in order: command, trade, accounts, brain, market, ports, journal, perf, system. The common set covers arrows, close/plus/check, info/alert, clock, bolt, refresh, share, settings, filter, search, eye, lock, shield, target, wallet, calendar, news, cpu, wifi, link, play/pause, trendUp/Down, dollar, flame, sparkle, layers, grid and more.
+Dock icons in order: command, trade, accounts, brain, market, ports, journal, perf, system. The common set covers arrows, close/plus/check, info/alert, clock, bolt, refresh, share, settings, filter, search, eye, lock, shield, target, wallet, calendar, news, cpu, wifi, link, play/pause, trendUp/Down, dollar, flame, sparkle, layers, grid, camera, sun, moon, bell, star, trophy, chat, rocket, warning, more (emoji replacements: ⚠ warning, 📸 camera, 🔗 share, ▶ play, ☀ sun, 🏆 trophy, 🔔 bell).

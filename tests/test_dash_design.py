@@ -47,8 +47,10 @@ def static():
     v6 = ["x-sechead", "x-hero", "x-tile", "x-tilt", "x-odo", "x-glass", "x-expand", "x-ibtn", "x-demo", "x-ico", "x-hair"]
     check("a. v6 components are in the CSS (section header, hero, tile, tilt, odometer, glass, expand, icon button, DEMO badge, icon, hairline)",
           all("." + c in core for c in v6), [c for c in v6 if "." + c not in core])
-    check("a. glass: backdrop blur behind @supports, solid under low power / reduced transparency",
-          "@supports ((-webkit-backdrop-filter" in core and "html.x-lowpower" in core and "prefers-reduced-transparency" in core)
+    check("a. glass: cards are translucent with no per-card blur (gl: re-blurs every frame); real blur only on .x-glass--blur / dock / sheet; solid under low power",
+          "@supports ((-webkit-backdrop-filter" in core and ".x-glass--blur {" in core and "html.x-lowpower" in core and "prefers-reduced-transparency" in core
+          and "backdrop-filter" not in re.search(r"\n\.x-card \{[^}]*\}", core).group(0))
+    check("a. 5 type roles + 2 radii tokens (critic round 0)", all(t in core for t in ("--x-t-caption: 11px", "--x-t-body: 14px", "--x-t-title: 18px", "--x-t-stat: 24px", "--x-t-hero:", "--x-r-card: 20px", "--x-r-tile: 14px")))
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
             "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
     miss = [k for k, v in toks.items() if f"{k}: {v};" not in css]
@@ -83,6 +85,25 @@ def static():
     pub = (js + lab_p.read_text(encoding="utf-8") + (NQ / "lab-style.html").read_text(encoding="utf-8") + (NQ / "x-icons.js").read_text(encoding="utf-8")).lower()
     check("a. public-safe: no BLITZ / acctc / acctrb / emails", not re.search(r"blitz|acctc|acctrb|@gmail|@[a-z]+\.com", pub))
     check("a. handoff docs: v5 README + v6 HOW_TO_USE_V6.md", (ROOT / "research/handoff/2026-12-03/dash/design/README.md").exists() and (ROOT / "research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md").exists())
+
+
+def type_lint():
+    """critic round 0: every lane's x-<lane>.css uses the 5 type roles (--x-t-caption 11, body 14, title 18, stat 24, hero) or another --x-* token.
+    Warn-only (prints the offenders); DASH_TYPE_LINT=strict makes it a FAIL."""
+    ok_px = {"11px", "14px", "18px", "24px"}
+    bad = {}
+    for f in sorted(NQ.glob("x-*.css")):
+        if f.name.startswith("x-design"):
+            continue
+        for m in re.finditer(r"font(?:-size)?\s*:\s*([^;}]+)", re.sub(r"/\*.*?\*/", "", f.read_text(encoding="utf-8"), flags=re.S)):
+            for v in re.findall(r"(?<![\w-])(\d+(?:\.\d+)?(?:px|rem|em))", m.group(1)):
+                if v not in ok_px and "var(--x-" not in m.group(1):
+                    bad.setdefault(f.name, set()).add(v)
+    rows = {k: sorted(v) for k, v in bad.items()}
+    if os.environ.get("DASH_TYPE_LINT") == "strict":
+        check("lint. lanes use only the 5 type roles (--x-t-*) or 11/14/18/24 px", not rows, rows)
+    else:
+        print("[INFO] type lint (warn-only; DASH_TYPE_LINT=strict to enforce):", rows or "every lane on the 5 roles")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -185,6 +206,7 @@ def browser():
 
 if __name__ == "__main__":
     static()
+    type_lint()
     browser()
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed")
