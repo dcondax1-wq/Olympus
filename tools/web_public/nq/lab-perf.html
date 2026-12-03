@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Performance Room lab</title>
+<!-- DASH v5 lane "perf": mounts window.NQX.perf alone. ?demo=1 = the fixture (x-perf.fixture.json, EXAMPLE numbers); without it = the real feeds. -->
+<link rel="stylesheet" href="x-design.css?v=1"><!-- the v5 design system (lane design; not in this branch) -->
+<link rel="stylesheet" href="x-perf.css?v=1">
+<style>
+  html, body { margin: 0; background: #000; color: #ebe9f1; }
+  body { padding: 14px 16px 40px; -webkit-text-size-adjust: 100%; }
+  .lab-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 1180px; margin: 0 auto 10px; font: 12px system-ui, sans-serif; color: #9a95a8; }
+  .lab-bar a { color: #f1c14b; min-height: 44px; display: inline-flex; align-items: center; }
+</style>
+</head>
+<body>
+<div class="lab-bar"><span>lab · x-perf</span><a id="swap" href="?demo=1">Show demo</a></div>
+<main id="room" aria-label="Performance room"></main>
+<script defer src="x-design.js?v=1"></script>
+<script src="../pc_feed.js?v=n12"></script><!-- the PC's public status post (newest fills "at"), as on the NQ page -->
+<script src="x-perf.js?v=1"></script>
+<script>
+(function () {
+  var demo = /[?&]demo=1\b/.test(location.search), a = document.getElementById('swap');
+  a.textContent = demo ? 'Show real data' : 'Show demo'; a.setAttribute('href', demo ? '?' : '?demo=1');
+  window.NQX.perf.mount(document.getElementById('room'), { base: './', demo: demo, eager: true });
+})();
+</script>
+</body>
+</html>
