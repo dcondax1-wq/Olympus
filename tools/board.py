@@ -171,7 +171,8 @@ def lite_live(lite: dict | None, plan_accounts=None) -> dict:
             k = B.plan_key(pa, ck, "") or key
             out[k] = {"balance": c.get("balance"), "room": c.get("room"), "floor": c.get("floor"), "to_pass": c.get("to_target"), "t": t,
                       "name": c.get("name"), "plan": c.get("plan"),
-                      "first_at_min": bool(B._d(c.get("funded")).get("first_at_min")),   # find-money: ATLAS's small first payout
+                      # e6-minfirst: an absent flag stays None (= min-first until payout #1, engine/mffu_view); the payouts count rides along
+                      "first_at_min": B._d(c.get("funded")).get("first_at_min"), "payouts_n": B._d(c.get("funded")).get("payouts_n"),
                       "stage": "funded" if st == "funded" or c.get("stage") == "funded" else "failed" if st in ("failed", "lost") else "eval"}
     at = B._f(lite.get("t")) or t
     for a in lite.get("accounts") or []:
@@ -329,13 +330,11 @@ def lines(board: dict, now=None) -> list:
         bal = B.usd(r.get("balance"))
         if "funded" in str(r.get("chip") or r.get("stage") or "").lower():   # MFFU sim-funded starts at $0 (CLAUDE.md): profit = balance;
             # print time only (audit D7): the stored / published row keeps the PC's own number
-            from engine.mffu_view import money_view
+            from engine.mffu_view import money_view, payout_line
             mv = money_view(r.get("balance"), r.get("floor"), r.get("room"), True, f"{r.get('plan') or ''} {r.get('name') or ''}",
-                            first_at_min=bool(r.get("first_at_min")))
-            if mv.get("balance") is not None:
-                bal = (f"{B.usd(mv['balance'])} (MFFU from $0, floor {B.usd(mv['floor'])}, payout +{B.usd(mv['payout_need'])} to the "
-                       f"{'first ' if mv.get('first_at_min') else ''}{B.usd(mv['payout_ask'])} request)" if mv.get("payout_need") else
-                       f"{B.usd(mv['balance'])} (MFFU from $0, floor {B.usd(mv['floor'])}, the {B.usd(mv.get('payout_ask'))} payout is ready)")
+                            first_at_min=r.get("first_at_min"), payouts_n=r.get("payouts_n"))
+            if mv.get("balance") is not None:   # e6-minfirst: "First payout: $250 at $1,350 ($467 to go). Then $1,000 at $2,100."
+                bal = f"{B.usd(mv['balance'])} (MFFU from $0, floor {B.usd(mv['floor'])}. {payout_line(mv)})"
         out.append(f"  {r.get('name')} | {r.get('plan') or '-'} | {stage} | {bal} | {B.usd(r.get('room'))} | "
                    f"{B.usd(r.get('to_pass'))} | {src} | {lt}")
     evs = [e for e in board.get("events") or [] if e.get("kind") != "balance" or e.get("src") != "bot"][:10]

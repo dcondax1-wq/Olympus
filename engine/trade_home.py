@@ -522,6 +522,7 @@ MORE_TOOLS = (
     ("41", "Postcards stop", "tools/bat/POSTCARD_STOP.bat"),
     ("42", "NinjaTrader folder out of OneDrive", "tools/bat/NT_OFF_ONEDRIVE.bat"),   # day-ops2: the health check's OneDrive WARN
     ("43", "Restore on a new PC (from the weekly backup)", "tools/bat/RESTORE_NEW_PC.bat"),   # day-ops2: disaster recovery
+    ("44", "GitHub token (private repo, once)", "tools/bat/GITHUB_TOKEN.bat"),   # day-privaterepo: docs/GO_PRIVATE.md
 )
 
 

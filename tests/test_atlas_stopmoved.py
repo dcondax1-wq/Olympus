@@ -281,8 +281,12 @@ def part_e(tmp):
     os.makedirs(d)
     json.dump({"order_problem": {"t": ET0 + 60, "text": "entry REJECTED"}}, open(os.path.join(d, "ninjatrader_state_blitzlane.json"), "w"))
     json.dump({"order_problem": {"t": ET0 + 30, "text": "entry REJECTED"}}, open(os.path.join(d, "ninjatrader_state_acctb.json"), "w"))
+    for tag in ("acctc", "acctrb", "acctrb2", "acctrb3"):   # e6-hideblitz: BLITZ's account C + BLITZ on each Rapid (engine/rapid_blitz "acctrb*")
+        json.dump({"order_problem": {"t": ET0 + 90, "text": "stop moved"}}, open(os.path.join(d, f"ninjatrader_state_{tag}.json"), "w"))
+    json.dump({"order_problem": {"t": ET0 + 20, "text": "entry REJECTED"}}, open(os.path.join(d, "ninjatrader_state_acctr2.json"), "w"))
     op = PR.order_problems(os.path.join(tmp, "repb"), now=ET0 + 600)
-    check("E: BLITZ's lane never appears in the public 'op' block", op and list(op) == ["atlas"], op)
+    check("E: BLITZ's lanes (blitzlane, account C acctc, BLITZ on the Rapids acctrb / acctrb2 / acctrb3) never appear in the public 'op' "
+          "block; the Rapid #2's ATLAS lane does", op and list(op) == ["atlas", "acctr2"], op)
 
 
 def main():

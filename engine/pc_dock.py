@@ -443,6 +443,19 @@ def _bars(day: str, folder: str | None = None, frames: dict | None = None) -> di
         return {}
 
 
+def _bar_info(path: str, b: bytes) -> dict:
+    """e5-datapath 2026-12-02: rows / first / last of a bars/ file, the fields tools/data_pull.gather needs to import the day
+    (the ntfy route's datapipe.manifest has them; without them a pc-data day was never imported). {} for other files / bad bytes."""
+    if not path.startswith("bars/"):
+        return {}
+    try:
+        from . import pcbars
+        f = pcbars.decode(b)
+        return {"rows": int(len(f)), "first": int(f["time"].min()) if len(f) else None, "last": int(f["time"].max()) if len(f) else None}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def _lines_gz(lines) -> bytes:
     return dp.gz(("\n".join(lines) + ("\n" if lines else "")).encode("utf-8"))
 
@@ -525,7 +538,8 @@ def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, s
         del files[p]
     lo, hi = day_window(day)
     m = {"v": VERSION, "day": day, "made_t": now, "partial": now < hi, "files": {p: {"bytes": len(b), "sha256":
-         hashlib.sha256(b).hexdigest()[:16]} for p, b in sorted(files.items())}, "counts": counts, "withheld": withheld,
+         hashlib.sha256(b).hexdigest()[:16], **_bar_info(p, b)} for p, b in sorted(files.items())}, "counts": counts, "withheld": withheld,
+         "chart": safe(dp.chart_contracts, folder, default={}) or {},          # e5-datapath: the cloud's import needs the contract
          "lanes": sorted(set(san.lanes.values())), "code": safe(dp._code_version, root),
          "privacy": "accounts named by lane; no balances, paths, e-mails, user names; leak-checked"}
     if extra:
@@ -533,6 +547,7 @@ def build_day(day: str, root: str = ROOT, folder: str | None = None, now=None, s
     mb = json.dumps(m, indent=1, sort_keys=True, default=str).encode("utf-8")
     if san.leaks(mb):                                   # red team: the manifest is checked too (lanes / withheld texts)
         m["lanes"], m["withheld"] = [], {k: "withheld (privacy)" for k in withheld}
+        m["chart"] = {k: v for k, v in (m.get("chart") or {}).items() if not san.leaks(json.dumps(v).encode("utf-8"))}
         mb = json.dumps(m, indent=1, sort_keys=True, default=str).encode("utf-8")
     files["manifest.json"] = mb
     return files

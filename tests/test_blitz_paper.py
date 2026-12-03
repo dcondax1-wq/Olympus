@@ -107,7 +107,7 @@ def main() -> int:
     BP.loop(td3, clock=lambda: et("2026-11-30", "16:11"), sleep=lambda s: None)
     check("d8 the loop exits itself after 16:10 ET", (json.load(open(os.path.join(td3, "data", "blitz_paper_run.json"))) or {}).get("stopped") is True)
     # e ------------------------------------------------------------------------------------------------
-    pl = lambda bp: next(p for p in PCC.pillars({}, {}, {}, True, bp) if p[0] == "BLITZ")
+    pl = lambda bp: next(p for p in PCC.pillars({}, {}, {}, True, bp) if PCC.is_lane(p))
     check("e1 fresh paper report: p4 BLITZ = paper", pl({"paper": True, "fresh": True, "today_n": 2})[1] == "paper", pl({"paper": True, "fresh": True}))
     check("e2 stale / error / absent: the old 'off' words", all(pl(b)[1] == "off" for b in (None, {"paper": True, "fresh": False}, {"paper": True, "fresh": True, "error": "x"})))
     # f ------------------------------------------------------------------------------------------------

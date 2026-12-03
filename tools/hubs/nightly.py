@@ -1,0 +1,211 @@
+"""The Market Brain's ONE nightly command (e5-nightly 2026-12-02): fresh PC bars in, every hub rebuilt, yesterday graded, index.
+
+    python -X utf8 tools/hubs/nightly.py              pull + build + grade + leak ledger + index (cloud, after 19:25 ET)
+    python -X utf8 tools/hubs/nightly.py --no-pull    skip the data pull (data/ already fresh)
+    python -X utf8 tools/hubs/nightly.py --day 2026-12-02 --only dayplan,news
+    python -X utf8 tools/hubs/nightly.py --dry-run    say the steps, run nothing
+
+Steps (each one in its own child process with a time limit; one failing never stops the next; never raises):
+  1. pull    tools/data_pull.py --nightly: the PC's NinjaTrader bars (ntfy answer + branch pc-data), its chart posts, CBOE / GEX /
+             VIX, data/pull_status.json. Futures only (the PC's own bars), never Yahoo / CFD.
+  2. hubs    tools/hubs/build_<id>.py for the 7 hubs. A hub whose new file is missing / not JSON / the wrong id gets its OLD file
+             back (the phone never shows a broken hub); its status says "kept old".
+  3. grade   tools/hubs/grade_all.py --day <the last finished session> -> nq/hubs/today_grade.json, then that day's line is
+             added to nq/hubs/scores.json (history: one row a day, newest last, 120 days, re-grading a day replaces its row).
+  4. leaks   tools/leak_ledger.py when it is in this checkout (branch find-leak-ledger) -> trading/leaks.json.
+  5. index   nq/hubs/index.json: the 7 hub ids (fixed order, what market.html reads), asof, and "nightly" = each step's status.
+Read-only on trading: it reads data/ and writes only data/ (step 1), tools/web_public/nq/hubs/*.json and trading/leaks.json.
+Nothing here imports the bot, arms, routes, or touches control/ or live_model*.json (tests/test_hubs_nightly.py checks it).
+After it: publish (python tools/gh_publish.py) so the phone gets the files; the lead schedules both (docs/HUBS_NIGHTLY.md).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+HUBS_DIR = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
+ET = ZoneInfo("America/New_York")
+IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
+SCORES_KEEP = 120
+LIMITS = {"pull": 1500, "hub": 900, "grade": 900, "leaks": 600}                          # seconds per child
+
+
+def _now_et(now=None) -> dt.datetime:
+    return dt.datetime.fromtimestamp(now if now is not None else time.time(), ET)
+
+
+def run_child(args: list, timeout: int, cwd: str = ROOT) -> dict:
+    """Run one step as a child (python -X utf8 ...). -> {"ok", "rc", "s", "tail"}. Never raises."""
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run([sys.executable, "-X", "utf8", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        out = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+        return {"ok": r.returncode == 0, "rc": r.returncode, "s": round(time.monotonic() - t0, 1), "tail": out[-1][:160] if out else ""}
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "rc": None, "s": timeout, "tail": f"stopped after {timeout} s"}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "rc": None, "s": round(time.monotonic() - t0, 1), "tail": f"{e.__class__.__name__}: {e}"[:160]}
+
+
+def _read(path: str):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def valid_hub(path: str, hid: str) -> bool:
+    """The file a hub builder left is usable on the phone: JSON object, its own id (or no id), not empty."""
+    b = _read(path)
+    if not b:
+        return False
+    try:
+        d = json.loads(b.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(d, dict) and bool(d) and d.get("id", hid) == hid
+
+
+def build_hub(hid: str, hubs_dir: str = HUBS_DIR, runner=None) -> dict:
+    """Rebuild one hub; a broken result is replaced by the old file (byte for byte)."""
+    path = os.path.join(hubs_dir, f"{hid}.json")
+    old = _read(path)
+    r = (runner or _hub_runner)(hid)
+    if valid_hub(path, hid):
+        r["changed"] = _read(path) != old
+        return r
+    if old is not None:
+        with open(path, "wb") as fh:
+            fh.write(old)
+    r.update(ok=False, kept_old=old is not None, tail=((r.get("tail") or "") + " | new file unusable: old one kept")[-200:])
+    return r
+
+
+def _hub_runner(hid: str) -> dict:
+    return run_child([os.path.join("tools", "hubs", f"build_{hid}.py")], LIMITS["hub"])
+
+
+def last_finished_day(now=None) -> str:
+    """The newest weekday CME session closed by now (17:00 ET)."""
+    e = _now_et(now)
+    d = e.date() if e.hour >= 17 else e.date() - dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def add_score(grade: dict, scores_path: str, keep: int = SCORES_KEEP) -> dict:
+    """today_grade.json -> one row in scores.json (re-grading a day replaces its row). -> the scores dict written."""
+    try:
+        with open(scores_path, encoding="utf-8") as fh:
+            sc = json.load(fh)
+        if not isinstance(sc, dict) or not isinstance(sc.get("days"), list):
+            raise ValueError
+    except (OSError, ValueError):
+        sc = {"id": "scores", "days": []}
+    day = str(grade.get("day") or "")
+    if not day:
+        return sc
+    row = {"day": day, "right": int(grade.get("right") or 0), "calls": int(grade.get("calls") or 0),
+           "hubs": {h.get("id"): [int(h.get("right") or 0), int(h.get("calls") or 0)] for h in grade.get("hubs") or []
+                    if isinstance(h, dict) and h.get("id")}}
+    days = [r for r in sc["days"] if isinstance(r, dict) and r.get("day") != day] + [row]
+    days = sorted(days, key=lambda r: r["day"])[-keep:]
+    right, calls = sum(r["right"] for r in days), sum(r["calls"] for r in days)
+    sc = {"id": "scores", "days": days, "right": right, "calls": calls,
+          "text": f"{right} of {calls} proven calls right over {len(days)} day(s)" if calls else "no scored calls yet",
+          "src": "tools/hubs/nightly.py (grade_all.py per day)"}
+    tmp = scores_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(sc, fh, indent=1)
+        fh.write("\n")
+    os.replace(tmp, scores_path)
+    return sc
+
+
+def write_index(hubs_dir: str, status: dict, now=None) -> dict:
+    ix = {"hubs": list(IDS), "asof": _now_et(now).isoformat(timespec="seconds"), "nightly": status}
+    p = os.path.join(hubs_dir, "index.json")
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(ix, fh, indent=1)
+        fh.write("\n")
+    os.replace(tmp, p)
+    return ix
+
+
+def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=None, child=None, now=None,
+            leaks_script: str | None = None, say=print) -> dict:
+    """Every step in order -> the status dict (also stored in index.json "nightly"). runner(hid) / child(args, timeout): tests."""
+    child = child or run_child
+    st = {"started": _now_et(now).isoformat(timespec="seconds"), "steps": {}}
+    if pull:
+        st["steps"]["pull"] = r = child([os.path.join("tools", "data_pull.py"), "--nightly"], LIMITS["pull"])
+        say(f"pull: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
+    hubs = {}
+    for hid in IDS:
+        if only and hid not in only:
+            continue
+        r = build_hub(hid, hubs_dir, runner or (lambda h: child([os.path.join("tools", "hubs", f"build_{h}.py")], LIMITS["hub"])))
+        hubs[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
+        say(f"hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
+    st["steps"]["hubs"] = hubs
+    gday = day or last_finished_day(now)
+    gp = os.path.join(hubs_dir, "today_grade.json")
+    r = child([os.path.join("tools", "hubs", "grade_all.py"), "--day", gday, "--out", gp], LIMITS["grade"])
+    try:
+        with open(gp, encoding="utf-8") as fh:
+            g = json.load(fh)
+        if r["ok"] and g.get("day") == gday:
+            sc = add_score(g, os.path.join(hubs_dir, "scores.json"))
+            r["text"] = f"{gday}: {g.get('text')} ({sc.get('text')})"
+        else:
+            r.update(ok=False, text=f"{gday}: not graded")
+    except (OSError, ValueError):
+        r.update(ok=False, text=f"{gday}: no today_grade.json")
+    st["steps"]["grade"] = {k: r.get(k) for k in ("ok", "s", "text", "tail")}
+    say(f"grade: {r.get('text')}")
+    ls = leaks_script if leaks_script is not None else os.path.join(ROOT, "tools", "leak_ledger.py")
+    if ls and os.path.exists(ls):
+        r = child([os.path.relpath(ls, ROOT)], LIMITS["leaks"])
+        st["steps"]["leaks"] = {k: r.get(k) for k in ("ok", "s", "tail")}
+        say(f"leak ledger: {'ok' if r['ok'] else 'FAILED'} ({r.get('tail')})")
+    else:
+        st["steps"]["leaks"] = {"ok": None, "tail": "tools/leak_ledger.py not in this checkout"}
+    bad = [k for k, v in hubs.items() if not v.get("ok")]
+    st["ok"] = not bad and st["steps"]["grade"]["ok"] and (st["steps"].get("pull") or {"ok": True})["ok"]
+    st["failed"] = bad
+    st["finished"] = _now_et().isoformat(timespec="seconds")
+    write_index(hubs_dir, st, now)
+    say(f"index: {len(IDS)} hubs, {len(bad)} failed{(': ' + ', '.join(bad)) if bad else ''} -> nq/hubs/index.json")
+    return st
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Market Brain nightly: pull, build every hub, grade yesterday, index")
+    ap.add_argument("--no-pull", action="store_true")
+    ap.add_argument("--only", default=None, help="comma list of hub ids")
+    ap.add_argument("--day", default=None, help="the day to grade (default: the last finished session)")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+    only = [x.strip() for x in a.only.split(",")] if a.only else None
+    if a.dry_run:
+        print("steps: " + ("pull (data_pull --nightly), " if not a.no_pull else "") + "hubs " + ",".join(only or IDS)
+              + f", grade {a.day or last_finished_day()}, leak ledger (if present), index")
+        return 0
+    st = nightly(pull=not a.no_pull, only=only, day=a.day)
+    return 0 if st["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

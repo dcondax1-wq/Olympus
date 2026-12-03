@@ -91,7 +91,7 @@ MFFU_SIZES = {"50K": {"start": 50000.0, "mll": 2000.0, "lock": 100.0, "buffer": 
               "25K": {"start": 25000.0, "mll": 1000.0, "lock": 100.0, "buffer": 1100.0, "max": 1000.0, "min": 250.0}}   # = pc_feed.js MFFU
 
 
-def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=None, start=None, first_at_min: bool = False) -> dict:
+def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=None, start=None, first_at_min=None, payouts_n=None) -> dict:
     """MFFU's own terms (owner 2026-11-20, CLAUDE.md): a sim-FUNDED account starts at $0 and MFFU shows its profit as the balance
     (ATLAS funded "$401", not $25,401). Python twin of tools/web_public/pc_feed.js mffuView: a funded balance still in eval terms
     (> half the start) is shifted by the start; one already in MFFU terms is kept; the floor moves with it (room unchanged,
@@ -110,12 +110,30 @@ def money_view(balance=None, floor=None, room=None, funded: bool = False, plan=N
     nb = round(b - shift, 2)
     nf = round(fl - shift, 2) if fl is not None else (round(nb - rm, 2) if rm is not None else -R["mll"])
     nf = min(nf, R["lock"])
-    # the payout goal = the max request (CLAUDE.md: $1,000 on a 25K at $2,100); find-money 2026-12-02: a first payout at MFFU's
-    # minimum (owner 2026-11-23, ATLAS: engine/funded_life first_at_min) = the minimum above the buffer ($250 at $1,350 on a 25K)
-    ask = R["min"] if first_at_min else R["max"]
+    # the payout goal (owner 2026-11-23, docs/ACCOUNT_RULES.md 'Bot extras'): the FIRST payout at MFFU's minimum above the buffer ($250 at
+    # $1,350 on a 25K, $500 at $2,600 on a 50K), then the max request ($1,000 at $2,100 / $2,000 at $4,100). e6-minfirst (lead 12-03):
+    # min-first is the DEFAULT until payout #1 is recorded; a missing first_at_min flag = min-first, only an explicit False keeps the max
+    mf = first_at_min is not False and not ((_f(payouts_n) or 0) > 0)
+    ask = R["min"] if mf else R["max"]
     at = R["buffer"] + ask
     return {"balance": nb, "floor": nf, "room": rm if rm is not None else round(nb - nf, 2), "mffu": bool(shift),
-            "payout_at": at, "payout_ask": ask, "payout_need": max(0.0, round(at - nb, 2)), "first_at_min": bool(first_at_min)}
+            "payout_at": at, "payout_ask": ask, "payout_need": max(0.0, round(at - nb, 2)), "first_at_min": mf,
+            "then_ask": R["max"] if mf else None, "then_at": R["buffer"] + R["max"] if mf else None}
+
+
+def payout_line(mv: dict) -> str:
+    """One plain line from money_view: "First payout: $250 at $1,350 ($467 to go). Then $1,000 at $2,100." before payout #1,
+    "Next payout: $1,000 at $2,100 ($1,217 to go)." after it. "" when it is not a funded view."""
+    mv = mv if isinstance(mv, dict) else {}
+    if mv.get("payout_at") is None:
+        return ""
+    def m(v):
+        return f"${_f(v):,.0f}"
+    need = _f(mv.get("payout_need")) or 0.0
+    left = "ready" if need <= 0 else f"{m(need)} to go"
+    if mv.get("first_at_min"):
+        return f"First payout: {m(mv['payout_ask'])} at {m(mv['payout_at'])} ({left}). Then {m(mv['then_ask'])} at {m(mv['then_at'])}."
+    return f"Next payout: {m(mv['payout_ask'])} at {m(mv['payout_at'])} ({left})."
 
 
 def _days_stats(days: list, balance, start, start_bal=None) -> dict:

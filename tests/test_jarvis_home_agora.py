@@ -143,9 +143,10 @@ def part_d():
 def part_e():
     page = read(JV, "index.html")
     css = read(JV, "jarvis.css")
-    check("e. index.html: the home cards mount (#htoday + home-cards.js module) and the Jarvis CSS is versioned", 'id="htoday"' in page and 'src="./home-cards.js?v=' in page and "jarvis.css?v=j24" in page)
+    css_all = css + (read(JV, "sheets.css") if os.path.exists(os.path.join(JV, "sheets.css")) else "")   # f2-budget: the toast + sheet rules live in sheets.css
+    check("e. index.html: the home cards mount (#htoday + home-cards.js module) and the Jarvis CSS is versioned", 'id="htoday"' in page and 'src="./home-cards.js?v=' in page and "jarvis.css?v=j25" in page)
     check("e. the What's new note is a slim banner in the page flow (#wnb, dismissible), not a toast over the top card; toasts sit above the dock",
-          "function banner(" in page and "banner('Every app is its own dashboard" in page and ".wnb {" in css and "bottom: calc(var(--stack) + 8px)" in css and "top: auto" in css)
+          "function banner(" in page and "banner('Every app is its own dashboard" in page and ".wnb {" in css and "bottom: calc(var(--stack) + 8px)" in css_all and "top: auto" in css_all)
     hc = read(JV, "home-cards.js")
     check("e. home-cards.js: opens apps and asks only through the shell's [data-app] / [data-say] (no direct trading call), escapes everything, never blank", 'data-app="' in hc and "data-say" in hc and "esc(" in hc and "skeleton();" in hc and "set(first, m.tiles.map(" in hc and "No bot report yet" in hc)
     check("e. every tap target on the new cards is 44 px", all(x in css for x in (".hc-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px", ".hc-chip { min-height: 44px", ".hc-more { min-height: 44px")))

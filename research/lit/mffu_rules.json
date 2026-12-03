@@ -1172,14 +1172,16 @@
   },
   "live": {
    "value": {
-    "path": "not published for Rapid EOD (plain Rapid: automatic at $10,000 net in one day or the risk team)",
+    "path": "same as standard Rapid (MFFU's Rapid EOD 25K + DLL pages, 2026-12-02): automatic at $10,000 net in one day (profit above $10,000 that day forfeited) or the Risk Management Team's sole discretion",
     "sim_during_live": "not allowed"
    },
-   "status": "unknown",
+   "status": "confirmed",
    "source": [
-    "https://help.myfundedfutures.com/en/articles/13134718-understanding-rapid-live"
+    "https://help.myfundedfutures.com/en/articles/13134718-understanding-rapid-live",
+    "https://help.myfundedfutures.com/en/articles/16727601-rapid-eod-25k-a-comprehensive-look",
+    "https://help.myfundedfutures.com/en/articles/18337038-rapid-eod-with-dll-a-detailed-look"
    ],
-   "checked": "2026-11-20"
+   "checked": "2026-12-02"
   },
   "live_rules_2026_11_22": {
    "value": {

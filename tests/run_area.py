@@ -57,6 +57,8 @@ AREAS = {
     "board": ["board", "payout_coach", "bots_back", "live_link", "edge_chip", "zeus_hub", "help_page", "decide"],                                       # night-board 2026-11-17: the Board (docs/BOARD.md)
     "journal": ["journal_edge", "journal_build", "journal_page", "kronos_page", "apollo_page", "kratos_page", "kairos_page", "odeon_page"],   # night-botgap 2026-11-18: the trade-journal apps + Mnemosyne's "The bot's edge"
 }
+AREAS["pc"].append("srvflag")   # f1-srvflag 2026-12-02: a running bot never posted as "server down" (tools/pc_report.server_up / ck)
+AREAS["fleet"].append("roomtext")   # f1-roomtext 2026-12-03: extra accounts' shown room / balance follow NinjaTrader
 AREAS["factory"] = ["factory"]   # empire-factory 2026-11-30: the strategy factory (tools/factory, research/factory/SPEC.md)
 # audit D6 (2026-11-22): the PC self-test's suites that sat in no area (cloud landings never ran them)
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
@@ -81,12 +83,14 @@ AREAS["pc"] += [m for m in ("start_api", "launch_checklist", "nt_outgoing", "nt_
                              "new_accounts", "go", "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename")
                  if m not in AREAS["pc"]]   # night-startfix 2026-11-22 (audit Package D): the PC self-test's suites, run at landing too
 AREAS["pc"].append("pc_dock")     # wave-datadock 2026-12-02: PC -> branch pc-data (engine/pc_dock.py, tools/pc_data.py)
+AREAS["pc"].append("pc_dock_bars")   # e5-datapath 2026-12-02: a pc-data day imports into data/ (rows + chart contract in the dock manifest)
 AREAS["pc"] += ["task_audit"]   # night-tasks 2026-11-23: one report runner (tools/task_audit.py, pc_report's 5-min gap)
 AREAS["pc"].append("brain_feed")    # day-brain-feed 2026-11-24: the Brain app feed on the PC report (engine/brain_feed.py, ext block bf)
 AREAS["pc"] += ["arm_report", "arm_rt"]   # day-armfix 2026-11-22 + red team 2026-11-23: START summary, ATLAS funded rename (keeps every number)
 AREAS["pc"] += ["nt_socket", "le_bridge_cs"]   # big-execution 2026-11-26: socket order bridge prototype (paper only; engine/nt_socket.py + ninjatrader/LE_Bridge.cs)
 AREAS["pc"].append("self_heal_pc")    # night-selfheal 2026-11-20: the PC self-heal (engine/self_heal.py, docs/SELF_HEAL.md); its own line
-AREAS["pc"].append("remote_ctl")      # night-phonectl 2026-11-20: phone remote through the backup repo (olympus/control, engine/remote_ctl.py)
+AREAS["pc"].append("remote_ctl")
+AREAS["pc"].append("gh_auth")         # day-privaterepo 2026-12-02: the private-repo token (engine/gh_auth.py, docs/GO_PRIVATE.md)      # night-phonectl 2026-11-20: phone remote through the backup repo (olympus/control, engine/remote_ctl.py)
 AREAS["pc"] += ["trading_home"]   # 2026-11-22: TRADE_HOME.bat menu (engine/trade_home.py), add-account prices, nq/trading_home.html at 390x844
 AREAS["pc"] += ["nqops", "pc_always_on"]   # day-nqops 2026-11-21: Sunday/daily preflight, cloud pre-open push, the MFFU 7-day clock (engine/preflight.py, engine/clock7.py, nq/clock7.js); the PC always-on tool (tools/pc_always_on.py)
 AREAS["pc"].append("ready")         # day-ready 2026-11-22: READY / NOT READY self-check (engine/readiness.py, tools/ready_check.py, the "rd" status block)
@@ -129,6 +133,8 @@ AREAS["nq"].append("nq_of")             # night-nq-of 2026-11-27: the order-flow
 AREAS["nq"].append("nq_week")           # day-weekreview 2026-11-27: Week in Review (nq/week.*, tools/week_review.py); its own line
 AREAS["nq"].append("nq_chart_pro")      # night-nq-chart 2026-11-27: chart levels / sweeps / honest age
 AREAS["nq"].append("hub_dayplan")       # brain-dayplan 2026-12-02: hub dayplan (tools/hubs/build_dayplan.py: London + NY day plan, walk-forward scored, no look-ahead)
+AREAS["nq"].append("hubs_nightly")   # e5-nightly 2026-12-02: tools/hubs/nightly.py (pull + 7 hubs + grade -> scores.json + index; never touches trading)
+AREAS["nq"].append("hubs_presession")   # e5-presession 2026-12-02: tools/hubs/presession.py (cloud day plan at 01:55 / 09:25 ET from the PC chart posts; never touches trading)
 AREAS["nq"].append("nq_live_trades")    # night-nq-live 2026-11-27: live trades page (nq/live.*)
 AREAS["pc"].append("of_conflog")        # night-of-conflog 2026-11-27: per-trade order-flow confluence log (engine/of_conflog.py)
 AREAS["pc"].append("missed_alarm")      # night-missedalarm 2026-11-27: one "not armed" line a day + ~$ size hint (engine/live_guard)
@@ -177,6 +183,7 @@ AREAS["pc"].append("trade_alerts")    # night-tradealerts 2026-11-20: entry + ex
 AREAS["board"].append("phone_fit")    # night-tradealerts 2026-11-20: ZEUS / MFFU / Trading / Board at 390 + 430 px with the iPhone safe areas (browser); its own line
 AREAS["board"].append("steps_page")   # night-ownersteps 2026-11-20: hub/steps.html "Your steps" (browser part under the lock); its own line
 AREAS["olympus"].append("home_fx")          # night-effects 2026-11-20: the living hero on the Gate + Doors (tests/test_home_fx.py)
+AREAS["olympus"].append("supercore")        # day-supercore 2026-12-03: the Home's opening film (olympus/supercore.js, tests/test_supercore.py)
 AREAS["nq"].append("nqdeep")                # night-nqdash2 2026-11-20: Trading deep dive / MFFU payout ranges / NQ news week
 AREAS["money"].append("business_taxes")
 AREAS["money"].append("account_rules")   # day-taxes 2026-11-20: bot constants = research/lit/mffu_rules.json (docs/ACCOUNT_RULES.md)   # day-taxes 2026-11-20: Taxes page + keep-the-most waterfall (tools/money/keep_most.py)
@@ -229,6 +236,12 @@ PARTS["second_route"] = [(k, [f"--part={k}"]) for k in ("a", "b1", "b2", "c", "d
 AREAS["nq"].append("second_route")      # ATLAS's routed entries / exits through the PC bot: in the nq landing, by parts
 SLOW.add("second_route")
 SLOW.add("lit_live")   # night-reds 2026-11-22: the whole replay (9,923 intraday polls) takes ~15-25 min, so 900 s cut it off as "93 failed"; alone it is OK
+BUDGETS = {"lit25_replay": 2400}   # f2-pcreds 2026-12-03: suites that need their own floor (seconds), whatever --budget is: the lit25 Sim replay needs ~2,400 s (red-team diagnosis 2026-12-03; 900 s cut it off)
+
+
+def budget_for(n: str, base: float) -> float:
+    """the time budget of suite n: base (x3 for the slow browser suites), never under its own floor in BUDGETS"""
+    return max(base * (3 if n in SLOW else 1), BUDGETS.get(n, 0))
 
 
 AREAS["agency"].append("web_audit")         # day-web-audit 2026-11-20: tools/site_audit.py (prospect phone audit -> agency/audit/)
@@ -370,7 +383,7 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
 
     def plain(t):
         i, n, nm, args, _br = t
-        report(i, run_one(nm, a.budget * (3 if n in SLOW else 1), env, args))
+        report(i, run_one(nm, budget_for(n, a.budget), env, args))
 
     def browser_lane(ts):
         for i, n, nm, args, _br in ts:
@@ -380,13 +393,13 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
                 continue
             try:
                 if a.no_lock:
-                    r = run_one(nm, a.budget * (3 if n in SLOW else 1), env, args)
+                    r = run_one(nm, budget_for(n, a.budget), env, args)
                     how = "off"
                 else:
                     t0 = time.time()
                     with browser_lock.hold(a.lock, a.lock_wait) as how:
                         waited = time.time() - t0
-                        r = run_one(nm, a.budget * (3 if n in SLOW else 1), env, args)
+                        r = run_one(nm, budget_for(n, a.budget), env, args)
                     if waited >= 5:
                         g = (g + "; " if g else "") + f"lock wait {waited:.0f}s"
             except TimeoutError as e:
@@ -641,6 +654,7 @@ AREAS["pc"] += ["zerotouch"]      # night-zerotouch 2026-11-22: START phrase = k
 AREAS["pc"].append("zerotouch_rt")      # red team 2026-11-23: an old explicit keep-alive OFF sticks, NinjaTrader reopen back-off, no-console start
 AREAS["pc"] += ["zerotouch2", "zerotouch2_rt"]   # day-zerotouch2 2026-11-24 + red team: auto-park, phone inbox (newest by time), PC checklist
 AREAS["pc"].append("handsfree")
+AREAS["nq"] += [x for x in ("leak_ledger",) if x not in AREAS["nq"]]   # find-leak-ledger 2026-12-02: live vs backtest $ per bucket
 AREAS["pc"].append("ops2")   # day-ops2 2026-11-26: hands-free roll (LE_Feed shadow), OneDrive / clock in START, backup + restore sandbox   # day-handsfree 2026-11-25: Telegram commands, writers sandbox (git status stays clean), NinjaScript sync, reboot chain
 AREAS["pc"].append("ops2_rt"); AREAS["pc"].append("le_feed_hub_rt")   # red team 2026-11-26: gappy shadow never verifies, backups disarmed, LE_FeedHub heartbeat
 AREAS["pc"].append("zeroerr2")   # big-zeroerr2 2026-11-26: hang guard (a hung server restarted when flat in < 5 min), the sweep's clusters
@@ -715,6 +729,7 @@ AREAS["pc"].append("brain_xray")   # day-brains-feed 2026-11-27: the brain x-ray
 AREAS["pc"].append("msg_style")   # day-notify2 2026-11-30: ONE 2-line message style on every channel (Telegram, ntfy, the app)
 AREAS["pc"].append("notify2_rt")    # red team #51: per-account topic gate, no "flat time passed" = passed, prices kept
 AREAS["nq"] += [x for x in ("handclose", "handclose_extras") if x not in AREAS["nq"]]   # day-handclose(-extras) 2026-11-30/12-01: hand closes booked
+AREAS["nq"] += [x for x in ("hand_move",) if x not in AREAS["nq"]]   # find-leak-handmove2 2026-12-02: a target pulled in by hand booked at its fill
 AREAS["pc"].append("notify_audit")  # day-notify-fix 2026-12-01: every push kind through the real bus on all 4 channels, one sentence, no dupes
 AREAS["nq"].append("tpalert")      # day-tpalert 2026-12-01: the "your call" alert at +2.5R and turning (engine/tp_alert.py), read-only
 AREAS["nq"].append("pnl_page")   # h6-pnlcal 2026-12-02: nq/pnl.html P&L calendar page (pnlcore.js, pnl.js)
@@ -736,6 +751,38 @@ AREAS["pc"].append("find_money_combofunded")   # find-money 2026-12-02: the comb
 AREAS["fleet"].append("find_money_paylines")   # find-money 2026-12-02: ATLAS first payout line + the Rapid 30% pass line
 AREAS["fleet"].append("find_money_bestday")   # find-money 2026-12-02: one push when a Rapid eval day moves the 30% pass line
 AREAS["nq"].append("hub_orderflow")   # brain-orderflow 2026-12-02: order-flow brain hub (tools/hubs/of_brain.py, build_orderflow.py, grade_orderflow.py -> nq/hubs/orderflow.json)
+AREAS["pc"].append("nt_withdrawn_entry")   # find-bot 2026-12-02: a withdrawn entry that may still run blocks a 2nd entry (no double size)
+AREAS["pc"] += ["nt_withdrawn_late_report", "stale_closing_alert"]   # find-bot-stalealert 2026-12-02: a late withdrawn report is closed; a stuck close alerts once
+AREAS["pc"].append("nt_late_fill_shared")   # find-bot-stalealert3 2026-12-03: a late fill never closes another lane's trade
+AREAS["pc"].append("nt_add_withdrawn")   # find-bot 2026-12-02: a withdrawn scale-in add that ran anyway grows the bracket
+AREAS["pc"].append("safety_flat_gaps")   # find-bot 2026-12-02: wall-clock flat nets: early close, failing poll, leg tick error
+for _a in [a for a in AREAS if "account_b_start" in AREAS[a]]:   # find-bot 2026-12-02: ATLAS restored with an open trade but not started = loud
+    AREAS[_a].append("atlas_unmanaged")
+AREAS["pc"].append("nt_modify_entry")   # find-bot 2026-12-02: a stop move for one entry never moves another entry's stop
+AREAS["pc"].append("nt_kill_suffix")   # find-bot 2026-12-02: the account kill names an extra contract like every other close
+AREAS["pc"].append("roll_leftover")   # find-bot 2026-12-02: after the roll, a position on the old contract is never invisible
+AREAS["pc"].append("roll_eve")   # e3-rolleve 2026-12-03: roll eve safety net (engine/roll_auto.eve_check: LE_Feed not verified by 18:00 ET -> TRADE HOME R push)
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["fleet"].append("update_gate_news")   # e3-gatenews 2026-12-03: update gate news part (funded Rapid news-window probe, research/speed/news_probe.py)
+AREAS["fleet"].append("rapid_blitz_cap")   # e4-blitzcap 2026-12-02: BLITZ on the Rapid: the 30% best-day cap holds for the 20R target (OCO limit at the cap price)
+AREAS["pc"].append("blitz_grad_g2")   # e4-gradgate 2026-12-02: BLITZ 2-look graduation gate g2 behind a switch (default = the old 40-trade rule)
+AREAS["privacy"].append("public_lane_label")   # e4-publabel 2026-12-02: the hidden lane is "LAB" in the public status post (ck.pl), never its name
+
+
+AREAS["pc"].append("nt_shared_close")   # e7 2026-12-02: a no-bracket exit never blind-closes another lane's trade on a shared account
+AREAS["pc"].append("nt_alert_mask")   # e7 2026-12-02: the adapter's phone alerts carry ...last4, never the full account Name
+AREAS["pc"].append("nt_mini_size")   # e7 2026-12-02: a hand NQ mini (= 10 MNQ, any month) blocks the bot's entry / add on that account
+AREAS["pc"].append("nt_history_persist")   # e7 2026-12-02: the adapter's retired legs (exit fills) survive a restart
+AREAS["pc"].append("nt_modify_reset")   # e7 2026-12-02: a stop move after a NinjaTrader restart is never booked as working
+AREAS["fleet"].append("payout_detect")   # e2-paydetect 2026-12-03: a Rapid funded payout from NinjaTrader's cash drop, asked once (engine/payout_detect)
+AREAS["nq"].append("prop_cards")   # e6-prop 2026-12-03: Payout readiness card ("pr") on NQ Accounts + the red order-problem banner ("op" < 24 h) on the NQ home
+AREAS["nq"].append("rapid_slots_e6")   # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K named + their own cards on every page, money_audit / livegap / truth_check know them
+AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px with 3 Rapids + a passed 50K (no overflow, counts, passed card)
+AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_accounts", "dash_perf", "dash_cockpit", "dash_journal") if x not in AREAS["nq"]]   # DASH v5 2026-12-03: lab pages nq/lab-<lane>.html (x-<lane>.js/.css); nq/index.html untouched
+
+
+AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
+
+
 if __name__ == "__main__":
     sys.exit(main())
-AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)

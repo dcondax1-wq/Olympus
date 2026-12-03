@@ -2,7 +2,7 @@
 // post: pc.glance + glog, of_room.json for POSEIDON), every trade it ever took on a tappable chart (strats/<s>.json: REAL / PAPER / BACKTEST
 // tagged), equity live vs backtest by account, the numbers by period, and the Brain (brainview.js, loaded when its card nears the screen).
 // The live chart is nqchart.js (window.NQ_STRAT filters it). Read only; text only via textContent; SVG drawn with createElementNS.
-import { emoji, nextTrigger } from './lcmodel.js?v=1';
+import { emoji, nextTrigger } from './lcmodel.js?v=1e6';
 // day-appqa: the lanes were due Mon 2026-11-30; from that day "Starts Monday" reads wrong: say the PC has not reported it
 const LANE_DUE = '2026-11-30';
 const laneDue = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) >= LANE_DUE; } catch (_) { return false; } };
@@ -189,7 +189,7 @@ function today() {
   }
 }
 function blitzState(L) {
-  const pl = L.ck && Array.isArray(L.ck.pl) ? L.ck.pl.find((p) => Array.isArray(p) && p[0] === 'BLITZ') : null;
+  const pl = L.ck && Array.isArray(L.ck.pl) ? L.ck.pl.find((p) => Array.isArray(p) && (p[0] === 'LAB' || p[0] === 'BLITZ')) : null;   // e4-publabel2: LAB = the public label
   const p4 = Array.isArray(L.p4) ? L.p4[2] : null;
   const state = pl ? pl[1] : p4;
   if (state === 'paper' || state === 'run') return { on: true, word: 'ON (paper)', line: pl && pl[2] ? String(pl[2]) : 'Running on paper' };

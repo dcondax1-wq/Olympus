@@ -248,3 +248,4 @@ main { max-width: 560px; margin: 0 auto; padding: max(12px, env(safe-area-inset-
 .ac-nt.old { color: var(--dim); }
 .ac-ntdiff { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 800; line-height: 1.35; color: var(--gold);
   background: rgba(157, 89, 238, .14); border: 1px solid var(--line2); }
+.ac-roi[hidden] { display: none; }   /* e6-walk: no best next buy (every fundable slot used) -> no empty link */

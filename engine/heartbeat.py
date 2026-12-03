@@ -139,6 +139,34 @@ def _kill_tree(p):
 
 
 def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOUT_S, env=None) -> Ran:
+    """_run_cmd (below) + the private-repo token (day-privaterepo 2026-12-02, engine/gh_auth.py, docs/GO_PRIVATE.md): a git
+    command gets the owner's saved GitHub token as an http.extraHeader scoped to the Olympus repo's URLs, in its ENVIRONMENT
+    only. No token saved = exactly the old call. GitHub refuses the token (expired / revoked / read-only on a push) = the
+    same command runs again without it (the GCM sign-in or anonymous, as before), so a bad token never blocks an update.
+    The token never appears in what comes back (redacted). Never raises."""
+    try:
+        from . import gh_auth
+        if not gh_auth.is_git(cmd):
+            return _run_cmd(cmd, cwd, inp, timeout, env)
+        base = dict(os.environ if env is None else env)
+        tok = gh_auth.load_token(base)
+        aenv = gh_auth.git_env(base, token=tok) if tok else None
+    except Exception:
+        return _run_cmd(cmd, cwd, inp, timeout, env)
+    if aenv is None:
+        return _run_cmd(cmd, cwd, inp, timeout, env)
+    r = _run_cmd(cmd, cwd, inp, timeout, aenv)
+    try:
+        if r.returncode != 0 and not r.timed_out and gh_auth.is_net(cmd) and gh_auth.auth_failed(r.err + "\n" + r.out):
+            gh_auth.note_fallback()
+            r = _run_cmd(cmd, cwd, inp, timeout, gh_auth.strip_env(aenv))
+        return Ran(r.returncode, gh_auth.redact_exact(r.stdout or b"", tok), gh_auth.redact(r.stderr or b"", tok), r.timed_out,
+                   r.took_ms)
+    except Exception:
+        return r
+
+
+def _run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOUT_S, env=None) -> Ran:
     """subprocess.run with a timeout that also holds on Windows. There, subprocess.run(timeout=) kills git.exe and then
     waits WITHOUT a limit for its output pipes to close, which never happens while git-remote-https.exe or the credential
     manager (they inherit the pipe) hang: the heartbeat thread blocked for good. Here stdin / stdout / stderr are temp
@@ -176,8 +204,13 @@ def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOU
 
 
 def _redact(s: str) -> str:
-    """No credentials in an error text (https://user:token@host -> https://host)."""
-    return re.sub(r"(https?://)[^@\s/]+@", r"\1", s or "")
+    """No credentials in an error text (https://user:token@host -> https://host; a GitHub token -> [token])."""
+    s = re.sub(r"(https?://)[^@\s/]+@", r"\1", s or "")
+    try:
+        from .gh_auth import redact
+        return redact(s)
+    except Exception:
+        return s
 
 
 def _tail(r: Ran, n: int = 200) -> str:

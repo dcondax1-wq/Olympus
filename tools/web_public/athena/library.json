@@ -19,6 +19,7 @@
   "research/writeups/2026-11-15-atlas-deep.md",
   "research/writeups/2026-11-15-s2-edge.md",
   "research/writeups/account-4-2026-11-14.md",
+  "research/writeups/allstrats-2026-11-28.md",
   "research/writeups/atlas-blitz-edge-2026-10-30.md",
   "research/writeups/atlas-edge-2026-10-30b.md",
   "research/writeups/atlas-fills-2026-11-20.md",
@@ -62,15 +63,20 @@
   "research/writeups/millionaire-plan-2026-11-13.md",
   "research/writeups/mind.md",
   "research/writeups/mnq-vs-nq-feed.md",
+  "research/writeups/money-audit-2026-11-27.md",
   "research/writeups/money-ideas-2026-11-20.md",
   "research/writeups/monte-carlo-evals.md",
   "research/writeups/moving-averages.md",
   "research/writeups/nq-live-reliability-2026-11-20.md",
   "research/writeups/nq-speed-fills-2026-11-20.md",
+  "research/writeups/orderflow-monfix-2026-11-27.md",
   "research/writeups/parameter-robustness.md",
   "research/writeups/payout-policy-funded25-2026-11-17.md",
   "research/writeups/payout-policy.md",
+  "research/writeups/payout-ready-2026-11-28.md",
+  "research/writeups/rapid-funded-refit-2026-11-21.md",
   "research/writeups/rapid-launch-2026-11-20.md",
+  "research/writeups/rapid25-pass-2026-11-21.md",
   "research/writeups/rapid50-ready-2026-11-20.md",
   "research/writeups/redteam-live-2026-11-20.md",
   "research/writeups/redteam-live2-2026-11-20.md",
@@ -751,7 +757,7 @@
    "tags": [
     "rejected"
    ],
-   "title": "The graveyard: 51 lists of dead ends",
+   "title": "The graveyard: 149 lists of dead ends",
    "short": "Many ideas were tested properly and dropped. Before you suggest a new strategy idea, search here first.",
    "body": [
     "Do not redo it unless you have a genuinely new idea.",
@@ -2490,6 +2496,22 @@
    ]
   },
   {
+   "id": "l-allstrats-2026-11-28",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "All strategies on our 4 accounts",
+   "short": "WATCH (your yes/no). Adding BLITZ next to LIT + ATLAS on the Rapid EOD 25K moves the first payout sooner: paid by Jan 31 goes 31% to 49% (Jan-Jun-like) and 24% to 39% (Jul-Oct-like), about +$620 / +$493 a month, eval fail up 1.8 / 0.4 points.",
+   "body": [
+    "A promising lead, paper first, 2026-11-28.",
+    "For you: the funded ATLAS 25K can pay in December (median Dec 29 in a Jan-Jun-like market); the 3 evals must pass first, so their first payout is late Jan to mid-Mar, and in a 2021-25-like market every mix loses. More bots also means more lost funded accounts; BLITZ going live on 1 account is your call."
+   ],
+   "src": [
+    "research/writeups/allstrats-2026-11-28.md"
+   ]
+  },
+  {
    "id": "l-atlas-blitz-edge-2026-10-30",
    "kind": "learned",
    "tags": [
@@ -3291,6 +3313,22 @@
    ]
   },
   {
+   "id": "l-money-audit-2026-11-27",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "Missed-money audit",
+   "short": "WATCH (bugs found and fixed on a branch, landing pending). Since Oct 19 the bots left -$2,316 on the table (mostly ATLAS 25K Oct 27 -$1,657, and -$302 each on ATLAS funded and the 25K #2 on Nov 27), while the misses also dodged +$1,997 of losers.",
+   "body": [
+    "A finding, nothing changed, 2026-11-27.",
+    "For you: the Nov 27 miss was a torn-state hold that never cleared; the fix and a missed-trade alarm are on branch day-moneyaudit-bot (red team next), so until it lands on the PC a restart can repeat it."
+   ],
+   "src": [
+    "research/writeups/money-audit-2026-11-27.md"
+   ]
+  },
+  {
    "id": "l-money-ideas-2026-11-20",
    "kind": "learned",
    "tags": [
@@ -3375,6 +3413,24 @@
    ]
   },
   {
+   "id": "l-orderflow-monfix-2026-11-27",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "NQ order flow lane A",
+   "short": "WATCH (paper only).",
+   "body": [
+    "A finding, nothing changed, 2026-11-27.",
+    "After fixing the Monday bug (7 of 9 Mondays had no prior-day high/low), lane A's first-of-day book over 43 trading days at 1 micro is +$2,931 (51% won, max DD $542), down from +$3,223 before the fix; the later-in-day trades lose (-$561).",
+    "For you: the honest lane A number is the lower one; it is still positive but unproven until the forward paper gate (30 trades) says so.",
+    "Words used here: [[micro]]."
+   ],
+   "src": [
+    "research/writeups/orderflow-monfix-2026-11-27.md"
+   ]
+  },
+  {
    "id": "l-parameter-robustness",
    "kind": "learned",
    "tags": [
@@ -3429,6 +3485,42 @@
    ]
   },
   {
+   "id": "l-payout-ready-2026-11-28",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "First payout, account by account",
+   "short": "WATCH (no new lever). ATLAS 25K funded needs $1,350 profit for its first payout and has $401, so $949 to go: about Dec 28 at $50 a session, the full $1,000 ask about Jan 19.",
+   "body": [
+    "A finding, nothing changed, 2026-11-28.",
+    "Zlarior 50K still needs +$3,523 to pass its eval. For you: no December payout rush; consistency is not what blocks ATLAS, the buffer is, and the only lever left is trading days (about 3 a week, no idle week).",
+    "Words used here: [[consistency]]."
+   ],
+   "src": [
+    "research/writeups/payout-ready-2026-11-28.md"
+   ]
+  },
+  {
+   "id": "l-rapid-funded-refit-2026-11-21",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "Rapid EOD funded refit",
+   "short": "The Rapid funded presets copied the Builder's per-trade winner cap ($1,000 25K / $2,000 50K), which only exists for the Builder's 50% consistency and $2,000 payout cap; MFFU's Rapid EOD funded has neither.",
+   "body": [
+    "A finding, nothing changed, 2026-11-21.",
+    "Pre-registered grid (cap x amount kept in x room share, 1,000 paths, ATLAS at real fills and sized on a 10-tick stop): on the 25K, cap $2,000 + keep $1,000 makes $2,283 / $1,083 a month vs $1,742 / $769 (Jan-Jun / Jul-Oct-like) and loses fewer funded accounts (24.0 -> 18.3%, 34.5 -> 31.8%); 2021-25 -$47 vs -$46.",
+    "On a 50K the rule's pick was cap $7,500 + keep $2,000 ($7,551 / $2,888), but its biggest simulated day reaches $9,621 (MFFU moves a Rapid to LIVE at $10,000 in a day and pauses every sim account), so Claude recommends cap $4,000 + keep $2,000 ($6,404 / $2,921, lost 19.4 -> 15.3%, 22.7 -> 21.6%, biggest day $7,229).",
+    "The cap alone loses more accounts; keeping more in alone is ~$0 for 10 fewer lost Rapids in 100.",
+    "Words used here: [[consistency]]."
+   ],
+   "src": [
+    "research/writeups/rapid-funded-refit-2026-11-21.md"
+   ]
+  },
+  {
    "id": "l-rapid-launch-2026-11-20",
    "kind": "learned",
    "tags": [
@@ -3445,6 +3537,25 @@
    ],
    "src": [
     "research/writeups/rapid-launch-2026-11-20.md"
+   ]
+  },
+  {
+   "id": "l-rapid25-pass-2026-11-21",
+   "kind": "learned",
+   "tags": [
+    "learned"
+   ],
+   "title": "Rapid EOD 25K - the fastest rule-legal pass (the bot barely trades it...",
+   "short": "The red team's real-bot replay of Nov 6-19 traded the Rapid 25K on 1 day in 10 (LIT 0 of 5, ATLAS 1 of 9): the bot's 30% best-day guard caps a winning day at $428 and one LIT micro's winner is $750-860.",
+   "body": [
+    "A finding, nothing changed, 2026-11-21.",
+    "MFFU's rule is \"best day <= 30% of the profit, not a breach\", so 8 rule-legal lane variants (+1 amendment) were tested at ATLAS's real fills on 1,000 paths a market. As built, 56% / 44% of evals (Jan-Jun / Jul-Oct-like) go 5 trading days without a trade (MFFU closes an account after 7 days).",
+    "No variant met the pre-set bar (eval fails up > 1 pt, or $ < 95%). With MFFU's inactivity close modelled (post-hoc), today's setup passes only 41% / 54%, $1,543 / $755 a month; LIT \"1 micro, exit at the day's cap\" (A1, built OFF) passes 71% / 90%, $1,906 / $919, first payout ~3 weeks sooner; 2021-25-like ~$0 for all.",
+    "Replayed with every account on Nov 6-19 the A1 lane traded 4 days instead of 1 (3 extra 1-micro LIT trades, -$288 in a cold week), 170/170 rehearsal checks, no hedge or routing issue.",
+    "Words used here: [[micro]]."
+   ],
+   "src": [
+    "research/writeups/rapid25-pass-2026-11-21.md"
    ]
   },
   {

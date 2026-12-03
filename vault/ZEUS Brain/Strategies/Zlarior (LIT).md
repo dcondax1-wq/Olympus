@@ -81,6 +81,54 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-Q1 skip walk-forward P(win) bottom 25% (12 pre-trade facts, logistic) $5,297 / $1,614 / -$127, 1.65 trades/wk H2. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-Q2 x0.5 bottom / x1.25 top quarter of P(win) $5,269 / $1,768 / -$90, pass 40.3 / 39.0%. NO (loses H1).
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-B1 skip when prior close location AND overnight inventory both against $4,062 / $1,825 / -$32, pass 36.1%. NO (loses H1).
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-B2 x0.5 bias against / x1.25 both with $4,806 / $1,605 / -$83. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-R1 skip when expected-range room (session extreme +/- ATR14) < target distance $5,710 / $1,635 / -$113, pass 37.0%. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; LIT live $5,456 / $1,698 / -$85, 50K 2-wk pass 42.9 / 33.0%): L-R2 x0.5 when room < target $5,561 / $1,669 / -$102, pass 38.7%. NO.
+
+> [!failure]- 2026-12-02 V4 LIT no entries in the Tier-1 release hour
+> 2026-12-02 V4 LIT no entries in the Tier-1 release hour (same study): identical in 2026 (0 trades cut; LIT enters before 08:30), Holm p 0.99. NO: no-op.
+
+> [!failure]- 2026-12-02 V5 LIT no RTH entries on a Tier-1 date
+> 2026-12-02 V5 LIT no RTH entries on a Tier-1 date (same study): identical in 2026 (0 cut), 2021-25 -$85 -> -$90/mo; Holm p 0.99. NO: no-op / worse 2021-25.
+
+> [!failure]- 2026-12-02 V6 LIT skip the whole Tier-1 day, re-run
+> 2026-12-02 V6 LIT skip the whole Tier-1 day, re-run (same study; 11-26 N7 repeat): $4,510 / $1,827 / -$16 vs $5,456 / $1,698 / -$85; Jul-Nov 1.7 trades/wk; 50K 2-wk pass 43 / 33 -> 46 / 35; Holm p 0.68. NO: -$946/mo Jan-Jun (15 trades +$5,450 cut), under 2 trades/wk.
+
+> [!failure]- 2026-12-02 Rapid EOD 25K plan
+> 2026-12-02 Rapid EOD 25K plan (helper research, local only): keep the Rapid preset LIT+ATLAS lanes, $12,449 / $3,549 / -$19 per $97.20 eval; passes by 10/20/30 days 4/27/55% (Jan-Jun), 2/16/37% (Jul-Oct); LIT alone almost never passes (30% best-day rule).
+
+> [!failure]- 2026-12-02 LIT Asia slot re-check by session ...
+> 2026-12-02 LIT Asia slot re-check by session (research/litasia-2026-12-02/RESULT.md, research only): live LIT is 02:00-15:30 (Asia = cloud paper shadow lit_asia, never live). Asia 18-02 alone $/mo Jan-Jun / Jul-Nov 27 / 2021-25: +$421 (PF 1.40) / +$987 (PF 1.98) / -$410 (PF 0.66, -$20.6k); LIT+Asia vs LIT +$6,065 vs +$5,931 / +$2,788 vs +$2,013 / -$247 vs +$95, DD deeper; best Asia Holm 0.60. NO, keep OFF. No live slot loses on both 2026 halves (NY AM 08-12 -$137/mo Jul-Nov on 7 trades, +$793 Jan-Jun): unchanged. London 02-08 = 79% of LIT trades.
+
+> [!failure]- 2026-12-02 Order-flow features on LIT + ATLAS ...
+> 2026-12-02 Order-flow features on LIT + ATLAS (research/ofsignals-2026-12-02/RESULT.md, pre-registered DESIGN.md + addendum, 53 real OF days Sep 27 - Nov 26, 17 LIT + 31 ATLAS trades): 3 entry filters (1h CVD slope against, last-bar flow against, unfinished auction at the stop) + 4 in-trade exits (delta against while losing, stacked imbalance against, +2R profit lock on hostile bar, new best price on negative delta) + 4 scaled twins = 22 tests: 0 pass (Holm 1.0, best raw p 0.17). OF exits cut the 5-8R runners: X2 LIT -$6.6k / ATLAS -$3.9k, X4 LIT -$4.9k / ATLAS -$4.4k. Frozen 10-25% flow cut-offs never fire (bar delta median 6% of volume). Re-test on the OF year only: ATLAS X1b ...
+
+> [!failure]- 2026-12-01 LEARNED exit for LIT + ATLAS
+> 2026-12-01 LEARNED exit for LIT + ATLAS (owner: "the bot needs to learn how to trade better"; `research/learned-exit-2026-12-01/`, pre-registered DESIGN.md aa79968c8 + v2 addendum bddb51c0a): walk-forward monthly model (numpy GBT depth 3 / logistic; 12 facts at each 5m close: open R, MFE, bars, target distance in ATR, EMA20 slope/side, 3-bar momentum, VWAP side, time, ATR regime, session, BE) decides hold vs leave at the next open. v1 P(hold worse) > 0.5-0.8: exits almost every trade (holding is worse ~75% of moments), LIT $5,456 -> <= $1,861/mo Jan-Jun, ATLAS $7,705 -> <= $390; no pick. v2 expected-R model / P 0.85-0.95: picks LIT GBT 0.95 $5,885 / $1,486 / -$22 vs $5,456 / $1,714 / -$85, ...
+
+> [!failure]- 2026-12-01 Owner targets: fixed full exit at 2 / 2.5 / 3 / 4R, lock +1.5R once ...
+> 2026-12-01 Owner targets: fixed full exit at 2 / 2.5 / 3 / 4R, lock +1.5R once +3R, exit on the first 5m close back through the 5m EMA20 after +2.5R, for EMA / MACD / S/R / LIT and all ATLAS at once (`research/targets-owner-2026-12-01/`, pre-registered DESIGN.md 72c0cef8e, 29 variants, Holm; owner: "you need to get your targets right" after 11-30 / 12-01). $/mo Jan-Jun / Jul-Nov / 2021-25: ATLAS all live $7,705 / $3,459 / -$1,514; 3R $3,812 / $2,422 / -$2,505; lock $6,352 / $2,968 / -$1,832; EMA20 exit $5,435 / $2,620 / -$2,265. LIT live $5,456 / $1,714 / -$85; 3R $2,562 / $1,186 / +$298; lock $4,928 / $1,790 / +$66 (50K eval H1 -$6.9k). Only Jan-Jun winner: EMA EMA20 exit +$286/mo, then ...
+
+> [!failure]- 2026-11-30 night edge hunt
+> Order flow as a LIT/ATLAS filter (12 filters, real ticks Sep 27-Nov 26 only: LIT skips cut the +5R winners; ATLAS F4 'leg delta against' refuted by the skeptic); POSEIDON 6 new variants (edge rests on 43 days of absorption data; V3 4R+absorption exit gain = the 4R target, not OF); LIT exits 5 (afternoon 3R cap refuted: a re-pick of the 10-30 family, $0 on fresh data); ATLAS EMA/SR exits 12 (half at 2R, 60-min stop, PDH/PDL, session pool, 0.3 ATR, giveback): none beats live; BLITZ 5 (bias / time / ATR target / swing stop / 2-loss stop); A+/B grading (features flip H1->H2, A+ = worst group Jul-Nov; 6th rejection); 12 pro-trader rules via the factory (Williams vol breakout, Raschke Pinball / ...
+
+> [!failure]- 2026-11-30 EMPIRE wild-swing breakout for LIT's starved high-ATR weeks ...
+> 2026-11-30 EMPIRE wild-swing breakout for LIT's starved high-ATR weeks (`research/empire/breakout/`, branch empire-breakout, pre-registered DESIGN.md e726a2a0): 5 variants gated on 5m ATR >= 1.25x normal (ORB30 mid-stop, ORB15, trend 30m / 60m continuation, overnight-range break), $400 risk, costs in. Jan-Jun / Jul-Nov / 2021-25 net: ORB15 -$5,331 / +$3,928 / +$2,373 (drought +$1,990), ONX -$3,663 / +$587 / +$7,622, trend60 -$515 / +$1,208 / +$2,944 (0.2/wk), ORB30 -$515 / +$71 / -$2,525; pick (trend30, 5 trades H1) loses both checks; Holm 0.31-1.0. Uncorrelated with LIT / ATLAS (|r| < 0.2) and earns on LIT-idle days Jul-Nov, but loses them Jan-Jun (LIT+ORB15 50K pass 99 -> 61%). The gate ...
+
 > [!failure]- Exit realism / touch-not-fill
 > of 298 stored target exits (LIT 75, ATLAS 223) **0 were touch-only** (all but 6 traded 3+ ticks through), so a "1 tick through" target rule changes $0; stop gaps: LIT 1, ATLAS 0. The only cost that moves money is +1 tick on stop / market exits (2026 -0.6..-0.7%; 2021-25 LIT +$861 -> -$12, ATLAS -17.6%). Adopted as costs in `engine/costs.py` (research / money only; COMM_RT 1.90, stop / market exits LIT 2 / ATLAS 10 ticks (ATLAS pessimistic until measured), ENTRY_SLIP_TICKS LIT 1 / ATLAS 12, TARGET_THR_TICKS 1): LIT live config H1 PF 4.84 +$33,494, Jul-Oct 2.85, **2021-25 PF 0.98 = break-even**. Don't re-test touch-not-fill without tick data.
 > Write-ups: [[exitreal-2026-11-26|Exit + backtest realism]]
@@ -264,6 +312,7 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
 | 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
 | 2026-11-27 | [[lit-mes-2026-11-27\|LIT wide-stop setups on MES]] | rejected |
@@ -303,9 +352,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-17 | [[payout-policy-funded25-2026-11-17\|Funded Builder 25K payout policy]] | adopt-candidate |
 | 2026-11-17 | [[lit-walkforward-2026-11-17\|LIT walk-forward re-tuning]] | rejected |
 | 2026-11-17 | [[lit-smart-entries-2026-11-17\|LIT smart entries]] | rejected |
-| 2026-11-17 | [[lit-regime-sizing-2026-11-17\|LIT regime sizing]] | rejected |
 
-... and 87 older (see the families).
+... and 88 older (see the families).
 
 ## Links
 

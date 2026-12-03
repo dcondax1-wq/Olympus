@@ -17,7 +17,7 @@
   var PV = 2;                                   // MNQ: $2 a point a micro (the bots trade micros; a mini row says so with its own q)
   // the owner's names of the PC ids when the plan file is missing (business/accounts.json is the source; tools/live_trades.ACCOUNTS)
   var NAMES = { mffu50k_eval: 'Zlarior 50K', lit: 'Zlarior 50K', zlarior: 'Zlarior 50K', main: 'Zlarior 50K', b25k_2: 'Zlarior 25K #2',
-                atlas: 'ATLAS 25K funded', acct_b: 'ATLAS 25K funded', acctb: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', acctr: 'Rapid EOD 25K' };
+                atlas: 'ATLAS 25K funded', acct_b: 'ATLAS 25K funded', acctb: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', acctr: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', acctr2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', acctr3: 'Rapid EOD 25K #3' };
   var WORDS = { TARGET: 'target', STOP: 'stop', BE: 'breakeven', TIME: 'time exit', EOD: 'day\'s end', 'TIME SAFETY': 'before the close', KILL: 'kill switch',
                 'KILL SWITCH': 'kill switch', FLATTEN: 'flattened', 'LIT PRIORITY': 'for a LIT entry', HEDGE: 'no-hedge rule', CUT: 'cut early', T15: '15-min rule',
                 'TIME STOP': 'time stop', BANK: 'banked', NEWS: 'news' };
