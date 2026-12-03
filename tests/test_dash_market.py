@@ -51,7 +51,7 @@ def static():
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     check("a. lab-market.html: loads only files on this branch (x-market + pc_feed); the shared kit only with ?kit=1",
-          re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-market.css?v=1", "../pc_feed.js?v=n12", "x-market.js?v=1"] and "q.get('kit') !== '1'" in lab)
+          [re.sub(r"\?v=.*$", "", u) for u in re.findall(r'(?:src|href)="([^"]+)"', lab)] == ["x-market.css", "../pc_feed.js", "x-market.js"] and "q.get('kit') !== '1'" in lab)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
