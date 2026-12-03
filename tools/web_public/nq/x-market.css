@@ -285,3 +285,63 @@
 .xm-top{display:flex;justify-content:flex-end;margin:0 0 8px}
 .xm-root .xm-ev>summary{display:flex!important;width:100%;box-sizing:border-box}.xm-root .xm-ev .xm-evl{flex:1 1 auto}
 .xm-mid{top:55%}
+
+/* ===== v7 "OLYMPUS 3000": MARKET WEATHER (storm = brief.json VIX band only) ===== */
+.xm-wx{grid-column:1/-1}
+.xm-wxv{position:relative;height:340px;margin:0 -14px;overflow:hidden;border-radius:0;
+  background:radial-gradient(120% 70% at 50% 110%,rgba(241,193,75,.16),transparent 55%),linear-gradient(180deg,#0b0716 0%,#170d2b 55%,#06040b 100%)}
+.xm-wx--storm .xm-wxv{background:radial-gradient(120% 70% at 50% 110%,rgba(255,107,129,.16),transparent 55%),linear-gradient(180deg,#05030a 0%,#1a0f2e 50%,#05030a 100%)}
+.xm-wx--calm .xm-wxv{background:radial-gradient(120% 70% at 50% 110%,rgba(119,219,137,.14),transparent 55%),linear-gradient(180deg,#0d0a1c 0%,#1d1338 60%,#07050d 100%)}
+.xm-wxv .xm-gl{position:absolute;inset:0;z-index:0}
+.xm-wx-rain{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0}
+.xm-wx--normal .xm-wx-rain{opacity:.25;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(201,182,240,.35) 22px 23px)}
+.xm-wx--storm .xm-wx-rain{opacity:.45;background:repeating-linear-gradient(110deg,transparent 0 12px,rgba(201,182,240,.45) 12px 13px)}
+.xm-wxv.gl-on .xm-wx-rain{opacity:0}
+.xm-wx-top{position:absolute;left:16px;top:12px;z-index:2;display:flex;flex-direction:column;gap:2px}
+.xm-wx-k{font-family:var(--x-data,var(--x-mono,ui-monospace,monospace));font-size:10px;letter-spacing:2px;color:var(--x-soft,#a79fba)}
+.xm-wx-word{font-family:var(--x-display,inherit);font-size:34px;line-height:1;letter-spacing:3px;text-shadow:0 0 18px currentColor}
+.xm-wx--calm .xm-wx-word{color:var(--x-up,#77db89)}.xm-wx--normal .xm-wx-word{color:var(--x-gold,#f1c14b)}.xm-wx--storm .xm-wx-word{color:var(--x-dn,#ff6b81)}
+.xm-wx-vix{font-family:var(--x-data,var(--x-mono,ui-monospace,monospace));font-size:12px;color:var(--x-text,#f2eefb)}
+.xm-wx-arc{position:absolute;left:0;right:0;top:92px;width:100%;height:auto;z-index:2;overflow:visible}
+.xm-wx-tk{fill:#a79fba;font-size:8px;font-family:ui-monospace,monospace;letter-spacing:1px}
+.xm-wx-ev{fill:#f2eefb;font-size:9px;font-weight:700}
+.xm-wx-ev.t1{fill:#ff6b81}
+.xm-wx-band{position:absolute;left:0;right:0;bottom:64px;height:var(--xm-bh,20px);z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(241,193,75,.38) 50%,transparent);box-shadow:0 0 30px rgba(241,193,75,.25)}
+.xm-wx-band::before,.xm-wx-band::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(241,193,75,.9),transparent)}
+.xm-wx-band::before{top:0}.xm-wx-band::after{bottom:0}
+.xm-wx-bl{position:absolute;right:16px;bottom:calc(100% + 6px);text-align:right;display:flex;flex-direction:column}
+.xm-wx-bl b{font-family:var(--x-data,var(--x-mono,ui-monospace,monospace));font-size:15px;color:var(--x-gold,#f1c14b);text-shadow:0 0 12px rgba(241,193,75,.5)}
+.xm-wx-next{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;font-family:var(--x-data,var(--x-mono,ui-monospace,monospace));font-size:12px;letter-spacing:1px;color:var(--x-text,#f2eefb)}
+.xm-wx-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.xm-wx-cell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(10,8,16,.7);border:1px solid rgba(157,89,238,.3);min-width:0;position:relative}
+.xm-wx-cell::before,.xm-wx-cell::after{content:"";position:absolute;width:8px;height:8px;border:1px solid var(--x-gold,#f1c14b);opacity:.7}
+.xm-wx-cell::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.xm-wx-cell::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.xm-wx-cell b{font-family:var(--x-display,inherit);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xm-wx-s{font-size:10.5px;color:var(--x-soft,#a79fba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xm-wx-cell .x-age{align-self:flex-start;font-size:9px;min-height:18px;padding:1px 6px;margin-top:2px}
+@media (min-width:760px){.xm-wxv{height:380px}}
+@media (prefers-reduced-motion:reduce){.xm-wx-word{text-shadow:none}}
+
+/* x-design v7 holo: our cards keep their own glass when the kit is absent; the micro label is real meta only */
+.xm-micro{display:block;margin-top:2px;font-family:var(--x-data,ui-monospace,monospace);font-size:9px;letter-spacing:1px;color:var(--x-muted,#6f6884);text-transform:none;font-weight:500}
+.xm-h{flex-wrap:wrap}.xm-h .xm-micro{flex:1 0 100%;order:3;margin-top:-4px}
+.xm-cd,.xm-now,.xm-lp,.xm-evc,.xm-ld b,.xm-mv b,.xm-row .v{font-family:var(--x-data,var(--x-display,inherit))}
+
+/* critic r3: one ring only. Once the 3D ring drew (nqx-gl-drawn), the SVG keeps just its hour discs on top */
+.xm-ringwrap.gl-on .xm-ring{opacity:1;filter:none}
+.xm-ringwrap.gl-on .xm-ring>:not(.xm-mark){opacity:0}
+.xm-ringwrap.gl-on .xm-ring{z-index:2;position:relative}
+.xm-wx.xm-skel{min-height:520px}
+/* gl direct mode draws BEHIND the page: when gl marks our view hosts .nqgl-hole, clear what we paint over it (images, glass layers) */
+.xm-root .nqgl-hole{background-image:none!important}
+.xm-root .xm-card.nqgl-hole::before,.xm-root .nqgl-hole>.x-holo-tex{opacity:0!important}
+.xm-wxv.nqgl-hole .xm-wx-rain{opacity:0}
+.xm-it .xm-iti{display:inline-block;vertical-align:-3px;margin-right:4px;color:var(--x-gold,#f1c14b)}
+
+/* critic v7 r1: text keeps clear of the rain and the sun glare (soft dark plates behind the readouts); expected move sits left, away from the sun */
+.xm-wx-top,.xm-wx-bl{padding:8px 12px;margin:-8px -12px;border-radius:14px;background:radial-gradient(120% 120% at 30% 50%,rgba(5,3,10,.72),rgba(5,3,10,.45) 60%,transparent 100%)}
+.xm-wx-bl{right:auto;left:16px;text-align:left;align-items:flex-start}
+.xm-wx-next{width:max-content;max-width:calc(100% - 32px);padding:6px 10px;margin-left:-10px;border-radius:10px;background:rgba(5,3,10,.6)}
+.xm-wx-cell.x-holo,.xm-wx-cell[data-z]{background:none}
+.xm-wx-cell[data-z]::before,.xm-wx-cell[data-z]::after{display:none}

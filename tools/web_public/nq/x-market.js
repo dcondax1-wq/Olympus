@@ -370,6 +370,8 @@
   }
 
   // ------------------------------------------------------------------------------------------------ week ahead, CME calendar, banners
+  /** a week-plan item's kind -> a deck icon name (the plan's own emoji are never shown: design rule, no emoji) */
+  function kindIcon(tx) { return /keep-?alive|7-day|clock/i.test(tx) ? 'lock' : /\broll\b/i.test(tx) ? 'refresh' : /payout/i.test(tx) ? 'dollar' : /news|report|cpi|fomc|release/i.test(tx) ? 'news' : 'calendar'; }
   function week(wa, econ, cal, t, evs) {
     var today = tradeDay(t), out = [], d = today, guard = 0;
     while (out.length < 5 && guard < 14) {
@@ -382,10 +384,10 @@
           if (!x || x.day !== d) return;
           arr(x.events).forEach(function (e) {
             var tx = str(e.what); if (!tx || HIDE.test(tx) || /non-farm|cpi|fomc/i.test(tx)) return;   // the calendar already has the releases
-            items.push({ icon: str(e.emoji).slice(0, 4) || '*', text: (e.t ? e.t + ' ' : '') + tx, tone: 'mid' });
+            items.push({ icon: kindIcon(tx), text: (e.t ? e.t + ' ' : '') + tx, tone: 'mid' });
           });
         });
-        arr(wa && wa.reminders).forEach(function (r) { if (r && r.day === d && !HIDE.test(str(r.what))) items.push({ icon: str(r.emoji).slice(0, 4) || '*', text: str(r.what), tone: 'gold' }); });
+        arr(wa && wa.reminders).forEach(function (r) { if (r && r.day === d && !HIDE.test(str(r.what))) items.push({ icon: kindIcon(str(r.what)), text: str(r.what), tone: 'gold' }); });
         arr(cal && cal.days).forEach(function (x) { if (x && x.day === d && x.roll && !items.some(function (i) { return /roll/i.test(i.text); })) items.push({ icon: 'R', text: 'Contract roll (hands-free)', tone: 'gold' }); });
         if (info.market === 'early') items.unshift({ icon: '½', text: 'Half day: halt ' + hmOf(info.halt) + ', no new entry after ' + hmOf(info.halt - 15), tone: 'warn' });
         if (info.market === 'closed') items.unshift({ icon: 'X', text: 'CME closed', tone: 'bad' });
@@ -459,7 +461,7 @@
     return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
-  var CORE = { botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  var CORE = { kindIcon: kindIcon, stormOf: stormOf, botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -474,10 +476,20 @@
   /** a design-system icon (NQX.icons via x-design), or a quiet glyph without it */
   function ico(name, glyph) { var d = DS(); if (d && d.icon) { try { return d.icon(name, { size: 16 }); } catch (e) { /* fall through */ } } return el('i', 'xm-ico', glyph || ''); }
   /** a glass card that tilts a little under the finger (x-design tilt(); our own CSS 3D without it; off with reduced motion) */
+  /** card(cls, title, pill, chip, icon, o) - o = {z: 1|2|3, live, micro: 'SRC <real file>'}: a v7 holo panel when x-design v7 is loaded */
+  var MICRO = { 'xm-wx': 'SRC brief.json vix', 'xm-clock': 'SRC brief.json bots', 'xm-news': 'SRC econ_calendar.json', 'xm-levels': 'SRC PC post + brief + liquidity', 'xm-week': 'SRC weekahead + december.json' };
   function card(cls, title, pill, chip, icon) {
     var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h'), t = el('h3', 'x-card__title');
     if (icon && DS()) t.appendChild(ico(icon)); t.appendChild(document.createTextNode(title)); h.appendChild(t);
+    var k = cls.split(' ')[0], d = DS();
+    if (d && d.holo) {
+      var hero = k === 'xm-wx';
+      try { d.holo(c, { z: hero ? 3 : 2, live: hero && !lowMotion() }); } catch (e) { /* the v6 look stays */ }
+      c.setAttribute('data-z', hero ? '3' : '2');
+    }
+    var mic = d && d.holo && MICRO[k] ? el('span', 'x-micro xm-micro', MICRO[k]) : null;
     var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
+    if (mic) h.appendChild(mic);
     c.appendChild(h);
     if (DS() && DS().tilt && !lowMotion()) DS().tilt(c);
     return c;
@@ -495,6 +507,8 @@
     var b = behind(ymd, S.today);
     return b > (lag || 1) - 1 ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
+  /** numbers decode in (x-design v7), plain text without it */
+  function setNum(node, text) { var d = DS(); if (d && d.decode && !lowMotion()) { try { d.decode(node, text); return; } catch (e) { /* plain */ } } node.textContent = text; }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
   /** detail behind a tap (the v6 rule: about 12 words a card, the rest here) */
@@ -539,8 +553,8 @@
     });
     [[1080, '18'], [120, '02'], [480, '08'], [720, '12']].forEach(function (x) {     // hour marks sit ON the ring, one size
       var q = pt(R0, ang(x[0]));
-      svg.appendChild(sv('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 7.5, fill: '#0b0812', stroke: '#4d2e76', 'stroke-width': 1 }));
-      var lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
+      svg.appendChild(sv('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 7.5, fill: '#0b0812', stroke: '#4d2e76', 'stroke-width': 1, 'class': 'xm-mark' }));
+      var lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk xm-mark' });
       lb.textContent = x[1]; svg.appendChild(lb);
     });
     var fa = ang(955), f0 = pt(58, fa), f1 = pt(80, fa);
@@ -563,11 +577,13 @@
     var G = window.NQX && window.NQX.gl;
     if (!G || typeof G.view !== 'function') return null;
     var wrap = host.parentNode;
+    // the SVG ring hides only once the 3D one really drew a frame (gl's 'nqx-gl-drawn'): never two rings, never none
+    host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
     try {
       return G.view(host, function (c) {
         var T = c.THREE, scene = c.scene, H = c.h || {}, C = c.C || {};
-        var root = new T.Group(); root.rotation.x = -0.62; root.scale.setScalar(0.86); scene.add(root);
-        function mat(col, op) { return new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending }); }
+        var root = new T.Group(); root.rotation.x = -0.18; root.scale.setScalar(0.98); scene.add(root);   // = the SVG ring: 10deg tilt, R 92/220
+        function mat(col, op) { var m = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }); m.toneMapped = false; return m; }   // full palette colour (not dimmed by tone mapping)
         function arc(r, m0, m1, w, col, op) {
           var span = ((m1 - m0 + 1440) % 1440 || 1440) / 1440 * Math.PI * 2;
           var m = new T.Mesh(new T.TorusGeometry(r, w, 8, Math.max(8, Math.round(span * 20)), span), mat(col, op));
@@ -588,25 +604,196 @@
         var tip = new T.Mesh(bead, mat(col.london, 1)); tip.scale.setScalar(0.11); tip.position.y = 1.62; nd.add(tip);
         if (H.glowSprite) { var tg = H.glowSprite(col.london, 0.7); tg.position.y = 1.62; nd.add(tg); }
         root.add(nd);
-        if (wrap) wrap.classList.add('gl-on');
         ctl.gl = true;
         return {
           update: function () {
             var t = S.now(), p = et(t), k = ctl.sess;
             nd.rotation.z = -ang(p.mod + p.s / 60);
-            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 1 : 0.22;
+            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 1 : 0.3;
           },
           resize: function () {},
           dispose: function () { ctl.gl = false; if (wrap) wrap.classList.remove('gl-on'); bead.dispose(); }
         };
-      }, { still: true, poster: function () { return function () {}; } });     // the poster = the SVG ring already in place
+      }, { still: true, poster: function () { return function () {}; }, fx: { bloom: 0.35, threshold: 0.85, toneMap: false } });     // the poster = the SVG ring already in place
     } catch (e) { return null; }
+  }
+  /** v7: Market = weather over the WORLD (gl world.add): cloud banks over the landscape, lightning only in a real 'storm';
+   *  strongest at the market station. Real brief.json VIX only: demo / no VIX = nothing added. Added once per page. */
+  var WW = null;
+  function worldWeather(S, G, st) {
+    if (WW || S.demo || !st || !G || !G.world || typeof G.world.add !== 'function') return;
+    try {
+      WW = G.world.add(function (c) {
+        var T = c.THREE, H = c.h || {}, g = new T.Group(), n = Math.round((6 + 18 * st.i) * (c.quality === 'low' ? 0.5 : 1)), cl = [];
+        c.scene.add(g);
+        for (var i = 0; i < n && H.glowSprite; i += 1) {
+          var sp = H.glowSprite(st.k === 'storm' ? '#a98ad8' : '#c4a6f5', 6 + Math.random() * 8);
+          sp.position.set(-30 + Math.random() * 60, 6 + Math.random() * 5, -25 - Math.random() * 30);
+          sp.userData.v = 0.2 + Math.random() * 0.5 + st.i; if (sp.material) sp.material.opacity = 0.05 + 0.12 * st.i; g.add(sp); cl.push(sp);
+        }
+        var here = false, nextBolt = 4;
+        return {
+          update: function (dt) {
+            dt = Math.min(dt || 0.03, 0.1);
+            for (var k = 0; k < cl.length; k += 1) { var q = cl[k]; q.position.x += q.userData.v * dt; if (q.position.x > 32) q.position.x = -32; if (q.material) q.material.opacity = (here ? 0.12 : 0.05) + 0.12 * st.i; }
+            if (st.k === 'storm' && H.burst) { nextBolt -= dt; if (nextBolt <= 0) { nextBolt = (here ? 3 : 9) + Math.random() * 5; try { H.burst(c.scene, { at: [-20 + Math.random() * 40, 9, -35], color: '#f6e7b8', count: here ? 40 : 16 }); } catch (e) { /* skip */ } } }
+          },
+          station: function (name) {
+            here = name === 'market';
+            if (G.world.fx && st.k === 'storm') { try { G.world.fx(here ? { grain: 0.06 } : { grain: 0.03 }); } catch (e) { /* defaults */ } }
+          },
+          dispose: function () { c.scene.remove(g); }
+        };
+      });
+    } catch (e) { WW = null; }
   }
   /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
   function feedAmbient(S) {
-    var G = window.NQX && window.NQX.gl, px = S.px;
+    var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
+    // the world's own sky / fog / lightning (gl world.weather) when the engine has it; else our cloud + lightning content
+    if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i }); } catch (e) { /* optional */ } }
+    else worldWeather(S, G, st);
     if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
     try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
+  }
+
+  // ------------------------------------------------------------------------------------------------ v7: MARKET WEATHER over the NQ world
+  /** storm level from brief.json market.vix ONLY (its band word, else its value): {k: calm|normal|storm, i: 0..1, word} */
+  function stormOf(v) {
+    if (!v) return null;
+    var b = String(v.band || '').toLowerCase(), k = /low|calm/.test(b) ? 'calm' : /normal/.test(b) ? 'normal' : /elev|high|extreme|storm/.test(b) ? 'storm' : v.value < 16 ? 'calm' : v.value < 25 ? 'normal' : 'storm';
+    return { k: k, i: Math.max(0, Math.min(1, (v.value - 12) / 23)), word: k.toUpperCase() };
+  }
+  var WX_H = 48 * 3600;                                     // the timeline arc shows the next 48 h of releases
+  function arcPt(f) { var a = 1 - f; return [a * a * 20 + 2 * a * f * 180 + f * f * 340, a * a * 92 + 2 * a * f * -30 + f * f * 92]; }
+  function wxArc(S, svg, t) {
+    clear(svg);
+    svg.appendChild(sv('path', { d: 'M20 92 Q180 -30 340 92', fill: 'none', stroke: 'rgba(157,89,238,.55)', 'stroke-width': 1.2, 'stroke-dasharray': '2 4' }));
+    svg.appendChild(sv('circle', { cx: 20, cy: 92, r: 4, fill: '#f1c14b' }));
+    var now = sv('text', { x: 20, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); now.textContent = 'NOW'; svg.appendChild(now);
+    var end = sv('text', { x: 340, y: 106, 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); end.textContent = '+48H'; svg.appendChild(end);
+    var near = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).map(function (e) { return arcPt(0.04 + Math.sqrt((e.at - t) / WX_H) * 0.92)[0]; });
+    [[3600, '1H'], [6 * 3600, '6H'], [24 * 3600, '24H']].forEach(function (m) { var q = arcPt(0.04 + Math.sqrt(m[0] / WX_H) * 0.92); if (near.some(function (x) { return Math.abs(x - q[0]) < 34; })) return; var x = sv('text', { x: q[0].toFixed(1), y: (q[1] + 14).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-wx-tk' }); x.textContent = m[1]; svg.appendChild(x); });
+    var up = S.evs.filter(function (e) { return e.at > t && e.at - t <= WX_H; }).slice(0, 6), lastX = -99;
+    up.forEach(function (e, i) {
+      var f = Math.sqrt((e.at - t) / WX_H), p = arcPt(0.04 + f * 0.92), t1 = e.tier.t === 1;   // sqrt time: the next hours get room
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 9 : 6, fill: t1 ? 'rgba(255,107,129,.25)' : 'rgba(241,193,75,.2)' }));
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: t1 ? 4.5 : 3, fill: t1 ? '#ff6b81' : '#f1c14b' }));
+      if (Math.abs(p[0] - lastX) < 46 && i > 0) return;     // labels never collide: a close one keeps only its orb
+      lastX = p[0];
+      var lb = sv('text', { x: p[0].toFixed(1), y: (p[1] - 13).toFixed(1), 'text-anchor': p[0] < 70 ? 'start' : p[0] > 290 ? 'end' : 'middle', 'class': 'xm-wx-ev' + (t1 ? ' t1' : '') });
+      lb.textContent = shortTitle(e.title) + ' ' + e.hm; svg.appendChild(lb);
+    });
+    return up;
+  }
+  /** the 3D weather (NQX.gl.view): clouds, rain and lightning whose density = the storm level; the poster = the CSS sky */
+  function wxGl(host, S, st) {
+    var G = window.NQX && window.NQX.gl;
+    if (!G || typeof G.view !== 'function' || !st) return null;
+    try {
+      return G.view(host, function (c) {
+        var T = c.THREE, scene = c.scene, H = c.h || {}, low = c.quality === 'low';
+        var nRain = Math.round((st.k === 'calm' ? 0 : st.k === 'normal' ? 160 : 380) * (low ? 0.5 : 1)), nCloud = Math.round((8 + 26 * st.i) * (low ? 0.6 : 1));
+        var root = new T.Group(); scene.add(root);
+        var tint = st.k === 'storm' ? '#a98ad8' : st.k === 'normal' ? '#c4a6f5' : '#e0d0ff';
+        var clouds = [];
+        for (var i = 0; i < nCloud; i += 1) {
+          var s = H.glowSprite ? H.glowSprite(tint, 1.4 + Math.random() * 1.6) : new T.Mesh(new T.PlaneGeometry(1.6, 0.7), new T.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0.18, depthWrite: false }));
+          s.position.set(-4.5 + Math.random() * 9, 1.05 + Math.random() * 0.8, -1 - Math.random() * 1.5);
+          if (s.material) s.material.opacity = 0.22 + 0.3 * st.i;
+          s.userData.v = 0.05 + Math.random() * 0.12 + 0.25 * st.i; root.add(s); clouds.push(s);
+        }
+        var pos = null, vel = null, rain = null, slant = 0.18 + 0.25 * st.i;
+        if (nRain) {
+          pos = new Float32Array(nRain * 6); vel = new Float32Array(nRain);
+          for (var r = 0; r < nRain; r += 1) {
+            var x = -4.2 + Math.random() * 8.4, y = -1.6 + Math.random() * 3.4, z = -0.5 + Math.random();
+            pos.set([x, y, z, x - slant * 0.22, y - 0.22, z], r * 6); vel[r] = 3 + Math.random() * 2.5;
+          }
+          var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+          rain = new T.LineSegments(g, new T.LineBasicMaterial({ color: '#c9b6f0', transparent: true, opacity: 0.45 + 0.35 * st.i, depthWrite: false }));
+          root.add(rain);
+        }
+        var bolt = null, flash = null, nextBolt = 2 + Math.random() * 4, boltLeft = 0;
+        if (st.k === 'storm') {
+          var bp = new Float32Array(9 * 3), bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(bp, 3));
+          bolt = new T.Line(bg, new T.LineBasicMaterial({ color: '#f6e7b8', transparent: true, opacity: 0 })); root.add(bolt);
+          flash = H.glowSprite ? H.glowSprite('#f6e7b8', 5) : null; if (flash) { flash.material.opacity = 0; flash.position.set(0, 1.4, -2); root.add(flash); }
+        }
+        var glow = H.glowSprite ? H.glowSprite('#f1c14b', 3.2) : null;                // a warm light where the horizon band sits
+        if (glow) { glow.scale.set(9, 0.9, 1); glow.position.set(0, -1.05, -1.5); if (glow.material) glow.material.opacity = 0.35; root.add(glow); }
+        var wrap = host.parentNode;
+        host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
+        return {
+          update: function (dt, t) {
+            dt = Math.min(dt || 0.016, 0.05);
+            for (var i = 0; i < clouds.length; i += 1) { var cc = clouds[i]; cc.position.x += cc.userData.v * dt; if (cc.position.x > 4.8) cc.position.x = -4.8; }
+            if (rain) {
+              for (var r = 0; r < vel.length; r += 1) {
+                var o = r * 6, d = vel[r] * dt;
+                pos[o + 1] -= d; pos[o + 4] -= d; pos[o] -= d * slant; pos[o + 3] -= d * slant;
+                if (pos[o + 4] < -1.8) { var nx = -4.2 + ((r * 7919) % 840) / 100, ny = 1.9; pos[o] = nx; pos[o + 1] = ny; pos[o + 3] = nx - slant * 0.22; pos[o + 4] = ny - 0.22; }
+              }
+              rain.geometry.attributes.position.needsUpdate = true;
+            }
+            if (bolt) {
+              nextBolt -= dt;
+              if (nextBolt <= 0) {
+                var a = bolt.geometry.attributes.position.array, bx = -3 + Math.random() * 6, by = 1.7;
+                for (var k = 0; k < 9; k += 1) { a[k * 3] = bx + (Math.random() - 0.5) * 0.35; a[k * 3 + 1] = by - k * 0.33; a[k * 3 + 2] = -1; bx = a[k * 3]; }
+                bolt.geometry.attributes.position.needsUpdate = true; boltLeft = 0.14; nextBolt = 3 + Math.random() * 6;
+              }
+              boltLeft = Math.max(0, boltLeft - dt);
+              bolt.material.opacity = boltLeft > 0 ? 1 : 0; if (flash) flash.material.opacity = boltLeft > 0 ? 0.35 : 0;
+            }
+            if (glow && glow.material) glow.material.opacity = 0.28 + 0.08 * Math.sin((t || 0) * 0.8);
+          },
+          resize: function () {},
+          dispose: function () { if (wrap) wrap.classList.remove('gl-on'); }
+        };
+      }, { poster: function () { return function () {}; }, fx: { bloom: 0.9, threshold: 0.55 } });     // the poster = the CSS sky + rain already in the card
+    } catch (e) { return null; }
+  }
+  function weatherCard(S, refs) {
+    var v = vixBand(S.brief), st = stormOf(v), r = regime(S.lr), b = biasCard(S.bias, S.brief);
+    var c = card('xm-wx xm-wx--' + (st ? st.k : 'none'), 'Market weather', null, v ? ageChip(S, v.date) : chipEl('none', 'no data'), 'sun');
+    var view = el('div', 'xm-wxv'); c.appendChild(view);
+    var host = view.appendChild(el('div', 'xm-gl'));
+    view.appendChild(el('i', 'xm-wx-rain'));
+    var top = view.appendChild(el('div', 'xm-wx-top'));
+    top.appendChild(el('span', 'xm-wx-k', 'STORM INDEX'));
+    setNum(top.appendChild(el('b', 'xm-wx-word', '')), st ? st.word : '—');
+    top.appendChild(el('span', 'xm-wx-vix x-num', v ? 'VIX ' + v.value.toFixed(1) + (v.vxn ? ' · VXN ' + v.vxn.toFixed(1) : '') : 'VIX —'));
+    var arc = sv('svg', { viewBox: '0 0 360 112', 'class': 'xm-wx-arc', role: 'img', 'aria-label': 'Releases in the next 48 hours' });
+    view.appendChild(arc); refs.wxArc = arc; refs.wxNext = null;
+    var band = view.appendChild(el('div', 'xm-wx-band'));
+    band.style.setProperty('--xm-bh', (v && v.move != null ? Math.round(10 + Math.min(1, v.move / 600) * 34) : 10) + 'px');
+    var bl = band.appendChild(el('div', 'xm-wx-bl'));
+    bl.appendChild(el('span', 'xm-wx-k', 'EXPECTED MOVE'));
+    setNum(bl.appendChild(el('b', 'x-num', '')), v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' · ' + String.fromCharCode(177) + fmtPts(v.move) : '—');
+    if (DS() && DS().parallax && !lowMotion()) { try { DS().parallax(top, 0.06); DS().parallax(arc, 0.03); DS().parallax(band, 0.05); } catch (e) { /* static */ } }
+    refs.wxCd = view.appendChild(el('div', 'xm-wx-next x-num', ''));
+    var hud = el('div', 'xm-wx-hud');
+    function cell(k, val, sub, o) { var x = el('div', 'xm-wx-cell'); if (DS() && DS().holo) { try { DS().holo(x, { z: 2 }); x.setAttribute('data-z', '2'); } catch (e) { /* v6 box */ } } x.appendChild(el('span', 'xm-wx-k', k)); x.appendChild(el('b', null, val)); if (sub) x.appendChild(el('span', 'xm-wx-s', sub)); x.appendChild(o ? ageChip(S, o.date) : chipEl('none', 'no data')); hud.appendChild(x); }
+    cell('PRESSURE', r ? r.word : '—', S.lr && num(S.lr.atr_ratio) != null ? 'swings ' + S.lr.atr_ratio + 'x' : '', r);
+    var hit = S.brief && S.brief.bias && S.brief.bias.measured && S.brief.bias.measured['2021-25'];
+    cell('WIND', b ? b.word : '—', hit ? 'bias ' + hit.hit_pct + '% hit' : '', b);
+    cell('TARGET', v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) : '—', 'LIT, 18:00 open', v);
+    c.appendChild(hud);
+    var why = [];
+    if (v) why.push('Storm index = brief.json VIX ' + v.value.toFixed(2) + ' (' + v.band.toLowerCase() + ', ' + v.date + '): ' + v.why + '.');
+    if (r) why.push('Pressure = LIT regime ' + r.word + ' (as of ' + r.date + '): ' + r.why + '. ' + r.line);
+    if (b) why.push('Wind = bias ' + b.word + ': ' + b.why);
+    why.push('The arc shows releases in the next 48 h at their real times (red = Tier 1). Rain, clouds and lightning are drawn from the storm index; they are decoration, not data.');
+    c.appendChild(more('Why', why));
+    refs.wxHost = host; refs.wxSt = st;
+    return c;
+  }
+  function wxTick(S, refs, t) {
+    if (!refs.wxArc) return;
+    if (!refs.wxAt || t - refs.wxAt >= 30) { refs.wxAt = t; refs.wxUp = wxArc(S, refs.wxArc, t); }
+    var n = (refs.wxUp || []).filter(function (e) { return e.at > t; })[0];
+    refs.wxCd.textContent = n ? 'NEXT · ' + shortTitle(n.title) + ' · ' + dur(n.at - t) : 'No release in 48 h';
   }
 
   // ------------------------------------------------------------------------------------------------ the cards
@@ -718,50 +905,6 @@
     return c;
   }
 
-  /** a small half-circle dial: value on [lo, hi] with zones [[upTo, colour]] */
-  function dial(label, valText, sub, v, lo, hi, zones, chip, tone) {
-    var x = el('div', 'xm-dial ' + (tone || ''));
-    var s = sv('svg', { viewBox: '0 0 120 70', 'class': 'xm-dsvg', role: 'img', 'aria-label': label + ' ' + valText });
-    function a2(f) { var A = Math.PI * (1 - f); return [60 + 48 * Math.cos(A), 60 - 48 * Math.sin(A)]; }
-    function seg(f0, f1, col, w, op) { var p0 = a2(f0), p1 = a2(f1); return sv('path', { d: 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A48 48 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1), stroke: col, 'stroke-width': w, fill: 'none', opacity: op, 'stroke-linecap': 'round' }); }
-    s.appendChild(seg(0, 1, '#1d1729', 9, 1));
-    var f0 = 0; zones.forEach(function (z) { var f1 = Math.max(0, Math.min(1, (z[0] - lo) / (hi - lo))); if (f1 > f0) s.appendChild(seg(f0, f1, z[1], 9, 0.35)); f0 = f1; });
-    if (v != null) {
-      var f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), col = '#f1c14b';
-      zones.some(function (z) { if (v <= z[0]) { col = z[1]; return true; } return false; });
-      s.appendChild(seg(0, Math.max(0.01, f), col, 9, 0.95));
-      var p = a2(f); s.appendChild(sv('line', { x1: 60, y1: 60, x2: p[0].toFixed(1), y2: p[1].toFixed(1), stroke: '#f6e7b8', 'stroke-width': 2, 'stroke-linecap': 'round' }));
-      s.appendChild(sv('circle', { cx: 60, cy: 60, r: 4, fill: '#f1c14b' }));
-    }
-    x.appendChild(s);
-    x.appendChild(el('b', 'xm-dv', valText));
-    x.appendChild(el('span', 'xm-dl', label));
-    if (sub) x.appendChild(el('span', 'xm-ds', sub));
-    if (chip) x.appendChild(chip);
-    return x;
-  }
-  function regimeCard(S) {
-    var c = card('xm-regime', 'Regime and target', null, null, 'trendUp');
-    var row = el('div', 'xm-dials'), why = [];
-    function chipFor(o) { return o ? ageChip(S, o.date) : chipEl('none', 'file not reached'); }
-    var v = vixBand(S.brief);
-    row.appendChild(dial('VIX band', v ? v.value.toFixed(1) : '—', v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' target' : '', v ? v.value : null, 10, 40,
-      [[16, '#77db89'], [25, '#f1c14b'], [40, '#ff6b81']], chipFor(v), v && behind(v.date, S.today) && !S.demo ? 'stale' : ''));
-    if (v) why.push('VIX ' + v.value.toFixed(2) + ' (' + v.band.toLowerCase() + ', ' + v.date + '): ' + v.why + '.' + (v.vxn ? ' VXN ' + v.vxn.toFixed(2) + '.' : ''));
-    var r = regime(S.lr);
-    row.appendChild(dial('LIT regime', r ? r.word : '—', S.lr && num(S.lr.atr_ratio) != null ? S.lr.atr_ratio + 'x swings' : '', S.lr ? num(S.lr.atr_ratio) : null, 0.5, 2,
-      [[0.8, '#9d59ee'], [1.25, '#77db89'], [2, '#f1c14b']], chipFor(r), r && behind(r.date, S.today) && !S.demo ? 'stale' : ''));
-    if (r) why.push('LIT regime ' + r.word + ' (as of ' + r.date + '): ' + r.why + '. ' + r.line);
-    var b = biasCard(S.bias, S.brief), hit = S.brief && S.brief.bias && S.brief.bias.measured && S.brief.bias.measured['2021-25'];
-    row.appendChild(dial('Bias', b ? (b.word === 'NO EDGE' ? 'NO EDGE' : b.word) : '—', hit ? hit.hit_pct + '% hit' : '', hit ? num(hit.hit_pct) : null, 30, 70,
-      [[45, '#ff6b81'], [55, '#a79fba'], [70, '#77db89']], chipFor(b), b && behind(b.date, S.today) && !S.demo ? 'stale' : ''));
-    if (b) why.push('Bias ' + b.word + ': ' + b.why);
-    c.appendChild(row);
-    if (!v && !r && !b) c.appendChild(el('p', 'xm-none', 'No regime, VIX or bias file reached.'));
-    c.appendChild(more('Why', why.length ? why : ['No file reached.']));
-    return c;
-  }
-
   function weekCard(S) {
     var days = week(S.wa, S.econ, S.cal, S.now(), S.evs);
     var c = card('xm-week', 'Week ahead', null, null, 'calendar');
@@ -772,7 +915,8 @@
       if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
       d.items.slice(0, 3).forEach(function (i) {
         var tx = /^\d{2}:\d{2} /.test(i.text) ? i.text.slice(0, 6) + shortTitle(i.text.slice(6)) : i.text.length > 30 ? i.text.slice(0, 29) + '…' : i.text;
-        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, /^[A-Z0-9]{1,3}$|^\u00bd$/.test(i.icon) ? i.icon : '\u2022'));   // no emoji (design rule 7)
+        var p = el('p', 'xm-it ' + i.tone);
+        if (/^(T1|HI|X|R|\u00bd)$/.test(i.icon)) p.appendChild(el('i', null, i.icon)); else { var ic = ico(i.icon, '\u2022'); ic.classList.add('xm-iti'); p.appendChild(ic); }   // deck icons, never emoji
         p.appendChild(document.createTextNode(tx)); x.appendChild(p);
       });
       d.items.forEach(function (i) { all.push(d.label + ': ' + i.text); });
@@ -848,18 +992,23 @@
     evs.appendChild(refs.band);
     root.appendChild(evs);
     var grid = el('div', 'xm-grid');
+    var wxSlot = grid.appendChild(el('section', 'xm-card xm-skel xm-wx'));   // v7 hero: built in the first frame (motion: no 170 ms task)
     grid.appendChild(clockCard(S, refs));
     // budget (motion r1): one card per frame, so no build task tops ~50 ms; placeholders keep the height (no layout shift)
     var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
     var newsSlot = grid.appendChild(el('section', 'xm-card xm-skel')), lvCard = grid.appendChild(el('section', 'xm-card xm-skel xm-levels'));
     raf(function () {
+      var w = weatherCard(S, refs); grid.replaceChild(w, wxSlot); tick();
+      raf(function () {
       var n = newsCard(S, refs); grid.replaceChild(n, newsSlot); tick();
       raf(function () { var l = levelsCard(S); if (lvCard.parentNode) grid.replaceChild(l, lvCard); lvCard = l; });
+      });
     });
     function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
       if (!isObj(d) || S.demo) return;
       S.feed = d; S.px = livePrice(d, D.liq, D.brief); feedAmbient(S);
       var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
+      var d = DS(); if (d && d.scan) { try { d.scan(n); } catch (e) { /* no scan */ } }
       if (typeof tick === 'function') tick();
     }
     function onHome(e) { setFeed(e && e.detail); }   // the page's merged PC post (nq.js 'nq-home')
@@ -868,15 +1017,17 @@
     // below the first screen: drawn when the main thread is free
     var later = window.requestIdleCallback || function (f) { return setTimeout(f, 60); };
     later(function () {
-      grid.appendChild(regimeCard(S));
+      // v7: regime / bias / VIX live in the weather readout (one number, one place); the dials card is retired
       grid.appendChild(weekCard(S));
       root.appendChild(el('p', 'xm-foot', 'Display only · times ET · every number dated'));
       refs.gl = glRing(refs.glHost, S, refs.glCtl);     // the 3D ring once the page is idle (the SVG ring is its poster)
-      if (!refs.gl && !(window.NQX && window.NQX.gl)) window.addEventListener('load', function () { if (!refs.gl) { refs.gl = glRing(refs.glHost, S, refs.glCtl); feedAmbient(S); } });
+      refs.wxGl = wxGl(refs.wxHost, S, refs.wxSt);
+      if (!refs.gl && !(window.NQX && window.NQX.gl)) window.addEventListener('load', function () { if (!refs.gl) { refs.gl = glRing(refs.glHost, S, refs.glCtl); refs.wxGl = wxGl(refs.wxHost, S, refs.wxSt); feedAmbient(S); } });
       feedAmbient(S);
     });
     function tick() {
       var t = S.now(), p = et(t), mk = marketNow(t, D.cal);
+      wxTick(S, refs, t);
       refs.etNow.textContent = pad(p.h) + ':' + pad(p.mi) + ':' + pad(p.s);
       refs.sessName.textContent = mk.open ? (mk.sess ? mk.sess.name : '') : 'Closed · ' + mk.closedWhy;
       refs.clockPill.textContent = (mk.open ? 'OPEN' : 'CLOSED') + ' · ET';
@@ -907,7 +1058,7 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); window.removeEventListener('nqx:motion', lowCls); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); window.removeEventListener('nqx:motion', lowCls); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } if (refs.wxGl && refs.wxGl.remove) try { refs.wxGl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
   }
 
   // the demo fixture lives in x-market-demo.js, loaded only for ?demo=1 or when no file is reached (budget: the live page never downloads it)
