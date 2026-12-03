@@ -11,7 +11,7 @@
   if (w.NQCMD) return;
   var reduce = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var NS = 'http://www.w3.org/2000/svg';
-  var S = { W: null, at: 0, busy: false, brain: null, ports: null, core: null, feat: {}, root: null, late: false, view: null, state: 'none', rings: [] };
+  var S = { D: undefined, W: null, at: 0, busy: false, brain: null, ports: null, core: null, feat: {}, root: null, late: false, view: null, state: 'none', rings: [] };
   var E = {};   // the skeleton's live nodes
 
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -38,8 +38,15 @@
     if (!src || (N.have && !N.have('accounts'))) return N.need('accounts');
     return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
   }
+  /** the hero's day $ first (lead 16:20): accounts' x-accounts-day.js (4.6 KB, 1 import, the PC post fetch shared with the page), modulepreloaded */
+  function day() {
+    var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
+    var go = function () { var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
+      X.get({ base: N.base || './' }).then(function (r) { S.D = r && typeof r === 'object' ? r : false; paint(); }, function () { S.D = false; paint(); }); };
+    N.addJs((N.base || '') + 'x-accounts-day.js?v=1', true).then(go, function () { S.D = false; paint(); });
+  }
   function model() {
-    var N = w.NQF; if (!N || S.busy) return;   // at once (lead: the real day $ < 1.5 s); x-accounts.js is modulepreloaded in the head
+    var N = w.NQF; if (!N || S.busy || !S.late) return;   // the full Accounts model (rings, tiles) after the load event; the hero's $ comes from day() first
     S.busy = true;
     accounts().then(function (A) {
       if (!A || typeof A.build !== 'function') { S.W = false; paint(); return null; }
@@ -149,15 +156,18 @@
 
   function paint() {
     if (!S.root) return;
-    var N = w.NQF, demo = !!(N && N.ctx.demo), W = S.W, F = W && W.fleet;
+    var N = w.NQF, demo = !!(N && N.ctx.demo), W = S.W, D = S.D, F = W && W.fleet;
+    // the hero: accounts' x-accounts-day (early, the SAME dayOf Accounts uses) until a newer full model is in; demo = the full model's demo feed
+    if (D && !demo && !(F && F.reportT && D.asOf && F.reportT > D.asOf)) F = { today: D.stale ? null : D.usd, todayText: D.text, todayLvl: D.lvl, reportT: D.asOf };
+    var L = !F && W === null;   // still loading (no day $ and no full model yet)
     var age = F && F.reportT ? Date.now() / 1000 - F.reportT : null, has = !!(F && F.today != null && (demo || age != null));
-    E.age.className = 'xc-age ' + (demo ? 'demo' : W === null || !has ? 'none' : ageLvl(age));
-    E.ageT.textContent = demo ? 'DEMO' : W === null ? '' : !has ? 'NO REPORT TODAY' : ago(age);
-    E.age.setAttribute('aria-label', demo ? 'example numbers' : W === null ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
+    E.age.className = 'xc-age ' + (demo ? 'demo' : L || !has ? 'none' : ageLvl(age));
+    E.ageT.textContent = demo ? 'DEMO' : L ? '' : !has ? 'NO REPORT TODAY' : ago(age);
+    E.age.setAttribute('aria-label', demo ? 'example numbers' : L ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
     // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
-    E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : W === null ? 'none xc-stand' : 'none');
-    decode(E.big, has ? F.todayText : W === null ? '\u2212$\u2014\u2014\u2014' : '—');
-    E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : W === null ? 'Today: loading' : 'Today: no report from today');
+    E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : L ? 'none xc-stand' : 'none');
+    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : '—');
+    E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : L ? 'Today: loading' : 'Today: no report from today');
     S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
     // the ring labels (mono micro-labels; the same tiles as Accounts)
     E.labels.textContent = '';
@@ -245,9 +255,9 @@
 
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
-    S.root = root; build(root); tilt(root); paint(); model();
+    S.root = root; build(root); tilt(root); paint(); day();
     var late = function () { idle(function () {
-      S.late = true; ports(); core(); brainMini(); features();
+      S.late = true; model(); ports(); core(); brainMini(); features();
       var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=2', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
       var go = function () { reactor(); };   // the 3D core once the shared engine is on the page (x-gl loads after the first paint)
       if (w.NQX && w.NQX.gl) go(); else { var n = 0, iv = setInterval(function () { if ((w.NQX && w.NQX.gl) || ++n > 40) { clearInterval(iv); go(); } }, 250); }
@@ -255,7 +265,7 @@
     if (d.readyState === 'complete') late(); else w.addEventListener('load', late, { once: true });
     w.addEventListener('nq-bars', function () { var was = S.state; paint(); if (was !== S.state) apply(); });
     var Q = w.NQ_FEED; if (Q && Q.on) try { Q.on(function () { if (Date.now() / 1000 - S.at > 30) model(); }); } catch (e) { /* the 90 s tick below */ }
-    setInterval(function () { if (d.hidden) return; if (Date.now() / 1000 - S.at > 90) model(); else paint(); }, 30000);
+    setInterval(function () { if (d.hidden) return; if (Date.now() / 1000 - S.at > 90) { model(); day(); } else paint(); }, 30000);
   }
   w.NQCMD = { paint: paint, refresh: model, state: function () { return S; } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }); else setTimeout(start, 0);

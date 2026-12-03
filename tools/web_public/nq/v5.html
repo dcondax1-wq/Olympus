@@ -59,7 +59,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
 <link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
 <link rel="preload" as="image" href="x-frame-core.svg?v=2" fetchpriority="high"><!-- v7: the core poster = the first big paint (LCP) -->
-<link rel="modulepreload" href="x-accounts.js?v=10"><!-- the day $ (Accounts' summary) starts at once: real number < 1.5 s -->
+<link rel="modulepreload" href="x-accounts-day.js?v=1"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
 <link rel="stylesheet" href="x-frame.css?v=70"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
@@ -82,7 +82,7 @@
     <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts worlds land brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds land brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
   <i hidden class="nqf-lanehome" data-nqx="features" data-src="x-features.js?v=2" data-css="x-features.css?v=2" data-module></i><!-- v7: the features lane (radar, shield) lives in Command's tiles: loaded by x-frame-cmd.js through NQF.need('features'), never auto-mounted -->
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
