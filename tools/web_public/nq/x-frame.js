@@ -175,7 +175,7 @@
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane]) || !src) { mountNow(slot); return; }
       if (!have(lane)) { done(slot, false); return; }   // not shipped: 'coming', no request
-      addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },
+      addJs(src, slot.hasAttribute('data-module')).then(function () { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { mountNow(slot); }, 0); }); },   // mount after the frame (motion: x-brain onload 229 ms)
         function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
     });
   }
@@ -257,6 +257,7 @@
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
     if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
+    if (id !== 'command' && S.ready) later();
     paintBars();
     ss(id);
     if (o.url !== false) { try { w.history.replaceState(w.history.state, '', '#' + (o.target && o.target.id ? o.target.id : id)); } catch (e) { /* file:// */ } }
@@ -415,8 +416,19 @@
     setTimeout(function () { mo.disconnect(); }, 15000);
   }
 
+  /** the old cards' styles + scripts (#nqfLater): after the load event + idle, or at once when a section other than Command opens */
+  var laterDone = false;
+  function later() {
+    if (laterDone) return; laterDone = true;
+    var t = d.getElementById('nqfLater'); if (!t || !t.content) return;
+    [].forEach.call(t.content.childNodes, function (n) {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'SCRIPT') { var s = d.createElement('script'); s.src = n.getAttribute('src'); s.async = false; d.body.appendChild(s); }
+      else d.head.appendChild(n.cloneNode(true));
+    });
+  }
   function ambient() {   // x-gl paints the page's ambient itself once loaded: load the kit (gl included) right after the first paint
-    var go = function () { kit(); };
+    var go = function () { kit(); (w.requestIdleCallback || function (f) { setTimeout(f, 800); })(later, { timeout: 3000 }); };
     if (d.readyState === 'complete') setTimeout(go, 0); else w.addEventListener('load', go, { once: true });
   }
   function start() {
@@ -426,6 +438,7 @@
     var first = tabOf(w.location.hash);
     var id = first && first.tab ? first.tab : (ss() && IDS.indexOf(ss()) >= 0 ? ss() : 'command');
     show(id, { url: !!(first && first.tab), target: first && first.tab ? first.target : null });
+    if (all || id !== 'command') later();
     if (all) IDS.forEach(mountPanel);
     S.ready = true;
     w.addEventListener('hashchange', function () { var t = tabOf(w.location.hash); if (t && t.tab) show(t.tab, { target: t.target, scroll: !t.target }); });
