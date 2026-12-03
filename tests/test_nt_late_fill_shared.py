@@ -192,7 +192,36 @@ def case_rearm():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def case_missing_file():
+    """Red team (stalealert5): the position file is missing (outgoing wiped on a NinjaTrader restart) for > 10 s after a
+    late fill: never read as a fresh FLAT (leftover kept); once the file is back, the late lot is closed."""
+    tmp, fake, ad, now, alerts = _mk()
+    try:
+        fake.close_cancels = False
+        stop_id = _trade_slow_cancel(fake, ad, now)
+        fake._fill(stop_id, 2, 24990.0)
+        pp = [os.path.join(dp, f) for dp, _, fs in os.walk(tmp) for f in fs if f.endswith("_Sim101_Position.txt")]
+        for q in pp:
+            os.remove(q)                               # NinjaTrader restarted: outgoing\ position files gone
+        for _ in range(3):
+            now[0] += 20                               # > LATE_POS_WAIT_S
+            ad.tick()
+        kept = any((x.get("watch") or {}).get("leftover") or (x.get("watch") or {}).get("no_close") for x in ad.watch)
+        check("position file missing > 10 s after a late fill: still watched (never cleared as flat)", kept,
+              [x.get("watch") for x in ad.watch])
+        fake._write_pos("Sim101", "MNQ 12-26")          # the file is back: SHORT 2
+        for _ in range(3):
+            now[0] += 35
+            ad.tick()
+            fake.process()
+        q = sum(v[0] for v in fake.pos.values() if v)
+        check("... the file is back: the late SHORT 2 is closed", q == 0, f"broker {fake.pos}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
+    case_missing_file()
     case_lag()
     case_two_legs()
     case_rearm()

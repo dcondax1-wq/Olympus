@@ -2145,7 +2145,12 @@ class NinjaTraderAdapter:
             held = bool(p and p["side"] != "FLAT")
             g = groups.get(inst)
             if g is not None and (w.get("leftover") or w.get("no_close")):
-                fresh = (p is not None and float(p.get("mtime") or 0) >= g["mtime"] - 0.001) or now - g["seen"] >= self.LATE_POS_WAIT_S
+                # stalealert5 (red team): the LATE_POS_WAIT_S fallback may only let a close / an alert through; "flat" (clear) is
+                # proven only by a FLAT file written after the fill and never while NinjaTrader's reports were reset (as
+                # _is_flat): a missing / stale file (NinjaTrader frozen, outgoing\ wiped on its restart) keeps the watch
+                file_new = p is not None and float(p.get("mtime") or 0) >= g["mtime"] - 0.001
+                fresh = file_new or (p is not None and now - g["seen"] >= self.LATE_POS_WAIT_S)
+                proven_flat = file_new and p.get("side") == "FLAT" and not self.nt_reset
                 if fresh:
                     pnet = (int(p.get("qty") or 0) if p["side"] == "LONG" else -int(p.get("qty") or 0)) if held else 0
                     foreign = held and pnet != g["net"]
@@ -2173,7 +2178,7 @@ class NinjaTraderAdapter:
                             g["closed_at"] = now
                             self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
                         w["close_at"] = now
-                    elif not held and (w.get("leftover") or w.get("no_close")):
+                    elif proven_flat and (w.get("leftover") or w.get("no_close")):
                         w["leftover"], w["no_close"], w["late_net"] = 0, False, 0       # flat on a file written after the fill
                         self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
             if live and now - float(w["cancel_at"] or 0) >= 30:
