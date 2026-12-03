@@ -466,7 +466,8 @@ function glRings(row, specs) {
 function fleetHead(W, demo) {
   const D = DS(), f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
   const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
-  cnt.textContent = `${f.n} · ${f.armed} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;
+  cnt.textContent = `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;   // critic r2: a chip, not '4 · 4 armed'
+  cnt.classList.add(f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
   cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign

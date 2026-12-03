@@ -8,7 +8,10 @@
 
 /* ---------------------------------------------------------------- section head, hero, tiles */
 .xa-fleet { display: grid; gap: var(--x-3); margin-bottom: var(--x-4); }
-.xa-count { margin-left: auto; font: 600 var(--x-t-body)/1 var(--x-display); color: var(--x-gold); white-space: nowrap; }
+.xa-count { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--x-r-pill); border: 1px solid var(--x-line-2);
+  background: var(--x-glass); font: 600 var(--x-t-caption)/1 var(--x-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.xa-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.xa-c-ok { color: var(--x-up); } .xa-c-warn { color: var(--x-gold); } .xa-c-dn { color: var(--x-dn); }
 .xa-hero0 .x-big__r:empty, .xa-hero0 .x-big__r { display: none; }
 .xa-hsub { margin: var(--x-1) 0 0; font-size: var(--x-t-caption); color: var(--x-muted); letter-spacing: .06em; text-transform: uppercase; }
 .xa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
