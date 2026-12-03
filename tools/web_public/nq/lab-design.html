@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="agora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NQ v5 design system</title>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<!-- DASH v5 lane "design" (2026-12-03): the style guide. Every component in demo states, 390 px and 1440 px. Fixture data only (DEMO chips). -->
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="x-design.css?v=2">
+<style>
+  html, body { margin: 0; background: radial-gradient(90% 40% at 50% -8%, rgba(157, 89, 238, .2), transparent 62%), #000; color: #ebe9f1; min-height: 100%; }
+  .xl-top { padding: 20px 16px 8px; max-width: 1360px; margin: 0 auto; }
+  .xl-top p { margin: 6px 0 0; }
+  #lab { padding: 0 16px 120px; max-width: 1360px; margin: 0 auto; }
+  .xl-sec { margin-top: 28px; }
+  .xl-h { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #f1c14b; margin: 0 0 4px; }
+  .xl-note { font-size: 13px; color: #9a95a8; margin: 0 0 12px; line-height: 1.4; }
+  .xl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 720px) { .xl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .xl-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .xl-row > .x-ticker { grid-column: 1 / -1; }
+  .xl-sw { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #3e255e; border-radius: 12px; background: #0c0a12; font-size: 13px; }
+  .xl-swc { width: 36px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(218, 203, 240, .25) inset; }
+  .xl-sw span { color: #9a95a8; }
+  .xl-tnum { font-size: 22px; font-weight: 800; margin-top: 8px; }
+  .xl-gap { height: 14px; }
+  .xl-botrow { padding: 8px 0; border-top: 1px solid rgba(157, 89, 238, .14); }
+  .xl-out { margin-top: 12px; }
+  .xl-live { display: inline-block; font-size: 36px; font-weight: 800; color: #77db89; }
+</style>
+</head>
+<body>
+<header class="xl-top x-root">
+  <div class="x-split"><h1 class="x-h1">NQ v5 design</h1><span class="x-chip x-chip--gold">DEMO data</span></div>
+  <p class="x-p">The building blocks of the new NQ dashboard. Every number here is fixture data.</p>
+</header>
+<main id="lab" aria-live="off"><span class="x-skel x-skel--big"></span><span class="x-skel x-skel--line"></span></main>
+<script src="x-design.js?v=2"></script>
+<script>
+  (function () {
+    var el = document.getElementById('lab');
+    try { window.NQX.design.mount(el, { demo: true, feed: null, base: '.' }); document.documentElement.setAttribute('data-x-ready', '1'); }
+    catch (e) { el.textContent = 'The design lab could not draw: ' + e.message; document.documentElement.setAttribute('data-x-ready', 'error'); }
+  })();
+</script>
+</body>
+</html>
