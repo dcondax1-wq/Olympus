@@ -309,6 +309,16 @@ def by_lane(rs: list) -> dict:
     return {k: [round(v[0], 1), v[1]] for k, v in out.items()}
 
 
+def js_long(R: dict) -> int:
+    """Long Animation Frames whose longest script ran > 120 ms (our JS); frames with no script on top are native raster/compositing"""
+    n = 0
+    for x in R.get("loaf", []):
+        m = re.search(r"(\d+)ms$", x[3])
+        if m and not x[3].startswith("style/layout/paint") and int(m.group(1)) > BUDGET["long_ms"]:
+            n += 1
+    return n
+
+
 def mark(ok: bool) -> str:
     return "ok " if ok else "OVER"
 
@@ -325,6 +335,8 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             ("LCP ms", F["lcp"], f"< {BUDGET['lcp_ms']}", 0 < F["lcp"] < BUDGET["lcp_ms"]),
             ("CLS (first screen / whole run)", f"{F['cls']} / {R['cls_all']}", f"< {BUDGET['cls']}", R["cls_all"] < BUDGET["cls"]),
             ("long tasks > 120 ms on load", len(F["long"]), "0", not F["long"]),
+            ("our-JS frames > 120 ms (LoAF script time)", js_long(R), "0", js_long(R) == 0),
+            ("native-only slow frames > 120 ms (info)", sum(1 for x in R.get("loaf", []) if x[1] > 120) - js_long(R), "info", True),
             ("WebGL contexts (whole run)", R["gl"], f"<= {BUDGET['gl']}", R["gl"] <= BUDGET["gl"]),
             ("JS heap MB (end)", R["heap_mb"], "info", True),
             ("console / page errors", len(R["errors"]), "0", not R["errors"])]
