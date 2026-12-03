@@ -186,8 +186,8 @@
     if (C && C.passOdds != null) {
       box.textContent = '';
       box.appendChild(el('b', 'gold', Math.round(C.passOdds * 100) + '%'));
-      var lb = String(C.label || '').replace(/^Builder\s+/i, '').replace(/^MFFU\s+/i, '');   // core's main eval account (one number, its own name + date)
-      box.appendChild(el('span', null, (lb ? lb.toUpperCase() + ' ' : '') + 'PASS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
+      var lb = String(C.label || '').replace(/^MFFU\s+/i, '');   // core be470d10: name the account AND the kind (same number as Core's tab)
+      box.appendChild(el('span', null, (lb ? lb.toUpperCase() + ' · ' : '') + 'PASS ODDS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
     } else dash(box);
   }
 
