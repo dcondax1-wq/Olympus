@@ -259,6 +259,9 @@
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
     S.root = root; build(root); tilt(root); paint(); day();
+    // the Olympus veil hides main#app until OLYMPUS.ready(); nq.js (which called it) now loads after the load event, so the veil held the
+    // whole page invisible until ~2 s (motion v7: LCP 2.8 s). Command's skeleton is truthful ('—' stand-ins), so lift it once it is painted.
+    (w.requestAnimationFrame || setTimeout)(function () { try { var O = w.OLYMPUS; if (O && typeof O.ready === 'function') O.ready(); } catch (e) { /* the veil's own 12 s fallback */ } });
     var late = function () { idle(function () {
       S.late = true; model(); ports(); core(); brainMini(); features();
       var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=2', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
