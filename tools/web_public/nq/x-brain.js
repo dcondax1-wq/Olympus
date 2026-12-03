@@ -698,6 +698,7 @@ function draw(root, M, S, only1) {
   dc.body.appendChild(list); root.appendChild(dc.el);
   if (S.scanned && D && typeof D.scan === 'function') for (const c of [mind.el, dc.el]) { try { D.scan(c); } catch (_) { /* none */ } }
   S.scanned = true;
+  if (D && typeof D.parallax === 'function') { try { D.parallax(dc.el, 0.03); } catch (_) { /* flat */ } }
   decodeIn(list);
   // 3. watching now: the window, the VIX band, the levels
   const wn = panel({ title: 'Watching now', icon: 'eye', z: 1, ts: M.t, demo: S.demo, cls: 'xb-watch' });
@@ -729,6 +730,7 @@ function draw(root, M, S, only1) {
   }
   wn.body.appendChild(lv);
   root.appendChild(wn.el);
+  if (D && typeof D.parallax === 'function') { try { D.parallax(wn.el, 0.05); } catch (_) { /* flat */ } }
   return { stage, tilt, count: null, bar: null };
 }
 
