@@ -15,7 +15,7 @@
     '@media (prefers-reduced-motion:no-preference){.xbm .on{animation:xbm-p 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}@keyframes xbm-p{50%{transform:scale(1.4);opacity:.7}}';
   // the neurons' spots, in the 200x96 tile (left lobe = LIT, right = ATLAS); the same names as x-brain.js REGIONS
   var SPOT = { armed: [0.30, 0.16], sweep: [0.62, 0.22], cisd: [0.84, 0.42], entry: [0.55, 0.46], be: [0.26, 0.44], target: [0.70, 0.70], stop: [0.40, 0.74], done: [0.16, 0.70], news: [0.88, 0.72] };
-  var STATE = { done: 'done today', news: 'news hold', entry: 'in a trade', cisd: 'waiting to confirm', sweep: 'sweep seen' };
+  var STATE = { done: 'done', news: 'news hold', entry: 'in trade', cisd: 'confirming', sweep: 'sweep' };
 
   function el(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; }
   function sv(t, a) { var e = D.createElementNS(NS, t); for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) e.setAttribute(k, String(a[k])); return e; }
@@ -57,7 +57,7 @@
       }
     }
     box.appendChild(s);
-    var words = !has ? 'No report yet' : lead ? (lead.name + ' ' + STATE[lead.k]).split(' ').slice(0, 4).join(' ') : 'Both bots watching';
+    var words = !has ? 'No report' : lead ? lead.name + ' ' + STATE[lead.k] : 'Watching';
     var f = el('div', 'xbm-f'); f.appendChild(el('span', 'xbm-w' + (lead ? ' ' + lead.tone : ''), words));
     var Dz = NQX.design, t = has ? num(L.t) : null, chip = null;
     if (Dz && typeof Dz.age === 'function') { try { chip = Dz.age(t, { demo: demo, now: demo ? nowS : undefined, fresh: 120, stale: 3600 }).el; } catch (e) { chip = null; } }
@@ -65,7 +65,7 @@
       var a = t === null ? null : Math.max(0, nowS - t);
       chip = el('span', 'xbm-a' + (demo ? ' d' : a === null || a > 3600 ? ' s' : ''), demo ? 'DEMO' : a === null ? '—' : a < 120 ? 'LIVE' : a < 3600 ? Math.round(a / 60) + ' min' : 'STALE');
     }
-    f.appendChild(chip); box.appendChild(f);
+    if (has) f.appendChild(chip); box.appendChild(f);
     box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Brain: ' + words);
     host.appendChild(box);
   }
