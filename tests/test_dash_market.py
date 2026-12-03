@@ -47,7 +47,7 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system) then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-market.css?v=1", "x-design.js?v=1", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-design.js?v=1", "x-market.js?v=1"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -199,6 +199,7 @@ def browser():
                     errs, methods = [], []
                     pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
                     pg.on("request", lambda r, m=methods: m.append(r.method))
+                    pg.route(re.compile(r"https://[^/]*ntfy[^/]*/.*"), lambda r: r.fulfill(status=404, body=""))   # no outside network in the test
                     pg.goto(base + ("?demo=1" if demo else ""))
                     pg.wait_for_selector(".xm-week", timeout=8000)
                     pg.wait_for_timeout(400)
@@ -211,6 +212,22 @@ def browser():
                     if w == 390 and demo:
                         pg.screenshot(path=os.path.join(SHOTS, "market_390_demo_fold.png"))
                     pg.close()
+            # feed {} + a stubbed pc_feed: the deck fetches the PC post itself -> the live price and "LIT done for today"
+            stub = ("window.PC_FEED = { calls: 0, fetchLatest: function (o) { window.PC_FEED.calls += 1; window.PC_FEED.url = o && o.feedUrl; var t = Math.floor(Date.now() / 1000) - 60;"
+                    " return Promise.resolve({ t: t, price: 27154.75, pc: { glance: { t: t, bots: [{ id: 'lit', wait: 'LIT: done for today (1 trade a day)', lv: [['Asia high', 27200.5, 45.75]] }] } } }); } };")
+            pg = br.new_page(viewport={"width": 390, "height": 844})
+            pg.route("**/pc_feed.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=stub))
+            pg.goto(base); pg.wait_for_selector(".xm-week", timeout=8000); pg.wait_for_timeout(600)
+            lv, win = pg.inner_text(".xm-levels"), pg.inner_text(".xm-rows")
+            check("c. feed {} + stubbed pc_feed: fetched once, from ../status_feed.json", pg.evaluate("window.PC_FEED.calls") == 1 and pg.evaluate("window.PC_FEED.url").endswith("/status_feed.json"), pg.evaluate("[window.PC_FEED.calls, window.PC_FEED.url]"))
+            check("c. feed {} + stubbed pc_feed: the live price 27,154.75 (LIVE, not STALE) + the PC's own sweep level", "27,154.75" in lv and "LIVE" in lv and "Asia high" in lv and "27,084.75" not in lv, lv[:300])
+            import datetime as _dt, zoneinfo as _zi
+            _h = _dt.datetime.now(_zi.ZoneInfo("America/New_York")).hour
+            if 2 <= _h < 15 and _dt.datetime.now(_zi.ZoneInfo("America/New_York")).weekday() < 5:
+                check("c. feed {} + stubbed pc_feed: 'LIT done for today; next 02:00 ET'", "LIT done for today; next 02:00 ET" in win, win)
+            else:
+                check("c. feed {} + stubbed pc_feed: the window line never says 'LIT open' when done", "LIT open" not in win, win)
+            pg.close()
             # one file missing -> an honest line; everything missing -> the labelled demo
             pg = br.new_page(viewport={"width": 390, "height": 844})
             pg.route("**/lit_regime.json", lambda r: r.fulfill(status=404, body=""))

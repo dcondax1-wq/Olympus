@@ -708,11 +708,13 @@
     grid.appendChild(clockCard(S, refs));
     grid.appendChild(newsCard(S, refs));
     var lvCard = grid.appendChild(levelsCard(S));
-    function onHome(e) {                      // the page's merged PC post (nq.js 'nq-home'): a fresh price + glance -> redraw the ladder
-      var d = e && e.detail; if (!isObj(d) || S.demo) return;
+    function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
+      if (!isObj(d) || S.demo) return;
       S.feed = d; S.px = livePrice(d, D.liq, D.brief);
       var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
+      if (typeof tick === 'function') tick();
     }
+    function onHome(e) { setFeed(e && e.detail); }   // the page's merged PC post (nq.js 'nq-home')
     window.addEventListener('nq-home', onHome);
     root.appendChild(grid);
     // below the first screen: drawn when the main thread is free
@@ -753,7 +755,7 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); }, tick: tick, state: S };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); }, tick: tick, state: S, setFeed: setFeed };
   }
 
   // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)
@@ -807,6 +809,18 @@
       }
       var h = build(root, D, { demo: false, now0: num(ctx.now) });
       handle.stop = h.stop; handle.state = h.state;
+      // no PC post given: fetch it ourselves (pc_feed.js fetchLatest, the same post the cockpit / accounts read), every 60 s while visible
+      if (!isObj(feed.lite) && window.PC_FEED && typeof window.PC_FEED.fetchLatest === 'function') {
+        var busy = false, url = new URL(base + '../status_feed.json', location.href).href;
+        var pull = function () {
+          if (busy || document.hidden) return; busy = true;
+          Promise.resolve().then(function () { return window.PC_FEED.fetchLatest({ feedUrl: url }); })
+            .then(function (lite) { busy = false; if (isObj(lite)) h.setFeed({ home: D.home, lite: lite }); }, function () { busy = false; });
+        };
+        pull();
+        var pv = setInterval(pull, 60000), st0 = h.stop;
+        handle.stop = function () { clearInterval(pv); st0(); };
+      }
     });
     return handle;
   }
