@@ -98,7 +98,7 @@ def browser(shots):
                 if not reduced:
                     models(p)
                 n = p.evaluate("""() => ({ cards: document.querySelectorAll('.xc-card').length, lad: document.querySelectorAll('.xc-stage .xc-bead').length,
-                  stale: document.querySelectorAll('.xc-age.is-stale').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
+                  stale: document.querySelectorAll('[data-xc-age][data-age="stale"]').length, demo: document.querySelectorAll('.xc-top .x-age--demo').length,
                   flat: [...document.querySelectorAll('.xc-flat:not(.xc-none) .xc-wait-h')].map((e) => e.textContent),
                   blitz: /blitz/i.test(document.body.textContent) })""")
                 tag = " (reduced motion)" if reduced else ""
@@ -119,7 +119,7 @@ def browser(shots):
                   return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), s.querySelector('.xc-btag').textContent]; }""")
                 check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
                       abs((1 - bt[0]) - 0.2447) < 0.03 and (bt[1].startswith("26,786.00 · +0.8R") or reduced is False and " · +0.8R" in bt[1]), bt)
-                trio = p.evaluate("[...document.querySelectorAll('#xc-long .xc-cell b')].map((e) => e.textContent)")
+                trio = p.evaluate("[...document.querySelectorAll('#xc-long .x-tile__v')].map((e) => e.textContent)")
                 check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")
                 check("c12 the live card is short (under 75 words before a tap)" + tag, words < 75, words)

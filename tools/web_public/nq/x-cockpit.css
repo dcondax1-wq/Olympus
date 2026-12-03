@@ -2,7 +2,7 @@
    from the design lane's tokens (--x-*, x-design.css) with the owner's palette as the fallback. */
 .nqx-cockpit {
   --xc-card: var(--x-card-a, #16131e); --xc-line: var(--x-line, #3e255e); --xc-line2: var(--x-line-2, #4d2e76);
-  --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #f1c14b); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #f87171);
+  --xc-glow: var(--x-violet, #9d59ee); --xc-gold: var(--x-gold, #f1c14b); --xc-good: var(--x-up, #77db89); --xc-bad: var(--x-dn, #ff6b81);
   --xc-text: var(--x-text, #f2eefb); --xc-dim: var(--x-soft, #b7abcc); --xc-mute: var(--x-muted, #8a7fa0);
   --xc-num: var(--x-mono, var(--oly-num, "SF Pro Rounded", -apple-system, system-ui, sans-serif));
   --xc-ease: var(--x-ease, cubic-bezier(.2, .8, .2, 1));
@@ -19,17 +19,21 @@
 .xc-k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-mute); }
 .xc-fine { margin: 8px 0 0; color: var(--xc-mute); font-size: 12px; }
 
-/* glass card with a violet rim light and a gold hairline on top */
-.xc-card { position: relative; overflow: hidden; border-radius: 22px; padding: 14px; margin: 0 0 12px; isolation: isolate;
-  background: linear-gradient(160deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .72) 38%, rgba(8, 6, 14, .86));
-  border: 1px solid rgba(157, 89, 238, .34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 0 0 1px rgba(157, 89, 238, .08), 0 18px 40px -18px rgba(0, 0, 0, .9), 0 0 32px -6px rgba(157, 89, 238, .28);
-  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
-.xc-card::before { content: ""; position: absolute; inset: 0 18% auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(241, 193, 75, .8), transparent); }
-.xc-card.long { border-color: rgba(119, 219, 137, .34); } .xc-card.short { border-color: rgba(248, 113, 113, .34); }
-.xc-card.is-pos { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 40px -18px rgba(0, 0, 0, .9), 0 0 36px -8px rgba(119, 219, 137, .35); }
-.xc-card.is-neg { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 40px -18px rgba(0, 0, 0, .9), 0 0 36px -8px rgba(248, 113, 113, .32); }
-
+/* the card itself is design's x-card (glass, rim light, tilt); these are only the look-alike without x-design (zero specificity) and the trade tint */
+:where(.nqx-cockpit) :where(.xc-card) { position: relative; overflow: hidden; border-radius: 20px; padding: 14px; isolation: isolate;
+  background: linear-gradient(160deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .82) 38%, rgba(8, 6, 14, .92)); border: 1px solid rgba(157, 89, 238, .34); }
+.nqx-cockpit .xc-card { margin: 0 0 12px; width: auto; }
+/* the column edges line up with the chart's: the slot's full width, no own inset (critic round 1) */
+.nqx-cockpit.nqx-cockpit { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+.xc-card.long { border-color: rgba(119, 219, 137, .34); } .xc-card.short { border-color: rgba(255, 107, 129, .34); }
+.xc-card.is-pos { box-shadow: var(--x-e2, 0 18px 40px -18px rgba(0, 0, 0, .9)), 0 0 36px -8px rgba(119, 219, 137, .35); }
+.xc-card.is-neg { box-shadow: var(--x-e2, 0 18px 40px -18px rgba(0, 0, 0, .9)), 0 0 36px -8px rgba(255, 107, 129, .32); }
+.nqx-cockpit .xc-top { margin: 0 0 10px; }
+.xc-trio.x-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.xc-trio .x-tile__v { font-size: 20px; white-space: nowrap; }
+.xc-trio .x-tile__k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-trio .x-tile__s { font-size: 11px; color: var(--xc-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-lines { margin: 0; padding-left: 18px; color: var(--xc-dim); font-size: 13px; } .xc-lines li { margin: 4px 0; }
 .xc-hd { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .xc-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .1em;
   border: 1px solid var(--xc-line2); color: var(--xc-dim); background: rgba(0, 0, 0, .3); }
@@ -90,11 +94,6 @@
 .xc-lab.stop .xc-lab-k { color: var(--xc-bad); } .xc-lab.target .xc-lab-k { color: var(--xc-gold); }
 .xc-lab.be .xc-lab-k, .xc-lab.bestop .xc-lab-k, .xc-lab.merged .xc-lab-px { color: var(--xc-good); } .xc-lab.entry .xc-lab-usd { font-size: 14px; color: var(--xc-dim); }
 
-.xc-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.xc-cell { padding: 8px 10px; border-radius: 14px; background: rgba(0, 0, 0, .34); border: 1px solid var(--xc-line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.xc-cell b { font-size: 17px; font-weight: 800; color: var(--xc-text); }
-.xc-cell.neg b { color: var(--xc-bad); } .xc-cell.pos b { color: var(--xc-good); }
-.xc-cell small { color: var(--xc-mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .xc-more { margin-top: 10px; border-top: 1px solid rgba(157, 89, 238, .2); }
 .xc-line { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--xc-dim); font-size: 14px; }
@@ -109,7 +108,7 @@
 .xc-wait { display: flex; align-items: center; gap: 14px; }
 .xc-ringw { position: relative; flex: 0 0 116px; height: 116px; }
 .xc-ring { width: 116px; height: 116px; filter: drop-shadow(0 0 10px rgba(157, 89, 238, .55)); }
-.xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .18); stroke-width: 8; }
+.xc-ring-track { fill: none; stroke: rgba(157, 89, 238, .4); stroke-width: 8; }
 .xc-ring-arc { fill: none; stroke: url(#xcRingG); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .8s var(--xc-ease); }
 .xc-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .xc-ring-mid b { font-size: 30px; line-height: 1; font-weight: 800; color: var(--xc-gold); text-shadow: 0 0 18px rgba(241, 193, 75, .45); }
@@ -136,4 +135,4 @@
   .xc-bead, .xc-skel .xc-sk { animation: none; }
   .xc-plane, .xc-rail, .xc-bead, .xc-btag, .xc-lab, .xc-ring-arc, .xc-chev { transition: none; }
 }
-html.sun .xc-card { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+html.sun .xc-card { background: #000; box-shadow: none; }
