@@ -12,7 +12,8 @@ import * as B from './nqbars.js?v=b2';
 export const PT_USD = 2;              // MNQ: $2 a point a contract
 export const TICK = 0.25;
 export const STALE_S = 120;           // the owner's rule: the price freezes with a "stale" badge after 2 minutes
-export const BANK_R = 8;              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
+export const BANK_R = 8;
+export const BE_OFF = 1.25;            // LIT breakeven + costs: at +1R the stop goes to entry + 1.25 pts (5 ticks; live_model_lit.json be_off, STRATEGY.md section 8)              // LIT banks at 8R (CLAUDE.md: one target, VIX band, banked at 8R)
 const WINDOWS = [{ id: 'london', label: 'London', from: 120, to: 480 }, { id: 'ny', label: 'New York', from: 480, to: 930 }];   // = nqgoals.js ENTRY
 const LIT_KEYS = { z50k: 1, z25k2: 1, rapid: 1, rapid25: 1 };
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -155,7 +156,7 @@ function card(g, A, price, lite, vix, now) {
     rungs.push({ r: stopR != null ? stopR : -1, kind: 'stop' }, { r: 0, kind: 'entry' });
     for (let k = step; k < top - 0.25; k += step) rungs.push({ r: k, kind: k === 1 && g.bot === 'LIT' && !moved ? 'be' : 'step' });
     if (tgtR != null) rungs.push({ r: tgtR, kind: 'target' });
-    if (stopR != null && Math.abs(stopR) < 0.05) rungs = rungs.filter((x) => x.kind !== 'entry');      // the stop at break-even sits on the entry
+    if (stopR != null && Math.abs(stopR) < 0.1) rungs = rungs.filter((x) => x.kind !== 'entry');       // the break-even stop sits on the entry (+1.25 pts)
     rungs = rungs.map((x) => ({ ...x, px: e + (x.r * riskPts * dir), usd: accts.map((a) => ({ tag: a.tag, usd: x.r * riskPts * a.per })) }));
   } else {
     // no 1R known (the stop moved and the PC glance has no risk $): the ladder in points, stop / entry / target only
@@ -164,10 +165,10 @@ function card(g, A, price, lite, vix, now) {
   }
   const sweep = sl != null ? sl + dir * TICK : null;          // the stop sits 1 tick beyond the sweep extreme (CLAUDE.md)
   const lines = [];
-  if (moved) lines.push(`Stop moved to ${sl != null && Math.abs(sl - e) < TICK / 2 ? 'break-even' : 'lock profit'} at ${px(sl)}: ${sum('atStop') != null && sum('atStop') >= 0 ? `${moneyS(sum('atStop'))} is safe if it is hit` : `a hit costs ${money(Math.abs(sum('atStop') || 0))}`}.`);
+  if (moved) lines.push(`Stop moved to ${sl != null && Math.abs(sl - e - dir * BE_OFF) < TICK / 2 ? 'break-even + costs (entry + 1.25 pts)' : sl != null && Math.abs(sl - e) < TICK / 2 ? 'break-even' : 'lock profit'} at ${px(sl)}: ${sum('atStop') != null && sum('atStop') >= 0 ? `${moneyS(sum('atStop'))} is safe if it is hit` : `a hit costs ${money(Math.abs(sum('atStop') || 0))}`}.`);
   else if (sl != null) lines.push(`Stop is 1 tick past the sweep ${dir > 0 ? 'low' : 'high'} at ${px(sweep)} (stop ${px(sl)}): a hit costs ${money(Math.abs(sum('atStop') || 0))}.`);
   if (tp != null) lines.push(`Target ${px(tp)}: ${moneyS(sum('atTarget'))}${tgtR != null ? ` (${rTxt(tgtR)})` : ''} if it is reached.`);
-  if (g.bot === 'LIT' && !moved && riskPts) lines.push(`At +1R (${px(e + riskPts * dir)}) the stop goes to break-even; LIT is flat by 15:55 ET.`);
+  if (g.bot === 'LIT' && !moved && riskPts) lines.push(`At +1R (${px(e + riskPts * dir)}) the stop moves to entry + 1.25 pts = ${px(e + BE_OFF * dir)} (covers costs: ${moneyS(BE_OFF * accts.reduce((s2, a) => s2 + a.per, 0))} if it is hit); LIT is flat by 15:55 ET.`);
   else if (g.bot === 'LIT') lines.push('LIT is flat by 15:55 ET at the latest.');
   const openUsd = sum('open');
   return { key: `${g.bot}:${g.s}:${g.t}`, bot: g.bot || 'BOT', side: dir > 0 ? 'LONG' : 'SHORT', dir, q, t: g.t, since: Math.max(0, now - g.t), entry: e, stop: sl, target: tp, moved,
@@ -193,7 +194,7 @@ export function demoInput(kind, nowS) {
   } else if (kind === 'short') {
     post.open = [{ k: 'atlas25f', s: -1, q: 3, t: ent, e: last + 22, sl: last + 22 + 30, tp: last + 22 - 90 }];
   } else if (kind === 'be') {
-    post.open = [{ k: 'z50k', s: 1, q: 4, t: ent, e: last - 48, sl: last - 48, tp: last - 48 + 300, be: true }];
+    post.open = [{ k: 'z50k', s: 1, q: 4, t: ent, e: last - 48, sl: last - 48 + 1.25, tp: last - 48 + 300, be: true }];
   } else {
     // LONG, the 50K + 25K #2 pair: 1R = 37.5 pts, the VIX-band target 300 pts = 8R
     post.open = [{ k: 'z50k', s: 1, q: 4, t: ent, e: last - 31.25, sl: last - 31.25 - 37.5, tp: last - 31.25 + 300 },
@@ -233,7 +234,7 @@ function ladder(c, price) {
   const zero = pos(0);
   for (const x of rs) {
     const row = h('div', 'xc-rung ' + x.kind); row.style.top = pos(val(x)) + '%';
-    row.appendChild(h('span', 'xc-rl', x.kind === 'stop' ? (x.r != null && Math.abs(x.r) < 0.05 ? 'STOP = BE' : `STOP ${x.r != null ? rS(x.r) : ''}`) : x.kind === 'entry' ? 'ENTRY 0R' : x.kind === 'target' ? `TGT ${x.r != null ? rS(x.r) : ''}` : x.kind === 'be' ? '+1R BE' : rS(x.r)));
+    row.appendChild(h('span', 'xc-rl', x.kind === 'stop' ? (x.r != null && Math.abs(x.r) < 0.1 ? 'BE STOP' : `STOP ${x.r != null ? rS(x.r) : ''}`) : x.kind === 'entry' ? 'ENTRY · 0R' : x.kind === 'target' ? `TGT ${x.r != null ? rS(x.r) : ''}` : x.kind === 'be' ? '+1R → BE' : rS(x.r)));
     row.appendChild(h('span', 'xc-rp ag-num', px(x.px)));
     row.appendChild(h('span', 'xc-ru ag-num ' + sgn(x.usd[0] && x.usd[0].usd), x.usd.map((u) => moneyS(u.usd)).join(' · ')));
     track.appendChild(row);
@@ -256,7 +257,7 @@ function drawCard(c, M, demo) {
   const hd = h('header', 'xc-hd');
   hd.appendChild(h('span', 'xc-pill side', c.side));
   hd.appendChild(h('b', 'xc-bot', c.bot));
-  hd.appendChild(h('span', 'xc-accts', c.accts.map((a) => `${a.tag} ${a.q}`).join(' + ') + ' MNQ'));
+  hd.appendChild(h('span', 'xc-accts', `${c.accts.map((a) => a.q).join(' + ')} micros (MNQ)`)); hd.lastChild.title = c.accts.map((a) => `${a.name} ${a.q}`).join(', ');
   const tm = h('span', 'xc-time ag-num', dur(c.since)); tm.setAttribute('data-since', String(c.t)); tm.title = `Opened ${c.opened}`; hd.appendChild(tm);
   s.appendChild(hd);
   s.appendChild(priceChip(M.price, demo));

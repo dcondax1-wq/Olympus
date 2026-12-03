@@ -58,8 +58,10 @@ def models(p):
     S = m["short"]["cards"][0]
     check("b9 ATLAS short: own card, SHORT, no VIX note, 1R 30 pts", S["side"] == "SHORT" and S["bot"] == "ATLAS" and S["vix"] is None and S["riskPts"] == 30 and S["openUsd"] > 0)
     B = m["be"]["cards"][0]
-    check("b10 break-even: 1R from the PC glance ($300 / 4 MNQ = 37.5 pts), stop rung on the entry", B["moved"] and B["riskPts"] == 37.5 and B["riskSrc"] == "glance"
-          and B["rungs"][0]["kind"] == "stop" and abs(B["rungs"][0]["r"]) < 1e-9 and not any(r["kind"] == "entry" for r in B["rungs"]) and "break-even" in B["lines"][0])
+    check("b10 break-even + costs: 1R from the PC glance ($300 / 4 MNQ = 37.5 pts), stop rung on the entry", B["moved"] and B["riskPts"] == 37.5 and B["riskSrc"] == "glance"
+          and B["rungs"][0]["kind"] == "stop" and abs(B["rungs"][0]["r"] - 1.25 / 37.5) < 1e-6 and not any(r["kind"] == "entry" for r in B["rungs"])
+          and "break-even + costs (entry + 1.25 pts)" in B["lines"][0] and "+$10 is safe" in B["lines"][0], B["lines"])
+    check("b16 LIT breakeven = entry + 1.25 pts (be_off), named in the next words", "stop moves to entry + 1.25 pts = 26,756.00" in c["lines"][2] and "+$15 if it is hit" in c["lines"][2], c["lines"])
     check("b11 stale after 2 min: the 23-min-old price is STALE", m["stale"]["price"]["stale"] and m["stale"]["price"]["age"] > 120)
     F = m["flat"]
     check("b12 flat: no card, the last trade pair (+$2,232 = $1,488 + $744), target hit", F["state"] == "flat" and not F["cards"] and round(F["last"]["usd"]) == 2232 and F["last"]["why"] == "Target hit" and len(F["last"]["accts"]) == 2)
