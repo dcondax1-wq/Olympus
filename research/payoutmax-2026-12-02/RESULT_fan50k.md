@@ -39,14 +39,35 @@ year's $5,800); in 2021-25 min first is ahead even at 12 months.
 On the 25K the 90 days are a tie; min first brings the first cash **5-7 sessions (1-1.5 weeks) sooner** and costs ~$150-190 over a full
 2026-like year (a $250 slot instead of a $1,000 one: 5-6% of the year).
 
+## Lead RT 2026-12-03: the accounts as they will really trade (LIT + ATLAS combo)
+
+The 25K #2 runs LIT + ATLAS on one account (engine/combo25), and the funded 50K gets the combo too (decision atlas-on-50k-funded,
+WORKLIST #4). Modelled like payoutmax's shared Rapid lane (LIT at the funded preset + ATLAS stacked <= $250 / $500 at 30% of the room,
+an approximation of combo50k.atlas_qty), same 1,000 paths. Min first / max every time:
+
+| | 2026 H1 | 2026 H2 | 2021-25 |
+|---|---|---|---|
+| **25K #2 combo**, 30 days | $709 / $684 | $510 / $504 | $74 / $70 |
+| 90 days | $2,392 / $2,406 (max +$13 +/-5) | $1,852 / $1,896 (max +$44 +/-9) | $142 / $138 (min +$4 +/-2) |
+| 12 months | $2,986 / $3,015 (max +$29) | $2,682 / $2,805 (max +$123) | $202 / $199 |
+| First payout (median) | 14 vs 15 sessions | 15 vs 18 | 18.5 vs 19 |
+| **50K combo**, 30 days | $1,460 / $1,430 | $1,263 / $1,250 | $148 / $147 |
+| 90 days | $4,881 / $4,906 (max +$24 +/-9) | $4,278 / $4,315 (max +$37 +/-13) | $272 / $270 (+$2, a tie) |
+| 12 months | $6,125 / $6,187 (max +$63) | $5,796 / $5,942 (max +$147) | $376 / $376 |
+| First payout (median) | 14 vs 15 sessions | 15 vs 16 | 17 vs 18 |
+
+With the combo both accounts reach the max request fast, so the minimum-first payout brings cash only 1-3 sessions sooner and gives
+up one of the 4 payout slots: **the max every time wins 90 days and 12 months in both 2026 halves** (2021-25 a tie), same death risk.
+The LIT-only 50K result above holds only if the combo does NOT follow the 50K to its funded account.
+
 ## Owner yes/no
 **YES = first payout at MFFU's minimum on the funded 50K ($500 at $2,600) and the funded 25K #2 ($250 at $1,350), like ATLAS today.**
-Over 90 days: +$52 to +$58 on the 50K, about even on the 25K #2; first cash ~4 days (50K) / 1-1.5 weeks (25K) sooner; same risk.
-The price: about $250-300 less over a full year if both accounts live that long in a 2026-like market. Claude's pick: **yes on the
-50K** (more money in every period at 90 days); the 25K #2 is the owner's "cash sooner to buy accounts" trade (+$0 at 90 days,
--$170 a year). Card `first-payout-min-50k-25k2` in tools/web_public/business/decisions.json. Wiring after a yes: engine/funded_life
-`first_at_min` on those two plans (the push line + payout alert only; no sizing, no strategy).
+Claude's pick: **NO** for both, as they will trade (LIT + ATLAS): waiting for the max pays $13-$44 (25K #2) and $24-$37 (50K) more in
+90 days and $29-$147 more in a year in 2026, and the first cash comes only 1-3 sessions later. Only if the funded 50K ends up LIT-only
+(the combo not moved over) is the minimum first better there (+$52-$58 in 90 days). Card `first-payout-min-50k-25k2` in
+tools/web_public/business/decisions.json. Wiring after a yes: engine/funded_life `first_at_min` on those two plans (the push line +
+payout alert only; no sizing, no strategy).
 
 ## Limits
-Same as RESULT.md: H2 has 78 sessions, the bootstrap reuses days (true uncertainty wider). The 50K is modelled with LIT alone (no
-ATLAS combo lane on the funded 50K: WORKLIST #4 is open); a combo would reach both thresholds sooner, the ordering should hold.
+Same as RESULT.md: H2 has 78 sessions, the bootstrap reuses days (true uncertainty wider). The combo rows approximate ATLAS's combo sizing
+(engine/combo50k.atlas_qty) with the Rapid lane's stack rule; the LIT-only and ATLAS-only rows are payoutmax's exact accounts.
