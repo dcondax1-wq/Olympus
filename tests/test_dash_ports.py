@@ -80,6 +80,7 @@ const out = {};
     out.a_more = await p.textContent('.xp-port[data-port="trades"] .xp-more');
     out.a_more_hidden = await p.evaluate(() => document.querySelector('.xp-port[data-port="trades"] .xp-more').hidden);
     out.a_pulses = await p.evaluate(() => document.querySelectorAll('animateMotion').length);
+    await p.waitForFunction(() => !(window.NQX.gl && window.NQX.gl.view) || document.querySelector('.xp-gl'), null, { timeout: 6000 }).catch(() => null);
     out.a_gl = await p.evaluate(() => ({ gl: !!(window.NQX.gl && window.NQX.gl.view), views: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().views : null,
       box: document.querySelectorAll('.xp-gl').length, q: window.NQX.gl && window.NQX.gl.stats ? window.NQX.gl.stats().quality : null,
       svgShown: getComputedStyle(document.querySelector('.xp-bay-svg')).opacity !== '0', canvases: document.querySelectorAll('canvas').length }));
