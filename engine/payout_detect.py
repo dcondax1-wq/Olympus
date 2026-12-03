@@ -14,7 +14,8 @@ leaves MFFU's "$250 net since the last payout" rule and the buffer wrong (a refu
              fee of a few $ never is.
   2. ASK     ONE alert per candidate (engine/alert_bus, key paydetect:<id>): "Was it a payout? Reply YES". Already recorded by hand
              (same slot, same $ +/- $5, within 3 days) = no ask. Unanswered for EXPIRE_DAYS = dropped (nothing recorded).
-  3. RECORD  the owner's Telegram reply "yes" ("yes 2" when two are waiting, "yes 650" when MFFU paid another $) ->
+  3. RECORD  the owner's Telegram reply "YES P7" (the alert's own stable code; "YES P7 650" when MFFU paid another $; a plain
+             "yes" is NEVER taken: zeus_lab asks "Reply yes" too) ->
              engine/payout_autopilot.record (the slot's
              own payouts + data/payout_ledger.json). "no" = forget it. engine/tg_cmd answers it, never through the control path.
 
@@ -27,6 +28,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from zoneinfo import ZoneInfo
@@ -142,16 +144,20 @@ def already_recorded(payouts: dict | None, amount: float, day: str) -> bool:
     return False
 
 
+def code_of(x: dict) -> str:
+    """The payout's STABLE code ("P7"): its own id, never a position (lead RT 2026-12-03: positions renumber when one expires)."""
+    return f"P{int(x['id'])}"
+
+
 def alert_of(p: dict) -> dict:
     from . import rapid as R
-    lab, amt = p["label"], p["amount"]
-    many = f" {p['n']}" if p.get("n_wait", 1) > 1 else ""
+    lab, amt, c = p["label"], p["amount"], code_of(p)
     return {"key": f"paydetect:{p['id']}",
-            "title": f"{lab}: {usd(amt)} left NinjaTrader cash, a payout? Reply YES{many} to record it"[:120],
-            "body": (f"NinjaTrader's cash fell {usd(amt)} on {p['day']} with no trade behind it. If MFFU paid this payout, reply YES{many} "
+            "title": f"{lab}: {usd(amt)} left NinjaTrader cash, a payout? Reply YES {c} to record it"[:120],
+            "body": (f"NinjaTrader's cash fell {usd(amt)} on {p['day']} with no trade behind it. If MFFU paid this payout, reply YES {c} "
                      f"here (or TRADE_HOME -> P) and Olympus records it ({usd(amt * R.SPLIT)} to you) so the $250-since-the-last rule "
-                     f"and the buffer stay right. MFFU paid another amount: reply YES{many} <amount>, e.g. YES{many} 700. Reply NO{many} if it was "
-                     f"not a payout. Nothing is recorded without your YES.")[:600]}
+                     f"and the buffer stay right. MFFU paid another amount: YES {c} <amount>, e.g. YES {c} 700. Not a payout: NO {c}. "
+                     f"A plain yes is never taken; nothing is recorded without YES {c}.")[:600]}
 
 
 # ------------------------------------------------------------------------------------------------ the PC
@@ -226,11 +232,9 @@ def tick(now=None, root: str | None = None, rows: dict | None = None, slots: dic
             else:
                 keep.append(x)
         st["pending"] = pend = keep
-        for i, x in enumerate(pend, 1):
-            x["n"] = i
         for x in pend:
             if not x.get("sent"):
-                x["sent"] = bool((sender or _send)(alert_of({**x, "n_wait": len(pend)})))
+                x["sent"] = bool((sender or _send)(alert_of(x)))
         st["done"] = done[-KEEP_DONE:]
         st["t"] = int(now)
         _wj(p, st)
@@ -239,24 +243,32 @@ def tick(now=None, root: str | None = None, rows: dict | None = None, slots: dic
         return {"error": e.__class__.__name__}
 
 
-def answer(word: str, n: int | None = None, root: str | None = None, now=None, recorder=None, amount=None) -> str:
-    """The owner's Telegram "yes" / "no" [n] ("yes 650": amount = MFFU's real $ instead of the cash drop). yes ->
-    engine/payout_autopilot.record (the slot + the ledger). Never raises."""
+def answer(word: str, code=None, root: str | None = None, now=None, recorder=None, amount=None) -> str:
+    """The owner's Telegram "YES P7" / "NO P7" ("YES P7 650": MFFU's real $ instead of the cash drop). Only a stable code that is
+    waiting records anything: no code, an unknown, expired or already answered one = a clear reply, nothing recorded (lead RT
+    2026-12-03). yes -> engine/payout_autopilot.record (the slot + the ledger). Never raises."""
     now = time.time() if now is None else float(now)
     p = _path(root)
     try:
         st = _rj(p, {}) or {}
         pend = [x for x in st.get("pending") or [] if isinstance(x, dict)]
-        if not pend:
-            return "No payout is waiting for a YES (Olympus asks when NinjaTrader's cash drops by a payout)."
-        if n is None and len(pend) > 1:
-            return "Two or more are waiting: " + "; ".join(f"{x['n']}. {x['label']} {usd(x['amount'])} on {x['day']}" for x in pend) + \
-                   f". Reply YES 1 or NO 1 (and so on)."
-        x = pend[0] if n is None else next((y for y in pend if int(y.get("n") or 0) == int(n)), None)
+        if code is None:
+            if not pend:
+                return "No payout is waiting for a YES (Olympus asks when NinjaTrader's cash drops by a payout)."
+            return ("Which payout? Reply with its code: " + "; ".join(f"YES {code_of(x)} = {x['label']} {usd(x['amount'])} on {x['day']}"
+                                                                       for x in pend) + ". A plain yes is never taken.")[:600]
+        m = re.fullmatch(r"[Pp]?(\d{1,6})", str(code).strip())
+        cid = int(m.group(1)) if m else None
+        c = f"P{cid}" if cid is not None else str(code)[:8]
+        x = next((y for y in pend if int(y.get("id") or 0) == cid), None)
         if x is None:
-            return f"No number {n} is waiting."
+            old = next((y for y in reversed(st.get("done") or []) if isinstance(y, dict) and int(y.get("id") or 0) == cid), None)
+            why = {"expired": f"it expired after {EXPIRE_DAYS} days without an answer, nothing was recorded (TRADE_HOME -> P records it by hand)",
+                   "by_hand": "it was already recorded by hand", "yes": "it was already recorded",
+                   "no": "you said it was not a payout"}.get((old or {}).get("end"), "no payout has that code")
+            return f"{c} is not waiting: {why}. Nothing recorded."
         if word == "no":
-            say = f"OK: {x['label']} {usd(x['amount'])} on {x['day']} is NOT recorded as a payout."
+            say = f"OK: {x['label']} {usd(x['amount'])} on {x['day']} ({c}) is NOT recorded as a payout."
             end = "no"
         else:
             amt = round(float(amount), 2) if _f(amount) and float(amount) > 0 else x["amount"]
@@ -265,13 +277,11 @@ def answer(word: str, n: int | None = None, root: str | None = None, now=None, r
             else:
                 from . import payout_autopilot as PA
                 r = PA.record(x["key"], amt, x["day"])
-            x = {**x, "amount": amt}
             if not (r or {}).get("ok"):
-                return f"Could not record it ({(r or {}).get('error') or 'unknown'}); nothing changed. Use TRADE_HOME -> P."
-            say, end = f"{x['label']}: " + str(r.get("say") or f"recorded {usd(x['amount'])}."), "yes"
+                return f"Could not record {c} ({(r or {}).get('error') or 'unknown'}); nothing changed. Use TRADE_HOME -> P."
+            say, end = f"{x['label']} ({c}): " + str(r.get("say") or f"recorded {usd(amt)}."), "yes"
+            x = {**x, "amount": amt}
         st["pending"] = [y for y in pend if y.get("id") != x.get("id")]
-        for i, y in enumerate(st["pending"], 1):
-            y["n"] = i
         st["done"] = ((st.get("done") or []) + [{**x, "end": end, "te": int(now)}])[-KEEP_DONE:]
         _wj(p, st)
         return say[:600]
@@ -301,7 +311,7 @@ def main(argv=None) -> int:
     if not pend:
         print("No payout waiting for a YES.")
     for x in pend:
-        print(f"{x['n']}. {x['label']} {usd(x['amount'])} on {x['day']} ({'asked' if x.get('sent') else 'not sent yet'})")
+        print(f"{code_of(x)}. {x['label']} {usd(x['amount'])} on {x['day']} ({'asked' if x.get('sent') else 'not sent yet'})")
     return 0
 
 

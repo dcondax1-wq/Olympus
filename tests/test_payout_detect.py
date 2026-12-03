@@ -127,33 +127,33 @@ def main() -> int:
         D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
         D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), snd)
         check("c. nothing recorded before the YES", rec == [], rec)
-        say = D.answer("yes", None, root, ts(12, 8, 11), recorder=lambda k, a, d: rec.append((k, a, d)) or {"ok": True, "say": "Recorded $600."})
+        say = D.answer("yes", "P1", root, ts(12, 8, 11), recorder=lambda k, a, d: rec.append((k, a, d)) or {"ok": True, "say": "Recorded $600."})
         check("c. YES records the slot, $ and day", rec == [("rapid2", 600.0, "2026-12-08")], rec)
         check("c. the reply says recorded", "Recorded" in say and "Rapid EOD 25K #2" in say, say)
-        check("c. a 2nd YES finds nothing waiting", "No payout is waiting" in D.answer("yes", None, root, recorder=lambda *a: rec.append(a)), None)
+        check("c. a 2nd YES P1 finds it gone (clear reply)", "P1 is not waiting" in D.answer("yes", "P1", root, recorder=lambda *a: rec.append(a)), None)
         check("c. ... and records nothing more", len(rec) == 1, rec)
         root = os.path.join(tmp, "c2")
         D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
         D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
         rec2 = []
-        say = D.answer("no", None, root, recorder=lambda *a: rec2.append(a) or {"ok": True})
+        say = D.answer("no", "P1", root, recorder=lambda *a: rec2.append(a) or {"ok": True})
         check("c. NO records nothing", rec2 == [] and "NOT recorded" in say, say)
         st = D._rj(D._path(root), {})
         check("c. ... and clears the waiting one", st["pending"] == [] and st["done"][-1]["end"] == "no", st)
         root = os.path.join(tmp, "c3")
         D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
         D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
-        say = D.answer("yes", None, root, recorder=lambda *a: {"ok": False, "error": "the Rapid EOD is not in the funded stage"})
+        say = D.answer("yes", "P1", root, recorder=lambda *a: {"ok": False, "error": "the Rapid EOD is not in the funded stage"})
         check("c. a failed record keeps it waiting", "Could not record" in say and len(D._rj(D._path(root))["pending"]) == 1, say)
 
         root = os.path.join(tmp, "c4")
         D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
         D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
         rec4 = []
-        D.answer("yes", None, root, recorder=lambda k, a, d: rec4.append(a) or {"ok": True}, amount=650.0)
+        D.answer("yes", "P1", root, recorder=lambda k, a, d: rec4.append(a) or {"ok": True}, amount=650.0)
         check("c. YES 650: the owner's amount is recorded instead", rec4 == [650.0], rec4)
-        check("c. tg 'yes 650' = the amount, 'yes 2' = the number", T_parse("yes 650") == {"cmd": "paydetect", "word": "yes", "n": None, "amount": 650.0}
-              and T_parse("yes 2") == {"cmd": "paydetect", "word": "yes", "n": 2}, (T_parse("yes 650"), T_parse("yes 2")))
+        check("c. tg 'yes p7 650' = the code + the amount, 'YES P7' = the code", T_parse("yes p7 650") == {"cmd": "paydetect", "word": "yes", "code": "P7", "amount": 650.0}
+              and T_parse("YES P7") == {"cmd": "paydetect", "word": "yes", "code": "P7"}, (T_parse("yes p7 650"), T_parse("YES P7")))
         # d. already recorded by hand
         root = os.path.join(tmp, "d")
         snd = Sender()
@@ -168,23 +168,32 @@ def main() -> int:
         check("d. recorded by hand while waiting = dropped", D._rj(D._path(root))["pending"] == []
               and D._rj(D._path(root))["done"][-1]["end"] == "by_hand", D._rj(D._path(root)))
         rec = []
-        D.answer("yes", None, root, recorder=lambda *a: rec.append(a) or {"ok": True})
-        check("d. ... a YES then records nothing twice", rec == [], rec)
+        say = D.answer("yes", "P1", root, recorder=lambda *a: rec.append(a) or {"ok": True})
+        check("d. ... a YES P1 then records nothing twice, says why", rec == [] and "P1" in say, say)
 
-        # e. two waiting
+        # e. two waiting: stable codes, never positions (lead RT D3: "YES 1" renumbered after an expiry recorded the wrong account)
         root = os.path.join(tmp, "e")
         snd = Sender()
         D.tick(ts(12, 10, 9), root, {NM: row(2400.0, 0.0), NM2: row(2600.0, 0.0)}, slots(two=True), snd)
         D.tick(ts(12, 10, 10), root, {NM: row(1700.0, 0.0), NM2: row(2000.0, 0.0)}, slots(two=True), snd)
+        codes = [a["title"].split("Reply YES ")[1].split()[0] for a in snd.got]
+        check("e. each alert carries its own stable code (P1, P2)", codes == ["P1", "P2"], [a["title"] for a in snd.got])
         rec = []
         say = D.answer("yes", None, root, recorder=lambda *a: rec.append(a) or {"ok": True})
-        check("e. two waiting: a bare YES asks which, records nothing", rec == [] and "YES 1" in say and "#3" in say, say)
-        say = D.answer("yes", 2, root, recorder=lambda k, a, d: rec.append((k, a)) or {"ok": True, "say": "ok"})
-        check("e. YES 2 records the 2nd", rec == [("rapid3", 600.0)], rec)
-        check("e. the 1st is now number 1", D._rj(D._path(root))["pending"][0]["n"] == 1, None)
-        D.tick(ts(12, 16, 10), root, {NM: row(1700.0, 0.0)}, slots(two=True), snd)
+        check("e. a bare YES records nothing (names the codes)", rec == [] and "P1" in say and "P2" in say, say)
+        say = D.answer("yes", "P2", root, recorder=lambda k, a, d: rec.append((k, a)) or {"ok": True, "say": "ok"})
+        check("e. YES P2 records the #3 account's $600", rec == [("rapid3", 600.0)], rec)
         st = D._rj(D._path(root))
-        check("e. unanswered for 5+ days = dropped, not recorded", st["pending"] == [] and st["done"][-1]["end"] == "expired", st)
+        st["pending"][0]["t"] -= 6 * 86400                  # P1 expires
+        D._wj(D._path(root), st)
+        D.tick(ts(12, 10, 11), root, {NM: row(1700.0, 0.0), NM2: row(2000.0, 0.0)}, slots(two=True), snd)
+        D.tick(ts(12, 10, 11, 15), root, {NM: row(1000.0, 0.0), NM2: row(2000.0, 0.0)}, slots(two=True), snd)   # a new one: P3
+        rec = []
+        say = D.answer("yes", "P1", root, recorder=lambda *a: rec.append(a) or {"ok": True})
+        check("e. YES P1 after P1 expired: refused clearly, the newer P3 is NOT recorded", rec == [] and "P1" in say and "expired" in say, say)
+        say = D.answer("yes", "P3", root, recorder=lambda k, a, d: rec.append((k, a)) or {"ok": True, "say": "ok"})
+        check("e. YES P3 records P3", rec == [("rapid2", 700.0)], rec)
+        check("e. an unknown code: refused", "P9 is not waiting" in D.answer("yes", "P9", root, recorder=lambda *a: rec.append(a)), None)
 
         # f. stale / blown / eval / failed send
         root = os.path.join(tmp, "f")
@@ -213,10 +222,11 @@ def main() -> int:
 
         # g. tg_cmd
         from engine import tg_cmd as T
-        check("g. 'yes' = the payout reply", T.parse_text("yes")[0] == {"cmd": "paydetect", "word": "yes", "n": None}, T.parse_text("yes"))
-        check("g. 'No' = the payout reply", T.parse_text("No")[0] == {"cmd": "paydetect", "word": "no", "n": None}, T.parse_text("No"))
-        check("g. 'yes 2' carries the number", T.parse_text("YES 2")[0] == {"cmd": "paydetect", "word": "yes", "n": 2}, T.parse_text("YES 2"))
-        check("g. 'yes please' is refused with a hint", T.parse_text("yes please")[0] is None and "YES" in (T.parse_text("yes please")[1] or ""), None)
+        check("g. a bare 'yes' is NEVER a payout answer (zeus_lab asks 'Reply yes to adopt' too)", T.parse_text("yes")[0] is None, T.parse_text("yes"))
+        check("g. a bare 'No' is not a payout answer either", T.parse_text("No")[0] is None, T.parse_text("No"))
+        check("g. 'no p4' = the payout reply for P4", T.parse_text("no p4")[0] == {"cmd": "paydetect", "word": "no", "code": "P4"}, T.parse_text("no p4"))
+        check("g. 'yes 2' (a position) is refused with a hint to the code", T.parse_text("yes 2")[0] is None and "P" in (T.parse_text("yes 2")[1] or ""), None)
+        check("g. 'yes please' is not a payout answer", T.parse_text("yes please")[0] is None, None)
 
         # h. nt_recon adds a detected payout back
         from engine import nt_recon as NR
