@@ -407,7 +407,7 @@ function render() {
   S.ready = true;
   try {                                  // night-nq-main: the battle plan + alert history (plan.js) read the SAME merged PC state, never a 2nd feed read
     window.NQ_HOME = { home: deskHome(), lite: S.lite || null, demo: S.demo, chart: deskChart(), bars: heroBars() };   // chart = the PC's last 5-min bar (the battle plan's only "now" price)
-    dispatchEvent(new CustomEvent('nq-home', { detail: window.NQ_HOME }));
+    { const h = window.NQ_HOME; setTimeout(() => dispatchEvent(new CustomEvent('nq-home', { detail: h })), 0); }
     loadPlan(); loadDec(); loadPorts(); loadStory();
   } catch (_) { /* the plan keeps its last draw */ }
   try { if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
