@@ -141,7 +141,21 @@
 
   // shared state: one post, one cloud file, one pushed list for every card / feed on the page
   var S = { post: null, cloud: null, pushed: [], demo: false, subs: [], started: false, base: '', settled: false };   // settled = we KNOW whether there is a post
-  function notify() { S.subs.forEach(function (f) { try { f(); } catch (e) { /* one view's bug never stops the others */ } }); }
+  // motion (v8 r2: a 156 ms frame): ONE model per change for every view (memo), the first-screen card draws now, the off-screen feed in
+  // an idle slice; a cloud file that did not change triggers nothing
+  var memo = { key: null, m: null };
+  function current() {
+    var now = Date.now() / 1000, key = [S.post ? postT(S.post) : 0, S.cloudKey || '', S.pushed.length && S.pushed[S.pushed.length - 1].t, S.pushed.length, S.settled, Math.floor(now / 30)].join('|');
+    if (memo.key !== key) { memo.key = key; memo.m = model(S.post, S.cloud, S.pushed, now); }
+    return memo.m;
+  }
+  var idle = root.requestIdleCallback ? function (f) { root.requestIdleCallback(f, { timeout: 600 }); } : function (f) { setTimeout(f, 60); };
+  function notify() {
+    S.subs.forEach(function (sub) {
+      var run = function () { try { sub.draw(); } catch (e) { /* one view's bug never stops the others */ } };
+      if (sub.later) idle(run); else run();
+    });
+  }
   function pick(f) { return isObj(f) ? (isObj(f.lite) ? f.lite : f.ck || f.t || f.ar ? f : null) : null; }
   function getJSON(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function shiftTimes(o, d) {
@@ -174,7 +188,12 @@
     if (!S.post && Q && Q.latest) Q.latest().then(function (j) { var p = pick(j); if (p) { S.post = p; S.settled = true; notify(); } else settle(); }, settle);
     else if (!S.post && root.PC_FEED && root.PC_FEED.fetchLatest) root.PC_FEED.fetchLatest({ feedUrl: new URL(S.base + '../status_feed.json', location.href).href }).then(function (j) { var p = pick(j); if (p) { S.post = p; S.settled = true; notify(); } else settle(); }, settle);
     setTimeout(settle, 6000);
-    function cloud() { getJSON(S.base + 'updates.json?t=' + Math.floor(Date.now() / 60000)).then(function (j) { if (isObj(j) && Array.isArray(j.items)) { S.cloud = j; notify(); } }); }
+    function cloud() { getJSON(S.base + 'updates.json?t=' + Math.floor(Date.now() / 60000)).then(function (j) {
+      if (!isObj(j) || !Array.isArray(j.items)) return;
+      var k = (num(j.t) || 0) + ':' + j.items.length + ':' + (j.items[0] && j.items[0].t || 0);
+      if (k === S.cloudKey) return;   // unchanged (the usual case, and the empty initial file): nothing to redraw
+      S.cloudKey = k; S.cloud = j; if (j.items.length) notify();
+    }); }
     cloud(); setInterval(function () { if (document.visibilityState !== 'hidden') cloud(); }, 10 * 60000);
     setInterval(function () { if (document.visibilityState !== 'hidden') notify(); }, 30000);   // the ages and the PC-silence item keep counting
   }
@@ -187,7 +206,7 @@
     ctx = ctx || {}; start(ctx);
     var lastT = null;
     function draw() {
-      var m = model(S.post, S.cloud, S.pushed, Date.now() / 1000), X = D();
+      var m = current(), X = D();
       if (m.none && !S.settled) {   // still loading: hold the full card's size (motion: no jump when the post lands)
         var lw = el('div', 'xu-card none'); lw.setAttribute('aria-busy', 'true');
         if (X && X.holo) X.holo(lw, { z: 2 });
@@ -227,7 +246,7 @@
       if (X && X.scan && pt != null && lastT != null && pt > lastT) X.scan(a);
       lastT = pt;
     }
-    S.subs.push(draw); draw();
+    S.subs.push({ draw: draw }); draw();
     return { refresh: draw };
   }
 
@@ -237,7 +256,7 @@
     var filter = 'problems';
     try { filter = localStorage.getItem('nqx.updates.f') || 'problems'; } catch (e) { /* private mode */ }
     function draw() {
-      var m = model(S.post, S.cloud, S.pushed, Date.now() / 1000), X = D();
+      var m = current(), X = D();
       var p = el('section', 'x-card xu-feed ' + m.worst);
       if (X && X.holo) { X.holo(p, { z: 2 }); p.appendChild(el('span', 'x-micro xu-micro', 'SRC PC post · updates.json · checks')); }
       var h = el('div', 'xu-fh'), tt = el('h3', 'xu-title', 'Updates');
@@ -258,7 +277,7 @@
       p.appendChild(ul);
       host.textContent = ''; host.appendChild(p);
     }
-    S.subs.push(draw); draw();
+    S.subs.push({ draw: draw, later: true }); idle(draw);   // below the fold (System): never in the first screen's frame
     return { refresh: draw };
   }
 

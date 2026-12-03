@@ -563,7 +563,10 @@
     var P = root.NQX && root.NQX.ports;   // the data feeds line: the Ports section's own health (shared cache)
     if (P && P.health && !ctx.demo) P.health(ctx).then(function (h) { if (h && (h.total != null || Array.isArray(h.ports))) { st.ports = h; if (st.post) render(); } }, function () {});
     if (root.NQX && root.NQX.gl && root.NQX.gl.ready && root.NQX.gl.ready.then) root.NQX.gl.ready.then(want3d, function () {});
-    st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && (st.post || st.sample)) render(); }, 15000);
+    // motion (v8 r2): the 15 s age redraw runs only while System is on screen (a hidden tab / another section = no work, no layout)
+    var onScreen = true;
+    if ('IntersectionObserver' in root) { try { new IntersectionObserver(function (es) { onScreen = es.some(function (e) { return e.isIntersecting; }); }).observe(host); } catch (e) { onScreen = true; } }
+    st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && onScreen && (st.post || st.sample)) render(); }, 15000);
     return { refresh: render, stop: function () { clearInterval(st.timer); if (view && view.remove) view.remove(); view = null; } };
   }
 
