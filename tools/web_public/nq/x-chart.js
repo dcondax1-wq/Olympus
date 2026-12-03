@@ -129,6 +129,7 @@ function mount(root, ctx) {
   const segBtns = {}, thumb = el('span', 'xch-thumb x-seg__thumb'); thumb.setAttribute('aria-hidden', 'true'); seg.appendChild(thumb);
   for (const x of [60, 300, 900]) {
     const b = el('button', 'xch-tf x-seg__btn', x / 60 + 'm'); b.type = 'button'; b.dataset.tf = String(x); b.setAttribute('aria-pressed', String(x === st.tf)); b.setAttribute('aria-selected', String(x === st.tf));
+    b.hidden = x === 60;                                      // 1m shows only once a post brings 1-minute bars
     b.addEventListener('click', () => setTf(x)); seg.appendChild(b); segBtns[x] = b;
   }
   const age = el('span', 'xch-age x-age x-age--none'); age.setAttribute('role', 'status');
@@ -167,7 +168,8 @@ function mount(root, ctx) {
     if (why != null) st.why = why;
     st.src = st.post ? barsOf(st.post) : [];
     const opts = tfs(st.post);
-    for (const o of opts) { const b = segBtns[o.tf]; b.classList.toggle('na', !o.ok); b.title = o.ok ? '' : 'The PC sends ' + ((num(st.post && st.post.tf) || 300) / 60) + '-minute bars only'; }
+    for (const o of opts) { const b = segBtns[o.tf]; b.classList.toggle('na', !o.ok); b.hidden = !o.ok; b.title = o.ok ? '' : 'The PC sends ' + ((num(st.post && st.post.tf) || 300) / 60) + '-minute bars only'; }
+    placeThumb();
     if (!opts.some((o) => o.tf === st.tf && o.ok)) st.tf = (opts.find((o) => o.ok) || { tf: 300 }).tf;
     const L = B.levels(st.src.map((b) => [b.t, b.o, b.h, b.l, b.c]), st.post, num(st.post && st.post.tick) || 0.25);
     st.lv = { levels: L.levels.map((x) => ({ ...x, t: st.src[Math.min(x.i0, st.src.length - 1)] ? st.src[Math.min(x.i0, st.src.length - 1)].t : 0 })),
@@ -203,12 +205,15 @@ function mount(root, ctx) {
   // the words: data age (honest), what is missing
   function words() {
     const n = st.src.length, p = st.post;
+    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n;
     if (!n) {
-      age.className = 'xch-age x-age x-age--none none';
-      ageT.textContent = st.why === 'offline' ? 'No connection' : 'No bars'; ageS.textContent = '';
+      age.className = 'xch-age x-age x-age--old x-age--none none';
+      ageT.textContent = st.why === 'offline' ? 'no connection' : 'no bars'; ageS.textContent = '';
       msg.hidden = false;
-      msg.textContent = st.why === 'offline' ? 'This phone cannot reach the chart feed right now. It tries again every 2 minutes.' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
+      msg.textContent = st.why === 'offline' ? 'No connection · retrying every 2 min' : 'No bars yet · PC silent';
+      msg.title = st.why === 'offline' ? '' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
       foot.textContent = '';
+      requestAnimationFrame(resize);
       return;
     }
     msg.hidden = true;
@@ -221,6 +226,7 @@ function mount(root, ctx) {
     age.title = 'The newest bar ends ' + B.hm(dataT, now()) + (st.demo ? ' (demo data)' : ', from the PC\u2019s NinjaTrader');
     st.stale = cls === 'old';
     const parts = st.demo ? ['DEMO DATA (made up, volume too)'] : [];
+    if (!tfs(p).find((o) => o.tf === 60).ok) parts.push('PC sends 5m bars');
     if (!st.src.some((b) => b.v != null)) parts.push('No volume from the PC yet');
     const hole = st.gaps.filter((x) => !x.closed);
     if (hole.length) parts.push(hole.length + ' feed gap' + (hole.length > 1 ? 's' : ''));
@@ -305,7 +311,14 @@ function mount(root, ctx) {
     const bgG = g.createRadialGradient(PW * 0.6, TOP + PH * 0.35, 10, PW * 0.6, TOP + PH * 0.35, Math.max(PW, PH) * 0.8);   // a violet light behind the candles
     bgG.addColorStop(0, 'rgba(157,89,238,0.16)'); bgG.addColorStop(1, 'rgba(157,89,238,0)'); g.fillStyle = bgG; g.fillRect(0, 0, PW, st.h);
     hline(TOP - 1, 0, st.w, 'rgba(62,37,94,0.6)');
-    if (!n) return;
+    if (!n) {                                                  // no bars: a ghost candle silhouette (no numbers, nothing to read as data)
+      g.fillStyle = C.bg; g.fillRect(0, 0, st.w, st.h);
+      g = gF; g.strokeStyle = 'rgba(157,89,238,0.22)'; g.fillStyle = 'rgba(157,89,238,0.12)';
+      const k = Math.max(10, Math.floor(st.w / 16)), cw = st.w / k;
+      for (let i = 0; i < k; i += 1) { const mid = st.h * (0.5 + 0.18 * Math.sin(i * 0.55) - 0.08 * Math.cos(i * 1.7)), hh = st.h * (0.08 + 0.05 * ((i * 7) % 3)), x = (i + 0.5) * cw;
+        g.beginPath(); g.moveTo(Math.round(x) + 0.5, mid - hh); g.lineTo(Math.round(x) + 0.5, mid + hh); g.stroke(); g.fillRect(x - cw * 0.3, mid - hh * 0.55, cw * 0.6, hh * 1.1); }
+      return;
+    }
     const i0 = Math.max(0, Math.floor(iOf(0)) - 1), i1 = Math.min(n - 1, Math.ceil(st.right) + 1);
     const S = yScale(i0, i1); if (!S) return;
     const lastDay = (B.et(st.bars[n - 1].t) || {}).day;
@@ -340,7 +353,7 @@ function mount(root, ctx) {
         const wdt = Math.max(3, st.bw * (900 / st.tf));      // the 15 minutes after the release
         g.fillStyle = C.news; g.fillRect(x, TOP, wdt, PH);
         vline(x, TOP, TOP + PH, C.newsE, [3, 3]);
-        const nl = '⚡ ' + e.hm + (e.more ? ' +' + e.more : '') + (st.bw > 7 ? ' ' + e.title.slice(0, 16) : '');
+        const nl = 'NEWS ' + e.hm + (e.more ? ' +' + e.more : '') + (st.bw > 7 ? ' ' + e.title.slice(0, 16) : '');
         g.font = '700 9.5px system-ui, sans-serif'; const nr = x + 3 + g.measureText(nl).width > PW - 2;
         const nw = g.measureText(nl).width, nx0 = nr ? x - 3 - nw : x + 3; let ny = (S.volH ? S.volTop : TOP + PH) - 8;
         for (let k = 0; k < 8 && nUsed.some((u) => nx0 < u.x + u.w + 4 && nx0 + nw + 4 > u.x && Math.abs(u.y - ny) < 12); k += 1) ny -= 13;

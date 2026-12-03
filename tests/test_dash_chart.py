@@ -82,10 +82,9 @@ def test_demo(br, origin, shots):
     p.wait_for_timeout(1500)
     check("b. idle: no animation frame while nothing changes (CPU low)", p.evaluate("window.__raf") == r0, (r0, p.evaluate("window.__raf")))
     # 1m honest, 15m aggregates
-    p.locator('.xch-tf[data-tf="60"]').click()
     p.wait_for_timeout(150)
     s1 = p.evaluate(SNAP)
-    check("b. 1m: marked unavailable and says why (the PC sends 5-minute bars only); the chart stays on 5m", "na" in s1["tf1"] and "5-minute bars only" in s1["tip"] and s1["tf"] == 300, s1)
+    check("b. 1m: hidden (the PC sends 5-minute bars only, said in the footer); the chart stays on 5m", "na" in s1["tf1"] and p.evaluate("document.querySelector('.xch-tf[data-tf=\\'60\\']').hidden") and "PC sends 5m bars" in s1["foot"] and s1["tf"] == 300, s1)
     p.locator('.xch-tf[data-tf="900"]').click()
     p.wait_for_timeout(250)
     s15 = p.evaluate(SNAP)
@@ -172,7 +171,8 @@ def test_real(br, shots):
         ctx, p, errs, seen, off = AK.page(br, origin, mock={f"/{NC.TOPIC}-bars/json": ""})
         open_lab(p, origin, "")
         s = p.evaluate(SNAP)
-        check("c. an empty feed: never blank, never fake: 'has not sent chart bars yet', no candle", s["bars"] == 0 and "has not sent chart bars yet" in s["msg"] and not errs, (s, errs[:3]))
+        shot(p, "8-v6-empty", shots)
+        check("c. an empty feed: never blank, never fake: 'has not sent chart bars yet', no candle", s["bars"] == 0 and "No bars yet" in s["msg"] and p.evaluate("document.querySelector('.xch-box').getBoundingClientRect().height") <= 230 and not errs, (s, errs[:3]))
         ctx.close()
     finally:
         srv.shutdown()
