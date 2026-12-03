@@ -685,6 +685,19 @@ class Account:
         from . import broker_balance as BB
         return BB.for_bot(getattr(self.router, "bot", None))
 
+    def nt_now(self) -> dict | None:
+        """This eval account's fresh NinjaTrader row for the DISPLAY (f1-roomtext): {cash, equity, age_s} or None. Sizing reads
+        the row itself (cap_state); this only rides the heartbeat so the pages cap the shown room the same way. Never raises."""
+        try:
+            b = self._broker()
+            r = b.row(self._broker_name(), self.rules) if b else None
+            if not r:
+                return None
+            from . import broker_balance as BB
+            return {"cash": round(float(r["cash"]), 2), "equity": round(BB.real_equity(r), 2), "age_s": int(r.get("age_s") or 0)}
+        except Exception:  # noqa: BLE001
+            return None
+
     def _broker_anchor(self):
         try:
             b = self._broker()
@@ -1799,7 +1812,8 @@ class AccountRouter:
                             "enabled": h["enabled"], "locked": A.clean_text(h["locked"], 120), "running": bool(getattr(self.bot, "running", False)),
                             "kill": self.killed(), "position": pos, "orders": orders, "trades": trades,
                             "eval": {"start": a.start_day() or None, "days": {k: round(v, 2) for k, v in sorted(a.eval_days().items())},
-                                     **({"anchor": a.anchor()} if a.mode != "funded" and a.anchor() else {})},
+                                     **({"anchor": a.anchor()} if a.mode != "funded" and a.anchor() else {}),
+                                     **({"nt": a.nt_now()} if a.mode != "funded" and a.nt_now() else {})},
                             "plan_rules": {"start": R["start"], "target": R["target"], "mll": R["mll"],
                                            "lock": R["start"] + R["lock"] if R.get("trail") != "static" else R["start"] - R["mll"],
                                            "dll": R["dll"], "sessions": 10},
