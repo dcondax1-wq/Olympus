@@ -2857,7 +2857,8 @@ class NinjaTraderAdapter:
         blob = {"version": 1, "day": _trading_day(self.clock()), "account": self.account, "saved_at": int(self.clock()),
                 "legs": self.legs, "withdrawn": self.withdrawn, "watch": self.watch, "killed": self.killed,
                 "seen_pos": self.seen_pos, "nt_reset": self.nt_reset, "state_problem": self.state_problem,
-                "entries_day": self.entries_day, "order_problem": self.order_problem, "listed_seen": self.listed_seen}
+                "entries_day": self.entries_day, "order_problem": self.order_problem, "listed_seen": self.listed_seen,
+                "history": self._hist_today()}
         try:
             key = json.dumps({k: v for k, v in blob.items() if k != "saved_at"}, sort_keys=True, default=str)
             if key == getattr(self, "_saved_key", None) and os.path.exists(self.state_path) \
@@ -2881,6 +2882,22 @@ class NinjaTraderAdapter:
             else:
                 self.last_error = msg
                 self._log("error", "NinjaTrader " + msg)
+
+    # e7 2026-12-02: the retired legs (exit_fill_px / exit_kind / stop_moved) were memory only: a restart between a broker fill
+    # and the lane's booking (account B's moved stop, engine/hand_truth, of_lane, blitz_lane) lost the real exit price and the
+    # booking fell back to a guess. The last HIST_KEEP of TODAY's trading day are saved and restored (never as open legs).
+    HIST_KEEP = 20
+
+    def _hist_today(self) -> list:
+        try:
+            day = _trading_day(self.clock())
+            out = []
+            for h in list(self.history)[-self.HIST_KEEP:]:
+                if isinstance(h, dict) and _trading_day(float(h.get("closed_at") or h.get("entry_t") or 0)) == day:
+                    out.append(h)
+            return out
+        except Exception:
+            return []
 
     def _bak_usable(self):
         """The last-good copy (<state>.bak) when the main file is torn: a state object of this account, and NO order of this
@@ -2974,6 +2991,13 @@ class NinjaTraderAdapter:
         self.seen_pos = {k: v for k, v in (s.get("seen_pos") or {}).items() if isinstance(v, dict)}
         self.nt_reset = s.get("nt_reset") if isinstance(s.get("nt_reset"), dict) else None
         self.state_problem = s.get("state_problem") if isinstance(s.get("state_problem"), dict) else None
+        try:                                             # e7: today's retired legs (their exit fills) are back after a restart
+            day = _trading_day(self.clock())
+            for h in (s.get("history") or [])[-self.HIST_KEEP:]:
+                if isinstance(h, dict) and _trading_day(float(h.get("closed_at") or h.get("entry_t") or 0)) == day:
+                    self.history.append(h)
+        except Exception:
+            pass
         ed = s.get("entries_day")
         if isinstance(ed, dict) and ed.get("day") == s.get("day"):
             self.entries_day = {"day": ed.get("day"), "n": int(ed.get("n") or 0),
