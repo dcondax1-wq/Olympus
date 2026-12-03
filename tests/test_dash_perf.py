@@ -182,9 +182,12 @@ def browser(shots=False):
                     for pat in ("**/trades.json", "**/week_review.json", "**/edge.json"):
                         pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
                 pg.goto(base + "/nq/lab-perf.html" + qs, wait_until="domcontentloaded")
+                H = "[...document.querySelectorAll('.xp > [data-xp]')].reduce((a, e) => a + e.getBoundingClientRect().height, 0)"
+                h0 = pg.evaluate(H)
                 pg.wait_for_selector(".xp-foot", timeout=20000)
                 pg.wait_for_timeout(1200)
                 o = pg.evaluate(READ)
+                o["h0"], o["h1"] = h0, pg.evaluate(H)
                 if shots and w == 390 and name.startswith("demo"):
                     pg.screenshot(path=os.path.join(SHOTS, "demo-top.png"))
                 if not kill:
@@ -223,6 +226,8 @@ def browser(shots=False):
               and d["tabs"] == ["All 4", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "total" in d["scrub"] and "ET" in d["cal"]
               and d["moreParts"] == ["Daily P&L calendar", "Where the money comes from", "R-multiple spread", "Live vs backtest"] and d["tabbed"][0] == "ATLAS 25K", d)
     check("c. v6: the first view is short (<= 140 words before Details)", out["demo-390"]["words"] <= 140, out["demo-390"]["words"])
+    rr = out["real-390"]
+    check("c. no big layout jump: the placeholders at mount hold about the final height (here no PC feed / kit: within 300 px; the real page with kit + PC feed measured 5 px)", rr["h0"] > 1000 and abs(rr["h1"] - rr["h0"]) <= 300, (rr["h0"], rr["h1"]))
     r = out["real-390"]
     check("c. real feeds: no DEMO chip, a real net $, every part, the early-read line, sources with age",
           not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "small sample" in r["text"] and "old" in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))

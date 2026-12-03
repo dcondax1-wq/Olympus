@@ -334,7 +334,9 @@
   function getJSON(u) {
     return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
+  var FEEDJSON = null;                    // ctx.feed.json(url): the frame's shared memo (one trades.json for Perf + Journal)
   function early(rel, base) {             // the page head's NQ_EARLY promises (index.html), else a fresh GET
+    if (FEEDJSON) { try { var pj = FEEDJSON(rel); if (pj && typeof pj.then === 'function') return pj.then(function (x) { return x || getJSON(base + rel); }); } catch (e) { /* own GET */ } }
     var E = root.NQ_EARLY && root.NQ_EARLY.json;
     if (E && E[rel] && typeof E[rel].then === 'function') return E[rel].then(function (x) { return x || getJSON(base + rel); });
     return getJSON(base + rel);
@@ -343,11 +345,12 @@
 
   function load(ctx) {
     var base = ctx.base || './', f = isObj(ctx.feed) ? ctx.feed : {};
+    FEEDJSON = typeof f.json === 'function' ? f.json : null;
     if (ctx.demo) return getJSON(base + 'x-perf.fixture.json').then(function (x) { return { src: isObj(x) ? x : {}, demo: true }; });
     var F = root.NQ_FEED;
     return Promise.all([
       f.trades ? f.trades : early('../trading/trades.json', base),
-      f.wr ? f.wr : getJSON(base + 'week_review.json'),
+      f.wr ? f.wr : FEEDJSON ? early('week_review.json', base) : getJSON(base + 'week_review.json'),
       f.edge ? f.edge : early('../edge.json', base),
       f.biz ? f.biz : early('../business/accounts.json', base),
       f.lite ? f.lite : F && F.latest ? withTimeout(Promise.resolve().then(function () { return F.latest(); }).catch(function () { return null; }), 8000)
@@ -365,17 +368,19 @@
     var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
     el.classList.add('xp'); el.classList.add('x-root');
     while (el.firstChild) el.removeChild(el.firstChild);
-    el.appendChild(skeleton());
+    ['head', 'rib', 'stats', 'bots', 'months', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
+    el.setAttribute('aria-busy', 'true');
     var started = false;
     function start() {
       if (started) return; started = true;
-      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; draw(); })
-        .catch(function () { S.data = {}; draw(); });
+      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; el.removeAttribute('aria-busy'); draw(); })
+        .catch(function () { S.data = {}; el.removeAttribute('aria-busy'); draw(); });
     }
     if ('IntersectionObserver' in root && !ctx.eager) {
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
       io.observe(el);
     } else start();
+    try { root.addEventListener('nqx:motion', function () { if (S.data && el.isConnected) draw(); }); } catch (e) { /* old browser */ }
     if (root.NQ_FEED && root.NQ_FEED.on && !ctx.demo && !(ctx.feed && ctx.feed.lite)) {
       try { root.NQ_FEED.on(function (p) { if (!S.data || S.demo || !isObj(p)) return; var k = JSON.stringify([p.at && p.at.t]); if (k === S.liteKey) return; S.liteKey = k; S.data.lite = p; draw(); }); } catch (e) { /* history alone still draws */ }
     }
@@ -398,22 +403,34 @@
       S.R = R;
       if (S.gl && S.gl.dispose) { try { S.gl.dispose(); } catch (e) { /* gone */ } }
       S.gl = null;
+      // one card per frame (no long task); each lands in a placeholder of its final height (no layout shift)
+      var gen = S.gen = (S.gen || 0) + 1, first = !S.drawn; S.drawn = true;
+      var parts = [['head', head]].concat(R.all.length ? [['rib', ribbonCard], ['stats', tiles], ['bots', ringsCard], ['months', monthsCard]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
+      var old = el.querySelectorAll('[data-xp]'), byName = {};
+      for (var o = 0; o < old.length; o++) byName[old[o].getAttribute('data-xp')] = old[o];
       while (el.firstChild) el.removeChild(el.firstChild);
-      el.appendChild(head(R));
-      if (!R.all.length) {
-        var c = h('section', 'xp-glass xp-empty');
-        c.appendChild(h('b', null, 'No closed live trade yet'));
-        c.appendChild(h('span', null, 'Fills in after the first close.'));
-        el.appendChild(c);
-      } else {
-        el.appendChild(ribbonCard(R));
-        el.appendChild(tiles(R));
-        el.appendChild(ringsCard(R));
-        el.appendChild(monthsCard(R));
+      var phs = parts.map(function (p) { var ph = byName[p[0]] || placeholder(p[0]); el.appendChild(ph); return ph; });
+      var i = 0;
+      function step() {
+        if (gen !== S.gen) return;
+        var t0 = Date.now();
+        while (i < parts.length) {
+          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]);
+          if (phs[i].parentNode === el) el.replaceChild(node, phs[i]); i++;
+          if (first && Date.now() - t0 > 6) break;
+        }
+        if (i < parts.length) { if (root.requestAnimationFrame) requestAnimationFrame(step); else setTimeout(step, 16); }
       }
-      el.appendChild(moreCard(R));
-      el.appendChild(footer(R));
+      step();
     }
+    function emptyCard() {
+      var c = h('section', 'xp-glass xp-empty');
+      c.appendChild(h('b', null, 'No closed live trade yet'));
+      c.appendChild(h('span', null, 'Fills in after the first close.'));
+      return c;
+    }
+    // placeholders at the cards' final heights (x-perf.css .xp-ph--*) hold the layout while the data loads
+    function placeholder(name) { var p = h('div', 'xp-ph xp-ph--' + name); p.setAttribute('data-xp', name); p.setAttribute('aria-hidden', 'true'); return p; }
 
     function head(R) {
       var w = h('header', 'xp-top');
@@ -484,7 +501,8 @@
       stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
       var G = root.NQX && root.NQX.gl;
       function drawPoster() { poster = posterRibbon(stage, pts, R.payouts); var mine = poster; return function () { if (mine.svg.parentNode) mine.svg.parentNode.removeChild(mine.svg); if (poster === mine) poster = null; }; }
-      if (G && typeof G.view === 'function') { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
+      var M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
+      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
       if (!S.gl) drawPoster();
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
@@ -836,14 +854,6 @@
     }
 
     function scopeWord(R) { return S.acct === 'all' ? 'Combined, ' + R.nAccts + ' account' + (R.nAccts === 1 ? '' : 's') : 'One account: ' + (INFO[S.acct] ? INFO[S.acct].name : ''); }
-    function skeleton() {
-      var s = h('div', 'x-card xp-skel'); s.setAttribute('aria-busy', 'true');
-      s.appendChild(h('div', 'xp-kick', 'Performance room'));
-      for (var i = 0; i < 4; i++) s.appendChild(h('div', 'x-skel xp-sk' + (i === 0 ? ' x-skel--big big' : ' x-skel--line')));
-      s.appendChild(h('p', 'xp-hint', 'Reading the trade feeds…'));
-      return s;
-    }
-
     var api = { redraw: function () { if (S.data) draw(); }, setAcct: function (a) { S.acct = a; if (S.data) draw(); }, state: S };
     if (reduced()) el.classList.add('xp-still');
     return api;
