@@ -35,12 +35,51 @@ const tone = (v) => (num(v) === null ? '' : Math.round(v) > 0 ? 'pos' : Math.rou
 const dur = (s) => { if (num(s) === null || s < 0) return '-'; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const ago = (t) => { const s = Date.now() / 1000 - t; if (!(s >= 0)) return ''; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`; };
 const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
+const addDays = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const shortDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
 const monthKey = (day) => String(day || '').slice(0, 7);
 const monthName = (k) => { try { return new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return k; } };
 const longDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
 /** a public account name: no digit runs, no ids, never BLITZ */
 export function label(s) { const t = cleanName(String(s || '').replace(/\.{2,}\s*\d*/g, '')); return HIDE.test(t) ? '' : t; }
+/** the plan names without a stage (the stage comes from the data at trade time: stageAt) */
+const BASE = { '50k': '50K', '25k2': '25K #2', rapid: 'Rapid 25K', atlas: 'ATLAS 25K' };
+const baseName = (k, fallback) => BASE[k] || (/^rapid\d$/.test(k) ? `Rapid 25K #${k.slice(5)}` : fallback);
+const LIFE_K = { atlas: 'atlas', lit: '50k', mffu50k_eval: '50k', rapid: 'rapid', 'x:b25k_2': '25k2', b25k_2: '25k2' };
+/**
+ * each account's stage from the PC feed: life.acc (stage now) + mf.a (sd = the start day of that account; a "funded" account's start = its
+ * funded day). {k: {stage, funded}}. A trade before the funded day was the eval; unknown = no stage shown.
+ */
+export function stages(lite) {
+  const out = {}, L0 = lite && typeof lite === 'object' ? lite : {};
+  const acc = L0.life && L0.life.acc && typeof L0.life.acc === 'object' ? L0.life.acc : {};
+  for (const id of Object.keys(acc)) { const k = LIFE_K[id] || C.nameOf(id).k; const st = String((acc[id] || {}).stage || '').toLowerCase(); if (k !== 'other' && (st === 'eval' || st === 'funded')) out[k] = { stage: st, funded: null }; }
+  const mf = L0.mf && Array.isArray(L0.mf.a) ? L0.mf.a : [];
+  for (const a of mf) {
+    if (!a || !a.id) continue; const k = LIFE_K[a.id] || C.nameOf(a.id).k; if (k === 'other') continue;
+    const funded = /funded/i.test(String(a.nm || '')), sd = /^\d{4}-\d{2}-\d{2}$/.test(String(a.sd || '')) ? a.sd : null;
+    out[k] = out[k] || { stage: funded ? 'funded' : '', funded: null };
+    if (funded && sd) { out[k].stage = 'funded'; out[k].funded = sd; }
+  }
+  return out;
+}
+/** the stage on the trade's day: eval accounts were always evals; a funded account was an eval before its funded day; else '' */
+export function stageAt(info, day) {
+  if (!info) return '';
+  if (info.stage === 'eval') return 'eval';
+  if (info.stage === 'funded') return info.funded ? (day >= info.funded ? 'funded' : 'eval') : '';
+  return '';
+}
 /** the same account under one public name in both sources (the replay engine's names: 50K eval, 25K #2 eval, Rapid 25K, ATLAS funded) */
+export function acctKey(id, an, bot) {
+  const n = C.nameOf(id); if (n.k !== 'other') return n.k;
+  const s = String(an || '');
+  if (/atlas/i.test(s) || bot === 'ATLAS') return 'atlas';
+  if (/50k/i.test(s)) return '50k';
+  if (/25k\s*#?2/i.test(s)) return '25k2';
+  if (/rapid/i.test(s)) return 'rapid';
+  return 'other';
+}
 export function pubName(id, an, bot) {
   const n = C.nameOf(id); if (n.k !== 'other') return n.name;
   const s = String(an || '');
@@ -61,7 +100,7 @@ export function fromTradesJson(d) {
     if (HIDE.test(String(r.acct || '')) || HIDE.test(String(r.ak || '')) || HIDE.test(String(r.an || ''))) continue;
     const bot = /atlas/i.test(r.bot) ? 'ATLAS' : 'LIT', dir = /short/i.test(r.side) ? -1 : 1;
     out.push({ id: `tj.${r.id || r.t}`, t: num(r.t), xt: num(r.xt), dir, side: dir === 1 ? 'long' : 'short', bot, member: String(r.m || '').slice(0, 8),
-      acct: pubName(r.acct, r.an, bot), qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
+      k: acctKey(r.acct, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
       exit: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.k || '').toUpperCase(), risk: num(r.risk), open: num(r.xt) === null,
       src: 'upload', srcDay: up[bot === 'ATLAS' ? 'live_atlas' : 'live_lit'] || r.day || '', srcT: built });
   }
@@ -78,7 +117,7 @@ export function fromFeed(lite, bars) {
     const bot = g.bot === 'ATLAS' ? 'ATLAS' : 'LIT';
     const rk = C.riskUsd(a, g);
     out.push({ id: `fd.${a.k}.${Math.round(a.t || g.t)}`, t: a.t || g.t, xt: a.xt, dir: g.dir, side: g.side, bot, member: g.member || a.member || '',
-      acct: a.name, qty: a.qty, entry: a.entry ?? g.entry, stop: g.stop ?? a.stop, target: g.target ?? a.target, exit: num(a.exit), usd: a.usd,
+      k: a.k, acct: '', qty: a.qty, entry: a.entry ?? g.entry, stop: g.stop ?? a.stop, target: g.target ?? a.target, exit: num(a.exit), usd: a.usd,
       r: C.rOf(a, g), why: a.why, risk: rk, open: a.open, src: 'feed', srcDay: ft ? (C.et(ft) || {}).day || '' : '', srcT: ft });
   }
   return out;
@@ -88,17 +127,19 @@ export function merge(...lists) {
   const keep = [];
   const acctK = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9#]/g, '').replace(/zlarior|eval|funded|25k$/g, (m) => (m === '25k' ? m : ''));
   for (const t of [].concat(...lists).filter((x) => x && num(x.t) !== null).sort((a, b) => a.t - b.t)) {
-    const k = keep.find((x) => x.dir === t.dir && Math.abs(x.t - t.t) <= 120 && (acctK(x.acct) === acctK(t.acct) || (x.bot === t.bot && /atlas/i.test(x.acct) && /atlas/i.test(t.acct))));
+    const k = keep.find((x) => x.dir === t.dir && Math.abs(x.t - t.t) <= 120 && (x.k ? x.k === t.k : acctK(x.acct) === acctK(t.acct)));
     if (!k) { keep.push({ ...t }); continue; }
     for (const f of ['xt', 'qty', 'entry', 'stop', 'target', 'exit', 'usd', 'r', 'why', 'risk', 'member']) if (k[f] == null || k[f] === '') k[f] = t[f];
+    if (num(t.exit) !== null && t.src === 'feed') k.exit = t.exit;   // the bot's fill (the chart post) beats anything else
     if (k.xt != null) k.open = false;
   }
   return keep.sort((a, b) => b.t - a.t);
 }
 /** finish a row: CME day, month, the $ one R is, the exit price when only $ is known, the haystack for search */
-export function finish(t) {
+export function finish(t, st) {
   const p = C.et(t.t) || {};
-  t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day; t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
+  t.day = C.cmeDay(t.t) || p.day || ''; t.etDay = p.day || t.day;
+  if (!t.acct && t.k) { const sg = stageAt((st || {})[t.k], t.etDay); t.stage = sg; t.acct = t.k === 'other' ? '' : `${baseName(t.k, 'Account')}${sg ? ' ' + sg : ''}`; } t.hm = p.hm || ''; t.wd = p.wd || ''; t.month = monthKey(t.etDay);
   const pts = num(t.entry) !== null && num(t.stop) !== null ? Math.abs(t.entry - t.stop) : null;
   if (num(t.risk) === null && pts && num(t.qty) !== null) t.risk = pts * t.qty * C.PT_USD;
   if (num(t.r) === null && num(t.usd) !== null && num(t.risk)) t.r = t.usd / t.risk;
@@ -111,7 +152,7 @@ export function finish(t) {
     if (t.why) t.whyEst = true;
   }
   t.pts = pts; t.res = result(t);
-  t.hay = [t.etDay, t.hm, t.wd, t.acct, t.bot, t.member, t.side, C.whyTxt(t.why), t.res, monthName(t.month)].join(' ').toLowerCase();
+  t.hay = [t.etDay, t.hm, t.wd, t.acct, t.stage || '', t.bot, t.member, t.side, C.whyTxt(t.why), t.res, monthName(t.month)].join(' ').toLowerCase();
   return t;
 }
 
@@ -228,7 +269,7 @@ export function caption(t, at, closePx) {
     return `In the trade: ${rtxt(r)}${u !== null ? ` (${money(u)})` : ''} open at ${px(closePx)}. ${t.target ? `Target ${px(t.target)}.` : ''}`;
   }
   if (t.open) return `Still open. ${entryLine}`;
-  return `Out at ${px(t.exit)}${t.exitEst ? ' (about)' : ''} by ${C.whyTxt(t.why)}: ${money(t.usd)} (${rtxt(t.r)}) after ${dur(t.xt - t.t)}.`;
+  return `Out at ${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' (~ estimate: no fill reported, from the $ and R)' : ''} by ${C.whyTxt(t.why)}: ${money(t.usd)} (${rtxt(t.r)}) after ${dur(t.xt - t.t)}.`;
 }
 
 /* =========================================================================================== drawing */
@@ -342,13 +383,16 @@ function mount(el, ctx) {
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
   // ------------------------------------------------ the frame (skeleton first: never blank)
   const head = h('header', 'xj-head');
-  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'TRADE JOURNAL')); tt.appendChild(h('h2', '', 'Every bot trade'));
+  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'TRADE JOURNAL')); tt.appendChild(h('h2', '', 'Bot trades listed'));
   const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
   head.appendChild(tt);
   const ageBox = h('div', 'xj-agebox'); if (DS && !demo) head.appendChild(ageBox);
   const src = h('p', 'xj-src', 'Loading the trades…'); head.appendChild(src);
+  const cov = h('p', 'xj-cov', '\u00a0'); head.appendChild(cov);
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   const eq = h('canvas', 'xj-eq'); eq.setAttribute('aria-hidden', 'true'); head.appendChild(eq);
+  const rec = h('a', 'xj-rec', 'Complete record (all accounts, every day) →'); rec.href = c.recordHref || 'pnl.html'; head.appendChild(rec);
+  head.appendChild(h('p', 'xj-note', 'These are the bot trades this page can list, not the account balances: the account $ lives on the Accounts screen.'));
   el.appendChild(head);
   const bar = h('div', 'xj-filters');
   const search = h('input', 'xj-search'); search.type = 'search'; search.placeholder = 'Search: date, account, MACD, stop…'; search.setAttribute('aria-label', 'Search the trades');
@@ -358,7 +402,7 @@ function mount(el, ctx) {
   const list = h('div', 'xj-list'); list.setAttribute('role', 'list'); el.appendChild(list);
   for (let i = 0; i < 3; i++) list.appendChild(h('div', 'xj-card xj-skel'));
   // placeholders with the final heights (CLS < 0.05): 4 stat cells + the 4 filter rows with only "All" until the trades arrive
-  for (const k of ['Net', 'Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); d.appendChild(h('small', 'xj-sub', '\u00a0')); sum.appendChild(d); }
+  for (const k of ['Net of these', 'Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); d.appendChild(h('small', 'xj-sub', '\u00a0')); sum.appendChild(d); }
   const more = h('button', 'xj-more', 'Show more'); more.type = 'button'; more.hidden = true; el.appendChild(more);
   more.addEventListener('click', () => { S.shown += 30; render(); });
   let qT = 0;
@@ -393,7 +437,7 @@ function mount(el, ctx) {
     const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
     const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
     const cell = (k, v, cls, sub) => { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', cls || '', v)); if (sub) d.appendChild(h('small', 'xj-sub', sub)); sum.appendChild(d); };
-    cell('Net', money(net), tone(net), `${V.length} trade${V.length === 1 ? '' : 's'}`);
+    cell('Net of these', money(net), tone(net), `${V.length} trade${V.length === 1 ? '' : 's'} listed`);
     cell('Win rate', V.length ? `${Math.round(w.length / V.length * 100)}%` : '-', '', `${w.length}W · ${l.length}L`);
     cell('PF', gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '-', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : '', `won ${C.usd(gw)} · lost ${C.usd(gl)}`);
     cell('Avg R', rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '-', '', 'per closed trade');
@@ -434,7 +478,7 @@ function mount(el, ctx) {
     const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); th.appendChild(h('span', 'xj-thtag', '…')); mid.appendChild(th);
     const lv = h('dl', 'xj-lv');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); lv.appendChild(d); };
-    kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Exit', t.open ? 'open' : `${px(t.exit)}${t.exitEst ? '~' : ''}`, 'x');
+    kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}`, 'x');
     kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? '*' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t)); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
     mid.appendChild(lv); a.appendChild(mid);
     const foot = h('div', 'xj-foot');
@@ -458,12 +502,17 @@ function mount(el, ctx) {
       list.appendChild(e || h('p', 'xj-none', msg)); more.hidden = true; return;
     }
     if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches these filters.')); more.hidden = true; return; }
-    let lastM = '';
+    let lastM = '', gapDone = !S.gap || (S.f.month !== 'all' && !gapMonths().includes(S.f.month));
+    const gapRow = () => { gapDone = true; const g = h('div', 'xj-gap'); g.setAttribute('role', 'listitem'); g.appendChild(h('b', '', S.gap.text)); if (S.gap.sub) g.appendChild(h('small', '', S.gap.sub)); list.appendChild(g); };
     for (const t of S.view.slice(0, S.shown)) {
+      if (!gapDone && t.etDay < S.gap.from) gapRow();
       if (t.month !== lastM) { lastM = t.month; const mm = S.view.filter((x) => x.month === t.month && !x.open), net = mm.reduce((s, x) => s + (x.usd || 0), 0);
-        const sep = h('div', 'xj-month'); sep.appendChild(h('span', '', monthName(t.month))); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} trade${mm.length === 1 ? '' : 's'}`)); list.appendChild(sep); }
+        const part = S.gap && gapMonths().includes(t.month);
+        const sep = h('div', 'xj-month'); const nm = h('span', '', monthName(t.month)); if (part) nm.appendChild(h('em', 'xj-part', 'partial'));
+        sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} trade${mm.length === 1 ? '' : 's'} listed`)); list.appendChild(sep); }
       list.appendChild(card(t));
     }
+    if (!gapDone && S.view.length <= S.shown) gapRow();
     more.hidden = S.view.length <= S.shown;
   }
 
@@ -505,7 +554,7 @@ function mount(el, ctx) {
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); grid.appendChild(d); };
     kv('Result', t.open ? 'open' : `${money(t.usd)} · ${rtxt(t.r)}`, tone(t.usd)); kv('Closed by', t.open ? '-' : C.whyTxt(t.why) + (t.whyEst ? ' (from the price)' : '')); kv('In trade', t.open ? '-' : dur(t.xt - t.t));
     kv('Entry', px(t.entry), 'e'); kv('Stop', px(t.stop), 's'); kv('Target', px(t.target), 'tg');
-    kv('Exit', t.open ? 'open' : `${px(t.exit)}${t.exitEst ? ' (about)' : ''}`, 'x'); kv('Size', t.qty ? `${t.qty} MNQ` : '-'); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
+    kv('Exit', t.open ? 'open' : `${t.exitEst ? '~' : ''}${px(t.exit)}${t.exitEst ? ' ~ estimate' : ''}`, 'x'); kv('Size', t.qty ? `${t.qty} MNQ` : '-'); kv('Risk', num(t.risk) !== null ? money(t.risk).replace('+', '') : '-');
     ov.appendChild(grid);
     // the bot's steps (when logged)
     R.steps = h('ol', 'xj-steps'); ov.appendChild(R.steps);
@@ -619,14 +668,24 @@ function mount(el, ctx) {
     if (!DS || !DS.age) return;
     try { if (!ageEl) { ageEl = DS.age(ts, { fresh: 3600, stale: 86400, demo: S.demo }); ageBox.appendChild(ageEl.el); } else ageEl.set(ts); } catch (_) { /* optional */ }
   }
-  function setAll(rows, srcLine) {
-    S.all = rows.map(finish).filter((t) => t.acct && num(t.entry) !== null);
+  function gapMonths() { if (!S.gap) return []; const out = []; for (let m = monthKey(S.gap.from); m <= monthKey(S.gap.to); m = monthKey(addDays(`${m}-28`, 7))) out.push(m); return out; }
+  function setCover(rows) {
+    const days = rows.map((t) => t.etDay).filter(Boolean).sort();
+    const range = days.length ? `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}` : '';
+    const part = S.gap ? ` · partial: no record ${shortDay(S.gap.from)}${S.gap.to !== S.gap.from ? ' – ' + shortDay(S.gap.to) : ''}` : '';
+    cov.textContent = days.length ? `${rows.length} trade${rows.length === 1 ? '' : 's'} listed (${range})${part}` : '\u00a0';
+    cov.className = `xj-cov${S.gap ? ' partial' : ''}`;
+  }
+  function setAll(rows, srcLine, st) {
+    S.all = rows.map((t) => finish(t, st)).filter((t) => t.acct && num(t.entry) !== null);
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     src.textContent = srcLine;
+    setCover(S.all);
     drawChips(); render(); S.ready = true;
   }
   async function load() {
-    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); setAll(D, 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
+    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'DEMO gap row: No trade record Nov 2 – Nov 6', sub: 'How a missing stretch of data looks (fixture).' };
+      setAll(D, 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
     const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
     const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
@@ -635,11 +694,22 @@ function mount(el, ctx) {
     if (lite) await loadLive();
     const up = tj ? fromTradesJson(tj) : [], fd = lite ? fromFeed(lite, c.feed && c.feed.bars) : [];
     const rows = merge(up, fd);
+    // the coverage: the daily upload's last day -> the PC feed's first trade day; a hole between them is said, never hidden
+    const upTo = tj ? [tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '' : '';
+    const fdDays = fd.map((t) => (C.et(t.t) || {}).day).filter(Boolean).sort();
+    const today = (C.et(Date.now() / 1000) || {}).day || '';
+    S.gap = null;
+    if (upTo && fdDays.length) {
+      const from = addDays(upTo, 1), to = addDays(fdDays[0], -1);
+      if (from <= to) S.gap = { from, to, text: `No trade record ${shortDay(from)}${from !== to ? ' – ' + shortDay(to) : ''}`, sub: `The daily upload stopped ${upTo}; the PC feed's trades start ${fdDays[0]}. Trades in between are not listed here.` };
+    } else if (upTo && !fdDays.length && today && addDays(upTo, 3) < today) {
+      S.gap = { from: addDays(upTo, 1), to: today, text: `No trade record since ${shortDay(addDays(upTo, 1))}`, sub: `The daily upload stopped ${upTo} and the PC feed is not loaded.` };
+    }
     const parts = [];
     if (tj) parts.push(`daily upload to ${[tj.upto && tj.upto.live_lit, tj.upto && tj.upto.live_atlas].filter(Boolean).sort().pop() || '?'}${num(tj.cloud_t) ? ` (built ${ago(tj.cloud_t)})` : ''}`);
     if (lite && num(lite.t)) parts.push(`PC feed ${ago(lite.t)}`);
-    const line = rows.length ? `${rows.length} real trade${rows.length === 1 ? '' : 's'} · ${parts.join(' + ')}` : (tj || lite ? `No real trade in the ${parts.join(' + ')}.` : 'Could not load the trades (offline?). Try again later.');
-    setAll(rows, line);
+    const line = rows.length ? `Real trades only. Sources: ${parts.join(' + ')}` : (tj || lite ? `No real trade in the ${parts.join(' + ')}.` : 'Could not load the trades (offline?). Try again later.');
+    setAll(rows, line, lite ? stages(lite) : {});
     const newest = Math.max(0, ...[lite && num(lite.t), tj && num(tj.cloud_t)].filter((v) => v));
     if (newest) setAge(newest);
   }
@@ -651,5 +721,5 @@ function mount(el, ctx) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.journal = { mount, label, result, caption, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
+window.NQX.journal = { mount, label, result, stages, stageAt, caption, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
 const _m = mount; window.NQX.journal.mount = (el, ctx) => (window.NQX.journal.last = _m(el, ctx));

@@ -18,6 +18,15 @@
 .xj-badge.real { color: var(--xj-mint); border-color: rgba(119, 219, 137, .6); box-shadow: 0 0 12px rgba(119, 219, 137, .3); }
 .xj-badge.demo { color: var(--xj-gold); border-color: rgba(241, 193, 75, .7); box-shadow: 0 0 12px rgba(241, 193, 75, .35); }
 .xj-src { margin: 6px 0 10px; min-height: 2.7em; font-size: 13px; color: var(--xj-dim); overflow-wrap: anywhere; }
+.xj-cov { margin: 0 0 8px; min-height: 1.4em; font: 700 13px/1.35 system-ui, sans-serif; color: var(--xj-ink); }
+.xj-cov.partial { color: var(--xj-gold); }
+.xj-rec { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--xj-l2);
+  color: var(--xj-gold); font: 800 14px system-ui, sans-serif; text-decoration: none; background: rgba(0, 0, 0, .4); }
+.xj-note { margin: 6px 0 0; font-size: 12px; color: var(--xj-dim); }
+.xj-gap { padding: 12px 14px; border-radius: 14px; border: 1px dashed #4a4458; background: #0b0a0e; color: #b9b4c4; }
+.xj-gap b { display: block; font: 800 14px system-ui, sans-serif; color: #cfcadb; }
+.xj-gap small { display: block; margin-top: 2px; font-size: 12px; color: #9a95a8; }
+.xj-part { margin-left: 8px; padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(241, 193, 75, .5); font: 800 10px system-ui, sans-serif; font-style: normal; letter-spacing: .08em; }
 .xj-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .xj-stat { padding: 8px 8px 7px; border-radius: 14px; background: rgba(0, 0, 0, .5); border: 1px solid var(--xj-l1); min-width: 0; }
 .xj-stat small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--xj-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -128,7 +137,7 @@
 
 @media (min-width: 900px) {
   .xj-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .xj-month { grid-column: 1 / -1; }
+  .xj-month, .xj-gap { grid-column: 1 / -1; }
   .xj-stage canvas { height: 440px; }
   .xj-lv.big { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   .xj-chips { grid-template-columns: 1fr 1fr; }

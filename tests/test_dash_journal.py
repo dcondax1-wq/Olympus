@@ -12,7 +12,9 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
+from zoneinfo import ZoneInfo
 import os
 import re
 import sys
@@ -50,13 +52,28 @@ def fixture():
     """trades.json: 2 live trades (one on a replay day with bars, one without), a backtest row, a paper row and a BLITZ row"""
     base = json.load(open(os.path.join(AK.WEB, "trading", "trades.json"), encoding="utf-8"))
     live = [t for t in base["trades"] if t.get("src") == "live"]
-    keep = [t for t in live if t["day"] in ("2026-11-17", "2026-10-28")]
+    keep = [t for t in live if t["day"] in ("2026-11-17", "2026-10-28", "2026-11-06")]
     nobars = dict(keep[0], id="live.z50k.2026-09-02_0400_long", day="2026-09-02", t=1788336000, xt=1788339600, a4="6016")
     bt = dict(keep[0], src="backtest", id="backtest.x", t=keep[0]["t"] - 86400 * 3)
     pp = dict(keep[0], src="paper", id="paper.x", t=keep[0]["t"] - 86400 * 4)
     blitz = dict(keep[0], acct="acctc", ak="blitz", an="BLITZ 50K", id="live.blitz.x", t=keep[0]["t"] - 86400 * 5)
     d = dict(base, trades=keep + [nobars, bt, pp, blitz])
     return json.dumps(d), keep
+
+
+def feed_fixture():
+    """a PC status post + chart post: one LIT long on 11-27 on the 50K (the bot's fill 26,210.50 in the chart post) and the 25K #2 (no fill
+    = an estimate), ATLAS 25K funded since 11-17 (mf sd), the evals' stages (life); l4 digits that must never show"""
+    et = ZoneInfo("America/New_York")
+    t = int(dt.datetime(2026, 11, 27, 10, 10, tzinfo=et).timestamp())
+    xt = t + 1800
+    lite = {"t": int(dt.datetime.now().timestamp()) - 120,
+            "at": {"t": t, "a": [{"id": "mffu50k_eval", "l4": "9991", "tr": [[t, xt, 1, 2, 26287.25, 26210.75, 26440.25, "STOP", -307.0, -1.0]]},
+                                  {"id": "b25k_2", "l4": "9992", "tr": [[t, xt, 1, 1, 26287.25, 26210.75, 26440.25, "STOP", -153.5, None]]}]},
+            "life": {"acc": {"atlas": {"stage": "funded"}, "lit": {"stage": "eval"}, "x:b25k_2": {"stage": "eval"}}},
+            "mf": {"a": [{"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "9993"}, {"id": "mffu50k_eval", "nm": "Zlarior 50K", "sd": "2026-10-19"}]}}
+    bars = {"closed": [{"k": "z50k", "s": 1, "q": 2, "t": t, "e": 26287.25, "xt": xt, "x": 26210.5, "usd": -307.0, "r": -1.0, "why": "STOP"}]}
+    return lite, bars
 
 
 def browser():
@@ -78,6 +95,9 @@ def browser():
             ts = p.evaluate("NQX.journal.last.S.view.map(t => t.t)")
             check("b. newest first", ts == sorted(ts, reverse=True), ts[:4])
             check("b. month separators", p.eval_on_selector_all(".xj-month", "a => a.length") >= 2)
+            p.evaluate("document.querySelector('.xj-card').scrollIntoView()")
+            p.wait_for_function("[...document.querySelectorAll('.xj-thumb canvas')].slice(0, 2).every(c => c.dataset.kind)", timeout=10000)
+            p.evaluate("window.scrollTo(0, 0)")
             check("b. thumbnails drawn from bars", p.evaluate("[...document.querySelectorAll('.xj-thumb canvas')].slice(0, 2).every(c => c.dataset.kind === 'bars')"))
             p.click(".xj-chip[data-k=bot][data-v=ATLAS]")
             bots = p.evaluate("NQX.journal.last.S.view.map(t => t.bot)")
@@ -148,7 +168,7 @@ def browser():
             cls = p.evaluate("""new Promise((res) => { let v = 0; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) v += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {} setTimeout(() => res(v), 300); })""")
             check("d. CLS < 0.05 (placeholders hold the final heights)", cls < 0.05, cls)
             S = p.evaluate("NQX.journal.last.S.all.map(t => ({src: t.src, acct: t.acct, day: t.etDay, id: t.id}))")
-            check("c. real: the live rows only (no backtest / paper / BLITZ)", len(S) == 3 and all(x["src"] == "upload" for x in S), S)
+            check("c. real: the live rows only (no backtest / paper / BLITZ)", len(S) == 4 and all(x["src"] == "upload" for x in S), S)
             txt = p.inner_text("#journal")
             check("c. BLITZ never on screen", "blitz" not in txt.lower())
             check("c. no account digits on screen", not re.search(r"\b60(16|17|18)\b", txt) and "a4" not in txt, re.findall(r"\b\d{4}\b", txt)[:20])
@@ -167,6 +187,34 @@ def browser():
             hud, cap, kind = p.inner_text(".xj-hud span"), p.inner_text(".xj-cap"), p.inner_text(".xj-kind")
             check("c. sketch replay: labelled, no made-up mid-trade $", "SKETCH" in kind and hud.strip() == "" and "not published" in cap, (kind, hud, cap))
             p.keyboard.press("Escape")
+            # ---- the PC feed arrives (the page's update path): gap row, partial month, stage at trade time, fill over estimate
+            lite, bars = feed_fixture()
+            p.evaluate("([lite, bars]) => NQX.journal.last.update({ lite, bars })", [lite, bars])
+            p.wait_for_function("NQX.journal.last.S.all.some(t => t.src === 'feed')", timeout=20000)
+            p.wait_for_timeout(400)
+            gap = p.eval_on_selector_all(".xj-gap", "a => a.map(e => e.textContent)")
+            check("c. gap row from the data: the upload stopped 11-18, the feed starts 11-27 -> no record Nov 19 - Nov 26",
+                  len(gap) == 1 and "No trade record Nov 19 – Nov 26" in gap[0] and "2026-11-18" in gap[0], gap)
+            order = p.evaluate("[...document.querySelectorAll('.xj-list > *')].map(e => e.classList.contains('xj-gap') ? 'GAP' : (e.dataset.id ? NQX.journal.last.S.byId[e.dataset.id].etDay : ''))")
+            gi = order.index("GAP")
+            check("c. the gap row sits between the 11-27 trade and the 11-17 one", "2026-11-27" in order[:gi] and "2026-11-17" in order[gi:], order)
+            months = p.eval_on_selector_all(".xj-month", "a => a.map(e => e.textContent)")
+            check("c. the month with the gap says partial (Nov), the others do not", any("Nov 2026" in m and "partial" in m for m in months)
+                  and not any("Oct 2026" in m and "partial" in m for m in months), months)
+            cov = p.inner_text(".xj-cov")
+            check("c. headline: N trades listed (range) + partial, net of these (not the account P&L)", re.search(r"\d+ trades listed \(Sep 2 – Nov 27\) · partial: no record Nov 19 – Nov 26", cov)
+                  and "net of these" in p.inner_text(".xj-sum").lower() and "complete record" in p.inner_text(".xj-rec").lower(), cov)
+            names = p.evaluate("Object.fromEntries(NQX.journal.last.S.all.map(t => [t.etDay + ' ' + t.bot + ' ' + t.k, t.acct]))")
+            check("c. stage at trade time: ATLAS 11-06 = eval (funded from 11-17), 11-17 = funded, the 50K = eval",
+                  names.get("2026-11-06 ATLAS atlas") == "ATLAS 25K eval" and names.get("2026-11-17 ATLAS atlas") == "ATLAS 25K funded"
+                  and names.get("2026-11-27 LIT 50k") == "50K eval", names)
+            fills = p.evaluate("NQX.journal.last.S.all.filter(t => t.etDay === '2026-11-27').map(t => [t.k, t.exit, !!t.exitEst])")
+            check("c. fill over estimate: the 50K exit = the bot's fill 26,210.50 (no ~); the 25K #2 with no fill = ~ estimate",
+                  ["50k", 26210.5, False] in fills and any(f[0] == "25k2" and f[2] for f in fills), fills)
+            est = p.evaluate("(() => { const t = NQX.journal.last.S.all.find(x => x.k === '25k2'); return NQX.journal.caption(t, null, null); })()")
+            check("c. the estimate says '~ estimate' in the caption", "~ estimate" in est, est)
+            txt = p.inner_text("#journal")
+            check("c. still no account digits after the feed (l4 never shown)", not re.search(r"\b(999[123]|60(16|17|18))\b", txt))
             check("c. no console error", not errs, errs)
             ctx.close()
             # ---------------------------------------------------------------- d. reduced motion + 1440
