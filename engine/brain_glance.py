@@ -374,8 +374,13 @@ def extra(hb: dict, rid: str) -> dict | None:
     pr = _d(row.get("plan_rules"))
     days = _d(_d(row.get("eval")).get("days"))
     prof = sum(_f(v, 0) or 0 for v in days.values()) if days else None
-    floor = _f(_d(_d(row.get("eval")).get("anchor")).get("floor"))
+    anc = _d(_d(row.get("eval")).get("anchor"))
+    floor = _f(anc.get("floor"))
     bal = (_f(pr.get("start")) or 0) + prof if prof is not None and pr.get("start") is not None else None
+    if _f(anc.get("balance")) is not None and anc.get("as_of"):
+        # 2026-12-02 owner: 25K #2 read $375 room, real ~$1,000. The anchor is NinjaTrader's real close (it holds the
+        # ATLAS combo trades this lane's days miss), so: anchor balance + this lane's closes after it, as the bot sizes.
+        bal = _f(anc.get("balance")) + sum(_f(v, 0) or 0 for k, v in days.items() if str(k)[:10] > str(anc.get("as_of"))[:10])
     room = (bal - floor) if bal is not None and floor is not None else None
     lk = row.get("locked") or hrow.get("locked")
     dis = _d(row.get("account")).get("disabled") or hrow.get("disabled")

@@ -304,6 +304,18 @@ def glance_checks(REF):
     check("6e. extra accounts get a row (Zlarior 25K #2, armed, LIT · MFFU 25K); never BLITZ / account C",
           "b25k_2" in bx and bx["b25k_2"].get("name") == "Zlarior 25K #2" and bx["b25k_2"].get("armed") is True
           and bx["b25k_2"].get("what") == "LIT · MFFU 25K" and "blitz" not in bx and "acct_c" not in bx, list(bx))
+    # 2026-12-02 owner: 25K #2 showed $375 room, NinjaTrader $25,882 (~$1,000 real). The lane's days miss the ATLAS combo
+    # trades on the same account; the room must start from the anchor (NinjaTrader's real close), as the bot sizes.
+    hb2 = {"running": True, "acct": {"accounts": [{"id": "b25k_2", "plan_rules": {"start": 25000.0, "mll": 1000.0}, "running": True,
+           "eval": {"days": {"2026-11-28": 157.0, "2026-12-01": 100.0, "2026-12-03": -50.0},
+                    "anchor": {"as_of": "2026-12-02", "balance": 25882.0, "floor": 24882.0}}}]},
+           "health": {"accounts": [{"id": "b25k_2", "armed": True, "enabled": True, "label": "LIVE"}]}}
+    r6 = _bots(hb2).get("b25k_2") or {}
+    hb3 = copy.deepcopy(hb2)
+    hb3["acct"]["accounts"][0]["eval"]["anchor"] = {"floor": 24882.0}
+    r7 = _bots(hb3).get("b25k_2") or {}
+    check("6f. extra room = anchor balance + this lane's closes after it - floor ($950, not $375); no anchor balance: old math",
+          r6.get("room") == 950 and r7.get("room") == 25207 - 24882, (r6.get("room"), r7.get("room")))
     t_arm, b_arm = None, None
     for tr in [t for t in REF if t["day"] == "2026-10-13"][:1]:
         for t in range(int(tr["entry_t"]) - 3 * 3600, int(tr["entry_t"]) + 1, 300):
