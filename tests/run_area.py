@@ -764,5 +764,6 @@ AREAS["privacy"].append("public_lane_label")   # e4-publabel 2026-12-02: the hid
 
 AREAS["pc"].append("nt_shared_close")   # e7 2026-12-02: a no-bracket exit never blind-closes another lane's trade on a shared account
 AREAS["pc"].append("nt_alert_mask")   # e7 2026-12-02: the adapter's phone alerts carry ...last4, never the full account Name
+AREAS["pc"].append("nt_mini_size")   # e7 2026-12-02: a hand NQ mini (= 10 MNQ, any month) blocks the bot's entry / add on that account
 if __name__ == "__main__":
     sys.exit(main())
