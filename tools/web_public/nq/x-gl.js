@@ -302,7 +302,7 @@
   }
   function blitTime(ms) {
     if (B.slow || MODE) return;
-    B.times.push(ms); if (B.times.length < 8) return;
+    B.times.push(ms); if (B.times.length < 3) return;
     var t = B.times.slice().sort(function (a, b) { return a - b; }), med = t[t.length >> 1];
     B.times.length = 0;
     if (med > 2.5) { B.slow = true; warn('copies are slow here (' + med.toFixed(1) + ' ms): animated views draw direct'); }
