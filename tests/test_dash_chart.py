@@ -19,7 +19,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 D = os.path.join(AK.WEB, "nq")
-SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash", "chart")
+SHOTS = os.path.join(AK.ROOT, "research", "handoff", "2026-12-03", "dash6", "chart")
 SNAP = """(() => { const r = document.getElementById('xchart'), a = r.__xchart, s = a && a.state; if (!s) return null;
   return { bars: s.bars.length, src: s.src.length, tf: s.tf, gaps: s.gaps.filter((g) => !g.closed).length, news: s.news.length, lv: s.lv.levels.length, sw: s.lv.sweeps.length,
     open: s.tr.open.length, groups: s.tr.groups.length, closed: s.tr.closed.length, follow: s.follow, bw: s.bw, right: s.right, cross: !!s.cross,
@@ -114,7 +114,7 @@ def test_demo(br, origin, shots):
     sp = p.evaluate(SNAP)
     check("b. drag right: the chart scrolls back (not following) and the gold Live button shows", not sp["follow"] and sp["live"] and sp["right"] < s["right"] - 5, (sp["right"], s["right"]))
     p.locator(".xch-live").click()
-    p.wait_for_timeout(200)
+    p.wait_for_timeout(900)                                   # v6: a smooth glide back (~0.5 s)
     sl = p.evaluate(SNAP)
     check("b. Live: back on the newest bar, the button hides", sl["follow"] and not sl["live"], sl)
     # pinch = zoom
@@ -124,6 +124,22 @@ def test_demo(br, origin, shots):
     p.evaluate(TOUCH, ["touchend", [[90, 200], [210, 200]]])
     p.wait_for_timeout(200)
     check("b. pinch out: the candles grow (zoom in)", p.evaluate(SNAP)["bw"] > bw0 * 1.6, (bw0, p.evaluate(SNAP)["bw"]))
+    # v6: the 3D depth toggle = CSS 3D on two canvas layers (no WebGL context of its own); the crosshair says $ / pts
+    p.locator(".xch-3d").click()
+    p.wait_for_timeout(500)
+    d = p.evaluate("""() => ({ on: document.querySelector('.xch-box').classList.contains('d3'), pressed: document.querySelector('.xch-3d').getAttribute('aria-pressed'),
+      tf: getComputedStyle(document.querySelector('.xch-cv')).transform, layers: document.querySelectorAll('.xch-stage canvas').length,
+      gl: [...document.querySelectorAll('canvas')].some((c) => { try { return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }) })""")
+    check("b. 3D depth: pressed, the two canvas layers tilted with CSS 3D, no WebGL", d["on"] and d["pressed"] == "true" and d["tf"] != "none" and d["layers"] == 2, d)
+    shot(p, "6-v6-3d-depth", shots)
+    p.locator(".xch-3d").click()
+    p.wait_for_timeout(400)
+    p.evaluate(TOUCH, ["touchstart", [[150, 170]]])
+    p.wait_for_timeout(550)
+    p.evaluate(TOUCH, ["touchmove", [[140, 180]]])
+    p.wait_for_timeout(150)
+    shot(p, "7-v6-crosshair-usd", shots)
+    p.evaluate(TOUCH, ["touchend", [[140, 180]]])
     check("b. no console error after the gestures; nothing off the site", not errs and not off, (errs[:3], off[:3]))
     ctx.close()
     # 1440
@@ -150,7 +166,7 @@ def test_real(br, shots):
         check("c. real packer post: all 180 bars, the open SHORT signal of the 50K + 25K #2 = one set of lines, 3 closed trades, LIVE from the PC (not DEMO)",
               s["src"] == 180 and s["open"] == 2 and s["groups"] == 1 and s["closed"] == 3 and "LIVE" in s["age"] and "DEMO" not in s["age"] and not s["msg"] and not errs, (s, errs[:3]))
         check("c. the news time of the day (10:00 ET) is read from news_week.json; volume is said missing in words (the PC does not send it)",
-              s["news"] == 1 and "Volume: the PC does not send it yet" in s["foot"], (s["news"], s["foot"]))
+              s["news"] == 1 and "No volume from the PC yet" in s["foot"], (s["news"], s["foot"]))
         shot(p, "5-real-fixture", shots)
         ctx.close()
         ctx, p, errs, seen, off = AK.page(br, origin, mock={f"/{NC.TOPIC}-bars/json": ""})

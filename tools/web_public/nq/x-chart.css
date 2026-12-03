@@ -41,9 +41,30 @@
 .xch-tip { position: absolute; left: 10px; right: 74px; bottom: 28px; padding: 8px 10px; border-radius: 10px; background: rgba(22, 19, 30, 0.95); border: 1px solid var(--x-gold); color: var(--x-gold); font-size: 13px; }
 .xch-tog { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
 .xch-tog::-webkit-scrollbar { display: none; }
-.xch-chip { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-line); background: var(--x-card); color: var(--x-mute);
+.xch-chip { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--x-line); background: var(--x-card); color: var(--x-mute);
   font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .xch-chip[aria-pressed="true"] { color: var(--x-gold); border-color: var(--x-gold); background: linear-gradient(180deg, rgba(241, 193, 75, 0.12), rgba(241, 193, 75, 0.03)); }
 .xch-foot { margin: 8px 2px 0; color: var(--x-mute); font-size: 12px; font-weight: 600; }
 @keyframes xchBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .xch-age.live::before { animation: none; } }
+
+/* ---- DASH v6 (2026-12-03): glass head, sliding segment thumb, the 3D depth stage (CSS only: no WebGL context) ---- */
+.xch-seg { position: relative; }
+.xch-thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 0; border-radius: 10px; background: linear-gradient(180deg, #f7d77a, var(--x-gold));
+  box-shadow: 0 0 16px rgba(241, 193, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: transform 260ms cubic-bezier(.2,.8,.2,1), width 260ms; z-index: 0; }
+.xch-tf { position: relative; z-index: 1; }
+.xch-tf[aria-pressed="true"] { background: transparent; box-shadow: none; color: #000; }
+.xch-3d { flex: 0 0 auto; min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--x-line2); background: linear-gradient(180deg, rgba(157, 89, 238, 0.16), rgba(157, 89, 238, 0.04));
+  color: #dacbf0; font: 800 13px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.xch-3d[aria-pressed="true"] { border-color: var(--x-glow); color: #fff; box-shadow: 0 0 18px rgba(157, 89, 238, 0.55), inset 0 0 12px rgba(157, 89, 238, 0.3); }
+.xch-box { background: radial-gradient(120% 90% at 60% 10%, rgba(157, 89, 238, 0.14), rgba(0, 0, 0, 0) 60%), #050308; }
+.xch-stage { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 0%; transform-style: preserve-3d; }
+.xch-stage canvas, .xch-glow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform 340ms cubic-bezier(.2,.8,.2,1), filter 340ms; transform-origin: 50% 100%; }
+.xch-cvb { pointer-events: none; }
+.xch-glow { pointer-events: none; opacity: 0; background: radial-gradient(60% 40% at 60% 55%, rgba(157, 89, 238, 0.22), rgba(157, 89, 238, 0) 70%); transition: opacity 340ms, transform 340ms; }
+.xch-box.d3 .xch-cvb { transform: rotateX(13deg) translateZ(-34px) scale(1.03); filter: brightness(0.9); }
+.xch-box.d3 .xch-glow { opacity: 1; transform: rotateX(13deg) translateZ(-10px); }
+.xch-box.d3 .xch-cv { transform: rotateX(13deg) translateZ(16px); filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55)); }
+.xch-box.d3 { box-shadow: 0 0 0 1px rgba(77, 46, 118, 0.5) inset, 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 36px rgba(157, 89, 238, 0.3); }
+.xch-leg { z-index: 2; } .xch-msg, .xch-tip { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .xch-thumb, .xch-stage canvas, .xch-glow { transition: none; } }
