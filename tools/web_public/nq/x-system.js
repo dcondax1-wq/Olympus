@@ -391,7 +391,9 @@
     function qualityBar() {
       var G = root.NQX && root.NQX.gl;
       if (!G || !G.setQuality) return null;
-      var cur = null; try { cur = localStorage.getItem('nqgl.q'); } catch (e) { cur = null; }
+      var stt0 = G.stats ? G.stats() : null;   // gl: G.choice = the saved choice ('auto' = none); stats().forced = what forces it now (?gl= or saved)
+      var cur = stt0 && stt0.forced ? stt0.forced : G.choice || null;
+      if (!cur) { try { cur = localStorage.getItem('nqgl.q'); } catch (e) { cur = null; } }
       var bar = el('div', 'xs-q'), lab = el('span', 'xs-qk', '3D');
       bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '3D quality'); bar.appendChild(lab);
       [['auto', 'Auto'], ['high', 'High'], ['low', 'Low'], ['off', 'Off']].forEach(function (q) {
@@ -403,7 +405,7 @@
         bar.appendChild(b);
       });
       var stt = G.stats ? G.stats() : null;
-      if (stt && stt.quality) bar.appendChild(el('span', 'xs-qs', 'now ' + stt.quality));
+      if (stt && stt.quality) bar.appendChild(el('span', 'xs-qs', stt.motionOff ? 'off by motion switch' : 'now ' + stt.quality));
       return bar;
     }
     function render() {

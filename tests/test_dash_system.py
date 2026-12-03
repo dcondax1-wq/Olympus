@@ -126,7 +126,7 @@ def part_c(shots: bool):
       HTMLCanvasElement.prototype.getContext = function (k, o) { const c = g.call(this, k, o); if (c && /webgl/i.test(String(k)) && !this.__n) { this.__n = 1; window.__glCtx++; } return c; }; })();"""
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
-      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
+      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, qon: (document.querySelector('.xs-qb[aria-pressed=true]') || {}).textContent || null, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-led')).backgroundColor === 'rgb(119, 219, 137)').length,
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
@@ -164,7 +164,7 @@ def part_c(shots: bool):
           and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
     check("c. 3D off (?gl=off): the CSS-3D rack poster, no WebGL context", not D["hasGl"] and D["gl"] == 0, {k: D[k] for k in ("hasGl", "gl")})
     if G["gl"]:
-        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context, the 3D switch shows", G["hasGl"] and G["gl"] == 1 and G["qbar"] == 4, {k: G[k] for k in ("hasGl", "gl", "qbar")})
+        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context, the 3D switch shows High pressed under ?gl=high", G["hasGl"] and G["gl"] == 1 and G["qbar"] == 4 and G["qon"] == "High", {k: G[k] for k in ("hasGl", "gl", "qbar", "qon")})
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
