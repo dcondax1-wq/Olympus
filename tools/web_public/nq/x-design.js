@@ -119,10 +119,10 @@
   }
 
   // ---------------------------------------------------------------- card
-  /* card({title, icon, micro, ts, ageOpts, demo, tone: 'up'|'dn', raise, z: 1|2|3, live (edge light keeps turning), tilt, busy, skel, body, foot}) -> {el, body, head, age, setBusy(b), refresh(ts)} -> {el, body, head, setBusy(b), age} */
+  /* card({title, icon, micro, window (clear glass for a direct-mode 3D view; put .x-window inside), ts, ageOpts, demo, tone: 'up'|'dn', raise, z: 1|2|3, live (edge light keeps turning), tilt, busy, skel, body, foot}) -> {el, body, head, age, setBusy(b), refresh(ts)} -> {el, body, head, setBusy(b), age} */
   function card(o) {
     o = o || {};
-    var c = el('section', 'x-card' + (o.raise ? ' x-card--raise' : '') + (o.tone === 'up' ? ' x-card--up' : o.tone === 'dn' ? ' x-card--dn' : '') + (o.cls ? ' ' + o.cls : ''));
+    var c = el('section', 'x-card' + (o.window ? ' x-card--window' : '') + (o.raise ? ' x-card--raise' : '') + (o.tone === 'up' ? ' x-card--up' : o.tone === 'dn' ? ' x-card--dn' : '') + (o.cls ? ' ' + o.cls : ''));
     var head = el('header', 'x-card__head'), body = el('div', 'x-card__body'), a = null;
     if (o.title) { var h = el('h3', 'x-card__title', o.title); if (o.icon) h.insertBefore(icon(o.icon), h.firstChild); head.appendChild(h); var id = 'xc' + Math.random().toString(36).slice(2, 8); h.id = id; c.setAttribute('aria-labelledby', id); }
     if (o.ts !== undefined || o.demo) { a = age(o.ts, Object.assign ? Object.assign({ demo: o.demo }, o.ageOpts || {}) : { demo: o.demo }); head.appendChild(a.el); }

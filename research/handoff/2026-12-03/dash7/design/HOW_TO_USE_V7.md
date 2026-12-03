@@ -32,3 +32,4 @@ All of it is transform/opacity only. Loops: only the `live` edge (one per screen
 - Every panel gets a comet on its rim (visible even in a still; sweeps on refresh, turns on live panels) and a tick ruler on its bottom edge.
 - The hero number is light: stacked glow, a scanline texture inside the glyphs, a gold baseline beam, a dotted HUD grid inside the hero only, and a mono readout of the REAL data time ("T 14:02 ET", "DEMO DATA" or "NO DATA").
 - decode(): unlocked digits show block glyphs, never other digits, so no frame shows a believable wrong $ (qa).
+- Window for a direct-mode 3D view: `card({window: true})` makes that card clear (no blur, a faint top/bottom shade for the labels, edges and HUD kept), and `.x-window` frames the 3D area inside it.
