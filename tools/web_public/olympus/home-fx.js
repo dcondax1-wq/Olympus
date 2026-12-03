@@ -50,12 +50,18 @@
   /* ------------------------------------------------------------------ the one loop */
   var raf = 0, heroOn = false, hero = null, tweens = [];
   function want() { return !d.hidden && ((hero && heroOn && !ST.still) || tweens.length > 0); }
-  function kick() { if (!raf && want()) raf = W.requestAnimationFrame(tick); }
+  function kick() { if (!raf && want()) wake(); }
+  function wake() { raf = W.requestAnimationFrame(tick); }
   function tick(t) {
     raf = 0; ST.frames++;
     if (tweens.length) runTweens(t);
     if (hero && heroOn && !ST.still) hero.frame(t);
-    if (want()) raf = W.requestAnimationFrame(tick);
+    if (!want()) return;
+    /* f2-budget 2026-12-03: after the intro the hero draws every 30 / 62 ms; between draws the loop sleeps on a timer instead of a rAF per
+       vsync (each one is a main-thread frame: ~20 ms/s of CPU at 4K for nothing drawn). Count-ups keep the per-vsync loop. */
+    var gp = !tweens.length && hero ? hero.gap() : 0;
+    if (gp >= 30) { raf = -1; W.setTimeout(function () { raf = 0; if (want()) wake(); }, gp - 12); }
+    else raf = W.requestAnimationFrame(tick);
   }
   d.addEventListener('visibilitychange', function () { if (hero) hero.reset(); kick(); });
 
@@ -64,7 +70,7 @@
     var cv = d.createElement('canvas'), g = cv.getContext('2d');
     cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
     var w = 0, h = 0, dpr = 1, sprite = null, glow = null, beam = null, temple = null, T = { w: 0, h: 0 }, motes = [];
-    var t0 = 0, last = 0, lastDraw = 0, lastTouch = now(), sy = 0, px = 0, py = 0, tx = 0, ty = 0, slow = 0, n = 0;
+    var t0 = 0, t0Wall = 0, last = 0, lastDraw = 0, lastTouch = now(), sy = 0, px = 0, py = 0, tx = 0, ty = 0, slow = 0, n = 0;
     function gold(a) { return isLight() ? 'rgba(150,108,40,' + a + ')' : 'rgba(220,182,98,' + a + ')'; }
     function canvas(cw, ch) { var c = d.createElement('canvas'); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; }
     function build() {
@@ -113,6 +119,7 @@
       var r = host.getBoundingClientRect();
       w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
       dpr = Math.min(2, W.devicePixelRatio || 1); if (LITE) dpr = Math.min(dpr, 1.5);
+      if (w * h * dpr * dpr > 7e5) dpr = Math.max(1, Math.sqrt(7e5 / (w * h)));   // f2-budget: soft glow + dust on a wide screen: at most ~0.7 M device pixels (a phone keeps 2x) (4K idle was ~60 ms/s of raster)
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); build();
     }
     function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return 1 - Math.pow(1 - x, 3); }
@@ -146,15 +153,15 @@
     }
     var api = {
       frame: function (t) {
-        if (!t0) { t0 = t; last = t; lastDraw = 0; }
-        var dt = Math.min(64, t - last); last = t; n++;
+        if (!t0) { t0 = t; t0Wall = now(); last = t; lastDraw = 0; }
+        var raw = t - last, dt = Math.min(64, raw); last = t; n++;
         var intro = t - t0 < 2200, idle = now() - lastTouch > 25000, gap = intro ? 0 : idle ? 62 : 30;
         if (n > 20 && !intro) {               // the guard: rAF itself slower than ~20 fps for 2 s -> still
-          if (dt > 48) slow++; else slow = Math.max(0, slow - 2);
+          if (raw > 48 + (gap ? gap : 0)) slow++; else slow = Math.max(0, slow - 2);   // f2-budget: frames now come every gap ms by design
           ST.slow = slow;
           if (slow > 40) { api.still('slow'); return; }
         }
-        if (lastDraw && t - lastDraw < gap) return;
+        if (lastDraw && t - lastDraw < gap * 0.6) return;   // f2-budget: the timer wakes ~12 ms early, the next vsync lands anywhere in 16 ms
         var ddt = lastDraw ? Math.min(80, t - lastDraw) : 16; lastDraw = t;
         var c0 = now(); draw(t, ddt); var cost = now() - c0;
         if (n > 5 && cost > ST.maxDraw) ST.maxDraw = Math.round(cost * 10) / 10;
@@ -162,6 +169,7 @@
       },
       still: function (why) { ST.still = true; ST.why = why || ''; R.setAttribute('data-hfx', 'still'); draw((t0 || 0) + 4000, 0); },
       reset: function () { last = now(); lastDraw = 0; },
+      gap: function () { if (!t0 || ST.still || now() - (t0Wall || 0) < 2200) return 0; return now() - lastTouch > 25000 ? 62 : 30; },
       size: function () { size(); if (ST.still) draw(t0 + 4000, 0); },
       scroll: function (y) { sy = y; },
       lean: function (x, y) { tx = x; ty = y; lastTouch = now(); },
