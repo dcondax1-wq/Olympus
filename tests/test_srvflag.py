@@ -1,4 +1,4 @@
-"""f1-srvflag (2026-12-02 22:00 ET): the phone said "Bot server is down: double-click BOTS_BACK.bat" while the bot ran (pc.running,
+"""f1-srvflag (2026-12-02 22:00 ET): the phone said "Bot server is down: double-click tools/bat/BOTS_BACK.bat" while the bot ran (pc.running,
 heartbeat 0 s old, TRADING, every account armed). Why: a 60-s tick during the 21:56 restart posted the ext with ck.srv 0; the next
 run's core (server answering) went WITHOUT the ext (off-hours the ext's news waits 60 min), so the stale "need: server" stayed up.
   a. server_up: a slow / refused ping is retried and the bare /api/health/alive counts; a really dead server is still down

@@ -63,6 +63,57 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-Q1 skip P(win) bottom 25% $5,151 / $3,165 / -$1,175 (25K fail+stuck 2021-25 27.8 -> 16.6%, but 2-wk pass 42.9 / 34.0%). NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-Q2 x0.5 / x1.25 by P(win) quarter $6,695 / $3,329 / -$1,506, 2-wk 43.7 / 35.0%. NO (loses H1).
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-B1 skip bias -2 $7,072 / $2,585 / -$1,431. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-B2 x0.5 against / x1.25 with $6,437 / $3,113 / -$1,413. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-R1 skip room < target $7,238 / $2,549 / -$1,499. NO.
+
+> [!failure]- 2026-12-02 Context edge
+> 2026-12-02 Context edge (`research/edge-context-2026-12-02/`, pre-registered DESIGN.md b90f6db2, 12 rules, Holm 1.0 all; $/mo Jan-Jun / Jul-Nov / 2021-25; ATLAS all 3 at $500 live $7,705 / $3,234 / -$1,514, 25K 2-wk 57.1 / 41.0%): A-R2 x0.5 room < target $7,349 / $2,766 / -$1,507. NO. (Model ranks win CHANCE out of sample: ATLAS top third 29-47% vs bottom 13-26%, AUC 0.62; win SIZE does not follow, so no $.)
+
+> [!failure]- 2026-12-02 V1 ATLAS no entries in the Tier-1 release hour
+> 2026-12-02 V1 ATLAS no entries in the Tier-1 release hour (CPI/NFP/PPI 08:25-09:30, FOMC 13:55-15:00) (`research/newsday-2026-12-02/RESULT.md`, pre-registered DESIGN.md 2c4340c0, 0-mismatch replays, 6 variants, Holm): $/mo Jan-Jun / Jul-Nov / 2021-25 $7,705 / $3,249 / -$1,501 vs live $7,705 / $3,234 / -$1,514; cuts 0 / 1 / 3 trades; Holm p 0.64. NO: not better Jan-Jun (no-op, ATLAS rarely enters in that hour).
+
+> [!failure]- 2026-12-02 V2 ATLAS no RTH
+> 2026-12-02 V2 ATLAS no RTH (09:30-16:00) entries on a Tier-1 date (same study): $7,113 / $3,399 / -$1,460 vs $7,705 / $3,234 / -$1,514; 25K 2-wk pass Jan-Jun 57 -> 50%; Holm p 0.75. NO: loses $592/mo Jan-Jun (cut trades +$3,610).
+
+> [!failure]- 2026-12-02 V3 ATLAS skip the whole Tier-1 day, re-run on 0-mismatch replays ...
+> 2026-12-02 V3 ATLAS skip the whole Tier-1 day, re-run on 0-mismatch replays (same study; 11-26 N8 repeat): $6,988 / $2,631 / -$1,078, DD 2021-25 -$94.7k -> -$73.1k; 25K 2-wk pass 57 / 41 -> 52 / 34; funded first payout -$55 / -$136 per path; Holm p 0.45. NO: worse in both 2026 halves (2026 news-day trades +$7.5k); its news-hub PF 0.99 is all 2021-25.
+
+> [!failure]- 2026-12-02 Rapid EOD 25K plan
+> 2026-12-02 Rapid EOD 25K plan (helper research, local only): keep the Rapid preset LIT+ATLAS lanes, $12,449 / $3,549 / -$19 per $97.20 eval; passes by 10/20/30 days 4/27/55% (Jan-Jun), 2/16/37% (Jul-Oct); LIT alone almost never passes (30% best-day rule).
+
+> [!failure]- 2026-12-02 Order-flow features on LIT + ATLAS ...
+> 2026-12-02 Order-flow features on LIT + ATLAS (research/ofsignals-2026-12-02/RESULT.md, pre-registered DESIGN.md + addendum, 53 real OF days Sep 27 - Nov 26, 17 LIT + 31 ATLAS trades): 3 entry filters (1h CVD slope against, last-bar flow against, unfinished auction at the stop) + 4 in-trade exits (delta against while losing, stacked imbalance against, +2R profit lock on hostile bar, new best price on negative delta) + 4 scaled twins = 22 tests: 0 pass (Holm 1.0, best raw p 0.17). OF exits cut the 5-8R runners: X2 LIT -$6.6k / ATLAS -$3.9k, X4 LIT -$4.9k / ATLAS -$4.4k. Frozen 10-25% flow cut-offs never fire (bar delta median 6% of volume). Re-test on the OF year only: ATLAS X1b ...
+
+> [!failure]- 2026-12-01 LEARNED exit for LIT + ATLAS
+> 2026-12-01 LEARNED exit for LIT + ATLAS (owner: "the bot needs to learn how to trade better"; `research/learned-exit-2026-12-01/`, pre-registered DESIGN.md aa79968c8 + v2 addendum bddb51c0a): walk-forward monthly model (numpy GBT depth 3 / logistic; 12 facts at each 5m close: open R, MFE, bars, target distance in ATR, EMA20 slope/side, 3-bar momentum, VWAP side, time, ATR regime, session, BE) decides hold vs leave at the next open. v1 P(hold worse) > 0.5-0.8: exits almost every trade (holding is worse ~75% of moments), LIT $5,456 -> <= $1,861/mo Jan-Jun, ATLAS $7,705 -> <= $390; no pick. v2 expected-R model / P 0.85-0.95: picks LIT GBT 0.95 $5,885 / $1,486 / -$22 vs $5,456 / $1,714 / -$85, ...
+
+> [!failure]- 2026-12-01 Owner targets: fixed full exit at 2 / 2.5 / 3 / 4R, lock +1.5R once ...
+> 2026-12-01 Owner targets: fixed full exit at 2 / 2.5 / 3 / 4R, lock +1.5R once +3R, exit on the first 5m close back through the 5m EMA20 after +2.5R, for EMA / MACD / S/R / LIT and all ATLAS at once (`research/targets-owner-2026-12-01/`, pre-registered DESIGN.md 72c0cef8e, 29 variants, Holm; owner: "you need to get your targets right" after 11-30 / 12-01). $/mo Jan-Jun / Jul-Nov / 2021-25: ATLAS all live $7,705 / $3,459 / -$1,514; 3R $3,812 / $2,422 / -$2,505; lock $6,352 / $2,968 / -$1,832; EMA20 exit $5,435 / $2,620 / -$2,265. LIT live $5,456 / $1,714 / -$85; 3R $2,562 / $1,186 / +$298; lock $4,928 / $1,790 / +$66 (50K eval H1 -$6.9k). Only Jan-Jun winner: EMA EMA20 exit +$286/mo, then ...
+
+> [!failure]- 2026-11-30 night edge hunt
+> Order flow as a LIT/ATLAS filter (12 filters, real ticks Sep 27-Nov 26 only: LIT skips cut the +5R winners; ATLAS F4 'leg delta against' refuted by the skeptic); POSEIDON 6 new variants (edge rests on 43 days of absorption data; V3 4R+absorption exit gain = the 4R target, not OF); LIT exits 5 (afternoon 3R cap refuted: a re-pick of the 10-30 family, $0 on fresh data); ATLAS EMA/SR exits 12 (half at 2R, 60-min stop, PDH/PDL, session pool, 0.3 ATR, giveback): none beats live; BLITZ 5 (bias / time / ATR target / swing stop / 2-loss stop); A+/B grading (features flip H1->H2, A+ = worst group Jul-Nov; 6th rejection); 12 pro-trader rules via the factory (Williams vol breakout, Raschke Pinball / ...
+
+> [!failure]- 2026-11-30 ATLAS members on ES
+> 2026-11-30 ATLAS members on ES (MES) as an extra stream (`research/multimarket-2026-11-30/`, pre-registered DESIGN.md 6b15253ba, ES 5m exists 2025-04-14 -> 2026-11-26 only): EMA / MD / SR, k = 0.28 / 0.40 / 0.60 stop-range scale, $250 risk, $1.90 RT + 1 tick (stress +1 tick). Picked on Jan-Jun 2026: EMA k0.28 PF 0.86 -$1,235, MD k0.28 PF 0.86 -$932, SR k0.40 PF 1.01 +$97; all 9 variants fail Jan-Jun (best PF 1.02). Jul-Nov: EMA +$1,333, MD +$1,395, SR -$3,019; 2025-04..12: EMA -$4,490, MD +$6,149, SR +$1,030. Combined 3 members 5.7 trades/wk: Jan-Jun -$2,071 PF 0.91, Jul-Nov -$291 PF 0.98, 2025 +$2,688 PF 1.09, stress loses all three; adds drawdown to LIT+ATLAS. REJECTED, no ES stream (LIT ...
+
+> [!failure]- 2026-11-30 ATLAS MACD member breakeven / profit lock ...
+> 2026-11-30 ATLAS MACD member breakeven / profit lock (`research/atlas/macd-be-2026-11-30/`, pre-registered DESIGN.md 1d752f559; owner's Nov 30 MACD short ran +6.2R then hit the full stop): macd_sweep alone, its own sim_one + one stop-move rule, $500 risk, ATLAS costs. $/mo Jan-Jun / Jul-Nov / 2021-25: live $3,343 / $591 / -$183; BE+1.25 at +1R $1,967 / -$28 / -$29; at +1.5R $1,738 / $93 / $20; at +2R $1,659 / $675 / $58; at +3R $2,222 / $591 / $25; lock +1R once +3R $1,819 / $512 / -$33; BE on a 5m close back through EMA20 after +2R $1,659 / $652 / $44. Same trades (1.13 / 0.97 / 1.58 a week). Every variant loses Jan-Jun $1.1-1.7k a month (BE kicks out the 8R winners that dip back to ...
+
+> [!failure]- News second move / fade-failed-first-move / FOMC drift
+> E1 CPI/NFP pullback continuation PF 0.32 / 0.12 / 0.00 (2021-25 / H1 / Jul-Nov, n 69 / 14 / 8), E2 fade failed first move 0.37 / 1.69 / none (n 13 / 3 / 0), E3 FOMC drift after 14:30 0.91 / 0.99 / 3.23 (n 21 / 3 / 2), E4 FOMC second move 1.05 / 0.00 / 0.00. +4 tick news slippage; ~0.1-0.3 trades a week. 0 pass.
+
 > [!failure]- Exit realism / touch-not-fill
 > of 298 stored target exits (LIT 75, ATLAS 223) **0 were touch-only** (all but 6 traded 3+ ticks through), so a "1 tick through" target rule changes $0; stop gaps: LIT 1, ATLAS 0. The only cost that moves money is +1 tick on stop / market exits (2026 -0.6..-0.7%; 2021-25 LIT +$861 -> -$12, ATLAS -17.6%). Adopted as costs in `engine/costs.py` (research / money only; COMM_RT 1.90, stop / market exits LIT 2 / ATLAS 10 ticks (ATLAS pessimistic until measured), ENTRY_SLIP_TICKS LIT 1 / ATLAS 12, TARGET_THR_TICKS 1): LIT live config H1 PF 4.84 +$33,494, Jul-Oct 2.85, **2021-25 PF 0.98 = break-even**. Don't re-test touch-not-fill without tick data.
 > Write-ups: [[exitreal-2026-11-26|Exit + backtest realism]]
@@ -188,6 +239,7 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-02 | [[newsday-skip-2026-12-02\|Tier-1 news days]] | research |
 | 2026-11-28 | [[setup-grades-2026-11-28\|Setup grades A+/A/B/C + conviction sizing for LIT, ATLAS, BLITZ]] | rejected |
 | 2026-11-28 | [[allstrats-2026-11-28\|All strategies on our 4 accounts]] | promising |
 | 2026-11-26 | [[execpol-2026-11-26\|Entry execution policy for LIT and ATLAS]] | research |
@@ -227,9 +279,8 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 | 2026-11-16 | [[stack-one-account-2026-11-16\|More strategies on ONE MFFU account]] | promising |
 | 2026-11-16 | [[builder-levers-2026-11-16\|Three MFFU Builder levers for money sooner]] | adopt-candidate |
 | 2026-11-15 | [[2026-11-15-atlas-deep\|ATLAS deep edge]] | adopt-candidate |
-| 2026-11-13 | [[es-and-sessions-2026-11-13\|Same edge, more markets]] | rejected |
 
-... and 34 older (see the families).
+... and 35 older (see the families).
 
 ## Links
 
