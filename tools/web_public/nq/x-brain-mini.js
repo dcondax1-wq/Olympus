@@ -59,6 +59,14 @@
         x.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a0 * (0.5 + rnd() * 0.5)).toFixed(2) + ')';
         x.beginPath(); x.arc(px, py, 0.7 + rnd() * 0.8, 0, 6.2832); x.fill();
       }
+      // v8 r2 (critic): the lobe's outline at 60% + every node dot, so it reads as a brain even when silent
+      x.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.6)'; x.lineWidth = 1.2; x.beginPath();
+      for (var q = 0; q <= 64; q++) { var tq = q / 64 * 6.2832, rq = 1.02 + 0.05 * Math.sin(tq * 7 + i), ox = cx + Math.cos(tq) * rx * rq * ((i ? Math.cos(tq) < 0 : Math.cos(tq) > 0) ? 0.7 : 1), oy = cy + Math.sin(tq) * ry * rq; if (q) x.lineTo(ox, oy); else x.moveTo(ox, oy); }
+      x.closePath(); x.stroke();
+      for (var s3 in SPOT) if (Object.prototype.hasOwnProperty.call(SPOT, s3)) {
+        x.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.85)'; x.beginPath();
+        x.arc(cx + (i ? 1 : -1) * (SPOT[s3][0] - 0.45) * rx * 1.6, cy + (SPOT[s3][1] - 0.45) * ry * 1.7, 1.8, 0, 6.2832); x.fill();
+      }
       for (var s2 in SPOT) if (Object.prototype.hasOwnProperty.call(SPOT, s2)) {
         var hot = (s2 === k && !stale) ? 1 : (s2 === 'armed' && arm) ? 0.5 : 0; if (!hot) continue;
         var sx = cx + (i ? 1 : -1) * (SPOT[s2][0] - 0.45) * rx * 1.6, sy = cy + (SPOT[s2][1] - 0.45) * ry * 1.7, g = x.createRadialGradient(sx, sy, 0, sx, sy, 3 + hot * 6);

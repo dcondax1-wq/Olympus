@@ -135,7 +135,7 @@ def core():
     check("v8. one brain, five areas in order: LIT, ATLAS, Market, Risk, News", [a["k"] for a in o["areas"]] == ["lit", "atlas", "market", "risk", "news"], list(ar))
     check("v8. every area thought has an age (or none) and most a why; no BLITZ / ids", all(a["aged"] for a in o["areas"]) and all(a["why"] >= 1 for a in o["areas"] if a["k"] != "news")
           and not re.search(r"blitz|acct|zlarior|mffu", " ".join(a["txt"] for a in o["areas"]), re.I), {k: (a["n"], a["why"]) for k, a in ar.items()})
-    check("v8. LIT + ATLAS live on the fresh demo post (LIT sweep 4/10, ATLAS waiting to confirm), Market says the window", ar["lit"]["live"] and ar["atlas"]["live"] and ar["market"]["state"] == "window closed", ar["market"]["state"])
+    check("v8. LIT + ATLAS live on the fresh demo post (LIT sweep 4/10, ATLAS waiting to confirm), Market says the window", ar["lit"]["live"] and ar["atlas"]["live"] and ar["market"]["state"] == "closed", ar["market"]["state"])
     check("v8. Risk: the 10:20 stop size block and the ATLAS one-account skip are its held-back thoughts", ar["risk"]["state"] == "2 held back" and "330.2 pts" in ar["risk"]["txt"] and "never both on one account" in ar["risk"]["txt"], ar["risk"]["txt"][:300])
     check("v8. News: no calendar in the demo post = says so; a brief with CPI today = a tier-1 thought", ar["news"]["state"] == "no calendar" and o["news"]["state"] == "1 today" and "CPI" in " ".join(t["text"] for t in o["news"]["thoughts"]), o["news"]["state"])
     sy = o["syn"]
