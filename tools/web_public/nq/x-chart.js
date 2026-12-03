@@ -228,7 +228,7 @@ function mount(root, ctx) {
   // the words: data age (honest), what is missing
   function words() {
     const n = st.src.length, p = st.post;
-    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n;
+    box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n; if (DS) head.hidden = !n;   // critic r1: no bars = no controls, a short card
     if (dTitle) dTitle.lastChild.textContent = 'NQ · ' + st.tf / 60 + ' min';
     if (dAge && !st.demo) dAge.set(n ? Math.min(num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), st.src[n - 1].t + (num(p.tf) || 300)) * 1000 : null);
     if (!n) {
@@ -342,6 +342,10 @@ function mount(root, ctx) {
       const k = Math.max(10, Math.floor(st.w / 16)), cw = st.w / k;
       for (let i = 0; i < k; i += 1) { const mid = st.h * (0.5 + 0.18 * Math.sin(i * 0.55) - 0.08 * Math.cos(i * 1.7)), hh = st.h * (0.08 + 0.05 * ((i * 7) % 3)), x = (i + 0.5) * cw;
         g.beginPath(); g.moveTo(Math.round(x) + 0.5, mid - hh); g.lineTo(Math.round(x) + 0.5, mid + hh); g.stroke(); g.fillRect(x - cw * 0.3, mid - hh * 0.55, cw * 0.6, hh * 1.1); }
+      // critic r1: a radial mask so the silhouette fades toward the centre line (reads as an outline, not noise)
+      g.globalCompositeOperation = 'destination-in';
+      const mk = g.createRadialGradient(st.w / 2, st.h / 2, 0, st.w / 2, st.h / 2, st.w * 0.62); mk.addColorStop(0, 'rgba(0,0,0,0.15)'); mk.addColorStop(0.55, 'rgba(0,0,0,1)'); mk.addColorStop(1, 'rgba(0,0,0,0.2)');
+      g.fillStyle = mk; g.fillRect(0, 0, st.w, st.h); g.globalCompositeOperation = 'source-over';
       return;
     }
     const i0 = Math.max(0, Math.floor(iOf(0)) - 1), i1 = Math.min(n - 1, Math.ceil(st.right) + 1);
