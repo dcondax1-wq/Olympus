@@ -366,6 +366,11 @@ def entry_never_placed(adapter, entry_t, res, now=None) -> bool:
     # entry was never dropped, the lane kept a position the broker never had until the model's exit booked paper $ for it.
     if any((lg.get("status") in OPEN_STATUSES and not lg.get("closed")) or int(lg.get("filled") or 0) > 0 for lg in mine):
         return False
+    try:                                                  # find-bot 2026-12-02: withdrawn, but it may still run (45 s)
+        if callable(getattr(adapter, "withdrawn_live", None)) and adapter.withdrawn_live(entry_t):
+            return False
+    except Exception:
+        return False
     if rl and not all(x.get("state") in DEAD for x in rl) and not mine and not _no_trace(adapter, entry_t, rl, now):
         return False                                      # a leg was still working when it answered: unknown since
     try:
@@ -1628,6 +1633,12 @@ class NinjaTraderAdapter:
         open_legs = [lg for lg in self.legs if lg["status"] in OPEN_STATUSES]
         if open_legs:
             return {"ok": False, "error": f"REFUSED: the bracket of the entry at {_et(open_legs[0]['entry_t']):%H:%M} ET is still open"}
+        wd = self.withdrawn_live()
+        if wd:
+            # find-bot 2026-12-02: a withdrawn entry may still run (NinjaTrader read the file at the last moment, then
+            # _tick_withdrawn adopts its fill): a 2nd entry now would be a double size
+            return {"ok": False, "error": f"REFUSED: the entry {wd[0]['entry_id']} withdrawn {self.clock() - float(wd[0].get('t') or 0):.0f}s "
+                                          f"ago may still run (NinjaTrader slow): no new entry for up to {self.pending_timeout:.0f}s"}
         if self.nt_reset:
             return {"ok": False, "error": "REFUSED: " + self._reset_text()}
         if self.state_problem and not self._state_problem_resolved():
@@ -2171,11 +2182,18 @@ class NinjaTraderAdapter:
             lg["watch"] = {"since": self.clock(), "why": why, "filled": snap, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0}
             self.watch.append(lg)
 
+    LATE_POS_WAIT_S = 10                # a position file not rewritten this long after a late fill is trusted anyway
+
     def _tick_watch(self, now):
-        keep = []
-        for lg in self.watch:
+        """Retired legs whose orders can still fill (see _start_watch). find-bot-stalealert2-4 (red team): a late fill is
+        closed (CLOSEPOSITION) only when NinjaTrader's position equals exactly what the late fills of EVERY watched leg on
+        that contract explain (late_net, signed: entry / add = the leg's side, stop / target = the other side), judged only
+        on a position file written after the last late fill (or LATE_POS_WAIT_S later). Anything else on a shared account
+        (another lane's trade) = ONE alert, nothing sent; re-checked every tick, so once the other trade ends the rest is
+        closed. Never cleared as flat on a position file older than the fill."""
+        seen = {}
+        for lg in self.watch:                                       # pass 1: every leg's late fills
             w = lg.setdefault("watch", {"since": now, "why": "?", "filled": {}, "cancel_at": 0.0, "close_at": 0.0, "leftover": 0})
-            inst = lg["instrument"]
             for a in lg.get("adds") or []:
                 if a.get("status") in ("sent", "cancel_sent"):
                     self._note_add(lg, a)
@@ -2185,36 +2203,94 @@ class NinjaTraderAdapter:
                 if not st:
                     continue
                 if int(st["filled"]) > int(w["filled"].get(oid, 0)):
-                    late.append(f"{oid} +{int(st['filled']) - int(w['filled'].get(oid, 0))} @ {st['avg']}")
+                    dq = int(st["filled"]) - int(w["filled"].get(oid, 0))
+                    late.append(f"{oid} +{dq} @ {st['avg']}")
                     w["filled"][oid] = int(st["filled"])
+                    d0 = 1 if int(lg.get("dir") or 1) == 1 else -1
+                    w["late_net"] = int(w.get("late_net") or 0) + (-d0 if oid in (lg.get("stop_id"), lg.get("target_id")) else d0) * dq
+                    w["late_mtime"] = max(float(w.get("late_mtime") or 0), float(st.get("mtime") or 0))
+                    w["late_seen"] = now
                 if st["state"] in LIVE_STATES | {PARTFILLED}:
                     live.append(oid)
-            open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
-            p = self.position_for(inst)
-            held = bool(p and p["side"] != "FLAT")
             if late:
                 w["leftover"] = 1
                 w["close_at"] = 0.0
-                self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
-                           f"({'; '.join(late)}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
-                           + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
-            if w["leftover"] and held and not open_same and now - float(w["close_at"] or 0) >= 30:
-                w["close_at"] = now
-                self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
-                p = self.position_for(inst)
-                held = bool(p and p["side"] != "FLAT")
-            if w["leftover"] and not held:
-                w["leftover"] = 0
-                self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
+                w["alert_due"] = "; ".join(late)
+            seen[id(lg)] = (late, live)
+        groups = {}                                                 # the contract's open late fills, all legs together
+        for lg in self.watch:
+            w = lg["watch"]
+            if w.get("leftover") or w.get("no_close"):
+                g = groups.setdefault(lg["instrument"], {"net": 0, "mtime": 0.0, "seen": 0.0, "closed_at": None})
+                g["net"] += int(w.get("late_net") or 0)
+                g["mtime"] = max(g["mtime"], float(w.get("late_mtime") or 0))
+                g["seen"] = max(g["seen"], float(w.get("late_seen") or 0))
+        keep = []
+        for lg in self.watch:                                       # pass 2: decide
+            w = lg["watch"]
+            late, live = seen.get(id(lg), ([], []))
+            inst = lg["instrument"]
+            open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
+            p = self.position_for(inst)
+            held = bool(p and p["side"] != "FLAT")
+            g = groups.get(inst)
+            if g is not None and (w.get("leftover") or w.get("no_close")):
+                # stalealert5 (red team): the LATE_POS_WAIT_S fallback may only let a close / an alert through; "flat" (clear) is
+                # proven only by a FLAT file written after the fill and never while NinjaTrader's reports were reset (as
+                # _is_flat): a missing / stale file (NinjaTrader frozen, outgoing\ wiped on its restart) keeps the watch
+                file_new = p is not None and float(p.get("mtime") or 0) >= g["mtime"] - 0.001
+                fresh = file_new or (p is not None and now - g["seen"] >= self.LATE_POS_WAIT_S)
+                proven_flat = file_new and p.get("side") == "FLAT" and not self.nt_reset
+                if p is None and now - g["seen"] >= self.LATE_POS_WAIT_S and w.get("alert_due") and not w.get("missing_said"):
+                    # stalealert6 (red team): no position file at all: say so once (never a close: the position is unknown)
+                    w["missing_said"] = True
+                    ln_ = int(w.get("late_net") or 0)
+                    self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                               f"({w['alert_due']}), and NinjaTrader's position file is missing (NinjaTrader restarted / "
+                               "frozen?): check NinjaTrader Positions and close it by hand if it is open", alert=True)
+                    w["alert_due"] = None
+                if fresh:
+                    pnet = (int(p.get("qty") or 0) if p["side"] == "LONG" else -int(p.get("qty") or 0)) if held else 0
+                    foreign = held and pnet != g["net"]
+                    if w.get("alert_due") and not foreign:
+                        self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
+                                   f"({w['alert_due']}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
+                                   + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
+                        w["alert_due"] = None
+                    if foreign and not w.get("no_close"):
+                        w["no_close"], w["leftover"] = True, 0
+                        if not w.get("foreign_said"):
+                            w["foreign_said"] = True
+                            ln_ = int(w.get("late_net") or 0)
+                            self._risk(f"late fill of {abs(ln_)} {inst} from the closed {lg['side']} trade {lg['entry_id']} "
+                                       f"({w.get('alert_due') or 'reported earlier'}) while another trade is open on {self.account} "
+                                       f"(NinjaTrader shows {p['side']} {p['qty']}): NOT closed by the bot (it would close the "
+                                       f"other trade too) - check NinjaTrader and close the extra {abs(ln_)} by hand", alert=True)
+                        w["alert_due"] = None
+                    elif not foreign and w.get("no_close") and held:
+                        w["no_close"], w["leftover"], w["close_at"] = False, 1, 0.0     # the other trade ended: close the rest
+                        self._log("risk", f"NinjaTrader: {inst} now shows exactly the late fills ({p['side']} {p['qty']}): closing them")
+                    if w.get("leftover") and held and not foreign and not open_same and not w.get("no_close") \
+                            and now - float(w.get("close_at") or 0) >= 30:
+                        if g["closed_at"] != now:                                   # one CLOSEPOSITION per contract per tick
+                            g["closed_at"] = now
+                            self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
+                        w["close_at"] = now
+                    elif proven_flat and (w.get("leftover") or w.get("no_close")):
+                        w["leftover"], w["no_close"], w["late_net"] = 0, False, 0       # flat on a file written after the fill
+                        self._log("system", f"NinjaTrader: the late-fill leftover on {inst} is closed")
             if live and now - float(w["cancel_at"] or 0) >= 30:
                 w["cancel_at"] = now
                 self._send_lines([cancel_line(i) for i in live], "CANCEL (closed trade's order still working)")
-            if not live and not w["leftover"] and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []):
+            if not live and not w.get("leftover") and not w.get("no_close") \
+                    and not any(a.get("status") in ("sent", "cancel_sent") for a in lg.get("adds") or []) \
+                    and now >= float(w.get("until") or 0):
                 lg.pop("watch", None)
                 continue
             if now - float(w["since"]) > 4 * 3600:
                 self._risk(f"stopped watching the closed trade {lg['entry_id']} after 4 h: orders {live or 'none'} still "
-                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader", alert=bool(held or live))
+                           f"reported working, {p and p['side']} {p and p['qty']} {inst}: check NinjaTrader",
+                           alert=bool(held or live or w.get("leftover") or w.get("no_close")))
                 lg.pop("watch", None)
                 continue
             keep.append(lg)
@@ -2596,7 +2672,31 @@ class NinjaTraderAdapter:
             lg["seen_ids"] = [oid for oid in (lg["entry_id"], lg["stop_id"], lg["target_id"]) if self.read_order(oid) is not None]
             lg["after_reset"] = True       # a working order NinjaTrader does not re-report is not "never placed"
 
+    def withdrawn_live(self, entry_t=None) -> list:
+        """The withdrawn entries (of entry_t, any when None) that may still run: inside pending_timeout, as _tick_withdrawn
+        watches them. Never raises."""
+        try:
+            now = float(self.clock())
+            self._clamp_withdrawn(now)
+            return [w for w in self.withdrawn if isinstance(w, dict) and now - float(w.get("t") or 0) < self.pending_timeout
+                    and (entry_t is None or int((w.get("leg") or {}).get("entry_t") or 0) == int(entry_t))]
+        except Exception:
+            return []
+
+    WITHDRAWN_WATCH_S = 1800            # a withdrawn entry nobody reported in its window stays on the late-fill watch this long
+
+    def _clamp_withdrawn(self, now):
+        """find-bot-withdrawn2: a withdrawal stamped in the future (the clock stepped back by FIX_CLOCK / NTP, or a state file
+        saved before such a step) counts from now: it blocks new entries for at most pending_timeout, never for the jump."""
+        for w in self.withdrawn:
+            try:
+                if isinstance(w, dict) and float(w.get("t") or 0) > float(now):
+                    w["t"] = float(now)
+            except (TypeError, ValueError):
+                w["t"] = float(now)
+
     def _tick_withdrawn(self, now):
+        self._clamp_withdrawn(now)
         keep = []
         for w in self.withdrawn:
             st = self.read_order(w["entry_id"])
@@ -2606,8 +2706,27 @@ class NinjaTraderAdapter:
                            f"{st['filled']} {lg['instrument']} @ {st['avg']}. Protecting it now.", alert=True)
                 lg["status"] = "pending"
                 self.legs.append(lg)
+            elif st and st["state"] not in DEAD:
+                # find-bot-withdrawn2 (red team): NinjaTrader took the file late and reports it working, 0 filled. Adopted as a
+                # pending leg: _tick_leg protects a later fill and cancels it once pending_timeout has run from the withdrawal
+                # (dropping it here lifted the entry block and its later fill was never adopted = double size, half unstopped)
+                lg = w["leg"]
+                lg["status"] = "pending"
+                lg["sent_at"] = float(w.get("t") or now)
+                self.legs.append(lg)
+                self._log("risk", f"NinjaTrader: the withdrawn entry {w['entry_id']} was taken late ({st['state']}, nothing "
+                                  "filled yet): watched as a pending entry (protected if it fills, cancelled if it does not)")
             elif st is None and now - w["t"] < self.pending_timeout:
                 keep.append(w)
+            elif st is None:
+                # find-bot-stalealert (red team): nothing reported in the window. NinjaTrader may still report it later (frozen,
+                # catching up): the entry goes on the retired-order watch for WITHDRAWN_WATCH_S, so a late fill is closed at
+                # once + alert (_tick_watch's late-fill path) instead of an unstopped position nobody knows until 15:55
+                lg = w["leg"]
+                lg["watch"] = {"since": now, "why": "withdrawn entry (no report in the window)", "filled": {lg["entry_id"]: 0},
+                               "cancel_at": 0.0, "close_at": 0.0, "leftover": 0, "until": float(now) + self.WITHDRAWN_WATCH_S}
+                if not any(x is lg for x in self.watch):
+                    self.watch.append(lg)
         self.withdrawn = keep
 
     def _tick_leg(self, lg, now):
