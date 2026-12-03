@@ -618,6 +618,8 @@ function gl3d(host, getM) {
       lines.renderOrder = 4; root.add(lines);
       // the synapses: real events replayed as a head + a ribbon along their tracts; a pool rebuilt when the events change
       const fx = new T.Group(); root.add(fx);
+      // v8 engine: GPU bursts (orders preset) when an event lands, one emitter for the whole brain; old engines: h.burst
+      let em = null; try { if (H.emitter) { em = H.emitter({ preset: 'orders', shape: 'sphere', radius: 0.08, color: 'violet', color2: 'mint', max: hi ? 1200 : 500, rate: 0 }); root.add(em); } } catch (_) { em = null; }
       let fires = [], replay0 = -1, lastKey = '', tNow = 0, landed = {};
       const pathPts = (path) => { const out = []; for (let q = 0; q < path.length - 1; q++) { const seg = tracts[path[q] + '>' + path[q + 1]]; if (!seg) continue; for (let j = out.length ? 1 : 0; j < seg.length; j++) out.push(seg[j]); } return out; };
       const clearFx = () => { while (fx.children.length) { const o = fx.children.pop(); if (o.geometry && o.geometry !== coreGeo) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); } };
@@ -644,7 +646,8 @@ function gl3d(host, getM) {
           // the camera: idle sway, or fly to the tapped area (the brain turns that area to face you)
           const fA = focusK ? AREAS.find((a) => a.k === focusK) : null, k = 1 - Math.exp(-Math.min(0.1, dt || 0.016) * 3.2);
           const wantY = fA ? -Math.atan2(fA.p[0], fA.p[2] + 0.35) * 0.9 : Math.sin(t * 0.15) * 0.28;
-          rotY += (wantY - rotY) * k; root.rotation.y = rotY; root.rotation.x = 0.22 + (fA ? -fA.p[1] * 0.25 : Math.sin(t * 0.1) * 0.04);
+          const TL = window.NQX && window.NQX.gl && window.NQX.gl.tilt, tx = TL && !fA ? +TL.x || 0 : 0, ty = TL && !fA ? +TL.y || 0 : 0;   // the phone's tilt leans the brain
+          rotY += (wantY + tx * 0.35 - rotY) * k; root.rotation.y = rotY; root.position.y = ty * 0.06; root.rotation.x = 0.22 + (fA ? -fA.p[1] * 0.25 : Math.sin(t * 0.1) * 0.04);
           if (fA) { camTo.set(0, 0.1, W / Hh < 1.3 ? 3.2 : 2.8); lookTo.set(0, 0, 0); } else { camTo.copy(camFrom); camTo.z = W / Hh < 1.3 ? 4.5 : 4.1; lookTo.set(0, 0, 0); }
           cam.position.lerp(camTo, k); look.lerp(lookTo, k); cam.lookAt(look);
           const breathe = 0.5 + 0.5 * Math.sin(t * 0.9);
@@ -673,20 +676,26 @@ function gl3d(host, getM) {
             const seg = path.length - 1; for (let s = 0; s <= seg; s++) if (p >= s / seg && !landed[f + ':' + s]) { landed[f + ':' + s] = 1; areas[path[s]].flash = t; }
             if (p >= 1 && !landed[f]) {
               landed[f] = 1; if (!F.s.ok) end.hit = t;
-              if (H.burst) { const ms = H.burst(end.grp, { at: [0, 0, 0], color: F.s.ok ? '#77db89' : '#ff4d6a', count: 40, life: 0.9, speed: 0.8, size: 0.09 }); if (handle && handle.invalidate) handle.invalidate((ms || 900) + 60); }
+              const ep = end.grp.position, col = F.s.ok ? '#77db89' : '#ff4d6a';
+              let ms = 0;
+              if (em && em.burst) { try { ms = em.burst(hi ? 60 : 30, { at: [ep.x, ep.y, ep.z], color: col }); } catch (_) { ms = 0; } }
+              else if (H.burst) ms = H.burst(end.grp, { at: [0, 0, 0], color: col, count: 40, life: 0.9, speed: 0.8, size: 0.09 });
+              if (handle && handle.invalidate) handle.invalidate((ms || 900) + 60);
             }
           });
         },
         resize(w, h) { W = w; Hh = Math.max(1, h); cam.aspect = w / Hh; cam.updateProjectionMatrix(); },
         still: true,
-        dispose() { clearFx(); dotTex.dispose(); coreGeo.dispose(); if (card) card.classList.remove('xb-3d'); },
+        dispose() { if (em && em.parent) em.parent.remove(em); clearFx(); dotTex.dispose(); coreGeo.dispose(); if (card) card.classList.remove('xb-3d'); },
       };
     }, { poster: () => () => {}, fx: { bloom: 0.95, threshold: 0.82 }, host: host.closest ? host.closest('.x-card') || undefined : undefined });
   } catch (e) { return null; }
   if (!handle) return null;
+  const onTilt = () => { if (handle.invalidate) handle.invalidate(320); };   // still view: a lean renders a few frames, then holds
+  window.addEventListener('nqx-gl-tilt', onTilt);
   return {
     invalidate: (ms) => { if (handle.invalidate) handle.invalidate(ms); },
-    remove: () => { if (handle.remove) handle.remove(); },
+    remove: () => { window.removeEventListener('nqx-gl-tilt', onTilt); if (handle.remove) handle.remove(); },
     /** fly to an area (null = back to the whole brain) */
     focus: (k) => { focusK = k || null; if (handle.invalidate) handle.invalidate(1800); },
     /** the area under a tap (css px inside the stage), if one is within 46 px */
