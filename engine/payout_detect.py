@@ -1,0 +1,282 @@
+"""RAPID FUNDED PAYOUT DETECT (e2-paydetect 2026-12-03, WORKLIST #13). Never records a payout without the owner's YES.
+
+Rapid EOD funded accounts can be paid every day; until now each payout was recorded by hand (TRADE_HOME -> P). A missed record
+leaves MFFU's "$250 net since the last payout" rule and the buffer wrong (a refused request, or a payout under the buffer). Now:
+
+  1. DETECT  every report run (tools/pc_report, every 15 min), per FUNDED Rapid slot (engine/rapid SLOTS), NinjaTrader's own row
+             (engine/nt_money.rows: le_feed/accounts.csv, fresh only): anchor = cash - realized today. Trading moves cash and
+             realized together, so the anchor only moves for money that is NOT trading P&L (a payout, a fee, a commission). A drop of
+             the anchor between two readings >= MIN_DROP ($450: a Rapid payout is >= $500, MFFU's minimum) with the cash still >= $0
+             (zero-based funded: not a blown account) = a payout candidate. A commission / fee of a few $ never is.
+  2. ASK     ONE alert per candidate (engine/alert_bus, key paydetect:<id>): "Was it a payout? Reply YES". Already recorded by hand
+             (same slot, same $ +/- $5, within 3 days) = no ask. Unanswered for EXPIRE_DAYS = dropped (nothing recorded).
+  3. RECORD  the owner's Telegram reply "yes" (or "yes 2" when two are waiting) -> engine/payout_autopilot.record (the slot's
+             own payouts + data/payout_ledger.json). "no" = forget it. engine/tg_cmd answers it, never through the control path.
+
+State data/payout_detect.json (gitignored; NinjaTrader Names stay on the PC). The alert / reply carry labels, never a Name or number.
+  python -X utf8 -m engine.payout_detect        what is waiting
+Tests: python -X utf8 -m tests.test_payout_detect
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ET = ZoneInfo("America/New_York")
+STATE_NAME = "payout_detect.json"
+MIN_DROP = 450.0              # $: a Rapid payout is >= $500 (engine/rapid.PAY_MIN); a fee / commission is a few $
+SAME_TOL = 5.0                # $: a hand record this close = already recorded
+SAME_DAYS = 3
+EXPIRE_DAYS = 5
+STALE_ANCHOR_S = 6 * 86400    # an anchor older than this is re-based, not compared (a long PC-off gap)
+KEEP_DONE = 60
+
+
+def _f(x, d=None):
+    try:
+        v = float(x)
+        return d if v != v or abs(v) == float("inf") else v
+    except (TypeError, ValueError):
+        return d
+
+
+def usd(x) -> str:
+    v = _f(x, 0.0) or 0.0
+    return f"{'-' if v < 0 else ''}${abs(v):,.0f}"
+
+
+def _rj(p, default=None):
+    try:
+        with open(p, encoding="utf-8") as fh:
+            d = json.load(fh)
+        return d if isinstance(d, dict) else default
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _wj(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = f"{p}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh, indent=1)
+    from . import fsutil
+    fsutil.replace(tmp, p)
+
+
+def _path(root):
+    return os.path.join(root or ROOT, "data", STATE_NAME)
+
+
+def trading_day(now) -> str:
+    from . import payout_autopilot as PA
+    return PA.in_session(now) or PA.after_close(now) or dt.datetime.fromtimestamp(float(now), ET).date().isoformat()
+
+
+# ------------------------------------------------------------------------------------------------ the pure rules
+def zero_cash(cash, start) -> float | None:
+    """NinjaTrader's cash as MFFU shows a sim-funded account: from $0 (a start-based number minus the start)."""
+    c = _f(cash)
+    if c is None:
+        return None
+    return c - float(start) if c >= float(start) * 0.5 else c
+
+
+def anchor_of(row: dict | None, start: float) -> tuple:
+    """(anchor = zero-based cash - realized today, zero-based cash) or (None, None): row stale / no realized."""
+    if not isinstance(row, dict) or not row.get("fresh"):
+        return None, None
+    c, r = zero_cash(row.get("cash"), start), _f(row.get("realized"))
+    if c is None or r is None:
+        return None, None
+    return round(c - r, 2), round(c, 2)
+
+
+def candidate(prev: dict | None, anchor: float, cash: float, now) -> float | None:
+    """The payout-sized non-trading cash drop since the previous reading, or None. Pure."""
+    if not isinstance(prev, dict) or _f(prev.get("a")) is None:
+        return None
+    if float(now) - (_f(prev.get("t"), 0.0) or 0.0) > STALE_ANCHOR_S:
+        return None
+    drop = round(float(prev["a"]) - float(anchor), 2)
+    if drop < MIN_DROP or cash < 0 or drop > (_f(prev.get("c"), 0.0) or 0.0) + 1.0:
+        return None                     # not payout-sized / a blown account / more than the profit there was
+    return drop
+
+
+def already_recorded(payouts: dict | None, amount: float, day: str) -> bool:
+    d0 = dt.date.fromisoformat(day)
+    for k, v in (payouts or {}).items():
+        try:
+            if abs(float(v) - amount) <= SAME_TOL and abs((dt.date.fromisoformat(str(k)[:10]) - d0).days) <= SAME_DAYS:
+                return True
+        except (TypeError, ValueError):
+            continue
+    return False
+
+
+def alert_of(p: dict) -> dict:
+    from . import rapid as R
+    lab, amt = p["label"], p["amount"]
+    many = f" {p['n']}" if p.get("n_wait", 1) > 1 else ""
+    return {"key": f"paydetect:{p['id']}",
+            "title": f"{lab}: {usd(amt)} left NinjaTrader cash, a payout? Reply YES{many} to record it"[:120],
+            "body": (f"NinjaTrader's cash fell {usd(amt)} on {p['day']} with no trade behind it. If MFFU paid this payout, reply YES{many} "
+                     f"here (or TRADE_HOME -> P) and Olympus records it ({usd(amt * R.SPLIT)} to you) so the $250-since-the-last rule "
+                     f"and the buffer stay right. Reply NO{many} if it was not a payout. Nothing is recorded without your YES.")[:600]}
+
+
+# ------------------------------------------------------------------------------------------------ the PC
+def funded_slots() -> dict:
+    """{NinjaTrader Name: {key, label, start, payouts}} of the FUNDED Rapid slots. Never raises."""
+    out = {}
+    try:
+        from . import rapid as R
+        for slot in R.SLOTS:
+            blk = R.read(R.slot_path(slot))
+            if not blk or blk.get("stage") != "funded":
+                continue
+            P = R.plan_info(blk)
+            out[str(blk["account"]).strip()] = {"key": slot, "label": P["label"] + (f" #{R.slot_no(slot)}" if slot != "rapid" else ""),
+                                                "start": float(P["start"]), "payouts": dict(blk.get("payouts") or {})}
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _nt_rows(now) -> dict:
+    try:
+        from . import nt_money as M
+        return M.rows(None, now)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _send(a: dict) -> bool:
+    try:
+        from . import alert_bus as AB
+        r = AB.send_critical({"kind": "report", "key": a["key"], "title": a["title"], "body": a["body"],
+                              "notify_type": "account_status", "report": True}, wait=True)
+        return r in ("sent", "queued", "dup")
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def tick(now=None, root: str | None = None, rows: dict | None = None, slots: dict | None = None, sender=None) -> dict:
+    """One run: new anchors, new candidates asked once (a failed send retried next run), old ones expired. Never raises."""
+    now = time.time() if now is None else float(now)
+    p = _path(root)
+    try:
+        from . import nt_money as M
+        st = _rj(p, {}) or {}
+        anc, pend, done = st.setdefault("anchor", {}), st.setdefault("pending", []), st.setdefault("done", [])
+        slots = funded_slots() if slots is None else slots
+        rows = _nt_rows(now) if rows is None and slots else (rows or {})
+        day = trading_day(now)
+        new = []
+        for nm, s in slots.items():
+            a, c = anchor_of(M.find(rows, nm), s["start"])
+            if a is None:
+                continue
+            drop = candidate(anc.get(nm), a, c, now)
+            anc[nm] = {"a": a, "c": c, "t": int(now)}
+            if drop is None or already_recorded(s.get("payouts"), drop, day):
+                continue
+            if any(x.get("nm") == nm and abs(x["amount"] - drop) <= SAME_TOL for x in pend):
+                continue
+            st["seq"] = int(st.get("seq") or 0) + 1
+            x = {"id": st["seq"], "nm": nm, "key": s["key"], "label": s["label"], "amount": drop, "day": day, "t": int(now), "sent": False}
+            pend.append(x)
+            new.append(x)
+        keep = []
+        by_key = {s["key"]: s for s in slots.values()}
+        for x in pend:                                   # unanswered too long: dropped, nothing recorded
+            if now - x["t"] > EXPIRE_DAYS * 86400:
+                done.append({**x, "end": "expired", "te": int(now)})
+            elif x["key"] in by_key and already_recorded(by_key[x["key"]].get("payouts"), x["amount"], x["day"]):
+                done.append({**x, "end": "by_hand", "te": int(now)})     # recorded by hand meanwhile: never asked / recorded twice
+            else:
+                keep.append(x)
+        st["pending"] = pend = keep
+        for i, x in enumerate(pend, 1):
+            x["n"] = i
+        for x in pend:
+            if not x.get("sent"):
+                x["sent"] = bool((sender or _send)(alert_of({**x, "n_wait": len(pend)})))
+        st["done"] = done[-KEEP_DONE:]
+        st["t"] = int(now)
+        _wj(p, st)
+        return {"new": [{k: x[k] for k in ("label", "amount", "day", "sent")} for x in new], "waiting": len(pend)}
+    except Exception as e:  # noqa: BLE001
+        return {"error": e.__class__.__name__}
+
+
+def answer(word: str, n: int | None = None, root: str | None = None, now=None, recorder=None) -> str:
+    """The owner's Telegram "yes" / "no" [n]. yes -> engine/payout_autopilot.record (the slot + the ledger). Never raises."""
+    now = time.time() if now is None else float(now)
+    p = _path(root)
+    try:
+        st = _rj(p, {}) or {}
+        pend = [x for x in st.get("pending") or [] if isinstance(x, dict)]
+        if not pend:
+            return "No payout is waiting for a YES (Olympus asks when NinjaTrader's cash drops by a payout)."
+        if n is None and len(pend) > 1:
+            return "Two or more are waiting: " + "; ".join(f"{x['n']}. {x['label']} {usd(x['amount'])} on {x['day']}" for x in pend) + \
+                   f". Reply YES 1 or NO 1 (and so on)."
+        x = pend[0] if n is None else next((y for y in pend if int(y.get("n") or 0) == int(n)), None)
+        if x is None:
+            return f"No number {n} is waiting."
+        if word == "no":
+            say = f"OK: {x['label']} {usd(x['amount'])} on {x['day']} is NOT recorded as a payout."
+            end = "no"
+        else:
+            if recorder is not None:
+                r = recorder(x["key"], x["amount"], x["day"])
+            else:
+                from . import payout_autopilot as PA
+                r = PA.record(x["key"], x["amount"], x["day"])
+            if not (r or {}).get("ok"):
+                return f"Could not record it ({(r or {}).get('error') or 'unknown'}); nothing changed. Use TRADE_HOME -> P."
+            say, end = f"{x['label']}: " + str(r.get("say") or f"recorded {usd(x['amount'])}."), "yes"
+        st["pending"] = [y for y in pend if y is not x]
+        for i, y in enumerate(st["pending"], 1):
+            y["n"] = i
+        st["done"] = ((st.get("done") or []) + [{**x, "end": end, "te": int(now)}])[-KEEP_DONE:]
+        _wj(p, st)
+        return say[:600]
+    except Exception as e:  # noqa: BLE001
+        return f"Payout reply failed ({e.__class__.__name__}); nothing recorded."
+
+
+def drops_on(day: str, root: str | None = None) -> dict:
+    """{NinjaTrader Name: $} of the payout drops of this day that are waiting or confirmed (nt_recon adds them back). Never raises."""
+    out: dict = {}
+    try:
+        st = _rj(_path(root), {}) or {}
+        for x in st.get("pending") or []:
+            if x.get("day") == day and x.get("nm"):
+                out[x["nm"]] = out.get(x["nm"], 0.0) + float(x["amount"])
+        for x in st.get("done") or []:
+            if x.get("day") == day and x.get("end") == "yes" and x.get("nm"):
+                out[x["nm"]] = out.get(x["nm"], 0.0) + float(x["amount"])
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def main(argv=None) -> int:
+    st = _rj(_path(None), {}) or {}
+    pend = st.get("pending") or []
+    if not pend:
+        print("No payout waiting for a YES.")
+    for x in pend:
+        print(f"{x['n']}. {x['label']} {usd(x['amount'])} on {x['day']} ({'asked' if x.get('sent') else 'not sent yet'})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

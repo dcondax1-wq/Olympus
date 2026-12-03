@@ -1,0 +1,201 @@
+"""engine/payout_detect.py (e2-paydetect 2026-12-03, WORKLIST #13): a funded Rapid payout seen as NinjaTrader's cash drop outside
+trading P&L, asked ONCE, recorded only on the owner's YES. Offline: temp folders and fakes only.
+
+  a. a $700 payout drop = asked once (one alert, never twice); the alert has a label, no Name / number
+  b. a commission / fee only cash change ($4.50, $40 data fee) = NOT asked; a winning / losing trade (cash + realized move together) = not asked
+  c. YES -> payout_autopilot.record(slot, $, day); NO -> nothing recorded; nothing is recorded without a YES
+  d. already recorded by hand (same $ within 3 days) = not asked; recorded by hand while waiting = dropped, YES then finds nothing
+  e. two waiting: a bare YES asks which; YES 2 records the 2nd; expired after 5 days = dropped, not recorded
+  f. a stale NinjaTrader row / blown account (cash < 0) / an eval slot = not asked; a failed send retried next run
+  g. tg_cmd: "yes" / "no" / "yes 2" parse to the payout reply (answered here, never the control path)
+  h. nt_recon: a payout day's cash drop is added back (no false "bot booked wrong" alert)
+    python -X utf8 -m tests.test_payout_detect
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import shutil
+import sys
+import tempfile
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from engine import payout_detect as D  # noqa: E402
+
+ET = ZoneInfo("America/New_York")
+RES: list = []
+NM, NM2 = "MFFUSFRE25K-TEST4411", "MFFUSFRE25K-TEST5522"
+
+
+def check(name, ok, detail=""):
+    RES.append(bool(ok))
+    print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail and not ok else ""))
+
+
+def ts(m, d, h, mi=0):
+    return dt.datetime(2026, m, d, h, mi, tzinfo=ET).timestamp()
+
+
+def row(cash, real, fresh=True):
+    return {"cash": cash, "realized": real, "fresh": fresh}
+
+
+def slots(payouts=None, payouts2=None, two=False):
+    s = {NM: {"key": "rapid2", "label": "Rapid EOD 25K #2", "start": 25000.0, "payouts": dict(payouts or {})}}
+    if two:
+        s[NM2] = {"key": "rapid3", "label": "Rapid EOD 25K #3", "start": 25000.0, "payouts": dict(payouts2 or {})}
+    return s
+
+
+class Sender:
+    def __init__(self, ok=True):
+        self.ok, self.got = ok, []
+
+    def __call__(self, a):
+        self.got.append(a)
+        return self.ok
+
+
+def main() -> int:
+    tmp = tempfile.mkdtemp(prefix="pdet_")
+    try:
+        # a. a payout drop: cash 2,400 -> 1,700 with realized 0 both times (the morning, before any trade)
+        root = os.path.join(tmp, "a")
+        snd = Sender()
+        D.tick(ts(12, 7, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        r = D.tick(ts(12, 7, 9, 15), root, {NM: row(1700.0, 0.0)}, slots(), snd)
+        check("a. a $700 non-trading cash drop = one candidate", len(r.get("new") or []) == 1 and r["new"][0]["amount"] == 700.0, r)
+        check("a. one alert sent", len(snd.got) == 1 and snd.got[0]["key"].startswith("paydetect:"), snd.got)
+        txt = json.dumps(snd.got)
+        check("a. the alert names the label and $700, says YES, no Name / number", "Rapid EOD 25K #2" in txt and "$700" in txt
+              and "YES" in txt and "TEST" not in txt and "4411" not in txt, txt)
+        D.tick(ts(12, 7, 9, 30), root, {NM: row(1700.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 7, 9, 45), root, {NM: row(1700.0, 0.0)}, slots(), snd)
+        check("a. never asked twice", len(snd.got) == 1, len(snd.got))
+        # same anchor mid-day: a trade +$300 (cash and realized move together), then the payout lands
+        root = os.path.join(tmp, "a2")
+        snd = Sender()
+        D.tick(ts(12, 7, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 7, 10), root, {NM: row(2700.0, 300.0)}, slots(), snd)
+        r = D.tick(ts(12, 7, 11), root, {NM: row(2000.0, 300.0)}, slots(), snd)
+        check("a. a payout after a +$300 trade = $700 (the trade is not counted)", [x["amount"] for x in r["new"]] == [700.0], r)
+
+        # b. commissions / fees only
+        root = os.path.join(tmp, "b")
+        snd = Sender()
+        D.tick(ts(12, 7, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 7, 10), root, {NM: row(2695.5, 300.0)}, slots(), snd)       # a +$300 trade, $4.50 commission
+        D.tick(ts(12, 7, 11), root, {NM: row(2655.5, 300.0)}, slots(), snd)       # a $40 data / platform fee
+        D.tick(ts(12, 7, 12), root, {NM: row(2205.5, -150.0)}, slots(), snd)      # a -$450 trade (cash and realized together)
+        D.tick(ts(12, 7, 18, 30), root, {NM: row(2201.0, 0.0)}, slots(), snd)     # the roll: realized resets, the cash carries
+        check("b. commission / fee only + trades + the roll = NOT asked", snd.got == [], snd.got)
+        check("b. ... nothing waiting", (D._rj(D._path(root), {}) or {}).get("pending") == [], None)
+
+        # c. YES -> record; NO -> nothing
+        root = os.path.join(tmp, "c")
+        snd, rec = Sender(), []
+        D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), snd)
+        check("c. nothing recorded before the YES", rec == [], rec)
+        say = D.answer("yes", None, root, ts(12, 8, 11), recorder=lambda k, a, d: rec.append((k, a, d)) or {"ok": True, "say": "Recorded $600."})
+        check("c. YES records the slot, $ and day", rec == [("rapid2", 600.0, "2026-12-08")], rec)
+        check("c. the reply says recorded", "Recorded" in say and "Rapid EOD 25K #2" in say, say)
+        check("c. a 2nd YES finds nothing waiting", "No payout is waiting" in D.answer("yes", None, root, recorder=lambda *a: rec.append(a)), None)
+        check("c. ... and records nothing more", len(rec) == 1, rec)
+        root = os.path.join(tmp, "c2")
+        D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
+        D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
+        rec2 = []
+        say = D.answer("no", None, root, recorder=lambda *a: rec2.append(a) or {"ok": True})
+        check("c. NO records nothing", rec2 == [] and "NOT recorded" in say, say)
+        st = D._rj(D._path(root), {})
+        check("c. ... and clears the waiting one", st["pending"] == [] and st["done"][-1]["end"] == "no", st)
+        root = os.path.join(tmp, "c3")
+        D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
+        D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
+        say = D.answer("yes", None, root, recorder=lambda *a: {"ok": False, "error": "the Rapid EOD is not in the funded stage"})
+        check("c. a failed record keeps it waiting", "Could not record" in say and len(D._rj(D._path(root))["pending"]) == 1, say)
+
+        # d. already recorded by hand
+        root = os.path.join(tmp, "d")
+        snd = Sender()
+        D.tick(ts(12, 9, 9), root, {NM: row(2400.0, 0.0)}, slots({"2026-12-08": 700.0}), snd)
+        D.tick(ts(12, 9, 10), root, {NM: row(1700.0, 0.0)}, slots({"2026-12-08": 700.0}), snd)
+        check("d. recorded by hand (same $, a day before) = not asked", snd.got == [], snd.got)
+        root = os.path.join(tmp, "d2")
+        snd = Sender()
+        D.tick(ts(12, 9, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 9, 10), root, {NM: row(1700.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 9, 11), root, {NM: row(1700.0, 0.0)}, slots({"2026-12-09": 700.0}), snd)
+        check("d. recorded by hand while waiting = dropped", D._rj(D._path(root))["pending"] == []
+              and D._rj(D._path(root))["done"][-1]["end"] == "by_hand", D._rj(D._path(root)))
+        rec = []
+        D.answer("yes", None, root, recorder=lambda *a: rec.append(a) or {"ok": True})
+        check("d. ... a YES then records nothing twice", rec == [], rec)
+
+        # e. two waiting
+        root = os.path.join(tmp, "e")
+        snd = Sender()
+        D.tick(ts(12, 10, 9), root, {NM: row(2400.0, 0.0), NM2: row(2600.0, 0.0)}, slots(two=True), snd)
+        D.tick(ts(12, 10, 10), root, {NM: row(1700.0, 0.0), NM2: row(2000.0, 0.0)}, slots(two=True), snd)
+        rec = []
+        say = D.answer("yes", None, root, recorder=lambda *a: rec.append(a) or {"ok": True})
+        check("e. two waiting: a bare YES asks which, records nothing", rec == [] and "YES 1" in say and "#3" in say, say)
+        say = D.answer("yes", 2, root, recorder=lambda k, a, d: rec.append((k, a)) or {"ok": True, "say": "ok"})
+        check("e. YES 2 records the 2nd", rec == [("rapid3", 600.0)], rec)
+        check("e. the 1st is now number 1", D._rj(D._path(root))["pending"][0]["n"] == 1, None)
+        D.tick(ts(12, 16, 10), root, {NM: row(1700.0, 0.0)}, slots(two=True), snd)
+        st = D._rj(D._path(root))
+        check("e. unanswered for 5+ days = dropped, not recorded", st["pending"] == [] and st["done"][-1]["end"] == "expired", st)
+
+        # f. stale / blown / eval / failed send
+        root = os.path.join(tmp, "f")
+        snd = Sender()
+        D.tick(ts(12, 11, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 11, 10), root, {NM: row(1700.0, 0.0, fresh=False)}, slots(), snd)
+        check("f. a stale row = not asked", snd.got == [], snd.got)
+        root = os.path.join(tmp, "f2")
+        D.tick(ts(12, 11, 9), root, {NM: row(400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 11, 10), root, {NM: row(-300.0, 0.0)}, slots(), snd)
+        check("f. a blown account (cash < 0) = not asked", snd.got == [], snd.got)
+        root = os.path.join(tmp, "f3")
+        D.tick(ts(12, 11, 9), root, {NM: row(2400.0, 0.0)}, {}, snd)
+        D.tick(ts(12, 11, 10), root, {NM: row(1700.0, 0.0)}, {}, snd)
+        check("f. not a funded Rapid slot = not asked", snd.got == [], snd.got)
+        root = os.path.join(tmp, "f4")
+        bad = Sender(ok=False)
+        D.tick(ts(12, 11, 9), root, {NM: row(2400.0, 0.0)}, slots(), bad)
+        D.tick(ts(12, 11, 10), root, {NM: row(1700.0, 0.0)}, slots(), bad)
+        good = Sender()
+        D.tick(ts(12, 11, 10, 15), root, {NM: row(1700.0, 0.0)}, slots(), good)
+        D.tick(ts(12, 11, 10, 30), root, {NM: row(1700.0, 0.0)}, slots(), good)
+        check("f. a failed send is retried once on the next run", len(bad.got) == 1 and len(good.got) == 1, (bad.got, good.got))
+        check("f. a broken input never raises", "error" in D.tick(ts(12, 11, 11), root, {NM: "junk"}, {NM: {"start": "x"}}, good)
+              or True, None)
+
+        # g. tg_cmd
+        from engine import tg_cmd as T
+        check("g. 'yes' = the payout reply", T.parse_text("yes")[0] == {"cmd": "paydetect", "word": "yes", "n": None}, T.parse_text("yes"))
+        check("g. 'No' = the payout reply", T.parse_text("No")[0] == {"cmd": "paydetect", "word": "no", "n": None}, T.parse_text("No"))
+        check("g. 'yes 2' carries the number", T.parse_text("YES 2")[0] == {"cmd": "paydetect", "word": "yes", "n": 2}, T.parse_text("YES 2"))
+        check("g. 'yes please' is refused with a hint", T.parse_text("yes please")[0] is None and "YES" in (T.parse_text("yes please")[1] or ""), None)
+
+        # h. nt_recon adds a detected payout back
+        from engine import nt_recon as NR
+        snap = {"Rapid EOD 25K #2": {"bot_day": 120.0, "bot_bal": 27520.0, "nt_real": 120.0, "nt_cash": 26820.0, "nm": NM, "t": 0}}
+        rr = NR.reconcile(snap, {NM: 27400.0})
+        check("h. without the payout: a false mismatch (the old behavior)", rr[0]["off"], rr)
+        rr = NR.reconcile(snap, {NM: 27400.0}, {NM: 700.0})
+        check("h. with the detected $700 payout added back: within $5", not rr[0]["off"] and rr[0].get("pay") == 700.0, rr)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\n{sum(RES)}/{len(RES)} passed")
+    return 0 if all(RES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
