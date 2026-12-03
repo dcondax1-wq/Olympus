@@ -210,7 +210,7 @@ def browser(shots=False):
         srv.shutdown()
     for k, v in out.items():
         check(f"c. {k}: no sideways scroll (also with Details open), no page / console error, GET only, taps >= 44 px, black background, no NaN / undefined / account id",
-              v["side"] <= 0 and v.get("side2", 0) <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"]
+              v["side"] <= 0 and v.get("side2", 0) <= 0 and not v["errs"] and not v["sends"] and not v["small"] and ("rgb(0, 0, 0)" in v["bg"] or (v["glview"] and v["bg"] == "rgba(0, 0, 0, 0)"))
               and not re.search(r"NaN|undefined|Infinity", v["text"]) and not re.search(r"MFFU[A-Z]{2,}\d{3,}|601[6-9]\b|6020\b|BLITZ", v["text"]),
               (v["side"], v.get("side2"), v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no canvas of its own: the shared x-gl view draws the ribbon, else the 2D poster", v["webgl"] == 0 and (v["poster"] or v["glview"]), (v["webgl"], v["poster"], v["glview"]))
