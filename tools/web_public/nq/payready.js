@@ -96,7 +96,9 @@ export function model(lite, home, biz, coach, today) {
     if (missing.length) { out.push({ ...base, verdict: 'Waiting for the PC', reason: `The PC has not sent ${missing.join(' and ')} yet: it fills in from the PC's next report.`, need: null, pace: pace(row && row.eq) }); continue; }
     // find-site-payline 2026-12-02: before the first payout (pn 0) the cycle starts at the funded start, so the cycle profit follows the
     // balance (NinjaTrader's when engine/nt_money laid it over), never the bot's book f.cp
-    const st = { balance: bal, cycle_start_balance: num(f.cp) !== null && num(f.pn) > 0 ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: num(f.bd), cycle_days: num(f.cd),
+    // e2-bestday 2026-12-03: the 50% rule on the larger of NinjaTrader's best day (the PC's payout card "pyc".bd) and the book's f.bd (lead RT: conservative)
+    const ntBd = String(id) === 'atlas' && isObj(L.pyc) ? num(L.pyc.bd) : null;
+    const st = { balance: bal, cycle_start_balance: num(f.cp) !== null && num(f.pn) > 0 ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: ntBd !== null ? Math.max(0, ntBd, num(f.bd) || 0) : num(f.bd), cycle_days: num(f.cd),
       first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room), first_at_min: !!f.fm };   // find-site-paydate: the tracker's fm (first ask at MFFU's minimum)
     const c = coach.coach(st, pk, today);
     if (!c || !c.ok) { out.push({ ...base, verdict: 'No numbers', reason: (c && c.text) || 'The coach could not read the numbers.', need: null, pace: pace(row && row.eq) }); continue; }
