@@ -58,7 +58,7 @@
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
 <link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
-<link rel="stylesheet" href="x-frame.css?v=4"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
+<link rel="stylesheet" href="x-frame.css?v=5"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
 <script>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('nq.sun'); } catch (e) { /* private mode */ }
@@ -80,10 +80,21 @@
     <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts brain brainmini market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=2">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts worlds brain brainmini core features market ports journal perf system" data-kit-js="x-design.js?v=7" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=2">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
+  <i hidden class="nqf-lanehome" data-nqx="features" data-src="x-features.js?v=1" data-css="x-features.css?v=1"></i><!-- v7: the features lane (radar, shield) lives in Command's tiles: loaded by x-frame-cmd.js through NQF.need('features'), never auto-mounted -->
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
-    <section class="nqf-cmd" id="nqfCmd" aria-label="Command: the state of the money at a glance"></section>
+    <section class="nqf-cmd" id="nqfCmd" aria-label="Command: the state of the money at a glance"><!-- v7: the static skeleton below is the first paint (the LCP: the big "—"); x-frame-cmd.js fills it in place, the 3D core swaps in after the first paint -->
+      <a class="xc-reactor" href="#accounts" aria-label="The core: today across the accounts and each account's progress. Opens Accounts"><div class="xc-rx-gl"><div class="xc-rx-poster" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle r="30" class="xc-po-core"/><ellipse rx="52" ry="16" transform="rotate(-18)" class="xc-po-ring"/><ellipse rx="63" ry="21" transform="rotate(-4)" class="xc-po-ring"/><ellipse rx="74" ry="26" transform="rotate(10)" class="xc-po-ring"/><ellipse rx="85" ry="31" transform="rotate(24)" class="xc-po-ring"/></svg></div></div>
+        <div class="xc-rx-hud"><div class="xc-rx-top"><span class="xc-micro">CORE // DAY P&amp;L</span><span class="xc-age none"><i></i><b></b></span></div><b class="xc-big none">—</b><div class="xc-rx-labels"></div></div></a>
+      <div class="xc-grid">
+        <a class="xc-tile xc-holo nqf-tilt xc-brain" href="#brain" aria-label="Brain: open the section"><i class="xc-sweep"></i><span class="xc-tl">BRAIN</span><div class="xc-mini"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-coret" href="#core" aria-label="Core, the supercomputer: open the section"><i class="xc-sweep"></i><span class="xc-tl">CORE</span><div class="xc-pv"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-ports" href="#ports" aria-label="Data Ports: open the section"><i class="xc-sweep"></i><span class="xc-tl">DATA PORTS</span><div class="xc-pv"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-feat xc-radar" href="#trade" aria-label="Next setup radar: open Trade"><i class="xc-sweep"></i><span class="xc-tl">NEXT SETUP</span><div class="xc-fbox"><b class="none">—</b></div></a>
+        <a class="xc-tile xc-holo nqf-tilt xc-feat xc-shield xc-wide" href="#accounts" aria-label="Risk shield: open Accounts"><i class="xc-sweep"></i><span class="xc-tl">RISK SHIELD</span><div class="xc-fbox"><b class="none">—</b></div></a>
+      </div>
+    </section>
     <section class="banner" id="banner" data-level="bad" aria-labelledby="bannerTitle" hidden>
       <p class="btitle" id="bannerTitle">Last report from your PC: unknown.</p>
       <p class="btext" id="bannerText">The bots may still be trading; this page just is not hearing from them.</p>
@@ -177,6 +188,9 @@
     <section id="bots" class="cards" aria-label="Each account"></section>
     </details>
   </div>
+  <div class="nqf-panel" id="nqf-worlds" data-nqf-panel="worlds" role="tabpanel" aria-label="Worlds" hidden>
+    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=1" data-css="x-worlds.css?v=1" data-h="620" aria-label="Worlds: the NQ landscape, live" hidden></section>
+  </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
     <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=2" data-css="x-brain.css?v=2" data-module data-h="1150" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
     <!-- nqdash3: what each bot is thinking: before the trade (lean, news, levels, window, what it waits for), in it, after it -->
@@ -185,6 +199,9 @@
       <div class="dk-bots" id="think"></div>
       <p class="note">From the PC's own report (its brain glance). The lean is the side of the setup it has armed; it never trades a lean alone.</p>
     </section>
+  </div>
+  <div class="nqf-panel" id="nqf-core" data-nqf-panel="core" role="tabpanel" aria-label="Core" hidden>
+    <section class="nqx-slot" id="nqx-core" data-nqx="core" data-src="x-core.js?v=1" data-css="x-core.css?v=1" data-h="640" aria-label="Core: the supercomputer and its simulations" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden>
     <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=2" data-css="x-market.css?v=2" data-h="560" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
@@ -316,7 +333,7 @@
     if (!/[?&]lanes=0\b/.test(q)) [].forEach.call(d.querySelectorAll('[data-nqx][data-replaces]'), function (s) { var m = d.getElementById('nqf-more'); if (!s.getAttribute('data-src') || !m) return;
       s.getAttribute('data-replaces').split(/\s+/).forEach(function (id) { var o = d.getElementById(id); if (!o) return; var t = d.createElement('template'); t.setAttribute('data-nqf-home', id); o.parentNode.insertBefore(t, o);
         o.setAttribute('data-nqx-moved', s.getAttribute('data-nqx')); if (o.tagName === 'DETAILS' && o.open) { o.setAttribute('data-nqf-open', '1'); o.open = false; } m.appendChild(o); }); }); })();</script>
-  <script>(function () { var d = document, h = (location.hash || '').slice(1), T = ['command', 'trade', 'accounts', 'brain', 'market', 'ports', 'journal', 'perf', 'system', 'more'], A = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports' }, k = h.toLowerCase(), t = null;
+  <script>(function () { var d = document, h = (location.hash || '').slice(1), T = ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system', 'more'], A = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports', world: 'worlds', landscape: 'worlds', supercore: 'core', sim: 'core', sims: 'core' }, k = h.toLowerCase(), t = null;
     if (/[?&]tabs=all\b/.test(location.search)) { [].forEach.call(d.querySelectorAll('[data-nqf-panel]'), function (p) { p.hidden = false; }); return; }
     if (T.indexOf(k) >= 0) t = k; else if (A[k]) t = A[k]; else if (/^[A-Za-z][\w-]{0,80}$/.test(h)) { var e = d.getElementById(h); if (e && e.getAttribute('data-nqx-moved')) e = d.getElementById('nqx-' + e.getAttribute('data-nqx-moved')); var p = e && e.closest && e.closest('[data-nqf-panel]'); if (p) t = p.getAttribute('data-nqf-panel'); }
     if (!t) { try { t = sessionStorage.getItem('nqf.tab'); } catch (x) { t = null; } }
@@ -351,6 +368,6 @@
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=4" defer></script><script src="x-frame-cmd.js?v=3" defer></script>
+<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=5" defer></script><script src="x-frame-cmd.js?v=4" defer></script>
 </body>
 </html>

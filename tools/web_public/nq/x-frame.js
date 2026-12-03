@@ -17,7 +17,9 @@
     ['command', 'Command', 'Command: the state of the money', 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', 1],
     ['trade', 'Trade', 'Trade: the open trade and the chart', 'M7 4v3M7 17v3M17 6v3M17 15v4M5 7h4v10H5zM15 9h4v6h-4z', 1],
     ['accounts', 'Accounts', 'Accounts: eval and payout progress', 'M3 7h18v12H3zM3 11h18M7 15h4M16 4H8', 1],
+    ['worlds', 'Worlds', 'Worlds: the NQ landscape, live', 'M3 18l5-7 4 5 3-4 6 6zM16 7a2 2 0 1 0 0-.01', 1],
     ['brain', 'Brain', 'Brain: what the bots see and think', 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z', 1],
+    ['core', 'Core', 'Core: the supercomputer and its simulations', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v18M4 7.5l16 9M20 7.5l-16 9', 1],
     ['market', 'Market', 'Market: news, levels, countdowns', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', 1],
     ['ports', 'Ports', 'Data Ports: every feed and its age', 'M4 6h6v5H4zM14 13h6v5h-6zM7 11v4h7M17 13V9h-3M10 8.5h4', 1],
     ['journal', 'Journal', 'Journal: trades, story, replay', 'M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 17a2 2 0 0 1 2-2h11M10 7h6M10 10h4', 1],
@@ -27,7 +29,7 @@
   ];
   var IDS = TABS.map(function (t) { return t[0]; });
   var DOCK = TABS.filter(function (t) { return t[4]; });
-  var ALIAS = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports' };
+  var ALIAS = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports', world: 'worlds', landscape: 'worlds', supercore: 'core', sim: 'core', sims: 'core' };
   var S = { tab: null, bar: null, seg: null, mounted: {}, loading: {}, opened: {}, verdict: null };
 
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -282,6 +284,8 @@
   /** a section transition: x-motion's when it is there (NQX.motion.section(from, to, {dir})), else a 260 ms slide + fade (transform / opacity) */
   function transition(from, to, dir) {
     if (!to) return;
+    var G = w.NQX && w.NQX.gl, st = to.getAttribute && to.getAttribute('data-nqf-panel');   // v7: every section is a station in the world: the camera flies there
+    if (G && typeof G.station === 'function' && st) { try { G.station(st, { dir: dir }); } catch (e) { /* the world stays where it is */ } }
     var M = w.NQX && w.NQX.motion;
     if (M && typeof M.low === 'function' && M.low()) return;
     if (M && typeof M.section === 'function') { try { M.section(from, to, { dir: dir }); return; } catch (e) { /* ours below */ } }

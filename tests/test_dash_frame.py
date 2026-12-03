@@ -24,9 +24,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 RES: list[bool] = []
-LANES = ["cockpit", "chart", "accounts", "perf", "market", "system", "journal", "brain", "ports"]
-TABS = ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system", "more"]
-DOCK = TABS[:-1]   # DASH v6 dock order; More (every room + the classic views) is reached from System
+LANES = ["cockpit", "chart", "accounts", "perf", "market", "system", "journal", "brain", "ports", "worlds", "core"]
+TABS = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system", "more"]
+DOCK = TABS[:-1]   # DASH v7 dock order (11); More (every room + the classic views) is reached from System
 OLD_IDS = ["todayCard", "hero", "chartCard", "newsStrip", "brainNow", "stratNav", "status", "src", "battle", "alertsDrawer", "waCard", "decCard",
            "jump", "liveDoor", "banner", "pillarsStrip", "storyCard", "ports", "vaultCard", "acctMore", "goalCard", "acctCard", "k7Card", "numCard",
            "gateCard", "landCard", "dayCard", "sceneCard", "planCard", "thinkCard", "botsMore", "bots", "newsCard", "tradesCard", "qualCard",
@@ -53,9 +53,9 @@ def static() -> None:
           re.search(r"<html[^>]*\bdata-nqf\b[^>]*data-ag-noshell", html) and 'name="robots" content="noindex"' in html and 'href="x-frame.css?v=' in html
           and 'src="x-frame.js?v=' in html and "nq.css?v=a12" in html and "nqnav.js?v=7" in html and "c.src = 'todaycore.js" not in html and "todaycard-v5" not in html and 'data-kit-js="x-design.js?v=7"' in html)
     panels = re.findall(r'data-nqf-panel="(\w+)"', html)
-    check("a. DASH v6: 10 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
+    check("a. DASH v7: 11 section panels in the dock order (+ More); only Command shown in the markup", panels == TABS
           and all(re.search(rf'data-nqf-panel="{t}"[^>]*hidden>', html) for t in TABS[1:]), panels)
-    check("a. 9 lane slots wired (data-src x-<lane>.js), chart / cockpit / accounts / journal / brain / ports as ES modules, hidden until mounted",
+    check("a. 11 lane slots wired (data-src x-<lane>.js), chart / cockpit / accounts / journal / brain / ports as ES modules, hidden until mounted",
           all(re.search(rf'<section class="nqx-slot" id="nqx-{ln}" data-nqx="{ln}" data-src="x-{ln}\.js\?v=\d+"[^>]*hidden>', html) for ln in LANES)
           and all(re.search(rf'id="nqx-{ln}"[^>]*data-module', html) for ln in ("chart", "cockpit", "accounts", "journal", "brain", "ports")))
     check("a. v6 shell: the ambient depth (#nqfBg), the Command overview (#nqfCmd + x-frame-cmd.js), x-motion + x-gl hosted (data-motion-js / data-gl-js), the footer in System",
@@ -129,7 +129,7 @@ def lab(b, base: str) -> None:
     pg.goto(base + "/nq/lab-frame.html?demo=1&late=1&throw=1&gates=1")
     pg.wait_for_function("window.NQF && document.querySelector('.nqf-bar')")
     bar = pg.evaluate("[...document.querySelectorAll('.nqf-bar [data-tab]')].map(a => a.dataset.tab)")
-    check("b. lab 390: the glass dock has the 9 sections in order, Command on, no lane mounted yet (lazy)",
+    check("b. lab 390: the glass dock has the 11 sections in order, Command on, no lane mounted yet (lazy)",
           bar == DOCK and pg.evaluate("NQF.current()") == "command" and pg.evaluate("LAB.mounts.length") == 0, (bar, pg.evaluate("LAB.mounts")))
     pg.click(".nqf-bar [data-tab=trade]")
     pg.wait_for_function("LAB.mounts.length >= 2", timeout=8000)
@@ -211,9 +211,10 @@ def home(b, base: str) -> None:
         pg.wait_for_timeout(3500)
         sw = pg.evaluate("document.documentElement.scrollWidth")
         cmd = pg.inner_text("#nqfCmd")
-        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, 3 tiles that open Accounts / Brain / Data Ports, ~30 words (<= 36)",
+        check(f"c. v6 {w}: Command opens first: the day $ (real or '—', never a stand-in), the verdict, the reactor core (opens Accounts) + 5 holo tiles (Brain / Core / Ports / Next setup / Risk shield), ~30 words (<= 36)",
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
-              and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#accounts,#brain,#ports"
+              and pg.evaluate("document.querySelector('#nqfCmd .xc-reactor').getAttribute('href')") == "#accounts"
+              and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#brain,#core,#ports,#trade,#accounts"
               and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() == "—")
               and len(cmd.split()) <= 36, (len(cmd.split()), cmd[:200]))
         check(f"c. v5 {w}: no sideways scroll, a verdict from the real gate rows (never a stand-in)",
@@ -260,13 +261,13 @@ def home(b, base: str) -> None:
               pg.evaluate("(() => { const p = document.getElementById('ports'); return p.hidden || p.closest('[hidden]') || (p.getBoundingClientRect().height <= 700 && !document.querySelector('.nqf-more').hidden); })()"))
         if w == 1440:
             pg.evaluate("NQF.show('command')"); pg.wait_for_timeout(300)
-            check("c. v6 1440: the glass section bar on top (9 sections), the bottom dock hidden, Command's hero beside its tiles",
-                  pg.is_visible("#nqfSeg") and pg.is_hidden(".nqf-bar") and pg.evaluate("document.querySelectorAll('#nqfSeg [data-tab]').length") == 9
+            check("c. v6 1440: the glass section bar on top (11 sections), the bottom dock hidden, Command's hero beside its tiles",
+                  pg.is_visible("#nqfSeg") and pg.is_hidden(".nqf-bar") and pg.evaluate("document.querySelectorAll('#nqfSeg [data-tab]').length") == 11
                   and pg.evaluate("getComputedStyle(document.getElementById('nqfCmd')).gridTemplateColumns.split(' ').length") == 2)
         else:
-            check("c. v6 390: the glass dock (9 sections, scrolls sideways inside the screen, taps >= 44 px, the glow on the open one); nqnav's own dock + pill hidden",
+            check("c. v6 390: the floating holo dock (11 sections, scrolls sideways inside the screen, taps >= 44 px, the glow on the open one); nqnav's own dock + pill hidden",
                   pg.is_visible(".nqf-bar") and pg.is_hidden("#nqfSeg") and pg.evaluate("[...document.querySelectorAll('.nqn-dock:not(.nqf-bar), .nqn-float')].every(e => getComputedStyle(e).display === 'none')")
-                  and pg.evaluate("document.querySelectorAll('.nqf-bar [data-tab]').length") == 9
+                  and pg.evaluate("document.querySelectorAll('.nqf-bar [data-tab]').length") == 11
                   and pg.evaluate(f"(() => {{ const d = document.querySelector('.nqf-bar').getBoundingClientRect(); return d.left >= 0 && d.right <= {w}; }})()")
                   and pg.evaluate("[...document.querySelectorAll('.nqf-bar [data-tab]')].every(t => { const r = t.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })")
                   and pg.evaluate("!document.querySelector('.nqf-bar .nqf-glow').hidden"))
