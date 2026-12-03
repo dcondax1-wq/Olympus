@@ -6,7 +6,7 @@
 //   biz    = ../business/accounts.json (the owner's order, plan, stage, the PC ids of each account)
 //   payday = ../business/payday.json (1,000-run estimates: funded day + first payout day per account kind)
 // -> { pc: {ageS, text, level}, banner: {level, title, text} | null, cards: [card], counts }
-// Never a broker id or name: only the last 4 digits (mf "l4"). Nothing here places, arms or changes anything.
+// Never a broker id, name or last 4 digits (lead 2026-12-03): an account is its public label, matched by the PC id. Nothing here places, arms or changes anything.
 
 import * as GM from './goals_model.js?v=1';
 
@@ -153,7 +153,7 @@ export function card(a, ctx) {
   const { lite, biz, payday, k7, today, minuteET, etDate, pcAge } = ctx;
   const ageS = num(a.ageS) ?? (a.has ? num(pcAge) : null);      // an added account's row (nqdesk's 2nd loop) carries no age: the post's
   const ids = idsOf(a, biz), mf = arr(isObj(lite) && isObj(lite.mf) ? lite.mf.a : null).find((r) => isObj(r) && ids.includes(String(r.id))) || null;
-  const l4 = mf && /^\d{4}$/.test(String(mf.l4 || '')) ? String(mf.l4) : '';
+  const l4 = '';   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id
   const funded = a.stage === 'Funded', size = sizeOf(a);
   const rawK = arr(isObj(lite) && isObj(lite.k7) ? lite.k7.a : null).find((r) => isObj(r) && ids.includes(String(r.id)));
   const clock = a.has || a.dot !== 'plan' ? clockOf(arr(k7).find((r) => ids.includes(String(r.id))) || null, today, minuteET, rawK && rawK.act, etDate) : null;

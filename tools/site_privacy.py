@@ -576,12 +576,14 @@ def public_status(obj, extra=None, labels=None):
     return no_last4(clean_obj(drop(obj), extra), labels)
 
 
-# no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…6018", "routing to MFFUEVBLDR…6016", at.a[].l4 "6018" were public).
+# no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…dddd", "routing to MFFUEVBLDR…dddd", at.a[].l4 "dddd" were public).
 # clean_obj masks an id to PREFIX…dddd; here that becomes the account's public label, taken from the post's own rows ({"l4", "nm"}:
 # "Zlarior 50K", "ATLAS funded 25K", "Rapid 25K" ...), "an MFFU account" when none says. Every "l4" / "last4" field goes: readers match
 # accounts by their "id" (mffu50k_eval, atlas, b25k_2, rapid ...). The private alerts (Telegram / the private topic) keep last-4.
 L4_KEYS = {"l4", "last4", "a4"}
-MASKED_ID_RX = re.compile(r"\b(?:[A-Za-z]{2,16}\s?)?(?:\u2026|\.\.\.|\u00b7\u00b7)\s?(\d{4})\b")
+L4_RX = re.compile(r'"(?:l4|last4|a4)"\s*:|(?:[A-Za-z][A-Za-z0-9]{2,20}-|[A-Za-z][A-Za-z0-9]{4,20})(?:\u2026|\.\.\.|\u00b7\u00b7)\s?\d{4}\b')
+MASKED_ID_RX = re.compile(r"\b((?:[A-Za-z][A-Za-z0-9]{2,20}-|[A-Za-z][A-Za-z0-9]{4,20}))?(?:\u2026|\.\.\.|\u00b7\u00b7)\s?(\d{4})\b")   # a bare "…2026" is a cut sentence + a year:
+# only an id prefix (MFFUEVBLDR…dddd) or a run the post itself names as an account's l4 is an account
 
 
 def _labels(o, out=None) -> dict:
@@ -607,7 +609,7 @@ def no_last4(obj, labels=None):
         def txt(s):
             if not isinstance(s, str) or not MASKED_ID_RX.search(s):
                 return s
-            s = MASKED_ID_RX.sub(lambda m: lab.get(m.group(1), "an MFFU account"), s)
+            s = MASKED_ID_RX.sub(lambda m: lab.get(m.group(2), "an MFFU account") if (m.group(1) or m.group(2) in lab) else m.group(0), s)
             return re.sub(r"\b(\w+) \1\b", r"\1", s)          # "ATLAS ATLAS funded 25K" -> "ATLAS funded 25K"
 
         def go(o):
@@ -724,6 +726,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
             low = text.lower()
             n = _hits(text) + sum(low.count(str(v).lower()) for v in vals)
             hb = bool(hide) and ext in HIDDEN_EXT and not rel.startswith(HIDDEN_SKIP) and _HB_RX is not None and bool(_HB_RX.search(text))
+            l4h = ext == ".json" and not rel.startswith(HIDDEN_SKIP) and bool(L4_RX.search(text))   # no account last-4 on the public site
+            hb = hb or l4h
             if not n and not hb:
                 if fp:
                     clean_now.append(fp)
@@ -736,6 +740,8 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
                 new_doc = clean_obj(doc, vals) if n else doc
                 if hb:
                     new_doc = hide_bots_doc(rel, new_doc, hide)
+                    if l4h:
+                        new_doc = no_last4(new_doc)
                     n += 1
                 if new_doc == doc:
                     continue

@@ -260,7 +260,7 @@ def browser(sc):
     check("b. no sideways scroll at 390; every tap target >= 44 px", (o.get("sampleGeo") or {}).get("wide") is False and (o.get("liveGeo") or {}).get("wide") is False
           and not (o.get("sampleGeo") or {}).get("small") and not (o.get("liveGeo") or {}).get("small"), (o.get("sampleGeo"), o.get("liveGeo")))
     check("b. 2D fallback (?lite=2d, reduced motion): 5 glowing regions (BLITZ hidden), the chart in 2D, a tap opens a room", (o.get("flat") or {}) == {"mode": "2d", "n": 5, "chart": "2d"} and o.get("flatPick") == "risk", (o.get("flat"), o.get("flatPick")))
-    check("b. account ids never on screen", all("6018" not in (o.get(k) or {}).get("body", "") and "MFFUSF" not in (o.get(k) or {}).get("body", "") for k in ("litLive", "atlas", "trade", "risk")))
+    check("b. account ids never on screen", all("7350" not in (o.get(k) or {}).get("body", "") and "MFFUSF" not in (o.get(k) or {}).get("body", "") for k in ("litLive", "atlas", "trade", "risk")))
 
 
 def main():

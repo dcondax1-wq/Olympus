@@ -10,7 +10,7 @@
   "code": "TRADING",
   "label": "TRADING YOUR EVAL",
   "level": "good",
-  "reason": "routing to MFFUEVBLDR\u20266016 through NinjaTrader",
+  "reason": "routing to MFFUEVBLDR\u20267316 through NinjaTrader",
   "in_session": false,
   "hb_age_s": 0,
   "t": 1795401816
@@ -342,7 +342,7 @@
      "what": "EMA \u00b7 MACD \u00b7 S/R \u00b7 MFFU Builder 25K funded",
      "on": true,
      "armed": false,
-     "mode": "ATLAS MFFUSFBLDR\u20266018",
+     "mode": "ATLAS MFFUSFBLDR\u20267350",
      "wait": "All 3 members are outside their hours. Next: MACD at Mon 02:00 ET.",
      "why": "EMA: No trades on Mondays (rule): back on Tuesday from 03:00 ET (stopped by: wi\u2026",
      "lv": [],

@@ -48,17 +48,17 @@ def main():
         os.makedirs(os.path.join(tmp, "logs", "exec_audit"))
         ida, idz, ido = f"LE{ET_}k3f9ME", f"LE{EZ}a1b2ME", f"LE{OLD}zz11ME"
         with open(os.path.join(tmp, "logs", "ninjatrader_oif.log"), "w", encoding="utf-8") as fh:
-            fh.write(oif("2026-11-20 03:45:02", "MFFUFUND25K6017", "acctb_", (ET_ + 2) * 1000 + 412,
-                         f"PLACE;MFFUFUND25K6017;MNQ 12-26;SELL;1;MARKET;;;DAY;;{ida};;"))
-            fh.write(oif("2026-11-20 03:45:04", "MFFUFUND25K6017", "acctb_", (ET_ + 4) * 1000,
-                         f"PLACE;MFFUFUND25K6017;MNQ 12-26;BUY;1;STOPMARKET;;26419.5;GTC;O1;LE{ET_}k3f9MS;;"))
-            fh.write(oif("2026-11-20 03:45:04", "MFFUFUND25K6017", "acctb_", (ET_ + 4) * 1000 + 1,
-                         f"PLACE;MFFUFUND25K6017;MNQ 12-26;BUY;1;LIMIT;26122.75;;GTC;O1;LE{ET_}k3f9MT;;"))
+            fh.write(oif("2026-11-20 03:45:02", "MFFUFUND25K7338", "acctb_", (ET_ + 2) * 1000 + 412,
+                         f"PLACE;MFFUFUND25K7338;MNQ 12-26;SELL;1;MARKET;;;DAY;;{ida};;"))
+            fh.write(oif("2026-11-20 03:45:04", "MFFUFUND25K7338", "acctb_", (ET_ + 4) * 1000,
+                         f"PLACE;MFFUFUND25K7338;MNQ 12-26;BUY;1;STOPMARKET;;26419.5;GTC;O1;LE{ET_}k3f9MS;;"))
+            fh.write(oif("2026-11-20 03:45:04", "MFFUFUND25K7338", "acctb_", (ET_ + 4) * 1000 + 1,
+                         f"PLACE;MFFUFUND25K7338;MNQ 12-26;BUY;1;LIMIT;26122.75;;GTC;O1;LE{ET_}k3f9MT;;"))
             fh.write(oif("2026-11-20 06:36:02", "MFFUEVAL50K1234", "", (EZ + 2) * 1000 + 250,
                          f"PLACE;MFFUEVAL50K1234;MNQ 12-26;BUY;3;MARKET;;;DAY;;{idz};;"))
             fh.write(oif("2026-11-20 09:00:00", "MFFUEVAL50K1234", "", (EZ + 9000) * 1000, "CLOSEPOSITION;MFFUEVAL50K1234;MNQ 12-26;;;;;;;;;;"))
-            fh.write(oif("2026-11-18 04:50:02", "MFFUFUND25K6017", "acctb_", (OLD + 2) * 1000,
-                         f"PLACE;MFFUFUND25K6017;MNQ 12-26;SELL;2;MARKET;;;DAY;;{ido};;"))
+            fh.write(oif("2026-11-18 04:50:02", "MFFUFUND25K7338", "acctb_", (OLD + 2) * 1000,
+                         f"PLACE;MFFUFUND25K7338;MNQ 12-26;SELL;2;MARKET;;;DAY;;{ido};;"))
         with open(os.path.join(tmp, "logs", "exec_audit", "orders.jsonl"), "w", encoding="utf-8") as fh:
             fh.write(json.dumps({"id": ida, "state": "FILLED", "filled": 1, "avg": 26375.5, "mtime": ET_ + 2.731, "seen": ET_ + 60}) + "\n")
             fh.write(json.dumps({"id": ida, "state": "WORKING", "filled": 0, "avg": None, "mtime": ET_ + 2.5, "seen": ET_ + 61}) + "\n")
@@ -69,7 +69,7 @@ def main():
             json.dump({idz: {"entry_id": idz, "entry_t": EZ, "sent_at": EZ + 2.249, "fill_mtime": EZ + 2.6, "fill_px": 27001.25, "filled": 3,
                              "send_at": EZ + 2.25, "ack_at": EZ + 2.31, "fill_seen_at": EZ + 2.7, "ref": 27000.5,
                              "dir": 1, "stop": 26990.0, "target": 27050.0}}, fh)
-        names = {"MFFUFUND25K6017", "MFFUEVAL50K1234"}
+        names = {"MFFUFUND25K7338", "MFFUEVAL50K1234"}
         rows = DP.day_fills("2026-11-20", root=tmp, names=names)
         by = {r["order_id"]: r for r in rows}
         a, z = by.get(ida), by.get(idz)
@@ -85,8 +85,8 @@ def main():
               ido not in by and all(r.get("leg") in ("entry", "stop", "target", "close") for r in rows)
               and ("STOPMARKET" not in txt or any(r.get("leg") == "stop" for r in rows))
               and ("CLOSEPOSITION" not in txt or any(r.get("leg") == "close" for r in rows)), txt[:400])
-        check("b. account names only as their last 4", "MFFUFUND25K6017" not in txt and "MFFUEVAL50K1234" not in txt
-              and a["account"] == "...6017" and z["account"] == "...1234", txt[:200])
+        check("b. account names only as their last 4", "MFFUFUND25K7338" not in txt and "MFFUEVAL50K1234" not in txt
+              and a["account"] == "...7338" and z["account"] == "...1234", txt[:200])
         check("c. FILLED wins over a later WORKING line", a["state"] == "FILLED")
         check("c. the leg's own sent_at kept as leg_sent_t", z.get("leg_sent_t") == EZ + 2.249)
         check("c2. big-execution latency chain: signal_t / send_t / ack_t / fill_seen_t / model_px + ack_s_after_send",

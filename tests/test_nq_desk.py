@@ -169,7 +169,7 @@ import(process.argv[2]).then((D) => {
     o.heroOpen = [H.openUsd, H.openN];
     // day-nttruth: NinjaTrader's own rows (the PC's "nt", laid on home by pc_feed.homeOver). The owner's 11-30 case: the bot shows ATLAS short
     // (+$194 open), NinjaTrader is FLAT everywhere and the 50K is up $1,120 today (the bot's ledger says -$50)
-    const ntHero = (age) => { const hn = JSON.parse(JSON.stringify(home)); hn.nt = { t: now - 240 - age, a: [['6016', 'mffu50k_eval', 'F', 0, 50334, 1120, 0], ['6018', 'atlas', 'F', 0, 25401, 0, 0]] };
+    const ntHero = (age) => { const hn = JSON.parse(JSON.stringify(home)); hn.nt = { t: now - 240 - age, a: [['7316', 'mffu50k_eval', 'F', 0, 50334, 1120, 0], ['7350', 'atlas', 'F', 0, 25401, 0, 0]] };
       const An = D.accounts(hn, biz, now, chart), Hx = D.hero(An, goalsL, D.thinking(hn, news, file, now, chart), hn, now, false);
       return { today: Hx.today, ntN: Hx.ntN, open: Hx.openUsd, bots: Hx.bots.map((b) => [b.id, b.word, b.line]), nt: Object.fromEntries(Hx.accts.map((a) => [a.key, a.nt])),
         acc: Object.fromEntries(An.map((a) => [a.key, a.nt])) }; };

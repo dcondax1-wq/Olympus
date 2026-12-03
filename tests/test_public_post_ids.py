@@ -51,6 +51,24 @@ def leaks(o) -> list:
     return out
 
 
+READERS_JS = r"""
+import fs from 'fs'; import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const W = process.cwd() + '/tools/web_public/';
+const post = JSON.parse(fs.readFileSync('tests/fixtures/nq_home/real_post_2026-11-27.json', 'utf8'));
+const strip = (o) => JSON.parse(JSON.stringify(o, (k, v) => (['l4', 'last4', 'a4'].includes(k) ? undefined : v)));
+try { require(W + 'pc_feed.js'); } catch (e) {}
+const PF = await import(W + 'pillars/pillarsfeed.js');
+const M = require(W + 'business/mffumodel.js');
+const plan = JSON.parse(fs.readFileSync(W + 'business/accounts.json', 'utf8'));
+const now = (post.t || 1795700000) + 60;
+const run = (lite) => ({ acct: PF.cardsFrom({ lite, home: {}, nowS: now, feed: globalThis.PC_FEED }).cards, biz: M.cards({ lite, plan }, now) });
+const a = run(post), b = run(strip(post));
+const ja = JSON.stringify(a), jb = JSON.stringify(b);
+console.log(JSON.stringify({ same: ja === jb, nA: a.acct.length, nB: a.biz.length, digits: /(^|[^0-9.])(1111|2222|3333|4444)([^0-9]|$)/.test(ja), }));
+"""
+
+
 def main() -> int:
     from tools import site_privacy as SP
     from tools import pc_report as PR
@@ -64,6 +82,9 @@ def main() -> int:
           and pub["at"]["a"][0]["id"] == "atlas" and pub["at"]["a"][0]["tr"])
     unk = SP.public_status({"pc_verdict": {"reason": "routing to MFFUEVBLDR000004444"}}, extra=())
     check("a. an id with no label in the post: 'an MFFU account', never digits", unk["pc_verdict"]["reason"] == "routing to an MFFU account", unk)
+    odd = SP.public_status({"g": ["route mffuevbldr000009871", "funded MFFUSFBLD25K000009872", "APEX-000009873", "the plan…2026 LIT", "cut the…2026 x"]}, extra=())["g"]
+    check("a. lower case / letters+digits / hyphen ids go too; a cut sentence before a year ('…2026') is left alone",
+          odd[:3] == ["route an MFFU account", "funded an MFFU account", "an MFFU account"] and odd[3:] == ["the plan…2026 LIT", "cut the…2026 x"], odd)
     pub2 = PR.public(copy.deepcopy(p))
     check("b. pc_report.public (every public post: core, parts, chart, board) is clean", isinstance(pub2, dict) and not leaks(pub2), leaks(pub2))
     labels = SP._labels({"c": p})
@@ -76,6 +97,17 @@ def main() -> int:
     clean = SP.public_status(doc, extra=())
     check("c. the real post fixture through the public pass: no …dddd, no l4", not re.search(r"(?:…|\.\.\.)\d{4}", json.dumps(clean, ensure_ascii=False))
           and '"l4"' not in json.dumps(clean))
+    import shutil
+    import subprocess
+    if shutil.which("node"):
+        r = subprocess.run(["node", "--input-type=module", "-e", READERS_JS], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        try:
+            o = json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            o = {"err": (r.stdout + r.stderr)[-300:]}
+        check("d. readers: an OLD post (with l4) and a NEW post (without) give the same Accounts cards and business cards (matched by id)",
+              o.get("same") is True and o.get("nA", 0) >= 3 and o.get("nB", 0) >= 3, o)
+        check("d. readers: no last-4 digits in those cards", o.get("digits") is False, o)
     print(f"\ntest_public_post_ids: {'OK' if not FAILS else str(len(FAILS)) + ' FAILED'}")
     return 1 if FAILS else 0
 

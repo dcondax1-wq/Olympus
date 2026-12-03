@@ -104,7 +104,7 @@
     const keyOf = (l) => planKey(pa, l.id, l.name) || (l.alias ? planKey(pa, l.alias, '') : '') || (l.card ? planKey(pa, l.card, '') || ({ lit: 'zlarior', atlas: 'atlas' })[l.card] : '');
     // the last 4 digits of each live row (the PC's "mf" rows: id -> l4; a card through its alias, ATLAS's card as "atlas")
     const mfa = isObj(lite) && isObj(lite.mf) && Array.isArray(lite.mf.a) ? lite.mf.a.filter(isObj) : [];
-    const l4 = (l) => { const r = mfa.find((x) => x.id === l.id || (l.alias && x.id === l.alias) || (l.card === 'atlas' && x.id === 'atlas')); return r && r.l4 ? String(r.l4) : ''; };
+    const l4 = (l) => { const r = mfa.find((x) => x.id === l.id || (l.alias && x.id === l.alias) || (l.card === 'atlas' && x.id === 'atlas')); return r && r.id ? String(r.id) : ''; };   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id (the same mf row = the same account)
     for (const a of pa) {
       const i = live.findIndex((l, k) => !used.has(k) && keyOf(l) === String(a.key));
       if (i >= 0) {
@@ -175,7 +175,7 @@
     }
     const floor = l && l.floor != null ? S(l.floor, pcSrc, pcT) : !evalCopy && brow && num(brow.floor) != null ? S(num(brow.floor), 'Board copy', num(ctx.board.t)) : S(null);
     const room = l && l.room != null ? S(l.room, pcSrc, pcT) : bal.v != null && floor.v != null ? S(r2(bal.v - floor.v), bal.src, bal.t) : S(null);
-    const out = { key: row.key, name: (P.name || (l && l.name) || row.key), last4: mf && mf.l4 ? mf.l4 : null, plan: planText || '-', stage,
+    const out = { key: row.key, name: (P.name || (l && l.name) || row.key), last4: null, mf_id: mf && mf.id ? String(mf.id) : null, plan: planText || '-', stage,
                   status: statusWord(stage, l), notInPlan: !row.plan, planOnly: !l && !(brow && num(brow.balance) != null && !/^PLAN/.test(String(brow.src || 'PLAN'))),
                   balance: bal, pnl, floor, room, mll: R ? R.mll : null, rules: R ? R.label : null };
     out.start_date = S(mf && mf.sd ? mf.sd : null, 'PC ledger', mfT);

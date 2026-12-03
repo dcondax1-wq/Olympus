@@ -76,9 +76,9 @@ def post(t=T, lts=None, on=None, ar=None):
                          acct("rapid", "Rapid EOD 25K", "Rapid EOD 25K", 25000.0, 25000.0, 0.0),
                          acct("rapid2", "Rapid EOD 25K #2", "Rapid EOD 25K", 25000.0, 25000.0, 0.0)],
             "ar": ar}
-    mf = {"t": t, "a": [{"id": "mffu50k_eval", "nm": "Zlarior 50K", "sd": "2026-10-19", "l4": "6016"},
-                        {"id": "b25k_2", "nm": "Zlarior 25K #2", "sd": "2026-11-18", "l4": "6019"},
-                        {"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "6018"},
+    mf = {"t": t, "a": [{"id": "mffu50k_eval", "nm": "Zlarior 50K", "sd": "2026-10-19", "l4": "7316"},
+                        {"id": "b25k_2", "nm": "Zlarior 25K #2", "sd": "2026-11-18", "l4": "7361"},
+                        {"id": "atlas", "nm": "ATLAS 25K funded", "sd": "2026-11-17", "l4": "7350"},
                         {"id": "rapid", "nm": "Rapid EOD 25K", "sd": "2026-11-17", "l4": "0004"},
                         {"id": "rapid2", "nm": "Rapid EOD 25K #2", "sd": "2026-11-23", "l4": "0007"}]}
     for r in mf["a"]:
@@ -94,7 +94,7 @@ def nt_post(age=20, glance=True):
     """day-nttruth: post() + NinjaTrader's own rows (tools/pc_report.py "nt"): the 50K FLAT, up $1,120 today, while the bot's glance still
     holds a SHORT 1 (+$420; the owner's 11-30 case); ATLAS SHORT 1 +$210 open in both; rows written `age` s before the PC looked"""
     core, exts = post()
-    core["nt"] = {"t": core["reporter"]["t"] - age, "a": [["6016", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["6018", "atlas", "S1", 210, 25401, 0, 0]]}
+    core["nt"] = {"t": core["reporter"]["t"] - age, "a": [["7316", "mffu50k_eval", "F", 0, 50334, 1120, 0], ["7350", "atlas", "S1", 210, 25401, 0, 0]]}
     if glance:
         core["pc"]["glance"] = {"t": T, "bots": [{"id": "lit", "on": True, "armed": True, "pos": {"side": "SHORT", "qty": 1, "entry": 27420.0, "stop": 27440.0,
                                                                                                "target": 27300.0, "risk_usd": 40.0, "now_usd": 420.0}}]}
@@ -213,8 +213,8 @@ def part_b():
     check("b. one card per account, the owner's order + the NEW Rapid (not in accounts.json) after them: 5 cards",
           keys[:4] == ["zlarior", "atlas", "rapid1", "fresh25"] and keys[4:] == ["rapid2"], keys)
     n = C.get("rapid2") or {}
-    check("b. the new Rapid's card: 'Rapid EOD 25K #2', Eval, last 4 ··0007, $25,000, $1,000 room, $1,500 to pass, LIT + ATLAS + BLITZ paper",
-          n.get("name") == "Rapid EOD 25K #2" and n.get("stage") == "Eval" and n.get("l4") == "0007" and n.get("balance") == "$25,000"
+    check("b. the new Rapid's card: 'Rapid EOD 25K #2', Eval, no last 4 on screen, $25,000, $1,000 room, $1,500 to pass, LIT + ATLAS + BLITZ paper",
+          n.get("name") == "Rapid EOD 25K #2" and n.get("stage") == "Eval" and n.get("l4") == "" and n.get("balance") == "$25,000"
           and n.get("room") == "$1,000" and (n.get("goal") or {}).get("text") == "$1,500" and [b["name"] for b in n.get("bots") or []] == ["LIT", "ATLAS", "BLITZ"], n)
     k = n.get("clock") or {}
     check("b. its 7-day clock: no trade yet, counts from its start Mon 11/23, MFFU's last day Sun 11/29, 6 days left (green), keep-alive ON, acts Fri 11/27? no: "
@@ -380,8 +380,8 @@ def part_d():
                     check("d. 390 px: 5 cards from the PC post (the new Rapid EOD 25K #2 last), 'PC 4 min ago' green, the red 7-day banner up",
                           o["keys"] == ["zlarior", "atlas", "rapid1", "fresh25", "rapid2"] and o["pc"] == "PC 4 min ago" and o["lvl"] == "ok" and o["banner"]
                           and "at risk" in o["bt"] and o["k7"] == ["ok", "ok", "bad", "warn", "ok"] and "Rapid EOD 25K #2" in o["h"], o)
-                    check("d. the words: +$401 funded, Keep-alive ON, LIT · ARMED, BLITZ · paper only, ··0007, MFFU's last day",
-                          all(s in o["txt"] for s in ("+$401", "Keep-alive ON", "LIT · ARMED", "BLITZ · paper only", "··0007", "MFFU's last day", "1st payout")), o["txt"][:300])
+                    check("d. the words: +$401 funded, Keep-alive ON, LIT · ARMED, BLITZ · paper only, no ··dddd, MFFU's last day",
+                          all(s in o["txt"] for s in ("+$401", "Keep-alive ON", "LIT · ARMED", "BLITZ · paper only", "MFFU's last day", "1st payout")) and "··0007" not in o["txt"], o["txt"][:300])
                 else:
                     check("d. every account traded: no banner, every clock green", not o["banner"] and set(o["k7"]) == {"ok"}, o)
                 check(f"d. {name}: taps >= 44 px, no sideways scroll, nothing fetched off the site (ntfy mocked), no console error",

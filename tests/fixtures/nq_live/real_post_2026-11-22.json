@@ -12,7 +12,7 @@
   "code": "TRADING",
   "label": "TRADING YOUR EVAL",
   "level": "good",
-  "reason": "routing to MFFUEVBLDR\u20266016 through NinjaTrader",
+  "reason": "routing to MFFUEVBLDR\u20267316 through NinjaTrader",
   "in_session": false,
   "hb_age_s": 0,
   "t": 1795401816
@@ -63,7 +63,7 @@
      "what": "EMA \u00b7 MACD \u00b7 S/R \u00b7 MFFU Builder 25K funded",
      "on": true,
      "armed": false,
-     "mode": "ATLAS MFFUSFBLDR\u20266018",
+     "mode": "ATLAS MFFUSFBLDR\u20267350",
      "wait": "All 3 members are outside their hours. Next: MACD at Mon 02:00 ET.",
      "why": "EMA: No trades on Mondays (rule): back on Tuesday from 03:00 ET (stopped by: wi\u2026",
      "lv": [],
@@ -462,7 +462,7 @@
     "id": "mffu50k_eval",
     "nm": "Zlarior 50K",
     "sd": "2026-10-19",
-    "l4": "6016",
+    "l4": "7316",
     "td": 1,
     "lt": "2026-11-16",
     "bd": [
@@ -483,19 +483,19 @@
     "id": "b25k_2",
     "nm": "Zlarior 25K #2",
     "sd": "2026-11-18",
-    "l4": "6019"
+    "l4": "7361"
    },
    {
     "id": "rapid",
     "nm": "Rapid EOD 25K",
     "sd": "2026-11-20",
-    "l4": "6020"
+    "l4": "7372"
    },
    {
     "id": "atlas",
     "nm": "ATLAS 25K funded",
     "sd": "2026-11-17",
-    "l4": "6018",
+    "l4": "7350",
     "td": 2,
     "lt": "2026-11-20",
     "bd": [
@@ -617,7 +617,7 @@
       6.63
      ]
     ],
-    "l4": "6018"
+    "l4": "7350"
    }
   ]
  },

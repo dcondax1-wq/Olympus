@@ -255,7 +255,7 @@ def test_node():
     check("b. what changed between two posts, in plain words: 'LIT moved to 5/10 (5m CISD)' and the MACD lobe's change",
           any(c["text"].startswith("LIT moved to 5/10 (5m CISD)") for c in o["changes"]), o["changes"])
     js = " ".join(o[k]["json"] for k in ("idle", "forming", "trade", "stale"))
-    check("b. account ids never in the model: the glance's 'mode' (it holds part of ATLAS's account id) is never copied", "6018" not in js and "MFFUSF" not in js)
+    check("b. account ids never in the model: the glance's 'mode' (it holds part of ATLAS's account id) is never copied", "7350" not in js and "MFFUSF" not in js)
     check("b. helpers: clock 1:02:05 / 0:59, 1 h 5 min; ATR(14) of complete bars; the PC's prices read from its own words (limit, stop, target, the CISD line)",
           o["clock"] == ["1:02:05", "0:59", "1 h 5 min"] and o["atr"] == 3 and o["prices"] == {"limit": 26244.5, "stop": 26339.5, "target": 26100, "cisd": 26117.5}, (o["clock"], o["atr"], o["prices"]))
 
@@ -345,7 +345,7 @@ def test_page(shots=None):
     check("c. effects: the particle field behind the page; reduced motion = no field, no typing (the whole line at once)",
           F["fx"] and not F["low"] and out["reduced"]["low"] and not out["reduced"]["fx"] and not out["reduced"]["caret"] and len(out["reduced"]["first"]) > 20, (F["fx"], out["reduced"]))
     check("c. taps >= 44 px, no sideways scroll at 390 x 844", all(not out[k]["taps"] and out[k]["side"] for k in ("idle", "forming", "trade", "stale")), [(k, out[k]["taps"][:4]) for k in out if k != "reduced"])
-    check("c. no account id on the screen (the glance's mode is never shown)", all("6018" not in out[k]["body"] and "MFFUSF" not in out[k]["body"] for k in ("idle", "forming", "trade", "stale")))
+    check("c. no account id on the screen (the glance's mode is never shown)", all("7350" not in out[k]["body"] and "MFFUSF" not in out[k]["body"] for k in ("idle", "forming", "trade", "stale")))
 
 
 if __name__ == "__main__":

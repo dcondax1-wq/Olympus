@@ -47,7 +47,7 @@ def make_folder(td, rows, files):
     return td
 
 
-A50, A25, AF, AR = "MFFUEVAL50K118812", "MFFUBLD25K00003345", "MFFUFUND6018", "RAPIDX77441"
+A50, A25, AF, AR = "MFFUEVAL50K118812", "MFFUBLD25K00003345", "MFFUFUND7350", "RAPIDX77441"
 
 
 def folder_case(td):
@@ -76,7 +76,7 @@ def rows_case():
     check("a. 50K: FLAT, +$1,120 today, cash $51,120, fresh (dt 0)", r == ["8812", "mffu50k_eval", "F", 0, 51120, 1120, 0], r)
     r = by.get("3345")
     check("a. 25K #2: SHORT 1, +$210 open; c. id by last 4", r and r[1] == "b25k_2" and r[2] == "S1" and r[3] == 210, r)
-    r = by.get("6018")
+    r = by.get("7350")
     check("a. money open, no position file: side None (never made up), u -$35", r and r[2] is None and r[3] == -35 and r[1] == "atlas", r)
     r = by.get("7441")
     check("a. stale row, no file: position None, its age kept", r and r[2] is None and r[6] == 3980, r)

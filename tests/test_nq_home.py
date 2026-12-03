@@ -66,7 +66,7 @@ const pend = clone(); pend.ck.up = { v: 'bc74f71', p: '1234567' }; out.pend = H.
 out.old = H.checks(L, { now: L.t + 5 * 3600 });
 out.none = H.checks(null, { now });
 const al = clone(); al.al = { tg: true, od: false, ut: L.t - 3600 }; out.al = H.checks(al, { now });
-const id = clone(); id.ck.acc[0][0] = 'MFFUEVBLDR12346016'; id.ck.acc[0][1] = 0; out.mask = H.checks(id, { now });
+const id = clone(); id.ck.acc[0][0] = 'MFFUEVBLDR12347316'; id.ck.acc[0][1] = 0; out.mask = H.checks(id, { now });
 out.tiles = T.tiles(L, { now, news: news.events, health: H });
 out.tilesOld = T.tiles(L, { now: L.t + 5 * 3600, news: news.events, health: H });
 out.tilesNone = T.tiles(null, { now });
@@ -130,7 +130,7 @@ def node():
     check("b. 'al' block read when sent (Telegram green, OneDrive green, last update)", a["alerts"]["state"] == "green" and a["onedrive"]["state"] == "green"
           and a.get("updated", {}).get("state") == "green", (a["alerts"], a["onedrive"], a.get("updated")))
     m = by(o["mask"])["armed"]
-    check("b. account ids masked", "MFFUEVBLDR" not in json.dumps(o["mask"]) and "…6016" in m["say"] and m["state"] == "red", m)
+    check("b. account ids masked", "MFFUEVBLDR" not in json.dumps(o["mask"]) and "…7316" in m["say"] and m["state"] == "red", m)
     t = {x["id"]: x for x in o["tiles"]}
     check("b. tiles: today / armed / trade / event / of / brain / target / health", list(t) == ["today", "armed", "trade", "event", "of", "brain", "target", "health"], list(t))
     check("b. tiles real numbers", t["today"]["big"] == "$0" and t["armed"]["big"] == "4 / 4" and t["trade"]["big"] == "Flat" and t["of"]["big"] == "312 days"

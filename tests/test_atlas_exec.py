@@ -55,7 +55,7 @@ def main():
         X.set_on(True, p)
         ok(X.early(b, None, None, "NQ", t5, path=p) == "ran" and b.calls == 1, "a ON + Sim101 + 5m open -> account B runs")
         ok(X.done(b, t5) and not X.done(b, t5 + 30) and not X.done(b, t5 + 60), "a done() for THIS poll only (the +32 s poll still runs account B)")
-        r = Bot("MFFU...6017")
+        r = Bot("MFFU...7338")
         ok(X.early(r, None, None, "NQ", t5, path=p).startswith("refused") and r.calls == 0, "b a real account is refused even ON")
         ok(X.early(b, None, None, "NQ", t5 + 120, path=p) == "not 5m open", "b 2 minutes into the bar -> nothing")
         q = Bot(); q._rapid_atlases = lambda: [AB("MFFU...R25")]

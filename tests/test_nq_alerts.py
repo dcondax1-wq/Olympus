@@ -38,16 +38,16 @@ def post(t):
     return {"v": 1, "kind": "le-live", "lite": True, "t": t, "reporter": {"t": t},
             "at": {"t": t, "a": [
                 {"id": "mffu50k_eval", "tr": [[1796022600, 1796061240, -1, 3, 27126.25, 27166.75, 26809.0, "STOP", -245.7, -1.01],
-                                              [1796196600, 1796214120, 1, 3, 27257.25, 27236.25, 27427.5, "TARGET", 1014.3, 8.05]], "l4": "6016"},
-                {"id": "atlas", "tr": [[1796196600, 1796214303, 1, 2, 27257.5, 27236.25, 27427.5, "TARGET", 676.2, 7.96]], "l4": "6018"},
-                {"id": "MFFUSFBLDR1234566018", "tr": [[1796196600, None, 1, 1, 27257.5, 27236.25, 27427.5, None, None, None]]}]},
-            "nt": {"t": t, "a": [["6016", "mffu50k_eval", "F", 0, 52079, 1016, 30], ["6018", "atlas", "F", 0, 883, -1, 30]]},
+                                              [1796196600, 1796214120, 1, 3, 27257.25, 27236.25, 27427.5, "TARGET", 1014.3, 8.05]], "l4": "7316"},
+                {"id": "atlas", "tr": [[1796196600, 1796214303, 1, 2, 27257.5, 27236.25, 27427.5, "TARGET", 676.2, 7.96]], "l4": "7350"},
+                {"id": "MFFUSFBLDR1234567350", "tr": [[1796196600, None, 1, 1, 27257.5, 27236.25, 27427.5, None, None, None]]}]},
+            "nt": {"t": t, "a": [["7316", "mffu50k_eval", "F", 0, 52079, 1016, 30], ["7350", "atlas", "F", 0, 883, -1, 30]]},
             "brd": {"t": t, "ac": [], "on": 0, "ev": [
                 [1796214607, "brief", "", "Yesterday: Zlarior 50K -$102 · Rapid EOD 25K -$102 · "],
                 [1796196603, "combo_trade", "zlarior", "ATLAS on Zlarior 50K: LONG opened (3 MNQ, MACD)"],
                 [1796172560, "bot_started", "", "Bot running (PC server started)"],
                 [1796100000, "eval_passed", "atlas", "ATLAS passed its 25K eval"],
-                [1796090000, "order_rejected", "zlarior", "Order rejected on MFFUSFBLDR1234566016: limit 0 > max"]]},
+                [1796090000, "order_rejected", "zlarior", "Order rejected on MFFUSFBLDR1234567316: limit 0 > max"]]},
             "ck": {"pc": 1, "up": {"v": "e838d81"}, "need": {"k": "nt_auto", "t": "NinjaTrader 'Connect on startup' is OFF: Connections > Configure"}}}
 
 
@@ -91,7 +91,7 @@ out.cap = [C.merge([], many, now).length, C.view(C.merge([], many, now), 'all', 
 out.old = C.merge([], [{ t: now - 15 * 86400, cat: 'money', text: 'old', key: 'o' }, { t: now + 7200, cat: 'money', text: 'future', key: 'f' }, { t: now, cat: 'nope', text: 'x', key: 'n' }], now).length;
 out.empty = [C.extract(null).length, C.extract({ t: now }).length, C.view([], 'trades', now).rows.length, C.posts('').length];
 out.when = [C.when(now - 3600, now), C.when(now - 86400 * 2, now), C.when(now - 86400 * 10, now)];
-out.names = [C.nameOf('b25k_2'), C.nameOf('MFFUSFBLDR1234566018'), C.nameOf('rapid3'), C.nameOf('')];
+out.names = [C.nameOf('b25k_2'), C.nameOf('MFFUSFBLDR1234567350'), C.nameOf('rapid3'), C.nameOf('')];
 console.log(JSON.stringify(out));
 """
 

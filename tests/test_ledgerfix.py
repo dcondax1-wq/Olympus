@@ -137,7 +137,7 @@ def t_arm(tmp):
     print("3. the armed + routed record (logs + the PC feed)", flush=True)
     from engine import live_guard as LG
     p = os.path.join(tmp, "arm_daily.json")
-    rows = [{"label": "Zlarior (LIT)", "account": "...6018", "armed": True, "routed": True, "why": ""},
+    rows = [{"label": "Zlarior (LIT)", "account": "...7350", "armed": True, "routed": True, "why": ""},
             {"label": "Rapid EOD 25K (LIT)", "account": "?", "armed": False, "routed": False, "why": "not armed at START"}]
     t1 = ts(2026, 11, 25, 1, 55)
     LG.save_arm(rows, t1, path=p)
@@ -146,7 +146,7 @@ def t_arm(tmp):
     check("both slots of the day are kept (01:55 and 09:00)", sorted(d["days"]["2026-11-25"]) == ["01:55", "09:00"], d)
     tiny = LG.arm_tiny(p, now=ts(2026, 11, 25, 9, 5))
     check("feed block: the last check, one short row per account, ids masked", tiny and tiny["s"] == "09:00"
-          and tiny["a"][0][:4] == ["Zlarior (LIT)", "...6018", 1, 1] and len(json.dumps(tiny)) < 400, tiny)
+          and tiny["a"][0][:4] == ["Zlarior (LIT)", "...7350", 1, 1] and len(json.dumps(tiny)) < 400, tiny)
     check("older than 36 h -> not in the feed", LG.arm_tiny(p, now=ts(2026, 11, 27, 9, 5)) is None)
     for i in range(40):
         LG.save_arm(rows, t1 + (i + 1) * 86400, path=p)
