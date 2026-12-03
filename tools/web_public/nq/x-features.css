@@ -88,6 +88,7 @@
 .xf-energy-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); width: 30%; animation: xf-flow 2.2s linear infinite; }
 @keyframes xf-flow { from { transform: translateX(-120%); } to { transform: translateX(420%); } }
 .xf-energy-pct { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 700 10px var(--xf-mono); color: #fff; text-shadow: 0 0 4px #000; }
+.xf-pay-acc { margin: 6px 2px 0; font: 500 11.5px var(--xf-mono); color: var(--xf-ink); opacity: .8; }
 .xf-pay-note, .xf-pay-eta { margin: 6px 2px 0; font-size: 11.5px; color: var(--xf-dim); line-height: 1.4; }
 
 /* 3. shield */

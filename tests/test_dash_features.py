@@ -103,7 +103,7 @@ def part_c(br, origin):
         await new Promise((r) => setTimeout(r, 700));      // the numbers decode in (300 ms)
         const acc = await NQX.accounts.load('./', src), t = Date.now() / 1000, W = NQX.accounts.build(acc, t), M = NQX.features.model({ acc, brief, trades }, t);
         return { M, tiles: W.tiles.map((x) => ({ key: x.key, big: x.ring.big, room: x.room.usd, funded: x.funded })), text: host.innerText,
-                 pay: [...host.querySelectorAll('.xf-pay')].map((e) => ({ key: e.dataset.key, big: e.querySelector('.xf-v').textContent })) }; }""",
+                 pay: [...host.querySelectorAll('.xf-pay')].map((e) => ({ key: e.dataset.key, big: e.querySelector('.xf-pay-acc').textContent })) }; }""",
                      [post, biz, brief, trades])
     M, T = res["M"], {x["key"]: x for x in res["tiles"]}
     lit = next(b for b in brief["bots"] if b["id"] == "lit")
@@ -113,19 +113,23 @@ def part_c(br, origin):
     check("c. radar = brief bots[lit].watch, |level - price| pts, x $2 per MNQ", [g["name"] for g in got] == [w["name"] for w in want]
           and all(abs(g["dist"] - w["dist"]) < 1e-6 and abs(g["usd"] - 2 * w["dist"]) < 1e-6 for g, w in zip(got, want)), (got[:2], want[:2]))
     check("c. radar price: the post is old -> the brief's last close", price == brief["market"]["last"], price)
-    check("c. payout $ = the Accounts wall's ring (one number, one place)", all(r["big"] == (T[r["key"]]["big"] if T[r["key"]]["big"] != "-" else "—")
-                                                                               or r["big"] == "READY" for r in res["pay"]) and len(res["pay"]) == len(T), (res["pay"], T))
+    check("c. payout $ = the Accounts wall's ring (one number, one place)", all(r["big"].startswith(T[r["key"]]["big"] if T[r["key"]]["big"] != "-" else "—")
+                                                                               or "can be asked" in r["big"] for r in res["pay"]) and len(res["pay"]) == len(T), (res["pay"], T))
     sh = {x["key"]: x for x in M["shield"]}
     check("c. shield room = the Accounts wall's room", all(sh[k]["room"] == T[k]["room"] for k in T), {k: (sh[k]["room"], T[k]["room"]) for k in T})
-    last = {}
-    for x in sorted((x for x in trades["trades"] if x["src"] == "live"), key=lambda x: x["t"]):
-        last[x["acct"]] = x["risk"]
-    for k, a in (("zlarior", "zlarior"), ("atlas", "atlas")):
-        if k in sh and a in last:
-            exp = last[a]
-            if not T[k]["funded"] and T[k]["room"] is not None:
-                exp = min(exp, round(0.4 * T[k]["room"]))
-            check(f"c. {k}: risk per trade = last live trade's risk (capped at 40% of room)", sh[k]["per"] is not None and abs(sh[k]["per"] - exp) < 1, (sh[k]["per"], exp))
+    for k in ("zlarior", "fresh25"):
+        if k in sh and T[k]["room"] is not None and not T[k]["funded"]:
+            mx = round(0.4 * T[k]["room"])
+            dl = sh[k]["dayLeft"]
+            if dl is not None and dl > 0:
+                mx = min(mx, round(dl))
+            check(f"c. {k}: max risk = 40% of room (<= daily loss left), losers at max = floor(room / max) (worst case leads)",
+                  sh[k]["max"] == mx and sh[k]["worst"] == int(T[k]["room"] // mx), (sh[k]["max"], sh[k]["worst"], mx))
+    check("c. ATLAS funded / Rapid: no published sizing rule -> no worst case ('—')", all(sh[k]["max"] is None for k in ("atlas", "rapid1") if k in sh))
+    newest = sorted((x for x in post["board"]["trades"] if x["acct"] == "atlas" and x["src"] != "paper" and abs(x.get("r") or 0) >= 0.3), key=lambda x: x["exit_t"])[-1]
+    check("c. last real trade: the PC post's newest (|usd / R|) before the older trades.json", sh["atlas"]["last"] and sh["atlas"]["last"]["src"] == "PC post"
+          and sh["atlas"]["last"]["usd"] == round(abs(newest["usd"] / newest["r"])), (sh["atlas"]["last"], newest))
+    check("c. payout: Accounts' $ shown once, tagged 'from Accounts'", res["text"].count("from Accounts") == len(T) and all(r["big"] for r in res["pay"]), res["text"][:200])
     st = M["streak"]
     check("c. hands-off score 75, 2 step-ins, from the PC post", st["score"] == 75 and len(st["events"]) == 2 and st["clean"] is False, st)
     leaks = [w for w in ("BLITZ", "Blitz", "acctc", "acctrb", "Zlarior", "mffu50k_eval", "b25k_2") if w in res["text"]]
@@ -134,6 +138,17 @@ def part_c(br, origin):
     check("c. no BLITZ, no last-4, no PC names", not leaks, leaks)
     check("c. no console error, nothing off the site", not errs and not off, (errs[:3], off[:3]))
     shot(p, "v7-features-real-390")
+    ctx.close()
+
+
+def part_f(br, origin):
+    ctx, p, errs, off = new_page(br, origin)
+    p.goto(f"{origin}/nq/lab-features.html?w=none")
+    p.wait_for_function("window.NQX && window.NQX.features", timeout=60000)
+    R = p.evaluate("""([b]) => NQX.features.radar(b, { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day | ATLAS: flat' }, Date.UTC(2026, 11, 3, 16, 0) / 1000)""",
+                   [json.loads(AK.read(BRIEF))])
+    check("f. radar: PC model_state 'LIT: done for today' -> no open window, 'LIT done today · next 02:00 ET'",
+          not R["win"]["open"] and R["win"]["text"].startswith("LIT done today · next 02:00 ET") and "STOP -1.02R" in R["done"], R["win"])
     ctx.close()
 
 
@@ -176,6 +191,7 @@ def main():
             part_c(br, origin)
             part_d(br, origin)
             part_e(br, origin)
+            part_f(br, origin)
         finally:
             br.close()
     srv.shutdown()

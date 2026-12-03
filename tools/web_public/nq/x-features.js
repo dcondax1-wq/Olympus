@@ -98,8 +98,16 @@ export function radar(brief, lite, t) {
       win = { open: false, leftMin: 0, spanMin: ws[0].to - ws[0].from, inMin, text: `Window closed: opens ${fmtHm((nx || ws[0]).from)} ET (in ${dur(inMin)})` };
     }
   }
-  const done = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? arr(lite.pc.glance.bots).find((b) => isObj(b) && b.id === 'lit' && /done/i.test(String(b.stage || ''))) : null;
-  return { has: !!(bot && price && levels.length), price, levels: levels.slice(0, 6), win, done: done ? String(done.stage).slice(0, 40) : '',
+  // LIT done for today (1 trade a day): the PC's model_state ("LIT: done for today (...)"), else its glance stage
+  const ms = isObj(lite) ? String(lite.model_state || (isObj(lite.pc) ? lite.pc.model_state || '' : '')) : '';
+  const msLit = (/LIT:[^|;]*?(done for today[^|;]*)/i.exec(ms) || [])[1] || '';
+  const gl = isObj(lite) && isObj(lite.pc) && isObj(lite.pc.glance) ? arr(lite.pc.glance.bots).find((b) => isObj(b) && b.id === 'lit' && /done/i.test(String(b.stage || ''))) : null;
+  const doneTxt = msLit ? msLit.trim() : gl ? String(gl.stage) : '';
+  let next = '';
+  if (doneTxt && E && ws.length) { let days = 1, wd = (E.wd + 1) % 7; while (wd === 6 || wd === 0) { days++; wd = (wd + 1) % 7; }
+    next = `next ${days === 1 ? '' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd] + ' '}${fmtHm(ws[0].from)} ET`; }
+  if (doneTxt) win = { ...win, open: false, done: true, text: `LIT done today · ${next || 'next window tomorrow'}` };
+  return { has: !!(bot && price && levels.length), price, levels: levels.slice(0, 6), win, done: doneTxt ? doneTxt.slice(0, 60) : '',
     maxTrades: bot ? num(bot.max_trades) : null, briefAgeS: builtS !== null ? Math.max(0, t - builtS) : null, briefDay: B ? String(B.day || '') : '' };
 }
 function fmtHm(m) { return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
@@ -112,6 +120,17 @@ function etToS(s) {
 
 // ------------------------------------------------------------------------------------------------ 2 + 3. from the Accounts lane's build
 const LAST_ACCT = { zlarior: 'zlarior', atlas: 'atlas' };      // trades.json acct of a tile key (the 25K #2 has no live trade yet)
+const BOARD_ACCT = { zlarior: 'lit', atlas: 'atlas' };          // the PC post's board.trades acct
+/** the newest real trade's risk: the PC post first (board.trades: |usd / R|), then trading/trades.json (risk) */
+function lastRiskAny(key, lite, trades) {
+  const a = BOARD_ACCT[key];
+  const B = a && isObj(lite) && isObj(lite.board) ? arr(lite.board.trades).filter((x) => isObj(x) && x.acct === a && x.src !== 'paper' && !x.open
+    && num(x.usd) !== null && num(x.r) !== null && Math.abs(x.r) >= 0.3).sort((x, y) => (num(y.exit_t) || 0) - (num(x.exit_t) || 0)) : [];
+  const b = B[0] ? { usd: Math.round(Math.abs(B[0].usd / B[0].r)), day: String(B[0].day || '').slice(0, 10), t: num(B[0].exit_t) || 0, src: 'PC post' } : null;
+  const j = lastRisk(key, trades); const jt = j ? { ...j, src: 'trades.json' } : null;
+  if (b && jt) return (b.day || '') >= (jt.day || '') ? b : jt;
+  return b || jt;
+}
 const DLL_IDS = { zlarior: ['lit', 'mffu50k_eval', 'z50k'], atlas: ['atlas', 'atlas25f'], fresh25: ['b25k_2', 'z25k2'] };
 function lastRisk(key, trades) {
   const a = LAST_ACCT[key]; if (!a) return null;
@@ -149,23 +168,30 @@ export function payout(W) {
   });
 }
 
-/** risk shield per account: room before the max-loss floor, the daily loss left, the bot's risk per trade, losers it can take. */
+/** risk shield per account. Headline = the WORST case at the bot's max size (qa: the conservative number leads):
+ *  LIT evals (Builder 50K, 25K #2) size by lit_sizing.two_week: never more than 40% of the room (room_f 0.4) and never past the
+ *  daily loss left (dll_cap) -> max $ per trade; losers to the floor at that size. Other accounts: no derivable rule -> '—'.
+ *  The last real trade's risk (PC post, else trades.json) is the small "at last size" figure. Room + daily loss: from Accounts. */
+const LIT_EVAL = { zlarior: 1, fresh25: 1 };
 export function shield(W, lite, trades) {
   return arr(W && W.tiles).filter((T) => isObj(T) && !HIDE.test(`${T.key} ${T.name}`)).map((T) => {
     const room = num(T.room && T.room.usd), of = num(T.room && T.room.of), frac = num(T.room && T.room.frac);
     const dl = isObj(T.dll) ? { of: num(T.dll.of), used: num(T.dll.used) } : dllFallback(T.key, lite);
     const dayLeft = dl && dl.of !== null && dl.used !== null ? Math.max(0, dl.of - dl.used) : null;
-    const lr = lastRisk(T.key, trades);
-    // the bot's cap: an eval risks at most 40% of the room (owner-approved two_week room_f 0.4), and never past the daily loss left
-    const cap = !T.funded && room !== null ? Math.round(ROOM_F * room) : null;
-    let per = lr ? lr.usd : cap, perSrc = lr ? `last real trade ${lr.day}` : cap !== null ? '40% of room rule (max)' : '';
-    if (per !== null && cap !== null && per > cap) { per = cap; perSrc = '40% of room rule (max)'; }
-    if (per !== null && dayLeft !== null && dayLeft > 0 && per > dayLeft && !T.funded) { per = dayLeft; perSrc = 'capped by the daily loss left'; }
-    const losersFloor = per && room !== null ? Math.floor(room / per + 1e-9) : null;
-    const losersDay = per && dayLeft !== null ? Math.floor(dayLeft / per + 1e-9) : null;
+    const lr = lastRiskAny(T.key, lite, trades);
+    const rule = LIT_EVAL[T.key] && !T.funded && room !== null;
+    let max = rule ? Math.round(ROOM_F * room) : null;
+    if (max !== null && dayLeft !== null && dayLeft > 0) max = Math.min(max, Math.round(dayLeft));
+    const ruleText = rule ? 'LIT eval rule: max 40% of room, never past the daily loss left' : 'no sizing rule published for this account';
+    const worst = max && room !== null ? Math.floor(room / max + 1e-9) : null;
+    const worstDay = max && dayLeft !== null ? Math.floor(dayLeft / max + 1e-9) : null;
+    const atLast = lr && lr.usd > 0 && room !== null ? Math.floor(room / lr.usd + 1e-9) : null;
     const f = frac !== null ? Math.max(0, Math.min(1, frac)) : null;
-    return { key: T.key, name: T.name, funded: !!T.funded, has: !!T.has, room, of, frac: f, dayLeft, dayOf: dl ? dl.of : null, per, perSrc, cap,
-      losersFloor, losersDay, cracks: f === null ? 0 : f >= 0.75 ? 0 : f >= 0.5 ? 1 : f >= 0.25 ? 2 : 3,
+    return { key: T.key, name: T.name, funded: !!T.funded, has: !!T.has, room, of, frac: f, dayLeft, dayOf: dl ? dl.of : null,
+      max, rule: !!rule, ruleText, worst, worstDay, last: lr, atLast,
+      // kept for the tile / tests: the headline numbers
+      per: max, losersFloor: worst, losersDay: worstDay,
+      cracks: f === null ? 0 : f >= 0.75 ? 0 : f >= 0.5 ? 1 : f >= 0.25 ? 2 : 3,
       lvl: f === null ? 'none' : f >= 0.5 ? 'ok' : f >= 0.25 ? 'warn' : 'bad', ageS: num(T.source && T.source.ageS), age: T.source ? String(T.source.age || '') : '' };
   });
 }
@@ -268,7 +294,7 @@ function drawRadar(P, R, demo) {
   b.appendChild(wrap);
   const w = el('div', `xf-win ${R.win.open ? 'open' : 'shut'}`);
   w.appendChild(el('span', 'xf-dot', null, { 'aria-hidden': 'true' }));
-  w.appendChild(el('span', '', R.done ? `LIT: ${R.done}` : R.win.text));
+  w.appendChild(el('span', '', R.done ? `${R.win.text} (${R.done})` : R.win.text));
   if (R.win.open && R.win.spanMin) { const bar = el('i', 'xf-winbar'); bar.style.setProperty('--f', String(Math.max(0, Math.min(1, R.win.leftMin / R.win.spanMin)))); w.appendChild(bar); }
   b.appendChild(w);
   const ul = el('ul', 'xf-levels');
@@ -295,21 +321,21 @@ function drawPayout(P, rows, demo) {
     const top = el('div', 'xf-pay-top');
     top.appendChild(el('b', 'xf-pay-n', r.name)); top.appendChild(el('span', `xf-chip ${r.funded ? 'mint' : 'violet'}`, r.stage || DASH));
     row.appendChild(top);
+    // what is NEW here leads (days to the MFFU minimum, the request, the pace); the $ to go is Accounts' number, shown once, tagged
     const mid = el('div', 'xf-pay-mid');
-    num2(mid, r.ready ? 'mint' : 'gold', r.ready ? 'READY' : r.big, r.ready ? `${r.kind} can be asked` : `to ${r.kind}`);
-    if (r.ask !== null) num2(mid, 'mint', usd(r.ask), 'request');
-    num2(mid, '', r.daysLeft === null ? DASH : String(r.daysLeft), 'days min left');
+    num2(mid, r.daysLeft === 0 ? 'mint' : 'gold', r.daysLeft === null ? DASH : String(r.daysLeft), 'traded days still needed');
+    if (r.ask !== null) num2(mid, 'mint', usd(r.ask), `${r.kind} request`);
+    num2(mid, '', r.pace === null ? DASH : usd(r.pace), 'per minimum day');
     row.appendChild(mid);
     const bar = el('div', 'xf-energy', null, { role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': r.pct === null ? '0' : String(r.pct), 'aria-label': `${r.name}: ${r.pct === null ? 'no numbers' : r.pct + '%'} of the way` });
     const fill = el('i', 'xf-energy-fill'); fill.style.setProperty('--p', String(r.pct === null ? 0 : r.pct / 100)); bar.appendChild(fill);
-    bar.appendChild(el('span', 'xf-energy-pct', r.pct === null ? DASH : `${r.pct}%`));
     row.appendChild(bar);
-    const notes = [r.daysText]; if (r.pace !== null) notes.push(`≈ ${usd(r.pace)} per minimum day`);
-    row.appendChild(el('p', 'xf-pay-note', notes.join(' · ')));
+    row.appendChild(el('p', 'xf-pay-acc', `${r.ready ? `${r.kind} can be asked` : `${r.big} to ${r.kind}`}${r.pct !== null ? ` · ${r.pct}%` : ''} · from Accounts`));
+    row.appendChild(el('p', 'xf-pay-note', r.daysText));
     if (r.eta) row.appendChild(el('p', 'xf-pay-eta', r.eta));
     b.appendChild(row);
   }
-  b.appendChild(el('p', 'xf-foot', '$ to go and days come from the Accounts wall (MFFU rules, docs/ACCOUNT_RULES.md). Sim-funded accounts start at $0. 1st payout at MFFU\'s minimum, then the max request.'));
+  b.appendChild(el('p', 'xf-foot', 'Days and the $ to go: the Accounts wall (MFFU rules, docs/ACCOUNT_RULES.md); dates: research replays, not promises. Sim-funded accounts start at $0; 1st payout at MFFU\'s minimum, then the max request.'));
 }
 
 // -- shield
@@ -337,17 +363,18 @@ function drawShield(P, rows, demo) {
     cell.appendChild(el('b', 'xf-sh-n', r.name));
     const kv = el('dl', 'xf-kv');
     const add = (k, v) => { kv.appendChild(el('dt', '', k)); const dd = el('dd', ''); decode(dd, v); kv.appendChild(dd); };
-    add('Room to floor', r.room === null ? DASH : `${usd(r.room)}${r.of !== null ? ` of ${usd(r.of)}` : ''}`);
-    add('Daily loss left', r.dayLeft === null ? DASH : `${usd(r.dayLeft)}${r.dayOf !== null ? ` of ${usd(r.dayOf)}` : ''}`);
-    add('Risk / trade', r.per === null ? DASH : usd(r.per));
-    add('Losers to floor', r.losersFloor === null ? DASH : String(r.losersFloor));
-    if (r.dayOf !== null) add('Losers today', r.losersDay === null ? DASH : String(r.losersDay));
+    add('Losers at max size', r.worst === null ? DASH : `≥ ${r.worst}`);
+    if (r.dayOf !== null && r.rule) add('Today at max size', r.worstDay === null ? DASH : String(r.worstDay));
+    add('Max risk / trade', r.max === null ? DASH : usd(r.max));
+    add('At last size', r.atLast === null ? DASH : `~${r.atLast} (${usd(r.last.usd)})`);
+    add('Room · Accounts', r.room === null ? DASH : `${usd(r.room)}${r.of !== null ? ` of ${usd(r.of)}` : ''}`);
+    add('Day loss left · Accounts', r.dayLeft === null ? DASH : `${usd(r.dayLeft)}${r.dayOf !== null ? ` of ${usd(r.dayOf)}` : ''}`);
     cell.appendChild(kv);
-    if (r.perSrc) cell.appendChild(el('p', 'xf-sh-src', `risk: ${r.perSrc}`));
+    cell.appendChild(el('p', 'xf-sh-src', `${r.ruleText}${r.last ? ` · last real trade ${r.last.day} (${r.last.src})` : ''}`));
     grid.appendChild(cell);
   }
   b.appendChild(grid);
-  b.appendChild(el('p', 'xf-foot', 'Room and daily loss: the Accounts wall. Risk per trade: the last real trade on that account, never above the eval rule (at most 40% of the room, sizes follow the stop). The shield cracks at 75%, 50% and 25% room left.'));
+  b.appendChild(el('p', 'xf-foot', 'Worst case first: losers to the max-loss floor if every trade risks the bot\'s max (LIT evals: 40% of the room, never past the day\'s loss left; it shrinks after each loss, so it is at least this many). Room and daily loss: the Accounts wall. Cracks at 75%, 50%, 25% room left.'));
 }
 
 
@@ -368,7 +395,8 @@ function drawRadarTile(P, R, demo) {
 function drawShieldTile(P, rows, demo) {
   const ages = rows.map((r) => r.ageS).filter((x) => x !== null);
   tileShell(P, ages.length ? Math.max(...ages) : null, 1200, 3600, 'PC', demo);
-  const have = rows.filter((r) => r.frac !== null), w = have.sort((a, b) => a.frac - b.frac)[0] || null, b = P.body;
+  const ruled = rows.filter((r) => r.worst !== null).sort((a, b) => a.worst - b.worst || a.room - b.room);
+  const w = ruled[0] || rows.filter((r) => r.frac !== null).sort((a, b) => a.frac - b.frac)[0] || null, b = P.body;
   const S = svg('svg', { viewBox: '-50 -52 100 104', class: 'xf-sh-svg xf-tile-shield', 'aria-hidden': 'true' });
   const id = `xfst-${Math.random().toString(36).slice(2, 7)}`, cp = svg('clipPath', { id }); cp.appendChild(svg('path', { d: SHIELD_D })); S.appendChild(cp);
   S.appendChild(svg('path', { d: SHIELD_D, class: 'xf-sh-back' }));
@@ -376,8 +404,8 @@ function drawShieldTile(P, rows, demo) {
   S.appendChild(svg('path', { d: SHIELD_D, class: 'xf-sh-edge' }));
   for (let i = 0; i < (w ? w.cracks : 0); i++) S.appendChild(svg('path', { d: CRACKS[i], class: 'xf-sh-crack' }));
   const v = el('div', `xf-tile-vis xf-sh ${w ? w.lvl : 'none'}`); v.appendChild(S); b.appendChild(v);
-  const L = w ? (w.losersDay !== null ? Math.min(w.losersDay, w.losersFloor ?? w.losersDay) : w.losersFloor) : null;
-  num2(b, w ? (w.lvl === 'bad' ? 'warn' : 'mint') : '', L === null ? DASH : `${L} loser${L === 1 ? '' : 's'}`, w ? `${w.name} · ${usd(w.room)} room` : 'no room numbers');
+  const L = w ? w.worst : null;
+  num2(b, w ? (w.lvl === 'bad' || (L !== null && L <= 1) ? 'warn' : 'mint') : '', L === null ? DASH : `≥ ${L} loser${L === 1 ? '' : 's'}`, w ? `${w.name} · max ${usd(w.max)}` : 'no room numbers');
   P.c.setAttribute('aria-label', w ? `Risk shield: ${w.name} can take ${L === null ? 'unknown' : L} losers, ${usd(w.room)} room left` : 'Risk shield: no numbers');
 }
 
