@@ -500,8 +500,8 @@
     function paths(doc) {
       var want = (doc.accounts || []).filter(function (a) { return a.paths_key && !a.paths; });
       if (!want.length) return;
-      fetch(base.replace(/\/?$/, '/') + 'payfan_paths.json?t=' + encodeURIComponent(doc.made || ''), { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw new Error('paths ' + r.status); return r.json(); })
+      (function () { var u = base.replace(/\/?$/, '/') + 'payfan_paths.json', fp = ctx.feed && typeof ctx.feed.json === 'function' ? ctx.feed.json(u) : null;
+        return fp && typeof fp.then === 'function' ? fp : fetch(u).then(function (r) { if (!r.ok) throw new Error('paths ' + r.status); return r.json(); }); })()
         .then(function (pd) {
           if (dead || api.doc !== doc) return;
           var day0 = String(pd.built || '').slice(0, 10), got = 0;
