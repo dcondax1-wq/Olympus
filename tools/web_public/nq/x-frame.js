@@ -157,7 +157,16 @@
       anchor = o;
     });
   }
-  function mountNow(slot) {
+  // one lane mount per task, after a frame (motion v7: Trade's cockpit + chart mounted in one 149 ms timer task): a queue, never two in one task
+  var MQ = [], mqOn = false;
+  function mountNow(slot) { if (MQ.indexOf(slot) < 0) MQ.push(slot); if (!mqOn) { mqOn = true; pump(); } }
+  function pump() {
+    (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () {
+      var sl = MQ.shift(); if (sl) mountOne(sl);
+      if (MQ.length) pump(); else mqOn = false;
+    }, 0); });
+  }
+  function mountOne(slot) {
     var lane = slot.getAttribute('data-nqx'), X = w.NQX && w.NQX[lane];
     if (slot.childElementCount && !slot.hasAttribute('data-nqx-on')) { done(slot, true); return; }
     if (!X || typeof X.mount !== 'function') { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' has no mount'); return; }
@@ -177,7 +186,7 @@
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane] && typeof w.NQX[lane].mount === 'function') || !src) { mountNow(slot); return; }
       if (!have(lane)) { done(slot, false); return; }   // not shipped: 'coming', no request
-      addJs(src, slot.hasAttribute('data-module')).then(function () { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { mountNow(slot); }, 0); }); },   // mount after the frame (motion: x-brain onload 229 ms)
+      addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },   // mount after the frame (motion: x-brain onload 229 ms)
         function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
     });
   }
