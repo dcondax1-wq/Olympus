@@ -106,12 +106,12 @@ def snap(pg, path: str, full: bool = False) -> None:
         print("shot failed", os.path.basename(path), str(e)[:80])
 
 
-def shots(web: str, out: str, only: list[str] | None) -> dict:
+def shots(web: str, out: str, only: list[str] | None, live: str = "") -> dict:
     from playwright.sync_api import sync_playwright
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=web))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=web or "."))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{srv.server_address[1]}"
-    home = json.load(open(os.path.join(web, "nq", "fixture.json"), encoding="utf-8"))["home"]
+    base = live.rsplit("/nq/", 1)[0] if live else f"http://127.0.0.1:{srv.server_address[1]}"
+    home = None if live else json.load(open(os.path.join(web, "nq", "fixture.json"), encoding="utf-8"))["home"]
     M: dict = {"pages": {}, "labs": {}}
     os.makedirs(out, exist_ok=True)
     try:
@@ -123,10 +123,11 @@ def shots(web: str, out: str, only: list[str] | None) -> dict:
                 errs: list[str] = []
                 pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" else None)
                 pg.on("pageerror", lambda e: errs.append("page: " + str(e)[:160]))
-                pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
-                         else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json") if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
+                if not live:   # local: the real-shape fixture as ../home.json, outside hosts answered empty
+                    pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
+                             else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json") if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
                 pg.add_init_script("(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl++; return o.call(this, t, ...a); }; })()")
-                pg.goto(base + "/nq/v5.html", wait_until="load")
+                pg.goto(live or base + "/nq/v5.html", wait_until="load", timeout=60000)
                 try:
                     pg.wait_for_function("window.NQF", timeout=30000)
                 except Exception:   # noqa: BLE001
@@ -169,7 +170,7 @@ def shots(web: str, out: str, only: list[str] | None) -> dict:
                     m["errors"] = list(errs)
                     M["pages"][f"{t}@{w}"] = m
                 ctx.close()
-            labs = sorted(f for f in os.listdir(os.path.join(web, "nq")) if f.startswith("lab-") and f.endswith(".html"))
+            labs = [] if live else sorted(f for f in os.listdir(os.path.join(web, "nq")) if f.startswith("lab-") and f.endswith(".html"))
             for f in labs:
                 ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
                 pg = ctx.new_page()
@@ -210,10 +211,11 @@ def main() -> None:
     ap.add_argument("--wt", default=os.environ.get("CRITIC_WT", os.path.join(os.path.dirname(ROOT), "critic-scratch")))
     ap.add_argument("--no-merge", action="store_true", help="reuse the worktree as it is")
     ap.add_argument("--only", default="")
+    ap.add_argument("--live", default="", help="shoot this published URL (real data) instead of a local merge")
     a = ap.parse_args()
     out = os.path.join(a.out, f"round{a.round}")
-    info = {} if a.no_merge else build(a.wt)
-    m = shots(os.path.join(a.wt, "tools", "web_public"), out, [x for x in a.only.split(",") if x] or None)
+    info = {"live": a.live} if a.live else ({} if a.no_merge else build(a.wt))
+    m = shots("" if a.live else os.path.join(a.wt, "tools", "web_public"), out, [x for x in a.only.split(",") if x] or None, a.live)
     m["build"] = info
     compact(out)
     with open(os.path.join(out, "metrics.json"), "w", encoding="utf-8") as f:
