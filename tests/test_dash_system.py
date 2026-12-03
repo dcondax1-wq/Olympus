@@ -1,4 +1,4 @@
-"""DASH v6 lane "system": the SYSTEM section (nq/x-system.js + .css, lab nq/lab-system.html). Paper only, no network.
+"""DASH v7 lane "system": the SYSTEM section (nq/x-system.js + .css, lab nq/lab-system.html). Paper only, no network.
 
     python -X utf8 -m tests.test_dash_system [--shots]
 
@@ -11,7 +11,7 @@
      never makes its own WebGL context (only NQX.gl.view); the published demo fixture is clean
   c. browser 390 x 844 (+ 1440): demo (DEMO chips), demo with the lab's stand-in engine (?gl=lab: exactly 1 WebGL context, the rack
      scene renders), a silent PC, no post, reduced motion: never BLITZ / ids, no sideways scroll, taps >= 44 px, no console error;
-     screenshots (--shots) to research/handoff/2026-12-03/dash6/system/
+     screenshots (--shots) to research/handoff/2026-12-03/dash7/system/
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 FILTER = os.path.join(ROOT, "tests", "fixtures", "dash_system", "filter_post.json")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash6", "system")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "system")
 FRAGS = ["1111", "2222"]          # the filter fixture's fake account ids end ...1111 / ...2222
 BAD = r"BLITZ|acctc|acctrb|MFFU[A-Z]+|…\d"
 FAILS: list = []
@@ -55,24 +55,25 @@ const S = require('./x-system.js'), fx = require(%r), A = fx.anchor;
 console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A + 1800).pulse.lvl, s: S.model(fx.post, A + 3 * 3600), z: S.model(null, A),
   p: S.model(fx.post, A + 240, { live: 11, total: 13, worst: { name: 'Bias', state: 'stale' } }).units.filter((u) => u.id === 'feeds')[0],
   ps: S.model(fx.post, A + 240, { live: 11, total: 13 }).score.of,
-  cpu: S.model(Object.assign({}, fx.post, { sys: { cpu: 93 } }), A + 240).units.filter((u) => u.id === 'cpu')[0] }));
+  cpu: S.model(Object.assign({}, fx.post, { sys: { cpu: 93 } }), A + 240).tele[0].v }));
 """ % FILTER)
     m, s, z = o["m"], o["s"], o["z"]
     U = {u["id"]: u for u in m["units"]}
     check("a. pulse: 4 min mint, 30 min gold, 3 h red + silent", (m["pulse"]["lvl"], o["g"], s["pulse"]["lvl"], s["silent"]) == ("mint", "gold", "red", True), (m["pulse"], o["g"]))
-    check("a. units: server, NinjaTrader, 4 accounts, update, disk, CPU, clock, restart, alerts (BLITZ key gone)",
-          list(U) == ["server", "nt", "acc_lit", "acc_atlas", "acc_rapid", "acc_b25k_2", "update", "disk", "cpu", "clock", "restart", "alerts"], list(U))
-    check("a. accounts by public label; the Rapid marked as traded by both", [U[k]["label"] for k in ("acc_lit", "acc_atlas", "acc_rapid", "acc_b25k_2")] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"]
-          and "Zlarior and ATLAS" in U["acc_rapid"]["more"], [U[k] for k in ("acc_rapid",)])
+    check("a. v7 blades in order: server, NinjaTrader, accounts, alerts, update, disk, clock (BLD-01..07; BLITZ key gone)",
+          list(U) == ["server", "nt", "accounts", "alerts", "update", "disk", "clock"] and U["server"]["code"] == "BLD-01", list(U))
+    check("a. ONE accounts blade '4/4 armed', the 4 public labels behind the tap, the Rapid traded by both", U["accounts"]["val"] == "4/4 armed"
+          and [a["label"] for a in U["accounts"]["accs"]] == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "Zlarior and ATLAS" in U["accounts"]["more"], U["accounts"])
+    check("a. telemetry strip: CPU '—' (not sent) + last restart with its age", [t["k"] for t in m["tele"]] == ["CPU", "RESTART"] and m["tele"][0]["v"] == "—" and m["tele"][1]["age"] is not None, m["tele"])
     check("a. NinjaTrader: one line 'no auto-login' (gold), no age of its own, tap -> #ports, not scored (Data Ports owns it)", U["nt"]["lvl"] == "gold" and U["nt"]["val"] == "no auto-login"
           and U["nt"]["age"] is None and U["nt"]["link"] == "#ports" and U["nt"]["info"], U["nt"])
     check("a. data feeds: one line from NQX.ports.health '11/13 live', tap -> #ports, not scored", (o["p"]["val"], o["p"]["link"], o["p"]["age"], o["ps"]) == ("11/13 live", "#ports", None, o["m"]["score"]["of"]), o["p"])
-    check("a. bot update: newer waiting (gold), bc74f71 -> d41e9a2, the screen / bot-code update lanes, age from the last install", U["update"]["lvl"] == "gold" and "bc74f71" in U["update"]["more"]
+    check("a. update: 'new build' (gold), bc74f71 -> d41e9a2, the screen / bot-code update lanes, age from the last install", U["update"]["lvl"] == "gold" and U["update"]["val"] == "new build" and "bc74f71" in U["update"]["more"]
           and "Screen updates: every 15 min · Bot code: after 16:00 (midday OFF)" in U["update"]["more"] and U["update"]["age"] == 2 * 86400 + 240, U["update"])
-    check("a. CPU not sent = '—' grey, never a number; sent = its %", U["cpu"]["val"] == "—" and U["cpu"]["lvl"] == "grey" and o["cpu"]["val"] == "93%" and o["cpu"]["lvl"] == "red", (U["cpu"], o["cpu"]))
-    check("a. disk 50 GB free mint with the self-heal age; clock on time; restart = info (violet) with its ET time", U["disk"]["val"] == "50 GB free" and U["disk"]["age"] is not None
-          and U["clock"]["val"] == "on time" and U["restart"]["lvl"] == "violet" and U["restart"]["val"].endswith("ET"), (U["disk"], U["clock"], U["restart"]))
-    check("a. health score counts real LEDs only (not CPU / alerts not sent / restart info / NinjaTrader owned by Ports): 7 of 8", (m["score"]["ok"], m["score"]["of"]) == (7, 8), m["score"])
+    check("a. CPU not sent = '—', never a number; sent = its %", o["cpu"] == "93%", o["cpu"])
+    check("a. disk 50 GB free with the self-heal age; clock on time; restart in the strip with its ET time", U["disk"]["val"] == "50 GB free" and U["disk"]["age"] is not None
+          and U["clock"]["val"] == "on time" and m["tele"][1]["v"].endswith("ET"), (U["disk"], U["clock"], m["tele"]))
+    check("a. health score counts real LEDs only (not CPU / alerts not sent / restart info / NinjaTrader owned by Ports): 4 of 5", (m["score"]["ok"], m["score"]["of"]) == (4, 5), m["score"])
     check("a. needs you: the PC's need line first with its fix", m["actions"][0]["id"] == "need" and m["actions"][0]["fix"], m["actions"][:1])
     check("a. silent: no green unit, each says 'was', no score, the silent card first", all(u["lvl"] != "mint" and u.get("was") for u in s["units"]) and s["score"] is None
           and s["actions"][0]["id"] == "silent", (s["units"][:2], s["score"]))
@@ -129,7 +130,7 @@ def part_c(shots: bool):
       demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, build: (document.querySelector('.xs-upd code') || {}).textContent || null,
       gap: (() => { const h = document.querySelector('.xs-head'), r = document.querySelector('.xs-rack'); return h && r ? Math.round(r.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : null; })(),
       white: [...document.querySelectorAll('.xs-u.mint .xs-uv')].filter((e) => getComputedStyle(e).color === 'rgb(119, 219, 137)').length, qon: (document.querySelector('.xs-qb[aria-pressed=true]') || {}).textContent || null, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
-      green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-led')).backgroundColor === 'rgb(119, 219, 137)').length,
+      green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-leds i')).backgroundColor === 'rgb(119, 219, 137)').length,
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
     out = {}
@@ -162,7 +163,7 @@ def part_c(shots: bool):
               not re.search(BAD, t) and not any(f in t for f in FRAGS) and o["side"] <= 0 and o["small"] == 0 and not o["errs"],
               {k: o[k] for k in ("side", "small", "errs")} | {"hit": re.findall(r".{15}(?:" + BAD + "|1111|2222).{5}", t)[:3]})
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
-    check("c. demo: 12 rack units, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 12 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 11
+    check("c. demo: 7 blades, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 7 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 6
           and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
     check("c. critic r2: one build chip 'Build bc74f71 · 2.0 days', mint values white (state = LED + chip), no empty gap above the rack with 3D off",
           (D["build"] or "").startswith("Build bc74f71") and D["white"] == 0 and D["gap"] is not None and D["gap"] < 40, {k: D[k] for k in ("build", "white", "gap")})
