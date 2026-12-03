@@ -556,7 +556,7 @@ function glRings(row, specs, money) {
         resize(w, h) { place(w, h); placeM(w, h); if (c.invalidate) c.invalidate(60); },
         dispose() { row.classList.remove('xa-gl', 'xa-flow'); },
       };
-    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
+    }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, backdrop: 0.85, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
   } catch (_) { return null; }   // the posters stay
 }
 
