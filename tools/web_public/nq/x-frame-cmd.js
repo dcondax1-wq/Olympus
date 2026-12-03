@@ -170,6 +170,9 @@
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
     S.root = root; tilt(root);
+    // the Olympus veil hides main#app until OLYMPUS.ready(); nq.js (which called it) loads after the load event, so the veil kept the page
+    // invisible until ~2 s (motion: LCP). Command is truthful ('—' / stand-ins), so lift the veil once it is painted.
+    (w.requestAnimationFrame || setTimeout)(function () { try { var O = w.OLYMPUS; if (O && typeof O.ready === 'function') O.ready(); } catch (e) { /* the veil's own 12 s fallback */ } });
     draw(); model();
     var late = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 400); })(function () { S.late = true; ports(); draw(); }, { timeout: 2500 }); };   // Accounts' summary, Ports' health, the brain mini: after the first paint (motion budget)   // after the first paint (ports' ask: not in the LCP path)
     if (d.readyState === 'complete') late(); else w.addEventListener('load', late, { once: true });
