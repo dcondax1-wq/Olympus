@@ -61,7 +61,8 @@
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
-<link rel="stylesheet" href="x-frame.css?v=3"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
+<link rel="stylesheet" href="x-gl.css?v=1"><link rel="stylesheet" href="x-design.css?v=6"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
+<link rel="stylesheet" href="x-frame.css?v=4"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="../nqdeep.css?v=2" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
 <link rel="stylesheet" href="nqdesk.css?v=14">
 <link rel="stylesheet" href="nqhero.css?v=16">
@@ -91,7 +92,7 @@
     <div class="tags"><a class="nqf-day" id="nqfDay" href="#command" aria-label="Today across the accounts: loading" hidden><b>—</b><small></small></a><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><i aria-hidden="true"></i><b>…</b><small>loading</small></button><span class="nqf-pcslot" data-nq-pc-pill></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts brain market ports journal perf system" data-kit-css="x-design.css?v=6" data-kit-js="x-design.js?v=6" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=1" data-motion-js="x-motion.js?v=1" data-gl-css="x-gl.css?v=1" data-gl-js="x-gl.js?v=1">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts brain market ports journal perf system" data-kit-js="x-design.js?v=6" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=1" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=1">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
     <section class="banner" id="banner" data-level="bad" aria-labelledby="bannerTitle" hidden>
@@ -103,7 +104,7 @@
   </div>
   <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
     <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=1" data-css="x-cockpit.css?v=1" data-module data-h="280" aria-label="Cockpit: the open trade" hidden></section>
-    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=1" data-css="x-chart.css?v=1" data-module data-h="460" data-replaces="chartCard" aria-label="Chart" hidden></section>
+    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=1" data-css="x-chart.css?v=1" data-module data-h="624" data-h-wide="768" data-replaces="chartCard" aria-label="Chart" hidden></section>
     <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
     <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
       <div class="row"><h2 id="chartH">Live chart</h2><span class="ctools"><button type="button" class="btn ctog" id="chart3dBtn" aria-pressed="false" hidden>3D</button><span class="pill" id="chartPill">Loading</span></span></div>
@@ -189,7 +190,7 @@
     </details>
   </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
-    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=1" data-css="x-brain.css?v=1" data-module data-h="560" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
+    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=1" data-css="x-brain.css?v=1" data-module data-h="1150" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
     <!-- nqdash3: what each bot is thinking: before the trade (lean, news, levels, window, what it waits for), in it, after it -->
     <section class="ag-card card" id="thinkCard" aria-labelledby="thinkH">
       <div class="row"><h2 id="thinkH">What the bots are thinking</h2><span class="pill" id="thinkPill"></span></div>
@@ -254,11 +255,11 @@
       <a href="strat.html?s=atlas" style="--c:#b48cf2"><b>ATLAS</b><small>live</small></a>
       <a href="strat.html?s=poseidon" style="--c:#77db89"><b>POSEIDON</b><small>order flow · paper</small></a>
     </nav>
-    <section class="phero" id="pillarsStrip" data-auto="nq" data-toast="0" aria-label="The Four Pillars" hidden>
+<div class="nqf-retired" hidden aria-hidden="true"><section class="phero" id="pillarsStrip" data-auto="nq" data-toast="0" aria-label="The Four Pillars" hidden>
       <div class="ph-head"><b>The Four Pillars</b><span class="ph-acts"><a class="ph-open ph-brain" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" href="../pillars/">Open</a></span></div>
       <div class="ph-stage" aria-hidden="true"></div>
       <nav class="ph-chips"></nav>
-    </section>
+    </section></div>
   </div>
   <div class="nqf-panel" id="nqf-system" data-nqf-panel="system" role="tabpanel" aria-label="System" hidden>
     <section class="nqx-slot" id="nqx-system" data-nqx="system" data-src="x-system.js?v=2" data-css="x-system.css?v=2" data-h="520" data-replaces="qualCard sceneCard" aria-label="System: PC and bot health" hidden></section>
@@ -342,9 +343,8 @@
 <script type="module" src="nq.js?v=r53"></script>
 <script type="module" src="nqchartfeed.js?v=2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
-<script>(function () { function go() { var s = document.getElementById('pillarsStrip'), p = s && s.closest('[data-nqf-panel]'); if (go.d || !s || (p && p.hidden)) return; go.d = 1; import('../pillars/hero.js?v=c12').catch(function () {}); }   /* dash-frame: only once its tab (Perf) is open: hero.js brings three.js + Cinzel */
-  addEventListener('load', function () { setTimeout(go, 400); }); addEventListener('nqx:tab', function () { setTimeout(go, 300); }); })();</script>
-<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=3" defer></script><script src="x-frame-cmd.js?v=2" defer></script><link rel="stylesheet" href="weekahead.css?v=1"><script src="weekahead.js?v=1" defer></script>
+<!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
+<script src="nqnav.js?v=7" defer></script><script src="x-frame.js?v=4" defer></script><script src="x-frame-cmd.js?v=3" defer></script><link rel="stylesheet" href="weekahead.css?v=1"><script src="weekahead.js?v=1" defer></script>
 <link rel="stylesheet" href="biascard.css?v=2"><script defer src="biascard.js?v=2"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
 </body>
 </html>

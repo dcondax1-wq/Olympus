@@ -104,8 +104,9 @@
   function kit() {   // design v6 (+ its icons), x-motion and x-gl: classic scripts, before any lane (gl before brain / ports / market mount)
     if (kitP) return kitP;
     var soft = function () { /* optional: the shell keeps its own look / motion / CSS depth */ }, ps = [];
-    if (have('design')) { addCss(attr('data-kit-css'), 'design'); if (attr('data-kit-js') && !(w.NQX && w.NQX.design)) ps.push(addJs(attr('data-kit-js'), false).then(paintIcons, soft)); }
-    if (have('icons') && attr('data-icons-js') && !(w.NQX && w.NQX.icons)) ps.push(addJs(attr('data-icons-js'), false).then(paintIcons, soft));
+    var icons = have('icons') && attr('data-icons-js') && !(w.NQX && w.NQX.icons) ? addJs(attr('data-icons-js'), false).then(paintIcons, soft) : Promise.resolve();
+    ps.push(icons);
+    if (have('design')) { addCss(attr('data-kit-css'), 'design'); if (attr('data-kit-js') && !(w.NQX && w.NQX.design)) ps.push(icons.then(function () { return addJs(attr('data-kit-js'), false); }).then(paintIcons, soft)); }   // icons before the design kit (design v6)
     if (have('motion')) { addCss(attr('data-motion-css'), 'motion'); if (attr('data-motion-js') && !(w.NQX && w.NQX.motion)) ps.push(addJs(attr('data-motion-js'), false).then(null, soft)); }
     if (have('gl')) { addCss(attr('data-gl-css'), 'gl'); if (attr('data-gl-js') && !(w.NQX && w.NQX.gl)) ps.push(addJs(attr('data-gl-js'), false).then(glFeed, soft)); }
     kitP = Promise.all(ps).then(function () {});
@@ -186,7 +187,7 @@
     if (!lane || S.mounted[lane] || nolanes) return;
     if (!slot.getAttribute('data-src') && !(w.NQX && w.NQX[lane] && w.NQX[lane].mount)) return;
     S.mounted[lane] = 1;
-    slot.hidden = false; slot.classList.add('nqx-wait'); slot.style.minHeight = (+slot.getAttribute('data-h') || 240) + 'px';
+    slot.hidden = false; slot.classList.add('nqx-wait'); slot.style.minHeight = (+(wide() && slot.getAttribute('data-h-wide')) || +slot.getAttribute('data-h') || 240) + 'px';   // the lane's own skeleton height (CLS)
     if (io) io.observe(slot); else load(slot);
   }
   function wake3d(p) {   // the page's inert 3D loaders (type text/x-nqf-lazy) whose card is in this panel: now a real lazy3d tag (it waits until near)
@@ -440,6 +441,6 @@
     ambient();
     html.classList.add('nqf-ready');
   }
-  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday };
+  w.NQF = { TABS: TABS, DOCK: DOCK, tabOf: tabOf, verdict: verdict, show: show, current: function () { return S.tab; }, ctx: ctx, mount: mountSlot, need: need, SHIM: SHIM, verdictNow: function () { return S.verdict; }, doneToday: doneToday, have: have, addJs: addJs, base: base };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
