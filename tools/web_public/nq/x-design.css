@@ -317,3 +317,6 @@ html.x-lowpower .x-card, html[data-motion=low] .x-card, html.x-lowpower .x-holo,
 .x-btn--ghost { background: transparent; border-color: rgba(190, 150, 255, .3); box-shadow: none; }
 /* text that sits on the world (not in a panel) keeps a dark halo so it reads over bright 3D */
 .x-sechead__t, .x-sechead__t h2 { text-shadow: 0 1px 2px #000, 0 0 14px rgba(0, 0, 0, .9); }
+/* gl direct mode: .nqgl-hole on a 3D view's ancestors = clear (no fill, blur, texture, glow pool); brackets + edge stay */
+.x-card.nqgl-hole, .x-holo.nqgl-hole { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nqgl-hole > .x-holo-tex, .nqgl-hole > .x-hero__floor, .nqgl-hole > .x-scan { display: none; }

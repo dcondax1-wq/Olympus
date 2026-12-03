@@ -757,6 +757,15 @@
     return { demo: DEMO, sheet: shDemo, hero: h };
   }
 
+  /* gl station flights: window 'nqx-gl-station' fires at the start of the 340 ms flight; on arrival the panels on screen re-run the edge sweep + scan */
+  W.addEventListener('nqx-gl-station', function () {
+    if (reduced()) return;
+    setTimeout(function () {
+      var vh = W.innerHeight || 800, list = D.querySelectorAll('.x-card, .x-holo');
+      for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (r.bottom > 0 && r.top < vh && r.width) scan(list[i]); }
+    }, 340);
+  });
+
   NQX.design = {
     version: '7.0.0', mount: mount, holo: holo, scan: scan, decode: decode, parallax: parallax, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,

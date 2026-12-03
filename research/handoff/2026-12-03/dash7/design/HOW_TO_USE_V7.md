@@ -40,3 +40,5 @@ All of it is transform/opacity only. Loops: only the `live` edge (one per screen
 - Depth reads in a still: z1 dim (smaller blur, faint brackets), z2 default, z3 bright rim + inner top glow + a 1 px violet/gold chromatic edge split + a deep shadow.
 - Every panel head gets a mono micro row: pass `micro: 'SRC <real source>'`. No invented IDs or hashes (truth rule).
 - Buttons are holo (outline + glow, mono caps); gold is an accent outline, not a solid fill.
+- Station flights: x-design listens for gl's window event `nqx-gl-station`. On arrival (340 ms) every panel on screen re-runs the edge sweep and scan by itself, so lanes do nothing.
+- gl direct mode: `.nqgl-hole` (set by x-gl) clears a card's fill, blur, texture and glow pool; brackets and the edge light stay.

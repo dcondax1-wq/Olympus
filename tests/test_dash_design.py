@@ -181,6 +181,10 @@ def browser():
                           getComputedStyle(c.querySelector('.x-big__usd')).fontFamily.split(',')[0]]; }""")
             check(tag + " v7 holo: every card has the edge light + HUD brackets + ruler + scan line; the hero is z3 with a live edge; data in the mono font",
                   hol[:4] == [True, True, True, "3"] and hol[4] and "JetBrains Mono" in hol[5], hol)
+            st = p.evaluate("""() => new Promise(res => { document.querySelectorAll('.x-scan.is-run').forEach(s => s.classList.remove('is-run'));
+                  dispatchEvent(new CustomEvent('nqx-gl-station', {detail: {name: 'command'}}));
+                  setTimeout(() => res(document.querySelectorAll('.x-scan.is-run').length), 420); })""")
+            check(tag + " v7 station: a gl 'nqx-gl-station' flight re-runs the scan on the panels on screen after 340 ms", st >= 1, st)
             p.click("[data-xl=scan]")
             p.wait_for_timeout(80)
             sc = p.evaluate("[...document.querySelectorAll('.x-scan.is-run')].length")
