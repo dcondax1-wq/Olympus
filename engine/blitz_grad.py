@@ -283,12 +283,21 @@ def evaluate(trades: list, cfg: dict | None = None, prev: dict | None = None, no
     v = {k: v[k] for k in ("state", "checks", "why")}
     prev = prev if isinstance(prev, dict) else {}
     out = {"v": 1, "t": int(now), "rule": rule, "gate": gate, "stats": st, **v}
-    if prev.get("state") in ("graduated", "shelved") and (prev.get("rule") or "g1") == rule:   # never carried across rules
-        out.update({k: prev.get(k) for k in ("state", "why", "since", "card")})
+    # a reached state is kept PER RULE (red team 2026-12-02: g1 shelved -> g2 -> back to g1 + winners used to re-score into a
+    # graduation): by_rule[rule] holds each rule's graduation / shelving once reached; never carried from one rule to the other
+    keep = ("state", "why", "since", "card")
+    by = {r: dict(x) for r, x in (prev.get("by_rule") or {}).items() if r in RULES and isinstance(x, dict)}
+    if prev.get("state") in ("graduated", "shelved"):
+        by.setdefault(prev.get("rule") or "g1", {k: prev.get(k) for k in keep})       # files written before by_rule existed
+    if (by.get(rule) or {}).get("state") in ("graduated", "shelved"):
+        out.update({k: by[rule].get(k) for k in keep})
     elif v["state"] in ("graduated", "shelved"):
         out["since"] = dt.datetime.fromtimestamp(now).strftime("%Y-%m-%d")
         if v["state"] == "graduated":
             out["card"] = card(st, cfg, out["since"])
+        by[rule] = {k: out.get(k) for k in keep}
+    if by:
+        out["by_rule"] = by
     out["line"] = line(out)
     return out
 

@@ -135,6 +135,20 @@ def main() -> int:
     g4 = G.evaluate(trades(pattern(80, 0.5, -0.4, 3) + [-1.0] * 13), {"grad_rule": "g2"}, g3, 1_800_400_000)
     check("d. a g2 graduation is kept once reached (pre-registered)", g3["state"] == "graduated" and g4["state"] == "graduated", g4["state"])
 
+    # red team 2026-12-02 (lead): g1 shelved -> switch to g2 -> back to g1 + 40 winners must stay SHELVED (a reached state is kept per rule)
+    bad16 = trades(pattern(16, 0.4, -0.93, 2))                       # PF < 0.90 after 15 trades: the old rule shelves
+    s1 = G.evaluate(bad16, {}, None, 1_800_000_000)
+    s2 = G.evaluate(bad16, {"grad_rule": "g2"}, s1, 1_800_100_000)
+    s3 = G.evaluate(bad16 + trades(pattern(60, 1.0, -0.3, 5), start=1_900_000_000), {}, s2, 1_800_200_000)
+    check("d. repro: g1 shelved -> g2 (collecting) -> back to g1 + winners: still SHELVED, no card",
+          s1["state"] == "shelved" and s2["state"] == "collecting" and s3["state"] == "shelved" and not s3.get("card"),
+          (s1["state"], s2["state"], s3["state"]))
+    gg = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {"grad_rule": "g2"}, None, 1_800_000_000)
+    gb = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {}, gg, 1_800_100_000)
+    gc = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {"grad_rule": "g2"}, gb, 1_800_200_000)
+    check("d. a g2 graduation survives a round trip through g1 (card kept)", gc["state"] == "graduated" and gc.get("card")
+          and gc.get("since") == gg.get("since"), (gb["state"], gc["state"]))
+
     n_ok = sum(RES)
     print(f"\n{n_ok}/{len(RES)} passed")
     return 0 if n_ok == len(RES) else 1
