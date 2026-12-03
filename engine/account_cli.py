@@ -254,7 +254,8 @@ def funded_cap_note(stage: str = "eval", rows=None) -> str | None:
         n = int(s["funded"]) + int(s["evals"]) + 1                 # every eval passing, this new account included
         if n < cap:
             return None
-        return (f"MFFU funded cap: {s['funded']} funded + {int(s['evals']) + (1 if stage == 'eval' else 0)} evals = {n} if all pass, "
+        return (f"MFFU funded cap: {int(s['funded']) + (0 if stage == 'eval' else 1)} funded + "
+                f"{int(s['evals']) + (1 if stage == 'eval' else 0)} evals = {n} if all pass, "
                 f"MFFU allows {cap} in all" + (": one pass would wait for a free slot" if n > cap else ": this fills the last slot"))
     except Exception:
         return None
