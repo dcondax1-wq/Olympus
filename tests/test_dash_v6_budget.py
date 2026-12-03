@@ -49,9 +49,10 @@ BASE_FILES: set = set()   # with --base: the web files on the base ref; a lane's
 
 def overlay_heads(tmp: str) -> dict:
     """origin/dash-frame's v5.html + x-frame.*, then each origin/dash-<lane>'s own nq/x-<lane>* / lab-<lane>.html / vendor files on top"""
-    git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*", "+refs/heads/dash7-*:refs/remotes/origin/dash7-*")
-    pick: dict = {}   # lane -> branch: dash7-<lane> (v7) wins over dash-<lane>
-    for pre in ("dash-", "dash7-"):
+    git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*", "+refs/heads/dash7-*:refs/remotes/origin/dash7-*",
+        "+refs/heads/dash8-*:refs/remotes/origin/dash8-*")
+    pick: dict = {}   # lane -> branch: dash8-<lane> (v8) wins over dash7-<lane> (v7) over dash-<lane>
+    for pre in ("dash-", "dash7-", "dash8-"):
         for r in git("branch", "-r", "--list", f"origin/{pre}*").split():
             br = r.strip().split("/", 1)[1]
             pick[br[len(pre):]] = br
@@ -464,6 +465,8 @@ def main() -> int:
     try:
         if "--v7" in a:   # BUDGET v7 (dash7 brief): 700 KB / 45 requests, 3D lanes 140 KB
             BUDGET.update(first_kb=700, first_req=45, lane3d_kb=140)
+        if "--v8" in a:   # BUDGET v8 (lead 2026-12-03 20:44Z): 750 KB / 48 requests, LCP < 2.0 s, CLS < 0.05, 1 WebGL, no long task > 120 ms
+            BUDGET.update(first_kb=750, first_req=48, lane3d_kb=140)
         if "--base" in a:
             bdir = tempfile.mkdtemp(prefix="v6base-")
             ROOTWEB[0] = base_tree(a[a.index("--base") + 1], bdir)
