@@ -55,7 +55,7 @@ def overlay_heads(tmp: str) -> dict:
     got: dict = {}
     for lane, br in sorted(pick.items()):
         names = "|".join(re.escape(n) for n in [lane] + EXTRA.get(lane, []))
-        own = re.compile(rf"^{re.escape(NQREL)}(x-(?:{names})[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
+        own = re.compile(rf"^{re.escape(NQREL)}(x-(?:{names})[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*|{re.escape(lane)}(?:_[a-z0-9_]+)?\.json)$")
         frame_page = re.compile(rf"^{re.escape(NQREL)}(v5\.html|fixture\.json)$")
         vendor = re.compile(rf"^{re.escape(NQREL)}vendor/")
         sha = git("rev-parse", "--short", "origin/" + br).strip()
@@ -141,6 +141,10 @@ def serve(over: str = ""):
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
 
 
+# data files the lead creates at landing (lead decision 12-03): a 404 for these is reported apart, not as a page error
+LANDING_FILES = ("/nq/worlds_bars.json", "/nq/core.json")
+
+
 def lane_of(url: str) -> str | None:
     m = re.search(r"/nq/x-([a-z0-9]+)[.-]", url)
     return m.group(1) if m else None
@@ -218,6 +222,9 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             def con(m):
                 if m.type == "error":
                     u = (m.location or {}).get("url", "")
+                    if "404" in m.text and any(f in u.split("?")[0] for f in LANDING_FILES):
+                        R.setdefault("landing", []).append(u.split("?")[0][-40:])
+                        return
                     R["errors"].append(m.text[:140] + (" @ " + u[-50:] if u else ""))
             pg.on("console", con)
             pg.on("pageerror", lambda e: R["errors"].append("page: " + str(e)[:160]))
@@ -339,7 +346,8 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             ("native-only slow frames > 120 ms (info)", sum(1 for x in R.get("loaf", []) if x[1] > 120) - js_long(R), "info", True),
             ("WebGL contexts (whole run)", R["gl"], f"<= {BUDGET['gl']}", R["gl"] <= BUDGET["gl"]),
             ("JS heap MB (end)", R["heap_mb"], "info", True),
-            ("console / page errors", len(R["errors"]), "0", not R["errors"])]
+            ("console / page errors", len(R["errors"]), "0", not R["errors"]),
+            ("404 on files made at landing (info)", len(R.get("landing", [])), "info", True)]
     print(f"{'what':34} {'value':>14}  {'budget':>8}")
     for name, v, bud, ok in rows:
         print(f"{name:34} {str(v):>14}  {bud:>8}  {mark(ok)}")
