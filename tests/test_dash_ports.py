@@ -5,8 +5,7 @@
   a. truth on the site's REAL files with the clock pinned to Thu 2026-12-03 10:00 ET: trades.json STALE with its date (Nov 18),
      the brief + liquidity map STALE (Dec 1), the VIX / regime / bias port STALE with the regime part dated Nov 27, nothing green
      without a date; the header score counts only LIVE ports
-  b. the stream ports: a PC post 5 min old = LIVE, 2 h = LATE, 5 h = STALE, none = DOWN; NinjaTrader closed = DOWN,
-     connect-on-startup off = CHECK (as pchealth_core); trading-day maths over a weekend + the Thanksgiving closure
+  b. the stream ports: a PC post 5 min old = LIVE, 2 h = LATE, 5 h = STALE, none = DOWN; trading-day maths over a weekend + the Thanksgiving closure
   c. browser 390 x 844 (+ 1440): no BLITZ / acctc / 6+ digit id on screen even when the post carries them, no sideways scroll,
      no console error, GET only; reduced motion = no SVG pulses; tap opens "what it feeds / why"
   d. static: no innerHTML, OLYMPUS NIGHT colours only (no cyan / brown / olive)
@@ -91,7 +90,7 @@ const out = {};
       const C = window.NQX.ports.core, st = (raw, id) => C.evaluate(raw, now).find((x) => x.id === id);
       return {
         pc5: st({ lite: f5 }, 'pc').state, pc2h: st({ lite: f2h }, 'pc').state, pc5h: st({ lite: f5h }, 'pc').state, pcNone: st({ lite: null }, 'pc').state,
-        ntLive: st({ lite: f5 }, 'nt').state, ntOff: st({ lite: ntOff }, 'nt').state, ntAuto: st({ lite: ntAuto }, 'nt').state, ntStale: st({ lite: f5h }, 'nt').state,
+        hasNt: C.PORTS.some((x) => x.id === 'nt'),
         barsNone: st({ bars: null }, 'bars').state, bars10: st({ bars: { rt: now / 1000 - 600, b: [1, 2] } }, 'bars').state,
         // Thanksgiving (Thu 11-26) is closed: Wed 11-25 -> Fri 11-27 = 1 trading day
         thx: C.behind('2026-11-25', '2026-11-27'), wkend: C.behind('2026-12-04', '2026-12-07'),
@@ -137,7 +136,7 @@ const out = {};
         .map((u) => fetch(u).then((r) => r.json()))).then((v) => {
         const [brief, econ, week, liq, vol, regime, bias, trades, review, health, home] = v;
         window.NQX.ports.mount(document.getElementById('ports'), { now, raw: { lite, bars: { rt: now / 1000 - 400, b: new Array(720) }, brief, econ, week, liq, vol, regime, bias, trades, review, health, home,
-          site: { ver: 'v243', ms: now - 3600e3 }, arrivals: { pc: T, nt: T, bars: T.slice(8) } } });
+          site: { ver: 'v243', ms: now - 3600e3 }, arrivals: { pc: T, bars: T.slice(8) } } });
       });
     }, [+now, fresh(240, { ck: { srv: 1, nt: [1, 1, 0] } })]);
     await p.waitForTimeout(800);
@@ -163,7 +162,7 @@ def main():
         return finish()
     o = json.loads(r.stdout.strip().splitlines()[-1])
     a = {x["id"]: x for x in o["a"]}
-    check("a 15 ports", len(a) == 15, list(a))
+    check("a 14 ports", len(a) == 14, list(a))
     check("a trades.json STALE · Nov 18", a["trades"]["state"] == "stale" and a["trades"]["label"] == "STALE · Nov 18", a["trades"])
     check("a brief STALE · Dec 1", a["brief"]["label"] == "STALE · Dec 1", a["brief"])
     check("a liquidity map STALE · Dec 1", a["liq"]["label"] == "STALE · Dec 1", a["liq"])
@@ -171,9 +170,9 @@ def main():
     check("a VIX/regime/bias STALE, regime part Nov 27", a["vol"]["state"] == "stale" and parts.get("Regime", {}).get("date") == "Nov 27"
           and parts["Regime"]["state"] == "stale", a["vol"])
     check("a bias part dated + stale", parts.get("Bias", {}).get("state") == "stale" and parts["Bias"]["date"], parts.get("Bias"))
-    check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "nt", "bars")), [a[k] for k in ("pc", "nt", "bars")])
+    check("a no PC = PC / NT / bars not live", all(a[k]["state"] in ("down", "unknown") for k in ("pc", "bars")), [a[k] for k in ("pc", "bars")])
     live = sum(1 for x in a.values() if x["state"] == "live")
-    check("a header score counts LIVE only", re.search(rf"(?<!\d){live}\s*of 15", o["a_head"] or "") is not None, (live, o["a_head"]))
+    check("a header score counts LIVE only", re.search(rf"(?<!\d){live}\s*of 14", o["a_head"] or "") is not None, (live, o["a_head"]))
     check("a every non-live port says when", all(x["label"] != "LIVE" or x["state"] == "live" for x in a.values()))
     check("a tap opens feeds + why", not o["a_more_hidden"] and "Feeds" in o["a_more"] and "Why" in o["a_more"], o["a_more"])
     check("a GET only", set(o["a_methods"]) <= {"GET"}, o["a_methods"])
@@ -182,14 +181,14 @@ def main():
     check("a live pulses only on live/late cables", o["a_pulses"] == sum(1 for x in a.values() if x["state"] in ("live", "late", "warn")), o["a_pulses"])
     b = o["b"]
     check("b PC 5 min LIVE / 2 h LATE / 5 h STALE / none DOWN", (b["pc5"], b["pc2h"], b["pc5h"], b["pcNone"]) == ("live", "late", "stale", "down"), b)
-    check("b NT live / closed DOWN / auto-off CHECK / old post STALE", (b["ntLive"], b["ntOff"], b["ntAuto"], b["ntStale"]) == ("live", "down", "warn", "stale"), b)
+    check("b NinjaTrader is System's (no NT port here)", not b["hasNt"], b)
     check("b bars none DOWN, 10 min LIVE", (b["barsNone"], b["bars10"]) == ("down", "live"), b)
     check("b Thanksgiving + weekend trading days", b["thx"] == 1 and b["wkend"] == 1, b)
     check("b Saturday: brief due Fri, last close Fri", b["satDue"] == "2026-12-04" and b["satClose"] == "2026-12-04", b)
     check("b ticks live / off DOWN / old STALE with date", b["ticksOk"] == "live" and b["ticksOff"] == "down" and b["ticksOld"]["label"] == "STALE · Nov 24", b)
     check("b roll in 7 days LIVE, in 2 days CHECK", b["roll7"]["state"] == "live" and "in 7 days" in b["roll7"]["value"] and b["roll2"] == "warn", b)
     h = o["b_health"] or {}
-    check("b health(): same model, worst named", h.get("total") == 15 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name"), h)
+    check("b health(): same model, worst named", h.get("total") == 14 and isinstance(h.get("live"), int) and h.get("worst", {}).get("name"), h)
     check("b health(): matches the section's count", h.get("live") == sum(1 for x in a.values() if x["state"] == "live"), (h, [x["state"] for x in a.values()]))
     check("b not asked = NO DATE, failed = DOWN, no date = NO DATE", (b["notAsked"], b["failed"], b["nodate"]) == ("unknown", "down", "unknown"), b)
     t = o["b_text"] or ""

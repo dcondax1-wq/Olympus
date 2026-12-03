@@ -77,9 +77,6 @@
     { id: 'bars', name: 'Chart posts', short: 'BARS', src: 'ntfy le-bars', cadence: 'every 15 min', kind: 'stream',
       feeds: 'Trade chart + cockpit: the last NQ 5-min bars and open trades.',
       why: 'Without them the chart is frozen at the last post.' },
-    { id: 'nt', name: 'NinjaTrader', short: 'NT', src: 'PC post (ck.nt)', cadence: 'with each PC post', kind: 'stream',
-      feeds: 'The bot\'s orders: every live trade goes through it.',
-      why: 'Closed or disconnected = no trades, whatever the signals say.' },
     { id: 'ticks', name: 'Tick recorder', short: 'TICKS', src: 'PC post (tr: engine/tickrec)', cadence: 'each session (NinjaTrader ticks)', kind: 'daily',
       feeds: 'Order-flow research: the tick days behind the order-flow studies.',
       why: 'Missed days leave holes no one can record later.' },
@@ -128,6 +125,7 @@
     var a = nowS - tS, live = every ? Math.max(STREAM_LIVE, 2.4 * every) : STREAM_LIVE;
     return { state: a <= live ? 'live' : a <= STREAM_LATE ? 'late' : 'stale', age: a };
   }
+  // NinjaTrader is machine state: it lives in System (lane split 12-03), never here.
   // one port's verdict for a "daily" file: its day vs the day it should carry
   function daily(w, due, missing) {
     if (missing) return { state: 'down' };
@@ -155,18 +153,6 @@
           var ck = isObj(L) && isObj(L.ck) ? L.ck : {}, rep = isObj(L) && isObj(L.reporter) ? L.reporter : {};
           var srv = ck.srv != null ? !!ck.srv : rep.server != null ? !!rep.server : null;
           r.value = !L ? 'No post from the PC reached the phone.' : srv === false ? 'Bot server not answering.' : srv ? 'Bot server answers.' : 'Post received; bot state not sent.';
-        } else if (P.id === 'nt') {
-          var tn = postT(L), sn = stream(tn, nowS, null), nt = isObj(L) && isObj(L.ck) && Array.isArray(L.ck.nt) ? L.ck.nt : null;
-          var rn = isObj(L) && isObj(L.reporter) ? L.reporter.nt : null;
-          r.age = sn.age;
-          if (!L) { r.state = L === undefined ? 'unknown' : 'down'; r.value = 'No PC post: NinjaTrader state unknown.'; }
-          else if (!nt && rn == null) { r.state = 'unknown'; r.value = 'The PC did not say.'; }
-          else {
-            var run = nt ? nt[0] : rn ? 1 : 0, conn = nt ? nt[1] : rn ? 1 : 0, auto = nt ? nt[2] : null;
-            r.value = run === 0 ? 'NinjaTrader is closed.' : conn === 0 ? 'Running, not connected.' : auto === 0 ? 'Running + connected; connect-on-startup off.' : 'Running + connected.';
-            r.state = run === 0 || conn === 0 ? 'down' : sn.state !== 'live' ? sn.state : auto === 0 ? 'warn' : 'live';   // auto off = amber, as pchealth_core   // an old post = old news about NT
-            if (sn.state !== 'live' && run !== 0 && conn !== 0) r.value += ' (as of the last post)';
-          }
         } else if (P.id === 'bars') {
           var B = raw.bars, tb = isObj(B) ? num(B.rt) || num(B.t) : null, sb = stream(tb, nowS, null);
           r.state = B === undefined ? 'unknown' : sb.state; r.age = sb.age;
@@ -366,7 +352,7 @@
       if (!isObj(feed) || !feed.topic) return { bars: null, arrivals: {} };
       var bt = feed.bars_topic || feed.topic + '-bars';
       return Promise.all([readTopic(topicUrl(feed, feed.topic, '12h'), ['le-live']), readTopic(topicUrl(feed, bt, '12h'), ['le-bars'])]).then(function (x) {
-        return { bars: x[1] ? x[1].newest : null, arrivals: { pc: x[0] ? x[0].times : null, nt: x[0] ? x[0].times : null, bars: x[1] ? x[1].times : null } };
+        return { bars: x[1] ? x[1].newest : null, arrivals: { pc: x[0] ? x[0].times : null, bars: x[1] ? x[1].times : null } };
       });
     }, function () { return { bars: null, arrivals: {} }; });
   }
