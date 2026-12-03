@@ -383,8 +383,10 @@
         // gl-on = the view is live but has not drawn yet: its box sits UNDER the rack top (no gap, invisible) so the engine can size it;
         // has-gl = it drew a frame: the rack scene shows above the units. Poster (3D off) = our CSS-3D rack, neither class.
         view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; }, function () { stage.classList.add('has-gl'); }), {
-          poster: function () { stage.classList.remove('has-gl', 'gl-on'); return function () { stage.classList.add('gl-on'); }; }
+          poster: function () { stage.classList.remove('has-gl', 'gl-on'); return function () { stage.classList.add('gl-on'); }; },
+          host: stage   // gl: the card the view sits in (it lets the card's glass through)
         });
+        glHost.addEventListener('nqx-gl-drawn', function () { stage.classList.add('has-gl'); });   // the engine's own first-frame signal too
         stage.classList.add('gl-on');
         if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality === 'off') stage.classList.remove('has-gl', 'gl-on'); });
       } catch (e) { view = null; }
