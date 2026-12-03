@@ -417,8 +417,9 @@
     var started = false;
     function start() {
       if (started) return; started = true;
-      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; el.removeAttribute('aria-busy'); draw(); })
-        .catch(function () { S.data = {}; el.removeAttribute('aria-busy'); draw(); });
+      // nothing heavy inside the fetch callback: the maths and the build run in later slices
+      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; later(function () { el.removeAttribute('aria-busy'); draw(); }); })
+        .catch(function () { S.data = {}; later(function () { el.removeAttribute('aria-busy'); draw(); }); });
     }
     if ('IntersectionObserver' in root && !ctx.eager) {
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
@@ -444,6 +445,8 @@
       [].concat(body).forEach(function (n) { if (n) c.appendChild(n); });
       return c;
     }
+    function later(fn) { if (root.requestIdleCallback) root.requestIdleCallback(fn, { timeout: 250 }); else setTimeout(fn, 16); }
+    function nextFrame(fn) { if (root.requestAnimationFrame) root.requestAnimationFrame(fn); else setTimeout(fn, 16); }
     function draw() {
       var R = core.room(S.data || {}, { acct: S.acct });
       R.payouts = core.payouts(S.data || {}, R);
@@ -464,11 +467,11 @@
         while (i < parts.length) {
           var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]);
           if (phs[i].parentNode === el) el.replaceChild(node, phs[i]); i++;
-          if (first && Date.now() - t0 > 6) break;
+          if (first) break;                              // first open: exactly one card per frame
         }
         if (i < parts.length) { if (root.requestAnimationFrame) requestAnimationFrame(step); else setTimeout(step, 16); }
       }
-      step();
+      if (first) nextFrame(step); else step();          // first open: the maths had this slice; the cards start next frame
     }
     function emptyCard() {
       var c = h('section', 'xp-glass xp-empty');
@@ -542,7 +545,7 @@
       }
       function at(ev) {
         var r = stage.getBoundingClientRect(); if (!r.width) return; var fx = (ev.clientX - r.left) / r.width;
-        if (S.gl && S.gl.pick && !poster) { show(S.gl.pick(fx)); return; }
+        if (S.gl && S.gl.pick && !poster) { var pi = S.gl.pick(fx); if (pi != null) { show(pi); return; } }
         show(Math.round((fx - 0.06) / 0.88 * (n - 1)));
       }
       // 3D: drag = rotate the ribbon, a tap = that day; 2D poster: drag scrubs
@@ -562,7 +565,17 @@
       function drawPoster() { if (!poster) { poster = posterRibbon(stage, pts, R.payouts); if (S.scrub != null) poster.mark(S.scrub); } return dropPoster; }
       drawPoster();
       var M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
-      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { S.gl = null; } }
+      if (G && typeof G.view === 'function' && !low) {
+        // the 3D view starts in an idle slice after its card is on screen (the poster shows meanwhile)
+        var gen0 = S.gen, api = { mark: function (i) { api.idx = i; if (api.real) api.real.mark(i); }, dispose: function () { api.dead = true; if (api.real) api.real.dispose(); },
+          pick: function (fx) { return api.real && api.real.pick ? api.real.pick(fx) : null; }, rot: function (dx, dy) { if (api.real && api.real.rot) api.real.rot(dx, dy); } };
+        S.gl = api;
+        later(function () {
+          if (api.dead || gen0 !== S.gen || !stage.isConnected) return;
+          try { api.real = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { api.real = null; }
+          if (api.real && api.idx != null) api.real.mark(api.idx);
+        });
+      }
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
     }
