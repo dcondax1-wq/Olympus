@@ -314,8 +314,12 @@
       arr(tj.trades).forEach(function (t) { if (isObj(t) && t.src === 'live' && isDay(t.day) && (!f0 || t.day < f0)) f0 = t.day; });
       if (f0 && up.length) iv.push([f0, up[up.length - 1]]); }
     if (isObj(wr) && isDay(wr.today)) { var ks = arr(wr.weeks).map(function (w) { return isObj(w) ? w.key : null; }).filter(isDay).sort(); if (ks.length) iv.push([ks[0], wr.today]); }
-    if (isObj(lite) && isObj(lite.at)) {                                   // the PC keeps the newest fills per account: covered from the latest first-fill on
-      var firsts = arr(lite.at.a).map(function (a) { var d = null; arr(isObj(a) && a.tr).forEach(function (r) { var e = Array.isArray(r) && okN(+r[0]) ? et(+r[0]) : null; if (e) { var c = cmeDay(e); if (!d || c < d) d = c; } }); return d; }).filter(isDay).sort();
+    if (isObj(lite) && isObj(lite.at)) {
+      // the PC keeps the newest N fills per account: an account with a FULL list may have dropped older ones, so the post covers
+      // from the latest first-fill among full lists; a short list is the account's whole window and does not limit it
+      var lists = arr(lite.at.a).filter(isObj).map(function (a) { return arr(a.tr).filter(function (r) { return Array.isArray(r) && okN(+r[0]); }); });
+      var cap = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
+      var firsts = lists.filter(function (l) { return l.length && l.length >= cap; }).map(function (l) { var d = null; l.forEach(function (r) { var e = et(+r[0]); if (e) { var c = cmeDay(e); if (!d || c < d) d = c; } }); return d; }).filter(isDay).sort();
       var tt = okN(+lite.at.t) ? et(+lite.at.t) : null;
       if (firsts.length && tt) iv.push([firsts[firsts.length - 1], tt.day]);
     }
@@ -468,7 +472,9 @@
       var lt = R.all.length ? R.all[R.all.length - 1] : null, sub = lt ? R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day) : 'No closed trade yet';
       var D = KIT();
       if (gapWord) sub += ' · ' + gapWord;
-      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub, right: ageEl(R) }); sh.classList.add('xp-sechead'); w.appendChild(sh); }
+      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub }); sh.classList.add('xp-sechead');
+        var sp = sh.querySelector('p'); if (sp) { sp.classList.add('xp-subrow'); var sx = h('span', 'xp-subtx', sub); sp.textContent = ''; sp.appendChild(sx); sp.appendChild(ageEl(R)); } else sh.appendChild(ageEl(R));
+        w.appendChild(sh); }
       else {
         w.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
         w.appendChild(h('p', 'xp-sub', sub));
@@ -512,11 +518,10 @@
         if (!n) return; i = Math.max(0, Math.min(n - 1, i)); S.scrub = i;
         var p = pts[i];
         while (read.firstChild) read.removeChild(read.firstChild);
-        read.appendChild(h('b', null, DOW[dayDow(p.day)] + ' ' + md(p.day)));
-        read.appendChild(h('span', tone(p.usd), money(p.usd, true)));
-        read.appendChild(h('span', 'flat', 'total'));
-        read.appendChild(h('span', tone(p.cum), money(p.cum, true)));
-        if (p.dd < 0) read.appendChild(h('span', 'dn', 'DD ' + money(p.dd)));
+        var td = et(Date.now() / 1000), whole = function (v) { return money(Math.round(v), true); };
+        read.appendChild(h('b', null, td && td.day === p.day ? 'Today' : DOW[dayDow(p.day)] + ' ' + md(p.day)));
+        read.appendChild(h('span', tone(p.usd), whole(p.usd)));
+        if (p.dd < 0) read.appendChild(h('span', 'dn', '· DD ' + money(Math.round(p.dd))));
         if (S.gl && S.gl.mark) S.gl.mark(i);
         if (poster) poster.mark(i);
       }
