@@ -39,11 +39,14 @@
     return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
   }
   /** the hero's day $ first (lead 16:20): accounts' x-accounts-day.js (4.6 KB, 1 import, the PC post fetch shared with the page), modulepreloaded */
-  function day() {
+  function day() {   // accounts c3cad22d: the module fetches nothing; it gets the SAME inputs as the wall (home.json from NQ_EARLY + the PC post the page holds)
     var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
-    var go = function () { var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
-      X.get({ base: N.base || './' }).then(function (r) { S.D = r && typeof r === 'object' ? r : false; paint(); }, function () { S.D = false; paint(); }); };
-    N.addJs((N.base || '') + 'x-accounts-day.js?v=1', true).then(go, function () { S.D = false; paint(); });
+    var Q = w.NQ_FEED, cap = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]).then(null, function () { return null; }); };
+    var home = cap(N.ctx.feed.json('../home.json'), 6000), post = Q && Q.latest ? cap(Promise.resolve().then(function () { return Q.latest(); }), 3000) : Promise.resolve(null);
+    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=2', true), home, post]).then(function (r) {
+      var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
+      return Promise.resolve(X.get({ home: r[1], post: r[2] })).then(function (v) { S.D = v && typeof v === 'object' ? v : false; paint(); });
+    }).then(null, function () { S.D = false; paint(); });
   }
   function model() {
     var N = w.NQF; if (!N || S.busy || !S.late) return;   // the full Accounts model (rings, tiles) after the load event; the hero's $ comes from day() first
