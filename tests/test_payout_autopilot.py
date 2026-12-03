@@ -162,6 +162,9 @@ def part_e():
     check("e. #20 a $6,400 funded Rapid day: phone card STOP row 'no more trades today ... LIVE at $10,000'", vg["guard"] == "live_day"
           and bl["stop"] and "LIVE" in bl["line"] and "$10,000" in bl["line"], bl)
     check("e. #20 a $5,900 day: no guard", PA.rapid(rap(False, today_net=5900.0), "rapid")["guard"] is None)
+    ve = PA.rapid(rap(False, stage="eval", today_net=6400.0), "rapid")
+    check("e. #20 a Rapid EVAL at $6,400: no live guard (the $10k live move is a sim-funded rule)", ve["guard"] is None
+          and not ve["near_live"], ve)
     check("e. #20 a ready payout + a $6,400 day: the guard row wins on the card", PA.block([PA.rapid(rap(True, today_net=6400.0), "rapid")])["rows"][0]["stop"])
     ag = PA.alerts([vg], sess)
     check("e. #20 the alert names MFFU's rule (Rapid EOD = plain Rapid; above $10,000 that day forfeited)", ag and

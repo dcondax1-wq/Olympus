@@ -159,7 +159,8 @@ def rapid(st: dict, key: str, name: str | None = None, split: float = 0.9) -> di
     tn = _f(st.get("today_net"), 0.0) or 0.0
     out = {"key": key, "name": nm, "kind": "rapid", "ready": bool(a.get("ready")) and st.get("stage") == "funded",
            "amount": float(_f(a.get("request"), 0.0) or 0.0), "to_you": float(_f(a.get("to_you"), 0.0) or 0.0), "guard": None,
-           "why": [], "cycle": "", "today_net": tn, "near_live": tn >= WARN_10K_AT, "lost": False}
+           "why": [], "cycle": "", "today_net": tn,
+           "near_live": tn >= WARN_10K_AT and st.get("stage") == "funded", "lost": False}   # the live move is a sim-funded rule
     if not out["ready"]:
         out["amount"] = out["to_you"] = 0.0
         if st.get("stage") == "funded":
