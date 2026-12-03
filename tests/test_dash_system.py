@@ -77,7 +77,8 @@ console.log(JSON.stringify({ m: S.model(fx.post, A + 240), g: S.model(fx.post, A
     check("a. needs you: the PC's need line first with its fix", m["actions"][0]["id"] == "need" and m["actions"][0]["fix"], m["actions"][:1])
     check("a. silent: no green unit, each says 'was', no score, the silent card first", all(u["lvl"] != "mint" and u.get("was") for u in s["units"]) and s["score"] is None
           and s["actions"][0]["id"] == "silent", (s["units"][:2], s["score"]))
-    check("a. no post: nothing made up", z["none"] and not z["units"] and z["score"] is None, z)
+    check("a. no post: the dark rack (7 blades, all '—', grey, offline), no score, no actions: nothing made up", z["none"] and len(z["units"]) == 7
+          and all(u["val"] == "—" and u["lvl"] == "grey" and u.get("offline") for u in z["units"]) and z["score"] is None and not z["actions"], z)
     txt = re.sub(r":\s?-?[\d.]+", ":0", json.dumps(o, ensure_ascii=False))
     check("a. never BLITZ / an id fragment in the model", not re.search(BAD, txt) and not any(f in txt for f in FRAGS), re.findall(r".{20}(?:" + BAD + "|1111|2222).{5}", txt)[:3])
 
@@ -127,7 +128,7 @@ def part_c(shots: bool):
       HTMLCanvasElement.prototype.getContext = function (k, o) { const c = g.call(this, k, o); if (c && /webgl/i.test(String(k)) && !this.__n) { this.__n = 1; window.__glCtx++; } return c; }; })();"""
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
-      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, poster: !!document.querySelector('.xs-gl.nqgl-poster'), build: (document.querySelector('.xs-upd code') || {}).textContent || null,
+      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, nosig: !!document.querySelector('.xs-rack.offline .xs-nosig'), poster: !!document.querySelector('.xs-gl.nqgl-poster'), build: (document.querySelector('.xs-upd code') || {}).textContent || null,
       gap: (() => { const h = document.querySelector('.xs-head'), r = document.querySelector('.xs-rack'); return h && r ? Math.round(r.getBoundingClientRect().top - h.getBoundingClientRect().bottom) : null; })(),
       white: [...document.querySelectorAll('.xs-u.mint .xs-uv')].filter((e) => getComputedStyle(e).color === 'rgb(119, 219, 137)').length, qon: (document.querySelector('.xs-qb[aria-pressed=true]') || {}).textContent || null, chips: document.querySelectorAll('.xs-head .x-age').length, dim: !!document.querySelector('.xs-head.none'), gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-leds i')).backgroundColor === 'rgb(119, 219, 137)').length,
@@ -183,8 +184,9 @@ def part_c(shots: bool):
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
-    check("c. no post: ONE empty state (the head card, '—' + one 'no post' chip, dim ring), no banner, no unit, no needs card", "no post" in N["text"] and N["chips"] == 1 and N["dim"] and not N["banner"]
-          and N["units"] == 0 and "NEEDS YOU" not in N["text"].upper() and "made up" not in N["text"], N)
+    check("c. no post: the dark rack with the NO SIGNAL scan (7 dark blades, no green, no DEMO), ONE 'no post' chip, dim ring, no banner, no needs card",
+          "no post" in N["text"] and N["chips"] == 1 and N["dim"] and not N["banner"] and N["units"] == 7 and N["green"] == 0 and N["nosig"]
+          and "NEEDS YOU" not in N["text"].upper(), {k: N[k] for k in ("units", "chips", "dim", "banner", "green", "nosig")})
     check("c. reduced motion: the pulse does not animate", out["reduced-390"]["anim"] == "none", out["reduced-390"]["anim"])
     if not has_design:
         print("SKIP c. design tokens: nq/x-design.css not on this branch (lands with the lead's merge)")

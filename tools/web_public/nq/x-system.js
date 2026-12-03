@@ -185,7 +185,11 @@
   function model(post, now, ports) {
     now = num(now) != null ? +now : Date.now() / 1000;
     var L = isObj(post) ? post : null;
-    if (!L) return { none: true, pulse: { lvl: 'red', age: null }, units: [], score: null, actions: [], updated: null };
+    if (!L) {   // critic v7 r1: no post still draws the rack, dark: every blade '—', LEDs off, a red NO SIGNAL scan (never a black void)
+      var OFF = [['server', 'Bot server', 'ck.srv'], ['nt', 'NinjaTrader', 'ck.nt'], ['accounts', 'Accounts', 'ar'], ['alerts', 'Alerts', 'al · df'], ['update', 'Update', 'ck.up'], ['disk', 'Disk', 'sh.free'], ['clock', 'Clock', 'ck.clk']];
+      return { none: true, pulse: { lvl: 'red', age: null, frac: 1 }, score: null, actions: [], updated: null, tele: [],
+        units: OFF.map(function (x) { var u = unit(x[0], x[1], 'grey', '—', null); u.code = x[2]; u.offline = true; return u; }) };
+    }
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
     PORTS_NOW = ports || null;
     var us = units(L, now, age);
@@ -266,7 +270,7 @@
     }
     s.appendChild(sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-ra', 'stroke-dasharray': (C * (1 - P.frac)).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 60 60)' }));
     ring.appendChild(s); ring.appendChild(el('span', 'xs-pulse')); ring.appendChild(el('span', 'xs-pulse b'));
-    var mid = el('div', 'xs-rmid'); mid.appendChild(el('b', 'x-num', P.age == null ? '—' : ageText(P.age))); mid.appendChild(el('small', null, m.none ? 'waiting' : m.silent ? 'silent' : 'PC seen'));
+    var mid = el('div', 'xs-rmid'); mid.appendChild(el('b', 'x-num' + (m.none ? ' xs-nodash' : ''), P.age == null ? '—' : ageText(P.age))); mid.appendChild(el('small', null, m.none ? 'waiting' : m.silent ? 'silent' : 'PC seen'));
     ring.appendChild(mid); row.appendChild(ring);
     var r = el('div', 'xs-score');
     r.appendChild(el('small', 'xs-k', 'MACHINE HEALTH'));
@@ -274,7 +278,10 @@
     if (m.score) { var sb = el('b', m.score.lvl, String(m.score.ok)); sb.setAttribute('data-dec', String(m.score.ok)); big.appendChild(sb); big.appendChild(el('span', null, '/' + m.score.of)); big.appendChild(el('em', null, ' OK')); }
     else big.appendChild(el('b', 'grey xs-dash', '—'));
     r.appendChild(big);
-    if (m.none) { r.appendChild(el('span', 'x-age xs-none', 'no post')); row.appendChild(r); box.appendChild(row); return box; }   // ONE chip, nothing empty
+    if (m.none) {   // critic v7 r1: ONE mark: the glowing "—" in the ring + the chip; no big empty score
+      r.textContent = ''; r.appendChild(el('small', 'xs-k', 'MACHINE HEALTH')); r.appendChild(el('span', 'x-age xs-none', 'no post'));
+      row.appendChild(r); box.appendChild(row); return box;
+    }
     if (m.updated && m.updated.v) { var u = el('div', 'xs-upd'); u.appendChild(el('code', null, 'Build ' + m.updated.v + (m.updated.age != null ? ' · ' + ageText(m.updated.age) : ''))); r.appendChild(u); }
     r.appendChild(ageTag(P.age, P.lvl, false, MINT_S, GOLD_S));
     row.appendChild(r); box.appendChild(row);
@@ -284,13 +291,19 @@
   // the rack: blades with 3 status LEDs, a mono code, the value and its age; the heartbeat runs down the spine; a red blade shows
   // its one-line fix right there; tap = the detail. Owned-elsewhere blades (NinjaTrader, feeds) are links to #ports.
   function drawRack(m) {
-    var rack = holo('xs-rack', 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
+    var rack = holo('xs-rack' + (m.none ? ' offline' : ''), m.none ? 'NO SIGNAL · waiting for the PC' : 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
+    if (m.none) body.appendChild(el('i', 'xs-nosig'));
     rack.setAttribute('aria-label', 'The trading PC, blade by blade');
     var spine = el('div', 'xs-spine ' + m.pulse.lvl); spine.setAttribute('aria-hidden', 'true'); spine.appendChild(el('i', 'xs-beam')); body.appendChild(spine);
     m.units.forEach(function (u, i) {
       var leds = el('span', 'xs-leds' + (u.lvl === 'red' ? ' blink' : '')); leds.appendChild(el('i')); leds.appendChild(el('i')); leds.appendChild(el('i'));
       var name = el('span', 'xs-ul'); name.appendChild(el('small', 'xs-code', u.code || '')); name.appendChild(document.createTextNode(u.label));
       var val = el('span', 'xs-uv', (u.was ? 'was: ' : '') + u.val);
+      if (u.offline) {   // no post: a dark blade, nothing to open
+        var od = el('div', 'xs-u grey xs-off'); od.style.setProperty('--i', i); od.setAttribute('data-id', u.id);
+        var row0 = el('div', 'xs-row0'); row0.appendChild(leds); row0.appendChild(name); row0.appendChild(val); od.appendChild(row0);
+        body.appendChild(od); return;
+      }
       if (u.link) {
         var a = el('a', 'xs-u xs-link ' + u.lvl); a.href = u.link; a.style.setProperty('--i', i); a.setAttribute('data-id', u.id);
         a.appendChild(leds); a.appendChild(name); a.appendChild(val); a.appendChild(el('span', 'xs-go', '›'));

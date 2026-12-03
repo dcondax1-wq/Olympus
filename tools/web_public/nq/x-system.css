@@ -146,3 +146,12 @@ html.x-calm .xs *,html.x-calm .xs *::before,html.x-calm .xs *::after,html.x-lowp
 .xs.x-on .xs-micro{position:absolute;left:18px;top:10px;z-index:2}
 .xs .xs-code{font-family:var(--x-data,var(--mono))}
 .xs .xs-uv,.xs .xs-tele,.xs .xs-age{font-family:var(--x-data,var(--mono))}
+/* no post (critic v7 r1): the dark rack with a slow red NO SIGNAL scan; one glowing dash in the ring */
+.xs-off .xs-row0{display:grid;grid-template-columns:24px auto minmax(0,1fr);gap:10px;align-items:center;min-height:52px;padding:0 12px}
+.xs-rack.offline .xs-chassis{overflow:hidden}
+.xs-nosig{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,107,129,.22),transparent);
+  border-bottom:1px solid rgba(255,107,129,.55);box-shadow:0 6px 18px rgba(255,107,129,.25);animation:xs-nosig 3.6s ease-in-out infinite}
+@keyframes xs-nosig{0%{transform:translateY(-50px)}100%{transform:translateY(420px)}}
+.xs-head.none .xs-rmid b.xs-nodash{font-family:var(--x-data,var(--mono));font-size:34px;opacity:1;color:var(--red);text-shadow:0 0 16px rgba(255,107,129,.8)}
+.xs-rack.offline .xs-micro{color:var(--red)}
+.xs-rack.offline .xs-micro::after{background:var(--red);box-shadow:none;animation:none}
