@@ -554,8 +554,10 @@ function gl3d(host, getM) {
       let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const V = (p) => new T.Vector3(p[0], p[1], p[2]);
       // the cortex: two folded hemispheres of points, each point tinted by the area it sits nearest to
+      // v8: built in slices of 500 points after setup (no long task on open); the brain assembles itself in a few frames
       const N = hi ? 3400 : 1600, P = new Float32Array(N * 3), C = new Float32Array(N * 3), base = new T.Color('#5b3a8f'), tmp = new T.Color();
-      for (let k = 0; k < N; k++) {
+      let built = 0, dead = false;
+      const cortexSlice = (k0, k1) => { for (let k = k0; k < k1; k++) {
         const side = k % 2 ? 1 : -1, u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, sq = Math.sqrt(1 - u * u);
         let x = sq * Math.cos(th), y = u, z = sq * Math.sin(th);
         const fold = 1 + 0.07 * Math.sin(x * 12 + y * 5) * Math.cos(y * 10 - z * 4) + 0.035 * Math.sin(z * 16 + x * 6);
@@ -570,8 +572,18 @@ function gl3d(host, getM) {
         for (const A of AREAS) { const dx = x - A.p[0], dy = y - A.p[1], dz = z - A.p[2], w = Math.exp(-(dx * dx + dy * dy + dz * dz) / 0.16); if (w > best) { best = w; bk = A.k; } }
         if (bk) tmp.lerp(COLS[bk], Math.min(0.85, best * 1.1));
         C[k * 3] = tmp.r; C[k * 3 + 1] = tmp.g; C[k * 3 + 2] = tmp.b;
-      }
+      } };
       const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(P, 3)); pg.setAttribute('color', new T.BufferAttribute(C, 3));
+      pg.setDrawRange(0, 0); pg.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), 1.8);
+      const grow = () => {
+        if (dead) return;
+        if (later.length) { later.splice(0).forEach((f) => { try { f(); } catch (_) { /* a label is optional */ } }); if (handle && handle.invalidate) handle.invalidate(120); setTimeout(grow, 16); return; }
+        const k1 = Math.min(N, built + 500); cortexSlice(built, k1); built = k1; pg.setDrawRange(0, built);
+        pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+        if (handle && handle.invalidate) handle.invalidate(built < N ? 120 : 600);
+        if (built < N) setTimeout(grow, 16);
+      };
+      setTimeout(grow, 0);
       const pm = new T.PointsMaterial({ map: dotTex, vertexColors: true, size: hi ? 0.05 : 0.065, transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
       root.add(new T.Points(pg, pm));
       const shells = [-1, 1].map((side) => {
@@ -582,7 +594,7 @@ function gl3d(host, getM) {
         return s;
       });
       // the areas: a bright core, a coloured glow (size = activity), a small cluster of neurons, the name
-      const coreGeo = new T.SphereGeometry(0.06, 12, 10);
+      const coreGeo = new T.SphereGeometry(0.06, 12, 10), later = [];   // later: the name labels, drawn in the first slice after setup
       const areas = {};
       for (const A of AREAS) {
         const grp = new T.Group(); grp.position.set(A.p[0], A.p[1], A.p[2]); root.add(grp);
@@ -593,8 +605,8 @@ function gl3d(host, getM) {
         const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.BufferAttribute(cp, 3));
         const cm = new T.PointsMaterial({ map: dotTex, color: A.col, size: 0.07, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, blending: T.AdditiveBlending });
         const cl = new T.Points(cg, cm); cl.renderOrder = 5; grp.add(cl);
-        const name = H.textSprite ? H.textSprite(A.name, { height: 0.15, color: '#e9e2f7', weight: 800, glowColor: 'rgba(0,0,0,.98)' }) : null;
-        if (name) { name.position.set(0, 0.27, 0.05); name.renderOrder = 10; if (name.material) name.material.depthTest = false; grp.add(name); }
+        later.push(() => { const name = H.textSprite ? H.textSprite(A.name, { height: 0.15, color: '#e9e2f7', weight: 800, glowColor: 'rgba(0,0,0,.98)' }) : null;
+          if (name) { name.position.set(0, 0.27, 0.05); name.renderOrder = 10; if (name.material) name.material.depthTest = false; grp.add(name); } });
         areas[A.k] = { grp, core, glow, cl, cm, flash: -9, hit: -9, heat: 0.2, live: false };
       }
       // the tracts: three bent axons per pair, tinted from one area's colour to the other's
@@ -606,8 +618,8 @@ function gl3d(host, getM) {
           const cv = new T.QuadraticBezierCurve3(A, c, B), pts = cv.getPoints(TRACT_N);
           for (let j = 0; j < pts.length - 1; j++) {
             LP.push(pts[j].x, pts[j].y, pts[j].z, pts[j + 1].x, pts[j + 1].y, pts[j + 1].z);
-            const t0 = j / TRACT_N, t1 = (j + 1) / TRACT_N, c0 = COLS[a].clone().lerp(COLS[b], t0).multiplyScalar(0.32), c1 = COLS[a].clone().lerp(COLS[b], t1).multiplyScalar(0.32);
-            LC.push(c0.r, c0.g, c0.b, c1.r, c1.g, c1.b);
+            const t0 = j / TRACT_N, t1 = (j + 1) / TRACT_N, ca = COLS[a], cb = COLS[b], m = (u, v, t) => (u + (v - u) * t) * 0.32;
+            LC.push(m(ca.r, cb.r, t0), m(ca.g, cb.g, t0), m(ca.b, cb.b, t0), m(ca.r, cb.r, t1), m(ca.g, cb.g, t1), m(ca.b, cb.b, t1));
           }
           return pts;
         });
@@ -686,7 +698,7 @@ function gl3d(host, getM) {
         },
         resize(w, h) { W = w; Hh = Math.max(1, h); cam.aspect = w / Hh; cam.updateProjectionMatrix(); },
         still: true,
-        dispose() { if (em && em.parent) em.parent.remove(em); clearFx(); dotTex.dispose(); coreGeo.dispose(); if (card) card.classList.remove('xb-3d'); },
+        dispose() { dead = true; if (em && em.parent) em.parent.remove(em); clearFx(); dotTex.dispose(); coreGeo.dispose(); if (card) card.classList.remove('xb-3d'); },
       };
     }, { poster: () => () => {}, fx: { bloom: 0.95, threshold: 0.82 }, backdrop: 0.85, host: host.closest ? host.closest('.x-card') || undefined : undefined });
   } catch (e) { return null; }
