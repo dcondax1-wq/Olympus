@@ -1112,8 +1112,8 @@ class NinjaTraderAdapter:
         try:                                   # e7 2026-12-02 (lead): no full account Name leaves the PC in a phone alert (...last4)
             from .notify import mask_ids
             text = mask_ids(text)
-            if self.account and len(str(self.account)) > 6 and not self.sim:
-                text = text.replace(str(self.account), "..." + str(self.account)[-4:])
+            if self.account and len(str(self.account)) > 6 and not self.sim:     # D2: any letter case
+                text = re.sub(re.escape(str(self.account)), "..." + str(self.account)[-4:], text, flags=re.I)
         except Exception:
             pass
         try:
@@ -1131,8 +1131,8 @@ class NinjaTraderAdapter:
     def _push_account(self):
         if self.sim:
             return self.account                  # "Sim101" (a Sim account is never a phone alert: engine/notify.real_trade)
-        if self.push_as:
-            return str(self.push_as.get("account") or self.account)
+        if self.push_as:                         # D2: a sub-account without its label: ...last4, never the full Name
+            return str(self.push_as.get("account") or ("..." + str(self.account or "")[-4:]))
         try:
             from . import push
             from .lab_adapter import live_model
