@@ -370,8 +370,14 @@
       var a = (doc.accounts || []).filter(function (x) { return x.stage === 'eval' && num(x.pass_odds) != null; })[0];
       var lit = (doc.studies || []).filter(function (x) { return x.id === 'lit'; })[0];
       var po = a ? a.pass_odds : lit ? lit.pass_odds : null, md = a ? a.pass_median : lit ? lit.median_days : null;
+      // every account, each with the odds that matter for its stage (eval: pass; funded: first payout), same numbers as Core's tabs
+      var accts = (doc.accounts || []).filter(function (x) { return !/blitz/i.test(x.name || ''); }).map(function (x) {
+        var ev = x.stage === 'eval', o = ev ? x.pass_odds : x.first_odds;
+        return { name: x.name, stage: x.stage, oddsKind: ev ? 'pass' : 'first payout', odds: num(o) == null ? null : o / 100,
+          medianDays: num(ev ? x.pass_median : x.first_median), asOf: x.asof || null, made: x.made || null };
+      });
       return { sims: num(doc.total), passOdds: num(po) == null ? null : po / 100, medianDays: num(md), asOf: (a ? a.made : lit ? lit.made : null) || null,
-        label: a ? a.name : lit ? lit.title : null };
+        label: a ? a.name : lit ? lit.title : null, accounts: accts };
     }, function () { return none; });
   }
 

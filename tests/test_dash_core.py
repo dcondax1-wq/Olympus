@@ -214,8 +214,8 @@ def part_c(core, shots):
             check("c. poster: 3D off, the SVG fan is drawn", not la["drawn"] and la["poster"] >= 3 and la["gl"]["quality"] == "off", (la["poster"], la["gl"]))
             check("c. poster: no long task > 120 ms from our JS", la["lt"] <= 120, la["lt"])
         b50 = next(a for a in core["accounts"] if a["name"] == "Builder 50K")
-        check(f"c. {name}: NQX.core.summary = core.json (Builder 50K run)", o["sum"] == {"sims": core["total"], "passOdds": b50["pass_odds"] / 100, "medianDays": b50["pass_median"],
-              "asOf": b50["made"], "label": "Builder 50K"}, o["sum"])
+        check(f"c. {name}: NQX.core.summary = core.json (Builder 50K run)", {k: v for k, v in o["sum"].items() if k != "accounts"} == {"sims": core["total"], "passOdds": b50["pass_odds"] / 100, "medianDays": b50["pass_median"],
+              "asOf": b50["made"], "label": "Builder 50K"} and len(o["sum"]["accounts"]) == 3, o["sum"])
         check(f"c. {name}: 0 console errors", not o["errs"], o["errs"][:3])
 
 
