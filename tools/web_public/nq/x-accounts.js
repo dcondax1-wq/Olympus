@@ -215,7 +215,9 @@ export function build(src, t) {
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
   // THE merge (x-accounts-day.merged: homeOver + the life rows), shared with Command's hero; F kept for older pages without it
-  const h = isObj(S.h) ? S.h : F && F.homeOver ? merged(home, lite, t, coach) : home;   // S.h = precomputed in its own task (mount)
+  // S.h = precomputed in its own task (mount). Without pc_feed.js (PC_FEED.homeOver) the post still counts through the same light dayView
+  // the day $ uses (design review 15:35: cards 'not reported' next to a Today of +$390 was that split)
+  const h = isObj(S.h) ? S.h : F && F.homeOver ? merged(home, lite, t, coach) : lite ? dayView(home, lite) : home;
   // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
   const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
   const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
@@ -245,7 +247,7 @@ export function build(src, t) {
   // the fleet's Today = dayOf (x-accounts-day.js): the same function Command's hero calls; only a report of today's trading day counts
   const todayOk = !DAY.stale; T.today = DAY.usd; T.todayText = DAY.usd === null ? '-' : DAY.text; T.todayLvl = DAY.lvl;
   const fleet = {
-    room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length,
+    room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length, fundedAny: tiles.filter((x) => x.funded).length,
     evalMade: evalT.length ? made : null, evalNeed: evalT.length ? need : null, evalFrac: need ? Math.max(0, Math.min(1, made / need)) : null, evalN: evalT.length,
     paid: E.has ? E.usd : null, paidN: E.n, paidText: E.has ? (E.n ? `${E.n} payout${E.n === 1 ? '' : 's'}` : 'none taken yet') : 'not reported',
     spentLo: lo, spentHi: hi, spentText: lo === null ? 'not recorded' : hi !== lo ? `${usd(lo)}-${usd(hi)}` : usd(lo),
@@ -512,7 +514,7 @@ function fleetHead(W, demo) {
   const hc = D.card({ raise: true, tilt: true, z: 3, live: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
   const hb = D.big({ usd: f.room, sign: false, size: 'hero', live: false });
   hb.el.dataset.k = 'f-room'; hb.el.setAttribute('aria-label', f.room === null ? '—' : usd(f.room));
-  hc.body.append(hb.el, el('p', 'xa-hsub', f.roomN ? `${f.roomN} funded · above the floor` : 'no funded account'));
+  hc.body.append(hb.el, el('p', 'xa-hsub', f.roomN ? `${f.roomN} funded · above the floor` : f.fundedAny ? `${f.fundedAny} funded · room not reported` : 'no funded account'));
   hc.el.appendChild(el('span', 'x-hero__floor'));
   box.appendChild(hc.el);
   const net = f.net, g = el('div', 'x-grid xa-tiles');

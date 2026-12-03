@@ -332,6 +332,21 @@ def part_l(br, origin):
     ctx.close()
 
 
+def part_m(br, origin):
+    """design review 15:35: without pc_feed.js the cards read 'not reported' while Today said +$390. Now the post counts through the same
+    light dayView either way: numbers on the cards, the hero's funded room, Today, all consistent; a funded account with no room never reads 'no funded account'"""
+    ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+    ctx.route("**/pc_feed.js*", lambda r: r.fulfill(status=404, body=""))
+    p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
+    p.wait_for_selector(".xa-vault", timeout=30000)
+    p.wait_for_timeout(900)
+    o = p.evaluate("""() => ({ pf: !!window.PC_FEED, hero: document.querySelector('.xa-hero0').textContent, today: document.querySelector('[data-k="f-today"]').textContent,
+      mini: document.querySelectorAll('.xa-vault.xa-mini').length, rooms: [...document.querySelectorAll('.xa-vault [data-k="room"]')].map((e) => e.textContent) })""")
+    check("m. no pc_feed.js: the 4 vaults still show their numbers (none 'not reported'), the hero $900 · 1 funded, Today +$390",
+          not o["pf"] and o["mini"] == 0 and len(o["rooms"]) == 4 and "$900" in o["hero"] and "1 funded" in o["hero"].lower() and o["today"] == "+$390", o)
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -367,6 +382,7 @@ def main():
                 part_j(br, origin)
                 part_k(br, origin)
                 part_l(br, origin)
+                part_m(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
