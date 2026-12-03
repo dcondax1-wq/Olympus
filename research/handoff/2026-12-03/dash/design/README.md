@@ -1,11 +1,13 @@
 # DASH v5 design system (lane `design`, branch `dash-design`)
 
-Files: `tools/web_public/nq/x-design.css`, `x-design.js`, `lab-design.html` (style guide: open `nq/lab-design.html?demo=1`).
+Files: `tools/web_public/nq/x-design.css` (core, 19.7 KB), `x-design-more.css` (lazy half: sparkline, segmented, sheet, toast, ticker; 7.5 KB),
+`x-design.js` (40 KB, links the lazy half by itself the first time one of those helpers runs), `lab-design.html` (style guide: `nq/lab-design.html?demo=1`).
+No web fonts: numbers use the system font (SF on the iPhone) with tabular digits.
 Load once in `nq/index.html` `<head>` (frame lane):
 
 ```html
-<link rel="stylesheet" href="x-design.css?v=1">
-<script defer src="x-design.js?v=1"></script>
+<link rel="stylesheet" href="x-design.css?v=2">
+<script defer src="x-design.js?v=2"></script>
 ```
 
 Wrap v5 areas in `class="x-root"` (font + box-sizing; the old page is untouched). Every token is `--x-*` at zero specificity.
@@ -73,4 +75,6 @@ All return DOM; text always via textContent.
 | `enter(root)` | staggered card enter on scroll |
 | `demo` | the fixture used by the lab (always shown with a DEMO chip) |
 
-`mount(el, ctx)` draws the full style guide (lab only).
+`more()` links x-design-more.css (automatic). `mount(el, ctx)` draws the full style guide (lab only).
+
+Skeleton with an exact height (CLS 0): `<span class="x-skel" style="height:120px">` or `x-skel--big/--box/--line`; `card({busy:true, skel:[...]})` swaps the body for skeletons.

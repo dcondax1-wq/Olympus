@@ -7,6 +7,15 @@
   'use strict';
   var W = window, D = document, SVGNS = 'http://www.w3.org/2000/svg';
   var NQX = W.NQX = W.NQX || {};
+  var ME = D.currentScript && D.currentScript.src ? D.currentScript.src : '';
+
+  /* more(): link x-design-more.css (sparkline, seg, sheet, toast, ticker) once, next to this script; skipped when the page already links it */
+  function more() {
+    if (D.querySelector('link[data-x-more], link[href*="x-design-more.css"]')) return;
+    var l = D.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-x-more', '1');
+    l.href = ME ? ME.replace(/x-design\.js(\?.*)?$/, 'x-design-more.css?v=1') : 'x-design-more.css?v=1';
+    (D.head || D.documentElement).appendChild(l);
+  }
 
   // ---------------------------------------------------------------- basics
   function reduced() {
@@ -234,7 +243,7 @@
      Under 2 points it returns an honest empty state instead of a flat line. */
   var sparkN = 0;
   function spark(vals, o) {
-    o = o || {};
+    o = o || {}; more();
     var v = (vals || []).map(num).filter(function (x) { return x != null; });
     if (v.length < 2) return empty({ title: o.emptyTitle || 'Not enough data for a line yet', text: o.emptyText || '' });
     var H = 40, Wd = 120, wrap = el('div', 'x-spark-wrap'), s = sv('svg', { 'class': 'x-spark', viewBox: '0 0 ' + Wd + ' ' + H, preserveAspectRatio: 'none', role: 'img' });
@@ -265,7 +274,7 @@
   // ---------------------------------------------------------------- segmented control / tab bar
   /* seg([{id, label}], {value, onChange(id), label}) -> {el, set(id), value()} ; arrow keys move, a thumb slides by transform */
   function seg(items, o) {
-    o = o || {};
+    o = o || {}; more();
     var w = el('div', 'x-seg', '', { role: 'tablist', 'aria-label': o.label || 'Choose a view' }), thumb = el('span', 'x-seg__thumb', '', { 'aria-hidden': 'true' });
     w.appendChild(thumb);
     var btns = items.map(function (it) {
@@ -315,7 +324,7 @@
   // ---------------------------------------------------------------- bottom sheet
   /* sheet({title, body: node|[nodes], onClose}) -> {el, open(), close(), body}. Backdrop tap, Esc, the close button or a swipe down closes. */
   function sheet(o) {
-    o = o || {};
+    o = o || {}; more();
     var back = el('div', 'x-sheet-back', '', { hidden: '' }), sh = el('div', 'x-sheet x-root', '', { role: 'dialog', 'aria-modal': 'true', hidden: '' });
     var grab = el('button', 'x-sheet__grab', '', { type: 'button', 'aria-label': 'Close' }), head = el('div', 'x-sheet__head');
     var tid = 'xs' + Math.random().toString(36).slice(2, 8), title = el('h2', 'x-sheet__title', o.title || '', { id: tid });
@@ -352,7 +361,7 @@
   var toastBox = null;
   /* toast('Saved', {tone: 'up'|'dn'|'warn', ms: 3200}) */
   function toast(msg, o) {
-    o = o || {};
+    o = o || {}; more();
     if (!toastBox || !toastBox.isConnected) { toastBox = el('div', 'x-toasts x-root', '', { 'aria-live': 'polite', role: 'status' }); D.body.appendChild(toastBox); }
     var t = el('div', 'x-toast' + (o.tone ? ' x-toast--' + o.tone : ''), msg);
     toastBox.appendChild(t);
@@ -393,7 +402,7 @@
   // ---------------------------------------------------------------- ticker strip
   /* ticker([{k, v, tone}], {seconds: 40, label}) ; pauses when off screen / tab hidden; reduced motion = a swipeable strip */
   function ticker(items, o) {
-    o = o || {};
+    o = o || {}; more();
     var w = el('div', 'x-ticker', '', { role: 'region', 'aria-label': o.label || 'Ticker' }), run = el('div', 'x-ticker__run');
     function group(hidden) {
       var g = el('div', 'x-ticker__group', '', hidden ? { 'aria-hidden': 'true' } : null);
@@ -555,7 +564,7 @@
   }
 
   NQX.design = {
-    version: '1.0.0', mount: mount, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '1.1.0', mount: mount, more: more, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,

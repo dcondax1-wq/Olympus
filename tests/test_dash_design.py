@@ -29,12 +29,19 @@ def check(name, ok, info=""):
 def static():
     css_p, js_p, lab_p = NQ / "x-design.css", NQ / "x-design.js", NQ / "lab-design.html"
     check("a. x-design.css, x-design.js and lab-design.html exist", css_p.exists() and js_p.exists() and lab_p.exists())
-    css, js = css_p.read_text(encoding="utf-8"), js_p.read_text(encoding="utf-8")
+    core, js = css_p.read_text(encoding="utf-8"), js_p.read_text(encoding="utf-8")
+    more_p = NQ / "x-design-more.css"
+    check("a. lazy half x-design-more.css exists and the JS links it by itself", more_p.exists() and "x-design-more.css?v=" in js and "function more()" in js)
+    more = more_p.read_text(encoding="utf-8") if more_p.exists() else ""
+    css = core + more
+    check("a. speed budget: x-design.css <= 20 KB, x-design.js <= 60 KB (lead 2026-12-03)",
+          len(core.encode()) <= 20000 and len(js.encode()) <= 60000, [len(core.encode()), len(js.encode())])
+    check("a. no web font: numbers use the system font stack", "@import" not in css and "font-face" not in css and "Cinzel" not in css)
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
             "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn-line": "#ef4444"}
     miss = [k for k, v in toks.items() if f"{k}: {v};" not in css]
     check("a. OLYMPUS NIGHT tokens (black, violet line/glow, gold accent, mint up, red down)", not miss, miss)
-    check("a. tokens sit at zero specificity (:where(:root))", ":where(:root) {" in css)
+    check("a. tokens sit at zero specificity (:where(:root))", ":where(:root) {" in core)
     low = re.sub(r"/\*.*?\*/|//[^\n]*", "", css + js, flags=re.S).lower()
     bad = [c for c in ("#00ffff", "#22d3ee", "#06b6d4", "cyan", "#231d16", "brown", "olive", "#8b5a2b") if c in low]
     check("a. no cyan / brown / olive anywhere", not bad, bad)
@@ -50,9 +57,10 @@ def static():
     check("a. keyframes animate transform / opacity only", props and props <= {"transform", "opacity"}, props)
     trans = set(re.findall(r"transition:\s*([a-z-]+)", css)) - {"none"}
     check("a. transitions are transform / opacity / colour only", trans <= {"transform", "opacity", "color"}, trans)
-    rm = css[css.index("@media (prefers-reduced-motion: reduce)"):]
-    check("a. reduced motion: animations + transitions off, enter shows at once, ticker becomes a swipe strip",
-          "animation: none !important" in rm and "transition: none !important" in rm and ".x-enter" in rm and "overflow-x: auto" in rm)
+    rm = core[core.index("@media (prefers-reduced-motion: reduce)"):]
+    rm2 = more[more.index("@media (prefers-reduced-motion: reduce)"):] if "prefers-reduced-motion" in more else ""
+    check("a. reduced motion (both files): animations + transitions off, enter shows at once, ticker becomes a swipe strip",
+          "animation: none !important" in rm and "transition: none !important" in rm and ".x-enter" in rm and "overflow-x: auto" in rm2 and "transition: none !important" in rm2)
     code = re.sub(r"/\*.*?\*/|//[^\n]*", "", js, flags=re.S)
     es6 = [k for k, rx in (("arrow", r"=>"), ("template", r"`"), ("let/const", r"\b(let|const)\s"), ("class", r"\bclass\s+\w+\s*\{")) if re.search(rx, code)]
     check("a. ES5-safe script (no arrow, template string, let/const, class)", not es6, es6)
@@ -97,6 +105,7 @@ def browser():
             p.wait_for_timeout(1200)
             tag = f"b{w}."
             check(tag + " lab draws (data-x-ready=1), no page / console error", p.evaluate("document.documentElement.dataset.xReady") == "1" and not errs, errs)
+            check(tag + " the lazy half was linked once by the JS", p.evaluate("document.querySelectorAll('link[href*=\"x-design-more.css\"]').length") == 1)
             check(tag + " no horizontal scroll", p.evaluate("document.documentElement.scrollWidth") <= w)
             counts = p.evaluate("""() => { const q = s => document.querySelectorAll(s).length;
               return {card: q('.x-card'), age: q('.x-age'), skel: q('.x-skel'), big: q('.x-big'), ring: q('.x-ring'), bar: q('.x-bar'), pill: q('.x-pill'),
@@ -128,8 +137,8 @@ def browser():
             p.wait_for_timeout(400)
             check(tag + " toast appears (aria-live region)", p.evaluate("!!document.querySelector('.x-toasts[aria-live] .x-toast.x-toast--dn.is-in')"))
             check(tag + " ticker has one real copy + one aria-hidden copy", p.evaluate("document.querySelectorAll('.x-ticker__group').length === 2 && document.querySelectorAll('.x-ticker__group[aria-hidden=true]').length === 1"))
-            tap = p.evaluate("[...document.querySelectorAll('.x-btn, .x-tab, .x-sheet__close')].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)")
-            check(tag + " buttons and tabs are >= 44 px tall", tap)
+            tap = p.evaluate("[...document.querySelectorAll('.x-btn, .x-tab, .x-seg__btn, .x-sheet__close')].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)")
+            check(tag + " buttons, tabs and segment buttons are >= 44 px tall", tap)
             p.close()
         # reduced motion
         ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
