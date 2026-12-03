@@ -13,6 +13,7 @@
 .xa-count::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .xa-c-none { color: var(--x-muted); } .xa-c-ok { color: var(--x-up); } .xa-c-warn { color: var(--x-gold); } .xa-c-dn { color: var(--x-dn); }
 .xa-hero0 .x-big__r:empty, .xa-hero0 .x-big__r { display: none; }
+.xa-hero0 .x-big__usd:empty::before { content: '\00a0'; }   /* motion r8: big() starts empty until it decodes in: keep its line box (the 0.051 shift) */
 .xa-hsub { margin: var(--x-1) 0 0; font-size: var(--x-t-caption); color: var(--x-muted); letter-spacing: .06em; text-transform: uppercase; }
 .xa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .xa-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
