@@ -28,7 +28,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "core")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash8", "core")
 FAILS: list = []
 DASH = "—"
 
@@ -59,9 +59,27 @@ def pct(n):
 
 
 def part_a():
-    tmp = os.path.join(tempfile.mkdtemp(), "core.json")
-    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "core_build.py"), tmp], capture_output=True, text=True, timeout=120)
+    tdir = tempfile.mkdtemp()
+    tmp, dtmp = os.path.join(tdir, "core.json"), os.path.join(tdir, "district.json")
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "core_build.py"), tmp, dtmp], capture_output=True, text=True, timeout=120)
     check("a. core_build runs", r.returncode == 0, r.stderr[-400:])
+    dist, dpub = load(dtmp), load(os.path.join(NQ, "district.json"))
+    check("a. district: the published district.json = a fresh build (only its made time differs)", {k: v for k, v in dist.items() if k != "made"} == {k: v for k, v in dpub.items() if k != "made"})
+    ok, bad = True, []
+    for t in dist["towers"]:
+        h = load(os.path.join(NQ, "hubs", t["id"] + ".json"))
+        sc = h.get("score") or {}
+        rows = [r for r in h.get("today") or [] if r.get("k")]
+        own = h.get("headline", "") + " ".join(str(r.get("v")) for r in rows)
+        words = [x for x in re.split(r"\s+", t["stat"]["v"]) if x] if t.get("stat") else []
+        good = (t["asof"] == h.get("asof") and t["headline"] == h.get("headline") and t["rows"] == [{"k": r.get("k"), "v": r.get("v"), "why": r.get("why")} for r in rows[:5]]
+                and (t["score"] is None or (t["score"]["hits"] == sc.get("hits") and t["score"]["tries"] == sc.get("tries") and t["score"]["pct"] == round(100.0 * sc["hits"] / sc["tries"], 1)))
+                and all(x in own for x in words))   # the short stat is made only of the hub's own words / numbers
+        ok = ok and good
+        if not good:
+            bad.append(t["id"])
+    check("a. district: every tower = its hub file (asof, headline, rows, hits / tries, stat words from the hub's own text)", ok and len(dist["towers"]) >= 5, bad)
+    check("a. district: no BLITZ, no account ids", not re.search(r"blitz|zlarior|\d{6,}", json.dumps(dist), re.I))
     fresh, pub = load(tmp), load(os.path.join(NQ, "core.json"))
     check("a. the published core.json = a fresh build (only its made time differs)", {k: v for k, v in fresh.items() if k != "made"} == {k: v for k, v in pub.items() if k != "made"})
     core, pf, mc = load(os.path.join(NQ, "core.json")), load(os.path.join(NQ, "payfan.json")), load(os.path.join(ROOT, "research", "lab", "montecarlo.json"))
@@ -147,7 +165,7 @@ const { chromium } = require('playwright');
   const [base, shots, keysJson] = process.argv.slice(1), keys = JSON.parse(keysJson), out = {};
   const lt = "(() => { window.__lt = 0; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__lt = Math.max(window.__lt, e.duration); })).observe({ type: 'longtask', buffered: true }); } catch (e) {} })();";
   const read = () => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
-    total: (document.querySelector('.xcore-num') || {}).textContent, n: (document.querySelector('.xcore-chip--n') || {}).textContent,
+    total: (document.querySelector('.xcore-sims .xcore-num') || {}).textContent, n: (document.querySelector('.xcore-chip--n') || {}).textContent,
     head: [...document.querySelectorAll('.xcore-h__v')].map((e) => e.textContent), stats: [...document.querySelectorAll('.xcore-stat__v')].map((e) => e.textContent),
     tabs: [...document.querySelectorAll('.xcore-tab')].map((e) => e.getAttribute('data-k')),
     small: [...document.querySelectorAll('.xcore button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
@@ -170,6 +188,16 @@ const { chromium } = require('playwright');
     await pg.click(`.xcore-tab[data-k="${keys[0]}"]`); await pg.waitForTimeout(name === '3d' ? 9000 : 600);
     o.last = await pg.evaluate(read);
     o.sum = await pg.evaluate(() => NQX.core.summary({ base: new URL('.', location.href).href }));
+    await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300);
+    o.dist = await pg.evaluate(() => ({ items: [...document.querySelectorAll('.xcd-item__v')].map((e) => e.textContent), tags: [...document.querySelectorAll('.xcd-tag:not(.xcd-tag--core) .xcd-tag__v')].map((e) => e.textContent),
+      core: (document.querySelector('.xcd-tag--core .xcd-tag__v') || {}).textContent, posterTowers: document.querySelectorAll('.xcd-poster rect').length, drawn: !!document.querySelector('.xcd-gl.nqgl-drawn') }));
+    if (shots && name === '3d') await pg.screenshot({ path: `${shots}/district-390${name === '3d' ? '' : '-poster'}.png` });
+    if (name === 'poster') { if (shots) await pg.screenshot({ path: `${shots}/district-390-poster.png` }); }
+    await pg.click('.xcd-item >> nth=0'); await pg.waitForTimeout(1200);
+    o.sheet = await pg.evaluate(() => { const s = document.querySelector('.xcd-sheet'); return { open: !s.hidden, text: s.innerText }; });
+    if (shots && name === '3d') await pg.screenshot({ path: `${shots}/district-390-open.png` });
+    await pg.click('.xcd-close'); await pg.waitForTimeout(300);
+    o.closed = await pg.evaluate(() => document.querySelector('.xcd-sheet').hidden);
     if (shots) await pg.screenshot({ path: `${shots}/core-390${name === '3d' ? '' : '-poster'}.png` });
     o.errs = errs; out[name] = o; await ctx.close();
   }
@@ -213,11 +241,23 @@ def part_c(core, shots):
         la = o["last"]
         check(f"c. {name}: no sideways scroll, taps >= 44 px", la["side"] <= 0 and la["small"] == 0, (la["side"], la["small"]))
         if name == "3d":
-            check("c. 3d: the shared engine draws the core (1 view, no poster)", la["drawn"] and la["gl"] and la["gl"]["views"] == 1, la["gl"])
+            check("c. 3d: the shared engine draws the core (2 views in ONE context: district + sims)", la["drawn"] and la["gl"] and la["gl"]["views"] == 2, la["gl"])
             print(f"INFO c. 3d: longest task {la['lt']:.0f} ms (software GL in this container; motion owns the device budget)")
         else:
             check("c. poster: 3D off, the SVG fan is drawn", not la["drawn"] and la["poster"] >= 3 and la["gl"]["quality"] == "off", (la["poster"], la["gl"]))
             check("c. poster: no long task > 120 ms from our JS", la["lt"] <= 120, la["lt"])
+        dist = load(os.path.join(NQ, "district.json"))
+        dd = o.get("dist") or {}
+        check(f"c. {name}: district list = each tower's stat, tower tags = its hit rate, core = the odds", dd.get("items") == [t["stat"]["v"] for t in dist["towers"]]
+              and dd.get("tags") == [(f"{round(t['score']['pct'] * 10) / 10:.1f}%").replace(".0%", "%") if t.get("score") else DASH for t in dist["towers"]]
+              and dd.get("core") == dist["odds"]["stat"]["v"], dd)
+        if name == "poster":
+            check("c. poster: the district's SVG towers are drawn", dd.get("posterTowers") == len(dist["towers"]) and not dd.get("drawn"), dd)
+        else:
+            check("c. 3d: the district view draws in the shared engine", dd.get("drawn"), dd)
+        t0 = dist["towers"][0]
+        check(f"c. {name}: tap a hub -> its sheet (headline, track record, source, age), back closes it", o["sheet"]["open"] and t0["headline"] in o["sheet"]["text"]
+              and "nq/hubs/" + t0["id"] + ".json" in o["sheet"]["text"] and o["closed"], o["sheet"]["text"][:200])
         b50 = next(a for a in core["accounts"] if a["name"] == "Builder 50K")
         check(f"c. {name}: NQX.core.summary = core.json (Builder 50K run)", {k: v for k, v in o["sum"].items() if k != "accounts"} == {"sims": core["total"], "passOdds": b50["pass_odds"] / 100, "medianDays": b50["pass_median"],
               "asOf": b50["made"], "label": "Builder 50K"} and len(o["sum"]["accounts"]) == 3, o["sum"])
