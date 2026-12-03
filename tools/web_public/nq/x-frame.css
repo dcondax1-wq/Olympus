@@ -22,7 +22,10 @@ html[data-nqf] #app > header.nqf-top .brand img { width: 36px; height: 36px; bor
 html[data-nqf] #app > header.nqf-top .brand h1 { font-size: 22px; line-height: 1; letter-spacing: .04em; }
 html[data-nqf] #app > header.nqf-top .brand h1::after { display: none; }
 html[data-nqf] #app > header.nqf-top .brand .sub { display: none; }
-html[data-nqf] #app > header.nqf-top > .tags { display: flex; flex: 0 1 auto; gap: 6px; min-width: 0; padding: 0; }
+html[data-nqf] #app > header.nqf-top > .tags { display: flex; flex: 0 1 auto; gap: 6px; min-width: 0; padding: 0 !important; margin: 0; justify-content: flex-end !important;
+  overflow: visible; -webkit-mask-image: none; mask-image: none; }   /* nqhero.css's scrolling, masked tag row would clip the DEMO badge */
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { padding: 0; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict { padding: 0 11px 0 9px; font-size: 14px; }
 /* DEMO / LITE: a small badge on the icon's corner (phone room); the words stay for screen readers */
 html[data-nqf] #app > header.nqf-top > .tags > .tag { position: absolute; left: calc(var(--sl, 0px) + 6px); top: calc(var(--st, 0px) + 2px); min-height: 16px; padding: 0 5px; font-size: 9.5px; z-index: 1; }
 html[data-nqf] #app > header.nqf-top > .tags > #lite { left: calc(var(--sl, 0px) + 6px); top: auto; bottom: 2px; }
