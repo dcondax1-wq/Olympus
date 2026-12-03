@@ -68,6 +68,7 @@ def browser() -> None:
             check("b. DEMO said + age chips on the districts", m["demo"] and m["chip"] == "DEMO" and m["ages"] == 4, m)
             check("b. the 3D drew (shared engine)", m["drawn"])
             full = len([1 for _, t in m["lakes"] if not t])
+            check("b. every 3D label plate inside the card (12 px both sides)", m["cost"] and m["cost"].get("platesOut") == 0, m["cost"])
             check("b. a label plate per district + per full pool in the 3D", m["cost"] and m["cost"]["plates"] == 4 + full, (m["cost"], full))
             check("b. the city's own frame work < 8 ms", m["cost"] and m["cost"]["frames"] > 20 and m["cost"]["max"] < 8, m["cost"])
             check("b. no sideways scroll", m["sx"] <= 390, m["sx"])

@@ -160,7 +160,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         b.position.set(z, 1.6, s.z); S.add(b); const tip = h.glowSprite(col, 0.6); tip.position.set(z, 3.25, s.z); S.add(tip); return b; };
       beacon(s.xs, 'red'); beacon(s.xt, 'gold');
       const lab = h.textSprite(s.open ? `${s.side > 0 ? 'LONG' : 'SHORT'} ${px(s.e)}` : `${usd(s.usd)}`, { height: 0.4, color: s.open ? 'white' : s.usd > 0 ? 'mint' : 'red', weight: 700 });
-      lab.position.set(s.x, fly + 0.75, s.z); S.add(lab);
+      lab.position.set(s.x, fly + 0.75, s.z); S.add(lab); PLATES.push(lab);   // the trade label is clamped like the plates
       if (!s.open && s.usd > 0 && typeof h.emitter === 'function') {   // a winning closed trade: a money burst at its exit, now and every 9 s
         try { const em = h.emitter({ preset: 'money', max: tierN(200), shape: 'sphere', at: [s.x, fly, s.z], radius: 0.3, rate: 0 }); S.add(em); g.userData.money = em; } catch (_) { /* no particles */ }
       }
@@ -187,7 +187,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       S.add(g); return { g, P, hgt };
     };
     PL.forEach((P, i) => JOBS.push(() => dists.push(distJob(P, i))));
-    const tmp = new T.Vector3(); let t0 = null; COST.setup = performance.now() - s0;
+    const tmp = new T.Vector3(), right = new T.Vector3(), up2 = new T.Vector3(), fwd = new T.Vector3(), wsc = new T.Vector3(); let t0 = null; COST.setup = performance.now() - s0;
     return {
       update(dt, t) {
         if (JOBS.length) { const j0 = performance.now(); while (JOBS.length && performance.now() - j0 < 6) JOBS.shift()(); COST.jobMax = Math.max(COST.jobMax || 0, performance.now() - j0); c.invalidate(400); }   // build the rest in <= 6 ms slices (one job may run past)
@@ -211,11 +211,19 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         });
         picks.length = 0; const w = view.clientWidth, hh = view.clientHeight;
         dists.forEach((D) => { tmp.set(D.g.position.x, D.hgt * 0.75, D.g.position.z).project(cam); picks.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: 40, i: D.P.i }); });
-        for (const pl of PLATES) {   // critic v8 r1: a plate near the card edge grows toward the middle, never off the card
-          pl.getWorldPosition(tmp); tmp.project(cam);
-          const cx = tmp.x > 0.45 ? 0.5 + Math.min(0.5, (tmp.x - 0.45) * 2.2) : tmp.x < -0.45 ? 0.5 - Math.min(0.5, (-0.45 - tmp.x) * 2.2) : 0.5;
-          pl.center.x += (cx - pl.center.x) * Math.min(1, dt * 6);
+        // critic v8 r2: every plate stays 12 px inside the card on BOTH sides (its anchor slides along the plate, toward the centre)
+        const vw = view.clientWidth || 1; let out = 0;
+        cam.matrixWorld.extractBasis(right, up2, fwd);
+        for (const pl of PLATES) {
+          pl.getWorldPosition(tmp); pl.getWorldScale(wsc);
+          const a = tmp.clone().project(cam), b2 = tmp.addScaledVector(right, wsc.x).project(cam);
+          const sx = (a.x + 1) / 2 * vw, wp = Math.abs(b2.x - a.x) / 2 * vw;
+          let cx = 0.5;
+          if (wp > 1 && wp < vw - 24) { const lo = 1 - (vw - 12 - sx) / wp, hi = (sx - 12) / wp; cx = Math.max(lo, Math.min(hi, 0.5)); }
+          pl.center.x += (Math.max(-1.5, Math.min(2.5, cx)) - pl.center.x) * Math.min(1, dt * 8);
+          const L0 = sx - pl.center.x * wp; if (a.z < 1 && (L0 < 11 || L0 + wp > vw - 11)) out += 1;
         }
+        COST.platesOut = out;
         const ms = performance.now() - c0; COST.frames += 1; if (ms > COST.max) COST.max = ms;
       },
       resize() {},
