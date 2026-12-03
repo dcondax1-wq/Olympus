@@ -649,18 +649,20 @@ def now_pieces(lite, now: int, today: str) -> dict:
     mf = next((x for x in _l(_d(lite.get("mf")).get("a")) if x.get("id") == "atlas"), None)
     if mf and _d(mf.get("f")):
         try:
-            from engine.mffu_view import money_view
+            from engine.mffu_view import money_view, payout_line
             b = _d(_d(lite.get("board")).get("atlas"))
-            mv = money_view(b.get("balance"), b.get("floor"), b.get("room"), True, "Builder 25K ATLAS")
+            f0 = _d(mf.get("f"))   # e6-minfirst: the tracker's payouts taken ("pn") + its first-at-min flag ("fm"; absent = min-first)
+            mv = money_view(b.get("balance"), b.get("floor"), b.get("room"), True, "Builder 25K ATLAS",
+                            first_at_min=None if f0.get("fm") is None else bool(f0.get("fm")), payouts_n=f0.get("pn"))
         except Exception:  # noqa: BLE001
-            mv = {}
+            mv, payout_line = {}, (lambda _m: "")
         f = mf["f"]
         cp = _f(f.get("cp")) or 0.0
         bd = _f(f.get("bd")) or 0.0
         out["payout"] = {"name": "ATLAS 25K", "profit": cp, "best_day": bd, "days": f.get("cd"), "ask": mv.get("payout_ask") or 1000, "at": mv.get("payout_at") or 2100,
                          "need": mv.get("payout_need"), "first_min_profit": 1350,
                          "best_ratio": round(bd / cp, 2) if cp > 0 else None, "ratio_ok": (bd <= 0.5 * cp) if cp > 0 else False,
-                         "note": "Plan: the first payout waits for the max request ($1,000 at $2,100 profit). MFFU rule: the best day must be <= 50% of the cycle's profit, over 2+ traded days."}
+                         "note": f"Plan: {payout_line(mv) or 'the first payout at MFFU minimum ($250 at $1,350), then $1,000 at $2,100.'} MFFU rule: the best day must be <= 50% of the cycle's profit, over 2+ traded days."}
     for ln, bot in ((k, k) for k in ("lit", "atlas")):
         for g in _l(_d(lite.get("glog")).get(ln)):
             if isinstance(g, list) and len(g) >= 2:

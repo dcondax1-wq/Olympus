@@ -73,7 +73,10 @@ export function goals(accts, pay, plan, nowS, eq, mffu) {
       const raw = num(pr && pr.balance) ?? num(a.balance);
       const mv = typeof mffu === 'function' ? mffu({ kind: 'funded', size: pk === 'builder50k' ? '50K' : '25K', name: a.name, balance: raw, start: C.start, room: a.room }) : null;
       const prof = mv && num(mv.balance) !== null ? num(mv.balance) : raw === null ? null : r2(raw > C.start / 2 ? raw - C.start : raw);
-      const goalAt = mv && mv.goal ? mv.goal.at : C.buffer + C.max, earlyAt = mv && mv.earliest ? mv.earliest.at : C.buffer + C.min;
+      // e6-minfirst (owner 2026-11-23): before payout #1 the goal is the FIRST payout at MFFU's minimum ($250 at $1,350), then the max
+      const nPaid = num(pr && pr.payouts), first = !(nPaid !== null && nPaid > 0) && !(pr && pr.firstAtMin === false);
+      const ask = first ? C.min : C.max;
+      const goalAt = first ? C.buffer + C.min : mv && mv.goal ? mv.goal.at : C.buffer + C.max, earlyAt = mv && mv.earliest ? mv.earliest.at : C.buffer + C.min;
       const floor = mv && num(mv.floor) !== null ? num(mv.floor) : prof !== null && num(a.room) !== null ? Math.min(r2(prof - a.room), 100) : -C.mll;
       const left = prof === null ? null : Math.max(0, r2(goalAt - prof), pr && pr.need ? num(pr.need.plan) || 0 : 0);
       const allow = pr && pr.need ? num(pr.need.allow) : prof === null ? null : Math.max(0, r2(earlyAt - prof));
@@ -82,10 +85,12 @@ export function goals(accts, pay, plan, nowS, eq, mffu) {
         { label: ck.days ? `Traded days ${ck.days.text}` : `${C.days} traded days a cycle`, ok: ck.days ? !!ck.days.ok : null },
         { label: ck.cons ? `Best day <= 50%: ${ck.cons.ok ? 'ok' : 'not yet'}` : 'Best day <= 50% of the cycle', ok: ck.cons ? !!ck.cons.ok : null },
       ];
-      out.push({ key: a.key, name: a.name, kind: 'payout', goal: `Ask ${usd(C.max)} at ${usd(goalAt)}`, left, frac: prof === null ? 0 : clamp01(prof / goalAt),
-        big: left === null ? '-' : left <= 0 ? 'Ready' : usd(left), unit: left !== null && left > 0 ? `to ${usd(goalAt)}` : '', short: `first ask ${usd(C.max)}`,
+      out.push({ key: a.key, name: a.name, kind: 'payout', goal: first ? `First payout: ${usd(ask)} at ${usd(goalAt)}` : `Ask ${usd(C.max)} at ${usd(goalAt)}`, left,
+        frac: prof === null ? 0 : clamp01(prof / goalAt),
+        big: left === null ? '-' : left <= 0 ? 'Ready' : usd(left), unit: left !== null && left > 0 ? `to ${usd(goalAt)}` : '', short: first ? `first ask ${usd(ask)}` : `next ask ${usd(C.max)}`,
         lines: [`MFFU shows this funded account as its profit: ${prof === null ? '-' : usd(prof)} (max-loss floor ${usd(floor)}, end-of-day trailing, it stops at +$100).`,
-          `Goal: ask ${usd(C.max)} once MFFU shows ${usd(goalAt)} (${usd(C.buffer)} buffer + ${usd(C.max)}); ${usd(C.max * C.split)} to you at the 80% split.`,
+          first ? `First payout: ${usd(ask)} at ${usd(goalAt)}${left === null ? '' : left <= 0 ? ' (ready)' : ` (${usd(left)} to go)`}; ${usd(ask * C.split)} to you at the 80% split. Then ${usd(C.max)} at ${usd(C.buffer + C.max)}.`
+            : `Goal: ask ${usd(C.max)} once MFFU shows ${usd(goalAt)} (${usd(C.buffer)} buffer + ${usd(C.max)}); ${usd(C.max * C.split)} to you at the 80% split.`,
           allow === null ? `Earliest: the minimum ${usd(C.min)} ask at ${usd(earlyAt)}.` : allow > 0 ? `Earliest: the minimum ${usd(C.min)} ask at ${usd(earlyAt)}: ${usd(allow)} more.` : `Earliest: MFFU allows an ask now (minimum ${usd(C.min)}).`],
         chips, when: STUDY[a.key] || (ladder(LADDER_OF[a.key]) ? `plan: ${ladder(LADDER_OF[a.key]).replace(/^~/, 'about ')} (estimate)` : ''),
         level: left !== null && left <= 0 ? 'ok' : 'go', has: prof !== null, balance: prof, floor, earliest: earlyAt, goalAt });

@@ -99,7 +99,7 @@ export function model(lite, home, biz, coach, today) {
     // e2-bestday 2026-12-03: the 50% rule on the larger of NinjaTrader's best day (the PC's payout card "pyc".bd) and the book's f.bd (lead RT: conservative)
     const ntBd = String(id) === 'atlas' && isObj(L.pyc) ? num(L.pyc.bd) : null;
     const st = { balance: bal, cycle_start_balance: num(f.cp) !== null && num(f.pn) > 0 ? Math.round((bal - f.cp) * 100) / 100 : null, best_day: ntBd !== null ? Math.max(0, ntBd, num(f.bd) || 0) : num(f.bd), cycle_days: num(f.cd),
-      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room), first_at_min: !!f.fm };   // find-site-paydate: the tracker's fm (first ask at MFFU's minimum)
+      first_trade: day(f.ft), eligible_from: day(f.ef), last_trade: day(row && row.lt), payouts_n: num(f.pn), room: num(card && card.room), first_at_min: f.fm == null ? true : !!f.fm };   // e6-minfirst: an absent fm = the owner's min-first plan (the coach applies it before payout #1 only)   // find-site-paydate: the tracker's fm (first ask at MFFU's minimum)
     const c = coach.coach(st, pk, today);
     if (!c || !c.ok) { out.push({ ...base, verdict: 'No numbers', reason: (c && c.text) || 'The coach could not read the numbers.', need: null, pace: pace(row && row.eq) }); continue; }
     // the rules, one row each, with the exact numbers

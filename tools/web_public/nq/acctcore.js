@@ -8,7 +8,7 @@
 // -> { pc: {ageS, text, level}, banner: {level, title, text} | null, cards: [card], counts }
 // Never a broker id or name: only the last 4 digits (mf "l4"). Nothing here places, arms or changes anything.
 
-import * as GM from './goals_model.js?v=1';
+import * as GM from './goals_model.js?v=1e6';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -166,10 +166,12 @@ export function card(a, ctx) {
   const roomLvl = roomFrac === null ? 'none' : roomFrac < 0.25 ? 'bad' : roomFrac < 0.5 ? 'warn' : 'ok';
   // QA #4: ONE goals model for nq/ and nq/accounts (goals_model.js, night-nq-main): to pass = the plan's target; to payout = the max ask
   // above the buffer (Builder 25K $1,000 at $2,100, 50K $2,000 at $4,100, Rapid $500 at $2,100 incl. the bot's $500 keep), earliest ask too
-  const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null });
+  // e6-minfirst: the tracker's payouts taken (mf f.pn) -> the first payout at MFFU's minimum until payout #1 (goals_model.minFirst)
+  const G = GM.goal({ key: a.key, name: a.name, plan: a.plan, stage: a.stage, balance: a.has ? a.balance : null, payouts: num(mf && isObj(mf.f) ? mf.f.pn : null) });
   const goal = funded
-    ? { label: 'To first payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
-      sub: G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
+    ? { label: G.first || G.ask === null ? 'To first payout' : 'To next payout', text: G.left === null ? '-' : G.left <= 0 ? 'Payout ready' : money(G.left),
+      sub: G.first ? `first ${money(G.ask)} at ${money(G.goalAt)}, then ${money(G.thenAsk)} at ${money(G.thenAt)}`
+        : G.ask !== null ? `ask the max ${money(G.ask)} at ${money(G.goalAt)}` : `the first ask at ${money(G.goalAt)}`, frac: G.frac,
       note: G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && G.earliestLeft !== null ? (G.earliestLeft > 0 ? `MFFU allows the first ${money(G.earliestAt - (G.goalAt - G.ask))} ask at ${money(G.earliestAt)} (${money(G.earliestLeft)} to go)` : 'MFFU already allows a smaller first ask') : '' }
     : { label: 'To pass', text: G.left === null ? '-' : G.left <= 0 ? 'Target reached' : money(G.left), sub: `target +${money(G.goalAt)}`, frac: G.frac,
       note: G.profit !== null && G.profit < 0 ? `${money(-G.profit)} below the start: ${money(G.left)} to make back and reach +${money(G.goalAt)}` : '' };

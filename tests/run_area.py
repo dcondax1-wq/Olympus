@@ -781,5 +781,8 @@ AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px
 AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_accounts", "dash_perf", "dash_cockpit", "dash_journal") if x not in AREAS["nq"]]   # DASH v5 2026-12-03: lab pages nq/lab-<lane>.html (x-<lane>.js/.css); nq/index.html untouched
 
 
+AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
+
+
 if __name__ == "__main__":
     sys.exit(main())
