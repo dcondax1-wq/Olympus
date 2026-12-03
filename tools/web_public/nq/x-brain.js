@@ -15,7 +15,7 @@ const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinit
 const arr = (v) => (Array.isArray(v) ? v : []);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const HIDE = /blitz|acctc|acctrb|poseidon/i;
-const clean = (v, n) => String(v == null ? '' : v).replace(/✓/g, 'ok').replace(/\s*✗/g, '').replace(/\$-(\d)/g, '-$$$1').replace(/>=/g, '≥').replace(/<=/g, '≤')
+const clean = (v, n) => String(v == null ? '' : v).replace(/\u2713/g, 'ok').replace(/\s*\u2717/g, '').replace(/\$-(\d)/g, '-$$$1').replace(/>=/g, '≥').replace(/<=/g, '≤')
   .replace(/[<>]/g, '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '').replace(/\b[A-Z]{4,}\d*[-…]+\d{3,}\b/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 200);
 const usd = (v, sign) => { const n = num(v); if (n === null) return '-'; const a = '$' + Math.round(Math.abs(n)).toLocaleString('en-US'); return n < 0 && Math.round(n) ? '-' + a : sign && Math.round(n) > 0 ? '+' + a : a; };
 const fmtR = (v) => { const n = num(v); if (n === null) return ''; const t = Math.abs(n).toFixed(1); return (n < 0 ? '-' : n > 0 ? '+' : '') + t + 'R'; };
@@ -156,11 +156,11 @@ export function decisionsOf(L, nowS) {
     out.push({ bot: 'lit', name: 'LIT', tone: 'violet', hm: String(r[0]).slice(0, 5), at, age: at !== null ? Math.max(0, nowS - at) : null, side, src: 'setup',
       ok: !failAt, verdict: failAt ? `blocked at ${lab(failAt).toLowerCase()}${why && why.txt ? ': ' + why.txt : ''}` : st === 'filled' ? 'filled' : 'armed', path, failAt });
   }
-  // the sweeps LIT logged (glog): a depth check each ("Swept PDH 26,435.75 (7.70 ATR deep; deep enough ✓)")
+  // the sweeps LIT logged (glog): a depth check each ("Swept PDH 26,435.75 (7.70 ATR deep; deep enough + check mark)")
   for (const g of arr(isObj(L.glog) ? L.glog.lit : null)) {
     if (!Array.isArray(g) || g.length < 2) continue;
     const t = String(g[1]), m = /Swept\s+(.+?)\s+\(([\d.]+)\s*ATR deep;\s*([^)]*)\)/i.exec(t); if (!m) continue;
-    const ok = /deep enough|✓/.test(m[3]) && !/✗|needs/.test(m[3]), at = postT !== null ? instantOf(g[0], num(isObj(L.pc) && L.pc.t) || postT) : null;
+    const ok = /deep enough|\u2713/.test(m[3]) && !/\u2717|needs/.test(m[3]), at = postT !== null ? instantOf(g[0], num(isObj(L.pc) && L.pc.t) || postT) : null;
     out.push({ bot: 'lit', name: 'LIT', tone: 'violet', hm: String(g[0]).slice(0, 5), at, age: at !== null ? Math.max(0, nowS - at) : null, side: '', src: 'sweep', ok,
       verdict: `${clean(m[1], 28)} swept ${m[2]} ATR: ${ok ? 'deep enough' : 'too shallow'}`, path: [{ k: 'depth', label: 'Sweep depth', ok, txt: `${m[2]} ATR` }], failAt: ok ? null : 'depth' });
   }

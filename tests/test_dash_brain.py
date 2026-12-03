@@ -55,6 +55,7 @@ def static():
     check("a. x-brain-mini.js: <= 10 KB, classic ES5 (no arrow / let / const / template), NQX.brainMini only (never NQX.brain), text only, 2D canvas (no WebGL)",
           len(mini.encode()) <= 10 * 1024 and not re.search(r"=>|\blet\b|\bconst\b|`", mc) and "NQX.brainMini = {" in mc and "NQX.brain =" not in mc
           and not re.search(r"innerHTML|getContext\(\s*['\"](?:experimental-)?webgl", mc), len(mini.encode()))
+    check("a. no text check / cross marks in the lane (design v7: icons or mint/red words)", not re.search("[\u2713\u2714\u2717\u2718]", js + css + mini))
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low
@@ -187,6 +188,7 @@ def browser():
     info, sh, t2, mi, bare = o["info"], o["sheet"], o["nopost"], o["mini"], o["bare"]
     check("d. 390 demo: DEMO banner, 2 lobes, the now node, decision cards", info["demo"] and info["lobes"] == 2 and info["lit"] >= 1 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
     check("d. lobe tags >= 44 px, no sideways scroll", all(h >= 44 for h in info["tags"]) and info["sw"] <= 390, info["tags"])
+    check("d. no check / cross text marks on screen or in the sheet", not re.search("[\u2713\u2714\u2717\u2718]", info["txt"] + sh["t"]))
     check("d. no BLITZ / account names on screen", not re.search(r"blitz|zlarior|mffu|acct", info["txt"], re.I))
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
           and not re.search(r"balance\s*\$|room\s*\$", sh["t"], re.I), sh)
