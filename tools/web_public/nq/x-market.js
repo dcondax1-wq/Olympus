@@ -453,12 +453,21 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
-  function srcLine(text, t, now) { return el('p', 'xm-src', text + (t != null ? ' · ' + ageText(now - t) : '')); }
+  var RM = false; try { RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { RM = false; }
+  /** a glass card that tilts a little under the finger (CSS 3D; off with reduced motion) */
   function card(cls, title, pill, chip) {
     var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h');
     h.appendChild(el('h3', 'x-card__title', title));
     var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
-    c.appendChild(h); return c;
+    c.appendChild(h);
+    if (!RM) {
+      c.addEventListener('pointermove', function (e) {
+        var b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
+        c.style.transform = 'perspective(900px) rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 4).toFixed(2) + 'deg)';
+      });
+      c.addEventListener('pointerleave', function () { c.style.transform = ''; });
+    }
+    return c;
   }
   /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
   function ageChip(S, ymd) {
@@ -469,8 +478,18 @@
   }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
+  /** detail behind a tap (the v6 rule: about 12 words a card, the rest here) */
+  function more(label, lines) {
+    var d = el('details', 'xm-more'); d.appendChild(el('summary', null, label));
+    lines.forEach(function (l) { if (l) d.appendChild(el('p', null, l)); });
+    return d;
+  }
+  var SHORT = [[/non-farm|payroll|jobs report/i, 'Jobs report'], [/\bcpi\b|consumer inflation/i, 'CPI'], [/fomc rate|rate decision/i, 'Fed decision'], [/press conf/i, 'Fed presser'],
+    [/minutes/i, 'Fed minutes'], [/jobless/i, 'Jobless claims'], [/ism serv/i, 'ISM services'], [/ism manu/i, 'ISM manufacturing'], [/consumer sentiment/i, 'UoM sentiment'],
+    [/inflation expect/i, 'UoM inflation exp.'], [/\bppi\b|producer/i, 'PPI'], [/retail sales/i, 'Retail sales'], [/\bgdp\b/i, 'GDP'], [/\bpce\b/i, 'PCE']];
+  function shortTitle(t) { for (var i = 0; i < SHORT.length; i += 1) if (SHORT[i][0].test(t)) return SHORT[i][1]; return t.length > 26 ? t.slice(0, 25) + '…' : t; }
 
-  // ------------------------------------------------------------------------------------------------ the clock ring
+  // ------------------------------------------------------------------------------------------------ the clock ring (SVG poster; 3D through NQX.gl)
   var R0 = 92, CX = 110, CY = 110;
   function ang(mod) { return ((mod - 1080 + 1440) % 1440) / 1440 * 2 * Math.PI; }   // 18:00 at the top, clockwise
   function pt(r, a) { return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
@@ -479,6 +498,7 @@
     var p0 = pt(r, a0), p1 = pt(r, a1);
     return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (span > Math.PI ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
   }
+  var SCOL = { asia: '#9d59ee', london: '#f1c14b', ny: '#77db89', 'break': '#ff6b81' };
   function ring(S) {
     var svg = sv('svg', { viewBox: '0 0 220 220', 'class': 'xm-ring', role: 'img', 'aria-label': 'Session clock, ET' });
     var defs = sv('defs', {}), f = sv('filter', { id: 'xmglow', x: '-50%', y: '-50%', width: '200%', height: '200%' });
@@ -488,15 +508,12 @@
     svg.appendChild(defs);
     svg.appendChild(sv('circle', { cx: CX, cy: CY, r: 104, fill: 'url(#xmcore)', stroke: '#3e255e', 'stroke-width': 1 }));
     svg.appendChild(sv('circle', { cx: CX, cy: CY, r: R0, fill: 'none', stroke: '#1d1729', 'stroke-width': 11 }));
-    var col = { asia: '#9d59ee', london: '#f1c14b', ny: '#77db89', 'break': '#ff6b81' };
-    SESS.forEach(function (s) { svg.appendChild(sv('path', { d: arcPath(R0, s.from, s.to), stroke: col[s.k], 'stroke-width': s.k === 'break' ? 5 : 9, fill: 'none', opacity: s.k === 'break' ? 0.55 : 0.82, 'class': 'xm-arc xm-arc-' + s.k })); });
+    var arcs = {};
+    SESS.forEach(function (s) { arcs[s.k] = svg.appendChild(sv('path', { d: arcPath(R0, s.from, s.to), stroke: SCOL[s.k], 'stroke-width': s.k === 'break' ? 5 : 9, fill: 'none', opacity: 0.3, 'class': 'xm-arc xm-arc-' + s.k })); });
     svg.appendChild(sv('path', { d: arcPath(R0 + 7, 570, 960), stroke: '#77db89', 'stroke-width': 2, fill: 'none', opacity: 0.9 }));   // RTH 09:30-16:00
-    // bot windows (inner rings): LIT gold, ATLAS mint
     var lanes = { LIT: 74, ATLAS: 64 };
     S.wins.forEach(function (w) { svg.appendChild(sv('path', { d: arcPath(lanes[w.bot] || 64, w.from, w.to), stroke: w.bot === 'LIT' ? '#f1c14b' : '#77db89', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', opacity: 0.75 })); });
-    // the half-day halt (dark from the halt to 17:00)
     if (S.mk && S.mk.info && S.mk.info.halt != null) svg.appendChild(sv('path', { d: arcPath(R0, S.mk.info.halt, 1020), stroke: '#000', 'stroke-width': 11, fill: 'none', opacity: 0.75 }));
-    // hour ticks + labels
     [1080, 120, 480, 570, 960, 1020].forEach(function (m) {
       var a = ang(m), p0 = pt(R0 - 8, a), p1 = pt(R0 + 6, a);
       svg.appendChild(sv('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: '#5b4a78', 'stroke-width': 1 }));
@@ -505,159 +522,237 @@
       var q = pt(50, ang(x[0])), lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
       lb.textContent = x[1]; svg.appendChild(lb);
     });
-    // flat 15:55 tick
     var fa = ang(955), f0 = pt(58, fa), f1 = pt(80, fa);
     svg.appendChild(sv('line', { x1: f0[0], y1: f0[1], x2: f1[0], y2: f1[1], stroke: '#ff6b81', 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }));
-    // today's releases: red / gold dots on the outer edge
     S.evs.forEach(function (e) {
       if (tradeDay(e.at) !== S.today) return;
       var p = pt(R0 + 11, ang(et(e.at).mod));
       svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: e.tier.t === 1 ? 4 : 3, fill: e.tier.t === 1 ? '#ff6b81' : '#f1c14b', filter: 'url(#xmglow)' }));
     });
-    // the needle
     var g = sv('g', { 'class': 'xm-needle' });
     g.appendChild(sv('line', { x1: CX, y1: CY - 40, x2: CX, y2: CY - R0 - 9, stroke: '#f6e7b8', 'stroke-width': 2.2, 'stroke-linecap': 'round', filter: 'url(#xmglow)' }));
     g.appendChild(sv('circle', { cx: CX, cy: CY - R0, r: 5.5, fill: '#f1c14b', stroke: '#000', 'stroke-width': 1.5, filter: 'url(#xmglow)' }));
     svg.appendChild(g);
-    return { svg: svg, needle: g };
+    return { svg: svg, needle: g, arcs: arcs };
+  }
+  /** the 3D ring on the page's ONE shared WebGL canvas (NQX.gl.view). Tilted torus arcs: the open session lit, the others dim; bot windows
+   *  in gold / mint on inner rings; today's releases as glowing beads; a live needle. Any failure (no gl, no WebGL, reduced motion) = the SVG stays. */
+  function glRing(host, S, ctl) {
+    var G = window.NQX && window.NQX.gl;
+    if (RM || !G || typeof G.view !== 'function') return null;
+    try {
+      return G.view(host, function (g) {
+        var T = (g && g.THREE) || window.THREE, scene = g && g.scene, cam = g && g.camera;
+        if (!T || !scene) return null;
+        var root = new T.Group(); root.rotation.x = -0.95; scene.add(root);
+        if (cam && cam.position) { cam.position.set(0, 0, 5.2); if (cam.lookAt) cam.lookAt(0, 0, 0); }
+        function arc(r, m0, m1, w, color, op) {
+          var span = ((m1 - m0 + 1440) % 1440 || 1440) / 1440 * Math.PI * 2;
+          var m = new T.Mesh(new T.TorusGeometry(r, w, 10, Math.max(8, Math.round(span * 24)), span),
+            new T.MeshBasicMaterial({ color: color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false }));
+          m.rotation.z = Math.PI / 2 - ang(m0) - span; root.add(m); return m;   // clockwise from 18:00 at the top
+        }
+        var sess = {};
+        SESS.forEach(function (s) { sess[s.k] = arc(1.6, s.from, s.to, s.k === 'break' ? 0.025 : 0.06, SCOL[s.k], 0.25); });
+        S.wins.forEach(function (w) { arc(w.bot === 'LIT' ? 1.3 : 1.15, w.from, w.to, 0.035, w.bot === 'LIT' ? '#f1c14b' : '#77db89', 0.7); });
+        S.evs.forEach(function (e) {
+          if (tradeDay(e.at) !== S.today) return;
+          var a = ang(et(e.at).mod), b = new T.Mesh(new T.SphereGeometry(e.tier.t === 1 ? 0.08 : 0.06, 12, 10), new T.MeshBasicMaterial({ color: e.tier.t === 1 ? '#ff6b81' : '#f1c14b' }));
+          b.position.set(1.82 * Math.sin(a), 1.82 * Math.cos(a), 0); root.add(b);
+        });
+        var nd = new T.Group(), bar = new T.Mesh(new T.BoxGeometry(0.03, 1.1, 0.03), new T.MeshBasicMaterial({ color: '#f6e7b8' }));
+        bar.position.y = 1.15; nd.add(bar);
+        var tip = new T.Mesh(new T.SphereGeometry(0.1, 16, 12), new T.MeshBasicMaterial({ color: '#f1c14b' })); tip.position.y = 1.6; nd.add(tip);
+        root.add(nd);
+        ctl.gl = true; host.classList.add('gl-on');
+        return {
+          frame: function () {
+            var t = S.now(), p = et(t), k = ctl.sess;
+            nd.rotation.z = -ang(p.mod + p.s / 60);
+            for (var s in sess) if (Object.prototype.hasOwnProperty.call(sess, s)) sess[s].material.opacity = s === k ? 0.95 : 0.22;
+            root.rotation.z = Math.sin(t / 9) * 0.04;
+          },
+          dispose: function () { scene.remove(root); ctl.gl = false; host.classList.remove('gl-on'); }
+        };
+      });
+    } catch (e) { return null; }
   }
 
   // ------------------------------------------------------------------------------------------------ the cards
   function clockCard(S, refs) {
     var c = card('xm-clock', 'Session clock', refs.clockPill = pill('ET', 'mid'));
     var wrap = el('div', 'xm-ringwrap'), r = ring(S);
-    wrap.appendChild(r.svg); refs.needle = r.needle;
+    wrap.appendChild(r.svg); refs.needle = r.needle; refs.arcs = r.arcs;
+    var host = wrap.appendChild(el('div', 'xm-gl'));
     var mid = el('div', 'xm-mid');
     refs.etNow = mid.appendChild(el('b', 'xm-now', '--:--'));
     refs.sessName = mid.appendChild(el('span', 'xm-sess', ''));
     wrap.appendChild(mid); c.appendChild(wrap);
+    refs.glCtl = { gl: false, sess: '' };
+    refs.glHost = host;
     var rows = el('div', 'xm-rows');
-    var a = rows.appendChild(el('div', 'xm-row')); a.appendChild(el('span', 'k', 'Next session')); refs.nextSess = a.appendChild(el('b', 'v', '-'));
-    var b = rows.appendChild(el('div', 'xm-row')); b.appendChild(el('span', 'k', 'Bot window')); refs.nextWin = b.appendChild(el('b', 'v', '-'));
+    var a = rows.appendChild(el('div', 'xm-row')); a.appendChild(el('span', 'k', 'Next')); refs.nextSess = a.appendChild(el('b', 'v', '-'));
+    var b = rows.appendChild(el('div', 'xm-row')); b.appendChild(el('span', 'k', 'Bots')); refs.nextWin = b.appendChild(el('b', 'v', '-'));
     c.appendChild(rows);
     var key = el('div', 'xm-key');
-    [['asia', 'Asia 18-02'], ['london', 'London 02-08'], ['ny', 'New York 08-17'], ['lit', 'LIT window'], ['atlas', 'ATLAS windows'], ['news', 'release']].forEach(function (k) {
+    [['asia', 'Asia'], ['london', 'London'], ['ny', 'NY'], ['lit', 'LIT'], ['atlas', 'ATLAS'], ['news', 'News']].forEach(function (k) {
       var s = el('span', 'xm-k xm-k-' + k[0]); s.appendChild(el('i')); s.appendChild(document.createTextNode(k[1])); key.appendChild(s);
     });
     c.appendChild(key);
-    var wl = el('p', 'xm-src');
     var names = {}; S.wins.forEach(function (w) { (names[w.name] = names[w.name] || []).push(hmOf(w.from) + '-' + hmOf(w.to)); });
     var parts = []; for (var n in names) if (Object.prototype.hasOwnProperty.call(names, n)) parts.push(n.replace(/\s*\(LIT\)/, '') + ' ' + names[n].join(', '));
-    wl.textContent = (parts.length ? 'Entry windows ET: ' + parts.join(' · ') + '. Flat 15:55. ' : 'Entry windows: brief.json not loaded. ') + (S.brief ? 'Source: brief ' + dayLabel(S.brief.day) : '');
-    c.appendChild(wl);
+    c.appendChild(more('Windows', [parts.length ? 'Entry windows ET: ' + parts.join(' · ') + '.' : 'Entry windows: brief.json not loaded.',
+      'Sessions ET: Asia 18:00-02:00, London 02:00-08:00, New York 08:00-17:00 (RTH 09:30-16:00). Bots flat 15:55; MFFU closes 16:10.',
+      S.brief ? 'Source: brief ' + dayLabel(S.brief.day) + '.' : '']));
     return c;
   }
 
   function newsCard(S, refs) {
     var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
     var cy = ymdOfT(S.econT), cb = behind(cy, S.today);
-    var c = card('xm-news', 'Next news', pill(up.length ? up.length + ' ahead' : 'none', up.length ? 'mid' : 'ok'),
+    var c = card('xm-news', 'Next news', pill(up.length ? String(up.length) : '0', up.length ? 'mid' : 'ok'),
       S.demo ? ageChip(S, cy) : cb > 5 ? el('span', 'x-age x-age--stale', 'STALE · ' + dayLabel(cy)) : el('span', 'x-age x-age--fresh', 'CAL ' + (cy ? dayLabel(cy) : '?')));
     refs.newsCd = [];
-    if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar window (to ' + dayLabel(str(S.econ && S.econ.to)) + ').' : 'No calendar loaded: econ_calendar.json and news_week.json were not reached.');
+    if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar.' : 'No calendar file reached.');
     var list = el('div', 'xm-nlist');
     up.forEach(function (e) {
       var n = el('article', 'xm-n t' + e.tier.t);
       var top = el('div', 'xm-ntop');
-      top.appendChild(el('span', 'xm-tier', e.tier.label));
-      top.appendChild(el('span', 'xm-when', dayLabel(e.ymd) + ' ' + e.hm + ' ET'));
+      top.appendChild(el('span', 'xm-tier', e.tier.t === 1 ? 'T1' : e.tier.t === 2 ? 'HIGH' : 'MED'));
+      top.appendChild(el('b', 'xm-ntitle', shortTitle(e.title)));
+      top.appendChild(el('span', 'xm-when', WDN[wdOf(e.ymd)] + ' ' + e.hm));
       n.appendChild(top);
-      n.appendChild(el('b', 'xm-ntitle', e.title));
-      var cd = n.appendChild(el('div', 'xm-cd', ''));
-      refs.newsCd.push({ node: cd, ev: e, card: n });
+      var bot = el('div', 'xm-nbot');
+      var cd = bot.appendChild(el('div', 'xm-cd', ''));
       var mv = typicalMove(S.hubNews, e);
-      if (mv) n.appendChild(el('p', 'xm-mv', 'Usual first hour: ' + fmtUsd(mv.usd) + '/MNQ (' + mv.pts + ' pts, median' + (mv.n ? ' of ' + mv.n : '') + ')'));
-      n.appendChild(el('p', 'xm-rule', e.tier.t === 1 ? 'Zlarior + ATLAS (Builder) trade through, normal stop. Rapid funded (applies once a Rapid is funded; today it is an eval): flat + no orders ' + hmClock(e.at - RAPID_PRE) + '-' + hmClock(e.at + RAPID_POST) + ' (MFFU rule 2 min each side).' : 'Not Tier 1: every bot trades through with its normal stop.'));
+      if (mv) { var m = el('span', 'xm-mv'); m.appendChild(el('b', null, fmtUsd(mv.usd))); m.appendChild(el('span', null, 'usual 1st hr / MNQ')); bot.appendChild(m); }
+      n.appendChild(bot);
+      refs.newsCd.push({ node: cd, ev: e, card: n });
       list.appendChild(n);
     });
     c.appendChild(list);
-    c.appendChild(srcLine('Calendar ' + (S.econ ? str(S.econ.built) : 'news_week ' + str(S.newsWeek && S.newsWeek.built)) + (S.hubNews ? ' · moves: news hub ' + str(S.hubNews.asof) : ''), S.econT, S.now()));
+    var lines = up.map(function (e) {
+      var mv = typicalMove(S.hubNews, e);
+      return dayLabel(e.ymd) + ' ' + e.hm + ' ET · ' + e.title + ' (' + e.tier.label + ')' + (mv ? ': usual first hour ' + fmtUsd(mv.usd) + '/MNQ, ' + mv.pts + ' pts, median of ' + (mv.n || '?') : '') + '.';
+    });
+    lines.push('Tier 1 (FOMC, minutes, jobs report, CPI): Zlarior + ATLAS (Builder) trade through with the normal stop. A Rapid funded account (applies once a Rapid is funded; today it is an eval) is flat with no orders 3 min before to 2.5 min after (MFFU: 2 min each side).');
+    lines.push('Other releases: every bot trades through.');
+    lines.push('Calendar ' + (S.econ ? str(S.econ.built) : 'news_week ' + str(S.newsWeek && S.newsWeek.built)) + (S.hubNews ? '; moves from the news hub ' + str(S.hubNews.asof) : '') + '.');
+    c.appendChild(more('What the bots do', lines));
     return c;
   }
   function hmClock(t) { var p = et(t); return pad(p.h) + ':' + pad(p.mi) + (p.s ? ':' + pad(p.s) : ''); }
 
+  var WEIGHT = { sweep: 3, pd: 3, on: 2.4, pw: 2, liq: 1.4 };
   function levelsCard(S) {
     var px = S.px, rows = ladder(px, S.brief, S.liq, S.feed, S.now(), S.cal), skip = liqSkipped(S.liq, S.now());
-    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', px && px.t != null && S.now() - px.t < 1800 ? 'ok' : 'warn'),
-      px && px.t != null && S.now() - px.t < 1800 ? el('span', 'x-age x-age--fresh', 'LIVE') : ageChip(S, px ? ymdOfT(px.t) : ''));
-    if (!rows.length) return noData(c, 'No levels: brief.json and the liquidity map were not reached, and the PC has not posted its levels.');
+    var live = px && px.t != null && S.now() - px.t < 1800;
+    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', live ? 'ok' : 'warn'),
+      live ? el('span', 'x-age x-age--fresh', 'LIVE') : ageChip(S, px ? ymdOfT(px.t) : ''));
+    if (!rows.length) return noData(c, 'No levels reached yet.');
     var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
     var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
     rows.forEach(function (r) {
       var old = !S.demo && r.stale;
-      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist == null ? '' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : '') + (old ? ' old' : ''));
+      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : '') + (old ? ' old' : ''));
       row.setAttribute('role', 'listitem');
+      if (r.kind !== 'price') {
+        var near = 1 - Math.min(1, Math.abs(r.dist) / maxd);          // nearer = brighter, further = deeper
+        row.style.setProperty('--xm-w', Math.round(30 + (WEIGHT[r.kind] || 1) / 3 * 70) + '%');
+        row.style.setProperty('--xm-z', (-(1 - near) * 40).toFixed(0) + 'px');
+        row.style.setProperty('--xm-o', (0.55 + near * 0.45).toFixed(2));
+        row.appendChild(el('i', 'xm-rung'));
+      }
       row.appendChild(el('span', 'xm-lp', fmtPx(r.price)));
       var mid = el('span', 'xm-lm'); mid.appendChild(el('b', null, r.name));
-      mid.appendChild(el('span', old ? 'xm-old' : null, (old ? 'STALE · ' : '') + r.src + (r.kind === 'price' || r.kind === 'sweep' ? (r.age != null ? ' · ' + ageText(r.age) : '') : r.ymd ? ' · data ' + dayLabel(r.ymd) : '')));
+      if (old) mid.appendChild(el('span', 'xm-old', 'STALE · ' + (r.ymd ? dayLabel(r.ymd) : 'old')));
+      else if (r.kind === 'sweep') mid.appendChild(el('span', null, r.src));
       row.appendChild(mid);
       if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? (old ? dayLabel(et(px.t).ymd) : ageText(S.now() - px.t)) : 'age unknown'));
-      else if (r.dist != null) {
+      else {
         var d = el('span', 'xm-ld'); d.appendChild(el('b', null, (r.dist >= 0 ? '+' : '-') + fmtUsd(Math.abs(r.dist) * MNQ).replace('-', ''))); d.appendChild(el('span', null, fmtPts(r.dist)));
-        var bar = el('i', 'xm-bar'); bar.style.width = Math.max(4, Math.round(Math.abs(r.dist) / maxd * 100)) + '%'; d.appendChild(bar);
         row.appendChild(d);
       }
       lad.appendChild(row);
     });
     c.appendChild(lad);
-    c.appendChild(el('p', 'xm-src', '$ per MNQ ($2 a point). Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '. Gold = the bots\' own sweep levels (PC). Levels older than 2 trading days are hidden' + (skip ? '; the liquidity map is for ' + dayLabel(skip) + ', not shown' : '') + '. Futures only (NQ1! / NinjaTrader).'));
+    c.appendChild(more('Sources', ['$ per MNQ ($2 a point), then points.', 'Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '.',
+      'Gold rungs = the bots\' own sweep levels (PC, today only). Wider rung = a more important level; nearer = brighter.',
+      'Each level is dated by its own day; older than 2 trading days = hidden.' + (skip ? ' The liquidity map is for ' + dayLabel(skip) + ', so it is not shown.' : ''),
+      'Futures only (NQ1! / NinjaTrader).']));
     return c;
   }
 
+  /** a small half-circle dial: value on [lo, hi] with zones [[upTo, colour]] */
+  function dial(label, valText, sub, v, lo, hi, zones, chip, tone) {
+    var x = el('div', 'xm-dial ' + (tone || ''));
+    var s = sv('svg', { viewBox: '0 0 120 70', 'class': 'xm-dsvg', role: 'img', 'aria-label': label + ' ' + valText });
+    function a2(f) { var A = Math.PI * (1 - f); return [60 + 48 * Math.cos(A), 60 - 48 * Math.sin(A)]; }
+    function seg(f0, f1, col, w, op) { var p0 = a2(f0), p1 = a2(f1); return sv('path', { d: 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A48 48 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1), stroke: col, 'stroke-width': w, fill: 'none', opacity: op, 'stroke-linecap': 'round' }); }
+    s.appendChild(seg(0, 1, '#1d1729', 9, 1));
+    var f0 = 0; zones.forEach(function (z) { var f1 = Math.max(0, Math.min(1, (z[0] - lo) / (hi - lo))); if (f1 > f0) s.appendChild(seg(f0, f1, z[1], 9, 0.35)); f0 = f1; });
+    if (v != null) {
+      var f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), col = '#f1c14b';
+      zones.some(function (z) { if (v <= z[0]) { col = z[1]; return true; } return false; });
+      s.appendChild(seg(0, Math.max(0.01, f), col, 9, 0.95));
+      var p = a2(f); s.appendChild(sv('line', { x1: 60, y1: 60, x2: p[0].toFixed(1), y2: p[1].toFixed(1), stroke: '#f6e7b8', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+      s.appendChild(sv('circle', { cx: 60, cy: 60, r: 4, fill: '#f1c14b' }));
+    }
+    x.appendChild(s);
+    x.appendChild(el('b', 'xm-dv', valText));
+    x.appendChild(el('span', 'xm-dl', label));
+    if (sub) x.appendChild(el('span', 'xm-ds', sub));
+    if (chip) x.appendChild(chip);
+    return x;
+  }
   function regimeCard(S) {
     var c = card('xm-regime', 'Regime and target');
-    var g = el('div', 'xm-chips'), any = false;
-    function chip(label, o, extra) {
-      var st = o && !S.demo && behind(o.date, S.today) > 0;
-      var x = el('div', 'xm-chip ' + (o ? (st ? 'stale' : o.tone) : 'mid'));
-      var lh = el('div', 'xm-clh'); lh.appendChild(el('span', 'xm-cl', label)); if (o) lh.appendChild(ageChip(S, o.date)); x.appendChild(lh);
-      x.appendChild(el('b', 'xm-cv', o ? o.word : 'no data'));
-      x.appendChild(el('p', 'xm-cw', o ? o.why : 'file not reached'));
-      if (o && extra) x.appendChild(el('p', 'xm-cw dim', extra));
-      x.appendChild(el('p', 'xm-src', o ? 'as of ' + (o.date || '-') + (o.t != null ? ' · ' + ageText(S.now() - o.t) : '') : ''));
-      g.appendChild(x); if (o) any = true;
-    }
-    var r = regime(S.lr);
-    chip('LIT regime', r, r && r.line);
+    var row = el('div', 'xm-dials'), why = [];
+    function chipFor(o) { return o ? ageChip(S, o.date) : el('span', 'x-age x-age--none', 'file not reached'); }
     var v = vixBand(S.brief);
-    chip('VIX band', v && { word: v.value.toFixed(2) + ' ' + v.band, tone: v.tone, why: v.why, date: v.date, t: parseT(v.date) }, v && v.vxn ? 'VXN (Nasdaq vol) ' + v.vxn.toFixed(2) : '');
-    var b = biasCard(S.bias, S.brief);
-    chip('Bias', b, '');
-    c.appendChild(g);
-    if (!any) c.appendChild(el('p', 'xm-none', 'No regime, VIX or bias file reached.'));
+    row.appendChild(dial('VIX band', v ? v.value.toFixed(1) : '—', v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' target' : '', v ? v.value : null, 10, 40,
+      [[16, '#77db89'], [25, '#f1c14b'], [40, '#ff6b81']], chipFor(v), v && behind(v.date, S.today) && !S.demo ? 'stale' : ''));
+    if (v) why.push('VIX ' + v.value.toFixed(2) + ' (' + v.band.toLowerCase() + ', ' + v.date + '): ' + v.why + '.' + (v.vxn ? ' VXN ' + v.vxn.toFixed(2) + '.' : ''));
+    var r = regime(S.lr);
+    row.appendChild(dial('LIT regime', r ? r.word : '—', S.lr && num(S.lr.atr_ratio) != null ? S.lr.atr_ratio + 'x swings' : '', S.lr ? num(S.lr.atr_ratio) : null, 0.5, 2,
+      [[0.8, '#9d59ee'], [1.25, '#77db89'], [2, '#f1c14b']], chipFor(r), r && behind(r.date, S.today) && !S.demo ? 'stale' : ''));
+    if (r) why.push('LIT regime ' + r.word + ' (as of ' + r.date + '): ' + r.why + '. ' + r.line);
+    var b = biasCard(S.bias, S.brief), hit = S.brief && S.brief.bias && S.brief.bias.measured && S.brief.bias.measured['2021-25'];
+    row.appendChild(dial('Bias', b ? (b.word === 'NO EDGE' ? 'NO EDGE' : b.word) : '—', hit ? hit.hit_pct + '% hit' : '', hit ? num(hit.hit_pct) : null, 30, 70,
+      [[45, '#ff6b81'], [55, '#a79fba'], [70, '#77db89']], chipFor(b), b && behind(b.date, S.today) && !S.demo ? 'stale' : ''));
+    if (b) why.push('Bias ' + b.word + ': ' + b.why);
+    c.appendChild(row);
+    if (!v && !r && !b) c.appendChild(el('p', 'xm-none', 'No regime, VIX or bias file reached.'));
+    c.appendChild(more('Why', why.length ? why : ['No file reached.']));
     return c;
   }
 
   function weekCard(S) {
     var days = week(S.wa, S.econ, S.cal, S.now(), S.evs);
     var c = card('xm-week', 'Week ahead');
-    var strip = el('div', 'xm-strip');
+    var strip = el('div', 'xm-strip'), all = [];
     days.forEach(function (d) {
       var x = el('div', 'xm-day ' + d.market + (d.today ? ' today' : '') + (d.items.some(function (i) { return i.tone === 'bad'; }) ? ' hot' : ''));
       var h = el('div', 'xm-dh'); h.appendChild(el('span', null, d.wd)); h.appendChild(el('b', null, String(d.dnum))); x.appendChild(h);
       if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
-      d.items.slice(0, 4).forEach(function (i) { var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, i.icon)); p.appendChild(document.createTextNode(i.text)); x.appendChild(p); });
+      d.items.slice(0, 3).forEach(function (i) {
+        var tx = /^\d{2}:\d{2} /.test(i.text) ? i.text.slice(0, 6) + shortTitle(i.text.slice(6)) : i.text.length > 30 ? i.text.slice(0, 29) + '…' : i.text;
+        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, i.icon)); p.appendChild(document.createTextNode(tx)); x.appendChild(p);
+      });
+      d.items.forEach(function (i) { all.push(d.label + ': ' + i.text); });
       strip.appendChild(x);
     });
     c.appendChild(strip);
     var hol = holidays(S.cal, S.now());
-    if (hol.length) { var hl = el('div', 'xm-hol'); hl.appendChild(el('b', null, 'CME calendar')); hol.forEach(function (h) { hl.appendChild(el('p', null, h.text)); }); c.appendChild(hl); }
+    if (hol.length) { var hl = el('div', 'xm-hol'); hl.appendChild(el('b', null, 'CME')); hl.appendChild(el('span', null, hol.map(function (h) { return h.text.replace(/: CME closed, no session/, ' closed').replace(/: half day, halt (\S+) ET/, ' half day $1'); }).join(' · '))); c.appendChild(hl); }
     var srcs = [];
-    if (S.wa) srcs.push('week plan ' + str(S.wa.made));
-    if (S.cal) srcs.push('December plan ' + str(S.cal.made) + ' (CME posts holiday hours ~2 weeks ahead)');
-    if (S.econ) srcs.push('calendar ' + str(S.econ.built));
-    c.appendChild(el('p', 'xm-src', srcs.length ? srcs.join(' · ') : 'weekahead.json / december.json not reached'));
+    if (S.wa) srcs.push('Week plan ' + str(S.wa.made) + '.');
+    if (S.cal) srcs.push('December plan ' + str(S.cal.made) + ' (CME posts holiday hours about 2 weeks ahead).');
+    if (S.econ) srcs.push('Calendar ' + str(S.econ.built) + '.');
+    var h = S.health; if (isObj(h)) srcs.push('Data ' + (str(h.status) || '?').toUpperCase() + ': ' + str(h.say) + ' (checked ' + str(h.built) + ').');
+    c.appendChild(more('Details', all.concat(srcs.length ? srcs : ['weekahead.json / december.json not reached.'])));
     return c;
   }
-
-  function healthLine(S) {
-    var h = S.health; if (!isObj(h)) return null;
-    var p = el('p', 'xm-health ' + (str(h.status) || 'amber'));
-    p.appendChild(el('b', null, 'Data ' + (str(h.status) || '?').toUpperCase() + ': '));
-    p.appendChild(document.createTextNode(str(h.say) + ' (checked ' + str(h.built) + ')'));
-    return p;
-  }
-
   // ------------------------------------------------------------------------------------------------ data
   var FILES = { brief: 'brief.json', econ: 'econ_calendar.json', newsWeek: 'news_week.json', wa: 'weekahead.json', cal: 'december.json', lr: 'lit_regime.json', bias: 'bias.json', liq: 'hubs/liquidity.json', hubNews: 'hubs/news.json', health: 'data_health.json' };
   function load(base) {
@@ -693,12 +788,13 @@
     root.classList.add('xm-root'); root.classList.add('x-root');
     var refs = {};
     var head = el('header', 'xm-top');
-    var ht = el('h2', 'xm-title'); ht.appendChild(document.createTextNode('MARKET ')); ht.appendChild(el('b', null, 'DECK')); head.appendChild(ht);
+    var ht = el('h2', 'xm-title'); ht.appendChild(document.createTextNode('MARKET')); head.appendChild(ht);
     if (S.demo) head.appendChild(pill('DEMO DATA', 'warn'));
     root.appendChild(head);
     banners(D.cal, D.wa, now).forEach(function (b) {
       var x = el('div', 'xm-banner ' + b.tone + ' ' + b.k);
-      x.appendChild(el('b', null, b.title)); x.appendChild(el('span', null, b.text));
+      x.appendChild(el('b', null, b.title));
+      x.appendChild(el('span', null, b.k === 'roll' ? b.text.split(':')[0] + ' · hands-free' : b.text.split(':')[0]));
       if (b.at) { refs.rollCd = x.appendChild(el('em', null, '')); refs.rollAt = b.at; }
       root.appendChild(x);
     });
@@ -722,40 +818,42 @@
     later(function () {
       grid.appendChild(regimeCard(S));
       grid.appendChild(weekCard(S));
-      var hl = healthLine(S); if (hl) root.appendChild(hl);
-      root.appendChild(el('p', 'xm-foot', 'Display only: nothing here places or changes a trade. Times ET. Every number shows its file and age.'));
+      root.appendChild(el('p', 'xm-foot', 'Display only · times ET · every number dated'));
+      refs.gl = glRing(refs.glHost, S, refs.glCtl);     // the 3D ring once the page is idle (the SVG ring is its poster)
     });
     function tick() {
       var t = S.now(), p = et(t), mk = marketNow(t, D.cal);
       refs.etNow.textContent = pad(p.h) + ':' + pad(p.mi) + ':' + pad(p.s);
-      refs.sessName.textContent = mk.open ? (mk.sess ? mk.sess.name : '') + ' session' : 'Closed: ' + mk.closedWhy;
+      refs.sessName.textContent = mk.open ? (mk.sess ? mk.sess.name : '') : 'Closed · ' + mk.closedWhy;
       refs.clockPill.textContent = (mk.open ? 'OPEN' : 'CLOSED') + ' · ET';
       refs.clockPill.className = 'xm-pill ' + (mk.open ? 'ok' : 'bad');
+      var sk = mk.open && mk.sess ? mk.sess.k : '';
+      if (refs.glCtl.sess !== sk || !refs.arcLit) { refs.glCtl.sess = sk; refs.arcLit = 1; for (var ak in refs.arcs) if (Object.prototype.hasOwnProperty.call(refs.arcs, ak)) refs.arcs[ak].setAttribute('opacity', ak === sk ? '0.95' : '0.28'); }
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
-      refs.nextSess.textContent = ns ? ns.name + ' in ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + dayLabel(et(ns.at).ymd) + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
+      refs.nextSess.textContent = ns ? ns.name + ' · ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + WDN[et(ns.at).wd] + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
       var wt = windowText(t, S.wins, D.cal, S.feed);
       refs.nextWin.textContent = wt.text;
       refs.nextWin.className = 'v ' + (wt.on ? 'on' : wt.done ? 'done' : '');
       (refs.newsCd || []).forEach(function (x) {
         var d = x.ev.at - t;
-        if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? 'IN THE WINDOW · out in ' + dur(d) : 'RELEASED · window ends in ' + dur(RAPID_POST + d); x.card.className = 'xm-n t1 live'; }
-        else if (d > 0) { x.node.textContent = 'in ' + dur(d); x.card.className = 'xm-n t' + x.ev.tier.t + (d < 900 ? ' soon' : ''); }
-        else { x.node.textContent = 'released ' + dur(-d) + ' ago'; x.card.className = 'xm-n t' + x.ev.tier.t + ' past'; }
+        if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? dur(d) : 'LIVE +' + dur(-d); x.card.className = 'xm-n t1 live'; }
+        else if (d > 0) { x.node.textContent = dur(d); x.card.className = 'xm-n t' + x.ev.tier.t + (d < 900 ? ' soon' : ''); }
+        else { x.node.textContent = 'out ' + dur(-d) + ' ago'; x.card.className = 'xm-n t' + x.ev.tier.t + ' past'; }
       });
       var st = newsState(S.evs, t);
       if (st.state === 'in') {
         refs.band.className = 'xm-band in';
-        refs.band.textContent = 'NEWS WINDOW · ' + st.ev.title + ' ' + st.ev.hm + ' ET · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Zlarior + ATLAS trade through (a funded Rapid would be flat)';
+        refs.band.textContent = 'NEWS WINDOW · ' + shortTitle(st.ev.title) + ' ' + st.ev.hm + ' · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Builder trades through';
       } else if (st.state === 'soon') {
         refs.band.className = 'xm-band soon';
-        refs.band.textContent = 'News in ' + dur(st.to) + ' · ' + st.ev.title + ' ' + st.ev.hm + ' ET (' + st.ev.tier.label + ')';
+        refs.band.textContent = 'News in ' + dur(st.to) + ' · ' + shortTitle(st.ev.title) + ' ' + st.ev.hm + ' (' + st.ev.tier.label + ')';
       } else { refs.band.className = 'xm-band'; refs.band.textContent = ''; }
       if (refs.rollCd) refs.rollCd.textContent = refs.rollAt > t ? 'in ' + dur(refs.rollAt - t) : 'now';
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); }, tick: tick, state: S, setFeed: setFeed };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); if (refs.gl && refs.gl.dispose) try { refs.gl.dispose(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
   }
 
   // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)

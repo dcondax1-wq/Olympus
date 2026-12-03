@@ -21,7 +21,7 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash", "market")
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash6", "market")
 RESULTS = []
 DEMO_NOW = 1796390880          # Fri 2026-12-04 08:28:00 ET
 
@@ -167,10 +167,10 @@ def page_checks(page, label, demo):
         check(f"c. {label}: real files older than a trading day carry a STALE chip with their date", page.locator(".x-age--stale").count() >= 1 and "STALE · " in txt, txt[:200])
     if demo:
         band = page.inner_text(".xm-band")
-        check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Non-Farm" in band and "in" in page.get_attribute(".xm-band", "class"), band)
+        check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Jobs report" in band and "in" in page.get_attribute(".xm-band", "class"), band)
         check(f"c. {label}: roll banner", "CONTRACT ROLL" in txt and "Wed Dec 9" in txt, txt[:400])
-        check(f"c. {label}: VIX band drives the target in $", "329 pts ($658/MNQ)" in txt, re.findall(r"LIT target[^\n]*", txt))
-        check(f"c. {label}: the hub's usual move in $ first", "Usual first hour: $390/MNQ (195 pts" in txt)
+        check(f"c. {label}: VIX band drives the target in $", "\u00b1$658 target" in txt, txt[-600:])
+        check(f"c. {label}: the hub's usual move in $ first", "$390" in page.inner_text(".xm-news") and "usual 1st hr" in page.inner_text(".xm-news"))
         check(f"c. {label}: DEMO label", "DEMO DATA" in txt)
         a = page.inner_text(".xm-now"); page.wait_for_timeout(1300); b = page.inner_text(".xm-now")
         check(f"c. {label}: the clock ticks", a != b and a.startswith("08:2"), (a, b))
