@@ -181,14 +181,17 @@
     return 'Screen updates: every 15 min · Bot code: ' + (on ? 'midday ON (fast update)' : 'after 16:00 (midday OFF)') + '.';
   }
 
+  // how often each blade is checked (real: the PC posts every ~15 min, self-heal + the alert channel hourly, an update when it lands)
+  var CADENCE = { server: 'every 15 min', nt: 'every 15 min', accounts: 'every 15 min', feeds: 'per feed', alerts: 'hourly', update: 'when it installs', disk: 'hourly', clock: 'every 15 min' };
+
   /** the whole System section in plain numbers */
   function model(post, now, ports) {
     now = num(now) != null ? +now : Date.now() / 1000;
     var L = isObj(post) ? post : null;
     if (!L) {   // critic v7 r1: no post still draws the rack, dark: every blade '—', LEDs off, a red NO SIGNAL scan (never a black void)
-      var OFF = [['server', 'Bot server', 'ck.srv'], ['nt', 'NinjaTrader', 'ck.nt'], ['accounts', 'Accounts', 'ar'], ['alerts', 'Alerts', 'al · df'], ['update', 'Update', 'ck.up'], ['disk', 'Disk', 'sh.free'], ['clock', 'Clock', 'ck.clk']];
+      var OFF = [['server', 'Bot server'], ['nt', 'NinjaTrader'], ['accounts', 'Accounts'], ['alerts', 'Alerts'], ['update', 'Update'], ['disk', 'Disk'], ['clock', 'Clock']];
       return { none: true, pulse: { lvl: 'red', age: null, frac: 1 }, score: null, actions: [], updated: null, tele: [],
-        units: OFF.map(function (x) { var u = unit(x[0], x[1], 'grey', '—', null); u.code = x[2]; u.offline = true; return u; }) };
+        units: OFF.map(function (x) { var u = unit(x[0], x[1], 'grey', '—', null); u.code = CADENCE[x[0]] || ''; u.offline = true; return u; }) };
     }
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
     PORTS_NOW = ports || null;
@@ -214,8 +217,7 @@
     });
     var ORDER = ['server', 'nt', 'accounts', 'feeds', 'alerts', 'update', 'disk', 'clock'];
     us.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
-    var SRC = { server: 'ck.srv', nt: 'ck.nt', accounts: 'ar', feeds: 'ports', alerts: 'al · df', update: 'ck.up', disk: 'sh.free', clock: 'ck.clk' };
-    us.forEach(function (u) { u.code = SRC[u.id] || ''; });   // the blade's real source field (design v7: micro text = real meta only)
+    us.forEach(function (u) { u.code = CADENCE[u.id] || ''; });   // critic v8 r2: plain words (how often it is checked), never a field name
     if (silent) us.forEach(function (u) { if (u.lvl !== 'red') u.lvl = 'grey'; u.was = true; });   // a silent PC: no green, each unit says what it LAST said
     var known = us.filter(function (u) { return u.lvl !== 'grey' && u.lvl !== 'violet' && !u.info; }), ok = known.filter(function (u) { return u.lvl === 'mint'; });
     var upd = us.filter(function (u) { return u.id === 'update'; })[0];
@@ -260,7 +262,7 @@
   }
   // the node head: the PC's pulse ring + the machine health score + the build chip
   function drawHead(m) {
-    var P = m.pulse, box = holo('xs-head ' + P.lvl + (m.none ? ' none' : ''), 'SRC PC status post', 3, !m.none && !m.silent);
+    var P = m.pulse, box = holo('xs-head ' + P.lvl + (m.none ? ' none' : ''), 'From the PC report', 3, !m.none && !m.silent);
     var row = el('div', 'xs-hrow');
     var ring = el('div', 'xs-ring'), s = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' }), C = 2 * Math.PI * 52;
     s.appendChild(sv('circle', { cx: 60, cy: 60, r: 52, 'class': 'xs-rt' }));
@@ -291,7 +293,7 @@
   // the rack: blades with 3 status LEDs, a mono code, the value and its age; the heartbeat runs down the spine; a red blade shows
   // its one-line fix right there; tap = the detail. Owned-elsewhere blades (NinjaTrader, feeds) are links to #ports.
   function drawRack(m) {
-    var rack = holo('xs-rack' + (m.none && !LOADING ? ' offline' : ''), m.none ? (LOADING ? 'SRC PC status post · connecting' : 'NO SIGNAL · waiting for the PC') : 'SRC ck · sh · al · df · ar', 2), body = el('div', 'xs-chassis');
+    var rack = holo('xs-rack' + (m.none && !LOADING ? ' offline' : ''), m.none ? (LOADING ? 'From the PC report · connecting' : 'NO SIGNAL · waiting for the PC') : 'From the PC report', 2), body = el('div', 'xs-chassis');
     if (m.none) body.appendChild(el('i', 'xs-nosig' + (LOADING ? ' idle' : '')));   // same box either way: the scan only runs once we KNOW there is no post
     rack.setAttribute('aria-label', 'The trading PC, blade by blade');
     var spine = el('div', 'xs-spine ' + m.pulse.lvl); spine.setAttribute('aria-hidden', 'true'); spine.appendChild(el('i', 'xs-beam')); body.appendChild(spine);
@@ -350,7 +352,7 @@
   }
 
   function drawNeeds(m) {
-    var s = holo('xs-needs', 'SRC ck.need · pchealth', 1), h = el('div', 'x-card__head');
+    var s = holo('xs-needs', 'From the PC report', 1), h = el('div', 'x-card__head');
     var X = D(), tt = el('h3', 'x-card__title', 'Needs you');
     if (X && X.icon) tt.insertBefore(X.icon('alert'), tt.firstChild);
     h.appendChild(tt); h.appendChild(el('span', 'xs-n x-num', String(m.actions.length)));
