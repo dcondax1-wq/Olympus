@@ -643,11 +643,11 @@
         });
         var geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
-        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false });
+        var mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
         var grp = new T.Group(); grp.add(new T.Mesh(geo, mat));
         var mats = [mat], geos = [geo];
         if (c.h && c.h.ribbon) {
-          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.09, color: 'gold' }); grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
+          var edge = c.h.ribbon(pts.map(function (p, i) { return [X(i), Y(p.cum), Z / 2 + 0.01]; }), { width: 0.11, color: 'gold' }); if (edge.material) edge.material.toneMapped = false; grp.add(edge); if (edge.reveal) c.invalidate(edge.reveal(1100));
           var dips = []; pts.forEach(function (p, i) { if (i && p.dd < 0) dips.push(i); });
           dips.forEach(function (i) { var d = c.h.ribbon([[X(i - 1), Y(pts[i - 1].cum), Z / 2 + 0.02], [X(i), Y(pts[i].cum), Z / 2 + 0.02]], { width: 0.16, color: 'red', opacity: 0.9 }); grp.add(d); });
         }
@@ -660,6 +660,9 @@
         });
         var cg = new T.SphereGeometry(0.075, 16, 12), cm = new T.MeshBasicMaterial({ color: 0xffffff }), cur = new T.Mesh(cg, cm); grp.add(cur); geos.push(cg); mats.push(cm);
         var halo = c.h && c.h.glowSprite ? c.h.glowSprite('gold', 0.45) : null; if (halo) grp.add(halo);
+        if (c.h && c.h.holoMesh) {                     // gl v7: a holographic floor plate under the ribbon (no grid)
+          try { var pg2 = new T.PlaneGeometry(W + 0.8, Z + 1.6), plate = c.h.holoMesh(pg2, { color: 'violet', opacity: 0.35, lines: true }); plate.rotation.x = -Math.PI / 2; plate.position.set(0, floor - 0.02, 0); grp.add(plate); geos.push(pg2); } catch (e) { /* plate is decor */ }
+        }
         c.scene.add(grp);
         c.camera.position.set(0, 0.55, 6.4); c.camera.lookAt(0, -0.1, 0);
         api.inv = c.invalidate;
@@ -682,7 +685,7 @@
           resize: function () {},
           dispose: function () { c.scene.remove(grp); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
         };
-      }, { poster: function () { return drawPoster(); } });
+      }, { poster: function () { return drawPoster(); }, fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 }, host: stage.closest('.x-card, .xp-glass') || stage });
       if (!v) return null;
       api.dispose = function () { if (v.remove) v.remove(); };
       stage.classList.add('xp-3d');
