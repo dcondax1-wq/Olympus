@@ -724,7 +724,7 @@
     var compF = [
       'uniform sampler2D uBase; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;',
       'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM; uniform float uExp;',
-      'uniform vec3 uLW; uniform sampler2D uRays; uniform float uRayK;',
+      'uniform vec3 uLW; uniform sampler2D uRays; uniform float uRayK; uniform float uTop; uniform float uTopH;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
       'void main(){',
@@ -736,12 +736,13 @@
       '  c = uTM > 0.5 ? clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0) : clamp(c, 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
       '  c += (hash(vUv * uRes + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain;',
       '  c *= (1.0 - uVig * dot(d, d) * 1.7) * uExp;',
+      '  c *= 1.0 - uTop * smoothstep(1.0 - uTopH, 1.0 - uTopH * 0.35, vUv.y);',   // data sections: the band behind section heads stays dark
       '  float a = uView > 0.5 ? clamp(max(b.a, max(bl.r, max(bl.g, bl.b))), 0.0, 1.0) : 1.0;',
       '  gl_FragColor = vec4(max(c, 0.0), a);',
       '}'].join('\n');
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
       uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 }, uExp: { value: 1 },
-      uLW: { value: new T.Vector3(0.55, 0.8, 1.1) }, uRays: { value: null }, uRayK: { value: 0 } }; };
+      uLW: { value: new T.Vector3(0.55, 0.8, 1.1) }, uRays: { value: null }, uRayK: { value: 0 }, uTop: { value: 0 }, uTopH: { value: 0.25 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
     var fillM = sm({ uC: { value: new T.Color() }, uA: { value: 1 }, uS: { value: new T.Vector2(1, 1) }, uR: { value: 0 } },
       'uniform vec3 uC; uniform float uA; uniform vec2 uS; uniform float uR; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * uS; vec2 q = abs(p) - uS * 0.5 + uR; float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR; float k = clamp(0.5 - dd, 0.0, 1.0); gl_FragColor = vec4(uC * uA * k, uA * k); }',
@@ -788,6 +789,7 @@
         u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1; u.uExp.value = opt.exposure == null ? 1 : opt.exposure;
         var nl = o.__lv || 3; u.uLW.value.set(nl >= 1 ? (nl === 1 ? 1.6 : 0.55) : 0, nl >= 2 ? (nl === 2 ? 1.4 : 0.8) : 0, nl >= 3 ? 1.1 : 0);
         u.uRays.value = c.lv[1].b.texture; u.uRayK.value = o.__rays || 0;
+        u.uTop.value = opt.top || 0; u.uTopH.value = opt.topH || 0.25;
         quad.material = m; R.render(qs, cam);
       },
       /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
@@ -941,7 +943,8 @@
     var target = A.dims.hasOwnProperty(A.station) ? A.dims[A.station] : 0.4;
     A.dim = (A.dim == null ? target : A.dim) + (target - A.dim) * 0.15;
     if (Math.abs(target - A.dim) > 0.005) A.drawn = false;
-    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette, exposure: 1 - A.dim };
+    return { bloom: o.bloom * (low ? 0.8 : 1), chroma: low ? 0 : o.chroma + (A.warp || 0) * 0.012, grain: low ? 0 : o.grain, vignette: o.vignette, exposure: 1 - A.dim,
+      top: Math.min(0.85, A.dim * 1.6), topH: Math.min(0.5, 240 / Math.max(240, S.H)) };   // the top ~240 px (section heads) darker still
   }
 
   /* NQX.gl.station(name, {ms}): a 250-400 ms camera flight through the world (warp: FOV kick + chroma). Resolves with the name. */

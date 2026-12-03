@@ -61,3 +61,7 @@ jumps), 340 ms + up to 280 ms by distance (pass `{ms}` to force). FOV kick + chr
 - The "direct views visible" flag is a class on the CANVAS (`.nqgl-canvas.nqgl-show`), not on <html>, written only on a real change
   and cleared only after 600 ms without direct views. Test: <html> classList untouched while drawing + scrolling.
 - Toggling tilt (or tilt.set) wakes the world so the camera settles (render on demand).
+- Data sections (critic v8 r1): on top of the 40% dim, the top ~240 px of the screen (section heads outside glass) is darkened
+  further (up to 64%), so the arc bead and bright hills never sit behind a title. Command / Worlds unchanged.
+- Verified frame's dock ids = x-gl's station names (command trade accounts worlds brain core market ports journal perf system more):
+  frame calls NQX.gl.station(id) on every switch, so the dim applies on the merged v5.html.
