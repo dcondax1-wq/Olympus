@@ -22,10 +22,8 @@
 .xj-sh .xj-badge { margin-left: auto; }
 .xj-title { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 .xj-chipbox { margin-left: auto; display: inline-flex; align-items: center; min-height: 26px; }
-.xj-whyn { min-width: 0; font-size: 12px; color: var(--xj-dim); }
-.xj-whyn > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; text-decoration: underline dotted; }
-.xj-whyn > summary::-webkit-details-marker { display: none; }
-.xj-whyn p { margin: 0 0 6px; }
+.xj-whyn { margin: 0 0 2px; font-size: 12px; line-height: 1.35; color: var(--xj-dim); }
+.xj-hfoot { justify-content: flex-end; }
 .xj-hfoot { flex-wrap: wrap; }
 .xj-kicker { font: 800 11px/1 var(--x-font, system-ui); letter-spacing: .24em; color: var(--xj-gold); }
 .xj-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid; }

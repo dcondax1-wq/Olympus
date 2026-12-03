@@ -266,7 +266,7 @@ def browser():
             p.wait_for_timeout(500)
             wd = p.evaluate("[document.querySelector('.xj-head').getBoundingClientRect().right, innerWidth, document.documentElement.scrollWidth]")
             check("d. inside an auto-sized grid (the frame's panel) at 390: nothing wider than the screen", wd[0] <= wd[1] and wd[2] <= wd[1], wd)
-            check("d. one tap explains the count (why these trades)", "full record" in p.evaluate("document.querySelector('.xj-whyn').textContent").lower())
+            check("d. one visible muted line explains the count", "full record" in p.inner_text(".xj-whyn").lower() and p.is_visible(".xj-whyn"))
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(lab + "?demo=1")

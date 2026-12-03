@@ -437,14 +437,12 @@ function mount(el, ctx) {
   const chipBox = h('span', 'xj-chipbox'); chipBox.appendChild(badge); tt.appendChild(chipBox); head.appendChild(tt);
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
+  head.appendChild(h('p', 'xj-whyn', 'Bot trades: upload + weekly review + PC feed, each once. Hand trades: Full record.'));
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
   const foot0 = h('div', 'xj-hfoot');
-  const why = h('details', 'xj-whyn'); S.whySum = h('summary', '', 'Why these trades?'); why.appendChild(S.whySum);
-  why.appendChild(h('p', '', 'Bot trades from the daily upload, the weekly review and the PC feed (each trade once). Hand trades are in the full record.'));
-  foot0.appendChild(why);
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
