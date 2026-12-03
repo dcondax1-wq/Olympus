@@ -322,7 +322,7 @@ html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data
 
 /* ---- v6 round: gl owns the ambient (its .nqgl-bg poster + canvas): ours only without it; no doubled kickers; one top bar everywhere ---- */
 html.nqgl-amb .nqf-bg { display: none; }
-.nqf-panel:has(> .nqx-slot[data-nqx-on])::before { display: none; }   /* the lane draws its own section head (critic round 1) */
+.nqf-panel:has(> .nqx-slot[data-src]:first-child:not(.nqx-coming))::before { display: none; }   /* the lane draws its own section head (critic r1); hidden from the start, not on mount (motion v7: Perf CLS 0.17 + 0.18 = this 28 px title) */
 /* the same top bar on every section: the day chip keeps its place (hidden where the section shows the day itself), PC age >= 96 px */
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: inline-flex !important; visibility: hidden; }
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > #nqfVerdict { display: inline-flex !important; }

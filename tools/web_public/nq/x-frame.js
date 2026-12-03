@@ -277,6 +277,7 @@
     } else if (o.scroll) {
       var p = panel(id); if (!p) return;
       var y = p.getBoundingClientRect().top + w.scrollY - topH() - (wide() ? 64 : 8);
+      if (y < 48 && w.scrollY < 48) return;   // already at the top: no tiny scroll under the section's entrance (motion v7: Perf CLS 0.17 + 0.19)
       if (!wide() || w.scrollY > y) scrollToY(y);
     }
     if (o.focus) { var b = (S.bar && !wide() ? S.bar : S.seg); var a = b && b.querySelector('[data-tab="' + id + '"]'); if (a) try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
