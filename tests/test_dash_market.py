@@ -175,6 +175,8 @@ def page_checks(page, label, demo):
     if demo:
         band = page.inner_text(".xm-band")
         check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Jobs report" in band and "in" in page.get_attribute(".xm-band", "class"), band)
+        wk = page.inner_text(".xm-week")
+        check(f"c. {label}: week strip shows its items (Fri: 08:30 Jobs report; Mon: the keep-alive), no emoji", "08:30 Jobs report" in wk and "Keep-alive" in wk and not re.search("[\U0001F300-\U0001FAFF]", wk), wk)
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
         check(f"c. {label}: VIX band drives the target in $", "\u00b1$658 target" in txt, txt[-600:])
         check(f"c. {label}: the hub's usual move in $ first", "$390" in page.inner_text(".xm-news") and "usual 1st hr" in page.inner_text(".xm-news"))

@@ -772,7 +772,8 @@
       if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
       d.items.slice(0, 3).forEach(function (i) {
         var tx = /^\d{2}:\d{2} /.test(i.text) ? i.text.slice(0, 6) + shortTitle(i.text.slice(6)) : i.text.length > 30 ? i.text.slice(0, 29) + '…' : i.text;
-        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, /^[A-Z0-9]{1,3}$|^\u00bd$/.test(i.icon) ? i.icon : '\u2022'));   // no emoji (design rule 7) p.appendChild(document.createTextNode(tx)); x.appendChild(p);
+        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, /^[A-Z0-9]{1,3}$|^\u00bd$/.test(i.icon) ? i.icon : '\u2022'));   // no emoji (design rule 7)
+        p.appendChild(document.createTextNode(tx)); x.appendChild(p);
       });
       d.items.forEach(function (i) { all.push(d.label + ': ' + i.text); });
       strip.appendChild(x);
