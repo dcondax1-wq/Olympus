@@ -439,11 +439,15 @@ function mount(el, ctx) {
   // no title of our own: the page's section header already says Journal (ctx.title: true adds one, e.g. the lab)
   const tt = h('div', 'xj-title'); if (c.title) tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
   const chipBox = h('span', 'xj-chipbox'); chipBox.appendChild(badge); tt.appendChild(chipBox); head.appendChild(tt);
+  // v7: ONE mono SRC line; the per-source ages + the why sit behind (i) (critic r1: no wall of source text)
+  const srcB = h('button', 'xj-chip xj-ico xj-srci'); srcB.type = 'button'; srcB.setAttribute('aria-label', 'Sources and their ages'); srcB.setAttribute('aria-expanded', 'false'); srcB.appendChild(icon('info')); tt.insertBefore(srcB, chipBox);
+  const srcd = h('div', 'xj-srcd'); srcd.hidden = true;
+  srcB.addEventListener('click', () => { srcd.hidden = !srcd.hidden; srcB.setAttribute('aria-expanded', String(!srcd.hidden)); });
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
-  head.appendChild(h('p', 'xj-whyn', 'Bot trades from upload, weekly review, PC feed'));
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
-  const srcl = h('p', 'xj-srcl', ' '); head.appendChild(srcl);   // each source with its own age (a stale one is said here, not on the hero)
+  srcd.appendChild(h('p', 'xj-whyn', 'Bot trades from upload, weekly review, PC feed'));
+  const srcl = h('p', 'xj-srcl', ' '); srcd.appendChild(srcl); head.appendChild(srcd);   // each source with its own age (a stale one is said here, not on the hero)
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
   for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
@@ -451,6 +455,12 @@ function mount(el, ctx) {
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
+  // v7 holo: the head is a z3 holo panel (edge light, HUD brackets, scan line) with a mono micro row of its REAL sources (x-design v7 when loaded)
+  const holo = (node, o) => { try { if (DS && DS.holo) DS.holo(node, o); } catch (_) { /* v6 look */ } };
+  const micro = h('small', 'x-micro xj-micro', demo ? 'SRC demo fixture' : 'SRC upload · review · feed'); head.insertBefore(micro, head.firstChild);
+  holo(head, { z: 3 });
+  // v7: the time tunnel (x-journal-tunnel.js, lazy after the first render); its height is held from the start (no layout jump)
+  const tunHost = h('div', 'xj-tunhost'); if (c.tunnel !== false) el.appendChild(tunHost);
   const bar = h('div', 'xj-filters');
   const chips = h('div', 'xj-row'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Filters'); bar.appendChild(chips);
   const sBtn = h('button', 'xj-chip xj-ico'); sBtn.type = 'button'; sBtn.setAttribute('aria-label', 'Search'); sBtn.appendChild(icon('search')); chips.appendChild(sBtn);
@@ -518,7 +528,8 @@ function mount(el, ctx) {
   function drawSum() {
     const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
     const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
-    heroV.textContent = V.length ? money(net) : '—'; heroV.className = `xj-herov ${tone(net)}`;
+    const hv = V.length ? money(net) : '—'; heroV.className = `xj-herov x-num ${tone(net)}`;
+    if (heroV.textContent !== hv) { if (DS && DS.decode && V.length) { try { DS.decode(heroV, hv); } catch (_) { heroV.textContent = hv; } } else heroV.textContent = hv; }   // numbers decode in (v7)
     heroR.textContent = rs.length ? rtxt(rs.reduce((s, v) => s + v, 0)) : ' ';
     heroK.textContent = `net of ${V.length} trade${V.length === 1 ? '' : 's'} listed`;
     const vals = [[V.length ? `${Math.round(w.length / V.length * 100)}%` : '—', ''], [gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '—', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : ''],
@@ -544,6 +555,8 @@ function mount(el, ctx) {
     const fl = h('div', 'xj-flip'); a.appendChild(fl);
     // front
     const fr = h('div', 'xj-face xj-front'); fr.tabIndex = 0; fr.setAttribute('role', 'button');
+    const hudSpan = () => { const x = h('span', 'x-hud'); x.setAttribute('aria-hidden', 'true'); return x; };   // v7 corner brackets (absolute; safe on a flipped face)
+    fr.appendChild(hudSpan());
     fr.setAttribute('aria-label', `${t.wd} ${t.etDay} ${t.hm} ET, ${t.acct}, ${t.bot} ${t.side}, ${t.open ? 'open' : money(t.usd)}. Tap for why.`);
     const top = h('div', 'xj-ctop');
     const when = h('div', 'xj-when'); when.appendChild(h('b', '', `${t.wd} ${shortDay(t.etDay)}`)); when.appendChild(h('span', '', `${t.hm} ET`)); top.appendChild(when);
@@ -558,6 +571,7 @@ function mount(el, ctx) {
     const th = h('div', 'xj-thumb'); const cv = h('canvas'); cv.dataset.id = t.id; cv.setAttribute('aria-hidden', 'true'); th.appendChild(cv); fr.appendChild(th);
     // back
     const bk = h('div', 'xj-face xj-back'); bk.setAttribute('aria-hidden', 'true');
+    bk.appendChild(hudSpan());
     bk.appendChild(h('b', 'xj-why', whyLine(t)));
     const lv = h('dl', 'xj-lv');
     const kv = (k, v, cls) => { const d = h('div', cls || ''); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); lv.appendChild(d); };
@@ -581,6 +595,7 @@ function mount(el, ctx) {
   function render() {
     S.view = S.all.filter(pass);
     drawSum();
+    if (S.tun) S.tun.set(S.view, S.gap);
     clear(list);
     if (!S.all.length) {
       const msg = S.demo ? 'No fixture trades.' : 'No real bot trade in the uploads or feed yet.';
@@ -694,7 +709,7 @@ function mount(el, ctx) {
   function mount3d(R) {
     const G = window.NQX && window.NQX.gl;
     if (!G || typeof G.view !== 'function' || !R.F || R.v3) return;
-    const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box);
+    const box = h('div', 'xj-gl'); box.setAttribute('aria-hidden', 'true'); R.plane.appendChild(box); R.glBox = box;
     const t = R.t, B = R.F.bars, n = B.length;
     try {
       R.v3 = G.view(box, (c) => {
@@ -745,7 +760,11 @@ function mount(el, ctx) {
           },
           dispose() {},
         };
-      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => {}; } });
+      }, { host: R.stage, mode: 'blit', poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
+      // (blit, always: the replay sheet sits ABOVE the page; a direct view would show the journal through it)
+      // switch to 3D the moment the first 3D frame lands, even when the replay is paused (paint() is not running then)
+      let tries = 0; const on = setInterval(() => { tries++; if (S.R !== R || !R.v3 || tries > 60) { clearInterval(on); return; }
+        if (!R.on3d && (R.v3.frames > 0 || box.classList.contains('nqgl-drawn')) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); clearInterval(on); } }, 250);
     } catch (_) { R.v3 = null; }
   }
   /** the time at the playhead: a bar's close (bars) or a share of entry..exit (sketch) */
@@ -759,7 +778,7 @@ function mount(el, ctx) {
     const R = S.R; if (!R) return;
     const t = R.t, at = atTime(R);
     const close = drawTrade(R.cv, t, R.F, R.F ? R.p : R.p / (R.n - 1), false);
-    if (R.v3 && !R.on3d && R.v3.frames > 0 && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
+    if (R.v3 && !R.on3d && (R.v3.frames > 0 || (R.glBox && R.glBox.classList.contains('nqgl-drawn'))) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); }
     R.frames++;
     if (!R.gliding) R.scrub.value = String(Math.round(R.p / Math.max(1, R.n - 1) * 1000));
     const end = R.p >= R.n - 1;
@@ -855,6 +874,15 @@ function mount(el, ctx) {
     S.byId = {}; for (const t of S.all) S.byId[t.id] = t;
     setCover(S.all);
     drawChips(); render(); S.ready = true;
+    if (c.tunnel !== false && !S.tunLoading) {
+      S.tunLoading = true;
+      idle(() => import('./x-journal-tunnel.js?v=1').then((m) => {
+        S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
+          rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase() } });
+        S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
+        try { if (DS && DS.parallax) DS.parallax(tunHost, 0.04); } catch (_) { /* no depth scroll */ }
+      }).catch(() => { tunHost.hidden = true; }));
+    }
   }
   async function load() {
     if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'No trade record Nov 2 – Nov 6', sub: 'DEMO gap (fixture)' };
@@ -892,6 +920,8 @@ function mount(el, ctx) {
     if (wr && wrTo) parts.push(`review ${shortDay(wrTo)}${dayOld(wrTo) ? ' (stale)' : ''}`);
     if (lite && num(lite.t)) parts.push(`feed ${ago(lite.t)}`);
     srcl.textContent = parts.length ? parts.join(' · ') : '\u00a0';
+    const nStale = parts.filter((x) => x.includes('(stale)')).length;
+    micro.textContent = `SRC ${parts.length ? parts.map((x) => x.split(' ')[0]).join(' · ') : 'none'}${nStale ? ` · ${nStale} stale` : ''}`;
     const line = rows.length ? parts.join(' · ') : (tj || lite ? 'No real trade yet' : 'Offline: try again later');
     setAll(rows, line, lite ? stages(lite) : {});
     const nowS = Date.now() / 1000, short = (sec) => (sec < 3600 ? `${Math.max(1, Math.round(sec / 60))} min` : sec < 172800 ? `${Math.round(sec / 3600)} h` : `${Math.round(sec / 86400)} d`);
@@ -902,8 +932,8 @@ function mount(el, ctx) {
   }
   load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
   /** a newer PC feed: reload in place (no remount, no layout jump) */
-  const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
-  const api = { S, update, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
+  const update = (feed) => { c.feed = feed; try { if (DS && DS.scan) DS.scan(head); } catch (_) { /* v6 */ } if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
+  const api = { S, update, tunnel: () => S.tun, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
   return api;
 }
 
