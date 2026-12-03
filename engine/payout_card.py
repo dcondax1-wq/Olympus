@@ -187,6 +187,13 @@ def card_id(p: dict) -> str:
     return f"atlas-payout{int(p.get('next_n') or 1)}-{st}"
 
 
+def _hol(day) -> str:
+    """WORKLIST #10: the holiday payout-timing line (payout_autopilot.holiday_note) with a leading space, or ''."""
+    from . import payout_autopilot as PA
+    h = PA.holiday_note(day) if day else ""
+    return " " + h if h else ""
+
+
 def card(p: dict) -> dict:
     """The Decide card item (business/decisions.json schema). Only for an eligible plan."""
     n, amt = int(p["next_n"]), float(p["amount"])
@@ -209,7 +216,8 @@ def card(p: dict) -> dict:
             "impact_usd": int(round(p["to_you"])), "options": ["yes", "no", "later"], "status": "open",
             "recommend": rec, "recommend_why": rwhy,
             "source": "engine/payout_card.py on the PC (data/payout_card.json, status block pyc) + NinjaTrader's cash",
-            "applies": "YES = you request it in the MFFU dashboard yourself (Payouts); nothing changes in the bot.",
+            "applies": "YES = you request it in the MFFU dashboard yourself (Payouts); nothing changes in the bot."
+                       + _hol(p.get("today")),
             "risk": f"After it MFFU's floor sits at +$100; the {usd(p['buffer'])} buffer is what protects the account.",
             "added": p.get("today") or dt.date.today().isoformat(), "from": "payout_card"}
 
@@ -290,6 +298,7 @@ def alerts(p: dict, view: dict | None, now, sent: dict | None = None) -> list:
             title = f"PAYOUT ALLOWED: {p['name']} can request {usd(p['amount'])}"
         body = (f"NinjaTrader shows {usd(p['profit'])} profit (MFFU from $0). MFFU pays above the {usd(p['buffer'])} buffer: request "
                 f"{usd(p['amount'])}, {usd(p['to_you'])} reaches you, {usd(p['keep'])} stays in. Payout {n} of 4."
+                + (" " + PA.holiday_note(day) if PA.holiday_note(day) else "")
                 + ("" if p.get("ready") else f" Your plan waits for {usd(p['ask_amount'])} at {usd(p['ask_goal'])}: the Decide card asks.")
                 + " " + steps)
         out.append({"key": key, "covered": False, "title": title[:120], "body": body[:600]})

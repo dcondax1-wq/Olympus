@@ -311,8 +311,32 @@ def part_one():
             os.environ["LE_PAYOUT_AUTOPILOT"] = old
 
 
+def part_hol():
+    """WORKLIST #10: the holiday payout-timing line on Dec 23-24 / Dec 30-31 (MFFU pays in 6-12 business hours, not holidays)."""
+    check("hol. Dec 23: before 12:00 ET Thu Dec 24, else Mon Dec 28", "12:00 ET Thu Dec 24" in PA.holiday_note("2026-12-23")
+          and "Mon Dec 28" in PA.holiday_note("2026-12-23"), PA.holiday_note("2026-12-23"))
+    check("hol. Dec 24 (after the half-day close): request now, lands Mon Dec 28", PA.holiday_note("2026-12-24").startswith(
+          "Holiday: request it now") and "Mon Dec 28" in PA.holiday_note("2026-12-24"))
+    check("hol. Dec 30 / 31 -> Mon Jan 4", "Mon Jan 4" in PA.holiday_note("2026-12-30") and "Mon Jan 4" in PA.holiday_note("2026-12-31"))
+    check("hol. other days / bad input: nothing", PA.holiday_note("2026-12-22") == "" and PA.holiday_note("2026-11-24") == ""
+          and PA.holiday_note(None) == "" and PA.holiday_note("x") == "")
+    v = PA.rapid(rap(), "rapid", "Rapid EOD 25K")
+    a = PA.alerts([v], ts(2026, 12, 23, 16, 20))
+    check("hol. the payout alert on Dec 23 carries it (inside the 600 characters)", a and "Holiday week" in a[0]["body"]
+          and "6-12 business hours (weekdays, not holidays)" in a[0]["body"], a)
+    a = PA.alerts([v], AFTER)
+    check("hol. a normal day: no holiday line", a and "Holiday" not in a[0]["body"], a)
+    from engine import payout_card as PC
+    c = PC.card({"next_n": 1, "amount": 250.0, "to_you": 200.0, "pay_max": 1000.0, "pay_min": 250.0, "buffer": 1100.0,
+                 "profit": 1350.0, "keep": 1100.0, "src": "nt", "first_at_min": True, "acct_start": "2026-11-20", "today": "2026-12-24"})
+    check("hol. the Decide payout card on Dec 24 says it too", "Mon Dec 28" in c["applies"], c["applies"])
+    c2 = PC.card({**{"next_n": 1, "amount": 250.0, "to_you": 200.0, "pay_max": 1000.0, "pay_min": 250.0, "buffer": 1100.0,
+                     "profit": 1350.0, "keep": 1100.0, "src": "nt", "first_at_min": True, "acct_start": "2026-11-20"}, "today": "2026-12-02"})
+    check("hol. ... and not on a normal day", "Holiday" not in c2["applies"], c2["applies"])
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_rt2, part_one):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_rt2, part_one, part_hol):
         try:
             f()
         except Exception as e:  # noqa: BLE001

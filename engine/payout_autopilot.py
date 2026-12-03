@@ -57,6 +57,32 @@ STEPS = ("In the MFFU dashboard (myfundedfutures.com): left menu Payouts -> requ
          "business hours. Then tell Olympus you took it: TRADE_HOME -> P.")
 
 
+HOLIDAY_DAYS = ((12, 23), (12, 24), (12, 30), (12, 31))   # WORKLIST #10: the days before Christmas / New Year's Day closures
+
+
+def holiday_note(day) -> str:
+    """WORKLIST #10 (2026-12-02): one line for the payout alert / card on Dec 23-24 and Dec 30-31. MFFU: "All payouts are
+    processed in 6-12 business hours excluding holidays" (help article 11542406) and "Most payouts are approved instantly. If a
+    manual review is required ... 6-12 business hours on weekdays" (13745661). A request on Dec 24 / Dec 31 afternoon can land
+    only after the holiday + weekend. '' on any other day (or a bad date). Pure."""
+    try:
+        d = day if isinstance(day, dt.date) else dt.date.fromisoformat(str(day)[:10])
+    except (TypeError, ValueError):
+        return ""
+    if (d.month, d.day) not in HOLIDAY_DAYS:
+        return ""
+    eve = dt.date(d.year, 12, 24 if d.day <= 24 else 31)       # the half day before the closure
+    nxt = eve + dt.timedelta(days=2)                             # the day after Dec 25 / Jan 1
+    while nxt.weekday() >= 5:
+        nxt += dt.timedelta(days=1)
+    land = f"{nxt.strftime('%a %b')} {nxt.day}"
+    if d == eve:                          # the alert comes after the half-day close: noon has passed
+        return (f"Holiday: request it now; MFFU pays in 6-12 business hours (weekdays, not holidays), so it may land only "
+                f"on {land}.")
+    return (f"Holiday week: request tonight or before 12:00 ET {eve.strftime('%a %b')} {eve.day}; MFFU pays in 6-12 business "
+            f"hours (weekdays, not holidays), so a later request may land only on {land}.")
+
+
 def active() -> bool:
     """The autopilot owns the phone's "payout ready" alert (lead 2026-11-23: ONE alert per payout event), so the bot's own pushes
     (funded_life.notices "PAYOUT READY" via account_b._funded_lifecycle, RapidAtlas "rapidpay:") stay off the phone; they still
@@ -200,7 +226,8 @@ def alerts(views: list, now, sent: dict | None = None) -> list:
         cyc = v.get("cycle") if v["kind"] == "builder" else day_after
         last = v.get("guard") == "last"
         title = f"REQUEST PAYOUT TODAY: {nm} {usd(v['amount'])}" + (" (payout #4, the LAST)" if last else "")
-        body = (f"{usd(v['to_you'])} reaches you. " + STEPS.format(acct=nm, amt=usd(v["amount"]))
+        hol = holiday_note(day_after)
+        body = (f"{usd(v['to_you'])} reaches you. " + (hol + " " if hol else "") + STEPS.format(acct=nm, amt=usd(v["amount"]))
                 + (" This is payout #4: after it, close the account (never take #5: MFFU moves you to live). First check MFFU's "
                     "Payouts page shows exactly 3 paid: if it shows 4, do NOT request (that would be #5)." if last else "")
                 + (f" Payout {v['next_n']} of 4." if v["kind"] == "builder" and not last else ""))
