@@ -17,7 +17,7 @@
   // ATLAS lanes, rapid / rapid2 / rapid3 their LIT lanes, b25k_2 (+x combo) the 25K #2). BLITZ (acctc / blitz) is paper: hidden.
   function laneName(lane) {
     const l = String(lane == null ? '' : lane).trim().toLowerCase();
-    if (!l || /blitz|acct_?c\b|acctc/.test(l)) return null;
+    if (!l || /blitz|acct_?c\b|acctc|^acct_?rb\d*(?:_|$)/.test(l)) return null;   // BLITZ: account C + BLITZ on each Rapid (acctrb*)
     if (l === 'lit' || l === 'mffu50k_eval' || l === 'zlarior') return 'Zlarior 50K';
     if (l === 'atlas' || l === 'acctb' || l === 'acct_b') return 'ATLAS 25K funded';
     const r = /^(?:acct_?r|rapid)([23])?(?:_|$)/.exec(l);

@@ -66,7 +66,7 @@ out.card = P.prCard(IN.lite, IN.now);
 out.op = P.opBanner(IN.lite, IN.now);
 out.opOld = P.opBanner(IN.old, IN.now);
 out.junk = [P.opBanner(null, IN.now), P.opBanner({ op: 'x' }, IN.now), P.opBanner({ op: { lit: [null, 'x'], atlas: 'bad' } }, IN.now), P.prRows({ pr: { a: 'x' } }), P.prCard(null, IN.now)];
-out.lanes = ['lit', 'atlas', 'acctb', 'acctr', 'acctr2', 'acctr3', 'rapid', 'rapid2', 'rapid3', 'b25k_2', 'b25k_2x', 'acctc', 'blitzlane', 'new_#'].map(P.laneName);
+out.lanes = ['lit', 'atlas', 'acctb', 'acctr', 'acctr2', 'acctr3', 'rapid', 'rapid2', 'rapid3', 'b25k_2', 'b25k_2x', 'acctc', 'blitzlane', 'new_#', 'acctrb', 'acctrb2', 'acctrb3', 'acct_rb3'].map(P.laneName);
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -103,9 +103,9 @@ def part_b():
           b.get("level") == "bad" and b.get("title") == "Order problem on Rapid EOD 25K #3 (2 h ago)" and len(b.get("lines") or []) == 1
           and "MFFUEV" not in json.dumps(b) and "12345678" not in json.dumps(b) and "BLITZ" not in json.dumps(b), b)
     check("b. an order problem 25 h old: no banner; junk input: no banner / no rows, never a throw", o["opOld"] is None and o["junk"] == [None, None, None, [], None], (o["opOld"], o["junk"]))
-    check("b. lane names: lit / atlas / acctb / acctr(2/3) / rapid(2/3) / b25k_2(x); BLITZ lanes hidden",
+    check("b. lane names: lit / atlas / acctb / acctr(2/3) / rapid(2/3) / b25k_2(x); BLITZ lanes (acctc, blitz*, BLITZ on the Rapids acctrb*) hidden",
           o["lanes"] == ["Zlarior 50K", "ATLAS 25K funded", "ATLAS 25K funded", "Rapid EOD 25K", "Rapid EOD 25K #2", "Rapid EOD 25K #3", "Rapid EOD 25K",
-                         "Rapid EOD 25K #2", "Rapid EOD 25K #3", "Zlarior 25K #2", "Zlarior 25K #2", None, None, "New #"], o["lanes"])
+                         "Rapid EOD 25K #2", "Rapid EOD 25K #3", "Zlarior 25K #2", "Zlarior 25K #2", None, None, "New #", None, None, None, None], o["lanes"])
 
 
 def part_c():
