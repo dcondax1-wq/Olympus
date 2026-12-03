@@ -94,10 +94,10 @@ def test_static():
     tags = []
     for p, (src, ev) in LAZY.items():
         html = read(os.path.join(WEB, p, "index.html"))
-        m = re.search(r'<script src="\.\./olympus/lazy3d\.js[^"]*" data-src="' + re.escape(src) + r'[^"]*" data-skip="lite" data-event="' + re.escape(ev) + r'" defer></script>', html)
+        m = re.search(r'<script src="\.\./olympus/lazy3d\.js[^"]*" data-src="' + re.escape(src) + r'[^"]*"(?: data-near="[^"]*")? data-skip="lite" data-event="' + re.escape(ev) + r'" defer></script>', html)
         if not m or ('<script type="module" src="' + src) in html:
             tags.append(p)
-    check("a. each lazy page loads its 3D module through lazy3d.js (data-src, data-skip=lite, data-event = the module's own ready event), never a module tag", not tags, tags)
+    check("a. each lazy page loads its 3D module through lazy3d.js (data-src, optional data-near, data-skip=lite, data-event = the module's own ready event), never a module tag", not tags, tags)
     for p, (src, ev) in LAZY.items():
         mod = read(os.path.join(WEB, p, src))
         if ("'" + ev + "'") not in mod:
@@ -267,7 +267,7 @@ def test_perf_static():
     # AGORA's sky: html has no background of its own, so body's fixed sky is propagated to the root (one still layer, no repaint per scroll frame);
     # body keeps it in its computed style (the apps' tests read body's background colour)
     check("f. cheap paths: Jarvis' 2D stars stop behind the 3D sky; AGORA's sky is the root's background (html none, body's sky propagated: no full repaint per scroll frame); Settings' cards drop the live blur",
-          "const behind3d = () => root.dataset.bg3d === 'on'" in jv and 'html[data-theme="agora"] { background: none; }' in ag
+          re.search(r"const behind3d = \(\) => (?:\{ if \()?root\.dataset\.bg3d === 'on'", jv) and 'html[data-theme="agora"] { background: none; }' in ag
           and 'html[data-theme="agora"] body { background: transparent; }' not in ag and "ag-night) 62%) fixed, var(--ag-night);" in ag
           and "backdrop-filter: blur(var(--oly-blur, 14px)) saturate(1.3)" not in st)
 
@@ -336,10 +336,17 @@ def test_auto_lite(br, origin):
           rows["memory"][5] == 0 and rows["savedata"][5] == 0 and rows["memory"][6] is True, rows)
 
 
+SCROLL_SCENE = "document.getElementById('sceneCard').scrollIntoView({ block: 'center', behavior: 'instant' })"
+
+
 def test_lazy_hd(br, origin):
     ctx, p = new_page(br, origin, [], "high")
     p.goto(origin + "/nq/?welcome=0&intro=0&gpu=1")
-    p.wait_for_function("window.NQ && window.NQ.ready() && window.OLYMPUS_LAZY3D && OLYMPUS_LAZY3D.list().some((x) => x.ok)", timeout=45000)
+    # f2-budget 2026-12-03: the 3D waits until its card is within one screen (lazy3d data-near="#sceneCard", below the chart and the cards
+    # above it), so the test scrolls there like a person would; until then no 3D module loads at all
+    p.wait_for_function("window.NQ && window.NQ.ready() && !!document.getElementById('sceneCard')", timeout=45000)
+    p.evaluate(SCROLL_SCENE)
+    p.wait_for_function("window.OLYMPUS_LAZY3D && OLYMPUS_LAZY3D.list().some((x) => x.ok)", timeout=45000)
     p.wait_for_function("!!window.NQ3D", timeout=20000)
     fcp = p.evaluate("(performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint') || {}).startTime || 0")
     three = requested(p, "three.module.min.js")
@@ -356,7 +363,7 @@ def test_lazy_hd(br, origin):
 # the canvas is scrolled into the middle of the screen first (night-bugsweep 2026-11-19: NQ's 3D columns now start below the first screen,
 # y 884 of 844, and the screenshot read past its edge: IndexError 'image index out of range'), then measured on the next frame
 CENTER_DARK = """(sel) => new Promise((res) => {
-  const c = document.querySelector(sel); c.scrollIntoView({ block: 'center', inline: 'center' });
+  const c = document.querySelector(sel); c.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   /* f2-budget: never the page's smooth scroll (measured mid-way) */
   requestAnimationFrame(() => requestAnimationFrame(() => { const r = c.getBoundingClientRect(); res([r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]); }));
 })"""
 
@@ -412,6 +419,8 @@ def test_context_loss(br, origin, shots=None):
     # a bare three.js page (NQ's columns): the kit's guard alone
     ctx, p = new_page(br, origin, [], "high")
     p.goto(origin + "/nq/?welcome=0&intro=0&gpu=1")
+    p.wait_for_function("window.NQ && window.NQ.ready() && !!document.getElementById('sceneCard')", timeout=45000)
+    p.evaluate(SCROLL_SCENE)                                    # f2-budget: the 3D loads when its card comes near (lazy3d data-near)
     p.wait_for_function("window.NQ && window.NQ.S.scene === 'webgl' && window.NQ3D.frames() > 5", timeout=60000)
     sel = "#scene3d canvas"
     p.evaluate("(s) => { window.__lx = document.querySelector(s).getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lx.loseContext(); }", sel)
