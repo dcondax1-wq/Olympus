@@ -299,7 +299,7 @@
     var why = [];
     if (num(lr.atr_today) != null && num(lr.atr_normal) != null) why.push('5m swings ' + lr.atr_today + ' pts vs normal ' + lr.atr_normal + ' (' + (num(lr.atr_ratio) || (lr.atr_today / lr.atr_normal).toFixed(2)) + 'x)');
     if (num(lr.tpw) != null) why.push('LIT ' + lr.tpw + ' trades/wk vs ' + (lr.design_lo || 2) + '-' + (lr.design_hi || 4) + ' designed');
-    return { word: word, tone: /calm|normal/i.test(word) ? 'ok' : /busy|wild|hot/i.test(word) ? 'warn' : 'mid', why: why.join('; '), line: str(lr.line), asof: str(lr.asof), t: parseT(lr.built) || parseT(lr.asof) };
+    return { word: word, tone: /calm|normal/i.test(word) ? 'ok' : /busy|wild|hot/i.test(word) ? 'warn' : 'mid', why: why.join('; '), line: str(lr.line), asof: str(lr.asof), date: str(lr.asof), t: parseT(lr.built) || parseT(lr.asof) };
   }
   function vixBand(brief) {
     var v = brief && brief.market && brief.market.vix;
@@ -373,7 +373,16 @@
     return out;
   }
 
-  var CORE = { et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  /** weekdays strictly between a data day and today's trading day: 0 = current, 1+ = STALE (a weekend never makes data stale) */
+  function behind(ymd, today) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str(ymd)) || ymd >= today) return 0;
+    var n = 0, d = addDays(ymd, 1), g = 0;
+    while (d < today && g < 400) { var w = wdOf(d); if (w !== 0 && w !== 6) n += 1; d = addDays(d, 1); g += 1; }
+    return n;
+  }
+  function ymdOfT(t) { return t == null ? '' : et(t).ymd; }
+
+  var CORE = { behind: behind, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -382,10 +391,18 @@
   function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function srcLine(text, t, now) { return el('p', 'xm-src', text + (t != null ? ' · ' + ageText(now - t) : '')); }
-  function card(cls, title, pill) {
-    var c = el('section', 'xm-card ' + cls), h = el('header', 'xm-h');
-    h.appendChild(el('h3', null, title)); if (pill) h.appendChild(pill);
+  function card(cls, title, pill, chip) {
+    var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h');
+    h.appendChild(el('h3', 'x-card__title', title));
+    var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
     c.appendChild(h); return c;
+  }
+  /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
+  function ageChip(S, ymd) {
+    if (S.demo) return el('span', 'x-age x-age--demo', 'DEMO');
+    if (!ymd) return el('span', 'x-age x-age--none', 'NO DATE');
+    var b = behind(ymd, S.today);
+    return b ? el('span', 'x-age x-age--stale', 'STALE · ' + dayLabel(ymd)) : el('span', 'x-age x-age--fresh', 'CURRENT');
   }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
@@ -470,7 +487,9 @@
 
   function newsCard(S, refs) {
     var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
-    var c = card('xm-news', 'Next news', pill(up.length ? up.length + ' ahead' : 'none', up.length ? 'mid' : 'ok'));
+    var cy = ymdOfT(S.econT), cb = behind(cy, S.today);
+    var c = card('xm-news', 'Next news', pill(up.length ? up.length + ' ahead' : 'none', up.length ? 'mid' : 'ok'),
+      S.demo ? ageChip(S, cy) : cb > 5 ? el('span', 'x-age x-age--stale', 'STALE · ' + dayLabel(cy)) : el('span', 'x-age x-age--fresh', 'CAL ' + (cy ? dayLabel(cy) : '?')));
     refs.newsCd = [];
     if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar window (to ' + dayLabel(str(S.econ && S.econ.to)) + ').' : 'No calendar loaded: econ_calendar.json and news_week.json were not reached.');
     var list = el('div', 'xm-nlist');
@@ -496,16 +515,18 @@
 
   function levelsCard(S) {
     var px = S.px, rows = ladder(px, S.brief, S.liq, S.home, S.now());
-    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', px && px.t != null && S.now() - px.t < 1800 ? 'ok' : 'warn'));
+    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', px && px.t != null && S.now() - px.t < 1800 ? 'ok' : 'warn'),
+      px && px.t != null && S.now() - px.t < 1800 ? el('span', 'x-age x-age--fresh', 'LIVE') : ageChip(S, px ? ymdOfT(px.t) : ''));
     if (!rows.length) return noData(c, 'No levels: brief.json and the liquidity map were not reached, and the PC has not posted its levels.');
     var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
     var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
     rows.forEach(function (r) {
-      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist == null ? '' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : ''));
+      var old = !S.demo && r.t != null && behind(ymdOfT(r.t), S.today) > 0 && !(r.kind === 'price' && S.now() - r.t < 1800);
+      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist == null ? '' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : '') + (old ? ' old' : ''));
       row.setAttribute('role', 'listitem');
       row.appendChild(el('span', 'xm-lp', fmtPx(r.price)));
       var mid = el('span', 'xm-lm'); mid.appendChild(el('b', null, r.name));
-      mid.appendChild(el('span', null, r.src + (r.age != null && r.kind !== 'price' ? ' · ' + ageText(r.age) : '')));
+      mid.appendChild(el('span', old ? 'xm-old' : null, (old ? 'STALE · ' : '') + r.src + (r.age != null && r.kind !== 'price' ? ' · ' + ageText(r.age) : '')));
       row.appendChild(mid);
       if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? ageText(S.now() - px.t) : ''));
       else if (r.dist != null) {
@@ -524,8 +545,9 @@
     var c = card('xm-regime', 'Regime and target');
     var g = el('div', 'xm-chips'), any = false;
     function chip(label, o, extra) {
-      var x = el('div', 'xm-chip ' + (o ? o.tone : 'mid'));
-      x.appendChild(el('span', 'xm-cl', label));
+      var st = o && !S.demo && behind(o.date, S.today) > 0;
+      var x = el('div', 'xm-chip ' + (o ? (st ? 'stale' : o.tone) : 'mid'));
+      var lh = el('div', 'xm-clh'); lh.appendChild(el('span', 'xm-cl', label)); if (o) lh.appendChild(ageChip(S, o.date)); x.appendChild(lh);
       x.appendChild(el('b', 'xm-cv', o ? o.word : 'no data'));
       x.appendChild(el('p', 'xm-cw', o ? o.why : 'file not reached'));
       if (o && extra) x.appendChild(el('p', 'xm-cw dim', extra));
@@ -605,7 +627,7 @@
     S.px = livePrice(D.feed || {}, D.liq, D.brief);
     var now = S.now(); S.today = tradeDay(now); S.mk = marketNow(now, D.cal);
     clear(root);
-    root.classList.add('xm-root');
+    root.classList.add('xm-root'); root.classList.add('x-root');
     var refs = {};
     var head = el('header', 'xm-top');
     var ht = el('h2', 'xm-title'); ht.appendChild(document.createTextNode('MARKET ')); ht.appendChild(el('b', null, 'DECK')); head.appendChild(ht);

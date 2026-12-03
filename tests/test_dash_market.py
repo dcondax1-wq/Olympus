@@ -45,7 +45,7 @@ def static():
     check("a. x-market.js: BLITZ filter on every bot list", js.count("HIDE.test(") >= 4)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads only x-market.css / .js", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-market.css?v=1", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system) then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-market.css?v=1", "x-design.js?v=1", "x-market.js?v=1"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -90,6 +90,7 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
   out.week = C.week(null, null, cal, C.etEpoch('2026-12-23', 600), []).map(d => d.ymd + ':' + d.market);
   out.age = [C.ageText(30), C.ageText(600), C.ageText(7200), C.ageText(3 * 86400)];
   out.dur = [C.dur(65), C.dur(3725), C.dur(90000)];
+  out.behind = [C.behind('2026-12-03', '2026-12-03'), C.behind('2026-12-02', '2026-12-03'), C.behind('2026-12-04', '2026-12-07'), C.behind('2026-11-27', '2026-12-03')];
   return out; }"""
 
 
@@ -119,6 +120,7 @@ def core(page):
     check("b. ladder: PDH from two sources shown once", names.count("Prior day high") == 1, names)
     check("b. CME calendar: Dec 24 half day, Dec 25 closed", o["hol"] == ["Thu Dec 24: half day, halt 13:15 ET", "Fri Dec 25: CME closed, no session"], o["hol"])
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
+    check("b. trading days behind: same day 0, yesterday 0, Fri->Mon 0 (weekend), Nov 27->Dec 3 = 3 (STALE)", o["behind"] == [0, 0, 0, 3], o["behind"])
     check("b. age / countdown text", o["age"] == ["just now", "10 min old", "2 h old", "3 days old"] and o["dur"] == ["1:05", "1h 02m", "1d 1h"], (o["age"], o["dur"]))
 
 
@@ -128,6 +130,8 @@ def page_checks(page, label, demo):
         check(f"c. {label}: card '{want}'", want in txt.upper(), txt[:300])
     check(f"c. {label}: never BLITZ / account ids", not re.search(r"blitz|acct[a-z]*\d|@gmail", txt, re.I), re.findall(r"(?i)blitz|acct\w+", txt))
     check(f"c. {label}: no sideways scroll", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+    if not demo:
+        check(f"c. {label}: real files older than a trading day carry a STALE chip with their date", page.locator(".x-age--stale").count() >= 1 and "STALE · " in txt, txt[:200])
     if demo:
         band = page.inner_text(".xm-band")
         check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Non-Farm" in band and "in" in page.get_attribute(".xm-band", "class"), band)
