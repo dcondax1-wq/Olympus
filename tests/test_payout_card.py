@@ -221,15 +221,26 @@ def part_h():
         p = C.plan(tr(cycle_start="2026-11-17", best_day=514.0), 883.0, "2026-12-02")
         check("h4 the plan keeps the cycle start", p.get("cycle_start") == "2026-11-17", p.get("cycle_start"))
         C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p, None))
+        check("h5 lead RT D3: NinjaTrader $400 (only reconciled days) vs the book $514, cycle $883: never shown as 50% OK; the building "
+              "card stays off (same verdict as the book: over 50%)", C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
+        pe = C.plan(tr(cycle_start="2026-11-17", best_day=514.0, profit=1563.0, cycle_profit=1563.0), 1563.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(pe, None))
         t = C.read_tiny(tmp, now=AFTER)
-        check("h5 read_tiny carries bd $400 (NinjaTrader, under 50% of $883) next to the book's $514 (over): posted although building "
-              "with no book gap (it flips the 50% verdict)", t is not None and t.get("bd") == 400 and t.get("bdb") == 514, t)
-        raw = json.dumps(t, separators=(",", ":"))
-        check("h6 still <= 300 bytes, no account id", len(raw) <= 300 and "MFFU" not in raw, len(raw))
-        rec["hist"][2]["rows"][0]["nt_day"] = 600.0          # NinjaTrader $600 and the book $514: both over 50%: same verdict
+        check("h5b posted anyway: bd = max(NinjaTrader $400, book $514) = $514 (the conservative side), bdb $514",
+              t is not None and t.get("bd") == 514 and t.get("bdb") == 514, t)
+        rec["hist"][2]["rows"][0]["nt_day"] = 600.0          # NinjaTrader $600 over 50% of $883, the book $300 under
         json.dump(rec, open(os.path.join(tmp, "data", "nt_recon.json"), "w"))
-        check("h8 the same 50% verdict (a few $ apart): the building card stays off the full post", C.read_tiny(tmp, now=AFTER) is None,
-              C.read_tiny(tmp, now=AFTER))
+        p6 = C.plan(tr(cycle_start="2026-11-17", best_day=300.0), 883.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p6, None))
+        t = C.read_tiny(tmp, now=AFTER)
+        check("h6 NinjaTrader $600 over 50% while the book's $300 is under: posted although building (it flips the verdict), bd 600",
+              t is not None and t.get("bd") == 600 and t.get("bdb") == 300, t)
+        raw = json.dumps(t, separators=(",", ":"))
+        check("h6b still <= 300 bytes, no account id", len(raw) <= 300 and "MFFU" not in raw, len(raw))
+        p8 = C.plan(tr(cycle_start="2026-11-17", best_day=514.0), 883.0, "2026-12-02")
+        C.tick(now=AFTER, root=tmp, sender=lambda a: True, pv=(p8, None))
+        check("h8 the same 50% verdict (NinjaTrader $600, book $514, both over): the building card stays off the full post",
+              C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
         os.remove(os.path.join(tmp, "data", "nt_recon.json"))
         check("h7 no NinjaTrader days: no bd (the building card stays off the post)", C.read_tiny(tmp, now=AFTER) is None, C.read_tiny(tmp, now=AFTER))
     finally:

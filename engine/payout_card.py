@@ -400,8 +400,11 @@ def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | N
     if now - (_f(st.get("t"), 0.0) or 0.0) > max_age_s:
         return None
     p = st["plan"]
-    bd = nt_best_day(root, p.get("cycle_start") or None)
+    bdn = nt_best_day(root, p.get("cycle_start") or None)
     bdb = _f(p.get("best_day"))
+    # lead RT 2026-12-03 (D3): NinjaTrader's days are only the RECONCILED ones (after 18:05 ET), so today's big day can be missing: the
+    # 50% rule takes the larger of NinjaTrader's and the book's best day (the conservative side), never NinjaTrader's alone
+    bd = None if bdn is None else (bdn if bdb is None else max(bdn, bdb))
     half = 0.5 * (_f(p.get("cycle_profit"), 0.0) or 0.0)
     # news only when NinjaTrader's best day flips MFFU's 50% verdict against the book's (the ext posts are full: no post for a few $)
     bd_news = bd is not None and (bdb is None or (bd <= half) != (bdb <= half))
@@ -409,7 +412,7 @@ def read_tiny(root: str = ROOT, now=None, max_age_s: int = 6 * 3600) -> dict | N
         return None                                # rt: the ext posts are full; "building" with no book gap tells nobody anything
     out = tiny(p, card_on=card_id(p) in (st.get("cards") or {}))
     if out is not None and bd is not None:
-        out["bd"] = round(bd)                      # e2-bestday: NinjaTrader's best day this cycle (the phone prefers it for the 50% rule)
+        out["bd"] = round(bd)                      # e2-bestday: max(NinjaTrader's best day this cycle, the book's): the phone's 50% rule
         if bdb is not None:
             out["bdb"] = round(bdb)                # the book's, for "NinjaTrader $X, the book $Y"
     return out

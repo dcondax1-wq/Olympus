@@ -138,8 +138,8 @@ import(m).then((M) => {
     mf: { a: [{ id: 'atlas', nm: 'ATLAS 25K funded', sd: '2026-11-17', lt: '2026-12-01', eq: [0, -113, 401, 883], f: { cp: 883, bd: 514, cd: 3, ef: '2026-11-20', pn: 0, fm: 1 } }] },
     ...(pyc ? { pyc } : {}) });
   const cons = (l) => (M.model(l, null, null, C, '2026-12-02').find((x) => x.id === 'atlas').checks || []).find((c) => c.k === 'cons');
-  const a = cons(lite(null)), b = cons(lite({ s: 'building', bd: 300, bdb: 514 }));
-  console.log(JSON.stringify({ a: { ok: a.ok, text: a.text }, b: { ok: b.ok, text: b.text } }));
+  const a = cons(lite(null)), b = cons(lite({ s: 'building', bd: 300, bdb: 514 })), h = cons(lite({ s: 'building', bd: 700, bdb: 514 }));
+  console.log(JSON.stringify({ a: { ok: a.ok, text: a.text }, b: { ok: b.ok, text: b.text }, h: { ok: h.ok, text: h.text } }));
 });"""
     tmp = tempfile.mkdtemp(prefix="payready-bd-")
     try:
@@ -151,8 +151,10 @@ import(m).then((M) => {
         shutil.rmtree(tmp, ignore_errors=True)
     check("e. no payout card: the book's best day $514 (58% of $883): consistency not met",
           o.get("a", {}).get("ok") is False and "$514" in (o["a"].get("text") or ""), o)
-    check("e. the payout card's NinjaTrader best day $300 (34%): consistency met, the row says $300",
-          o.get("b", {}).get("ok") is True and "$300" in (o["b"].get("text") or ""), o)
+    check("e. lead RT D3: NinjaTrader $300 under the book's $514: still $514, consistency NOT met (never '50% OK' on a big book day)",
+          o.get("b", {}).get("ok") is False and "$514" in (o["b"].get("text") or ""), o)
+    check("e. NinjaTrader $700 over the book's $514: the row says $700, not met",
+          o.get("h", {}).get("ok") is False and "$700" in (o["h"].get("text") or ""), o)
 
 
 def test_core():

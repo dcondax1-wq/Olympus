@@ -59,7 +59,7 @@ const path = require('path'); globalThis.window = globalThis;
 const F = require(path.join(process.argv[1], 'pc_feed.js')), C = require(path.join(process.argv[1], 'business', 'payoutcoach.js'));
 const X = JSON.parse(process.argv[2]);
 const run = (pyc) => { const b = X[0], l = { ...X[1], ...(pyc ? { pyc } : {}) }; F.payoutLines(b, [], l, C, '2026-12-02'); return { to: b.atlas.to_target, text: b.atlas.payout_text }; };
-console.log(JSON.stringify({ book: run(null), nt: run({ s: 'building', bd: 300, bdb: 514 }), bad: run({ s: 'building', bd: 'x' }) }));
+console.log(JSON.stringify({ book: run(null), nt: run({ s: 'building', bd: 300, bdb: 514 }), hi: run({ s: 'building', bd: 700, bdb: 514 }), bad: run({ s: 'building', bd: 'x' }) }));
 """
     r = subprocess.run(["node", "-e", js, WEB, json.dumps(card(1))], capture_output=True, text=True, timeout=60)
     if r.returncode:
@@ -67,8 +67,8 @@ console.log(JSON.stringify({ book: run(null), nt: run({ s: 'building', bd: 300, 
         return
     o = json.loads(r.stdout)
     check("c. no pyc.bd: the book's best day $514 (needs $627 more for 50% of $401)", o["book"]["to"] == 627, o["book"])
-    check("c. pyc.bd $300 (NinjaTrader's best day, under 50% of $401): the 50% rule no longer binds, $467 to MFFU's buffer + minimum line "
-          "(the book's $514 ignored)", o["nt"]["to"] == 467, o["nt"])
+    check("c. lead RT D3: pyc.bd $300 under the book's $514 = the book's $514 still counts (the conservative side): $627 more", o["nt"]["to"] == 627, o["nt"])
+    check("c. pyc.bd $700 over the book's $514 = $700 counts: $999 more (2 x 700 - 401)", o["hi"]["to"] == 999, o["hi"])
     check("c. a junk pyc.bd falls back to the book's", o["bad"]["to"] == 627, o["bad"])
 
 
