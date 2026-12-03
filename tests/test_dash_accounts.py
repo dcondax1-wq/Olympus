@@ -113,7 +113,16 @@ def part_b(br, origin):
           F.get("Room", [""])[0] == "$900" and F.get("Evals", [""])[0] == "+$2,040" and "34% of $6K" in F.get("Evals", ["", ""])[1]
           and F.get("Banked", [""])[0] == "$0" and F.get("Net", [""])[0] == "-$315" and "$295-$315" in line and "+$390" in line, (f, line))
     h = p.evaluate("() => { const t = [...document.querySelectorAll('.xa-tile')]; return Math.round(t[t.length - 1].getBoundingClientRect().bottom - document.getElementById('wall').getBoundingClientRect().top); }")
-    check("b. compact (lead: one screen for 4-6 tiles): the fleet + all 4 tiles end within 880 px of the wall's top", h <= 880, h)
+    check("b. compact (lead: one screen for 4-6 tiles): the fleet + all 4 tiles end within 940 px of the wall's top", h <= 940, h)
+    ring = p.evaluate("""() => [...document.querySelectorAll('.xa-tile .x-ring')].map((w) => { const R = w.getBoundingClientRect(), cx = R.left + R.width / 2, cy = R.top + R.height / 2;
+      const c = w.querySelector('circle'), vb = R.width / 100, inner = (+c.getAttribute('r') - +c.getAttribute('stroke-width') / 2) * vb;
+      let worst = 0; for (const e of w.querySelectorAll('.x-ring__val, .x-ring__lbl')) { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect();
+        for (const [x, y] of [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]) worst = Math.max(worst, Math.hypot(x - cx, y - cy) - inner); }
+      return Math.round(worst * 10) / 10; })""")
+    check("b. lead polish 1: the ring's $ and its label sit inside the ring's inner circle (no text on the arc)", ring and max(ring) <= 0, ring)
+    src = p.evaluate("""() => [...document.querySelectorAll('.xa-tile')].map((x) => { const n = x.querySelector('.xa-nml').getBoundingClientRect(), s = x.querySelector('.xa-src').getBoundingClientRect(),
+      b = x.querySelector('.xa-bal').getBoundingClientRect(); return s.top >= n.bottom - 1 && b.top >= s.bottom - 1 && s.height < 26; })""")
+    check("b. lead polish 2: the source + age chip sit on one small line under the title, above the balance line", all(src), src)
     check("b. phone: no sideways scroll, none of the wall's own text under 12 px, every tap target >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0,
           (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
     AK.shot(p, "dash-accounts-wall-390")
@@ -147,8 +156,7 @@ def part_c(br, origin):
     p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
     p.wait_for_selector(".xa-tile", timeout=30000)
     p.evaluate("""([post, biz]) => { const w = document.getElementById('wall'); window.__wall.destroy();
-      window.__wall = window.NQX.accounts.mount(w, { base: './', feed: { lite: JSON.parse(post), home: {}, biz: JSON.parse(biz), payday: null, forecast: null,
-        ledger: { updated: '2026-12-02', total_usd: { lo: 295, hi: 315 } } } }); }""", [post, json.dumps(biz)])
+      window.__wall = window.NQX.accounts.mount(w, { base: './', feed: { lite: JSON.parse(post), home: {}, biz: JSON.parse(biz), payday: null, forecast: null } }); }""", [post, json.dumps(biz)])
     p.wait_for_function("document.getElementById('wall').dataset.state === 'live' && document.querySelectorAll('.xa-tile').length > 0", timeout=30000)
     txt = p.evaluate("document.getElementById('wall').textContent")
     d = json.loads(post)
@@ -161,6 +169,8 @@ def part_c(br, origin):
     check("c. ATLAS the MFFU way (+$401 from $0) with its consistency from the payout tracker (best $514), 4 tiles by lane name",
           a and a["bal"].startswith("+$401") and "$514" in a["cons"] and a["stage"] == "funded" and a["n"] == 4
           and set(a["names"]) == {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, a)
+    spent = p.evaluate("document.querySelector('.xa-today').textContent")
+    check("c. lead polish 3: the spend is read from nq/roi_ledger.json (served here with e6-walk's $489.40-$509.40), never hard-coded", "Spent $489-$509" in spent, spent)
     AK.shot(p, "dash-accounts-real-390")
     check("c. no console error on the real post", not errs, errs[:4])
     ctx.close()
@@ -185,7 +195,8 @@ def main():
         except ImportError:
             print("  (playwright not installed: browser parts skipped)")
             return AK.finish()
-        srv, origin = AK.serve({"/home.json": None, **kit_overrides()})
+        ledger = {"v": 1, "updated": "2026-12-03", "total_usd": {"lo": 489.4, "hi": 509.4}, "accounts": []}   # e6-walk's total (lead: never hard-code it)
+        srv, origin = AK.serve({"/home.json": None, "/nq/roi_ledger.json": json.dumps(ledger), **kit_overrides()})
         try:
             with AK.browser() as br:
                 part_b(br, origin)

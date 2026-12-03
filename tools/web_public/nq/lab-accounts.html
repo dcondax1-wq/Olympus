@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="x-design.css?v=1"><!-- DASH v5 design kit (branch dash-design; the frame lane loads it on the page) -->
-<link rel="stylesheet" href="x-accounts.css?v=2">
+<link rel="stylesheet" href="x-accounts.css?v=3">
 <style>
   html, body { margin: 0; background: #000; }
   main { padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 1440px; margin: 0 auto; }
@@ -27,7 +27,7 @@
   <div id="wall" aria-label="Accounts wall"></div>
 </main>
 <script type="module">
-  import './x-accounts.js?v=2';
+  import './x-accounts.js?v=3';
   var q = new URLSearchParams(location.search), demo = q.get('demo') === '1';
   document.getElementById('labMode').textContent = 'lab · accounts · ' + (demo ? 'demo (EXAMPLE numbers)' : 'live');
   window.__wall = window.NQX.accounts.mount(document.getElementById('wall'), { base: './', demo: demo });

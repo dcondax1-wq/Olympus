@@ -305,17 +305,17 @@ function tileEl(T, onOpen, demo, nowS) {
   const line = el('div', 'xa-nml'); line.append(el('b', null, T.name), el('span', 'xa-stage', T.stageText));
   const bl = el('span', 'xa-bal x-num', `${T.balance}${T.funded ? ' profit' : ''} · `);
   bl.appendChild(el('b', 'xa-tod xa-' + T.today.lvl, T.today.text === '-' ? 'today -' : `${T.today.text} today`));
-  nm.append(line, bl);
-  const rt = el('div', 'xa-rt'), pv = PILL[T.armed.state] || PILL.unknown;
   const src = el('span', 'xa-src');
   src.append(el('span', null, T.source.text), d.age(T.source.ageS === null ? null : nowS - T.source.ageS, { demo, ...AGE }).el);
-  rt.append(d.pill(pv[0], pv[1], { sm: true }), src);
+  nm.append(line, src, bl);
+  const rt = el('div', 'xa-rt'), pv = PILL[T.armed.state] || PILL.unknown;
+  rt.append(d.pill(pv[0], pv[1], { sm: true }));
   r1.append(nm, rt); art.appendChild(r1);
   // row 2: room to the floor ($ + floor gauge) | the ring to pass / to the next payout
   const r2 = el('div', 'xa-r2'), rm = el('div', 'xa-room xa-r-' + T.room.lvl);
   const rl = el('div', 'xa-rl'); rl.append(el('b', 'xa-huge x-num', T.room.text), el('span', 'xa-rof', T.room.frac === null ? 'room: not reported' : `room · ${Math.round(T.room.frac * 100)}% of ${T.room.of}`));
   rm.append(rl, d.bar({ kind: 'floor', value: T.room.frac ?? 0, label: '', floor: 0 }).el);
-  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 58, stroke: 6, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
+  const rg = d.ring({ value: T.ring.frac ?? 0, text: T.ring.big, label: T.ring.unit === 'to payout' ? 'payout' : T.ring.unit, size: 66, stroke: 5, tone: T.stage === 'ready' || T.ring.big === 'Target' ? 'done' : 'up' });
   rg.el.classList.add('xa-ring');
   r2.append(rm, rg.el); art.appendChild(r2);
   // row 3: consistency micro-bar, traded days, data source + age
