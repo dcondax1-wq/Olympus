@@ -448,3 +448,6 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 .nqf-dk, .nqf-sg { font-family: var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .02em; }
 .xc-dsn .xc-sweep, .xc-dsn .xc-holo::after { display: none; }
 .nqf-tapped { color: var(--x-gold, #f1c14b) !important; }   /* the tapped tab lights at once; the section follows one frame later */
+/* LCP (motion v7 runs): the hero number never changes size when a web font arrives (a swap redrew it 2x wider at ~2.2 s = a new, late LCP).
+   The phone's own mono face, no swap; the rest of the numbers keep design's --x-data. */
+.xc-big { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; }
