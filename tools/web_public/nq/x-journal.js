@@ -556,18 +556,24 @@ function mount(el, ctx) {
       list.appendChild(e || h('p', 'xj-none', msg)); more.hidden = true; return;
     }
     if (!S.view.length) { list.appendChild(h('p', 'xj-none', 'No trade matches.')); more.hidden = true; return; }
+    // the rows as thunks: the first 10 now, the rest in idle chunks of 6 (no task > 120 ms on a slow phone); a newer render cancels the old one
+    const tok = S.rtok = (S.rtok || 0) + 1, jobs = [];
     let lastM = '', gapDone = !S.gap || (S.f.month !== 'all' && !gapMonths().includes(S.f.month));
-    const gapRow = () => { gapDone = true; const g = h('div', 'xj-gap'); g.setAttribute('role', 'listitem'); g.appendChild(h('b', '', S.gap.text)); if (S.gap.sub) g.appendChild(h('small', '', S.gap.sub)); list.appendChild(g); };
+    const gapRow = () => { gapDone = true; jobs.push(() => { const g = h('div', 'xj-gap'); g.setAttribute('role', 'listitem'); g.appendChild(h('b', '', S.gap.text)); if (S.gap.sub) g.appendChild(h('small', '', S.gap.sub)); return g; }); };
     for (const t of S.view.slice(0, S.shown)) {
       if (!gapDone && t.etDay < S.gap.from) gapRow();
       if (t.month !== lastM) { lastM = t.month; const mm = S.view.filter((x) => x.month === t.month && !x.open), net = mm.reduce((s, x) => s + (x.usd || 0), 0);
-        const part = S.gap && gapMonths().includes(t.month);
-        const sep = h('div', 'xj-month'); const nm = h('span', '', monthName(t.month)); if (part) nm.appendChild(h('em', 'xj-part', 'partial'));
-        sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} listed`)); list.appendChild(sep); }
-      list.appendChild(card(t));
+        const part = S.gap && gapMonths().includes(t.month), m0 = t.month;
+        jobs.push(() => { const sep = h('div', 'xj-month'); const nm = h('span', '', monthName(m0)); if (part) nm.appendChild(h('em', 'xj-part', 'partial'));
+          sep.appendChild(nm); sep.appendChild(h('b', tone(net), `${money(net)} · ${mm.length} listed`)); return sep; }); }
+      jobs.push(() => card(t));
     }
     if (!gapDone && S.view.length <= S.shown) gapRow();
-    more.hidden = S.view.length <= S.shown;
+    more.hidden = true;
+    const run = (n) => { const f = document.createDocumentFragment(); for (let k = 0; k < n && jobs.length; k++) f.appendChild(jobs.shift()()); list.appendChild(f); };
+    run(10);
+    const rest = () => { if (S.rtok !== tok) return; run(6); if (jobs.length) idle(rest); else more.hidden = S.view.length <= S.shown; };
+    if (jobs.length) idle(rest); else more.hidden = S.view.length <= S.shown;
   }
 
   // ------------------------------------------------ the full-screen replay
@@ -753,7 +759,10 @@ function mount(el, ctx) {
     if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); S.gap = { from: '2026-11-02', to: '2026-11-06', text: 'No trade record Nov 2 – Nov 6', sub: 'DEMO gap (fixture)' };
       setAll(D, 'DEMO fixtures · not real trades'); setBadge('DEMO', '', 'DEMO fixtures, not real trades'); return; }
     const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
-    const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
+    const tUrl = new URL('../trading/trades.json', S.base).href, F0 = c.feed || {};
+    const shared = F0.trades && Array.isArray(F0.trades.trades) ? Promise.resolve(F0.trades)          // the page's own copy (one download for Perf / Ports / Journal)
+      : typeof F0.json === 'function' ? Promise.resolve(F0.json(tUrl)).catch(() => null).then((d) => d || getJSON(tUrl)) : getJSON(tUrl);
+    const [tj, idx] = await Promise.all([shared, getJSON(new URL('replay/index.json', S.base).href)]);
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
     let lite = feedLite;
     if (!lite && window.NQ_FEED && window.NQ_FEED.lite) lite = window.NQ_FEED.lite;
