@@ -158,12 +158,22 @@
     node.setAttribute('data-z', o.z || (o.raise ? 3 : 2));
     var edge = el('span', 'x-edge' + (o.live ? ' is-live' : ''), '', { 'aria-hidden': 'true' });
     node.insertBefore(el('span', 'x-holo-tex', '', { 'aria-hidden': 'true' }), node.firstChild);
-    node.appendChild(edge); node.appendChild(el('span', 'x-hud', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-ruler', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-scan', '', { 'aria-hidden': 'true' }));
+    node.appendChild(edge); node.appendChild(el('span', 'x-hud', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-ruler', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-spec', '', { 'aria-hidden': 'true' })); node.appendChild(el('span', 'x-scan', '', { 'aria-hidden': 'true' }));
     return node;
   }
   function replay(n, cls) { if (!n || reduced()) return; n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); }
   /* scan(panel) - the refresh effect: a scan line passes once and the edge light sweeps; call it when the panel's data updates */
-  function scan(node) { replay(node.querySelector(':scope > .x-scan'), 'is-run'); replay(node.querySelector(':scope > .x-edge'), 'is-sweep'); }
+  function scan(node) { replay(node.querySelector(':scope > .x-scan'), 'is-run'); replay(node.querySelector(':scope > .x-edge'), 'is-sweep'); replay(node.querySelector(':scope > .x-spec'), 'is-run'); }
+  /* roll(node, text) - v8 holographic numerals on CHANGE: the new value's glyphs roll up into place one by one (28 ms stagger). Only the real new
+     characters are ever shown (no intermediate or scrambled digits); textContent is exact at once. Reduced motion = plain text. */
+  function roll(node, text) {
+    text = String(text);
+    if (reduced() || !W.requestAnimationFrame) { node.textContent = text; return; }
+    while (node.firstChild) node.removeChild(node.firstChild);
+    var w = el('span', 'x-roll');
+    for (var i = 0; i < text.length; i++) { var s = el('span', '', text.charAt(i)); s.style.setProperty('--i', i); w.appendChild(s); }
+    node.appendChild(w);
+  }
   /* decode(node, text, ms) - the number materializes: unlocked digits show block glyphs (never other digits), then lock left to right (300 ms). textContent ends exact; reduced motion = instant */
   function decode(node, text, ms) {
     text = String(text);
@@ -220,7 +230,7 @@
       u.classList.remove('x-none');
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
       else if (cur == null) { if (o.countUp) countUp(u, 0, n, fmt); else decode(u, fmt(n)); }
-      else if (cur !== n) { if (o.odometer) { if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); } else { decode(u, fmt(n)); flash(u, n > cur ? 'up' : 'dn'); } }
+      else if (cur !== n) { if (o.odometer) { if (W.NQX.motion && W.NQX.motion.tick) W.NQX.motion.tick(u, cur, n, { format: fmt }); else odometer(u, fmt(n)); } else { roll(u, fmt(n)); flash(u, n > cur ? 'up' : 'dn'); } }
       cur = n;
       w.setAttribute('aria-label', fmt(n) + (rr == null ? '' : ', ' + fmtR(rr)));
     }
@@ -647,7 +657,7 @@
     var tickBtn = el('button', 'x-btn x-btn--gold', 'Simulate a tick', { type: 'button', 'data-xl': 'tick' }); var tv = d.today.usd;
     tickBtn.insertBefore(icon('bolt'), tickBtn.firstChild);
     tickBtn.addEventListener('click', function () { var dv = Math.round((Math.random() - 0.4) * 160) || 7; tv += dv; h.set(tv, tv / 400); });
-    var tb = el('div', 'x-row'); tb.appendChild(tickBtn); tb.appendChild(el('span', 'x-muted xl-small', 'the number decodes in')); h.el.querySelector('.x-card__body').appendChild(tb);
+    var tb = el('div', 'x-row'); tb.appendChild(tickBtn); tb.appendChild(el('span', 'x-muted xl-small', 'decodes in, then rolls on change')); h.el.querySelector('.x-card__body').appendChild(tb);
 
     // 1b. v7 holo: depth levels, edge light, scan refresh, decode, micro-labels, parallax
     var hz = section(root, 'layers', 'Holo panels', 'Depth z1-z3, edge light, HUD brackets, scan on refresh.');
@@ -770,7 +780,7 @@
   });
 
   NQX.design = {
-    version: '7.0.0', mount: mount, holo: holo, scan: scan, decode: decode, parallax: parallax, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '8.0.0', mount: mount, holo: holo, scan: scan, decode: decode, roll: roll, parallax: parallax, more: more, icon: icon, odometer: odometer, tilt: tilt, offscreen: offscreen, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,
