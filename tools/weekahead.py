@@ -118,12 +118,17 @@ def build(start, nq=NQ, root=ROOT):
         {"id": "blitz", "name": "BLITZ", "emoji": "🌩️", "state": "paper",
          "need": "Paper lane only (needs 40 trades before any money)"},
     ]
-    return {"v": 1, "kind": "weekahead", "start": iso[0], "end": iso[-1], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    out = {"v": 1, "kind": "weekahead", "start": iso[0], "end": iso[-1], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "bars_to": int(rows[-1][0]) if rows else None, "paper_only": True,
             "note": "A plan to read: nothing here changes a bot, a size or an account.",
             "days": out_days, "bots": bots,
             "reminders": [{"emoji": "🔄", "day": "2026-12-10", "what": "Roll day: MNQ 12-26 -> 03-27, the bot switches by itself"}],
             "keepalive": {"day": "2026-12-01", "t": KEEPALIVE_AT, "last_day": last_day}}
+    try:                                   # f2-nqpage: hidden bots off the published file (engine/hidden_bots.py, dashboard_view.json; owner
+        from engine import hidden_bots     # 2026-11-15: BLITZ off every page, while its engine keeps running on paper)
+        return hidden_bots.publish(out)
+    except Exception:  # noqa: BLE001
+        return out
 
 
 def main():

@@ -12,13 +12,16 @@ def main():
     assert any(e["t"] == "15:33" for e in ev["2026-12-01"]), "keep-alive Tue 15:33"
     assert any("LAST DAY" in e["what"] for e in ev["2026-12-02"]), "7-day last day Wed"
     assert any(r["day"] == "2026-12-10" for r in j["reminders"]), "roll Dec 10"
-    assert [b["id"] for b in j["bots"]] == ["lit", "atlas", "poseidon", "blitz"]
+    from engine import hidden_bots          # f2-nqpage: a hidden bot (dashboard_view.json, BLITZ since 2026-11-15) is never in the published file
+    hid = hidden_bots.hidden()
+    assert [b["id"] for b in j["bots"]] == [x for x in ["lit", "atlas", "poseidon", "blitz"] if x not in hid] and j["hidden_bots"] == list(hid)
+    assert "blitz" not in hid or "BLITZ" not in json.dumps(j, ensure_ascii=False), "BLITZ off the file while hidden"
     assert j["bots"][0]["cap"] == 80.0 and j["paper_only"]
     assert not re.search(r"\d{6,}", json.dumps({k: v for k, v in j.items() if k != "bars_to"})), "no account ids"
     css = open(os.path.join(ROOT, "tools/web_public/nq/weekahead.css")).read()
     assert not re.search(r"font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px", css), "text >= 12px"
     if subprocess.run(["which", "node"], capture_output=True).returncode == 0:
-        r = subprocess.run(["node", "-e", "const {weekModel}=require('./tools/web_public/nq/weekahead.js');const J=require('./tools/web_public/nq/weekahead.json');const m=weekModel(J,'2026-12-04');if(m.days.length!==5||!m.days[4].today||!m.days[4].hot||weekModel(null).has)process.exit(1)"], cwd=ROOT)
+        r = subprocess.run(["node", "-e", "const {weekModel}=require('./tools/web_public/nq/weekahead.js');const J=require('./tools/web_public/nq/weekahead.json');const m=weekModel(J,'2026-12-04');if(m.days.length!==5||!m.days[4].today||!m.days[4].hot||weekModel(null).has)process.exit(1);const o=weekModel({start:'a',end:'b',days:[],bots:[{id:'lit'},{id:'blitz'}]},'2026-12-04');if(o.bots.length!==1||o.bots[0].id!=='lit')process.exit(2)"], cwd=ROOT)
         assert r.returncode == 0, "js model"
     print("test_weekahead OK")
 
