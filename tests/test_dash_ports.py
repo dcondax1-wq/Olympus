@@ -1,4 +1,4 @@
-"""DASH v6 lane "ports": the DATA PORTS section (nq/x-ports.js + .css, lab nq/lab-ports.html). No network: the PC post is handed in.
+"""DASH v6 lane "ports": the DATA PORTS section (nq/x-ports.js core + x-ports-view.js + .css, lab nq/lab-ports.html). No network: the PC post is handed in.
 
     python -X utf8 -m tests.test_dash_ports [--shots]
 
@@ -213,12 +213,14 @@ def main():
     else:
         print("SKIP c v6 kit checks (x-design v6 not on this checkout)")
     check("c no sideways scroll at 1440", o["c_scroll"] <= 0, o["c_scroll"])
-    js = open(os.path.join(NQ, "x-ports.js"), encoding="utf-8").read()
+    core = open(os.path.join(NQ, "x-ports.js"), encoding="utf-8").read()
+    js = core + open(os.path.join(NQ, "x-ports-view.js"), encoding="utf-8").read()
+    check("d core (first screen, health) has no DOM view code", "function render(" not in core and "function bay(" not in core)
     css = open(os.path.join(NQ, "x-ports.css"), encoding="utf-8").read()
     check("d no innerHTML / outerHTML / insertAdjacentHTML", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML", js))
     check("d no cyan / brown / olive", not re.search(r"cyan|#0ff\b|#00ffff|#22d3ee|#06b6d4|brown|olive|#8b4513|#808000", css + js, re.I))
     check("d no own WebGL context", "getContext(" not in js)
-    check("d lane js <= 80 KB", len(js.encode()) <= 80 * 1024, len(js.encode()))
+    check("d lane js <= 80 KB (core + view)", len(js.encode()) <= 80 * 1024, len(js.encode()))
     return finish()
 
 
