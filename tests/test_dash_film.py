@@ -5,7 +5,7 @@
   b. Chromium 390 x 844 @2x, nq/v5.html (+ the one wiring line frame adds) with the real-shape fixture: ?film=1 plays and ends by itself in ~2 s,
      the day $ it decodes is Command's own text (or "—"), 0 console errors, no extra WebGL context, Command usable after; a tap skips it
      (the tap never lands on Command); off under reduced motion, Low motion, ?film=0, automation without ?film=1; once per New York day;
-     first paint is not held (FCP before the film's end); frames saved to research/handoff/2026-12-03/dash7/film/ (390 px, dpr 2)
+     first paint is not held (FCP before the film's end); frames saved to research/handoff/2026-12-03/dash8/film/ (390 px, dpr 2)
 
     python -X utf8 tests/test_dash_film.py [--static]
 """
@@ -24,8 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 JS, CSS = os.path.join(NQ, "x-film.js"), os.path.join(NQ, "x-film.css")
-SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash7", "film")
-WIRE = '<link rel="stylesheet" href="x-film.css?v=1"><script defer src="x-film.js?v=1" data-auto></script>'
+SHOTS = os.path.join(ROOT, "research", "handoff", "2026-12-03", "dash8", "film")
+WIRE = '<link rel="stylesheet" href="x-film.css?v=1"><script defer src="x-film.js?v=2" data-auto></script>'
 REAL_PHONE = "Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });"
 GL_SPY = "(() => { const o = HTMLCanvasElement.prototype.getContext; window.__gl = []; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl.push(String((new Error()).stack || '').includes('x-film') ? 'film' : 'other'); return o.call(this, t, ...a); }; })()"
 FCP = "(() => { window.__fcp = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === 'first-contentful-paint') window.__fcp = e.startTime; }).observe({ type: 'paint', buffered: true }); } catch (e) {} })()"
@@ -50,7 +50,7 @@ def static():
     check("a. ES5 for Safari 16: no arrow functions, let, const, class, template strings", not re.search(r"=>|\blet\s|\bconst\s|\bclass\s|`", code))
     check("a. canvas 2D only: never a WebGL context of its own (the deck's ONE context is x-gl's)", "webgl" not in code.lower() and "getContext('2d')" in code)
     check("a. the API: NQX.film = { play, skip, state }, data-auto, window.__nqxFilm, 'nqx-film-end'",
-          all(k in js for k in ("W.NQX.film = { play: play, boot: boot, skip:", "data-auto", "W.__nqxFilm", "'nqx-film-end'")))
+          all(k in js for k in ("W.NQX.film = { play: play, boot: boot, sting: sting, skip:", "data-auto", "W.__nqxFilm", "'nqx-film-end'")))
     check("a. the off switches: reduced motion, NQX.motion.low(), Save-Data, ?film=0, automation unless ?film=1, once per New York day",
           all(k in js for k in ("prefers-reduced-motion", "M.low()", "saveData", "film=0", "navigator.webdriver && !forced", "'nqx.film.day'", "America/New_York")))
     check("a. decode shows block glyphs only while unlocked: never another digit (no believable wrong $)", "GLYPHS = '\\u2588" in js)
@@ -139,8 +139,8 @@ def browser():
             s = wait_end(pg)
             pg.wait_for_timeout(2500)
             cmd = pg.evaluate("(document.querySelector('#nqfCmd .xc-big') || {}).textContent || ''")
-            check("b. ?film=1: the boot plays (an overlay canvas) and ends by itself (done) in ~2 s, the overlay gone",
-                  had and s["state"] == "done" and s["ms"] < 4500 and pg.evaluate("!document.querySelector('.nqx-film') && !document.documentElement.classList.contains('nqx-film-on')"), s)
+            check("b. ?film=1: the opening plays (an overlay canvas) and ends by itself (done) in ~2.5 s, the overlay gone",
+                  had and s["state"] == "done" and s["ms"] < 5000 and pg.evaluate("!document.querySelector('.nqx-film') && !document.documentElement.classList.contains('nqx-film-on')"), s)
             check("b. the day $ it decoded is Command's own number (or '—' before Command had one); never a stand-in", s["day"] in (cmd.strip(), "—"), (s["day"], cmd))
             gl = pg.evaluate("window.__gl")
             check("b. no WebGL context from the film (the deck keeps ONE: x-gl's)", "film" not in gl and len(gl) <= 1, gl)
@@ -188,18 +188,37 @@ def browser():
             ctx.close()
             # 5. frames for the critic (390 px, dpr 2), the clock held (?filmat)
             os.makedirs(SHOTS, exist_ok=True)
-            for name, t in (("1_power_up", 0.3), ("2_world_assembles", 0.85), ("3_day_decodes", 1.3), ("3b_day_decodes_demo", 1.3), ("4_handoff_command", 1.7)):
+            for name, t in (("1_space_dive", 0.35), ("2_planet_lights", 0.75), ("3_atmosphere_entry", 1.0), ("4_nq_city_descent", 1.45), ("5_city_settles", 1.75),
+                            ("6_day_decodes", 2.0), ("6b_day_decodes_demo", 2.0), ("7_handoff_command", 2.2)):
                 ctx, pg, errs = page(b, base, f"?film=1&filmat={t}" + ("&demo=1" if "demo" in name else ""))
                 pg.wait_for_function("window.__nqxFilm && (window.__nqxFilm.hold || 0) > 3", timeout=20000, polling=50)
-                if t >= 1.3:
+                if t >= 1.9:
                     pg.wait_for_timeout(2500)   # Command has its number by now: the frame decodes the real one
                 pg.screenshot(path=os.path.join(SHOTS, name + ".png"))
                 ctx.close()
+            # 6. the station stingers: they play over the page (no film needed), free their bitmap after, and stay off under reduced motion
+            ctx, pg, errs = page(b, base)
+            pg.wait_for_function("window.NQX && window.NQX.film", timeout=20000)
+            pg.wait_for_timeout(1500)
+            for kind in ("sweep", "flare", "warp"):
+                pg.evaluate(f"window.NQX.film.sting('{kind}', {{ hold: 0.45 }})")   # the capture: one held moment
+                pg.wait_for_timeout(300)
+                pg.screenshot(path=os.path.join(SHOTS, f"8_sting_{kind}.png"))
+                ms = pg.evaluate(f"window.NQX.film.sting('{kind}')")                 # the real one replaces it
+                pg.wait_for_timeout(ms + 400)
+                gone = pg.evaluate("(() => { const s = document.querySelector('.nqx-sting'); return !!s && s.style.display === 'none' && s.width <= 1 && getComputedStyle(s).pointerEvents === 'none'; })()")
+                check(f"b. sting('{kind}'): plays {ms} ms (300-420) over the page, never takes a tap, hides and frees its bitmap after", 300 <= ms <= 420 and gone, (ms, gone))
+            check("b. stingers: 0 console errors", not errs, errs)
+            ctx.close()
+            ctx, pg, errs = page(b, base, reduced=True)
+            pg.wait_for_function("window.NQX && window.NQX.film", timeout=20000)
+            check("b. stingers off under reduced motion (sting() returns 0)", pg.evaluate("window.NQX.film.sting('flare')") == 0)
+            ctx.close()
             ctx, pg, errs = page(b, base)
             pg.wait_for_timeout(3000)
-            pg.screenshot(path=os.path.join(SHOTS, "5_command_after.png"))
+            pg.screenshot(path=os.path.join(SHOTS, "9_command_after.png"))
             ctx.close()
-            check("b. 6 frames saved in research/handoff/2026-12-03/dash7/film/", len([f for f in os.listdir(SHOTS) if f.endswith(".png")]) >= 6)
+            check("b. 12 frames saved in research/handoff/2026-12-03/dash8/film/", len([f for f in os.listdir(SHOTS) if f.endswith(".png")]) >= 12)
             b.close()
     finally:
         srv.shutdown()
