@@ -26,6 +26,7 @@ sys.path.insert(0, ROOT)
 WEB = os.path.join(ROOT, "tools", "web_public")
 KIT = os.path.join(WEB, "olympus")
 INCLUDE = '<script src="../olympus/intro-app.js?v=i14" defer></script>'
+LAZY_INCLUDE = "s.src = '../olympus/intro-app.js?v=i14'"
 KNOWN_UNWIRED = {"cities", "kalshicity"}      # load the kit, built by another job (2026-11-04): they add the one line; bridge / kalshi / pc do not load the kit at
 RES: list = []
 
@@ -57,7 +58,7 @@ def test_static():
     for app, html in pages.items():
         lines = html.splitlines()
         i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js" in ln), -1)
-        j = next((n for n, ln in enumerate(lines) if INCLUDE in ln), -1)
+        j = next((n for n, ln in enumerate(lines) if INCLUDE in ln or LAZY_INCLUDE in ln), -1)   # nq: the gated include (fix-nqbudget: loads only when the film will play)
         if j < 0:
             unwired.append(app)
         elif not (i >= 0 and j > i and html.count("intro-app.js") == 1):
