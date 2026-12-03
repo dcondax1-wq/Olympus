@@ -303,10 +303,10 @@ function ageOf(ts, demo, o) {
 }
 function mkCard(o) {
   const D = DZ();
-  if (D && D.card) { const c = D.card({ title: o.title, icon: o.icon, tilt: !reduced(), cls: o.cls }); if (o.chip) c.head.appendChild(o.chip); return c; }
+  if (D && D.card) { const c = D.card({ title: o.title, icon: o.icon, tilt: !reduced(), cls: o.cls, z: o.z, live: !!o.live, micro: o.micro }); if (o.chip) c.head.appendChild(o.chip); c.v7 = !!D.holo; return c; }
   const el = h('section', 'x-card ' + (o.cls || '')), head = h('header', 'x-card__head'), body = h('div', 'x-card__body');
   head.appendChild(h('h3', 'x-card__title', o.title)); if (o.chip) head.appendChild(o.chip); el.appendChild(head); el.appendChild(body);
-  return { el, head, body };
+  return { el, head, body, v7: false };
 }
 function mkTile(k, icon, tone) {
   const D = DZ();
@@ -518,8 +518,8 @@ function meter(c) {
 // ---- the open trade: the targeting HUD ------------------------------------------------------------------------------------------------------
 function tradeCard(c, M, demo) {
   const card = mkCard({ title: `${c.bot} · ${c.side === 'LONG' ? 'Long' : 'Short'}`, icon: c.dir > 0 ? 'trendUp' : 'trendDown', chip: null,   // one age chip per card: the price's, on the price line (QA 12-03)
-    cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}` });
-  const s = holo(card.el), B0 = card.body;
+    cls: `xc-card xc-live ${c.side === 'LONG' ? 'long' : 'short'}`, z: 3, live: true, micro: 'SRC PC chart post' });   // the one live panel on the Trade screen
+  const s = card.v7 ? card.el : holo(card.el), B0 = card.body;
   s.setAttribute('aria-label', `${c.bot} ${c.side}, ${c.q} ${c.unit}`);
   // the micro-label line (mono): side · size · time in the trade
   const hd = h('div', 'xc-hd xc-micro');
@@ -561,7 +561,8 @@ function tradeCard(c, M, demo) {
     mt.__set(cc, Mx.price ? Mx.price.px : null);
     const pe = s.querySelector('[data-px]'); if (pe && Mx.price) pe.textContent = px(Mx.price.px);
     const stg = s.querySelector('.xc-stage'); if (stg && stg.__layout) stg.__layout(Mx);
-    s.classList.remove('is-scan'); void s.offsetWidth; s.classList.add('is-scan');   // a faint scan line when data refreshes
+    if (card.refresh) { if (s.__seen !== (Mx.price ? Mx.price.t : 0)) { s.__seen = Mx.price ? Mx.price.t : 0; card.refresh(); } }   // design v7: the scan line + edge sweep once per new price
+    else { s.classList.remove('is-scan'); void s.offsetWidth; s.classList.add('is-scan'); }
   };
   return s;
 }
@@ -589,8 +590,8 @@ function ringFrac(M, now) {
 function flatCard(M, demo) {
   const none = M.state === 'none';
   const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: null,
-    cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : '') });
-  const s = holo(card.el), B0 = card.body;
+    cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : ''), z: 2, micro: none ? null : 'SRC PC status post' });
+  const s = card.v7 ? card.el : holo(card.el), B0 = card.body;
   const top = h('div', 'xc-wait');
   const rw = h('div', 'xc-ringw'); const rg = ring(ringFrac(M, M.at)); rw.appendChild(rg);
   const mid = h('div', 'xc-ring-mid'); const cd = h('b', 'x-num'); cd.setAttribute('data-k', 'cd'); mid.appendChild(cd); mid.appendChild(h('small', '', M.next.open ? `${M.next.label === 'New York' ? 'NY' : M.next.label} window left` : 'to 02:00 ET')); rw.appendChild(mid);
