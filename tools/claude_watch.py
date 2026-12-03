@@ -49,12 +49,20 @@ ET = dt.timezone(dt.timedelta(hours=-5))
 # MFFU max drawdown per plan (engine rules): room under a quarter of it = warn, under a tenth = bad
 DD = {"builder50k": 2000.0, "builder25k": 1000.0, "rapideod25": 1000.0}
 PC_LATE_S, PC_SILENT_S = 25 * 60, 60 * 60
+FIXED_KEEP_S = 24 * 3600            # a "Fixed: ..." line leaves after a day (rt 2026-12-03: they piled up for days)
+# Pages pushes (rt 2026-12-03): tools/gh_publish.py paces the public repo at <= 6 publishes a day "so GitHub never sees a bot"; a
+# 30-minute schedule that committed every run (the summary's time changes every run) was 48 commits a day. Now: push when a
+# problem line changes (k / lvl / words of a warn or bad line), else a heartbeat every 3 h, at most 12 a day (a NEW bad line
+# always goes). Committed as the same author as gh_publish.
+HEARTBEAT_S, MAX_PUSHES_DAY = 3 * 3600, 12
+GIT_NAME, GIT_EMAIL = "dcondax1-wq", "dcondax1-wq@users.noreply.github.com"
 # accounts.json keys of truth_check's account keys (the board rows the truth already covers)
 BIZ = {k: s["biz"] for k, s in TC.ACCTS.items()}
 # truth_check problems this watch already says in its own words (the PC line)
 OWN = re.compile(r"PC's report is|no truth to compare with|bot is not running live", re.I)
 ID_RX = re.compile(r"\b(?:mffu50k_eval|b25k_\d|acct_[a-z]|atlas25f|rapid25|x:[\w-]+)\b|\[id=[^\]]*\]|\bl4\b|\blast-?4\b", re.I)
-LONG_DIGITS = re.compile(r"(?<![\d$,.])\d{4,}(?![\d,.%])")
+LONG_DIGITS = re.compile(r"(?<![\d$,])(?<!\d\.)\d{4,}(?![\d,.%])")   # rt: "...7361" (a masked id's last 4) slipped past "."
+LAST4 = re.compile(r"(?:\.{2,}|\u2026)\s?\d{2,}\b")
 
 
 def _et():
@@ -116,6 +124,7 @@ def clean(txt: str) -> str:
         s = hidden_bots.clean_text(s)
     except Exception:  # noqa: BLE001
         pass
+    s = LAST4.sub("", s)                                  # site_privacy keeps a broker id's last 4 ("MFFUEV...6789"): not here
     s = re.sub(r"\s+([,:;.)])", r"\1", re.sub(r"\s{2,}", " ", s)).strip(" ,;")
     return s if len(s) <= MAX_TXT else s[:MAX_TXT - 3].rstrip() + "..."
 
@@ -145,8 +154,23 @@ def collect(site: str = SITE, now: float | None = None, feed_file: str | None = 
         if err:
             errs.append(f"status_feed.json: {err}")
         L, why = TC.pc_post(cfg)
-    T = TC.truth_of(L, now) if L else {}
+    if L is not None and not isinstance(L, dict):             # rt: a list / text post crashed the whole run (no file update)
+        L, why = None, "the PC report was not readable"
+    unknown = []                                              # rt: families this run could not see -> their warn / bad lines stay
+    T = {}
+    if L:
+        try:
+            T = _d(TC.truth_of(L, now))
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"the PC report's accounts: {e.__class__.__name__}")
+            unknown.append("acct:")
+        if TC.bot_stopped(L):
+            unknown.append("acct:")                           # last live balances: a low-room warning is not "fixed"
+    else:
+        unknown += ["acct:", "k7", "feed:PC status post"]
     R = {"problems": [], "info": []}
+    if offline and not feed_file:
+        unknown.append("feed:")
     if not offline or feed_file:
         tmp = None
         try:
@@ -159,6 +183,7 @@ def collect(site: str = SITE, now: float | None = None, feed_file: str | None = 
             R = TC.feed_checks(site, now, ff) if ff or not L else R
         except Exception as e:  # noqa: BLE001
             errs.append(f"feed checks: {e.__class__.__name__}")
+            unknown.append("feed:")
         finally:
             if tmp:
                 try:
@@ -172,13 +197,16 @@ def collect(site: str = SITE, now: float | None = None, feed_file: str | None = 
         except Exception as e:  # noqa: BLE001
             board = {}
             errs.append(f"board: {e.__class__.__name__}")
+            unknown += ["acct:", "notes"]
     k7 = None
     try:
         from engine import clock7
         k7 = clock7.from_post(L, now) if L else None
     except Exception as e:  # noqa: BLE001
         errs.append(f"7-day clocks: {e.__class__.__name__}")
-    return {"now": now, "post": L, "why": why, "truth": T, "feed": R, "board": _d(board), "k7": k7, "errs": errs}
+        unknown.append("k7")
+    return {"now": now, "post": L, "why": why, "truth": T, "feed": _d(R), "board": _d(board), "k7": k7, "errs": errs,
+            "unknown": list(dict.fromkeys(unknown))}
 
 
 # ------------------------------------------------------------------------------------------------ the lines
@@ -196,6 +224,9 @@ def _pc_item(F, now) -> dict:
             a = now - bt
             lvl = "ok" if a <= PC_LATE_S else "warn" if a <= PC_SILENT_S else "bad"
             return _it(lvl, "pc", f"PC report {ago(a)} old (heartbeat)" + (": fine" if lvl == "ok" else ": the PC is quiet, check it is on"), now)
+        why = str(F.get("why") or "")
+        if why and why != "offline" and not why.startswith("no status post"):   # rt: Claude's read failed, not the PC
+            return _it("warn", "pc", f"Claude could not read the PC report ({why[:40]}): it tries again next check", now)
         return _it("bad", "pc", "No PC report in the last 70 min: is the PC on and the bot running?", now)
     if stop:
         return _it("warn", "pc", f"PC says: {stop}. Accounts show the last live balances", now)
@@ -248,8 +279,17 @@ def _board_accts(F, now) -> list:
         head = "funded" if "funded" in stage else "failed" if "fail" in stage else \
             f"{usd(tp)} to pass" if tp is not None and tp > 0 else "passed" if tp == 0 else f"balance {usd(_f(r['balance']))}"
         room = _f(r.get("room"))
-        out.append(_it("bad" if "fail" in stage else "info", f"acct:{key}",
-                       f"{r.get('name') or key}: {head}" + (f", room {usd(room)}" if room is not None else ""), now))
+        nm = str(r.get("name") or key)
+        dd = 2000.0 if "50K" in nm.upper() else 1000.0 if "25K" in nm.upper() else None
+        lvl = "bad" if "fail" in stage else "info"
+        if lvl == "info" and room is not None and dd:
+            lvl = "bad" if room <= dd * 0.10 else "warn" if room <= dd * 0.25 else "info"   # rt: low room was a quiet info line
+        txt = f"{nm}: {head}" + (f", room {usd(room)}" if room is not None else "")
+        if lvl == "warn":
+            txt += " (low room: careful)"
+        elif lvl == "bad" and "fail" not in stage:
+            txt += " (room almost gone)"
+        out.append(_it(lvl, f"acct:{key}", txt, now))
     return out
 
 
@@ -343,23 +383,36 @@ def _age_s(words: str) -> float:
 def items(F: dict) -> list:
     """This run's lines, worst first (the summary line on top)."""
     now = F["now"]
-    cur = [_pc_item(F, now)]
+    errs = list(F.get("errs") or [])
+    unknown = F.setdefault("unknown", [])
+
+    def part(fam, word, fn, *a):
+        """rt 2026-12-03: one odd source value (a text where a number belongs) crashed the whole run, so the file kept its old lines.
+        Now that part is an info line and its family's warn / bad lines are kept (never turned into "Fixed")."""
+        try:
+            return fn(*a)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{word}: {e.__class__.__name__}")
+            unknown.append(fam)
+            return None
+
+    cur = [part("pc", "the PC report", _pc_item, F, now) or _it("warn", "pc", "Claude could not check the PC report this time", now)]
     T = _d(F.get("truth"))
     for k in TC.ACCTS:
         if k in T:
-            it = _acct_item(k, T[k], now)
+            it = part("acct:", "an account line", _acct_item, k, _d(T[k]), now)
             if it:
                 cur.append(it)
-    cur += _board_accts(F, now)
-    k7 = _k7_item(F, now)
+    cur += _l(part("acct:", "the Board's accounts", _board_accts, F, now))
+    k7 = part("k7", "the 7-day clocks", _k7_item, F, now)
     if k7:
         cur.append(k7)
     covered = [TC.ACCTS[k]["name"] for k in T if k in TC.ACCTS] + [it["txt"].split(":")[0] for it in cur if it["k"].startswith("acct:")]
-    cur += _feed_items(F, now, covered)
+    cur += _l(part("feed:", "the site checks", _feed_items, F, now, covered))
     on = _l(_d(F.get("board")).get("open_notes"))
     if on:
         cur.append(_it("info", "notes", f"{len(on)} note{'s' if len(on) > 1 else ''} from you waiting for Claude", now))
-    for e in F.get("errs") or []:
+    for e in errs:
         cur.append(_it("info", "err:" + e.split(":")[0], f"Claude could not read {e}", now))
     seen, uniq = set(), []
     for it in cur:
@@ -367,21 +420,31 @@ def items(F: dict) -> list:
             seen.update((it["k"], it["txt"]))
             uniq.append(it)
     uniq.sort(key=lambda x: LEVELS.index(x["lvl"]))
-    nb = sum(1 for x in uniq if x["lvl"] in ("warn", "bad"))
+    return [_head(uniq, now)] + uniq
+
+
+def _head(rows, now) -> dict:
+    """the summary line over the problem lines (not the Fixed lines)"""
+    probs = [x for x in rows if x.get("lvl") in ("warn", "bad") and x.get("k") != "watch" and not str(x.get("k")).startswith("fixed:")]
+    nb = len(probs)
     hh = dt.datetime.fromtimestamp(now, _et()).strftime("%I:%M %p ET").lstrip("0")
-    head = _it("bad" if any(x["lvl"] == "bad" for x in uniq) else "warn" if nb else "ok", "watch",
+    return _it("bad" if any(x["lvl"] == "bad" for x in probs) else "warn" if nb else "ok", "watch",
                f"Claude checked at {hh}: " + (f"{nb} thing{'s' if nb > 1 else ''} to look at" if nb else "all fine"), now)
-    return [head] + uniq
 
 
 # ------------------------------------------------------------------------------------------------ merge with the last file
-def merge(prev: dict | None, cur: list, now: float) -> dict:
+def merge(prev: dict | None, cur: list, now: float, unknown=()) -> dict:
     """The new document: this run's lines first, then the history (Fixed lines + still-wanted older lines), <= 20, newest first.
     A previous warn / bad line whose k is gone or now ok / info leaves 'Fixed: <old text>'. A Fixed line for a k that is a problem
-    again goes."""
+    again goes.
+    unknown (rt 2026-12-03): key prefixes this run could not see (no PC report -> 'acct:' / 'k7'; a failed site check -> 'feed:').
+    Before, a 7-day-clock or low-room warning turned into a green "Fixed: ..." the moment the PC report went missing, i.e. exactly
+    when it mattered. Now such a warn / bad line stays as it was (its old time) until a run that can see it says otherwise."""
     now = int(now)
+    unk = tuple(str(u) for u in (unknown or ()) if u)
+    cur = list(cur)
     cur_k = {x["k"]: x for x in cur}
-    hist, fixed = [], []
+    hist, fixed, kept = [], [], []
     for p in _l(_d(prev).get("items")):
         if not isinstance(p, dict) or not p.get("k"):
             continue
@@ -390,15 +453,27 @@ def merge(prev: dict | None, cur: list, now: float) -> dict:
             base = k[6:]
             if base in cur_k and cur_k[base]["lvl"] in ("warn", "bad"):
                 continue                                         # broken again: the Fixed line goes
+            if (_f(p.get("t")) or 0) < now - FIXED_KEEP_S:
+                continue                                         # a day old: gone
             hist.append(p)
             continue
         if k == "watch":
             continue
-        if p.get("lvl") in ("warn", "bad") and (k not in cur_k or cur_k[k]["lvl"] in ("ok", "info")):
+        weaker = k not in cur_k or cur_k[k]["lvl"] in ("ok", "info")
+        if p.get("lvl") in ("warn", "bad") and weaker and unk and k.startswith(unk):
+            kept.append(p)                                       # not seen this run: still a problem
+            continue
+        if p.get("lvl") in ("warn", "bad") and weaker:
             fixed.append({"t": now, "lvl": "ok", "k": "fixed:" + k, "txt": clean("Fixed: " + str(p.get("txt") or k)), "src": "claude"})
     fk = {x["k"] for x in fixed}
     hist = [h for h in hist if h["k"] not in fk]
     hist.sort(key=lambda x: -int(_f(x.get("t")) or 0))
+    if kept:
+        kk = {p["k"] for p in kept}
+        cur = [x for x in cur if x["k"] not in kk]
+        body = [x for x in cur if x["k"] != "watch"] + kept
+        body.sort(key=lambda x: LEVELS.index(x["lvl"]) if x.get("lvl") in LEVELS else 2)
+        cur = [_head(body, now)] + body
     out = list(cur) + fixed + hist
     seen, uniq = set(), []
     for it in out:
@@ -435,18 +510,66 @@ def _git(repo, *args, check=True):
     return r
 
 
-def push(doc: dict, pages: str = PAGES, rel: str = PAGES_REL, run=_git) -> str:
-    """Pull (fast-forward only), write nq/updates.json, commit ONLY that path, push. Returns a plain result line."""
+_AGE_RX = re.compile(r"\d+(?:\.\d+)?\s*(?:min|h|days)\b|\d{1,2}:\d\d [AP]M ET")
+
+
+def material(doc) -> list:
+    """What makes a push worth it: every line's k + lvl, and the words of the warn / bad lines (ages and the check time left out:
+    they change every run)."""
+    out = []
+    for x in _l(_d(doc).get("items")):
+        x = _d(x)
+        if str(x.get("k")).startswith("fixed:"):
+            out.append((x.get("k"), x.get("lvl"), ""))
+            continue
+        txt = _AGE_RX.sub("#", str(x.get("txt") or "")) if x.get("lvl") in ("warn", "bad") or x.get("k") == "watch" else ""
+        out.append((x.get("k"), x.get("lvl"), txt))
+    return sorted(out, key=str)
+
+
+def should_push(doc: dict, pushed: dict, now: float, pushes_today: int = 0) -> tuple:
+    """(push?, why). A NEW bad line always goes; else a changed problem line or a 3-hour heartbeat, at most MAX_PUSHES_DAY a day."""
+    pushed = _d(pushed)
+    old_bad = {x.get("k") for x in _l(pushed.get("items")) if isinstance(x, dict) and x.get("lvl") == "bad"}
+    if any(x.get("lvl") == "bad" and x.get("k") not in old_bad and not str(x.get("k")).startswith("fixed:") for x in _l(doc.get("items"))):
+        return True, "a new bad line"
+    if pushes_today >= MAX_PUSHES_DAY:
+        return False, f"already {pushes_today} pushes today (max {MAX_PUSHES_DAY}, a new bad line still goes)"
+    if material(doc) != material(pushed):
+        return True, "a problem line changed"
+    age = now - (_f(pushed.get("t")) or 0)
+    if age >= HEARTBEAT_S:
+        return True, "heartbeat"
+    return False, f"nothing new (last push {ago(age)} ago)"
+
+
+def _pushes_today(pages, run) -> int:
+    day = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
+    r = run(pages, "log", f"--since={day}", "--grep=^claude watch", "--format=%h", check=False)
+    return len([x for x in (getattr(r, "stdout", "") or "").split() if x])
+
+
+def push(doc: dict, pages: str = PAGES, rel: str = PAGES_REL, run=_git, now: float | None = None, force: bool = False) -> str:
+    """Pull (fast-forward only; a diverged clean copy rebases), write nq/updates.json, commit ONLY that path, push (a push refused
+    because the site moved on: pull --rebase, push once more). Returns a plain result line."""
     if not os.path.isdir(os.path.join(pages, ".git")):
         return f"no Pages checkout at {pages}: not pushed"
-    run(pages, "pull", "--ff-only", "-q")
+    if run(pages, "pull", "--ff-only", "-q", check=False).returncode != 0:
+        run(pages, "pull", "--rebase", "-q")                    # rt: a stuck local commit made every later run fail
     dst = os.path.join(pages, rel)
+    if not force:
+        ok, why = should_push(doc, load(dst), float(now or time.time()), _pushes_today(pages, run))
+        if not ok:
+            return f"not pushed: {why}"
     write(doc, dst)
     run(pages, "add", "--", rel)
     if not run(pages, "diff", "--cached", "--name-only", "--", rel, check=False).stdout.strip():
         return "Pages copy unchanged: nothing to push"
-    run(pages, "commit", "-q", "-m", "claude watch: nq/updates.json", "--", rel)
-    run(pages, "push", "-q", "origin", "HEAD")
+    run(pages, "-c", f"user.name={GIT_NAME}", "-c", f"user.email={GIT_EMAIL}", "commit", "-q", f"--author={GIT_NAME} <{GIT_EMAIL}>",
+        "-m", "claude watch: nq/updates.json", "--", rel)
+    if run(pages, "push", "-q", "origin", "HEAD", check=False).returncode != 0:
+        run(pages, "pull", "--rebase", "-q")
+        run(pages, "push", "-q", "origin", "HEAD")
     return f"pushed {rel}"
 
 
@@ -465,7 +588,8 @@ def main(argv=None) -> int:
     F = collect(a.site, now, a.feed, a.offline)
     prev = load(os.path.join(a.pages, PAGES_REL)) if a.push else {}
     prev = prev or load(a.out)
-    doc = merge(prev, items(F), now)
+    cur = items(F)
+    doc = merge(prev, cur, now, F.get("unknown"))
     if a.dry_run:
         for it in doc["items"]:
             print(f"[{it['lvl']:4}] {it['txt']}")

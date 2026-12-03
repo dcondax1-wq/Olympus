@@ -82,6 +82,28 @@ def mirror(out, repo, skip=SKIP):
     return copied, removed
 
 
+KEEP_NEWER = ("nq/updates.json",)    # w8-watch rt 2026-12-03: tools/claude_watch.py --push refreshes it in the Pages copy between publishes
+
+
+def keep_newer(out, repo, rels=KEEP_NEWER):
+    """A file the Pages copy holds a NEWER version of (its JSON "t") than this build is kept: without this every publish put the
+    repo's snapshot of the Updates spot back over Claude's fresher check (hours old lines on the phone). -> how many kept."""
+    kept = 0
+    for rel in rels:
+        src, dst = os.path.join(repo, *rel.split("/")), os.path.join(out, *rel.split("/"))
+        try:
+            with open(src, encoding="utf-8") as fh:
+                live = json.load(fh)
+            with open(dst, encoding="utf-8") as fh:
+                built = json.load(fh)
+            if float(live.get("t") or 0) > float(built.get("t") or 0):
+                shutil.copy2(src, dst)
+                kept += 1
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return kept
+
+
 def pushes_today(log_path, today):
     try:
         with open(log_path, encoding="utf-8") as fh:
@@ -135,6 +157,7 @@ def main(argv=None):
                 with open(p, "w", encoding="utf-8") as fh:
                     json.dump(d, fh, separators=(",", ":"))
                 changed += n
+    keep_newer(out, REPO)
     copied, removed = mirror(out, REPO)
     open(os.path.join(REPO, ".nojekyll"), "a").close()
     print(f"[OK] mirror: {copied} file(s) copied, {removed} removed (unchanged files untouched)")

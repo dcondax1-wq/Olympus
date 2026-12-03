@@ -112,7 +112,7 @@ def main():
           [x["k"] for x in doc3["items"]])
     check("b. a problem back again drops its Fixed line", not any(x["k"].startswith("fixed:feed:home.json accounts") for x in doc3["items"]),
           [x["k"] for x in doc3["items"]])
-    big = {"items": [{"t": i, "lvl": "ok", "k": f"fixed:old{i}", "txt": f"Fixed: old {i}", "src": "claude"} for i in range(40)]}
+    big = {"items": [{"t": int(now) - 3600 + i, "lvl": "ok", "k": f"fixed:old{i}", "txt": f"Fixed: old {i}", "src": "claude"} for i in range(40)]}
     doc4 = W.merge(big, cur, now)
     check("b. capped at 20, the oldest history goes first", len(doc4["items"]) == 20 and doc4["items"][-1]["k"] != "fixed:old0"
           and any(x["k"] == "fixed:old39" for x in doc4["items"]), [x["k"] for x in doc4["items"]])
@@ -198,9 +198,154 @@ def main():
         check("e. the unrelated local edit is left alone (not committed)", "index.html" in sh("git", "status", "--porcelain", cwd=pages).stdout)
         check("e. an unchanged file is not pushed again", r2.startswith("Pages copy unchanged"), r2)
         check("e. no Pages checkout: plain 'not pushed', no crash", "not pushed" in W.push(doc1, os.path.join(td, "nope")))
+    redteam(post, now, POST)
     n = len(RES)
     print(f"\n{sum(RES)}/{n} passed")
     return 0 if all(RES) else 1
+
+
+def redteam(post, now, post_path):
+    """f. red team 2026-12-03 (branch w8-watch-rt): crashes on odd input, false "Fixed" lines, ntfy down vs PC off, low room on
+    Board-only accounts, privacy with real ids in the source text, push pacing / author / recovery, gh_publish keeps the newer file."""
+    import shutil
+    # crashes: a list / text post, text where numbers belong
+    for junk in ([1, 2], "x"):
+        with tempfile.TemporaryDirectory() as td:
+            pf = os.path.join(td, "post.json")
+            json.dump(junk, open(pf, "w", encoding="utf-8"))
+            try:
+                cj = by_k(W.items(run(now, pf)))
+                ok = cj.get("pc", {}).get("lvl") in ("warn", "bad")
+            except Exception as e:  # noqa: BLE001
+                ok, cj = False, repr(e)
+        check(f"f. a {type(junk).__name__} PC post is a plain PC line, not a crash", ok, cj)
+    Fj = {"now": now, "post": None, "truth": {"z50k": {"balance": "1", "room": "5", "today": "x"}}, "feed": {"problems": ["s", {"what": None, "where": 5}]},
+          "board": {"accounts": "x"}, "k7": {"a": [{"hard": "2026-12-09", "lvl": "warn", "left": "3"}, {"hard": 7, "lvl": "bad", "left": None}]}, "errs": []}
+    try:
+        cj = W.items(Fj)
+        ok = cj[0]["k"] == "watch" and any(x["k"].startswith("err:") for x in cj) and "acct:" in Fj["unknown"] and "k7" in Fj["unknown"]
+    except Exception as e:  # noqa: BLE001
+        ok, cj = False, repr(e)
+    check("f. text where numbers belong (accounts, 7-day clocks): an info line, the run goes on", ok, cj)
+    # false Fixed: the 7-day clock warning must not turn green when the PC report goes missing
+    cur = W.items(run(now))
+    d1 = W.merge({}, cur, now)
+    Fn = W.collect(SITE, now + 900, None, offline=True, board={})
+    cn = W.items(Fn)
+    d2 = W.merge(d1, cn, now + 900, Fn["unknown"])
+    K = by_k(d2["items"])
+    check("f. no PC report: the 7-day clock warning stays (no green 'Fixed: 7-day clock')", K.get("k7", {}).get("lvl") == "warn"
+          and "fixed:k7" not in K and "Rapid" not in str(K.get("fixed:feed:PC status post|Rapid EOD K is not in the PC's report", "")), list(K))
+    check("f. ... and the summary counts it", re.search(r"(\d+) things to look at", K["watch"]["txt"]) and
+          int(re.search(r"(\d+) things", K["watch"]["txt"]).group(1)) == sum(1 for x in d2["items"] if x["lvl"] in ("warn", "bad")
+                                                                               and x["k"] != "watch" and not x["k"].startswith("fixed:")), K["watch"])
+    d3 = W.merge(d1, cn, now + 900)                                       # the old behaviour, for the record (no unknown passed)
+    check("f. (without the unknown list the old code said 'Fixed: 7-day clock')", "fixed:k7" in by_k(d3["items"]), [x["k"] for x in d3["items"]])
+    p3 = copy.deepcopy(post)
+    p3["pc"]["running"] = False
+    lowroom = [dict(x) for x in cur]
+    for x in lowroom:
+        if x["k"] == "acct:z50k":
+            x.update(lvl="warn", txt="Zlarior 50K: $3,807 to pass, room $300 (low room: careful)")
+    with tempfile.TemporaryDirectory() as td:
+        pf = os.path.join(td, "post.json")
+        json.dump(p3, open(pf, "w", encoding="utf-8"))
+        Fs = run(now + 900, pf)
+        ds = W.merge(W.merge({}, lowroom, now), W.items(Fs), now + 900, Fs["unknown"])
+    check("f. bot stopped (last live balances): a low-room warning stays, no 'Fixed'", by_k(ds["items"]).get("acct:z50k", {}).get("lvl") == "warn"
+          and "fixed:acct:z50k" not in by_k(ds["items"]), [(x["k"], x["lvl"]) for x in ds["items"]])
+    # Fixed lines leave after a day
+    old = {"items": [{"t": int(now) - 2 * 86400, "lvl": "ok", "k": "fixed:x", "txt": "Fixed: x", "src": "claude"},
+                     {"t": int(now) - 3600, "lvl": "ok", "k": "fixed:y", "txt": "Fixed: y", "src": "claude"}]}
+    dk = by_k(W.merge(old, cur, now)["items"])
+    check("f. a Fixed line leaves after 24 h, a fresh one stays", "fixed:x" not in dk and "fixed:y" in dk, list(dk))
+    # ntfy down is not "the PC is off"
+    Fw = {"now": now, "post": None, "why": "URLError", "truth": {}, "feed": {}, "board": {}, "k7": None, "errs": []}
+    pw = by_k(W.items(Fw)).get("pc", {})
+    check("f. Claude's ntfy read failed: a warn 'could not read', not a bad 'is the PC on?'", pw.get("lvl") == "warn" and "could not read" in pw.get("txt", ""), pw)
+    Fo = {"now": now, "post": None, "why": "no status post in the last 70 minutes", "truth": {}, "feed": {}, "board": {}, "k7": None, "errs": []}
+    check("f. no post in 70 min: still the bad line", by_k(W.items(Fo)).get("pc", {}).get("lvl") == "bad")
+    # Board-only accounts: low room is a warning
+    board = {"accounts": [{"key": "rapid9", "name": "Rapid EOD 25K #9", "stage": "eval", "balance": 24300.0, "to_pass": 2200.0, "room": 150.0, "src": "PC live"},
+                          {"key": "rapid8", "name": "Rapid EOD 25K #8", "stage": "eval", "balance": 24300.0, "to_pass": 2200.0, "room": 60.0, "src": "PC live"}]}
+    cb = by_k(W.items(run(now, board=board)))
+    check("f. a Board-only account with $150 of $1,000 room is a warn, $60 is bad", cb.get("acct:rapid", {}).get("lvl") in ("warn", "bad")
+          and {cb[k]["lvl"] for k in cb if k.startswith("acct:rapid") and k != "acct:rapid"} | {cb.get("acct:rapid", {}).get("lvl")} >= {"warn"}
+          or sorted(x["lvl"] for x in cb.values() if "Rapid EOD 25K #" in x["txt"] and "room" in x["txt"]) == ["bad", "warn"],
+          [(k, v["lvl"], v["txt"]) for k, v in cb.items()])
+    # privacy with REAL ids / last-4 in the source text (the fixture never put one in a line, so the old check could not fail)
+    l4 = [a.get("l4") for a in post["mf"]["a"] if a.get("l4")]
+    Fp = {"now": now, "post": None, "truth": {}, "board": {}, "k7": None, "errs": [], "feed": {"problems": [
+        {"level": "warn", "where": "accounts.json b25k_2", "what": f"mffu50k_eval [id=x:abc-1] l4 {l4[0]} at MFFUEVBLD25K1234567 differs"},
+        {"level": "bad", "where": "PC status post", "what": f"atlas25f acct_b ...{l4[1]} is odd"}]}}
+    blob = json.dumps(W.merge({}, W.items(Fp), now))
+    check("f. ids / last-4 / broker numbers in a source line never reach the file (k and txt)",
+          not re.search(r"mffu50k_eval|b25k_\d|atlas25f|acct_b|\[id=|1234567|" + "|".join(l4), blob), blob[:900])
+    # push pacing
+    base = W.merge({}, cur, now)
+    later = W.merge(base, W.items(run(now + 600)), now + 600)
+    check("f. same problems, only ages / check time moved: not pushed", W.should_push(later, base, now + 600)[0] is False,
+          W.should_push(later, base, now + 600))
+    check("f. 3 h later: heartbeat push", W.should_push(later, base, now + 3 * 3600 + 1)[0] is True)
+    chg = copy.deepcopy(later)
+    chg["items"].append({"t": int(now), "lvl": "warn", "k": "feed:new", "txt": "new problem", "src": "claude"})
+    check("f. a new problem line: pushed", W.should_push(chg, base, now + 600) == (True, "a problem line changed"))
+    check("f. 12 pushes today: a warn waits", W.should_push(chg, base, now + 600, 12)[0] is False)
+    badd = copy.deepcopy(later)
+    badd["items"].append({"t": int(now), "lvl": "bad", "k": "k7", "txt": "7-day clock: TODAY", "src": "claude"})
+    check("f. a NEW bad line goes even past the daily cap", W.should_push(badd, base, now + 600, 40) == (True, "a new bad line"))
+    # push: author, recovery after the site moved on between pull and push
+    with tempfile.TemporaryDirectory() as td:
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        sh = lambda *a, cwd=td: subprocess.run(list(a), cwd=cwd, env=env, capture_output=True, text=True)  # noqa: E731
+        bare, pages, other = (os.path.join(td, x) for x in ("remote.git", "pages", "other"))
+        sh("git", "init", "-q", "--bare", "-b", "main", bare)
+        sh("git", "clone", "-q", bare, pages)
+        open(os.path.join(pages, "index.html"), "w").write("home")
+        sh("git", "add", "-A", cwd=pages)
+        sh("git", "commit", "-q", "-m", "init", cwd=pages)
+        sh("git", "push", "-q", "origin", "HEAD", cwd=pages)
+        sh("git", "clone", "-q", bare, other)
+        moved = []
+
+        def racing(repo, *args, check=True):
+            if args[:1] == ("push",) and not moved:                  # gh_publish pushes between our pull and our push
+                open(os.path.join(other, "site.txt"), "w").write("publish")
+                sh("git", "add", "-A", cwd=other)
+                sh("git", "commit", "-q", "-m", "Olympus phone site", cwd=other)
+                sh("git", "push", "-q", "origin", "HEAD", cwd=other)
+                moved.append(1)
+            r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, timeout=120, env=env)
+            if check and r.returncode != 0:
+                raise RuntimeError(r.stderr)
+            return r
+        try:
+            r1 = W.push(base, pages, run=racing, now=now)
+        except Exception as e:  # noqa: BLE001
+            r1 = repr(e)
+        log = sh("git", "--git-dir", bare, "log", "--format=%an|%s", "-3").stdout
+        check("f. the site moved on between pull and push: rebased and pushed", r1 == "pushed nq/updates.json" and "claude watch" in log
+              and "Olympus phone site" in log, (r1, log))
+        check("f. the watch commits as the site's own author (same as gh_publish)", log.startswith(W.GIT_NAME + "|claude watch"), log)
+        r2 = W.push(later, pages, run=lambda repo, *a, check=True: subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, env=env), now=now + 600)
+        check("f. the next run with nothing new: not pushed (no 48 commits a day)", r2.startswith("not pushed"), r2)
+    # gh_publish keeps the newer Pages copy of nq/updates.json
+    from tools import gh_publish as GP
+    with tempfile.TemporaryDirectory() as td:
+        out, repo = os.path.join(td, "out"), os.path.join(td, "repo")
+        for d, t in ((out, 100), (repo, 200)):
+            os.makedirs(os.path.join(d, "nq"))
+            json.dump({"v": 1, "t": t, "items": []}, open(os.path.join(d, "nq", "updates.json"), "w"))
+        n1 = GP.keep_newer(out, repo)
+        t1 = json.load(open(os.path.join(out, "nq", "updates.json")))["t"]
+        json.dump({"v": 1, "t": 300, "items": []}, open(os.path.join(out, "nq", "updates.json"), "w"))
+        n2 = GP.keep_newer(out, repo)
+        t2 = json.load(open(os.path.join(out, "nq", "updates.json")))["t"]
+        shutil.rmtree(os.path.join(repo, "nq"))
+        n3 = GP.keep_newer(out, repo)
+    check("f. gh_publish keeps the Pages copy's newer Updates file, the build's newer one wins, no Pages copy is fine",
+          (n1, t1, n2, t2, n3) == (1, 200, 0, 300, 0), (n1, t1, n2, t2, n3))
 
 
 if __name__ == "__main__":
