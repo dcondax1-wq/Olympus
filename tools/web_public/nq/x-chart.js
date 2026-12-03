@@ -10,9 +10,9 @@ import * as B from './nqbars.js?v=b2';
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, MIN_BW = 2.2, MAX_BW = 46, PAD_R = 4, LONG_MS = 380, MV_PX = 8;
 const C = { bg: '#07050b', grid: 'rgba(157,89,238,0.10)', axis: '#9a95a8', ink: '#ebe9f1', up: '#77db89', dn: '#ff5d73', gold: '#f1c14b',
-  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(241,193,75,0.10)', newsE: 'rgba(241,193,75,0.55)' };
+  violet: '#9d59ee', line: '#3e255e', old: '#6e6680', news: 'rgba(157,89,238,0.10)', newsE: '#f1c14b' };   // design: gold only at full alpha (low alpha over violet looks muddy)
 const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3', amber: '#ffb347', sky: '#9fb2ff' };
-const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(241,193,75,0.045)', ny: 'rgba(119,219,137,0.04)' };
+const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(218,203,240,0.05)', ny: 'rgba(119,219,137,0.04)' };
 const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
 const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
 let FF = 'system-ui, -apple-system, sans-serif';             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
@@ -151,7 +151,7 @@ function mount(root, ctx) {
   const cv = el('canvas', 'xch-cv'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'NQ candle chart'); cvB.setAttribute('aria-hidden', 'true');
   stage.append(cvB, glow, cv);
   const leg = el('div', 'xch-leg'); leg.setAttribute('aria-live', 'off');
-  const msg = el('p', 'xch-msg', 'Loading the PC’s chart…');
+  const msg = el('div', 'xch-msg', 'Loading the PC’s chart…');
   const tip = el('div', 'xch-tip'); tip.hidden = true;
   box.append(stage, leg, msg, tip);
   // overlay toggles
@@ -166,7 +166,7 @@ function mount(root, ctx) {
   const DS = NS.design && NS.design.card && NS.design.age ? NS.design : null;   // design v6: a glass card with its title, icon and the shared age chip
   let dAge = null, dTitle = null;
   if (DS) {
-    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 20 * 60, stale: B.FRESH_S } });   // bars come ~hourly: LIVE < 20 min, STALE after 80
+    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 600, stale: 3900 } });   // design: bars come ~hourly: LIVE < 10 min, STALE after 65
     dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
     const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC'); cd.head.insertBefore(src, dAge ? dAge.el : null);
     age.hidden = true;                                           // the card's chip is the ONE age
@@ -235,7 +235,9 @@ function mount(root, ctx) {
       age.className = 'xch-age x-age x-age--old x-age--none none';
       ageT.textContent = st.why === 'offline' ? 'no connection' : 'no bars'; ageS.textContent = '';
       msg.hidden = false;
-      msg.textContent = st.why === 'offline' ? 'No connection · retrying every 2 min' : 'No bars yet · PC silent';
+      msg.textContent = '';
+      if (DS && DS.empty) msg.appendChild(DS.empty({ title: 'No bars yet', text: st.why === 'offline' ? 'No connection · retrying every 2 min' : 'PC silent' }));
+      else msg.textContent = st.why === 'offline' ? 'No connection · retrying every 2 min' : 'No bars yet · PC silent';
       msg.title = st.why === 'offline' ? '' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
       foot.textContent = '';
       requestAnimationFrame(resize);
@@ -419,8 +421,8 @@ function mount(root, ctx) {
         const y = S.y(L.price); if (y < TOP || y > TOP + PH) continue;
         const from = Math.max(0, idxOf(st.bars, L.t, st.tf) === -2 ? st.bars.length - 1 : idxOf(st.bars, L.t, st.tf)), xa = Math.max(0, xOf(from) - st.bw / 2);
         if (xa > PW) continue;
-        const col = L.src === 'pc' ? C.violet : 'rgba(241,193,75,0.75)';
-        g.save(); hline(y, xa, PW, L.src === 'pc' ? 'rgba(157,89,238,0.16)' : 'rgba(241,193,75,0.12)', [], 5); hline(y, xa, PW, L.src === 'pc' ? 'rgba(157,89,238,0.8)' : 'rgba(241,193,75,0.55)', [], 1.2); g.restore();
+        const col = L.src === 'pc' ? C.violet : C.gold;
+        g.save(); hline(y, xa, PW, 'rgba(157,89,238,0.16)', [], 5); hline(y, xa, PW, L.src === 'pc' ? C.violet : C.gold, [2, 3], 1); g.restore();
         const short = L.label.replace('New York', 'NY').replace('London', 'LDN').replace('Globex', 'ON').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
@@ -443,7 +445,7 @@ function mount(root, ctx) {
       g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(L.x - 2, y - 6, w, 12);
       text(L.t, L.x, y, C.dn, '700 9.5px ' + FF);
     }
-    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px ' + FF, 'center');
+    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(157,89,238,0.16)', '900 34px ' + FF, 'center');
     // candles (other days greyed, the forming bar hollow, everything grey when the feed is stale)
     const bw = st.bw, body = Math.max(1, Math.min(bw * 0.68, bw - 1.5));
     const P = { up: new Path2D(), dn: new Path2D(), upO: new Path2D(), dnO: new Path2D(), wUp: new Path2D(), wDn: new Path2D(), wUpO: new Path2D(), wDnO: new Path2D() };
