@@ -58,6 +58,7 @@ import secrets
 import sys
 import threading
 import time
+import weakref
 import zlib
 from collections import deque
 from zoneinfo import ZoneInfo
@@ -77,6 +78,9 @@ ALLOW_PATH = os.path.join(ROOT, "data", "nt_accounts_allow.json")
 ALLOW_ENV = "NINJATRADER_ALLOW"
 LOCK_DIR = "le_locks"                    # <NinjaTrader 8>\le_locks\<account>.lock: one bot process per account (OS file lock)
 _LOCKS: dict = {}                        # lock path -> open file handle held by THIS process (released when it exits)
+# e7 2026-12-02: every order-sending adapter of THIS process (several lanes share one NinjaTrader account: the Rapid's LIT +
+# ATLAS + BLITZ lanes, LIT25, the combo): flatten() asks it before a blind CLOSEPOSITION (_sibling_holds)
+_ADAPTERS = weakref.WeakSet()
 FEED_DIR = "le_feed"
 SIM_ACCOUNT = re.compile(r"^(Sim|Playback)\d+$")     # NinjaTrader's own simulation accounts: Sim101, Sim102, Playback101
 
@@ -1006,6 +1010,8 @@ class NinjaTraderAdapter:
         if self.lock_problem:
             self.disabled = self.lock_problem
         self._restore()
+        if not readonly:
+            _ADAPTERS.add(self)
         if not readonly and not self.lock_problem:
             self._sweep_stale_oifs(max_age=10.0)
             self._sweep_outbox(max_age=10.0)
@@ -2232,8 +2238,36 @@ class NinjaTraderAdapter:
                     f"{_et(legs[0]['entry_t']):%H:%M} ET: not touched")
             self._log("system", "NinjaTrader: " + note)
             return {"ok": True, "note": note}
+        if not legs:
+            # e7 2026-12-02: no open bracket of ours = a blind CLOSEPOSITION of the whole account + contract. While another lane of
+            # this process holds an open bracket on the SAME account it would close THAT trade (its stop + target left working on a
+            # flat account). Not sent; the kill switch (kill()) still flattens everything.
+            sib = self._sibling_holds()
+            if sib:
+                note = f"exit {why}: no open bracket of this lane; {sib}: no CLOSEPOSITION (it would close that trade)"
+                self._log("risk", "NinjaTrader: " + note)
+                return {"ok": True, "adapter": self.name, "note": note}
         res = self._close(legs, why)
         return {"adapter": self.name, "account": self.account, **res}
+
+    def _sibling_holds(self) -> str | None:
+        """Why another order adapter of this process holds the same NinjaTrader account now (an open / pending / closing
+        bracket, or a retired one whose order can still fill), else None. An older adapter object of this same lane (same
+        state file, a restarted LiveBot) is not another lane. Never raises (an error = None: the old behaviour)."""
+        try:
+            me = str(self.account or "").strip().lower()
+            mine = os.path.normcase(os.path.abspath(self.state_path))
+            for ad in list(_ADAPTERS):
+                if ad is self or getattr(ad, "readonly", False) or str(getattr(ad, "account", "") or "").strip().lower() != me:
+                    continue
+                if os.path.normcase(os.path.abspath(getattr(ad, "state_path", "") or "")) == mine:
+                    continue
+                for lg in list(getattr(ad, "legs", None) or []):
+                    if isinstance(lg, dict) and lg.get("status") in OPEN_STATUSES:
+                        return f"another lane on this account ({getattr(ad, 'file_tag', '') or 'main'}) holds a bracket ({lg.get('status')})"
+            return None
+        except Exception:
+            return None
 
     def has_open_bracket(self, entry_t=None) -> bool:
         """LiveBot asks this before sending a stop move: True once a stop of ours is working for that entry."""
