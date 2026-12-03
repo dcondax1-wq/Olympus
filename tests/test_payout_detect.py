@@ -60,6 +60,11 @@ class Sender:
         return self.ok
 
 
+def T_parse(t):
+    from engine import tg_cmd as T
+    return T.parse_text(t)[0]
+
+
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="pdet_")
     try:
@@ -94,6 +99,27 @@ def main() -> int:
         D.tick(ts(12, 7, 18, 30), root, {NM: row(2201.0, 0.0)}, slots(), snd)     # the roll: realized resets, the cash carries
         check("b. commission / fee only + trades + the roll = NOT asked", snd.got == [], snd.got)
         check("b. ... nothing waiting", (D._rj(D._path(root), {}) or {}).get("pending") == [], None)
+        # red team: NinjaTrader resets "realized today" between the close and the 18:00 open: a -$600 day reset to $0 with the cash
+        # unchanged must NOT look like a $600 payout (the anchor cash - realized jumps down by $600 at the reset)
+        root = os.path.join(tmp, "b2")
+        snd = Sender()
+        D.tick(ts(12, 7, 9), root, {NM: row(2400.0, 0.0)}, slots(), snd)
+        D.tick(ts(12, 7, 15), root, {NM: row(1800.0, -600.0)}, slots(), snd)       # a -$600 day
+        D.tick(ts(12, 7, 16, 30), root, {NM: row(1800.0, -600.0)}, slots(), snd)   # after the close
+        D.tick(ts(12, 7, 17, 30), root, {NM: row(1800.0, 0.0)}, slots(), snd)      # NinjaTrader's reset, before the open
+        D.tick(ts(12, 7, 18, 30), root, {NM: row(1800.0, 0.0)}, slots(), snd)
+        check("b. a -$600 day reset to $0 at the roll = NOT asked (red team)", snd.got == [], snd.got)
+        root = os.path.join(tmp, "b3")
+        snd = Sender()
+        D.tick(ts(12, 7, 15), root, {NM: row(1800.0, -600.0)}, slots(), snd)       # PC off over the roll: the reset and the open in one gap
+        D.tick(ts(12, 8, 10), root, {NM: row(1950.0, 150.0)}, slots(), snd)
+        check("b. a -$600 day, the PC off over the roll, +$150 next day = NOT asked", snd.got == [], snd.got)
+        root = os.path.join(tmp, "b4")
+        snd = Sender()
+        D.tick(ts(12, 7, 15), root, {NM: row(2400.0, 200.0)}, slots(), snd)
+        D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 100.0)}, slots(), snd)       # a $700 payout across the roll (+$100 the new day)
+        check("b. a $700 payout across the roll (a green day before) is still asked, $700",
+              [round(json.loads(json.dumps(x))["title"].count("$700")) for x in snd.got] == [1], snd.got)
 
         # c. YES -> record; NO -> nothing
         root = os.path.join(tmp, "c")
@@ -120,6 +146,14 @@ def main() -> int:
         say = D.answer("yes", None, root, recorder=lambda *a: {"ok": False, "error": "the Rapid EOD is not in the funded stage"})
         check("c. a failed record keeps it waiting", "Could not record" in say and len(D._rj(D._path(root))["pending"]) == 1, say)
 
+        root = os.path.join(tmp, "c4")
+        D.tick(ts(12, 8, 9), root, {NM: row(2400.0, 0.0)}, slots(), Sender())
+        D.tick(ts(12, 8, 10), root, {NM: row(1800.0, 0.0)}, slots(), Sender())
+        rec4 = []
+        D.answer("yes", None, root, recorder=lambda k, a, d: rec4.append(a) or {"ok": True}, amount=650.0)
+        check("c. YES 650: the owner's amount is recorded instead", rec4 == [650.0], rec4)
+        check("c. tg 'yes 650' = the amount, 'yes 2' = the number", T_parse("yes 650") == {"cmd": "paydetect", "word": "yes", "n": None, "amount": 650.0}
+              and T_parse("yes 2") == {"cmd": "paydetect", "word": "yes", "n": 2}, (T_parse("yes 650"), T_parse("yes 2")))
         # d. already recorded by hand
         root = os.path.join(tmp, "d")
         snd = Sender()

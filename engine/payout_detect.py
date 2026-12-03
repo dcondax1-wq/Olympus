@@ -4,13 +4,18 @@ Rapid EOD funded accounts can be paid every day; until now each payout was recor
 leaves MFFU's "$250 net since the last payout" rule and the buffer wrong (a refused request, or a payout under the buffer). Now:
 
   1. DETECT  every report run (tools/pc_report, every 15 min), per FUNDED Rapid slot (engine/rapid SLOTS), NinjaTrader's own row
-             (engine/nt_money.rows: le_feed/accounts.csv, fresh only): anchor = cash - realized today. Trading moves cash and
-             realized together, so the anchor only moves for money that is NOT trading P&L (a payout, a fee, a commission). A drop of
-             the anchor between two readings >= MIN_DROP ($450: a Rapid payout is >= $500, MFFU's minimum) with the cash still >= $0
-             (zero-based funded: not a blown account) = a payout candidate. A commission / fee of a few $ never is.
+             (engine/nt_money.rows: le_feed/accounts.csv, fresh only). Trading moves cash and realized-today together, so
+             cash change - realized change = money that is NOT trading P&L (a payout, a fee, a commission). NinjaTrader resets
+             realized-today between the close and the 18:00 open (red team: a -$600 day reset to $0 is NOT a $600 payout), so
+             drop() compares like with like: the same session = the realized change; a reset seen (realized exactly $0 after a
+             non-zero) or a whole roll between the readings = the new day's realized; a reading inside the close-to-open window =
+             the smaller of both. A drop >= MIN_DROP ($450: a Rapid payout is >= $500, MFFU's minimum) with the cash still >= $0
+             (zero-based funded: not a blown account) and no more than the profit there was = a payout candidate. A commission /
+             fee of a few $ never is.
   2. ASK     ONE alert per candidate (engine/alert_bus, key paydetect:<id>): "Was it a payout? Reply YES". Already recorded by hand
              (same slot, same $ +/- $5, within 3 days) = no ask. Unanswered for EXPIRE_DAYS = dropped (nothing recorded).
-  3. RECORD  the owner's Telegram reply "yes" (or "yes 2" when two are waiting) -> engine/payout_autopilot.record (the slot's
+  3. RECORD  the owner's Telegram reply "yes" ("yes 2" when two are waiting, "yes 650" when MFFU paid another $) ->
+             engine/payout_autopilot.record (the slot's
              own payouts + data/payout_ledger.json). "no" = forget it. engine/tg_cmd answers it, never through the control path.
 
 State data/payout_detect.json (gitignored; NinjaTrader Names stay on the PC). The alert / reply carry labels, never a Name or number.
@@ -86,26 +91,44 @@ def zero_cash(cash, start) -> float | None:
     return c - float(start) if c >= float(start) * 0.5 else c
 
 
-def anchor_of(row: dict | None, start: float) -> tuple:
-    """(anchor = zero-based cash - realized today, zero-based cash) or (None, None): row stale / no realized."""
+def reading(row: dict | None, start: float, now) -> dict | None:
+    """{c: zero-based cash, r: realized today, t, s: the session's trading date or None (close-to-open window)} or None (stale)."""
     if not isinstance(row, dict) or not row.get("fresh"):
-        return None, None
+        return None
     c, r = zero_cash(row.get("cash"), start), _f(row.get("realized"))
     if c is None or r is None:
-        return None, None
-    return round(c - r, 2), round(c, 2)
+        return None
+    from . import payout_autopilot as PA
+    return {"c": round(c, 2), "r": round(r, 2), "t": int(now), "s": PA.in_session(now)}
 
 
-def candidate(prev: dict | None, anchor: float, cash: float, now) -> float | None:
+def drop(prev: dict | None, cur: dict) -> float | None:
+    """The non-trading cash drop between two readings ($, + = money left), or None (no comparable previous reading). Pure."""
+    if not isinstance(prev, dict) or _f(prev.get("c")) is None or _f(prev.get("r")) is None:
+        return None
+    if float(cur["t"]) - (_f(prev.get("t"), 0.0) or 0.0) > STALE_ANCHOR_S:
+        return None
+    dc = float(cur["c"]) - float(prev["c"])
+    same_day = -(dc - (float(cur["r"]) - float(prev["r"])))      # realized not reset in between
+    new_day = -(dc - float(cur["r"]))                              # realized reset in between (the new day's realized only)
+    s0, s1 = prev.get("s"), cur.get("s")
+    if float(cur["r"]) == 0.0 and float(prev["r"]) != 0.0:
+        d = new_day                                                # a reset seen: realized exactly $0 after a non-zero
+    elif s0 and s1 and s0 == s1:
+        d = same_day                                               # the same session: no reset inside it
+    elif s0 and s1:
+        d = new_day                                                # a whole close-to-open window between: reset
+    else:
+        d = min(same_day, new_day)                                 # a reading inside the window: either, the smaller
+    return round(d, 2)
+
+
+def candidate(prev: dict | None, cur: dict) -> float | None:
     """The payout-sized non-trading cash drop since the previous reading, or None. Pure."""
-    if not isinstance(prev, dict) or _f(prev.get("a")) is None:
-        return None
-    if float(now) - (_f(prev.get("t"), 0.0) or 0.0) > STALE_ANCHOR_S:
-        return None
-    drop = round(float(prev["a"]) - float(anchor), 2)
-    if drop < MIN_DROP or cash < 0 or drop > (_f(prev.get("c"), 0.0) or 0.0) + 1.0:
+    d = drop(prev, cur)
+    if d is None or d < MIN_DROP or cur["c"] < 0 or d > (_f(prev.get("c"), 0.0) or 0.0) + 1.0:
         return None                     # not payout-sized / a blown account / more than the profit there was
-    return drop
+    return d
 
 
 def already_recorded(payouts: dict | None, amount: float, day: str) -> bool:
@@ -127,7 +150,8 @@ def alert_of(p: dict) -> dict:
             "title": f"{lab}: {usd(amt)} left NinjaTrader cash, a payout? Reply YES{many} to record it"[:120],
             "body": (f"NinjaTrader's cash fell {usd(amt)} on {p['day']} with no trade behind it. If MFFU paid this payout, reply YES{many} "
                      f"here (or TRADE_HOME -> P) and Olympus records it ({usd(amt * R.SPLIT)} to you) so the $250-since-the-last rule "
-                     f"and the buffer stay right. Reply NO{many} if it was not a payout. Nothing is recorded without your YES.")[:600]}
+                     f"and the buffer stay right. MFFU paid another amount: reply YES{many} <amount>, e.g. YES{many} 700. Reply NO{many} if it was "
+                     f"not a payout. Nothing is recorded without your YES.")[:600]}
 
 
 # ------------------------------------------------------------------------------------------------ the PC
@@ -179,17 +203,17 @@ def tick(now=None, root: str | None = None, rows: dict | None = None, slots: dic
         day = trading_day(now)
         new = []
         for nm, s in slots.items():
-            a, c = anchor_of(M.find(rows, nm), s["start"])
-            if a is None:
+            cur = reading(M.find(rows, nm), s["start"], now)
+            if cur is None:
                 continue
-            drop = candidate(anc.get(nm), a, c, now)
-            anc[nm] = {"a": a, "c": c, "t": int(now)}
-            if drop is None or already_recorded(s.get("payouts"), drop, day):
+            amt = candidate(anc.get(nm), cur)
+            anc[nm] = cur
+            if amt is None or already_recorded(s.get("payouts"), amt, day):
                 continue
-            if any(x.get("nm") == nm and abs(x["amount"] - drop) <= SAME_TOL for x in pend):
+            if any(x.get("nm") == nm and abs(x["amount"] - amt) <= SAME_TOL for x in pend):
                 continue
             st["seq"] = int(st.get("seq") or 0) + 1
-            x = {"id": st["seq"], "nm": nm, "key": s["key"], "label": s["label"], "amount": drop, "day": day, "t": int(now), "sent": False}
+            x = {"id": st["seq"], "nm": nm, "key": s["key"], "label": s["label"], "amount": amt, "day": day, "t": int(now), "sent": False}
             pend.append(x)
             new.append(x)
         keep = []
@@ -215,8 +239,9 @@ def tick(now=None, root: str | None = None, rows: dict | None = None, slots: dic
         return {"error": e.__class__.__name__}
 
 
-def answer(word: str, n: int | None = None, root: str | None = None, now=None, recorder=None) -> str:
-    """The owner's Telegram "yes" / "no" [n]. yes -> engine/payout_autopilot.record (the slot + the ledger). Never raises."""
+def answer(word: str, n: int | None = None, root: str | None = None, now=None, recorder=None, amount=None) -> str:
+    """The owner's Telegram "yes" / "no" [n] ("yes 650": amount = MFFU's real $ instead of the cash drop). yes ->
+    engine/payout_autopilot.record (the slot + the ledger). Never raises."""
     now = time.time() if now is None else float(now)
     p = _path(root)
     try:
@@ -234,15 +259,17 @@ def answer(word: str, n: int | None = None, root: str | None = None, now=None, r
             say = f"OK: {x['label']} {usd(x['amount'])} on {x['day']} is NOT recorded as a payout."
             end = "no"
         else:
+            amt = round(float(amount), 2) if _f(amount) and float(amount) > 0 else x["amount"]
             if recorder is not None:
-                r = recorder(x["key"], x["amount"], x["day"])
+                r = recorder(x["key"], amt, x["day"])
             else:
                 from . import payout_autopilot as PA
-                r = PA.record(x["key"], x["amount"], x["day"])
+                r = PA.record(x["key"], amt, x["day"])
+            x = {**x, "amount": amt}
             if not (r or {}).get("ok"):
                 return f"Could not record it ({(r or {}).get('error') or 'unknown'}); nothing changed. Use TRADE_HOME -> P."
             say, end = f"{x['label']}: " + str(r.get("say") or f"recorded {usd(x['amount'])}."), "yes"
-        st["pending"] = [y for y in pend if y is not x]
+        st["pending"] = [y for y in pend if y.get("id") != x.get("id")]
         for i, y in enumerate(st["pending"], 1):
             y["n"] = i
         st["done"] = ((st.get("done") or []) + [{**x, "end": end, "te": int(now)}])[-KEEP_DONE:]

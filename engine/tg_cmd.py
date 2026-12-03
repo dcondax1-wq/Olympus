@@ -30,7 +30,7 @@ Telegram reply to the owner's message.
                      read-only, examples only (no account, no trade)
   /insta [YYYY-MM-DD]   day-insta: re-send a green day's Insta card (1080 x 1350, engine/insta_card; default: the newest one).
                      Read-only, answered here
-  YES / NO [n]       the answer to "a payout? Reply YES" (engine/payout_detect, e2-paydetect 2026-12-03): YES records the
+  YES / NO [n] [$]   the answer to "a payout? Reply YES" (engine/payout_detect, e2-paydetect 2026-12-03): YES records the
                      detected Rapid funded payout (the slot's payouts + data/payout_ledger.json), NO forgets it. Answered here
   /help              this list
 
@@ -102,9 +102,19 @@ def parse_text(text: str) -> tuple:
     if head in ("help", "start", "commands") and len(words) == 1:   # Telegram's own /start opens a chat: answer with the list
         return None, HELP
     if head in ("yes", "no"):                                  # e2-paydetect: the answer to "a payout? Reply YES" (engine/payout_detect)
-        if len(args) > 1 or (args and not re.fullmatch(r"[1-9]", args[0])):
-            return None, "Reply YES or NO (YES 2 / NO 2 when Olympus listed more than one payout)."
-        return {"cmd": "paydetect", "word": head, "n": int(args[0]) if args else None}, None
+        num = [a.lstrip("$").replace(",", "") for a in args]
+        if len(args) > 2 or not all(re.fullmatch(r"\d{1,6}(\.\d{1,2})?", a) for a in num):
+            return None, "Reply YES or NO (YES 2 / NO 2 when Olympus listed more than one; YES 700 when MFFU paid $700)."
+        n = next((int(a) for a in num if re.fullmatch(r"[1-9]", a)), None)
+        amt = next((float(a) for a in num if not re.fullmatch(r"[1-9]", a)), None)
+        if len(args) == 2 and (n is None or amt is None):
+            return None, "Reply YES <number> <amount>, e.g. YES 2 700."
+        if amt is not None and (head == "no" or not 100 <= amt <= 100000):
+            return None, "Reply YES 700 when MFFU paid $700 (an amount from $100); NO takes only a number."
+        c = {"cmd": "paydetect", "word": head, "n": n}
+        if amt is not None:
+            c["amount"] = amt
+        return c, None
     if head == "oflane":
         if len(args) > 1 or (args and args[0] not in ("on", "off", "status")):
             return None, ("/oflane takes on, off or status. The account is chosen for you (Sim102, or Sim101 when it is free): "
@@ -157,11 +167,11 @@ def oflane_reply(arg: str, root: str | None = None, now=None) -> str:
         return f"/oflane: error {e.__class__.__name__} (nothing was changed)."
 
 
-def paydetect_reply(word: str, n=None, root: str | None = None, now=None) -> str:
-    """YES / NO [n] to "a payout? Reply YES" (engine/payout_detect.answer: YES records it, NO forgets it). Never raises."""
+def paydetect_reply(word: str, n=None, root: str | None = None, now=None, amount=None) -> str:
+    """YES / NO [n] [amount] to "a payout? Reply YES" (engine/payout_detect.answer: YES records it, NO forgets it). Never raises."""
     try:
         from . import payout_detect
-        return payout_detect.answer(word, n, root, now)[:3500]
+        return payout_detect.answer(word, n, root, now, amount=amount)[:3500]
     except Exception as e:  # noqa: BLE001
         return f"Payout reply: error {e.__class__.__name__} (nothing was recorded)."
 
@@ -407,7 +417,7 @@ class TgCommands:
                     send_reply(token, chat, say, mid, self.http)
                 continue
             if c.get("cmd") == "paydetect":          # e2-paydetect: YES / NO to a detected Rapid payout, answered here, never the control path
-                send_reply(token, chat, paydetect_reply(c["word"], c.get("n"), self.oflane_root, now), mid, self.http)
+                send_reply(token, chat, paydetect_reply(c["word"], c.get("n"), self.oflane_root, now, c.get("amount")), mid, self.http)
                 continue
             if c.get("cmd") == "oflane":             # the Sim lane's own switch file: answered here, never the control path
                 send_reply(token, chat, oflane_reply(c["arg"], self.oflane_root, now), mid, self.http)

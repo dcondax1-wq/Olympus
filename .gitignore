@@ -328,6 +328,11 @@ data/agency_pipeline/
 data/alert_digest.json
 data/payout_autopilot.json
 data/payout_ledger.json
+# e2-paydetect 2026-12-03: machine-local state that holds NinjaTrader account Names (the repo is public): never committed
+data/payout_detect.json
+data/nt_recon.json
+data/payout_card.json
+data/*.json.*.tmp
 data/rules_watch.json
 data/fleet_mgr.json
 data/alert_bus_sent.json
