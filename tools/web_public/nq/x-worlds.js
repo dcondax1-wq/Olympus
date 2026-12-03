@@ -61,7 +61,7 @@ export function planets(W, src) {
 /** accounts lane's frozen snapshot (dash7-accounts NQX.accounts.snapshot) -> the same planets. Preferred over build when present. */
 export function planetsFromSnap(S) {
   return arr(S && S.accounts).filter((a) => isObj(a) && !HIDE.test(`${a.key} ${a.name}`)).map((a, i) => {
-    const big = /50\s*K/i.test(a.name || ''), start = big ? 50000 : 25000, bal = a.has ? num(a.balance) : null;
+    const start = num(a.start) || (/50\s*K/i.test(`${a.plan || ''} ${a.name || ''}`) ? 50000 : 25000), bal = a.has ? num(a.balance) : null;
     const nt = bal === null ? null : a.funded ? start + bal : bal;
     const R = isObj(a.room) ? a.room : {}, rf = num(R.pct) === null ? null : Math.max(0, Math.min(1, num(R.pct) / 100));
     const pr = isObj(a.progress) ? a.progress : null, ageS = num(a.ageS);
