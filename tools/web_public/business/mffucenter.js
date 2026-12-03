@@ -225,7 +225,7 @@
     let chip = CHIP[stage] || [base.status, 'eval'];
     if (!life && base.status === 'Failed') chip = CHIP.failed;
     const t = base.balance && base.balance.t ? base.balance.t : feed.core_t;
-    const out = { key: row.key, name, ids, l4: base.last4 || (mf && mf.l4) || null, plan: R ? 'MFFU ' + R.label + (funded ? ' Sim Funded' : ' evaluation') : 'MFFU ' + (planText || '?'),
+    const out = { key: row.key, name, ids, l4: null, plan: R ? 'MFFU ' + R.label + (funded ? ' Sim Funded' : ' evaluation') : 'MFFU ' + (planText || '?'),
                   rules_key: R ? R.key : null, stage: funded && stage === 'eval' ? 'funded' : stage, funded,
                   chip: { text: base.planOnly ? 'PLAN' : srcKind === 'snapshot' ? 'SNAPSHOT · ' + chip[0] : chip[0], cls: base.planOnly ? 'plan' : srcKind === 'snapshot' ? 'snap' : chip[1] },
                   src: { kind: srcKind, label: srcKind === 'live' ? 'Live from your PC' : srcKind === 'old' ? 'PC silent: numbers from the last report' : srcKind === 'plan' ? 'PLAN: the PC has not sent numbers for it'
@@ -441,7 +441,7 @@
     const latest = [];
     for (const a of accts) for (const x of a.recent) latest.push({ name: a.name, key: a.key, ...x });
     latest.sort((x, y) => y.entry_t - x.entry_t);
-    const decoder = accts.filter((a) => a.l4).map((a) => [a.l4, a.name]);
+    const decoder = [];   // lead 2026-12-03: never an account's last 4 digits on a page; matched by the PC id (the old last-4 decoder is gone)
     // a planned row (status waiting / buying) the PC already reports is a live card now: not listed twice (night-rapidready 2026-11-20:
     // the Rapid EOD 25K, bought tonight, would show as its card AND as "planned" until accounts.json said live)
     const live = new Set(accts.map((a) => String(a.key)));

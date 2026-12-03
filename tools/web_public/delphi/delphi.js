@@ -32,7 +32,7 @@ function renderCheck() {
 
 function renderBots() {
   const box = $('bots'); clear(box); const m = S.model;
-  const defs = [['lit', 'LIT', 'the 50K, live strategy', C.litLines(m)], ['atlas', 'ATLAS', 'the 25K, paper', C.atlasLines()], ['blitz', 'BLITZ', 'the scalper, paper', C.blitzLines()]];
+  const defs = [['lit', 'LIT', 'the 50K, live strategy', C.litLines(m)], ['atlas', 'ATLAS', 'the 25K, paper', C.atlasLines()], ['blitz', 'BLITZ', 'the scalper, paper', C.blitzLines()]].filter((d) => d[0] !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));   // a hidden BLITZ: no card (fix-blitzpublic)
   for (const [key, name, role, lines] of defs) {
     const d = h('details'); d.dataset.bot = key; if (key === 'lit') d.open = true;
     const s = h('summary'); s.appendChild(h('b', '', name)); s.appendChild(h('span', '', role)); d.appendChild(s);

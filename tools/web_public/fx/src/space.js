@@ -527,7 +527,8 @@ export class Space extends View {
       const hit = _ray.intersectSphere(_sph, _p), behind = hit && hit.distanceTo(cam.position) < s.pos.distanceTo(cam.position) - 0.05;
       const x = (_v.x * 0.5 + 0.5) * w, y = (-_v.y * 0.5 + 0.5) * h, off = _v.z > 1 || x < 8 || x > w - 8 || y < 8 || y > h - 8;
       // hidden bots (owner 2026-11-15, window.OLY_HIDDEN): a hidden BLITZ keeps its satellite off and its 'paper' tag hidden
-      const hide = behind || off || (s.state === 'off' && (s.key !== 'scalp' || !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz'))));
+      const hidB = s.key === 'scalp' && (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic: hidden = never a BLITZ tag
+      const hide = behind || off || hidB || (s.state === 'off' && s.key !== 'scalp');
       if (hide !== s.labHid) { d.classList.toggle('hid', hide); s.labHid = hide; }
       if (!hide) d.style.transform = `translate3d(${(x + 12).toFixed(1)}px, ${(y - 9).toFixed(1)}px, 0)`;
     }

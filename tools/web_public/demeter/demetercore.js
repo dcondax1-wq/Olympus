@@ -70,15 +70,15 @@ export function accountView(key, a, rules, P0) {
     dll: num(ev.dll) || L.dll, dllUsed: num(ev.dll_used) || 0, risk: loss ? Math.abs(loss) : P.risk, win: win ? Math.abs(win) : P.win, est: !loss, status: str(ev.clock_text || ev.status, 140) };
 }
 // hidden bots (owner 2026-11-15, dashboard_view.json, engine/hidden_bots.py): the real home.json says "hidden_bots" (top or
-// board); a hidden BLITZ has no card (the DEMO keeps its three)
+// board); a hidden BLITZ has no card, the DEMO's neither (fix-blitzpublic 2026-12-03: the site is public)
 const hiddenIn = (h, k) => { const o = h && typeof h === 'object' ? h : {}, b = o.board && typeof o.board === 'object' ? o.board : {};
-  const L = Array.isArray(o.hidden_bots) ? o.hidden_bots : Array.isArray(b.hidden_bots) ? b.hidden_bots : [];
-  return L.map(String).includes(k); };
+  const L = Array.isArray(o.hidden_bots) ? o.hidden_bots : Array.isArray(b.hidden_bots) ? b.hidden_bots : null;
+  return L ? L.map(String).includes(k) : globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has(k) : k === 'blitz' && typeof document !== 'undefined'; };   // nothing said = BLITZ hidden (engine/hidden_bots.DEFAULT; the site is public)
 export function buildAccounts(home, rules, fixture) {
   const list = isObj(home) && Array.isArray(home.accounts) ? home.accounts : [], found = {};
   for (const a of list) { const k = matchKey(a); if (k && !found[k] && !a.error) found[k] = a; }
   const real = Object.keys(found).length > 0, fx = isObj(fixture) && Array.isArray(fixture.accounts) ? fixture.accounts : [];
-  const out = ORDER.filter((k) => !(real && k === 'blitz' && hiddenIn(home, 'blitz'))).map((k) => {
+  const out = ORDER.filter((k) => !(k === 'blitz' && hiddenIn(home, 'blitz'))).map((k) => {
     if (real) return accountView(k, found[k], rules);
     const f = fx.find((x) => x.key === k); return f ? { ...accountView(k, null, rules), ...f, has: true, demo: true } : accountView(k, null, rules);
   });

@@ -52,9 +52,11 @@ def static():
     check("a. no innerHTML", "innerHTML" not in code)
     check("a. no secrets", not re.search(r"(api[_-]?key|token|secret|password)\s*[:=]\s*['\"][^'\"]{6,}", allsrc, re.I))
     check("a. no account ids (MFFU / NinjaTrader ids, ntfy topic)", not re.search(r"\b(MFFU|FFN|APEX|TPT|SIM)[A-Z]*-?\d{4,}|\bntfy\.sh/[a-z0-9_-]{6,}", allsrc, re.I))
-    lobes = src["mindcore.js"].split("export const LOBES")[1].split("];")[0]
-    check("a. BLITZ is a pillar lobe that says it is switched OFF (owner 2026-11-23: the 4 pillars); no live BLITZ data is read",
-          re.search(r"id: 'blitz', kind: 'pillar'.*switched OFF", lobes) is not None and "glance" not in lobes)
+    lobes = src["mindcore.js"].split("export const LOBES")[1].split("\n]")[0]
+    check("a. BLITZ is a pillar lobe that says it is switched OFF (owner 2026-11-23: the 4 pillars); no live BLITZ data is read; "
+          "a page leaves it out while hidden (fix-blitzpublic 2026-12-03: window.OLY_HIDDEN, nothing said = hidden)",
+          re.search(r"id: 'blitz', kind: 'pillar'.*switched OFF", lobes) is not None and "glance" not in lobes
+          and "x.id !== 'blitz' || !hidB()" in src["mindcore.js"])
     check("a. low power + reduced motion + hidden tab rules", all(k in src["mind-scene.js"] for k in ["isLowPower", "cfg.reduce", "visibilitychange", "ST.low"]) and "prefers-reduced-motion" in src["mind.js"])
     check("a. 2D fallback", "?lite=2d" in src["mindcore.js"] + src["mind.js"] or "lite=2d" in src["mind.js"])
     check("a. pc_feed.js wired", "../../pc_feed.js" in src["index.html"] and "status_feed.json" in src["mind.js"])
@@ -149,7 +151,7 @@ def browser():
         check("b. browser run", False, (r.stderr or r.stdout or str(e))[:600])
         return
     check("b. no fatal", "fatal" not in o, o.get("fatal"))
-    check("b. 3D mounts (three r160)", str(o.get("mode", "")).startswith("3d") and (o.get("stats") or {}).get("lobes") == 12 and (o.get("stats") or {}).get("three") == "160", (o.get("mode"), o.get("stats")))
+    check("b. 3D mounts (three r160), 11 lobes (BLITZ hidden on a page)", str(o.get("mode", "")).startswith("3d") and (o.get("stats") or {}).get("lobes") == 11 and (o.get("stats") or {}).get("three") == "160", (o.get("mode"), o.get("stats")))
     check("b. draw calls small", 0 < (o.get("stats") or {}).get("calls", 99) <= 8, o.get("stats"))
     check("b. no page error", not o.get("errors") and not o.get("flatErrors"), (o.get("errors"), o.get("flatErrors")))
     check("b. no sideways scroll at 390", o.get("sideways") is False)

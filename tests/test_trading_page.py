@@ -349,8 +349,8 @@ def test_live():
         check("d. PC ext post: 'at' = every real account's last trades (50K, 25K #2, ATLAS from the board), BLITZ / cloud paper never; board_trades keep src",
               [a["id"] for a in x["at"]["a"]] == ["mffu50k_eval", "b25k_2", "atlas"] and "at" not in core and {t.get("src") for t in x["board_trades"]} == {"live", "paper"}
               and "acct_c" not in allp and "cloud_paper" not in allp, x.get("at"))
-        check("d. PC ext post: the broker accounts show their last 4 digits only, every post under 3,900 bytes",
-              FULL_A not in allp and FULL_B not in allp and [a.get("l4") for a in x["at"]["a"][:2]] == ["1234", "5678"]
+        check("d. PC ext post: no broker id and no last 4 (lead 2026-12-03), every post under 3,900 bytes",
+              FULL_A not in allp and FULL_B not in allp and [a.get("l4") for a in x["at"]["a"][:2]] == [None, None]
               and all(len(json.dumps(p)) < 3900 for p in [core] + exts), [len(json.dumps(p)) for p in [core] + exts])
         from tools import pc_feed as PF
         m = PF.merge(core, exts)
@@ -397,7 +397,7 @@ def test_live():
             check("d. the live node harness runs", False, o["_error"])
             return
         check("d. page: the fresh feed gives LIVE rows per account (50K, 25K #2 + its open trade, ATLAS) and the ATLAS paper member stays PAPER; a 40-hour-old feed gives none",
-              o["lite"] == [True, True, 3] and ["live", "z25k2", "LIT", True, "5678", 0] in o["feed"] and ["paper", "", "ATLAS", False, "", 310] in o["feed"]
+              o["lite"] == [True, True, 3] and ["live", "z25k2", "LIT", True, "", 0] in o["feed"] and ["paper", "", "ATLAS", False, "", 310] in o["feed"]
               and sum(1 for f in o["feed"] if f[0] == "live" and f[1] == "z50k") == 2 and o["stale"] == 0, o["feed"])
         check("d. page: merge = one row per trade and account (the feed's copy of a file trade is not counted twice; two accounts on one signal = two rows); BLITZ nowhere",
               sorted(a[0] for a in o["accts"]) == ["atlas25f", "z25k2", "z50k"] and [a[2] for a in o["accts"]] == [3, 2, 2] and not o["blitz"], (o["accts"], o["live"]))

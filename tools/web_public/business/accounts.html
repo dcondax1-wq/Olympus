@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- MY ACCOUNTS (2026-11-16, owner: "a spot where I can directly see evals, what we have"): read only. ./accounts.json = the plan
      (the lead keeps it current from STATE.md); live room / to-go from the PC (../pc_feed.js over ntfy, else ../home.json).
-     Text only through textContent. accounts.js = the page. payoutcoach.js + payoutcard.js = the payout coach card (funded accounts). BLITZ's own account C is never shown (hidden bot). -->
+     Text only through textContent. accounts.js = the page. payoutcoach.js + payoutcard.js = the payout coach card (funded accounts). A hidden bot's own account is never shown. -->
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="preconnect" href="https://ntfy.sh" crossorigin><!-- speed: the PC live line (../pc_feed.js -> ntfy.sh) skips its DNS + TLS wait -->
 <link rel="stylesheet" href="../olympus/olympus.css?v=o7">
@@ -76,8 +76,8 @@
 </main>
 <script src="../pc_feed.js?v=n13"></script><!-- after the content (was in <head>: render-blocking); still before the page scripts that read it -->
 <script src="payoutcoach.js?v=4"></script>
-<script src="payoutcard.js?v=3"></script>
-<script src="mffumodel.js?v=8"></script>
+<script src="payoutcard.js?v=4"></script>
+<script src="mffumodel.js?v=9"></script>
 <script src="accounts.js?v=11e6m"></script>
 <script src="../widget/olympus-widget.js?v=w4"></script><!-- live accounts: the PC post, else the site copy -->
 <script src="dashkit.js?v=1"></script>

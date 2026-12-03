@@ -187,10 +187,11 @@
     var nowS = (opts && num(opts.now)) || Date.now() / 1000;
     var t = isObj(lite) ? num(lite.t) || (isObj(lite.reporter) ? num(lite.reporter.t) : null) : null;
     var age = t ? Math.max(0, Math.floor(nowS - t)) : null;
-    var bots = [blitz(lite, nowS), poseidon(lite, nowS)], ready = bots.filter(function (b) { return b.status === 'yes'; }).length;
+    var bots = ((globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined') ? [] : [blitz(lite, nowS)]).concat([poseidon(lite, nowS)]),   // fix-blitzpublic: a hidden BLITZ has no row
+        ready = bots.filter(function (b) { return b.status === 'yes'; }).length;
     var say = !isObj(lite) ? 'No report from the PC yet.'
-      : ready ? ready + ' of 2 ready for your yes.'
-      : 'Neither is ready yet: ' + bots.map(function (b) { return b.name + ' ' + (b.reported ? b.f + ' of ' + b.need : 'not reported'); }).join(', ') + '.';
+      : ready ? ready + ' of ' + bots.length + ' ready for your yes.'
+      : (bots.length > 1 ? 'Neither is ready yet: ' : 'Not ready yet: ') + bots.map(function (b) { return b.name + ' ' + (b.reported ? b.f + ' of ' + b.need : 'not reported'); }).join(', ') + '.';
     return { age: age, ageText: ageText(age), old: age == null || age > 36 * 3600, bots: bots, ready: ready, tpa: tpa(lite), say: say, now: nowS };
   }
 

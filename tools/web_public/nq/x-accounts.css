@@ -69,9 +69,9 @@
 .xa-ring--hero .xa-rsvg { filter: drop-shadow(0 0 12px rgba(var(--x-violet-rgb), .55)); }
 .xa-mini { padding-top: var(--x-2); padding-bottom: var(--x-2); } .xa-mini .x-card__head { margin-bottom: 2px; } .xa-mini .x-card__body { padding-top: 0; } .xa-mini .xa-src { color: var(--x-muted); }
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
-.xa-grid.nqgl-view > canvas { z-index: 3; pointer-events: none; }   /* one view over the grid: the rings sit on top of the glass cards */
+.xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
+.xa-main.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
 .xa-rtrack { fill: var(--x-bg1); stroke: var(--x-line-2); stroke-width: 6; }
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }

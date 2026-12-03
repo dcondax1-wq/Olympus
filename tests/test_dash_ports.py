@@ -162,7 +162,7 @@ const out = {};
     await p.evaluate(([now, lite]) => {
       const el = document.getElementById('ports');
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
-    }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
+    }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987651234', 1]] } })]);
     // a 3D engine that throws, or says quality high but never draws: the SVG poster must stay (never a blank box)
     out.b_poster = await p.evaluate(async (now) => {
       const real = window.NQX.gl, res = {};

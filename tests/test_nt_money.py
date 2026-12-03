@@ -28,7 +28,7 @@ from tools import pc_report as P  # noqa: E402
 
 RES = []
 NOW = 1_796_166_000          # 2026-12-01 ~ 17:00 ET
-A50, AF = "MFFUEVAL50K118812", "MFFUFUND25K6018"
+A50, AF = "MFFUEVAL50K118812", "MFFUFUND25K7350"
 
 
 def check(name, cond, info=""):
@@ -82,7 +82,7 @@ def overlay_case():
     out["accounts"] = [{"id": "mffu50k_eval", "source": "pc", "pnl": {"today": 0.0, "week": 10.0},
                         "eval": {"start_balance": 50000.0, "balance": 50401.0, "profit": 401.0, "floor": 48000.0, "room": 2401.0,
                                  "today": 0.0, "to_target": 2599.0, "target_balance": 53000.0}}]
-    rws = {A50: row(51062.4, 662.0), "MFFU-FUND-25K-6018": row(880.0, 333.0), "Sim101": row(100000.0)}
+    rws = {A50: row(51062.4, 662.0), "MFFU-FUND-25K-7350": row(880.0, 333.0), "Sim101": row(100000.0)}
     done = M.overlay(out, L, now=NOW, rws=rws)
     lit, at, ev = out["board"]["lit"], out["board"]["atlas"], out["accounts"][0]["eval"]
     check("b. lit card: NinjaTrader's balance / today / room, src nt", lit["balance"] == 51062.4 and lit["today_pnl"] == 662.0
@@ -155,7 +155,7 @@ def pc_report_case():
 
 
 def fit_case():
-    nt = {"t": NOW, "a": [["8812", "mffu50k_eval", "F", 0, 51062, 662, 0], ["6018", "atlas", "F", 0, 880, 333, 0],
+    nt = {"t": NOW, "a": [["8812", "mffu50k_eval", "F", 0, 51062, 662, 0], ["7350", "atlas", "F", 0, 880, 333, 0],
                           ["7441", None, "F", 0, 24995, 0, 30]]}
     big = {"v": 1, "kind": "le-live", "lite": True, "src": "pc_report", "t": NOW, "pc": {"running": True}, "reporter": {"t": NOW},
            "accounts": [{"id": "a%d" % i, "name": "x" * 300} for i in range(4)], "nt": json.loads(json.dumps(nt)),
@@ -164,7 +164,7 @@ def fit_case():
     fit = P._fit_core(json.loads(json.dumps(big)), lim)
     a = {r[0]: r for r in fit["nt"]["a"]}
     check("d. a squeeze: ages + the other account's cash go, the bot's accounts keep their cash", "accounts" not in fit
-          and a["8812"][4] == 51062 and a["6018"][4] == 880 and a["7441"][4] is None and all(r[6] is None for r in fit["nt"]["a"]), fit.get("nt"))
+          and a["8812"][4] == 51062 and a["7350"][4] == 880 and a["7441"][4] is None and all(r[6] is None for r in fit["nt"]["a"]), fit.get("nt"))
     lean = {k: v for k, v in big.items() if k != "accounts"}
     lim2 = P._size({**lean, "trimmed": True, "nt": {"t": NOW, "a": [[r[0], r[1], r[2], r[3], None, r[5], None] for r in nt["a"]]}})
     big2 = json.loads(json.dumps(big))

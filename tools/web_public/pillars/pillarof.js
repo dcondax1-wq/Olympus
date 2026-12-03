@@ -16,4 +16,4 @@ export function pillarOf(text, fam) {
   return null;
 }
 
-export const PILLARS = [['lit', 'LIT'], ['atlas', 'ATLAS'], ['blitz', 'BLITZ'], ['of', 'POSEIDON']];
+export const PILLARS = [['lit', 'LIT'], ['atlas', 'ATLAS'], ['blitz', 'BLITZ'], ['of', 'POSEIDON']].filter((p) => p[0] !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'));   // fix-blitzpublic 2026-12-03: hidden (nothing said = hidden)

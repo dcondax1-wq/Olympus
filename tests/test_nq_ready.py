@@ -58,7 +58,7 @@ def static():
     h = open(os.path.join(NQ, "ready.html"), encoding="utf-8").read()
     head = h.split("</head>")[0]
     check("a. ready.html: nqfeed.js right after pc_feed.js in <head>, core before page script, nqnav dock",
-          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in head
+          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in head
           and h.index("ready_core.js") < h.index("ready.js?v=") and "nqnav.js" in h and 'href="index.html"' in h)
     js = open(os.path.join(NQ, "ready.js"), encoding="utf-8").read()
     check("a. ready.js uses NQ_FEED.cached()/on() when present, old 60 s read otherwise", "NQF.cached()" in js and "NQF.on(" in js and "setInterval(load, 60000)" in js)
@@ -68,7 +68,8 @@ def static():
     check("a. NQ home: a 'Ready' button next to the others (right after POSEIDON), brainlink >= 44 px",
           bool(m) and idx.index("POSEIDON</a>") < idx.index('id="readyDoor"') < idx.index('href="week.html"')
           and ".brainlink{min-height:44px" in theme)
-    for f in ("strat.html", "orderflow.html", "pchealth.html", "index.html"):
+    check("a. ready.html: no BLITZ room link (BLITZ hidden on the public site, fix-blitzpublic 2026-12-03)", "s=blitz" not in h)
+    for f in ("orderflow.html", "pchealth.html", "index.html"):
         check(f"a. ready.html links a real page: {f}", f'href="{f}' in h and os.path.exists(os.path.join(NQ, f)))
 
 

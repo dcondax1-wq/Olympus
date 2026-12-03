@@ -8,6 +8,9 @@ const str = (v, n) => (typeof v === 'string' ? v : typeof v === 'number' && Numb
 export function money(x) { const v = num(x); if (v == null) return '$0'; const a = Math.abs(Math.round(v)); return (v < 0 && a !== 0 ? '-' : '') + '$' + a.toLocaleString('en-US'); }
 export function moneyS(x) { const v = num(x); if (v == null) return '$0'; const m = money(v); return v > 0 && Math.round(v) !== 0 ? '+' + m : m; }
 
+const hidB = () => (globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined');   // fix-blitzpublic 2026-12-03: nothing said = BLITZ hidden (the site is public)
+const HID_IDS = new Set(['blitz25', 'B25', 'blitz']);
+const shown = (id) => !(HID_IDS.has(String(id)) && hidB());
 export const NAMES = { lit50: 'Zlarior (LIT) 50K', atlas25: 'ATLAS 25K', blitz25: 'BLITZ 25K', L50: 'Zlarior (LIT) 50K', A25: 'ATLAS 25K', B25: 'BLITZ 25K' };
 export const SHORT = { lit50: 'Zlarior', atlas25: 'ATLAS', blitz25: 'BLITZ', L50: 'Zlarior', A25: 'ATLAS', B25: 'BLITZ' };
 export const PRICE = { L50: 91.8, A25: 43, B25: 63 };
@@ -75,6 +78,7 @@ export function headline(road, key) {
 export function payoutRows(road, key, today) {
   const rows = [];
   for (const a of road ? road.accounts : []) {
+    if (!shown(a.id)) continue;
     const per = a.per[key] || a.per[road.conservative]; if (!per || per.first.length < 3) continue;
     const [early, typical, late] = per.first;
     rows.push({ id: a.id, name: NAMES[a.id] || a.label || a.id, short: SHORT[a.id] || a.id, price: a.price, net12: per.net12, payback: per.payback, early, typical, late, days: daysBetween(today, typical), daysEarly: daysBetween(today, early), daysLate: daysBetween(today, late) });
@@ -100,7 +104,7 @@ export function cash(road, key) {
 export function buyNext(road, key) {
   if (!road) return null;
   const k = key === 'H1' ? 'H1' : 'H2', rb = road.rebuy[k] || {}, rank = [];
-  for (const id of Object.keys(rb)) { const gain = num(rb[id]); if (gain == null || !PRICE[id]) continue; rank.push({ id, name: NAMES[id], short: SHORT[id], price: PRICE[id], gain, per: Math.round(gain / PRICE[id]) }); }
+  for (const id of Object.keys(rb)) { const gain = num(rb[id]); if (gain == null || !PRICE[id] || !shown(id)) continue; rank.push({ id, name: NAMES[id], short: SHORT[id], price: PRICE[id], gain, per: Math.round(gain / PRICE[id]) }); }
   rank.sort((a, b) => b.gain - a.gain);
   const top = rank[0] || null;
   return { rank, top, now: road.best || '', todo: road.todo[0] || '', text: top ? `Next eval to buy once an account has had its 5th payout: ${top.name} at ${money(top.price)}. The study adds ${money(top.gain)} over the year for it (${money(top.per)} back for every $1 spent).` : '' };
@@ -145,5 +149,5 @@ export function payoutNow(accts) {
 /** how old the study is, in whole days, and what it still assumes */
 export function studyAge(road, today) {
   const d = road && road.updated ? daysBetween(String(road.updated).slice(0, 10), today) : null;
-  return d == null ? '' : d > 7 ? `This study is from ${dayWord(String(road.updated).slice(0, 10))} (${d} days old): it still plans BLITZ and ATLAS as an eval. Your real accounts are in "First payouts, now".` : '';
+  return d == null ? '' : d > 7 ? `This study is from ${dayWord(String(road.updated).slice(0, 10))} (${d} days old): it still plans ATLAS as an eval. Your real accounts are in "First payouts, now".` : '';
 }

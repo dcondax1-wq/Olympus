@@ -120,7 +120,7 @@ class Paper:
 
 
 def spec():
-    blk = {"account": "Sim6018", "plan": "builder25k", "stage": "funded", "funded_start": "2026-11-17", "funded_balance": 25000,
+    blk = {"account": "Sim7350", "plan": "builder25k", "stage": "funded", "funded_start": "2026-11-17", "funded_balance": 25000,
            "strategies": ["ema_lon_vix", "macd_sweep", KEY], "sizing": "need", "armed": True}
     return AB.normalize(blk, second.load_cfg())
 

@@ -54,14 +54,14 @@ def post(now):
     return {
         "v": 1, "kind": "le-live", "lite": True, "t": now - 120, "reporter": {"t": now - 120},
         "at": {"t": now - 120, "a": [
-            {"id": "mffu50k_eval", "l4": "6016", "tr": [
+            {"id": "mffu50k_eval", "l4": "7316", "tr": [
                 [T(2026, 11, 26, 9, 40), T(2026, 11, 26, 10, 2), -1, 2, 26100.5, 26130.25, 25800.0, "STOP", -129.4, -1.01],
                 [lit, lit + 5400, 1, 2, 25700.25, 25670.0, 25860.0, "TARGET", 662.0, 5.2],
                 [macd, macd + 3 * 3600, 1, 2, 25600.0, 25588.0, 25696.0, "TARGET", 1016.0, 8.0]]},
             {"id": "b25k_2", "tr": [[lit + 20, lit + 5400, 1, 1, 25700.5, 25670.0, 25860.0, "TARGET", 333.0, 5.2],
                                     [macd + 15, macd + 3 * 3600, 1, 1, 25600.25, 25588.0, 25696.0, "TARGET", 339.0, 8.0]]},
             {"id": "rapid", "tr": [[macd + 10, macd + 3 * 3600, 1, 1, 25600.0, 25588.0, 25696.0, "TARGET", 340.0, 8.0]]},
-            {"id": "atlas", "l4": "6018", "tr": [
+            {"id": "atlas", "l4": "7350", "tr": [
                 [T(2026, 11, 20, 3, 5), T(2026, 11, 20, 6, 30), -1, 1, 26380.75, 26419.5, 26122.75, "TARGET", 514.18, 6.63],
                 [T(2026, 12, 1, 3, 0), T(2026, 12, 1, 3, 40), -1, 1, 25900.0, 25920.0, 25700.0, "STOP", -113.0, -1.0],
                 [macd + 5, macd + 2 * 3600, 1, 2, 25600.0, 25600.0, 25696.0, "HAND", 0.0, 0.0]]},
@@ -73,7 +73,7 @@ def post(now):
             {"acct": "atlas", "src": "paper", "key": "sr_nyreclaim", "member": "S/R", "entry_t": T(2026, 12, 1, 9, 45), "exit_t": T(2026, 12, 1, 10, 30), "side": "LONG", "qty": 1, "exit": "TARGET", "r": 2.1, "usd": 120, "open": False},
             {"acct": "lit", "src": "live", "key": "lit", "entry_t": lit, "exit_t": lit + 5400, "side": "LONG", "qty": 2, "exit": "TARGET", "r": 5.2, "usd": 662.0, "open": False},
         ]},
-        "ck": {"pl": [["LIT", "run", "running, armed (LIVE)"], ["ATLAS", "run", "running, armed (ATLAS MFFUSFBLDR…6018)"],
+        "ck": {"pl": [["LIT", "run", "running, armed (LIVE)"], ["ATLAS", "run", "running, armed (ATLAS MFFUSFBLDR…7350)"],
                       ["BLITZ", "off", "off (hidden, paper only)"], ["OF", "run", "recording ticks: 315 of 60 study days"]]},
         "p4": ["run", "run", "off", "run"],
     }
@@ -89,7 +89,7 @@ def static():
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "strategies.html"), encoding="utf-8").read()
     check("a. strategies.html: nqfeed right after pc_feed, core before page script, nqnav dock, SAMPLE banner, as-of, paper line",
-          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")
+          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")
           and "nqnav.js" in h and 'id="sampleBan"' in h and 'id="asof"' in h and "Nothing here trades" in h)
     for f in ("index.html", "strat.html", "ready.html", "dol.html"):
         check(f"a. strategies.html links a real page: {f}", f'href="{f}"' in h and os.path.exists(os.path.join(NQ, f)))
@@ -135,7 +135,7 @@ try { [1, 'x', [], { strategies: 'x' }, { strategies: [null, 4, { id: 'lit', reg
 out.junk = junk;
 out.fmt = [S.usd(1695, true), S.usd(-113, true), S.usd(0, true), S.pm(4100), S.pm(-40), S.pct(0.55), S.pct(55), S.pct(-1), S.rText(8), S.rText(-1.01),
   S.hourText(2), S.hourText(14), S.hourText(0), S.hourText('09:30-11:00'), S.hourText({ h: 3, pm: 310 }), S.hoursText([3, 9, 10]), S.hoursText([]),
-  S.clean('armed (ATLAS MFFUSFBLDR…6018) a@b.com 1234567'), S.monday('2026-12-02'), S.monday('2026-11-30'), S.cmeDay(now), S.cmeDay(now + 9 * 3600)];
+  S.clean('armed (ATLAS MFFUSFBLDR…7350) a@b.com 1234567'), S.monday('2026-12-02'), S.monday('2026-11-30'), S.cmeDay(now), S.cmeDay(now + 9 * 3600)];
 console.log(JSON.stringify(out));
 """
 
@@ -276,7 +276,7 @@ def browser():
         check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, black background, no NaN / undefined / null",
               v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(0, 0, 0)" in v["bg"] and not re.search(r"NaN|undefined|\bnull\b", v["text"]),
               (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
-        check(f"c. {k}: no account id", not re.search(r"MFFU[A-Z]{2,}|\b6016\b|\b6018\b", v["text"]))
+        check(f"c. {k}: no account id", not re.search(r"MFFU[A-Z]{2,}|\b7316\b|\b7350\b", v["text"]))
     for k in ("full-390", "full-1440"):
         s = out[k]
         C = {c["id"]: c for c in s["cards"]}

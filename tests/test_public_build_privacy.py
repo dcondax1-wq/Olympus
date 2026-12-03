@@ -351,7 +351,8 @@ def ntfy():
     rawx = json.dumps(exts, ensure_ascii=False)
     leak = [k for k in ("broker_low", "broker_mix", "tsip", "tailnet", "ghp", "topic") if F[k].lower() in (raw + rawx).lower()]
     check("e. no lower-case / letters+digits broker id, Tailscale IP, tailnet name, key or alert topic in the glance / Kalshi card",
-          not leak and SP.MASK + "3570" in raw + rawx and SP.MASK + "2465" in raw + rawx, (leak, (raw + rawx)[:900]))
+          not leak and SP.MASK + "3570" not in raw + rawx and SP.MASK + "2465" not in raw + rawx and "3570" not in raw + rawx
+          and "2465" not in raw + rawx, (leak, (raw + rawx)[:900]))   # lead 2026-12-03: no last-4 on the public post (site_privacy.no_last4)
     em = [v for v in SP.status_canaries() if "@" in v]
     check("e. public_status masks this PC's canaries by default (the owner's git email in a free-text line)",
           all(v.lower() not in json.dumps(SP.public_status({"note": "from " + v}), ensure_ascii=False).lower() for v in em), len(em))

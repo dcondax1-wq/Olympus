@@ -54,7 +54,7 @@ export function tradingDay(ms) { const e = etParts(ms); return e.hour >= 18 ? et
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function dayWords(ymd) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '')); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)); return DOW[d.getUTCDay()] + ' ' + MON[+m[2] - 1] + ' ' + (+m[3]); }
 
-/** account ids and their last digits never reach an answer ("routing to MFFUEVBLDR…6016" -> "routing to your account") */
+/** account ids and their last digits never reach an answer ("routing to MFFUEVBLDR…1111" -> "routing to your account") */
 export function scrubIds(s) {
   return String(s == null ? '' : s)
     .replace(/\b(?:MFFU|APEX|TPT|FTDY|LUC|TOPSTEP|TS|PA|S\d)[A-Z0-9-]*(?:…|\.\.\.)?\d{3,}\b/gi, 'your account')

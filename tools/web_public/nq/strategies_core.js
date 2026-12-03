@@ -13,7 +13,7 @@
 //   An account row is matched to its strategy by entry time (board tag within 2 min, else the same-time trade on the ATLAS account, else LIT).
 (function (root) {
   'use strict';
-  var ORDER = ['lit', 'atlas_ema', 'atlas_macd', 'atlas_sr', 'blitz', 'poseidon'];
+  var ORDER = ['lit', 'atlas_ema', 'atlas_macd', 'atlas_sr', 'blitz', 'poseidon'].filter(function (k) { return k !== 'blitz' || !(globalThis.OLY_HIDDEN ? globalThis.OLY_HIDDEN.has('blitz') : typeof document !== 'undefined'); });   // fix-blitzpublic 2026-12-03: hidden (nothing said = hidden)
   var BASE = {
     lit: { name: 'Zlarior', alias: 'LIT', room: 'lit', pl: 'LIT', p4: 0, mode: 'live', plain: 'Waits for a liquidity sweep, an inducement and a shift in structure. Stop 1 tick past the sweep, one far target.' },
     atlas_ema: { name: 'ATLAS EMA', alias: 'London pullback', room: 'atlas', pl: 'ATLAS', p4: 1, mode: 'live', plain: 'London session: buys or sells a pullback to the EMA in the trend after a sweep. One far target.' },

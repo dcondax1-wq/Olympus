@@ -22,7 +22,7 @@ def check(name, ok, info=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  [{str(info)[:300]}]"))
 
 
-LIT, ATL = "MFFUEVBLDR000006016", "MFFUSFBLDR000006018"
+LIT, ATL = "MFFUEVBLDR000007316", "MFFUSFBLDR000007350"
 
 
 def st(nt=LIT, run=True, adapter="ninjatrader", extras=()):
@@ -68,7 +68,7 @@ def main() -> int:
     check("c. MFFUEVREOD = Rapid; the size from the balance; no balance = still a choice (guess)",
           p["plan"] == "rapid" and i25.get("plan") == "rapideod25" and i50.get("plan") == "rapideod" and inone.get("guess") is True,
           (p, i25.get("plan"), i50.get("plan"), inone.get("guess")))
-    check("c. a Builder Name never reads as Rapid", OB.parse_name("MFFUEVBLDR000006016")["plan"] == "builder")
+    check("c. a Builder Name never reads as Rapid", OB.parse_name("MFFUEVBLDR000007316")["plan"] == "builder")
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

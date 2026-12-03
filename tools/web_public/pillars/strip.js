@@ -3,6 +3,7 @@
 // from what the page already holds (window.NQ.S: home, biz, lite = the PC's post) + the bare pillar list (pillarscore.PILLAR_BASE),
 // and it redraws on the page's 'nq-refresh'. createElement / textContent only. Read only.
 // BLITZ (owner 2026-11-23: one of the 4 pillars) shows only as "built · OFF": no live BLITZ number while hidden_bots holds it.
+// The switch for that chip is ONE line: pillarscore.js SHOW_BLITZ_PILLAR (true = the owner's choice; false = BLITZ off the pillars).
 import * as P from './pillarscore.js?v=p9e6m';
 import * as PF from './pillarsfeed.js?v=p12e6m';
 

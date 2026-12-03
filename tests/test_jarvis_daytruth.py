@@ -39,8 +39,8 @@ const MO = await import(U('modes.js'));
 const out = {};
 const NOW = Date.UTC(2026, 11, 2, 14, 0);                     // Wed Dec 2 2026, 09:00 ET
 const T = NOW / 1000;
-const nt = (t) => ({ t, a: [['6016', 'mffu50k_eval', 'F', 0, 52079, 1016, 30], ['6018', 'atlas', 'F', 0, 883, -1, 30], ['6019', 'b25k_2', 'F', 0, 25882, 339, 30],
-  ['6020', 'rapid', 'F', 0, 25369, 340, 30], ['6017', null, 'F', 0, null, 0, null]] });
+const nt = (t) => ({ t, a: [['7316', 'mffu50k_eval', 'F', 0, 52079, 1016, 30], ['7350', 'atlas', 'F', 0, 883, -1, 30], ['7361', 'b25k_2', 'F', 0, 25882, 339, 30],
+  ['7372', 'rapid', 'F', 0, 25369, 340, 30], ['7338', null, 'F', 0, null, 0, null]] });
 const cl = (x) => JSON.parse(JSON.stringify(x));
 out.day = B.ntDay(nt(T - 120), NOW);
 const op = nt(T - 120); op.a[1][2] = 'L2'; op.a[1][3] = 120; op.a[0][2] = 'S3'; op.a[0][3] = -45;

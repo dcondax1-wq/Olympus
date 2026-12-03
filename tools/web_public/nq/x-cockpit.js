@@ -285,7 +285,8 @@ function tickTo(el, v, fmt) {
   const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? fmt(from + (n - from) * e) : txt; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-/** the one age chip (design's age(): LIVE / "7 min" / STALE 14:02 / DEMO); the price turns STALE after 2 minutes (the owner's rule) */
+/** the one age chip (design's age(): LIVE / "7 min" / STALE 14:02 / DEMO). Default = the open-trade price rule (lead 12-03): LIVE <= LIVE_S (2 min),
+ *  gold "N min" up to STALE_S (20 min), red STALE after; the flat card passes the PC report's cadence (20 / 60 min) */
 function ageOf(ts, demo, o) {
   const opt = Object.assign({ fresh: LIVE_S, stale: STALE_S, demo: !!demo }, o || {}), D = DZ();
   if (D && D.age) { const a = D.age(ts == null ? null : ts, opt); a.el.setAttribute('data-xc-age', ''); a.el.__a = a; return a.el; }
@@ -323,8 +324,8 @@ function priceRow(M) {
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
   // the price's own age, right beside it (real age even on DEMO). Open trade (lead 12-03): LIVE <= 2 min, gold "N min" to 20, red STALE after.
-  // Flat (lead 12-03): the PC report's cadence: LIVE <= 20 min, "N min" to 60, then STALE.
-  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: 1200, stale: 3600 }));
+  // Flat (lead 12-03, QA wording): LIVE only <= 2 min, then gold "N min" up to 60, then STALE (a 19-min price never says LIVE).
+  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: LIVE_S, stale: 3600 }));
   if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
   return w;
 }
@@ -390,7 +391,9 @@ function stage(c, M) {
     st.setAttribute('aria-label', `Price ladder: ${Mx.price ? 'NQ ' + px(Mx.price.px) + ', ' : ''}stop ${px(c.stop)}, entry ${px(c.entry)}, target ${px(c.target)}`);
     if (st.__gl && st.__gl.set) st.__gl.set(L, c, Mx);
   };
-  gl3d(st, c);
+  // the 3D view starts a frame after the cards paint: the first render stays one short task (QA 12-03: 181 ms > 120 budget)
+  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(f, 16);
+  raf(() => setTimeout(() => { if (!st.isConnected) return; gl3d(st, c); if (st.__lastM) st.__layout(st.__lastM); }, 0));
   return st;
 }
 
@@ -578,7 +581,7 @@ function draw(root, M, demo) {
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
 }
 
-function skeleton(root, tall) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.minHeight = tall ? '700px' : '440px';   // the flat card's height: no shift when it lands (motion round 1)
+function skeleton(root, px0) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -605,7 +608,17 @@ export function mount(el, ctx0) {
   const st = { input: null, brief: null, M: null, timer: 0, sim: 0 };
   // reserve the final height in one step (motion round 1): an open trade already known to the page = the trade card's ~700 px, else the flat card's 440
   const known = isObj(ctx.feed) && ctx.feed.post ? ctx.feed : fromPage();
-  skeleton(el, demo ? !/^(flat|none)$/.test(kind) : !!(known && known.post && Array.isArray(known.post.open) && known.post.open.length));
+  // measured at 390 with x-design v6 (motion round 2): open trade 705, flat + last trade 420, flat with no closed trade / no report ~300
+  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
+  const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
+  skeleton(el, opn ? 705 : cls ? 420 : 300);
+  if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
+    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? 705 : Array.isArray(post.closed) && post.closed.length ? 420 : 300; sk.style.height = (H - 12) + 'px'; };
+    const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
+    const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => (t ? B.parse(t) : null)).catch(() => null) : new Promise(() => {});   // the same promise the chart awaits (not consumed)
+    const viaEvent = new Promise((r) => addEventListener('nq-bars', () => { const f = fromPage(); r(f && f.post); }, { once: true }));
+    Promise.race([viaEarly, viaEvent, new Promise((r) => setTimeout(() => r(null), 600))]).then(sizeFrom);
+  }
   const render = () => { if (!st.input) return; const inp = { ...st.input, brief: st.brief || st.input.brief }; st.M = model(inp, Date.now() / 1000); draw(el, st.M, demo); };
   const tick = () => {      // every second: the ages and the time in trade (text only), a stale switch redraws
     if (document.hidden || !st.M) return;

@@ -39,7 +39,7 @@ from tools import trade_watch as TW  # noqa: E402
 RES = []
 TB = 1795792200                     # Fri 2026-11-27 10:10 ET
 OLD = 1795164300                    # Fri 2026-11-20 03:45 ET
-NAME50, NAME25 = "MFFUEVBLDR123456016", "MFFUEVBLDR123456019"
+NAME50, NAME25 = "MFFUEVBLDR123457316", "MFFUEVBLDR123457361"
 
 
 def check(name, ok, info=""):
@@ -73,7 +73,7 @@ def part1(root):
     ln = {r[0]: r for r in lt["ln"]}
     check("1. lanes_tiny: B left to 'ab'; the Rapid: no open record, 1 skip today + its reason; the combo lane: its stuck Nov 20 record",
           "b" not in ln and ln["r"][1:3] == [0, 1] and "best-day" in ln["r"][3] and ln["x:b25k_2"][1] == OLD and ln["x:b25k_2"][2] == 1, lt)
-    check("1. the combo switch's accounts, last 4 only", lt["cb"] == ["6016", "6019"], lt)
+    check("1. the combo switch's accounts, last 4 only", lt["cb"] == ["7316", "7361"], lt)
     check("1. no lane files and no switch: only 'cb' [] (= the combo is off everywhere)",
           AB.lanes_tiny(os.path.join(root, "nope"), now=TB, root=os.path.join(root, "nope")) == {"cb": []})
 
@@ -84,7 +84,7 @@ def part2(root):
     full = {"t": TB + 60, "v": 1, "kind": "le-live", "ab": {**st, "cb": lt["cb"]}, "abl": lt["ln"]}
     core, exts = PR.split(full)
     x = {k: v for e in exts for k, v in (e.get("x") or {}).items()}
-    check("2. core 'ab' carries 'cb' (every 15 minutes); the lanes ride an ext block 'abl'", core.get("ab", {}).get("cb") == ["6016", "6019"]
+    check("2. core 'ab' carries 'cb' (every 15 minutes); the lanes ride an ext block 'abl'", core.get("ab", {}).get("cb") == ["7316", "7361"]
           and "abl" in x and "abl" not in core, (core.get("ab"), list(x)))
     blob = json.dumps([core, exts])
     check("2. no full account Name in any post", NAME50 not in blob and NAME25 not in blob)
@@ -170,7 +170,7 @@ def part6(root):
               open(os.path.join(d, "live_state_acctr.json"), "w"))
     json.dump({"ledger": [{**led[0], "entry_t": TB + 3600}], "closes": [], "prov": {}, "open_t": TB + 3600},
               open(os.path.join(d, "live_state_acctb25k_2x.json"), "w"))
-    L = {"accounts": [{"id": "rapid", "kind": "eval", "trades": [], "broker_account": "MFFUEVRREOD00006020"}]}
+    L = {"accounts": [{"id": "rapid", "kind": "eval", "trades": [], "broker_account": "MFFUEVRREOD00007372"}]}
     at = FT.compact(L, data_dir=d)
     by = {r["id"]: r for r in at["a"]}
     r = by["rapid"]["tr"]

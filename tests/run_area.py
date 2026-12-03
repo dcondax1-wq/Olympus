@@ -738,6 +738,8 @@ AREAS["nq"].append("roi_ledger"); AREAS["money"].append("roi_ledger")   # h6-roi
 AREAS["pc"] += [m for m in ("nt_money", "push_retry", "nt_truth", "of_grad", "webpush") if m not in AREAS["pc"]]   # day-autotruth 2026-12-01: NinjaTrader money on the board, Web Push retry, ck.og always
 
 AREAS["privacy"].append("privacy_sweep")   # h8-privacy 2026-12-02: fast git grep / ripgrep gate, no real key / webhook / webmail / MFFU id / owner name / phone in any tracked file
+AREAS["privacy"].append("no_blitz_public"); AREAS["zenith"].append("no_blitz_public")
+AREAS["privacy"].append("public_post_ids"); AREAS["pc"].append("public_post_ids"); AREAS["privacy"].append("no_real_last4")   # lead 2026-12-03: no account last-4 / id on the PUBLIC post (site_privacy.no_last4)   # fix-blitzpublic 2026-12-03: no hidden bot (BLITZ) on the public site
 
 AREAS["nq"].append("orderflow_live")   # h8-ofpage 2026-12-02: Order Flow Live (nq/orderflow-live.*, oflivecore.js, tools/build_of_days.py -> nq/of_days.json)
 AREAS["fleet"] += [x for x in ("rapid25_pair",) if x not in AREAS["fleet"]]   # wave-newaccts 2026-12-02: a 2nd Rapid EOD 25K, named apart everywhere

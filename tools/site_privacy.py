@@ -562,7 +562,7 @@ def status_canaries(ttl: float = 3600.0) -> tuple:
     return v
 
 
-def public_status(obj, extra=None):
+def public_status(obj, extra=None, labels=None):
     """the dict tools/pc_report.py posts to the PUBLIC ntfy status topic: no PC name, no login, no broker account id, no folder,
     no tailnet address, no key, no canary (extra=None: status_canaries(); pass () for none)"""
     if extra is None:
@@ -573,7 +573,54 @@ def public_status(obj, extra=None):
         if isinstance(o, list):
             return [drop(v) for v in o]
         return o
-    return clean_obj(drop(obj), extra)
+    return no_last4(clean_obj(drop(obj), extra), labels)
+
+
+# no last-4 on the PUBLIC post (lead 2026-12-03, QA: "ATLAS MFFUSFBLDR…dddd", "routing to MFFUEVBLDR…dddd", at.a[].l4 "dddd" were public).
+# clean_obj masks an id to PREFIX…dddd; here that becomes the account's public label, taken from the post's own rows ({"l4", "nm"}:
+# "Zlarior 50K", "ATLAS funded 25K", "Rapid 25K" ...), "an MFFU account" when none says. Every "l4" / "last4" field goes: readers match
+# accounts by their "id" (mffu50k_eval, atlas, b25k_2, rapid ...). The private alerts (Telegram / the private topic) keep last-4.
+L4_KEYS = {"l4", "last4", "a4"}
+L4_RX = re.compile(r'"(?:l4|last4|a4)"\s*:|(?:[A-Za-z][A-Za-z0-9]{2,20}-|[A-Za-z][A-Za-z0-9]{4,20})(?:\u2026|\.\.\.|\u00b7\u00b7)\s?\d{4}\b')
+MASKED_ID_RX = re.compile(r"\b((?:[A-Za-z][A-Za-z0-9]{2,20}-|[A-Za-z][A-Za-z0-9]{4,20}))?(?:\u2026|\.\.\.|\u00b7\u00b7)\s?(\d{4})\b")   # a bare "…2026" is a cut sentence + a year:
+# only an id prefix (MFFUEVBLDR…dddd) or a run the post itself names as an account's l4 is an account
+
+
+def _labels(o, out=None) -> dict:
+    out = {} if out is None else out
+    if isinstance(o, dict):
+        l4 = str(o.get("l4") or o.get("last4") or "")
+        nm = o.get("nm") or o.get("label") or o.get("name")
+        if re.fullmatch(r"\d{4}", l4) and isinstance(nm, str) and nm.strip() and not re.search(r"\d{4}", nm):
+            out.setdefault(l4, nm.strip())
+        for v in o.values():
+            _labels(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            _labels(v, out)
+    return out
+
+
+def no_last4(obj, labels=None):
+    """the public post without any account last-4: masked ids -> public labels, l4 fields dropped. Never raises."""
+    try:
+        lab = _labels(obj) if labels is None else dict(labels)
+
+        def txt(s):
+            if not isinstance(s, str) or not MASKED_ID_RX.search(s):
+                return s
+            s = MASKED_ID_RX.sub(lambda m: lab.get(m.group(2), "an MFFU account") if (m.group(1) or m.group(2) in lab) else m.group(0), s)
+            return re.sub(r"\b(\w+) \1\b", r"\1", s)          # "ATLAS ATLAS funded 25K" -> "ATLAS funded 25K"
+
+        def go(o):
+            if isinstance(o, dict):
+                return {k: go(v) for k, v in o.items() if str(k).lower() not in L4_KEYS}
+            if isinstance(o, list):
+                return [go(v) for v in o]
+            return txt(o)
+        return go(obj)
+    except Exception:  # noqa: BLE001
+        return obj
 
 
 _SCRUB_CACHE_MAX = 20000
@@ -587,6 +634,33 @@ def _scrub_cache_path():
     return v or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs", "site_privacy_cache.json")
 
 
+# hidden bots (fix-blitzpublic 2026-12-03, QA audit: BLITZ was on the public site): a published JSON file that names a bot the
+# owner's switch hides (dashboard_view.json "hidden_bots", engine/hidden_bots) goes out without it (keys, items and free text).
+# agency/ holds business leads (a shop may be called "... Blitz"): not a bot, never touched.
+HIDDEN_SKIP = ("agency/",)
+HIDDEN_EXT = {".json", ".webmanifest"}
+
+
+def _hidden_bots() -> tuple:
+    try:
+        from engine import hidden_bots as HB
+        return tuple(HB.hidden())
+    except Exception:  # noqa: BLE001
+        return ("blitz",)
+
+
+def hide_bots_doc(rel: str, doc, hide=None):
+    """doc without the hidden bots (engine/hidden_bots.scrub_public); doc itself when nothing is hidden or rel is skipped."""
+    hide = _hidden_bots() if hide is None else tuple(hide)
+    if not hide or str(rel).startswith(HIDDEN_SKIP):
+        return doc
+    try:
+        from engine import hidden_bots as HB
+        return HB.scrub_public(doc, hide)
+    except Exception:  # noqa: BLE001
+        return doc
+
+
 def _scrub_key(vals) -> str:
     """what a 'clean' verdict depends on besides the file's own bytes: this module's code and the canary values"""
     import hashlib
@@ -598,6 +672,7 @@ def _scrub_key(vals) -> str:
         h.update(b"?")
     for v in vals:
         h.update(b"\0" + str(v).encode("utf-8", "replace"))
+    h.update(("\0hidden:" + ",".join(_hidden_bots())).encode("utf-8"))
     return h.hexdigest()
 
 
@@ -614,6 +689,12 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
     files = list(iter_files(site)) if only is None else [(os.path.join(site, *r.split("/")), r) for r in only
                                                           if os.path.isfile(os.path.join(site, *r.split("/")))]
     cpath, key, seen, clean_now = _scrub_cache_path(), _scrub_key(vals), set(), []
+    hide = _hidden_bots()
+    try:
+        from engine import hidden_bots as HB
+        _HB_RX = HB._word_rx(hide) if hide else None
+    except Exception:  # noqa: BLE001
+        _HB_RX = None
     if cpath:
         try:
             with open(cpath, encoding="utf-8") as fh:
@@ -644,16 +725,24 @@ def scrub(site: str, extra=(), log=None, only=None) -> dict:
             text = raw.decode("utf-8")
             low = text.lower()
             n = _hits(text) + sum(low.count(str(v).lower()) for v in vals)
-            if not n:
+            hb = bool(hide) and ext in HIDDEN_EXT and not rel.startswith(HIDDEN_SKIP) and _HB_RX is not None and bool(_HB_RX.search(text))
+            l4h = ext == ".json" and not rel.startswith(HIDDEN_SKIP) and bool(L4_RX.search(text))   # no account last-4 on the public site
+            hb = hb or l4h
+            if not n and not hb:
                 if fp:
                     clean_now.append(fp)
                 continue
-            if ext == ".json":
+            if ext in HIDDEN_EXT and (ext == ".json" or hb):
                 try:
                     doc = json.loads(text)
                 except ValueError:
                     continue
-                new_doc = clean_obj(doc, vals)
+                new_doc = clean_obj(doc, vals) if n else doc
+                if hb:
+                    new_doc = hide_bots_doc(rel, new_doc, hide)
+                    if l4h:
+                        new_doc = no_last4(new_doc)
+                    n += 1
                 if new_doc == doc:
                     continue
                 pretty = "\n" in text.strip()
