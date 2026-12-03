@@ -209,6 +209,13 @@ def part_g(br, origin):
       ban: document.querySelector('.xa-banner') ? Math.round(document.querySelector('.xa-banner').getBoundingClientRect().height) : 0 })""")
     check("g. no report time -> no green / '0s ago' chip on any vault, the banner is one line (<= 40 px)",
           o["chips"] and all("fresh" not in c and "LIVE" not in t and "0s" not in t for c, t in o["chips"]) and o["ban"] <= 40, o)
+    d2 = json.loads(AK.read(POST)); d2.pop("ar", None); d2.get("pc", {}).pop("glance", None)   # no armed state anywhere (the PC never said)
+    mount_with(p, json.dumps(d2), AK.read(BIZ))
+    o2 = p.evaluate("""() => ({ cnt: document.querySelector('[data-k="count"]').textContent, cls: document.querySelector('[data-k="count"]').className,
+      today: document.querySelector('[data-k="f-today"]').textContent, sub: [...document.querySelectorAll('.xa-fleet .x-tile')].map((x) => x.textContent).find((x) => /Today/.test(x)) || '',
+      vt: [...document.querySelectorAll('.xa-vault [data-k="today"]')].map((e) => e.textContent) })""")
+    check("g. critic r3 / qa: no armed state in the post (no ar, no glance) -> 'armed —' grey (never '0 of 4'); an old report's day $ is not today's: Today '—' 'no report today', each vault 'today —'",
+          o2["cnt"] == "armed —" and "xa-c-none" in o2["cls"] and o2["today"] == "—" and "no report today" in o2["sub"] and o2["vt"] and all(v == "today —" for v in o2["vt"]), o2)
     check("g. no console error", not errs, errs[:3])
     ctx.close()
 

@@ -264,16 +264,19 @@ export function build(src, t) {
   const E = ROI.earned(lite), L = isObj(S.ledger) && isObj(S.ledger.total_usd) ? S.ledger.total_usd : null;
   const lo = L ? num(L.lo) : null, hi = L ? num(L.hi) ?? lo : null, earnedUsd = E.has ? E.usd : 0;
   const T = A.totals(M.cards.filter((c) => !HIDE.test(c.key)));
+  const repT = M.pc.ageS === null ? null : t - M.pc.ageS, todayOk = repT !== null && K7.tradingDay(repT) === K7.tradingDay(t);
+  if (!todayOk) { T.today = null; T.todayText = '-'; T.todayLvl = 'none'; for (const x of tiles) x.today = { usd: null, text: '-', lvl: 'none', stale: true }; }
   const fleet = {
     room: fundedT.length ? fundedT.reduce((s, x) => s + x.room.usd, 0) : null, roomN: fundedT.length,
     evalMade: evalT.length ? made : null, evalNeed: evalT.length ? need : null, evalFrac: need ? Math.max(0, Math.min(1, made / need)) : null, evalN: evalT.length,
     paid: E.has ? E.usd : null, paidN: E.n, paidText: E.has ? (E.n ? `${E.n} payout${E.n === 1 ? '' : 's'}` : 'none taken yet') : 'not reported',
     spentLo: lo, spentHi: hi, spentText: lo === null ? 'not recorded' : hi !== lo ? `${usd(lo)}-${usd(hi)}` : usd(lo),
     net: lo === null ? null : { lo: earnedUsd - hi, hi: earnedUsd - lo }, earnedUsd,
-    today: T.today, todayText: T.todayText, todayLvl: T.todayLvl,
+    today: T.today, todayText: T.todayText, todayLvl: T.todayLvl, todayStale: !todayOk,
     // THE account count + armed status for the whole page (lead 12-03): real accounts (tiles), not lanes or bots
     n: tiles.length, nLive: tiles.filter((x) => x.has).length, armed: tiles.filter((x) => x.armed.state === 'armed').length,
     on: tiles.filter((x) => x.armed.state === 'on').length, off: tiles.filter((x) => x.armed.state === 'off').length,
+    unknown: tiles.filter((x) => x.armed.state === 'unknown').length,
     reportT: M.pc.ageS === null ? null : t - M.pc.ageS,
   };
   // acctcore's 7-day banner names accounts by their PC name: the same alert here with lane names only (public site)
@@ -487,7 +490,7 @@ function glRings(row, specs) {
   if (!G) return null;
   try {
     return G.view(row, (c) => {
-      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
+      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: sp.big ? 'violet' : 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
       const place = (w, h) => {
         if (!w || !h) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
@@ -511,9 +514,11 @@ function glRings(row, specs) {
 function fleetHead(W, demo) {
   const D = DS(), f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
   const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
-  cnt.textContent = `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;   // critic r2: a chip, not '4 · 4 armed'
-  cnt.classList.add(f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
-  cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
+  // critic r2: a chip. critic r3 / qa: the PC sent no armed state (no `ar`) = "armed —" grey, never "0 of 4" (that reads as "the bots are off")
+  const known = f.n - f.unknown;
+  cnt.textContent = !known ? 'armed —' : `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}${f.unknown ? ` · ${f.unknown} —` : ''}`;
+  cnt.classList.add(!known ? 'xa-c-none' : f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
+  cnt.setAttribute('aria-label', !known ? `${f.n} accounts, armed state not reported` : `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}${f.unknown ? `, ${f.unknown} not reported` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign
   const hc = D.card({ raise: true, tilt: true, z: 3, live: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
@@ -527,7 +532,7 @@ function fleetHead(W, demo) {
   g.append(T({ k: 'Evals', icon: 'target', v: f.evalMade === null ? '—' : usd(f.evalMade, true), s: f.evalN ? `${Math.round((f.evalFrac || 0) * 100)}% of ${usd(f.evalNeed)}` : '—', tone: f.evalMade > 0 ? 'up' : f.evalMade < 0 ? 'dn' : '' }, 'f-evals'),
     T({ k: 'Banked', icon: 'wallet', v: f.paid === null ? '$0' : usd(f.paid), s: f.paidN ? `${f.paidN} payout${f.paidN === 1 ? '' : 's'}` : 'none yet', tone: f.paid > 0 ? 'up' : '' }, 'f-banked'),
     T({ k: 'Net', icon: 'dollar', v: net ? usd(net.lo, true) : '—', s: net ? `spent ${f.spentText}` : 'no cost data', tone: net && net.hi < 0 ? 'dn' : net ? 'up' : '' }, 'f-net'),
-    T({ k: 'Today', icon: 'bolt', v: f.todayText === '-' ? '—' : f.todayText, s: 'all accounts', tone: f.todayLvl === 'ok' ? 'up' : f.todayLvl === 'bad' ? 'dn' : '' }, 'f-today'));
+    T({ k: 'Today', icon: 'bolt', v: f.todayText === '-' ? '—' : f.todayText, s: f.todayStale ? 'no report today' : 'all accounts', tone: f.todayLvl === 'ok' ? 'up' : f.todayLvl === 'bad' ? 'dn' : '' }, 'f-today'));
   box.appendChild(g);
   return box;
 }
