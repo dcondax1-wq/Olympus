@@ -324,8 +324,8 @@ function priceRow(M) {
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
   // the price's own age, right beside it (real age even on DEMO). Open trade (lead 12-03): LIVE <= 2 min, gold "N min" to 20, red STALE after.
-  // Flat (lead 12-03): the PC report's cadence: LIVE <= 20 min, "N min" to 60, then STALE.
-  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: 1200, stale: 3600 }));
+  // Flat (lead 12-03, QA wording): LIVE only <= 2 min, then gold "N min" up to 60, then STALE (a 19-min price never says LIVE).
+  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: LIVE_S, stale: 3600 }));
   if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
   return w;
 }
@@ -581,7 +581,7 @@ function draw(root, M, demo) {
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
 }
 
-function skeleton(root, tall) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.minHeight = tall ? '700px' : '440px';   // the flat card's height: no shift when it lands (motion round 1)
+function skeleton(root, px0) { clear(root); root.__shape = ''; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -608,7 +608,10 @@ export function mount(el, ctx0) {
   const st = { input: null, brief: null, M: null, timer: 0, sim: 0 };
   // reserve the final height in one step (motion round 1): an open trade already known to the page = the trade card's ~700 px, else the flat card's 440
   const known = isObj(ctx.feed) && ctx.feed.post ? ctx.feed : fromPage();
-  skeleton(el, demo ? !/^(flat|none)$/.test(kind) : !!(known && known.post && Array.isArray(known.post.open) && known.post.open.length));
+  // measured at 390 with x-design v6 (motion round 2): open trade 705, flat + last trade 420, flat with no closed trade / no report ~300
+  const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
+  const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
+  skeleton(el, opn ? 705 : cls ? 420 : 300);
   const render = () => { if (!st.input) return; const inp = { ...st.input, brief: st.brief || st.input.brief }; st.M = model(inp, Date.now() / 1000); draw(el, st.M, demo); };
   const tick = () => {      // every second: the ages and the time in trade (text only), a stale switch redraws
     if (document.hidden || !st.M) return;
