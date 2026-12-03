@@ -337,3 +337,4 @@
 .xm-root .nqgl-hole{background-image:none!important}
 .xm-root .xm-card.nqgl-hole::before,.xm-root .nqgl-hole>.x-holo-tex{opacity:0!important}
 .xm-wxv.nqgl-hole .xm-wx-rain{opacity:0}
+.xm-it .xm-iti{display:inline-block;vertical-align:-3px;margin-right:4px;color:var(--x-gold,#f1c14b)}

@@ -117,6 +117,8 @@ CORE_JS = r"""(now) => { const C = window.NQX.market.core, out = {};
   out.week = C.week(null, null, cal, C.etEpoch('2026-12-23', 600), []).map(d => d.ymd + ':' + d.market);
   out.age = [C.ageText(30), C.ageText(600), C.ageText(7200), C.ageText(3 * 86400)];
   out.storm = [C.stormOf({ value: 12.5, band: 'low' }), C.stormOf({ value: 18.4, band: 'normal' }), C.stormOf({ value: 28.3, band: 'elevated' }), C.stormOf({ value: 31, band: '' }), C.stormOf(null)].map(x => x ? x.k : null);
+  out.kinds = ['Keep-alive window for any account', 'Roll day: MNQ 12-26 -> 03-27', 'Payout ready', 'Non-Farm Payrolls (jobs report)', 'LAST DAY of the clock'].map(C.kindIcon);
+  out.wk = C.week({ days: [{ day: '2026-12-07', events: [{ emoji: '\ud83d\udd11', t: '15:33', what: 'Keep-alive window' }] }], reminders: [{ emoji: '\ud83d\udd04', day: '2026-12-10', what: 'Roll day' }] }, null, null, C.etEpoch('2026-12-04', 600), []).map(d => d.items.map(i => i.icon + '|' + i.text).join(';'));
   out.dur = [C.dur(65), C.dur(3725), C.dur(90000)];
   out.behind = [C.behind('2026-12-03', '2026-12-03'), C.behind('2026-12-02', '2026-12-03'), C.behind('2026-12-04', '2026-12-07'), C.behind('2026-11-27', '2026-12-03')];
   return out; }"""
@@ -163,6 +165,7 @@ def core(page):
     check("b. week strip skips the weekend and marks the holiday", o["week"][:3] == ["2026-12-23:open", "2026-12-24:early", "2026-12-25:closed"] and o["week"][3] == "2026-12-28:open", o["week"])
     check("b. trading days behind: same day 0, yesterday 0, Fri->Mon 0 (weekend), Nov 27->Dec 3 = 3 (STALE)", o["behind"] == [0, 0, 0, 3], o["behind"])
     check("b. storm level from the brief's VIX band (value only when no band)", o["storm"] == ["calm", "normal", "storm", "storm", None], o["storm"])
+    check("b. week-plan items get deck icons by kind, never their emoji", o["kinds"] == ["lock", "refresh", "dollar", "news", "lock"] and "lock|15:33 Keep-alive window" in o["wk"] and "refresh|Roll day" in o["wk"] and not re.search("[\U0001F300-\U0001FAFF]", "".join(o["wk"])), (o["kinds"], o["wk"]))
     check("b. age / countdown text", o["age"] == ["just now", "10 min old", "2 h old", "3 days old"] and o["dur"] == ["1:05", "1h 02m", "1d 1h"], (o["age"], o["dur"]))
 
 
@@ -177,6 +180,8 @@ def page_checks(page, label, demo):
     if demo:
         band = page.inner_text(".xm-band")
         check(f"c. {label}: red news band inside the jobs-report window", "NEWS WINDOW" in band and "Jobs report" in band and "in" in page.get_attribute(".xm-band", "class"), band)
+        wk = page.inner_text(".xm-week")
+        check(f"c. {label}: week strip shows its items (Fri: T1 08:30 Jobs report; Mon: the keep-alive), no emoji", "08:30 Jobs report" in wk and "Keep-alive" in wk and not re.search("[\U0001F300-\U0001FAFF]", wk), wk)
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
         wx = page.inner_text(".xm-wx")
         check(f"c. {label}: weather = brief VIX band (demo 19.4 normal): NORMAL, expected move \u00b1$658 \u00b7 \u00b1329 pts, target \u00b1$658",

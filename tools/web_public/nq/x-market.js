@@ -370,6 +370,8 @@
   }
 
   // ------------------------------------------------------------------------------------------------ week ahead, CME calendar, banners
+  /** a week-plan item's kind -> a deck icon name (the plan's own emoji are never shown: design rule, no emoji) */
+  function kindIcon(tx) { return /keep-?alive|7-day|clock/i.test(tx) ? 'lock' : /\broll\b/i.test(tx) ? 'refresh' : /payout/i.test(tx) ? 'dollar' : /news|report|cpi|fomc|release/i.test(tx) ? 'news' : 'calendar'; }
   function week(wa, econ, cal, t, evs) {
     var today = tradeDay(t), out = [], d = today, guard = 0;
     while (out.length < 5 && guard < 14) {
@@ -382,10 +384,10 @@
           if (!x || x.day !== d) return;
           arr(x.events).forEach(function (e) {
             var tx = str(e.what); if (!tx || HIDE.test(tx) || /non-farm|cpi|fomc/i.test(tx)) return;   // the calendar already has the releases
-            items.push({ icon: str(e.emoji).slice(0, 4) || '*', text: (e.t ? e.t + ' ' : '') + tx, tone: 'mid' });
+            items.push({ icon: kindIcon(tx), text: (e.t ? e.t + ' ' : '') + tx, tone: 'mid' });
           });
         });
-        arr(wa && wa.reminders).forEach(function (r) { if (r && r.day === d && !HIDE.test(str(r.what))) items.push({ icon: str(r.emoji).slice(0, 4) || '*', text: str(r.what), tone: 'gold' }); });
+        arr(wa && wa.reminders).forEach(function (r) { if (r && r.day === d && !HIDE.test(str(r.what))) items.push({ icon: kindIcon(str(r.what)), text: str(r.what), tone: 'gold' }); });
         arr(cal && cal.days).forEach(function (x) { if (x && x.day === d && x.roll && !items.some(function (i) { return /roll/i.test(i.text); })) items.push({ icon: 'R', text: 'Contract roll (hands-free)', tone: 'gold' }); });
         if (info.market === 'early') items.unshift({ icon: '½', text: 'Half day: halt ' + hmOf(info.halt) + ', no new entry after ' + hmOf(info.halt - 15), tone: 'warn' });
         if (info.market === 'closed') items.unshift({ icon: 'X', text: 'CME closed', tone: 'bad' });
@@ -459,7 +461,7 @@
     return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
-  var CORE = { stormOf: stormOf, botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  var CORE = { kindIcon: kindIcon, stormOf: stormOf, botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -913,7 +915,9 @@
       if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
       d.items.slice(0, 3).forEach(function (i) {
         var tx = /^\d{2}:\d{2} /.test(i.text) ? i.text.slice(0, 6) + shortTitle(i.text.slice(6)) : i.text.length > 30 ? i.text.slice(0, 29) + '…' : i.text;
-        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, /^[A-Z0-9]{1,3}$|^\u00bd$/.test(i.icon) ? i.icon : '\u2022'));   // no emoji (design rule 7) p.appendChild(document.createTextNode(tx)); x.appendChild(p);
+        var p = el('p', 'xm-it ' + i.tone);
+        if (/^(T1|HI|X|R|\u00bd)$/.test(i.icon)) p.appendChild(el('i', null, i.icon)); else { var ic = ico(i.icon, '\u2022'); ic.classList.add('xm-iti'); p.appendChild(ic); }   // deck icons, never emoji
+        p.appendChild(document.createTextNode(tx)); x.appendChild(p);
       });
       d.items.forEach(function (i) { all.push(d.label + ': ' + i.text); });
       strip.appendChild(x);
