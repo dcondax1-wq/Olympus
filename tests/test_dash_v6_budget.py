@@ -175,7 +175,7 @@ INIT = r"""(() => {
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) { B.lcp = e.renderTime || e.loadTime || e.startTime; const n = e.element; (B.lcpEls = B.lcpEls || []).push([Math.round(B.lcp), e.size, n ? n.tagName + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?', (e.url || '').slice(-30)]); } }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
   B.shifts = [];
   const nm = n => !n ? '?' : (n.id ? '#' + n.id : (n.closest && n.closest('[id]') ? '#' + n.closest('[id]').id + ' ' : '') + (n.className && n.className.baseVal === undefined ? '.' + String(n.className).trim().split(/\s+/)[0] : n.nodeName.toLowerCase()));
-  try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) { B.cls += e.value; B.shifts.push([window.__sec || 'first', Math.round(e.value * 1000) / 1000, (e.sources || []).slice(0, 3).map(x => nm(x.node) + ' ' + [x.previousRect.x, x.previousRect.y, x.previousRect.width, x.previousRect.height, '>', x.currentRect.x, x.currentRect.y, x.currentRect.width, x.currentRect.height].map(v => typeof v === 'number' ? Math.round(v) : v).join(',')).join(' | ')]); } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) { B.cls += e.value; B.shifts.push([(function (t) { var L = window.__secT || [], n = 'first'; for (var i = 0; i < L.length; i++) if (L[i][0] <= t) n = L[i][1]; return n; })(e.startTime), Math.round(e.value * 1000) / 1000, (e.sources || []).slice(0, 3).map(x => nm(x.node) + ' ' + [x.previousRect.x, x.previousRect.y, x.previousRect.width, x.previousRect.height, '>', x.currentRect.x, x.currentRect.y, x.currentRect.width, x.currentRect.height].map(v => typeof v === 'number' ? Math.round(v) : v).join(',')).join(' | ')]); } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) B.long.push([Math.round(e.startTime), Math.round(e.duration), window.__sec || 'first']); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
   B.loaf = [];
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) { if (e.duration < 50) continue; const sc = (e.scripts || []).slice().sort((a, b) => b.duration - a.duration)[0];
@@ -269,7 +269,7 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             tabs = pg.evaluate("window.NQF ? NQF.TABS.map(t => t[0]) : []")
             for tab in tabs:
                 n0, l0 = len(reqs), len(pg.evaluate("window.__bud.long"))
-                pg.evaluate("t => { window.__sec = t; }", tab)
+                pg.evaluate("t => { window.__sec = t; (window.__secT = window.__secT || []).push([performance.now(), t]); }", tab)
                 btn = pg.locator(f".nqf-bar [data-tab={tab}]")
                 if btn.count() and btn.first.is_visible():
                     btn.first.click()    # a real tap: shifts in the next 500 ms are the tap's, not counted (as on the phone)
