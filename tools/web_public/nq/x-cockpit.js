@@ -317,7 +317,7 @@ function mkExpand(summary, nodes) {
   for (const n of nodes) if (n) d.appendChild(n); return d;
 }
 function priceRow(M) {
-  const w = h('div', 'xc-px' + (M.price && M.price.stale ? ' stale' : ''));
+  const w = h('div', 'xc-px' + (M.state === 'open' && M.price && M.price.stale ? ' stale' : ''));
   if (!M.price) { w.appendChild(h('span', 'x-age x-age--none xc-nopx', 'NQ price · no bars')); return w; }   // one chip, not two blanks (critic round 1)
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
@@ -511,7 +511,8 @@ function ringFrac(M, now) {
 }
 function flatCard(M, demo) {
   const none = M.state === 'none';
-  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: M.price ? ageOf(M.price.t, false) : null,   // the price's real age even on DEMO (the section head says DEMO)
+  // flat: no trade rides on the price, so the PC report's own cadence (posts every 15 min: fresh <= 20 min, STALE after 60; nqdesk AGE_LIMITS.pc), not the 2-minute trade rule
+  const card = mkCard({ title: M.next.open ? 'Entry window' : 'Next entries', icon: 'clock', chip: M.price ? ageOf(M.price.t, false, { fresh: 1200, stale: 3600 }) : null,
     cls: 'xc-card xc-flat' + (M.next.open ? ' is-open' : '') + (none ? ' xc-none' : '') });
   const s = card.el, B0 = card.body;
   const top = h('div', 'xc-wait');
@@ -523,7 +524,6 @@ function flatCard(M, demo) {
   tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
   tx.appendChild(priceRow(M));
   top.appendChild(tx); B0.appendChild(top);
-  if (M.done) { const f = h('p', 'xc-fine', `Bot: "${M.done.text}"`); B0.appendChild(f); }
   if (none) {
     B0.appendChild(mkExpand('Why nothing shows', [h('p', 'xc-fine', 'No chart report from the PC yet. It posts about hourly while the bots trade (01:50-16:10 ET) and at each entry or exit.')]));
   } else if (M.last) B0.appendChild(lastCard(M.last));
@@ -540,16 +540,18 @@ function lastCard(L) {
   const c = h('section', 'xc-last ' + L.sign); c.setAttribute('aria-label', 'Last trade');
   const hd = h('div', 'xc-last-hd'); hd.appendChild(h('span', 'xc-k', 'LAST TRADE')); hd.appendChild(h('span', 'xc-pill side ' + (L.side === 'LONG' ? 'long' : 'short'), L.side)); hd.appendChild(h('span', 'xc-why', L.why));
   hd.appendChild(h('span', 'xc-when x-num', L.when)); c.appendChild(hd);
+  // $ and R on one baseline right under the header (critic round 2), the label short; the bot's fills, NinjaTrader's own day $ on its own line
   const row = h('div', 'xc-last-row');
-  const m = h('div', 'xc-last-m'); m.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd))); m.appendChild(h('small', 'xc-k', `trade result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`)); row.appendChild(m);
-  if (L.r != null) row.appendChild(h('b', 'xc-r x-num ' + L.sign, rTxt(L.r)));
+  row.appendChild(h('b', 'xc-mid x-num ' + L.sign, moneyS(L.usd)));
+  if (L.r != null) row.appendChild(h('span', 'xc-rchip x-num ' + L.sign, rTxt(L.r)));
   c.appendChild(row);
-  if (L.nt) c.appendChild(h('p', 'xc-nt x-num ' + sgn(L.nt.usd), `NinjaTrader day: ${moneyS(L.nt.usd)} · ${ageShort(L.nt.age).replace(' old', '')}`));
-  if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
+  c.appendChild(h('span', 'xc-k xc-last-k', `Result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`));
+  if (L.nt) { const n = h('p', 'xc-nt'); n.appendChild(h('span', 'xc-k', 'NinjaTrader day ')); n.appendChild(h('b', 'x-num ' + sgn(L.nt.usd), moneyS(L.nt.usd))); n.appendChild(h('span', 'xc-nt-age', ` · ${ageShort(L.nt.age).replace(' old', '')}`)); c.appendChild(n); }
+  if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'x-chip xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
   return c;
 }
 
-const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
+const shapeOf = (M) => `${M.state}|${M.cards.map((c) => c.key + ':' + c.levels.length + ':' + c.moved).join(',')}|${M.last ? M.last.xt + ':' + (M.last.nt ? 1 : 0) : ''}|${M.next.open ? 1 : 0}${M.next.done ? 1 : 0}|${M.price ? (M.state === 'open' && M.price.stale ? 's' : 'f') : 'n'}|${M.done ? 1 : 0}`;
 function draw(root, M, demo) {
   const shape = shapeOf(M);
   if (root.__shape !== shape) {

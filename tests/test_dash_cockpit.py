@@ -107,7 +107,7 @@ def browser(shots):
                 check("c3 flat + bot done: LIT done for today" + tag, n["flat"] == ["LIT done for today"], n["flat"])
                 ft = p.evaluate("document.querySelector('.xc-flat').textContent")
                 check("c3b flat: the $ is labelled bot fills, NinjaTrader's day $ on its own labelled line, done for today" + tag,
-                      "trade result (bot fills)" in ft and "NinjaTrader day: +$2,229" in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
+                      "Result (bot fills)" in ft and "NinjaTrader day +$2,229" in ft and "Bot:" not in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
                 check("c4 no BLITZ on screen" + tag, not n["blitz"])
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                 lab = p.evaluate("""() => [...document.querySelectorAll('#xc-long .xc-lab')].filter((e) => !e.hidden).map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.textContent]; })""")
@@ -133,6 +133,11 @@ def browser(shots):
                 else:
                     check("c14 3D on: the ladder renders in x-gl's shared context (a 2D copy canvas in the stage, the CSS ladder hidden)" + tag,
                           g["mode"] == "3d" and g["isgl"] and g["cv"] and g["slab"] == "hidden" or g["q"] == "off" and g["mode"] == "poster", g)
+                lr = p.evaluate("""() => { const r = document.querySelector('.xc-last-row'), b = r.children[0].getBoundingClientRect(), c = r.children[1].getBoundingClientRect(), hd = document.querySelector('.xc-last-hd').getBoundingClientRect();
+                  return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
+                check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
+                fa = p.evaluate("document.querySelector('.xc-flat:not(.xc-none) .x-card__head .x-age').getAttribute('data-age')")
+                check("c16 flat card: the price age follows the PC's 15-min cadence (7 s old = LIVE), not the 2-min trade rule" + tag, fa == "live", fa)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])
