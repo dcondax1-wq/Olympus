@@ -284,6 +284,14 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
                 g[0] += 1
                 g[1] += r["kb"]
             R["first_groups"] = sorted(([v[0], round(v[1], 1), k] for k, v in grp.items()), key=lambda x: -x[0])[:14]
+            def dups(rs):   # the same path (query ignored) fetched more than once: a shared read that isn't shared
+                c: dict = {}
+                for r in rs:
+                    k = r["url"].split(base, 1)[-1].split("?")[0] if r["url"].startswith(base) else re.sub(r"\?.*", "", r["url"])[:70]
+                    c[k] = c.get(k, 0) + 1
+                return sorted(([n, k] for k, n in c.items() if n > 1), key=lambda x: -x[0])
+            R["dup_first"] = dups(first)
+            R["dup_all"] = dups(allr + [r for r in reqs.values() if r not in allr])
             R["top_first"] = sorted(([round(r["kb"], 1), r["url"].split(base, 1)[-1].split("?")[0]] for r in first), key=lambda x: -x[0])[:15]
             b.close()
     finally:
@@ -351,6 +359,7 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
             ("WebGL contexts (whole run)", R["gl"], f"<= {BUDGET['gl']}", R["gl"] <= BUDGET["gl"]),
             ("JS heap MB (end)", R["heap_mb"], "info", True),
             ("console / page errors", len(R["errors"]), "0", not R["errors"]),
+            ("first-screen duplicate fetches", sum(n - 1 for n, _ in R.get("dup_first", [])), "0", not R.get("dup_first")),
             ("404 on files made at landing (info)", len(R.get("landing", [])), "info", True)]
     print(f"{'what':34} {'value':>14}  {'budget':>8}")
     for name, v, bud, ok in rows:
@@ -382,6 +391,10 @@ def report(R: dict, files: dict, heads: dict | None) -> list[str]:
     for kb, u in R.get("top_first", []):
         print(f"  {kb:>7}  {u}")
     print("after load (idle): " + ", ".join(f"{u.split('/')[-1]} {kb}" for kb, u in R["idle"]["top"]))
+    if R.get("dup_first"):
+        print("SAME FILE TWICE on the first screen (count, path): " + ", ".join(f"{n}x {k}" for n, k in R["dup_first"]))
+    if R.get("dup_all"):
+        print("same file fetched more than once (whole run): " + ", ".join(f"{n}x {k}" for n, k in R["dup_all"][:12]))
     print("first screen requests by folder (count, KB):")
     print("  " + ", ".join(f"{k} {n}/{kb}" for n, kb, k in R.get("first_groups", [])))
     for sx in R["sections"]:
