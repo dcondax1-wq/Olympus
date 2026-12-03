@@ -47,6 +47,9 @@ def static():
     check("a. Safari 16 safe (no lookbehind, no .at())", not re.search(r"\(\?<[=!]|\.at\(", code))
     check("a. 3D through the shared engine: NQX.gl.view(el, setup, {poster}) -> {update, resize, dispose}; one stage kept across posts",
           "G.view(host, (ctx) =>" in code and "update(dt, t)" in code and "resize(w, h)" in code and "{ poster:" in code and "if (first)" in code)
+    check("a. motion budget: still 3D view (renders only on news / a live pulse), NQX.motion.low() + 'nqx:motion' -> poster, SVGs sized before CSS (no CLS)",
+          "still: true" in code and "invalidate(2100)" in code and "'nqx:motion'" in code and "motionLow()" in code
+          and "width: 400, height: 280" in code and "width: 120, height: 70" in code and "width: size || 18" in code)
     check("a. lane js <= 120 KB", len(js.encode()) <= 120 * 1024, len(js.encode()))
     low = demo.lower()
     check("a. demo post: labelled DEMO, no BLITZ / account names / ids", '"demo":true' in demo and "blitz" not in low and "acctc" not in low and "acctrb" not in low

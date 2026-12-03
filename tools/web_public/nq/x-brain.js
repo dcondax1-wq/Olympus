@@ -219,6 +219,7 @@ const h = (tag, cls, text, at) => { const e = document.createElement(tag); if (c
 const sv = (tag, at) => { const e = document.createElementNS(NS, tag); if (at) for (const k in at) e.setAttribute(k, String(at[k])); return e; };
 const clear = (el) => { while (el && el.firstChild) el.removeChild(el.firstChild); };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('x-calm'); } catch (_) { return false; } };
+const motionLow = () => { try { const Mo = window.NQX && window.NQX.motion; return !!(Mo && typeof Mo.low === 'function' && Mo.low()); } catch (_) { return false; } };
 const lowPower = () => { try { return /[?&](lite|lowpower)=1\b/.test(location.search) || document.documentElement.classList.contains('x-lite') || (navigator.connection && navigator.connection.saveData); } catch (_) { return false; } };
 const ICON = {
   brain: 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h0a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h0a3 3 0 0 1-3-3',
@@ -234,7 +235,7 @@ const DZ = () => (HAS_DOM && window.NQX && window.NQX.design && typeof window.NQ
 const icon = (k, size) => {
   const I = HAS_DOM && window.NQX && window.NQX.icons;
   if (I && typeof I.get === 'function') { try { const n = I.get(k, { size: size || 18 }); if (n) return n; } catch (_) { /* ours */ } }
-  const s = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'xb-ic' }); s.appendChild(sv('path', { d: ICON[k] || ICON.sparkle })); return s;
+  const s = sv('svg', { viewBox: '0 0 24 24', width: size || 18, height: size || 18, 'aria-hidden': 'true', class: 'xb-ic' }); s.appendChild(sv('path', { d: ICON[k] || ICON.sparkle })); return s;
 };
 const AGE = { now: 0, demo: false };   // the clock the chips read (the demo post's own "now" on ?demo=1)
 /** the one age chip style: design's age() (LIVE / 7 min / STALE 14:02 / DEMO) when present, else ours. sec = age in seconds. */
@@ -278,7 +279,7 @@ const POS = (lobe, R) => {   // a region's spot in the poster
 };
 
 function poster(host, M, onLobe) {
-  const svg = sv('svg', { viewBox: '0 0 400 280', class: 'xb-poster', role: 'img', 'aria-label': 'The bot brain: LIT on the left, ATLAS on the right; lit neurons are real events' });
+  const svg = sv('svg', { viewBox: '0 0 400 280', width: 400, height: 280, preserveAspectRatio: 'xMidYMid meet', class: 'xb-poster', role: 'img', 'aria-label': 'The bot brain: LIT on the left, ATLAS on the right; lit neurons are real events' });
   const defs = sv('defs');
   for (const [id, c0, c1] of [['xbV', '#b98cff', '#2a1552'], ['xbG', '#f7d77c', '#3a2a08']]) {
     const g = sv('radialGradient', { id, cx: '50%', cy: '42%', r: '62%' });
@@ -326,7 +327,7 @@ const L3 = (i, R) => {   // a region's spot on the front of lobe i (x0 = brain m
 };
 function gl3d(host, getM) {
   const G = window.NQX && window.NQX.gl;
-  if (!G || typeof G.view !== 'function') return null;
+  if (!G || typeof G.view !== 'function' || motionLow()) return null;
   try {
     return G.view(host, (ctx) => {
       const T = ctx.THREE, H = ctx.h || {}, scene = ctx.scene, cam = ctx.camera, hi = ctx.quality !== 'low';
@@ -404,6 +405,7 @@ function gl3d(host, getM) {
           });
         },
         resize(w, h) { cam.aspect = w / Math.max(1, h); cam.position.z = w / h < 1.3 ? 6.6 : 5.4; cam.updateProjectionMatrix(); },
+        still: true,
         dispose() { dotTex.dispose(); host.parentNode && host.parentNode.parentNode && host.parentNode.parentNode.classList.remove('xb-3d'); },
       };
     }, { poster: () => () => {} });
@@ -411,7 +413,7 @@ function gl3d(host, getM) {
 }
 
 function dial(V) {
-  const s = sv('svg', { viewBox: '0 0 120 70', class: 'xb-dial', role: 'img', 'aria-label': V ? `VIX ${V.value.toFixed(1)}, ${V.band}` : 'VIX not in this build' });
+  const s = sv('svg', { viewBox: '0 0 120 70', width: 120, height: 70, class: 'xb-dial', role: 'img', 'aria-label': V ? `VIX ${V.value.toFixed(1)}, ${V.band}` : 'VIX not in this build' });
   const arc = (a0, a1) => { const p = (a) => [60 + 48 * Math.cos(Math.PI * (1 - a)), 62 - 48 * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A48 48 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
   s.appendChild(sv('path', { d: arc(0, 1), class: 'xb-dial-bg' }));
   for (const [a, b, c] of [[0, 1 / 6, 'good'], [1 / 6, 1 / 3, 'calm'], [1 / 3, 2 / 3, 'warn'], [2 / 3, 1, 'bad']]) s.appendChild(sv('path', { d: arc(a + 0.008, b - 0.008), class: `xb-dial-z xb-z-${c}` }));
@@ -602,7 +604,7 @@ export function mount(el, ctx) {
   let parts = null, view = null, untilt = () => {}, timer = 0, glTry = 0;
   const S = source(ctx, () => render());
   S.hooks = isObj(ctx) && ctx.hooks ? ctx.hooks : null;
-  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); };
+  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(6000); };
   function render() {
     if (S.dead) return;
     S.M = S.model();
@@ -617,8 +619,15 @@ export function mount(el, ctx) {
         if (document.readyState !== 'complete') window.addEventListener('load', want3d, { once: true });
         glTry = setInterval(() => { want3d(); if (view || S.dead || ++glTry > 40) clearInterval(glTry); }, 1500);
       }
-    } else if (view && view.invalidate) view.invalidate(400);
+    } else if (view && view.invalidate) view.invalidate(6000);
   }
+  const live = () => !!(S.M && S.M.age !== null && S.M.age < 3600 && S.M.bots.some((b) => b.nowK && b.nowK !== 'done'));
+  const pulse = setInterval(() => { if (view && view.invalidate && live() && (!HAS_DOM || document.visibilityState !== 'hidden')) view.invalidate(2100); }, 2000);
+  const onMotion = () => {
+    if (motionLow()) { if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } view = null; if (S.stage) S.stage.classList.remove('xb-3d'); }
+    else want3d();
+  };
+  if (HAS_DOM) window.addEventListener('nqx:motion', onMotion);
   const tick = () => {
     if (S.dead || !parts || !S.M) return;
     const W = windowOf(S.nowS()); if (parts.count) parts.count.textContent = W.mins === null ? '—' : durS(W.mins);
@@ -630,7 +639,7 @@ export function mount(el, ctx) {
     update(lite) { S.lite = lite; render(); },
     open(id) { if (S.M) sheet(el, S.M, id, S.hooks); },
     model() { return S.M; },
-    destroy() { S.stop(); clearInterval(timer); clearInterval(glTry); untilt(); if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root', 'x-root'); },
+    destroy() { S.stop(); clearInterval(timer); clearInterval(glTry); clearInterval(pulse); if (HAS_DOM) window.removeEventListener('nqx:motion', onMotion); untilt(); if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } clear(el); el.classList.remove('xb-root', 'x-root'); },
   };
 }
 
