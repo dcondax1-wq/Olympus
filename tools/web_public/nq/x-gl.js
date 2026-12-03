@@ -140,13 +140,42 @@
     };
     if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 300 }); else setTimeout(go, 16);
   }
+  /* the first real frame: el gets .nqgl-drawn + a bubbling 'nqx-gl-drawn' event; a poster shown meanwhile (watchdog) goes away */
+  function drew(v) {
+    v.el.classList.add('nqgl-drawn');
+    if (v.posterOn && v.watch) { v.watch = false; hidePoster(v); }
+    try { v.el.dispatchEvent(new CustomEvent('nqx-gl-drawn', { bubbles: true })); } catch (e) { /* old */ }
+  }
+  /* watchdog: a view on screen that has not drawn 4 s after the 3D is up shows its poster (never an empty box); it keeps trying */
+  setInterval(function () {
+    if (!S.R || S.q === 'off' || S.hidden) return;
+    var t = now();
+    S.views.forEach(function (v) {
+      if (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h) { v.seen = 0; return; }
+      if (!v.seen) v.seen = t; else if (t - v.seen > 4000) { v.watch = true; showPoster(v); warn('a view has not drawn in 4 s: poster shown', v.el.id || v.el.className); }
+    });
+  }, 1000);
+  /* direct mode needs the cards around the view to let the canvas through: opts.host, else the nearest painted ancestors (up to the card) */
+  function hostsOf(v) {
+    if (v.hosts) return v.hosts;
+    var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
+    while (!v.host && e && e !== d.body && n++ < 8) {
+      var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
+      if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
+      var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
+      if (painted) out.push(e);
+      if (painted && parseFloat(cs.borderTopLeftRadius) > 0) break;            // the card: stop there
+      e = e.parentElement;
+    }
+    v.hosts = out; return out;
+  }
   function fail(v) { disposeView(v); showPoster(v); }
   function disposeView(v) {
     if (v.inst && v.inst.dispose) { try { v.inst.dispose(); } catch (e) { warn('view dispose failed', e); } }
     if (v.scene) disposeTree(v.scene);
     if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
-    if (v.cur) { v.el.classList.remove('nqgl-direct'); if (v.host) v.host.classList.remove('nqgl-hole'); v.cur = null; }
+    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); }); v.cur = null; v.hosts = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -296,7 +325,7 @@
     if (v.cur === m) return;
     v.cur = m; v.sized = false; v.dirty = true;
     v.el.classList.toggle('nqgl-direct', m === 'direct');
-    if (v.host) v.host.classList.toggle('nqgl-hole', m === 'direct');
+    hostsOf(v).forEach(function (h) { h.classList.toggle('nqgl-hole', m === 'direct'); });
     if (v.cv) v.cv.style.display = m === 'direct' ? 'none' : '';
     if (m === 'blit' && v.cx && v.cv.width) v.cx.clearRect(0, 0, v.cv.width, v.cv.height);
   }
@@ -386,7 +415,7 @@
     v.cx.clearRect(0, 0, pw, ph);
     v.cx.drawImage(S.canvas, 0, bufH - ph, pw, ph, 0, 0, pw, ph);
     if (!v.still) blitTime(now() - t0);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
   }
   function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
@@ -399,7 +428,7 @@
     R.setScissorTest(true);
     R.clearDepth();
     R.render(v.scene, v.camera);
-    v.frames++; v.dirty = false;
+    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
     return true;
   }
 
@@ -467,7 +496,8 @@
     '    vec2 gw = fwidth(gp); vec2 gl = abs(fract(gp - 0.5) - 0.5) / max(gw, 1e-4);',
     '    float line = 1.0 - min(min(gl.x, gl.y), 1.0);',
     '    float fade = clamp(1.0 - z / 9.0, 0.0, 1.0) * smoothstep(0.0, 0.05, dd);',
-    '    col += vio * line * fade * (0.30 - uLow * 0.1);',
+    '    float dock = smoothstep(0.0, 140.0 * uDpr / uRes.y, uv.y);',   // fades out over the bottom 140 px (the dock)
+    '    col += vio * line * fade * dock * (0.17 - uLow * 0.05);',
     '    col += vec3(0.05, 0.02, 0.09) * smoothstep(0.0, 0.34, dd);',
     '  }',
     '  col += vio * 0.22 * exp(-abs(uv.y - hz) * uRes.y / (14.0 * uDpr));',

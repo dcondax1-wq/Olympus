@@ -93,3 +93,11 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
 - Gotchas: InstancedMesh (or any mesh whose geometry/instances change after the first frame): set `mesh.frustumCulled = false`
   (three caches the bounds; an instance count of 0 at first makes it vanish). Still views: keep `invalidate(ms)` windows short
   (the ms a tween returns); each drawn frame of a blit view is a copy.
+
+## Head 9 (critic round 2)
+- First real frame: the view's el gets `.nqgl-drawn` and a bubbling `nqx-gl-drawn` event. Keep your own poster visible until then
+  (e.g. `.my-view:not(.nqgl-drawn) .my-poster { display: block }`).
+- Watchdog: a visible view that has not drawn 4 s after the 3D is up shows its poster (never an empty box); it keeps trying and
+  hides the poster on its first frame.
+- Direct mode without `opts.host`: x-gl lets the painted ancestors up to the card (first painted ancestor with a border radius) through.
+- Ambient grid: dimmer (behind glass) and faded out over the bottom 140 px (the dock).

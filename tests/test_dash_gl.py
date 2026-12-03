@@ -182,6 +182,13 @@ def browser() -> None:
         p.wait_for_timeout(1200)
         h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
         check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        dr = p.evaluate("[document.getElementById('vHid').classList.contains('nqgl-drawn'), document.getElementById('vRing').classList.contains('nqgl-drawn')]")
+        check("b3. a view that drew gets .nqgl-drawn (lanes keep their poster until then)", all(dr), dr)
+        p.evaluate("""(() => { const card = document.createElement('section'); card.id = 'autoCard'; card.style.cssText = 'position:fixed;left:0;top:300px;width:300px;border-radius:20px;background:rgba(22,19,30,.8)';
+          const el = document.createElement('div'); el.style.height = '150px'; card.appendChild(el); document.body.appendChild(card);
+          NQX.gl.view(el, c => { c.scene.add(c.h.glowSprite('gold', 1)); return { update: () => {} }; }, { mode: 'direct' }); })()""")
+        p.wait_for_timeout(800)
+        check("b3. direct view without opts.host: its painted card is found and let through (.nqgl-hole)", p.evaluate("document.getElementById('autoCard').classList.contains('nqgl-hole')"))
         check("b3. 0 page errors", not errs, errs)
         ctx.close()
         # b5. scrolling redraws no blit view (their 2D copies scroll with the page); an ambient-only page loads three.js >= 3 s after load
