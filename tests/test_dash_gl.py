@@ -161,9 +161,9 @@ def browser() -> None:
           const mid = NQX.gl.stats().flying; const name = await pr; return [mid, name, NQX.gl.stats().flying, NQX.gl.world.current, window.__st]; })()""")
         check("b7. NQX.gl.station('accounts'): flies (flying mid-way), resolves with the name, event fired, current station set",
               fl[0] is True and fl[1] == "accounts" and fl[2] is False and fl[3] == "accounts" and fl[4] == ["accounts"], fl)
-        wc = p.evaluate("""(async () => { const m0 = NQX.gl.stats().mem; const hnd = NQX.gl.world.add(c => { const t = c.h.fiber([[0,0,-10],[5,2,-12],[10,0,-14]], {}); c.scene.add(t);
+        wc = p.evaluate("""(async () => { const m0 = NQX.gl.stats().mem, w0 = NQX.gl.stats().world; const hnd = NQX.gl.world.add(c => { const t = c.h.fiber([[0,0,-10],[5,2,-12],[10,0,-14]], {}); c.scene.add(t);
             return { update: () => {} }; }); await new Promise(r => setTimeout(r, 600)); const n1 = NQX.gl.stats().world; hnd.remove();
-            await new Promise(r => setTimeout(r, 300)); return [n1, NQX.gl.stats().world, m0.geometries, NQX.gl.stats().mem.geometries]; })()""")
+            await new Promise(r => setTimeout(r, 300)); return [n1 - w0, NQX.gl.stats().world - w0, m0.geometries, NQX.gl.stats().mem.geometries]; })()""")
         check("b7. NQX.gl.world.add() mounts world content; remove() takes it out and frees its geometry", wc[0] == 1 and wc[1] == 0 and wc[3] <= wc[2] + 1, wc)
         p.evaluate("document.getElementById('vFiber').scrollIntoView({block: 'center'})")
         p.wait_for_function("document.getElementById('vFiber').__nqgl.frames > 1", timeout=15000)
@@ -176,6 +176,19 @@ def browser() -> None:
           for (let i = 0; i < 80 && !(el.__nqgl && el.__nqgl.frames > 0); i++) await new Promise(r => setTimeout(r, 100));
           const out = [el.__nqgl.frames, mesh.visible, child.visible]; h.remove(); el.remove(); return out; })()""")
         check("b7. warm-up leaves a mesh with renderable children visible (cockpit's bug)", vis[0] > 0 and vis[1] is True and vis[2] is True, vis)
+        # v8: particles, world emitter, spline flight, tilt, tier
+        p.evaluate("document.getElementById('vParts').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vParts').__nqgl.frames > 1", timeout=15000)
+        pb = p.evaluate("""(async () => { const f0 = document.getElementById('vParts').__nqgl.frames; document.getElementById('pMoney').click(); document.getElementById('pOrders').click();
+          document.getElementById('pWorld').click(); await new Promise(r => setTimeout(r, 700)); return [document.getElementById('vParts').__nqgl.frames - f0, NQX.gl.tier]; })()""")
+        check("v8. GPU emitters: money / orders bursts + a world emitter burst draw; tier named", pb[0] > 0 and pb[1] in ("high", "mid", "low"), pb)
+        sp = p.evaluate("""(async () => { NQX.gl.tilt.enabled = false; await NQX.gl.station('command', {ms: 0}); const ys = []; const pr = NQX.gl.station('system', {ms: 600});
+          for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 45)); ys.push(NQX.gl.stats().flying); } await pr;
+          return ys.filter(Boolean).length; })()""")
+        check("v8. station flight to a far station runs as a spline flight (flying through the trip)", sp >= 6, sp)
+        tl = p.evaluate("""(async () => { NQX.gl.tilt.enabled = true; NQX.gl.tilt.set(0.8, -0.5); await new Promise(r => setTimeout(r, 1200));
+          const cs = getComputedStyle(document.documentElement); return [+cs.getPropertyValue('--nqgl-tx'), +cs.getPropertyValue('--nqgl-ty'), NQX.gl.tilt.x]; })()""")
+        check("v8. tilt: values ease toward the target, html gets --nqgl-tx / --nqgl-ty", tl[0] > 0.3 and tl[1] < -0.2 and tl[2] > 0.3, tl)
         check("b7. plasma core, fiber and holo views (with post-FX) all draw; 0 page errors, 0 console errors",
               not errs and not cerr, (errs, cerr[:3]))
         ctx.close()
@@ -276,6 +289,63 @@ def browser() -> None:
             st8 = p.evaluate("[NQX.gl.stats().visible, NQX.gl.stats().dpr, document.getElementById('vRing').__nqgl.frames]")
             check(f"b8. {name}: the on-screen view is visible and draws; DPR capped at 2", ok8 and st8[1] <= 2, st8)
             ctx.close()
+        # v8. frame owns tilt: with NQX.tilt on the page, x-gl consumes it (no deviceorientation listener of its own)
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("""(() => { window.__or = 0; const ae = window.addEventListener; window.addEventListener = function (t, f, o) { if (t === 'deviceorientation') window.__or++; return ae.call(this, t, f, o); };
+          const subs = []; window.__tv = {x: 0, y: 0, sy: 0}; window.NQX = window.NQX || {};
+          window.NQX.tilt = { get: () => window.__tv, on: (fn) => { subs.push(fn); return () => {}; }, push: (v) => { window.__tv = v; subs.forEach(f => f(v)); } }; })()""")
+        p = ctx.new_page()
+        p.goto(url + "?gl=high")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 3", timeout=20000)
+        p.evaluate("NQX.tilt.push({x: 0.7, y: -0.4, sy: 0})")
+        p.wait_for_timeout(1500)
+        ft = p.evaluate("[NQX.gl.stats().tilt, window.__or, document.documentElement.style.getPropertyValue('--nqgl-tx')]")
+        check("v8. tilt: x-gl follows frame's NQX.tilt (source 'frame'), adds no deviceorientation listener, writes no CSS vars of its own",
+              ft[0][2] == "frame" and ft[0][0] > 0.3 and ft[0][1] < -0.15 and ft[1] == 0 and ft[2] == "", ft)
+        ctx.close()
+        # v8. render on demand: an idle ambient page renders nothing on software GL
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/_amb_idle.html*", lambda r: r.fulfill(status=200, content_type="text/html",
+                  body='<!doctype html><html><head><link rel="stylesheet" href="x-gl.css?v=1"></head><body><h1>x</h1><script src="x-gl.js?v=1"></script></body></html>'))
+        p = ctx.new_page()
+        p.goto(url.replace("lab-gl.html", "_amb_idle.html") + "?gl=high")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 0", timeout=25000)
+        p.wait_for_timeout(2500)
+        f0 = p.evaluate("NQX.gl.stats().frames")
+        p.wait_for_timeout(4000)
+        f1 = p.evaluate("NQX.gl.stats().frames")
+        check("v8. render on demand: an idle page (nothing moving) draws no frames for 4 s on software GL", f1 - f0 == 0, (f0, f1))
+        ctx.close()
+        # v8. backdrop: a lane stage can hide the world behind it (brain / city / vaults), in both draw modes
+        for mode in ("blit", "direct"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844})
+            p = ctx.new_page()
+            p.goto(url + "?gl=high&glmode=" + mode)
+            p.wait_for_function("NQX.gl.world.ready", timeout=25000)
+            p.evaluate("""(() => { document.querySelector('main').style.visibility = 'hidden'; NQX.gl.tilt.enabled = false;
+              const el = document.createElement('div'); el.id = 'bd'; el.style.cssText = 'position:fixed;left:40px;top:260px;width:300px;height:200px'; document.body.appendChild(el);
+              NQX.gl.view(el, c => { const s2 = c.h.glowSprite('gold', 0.4); s2.position.set(2.5, 1.2, 0); c.scene.add(s2); return {}; }, { backdrop: 'opaque' }); })()""")
+            p.wait_for_function("document.getElementById('bd').__nqgl.frames > 0", timeout=20000)
+            p.wait_for_timeout(500)
+            try:
+                import io
+                from PIL import Image
+                px = Image.open(io.BytesIO(p.screenshot(clip={"x": 150, "y": 330, "width": 2, "height": 2}))).convert("RGB").getpixel((0, 0))
+                check(f"v8. backdrop 'opaque' ({mode}): the world is hidden behind the stage (pixel dark: {px})", max(px) <= 20, px)
+            except ImportError:
+                print("SKIP backdrop pixel (no PIL)")
+            ctx.close()
+        # v8. no per-frame writes to <html> classes (each real flip restyles the whole page): motion's finding
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        p = ctx.new_page()
+        p.goto(url + "?gl=high&glmode=direct")
+        p.wait_for_function("NQX.gl.world.ready && NQX.gl.stats().frames > 5", timeout=25000)
+        n_html = p.evaluate("""(async () => { const cl = document.documentElement.classList; let n = 0;
+          ['add', 'remove', 'toggle'].forEach(k => { const o = cl[k].bind(cl); cl[k] = function () { n++; return o.apply(null, arguments); }; });
+          const f0 = NQX.gl.stats().frames; for (let i = 0; i < 6; i++) { scrollBy(0, 30); await new Promise(r => setTimeout(r, 300)); }
+          return [n, NQX.gl.stats().frames - f0]; })()""")
+        check("v8. <html> classList untouched while drawing and scrolling (frames ran, <= 2 class writes)", n_html[1] > 0 and n_html[0] <= 2, n_html)
+        ctx.close()
         # b4. the world at DPR 2 lines up with the screen like at DPR 1 (not zoomed / flipped): same brightest-row position
         try:
             import io
@@ -286,14 +356,18 @@ def browser() -> None:
                 p = ctx.new_page()
                 p.goto(url + "?gl=high")
                 p.wait_for_function("NQX.gl.stats().frames > 5 && NQX.gl.world.ready", timeout=20000)
+                p.evaluate("NQX.gl.tilt.enabled = false")   # a stray pointer must not lean the camera between the two shots
                 p.add_style_tag(content="main{visibility:hidden}")
-                p.wait_for_timeout(900)
-                im = Image.open(io.BytesIO(p.screenshot())).convert("L")
-                w_, h_ = im.size
-                row = max(range(int(h_ * 0.7)), key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))   # the sky / sun, above the views
-                fr.append(row / h_)
+                p.wait_for_timeout(1500)
+                im = Image.open(io.BytesIO(p.screenshot())).convert("L").resize((60, 200))
+                prof = [sum(im.getpixel((x, y)) for x in range(60)) for y in range(140)]   # brightness per row, top 70 % (above the views)
+                fr.append(prof)
                 ctx.close()
-            check("b4. world at DPR 2 = DPR 1 framing (brightest row within 6 %: not zoomed / flipped; drift moves it a little)", abs(fr[0] - fr[1]) < 0.06, fr)
+            def shift(a_, b_):   # the row offset (in % of height) that best lines the two profiles up
+                best = min(range(-30, 31), key=lambda k: sum(abs(a_[i] - b_[i + k]) for i in range(30, 110)))
+                return best / 2.0
+            off = shift(fr[0], fr[1])
+            check("b4. world at DPR 2 = DPR 1 framing (brightness profiles line up within 6 %: not zoomed / flipped)", abs(off) < 6, off)
         except ImportError:
             print("SKIP b4 (no PIL)")
         # c. no WebGL
