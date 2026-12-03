@@ -242,7 +242,8 @@ def _browse(base: str, page_url: str, home, srv, throttle: bool, net: str) -> di
             pg.on("console", con)
             pg.on("pageerror", lambda e: R["errors"].append("page: " + str(e)[:160]))
             if home is not None:   # local: the fixture's home, outside hosts answered empty; live: everything real
-                pg.route("**/*", lambda r: r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
+                REAL = ("https://fonts.googleapis.com/", "https://fonts.gstatic.com/")   # real web fonts: their swap is a real layout shift
+                pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(REAL) else r.fulfill(status=200, body="", content_type="text/plain") if not r.request.url.startswith(base)
                          else (r.fulfill(status=200, body=json.dumps(home), content_type="application/json")
                                if r.request.url.split("?")[0].endswith("/home.json") else r.continue_()))
             pg.add_init_script(INIT)
