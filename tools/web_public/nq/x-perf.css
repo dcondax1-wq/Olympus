@@ -282,14 +282,10 @@
 .xp-lglow { opacity: .7; }
 .xp-lbar.on { stroke: var(--x-gold, #f1c14b); stroke-width: 1.5; }
 .xp-lcal .xp-read, .xp-gauges .xp-early { position: relative; z-index: 2; }
-.xp-ph--stats { height: 420px; } .xp-ph--cal { height: 270px; }
 @media (min-width: 900px) { .xp-grow { grid-template-columns: repeat(5, minmax(0, 1fr)); } .xp-gauges, .xp-lcal { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .xp-sweep, .xp-holo::after { animation: none !important; } .xp-garc { transition: none !important; } }
 html.x-lowpower .xp-sweep, html.x-calm .xp-sweep { animation: none; }
-.xp-ph--head { height: 130px; } .xp-ph--rib { height: 372px; } .xp-ph--stats { height: 360px; } .xp-ph--cal { height: 259px; }
 .xp-holo { padding-bottom: 28px !important; }
-.xp-ph--rib { height: 408px; } .xp-ph--stats { height: 366px; } .xp-ph--cal { height: 265px; } .xp-ph--foot { height: 107px; }
-.xp-ph--more { height: 68px; } .xp-ph--foot { height: 110px; }
 /* numbers in the deck's data font (design v7: --x-data) */
 .xp-tv, .xp-gv, .xp-ax, .xp-td, .xp-read span, .xp-rv, .xp-rs, .xp-mv, .xp-cv, .xp-sv, .xp-bv, .xp-bn, .xp-rmid, .xp-big, .xp-sub, .xp-foot span, .xp-early { font-family: var(--xp-mono); }
 .xp-rs { font-size: 10px; letter-spacing: -.01em; } .xp-foot .xp-fine { font-family: var(--x-font, system-ui, sans-serif); }
@@ -339,7 +335,9 @@ html.x-lowpower .xp-sweep, html.x-calm .xp-sweep { animation: none; }
 .xp-hc.dn { fill: var(--x-dn-line, #ff4d6a); fill-opacity: var(--a); }
 .xp-hc.on { stroke: var(--x-gold, #f1c14b); stroke-width: 1.6; }
 
-.xp-ph--terr { height: 440px; } .xp-ph--beacon { height: 260px; } .xp-ph--streams { height: 260px; } .xp-ph--heat { height: 280px; }
 @media (prefers-reduced-motion: reduce) { .xp-beam, .xp-bpart, .xp-sflow { animation: none !important; } .xp-bpart { display: none; } }
 html.x-lowpower .xp-bpart, html.x-calm .xp-bpart { display: none; } html.x-lowpower .xp-sflow, html.x-calm .xp-sflow { animation: none; }
 .xp-ph--terr { height: 453px; } .xp-ph--beacon { height: 238px; } .xp-ph--streams { height: 230px; } .xp-ph--heat { height: 257px; }
+
+.xp-ph--rib { height: 408px; } .xp-ph--stats { height: 366px; } .xp-ph--cal { height: 265px; } .xp-ph--more { height: 68px; } .xp-ph--empty { height: 120px; }
+.xp-ph--head { height: 130px; } .xp-ph--foot { height: 110px; } .xp-ph--beacon { height: 238px; } .xp-ph--streams { height: 230px; } .xp-ph--heat { height: 257px; }
