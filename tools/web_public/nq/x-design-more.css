@@ -63,10 +63,20 @@
 .x-ticker__v { color: var(--x-text); font: 700 var(--x-fs-sm)/1 var(--x-display); }
 .x-ticker__item.is-up .x-ticker__v { color: var(--x-up); } .x-ticker__item.is-dn .x-ticker__v { color: var(--x-dn); }
 @keyframes xRun { to { transform: translate3d(-50%, 0, 0); } }
+/* EXPAND (details) */
+.x-expand { border-top: 1px solid var(--x-line-soft); margin-top: var(--x-3); }
+.x-expand > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--x-tap); list-style: none; cursor: pointer; font-size: var(--x-fs-sm); font-weight: 650; color: var(--x-lav); }
+.x-expand > summary::-webkit-details-marker { display: none; }
+.x-expand > summary .x-ico { transition: transform var(--x-med) var(--x-ease); }
+.x-expand[open] > summary .x-ico { transform: rotate(180deg); }
+.x-expand[open] > :not(summary) { animation: xDrop var(--x-med) var(--x-ease); }
+@keyframes xDrop { from { opacity: 0; transform: translateY(-6px); } }
+.x-expand > summary:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
 /* reduced motion (the lazy half) */
 @media (prefers-reduced-motion: reduce) {
   .x-spark-wrap .x-spark__dot::after { animation: none !important; }
-  .x-seg__thumb, .x-seg__btn, .x-sheet, .x-sheet-back, .x-toast { transition: none !important; }
+  .x-seg__thumb, .x-seg__btn, .x-sheet, .x-sheet-back, .x-toast, .x-expand > summary .x-ico { transition: none !important; }
+  .x-expand[open] > :not(summary) { animation: none !important; }
   .x-ticker { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .x-ticker__run { animation: none !important; }
   .x-ticker__run > [aria-hidden="true"] { display: none !important; }
