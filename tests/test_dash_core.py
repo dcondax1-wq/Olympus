@@ -159,7 +159,7 @@ const { chromium } = require('playwright');
       o.tabs[k] = await pg.evaluate(read); delete o.tabs[k].text;
       if (shots && name === '3d') { await pg.waitForTimeout(1500); await pg.screenshot({ path: `${shots}/core-390-${k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png` }); }
     }
-    await pg.click(`.xcore-tab[data-k="${keys[0]}"]`); await pg.waitForTimeout(name === '3d' ? 3000 : 600);
+    await pg.click(`.xcore-tab[data-k="${keys[0]}"]`); await pg.waitForTimeout(name === '3d' ? 9000 : 600);
     o.last = await pg.evaluate(read);
     o.sum = await pg.evaluate(() => NQX.core.summary({ base: new URL('.', location.href).href }));
     if (shots) await pg.screenshot({ path: `${shots}/core-390${name === '3d' ? '' : '-poster'}.png` });

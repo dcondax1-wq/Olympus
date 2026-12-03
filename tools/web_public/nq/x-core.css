@@ -62,7 +62,8 @@
 .xcore-h__k { font: 600 9px/1.2 var(--x-font, system-ui); letter-spacing: .04em; text-transform: uppercase; color: #cfc7de; }
 .xcore-h__s { font: 500 9px/1.2 var(--c-mono); color: var(--c-mut); }
 .xcore-ends, .xcore-axis { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.xcore-end { position: absolute; right: 6px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; font-family: var(--c-mono); }
+.xcore-end { position: absolute; right: 6px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; font-family: var(--c-mono);
+  padding: 3px 5px; border-radius: 6px; background: rgba(5, 3, 10, .72); }
 .xcore-end b { font-size: 12px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
 .xcore-end i { font-style: normal; font-size: 9px; letter-spacing: .12em; }
 .xcore-end--gold b { color: var(--c-g); text-shadow: 0 0 8px rgba(241, 193, 75, .6); } .xcore-end--gold i { color: var(--c-g); }

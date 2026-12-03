@@ -172,11 +172,10 @@
       var leds = new T.Points(lgeo, new T.PointsMaterial({ map: (h.glowSprite('violet', 1).material.map), size: 0.075, vertexColors: true, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false }));
       leds.frustumCulled = false; racks.add(leds);
       var base = [h.color('violetDeep'), h.color('violet'), h.color('gold'), h.color('mint')], tmp = new T.Color();
-      var upMat = new T.MeshBasicMaterial({ color: h.color('violetDeep'), transparent: true, opacity: 0.45, depthWrite: false });
-      for (var u = 0; u <= COLS; u++) {
-        var ua = (u - COLS / 2) * 0.17, up = new T.Mesh(new T.BoxGeometry(0.012, ROWS * 0.2, 0.012), upMat);
-        up.position.set(Math.sin(ua) * 6.2, 0, -Math.cos(ua) * 6.2 + 6.2); racks.add(up);
-      }
+      var ups = [];   // rack uprights: ONE line object (the engine warms each object in its own idle slice: fewer objects = a faster first frame)
+      for (var u = 0; u <= COLS; u++) { var ua = (u - COLS / 2) * 0.17, ux = Math.sin(ua) * 6.2, uz = -Math.cos(ua) * 6.2 + 6.2; ups.push(ux, -ROWS * 0.1, uz, ux, ROWS * 0.1, uz); }
+      var ugeo = new T.BufferGeometry(); ugeo.setAttribute('position', new T.BufferAttribute(new Float32Array(ups), 3));
+      var upl = new T.LineSegments(ugeo, new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.5, depthWrite: false })); upl.frustumCulled = false; racks.add(upl);
       // the core
       var core = new T.Group(); core.scale.setScalar(0.5); scene.add(core);
       var inner = new T.Mesh(new T.IcosahedronGeometry(0.12, 2), new T.MeshBasicMaterial({ color: h.color('white') }));
@@ -184,6 +183,8 @@
       var cage = new T.Mesh(new T.IcosahedronGeometry(0.46, 1), new T.MeshBasicMaterial({ color: h.color('violet'), wireframe: true, transparent: true, opacity: 0.35, depthWrite: false }));
       var halo = h.glowSprite('violet', 2.1), hot = h.glowSprite('gold', 0.9);
       core.add(halo); core.add(shell); core.add(inner); core.add(cage); core.add(hot);
+      var plasma = null;   // gl v7: the engine's own plasma reactor as the processor (v6 engine: the glow shell above)
+      if (typeof h.plasmaCore === 'function') { try { plasma = h.plasmaCore({ radius: 0.34, color: 'violet', color2: '#f6f1ff', turbulence: 0.35, pulse: 0.3 }); core.add(plasma); core.remove(shell); core.remove(inner); core.remove(hot); } catch (e) { plasma = null; } }
       var rings = [];
       [[0.62, 'gold', 1.2], [0.78, 'violet', -0.8], [0.94, 'mint', 0.5]].forEach(function (r, k) {
         var m = new T.Mesh(new T.TorusGeometry(r[0], 0.008, 6, 96), new T.MeshBasicMaterial({ color: h.color(r[1]), transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false }));
@@ -191,7 +192,7 @@
       });
       // heat shimmer: rising soft lights over the core
       var shim = [];
-      for (var q = 0; q < 5; q++) { var sp = h.glowSprite(q % 2 ? 'violet' : 'gold', 0.5); sp.material.opacity = 0; core.add(sp); shim.push({ s: sp, t: q / 5 }); }
+      for (var q = 0; q < 2; q++) { var sp = h.glowSprite(q % 2 ? 'violet' : 'gold', 0.5); sp.material.opacity = 0; core.add(sp); shim.push({ s: sp, t: q / 2 }); }
       // data streams: racks -> core
       var NS = 110, spos = new Float32Array(NS * 3), sfrom = new Float32Array(NS * 3), sk = new Float32Array(NS), sv = new Float32Array(NS);
       var sgeo = new T.BufferGeometry(); sgeo.setAttribute('position', new T.BufferAttribute(spos, 3));
@@ -207,7 +208,7 @@
       var fan = new T.Group(); scene.add(fan);
       var pulses = [];
       function clearFan() {
-        while (fan.children.length) { var o = fan.children.pop(); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) { if (x.material.map && !x.isSprite) x.material.map.dispose(); x.material.dispose(); } }); }
+        while (fan.children.length) { var o = fan.children.pop(); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); }   // maps are the shared glow textures: kept
         pulses = [];
       }
       function V(p, z) { return [wx(p.fx), wy(p.fy), z || 0]; }
@@ -261,16 +262,25 @@
             for (var m2 = 0; m2 < (q[0] === 'p50' ? 3 : 2); m2++) pulses.push({ pts: pts2, t: m2 / 3 + k * 0.1, sp: 0.18 + k * 0.03, s: addPulse(q[1], q[0] === 'p50' ? 0.32 : 0.22) });
           });
         }
+        pulsePoints();
         return ms;
       }
-      function addPulse(color, size) { var s = h.glowSprite(color, size); fan.add(s); return s; }
+      // light pulses: ONE Points object for all of them (brightness = colour, additive)
+      var pulseObj = null, pulseMap = h.glowSprite('gold', 1).material.map;
+      function addPulse(color) { return h.color(color); }
+      function pulsePoints() {
+        if (!pulses.length) { pulseObj = null; return; }
+        var pg2 = new T.BufferGeometry(); pg2.setAttribute('position', new T.BufferAttribute(new Float32Array(pulses.length * 3), 3)); pg2.setAttribute('color', new T.BufferAttribute(new Float32Array(pulses.length * 3), 3));
+        pulseObj = new T.Points(pg2, new T.PointsMaterial({ map: pulseMap, size: 0.26, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+        pulseObj.frustumCulled = false; fan.add(pulseObj);
+      }
       function along(pts, t) {
         var n = pts.length - 1, f = Math.max(0, Math.min(0.9999, t)) * n, i = Math.floor(f), k = f - i, A = pts[i], B = pts[i + 1];
         return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k];
       }
       function place() { core.position.set(wx(L.cx), wy(L.cy), 0); }
       S.build = function (v, g, reveal) { place(); var ms = build(v, g, reveal); c.invalidate(ms + 200); return ms; };
-      S.spinUp = function () { S.spin = 7; S.spinT = 0; c.invalidate(1800); try { h.burst(core, { at: [0, 0, 0], color: 'gold', count: 70, speed: 1.4, life: 1.1, size: 0.1 }); } catch (e) { /* engine without burst */ } };
+      S.spinUp = function () { S.spin = 7; S.spinT = 0; c.invalidate(1800); if (plasma && plasma.set) { plasma.set({ turbulence: 1, pulse: 1 }); setTimeout(function () { if (plasma) plasma.set({ turbulence: 0.35, pulse: 0.3 }); }, 1600); } try { h.burst(core, { at: [0, 0, 0], color: 'gold', count: 70, speed: 1.4, life: 1.1, size: 0.1 }); } catch (e) { /* engine without burst */ } };
       S.aspect = Math.max(0.3, (stage.clientWidth || 390) / (stage.clientHeight || 380)); place();
       if (S.want) { S.build(S.want.v, S.want.g, true); S.want = null; }
       var flick = 0;
@@ -314,13 +324,18 @@
           }
           sgeo.attributes.position.needsUpdate = true;
           // light pulses running out along the real paths
-          pulses.forEach(function (p) { p.t += dt * p.sp; if (p.t > 1) p.t -= 1; var q2 = along(p.pts, p.t); p.s.position.set(q2[0], q2[1], q2[2] + 0.01); p.s.material.opacity = Math.sin(p.t * Math.PI); });
+          if (pulseObj) {
+            var pa = pulseObj.geometry.attributes.position.array, pc = pulseObj.geometry.attributes.color.array;
+            pulses.forEach(function (p, i4) { p.t += dt * p.sp; if (p.t > 1) p.t -= 1; var q2 = along(p.pts, p.t), b4 = Math.sin(p.t * Math.PI);
+              pa[i4 * 3] = q2[0]; pa[i4 * 3 + 1] = q2[1]; pa[i4 * 3 + 2] = q2[2] + 0.01; pc[i4 * 3] = p.s.r * b4; pc[i4 * 3 + 1] = p.s.g * b4; pc[i4 * 3 + 2] = p.s.b * b4; });
+            pulseObj.geometry.attributes.position.needsUpdate = true; pulseObj.geometry.attributes.color.needsUpdate = true;
+          }
           fan.children.forEach(function (o) { if (o.userData.band) o.userData.band.uniforms.uT.value = t; });
         },
         resize: function (wd, ht) { S.aspect = Math.max(0.3, wd / (ht || 1)); if (api.cur) S.build(api.cur.v, api.cur.g, false); },
         dispose: function () { clearFan(); }
       };
-    }, { host: stage, poster: function () { return function () {}; } });
+    }, { host: stage, poster: function () { return function () {}; }, fx: { bloom: 0.9, threshold: 0.55 } });
     S.view = view;
     return S;
   }

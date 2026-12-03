@@ -30,3 +30,9 @@ Tests: `python -X utf8 -m tests.test_dash_core [--shots]` (area nq). Long task: 
   eval hero = pass odds / median / ruin (no empty payout tile), funded hero = first payout odds / date / payout P50.
 - Long tasks: Core's own JS measured (setup 21 ms, rebuild <= 5 ms, frame update < 8 ms); the 130-280 ms tasks are the engine boot +
   software-GL render in this container (lab-gl alone: 121-123 ms). No DEMO badge: Core has no demo data (always the real runs).
+
+## Round 3 (gl v7, 12-03 ~11:25 ET)
+- gl v7 (dash7-gl 3fc62127): c.h.plasmaCore is the processor when present (else the v6 glow shell), view fx {bloom .9, threshold .55}.
+- Under v7 the view first drew only after ~7 s here (never within 12 s before): the engine warms ONE object per idle slice, so Core now
+  merges its pulses (1 Points), rack uprights (1 LineSegments), shimmer (2 sprites) and drops the v6 shell/heart under the plasma: ~20 objects.
+- Shots in this folder are on design v7 + gl v7 (checked out locally, not committed). Tests pass on both v6 and v7 kits.
