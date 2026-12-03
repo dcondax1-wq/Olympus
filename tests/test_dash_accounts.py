@@ -231,6 +231,12 @@ def part_h(br, origin):
     p.wait_for_selector(".xa-vault", timeout=30000)
     p.wait_for_timeout(900)
     o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => +s.getAttribute('width') > 0 && Math.round(s.getBoundingClientRect().width) === +s.getAttribute('width')) })")
+    eq = p.evaluate("""() => { const css = (n) => parseFloat(getComputedStyle(document.querySelector('.xacc')).getPropertyValue(n));
+      const f = document.querySelector('.xa-fleet').getBoundingClientRect().height, out = { fleet: [Math.round(f), css('--xa-hf')] };
+      out.vaults = [...document.querySelectorAll('.xa-vault')].map((v) => [Math.round(v.getBoundingClientRect().height * 10) / 10, css(v.classList.contains('xa-mini') ? '--xa-hm' : v.classList.contains('xa-haspath') ? '--xa-hvf' : '--xa-hv')]);
+      return out; }""")
+    check("h. motion r9: every card = its placeholder by construction (content within the min height: fleet, each vault == its --xa-h* var)",
+          abs(eq["fleet"][0] - eq["fleet"][1]) <= 1 and all(abs(h - want) <= 1 for h, want in eq["vaults"]), eq)
     check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
     ctx.close()
 

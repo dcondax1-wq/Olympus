@@ -101,8 +101,13 @@
 
 /* ---------------------------------------------------------------- skeleton, misc */
 .xa-sk0 { border-radius: var(--x-r-card); background: var(--x-glass); animation: xa-shim 1.4s linear infinite; }
-.xa-skf { height: 437px; margin-bottom: var(--x-4); } .xa-skt { height: 276px; } .xa-skt2 { height: 388px; }   /* motion r8: the v7 heights at 390 (fleet 437, vault 276, funded with coins + path 388) */ .xa-skm { height: 72px; }
-@media (min-width: 720px) { .xa-skf { height: 330px; } }
+/* motion r9: placeholder = card, by construction: every card gets a MIN height a few px above its real v7 height (390: fleet 437, vault 278,
+   funded with coins + path 388), and its placeholder that same height, so mounting moves nothing even when fonts / the kit shift a pixel */
+.xacc { --xa-hf: 446px; --xa-hv: 288px; --xa-hvf: 398px; --xa-hm: 72px; }
+@media (min-width: 720px) { .xacc { --xa-hf: 372px; } }
+.xa-fleet { min-height: var(--xa-hf); align-content: start; }
+.xa-vault { min-height: var(--xa-hv); } .xa-vault.xa-haspath { min-height: var(--xa-hvf); } .xa-vault.xa-mini { min-height: var(--xa-hm); }
+.xa-skf { height: var(--xa-hf); margin-bottom: var(--x-4); } .xa-skt { height: var(--xa-hv); } .xa-skt2 { height: var(--xa-hvf); } .xa-skm { height: var(--xa-hm); }
 .xa-empty { padding: var(--x-4); border: 1px dashed var(--x-line-2); border-radius: var(--x-r-tile); color: var(--x-muted); text-align: center; }
 .xa-fine, .xa-dim { font-size: var(--x-t-caption); color: var(--x-muted); } .xa-fine { margin: var(--x-3) 2px 0; }
 

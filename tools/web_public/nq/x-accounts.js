@@ -608,7 +608,7 @@ function vault(T, onOpen, demo, nowS) {
   if (ft.childNodes.length) inner.appendChild(ft);
   const cn = coins(T); if (cn) inner.appendChild(cn);
   try { const K = KIT(); if (K && typeof K.parallax === 'function') K.parallax(art, 0.03); } catch (_) { /* no parallax */ }
-  const pe = pathEl(T); if (pe) inner.appendChild(pe);
+  const pe = pathEl(T); if (pe) { inner.appendChild(pe); art.classList.add('xa-haspath'); }
   const open = () => onOpen(T);
   art.addEventListener('click', open);
   art.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
