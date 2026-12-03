@@ -137,8 +137,8 @@
           var lit = F.mode === 'pulse', cable;
           if (h.fiber) {   // gl v7: a real fiber-optic tube; its pulses = the feed's real age (count, speed, colour from fiber())
             cable = h.fiber(curve.getPoints(10), { radius: lit ? 0.024 : 0.016, color: F.mode === 'flicker' ? '#3a0e1a' : lit ? 'violetDeep' : '#1c1428',
-              pulseColor: F.mode === 'flicker' ? '#ff4d6a' : F.color, speed: calm ? 0 : lit ? F.speed * 0.35 : F.mode === 'flicker' ? 0.035 : 0 });
-            cable.setPulses(lit ? Array.apply(null, Array(Math.max(1, F.n - 1))).map(function (_, k, A) { return (k / A.length + i * 0.071) % 1; }) : F.mode === 'flicker' ? [(i * 0.13) % 1] : []);
+              trail: lit ? 0.05 : 0.08, pulseColor: F.mode === 'flicker' ? '#ff4d6a' : F.color, speed: calm ? 0 : lit ? F.speed * 0.35 : F.mode === 'flicker' ? 0.035 : 0 });
+            cable.setPulses(lit ? Array.apply(null, Array(Math.min(F.n, 2))).map(function (_, k, A) { return (k / A.length + i * 0.071) % 1; }) : F.mode === 'flicker' ? [(i * 0.13) % 1] : []);
           } else cable = h.ribbon(curve.getPoints(28), { width: lit ? 0.05 : 0.03, color: F.mode === 'flicker' ? '#5a1626' : lit ? 'violet' : 'violetDeep', opacity: lit ? 0.9 : 0.45 });
           root.add(cable);
           var node = h.glowSprite(F.mode === 'dark' ? '#3a1020' : F.color, F.mode === 'flicker' ? 0.7 : 0.62), pip = h.glowSprite(F.color, 0.22);
