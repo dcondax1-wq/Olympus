@@ -656,6 +656,7 @@ function flatCard(M, demo) {
   tx.appendChild(h('span', 'xc-wait-s', M.next.open ? `until ${M.next.at} ET` : `next ${M.next.day === 'today' ? '' : M.next.day + ' '}02:00 ET`));
   tx.appendChild(priceRow(M));
   top.appendChild(tx); B0.appendChild(top);
+  const br = none ? null : botRings(M); if (br) B0.appendChild(br);
   if (none) {
     B0.appendChild(mkExpand('Why nothing shows', [h('p', 'xc-fine', 'No chart report from the PC yet. It posts about hourly while the bots trade (01:50-16:10 ET) and at each entry or exit.')]));
   } else if (M.last) B0.appendChild(lastCard(M.last));
@@ -668,6 +669,40 @@ function flatCard(M, demo) {
   };
   return s;
 }
+/** the last trade replayed as a light trail: its real path (the chart post's 5-min closes from entry to exit), entry + exit marks; draws itself once */
+function replay(L) {
+  const P = Array.isArray(L.path) ? L.path : []; if (P.length < 3) return null;
+  const t0 = P[0][0], t1 = P[P.length - 1][0], ps = P.map((q) => q[1]), lo = Math.min(...ps), hi = Math.max(...ps), sp = hi - lo || 1;
+  const X = (t) => (t1 > t0 ? ((t - t0) / (t1 - t0)) * 300 : 300), Y = (p) => 52 - ((p - lo) / sp) * 44;
+  const pts = P.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' ');
+  const w = h('div', 'xc-replay ' + L.sign); w.setAttribute('role', 'img');
+  w.setAttribute('aria-label', `Replay: ${L.side.toLowerCase()} from ${px(L.entry)} to ${px(P[P.length - 1][1])}, ${moneyS(L.usd)}`);
+  const s = sv('svg', { viewBox: '0 0 300 60', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  s.appendChild(sv('line', { x1: 0, y1: Y(L.entry), x2: 300, y2: Y(L.entry), class: 'ent' }));
+  s.appendChild(sv('polyline', { points: pts, class: 'g' })); const ln = sv('polyline', { points: pts, class: 'ln', pathLength: '1' }); s.appendChild(ln);
+  s.appendChild(sv('circle', { cx: X(P[0][0]), cy: Y(P[0][1]), r: 3.2, class: 'in' })); s.appendChild(sv('circle', { cx: X(P[P.length - 1][0]), cy: Y(P[P.length - 1][1]), r: 4, class: 'out' }));
+  w.appendChild(s); w.appendChild(h('span', 'xc-replay-k', 'REPLAY · entry → exit · 5-min closes'));
+  return w;
+}
+/** per-bot rings: LIT counts down to its next window; ATLAS shows its real state from the PC glance (armed / on / off), never an invented time */
+function botRings(M) {
+  const bots = Array.isArray(M.bots) ? M.bots : []; if (!bots.length) return null;
+  const row = h('div', 'xc-bots');
+  for (const b of bots) {
+    const it = h('div', 'xc-bot-r ' + (b.done ? 'done' : b.armed ? 'armed' : b.on ? 'on' : 'off'));
+    const sz = 44, r = 18, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, 'aria-hidden': 'true' });
+    s.appendChild(sv('circle', { cx: 22, cy: 22, r, class: 'tr' }));
+    const f = b.id === 'lit' ? Math.max(0, Math.min(1, ringFrac(M, M.at))) : (b.armed || b.on ? 1 : 0);
+    s.appendChild(sv('circle', { cx: 22, cy: 22, r, class: 'ar', 'stroke-dasharray': `${C}`, 'stroke-dashoffset': `${C * (1 - f)}`, transform: 'rotate(-90 22 22)' }));
+    if (b.id === 'lit') it.__lit = true;
+    it.appendChild(s);
+    const tx = h('div', 'xc-bot-t'); tx.appendChild(h('b', '', b.name));
+    tx.appendChild(h('span', '', b.done ? 'done · 02:00 ET' : b.id === 'lit' ? (M.next.open ? `${M.next.label} window open` : 'next 02:00 ET') : b.armed ? 'armed' : b.on ? 'running, not armed' : 'off'));
+    if (b.id !== 'lit' && b.wait) tx.lastChild.title = b.wait;
+    it.appendChild(tx); row.appendChild(it);
+  }
+  return row;
+}
 /** the last trade as a decoded log card: a mono header line, then $ (decodes in) + the R pill on one baseline, NinjaTrader's own day $, the chips */
 function lastCard(L) {
   const c = h('section', 'xc-last ' + L.sign); c.setAttribute('aria-label', 'Last trade');
@@ -678,6 +713,7 @@ function lastCard(L) {
   if (L.r != null) row.appendChild(h('span', 'xc-rchip x-num ' + L.sign, rTxt(L.r)));
   c.appendChild(row);
   c.appendChild(h('span', 'xc-k xc-last-k', `Result (bot fills)${L.accts.length > 1 ? ` · ${L.accts.length} accounts` : ''}`));
+  const rp = replay(L); if (rp) c.appendChild(rp);
   if (L.nt) { const n = h('p', 'xc-nt'); n.appendChild(h('span', 'xc-k', 'NinjaTrader day ')); n.appendChild(h('b', 'x-num ' + sgn(L.nt.usd), moneyS(L.nt.usd))); n.appendChild(h('span', 'xc-nt-age', ` · ${ageShort(L.nt.age).replace(' old', '')}`)); c.appendChild(n); }
   if (L.accts.length > 1) { const per = h('div', 'xc-chips'); for (const a of L.accts) { const x = h('span', 'x-chip xc-chip'); x.appendChild(h('small', '', a.tag)); x.appendChild(h('b', 'x-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } c.appendChild(per); }
   return c;
