@@ -148,9 +148,8 @@
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
-    var a = d.age(ms, o).el;
-    if (p.state === 'stale' && p.date) a.textContent = 'STALE ' + p.date;
-    return a;
+    if (p.state === 'stale' && p.date) o.label = 'STALE ' + p.date;   // the level + colour stay design's; only the words carry the date
+    return d.age(ms, o).el;
   }
   function pillOf(p) { var d = DZ(); return d && d.pill ? d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }) : el('span', 'xp-tag is-' + p.state, p.label); }
 
