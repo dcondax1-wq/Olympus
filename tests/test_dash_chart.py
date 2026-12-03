@@ -139,7 +139,8 @@ def test_demo(br, origin, shots):
     p.wait_for_timeout(150)
     shot(p, "7-v6-crosshair-usd", shots)
     p.evaluate(TOUCH, ["touchend", [[140, 180]]])
-    check("b. no console error after the gestures; nothing off the site", not errs and not off, (errs[:3], off[:3]))
+    off = [u for u in off if not re.match(r"https://fonts\.(googleapis|gstatic)\.com/", u)]   # Google Fonts (design v6 Space Grotesk) is allowed
+    check("b. no console error after the gestures; nothing off the site but Google Fonts", not errs and not off, (errs[:3], off[:3]))
     ctx.close()
     # 1440
     ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)

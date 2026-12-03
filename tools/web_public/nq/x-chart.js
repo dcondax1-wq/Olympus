@@ -15,6 +15,7 @@ const ACOL = { gold: '#f1c14b', lav: '#c9a7ff', mauve: '#e08fe0', rose: '#ff8fa3
 const SESS_TINT = { asia: 'rgba(157,89,238,0.075)', london: 'rgba(241,193,75,0.045)', ny: 'rgba(119,219,137,0.04)' };
 const SESS_INK = { asia: '#b48cf2', london: '#d9b24a', ny: '#6fc781' };
 const MICRO_USD = 2;                      // MNQ: $2 a point per micro (the bots trade micros; nqbars.js lists "N micros")
+let FF = 'system-ui, -apple-system, sans-serif';             // canvas font: design v6 --x-display (Space Grotesk) when the page has it
 const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const num = B.num;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -122,7 +123,8 @@ function mount(root, ctx) {
   root.classList.add('xch', 'x-root');
   // the v5 design tokens (x-design.css) when the page has them; the OLYMPUS NIGHT values above otherwise
   try { const cs = getComputedStyle(root), tk = (n) => cs.getPropertyValue(n).trim();
-    for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n); } catch (e) { /* the defaults */ }
+    for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line'], ['axis', '--x-muted']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n);
+    if (tk('--x-display')) { FF = tk('--x-display') + ', system-ui, -apple-system, sans-serif'; C.grid = 'rgba(157,89,238,0.07)'; } } catch (e) { /* the defaults */ }
   // the head: timeframe switch, data age, Live
   const head = el('div', 'xch-head');
   const seg = el('div', 'xch-seg x-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Candle size');
@@ -157,7 +159,16 @@ function mount(root, ctx) {
   }
   tog.appendChild(d3);
   const foot = el('p', 'xch-foot');
-  root.append(head, box, tog, foot);
+  const DS = NS.design && NS.design.card && NS.design.age ? NS.design : null;   // design v6: a glass card with its title, icon and the shared age chip
+  let dAge = null, dTitle = null;
+  if (DS) {
+    const cd = DS.card({ title: 'NQ · 5 min', icon: 'trade', ts: null, demo: st.demo, cls: 'xch-card', ageOpts: { fresh: 20 * 60, stale: B.FRESH_S } });   // bars come ~hourly: LIVE < 20 min, STALE after 80
+    dAge = cd.age; dTitle = cd.head.querySelector('.x-card__title');
+    const src = el('small', 'xch-src', st.demo ? 'fixture' : 'PC'); cd.head.insertBefore(src, dAge ? dAge.el : null);
+    age.hidden = true;                                           // the card's chip is the ONE age
+    if (DS.ibtn && DS.icon) { const ic = DS.icon('layers'); if (ic) { d3.textContent = ''; d3.appendChild(ic); d3.appendChild(el('span', 'xch-3dl', '3D')); } }
+    cd.body.append(head, box, tog, foot); root.appendChild(cd.el);
+  } else root.append(head, box, tog, foot);
   const gF = cv.getContext('2d'), gB = cvB.getContext('2d');
   let g = gF;
 
@@ -207,6 +218,8 @@ function mount(root, ctx) {
   function words() {
     const n = st.src.length, p = st.post;
     box.classList.toggle("empty", !n); leg.hidden = !n; tog.hidden = !n;
+    if (dTitle) dTitle.lastChild.textContent = 'NQ · ' + st.tf / 60 + ' min';
+    if (dAge && !st.demo) dAge.set(n ? Math.min(num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), st.src[n - 1].t + (num(p.tf) || 300)) * 1000 : null);
     if (!n) {
       age.className = 'xch-age x-age x-age--old x-age--none none';
       ageT.textContent = st.why === 'offline' ? 'no connection' : 'no bars'; ageS.textContent = '';
@@ -232,7 +245,7 @@ function mount(root, ctx) {
     const hole = st.gaps.filter((x) => !x.closed);
     if (hole.length) parts.push(hole.length + ' feed gap' + (hole.length > 1 ? 's' : ''));
     if (st.tr.open.length) parts.push(st.tr.open.length + ' open trade' + (st.tr.open.length > 1 ? 's' : ''));
-    parts.push('hold = prices · pinch = zoom');
+    parts.push('hold for prices');
     foot.textContent = parts.join(' · ');
   }
 
@@ -288,13 +301,13 @@ function mount(root, ctx) {
     draw();
   }
   function text(t, x, y, color, font, align, base0) {
-    g.fillStyle = color; g.font = font || '600 11px system-ui, -apple-system, sans-serif'; g.textAlign = align || 'left'; g.textBaseline = base0 || 'middle'; g.fillText(t, x, y);
+    g.fillStyle = color; g.font = font || '600 11px ' + FF; g.textAlign = align || 'left'; g.textBaseline = base0 || 'middle'; g.fillText(t, x, y);
   }
   function pill(t, x, y, fill, ink, align) {
-    g.font = '700 11px system-ui, -apple-system, sans-serif';
+    g.font = '700 11px ' + FF;
     const w = g.measureText(t).width + 10, x0 = align === 'right' ? x - w : x;
     g.fillStyle = fill; roundRect(x0, y - 9, w, 18, 5); g.fill();
-    text(t, x0 + 5, y + 0.5, ink, '700 11px system-ui, -apple-system, sans-serif');
+    text(t, x0 + 5, y + 0.5, ink, '700 11px ' + FF);
     return w;
   }
   function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -330,8 +343,8 @@ function mount(root, ctx) {
       const flush = () => { if (!run) return; const xa = xOf(run.a) - st.bw / 2, xb = xOf(run.b) + st.bw / 2;
         const sg = g.createLinearGradient(0, TOP, 0, TOP + PH); sg.addColorStop(0, SESS_TINT[run.k].replace(/[\d.]+\)$/, (m) => Math.min(0.3, parseFloat(m) * 2.6) + ')')); sg.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = sg; g.fillRect(xa, TOP, xb - xa, PH); g.fillStyle = SESS_INK[run.k]; g.globalAlpha = 0.7; g.fillRect(xa, TOP, xb - xa, 2); g.globalAlpha = 1;
-        const nm = { asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' }[run.k], lx = Math.max(xa, sEnd) + 5; g.font = '800 9.5px system-ui, sans-serif'; const lw = g.measureText(nm).width;
-        if (lx + lw < xb - 2) { text(nm, lx, TOP + 10, SESS_INK[run.k], '800 9.5px system-ui, sans-serif'); sEnd = lx + lw + 4; } };
+        const nm = { asia: 'ASIA', london: 'LONDON', ny: 'NEW YORK' }[run.k], lx = Math.max(xa, sEnd) + 5; g.font = '800 9.5px ' + FF; const lw = g.measureText(nm).width;
+        if (lx + lw < xb - 2) { text(nm, lx, TOP + 10, SESS_INK[run.k], '800 9.5px ' + FF); sEnd = lx + lw + 4; } };
       for (let i = i0; i <= i1; i += 1) {
         const k = B.sessionOf(st.bars[i].t);
         if (run && run.k === k && i === run.b + 1) run.b = i; else { flush(); run = k ? { k, a: i, b: i } : null; }
@@ -355,11 +368,11 @@ function mount(root, ctx) {
         g.fillStyle = C.news; g.fillRect(x, TOP, wdt, PH);
         vline(x, TOP, TOP + PH, C.newsE, [3, 3]);
         const nl = 'NEWS ' + e.hm + (e.more ? ' +' + e.more : '') + (st.bw > 7 ? ' ' + e.title.slice(0, 16) : '');
-        g.font = '700 9.5px system-ui, sans-serif'; const nr = x + 3 + g.measureText(nl).width > PW - 2;
+        g.font = '700 9.5px ' + FF; const nr = x + 3 + g.measureText(nl).width > PW - 2;
         const nw = g.measureText(nl).width, nx0 = nr ? x - 3 - nw : x + 3; let ny = (S.volH ? S.volTop : TOP + PH) - 8;
         for (let k = 0; k < 8 && nUsed.some((u) => nx0 < u.x + u.w + 4 && nx0 + nw + 4 > u.x && Math.abs(u.y - ny) < 12); k += 1) ny -= 13;
         nUsed.push({ x: nx0, w: nw, y: ny });
-        text(nl, nr ? x - 3 : x + 3, ny, C.gold, '700 9.5px system-ui, sans-serif', nr ? 'right' : 'left');
+        text(nl, nr ? x - 3 : x + 3, ny, C.gold, '700 9.5px ' + FF, nr ? 'right' : 'left');
       }
     }
     // feed gaps (red) and market closes (quiet); their labels are placed after the level tags (never stacked)
@@ -397,26 +410,26 @@ function mount(root, ctx) {
         const near = tags.find((t) => Math.abs(t.y - y) < 12);       // close levels share one tag ("Asia H · NY H"), never stacked text
         if (near) near.t.push(short); else tags.push({ y, x: xa + 3, col, t: [short] });
       }
-      for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px system-ui, sans-serif'; const w = g.measureText(s0).width + 6; used.push({ x: t.x - 2, y: t.y - 13, w, h: 11 });
-        g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px system-ui, sans-serif'); }
+      for (const t of tags) { const s0 = t.t.join(' · '); g.font = '700 9.5px ' + FF; const w = g.measureText(s0).width + 6; used.push({ x: t.x - 2, y: t.y - 13, w, h: 11 });
+        g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(t.x - 2, t.y - 13, w, 11); text(s0, t.x + 1, t.y - 7, t.col, '700 9.5px ' + FF); }
       for (const s of st.lv.sweeps) {
         const fi = Math.floor(idxOf(st.bars, s.t, st.tf)); if (fi < i0 || fi > i1) continue;
         const x = xOf(fi), y = S.y(s.price) + (s.side > 0 ? -8 : 8);
         g.fillStyle = C.gold; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill();
         if (!RM) { g.shadowColor = C.gold; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; }
-        text('sweep', x + 7, y, C.gold, '800 9.5px system-ui, sans-serif');
+        text('sweep', x + 7, y, C.gold, '800 9.5px ' + FF);
       }
     }
-    g.font = '700 9.5px system-ui, sans-serif';
+    g.font = '700 9.5px ' + FF;
     for (const L of gapLab) {
       const w = g.measureText(L.t).width + 4; let y = TOP + 28;
       const hit = (yy) => used.some((u) => L.x < u.x + u.w && L.x + w > u.x && yy - 6 < u.y + u.h && yy + 6 > u.y);
       for (let k = 0; k < 30 && hit(y); k += 1) y += 13;
       used.push({ x: L.x, y: y - 6, w, h: 12 });
       g.fillStyle = 'rgba(7,5,11,0.7)'; g.fillRect(L.x - 2, y - 6, w, 12);
-      text(L.t, L.x, y, C.dn, '700 9.5px system-ui, sans-serif');
+      text(L.t, L.x, y, C.dn, '700 9.5px ' + FF);
     }
-    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px system-ui, sans-serif', 'center');
+    if (st.demo) text('DEMO DATA', PW / 2, TOP + PH * 0.55, 'rgba(241,193,75,0.10)', '900 34px ' + FF, 'center');
     // candles (other days greyed, the forming bar hollow, everything grey when the feed is stale)
     const bw = st.bw, body = Math.max(1, Math.min(bw * 0.68, bw - 1.5));
     const P = { up: new Path2D(), dn: new Path2D(), upO: new Path2D(), dnO: new Path2D(), wUp: new Path2D(), wDn: new Path2D(), wUpO: new Path2D(), wDnO: new Path2D() };
@@ -477,11 +490,11 @@ function mount(root, ctx) {
         }
       }
       for (const L of lab) {
-        g.font = '800 11px system-ui, sans-serif';
+        g.font = '800 11px ' + FF;
         const w = g.measureText(L.t).width + 8;
         g.save(); g.fillStyle = 'rgba(7,5,11,0.88)'; if (!RM) { g.shadowColor = L.good ? C.up : C.dn; g.shadowBlur = 8; } roundRect(L.x - w / 2, L.y - 9, w, 18, 9); g.fill(); g.restore();
         g.strokeStyle = L.good ? 'rgba(119,219,137,0.7)' : 'rgba(255,93,115,0.7)'; g.lineWidth = 1; roundRect(L.x - w / 2, L.y - 9, w, 18, 9); g.stroke();
-        text(L.t, L.x, L.y + 0.5, L.good ? C.up : C.dn, '800 11px system-ui, sans-serif', 'center');
+        text(L.t, L.x, L.y + 0.5, L.good ? C.up : C.dn, '800 11px ' + FF, 'center');
       }
     }
     // the last price line
@@ -492,14 +505,14 @@ function mount(root, ctx) {
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(PW, 0, AX_R, st.h);
     vline(PW, TOP, TOP + PH, C.line);
     const lyy = S.y(st.bars[n - 1].c), cyy0 = st.cross ? Math.max(TOP, Math.min(TOP + PH, st.cross.y)) : -99;
-    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10.5px system-ui, sans-serif'); }
+    for (let p = Math.ceil(S.lo / step) * step; p <= S.hi; p += step) { const y = S.y(p); if (y > TOP + 8 && y < TOP + PH - 4 && Math.abs(y - lyy) > 13 && Math.abs(y - cyy0) > 13) text(step >= 1 ? Math.round(p).toLocaleString('en-US') : fmt(p), PW + 6, y, C.axis, '600 10.5px ' + FF); }
     // the right-edge price label: pulses when the price changes
     const age0 = ts - st.pulseT, pulse = !RM && age0 < 900 ? 1 - age0 / 900 : 0;
     g.save();
     if (pulse) { g.shadowColor = lcol; g.shadowBlur = 18 * pulse; }
     g.fillStyle = lcol; roundRect(PW + 2, ly - 10, AX_R - 4, 20, 5); g.fill();
     g.restore();
-    text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 11px system-ui, sans-serif', 'center');
+    text(fmt(last.c), PW + AX_R / 2, ly + 0.5, '#000', '800 11px ' + FF, 'center');
     // the time axis
     g.fillStyle = st.d3 ? 'rgba(7,5,11,0.86)' : C.bg; g.fillRect(0, TOP + PH, st.w, AX_B);
     hline(TOP + PH, 0, PW, C.line);
@@ -510,7 +523,7 @@ function mount(root, ctx) {
       if (mins % stepM !== 0) continue;
       const x = xOf(i); if (x < 16 || x > PW - 16) continue;
       vline(x, TOP + PH, TOP + PH + 4, C.line);
-      text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px system-ui, sans-serif', 'center');
+      text(p.hm === '00:00' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][p.wd] : p.hm, x, TOP + PH + AX_B / 2 + 1, C.axis, '600 10px ' + FF, 'center');
     }
     // the crosshair
     const X = st.cross;
@@ -520,18 +533,18 @@ function mount(root, ctx) {
       hline(cy, 0, PW, 'rgba(235,233,241,0.55)', [3, 3]);
       g.fillStyle = C.violet; roundRect(PW + 2, cy - 10, AX_R - 4, 20, 5); g.fill();
       const tick = num(st.post && st.post.tick) || 0.25, cpT = Math.round(S.p(cy) / tick) * tick;   // a real price: on the 0.25 grid
-      text(fmt(cpT), PW + AX_R / 2, cy + 0.5, '#fff', '800 11px system-ui, sans-serif', 'center');
+      text(fmt(cpT), PW + AX_R / 2, cy + 0.5, '#fff', '800 11px ' + FF, 'center');
       // $ / pts at the finger: from the last close (per micro, MNQ $2 a point); with an open trade, that trade's $ at this price
       const cp = cpT, dp = cp - st.bars[n - 1].c, og = st.tr.groups[0];
       const cxT = (dp >= 0 ? '+' : '') + fmt(dp) + ' pts · ' + (og ? 'open trade ' + B.moneyS((cp - og.e) * og.s * (og.q || 1) * MICRO_USD) : B.moneyS(dp * MICRO_USD) + '/micro');
-      g.font = '800 11px system-ui, sans-serif'; const cw = g.measureText(cxT).width + 14, cx0 = cx > PW / 2 ? 6 : PW - cw - 6, cyy = cy < TOP + 24 ? cy + 16 : cy - 16;
+      g.font = '800 11px ' + FF; const cw = g.measureText(cxT).width + 14, cx0 = cx > PW / 2 ? 6 : PW - cw - 6, cyy = cy < TOP + 24 ? cy + 16 : cy - 16;
       g.fillStyle = 'rgba(22,19,30,0.94)'; roundRect(cx0, cyy - 10, cw, 20, 10); g.fill(); g.strokeStyle = C.violet; g.lineWidth = 1; g.stroke();
-      text(cxT, cx0 + 7, cyy + 0.5, (og ? (cp - og.e) * og.s : dp) >= 0 ? C.up : C.dn, '800 11px system-ui, sans-serif');
+      text(cxT, cx0 + 7, cyy + 0.5, (og ? (cp - og.e) * og.s : dp) >= 0 ? C.up : C.dn, '800 11px ' + FF);
       const b = st.bars[ci], p = B.et(b.t);
       const tl = (p ? p.hm : '') + ' ET';
-      g.font = '700 10.5px system-ui, sans-serif'; const tw = g.measureText(tl).width + 10;
+      g.font = '700 10.5px ' + FF; const tw = g.measureText(tl).width + 10;
       g.fillStyle = C.violet; roundRect(Math.max(0, Math.min(PW - tw, cx - tw / 2)), TOP + PH + 1, tw, AX_B - 2, 4); g.fill();
-      text(tl, Math.max(tw / 2, Math.min(PW - tw / 2, cx)), TOP + PH + AX_B / 2, '#fff', '700 10.5px system-ui, sans-serif', 'center');
+      text(tl, Math.max(tw / 2, Math.min(PW - tw / 2, cx)), TOP + PH + AX_B / 2, '#fff', '700 10.5px ' + FF, 'center');
       legend(b, p);
     } else legend(st.bars[n - 1], B.et(st.bars[n - 1].t));
   }
