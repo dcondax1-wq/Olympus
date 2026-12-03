@@ -139,6 +139,7 @@ def browser():
             check("b. no match says so", "No trade matches" in p.inner_text(".xj-list"))
             p.fill(".xj-search", "")
             p.wait_for_timeout(400)
+            p.wait_for_timeout(500)   # v7: numbers decode in (~300 ms)
             check("b. hero in $ first, R second", re.search(r"^[+-]\$[\d,]+$", p.inner_text(".xj-herov")) is not None and p.inner_text(".xj-heror").endswith("R"))
             # the replay
             first = p.evaluate("NQX.journal.last.S.view[3].id")
@@ -352,7 +353,7 @@ def tunnel_section():
                 p.click(".xjt-hud")
                 p.wait_for_timeout(500)
                 card = p.inner_text(".xjt-card")
-                check(f"g. [{mode}] tap the HUD -> the holo card with the trade's $ and rule", p.is_visible(".xjt-card") and "RULE" in card and "3D replay" in card, card)
+                check(f"g. [{mode}] tap the HUD -> the holo card with the trade's $ and rule", p.is_visible(".xjt-card") and "RULE" in card.upper() and "3D REPLAY" in card.upper(), card)
                 p.click(".xjt-go")
                 p.wait_for_selector(".xj-ov", timeout=5000)
                 check(f"g. [{mode}] the holo card's 3D replay opens the replay of that trade", p.evaluate("NQX.journal.last.S.R.t.id === NQX.journal.last.S.view[4].id"))

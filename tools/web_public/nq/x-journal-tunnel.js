@@ -29,6 +29,7 @@ export function mountTunnel(host, o) {
   const card = h('div', 'xjt-card'); card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Trade');
   stage.appendChild(card);
   wrap.appendChild(stage);
+  try { const D = window.NQX && window.NQX.design; if (D && D.holo) D.holo(stage, { z: 2 }); } catch (_) { /* v6 look */ }
   const ctl = h('div', 'xjt-ctl');
   const older = h('button', 'xjt-btn', 'Newer'); older.type = 'button';
   const slider = h('input', 'xjt-slider'); slider.type = 'range'; slider.min = '0'; slider.max = '0'; slider.step = '0.01'; slider.value = '0'; slider.setAttribute('aria-label', 'Fly through time: newest to oldest');
@@ -48,7 +49,8 @@ export function mountTunnel(host, o) {
     if (!t) { hudV.textContent = '—'; hudS.textContent = 'no trades'; hudV.className = 'xjt-v'; return; }
     if (i === S.focus) return; S.focus = i;
     hudK.textContent = `GATE ${i + 1}/${S.T.length} · ${F.day(t)}`;
-    hudV.textContent = t.open ? 'OPEN' : F.money(t.usd); hudV.className = `xjt-v ${F.tone(t.usd)}`;
+    const hv = t.open ? 'OPEN' : F.money(t.usd); hudV.className = `xjt-v x-num ${F.tone(t.usd)}`;
+    const D = window.NQX && window.NQX.design; if (D && D.decode) { try { D.decode(hudV, hv); } catch (_) { hudV.textContent = hv; } } else hudV.textContent = hv;
     hudS.textContent = `${t.open ? '' : F.rtxt(t.r) + ' · '}${t.acct} · ${t.bot}`;
     hud.setAttribute('aria-label', `Gate ${i + 1} of ${S.T.length}: ${F.day(t)}, ${t.acct}, ${t.open ? 'open' : F.money(t.usd)}. Open the card.`);
     if (!S.dragging) { const p = String(i); if (slider.value !== p && Math.abs(+slider.value - i) > 0.5) slider.value = p; }

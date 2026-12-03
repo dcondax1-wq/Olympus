@@ -451,6 +451,10 @@ function mount(el, ctx) {
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
   head.appendChild(foot0);
   el.appendChild(head);
+  // v7 holo: the head is a z3 holo panel (edge light, HUD brackets, scan line) with a mono micro row of its REAL sources (x-design v7 when loaded)
+  const holo = (node, o) => { try { if (DS && DS.holo) DS.holo(node, o); } catch (_) { /* v6 look */ } };
+  const micro = h('small', 'x-micro xj-micro', 'SRC trades.json · week_review.json · status feed'); head.insertBefore(micro, head.firstChild);
+  holo(head, { z: 3 });
   // v7: the time tunnel (x-journal-tunnel.js, lazy after the first render); its height is held from the start (no layout jump)
   const tunHost = h('div', 'xj-tunhost'); if (c.tunnel !== false) el.appendChild(tunHost);
   const bar = h('div', 'xj-filters');
@@ -520,7 +524,8 @@ function mount(el, ctx) {
   function drawSum() {
     const V = S.view.filter((t) => !t.open), net = V.reduce((s, t) => s + (t.usd || 0), 0), w = V.filter((t) => t.res === 'win'), l = V.filter((t) => t.res === 'loss');
     const gw = w.reduce((s, t) => s + t.usd, 0), gl = -l.reduce((s, t) => s + t.usd, 0), rs = V.map((t) => t.r).filter((v) => num(v) !== null);
-    heroV.textContent = V.length ? money(net) : '—'; heroV.className = `xj-herov ${tone(net)}`;
+    const hv = V.length ? money(net) : '—'; heroV.className = `xj-herov x-num ${tone(net)}`;
+    if (heroV.textContent !== hv) { if (DS && DS.decode && V.length) { try { DS.decode(heroV, hv); } catch (_) { heroV.textContent = hv; } } else heroV.textContent = hv; }   // numbers decode in (v7)
     heroR.textContent = rs.length ? rtxt(rs.reduce((s, v) => s + v, 0)) : ' ';
     heroK.textContent = `net of ${V.length} trade${V.length === 1 ? '' : 's'} listed`;
     const vals = [[V.length ? `${Math.round(w.length / V.length * 100)}%` : '—', ''], [gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '—', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : ''],
@@ -864,6 +869,7 @@ function mount(el, ctx) {
         S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
           rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase() } });
         S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');
+        try { if (DS && DS.parallax) DS.parallax(tunHost, 0.04); } catch (_) { /* no depth scroll */ }
       }).catch(() => { tunHost.hidden = true; }));
     }
   }
@@ -913,7 +919,7 @@ function mount(el, ctx) {
   }
   load().catch(() => { setBadge('OFFLINE', 'old', 'Could not load the trades'); clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
   /** a newer PC feed: reload in place (no remount, no layout jump) */
-  const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
+  const update = (feed) => { c.feed = feed; try { if (DS && DS.scan) DS.scan(head); } catch (_) { /* v6 */ } if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
   const api = { S, update, tunnel: () => S.tun, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
   return api;
 }
