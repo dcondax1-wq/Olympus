@@ -93,16 +93,29 @@
         : H.ringGauge({ radius: RR[i], tube: 0.02, value: 0, color: 'violetMid' });
       holder.add(new T.Mesh(new T.TorusGeometry(RR[i], 0.009, 6, 160), new T.MeshBasicMaterial({ color: '#8a5ad6', transparent: true, opacity: 0.5, depthWrite: false })));   // the full orbit (faint)
       holder.add(ring);
+      ring.rotation.z += i * Math.PI / 2;   // each orbit starts a quarter turn on (the 4 satellites never bunch up; the arc still = the real %)
       var sf = new T.Group(); sf.rotation.z = ring.rotation.z; sf.scale.copy(ring.scale); holder.add(sf);   // the ring's own frame (energyRing starts at 12 o'clock, clockwise),
       var sat = H.glowSprite('violet', 0.34); sat.visible = false; sf.add(sat);   // a sibling, not a child of the mesh (gl's warm-up hides a mesh's children's parent)
       rings.push({ holder: holder, ring: ring, sat: sat, r: RR[i], spin: 0.05 + i * 0.02, tone: '' });
     }
     S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
+    // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
+    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
+    if (rx) rx.classList.add('xc-3d');
+    var pin = function () {
+      var L = E.labels && E.labels.children, top = c.el.offsetTop || 0; if (!L || !VW) return;
+      for (var i = 0; i < rings.length && i < L.length; i++) {
+        var R = rings[i], lb = L[i]; if (!R.sat.visible) { lb.style.visibility = 'hidden'; continue; }
+        R.sat.getWorldPosition(v3); v3.project(c.camera);
+        var x = (v3.x + 1) / 2 * VW, y = (1 - v3.y) / 2 * VH + top;
+        lb.style.visibility = ''; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
+      }
+    };
     apply();
     return {
-      update: function (dt) { g.rotation.y += dt * 0.08; },
-      resize: function (wd, ht) { c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
-      dispose: function () { S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
+      update: function (dt) { g.rotation.y += dt * 0.08; pin(); },
+      resize: function (wd, ht) { VW = wd; VH = ht; c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
+      dispose: function () { if (rx) rx.classList.remove('xc-3d'); S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
     };
   }
   /** the CSS / SVG poster: low power, reduced motion, no WebGL (never blank) */
@@ -170,6 +183,10 @@
     // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
     E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : L ? 'none xc-stand' : 'none');
     decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : '—');
+    var top = E.age.parentNode, want = !has && !L ? E.big.parentNode : S.root.querySelector('.xc-rx-top');   // no report: the chip sits under the '—'
+    if (!has && !L) { if (E.big.nextSibling !== E.age) E.big.parentNode.insertBefore(E.age, E.big.nextSibling); }
+    else if (top !== want && want) want.appendChild(E.age);
+    S.root.querySelector('.xc-reactor').setAttribute('data-day', has ? 'on' : L ? 'wait' : 'none');
     E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : L ? 'Today: loading' : 'Today: no report from today');
     S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
     // the ring labels (mono micro-labels; the same tiles as Accounts)

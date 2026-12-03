@@ -456,3 +456,28 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 /* motion v7 (pc_feed post a task later): the hero number and its age chip keep one box from the stand-in to the value (no 0.007 shift) */
 .xc-reactor .xc-big { display: block; width: 100%; min-height: 1em; line-height: 1; }
 .xc-rx-top .xc-age { min-width: 150px; min-height: 28px; box-sizing: border-box; justify-content: center; }
+
+/* ===== critic v7 r1 ===== */
+/* 1. no report today: the '—' at hero size in glowing mono light, the chip right under it */
+.xc-reactor[data-day="none"] .xc-big { font-size: clamp(64px, 20vw, 96px); color: #cdb8f5; text-shadow: 0 0 18px rgba(157, 89, 238, .85), 0 0 46px rgba(157, 89, 238, .45); }
+.xc-reactor[data-day="none"] .xc-rx-hud > .xc-age { justify-self: center; margin-top: 2px; }
+.xc-reactor[data-day="on"] .xc-big.ok { text-shadow: 0 0 22px rgba(119, 219, 137, .7), 0 0 60px rgba(119, 219, 137, .3); }
+.xc-reactor[data-day="on"] .xc-big.bad { text-shadow: 0 0 22px rgba(255, 107, 129, .7), 0 0 60px rgba(255, 107, 129, .3); }
+/* 2. with the 3D core: each account rides its satellite (labels pinned per frame); the chip grid only for the poster */
+.xc-reactor.xc-3d .xc-rx-labels { position: absolute; inset: 0; display: block; pointer-events: none; }
+.xc-reactor.xc-3d .xc-rl { position: absolute; left: 0; top: 0; padding: 2px 7px; gap: 4px; border-radius: 8px; background: rgba(5, 3, 10, .62); border-color: rgba(157, 89, 238, .55);
+  box-shadow: 0 0 10px rgba(157, 89, 238, .25); will-change: transform; white-space: nowrap; }
+.xc-reactor.xc-3d .xc-rl b { font-size: 12px; } .xc-reactor.xc-3d .xc-rl small { font-size: 9px; letter-spacing: .08em; }
+.xc-reactor.xc-3d { min-height: 380px; }
+/* 3. the top bar as a holo strip: glass, bracket corners, mono micro type, the verdict + day glowing (the dock's language) */
+html[data-nqf] #app > header.nqf-top { background: linear-gradient(180deg, rgba(22, 19, 30, .82), rgba(5, 3, 10, .7)); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(157, 89, 238, .38); box-shadow: 0 1px 0 rgba(241, 193, 75, .18), 0 10px 30px -12px rgba(0, 0, 0, .8), 0 0 24px -8px rgba(157, 89, 238, .35); }
+html[data-nqf] #app > header.nqf-top::before, html[data-nqf] #app > header.nqf-top::after { content: ""; position: absolute; bottom: 5px; width: 12px; height: 12px; pointer-events: none; opacity: .75;
+  border-bottom: 1.5px solid var(--x-gold, #f1c14b); }
+html[data-nqf] #app > header.nqf-top::before { left: 6px; border-left: 1.5px solid var(--x-gold, #f1c14b); }
+html[data-nqf] #app > header.nqf-top::after { left: auto; right: 6px; height: 12px; background: none; border-right: 1.5px solid var(--x-gold, #f1c14b); }
+.nqf-verdict, .nqf-pc { background: rgba(5, 3, 10, .55) !important; border: 1px solid rgba(157, 89, 238, .45) !important; letter-spacing: .06em; text-transform: uppercase; }
+.nqf-verdict[data-v="go"] { box-shadow: 0 0 16px rgba(119, 219, 137, .45); border-color: rgba(119, 219, 137, .7) !important; }
+.nqf-verdict[data-v="wait"] { box-shadow: 0 0 16px rgba(241, 193, 75, .4); border-color: rgba(241, 193, 75, .65) !important; }
+.nqf-verdict[data-v="halt"] { box-shadow: 0 0 16px rgba(255, 107, 129, .45); border-color: rgba(255, 107, 129, .7) !important; }
+.nqf-day b { text-shadow: 0 0 12px currentColor; }
