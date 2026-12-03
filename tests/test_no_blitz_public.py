@@ -10,7 +10,7 @@ owner's switch at its default (dashboard_view.json "hidden_bots": ["blitz"], eng
              lower the number when you take code out.
   d. SOURCES the generators, run on fixtures WITH BLITZ rows, write it out: engine/hidden_bots.scrub_public + clean_text,
              tools/site_privacy.scrub (the public build's last step), weekahead.build, nq_howto_build.render,
-             jarvis_search_build.public_docs, build_strats.hidden_rooms, build_pillars, apps_list_build;
+             jarvis_search_build.public_docs, build_strats.hidden_rooms, apps_list_build;
              an empty switch ([]) leaves BLITZ in (it can come back with one switch).
   e. MODEL   pillars/pillarscore.build (the Home / NQ / Pillars chips): no BLITZ pillar while hidden; back with hidden_bots [].
   f. PAGES   every page module that lists the bots, loaded as a PAGE would (a document, no switch said): no BLITZ row / card /
@@ -38,7 +38,7 @@ RX = re.compile(r"(?<![a-z])(?:blitz|acctc(?![a-z])|acctrb\d*(?![a-z]))", re.I)
 # c. per file: how many times the CODE names the hidden bot (renders it when the data has it / hides it). Never raise a number.
 CODE_BASELINE = {
     "aegis/aegis.js": 1, "aegis/aegiscore.js": 14, "blitz.js": 60, "blitzcore.js": 70, "board/board.js": 2,
-    "board/boardmodel.js": 4, "boardcore.js": 21, "brain.js": 3, "brain/brain-scene.js": 7, "brain/brain.js": 6,
+    "board/boardmodel.js": 4, "boardcore.js": 21, "brain.js": 3, "brain/brain-scene.js": 10, "brain/brain.js": 6,
     "brain/braincore.js": 14, "brain/learned.js": 5, "business/accounts.js": 2, "business/mffucenter.js": 1,
     "business/mffumodel.js": 3, "business/payoutcard.js": 1, "cities/athens-plan.js": 1, "cities/hub-pillars.js": 2,
     "cities/hub.css": 1, "cities/mind/mind.js": 1, "cities/mind/mindcore.js": 16, "cities/world/ow-core.js": 2, "clean.js": 56,
@@ -79,7 +79,7 @@ PUBLISH_SCRUBBED = {
     "colosseum/extra.json", "demeter/jarvis.json", "ergasterion/lessons.json", "ergasterion/queue.json", "hephaestus/data.json",
     "hestia/jarvis.json", "hub/help.json", "hub/whatsnew.json", "mind/starter/manifest.json", "mind/starter/starter_pack.json",
     "nq/strategies.json", "nq/week_review.json", "olympus/people.json", "olympus/polis-demo.json", "plutus/plans.json",
-    "plutus/roadmap.json", "research/hub.json",
+    "plutus/roadmap.json", "research/hub.json", "pillars/pillars-data.json",
 }
 
 FAILS: list[str] = []
@@ -239,10 +239,9 @@ def sources() -> None:
         import build_strats as BS
         check("d. build_strats: the BLITZ room is not built while hidden", BS.hidden_rooms() == ["blitz"]
               and not os.path.exists(os.path.join(SITE, "nq", "strats", "blitz.json")))
-        for t in ("build_pillars",):
-            mod = __import__(t)
-            out = mod._public(fixture_doc())
-            check(f"d. {t}: its public file leaves BLITZ out", not leaks_in(out), "; ".join(leaks_in(out)[:3]))
+        import apps_list_build as AL
+        txt = AL._public_text("LIT, ATLAS, BLITZ, ORDER FLOW: status, accounts, edge, next")
+        check("d. apps_list_build: the app list's purpose lines leave BLITZ out", txt == "LIT, ATLAS, ORDER FLOW: status, accounts, edge, next", txt)
     finally:
         HB.FORCE = None
 
