@@ -14,6 +14,10 @@
 .xch-age.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--x-mint); vertical-align: 1px; animation: xchBlink 2s ease-in-out infinite; }
 .xch-age.warm, .xch-age.demo { color: var(--x-gold); }
 .xch-age.old { color: var(--x-red); }
+.xch-age { height: auto; min-height: 28px; display: inline-block; line-height: 1.3; padding: 4px 12px; white-space: normal; letter-spacing: 0; text-transform: none; }
+.xch-ages { display: block; }
+.xch-age::before { display: none; }
+.xch-ages { font-size: 10px; font-weight: 600; color: var(--x-mute); letter-spacing: 0.02em; }
 .xch-age.none { color: var(--x-mute); }
 .xch-live { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--x-gold); background: rgba(7, 5, 12, 0.85); color: var(--x-gold);
   font: 800 14px/1 inherit; font-family: inherit; box-shadow: 0 0 16px rgba(241, 193, 75, 0.3); cursor: pointer; touch-action: manipulation; }

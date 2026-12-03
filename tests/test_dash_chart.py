@@ -46,8 +46,8 @@ def test_static():
           not re.search(r"BLITZ|acctc|acctrb|mffu50k_eval|\w@\w|cyan|#0ff\b|#00ffff|#22d3ee|olive|brown", js + css + demo, re.I))
     check("a. the module draws fixture data only in demo mode (NS.chartDemo read behind st.demo); the demo post says src 'demo' and the badge says DEMO",
           js.count("NS.chartDemo") == 4 and "st.demo ? 'DEMO" in js and "src: 'demo'" in demo and "sym: 'NQ DEMO'" in demo)
-    check("a. the module mounts as window.NQX.chart.mount(el, ctx) and reuses nqbars.js (the page's real feed rules: parse, unpack, levels, freshness)",
-          "NS.chart = { mount" in js and "from './nqbars.js?v=b2'" in js and "B.parseVerified" in js and "B.freshness" in js and "B.levels" in js)
+    check("a. the module mounts as window.NQX.chart.mount(el, ctx) and reuses nqbars.js (the real feed rules: parse, unpack, levels) and shows ONE age (the newest bar), source in small text",
+          "NS.chart = { mount" in js and "from './nqbars.js?v=b2'" in js and "B.parseVerified" in js and "B.levels" in js and js.count("ageT.textContent") == 2)
     check("a. CPU: frames only on demand (no setInterval drawing), polls skip a hidden tab, ResizeObserver; reduced motion = no pulse, no momentum",
           "document.hidden" in js and "ResizeObserver" in js and "prefers-reduced-motion" in js and js.count("requestAnimationFrame(frame)") == 1 and "!RM" in js)
 

@@ -119,16 +119,20 @@ function mount(root, ctx) {
     right: 0, bw: 9, follow: true, cross: null, show: { sess: true, lv: true, tr: true, news: true }, lastPx: null, pulseT: 0, demo: !!ctx.demo,
     w: 0, h: 0, raf: 0, mom: 0, alive: true, fetchedAt: 0, busy: false };
   root.textContent = '';
-  root.classList.add('xch');
+  root.classList.add('xch', 'x-root');
+  // the v5 design tokens (x-design.css) when the page has them; the OLYMPUS NIGHT values above otherwise
+  try { const cs = getComputedStyle(root), tk = (n) => cs.getPropertyValue(n).trim();
+    for (const [k, n] of [['up', '--x-up'], ['dn', '--x-dn-line'], ['gold', '--x-gold'], ['violet', '--x-violet'], ['line', '--x-line']]) if (/^#[0-9a-f]{3,8}$/i.test(tk(n))) C[k] = tk(n); } catch (e) { /* the defaults */ }
   // the head: timeframe switch, data age, Live
   const head = el('div', 'xch-head');
-  const seg = el('div', 'xch-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Candle size');
+  const seg = el('div', 'xch-seg x-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Candle size');
   const segBtns = {};
   for (const x of [60, 300, 900]) {
-    const b = el('button', 'xch-tf', x / 60 + 'm'); b.type = 'button'; b.dataset.tf = String(x); b.setAttribute('aria-pressed', String(x === st.tf));
+    const b = el('button', 'xch-tf x-seg__btn', x / 60 + 'm'); b.type = 'button'; b.dataset.tf = String(x); b.setAttribute('aria-pressed', String(x === st.tf)); b.setAttribute('aria-selected', String(x === st.tf));
     b.addEventListener('click', () => setTf(x)); seg.appendChild(b); segBtns[x] = b;
   }
-  const age = el('span', 'xch-age none', 'Loading the PC’s bars…'); age.setAttribute('role', 'status');
+  const age = el('span', 'xch-age x-age x-age--none'); age.setAttribute('role', 'status');
+  const ageT = el('span', 'xch-aget', 'Loading the PC’s bars…'), ageS = el('small', 'xch-ages'); age.append(ageT, ageS);
   const live = el('button', 'xch-live', 'Live ▸'); live.type = 'button'; live.hidden = true; live.setAttribute('aria-label', 'Back to the newest bar');
   live.addEventListener('click', () => { st.follow = true; st.mom = 0; fit(); clampRight(); draw(); });
   head.append(seg, age, live);
@@ -168,7 +172,7 @@ function mount(root, ctx) {
   function rebuild() {
     st.bars = aggregate(st.src, st.tf);
     st.gaps = gaps(st.bars, st.tf);
-    for (const x of [60, 300, 900]) segBtns[x].setAttribute('aria-pressed', String(x === st.tf));
+    for (const x of [60, 300, 900]) { segBtns[x].setAttribute('aria-pressed', String(x === st.tf)); segBtns[x].setAttribute('aria-selected', String(x === st.tf)); }
     const last = st.bars[st.bars.length - 1];
     if (last && st.lastPx != null && last.c !== st.lastPx) st.pulseT = performance.now();
     st.lastPx = last ? last.c : null;
@@ -192,20 +196,22 @@ function mount(root, ctx) {
   function words() {
     const n = st.src.length, p = st.post;
     if (!n) {
-      age.className = 'xch-age none';
-      age.textContent = st.why === 'offline' ? 'No connection' : 'No bars';
+      age.className = 'xch-age x-age x-age--none none';
+      ageT.textContent = st.why === 'offline' ? 'No connection' : 'No bars'; ageS.textContent = '';
       msg.hidden = false;
       msg.textContent = st.why === 'offline' ? 'This phone cannot reach the chart feed right now. It tries again every 2 minutes.' : 'The PC has not sent chart bars yet. ' + B.EVERY + '.';
       foot.textContent = '';
       return;
     }
     msg.hidden = true;
-    const dataT = num(p.t) || st.src[n - 1].t + (num(p.tf) || 300), a = Math.max(0, now() - dataT);
-    const F = B.freshness({ state: a <= B.FRESH_S ? 'ok' : 'old', dataT, last: st.src[n - 1].c }, B.pcNow(st.lite), now());
-    age.className = 'xch-age ' + (st.demo ? 'demo' : F.cls);
-    age.textContent = (st.demo ? 'DEMO · ' : '') + F.text;
-    age.title = F.label;
-    st.stale = F.cls === 'old';
+    // ONE age (lead / QA 2026-12-03): the newest bar's, its source in small text
+    const lastT = st.src[n - 1].t, tf0 = num(p.tf) || 300, dataT = Math.min(num(p.t) || lastT + tf0, lastT + tf0), a = Math.max(0, now() - dataT), mins = Math.floor(a / 60);
+    const cls = a < 20 * 60 ? 'fresh' : a <= B.FRESH_S ? 'stale' : 'old';
+    age.className = 'xch-age x-age x-age--' + (st.demo ? 'demo' : cls) + ' ' + (st.demo ? 'demo' : { fresh: 'live', stale: 'warm', old: 'old' }[cls]);
+    ageT.textContent = (st.demo ? 'DEMO · ' : '') + (cls === 'fresh' ? 'LIVE · last bar ' + (mins < 1 ? 'just now' : mins + ' min ago') : 'Last bar ' + B.hm(dataT, now()) + ' · ' + B.ageWords(a) + ' old');
+    ageS.textContent = st.demo ? 'demo fixture' : 'PC NinjaTrader';
+    age.title = 'The newest bar ends ' + B.hm(dataT, now()) + (st.demo ? ' (demo data)' : ', from the PC\u2019s NinjaTrader');
+    st.stale = cls === 'old';
     const parts = [];
     if (!st.src.some((b) => b.v != null)) parts.push('Volume: the PC does not send it yet.');
     const hole = st.gaps.filter((x) => !x.closed);
