@@ -358,6 +358,16 @@ def main() -> int:
         check("c. LIT in a trade (even one the lane skipped): ATLAS blocked", bool(A.lit_opposite(1)))
         b.state = {"model": "lit", "position": None, "lit": {}, "setups": {"short": {"tapped_t": None}}}
         check("c. LIT short setup armed: ATLAS long blocked, short allowed", bool(A.lit_opposite(1)) and A.lit_opposite(-1) is None)
+        # find-bot 2026-12-02: ATLAS's 25K (account B) sent the close of its LONG (open_t already None) but NinjaTrader has not
+        # confirmed it (leg 'closing'): the Rapid's ATLAS must not go SHORT meanwhile (hedge across accounts)
+        b.state = {"model": "lit", "position": None, "lit": {}}
+        keep_ab = getattr(b, "acct_b", None)
+        b.acct_b = type("_AB", (), {"open_t": None, "prov": {}, "closing_open": lambda self: [],
+                                    "adapter": type("_Ad", (), {"legs": [{"status": "closing", "dir": 1, "side": "BUY"}]})()})()
+        check("c. ATLAS 25K's LONG close not confirmed: the Rapid's ATLAS SHORT is refused, LONG allowed",
+              bool(A.lit_opposite(-1)) and A.lit_opposite(1) is None, (A.lit_opposite(-1), A.lit_opposite(1)))
+        b.acct_b = keep_ab
+        b.state = {"model": "lit", "position": None, "lit": {}, "setups": {"short": {"tapped_t": None}}}
         # ATLAS holds a LONG; LIT enters LONG (same side): ATLAS closed first, then LIT's lane routes
         tb = T0 - 900
         A.open_t = tb

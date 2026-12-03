@@ -768,6 +768,14 @@ class RapidAtlas(AB.AccountB):
             pv = ab.prov.get(int(ab.open_t)) or {}
             if int(pv.get("dir") or 0) == -d:
                 return f"ATLAS's 25K holds a {'SHORT' if d == 1 else 'LONG'} position"
+        if ab is not None and ab is not self:
+            # find-bot 2026-12-02: B's close sent (open_t already None) but not confirmed by NinjaTrader: the opposite side
+            # still waits (hedge across accounts), as account C's _leg_opposite does
+            try:
+                if _open_leg(getattr(ab, "adapter", None), -d):
+                    return f"ATLAS's 25K close of its {'SHORT' if d == 1 else 'LONG'} is not confirmed by NinjaTrader yet"
+            except Exception:
+                return "ATLAS's 25K: NinjaTrader state unreadable (fails closed)"
         return None
 
     def news_at(self, now, pre=None, post=None):
