@@ -237,8 +237,44 @@ def part_k():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def part_cap():
+    """WORKLIST #3: MFFU's 5 sim funded in all, counted at the buy gate (display only, the verdict never changes)."""
+    def r(plan, stage, name):
+        return {"name": name, "plan": plan, "stage": stage, "sim": False, "mffu": True}
+    now4 = [r("builder25k", "funded", "A1"), r("builder50k", "eval", "A2"), r("builder25k", "eval", "A3"), r("rapideod25", "eval", "A4")]
+    c = BG.cap_block(now4)
+    check("cap1 today: ATLAS funded + 50K + 25K #2 + Rapid evals = 4 of 5 if all pass, room for 1",
+          c == {"funded": 1, "evals": 3, "all_pass": 4, "cap": 5, "room": 1} and "room for 1 more" in BG.cap_line(c))
+    c6 = BG.cap_block(now4 + [r("rapideod25", "eval", "A5"), r("rapideod25", "eval", "A6")])
+    check("cap2 + 2 Rapid buys = 6 of 5: 'already 1 over, a pass would wait'", c6["room"] == -1 and "1 over" in BG.cap_line(c6))
+    c5 = BG.cap_block(now4 + [r("rapideod25", "eval", "A5")])
+    check("cap3 exactly 5: 'a new eval's pass could NOT be activated'", c5["room"] == 0 and "could NOT" in BG.cap_line(c5))
+    from engine import account_cli as AC
+    fn = AC.funded_cap_note("funded", now4 + [r("rapideod25", "eval", "A5")])
+    check("cap3b account_cli add of a FUNDED account: the sum adds up (2 funded + 4 evals = 6)", fn and fn.startswith(
+          "MFFU funded cap: 2 funded + 4 evals = 6"))
+    sim = BG.cap_block(now4 + [{"name": "Sim101", "plan": "builder25k", "stage": "eval", "sim": True, "mffu": True}])
+    check("cap4 a Sim account never counts", sim["all_pass"] == 4)
+    check("cap5 cap_line(None) is empty (unreadable: nothing shown)", BG.cap_line(None) == "")
+    tmp = tempfile.mkdtemp()
+    try:
+        P = _paths(tmp)
+        _w(P["seed_path"], [{"day": "2026-10-01", "entry_t": i, "r": 0.5} for i in range(40)])
+        _w(P["report_path"], {"rows": []})
+        _w(P["switch"], {"show": True})
+        _w(P["shadow_state"], {"start": "2026-11-02"})
+        g = BG.refresh(trackers=[], rows=now4 + [r("rapideod25", "eval", "A5"), r("rapideod25", "eval", "A6")], **P)
+        t = BG.tiny(g)
+        js = json.dumps(t)
+        check("cap6 refresh: the verdict is untouched (display only), the private line names the cap, tiny fc [6, 5], < 400 B",
+              g["verdict"] == "OK" and "MFFU funded cap: 1 funded + 5 evals = 6 of 5" in g["line"] and "$" not in t["l"]
+              and t["fc"] == [6, 5] and len(js.encode()) < 400)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
-    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_i, part_j, part_k):
+    for f in (part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_i, part_j, part_k, part_cap):
         try:
             f()
         except Exception as e:  # noqa: BLE001
