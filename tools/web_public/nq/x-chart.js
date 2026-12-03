@@ -704,7 +704,12 @@ function mount(root, ctx) {
   });
 
   // ---------------------------------------------------------------- the feed (the page's copy, else our own poll; paused when hidden)
-  const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
+  // ONE shared bars reader (motion 12-03): on the NQ page the chart reads the page's copy (nqchartfeed.js: window.NQCHART + 'nq-bars'),
+  // or the head's early bars request (NQ_EARLY, awaited, never consumed); it never fetches the bars topic itself there. Only a page
+  // with neither (the lab) polls ntfy on its own.
+  const pageNow = () => (window.NQCHART && window.NQCHART.S ? window.NQCHART : null);
+  const shared = !!(window.NQ_EARLY || pageNow());
+  let page = pageNow(), early = false;
   async function getJSON(url, cache) {
     try { const r = await fetch(url, { cache: cache || 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
   }
@@ -717,7 +722,15 @@ function mount(root, ctx) {
     st.busy = true;
     try {
       if (st.demo) { const D = NS.chartDemo; if (D) setPost(D.post(now()), D.lite ? D.lite(now()) : null, ''); return; }
+      page = page || pageNow();
       if (page) { if (page.S.post || page.S.why) setPost(page.S.post, page.S.lite, page.S.why); return; }
+      if (shared) {
+        if (!early) { early = true;
+          const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
+          if (k && E[k]) Promise.resolve(E[k]).then((t) => { const p0 = t ? B.parse(t) : null; if (p0 && !(pageNow() && pageNow().S.post)) setPost(p0, null, ''); }).catch(() => { /* the 'nq-bars' event brings it */ });
+        }
+        return;                                                  // the page's reader brings the bars ('nq-bars')
+      }
       let feed = ctx.feed && typeof ctx.feed === 'object' ? ctx.feed : st.feedDoc;
       if (!feed) feed = st.feedDoc = await getJSON(new URL('../status_feed.json', new URL(base, location.href)).href);
       const urls = B.feedUrls(feed);
@@ -735,9 +748,9 @@ function mount(root, ctx) {
   }
   const onBars = () => poll(true);
   const onVis = () => { if (!document.hidden) { poll(false); words(); draw(); } };
-  if (page) window.addEventListener('nq-bars', onBars);
+  window.addEventListener('nq-bars', onBars);
   document.addEventListener('visibilitychange', onVis);
-  const tick = setInterval(() => { if (!document.hidden) { if (!page || st.demo) poll(false); words(); } }, page ? 30000 : POLL_MS);
+  const tick = setInterval(() => { if (!document.hidden) { if (!shared || st.demo) poll(false); words(); } }, shared ? 30000 : POLL_MS);
   const ageTick = setInterval(() => { if (!document.hidden) words(); }, 30000);
   const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
