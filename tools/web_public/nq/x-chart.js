@@ -27,6 +27,41 @@ const ETC = new Map();
 function etc(t) { let p = ETC.get(t); if (p === undefined) { if (ETC.size > 6000) ETC.clear(); p = B.et(t); ETC.set(t, p); } return p; }
 function sessC(t) { const p = etc(t); if (!p) return null; const m = +p.hm.slice(0, 2) * 60 + +p.hm.slice(3); return m >= 1080 || m < 120 ? 'asia' : m < 480 ? 'london' : m < 1020 ? 'ny' : null; }
 // ------------------------------------------------------------------------------------------------ pure data (node-testable through NQX.chart.pure)
+/** nqbars.levels() with the cached ET parts (motion: the cold Intl call per bar was a 150 ms task at 4x CPU). Same rules: the finished
+ *  sessions' highs / lows ("(part)" when the feed starts after the session began), the PC's pdh / pdl / onh / onl, and the first sweep
+ *  of each level (a later bar trades past it by a tick and closes back inside). Checked against B.levels in tests/test_dash_chart.py. */
+const SESS_NAME = { asia: 'Asia', london: 'London', ny: 'New York' }, SESS_FROM = { asia: 1080, london: 120, ny: 480 };
+const LVN = { pdh: ['PD high', 1], pdl: ['PD low', -1], onh: ['Globex high', 1], onl: ['Globex low', -1] };
+export function levelsFast(bars, post, tick) {
+  const tk = num(tick) || 0.25, out = [], sw = [];
+  if (bars.length < 2) return { levels: out, sweeps: sw };
+  let lo = Infinity, hi = -Infinity; for (const b of bars) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; }
+  const span = Math.max(hi - lo, 1), lv = post && post.lv && typeof post.lv === 'object' ? post.lv : {};
+  for (const k of Object.keys(LVN)) { const p = num(lv[k]); if (p != null && p > lo - 3 * span && p < hi + 3 * span) out.push({ k, label: LVN[k][0], price: p, side: LVN[k][1], i0: 0, part: false, src: 'pc' }); }
+  const ss = [];
+  for (let i = 0; i < bars.length; i += 1) {
+    const k = sessC(bars[i][0]), last = ss[ss.length - 1]; if (!k) continue;
+    if (last && last.k === k && i - last.i1 <= 2 && bars[i][0] - bars[last.i1][0] <= 3 * 3600) last.i1 = i; else ss.push({ k, i0: i, i1: i });
+  }
+  ss.forEach((x, j) => {
+    if (j === ss.length - 1 && x.i1 === bars.length - 1) return;
+    if (x.i1 - x.i0 < 3) return;
+    const p0 = etc(bars[x.i0][0]), first = p0 ? +p0.hm.slice(0, 2) * 60 + +p0.hm.slice(3) : -1, part = x.i0 === 0 && first !== SESS_FROM[x.k];
+    let H = -Infinity, L = Infinity; for (let i = x.i0; i <= x.i1; i += 1) { if (bars[i][2] > H) H = bars[i][2]; if (bars[i][3] < L) L = bars[i][3]; }
+    const nm = SESS_NAME[x.k];
+    out.push({ k: x.k + 'H', label: nm + ' high' + (part ? ' (part)' : ''), price: H, side: 1, i0: x.i1 + 1, part, src: 'bars' });
+    out.push({ k: x.k + 'L', label: nm + ' low' + (part ? ' (part)' : ''), price: L, side: -1, i0: x.i1 + 1, part, src: 'bars' });
+  });
+  for (const L of out) {
+    for (let i = Math.max(1, L.i0); i < bars.length; i += 1) {
+      const b = bars[i];
+      if (L.side > 0 && b[2] >= L.price + tk && b[4] < L.price) { sw.push({ i, price: b[2], side: 1, label: L.label.replace(' (part)', ''), k: L.k }); break; }
+      if (L.side < 0 && b[3] <= L.price - tk && b[4] > L.price) { sw.push({ i, price: b[3], side: -1, label: L.label.replace(' (part)', ''), k: L.k }); break; }
+      if ((L.side > 0 && b[4] > L.price) || (L.side < 0 && b[4] < L.price)) break;
+    }
+  }
+  return { levels: out.slice(0, 8), sweeps: sw };
+}
 /** the post's bars as objects, with volume when the PC sends it (post.vol = one integer per bar, optional; post.v is the format version) */
 export function barsOf(post) {
   const raw = B.unpack(post), v = post && Array.isArray(post.vol) && post.vol.length === raw.length ? post.vol : null;
@@ -178,7 +213,10 @@ function mount(root, ctx) {
   let g = gF;
 
   // ---------------------------------------------------------------- data in
+  // motion: the ET parts of every bar warm up in small slices (40 bars a task) before the first data paint: no long frame on open
+  function warm(list, done) { let i = 0; const step = () => { const e = Math.min(list.length, i + 40); for (; i < e; i += 1) etc(list[i]); if (i < list.length) setTimeout(step, 0); else done(); }; step(); }
   function setPost(post, lite, why) {
+    if (post && !st.warmed) { const ts = B.unpack(post).map((b) => b[0]); st.warmed = true; warm(ts, () => setPost(post, lite, why)); return; }
     if (post) st.post = post;
     if (lite) st.lite = lite;
     if (why != null) st.why = why;
@@ -192,7 +230,7 @@ function mount(root, ctx) {
     const src = st.src, post0 = st.post;
     st.lvT = setTimeout(() => {
       if (src !== st.src) return;
-      const L = B.levels(src.map((b) => [b.t, b.o, b.h, b.l, b.c]), post0, num(post0 && post0.tick) || 0.25);
+      const L = levelsFast(src.map((b) => [b.t, b.o, b.h, b.l, b.c]), post0, num(post0 && post0.tick) || 0.25);
       st.lv = { levels: L.levels.map((x) => ({ ...x, t: src[Math.min(x.i0, src.length - 1)] ? src[Math.min(x.i0, src.length - 1)].t : 0 })),
         sweeps: L.sweeps.map((x) => ({ ...x, t: src[x.i].t })) };
       draw();
@@ -295,7 +333,7 @@ function mount(root, ctx) {
       st.right += (st.snap - st.right) * 0.22;
       if (Math.abs(st.snap - st.right) < 0.05) { st.right = st.snap; st.snap = null; fit(); } else clampRight();
     }
-    paint(ts);
+    const p0 = performance.now(); paint(ts); st.maxF = Math.max(st.maxF || 0, performance.now() - p0);   // motion: the longest paint, for the budget tests
     const pulsing = !RM && ts - st.pulseT < 900;
     if (st.mom || pulsing || st.snap != null) draw();
   }
@@ -666,7 +704,12 @@ function mount(root, ctx) {
   });
 
   // ---------------------------------------------------------------- the feed (the page's copy, else our own poll; paused when hidden)
-  const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
+  // ONE shared bars reader (motion 12-03): on the NQ page the chart reads the page's copy (nqchartfeed.js: window.NQCHART + 'nq-bars'),
+  // or the head's early bars request (NQ_EARLY, awaited, never consumed); it never fetches the bars topic itself there. Only a page
+  // with neither (the lab) polls ntfy on its own.
+  const pageNow = () => (window.NQCHART && window.NQCHART.S ? window.NQCHART : null);
+  const shared = !!(window.NQ_EARLY || pageNow());
+  let page = pageNow(), early = false;
   async function getJSON(url, cache) {
     try { const r = await fetch(url, { cache: cache || 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
   }
@@ -679,7 +722,15 @@ function mount(root, ctx) {
     st.busy = true;
     try {
       if (st.demo) { const D = NS.chartDemo; if (D) setPost(D.post(now()), D.lite ? D.lite(now()) : null, ''); return; }
+      page = page || pageNow();
       if (page) { if (page.S.post || page.S.why) setPost(page.S.post, page.S.lite, page.S.why); return; }
+      if (shared) {
+        if (!early) { early = true;
+          const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
+          if (k && E[k]) Promise.resolve(E[k]).then((t) => { const p0 = t ? B.parse(t) : null; if (p0 && !(pageNow() && pageNow().S.post)) setPost(p0, null, ''); }).catch(() => { /* the 'nq-bars' event brings it */ });
+        }
+        return;                                                  // the page's reader brings the bars ('nq-bars')
+      }
       let feed = ctx.feed && typeof ctx.feed === 'object' ? ctx.feed : st.feedDoc;
       if (!feed) feed = st.feedDoc = await getJSON(new URL('../status_feed.json', new URL(base, location.href)).href);
       const urls = B.feedUrls(feed);
@@ -697,9 +748,9 @@ function mount(root, ctx) {
   }
   const onBars = () => poll(true);
   const onVis = () => { if (!document.hidden) { poll(false); words(); draw(); } };
-  if (page) window.addEventListener('nq-bars', onBars);
+  window.addEventListener('nq-bars', onBars);
   document.addEventListener('visibilitychange', onVis);
-  const tick = setInterval(() => { if (!document.hidden) { if (!page || st.demo) poll(false); words(); } }, page ? 30000 : POLL_MS);
+  const tick = setInterval(() => { if (!document.hidden) { if (!shared || st.demo) poll(false); words(); } }, shared ? 30000 : POLL_MS);
   const ageTick = setInterval(() => { if (!document.hidden) words(); }, 30000);
   const RO = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (RO) RO.observe(cv); else window.addEventListener('resize', resize);
@@ -715,5 +766,5 @@ function mount(root, ctx) {
   return api;
 }
 
-NS.chart = { mount, pure: { barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
+NS.chart = { mount, pure: { levelsFast, barsOf, tfs, aggregate, idxOf, gaps, etEpoch, newsOf, tradesOf, niceStep } };
 try { window.dispatchEvent(new Event('nqx-chart-ready')); } catch (e) { /* mount on load */ }
