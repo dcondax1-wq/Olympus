@@ -176,9 +176,9 @@ def expect(b, name, got, words, dual=False, trade=False, both=False, soft=False,
     """The channel order per set-up, once per channel, and the words. both (night-notify 2026-11-22): a critical problem with no
     Telegram / Discord reaches ntfy AND the Olympus app (engine/alert_bus.send_critical), ntfy first; ALERTS_OFF = the old path.
     w8-tgquiet 2026-12-03 (owner: Telegram = entries, exits, results only): emerg = an emergency, with Telegram set up it goes to
-    ntfy (+ the app when dual / both), never Telegram; info = no phone at all (the dashboard's Updates spot), the bus's set-ups."""
+    ntfy AND the app, never Telegram; info = with Telegram set up no phone at all (the dashboard's Updates spot)."""
     c = chans(got)
-    if info and b.mode in ("telegram", "ntfy"):
+    if info and b.mode == "telegram":                      # no Telegram on the PC (ntfy set-up): ntfy + the app as before
         from engine import updates_feed as UF
         feed = UF.read(path=os.path.join(os.path.dirname(AB.STATE_PATH), "updates_feed.json"))
         check(f"[{b.mode}] {name}: no phone (not an entry / exit / result), a line in the Updates spot",
@@ -362,7 +362,7 @@ def _quiet_part(b):
     check(f"[{b.mode}] quiet: a soft keep-alive line is silent (as on the old path)", got and all(g[2] for g in got), got)
     mp = {"key": f"exec:miss:{int(t)}", "code": "missed", "title": "MISSED TRADE · Zlarior", "body": "not routed"}
     got = run(b, lambda: N.instant_problem(mp, now=t))
-    if b.mode == "off":
+    if b.mode != "telegram":
         check(f"[{b.mode}] quiet: a missed trade rings (problems ring in quiet hours)", got and not any(g[2] for g in got), got)
     else:                                                   # w8-tgquiet: not an entry / exit / result: the Updates spot, no phone
         check(f"[{b.mode}] quiet: a missed trade reaches no phone (the Updates spot)", got == [], got)

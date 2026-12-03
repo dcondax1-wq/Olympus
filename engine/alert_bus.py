@@ -764,7 +764,8 @@ def is_silent(ev: dict, now=None, s: dict | None = None) -> bool:
 #              Telegram only as the LAST resort when neither of them took it (emergency_chat_fallback, default on)
 #   your_call  the "your call" profit-turning line (engine/tp_alert): the private ntfy topic + the Olympus app, never Telegram
 #   info       everything else (feed stale, restarts, clock, updates, readiness, back to normal, digests, channel down): the
-#              dashboard's Updates spot only (engine/updates_feed); other_alerts "phone" = also ntfy + the app, as before
+#              dashboard's Updates spot only (engine/updates_feed); other_alerts "phone" = also ntfy + the app, as before. A PC with
+#              NO Telegram / Discord (the zero-setup path, send_critical) keeps its ntfy + app copies as before (nothing to quiet)
 CHAT = ("telegram", "discord")
 TG_DEFAULT = ("entry", "exit", "result")
 RESULT_KEYS = ("guard:day:", "guard:week:", "life:", "payout:", "payout5:", "paydetect:", "fleet:passed", "fleet:payout",
@@ -922,11 +923,13 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
         silent = is_silent(ev, now=now, s=s)
         order = list(ev.get("only") or channels(cfg))
         way = route(ev, s)                                 # w8-tgquiet: Telegram / Discord carry entries, exits and results only
+        if way == "updates" and not any(cfg.get(c) for c in CHAT):
+            way = "phone"                                  # no Telegram / Discord on this PC (the zero-setup path): as before, plus the line
         res["route"] = way
         last_resort = []
         if way != "chat":
-            if not ev.get("no_updates"):
-                to_updates(ev, title, body, now=now)
+            if not ev.get("no_updates"):                   # next to this delivery's own state file (a script's / test's own folder)
+                to_updates(ev, title, body, now=now, path=os.path.join(os.path.dirname(path), "updates_feed.json") if path else None)
             if way == "updates":
                 res.update(ok=True, receipts={"updates": "updates:feed"}, tries=1)
                 if res["key"] and not ev.get("no_record"):
