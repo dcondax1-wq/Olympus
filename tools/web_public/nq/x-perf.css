@@ -289,3 +289,4 @@ html.x-lowpower .xp-sweep, html.x-calm .xp-sweep { animation: none; }
 .xp-ph--head { height: 130px; } .xp-ph--rib { height: 372px; } .xp-ph--stats { height: 360px; } .xp-ph--cal { height: 259px; }
 .xp-holo { padding-bottom: 28px !important; }
 .xp-ph--rib { height: 408px; } .xp-ph--stats { height: 366px; } .xp-ph--cal { height: 265px; } .xp-ph--foot { height: 107px; }
+.xp-ph--more { height: 68px; } .xp-ph--foot { height: 110px; }
