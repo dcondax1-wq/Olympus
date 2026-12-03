@@ -1028,7 +1028,7 @@ function mount(el, ctx) {
     render(); S.ready = true;
     if (c.tunnel !== false && !S.tunLoading) {
       S.tunLoading = true;
-      idle(() => { loadVix(); return import('./x-journal-tunnel.js?v=1').then((m) => {
+      idle(() => { loadVix(); return import('./x-journal-tunnel.js?v=2').then((m) => {
         S.tun = m.mountTunnel(tunHost, { onReplay: (id) => openReplay(id), fmt: { money, rtxt, tone, day: (t) => `${t.wd} ${shortDay(t.etDay)}`, time: (t) => t.hm,
           rule: (t) => C.whyTxt(t.why), dur: (t) => dur(t.xt - t.t), why: (t) => whyLine(t), month: (t) => monthName(t.month).toUpperCase(), saw: (t) => botSaw(t, S.vix, liveMS()), age: (t) => sawAge(t) } });
         S.tun.set(S.view, S.gap); tunHost.classList.add('is-on');

@@ -50,7 +50,7 @@ export function landOfFile(d) {
 async function loadFile() {
   if (st.file || Date.now() - st.fileTried < 600000) return;
   st.fileTried = Date.now();
-  const t = await getText(new URL('./worlds_bars.json?v=1', import.meta.url).href, 6000, 'no-cache');
+  const t = await getText(new URL('./worlds_bars.json?v=2', import.meta.url).href, 6000, 'no-cache');
   try { st.file = t ? JSON.parse(t) : null; } catch (_) { st.file = null; }
 }
 // gl v7 (dash7-gl API.md): gl owns the world (camera, sky, fog, the horizon session clock, the price ridge). This lane feeds the ridge
@@ -129,7 +129,7 @@ async function pcPrice() {
 async function poll() {
   if (!st.on || document.hidden) return;
   pcPrice().then(() => { if (st.pc) { try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ } } });
-  if (st.demo && !NS.chartDemo) await new Promise((res) => { const s = document.createElement('script'); s.src = new URL('./x-chart-demo.js?v=1', import.meta.url).href; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
+  if (st.demo && !NS.chartDemo) await new Promise((res) => { const s = document.createElement('script'); s.src = new URL('./x-chart-demo.js?v=2', import.meta.url).href; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
   if (st.demo) { const D = NS.chartDemo; st.post = D && D.post ? D.post(Date.now() / 1000) : null; st.why = st.post ? '' : 'demo'; push(); return; }
   const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
   if (page && (page.S.post || page.S.why)) { st.post = page.S.post || null; st.why = page.S.why || ''; if (!st.post) await loadFile(); push(); return; }

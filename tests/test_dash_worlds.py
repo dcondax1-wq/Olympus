@@ -152,8 +152,8 @@ def browser() -> None:
             ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
             ctx.route(re.compile(r"^(?!http://127\.0\.0\.1).*"), lambda r: r.abort())
             page = ('<!doctype html><html data-nqgl-ambient="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                    '<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-worlds.css?v=7"></head><body><section id="w"></section>'
-                    '<script src="x-gl.js?v=2"></script><script type="module" src="x-worlds-land.js?v=2"></script><script type="module" src="x-worlds.js?v=2"></script>'
+                    '<link rel="stylesheet" href="x-gl.css?v=3"><link rel="stylesheet" href="x-worlds.css?v=7"></head><body><section id="w"></section>'
+                    '<script src="x-gl.js?v=2"></script><script type="module" src="x-worlds-land.js?v=3"></script><script type="module" src="x-worlds.js?v=2"></script>'
                     '<script type="module">window.__w = NQX.worlds.mount(document.getElementById("w"), {});</script></body></html>')
             ctx.route(re.compile(r".*/nq/__frame\.html$"), lambda r: r.fulfill(status=200, content_type="text/html", body=page))
             ctx.add_init_script("window.PC_FEED = { fetchLatest: () => Promise.resolve({ price: 21000.25, t: Math.round(Date.now() / 1000) - 120 }) };")   # the PC's live post (QA v8)
