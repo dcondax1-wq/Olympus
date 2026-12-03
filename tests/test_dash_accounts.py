@@ -35,13 +35,13 @@ POST = os.path.join(ROOT, "tests", "fixtures", "nq_home", "real_post_2026-11-27.
 BIZ = os.path.join(ROOT, "tools", "web_public", "business", "accounts.json")
 SMALL = """() => { const out = []; const w = document.createTreeWalker(document.getElementById('wall'), NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent.trim(); if (!t) continue; const e = n.parentElement;
-    if (!e || !e.offsetParent || e.closest('.xa-rmid, .xa-odo-r, .x-age')) continue; const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 12) out.push(t.slice(0, 30) + ' ' + fs); } return out; }"""
+    if (!e || !e.offsetParent || !/(^|\\s)xa-/.test(e.className) || e.closest('.xa-rmid, .xa-odo-r, .x-age')) continue; const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 10.5) out.push(t.slice(0, 30) + ' ' + fs); } return out; }"""
 TAPS = """() => [...document.querySelectorAll('#wall [role=button], #wall button, .x-sheet:not([hidden]) .x-sheet__close')].filter((e) => e.offsetParent)
   .map((e) => e.getBoundingClientRect()).filter((r) => r.width < 43.5 || r.height < 43.5).length"""
 VAULTS = """() => { const t = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? (e.getAttribute('aria-label') && e.classList.contains('xa-odo') ? e.getAttribute('aria-label') : e.textContent) : null; };
-  const ring = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? { v: e.querySelector('.xa-rmid b').textContent, lab: e.querySelector('.xa-rlab').textContent, aria: e.getAttribute('aria-label'), dn: e.classList.contains('xa-t-dn') } : null; };
+  const ring = (x, k) => { const e = x.querySelector('[data-k="' + k + '"]'); return e ? { v: (e.querySelector('.xa-cv') || e.querySelector('.xa-rmid b')).textContent, lab: (e.querySelector('.xa-rlab') || { textContent: '' }).textContent, aria: e.getAttribute('aria-label'), dn: e.classList.contains('xa-t-dn'), hero: e.classList.contains('xa-ring--hero') } : null; };
   return [...document.querySelectorAll('.xa-vault')].map((x) => ({ key: x.dataset.key, stage: x.dataset.stage, name: t(x, 'name'), st: t(x, 'stage'), armed: t(x, 'armed'),
-    bal: t(x, 'bal'), today: t(x, 'today'), src: t(x, 'src'), age: !!x.querySelector('[data-k="src"] .x-age'), room: t(x, 'room'),
+    bal: t(x, 'bal'), today: t(x, 'today'), src: t(x, 'src'), age: !!x.querySelector('[data-k="age"].x-age'), room: t(x, 'room'),
     rRoom: ring(x, 'ring-room'), rGoal: ring(x, 'ring-goal'), rCons: ring(x, 'ring-cons'), rDays: ring(x, 'ring-days'), days: t(x, 'days'), k7: t(x, 'k7'),
     path: [...x.querySelectorAll('.xa-pnode')].map((n) => n.textContent), eta: !!x.querySelector('.xa-peta') })); }"""
 FLEET = """() => Object.fromEntries([...document.querySelectorAll('.xa-fleet [data-k]')].map((e) => [e.dataset.k, e.getAttribute('aria-label') || e.textContent]))"""
@@ -49,7 +49,7 @@ FLEET = """() => Object.fromEntries([...document.querySelectorAll('.xa-fleet [da
 
 def kit_overrides():
     ov = {}
-    for f, br in (("x-design.css", "dash-design"), ("x-design.js", "dash-design"), ("x-gl.css", "dash-gl"), ("x-gl.js", "dash-gl")):
+    for f, br in (("x-design.css", "dash-design"), ("x-design-more.css", "dash-design"), ("x-design.js", "dash-design"), ("x-icons.js", "dash-design"), ("x-gl.css", "dash-gl"), ("x-gl.js", "dash-gl")):
         if os.path.exists(os.path.join(NQ, f)):
             continue
         r = subprocess.run(["git", "show", f"origin/{br}:tools/web_public/nq/{f}"], capture_output=True, cwd=ROOT)
@@ -61,12 +61,12 @@ def kit_overrides():
 def part_a():
     js, css, lab = AK.read(JS), AK.read(CSS), AK.read(LAB)
     check("a. v6 budget: x-accounts.js <= 80 KB, x-accounts.css <= 20 KB", len(js.encode()) <= 80_000 and len(css.encode()) <= 20_000, (len(js.encode()), len(css.encode())))
-    check("a. ONE WebGL context for the page: this lane makes none (no getContext / WebGLRenderer / three import); rings go through NQX.gl; CSS 3D only",
-          not re.search(r"getContext\(|WebGLRenderer|three\.module|new THREE", js) and "window.NQX.gl" in js and "perspective" in css and "preserve-3d" in css)
-    hexes = set(h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b", css + js))
-    bad = [h for h in hexes if h in {"#00ffff", "#22d3ee", "#06b6d4", "#0891b2", "#67e8f9", "#8b4513", "#a0522d", "#808000", "#6b8e23", "#556b2f"}]
-    check("a. OLYMPUS NIGHT: --x-* tokens with the owner's fallbacks (#f1c14b, #77db89, #9d59ee, #4d2e76), no cyan / brown / olive",
-          not bad and "var(--x-" in css and all(c in hexes for c in ("#f1c14b", "#77db89", "#9d59ee", "#4d2e76")), (bad, sorted(hexes)))
+    check("a. ONE WebGL context for the page: this lane makes none (no getContext / WebGLRenderer / three import); rings go through NQX.gl.view; tilt = design's CSS 3D",
+          not re.search(r"getContext\(|WebGLRenderer|three\.module|new THREE", js) and "window.NQX.gl" in js and "tilt: true" in js)
+    hexes = re.findall(r"#[0-9a-fA-F]{3,8}\b", css) + re.findall(r"'#[0-9a-fA-F]{6}'", js)
+    sizes = [x for x in re.findall(r"font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px", css) if x not in ("11", "14", "18", "24")]
+    check("a. design v6 rule 1: --x-* tokens only (no raw hex in x-accounts.css / the ring colours), type on the 5 roles (11 / 14 / 18 / 24 or --x-t-*)",
+          not hexes and not sizes and "var(--x-t-body)" in css, (hexes, sizes))
     check("a. reduced motion: every animation / transition off and the 3D tilt flattened", "@media (prefers-reduced-motion: reduce)" in css and "animation: none !important" in css and "transform: none !important" in css)
     check("a. text only through textContent (no innerHTML / insertAdjacentHTML / document.write)", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js + lab))
     imps = re.findall(r"from '\./([a-z_0-9]+)\.js", js)
@@ -99,10 +99,11 @@ def part_b(br, origin):
     check("b. fleet odometers: room $900, evals +$2,040, banked $0, net -$315, spent $295-$315 (ledger), today +$390",
           F.get("f-room") == "$900" and F.get("f-evals") == "+$2,040" and F.get("f-banked") == "$0" and F.get("f-net") == "-$315" and F.get("f-today") == "+$390"
           and "$295-$315" in p.evaluate("document.querySelector('.xa-fleet').textContent"), F)
-    odo = p.evaluate("""() => { const o = document.querySelector('[data-k="f-evals"]'), r = o.querySelector('.xa-odo-r').getBoundingClientRect();
-      return [...o.querySelectorAll('.xa-dg')].map((d) => { const s = d.querySelector('.xa-strip'), want = s.parentNode.getBoundingClientRect(); const seen = [...s.children].find((c) => Math.abs(c.getBoundingClientRect().top - want.top) < 2);
-        return seen ? seen.textContent : '?'; }).join(''); }""")
-    check("b. the odometer settles on the real digits (2040 in +$2,040)", odo == "2040", odo)
+    p.wait_for_timeout(1200)
+    hero = p.evaluate("() => { const h = document.querySelector('.xa-hero0'); return { hero: !!h && h.classList.contains('x-hero'), txt: h.querySelector('.x-big__usd').textContent, age: !!h.querySelector('.x-age'),"
+                      " head: !!document.querySelector('.xa-fleet .x-sechead'), tiles: document.querySelectorAll('.xa-fleet .x-tile').length }; }")
+    check("b. design v6: a section head, ONE hero (funded room $900, settled, with its age chip), 4 stat tiles",
+          hero["hero"] and hero["txt"] == "$900" and hero["age"] and hero["head"] and hero["tiles"] == 4, hero)
     z, a, r = T["zlarior"], T["atlas"], T["rapid1"]
     check("b. Builder 50K: $51,240, room $1,860, $1,760 to pass, no best-day rule -> the days ring, ARMED",
           z["bal"].startswith("$51,240") and z["room"] == "$1,860" and z["rGoal"]["v"] == "$1,760" and z["rCons"] is None and z["rDays"] and z["armed"] == "ARMED", z)
@@ -111,12 +112,12 @@ def part_b(br, origin):
     check("b. ATLAS payout path: today +$890 -> $250 at $1,350 -> $1,000 at $2,100; no ETA without the PC's payout card",
           len(a["path"]) == 3 and "+$890" in a["path"][0] and "$250" in a["path"][1] and "$1,350" in a["path"][1] and "$1,000" in a["path"][2] and "$2,100" in a["path"][2] and not a["eta"], a["path"])
     check("b. Rapid: 43% vs 30% (red), 3/4 days, ON", r["rCons"]["v"] == "43%" and r["rCons"]["dn"] and r["days"] == "3/4" and r["armed"] == "ON", r)
-    check("b. phone: no sideways scroll, wall text >= 12 px, taps >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0, (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
+    check("b. phone: no sideways scroll, the lane's own text >= the 11 px caption role (the kit's labels are design's), taps >= 44 px", AK.no_sideways(p) and not p.evaluate(SMALL) and p.evaluate(TAPS) == 0, (p.evaluate(SMALL)[:6], p.evaluate(TAPS)))
     p.mouse.move(120, 520)
-    tilt = p.evaluate("getComputedStyle(document.querySelector('.xa-grid')).perspective !== 'none' && getComputedStyle(document.querySelector('.xa-vault')).transformStyle")
-    check("b. CSS 3D: the grid has perspective, the vaults preserve-3d", tilt == "preserve-3d", tilt)
+    tilt = p.evaluate("() => ({ c: [...document.querySelectorAll('.xa-vault')].every((v) => v.classList.contains('x-card') && v.classList.contains('x-tilt')), ico: document.querySelectorAll('.xa-vault svg.x-ico').length })")
+    check("b. every vault is a design glass card with the CSS 3D tilt and design's icons", tilt["c"] and tilt["ico"] >= 4, tilt)
     p.wait_for_timeout(1500)
-    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-rings')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
+    g = p.evaluate("""() => ({ modes: [...document.querySelectorAll('.xa-main')].map((r) => r.__nqgl ? r.__nqgl.handle.mode : null),
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
           g["st"] is not None and all(m in ("3d", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
@@ -135,6 +136,7 @@ def part_b(br, origin):
     p.keyboard.press("Escape")
     p.wait_for_timeout(450)
     check("b. Escape closes the sheet", p.evaluate("document.querySelector('.x-sheet.xa-sheet').hidden"))
+    off = [u for u in off if not re.match(r"https://fonts\.(googleapis|gstatic)\.com/", u)]   # Google Fonts: allowed by the brief (design's Space Grotesk)
     check("b. nothing off the site, no console error, CLS < 0.05", not off and not errs and p.evaluate("window.__cls") < 0.05, (off[:3], errs[:3], p.evaluate("window.__cls")))
     ctx.close()
 
@@ -203,11 +205,42 @@ def part_g(br, origin):
         d.pop(k, None)
     ctx, p, errs, off = lab(br, origin)
     mount_with(p, json.dumps(d), AK.read(BIZ))
-    o = p.evaluate("""() => ({ chips: [...document.querySelectorAll('.xa-vault [data-k="src"] .x-age')].map((c) => [c.className, c.textContent]),
+    o = p.evaluate("""() => ({ chips: [...document.querySelectorAll('.xa-vault [data-k="age"]')].map((c) => [c.className, c.textContent]),
       ban: document.querySelector('.xa-banner') ? Math.round(document.querySelector('.xa-banner').getBoundingClientRect().height) : 0 })""")
     check("g. no report time -> no green / '0s ago' chip on any vault, the banner is one line (<= 40 px)",
-          o["chips"] and all("fresh" not in c and "0s" not in t for c, t in o["chips"]) and o["ban"] <= 40, o)
+          o["chips"] and all("fresh" not in c and "LIVE" not in t and "0s" not in t for c, t in o["chips"]) and o["ban"] <= 40, o)
     check("g. no console error", not errs, errs[:3])
+    ctx.close()
+
+
+def part_h(br, origin):
+    """motion r1: mounting moves nothing. A slow feed keeps the skeleton up; the swap to the real vaults must not shift the page (CLS < 0.05)"""
+    ctx, p, errs, off = lab(br, origin)
+    p.evaluate("""() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift' });
+      const w = document.getElementById('wall'); window.__wall.destroy(); window.__wall = window.NQX.accounts.mount(w, { base: './', demo: true }); }""")
+    p.wait_for_selector(".xa-vault", timeout=30000)
+    p.wait_for_timeout(900)
+    o = p.evaluate("() => ({ cls: window.__cls, svg: [...document.querySelectorAll('.xa-rsvg')].every((s) => +s.getAttribute('width') > 0 && Math.round(s.getBoundingClientRect().width) === +s.getAttribute('width')) })")
+    check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
+    ctx.close()
+
+
+def part_i(br, origin):
+    """critic r1: Room is the ONE hero ring (124 px), the rest are 46 px chips; an account with no numbers is a short row, not a card of dashes"""
+    d = json.loads(AK.read(POST))
+    d.pop("accounts", None)
+    d["life"]["acc"].pop("rapid", None)
+    d["mf"]["a"] = [r for r in d["mf"]["a"] if r.get("id") != "rapid"]
+    ctx, p, errs, off = lab(br, origin)
+    o0 = p.evaluate("""() => [...document.querySelectorAll('.xa-vault')].map((v) => ({ hero: v.querySelectorAll('.xa-ring--hero').length, big: v.querySelector('.xa-ring--hero svg') ? v.querySelector('.xa-ring--hero svg').getBoundingClientRect().width : 0,
+      chips: v.querySelectorAll('.xa-chip').length, chipW: [...v.querySelectorAll('.xa-chip svg')].map((s) => Math.round(s.getBoundingClientRect().width)) }))""")
+    check("i. every vault: ONE hero ring (Room, 124 px) + 2 chips with 46 px rings", all(x["hero"] == 1 and round(x["big"]) == 124 and x["chips"] == 2 and x["chipW"] == [46, 46] for x in o0), o0)
+    mount_with(p, json.dumps(d), AK.read(BIZ))
+    o = p.evaluate("""() => { const v = document.querySelector('.xa-vault[data-key="rapid1"]'); return v ? { mini: v.classList.contains('xa-mini'), h: Math.round(v.getBoundingClientRect().height),
+      rings: v.querySelectorAll('.xa-ring').length, txt: v.textContent, marks: v.querySelectorAll('.x-age, .xa-arm').length } : null; }""")
+    check("i. no numbers -> one short row ('not reported', <= 80 px, no rings), ONE status mark (the age chip)",
+          o and o["mini"] and o["h"] <= 80 and o["rings"] == 0 and "not reported" in o["txt"] and o["marks"] <= 2, o)
+    check("i. no console error", not errs, errs[:3])
     ctx.close()
 
 
@@ -215,9 +248,9 @@ def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
     p.wait_for_timeout(200)
-    o = p.evaluate("""() => ({ tf: getComputedStyle(document.querySelector('.xa-vault')).transform, rx: document.querySelector('.xa-vault').style.getPropertyValue('--rx'),
+    o = p.evaluate("""() => ({ tf: getComputedStyle(document.querySelector('.xa-vault')).transform, rx: document.querySelector('.xa-vault').style.getPropertyValue('--x-rx'),
       n: document.querySelectorAll('.xa-vault').length, room: document.querySelector('[data-k="f-room"]').getAttribute('aria-label') })""")
-    pm = p.evaluate("[...document.querySelectorAll('.xa-rings')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
+    pm = p.evaluate("[...document.querySelectorAll('.xa-main')].map((r) => [r.__nqgl ? r.__nqgl.handle.mode : 'none', getComputedStyle(r.querySelector('.xa-rsvg')).visibility])")
     check("f. reduced motion: the engine is off -> the SVG posters show (never blank)", pm and all(v == "visible" and m in ("poster", "none") for m, v in pm), pm)
     check("f. reduced motion: no tilt (flat transform), every number still there", o["tf"] in ("none", "") and not o["rx"] and o["n"] == 4 and o["room"] == "$900", o)
     ctx.close()
@@ -241,6 +274,8 @@ def main():
                 part_e(br, origin)
                 part_f(br, origin)
                 part_g(br, origin)
+                part_h(br, origin)
+                part_i(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
