@@ -48,6 +48,10 @@ class FakeHyperprop:
         self.hang_cap = 0.05
         self.timeouts = []
         self.read_fail_after_set_bracket = False
+        self.submit_echo = None          # "stop": the submit answer's data.order.id is the STOP child (UNVERIFIED field abuse)
+        self.delay_until = None          # the order is accepted now but only executes at this clock time
+        self.delayed = []
+        self.extra_orders = []           # rows /orders returns on top (another account's, or with no account_id)
         self.lose_answer = 0
         self.reject_next = None
         self.partial_next = None
@@ -63,6 +67,8 @@ class FakeHyperprop:
     def __call__(self, method, url, body=None, headers=None, timeout=10.0):
         path = url.split("/trade", 1)[1]
         self.calls.append((method, path, body))
+        while self.delayed and self.clock() >= self.delay_until:
+            self._order(self.delayed.pop(0), now=True)
         if self.hang:                               # a hanging server: the request waits its whole timeout, then fails
             self.timeouts.append(timeout)
             import time as _t
@@ -113,7 +119,7 @@ class FakeHyperprop:
         if method == "GET" and path == "/orders":
             if self.unreadable:
                 return self.err(500, "INTERNAL", "fake outage")
-            return self.ok(list(self.orders.values()))
+            return self.ok(list(self.orders.values()) + list(self.extra_orders))
         if method == "GET" and path.startswith("/commands/"):
             c = self.commands.get(path.rsplit("/", 1)[1])
             return self.ok(c) if c else self.err(404, "NOT_FOUND", "Command not found")
@@ -123,7 +129,7 @@ class FakeHyperprop:
             return self._order(b)
         if path == "/order/cancel":
             o = self.orders.get(b.get("order_id"))
-            if not o or o["status"] not in ("working", "pending"):
+            if not o or o["status"] not in ("working", "pending", "partially_filled"):
                 return self.err(404, "NOT_FOUND", "Order not found or not cancellable")
             o["status"] = "cancelled"
             return self._cmd("CancelOrder")
@@ -188,7 +194,10 @@ class FakeHyperprop:
                             "filled_price": None, "parent_order_id": parent, "processed_at": "2026-12-03T15:00:00Z"}
         return self.orders[oid]
 
-    def _order(self, b):
+    def _order(self, b, now=False):
+        if self.delay_until is not None and not now and self.clock() < self.delay_until:
+            self.delayed.append(dict(b))
+            return self._cmd("SubmitOrder")
         if self.locked:
             return self.err(403, "LOCKOUT_ACTIVE", "Account is locked out")
         if b.get("account_id") != self.acct:
@@ -223,7 +232,12 @@ class FakeHyperprop:
                 self._child(c, "stop_loss", b["stop_loss"], f, opp, oid)
             if b.get("take_profit") is not None:
                 self._child(c, "take_profit", b["take_profit"], f, opp, oid)
-        return self._cmd("SubmitOrder")
+        res = self._cmd("SubmitOrder")
+        if self.submit_echo == "stop":
+            st = [o for o in self.orders.values() if o.get("parent_order_id") == oid and o.get("bracket_type") == "stop_loss"]
+            if st:
+                res[1]["data"]["order"] = {"id": st[0]["id"]}
+        return res
 
     def _flat(self, c):
         self.positions.pop(c, None)

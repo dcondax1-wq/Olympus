@@ -108,6 +108,7 @@ F = {
     "ord_client_id": "client_order_id",   # UNVERIFIED: not listed on the order object; fallback = the exact-match rule below
     "ord_parent": "parent_order_id",      # UNVERIFIED: the child -> entry link; fallback = one working stop child on the contract
     "ord_bracket": "bracket_type",        # V  (attach-bracket example)
+    "ord_account": "account_id",          # V on the order object; a row WITHOUT it = unscoped -> no entry, stop unprovable (D3)
     "submit_order_id": ("order", "id"),   # UNVERIFIED: a code sample reads data.order.id; the schema has only command_id
     "cmd_order_id": "order_id",           # UNVERIFIED: the command status example shows no order id
     # WebSocket: message "type" Welcome / OrderSubmitted / OrderFilled / OrderCancelled / PositionUpdate / AccountUpdate /
@@ -613,17 +614,28 @@ class HyperpropAdapter:
             self.snap = None
             return None
         pos = {}
+        unscoped = False                                 # a row with no account id: whose it is cannot be told (fail closed)
         for r in rows:
-            if not isinstance(r, dict) or (r.get(F["pos_account"]) and str(r.get(F["pos_account"])) != self.hp_id):
+            if not isinstance(r, dict):
+                continue
+            if not r.get(F["pos_account"]):
+                unscoped = True
+                continue
+            if str(r.get(F["pos_account"])) != self.hp_id:
                 continue
             q = int(_num(r.get(F["pos_qty"]), 0) or 0)
             if q:
                 pos[str(r.get(F["pos_contract"]))] = {"qty": q, "avg": _num(r.get(F["pos_avg"])), "updated": _ts(r.get(F["pos_updated"]))}
         orders = {}
         for o in orows:
-            if isinstance(o, dict) and o.get("id") and (not o.get("account_id") or str(o.get("account_id")) == self.hp_id):
+            if not isinstance(o, dict) or not o.get("id"):
+                continue
+            if not o.get("account_id"):
+                unscoped = True                          # never counted as ours (another Rapid's stop must never "protect" us)
+                continue
+            if str(o.get("account_id")) == self.hp_id:
                 orders[str(o["id"])] = o
-        self.snap = {"t": now, "pos": pos, "orders": orders}
+        self.snap = {"t": now, "pos": pos, "orders": orders, "unscoped": unscoped}
         self.snap_err = None
         self._cb_until = 0
         return self.snap
@@ -679,11 +691,16 @@ class HyperpropAdapter:
         """Our entry order in the snapshot. 1) client_order_id (UNVERIFIED field) 2) the exact-match rule: this account, the
         contract, side, quantity, type market, no bracket_type, processed at/after we sent it, not claimed by another leg, and
         exactly ONE such order (two = ambiguous: never guess). Returns (order | None, ambiguous)."""
-        if lg.get("hp_entry"):
-            return s["orders"].get(lg["hp_entry"]), False
         c = hp_contract(lg["instrument"])
+        if lg.get("hp_entry"):
+            o = s["orders"].get(lg["hp_entry"])
+            if o is None or self._is_entry(lg, o):
+                return o, False
+            self._risk(f"order {lg['hp_entry']} named as the entry of {lg['entry_id']} is not a {lg['side']} {lg['qty']} market order "
+                       f"(bracket_type {o.get(F['ord_bracket'])}, type {o.get('order_type')}): ignored")
+            lg["hp_entry"] = None
         for o in s["orders"].values():
-            if o.get(F["ord_client_id"]) == lg["entry_id"]:
+            if o.get(F["ord_client_id"]) == lg["entry_id"] and self._is_entry(lg, o):
                 return o, False
         claimed = self._claimed()
         cands = []
@@ -701,6 +718,27 @@ class HyperpropAdapter:
         if len(cands) == 1:
             return cands[0], False
         return None, len(cands) > 1
+
+    def _is_entry(self, lg, o) -> bool:
+        """An order may be this leg's ENTRY only when it is a market order with no bracket_type on our contract, side and
+        quantity (an UNVERIFIED id field pointing at a stop child must never make the stop look like the entry)."""
+        return bool(o) and not o.get(F["ord_bracket"]) and str(o.get("order_type") or "market").lower() == "market" \
+            and str(o.get("contract")) == hp_contract(lg["instrument"]) and str(o.get("side") or "").lower() == lg["side"].lower() \
+            and int(_num(o.get("quantity"), 0) or 0) == int(lg["qty"])
+
+    def _cancel_entry_order(self, lg, oid) -> bool:
+        """Cancel the unfilled rest of OUR entry; refused for anything that is not provably that entry (a stop / target child
+        is never cancelled here)."""
+        o = (self.snap or {}).get("orders", {}).get(str(oid or ""))
+        if o is None or not self._is_entry(lg, o):
+            self._risk(f"cancel of {oid} refused: not provably the entry of {lg['entry_id']} (a protective order is never cancelled)")
+            return False
+        try:
+            self._call("cancel", {"account_id": self.hp_id, "order_id": str(oid)}, idem=f"CX-{oid}", tries=2)
+            return True
+        except ApiError as e:
+            self._risk(f"cancel of the entry rest failed ({e})")
+            return False
 
     def _children(self, lg, s):
         """(stop order, target order) of this leg: by the parent link (UNVERIFIED field) or, failing that, the one working
@@ -767,6 +805,8 @@ class HyperpropAdapter:
         if s is None:
             self._risk(f"positions / orders unreadable ({(self.snap_err or {}).get('text')}): entry not sent")
             return {"ok": False, "error": "REFUSED: Hyperprop positions / orders unreadable (fail closed)"}
+        if s.get("unscoped"):
+            return {"ok": False, "error": "REFUSED: Hyperprop rows without an account id: which account holds what is unknown (fail closed)"}
         if s["pos"]:
             c, p = next(iter(s["pos"].items()))
             return {"ok": False, "error": f"REFUSED: Hyperprop shows {'LONG' if p['qty'] > 0 else 'SHORT'} {abs(p['qty'])} {c} on "
@@ -885,6 +925,15 @@ class HyperpropAdapter:
     def _protect(self, lg, s) -> dict:
         """Verify the server-side bracket: a WORKING stop at the bot's price sized to the position. Missing / wrong ->
         set-bracket once (position level); still missing -> flatten at once."""
+        if s.get("unscoped"):                            # rows without an account id: no stop can be proven ours
+            lg["status"] = "unprotected"
+            since = lg.setdefault("unverified_since", self.clock())
+            if float(self.clock()) - float(since) >= UNVERIFIED_FLAT_S:
+                self._risk("stop unprovable for 2 min (Hyperprop rows without an account id): closing the position", alert=True)
+                fl = self._close([lg], "stop unprovable")
+                return {"ok": False, "error": "stop unprovable: position closed" + ("" if fl["ok"] else " (NOT confirmed)")}
+            self._risk("Hyperprop returns rows without an account id: the stop cannot be proven ours; retried every poll", alert=True)
+            return {"ok": False, "error": "stop not provable yet (rows without an account id)"}
         stop_o, tgt_o = self._children(lg, s)
         p = s["pos"].get(hp_contract(lg["instrument"]))
         if stop_o is not None:
@@ -1063,8 +1112,10 @@ class HyperpropAdapter:
         s = self.snap or {"orders": {}}
         ids = []
         for lg in legs:
-            for oid in (lg.get("stop_id"), lg.get("target_id")) + ((lg.get("hp_entry"),) if not lg.get("filled") else ()):
+            for oid in (lg.get("stop_id"), lg.get("target_id"), lg.get("hp_entry")):    # the entry's unfilled rest too
                 o = s["orders"].get(oid or "")
+                if oid == lg.get("hp_entry") and o is not None and not self._is_entry(lg, o):
+                    continue                             # never cancel a non-entry named as the entry
                 if o is not None and STATUS.get(str(o.get("status")).lower()) in LIVE:
                     try:
                         self._call("cancel", {"account_id": self.hp_id, "order_id": oid}, idem=f"CX-{oid}", tries=2)
@@ -1105,10 +1156,9 @@ class HyperpropAdapter:
             legs = [lg for lg in self.legs if int(lg["entry_t"]) == int(entry_t) and lg["status"] in ("pending", "entry_sent")]
             if not legs or self.readonly or not legs[0].get("hp_entry"):
                 return {"ok": False, "error": "no unfilled entry to cancel"}
-            try:
-                self._call("cancel", {"account_id": self.hp_id, "order_id": legs[0]["hp_entry"]}, idem=f"CX-{legs[0]['hp_entry']}", tries=2)
-            except ApiError as e:
-                return {"ok": False, "error": str(e)}
+            self._snapshot(force=True)
+            if not self._cancel_entry_order(legs[0], legs[0]["hp_entry"]):
+                return {"ok": False, "error": "the entry could not be cancelled (or is not provably ours)"}
             legs[0]["status"], legs[0]["cancel_sent"] = "cancel_pending", self.clock()
             self._save()
             return {"ok": True, "cancelled": [legs[0]["entry_id"]]}
@@ -1117,14 +1167,10 @@ class HyperpropAdapter:
         if self.disabled or self.readonly:
             return {"ok": False, "error": "REFUSED: " + (self.disabled or "read-only")}
         self._snapshot(force=True)
-        ids = [i for lg in self.legs for i in [lg.get("hp_entry")] if i and not lg.get("filled")]
         out = []
-        for oid in ids:
-            try:
-                self._call("cancel", {"account_id": self.hp_id, "order_id": oid}, idem=f"CX-{oid}", tries=2)
-                out.append(oid)
-            except ApiError:
-                pass
+        for lg in self.legs:
+            if lg.get("hp_entry") and not lg.get("filled") and self._cancel_entry_order(lg, lg["hp_entry"]):
+                out.append(lg["hp_entry"])
         return {"ok": True, "cancelled": len(out), "ids": out}
 
     def kill(self, scope: str = "account") -> dict:
@@ -1212,6 +1258,7 @@ class HyperpropAdapter:
                     return {"ok": False, "error": "unreadable"}
                 for lg in list(self.legs):
                     self._tick_leg(lg, now, s)
+                self._adopt_late(now, s)
                 self._tick_flat_time(now)
                 self._save()
                 return {"ok": True, "legs": len(self.legs)}
@@ -1243,10 +1290,8 @@ class HyperpropAdapter:
                 self._log("risk", f"Hyperprop: entry {lg['entry_id']} not found on Hyperprop {now - lg['sent_at']:.0f}s later and the account "
                                   "is flat: it never traded")
             elif o is not None and lg["status"] == "pending" and now - float(lg["sent_at"]) > self.pending_timeout:
-                try:
-                    self._call("cancel", {"account_id": self.hp_id, "order_id": str(o["id"])}, idem=f"CX-{o['id']}", tries=2)
-                except ApiError:
-                    pass
+                if not self._cancel_entry_order(lg, o["id"]):
+                    return
                 lg["status"], lg["cancel_sent"] = "cancel_pending", now
                 self._note_problem(f"entry not filled within {self.pending_timeout:.0f}s: cancel sent")
                 self._risk(f"entry {lg['entry_id']} not filled within {self.pending_timeout:.0f}s: cancel sent", alert=True)
@@ -1282,9 +1327,41 @@ class HyperpropAdapter:
         r = self._protect(lg, s)
         if not r["ok"]:
             return
+        eo = s["orders"].get(lg.get("hp_entry") or "")
+        if eo is not None and STATUS.get(str(eo.get("status")).lower()) in LIVE and not lg.get("rest_cancel_at") \
+                and now - float(lg["sent_at"]) > self.pending_timeout:
+            lg["rest_cancel_at"] = now                 # a partly filled entry: its rest is cancelled (the bracket keeps the fill)
+            if self._cancel_entry_order(lg, eo["id"]):
+                self._log("system", f"Hyperprop: entry {lg['entry_id']} filled {lg['filled']} of {lg['qty']}: the rest cancelled")
         stop_o, _ = self._children(lg, s)
         if stop_o is not None and lg.get("stop_req") is None and abs((_num(stop_o.get("stop_price"), 0) or 0) - float(lg["stop"])) >= TICK / 2:
             lg["stop_moved"] = True
+
+    def _adopt_late(self, now, s):
+        """An entry retired as 'never reached' (its answer lost, no order seen) whose order executes LATER: the position on our
+        side is adopted back into that leg (signal re-counted) and its server bracket verified. Within 30 min of the retire."""
+        if any(lg["status"] in OPEN_STATUSES for lg in self.legs):
+            return
+        for h in reversed(list(self.history)):
+            if h.get("adopted") or not str(h.get("closed") or "").startswith("entry never reached") \
+                    or now - float(h.get("closed_at") or 0) > 1800:
+                continue
+            p = s["pos"].get(hp_contract(h["instrument"]))
+            if not p or (p["qty"] > 0) != (h["dir"] > 0):
+                continue
+            h["adopted"] = True
+            lg = {k: v for k, v in h.items() if k not in ("closed", "closed_at", "adopted")}
+            lg.update(status="pending", filled=min(abs(p["qty"]), int(lg["qty"])), fill_px=p["avg"], fill_mtime=now)
+            o, _ = self._find_entry(lg, s)
+            if o is not None:
+                lg["hp_entry"] = str(o["id"])
+            self.legs.append(lg)
+            if lg["entry_t"] not in (self.entries_day.get("ts") or []):
+                self.entries_day["ts"] = (list(self.entries_day.get("ts") or []) + [lg["entry_t"]])[-50:]
+            self._risk(f"the entry {lg['entry_id']} the bot had given up on executed LATE: {p['qty']} {hp_contract(lg['instrument'])} "
+                       "adopted, its stop is verified now", alert=True)
+            self._protect(lg, s)
+            return
 
     def _tick_flat_time(self, now):
         e = _et(now)

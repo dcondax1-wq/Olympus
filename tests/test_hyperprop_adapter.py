@@ -371,6 +371,59 @@ def rt_checks(tmp):
     check("RT4. KEY_RE accepts hpp_ + any non-space chars", HP.KEY_RE.match("hpp_AB/CD+EF=12") and not HP.KEY_RE.match("hpp_ab cd"))
 
 
+def d3_checks(tmp):
+    """Red team D3 (2026-12-03): wrong entry id never cancels a stop; other accounts' orders never count; a late fill is adopted."""
+    clock = Clock(ts(10, 0))
+    fake = FakeHyperprop(clock)
+    t4 = os.path.join(tmp, "d3")
+    os.makedirs(t4)
+    ad = make(t4, clock, fake)
+    # D3-1: the submit answer names the STOP child as the order
+    fake.submit_echo = "stop"
+    fake.partial_next = 2                 # the entry stays partly filled: the pending path runs on later ticks
+    r = ad.send(buy(ts(9, 58)))
+    for _ in range(3):
+        clock.t += 60
+        ad.tick()
+    stops = kids(fake, "stop_loss")
+    cancels = [c for c in fake.calls if c[1] == "/order/cancel"]
+    rest = [o for o in fake.entries() if o["quantity"] == 3 and o["filled_quantity"] == 2]
+    check("D3-1. the submit answer names the stop child: never taken as the entry, the stop is never cancelled; the entry's"
+          " unfilled rest IS cancelled after the timeout",
+          stops and rest and rest[0]["status"] == "cancelled" and all(c[2]["order_id"] not in {o["id"] for o in fake.orders.values() if o.get("bracket_type")} for c in cancels)
+          and ad.legs and ad.legs[0]["hp_entry"] != stops[0]["id"], (r, cancels, ad.legs))
+    fake.submit_echo = None
+    ad.send({"side": "exit", "reason": "x"})
+    # D3-2: another account's working stop on the same contract never protects our fill
+    other = {"id": "11111111-1111-4111-8111-111111111111", "account_id": "00000000-0000-4000-8000-0000000000ff", "contract": C,
+             "side": "sell", "quantity": 3, "filled_quantity": 0, "order_type": "stop", "bracket_type": "stop_loss", "status": "working",
+             "stop_price": 24990.0}
+    fake.extra_orders = [other]
+    fake.no_bracket_next, fake.set_bracket_fails = True, True
+    r = ad.send(buy(ts(10, 5)))
+    check("D3-2. no stop of OUR account (another account's stop at the same price): never 'protected', flattened",
+          not r.get("ok") and not fake.positions and not ad.legs, (r, ad.legs))
+    fake.set_bracket_fails = False
+    fake.extra_orders = [{**other, "id": "22222222-2222-4222-8222-222222222222", "account_id": None}]
+    r = ad.send(buy(ts(10, 10)))
+    check("D3-2b. an /orders row with no account_id: the read is unscoped -> no entry (fail closed)",
+          not r.get("ok") and "account" in r.get("error", "") and not fake.positions, r)
+    fake.extra_orders = []
+    clock.t += HP.BREAKER_S + 1
+    # D3-3: answer lost, the order executes only after the 50 s window: adopted, its bracket verified
+    fake.lose_answer, fake.delay_until = 3, clock.t + 90
+    r3 = ad.send(buy(ts(10, 15)))
+    clock.t += 60
+    ad.tick()
+    gone = not ad.legs
+    clock.t += 40
+    ad.tick()
+    check("D3-3. the order shows up after the leg was retired 'never reached': the position is adopted and its stop verified",
+          gone and ad.legs and ad.legs[0]["status"] == "protected" and ad.legs[0]["entry_t"] == ts(10, 15) and fake.positions
+          and ts(10, 15) in ad.entries_day.get("ts", []), (r3, ad.legs, list(ad.history)[-1].get("closed"), fake.positions))
+    fake.delay_until = None
+
+
 def use_slot_checks(tmp):
     p = os.path.join(tmp, "rapid.json")
     blocks = {"rapid": {"account": NAME, "armed": True, "plan": "mffu_rapid_eod_25k"}}
@@ -419,6 +472,7 @@ def main() -> int:
         run(tmp)
         use_slot_checks(tmp)
         rt_checks(tmp)
+        d3_checks(tmp)
         trade_home_checks()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
