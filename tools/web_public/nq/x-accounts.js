@@ -175,6 +175,8 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
     payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },
     dll: c.x.dll || null,   // features lane (Risk Shield): acctcore.dllOf {used, of, frac, text, lvl} | null (the daily-loss room, soft pause)   // the PC's funded tracker: payouts taken, $ paid to you
+    // lead v8: a brand-new account (tonight's Rapid #2 / #3): numbers in, no trade yet = "NEW · NO TRADES YET", never a broken-looking card
+    fresh: !!(c.has && Math.abs(num(G.profit) || 0) < 0.5 && !(mf && (num(mf.td) > 0 || mf.lt)) && !(c.clock && c.clock.lf)),
   };
 }
 
@@ -569,6 +571,7 @@ function vault(T, onOpen, demo, nowS) {
   const stg = el('span', 'xa-stage', T.stageText); stg.dataset.k = 'stage';
   const src = el('span', 'xa-src', T.source.kind === 'nt' ? 'NinjaTrader' : T.source.kind === 'bot' ? 'Ledger' : T.source.kind === 'pc' ? 'PC' : ''); src.dataset.k = 'src';
   hd.appendChild(stg);
+  if (T.fresh) { const nw = el('span', 'xa-new', 'NEW · NO TRADES YET'); nw.dataset.k = 'new'; hd.appendChild(nw); }
   const sh = shield(T.armed.state); if (sh) hd.appendChild(sh);
   const mic = art.querySelector('.x-micro');   // design v7's micro label carries the source: no second caption
   if (mic) { mic.dataset.k = 'src'; mic.title = T.source.text; } else hd.appendChild(src);

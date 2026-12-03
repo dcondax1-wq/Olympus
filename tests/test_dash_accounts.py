@@ -347,6 +347,33 @@ def part_m(br, origin):
     ctx.close()
 
 
+def part_n(br, origin):
+    """lead v8: tonight's 2 new Rapid EOD 25K (rapid2 / rapid3) render from the post alone: full post and trimmed post (life.acc + glance)"""
+    d = json.loads(AK.read(POST)); t = d["t"]
+    full = json.loads(json.dumps(d))
+    for rid in ("rapid2", "rapid3"):
+        full["accounts"].append({"id": rid, "name": "Rapid EOD 25K", "plan": "Rapid EOD 25K", "kind": "eval", "source": "pc", "conn": {"present": True, "t": t},
+            "eval": {"start_balance": 25000, "balance": 25000, "profit": 0, "to_target": 1500, "room": 1000, "mll": 1000, "dll": 500, "dll_used": 0, "today": 0, "status": "open"},
+            "pnl": {"today": 0}, "trades": [], "days": []})
+        full["mf"]["a"].append({"id": rid, "nm": "Rapid EOD 25K", "sd": "2026-11-27", "l4": "9999"})
+        full["ar"][rid] = [1, 1]
+    trim = json.loads(json.dumps(full)); trim.pop("accounts")
+    for rid in ("rapid2", "rapid3"):
+        trim["life"]["acc"][rid] = {"label": "Rapid EOD 25K", "stage": "eval", "bal": 25000}
+        trim["pc"]["glance"]["bots"].append({"id": rid, "name": "Rapid EOD #" + rid[-1], "on": True, "armed": True, "day": 0, "room": 1000, "mll": 1000})
+    ctx, p, errs, off = lab(br, origin)
+    for name, post in (("full", full), ("trimmed", trim)):
+        mount_with(p, json.dumps(post), AK.read(BIZ))
+        v = {x["key"]: x for x in p.evaluate("[...document.querySelectorAll('.xa-vault')].map((v) => ({ key: v.dataset.key, t: v.innerText, nw: !!v.querySelector('.xa-new') }))")}
+        ok = all(k in v and v[k]["nw"] and ("RAPID #" + k[-1]) in v[k]["t"].upper() and "$25,000" in v[k]["t"] for k in ("rapid2", "rapid3"))
+        check(f"n. {name} post: Rapid #2 / #3 cards at $25,000, NEW · NO TRADES YET", ok, {k: v.get(k) for k in ("rapid2", "rapid3")})
+        check(f"n. {name} post: the traded accounts are not marked NEW", not any(x["nw"] for k, x in v.items() if k not in ("rapid2", "rapid3")), [k for k, x in v.items() if x["nw"]])
+        txt = p.evaluate("document.getElementById('wall').textContent")
+        check(f"n. {name} post: no id / last-4 on screen", not [w for w in ("9999", "rapid2", "rapid3", "Rapid EOD #") if w in txt], txt[:160])
+    check("n. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -383,6 +410,7 @@ def main():
                 part_k(br, origin)
                 part_l(br, origin)
                 part_m(br, origin)
+                part_n(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()

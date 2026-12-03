@@ -75,7 +75,7 @@
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
 .xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has DRAWN that view (v7: views off screen wait), never blank   /* gl draws the arcs and the rule tick (ringGauge ticks) */
+.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has drawn */
 .xa-rtrack { fill: var(--x-bg1); stroke: rgba(var(--x-violet-rgb), .4); stroke-width: 6; }   /* critic r3: a visible track (.4, like cockpit) */
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
@@ -183,3 +183,4 @@
 @keyframes xa-coin { from { transform: rotateY(180deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes xa-shield { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .45); } 50% { box-shadow: 0 0 0 5px rgba(var(--x-up-rgb), 0); } }
 @media (prefers-reduced-motion: reduce) { .xa-sweep, .xa-scan, .xa-cells::after { display: none; } }
+.xa-new{font:700 var(--x-t-caption)/1 var(--x-data,var(--x-display));padding:4px 7px;border-radius:var(--x-r-sm);color:var(--x-gold);border:1px dashed}
