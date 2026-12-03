@@ -60,10 +60,10 @@
   /* 1. ring gauge: a still view (renders only when told) */
   var ringApi = null;
   var ring = gl.view($('vRing'), function (c) {
-    var T = c.THREE, g = c.h.ringGauge({ radius: 1.05, tube: 0.07, color: 'gold' }), label = c.h.textSprite('$0', { height: 0.42 }), sub = c.h.textSprite('of $3,000 target', { height: 0.16, color: '#a89cc0', weight: 600, glow: false });
+    var T = c.THREE, g = c.h.ringGauge({ radius: 1.05, tube: 0.07, color: 'gold', ticks: [0.5] }), label = c.h.textSprite('$0', { height: 0.42 }), sub = c.h.textSprite('of $3,000 target', { height: 0.16, color: '#a89cc0', weight: 600, glow: false });
     sub.position.y = -0.36; c.scene.add(g, label, sub);
     var halo = c.h.glowSprite('violet', 3.4); halo.position.z = -0.5; c.scene.add(halo);
-    ringApi = { set: function (v) { label.setText('$' + Math.round(v * 3000).toLocaleString('en-US')); c.invalidate(g.set(v) + 100); }, burst: function () { c.invalidate(c.h.burst(c.scene, { at: [0, 1.05, 0.1], color: 'gold' }) + 50); } };
+    var gg = null; ringApi = { set: function (v) { label.setText('$' + Math.round(v * 3000).toLocaleString('en-US')); c.invalidate(g.set(v) + 100); }, burst: function () { c.invalidate(c.h.burst(c.scene, { at: [0, 1.05, 0.1], color: 'gold' }) + 50); } };
     ringApi.set(0.41);
     return { still: true, resize: function (w, h) { c.camera.position.z = w / h < 1 ? 7.5 : 5.2; } };
   }, { poster: function (el) { var s = document.createElement('div'); s.className = 'poster-num'; s.textContent = 'poster: $1,230 of $3,000 (DEMO)'; s.style.cssText = 'position:absolute;inset:auto 0 18px;text-align:center;color:#f1c14b;font-weight:700'; el.appendChild(s); return function () { el.removeChild(s); }; } });
