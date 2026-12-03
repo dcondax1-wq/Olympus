@@ -57,7 +57,7 @@ Odometer: digits are drawn by CSS, so `textContent` is the exact number (no "012
 |---|---|---|
 | Glass panel | `x-card` (rim light, gold hairline on focus/raise), `x-glass` | `card({...})` |
 | 3D tilt | `x-tilt` + `x-tilt__sheen`, `x-lift` (translateZ child) | `tilt(el)` |
-| Hero number | `x-hero` > `x-big--hero`, `x-hero__floor` light pool | `hero({k, usd, r, ts, demo, sub, icon})` returns `.set(usd, r, ts)` |
+| Hero number | `x-hero` > `x-big--hero`, `x-hero__floor` light pool | `hero({k, usd, r, ts, demo, sub, icon, ageOpts})` (ageOpts = any age() option; r null = no R pill) returns `.set(usd, r, ts)` |
 | Odometer | `x-odo` > `x-odo__d` | `odometer(node, text)` |
 | Stat tile | `x-tile` > `__k` `__v` `__s` `__spark` | `tile({...})` |
 | Section header | `x-sechead` > `__ico` `__t` | `sechead({icon, kicker, title, sub, right})` |

@@ -166,7 +166,7 @@
       var n = num(usd), t = tone(n);
       w.classList.remove('is-up', 'is-dn'); if (t !== 'flat') w.classList.add('is-' + t);
       u.classList.remove('is-up', 'is-dn'); if (o.live && t !== 'flat') u.classList.add('is-' + t);
-      r.textContent = rr == null ? '' : fmtR(rr);
+      r.textContent = rr == null ? '' : fmtR(rr); r.hidden = rr == null;
       if (n == null) { u.textContent = '—'; u.classList.add('x-none'); cur = null; return; }
       u.classList.remove('x-none');
       if (animate === false || cur == null && o.countUp === false) { u.textContent = fmt(n); }
@@ -257,10 +257,11 @@
     if (o.right) h.appendChild(o.right);
     return h;
   }
-  /* hero({k, usd, r, ts, demo, sub, icon}) - the raised hero number in a glass card: label + age chip, giant $ (count-up, then odometer), R chip, a light pool under it */
+  /* hero({k, usd, r, ts, demo, sub, icon, ageOpts: {tradingDay, lag, holidays, label, fresh, stale}}) - the raised hero number in a glass card: label + age chip, giant $ (count-up, then odometer), R chip, a light pool under it */
   function hero(o) {
     o = o || {};
-    var c = card({ raise: true, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, { demo: o.demo, fresh: o.fresh, stale: o.stale });
+    var ao = { demo: o.demo, fresh: o.fresh, stale: o.stale }; if (o.ageOpts) for (var q in o.ageOpts) if (Object.prototype.hasOwnProperty.call(o.ageOpts, q)) ao[q] = o.ageOpts[q];
+    var c = card({ raise: true, tilt: o.tilt !== false, cls: 'x-hero' }), k = el('div', 'x-hero__k'), a = age(o.ts, ao);
     var lab = el('span', 'x-k', o.k || 'Today'); if (o.icon) lab.insertBefore(icon(o.icon), lab.firstChild);
     k.appendChild(lab); k.appendChild(a.el); c.body.appendChild(k);
     var b = big({ usd: o.usd, r: o.r, size: 'hero', live: o.live !== false, sub: o.sub }); c.body.appendChild(b.el);

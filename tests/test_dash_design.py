@@ -173,6 +173,9 @@ def browser():
                   return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
                           A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'}),
                           A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1}), A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1, holidays: ['2026-11-26']})]; }""")
+            hr = p.evaluate("""() => { const h = NQX.design.hero({usd: 120, r: null, ts: '2026-11-27T17:00:00Z', ageOpts: {tradingDay: true, lag: 1, now: '2026-11-30T14:00:00Z'}});
+                  return [h.el.querySelector('.x-big__r').hidden, h.age.level + ':' + h.age.text]; }""")
+            check(tag + " hero: passes ageOpts (tradingDay) to its chip; no R = no empty R pill", hr == [True, "min:Nov 27"], hr)
             check(tag + " age tradingDay: Friday's daily file on Monday is fine, same day = 'today', old = red 'STALE Nov 18'; label overrides the words only",
                   td == ["min:Nov 27", "min:today", "stale:STALE Nov 18", "stale:no PC report", "stale:STALE Nov 25", "min:Nov 25"], td)
             # segmented: click + arrow keys
