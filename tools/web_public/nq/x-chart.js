@@ -185,6 +185,7 @@ function mount(root, ctx) {
     const last = st.bars[st.bars.length - 1];
     if (last && st.lastPx != null && last.c !== st.lastPx) st.pulseT = performance.now();
     st.lastPx = last ? last.c : null;
+    try { if (last && !st.demo && NS.gl && NS.gl.ambient && NS.gl.ambient.setPrice) NS.gl.ambient.setPrice(last.c); } catch (e) { /* the background stays still */ }   // x-gl: the page's faint gold ribbon follows the real price (never demo)
     if (st.follow) fit();
     else st.right = Math.min(st.right, st.bars.length - 1 + PAD_R);
     words();
