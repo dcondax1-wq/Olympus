@@ -646,7 +646,7 @@ function gl3d(host, getM) {
           // the camera: idle sway, or fly to the tapped area (the brain turns that area to face you)
           const fA = focusK ? AREAS.find((a) => a.k === focusK) : null, k = 1 - Math.exp(-Math.min(0.1, dt || 0.016) * 3.2);
           const wantY = fA ? -Math.atan2(fA.p[0], fA.p[2] + 0.35) * 0.9 : Math.sin(t * 0.15) * 0.28;
-          const TL = window.NQX && window.NQX.gl && window.NQX.gl.tilt, tx = TL && !fA ? +TL.x || 0 : 0, ty = TL && !fA ? +TL.y || 0 : 0;   // the phone's tilt leans the brain
+          const NX = window.NQX || {}, TL = (NX.tilt && typeof NX.tilt.x === 'number' ? NX.tilt : null) || (NX.gl && NX.gl.tilt), tx = TL && !fA ? +TL.x || 0 : 0, ty = TL && !fA ? +TL.y || 0 : 0;   // the phone's tilt leans the brain
           rotY += (wantY + tx * 0.35 - rotY) * k; root.rotation.y = rotY; root.position.y = ty * 0.06; root.rotation.x = 0.22 + (fA ? -fA.p[1] * 0.25 : Math.sin(t * 0.1) * 0.04);
           if (fA) { camTo.set(0, 0.1, W / Hh < 1.3 ? 3.2 : 2.8); lookTo.set(0, 0, 0); } else { camTo.copy(camFrom); camTo.z = W / Hh < 1.3 ? 4.5 : 4.1; lookTo.set(0, 0, 0); }
           cam.position.lerp(camTo, k); look.lerp(lookTo, k); cam.lookAt(look);
@@ -688,14 +688,15 @@ function gl3d(host, getM) {
         still: true,
         dispose() { if (em && em.parent) em.parent.remove(em); clearFx(); dotTex.dispose(); coreGeo.dispose(); if (card) card.classList.remove('xb-3d'); },
       };
-    }, { poster: () => () => {}, fx: { bloom: 0.95, threshold: 0.82 }, host: host.closest ? host.closest('.x-card') || undefined : undefined });
+    }, { poster: () => () => {}, fx: { bloom: 0.95, threshold: 0.82 }, backdrop: 0.85, host: host.closest ? host.closest('.x-card') || undefined : undefined });
   } catch (e) { return null; }
   if (!handle) return null;
   const onTilt = () => { if (handle.invalidate) handle.invalidate(320); };   // still view: a lean renders a few frames, then holds
   window.addEventListener('nqx-gl-tilt', onTilt);
+  let unTilt = null; try { const FT = window.NQX && window.NQX.tilt; if (FT && typeof FT.on === 'function') unTilt = FT.on(onTilt); } catch (_) { unTilt = null; }   // on the deck the frame owns tilt
   return {
     invalidate: (ms) => { if (handle.invalidate) handle.invalidate(ms); },
-    remove: () => { window.removeEventListener('nqx-gl-tilt', onTilt); if (handle.remove) handle.remove(); },
+    remove: () => { window.removeEventListener('nqx-gl-tilt', onTilt); if (typeof unTilt === 'function') unTilt(); if (handle.remove) handle.remove(); },
     /** fly to an area (null = back to the whole brain) */
     focus: (k) => { focusK = k || null; if (handle.invalidate) handle.invalidate(1800); },
     /** the area under a tap (css px inside the stage), if one is within 46 px */
