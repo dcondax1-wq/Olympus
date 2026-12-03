@@ -110,10 +110,15 @@ def browser(shots):
                       "trade result (bot fills)" in ft and "NinjaTrader day: +$2,229" in ft and "next tomorrow 02:00 ET" in ft and "open now" not in ft, ft[:300])
                 check("c4 no BLITZ on screen" + tag, not n["blitz"])
                 p.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
-                lab = p.evaluate("""() => [...document.querySelectorAll('#xc-long .xc-lab')].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.textContent]; })""")
+                lab = p.evaluate("""() => [...document.querySelectorAll('#xc-long .xc-lab')].filter((e) => !e.hidden).map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.textContent]; })""")
                 lab.sort(key=lambda x: x[0])
-                ok = len(lab) == 4 and all(lab[i + 1][0] >= lab[i][1] - 0.5 for i in range(len(lab) - 1))
-                check("c10 ladder: 4 labelled planes (target, BE +1.25, entry, stop), none overlapping" + tag, ok and "TARGET+$3,600" in lab[0][2].replace(" ", "") and "BE +1.25" in "".join(x[2] for x in lab), lab)
+                ok = len(lab) == 3 and all(lab[i + 1][0] >= lab[i][1] - 0.5 for i in range(len(lab) - 1))
+                check("c10 ladder: target, ENTRY · BE +1.25 (merged: 1.25 pts apart), stop; none overlapping" + tag, ok and "TARGET+$3,600" in lab[0][2].replace(" ", "")
+                      and "ENTRY · BE +1.25" in lab[1][2] and "BE +$15" in lab[1][2], lab)
+                bt = p.evaluate("""() => { const s = document.querySelector('#xc-long .xc-stage'), b = s.querySelector('.xc-btag'), r = s.getBoundingClientRect(), q = b.getBoundingClientRect();
+                  return [(q.top + q.height / 2 - r.top - 14) / (r.height - 28), b.textContent]; }""")
+                check("c13 the bead sits at the price's real height: 26,786 is 24% up from the ladder's bottom (stop 26,717.25 .. target 27,054.75, 8% pad)" + tag,
+                      abs((1 - bt[0]) - 0.2447) < 0.03 and bt[1].startswith("26,786.00 · +0.8R"), bt)
                 trio = p.evaluate("[...document.querySelectorAll('#xc-long .xc-cell b')].map((e) => e.textContent)")
                 check("c11 risk / to stop / to target in $ (1R $450, $825, $3,225)" + tag, trio == ["$450", "$825", "$3,225"] or reduced is False and trio[0] == "$450", trio)
                 words = p.evaluate("(() => { const c = document.querySelector('#xc-long .xc-card').cloneNode(true); c.querySelectorAll('details ul, details .xc-fine').forEach((e) => e.remove()); return c.textContent.split(/\\s+/).filter(Boolean).length; })()")

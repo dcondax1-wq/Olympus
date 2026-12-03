@@ -329,16 +329,28 @@ function stage(c, M) {
     labels.appendChild(lb);
   }
   const bead = h('i', 'xc-bead' + (M.price && M.price.stale ? ' stale' : '')); slab.appendChild(bead);
+  const btag = h('span', 'xc-btag x-num'); st.appendChild(btag);
   const fill = h('i', 'xc-rail'); slab.appendChild(fill);
   st.__layout = (Mx) => {
     const L = ladderLayout(c, Mx.price ? Mx.price.px : null), H = st.clientHeight || 230;
-    const tops = spread(L.planes.map((p) => p.y), H - 32, 32);
-    [...labels.children].forEach((lb, i) => { lb.style.transform = `translateY(${tops[i] + 1}px)`; });
+    // BE (+1.25 pts) sits a hair above the entry: under 24 px apart they share one row "ENTRY 26,754.75 · BE +1.25"
+    const iE = L.planes.findIndex((p) => p.kind === 'entry'), iB = L.planes.findIndex((p) => p.kind === 'be'), LB = [...labels.children];
+    const merge = iE >= 0 && iB >= 0 && Math.abs(L.planes[iE].y - L.planes[iB].y) * H < 24;
+    if (iB >= 0) { LB[iB].hidden = merge; const k = LB[iE].querySelector('.xc-lab-k'), u = LB[iE].querySelector('.xc-lab-usd');
+      k.textContent = merge ? 'ENTRY · BE +1.25' : 'ENTRY'; LB[iE].classList.toggle('merged', merge);
+      let sm = LB[iE].querySelector('.xc-lab-px'); if (merge && !sm) { sm = h('span', 'xc-lab-px x-num'); LB[iE].appendChild(sm); }
+      if (sm) { sm.hidden = !merge; sm.textContent = merge ? `BE ${moneyS(L.planes[iB].usd)}` : ''; } u.textContent = px(L.planes[iE].px); }
+    const vis = L.planes.map((p, i) => i).filter((i) => !LB[i].hidden);
+    const tops = spread(vis.map((i) => L.planes[i].y), H - 32, 32);
+    vis.forEach((i, j) => { LB[i].style.transform = `translateY(${tops[j] + 1}px)`; });
     if (L.bead != null) {
       bead.style.top = (L.bead * 100) + '%'; bead.hidden = false;
+      btag.hidden = false; btag.style.top = `${14 + L.bead * (H - 28)}px`;
+      const cc = Mx.cards ? Mx.cards.find((x) => x.key === c.key) || c : c;
+      btag.textContent = `${px(Mx.price.px)}${cc.nowR != null ? ' · ' + rTxt(cc.nowR) : ''}`; btag.classList.toggle('stale', !!Mx.price.stale);
       const z = L.planes.find((p) => p.kind === 'entry'); const a = Math.min(z.y, L.bead), b = Math.max(z.y, L.bead);
       fill.style.top = (a * 100) + '%'; fill.style.height = ((b - a) * 100) + '%'; fill.className = 'xc-rail ' + (c.openUsd >= 0 ? 'pos' : 'neg');
-    } else bead.hidden = true;
+    } else { bead.hidden = true; btag.hidden = true; }
     bead.classList.toggle('stale', !!(Mx.price && Mx.price.stale));
     st.setAttribute('aria-label', `Price ladder: ${Mx.price ? 'NQ ' + px(Mx.price.px) + ', ' : ''}stop ${px(c.stop)}, entry ${px(c.entry)}, target ${px(c.target)}`);
     if (st.__gl && st.__gl.set) st.__gl.set(L, c, Mx);
