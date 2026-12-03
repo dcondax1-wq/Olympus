@@ -520,3 +520,16 @@ html[data-nqf] #app > header.nqf-top { background-image: linear-gradient(180deg,
 .xc-reactor .xc-rx-gl { transform: translate3d(calc(var(--nq-tx, 0) * -4px), calc(var(--nq-ty, 0) * -3px), 0); }
 @media (prefers-reduced-motion: reduce) { .nqf-dock, .nqf-top .tags > *, .xc-reactor .xc-rx-hud, .xc-reactor .xc-rx-gl { transform: none !important; animation: none !important; } }
 .xc-reactor .xc-rx-hud .xc-rx-labels { transform: translate3d(calc(var(--nq-tx, 0) * -10px), calc(var(--nq-ty, 0) * -7px), 0); }   /* labels ride the 3D layer, not the HUD */
+/* v8 warp: light streaks rush out from the centre while the camera flies to the next station (340 ms, never blocks a tap) */
+html.nqf-warp body::after { content: ""; position: fixed; inset: -20%; z-index: 55; pointer-events: none; mix-blend-mode: screen;
+  background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(201, 167, 255, 0) 0deg 5deg, rgba(201, 167, 255, .22) 5.6deg, rgba(201, 167, 255, 0) 6.4deg 11deg),
+    radial-gradient(circle at 50% 45%, rgba(241, 193, 75, .18), rgba(157, 89, 238, .1) 30%, transparent 60%);
+  -webkit-mask: radial-gradient(circle at 50% 45%, transparent 0 18%, #000 45%); mask: radial-gradient(circle at 50% 45%, transparent 0 18%, #000 45%);
+  animation: nqf-warp .38s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes nqf-warp { from { opacity: 0; transform: scale(.6) rotate(calc(var(--nq-wd, 1) * -6deg)); } 35% { opacity: 1; } to { opacity: 0; transform: scale(1.5) rotate(calc(var(--nq-wd, 1) * 4deg)); } }
+/* the section's cards arrive in a springy stagger */
+@media (prefers-reduced-motion: no-preference) {
+  html.nqf-warp .nqf-panel:not([hidden]) > * { animation: nqf-rise .55s cubic-bezier(.34, 1.4, .64, 1) both; }
+  html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(2) { animation-delay: 50ms; } html.nqf-warp .nqf-panel:not([hidden]) > :nth-child(3) { animation-delay: 100ms; }
+}
+@keyframes nqf-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } }

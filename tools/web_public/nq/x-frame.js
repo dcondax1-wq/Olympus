@@ -277,7 +277,7 @@
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
     if (changed || !S.stationed) station(id, dir);   // gl v7: the world flies to the section's station on EVERY switch, first paint and deep links too
-    if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
+    if (changed && S.ready && !reduce && !all) { warp(dir); transition(from, panel(id), dir); }
     if (id !== 'command' && S.ready) (w.requestAnimationFrame || setTimeout)(function () { setTimeout(later, 0); });   // the old cards' styles/scripts after the tap's frame (motion v7: onTap 133 ms)
     paintBars();
     ss(id);
@@ -305,6 +305,13 @@
   function station(id, dir) {
     var G = w.NQX && w.NQX.gl; if (!G || typeof G.station !== 'function') return;   // gl not in yet: 'nqx-gl-ready' below catches up
     S.stationed = id; try { G.station(id, { dir: dir || 1 }); } catch (e) { /* the world stays where it is */ }
+  }
+  /** v8: a 340 ms warp over the switch (light streaks from the centre, a chroma flash), in step with gl's camera flight; CSS only, off with reduced motion */
+  var warpT = 0;
+  function warp(dir) {
+    if (reduce || (w.NQX && w.NQX.motion && w.NQX.motion.low && w.NQX.motion.low())) return;
+    var r = d.documentElement; r.classList.remove('nqf-warp'); void r.offsetWidth; r.style.setProperty('--nq-wd', dir < 0 ? '-1' : '1'); r.classList.add('nqf-warp');
+    clearTimeout(warpT); warpT = setTimeout(function () { r.classList.remove('nqf-warp'); }, 420);
   }
   w.addEventListener('nqx-gl-ready', function () { if (S.tab) station(S.tab, 1); });
   function transition(from, to, dir) {
