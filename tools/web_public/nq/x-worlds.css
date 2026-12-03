@@ -1,0 +1,86 @@
+/* WORLDS (DASH v7, lane worlds): the accounts as planets around the NQ world. Design tokens (--x-*) with OLYMPUS NIGHT fallbacks.
+   The stage holds the SVG poster (always there) under the shared 3D view; the poster hides on the view's first real frame (.nqgl-drawn). */
+.xw { display: block; color: var(--x-text); font-family: var(--x-display); max-width: 760px; margin: 0 auto; }
+.xw-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+.xw-title { margin: 0; font: 700 18px/1.1 var(--x-display); letter-spacing: .14em; text-transform: uppercase; color: var(--x-gold); text-shadow: 0 0 14px rgba(241, 193, 75, .35); }
+.xw-chip { font: 600 11px/1 var(--x-data); padding: 5px 8px; border-radius: 999px; border: 1px solid var(--x-line-2); color: var(--x-muted); background: rgba(0, 0, 0, .45); }
+.xw-chip[data-lvl="ok"] { color: var(--x-up); border-color: rgba(119, 219, 137, .45); }
+.xw-chip[data-lvl="warn"] { color: var(--x-gold); border-color: rgba(241, 193, 75, .45); }
+.xw-chip[data-lvl="bad"] { color: var(--x-dn-line); border-color: rgba(255, 77, 106, .45); }
+.xw-chip[data-lvl="demo"] { color: var(--x-card-b); background: var(--x-gold); border-color: var(--x-gold); font-weight: 800; }
+.xw-stage { position: relative; height: 380px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 45%, rgba(157, 89, 238, .16), rgba(22, 19, 30, .55) 55%, rgba(0, 0, 0, .6));
+  border: 1px solid var(--x-line); box-shadow: 0 0 0 1px rgba(157, 89, 238, .08) inset, 0 18px 40px rgba(0, 0, 0, .55), 0 0 30px rgba(157, 89, 238, .16); }
+.xw-stage::before, .xw-stage::after { content: ''; position: absolute; width: 18px; height: 18px; border: 1.5px solid rgba(241, 193, 75, .7); z-index: 2; pointer-events: none; }
+.xw-stage::before { left: 10px; top: 10px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.xw-stage::after { right: 10px; bottom: 10px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+.xw-view { position: absolute; inset: 0; cursor: pointer; }
+.xw-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+.xw-3d .xw-view.nqgl-drawn ~ .xw-poster, .xw-3d .xw-poster:has(~ .xw-view.nqgl-drawn) { opacity: 0; transition: opacity .4s; }
+html.nqgl-off .xw-poster { opacity: 1 !important; }
+.xw-svg { width: 100%; height: 100%; }
+.xw-svg-nq { font: 800 12px var(--x-display); fill: var(--x-gold); letter-spacing: .08em; }
+.xw-svg-l { font: 600 10px var(--x-display); fill: var(--x-text); }
+.xw-nq { margin: 8px 4px 10px; font: 500 12px/1.4 var(--x-data); color: var(--x-muted); }
+.xw-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xw-planet { position: relative; display: grid; grid-template-columns: 12px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left; min-height: 64px; padding: 10px 12px;
+  border-radius: 16px; border: 1px solid var(--x-line-2); background: linear-gradient(155deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .82) 45%, rgba(10, 6, 20, .9)); box-shadow: inset 0 1px 0 rgba(246, 241, 255, .08), 0 10px 26px rgba(0, 0, 0, .5), 0 0 18px rgba(157, 89, 238, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow: hidden; color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.xw-planet:active { transform: scale(.98); }
+.xw-planet:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
+.xw-planet[data-armed="armed"] { border-color: rgba(241, 193, 75, .55); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
+.xw-planet[data-armed="on"] { border-color: rgba(119, 219, 137, .45); }
+.xw-dot { grid-row: 1 / span 3; width: 12px; height: 12px; border-radius: 50%; background: var(--x-line-2); box-shadow: 0 0 8px currentColor; color: var(--x-line-2); }
+.xw-dot[data-lvl="ok"] { background: var(--x-up); color: var(--x-up); } .xw-dot[data-lvl="warn"] { background: var(--x-gold); color: var(--x-gold); } .xw-dot[data-lvl="bad"] { background: var(--x-dn-line); color: var(--x-dn-line); }
+.xw-pn { font: 600 13px/1.2 var(--x-display); }
+.xw-pv { font: 700 16px/1.25 var(--x-data); color: var(--x-text); font-variant-numeric: tabular-nums; }
+.xw-pr { font: 500 11px/1.2 var(--x-data); color: var(--x-muted); }
+.xw-legend { margin: 10px 4px 0; font: 500 11px/1.4 var(--x-data); color: var(--x-muted); letter-spacing: .02em; }
+.xw-empty { color: var(--x-muted); }
+/* the holo sheet (design's x-sheet + these rows) */
+.xw-sheet .xw-rows { display: grid; gap: 8px; }
+.xw-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--x-line); background: rgba(22, 19, 30, .7); }
+.xw-k { font: 600 11px/1.3 var(--x-display); letter-spacing: .1em; text-transform: uppercase; color: var(--x-muted); }
+.xw-v { font: 700 17px/1.2 var(--x-data); color: var(--x-text); text-align: right; font-variant-numeric: tabular-nums; }
+.xw-s { grid-column: 1 / -1; font: 500 11px/1.35 var(--x-data); color: var(--x-muted); }
+.xw-age { margin: 0 0 10px; font: 600 11px/1 var(--x-data); color: var(--x-up); }
+.xw-age[data-lvl="warn"] { color: var(--x-gold); } .xw-age[data-lvl="bad"], .xw-age[data-lvl="none"] { color: var(--x-dn-line); } .xw-age[data-lvl="demo"] { color: var(--x-gold); }
+.xw-note { margin: 10px 2px 0; font-size: 12px; color: var(--x-muted); }
+.xw-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 60; }
+.xw-plain { position: fixed; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow: auto; z-index: 61; padding: 16px; background: var(--x-card-a); border-top: 1px solid var(--x-line-2); border-radius: 22px 22px 0 0; }
+.xw-x { position: absolute; right: 10px; top: 10px; min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--x-text); font-size: 18px; }
+@media (min-width: 700px) { .xw-stage { height: 460px; } .xw-list { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .xw-planet, .xw-poster { transition: none; } }
+/* holo panel details (design v7): HUD corner bracket + a slow edge light; off with reduced motion */
+.xw-planet::before { content: ''; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border: 1.5px solid rgba(241, 193, 75, .6); border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+.xw-planet::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--xw-a, 0deg), transparent 0 80%, rgba(157, 89, 238, .9) 88%, rgba(241, 193, 75, .9) 92%, transparent 96%);
+  -webkit-mask: linear-gradient(var(--x-card-b) 0 0) content-box, linear-gradient(var(--x-card-b) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: xw-sweep 6s linear infinite; }
+@property --xw-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes xw-sweep { to { --xw-a: 360deg; } }
+.xw-nq { margin: 0 4px 10px; }
+.xw-legend { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .xw-planet::after { animation: none; opacity: .4; } }
+/* motion r0b: CLS 0 - every row keeps its height before the data lands (head, the NQ line = 2 lines, the 4 planet chips = 2 rows, the caption) */
+.xw-head { min-height: 30px; }
+.xw-chip { display: inline-block; min-width: 9em; text-align: center; white-space: nowrap; }
+.xw-nq { min-height: 2.8em; }
+html.nqgl-off .xw-list { min-height: 136px; align-content: start; }
+.xw-legend { min-height: 2.8em; }
+@media (min-width: 700px) { .xw-list { min-height: 64px; } .xw-nq, .xw-legend { min-height: 1.4em; } }
+/* design v7 holo() draws the HUD brackets + edge light: ours stand down when it is there (no double brackets) */
+.xw-stage.x-holo::before, .xw-stage.x-holo::after, .xw-planet.x-holo::before, .xw-planet.x-holo::after { content: none; }
+/* critic v7 r1: one readable chip row (NQ price · age) + an (i) for the legend; plates in the 3D replace the chips (kept for 3D-off + screen readers) */
+.xw-bar { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; min-height: 44px; }
+.xw-bar .xw-nq { margin: 0; min-height: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9));
+  font: 600 13px/1.2 var(--x-data); color: var(--x-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.xw-info { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); color: var(--x-gold);
+  font: 700 16px/1 var(--x-data); cursor: pointer; }
+.xw-info[aria-expanded="true"] { border-color: var(--x-gold); }
+.xw-more { margin: 0 2px 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--x-line); background: var(--x-glass-solid, rgba(10, 6, 20, .92)); }
+.xw-more[hidden] { display: none; }
+.xw-more-p, .xw-more .xw-legend { margin: 0 0 6px; min-height: 0; font: 500 12px/1.45 var(--x-data); color: var(--x-muted); }
+.xw-stage { height: 440px; }
+/* with the 3D drawn, the plates carry name + $; the chips stay reachable for keyboards / screen readers only */
+/* no layout jump: decided by 3D on/off, not by the first frame (html.nqgl-off = posters -> the tiles show) */
+html:not(.nqgl-off) .xw-list { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+html:not(.nqgl-off) .xw-list:focus-within { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; }
+.xw-planet .xw-pa { grid-column: 2; justify-self: start; margin-top: 4px; }
