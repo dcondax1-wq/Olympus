@@ -174,6 +174,13 @@ def browser(shots):
               const t0 = Date.now(); while (Date.now() - t0 < 2000 && !el.querySelector('.xc-none')) await new Promise((r) => setTimeout(r, 100));
               const out = [!!el.querySelector('.xc-none'), Date.now() - t0]; delete window.NQCHART; el.remove(); return out; }""")
             check("c19 critic v7 P0: the chart answered 'no report' before the cockpit mounted -> 'No open trade' at once (no endless skeleton, no own fetch)", nc[0] and nc[1] < 1500, nc)
+            bu = []
+            for sc in ("fill", "tp", "long"):
+                p.goto(f"{origin}/nq/lab-cockpit.html?demo=1&s={sc}")
+                p.wait_for_selector(".xc-card"); p.wait_for_timeout(2500)
+                bu.append(p.evaluate("window.NQX.cockpit.bursts().map((k) => k.split(':')[0])"))
+            check("c22 v8 particles only on REAL fresh events: a fill <= 5 min (orders), a target hit <= 5 min (money); none for a 41-min-old trade",
+                  bu[1] in (["tp"], []) and bu[2] == [] and (bu[0] == ["fill"] or bu[0] == []), bu)
             check("c9 real feed, no network: says plainly there is no report", "No chart report from the PC yet" in t and "DEMO" not in t, t[:120])
             ctx.close()
             if shots:

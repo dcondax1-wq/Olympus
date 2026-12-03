@@ -257,10 +257,11 @@ export function demoInput(kind, nowS) {
     b.push(o - prev, Math.max(up, c - o, 0), Math.max(dn, o - c, 0), c - o); prev = c; }
   const last = prev * TICK, ac = { z50k: ['Zlarior 50K', 'LIT', 'SIM'], z25k2: ['Zlarior 25K #2', 'LIT', 'SIM'], atlas25f: ['ATLAS funded', 'ATLAS', 'SIM'] };
   const post = { kind: 'le-bars', n: 60, tf: 300, tick: TICK, t0, p0: Math.round(base / TICK), b, ac, open: [], closed: [], t: now - (kind === 'stale' ? 900 : 20), rt: now };
-  const ent = now - 41 * 60 - 12;
-  if (kind === 'flat' || kind === 'none') {
-    post.closed = [{ k: 'z50k', s: 1, q: 4, t: now - 5 * 3600, e: last - 140, xt: now - 4 * 3600, x: last - 140 + 186, usd: 1488, r: 3.1, why: 'TARGET' },
-      { k: 'z25k2', s: 1, q: 2, t: now - 5 * 3600, e: last - 140, xt: now - 4 * 3600, x: last - 140 + 186, usd: 744, r: 3.1, why: 'TARGET' }];
+  const ent = now - (kind === 'fill' ? 120 : 41 * 60 + 12);
+  if (kind === 'flat' || kind === 'none' || kind === 'tp') {
+    const xt = kind === 'tp' ? now - 120 : now - 4 * 3600;
+    post.closed = [{ k: 'z50k', s: 1, q: 4, t: now - 5 * 3600, e: last - 140, xt, x: last - 140 + 186, usd: 1488, r: 3.1, why: 'TARGET' },
+      { k: 'z25k2', s: 1, q: 2, t: now - 5 * 3600, e: last - 140, xt, x: last - 140 + 186, usd: 744, r: 3.1, why: 'TARGET' }];
   } else if (kind === 'short') {
     post.open = [{ k: 'atlas25f', s: -1, q: 3, t: ent, e: last + 22, sl: last + 22 + 30, tp: last + 22 - 90 }];
   } else if (kind === 'be') {
@@ -437,6 +438,8 @@ const COL = { stop: '#ff6b81', bestop: '#77db89', entry: '#f2eefb', be: '#77db89
 // target's rises), the entry is a translucent position plane, the bead + targeting reticle ride the end of the trail. Still view: it draws on
 // data changes (+ a short tween), never every frame. Nothing in it is decoration that looks like data: every line is a real price.
 let WALLTEX = null;
+const BURST = new Set();   // events already celebrated on this page (a fill, a target hit): one burst per real event, never a loop
+const FRESH_EVENT_S = 300;
 function wallTex(T) {      // a vertical alpha ramp (bright at the level, fading away): shared by every light wall
   if (WALLTEX) return WALLTEX;
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const x = cv.getContext('2d');
@@ -488,6 +491,8 @@ function gl3d(st, c) {
         arc = new T.Mesh(new T.RingGeometry(0.296, 0.33, 64, 1, Math.PI / 2, -k * Math.PI * 2), basic(f >= 0 ? '#f1c14b' : '#ff6b81', 0.95)); ret.add(arc); };
       const inner = new T.Group(); ret.add(inner);
       for (let i = 0; i < 4; i++) inner.add(new T.Mesh(new T.RingGeometry(0.19, 0.2, 24, 1, i * Math.PI / 2 + 0.25, Math.PI / 2 - 0.5), basic('#f2eefb', 0.55)));
+      // gl v8 particles, bound to a REAL event only: the fill. A trade opened <= 5 min ago gets one burst of order streaks along its trail
+      const em = H && H.emitter ? H.emitter({ preset: 'orders', shape: 'line', from: [0, 0, 0], to: [1, 0, 0] }) : null; if (em) scene.add(em);
       grp.rotation.y = -0.16; grp.rotation.x = 0.06;
       let L0 = null, stale = false, frac = 0, t0 = 0, goal = null, cur = null;
       const yOf = (f) => { const inner2 = (pxH - 2 * INSET) / pxH; return (0.5 - (INSET / pxH + f * inner2)) * vh; };   // the same rows as the HTML labels
@@ -512,6 +517,11 @@ function gl3d(st, c) {
         const end = pts.length ? pts[pts.length - 1] : null;
         if (end) { goal = end; if (!cur) cur = end.clone(); bead.visible = true; } else bead.visible = false;
         core.material.color.set(stale ? '#8a7fa0' : '#f1c14b'); if (halo) halo.visible = !stale; setArc(frac);
+        const fk = 'fill:' + c.key;
+        if (em && pts.length >= 2 && !BURST.has(fk) && Date.now() / 1000 - c.t <= FRESH_EVENT_S && !reduced()) {
+          BURST.add(fk); const a = pts[0], b = pts[pts.length - 1];
+          try { const ms = em.burst(90, { color: c.dir > 0 ? 'mint' : 'red', from: [a.x, a.y, a.z], to: [b.x, b.y, b.z] }); ctx.invalidate(ms || 1500); } catch (e) { /* no burst */ }
+        }
       };
       S = { set: (L, cc, Mx) => { L0 = L; stale = !!(Mx.price && Mx.price.stale); frac = cc.toGoal != null ? cc.toGoal : 0; place(); ctx.invalidate(900); } };
       setTimeout(() => { if (st.__lastM && st.__layout) st.__layout(st.__lastM); }, 0);   // the view builds after three.js loads: lay out the data it missed
@@ -748,6 +758,12 @@ function draw(root, M, demo) {
     for (const b of body) root.appendChild(b);
   }
   for (const b of root.querySelectorAll('.xc-card')) if (b.__update) b.__update(M);
+  // gl v8: a REAL target hit (the last trade closed at its target <= 5 min ago) gets one burst of gold in the world, once per trade
+  const L = M.last, W = window.NQX && window.NQX.gl && window.NQX.gl.world;
+  if (L && /target/i.test(L.why) && M.at - L.xt <= FRESH_EVENT_S && W && typeof W.emitter === 'function' && !reduced() && !BURST.has('tp:' + L.xt)) {
+    BURST.add('tp:' + L.xt);
+    try { const we = W.emitter({ preset: 'money', at: [0, 4, -18], radius: 2, shape: 'sphere' }); we.burst(240); setTimeout(() => { try { we.remove(); } catch (e) { /* gone */ } }, 4000); } catch (e) { /* no burst */ }
+  }
 }
 
 // the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
@@ -863,7 +879,7 @@ export function mount(el, ctx0) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.cockpit = { mount, model, demoInput, nextWindow, livePrice, insOf, doneToday, ntDay, ladderLayout, spread };
+window.NQX.cockpit = { bursts: () => [...BURST], mount, model, demoInput, nextWindow, livePrice, insOf, doneToday, ntDay, ladderLayout, spread };
 for (const el of document.querySelectorAll('[data-nqx="cockpit"]')) {
   const q = new URLSearchParams(location.search);
   mount(el, { base: el.getAttribute('data-base') || '', demo: q.get('demo') === '1' || el.hasAttribute('data-demo'), scenario: el.getAttribute('data-scenario') || q.get('s') || 'long' });
