@@ -1924,7 +1924,15 @@ class NinjaTraderAdapter:
         legs = [lg for lg in self.legs if lg["status"] == "protected"]
         et_ = (action or {}).get("entry_t")
         if et_:
-            legs = [lg for lg in legs if lg["entry_t"] == int(et_)] or legs
+            mine = [lg for lg in legs if lg["entry_t"] == int(et_)]
+            if legs and not mine:
+                # find-bot 2026-12-02: never another entry's bracket (was: fall back to every protected leg, so a stale move
+                # set the CURRENT trade's stop to an old trade's price); flatten() refuses the same case
+                note = (f"stop move for the entry at {_et(int(et_)):%H:%M} ET; the open bracket belongs to the entry at "
+                        f"{_et(legs[0]['entry_t']):%H:%M} ET: not touched")
+                self._log("system", "NinjaTrader: " + note)
+                return {"ok": False, "error": "REFUSED: " + note}
+            legs = mine
         if not legs:
             return {"ok": False, "error": "no protected bracket to modify"}
         px = _tick(new_stop)
