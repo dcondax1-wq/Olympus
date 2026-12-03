@@ -50,30 +50,53 @@
   }
 
   // ------------------------------------------------------------------ the patch-bay poster (SVG; the 3D scene sits on top when x-gl is there)
+  // v7 FIBER: how a feed's light behaves comes from its REAL age (never decoration): live = fast bright mint pulses (faster the fresher),
+  // late / check = slow dim gold, stale = a dark red flicker with no traffic, down = dark, paused / no date = a slow grey breath.
+  var CAD = { pc: 900, bars: 900, nt: 900 };   // the stream feeds' cadence (s); the daily ones count by trading days (their state)
+  function fiber(p) {
+    var f = { mode: 'dark', color: '#2a1d3d', css: 'dark', speed: 0, bright: 0, n: 0 };
+    if (p.state === 'live') {
+      var fresh = p.age != null && CAD[p.id] ? Math.max(0, Math.min(1, 1 - p.age / (CAD[p.id] * 2.4))) : 0.7;
+      f = { mode: 'pulse', color: '#77db89', css: 'live', speed: 0.3 + 0.7 * fresh, bright: 0.6 + 0.4 * fresh, n: fresh > 0.5 ? 3 : 2 };
+    } else if (p.state === 'late' || p.state === 'warn') f = { mode: 'pulse', color: '#f1c14b', css: 'late', speed: 0.14, bright: 0.5, n: 1 };
+    else if (p.state === 'stale') f = { mode: 'flicker', color: '#ff4d6a', css: 'stale', speed: 0, bright: 0.45, n: 0 };
+    else if (p.state === 'paused' || p.state === 'unknown') f = { mode: 'breath', color: '#8a8499', css: 'idle', speed: 0, bright: 0.3, n: 0 };
+    return f;
+  }
+
+  // the SVG poster (3D off / before it draws): the same fibers, the same age-driven light
   function bay(list) {
     var W0 = 360, H0 = 300, cx = W0 / 2, cy = H0 / 2, R = 108, n = list.length, calm = low();
-    var s = sv('svg', { viewBox: '0 0 ' + W0 + ' ' + H0, 'class': 'xp-bay-svg', role: 'img', 'aria-label': 'Patch bay: ' + list.filter(function (p) { return p.state === 'live'; }).length + ' of ' + n + ' feeds live' });
+    var s = sv('svg', { viewBox: '0 0 ' + W0 + ' ' + H0, 'class': 'xp-bay-svg', role: 'img', 'aria-label': 'Fiber bay: ' + list.filter(function (p) { return p.state === 'live'; }).length + ' of ' + n + ' feeds live' });
     var defs = sv('defs');
     var g = sv('radialGradient', { id: 'xpCore', cx: '50%', cy: '50%', r: '50%' });
-    g.appendChild(sv('stop', { offset: '0%', 'stop-color': '#f1c14b', 'stop-opacity': '.95' }));
-    g.appendChild(sv('stop', { offset: '45%', 'stop-color': '#9d59ee', 'stop-opacity': '.55' }));
+    g.appendChild(sv('stop', { offset: '0%', 'stop-color': '#f6f1ff', 'stop-opacity': '1' }));
+    g.appendChild(sv('stop', { offset: '30%', 'stop-color': '#f1c14b', 'stop-opacity': '.8' }));
+    g.appendChild(sv('stop', { offset: '60%', 'stop-color': '#9d59ee', 'stop-opacity': '.45' }));
     g.appendChild(sv('stop', { offset: '100%', 'stop-color': '#9d59ee', 'stop-opacity': '0' }));
-    defs.appendChild(g); s.appendChild(defs);
+    defs.appendChild(g);
+    var bl = sv('filter', { id: 'xpGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' });
+    bl.appendChild(sv('feGaussianBlur', { stdDeviation: '2.2', result: 'b' }));
+    var mg = sv('feMerge'); mg.appendChild(sv('feMergeNode', { 'in': 'b' })); mg.appendChild(sv('feMergeNode', { 'in': 'SourceGraphic' })); bl.appendChild(mg);
+    defs.appendChild(bl); s.appendChild(defs);
     s.appendChild(sv('circle', { cx: cx, cy: cy, r: R, 'class': 'xp-rail' }));
     s.appendChild(sv('circle', { cx: cx, cy: cy, r: R - 30, 'class': 'xp-rail2' }));
     var cables = sv('g', { 'class': 'xp-cables' }), ports = sv('g', { 'class': 'xp-ports' });
     list.forEach(function (p, i) {
-      var a = -Math.PI / 2 + (2 * Math.PI * i) / n, ca = Math.cos(a), sa = Math.sin(a), x = cx + R * ca, y = cy + R * sa;
-      var tw = a + 0.55, mx = cx + R * 0.55 * Math.cos(tw), my = cy + R * 0.55 * Math.sin(tw);   // a swirl: cables bend like a patched rack
+      var F = fiber(p), a = -Math.PI / 2 + (2 * Math.PI * i) / n, ca = Math.cos(a), sa = Math.sin(a), x = cx + R * ca, y = cy + R * sa;
+      var tw = a + 0.55, mx = cx + R * 0.55 * Math.cos(tw), my = cy + R * 0.55 * Math.sin(tw);
       var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + cx + ' ' + cy;
-      cables.appendChild(sv('path', { d: d, 'class': 'xp-cable is-' + p.state, id: 'xpc-' + p.id }));
-      if ((p.state === 'live' || p.state === 'late' || p.state === 'warn') && !calm) {
-        var dot = sv('circle', { r: p.state === 'live' ? 2.8 : 2.1, 'class': 'xp-pulse is-' + p.state });
-        var dur = p.state === 'live' ? 2.2 + (i % 4) * 0.3 : 4.2;
-        dot.appendChild(sv('animateMotion', { dur: dur.toFixed(2) + 's', repeatCount: 'indefinite', begin: (-(i * 0.53) % dur).toFixed(2) + 's', path: d }));
-        cables.appendChild(dot);
+      cables.appendChild(sv('path', { d: d, 'class': 'xp-fiber is-' + F.css }));
+      if (F.mode === 'pulse' && !calm) {
+        var dur = (2.6 / F.speed).toFixed(2);
+        for (var k = 0; k < F.n; k++) {
+          var dot = sv('circle', { r: (1.6 + 1.6 * F.bright).toFixed(1), 'class': 'xp-pulse is-' + F.css, filter: 'url(#xpGlow)', opacity: F.bright.toFixed(2) });
+          dot.appendChild(sv('animateMotion', { dur: dur + 's', repeatCount: 'indefinite', begin: (-(k / F.n) * dur - i * 0.29).toFixed(2) + 's', path: d }));
+          cables.appendChild(dot);
+        }
       }
-      var jack = sv('g', { 'class': 'xp-jack is-' + p.state, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', 'data-port': p.id });
+      var jack = sv('g', { 'class': 'xp-jack is-' + p.state + ' fx-' + F.css, transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', 'data-port': p.id, role: 'button', tabindex: '0', 'aria-label': p.name + ': ' + p.label });
+      jack.appendChild(sv('circle', { r: 18, 'class': 'xp-jack-hit' }));   // a 36 px target (+ the label) for the tap
       jack.appendChild(sv('circle', { r: 9.5, 'class': 'xp-jack-ring' }));
       jack.appendChild(sv('circle', { r: 4.4, 'class': 'xp-jack-led' }));
       var t = sv('text', { x: (ca * 22).toFixed(1), y: (sa * 20 + 3).toFixed(1), 'text-anchor': Math.abs(ca) < 0.3 ? 'middle' : ca < 0 ? 'end' : 'start', 'class': 'xp-jack-t' });
@@ -84,66 +107,90 @@
     s.appendChild(sv('circle', { cx: cx, cy: cy, r: 46, fill: 'url(#xpCore)', 'class': 'xp-core-glow' }));
     s.appendChild(sv('circle', { cx: cx, cy: cy, r: 24, 'class': 'xp-core' }));
     s.appendChild(sv('circle', { cx: cx, cy: cy, r: 32, 'class': 'xp-core-ring' }));
-    var sc = score(list), ct = sv('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', 'class': 'xp-core-t' }); ct.textContent = sc.live + '/' + sc.total;
+    var sc = score(list), ct = sv('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'class': 'xp-core-t' }); ct.textContent = sc.live + '/' + sc.total;
     s.appendChild(ct);
     s.appendChild(ports);
     return s;
   }
 
-  // the 3D scene through the ONE shared engine (x-gl, API frozen 12-03): ports as glow nodes on a tilted ring, ribbons into a gold core,
-  // gold light pulses run along LIVE / LATE cables, STALE / DOWN nodes glow red with dark cables. The SVG bay is the poster (3D off,
-  // reduced motion, no WebGL, before three.js loads). still = no per-frame work in low power; a changed port gets one burst.
-  function gl3d(host, cardEl, list, changed) {
+  // the 3D fiber bay through the ONE shared engine (x-gl): fibers into a plasma-ish core, light trains whose speed + brightness = the feed's
+  // real age, stale fibers flicker dark red. Tap targets are HTML buttons placed at each node's projected screen spot (44 px), so a tap opens
+  // the holo detail; the SVG bay stays the poster until the 3D has really drawn.
+  function gl3d(host, cardEl, list, changed, onPick) {
     var G = NQX.gl;
     if (!G || typeof G.view !== 'function') return null;
-    var box = el('div', 'xp-gl', null, { 'aria-hidden': 'true' });
-    host.appendChild(box);
-    var calm = low();
+    var box = el('div', 'xp-gl', null, { 'aria-hidden': 'true' }), hot = el('div', 'xp-hot');
+    host.appendChild(box); host.appendChild(hot);
+    var calm = low(), picked = null;
     try {
       var v = G.view(box, function (c) {
-        var T = c.THREE, h = c.h, root = new T.Group(), n = list.length, R = 1.55, pulses = [], nodes = {};
-        var COL = { live: 'mint', late: 'gold', warn: 'gold', stale: '#ff4d6a', down: '#ff4d6a', unknown: '#6b6580' };
+        var T = c.THREE, h = c.h, root = new T.Group(), n = list.length, R = 1.55, trains = [], flick = [], nodes = [];
         root.rotation.x = -0.55; root.position.y = -0.02; root.scale.setScalar(0.94); c.scene.add(root);
         var core = h.glowSprite('gold', 0.9), coreHalo = h.glowSprite('violet', 2.4);
         var shell = new T.Mesh(new T.IcosahedronGeometry(0.26, 1), h.glowMat('gold', { power: 2.6, intensity: 0.7 }));
         root.add(coreHalo); root.add(core); root.add(shell);
-        var rail = h.ribbon(Array.apply(null, Array(73)).map(function (_, i) { var a = i / 72 * Math.PI * 2; return [Math.cos(a) * R, Math.sin(a) * R, 0]; }), { width: 0.09, color: 'violetMid', opacity: 0.9 });
-        root.add(rail);
+        root.add(h.ribbon(Array.apply(null, Array(73)).map(function (_, i) { var a = i / 72 * Math.PI * 2; return [Math.cos(a) * R, Math.sin(a) * R, 0]; }), { width: 0.09, color: 'violetMid', opacity: 0.9 }));
         list.forEach(function (p, i) {
-          var a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R, bad = p.state === 'stale' || p.state === 'down';
+          var F = fiber(p), a = Math.PI / 2 - (2 * Math.PI * i) / n, x = Math.cos(a) * R, y = Math.sin(a) * R;
           var tw = a - 0.55, mid = new T.Vector3(Math.cos(tw) * R * 0.55, Math.sin(tw) * R * 0.55, 0.18);
           var curve = new T.QuadraticBezierCurve3(new T.Vector3(x, y, 0), mid, new T.Vector3(0, 0, 0));
-          var cable = h.ribbon(curve.getPoints(28), { width: bad ? 0.03 : 0.06, color: bad ? 'violetDeep' : 'violet', opacity: bad ? 0.5 : 1 });
+          var lit = F.mode === 'pulse', cable;
+          if (h.fiber) {   // gl v7: a real fiber-optic tube; its pulses = the feed's real age (count, speed, colour from fiber())
+            cable = h.fiber(curve.getPoints(10), { radius: lit ? 0.024 : 0.016, color: F.mode === 'flicker' ? '#3a0e1a' : lit ? 'violetDeep' : '#1c1428',
+              trail: lit ? 0.05 : 0.08, head: 0.08, pulseColor: F.mode === 'flicker' ? '#ff4d6a' : F.color, speed: calm ? 0 : lit ? F.speed * 0.35 : F.mode === 'flicker' ? 0.035 : 0 });
+            cable.setPulses(lit ? Array.apply(null, Array(F.n)).map(function (_, k, A) { return (k / A.length + i * 0.071) % 1; }) : F.mode === 'flicker' ? [(i * 0.13) % 1] : []);
+          } else cable = h.ribbon(curve.getPoints(28), { width: lit ? 0.05 : 0.03, color: F.mode === 'flicker' ? '#5a1626' : lit ? 'violet' : 'violetDeep', opacity: lit ? 0.9 : 0.45 });
           root.add(cable);
-          var node = h.glowSprite(COL[p.state] || COL.unknown, bad ? 0.75 : 0.62), pip = h.glowSprite(COL[p.state] || COL.unknown, 0.22);
-          pip.position.set(x, y, 0.03); root.add(pip);
-          node.position.set(x, y, 0.02); root.add(node); nodes[p.id] = node;
-          var lab = h.textSprite(p.short, { height: 0.15, color: bad ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: !bad });
+          var node = h.glowSprite(F.mode === 'dark' ? '#3a1020' : F.color, F.mode === 'flicker' ? 0.7 : 0.62), pip = h.glowSprite(F.color, 0.22);
+          node.position.set(x, y, 0.02); pip.position.set(x, y, 0.03); root.add(node); root.add(pip);
+          var lab = h.textSprite(p.short, { height: 0.16, color: F.mode === 'flicker' || F.mode === 'dark' ? '#ff5a6e' : '#ebe9f1', weight: 700, glow: F.mode === 'pulse' });
           lab.position.set(x * 1.24, y * 1.24, 0.02); root.add(lab);
-          if (!calm && (p.state === 'live' || p.state === 'late' || p.state === 'warn')) {
-            var dot = h.glowSprite('gold', p.state === 'live' ? 0.3 : 0.2);
-            root.add(dot); pulses.push({ dot: dot, curve: curve, off: (i * 0.137) % 1, sp: p.state === 'live' ? 0.42 : 0.18 });
+          nodes.push({ id: p.id, obj: node, cable: cable, F: F });
+          if (F.mode === 'pulse' && !calm && !h.fiber) for (var k = 0; k < F.n; k++) {
+            var dot = h.glowSprite(F.color, 0.12 + 0.2 * F.bright); dot.material.opacity = F.bright;
+            root.add(dot); trains.push({ dot: dot, curve: curve, off: k / F.n + i * 0.071, sp: F.speed * 0.5 });
           }
+          if (F.mode === 'flicker') flick.push({ node: node, cable: cable, seed: i * 1.7 });
+          if (F.mode === 'breath') flick.push({ node: node, breath: true, seed: i });
         });
-        var hold = 0;
-        (changed || []).forEach(function (id) { var nd = nodes[id]; if (nd) hold = Math.max(hold, h.burst(root, { at: [nd.position.x, nd.position.y, 0.05], color: 'gold', count: 36, size: 0.1 }) || 0); });
-        if (hold) c.invalidate(hold);
+        changed.forEach(function (id) { var nd = nodes.filter(function (x) { return x.id === id; })[0]; if (nd) c.invalidate(h.burst(root, { at: [nd.obj.position.x, nd.obj.position.y, 0.05], color: nd.F.color, count: 40, size: 0.1 }) || 0); });
+        var v3 = new T.Vector3();
+        function place(w, hh) {   // HTML tap targets at each node's projected spot
+          root.updateMatrixWorld(true);
+          nodes.forEach(function (nd, i) {
+            v3.setFromMatrixPosition(nd.obj.matrixWorld).project(c.camera);
+            var b = hot.children[i]; if (!b) return;
+            b.style.left = ((v3.x + 1) / 2 * 100).toFixed(2) + '%'; b.style.top = ((1 - v3.y) / 2 * 100).toFixed(2) + '%';
+          });
+        }
+        list.forEach(function (p) {
+          var b = el('button', 'xp-hotspot', null, { type: 'button', 'aria-label': p.name + ': ' + p.label, 'data-port': p.id });
+          b.addEventListener('click', function (e) { e.stopPropagation(); onPick(p.id); });
+          hot.appendChild(b);
+        });
+        place();
         return {
           still: calm,
           update: function (dt, t) {
             var s = (t || 0) / 1000;
             shell.rotation.y = s * 0.5; shell.rotation.x = s * 0.2;
             coreHalo.scale.setScalar(2.4 + Math.sin(s * 1.4) * 0.14);
-            for (var i = 0; i < pulses.length; i++) { var q = pulses[i]; q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); }
+            for (var i = 0; i < trains.length; i++) { var q = trains[i]; q.dot.position.copy(q.curve.getPoint((s * q.sp + q.off) % 1)); }
+            for (var j = 0; j < flick.length; j++) {
+              var f = flick[j];
+              if (f.breath) { f.node.material.opacity = 0.35 + 0.25 * Math.sin(s * 0.8 + f.seed); continue; }
+              var on = Math.sin(s * 23 + f.seed) * Math.sin(s * 7.3 + f.seed * 3) > 0.2;   // an irregular dark-red flicker
+              f.node.material.opacity = on ? 0.85 : 0.25;
+            }
+            if (picked) for (var k = 0; k < nodes.length; k++) nodes[k].obj.scale.setScalar(nodes[k].id === picked ? 0.95 + Math.sin(s * 6) * 0.08 : (nodes[k].F.mode === 'flicker' ? 0.7 : 0.62));
           },
-          resize: function () {},
+          resize: function () { place(); },
           dispose: function () {}
         };
       }, {
-        host: cardEl, still: calm,
+        host: cardEl, still: calm, fx: { bloom: 0.55, threshold: 0.72 },
         poster: function () { host.classList.remove('is-3d'); return function () { check(0); }; }
       });
-      // the SVG poster stays until the 3D has REALLY drawn: quality on AND frames > 0 (a view that fails / never draws = the poster, never a blank box)
       var check = function (n) {
         n = n || 0;
         if (!box.isConnected) return;
@@ -151,9 +198,45 @@
         if (drawn && v.quality !== 'off') host.classList.add('is-3d'); else { host.classList.remove('is-3d'); if (n < 8) setTimeout(function () { check(n + 1); }, 700); }
       };
       if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off') check(0); });
-      box.addEventListener('nqx-gl-drawn', function () { check(0); });   // x-gl: the first real frame (dash-gl 1a6795c0)
-      return { dispose: function () { try { v.remove(); } catch (e) { /* gone */ } if (box.parentNode) box.parentNode.removeChild(box); } };
-    } catch (e) { if (box.parentNode) box.parentNode.removeChild(box); return null; }
+      box.addEventListener('nqx-gl-drawn', function () { check(0); });
+      return {
+        pick: function (id) { picked = id; try { v.invalidate(1500); } catch (e) { /* still */ } },
+        dispose: function () { try { v.remove(); } catch (e) { /* gone */ } [box, hot].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); }
+      };
+    } catch (e) { [box, hot].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); return null; }
+  }
+
+  // the HOLO detail: a floating glass panel over the bay (HUD corners, an edge light sweep, mono micro-labels); one at a time
+  function holo(host, p, now, state, onClose) {
+    var old = host.querySelector('.xp-holo'); if (old) old.parentNode.removeChild(old);
+    var F = fiber(p), wy = WHY[p.id] || ['', ''];
+    var panel = el('div', 'xp-holo fx-' + F.css, null, { role: 'dialog', 'aria-label': p.name + ' detail' });
+    var DK = DZ();
+    if (!(DK && DK.holo)) {
+      ['tl', 'tr', 'bl', 'br'].forEach(function (k) { panel.appendChild(el('i', 'xp-hud xp-hud--' + k, null, { 'aria-hidden': 'true' })); });
+      panel.appendChild(el('i', 'xp-sweep', null, { 'aria-hidden': 'true' }));
+    }
+    var top = el('div', 'xp-holo-top');
+    top.appendChild(el('span', 'xp-mono', 'PORT ' + p.short));
+    top.appendChild(pillOf(p));
+    var x = el('button', 'xp-holo-x', '×', { type: 'button', 'aria-label': 'Close' });
+    x.addEventListener('click', function (e) { e.stopPropagation(); panel.parentNode && panel.parentNode.removeChild(panel); onClose(); });
+    top.appendChild(x);
+    panel.appendChild(top);
+    panel.appendChild(el('div', 'xp-holo-name', p.name));
+    var row = el('div', 'xp-holo-row'); row.appendChild(ageChip(p, now, state.demo)); row.appendChild(el('span', 'xp-holo-cad', p.cadence)); panel.appendChild(row);
+    panel.appendChild(el('p', 'xp-holo-val', p.value || '—'));
+    var kv = function (k, v) { if (!v) return; var r = el('div', 'xp-holo-kv'); r.appendChild(el('span', 'xp-mono', k)); r.appendChild(el('span', '', v)); panel.appendChild(r); };
+    kv('FEEDS', wy[0]); kv('WHY', wy[1]);
+    if (p.parts) kv('PARTS', p.parts.map(function (q) { return q.k + ' ' + (q.date || '—') + ' ' + LABEL[q.state]; }).join(' · '));
+    if (p.notes && p.notes[0] && (p.value || '').indexOf(p.notes[0].slice(0, 30)) < 0 && !(p.state === 'paused')) kv('NOTE', p.notes[0]);
+    var light = F.mode === 'pulse' ? (F.css === 'live' ? 'mint pulses, ' + Math.round(F.speed * 100) + '% speed (fresher = faster)' : 'slow gold pulse: one beat behind') :
+      F.mode === 'flicker' ? 'dark red flicker: no traffic since ' + (p.date || 'its last date') : F.mode === 'breath' ? 'grey breath: ' + (p.state === 'paused' ? 'paused on purpose' : 'no date on it') : 'dark: nothing arrives';
+    kv('LIGHT', light);
+    kv('SOURCE', p.src);
+    host.appendChild(panel);
+    if (DK && DK.holo) { try { DK.holo(panel, { z: 3 }); panel.classList.add('xp-holo--kit'); if (DK.scan) DK.scan(panel); } catch (e) { /* ours stays */ } }
+    return panel;
   }
 
   // ------------------------------------------------------------------ the section
@@ -183,15 +266,17 @@
   function frame(f) { return W.requestAnimationFrame ? W.requestAnimationFrame(f) : setTimeout(f, 16); }
   function stamp(n, st) { n.classList.add('xp-pill', 'is-' + st); return n; }
 
-  function render(root, list, state) {
+  function render(host, list, state) {
     var sc = score(list), now = state.now(), d = DZ();
-    root.textContent = '';
+    // a REDRAW builds off screen and swaps in one go when complete (motion: no layout shift); the first paint builds in place
+    var redraw = host.childNodes.length > 0 && !host.querySelector('[aria-busy="true"], .is-loading'), root = redraw ? el('div') : host;
+    if (!redraw) host.textContent = '';
     var sub = sc.live + ' of ' + sc.total + ' feeds live';
     if (d && d.sechead && state.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));   // the page's panel has its own title
     // the health score
     var big = el('div', 'xp-score');
     var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
-    if (d && d.odometer) d.odometer(n, String(sc.live));
+    if (d && d.decode) d.decode(n, String(sc.live)); else if (d && d.odometer) d.odometer(n, String(sc.live));
     if (n.textContent !== String(sc.live)) n.textContent = String(sc.live);   // an odometer that leaves 0-9 strips in the text: plain number instead
     n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
@@ -205,28 +290,40 @@
     if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
     var asof = el('div', 'xp-asof', state.demo ? 'DEMO data: made-up feeds to show every state' : 'Checked ' + clock(now) + ' · each feed judged by its own date');
     var head;
-    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] }).el; }
+    if (d) {
+      var hc = d.card({ title: 'Feed health', icon: 'ports', tilt: true, z: 3, live: true, micro: list.length + ' FEEDS', cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] });
+      head = hc.el; state.headCard = hc;
+    }
     else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
     var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });   // fixed height: the SVG lands a frame later with no layout jump
-    var bayCard = d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
+    var bayCard = d ? d.card({ title: 'Fiber bay', icon: 'link', z: 2, cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })();
     root.appendChild(bayCard);
-    if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
+    if (d && d.parallax) { try { d.parallax(bayCard, 0.04); } catch (e) { /* v6 kit */ } }
+    var oldView = state.view;
+    var dropOld = function () { if (oldView && oldView.dispose) { try { oldView.dispose(); } catch (e) { /* gone */ } } oldView = null; };
+    if (!redraw) dropOld();
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
+    if (changed.length && d && d.scan) { try { d.scan(head); d.scan(bayCard); } catch (e) { /* v6 kit */ } }   // a refresh with news: one scan line + edge sweep
     state.view = null;
-    bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
-      var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
-      var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
-      if (!state.open[id]) card.querySelector('.xp-port-btn').click();
-      card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+    var pick = function (id) {   // a fiber / jack tap = the holo detail over the bay
+      var p = list.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+      state.picked = id; holo(bayEl, p, now, state, function () { state.picked = null; if (state.view && state.view.pick) state.view.pick(null); });
+      if (state.view && state.view.pick) state.view.pick(id);
+    };
+    bayEl.addEventListener('click', function (e) {
+      var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null; if (j) pick(j.getAttribute('data-port'));
+    });
+    bayEl.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return; var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null; if (j) { e.preventDefault(); pick(j.getAttribute('data-port')); }
     });
     // the ports, worst first
     // motion round 2: the cards + bay first; the port rows over the next frames (one group per frame), never one long task
     // motion round 6: frame 1 = the cards; then the SVG bay alone; then rows, at most 4 per frame; the 3D view when the page is idle
     var gen = state.gen = (state.gen || 0) + 1, tasks = [];
-    tasks.push(function () { bayEl.appendChild(bay(list)); });
+    tasks.push(function () { bayEl.appendChild(bay(list)); if (state.picked) pick(state.picked); });
     var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['paused', 'Paused on purpose'], ['live', 'Live']];
     GROUPS.forEach(function (g) {
       var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
@@ -238,17 +335,21 @@
             var sec = el('div', 'xp-group is-' + g[0]);
             sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
             grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
-            sec.appendChild(grid); root.insertBefore(sec, foot);
+            sec.appendChild(grid); root.appendChild(sec);
           }
           chunk.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
         });
       })(ps.slice(i, i + 4), i === 0);
     });
+    // motion (CLS): the footer goes in LAST, after every row (nothing below the rows ever moves); a redraw holds the old height until it is full
     tasks.push(function () {
-      var go = function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed); };
+      root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+      if (redraw) { dropOld(); host.textContent = ''; while (root.firstChild) host.appendChild(root.firstChild); }
+    });
+    tasks.push(function () {
+      var go = function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed, pick); if (state.picked && state.view) state.view.pick(state.picked); };
       if (W.requestIdleCallback) W.requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 200);
     });
-    var foot = root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
     frame(function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); });
   }
 
@@ -263,13 +364,13 @@
     nm.appendChild(el('span', 'xp-port-name', p.name));
     nm.appendChild(el('span', 'xp-cad', p.cadence));
     btn.appendChild(nm);
-    btn.appendChild(ageChip(p, now, state.demo));
+    if (state.demo || (p.state !== 'down' && p.state !== 'unknown')) btn.appendChild(ageChip(p, now, state.demo));   // DOWN / NO DATE: the pill alone (one mark)
     // the chip already says LIVE / STALE <date>; a pill only where it adds the state word (LATE, CHECK, DOWN, NO DATE): no doubled badges
     if (p.state !== 'live' && p.state !== 'stale') btn.appendChild(pillOf(p));
     c.appendChild(btn);
     var more = el('div', 'xp-more'); more.hidden = !state.open[p.id];
     more.appendChild(el('p', 'xp-val', p.value || '—'));
-    if (p.arrivals && p.arrivals.length) { var sp = el('div', 'xp-sp'); sp.appendChild(spark(sparkFor(p.arrivals, now), p.state)); sp.appendChild(el('span', '', p.arrivals.length + ' posts in 12 h')); more.appendChild(sp); }
+    if (p.arrivals && p.arrivals.length) { var sp = el('div', 'xp-sp'); sp.appendChild(spark(sparkFor(p.arrivals, now), p.state)); sp.appendChild(el('span', '', p.arrivals.length + ' posts in 70 min')); more.appendChild(sp); }
     var wy = WHY[p.id] || ['', ''];
     more.appendChild(rowKV('Feeds', wy[0]));
     more.appendChild(rowKV('Why', wy[1]));
@@ -287,7 +388,7 @@
   function skeleton(root) {
     root.textContent = '';
     var d = DZ();
-    if (d && d.card) { root.appendChild(d.card({ title: 'Feed health', icon: 'ports', busy: true, skel: ['big', 'line'] }).el); root.appendChild(d.card({ title: 'Patch bay', icon: 'link', busy: true, skel: ['big', 'big'] }).el); return; }
+    if (d && d.card) { root.appendChild(d.card({ title: 'Feed health', icon: 'ports', busy: true, skel: ['big', 'line'] }).el); root.appendChild(d.card({ title: 'Fiber bay', icon: 'link', busy: true, skel: ['big', 'big'] }).el); return; }
     var h = el('div', 'xp-head x-card is-loading'); h.appendChild(el('div', 'x-k xp-k', 'Data ports')); h.appendChild(el('div', 'xp-score', '…')); h.appendChild(el('div', 'xp-asof', 'Reading ' + PORTS.length + ' feeds'));
     root.appendChild(h);
     root.appendChild(el('div', 'xp-bay x-card is-loading'));
@@ -329,5 +430,5 @@
   }
 
 
-  NQX.ports._view = { mount: mount };
+  NQX.ports._view = { mount: mount, fiber: fiber };
 })();
