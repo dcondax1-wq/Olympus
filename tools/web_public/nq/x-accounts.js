@@ -372,7 +372,11 @@ function icon(name, cls) {
 }
 
 // ---- odometer: each digit rolls once from 0 to its value (the brief's "short odometer tick"), the rest is static; aria = the text
-function odo(text, cls, k) {
+function odo(text, cls, k, n) {
+  // motion lane first (NQX.motion.tick: rolls only the changed digits, ends as plain text, Low mode jumps), then design's odometer, then ours
+  const M = typeof window !== 'undefined' && window.NQX && window.NQX.motion && typeof window.NQX.motion.tick === 'function' ? window.NQX.motion : null;
+  if (M && typeof n === 'number') { const e = el('span', 'xa-odo x-num' + (cls ? ' ' + cls : '')); if (k) e.dataset.k = k; e.setAttribute('aria-label', text); e.textContent = text;
+    try { M.tick(e, 0, n, { format: (v) => usd(v) }); } catch (_) { e.textContent = text; } return e; }
   const K = KIT();
   if (K && typeof K.odometer === 'function') { const n = el('span', 'xa-odo x-num' + (cls ? ' ' + cls : '')); n.setAttribute('role', 'text'); if (k) n.dataset.k = k; n.textContent = text; K.odometer(n, text); n.setAttribute('aria-label', text); return n; }
   const w = el('span', 'xa-odo x-num' + (cls ? ' ' + cls : '')); w.setAttribute('role', 'text'); w.setAttribute('aria-label', text); if (k) w.dataset.k = k;
@@ -396,7 +400,7 @@ function ring(o) {
   if (o.k) w.dataset.k = o.k;
   w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up';
   const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
-  const s = sv('svg', { viewBox: '0 0 64 64', class: 'xa-rsvg', 'aria-hidden': 'true' });
+  const s = sv('svg', { viewBox: '0 0 64 64', width: 84, height: 84, class: 'xa-rsvg', 'aria-hidden': 'true' });   // fixed size: no layout shift
   const defs = sv('defs'), g = sv('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 });
   g.append(sv('stop', { offset: 0, style: `stop-color:${TONE.violet}` }), sv('stop', { offset: 1, style: `stop-color:${TONE[o.tone] || TONE.up}` }));
   defs.appendChild(g); s.appendChild(defs);
@@ -511,7 +515,7 @@ function vault(T, onOpen, demo, nowS) {
   // hero: the room to the floor
   const hero = el('div', 'xa-hero x-lift xa-r-' + T.room.lvl);
   const hl = el('span', 'xa-hl'); hl.append(icon('shield'), el('span', null, 'Room'));
-  hero.append(hl, T.room.usd === null ? Object.assign(el('b', 'xa-big x-num', '—'), { title: 'room: not reported' }) : odo(T.room.text, 'xa-big', 'room'),
+  hero.append(hl, T.room.usd === null ? Object.assign(el('b', 'xa-big x-num', '—'), { title: 'room: not reported' }) : odo(T.room.text, 'xa-big', 'room', T.room.usd),
     el('small', 'xa-hof', T.room.frac === null ? 'not reported' : `of ${T.room.of}`));
   if (T.room.usd === null) hero.children[1].dataset.k = 'room';
   inner.appendChild(hero);
@@ -602,7 +606,8 @@ function sheetBody(T, demo) {
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  s.appendChild(el('div', 'xa-sk0 xa-skf')); for (let i = 0; i < 2; i++) s.appendChild(el('div', 'xa-sk0 xa-skt'));
+  // motion r1: the skeleton holds the FINAL heights (390: fleet ~423 px, a vault ~289 px, a funded one ~369), so mounting moves nothing
+  s.appendChild(el('div', 'xa-sk0 xa-skf')); const g = el('div', 'xa-grid'); for (let i = 0; i < 4; i++) g.appendChild(el('div', 'xa-sk0 xa-skt' + (i === 1 ? ' xa-skt2' : ''))); s.appendChild(g);
   host.appendChild(s);
 }
 

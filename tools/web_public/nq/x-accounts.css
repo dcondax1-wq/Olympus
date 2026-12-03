@@ -84,7 +84,8 @@
 
 /* ---------------------------------------------------------------- skeleton, misc */
 .xa-sk0 { border-radius: var(--x-r-card); background: var(--x-glass); animation: xa-shim 1.4s linear infinite; }
-.xa-skf { height: 190px; margin-bottom: var(--x-3); } .xa-skt { height: 260px; margin-bottom: var(--x-3); }
+.xa-skf { height: 423px; margin-bottom: var(--x-4); } .xa-skt { height: 289px; } .xa-skt2 { height: 369px; }
+@media (min-width: 720px) { .xa-skf { height: 330px; } }
 .xa-empty { padding: var(--x-4); border: 1px dashed var(--x-line-2); border-radius: var(--x-r-tile); color: var(--x-muted); text-align: center; }
 .xa-fine, .xa-dim { font-size: var(--x-t-caption); color: var(--x-muted); } .xa-fine { margin: var(--x-3) 2px 0; }
 
