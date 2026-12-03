@@ -26,6 +26,12 @@
       liq: { asof: '2026-12-03T17:00:00-0500', for_session: '2026-12-04', price: 26930.5, levels: [{ price: 26905.0, name: 'prior-day VWAP', kind: 'VWAP' }, { price: 26960.0, name: 'high-volume node', kind: 'HVN' }, { price: 26850.0, name: 'prior-day value low', kind: 'D_VAL' }, { price: 27050.0, name: 'round number', kind: 'RND' }] },
       hubNews: { asof: '2026-12-04T05:30 ET', today: [{ k: 'Fri Dec 04 08:30 ET - Jobs report (NFP)', why: '37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ).' }] },
       health: { status: 'green', say: '14 of 14 checks green (demo).', built: '2026-12-04 05:45 ET' },
+      bars: (function () {                      // DEMO 5-min session path, Thu 18:00 -> Fri 08:25 ET (deterministic, labelled DEMO on screen)
+        var out = [], t0 = 1796338800;
+        for (var i = 0; i < 173; i += 1) { var p = 26925 + 40 * Math.sin(i / 9) + 15 * Math.sin(i / 3.7) - i * 0.05; out.push([t0 + i * 300, p, p + 4, p - 4, p + 1]); }
+        return out;
+      })(),
+      draws: { v: 1, t: 1796387280, day: '2026-12-04', levels: [{ k: 'PDH', label: 'Prior day high', px: 27012.25, side: 'above', taken: false, p_next: 0.46, n: 240 }, { k: 'ONL', label: 'Overnight low', px: 26862.5, side: 'below', taken: false, p_next: null, n: 240 }] },
       home: { live: { pc: { glance: { t_ago_min: 2, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 38.5], ['London low', 26871.0, -66.25]] }, { id: 'atlas', lv: [['EMA 20', 26921.5, -15.75]] }] } } }, generated_t: null }
     };
   };

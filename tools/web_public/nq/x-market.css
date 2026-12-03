@@ -345,3 +345,28 @@
 .xm-wx-next{width:max-content;max-width:calc(100% - 32px);padding:6px 10px;margin-left:-10px;border-radius:10px;background:rgba(5,3,10,.6)}
 .xm-wx-cell.x-holo,.xm-wx-cell[data-z]{background:none}
 .xm-wx-cell[data-z]::before,.xm-wx-cell[data-z]::after{display:none}
+
+/* ===== v8 "OLYMPUS BEYOND": the LIQUIDITY MAP (3D tower + taken / open + next draw) ===== */
+.xm-levels{grid-column:1/-1}
+.xm-lqv{position:relative;height:250px;margin:0 -14px 10px;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 50%,rgba(241,193,75,.12),transparent 70%),linear-gradient(180deg,#07050d,#120b20 50%,#07050d)}
+.xm-lqv .xm-gl{position:absolute;inset:0}
+.xm-lqv::before{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:linear-gradient(180deg,transparent,rgba(157,89,238,.6),transparent)}
+.xm-lqv.gl-on::before{display:none}
+.xm-lq-leg{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px}
+.xm-lq-k{font-family:var(--x-data,ui-monospace,monospace);font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:999px;background:rgba(5,3,10,.7);border:1px solid rgba(157,89,238,.35);color:var(--x-soft,#a79fba)}
+.xm-lq-k.up{color:var(--x-up,#77db89);border-color:rgba(119,219,137,.4)}
+.xm-lq-k.tk{color:var(--x-dn,#ff6b81);border-color:rgba(255,107,129,.4)}
+.xm-lq-next{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(241,193,75,.45);background:linear-gradient(90deg,rgba(241,193,75,.12),rgba(10,8,16,.7) 70%)}
+.xm-lq-next b{font-family:var(--x-data,ui-monospace,monospace);font-size:15px;color:var(--x-gold,#f1c14b)}
+.xm-lq-next.pending{border-style:dashed;border-color:rgba(157,89,238,.45);background:rgba(10,8,16,.6)}
+.xm-lq-next.pending b{color:var(--x-soft,#a79fba);font-weight:600}
+.xm-lsub em{font-style:normal;font-family:var(--x-data,ui-monospace,monospace);font-size:9px;letter-spacing:1px;margin-left:6px;padding:1px 5px;border-radius:5px;vertical-align:2px}
+.xm-lsub .xm-tk{color:var(--x-dn,#ff6b81);border:1px solid rgba(255,107,129,.5)}
+.xm-lsub .xm-op{color:var(--x-up,#77db89);border:1px solid rgba(119,219,137,.45)}
+.xm-lsub .xm-nx{color:#000;background:var(--x-gold,#f1c14b)}
+.xm-lv.taken .xm-lp{text-decoration:line-through;text-decoration-color:rgba(255,107,129,.7)}
+.xm-lv.taken{opacity:.62}
+.xm-lsub{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--x-muted,#6f6884);white-space:nowrap;overflow:hidden}
+.xm-lsub em{margin-left:0!important}
+.xm-wx-cell .x-age{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8.5px;letter-spacing:.5px}

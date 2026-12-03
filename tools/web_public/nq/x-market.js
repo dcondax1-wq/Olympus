@@ -280,7 +280,7 @@
   /** rows for the ladder, each dated by ITS OWN data day (not the file's build time):
    *  prior-day H/L named "Prior day" only when that day is the previous trading day, else "Fri Nov 27 high"; hidden when > 2 trading days old;
    *  overnight only for today's session; the liquidity map only when it was built for today's session; the PC glance only from today. */
-  function ladder(px, brief, liq, feed, nowT, cal) {
+  function ladder(px, brief, liq, feed, nowT, cal, sessLv) {
     var rows = [], seen = {}, today = tradeDay(nowT), prev = prevTradeDay(today, cal);
     function add(name, price, src, ymd, t, kind) {
       price = num(price); if (price == null || !(price > 0)) return;
@@ -288,10 +288,11 @@
       if (seen[Math.round(price * 4) + '|' + name]) return; seen[Math.round(price * 4) + '|' + name] = 1; seen[key] = 1;
       rows.push({ name: name, price: price, src: src, ymd: ymd, t: t, kind: kind });
     }
+    arr(sessLv).forEach(function (L) { add(L.name, L.price, 'PC bars', today, L.t, 'sess'); });
     var g = glance(feedParts(feed));
     if (g && g.t != null && tradeDay(g.t) === today) g.bots.forEach(function (b) {
       if (!isObj(b) || HIDE.test(str(b.id) + str(b.name))) return;
-      arr(b.lv).forEach(function (l) { if (l && l.length >= 2) add(str(l[0]), l[1], (/^lit/i.test(str(b.id)) ? 'LIT' : 'ATLAS') + ' watch', today, g.t, 'sweep'); });
+      arr(b.lv).forEach(function (l) { if (l && l.length >= 2 && /high|low/i.test(str(l[0]))) add(str(l[0]), l[1], (/^lit/i.test(str(b.id)) ? 'LIT' : 'ATLAS') + ' watch', today, g.t, 'sweep'); });
     });
     var mk = isObj(brief && brief.market) ? brief.market : null;
     if (mk) {
@@ -429,6 +430,76 @@
   }
   function ymdOfT(t) { return t == null ? '' : et(t).ymd; }
 
+
+  // ------------------------------------------------------------------------------------------------ v8: the liquidity map (taken today, next draw)
+  /** the chart post's packed bars -> [[t, o, h, l, c]] (an ES5 copy of nqbars.js unpack(): same deltas, gaps, tick; [] if invalid) */
+  function unpackBars(p) {
+    function I(v) { var n = num(v); return n == null ? null : Math.round(n); }
+    var n = I(p && p.n);
+    if (!isObj(p) || p.kind !== 'le-bars' || !(n > 0) || !(p.b instanceof Array) || p.b.length !== 4 * n || num(p.t0) == null || num(p.p0) == null) return [];
+    var tf = I(p.tf) || 300, tick = num(p.tick) || 0.25, gaps = {}, out = [], prev = I(p.p0), t = I(p.t0);
+    arr(p.g).forEach(function (g) { if (g instanceof Array && g.length >= 2 && I(g[0]) != null && I(g[1]) != null) gaps[I(g[0])] = I(g[1]); });
+    for (var i = 0; i < n; i += 1) {
+      var d0 = I(p.b[4 * i]), d1 = I(p.b[4 * i + 1]), d2 = I(p.b[4 * i + 2]), d3 = I(p.b[4 * i + 3]);
+      if (d0 == null || d1 == null || d2 == null || d3 == null) return [];
+      if (i) t = gaps[i] != null ? gaps[i] : t + tf;
+      var o = prev + d0; out.push([t, o * tick, (o + d1) * tick, (o - d2) * tick, (o + d3) * tick]); prev = o + d3;
+    }
+    return out;
+  }
+  /** today's session high / low from the PC's 5-min bars ([t, o, h, l, c, ..]); null without bars from this trading day */
+  function sessionHL(bars, today) {
+    var t0 = etEpoch(addDays(today, -1), 1080), hi = null, lo = null, n = 0, last = null;
+    arr(bars).forEach(function (b) { if (b && b[0] >= t0) { hi = hi == null ? b[2] : Math.max(hi, b[2]); lo = lo == null ? b[3] : Math.min(lo, b[3]); n += 1; last = b[0]; } });
+    return n ? { hi: hi, lo: lo, n: n, t: last } : null;
+  }
+  /** Asia / London / NY high + low formed TODAY (from the bars), each taken when a later bar traded through it */
+  function sessionLevels(bars, today) {
+    var t0 = etEpoch(addDays(today, -1), 1080), out = [], b = arr(bars).filter(function (x) { return x && x[0] >= t0; });
+    [['asia', 'Asia', 1080, 120], ['london', 'London', 120, 480], ['ny', 'NY', 480, 1020]].forEach(function (s) {
+      var seg = [], after = [];
+      b.forEach(function (x) { var m = et(x[0]).mod, inS = s[2] > s[3] ? (m >= s[2] || m < s[3]) : (m >= s[2] && m < s[3]); if (inS) seg.push(x); else if (seg.length) after.push(x); });
+      if (seg.length < 3) return;
+      var H = Math.max.apply(null, seg.map(function (x) { return x[2]; })), L = Math.min.apply(null, seg.map(function (x) { return x[3]; })), te = seg[seg.length - 1][0];
+      var done = after.length > 0;                         // the session is over: its high / low are levels now
+      if (!done) return;
+      out.push({ name: s[1] + ' high', price: H, t: te, taken: after.some(function (x) { return x[2] > H; }) });
+      out.push({ name: s[1] + ' low', price: L, t: te, taken: after.some(function (x) { return x[3] < L; }) });
+    });
+    return out;
+  }
+  /** was this level taken today? true / false from the session's bars; without bars only what the price itself proves (a high under
+   *  the price now / a low over it = taken), else null = not known */
+  var TODAY_LV = /asia|london|overnight|globex|\bny\b|new york|session/i;
+  function takenOf(r, px, sess, bars, today) {
+    if (!r || r.kind === 'price') return null;
+    if (r.taken === true || r.taken === false) return r.taken;
+    var isHigh = /high|\b(PDH|PWH|ONH|EQH)\b/i.test(r.name) ? true : /low|\b(PDL|PWL|ONL|EQL)\b/i.test(r.name) ? false : (px ? r.price >= px.price : true);
+    // a level formed TODAY (overnight / Asia / London / the bots' sweep levels) sits inside today's range by definition: it is taken
+    // only when a LATER bar went beyond it after the bar that made it
+    if ((r.kind === 'sweep' || r.kind === 'on' || r.kind === 'sess' || TODAY_LV.test(r.name)) && bars && today) {
+      var t0 = etEpoch(addDays(today, -1), 1080), seen = false, tk = 0.25;
+      for (var i = 0; i < bars.length; i += 1) {
+        var b = bars[i]; if (!b || b[0] < t0) continue;
+        if (!seen) { seen = isHigh ? b[2] >= r.price - tk : b[3] <= r.price + tk; continue; }
+        if (isHigh ? b[2] > r.price + tk : b[3] < r.price - tk) return true;
+      }
+      return seen ? false : null;
+    }
+    if (sess) return isHigh ? sess.hi >= r.price : sess.lo <= r.price;
+    if (px) { if (isHigh && px.price > r.price) return true; if (!isHigh && px.price < r.price) return true; }
+    return null;
+  }
+  /** the research file's next likely draw (liquidity_draws.json {v, t, levels: [{k, px, taken, p_next}]}): the open level with the
+   *  highest p_next, else {pending: true}. Never invented: no file / no levels / pending = "research pending". */
+  function nextDraw(dr) {
+    if (!isObj(dr) || dr.pending || !arr(dr.levels).length) return { pending: true };
+    var best = null;     // p_next is null when the research says it is not significant: such a level is never "the next draw"
+    arr(dr.levels).forEach(function (l) { if (isObj(l) && !l.taken && l.p_next != null && num(l.p_next) != null && num(l.px) && (!best || l.p_next > best.p_next)) best = l; });
+    if (!best) return arr(dr.levels).length ? { none: true, pending: true, t: num(dr.t) || parseT(dr.t) } : { pending: true };
+    return { k: str(best.label || best.k), px: num(best.px), p: num(best.p_next), n: num(best.n), t: num(dr.t) || parseT(dr.t) || parseT(dr.day) };
+  }
+
   /** the bot-window line: an open window whose bot says it is done for today reads "LIT done for today; next 02:00 ET (in ..)" */
   /** one row per bot (critic r1): {bot, state: open|done|next|none, val} - LIT · "02:00 · 15h 54m" (done / next), ATLAS · "open · 1h 54m" */
   function botRows(t, wins, cal, feed) {
@@ -461,7 +532,7 @@
     return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
-  var CORE = { kindIcon: kindIcon, stormOf: stormOf, botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  var CORE = { unpackBars: unpackBars, sessionHL: sessionHL, sessionLevels: sessionLevels, takenOf: takenOf, nextDraw: nextDraw, kindIcon: kindIcon, stormOf: stormOf, botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -619,7 +690,7 @@
   }
   /** v7: Market = weather over the WORLD (gl world.add): cloud banks over the landscape, lightning only in a real 'storm';
    *  strongest at the market station. Real brief.json VIX only: demo / no VIX = nothing added. Added once per page. */
-  var WW = null;
+  var WW = null, WR = null;
   function worldWeather(S, G, st) {
     if (WW || S.demo || !st || !G || !G.world || typeof G.world.add !== 'function') return;
     try {
@@ -650,8 +721,18 @@
   /** the page background's gold NQ ribbon gets our live price (only a real, fresh PC price; never demo) */
   function feedAmbient(S) {
     var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
+    // the WORLD's weather only from a CURRENT VIX (the previous trading day's close or newer): stale data never paints the sky
+    if (st && v && behind(v.date, S.today) > 0) st = null;
     // the world's own sky / fog / lightning (gl world.weather) when the engine has it; else our cloud + lightning content
     if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i }); } catch (e) { /* optional */ } }
+    // v8: GPU rain over the world, only in a real 'storm' (brief VIX band); one emitter per page, its rate follows the band
+    if (!S.demo && st && G && G.world && typeof G.world.emitter === 'function') {
+      try {
+        if (!WR) WR = G.world.emitter({ shape: 'box', box: [120, 2, 60], at: [0, 20, -20], dir: [0, -1, 0], speed: 8, spread: 0.05, life: 2.5, color: 'violet', size: 0.08, rate: 0 });
+        var tierK = G.tier === 'low' ? 0.25 : G.tier === 'mid' ? 0.5 : 1;     // gl: halve on 'mid' phones
+        if (WR && WR.set) WR.set({ rate: st.k === 'storm' ? Math.round((600 + 1400 * st.i) * tierK) : 0 });
+      } catch (e) { /* optional */ }
+    }
     else worldWeather(S, G, st);
     if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
     try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
@@ -865,21 +946,83 @@
     return c;
   }
 
-  var WEIGHT = { sweep: 3, pd: 3, on: 2.4, pw: 2, liq: 1.4 };
-  function levelsCard(S) {
-    var px = S.px, rows = ladder(px, S.brief, S.liq, S.feed, S.now(), S.cal), skip = liqSkipped(S.liq, S.now());
-    var live = px && px.t != null && S.now() - px.t < 1800;
-    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', live ? 'ok' : 'warn'),
+  var WEIGHT = { sweep: 3, pd: 3, sess: 2.6, on: 2.4, pw: 2, liq: 1.4 };
+  /** the 3D liquidity tower (NQX.gl.view): every level a glowing ring at its height vs the price (the gold orb at the centre);
+   *  buy-side (above) mint, sell-side (below) red, taken = dim and thin, the research's next draw pulses; tilts with the finger / phone */
+  function lqGl(host, S, rows, nd) {
+    var G = window.NQX && window.NQX.gl;
+    if (!G || typeof G.view !== 'function' || !S.px) return null;
+    var wrap = host.parentNode;
+    host.addEventListener('nqx-gl-drawn', function () { if (wrap) wrap.classList.add('gl-on'); });
+    var tilt = { x: 0, y: 0 };
+    if (!lowMotion() && wrap) wrap.addEventListener('pointermove', function (e) { var b = wrap.getBoundingClientRect(); tilt.x = (e.clientX - b.left) / b.width - 0.5; tilt.y = (e.clientY - b.top) / b.height - 0.5; });
+    try {
+      return G.view(host, function (c) {
+        var T = c.THREE, H = c.h || {}, root = new T.Group(); c.scene.add(root); root.rotation.x = 0.42;
+        var lv = rows.filter(function (r) { return r.kind !== 'price'; }), span = 1;
+        lv.forEach(function (r) { span = Math.max(span, Math.abs(r.dist)); });
+        var rings = [], ring = new T.TorusGeometry(1, 0.025, 6, 64), bead = new T.SphereGeometry(1, 16, 12);
+        function mat(col, op) { var m = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }); m.toneMapped = false; return m; }
+        lv.forEach(function (r) {
+          var up = r.dist >= 0, tk = r.taken === true, w = WEIGHT[r.kind] || 1.4;
+          var m = new T.Mesh(ring, mat(r.kind === 'sweep' || r.kind === 'sess' ? '#f1c14b' : up ? '#77db89' : '#ff6b81', tk ? 0.18 : 0.85));
+          var rad = 0.55 + w * 0.32; m.scale.set(rad, rad, tk ? 0.5 : 1.4); m.rotation.x = Math.PI / 2;
+          m.position.y = r.dist / span * 1.55; root.add(m);
+          var isNext = nd && !nd.pending && Math.abs(nd.px - r.price) < 0.5;
+          rings.push({ m: m, next: isNext, base: rad });
+        });
+        var orb = new T.Mesh(bead, mat('#f1c14b', 1)); orb.scale.setScalar(0.12); root.add(orb);
+        if (H.glowSprite) { var g = H.glowSprite('#f1c14b', 1.1); root.add(g); }
+        var axis = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 3.4, 6), mat('#9d59ee', 0.5)); root.add(axis);
+        var ry = 0;
+        return {
+          update: function (dt, t) {
+            dt = Math.min(dt || 0.016, 0.05); ry += dt * 0.25;
+            root.rotation.y = ry + tilt.x * 0.6; root.rotation.x = 0.42 + tilt.y * 0.3;
+            for (var i = 0; i < rings.length; i += 1) if (rings[i].next) { var k = 1 + 0.08 * Math.sin((t || 0) * 3); rings[i].m.scale.x = rings[i].m.scale.y = rings[i].base * k; }
+          },
+          resize: function () {},
+          dispose: function () { ring.dispose(); bead.dispose(); if (wrap) wrap.classList.remove('gl-on'); }
+        };
+      }, { poster: function () { return function () {}; }, fx: { bloom: 0.8, threshold: 0.5, toneMap: false } });
+    } catch (e) { return null; }
+  }
+  function levelsCard(S, refs) {
+    var px = S.px, now = S.now(), sess = sessionHL(S.bars, tradeDay(now)), sl = sessionLevels(S.bars, tradeDay(now));
+    var rows = ladder(px, S.brief, S.liq, S.feed, now, S.cal, sl), skip = liqSkipped(S.liq, now), nd = nextDraw(S.draws);
+    rows.forEach(function (r) { r.taken = takenOf(r, px, sess, S.bars, tradeDay(now)); });
+    var live = px && px.t != null && now - px.t < 1800;
+    var c = card('xm-levels', 'Liquidity map', pill(px ? fmtPx(px.price) : 'no price', live ? 'ok' : 'warn'),
       live ? (DS() && DS().age && !S.demo ? DS().age(px.t * 1000, { fresh: 120, stale: 1800 }).el : chipEl(S.demo ? 'demo' : 'live', S.demo ? 'DEMO' : 'LIVE')) : ageChip(S, px ? ymdOfT(px.t) : ''), 'target');
     if (!rows.length) return noData(c, 'No levels reached yet.');
+    // the 3D tower + its poster (the ladder below is the readable list)
+    var tw = el('div', 'xm-lqv'); var host = tw.appendChild(el('div', 'xm-gl')); c.appendChild(tw);
+    var leg = tw.appendChild(el('div', 'xm-lq-leg'));
+    var nOpen = rows.filter(function (r) { return r.taken === false; }).length, nTk = rows.filter(function (r) { return r.taken === true; }).length;
+    leg.appendChild(el('span', 'xm-lq-k', 'LEVELS ' + (rows.length - 1)));
+    leg.appendChild(el('span', 'xm-lq-k up', 'OPEN ' + nOpen));
+    leg.appendChild(el('span', 'xm-lq-k tk', 'TAKEN ' + nTk));
+    leg.appendChild(el('span', 'xm-lq-k', sess ? 'BARS ' + hmOf(et(sess.t).mod) : 'NO BARS · price only'));
+    // the next likely draw (research file), or "research pending"
+    var nx = el('div', 'xm-lq-next' + (nd.pending ? ' pending' : ''));
+    nx.appendChild(el('span', 'xm-wx-k', 'NEXT LIKELY DRAW'));
+    if (nd.none) nx.appendChild(el('b', null, 'no significant draw today'));
+    else if (nd.pending) nx.appendChild(el('b', null, 'research pending'));
+    else {
+      var dd = px ? nd.px - px.price : null;
+      nx.appendChild(el('b', 'x-num', nd.k + ' ' + fmtPx(nd.px) + (dd != null ? ' · ' + (dd >= 0 ? '+' : '-') + fmtUsd(Math.abs(dd) * MNQ).replace('-', '') + ' · ' + fmtPts(dd) : '')));
+      nx.appendChild(el('span', 'xm-wx-s', Math.round(nd.p * 100) + '% next' + (nd.n ? ' · based on ' + nd.n + ' days' : '')));
+      nx.appendChild(nd.t ? ageChip(S, ymdOfT(nd.t)) : chipEl('none', 'no date'));
+    }
+    c.appendChild(nx);
     var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
     var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
     rows.forEach(function (r) {
       var old = !S.demo && r.stale;
-      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : '') + (old ? ' old' : ''));
+      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' || r.kind === 'sess' ? ' sweep' : '') + (old ? ' old' : '') + (r.taken === true ? ' taken' : ''));
       row.setAttribute('role', 'listitem');
       if (r.kind !== 'price') {
-        var near = 1 - Math.min(1, Math.abs(r.dist) / maxd);          // nearer = brighter, further = deeper
+        var near = 1 - Math.min(1, Math.abs(r.dist) / maxd);
         row.style.setProperty('--xm-w', Math.round(30 + (WEIGHT[r.kind] || 1) / 3 * 70) + '%');
         row.style.setProperty('--xm-z', (-(1 - near) * 40).toFixed(0) + 'px');
         row.style.setProperty('--xm-o', (0.55 + near * 0.45).toFixed(2));
@@ -887,10 +1030,15 @@
       }
       row.appendChild(el('span', 'xm-lp', fmtPx(r.price)));
       var mid = el('span', 'xm-lm'); mid.appendChild(el('b', null, r.name));
-      if (old) mid.appendChild(el('span', 'xm-old', 'STALE · ' + (r.ymd ? dayLabel(r.ymd) : 'old')));
-      else if (r.kind === 'sweep') mid.appendChild(el('span', null, r.src));
+      var sub = el('span', 'xm-lsub');
+      if (r.taken === true) sub.appendChild(el('em', 'xm-tk', 'TAKEN'));
+      else if (r.taken === false) sub.appendChild(el('em', 'xm-op', 'OPEN'));
+      if (!nd.pending && r.kind !== 'price' && Math.abs(nd.px - r.price) < 0.5) sub.appendChild(el('em', 'xm-nx', 'NEXT'));
+      if (old) sub.appendChild(el('span', 'xm-old', 'STALE · ' + (r.ymd ? dayLabel(r.ymd) : 'old')));
+      else if (r.kind === 'sweep' || r.kind === 'sess') sub.appendChild(document.createTextNode(r.src));
+      if (sub.firstChild) mid.appendChild(sub);
       row.appendChild(mid);
-      if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? (old ? dayLabel(et(px.t).ymd) : ageText(S.now() - px.t)) : 'age unknown'));
+      if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? (old ? dayLabel(et(px.t).ymd) : ageText(now - px.t)) : 'age unknown'));
       else {
         var d = el('span', 'xm-ld'); d.appendChild(el('b', null, (r.dist >= 0 ? '+' : '-') + fmtUsd(Math.abs(r.dist) * MNQ).replace('-', ''))); d.appendChild(el('span', null, fmtPts(r.dist)));
         row.appendChild(d);
@@ -898,10 +1046,13 @@
       lad.appendChild(row);
     });
     c.appendChild(lad);
-    c.appendChild(more('Sources', ['$ per MNQ ($2 a point), then points.', 'Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '.',
-      'Gold rungs = the bots\' own sweep levels (PC, today only). Wider rung = a more important level; nearer = brighter.',
-      'Each level is dated by its own day; older than 2 trading days = hidden.' + (skip ? ' The liquidity map is for ' + dayLabel(skip) + ', so it is not shown.' : ''),
+    c.appendChild(more('Sources', ['$ per MNQ ($2 a point), then points. Mint = buy-side liquidity above the price, red = sell-side below, gold = session / bot levels.',
+      'Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(now - px.t) : '') : 'none') + '.',
+      sess ? 'TAKEN / OPEN: from today\'s PC 5-min bars (session high ' + fmtPx(sess.hi) + ', low ' + fmtPx(sess.lo) + ', last bar ' + hmOf(et(sess.t).mod) + ' ET).' : 'No bars from today: TAKEN only where the price itself proves it (a high under the price, a low over it); the rest is not known.',
+      nd.pending ? 'Next likely draw: research pending (nq/liquidity_draws.json has no levels yet).' : 'Next likely draw: nq/liquidity_draws.json, the open level with the highest p_next.',
+      'Each level is dated by its own day; older than 2 trading days = hidden.' + (skip ? ' The liquidity map hub is for ' + dayLabel(skip) + ', so it is not shown.' : ''),
       'Futures only (NQ1! / NinjaTrader).']));
+    if (refs) refs.lqLater = function () { if (refs.lqGl && refs.lqGl.remove) try { refs.lqGl.remove(); } catch (e) { /* gone */ } refs.lqGl = lqGl(host, S, rows, nd); };
     return c;
   }
 
@@ -934,7 +1085,7 @@
     return c;
   }
   // ------------------------------------------------------------------------------------------------ data
-  var FILES = { brief: 'brief.json', econ: 'econ_calendar.json', newsWeek: 'news_week.json', wa: 'weekahead.json', cal: 'december.json', lr: 'lit_regime.json', bias: 'bias.json', liq: 'hubs/liquidity.json', hubNews: 'hubs/news.json', health: 'data_health.json' };
+  var FILES = { brief: 'brief.json', econ: 'econ_calendar.json', newsWeek: 'news_week.json', wa: 'weekahead.json', cal: 'december.json', lr: 'lit_regime.json', bias: 'bias.json', liq: 'hubs/liquidity.json', hubNews: 'hubs/news.json', health: 'data_health.json', draws: 'liquidity_draws.json' };
   function load(base) {
     var early = window.NQ_EARLY && window.NQ_EARLY.json ? window.NQ_EARLY.json : {};
     var keys = Object.keys(FILES), out = {};
@@ -957,7 +1108,7 @@
     var S = {
       now: function () { return t0 != null ? t0 + (Date.now() / 1000 - w0) : Date.now() / 1000; },
       brief: D.brief, econ: D.econ, newsWeek: D.newsWeek, wa: D.wa, cal: D.cal, lr: D.lr, bias: D.bias, liq: D.liq, hubNews: D.hubNews, health: D.health,
-      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo, pinned: t0 != null
+      home: D.home || null, feed: D.feed || {}, cal: D.cal, demo: !!opt.demo, draws: D.draws || null, bars: D.bars || null, pinned: t0 != null
     };
     S.econT = D.econ ? parseT(D.econ.built) : D.newsWeek ? parseT(D.newsWeek.built) : null;
     S.evs = newsEvents(D.econ, D.newsWeek);
@@ -1001,16 +1152,27 @@
       var w = weatherCard(S, refs); grid.replaceChild(w, wxSlot); tick();
       raf(function () {
       var n = newsCard(S, refs); grid.replaceChild(n, newsSlot); tick();
-      raf(function () { var l = levelsCard(S); if (lvCard.parentNode) grid.replaceChild(l, lvCard); lvCard = l; });
+      raf(function () { var l = levelsCard(S, refs); if (lvCard.parentNode) grid.replaceChild(l, lvCard); lvCard = l; if (refs.glReady && refs.lqLater) refs.lqLater(); });
       });
     });
+    function redrawLv() {                     // new price / bars: the liquidity map again (+ a scan pass, + its 3D tower once gl is up)
+      var n = levelsCard(S, refs); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
+      var ds = DS(); if (ds && ds.scan) { try { ds.scan(n); } catch (e) { /* no scan */ } }
+      if (refs.glReady && refs.lqLater) refs.lqLater();
+      if (typeof tick === 'function') tick();
+    }
     function setFeed(d) {                     // a fresh PC post: new price + glance -> redraw the ladder; the 1 s tick reads S.feed
       if (!isObj(d) || S.demo) return;
       S.feed = d; S.px = livePrice(d, D.liq, D.brief); feedAmbient(S);
-      var n = levelsCard(S); if (lvCard.parentNode) lvCard.parentNode.replaceChild(n, lvCard); lvCard = n;
-      var d = DS(); if (d && d.scan) { try { d.scan(n); } catch (e) { /* no scan */ } }
-      if (typeof tick === 'function') tick();
+      redrawLv();
     }
+    // today's PC 5-min bars (the chart feed: window.NQCHART + 'nq-bars'; nqbars.js unpack) -> TAKEN / OPEN + the session highs / lows
+    function pullBars() {
+      var C = window.NQCHART, post = C && C.S && C.S.post;
+      if (!post || S.demo) return;
+      var b = unpackBars(post); if (b.length) { S.bars = b; redrawLv(); }
+    }
+    window.addEventListener('nq-bars', pullBars);
     function onHome(e) { setFeed(e && e.detail); }   // the page's merged PC post (nq.js 'nq-home')
     window.addEventListener('nq-home', onHome);
     root.appendChild(grid);
@@ -1022,7 +1184,9 @@
       root.appendChild(el('p', 'xm-foot', 'Display only · times ET · every number dated'));
       refs.gl = glRing(refs.glHost, S, refs.glCtl);     // the 3D ring once the page is idle (the SVG ring is its poster)
       refs.wxGl = wxGl(refs.wxHost, S, refs.wxSt);
-      if (!refs.gl && !(window.NQX && window.NQX.gl)) window.addEventListener('load', function () { if (!refs.gl) { refs.gl = glRing(refs.glHost, S, refs.glCtl); refs.wxGl = wxGl(refs.wxHost, S, refs.wxSt); feedAmbient(S); } });
+      refs.glReady = true; if (refs.lqLater) refs.lqLater();
+      pullBars();
+      if (!refs.gl && !(window.NQX && window.NQX.gl)) window.addEventListener('load', function () { if (!refs.gl) { refs.gl = glRing(refs.glHost, S, refs.glCtl); refs.wxGl = wxGl(refs.wxHost, S, refs.wxSt); refs.glReady = true; if (refs.lqLater) refs.lqLater(); feedAmbient(S); } });
       feedAmbient(S);
     });
     function tick() {
@@ -1058,7 +1222,7 @@
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
-    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); window.removeEventListener('nqx:motion', lowCls); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } if (refs.wxGl && refs.wxGl.remove) try { refs.wxGl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
+    return { stop: function () { clearInterval(iv); window.removeEventListener('nq-home', onHome); window.removeEventListener('nq-bars', pullBars); if (refs.lqGl && refs.lqGl.remove) try { refs.lqGl.remove(); } catch (e) { /* gone */ } window.removeEventListener('nqx:motion', lowCls); if (refs.gl && refs.gl.remove) try { refs.gl.remove(); } catch (e) { /* gone */ } if (refs.wxGl && refs.wxGl.remove) try { refs.wxGl.remove(); } catch (e) { /* gone */ } }, tick: tick, state: S, setFeed: setFeed };
   }
 
   // the demo fixture lives in x-market-demo.js, loaded only for ?demo=1 or when no file is reached (budget: the live page never downloads it)
