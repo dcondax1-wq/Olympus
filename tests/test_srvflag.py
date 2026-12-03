@@ -164,8 +164,57 @@ def stale_ext_tests():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def rt_tests():
+    """red team D1 (lead 2026-12-03): (1) a loop-only hang keeps the heartbeat thread beating running=True: the heartbeat may
+    vouch only for a short run of failed probes (PROBE_VOUCH_MAX_S, > hang_guard's 150 s); (2) a srv / need flip-flop must not
+    post core + ext every 60 s: only a srv 0 <-> 1 change forces the ext, at most every CK_MIN_GAP_S."""
+    R.SERVER_RETRY_SLEEP_S = 0
+    tmp = tempfile.mkdtemp(prefix="srvflag3_")
+    env = _env(tmp)
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        root, work = os.path.join(tmp, "root"), os.path.join(tmp, "work")
+        os.makedirs(os.path.join(root, "logs", "pc_hb"))
+        os.makedirs(work)
+        now = et(2026, 12, 2, 22, 0)
+        hb = {"t": now - 2, "running": True, "adapter": "ninjatrader", "every_s": 60,
+              "health": {"account": {"name": "Sim101", "adapter": "ninjatrader", "armed": True, "enabled": True, "label": "SIM"}}}
+        seen = []
+        for dt_s in (0, 60, 120, 240, 299, 301, 600):
+            _beat(root, {**hb, "t": now + dt_s - 2})           # the heartbeat thread keeps beating (a hung event loop)
+            snap = R.gather(now + dt_s, root=root, http=Fake("none"), feed_problem=lambda: None)
+            R.probe_window(snap, work)
+            seen.append((dt_s, bool(snap.get("server_hb")), "bot_down" in R.conditions(snap)))
+        check("rt1. a hung loop: the heartbeat vouches for the first ~5 min of failed probes only",
+              all(v and not d for t, v, d in seen if t < R.PROBE_VOUCH_MAX_S)
+              and all((not v) and d for t, v, d in seen if t > R.PROBE_VOUCH_MAX_S) and R.PROBE_VOUCH_MAX_S > 150, seen)
+        snap = R.gather(now + 700, root=root, http=Fake("all"), feed_problem=lambda: None)
+        R.probe_window(snap, work)
+        _beat(root, {**hb, "t": now + 760})
+        snap = R.gather(now + 762, root=root, http=Fake("none"), feed_problem=lambda: None)
+        R.probe_window(snap, work)
+        check("rt1. a probe that answers again resets the window (the next failure is vouched again)", snap.get("server_hb"), snap.get("server_hb"))
+        t = now
+        last = {"ext_t": t - 120, "ext_h": "a", "ck_s": "1|", "ck_t": t - 3000, "status_t": t - 120, "fp": "f", "core_sig": "c"}
+        check("rt2. srv 1 -> 0 forces the ext", R.ext_due(last, "a", t, "0|server"))
+        check("rt2. a need-only change (srv stays 1: probe note) waits for the normal cadence", not R.ext_due(last, "a", t, "1|probe"))
+        check("rt2. a srv flip within CK_MIN_GAP_S of the last forced ext waits",
+              not R.ext_due({**last, "ck_t": t - 300}, "a", t, "0|server") and R.CK_MIN_GAP_S >= 900)
+        p = R.fast_plan({**last, "ck_t": t - 300}, "f", "a", t, {}, 0, True, "0|server")
+        check("rt2. fast_plan: a flip inside the gap is no post (nothing new)", not p["post"], p)
+        p = R.fast_plan(last, "f", "a", t, {}, 0, True, "1|probe")
+        check("rt2. fast_plan: a probe-only need change is no post", not p["post"], p)
+        p = R.fast_plan(last, "f", "a", t, {}, 0, True, "0|server")
+        check("rt2. fast_plan: a real srv flip past the gap posts core + ext", p["post"] and p["ext"], p)
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
-    for fn in (probe_tests, hb_tests, stale_ext_tests):
+    for fn in (probe_tests, hb_tests, stale_ext_tests, rt_tests):
         try:
             fn()
         except Exception as e:  # noqa: BLE001

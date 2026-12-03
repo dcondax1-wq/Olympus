@@ -449,6 +449,34 @@ def server_hb(hb, hb_age, src) -> bool:
     return 0 <= hb_age <= min(HB_VOUCH_S, 2 * int(num(hb.get("every_s")) or 60) + 30)
 
 
+PROBE_VOUCH_MAX_S = 300           # red team D1: the heartbeat vouches for at most this long a run of failed probes (> hang_guard's
+PROBE_FILE = "probe.json"         # 150 s): a hung event loop keeps the heartbeat THREAD beating running=True, so past it = down again
+
+
+def probe_window(snap: dict, work: str) -> dict:
+    """Keeps when the port probe started failing (work/probe.json "fail_since") and withdraws the heartbeat's vouch once the
+    failures last longer than PROBE_VOUCH_MAX_S. A probe that answers clears it. Changes snap in place; never raises."""
+    try:
+        p = os.path.join(work, PROBE_FILE)
+        t = int(snap.get("t") or time.time())
+        if snap.get("server"):
+            if os.path.exists(p):
+                write_json(p, {"fail_since": None, "ok_t": t})
+            return snap
+        rec = read_json(p, {}) or {}
+        since = int(num(rec.get("fail_since")) or 0) or t
+        if since > t:
+            since = t
+        if not num(rec.get("fail_since")):
+            write_json(p, {"fail_since": since})
+        snap["probe_fail_s"] = t - since
+        if snap.get("server_hb") and t - since > PROBE_VOUCH_MAX_S:
+            snap["server_hb"] = False
+    except Exception:  # noqa: BLE001
+        pass
+    return snap
+
+
 # ------------------------------------------------------------------------------------------------ what the PC sees
 def read_heartbeat(root: str = ROOT) -> tuple:
     """(payload or None, last push {"at", "ok"} or None, source "pc_hb" | "last" | None): the newest of the two copies."""
@@ -2574,6 +2602,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     if not dry and http is None:
         tick_autopilot_kick(root)
     snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     if app_push is None and http is None:           # Olympus phone notifications, the real run: the PC's own push key (made once)
         try:                                        # + its phones ride the core post (wp); the alerts go to the phones first
             from engine import push as _push
@@ -2598,7 +2627,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     except Exception:
         pass
     posted = ext_n = 0                              # this run's public posts / ext posts (the chart's daily ntfy share counts them)
-    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s"):   # the fast ticks' record (fast_tick) is kept
+    for k in ("ext_t", "ext_h", "core_sig", "fp", "ev_t", "tick_t", "ck_s", "ck_t"):   # the fast ticks' record (fast_tick) is kept
         rec[k] = last.get(k)
     if snap.get("live"):
         write_json(os.path.join(work, "live.json"), snap["live"], compact=True)
@@ -2609,7 +2638,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
         # day-fastpost: the last core (this task's or a 60-s tick's) is younger than the hour's cadence and nothing a reader acts on
         # changed: no core, no ext this run (the tick posts the next one on time)
         cks = ck_sig(exts)
-        ck_moved = last.get("ck_s") is not None and cks != last.get("ck_s")    # f1-srvflag: the phone's "needs you" line changed
+        ck_moved = ck_urgent(last, cks, snap["t"])                             # f1-srvflag: the phone's server flag flipped
         quiet = core_fresh(last, snap["t"]) and last.get("core_sig") == sig and last.get("fp") == fp and not ck_moved
         due = bool(exts) and not quiet and ext_due(last, h, snap["t"], cks)
         quota = None if dry else ntfy_quota(cfg["ntfy"], http=http)
@@ -2630,6 +2659,8 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
             posted += 1
             ext_n += 1
         if due and not dry:
+            if ck_moved:
+                rec["ck_t"] = snap["t"]
             rec["ext_t"], rec["ext_h"], rec["ck_s"] = snap["t"], h, cks
         if num(rec.get("ext_t")):
             status["xt"] = int(rec["ext_t"])         # when the extras last went (readers merge the newest ext with this core)
@@ -2872,12 +2903,26 @@ def ck_sig(exts) -> str:
     return ""
 
 
+CK_MIN_GAP_S = 900               # red team D1: a srv flip forces the ext at most every 15 min (a flip-flop burned ntfy's day in 77 min)
+
+
+def ck_urgent(last: dict, cks: str | None, now) -> bool:
+    """The checklist's srv (0 <-> 1) changed since the last ext and the last forced ext is CK_MIN_GAP_S old: post the ext now.
+    A need-only change (srv the same, e.g. the soft "probe" note) waits for the normal cadence."""
+    prev = _d(last).get("ck_s")
+    if cks is None or prev is None:
+        return False
+    if str(cks).split("|")[0] == str(prev).split("|")[0]:
+        return False
+    return int(now) - int(num(_d(last).get("ck_t")) or 0) >= CK_MIN_GAP_S
+
+
 def ext_due(last: dict, h: str, now, cks: str | None = None) -> bool:
     """The ext may ride this core post: refreshed every ext_every, or its news changed and ext_news passed (both per hour kind), or
     (f1-srvflag 2026-12-02) the checklist's srv / need changed since the last ext (cks vs last ck_s): a stale "Bot server is down"
     stayed on the phone up to an hour after the server came back."""
     s, a = schedule(now), _age(last, "ext_t", now)
-    if cks is not None and _d(last).get("ck_s") is not None and cks != _d(last).get("ck_s"):
+    if ck_urgent(last, cks, now):
         return True
     return a >= s["ext_every"] - TICK_SLACK_S or (h != _d(last).get("ext_h") and a >= s["ext_news"] - TICK_SLACK_S)
 
@@ -2891,7 +2936,7 @@ def fast_plan(last: dict, fp: str, h: str, now, pulse_st: dict | None = None, us
     changed = bool(last.get("fp")) and fp != last.get("fp")
     room = FAST_DAY_CAP - TRADE_ALERT_RESERVE - int(used or 0)
     ext_c = bool(has_ext) and ext_due(last, h, now, cks)
-    ck_moved = bool(has_ext) and cks is not None and last.get("ck_s") is not None and cks != last.get("ck_s")   # f1-srvflag
+    ck_moved = bool(has_ext) and ck_urgent(last, cks, now)   # f1-srvflag: a srv flip, at most every CK_MIN_GAP_S
     if changed:
         ev_ago = now - max(int(num(last.get("ev_t")) or 0), int(num(_d(pulse_st).get("post_t")) or 0))
         n_today = SP.day_count(_d(pulse_st), now)
@@ -2966,6 +3011,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             res["held"] = "no status topic"
             return res
         snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+        probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
         t = snap["t"]
         if http is None:
             try:                                    # the phone app's push set-up rides every core post (as in run_once)
@@ -3011,7 +3057,7 @@ def fast_tick(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, 
             res["held"] = err
         cur = read_json(os.path.join(work, "last.json"), {}) or {}   # the newest file (a full run may have finished meanwhile)
         if ext_n == len(exts) and plan["ext"]:
-            cur.update(ext_t=t, ext_h=h, ck_s=cks)
+            cur.update(ext_t=t, ext_h=h, ck_s=cks, **({"ck_t": t} if ck_urgent(last, cks, t) else {}))
         if not err:
             cur.update(status_t=t, core_sig=core_sig(status), fp=fp, tick_t=t)
             if plan["why"] == "event":
@@ -3048,6 +3094,7 @@ def pulse_once(work: str = WORK_DEFAULT, why: str = "", dry: bool = False, http=
         res["held"] = "ntfy budget (ntfy's own count): the last posts of the day are kept for trade alerts"
         return res
     snap = gather(t, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
+    probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     snap["pulse"] = snap["t"]
     if http is None:
         try:                                        # the phone app's push set-up rides every core post (as in run_once)
