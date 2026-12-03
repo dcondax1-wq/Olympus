@@ -15,7 +15,8 @@ import * as A from './acctcore.js?v=9';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
-import { dayOf } from './x-accounts-day.js?v=1';   // THE day $ (one derivation for the wall and Command's hero)
+import { dayOf, merged, lifeAccounts } from './x-accounts-day.js?v=2';   // THE data merge + THE day $ (one derivation for the wall and Command's hero)
+export { lifeAccounts };
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -130,31 +131,6 @@ function armedOf(ids, lite) {
   return a ? (a[1] ? 'armed' : a[0] ? 'on' : 'off') : null;
 }
 
-/** a trimmed PC post has no "accounts" list: the lifecycle block (life.acc: x:b25k_2, rapid, ... with bal + stage) still carries every
- *  lane's balance (tools/board.py lite_live, wave-newaccts 2026-12-02). Only the ids the post's mf block lists (no ghosts), never lit /
- *  atlas (their board cards carry them) or BLITZ. -> account rows in the PC's own "accounts" shape (no room: life does not send it) */
-export function lifeAccounts(lite) {
-  const L = isObj(lite) ? lite : {}, life = isObj(L.life) && isObj(L.life.acc) ? L.life.acc : null;
-  if (!life || arr(L.accounts).length) return [];
-  const mfIds = new Set(arr(isObj(L.mf) ? L.mf.a : null).filter(isObj).map((r) => String(r.id)));
-  // the room: life has none; the PC's glance rows of the extra accounts do (engine/brain_glance.extra: room + mll per b25k_2 / rapid /
-  // rapid2 / rapid3, NinjaTrader's anchor balance, fixed 12-02). Its own time = the glance's t; no glance room = "not reported"
-  const G = isObj(L.pc) && isObj(L.pc.glance) ? L.pc.glance : null, gT = G ? num(G.t) : null;
-  const out = [];
-  for (const [lk, v] of Object.entries(life)) {
-    const pid = String(lk).split(':').pop(), bal = isObj(v) ? num(v.bal) : null;
-    if (bal === null || ['lit', 'atlas', 'acct_c', 'acct_b'].includes(pid) || /^fleet/.test(pid) || HIDE.test(`${pid} ${v.label || ''}`) || (mfIds.size && !mfIds.has(pid))) continue;
-    const stg = String(v.stage || '').toLowerCase(), big = /50\s*k/i.test(String(v.label || ''));
-    const funded = stg === 'funded' || stg === 'payout_ready', start = big ? 50000 : 25000;
-    const gb = G ? arr(G.bots).find((b) => isObj(b) && String(b.id) === pid) || null : null, room = gb ? num(gb.room) : null;
-    out.push({ id: pid, name: String(v.label || pid), plan: String(v.label || ''), kind: funded ? 'funded' : 'eval', source: 'pc', live: true, from_life: true,
-      conn: { t: room !== null && gT ? Math.min(gT, num(L.t) || gT) : num(L.t) },
-      eval: { balance: bal, room, mll: (gb && num(gb.mll)) || (big ? 2000 : 1000), start_balance: start, status: funded ? 'funded' : stg === 'passed' ? 'passed' : 'open',
-        to_target: funded ? null : Math.max(0, Math.round((start * 1.06 - bal) * 100) / 100) } });
-  }
-  return out;
-}
-
 function tileOf(c, row, pay, lite, used, pcAgeS) {
   const ids = c.x.ids, funded = c.stage === 'Funded';
   const mf = mfRow(ids, lite), mff = mf && isObj(mf.f) ? mf.f : null, co = pay && pay.coach ? pay.coach : null;
@@ -238,9 +214,8 @@ export function build(src, t) {
   const S = isObj(src) ? src : {}, F = S.feedApi || (typeof window !== 'undefined' ? window.PC_FEED : null);
   const coach = S.coach || (typeof window !== 'undefined' ? window.PAYOUT_COACH : null) || null;
   const home = isObj(S.home) ? S.home : {}, lite = isObj(S.lite) ? S.lite : null;
-  const h0 = lite && F && F.homeOver ? F.homeOver(home, lite, t, coach) : home;
-  const life = lifeAccounts(lite), have = new Set(arr(h0.accounts).filter((a) => isObj(a) && a.live).map((a) => String(a.id)));
-  const h = life.length ? { ...h0, accounts: arr(h0.accounts).filter((a) => !(isObj(a) && life.some((x) => x.id === a.id) && !a.live)).concat(life.filter((x) => !have.has(x.id))) } : h0;
+  // THE merge (x-accounts-day.merged: homeOver + the life rows), shared with Command's hero; F kept for older pages without it
+  const h = F && F.homeOver ? merged(home, lite, t, coach) : home;
   // defence in depth (QA 12-03: BLITZ sits in business/accounts.json): hidden rows never enter the model
   const biz = isObj(S.biz) ? { ...S.biz, accounts: arr(S.biz.accounts).filter((x) => !(isObj(x) && HIDE.test(`${x.key} ${x.name} ${arr(x.pc).join(' ')}`))) } : S.biz;
   const accts = D.accounts(h, biz, t).filter((a) => !HIDE.test(`${a.key} ${a.name}`));
@@ -249,7 +224,7 @@ export function build(src, t) {
   const M = A.build(accts, k7, ctx);
   let pay = [];
   try { pay = coach ? payModel(lite, h, biz, coach, et.date || K7.tradingDay(t)) : []; } catch (_) { pay = []; }
-  const used = {}, tiles = [], DAY = dayOf(lite, t);
+  const used = {}, tiles = [], DAY = dayOf(h, t);
   for (const c of M.cards) {
     if (HIDE.test(`${c.key} ${c.name}`)) continue;
     c.x = A.extras(c, ctx);

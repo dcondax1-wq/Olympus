@@ -292,15 +292,15 @@ def part_k(br, origin):
     """lead v7: nq/x-accounts-day.js = THE day $ for Command's hero (tiny, 1 import, one fetch) and the SAME function the wall uses"""
     src = AK.read(os.path.join(NQ, "x-accounts-day.js"))
     imps = re.findall(r"^import .* from '([^']+)'", src, re.M)
-    check("k. x-accounts-day.js is tiny: <= 1 import (clock7), <= 6 KB, and x-accounts.js imports its dayOf (one derivation, not a fork)",
-          len(imps) <= 1 and len(src.encode()) <= 6000 and "import { dayOf } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
+    check("k. x-accounts-day.js is tiny and fetches NOTHING (it takes home.json + the post the page holds): <= 1 import, <= 9 KB, no fetch; x-accounts.js imports its merged + dayOf",
+          len(imps) <= 1 and len(src.encode()) <= 9000 and not re.search(r"\bfetch\(|fetchLatest|XMLHttpRequest", src) and "import { dayOf, merged, lifeAccounts } from './x-accounts-day.js" in AK.read(JS), (imps, len(src.encode())))
     ctx, p, errs, off = lab(br, origin)
     post = json.loads(AK.read(POST))
     trim = json.loads(AK.read(POST)); trim.pop("accounts", None)
-    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=1'); const now = Date.now() / 1000;
-      const demo = NQX.accounts.demoFeed(now), W = NQX.accounts.build(demo, now), d = await NQX.accountsDay.get({ post: demo.lite, nowS: now });
-      const at = (p) => (p.reporter && p.reporter.t) || p.t, r1 = D.dayOf(real, at(real) + 60), w1 = NQX.accounts.build({ lite: real, home: {}, biz: null }, at(real) + 60);
-      const r2 = D.dayOf(trim, at(trim) + 60), old = D.dayOf(real, at(real) + 3 * 86400);
+    o = p.evaluate("""async ([real, trim]) => { const D = await import('./x-accounts-day.js?v=2'); const now = Date.now() / 1000;
+      const demo = NQX.accounts.demoFeed(now), W = NQX.accounts.build(demo, now), d = await D.get({ home: demo.home, post: demo.lite, nowS: now });
+      const at = (p) => (p.reporter && p.reporter.t) || p.t, r1 = await D.get({ home: {}, post: real, nowS: at(real) + 60 }), w1 = NQX.accounts.build({ lite: real, home: {}, biz: null }, at(real) + 60);
+      const r2 = await D.get({ home: {}, post: trim, nowS: at(trim) + 60 }), old = await D.get({ home: {}, post: real, nowS: at(real) + 3 * 86400 });
       return { demo: [d.usd, W.fleet.today, d.text, d.n, d.stale], real: [r1.usd, w1.fleet.today, r1.n], trim: [r2.usd, r2.n], old: [old.usd, old.stale, old.text] }; }""", [post, trim])
     check("k. the hero's day $ = the wall's Today: DEMO +$390 (4 accounts, NinjaTrader's fresh rows), the real 11-27 post $0 from 4 accounts on its own day, the trimmed post (glance rows) too",
           o["demo"][0] == 390 and o["demo"][0] == o["demo"][1] and o["demo"][2] == "+$390" and o["demo"][3] == 4 and not o["demo"][4]
