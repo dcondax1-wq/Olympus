@@ -203,13 +203,17 @@ def hyperprop_opposite(d: int, bot, router=None, now=None) -> str | None:
             return None
         from .hyperprop import SNAP_STALE_S, nt_name
         now = time.time() if now is None else float(now)
+        held = {str(getattr(ad, "hp_id", "")) for ad in hps if _open_legs(ad)}   # the Rapid's 2 lanes share ONE account
         for ad in hps:
             snap = getattr(ad, "snap", None)
             age = (float(ad.clock()) - float(snap["t"])) if snap else None
             if snap is None or age is None or age > SNAP_STALE_S:
-                return (f"hedging guard: Hyperprop account ..{str(ad.account)[-4:]} positions unreadable"
-                        f"{'' if age is None else f' ({age:.0f}s old)'}: no entry on any account until it reads again")
-            if _open_legs(ad):
+                snap = ad._snapshot(force=True)           # one fresh REST read (a lane not ticked lately: stood down, killed)
+                age = 0.0 if snap is not None else None
+            if snap is None:
+                return (f"hedging guard: Hyperprop account ..{str(ad.account)[-4:]} positions unreadable: no entry on any "
+                        "account until it reads again")
+            if str(getattr(ad, "hp_id", "")) in held:
                 continue                                  # a bot bracket there: the ledger checks own that case
             for c, p in (snap.get("pos") or {}).items():
                 if str(c).upper().startswith(("NQ", "MNQ")) and (1 if p["qty"] > 0 else -1) == -int(d):

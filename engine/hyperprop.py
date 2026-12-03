@@ -657,7 +657,7 @@ class HyperpropAdapter:
             if str(o.get("order_type") or "market").lower() != "market":
                 continue
             t = _ts(o.get("processed_at")) or _ts(o.get("created_at"))
-            if t is not None and t < float(lg.get("sent_wall") or 0) - 5.0:
+            if t is not None and t < float(lg.get("sent_wall") or 0) - 120.0:      # PC clock skew tolerated (the rest is exact)
                 continue
             cands.append(o)
         if len(cands) == 1:
@@ -861,8 +861,10 @@ class HyperpropAdapter:
             lg.setdefault("bracket_at", self.clock())
             lg.pop("repair_at", None)
             return {"ok": True, "stop": lg["stop"], "target": lg["target"], "stop_state": "WORKING"}
-        if p is None and lg["filled"] > 0 and lg["status"] != "protected" and stop_o is None and lg.get("fill_mtime"):
-            pass                                        # flat already (the bracket fired / a hand close): the tick books it
+        if p is None:                                   # flat already (the bracket fired at once / a hand close): booked by tick()
+            lg["status"] = "protected"
+            lg.setdefault("bracket_at", self.clock())
+            return {"ok": True, "stop": lg["stop"], "target": lg["target"], "note": "position already closed at Hyperprop"}
         if lg.get("repair_at") is None:
             lg["repair_at"] = self.clock()
             try:
@@ -1000,10 +1002,14 @@ class HyperpropAdapter:
                 self._mark_exit(lg)
             self._retire(legs, why)
         else:
+            nowc = float(self.clock())
+            loud = any(nowc - float(lg.get("close_alert_at") or 0) >= 300 for lg in legs) or not legs
             for lg in legs:
-                lg["status"], lg["close_sent"] = "closing", self.clock()
+                lg["status"], lg["close_sent"] = "closing", nowc
+                if loud:
+                    lg["close_alert_at"] = nowc
             self._risk(f"FLATTEN NOT CONFIRMED ({why}){': ' + str(err) if err else ''}: Hyperprop still shows a position on "
-                       f"{', '.join(insts)}. The stop stays in place; the bot retries. Check Hyperprop now.", alert=True)
+                       f"{', '.join(insts)}. The stop stays in place; the bot retries. Check Hyperprop now.", alert=loud)
         self._save()
         return {"ok": flat, "instruments": insts, "flat_confirmed": flat, **({} if flat else {"error": "flatten not confirmed yet"})}
 
@@ -1170,7 +1176,15 @@ class HyperpropAdapter:
             if lg not in self.legs or lg["status"] in ("protected", "closing", "unprotected"):
                 return
             o, _ = self._find_entry(lg, self.snap or s)
-            if lg["status"] == "entry_sent" and o is None and now - float(lg["sent_at"]) > max(self.pending_timeout, IDEM_WINDOW_S) and p is None:
+            if lg["status"] == "entry_sent" and o is None and p is not None and (p["qty"] > 0) == (lg["dir"] > 0) \
+                    and now - float(lg["sent_at"]) > max(self.pending_timeout, IDEM_WINDOW_S):
+                # the entry order cannot be matched (an UNVERIFIED field differs) but the account holds our side: adopt it and
+                # verify its stop (set-bracket / flatten) rather than leave a position nobody manages
+                lg["filled"], lg["fill_px"], lg["fill_mtime"] = min(abs(p["qty"]), int(lg["qty"])), p["avg"], now
+                self._risk(f"entry {lg['entry_id']} not matched to a Hyperprop order, but the account holds {p['qty']} {c}: "
+                           "adopted, its stop is verified now", alert=True)
+                self._protect(lg, s)
+            elif lg["status"] == "entry_sent" and o is None and now - float(lg["sent_at"]) > max(self.pending_timeout, IDEM_WINDOW_S) and p is None:
                 self._retire([lg], "entry never reached Hyperprop")
                 self._unsign(lg["entry_t"])
                 self._note_problem("entry answer lost and no such order on Hyperprop: nothing was opened")

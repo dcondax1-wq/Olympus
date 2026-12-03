@@ -163,18 +163,35 @@ def run(tmp):
           and ad.legs and ad.legs[0]["status"] == "protected" and not r_again.get("ok") and len(fake.entries()) == n_before + 1, (r, pending, r_again))
     ad.send({"side": "exit", "reason": "x"})
 
+    # 10c. answer lost AND the order cannot be matched (an UNVERIFIED field differs): the position is adopted, its stop verified
+    fake.lose_answer = 3
+    ad.send(buy(ts(11, 7)))
+    for o in fake.entries():
+        o["quantity"] = 99                 # the match rule can no longer find it
+    clock.t += 70
+    ad.tick()
+    check("10c. unmatched entry but the account holds our side: adopted + protected (never an unmanaged position)",
+          ad.legs and ad.legs[0]["status"] == "protected" and ad.legs[0]["filled"] == 3 and any("adopted" in a for a in ad.alerts), ad.legs)
+    ad.send({"side": "exit", "reason": "x"})
+    n_before = len(fake.entries())
+
     # 11. stale / unreadable positions: fail closed
     fake.unreadable = True
     r = ad.send(buy(ts(11, 10)))
     p = ad.position_for("MNQ 12-26")
     check("11. positions unreadable: entry REFUSED, nothing sent; position_for says UNKNOWN (never flat)",
-          not r.get("ok") and "unreadable" in r.get("error", "") and p["side"] == "UNKNOWN" and len(fake.entries()) == n_before + 1, (r, p))
+          not r.get("ok") and "unreadable" in r.get("error", "") and p["side"] == "UNKNOWN" and len(fake.entries()) == n_before, (r, p))
     fake.unreadable = False
     ad._snapshot(force=True)
     clock.t += HP.SNAP_STALE_S + 5        # no tick for a while: the snapshot is stale
     bot = types.SimpleNamespace(adapter=None, accts=types.SimpleNamespace(accounts=[types.SimpleNamespace(adapter=ad)]))
-    check("11b. hedge guard: a stale Hyperprop snapshot refuses entries on every account (fails closed)",
-          "unreadable" in (HH.hyperprop_opposite(1, bot) or ""), HH.hyperprop_opposite(1, bot))
+    fresh_ok = HH.hyperprop_opposite(1, bot)          # stale -> one fresh read -> flat -> allowed
+    fake.unreadable = True
+    clock.t += HP.SNAP_STALE_S + 5
+    stale_no = HH.hyperprop_opposite(1, bot)
+    fake.unreadable = False
+    check("11b. hedge guard: a stale snapshot is re-read once; unreadable = entries refused on every account (fails closed)",
+          fresh_ok is None and "unreadable" in (stale_no or ""), (fresh_ok, stale_no))
 
     # 7. rejected order: the signal is free again, MFFU lock text surfaces
     ad.tick()
