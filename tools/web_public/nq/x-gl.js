@@ -88,7 +88,7 @@
     var v = {
       el: el, setup: setup, poster: opts.poster || setup.poster || null, still: !!opts.still, mode: opts.mode || 'auto', host: opts.host || null,
       clip: el.closest ? el.closest('[data-nqgl-clip]') : null, cur: null,
-      fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold } : null, inst: null, scene: null, camera: null,
+      fx: opts.fx ? { bloom: opts.fx.bloom == null ? 0.9 : opts.fx.bloom, chroma: opts.fx.chroma || 0, grain: opts.fx.grain || 0, vignette: opts.fx.vignette || 0, threshold: opts.fx.threshold == null ? 0.5 : opts.fx.threshold, toneMap: opts.fx.toneMap !== false } : null, inst: null, scene: null, camera: null,
       cv: null, cx: null, vis: !io, w: 0, h: 0, sized: false, dirty: true, until: 0, ticks: [], frames: 0, dead: false, posterOn: false, posterUndo: null
     };
     el.__nqgl = v;
@@ -147,25 +147,33 @@
     wBusy = true;
     var run = function (dl) {
       wBusy = false;
-      var t0 = now(), left = function () { return dl && dl.timeRemaining ? dl.timeRemaining() > 4 : now() - t0 < 8; };
+      // our own budget (rIC fired by its timeout reports 0 ms left on a busy page): ~10 ms, up to 16 when the browser is idle
+      var t0 = now(), cap = Math.max(10, Math.min(16, dl && dl.timeRemaining ? dl.timeRemaining() - 2 : 10)), left = function () { return now() - t0 < cap; };
       while (WQ.length) {
         var j = WQ[0];
         if (j.alive && !j.alive()) { WQ.shift(); continue; }
-        if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
-          j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
+        if (!j.items) {   // the scene's renderables, one per distinct program (others share a program: their buffers upload at the first draw)
+          var seen = {}; j.items = []; j.t0 = now();
+          j.scene.traverse(function (o) {
+            if (!isR(o)) return;
+            var k = [].concat(o.material || []).map(function (m) {
+              var f = m.fragmentShader || ''; return m.type + '|' + f.length + f.slice(-48) + '|' + !!m.map + '|' + !!m.vertexColors + '|' + (o.isInstancedMesh ? 'i' : '');
+            }).join(',');
+            if (!seen[k]) { seen[k] = 1; j.items.push(o); }
+          });
         }
         // submit every object's compile first (they run in parallel where the driver can), then finish them in order;
         // at least one step per callback, so a busy page (rIC fired by its timeout with 0 ms left) still makes progress
         var did = 0; j.sub = j.sub || 0;
         while (j.sub < j.items.length && (did++ === 0 || left())) { var it = j.items[j.sub++]; if (warmOne(j, it) && j.sub - 1 === j.i) j.i++; }
         while (j.sub >= j.items.length && j.i < j.items.length && (did++ === 0 || left())) { if (warmOne(j, j.items[j.i])) j.i++; else break; }
-        if (j.i < j.items.length) break;
-        WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
+        if (j.i < j.items.length && now() - j.t0 < 1200) break;   // a view never waits more than ~1.2 s: the rest compiles at its first draw
+        WQ.shift(); j.items.forEach(function (o) { delete o.__w; delete o.__wt; }); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
         if (!left()) break;
       }
       if (WQ.length) pump();
     };
-    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 16);
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 60 }); else setTimeout(run, 16);
   }
   function isR(x) { return x.isMesh || x.isPoints || x.isLine || x.isSprite; }
   /* show only o (and its ancestors) for one call; every visibility is put back exactly as it was (children of renderables too) */
@@ -219,7 +227,7 @@
     if (!S.R || S.q === 'off' || S.hidden) return;
     var t = now();
     S.views.forEach(function (v) {
-      var r = (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h) ? null : v.el.getBoundingClientRect();
+      var r = (v.frames || v.posterOn || v.dead || !v.vis || !v.w || !v.h || !v.compiled) ? null : v.el.getBoundingClientRect();   // the 4 s start after warm-up
       if (!r || r.bottom <= 0 || r.top >= (w.innerHeight || 0) || r.right <= 0 || r.left >= (w.innerWidth || 0)) { v.seen = 0; return; }   // really on screen only
       if (!v.seen) v.seen = t; else if (t - v.seen > 4000) { v.watch = true; showPoster(v); warn('a view has not drawn in 4 s: poster shown', v.el.id || v.el.className); }
     });
@@ -228,17 +236,19 @@
   function hostsOf(v) {
     if (v.hosts) return v.hosts;
     var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
+    if (v.host) { var hc = w.getComputedStyle(v.host).backgroundColor, hm = /rgba?\(([^)]+)\)/.exec(hc || ''); if (hm) { var hp = hm[1].split(','); var ha = hp.length > 3 ? +hp[3] : 1; if (ha > 0.05) v.under = colorOf(hc, ha); } }
     while (e && e !== d.body && e !== d.documentElement && n++ < 14) {
       if (e === v.host) { e = e.parentElement; continue; }
       var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
       if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
       var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
-      if (painted) out.push(e);
+      if (painted) { out.push(e); if (!v.under && a > 0.05) v.under = colorOf(bgc, a); }
       // keep walking to the page: every painted layer above a direct view dims it (brain / market saw ~50%)
       e = e.parentElement;
     }
     v.hosts = out; return out;
   }
+  function colorOf(css, a) { var m = /rgba?\(([^)]+)\)/.exec(css || ''), p = m ? m[1].split(',') : [0, 0, 0]; return [+p[0] / 255, +p[1] / 255, +p[2] / 255, Math.min(1, a)]; }
   function fail(v) { disposeView(v); showPoster(v); }
   function disposeView(v) {
     if (v.inst && v.inst.dispose) { try { v.inst.dispose(); } catch (e) { warn('view dispose failed', e); } }
@@ -461,7 +471,8 @@
     // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
     if (scrolling && tNow - S.touchAt > 300) blits = blits.filter(function (x) { return !x.sized; });
     // the ambient re-renders (into its low-res target) at <= 30 fps, not while scrolling, and freezes after 20 s without input
-    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && tNow - A.at >= 32));
+    var warming = WQ.length > 0 || S.views.some(function (x) { return x.compiled && x.vis && !x.frames && !x.posterOn; });
+    var ambDue = amb && (!A.drawn || !!A.fly || (!scrolling && !idle && !warming && tNow - A.at >= 32));   // the world holds still while a view warms up
     d.documentElement.classList.toggle('nqgl-show', directs.length > 0);
     if (!blits.length && !ambDue && !directs.length && !(amb && scrolling)) { S.last = S.lastRaf = 0; return; }   // nothing to draw: sleep until kick()
     if (!blits.length && !dNeed && !ambDue && !scrolling && S.last) { S.last = S.lastRaf = 0; return; }   // nothing moved
@@ -539,6 +550,9 @@
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
     R.clearDepth();
+    // the card's own colour goes back under the 3D (its CSS fill is cleared by .nqgl-hole), so direct looks like copy mode:
+    // the world shows through only as much as through the card itself
+    if (v.under && v.under[3] > 0.05 && FX) { var u = v.under; R.setViewport(x0, cy - y1, x1 - x0, y1 - y0); FX.fill(u[0], u[1], u[2], u[3]); R.setViewport(r.left, cy - r.bottom, r.width, r.height); }
     if (v.fx) FX.composite(v, v.fx, true); else R.render(v.scene, v.camera);
     v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
     return true;
@@ -585,7 +599,7 @@
      fog. Rendered into a low-res target (1 CSS px per pixel, 0.6 on low) at <= 30 fps, bloom + chromatic edge + grain + vignette,
      upscaled behind the page. Frozen while scrolling and after 20 s idle; a station flight renders every frame. No grid floor. */
   var A = { on: false, paused: false, ready: false, scene: null, wcam: null, prices: [], scroll: 0, scrollS: 0, t: 0, contents: [], pending: [],
-    station: 'command', fly: null, defaults: true, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.03, vignette: 0.55, threshold: 0.5 } };
+    station: 'command', fly: null, defaults: true, clock: undefined, wx: { band: null, k: 0, flash: 0, next: 0 }, fxo: { bloom: 0.85, chroma: 0.0006, grain: 0.035, vignette: 0.55, threshold: 0.75 } };
   var STATIONS = {
     command: { pos: [0, 5, 15], look: [0, 3, -20] },   trade: { pos: [-9, 3.2, 8], look: [-7, 2.6, -18] },
     accounts: { pos: [13, 6, 12], look: [11, 3, -20] }, worlds: { pos: [0, 24, 22], look: [0, 0, -26] },
@@ -657,7 +671,7 @@
       ' c += texture2D(uT, vUv + uD * 3.2308).rgb * 0.0703; c += texture2D(uT, vUv - uD * 3.2308).rgb * 0.0703; gl_FragColor = vec4(c, 1.0); }');
     var compF = [
       'uniform sampler2D uBase; uniform sampler2D uB1; uniform sampler2D uB2; uniform sampler2D uB3;',
-      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView;',
+      'uniform float uBloom; uniform float uChroma; uniform float uGrain; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform float uView; uniform float uTM;',
       'varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
       'void main(){',
@@ -665,15 +679,16 @@
       '  if (uChroma > 0.0) { c.r = texture2D(uBase, vUv + d * uChroma * 4.0).r; c.b = texture2D(uBase, vUv - d * uChroma * 4.0).b; }',
       '  vec3 bl = (texture2D(uB1, vUv).rgb * 0.55 + texture2D(uB2, vUv).rgb * 0.8 + texture2D(uB3, vUv).rgb * 1.1) * uBloom;',
       '  c += bl;',
-      '  c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
+      '  c = uTM > 0.5 ? clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0) : clamp(c, 0.0, 1.0);',   // ACES-style tone map: light rolls off, never a white blob
       '  c += (hash(vUv * uRes + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain;',
       '  c *= 1.0 - uVig * dot(d, d) * 1.7;',
       '  float a = uView > 0.5 ? clamp(max(b.a, max(bl.r, max(bl.g, bl.b))), 0.0, 1.0) : 1.0;',
       '  gl_FragColor = vec4(max(c, 0.0), a);',
       '}'].join('\n');
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
-      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 } }; };
+      uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
+    var fillM = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthTest: false, depthWrite: false });
     compOver.blendSrc = T.OneFactor; compOver.blendDst = T.OneMinusSrcAlphaFactor; compOver.transparent = true;
     function rt(w, h, depth) { return new T.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), { depthBuffer: !!depth, stencilBuffer: false }); }
     function pass(m, target) { quad.material = m; R.setRenderTarget(target); R.render(qs, cam); }
@@ -704,9 +719,11 @@
         var m = over ? compOver : compOpaque, u = m.uniforms;
         u.uBase.value = c.base.texture; u.uB1.value = c.lv[0].a.texture; u.uB2.value = c.lv[1].a.texture; u.uB3.value = c.lv[2].a.texture;
         u.uBloom.value = opt.bloom == null ? 1 : opt.bloom; u.uChroma.value = opt.chroma || 0; u.uGrain.value = opt.grain || 0;
-        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0;
+        u.uVig.value = opt.vignette || 0; u.uTime.value = now() / 1000; u.uRes.value.set(c.w, c.h); u.uView.value = over ? 1 : 0; u.uTM.value = opt.toneMap === false ? 0 : 1;
         quad.material = m; R.render(qs, cam);
       },
+      /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
+      fill: function (r, g, b, a) { fillM.color.setRGB(r, g, b); fillM.opacity = a; quad.material = fillM; R.render(qs, cam); },
       dispose: dispose,
       warm: function () { var sc = new T.Scene(), q2 = quad.clone(); q2.material = compOpaque; sc.add(q2); var q3 = quad.clone(); q3.material = blur; sc.add(q3); var q4 = quad.clone(); q4.material = bright; sc.add(q4); var q5 = quad.clone(); q5.material = compOver; sc.add(q5); return sc; }
     };
@@ -745,6 +762,7 @@
         '  col += vec3(0.9, 0.85, 1.0) * step(0.9975, h) * (0.5 + 0.5 * sin(uTime * (1.0 + h * 3.0) + h * 50.0)) * smoothstep(0.0, 0.2, y) * 1.4;',
         '  float au = texture2D(uNeb, vec2(uv.x * 0.5 + uTime * 0.004, 0.3)).g;',   // aurora curtains: the sky is never a void
         '  col += mix(vec3(0.47, 0.86, 0.54), vec3(0.62, 0.35, 0.93), au) * smoothstep(0.12, 0.3, y) * smoothstep(0.75, 0.32, y) * pow(au, 3.0) * 0.35 * (1.0 - uStorm);',
+        '  col *= mix(mix(1.0, 0.8, smoothstep(0.06, 0.3, y)), 1.0, pow(s, 1400.0));',   // the panel zone 20% darker, the sun core kept
         '  col *= 1.0 - uStorm * 0.45; col += vec3(0.75, 0.7, 1.0) * uFlash * 0.55 * smoothstep(-0.05, 0.4, y);',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'].join('\n')
@@ -912,6 +930,15 @@
       if (!A.wcam || !S.T) return 0.45;
       var p = new S.T.Vector3(A.wcam.position.x, 0, A.wcam.position.z - 120).project(A.wcam);
       return Math.max(0, Math.min(1, 0.5 - p.y / 2));
+    },
+    /* the built-in ground height at world (x, z) (bilinear), so content can sit on the terrain; 0 outside it */
+    height: function (x, z) {
+      if (!A.hts) return 0;
+      var fx = (x + TER.width / 2) / TER.width * (TER.cols - 1), fz = (z - (TER.z0 - TER.depth / 2)) / TER.depth * (TER.rows - 1);
+      if (fx < 0 || fz < 0 || fx > TER.cols - 1 || fz > TER.rows - 1) return 0;
+      var x0 = Math.floor(fx), z0 = Math.floor(fz), x1 = Math.min(TER.cols - 1, x0 + 1), z1 = Math.min(TER.rows - 1, z0 + 1), tx = fx - x0, tz = fz - z0, H2 = A.hts, C2 = TER.cols;
+      var a = H2[z0 * C2 + x0] + (H2[z0 * C2 + x1] - H2[z0 * C2 + x0]) * tx, b = H2[z1 * C2 + x0] + (H2[z1 * C2 + x1] - H2[z1 * C2 + x0]) * tx;
+      return a + (b - a) * tz + (A.terrain ? A.terrain.position.y : 0);
     },
     get current() { return A.station; },
     get ready() { return A.ready; }
@@ -1152,14 +1179,14 @@
       var arr = [0, 0, 0, 0, 0, 0, 0, 0];
       var m = new T.ShaderMaterial({
         uniforms: { uTime: { value: 0 }, uC: { value: col(o.color || 'violetMid') }, uPC: { value: col(o.pulseColor || 'gold') }, uSp: { value: o.speed == null ? 0.25 : o.speed },
-          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() } },
+          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() }, uTr: { value: o.trail == null ? 0.12 : o.trail } },
         vertexShader: VN,
-        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen;',
+        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen; uniform float uTr;',
           'varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
           'void main(){',
           '  float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5);',
           '  vec3 c = uC * (0.16 + 0.42 * fr); float g = 0.0;',
-          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 6.0) + exp(-max(-dd, 0.0) * 1.4) * step(dd, 0.0) * 0.25; }',
+          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 6.0) + exp(-max(-dd, 0.0) * 3.0) * step(dd, 0.0) * uTr; }',
           '  c += uPC * g * 1.3;',
           '  gl_FragColor = vec4(c, 1.0);',
           '}'].join('\n')
@@ -1168,6 +1195,7 @@
       var mesh = ticking(new T.Mesh(geo, m), m);
       mesh.setPulses = function (offs) { offs = (offs || []).slice(0, 8); for (var i = 0; i < 8; i++) arr[i] = +offs[i] || 0; m.uniforms.uN.value = offs.length; };
       mesh.setSpeed = function (s) { m.uniforms.uSp.value = +s || 0; };
+      mesh.setTrail = function (t) { m.uniforms.uTr.value = Math.max(0, +t || 0); };
       mesh.setColor = function (c, pc) { if (c) m.uniforms.uC.value = col(c); if (pc) m.uniforms.uPC.value = col(pc); };
       mesh.curve = curve;
       mesh.setPulses(o.pulses || []);
@@ -1184,13 +1212,13 @@
           '  float on = step(vUv.x, uV);',
           '  float dash = smoothstep(0.35, 0.5, fract(vUv.x * uD - uTime * uSp)) * smoothstep(0.95, 0.8, fract(vUv.x * uD - uTime * uSp));',
           '  float core = 1.0 - abs(vUv.y - 0.5) * 2.0;',
-          '  vec3 c = uC * on * (0.35 + dash * 0.9) * (0.5 + core * 0.6) + uC * (1.0 - on) * 0.06;',
+          '  vec3 c = uC * on * (0.75 + dash * 0.6) * (0.65 + core * 0.45) + uC * (1.0 - on) * 0.07;',
           '  gl_FragColor = vec4(c, on * 0.95 + 0.15);',
           '}'].join('\n'),
         transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide
       });
       m.__tick = [clock(m), tween(m, 'uV')];
-      var mesh = ticking(new T.Mesh(new T.TorusGeometry(o.radius || 1, o.tube || 0.03, 8, 200), m), m);
+      var mesh = ticking(new T.Mesh(new T.TorusGeometry(o.radius || 1, o.tube || 0.045, 10, 200), m), m);
       mesh.rotation.z = Math.PI / 2; mesh.scale.x = -1;   // starts at 12 o'clock, runs clockwise
       mesh.set = function (v) { m.uniforms.uV.target = Math.max(0, Math.min(1, +v || 0)); return 900; };
       mesh.setColor = function (c) { m.uniforms.uC.value = col(c); };

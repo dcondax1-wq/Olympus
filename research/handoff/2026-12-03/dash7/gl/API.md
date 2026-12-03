@@ -75,3 +75,16 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - DIRECT mode (weak GPUs / slow copies): every painted ancestor of the view up to the page gets `.nqgl-hole` (transparent,
   no blur), so the 3D shows at full colour (measured: identical to copy mode). Design: in `.nqgl-hole`, card pseudo-element
   fills that cover the interior should go transparent too. Weak GPUs also get a half-res world.
+
+## Head 3 (11:35 ET): lead's two bugs + lanes
+- FIX warm-up speed (core / cockpit / system): one warm-up per DISTINCT program (objects sharing a program skip it), a ~10-16 ms
+  budget per slice even when rIC fires by its timeout, rIC timeout 60 ms, and a hard cap: a view never waits > ~1.2 s (the rest
+  compiles at its first draw). 45-object view with fx while the world runs: first frame 178 ms (DPR 1) / 615 ms (DPR 2), was 7-12 s.
+- FIX direct-mode layering (brain's "hill over my view"): the card's own colour (opts.host, else the first painted ancestor) is
+  drawn back under a direct view, so the world shows through only as much as through the card, like copy mode.
+- Watchdog's 4 s start only after a view's warm-up (system). The world holds still while a view warms up (motion).
+- fiber: shorter trail by default; `o.trail` / `.setTrail(t)` (ports). View fx `{toneMap: false}` (market).
+- energyRing brighter + thicker default tube (accounts). `NQX.gl.world.height(x, z)`: ground height to sit content on (worlds).
+- World tuning (design): sky + rays 20% darker in the panel zone, bloom threshold 0.75, grain 3.5%.
+- Lanes: hide your SVG/CSS poster only on `.nqgl-drawn` / `nqx-gl-drawn`, never in setup(): a view below the fold draws only when on screen.
+- Gold as a DARK colour (e.g. plasma color2) reads brown after tone mapping: use gold for bright parts only (core lane).
