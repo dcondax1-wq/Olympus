@@ -542,13 +542,25 @@
       base.b += (e.beta - base.b) * 0.01; base.g += (e.gamma - base.g) * 0.01;   // the resting pose drifts toward how the phone is held
       goal.x = clamp1((e.gamma - base.g) / 25); goal.y = clamp1((e.beta - base.b) / 25); kick();
     }
-    function listen() { w.addEventListener('deviceorientation', orient, { passive: true }); }
+    var listening = false;
+    function listen() { if (!listening) { listening = true; w.addEventListener('deviceorientation', orient, { passive: true }); } }
+    /** enable(): call from a tap (iOS asks then); -> Promise('device' | 'pointer' | 'off'). gl's NQX.gl.tilt.enable() calls this. */
+    function enable() {
+      if (off()) return Promise.resolve('off');
+      var fine = !!(w.matchMedia && w.matchMedia('(pointer: fine)').matches);
+      if (DO && typeof DO.requestPermission === 'function') {
+        asked = true;
+        try { return DO.requestPermission().then(function (r) { if (r === 'granted') { listen(); return 'device'; } return fine ? 'pointer' : 'off'; }, function () { return fine ? 'pointer' : 'off'; }); } catch (e) { return Promise.resolve(fine ? 'pointer' : 'off'); }
+      }
+      if (DO) { listen(); return Promise.resolve('device'); }
+      return Promise.resolve(fine ? 'pointer' : 'off');
+    }
     var DO = w.DeviceOrientationEvent;
     if (DO && typeof DO.requestPermission === 'function') {   // iOS 13+: only from a user gesture, once
       w.addEventListener('pointerup', function ask() {
         if (asked || off()) return; asked = true; w.removeEventListener('pointerup', ask, true);
         try { var GT = X.gl && X.gl.tilt; if (GT && typeof GT.enable === 'function') GT.enable(); } catch (e) { /* gl's own */ }
-        try { DO.requestPermission().then(function (r) { if (r === 'granted') listen(); }, function () { /* no: the scroll parallax stays */ }); } catch (e) { /* old */ }
+        enable();
       }, true);
     } else if (DO) listen();
     w.addEventListener('pointerup', function glTilt() {   // gl v8: NQX.gl.tilt.enable() from the first tap on every phone (iOS asks above, inside the same tap)
@@ -560,7 +572,7 @@
     }, { passive: true });
     w.addEventListener('scroll', kick, { passive: true });
     d.addEventListener('visibilitychange', kick);
-    X.tilt = { live: false, get: function () { return { x: T.x, y: T.y, sy: T.sy }; },
+    X.tilt = { live: false, enable: enable, get: function () { return { x: T.x, y: T.y, sy: T.sy }; },
       on: function (fn) { subs.push(fn); kick(); return function () { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
       get enabled() { return !off(); } };
     kick();

@@ -57,7 +57,7 @@
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
-<style id="x-gl-css">/* x-gl.css (dash7-gl), inlined: one request less on screen 1 (lead 2026-12-03); re-inline when gl changes it */
+<style id="x-gl-css">/* x-gl.css (dash8-gl), inlined: one request less on screen 1; re-inline when gl changes it */
 /* DASH v7 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
    then .nqgl-canvas (the one WebGL canvas: the live ambient). Views: .nqgl-view holds a .nqgl-cv 2D canvas (the 3D copy). */
 html.nqgl-amb { background: #000; }
@@ -92,7 +92,7 @@ html.nqgl-off .nqgl-canvas { display: none; }
 html.nqgl-show .nqgl-canvas { opacity: 1; }
 .nqgl-hole { background-color: transparent !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 </style><link rel="stylesheet" href="x-design.css?v=8"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
-<link rel="modulepreload" href="x-accounts-day.js?v=3"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
+<link rel="modulepreload" href="x-accounts-day.js?v=4"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
 <link rel="stylesheet" href="x-frame.css?v=80"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
 <link rel="stylesheet" href="nqtheme.css?v=11">
 <link rel="stylesheet" href="sun.css?v=3" id="sunCss" media="(prefers-contrast: more)"><!-- SUNLIGHT MODE: off = not render-blocking; on (saved, or prefers-contrast: more) = applied before the first paint -->
@@ -115,7 +115,7 @@ html.nqgl-show .nqgl-canvas { opacity: 1; }
     <div class="tags"><button type="button" class="nqf-verdict" id="nqfVerdict" data-v="none" aria-label="Bots verdict: loading. Tap for GO / WAIT / HALT per account"><span class="nqf-day" id="nqfDay" data-none="1"><b>—</b><small></small></span><i aria-hidden="true"></i><b>…</b><small>loading</small></button><button type="button" class="nqf-pc" id="nqfPc" aria-label="PC report: loading. Tap for details"><i aria-hidden="true"></i><b>PC</b><small>…</small></button><span class="nqf-pcslot" data-nq-pc-pill hidden></span><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
   <div class="nqf-grid" id="nqfGrid">
-  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds city land brain brainmini core features updates market ports journal perf system" data-kit-js="x-design.js?v=8" data-icons-js="x-icons.js?v=1" data-motion-css="x-motion.css?v=2" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=7">
+  <div class="nqf-main" id="nqfMain" data-have="design icons motion gl cockpit chart accounts accountsday worlds city land brain brainmini core features updates market ports journal perf system" data-kit-js="x-design.js?v=8" data-icons-js="x-icons.js?v=2" data-motion-css="x-motion.css?v=3" data-motion-js="x-motion.js?v=1" data-gl-js="x-gl.js?v=8">
   <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
   <i hidden class="nqf-lanehome" data-nqx="features" data-src="x-features.js?v=4" data-css="x-features.css?v=4" data-module></i><!-- v7: the features lane (radar, shield) lives in Command's tiles: loaded by x-frame-cmd.js through NQF.need('features'), never auto-mounted -->
   <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command">
@@ -132,7 +132,7 @@ html.nqgl-show .nqgl-canvas { opacity: 1; }
       </div>
       <div class="xc-tonight" id="xcTonight"></div><!-- v8: features' 'tonight' card (2 new Rapids checklist; it shows itself only tonight) -->
     </section>
-    <style id="x-film-css">/* x-film.css?v=1 (dash7-film), inlined: one request less on screen 1 (lead 2026-12-03) */
+    <style id="x-film-css">/* x-film.css (dash8-film), inlined: one request less on screen 1; re-inline when film changes it */
 /* DASH v7 FILM lane (nq/x-film.js): the 2-second first-visit boot overlay. The film styles itself inline (it covers the screen from its
    first frame); this sheet only keeps the page still under it and hides it for reduced motion. */
 html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
@@ -147,8 +147,8 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
-    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=7" data-css="x-cockpit.css?v=7" data-module data-h="560" aria-label="Cockpit: the open trade" hidden></section>
-    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=2" data-css="x-chart.css?v=2" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
+    <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" data-src="x-cockpit.js?v=8" data-css="x-cockpit.css?v=8" data-module data-h="560" aria-label="Cockpit: the open trade" hidden></section>
+    <section class="nqx-slot" id="nqx-chart" data-nqx="chart" data-src="x-chart.js?v=3" data-css="x-chart.css?v=3" data-module data-h="626" data-h-wide="786" data-replaces="chartCard" aria-label="Chart" hidden></section>
     <!-- day-poseidon 2026-11-27: the live chart sits right under the hero (owner's #1 ask). Was: the live chart (owner 2026-11-18, nqchart.js + nqbars.js): the PC's NinjaTrader 5-minute bars w ... -->
     <section class="ag-card card" id="chartCard" aria-labelledby="chartH">
       <div class="row"><h2 id="chartH">Live chart</h2><span class="ctools"><button type="button" class="btn ctog" id="chart3dBtn" aria-pressed="false" hidden>3D</button><span class="pill" id="chartPill">Loading</span></span></div>
@@ -189,7 +189,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden>
-    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=40" data-css="x-accounts.css?v=10" data-module data-h="1600" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
+    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=45" data-css="x-accounts.css?v=42" data-module data-h="1600" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
     <!-- v4: ATLAS's first payout as a vault (DESIGN's NQFX.vault: a drawn vault at once, a 3D steel door + coins after load + idle) -->
     <section class="ag-card card" id="vaultCard" aria-labelledby="vaultH">
       <div class="row"><h2 id="vaultH">ATLAS first payout</h2><span class="pill" id="vaultPill"></span></div>
@@ -222,11 +222,11 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </details>
   </div>
   <div class="nqf-panel" id="nqf-worlds" data-nqf-panel="worlds" role="tabpanel" aria-label="Worlds" hidden>
-    <section class="nqx-slot" id="nqx-city" data-nqx="city" data-src="x-city.js?v=1" data-css="x-city.css?v=1" data-h="845" aria-label="NQ City: the market as a city" hidden></section>
-    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=2" data-css="x-worlds.css?v=6" data-module data-h="540" aria-label="Worlds: the accounts as planets" hidden></section>
+    <section class="nqx-slot" id="nqx-city" data-nqx="city" data-src="x-city.js?v=1" data-css="x-city.css?v=1" data-h="860" aria-label="NQ City: the session as a 3D city" hidden></section>
+    <section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" data-src="x-worlds.js?v=3" data-css="x-worlds.css?v=7" data-module data-h="540" aria-label="Worlds: the accounts as planets" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden>
-    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=3" data-css="x-brain.css?v=3" data-module data-h="1165" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
+    <section class="nqx-slot" id="nqx-brain" data-nqx="brain" data-src="x-brain.js?v=4" data-css="x-brain.css?v=4" data-module data-h="1165" data-replaces="thinkCard" aria-label="Brain: what the bots see and think" hidden></section>
     <!-- nqdash3: what each bot is thinking: before the trade (lean, news, levels, window, what it waits for), in it, after it -->
     <section class="ag-card card" id="thinkCard" aria-labelledby="thinkH">
       <div class="row"><h2 id="thinkH">What the bots are thinking</h2><span class="pill" id="thinkPill"></span></div>
@@ -235,16 +235,16 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-core" data-nqf-panel="core" role="tabpanel" aria-label="Core" hidden>
-    <section class="nqx-slot" id="nqx-core" data-nqx="core" data-src="x-core.js?v=1" data-css="x-core.css?v=1" data-h="2020" aria-label="Core: the supercomputer and its simulations" hidden></section>
+    <section class="nqx-slot" id="nqx-core" data-nqx="core" data-src="x-core.js?v=2" data-css="x-core.css?v=2" data-h="2020" aria-label="Core: the supercomputer and its simulations" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden>
-    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=3" data-css="x-market.css?v=3" data-h="2720" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
+    <section class="nqx-slot" id="nqx-market" data-nqx="market" data-src="x-market.js?v=4" data-css="x-market.css?v=4" data-h="2720" data-replaces="newsCard" aria-label="Market: news, levels, countdowns" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden>
-    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=3" data-css="x-ports.css?v=3" data-module data-h="1735" aria-label="Data Ports: every feed and its age" hidden></section>
+    <section class="nqx-slot" id="nqx-ports" data-nqx="ports" data-src="x-ports.js?v=4" data-css="x-ports.css?v=4" data-module data-h="1735" aria-label="Data Ports: every feed and its age" hidden></section>
   </div>
   <div class="nqf-panel" id="nqf-journal" data-nqf-panel="journal" role="tabpanel" aria-label="Journal" hidden>
-    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=2" data-css="x-journal.css?v=2" data-module data-h="6135" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
+    <section class="nqx-slot" id="nqx-journal" data-nqx="journal" data-src="x-journal.js?v=3" data-css="x-journal.css?v=3" data-module data-h="6135" data-replaces="tradesCard pastCard" aria-label="Journal: replay and trade journal" hidden></section>
     <!-- round 3 (Chronos merged here): replay a past day; its trade file (~0.5 MB) loads only when this card comes into view -->
     <section class="ag-card card dk-lazy" id="pastCard" aria-labelledby="pastH">
       <h2 id="pastH">Replay a past day</h2>
@@ -253,7 +253,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-perf" data-nqf-panel="perf" role="tabpanel" aria-label="Performance" hidden>
-    <section class="nqx-slot" id="nqx-perf" data-nqx="perf" data-src="x-perf.js?v=2" data-css="x-perf.css?v=2" data-h="1940" data-replaces="numCard factsCard" aria-label="Performance" hidden></section>
+    <section class="nqx-slot" id="nqx-perf" data-nqx="perf" data-src="x-perf.js?v=3" data-css="x-perf.css?v=3" data-h="1940" data-replaces="numCard factsCard" aria-label="Performance" hidden></section>
     <section class="ag-card card" id="factsCard" aria-labelledby="factsH">
       <div class="row"><h2 id="factsH">What the testing says</h2><span class="pill warn" id="factsPill">Backtest, not a promise</span></div>
       <div class="facts" id="facts"></div>
@@ -272,7 +272,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section></div>
   </div>
   <div class="nqf-panel" id="nqf-system" data-nqf-panel="system" role="tabpanel" aria-label="System" hidden>
-    <section class="nqx-slot" id="nqx-system" data-nqx="system" data-src="x-system.js?v=8" data-css="x-system.css?v=8" data-h="1420" data-replaces="qualCard sceneCard" aria-label="System: PC and bot health" hidden></section>
+    <section class="nqx-slot" id="nqx-system" data-nqx="system" data-src="x-system.js?v=9" data-css="x-system.css?v=9" data-h="1420" data-replaces="qualCard sceneCard" aria-label="System: PC and bot health" hidden></section>
     <section class="ag-card card" id="qualCard" aria-labelledby="qualH">
       <div class="row"><h2 id="qualH">Quality checks</h2><span class="pill" id="qualPill"></span></div>
       <div id="qual"></div>
