@@ -66,55 +66,33 @@
 
   // ---------- THE CORE: plasma reactor + 4 orbital rings through the ONE shared engine ----------
   var COL = { ok: '#77db89', bad: '#ff5a6e', open: '#f1c14b', none: '#9d59ee' };
+  // day state -> the core (gl v7 plasmaCore.set): calm mint, agitated red, trade open gold + pulse, no number violet
+  var CORE = { ok: { color: 'mint', color2: 'violetDeep', turbulence: 0.2, pulse: 0 }, bad: { color: '#ff4d6a', color2: '#3e0a1a', turbulence: 0.9, pulse: 0 },
+    open: { color: 'gold', color2: 'violetMid', turbulence: 0.45, pulse: 1 }, none: { color: 'violet', color2: 'violetDeep', turbulence: 0.3, pulse: 0 } };
+  var RR = [1.2, 1.46, 1.72, 1.98];   // the 4 orbits stay inside the card (camera z 7.4, 35 deg: half height 2.33)
   function reactorSetup(c) {
-    var T = c.THREE, g = new T.Group(); c.scene.add(g);
+    var T = c.THREE, H = c.h, g = new T.Group(); c.scene.add(g);
     var pp = c.el.querySelector('.xc-rx-poster'); if (pp) pp.hidden = true;   // the static poster (first paint) gives way to the 3D core
-    c.camera.position.set(0, 0.35, 6); c.camera.lookAt(0, 0, 0);
-    var uni = { t: { value: 0 }, col: { value: new T.Color(COL.none) }, turb: { value: 0.35 } };
-    var core = new T.Mesh(new T.IcosahedronGeometry(0.62, c.quality === 'high' ? 5 : 3), new T.ShaderMaterial({
-      uniforms: uni, transparent: true,
-      vertexShader: 'uniform float t; uniform float turb; varying vec3 vN; varying vec3 vV; varying float vD;\n' +
-        'void main(){ vec3 p = position; float n = sin(p.x*5.0+t*1.7)*sin(p.y*6.0+t*1.3)*sin(p.z*4.0+t*2.1); vD = n;\n' +
-        ' p += normal * n * 0.09 * turb; vec4 mv = modelViewMatrix * vec4(p,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
-      fragmentShader: 'uniform vec3 col; uniform float t; varying vec3 vN; varying vec3 vV; varying float vD;\n' +
-        'void main(){ float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.2); float core = 0.35 + 0.65*smoothstep(-0.6, 1.0, vD);\n' +
-        ' vec3 c = mix(col*0.35, col, core) + f * mix(col, vec3(1.0), 0.35) * 1.6; gl_FragColor = vec4(c, 0.92); }'
-    }));
+    c.camera.position.set(0, 0.35, 7.4); c.camera.lookAt(0, 0, 0);
+    var core = H.plasmaCore ? H.plasmaCore({ radius: 0.78, color: 'violet', color2: 'violetDeep', turbulence: 0.3 }) : H.glowSprite('violet', 2.2);
     g.add(core);
-    var halo = c.h.glowSprite(COL.none, 3.4); g.add(halo);
-    var inner = c.h.glowSprite('#ffffff', 0.9); inner.material.opacity = 0.35; g.add(inner);
-    var rings = [], sats = [];
+    var rings = [];
     for (var i = 0; i < 4; i++) {
-      var r = 1.0 + i * 0.2, holder = new T.Group();
-      holder.rotation.set(1.18 + i * 0.12, i * 0.55, i * 0.3); g.add(holder);
-      var track = new T.Mesh(new T.TorusGeometry(r, 0.006, 6, 120), new T.MeshBasicMaterial({ color: '#4d2e76', transparent: true, opacity: 0.7 }));
-      holder.add(track);
-      var arc = new T.Mesh(new T.TorusGeometry(r, 0.014, 8, 120, 0.0001), new T.MeshBasicMaterial({ color: COL.ok, transparent: true, opacity: 0.95, blending: T.AdditiveBlending }));
-      holder.add(arc);
-      var sat = c.h.glowSprite(COL.ok, 0.28); holder.add(sat);
-      rings.push({ holder: holder, arc: arc, sat: sat, r: r, frac: 0, shown: 0, spin: 0.08 + i * 0.03 });
+      var holder = new T.Group(); holder.rotation.x = 1.13 + i * 0.06; holder.rotation.y = -0.25 + i * 0.17; g.add(holder);   // ~65 deg tilt, fanned
+      var ring = H.energyRing ? H.energyRing({ radius: RR[i], tube: 0.022, color: 'violetMid', value: 0, speed: 0.35 + i * 0.12 })
+        : H.ringGauge({ radius: RR[i], tube: 0.02, value: 0, color: 'violetMid' });
+      holder.add(new T.Mesh(new T.TorusGeometry(RR[i], 0.009, 6, 160), new T.MeshBasicMaterial({ color: '#8a5ad6', transparent: true, opacity: 0.5, depthWrite: false })));   // the full orbit (faint)
+      holder.add(ring);
+      var sf = new T.Group(); sf.rotation.z = ring.rotation.z; sf.scale.copy(ring.scale); holder.add(sf);   // the ring's own frame (energyRing starts at 12 o'clock, clockwise),
+      var sat = H.glowSprite('violet', 0.34); sat.visible = false; sf.add(sat);   // a sibling, not a child of the mesh (gl's warm-up hides a mesh's children's parent)
+      rings.push({ holder: holder, ring: ring, sat: sat, r: RR[i], spin: 0.05 + i * 0.02, tone: '' });
     }
-    S.rings = rings; S.uni = uni; S.halo = halo; S.T = T;
+    S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
     apply();
     return {
-      update: function (dt, t) {
-        uni.t.value = t;
-        var calm = S.state === 'ok' ? 0.35 : S.state === 'bad' ? 1.25 : S.state === 'open' ? 0.7 : 0.5;
-        uni.turb.value += (calm - uni.turb.value) * Math.min(1, dt * 2);
-        var pulse = S.state === 'open' ? 0.55 + 0.45 * Math.sin(t * 4) : 1;
-        halo.material.opacity = 0.55 * pulse + 0.15;
-        core.rotation.y += dt * 0.25; core.rotation.x = Math.sin(t * 0.3) * 0.2;
-        for (var i = 0; i < rings.length; i++) {
-          var R = rings[i]; R.holder.rotation.z += dt * R.spin;
-          if (Math.abs(R.shown - R.frac) > 0.002) {   // the arc grows to the real % (a short ease), then stays
-            R.shown += (R.frac - R.shown) * Math.min(1, dt * 3);
-            R.arc.geometry.dispose(); R.arc.geometry = new T.TorusGeometry(R.r, 0.014, 8, 120, Math.max(0.0001, R.shown * Math.PI * 2));
-          }
-          var a = R.shown * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0);
-        }
-      },
-      resize: function (wd, ht) { c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.1 ? 6.6 : 5.6; c.camera.updateProjectionMatrix(); },
-      dispose: function () { S.rings = []; S.uni = null; if (pp) pp.hidden = false; }
+      update: function (dt) { g.rotation.y += dt * 0.08; },
+      resize: function (wd, ht) { c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
+      dispose: function () { S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
     };
   }
   /** the CSS / SVG poster: low power, reduced motion, no WebGL (never blank) */
@@ -122,16 +100,19 @@
     var p = el.querySelector('.xc-rx-poster'); if (p) p.hidden = false;
     return function () { if (p) p.hidden = true; };
   }
-  function apply() {   // the model -> the 3D (colour, rings)
-    var col = COL[S.state] || COL.none;
-    if (S.uni && S.T) { S.uni.col.value = new S.T.Color(col); if (S.halo) S.halo.material.color = new S.T.Color(col); }
-    var T = S.W && S.W.tiles ? S.W.tiles.slice(0, 4) : [];
-    for (var i = 0; i < S.rings.length; i++) {
-      var R = S.rings[i], t = T[i], tone = !t || !t.has ? 'none' : t.room && t.room.lvl === 'bad' ? 'bad' : t.ring && t.ring.big === 'Ready' ? 'open' : 'ok';
-      R.frac = t && t.has && t.ring && t.ring.frac != null ? Math.max(0, Math.min(1, t.ring.frac)) : 0;
-      if (S.T) { R.arc.material.color = new S.T.Color(COL[tone]); R.sat.material.color = new S.T.Color(COL[tone]); R.sat.visible = !!(t && t.has); }
+  function tone(t) { return !t || !t.has ? 'none' : t.room && t.room.lvl === 'bad' ? 'bad' : t.ring && t.ring.big === 'Ready' ? 'open' : 'ok'; }
+  function apply() {   // the model -> the 3D (core state, each ring's real % and status colour)
+    var G = S.gl, col = COL[S.state] || COL.none, T = S.W && S.W.tiles ? S.W.tiles.slice(0, 4) : [];
+    if (G) {
+      var cs = CORE[S.state] || CORE.none; if (G.core.set) try { G.core.set(cs); } catch (e) { /* stays */ }
+      for (var i = 0; i < G.rings.length; i++) {
+        var R = G.rings[i], t = T[i], tn = tone(t), v = t && t.has && t.ring && t.ring.frac != null ? Math.max(0, Math.min(1, t.ring.frac)) : 0;
+        if (R.ring.set) try { R.ring.set(v); } catch (e) { /* stays */ }
+        if (R.tone !== tn) { R.tone = tn; if (R.ring.setColor) R.ring.setColor(COL[tn]); R.sat.material.color = new G.T.Color(COL[tn]); }
+        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has);
+      }
+      G.c.invalidate && G.c.invalidate(1500);
     }
-    if (S.view && S.view.invalidate) S.view.invalidate(1200);
     var po = E.poster; if (po) { po.style.setProperty('--rx', col); }
   }
 
@@ -205,7 +186,8 @@
     if (C && C.passOdds != null) {
       box.textContent = '';
       box.appendChild(el('b', 'gold', Math.round(C.passOdds * 100) + '%'));
-      box.appendChild(el('span', null, 'PASS ODDS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
+      var lb = String(C.label || '').replace(/^Builder\s+/i, '').replace(/^MFFU\s+/i, '');   // core's main eval account (one number, its own name + date)
+      box.appendChild(el('span', null, (lb ? lb.toUpperCase() + ' ' : '') + 'PASS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
     } else dash(box);
   }
 
@@ -246,7 +228,7 @@
     var G = w.NQX && w.NQX.gl, host = S.root && S.root.querySelector('.xc-rx-gl');
     if (!host) return;
     if (!G || typeof G.view !== 'function') { reactorPoster(host); return; }
-    try { S.view = G.view(host, reactorSetup, { poster: reactorPoster }); } catch (e) { reactorPoster(host); }
+    try { S.view = G.view(host, reactorSetup, { poster: reactorPoster, host: S.root.querySelector('.xc-reactor'), fx: { bloom: 0.9, threshold: 0.55 } }); } catch (e) { reactorPoster(host); }
   }
 
   // ---------- 3D: a card leans toward the finger (CSS perspective; off with reduced motion) ----------

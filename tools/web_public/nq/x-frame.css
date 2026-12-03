@@ -439,3 +439,5 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 .xc-po-glow { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: var(--rx); opacity: .28; filter: blur(30px); }
 .xc-big.xc-stand { color: #3e3550; text-shadow: none; }
 .xc-feat { min-height: 0; } .xc-feat .xc-fbox { min-height: 0; align-content: start; }
+/* lead r1: Command's last tile clears the floating dock (dock 66 px + 10 px gap + 16) */
+@media (max-width: 1099px) { #nqf-command { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
