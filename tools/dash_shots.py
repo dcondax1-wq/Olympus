@@ -93,6 +93,18 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
             pass
 
 
+def snap(pg, path: str, full: bool = False) -> None:
+    """a screenshot that never kills the round: full pages clipped at 3000 css px"""
+    try:
+        if full:
+            h = min(3000, pg.evaluate("document.documentElement.scrollHeight"))
+            pg.screenshot(path=path, clip={"x": 0, "y": 0, "width": pg.viewport_size["width"], "height": h}, full_page=True)
+        else:
+            pg.screenshot(path=path)
+    except Exception as e:   # noqa: BLE001
+        print("shot failed", os.path.basename(path), str(e)[:80])
+
+
 def shots(web: str, out: str, only: list[str] | None) -> dict:
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=web))
@@ -138,17 +150,17 @@ def shots(web: str, out: str, only: list[str] | None) -> dict:
                     pg.wait_for_timeout(2500)
                     tag = f"{i + 1:02d}-{t}"
                     if i == 0:   # the page top (screen 1 / Command) once per width
-                        pg.screenshot(path=os.path.join(out, f"00-command-{w}-screen.png"))
+                        snap(pg, os.path.join(out, f"00-command-{w}-screen.png"))
                     if w == 390:   # the section's own first screen: its panel scrolled under the top bar
                         pg.evaluate(f"(() => {{ const p = document.querySelector('[data-nqf-panel=\"{t}\"]'); const top = document.getElementById('nqfTop'); window.scrollTo(0, p.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 8); }})()")
                         pg.wait_for_timeout(900)
-                        pg.screenshot(path=os.path.join(out, f"{tag}-390-screen.png"))
+                        snap(pg, os.path.join(out, f"{tag}-390-screen.png"))
                         try:
                             pg.locator(f'[data-nqf-panel="{t}"]').screenshot(path=os.path.join(out, f"{tag}-390-panel.png"))
                         except Exception:   # noqa: BLE001
                             pass
                         pg.evaluate("window.scrollTo(0, 0)")
-                    pg.screenshot(path=os.path.join(out, f"{tag}-{w}-full.png"), full_page=True)
+                    snap(pg, os.path.join(out, f"{tag}-{w}-full.png"), True)
                     m = pg.evaluate(METRICS_JS, f'[data-nqf-panel="{t}"]')
                     m["slots"] = pg.evaluate(f"[...document.querySelectorAll('[data-nqf-panel=\"{t}\"] [data-nqx]')].map(s => s.id + ':' + (s.classList.contains('nqx-coming') ? 'coming' : s.hasAttribute('data-nqx-on') ? 'on' : 'stuck'))")
                     m["sideways"] = pg.evaluate("document.documentElement.scrollWidth") > w
@@ -167,7 +179,7 @@ def shots(web: str, out: str, only: list[str] | None) -> dict:
                 try:
                     pg.goto(base + "/nq/" + f, wait_until="load", timeout=30000)
                     pg.wait_for_timeout(3000)
-                    pg.screenshot(path=os.path.join(out, f"lab-{f[4:-5]}-390.png"), full_page=True)
+                    snap(pg, os.path.join(out, f"lab-{f[4:-5]}-390.png"), True)
                     M["labs"][f] = {"errors": errs[:6], **pg.evaluate(METRICS_JS, "body")}
                 except Exception as e:   # noqa: BLE001
                     M["labs"][f] = {"fail": str(e)[:200]}
