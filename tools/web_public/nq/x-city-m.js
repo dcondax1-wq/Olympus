@@ -104,7 +104,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
   const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
   if (!calm()) { window.addEventListener('deviceorientation', onTilt, { passive: true }); window.addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
   const v = G.view(view, (c) => {
-    const T = c.THREE, h = c.h, S = c.scene, cam = c.camera; COST.plates = 0;
+    const T = c.THREE, h = c.h, S = c.scene, cam = c.camera; COST.plates = 0; const s0 = performance.now();
     cam.fov = 42; cam.near = 0.1; cam.far = 200; cam.updateProjectionMatrix();
     const night = isDay(Date.now() / 1000) ? 0 : 1;
     // sky dome + ground
@@ -127,7 +127,8 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
     let rise = 0;   // the city grows out of the ground on arrival (0 -> 1), tower by tower from the open to now
     // lakes
     let lk = 0;
-    const lakes = Lo.lakes.map((L) => {
+    const lakes = [], ships = [], dists = [], JOBS = [];
+    const lakeJob = (L) => {
       const col = h.color(L.side > 0 ? 'gold' : 'mint');
       const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uC: { value: col }, uOn: { value: L.taken ? 0.12 : 1 }, uT: { value: 0 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv.yx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: LAKE_F });
@@ -144,9 +145,10 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         }
       }
       return { mat, spark };
-    });
+    };
+    Lo.lakes.forEach((L) => JOBS.push(() => lakes.push(lakeJob(L))));
     // ships + beacons
-    const ships = Lo.ships.map((s) => {
+    const shipJob = (s) => {
       const tw = Lo.towers[s.i], fly = (tw ? tw.h : 1) + 1.2;
       const g = new T.Group(); g.position.set(s.x, fly, s.z); g.userData.fly = fly;
       const trail = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, fly, 6), new T.MeshBasicMaterial({ color: h.color(s.side > 0 ? 'mint' : 'red'), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
@@ -163,11 +165,12 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         try { const em = h.emitter({ preset: 'money', max: tierN(200), shape: 'sphere', at: [s.x, fly, s.z], radius: 0.3, rate: 0 }); S.add(em); g.userData.money = em; } catch (_) { /* no particles */ }
       }
       return { g, s };
-    });
+    };
+    Lo.ships.forEach((s2) => JOBS.push(() => ships.push(shipJob(s2))));
     // districts: one per account, behind the skyline
     const nD = PL.length, dz = Z0 - LEN - 3.5, dw = Math.min(5.5, 14 / Math.max(1, nD));
     const topH = Math.max(0.6, ...PL.map((P) => (P.size === null ? 0.6 : 0.8 + P.size * 3.2)));
-    const dists = PL.map((P, i) => {
+    const distJob = (P, i) => {
       const g = new T.Group(), x0 = (nD === 1 ? 0 : (i / (nD - 1) - 0.5) * (14 - dw)); g.position.set(x0, 0, dz); g.scale.setScalar(1.25);
       const hgt = P.size === null ? 0.6 : 0.8 + P.size * 3.2, col = P.armed === 'armed' ? 'gold' : P.armed === 'on' ? 'mint' : 'violet';
       let seed = 0; for (const ch of P.key || P.name) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
@@ -182,10 +185,12 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
       const lab = WM.plate(T, P.name, P.bal.usd === null ? 'not reported' : P.bal.text, P.bal.usd === null ? COL.mute : P.funded ? COL.gold : COL.mint);
       lab.scale.multiplyScalar(nD > 4 ? 2.2 : 2.5); lab.position.set(0, (nD > 3 ? topH * 0.55 + 0.4 : hgt + 1.3) + (nD > 3 && i % 2 ? 1.4 : 0), 0); g.add(lab); COST.plates += 1;   // 4+ accounts: two even rows over the tallest district, never stacked
       S.add(g); return { g, P, hgt };
-    });
-    const tmp = new T.Vector3(); let t0 = null;
+    };
+    PL.forEach((P, i) => JOBS.push(() => dists.push(distJob(P, i))));
+    const tmp = new T.Vector3(); let t0 = null; COST.setup = performance.now() - s0;
     return {
       update(dt, t) {
+        if (JOBS.length) { const j0 = performance.now(); while (JOBS.length && performance.now() - j0 < 6) JOBS.shift()(); COST.jobMax = Math.max(COST.jobMax || 0, performance.now() - j0); c.invalidate(400); }   // build the rest in <= 6 ms slices (one job may run past)
         const c0 = performance.now();
         if (t0 === null) t0 = t;
         const k = Math.min(1, (t - t0) / 1.8), e = 1 - Math.pow(1 - k, 3);   // the arrival flight (1.8 s)
@@ -274,10 +279,17 @@ export function mount(host, ctx) {
     if (!C) { post.textContent = ''; post.appendChild(el('p', 'xc-empty', `${DASH} no NQ bars yet: the city is still dark`)); return; }
     const nsig = JSON.stringify([C.t, C.bars.length, C.levels.map((l) => [l.price, l.taken]), C.trades.length, PL.map((P) => [P.key, P.bal.text, P.armed])]);
     if (nsig === sig) return; sig = nsig;
-    try { poster(post, C, Lo, PL); } catch (_) { /* the 3D still comes */ }
+    const p0 = performance.now(); try { poster(post, C, Lo, PL); } catch (_) { /* the 3D still comes */ } COST.poster = performance.now() - p0;
     if (s3) { s3.destroy(); s3 = null; stage.classList.remove('xc-3d'); }
+    if (!seen) { want3d = true; return; }   // motion: the city builds only when its stage is on (or near) the screen
     s3 = scene3d(view, C, Lo, PL, demo, pick); if (s3) stage.classList.add('xc-3d');
   };
+  let seen = typeof IntersectionObserver !== 'function', want3d = false;
+  const io = seen ? null : new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting) || seen) return; seen = true; io.disconnect();
+    if (want3d && alive && C) { want3d = false; s3 = scene3d(view, C, Lo, PL, demo, pick); if (s3) stage.classList.add('xc-3d'); }
+  }, { rootMargin: '200px 0px' });
+  if (io) io.observe(stage);
   const refresh = async () => {
     const A = await WM.accountsPlanets(base, { demo }); if (!alive) return;
     if (A) { PL = A.PL; demo = demo || A.demo; }
@@ -291,7 +303,7 @@ export function mount(host, ctx) {
   timer = setInterval(() => { if (!document.hidden) { words(); if (!Cx.demo) refresh(); } }, 60000);
   return {
     refresh, model: () => ({ city: C, layout: Lo, districts: PL, demo: !!((C && C.demo) || demo) }),
-    destroy() { alive = false; clearInterval(timer); window.removeEventListener('nqw-land', onLand); if (s3) s3.destroy(); if (sheet) sheet.close(); host.textContent = ''; host.classList.remove('xc'); },
+    destroy() { alive = false; if (io) io.disconnect(); clearInterval(timer); window.removeEventListener('nqw-land', onLand); if (s3) s3.destroy(); if (sheet) sheet.close(); host.textContent = ''; host.classList.remove('xc'); },
   };
 }
 
