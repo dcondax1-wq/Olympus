@@ -1,4 +1,4 @@
-/* DASH v6 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
+/* DASH v7 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
    then .nqgl-canvas (the one WebGL canvas: the live ambient). Views: .nqgl-view holds a .nqgl-cv 2D canvas (the 3D copy). */
 html.nqgl-amb { background: #000; }
 html.nqgl-amb body, html.nqgl-amb[data-theme] body, html.nqgl-amb[data-oly-scheme] body { background: transparent !important; }
@@ -9,12 +9,13 @@ html.nqgl-amb body, html.nqgl-amb[data-theme] body, html.nqgl-amb[data-oly-schem
     radial-gradient(30% 16% at 60% 52%, rgba(241, 193, 75, .05), transparent 70%),
     linear-gradient(#07030d, #0b0514 60%, #050208);
   transition: opacity .7s ease-out, visibility 0s linear .7s; }
-.nqgl-bg::before { content: ""; position: absolute; left: 0; right: 0; top: 66%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(157, 89, 238, .55), transparent); box-shadow: 0 0 18px 2px rgba(157, 89, 238, .35); }
-.nqgl-bg::after { content: ""; position: absolute; left: -60%; right: -60%; top: 66%; height: 60%;
-  background-image: linear-gradient(rgba(157, 89, 238, .32) 1px, transparent 1px), linear-gradient(90deg, rgba(157, 89, 238, .32) 1px, transparent 1px);
-  background-size: 46px 46px; transform: perspective(260px) rotateX(64deg); transform-origin: 50% 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent); }
+.nqgl-bg::before { content: ""; position: absolute; left: 50%; top: 58%; width: 190vw; height: 190vw; transform: translateX(-50%); border-radius: 50%;
+  border-top: 2px solid rgba(241, 193, 75, .55); box-shadow: 0 -2px 22px rgba(241, 193, 75, .25), inset 0 2px 30px rgba(157, 89, 238, .25); }
+/* the landscape silhouette (no grid floor): two ridge layers fading into fog */
+.nqgl-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 60%; bottom: 0;
+  background: linear-gradient(rgba(77, 46, 118, .55), rgba(6, 3, 12, .96) 55%), #06030c;
+  -webkit-clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%);
+  clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%); }
 .nqgl-canvas { position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .7s ease-out; }
 html.nqgl-live .nqgl-canvas { opacity: 1; }
 html.nqgl-live .nqgl-bg { opacity: 0; visibility: hidden; }
@@ -29,4 +30,4 @@ html.nqgl-off .nqgl-canvas { display: none; }
 @media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
 /* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */
 html.nqgl-show .nqgl-canvas { opacity: 1; }
-.nqgl-hole { background-color: rgba(22, 19, 30, .22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nqgl-hole { background-color: transparent !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

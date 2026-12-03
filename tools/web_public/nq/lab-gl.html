@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>x-gl lab</title>
-<link rel="stylesheet" href="x-gl.css?v=2">
+<title>x-gl lab v7</title>
+<link rel="stylesheet" href="x-gl.css?v=1">
 <style>
   :root { --bg: #000; --card: rgba(22, 19, 30, .55); --rim: #3e255e; --rim2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --red: #ff5a6e; --ink: #f6f1ff; --mute: #a89cc0; }
   * { box-sizing: border-box; }
@@ -23,6 +23,8 @@
   .v { height: 260px; }
   .v.tall { height: 320px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+  .stations { min-height: 148px; align-content: flex-start; }
+  .stations button { min-width: 44px; padding: 0 10px; font-size: 12px; }
   button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--rim2); background: rgba(22, 19, 30, .8); color: var(--ink); font: 600 13px Inter, system-ui, sans-serif; }
   button:active { border-color: var(--gold); }
   .spacer { height: 900px; display: grid; place-items: center; color: var(--mute); font-size: 12px; }
@@ -31,15 +33,20 @@
 </head>
 <body>
 <main>
-  <h1>x-gl lab: the shared 3D engine</h1>
-  <p class="sub">One WebGL canvas for the whole page. Every number here is DEMO.</p>
+  <h1>x-gl v7: the shared 3D engine</h1>
+  <p class="sub">One WebGL canvas: the world behind, post-FX, materials, station flights. Every number here is DEMO.</p>
   <div class="chips" id="chips" aria-live="polite"></div>
   <div class="row">
     <button id="qHigh" type="button">High</button><button id="qLow" type="button">Low</button><button id="qOff" type="button">Off (posters)</button>
     <button id="qAuto" type="button">Auto</button><button id="pulse" type="button">Burst</button><button id="lose" type="button">Lose context</button><button id="more" type="button">+2 views</button>
   </div>
 
+  <div class="row stations" id="stations"></div>
+  <section class="card"><header><span>Reactor core + 4 orbit rings (plasma, energyRing, fx bloom)</span><em>DEMO</em></header><div class="v tall" id="vCore"></div></section>
+  <div class="row"><button id="cCalm" type="button">Calm</button><button id="cHot" type="button">Agitated</button><button id="cTrade" type="button">Trade open</button></div>
   <section class="card"><header><span>Eval progress ring</span><em>DEMO</em></header><div class="v" id="vRing"></div></section>
+  <section class="card"><header><span>Fiber ports (pulses)</span><em>DEMO</em></header><div class="v" id="vFiber"></div></section>
+  <section class="card"><header><span>Holo glass</span><em>DEMO</em></header><div class="v" id="vHolo"></div></section>
   <section class="card"><header><span>Price ribbon</span><em>DEMO</em></header><div class="v" id="vRibbon"></div></section>
   <section class="card"><header><span>Brain orb</span><em>DEMO</em></header><div class="v tall" id="vOrb"></div></section>
   <div id="extra"></div>
@@ -47,7 +54,7 @@
   <div class="spacer">— off-screen area —</div>
   <section class="card"><header><span>Far view (renders only when here)</span><em>DEMO</em></header><div class="v" id="vFar"></div></section>
 </main>
-<script src="x-gl.js?v=2"></script>
+<script src="x-gl.js?v=1"></script>
 <script>
 (function () {
   var gl = NQX.gl, $ = function (id) { return document.getElementById(id); };
@@ -94,6 +101,44 @@
     }, { host: el.parentNode });
   }
   orb($('vOrb')); orb($('vFar'));
+
+  /* v7: stations, reactor core, fibers, holo */
+  ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system'].forEach(function (n) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = function () { gl.station(n); }; $('stations').appendChild(b);
+  });
+  var core = null;
+  gl.view($('vCore'), function (c) {
+    var T = c.THREE, g = new T.Group();
+    core = c.h.plasmaCore({ radius: 0.95, color: 'mint', color2: 'violetDeep', turbulence: 0.25 });
+    g.add(core);
+    var cols = ['gold', 'mint', 'violet', 'gold'], vals = [0.41, 0.72, 0.18, 0.55];
+    for (var i = 0; i < 4; i++) {
+      var r = c.h.energyRing({ radius: 1.45 + i * 0.32, tube: 0.022, color: cols[i], value: vals[i], speed: 0.4 + i * 0.15 });
+      var holder = new T.Group(); holder.rotation.x = 1.15 + i * 0.12; holder.rotation.y = i * 0.5; holder.add(r);
+      var sat = c.h.glowSprite(cols[i], 0.32), a = Math.PI / 2 - vals[i] * Math.PI * 2, rr = 1.45 + i * 0.32;
+      sat.position.set(Math.cos(a) * rr, Math.sin(a) * rr, 0); holder.add(sat); g.add(holder);
+    }
+    c.scene.add(g); c.camera.position.set(0, 0.4, 7.2);
+    return { update: function (dt) { g.rotation.y += dt * 0.12; } };
+  }, { host: $('vCore').parentNode, fx: { bloom: 0.9, threshold: 0.55 } });
+  $('cCalm').onclick = function () { core && core.set({ color: 'mint', color2: 'violetDeep', turbulence: 0.2, pulse: 0 }); };
+  $('cHot').onclick = function () { core && core.set({ color: '#ff4d6a', color2: '#3e0a1a', turbulence: 0.9, pulse: 0 }); };
+  $('cTrade').onclick = function () { core && core.set({ color: 'gold', color2: 'violetMid', turbulence: 0.45, pulse: 1 }); };
+  gl.view($('vFiber'), function (c) {
+    var feeds = [[0.0, 0.35, 0.7], [0.1, 0.6], [0.25, 0.5, 0.75, 0.95]], cols = ['gold', 'mint', 'violet'];
+    for (var i = 0; i < 3; i++) {
+      var y = 0.9 - i * 0.9, f = c.h.fiber([[-2.6, y, 0], [-1.2, y + 0.4, 0.3], [0.2, y - 0.3, -0.2], [1.4, y + 0.2, 0.2], [2.6, y, 0]], { radius: 0.04, pulseColor: cols[i], speed: 0.12 + i * 0.08 });
+      f.setPulses(feeds[i]); c.scene.add(f);
+      var node = c.h.glowSprite(cols[i], 0.5); node.position.set(2.6, y, 0); c.scene.add(node);
+    }
+    return {};
+  }, { host: $('vFiber').parentNode, fx: { bloom: 1.0 } });
+  gl.view($('vHolo'), function (c) {
+    var T = c.THREE, box = c.h.holoMesh(new T.BoxGeometry(2.4, 1.5, 0.08), { color: 'violet' }), g = new T.Group();
+    var ring = c.h.holoMesh(new T.TorusGeometry(1.1, 0.02, 8, 120), { color: 'gold' }); ring.position.z = 0.3;
+    g.add(box, ring); c.scene.add(g);
+    return { update: function (dt, t) { g.rotation.y = Math.sin(t * 0.5) * 0.5; g.rotation.x = Math.sin(t * 0.3) * 0.15; } };
+  }, { host: $('vHolo').parentNode, fx: { bloom: 0.8 } });
 
   $('more').onclick = function () {
     for (var k = 0; k < 2; k++) { var s = document.createElement('section'); s.className = 'card'; var h = document.createElement('header'), sp = document.createElement('span'); sp.textContent = 'Extra view'; h.appendChild(sp); s.appendChild(h); var v = document.createElement('div'); v.className = 'v'; v.id = 'vExtra' + document.querySelectorAll('[id^=vExtra]').length; s.appendChild(v); $('extra').appendChild(s); orb(v); }
