@@ -252,11 +252,14 @@ def main():
         w.send(cmd("restart", ts=sat))
         out = cu.tick()
         check("restart when the server is not supervised by run_bot.ps1: refused", out[0][2] == "refused" and "run_bot" in out[0][3], out)
+        # e3-fastlane 2026-12-03: in the trading hours 'update' follows the midday rules (hooks["update_midday"] = the real
+        # run_update mode 'midday'); bot code with the flag off is refused there with nothing touched
+        hooks["update_midday"] = lambda: {"status": "skipped", "reason": "bot code changed (engine/x.py): waits for 16:00 ET (off)"}
         cw = w.ctl(bot, hooks, clock=lambda: wed)
         w.send({"commands": [cmd("update", ts=wed), cmd("restart", ts=wed)]})
         out = cw.tick()
-        check("flat but Wednesday 10:00 ET: update refused (trading hours) and restart refused while the bot runs",
-              [o[2] for o in out] == ["refused", "refused"] and "trading hours" in out[0][3] and "trading hours" in out[1][3]
+        check("flat but Wednesday 10:00 ET: bot-code update refused (midday rules, flag off) and restart refused while the bot runs",
+              [o[2] for o in out] == ["refused", "refused"] and "bot code changed" in out[0][3] and "trading hours" in out[1][3]
               and upd["n"] == 0, out)
 
         # ---- restart when flat: id recorded first, exit 75, never twice
@@ -401,6 +404,7 @@ def olympus_tests():
             upd["n"] += 1
             return {"status": "up_to_date", "reason": "at the newest pc version"}
         hooks["update"] = fake_update
+        hooks["update_midday"] = lambda: {"status": "skipped", "reason": "bot code changed (engine/x.py): waits for 16:00 ET (off)"}   # e3-fastlane: the midday rules (trading hours)
         bot = FakeBot(running=True, position=None)
 
         def ctl(**kw):
@@ -486,8 +490,8 @@ def olympus_tests():
         now[0] = wed
         send(cmd("update", ts=now[0]))
         out = c.tick()
-        check("Update now on a weekday at 10:00 ET: refused (trading hours), no update run",
-              out and out[0][2] == "refused" and "trading hours" in out[0][3] and upd["n"] == 1, out)
+        check("Update now on a weekday at 10:00 ET: bot code refused (midday rules), the normal update not run",
+              out and out[0][2] == "refused" and "bot code changed" in out[0][3] and upd["n"] == 1, out)
         now[0] = sat + 3600
         bot.state["position"] = {"entry_t": 3, "dir": 1, "qty": 1}
         send(cmd("update", ts=now[0]))

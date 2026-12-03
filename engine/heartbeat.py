@@ -138,7 +138,7 @@ def _kill_tree(p):
         pass
 
 
-def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOUT_S, env=None) -> Ran:
+def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOUT_S, env=None, low: bool = False) -> Ran:
     """subprocess.run with a timeout that also holds on Windows. There, subprocess.run(timeout=) kills git.exe and then
     waits WITHOUT a limit for its output pipes to close, which never happens while git-remote-https.exe or the credential
     manager (they inherit the pipe) hang: the heartbeat thread blocked for good. Here stdin / stdout / stderr are temp
@@ -151,6 +151,11 @@ def run_cmd(cmd, cwd=None, inp: bytes | None = None, timeout: float = GIT_TIMEOU
                 fin.flush()
                 fin.seek(0)
             kw = {} if os.name == "nt" else {"start_new_session": True}
+            if low:      # e3-fastlane: the midday update's self-tests run below the trading loop (Windows BELOW_NORMAL / nice 10)
+                if os.name == "nt":
+                    kw["creationflags"] = 0x00004000
+                else:
+                    kw["preexec_fn"] = lambda: os.nice(10)
             p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=fin if inp is not None else subprocess.DEVNULL, stdout=fo,
                                  stderr=fe, **kw)
             timed_out = False

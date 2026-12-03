@@ -629,6 +629,22 @@ class RemoteControl:
         env = self._env()
         if env.get("LE_SUPERVISED") != "1":
             return "refused", "this server is not run by scripts\\run_bot.ps1, so it would not come back after a restart"
+        if cmd == "update" and au.in_blackout(now):
+            # e3-fastlane: inside the trading hours the phone's update follows the midday rules (engine/autoupdate run_update
+            # mode 'midday'): a site-only change is taken at any time (no restart, flat not needed); bot code only with the
+            # "fast_update" flag on and every bot done + flat + a safe restart (midday_bot_reason), else nothing is touched
+            fn = self.hooks.get("update_midday")
+            try:
+                res = fn() if callable(fn) else self._real_update(now, midday=True)
+            except Exception as e:
+                return "failed", f"update error: {e.__class__.__name__}: {e}"
+            st = res.get("status")
+            if res.get("restart"):
+                return "restart", (f"updated {str(res.get('old') or '')[:7]} -> {str(res.get('new') or '')[:7]} midday (every bot done "
+                                   "for today, flat), self-tests passed: restarting")
+            if st == "updated":
+                return "done", f"site update applied: {res.get('reason')}"
+            return ("done" if st == "up_to_date" else "refused" if st in ("skipped", "off") else "failed"), f"update {st}: {res.get('reason')}"
         why = self._flat()
         if why:
             return "refused", f"not flat ({why}): send it again after the trade / setup"
@@ -651,10 +667,24 @@ class RemoteControl:
         return ("done" if st in ("up_to_date",) else "refused" if st in ("skipped", "off") else "failed"), \
             f"update {st}: {res.get('reason')}"
 
-    def _real_update(self, now, force: bool = False):
+    def _real_update(self, now, force: bool = False, midday: bool = False):
         from . import autoupdate as au
         state = au.load_state()
         sh = au.Shell(log=au.file_log)
+        if midday:
+            au.file_log("remote update (owner, phone) in the trading hours: midday rules")
+            st = {**state, "enabled": True, "last_midday": None}       # the owner asked: no 15-minute wait
+            res = au.run_update(sh, "midday", now, None, state=st, park=False,
+                                bot_ok=au.midday_bot_reason(self.bot, now, state))
+            if res.get("restart"):                                       # tests took minutes: still flat + done right now?
+                why = au.midday_bot_reason(self.bot, time.time(), au.load_state())
+                if why:
+                    sh.git("reset", "--keep", res["old"])
+                    back = au.git_head(sh) == res["old"]
+                    res = {**res, "status": "skipped" if back else "failed", "restart": False,
+                           "reason": f"bot update undone before the restart ({why})" if back else f"could not undo ({why}): fix by hand"}
+            au.record(res)
+            return res
         au.file_log("remote update (owner, " + ("Telegram, force" if force else "phone") + ")")
         # the owner asked for it: the opt-in toggle is not needed, every other rule stays (LE_AUTOUPDATE=0 still blocks it)
         res = au.run_update(sh, "manual", now, None, state={**state, "enabled": True}, park=True,   # a blocking hand edit is parked

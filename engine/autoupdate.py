@@ -47,6 +47,12 @@ Update source (owner 2026-11-14: "keep it on GitHub in case we get banned ... I'
   it was (bot server stopped, no trade open, or it refuses). Then the rules above apply to <remote>/<branch> instead of
   origin/main. GitHub-free mode (engine/nogithub.py) only blocks origin. A real-account bot without auto-resume updates
   only in the Friday / Saturday halt check (an update never leaves an eval stopped in the middle of the week).
+Fast lane (e3-fastlane 2026-12-03, owner: "get updates asap, not after 4"): every 15 min inside 01:50-16:00 ET on a weekday
+(mode 'midday') a SITE-ONLY change (needs_restart False) is taken at any time: no flat needed, no restart, no pip, the quick
+self-tests at low priority with a 3-minute cap (a failure rolls back as always). Bot code waits with nothing touched, unless the
+owner's flag "fast_update" (data/autoupdate.json, default OFF; --fast-update on) is on AND midday_bot_reason is None (every
+account flat, LIT and ATLAS done for today, no BLITZ, the next window >= 60 min away, a restart that resumes every bot). The
+phone's 'update' follows the same rules in those hours (engine/remote_ctl).
 Every step is logged to logs/update-YYYYMMDD.log; the last result is in the heartbeat health block (version + update).
 """
 from __future__ import annotations
@@ -73,6 +79,9 @@ BRANCH = os.environ.get("LE_AUTOUPDATE_BRANCH", "main")
 RESTART_CODE = 75                                                    # server exit code: "restart me now, I updated"
 HALT_FROM, HALT_TO = 17 * 60 + 2, 17 * 60 + 50                      # daily check window (ET minutes)
 BLACKOUT_FROM, BLACKOUT_TO = 1 * 60 + 50, 16 * 60                    # never on a weekday 01:50-16:00 ET
+FAST_EVERY_S = 15 * 60                                               # e3-fastlane: the midday check runs every 15 min (fetch only)
+MIDDAY_TEST_TIMEOUT_S = 180                                          # each quick self-test's cap during trading hours (low priority)
+MIDDAY_NEXT_WINDOW_MIN = 60                                          # a midday bot update needs the next entry window >= 60 min away
 HOURLY_MARGIN = 30                                                   # hourly checks stop 30 min before the blackout (01:20 ET)
 ASIA_FROM = 18 * 60                                                  # LIT all_hours: the CME trading day starts 18:00 ET
 PENDING_STAGES = ("limit", "cisd1m", "trade")                        # engine/accounts._lit_stage
@@ -200,11 +209,25 @@ def hour_key(now) -> str:
     return _et(now).strftime("%Y-%m-%dT%H")
 
 
+def quarter_key(now) -> str:
+    e = _et(now)
+    return e.strftime("%Y-%m-%dT%H:") + f"{e.minute // 15 * 15:02d}"
+
+
 def window_reason(now, mode: str, last_check_day: str | None = None, last_hour: str | None = None, all_hours: bool = False):
     """None when an update may run now, else why not. mode 'daily' (the server's halt check) | 'hourly' (the extra checks
     outside trading time) | 'start' | 'manual'.
     all_hours (LIT all_hours on: the Asia slot trades from 18:00 ET): hourly checks only 16:00-17:30 ET on a weekday, Friday
     after 16:00, Saturday and Sunday before 17:30 (never in the evening / overnight session). Off: unchanged."""
+    if mode == "midday":
+        # e3-fastlane (owner 2026-12-03: "get updates asap, not after 4"): inside the trading hours only (the hourly / daily checks
+        # cover the rest); every 15 min. What may be taken then is decided per change (run_update gate): site-only always, bot
+        # code only with the "fast_update" flag + every bot done and flat (midday_bot_reason)
+        if not in_blackout(now):
+            return "outside the trading hours (the hourly / daily checks run then)"
+        if last_hour == quarter_key(now):
+            return "already checked these 15 minutes"
+        return None
     if in_blackout(now):
         return "trading hours (no update 01:50-16:00 ET on a weekday)"
     if mode == "hourly":
@@ -372,13 +395,13 @@ class Shell:
     def __init__(self, cwd: str = ROOT, python: str = sys.executable, log=None):
         self.cwd, self.python, self.log = cwd, python, log or (lambda t: None)
 
-    def run(self, args, timeout=120, env=None):
+    def run(self, args, timeout=120, env=None, low: bool = False):
         """(returncode, output). Through heartbeat.run_cmd (2026-11-03): on Windows subprocess.run(timeout=) waits without
         a limit for its pipes while git-remote-https / the credential manager hang (the heartbeat's 2026 fix); run_cmd
         uses temp files and kills the whole process tree at the timeout. Git never prompts (GIT_TERMINAL_PROMPT=0)."""
         try:
             from .heartbeat import run_cmd
-            r = run_cmd(args, cwd=self.cwd, timeout=timeout,
+            r = run_cmd(args, cwd=self.cwd, timeout=timeout, **({"low": True} if low else {}),
                         env={**os.environ, "PYTHONIOENCODING": "utf-8", "LE_HEARTBEAT": "0", "LE_NO_AUTOSTART": "1",
                              "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", **(env or {})})
             if r.timed_out:
@@ -393,8 +416,8 @@ class Shell:
     def git(self, *args, timeout=120, env=None):
         return self.run([generated_files.git_exe(), *args], timeout=timeout, **({"env": env} if env else {}))
 
-    def py(self, args, timeout=600):
-        return self.run([self.python, *args], timeout=timeout)
+    def py(self, args, timeout=600, low: bool = False):
+        return self.run([self.python, *args], timeout=timeout, **({"low": True} if low else {}))
 
 
 def git_head(sh: Shell) -> str | None:
@@ -464,7 +487,7 @@ def from_main(sh, path: str, old: str, new: str) -> str | None:
 
 
 def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None, src: dict | None = None,
-                 crash_sha: str | None = None, park: bool = False, now=None, park_force: bool = False) -> dict:
+                 crash_sha: str | None = None, park: bool = False, now=None, park_force: bool = False, gate=None) -> dict:
     """Move the checkout to origin/<branch> (fast-forward only), the one way every update runs: the auto-update, the
     phone's "update", UPDATE.bat and START BOT (`python -m engine.autoupdate --pull`), the dashboard's Start page.
     Before the dirty check: ATLAS's account block an older version wrote into second_model.json goes to
@@ -532,6 +555,13 @@ def fast_forward(sh, branch: str = BRANCH, log=None, skip_sha: str | None = None
             known[p] = k
     c, changed = sh.git("diff", "--name-only", "--no-renames", old, new)   # a moved engine/x.py lists engine/x.py too (restart)
     changed = [ln.strip() for ln in changed.splitlines() if ln.strip()] if c == 0 else None
+    if gate is not None:
+        # e3-fastlane: the midday check decides on the changed paths BEFORE anything in the checkout moves (no reset, no checkout,
+        # no merge): a refusal leaves the folder exactly as it was. Unknown paths (diff failed) = bot code (needs_restart([]))
+        # a file checked out from main by hand (known) goes back to HEAD below: on a bot file that rewrites the running bot's code
+        why = gate(list(changed or []) + [p for p in known if p not in (changed or [])])
+        if why:
+            return done("skipped", why, kept=True)
     # day-updfix 2026-11-23: a local change in a file the update does NOT touch never blocks a fast-forward (git merge --ff-only
     # and every rollback here, reset --keep, leave it exactly as it is), so it is kept and the update goes on. Only a local change
     # in a file the update rewrites still blocks (and second_model.json, whose block could not be moved). Unknown diff = old rule.
@@ -1152,12 +1182,16 @@ def selftest_step(sh, old: str | None, args=None, timeout: float = SELFTEST_TIME
 
 def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = None, state: dict | None = None,
                tests=TESTS, branch: str = BRANCH, env=None, all_hours: bool = False, selftest: bool | None = None,
-               park: bool | None = None, park_force: bool = False) -> dict:
+               park: bool | None = None, park_force: bool = False, bot_ok: str | None = "the midday bot update is off") -> dict:
     """One check. Returns {"status", "reason", "old", "new", "restart", "alert"}; status: off | skipped | up_to_date |
     updated | rolled_back | failed. `flat` = flat_reason (None = flat). Pure apart from `sh`. selftest: run the PC
     self-test after `tests` (selftest_step; a regression holds the update back: rolled back, "held" = the check).
     None (default) = only when data/autoupdate.json has "selftest_hold": true (2026-10-30: OFF until the PC has a green
-    baseline from the Sunday / on-demand self-test; until then the self-test only reports, it never holds an update)."""
+    baseline from the Sunday / on-demand self-test; until then the self-test only reports, it never holds an update).
+    mode 'midday' (e3-fastlane, 01:50-16:00 ET on a weekday): bot_ok = midday_bot_reason (None = a bot-code update may run now);
+    a site-only change (needs_restart False) is taken at any time, no flat needed, no restart, no pip, the quick self-tests at low
+    priority and capped (MIDDAY_TEST_TIMEOUT_S), never the PC self-test; anything else waits (nothing touched) unless bot_ok is
+    None, then the normal update (tests, PC self-test if on, import check, restart + crash guard)."""
     now = time.time() if now is None else now
     state = load_state() if state is None else state
     res = {"t": int(now), "mode": mode, "status": "skipped", "reason": "", "old": None, "new": None, "restart": False, "alert": False}
@@ -1178,8 +1212,22 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
     # park (day-zerotouch2): the server's own checks (daily / hourly) and the phone's "Update now" park a blocking hand edit
     if park is None:
         park = mode in ("daily", "hourly")
+    midday = mode == "midday"
+    gate = None
+    if midday:
+        park = False                                  # never stash the owner's edit in the trading hours
+        bot_why = bot_ok
+
+        def gate(paths):
+            restart_, bot_paths = needs_restart(paths)
+            if not restart_:
+                return None
+            if bot_why is None:
+                return None
+            return (f"bot code changed ({', '.join(bot_paths[:3]) or 'unknown files'}): waits for 16:00 ET"
+                    f" ({bot_why})")
     ff = fast_forward(sh, branch, skip_sha=state.get("bad_sha"), crash_sha=state.get("crash_sha"), park=bool(park), now=now,
-                      park_force=bool(park and park_force))
+                      park_force=bool(park and park_force), gate=gate)
     old, new, changed = ff.get("old"), ff.get("new"), ff.get("changed") or []
     res.update(old=old, new=new)
     if ff.get("parked"):
@@ -1213,19 +1261,20 @@ def run_update(sh: Shell, mode: str = "manual", now=None, flat: str | None = Non
                                                        else f"ROLLBACK FAILED ({rout.strip()[-120:]}): fix by hand"),
                     alert=True, bad_sha=new, **({"held": held} if held else {}))
 
-    if "requirements.txt" in changed:
+    site_mid = midday and not needs_restart(changed or changed_paths(sh, old, new))[0]
+    if "requirements.txt" in changed:                 # never on a site-only change (requirements.txt is bot code)
         c, out = sh.py(["-m", "pip", "install", "-q", "-r", "requirements.txt"], timeout=900)
         sh.log(f"pip install -> {c}")
         if c != 0:
             return rollback(f"pip install failed: {out.strip()[-160:]}")
     for t in tests:
-        c, out = sh.py(list(t), timeout=900)
+        c, out = (sh.py(list(t), timeout=MIDDAY_TEST_TIMEOUT_S, low=True) if site_mid else sh.py(list(t), timeout=900))
         sh.log(f"test {' '.join(t)} -> {c}")
         if c != 0:
             return rollback(f"self-test {' '.join(t[-2:])} failed: {out.strip()[-160:]}")
     if selftest is None:
         selftest = bool((state or {}).get("selftest_hold") is True)
-    st = selftest_step(sh, old) if selftest else None
+    st = selftest_step(sh, old) if selftest and not site_mid else None
     if st is not None:
         sh.log(f"PC self-test -> {st['code']}" + (f" (held back: {st['held']})" if st.get("held") else ""))
         if st["code"] != 0:
@@ -1271,6 +1320,8 @@ def record(res: dict, state: dict | None = None, path: str = STATE_PATH) -> dict
         s["last_check_day"] = _et(res["t"]).date().isoformat()
     if res.get("mode") == "hourly" and res.get("checked"):
         s["last_hourly"] = hour_key(res["t"])
+    if res.get("mode") == "midday" and res.get("checked"):
+        s["last_midday"] = quarter_key(res["t"])
     if res.get("status") not in ("skipped", "off") or res.get("alert"):
         s["history"] = (list(s.get("history") or []) + [s["last"]])[-20:]
     if res.get("bad_sha"):
@@ -1432,6 +1483,101 @@ def restart_safe_reason(bot, optin=None, tradovate_env=None) -> str | None:
         return f"cannot tell if a restart is safe ({e.__class__.__name__})"
 
 
+# ---------------------------------------------------------------------- e3-fastlane: the midday bot update (flag, default OFF)
+FAST_FLAG = "fast_update"           # data/autoupdate.json: true = a bot-code update may run 01:50-16:00 ET once every bot is done
+# ATLAS's routed members: the last ET minute each one can still enter (engine/second.py windows; Asia-only members end at 02:00).
+# A member not listed here = never "done" (the midday bot update waits for 16:00 ET): fail-closed.
+ATLAS_LAST_ENTRY = {"ema_lon_vix": 9 * 60 + 30, "macd_sweep": 11 * 60, "sr_nyreclaim": 12 * 60, "sh_trend": 15 * 60 + 30,
+                    "sh_asia": 2 * 60, "lit_asia": 15 * 60 + 30}
+ATLAS_ASIA = ("sh_asia", "lit_asia")
+ATLAS_ATTRS = (("acct_b", "ATLAS"), ("acct_r", "ATLAS on the Rapid"), ("acct_r2", "ATLAS on the Rapid #2"),
+               ("acct_r3", "ATLAS on the Rapid #3"))
+BLITZ_ATTRS = (("acct_c", "BLITZ (account C)"), ("acct_rb", "BLITZ on the Rapid"), ("acct_rb2", "BLITZ on the Rapid #2"),
+               ("acct_rb3", "BLITZ on the Rapid #3"))
+
+
+def fast_flag(state: dict | None = None) -> bool:
+    return (state if state is not None else load_state()).get(FAST_FLAG) is True
+
+
+def _atlas_keys(a) -> list:
+    sp = getattr(a, "spec", None) or {}
+    return [str(k) for k in (sp.get("keys") or [])]
+
+
+def next_entry_min(bot, now) -> float:
+    """Minutes from now to the next entry window of any bot (after today's are done): 18:00 ET when LIT runs all_hours or an
+    ATLAS member trades Asia, else 02:00 ET the next day."""
+    e = _et(now)
+    asia = bot_all_hours(bot) or any(k in ATLAS_ASIA for nm, _ in ATLAS_ATTRS for k in _atlas_keys(getattr(bot, nm, None))
+                                     if getattr(bot, nm, None) is not None)
+    start = e.replace(hour=18, minute=0, second=0, microsecond=0) if asia else \
+        (e + dt.timedelta(days=1)).replace(hour=2, minute=0, second=0, microsecond=0)
+    if start <= e:
+        start += dt.timedelta(days=1)
+    return (start - e).total_seconds() / 60.0
+
+
+def midday_bot_reason(bot, now=None, state: dict | None = None, root: str = ROOT, optin=None) -> str | None:
+    """None = a bot-code update may run NOW inside the trading hours. All of: the owner's flag (data/autoupdate.json
+    "fast_update": true, default OFF); every account flat and nothing pending (bot_flat_reason + accounts_flat_reason: positions,
+    brackets, LIT limit / 1m CISD, the extra / Rapid / fleet accounts); every armed bot DONE for today (LIT: its glance stage
+    'done', i.e. 1-a-day traded or the entry window closed; ATLAS: past the last entry minute of every routed member; BLITZ:
+    never midday); the next entry window >= 60 min away; and the restart brings every bot back by itself
+    (restart_safe_reason: paper / Sim, or a real account with the owner's auto-resume opt-in; an eval without it waits).
+    Never raises (an error = not allowed)."""
+    try:
+        now = time.time() if now is None else now
+        if not fast_flag(state):
+            return "the midday bot update is off (python -m engine.autoupdate --fast-update on)"
+        why = bot_flat_reason(bot)
+        if why:
+            return f"not flat: {why}"
+        why = accounts_flat_reason(root)
+        if why:
+            return f"not flat: {why}"
+        e = _et(now)
+        m = e.hour * 60 + e.minute
+        if getattr(bot, "running", False):
+            from .accounts import _lit_stage
+            bst = getattr(bot, "state", None) or {}
+            stg = _lit_stage(bst).get("stage")
+            if stg != "done":
+                return f"LIT is not done for today (stage {stg or 'unknown'})"
+            per_day = int(((getattr(bot, "cfg", None) or {}).get("params") or {}).get("max_per_day") or 1)
+            if per_day > 1 and int(bst.get("day_trades") or 0) < per_day and "entry window closed" not in str(bst.get("model_state") or "").lower():
+                return f"LIT may take {per_day} trades a day ({int(bst.get('day_trades') or 0)} so far)"
+        for nm, lab in ATLAS_ATTRS:
+            a = getattr(bot, nm, None)
+            if a is None:
+                continue
+            keys = _atlas_keys(a)
+            if not keys:
+                return f"{lab}: its members are unknown (cannot tell it is done)"
+            unknown = [k for k in keys if k not in ATLAS_LAST_ENTRY]
+            if unknown:
+                return f"{lab}: member {unknown[0]} has no known last entry time"
+            last = max(ATLAS_LAST_ENTRY[k] for k in keys)
+            if m < last:
+                return f"{lab} can still enter until {last // 60:02d}:{last % 60:02d} ET"
+        for x in (getattr(bot, "acct_x", None) or {}).values():
+            keys = _atlas_keys(x)
+            if not keys or any(k not in ATLAS_LAST_ENTRY for k in keys) or m < max(ATLAS_LAST_ENTRY[k] for k in keys):
+                return f"{getattr(x, 'label', None) or 'an ATLAS combo lane'} is not done for today"
+        for nm, lab in BLITZ_ATTRS:
+            if getattr(bot, nm, None) is not None:
+                return f"{lab} scalps all day: a bot update waits for 16:00 ET"
+        nxt = next_entry_min(bot, now)
+        if nxt < MIDDAY_NEXT_WINDOW_MIN:
+            return f"the next entry window opens in {nxt:.0f} min (needs >= {MIDDAY_NEXT_WINDOW_MIN})"
+        why = restart_safe_reason(bot, optin)
+        if why:
+            return (f"{why} (a restart now would leave it stopped: turn on auto-resume, engine/autoresume, for a midday bot update)")
+        return None
+    except Exception as e:  # noqa: BLE001
+        return f"cannot tell if a midday bot update is safe ({e.__class__.__name__})"
+
+
 class DailyUpdater:
     """Daemon thread in server.py: once per ET date in 17:02-17:50 ET, when flat, run_update; plus once an hour outside
     trading time (weekdays 16:00-01:20 ET, all weekend) when flat, nothing armed and a restart is safe. On success exit the
@@ -1455,6 +1601,8 @@ class DailyUpdater:
             return "daily"
         if window_reason(now, "hourly", s.get("last_check_day"), s.get("last_hourly"), all_hours=bot_all_hours(self.bot)) is None:
             return "hourly"
+        if window_reason(now, "midday", last_hour=s.get("last_midday")) is None:
+            return "midday"
         return None
 
     def due(self, now=None) -> bool:
@@ -1465,10 +1613,17 @@ class DailyUpdater:
         mode = self.due_mode(now)
         if mode is None or self.busy:
             return None
-        flat = bot_flat_reason(self.bot)
-        if flat:                                       # try again next minute while the window is open
-            return {"status": "skipped", "mode": mode, "reason": f"not flat: {flat}"}
-        if mode == "hourly":
+        bot_ok = None
+        if mode == "midday":                           # site-only needs no flat bot; bot code needs midday_bot_reason None
+            st0 = load_state(self.state_path)
+            bot_ok = midday_bot_reason(self.bot, now, st0, optin=optin)
+        else:
+            flat = bot_flat_reason(self.bot)
+            if flat:                                   # try again next minute while the window is open
+                return {"status": "skipped", "mode": mode, "reason": f"not flat: {flat}"}
+        if mode == "midday":
+            pass                                       # restart safety is part of midday_bot_reason (bot code only)
+        elif mode == "hourly":
             why = restart_safe_reason(self.bot, optin)
             if why:
                 return {"status": "skipped", "mode": mode, "reason": why}
@@ -1480,8 +1635,19 @@ class DailyUpdater:
         try:
             file_log(f"{mode} check (server)")
             res = run_update(sh or Shell(log=file_log), mode, now, None, state=load_state(self.state_path), tests=tests,
-                             all_hours=bot_all_hours(self.bot))
-            if mode == "hourly" and res.get("status") == "skipped":
+                             all_hours=bot_all_hours(self.bot), **({"bot_ok": bot_ok} if mode == "midday" else {}))
+            if mode == "midday" and res.get("restart"):
+                # the tests took minutes: the bot must still be flat + done right before the restart, else the checkout goes back
+                # (not marked bad: the same commit is taken at the next allowed moment) and the bot keeps running untouched
+                why = midday_bot_reason(self.bot, self.clock(), load_state(self.state_path), optin=optin)
+                if why:
+                    sh2 = sh or Shell(log=file_log)
+                    sh2.git("reset", "--keep", res["old"])
+                    back = git_head(sh2) == res["old"]
+                    res = {**res, "status": "skipped" if back else "failed", "restart": False, "alert": not back,
+                           "reason": (f"bot update {str(res['new'])[:7]} undone before the restart ({why}); taken later" if back
+                                      else f"bot update {str(res['new'])[:7]}: could not undo before the restart ({why}): fix by hand")}
+            if mode in ("hourly", "midday") and res.get("status") == "skipped":
                 res["alert"] = False                   # the halt check alerts about a dirty tree etc.; not every hour
             record(res, path=self.state_path)
             alert_for(res)
@@ -1568,6 +1734,8 @@ def main(argv=None) -> int:
     g.add_argument("--enable", action="store_true")
     g.add_argument("--disable", action="store_true")
     g.add_argument("--status", action="store_true")
+    g.add_argument("--fast-update", choices=("on", "off"), help="the midday bot update (e3-fastlane, default off): bot code also "
+                   "01:50-16:00 ET once every bot is done for today, flat, and a restart is safe")
     g.add_argument("--on-start", action="store_true", help="scripts/run_bot.ps1, before server.py starts")
     g.add_argument("--crash-check", action="store_true", help="scripts/run_bot.ps1, before EVERY server.py start: count it; "
                    "after an update, too many short runs = back to the commit before (crash_check)")
@@ -1597,6 +1765,13 @@ def main(argv=None) -> int:
         print(f"  [{'OK' if good else 'FIX'}]  {r['say']}")
         return 0 if good else 1
     s = load_state()
+    if a.fast_update:
+        s[FAST_FLAG] = a.fast_update == "on"
+        save_state(s)
+        file_log(f"midday bot update turned {a.fast_update.upper()} by the owner")
+        print(f"Midday bot update is {a.fast_update.upper()}." + (" Bot code updates during trading hours only when every bot is "
+              "done for today, everything is flat, the next window is an hour away and a restart is safe." if a.fast_update == "on" else ""))
+        return 0
     if a.enable or a.disable:
         s["enabled"] = bool(a.enable)
         s["changed_at"] = int(time.time())

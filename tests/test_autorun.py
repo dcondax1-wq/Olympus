@@ -230,8 +230,9 @@ def main() -> int:
         au.time.sleep = lambda s: None
         try:
             hu = au.DailyUpdater(flat_bot, exit_fn=ex3.append, clock=lambda: EVENING, state_path=sp3)
-            check("hourly: due_mode at 20:00 ET = hourly, at 17:10 = daily, at 10:00 = none",
-                  hu.due_mode(EVENING) == "hourly" and hu.due_mode(HALT) == "daily" and hu.due_mode(TRADING) is None)
+            # e3-fastlane 2026-12-03: 10:00 ET is the 'midday' check now (site-only at any time; bot code only with the flag)
+            check("hourly: due_mode at 20:00 ET = hourly, at 17:10 = daily, at 10:00 = midday (site-only rules)",
+                  hu.due_mode(EVENING) == "hourly" and hu.due_mode(HALT) == "daily" and hu.due_mode(TRADING) == "midday")
             sh_up = FakeShell(); sh_up.remote = sh_up.head
             r = hu.check_once(sh=sh_up, optin={})
             r_again = hu.check_once(sh=FakeShell(), optin={})
