@@ -677,7 +677,7 @@ function sheetBody(T, demo) {
 function skeleton(host) {
   host.textContent = '';
   const s = el('div', 'xa-skel'); s.setAttribute('aria-busy', 'true'); s.setAttribute('aria-label', 'Loading the accounts');
-  // motion r1: the skeleton holds the FINAL heights (390: fleet ~423 px, a vault ~273 px, a funded one ~353), so mounting moves nothing
+  // motion r1: the skeleton holds the FINAL heights (390: fleet ~437 px, a vault ~276 px, a funded one ~388 (v7)), so mounting moves nothing
   s.appendChild(el('div', 'xa-sk0 xa-skf')); const g = el('div', 'xa-grid'); for (let i = 0; i < 4; i++) g.appendChild(el('div', 'xa-sk0 xa-skt' + (i === 1 ? ' xa-skt2' : ''))); s.appendChild(g);
   host.appendChild(s);
 }
