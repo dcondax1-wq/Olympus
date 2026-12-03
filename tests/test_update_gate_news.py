@@ -7,7 +7,8 @@ c. real worktrees (news only): HEAD vs HEAD -> SAME; a DELIBERATELY BROKEN news 
    dangling scratch commit, never a branch) -> HOLD with violations inside MFFU's window; a window that still covers MFFU's
    but moved (170 s before) -> HOLD on the differences alone; red team 2026-12-03: the LIT Rapid lane's NEWS FLAT removed (a held
    LIT trade rides through the release) -> HOLD naming it; a calendar refresh moving Dec 4 08:30 -> 08:45 -> HOLD that says
-   "news calendar changed for 2026-12-04" (not a violation)
+   "calendar changed: re-run after checking news days" (not a violation); D9: LIT holding only WINNERS through news -> HOLD;
+   the news ban switched on in the eval stage -> HOLD; the worktree check looks only at this test's own scratch worktrees
 """
 from __future__ import annotations
 
@@ -72,7 +73,7 @@ def main(argv=None):
     rel = cal["2026-11-06"][0]
     pt = lambda blk: {"lit_in_news": rel if blk else None, "lit_news_block": blk, "atlas_news_at": rel if blk else None,
                       "atlas_news_guard": blk}
-    rt = lambda inside: {"lit_routed": not inside, "atlas_news_flat": inside, "lit_news_flat": inside}
+    rt = lambda inside: {"lit_routed": not inside, "atlas_news_flat": inside, "lit_news_flat": inside, "lit_flat_long_win": inside}
     base = {"releases": {"2026-11-06": [rel]}, "errors": 0,
             "points": {str(rel - 300): pt(False), str(rel - 60): pt(True)},
             "route": {str(rel - 300): rt(False), str(rel + 60): rt(True)}}
@@ -98,7 +99,7 @@ def main(argv=None):
     if quick:
         print("  (c. skipped: --quick)")
     else:
-        before = G.git("worktree", "list")
+        before_mine = sorted(ln for ln in G.git("worktree", "list").splitlines() if "update_gate_" in ln or "gate_news_bad_" in ln)
         r = G.run_gate("HEAD", "HEAD", bars=False, news_today="2026-12-03")
         n = r.get("news") or {}
         check(f"c. HEAD vs HEAD, news only: SAME ({r.get('why')})", r.get("verdict") == "SAME" and n.get("verdict") == "SAME"
@@ -124,10 +125,25 @@ def main(argv=None):
         moved = mutant_commit("data/news/events.csv", r"^2026-12-04,08:30,", "2026-12-04,08:45,", "calendar refresh moves Dec 4 jobs")
         rc = G.run_gate("HEAD", moved, bars=False, news_today="2026-12-03")
         ncc = rc.get("news") or {}
-        check("c. a calendar refresh that moves a probed release -> HOLD saying 'news calendar changed for 2026-12-04', no violation",
+        check("c. a calendar refresh that moves a probed release -> HOLD 'calendar changed: re-run after checking news days', no violation",
               rc.get("verdict") == "HOLD" and ncc.get("calendar_changed") == ["2026-12-04"] and not ncc.get("violations")
-              and "news calendar changed for 2026-12-04" in rc.get("why", ""), str(rc)[:600])
-        check("c. scratch worktrees removed", G.git("worktree", "list") == before, G.git("worktree", "list"))
+              and "calendar changed: re-run after checking news days (2026-12-04" in rc.get("why", ""), str(rc)[:600])
+        win = mutant_commit("engine/multi_account.py",
+                            r"(if self\.open_t is not None and self\.open_t not in self\.flattened and self\.in_news\(now\) is not None)(:)",
+                            r"\1 and (self._mark_pnl(pos, st) or 0) <= 0\2", "LIT holds WINNERS through news")
+        rw = G.run_gate("HEAD", win, bars=False, news_today="2026-12-03")
+        nw = rw.get("news") or {}
+        check("c. D9 mutant: LIT keeps WINNING trades through the release -> HOLD, the winning long / short named",
+              rw.get("verdict") == "HOLD" and any("long_win" in v["what"] and "short_win" in v["what"] and "long_loss" not in v["what"]
+                                                  for v in nw.get("violations") or []), str(rw)[:600])
+        evm = mutant_commit("engine/multi_account.py", r'or \(nb == "funded" and self\.mode == "funded"\)', 'or nb == "funded"',
+                            "news ban in the eval too")
+        re_ = G.run_gate("HEAD", evm, bars=False, news_today="2026-12-03")
+        ne = re_.get("news") or {}
+        check("c. D9 mutant: the news ban switched on in the EVAL stage (multi_account.news_on) -> HOLD on eval differences",
+              re_.get("verdict") == "HOLD" and any("eval_lit" in d["what"] for d in ne.get("diffs") or []), str(re_)[:600])
+        mine = lambda: sorted(ln for ln in G.git("worktree", "list").splitlines() if "update_gate_" in ln or "gate_news_bad_" in ln)
+        check("c. the scratch worktrees this test made are removed (others ignored)", mine() == before_mine, mine())
     print(f"\n{'ALL OK' if not FAIL else 'FAILED: ' + ', '.join(FAIL)}")
     return 1 if FAIL else 0
 

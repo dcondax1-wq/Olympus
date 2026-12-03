@@ -60,7 +60,7 @@ class Clock:
         return self.t
 
 
-def make_bot(tmp, clock, day):
+def make_bot(tmp, clock, day, stage="funded"):
     from engine import multi_account as MA
     from engine.live import LiveBot
     os.makedirs(tmp, exist_ok=True)
@@ -70,8 +70,9 @@ def make_bot(tmp, clock, day):
     b.state_path = os.path.join(tmp, "live_state.json")
     first = (dt.date.fromisoformat(day) - dt.timedelta(days=40)).isoformat()
     funded = (dt.date.fromisoformat(day) - dt.timedelta(days=20)).isoformat()
-    blk = {"account": "Sim", "eval_start": first, "armed": False, "plan": PLAN, "stage": "funded",
-           "funded_start": funded, "payouts": {}}
+    blk = {"account": "Sim", "eval_start": first, "armed": False, "plan": PLAN}
+    if stage == "funded":
+        blk.update(stage="funded", funded_start=funded, payouts={})
     cfg = {"sym": "NQ", "tf": "5m", "adapter": "paper", "model": "lit", "params": {"max_micros": 40, "flat_mod": 955},
            "accounts_parallel": False, "account_b": None, "account_c": None, "fleet": None, "rapid": blk}
     r = b.start(cfg, spawn=False)
@@ -112,6 +113,27 @@ def probe_dense(b, clock, t) -> dict:
             "atlas_news_at": _safe(lambda: A.news_at(t)), "atlas_news_guard": _news_word(g)}
 
 
+HOLDS = {"long_loss": (1, 25000.0), "long_win": (1, 25100.0), "short_win": (-1, 24950.0)}   # (dir, mark price), entry 25020
+
+
+def _lit_hold(tmp, day, t, d, px, stage="funded") -> bool:
+    """A LIT trade (dir d, entry 25020, marked at px) held on the Rapid lane, entered 15 min before t: flat after one route at t?"""
+    b = make_bot(tmp, Clock(t), day, stage=stage)
+    try:
+        L = lane(b)
+        tl = t - 900
+        stop, tgt = (24990.0, 25220.0) if d == 1 else (25050.0, 24820.0)
+        p = {"entry_t": tl, "dir": d, "qty": 2, "entry": 25020.0, "stop": stop, "stop0": stop, "target": tgt, "risk_pts": 30.0,
+             "be": False}
+        b.state = {"model": "lit", "position": p, "price": px, "lit": {}}
+        L.open_t, L.open_qty = tl, 2
+        L.seen.add(("entry", tl))
+        _safe(lambda: b._route_signals({"trades": [], "events": []}, "NQ", int(t), 300))
+        return bool(L.open_t is None and tl in getattr(L, "flattened", ()))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def probe_route(tmp, day, t) -> dict:
     """A fresh bot: LIT's 5m entry bar closes at t (entry_t = t - 300) -> routed to the Rapid lane?; ATLAS holds at t -> flat?"""
     clock = Clock(t - 5)
@@ -137,19 +159,23 @@ def probe_route(tmp, day, t) -> dict:
         b2.state = {"model": "lit", "position": None, "lit": {}}
         _safe(lambda: A.tick(None, None, "NQ", int(t)))
         atlas_news_flat = any(r.get("side") == "exit" and r.get("reason") == "NEWS FLAT" for r in A.ledger)
-        # red team 2026-12-03: a LIT trade HELD on the Rapid lane through t (entered 15 min earlier): does the lane flatten it?
-        b3 = make_bot(tmp + "_l", Clock(t), day)
-        L3 = lane(b3)
-        tl = t - 900
-        pos3 = {**pos, "entry_t": tl}
-        b3.state = {"model": "lit", "position": pos3, "price": 25000.0, "lit": {}}
-        L3.open_t, L3.open_qty = tl, 2
-        L3.seen.add(("entry", tl))
-        _safe(lambda: b3._route_signals({"trades": [], "events": []}, "NQ", int(t), 300))
-        lit_news_flat = L3.open_t is None and tl in getattr(L3, "flattened", ())
-        return {"lit_routed": lit_routed, "atlas_news_flat": atlas_news_flat, "lit_news_flat": bool(lit_news_flat)}
+        # red team 2026-12-03: LIT trades HELD on the Rapid lane through t (entered 15 min earlier): does the lane flatten them?
+        # (D9: a losing long, a winning long and a winning short, so "hold winners through news" cannot read SAME)
+        holds = {k: _lit_hold(tmp + "_" + k, day, t, d, px) for k, (d, px) in HOLDS.items()}
+        out = {"lit_routed": lit_routed, "atlas_news_flat": atlas_news_flat, "lit_news_flat": all(holds.values()),
+               **{f"lit_flat_{k}": v for k, v in holds.items()}}
+        # eval stage (MFFU allows news in the eval; multi_account.news_on): compared base vs candidate, no absolute rule
+        ev = make_bot(tmp + "_e", Clock(t - 5), day, stage="eval")
+        Le = lane(ev)
+        ev.clock.t = t
+        ev.state = {"model": "lit", "position": dict(pos), "lit": {}}
+        _safe(lambda: ev._route_signals({"trades": [], "events": []}, "NQ", int(t), 300))
+        out["eval_lit_routed"] = any(r.get("side") in ("buy", "sell") and (r.get("result") or {}).get("ok") is not False
+                                     for r in Le.ledger)
+        out["eval_lit_flat"] = _lit_hold(tmp + "_ef", day, t, 1, 25100.0, stage="eval")
+        return out
     finally:
-        for f in (tmp, tmp + "_a", tmp + "_l"):
+        for f in [tmp, tmp + "_a", tmp + "_e"] + [tmp + "_" + k for k in HOLDS] + [tmp + "_ef"]:
             shutil.rmtree(f, ignore_errors=True)
 
 

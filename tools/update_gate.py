@@ -167,7 +167,8 @@ def compare_news(base: dict, cand: dict, cal: dict) -> dict:
         if v.get("error") or v.get("lit_routed") or not v.get("atlas_news_flat") or not v.get("lit_news_flat"):
             viol.append({"at": fmt(t), "release": fmt(r), "what": v.get("error") or
                          ("LIT entry routed" if v.get("lit_routed") else "ATLAS position not flattened"
-                          if not v.get("atlas_news_flat") else "LIT position held (no NEWS FLAT)")})
+                          if not v.get("atlas_news_flat") else "LIT position held (no NEWS FLAT: " + ", ".join(
+                              k[len("lit_flat_"):] for k in sorted(v) if k.startswith("lit_flat_") and not v[k]) + ")")})
     for k, v in sorted((cand.get("points") or {}).items(), key=lambda x: int(x[0])):
         t = int(k)
         r = next((x for x in rels if x - MFFU_PRE_S <= t < x + MFFU_POST_S), None)
@@ -189,9 +190,9 @@ def news_verdict(nc: dict) -> tuple:
         return "HOLD", 2, (f"news: the candidate trades inside MFFU's -2/+2 min Tier-1 window at {len(nc['violations'])} "
                            f"point(s) (funded Rapid = account lost): do not take this commit")
     if nc["diffs"] and nc.get("calendar_changed"):
-        return "HOLD", 2, (f"news calendar changed for {', '.join(nc['calendar_changed'])} (the candidate's data/news/events.csv / "
-                           f"tier-1 list): {len(nc['diffs'])} news-window answer(s) move with it, none inside MFFU's window. "
-                           "Expected after a calendar refresh: check the new release times, then take it")
+        return "HOLD", 2, (f"calendar changed: re-run after checking news days ({', '.join(nc['calendar_changed'])}: the "
+                           f"candidate's data/news/events.csv moved a Tier-1 release; {len(nc['diffs'])} news-window answer(s) "
+                           "move with it, none inside MFFU's window, no trade rule changed)")
     if nc["diffs"]:
         return "HOLD", 2, f"news: {len(nc['diffs'])} funded-Rapid news-window answer(s) differ from the base: do not take this commit"
     return "SAME", 0, f"news window identical on {nc['points']} probes around {nc['releases']} Tier-1 release(s)"
