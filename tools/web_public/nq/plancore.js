@@ -28,7 +28,23 @@ const pos = (m) => (((m - 1080) % 1440) + 1440) % 1440 / 1380;          // 18:00
 const SESS = [{ id: 'asia', label: 'Asia', from: 1080, to: 120 }, { id: 'london', label: 'London', from: 120, to: 480 }, { id: 'ny', label: 'NY', from: 480, to: 960 }];
 const WD = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 
-export function plan(brief, news, home, nowS, liveBar) {
+/** the bots the PC says are done for TODAY's trading day (qa 12-03: the brief's pre-market "open" must not outlive the bot's own "done"):
+ *  the post's model_state / pc.model_state "LIT: done for today ..." and the board cards' trades_today >= max_day (lit, atlas).
+ *  A post from another trading day says nothing. Rapid: the post has no per-lane count, so the brief's state stays. */
+export function doneToday(lite, nowS) {
+  const L = isObj(lite) ? lite : null, out = {}, t = L ? num(L.t) : null;
+  if (!L || t === null || tradeDay(t) !== tradeDay(nowS)) return out;
+  const ms = [L.model_state, isObj(L.pc) ? L.pc.model_state : null].map((x) => String(x || '')).find((x) => /^\s*LIT\b[^;]*done for today/i.test(x));
+  if (ms) out.lit = ms.replace(/^\s*LIT:\s*/i, '').replace(/[<>]/g, '').slice(0, 90);
+  const bd = isObj(L.board) ? L.board : {};
+  for (const k of ['lit', 'atlas']) {
+    const c = isObj(bd[k]) ? bd[k] : null, n = c ? num(c.trades_today) : null, mx = c ? num(c.max_day) : null;
+    if (n !== null && mx !== null && mx > 0 && n >= mx && !out[k]) out[k] = `${n} of ${mx} trades taken`;
+  }
+  return out;
+}
+
+export function plan(brief, news, home, nowS, liveBar, lite) {
   const B = isObj(brief) && (brief.v === undefined || brief.v === 1) ? brief : null, today = tradeDay(nowS);
   if (!B) return { has: false, day: today, stale: true, staleText: "No battle plan yet: the pre-market brief (nq/brief.json) is not on the site.", map: null, levels: null, news: [], read: null, bots: [] };
   const day = String(B.day || ''), stale = !!day && day < today;
@@ -81,10 +97,19 @@ export function plan(brief, news, home, nowS, liveBar) {
     where: String(mk.where_text || ''), bias: bias ? (String(bias.call || '').match(/up|down/i) ? `Bias ${String(bias.call).toUpperCase()}${bias.context_only !== false ? ' (context only, never a trade signal)' : ''}` : `No bias call${bias.why_none ? ': ' + bias.why_none : ''}`) : '',
     day: String(B.day_type || B.forecast || ''), from: `the brief of ${WD(day || today)}${barsTo ? `, bars to ${barsTo}` : ''}` };   // QA N1: its numbers always say whose and when
   // 5. one line per bot: what it needs to trade today
+  const done = live ? doneToday(lite, nowS) : {};
   const bots = arr(B.bots).filter((b) => isObj(b) && !/blitz/i.test(String(b.id) + b.name)).map((b) => {
     const wf = String(b.waiting_for || ''), cut = wf.indexOf('. '), s1 = cut > 0 ? wf.slice(0, cut + 1) : wf;   // the first sentence (no lookbehind: Safari 16)
     const need = s1.length <= 240 ? s1 : s1.slice(0, s1.lastIndexOf(' ', 236)) + '...';                      // never cut mid-word
     const st = String(b.state || ''), win = arr(b.windows).filter(isObj).map((w) => `${w.from}-${w.to}`).join(', ');
+    const dk = /^atlas/.test(String(b.id)) ? 'atlas' : String(b.id), dn = done[dk], w0 = arr(b.windows).find(isObj);
+    if (dn) return { id: String(b.id), name: String(b.name || b.id), state: `done today · next ${w0 && w0.from ? w0.from : '02:00'} ET`, done: true, why: dn,
+      window: win ? `${win} ET` : '', need: `The bot says: ${dn}.`, max: num(b.max_trades) };
+    // qa 12-03: on its own day the state follows the clock (the brief's "state" is frozen at its pre-market build: "before" at 14:30 was wrong)
+    const ws = arr(b.windows).filter(isObj).map((w) => [mod(w.from), mod(w.to)]).filter(([a, z]) => a !== null && z !== null);
+    const clock = live && nowM !== null && ws.length && st !== 'off_today' ? (ws.some(([a, z]) => nowM >= a && nowM < z) ? 'window open'
+      : ws.some(([a]) => nowM < a) ? 'later today' : 'window over') : null;
+    if (clock) return { id: String(b.id), name: String(b.name || b.id), state: clock, window: win ? `${win} ET` : '', need, max: num(b.max_trades) };
     return { id: String(b.id), name: String(b.name || b.id), state: stale ? '' : st === 'done' ? 'window over' : st === 'off_today' ? 'off today' : st === 'open' ? 'window open' : st === 'later' ? 'later today' : st,
       window: win ? `${win} ET` : '', need, max: num(b.max_trades) };
   });

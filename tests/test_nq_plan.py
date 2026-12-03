@@ -66,6 +66,13 @@ import(process.argv[1]).then((P) => {
   const A = P.alerts(hm, lite, board, now);
   o.alerts = A.map((a) => [a.icon, a.tone, a.kind, a.text.slice(0, 60)]);
   o.many = P.alerts({ board: { trades: Array.from({ length: 30 }, (_, i) => ({ acct: 'lit', src: 'live', side: 'long', entry_t: now - i * 600 })) } }, null, null, now).length;
+  // qa 12-03 (dash7-qatruth): the PC's own "done for today" beats the brief's frozen state; states follow the clock on the plan's day
+  const thuPost = { t: thu - 300, model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day', board: { atlas: { trades_today: 2, max_day: 2 } } };
+  const dn = P.plan(B, null, {}, thu, null, thuPost);
+  o.done = dn.bots.map((b) => [b.id, b.state, b.need.slice(0, 40)]);
+  o.doneOld = P.plan(B, null, {}, thu, null, Object.assign({}, thuPost, { t: thu - 86400 })).bots.filter((b) => /done/.test(b.state)).length;
+  o.doneNone = P.plan(B, null, {}, thu, null, { t: thu - 60, model_state: 'LIT: waiting for a sweep' }).bots.filter((b) => /done/.test(b.state)).length;
+  o.doneFn = [P.doneToday(null, thu), P.doneToday({ t: thu, pc: { model_state: 'LIT: done for today (TARGET 8R)' } }, thu)];
   o.junk = [null, 1, 'x', [], {}].map((j) => { try { P.plan(j, j, j, now); P.alerts(j, j, j, now); return 'ok'; } catch (e) { return 'THROW ' + e.message; } });
   console.log(JSON.stringify(o));
 });
@@ -94,6 +101,15 @@ def core():
     check("b. QA N1: a PC chart bar <= 30 min old is 'now' (distances from it, the brief's date named); a 2-hour-old bar is not used",
           o["livebar"][0] == 25700 and o["livebar"][1].startswith("now · ") and o["livebar"][2].startswith("the PC's chart (last bar")
           and o["oldbar"] == [25288.25, "brief close"], (o["livebar"], o["oldbar"]))
+    dn = o["done"]
+    lit = [b for b in dn if b[0] == "lit"]
+    atl = [b for b in dn if b[0].startswith("atlas")]
+    check("b. qa 12-03: the PC says 'LIT: done for today' on the plan's day -> LIT reads 'done today · next 02:00 ET' with the bot's own words (never 'window open')",
+          lit and lit[0][1] == "done today · next 02:00 ET" and lit[0][2].startswith("The bot says: done for today (STOP"), dn)
+    check("b. qa 12-03: ATLAS's board card at trades_today >= max_day -> every ATLAS lane reads 'done today · next <its first window> ET'",
+          atl and all(b[1].startswith("done today · next ") for b in atl), atl)
+    check("b. qa 12-03: a post from another trading day, or one without 'done', marks nobody done; doneToday() is junk-safe and reads pc.model_state too",
+          o["doneOld"] == 0 and o["doneNone"] == 0 and o["doneFn"][0] == {} and o["doneFn"][1].get("lit", "").startswith("done for today (TARGET 8R)"), (o["doneOld"], o["doneNone"], o["doneFn"]))
     check("b. on its own day (Thu 10:00 ET): live, the now marker, the bots' states (window open / window over)",
           o["live"][0] is False and o["live"][1] is True and "window open" in o["live"][2] and "window over" in o["live"][2], o["live"])
     check("b. a Tier-1 release at 08:30 -> 'Rapid lanes flat 08:27 to 08:32:30 ET', marked past at 10:00; a Tier-2 one has no pause",

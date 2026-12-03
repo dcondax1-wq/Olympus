@@ -14,7 +14,7 @@ const age = (s) => (s < 90 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min 
 
 function drawPlan() {
   const box = $('battle'); if (!box) return;
-  const nowS = Date.now() / 1000, st = S.st || {}, M = P.plan(S.brief, S.news, st.home, nowS, st.chart ? { px: st.chart.last, t: st.chart.t } : null);
+  const nowS = Date.now() / 1000, st = S.st || {}, M = P.plan(S.brief, S.news, st.home, nowS, st.chart ? { px: st.chart.last, t: st.chart.t } : null, st.lite);
   clear(box); box.hidden = false;
   const hd = el('div', 'bp-head'); const h2 = el('h2', 'bp-h', "Today's battle plan"); h2.id = 'battleH'; hd.appendChild(h2);
   hd.appendChild(el('span', 'pill ' + (M.stale ? 'warn' : 'ok'), M.has ? (M.stale ? `from ${M.dayText}` : M.dayText) : 'NOT BUILT'));
