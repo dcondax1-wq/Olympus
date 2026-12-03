@@ -236,13 +236,13 @@
   function hostsOf(v) {
     if (v.hosts) return v.hosts;
     var out = v.host ? [v.host] : [], e = v.el.parentElement, n = 0;
-    if (v.host) { var hc = w.getComputedStyle(v.host).backgroundColor, hm = /rgba?\(([^)]+)\)/.exec(hc || ''); if (hm) { var hp = hm[1].split(','); var ha = hp.length > 3 ? +hp[3] : 1; if (ha > 0.05) v.under = colorOf(hc, ha); } }
+    if (v.host && !v.host.__nqglFill) { var hs = w.getComputedStyle(v.host), hc = hs.backgroundColor, hm = /rgba?\(([^)]+)\)/.exec(hc || ''); if (hm) { var hp = hm[1].split(','); var ha = hp.length > 3 ? +hp[3] : 1; if (ha > 0.05) v.host.__nqglFill = colorOf(hc, ha).concat([parseFloat(hs.borderTopLeftRadius) || 0]); } }
     while (e && e !== d.body && e !== d.documentElement && n++ < 14) {
       if (e === v.host) { e = e.parentElement; continue; }
       var cs = w.getComputedStyle(e), bgc = cs.backgroundColor, m = /rgba?\(([^)]+)\)/.exec(bgc || ''), a = 1;
       if (m) { var parts = m[1].split(','); a = parts.length > 3 ? +parts[3] : 1; } else a = 0;
       var painted = a > 0.05 || cs.backgroundImage !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
-      if (painted) { out.push(e); if (!v.under && a > 0.05) v.under = colorOf(bgc, a); }
+      if (painted) { out.push(e); if (!e.__nqglFill && a > 0.05) e.__nqglFill = colorOf(bgc, a).concat([parseFloat(cs.borderTopLeftRadius) || 0]); }
       // keep walking to the page: every painted layer above a direct view dims it (brain / market saw ~50%)
       e = e.parentElement;
     }
@@ -256,7 +256,7 @@
     if (FX && v.__fx) FX.dispose(v);
     if (v.cv) { v.cv.width = v.cv.height = 0; if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv); }   // iOS frees canvas memory now, not at GC
     v.inst = v.scene = v.camera = v.cv = v.cx = null; v.ticks = [];
-    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); }); v.cur = null; v.hosts = null; }
+    if (v.cur) { v.el.classList.remove('nqgl-direct', 'nqgl-drawn'); (v.hosts || []).forEach(function (h) { h.classList.remove('nqgl-hole'); delete h.__nqglFill; }); v.cur = null; v.hosts = null; }
   }
   function disposeTree(root) {
     root.traverse(function (o) {
@@ -501,6 +501,7 @@
       R.setViewport(0, S.ch - S.H, S.W, S.H);
       FX.composite(A, worldFx(), false);                                         // the low-res world + bloom, upscaled behind the page
     } else if (directs.length) { R.setViewport(0, 0, S.cw, S.ch); R.clear(true, true, false); }
+    if (directs.length) refill(directs);
     for (i = 0; i < directs.length; i++) {
       v = directs[i];
       if (!gate(v)) continue;
@@ -547,6 +548,20 @@
   /* direct: the view's image lives in its own target, rendered only when it changes (animated views every frame, still views on
      invalidate, nothing while the page scrolls); every canvas redraw just composites that image at the element's rectangle */
   var NOFX = { bloom: 0, chroma: 0, grain: 0, vignette: 0, toneMap: false };
+  /* the cards made transparent for direct views get their own colour back, drawn over the world in their full rounded shape
+     (outermost first, each once per frame): the page looks exactly like copy mode, no square behind the 3D */
+  function refill(list) {
+    var seen = [], R = S.R, cy = S.ch;
+    list.forEach(function (v) { (v.hosts || []).forEach(function (h) { if (h.__nqglFill && seen.indexOf(h) < 0) seen.push(h); }); });
+    seen.sort(function (a, b) { return a.contains(b) ? -1 : b.contains(a) ? 1 : 0; });
+    seen.forEach(function (h) {
+      var r = h.getBoundingClientRect(), f = h.__nqglFill;
+      var x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
+      if (x1 - x0 < 1 || y1 - y0 < 1) return;
+      R.setViewport(r.left, cy - r.bottom, r.width, r.height); R.setScissor(x0, cy - y1, x1 - x0, y1 - y0); R.setScissorTest(true);
+      FX.fill(f[0], f[1], f[2], f[3], r.width * S.dpr, r.height * S.dpr, f[4] * S.dpr);
+    });
+  }
   function drawDirect(v, dt, frozen) {
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
@@ -561,9 +576,6 @@
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
-    // the card's own colour goes back under the 3D (its CSS fill is cleared by .nqgl-hole), so direct looks like copy mode:
-    // the world shows through only as much as through the card itself
-    if (v.under && v.under[3] > 0.05) { var u = v.under; R.setViewport(x0, cy - y1, x1 - x0, y1 - y0); FX.fill(u[0], u[1], u[2], u[3]); R.setViewport(r.left, cy - r.bottom, r.width, r.height); }
     FX.composite(v, v.fx || NOFX, true);
     if (fresh && v.frames === 1) drew(v);
     return fresh;
@@ -699,7 +711,10 @@
     var U = function () { return { uBase: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uBloom: { value: 1 }, uChroma: { value: 0 },
       uGrain: { value: 0 }, uVig: { value: 0 }, uTime: { value: 0 }, uRes: { value: new T.Vector2(1, 1) }, uView: { value: 0 }, uTM: { value: 1 } }; };
     var compOpaque = sm(U(), compF), compOver = sm(U(), compF, T.CustomBlending);
-    var fillM = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthTest: false, depthWrite: false });
+    var fillM = sm({ uC: { value: new T.Color() }, uA: { value: 1 }, uS: { value: new T.Vector2(1, 1) }, uR: { value: 0 } },
+      'uniform vec3 uC; uniform float uA; uniform vec2 uS; uniform float uR; varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * uS; vec2 q = abs(p) - uS * 0.5 + uR; float dd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uR; float k = clamp(0.5 - dd, 0.0, 1.0); gl_FragColor = vec4(uC * uA * k, uA * k); }',
+      T.CustomBlending);
+    fillM.blendSrc = T.OneFactor; fillM.blendDst = T.OneMinusSrcAlphaFactor; fillM.transparent = true;   // premultiplied 'over', rounded corners
     compOver.blendSrc = T.OneFactor; compOver.blendDst = T.OneMinusSrcAlphaFactor; compOver.transparent = true;
     function rt(w, h, depth) { return new T.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), { depthBuffer: !!depth, stencilBuffer: false }); }
     function pass(m, target) { quad.material = m; R.setRenderTarget(target); R.render(qs, cam); }
@@ -735,7 +750,7 @@
         quad.material = m; R.render(qs, cam);
       },
       /* fill the current viewport/scissor with a colour at alpha (normal blending): a direct view's card colour, under the 3D */
-      fill: function (r, g, b, a) { fillM.color.setRGB(r, g, b); fillM.opacity = a; quad.material = fillM; R.render(qs, cam); },
+      fill: function (r, g, b, a, w2, h2, rad) { var u = fillM.uniforms; u.uC.value.setRGB(r, g, b); u.uA.value = a; u.uS.value.set(w2, h2); u.uR.value = rad || 0; quad.material = fillM; R.render(qs, cam); },
       dispose: dispose,
       warm: function () { var sc = new T.Scene(), q2 = quad.clone(); q2.material = compOpaque; sc.add(q2); var q3 = quad.clone(); q3.material = blur; sc.add(q3); var q4 = quad.clone(); q4.material = bright; sc.add(q4); var q5 = quad.clone(); q5.material = compOver; sc.add(q5); return sc; }
     };
@@ -1191,14 +1206,14 @@
       var arr = [0, 0, 0, 0, 0, 0, 0, 0];
       var m = new T.ShaderMaterial({
         uniforms: { uTime: { value: 0 }, uC: { value: col(o.color || 'violetMid') }, uPC: { value: col(o.pulseColor || 'gold') }, uSp: { value: o.speed == null ? 0.25 : o.speed },
-          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() }, uTr: { value: o.trail == null ? 0.12 : o.trail } },
+          uP: { value: arr }, uN: { value: 0 }, uLen: { value: curve.getLength() }, uTr: { value: o.trail == null ? 0.12 : o.trail }, uHd: { value: o.head || 0.3 } },
         vertexShader: VN,
-        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen; uniform float uTr;',
+        fragmentShader: ['uniform float uTime; uniform vec3 uC; uniform vec3 uPC; uniform float uSp; uniform float uP[8]; uniform float uN; uniform float uLen; uniform float uTr; uniform float uHd;',
           'varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
           'void main(){',
           '  float fr = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5);',
           '  vec3 c = uC * (0.16 + 0.42 * fr); float g = 0.0;',
-          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 6.0) + exp(-max(-dd, 0.0) * 3.0) * step(dd, 0.0) * uTr; }',
+          '  for (int i = 0; i < 8; i++) { if (float(i) >= uN) break; float p = fract(uP[i] + uTime * uSp); float dd = (vUv.x - p) * uLen; g += exp(-dd * dd * 1.8 / (uHd * uHd)) + exp(-max(-dd, 0.0) * 3.0) * step(dd, 0.0) * uTr; }',
           '  c += uPC * g * 1.3;',
           '  gl_FragColor = vec4(c, 1.0);',
           '}'].join('\n')
@@ -1208,6 +1223,7 @@
       mesh.setPulses = function (offs) { offs = (offs || []).slice(0, 8); for (var i = 0; i < 8; i++) arr[i] = +offs[i] || 0; m.uniforms.uN.value = offs.length; };
       mesh.setSpeed = function (s) { m.uniforms.uSp.value = +s || 0; };
       mesh.setTrail = function (t) { m.uniforms.uTr.value = Math.max(0, +t || 0); };
+      mesh.setHead = function (wd) { m.uniforms.uHd.value = Math.max(0.01, +wd || 0.3); };   // bead width in world units
       mesh.setColor = function (c, pc) { if (c) m.uniforms.uC.value = col(c); if (pc) m.uniforms.uPC.value = col(pc); };
       mesh.curve = curve;
       mesh.setPulses(o.pulses || []);
@@ -1257,7 +1273,7 @@
           '  float k = vH * uLines; float w = fwidth(k); float line = 1.0 - min(abs(fract(k) - 0.5) / max(w, 1e-4) * 0.9, 1.0);',
           '  float rim = smoothstep(0.55, 0.95, 1.0 - abs(n.y));',
           '  line *= smoothstep(0.985, 0.9, abs(n.y));',   // contours only on slopes: flat ground never shows stripes
-          '  vec3 c = uC * lit + uL * line * 0.3 * smoothstep(1.8, 4.5, vH) + uL * rim * 0.08;',   // contours on the mountains only
+          '  vec3 c = uC * lit + uL * line * 0.14 * smoothstep(2.5, 5.5, vH) + uL * rim * 0.08;',   // contours on the mountains only
           '  float sweep = exp(-abs(fract(vW.x * 0.01 - uTime * 0.03) - 0.5) * 60.0);',
           '  c += uG * vG * (0.32 + 0.25 * sweep) + uG * vG * line * 0.25;',
           '  c += uG * smoothstep(5.0, 9.0, vH) * lit * 0.22 + uL * smoothstep(2.0, 0.0, vH) * 0.04;',   // gold crests, violet valleys

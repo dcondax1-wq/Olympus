@@ -99,3 +99,10 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
   scroll 60 fps at 4x CPU; a 45-object fx view first-draws in 0.57 s at DPR 2.
 - CI note for motion: SwiftShader has no KHR_parallel_shader_compile, so each new shader program is one synchronous compile
   (~30 ms unthrottled, more at 4x). On iPhone / Android GPUs compiles are parallel. One program per slice is the floor.
+
+## Head 5 (12:10 ET)
+- Direct mode: every card made see-through (.nqgl-hole) gets its own colour back in its full rounded shape (outermost first,
+  once per frame), not just under the view: no dark square behind a bloom view (accounts), the card reads exactly like copy mode.
+- fiber: `o.head` / `.setHead(w)` = bead width in world units (default 0.3) for crisp beads on short fibers (ports).
+- Terrain contours fainter (stripes through cards).
+- Bloom under DOM text: keep view bloom low (~0.3) / threshold high (~0.85) where text sits over the 3D (accounts' finding).
