@@ -40,7 +40,7 @@ def static():
           len(core.encode()) <= 40000 and len(js.encode()) + len(icons.encode()) <= 80000, [len(core.encode()), len(js.encode()), len(icons.encode())])
     check("a. fonts: Google Fonts only (Space Grotesk + JetBrains Mono via the page's <link>), no @import / @font-face / Cinzel in the CSS",
           "@import" not in css and "font-face" not in css and "Cinzel" not in css and '"Space Grotesk"' in core and '"JetBrains Mono"' in core and "JetBrains+Mono" in (NQ / "lab-style.html").read_text(encoding="utf-8"))
-    dock = ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system"]
+    dock = ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"]
     check("a. x-icons.js: the 9 dock icons + common ones, drawn with setAttribute (no innerHTML), no emoji",
           all(f"    {n}: [[" in icons for n in dock) and icons.count(": [[") >= 40 and "innerHTML" not in re.sub(r"/\*.*?\*/", "", icons, flags=re.S)
           and not re.search("[\U0001F300-\U0001FAFF]", icons + js))
@@ -152,7 +152,7 @@ def browser():
                   and "live:LIVE" in levels and "min:7 min" in levels and any(re.match(r"stale:STALE \d\d:\d\d$", x) for x in levels), levels)
             check(tag + " STALE chip is red", p.evaluate("getComputedStyle(document.querySelector('.x-age[data-age=stale]')).borderTopColor") == "rgba(255, 77, 106, 0.7)")
             ic = p.evaluate("[...document.querySelectorAll('.xl-icons--dock svg.x-ico')].map(s => s.dataset.icon)")
-            check(tag + " the dock icon set draws 9 SVG icons in order", ic == ["command", "trade", "accounts", "brain", "market", "ports", "journal", "perf", "system"], ic)
+            check(tag + " the dock icon set draws 9 SVG icons in order", ic == ["command", "trade", "accounts", "worlds", "brain", "core", "market", "ports", "journal", "perf", "system"], ic)
             check(tag + " every icon has drawn strokes (a real bounding box)", p.evaluate("[...document.querySelectorAll('.xl-icon svg')].every(s => s.getBBox().width > 4)"))
             check(tag + " the stale state says 'No data since HH:MM ET'",
                   p.evaluate("[...document.querySelectorAll('.x-empty__t')].some(t => /^No data since \\d\\d:\\d\\d ET$/.test(t.textContent))"))

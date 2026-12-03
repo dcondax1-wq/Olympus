@@ -22,3 +22,6 @@ Style guide: `nq/lab-style.html` (Holo panels section). v6 rules all still hold 
 
 ## Motion contract (with the motion lane)
 All of it is transform/opacity only. Loops: only the `live` edge (one per screen) and the existing live pulses. They pause off screen (`.x-off`), and `prefers-reduced-motion` / `html.x-calm` stop them. The edge sweep and scan run once per refresh.
+
+## Dock (v7, 11 stations)
+`NQX.icons.dock`: command, trade, accounts, worlds, brain, core, market, ports, journal, perf, system (worlds + core icons are new).

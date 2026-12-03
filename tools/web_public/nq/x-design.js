@@ -661,10 +661,10 @@
 
     // 2. icon set + dock
     var ic = section(root, 'grid', 'Icons', 'One line set, 24 px grid, currentColor. No emoji.');
-    var dockItems = (W.NQX.icons ? W.NQX.icons.dock : ['command', 'trade', 'accounts', 'brain', 'market', 'ports', 'journal', 'perf', 'system']);
+    var dockItems = (W.NQX.icons ? W.NQX.icons.dock : ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system']);
     var dg = el('div', 'xl-icons xl-icons--dock');
     dockItems.forEach(function (n) { var b = el('div', 'xl-icon'); b.appendChild(icon(n, { size: 28 })); b.appendChild(el('span', '', W.NQX.icons ? W.NQX.icons.label(n) : n)); dg.appendChild(b); });
-    ic.appendChild(card({ title: 'Dock · 9 sections', icon: 'layers', body: [dg] }).el);
+    ic.appendChild(card({ title: 'Dock · 11 stations', icon: 'layers', body: [dg] }).el);
     var cg = el('div', 'xl-icons');
     (W.NQX.icons ? W.NQX.icons.names() : []).filter(function (n) { return dockItems.indexOf(n) < 0; }).forEach(function (n) { var b = el('div', 'xl-icon xl-icon--sm'); b.appendChild(icon(n, { size: 22 })); b.appendChild(el('span', '', n)); cg.appendChild(b); });
     ic.appendChild(card({ title: 'Common', icon: 'sparkle', body: [cg] }).el);

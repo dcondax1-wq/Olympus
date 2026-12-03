@@ -1,6 +1,6 @@
 /* NQ DASH v6 icon set (art director lane "design", 2026-12-03): ONE custom SVG line set, 24 x 24 grid, 1.7 stroke, round caps, currentColor.
    No emoji anywhere. NQX.icons.get('brain', {size: 22, label: 'Brain'}) -> <svg class="x-ico">; NQX.icons.names() -> the list.
-   Dock order: command trade accounts brain market ports journal perf system. Paths are drawn with setAttribute (no innerHTML). */
+   Dock order (v7): command trade accounts worlds brain core market ports journal perf system. Paths are drawn with setAttribute (no innerHTML). */
 (function () {
   'use strict';
   var W = window, D = document, NS = 'http://www.w3.org/2000/svg';
@@ -17,6 +17,8 @@
     journal: [['p', 'M6 3.5h11A2.5 2.5 0 0 1 19.5 6v14.5H8A2.5 2.5 0 0 1 5.5 18V4a.5.5 0 0 1 .5-.5z'], ['p', 'M5.5 18A2.5 2.5 0 0 1 8 15.5h11.5'], ['p', 'M10 3.5v6.5l2-1.4 2 1.4V3.5']],
     perf: [['p', 'M3.5 20.5h17'], ['rect', { x: 5, y: 13, width: 3, height: 5, rx: .8 }], ['rect', { x: 10.5, y: 9, width: 3, height: 9, rx: .8 }], ['rect', { x: 16, y: 5, width: 3, height: 13, rx: .8 }], ['p', 'M4.5 9.5 10 5l3 2 5-4']],
     system: [['rect', { x: 6.5, y: 6.5, width: 11, height: 11, rx: 2 }], ['rect', { x: 9.5, y: 9.5, width: 5, height: 5, rx: .8 }], ['p', 'M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21']],
+    worlds: [['circle', { cx: 12, cy: 12, r: 4.5 }], ['p', 'M3 14.5c2-1.2 5.3-2 9-2s7 .8 9 2'], ['p', 'M4.2 9.6C6.4 8.4 9.1 7.8 12 7.8s5.6.6 7.8 1.8'], ['circle', { cx: 19.5, cy: 5, r: 1.6 }], ['circle', { cx: 4.5, cy: 19, r: 1 , f: 1 }]],
+    core: [['circle', { cx: 12, cy: 12, r: 3 }], ['circle', { cx: 12, cy: 12, r: 6.5 }], ['p', 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1']],
     /* ---- common ---- */
     back: [['p', 'M15 5l-7 7 7 7']],
     forward: [['p', 'M9 5l7 7-7 7']],
@@ -66,8 +68,8 @@
     warning: [['p', 'M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z'], ['p', 'M12 9.5v4.5'], ['circle', { cx: 12, cy: 17, r: .9, f: 1 }]],
     more: [['circle', { cx: 5.5, cy: 12, r: 1.3, f: 1 }], ['circle', { cx: 12, cy: 12, r: 1.3, f: 1 }], ['circle', { cx: 18.5, cy: 12, r: 1.3, f: 1 }]]
   };
-  var DOCK = ['command', 'trade', 'accounts', 'brain', 'market', 'ports', 'journal', 'perf', 'system'];
-  var LABEL = { command: 'Command', trade: 'Trade', accounts: 'Accounts', brain: 'Brain', market: 'Market', ports: 'Data Ports', journal: 'Journal', perf: 'Perf', system: 'System' };
+  var DOCK = ['command', 'trade', 'accounts', 'worlds', 'brain', 'core', 'market', 'ports', 'journal', 'perf', 'system'];
+  var LABEL = { command: 'Command', trade: 'Trade', accounts: 'Accounts', worlds: 'Worlds', core: 'Core', brain: 'Brain', market: 'Market', ports: 'Data Ports', journal: 'Journal', perf: 'Perf', system: 'System' };
 
   /* get(name, {size, label, cls}) -> svg. Unknown name -> the 'more' icon (never blank). label set = role img + aria-label, else aria-hidden */
   function get(name, o) {
@@ -86,5 +88,5 @@
     return s;
   }
   function names() { return Object.keys(I); }
-  NQX.icons = { version: '6.0.0', get: get, names: names, dock: DOCK.slice(), label: function (n) { return LABEL[n] || n; } };
+  NQX.icons = { version: '7.0.0', get: get, names: names, dock: DOCK.slice(), label: function (n) { return LABEL[n] || n; } };
 })();
