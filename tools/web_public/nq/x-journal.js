@@ -760,7 +760,8 @@ function mount(el, ctx) {
           },
           dispose() {},
         };
-      }, { host: R.stage, poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
+      }, { host: R.stage, mode: 'blit', poster: () => { R.stage.classList.remove('is-3d'); R.on3d = false; return () => { if (S.R === R) { R.on3d = true; R.stage.classList.add('is-3d'); } }; } });   // undo = the 3D took over
+      // (blit, always: the replay sheet sits ABOVE the page; a direct view would show the journal through it)
       // switch to 3D the moment the first 3D frame lands, even when the replay is paused (paint() is not running then)
       let tries = 0; const on = setInterval(() => { tries++; if (S.R !== R || !R.v3 || tries > 60) { clearInterval(on); return; }
         if (!R.on3d && (R.v3.frames > 0 || box.classList.contains('nqgl-drawn')) && R.v3.quality !== 'off') { R.on3d = true; R.stage.classList.add('is-3d'); clearInterval(on); } }, 250);
