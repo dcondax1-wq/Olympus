@@ -423,7 +423,7 @@
     var t = d.getElementById('nqfLater'); if (!t || !t.content) return;
     [].forEach.call(t.content.childNodes, function (n) {
       if (n.nodeType !== 1) return;
-      if (n.tagName === 'SCRIPT') { var s = d.createElement('script'); s.src = n.getAttribute('src'); s.async = false; d.body.appendChild(s); }
+      if (n.tagName === 'SCRIPT') { var s = d.createElement('script'); if (n.getAttribute('type') === 'module') s.type = 'module'; else s.async = false; s.src = n.getAttribute('src'); d.body.appendChild(s); }
       else d.head.appendChild(n.cloneNode(true));
     });
   }
