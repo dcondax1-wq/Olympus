@@ -174,6 +174,13 @@
     }
     return [x, y];
   }
+  function chipAt(text, y, col) {   // the age chip: a small pill, a dot, mono caps (the deck's xc-age look)
+    c.font = '600 10px ' + MONO; var w = c.measureText(text).width + 26, h = 20, x = CX - w / 2;
+    c.fillStyle = 'rgba(22,19,30,0.92)'; c.strokeStyle = rgba(col, 0.55); c.lineWidth = 1;
+    c.beginPath(); if (c.roundRect) c.roundRect(x, y - h / 2, w, h, h / 2); else c.rect(x, y - h / 2, w, h); c.fill(); c.stroke();
+    c.fillStyle = rgba(col, 0.9); c.beginPath(); c.arc(x + 10, y, 2.5, 0, 6.2832); c.fill();
+    c.fillText(text, CX + 6, y + 0.5);
+  }
   function drawDay(t, core) {   // the day $ decodes in above the core, with its age (or DEMO), under a HUD label
     var a = sm(ramp(t, 1.0, 1.2)) * (1 - sm(ramp(t, 1.75, 1.95)));
     if (a <= 0.005) return;
@@ -183,11 +190,20 @@
     var fs = Math.round(Math.min(VW * 0.16, 64)), y = Math.min(core[1] - fs * 0.9, VH * 0.36);
     st.day = txt;
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = a;
+    // a dark radial scrim behind the text block: it reads over the racks and the bright core
+    c.save(); c.translate(CX, y + fs * 0.1); c.scale(1, 0.55);
+    var sr = Math.min(VW * 0.62, 260), sg = c.createRadialGradient(0, 0, 0, 0, 0, sr);
+    sg.addColorStop(0, 'rgba(0,0,0,0.86)'); sg.addColorStop(0.6, 'rgba(0,0,0,0.62)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = sg; c.fillRect(-sr, -sr, sr * 2, sr * 2); c.restore();
     c.font = '600 10px ' + MONO; c.fillStyle = rgba(LILAC, 0.85); c.fillText('T O D A Y   ·   A L L   A C C O U N T S', CX, y - fs * 0.85);
-    c.font = '700 ' + fs + 'px ' + MONO; c.shadowColor = rgba(col, 0.9); c.shadowBlur = 22; c.fillStyle = rgba(col, 1); c.fillText(shown, CX, y);
-    c.shadowBlur = 0;
-    if (txt === '—') { c.font = '600 11px ' + MONO; c.fillStyle = rgba(LILAC, 0.9); c.fillText('NO PC REPORT YET', CX, y + fs * 0.625 + 16); }
-    else if (DAY.age && k >= 1) { c.font = '600 11px ' + MONO; c.fillStyle = rgba(DAY.age === 'DEMO' ? GOLD : LILAC, 0.9); c.fillText(DAY.age.toUpperCase(), CX, y + fs * 0.625 + 16); }
+    if (txt === '—') {   // no number: a dim mono "— —" (not a loading bar) and the age chip saying why
+      c.font = '500 ' + Math.round(fs * 0.62) + 'px ' + MONO; c.fillStyle = rgba(LILAC, 0.55); c.fillText('\u2014 \u2014', CX, y);
+      chipAt('NO PC REPORT YET', y + fs * 0.625 + 16, LILAC);
+    } else {
+      c.font = '700 ' + fs + 'px ' + MONO; c.shadowColor = rgba(col, 0.9); c.shadowBlur = 22; c.fillStyle = rgba(col, 1); c.fillText(shown, CX, y);
+      c.shadowBlur = 0;
+    }
+    if (txt !== '—' && DAY.age && k >= 1) chipAt(DAY.age.toUpperCase(), y + fs * 0.625 + 16, DAY.age === 'DEMO' ? GOLD : LILAC);
     // HUD brackets around the number
     var bw = Math.min(VW - 40, fs * Math.max(4, txt.length) * 0.66), bh = fs * 1.25, L = 12;
     c.strokeStyle = rgba(VIOLET, 0.9); c.lineWidth = 1.5; c.beginPath();
