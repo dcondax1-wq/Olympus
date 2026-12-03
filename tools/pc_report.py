@@ -3062,6 +3062,11 @@ def after_run(quiet: bool = True) -> None:
         _pps.tick()
     except Exception:
         pass
+    try:                           # e2-paydetect: a funded Rapid payout seen as NinjaTrader's cash drop, asked ONCE (YES records it)
+        from engine import payout_detect as _pdt
+        _pdt.tick()
+    except Exception:
+        pass
     try:                           # h2-reconcile: snapshot after the close, reconcile after the 18:00 roll, one alert a day when off by > $5
         from engine import nt_recon as _rec
         _rec.tick()

@@ -767,5 +767,6 @@ AREAS["pc"].append("nt_alert_mask")   # e7 2026-12-02: the adapter's phone alert
 AREAS["pc"].append("nt_mini_size")   # e7 2026-12-02: a hand NQ mini (= 10 MNQ, any month) blocks the bot's entry / add on that account
 AREAS["pc"].append("nt_history_persist")   # e7 2026-12-02: the adapter's retired legs (exit fills) survive a restart
 AREAS["pc"].append("nt_modify_reset")   # e7 2026-12-02: a stop move after a NinjaTrader restart is never booked as working
+AREAS["fleet"].append("payout_detect")   # e2-paydetect 2026-12-03: a Rapid funded payout from NinjaTrader's cash drop, asked once (engine/payout_detect)
 if __name__ == "__main__":
     sys.exit(main())
