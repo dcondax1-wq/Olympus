@@ -289,23 +289,24 @@ function mount(root, ctx) {
     root.add(bodies, wicks);
     if (vmax > 0) {
       const vm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, blending: T.AdditiveBlending, depthWrite: false }), vols = new T.InstancedMesh(box1, vm, m);
-      bars.forEach((b, k) => { const hh = (b.v || 0) / vmax * H * 0.45; M4.compose(V.set(X(k), -H / 2 - 0.25 + hh / 2, -0.9), Q, Sc.set(sx * 0.5, Math.max(0.001, hh), sx * 0.5)); vols.setMatrixAt(k, M4); vols.setColorAt(k, col(b.c >= b.o)); });
+      bars.forEach((b, k) => { const hh = (b.v || 0) / vmax * H * 0.2; M4.compose(V.set(X(k), -H / 2 - 0.35 + hh / 2, -1.4), Q, Sc.set(sx * 0.5, Math.max(0.001, hh), sx * 0.5)); vols.setMatrixAt(k, M4); vols.setColorAt(k, col(b.c >= b.o)); });
       root.add(vols);
     }
     // laser planes: the session / prior-day levels as horizontal sheets of light with their labels
     const ly3 = [];
     if (st.show.lv) for (const L of st.lv.levels) {
       if (L.price < lo - (hi - lo) * 0.2 || L.price > hi + (hi - lo) * 0.2) continue;
-      const cc = new T.Color(L.src === 'pc' ? C.violet : C.gold), y = Y(L.price);
-      const pl = new T.Mesh(new T.PlaneGeometry(W + 0.6, 1.6), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: 0.07, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false }));
+      const cc = new T.Color(L.src === 'pc' ? C.violet : L.src === 'eq' ? '#dacbf0' : C.gold), y = Y(L.price), taken = st.lv.sweeps.some((x) => x.k === L.k);   // v8: a taken level is a dim plane
+      const pl = new T.Mesh(new T.PlaneGeometry(W + 0.6, 1.6), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: taken ? 0.025 : 0.08, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false }));
       pl.rotation.x = -Math.PI / 2; pl.position.set(0, y, -0.2); root.add(pl);
-      const edge = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.008, 0.008), new T.MeshBasicMaterial({ color: cc })); edge.position.set(0, y, 0.6); root.add(edge);
+      const edge = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.008, 0.008), new T.MeshBasicMaterial({ color: cc, transparent: true, opacity: taken ? 0.35 : 1 })); edge.position.set(0, y, 0.6); root.add(edge);
       if (c.h && c.h.textSprite && !ly3.some((v) => Math.abs(v - y) < 0.24)) { ly3.push(y);
-        const nm = L.label.replace('New York', 'NY').replace('London', 'LDN').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
-        const t = c.h.textSprite(nm, { height: 0.2, color: L.src === 'pc' ? C.violet : C.gold, font: FN }); t.position.set(-W / 2 + t.scale.x / 2 + 0.05, y + 0.14, 0.6); root.add(t); }
+        const nm = L.label.replace('Equal highs', 'EQH').replace('Equal lows', 'EQL').replace('Globex high', 'ONH').replace('Globex low', 'ONL').replace('New York', 'NY').replace('London', 'LDN').replace(' high', ' H').replace(' low', ' L').replace(' (part)', '*').replace('PD H', 'PDH').replace('PD L', 'PDL');
+        const t = c.h.textSprite(nm, { height: 0.2, color: L.src === 'pc' ? C.violet : C.gold, font: FN }); t.position.set(-W / 2 + t.scale.x / 2 + 0.35, y + 0.14, 0.6); root.add(t); }
     }
     // beacons (trades) + heat haze (sweeps)
     const at = (t) => { const f = idxOf(st.bars, t, st.tf); return f < i0 || f > i1 + 1 ? null : X(Math.floor(f) - i0); };
+    const exD = new Set();                                     // one $ label per exit point (the 50K + 25K #2 share it)
     if (st.show.tr) for (const r of [...st.tr.closed, ...st.tr.open]) {
       for (const [t, p, cl] of [[r.t, r.e, r.color], [r.xt, r.x, (r.usd || 0) >= 0 ? C.up : C.dn]]) {
         if (t == null || p == null) continue; const x = at(t); if (x == null) continue;
@@ -313,14 +314,19 @@ function mount(root, ctx) {
         const beam = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, H * 0.45, 6), new T.MeshBasicMaterial({ color: new T.Color(cl), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false }));
         beam.position.set(x, Y(p) + H * 0.225, 0.35); root.add(beam);
       }
+      const xk = r.xt + ':' + r.x;
+      if (r.xt != null && r.x != null && r.usd != null && c.h && c.h.textSprite && at(r.xt) != null && !exD.has(xk)) { exD.add(xk);   // v8: the exit's $ then R, floating over its beacon
+        const lbl = c.h.textSprite(B.moneyS(r.usd) + (r.r != null ? ' ' + (r.r >= 0 ? '+' : '') + r.r.toFixed(1) + 'R' : ''), { height: 0.22, color: r.usd >= 0 ? C.up : C.dn, font: FN });
+        lbl.position.set(Math.max(-W / 2 + lbl.scale.x / 2 + 0.3, at(r.xt)), Y(r.x) + 0.42, 0.9); root.add(lbl);
+      }
     }
     if (st.show.lv && c.h && c.h.glowSprite) for (const s0 of st.lv.sweeps) { const x = at(s0.t); if (x == null) continue; const hz = c.h.glowSprite('#ff8a50', 0.9); hz.scale.set(1.4, 0.55, 1); hz.material.opacity = 0.55; hz.position.set(x, Y(s0.price), 0.2); root.add(hz); }
     // the last price as a floating label
-    if (c.h && c.h.textSprite) { const lb = bars[m - 1], t = c.h.textSprite(fmt(lb.c), { height: 0.26, color: lb.c >= lb.o ? C.up : C.dn, font: FN }); t.position.set(Math.min(W / 2 - t.scale.x / 2, X(m - 1) + t.scale.x / 2 + 0.15), Y(lb.c) + 0.22, 0.4); root.add(t); }
+    if (c.h && c.h.textSprite) { const lb = bars[m - 1], t = c.h.textSprite(fmt(lb.c), { height: 0.26, color: lb.c >= lb.o ? C.up : C.dn, font: FN }); t.position.set(Math.min(W / 2 - t.scale.x / 2, X(m - 1) + t.scale.x / 2 + 0.15), Y(lb.c) + 0.38, 0.9); root.add(t); }
     const cam = c.camera;
     return {
       update(dt, t) { const asp = Math.max(0.4, cam.aspect || 1), yaw = O.yaw + (O.drag || RM ? 0 : Math.sin(t * 0.00025) * 0.06), r = Math.max(5, Math.min(14, 3.25 / (0.315 * asp)));   // fit the 6-unit chart to the view's width
-        cam.position.set(Math.sin(yaw) * r * Math.cos(O.pitch), Math.sin(O.pitch) * r, Math.cos(yaw) * r * Math.cos(O.pitch)); cam.lookAt(0.2, -0.2, 0); },
+        cam.position.set(Math.sin(yaw) * r * Math.cos(O.pitch), Math.sin(O.pitch) * r, Math.cos(yaw) * r * Math.cos(O.pitch)); cam.lookAt(0.2, 0.35, 0); },
       resize() {}, dispose() {}, still: !!RM,
     };
   }
