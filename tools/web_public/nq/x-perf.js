@@ -253,7 +253,8 @@
     var out = { accts: accts, acct: filt, list: list, all: c.live, stats: s, equity: eq, months: months(eq), splits: splits(list),
       hist: { live: hl, bt: hb }, bots: bots, asof: asof, sources: srcAges(src, c, opt.now), seen: c.seen };
     var live = out.sources.filter(function (x) { return x.n && x.ageS != null; }).sort(function (a, b) { return a.ageS - b.ageS; })[0];
-    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age } : null;
+    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age, t: live.t } : null;
+    out.sumR = Math.round(list.reduce(function (a, t) { return a + (okN(t.r) ? t.r : 0); }, 0) * 100) / 100;
     out.nAccts = filt === 'all' ? accts.length : 1;
     return out;
   }
@@ -380,6 +381,17 @@
     }
 
     /* ======================= v6: the PERF deck ======================= */
+    // design's kit (x-design v6) when the page has it; the room's own markup otherwise
+    function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
+    var AGE = { fresh: 3600, stale: 26 * 3600 };
+    function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { fresh: AGE.fresh, stale: AGE.stale, demo: S.demo }).el; return ageChip(R, S.demo); }
+    function box(R, title, icon, cls, body) {
+      var D = KIT();
+      if (D) { var k = D.card({ title: title, icon: icon, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); return k.el; }
+      var c = h('section', 'xp-glass ' + cls), hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', title)); hd.appendChild(ageChip(R, S.demo)); c.appendChild(hd);
+      [].concat(body).forEach(function (n) { if (n) c.appendChild(n); });
+      return c;
+    }
     function draw() {
       var R = core.room(S.data || {}, { acct: S.acct });
       R.payouts = core.payouts(S.data || {}, R);
@@ -405,13 +417,15 @@
 
     function head(R) {
       var w = h('header', 'xp-top');
-      if (S.demo) { var b = h('div', 'xp-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
-      var row = h('div', 'xp-toprow');
-      var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
-      row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
-      if (R.all.length) {
-        var lt = R.all[R.all.length - 1];
-        w.appendChild(h('p', 'xp-sub', R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day)));
+      if (S.demo) { var b = h('div', 'xp-demo x-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
+      var lt = R.all.length ? R.all[R.all.length - 1] : null, sub = lt ? R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day) : 'No closed trade yet';
+      var D = KIT();
+      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub, right: ageEl(R) }); sh.classList.add('xp-sechead'); w.appendChild(sh); }
+      else {
+        var row = h('div', 'xp-toprow');
+        var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
+        row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
+        w.appendChild(h('p', 'xp-sub', sub));
       }
       if (R.accts.length > 1) {
         var tabs = h('div', 'xp-tabs'); tabs.setAttribute('role', 'tablist');
@@ -428,11 +442,17 @@
 
     /* ----- the 3D equity ribbon (NQX.gl, one shared context) or its 2D poster ----- */
     function ribbonCard(R) {
-      var c = h('section', 'xp-glass xp-rib'), s = R.stats;
-      var top = h('div', 'xp-rib-top');
-      var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); top.appendChild(big);
-      top.appendChild(h('div', 'xp-big-l', S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '')));
-      c.appendChild(top);
+      var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
+      if (D && D.hero) {
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, fresh: AGE.fresh, stale: AGE.stale, demo: S.demo, sub: scope });
+        c = hr.el; c.classList.add('xp-rib', 'xp-kit');
+      } else {
+        c = h('section', 'xp-glass xp-rib');
+        var top = h('div', 'xp-rib-top');
+        var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); top.appendChild(big);
+        top.appendChild(h('div', 'xp-big-l', scope));
+        c.appendChild(top);
+      }
       var stage = h('div', 'xp-stage'); stage.setAttribute('role', 'img');
       stage.setAttribute('aria-label', 'Equity ' + money(s.net, true) + ', worst drawdown ' + money(s.maxDD) + (R.payouts.length ? ', ' + R.payouts.length + ' payouts' : ''));
       c.appendChild(stage);
@@ -587,15 +607,23 @@
       return w;
     }
     function tiles(R) {
-      var s = R.stats, g = h('section', 'xp-tiles');
-      var pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
-      [['Net', money(s.net, true), tone(s.net)], ['$ / month', money(s.perMonth, true), tone(s.perMonth)], ['Max DD', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
-        ['PF', pf, 'flat'], ['Win', s.winPct + '%', 'flat'], ['Trades / wk', String(s.perWeek), 'flat']].forEach(function (k) {
-        var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k[0])); var v = h('b', 'xp-tv ' + k[2]); v.appendChild(odo(k[1])); t.appendChild(v); g.appendChild(t);
-      });
-      if (s.n < MIN_N) { var w = h('p', 'xp-early', s.n + ' trades · small sample'); g.appendChild(w); }
-      tilt(g);
-      return g;
+      var s = R.stats, D = KIT(), pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
+      var mon = R.months.map(function (m) { return m.usd; }), dd = R.equity.map(function (p) { return p.dd; });
+      var T = [{ k: '$ / month', icon: 'calendar', v: money(s.perMonth, true), tone: tone(s.perMonth), spark: mon },
+        { k: 'Per trade', icon: 'dollar', v: money(s.exp, true), s: fmtR(s.avgR), tone: tone(s.exp) },
+        { k: 'Max DD', icon: 'trendDown', v: money(s.maxDD), tone: s.maxDD < 0 ? 'dn' : 'flat', spark: dd },
+        { k: 'PF', icon: 'target', v: pf }, { k: 'Win', icon: 'check', v: s.winPct + '%', s: s.wins + ' of ' + s.n },
+        { k: 'Trades / wk', icon: 'bolt', v: String(s.perWeek) }];
+      var g;
+      if (D) { g = h('div', 'x-grid xp-kgrid'); T.forEach(function (t) { g.appendChild(D.tile(t)); }); }
+      else {
+        g = h('div', 'xp-tiles');
+        T.forEach(function (k) { var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k.k)); var v = h('b', 'xp-tv ' + (k.tone || 'flat')); v.appendChild(odo(k.v)); t.appendChild(v); g.appendChild(t); });
+        tilt(g);
+      }
+      var early = s.n < MIN_N ? h('p', 'xp-early', s.n + ' trades · small sample') : null;
+      var c = box(R, 'Stats', 'grid', 'xp-stats', [g, early]);
+      return c;
     }
     function tilt(box) {
       if (reduced()) return;
@@ -606,7 +634,7 @@
 
     /* ----- the bot split: two rings ----- */
     function ringsCard(R) {
-      var c = h('section', 'xp-glass xp-rings');
+      var c = h('div', 'xp-rings');
       R.bots.forEach(function (b) {
         var L = b.live, d = h('div', 'xp-ring xp-tilt');
         var S2 = 72, r = 30, C = 2 * Math.PI * r, wp = L.n ? L.winPct / 100 : 0;
@@ -627,14 +655,13 @@
       });
       var un = R.list.filter(function (t) { return t.bot === '?'; });
       if (un.length) { var u = h('p', 'xp-un', un.length + ' untagged (combo fills) · ' + money(un.reduce(function (a, t) { return a + t.usd; }, 0), true)); c.appendChild(u); }
-      tilt(c);
-      return c;
+      if (!KIT()) tilt(c);
+      return box(R, 'Bots', 'layers', 'xp-botcard', c);
     }
 
     /* ----- monthly bars ----- */
     function monthsCard(R) {
-      var c = h('section', 'xp-glass xp-months'), ms = R.months, W = 360, H = 120, P = { t: 18, b: 22 };
-      c.appendChild(h('div', 'xp-tk', 'By month'));
+      var ms = R.months, W = 360, H = 120, P = { t: 18, b: 22 };
       var max = 1; ms.forEach(function (m) { if (Math.abs(m.usd) > max) max = Math.abs(m.usd); });
       var anyNeg = ms.some(function (m) { return m.usd < 0; }), z = anyNeg ? P.t + (H - P.t - P.b) / 2 : H - P.b, sc = (anyNeg ? (H - P.t - P.b) / 2 : H - P.t - P.b) / max;
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-mbars', role: 'img', 'aria-label': ms.map(function (m) { return m.label + ' ' + money(m.usd, true); }).join(', ') });
@@ -646,13 +673,12 @@
         var v = sv('text', { x: x + bw / 2, y: m.usd >= 0 ? y - 5 : y + hh + 12, 'text-anchor': 'middle', 'class': 'xp-mv ' + tone(m.usd) }); v.textContent = shortMoney(m.usd); svg.appendChild(v);
         var l = sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'xp-ax' }); l.textContent = m.label.slice(0, 3); svg.appendChild(l);
       });
-      c.appendChild(svg);
-      return c;
+      return box(R, 'By month', 'calendar', 'xp-months', svg);
     }
 
     /* ----- detail behind a tap: calendar, splits, R spread, live vs backtest table ----- */
     function moreCard(R) {
-      var d = h('details', 'xp-more'), sm = h('summary', 'xp-moresum', 'Details');
+      var d = h('details', 'xp-more x-expand'), sm = h('summary', 'xp-moresum', 'Details');
       d.appendChild(sm);
       var built = false;
       d.addEventListener('toggle', function () {

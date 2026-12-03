@@ -143,10 +143,10 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 READ = r"""() => { const q = (s) => [...document.querySelectorAll(s)];
   const small = q('a,button,summary').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + e.textContent.trim().slice(0, 20));
   return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
-    demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-rib', '.xp-tiles', '.xp-rings', '.xp-months', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
-    big: (document.querySelector('.xp-rib .xp-odo') || {}).getAttribute ? document.querySelector('.xp-rib .xp-odo').getAttribute('aria-label') : null,
-    tiles: q('.xp-tile .xp-tk').map((e) => e.textContent), rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
-    months: q('.xp-mb').length, ages: q('.xp-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
+    demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-rib', '.xp-stats', '.xp-botcard', '.xp-months', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
+    big: document.querySelector('.xp-rib .xp-odo') ? document.querySelector('.xp-rib .xp-odo').getAttribute('aria-label') : (document.querySelector('.xp-rib .x-big__usd') || {}).textContent || null, kit: !!document.querySelector('.xp-rib.xp-kit'),
+    tiles: q('.xp-stats .x-tile__k, .xp-stats .xp-tile .xp-tk').map((e) => e.textContent.trim()), rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
+    months: q('.xp-mb').length, ages: q('.xp-age, .x-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
     tabs: q('.xp-tab').map((e) => e.textContent), webgl: q('.xp canvas').filter((c) => !c.closest('.nqgl-view')).length, glview: !!document.querySelector('.xp-stage.nqgl-view'), foot: (document.querySelector('.xp-foot') || {}).textContent,
     words: (() => { const c = (document.querySelector('.xp') || document.body).cloneNode(true); c.querySelectorAll('.xp-odo').forEach((o) => { o.textContent = o.getAttribute('aria-label'); }); document.body.appendChild(c); const n = c.innerText.split(/\s+/).filter(Boolean).length; c.remove(); return n; })(), small, text: document.body.innerText }; }"""
 
@@ -175,7 +175,7 @@ def browser(shots=False):
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
                 pg.on("console", lambda m, errs=errs, kill=kill: errs.append("console: " + m.text) if m.type == "error" and "ntfy" not in m.text and not (kill and "404" in m.text) else None)
                 pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
-                for dz in ("x-design.css", "x-design.js", "x-gl.css", "x-gl.js"):      # the design lane's kit is not on this branch: an empty stand-in when absent
+                for dz in ("x-design.css", "x-design.js", "x-icons.js", "x-gl.css", "x-gl.js"):      # the design lane's kit is not on this branch: an empty stand-in when absent
                     if not os.path.exists(os.path.join(NQ, dz)):
                         pg.route("**/" + dz + "*", lambda route, req=None, ct=("text/css" if dz.endswith("css") else "text/javascript"): route.fulfill(status=200, body="", content_type=ct))
                 if kill:
@@ -214,11 +214,11 @@ def browser(shots=False):
               and not re.search(r"NaN|undefined|Infinity", v["text"]) and not re.search(r"MFFU[A-Z]{2,}\d{3,}|601[6-9]\b|6020\b|BLITZ", v["text"]),
               (v["side"], v.get("side2"), v["errs"], v["sends"], v["small"], v["bg"]))
         check(f"c. {k}: no canvas of its own: the shared x-gl view draws the ribbon, else the 2D poster", v["webgl"] == 0 and (v["poster"] or v["glview"]), (v["webgl"], v["poster"], v["glview"]))
-    parts = [".xp-rib", ".xp-tiles", ".xp-rings", ".xp-months", ".xp-more", ".xp-foot"]
+    parts = [".xp-rib", ".xp-stats", ".xp-botcard", ".xp-months", ".xp-more", ".xp-foot"]
     for k in ("demo-390", "demo-1440"):
         d = out[k]
-        check(f"c. {k}: DEMO chip, ribbon + 6 odometer tiles + 2 bot rings + month bars + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
-              d["demo"] and "DEMO" in d["demo"][0] and d["parts"] == parts and d["tiles"] == ["Net", "$ / month", "Max DD", "PF", "Win", "Trades / wk"]
+        check(f"c. {k}: DEMO chip, ribbon (net $ hero) + 6 stat tiles + 2 bot rings + month bars + Details, 4 accounts + All tabs, age chip, scrub + calendar tap read out",
+              d["demo"] and "DEMO" in d["demo"][0] and d["parts"] == parts and d["tiles"] == ["$ / month", "Per trade", "Max DD", "PF", "Win", "Trades / wk"]
               and d["rings"] == ["Zlarior · LIT", "ATLAS"] and len(d["pills"]) == 2 and d["months"] == 3 and d["ages"] >= 1
               and d["tabs"] == ["All 4", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and "total" in d["scrub"] and "ET" in d["cal"]
               and d["moreParts"] == ["Daily P&L calendar", "Where the money comes from", "R-multiple spread", "Live vs backtest"] and d["tabbed"][0] == "ATLAS 25K", d)
