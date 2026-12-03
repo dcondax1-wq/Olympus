@@ -3,47 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NQ v5 design system</title>
+<title>NQ v6 style guide (v5 path)</title>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<!-- DASH v5 lane "design" (2026-12-03): the style guide. Every component in demo states, 390 px and 1440 px. Fixture data only (DEMO chips). -->
+<!-- DASH v6 "OLYMPUS DECK" (art director lane "design", 2026-12-03): the style guide. Every token, component, icon and state, 390 px and 1440 px.
+     Fixture data only (every card says DEMO). The deep background here is a static CSS stand-in for x-gl's animated one. -->
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="x-design.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="x-design.css?v=6">
 <style>
-  html, body { margin: 0; background: radial-gradient(90% 40% at 50% -8%, rgba(157, 89, 238, .2), transparent 62%), #000; color: #ebe9f1; min-height: 100%; }
-  .xl-top { padding: 20px 16px 8px; max-width: 1360px; margin: 0 auto; }
+  html, body { margin: 0; min-height: 100%; background: #000; color: #f2eefa; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(70% 40% at 15% 0%, rgba(157, 89, 238, .34), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(90, 40, 170, .3), transparent 70%),
+      radial-gradient(50% 30% at 30% 100%, rgba(241, 193, 75, .08), transparent 70%), linear-gradient(180deg, #05030a, #000 60%); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+    background-image: linear-gradient(rgba(157, 89, 238, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(157, 89, 238, .07) 1px, transparent 1px); background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 20%, #000, transparent); mask-image: radial-gradient(80% 60% at 50% 20%, #000, transparent); }
+  .xl-top { max-width: 1360px; margin: 0 auto; padding: 22px 16px 4px; }
   .xl-top p { margin: 6px 0 0; }
-  #lab { padding: 0 16px 120px; max-width: 1360px; margin: 0 auto; }
-  .xl-sec { margin-top: 28px; }
-  .xl-h { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #f1c14b; margin: 0 0 4px; }
-  .xl-note { font-size: 13px; color: #9a95a8; margin: 0 0 12px; line-height: 1.4; }
+  .xl-ver { font: 700 11px/1 var(--x-font); letter-spacing: .16em; color: var(--x-gold); text-transform: uppercase; }
+  #lab { max-width: 1360px; margin: 0 auto; padding: 0 16px 140px; }
+  .xl-sec { margin-top: 8px; }
   .xl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   @media (min-width: 720px) { .xl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1100px) { .xl-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .xl-row > .x-ticker { grid-column: 1 / -1; }
-  .xl-sw { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #3e255e; border-radius: 12px; background: #0c0a12; font-size: 13px; }
-  .xl-swc { width: 36px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(218, 203, 240, .25) inset; }
-  .xl-sw span { color: #9a95a8; }
-  .xl-tnum { font-size: 22px; font-weight: 800; margin-top: 8px; }
+  .xl-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+  .xl-icons--dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xl-icon { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; color: var(--x-lav); background: rgba(157, 89, 238, .07); border: 1px solid var(--x-line-soft); font-size: 11px; text-align: center; }
+  .xl-icon span { color: var(--x-muted); font-weight: 600; } .xl-icon--sm { padding: 10px 2px 8px; font-size: 10px; }
+  .xl-icons--dock .xl-icon { color: var(--x-text); } .xl-icons--dock .x-ico { filter: drop-shadow(0 0 6px rgba(157, 89, 238, .8)); }
+  .xl-sws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .xl-sw { display: flex; flex-direction: column; gap: 4px; font-size: 12px; } .xl-sw span { color: var(--x-muted); font-size: 11px; }
+  .xl-swc { height: 34px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(236, 226, 255, .2) inset; }
+  .xl-tnum { font: 700 22px/1.2 var(--x-display); margin-top: 8px; }
+  .xl-depth { position: relative; height: 150px; perspective: 600px; }
+  .xl-layer { position: absolute; display: flex; align-items: flex-end; padding: 8px 10px; border-radius: 14px; font: 700 10px/1 var(--x-font); letter-spacing: .12em; text-transform: uppercase; color: var(--x-muted); }
+  .xl-layer--0 { inset: 0 34% 18% 0; background: #05030a; border: 1px solid #1d1430; }
+  .xl-layer--1 { inset: 14% 22% 10% 12%; background: rgba(30, 22, 46, .8); border: 1px solid rgba(157, 89, 238, .3); box-shadow: var(--x-e2); }
+  .xl-layer--2 { inset: 28% 10% 4% 24%; background: rgba(40, 28, 62, .9); border: 1px solid rgba(157, 89, 238, .5); box-shadow: var(--x-e3); }
+  .xl-layer--3 { inset: 44% 0 0 38%; background: linear-gradient(165deg, #2b1c46, #0d0916); border: 1px solid var(--x-rim); box-shadow: var(--x-e3), 0 0 30px rgba(157, 89, 238, .5); color: var(--x-up); }
   .xl-gap { height: 14px; }
-  .xl-botrow { padding: 8px 0; border-top: 1px solid rgba(157, 89, 238, .14); }
-  .xl-out { margin-top: 12px; }
-  .xl-live { display: inline-block; font-size: 36px; font-weight: 800; color: #77db89; }
+  .xl-botrow { padding: 8px 0; border-top: 1px solid var(--x-line-soft); }
+  .xl-out { margin-top: 12px; } .xl-small { font-size: 12px; }
+  .xl-rings { justify-content: space-around; }
+  .xl-live { display: inline-block; font: 700 40px/1 var(--x-display); color: var(--x-up); }
+  .x-hero .x-row { margin-top: 14px; }
 </style>
 </head>
 <body>
 <header class="xl-top x-root">
-  <div class="x-split"><h1 class="x-h1">NQ v5 design</h1><span class="x-chip x-chip--gold">DEMO data</span></div>
-  <p class="x-p">The building blocks of the new NQ dashboard. Every number here is fixture data.</p>
+  <span class="xl-ver">OLYMPUS DECK · v6</span>
+  <div class="x-split"><h1 class="x-h1">Style guide</h1><span class="x-demo">DEMO</span></div>
+  <p class="x-p">The NQ dashboard's look. Every number here is fixture data.</p>
 </header>
-<main id="lab" aria-live="off"><span class="x-skel x-skel--big"></span><span class="x-skel x-skel--line"></span></main>
-<script src="x-design.js?v=2"></script>
+<main id="lab"><span class="x-skel x-skel--big"></span><span class="x-skel x-skel--box"></span></main>
+<script src="x-icons.js?v=1"></script>
+<script src="x-design.js?v=6"></script>
 <script>
   (function () {
     var el = document.getElementById('lab');
     try { window.NQX.design.mount(el, { demo: true, feed: null, base: '.' }); document.documentElement.setAttribute('data-x-ready', '1'); }
-    catch (e) { el.textContent = 'The design lab could not draw: ' + e.message; document.documentElement.setAttribute('data-x-ready', 'error'); }
+    catch (e) { el.textContent = 'The style guide could not draw: ' + e.message; document.documentElement.setAttribute('data-x-ready', 'error'); }
   })();
 </script>
 </body>
