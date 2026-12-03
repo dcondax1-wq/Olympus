@@ -285,7 +285,8 @@ function tickTo(el, v, fmt) {
   const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? fmt(from + (n - from) * e) : txt; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-/** the one age chip (design's age(): LIVE / "7 min" / STALE 14:02 / DEMO); the price turns STALE after 2 minutes (the owner's rule) */
+/** the one age chip (design's age(): LIVE / "7 min" / STALE 14:02 / DEMO). Default = the open-trade price rule (lead 12-03): LIVE <= LIVE_S (2 min),
+ *  gold "N min" up to STALE_S (20 min), red STALE after; the flat card passes the PC report's cadence (20 / 60 min) */
 function ageOf(ts, demo, o) {
   const opt = Object.assign({ fresh: LIVE_S, stale: STALE_S, demo: !!demo }, o || {}), D = DZ();
   if (D && D.age) { const a = D.age(ts == null ? null : ts, opt); a.el.setAttribute('data-xc-age', ''); a.el.__a = a; return a.el; }
@@ -390,7 +391,9 @@ function stage(c, M) {
     st.setAttribute('aria-label', `Price ladder: ${Mx.price ? 'NQ ' + px(Mx.price.px) + ', ' : ''}stop ${px(c.stop)}, entry ${px(c.entry)}, target ${px(c.target)}`);
     if (st.__gl && st.__gl.set) st.__gl.set(L, c, Mx);
   };
-  gl3d(st, c);
+  // the 3D view starts a frame after the cards paint: the first render stays one short task (QA 12-03: 181 ms > 120 budget)
+  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(f, 16);
+  raf(() => setTimeout(() => { if (!st.isConnected) return; gl3d(st, c); if (st.__lastM) st.__layout(st.__lastM); }, 0));
   return st;
 }
 
