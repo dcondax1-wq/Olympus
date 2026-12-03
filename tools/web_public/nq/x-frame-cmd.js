@@ -43,7 +43,7 @@
     var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
     var Q = w.NQ_FEED, cap = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]).then(null, function () { return null; }); };
     var home = cap(N.ctx.feed.json('../home.json'), 6000), post = Q && Q.latest ? cap(Promise.resolve().then(function () { return Q.latest(); }), 3000) : Promise.resolve(null);
-    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=2', true), home, post]).then(function (r) {
+    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=3', true), home, post]).then(function (r) {
       var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
       return Promise.resolve(X.get({ home: r[1], post: r[2] })).then(function (v) { S.D = v && typeof v === 'object' ? v : false; paint(); });
     }).then(null, function () { S.D = false; paint(); });
