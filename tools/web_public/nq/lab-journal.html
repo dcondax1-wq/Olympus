@@ -23,7 +23,7 @@
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
   if (!demo && window.PC_FEED && window.PC_FEED.fetchLatest) {
     Promise.race([window.PC_FEED.fetchLatest({ feedUrl: new URL('../status_feed.json', location.href).href }).catch(() => null), new Promise((r) => setTimeout(() => r(null), 9000))])
-      .then((lite) => { if (lite && (lite.at || lite.board)) boot({ lite }); });
+      .then((lite) => { if (lite && (lite.at || lite.board)) window.NQX.journal.last.update({ lite }); });
   }
 </script>
 </body>

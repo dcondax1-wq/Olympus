@@ -10,8 +10,17 @@
 // stamped DEMO. Real mode shows real trades only, each with its source date. BLITZ / acctc / acctrb* never. Never an account id or digit run.
 // Text only through textContent. Safari 16 (ES module like nq.js). Reduced motion: no autoplay, no card motion. Hook: window.NQX.journal.
 import * as C from './replaycore.js?v=1';
-import * as L from './livecore.js?v=3';
-import { cardModel, draw as drawCard, cleanName } from './sharecard.js?v=4';
+// livecore.js (the PC feed reader) and sharecard.js (the Share image) load only when needed (V5 speed budget: first screen light)
+let L = null;
+const loadLive = () => import('./livecore.js?v=3').then((m) => (L = m)).catch(() => null);
+const loadCard = () => import('./sharecard.js?v=4');
+/** sharecard.js's cleanName, kept here so the list never waits for the share module: digit runs >= 4, firm ids, e-mails go */
+function cleanName(s) {
+  let t = String(s || '').replace(/\S+@\S+/g, '').replace(/\b[A-Z]{2,8}[-_]?\d{4,}\w*\b/gi, '').replace(/\.{2,}\s*\d+/g, '')
+    .replace(/#?\b\d{4,}\b/g, '').replace(/#\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/^[-·:,]+|[-·:,]+$/g, '').trim();
+  return t.slice(0, 26) || 'Account';
+}
 
 const NOTE_KEY = 'nqx.journal.notes.v1';
 const HIDE = /blitz|^acctc$|^acct_c$|^acctrb/i;
@@ -25,6 +34,7 @@ const rtxt = (v) => (num(v) === null ? '' : `${v > 0 ? '+' : v < 0 ? '-' : ''}${
 const tone = (v) => (num(v) === null ? '' : Math.round(v) > 0 ? 'pos' : Math.round(v) < 0 ? 'neg' : 'flat');
 const dur = (s) => { if (num(s) === null || s < 0) return '-'; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 const ago = (t) => { const s = Date.now() / 1000 - t; if (!(s >= 0)) return ''; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} days ago`; };
+const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
 const monthKey = (day) => String(day || '').slice(0, 7);
 const monthName = (k) => { try { return new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return k; } };
 const longDay = (day) => { try { return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return day; } };
@@ -59,7 +69,7 @@ export function fromTradesJson(d) {
 }
 /** the PC feed (ext "at" + board.trades + chart post) -> journal rows, one per account, through the replay engine's own grouping */
 export function fromFeed(lite, bars) {
-  if (!lite || typeof lite !== 'object') return [];
+  if (!lite || typeof lite !== 'object' || !L) return [];
   let rows = [];
   try { rows = L.trades(lite, bars || null); } catch (_) { return []; }
   const sigs = C.group(rows), out = [], ft = num(lite.t);
@@ -345,6 +355,8 @@ function mount(el, ctx) {
   el.appendChild(bar);
   const list = h('div', 'xj-list'); list.setAttribute('role', 'list'); el.appendChild(list);
   for (let i = 0; i < 3; i++) list.appendChild(h('div', 'xj-card xj-skel'));
+  // placeholders with the final heights (CLS < 0.05): 4 stat cells + the 4 filter rows with only "All" until the trades arrive
+  for (const k of ['Net', 'Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); d.appendChild(h('small', 'xj-sub', '\u00a0')); sum.appendChild(d); }
   const more = h('button', 'xj-more', 'Show more'); more.type = 'button'; more.hidden = true; el.appendChild(more);
   more.addEventListener('click', () => { S.shown += 30; render(); });
   let qT = 0;
@@ -369,6 +381,7 @@ function mount(el, ctx) {
     chips.appendChild(chipRow('res', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['flat', 'Breakeven']]));
     chips.appendChild(chipRow('month', 'Month', [['all', 'All'], ...months.map((m) => [m, monthName(m)])]));
   }
+  drawChips();
   const pass = (t) => (S.f.acct === 'all' || t.acct === S.f.acct) && (S.f.bot === 'all' || t.bot === S.f.bot) && (S.f.res === 'all' || t.res === S.f.res)
     && (S.f.month === 'all' || t.month === S.f.month) && (!S.f.q || S.f.q.split(/\s+/).every((w) => t.hay.includes(w) || noteGet(t.id).toLowerCase().includes(w)));
 
@@ -380,8 +393,8 @@ function mount(el, ctx) {
     const cell = (k, v, cls, sub) => { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', cls || '', v)); if (sub) d.appendChild(h('small', 'xj-sub', sub)); sum.appendChild(d); };
     cell('Net', money(net), tone(net), `${V.length} trade${V.length === 1 ? '' : 's'}`);
     cell('Win rate', V.length ? `${Math.round(w.length / V.length * 100)}%` : '-', '', `${w.length}W · ${l.length}L`);
-    cell('PF', gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '-', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : '');
-    cell('Avg R', rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '-', '');
+    cell('PF', gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '-', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : '', `won ${C.usd(gw)} · lost ${C.usd(gl)}`);
+    cell('Avg R', rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '-', '', 'per closed trade');
     // equity curve of the filtered trades, oldest -> newest
     const E = V.slice().sort((a, b) => a.t - b.t); let run = 0; const pts = [0, ...E.map((t) => (run += t.usd || 0))];
     const { g, W, H } = setup(eq);
@@ -395,7 +408,7 @@ function mount(el, ctx) {
 
   // ------------------------------------------------ cards
   let io = null;
-  try { io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); thumb(e.target); } }, { rootMargin: '300px' }) : null; } catch (_) { io = null; }
+  try { io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); idle(() => thumb(e.target)); } }, { rootMargin: '300px' }) : null; } catch (_) { io = null; }
   function thumb(cv) {
     const t = S.byId[cv.dataset.id]; if (!t) return;
     const go = (bars) => { const F = frameOf(t, bars); cv.dataset.kind = F ? 'bars' : 'sketch'; drawTrade(cv, t, F, F ? F.bars.length - 1 : 1, true); const tag = cv.parentNode && cv.parentNode.querySelector('.xj-thtag'); if (tag) tag.textContent = F ? '5-min bars' : 'sketch · no bars'; };
@@ -577,6 +590,7 @@ function mount(el, ctx) {
     try {
       const day = await dayData(S, t.day);
       const F = frameOf(t, t.bars || (day && day.bars));
+      const { cardModel, draw: drawCard } = await loadCard();
       const M = cardModel({ day: t.etDay, total: t.usd, source: t.src === 'demo' ? 'backtest' : 'live', accounts: [],
         trades: [{ name: label(t.acct), side: t.side, usd: t.usd, r: t.r, t: t.t, xt: t.xt, entry: t.entry, exit: t.exit }], bars: F ? F.bars : [] });
       const cv = document.createElement('canvas'); drawCard(cv, M, { size: 'post', style: 'prime' });
@@ -601,12 +615,13 @@ function mount(el, ctx) {
     drawChips(); render(); S.ready = true;
   }
   async function load() {
-    if (S.demo) { setAll(demoTrades(), 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
+    if (S.demo) { await new Promise((r) => setTimeout(r, 0)); const D = demoTrades(); await new Promise((r) => setTimeout(r, 0)); setAll(D, 'DEMO: 10 fixture trades with made-up bars, to show the layout. Not real trades.'); return; }
     const feedLite = c.feed && (c.feed.lite || (c.feed.at || c.feed.board ? c.feed : null));
     const [tj, idx] = await Promise.all([getJSON(new URL('../trading/trades.json', S.base).href), getJSON(new URL('replay/index.json', S.base).href)]);
     if (idx && Array.isArray(idx.days)) S.replayIdx = new Set(idx.days.map((d) => d.day));
     let lite = feedLite;
     if (!lite && window.NQ_FEED && window.NQ_FEED.lite) lite = window.NQ_FEED.lite;
+    if (lite) await loadLive();
     const up = tj ? fromTradesJson(tj) : [], fd = lite ? fromFeed(lite, c.feed && c.feed.bars) : [];
     const rows = merge(up, fd);
     const parts = [];
@@ -616,7 +631,9 @@ function mount(el, ctx) {
     setAll(rows, line);
   }
   load().catch(() => { src.textContent = 'Could not load the trades.'; clear(list); list.appendChild(h('p', 'xj-none', 'No data right now: try again later.')); });
-  const api = { S, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
+  /** a newer PC feed: reload in place (no remount, no layout jump) */
+  const update = (feed) => { c.feed = feed; if (feed && Array.isArray(feed.candles)) { S.candles = feed.candles; DAYS.clear(); } if (!S.demo) load().catch(() => {}); };
+  const api = { S, update, ready: () => S.ready, open: openReplay, close: closeReplay, play, pause, seek: (p) => { if (S.R) { S.R.p = Math.max(0, Math.min(S.R.n - 1, p)); paint(); } }, share, render };
   return api;
 }
 

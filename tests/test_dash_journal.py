@@ -39,6 +39,10 @@ def static():
           and not re.search(r"#0ff\b|#00ffff|cyan|#8b4513|olive|#a52a2a", CSS + JS, re.I))
     check("a. reduced motion handled (CSS + JS)", "prefers-reduced-motion" in CSS and "REDUCE" in JS)
     check("a. the notes say they stay on this phone", "Saved on this phone only" in JS)
+    check("a. V5 budget: x-journal.js <= 60 KB, x-journal.css <= 20 KB", len(JS.encode()) <= 60000 and len(CSS.encode()) <= 20000, (len(JS.encode()), len(CSS.encode())))
+    check("a. V5 budget: no 3D in the lane (no perspective / rotateX / WebGL)", not re.search(r"perspective|rotate[XY]|webgl|three", CSS + JS, re.I))
+    check("a. livecore + sharecard load lazily (dynamic import)", "import('./livecore.js" in JS and "import('./sharecard.js" in JS
+          and not re.search(r"^import .*(livecore|sharecard)", JS, re.M))
     check("a. hook window.NQX.journal.mount", "window.NQX.journal" in JS and "mount" in JS)
 
 
@@ -67,6 +71,8 @@ def browser():
             p.goto(lab + "?demo=1")
             p.wait_for_function(ready, timeout=60000)
             p.wait_for_timeout(600)
+            lt = p.evaluate("""new Promise((res) => { const out = []; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => out.push(e.duration))).observe({ type: 'longtask', buffered: true }); } catch (e) {} setTimeout(() => res(out), 300); })""")
+            check("d. no task > 120 ms on load", all(x <= 120 for x in lt), lt)
             n = p.eval_on_selector_all(".xj-card", "a => a.length")
             check("b. demo: 10 cards, stamped DEMO", n == 10 and "DEMO" in p.inner_text(".xj-badge"), n)
             ts = p.evaluate("NQX.journal.last.S.view.map(t => t.t)")
@@ -139,6 +145,8 @@ def browser():
             p.goto(lab)
             p.wait_for_function(ready, timeout=60000)
             p.wait_for_timeout(1500)
+            cls = p.evaluate("""new Promise((res) => { let v = 0; try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) v += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {} setTimeout(() => res(v), 300); })""")
+            check("d. CLS < 0.05 (placeholders hold the final heights)", cls < 0.05, cls)
             S = p.evaluate("NQX.journal.last.S.all.map(t => ({src: t.src, acct: t.acct, day: t.etDay, id: t.id}))")
             check("c. real: the live rows only (no backtest / paper / BLITZ)", len(S) == 3 and all(x["src"] == "upload" for x in S), S)
             txt = p.inner_text("#journal")

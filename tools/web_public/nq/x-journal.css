@@ -17,7 +17,7 @@
 .xj-badge { margin-left: auto; padding: 4px 10px; border-radius: 999px; font: 800 11px/1.2 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid; }
 .xj-badge.real { color: var(--xj-mint); border-color: rgba(119, 219, 137, .6); box-shadow: 0 0 12px rgba(119, 219, 137, .3); }
 .xj-badge.demo { color: var(--xj-gold); border-color: rgba(241, 193, 75, .7); box-shadow: 0 0 12px rgba(241, 193, 75, .35); }
-.xj-src { margin: 6px 0 10px; font-size: 13px; color: var(--xj-dim); overflow-wrap: anywhere; }
+.xj-src { margin: 6px 0 10px; min-height: 2.7em; font-size: 13px; color: var(--xj-dim); overflow-wrap: anywhere; }
 .xj-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .xj-stat { padding: 8px 8px 7px; border-radius: 14px; background: rgba(0, 0, 0, .5); border: 1px solid var(--xj-l1); min-width: 0; }
 .xj-stat small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--xj-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -44,15 +44,14 @@
 .xj-month { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 4px 0; font: 800 12px system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--xj-gold); }
 .xj-month b { font-size: 13px; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 .xj-card { position: relative; padding: 12px; border-radius: 18px; border: 1px solid var(--xj-l1); background: linear-gradient(180deg, #1a1624, #0e0b15 70%); cursor: pointer; min-width: 0;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .04); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-  transform: perspective(900px) translateZ(0); }
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .04); transition: box-shadow .25s ease, border-color .25s ease; }
 .xj-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--xj-l2); }
 .xj-card.win::before { background: var(--xj-mint); box-shadow: 0 0 12px var(--xj-mint); }
 .xj-card.loss::before { background: var(--xj-red); box-shadow: 0 0 10px var(--xj-red); }
 .xj-card.flat::before { background: var(--xj-gold); }
 .xj-card.win { border-color: rgba(119, 219, 137, .35); }
-@media (hover: hover) { .xj-card:hover { border-color: var(--xj-glow); box-shadow: 0 0 0 1px rgba(157, 89, 238, .35), 0 0 30px rgba(157, 89, 238, .3), 0 14px 28px rgba(0, 0, 0, .6); transform: perspective(900px) rotateX(2deg) translateY(-2px); } }
-.xj-card:active { transform: perspective(900px) scale(.985); }
+@media (hover: hover) { .xj-card:hover { border-color: var(--xj-glow); box-shadow: 0 0 0 1px rgba(157, 89, 238, .35), 0 0 30px rgba(157, 89, 238, .3), 0 14px 28px rgba(0, 0, 0, .6); } }
+.xj-card:active { border-color: var(--xj-gold); }
 .xj-skel { min-height: 170px; background: linear-gradient(100deg, #0e0b15 30%, #1d1828 50%, #0e0b15 70%); background-size: 300% 100%; animation: xjsk 1.4s linear infinite; }
 @keyframes xjsk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .xj-ctop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -90,7 +89,7 @@
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: radial-gradient(90% 50% at 50% 0%, rgba(157, 89, 238, .28), transparent 70%), #000; color: #f4effb;
   font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; animation: xjin .28s ease-out; }
-@keyframes xjin { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes xjin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .xj-ov > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
 .xj-ovtop { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .xj-ovt { flex: 1; min-width: 0; }
