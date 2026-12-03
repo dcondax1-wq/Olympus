@@ -41,3 +41,12 @@ jumps), 340 ms + up to 280 ms by distance (pass `{ms}` to force). FOV kick + chr
 
 ## Debug
 `NQX.gl.stats()` adds `tier`, `tilt: [x, y, source]`.
+
+## Head 2 (16:20 ET): lead's fixes
+- TILT is frame's: when `NQX.tilt` exists (get() -> {x, y, sy}, on(fn)), x-gl subscribes and leans the world camera from it; it adds
+  NO deviceorientation / pointer tilt listener and writes no CSS vars (frame writes --nq-tx / --nq-ty / --nq-sy). `NQX.gl.tilt.enable()`
+  delegates to frame. x-gl's own listeners + --nqgl-tx/ty exist only on pages without NQX.tilt (lab-gl.html). Easing is time-based.
+- RENDER ON DEMAND: the world renders every frame only in a station flight; ~30 fps while something moves (input, tilt, scroll,
+  particles alive, a new price, lightning, content invalidate(ms)); a slow 8 fps drift otherwise; NO idle drift on software GL;
+  frozen while scrolling and after 20 s idle. Measured: idle ambient page, software GL, 10 s -> 0 frames, 0 ms long tasks.
+  World content that animates continuously should call c.invalidate(ms) (or set an emitter's rate, which keeps it awake).
