@@ -121,6 +121,8 @@ def part_b(br, origin):
       st: window.NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null })""")
     check("b. the rings are views of the ONE shared engine (lane gl): every card's ring row is a view (3d / poster), one page canvas",
           g["st"] is not None and all(m in ("3d", "blit", "direct", "poster", "wait") for m in g["modes"]) and len(g["modes"]) == 4, g)
+    nb = p.evaluate("""() => [...document.querySelectorAll('.xa-main')].map((m) => m.classList.contains('nqgl-drawn') || getComputedStyle(m.querySelector('.xa-rsvg')).visibility === 'visible')""")
+    check("b. never blank: every vault's room ring is either drawn by gl (nqgl-drawn) or its SVG poster is visible (a view off screen waits)", nb and all(nb), nb)
     AK.shot(p, "v7-accounts-390")
     p.click('.xa-vault[data-key="atlas"]')
     p.wait_for_timeout(500)

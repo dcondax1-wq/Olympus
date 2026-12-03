@@ -71,7 +71,7 @@
 .xa-ring { position: relative; z-index: 1; display: grid; justify-items: center; }
 .xa-main.nqgl-view > canvas { z-index: 0; }
 .xa-rsvg { overflow: visible; }
-.xa-main.xa-gl .xa-rsvg { visibility: hidden; }   /* gl draws the arcs and the rule tick (ringGauge ticks) */
+.xa-main.xa-gl.nqgl-drawn .xa-rsvg, .xa-main.xa-gl:not(.nqgl-view) .xa-rsvg { visibility: hidden; }   /* hide a poster only once gl has DRAWN that view (v7: views off screen wait), never blank   /* gl draws the arcs and the rule tick (ringGauge ticks) */
 .xa-rtrack { fill: var(--x-bg1); stroke: rgba(var(--x-violet-rgb), .4); stroke-width: 6; }   /* critic r3: a visible track (.4, like cockpit) */
 .xa-rarc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray var(--x-slow) var(--x-ease); }
 .xa-t-none .xa-rarc { opacity: .35; }
