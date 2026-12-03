@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Performance Room lab</title>
 <!-- DASH v5 lane "perf": mounts window.NQX.perf alone. ?demo=1 = the fixture (x-perf.fixture.json, EXAMPLE numbers); without it = the real feeds. -->
+<link rel="stylesheet" href="x-design.css?v=1"><!-- the v5 design system (lane design; not in this branch) -->
 <link rel="stylesheet" href="x-perf.css?v=1">
 <style>
   html, body { margin: 0; background: #000; color: #ebe9f1; }
@@ -18,6 +19,7 @@
 <body>
 <div class="lab-bar"><span>lab · x-perf</span><a id="swap" href="?demo=1">Show demo</a></div>
 <main id="room" aria-label="Performance room"></main>
+<script defer src="x-design.js?v=1"></script>
 <script src="x-perf.js?v=1"></script>
 <script>
 (function () {

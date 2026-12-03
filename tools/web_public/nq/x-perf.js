@@ -241,8 +241,12 @@
     });
     var hl = hist(list), hb = hist(filt === 'all' ? c.bt.LIT.concat(c.bt.ATLAS) : (INFO[filt] ? c.bt[INFO[filt].bot] : []));
     var eq = equity(list, accts.filter(function (a) { return filt === 'all' || a === filt; }));
-    return { accts: accts, acct: filt, list: list, all: c.live, stats: s, equity: eq, months: months(eq), splits: splits(list),
+    var out = { accts: accts, acct: filt, list: list, all: c.live, stats: s, equity: eq, months: months(eq), splits: splits(list),
       hist: { live: hl, bt: hb }, bots: bots, asof: asof, sources: srcAges(src, c, opt.now), seen: c.seen };
+    var live = out.sources.filter(function (x) { return x.n && x.ageS != null; }).sort(function (a, b) { return a.ageS - b.ageS; })[0];
+    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age } : null;
+    out.nAccts = filt === 'all' ? accts.length : 1;
+    return out;
   }
   function asOf(src, live) {
     var d = live.length ? live[live.length - 1].day : null;
@@ -296,6 +300,11 @@
   function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, String(at[k])); return e; }
   function tone(v) { return okN(v) ? (v > 0 ? 'up' : v < 0 ? 'dn' : 'flat') : 'flat'; }
   function card(title, kicker) { var c = h('section', 'xp-card'); var hd = h('div', 'xp-hd'); if (kicker) hd.appendChild(h('span', 'xp-kick', kicker)); hd.appendChild(h('h3', 'xp-h', title)); c.appendChild(hd); return c; }
+  // the data-age chip (design system x-age levels): every card says how old its numbers are
+  function ageChip(R, demo) {
+    var a = R && R.age, lvl = demo ? 'demo' : !a || a.ageS == null ? 'none' : a.ageS <= 2 * 86400 ? 'fresh' : a.ageS <= 7 * 86400 ? 'stale' : 'old';
+    return h('span', 'x-age x-age--' + lvl + ' xp-age xp-age--' + lvl, demo ? 'DEMO' : a ? 'to ' + md(a.to) + ' · ' + a.age : 'age unknown');
+  }
   function reduced() { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 
   function getJSON(u) {
@@ -328,7 +337,7 @@
     if (!el) return null;
     ctx = ctx || {};
     var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
-    el.classList.add('xp');
+    el.classList.add('xp'); el.classList.add('x-root');
     while (el.firstChild) el.removeChild(el.firstChild);
     el.appendChild(skeleton());
     var started = false;
@@ -347,6 +356,7 @@
 
     function draw() {
       var R = core.room(S.data || {}, { acct: S.acct });
+      S.R = R;
       while (el.firstChild) el.removeChild(el.firstChild);
       el.appendChild(head(R));
       if (!R.all.length) {
@@ -389,7 +399,8 @@
     function hero(R) {
       var s = R.stats, c = h('section', 'xp-hero');
       var big = h('div', 'xp-big ' + tone(s.net), money(s.net, true)); c.appendChild(big);
-      c.appendChild(h('div', 'xp-big-l', 'net live P&L, after costs' + (S.acct === 'all' ? ', all accounts' : ', ' + (INFO[S.acct] ? INFO[S.acct].name : ''))));
+      c.appendChild(h('div', 'xp-big-l', 'net live P&L after costs · ' + scopeWord(R).toLowerCase()));
+      c.appendChild(ageChip(R, S.demo));
       var row = h('div', 'xp-hero-row');
       [[money(s.perMonth, true), '$ a month pace'], [s.n + '', 'trades'], [s.winPct + '%', 'win rate'], [fmtR(s.avgR), 'avg R']].forEach(function (p) {
         var k = h('div', 'xp-hk'); k.appendChild(h('b', null, p[0])); k.appendChild(h('span', null, p[1])); row.appendChild(k);
@@ -401,7 +412,7 @@
 
     /* ----- equity + drawdown ----- */
     function equityCard(R) {
-      var c = card('Equity curve', '$ closed, by day'); c.classList.add('xp-wide');
+      var c = card('Equity curve', scopeWord(R) + ' · $ closed, by day'); c.classList.add('xp-wide'); c.firstChild.appendChild(ageChip(R, S.demo));
       var pts = R.equity, W = 360, H = 170, DH = 52, P = { l: 46, r: 10, t: 10, b: 18 };
       var lines = [{ key: 'cum', color: '#f1c14b', name: S.acct === 'all' ? 'All accounts' : (INFO[S.acct] ? INFO[S.acct].name : '') }];
       if (S.acct === 'all' && R.accts.length > 1) R.accts.forEach(function (a) { lines.push({ key: a, color: INFO[a] ? INFO[a].color : '#dacbf0', name: INFO[a] ? INFO[a].name : a }); });
@@ -466,7 +477,7 @@
 
     /* ----- calendar heatmap ----- */
     function calendarCard(R) {
-      var c = card('Daily P&L calendar', 'Mint = green day · red = red day');
+      var c = card('Daily P&L calendar', scopeWord(R) + ' · mint = green day, red = red day'); c.firstChild.appendChild(ageChip(R, S.demo));
       var max = 1; R.equity.forEach(function (p) { if (Math.abs(p.usd) > max) max = Math.abs(p.usd); });
       var det = h('div', 'xp-read');
       R.months.forEach(function (m) {
@@ -502,7 +513,7 @@
 
     /* ----- stats grid ----- */
     function statsCard(R) {
-      var s = R.stats, c = card('The numbers', md(s.from) + ' – ' + md(s.to) + ' · ' + s.spanDays + ' days');
+      var s = R.stats, c = card('The numbers', scopeWord(R) + ' · ' + md(s.from) + ' – ' + md(s.to) + ' · ' + s.spanDays + ' days'); c.firstChild.appendChild(ageChip(R, S.demo));
       var g = h('div', 'xp-grid4');
       var pf = s.pf == null ? (s.wins ? 'no loss yet' : '–') : s.pf.toFixed(2);
       [
@@ -517,7 +528,7 @@
 
     /* ----- splits ----- */
     function splitsCard(R) {
-      var c = card('Where the money comes from', 'Splits');
+      var c = card('Where the money comes from', 'Splits · ' + scopeWord(R)); c.firstChild.appendChild(ageChip(R, S.demo));
       var sp = R.splits;
       [['By account / bot', sp.bot, function (k) { return INFO[k] ? INFO[k].name : k; }],
         ['By entry hour (ET)', sp.hour, function (k) { var hh = +k; return (hh % 12 || 12) + (hh < 12 ? ' am' : ' pm'); }],
@@ -542,7 +553,7 @@
 
     /* ----- live vs backtest ----- */
     function vsCard(R) {
-      var c = card('Live vs backtest', 'Is it doing what the test said?'); c.classList.add('xp-wide');
+      var c = card('Live vs backtest', 'Per bot, every account it runs on'); c.classList.add('xp-wide'); c.firstChild.appendChild(ageChip(R, S.demo));
       R.bots.forEach(function (b) {
         var box = h('div', 'xp-vs'), top = h('div', 'xp-vs-top');
         top.appendChild(h('b', 'xp-vs-name', b.name));
@@ -577,7 +588,7 @@
 
     /* ----- R histogram ----- */
     function histCard(R) {
-      var c = card('R-multiple spread', 'How big the wins and losses are');
+      var c = card('R-multiple spread', scopeWord(R) + ' · how big wins and losses are'); c.firstChild.appendChild(ageChip(R, S.demo));
       var L = R.hist.live, B = R.hist.bt, W = 360, H = 150, P = { l: 8, r: 8, t: 16, b: 22 }, nb = L.bins.length, bw = (W - P.l - P.r) / nb;
       var mx = 0.05; L.bins.concat(B.bins).forEach(function (b) { if (b.pct > mx) mx = b.pct; });
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-hist', role: 'img', 'aria-label': 'R distribution: ' + L.n + ' live trades vs ' + B.n + ' backtest trades' });
@@ -608,10 +619,11 @@
       return f;
     }
 
+    function scopeWord(R) { return S.acct === 'all' ? 'Combined, ' + R.nAccts + ' account' + (R.nAccts === 1 ? '' : 's') : 'One account: ' + (INFO[S.acct] ? INFO[S.acct].name : ''); }
     function skeleton() {
       var s = h('div', 'xp-skel'); s.setAttribute('aria-busy', 'true');
       s.appendChild(h('div', 'xp-kick', 'Performance room'));
-      for (var i = 0; i < 4; i++) s.appendChild(h('div', 'xp-sk' + (i === 0 ? ' big' : '')));
+      for (var i = 0; i < 4; i++) s.appendChild(h('div', 'x-skel xp-sk' + (i === 0 ? ' x-skel--big big' : ' x-skel--line')));
       s.appendChild(h('p', 'xp-hint', 'Reading the trade feeds…'));
       return s;
     }

@@ -46,6 +46,9 @@ def static():
     css = open(os.path.join(NQ, "x-perf.css"), encoding="utf-8").read()
     check("a. x-perf.css: the palette (#000, #9d59ee, #f1c14b, #77db89) + reduced motion + 44 px taps",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height: 44px" in css)
+    check("a. V5 budget: x-perf.js <= 60 KB, x-perf.css <= 20 KB, no 3D (no WebGL / perspective)",
+          os.path.getsize(os.path.join(NQ, "x-perf.js")) <= 60000 and os.path.getsize(os.path.join(NQ, "x-perf.css")) <= 20000
+          and not re.search(r"webgl|THREE\.|perspective\(|rotate[XY]\(", js + css, re.I))
     fx = json.load(open(os.path.join(NQ, "x-perf.fixture.json"), encoding="utf-8"))
     check("a. fixture: demo: true + EXAMPLE note", fx.get("demo") is True and "EXAMPLE" in fx.get("note", ""))
     raw = open(os.path.join(NQ, "x-perf.fixture.json"), encoding="utf-8").read()
@@ -136,7 +139,7 @@ READ = """() => { const q = (s) => [...document.querySelectorAll(s)];
   const small = q('a,button').filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.className + ':' + e.textContent.trim().slice(0, 20));
   return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
     demo: q('.xp-demo').map((e) => e.textContent), cards: q('.xp-card .xp-h').map((e) => e.textContent), big: (document.querySelector('.xp-big') || {}).textContent,
-    tabs: q('.xp-tab').map((e) => e.textContent), cells: q('.xp-cc.up,.xp-cc.dn').length, pills: q('.xp-pill').map((e) => e.textContent),
+    ages: q('.xp-age').length, scope: (document.querySelector('.xp-big-l') || {}).textContent, tabs: q('.xp-tab').map((e) => e.textContent), cells: q('.xp-cc.up,.xp-cc.dn').length, pills: q('.xp-pill').map((e) => e.textContent),
     read: (document.querySelector('.xp-eqwrap + .xp-legend + .xp-read') || {}).textContent, warn: q('.xp-warn').length, foot: (document.querySelector('.xp-foot') || {}).textContent,
     small, text: document.body.innerText }; }"""
 
@@ -207,10 +210,10 @@ def browser(shots=False):
         d = out[k]
         check(f"c. {k}: DEMO banner, every section, 2 accounts + All tabs, 2 verdict pills, calendar cells, scrub + calendar tap read out",
               d["demo"] and "DEMO" in d["demo"][0] and d["cards"] == sections and d["tabs"] == ["All accounts", "Zlarior 50K", "ATLAS 25K"] and len(d["pills"]) == 2
-              and d["cells"] >= 20 and "total" in d["scrub"] and "ET" in d["cal"] and d["tabbed"][0] == "ATLAS 25K" and "ATLAS 25K" in d["tabbed"][1], d)
+              and d["cells"] >= 20 and d["ages"] >= 7 and "combined, 2 accounts" in d["scope"] and "total" in d["scrub"] and "ET" in d["cal"] and d["tabbed"][0] == "ATLAS 25K" and "one account: atlas 25k" in d["tabbed"][1], d)
     r = out["real-390"]
     check("c. real feeds: no DEMO banner, a real net $, every section, the < 30 trades warning, sources with age",
-          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["cards"] == sections and r["warn"] >= 1 and "days old" in r["foot"] and "Week review" in r["foot"], (r["demo"], r["big"], r["cards"], r["foot"]))
+          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["cards"] == sections and r["warn"] >= 1 and r["ages"] >= 7 and "days old" in r["text"] and "days old" in r["foot"] and "Week review" in r["foot"], (r["demo"], r["big"], r["cards"], r["foot"]))
     n = out["nodata-390"]
     check("c. no live files: falls back to the fixture and says the live files did not load", n["demo"] and "did not load" in n["demo"][0], n["demo"])
 
