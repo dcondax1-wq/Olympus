@@ -156,3 +156,11 @@
 .xp-age--demo { color: #000; background: var(--xp-gold); border-color: var(--xp-gold); }
 .xp-skel { min-height: 320px; }
 .xp-hd .xp-kick { letter-spacing: .06em; font-size: 10.5px; }
+.xp-last { margin-top: 6px; font-size: 13px; color: var(--xp-soft); }
+/* design kit underneath: the room keeps its own spacing, chips stay 44 px */
+.xp .x-card.xp-card, .xp .x-card.xp-hero { padding: 14px 14px 12px; }
+.xp .x-chip.xp-tab { min-height: 44px; } .xp .x-chip.xp-demo { display: block; white-space: normal; border-radius: 12px; }
+.xp .x-grid.xp-grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .xp .x-grid.xp-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.xp { grid-template-columns: minmax(0, 1fr); } .xp > * { min-width: 0; } .xp-tabs { max-width: 100%; }
+@media (min-width: 900px) { .xp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -18,7 +18,7 @@
   };
   var INFO = {
     z50k: { name: 'Zlarior 50K', bot: 'LIT', botName: 'Zlarior', color: '#9d59ee' },
-    atlas25: { name: 'ATLAS 25K', bot: 'ATLAS', botName: 'ATLAS', color: '#77db89' },
+    atlas25: { name: 'ATLAS 25K', bot: 'ATLAS', botName: 'ATLAS', color: '#77db89', only: true },
     z25k2: { name: 'Zlarior 25K #2', bot: 'LIT', botName: 'Zlarior', color: '#c9a7f5' },
     rapid: { name: 'Rapid EOD 25K', bot: 'LIT', botName: 'Zlarior', color: '#dacbf0' }
   };
@@ -30,6 +30,7 @@
   function okN(x) { return typeof x === 'number' && isFinite(x); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function arr(x) { return Array.isArray(x) ? x : []; }
+  function botTag(b) { var s = String(b || '').toUpperCase(); return s === 'LIT' || s === 'ZLARIOR' ? 'LIT' : s === 'ATLAS' ? 'ATLAS' : null; }
   function acctKey(id) { var s = String(id || '').toLowerCase(); if (!s || HIDE.test(s)) return null; return ACCT[s] || null; }
 
   var fmtET = null;
@@ -74,7 +75,7 @@
           if (!isObj(t) || (t.mode && t.mode !== 'live')) return;
           var inM = hmMin(t.in_hm), outM = hmMin(t.out_hm), mins = inM != null && outM != null ? (outM - inM + 1440) % 1440 : null;
           put({ acct: ak, day: t.day, t: okN(t.in_t) ? t.in_t : null, hm: t.in_hm || '', mins: mins, usd: t.usd, r: okN(t.r) ? t.r : null,
-            side: t.side || '', exit: t.exit || '', qty: okN(t.qty) ? t.qty : null }, 'wr');
+            side: t.side || '', exit: t.exit || '', qty: okN(t.qty) ? t.qty : null, bot: botTag(t.bot) }, 'wr');
         });
       });
     });
@@ -90,10 +91,17 @@
       if (t.src !== 'live') return;
       var ak = acctKey(t.ak) || acctKey(t.acct); if (!ak) return;
       put({ acct: ak, day: t.day, t: okN(t.t) ? t.t : null, hm: t.hm || '', mins: okN(t.xt) && okN(t.t) ? Math.round((t.xt - t.t) / 60) : null,
-        usd: t.usd, r: okN(t.r) ? t.r : null, side: t.side || '', exit: t.k || '', qty: okN(t.q) ? t.q : null }, 'trades');
+        usd: t.usd, r: okN(t.r) ? t.r : null, side: t.side || '', exit: t.k || '', qty: okN(t.q) ? t.q : null, bot: botTag(t.bot) }, 'trades');
     });
     // the PC's newest fills (status post ext "at": [in_t, out_t, side, qty, ., ., ., exit, usd, r])
-    var lite = src.lite;
+    var lite = src.lite, tags = {};
+    // the PC's board trades name the bot of a fill: "lit" = Zlarior's own book on the 50K, "atlas" = the ATLAS 25K. Matched on
+    // account + entry minute + $; a fill they do not name (the combo copies on the other accounts) stays untagged
+    var BOOK = { LIT: 'z50k', ATLAS: 'atlas25' };
+    arr(isObj(lite) && isObj(lite.board) && lite.board.trades).concat(arr(isObj(lite) && lite.board_trades)).forEach(function (b) {
+      if (!isObj(b) || !okN(b.entry_t) || b.src === 'paper' || b.open) return;
+      var g = botTag(b.acct); if (g && okN(b.usd)) tags[BOOK[g] + '|' + Math.round(b.entry_t / 60) + '|' + r2(b.usd)] = g;
+    });
     arr(isObj(lite) && isObj(lite.at) && lite.at.a).forEach(function (a) {
       if (!isObj(a)) return;
       var ak = acctKey(a.id); if (!ak) return;
@@ -102,7 +110,7 @@
         if (+r[3] === 1 && +r[1] - +r[0] <= 600 && r[8] === 0) return;            // keep-alive
         var e = et(+r[0]); if (!e) return;
         put({ acct: ak, day: cmeDay(e), t: +r[0], hm: e.hm, mins: Math.round((+r[1] - +r[0]) / 60), usd: r[8], r: okN(r[9]) ? r[9] : null,
-          side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null }, 'pc');
+          side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null, bot: tags[ak + '|' + Math.round(+r[0] / 60) + '|' + r2(r[8])] || null }, 'pc');
       });
     });
     var live = order.map(function (k) { return map[k]; });
@@ -110,7 +118,7 @@
       var e = okN(t.t) ? et(t.t) : null;
       t.hour = e ? e.hour : (hmMin(t.hm) != null ? Math.floor(hmMin(t.hm) / 60) : null);
       if (!t.hm && e) t.hm = e.hm;
-      t.bot = INFO[t.acct] ? INFO[t.acct].bot : '';
+      if (!t.bot) t.bot = INFO[t.acct] && INFO[t.acct].only ? INFO[t.acct].bot : '?';   // combo accounts (LIT + ATLAS): no tag = untagged
     });
     live.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : (a.t || 0) - (b.t || 0); });
     bt.LIT.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
@@ -195,7 +203,8 @@
   function splits(list) {
     var hrs = {}; arr(list).forEach(function (t) { if (okN(t.hour)) hrs[t.hour] = 1; });
     return {
-      bot: split(list, function (t) { return t.acct; }),
+      bot: split(list, function (t) { return t.bot; }, ['LIT', 'ATLAS', '?'].filter(function (b) { return arr(list).some(function (t) { return t.bot === b; }); })),
+      acct: split(list, function (t) { return t.acct; }),
       hour: split(list, function (t) { return okN(t.hour) ? t.hour : null; }, Object.keys(hrs).map(Number).sort(function (a, b) { return a - b; })),
       dow: split(list, function (t) { return DOW[dayDow(t.day)]; }, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
     };
@@ -299,7 +308,7 @@
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; }
   function sv(tag, at) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, String(at[k])); return e; }
   function tone(v) { return okN(v) ? (v > 0 ? 'up' : v < 0 ? 'dn' : 'flat') : 'flat'; }
-  function card(title, kicker) { var c = h('section', 'xp-card'); var hd = h('div', 'xp-hd'); if (kicker) hd.appendChild(h('span', 'xp-kick', kicker)); hd.appendChild(h('h3', 'xp-h', title)); c.appendChild(hd); return c; }
+  function card(title, kicker) { var c = h('section', 'x-card xp-card'); var hd = h('div', 'x-card__head xp-hd'); if (kicker) hd.appendChild(h('span', 'x-k xp-kick', kicker)); hd.appendChild(h('h3', 'x-card__title xp-h', title)); c.appendChild(hd); return c; }
   // the data-age chip (design system x-age levels): every card says how old its numbers are
   function ageChip(R, demo) {
     var a = R && R.age, lvl = demo ? 'demo' : !a || a.ageS == null ? 'none' : a.ageS <= 2 * 86400 ? 'fresh' : a.ageS <= 7 * 86400 ? 'stale' : 'old';
@@ -325,7 +334,8 @@
       f.trades ? f.trades : early('../trading/trades.json', base),
       f.wr ? f.wr : getJSON(base + 'week_review.json'),
       f.edge ? f.edge : early('../edge.json', base),
-      f.lite ? f.lite : (F && F.latest ? withTimeout(Promise.resolve().then(function () { return F.latest(); }).catch(function () { return null; }), 8000) : null)
+      f.lite ? f.lite : F && F.latest ? withTimeout(Promise.resolve().then(function () { return F.latest(); }).catch(function () { return null; }), 8000)
+        : root.PC_FEED && root.PC_FEED.fetchLatest ? withTimeout(Promise.resolve().then(function () { return root.PC_FEED.fetchLatest({ feedUrl: base + '../status_feed.json' }); }).catch(function () { return null; }), 12000) : null
     ]).then(function (a) {
       var src = { trades: a[0], wr: a[1], edge: a[2], lite: a[3] };
       if (!a[0] && !a[1] && !a[3]) return getJSON(base + 'x-perf.fixture.json').then(function (x) { return { src: isObj(x) ? x : {}, demo: true, fellBack: true }; });
@@ -377,7 +387,7 @@
 
     function head(R) {
       var w = h('header', 'xp-top');
-      if (S.demo) { var b = h('div', 'xp-demo', S.fellBack ? 'DEMO: the live files did not load, so these are EXAMPLE numbers, not real.' : 'DEMO: example numbers from the fixture, not real.'); b.setAttribute('role', 'status'); w.appendChild(b); }
+      if (S.demo) { var b = h('div', 'x-chip x-chip--gold xp-demo', S.fellBack ? 'DEMO: the live files did not load, so these are EXAMPLE numbers, not real.' : 'DEMO: example numbers from the fixture, not real.'); b.setAttribute('role', 'status'); w.appendChild(b); }
       w.appendChild(h('div', 'xp-kick', 'Performance room'));
       w.appendChild(h('h2', 'xp-title', 'Live results vs the backtest'));
       var s = R.stats;
@@ -385,7 +395,7 @@
       if (R.accts.length > 1) {
         var tabs = h('div', 'xp-tabs'); tabs.setAttribute('role', 'tablist');
         ['all'].concat(R.accts).forEach(function (a) {
-          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All accounts' : (INFO[a] ? INFO[a].name : a));
+          var bt = h('button', 'x-chip xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All accounts' : (INFO[a] ? INFO[a].name : a));
           bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', S.acct === a ? 'true' : 'false');
           bt.addEventListener('click', function () { S.acct = a; S.scrub = null; S.cal = null; draw(); });
           tabs.appendChild(bt);
@@ -397,9 +407,11 @@
     }
 
     function hero(R) {
-      var s = R.stats, c = h('section', 'xp-hero');
-      var big = h('div', 'xp-big ' + tone(s.net), money(s.net, true)); c.appendChild(big);
+      var s = R.stats, c = h('section', 'x-card x-card--raise xp-hero');
+      var big = h('div', 'x-big x-num xp-big ' + tone(s.net) + (s.net > 0 ? ' is-up' : s.net < 0 ? ' is-dn' : ''), money(s.net, true)); c.appendChild(big);
       c.appendChild(h('div', 'xp-big-l', 'net live P&L after costs · ' + scopeWord(R).toLowerCase()));
+      var lt = R.list.length ? R.list[R.list.length - 1] : null;
+      if (lt) c.appendChild(h('div', 'xp-last', 'Last closed trade: ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day) + (lt.hm ? ', ' + lt.hm + ' ET' : '') + ' · ' + money(lt.usd, true) + ' on ' + (INFO[lt.acct] ? INFO[lt.acct].name : '')));
       c.appendChild(ageChip(R, S.demo));
       var row = h('div', 'xp-hero-row');
       [[money(s.perMonth, true), '$ a month pace'], [s.n + '', 'trades'], [s.winPct + '%', 'win rate'], [fmtR(s.avgR), 'avg R']].forEach(function (p) {
@@ -514,14 +526,14 @@
     /* ----- stats grid ----- */
     function statsCard(R) {
       var s = R.stats, c = card('The numbers', scopeWord(R) + ' · ' + md(s.from) + ' – ' + md(s.to) + ' · ' + s.spanDays + ' days'); c.firstChild.appendChild(ageChip(R, S.demo));
-      var g = h('div', 'xp-grid4');
+      var g = h('div', 'x-grid xp-grid4');
       var pf = s.pf == null ? (s.wins ? 'no loss yet' : '–') : s.pf.toFixed(2);
       [
         ['Trades', s.n, 'flat'], ['Trades / week', s.perWeek, 'flat'], ['Win rate', s.winPct + '%', 'flat'], ['Profit factor', pf, s.pf == null ? 'flat' : s.pf >= 1 ? 'up' : 'dn'],
         ['Avg win', money(s.avgWin, true), 'up'], ['Avg loss', money(s.avgLoss), 'dn'], ['Per trade (expectancy)', money(s.exp, true), tone(s.exp)], ['Max drawdown', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
         ['Best day', s.best ? money(s.best.usd, true) + ' · ' + md(s.best.day) : '–', 'up'], ['Worst day', s.worst ? money(s.worst.usd, true) + ' · ' + md(s.worst.day) : '–', s.worst && s.worst.usd < 0 ? 'dn' : 'flat'],
         ['Avg time in trade', mins(s.avgMins), 'flat'], ['$ a month (pace)', money(s.perMonth, true), tone(s.perMonth)]
-      ].forEach(function (k) { var t = h('div', 'xp-stat'); t.appendChild(h('span', 'xp-sl', k[0])); t.appendChild(h('b', 'xp-sv ' + k[2], k[1])); g.appendChild(t); });
+      ].forEach(function (k) { var t = h('div', 'x-metric xp-stat' + (k[2] === 'up' ? ' is-up' : k[2] === 'dn' ? ' is-dn' : '')); t.appendChild(h('span', 'x-metric__k xp-sl', k[0])); t.appendChild(h('b', 'x-metric__v x-num xp-sv ' + k[2], k[1])); g.appendChild(t); });
       c.appendChild(g);
       return c;
     }
@@ -530,7 +542,8 @@
     function splitsCard(R) {
       var c = card('Where the money comes from', 'Splits · ' + scopeWord(R)); c.firstChild.appendChild(ageChip(R, S.demo));
       var sp = R.splits;
-      [['By account / bot', sp.bot, function (k) { return INFO[k] ? INFO[k].name : k; }],
+      [['By bot (the trade\'s own tag)', sp.bot, function (k) { return k === 'LIT' ? 'Zlarior (LIT)' : k === 'ATLAS' ? 'ATLAS' : 'Untagged'; }],
+        ['By account', sp.acct, function (k) { return INFO[k] ? INFO[k].name : k; }],
         ['By entry hour (ET)', sp.hour, function (k) { var hh = +k; return (hh % 12 || 12) + (hh < 12 ? ' am' : ' pm'); }],
         ['By weekday', sp.dow, function (k) { return k; }]].forEach(function (blk) {
         c.appendChild(h('h4', 'xp-h4', blk[0]));
@@ -547,7 +560,7 @@
         });
         c.appendChild(list);
       });
-      c.appendChild(h('p', 'xp-hint', 'Right column: trades · win rate. With this few trades a split is a story, not a rule.'));
+      c.appendChild(h('p', 'xp-hint', 'Right column: trades · win rate. Zlarior\'s accounts also run ATLAS (combo), so one account can hold both bots; a PC fill with no bot tag shows as Untagged and stays out of the live-vs-backtest check. With this few trades a split is a story, not a rule.'));
       return c;
     }
 
@@ -621,7 +634,7 @@
 
     function scopeWord(R) { return S.acct === 'all' ? 'Combined, ' + R.nAccts + ' account' + (R.nAccts === 1 ? '' : 's') : 'One account: ' + (INFO[S.acct] ? INFO[S.acct].name : ''); }
     function skeleton() {
-      var s = h('div', 'xp-skel'); s.setAttribute('aria-busy', 'true');
+      var s = h('div', 'x-card xp-skel'); s.setAttribute('aria-busy', 'true');
       s.appendChild(h('div', 'xp-kick', 'Performance room'));
       for (var i = 0; i < 4; i++) s.appendChild(h('div', 'x-skel xp-sk' + (i === 0 ? ' x-skel--big big' : ' x-skel--line')));
       s.appendChild(h('p', 'xp-hint', 'Reading the trade feeds…'));

@@ -79,7 +79,10 @@ const R = C.room({ trades: tj, wr, lite, edge: { built: '2026-11-07T12:00:00Z', 
 out.days = R.all.map((t) => t.acct + ' ' + t.day + ' ' + t.usd);
 out.s = R.stats; out.eq = R.equity.map((p) => [p.day, p.cum, p.dd]);
 out.months = R.months.map((m) => [m.label, m.usd, m.n, m.weeks.length, m.weeks[0].filter(Boolean)[0].day]);
-out.bot = R.splits.bot; out.dow = R.splits.dow.map((x) => [x.key, x.n, x.usd]); out.hour = R.splits.hour.map((x) => [x.key, x.n]);
+out.bot = R.splits.acct; out.botTag = R.splits.bot.map((x) => [x.key, x.n]);
+const lite2 = { board: { trades: [{ acct: 'lit', entry_t: ts('2026-11-05', '03:00'), usd: 100, src: 'live' }] }, at: { t: 1, a: [{ id: 'mffu50k_eval', tr: [[ts('2026-11-05', '03:00'), ts('2026-11-05', '03:20'), 1, 1, 0, 0, 0, 'TARGET', 100, 1]] },
+  { id: 'b25k_2', tr: [[ts('2026-11-05', '03:00'), ts('2026-11-05', '03:20'), 1, 1, 0, 0, 0, 'TARGET', 100, 1]] }] } };
+out.tag2 = C.room({ lite: lite2 }).all.map((t) => t.acct + ':' + t.bot); out.dow = R.splits.dow.map((x) => [x.key, x.n, x.usd]); out.hour = R.splits.hour.map((x) => [x.key, x.n]);
 out.hist = R.hist.live.bins.map((b) => b.n); out.bth = R.hist.bt.n;
 out.bots = R.bots.map((b) => [b.bot, b.live.n, b.bt.n, b.verdict.word, b.verdict.early, !!b.verdict.warn, b.ref.map((r) => r.label)]);
 out.src = R.sources.map((s) => [s.name, s.n, s.to, s.age]);
@@ -119,9 +122,11 @@ def node():
     check("b. splits: by account, weekday (Mon-Fri), hour (ET)",
           [x["key"] for x in o["bot"]] == ["atlas25", "z50k"] and o["dow"] == [["Mon", 2, -450], ["Tue", 1, 1200], ["Wed", 1, -200], ["Thu", 1, 600], ["Fri", 1, -300]]
           and o["hour"] == [[3, 1], [4, 1], [9, 1], [10, 2], [18, 1]], (o["bot"], o["dow"], o["hour"]))
+    check("b. bot split by the trade's own tag (combo accounts untagged without one); PC fill tagged by the board's lit book on the 50K only",
+          o["botTag"] == [["LIT", 2], ["ATLAS", 3], ["?", 1]] and o["tag2"] == ["z50k:LIT", "z25k2:?"], (o["botTag"], o["tag2"]))
     check("b. R histogram: -1R x4, 3R bucket x2 (2.5R + 3R); backtest kept apart", o["hist"] == [4, 0, 0, 0, 2, 0, 0, 0, 0, 0] and o["bth"] == 3, o["hist"])
     check("b. live vs backtest per bot: LIT 3 live / 2 bt, ATLAS 2 / 1, early read + warning under 30, published refs (edge check)",
-          o["bots"][0][:3] == ["LIT", 3, 2] and o["bots"][1][:3] == ["ATLAS", 3, 1] and o["bots"][0][4] is True and o["bots"][0][5] is True
+          o["bots"][0][:3] == ["LIT", 2, 2] and o["bots"][1][:3] == ["ATLAS", 3, 1] and o["bots"][0][4] is True and o["bots"][0][5] is True
           and o["bots"][0][6] == ["Edge check, last 40 sessions"] and o["bots"][1][6] == ["Backtest 2026 (research)"], o["bots"])
     check("b. verdict in R: on track / above / below / no trades; 40 trades = not early", o["v"] == ["on track", "above", "below", "no trades", False], o["v"])
     check("b. sources with counts + age", [x[1] for x in o["src"]] == [2, 3, 3, None] and o["src"][0][3] == "20 h old", o["src"])
@@ -166,7 +171,7 @@ def browser(shots=False):
                 pg = ctx.new_page()
                 errs, sends = [], []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
-                pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not r.url.startswith(base)) else None)
+                pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
                 if kill:
                     for pat in ("**/trades.json", "**/week_review.json", "**/edge.json"):
                         pg.route(pat, lambda route: route.fulfill(status=404, body="no"))
@@ -208,9 +213,9 @@ def browser(shots=False):
     sections = ["Equity curve", "Daily P&L calendar", "The numbers", "Where the money comes from", "R-multiple spread", "Live vs backtest"]
     for k in ("demo-390", "demo-1440"):
         d = out[k]
-        check(f"c. {k}: DEMO banner, every section, 2 accounts + All tabs, 2 verdict pills, calendar cells, scrub + calendar tap read out",
-              d["demo"] and "DEMO" in d["demo"][0] and d["cards"] == sections and d["tabs"] == ["All accounts", "Zlarior 50K", "ATLAS 25K"] and len(d["pills"]) == 2
-              and d["cells"] >= 20 and d["ages"] >= 7 and "combined, 2 accounts" in d["scope"] and "total" in d["scrub"] and "ET" in d["cal"] and d["tabbed"][0] == "ATLAS 25K" and "one account: atlas 25k" in d["tabbed"][1], d)
+        check(f"c. {k}: DEMO banner, every section, 4 accounts + All tabs, 2 verdict pills, calendar cells, scrub + calendar tap read out",
+              d["demo"] and "DEMO" in d["demo"][0] and d["cards"] == sections and d["tabs"] == ["All accounts", "Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"] and len(d["pills"]) == 2
+              and d["cells"] >= 20 and d["ages"] >= 7 and "combined, 4 accounts" in d["scope"] and "total" in d["scrub"] and "ET" in d["cal"] and d["tabbed"][0] == "ATLAS 25K" and "one account: atlas 25k" in d["tabbed"][1], d)
     r = out["real-390"]
     check("c. real feeds: no DEMO banner, a real net $, every section, the < 30 trades warning, sources with age",
           not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["cards"] == sections and r["warn"] >= 1 and r["ages"] >= 7 and "days old" in r["text"] and "days old" in r["foot"] and "Week review" in r["foot"], (r["demo"], r["big"], r["cards"], r["foot"]))
