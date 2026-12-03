@@ -13,7 +13,7 @@
   function more() {
     if (D.querySelector('link[data-x-more], link[href*="x-design-more.css"]')) return;
     var l = D.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-x-more', '1');
-    l.href = ME ? ME.replace(/x-design\.js(\?.*)?$/, 'x-design-more.css?v=1') : 'x-design-more.css?v=1';
+    l.href = ME ? ME.replace(/x-design\.js(\?.*)?$/, 'x-design-more.css?v=2') : 'x-design-more.css?v=2';
     (D.head || D.documentElement).appendChild(l);
   }
 
