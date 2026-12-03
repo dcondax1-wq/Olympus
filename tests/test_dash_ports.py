@@ -72,7 +72,7 @@ const out = {};
     await p.waitForSelector('.xp-port');
     await p.waitForTimeout(500);
     out.a = await p.evaluate(() => window.__ports.ports().map((x) => ({ id: x.id, state: x.state, label: x.label, value: x.value, parts: x.parts || null })));
-    out.a_head = await p.textContent('.xp-head');
+    out.a_head = await p.evaluate(() => { const h = document.querySelector('.xp-head').cloneNode(true), n = h.querySelector('.xp-score-n'); n.textContent = n.getAttribute('data-n'); return h.textContent; });
     out.a_errs = errs; out.a_methods = [...new Set(methods)];
     out.a_scroll = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     // tap: the trades port opens what it feeds + why
@@ -108,7 +108,7 @@ const out = {};
       const el = document.getElementById('ports');
       window.__ports2 = window.NQX.ports.mount(el, { now, raw: { lite, health: { built_t: now / 1000 - 600, status: 'amber', say: 'BLITZ acctc MFFU1234567 behind' } } });
     }, [+now, fresh(300, { pc_verdict: { say: 'BLITZ armed on MFFUEVAL123456789' }, ck: { srv: 1, nt: [1, 1, 1], acc: [['acctc', 1], ['MFFU987654321', 1]] } })]);
-    out.b_text = await p.textContent('#ports');
+    out.b_text = await p.evaluate(() => { const c = document.getElementById('ports').cloneNode(true); c.querySelectorAll('.x-odo').forEach((x) => { x.textContent = x.getAttribute('data-n') || ''; }); return c.textContent; });
     out.b_health = await p.evaluate((now) => window.NQX.ports.health({ now, noStreams: true, feed: { json: (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null), pc: { cached: () => null, latest: () => Promise.resolve(null) } } }), +now);
     out.b_errs = errs;
   }
@@ -123,6 +123,14 @@ const out = {};
     await d.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now, { waitUntil: 'load' });
     await d.p.waitForSelector('.xp-port');
     out.c_scroll = await d.p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    // without x-design v6 (the lane's own look): still every port, no sideways scroll
+    const k = await page(390, 844);
+    await k.p.goto(base + 'nq/lab-ports.html?nopc=1&nokit=1&now=' + now, { waitUntil: 'load' });
+    await k.p.waitForSelector('.xp-port');
+    out.c_nokit = await k.p.evaluate(() => [document.querySelectorAll('.xp-port').length, document.documentElement.scrollWidth - innerWidth, !!document.querySelector('.xp-nokit')]);
+    out.c_kit = await page(390, 844).then(async (q) => { await q.p.goto(base + 'nq/lab-ports.html?nopc=1&now=' + now); await q.p.waitForSelector('.xp-port');
+      return q.p.evaluate(() => ({ kit: !!(window.NQX.design && window.NQX.design.card), pills: document.querySelectorAll('.xp-port .x-pill').length, ages: document.querySelectorAll('.xp-port .x-age').length,
+        staleChip: [...document.querySelectorAll('.xp-port[data-port="trades"] .x-age')].map((x) => x.textContent)[0] || null })); });
     if (shots) await d.p.screenshot({ path: shots + '/03-ports-1440.png', fullPage: true });
   }
   // shots: a live PC (post 4 min old, NT connect-on-startup off) on the real files
@@ -133,13 +141,13 @@ const out = {};
     await p.evaluate(([now, lite]) => {
       const C = window.NQX.ports.core, T = [];
       for (let i = 0; i < 48; i++) T.push(now / 1000 - 43200 + i * 900 + 40);
-      Promise.all(['brief.json', 'econ_calendar.json', 'weekahead.json', 'hubs/liquidity.json', 'ports.json', 'lit_regime.json', 'bias.json', '../trading/trades.json', 'week_review.json', 'data_health.json', '../home.json']
+      Promise.all(['brief.json', 'econ_calendar.json', 'weekahead.json', 'hubs/liquidity.json', 'ports.json', 'lit_regime.json', 'bias.json', '../trading/trades.json', 'week_review.json', 'data_health.json', '../home.json', 'december.json']
         .map((u) => fetch(u).then((r) => r.json()))).then((v) => {
-        const [brief, econ, week, liq, vol, regime, bias, trades, review, health, home] = v;
-        window.NQX.ports.mount(document.getElementById('ports'), { now, raw: { lite, bars: { rt: now / 1000 - 400, b: new Array(720) }, brief, econ, week, liq, vol, regime, bias, trades, review, health, home,
+        const [brief, econ, week, liq, vol, regime, bias, trades, review, health, home, dec] = v;
+        window.NQX.ports.mount(document.getElementById('ports'), { now, raw: { lite, bars: { rt: now / 1000 - 400, b: new Array(720) }, brief, econ, week, liq, vol, regime, bias, trades, review, health, home, dec,
           site: { ver: 'v243', ms: now - 3600e3 }, arrivals: { pc: T, nt: T, bars: T.slice(8) } } });
       });
-    }, [+now, fresh(240, { ck: { srv: 1, nt: [1, 1, 0] } })]);
+    }, [+now, fresh(240, { ck: { srv: 1, nt: [1, 1, 0] }, tr: { on: true, d: 312, of: 60, l: '2026-12-02', h: 0, e: 0 } })]);
     await p.waitForTimeout(800);
     await p.screenshot({ path: shots + '/02-ports-390-live-pc.png', fullPage: true });
     await p.screenshot({ path: shots + '/00-ports-390-first-screen.png' });
@@ -197,6 +205,13 @@ def main():
     check("b no console error", not o["b_errs"], o["b_errs"])
     check("c reduced motion: no SVG pulses", o["c_pulses"] == 0, o["c_pulses"])
     check("c no console error (reduced)", not o["c_errs"], o["c_errs"])
+    check("c fallback look (no x-design): 15 ports, no sideways scroll", o["c_nokit"][0] == 15 and o["c_nokit"][1] <= 0 and o["c_nokit"][2], o["c_nokit"])
+    kit = o["c_kit"]
+    if kit["kit"]:
+        check("c v6 kit: one pill + one design age chip per port", kit["pills"] == 15 and kit["ages"] == 15, kit)
+        check("c v6 kit: stale chip carries the date", kit["staleChip"] == "STALE Nov 18", kit)
+    else:
+        print("SKIP c v6 kit checks (x-design v6 not on this checkout)")
     check("c no sideways scroll at 1440", o["c_scroll"] <= 0, o["c_scroll"])
     js = open(os.path.join(NQ, "x-ports.js"), encoding="utf-8").read()
     css = open(os.path.join(NQ, "x-ports.css"), encoding="utf-8").read()

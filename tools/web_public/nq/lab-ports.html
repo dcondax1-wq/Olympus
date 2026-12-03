@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <!-- DASH v6 lab (dash-ports 2026-12-03): the Data Ports section alone, on the site's REAL files (brief.json, ports.json, trades.json ...)
-     and the PC's real ntfy posts. ?now=<epoch ms> pins the clock (tests). ?nopc=1 skips the PC post (no network). Not linked from anywhere. -->
+     and the PC's real ntfy posts. ?now=<epoch ms> pins the clock (tests). ?nopc=1 skips the PC post (no network). ?nokit=1 = without x-design v6 (the lane's own fallback look). Not linked from anywhere. -->
+<link rel="stylesheet" href="x-design.css?v=6">
 <link rel="stylesheet" href="x-ports.css?v=1">
 <style>
   html, body { background: #000; color: #ebe9f1; }
@@ -18,11 +19,11 @@
 </style>
 </head>
 <body>
-<main>
-  <h1>Data ports · lab</h1>
+<main class="x-root">
   <section id="ports" aria-label="Data ports"></section>
 </main>
 <script src="../pc_feed.js"></script>
+<script>if (!/[?&]nokit=1/.test(location.search)) document.write('<script src="x-icons.js?v=1"><\/script><script src="x-design.js?v=6"><\/script>');</script>
 <script src="x-ports.js?v=1"></script>
 <script>
   (function () {

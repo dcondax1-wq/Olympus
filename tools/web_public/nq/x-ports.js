@@ -45,11 +45,16 @@
     if (typeof v === 'number' && isFinite(v) && v > 0) { var ms = v < 1e12 ? v * 1000 : v; return { ms: ms, day: et(ms).day }; }
     var s = String(v).trim(), m;
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return { ms: null, day: s };
-    if ((m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?\s*ET$/.exec(s))) return { ms: null, day: m[1], clock: m[2] + ':' + m[3] };
+    if ((m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?\s*ET$/.exec(s))) return { ms: etMs(m[1], +m[2], +m[3]), day: m[1], clock: m[2] + ':' + m[3] };
     if ((m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)\s*UTC$/.exec(s))) s = m[1] + 'T' + m[2] + 'Z';
     var t = Date.parse(s);
     if (isFinite(t)) return { ms: t, day: et(t).day };
     return /^\d{4}-\d{2}-\d{2}/.test(s) ? { ms: null, day: s.slice(0, 10) } : null;
+  }
+  // an ET wall clock -> epoch ms (tries EST then EDT, keeps the one that reads back as the same ET hour)
+  function etMs(day, h, mi) {
+    for (var off = 5; off >= 4; off--) { var t = dUTC(day) + (h + off) * 3600e3 + mi * 60e3, e = et(t); if (e.day === day && e.h === h) return t; }
+    return dUTC(day) + (h + 5) * 3600e3 + mi * 60e3;
   }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dayLabel(day) { if (!day) return ''; var a = day.split('-'); return MON[+a[1] - 1] + ' ' + (+a[2]); }
@@ -269,7 +274,7 @@
     });
     return out;
   }
-  function fill(r, w, now) { if (!w) return; r.date = dayLabel(w.day); if (w.ms) r.age = (now - w.ms) / 1000; }
+  function fill(r, w, now) { if (!w) return; r.date = dayLabel(w.day); r.day = r.day || w.day; if (w.ms) r.age = (now - w.ms) / 1000; }
   function clock(ms) { var e = et(ms); return (e.h < 10 ? '0' : '') + e.h + ':' + (e.m < 10 ? '0' : '') + e.m + ' ET'; }
   function fmtPx(p) { return (+p).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 
@@ -483,27 +488,54 @@
   }
 
   // ------------------------------------------------------------------ the section
+  // x-design v6 (NQX.design) when the page has it; the lane's own look otherwise (never blank)
+  function DZ() { return NQX.design && NQX.design.card ? NQX.design : null; }
+  var ICON = { pc: 'cpu', bars: 'trendUp', nt: 'link', ticks: 'bolt', home: 'layers', brief: 'news', econ: 'calendar', week: 'calendar', liq: 'target',
+    vol: 'flame', trades: 'wallet', review: 'grid', health: 'shield', roll: 'refresh', site: 'wifi' };
+  var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
+  function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
+  // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
+  function ageChip(p, now) {
+    var d = DZ(), ms = p.age != null ? now - p.age * 1000 : null;
+    if (ms == null && p.day) ms = etMs(p.day, 16, 0);
+    if (!d || !d.age) return el('span', 'xp-age', p.age != null ? ago(p.age) + ' old' : p.date || 'age —');
+    if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
+    var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
+    o.now = now;
+    var a = d.age(ms, o).el;
+    if (p.state === 'stale' && p.date) a.textContent = 'STALE ' + p.date;
+    return a;
+  }
+  function pillOf(p) { var d = DZ(); return d && d.pill ? d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }) : el('span', 'xp-tag is-' + p.state, p.label); }
+
   function render(root, list, state) {
-    var sc = score(list), now = state.now();
+    var sc = score(list), now = state.now(), d = DZ();
     root.textContent = '';
-    // header: the health score
-    var head = el('div', 'xp-head x-card');
+    var sub = sc.live + ' of ' + sc.total + ' feeds live';
+    if (d && d.sechead) root.appendChild(d.sechead({ icon: 'ports', title: 'Data Ports', sub: sub }));
+    // the health score
     var big = el('div', 'xp-score');
-    big.appendChild(el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst), String(sc.live)));
-    big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
-    head.appendChild(el('div', 'x-k xp-k', 'Data ports'));
-    head.appendChild(big);
-    head.appendChild(el('div', 'xp-score-t', 'feeds live'));
+    var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
+    if (d && d.odometer) d.odometer(n, String(sc.live)); else n.textContent = String(sc.live);
+    n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
+    big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
+    big.appendChild(el('span', 'xp-score-t', 'feeds live'));
     var chips = el('div', 'xp-chips');
-    ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) { if (sc.counts[k]) chips.appendChild(el('span', 'xp-chip is-' + k, sc.counts[k] + ' ' + LABEL[k].toLowerCase())); });
-    if (!chips.childNodes.length) chips.appendChild(el('span', 'xp-chip is-live', 'every feed on time'));
-    head.appendChild(chips);
-    head.appendChild(el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each port judged by its own date'));
+    ['late', 'warn', 'stale', 'down', 'unknown'].forEach(function (k) {
+      if (!sc.counts[k]) return;
+      var t = sc.counts[k] + ' ' + LABEL[k].toLowerCase();
+      chips.appendChild(d && d.pill ? d.pill(PILLS[k], t, { sm: true }) : el('span', 'xp-chip is-' + k, t));
+    });
+    if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
+    var asof = el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each feed judged by its own date');
+    var head;
+    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', body: [big, chips, asof] }).el; }
+    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
-    var bayEl = el('div', 'xp-bay x-card', null, { 'data-xp-bay': '1' });
+    var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
     bayEl.appendChild(bay(list));
-    root.appendChild(bayEl);
+    root.appendChild(d ? d.card({ title: 'Patch bay', icon: 'link', cls: 'xp-bay-card', body: [bayEl] }).el : (function () { bayEl.classList.add('x-card'); return bayEl; })());
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
     state.view = gl3d(bayEl, list);
     if (state.view) bayEl.classList.add('is-3d');
@@ -517,22 +549,24 @@
     var grid = el('div', 'xp-list', null, { role: 'list' });
     list.slice().sort(function (a, b) { return RANK[b.state] - RANK[a.state]; }).forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
     root.appendChild(grid);
-    root.appendChild(el('p', 'xp-foot', 'LIVE = on its cadence. LATE = one beat behind. STALE = older, with its date. DOWN = did not load. Nothing here is a stand-in.'));
+    root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
   }
 
   function portCard(p, now, state) {
     var c = el('div', 'xp-port is-' + p.state, null, { role: 'listitem', 'data-port': p.id, 'data-state': p.state });
     var btn = el('button', 'xp-port-btn', null, { type: 'button', 'aria-expanded': state.open[p.id] ? 'true' : 'false' });
     var top = el('div', 'xp-port-top');
-    top.appendChild(el('span', 'xp-led is-' + p.state, null, { 'aria-hidden': 'true' }));
+    var ic = icon(ICON[p.id] || 'ports');
+    if (ic) { var iw = el('span', 'xp-ico is-' + p.state, null, { 'aria-hidden': 'true' }); iw.appendChild(ic); top.appendChild(iw); }
+    else top.appendChild(el('span', 'xp-led is-' + p.state, null, { 'aria-hidden': 'true' }));
     top.appendChild(el('span', 'xp-port-name', p.name));
-    top.appendChild(el('span', 'xp-tag is-' + p.state, p.label));
+    top.appendChild(pillOf(p));
     btn.appendChild(top);
     var mid = el('div', 'xp-port-mid');
     mid.appendChild(el('span', 'xp-val', p.value || '—'));
     btn.appendChild(mid);
     var bot = el('div', 'xp-port-bot');
-    bot.appendChild(el('span', 'xp-age', p.age != null ? ago(p.age) + ' old' : p.date ? p.date : 'age —'));
+    bot.appendChild(ageChip(p, now));
     bot.appendChild(el('span', 'xp-cad', p.cadence));
     if (p.arrivals && p.arrivals.length) bot.appendChild(spark(sparkFor(p.arrivals, now), p.state));
     btn.appendChild(bot);
@@ -554,15 +588,17 @@
 
   function skeleton(root) {
     root.textContent = '';
+    var d = DZ();
+    if (d && d.card) { root.appendChild(d.card({ title: 'Feed health', icon: 'ports', busy: true, skel: ['big', 'line'] }).el); root.appendChild(d.card({ title: 'Patch bay', icon: 'link', busy: true, skel: ['big', 'big'] }).el); return; }
     var h = el('div', 'xp-head x-card is-loading'); h.appendChild(el('div', 'x-k xp-k', 'Data ports')); h.appendChild(el('div', 'xp-score', '…')); h.appendChild(el('div', 'xp-asof', 'Reading ' + PORTS.length + ' feeds'));
     root.appendChild(h);
-    var b = el('div', 'xp-bay x-card is-loading'); root.appendChild(b);
+    root.appendChild(el('div', 'xp-bay x-card is-loading'));
   }
 
   function mount(el0, ctx) {
     if (!el0) return null;
     ctx = ctx || {};
-    var root = el('div', 'x-root xp-root'); el0.textContent = ''; el0.appendChild(root);
+    var root = el('div', 'x-root xp-root' + (DZ() ? '' : ' xp-nokit')); el0.textContent = ''; el0.appendChild(root);
     var state = { open: {}, view: null, raw: null, now: function () { return ctx.now ? +ctx.now : Date.now(); } };
     var draw = function () { render(root, evaluate(state.raw, state.now()), state); };
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
