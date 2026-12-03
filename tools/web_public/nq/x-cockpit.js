@@ -552,6 +552,7 @@ function meter(c) {
     const span = Math.abs(c.target - c.stop), top = c.tgtR != null ? c.tgtR : BANK_R, step = top > 10 ? 2 : 1;
     for (let k = step; k < top - 0.25; k += step) { const n = h('i', 'xc-m-tick'); n.style.left = ((Math.abs(c.entry + k * c.riskPts * c.dir - c.stop) / span) * 100) + '%'; bar.appendChild(n); }
   }
+  const rk = h('span', 'xc-m-rk x-num'); mk.appendChild(rk);   // the live R, riding the marker
   bar.appendChild(mk); m.appendChild(bar);
   const ends = h('div', 'xc-m-ends');
   const l = h('span', 'xc-m-l'); l.appendChild(h('small', '', c.moved ? 'GIVE-BACK' : 'STOP')); const lv = h('b', 'x-num neg'); lv.setAttribute('data-k', 'stop'); l.appendChild(lv); const lp = h('small', 'x-num'); lp.setAttribute('data-k', 'stopp'); l.appendChild(lp);
@@ -562,7 +563,7 @@ function meter(c) {
     const span = cc.stop != null && cc.target != null ? Math.abs(cc.target - cc.stop) : 0;
     const f = (p) => (span ? Math.max(0, Math.min(1, Math.abs(p - cc.stop) / span * (Math.sign((p - cc.stop) * cc.dir) || 1))) : 0);
     const fe = f(cc.entry); ent.style.left = (fe * 100) + '%'; zone.style.width = (fe * 100) + '%';
-    if (P != null && span) { const fp = f(P), a = Math.min(fe, fp), b = Math.max(fe, fp); chg.style.left = (a * 100) + '%'; chg.style.width = ((b - a) * 100) + '%'; chg.className = 'xc-m-chg ' + (fp >= fe ? 'pos' : 'neg'); mk.style.left = (fp * 100) + '%'; mk.hidden = false; }
+    if (P != null && span) { const fp = f(P), a = Math.min(fe, fp), b = Math.max(fe, fp); chg.style.left = (a * 100) + '%'; chg.style.width = ((b - a) * 100) + '%'; chg.className = 'xc-m-chg ' + (fp >= fe ? 'pos' : 'neg'); mk.style.left = (fp * 100) + '%'; mk.hidden = false; rk.textContent = cc.nowR != null ? rTxt(cc.nowR) : ''; rk.className = 'xc-m-rk x-num ' + (cc.sign || ''); rk.style.transform = fp > 0.85 ? 'translateX(-80%)' : fp < 0.1 ? 'translateX(-20%)' : ''; }
     else mk.hidden = true;
     m.setAttribute('aria-label', `Energy meter: ${cc.openUsd != null ? moneyS(cc.openUsd) : 'no price'} between the stop (${money(cc.atStopUsd)}) and the target (${moneyS(cc.atTgtUsd)})`);
   };
