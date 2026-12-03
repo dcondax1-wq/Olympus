@@ -1,0 +1,60 @@
+# x-gl v7 "OLYMPUS 3000": the ONE shared 3D engine (lane gl, branch dash7-gl)
+
+Demo: `nq/lab-gl.html` (`?gl=high|low|off`, `?glmode=blit|direct`). Tests: `python -X utf8 -m tests.test_dash_gl`.
+v6 API is unchanged and still valid (research/handoff/2026-12-03/dash6/gl/API.md); this page adds the v7 parts.
+Still ONE WebGL context. Never make your own. Size: x-gl.js 82 KB (three.js shared, loaded after load + idle).
+
+## Load (once per page, frame does it on v5.html)
+```html
+<link rel="stylesheet" href="x-gl.css?v=1">
+<script defer src="x-gl.js?v=1"></script>
+```
+`window` events: `nqx-gl-ready` (NQX.gl exists), `nqx-gl-live` (3D up), `nqx-gl-station` {name}.
+
+## 1. The WORLD (the page background; replaces the v6 nebula + grid floor, which is gone)
+A real 3D scene behind the page: nebula sky dome with a low sun + god-rays, the **horizon arc = the session clock**
+(RTH 9:30-16:00 ET: gold up to now, violet after, a bead at "now"), a dark landscape whose **front ridge is the real NQ price
+path** (gold glow only with real data; no data = no glow), contours on the mountains, dust, depth fog.
+Rendered at 1 CSS px per pixel (0.6 on low) into a target, post-FX, upscaled; <= 30 fps; frozen while scrolling / after 20 s idle.
+- Feed the ridge: `NQX.gl.ambient.setPrice(p)` / `setPrices([...])` (chart already calls setPrice on real bars).
+- **Worlds lane plugs its content in** (planets, volume rivers, extra terrain):
+```js
+var hw = NQX.gl.world.add(function (c) {      // c.scene (your group in the world), c.THREE, c.h, c.C, c.camera (read only),
+  // c.station (current), c.prices (copy of the price path), c.fog {color, density}, c.quality, c.invalidate()
+  return { update: function (dt, t) {}, station: function (name) {}, prices: function (arr) {}, dispose: function () {} };
+});
+hw.remove();
+NQX.gl.world.defaults(false);   // hide the built-in landscape (if worlds draws its own)
+NQX.gl.world.fx({ bloom: 0.85, chroma: 0.0006, grain: 0.03, vignette: 0.55, threshold: 0.5 });
+```
+
+## 2. Stations: cinematic nav
+`NQX.gl.station(name, {ms: 340})` -> Promise(name). A camera flight through the world (ease in-out, FOV kick, chroma flash),
+250-400 ms. Names: `command trade accounts worlds brain core market ports journal perf system more`.
+Frame calls it on every section switch. Reduced motion / 3D off = jump cut. Override poses:
+`NQX.gl.world.stations({ core: { pos: [x, y, z], look: [x, y, z] } })`. `NQX.gl.world.current` = the station now.
+
+## 3. Post-FX (bloom, chromatic edge, film grain, vignette, ACES tone map)
+On the world always; on a view when you ask:
+```js
+NQX.gl.view(el, setup, { fx: { bloom: 0.9, threshold: 0.55, chroma: 0, grain: 0, vignette: 0 }, host: cardEl });
+```
+Anything brighter than `threshold` glows. Low quality: no chroma / grain, softer bloom. Off: posters (as v6).
+
+## 4. Material library (`c.h`)
+| helper | what |
+|---|---|
+| `plasmaCore({radius, color, color2, turbulence 0..1, pulse 0..1})` | the reactor core (Group: plasma sphere + halo + light). `.set({color, color2, turbulence, pulse})` eases there. Day state: calm = mint/low turbulence, agitated = red `#ff4d6a`/high, trade open = gold + pulse 1 |
+| `plasma(opts)` | the plasma ShaderMaterial alone (`.set()` as above); use with `h.tick(mesh, mat)` |
+| `holo({color, opacity, lines})` / `holoMesh(geometry, opts)` | holographic glass: fresnel rim, iridescence, moving scan lines |
+| `fiber(points, {radius, color, pulseColor, speed, pulses})` | fiber-optic cable; `.setPulses([0..1 offsets, <= 8])`, `.setSpeed(s)`, `.setColor(c, pulse)`. Map a feed's real age to pulse speed / spacing |
+| `energyRing({radius, tube, color, value 0..1, dashes, speed})` | orbit/energy ring, flowing dashes on the filled part; `.set(v)` (real %, e.g. account progress) |
+| `terrain(heights, {cols, rows, width, depth, height, glow, color, lineColor, glowColor, fogColor, fogDensity})` | landscape from a rows x cols height array (row 0 = back); `.setHeights(h, glow)`; contour lines on slopes, gold glow where glow = 1 |
+| `tick(mesh, material)` | keeps a material's time uniform running |
+| v6: `glowMat glowSprite textSprite ringGauge burst ribbon color` | unchanged |
+Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c14b`, mint `#77db89`, red `#ff4d6a`.
+
+## Rules that still hold
+- Views draw only on screen; `.nqgl-drawn` + `nqx-gl-drawn` on the first frame; a 4 s watchdog shows your poster if not.
+- Posters for 3D off (reduced motion, motion switch, Save-Data, no WebGL, slow phone). Never blank.
+- Anything that looks like data must be data: the ridge, the arc and ring values come from real numbers only.
