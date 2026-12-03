@@ -132,13 +132,44 @@
     v.sized = false; v.dirty = true;
     precompile(v.scene, v.camera, function () { v.compiled = true; v.dirty = true; kick(); }, function () { return !v.dead && !!v.scene; });
   }
-  function precompile(scene, cam, done, alive) {   // shader compiles in their own idle task, not inside a drawn frame
-    var go = function () {
-      if (alive && !alive()) return;
-      try { S.R.compile(scene, cam); } catch (e) { /* compiled at the first draw instead */ }
-      done();
+  /* Warm-up queue (motion): a view's shaders + textures are prepared in small slices, one job at a time, each slice in its own
+     idle callback and stopped when < 4 ms of idle time is left; the view's first draw then happens in a later rAF, one new view per frame. */
+  var WQ = [], wBusy = false;
+  function precompile(scene, cam, done, alive) { WQ.push({ scene: scene, cam: cam, done: done, alive: alive, items: null, i: 0 }); pump(); }
+  function pump() {
+    if (wBusy || !WQ.length) return;
+    wBusy = true;
+    var run = function (dl) {
+      wBusy = false;
+      var t0 = now(), left = function () { return dl && dl.timeRemaining ? dl.timeRemaining() > 4 : now() - t0 < 8; };
+      while (WQ.length) {
+        var j = WQ[0];
+        if (j.alive && !j.alive()) { WQ.shift(); continue; }
+        if (!j.items) {   // the scene's renderables, one slice each (same-program ones are nearly free after the first)
+          j.items = []; j.scene.traverse(function (o) { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) j.items.push(o); });
+        }
+        while (j.i < j.items.length && left()) warmOne(j, j.items[j.i++]);
+        if (j.i < j.items.length) break;
+        WQ.shift(); try { j.done(); } catch (e) { warn('warm-up done failed', e); }
+        if (!left()) break;
+      }
+      if (WQ.length) pump();
     };
-    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 300 }); else setTimeout(go, 16);
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 250 }); else setTimeout(run, 16);
+  }
+  function warmOne(j, o) {
+    var R = S.R; if (!R) return;
+    try {
+      [].concat(o.material || []).forEach(function (m) {
+        for (var k in m) { var x = m[k]; if (x && x.isTexture && x.image && R.initTexture) R.initTexture(x); }
+        if (m.uniforms) for (var u in m.uniforms) { var y = m.uniforms[u] && m.uniforms[u].value; if (y && y.isTexture && y.image && R.initTexture) R.initTexture(y); }
+      });
+      // compile just this object: everything else in its scene hidden for the call (programs are cached by three)
+      var hid = [];
+      j.scene.traverse(function (x) { if (x !== o && (x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible) { x.visible = false; hid.push(x); } });
+      var p = o.parent, pv = []; while (p) { if (!p.visible) { p.visible = true; pv.push(p); } p = p.parent; }
+      try { R.compile(j.scene, j.cam); } finally { hid.forEach(function (x) { x.visible = true; }); pv.forEach(function (x) { x.visible = false; }); }
+    } catch (e) { /* compiled at the first draw instead */ }
   }
   /* the first real frame: el gets .nqgl-drawn + a bubbling 'nqx-gl-drawn' event; a poster shown meanwhile (watchdog) goes away */
   function drew(v) {
@@ -347,6 +378,9 @@
       if (v.cur === 'direct') { directs.push(v); if (needs(v, tNow)) dNeed = true; }
       else if (needs(v, tNow)) blits.push(v);
     }
+    // at most one view draws its FIRST frame per rAF (geometry uploads), so several views mounting together never stack into one task
+    var firsts = 0, gate = function (x) { if (x.frames) return true; return firsts++ === 0; };
+    blits = blits.filter(gate); directs = directs.filter(gate);
     var amb = A.on && A.ready && !A.paused;
     var scrolling = tNow - S.scrollAt < 160, idle = tNow - S.inputAt > 20000, touched = tNow - S.touchAt < 2500;
     // while the page scrolls, blit views need no redraw (their 2D copies scroll with the page): skip them unless a finger is on one
@@ -494,7 +528,7 @@
     '    float dd = hz - uv.y; float z = 0.32 / dd;',
     '    vec2 gp = vec2((uv.x - 0.5) * asp * z * 2.2, z * 1.3 + uTime * 0.12);',
     '    vec2 gw = fwidth(gp); vec2 gl = abs(fract(gp - 0.5) - 0.5) / max(gw, 1e-4);',
-    '    float line = 1.0 - min(min(gl.x, gl.y), 1.0);',
+    '    float line = max((1.0 - min(gl.y, 1.0)), (1.0 - min(gl.x, 1.0)) * 0.45);',   // the receding (diagonal) lines fainter than the horizontals
     '    float fade = clamp(1.0 - z / 9.0, 0.0, 1.0) * smoothstep(0.0, 0.05, dd);',
     '    float dock = smoothstep(0.0, 140.0 * uDpr / uRes.y, uv.y);',   // fades out over the bottom 140 px (the dock)
     '    col += vio * line * fade * dock * (0.17 - uLow * 0.05);',

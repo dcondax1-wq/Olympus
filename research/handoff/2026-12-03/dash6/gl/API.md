@@ -101,3 +101,9 @@ x-gl.css makes `body` transparent and `html` black so it shows; before three.js 
   hides the poster on its first frame.
 - Direct mode without `opts.host`: x-gl lets the painted ancestors up to the card (first painted ancestor with a border radius) through.
 - Ambient grid: dimmer (behind glass) and faded out over the bottom 140 px (the dock).
+
+## Head 10 (motion round 5)
+- Warm-up queue: each view's textures + shaders are prepared one object per slice, in idle callbacks that stop when < 4 ms of idle
+  time is left; one view at a time. Its first draw comes in a later rAF, and at most ONE view draws its first frame per rAF.
+  4 views mounting together at 4x CPU (software GL): worst long task 169 ms -> 80 ms (the rest is the lab's other animated views).
+- Ambient grid: the receding (diagonal on screen) lines are at 45% of the horizontals (streaks across cards).
