@@ -756,6 +756,8 @@ AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market B
 AREAS["fleet"].append("update_gate_news")   # e3-gatenews 2026-12-03: update gate news part (funded Rapid news-window probe, research/speed/news_probe.py)
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["fleet"].append("rapid_blitz_cap")   # e4-blitzcap 2026-12-02: BLITZ on the Rapid: the 30% best-day cap holds for the 20R target (OCO limit at the cap price)
+AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
+AREAS["pc"].append("blitz_grad_g2")   # e4-gradgate 2026-12-02: BLITZ 2-look graduation gate g2 behind a switch (default = the old 40-trade rule)
 
 
 if __name__ == "__main__":
