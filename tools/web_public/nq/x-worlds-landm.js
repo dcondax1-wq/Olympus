@@ -1,7 +1,7 @@
-// DASH v7 lane "worlds" (2026-12-03): THE NQ LANDSCAPE feeder. The ridges of the page background (x-gl ambient, setLand) are the
+// DASH v7 lane "worlds" (2026-12-03): THE NQ LANDSCAPE feeder. gl's world ridge (NQX.gl.ambient.setPrices) gets the
 // real last-session NQ price path: the PC's "le-bars" post (the chart lane's feed: window.NQCHART.S.post + its 'nq-bars' event when the
 // page has it, else nqbars.feedUrls -> ntfy). The glowing rivers = each bar's volume when the PC sends it (post.vol); none = no rivers.
-// The horizon arc = the CME session clock (18:00 ET -> 17:00 ET). No live post = the last NQ futures session on file
+// The horizon arc (session clock) is gl's. No live post = the last NQ futures session on file
 // (worlds_bars.json from tools/worlds_bars.py, labelled with its date); neither = no ridges (never fake).
 // API (ES module, also window.NQX.worlds.land): start({ base?, demo? }) -> state(); stop(); state() -> { n, from, to, last, act, clock, why }.
 // Read only: sends nothing, stores nothing. Auto-starts on import unless <html data-nqw-land="0">.
@@ -10,7 +10,7 @@ import * as B from './nqbars.js?v=b2';
 const NS = (window.NQX = window.NQX || {});
 const POLL_MS = 120000, SESSION_MIN = 23 * 60;
 const num = B.num;
-const st = { file: null, fileTried: 0, on: false, demo: false, base: null, post: null, why: 'wait', bars: [], timer: 0, clockT: 0, feed: undefined, last: null, act: null, sent: '' };
+const st = { file: null, fileTried: 0, on: false, demo: false, base: null, post: null, why: 'wait', bars: [], timer: 0, feed: undefined, last: null, act: null, sent: '' };
 
 /** minutes since the session open (18:00 ET) for epoch t; null on the weekend break (Fri 17:00 -> Sun 18:00) and the daily 17:00-18:00 halt */
 export function sessionMin(t) {
@@ -52,15 +52,57 @@ async function loadFile() {
   const t = await getText(new URL('./worlds_bars.json?v=1', import.meta.url).href, 6000, 'no-cache');
   try { st.file = t ? JSON.parse(t) : null; } catch (_) { st.file = null; }
 }
-function gl() { return NS.gl && NS.gl.ambient && typeof NS.gl.ambient.setLand === 'function' ? NS.gl.ambient : null; }
+// gl v7 (dash7-gl API.md): gl owns the world (camera, sky, fog, the horizon session clock, the price ridge). This lane feeds the ridge
+// (ambient.setPrices = the session's closes) and adds the volume RIVER through NQX.gl.world.add: a stream of light just in front of the
+// ridge, one bead per bar at the same x as its price, size + brightness = that bar's volume. No volume = no river.
+const TER = { width: 150, ridgeZ: -16, riverZ: -11.2, riverY: 1.7 };
+function amb() { return NS.gl && NS.gl.ambient && typeof NS.gl.ambient.setPrices === 'function' ? NS.gl.ambient : null; }
+function worldApi() { return NS.gl && NS.gl.world && typeof NS.gl.world.add === 'function' ? NS.gl.world : null; }
+const RIV = { handle: null, data: null, set: null };
+function river(vol) {
+  RIV.data = vol;
+  if (RIV.set) { RIV.set(vol); return; }
+  const W = worldApi(); if (!W || RIV.handle || !vol) return;
+  RIV.handle = W.add((c) => {
+    const T = c.THREE, N = 400;
+    const pos = new Float32Array(N * 3), av = new Float32Array(N), geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('aV', new T.BufferAttribute(av, 1));
+    const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uPx: { value: Math.min(2, window.devicePixelRatio || 1) }, uMint: { value: c.h.color('mint') }, uGold: { value: c.h.color('gold') } },
+      vertexShader: 'attribute float aV; uniform float uT; uniform float uPx; varying float vV; varying float vF;'
+        + 'void main(){ vV = aV; vF = 0.6 + 0.4 * sin(uT * 2.2 - position.x * 0.35); vec4 mv = modelViewMatrix * vec4(position, 1.0);'
+        + ' gl_PointSize = (2.0 + 14.0 * aV) * uPx * (30.0 / max(1.0, -mv.z)); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uMint; uniform vec3 uGold; varying float vV; varying float vF;'
+        + 'void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard; float a = smoothstep(0.5, 0.0, d);'
+        + ' gl_FragColor = vec4(mix(uMint, uGold, vV * vV) * a * (0.35 + 0.9 * vV) * vF, a); }' });
+    const pts = new T.Points(geo, mat); pts.frustumCulled = false; c.scene.add(pts);
+    const set = (v) => {
+      if (!v || !v.length) { geo.setDrawRange(0, 0); c.invalidate(); return; }
+      let vm = 0; for (const x of v) if (x > vm) vm = x;
+      const n = Math.min(N, v.length);
+      for (let k = 0; k < n; k += 1) {
+        const f = n === 1 ? 0.5 : k / (n - 1), src = v[Math.round(f * (v.length - 1))];
+        pos[k * 3] = (f - 0.5) * TER.width; pos[k * 3 + 1] = TER.riverY + Math.sin(k * 0.7) * 0.15; pos[k * 3 + 2] = TER.riverZ + Math.sin(f * 19.0) * 0.9;
+        av[k] = vm ? Math.sqrt(src / vm) : 0;
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.aV.needsUpdate = true; geo.setDrawRange(0, n); c.invalidate();
+    };
+    RIV.set = set; set(RIV.data);
+    return { update(dt, t) { mat.uniforms.uT.value = t; }, dispose() { RIV.set = null; } };
+  });
+}
 function push() {
-  const A = gl(); if (!A) return;
-  const now = Date.now() / 1000, L = (st.post ? landOf(st.post) : null) || (st.file ? landOfFile(st.file) : null), c = clockOf(now);
+  const A = amb();
+  const L = (st.post ? landOf(st.post) : null) || (st.file ? landOfFile(st.file) : null);
   st.src = !L ? null : L.file !== undefined ? 'file' : st.demo ? 'demo' : 'live'; st.session = L && L.file ? L.file : null;
   st.last = L ? { px: L.last, t: L.to } : null; st.act = L ? L.act : null; st.n = L ? L.n : 0; st.from = L ? L.from : null; st.to = L ? L.to : null;
   const key = L ? `${L.from}:${L.to}:${L.n}` : 'none';
-  if (key !== st.sent) { st.sent = key; if (L) A.setLand({ path: L.path, vol: L.vol, clock: c }); else A.clearLand(); }
-  if (L && typeof A.setClock === 'function') A.setClock(c);
+  if (A && key !== st.sent) {
+    st.sent = key;
+    if (L) A.setPrices(L.path); else if (st.fed) A.clearPrice();
+    st.fed = !!L;
+    river(L ? L.vol : null);
+  }
   try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ }
 }
 
@@ -94,19 +136,19 @@ export function start(ctx) {
   window.addEventListener('nq-bars', onBars); document.addEventListener('visibilitychange', onVis);
   window.addEventListener('nqx-gl-ready', onGl); window.addEventListener('nqx-gl-live', onGl);
   st.timer = setInterval(poll, POLL_MS);
-  st.clockT = setInterval(() => { const A = gl(); if (A && A.land && A.setClock) A.setClock(clockOf(Date.now() / 1000)); }, 60000);
   poll();
   return state();
 }
 export function stop() {
-  st.on = false; clearInterval(st.timer); clearInterval(st.clockT);
+  st.on = false; clearInterval(st.timer);
   window.removeEventListener('nq-bars', onBars); document.removeEventListener('visibilitychange', onVis);
   window.removeEventListener('nqx-gl-ready', onGl); window.removeEventListener('nqx-gl-live', onGl);
-  const A = gl(); if (A) A.clearLand(); st.sent = '';
+  const A = amb(); if (A && st.fed) A.clearPrice(); st.fed = false; st.sent = '';
+  if (RIV.handle) { RIV.handle.remove(); RIV.handle = null; RIV.set = null; }
 }
 /** what the landscape shows right now (for labels): { on, demo, n, from, to, last: {px, t} | null, act, clock, why } */
 export function state() {
-  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: st.last, act: st.act, src: st.src || null, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
+  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: st.last, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
 }
 
 NS.worlds = NS.worlds || {};

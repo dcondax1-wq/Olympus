@@ -48,7 +48,7 @@ def static() -> None:
     check("a. text only via textContent (no innerHTML)", "innerHTML" not in code)
     check("a. BLITZ / acctc / acctrb hidden on the inputs", "blitz|acctc|acctrb" in js)
     check("a. NQX.worlds.mount + NQX.worlds.land", "mount" in js and "NS.worlds.land" in land)
-    check("a. x-gl ambient: setLand / setClock / clearLand", all(k in gl for k in ("setLand:", "setClock:", "clearLand:", "uLand", "uClock")))
+    check("a. on gl v7: ridge via ambient.setPrices, river via NQX.gl.world.add; no engine patch", "world.add" in land and "setPrices" in land and "setLand" not in gl)
     check("a. no network writes / no storage", not re.search(r"method:\s*['\"]POST|localStorage|sendBeacon", code))
     check("a. css: OLYMPUS NIGHT colours only (no brown / olive)", not re.search(r"#(8b4513|a0522d|808000|6b8e23)", css, re.I))
 
@@ -94,11 +94,11 @@ def browser() -> None:
             m = p.evaluate("() => { const M = __worlds.model(); return { n: M.planets.length, demo: M.demo, names: M.planets.map(x => x.name), land: M.land,"
                            " sizes: M.planets.map(x => x.size), rooms: M.planets.map(x => x.room.frac), armed: M.planets.map(x => x.armed),"
                            " gl: NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null, chip: document.querySelector('.xw-chip').textContent,"
-                           " land3: !!(NQX.gl && NQX.gl.ambient && NQX.gl.ambient.land), sx: document.documentElement.scrollWidth } }")
+                           " land3: NQX.worlds.land.state().river, sx: document.documentElement.scrollWidth } }")
             check("b. 4 planets by lane name", m["n"] == 4 and set(m["names"]) == {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, m["names"])
             check("b. DEMO said", m["demo"] and m["chip"] == "DEMO", m["chip"])
             check("b. sizes, rooms, armed from the accounts model", all(x is not None for x in m["sizes"]) and all(x is not None for x in m["rooms"]) and "armed" in m["armed"], m)
-            check("b. the landscape: demo bars in, DEMO labelled, x-gl has the land", m["land"]["n"] > 10 and m["land"]["demo"] and m["land3"], m["land"])
+            check("b. the landscape: demo bars in, DEMO labelled, the volume river in gl's world", m["land"]["n"] > 10 and m["land"]["demo"] and m["land3"], m["land"])
             check("b. no sideways scroll", m["sx"] <= 390, m["sx"])
             p.screenshot(path=os.path.join(SHOTS, "worlds-390.png"))
             p.click(".xw-planet[data-key='atlas']")
@@ -162,7 +162,7 @@ def browser() -> None:
             except Exception:
                 pass
             p.wait_for_timeout(4000)
-            e = p.evaluate("() => ({ land: NQX.worlds.land ? NQX.worlds.land.state() : null, gl: !!(NQX.gl && NQX.gl.ambient && NQX.gl.ambient.land),"
+            e = p.evaluate("() => ({ land: NQX.worlds.land ? NQX.worlds.land.state() : null, gl: !!(NQX.worlds.land && NQX.worlds.land.state().river),"
                            " planets: document.querySelectorAll('.xw-planet').length, nq: (document.querySelector('.xw-nq') || {}).textContent })")
             check("e. loaded as type=module: no 'export' / 'import' errors", not errs3, errs3[:3])
             check("e. no live bars: the landscape from the futures file (dated, with volume)", e["land"] and e["land"]["src"] == "file" and e["land"]["n"] > 100 and e["land"]["act"] == "volume" and e["gl"], e)
