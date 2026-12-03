@@ -704,13 +704,24 @@ function render(host, W, demo, openTile, nowS) {
     idle(() => glNext(0));
   };
   host.dataset.ready = '';
-  step(0);
+  later(() => step(0));   // the fleet paints first, the vaults after
 }
 
 // ------------------------------------------------------------------------------------------------ loading
-async function getJSON(url, ms) {
+async function getJSON0(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms || 8000) : 0;
   try { const r = await fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(tm); }
+}
+/** motion r7: never the same json twice. One promise per URL for 20 s, and the page's own early loads first: ctx.feed.json[<key>] (frame)
+ *  or window.NQ_EARLY.json[<key>] (index.html / v5.html head), keyed like '../home.json' from nq/ */
+const JMEMO = new Map();
+let EARLY = null;
+function getJSON(url, key) {
+  const now = Date.now(), hit = JMEMO.get(url);
+  if (hit && now - hit.t < 20000) return hit.p;
+  const pre = key && ((EARLY && EARLY[key]) || (typeof window !== 'undefined' && window.NQ_EARLY && window.NQ_EARLY.json && window.NQ_EARLY.json[key]));
+  const p = pre && typeof pre.then === 'function' && !hit ? pre.then((v) => (v === null || v === undefined ? getJSON0(url) : v), () => getJSON0(url)) : getJSON0(url);
+  JMEMO.set(url, { t: now, p }); return p;
 }
 function loadScript(src, test) {
   if (test()) return Promise.resolve(true);
@@ -721,8 +732,10 @@ async function load0(base, feed) {
   await Promise.all([loadScript(u('../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(u('../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
   const lite = F.lite !== undefined ? F.lite : (async () => { const P = window.PC_FEED; if (!P || !P.fetchLatest) return null;
     try { return await Promise.race([P.fetchLatest({ feedUrl: u('../status_feed.json') }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; } })();
-  const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json')), F.biz || getJSON(u('../business/accounts.json')),
-    F.payday || getJSON(u('../business/payday.json')), F.forecast || getJSON(u('../business/forecast.json')), F.ledger || getJSON(u('./roi_ledger.json')), lite]);
+  if (isObj(F.json)) EARLY = F.json;   // frame's ctx.feed.json: { '../home.json': Promise, ... }
+  const [home, biz, payday, forecast, ledger, L] = await Promise.all([F.home || getJSON(u('../home.json'), '../home.json'), F.biz || getJSON(u('../business/accounts.json'), '../business/accounts.json'),
+    F.payday || getJSON(u('../business/payday.json'), '../business/payday.json'), F.forecast || getJSON(u('../business/forecast.json'), '../business/forecast.json'),
+    F.ledger || getJSON(u('./roi_ledger.json'), './roi_ledger.json'), lite]);
   return { home, biz, payday, forecast, ledger, lite: L };
 }
 
@@ -745,7 +758,7 @@ export function mount(host, ctx) {
     // never blank: nothing at all from the site -> the labelled example; a throw -> an honest line
     if (W && !demo && !W.tiles.length) { demo = true; W = build(demoFeed(t), t); }
     if (!W) { host.textContent = ''; host.appendChild(el('p', 'xa-empty', '— accounts not readable right now · retrying')); return; }
-    lastW = W; render(host, W, demo, openTile, t);
+    lastW = W; later(() => render(host, W, demo, openTile, t));   // motion r7: build and paint in separate tasks
     host.dataset.state = demo ? 'demo' : 'live';
   };
   const refresh = async () => {

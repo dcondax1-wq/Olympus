@@ -310,6 +310,21 @@ def part_k(br, origin):
     ctx.close()
 
 
+def part_l(br, origin):
+    """motion r7: never the same json twice: a live mount + NQX.accounts.summary() fetch each business json at most once, and home.json not at all
+    when the page's head already started it (window.NQ_EARLY.json['../home.json'])"""
+    ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
+    p.add_init_script("window.NQ_EARLY = { json: { '../home.json': Promise.resolve({ v: 1, board: {}, accounts: [] }) }, text: {} };")
+    p.goto(f"{origin}/nq/lab-accounts.html")
+    p.wait_for_function("document.getElementById('wall').dataset.state", timeout=30000)
+    p.evaluate("async () => { await NQX.accounts.summary('./'); await NQX.accounts.summary('./'); }")
+    p.wait_for_timeout(400)
+    cnt = {k: sum(1 for u in seen if u.split("?")[0].endswith(k)) for k in ("/home.json", "/business/payday.json", "/business/forecast.json", "/business/accounts.json", "/nq/roi_ledger.json")}
+    check("l. one fetch per json: home.json 0 (NQ_EARLY had it), payday / forecast / accounts / roi_ledger at most 1 each over mount + 2 summaries",
+          cnt["/home.json"] == 0 and all(v <= 1 for k, v in cnt.items() if k != "/home.json"), cnt)
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -344,6 +359,7 @@ def main():
                 part_i(br, origin)
                 part_j(br, origin)
                 part_k(br, origin)
+                part_l(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
