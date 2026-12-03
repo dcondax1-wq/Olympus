@@ -764,11 +764,8 @@ AREAS["pc"].append("roll_leftover")   # find-bot 2026-12-02: after the roll, a p
 AREAS["pc"].append("roll_eve")   # e3-rolleve 2026-12-03: roll eve safety net (engine/roll_auto.eve_check: LE_Feed not verified by 18:00 ET -> TRADE HOME R push)
 AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["fleet"].append("update_gate_news")   # e3-gatenews 2026-12-03: update gate news part (funded Rapid news-window probe, research/speed/news_probe.py)
-AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["fleet"].append("rapid_blitz_cap")   # e4-blitzcap 2026-12-02: BLITZ on the Rapid: the 30% best-day cap holds for the 20R target (OCO limit at the cap price)
-AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["pc"].append("blitz_grad_g2")   # e4-gradgate 2026-12-02: BLITZ 2-look graduation gate g2 behind a switch (default = the old 40-trade rule)
-AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["privacy"].append("public_lane_label")   # e4-publabel 2026-12-02: the hidden lane is "LAB" in the public status post (ck.pl), never its name
 
 
@@ -778,9 +775,11 @@ AREAS["pc"].append("nt_mini_size")   # e7 2026-12-02: a hand NQ mini (= 10 MNQ, 
 AREAS["pc"].append("nt_history_persist")   # e7 2026-12-02: the adapter's retired legs (exit fills) survive a restart
 AREAS["pc"].append("nt_modify_reset")   # e7 2026-12-02: a stop move after a NinjaTrader restart is never booked as working
 AREAS["fleet"].append("payout_detect")   # e2-paydetect 2026-12-03: a Rapid funded payout from NinjaTrader's cash drop, asked once (engine/payout_detect)
-if __name__ == "__main__":
-    sys.exit(main())
-AREAS["nq"].append("hub_intermarket")   # brain-intermarket 2026-12-02: Market Brain hub `intermarket` (tools/hubs/build_intermarket.py + grade, no-look-ahead checks)
 AREAS["nq"].append("prop_cards")   # e6-prop 2026-12-03: Payout readiness card ("pr") on NQ Accounts + the red order-problem banner ("op" < 24 h) on the NQ home
 AREAS["nq"].append("rapid_slots_e6")   # e6-rapid23 2026-12-03: the 2nd / 3rd Rapid EOD 25K named + their own cards on every page, money_audit / livegap / truth_check know them
 AREAS["nq"].append("nq_walk390")   # e6-walk 2026-12-03: every NQ page at 390 px with 3 Rapids + a passed 50K (no overflow, counts, passed card)
+AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_accounts", "dash_perf", "dash_cockpit") if x not in AREAS["nq"]]   # DASH v5 2026-12-03: lab pages nq/lab-<lane>.html (x-<lane>.js/.css); nq/index.html untouched
+
+
+if __name__ == "__main__":
+    sys.exit(main())
