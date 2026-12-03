@@ -428,6 +428,20 @@
   function ymdOfT(t) { return t == null ? '' : et(t).ymd; }
 
   /** the bot-window line: an open window whose bot says it is done for today reads "LIT done for today; next 02:00 ET (in ..)" */
+  /** one row per bot (critic r1): {bot, state: open|done|next|none, val} - LIT · "02:00 · 15h 54m" (done / next), ATLAS · "open · 1h 54m" */
+  function botRows(t, wins, cal, feed) {
+    return ['LIT', 'ATLAS'].map(function (b) {
+      var mine = wins.filter(function (w) { return w.bot === b; });
+      if (!mine.length) return { bot: b, state: 'none', val: '—' };
+      if (doneToday(feed, b.toLowerCase(), t)) {
+        var nx = nextWindow(etEpoch(addDays(et(t).ymd, 1), 0), mine, cal), at = nx ? (nx.state === 'open' ? etEpoch(nx.ymd, nx.w.from) : nx.at) : null;
+        return { bot: b, state: 'done', val: at ? 'done · ' + hmOf(nx.w.from) + ' · ' + dur(at - t) : 'done today' };
+      }
+      var nw = nextWindow(t, mine, cal);
+      if (!nw) return { bot: b, state: 'none', val: '—' };
+      return nw.state === 'open' ? { bot: b, state: 'open', val: 'open · ' + dur(nw.end - t) } : { bot: b, state: 'next', val: hmOf(nw.w.from) + ' · ' + dur(nw.at - t) };
+    });
+  }
   function windowText(t, wins, cal, feed) {
     if (!wins.length) return { text: 'no window data' };
     var done = {}, k;
@@ -445,7 +459,7 @@
     return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
-  var CORE = { behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+  var CORE = { botRows: botRows, behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
     nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
     regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
 
@@ -609,7 +623,12 @@
     refs.glHost = host;
     var rows = el('div', 'xm-rows');
     var a = rows.appendChild(el('div', 'xm-row')); a.appendChild(el('span', 'k', 'Next')); refs.nextSess = a.appendChild(el('b', 'v', '-'));
-    var b = rows.appendChild(el('div', 'xm-row')); b.appendChild(el('span', 'k', 'Bots')); refs.nextWin = b.appendChild(el('b', 'v', '-'));
+    refs.bots = {};
+    ['LIT', 'ATLAS'].forEach(function (bn) {
+      var r = rows.appendChild(el('div', 'xm-row xm-bot')), k = r.appendChild(el('span', 'k'));
+      var dot = k.appendChild(el('i', 'xm-dot')); k.appendChild(document.createTextNode(bn));
+      refs.bots[bn] = { row: r, dot: dot, v: r.appendChild(el('b', 'v x-num', '-')) };
+    });
     c.appendChild(rows);
     var key = el('div', 'xm-key');
     [['asia', 'Asia'], ['london', 'London'], ['ny', 'NY'], ['lit', 'LIT'], ['atlas', 'ATLAS'], ['news', 'News']].forEach(function (k) {
@@ -805,14 +824,8 @@
     function lowCls() { root.classList.toggle('xm-low', lowMotion()); }
     lowCls(); window.addEventListener('nqx:motion', lowCls);
     var refs = {};
-    var dpill = S.demo ? (DS() && DS().demoBadge ? DS().demoBadge() : pill('DEMO DATA', 'warn')) : null;
-    if (DS() && DS().sechead) root.appendChild(DS().sechead({ icon: 'market', kicker: 'Live context', title: 'Market', sub: 'Sessions, news and levels the bots watch', right: dpill || undefined }));
-    else {
-      var head = el('header', 'xm-top x-sec__head');
-      var hw = el('div', 'xm-hw'); hw.appendChild(el('span', 'x-sec__kicker xm-kicker', 'Live context')); hw.appendChild(el('h2', 'x-sec__title xm-title', 'Market')); head.appendChild(hw);
-      if (dpill) head.appendChild(dpill);
-      root.appendChild(head);
-    }
+    // the section head is frame's (critic r1): we start at the content; demo data still says DEMO up top
+    if (S.demo) { var dh = el('div', 'xm-top'); dh.appendChild(DS() && DS().demoBadge ? DS().demoBadge() : pill('DEMO DATA', 'warn')); root.appendChild(dh); }
     // event rows (critic r0): icon · short label · tabular countdown; the full text behind a tap
     var evs = el('div', 'xm-evs');
     banners(D.cal, D.wa, now).forEach(function (b) {
@@ -873,9 +886,7 @@
       refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
       var ns = nextSession(t, D.cal);
       refs.nextSess.textContent = ns ? ns.name + ' · ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + WDN[et(ns.at).wd] + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
-      var wt = windowText(t, S.wins, D.cal, S.feed);
-      refs.nextWin.textContent = wt.text;
-      refs.nextWin.className = 'v ' + (wt.on ? 'on' : wt.done ? 'done' : '');
+      botRows(t, S.wins, D.cal, S.feed).forEach(function (r) { var x = refs.bots[r.bot]; if (!x) return; x.v.textContent = r.val; x.row.setAttribute('data-state', r.state); });
       (refs.newsCd || []).forEach(function (x) {
         var d = x.ev.at - t;
         if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? dur(d) : 'LIVE +' + dur(-d); x.card.className = 'xm-n t1 live'; }
