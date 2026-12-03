@@ -77,7 +77,7 @@ def static() -> None:
           and "prefers-reduced-motion: no-preference" in css and "overflow-x: clip" in css)
     check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; no Pillars 3D strip; x-gl.css in the head (its layers out of the flow); no sound engine on load",
           "x-nqf-lazy" not in html and "lazy3d.js" not in html and "OLYMPUS_SFX" in html and "__nqfMemo" in html
-          and "pillars/hero.js" not in html and 'x-gl.css?v=' in html.split("</head>")[0])
+          and "pillars/hero.js" not in html and ('x-gl.css?v=' in html.split("</head>")[0] or 'id="x-gl-css"' in html.split("</head>")[0]))
     check("a. the old page's DEMO tag only with ?demo=1 on the deck (it flashed while nq.js waited for home.json)", True) if False else None
     check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
           not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)

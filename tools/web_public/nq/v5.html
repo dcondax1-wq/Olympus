@@ -57,7 +57,41 @@
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><!-- design v6: the figures face -->
-<link rel="stylesheet" href="x-gl.css?v=2"><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
+<style id="x-gl-css">/* x-gl.css (dash7-gl), inlined: one request less on screen 1 (lead 2026-12-03); re-inline when gl changes it */
+/* DASH v7 gl lane: the shared 3D engine's layers (x-gl.js). Behind everything: .nqgl-bg (CSS poster, first paint / 3D off)
+   then .nqgl-canvas (the one WebGL canvas: the live ambient). Views: .nqgl-view holds a .nqgl-cv 2D canvas (the 3D copy). */
+html.nqgl-amb { background: #000; }
+html.nqgl-amb body, html.nqgl-amb[data-theme] body, html.nqgl-amb[data-oly-scheme] body { background: transparent !important; }
+.nqgl-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -2; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(60% 38% at 22% 18%, rgba(157, 89, 238, .20), transparent 70%),
+    radial-gradient(48% 30% at 82% 34%, rgba(77, 46, 118, .42), transparent 72%),
+    radial-gradient(30% 16% at 60% 52%, rgba(241, 193, 75, .05), transparent 70%),
+    linear-gradient(#07030d, #0b0514 60%, #050208);
+  transition: opacity .7s ease-out, visibility 0s linear .7s; }
+.nqgl-bg::before { content: ""; position: absolute; left: 50%; top: 58%; width: 190vw; height: 190vw; transform: translateX(-50%); border-radius: 50%;
+  border-top: 2px solid rgba(241, 193, 75, .55); box-shadow: 0 -2px 22px rgba(241, 193, 75, .25), inset 0 2px 30px rgba(157, 89, 238, .25); }
+/* the landscape silhouette (no grid floor): two ridge layers fading into fog */
+.nqgl-bg::after { content: ""; position: absolute; left: 0; right: 0; top: 60%; bottom: 0;
+  background: linear-gradient(rgba(77, 46, 118, .55), rgba(6, 3, 12, .96) 55%), #06030c;
+  -webkit-clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%);
+  clip-path: polygon(0 34%, 6% 22%, 11% 30%, 17% 12%, 23% 26%, 30% 8%, 36% 24%, 43% 14%, 50% 30%, 57% 6%, 63% 22%, 70% 16%, 77% 32%, 84% 10%, 90% 24%, 96% 14%, 100% 26%, 100% 100%, 0 100%); }
+.nqgl-canvas { position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .7s ease-out; }
+html.nqgl-live .nqgl-canvas { opacity: 1; }
+html.nqgl-live .nqgl-bg { opacity: 0; visibility: hidden; }
+html.nqgl-off .nqgl-canvas { display: none; }
+
+.nqgl-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.nqgl-wait { background: radial-gradient(55% 60% at 50% 50%, rgba(157, 89, 238, .14), transparent 72%); }
+/* the default poster (3D off and the lane gave no poster): a still violet light with a gold core, never blank */
+.nqgl-poster { background:
+    radial-gradient(30% 34% at 50% 50%, rgba(241, 193, 75, .10), transparent 70%),
+    radial-gradient(60% 64% at 50% 50%, rgba(157, 89, 238, .26), transparent 72%); }
+@media (prefers-reduced-motion: reduce) { .nqgl-bg, .nqgl-canvas { transition: none; } }
+/* direct mode (animated views when copies are slow): the shared canvas shows through; the host card lets it through */
+html.nqgl-show .nqgl-canvas { opacity: 1; }
+.nqgl-hole { background-color: transparent !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+</style><link rel="stylesheet" href="x-design.css?v=7"><!-- gl: its layers out of the flow (critic P0); design v6 tokens from the first paint -->
 <link rel="preload" as="image" href="x-frame-core.svg?v=2" fetchpriority="high"><!-- v7: the core poster = the first big paint (LCP) -->
 <link rel="modulepreload" href="x-accounts-day.js?v=2"><!-- the hero's day $ (accounts' x-accounts-day: the same dayOf as Accounts, 1 import) starts at once; the full x-accounts.js loads after the load event -->
 <link rel="stylesheet" href="x-frame.css?v=71"><!-- dash-frame: the shell (top bar, screen 1, tabs, 2 columns at 1100 px+) -->
@@ -97,7 +131,14 @@
         <a class="xc-tile xc-holo nqf-tilt xc-feat xc-shield xc-wide" href="#accounts" aria-label="Risk shield: open Accounts"><i class="xc-sweep"></i><span class="xc-tl">RISK SHIELD</span><div class="xc-fbox"><b class="none">—</b></div></a>
       </div>
     </section>
-    <link rel="stylesheet" href="x-film.css?v=1"><script defer src="x-film.js?v=1" data-auto></script><!-- film (dash7-film): the 2-s first-visit boot, a 2D overlay over the painted Command (once per NY day; off with reduced motion / ?film=0) -->
+    <style id="x-film-css">/* x-film.css?v=1 (dash7-film), inlined: one request less on screen 1 (lead 2026-12-03) */
+/* DASH v7 FILM lane (nq/x-film.js): the 2-second first-visit boot overlay. The film styles itself inline (it covers the screen from its
+   first frame); this sheet only keeps the page still under it and hides it for reduced motion. */
+html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
+.nqx-film { position: fixed; inset: 0; z-index: 2147483002; background: #000; contain: strict; }
+.nqx-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .nqx-film { display: none; } }
+</style><script defer src="x-film.js?v=1" data-auto></script><!-- film (dash7-film): the 2-s first-visit boot, a 2D overlay over the painted Command (once per NY day; off with reduced motion / ?film=0) -->
     <section class="banner" id="banner" data-level="bad" aria-labelledby="bannerTitle" hidden>
       <p class="btitle" id="bannerTitle">Last report from your PC: unknown.</p>
       <p class="btext" id="bannerText">The bots may still be trading; this page just is not hearing from them.</p>

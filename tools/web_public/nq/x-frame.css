@@ -447,3 +447,4 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 .xc-big { letter-spacing: -.04em; }
 .nqf-dk, .nqf-sg { font-family: var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .02em; }
 .xc-dsn .xc-sweep, .xc-dsn .xc-holo::after { display: none; }
+.nqf-tapped { color: var(--x-gold, #f1c14b) !important; }   /* the tapped tab lights at once; the section follows one frame later */

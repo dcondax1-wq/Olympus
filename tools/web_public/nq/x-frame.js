@@ -309,7 +309,9 @@
     e.preventDefault(); tick();
     var id = a.getAttribute('data-tab');
     if (id === S.tab) { scrollToY(0); return; }
-    show(id, { scroll: true });
+    // the tap's frame paints only the dock's new state; the section switch runs in the next task (lead/motion v7: onTap 142 ms)
+    [].forEach.call(d.querySelectorAll('[data-tab]'), function (t) { t.classList.toggle('nqf-tapped', t.getAttribute('data-tab') === id); });
+    (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { [].forEach.call(d.querySelectorAll('.nqf-tapped'), function (t) { t.classList.remove('nqf-tapped'); }); show(id, { scroll: true }); }, 0); });
   }
   function onKey(e) {
     var a = e.target.closest && e.target.closest('[data-tab]'); if (!a) return;
