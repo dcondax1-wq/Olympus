@@ -222,3 +222,31 @@
 .xm-foot{text-align:center;letter-spacing:.5px}
 @media (prefers-reduced-motion:reduce){.xm-ring{transform:none}.xm-lv,.xm-lv.now{transform:none}}
 .xm-when{flex:none;white-space:nowrap}
+
+/* critic r0: section head, event rows, ring hero */
+.xm-top{margin:0 0 12px}
+.xm-hw{display:flex;flex-direction:column;gap:2px}
+.xm-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--x-muted,#a79fba);font-weight:700}
+.xm-root .xm-title{font-size:24px;letter-spacing:.2px;font-weight:800;text-transform:none;color:var(--x-text,#f2eefb);background:none;-webkit-background-clip:initial;background-clip:initial}
+.xm-evs{display:grid;gap:6px;margin:0 0 12px}
+.xm-ev{margin:0;padding:0;border-radius:12px;border:1px solid rgba(157,89,238,.35);background:rgba(16,12,24,.7);min-height:44px}
+.xm-ev summary,.xm-band.xm-ev{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;list-style:none;cursor:pointer}
+.xm-ev summary::-webkit-details-marker{display:none}
+.xm-ev p{margin:0;padding:0 12px 10px 40px;font-size:12.5px;color:var(--xm-mut)}
+.xm-ico{flex:none;width:20px;text-align:center;font-style:normal;font-weight:800;color:var(--xm-gold)}
+.xm-ev.bad .xm-ico{color:var(--xm-red)}
+.xm-evl{flex:1 1 auto;min-width:0;font-size:13.5px;color:var(--xm-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xm-evc{flex:none;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;color:var(--xm-gold);font-size:14px}
+.xm-bk{flex:none;font-size:10.5px;letter-spacing:1px}
+.xm-banner.xm-ev{background:rgba(16,12,24,.7)}
+.xm-band.xm-ev{display:none;cursor:default}
+.xm-band.xm-ev.in,.xm-band.xm-ev.soon{display:flex;margin:0;padding:0 12px}
+.xm-band.xm-ev.in .xm-evl,.xm-band.xm-ev.in .xm-evc{color:#fff}
+.xm-band.xm-ev.soon .xm-bk{color:var(--xm-gold)}
+.xm-ring{transform:rotateX(12deg);filter:drop-shadow(0 0 6px rgba(157,89,238,.55)) drop-shadow(0 0 22px rgba(157,89,238,.3)) drop-shadow(0 14px 18px rgba(0,0,0,.7))}
+.xm-tk{fill:#d9cdef;font-size:8px;font-weight:800}
+.xm-rows{grid-template-columns:1fr}
+.xm-row{flex-direction:row;align-items:center;justify-content:space-between;min-height:44px}
+.xm-row .v{text-align:right}
+.xm-evs{grid-template-columns:minmax(0,1fr)}.xm-ev{min-width:0;overflow:hidden}.xm-ev summary{min-width:0}
+.xm-evc{margin-left:auto}

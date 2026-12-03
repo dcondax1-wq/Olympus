@@ -442,7 +442,7 @@
       return { text: head, done: true };
     }
     if (!nw) return { text: 'no window ahead' };
-    return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t) + ' left', on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
+    return nw.state === 'open' ? { text: nw.w.bot + ' open · ' + dur(nw.end - t), on: true } : { text: nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')' };
   }
 
   var CORE = { behind: behind, feedParts: feedParts, doneToday: doneToday, windowText: windowText, prevTradeDay: prevTradeDay, et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
@@ -518,8 +518,10 @@
       var a = ang(m), p0 = pt(R0 - 8, a), p1 = pt(R0 + 6, a);
       svg.appendChild(sv('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: '#5b4a78', 'stroke-width': 1 }));
     });
-    [[1080, '18:00'], [120, '02'], [480, '08'], [960, '16']].forEach(function (x) {
-      var q = pt(50, ang(x[0])), lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
+    [[1080, '18'], [120, '02'], [480, '08'], [720, '12']].forEach(function (x) {     // hour marks sit ON the ring, one size
+      var q = pt(R0, ang(x[0]));
+      svg.appendChild(sv('circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 7.5, fill: '#0b0812', stroke: '#4d2e76', 'stroke-width': 1 }));
+      var lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
       lb.textContent = x[1]; svg.appendChild(lb);
     });
     var fa = ang(955), f0 = pt(58, fa), f1 = pt(80, fa);
@@ -787,19 +789,30 @@
     clear(root);
     root.classList.add('xm-root'); root.classList.add('x-root');
     var refs = {};
-    var head = el('header', 'xm-top');
-    var ht = el('h2', 'xm-title'); ht.appendChild(document.createTextNode('MARKET')); head.appendChild(ht);
+    var head = el('header', 'xm-top x-sec__head');
+    var hw = el('div', 'xm-hw'); hw.appendChild(el('span', 'x-sec__kicker xm-kicker', 'Live context')); hw.appendChild(el('h2', 'x-sec__title xm-title', 'Market')); head.appendChild(hw);
     if (S.demo) head.appendChild(pill('DEMO DATA', 'warn'));
     root.appendChild(head);
+    // event rows (critic r0): icon · short label · tabular countdown; the full text behind a tap
+    var evs = el('div', 'xm-evs');
     banners(D.cal, D.wa, now).forEach(function (b) {
-      var x = el('div', 'xm-banner ' + b.tone + ' ' + b.k);
-      x.appendChild(el('b', null, b.title));
-      x.appendChild(el('span', null, b.k === 'roll' ? b.text.split(':')[0] + ' · hands-free' : b.text.split(':')[0]));
-      if (b.at) { refs.rollCd = x.appendChild(el('em', null, '')); refs.rollAt = b.at; }
-      root.appendChild(x);
+      var x = el('details', 'xm-ev xm-banner ' + b.tone + ' ' + b.k), sm = el('summary');
+      sm.appendChild(el('i', 'xm-ico', b.k === 'roll' ? String.fromCharCode(8635) : b.k === 'half' ? String.fromCharCode(189) : String.fromCharCode(215)));
+      var m = /->\s*(?:MNQ\s*)?(\d{2}-\d{2})/.exec(b.text), dl = /^\S+ \S+ \S+ (\S+ \d+)/.exec(b.title);
+      sm.appendChild(el('span', 'xm-evl', b.k === 'roll' ? 'Roll to ' + (m ? m[1] : 'Mar') + ' · ' + b.title.replace(/^CONTRACT ROLL /, '').replace(' evening', ' eve') : b.k === 'half' ? 'Half day ' + (dl ? dl[1] : '') : 'CME closed ' + (dl ? dl[1] : '')));
+      var cd = sm.appendChild(el('em', 'xm-evc', ''));
+      if (b.k === 'roll') { refs.rollCd = cd; refs.rollAt = b.at; }
+      else { var dd = /(\d{4}-\d{2}-\d{2})/.exec(b.k); cd.textContent = ''; }
+      x.appendChild(sm); x.appendChild(el('p', null, b.title + ': ' + b.text));
+      evs.appendChild(x);
     });
-    refs.band = root.appendChild(el('div', 'xm-band', ''));
+    refs.band = el('div', 'xm-band xm-ev');
     refs.band.setAttribute('role', 'status'); refs.band.setAttribute('aria-live', 'polite');
+    refs.bandK = refs.band.appendChild(el('b', 'xm-bk', ''));
+    refs.bandL = refs.band.appendChild(el('span', 'xm-evl', ''));
+    refs.bandC = refs.band.appendChild(el('em', 'xm-evc', ''));
+    evs.appendChild(refs.band);
+    root.appendChild(evs);
     var grid = el('div', 'xm-grid');
     grid.appendChild(clockCard(S, refs));
     grid.appendChild(newsCard(S, refs));
@@ -843,13 +856,14 @@
       });
       var st = newsState(S.evs, t);
       if (st.state === 'in') {
-        refs.band.className = 'xm-band in';
-        refs.band.textContent = 'NEWS WINDOW · ' + shortTitle(st.ev.title) + ' ' + st.ev.hm + ' · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Builder trades through';
+        refs.band.className = 'xm-band xm-ev in';
+        refs.bandK.textContent = 'NEWS WINDOW'; refs.bandL.textContent = shortTitle(st.ev.title) + ' · ' + st.ev.hm;
+        refs.bandC.textContent = st.to > 0 ? dur(st.to) : '+' + dur(-st.to);
       } else if (st.state === 'soon') {
-        refs.band.className = 'xm-band soon';
-        refs.band.textContent = 'News in ' + dur(st.to) + ' · ' + shortTitle(st.ev.title) + ' ' + st.ev.hm + ' (' + st.ev.tier.label + ')';
-      } else { refs.band.className = 'xm-band'; refs.band.textContent = ''; }
-      if (refs.rollCd) refs.rollCd.textContent = refs.rollAt > t ? 'in ' + dur(refs.rollAt - t) : 'now';
+        refs.band.className = 'xm-band xm-ev soon';
+        refs.bandK.textContent = st.ev.tier.t === 1 ? 'T1' : 'NEWS'; refs.bandL.textContent = shortTitle(st.ev.title) + ' · ' + st.ev.hm; refs.bandC.textContent = dur(st.to);
+      } else { refs.band.className = 'xm-band xm-ev'; refs.bandK.textContent = ''; refs.bandL.textContent = ''; refs.bandC.textContent = ''; }
+      if (refs.rollCd) refs.rollCd.textContent = refs.rollAt > t ? dur(refs.rollAt - t) : 'now';
     }
     tick();
     var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
