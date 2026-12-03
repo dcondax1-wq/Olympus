@@ -429,6 +429,11 @@
      off-frame; the second times a copy. Slow (> 2.5 ms) -> animated views start in direct mode: no slow copies ever reach a frame. */
   function copyProbe() {
     if (MODE || B.probed) return; B.probed = true;
+    try {   // a software renderer (CI / no GPU) is known slow: no readback probe needed (it would be a long task itself)
+      var g = S.R.getContext(), ri = g.getExtension('WEBGL_debug_renderer_info');
+      var name = ri ? String(g.getParameter(ri.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/swiftshader|llvmpipe|software|softpipe/i.test(name)) { B.slow = true; B.probeMs = 'software'; return; }
+    } catch (e) { /* probe below */ }
     var go = function () {
       if (!S.R || S.lost) return;
       try {
@@ -539,23 +544,29 @@
     if (!v.still) blitTime(now() - t0);
     v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
   }
-  function drawDirect(v, dt, frozen) {   // frozen (page scrolling): re-placed only, no update(): the scene holds still
+  /* direct: the view's image lives in its own target, rendered only when it changes (animated views every frame, still views on
+     invalidate, nothing while the page scrolls); every canvas redraw just composites that image at the element's rectangle */
+  var NOFX = { bloom: 0, chroma: 0, grain: 0, vignette: 0, toneMap: false };
+  function drawDirect(v, dt, frozen) {
     var r = v.el.getBoundingClientRect(), x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(S.W, r.right), y1 = Math.min(S.H, r.bottom);
     if (v.clip) { var c = v.clip.getBoundingClientRect(); x0 = Math.max(x0, c.left); y0 = Math.max(y0, c.top); x1 = Math.min(x1, c.right); y1 = Math.min(y1, c.bottom); }
     if (x1 - x0 < 1 || y1 - y0 < 1) return false;
-    if (frozen && v.sized) { /* keep the last pose */ } else prep(v, dt, v.w, v.h);
-    var R = S.R, cy = S.ch;                                                    // GL y grows up from the canvas bottom
-    if (v.fx && !(frozen && v.__fx)) FX.run(v, v.scene, v.camera, Math.floor(v.w * S.dpr), Math.floor(v.h * S.dpr), v.fx.threshold);
+    var R = S.R, cy = S.ch, pw = Math.floor(v.w * S.dpr), ph = Math.floor(v.h * S.dpr);
+    var fresh = !v.__fx || v.__fx.w !== pw || v.__fx.h !== ph || !v.sized || (!frozen && (!v.still || v.dirty || now() < v.until));
+    if (fresh) {
+      prep(v, dt, v.w, v.h);
+      FX.run(v, v.scene, v.camera, pw, ph, v.fx ? v.fx.threshold : 1, !v.fx);
+      v.frames++; v.dirty = false;
+    }
     R.setViewport(r.left, cy - r.bottom, r.width, r.height);
     R.setScissor(x0, cy - y1, x1 - x0, y1 - y0);
     R.setScissorTest(true);
-    R.clearDepth();
     // the card's own colour goes back under the 3D (its CSS fill is cleared by .nqgl-hole), so direct looks like copy mode:
     // the world shows through only as much as through the card itself
-    if (v.under && v.under[3] > 0.05 && FX) { var u = v.under; R.setViewport(x0, cy - y1, x1 - x0, y1 - y0); FX.fill(u[0], u[1], u[2], u[3]); R.setViewport(r.left, cy - r.bottom, r.width, r.height); }
-    if (v.fx) FX.composite(v, v.fx, true); else R.render(v.scene, v.camera);
-    v.frames++; v.dirty = false; if (v.frames === 1) drew(v);
-    return true;
+    if (v.under && v.under[3] > 0.05) { var u = v.under; R.setViewport(x0, cy - y1, x1 - x0, y1 - y0); FX.fill(u[0], u[1], u[2], u[3]); R.setViewport(r.left, cy - r.bottom, r.width, r.height); }
+    FX.composite(v, v.fx || NOFX, true);
+    if (fresh && v.frames === 1) drew(v);
+    return fresh;
   }
 
   /* quality probe: rolling median of frame gaps while drawing; forced quality (?gl= / setQuality) never moves */
@@ -702,9 +713,10 @@
     }
     function dispose(o) { var c = o.__fx; if (!c) return; c.base.dispose(); c.lv.forEach(function (l) { l.a.dispose(); l.b.dispose(); }); o.__fx = null; }
     return {
-      run: function (o, scene, camera, pw, ph, thr) {
+      run: function (o, scene, camera, pw, ph, thr, baseOnly) {
         var c = chain(o, pw, ph), prevClear = R.getClearAlpha();
         R.setRenderTarget(c.base); R.setClearColor(0x000000, 0); R.clear(true, true, false); R.render(scene, camera);
+        if (baseOnly) { R.setRenderTarget(null); R.setClearColor(0x000000, prevClear); return; }
         bright.uniforms.uT.value = c.base.texture; bright.uniforms.uThr.value = thr == null ? 0.42 : thr; pass(bright, c.lv[0].a);
         for (var i = 0; i < c.lv.length; i++) {
           var l = c.lv[i];

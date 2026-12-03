@@ -104,6 +104,9 @@ def browser() -> None:
         check("b. the view below the fold has not rendered", far0 == 0 and "vFar" not in st["rendering"], (far0, st["rendering"]))
         check("b. on-screen views render; each has its 2D copy canvas", "vCore" in st["rendering"]
               and p.evaluate("document.querySelectorAll('.nqgl-view .nqgl-cv').length") >= 5, st)
+        p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vRing').__nqgl.frames > 0", timeout=15000)
+        p.wait_for_timeout(1500)
         ring_a = p.evaluate("document.getElementById('vRing').__nqgl.frames")
         p.wait_for_timeout(800)
         ring_b = p.evaluate("document.getElementById('vRing').__nqgl.frames")
@@ -213,6 +216,8 @@ def browser() -> None:
         p.wait_for_timeout(1200)
         h1 = p.evaluate("document.getElementById('vHid').__nqgl.frames")
         check("b3. a view mounted in a hidden panel draws nothing, then draws once the panel is shown", h0 == 0 and h1 > 0, (h0, h1))
+        p.evaluate("document.getElementById('vRing').scrollIntoView({block: 'center'})")
+        p.wait_for_function("document.getElementById('vRing').__nqgl.frames > 0", timeout=15000)
         dr = p.evaluate("[document.getElementById('vHid').classList.contains('nqgl-drawn'), document.getElementById('vRing').classList.contains('nqgl-drawn')]")
         check("b3. a view that drew gets .nqgl-drawn (lanes keep their poster until then)", all(dr), dr)
         p.evaluate("""(() => { const card = document.createElement('section'); card.id = 'autoCard'; card.style.cssText = 'position:fixed;left:0;top:300px;width:300px;border-radius:20px;background:rgba(22,19,30,.8)';
@@ -271,7 +276,7 @@ def browser() -> None:
                 p.wait_for_timeout(900)
                 im = Image.open(io.BytesIO(p.screenshot())).convert("L")
                 w_, h_ = im.size
-                row = max(range(h_), key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))
+                row = max(range(int(h_ * 0.7)), key=lambda y: sum(im.getpixel((x, y)) for x in range(0, w_, 6)))   # the sky / sun, above the views
                 fr.append(row / h_)
                 ctx.close()
             check("b4. world at DPR 2 = DPR 1 framing (brightest row within 6 %: not zoomed / flipped; drift moves it a little)", abs(fr[0] - fr[1]) < 0.06, fr)

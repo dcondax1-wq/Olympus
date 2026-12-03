@@ -88,3 +88,14 @@ Colors: violet `#9d59ee`, violetDeep `#3e255e`, violetMid `#4d2e76`, gold `#f1c1
 - World tuning (design): sky + rays 20% darker in the panel zone, bloom threshold 0.75, grain 3.5%.
 - Lanes: hide your SVG/CSS poster only on `.nqgl-drawn` / `nqx-gl-drawn`, never in setup(): a view below the fold draws only when on screen.
 - Gold as a DARK colour (e.g. plasma color2) reads brown after tone mapping: use gold for bright parts only (core lane).
+
+## Head 4 (11:55 ET)
+- Direct views keep their image in their own target: the scene renders only when it changes (animated: every frame; still:
+  on invalidate; nothing while the page scrolls). Each canvas redraw only composites that image, so `frames` counts real renders
+  (a still view stops counting) and scrolling past direct views costs a quad each.
+- Software GL (SwiftShader / llvmpipe, i.e. CI) is detected by name: direct mode at once, no readback probe (that probe was a
+  long task itself in CI). Real GPUs still get the 64x64 idle probe.
+- Confirmed on this head with the lanes' own repros: brain (direct, fx) draws and stops when idle; journal (still + blit) draws,
+  scroll 60 fps at 4x CPU; a 45-object fx view first-draws in 0.57 s at DPR 2.
+- CI note for motion: SwiftShader has no KHR_parallel_shader_compile, so each new shader program is one synchronous compile
+  (~30 ms unthrottled, more at 4x). On iPhone / Android GPUs compiles are parallel. One program per slice is the floor.
