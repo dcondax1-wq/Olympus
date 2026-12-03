@@ -467,7 +467,35 @@ function holo(card) {
  *  when a gauge moves (c.invalidate). The SVG posters stay in the DOM under the engine's canvas: quality 'off' (reduced motion, Save-Data,
  *  no WebGL, slow phone) = the posters alone (the poster fn is a no-op), the text layer always sits on top. Never a WebGL context here. */
 const GLC = { up: 'mint', warn: 'gold', gold: 'gold', dn: 'red', violet: 'violet', none: 'violetMid' };
-function glRings(row, specs) {
+// v8 money stream: gold motes flow from where the account IS (the goal bar's fill) to the pass / payout target (its end); more motes the
+// closer it is. Real progress only (none at 0 or done); in the vault's own gl view (the ONE shared context), so reduced motion = none.
+let DOT = null;
+function dotTex(T3) {   // a soft round mote as a 16x16 data texture (no 2D canvas)
+  if (DOT) return DOT;
+  const N = 16, d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = Math.hypot(x - 7.5, y - 7.5) / 8, a = Math.max(0, 1 - r) ** 2; d.set([255, 255, 255, Math.round(a * 255)], (y * N + x) * 4); }
+  DOT = new T3.DataTexture(d, N, N); DOT.needsUpdate = true; return DOT;
+}
+function moneyStream(c, frac, colr) {
+  const T3 = c.THREE; if (!T3 || !(frac > 0 && frac < 1)) return null;
+  const n = Math.round(10 + 26 * frac), pos = new Float32Array(n * 3), ph = new Float32Array(n), jy = new Float32Array(n);
+  for (let i = 0; i < n; i++) { ph[i] = i / n; jy[i] = (Math.random() * 2 - 1); }
+  const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  const mat = new T3.PointsMaterial({ map: dotTex(T3), color: colr, size: 0.22, transparent: true, opacity: 1, blending: T3.AdditiveBlending, depthWrite: false });
+  const pts = new T3.Points(geo, mat); pts.frustumCulled = false; c.scene.add(pts);
+  const M = { a: [0, 0], b: [0, 0], amp: 0.05, t0: performance.now(), n };
+  M.tick = () => {
+    const e = (performance.now() - M.t0) / 1000;
+    for (let i = 0; i < n; i++) {
+      const k = (ph[i] + e * 0.32) % 1, q = k * k * (3 - 2 * k);   // ease in-out: motes gather speed then settle into the target
+      pos[i * 3] = M.a[0] + (M.b[0] - M.a[0]) * q; pos[i * 3 + 1] = M.a[1] + jy[i] * M.amp * Math.sin(Math.PI * k) + 0.012 * Math.sin(e * 6 + i); pos[i * 3 + 2] = 0.05;
+    }
+    geo.attributes.position.needsUpdate = true;
+  };
+  return M;
+}
+
+function glRings(row, specs, money) {
   const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl && typeof window.NQX.gl.view === 'function' ? window.NQX.gl : null;
   if (!G) return null;
   try {
@@ -493,11 +521,33 @@ function glRings(row, specs) {
           g.position.set((cx - w / 2) * upp, (h / 2 - cy) * upp, 0); g.scale.setScalar((r.width * 26 / 64) * upp);
         });
       };
-      place(row.clientWidth, row.clientHeight);
+      // v8 3D: the hero ring leans back and follows the page tilt (frame's --nq-tx / --nq-ty on <html>) + a slow sway; read every 250 ms
+      const hero = gs[specs.findIndex((sp) => sp.big)] || null, RS = document.documentElement; let tx = 0, ty = 0, rd = 0;
+      const mny = money ? moneyStream(c, money.frac, c.h.color ? c.h.color('gold') : (c.C || {}).gold) : null;
+      const placeM = (w, h) => {
+        if (!mny) return;
+        const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, R = row.getBoundingClientRect(), b = row.querySelector('[data-k="ring-goal"] .xa-cells');
+        if (!b) return; const r = b.getBoundingClientRect(), y = h / 2 - (r.top + r.height / 2 - R.top), xa = r.left - R.left + r.width * money.frac, xb = r.right - R.left;
+        mny.a = [(xa - w / 2) * upp, y * upp]; mny.b = [(xb - w / 2) * upp, y * upp]; mny.amp = r.height * 1.4 * upp;
+      };
+      place(row.clientWidth, row.clientHeight); placeM(row.clientWidth, row.clientHeight);
       let ms = 0; gs.forEach((g, i) => { ms = Math.max(ms, g.set(specs[i].frac)); });
       if (c.invalidate) c.invalidate(ms + 120);
       row.classList.add('xa-gl');
-      return { update() {}, resize(w, h) { place(w, h); if (c.invalidate) c.invalidate(60); }, dispose() { row.classList.remove('xa-gl'); } };
+      if (mny) row.classList.add('xa-flow');
+      return {
+        update(dt, t) {
+          if (hero) {
+            const now = performance.now();
+            if (now - rd > 250) { rd = now; const cs = getComputedStyle(RS); tx = parseFloat(cs.getPropertyValue('--nq-tx')) || 0; ty = parseFloat(cs.getPropertyValue('--nq-ty')) || 0; }
+            const sw = Math.sin(now / 2400) * 0.06;
+            hero.rotation.x += ((-0.32 + ty * 0.35) - hero.rotation.x) * 0.08; hero.rotation.y += ((sw + tx * 0.35) - hero.rotation.y) * 0.08;
+          }
+          if (mny) mny.tick();
+        },
+        resize(w, h) { place(w, h); placeM(w, h); if (c.invalidate) c.invalidate(60); },
+        dispose() { row.classList.remove('xa-gl', 'xa-flow'); },
+      };
     }, { still: !(G.h && typeof G.h.energyRing === 'function') && typeof G.world !== 'object', fx: { bloom: 0.3, threshold: 0.85, toneMap: false }, poster() { return () => {}; } });   // the flow = a live view (gl pauses it off screen)
   } catch (_) { return null; }   // the posters stay
 }
@@ -551,8 +601,24 @@ function pathEl(T) {
     n.appendChild(lab); tr.appendChild(n);
   }
   w.appendChild(tr);
-  if (p.eta) w.appendChild(el('small', 'xa-peta', `PC: ~${payNice(p.eta)}`));
+  if (p.eta) {   // v8 payout ETA beacon: ONLY the PC payout card's own date (never a guess), pulsing on the payout node
+    const last = tr.querySelector('.xa-pn-max'); if (last) { const b = el('i', 'xa-beacon'); b.dataset.k = 'beacon'; last.appendChild(b); }
+    const e = el('small', 'xa-peta', `PC: ~${payNice(p.eta)}`); e.dataset.k = 'eta'; w.appendChild(e);
+  }
   return w;
+}
+
+// v8 the 7-day clock as an orbit: 7 day-moons round a track (lit = days left, in the clock's colour), a gold marker on today, a comet
+// circling (CSS; still under reduced motion). The same T.seg / T.clock the sheet's bar uses.
+function orbit(T) {
+  const seg = T.seg || [], left = Math.max(0, Math.min(7, T.clock.left)), o = sv('svg', { class: 'xa-orb', viewBox: '0 0 40 40', width: 26, height: 26, 'aria-hidden': 'true' });
+  o.append(sv('circle', { cx: 20, cy: 20, r: 15, class: 'xa-otrack' }), sv('circle', { cx: 20, cy: 20, r: 15, class: 'xa-ocomet', pathLength: 100 }));
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 - Math.PI / 2, on = seg[i] && seg[i] !== 'spent';
+    o.appendChild(sv('circle', { cx: (20 + 15 * Math.cos(a)).toFixed(2), cy: (20 + 15 * Math.sin(a)).toFixed(2), r: i === left - 1 ? 3.6 : 2.6, class: 'xa-om' + (on ? ' xa-om-' + seg[i] : '') + (i === left - 1 ? ' xa-onow' : '') }));
+  }
+  o.appendChild(sv('circle', { cx: 20, cy: 20, r: 5, class: 'xa-ocore xa-oc-' + (T.clock.lvl || 'ok') }));
+  return o;
 }
 
 // ---- one vault
@@ -605,11 +671,12 @@ function vault(T, onOpen, demo, nowS) {
   main.append(hr, side);
   inner.appendChild(main);
   main.dataset.k = 'rings';
-  art.__xaGl = () => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null })));
+  art.__xaGl = () => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null })),
+    T.ring.frac > 0 && T.ring.frac < 1 && T.ring.big !== 'Ready' ? { frac: T.ring.frac } : null);
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
-  if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
+  if (T.clock) { const c = el('span', 'xa-fi xa-' + (T.clock.lvl === 'ok' ? 'up' : T.clock.lvl === 'warn' ? 'warn' : 'dn')); c.append(T.seg ? orbit(T) : icon('clock'), el('span', 'x-num', T.clock.left < 0 ? 'PAST' : `${T.clock.left}d`)); c.dataset.k = 'k7'; c.classList.add('xa-k7o'); c.title = `7-day rule: ${T.clock.text}`; ft.appendChild(c); }
   if (ft.childNodes.length) inner.appendChild(ft);
   const cn = coins(T); if (cn) inner.appendChild(cn);
   try { const K = KIT(); if (K && typeof K.parallax === 'function') K.parallax(art, 0.03); } catch (_) { /* no parallax */ }

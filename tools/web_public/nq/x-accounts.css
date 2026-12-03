@@ -184,3 +184,18 @@
 @keyframes xa-shield { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--x-up-rgb), .45); } 50% { box-shadow: 0 0 0 5px rgba(var(--x-up-rgb), 0); } }
 @media (prefers-reduced-motion: reduce) { .xa-sweep, .xa-scan, .xa-cells::after { display: none; } }
 .xa-new{font:700 var(--x-t-caption)/1 var(--x-data,var(--x-display));padding:4px 7px;border-radius:var(--x-r-sm);color:var(--x-gold);border:1px dashed}
+/* v8: the 7-day orbit, the payout beacon, the money stream row */
+.xa-k7o{gap:6px}.xa-orb{width:26px;height:26px;margin:-2px 0;overflow:visible;flex:none}
+.xa-otrack{fill:none;stroke:rgba(var(--x-violet-rgb),.35);stroke-width:1}
+.xa-ocomet{fill:none;stroke:var(--x-gold);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:14 86;transform-origin:20px 20px;animation:xa-spin 7s linear infinite;filter:drop-shadow(0 0 3px var(--x-gold))}
+.xa-om{fill:var(--x-bg1);stroke:rgba(var(--x-violet-rgb),.5);stroke-width:.8}
+.xa-om-ok{fill:var(--x-up);stroke:none;filter:drop-shadow(0 0 2px var(--x-up))}.xa-om-warn{fill:var(--x-gold);stroke:none}.xa-om-bad{fill:var(--x-dn);stroke:none}
+.xa-onow{stroke:var(--x-gold);stroke-width:1.2}
+.xa-ocore{fill:rgba(var(--x-violet-rgb),.35)}.xa-oc-warn{fill:var(--x-gold)}.xa-oc-bad{fill:var(--x-dn)}
+@keyframes xa-spin{to{transform:rotate(360deg)}}
+.xa-beacon{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--x-gold);box-shadow:0 0 10px var(--x-gold);pointer-events:none}
+.xa-beacon::before,.xa-beacon::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--x-gold);animation:xa-ping 2.4s var(--x-ease-expo,ease-out) infinite}
+.xa-beacon::after{animation-delay:1.2s}
+@keyframes xa-ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.xa-peta{color:var(--x-gold)}
+@media (prefers-reduced-motion:reduce){.xa-ocomet,.xa-beacon::before,.xa-beacon::after{animation:none}}
