@@ -77,6 +77,10 @@ import(process.argv[1]).then((B) => {
   const NB = JSON.parse(JSON.stringify(L)); delete NB.bx; o.setupsNoBx = B.model(NB, null, null, now).setups;
   o.dec = M.decisions.map((d) => [d.hm, d.bot, d.src, d.ok, d.verdict, d.path.length, d.failAt]);
   o.net = M.bots.map((b) => ({ n: b.net.nodes.map((x) => [x.k, x.pass, x.fail]), links: b.net.links.length, fires: b.net.fires.length, now: b.net.now }));
+  o.areas = M.areas.map((a) => ({ k: a.k, state: a.state, heat: a.heat, live: a.live, n: a.thoughts.length, aged: a.thoughts.every((t) => t.age === null || t.age >= 0), why: a.thoughts.filter((t) => t.why).length, txt: a.thoughts.map((t) => t.text + ' ' + t.why).join(' | ') }));
+  o.syn = M.synapses.map((x) => [x.path.join('>'), x.ok, x.text]);
+  const BR = { market: d.brief.market, built_at: '2026-11-27T13:00:00Z', news: { today: [{ time: '08:30', event: 'CPI', tier: 1 }], tier1_today: true, next_tier1: { date: '2026-12-04', time: '08:30', event: 'Non-Farm Payrolls', in_days: 3 } } };
+  o.news = B.model(L, null, BR, now).areas.find((a) => a.k === 'news');
   o.setups = M.setups; o.vix = M.vix; o.win = M.window; o.notes = M.notes; o.age = M.age;
   o.none = B.model(null, null, null, now);
   const S = JSON.parse(JSON.stringify(L)); o.stale = B.model(S, null, null, L.t + 5 * 3600);
@@ -127,6 +131,16 @@ def core():
     check("b. VIX dial 21.96 elevated from brief, LIT target move", o["vix"] and abs(o["vix"]["value"] - 21.96) < 1e-6 and o["vix"]["band"] == "elevated" and round(o["vix"]["move"]) == 370, o["vix"])
     check("b. window: Tue 10:00 ET open, Sat -> next London 02:00", o["open"]["open"] and not o["sat"]["open"] and o["sat"]["mins"] > 1440, [o["open"], o["sat"]])
     check("b. events read from plain log words", o["ev"] == ["sweep", "be", "target", "stop", "cisd", "news", "done"], o["ev"])
+    ar = {a["k"]: a for a in o["areas"]}
+    check("v8. one brain, five areas in order: LIT, ATLAS, Market, Risk, News", [a["k"] for a in o["areas"]] == ["lit", "atlas", "market", "risk", "news"], list(ar))
+    check("v8. every area thought has an age (or none) and most a why; no BLITZ / ids", all(a["aged"] for a in o["areas"]) and all(a["why"] >= 1 for a in o["areas"] if a["k"] != "news")
+          and not re.search(r"blitz|acct|zlarior|mffu", " ".join(a["txt"] for a in o["areas"]), re.I), {k: (a["n"], a["why"]) for k, a in ar.items()})
+    check("v8. LIT + ATLAS live on the fresh demo post (LIT sweep 4/10, ATLAS waiting to confirm), Market says the window", ar["lit"]["live"] and ar["atlas"]["live"] and ar["market"]["state"] == "window closed", ar["market"]["state"])
+    check("v8. Risk: the 10:20 stop size block and the ATLAS one-account skip are its held-back thoughts", ar["risk"]["state"] == "2 held back" and "330.2 pts" in ar["risk"]["txt"] and "never both on one account" in ar["risk"]["txt"], ar["risk"]["txt"][:300])
+    check("v8. News: no calendar in the demo post = says so; a brief with CPI today = a tier-1 thought", ar["news"]["state"] == "no calendar" and o["news"]["state"] == "1 today" and "CPI" in " ".join(t["text"] for t in o["news"]["thoughts"]), o["news"]["state"])
+    sy = o["syn"]
+    check("v8. synapses = real events between areas, newest first: EMA armed market>atlas>risk, the MACD skip atlas>risk (held back), the stop-size block market>lit>risk",
+          sy[0][0] == "market>atlas>risk" and sy[0][1] and ["atlas>risk", False] in [s_[:2] for s_ in sy] and any(s_[0] == "market>lit>risk" and not s_[1] and "stop size" in s_[2] for s_ in sy) and len(sy) <= 12, sy)
     n = o["none"]
     check("c. no post: an honest note, every neuron dark, no stream", n["notes"] and n["notes"][0] == "No PC report yet." and not n["stream"]
           and all(v == 0 for b in n["bots"] for v in b["heat"].values()), n["notes"])
@@ -143,8 +157,8 @@ const { chromium } = require('playwright');
   const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.goto(base + '?demo=1', { waitUntil: 'load' }); await pg.waitForSelector('.xb-dec', { timeout: 8000 });
-  o.info = await pg.evaluate(() => ({ demo: !!document.querySelector('.xb-demo'), lobes: document.querySelectorAll('#nqx-brain .xb-lobe').length,
-    lit: document.querySelectorAll('#nqx-brain .xb-n.xb-now').length, rows: document.querySelectorAll('.xb-dec').length,
+  o.info = await pg.evaluate(() => ({ demo: !!document.querySelector('.xb-demo'), lobes: document.querySelectorAll('#nqx-brain .xb-reg').length,
+    lit: document.querySelectorAll('#nqx-brain .xb-reg.xb-now').length, rows: document.querySelectorAll('.xb-dec').length,
     tags: [...document.querySelectorAll('.xb-tag')].map((t) => t.getBoundingClientRect().height), sw: document.documentElement.scrollWidth, txt: document.body.innerText }));
   await pg.click('.xb-tag.xb-violet'); await pg.waitForSelector('dialog.xb-sheet[open]', { timeout: 3000 });
   o.sheet = await pg.evaluate(() => { const d = document.querySelector('dialog.xb-sheet'), a = d.querySelector('a.xb-link'); return { t: d.innerText, href: a ? a.getAttribute('href') : '' }; });
@@ -186,8 +200,8 @@ def browser():
         check("d. browser run", False, o["fatal"])
         return
     info, sh, t2, mi, bare = o["info"], o["sheet"], o["nopost"], o["mini"], o["bare"]
-    check("d. 390 demo: DEMO banner, 2 lobes, the now node, decision cards", info["demo"] and info["lobes"] == 2 and info["lit"] >= 1 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
-    check("d. lobe tags >= 44 px, no sideways scroll", all(h >= 44 for h in info["tags"]) and info["sw"] <= 390, info["tags"])
+    check("d. 390 demo: DEMO banner, 5 brain areas (LIT + ATLAS live), decision cards", info["demo"] and info["lobes"] == 5 and info["lit"] >= 2 and info["rows"] >= 3, {k: v for k, v in info.items() if k != "txt"})
+    check("d. area tags (5) >= 44 px, no sideways scroll", all(h >= 44 for h in info["tags"]) and info["sw"] <= 390, info["tags"])
     check("d. no check / cross text marks on screen or in the sheet", not re.search("[\u2713\u2714\u2717\u2718]", info["txt"] + sh["t"]))
     check("d. no BLITZ / account names on screen", not re.search(r"blitz|zlarior|mffu|acct", info["txt"], re.I))
     check("d. LIT sheet: stage, gates, next trade $, Accounts link (no balance here)", "4/10" in sh["t"] and "$376" in sh["t"] and sh["href"] == "#accounts"
