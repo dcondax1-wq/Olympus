@@ -309,15 +309,16 @@
     var last = w.scrollY || 0, ticking = false, hid = false, pageH = 0;
     function measure() { pageH = d.documentElement.scrollHeight; }
     if (w.ResizeObserver && d.body) { try { new w.ResizeObserver(measure).observe(d.body); } catch (e) { pageH = 0; } }
+    var sy = w.scrollY || 0;   // read in the scroll event (it runs before the frame's rAF callbacks, while layout is still clean)
     function upd() {
       ticking = false;
-      var y = w.scrollY || 0, end = y + w.innerHeight >= (pageH || d.documentElement.scrollHeight) - 8, h = hid;
+      var y = sy, end = y + w.innerHeight >= (pageH || d.documentElement.scrollHeight) - 8, h = hid;
       if (y < 120 || end || y < last - 4) h = false;
       else if (y > last + 4) h = true;
       if (h !== hid) { hid = h; f.classList.toggle('nqn-hide', h); }
       last = y;
     }
-    w.addEventListener('scroll', function () { if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
+    w.addEventListener('scroll', function () { sy = w.scrollY || 0; if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
   }
   function start() {
     var html = d.documentElement;
