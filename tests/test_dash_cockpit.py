@@ -27,7 +27,7 @@ def static():
     js, css, lab = (AK.read(os.path.join(D, f)) for f in ("x-cockpit.js", "x-cockpit.css", "lab-cockpit.html"))
     check("a1 files there", bool(js and css and lab))
     check("a2 text only through textContent", "innerHTML" not in js and "insertAdjacentHTML" not in js and "outerHTML" not in js)
-    check("a3 no storage", not re.search(r"localStorage|sessionStorage|indexedDB|document\.cookie", js))
+    check("a3 storage only for the per-viewer height reserve (nqx.cockpit.h, in try/catch)", not re.search(r"sessionStorage|indexedDB|document\.cookie", js) and all("nqx.cockpit.h" in l and "try" in l for l in js.splitlines() if "localStorage" in l))
     check("a4 no outside address", not re.search(r"https?://", js.replace("http://www.w3.org/2000/svg", "")))
     check("a5 BLITZ only in the hide rule", all("hidden" in l or l.strip().startswith("//") for l in js.splitlines() if re.search(r"blitz|acctc|acctrb", l, re.I)))
     check("a6 mount API", "window.NQX.cockpit = {" in js and "export function mount(el, ctx0)" in js)
