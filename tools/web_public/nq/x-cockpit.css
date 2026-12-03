@@ -227,3 +227,4 @@ html.sun .xc-card { background: #000; box-shadow: none; }
   background: rgba(0, 0, 0, .6); border: 1px solid currentColor; color: var(--xc-gold); white-space: nowrap; }
 .xc-m-rk.pos { color: var(--xc-good); } .xc-m-rk.neg { color: var(--xc-bad); }
 .xc-meter { margin-top: 30px; }
+.nqx-cockpit { min-height: var(--xc-hold, 0px); }

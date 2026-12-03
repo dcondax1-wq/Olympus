@@ -728,9 +728,9 @@ function draw(root, M, demo) {
     // the reserve: before the first real paint it only grows (the guess made at mount never shrinks into a shift); later a real state change
     // (a trade opens or closes) sets that state's height, and within one state it only grows
     clear(root); root.__shape = shape;
-    const cur = parseFloat(root.style.minHeight) || 0, key = stateKey(M);
+    const cur = getHold(root) || 0, key = stateKey(M);
     const want = holdOf(M);
-    if (want >= cur || !root.__painted || root.__held === key) root.style.minHeight = Math.max(cur, want) + 'px';   // grow now, never shrink on its own
+    if (want >= cur || !root.__painted || root.__held === key) setHold(root, Math.max(cur, want));   // grow now, never shrink on its own
     if (want < cur) shrinkLater(root, want); else root.__want = null;   // a smaller card (a guess corrected, or a trade closed): the spare room goes at the next tap
     root.__held = key;
     const MM = M; requestAnimationFrame(() => requestAnimationFrame(() => learnHeight(root, MM)));
@@ -753,6 +753,10 @@ function draw(root, M, demo) {
 // the reserved height per state (measured at 390 with design v7 + real fonts, + ~40 px headroom): kept as the slot's min-height after the swap too,
 // so the real card is never taller than what was reserved (motion 12-03: the skeleton -> card swap moved the chart)
 const HOLD = { open: 840, last: 560, bare: 400 };
+// the reserve lives in a CSS variable (min-height: var(--xc-hold)), not in the slot's inline min-height: frame's slot loader writes and later
+// clears that inline style for its own placeholder, which wiped the reserve and collapsed the slot (motion v7 round 2: CLS 0.138)
+const getHold = (el) => parseFloat(el.style.getPropertyValue('--xc-hold')) || 0;
+const setHold = (el, px0) => el.style.setProperty('--xc-hold', Math.round(px0) + 'px');
 // a viewer's own measured heights win over the defaults on the next visit (per-viewer convenience only; the page works without storage)
 try { const m = JSON.parse(localStorage.getItem('nqx.cockpit.h') || 'null'); if (m && typeof m === 'object') for (const k of Object.keys(HOLD)) if (m[k] > 150 && m[k] < 1600) HOLD[k] = Math.ceil(m[k]); } catch (e) { /* private mode */ }
 const stateKey = (M) => (M.state === 'open' ? 'open' : M.last ? 'last' : 'bare');
@@ -767,17 +771,17 @@ function openFresh(post) {
 function shrinkLater(root, px0) {
   root.__want = px0;
   if (root.__wantHooked) return; root.__wantHooked = true;
-  const go = () => { if (root.__want != null) { root.style.minHeight = root.__want + 'px'; root.__want = null; } };
+  const go = () => { if (root.__want != null) { setHold(root, root.__want); root.__want = null; } };
   addEventListener('pointerdown', go, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) go(); });
 }
 function learnHeight(root, M) {      // after the first real paint: never shrink the reserve, and remember the real height for this state
   const lc = root.lastElementChild; if (!lc) return;
   const hgt = Math.ceil(lc.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 12); if (!(hgt > 150)) return; root.__painted = true;   // the content's own height, not the reserve
-  const k = stateKey(M); root.style.minHeight = Math.max(parseFloat(root.style.minHeight) || 0, hgt) + 'px';
+  const k = stateKey(M); setHold(root, Math.max(getHold(root) || 0, hgt));
   try { const m = JSON.parse(localStorage.getItem('nqx.cockpit.h') || '{}') || {}; m[k] = hgt; localStorage.setItem('nqx.cockpit.h', JSON.stringify(m)); } catch (e) { /* private mode */ }
 }
-function skeleton(root, px0) { clear(root); root.__shape = ''; root.style.minHeight = px0 + 'px'; const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
+function skeleton(root, px0) { clear(root); root.__shape = ''; setHold(root, px0); const s = h('div', 'x-card xc-card xc-skel'); s.style.height = (px0 - 12) + 'px';   // the flat card's height: no shift when it lands (motion round 1)
   s.setAttribute('aria-busy', 'true'); for (let i = 0; i < 4; i++) s.appendChild(h('div', 'xc-sk')); root.appendChild(s); }
 
 // ------------------------------------------------------------------------------------------------ data in (the chart's feed) + mount
@@ -810,7 +814,7 @@ export function mount(el, ctx0) {
   const pre = Math.ceil(el.getBoundingClientRect().height || 0);   // frame's slot placeholder (data-h): never start below it, a shrink is a shift too
   skeleton(el, Math.max(pre, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare));   // no post yet: guess the common flat day (a trade earlier today)
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
-    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = openFresh(post) ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; if (H < (parseFloat(el.style.minHeight) || 0)) return; sk.style.height = (H - 12) + 'px'; el.style.minHeight = H + 'px'; };
+    const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = openFresh(post) ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; if (H < (getHold(el) || 0)) return; sk.style.height = (H - 12) + 'px'; setHold(el, H); };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
     const viaEarly = k && E[k] ? Promise.resolve(E[k]).then((t) => (t ? B.parse(t) : null)).catch(() => null) : new Promise(() => {});   // the same promise the chart awaits (not consumed)
     const viaEvent = new Promise((r) => addEventListener('nq-bars', () => { const f = fromPage(); r(f && f.post); }, { once: true }));
