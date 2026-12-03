@@ -365,8 +365,9 @@ def test_live():
         lv = [t for t in tb["trades"] if t["src"] == "live"]
         reels = {t["id"]: t for t in ob["trades"] if t.get("ak")}
         dl = [t for t in lv if t.get("ak") in ("z50k", "z25k2", "atlas25f") and t["day"] >= DAY1]
-        check("d. trades.json: the data branch's LIVE rows per account (ak / an / a4), one id each, the old heartbeat row kept; accts + data_branch say what is in",
-              sorted((t["ak"], t["an"], t["a4"]) for t in dl) == [("atlas25f", "ATLAS funded 25K", "9012"), ("z25k2", "Zlarior 25K #2", "5678"), ("z50k", "Zlarior 50K", "1234")]
+        check("d. trades.json: the data branch's LIVE rows per account (ak / an, never the account digits: public repo), one id each, the old heartbeat row kept; accts + data_branch say what is in",
+              sorted((t["ak"], t["an"]) for t in dl) == [("atlas25f", "ATLAS funded 25K"), ("z25k2", "Zlarior 25K #2"), ("z50k", "Zlarior 50K")]
+              and not any("a4" in t for t in tb["trades"]) and not any("a4" in a for a in tb["accts"].values())
               and len({t["id"] for t in lv}) == len(lv) and any(t["day"] == "2026-10-28" for t in lv)
               and tb["accts"]["z25k2"]["n"] == 1 and tb["data_branch"]["days"] == 2 and tb["data_branch"]["bars"] == [DAY1], (dl, tb.get("accts"), tb.get("data_branch")))
         check("d. Odeon: a live trade whose day has bars gets a reel per account (real.<account>...); the day without bars has none -> the page says replay later",
@@ -402,8 +403,9 @@ def test_live():
               sorted(a[0] for a in o["accts"]) == ["atlas25f", "z25k2", "z50k"] and [a[2] for a in o["accts"]] == [3, 2, 2] and not o["blitz"], (o["accts"], o["live"]))
         check("d. page: per-account picks and stats; the Today / rules cards stay on the bot's own account (50K: 3 days traded)",
               o["pick"][0] == 2 and o["pick"][1] == 7 and o["pick"][2] > 0 and o["stats"][0][0] == "z50k" and o["rules"][0] == 3, (o["pick"], o["stats"], o["rules"]))
-        check("d. page: a LIVE trade says its account with the last 4 ('Zlarior 25K #2 ...5678 · LIT'); with bars it opens its reel, else 'Replay after tonight's data upload'",
-              ["Zlarior 25K #2 ...5678 · LIT", "reel"] in o["views"] and any(v[1] == "Replay after tonight's data upload" and v[0].startswith("ATLAS funded 25K ...9012") for v in o["views"]), o["views"])
+        check("d. page: a LIVE trade from trades.json says its account name, never digits ('Zlarior 25K #2 · LIT'); with bars it opens its reel, else 'Replay after tonight's data upload'",
+              ["Zlarior 25K #2 · LIT", "reel"] in o["views"] and any(v[1] == "Replay after tonight's data upload" and v[0].startswith("ATLAS funded 25K · ") for v in o["views"])
+              and not any(("...5678" in v[0] or "...9012" in v[0]) and v[1] == "reel" for v in o["views"]), o["views"])
         check("d. account keys: PC ids -> z50k / z25k2 / atlas25f / rapid25; BLITZ and junk -> none", o["keys"] == ["z50k", "z25k2", "atlas25f", "rapid25", None, "atlas25f", None], o["keys"])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
