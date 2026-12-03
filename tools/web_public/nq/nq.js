@@ -485,13 +485,21 @@ function drawVault(g) {
   // is (about) on the screen
   if (V4.vaultWait) return;
   V4.vaultWait = true;
+  // f2-budget: the drawn vault first (tier 'off' = the kit's still 2D picture); its 3D door only while it holds the page's one 3D slot (GL below)
   const go = () => fxKit().then((FX) => {
     if (!FX || V4.vault) return;
-    try { const [f, l] = V4.vaultArgs; V4.vault = FX.vault(host, { value: f, label: l, aria: `ATLAS first payout goal: ${l}` }); } catch (_) { /* the note says it */ }
+    V4.fx = FX; vaultMake(false);
+    if (!flat3d()) { GL.want.vault = true; glWatch(); glPick(); }
   }).catch(() => { /* the note says it */ });
   if (typeof IntersectionObserver !== 'function') { go(); return; }
   const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '0px 0px 25% 0px' });
   io.observe($('vaultCard'));
+}
+function vaultMake(three) {
+  const FX = V4.fx, host = $('vault'); if (!FX || !host) return false;
+  try { if (V4.vault && V4.vault.stop) V4.vault.stop(); } catch (_) { /* gone */ }
+  const [f, l] = V4.vaultArgs;
+  try { V4.vault = FX.vault(host, { value: f, label: l, aria: `ATLAS first payout goal: ${l}`, ...(three ? {} : { tier: 'off' }) }); return true; } catch (_) { V4.vault = null; return false; }
 }
 // DESIGN's NQ effects kit (olympus/nqfx.js: bursts, toasts, the vault) is not a page tag: it comes after the first paint, when the browser is idle
 // (perf: the page's eager JS stays under its 600 KB budget). Resolves to OLYMPUS_NQFX or null (no kit: our own canvas burst, the vault note).
@@ -521,6 +529,7 @@ function landData(list) {
   return { candles, trades, goal: g ? g.frac : 0 };
 }
 function drawLand(chart, list) {
+  V4.landArgs = [chart, list];                     // f2-budget: the 2D picture is drawn again from these when the 3D gives its slot away
   const d = landData(list);
   if (V4.land === 'webgl') { try { window.NQLAND.update(d); } catch (_) { /* the picture stays */ } return; }
   const svg = $('landFb'); if (!svg) return;
@@ -534,30 +543,63 @@ function drawLand(chart, list) {
   svg.appendChild(sv('path', { class: 'a', d: `M0,${H} L${pts} L${W},${H} Z` }));
   svg.appendChild(sv('path', { class: 'l', d: `M${pts}` }));
 }
-let landTried = false;
+function flat3d() { let lite = false; try { lite = !!(O && O.lite && O.lite()); } catch (_) { /* nothing */ } return lite || new URLSearchParams(location.search).get('flat') === '1'; }
 function tryLand() {
-  if (landTried || !S.ready) return;
-  const M = window.NQLAND; if (!M) return;
-  let lite = false; try { lite = !!(O && O.lite && O.lite()); } catch (_) { /* nothing */ }
-  if (lite || new URLSearchParams(location.search).get('flat') === '1') return;
-  landTried = true;
-  const box = $('land3d');
-  try { box.hidden = false; if (M.mount(box, landData(G.goals(D.accounts(deskHome(), S.biz, Date.now() / 1000, deskChart()), [], S.goals, Date.now() / 1000)))) { V4.land = 'webgl'; $('landFb').style.visibility = 'hidden'; } else box.hidden = true; } catch (_) { box.hidden = true; }
+  if (!S.ready || !window.NQLAND || flat3d()) return;
+  GL.want.land = true; glWatch(); glPick();
 }
 window.addEventListener('nqland', tryLand);
 
 // ------------------------------------------------------------------------------------------------ the optional 3D columns
-let tried = false;
 function tryScene() {
-  if (tried || !S.ready || S.scene === 'webgl') return;
-  const M = window.NQ3D;
-  if (!M) return;
-  let lite = false; try { lite = !!(O && O.lite && O.lite()); } catch (_) { /* nothing */ }
-  if (lite || new URLSearchParams(location.search).get('flat') === '1') return;
-  tried = true;
-  try { if (M.mount($('scene3d'), S.view.columns)) { S.scene = 'webgl'; $('scene3d').hidden = false; $('fallback').style.visibility = 'hidden'; renderScene(); } } catch (_) { S.scene = '2d'; }
+  if (!S.ready || !window.NQ3D || flat3d()) return;
+  GL.want.scene = true; glWatch(); glPick();
 }
 window.addEventListener('nq3d', tryScene);
+
+// ------------------------------------------------------------------------------------------------ ONE live WebGL context (f2-budget 2026-12-03)
+// The landscape (nqland.js) and the columns (nqscene.js) sit a card apart: both used to mount once near, two live contexts on a phone.
+// The payout vault's 3D door (olympus/nqfx.js + nqvault3d.js) is the third. Now the card with more of itself on screen holds the one 3D slot; the other is disposed (its context and canvas gone) and shows its
+// 2D picture (the same one LITE shows) until it gets the slot back. A switch waits 300 ms and needs a clear lead (no flapping on a scroll).
+const GL = { want: { land: false, scene: false, vault: false }, px: { land: 0, scene: 0, vault: 0 }, owner: null, io: null, tm: 0 };
+const GL_CARD = { land: 'landCard', scene: 'sceneCard', vault: 'vaultCard' };
+function glWatch() {
+  if (GL.io || typeof IntersectionObserver !== 'function') return;
+  GL.io = new IntersectionObserver((es) => {
+    for (const e of es) { const k = Object.keys(GL_CARD).find((x) => GL_CARD[x] === e.target.id); if (k) GL.px[k] = e.isIntersecting ? e.intersectionRect.height : 0; }
+    clearTimeout(GL.tm); if (!GL.owner) glPick(); else GL.tm = setTimeout(glPick, 300);   // the first one at once; a switch waits
+  }, { threshold: [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1] });
+  for (const k of Object.keys(GL_CARD)) { const c = $(GL_CARD[k]); if (c) GL.io.observe(c); }
+}
+function glPick() {
+  const io = !!GL.io, ok = (k) => GL.want[k] && (!io || GL.px[k] > 0);
+  let best = GL.owner && ok(GL.owner) ? GL.owner : null;
+  for (const k of ['scene', 'land', 'vault']) if (k !== best && ok(k) && (!best || GL.px[k] > GL.px[best] + 40)) best = k;
+  if (!best || best === GL.owner) return;           // nothing on screen wants it: the owner keeps it (its own loop already sleeps off screen)
+  if (GL.owner) glDrop(GL.owner);
+  GL.owner = glTake(best) ? best : null;
+}
+function glTake(k) {
+  if (k === 'vault') { if (vaultMake(true)) return true; GL.want.vault = false; return false; }
+  if (k === 'land') {
+    const box = $('land3d'), M = window.NQLAND;
+    try { box.hidden = false; if (M.mount(box, landData(G.goals(D.accounts(deskHome(), S.biz, Date.now() / 1000, deskChart()), [], S.goals, Date.now() / 1000)))) { V4.land = 'webgl'; $('landFb').style.visibility = 'hidden'; return true; } box.hidden = true; } catch (_) { box.hidden = true; }
+    GL.want.land = false; return false;
+  }
+  try { if (window.NQ3D.mount($('scene3d'), S.view.columns)) { S.scene = 'webgl'; $('scene3d').hidden = false; $('fallback').style.visibility = 'hidden'; renderScene(); return true; } } catch (_) { /* 2D */ }
+  S.scene = '2d'; GL.want.scene = false; return false;
+}
+function glDrop(k) {
+  if (k === 'vault') { vaultMake(false); return; }   // the kit's still picture: the same drawn vault the 3D fades in over
+  if (k === 'land') {
+    try { window.NQLAND.dispose(); } catch (_) { /* gone */ }
+    V4.land = '2d'; $('land3d').hidden = true; $('landFb').style.visibility = '';
+    if (V4.landArgs) drawLand(...V4.landArgs);
+    return;
+  }
+  try { window.NQ3D.dispose(); } catch (_) { /* gone */ }
+  S.scene = '2d'; $('scene3d').hidden = true; $('fallback').style.visibility = ''; renderScene();
+}
 window.addEventListener('nq-bars', () => { if (S.ready) renderDesk(); });
 window.addEventListener('nq-bars', () => { if (S.ready) try { tryLand(); } catch (_) { /* nothing */ } });   // a new chart post (the live chart module): the open trade's stop and $ now
 
@@ -592,5 +634,5 @@ async function boot() {
   const A = window.AGORA;                                                // pull down to fetch the newest report (olympus/agora-ui.js)
   if (A && A.pull) A.pull(async () => { try { window.dispatchEvent(new Event('nq-refresh')); } catch (_) { /* the live chart polls by itself */ } await refresh(); if (A.toast) A.toast(S.forced ? 'Demo numbers: nothing to refresh' : 'Up to date'); });
 }
-window.NQ = { S, C, D, ready: () => S.ready, render, openSheet, closeSheet };
+window.NQ = { S, C, D, ready: () => S.ready, render, openSheet, closeSheet, gl: () => ({ owner: GL.owner, want: { ...GL.want }, px: { ...GL.px }, io: !!GL.io }) };   // gl: the one 3D slot (f2-budget), for tests
 boot().catch((e) => { say('Something went wrong: ' + (e && e.message ? e.message : e)); try { if (O && O.fail) O.fail('NQ could not start'); } catch (_) { /* nothing */ } });
