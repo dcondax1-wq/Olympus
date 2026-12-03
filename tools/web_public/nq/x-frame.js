@@ -1,17 +1,5 @@
-/* DASH v5 frame (dash-frame 2026-12-03): the NQ home's shell. index.html holds the markup (top bar #nqfTop, screen 1 #nqfNow, the tab panels
- * [data-nqf-panel], the lane slots [data-nqx]); this file makes it work:
- *  - 7 tabs: Trade / Accounts / Performance / Market / System / Journal / More. Phones: a bottom bar (nqnav's dock look, thumb reach);
- *    1100 px+: a segmented bar on top of the right column (CSS shows one or the other; both are built from TABS, one state).
- *  - Deep links: #trade #accounts #perf #market #system #journal #more; an old card link (#gateCard, #pastCard, ...) opens the tab that holds
- *    the card and scrolls to it. The tab sits in the URL through replaceState (no history spam); the last tab is kept for the visit only.
- *  - Lazy mounting: a lane slot mounts on its tab's first open: window.NQX.<lane>.mount(el, ctx). A slot with data-src / data-css loads the
- *    lane's files then; a lane that loads later says window.dispatchEvent(new CustomEvent('nqx:ready', { detail: '<lane>' })).
- *    ctx = { feed, base, demo, tab }: feed.json(url) = the page's early read (window.NQ_EARLY) or one GET; feed.home() = ../home.json;
- *    feed.pc = window.NQ_FEED (nqfeed.js: latest(), cached(), on(fn)); base = this folder's URL; demo = ?demo=1.
- *    A slot stays hidden until its lane mounts (never an empty box); a lane that throws stays hidden (console.warn) and the page goes on.
- *  - The top bar's verdict: GO / WAIT / HALT read from the page's own gate card (#gates, drawn by nq.js from the PC's numbers); tap = the gates.
- *  - Every tab switch fires 'nqx:tab' (detail.tab) and a window resize (charts in a panel that was hidden measure again).
- * ES5 for Safari 16, text only through textContent, no storage but sessionStorage 'nqf.tab'. window.NQF for lanes and tests. */
+/* DASH v5 frame (dash-frame 2026-12-03): the NQ home's tabs, deep links, lazy lane mounts (window.NQX.<lane>.mount(el, ctx)), the top bar's verdict.
+ * The contract and the tab map: docs/OLYMPUS_MAP.md "The NQ home frame". ES5 (Safari 16), textContent only, sessionStorage 'nqf.tab'. */
 (function () {
   'use strict';
   var w = window, d = document;
