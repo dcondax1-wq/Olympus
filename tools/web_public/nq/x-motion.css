@@ -13,7 +13,11 @@
 .nqm-odo { display: inline-flex; font-variant-numeric: tabular-nums; line-height: 1; vertical-align: baseline; }
 .nqm-col { display: inline-block; height: 1em; overflow: hidden; line-height: 1em; }
 .nqm-strip { display: flex; flex-direction: column; will-change: transform; }
-.nqm-strip > span { height: 1em; line-height: 1em; }
+.nqm-strip > span { display: block; height: 1em; line-height: 1em; }
+/* design v8's roll-in (.x-roll > span, translateY 70%) must not move the odometer too: two rolls at once drop the digits ~0.3 em (cockpit 12-03) */
+.x-roll > .nqm-odo, .x-roll > .nqm-sr { animation: none !important; transform: none !important; opacity: 1 !important; }
+.x-roll > .nqm-odo { display: inline-flex; }   /* design's .x-roll > span { display: inline-block } outranks .nqm-odo */
+.nqm-odo > span { height: 1em; line-height: 1em; }   /* every cell the same 1 em box: static characters and rolling columns share one baseline */
 [data-nqm-dir=up] { text-shadow: 0 0 14px rgba(119, 219, 137, .45); transition: text-shadow .4s var(--nqm-ease); }
 [data-nqm-dir=down] { text-shadow: 0 0 14px rgba(255, 92, 108, .4); transition: text-shadow .4s var(--nqm-ease); }
 
