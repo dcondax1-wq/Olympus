@@ -461,9 +461,8 @@
     function ribbonCard(R) {
       var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
       if (D && D.hero) {
-        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, demo: S.demo, sub: scope });
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, sub: scope });
         c = hr.el; c.classList.add('xp-rib', 'xp-kit');
-        if (hr.age && hr.age.el && hr.age.el.parentNode) hr.age.el.parentNode.replaceChild(ageEl(R), hr.age.el);   // the hero's chip on the same trading-day rule
       } else {
         c = h('section', 'xp-glass xp-rib');
         var top = h('div', 'xp-rib-top');
