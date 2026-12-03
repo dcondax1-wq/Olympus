@@ -99,3 +99,6 @@
 /* critic r1: the segment thumb in the dock's family (violet fill, gold top hairline), no glow box */
 .xch-thumb { background: linear-gradient(180deg, rgba(157, 89, 238, 0.55), rgba(157, 89, 238, 0.32)); box-shadow: inset 0 1px 0 var(--x-gold, #f1c14b), 0 0 0 1px rgba(157, 89, 238, 0.45); }
 .xch-tf[aria-pressed="true"] { color: #fff; }
+/* motion r3: no layout shift after mount. The footer reserves its two lines; the chip row keeps its space while loading */
+.xch-foot { min-height: 34px; }
+.xch-msg { position: absolute; }
