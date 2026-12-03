@@ -714,7 +714,8 @@ export function mount(el, ctx0) {
   // measured at 390 (v7 HUD, x-design): open trade 742, flat + last trade 460, flat with no closed trade / no report ~305
   const kp = known && known.post, opn = demo ? !/^(flat|none)$/.test(kind) : !!(kp && Array.isArray(kp.open) && kp.open.length);
   const cls = demo ? kind === 'flat' : !!(kp && Array.isArray(kp.closed) && kp.closed.length);
-  skeleton(el, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare);   // no post yet: guess the common flat day (a trade earlier today)
+  const pre = Math.ceil(el.getBoundingClientRect().height || 0);   // frame's slot placeholder (data-h): never start below it, a shrink is a shift too
+  skeleton(el, Math.max(pre, opn ? HOLD.open : cls || !kp ? HOLD.last : HOLD.bare));   // no post yet: guess the common flat day (a trade earlier today)
   if (!demo && !kp) {      // motion round 8: the chart post is usually a moment away: wait up to 600 ms for it and size the skeleton once (300 stays the fallback)
     const sizeFrom = (post) => { const sk = el.querySelector('.xc-skel'); if (!sk || !isObj(post)) return; const H = Array.isArray(post.open) && post.open.length ? HOLD.open : Array.isArray(post.closed) && post.closed.length ? HOLD.last : HOLD.bare; sk.style.height = (H - 12) + 'px'; el.style.minHeight = H + 'px'; };
     const E = window.NQ_EARLY && window.NQ_EARLY.text, k = E ? Object.keys(E).find((u) => /\/json\?poll=1&since=latest$/.test(u)) : null;
