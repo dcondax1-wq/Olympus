@@ -11,7 +11,7 @@
      tested without the page's data. ?demo=1 is passed on to the lanes as ctx.demo. ?late=1: the journal lane arrives 1.5 s late (nqx:ready).
      ?throw=1: the system lane throws in mount (its slot must stay hidden, the page goes on). Not linked from anywhere. -->
 <link rel="stylesheet" href="nq.css?v=a13">
-<link rel="stylesheet" href="x-frame.css?v=1">
+<link rel="stylesheet" href="x-frame.css?v=2">
 <style>
   html, body { background: #000; color: #ece6f7; }
   body { margin: 0; font: 500 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -38,12 +38,15 @@
     </section>
     <div class="nqf-main" id="nqfMain">
       <nav class="nqf-seg" id="nqfSeg" role="tablist" aria-label="NQ dashboard sections"></nav>
-      <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade">
+      <div class="nqf-panel" id="nqf-command" data-nqf-panel="command" role="tabpanel" aria-label="Command"><section class="lab-card" id="labCmd"><h2>Command</h2><p>The overview stands here in v5.html (x-frame-cmd.js).</p></section></div>
+      <div class="nqf-panel" id="nqf-trade" data-nqf-panel="trade" role="tabpanel" aria-label="Trade" hidden>
         <section class="nqx-slot" id="nqx-cockpit" data-nqx="cockpit" aria-label="Cockpit" hidden></section>
         <section class="nqx-slot" id="nqx-chart" data-nqx="chart" aria-label="Chart" hidden></section>
         <section class="lab-card" id="gateCard"><h2>GO / WAIT / HALT</h2><div id="gates"></div><p>An old card: the verdict in the top bar reads its rows (none here: grey NO DATA; ?gates=1 adds 3 test rows).</p></section>
       </div>
       <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden><section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" aria-label="Accounts" hidden></section></div>
+      <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden><section class="nqx-slot" id="nqx-brain" data-nqx="brain" aria-label="Brain" hidden></section></div>
+      <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden><section class="nqx-slot" id="nqx-ports" data-nqx="ports" aria-label="Data Ports" hidden></section></div>
       <div class="nqf-panel" id="nqf-perf" data-nqf-panel="perf" role="tabpanel" aria-label="Performance" hidden><section class="nqx-slot" id="nqx-perf" data-nqx="perf" aria-label="Performance" hidden></section></div>
       <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden><section class="nqx-slot" id="nqx-market" data-nqx="market" aria-label="Market" hidden></section></div>
       <div class="nqf-panel" id="nqf-system" data-nqf-panel="system" role="tabpanel" aria-label="System" hidden><section class="nqx-slot" id="nqx-system" data-nqx="system" aria-label="System" hidden></section><section class="lab-card" id="labSys"><h2>System</h2><p>An old card that stays when the lane fails.</p></section></div>
@@ -69,12 +72,12 @@
       } };
     }
     var L = { cockpit: 'The open trade and the live R / $ ladder', chart: 'Chart v2', accounts: 'Eval and payout progress', perf: 'Analytics',
-      market: 'News, levels, countdowns', system: 'PC and bot health', journal: 'Replay and the trade journal' };
+      market: 'News, levels, countdowns', system: 'PC and bot health', journal: 'Replay and the trade journal', brain: 'What the bots see', ports: 'Every feed and its age' };
     Object.keys(L).forEach(function (k) { if (k === 'journal' && /[?&]late=1/.test(q)) return; X[k] = lane(k, L[k]); });
     if (/[?&]late=1/.test(q)) setTimeout(function () { X.journal = lane('journal', L.journal); dispatchEvent(new CustomEvent('nqx:ready', { detail: 'journal' })); }, 1500);
   })();
 </script>
 <script src="nqnav.js?v=8" defer></script>
-<script src="x-frame.js?v=1" defer></script>
+<script src="x-frame.js?v=2" defer></script>
 </body>
 </html>
