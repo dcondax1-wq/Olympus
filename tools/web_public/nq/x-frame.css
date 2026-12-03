@@ -1,10 +1,10 @@
-/* DASH v5 frame (dash-frame 2026-12-03): the NQ home's shell, with x-frame.js. OLYMPUS NIGHT: black, cards #16131e, violet #3e255e / #4d2e76
- * outlines + #9d59ee glow, gold #f1c14b accents, mint #77db89 good, red #ff6b81 bad. Phone first (390 px): sticky top bar, screen 1, the tab's
+/* DASH v5 frame (dash-frame 2026-12-03): the NQ home's shell, with x-frame.js. OLYMPUS NIGHT: black, cards #16131e, violet var(--x-line, #3e255e) / var(--x-line-2, #4d2e76)
+ * outlines + var(--x-violet, #9d59ee) glow, gold var(--x-gold, #f1c14b) accents, mint var(--x-up, #77db89) good, red var(--x-dn, #ff6b81) bad. Phone first (390 px): sticky top bar, screen 1, the tab's
  * panel, a bottom tab bar (nqnav's dock look). 1100 px+: screen 1 on the left (sticky), the segmented bar + the panel's cards in 2 columns on
  * the right. Every motion is off under prefers-reduced-motion. Lanes style their own module (x-<lane>.css); this file only places them. */
 :root {
-  --nqf-bg: #000; --nqf-card: #16131e; --nqf-line: #3e255e; --nqf-line2: #4d2e76; --nqf-glow: #9d59ee;
-  --nqf-gold: #f1c14b; --nqf-mint: #77db89; --nqf-red: #ff6b81; --nqf-text: #ece6f7; --nqf-dim: #a99cc0;
+  --nqf-bg: #000; --nqf-card: #16131e; --nqf-line: var(--x-line, #3e255e); --nqf-line2: var(--x-line-2, #4d2e76); --nqf-glow: var(--x-violet, #9d59ee);
+  --nqf-gold: var(--x-gold, #f1c14b); --nqf-mint: var(--x-up, #77db89); --nqf-red: var(--x-dn, #ff6b81); --nqf-text: var(--x-text, #ece6f7); --nqf-dim: var(--x-muted, #a99cc0);
   --nqf-top: 60px;
 }
 html[data-nqf] #app { padding-top: 0; }
@@ -57,7 +57,7 @@ html[data-nqf] #app > header.nqf-top > .tags > #lite { left: calc(var(--sl, 0px)
 .nqf-grid, .nqf-now, .nqf-main, .nqf-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; align-content: start; }
 .nqf-panel > *, .nqf-now > * { min-width: 0; }
 .nqf-now { position: relative; }
-.nqx-slot { min-width: 0; }
+.nqx-slot { min-width: 0; justify-self: stretch; }   /* a lane root never shrinks to fit (motion v7: Perf x194 w2 step) */
 @media (prefers-reduced-motion: no-preference) {
   .nqf-panel.nqf-in { animation: nqf-in .24s cubic-bezier(.2, .9, .25, 1) both; }
 }
@@ -144,9 +144,9 @@ html[data-nqf] body.oly-has-ask { padding-bottom: 0; }
    0.62). x-frame.js hides the hold if the card never draws. The Home row gate-nav.js puts above the page after load: its 54 px held too. */
 html[data-nqf] #todayCard.nqf-hold { min-height: 620px; }
 html[data-nqf] #todayCard { margin: 10px 0 12px; }   /* todaycard.css (not render-blocking) gives it these: held from the first paint */
-html[data-nqf] #todayCard[data-todo="wait"] { min-height: 620px; margin: 10px 0 12px; border-radius: 18px; background: #16131e; border: 1px solid #3e255e; overflow: hidden; position: relative; }
-html[data-nqf] #todayCard[data-todo="wait"] .tdc-h { padding: 14px; display: flex; justify-content: space-between; color: #a99cc0; }
-html[data-nqf] #todayCard[data-todo="wait"] h2 { margin: 0; font-size: 22px; color: #ece6f7; }
+html[data-nqf] #todayCard[data-todo="wait"] { min-height: 620px; margin: 10px 0 12px; border-radius: 18px; background: #16131e; border: 1px solid var(--x-line, #3e255e); overflow: hidden; position: relative; }
+html[data-nqf] #todayCard[data-todo="wait"] .tdc-h { padding: 14px; display: flex; justify-content: space-between; color: var(--x-muted, #a99cc0); }
+html[data-nqf] #todayCard[data-todo="wait"] h2 { margin: 0; font-size: 22px; color: var(--x-text, #ece6f7); }
 @media (min-width: 1100px) { html[data-nqf] #todayCard[data-todo="wait"], html[data-nqf] #todayCard.nqf-hold { min-height: 540px; } }
 html[data-nqf]:not(.framed) body { padding-top: 54px; }
 html[data-nqf]:not(.framed) body > .gn-row { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
@@ -205,18 +205,18 @@ html[data-nqf] .nqf-panel .ag-card:focus-within { border-color: rgba(241, 193, 7
   font: 600 11px/1.1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 .nqf-dock::-webkit-scrollbar { display: none; }
 .nqf-dk { position: relative; z-index: 1; flex: 0 0 auto; min-width: 66px; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  padding: 0 6px; border-radius: 18px; color: #a99cc0; text-decoration: none; scroll-snap-align: center; outline: none; transition: color .2s, transform .18s cubic-bezier(.34, 1.56, .64, 1); }
+  padding: 0 6px; border-radius: 18px; color: var(--x-muted, #a99cc0); text-decoration: none; scroll-snap-align: center; outline: none; transition: color .2s, transform .18s cubic-bezier(.34, 1.56, .64, 1); }
 .nqf-dk svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .2s; }
 .nqf-dk span { white-space: nowrap; letter-spacing: .01em; }
-.nqf-dk.is-on { color: #f1c14b; }
+.nqf-dk.is-on { color: var(--x-gold, #f1c14b); }
 .nqf-dk.is-on svg { transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 7px rgba(241, 193, 75, .7)); }
 .nqf-dk.is-press { transform: scale(.9); }
-.nqf-dk:focus-visible { box-shadow: 0 0 0 2px #f1c14b; }
+.nqf-dk:focus-visible { box-shadow: 0 0 0 2px var(--x-gold, #f1c14b); }
 .nqf-glow { position: absolute; z-index: 0; left: 0; top: 5px; bottom: 5px; width: 66px; border-radius: 18px; pointer-events: none;
   background: radial-gradient(120% 100% at 50% 0%, rgba(157, 89, 238, .5), rgba(77, 46, 118, .28) 60%, rgba(22, 19, 30, .2));
   box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .55), 0 0 22px rgba(157, 89, 238, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
   transition: transform .42s cubic-bezier(.34, 1.56, .64, 1), width .3s ease; }
-.nqf-glow::after { content: ""; position: absolute; left: 50%; top: -1px; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px; background: #f1c14b; box-shadow: 0 0 8px #f1c14b; }
+.nqf-glow::after { content: ""; position: absolute; left: 50%; top: -1px; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px; background: var(--x-gold, #f1c14b); box-shadow: 0 0 8px var(--x-gold, #f1c14b); }
 html[data-nqf] body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
 @media (prefers-reduced-motion: reduce) { .nqf-glow, .nqf-dk, .nqf-dk svg { transition: none; } }
 
@@ -233,56 +233,56 @@ html[data-nqf-tab="command"] .nqf-panel::before { display: none; }
 /* ---------- COMMAND ---------- */
 .nqf-cmd { display: grid; gap: 12px; min-width: 0; }
 .nqf-tilt { transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform; }
-.xc-hero, .xc-tile { position: relative; overflow: hidden; border-radius: 26px; border: 1px solid rgba(157, 89, 238, .4); color: #ece6f7; text-decoration: none;
+.xc-hero, .xc-tile { position: relative; overflow: hidden; border-radius: 26px; border: 1px solid rgba(157, 89, 238, .4); color: var(--x-text, #ece6f7); text-decoration: none;
   background: linear-gradient(160deg, rgba(48, 30, 78, .62), rgba(14, 9, 24, .72) 55%, rgba(8, 5, 14, .82)); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 40px rgba(157, 89, 238, .12), 0 24px 50px -24px rgba(0, 0, 0, .95), 0 0 30px -8px rgba(157, 89, 238, .35); }
 .xc-hero::before, .xc-tile::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .06) 50%, transparent 60%); }
 .xc-hero { padding: 18px 20px 18px; display: grid; gap: 6px; }
 .xc-ht { display: flex; justify-content: space-between; align-items: center; }
-.xc-k { font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #a99cc0; }
+.xc-k { font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--x-muted, #a99cc0); }
 .xc-age { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 700 12px/1 system-ui, -apple-system, sans-serif;
   color: #cfc6e0; background: rgba(0, 0, 0, .35); border: 1px solid rgba(157, 89, 238, .3); }
 .xc-age i { width: 7px; height: 7px; border-radius: 50%; background: #6f6485; }
-.xc-age.ok i { background: #77db89; box-shadow: 0 0 8px #77db89; } .xc-age.warn i { background: #f1c14b; } .xc-age.bad { color: #ff8fa0; border-color: rgba(255, 107, 129, .5); } .xc-age.bad i { background: #ff6b81; }
-.xc-age.demo { color: #f1c14b; border-color: rgba(241, 193, 75, .5); } .xc-age.demo i { background: #f1c14b; }
+.xc-age.ok i { background: var(--x-up, #77db89); box-shadow: 0 0 8px var(--x-up, #77db89); } .xc-age.warn i { background: var(--x-gold, #f1c14b); } .xc-age.bad { color: #ff8fa0; border-color: rgba(255, 107, 129, .5); } .xc-age.bad i { background: var(--x-dn, #ff6b81); }
+.xc-age.demo { color: var(--x-gold, #f1c14b); border-color: rgba(241, 193, 75, .5); } .xc-age.demo i { background: var(--x-gold, #f1c14b); }
 .xc-big { display: block; font: 800 clamp(56px, 17vw, 84px)/1 system-ui, -apple-system, "SF Pro Display", sans-serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums;
   color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 0 34px rgba(157, 89, 238, .35); margin: 6px 0 4px; }
-.xc-big.ok { color: #77db89; text-shadow: 0 0 34px rgba(119, 219, 137, .35); } .xc-big.bad { color: #ff6b81; text-shadow: 0 0 34px rgba(255, 107, 129, .3); } .xc-big.none { color: #6f6485; text-shadow: none; }
+.xc-big.ok { color: var(--x-up, #77db89); text-shadow: 0 0 34px rgba(119, 219, 137, .35); } .xc-big.bad { color: var(--x-dn, #ff6b81); text-shadow: 0 0 34px rgba(255, 107, 129, .3); } .xc-big.none { color: #6f6485; text-shadow: none; }
 @media (prefers-reduced-motion: no-preference) { .xc-big.xc-tick { animation: xc-tick .45s cubic-bezier(.2, .9, .25, 1); } }
 @keyframes xc-tick { from { transform: translateY(14px); opacity: .2; } }
 .xc-verdict { justify-self: start; display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px 0 13px; border-radius: 16px; text-decoration: none;
   font: 800 17px/1 system-ui, -apple-system, sans-serif; letter-spacing: .1em; color: #cfc6e0; background: rgba(0, 0, 0, .4); border: 1px solid rgba(157, 89, 238, .35); }
 .xc-verdict i { width: 10px; height: 10px; border-radius: 50%; background: #6f6485; }
-.xc-verdict small { font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; color: #a99cc0; }
-.xc-verdict.go { color: #77db89; border-color: rgba(119, 219, 137, .55); box-shadow: 0 0 22px rgba(119, 219, 137, .25); } .xc-verdict.go i { background: #77db89; box-shadow: 0 0 12px #77db89; }
-.xc-verdict.wait { color: #f1c14b; border-color: rgba(241, 193, 75, .5); } .xc-verdict.wait i { background: #f1c14b; }
-.xc-verdict.halt { color: #ff6b81; border-color: rgba(255, 107, 129, .55); } .xc-verdict.halt i { background: #ff6b81; }
+.xc-verdict small { font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; color: var(--x-muted, #a99cc0); }
+.xc-verdict.go { color: var(--x-up, #77db89); border-color: rgba(119, 219, 137, .55); box-shadow: 0 0 22px rgba(119, 219, 137, .25); } .xc-verdict.go i { background: var(--x-up, #77db89); box-shadow: 0 0 12px var(--x-up, #77db89); }
+.xc-verdict.wait { color: var(--x-gold, #f1c14b); border-color: rgba(241, 193, 75, .5); } .xc-verdict.wait i { background: var(--x-gold, #f1c14b); }
+.xc-verdict.halt { color: var(--x-dn, #ff6b81); border-color: rgba(255, 107, 129, .55); } .xc-verdict.halt i { background: var(--x-dn, #ff6b81); }
 @media (prefers-reduced-motion: no-preference) { .xc-verdict.go i { animation: nqf-beat 2.2s ease-in-out infinite; } }
 .xc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .xc-tile { display: grid; align-content: start; gap: 10px; padding: 14px 16px 16px; min-height: 150px; }
-.xc-tile:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
-.xc-tl { font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #f1c14b; }
-.xc-tl::after { content: " ›"; color: #a99cc0; }
+.xc-tile:focus-visible { outline: 2px solid var(--x-gold, #f1c14b); outline-offset: 2px; }
+.xc-tl { font: 800 12px/1 system-ui, -apple-system, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--x-gold, #f1c14b); }
+.xc-tl::after { content: " ›"; color: var(--x-muted, #a99cc0); }
 .xc-acc { grid-column: 1 / -1; min-height: 0; }
 .xc-rings { display: flex; gap: 10px; justify-content: space-between; }
 .xc-r { position: relative; display: grid; justify-items: center; gap: 2px; flex: 1 1 0; min-width: 0; }
 .xc-ring { width: 64px; height: 64px; }
 .xc-rt { fill: none; stroke: rgba(157, 89, 238, .2); stroke-width: 4; }
-.xc-rf { fill: none; stroke: #77db89; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(119, 219, 137, .55)); }
-.xc-ring.gold .xc-rf { stroke: #f1c14b; filter: drop-shadow(0 0 4px rgba(241, 193, 75, .6)); } .xc-ring.bad .xc-rf { stroke: #ff6b81; } .xc-ring.none .xc-rf { stroke: #6f6485; filter: none; }
+.xc-rf { fill: none; stroke: var(--x-up, #77db89); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(119, 219, 137, .55)); }
+.xc-ring.gold .xc-rf { stroke: var(--x-gold, #f1c14b); filter: drop-shadow(0 0 4px rgba(241, 193, 75, .6)); } .xc-ring.bad .xc-rf { stroke: var(--x-dn, #ff6b81); } .xc-ring.none .xc-rf { stroke: #6f6485; filter: none; }
 .xc-r em { position: absolute; top: 22px; font: 800 13px/1 system-ui, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; color: #fff; }
-.xc-r small { font: 600 11px/1.2 system-ui, sans-serif; color: #a99cc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.xc-r small { font: 600 11px/1.2 system-ui, sans-serif; color: var(--x-muted, #a99cc0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .xc-none, .xc-mini > b.none, .xc-pv > b.none { font: 800 34px/1 system-ui, sans-serif; color: #6f6485; }
 .xc-mini, .xc-pv { display: grid; align-content: end; gap: 4px; min-height: 84px; }
-.xc-mini > span, .xc-pv > span { font: 600 12px/1 system-ui, sans-serif; color: #a99cc0; }
+.xc-mini > span, .xc-pv > span { font: 600 12px/1 system-ui, sans-serif; color: var(--x-muted, #a99cc0); }
 .xc-brainhost { min-height: 84px; }
 .xc-pv > b { font: 800 40px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.xc-pv > b.ok { color: #77db89; } .xc-pv > b.warn { color: #f1c14b; } .xc-pv > b.bad { color: #ff6b81; }
+.xc-pv > b.ok { color: var(--x-up, #77db89); } .xc-pv > b.warn { color: var(--x-gold, #f1c14b); } .xc-pv > b.bad { color: var(--x-dn, #ff6b81); }
 .xc-pbar { display: block; height: 4px; border-radius: 4px; background: rgba(157, 89, 238, .2); overflow: hidden; }
 .xc-pbar > i { display: block; height: 100%; background: linear-gradient(90deg, #9d59ee, #77db89); transform-origin: left; transition: transform .6s cubic-bezier(.2, .9, .25, 1); }
 .nqf-roomsln { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 16px; border: 1px dashed rgba(157, 89, 238, .4); color: #c9a7ff; font-weight: 700; text-decoration: none; }
-.nqf-classic { margin: 18px 2px 0; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #a99cc0; }
+.nqf-classic { margin: 18px 2px 0; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--x-muted, #a99cc0); }
 
 /* 1100 px+: a centered deck, the dock as a glass bar under the top bar, Command's hero beside its tiles */
 @media (min-width: 1100px) {
@@ -306,8 +306,8 @@ html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { margin-left: auto; 
 html[data-nqf] #app > header.nqf-top > .tags > * { min-height: 44px; }
 .nqf-day { display: inline-flex; align-items: baseline; gap: 5px; min-height: 44px; padding: 0 11px; border-radius: 12px; box-sizing: border-box; align-items: center;
   border: 1px solid rgba(157, 89, 238, .38); background: rgba(22, 19, 30, .8); color: #fff; text-decoration: none; font: 800 15px/1 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nqf-day.ok b { color: #77db89; } .nqf-day.bad b { color: #ff6b81; } .nqf-day.none b { color: #6f6485; }
-.nqf-day small { font: 600 11px/1 system-ui, sans-serif; color: #a99cc0; }
+.nqf-day.ok b { color: var(--x-up, #77db89); } .nqf-day.bad b { color: var(--x-dn, #ff6b81); } .nqf-day.none b { color: #6f6485; }
+.nqf-day small { font: 600 11px/1 system-ui, sans-serif; color: var(--x-muted, #a99cc0); }
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }   /* those sections show the day $ themselves: one place per screen */
 .nqf-pcslot .nqn-pill { min-height: 44px !important; }
 @media (max-width: 430px) { .nqf-day small { display: none; } html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict small { display: none; } .nqf-pcslot .nqn-pill { padding: 0 10px 0 9px; } }
@@ -322,7 +322,7 @@ html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data
 
 /* ---- v6 round: gl owns the ambient (its .nqgl-bg poster + canvas): ours only without it; no doubled kickers; one top bar everywhere ---- */
 html.nqgl-amb .nqf-bg { display: none; }
-.nqf-panel:has(> .nqx-slot[data-nqx-on])::before { display: none; }   /* the lane draws its own section head (critic round 1) */
+.nqf-panel:has(> .nqx-slot[data-src]:first-child:not(.nqx-coming))::before { display: none; }   /* the lane draws its own section head (critic r1); hidden from the start, not on mount (motion v7: Perf CLS 0.17 + 0.18 = this 28 px title) */
 /* the same top bar on every section: the day chip keeps its place (hidden where the section shows the day itself), PC age >= 96 px */
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: inline-flex !important; visibility: hidden; }
 html[data-nqf-tab="command"] #app > header.nqf-top > .tags > #nqfVerdict { display: inline-flex !important; }
@@ -338,12 +338,12 @@ html[data-nqf] #nqf-command > .banner .btn { flex: none; min-height: 44px; paddi
 html[data-nqf] #nqf-command > .banner .btitle { font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; font-weight: 700; }
 /* System's foot (critic round 1): a normal row link + one muted line; the rest behind a tap */
 .nqf-roomsln { justify-content: space-between !important; padding: 0 16px; border: 1px solid rgba(157, 89, 238, .32) !important; border-style: solid !important;
-  background: linear-gradient(180deg, rgba(28, 22, 40, .86), rgba(14, 11, 22, .9)); color: #ece6f7 !important; min-height: 52px !important; border-radius: 18px !important; }
-.nqf-roomsln i { font-style: normal; color: #f1c14b; font-size: 22px; }
+  background: linear-gradient(180deg, rgba(28, 22, 40, .86), rgba(14, 11, 22, .9)); color: var(--x-text, #ece6f7) !important; min-height: 52px !important; border-radius: 18px !important; }
+.nqf-roomsln i { font-style: normal; color: var(--x-gold, #f1c14b); font-size: 22px; }
 .nqf-about { margin: 2px 4px 8px; color: #8d82a3; font-size: 13px; }
 .nqf-about > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
 .nqf-about > summary::-webkit-details-marker { display: none; }
-.nqf-about > summary::before { content: "i"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #6f6485; font: 700 11px/1 system-ui, sans-serif; color: #a99cc0; }
+.nqf-about > summary::before { content: "i"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #6f6485; font: 700 11px/1 system-ui, sans-serif; color: var(--x-muted, #a99cc0); }
 .nqf-about .foot { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: #8d82a3; }
 /* live 12-03: the PC pill ran off the right edge at 390 ("PC 8m · 4 armed") behind the invisible day chip: no chip where the section shows the day itself,
    the pill shrinks with an ellipsis. The old page's DEMO tag (it flashes while nq.js waits for home.json) only with ?demo=1: the deck labels demo itself. */
@@ -369,22 +369,126 @@ html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot .nqn-pill { min-width
 html[data-nqf] body > .gn-row, html[data-nqf] body > .gn-facts { display: none !important; }
 html[data-nqf]:not(.framed) body { padding-top: 0 !important; }
 .nqf-home { display: inline-flex; border-radius: 12px; }
-.nqf-home:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.nqf-home:focus-visible { outline: 2px solid var(--x-gold, #f1c14b); outline-offset: 2px; }
 .nqf-verdict .nqf-day { display: inline-flex; align-items: baseline; gap: 4px; min-height: 0; padding: 0 9px 0 0; margin-right: 2px; border: 0; border-right: 1px solid rgba(157, 89, 238, .4);
   border-radius: 0; background: none; font: 800 15px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .nqf-verdict .nqf-day[data-none="1"], html[data-nqf-tab="command"] .nqf-verdict .nqf-day, html[data-nqf-tab="accounts"] .nqf-verdict .nqf-day { display: none !important; }
 .nqf-verdict .nqf-day small { display: none; }
 .nqf-pc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; margin-left: auto; padding: 0 11px 0 10px; border-radius: 12px; flex: none;
-  border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: #ece6f7; font: 700 13px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; cursor: pointer; }
+  border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: var(--x-text, #ece6f7); font: 700 13px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; cursor: pointer; }
 .nqf-pc i { width: 8px; height: 8px; border-radius: 50%; background: #6f6485; }
-.nqf-pc b { font-weight: 800; letter-spacing: .04em; color: #a99cc0; }
-.nqf-pc small { font: 700 13px/1 "Space Grotesk", system-ui, sans-serif; color: #ece6f7; }
-.nqf-pc[data-lv="ok"] i { background: #77db89; box-shadow: 0 0 8px #77db89; } .nqf-pc[data-lv="warn"] i { background: #f1c14b; } .nqf-pc[data-lv="bad"] { border-color: rgba(255, 107, 129, .6); } .nqf-pc[data-lv="bad"] i { background: #ff6b81; }
-.nqf-pc:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.nqf-pc b { font-weight: 800; letter-spacing: .04em; color: var(--x-muted, #a99cc0); }
+.nqf-pc small { font: 700 13px/1 "Space Grotesk", system-ui, sans-serif; color: var(--x-text, #ece6f7); }
+.nqf-pc[data-lv="ok"] i { background: var(--x-up, #77db89); box-shadow: 0 0 8px var(--x-up, #77db89); } .nqf-pc[data-lv="warn"] i { background: var(--x-gold, #f1c14b); } .nqf-pc[data-lv="bad"] { border-color: rgba(255, 107, 129, .6); } .nqf-pc[data-lv="bad"] i { background: var(--x-dn, #ff6b81); }
+.nqf-pc:focus-visible { outline: 2px solid var(--x-gold, #f1c14b); outline-offset: 2px; }
 html[data-nqf] #app > header.nqf-top > .tags > .nqf-pc { flex: none !important; padding: 0 11px 0 10px !important; }
 @media (max-width: 430px) { html[data-nqf] #app > header.nqf-top { padding-left: 12px; padding-right: 12px; } }   /* the 12 px side gutter (critic round 2) */
+
+/* ===== DASH v7 "OLYMPUS 3000" (dash7-frame): the Command bridge, holo tiles, the floating holo dock ===== */
+.xc-micro, .xc-rl small, .xc-tl, .xc-fbox > span, .xc-pv > span { font-family: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace; }
+.xc-micro { font-size: 11px; font-weight: 700; letter-spacing: .18em; color: var(--x-muted, #a99cc0); }
+/* THE CORE: the reactor hero (a static SVG poster paints first = the LCP; the 3D core swaps in) */
+.xc-reactor { position: relative; display: block; min-height: 400px; border-radius: 28px; overflow: hidden; color: var(--x-text, #ece6f7); text-decoration: none;
+  background: radial-gradient(120% 80% at 50% 62%, rgba(77, 46, 118, .55), rgba(22, 19, 30, .35) 55%, rgba(0, 0, 0, 0) 80%); border: 1px solid rgba(157, 89, 238, .35);
+  box-shadow: 0 0 40px rgba(157, 89, 238, .18), inset 0 0 60px rgba(157, 89, 238, .1); -webkit-tap-highlight-color: transparent; }
+.xc-reactor:focus-visible { outline: 2px solid var(--x-gold, #f1c14b); outline-offset: 2px; }
+.xc-rx-gl { position: absolute; left: 0; right: 0; top: 70px; bottom: 0; }
+.xc-rx-gl > canvas { display: block; width: 100% !important; height: 100% !important; }
+.xc-rx-poster { position: absolute; inset: 0; display: grid; place-items: center; --rx: var(--x-violet, #9d59ee); }
+.xc-rx-poster[hidden] { display: none; }
+.xc-rx-poster svg { width: min(92%, 330px); height: auto; overflow: visible; }
+.xc-po-core { fill: var(--rx); filter: drop-shadow(0 0 18px var(--rx)) drop-shadow(0 0 42px var(--rx)); opacity: .9; }
+.xc-po-ring { fill: none; stroke: rgba(157, 89, 238, .55); stroke-width: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .xc-po-core { animation: nqf-breathe 3.2s ease-in-out infinite; transform-origin: center; } }
+.xc-rx-hud { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; padding: 14px 16px 0; pointer-events: none; }
+.xc-rx-top { justify-self: stretch; display: flex; justify-content: space-between; align-items: center; }
+.xc-reactor .xc-big { margin: 2px 0 0; text-align: center; font-size: clamp(54px, 16vw, 80px); }
+.xc-reactor .xc-big.none { color: #6f6485; text-shadow: none; }
+.xc-rx-labels { position: absolute; left: 12px; right: 12px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.xc-rl { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 4px 8px; border-radius: 10px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(77, 46, 118, .7); }
+.xc-rl i { align-self: center; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--x-up, #77db89); box-shadow: 0 0 6px var(--x-up, #77db89); }
+.xc-rl b { font: 800 14px/1 "Space Grotesk", system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; }
+.xc-rl small { font-size: 10px; letter-spacing: .06em; color: var(--x-muted, #a99cc0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* HOLO tiles: glass, a conic edge sweep, HUD corner brackets */
+.xc-holo { background: linear-gradient(160deg, rgba(22, 19, 30, .78), rgba(10, 8, 16, .7)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(77, 46, 118, .9); box-shadow: 0 0 22px rgba(157, 89, 238, .14), inset 0 1px 0 rgba(255, 255, 255, .05); min-height: 132px; }
+.xc-holo::after { content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 18px;
+  background: linear-gradient(var(--x-gold, #f1c14b), #f1c14b) 0 0 / 12px 1.5px, linear-gradient(var(--x-gold, #f1c14b), #f1c14b) 0 0 / 1.5px 12px,
+    linear-gradient(var(--x-gold, #f1c14b), #f1c14b) 100% 100% / 12px 1.5px, linear-gradient(var(--x-gold, #f1c14b), #f1c14b) 100% 100% / 1.5px 12px; background-repeat: no-repeat; opacity: .7; }
+.xc-sweep { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px; opacity: .8;
+  background: conic-gradient(from var(--xa, 0deg), transparent 0 70%, rgba(157, 89, 238, .9) 82%, rgba(241, 193, 75, .9) 88%, transparent 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+@property --xa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@media (prefers-reduced-motion: no-preference) { .xc-sweep { animation: xc-sweep 6s linear infinite; } .xc-grid > :nth-child(2n) .xc-sweep { animation-delay: -3s; } }
+@keyframes xc-sweep { to { --xa: 360deg; } }
+.xc-wide { grid-column: 1 / -1; }
+.xc-fbox { display: grid; align-content: end; gap: 4px; min-height: 84px; min-width: 0; }
+.xc-fbox > b.none { font: 800 34px/1 system-ui, sans-serif; color: #6f6485; }
+.xc-fbox > span, .xc-pv > span { font-size: 11px; letter-spacing: .1em; }
+.xc-pv > b.gold { color: var(--x-gold, #f1c14b); text-shadow: 0 0 18px rgba(241, 193, 75, .35); }
+/* the floating holo dock */
+@media (min-width: 1100px) { .xc-reactor { min-height: 460px; } .xc-rx-labels { top: 390px; } }
+.xc-rl.none i { background: #6f6485; box-shadow: none; } .xc-rl.bad i { background: var(--x-dn, #ff6b81); box-shadow: 0 0 6px var(--x-dn, #ff6b81); }
 /* publish 4 (critic r3 + motion LCP): the loading stand-in is muted and as wide as a number; the banner stacks (one line + a full-width button) */
 .xc-big.xc-stand { color: #3e3550; text-shadow: none; letter-spacing: .02em; }
 html[data-nqf] #nqf-command > .banner { display: grid; gap: 8px; }
 html[data-nqf] #nqf-command > .banner .btitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
+/* v7: the poster image (painted with the HTML: the LCP) + a glow in the day's colour (the 3D core replaces both) */
+.xc-po-img { position: relative; width: min(100%, 380px); height: auto; }
+.xc-po-glow { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: var(--rx); opacity: .28; filter: blur(30px); }
+.xc-big.xc-stand { color: #3e3550; text-shadow: none; }
+.xc-feat { min-height: 0; } .xc-feat .xc-fbox { min-height: 0; align-content: start; }
+/* lead r1: Command's last tile clears the floating dock (dock 66 px + 10 px gap + 16) */
+@media (max-width: 1099px) { #nqf-command { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } }
+
+/* design v7 pass: every number in the shell in the data font (mono); Command's cards use design's holo panels when x-design is in (xc-dsn) */
+.xc-big, .xc-pv > b, .xc-rl b, .xc-fbox > b, .nqf-verdict > b, .nqf-verdict small, .nqf-pc, .nqf-day b, .nqf-day small, .xc-age b { font-family: var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); font-variant-numeric: tabular-nums; }
+.xc-big { letter-spacing: -.04em; }
+.nqf-dk, .nqf-sg { font-family: var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .02em; }
+.xc-dsn .xc-sweep, .xc-dsn .xc-holo::after { display: none; }
+.nqf-tapped { color: var(--x-gold, #f1c14b) !important; }   /* the tapped tab lights at once; the section follows one frame later */
+/* LCP (motion v7 runs): the hero number never changes size when a web font arrives (a swap redrew it 2x wider at ~2.2 s = a new, late LCP).
+   The phone's own mono face, no swap; the rest of the numbers keep design's --x-data. */
+.xc-big { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; }
+/* motion v7: Command's tiles hold their final height before the lanes fill them (features' tiles ~150 px, brain's mini 84 px) */
+.xc-feat .xc-fbox { min-height: 150px; } .xc-brain .xc-mini { min-height: 120px; }
+/* motion v7 (pc_feed post a task later): the hero number and its age chip keep one box from the stand-in to the value (no 0.007 shift) */
+.xc-reactor .xc-big { display: block; width: 100%; min-height: 1em; line-height: 1; }
+.xc-rx-top .xc-age { min-width: 150px; min-height: 28px; box-sizing: border-box; justify-content: center; }
+
+/* ===== critic v7 r1 ===== */
+/* 1. no report today: the '—' at hero size in glowing mono light, the chip right under it */
+.xc-reactor[data-day="none"] .xc-big { color: #cdb8f5; text-shadow: 0 0 18px rgba(157, 89, 238, .85), 0 0 46px rgba(157, 89, 238, .45); }
+.xc-reactor[data-day="none"] .xc-rx-hud > .xc-age { justify-self: center; margin-top: 2px; }
+.xc-reactor[data-day="on"] .xc-big.ok { text-shadow: 0 0 22px rgba(119, 219, 137, .7), 0 0 60px rgba(119, 219, 137, .3); }
+.xc-reactor[data-day="on"] .xc-big.bad { text-shadow: 0 0 22px rgba(255, 107, 129, .7), 0 0 60px rgba(255, 107, 129, .3); }
+/* 2. with the 3D core: each account rides its satellite (labels pinned per frame); the chip grid only for the poster */
+.xc-reactor.xc-3d .xc-rx-labels { display: block; padding: 0; }
+.xc-reactor.xc-3d .xc-rl { position: absolute; left: 0; top: 0; padding: 2px 7px; gap: 4px; border-radius: 8px; background: rgba(5, 3, 10, .62); border-color: rgba(157, 89, 238, .55);
+  box-shadow: 0 0 10px rgba(157, 89, 238, .25); will-change: transform; white-space: nowrap; }
+.xc-reactor.xc-3d .xc-rl b { font-size: 12px; } .xc-reactor.xc-3d .xc-rl small { font-size: 9px; letter-spacing: .08em; }
+/* 3. the top bar as a holo strip: glass, bracket corners, mono micro type, the verdict + day glowing (the dock's language) */
+html[data-nqf] #app > header.nqf-top { background: linear-gradient(180deg, rgba(22, 19, 30, .82), rgba(5, 3, 10, .7)); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(157, 89, 238, .38); box-shadow: 0 1px 0 rgba(241, 193, 75, .18), 0 10px 30px -12px rgba(0, 0, 0, .8), 0 0 24px -8px rgba(157, 89, 238, .35); }
+html[data-nqf] #app > header.nqf-top::before, html[data-nqf] #app > header.nqf-top::after { content: ""; position: absolute; bottom: 5px; width: 12px; height: 12px; pointer-events: none; opacity: .75;
+  border-bottom: 1.5px solid var(--x-gold, #f1c14b); }
+html[data-nqf] #app > header.nqf-top::before { left: 6px; border-left: 1.5px solid var(--x-gold, #f1c14b); }
+html[data-nqf] #app > header.nqf-top::after { left: auto; right: 6px; height: 12px; background: none; border-right: 1.5px solid var(--x-gold, #f1c14b); }
+.nqf-verdict, .nqf-pc { background: rgba(5, 3, 10, .55) !important; border: 1px solid rgba(157, 89, 238, .45) !important; letter-spacing: .06em; text-transform: uppercase; }
+.nqf-verdict[data-v="go"] { box-shadow: 0 0 16px rgba(119, 219, 137, .45); border-color: rgba(119, 219, 137, .7) !important; }
+.nqf-verdict[data-v="wait"] { box-shadow: 0 0 16px rgba(241, 193, 75, .4); border-color: rgba(241, 193, 75, .65) !important; }
+.nqf-verdict[data-v="halt"] { box-shadow: 0 0 16px rgba(255, 107, 129, .45); border-color: rgba(255, 107, 129, .7) !important; }
+.nqf-day b { text-shadow: 0 0 12px currentColor; }
+/* critic v7: System's "Every NQ room" row = a z1 holo panel (design's .x-holo); the read-only note = one mono micro line */
+.nqf-roomsln.x-holo { border-style: solid !important; background: linear-gradient(160deg, rgba(22, 19, 30, .78), rgba(10, 8, 16, .7)); font-family: var(--x-data, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+.nqf-about > summary { font: 600 10px/1.2 var(--x-data, ui-monospace, "SF Mono", Menlo, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--x-muted, #9d95b0); }
+.nqf-about > summary::before { font-family: var(--x-data, ui-monospace, monospace); }
+/* motion v7 r1 (Command CLS 0.355): the core card keeps ONE height in every state (3D on/off, report/no report); the top row keeps its height when the
+   chip moves under the '—'; design's ruler (if a panel gets one) sits out of the flow */
+.xc-reactor { height: 400px; min-height: 0; } @media (min-width: 1100px) { .xc-reactor { height: 460px; } }
+.xc-rx-top { min-height: 28px; }
+#nqfCmd .x-ruler { position: absolute !important; left: 14px; right: 14px; bottom: 6px; }
+.xc-rx-labels { inset: 0; padding: 12px; align-content: end; pointer-events: none; }   /* ONE box in both modes (the whole card); the poster's chips sit at its bottom */
+.xc-reactor.xc-3d .xc-rl { visibility: hidden; }   /* a label appears only once pinned to its satellite (hidden -> shown is not a shift) */
+.xc-feat .xc-fbox { min-height: 156px; }

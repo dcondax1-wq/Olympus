@@ -17,7 +17,9 @@
     ['command', 'Command', 'Command: the state of the money', 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', 1],
     ['trade', 'Trade', 'Trade: the open trade and the chart', 'M7 4v3M7 17v3M17 6v3M17 15v4M5 7h4v10H5zM15 9h4v6h-4z', 1],
     ['accounts', 'Accounts', 'Accounts: eval and payout progress', 'M3 7h18v12H3zM3 11h18M7 15h4M16 4H8', 1],
+    ['worlds', 'Worlds', 'Worlds: the NQ landscape, live', 'M3 18l5-7 4 5 3-4 6 6zM16 7a2 2 0 1 0 0-.01', 1],
     ['brain', 'Brain', 'Brain: what the bots see and think', 'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z', 1],
+    ['core', 'Core', 'Core: the supercomputer and its simulations', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v18M4 7.5l16 9M20 7.5l-16 9', 1],
     ['market', 'Market', 'Market: news, levels, countdowns', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', 1],
     ['ports', 'Ports', 'Data Ports: every feed and its age', 'M4 6h6v5H4zM14 13h6v5h-6zM7 11v4h7M17 13V9h-3M10 8.5h4', 1],
     ['journal', 'Journal', 'Journal: trades, story, replay', 'M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 17a2 2 0 0 1 2-2h11M10 7h6M10 10h4', 1],
@@ -27,7 +29,7 @@
   ];
   var IDS = TABS.map(function (t) { return t[0]; });
   var DOCK = TABS.filter(function (t) { return t[4]; });
-  var ALIAS = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports' };
+  var ALIAS = { performance: 'perf', accts: 'accounts', news: 'market', pc: 'system', health: 'system', trades: 'journal', chart: 'trade', now: 'command', home: 'command', data: 'ports', dataports: 'ports', world: 'worlds', landscape: 'worlds', supercore: 'core', sim: 'core', sims: 'core' };
   var S = { tab: null, bar: null, seg: null, mounted: {}, loading: {}, opened: {}, verdict: null };
 
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -123,16 +125,24 @@
   function need(lane) {
     var slot = d.querySelector('[data-nqx="' + lane + '"]');
     return kit().then(function () {
-      if (w.NQX && w.NQX[lane]) return w.NQX[lane];
+      if (w.NQX && w.NQX[lane] && (w.NQX[lane].mount || w.NQX[lane].summary)) return w.NQX[lane];   // a helper (worlds-land) may own the name early: a lane counts once it has its API
       var src = slot && slot.getAttribute('data-src'); if (!src || !have(lane)) return null;
       addCss(slot.getAttribute('data-css'), lane);
       return addJs(src, slot.hasAttribute('data-module')).then(function () { return (w.NQX && w.NQX[lane]) || null; }, function () { return null; });
     });
   }
   function tabOfSlot(slot) { var p = slot.closest && slot.closest('[data-nqf-panel]'); return p ? p.getAttribute('data-nqf-panel') : null; }
+  /** keep a mounted lane's reserve until it has grown into it (or 4 s): a lane that draws in steps never pulls the rows below it up and down (motion v7: System 0.07) */
+  function hold(slot, ok) {
+    var h = parseFloat(slot.style.minHeight) || 0; if (!ok || !h) { slot.style.minHeight = ''; return; }
+    var t0 = Date.now(), iv = setInterval(function () {
+      var inner = 0; for (var c = slot.firstElementChild; c; c = c.nextElementSibling) { var r = c.getBoundingClientRect(); inner = Math.max(inner, r.bottom - slot.getBoundingClientRect().top); }
+      if (inner >= h - 8 || Date.now() - t0 > 4000) { clearInterval(iv); slot.style.minHeight = ''; }
+    }, 200);
+  }
   function done(slot, ok) {
     var lane = slot.getAttribute('data-nqx');
-    slot.classList.remove('nqx-wait'); slot.style.minHeight = '';
+    slot.classList.remove('nqx-wait'); hold(slot, ok);
     if (!ok) {
       slot.classList.add('nqx-coming'); slot.hidden = false; slot.textContent = ''; S.mounted[lane] = 1;   // a grey 'coming' card, never a stand-in number
       var cb = el('b', null, (slot.getAttribute('aria-label') || lane).split(':')[0] + ': coming'); slot.appendChild(cb);
@@ -155,7 +165,16 @@
       anchor = o;
     });
   }
-  function mountNow(slot) {
+  // one lane mount per task, after a frame (motion v7: Trade's cockpit + chart mounted in one 149 ms timer task): a queue, never two in one task
+  var MQ = [], mqOn = false;
+  function mountNow(slot) { if (MQ.indexOf(slot) < 0) MQ.push(slot); if (!mqOn) { mqOn = true; pump(); } }
+  function pump() {
+    (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () {
+      var sl = MQ.shift(); if (sl) mountOne(sl);
+      if (MQ.length) pump(); else mqOn = false;
+    }, 0); });
+  }
+  function mountOne(slot) {
     var lane = slot.getAttribute('data-nqx'), X = w.NQX && w.NQX[lane];
     if (slot.childElementCount && !slot.hasAttribute('data-nqx-on')) { done(slot, true); return; }
     if (!X || typeof X.mount !== 'function') { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' has no mount'); return; }
@@ -173,9 +192,9 @@
     kit().then(function () {
       if (have(lane)) addCss(slot.getAttribute('data-css'), lane);
       var src = slot.getAttribute('data-src');
-      if ((w.NQX && w.NQX[lane]) || !src) { mountNow(slot); return; }
+      if ((w.NQX && w.NQX[lane] && typeof w.NQX[lane].mount === 'function') || !src) { mountNow(slot); return; }
       if (!have(lane)) { done(slot, false); return; }   // not shipped: 'coming', no request
-      addJs(src, slot.hasAttribute('data-module')).then(function () { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { mountNow(slot); }, 0); }); },   // mount after the frame (motion: x-brain onload 229 ms)
+      addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },   // mount after the frame (motion: x-brain onload 229 ms)
         function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
     });
   }
@@ -256,8 +275,9 @@
     var changed = id !== S.tab, from = S.tab ? panel(S.tab) : null, dir = S.tab && IDS.indexOf(id) < IDS.indexOf(S.tab) ? -1 : 1;
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
+    if (changed || !S.stationed) station(id, dir);   // gl v7: the world flies to the section's station on EVERY switch, first paint and deep links too
     if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
-    if (id !== 'command' && S.ready) later();
+    if (id !== 'command' && S.ready) (w.requestAnimationFrame || setTimeout)(function () { setTimeout(later, 0); });   // the old cards' styles/scripts after the tap's frame (motion v7: onTap 133 ms)
     paintBars();
     ss(id);
     if (o.url !== false) { try { w.history.replaceState(w.history.state, '', '#' + (o.target && o.target.id ? o.target.id : id)); } catch (e) { /* file:// */ } }
@@ -275,11 +295,17 @@
     } else if (o.scroll) {
       var p = panel(id); if (!p) return;
       var y = p.getBoundingClientRect().top + w.scrollY - topH() - (wide() ? 64 : 8);
+      if (y < 48 && w.scrollY < 48) return;   // already at the top: no tiny scroll under the section's entrance (motion v7: Perf CLS 0.17 + 0.19)
       if (!wide() || w.scrollY > y) scrollToY(y);
     }
     if (o.focus) { var b = (S.bar && !wide() ? S.bar : S.seg); var a = b && b.querySelector('[data-tab="' + id + '"]'); if (a) try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
   }
   /** a section transition: x-motion's when it is there (NQX.motion.section(from, to, {dir})), else a 260 ms slide + fade (transform / opacity) */
+  function station(id, dir) {
+    var G = w.NQX && w.NQX.gl; if (!G || typeof G.station !== 'function') return;   // gl not in yet: 'nqx-gl-ready' below catches up
+    S.stationed = id; try { G.station(id, { dir: dir || 1 }); } catch (e) { /* the world stays where it is */ }
+  }
+  w.addEventListener('nqx-gl-ready', function () { if (S.tab) station(S.tab, 1); });
   function transition(from, to, dir) {
     if (!to) return;
     var M = w.NQX && w.NQX.motion;
@@ -304,7 +330,9 @@
     e.preventDefault(); tick();
     var id = a.getAttribute('data-tab');
     if (id === S.tab) { scrollToY(0); return; }
-    show(id, { scroll: true });
+    // the tap's frame paints only the dock's new state; the section switch runs in the next task (lead/motion v7: onTap 142 ms)
+    [].forEach.call(d.querySelectorAll('[data-tab]'), function (t) { t.classList.toggle('nqf-tapped', t.getAttribute('data-tab') === id); });
+    (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { [].forEach.call(d.querySelectorAll('.nqf-tapped'), function (t) { t.classList.remove('nqf-tapped'); }); show(id, { scroll: true }); }, 0); });
   }
   function onKey(e) {
     var a = e.target.closest && e.target.closest('[data-tab]'); if (!a) return;

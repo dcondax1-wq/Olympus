@@ -1,165 +1,271 @@
-/* DASH v6 "Olympus Deck" (dash-frame 2026-12-03): the COMMAND overview (#nqfCmd in nq/v5.html). One glance = the state of the money.
- *  - the day $: the SAME model as the Accounts section (NQX.accounts.build over the same files its load() reads: home, business accounts /
- *    payday / forecast, the ROI ledger, the PC post): W.fleet.today, with the PC report's age. Nothing yet = "—" (never a stand-in $).
- *  - the verdict: x-frame's (GO / WAIT / HALT from the real gate rows with a fresh PC post; grey DONE / NO DATA / STALE otherwise).
- *  - 3 live tiles, each opens its section: Accounts (a ring per account, the Accounts model), Brain (NQX.brain.mini, the brain lane's own
- *    view), Data Ports (NQX.ports.health: "12/13 live"). A lane not on the site = "—" + "coming".
- * At most ~30 words on the screen. ES5 (Safari 16), textContent + SVG only, GET only, nothing stored. 3D: CSS tilt (off with reduced motion). */
+/* DASH v7 "OLYMPUS 3000" (dash7-frame 2026-12-03): the COMMAND bridge (#nqfCmd in nq/v5.html). One glance = the state of the money.
+ *  - THE CORE: a plasma reactor (NQX.gl.view: ONE shared WebGL context; a CSS/SVG poster without 3D) whose colour = the day's state from the
+ *    SAME model as the Accounts section (NQX.accounts.summary: mint calm, red agitated, gold pulse while a trade is open on the chart post),
+ *    the day $ raised above it (decodes in when it changes), 4 orbital rings = the accounts' real progress (each a satellite); tap -> Accounts.
+ *  - HOLO TILES: Brain (brain's mini), Core (NQX.core.summary: the real simulations), Ports (NQX.ports.health), Features (NQX.features.mount:
+ *    the next-setup radar + the risk shield). A lane not on the site = "—" (never a stand-in number).
+ * ES5 (Safari 16), textContent + SVG only, GET only, nothing stored. Everything heavy after the first paint (motion budget). */
 (function () {
   'use strict';
   var w = window, d = document;
   if (w.NQCMD) return;
   var reduce = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var NS = 'http://www.w3.org/2000/svg';
-  var S = { W: null, at: 0, busy: false, brain: null, ports: null, root: null };
+  var S = { D: undefined, W: null, at: 0, busy: false, brain: null, ports: null, core: null, feat: {}, root: null, late: false, view: null, state: 'none', rings: [] };
+  var E = {};   // the skeleton's live nodes
 
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function sv(tag, attrs) { var e = d.createElementNS(NS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
   function ago(s) {
     if (s == null || !isFinite(s)) return '';
     s = Math.max(0, Math.round(s));
-    return s < 90 ? 'live' : s < 3600 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' d';
+    return s < 90 ? 'LIVE' : s < 3600 ? Math.round(s / 60) + ' MIN' : s < 172800 ? Math.round(s / 3600) + ' H' : Math.round(s / 86400) + ' D';
   }
   function ageLvl(s) { return s == null ? 'none' : s < 20 * 60 ? 'ok' : s < 3600 ? 'warn' : 'bad'; }
+  function idle(f, t) { (w.requestIdleCallback || function (g) { setTimeout(g, 400); })(f, { timeout: t || 2500 }); }
 
   // ---------- the Accounts model (the one place the account $ come from) ----------
-  function loadSrc(ctx) {
-    var F = ctx.feed, Q = w.NQ_FEED;
-    var lite = Q && Q.latest ? Promise.race([Q.latest(), new Promise(function (r) { setTimeout(function () { r(null); }, 9000); })]).then(null, function () { return null; }) : Promise.resolve(null);
-    return Promise.all([F.json('../home.json'), F.json('../business/accounts.json'), F.json('../business/payday.json'), F.json('../business/forecast.json'), F.json('./roi_ledger.json'), lite])
-      .then(function (r) { return { home: r[0], biz: r[1], payday: r[2], forecast: r[3], ledger: r[4], lite: r[5] }; });
+  function fromSummary(m) {
+    if (!m || typeof m !== 'object') return false;
+    var stale = !!m.todayStale;   // accounts a17b58da: ONE Today rule (a report from today's CME trading day, else '—' + 'no report today')
+    return { fleet: { today: stale ? null : m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT, stale: stale },
+      tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
+        return { name: t.name, has: p != null, goalLabel: t.goalLabel, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
   }
-  function model() {
-    var N = w.NQF; if (!N || S.busy) return;
-    S.busy = true;
-    accounts().then(function (A) {
-      if (!A || typeof A.build !== 'function') { S.W = false; draw(); return null; }
-      var t = Date.now() / 1000, ctx = N.ctx;
-      if (ctx.demo && A.demoFeed) { S.W = A.build(A.demoFeed(t), t); S.at = t; draw(); return null; }
-      if (typeof A.summary === 'function') return A.summary(ctx.base).then(function (m) { S.W = fromSummary(m); S.at = Date.now() / 1000; draw(); }, function () { S.W = false; draw(); });
-      return (typeof A.load === 'function' ? A.load(ctx.base) : loadSrc(ctx)).then(function (src) {
-        try { S.W = A.build(src, Date.now() / 1000); } catch (e) { S.W = false; }
-        S.at = Date.now() / 1000; draw();
-      });
-    }).then(function () { S.busy = false; }, function () { S.busy = false; S.W = false; draw(); });
-  }
-
-  /** the Accounts lane at once (lead 2026-12-03: the real day $ on screen < 1.5 s): its module straight away (modulepreload in the head),
-   * not behind the kit or the idle callback; the same URL as the slot, so need('accounts') later reuses it. ONE rule: Accounts' summary(). */
-  function accounts() {
+  function accounts() {   // the slot's own URL (one module instance), not behind the kit or the idle callback
     var N = w.NQF, X = w.NQX && w.NQX.accounts; if (X) return Promise.resolve(X);
     var slot = d.querySelector('[data-nqx="accounts"][data-src]'), src = slot && slot.getAttribute('data-src');
     if (!src || (N.have && !N.have('accounts'))) return N.need('accounts');
     return N.addJs(src, true).then(function () { return (w.NQX && w.NQX.accounts) || null; }, function () { return null; });
   }
-  /** NQX.accounts.summary() (accounts a69846f4: the wall's own build()) -> the shape draw() reads */
-  function fromSummary(m) {
-    if (!m || typeof m !== 'object') return false;
-    var stale = !!m.todayStale;   // accounts a17b58da: a report not from TODAY's CME trading day -> today null + todayStale (one rule for both screens)
-    return { fleet: { today: stale ? null : m.today, todayText: m.todayText, todayLvl: m.todayLvl, reportT: m.reportT, stale: stale },
-      tiles: (m.tiles || []).map(function (t) { var p = t.goalPct != null ? t.goalPct : t.roomPct;
-        return { name: t.name, has: p != null, goalLabel: t.goalLabel, ring: { frac: p != null ? p / 100 : null, pct: p, big: t.goal }, room: { lvl: t.roomLvl } }; }) };
+  /** the hero's day $ first (lead 16:20): accounts' x-accounts-day.js (4.6 KB, 1 import, the PC post fetch shared with the page), modulepreloaded */
+  function day() {   // accounts c3cad22d: the module fetches nothing; it gets the SAME inputs as the wall (home.json from NQ_EARLY + the PC post the page holds)
+    var N = w.NQF; if (!N || (N.have && !N.have('accountsday'))) { S.D = false; return; }
+    var Q = w.NQ_FEED, cap = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]).then(null, function () { return null; }); };
+    var home = cap(N.ctx.feed.json('../home.json'), 6000), post = Q && Q.latest ? cap(Promise.resolve().then(function () { return Q.latest(); }), 3000) : Promise.resolve(null);
+    Promise.all([N.addJs((N.base || '') + 'x-accounts-day.js?v=3', true), home, post]).then(function (r) {
+      var X = w.NQX && w.NQX.accountsDay; if (!X || typeof X.get !== 'function') { S.D = false; paint(); return; }
+      return Promise.resolve(X.get({ home: r[1], post: r[2] })).then(function (v) { S.D = v && typeof v === 'object' ? v : false; paint(); });
+    }).then(null, function () { S.D = false; paint(); });
   }
-  // ---------- drawing ----------
-  function chip(ageS, demo) {
-    var c = el('span', 'xc-age ' + (demo ? 'demo' : ageLvl(ageS)));
-    c.appendChild(el('i')); if (demo || ageS != null) c.appendChild(d.createTextNode(demo ? 'DEMO' : ago(ageS)));   // no report: a grey dot (the red card says it once)
-    c.setAttribute('aria-label', demo ? 'example numbers' : ageS == null ? 'no PC report' : 'PC report ' + ago(ageS));
-    return c;
+  function model() {
+    var N = w.NQF; if (!N || S.busy || !S.late) return;   // the full Accounts model (rings, tiles) after the load event; the hero's $ comes from day() first
+    S.busy = true;
+    accounts().then(function (A) {
+      if (!A || typeof A.build !== 'function') { S.W = false; paint(); return null; }
+      var t = Date.now() / 1000, ctx = N.ctx;
+      if (ctx.demo && A.demoFeed) { S.W = A.build(A.demoFeed(t), t); S.at = t; paint(); return null; }
+      if (typeof A.summary === 'function') return A.summary(ctx.base).then(function (m) { S.W = fromSummary(m); S.at = Date.now() / 1000; paint(); }, function () { S.W = false; paint(); });
+      return A.load(ctx.base).then(function (src) { try { S.W = A.build(src, Date.now() / 1000); } catch (e) { S.W = false; } S.at = Date.now() / 1000; paint(); });
+    }).then(function () { S.busy = false; }, function () { S.busy = false; S.W = false; paint(); });
   }
-  function tile(cls, tab, label, aria) {
-    var a = el('a', 'xc-tile nqf-tilt ' + cls); a.href = '#' + tab; a.setAttribute('aria-label', aria);
-    var h = el('span', 'xc-tl', label); a.appendChild(h);
+  /** a trade open right now: the chart post's open rows (the same post the cockpit reads) */
+  function tradeOpen() { try { var P = w.NQCHART && w.NQCHART.S && w.NQCHART.S.post; return !!(P && P.open && P.open.length); } catch (e) { return false; } }
+
+  // ---------- numbers decode in (scramble -> value, ~300 ms; at once with reduced motion) ----------
+  function decode(node, text) {
+    if (node.textContent === text) return;
+    if (reduce || !/\d/.test(text)) { node.textContent = text; return; }
+    var t0 = 0, chars = '0123456789', run = function (ts) {
+      if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 300), out = '';
+      for (var i = 0; i < text.length; i++) { var c = text.charAt(i); out += /\d/.test(c) && i / text.length > k ? chars.charAt((Math.random() * 10) | 0) : c; }
+      node.textContent = out; if (k < 1) w.requestAnimationFrame(run); else node.textContent = text;
+    };
+    w.requestAnimationFrame(run);
+  }
+
+  // ---------- THE CORE: plasma reactor + 4 orbital rings through the ONE shared engine ----------
+  var COL = { ok: '#77db89', bad: '#ff5a6e', open: '#f1c14b', none: '#9d59ee' };
+  // day state -> the core (gl v7 plasmaCore.set): calm mint, agitated red, trade open gold + pulse, no number violet
+  var CORE = { ok: { color: 'mint', color2: 'violetDeep', turbulence: 0.2, pulse: 0 }, bad: { color: '#ff4d6a', color2: '#3e0a1a', turbulence: 0.9, pulse: 0 },
+    open: { color: 'gold', color2: 'violetMid', turbulence: 0.45, pulse: 1 }, none: { color: 'violet', color2: 'violetDeep', turbulence: 0.3, pulse: 0 } };
+  var RR = [1.2, 1.46, 1.72, 1.98];   // the 4 orbits stay inside the card (camera z 7.4, 35 deg: half height 2.33)
+  function reactorSetup(c) {
+    var T = c.THREE, H = c.h, g = new T.Group(); c.scene.add(g);
+    var pp = c.el.querySelector('.xc-rx-poster'); if (pp) pp.hidden = true;   // the static poster (first paint) gives way to the 3D core
+    c.camera.position.set(0, 0.35, 7.4); c.camera.lookAt(0, 0, 0);
+    var core = H.plasmaCore ? H.plasmaCore({ radius: 0.78, color: 'violet', color2: 'violetDeep', turbulence: 0.3 }) : H.glowSprite('violet', 2.2);
+    g.add(core);
+    var rings = [];
+    for (var i = 0; i < 4; i++) {
+      var holder = new T.Group(); holder.rotation.x = 1.13 + i * 0.06; holder.rotation.y = -0.25 + i * 0.17; g.add(holder);   // ~65 deg tilt, fanned
+      var ring = H.energyRing ? H.energyRing({ radius: RR[i], tube: 0.022, color: 'violetMid', value: 0, speed: 0.35 + i * 0.12 })
+        : H.ringGauge({ radius: RR[i], tube: 0.02, value: 0, color: 'violetMid' });
+      holder.add(new T.Mesh(new T.TorusGeometry(RR[i], 0.009, 6, 160), new T.MeshBasicMaterial({ color: '#8a5ad6', transparent: true, opacity: 0.5, depthWrite: false })));   // the full orbit (faint)
+      holder.add(ring);
+      ring.rotation.z += i * Math.PI / 2;   // each orbit starts a quarter turn on (the 4 satellites never bunch up; the arc still = the real %)
+      var sf = new T.Group(); sf.rotation.z = ring.rotation.z; sf.scale.copy(ring.scale); holder.add(sf);   // the ring's own frame (energyRing starts at 12 o'clock, clockwise),
+      var sat = H.glowSprite('violet', 0.34); sat.visible = false; sf.add(sat);   // a sibling, not a child of the mesh (gl's warm-up hides a mesh's children's parent)
+      rings.push({ holder: holder, ring: ring, sat: sat, r: RR[i], spin: 0.05 + i * 0.02, tone: '' });
+    }
+    S.gl = { c: c, core: core, rings: rings, T: T }; S.rings = rings;
+    // critic v7 r1: each account's % + name rides its satellite (an HTML label pinned to the 3D point every frame), not a chip grid
+    var VW = 0, VH = 0, v3 = new T.Vector3(), rx = c.el.closest ? c.el.closest('.xc-reactor') : null;
+    if (rx) rx.classList.add('xc-3d');
+    var pin = function () {
+      var L = E.labels && E.labels.children, top = c.el.offsetTop || 0; if (!L || !VW) return;
+      for (var i = 0; i < rings.length && i < L.length; i++) {
+        var R = rings[i], lb = L[i]; if (!R.sat.visible) { lb.style.visibility = 'hidden'; continue; }
+        R.sat.getWorldPosition(v3); v3.project(c.camera);
+        var x = (v3.x + 1) / 2 * VW, y = (1 - v3.y) / 2 * VH + top;
+        lb.style.visibility = 'visible'; lb.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -135%)';
+      }
+    };
+    apply();
+    return {
+      update: function (dt) { g.rotation.y += dt * 0.08; pin(); },
+      resize: function (wd, ht) { VW = wd; VH = ht; c.camera.aspect = wd / Math.max(1, ht); c.camera.position.z = wd < ht * 1.05 ? 8.2 : 7.4; c.camera.updateProjectionMatrix(); },
+      dispose: function () { if (rx) rx.classList.remove('xc-3d'); S.gl = null; S.rings = []; if (pp) pp.hidden = false; }
+    };
+  }
+  /** the CSS / SVG poster: low power, reduced motion, no WebGL (never blank) */
+  function reactorPoster(el) {
+    var p = el.querySelector('.xc-rx-poster'); if (p) p.hidden = false;
+    return function () { if (p) p.hidden = true; };
+  }
+  function tone(t) { return !t || !t.has ? 'none' : t.room && t.room.lvl === 'bad' ? 'bad' : t.ring && t.ring.big === 'Ready' ? 'open' : 'ok'; }
+  function apply() {   // the model -> the 3D (core state, each ring's real % and status colour)
+    var G = S.gl, col = COL[S.state] || COL.none, T = S.W && S.W.tiles ? S.W.tiles.slice(0, 4) : [];
+    if (G) {
+      var cs = CORE[S.state] || CORE.none; if (G.core.set) try { G.core.set(cs); } catch (e) { /* stays */ }
+      for (var i = 0; i < G.rings.length; i++) {
+        var R = G.rings[i], t = T[i], tn = tone(t), v = t && t.has && t.ring && t.ring.frac != null ? Math.max(0, Math.min(1, t.ring.frac)) : 0;
+        if (R.ring.set) try { R.ring.set(v); } catch (e) { /* stays */ }
+        if (R.tone !== tn) { R.tone = tn; if (R.ring.setColor) R.ring.setColor(COL[tn]); R.sat.material.color = new G.T.Color(COL[tn]); }
+        var a = v * Math.PI * 2; R.sat.position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0); R.sat.visible = !!(t && t.has);
+      }
+      G.c.invalidate && G.c.invalidate(1500);
+    }
+    var po = E.poster; if (po) { po.style.setProperty('--rx', col); }
+  }
+
+  // ---------- the skeleton (built once: the 3D view stays bound to its element) ----------
+  function holoTile(cls, tab, label, aria) {
+    var a = el('a', 'xc-tile xc-holo nqf-tilt ' + cls); a.href = '#' + tab; a.setAttribute('aria-label', aria);
+    a.appendChild(el('i', 'xc-sweep')); a.appendChild(el('span', 'xc-tl', label));
     return a;
   }
-  function ring(frac, tone) {
-    var s = sv('svg', { viewBox: '0 0 44 44', 'aria-hidden': 'true', class: 'xc-ring ' + tone }), r = 18, c = 2 * Math.PI * r;
-    s.appendChild(sv('circle', { cx: 22, cy: 22, r: r, class: 'xc-rt' }));
-    var f = sv('circle', { cx: 22, cy: 22, r: r, class: 'xc-rf', 'stroke-dasharray': (c * Math.max(0, Math.min(1, frac || 0))).toFixed(1) + ' ' + c.toFixed(1), transform: 'rotate(-90 22 22)' });
-    s.appendChild(f); return s;
+  function build(root) {   // v7: v5.html ships the skeleton as static HTML (the first paint / LCP); built here only when a page has none (the lab)
+    if (!root.querySelector('.xc-reactor')) {
+      root.textContent = '';
+      var rx = el('a', 'xc-reactor'); rx.href = '#accounts'; rx.setAttribute('aria-label', 'The core: today across the accounts and each account\'s progress. Opens Accounts');
+      var gl = el('div', 'xc-rx-gl'), po = el('div', 'xc-rx-poster'); po.setAttribute('aria-hidden', 'true');
+      var svg = sv('svg', { viewBox: '-100 -100 200 200' }); svg.appendChild(sv('circle', { r: 30, 'class': 'xc-po-core' }));
+      for (var i = 0; i < 4; i++) svg.appendChild(sv('ellipse', { rx: 52 + i * 11, ry: 16 + i * 5, transform: 'rotate(' + (-18 + i * 14) + ')', 'class': 'xc-po-ring' }));
+      po.appendChild(svg); gl.appendChild(po); rx.appendChild(gl);
+      var hud = el('div', 'xc-rx-hud'), top = el('div', 'xc-rx-top'), age = el('span', 'xc-age none');
+      top.appendChild(el('span', 'xc-micro', 'CORE // DAY P&L')); age.appendChild(el('i')); age.appendChild(el('b')); top.appendChild(age); hud.appendChild(top);
+      hud.appendChild(el('b', 'xc-big none', '—')); hud.appendChild(el('div', 'xc-rx-labels')); rx.appendChild(hud); root.appendChild(rx);
+      var grid = el('div', 'xc-grid');
+      [['xc-brain', 'brain', 'BRAIN', 'Brain: open the section', 'xc-mini'], ['xc-coret', 'core', 'CORE', 'Core, the supercomputer: open the section', 'xc-pv'],
+        ['xc-ports xc-wide', 'ports', 'DATA PORTS', 'Data Ports: open the section', 'xc-pv'], ['xc-feat xc-radar xc-wide', 'trade', 'NEXT SETUP', 'Next setup radar: open Trade', 'xc-fbox'],
+        ['xc-feat xc-shield xc-wide', 'accounts', 'RISK SHIELD', 'Risk shield: open Accounts', 'xc-fbox']].forEach(function (t) {
+        var a = holoTile(t[0], t[1], t[2], t[3]); a.appendChild(el('div', t[4])); grid.appendChild(a); });
+      root.appendChild(grid);
+    }
+    var q = function (s) { return root.querySelector(s); };
+    E.poster = q('.xc-rx-poster'); E.age = q('.xc-age'); E.ageT = q('.xc-age b'); E.big = q('.xc-big'); E.labels = q('.xc-rx-labels');
+    E.brainBox = q('.xc-brain .xc-mini'); E.coreBox = q('.xc-coret .xc-pv'); E.portsBox = q('.xc-ports .xc-pv'); E.radarBox = q('.xc-radar .xc-fbox'); E.shieldBox = q('.xc-shield .xc-fbox');
   }
+  function dash(box, sub) { box.textContent = ''; box.appendChild(el('b', 'none', '—')); if (sub) box.appendChild(el('span', null, sub)); }
   function shortName(n) { var x = String(n || '').replace(/^MFFU\s+/i, '').split(/\s+/); return x.length > 1 && /^\d|^#/.test(x[1]) ? x[0] + ' ' + x[1] : x[0]; }
-  function draw() {
-    var root = S.root; if (!root) return;
-    var N = w.NQF, demo = !!(N && N.ctx.demo), W = S.W, F = W && W.fleet, V = (N && N.verdictNow && N.verdictNow()) || null;
-    root.textContent = '';
-    // the hero: today's $ (Accounts' total), its age
-    var hero = el('div', 'xc-hero nqf-tilt'), top = el('div', 'xc-ht'), V0 = V;
-    top.appendChild(el('span', 'xc-k', 'Today'));
-    var age = F && F.reportT ? Date.now() / 1000 - F.reportT : null;
-    var has = F && F.today != null && (demo || age != null); void V0;
-    top.appendChild(W === null ? el('span', 'xc-age none', 'loading') : has || demo ? chip(age, demo) : el('span', 'xc-age none', 'no report today'));
-    hero.appendChild(top);
-    // loading: a muted digit-free stand-in as wide as the number (motion: the real value is not a new, larger LCP); no report today: '—'
-    var big = el('b', 'xc-big ' + (has ? (F.todayLvl || 'none') : W === null ? 'none xc-stand' : 'none'), has ? F.todayText : W === null ? '\u2212$\u2014\u2014\u2014' : '—');
-    big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : W === null ? 'Today: loading' : 'Today: no report from today');
-    var M = w.NQX && w.NQX.motion, prev = S.lastBig;
-    if (has && prev && prev !== F.todayText && !reduce && !(M && M.tick)) big.classList.add('xc-tick');
-    S.lastBig = has ? F.todayText : null;
-    hero.appendChild(big);
-    if (has && prev && prev !== F.todayText && M && typeof M.tick === 'function') try { M.tick(big, prev, F.todayText); } catch (e) { /* plain text stays */ }
-    // critic r3: one hero size with or without a number (no empty card, no layout jump when the number lands)
-    root.appendChild(hero);
-    // the tiles
-    var grid = el('div', 'xc-grid');
-    var ta = tile('xc-acc', 'accounts', 'Accounts', 'Accounts: open the section'), rings = el('div', 'xc-rings');
-    var T = W && W.tiles ? W.tiles.slice(0, 4) : [];
-    if (!T.length) rings.appendChild(el('span', 'xc-none', W === null ? '—' : '—'));
-    T.forEach(function (t) {
-      var c = el('span', 'xc-r'), frac = t.ring && t.ring.frac != null ? t.ring.frac : 0, tone = !t.has ? 'none' : t.room && t.room.lvl === 'bad' ? 'bad' : t.ring && t.ring.big === 'Ready' ? 'gold' : 'ok';
-      c.appendChild(ring(frac, tone));
-      c.appendChild(el('em', null, t.ring && t.ring.pct != null && t.has ? t.ring.pct + '%' : '—'));
-      c.appendChild(el('small', null, shortName(t.name)));
-      if (t.goalLabel) c.appendChild(el('small', 'xc-gl', 'to ' + t.goalLabel));
-      rings.appendChild(c);
+
+  function paint() {
+    if (!S.root) return;
+    var N = w.NQF, demo = !!(N && N.ctx.demo), W = S.W, D = S.D, F = W && W.fleet;
+    // the hero: accounts' x-accounts-day (early, the SAME dayOf Accounts uses) until a newer full model is in; demo = the full model's demo feed
+    if (D && !demo && !(F && F.reportT && D.asOf && F.reportT > D.asOf)) F = { today: D.stale ? null : D.usd, todayText: D.text, todayLvl: D.lvl, reportT: D.asOf };
+    var L = !F && W === null;   // still loading (no day $ and no full model yet)
+    var age = F && F.reportT ? Date.now() / 1000 - F.reportT : null, has = !!(F && F.today != null && (demo || age != null));
+    E.age.className = 'xc-age ' + (demo ? 'demo' : L || !has ? 'none' : ageLvl(age));
+    E.ageT.textContent = demo ? 'DEMO' : L ? '' : !has ? 'NO REPORT TODAY' : ago(age);
+    E.age.setAttribute('aria-label', demo ? 'example numbers' : L ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
+    // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
+    E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : L ? 'none xc-stand' : 'none');
+    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : '—');
+    var top = E.age.parentNode, want = !has && !L ? E.big.parentNode : S.root.querySelector('.xc-rx-top');   // no report: the chip sits under the '—'
+    if (!has && !L) { if (E.big.nextSibling !== E.age) E.big.parentNode.insertBefore(E.age, E.big.nextSibling); }
+    else if (top !== want && want) want.appendChild(E.age);
+    S.root.querySelector('.xc-reactor').setAttribute('data-day', has ? 'on' : L ? 'wait' : 'none');
+    E.big.setAttribute('aria-label', has ? 'Today across the accounts: ' + F.todayText : L ? 'Today: loading' : 'Today: no report from today');
+    S.state = !has ? 'none' : tradeOpen() ? 'open' : F.todayLvl === 'bad' ? 'bad' : 'ok';
+    // the ring labels (mono micro-labels; the same tiles as Accounts)
+    E.labels.textContent = '';
+    (W && W.tiles ? W.tiles.slice(0, 4) : []).forEach(function (t, i) {
+      var l = el('span', 'xc-rl xc-rl' + i + (!t.has ? ' none' : t.room && t.room.lvl === 'bad' ? ' bad' : '')); l.appendChild(el('i')); l.appendChild(el('b', null, t.has && t.ring && t.ring.pct != null ? t.ring.pct + '%' : '—'));
+      l.appendChild(el('small', null, shortName(t.name))); l.title = t.goalLabel ? 'to ' + t.goalLabel : ''; E.labels.appendChild(l);
     });
-    ta.appendChild(rings); grid.appendChild(ta);
-    var tb = tile('xc-brain', 'brain', 'Brain', 'Brain: open the section'), bx = el('div', 'xc-mini');
-    tb.appendChild(bx); grid.appendChild(tb);
-    var tp = tile('xc-ports', 'ports', 'Data Ports', 'Data Ports: open the section'), pv = el('div', 'xc-pv');
-    var P = S.ports;
-    if (P && P.live != null && P.total != null) {
-      pv.appendChild(el('b', P.live === P.total ? 'ok' : P.live >= P.total - 1 ? 'warn' : 'bad', P.live + '/' + P.total));
-      pv.appendChild(el('span', null, 'live'));
-      var bar = el('i', 'xc-pbar'), fill = el('i'); fill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, P.live / P.total)).toFixed(3) + ')'; bar.appendChild(fill); pv.appendChild(bar);
-    } else { pv.appendChild(el('b', 'none', '—')); pv.appendChild(el('span', null, S.ports === false ? 'coming' : '')); }
-    tp.appendChild(pv); grid.appendChild(tp);
-    root.appendChild(grid);
-    brainMini(bx);
-    root.setAttribute('data-state', W ? 'live' : W === false ? 'none' : 'wait');
-    var day = d.getElementById('nqfDay');   // the top bar's day chip (the other sections): the same number, never on Command twice
-    if (day) { day.hidden = false; day.setAttribute('data-none', has ? '0' : '1'); day.className = 'nqf-day ' + (has ? (F.todayLvl || 'none') : 'none'); day.querySelector('b').textContent = has ? F.todayText : '—';
-      day.querySelector('small').textContent = has ? (demo ? 'DEMO' : ago(age)) : ''; day.setAttribute('aria-label', has ? 'Today: ' + F.todayText + (demo ? ' (example)' : ', ' + ago(age)) : 'Today: no numbers yet. Opens Command'); }
+    apply();
+    var day = d.getElementById('nqfDay');   // the top bar's day (other sections): the same number, never twice on a screen
+    if (day) { day.setAttribute('data-none', has ? '0' : '1'); day.className = 'nqf-day ' + (has ? (F.todayLvl || 'none') : 'none');
+      day.querySelector('b').textContent = has ? F.todayText : '—'; day.querySelector('small').textContent = has ? (demo ? 'DEMO' : ago(age)) : ''; }
+    paintPorts(); paintCore();
+    S.root.setAttribute('data-state', W ? 'live' : W === false ? 'none' : 'wait');
   }
-  function brainMini(box) {   // brain's small classic file (x-brain-mini.js, no WebGL), on idle after the first paint; the tile opens #brain
-    if (S.brain && S.brain.el) { box.appendChild(S.brain.el); return; }
-    if (S.brain === false) { box.appendChild(el('b', 'none', '—')); box.appendChild(el('span', null, 'coming')); return; }
-    box.appendChild(el('b', 'none', '—'));
-    if (S.brain === 'wait' || !S.late) return;
+  function paintPorts() {
+    var P = S.ports, box = E.portsBox; if (!box) return;
+    if (P && P.live != null && P.total != null) {
+      box.textContent = '';
+      box.appendChild(el('b', P.live === P.total ? 'ok' : P.live >= P.total - 1 ? 'warn' : 'bad', P.live + '/' + P.total));
+      box.appendChild(el('span', null, 'LIVE'));
+      var bar = el('i', 'xc-pbar'), f = el('i'); f.style.transform = 'scaleX(' + Math.max(0, Math.min(1, P.live / P.total)).toFixed(3) + ')'; bar.appendChild(f); box.appendChild(bar);
+    } else dash(box);
+  }
+  function paintCore() {
+    var C = S.core, box = E.coreBox; if (!box) return;
+    if (C && C.passOdds != null) {
+      box.textContent = '';
+      box.appendChild(el('b', 'gold', Math.round(C.passOdds * 100) + '%'));
+      var lb = String(C.label || '').replace(/^MFFU\s+/i, '');   // core be470d10: name the account AND the kind (same number as Core's tab)
+      box.appendChild(el('span', null, (lb ? lb.toUpperCase() + ' · ' : '') + 'PASS ODDS' + (C.asOf ? ' · ' + String(C.asOf).slice(5) : '')));
+    } else dash(box, C && C.asOf ? 'SIM ' + String(C.asOf).slice(5) + ' · NO ODDS' : C && C.sims ? C.sims + ' SIMS' : '');   // design: an honest empty state, the run's real date when known
+  }
+
+  // ---------- the lanes behind the tiles (all after the first paint) ----------
+  function brainMini() {
+    var N = w.NQF, box = E.brainBox; if (!box || S.brain) return;
+    if (!N.have || !N.have('brain')) { S.brain = false; dash(box); return; }
     S.brain = 'wait';
-    var N = w.NQF, src = N.base ? N.base + 'x-brain-mini.js?v=2' : 'x-brain-mini.js?v=2';
-    if (!N.have || !N.have('brain')) { S.brain = false; draw(); return; }
-    // brain's small file when the site ships it (data-have 'brainmini'), else the brain lane's own mini(): still after the first paint
-    (N.have('brainmini') ? N.addJs(src, false).then(function () { return w.NQX && w.NQX.brainMini; }) : N.need('brain')).then(function (B) {
-      if (!B || typeof B.mini !== 'function') { S.brain = false; draw(); return; }
-      var host = el('div', 'xc-brainhost');
-      try { var h = B.mini(host, N.ctx); S.brain = { el: host, h: h }; } catch (e) { S.brain = false; }
-      draw();
-    }, function () { S.brain = false; draw(); });
+    (N.have('brainmini') ? N.addJs(N.base + 'x-brain-mini.js?v=2', false).then(function () { return w.NQX && w.NQX.brainMini; }) : N.need('brain')).then(function (B) {
+      if (!B || typeof B.mini !== 'function') { S.brain = false; dash(box); return; }
+      box.textContent = ''; var host = el('div', 'xc-brainhost'); box.appendChild(host);
+      try { S.brain = { h: B.mini(host, N.ctx) }; } catch (e) { S.brain = false; dash(box); }
+    }, function () { S.brain = false; dash(box); });
   }
   function ports() {
     w.NQF.need('ports').then(function (P) {
-      if (!P || typeof P.health !== 'function') { S.ports = false; draw(); return; }
-      Promise.resolve(P.health(w.NQF.ctx)).then(function (h) { S.ports = h && typeof h === 'object' ? h : false; draw(); }, function () { S.ports = false; draw(); });
+      if (!P || typeof P.health !== 'function') { S.ports = false; paintPorts(); return; }
+      Promise.resolve(P.health(w.NQF.ctx)).then(function (h) { S.ports = h && typeof h === 'object' ? h : false; paintPorts(); }, function () { S.ports = false; paintPorts(); });
     });
+  }
+  function core() {
+    w.NQF.need('core').then(function (C) {
+      if (!C || typeof C.summary !== 'function') { S.core = false; paintCore(); return; }
+      Promise.resolve(C.summary(w.NQF.ctx)).then(function (s) { S.core = s && typeof s === 'object' ? s : false; paintCore(); }, function () { S.core = false; paintCore(); });
+    });
+  }
+  function features() {
+    var N = w.NQF;
+    N.need('features').then(function (X) {
+      [['radar-tile', E.radarBox], ['shield-tile', E.shieldBox]].forEach(function (p) {
+        if (!X || typeof X.mount !== 'function') { dash(p[1]); return; }
+        p[1].textContent = '';
+        try { X.mount(p[1], p[0], N.ctx); } catch (e) { dash(p[1]); }
+      });
+    });
+  }
+  function reactor() {
+    var G = w.NQX && w.NQX.gl, host = S.root && S.root.querySelector('.xc-rx-gl');
+    if (!host) return;
+    if (!G || typeof G.view !== 'function') { reactorPoster(host); return; }
+    try { S.view = G.view(host, reactorSetup, { poster: reactorPoster, host: S.root.querySelector('.xc-reactor'), fx: { bloom: 0.9, threshold: 0.55 } }); } catch (e) { reactorPoster(host); }
   }
 
   // ---------- 3D: a card leans toward the finger (CSS perspective; off with reduced motion) ----------
   function tilt(root) {
     if (reduce) return;
-    var M = w.NQX && w.NQX.motion; if (M && typeof M.tilt === 'function') { root.setAttribute('data-nqf-mtilt', '1'); }
     root.addEventListener('pointermove', function (e) {
-      var c = e.target.closest && e.target.closest('.nqf-tilt'); if (!c || e.pointerType === 'touch' && !e.isPrimary) return;
+      var c = e.target.closest && e.target.closest('.nqf-tilt'); if (!c) return;
       var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
       c.style.transform = 'perspective(900px) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 7).toFixed(2) + 'deg) translateZ(0)';
     }, { passive: true });
@@ -169,17 +275,25 @@
 
   function start() {
     var root = d.getElementById('nqfCmd'); if (!root || !w.NQF) return;
-    S.root = root; tilt(root);
-    // the Olympus veil hides main#app until OLYMPUS.ready(); nq.js (which called it) loads after the load event, so the veil kept the page
-    // invisible until ~2 s (motion: LCP). Command is truthful ('—' / stand-ins), so lift the veil once it is painted.
+    S.root = root; build(root); tilt(root); paint(); day();
+    // the Olympus veil hides main#app until OLYMPUS.ready(); nq.js (which called it) now loads after the load event, so the veil held the
+    // whole page invisible until ~2 s (motion v7: LCP 2.8 s). Command's skeleton is truthful ('—' stand-ins), so lift it once it is painted.
     (w.requestAnimationFrame || setTimeout)(function () { try { var O = w.OLYMPUS; if (O && typeof O.ready === 'function') O.ready(); } catch (e) { /* the veil's own 12 s fallback */ } });
-    draw(); model();
-    var late = function () { (w.requestIdleCallback || function (f) { setTimeout(f, 400); })(function () { S.late = true; ports(); draw(); }, { timeout: 2500 }); };   // Accounts' summary, Ports' health, the brain mini: after the first paint (motion budget)   // after the first paint (ports' ask: not in the LCP path)
+    var late = function () { idle(function () {
+      S.late = true; model(); ports(); core(); brainMini(); features();
+      var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=2', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
+      var dz = function () { var D = w.NQX && w.NQX.design; if (!D || typeof D.holo !== 'function' || !S.root) return false;   // design v7: its holo panels (edge light, HUD, scan; film + station flights re-sweep them)
+        try { D.holo(S.root.querySelector('.xc-reactor'), { z: 3, live: true }); [].forEach.call(S.root.querySelectorAll('.xc-grid > .xc-tile'), function (t) { D.holo(t, { z: 2 }); }); S.root.classList.add('xc-dsn'); } catch (e) { /* ours stay */ }
+        return true; };
+      if (!dz()) { var k = 0, ik = setInterval(function () { if (dz() || ++k > 40) clearInterval(ik); }, 250); }
+      var go = function () { reactor(); };   // the 3D core once the shared engine is on the page (x-gl loads after the first paint)
+      if (w.NQX && w.NQX.gl) go(); else { var n = 0, iv = setInterval(function () { if ((w.NQX && w.NQX.gl) || ++n > 40) { clearInterval(iv); go(); } }, 250); }
+    }); };
     if (d.readyState === 'complete') late(); else w.addEventListener('load', late, { once: true });
-    w.addEventListener('nqf:verdict', draw);
+    w.addEventListener('nq-bars', function () { var was = S.state; paint(); if (was !== S.state) apply(); });
     var Q = w.NQ_FEED; if (Q && Q.on) try { Q.on(function () { if (Date.now() / 1000 - S.at > 30) model(); }); } catch (e) { /* the 90 s tick below */ }
-    setInterval(function () { if (d.hidden) return; if (Date.now() / 1000 - S.at > 90) model(); else draw(); }, 30000);
+    setInterval(function () { if (d.hidden) return; if (Date.now() / 1000 - S.at > 90) { model(); day(); } else paint(); }, 30000);
   }
-  w.NQCMD = { draw: draw, refresh: model, state: function () { return S; } };
+  w.NQCMD = { paint: paint, refresh: model, state: function () { return S; } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }); else setTimeout(start, 0);
 })();
