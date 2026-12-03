@@ -90,6 +90,38 @@ def main() -> int:
         check("... and new entries go in as before", r.get("ok") is True, str(r)[:200])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # red team (find-bot-stalealert2): a SHARED account (the Rapid's LIT lane + ATLAS, lit25): another lane opened a trade
+    # on the same contract after the window; the withdrawn entry's late fill must not CLOSEPOSITION the account (that
+    # would close the other lane's trade and leave its stop / target working): alert only
+    tmp, fake, ad, now, alerts = world()
+    try:
+        T = int(now[0])
+        fake.running = False
+        ad.send({"sym": "NQ", "side": "buy", "qty": 2, "stop": 24990, "target": 25080, "entry": 25020, "entry_t": T})
+        eid = ad.withdrawn[0]["entry_id"] if ad.withdrawn else None
+        fake.running = True
+        now[0] += ad.pending_timeout + 5
+        ad.tick()
+        fake._do(place_line("Sim101", "MNQ 12-26", "BUY", 1, "MARKET", order_id="OTHERLANE1E"))   # the other lane's trade
+        fake.process()
+        sent = []
+        orig = ad._send_lines
+        ad._send_lines = lambda lines, label: (sent.extend(lines), orig(lines, label))[1]
+        now[0] += 60
+        if eid:
+            fake._do(place_line("Sim101", "MNQ 12-26", "BUY", 2, "MARKET", order_id=eid))
+        n0 = len(alerts)
+        for _ in range(3):
+            now[0] += 35
+            ad.tick()
+            fake.process()
+        q = sum(v[0] for v in fake.pos.values() if v)
+        check("shared account: no CLOSEPOSITION (the other lane's trade is not closed)",
+              not [ln for ln in sent if ln.startswith("CLOSEPOSITION")] and q == 3, (sent, fake.pos))
+        check("shared account: one alert saying another trade is open", sum("another" in str(a) for a in alerts[n0:]) == 1,
+              str(alerts[n0:])[:400])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     bad = [n for n, ok in RESULTS if not ok]
     print(f"nt withdrawn late report: {len(RESULTS) - len(bad)}/{len(RESULTS)} PASS")
     return 1 if bad else 0

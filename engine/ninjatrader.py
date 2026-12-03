@@ -2113,13 +2113,25 @@ class NinjaTraderAdapter:
             open_same = any(x["instrument"] == inst and x["status"] in OPEN_STATUSES for x in self.legs)
             p = self.position_for(inst)
             held = bool(p and p["side"] != "FLAT")
-            if late:
+            # find-bot-stalealert2 (red team): a withdrawn entry's late fill on a SHARED account (the Rapid's LIT lane + ATLAS,
+            # lit25) may sit next to another lane's trade this adapter cannot see: CLOSEPOSITION only when NinjaTrader's
+            # position is exactly that late fill (same side, same qty), else alert only (never close another lane's trade)
+            mine = int(w["filled"].get(lg["entry_id"], 0) or 0)
+            want = "LONG" if int(lg.get("dir") or 1) == 1 else "SHORT"
+            foreign = bool(w.get("until")) and held and not (p["side"] == want and int(p.get("qty") or 0) == mine)
+            if late and foreign:
+                w["no_close"] = True
+                self._risk(f"late fill of {mine} {inst} from the withdrawn {lg['side']} entry {lg['entry_id']} "
+                           f"({'; '.join(late)}) while another trade is open on {self.account} (NinjaTrader shows {p['side']} "
+                           f"{p['qty']}): NOT closed by the bot (it would close the other trade too) - check NinjaTrader and "
+                           f"close the extra {mine} by hand", alert=True)
+            elif late:
                 w["leftover"] = 1
                 w["close_at"] = 0.0
                 self._risk(f"an order of the closed {lg['side']} trade ({lg['entry_id']}) filled AFTER the bot closed it "
                            f"({'; '.join(late)}): NinjaTrader shows {p and p['side']} {p and p['qty']} {inst} with no stop - "
                            + ("CLOSEPOSITION sent at once" if held and not open_same else "watching"), alert=True)
-            if w["leftover"] and held and not open_same and now - float(w["close_at"] or 0) >= 30:
+            if w["leftover"] and held and not open_same and not w.get("no_close") and now - float(w["close_at"] or 0) >= 30:
                 w["close_at"] = now
                 self._send_lines([close_line(self.account, inst + self.close_suffix)], "CLOSE (late fill after the exit)")
                 p = self.position_for(inst)
