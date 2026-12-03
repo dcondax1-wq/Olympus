@@ -8,7 +8,7 @@ the values). The files on `pc` are clean; the history is not. Making the repo pr
 
 | Who reads it | How | After the flip |
 |---|---|---|
-| PC auto-update (hourly / 17:02 pause / START BOT / UPDATE.bat / phone "update") | `git fetch olympus pc` (engine/autoupdate.py) | needs a login: the saved token (new) or the GitHub sign-in (GITHUB_SIGNIN.bat) |
+| PC auto-update (hourly / 17:02 pause / START BOT / UPDATE.bat / phone "update") | `git fetch olympus pc` (engine/autoupdate.py) | needs a login: the saved token (new) or the GitHub sign-in (tools/bat/GITHUB_SIGNIN.bat) |
 | PC phone remote (kill / stop / flatten ...) | `git fetch` of branch `control` every ~60 s (engine/remote_ctl.py) | same: token or sign-in |
 | PC nightly data push (branches `data`, `pc-data`) | `git push` (engine/datapipe.py) | needs a **write** login: the sign-in, or a token with Contents: Read and write |
 | PC heartbeat / dashboard fetch | git through the same door (engine/heartbeat.run_cmd) | the token is added only for the Olympus URLs |

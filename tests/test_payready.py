@@ -42,9 +42,10 @@ import(process.argv[2]).then((M) => {
   const A = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, st: 'building', ft: '2026-11-19' }, [0, -60, -113]), null, biz, coach, today);
   o.now = A.map((a) => [a.id, a.verdict, a.reason, a.need && a.need.text, a.need && a.need.usd, a.need && a.need.days, a.proj && a.proj.text, a.checks.map((c) => [c.k, c.ok, c.text]), a.steps.length]);
   // 2. ready: $27,250, cycle +$2,250, best day $600, 5 days, first trade long ago
-  o.ready = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5, ef: '2026-11-21', pn: 0, mr: 1000, ft: '2026-11-03' }, [400, 900, 1500, 2250]), null, biz, coach, today)[0];
+  // e6-minfirst 12-03: absent fm = min-first now; these three pin the max-ask path explicitly (fm: 0)
+  o.ready = M.model(lite(27250, { cp: 2250, bd: 600, cd: 5, ef: '2026-11-21', pn: 0, mr: 1000, ft: '2026-11-03', fm: 0 }, [400, 900, 1500, 2250]), null, biz, coach, today)[0];
   // 3. allowed but smaller: $26,500 (+$400 above the buffer), consistency fine -> MFFU pays $400, the plan waits for $1,000; pace +$200 a day
-  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03' }, [700, 900, 1100, 1300, 1500], null, '2026-11-10'), null, biz, coach, today)[0];
+  o.allowed = M.model(lite(26500, { cp: 1500, bd: 500, cd: 4, pn: 0, mr: 400, ft: '2026-11-03', fm: 0 }, [700, 900, 1100, 1300, 1500], null, '2026-11-10'), null, biz, coach, today)[0];
   o.losing = M.model(lite(24887, { cp: -113, bd: 0, cd: 1, ef: '2026-11-21', pn: 0, mr: 0, ft: '2026-11-11' }, [0, -60, -113], null, '2026-11-10'), null, biz, coach, today)[0];
   // 4. consistency broken: best day $1,400 of a $2,300 cycle (61%)
   o.cons = M.model(lite(27300, { cp: 2300, bd: 1400, cd: 3, pn: 0, ft: '2026-11-03' }, [1400, 1800, 2300]), null, biz, coach, today)[0];
@@ -52,7 +53,7 @@ import(process.argv[2]).then((M) => {
   o.wait = M.model(lite(25000, null, [0, 0]), null, biz, coach, today)[0];
   o.ids = A.map((a) => a.id);
   // TODAY (2026-11-20 10:20 ET, the PC's post): ATLAS won +$514.18 -> $25,401.38, room $1,401.38; cycle +$401, best day $514, 2 days
-  o.today = M.model(lite(25401.38, { cp: 401, bd: 514, cd: 2, ef: '2026-11-20', pn: 0, mr: 0, st: 'consistency' }, [0, -113, 401]), null, biz, coach, today)[0];
+  o.today = M.model(lite(25401.38, { cp: 401, bd: 514, cd: 2, ef: '2026-11-20', pn: 0, mr: 0, st: 'consistency', fm: 0 }, [0, -113, 401]), null, biz, coach, today)[0];
   o.pace = [M.pace([0, 100, 300]), M.pace([1, 2]), M.pace(null)];
   o.sp = [M.sessionPace(401.38, '2026-11-17', '2026-11-30'), M.sessionPace(401, '2026-11-17', '2026-11-20'), M.sessionPace(null, '2026-11-17', '2026-11-30')];
   o.td = [M.addTradingDays('2026-11-20', 1), M.addTradingDays('2026-11-20', 6)];

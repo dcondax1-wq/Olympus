@@ -926,7 +926,9 @@ def auto(bot: str, nt: str | None, now: float | None = None, facts: dict | None 
     """The hands-free run. {t0, t_end, ok, why, mode, free_before, free_after, moved, to, done[], click[], tl[]} (bytes).
     mode "repair" = only put right what a killed run left and put back links over git-tracked files (no cleans, no moves)."""
     t0 = time.time() if now is None else now
-    deadline = time.time() + budget_s
+    _start = time.time()
+    deadline = _start + budget_s
+    clock = lambda: t0 + (time.time() - _start)      # landing 12-03: the window check on `now`'s clock (= the real clock on the PC; a test's Saturday stays Saturday)
     free_fn = free_fn or (lambda p: shutil.disk_usage(p).free)
     res = {"t0": int(t0), "t_end": None, "ok": False, "why": None, "mode": mode, "free_before": None, "free_after": None, "moved": 0,
            "to": None, "done": [], "click": [], "tl": []}
@@ -975,7 +977,7 @@ def auto(bot: str, nt: str | None, now: float | None = None, facts: dict | None 
             if why:
                 res["click"].append([it["dest_rel"], it["bytes"]])
                 continue
-            if time.time() > deadline or not auto_window(time.time() + 600):
+            if time.time() > deadline or not auto_window(clock() + 600):
                 res["done"].append([it["dest_rel"] + ": the time budget ran out, the rest tomorrow", 0])
                 break
             r = (mover or move)(it["src"], dest_root, bot, it["base"], bot if it["base"] == "bot" else nt,

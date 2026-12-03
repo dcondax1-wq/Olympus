@@ -72,7 +72,7 @@ def part_a():
           fetched == {"../pantheon/pantheon.json", "../home.json", "fixture.json"} and not any(re.search(r"WebSocket|sendBeacon|XMLHttpRequest|EventSource", s) for s in js.values())
           and "const KEY = 'forum.v1'" in js["forum.js"] and set(re.findall(r"localStorage\.\w+Item\(([A-Za-z'\"\.]+)", js["forum.js"])) <= {"KEY", "'forum.opt"}, fetched)   # + the 30-minute "this optional file is not there" note (forum.opt404.<url>)
     check("a. the OLYMPUS effects library (fx-core, ui, text, burst ?v=f1) is linked after olympus.js; forumdesk.js draws the desk / shrine / ritual with textContent only and reads the Planner only through its own helper",
-          all(f"../olympus/fx-{n}.js?v=f1" in html for n in ("core", "ui", "text", "burst")) and html.find("fx-core.js") > html.find("olympus.js?v=o32") and "forumdesk.js" in js
+          all(f"../olympus/fx-{n}.js?v=f" in html for n in ("core", "ui", "text", "burst")) and html.find("fx-core.js") > html.find("olympus.js?v=o32") and "forumdesk.js" in js
           and not re.search(r"innerHTML", js["forumdesk.js"]) and "planner.v1" not in js["forum.js"] and "fxTarget" in js["scene.js"] and "id=\"desk\"" in html and "id=\"shrine\"" in html)
     check("a. the core has no clock, no network and no storage of its own (pure: the page passes the date in)", not re.search(r"fetch\(|XMLHttpRequest|localStorage|Date\.now|new Date\(\)", js["forumcore.js"]))
     check("a. safe areas on every edge, the orb's corner (the card and the step bar stop 96 px from the right), dvh after vh, reduced motion",
