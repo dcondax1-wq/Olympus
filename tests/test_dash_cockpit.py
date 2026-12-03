@@ -139,8 +139,10 @@ def browser(shots):
                   return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
                 check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
                 fa = p.evaluate("[document.querySelectorAll('.xc-card .x-card__head .x-age').length, [...document.querySelectorAll('.xc-px .x-age')].map((e) => e.getAttribute('data-age'))]")
-                check("c16 one age chip per card, on the price line (none on the card heads); the 23-min price is STALE, the fresh ones LIVE" + tag,
-                      fa[0] == 0 and fa[1].count("stale") == 1 and fa[1].count("live") >= 3, fa)
+                check("c16 every shown price carries its age chip on the price line (open + flat; none on card heads); the 23-min one is STALE" + tag,
+                      fa[0] == 0 and len([x for x in fa[1] if x]) == 5 and fa[1].count("stale") == 1 and fa[1].count("live") == 4, fa)
+                fl = p.evaluate("""() => { const X = window.NQX.cockpit, now = Date.now() / 1000, I = X.demoInput('flat', now); I.pc.t = now - 600; return X.model(I, now).price; }""")
+                check("c17 flat price 10 min old: not STALE on the flat card's PC cadence (LIVE <= 20 min)", fl["live"] is False and fl["stale"] is False, fl)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])

@@ -322,7 +322,9 @@ function priceRow(M) {
   if (!M.price) { w.appendChild(h('span', 'x-age x-age--none xc-nopx', 'NQ price · no bars')); return w; }   // one chip, not two blanks (critic round 1)
   const v = h('b', 'xc-px-v x-num'); v.appendChild(h('small', '', 'NQ ')); const n = h('span', '', M.price ? px(M.price.px) : '—'); n.setAttribute('data-px', ''); v.appendChild(n);
   w.appendChild(v);
-  w.appendChild(ageOf(M.price.t, false));   // the price's own age, right beside it: LIVE <= 2 min, gold "N min" to 20, red STALE after (real age even on DEMO)
+  // the price's own age, right beside it (real age even on DEMO). Open trade (lead 12-03): LIVE <= 2 min, gold "N min" to 20, red STALE after.
+  // Flat (lead 12-03): the PC report's cadence: LIVE <= 20 min, "N min" to 60, then STALE.
+  w.appendChild(ageOf(M.price.t, false, M.state === 'open' ? null : { fresh: 1200, stale: 3600 }));
   if (M.price) w.title = `From ${M.price.srcText}${M.price.stale ? '; frozen until a newer price comes' : ''}`;
   return w;
 }
