@@ -1,7 +1,7 @@
 /* THE ACCOUNTS VAULTS (DASH v6 "OLYMPUS DECK", lane accounts). Layout on design's v6 kit (x-design.css: x-card glass + rim + tilt,
    x-hero, x-tile, x-sechead, x-age, x-sheet): --x-* tokens only, the 5 type roles (--x-t-caption 11 / body 14 / title 18 / stat 24 / hero).
    The rings: SVG posters under the shared 3D engine's canvas (lane gl). Motion: design's tokens, transform / opacity, off when reduced. */
-.xacc { display: block; max-width: 1400px; margin: 0 auto; color: var(--x-text); }
+.xacc { display: block; width: 100%; max-width: 1400px; margin: 0 auto; color: var(--x-text); }
 .xacc .x-num, .xa-sheet .x-num { font-family: var(--x-data, var(--x-display)); font-variant-numeric: tabular-nums; }
 .xa-up, .xa-ok { color: var(--x-up); } .xa-dn, .xa-bad { color: var(--x-dn); } .xa-warn { color: var(--x-gold); } .xa-n, .xa-none { color: var(--x-text); }
 .xa-ic { width: 16px; height: 16px; flex: 0 0 auto; }

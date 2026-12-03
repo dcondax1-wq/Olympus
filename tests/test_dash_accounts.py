@@ -239,6 +239,12 @@ def part_h(br, origin):
     check("h. motion r9: every card = its placeholder by construction (content within the min height: fleet, each vault == its --xa-h* var)",
           abs(eq["fleet"][0] - eq["fleet"][1]) <= 1 and all(abs(h - want) <= 1 for h, want in eq["vaults"]), eq)
     check("h. mount = no page jump (CLS < 0.05 over the remount), every ring svg carries its fixed size (width / height attributes = its drawn size)", o["cls"] < 0.05 and o["svg"], o)
+    # motion v8 r1: in the frame the host is a GRID item (.nqf-panel): it must fill its track from the first frame (margin auto shrank it to 0 px)
+    g = p.evaluate("""async () => { const box = document.createElement('div'); box.style.cssText = 'display:grid;width:358px'; const h = document.createElement('section'); box.appendChild(h);
+      document.querySelector('main').appendChild(box); const m = window.NQX.accounts.mount(h, { base: './', demo: true }); const w = [];
+      for (let i = 0; i < 20; i++) { w.push(Math.round(h.getBoundingClientRect().width)); await new Promise((r) => requestAnimationFrame(r)); }
+      m.destroy(); box.remove(); return w; }""")
+    check("h. as a grid item (the frame's panel) the wall is full width from its first frame (never grows in = no tab-open shift)", set(g) == {358}, g)
     ctx.close()
 
 
