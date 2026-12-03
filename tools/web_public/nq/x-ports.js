@@ -384,7 +384,7 @@
     if (viewP) return viewP;
     viewP = new Promise(function (res, rej) {
       var s = D.createElement('script'); s.async = true;
-      s.src = ME ? ME.replace(/x-ports\.js(\?.*)?$/, 'x-ports-view.js?v=1') : 'x-ports-view.js?v=1';
+      s.src = ME ? ME.replace(/x-ports\.js(\?.*)?$/, 'x-ports-view.js?v=2') : 'x-ports-view.js?v=2';
       s.onload = function () { NQX.ports && NQX.ports._view ? res(NQX.ports._view) : rej(new Error('x-ports-view')); };
       s.onerror = function () { viewP = null; rej(new Error('load x-ports-view')); };
       (D.body || D.head).appendChild(s);

@@ -689,7 +689,7 @@ async function load0(base, feed) {
 export function mount(host, ctx) {
   const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
   host.classList.add('xacc', 'x-root', 'xa-v6');
-  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=6', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
+  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=7', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
   let timer = 0, alive = true, data = null, demo = !!C.demo, sh = null, lastW = null;
   const openTile = (T) => {
     const d = DS();
@@ -715,7 +715,7 @@ export function mount(host, ctx) {
   };
   skeleton(host);
   // the design kit is a deferred classic script on the page: wait for it briefly, then draw with whatever is there
-  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=6', base).href, () => !!KIT()));
+  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=7', base).href, () => !!KIT()));
   ready.then(refresh);
   if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
   return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };
