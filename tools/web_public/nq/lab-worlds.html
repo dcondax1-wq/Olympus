@@ -7,7 +7,7 @@
 <title>Worlds lab</title>
 <link rel="stylesheet" href="x-gl.css?v=2">
 <link rel="stylesheet" href="x-design.css?v=7">
-<link rel="stylesheet" href="x-worlds.css?v=6">
+<link rel="stylesheet" href="x-worlds.css?v=7">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; color: #f6f1ff; font: 15px/1.4 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -17,11 +17,12 @@
 </head>
 <body>
 <main>
-  <p class="lab-sub">Worlds lab (lane worlds). Add <code>?demo=1</code> for the labelled example; <code>?gl=off</code> for the poster.</p>
+  <p class="lab-sub" id="labNote">Worlds lab (lane worlds). Add <code>?demo=1</code> for the labelled example; <code>?gl=off</code> for the poster.</p>
   <section id="worlds" aria-label="Worlds: the accounts as planets"></section>
 </main>
 <script>
   if (/[?&]demo=1/.test(location.search)) document.documentElement.setAttribute('data-nqw-demo', '1');
+  if (/[?&]demo=1/.test(location.search)) document.addEventListener("DOMContentLoaded", function () { document.getElementById("labNote").hidden = true; });
 </script>
 <script defer src="x-icons.js?v=1"></script>
 <script defer src="x-design.js?v=7"></script>

@@ -141,19 +141,21 @@ function poster(svgHost, PL, nq) {
   const W = 360, H = 300, cx = W / 2, cy = H / 2 - 4, k = 52, n = PL.length;
   const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'xw-svg', role: 'img', 'aria-label': `The NQ world with ${n} account planet${n === 1 ? '' : 's'}` });
   const defs = sv('defs'); const g = sv('radialGradient', { id: 'xwCore' }); g.append(sv('stop', { offset: '0', 'stop-color': '#f6f1ff' }), sv('stop', { offset: '.35', 'stop-color': COL.violet }), sv('stop', { offset: '1', 'stop-color': COL.deep, 'stop-opacity': '0' }));
-  defs.appendChild(g); s.appendChild(defs);
+  const lit = sv('radialGradient', { id: 'xwLit', cx: '.35', cy: '.3', r: '.75' });
+  lit.append(sv('stop', { offset: '0', 'stop-color': '#e9d8ff' }), sv('stop', { offset: '.35', 'stop-color': COL.violet }), sv('stop', { offset: '.8', 'stop-color': '#2a1450' }), sv('stop', { offset: '1', 'stop-color': '#0b0616' }));
+  defs.append(g, lit); s.appendChild(defs);
   PL.forEach((P, i) => { const o = orbitOf(i, n); s.appendChild(sv('ellipse', { cx, cy, rx: o.a * k, ry: o.b * k, fill: 'none', stroke: COL.mid, 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: '.8' })); });
   s.appendChild(sv('circle', { cx, cy, r: 46, fill: 'url(#xwCore)', opacity: '.55' }));
   s.appendChild(sv('circle', { cx, cy, r: 20, fill: '#120a22', stroke: COL.violet, 'stroke-width': 1.5 }));
   const t = sv('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'xw-svg-nq' }); t.textContent = 'NQ'; s.appendChild(t);
   PL.forEach((P, i) => {
-    const o = orbitOf(i, n), ang = o.phase, x = cx + Math.cos(ang) * o.a * k, y = cy + Math.sin(ang) * o.b * k, r = 9 + 7 * (P.size || 0.6);
+    const o = orbitOf(i, n), ang = o.phase, x = cx + Math.cos(ang) * o.a * k, y = cy + Math.sin(ang) * o.b * k, r = 7 + 14 * (P.size || 0.5);
     const gl = glowOf(P.armed); if (gl) s.appendChild(sv('circle', { cx: x, cy: y, r: r + 9, fill: gl, opacity: '.18' }));
     const C = 2 * Math.PI * (r + 5), f = P.room.frac;
     s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: COL.deep, 'stroke-width': 2.5 }));
     if (f !== null) s.appendChild(sv('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: LVL[P.room.lvl] || COL.mute, 'stroke-width': 2.5, 'stroke-linecap': 'round',
       'stroke-dasharray': `${(C * f).toFixed(1)} ${C.toFixed(1)}`, transform: `rotate(-90 ${x} ${y})` }));
-    s.appendChild(sv('circle', { cx: x, cy: y, r, fill: '#1d1233', stroke: COL.violet, 'stroke-width': 1.2, 'stroke-dasharray': P.size === null ? '3 3' : '' }));
+    s.appendChild(sv('circle', { cx: x, cy: y, r, fill: P.size === null ? '#1d1233' : 'url(#xwLit)', stroke: glowOf(P.armed) || COL.violet, 'stroke-width': 1.2, 'stroke-opacity': '.8', 'stroke-dasharray': P.size === null ? '3 3' : '' }));
     for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const ma = m * 1.25 - 0.6; s.appendChild(sv('circle', { cx: x + Math.cos(ma) * (r + 12), cy: y + Math.sin(ma) * (r + 12), r: 2.6, fill: COL.gold })); }
     const lb = sv('text', { x, y: y + r + 18, 'text-anchor': 'middle', class: 'xw-svg-l' }); lb.textContent = P.name; s.appendChild(lb);
   });
@@ -276,7 +278,8 @@ export function mount(host, ctx) {
   more.append(landLine, legend);
   host.append(head, bar, more, stage, list);
   holo(stage, 2);
-  let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null;
+  let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null, tries = 0;
+  const again = () => { if (alive && !PL.some((P) => P.bal.usd !== null) && tries < 6) { tries += 1; setTimeout(refresh, 2500); } };   // no numbers yet: the feed helpers were slow
 
   const nqText = () => { const L = LAND.state(); return L.last ? `${L.last.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${ago(Date.now() / 1000 - L.last.t)}` : DASH; };
   const landWords = () => {
@@ -296,7 +299,13 @@ export function mount(host, ctx) {
       const b = el('button', 'xw-planet'); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.key = P.key; b.dataset.armed = P.armed;
       const dot = el('i', 'xw-dot'); dot.dataset.lvl = P.room.lvl;
       const nm = el('span', 'xw-pn', P.name), v = el('b', 'xw-pv', P.bal.text); decode(v, P.bal.text); const rm = el('small', 'xw-pr', P.room.frac === null ? `room ${DASH}` : `room ${Math.round(P.room.frac * 100)}%`);
-      b.append(dot, nm, v, rm); b.setAttribute('aria-label', `${P.name}: ${P.bal.text}, ${rm.textContent}, ${P.armedText}. Open its numbers`);
+      b.append(dot, nm, v, rm);
+      try {   // design v7: the shared age chip from the account's report time (DEMO in demo)
+        if (NS.design && typeof NS.design.age === 'function') {
+          const ts = P.age.s === null ? null : Date.now() - P.age.s * 1000, a = NS.design.age(ts, { fresh: 120, stale: 1800, demo });
+          const n = a && a.el ? a.el : a; if (n && n.nodeType === 1) { n.classList.add('xw-pa'); b.appendChild(n); }
+        }
+      } catch (_) { /* no chip: the sheet still says the age */ } b.setAttribute('aria-label', `${P.name}: ${P.bal.text}, ${rm.textContent}, ${P.armedText}. Open its numbers`);
       b.addEventListener('click', () => pick(P.i)); list.appendChild(b); holo(b, 1);
     });
   };
@@ -322,12 +331,12 @@ export function mount(host, ctx) {
       let S = null; try { S = await A.snapshot(base, t, { demo }); } catch (_) { S = null; }
       if (!alive) return;
       if (S && !demo && !arr(S.accounts).length) { demo = true; try { S = await A.snapshot(base, t, { demo: true }); } catch (_) { S = null; } }
-      if (S) { demo = demo || !!S.demo; PL = planetsFromSnap(S); draw(); return; }
+      if (S) { demo = demo || !!S.demo; PL = planetsFromSnap(S); draw(); again(); return; }
     }
     if (!demo) { try { src = await A.load(base, C.feed); W = A.build(src, t); } catch (_) { W = null; } }
     if (!alive) return;
     if (demo || !W || !W.tiles.length) { demo = true; src = A.demoFeed(t); W = A.build(src, t); }
-    PL = planets(W, src); draw();
+    PL = planets(W, src); draw(); again();
   };
   const onLand = () => landWords();
   window.addEventListener('nqw-land', onLand);

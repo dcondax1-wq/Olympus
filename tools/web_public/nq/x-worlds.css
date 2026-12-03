@@ -83,3 +83,4 @@ html.nqgl-off .xw-list { min-height: 136px; align-content: start; }
 /* no layout jump: decided by 3D on/off, not by the first frame (html.nqgl-off = posters -> the tiles show) */
 html:not(.nqgl-off) .xw-list { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 html:not(.nqgl-off) .xw-list:focus-within { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; }
+.xw-planet .xw-pa { grid-column: 2; justify-self: start; margin-top: 4px; }
