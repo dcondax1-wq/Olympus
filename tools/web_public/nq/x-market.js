@@ -690,7 +690,7 @@
   }
   /** v7: Market = weather over the WORLD (gl world.add): cloud banks over the landscape, lightning only in a real 'storm';
    *  strongest at the market station. Real brief.json VIX only: demo / no VIX = nothing added. Added once per page. */
-  var WW = null;
+  var WW = null, WR = null;
   function worldWeather(S, G, st) {
     if (WW || S.demo || !st || !G || !G.world || typeof G.world.add !== 'function') return;
     try {
@@ -723,6 +723,13 @@
     var G = window.NQX && window.NQX.gl, px = S.px, v = vixBand(S.brief), st = stormOf(v);
     // the world's own sky / fog / lightning (gl world.weather) when the engine has it; else our cloud + lightning content
     if (!S.demo && st && G && G.world && typeof G.world.weather === 'function') { try { G.world.weather({ band: st.k, intensity: st.i }); } catch (e) { /* optional */ } }
+    // v8: GPU rain over the world, only in a real 'storm' (brief VIX band); one emitter per page, its rate follows the band
+    if (!S.demo && st && G && G.world && typeof G.world.emitter === 'function') {
+      try {
+        if (!WR) WR = G.world.emitter({ shape: 'box', box: [120, 2, 60], at: [0, 20, -20], dir: [0, -1, 0], speed: 8, spread: 0.05, life: 2.5, color: 'violet', size: 0.08, rate: 0 });
+        if (WR && WR.set) WR.set({ rate: st.k === 'storm' ? Math.round(600 + 1400 * st.i) : 0 });
+      } catch (e) { /* optional */ }
+    }
     else worldWeather(S, G, st);
     if (S.demo || !G || !G.ambient || typeof G.ambient.setPrice !== 'function' || !px || px.t == null || S.now() - px.t > 1800) return;
     try { G.ambient.setPrice(px.price); } catch (e) { /* the background is optional */ }
