@@ -65,7 +65,10 @@ out.fill = D.fillLine({ bots: [{ key: 'lit', name: 'Zlarior', fills: { line: 'Re
 out.fillNone = D.fillLine({ bots: [{ key: 'atlas' }] }, 'ATLAS'); out.fillJunk = D.fillLine('x', 'LIT');
 out.pay = D.payout('Zlarior 50K', PD, 'H2', '2026-11-20'); out.payAtlas = D.payout('ATLAS 25K funded', PD, 'H2', '2026-11-20');
 out.payBlitz = D.payout('BLITZ', PD, 'H2', '2026-11-20'); out.payNone = D.payout('Zlarior 50K', null, 'H2', '2026-11-20');
-out.news = D.weekNews(NW, '2026-11-18', '15:00'); out.newsSat = D.weekNews({ events: [{ date: '2026-11-23', time: '08:30', title: 'X', impact: 'high' }, { date: '2026-11-23', time: '09:00', title: 'Low one', impact: 'low' }] }, '2026-11-21', '');
+const NW2 = { events: [{ date: '2026-11-18', time: '14:00', title: 'FOMC minutes', impact: 'high', country: 'USD' }, { date: '2026-11-25', time: '08:30', title: 'GDP Q3 second estimate', impact: 'high', country: 'USD' }] };   // f2-pcreds: a frozen 2-event week (the live file moves on every week)
+out.news = D.weekNews(NW2, '2026-11-18', '15:00');
+const nwDay = NW && NW.events && NW.events[0] ? NW.events[0].date : (NW && NW.from) || '2026-11-23';   // the live file: a day it covers
+out.newsLive = D.weekNews(NW, nwDay, ''); out.newsLiveDay = nwDay; out.newsSat = D.weekNews({ events: [{ date: '2026-11-23', time: '08:30', title: 'X', impact: 'high' }, { date: '2026-11-23', time: '09:00', title: 'Low one', impact: 'low' }] }, '2026-11-21', '');
 out.tag = D.tag(S, Date.parse('2026-11-10T12:00:00Z') / 1000); out.tagMix = D.tag(twinRows); out.tagBlitz = D.tag([mk('2026-11-02', '09:00', 5, 1, 'live', { bot: 'BLITZ' })]);
 let junk = true; try { for (const j of [null, 1, 'x', [null, {}, { day: 'bad' }], { trades: 1 }]) { D.dist(j, 'r'); D.underwater(j); D.streaks(j); D.extremes(j); D.heat(j); D.twinR(j, 'LIT'); D.tag(j); D.weekNews(j, '2026-11-20'); D.payout('x', j); } } catch (e) { junk = String(e); }
 out.junk = junk;
@@ -115,6 +118,10 @@ def test_node() -> None:
     wed = next(d for d in nw["days"] if d["day"] == "2026-11-18")
     check("b. news week: Mon-Fri of the week, Wed 18 Nov's FOMC minutes 14:00 is past at 15:00, the next one after the week named", [d["day"] for d in nw["days"]][0] == "2026-11-16"
           and wed["today"] and wed["events"] and wed["events"][0]["past"] and nw["next"] and nw["next"]["day"] > "2026-11-20", nw)
+    lv = o["newsLive"]
+    wd = [__import__("datetime").date.fromisoformat(d["day"]).weekday() for d in (lv or {}).get("days") or []]
+    check("b. the live nq/news_week.json parses into a Mon-Fri week holding its own first day, with its high-impact events",
+          wd == [0, 1, 2, 3, 4] and any(d["day"] == o["newsLiveDay"] for d in lv["days"]) and sum(len(d["events"]) for d in lv["days"]) >= 1, (o["newsLiveDay"], lv))
     ns = o["newsSat"]
     check("b. news on a Saturday shows the coming week; a low-impact line is left out", ns["from"] == "2026-11-23" and ns["n"] == 1)
     check("b. source tag: LIVE / MIXED with the newest day and its age; a BLITZ row never counts", o["tag"]["src"] == "LIVE" and "newest Tue 10 Nov" in o["tag"]["text"]

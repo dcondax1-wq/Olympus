@@ -235,6 +235,12 @@ PARTS["second_route"] = [(k, [f"--part={k}"]) for k in ("a", "b1", "b2", "c", "d
 AREAS["nq"].append("second_route")      # ATLAS's routed entries / exits through the PC bot: in the nq landing, by parts
 SLOW.add("second_route")
 SLOW.add("lit_live")   # night-reds 2026-11-22: the whole replay (9,923 intraday polls) takes ~15-25 min, so 900 s cut it off as "93 failed"; alone it is OK
+BUDGETS = {"lit25_replay": 2400}   # f2-pcreds 2026-12-03: suites that need their own floor (seconds), whatever --budget is: the lit25 Sim replay needs ~2,400 s (red-team diagnosis 2026-12-03; 900 s cut it off)
+
+
+def budget_for(n: str, base: float) -> float:
+    """the time budget of suite n: base (x3 for the slow browser suites), never under its own floor in BUDGETS"""
+    return max(base * (3 if n in SLOW else 1), BUDGETS.get(n, 0))
 
 
 AREAS["agency"].append("web_audit")         # day-web-audit 2026-11-20: tools/site_audit.py (prospect phone audit -> agency/audit/)
@@ -376,7 +382,7 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
 
     def plain(t):
         i, n, nm, args, _br = t
-        report(i, run_one(nm, a.budget * (3 if n in SLOW else 1), env, args))
+        report(i, run_one(nm, budget_for(n, a.budget), env, args))
 
     def browser_lane(ts):
         for i, n, nm, args, _br in ts:
@@ -386,13 +392,13 @@ def run_all(names: list, a, env: dict, jobs: int) -> list:
                 continue
             try:
                 if a.no_lock:
-                    r = run_one(nm, a.budget * (3 if n in SLOW else 1), env, args)
+                    r = run_one(nm, budget_for(n, a.budget), env, args)
                     how = "off"
                 else:
                     t0 = time.time()
                     with browser_lock.hold(a.lock, a.lock_wait) as how:
                         waited = time.time() - t0
-                        r = run_one(nm, a.budget * (3 if n in SLOW else 1), env, args)
+                        r = run_one(nm, budget_for(n, a.budget), env, args)
                     if waited >= 5:
                         g = (g + "; " if g else "") + f"lock wait {waited:.0f}s"
             except TimeoutError as e:
