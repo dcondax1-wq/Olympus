@@ -11,7 +11,7 @@
      tested without the page's data. ?demo=1 is passed on to the lanes as ctx.demo. ?late=1: the journal lane arrives 1.5 s late (nqx:ready).
      ?throw=1: the system lane throws in mount (its slot must stay hidden, the page goes on). Not linked from anywhere. -->
 <link rel="stylesheet" href="nq.css?v=a13">
-<link rel="stylesheet" href="x-frame.css?v=5">
+<link rel="stylesheet" href="x-frame.css?v=6">
 <style>
   html, body { background: #000; color: #ece6f7; }
   body { margin: 0; font: 500 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -45,7 +45,9 @@
         <section class="lab-card" id="gateCard"><h2>GO / WAIT / HALT</h2><div id="gates"></div><p>An old card: the verdict in the top bar reads its rows (none here: grey NO DATA; ?gates=1 adds 3 test rows).</p></section>
       </div>
       <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden><section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" aria-label="Accounts" hidden></section></div>
+      <div class="nqf-panel" id="nqf-worlds" data-nqf-panel="worlds" role="tabpanel" aria-label="Worlds" hidden><section class="nqx-slot" id="nqx-worlds" data-nqx="worlds" aria-label="Worlds" hidden></section></div>
       <div class="nqf-panel" id="nqf-brain" data-nqf-panel="brain" role="tabpanel" aria-label="Brain" hidden><section class="nqx-slot" id="nqx-brain" data-nqx="brain" aria-label="Brain" hidden></section></div>
+      <div class="nqf-panel" id="nqf-core" data-nqf-panel="core" role="tabpanel" aria-label="Core" hidden><section class="nqx-slot" id="nqx-core" data-nqx="core" aria-label="Core" hidden></section></div>
       <div class="nqf-panel" id="nqf-ports" data-nqf-panel="ports" role="tabpanel" aria-label="Data Ports" hidden><section class="nqx-slot" id="nqx-ports" data-nqx="ports" aria-label="Data Ports" hidden></section></div>
       <div class="nqf-panel" id="nqf-perf" data-nqf-panel="perf" role="tabpanel" aria-label="Performance" hidden><section class="nqx-slot" id="nqx-perf" data-nqx="perf" aria-label="Performance" hidden></section></div>
       <div class="nqf-panel" id="nqf-market" data-nqf-panel="market" role="tabpanel" aria-label="Market" hidden><section class="nqx-slot" id="nqx-market" data-nqx="market" aria-label="Market" hidden></section></div>
@@ -72,12 +74,12 @@
       } };
     }
     var L = { cockpit: 'The open trade and the live R / $ ladder', chart: 'Chart v2', accounts: 'Eval and payout progress', perf: 'Analytics',
-      market: 'News, levels, countdowns', system: 'PC and bot health', journal: 'Replay and the trade journal', brain: 'What the bots see', ports: 'Every feed and its age' };
+      market: 'News, levels, countdowns', system: 'PC and bot health', journal: 'Replay and the trade journal', brain: 'What the bots see', ports: 'Every feed and its age', worlds: 'The NQ landscape', core: 'The supercomputer' };
     Object.keys(L).forEach(function (k) { if (k === 'journal' && /[?&]late=1/.test(q)) return; X[k] = lane(k, L[k]); });
     if (/[?&]late=1/.test(q)) setTimeout(function () { X.journal = lane('journal', L.journal); dispatchEvent(new CustomEvent('nqx:ready', { detail: 'journal' })); }, 1500);
   })();
 </script>
 <script src="nqnav.js?v=8" defer></script>
-<script src="x-frame.js?v=5" defer></script>
+<script src="x-frame.js?v=6" defer></script>
 </body>
 </html>
