@@ -53,3 +53,7 @@ html.x-calm .xu-dot.big,html.x-lowpower .xu-dot.big{animation:none}
 .xu-last{display:flex;align-items:center;gap:8px;font:600 11px var(--x-data,ui-monospace,monospace);color:var(--mut);letter-spacing:.4px}
 .xu-card.ok .xu-say{font-size:24px;letter-spacing:-.2px}
 .xu-card.ok .xu-dot.big{width:16px;height:16px;box-shadow:0 0 10px var(--ok),0 0 26px var(--ok),0 0 44px color-mix(in srgb,var(--ok) 50%,transparent)}
+.xu-card.xu-row0{min-height:52px;display:grid;grid-template-columns:16px auto 1fr auto;gap:10px;align-items:center;padding:0 14px;border-radius:16px;
+  background:rgba(14,10,22,.7);box-shadow:0 0 0 1px rgba(157,89,238,.28) inset}
+.xu-r0t{font:700 12px var(--x-data,ui-monospace,monospace);letter-spacing:1.6px;text-transform:uppercase}
+.xu-r0s{font:600 12px var(--x-data,ui-monospace,monospace);color:var(--mut)}

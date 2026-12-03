@@ -140,7 +140,7 @@
   }
 
   // shared state: one post, one cloud file, one pushed list for every card / feed on the page
-  var S = { post: null, cloud: null, pushed: [], demo: false, subs: [], started: false, base: '' };
+  var S = { post: null, cloud: null, pushed: [], demo: false, subs: [], started: false, base: '', settled: false };   // settled = we KNOW whether there is a post
   function notify() { S.subs.forEach(function (f) { try { f(); } catch (e) { /* one view's bug never stops the others */ } }); }
   function pick(f) { return isObj(f) ? (isObj(f.lite) ? f.lite : f.ck || f.t || f.ar ? f : null) : null; }
   function getJSON(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -155,8 +155,8 @@
     if (ctx.demo) {
       S.demo = true;
       getJSON(S.base + 'x-system-demo.json').then(function (fx) {
-        if (!fx) { notify(); return; }
-        var s = shiftTimes(fx, Math.round(Date.now() / 1000 - 240 - fx.anchor)); S.post = s.post;
+        if (!fx) { S.settled = true; notify(); return; }
+        var s = shiftTimes(fx, Math.round(Date.now() / 1000 - 240 - fx.anchor)); S.post = s.post; S.settled = true;
         if (ctx.demoGood) {   // lab only: the same post with every problem fixed, to show the ALL GOOD state
           var ck = {}; for (var k in S.post.ck) ck[k] = S.post.ck[k]; ck.need = null; ck.nt = [1, 1, 1];
           S.post = Object.assign({}, S.post, { ck: ck, sh: null, rd: null, rc: null });
@@ -168,8 +168,12 @@
     S.post = pick(ctx.feed);
     var Q = root.NQ_FEED;
     if (!S.post && Q && Q.cached) S.post = pick(Q.cached());
-    if (Q && Q.on) Q.on(function (j) { var p = pick(j); if (p && (!S.post || (postT(p) || 0) >= (postT(S.post) || 0))) { S.post = p; notify(); } });
-    if (!S.post && Q && Q.latest) Q.latest().then(function (j) { var p = pick(j); if (p) { S.post = p; notify(); } }, function () {});
+    if (Q && Q.on) Q.on(function (j) { var p = pick(j); if (p && (!S.post || (postT(p) || 0) >= (postT(S.post) || 0))) { S.post = p; S.settled = true; notify(); } });
+    if (S.post) S.settled = true;
+    function settle() { if (!S.settled) { S.settled = true; notify(); } }
+    if (!S.post && Q && Q.latest) Q.latest().then(function (j) { var p = pick(j); if (p) { S.post = p; S.settled = true; notify(); } else settle(); }, settle);
+    else if (!S.post && root.PC_FEED && root.PC_FEED.fetchLatest) root.PC_FEED.fetchLatest({ feedUrl: new URL(S.base + '../status_feed.json', location.href).href }).then(function (j) { var p = pick(j); if (p) { S.post = p; S.settled = true; notify(); } else settle(); }, settle);
+    setTimeout(settle, 6000);
     function cloud() { getJSON(S.base + 'updates.json?t=' + Math.floor(Date.now() / 60000)).then(function (j) { if (isObj(j) && Array.isArray(j.items)) { S.cloud = j; notify(); } }); }
     cloud(); setInterval(function () { if (document.visibilityState !== 'hidden') cloud(); }, 10 * 60000);
     setInterval(function () { if (document.visibilityState !== 'hidden') notify(); }, 30000);   // the ages and the PC-silence item keep counting
@@ -184,6 +188,19 @@
     var lastT = null;
     function draw() {
       var m = model(S.post, S.cloud, S.pushed, Date.now() / 1000), X = D();
+      if (m.none && !S.settled) {   // still loading: hold the full card's size (motion: no jump when the post lands)
+        var lw = el('div', 'xu-card none'); lw.setAttribute('aria-busy', 'true');
+        if (X && X.holo) X.holo(lw, { z: 2 });
+        var lh = el('div', 'xu-head'); lh.appendChild(el('i', 'xu-dot big')); lh.appendChild(el('b', 'xu-say', 'Updates')); lw.appendChild(lh);
+        lw.appendChild(el('p', 'xu-none', 'Loading…'));
+        host.textContent = ''; host.appendChild(lw); return;
+      }
+      if (m.none) {   // critic v8 r1: no post and nothing pushed = ONE quiet 52 px row, not a big empty card
+        var r0 = el('a', 'xu-card xu-row0 none'); r0.href = '#system'; r0.setAttribute('aria-label', 'Updates: waiting for the PC. Open System.');
+        r0.appendChild(el('i', 'xu-dot')); r0.appendChild(el('b', 'xu-r0t', 'Updates')); r0.appendChild(el('span', 'xu-r0s', 'waiting for the PC'));
+        r0.appendChild(el('span', 'xu-go', '›'));
+        host.textContent = ''; host.appendChild(r0); return;
+      }
       var a = el('a', 'xu-card ' + m.worst); a.href = '#system'; a.setAttribute('aria-label', 'Updates: ' + m.say + '. Open the full list in System.');
       if (X && X.holo) X.holo(a, { z: 2 });
       var head = el('div', 'xu-head');
