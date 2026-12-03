@@ -1109,6 +1109,13 @@ class NinjaTraderAdapter:
             print(f"[ninjatrader] {kind}: {text}")
 
     def _alert(self, text):
+        try:                                   # e7 2026-12-02 (lead): no full account Name leaves the PC in a phone alert (...last4)
+            from .notify import mask_ids
+            text = mask_ids(text)
+            if self.account and len(str(self.account)) > 6 and not self.sim:
+                text = text.replace(str(self.account), "..." + str(self.account)[-4:])
+        except Exception:
+            pass
         try:
             if self._alert_fn is not None:
                 self._alert_fn(text)
