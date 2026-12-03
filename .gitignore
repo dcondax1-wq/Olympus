@@ -423,3 +423,8 @@ data/blitz_lane*
 data/blitz_grad*
 data/ofgitpush_pub.git/
 data/of_gitpush.json
+
+# 12-02 privacy: NinjaTrader account Names live in these (e2 report)
+data/nt_recon.json
+data/payout_card.json
+data/payout_detect.json
