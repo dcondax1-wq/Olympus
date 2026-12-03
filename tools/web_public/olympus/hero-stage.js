@@ -53,16 +53,9 @@ export function lean(pal, t) {
   return q;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let glOk = null;   // f2-budget (D8): probe ONCE per page and give the probe's context back (each mount made one more, never released)
-function webgl() {
-  if (glOk !== null) return glOk;
-  try {
-    const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl');
-    glOk = !!g;
-    if (g) { try { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* gone with the canvas */ } }
-  } catch (e) { glOk = false; }
-  return glOk;
-}
+// f2-budget (D8 re-check): no probe context at all (each mount made one; losing it on purpose blacked the screen on a bare three.js page):
+// the browser's WebGL support is enough here, createStage's own renderer.getContext() is the real test
+function webgl() { return typeof window.WebGL2RenderingContext === 'function' || typeof window.WebGLRenderingContext === 'function'; }
 export function prefersReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 /** the tier the owner chose (OLYMPUS.fx()), forced by ?q=, else high (low under reduced motion is NOT implied here: the scene decides) */
 export function tierNow() {
