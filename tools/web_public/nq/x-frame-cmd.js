@@ -262,6 +262,10 @@
     var late = function () { idle(function () {
       S.late = true; model(); ports(); core(); brainMini(); features();
       var N = w.NQF; if (N.have && N.have('land')) N.addJs(N.base + 'x-worlds-land.js?v=2', true).then(null, function () { /* the plain ambient stays */ });   // worlds: the NQ landscape behind every section
+      var dz = function () { var D = w.NQX && w.NQX.design; if (!D || typeof D.holo !== 'function' || !S.root) return false;   // design v7: its holo panels (edge light, HUD, scan; film + station flights re-sweep them)
+        try { D.holo(S.root.querySelector('.xc-reactor'), { z: 3, live: true }); [].forEach.call(S.root.querySelectorAll('.xc-grid > .xc-tile'), function (t) { D.holo(t, { z: 2 }); }); S.root.classList.add('xc-dsn'); } catch (e) { /* ours stay */ }
+        return true; };
+      if (!dz()) { var k = 0, ik = setInterval(function () { if (dz() || ++k > 40) clearInterval(ik); }, 250); }
       var go = function () { reactor(); };   // the 3D core once the shared engine is on the page (x-gl loads after the first paint)
       if (w.NQX && w.NQX.gl) go(); else { var n = 0, iv = setInterval(function () { if ((w.NQX && w.NQX.gl) || ++n > 40) { clearInterval(iv); go(); } }, 250); }
     }); };
