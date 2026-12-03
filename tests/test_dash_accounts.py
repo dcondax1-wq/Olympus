@@ -181,6 +181,9 @@ def part_e(br, origin):
     d = json.loads(AK.read(POST))
     d.pop("accounts", None)
     d["life"]["acc"]["x:ghost9"] = {"label": "Old Builder 25K", "stage": "eval", "bal": 24100}      # a removed account: never shown (not in mf.a)
+    for gb in d["pc"]["glance"]["bots"]:                    # lead 12-03: brain_glance.extra sends the extra accounts' room (NinjaTrader anchor)
+        if gb["id"] == "b25k_2":
+            gb["room"] = 987
     ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844)
     p.goto(f"{origin}/nq/lab-accounts.html?demo=1")
     p.wait_for_selector(".xa-tile", timeout=30000)
@@ -193,6 +196,9 @@ def part_e(br, origin):
     check("e. trimmed post: 25K #2 ($25,019) and Rapid #1 ($24,995) read from life.acc, armed from the PC's ar block (not NO REPORT); the ghost row stays out",
           T.get("fresh25", {}).get("bal", "").startswith("$25,019") and T.get("rapid1", {}).get("bal", "").startswith("$24,995")
           and T.get("fresh25", {}).get("pill") == "ARMED" and T.get("rapid1", {}).get("pill") == "ARMED" and len(T) == 4, T)
+    check("e. the room of the extra accounts from the PC's glance rows: 25K #2 $987 (99% of $1,000); the Rapid's glance row has none -> 'room: not reported'",
+          T.get("fresh25", {}).get("room") == "$987" and T.get("rapid1", {}).get("room") == "-"
+          and "not reported" in p.evaluate("document.querySelector('.xa-tile[data-key=\"rapid1\"] .xa-rof').textContent"), (T.get("fresh25"), T.get("rapid1")))
     cnt = p.evaluate("document.querySelector('.xa-count').textContent")
     ev = p.evaluate("() => [...document.querySelectorAll('.xa-fleet .x-metric')].map((m) => [...m.children].map((c) => c.textContent)).find((x) => x[0] === 'Evals')")
     check("e. ONE armed source (ar): 4 accounts · 4 armed; the fleet's Evals counts all 3 evals (of $6K)", cnt == "4 accounts · 4 armed" and ev and "of $6K" in ev[2], (cnt, ev))

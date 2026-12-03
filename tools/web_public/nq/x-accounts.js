@@ -130,14 +130,19 @@ export function lifeAccounts(lite) {
   const L = isObj(lite) ? lite : {}, life = isObj(L.life) && isObj(L.life.acc) ? L.life.acc : null;
   if (!life || arr(L.accounts).length) return [];
   const mfIds = new Set(arr(isObj(L.mf) ? L.mf.a : null).filter(isObj).map((r) => String(r.id)));
+  // the room: life has none; the PC's glance rows of the extra accounts do (engine/brain_glance.extra: room + mll per b25k_2 / rapid /
+  // rapid2 / rapid3, NinjaTrader's anchor balance, fixed 12-02). Its own time = the glance's t; no glance room = "not reported"
+  const G = isObj(L.pc) && isObj(L.pc.glance) ? L.pc.glance : null, gT = G ? num(G.t) : null;
   const out = [];
   for (const [lk, v] of Object.entries(life)) {
     const pid = String(lk).split(':').pop(), bal = isObj(v) ? num(v.bal) : null;
     if (bal === null || ['lit', 'atlas', 'acct_c', 'acct_b'].includes(pid) || /^fleet/.test(pid) || HIDE.test(`${pid} ${v.label || ''}`) || (mfIds.size && !mfIds.has(pid))) continue;
     const stg = String(v.stage || '').toLowerCase(), big = /50\s*k/i.test(String(v.label || ''));
     const funded = stg === 'funded' || stg === 'payout_ready', start = big ? 50000 : 25000;
+    const gb = G ? arr(G.bots).find((b) => isObj(b) && String(b.id) === pid) || null : null, room = gb ? num(gb.room) : null;
     out.push({ id: pid, name: String(v.label || pid), plan: String(v.label || ''), kind: funded ? 'funded' : 'eval', source: 'pc', live: true, from_life: true,
-      conn: { t: num(L.t) }, eval: { balance: bal, mll: big ? 2000 : 1000, start_balance: start, status: funded ? 'funded' : stg === 'passed' ? 'passed' : 'open',
+      conn: { t: room !== null && gT ? Math.min(gT, num(L.t) || gT) : num(L.t) },
+      eval: { balance: bal, room, mll: (gb && num(gb.mll)) || (big ? 2000 : 1000), start_balance: start, status: funded ? 'funded' : stg === 'passed' ? 'passed' : 'open',
         to_target: funded ? null : Math.max(0, Math.round((start * 1.06 - bal) * 100) / 100) } });
   }
   return out;
