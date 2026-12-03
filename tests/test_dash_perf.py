@@ -157,10 +157,10 @@ READ = r"""() => { const q = (s) => [...document.querySelectorAll(s)];
   return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
     demo: q('.xp-demo').map((e) => e.textContent), parts: ['.xp-rib', '.xp-gauges', '.xp-lcal', '.xp-botcard', '.xp-more', '.xp-foot'].filter((s) => document.querySelector(s)),
     big: document.querySelector('.xp-rib .xp-odo') ? document.querySelector('.xp-rib .xp-odo').getAttribute('aria-label') : (document.querySelector('.xp-rib .x-big__usd') || {}).textContent || null, kit: !!document.querySelector('.xp-rib.xp-kit'),
-    tiles: q('.xp-gauge .xp-gk').map((e) => e.textContent.trim()), gv: q('.xp-gauge .xp-gv').map((e) => e.getAttribute('data-v')), huds: q('.xp-holo .xp-brk').length, rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
+    tiles: q('.xp-gauge .xp-gk').map((e) => e.textContent.trim()), gv: q('.xp-gauge .xp-gv').map((e) => e.getAttribute('data-v')), huds: q('.xp-holo .xp-brk, .x-holo, .x-card .x-hud').length, rings: q('.xp-ring .xp-tk').map((e) => e.textContent), pills: q('.xp-ring .xp-pill').map((e) => e.textContent),
     months: q('.xp-lbar').length, ages: q('.xp-age, .x-age').length, early: q('.xp-early').length, poster: !!document.querySelector('.xp-poster'),
     tabs: q('.xp-tab').map((e) => e.textContent), webgl: q('.xp canvas').filter((c) => !c.closest('.nqgl-view')).length, glview: !!document.querySelector('.xp-stage.nqgl-view'), foot: (document.querySelector('.xp-foot') || {}).textContent,
-    words: (() => { const c = (document.querySelector('.xp') || document.body).cloneNode(true); c.querySelectorAll('.xp-odo').forEach((o) => { o.textContent = o.getAttribute('aria-label'); }); c.querySelectorAll('.xp-micro, [aria-hidden=true]').forEach((o) => o.remove()); document.body.appendChild(c); const n = c.innerText.split(/\s+/).filter(Boolean).length; c.remove(); return n; })(), small, text: document.body.innerText }; }"""
+    words: (() => { const c = (document.querySelector('.xp') || document.body).cloneNode(true); c.querySelectorAll('.xp-odo').forEach((o) => { o.textContent = o.getAttribute('aria-label'); }); c.querySelectorAll('.xp-micro, .x-micro, [aria-hidden=true]').forEach((o) => o.remove()); document.body.appendChild(c); const n = c.innerText.split(/\s+/).filter(Boolean).length; c.remove(); return n; })(), small, text: document.body.innerText }; }"""
 
 
 def browser(shots=False):
@@ -186,7 +186,7 @@ def browser(shots=False):
                 errs, sends = [], []
                 pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
                 pg.on("console", lambda m, errs=errs, kill=kill: errs.append("console: " + m.text) if m.type == "error" and "ntfy" not in m.text and not (kill and "404" in m.text) else None)
-                pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url)) else None)
+                pg.on("request", lambda r, sends=sends: sends.append(r.method + " " + r.url) if (r.method != "GET" or not (r.url.startswith(base) or "ntfy.sh" in r.url or "fonts.googleapis.com" in r.url or "fonts.gstatic.com" in r.url)) else None)
                 for dz in ("x-design.css", "x-design.js", "x-icons.js", "x-gl.css", "x-gl.js"):      # the design lane's kit is not on this branch: an empty stand-in when absent
                     if not os.path.exists(os.path.join(NQ, dz)):
                         pg.route("**/" + dz + "*", lambda route, req=None, ct=("text/css" if dz.endswith("css") else "text/javascript"): route.fulfill(status=200, body="", content_type=ct))

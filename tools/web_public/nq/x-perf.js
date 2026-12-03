@@ -431,13 +431,15 @@
 
     /* ======================= v6: the PERF deck ======================= */
     // design's kit (x-design v6) when the page has it; the room's own markup otherwise
+    function V7() { var D = KIT(); return !!(D && D.holo && D.decode && D.scan); }    // design v7: holo panels, decode, micro-labels
+    function srcMicro(R) { var n = R.sources.filter(function (x) { return x.n; }).length; return 'SRC ' + n + ' FEED' + (n === 1 ? '' : 'S') + ' · ' + R.list.length + ' TR'; }
     function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
     // closed trades are a daily ledger: design's trading-day chip ("today" / "Nov 27", red "STALE Nov 27" past 1 trading day)
     var AGE = { tradingDay: true, lag: 1 };
     function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { tradingDay: true, lag: 1, demo: S.demo }).el; return ageChip(R, S.demo); }
-    function box(R, title, icon, cls, body) {
-      var D = KIT();
-      if (D) { var k = D.card({ title: title, icon: icon, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); return k.el; }
+    function box(R, title, icon, cls, body, o) {
+      var D = KIT(); o = o || {};
+      if (D) { var k = D.card({ title: title, icon: icon, micro: V7() ? o.micro : null, z: o.z || 2, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); if (V7() && D.parallax && o.par) D.parallax(k.el, o.par); return k.el; }
       var c = h('section', 'xp-glass ' + cls), hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', title)); hd.appendChild(ageChip(R, S.demo)); c.appendChild(hd);
       [].concat(body).forEach(function (n) { if (n) c.appendChild(n); });
       return c;
@@ -509,7 +511,7 @@
     function ribbonCard(R) {
       var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
       if (D && D.hero) {
-        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, sub: scope });
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, live: true, micro: srcMicro(R), sub: scope });
         c = hr.el; c.classList.add('xp-rib', 'xp-kit');
       } else {
         c = h('section', 'xp-glass xp-rib');
@@ -518,7 +520,7 @@
         top.appendChild(h('div', 'xp-big-l', scope));
         c.appendChild(top);
       }
-      hud(c, 'EQUITY // ' + pts0(R) + ' D');
+      hud(c, pts0(R) + ' TRADING DAYS');
       var stage = h('div', 'xp-stage'); stage.setAttribute('role', 'img');
       stage.setAttribute('aria-label', 'Equity ' + money(s.net, true) + ', worst drawdown ' + money(s.maxDD) + (R.payouts.length ? ', ' + R.payouts.length + ' payouts' : ''));
       c.appendChild(stage);
@@ -739,7 +741,7 @@
       var un = R.list.filter(function (t) { return t.bot === '?'; });
       if (un.length) { var u = h('p', 'xp-un', un.length + ' untagged (combo fills) · ' + money(un.reduce(function (a, t) { return a + t.usd; }, 0), true)); c.appendChild(u); }
       if (!KIT()) tilt(c);
-      return hud(box(R, 'Bots', 'layers', 'xp-botcard', c), 'BOTS // LIT · ATLAS');
+      return hud(box(R, 'Bots', 'layers', 'xp-botcard', c, { micro: 'BOT TAGS · ' + R.list.filter(function (t) { return t.bot !== '?'; }).length + ' OF ' + R.list.length, z: 1 }), 'BOT TAGS');
     }
 
     /* ----- monthly bars ----- */
@@ -762,6 +764,7 @@
     /* ======================= v7 "OLYMPUS 3000" ======================= */
     // HUD frame: corner brackets + a light that traces the edge + a mono micro-label (decor only; every number inside is data)
     function hud(node, micro) {
+      if (V7()) return node;                       // design's card() is already a holo panel (edge light, brackets, scan)
       node.classList.add('xp-holo');
       var b = h('span', 'xp-brk'); b.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 4; i++) b.appendChild(h('i', 'c' + i)); node.appendChild(b);
       var sw = h('span', 'xp-sweep'); sw.setAttribute('aria-hidden', 'true'); node.appendChild(sw);
@@ -771,8 +774,10 @@
     // numbers materialize: a 300 ms scramble of the digits, then the real value (instant with reduced motion)
     var GLYPH = '0123456789';
     function decode(node, text) {
-      text = String(text); node.textContent = text; node.setAttribute('data-v', text);
+      text = String(text); node.setAttribute('data-v', text);
       var D = root.NQX && root.NQX.design;
+      if (D && D.decode) { D.decode(node, text); return node; }
+      node.textContent = text;
       if (reduced() || el.classList.contains('xp-still') || !root.requestAnimationFrame) return node;
       var t0 = 0, dur = 300;
       function frame(t) {
@@ -813,16 +818,19 @@
         { k: 'Max DD', v: money(Math.round(s.maxDD)), fill: peak > 0 ? Math.abs(s.maxDD) / peak : 1, scale: peak > 0 ? Math.round(Math.abs(s.maxDD) / peak * 100) + '% of peak' : 'no peak yet', tone: 'dn' },
         { k: '$ / month', v: money(s.perMonth, true), fill: bt ? s.perMonth / bt : 0, scale: bt ? 'vs ' + money(bt) + ' backtest' + (part ? ' · partial' : '') : 'no backtest pace', tone: tone(s.perMonth) }
       ];
-      var c = h('section', 'xp-glass xp-gauges'); hud(c, 'STATS // ' + s.n + ' TR');
+      var row = h('div', 'xp-grow'); G.forEach(function (o) { row.appendChild(gauge(o)); });
+      var early = s.n < MIN_N ? h('p', 'xp-early', s.n + ' trades · small sample') : null;
+      if (KIT()) return box(R, 'Stats', 'target', 'xp-gauges', [row, early], { micro: srcMicro(R), z: 2, par: 0.03 });
+      var c = h('section', 'xp-glass xp-gauges'); hud(c, srcMicro(R));
       var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Stats')); hd.appendChild(ageEl(R)); c.appendChild(hd);
-      var row = h('div', 'xp-grow'); G.forEach(function (o) { row.appendChild(gauge(o)); }); c.appendChild(row);
-      if (s.n < MIN_N) c.appendChild(h('p', 'xp-early', s.n + ' trades · small sample'));
+      c.appendChild(row); if (early) c.appendChild(early);
       return c;
     }
     // the day-by-day P&L as light bars: one bar per trading day, height = $, mint up / red down, tap = that day
     function lightCal(R) {
-      var c = h('section', 'xp-glass xp-lcal'); hud(c, 'DAYS // ' + R.equity.length);
-      var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Day by day')); hd.appendChild(ageEl(R)); c.appendChild(hd);
+      var c = h('section', 'xp-glass xp-lcal'), inner = c;
+      if (!KIT()) { hud(c, R.equity.length + ' TRADING DAYS'); var hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', 'Day by day')); hd.appendChild(ageEl(R)); c.appendChild(hd); }
+      else { inner = h('div', 'xp-lin'); }
       var pts = R.equity, from = pts.length ? pts[0].day : null, to = R.asof.day || (pts.length ? pts[pts.length - 1].day : null), days = [];
       if (from && to) for (var n = dayNum(from); n <= dayNum(to); n++) { var d = new Date(n * 864e5).toISOString().slice(0, 10), w = dayDow(d); if (w > 0 && w < 6) days.push(d); }
       var by = {}; pts.forEach(function (p) { by[p.day] = p; });
@@ -840,8 +848,8 @@
         svg.appendChild(sv('rect', { x: x, y: y, width: bw, height: hh, rx: Math.min(3, bw / 2), 'class': 'xp-lglow ' + cls, filter: 'url(#xpBarGlow)' }));
         var bar = sv('rect', { x: x, y: y, width: bw, height: hh, rx: Math.min(3, bw / 2), 'class': 'xp-lbar ' + cls, 'data-day': d }); svg.appendChild(bar);
       });
-      c.appendChild(svg);
-      var read = h('div', 'xp-read'); c.appendChild(read);
+      inner.appendChild(svg);
+      var read = h('div', 'xp-read'); inner.appendChild(read);
       function show(d) {
         var p = by[d]; while (read.firstChild) read.removeChild(read.firstChild);
         read.appendChild(h('b', null, DOW[dayDow(d)] + ' ' + md(d)));
@@ -853,6 +861,7 @@
       }
       svg.addEventListener('pointerdown', function (ev) { var r = svg.getBoundingClientRect(); if (!r.width || !days.length) return; var i = Math.max(0, Math.min(days.length - 1, Math.floor((ev.clientX - r.left) / r.width * days.length))); show(days[i]); });
       if (pts.length) show(pts[pts.length - 1].day);
+      if (KIT()) return box(R, 'Day by day', 'calendar', 'xp-lcal', inner, { micro: R.equity.length + ' TRADING DAYS', z: 1, par: 0.02 });
       return c;
     }
 
