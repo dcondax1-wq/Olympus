@@ -304,15 +304,24 @@
   // the page scrolls down and comes back on any scroll up, near the top, or at the very end (the usual phone toolbar); wide screens keep it
   // in the bar (CSS). Read only: a class, nothing else.
   function hideOnScroll(f) {
-    var last = w.scrollY || 0, ticking = false;
+    // fix-kitscroll: no layout reads in the rAF (they forced a full layout: 372 ms frames on a phone). The page height is cached by a
+    // ResizeObserver (read where layout is clean); the class flips only when the state changes.
+    var last = w.scrollY || 0, ticking = false, hid = false, pageH = 0;
+    function measure() { pageH = d.documentElement.scrollHeight; }
+    if (w.ResizeObserver && d.body) { try { new w.ResizeObserver(measure).observe(d.body); } catch (e) { pageH = 0; } }
+    // the scroll position and the window height are read in the scroll / resize events (they run before the frame's rAF callbacks, while
+    // layout is still clean): on the v8 page window.innerHeight inside a rAF forced a full layout (137 ms measured at 4x CPU)
+    var sy = w.scrollY || 0, vh = w.innerHeight || 800;
+    w.addEventListener('resize', function () { vh = w.innerHeight || vh; }, { passive: true });
     function upd() {
       ticking = false;
-      var y = w.scrollY || d.documentElement.scrollTop || 0, end = y + w.innerHeight >= d.documentElement.scrollHeight - 8;
-      if (y < 120 || end || y < last - 4) f.classList.remove('nqn-hide');
-      else if (y > last + 4) f.classList.add('nqn-hide');
+      var y = sy, end = y + vh >= (pageH || d.documentElement.scrollHeight) - 8, h = hid;
+      if (y < 120 || end || y < last - 4) h = false;
+      else if (y > last + 4) h = true;
+      if (h !== hid) { hid = h; f.classList.toggle('nqn-hide', h); }
       last = y;
     }
-    w.addEventListener('scroll', function () { if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
+    w.addEventListener('scroll', function () { sy = w.scrollY || 0; if (!ticking) { ticking = true; (w.requestAnimationFrame || setTimeout)(upd); } }, { passive: true });
   }
   function start() {
     var html = d.documentElement;
