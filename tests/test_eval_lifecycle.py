@@ -70,6 +70,11 @@ def sizing_checks():
     for m in ("safe_eval", "auto"):
         r = q_of({**L, "mode": m, "two_week_until": 0}, s3l)
         check(f"#18 mode {m}: passed earlier, +$2,990 now: no eval-size trade", r["qty"] <= 1, r)
+    # lead red team (D4, 2026-12-02): mode auto, passed earlier, +$2,990 now -> must not jump to FUNDED sizing on the eval
+    for fst in (None, {"room": 2000.0, "cum": 0.0}):
+        r = q_of({**L, "mode": "auto", "two_week_until": 0}, {**s3l, **({"funded": fst} if fst else {})})
+        check(f"#18 auto, passed earlier, +$2,990, funded state {'given' if fst else 'unknown'}: 0, lock passed (no funded size)",
+              r["qty"] == 0 and r.get("lock") == "passed", r)
     so2 = sz.eval_state({"2026-10-19": 2900.0, "2026-10-20": -900.0}, 0.0, session=3, today="2026-10-21")
     check("#18 never passed (peak EOD +$2,900, now +$2,000): trades normally", q_of(L, so2)["qty"] > 1, so2)
     ck = sz.eval_clock({"2026-10-19": 3050.0, "2026-10-20": -60.0}, "2026-10-19", "2026-10-21")

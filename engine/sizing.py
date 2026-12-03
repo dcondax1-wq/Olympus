@@ -550,6 +550,12 @@ def lit_qty_core(qty: int, trade: dict, cfg: dict | None = None, room: float | N
             mind = (c.get("two_week") or {}).get("min_days", TW_DEFAULT["min_days"])
             if mind and _num(st.get("days_traded"), 1.0) < float(mind):
                 mode = "two_week"
+            elif float(st["profit"]) < tgt_usd:
+                # lead red team D4 (2026-12-02): passed at an EARLIER close, under the target now (a lost minimum-days trade):
+                # this is still the passed EVAL account, never funded sizing on it -> no trade (like eval_lock "passed")
+                return {"qty": 0, "mult": 0.0, "lock": "passed",
+                        "reasons": reasons + [f"auto: eval passed at an earlier close (+${_num(st.get('peak_eod')):,.0f} >= "
+                                              f"${tgt_usd:,.0f}): no new trade on this eval"]}
             else:
                 out = lit_qty_core(qty, trade, {**c, "mode": "funded"}, room=None, max_micros=max_micros,
                                    state=st.get("funded"), learning=learning)
