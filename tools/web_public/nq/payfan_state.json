@@ -7,7 +7,7 @@
    "plan": "builder50k",
    "mix": "LIT",
    "profit": 1867.34,
-   "peak": 2079.1,
+   "peak": 2080.0,
    "sessions": 33,
    "note": "eval +$1,867, needs +$3,000 then funds (PC post 2026-12-03)"
   },
@@ -15,10 +15,10 @@
    "stage": "eval",
    "plan": "builder25k",
    "mix": "LIT+ATLAS",
-   "profit": 669.0,
-   "peak": 882.0,
+   "profit": 670.0,
+   "peak": 883.0,
    "sessions": 11,
-   "note": "eval +$669, needs +$1,500 then funds (PC post 2026-12-03)"
+   "note": "eval +$670, needs +$1,500 then funds (PC post 2026-12-03)"
   },
   "ATLAS 25K": {
    "stage": "funded",
