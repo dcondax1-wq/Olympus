@@ -31,7 +31,8 @@ export function landOf(post) {
   const tf = num(post.tf) || B.TF, lastT = raw[raw.length - 1][0], lm = sessionMin(lastT);
   const open = lm === null ? lastT - 6.5 * 3600 : lastT - lm * 60;          // the halt / weekend edge: the last 6.5 hours
   const vol = Array.isArray(post.vol) && post.vol.length === raw.length ? post.vol : null;
-  const idx = []; for (let i = 0; i < raw.length; i += 1) if (raw[i][0] >= open) idx.push(i);
+  let idx = []; for (let i = 0; i < raw.length; i += 1) if (raw[i][0] >= open) idx.push(i);
+  if (idx.length < 36) { idx = []; for (let i = Math.max(0, raw.length - 276); i < raw.length; i += 1) idx.push(i); }   // just after 18:00 ET: the last ~23 h
   if (idx.length < 2) return null;
   const t0 = raw[idx[0]][0], path = idx.map((i) => raw[i][4]);   // the bars in order (a gap in the feed is not drawn as a cliff)
   const act = vol ? idx.map((i) => Math.max(0, num(vol[i]) || 0)) : null;   // no volume from the PC = no rivers (never a stand-in)
@@ -114,8 +115,20 @@ async function getText(url, ms, cache) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : 0;
   try { const r = await fetch(url, { cache, ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.text() : null; } catch (_) { return null; } finally { clearTimeout(tm); }
 }
+/** after the page loaded pc_feed.js: read the PC's price now (the poll's first try may have come before it) */
+export async function refreshPrice() { await pcPrice(); if (st.pc) { try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ } } }
+/** the PC's own price (QA v8: the header reads the live post first): pc_feed's lite post, price + its time; never in demo */
+async function pcPrice() {
+  const F = window.PC_FEED; if (st.demo || !F || typeof F.fetchLatest !== 'function') return;
+  let lite = null;
+  try { lite = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', st.base).href }), new Promise((r) => setTimeout(() => r(null), 12000))]); } catch (_) { lite = null; }
+  if (!lite || typeof lite !== 'object') return;
+  const px = num(lite.price), t = num(lite.price_t) || num(lite.t) || num(lite.data_t) || (lite.reporter && num(lite.reporter.t));
+  if (px && px > 0 && t) st.pc = { px, t };
+}
 async function poll() {
   if (!st.on || document.hidden) return;
+  pcPrice().then(() => { if (st.pc) { try { window.dispatchEvent(new CustomEvent('nqw-land', { detail: state() })); } catch (_) { /* old browsers */ } } });
   if (st.demo && !NS.chartDemo) await new Promise((res) => { const s = document.createElement('script'); s.src = new URL('./x-chart-demo.js?v=1', import.meta.url).href; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
   if (st.demo) { const D = NS.chartDemo; st.post = D && D.post ? D.post(Date.now() / 1000) : null; st.why = st.post ? '' : 'demo'; push(); return; }
   const page = window.NQCHART && window.NQCHART.S ? window.NQCHART : null;
@@ -150,13 +163,51 @@ export function stop() {
   const A = amb(); if (A && st.fed) A.clearPrice(); st.fed = false; st.sent = '';
   if (RIV.handle) { RIV.handle.remove(); RIV.handle = null; RIV.set = null; }
 }
+/** NQ CITY data (DASH v8, worlds lane): the session's bars, the liquidity levels (taken = traded through after they formed) and
+ *  our trades, from the SAME source as the ridge: the live post, else the futures file (no trades in the file), else the demo post.
+ *  -> { bars: [[t, o, h, l, c]], levels: [{ k, label, price, side, taken, at }], trades: [{ k, side, e, sl, tp, t, x, xt, usd, open }], src, session, demo, t } | null */
+const CITY_HIDE = /blitz|acctc|acctrb/i;
+export function city() {
+  const live = st.post, file = !live ? st.file : null;
+  let raw = [];
+  if (live) { try { raw = B.unpack(live); } catch (_) { raw = []; } } else if (file && Array.isArray(file.bars)) raw = file.bars.filter((b) => Array.isArray(b) && b.length >= 5);
+  if (raw.length < 2) return null;
+  const lastT = raw[raw.length - 1][0], lm = sessionMin(lastT), open = lm === null ? lastT - 6.5 * 3600 : lastT - lm * 60;
+  let bars = raw.filter((b) => b[0] >= open);
+  if (bars.length < 36) bars = raw.slice(-Math.min(raw.length, 276));   // a session just opened (18:00 ET): keep the one before in view
+  const L = [];
+  if (live) {   // the PC's own levels (prior day / Globex) + the sessions' highs and lows (nqbars.levels)
+    let lv = { levels: [] }; try { lv = B.levels(raw, live, num(live.tick) || 0.25); } catch (_) { /* none */ }
+    for (const x of lv.levels) L.push({ k: x.k, label: x.label, price: x.price, side: x.side, from: raw[Math.min(raw.length - 1, x.i0 || 0)][0] });
+  } else if (file && file.lv) {
+    if (num(file.lv.pdh) !== null) L.push({ k: 'pdh', label: 'PD high', price: +file.lv.pdh, side: 1, from: bars[0][0] });
+    if (num(file.lv.pdl) !== null) L.push({ k: 'pdl', label: 'PD low', price: +file.lv.pdl, side: -1, from: bars[0][0] });
+  }
+  const M = [];   // one lake per price: "PD high / New York high" share the water
+  for (const x of L) { const m = M.find((y) => Math.abs(y.price - x.price) < 0.01 && y.side === x.side); if (m) { m.label += ` / ${x.label}`; m.from = Math.min(m.from, x.from); } else M.push({ ...x }); }
+  const levels = M.map((x) => {   // taken = a bar after it formed traded through it (the pool is drained)
+    const hit = bars.find((b) => b[0] >= x.from && (x.side > 0 ? b[2] >= x.price : b[3] <= x.price));
+    return { ...x, taken: !!hit, at: hit ? hit[0] : null };
+  });
+  const trades = [];
+  if (live) {
+    for (const [rows, isOpen] of [[live.open, true], [live.closed, false]]) for (const r of Array.isArray(rows) ? rows : []) {
+      if (!r || CITY_HIDE.test(String(r.k || '')) || num(r.e) === null || num(r.t) === null || r.t < bars[0][0]) continue;
+      trades.push({ k: String(r.k), side: num(r.s) === -1 ? -1 : 1, e: +r.e, sl: num(r.sl), tp: num(r.tp), t: +r.t, x: num(r.x), xt: num(r.xt), usd: num(r.usd), open: isOpen });
+    }
+  }
+  return { bars, levels, trades, src: live ? (st.demo ? 'demo' : 'live') : 'file', session: file ? String(file.session || '') : null, demo: st.demo, t: lastT };
+}
+
 /** what the landscape shows right now (for labels): { on, demo, n, from, to, last: {px, t} | null, act, clock, why } */
 export function state() {
-  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: st.last, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
+  // the header price: the PC's own post when it is newer than the last bar, else the last bar (live post / file) with its time
+  const pc = st.pc && (!st.last || st.pc.t >= st.last.t) ? { px: st.pc.px, t: st.pc.t, src: 'pc' } : st.last ? { ...st.last, src: st.src || 'bars' } : null;
+  return { on: st.on, demo: st.demo, n: st.n || 0, from: st.from || null, to: st.to || null, last: pc, act: st.act, src: st.src || null, river: !!RIV.handle, session: st.session || null, clock: clockOf(Date.now() / 1000), why: st.why };
 }
 
 NS.worlds = NS.worlds || {};
-NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin };
+NS.worlds.land = { start, stop, state, landOf, landOfFile, clockOf, sessionMin, city, refreshPrice };
 if (document.documentElement.getAttribute('data-nqw-land') !== '0' && !NS.worlds.landManual) {
   const go = () => { if (!st.on) start(document.documentElement.getAttribute('data-nqw-demo') === '1' ? { demo: true } : {}); };
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', go, { once: true });

@@ -7,7 +7,7 @@
 // 3D through the ONE shared engine (NQX.gl.view, lane gl); no WebGL / low power / reduced motion -> an SVG poster of the same orbits.
 // Privacy: lane names only (no ids, no last digits, no person), BLITZ / acctc / acctrb never enter. Text only via textContent. Sends nothing.
 // API: window.NQX.worlds.mount(el, ctx) -> { refresh(), model(), destroy() }; ctx = { base?, demo?, feed? } (as NQX.accounts.mount).
-import * as LAND from './x-worlds-landm.js?v=4';
+import * as LAND from './x-worlds-landm.js?v=6';
 
 const NS = (window.NQX = window.NQX || {});
 const HIDE = /blitz|acctc|acctrb/i;
@@ -86,17 +86,34 @@ export function planetsFromSnap(S) {
 
 // ------------------------------------------------------------------------------------------------ data
 const REL = (b, p) => new URL(p, b).href;
-async function accountsApi(base) {
+export async function accountsApi(base) {
   if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
   try { await import(REL(base, './x-accounts.js?v=10')); } catch (_) { /* below */ }
   return NS.accounts && NS.accounts.build ? NS.accounts : null;
 }
-function loadScript(src, ok) {
+export function loadScript(src, ok) {
   return new Promise((res) => { if (ok()) { res(); return; } const s = document.createElement('script'); s.src = src; s.defer = true; s.onload = s.onerror = () => res(); document.head.appendChild(s); setTimeout(res, 4000); });
 }
 
 // ------------------------------------------------------------------------------------------------ the holo sheet
-function rows(P, demo) {
+/** the accounts as planets for another view (NQ City districts): { PL, demo } | null; same reads as Worlds (snapshot, else build) */
+export async function accountsPlanets(base, o) {
+  const O = isObj(o) ? o : {}; let demo = !!O.demo;
+  await Promise.all([loadScript(REL(base, '../pc_feed.js?v=n12'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
+  const A = await accountsApi(base); if (!A) return null;
+  const t = Date.now() / 1000;
+  if (typeof A.snapshot === 'function') {
+    let S = null; try { S = await A.snapshot(base, t, { demo }); } catch (_) { S = null; }
+    if (S && !demo && !arr(S.accounts).length) { demo = true; try { S = await A.snapshot(base, t, { demo: true }); } catch (_) { S = null; } }
+    if (S) return { PL: planetsFromSnap(S), demo: demo || !!S.demo };
+  }
+  let src = null, W = null;
+  if (!demo) { try { src = await A.load(base, O.feed); W = A.build(src, t); } catch (_) { W = null; } }
+  if (demo || !W || !W.tiles.length) { demo = true; src = A.demoFeed(t); W = A.build(src, t); }
+  return { PL: planets(W, src), demo };
+}
+
+export function rows(P, demo) {
   const R = [
     ['Balance', P.bal.text, P.bal.sub],
     ['Drawdown room left', P.room.usd === null ? DASH : usd(P.room.usd), P.room.frac === null ? (P.room.note || 'not reported') : `${Math.round(P.room.frac * 100)}% of ${P.room.of || 'the max loss'} left`],
@@ -117,7 +134,7 @@ function rows(P, demo) {
   if (P.clock) out.push(el('p', 'xw-note', `7-day rule: ${P.clock}`));
   return out;
 }
-function makeSheet() {
+export function makeSheet() {
   const D = NS.design && NS.design.sheet ? NS.design : null;
   if (D) { const s = D.sheet({ title: '' }); s.el.classList.add('xw-sheet'); return { open(title, nodes) { const t = s.el.querySelector('.x-sheet__title'); if (t) t.textContent = title; s.body.textContent = ''; nodes.forEach((n) => s.body.appendChild(n)); s.open(); }, close() { s.close(); }, el: s.el }; }
   // stand-in when the design kit is missing: a plain dialog (never blank)
@@ -172,7 +189,7 @@ const PLANET_F = 'uniform vec3 uC; uniform vec3 uRim; uniform vec3 uL; uniform f
   + ' float fr = pow(1.0 - max(n.z, 0.0), 2.6); col += uRim * fr * 1.1;'
   + ' gl_FragColor = vec4(col, 1.0); }';
 /** a label plate: name over $ on a dark rounded backing (mono $), drawn once into a canvas sprite */
-function plate(T, name, val, valCol) {
+export function plate(T, name, val, valCol) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), W = 300, H = 112; c.width = W; c.height = H;
   x.fillStyle = 'rgba(10,6,20,.82)'; x.strokeStyle = 'rgba(157,89,238,.75)'; x.lineWidth = 3;
   const rr = 22; x.beginPath(); x.moveTo(rr, 2); x.arcTo(W - 2, 2, W - 2, H - 2, rr); x.arcTo(W - 2, H - 2, 2, H - 2, rr); x.arcTo(2, H - 2, 2, 2, rr); x.arcTo(2, 2, W - 2, 2, rr); x.closePath(); x.fill(); x.stroke();
@@ -285,7 +302,7 @@ export function mount(host, ctx) {
   const landWords = () => {
     const L = LAND.state();
     const where = L.src === 'file' ? `the ${L.session.slice(5)} session (futures file)` : 'the last session';
-    nqLine.textContent = L.last ? `NQ ${nqText()}${L.src === 'file' ? ' · file' : ''}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
+    nqLine.textContent = L.last ? `NQ ${nqText()}${L.last.src === 'pc' ? ' · PC' : L.last.src === 'file' ? ' · file' : ''}${L.demo ? ' · DEMO' : ''}` : `NQ ${DASH}`;
     landLine.textContent = L.last ? `Background ridges = ${L.n} five-minute bars of ${where}; ${L.act ? 'the glowing river = bar volume' : 'no volume from the PC yet, so no river'}.` : 'No NQ bars yet: the ridges stay flat.';
   };
   const pick = (i) => {
@@ -325,6 +342,7 @@ export function mount(host, ctx) {
     await Promise.all([loadScript(REL(base, './x-design.js?v=7'), () => !!(NS.design && NS.design.sheet)),
       loadScript(REL(base, '../pc_feed.js?v=n14'), () => !!window.PC_FEED), loadScript(REL(base, '../business/payoutcoach.js?v=4'), () => !!window.PAYOUT_COACH)]);
     const A = await accountsApi(base); if (!alive) return;
+    if (!demo) LAND.refreshPrice();
     if (!A) { list.textContent = ''; list.appendChild(el('p', 'xw-empty', `${DASH} accounts not readable right now · retrying`)); return; }
     const t = Date.now() / 1000; let src = null;
     if (typeof A.snapshot === 'function') {   // the accounts lane's one read-only source (dash7)
@@ -350,4 +368,4 @@ export function mount(host, ctx) {
 }
 
 NS.worlds = NS.worlds || {};
-Object.assign(NS.worlds, { mount, planets, cost: () => ({ ...COST }) });
+Object.assign(NS.worlds, { mount, planets, planetsFromSnap, cost: () => ({ ...COST }) });

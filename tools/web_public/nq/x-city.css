@@ -1,0 +1,50 @@
+/* NQ CITY (DASH v8, lane worlds): a full-bleed 3D stage + the lakes and districts as chips. Design tokens only. */
+.xc { display: block; color: var(--x-text); font-family: var(--x-display); max-width: 760px; margin: 0 auto; }
+.xc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; min-height: 30px; }
+.xc-title { margin: 0; font: 700 18px/1.1 var(--x-display); letter-spacing: .14em; text-transform: uppercase; color: var(--x-gold); text-shadow: 0 0 14px rgba(241, 193, 75, .35); }
+.xc-chip { font: 600 11px/1 var(--x-data); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--x-line-2); color: var(--x-muted); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); white-space: nowrap; }
+.xc-chip[data-lvl="demo"] { color: var(--x-card-b); background: var(--x-gold); border-color: var(--x-gold); font-weight: 800; }
+.xc-bar { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; min-height: 44px; }
+.xc-nq { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); font: 600 13px/1.2 var(--x-data); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-info { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); color: var(--x-gold); font: 700 16px/1 var(--x-data); cursor: pointer; }
+.xc-more { margin: 0 2px 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--x-line); background: var(--x-glass-solid, rgba(10, 6, 20, .92)); }
+.xc-more[hidden] { display: none; }
+.xc-more-p { margin: 0 0 6px; font: 500 12px/1.45 var(--x-data); color: var(--x-muted); }
+/* full-bleed: the stage runs edge to edge on a phone */
+.xc-stage { position: relative; height: 520px; margin: 0 -16px; overflow: hidden; border-top: 1px solid var(--x-line); border-bottom: 1px solid var(--x-line); touch-action: pan-y;
+  background: radial-gradient(120% 80% at 50% 40%, rgba(157, 89, 238, .18), rgba(5, 3, 9, .85) 70%); }
+@media (min-width: 700px) { .xc-stage { margin: 0; border-radius: 22px; border: 1px solid var(--x-line); height: 560px; } }
+.xc-view { position: absolute; inset: 0; cursor: grab; }
+.xc-view:active { cursor: grabbing; }
+.xc-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+.xc-3d .xc-poster:has(~ .xc-view.nqgl-drawn) { opacity: 0; transition: opacity .5s; }
+html.nqgl-off .xc-poster { opacity: 1 !important; }
+.xc-sky { position: absolute; left: 12px; bottom: 10px; z-index: 2; font: 600 10px/1 var(--x-data); letter-spacing: .08em; color: var(--x-muted); padding: 5px 8px; border-radius: 999px; background: rgba(5, 3, 9, .7); pointer-events: none; }
+.xc-empty { color: var(--x-muted); font: 500 13px var(--x-data); padding: 16px; }
+.xc-lakes { display: flex; flex-wrap: nowrap; gap: 6px; margin: 10px 0 8px; padding: 0 2px 4px; min-height: 34px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.xc-lakes::-webkit-scrollbar { display: none; }
+.xc-lake { flex: none; white-space: nowrap; font: 600 11px/1 var(--x-data); padding: 7px 9px; border-radius: 999px; border: 1px solid var(--x-line-2); background: var(--x-glass-solid, rgba(10, 6, 20, .9)); color: var(--x-text); }
+.xc-lake[data-side="hi"] { border-color: rgba(241, 193, 75, .55); color: var(--x-gold); }
+.xc-lake[data-side="lo"] { border-color: rgba(119, 219, 137, .5); color: var(--x-up); }
+.xc-lake[data-taken="1"] { opacity: .6; border-style: dashed; }
+.xc-dists { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 136px; align-content: start; }
+.xc-dist { display: grid; gap: 3px; text-align: left; min-height: 64px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--x-line-2); color: inherit; font: inherit; cursor: pointer;
+  background: linear-gradient(155deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .85) 45%, rgba(10, 6, 20, .92)); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), border-color .2s; }
+.xc-dist:active { transform: scale(.96); }
+.xc-dist:focus-visible { outline: 2px solid var(--x-gold); outline-offset: 2px; }
+.xc-dist[data-armed="armed"] { border-color: rgba(241, 193, 75, .6); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
+.xc-dist[data-armed="on"] { border-color: rgba(119, 219, 137, .5); }
+.xc-dn { font: 600 13px/1.2 var(--x-display); }
+.xc-dv { font: 700 16px/1.2 var(--x-data); font-variant-numeric: tabular-nums; }
+@media (min-width: 700px) { .xc-dists { grid-template-columns: repeat(4, 1fr); min-height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .xc-dist { transition: none; } }
+/* critic v8 r1: one label per level - with the 3D on, full pools are labelled in the sky; the strip keeps the drained ones (+ their time) */
+html:not(.nqgl-off) .xc-lake[data-taken="0"] { display: none; }
+html.nqgl-off .xc-lake-none { display: none; }
+/* motion v8 r1: fixed boxes - nothing that loads late may change the section's height (head, bar, lake strip, district rows) */
+.xc-head { height: 35px; min-height: 0; overflow: hidden; }
+.xc-bar { height: 44px; }
+.xc-lakes { height: 41px; min-height: 0; box-sizing: border-box; }
+.xc-dists { grid-auto-rows: 88px; min-height: 184px; }
+.xc-dist { height: 88px; box-sizing: border-box; overflow: hidden; align-content: start; }
+@media (min-width: 700px) { .xc-dists { min-height: 88px; } }

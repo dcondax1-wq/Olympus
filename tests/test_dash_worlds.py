@@ -156,6 +156,7 @@ def browser() -> None:
                     '<script src="x-gl.js?v=2"></script><script type="module" src="x-worlds-land.js?v=2"></script><script type="module" src="x-worlds.js?v=2"></script>'
                     '<script type="module">window.__w = NQX.worlds.mount(document.getElementById("w"), {});</script></body></html>')
             ctx.route(re.compile(r".*/nq/__frame\.html$"), lambda r: r.fulfill(status=200, content_type="text/html", body=page))
+            ctx.add_init_script("window.PC_FEED = { fetchLatest: () => Promise.resolve({ price: 21000.25, t: Math.round(Date.now() / 1000) - 120 }) };")   # the PC's live post (QA v8)
             p = ctx.new_page()
             errs3: list[str] = []
             p.on("pageerror", lambda e: errs3.append(str(e)))
@@ -170,6 +171,8 @@ def browser() -> None:
                            " planets: document.querySelectorAll('.xw-planet').length, nq: (document.querySelector('.xw-more-p') || {}).textContent })")
             check("e. loaded as type=module: no 'export' / 'import' errors", not errs3, errs3[:3])
             check("e. no live bars: the landscape from the futures file (dated, with volume)", e["land"] and e["land"]["src"] == "file" and e["land"]["n"] > 100 and e["land"]["act"] == "volume" and e["gl"], e)
+            chipT = p.evaluate("() => (document.querySelector('.xw-bar .xw-nq') || {}).textContent || ''")
+            check("e. the header price = the PC's live post (not the file) when it is newer", "21,000.25" in chipT and "PC" in chipT and "2m ago" in chipT, chipT)
             check("e. the Worlds section mounts through the module loader", e["planets"] >= 1 and "futures file" in (e["nq"] or ""), e)
             p.wait_for_timeout(1500)
             p.screenshot(path=os.path.join(SHOTS, "landscape-file-390.png"))

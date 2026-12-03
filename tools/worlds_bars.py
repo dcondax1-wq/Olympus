@@ -24,7 +24,7 @@ SRC = os.path.join(ROOT, "data", "NQ_5m.csv")
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "worlds_bars.json")
 
 
-def tail_rows(path: str, n: int = 600) -> list[list[float]]:
+def tail_rows(path: str, n: int = 900) -> list[list[float]]:
     with open(path, "rb") as f:
         f.seek(0, 2)
         size = f.tell()
@@ -54,10 +54,12 @@ def build() -> dict:
     last = rows[-1][0]
     op = session_open(last)
     sess = [r for r in rows if r[0] >= op]
+    prev = [r for r in rows if op - 23 * 3600 - 1 <= r[0] < op - 3600 + 1]   # the session before (18:00 -> 17:00 ET the day before)
+    lv = {"pdh": max(r[2] for r in prev), "pdl": min(r[3] for r in prev)} if len(prev) > 10 else {}
     return {
         "v": 1, "kind": "worlds-bars", "src": "NQ futures 5-minute bars (data/NQ_5m.csv)", "tf": 300,
         "session": datetime.fromtimestamp(last, ET).strftime("%Y-%m-%d"), "t": int(last),
-        "bars": [[int(r[0]), r[1], r[2], r[3], r[4]] for r in sess], "vol": [int(r[5]) for r in sess],
+        "bars": [[int(r[0]), r[1], r[2], r[3], r[4]] for r in sess], "vol": [int(r[5]) for r in sess], "lv": lv,
     }
 
 
