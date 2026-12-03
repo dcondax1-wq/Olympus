@@ -193,18 +193,35 @@
     node.textContent = first;
     W.requestAnimationFrame(step);
   }
-  /* parallax(node, depth) - floats a panel by scroll (depth 0.02-0.12; deeper = moves more). One shared rAF scroll loop; off under reduced motion */
-  var parList = [], parRaf = 0;
+  /* parallax(node, depth) - floats a panel by scroll (depth 0.02-0.12). Zero layout reads per frame (motion v8): positions are measured once and on
+     resize (all reads, then all writes), scrollY comes from the scroll event, an IntersectionObserver keeps the on-screen list, and the frame only writes
+     the compositor-only `translate` property (it also carries the page tilt --nq-tx/--nq-ty, depth k px). Off under reduced motion. */
+  var parList = [], parRaf = 0, parVh = 0, parSy = 0, parIO = null;
+  function parMeasure() {
+    parVh = W.innerHeight || 800; parSy = W.pageYOffset || 0;
+    var tops = parList.map(function (p) { var r = p.n.getBoundingClientRect(); return [r.top + parSy, r.height]; });
+    for (var i = 0; i < parList.length; i++) { parList[i].top = tops[i][0]; parList[i].h = tops[i][1]; }
+  }
   function parTick() {
-    parRaf = 0; var vh = W.innerHeight || 800;
-    for (var i = 0; i < parList.length; i++) { var p = parList[i], r = p.n.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) continue;
-      p.n.style.setProperty('--x-py', (-(r.top + r.height / 2 - vh / 2) * p.d).toFixed(1) + 'px'); }
+    parRaf = 0;
+    for (var i = 0; i < parList.length; i++) {
+      var p = parList[i]; if (!p.on) continue;
+      var v = (-(p.top + p.h / 2 - (parSy + parVh / 2)) * p.d).toFixed(1);
+      p.n.style.translate = 'calc(var(--nq-tx, 0) * ' + p.k + 'px) calc(var(--nq-ty, 0) * ' + p.k + 'px + ' + v + 'px)';
+    }
   }
   function parallax(node, depth) {
     if (reduced() || !node) return node;
-    node.classList.add('x-par'); parList.push({ n: node, d: depth == null ? 0.05 : depth });
-    if (parList.length === 1) W.addEventListener('scroll', function () { if (!parRaf) parRaf = W.requestAnimationFrame(parTick); }, { passive: true });
-    if (!parRaf) parRaf = W.requestAnimationFrame(parTick);
+    var z = +node.getAttribute('data-z') || 2;
+    var it = { n: node, d: depth == null ? 0.05 : depth, k: z === 3 ? 7 : z === 1 ? 2 : 4, on: true, top: 0, h: 0 };
+    node.classList.add('x-par'); parList.push(it);
+    if (parList.length === 1) {
+      W.addEventListener('scroll', function () { parSy = W.pageYOffset || 0; if (!parRaf) parRaf = W.requestAnimationFrame(parTick); }, { passive: true });
+      W.addEventListener('resize', function () { parMeasure(); if (!parRaf) parRaf = W.requestAnimationFrame(parTick); });
+      if (W.IntersectionObserver) parIO = new W.IntersectionObserver(function (es) { es.forEach(function (e) { for (var i = 0; i < parList.length; i++) if (parList[i].n === e.target) parList[i].on = e.isIntersecting; }); }, { rootMargin: '120px 0px' });
+    }
+    if (parIO) parIO.observe(node);
+    W.requestAnimationFrame(function () { parMeasure(); parTick(); });   /* one batched measure after layout settles */
     return node;
   }
   /* skeleton(['big','line','line w60','box']) -> [nodes] */

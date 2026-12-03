@@ -261,14 +261,14 @@ html.sun .x-muted, html.sun .x-k, html.sun .x-metric__k, html.sun .x-tile__k { c
 /* decode: scrambling glyphs look dimmer until they lock */
 .x-dec { color: inherit; } .x-dec.is-decoding { text-shadow: 0 0 12px rgba(var(--x-violet-rgb), .8); }
 /* parallax depth (NQX.design.parallax): translate only */
-.x-par { will-change: transform; transform: translate3d(0, var(--x-py, 0px), 0); }
+.x-par { will-change: translate; }
 /* holo dock v7: floating bar with an edge light, a lit active station */
 .x-tabbar { border-radius: 26px; background: linear-gradient(180deg, rgba(30, 18, 52, .62), rgba(6, 3, 12, .82)); border-color: rgba(var(--x-violet-rgb), .45);
   box-shadow: 0 0 0 1px rgba(var(--x-violet-rgb), .12) inset, 0 20px 50px rgba(0, 0, 0, .8), 0 0 40px -6px rgba(var(--x-violet-rgb), .6); }
 .x-tab__ico .x-ico { width: 24px; height: 24px; }
 .x-tab[aria-current="page"], .x-tab[aria-selected="true"] { background: radial-gradient(70% 100% at 50% 100%, rgba(var(--x-violet-rgb), .5), transparent 75%); }
 .x-tab > span:last-child { font: 600 8.5px/1 var(--x-data); letter-spacing: .12em; text-transform: uppercase; }
-@media (prefers-reduced-motion: reduce) { .x-edge::before, .x-scan::before, .x-par { animation: none !important; transform: none !important; } .x-edge::before { transform: rotate(35deg) !important; } }
+@media (prefers-reduced-motion: reduce) { .x-edge::before, .x-scan::before { animation: none !important; transform: none !important; } .x-par { translate: none !important; } .x-edge::before { transform: rotate(35deg) !important; } }
 html.x-calm .x-edge::before, html.x-calm .x-scan::before { animation: none !important; }
 /* ==== v7.2: see-through glass, numbers as light, rim comet, fewer boxes, micro-detail */
 .x-card, .x-holo { background: linear-gradient(165deg, rgba(60, 36, 100, .34), rgba(14, 8, 26, .3) 50%, rgba(4, 2, 8, .42)); border-color: rgba(190, 150, 255, .2);

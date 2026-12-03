@@ -182,9 +182,13 @@ def browser():
             v8 = p.evaluate("""() => { const c = document.querySelector('.x-hero'); return [!!c.querySelector(':scope > .x-spec'), getComputedStyle(c.querySelector('.x-edge'), '::after').backgroundImage.startsWith('conic-gradient'),
                   /drop-shadow/.test(getComputedStyle(c.querySelector('.x-big__usd')).filter) && /rgba[(]157, 89, 238/.test(getComputedStyle(document.querySelector('.x-tile__v')).textShadow)]; }""")
             check(tag + " v8: specular glass layer, gradient ring on the rim, chromatic edge on the numerals", v8 == [True, True, True], v8)
-            tl = p.evaluate("""() => { const h = document.documentElement, c = document.querySelector('.x-hero'); h.style.setProperty('--nq-tx', '1'); h.style.setProperty('--nq-ty', '-0.5');
-                  const t = getComputedStyle(c).translate; h.style.removeProperty('--nq-tx'); h.style.removeProperty('--nq-ty'); return t; }""")
-            check(tag + " v8 page tilt: frame's --nq-tx/--nq-ty float a z3 panel by depth (7 px at full tilt)", tl == "7px -3.5px", tl)
+            tl = p.evaluate("""() => { const h = document.documentElement, c = document.querySelector('.x-hero'), xy = () => getComputedStyle(c).translate.split(' ').map(parseFloat);
+                  const a = xy(); h.style.setProperty('--nq-tx', '1'); h.style.setProperty('--nq-ty', '-0.5'); const b = xy();
+                  h.style.removeProperty('--nq-tx'); h.style.removeProperty('--nq-ty'); return [+(b[0] - (a[0] || 0)).toFixed(2), +(b[1] - (a[1] || 0)).toFixed(2)]; }""")
+            check(tag + " v8 page tilt: frame's --nq-tx/--nq-ty float a z3 panel by depth (7 px at full tilt), on top of its scroll depth", tl == [7, -3.5], tl)
+            pv = p.evaluate("""() => { let reads = 0; const g = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { reads++; return g.call(this); };
+                  return new Promise(res => { scrollBy(0, 120); requestAnimationFrame(() => requestAnimationFrame(() => { Element.prototype.getBoundingClientRect = g; res(reads); })); }); }""")
+            check(tag + " v8 parallax: a scroll frame does no layout reads (positions cached; motion)", pv == 0, pv)
             hol = p.evaluate("""() => { const c = document.querySelector('.x-hero');
                   return [!!c.querySelector(':scope > .x-edge.is-live'), !!c.querySelector(':scope > .x-hud'), !!c.querySelector(':scope > .x-scan'), c.dataset.z,
                           [...document.querySelectorAll('.x-card')].every(k => k.querySelector(':scope > .x-edge') && k.querySelector(':scope > .x-hud') && k.querySelector(':scope > .x-ruler')),
