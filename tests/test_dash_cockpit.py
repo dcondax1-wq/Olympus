@@ -39,6 +39,7 @@ MODEL = """(now) => { const X = window.NQX.cockpit, out = {};
   for (const k of ['long', 'short', 'be', 'stale', 'flat', 'none']) out[k] = X.model(X.demoInput(k, now), now);
   const bl = X.demoInput('long', now); bl.post.open.push({ k: 'acctc', s: 1, q: 9, t: now - 60, e: 26700, sl: 26690, tp: 26800 });
   bl.post.ac.acctc = ['BLITZ 25K', 'BLITZ', 'SIM']; out.blitz = X.model(bl, now);
+  const P = (age) => X.livePrice([], { px: 26800, t: now - age }, now); out.ages = [P(60), P(360), P(1500)].map((x) => [x.live, x.stale]);
   out.win = [X.nextWindow(now).text, X.nextWindow(now + 7 * 3600).text, X.nextWindow(now + 24 * 3600 + 9 * 3600).text];
   out.done = [X.nextWindow(now, 'LIT').text, X.nextWindow(now + 24 * 3600, 'LIT').text];
   const ms = X.demoInput('flat', now); ms.lite = { t: now - 240, pc: { model_state: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' } };
@@ -77,6 +78,7 @@ def models(p):
     check("b15 next window in ET (09:17 Thu: NY open; 16:17: London 02:00 in 9 h 43 min; Fri 18:17: Monday)",
           m["win"][0].startswith("New York window open now, until 15:30") and "in 9 h 43 min" in m["win"][1] and "on Monday" in m["win"][2], m["win"])
     F = m["flat"]
+    check("b21 price age rule (lead 12-03): LIVE <= 2 min, 6 min = neither live nor STALE, red STALE after 20 min", m["ages"] == [[True, False], [False, False], [False, True]], m["ages"])
     check("b17 LIT done for today (glance 'Done for today (10/10)'): no 'window open', next entries tomorrow 02:00 ET", F["done"] and F["next"]["done"]
           and F["next"]["text"] == "LIT done for today; next entries tomorrow 02:00 ET (in 16 h 43 min)" and "open now" not in F["next"]["text"], F["next"])
     check("b18 done on a Friday: next entries Monday 02:00, the market reopens Sunday 18:00", "next entries Monday 02:00 ET (in 64 h 43 min). The market reopens Sunday 18:00 ET" in m["done"][1], m["done"])
@@ -136,8 +138,9 @@ def browser(shots):
                 lr = p.evaluate("""() => { const r = document.querySelector('.xc-last-row'), b = r.children[0].getBoundingClientRect(), c = r.children[1].getBoundingClientRect(), hd = document.querySelector('.xc-last-hd').getBoundingClientRect();
                   return [Math.abs(b.bottom - c.bottom) < 12, c.width > c.height, b.top - hd.bottom]; }""")
                 check("c15 last trade: $ and R on one line right under its header (no gap, R not a 1-ch column)" + tag, lr[0] and lr[1] and lr[2] < 24, lr)
-                fa = p.evaluate("document.querySelector('.xc-flat:not(.xc-none) .x-card__head .x-age').getAttribute('data-age')")
-                check("c16 flat card: the price age follows the PC's 15-min cadence (7 s old = LIVE), not the 2-min trade rule" + tag, fa == "live", fa)
+                fa = p.evaluate("[document.querySelectorAll('.xc-card .x-card__head .x-age').length, [...document.querySelectorAll('.xc-px .x-age')].map((e) => e.getAttribute('data-age'))]")
+                check("c16 one age chip per card, on the price line (none on the card heads); the 23-min price is STALE, the fresh ones LIVE" + tag,
+                      fa[0] == 0 and fa[1].count("stale") == 1 and fa[1].count("live") >= 3, fa)
                 check("c5 no sideways scroll at 390 px" + tag, AK.no_sideways(p))
                 check("c6 no console error" + tag, not errs, errs[:3])
                 check("c7 nothing off the origin" + tag, not off, off[:3])
