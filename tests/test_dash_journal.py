@@ -87,6 +87,7 @@ def browser():
         with AK.browser() as br:
             # ---------------------------------------------------------------- b. demo
             ctx, p, errs, seen, off = AK.page(br, origin)
+            p.route(re.compile(r"x-gl\.(js|css)"), lambda r: r.abort())   # the shared 3D engine's own start-up is the gl lane's budget, not this module's
             p.goto(lab + "?demo=1")
             p.wait_for_function(ready, timeout=60000)
             p.wait_for_timeout(600)
@@ -262,6 +263,33 @@ def browser():
             check("d. 1440: two columns, no sideways scroll", cols == 2 and AK.no_sideways(p), cols)
             check("d. 1440: no console error", not errs, errs)
             ctx.close()
+            # ---------------------------------------------------------------- e. the 3D replay through x-gl (only when the gl lane's files are here)
+            if os.path.exists(os.path.join(NQ, "x-gl.js")):
+                ctx, p, errs, seen, off = AK.page(br, origin)
+                p.goto(lab + "?demo=1&gl=high&glmode=blit")
+                p.wait_for_function(ready, timeout=60000)
+                p.evaluate("NQX.journal.last.open(NQX.journal.last.S.view[3].id)")
+                try:
+                    p.wait_for_function("NQX.journal.last.S.R && NQX.journal.last.S.R.on3d", timeout=30000)
+                except Exception:
+                    pass
+                st = p.evaluate("(() => { const R = NQX.journal.last.S.R; return { v3: !!R.v3, frames: R.v3 ? R.v3.frames : 0, q: R.v3 ? R.v3.quality : '', on3d: !!R.on3d, cls: R.stage.className, gl: (NQX.gl.stats().rendering || []).join(',') }; })()")
+                check("e. 3D replay: one x-gl view (no own context), drawing, the stage switches to 3D", st["v3"] and st["frames"] > 0 and st["on3d"] and "is-3d" in st["cls"] and "xj-gl" in st["gl"], st)
+                p.keyboard.press("Escape")
+                p.wait_for_timeout(300)
+                check("e. closing the replay frees the 3D view", p.evaluate("NQX.gl.stats().views") == 0, p.evaluate("NQX.gl.stats().views"))
+                check("e. no console error", not errs, errs)
+                ctx.close()
+                ctx, p, errs, seen, off = AK.page(br, origin, reduced=True)
+                p.goto(lab + "?demo=1")
+                p.wait_for_function(ready, timeout=60000)
+                p.evaluate("NQX.journal.last.open(NQX.journal.last.S.view[3].id)")
+                p.wait_for_timeout(2500)
+                st = p.evaluate("(() => { const R = NQX.journal.last.S.R; return [!!R.on3d, getComputedStyle(R.cv).visibility]; })()")
+                check("e. reduced motion: 3D off, the 2D replay shows (the poster)", st == [False, "visible"], st)
+                ctx.close()
+            else:
+                print("[SKIP] e. 3D replay: x-gl.js not in this checkout (dash-gl lands it)")
     finally:
         srv.shutdown()
 
