@@ -564,7 +564,14 @@ export function mount(el, ctx) {
     S.M = model(S.lite, S.home, S.brief, nowS());
     const first = !parts;
     parts = draw(el, S.M, S);
-    if (first) { untilt = tiltOn(parts.stage, parts.tilt); view = gl3d(S.glEl, () => S.M); }
+    if (first) {
+      untilt = tiltOn(parts.stage, parts.tilt); view = gl3d(S.glEl, () => S.M);
+      if (!view && HAS_DOM) {   // the engine may arrive after us (deferred x-gl.js): try again on load and once more a little later
+        const late = () => { if (!view && !S.dead && S.glEl) view = gl3d(S.glEl, () => S.M); };
+        if (document.readyState !== 'complete') window.addEventListener('load', late, { once: true });
+        setTimeout(late, 2500);
+      }
+    }
     else if (view && view.invalidate) view.invalidate(400);
   };
   const tick = () => {
