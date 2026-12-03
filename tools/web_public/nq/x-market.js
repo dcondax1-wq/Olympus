@@ -774,7 +774,7 @@
     if (DS() && DS().parallax && !lowMotion()) { try { DS().parallax(top, 0.06); DS().parallax(arc, 0.03); DS().parallax(band, 0.05); } catch (e) { /* static */ } }
     refs.wxCd = view.appendChild(el('div', 'xm-wx-next x-num', ''));
     var hud = el('div', 'xm-wx-hud');
-    function cell(k, val, sub, o) { var x = el('div', 'xm-wx-cell'); x.appendChild(el('span', 'xm-wx-k', k)); x.appendChild(el('b', null, val)); if (sub) x.appendChild(el('span', 'xm-wx-s', sub)); x.appendChild(o ? ageChip(S, o.date) : chipEl('none', 'no data')); hud.appendChild(x); }
+    function cell(k, val, sub, o) { var x = el('div', 'xm-wx-cell'); if (DS() && DS().holo) { try { DS().holo(x, { z: 2 }); x.setAttribute('data-z', '2'); } catch (e) { /* v6 box */ } } x.appendChild(el('span', 'xm-wx-k', k)); x.appendChild(el('b', null, val)); if (sub) x.appendChild(el('span', 'xm-wx-s', sub)); x.appendChild(o ? ageChip(S, o.date) : chipEl('none', 'no data')); hud.appendChild(x); }
     cell('PRESSURE', r ? r.word : '—', S.lr && num(S.lr.atr_ratio) != null ? 'swings ' + S.lr.atr_ratio + 'x' : '', r);
     var hit = S.brief && S.brief.bias && S.brief.bias.measured && S.brief.bias.measured['2021-25'];
     cell('WIND', b ? b.word : '—', hit ? 'bias ' + hit.hit_pct + '% hit' : '', b);

@@ -338,3 +338,10 @@
 .xm-root .xm-card.nqgl-hole::before,.xm-root .nqgl-hole>.x-holo-tex{opacity:0!important}
 .xm-wxv.nqgl-hole .xm-wx-rain{opacity:0}
 .xm-it .xm-iti{display:inline-block;vertical-align:-3px;margin-right:4px;color:var(--x-gold,#f1c14b)}
+
+/* critic v7 r1: text keeps clear of the rain and the sun glare (soft dark plates behind the readouts); expected move sits left, away from the sun */
+.xm-wx-top,.xm-wx-bl{padding:8px 12px;margin:-8px -12px;border-radius:14px;background:radial-gradient(120% 120% at 30% 50%,rgba(5,3,10,.72),rgba(5,3,10,.45) 60%,transparent 100%)}
+.xm-wx-bl{right:auto;left:16px;text-align:left;align-items:flex-start}
+.xm-wx-next{width:max-content;max-width:calc(100% - 32px);padding:6px 10px;margin-left:-10px;border-radius:10px;background:rgba(5,3,10,.6)}
+.xm-wx-cell.x-holo,.xm-wx-cell[data-z]{background:none}
+.xm-wx-cell[data-z]::before,.xm-wx-cell[data-z]::after{display:none}
