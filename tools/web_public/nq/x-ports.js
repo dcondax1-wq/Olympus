@@ -387,6 +387,8 @@
   }
   function sv(tag, attrs) { var n = D.createElementNS(SVGNS, tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); }); return n; }
   function reduced() { try { return W.matchMedia('(prefers-reduced-motion: reduce)').matches || D.documentElement.classList.contains('x-calm'); } catch (e) { return false; } }
+  // motion lane's low-power switch (NQX.motion.low() / html.x-lowpower): no loops, a still 3D frame
+  function low() { try { return reduced() || D.documentElement.classList.contains('x-lowpower') || !!(NQX.motion && typeof NQX.motion.low === 'function' && NQX.motion.low()); } catch (e) { return false; } }
 
   // arrivals in the last 12 h as 24 half-hour buckets (only from the channel's own server times; never filled in)
   function sparkFor(times, nowMs) {
@@ -406,7 +408,7 @@
 
   // ------------------------------------------------------------------ the patch-bay poster (SVG; the 3D scene sits on top when x-gl is there)
   function bay(list) {
-    var W0 = 360, H0 = 300, cx = W0 / 2, cy = H0 / 2, R = 108, n = list.length, calm = reduced();
+    var W0 = 360, H0 = 300, cx = W0 / 2, cy = H0 / 2, R = 108, n = list.length, calm = low();
     var s = sv('svg', { viewBox: '0 0 ' + W0 + ' ' + H0, 'class': 'xp-bay-svg', role: 'img', 'aria-label': 'Patch bay: ' + list.filter(function (p) { return p.state === 'live'; }).length + ' of ' + n + ' feeds live' });
     var defs = sv('defs');
     var g = sv('radialGradient', { id: 'xpCore', cx: '50%', cy: '50%', r: '50%' });
@@ -476,6 +478,7 @@
         if (cam && cam.position) { cam.position.set(0, 0.35, 4.6); if (cam.lookAt) cam.lookAt(0, 0.25, 0); }
         return {
           frame: function (t) {
+            if (low()) return false;   // still frame (motion budget): nothing changes until the data does
             var s = (t || 0) / 1000;
             core.rotation.y = s * 0.4; core.rotation.x = s * 0.15; halo.scale.setScalar(1 + Math.sin(s * 1.6) * 0.06);
             root.rotation.y = Math.sin(s * 0.25) * 0.12;
@@ -600,7 +603,12 @@
     ctx = ctx || {};
     var root = el('div', 'x-root xp-root' + (DZ() ? '' : ' xp-nokit')); el0.textContent = ''; el0.appendChild(root);
     var state = { open: {}, view: null, raw: null, now: function () { return ctx.now ? +ctx.now : Date.now(); } };
-    var draw = function () { render(root, evaluate(state.raw, state.now()), state); };
+    // redraw only when a port's state / value / day changed (the minute tick must not rebuild the bay or the 3D view for nothing)
+    var draw = function (force) {
+      var list = evaluate(state.raw, state.now()), sig = list.map(function (p) { return p.id + p.state + p.label + p.value + (p.arrivals ? p.arrivals.length : ''); }).join('|');
+      if (!force && sig === state.sig) return;
+      state.sig = sig; render(root, list, state);
+    };
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
     skeleton(root);
     loadShared(ctx).then(function (raw0) {
@@ -619,7 +627,8 @@
     var F = ctx.feed && ctx.feed.pc || W.NQ_FEED;
     if (F && typeof F.on === 'function') { try { F.on(function (l) { if (l && state.raw) { state.raw.lite = l; draw(); } }); } catch (e) { /* no events */ } }
     var timer = setInterval(function () { if (!D.hidden && state.raw) draw(); }, 60000);
-    function api() { return { refresh: draw, stop: function () { clearInterval(timer); if (state.view && state.view.dispose) state.view.dispose(); }, ports: function () { return evaluate(state.raw, state.now()); } }; }
+    W.addEventListener('nqx:motion', function () { if (state.raw && root.isConnected) draw(true); });
+    function api() { return { refresh: function () { draw(true); }, stop: function () { clearInterval(timer); if (state.view && state.view.dispose) state.view.dispose(); }, ports: function () { return evaluate(state.raw, state.now()); } }; }
     return api();
   }
 
