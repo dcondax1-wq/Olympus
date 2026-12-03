@@ -1,6 +1,6 @@
 # DASH v7 lane CORE (branch dash-core)
 
-Mount: `NQX.core.mount(el, {base})` -> `{ready, setView(key), refresh(), destroy()}`. Files: `nq/x-core.js` (~27 KB), `nq/x-core.css`,
+Mount: `NQX.core.mount(el, {base, feed})` -> `{ready, setView(key), refresh(), destroy()}`. `NQX.core.summary(ctx)` -> Promise `{sims, passOdds 0-1|null, medianDays|null, asOf, label}` (Command tile). Classic script. Height at 390: 888-1003 px (925 on the account tabs). With design v7: NQX.design.holo/decode/scan used when present. Files: `nq/x-core.js` (~27 KB), `nq/x-core.css`,
 lab `nq/lab-core.html` (`?gl=off` = poster). Frame wires: `<link x-core.css>` + `data-src="x-core.js"` on the Core slot (lane `core`).
 Data: `nq/core.json` (~10 KB) built by `python -X utf8 tools/core_build.py` (also a nightly step in tools/learn_night.py, after payfan_build).
 

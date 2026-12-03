@@ -151,6 +151,7 @@ const { chromium } = require('playwright');
     }
     await pg.click(`.xcore-tab[data-k="${keys[0]}"]`); await pg.waitForTimeout(name === '3d' ? 3000 : 600);
     o.last = await pg.evaluate(read);
+    o.sum = await pg.evaluate(() => NQX.core.summary({ base: new URL('.', location.href).href }));
     if (shots) await pg.screenshot({ path: `${shots}/core-390${name === '3d' ? '' : '-poster'}.png` });
     o.errs = errs; out[name] = o; await ctx.close();
   }
@@ -199,6 +200,9 @@ def part_c(core, shots):
         else:
             check("c. poster: 3D off, the SVG fan is drawn", not la["drawn"] and la["poster"] >= 3 and la["gl"]["quality"] == "off", (la["poster"], la["gl"]))
             check("c. poster: no long task > 120 ms from our JS", la["lt"] <= 120, la["lt"])
+        b50 = next(a for a in core["accounts"] if a["name"] == "Builder 50K")
+        check(f"c. {name}: NQX.core.summary = core.json (Builder 50K run)", o["sum"] == {"sims": core["total"], "passOdds": b50["pass_odds"] / 100, "medianDays": b50["pass_median"],
+              "asOf": b50["made"], "label": "Builder 50K"}, o["sum"])
         check(f"c. {name}: 0 console errors", not o["errs"], o["errs"][:3])
 
 

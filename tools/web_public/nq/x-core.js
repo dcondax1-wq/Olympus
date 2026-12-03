@@ -303,16 +303,37 @@
 
   /* ---------- numbers that decode in (scramble -> value, 300 ms) ---------- */
   function decode(node, text, on) {
+    var D7 = w.NQX.design && w.NQX.design.decode;
     if (!on || low() || !/\d/.test(text)) { node.textContent = text; return; }
-    var t0 = 0, glyph = '0123456789';
+    if (typeof D7 === 'function') { D7(node, text); return; }
+    var t0 = 0, glyph = '\u2591\u2592\u2593\u2588\u2596\u2597\u2598\u259d\u2590\u258c';   // block glyphs only: no frame shows a believable wrong $
     function step(ts) {
       if (!t0) t0 = ts;
       var k = Math.min(1, (ts - t0) / 300), keep = Math.floor(text.length * k), s = '';
-      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); s += i < keep || !/\d/.test(ch) ? ch : glyph.charAt((Math.random() * 10) | 0); }
-      node.textContent = s;
+      for (var i = 0; i < text.length; i++) { var ch = text.charAt(i); s += i < keep || !/\d/.test(ch) ? ch : glyph.charAt((Math.random() * glyph.length) | 0); }
+      node.textContent = k < 1 ? s : text;
       if (k < 1) w.requestAnimationFrame(step);
     }
     w.requestAnimationFrame(step);
+  }
+
+  /* summary(ctx) -> Promise<{sims, passOdds 0-1|null, medianDays|null, asOf 'YYYY-MM-DD'|null}> for Command's Core tile (real files, null when unknown):
+     the main eval account's run (Builder 50K), else the LIT study; sims = every future in core.json */
+  function getDoc(ctx) {
+    ctx = ctx || {};
+    var src = ctx.src || ((ctx.base || new URL('.', HERE).href).replace(/\/?$/, '/') + 'core.json');
+    if (ctx.feed && typeof ctx.feed.json === 'function') { try { var p = ctx.feed.json(src); if (p && p.then) return p; } catch (e) { /* fall through */ } }
+    return fetch(src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('core.json ' + r.status); return r.json(); });
+  }
+  function summary(ctx) {
+    var none = { sims: null, passOdds: null, medianDays: null, asOf: null };
+    return getDoc(ctx).then(function (doc) {
+      var a = (doc.accounts || []).filter(function (x) { return x.stage === 'eval' && num(x.pass_odds) != null; })[0];
+      var lit = (doc.studies || []).filter(function (x) { return x.id === 'lit'; })[0];
+      var po = a ? a.pass_odds : lit ? lit.pass_odds : null, md = a ? a.pass_median : lit ? lit.median_days : null;
+      return { sims: num(doc.total), passOdds: num(po) == null ? null : po / 100, medianDays: num(md), asOf: (a ? a.made : lit ? lit.made : null) || null,
+        label: a ? a.name : lit ? lit.title : null };
+    }, function () { return none; });
   }
 
   /* ---------- mount ---------- */
@@ -344,6 +365,8 @@
     var grid = el('div', 'xcore-grid');
     var foot = el('p', 'xcore-foot');
     [head, tabs, stage, what, grid, foot].forEach(function (n) { root.appendChild(n); });
+    var DZ = w.NQX.design;
+    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3, live: true }); root.classList.add('xcore--v7'); } catch (e) { /* v6 kit */ } }
     stage.style.setProperty('--cx', (L.cx * 100) + '%'); stage.style.setProperty('--cy', (L.cy * 100) + '%');
 
     var gl = null;
@@ -393,6 +416,7 @@
         var c = el('div', 'xcore-stat' + (st.bad ? ' is-bad' : '') + (st.v === DASH ? ' is-none' : ''));
         c.appendChild(el('span', 'xcore-stat__k', st.k)); var b2 = el('b', 'xcore-stat__v'); decode(b2, st.v, reveal); c.appendChild(b2);
         if (st.sub) c.appendChild(el('span', 'xcore-stat__s', st.sub));
+        if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(c, { z: 1 }); } catch (e) { /* v6 kit */ } }
         grid.appendChild(c);
       });
       if (gl) { if (gl.build) gl.build(v, g, reveal); else gl.want = { v: v, g: g }; }
@@ -410,6 +434,7 @@
       foot.textContent = 'Sources: ' + (doc.sources || []).join(' · ') + ' · core.json made ' + (doc.made || DASH) + '. ' + (doc.market || '') + ' Estimates, not promises.';
       ensureGl();
       show(api.key, true);
+      if (DZ && typeof DZ.scan === 'function') { try { DZ.scan(stage); } catch (e) { /* v6 kit */ } }
       if (fresh) { root.classList.add('is-spin'); setTimeout(function () { root.classList.remove('is-spin'); }, 1700); if (gl && gl.spinUp) gl.spinUp(); else if (gl) setTimeout(function () { if (gl.spinUp) gl.spinUp(); }, 900); }
     }
 
@@ -443,5 +468,5 @@
     return api;
   }
 
-  w.NQX.core = { mount: mount, version: '7.0.0', _views: views };
+  w.NQX.core = { mount: mount, summary: summary, version: '7.1.0', _views: views };
 })();
