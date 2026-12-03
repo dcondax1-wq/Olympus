@@ -61,7 +61,7 @@ def static():
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89", "#16131e")) and "prefers-reduced-motion" in css)
     h = open(os.path.join(NQ, "alerts.html"), encoding="utf-8").read()
     check("a. alerts.html: nqfeed.js right after pc_feed.js in <head>, core before the page script, way back to NQ",
-          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in h.split("</head>")[0]
+          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h.split("</head>")[0]
           and h.index("alerts_core.js") < h.index("alerts.js?v=") and 'href="index.html"' in h)
     js = open(os.path.join(NQ, "alerts.js"), encoding="utf-8").read()
     check("a. alerts.js: signed lines only (keepSigned + feedKeys), the shared feed (NQ_FEED.cached / on), 12 h window",

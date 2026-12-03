@@ -89,7 +89,7 @@ def static():
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
     h = open(os.path.join(NQ, "strategies.html"), encoding="utf-8").read()
     check("a. strategies.html: nqfeed right after pc_feed, core before page script, nqnav dock, SAMPLE banner, as-of, paper line",
-          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=2"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")
+          '<script src="../pc_feed.js"></script><script src="nqfeed.js?v=3"></script>' in h and h.index("strategies_core.js") < h.index("strategies.js?v=")
           and "nqnav.js" in h and 'id="sampleBan"' in h and 'id="asof"' in h and "Nothing here trades" in h)
     for f in ("index.html", "strat.html", "ready.html", "dol.html"):
         check(f"a. strategies.html links a real page: {f}", f'href="{f}"' in h and os.path.exists(os.path.join(NQ, f)))
