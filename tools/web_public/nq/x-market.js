@@ -1,0 +1,724 @@
+// THE MARKET DECK (DASH v5, lane "market", 2026-12-03): everything the bot cares about today, in one card stack.
+//   window.NQX.market.mount(el, ctx)  ctx = {feed, base, demo, now}
+//     feed  the page's data (optional): {price, price_t} | {lite: {price, t}} | {home: home.json} -> the live NQ price + its age;
+//           home.live.pc.glance.bots[].lv = the bots' own sweep levels ([name, price, dist]); BLITZ is never shown
+//     base  where the nq/*.json files live ('' = next to the page)
+//     demo  true = the bundled fixture (Fri Dec 4 08:28 ET, the jobs report two minutes away; the clock runs from there)
+//     now   epoch seconds to pin the clock (tests)
+//   window.NQX.market.core = the pure helpers (ET time, sessions, windows, news, ladder, week) for tests.
+// Reads (GET only): brief.json, econ_calendar.json, news_week.json, weekahead.json, december.json, lit_regime.json, bias.json,
+// hubs/liquidity.json, hubs/news.json, data_health.json. Futures data only (the PC's NinjaTrader / TradingView NQ1! / CBOE VIX).
+// Text only through textContent; ES5 for Safari 16; one 1-second tick that pauses when the tab is hidden.
+(function () {
+  'use strict';
+  var NQX = window.NQX = window.NQX || {};
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var HIDE = /blitz|acctc|acctrb/i;
+
+  // ------------------------------------------------------------------------------------------------ small helpers
+  function isObj(x) { return !!x && typeof x === 'object' && !(x instanceof Array); }
+  function arr(x) { return x instanceof Array ? x : []; }
+  function num(x) { var n = typeof x === 'string' && x !== '' ? +x : x; return typeof n === 'number' && isFinite(n) ? n : null; }
+  function str(x) { return x == null ? '' : String(x); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hmOf(mod) { mod = ((mod % 1440) + 1440) % 1440; return pad(Math.floor(mod / 60)) + ':' + pad(mod % 60); }
+  function modOf(hm) { var m = /^(\d{1,2}):(\d{2})/.exec(str(hm)); return m ? +m[1] * 60 + +m[2] : null; }
+  function fmtPx(p) { if (p == null) return '-'; var s = (Math.round(p * 4) / 4).toFixed(2), i = s.split('.'); return i[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + i[1]; }
+  function fmtUsd(v) { var a = Math.abs(Math.round(v)); return (v < 0 ? '-$' : '$') + String(a).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtPts(p) { var a = Math.abs(p); return (a >= 100 ? Math.round(a) : Math.round(a * 4) / 4) + ' pts'; }
+  var MNQ = 2;     // $ a point a micro (MNQ)
+  function dur(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    if (d > 0) return d + 'd ' + h + 'h';
+    if (h > 0) return h + 'h ' + pad(m) + 'm';
+    return m + ':' + pad(s);
+  }
+  function ageText(sec) {
+    if (sec == null || !isFinite(sec)) return 'age unknown';
+    if (sec < 0) sec = 0;
+    if (sec < 90) return 'just now';
+    if (sec < 5400) return Math.round(sec / 60) + ' min old';
+    if (sec < 172800) return Math.round(sec / 3600) + ' h old';
+    return Math.round(sec / 86400) + ' days old';
+  }
+
+  // ------------------------------------------------------------------------------------------------ ET time (America/New_York)
+  var FMT = null;
+  try { FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short' }); } catch (e) { FMT = null; }
+  var WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  var WDN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  /** epoch seconds -> {ymd, y, mo, d, h, mi, s, mod, wd} in New York time */
+  function et(t) {
+    var ms = t * 1000, o = {};
+    if (FMT && FMT.formatToParts) {
+      var ps = FMT.formatToParts(new Date(ms));
+      for (var i = 0; i < ps.length; i += 1) o[ps[i].type] = ps[i].value;
+      var h = +o.hour % 24;
+      return { y: +o.year, mo: +o.month, d: +o.day, h: h, mi: +o.minute, s: +o.second, mod: h * 60 + +o.minute, wd: WD[o.weekday], ymd: o.year + '-' + o.month + '-' + o.day };
+    }
+    var dt = new Date(ms - 5 * 3600000);      // no Intl: EST, honest enough for a fallback
+    return { y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate(), h: dt.getUTCHours(), mi: dt.getUTCMinutes(), s: dt.getUTCSeconds(), mod: dt.getUTCHours() * 60 + dt.getUTCMinutes(), wd: dt.getUTCDay(), ymd: dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth() + 1) + '-' + pad(dt.getUTCDate()) };
+  }
+  /** 'YYYY-MM-DD' + minutes after ET midnight -> epoch seconds */
+  function etEpoch(ymd, mod) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(ymd)); if (!m) return null;
+    var wall = Date.UTC(+m[1], +m[2] - 1, +m[3], 0, mod) / 1000, guess = wall + 5 * 3600;
+    for (var k = 0; k < 2; k += 1) {
+      var p = et(guess), pw = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) / 1000;
+      guess += wall - pw;
+    }
+    return guess;
+  }
+  function addDays(ymd, n) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd); var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function wdOf(ymd) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd); return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay(); }
+  function dayLabel(ymd) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(ymd)); return m ? WDN[wdOf(ymd)] + ' ' + MON[+m[2] - 1] + ' ' + +m[3] : str(ymd); }
+  function parseT(s) {              // '2026-12-02 08:53 ET' | ISO with offset | 'YYYY-MM-DD' -> epoch seconds or null
+    s = str(s); if (!s) return null;
+    var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?\s*ET$/.exec(s);
+    if (m) return etEpoch(m[1], +m[2] * 60 + +m[3]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return etEpoch(s, 17 * 60);
+    m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})\s*ET$/.exec(s);
+    if (m) return etEpoch(m[1], +m[2] * 60 + +m[3]);
+    s = s.replace(' UTC', 'Z').replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}Z$/.test(s)) s = s.replace(' ', 'T');
+    var v = Date.parse(s); return isFinite(v) ? v / 1000 : null;
+  }
+
+  // ------------------------------------------------------------------------------------------------ the CME day (sessions, holidays)
+  // Sessions in ET (the bars' own split, nqbars.js): Asia 18:00-02:00, London 02:00-08:00, New York 08:00-17:00, CME break 17:00-18:00.
+  var SESS = [{ k: 'asia', name: 'Asia', from: 1080, to: 120 }, { k: 'london', name: 'London', from: 120, to: 480 },
+    { k: 'ny', name: 'New York', from: 480, to: 1020 }, { k: 'break', name: 'CME break', from: 1020, to: 1080 }];
+  /** the CME trading day an instant belongs to (18:00 ET starts the next day's session) */
+  function tradeDay(t) { var p = et(t); return p.mod >= 1080 ? addDays(p.ymd, 1) : p.ymd; }
+  /** {market: open|early|closed, halt (mod) | null} for a trading day from december.json; weekends closed */
+  function dayInfo(ymd, cal) {
+    var w = wdOf(ymd);
+    if (w === 0 || w === 6) return { market: 'closed', halt: null, why: 'weekend' };
+    var days = arr(cal && cal.days);
+    for (var i = 0; i < days.length; i += 1) {
+      if (days[i] && days[i].day === ymd) {
+        var mk = str(days[i].market) || 'open';
+        return { market: mk, halt: modOf(days[i].halt), why: mk === 'closed' ? 'CME holiday' : mk === 'early' ? 'half day' : '' };
+      }
+    }
+    return { market: 'open', halt: null, why: '' };
+  }
+  /** what the market is doing now: {open, sess, closedWhy} */
+  function marketNow(t, cal) {
+    var p = et(t), td = tradeDay(t), info = dayInfo(td, cal), s = null;
+    for (var i = 0; i < SESS.length; i += 1) {
+      var a = SESS[i];
+      if (a.from < a.to ? p.mod >= a.from && p.mod < a.to : p.mod >= a.from || p.mod < a.to) { s = a; break; }
+    }
+    if (info.market === 'closed') return { open: false, sess: s, closedWhy: info.why === 'weekend' ? 'weekend' : 'CME holiday', day: td, info: info };
+    if (s && s.k === 'break') return { open: false, sess: s, closedWhy: 'daily CME break', day: td, info: info };
+    if (info.halt != null && p.mod >= info.halt && p.mod < 1080) return { open: false, sess: s, closedWhy: 'half day (halt ' + hmOf(info.halt) + ')', day: td, info: info };
+    return { open: true, sess: s, day: td, info: info };
+  }
+  /** the next session start after t that really trades: {name, at} */
+  function nextSession(t, cal) {
+    var p = et(t), best = null;
+    for (var d = -1; d <= 6 && !best; d += 1) {
+      var ymd = addDays(p.ymd, d);
+      for (var i = 0; i < 3; i += 1) {
+        var s = SESS[i], at = etEpoch(ymd, s.from);
+        if (at == null || at <= t) continue;
+        var td = tradeDay(at + 30), info = dayInfo(td, cal);
+        if (info.market === 'closed') continue;
+        if (info.halt != null && s.from >= info.halt && s.from < 1080) continue;
+        if (!best || at < best.at) best = { name: s.name, k: s.k, at: at };
+      }
+    }
+    return best;
+  }
+  /** the bots' entry windows from brief.json (LIT + ATLAS; never BLITZ): [{id, name, from, to}] (minutes ET) */
+  function botWindows(brief) {
+    var out = [];
+    arr(brief && brief.bots).forEach(function (b) {
+      if (!isObj(b) || HIDE.test(str(b.id) + str(b.name))) return;
+      var id = str(b.id);
+      if (!/^(lit|atlas)/.test(id)) return;               // Rapid has no account today; its lane mirrors LIT's window
+      arr(b.windows).forEach(function (w) {
+        var a = modOf(w && w.from), z = modOf(w && w.to);
+        if (a != null && z != null) out.push({ id: id, bot: /^lit/.test(id) ? 'LIT' : 'ATLAS', name: str(b.name), from: a, to: z });
+      });
+    });
+    return out;
+  }
+  /** the next bot entry window: {state: 'open', w, end} | {state: 'next', w, at} | null. Half days stop entries 15 min before the halt. */
+  function nextWindow(t, wins, cal) {
+    if (!wins.length) return null;
+    var p = et(t), cur = null, nxt = null;
+    for (var d = -1; d <= 7; d += 1) {
+      var ymd = addDays(p.ymd, d), info = dayInfo(ymd, cal);
+      if (info.market === 'closed') continue;
+      for (var i = 0; i < wins.length; i += 1) {
+        var w = wins[i], a = etEpoch(ymd, w.from), z = etEpoch(ymd, w.to);
+        if (info.halt != null) z = Math.min(z, etEpoch(ymd, info.halt - 15));
+        if (a == null || z == null || z <= a) continue;
+        if (t >= a && t < z) { if (!cur || z > cur.end) cur = { state: 'open', w: w, end: z, ymd: ymd }; }
+        else if (a > t && (!nxt || a < nxt.at)) nxt = { state: 'next', w: w, at: a, ymd: ymd };
+      }
+    }
+    return cur || nxt;
+  }
+
+  // ------------------------------------------------------------------------------------------------ news
+  // MFFU Tier-1 = FOMC (decision + minutes), the jobs report (NFP), CPI (docs/ACCOUNT_RULES.md). Builder accounts (Zlarior's evals,
+  // ATLAS funded) are news-unrestricted and trade through; a Rapid FUNDED account must be flat with no orders 2 min before to 2 min
+  // after (the bot: 3 min before to 2.5 min after).
+  var T1 = /\b(fomc|nfp)\b|non-farm|payroll|jobs report|\bcpi\b|consumer inflation|fed minutes|minutes/i;
+  var RAPID_PRE = 180, RAPID_POST = 150;
+  function tierOf(ev) {
+    var k = str(ev.kind).toLowerCase(), title = str(ev.title || ev.event);
+    if (/^(fomc|nfp|cpi|minutes)$/.test(k) || (!k && T1.test(title)) || (k === 'other' && /fomc minutes/i.test(title))) return { t: 1, label: 'TIER 1' };
+    if (str(ev.impact) === 'high') return { t: 2, label: 'HIGH' };
+    return { t: 3, label: 'MEDIUM' };
+  }
+  /** econ_calendar.json (news_week.json as the fallback) -> [{at, ymd, hm, title, tier, src}] sorted */
+  function newsEvents(econ, week) {
+    var src = arr(econ && econ.events).length ? econ.events : arr(week && week.events), out = [], seen = {};
+    src.forEach(function (e) {
+      if (!isObj(e)) return;
+      var mod = modOf(e.time), at = mod == null ? null : etEpoch(e.date, mod);
+      if (at == null) return;
+      var key = e.date + e.time + str(e.title).toLowerCase(); if (seen[key]) return; seen[key] = 1;
+      out.push({ at: at, ymd: e.date, hm: hmOf(mod), title: str(e.title), tier: tierOf(e), impact: str(e.impact), src: str(e.src) });
+    });
+    out.sort(function (a, b) { return a.at - b.at || a.tier.t - b.tier.t; });
+    return out;
+  }
+  /** the hub's typical move for an event (hubs/news.json today[] 'Fri Dec 04 08:30 ET - Jobs report (NFP)') */
+  function typicalMove(hub, ev) {
+    var rows = arr(hub && hub.today), m = /^\d{4}-(\d{2})-(\d{2})$/.exec(ev.ymd); if (!m) return null;
+    var tag = MON[+m[1] - 1] + ' ' + m[2] + ' ' + ev.hm;
+    for (var i = 0; i < rows.length; i += 1) {
+      var k = str(rows[i] && rows[i].k);
+      if (k.indexOf(tag) < 0) continue;
+      var w = /60-min run p50 (\d+) pts \(\$([\d,]+)\/MNQ\)/.exec(str(rows[i].why));
+      if (w) return { pts: +w[1], usd: +w[2].replace(/,/g, ''), n: (/^(\d+) past/.exec(str(rows[i].why)) || [])[1] || null };
+    }
+    return null;
+  }
+  /** the live news state: {state: 'in'|'soon'|null, ev, left} ('in' = a Tier-1 inside the Rapid window, 'soon' = any release in 15 min) */
+  function newsState(evs, t) {
+    for (var i = 0; i < evs.length; i += 1) {
+      var e = evs[i];
+      if (e.tier.t === 1 && t >= e.at - RAPID_PRE && t < e.at + RAPID_POST) return { state: 'in', ev: e, left: e.at + RAPID_POST - t, to: e.at - t };
+    }
+    for (var j = 0; j < evs.length; j += 1) {
+      var f = evs[j];
+      if (f.at > t && f.at - t <= 900) return { state: 'soon', ev: f, to: f.at - t };
+    }
+    return { state: null };
+  }
+
+  // ------------------------------------------------------------------------------------------------ levels ladder
+  /** the live price: {price, t, src} from the page feed, else the PC glance (level - dist), else the liquidity hub / brief (with age) */
+  function livePrice(feed, liq, brief) {
+    feed = isObj(feed) ? feed : {};
+    var home = isObj(feed.home) ? feed.home : feed, lite = isObj(feed.lite) ? feed.lite : null;
+    if (num(feed.price) && num(feed.price_t)) return { price: num(feed.price), t: num(feed.price_t), src: 'PC price' };
+    if (lite && num(lite.price) && num(lite.t)) return { price: num(lite.price), t: num(lite.t), src: 'PC price' };
+    var map = isObj(home.board) && isObj(home.board.map) ? home.board.map : null;
+    if (map && num(map.price) && num(map.t)) return { price: num(map.price), t: num(map.t), src: 'PC price' };
+    var g = glance(home);
+    if (g) {
+      var bots = arr(g.bots);
+      for (var i = 0; i < bots.length; i += 1) {
+        var lv = arr(bots[i] && bots[i].lv)[0];
+        if (lv && num(lv[1]) != null && num(lv[2]) != null) return { price: num(lv[1]) - num(lv[2]), t: g.t, src: 'PC bot levels' };
+      }
+    }
+    if (liq && num(liq.price)) return { price: num(liq.price), t: parseT(liq.asof), src: 'last close (liquidity map)' };
+    var mk = brief && brief.market;
+    if (mk && num(mk.last)) return { price: num(mk.last), t: parseT(brief.data && brief.data.bars_to ? brief.data.bars_to + ' ET' : brief.built_at), src: 'last close (brief)' };
+    return null;
+  }
+  function glance(home) {
+    var pc = home && home.live && home.live.pc;
+    var g = pc && pc.glance;
+    if (!isObj(g)) return null;
+    var ago = num(g.t_ago_min) != null ? num(g.t_ago_min) : num(pc.t_ago_min);
+    return { bots: arr(g.bots), t: num(g.t) || (ago != null && num(home.generated_t) ? num(home.generated_t) - ago * 60 : (ago != null ? Math.floor(Date.now() / 1000) - ago * 60 : null)) };
+  }
+  /** rows for the ladder (newest source wins per name; the bots' sweep levels first), sorted high -> low, the price row inside */
+  function ladder(px, brief, liq, home, nowT) {
+    var rows = [], seen = {};
+    function add(name, price, src, t, kind) {
+      price = num(price); if (price == null || !(price > 0)) return;
+      var key = name.toLowerCase().replace(/[^a-z]/g, '') + '|' + Math.round(price * 4);
+      if (seen[key]) return; seen[key] = 1;
+      rows.push({ name: name, price: price, src: src, t: t, kind: kind });
+    }
+    var g = glance(home || {});
+    if (g) g.bots.forEach(function (b) {
+      if (!isObj(b) || HIDE.test(str(b.id) + str(b.name))) return;
+      arr(b.lv).forEach(function (l) { if (l && l.length >= 2) add(str(l[0]), l[1], (/^lit/i.test(str(b.id)) ? 'LIT' : 'ATLAS') + ' watch', g.t, 'sweep'); });
+    });
+    var mk = isObj(brief && brief.market) ? brief.market : null, bt = brief ? parseT(brief.built_at) : null;
+    if (mk) {
+      var pd = mk.prior_day;
+      if (isObj(pd)) { add('Prior day high', pd.high, 'brief · ' + dayLabel(pd.day), bt, 'pd'); add('Prior day low', pd.low, 'brief · ' + dayLabel(pd.day), bt, 'pd'); }
+      var on = mk.overnight;
+      if (isObj(on)) { add('Overnight high', on.high, 'brief · overnight', bt, 'on'); add('Overnight low', on.low, 'brief · overnight', bt, 'on'); }
+      arr(mk.levels).forEach(function (l) {
+        var nm = { PWH: 'Prior week high', PWL: 'Prior week low', PDH: 'Prior day high', PDL: 'Prior day low', ONH: 'Overnight high', ONL: 'Overnight low' }[str(l && l.name)];
+        if (nm) add(nm, l.price, 'brief', bt, /^PW/.test(l.name) ? 'pw' : 'pd');
+      });
+    }
+    if (liq && px) {
+      var lt = parseT(liq.asof), near = arr(liq.levels).filter(function (l) { return isObj(l) && num(l.price); })
+        .sort(function (a, b) { return Math.abs(a.price - px.price) - Math.abs(b.price - px.price); });
+      var up = 0, dn = 0;
+      near.forEach(function (l) {
+        var above = l.price >= px.price;
+        if ((above && up >= 2) || (!above && dn >= 2)) return;
+        if (/^(RND)$/.test(str(l.kind))) return;        // round numbers add noise, not information
+        above ? up += 1 : dn += 1;
+        add(str(l.name).replace(/^./, function (c) { return c.toUpperCase(); }), l.price, 'liquidity map', lt, 'liq');
+      });
+    }
+    rows.sort(function (a, b) { return b.price - a.price; });
+    if (px) {
+      rows.forEach(function (r) { r.dist = r.price - px.price; });
+      // keep it compact: the 5 nearest each side
+      var above = rows.filter(function (r) { return r.dist >= 0; }).slice(-5), below = rows.filter(function (r) { return r.dist < 0; }).slice(0, 5);
+      rows = above.concat([{ name: 'NQ now', price: px.price, src: px.src, t: px.t, kind: 'price', dist: 0 }]).concat(below);
+    }
+    rows.forEach(function (r) { r.age = r.t != null && nowT ? nowT - r.t : null; });
+    return rows;
+  }
+
+  // ------------------------------------------------------------------------------------------------ regime, VIX band, bias
+  function regime(lr) {
+    if (!isObj(lr)) return null;
+    var word = str(lr.regime).toUpperCase() || '-';
+    var why = [];
+    if (num(lr.atr_today) != null && num(lr.atr_normal) != null) why.push('5m swings ' + lr.atr_today + ' pts vs normal ' + lr.atr_normal + ' (' + (num(lr.atr_ratio) || (lr.atr_today / lr.atr_normal).toFixed(2)) + 'x)');
+    if (num(lr.tpw) != null) why.push('LIT ' + lr.tpw + ' trades/wk vs ' + (lr.design_lo || 2) + '-' + (lr.design_hi || 4) + ' designed');
+    return { word: word, tone: /calm|normal/i.test(word) ? 'ok' : /busy|wild|hot/i.test(word) ? 'warn' : 'mid', why: why.join('; '), line: str(lr.line), asof: str(lr.asof), t: parseT(lr.built) || parseT(lr.asof) };
+  }
+  function vixBand(brief) {
+    var v = brief && brief.market && brief.market.vix;
+    if (!isObj(v) || num(v.value) == null) return null;
+    var band = str(v.band) || '-', mv = num(v.day_move_pts);
+    return { value: num(v.value), band: band.toUpperCase(), tone: /low|normal|calm/i.test(band) ? 'ok' : /high|extreme/i.test(band) ? 'bad' : 'warn',
+      move: mv, why: mv != null ? 'LIT target = the 18:00 open ' + String.fromCharCode(177) + ' ' + fmtPts(mv) + ' (' + fmtUsd(mv * MNQ) + '/MNQ); at least 1.5R, banked at 8R' : 'sets the LIT target (one VIX day move)',
+      date: str(v.date), vxn: brief.market.vxn && num(brief.market.vxn.value) };
+  }
+  function biasCard(bias, brief) {
+    var b = brief && brief.bias, call = b ? str(b.call) : '', works = b ? b.works === true : false;
+    if (b) {
+      var word = works && call && call !== 'none' ? call.toUpperCase() : 'NO EDGE';
+      var m = b.measured && b.measured['2021-25'];
+      var why = m ? 'Overnight-move rule hit ' + m.hit_pct + '% of ' + m.n + ' days (2021-25): no better than a coin. Context only.' : str(b.verdict).slice(0, 140);
+      if (works && call !== 'none') why = str(b.rule).slice(0, 140);
+      return { word: word, tone: word === 'NO EDGE' ? 'mid' : 'ok', why: why, date: str(brief.day), t: parseT(brief.built_at) };
+    }
+    if (isObj(bias)) {
+      return { word: (bias.placeholder ? 'PLACEHOLDER ' : '') + str(bias.bias), tone: 'mid', why: 'Not researched, not a trade signal (' + (bias.conf || 0) + '% confidence).', date: str(bias.day), t: parseT(bias.made) };
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------------------------------------ week ahead, CME calendar, banners
+  function week(wa, econ, cal, t, evs) {
+    var today = tradeDay(t), out = [], d = today, guard = 0;
+    while (out.length < 5 && guard < 14) {
+      guard += 1;
+      var w = wdOf(d);
+      if (w !== 0 && w !== 6) {
+        var info = dayInfo(d, cal), items = [];
+        evs.forEach(function (e) { if (e.ymd === d && e.tier.t <= 2) items.push({ icon: e.tier.t === 1 ? 'T1' : 'HI', text: e.hm + ' ' + e.title, tone: e.tier.t === 1 ? 'bad' : 'warn' }); });
+        arr(wa && wa.days).forEach(function (x) {
+          if (!x || x.day !== d) return;
+          arr(x.events).forEach(function (e) {
+            var tx = str(e.what); if (!tx || HIDE.test(tx) || /non-farm|cpi|fomc/i.test(tx)) return;   // the calendar already has the releases
+            items.push({ icon: str(e.emoji).slice(0, 4) || '*', text: (e.t ? e.t + ' ' : '') + tx, tone: 'mid' });
+          });
+        });
+        arr(wa && wa.reminders).forEach(function (r) { if (r && r.day === d && !HIDE.test(str(r.what))) items.push({ icon: str(r.emoji).slice(0, 4) || '*', text: str(r.what), tone: 'gold' }); });
+        arr(cal && cal.days).forEach(function (x) { if (x && x.day === d && x.roll && !items.some(function (i) { return /roll/i.test(i.text); })) items.push({ icon: 'R', text: 'Contract roll (hands-free)', tone: 'gold' }); });
+        if (info.market === 'early') items.unshift({ icon: '½', text: 'Half day: halt ' + hmOf(info.halt) + ', no new entry after ' + hmOf(info.halt - 15), tone: 'warn' });
+        if (info.market === 'closed') items.unshift({ icon: 'X', text: 'CME closed', tone: 'bad' });
+        out.push({ ymd: d, label: dayLabel(d), wd: WDN[w], dnum: +d.slice(8), today: d === today, market: info.market, items: items });
+      }
+      d = addDays(d, 1);
+    }
+    return out;
+  }
+  function holidays(cal, t) {
+    var today = tradeDay(t);
+    return arr(cal && cal.days).filter(function (x) { return x && x.day >= today && (x.market === 'early' || x.market === 'closed'); })
+      .map(function (x) { return { ymd: x.day, text: dayLabel(x.day) + ': ' + (x.market === 'closed' ? 'CME closed, no session' : 'half day, halt ' + str(x.halt) + ' ET') }; });
+  }
+  /** banners: the contract roll (from the evening before its day) and half / closed days, when within 7 days */
+  function banners(cal, wa, t) {
+    var out = [], today = tradeDay(t), lim = addDays(today, 7), sm = cal && cal.summary;
+    var roll = sm && sm.roll_day, from = '', to = '';
+    arr(wa && wa.reminders).forEach(function (r) { var m = /(MNQ\s*\d{2}-\d{2})\s*(?:->|→)\s*(?:MNQ\s*)?(\d{2}-\d{2})/.exec(str(r && r.what)); if (m) { from = m[1]; to = 'MNQ ' + m[2]; if (!roll) roll = r.day; } });
+    if (roll && roll >= today && roll <= lim) {
+      var eve = addDays(roll, -1), at = etEpoch(eve, 1080);
+      out.push({ k: 'roll', tone: 'gold', at: at, title: 'CONTRACT ROLL ' + dayLabel(eve) + ' evening',
+        text: (from ? from + ' -> ' + to : 'MNQ Dec -> Mar') + ': the ' + dayLabel(roll) + ' session (opens ' + dayLabel(eve) + ' 18:00 ET) trades the new contract. The bot switches by itself.' });
+    }
+    arr(cal && cal.days).forEach(function (x) {
+      if (!x || x.day < today || x.day > lim) return;
+      if (x.market === 'early') out.push({ k: 'half', tone: 'warn', title: 'HALF DAY ' + dayLabel(x.day), text: 'CME halts ' + str(x.halt) + ' ET: no new entry after ' + hmOf(modOf(x.halt) - 15) + ', everything flat 5 min before.' });
+      if (x.market === 'closed') out.push({ k: 'closed', tone: 'bad', title: 'CME CLOSED ' + dayLabel(x.day), text: 'No session, no trades.' });
+    });
+    return out;
+  }
+
+  var CORE = { et: et, etEpoch: etEpoch, tradeDay: tradeDay, dayInfo: dayInfo, marketNow: marketNow, nextSession: nextSession, botWindows: botWindows,
+    nextWindow: nextWindow, tierOf: tierOf, newsEvents: newsEvents, typicalMove: typicalMove, newsState: newsState, livePrice: livePrice, ladder: ladder,
+    regime: regime, vixBand: vixBand, biasCard: biasCard, week: week, holidays: holidays, banners: banners, parseT: parseT, ageText: ageText, dur: dur };
+
+  // ------------------------------------------------------------------------------------------------ DOM helpers
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function srcLine(text, t, now) { return el('p', 'xm-src', text + (t != null ? ' · ' + ageText(now - t) : '')); }
+  function card(cls, title, pill) {
+    var c = el('section', 'xm-card ' + cls), h = el('header', 'xm-h');
+    h.appendChild(el('h3', null, title)); if (pill) h.appendChild(pill);
+    c.appendChild(h); return c;
+  }
+  function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
+  function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
+
+  // ------------------------------------------------------------------------------------------------ the clock ring
+  var R0 = 92, CX = 110, CY = 110;
+  function ang(mod) { return ((mod - 1080 + 1440) % 1440) / 1440 * 2 * Math.PI; }   // 18:00 at the top, clockwise
+  function pt(r, a) { return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+  function arcPath(r, m0, m1) {
+    var a0 = ang(m0), span = ((m1 - m0 + 1440) % 1440 || 1440) / 1440 * 2 * Math.PI, a1 = a0 + span - 0.0001;
+    var p0 = pt(r, a0), p1 = pt(r, a1);
+    return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + (span > Math.PI ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
+  }
+  function ring(S) {
+    var svg = sv('svg', { viewBox: '0 0 220 220', 'class': 'xm-ring', role: 'img', 'aria-label': 'Session clock, ET' });
+    var defs = sv('defs', {}), f = sv('filter', { id: 'xmglow', x: '-50%', y: '-50%', width: '200%', height: '200%' });
+    f.appendChild(sv('feGaussianBlur', { stdDeviation: '2.6', result: 'b' }));
+    var mg = sv('feMerge', {}); mg.appendChild(sv('feMergeNode', { 'in': 'b' })); mg.appendChild(sv('feMergeNode', { 'in': 'SourceGraphic' })); f.appendChild(mg); defs.appendChild(f);
+    var rg = sv('radialGradient', { id: 'xmcore' }); rg.appendChild(sv('stop', { offset: '0%', 'stop-color': '#2a1a44' })); rg.appendChild(sv('stop', { offset: '100%', 'stop-color': '#07050b' })); defs.appendChild(rg);
+    svg.appendChild(defs);
+    svg.appendChild(sv('circle', { cx: CX, cy: CY, r: 104, fill: 'url(#xmcore)', stroke: '#3e255e', 'stroke-width': 1 }));
+    svg.appendChild(sv('circle', { cx: CX, cy: CY, r: R0, fill: 'none', stroke: '#1d1729', 'stroke-width': 11 }));
+    var col = { asia: '#9d59ee', london: '#f1c14b', ny: '#77db89', 'break': '#ff6b81' };
+    SESS.forEach(function (s) { svg.appendChild(sv('path', { d: arcPath(R0, s.from, s.to), stroke: col[s.k], 'stroke-width': s.k === 'break' ? 5 : 9, fill: 'none', opacity: s.k === 'break' ? 0.55 : 0.82, 'class': 'xm-arc xm-arc-' + s.k })); });
+    svg.appendChild(sv('path', { d: arcPath(R0 + 7, 570, 960), stroke: '#77db89', 'stroke-width': 2, fill: 'none', opacity: 0.9 }));   // RTH 09:30-16:00
+    // bot windows (inner rings): LIT gold, ATLAS mint
+    var lanes = { LIT: 74, ATLAS: 64 };
+    S.wins.forEach(function (w) { svg.appendChild(sv('path', { d: arcPath(lanes[w.bot] || 64, w.from, w.to), stroke: w.bot === 'LIT' ? '#f1c14b' : '#77db89', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', opacity: 0.75 })); });
+    // the half-day halt (dark from the halt to 17:00)
+    if (S.mk && S.mk.info && S.mk.info.halt != null) svg.appendChild(sv('path', { d: arcPath(R0, S.mk.info.halt, 1020), stroke: '#000', 'stroke-width': 11, fill: 'none', opacity: 0.75 }));
+    // hour ticks + labels
+    [1080, 120, 480, 570, 960, 1020].forEach(function (m) {
+      var a = ang(m), p0 = pt(R0 - 8, a), p1 = pt(R0 + 6, a);
+      svg.appendChild(sv('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: '#5b4a78', 'stroke-width': 1 }));
+    });
+    [[1080, '18:00'], [120, '02'], [480, '08'], [960, '16']].forEach(function (x) {
+      var q = pt(50, ang(x[0])), lb = sv('text', { x: q[0].toFixed(1), y: (q[1] + 3).toFixed(1), 'text-anchor': 'middle', 'class': 'xm-tk' });
+      lb.textContent = x[1]; svg.appendChild(lb);
+    });
+    // flat 15:55 tick
+    var fa = ang(955), f0 = pt(58, fa), f1 = pt(80, fa);
+    svg.appendChild(sv('line', { x1: f0[0], y1: f0[1], x2: f1[0], y2: f1[1], stroke: '#ff6b81', 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }));
+    // today's releases: red / gold dots on the outer edge
+    S.evs.forEach(function (e) {
+      if (tradeDay(e.at) !== S.today) return;
+      var p = pt(R0 + 11, ang(et(e.at).mod));
+      svg.appendChild(sv('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: e.tier.t === 1 ? 4 : 3, fill: e.tier.t === 1 ? '#ff6b81' : '#f1c14b', filter: 'url(#xmglow)' }));
+    });
+    // the needle
+    var g = sv('g', { 'class': 'xm-needle' });
+    g.appendChild(sv('line', { x1: CX, y1: CY - 40, x2: CX, y2: CY - R0 - 9, stroke: '#f6e7b8', 'stroke-width': 2.2, 'stroke-linecap': 'round', filter: 'url(#xmglow)' }));
+    g.appendChild(sv('circle', { cx: CX, cy: CY - R0, r: 5.5, fill: '#f1c14b', stroke: '#000', 'stroke-width': 1.5, filter: 'url(#xmglow)' }));
+    svg.appendChild(g);
+    return { svg: svg, needle: g };
+  }
+
+  // ------------------------------------------------------------------------------------------------ the cards
+  function clockCard(S, refs) {
+    var c = card('xm-clock', 'Session clock', refs.clockPill = pill('ET', 'mid'));
+    var wrap = el('div', 'xm-ringwrap'), r = ring(S);
+    wrap.appendChild(r.svg); refs.needle = r.needle;
+    var mid = el('div', 'xm-mid');
+    refs.etNow = mid.appendChild(el('b', 'xm-now', '--:--'));
+    refs.sessName = mid.appendChild(el('span', 'xm-sess', ''));
+    wrap.appendChild(mid); c.appendChild(wrap);
+    var rows = el('div', 'xm-rows');
+    var a = rows.appendChild(el('div', 'xm-row')); a.appendChild(el('span', 'k', 'Next session')); refs.nextSess = a.appendChild(el('b', 'v', '-'));
+    var b = rows.appendChild(el('div', 'xm-row')); b.appendChild(el('span', 'k', 'Bot window')); refs.nextWin = b.appendChild(el('b', 'v', '-'));
+    c.appendChild(rows);
+    var key = el('div', 'xm-key');
+    [['asia', 'Asia 18-02'], ['london', 'London 02-08'], ['ny', 'New York 08-17'], ['lit', 'LIT window'], ['atlas', 'ATLAS windows'], ['news', 'release']].forEach(function (k) {
+      var s = el('span', 'xm-k xm-k-' + k[0]); s.appendChild(el('i')); s.appendChild(document.createTextNode(k[1])); key.appendChild(s);
+    });
+    c.appendChild(key);
+    var wl = el('p', 'xm-src');
+    var names = {}; S.wins.forEach(function (w) { (names[w.name] = names[w.name] || []).push(hmOf(w.from) + '-' + hmOf(w.to)); });
+    var parts = []; for (var n in names) if (Object.prototype.hasOwnProperty.call(names, n)) parts.push(n.replace(/\s*\(LIT\)/, '') + ' ' + names[n].join(', '));
+    wl.textContent = (parts.length ? 'Entry windows ET: ' + parts.join(' · ') + '. Flat 15:55. ' : 'Entry windows: brief.json not loaded. ') + (S.brief ? 'Source: brief ' + dayLabel(S.brief.day) : '');
+    c.appendChild(wl);
+    return c;
+  }
+
+  function newsCard(S, refs) {
+    var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
+    var c = card('xm-news', 'Next news', pill(up.length ? up.length + ' ahead' : 'none', up.length ? 'mid' : 'ok'));
+    refs.newsCd = [];
+    if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar window (to ' + dayLabel(str(S.econ && S.econ.to)) + ').' : 'No calendar loaded: econ_calendar.json and news_week.json were not reached.');
+    var list = el('div', 'xm-nlist');
+    up.forEach(function (e) {
+      var n = el('article', 'xm-n t' + e.tier.t);
+      var top = el('div', 'xm-ntop');
+      top.appendChild(el('span', 'xm-tier', e.tier.label));
+      top.appendChild(el('span', 'xm-when', dayLabel(e.ymd) + ' ' + e.hm + ' ET'));
+      n.appendChild(top);
+      n.appendChild(el('b', 'xm-ntitle', e.title));
+      var cd = n.appendChild(el('div', 'xm-cd', ''));
+      refs.newsCd.push({ node: cd, ev: e, card: n });
+      var mv = typicalMove(S.hubNews, e);
+      if (mv) n.appendChild(el('p', 'xm-mv', 'Usual first hour: ' + fmtUsd(mv.usd) + '/MNQ (' + mv.pts + ' pts, median' + (mv.n ? ' of ' + mv.n : '') + ')'));
+      n.appendChild(el('p', 'xm-rule', e.tier.t === 1 ? 'Zlarior + ATLAS (Builder) trade through, normal stop. Rapid funded: flat + no orders ' + hmClock(e.at - RAPID_PRE) + '-' + hmClock(e.at + RAPID_POST) + ' (MFFU rule 2 min each side).' : 'Not Tier 1: every bot trades through with its normal stop.'));
+      list.appendChild(n);
+    });
+    c.appendChild(list);
+    c.appendChild(srcLine('Calendar ' + (S.econ ? str(S.econ.built) : 'news_week ' + str(S.newsWeek && S.newsWeek.built)) + (S.hubNews ? ' · moves: news hub ' + str(S.hubNews.asof) : ''), S.econT, S.now()));
+    return c;
+  }
+  function hmClock(t) { var p = et(t); return pad(p.h) + ':' + pad(p.mi) + (p.s ? ':' + pad(p.s) : ''); }
+
+  function levelsCard(S) {
+    var px = S.px, rows = ladder(px, S.brief, S.liq, S.home, S.now());
+    var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', px && px.t != null && S.now() - px.t < 1800 ? 'ok' : 'warn'));
+    if (!rows.length) return noData(c, 'No levels: brief.json and the liquidity map were not reached, and the PC has not posted its levels.');
+    var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
+    var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
+    rows.forEach(function (r) {
+      var row = el('div', 'xm-lv ' + (r.kind === 'price' ? 'now' : r.dist == null ? '' : r.dist >= 0 ? 'up' : 'dn') + (r.kind === 'sweep' ? ' sweep' : ''));
+      row.setAttribute('role', 'listitem');
+      row.appendChild(el('span', 'xm-lp', fmtPx(r.price)));
+      var mid = el('span', 'xm-lm'); mid.appendChild(el('b', null, r.name));
+      mid.appendChild(el('span', null, r.src + (r.age != null && r.kind !== 'price' ? ' · ' + ageText(r.age) : '')));
+      row.appendChild(mid);
+      if (r.kind === 'price') row.appendChild(el('span', 'xm-ld', px.t != null ? ageText(S.now() - px.t) : ''));
+      else if (r.dist != null) {
+        var d = el('span', 'xm-ld'); d.appendChild(el('b', null, (r.dist >= 0 ? '+' : '-') + fmtUsd(Math.abs(r.dist) * MNQ).replace('-', ''))); d.appendChild(el('span', null, fmtPts(r.dist)));
+        var bar = el('i', 'xm-bar'); bar.style.width = Math.max(4, Math.round(Math.abs(r.dist) / maxd * 100)) + '%'; d.appendChild(bar);
+        row.appendChild(d);
+      }
+      lad.appendChild(row);
+    });
+    c.appendChild(lad);
+    c.appendChild(el('p', 'xm-src', '$ per MNQ ($2 a point). Price: ' + (px ? px.src + (px.t != null ? ', ' + ageText(S.now() - px.t) : '') : 'none') + '. Gold = the bots\' own sweep levels (PC). Futures only (NQ1! / NinjaTrader).'));
+    return c;
+  }
+
+  function regimeCard(S) {
+    var c = card('xm-regime', 'Regime and target');
+    var g = el('div', 'xm-chips'), any = false;
+    function chip(label, o, extra) {
+      var x = el('div', 'xm-chip ' + (o ? o.tone : 'mid'));
+      x.appendChild(el('span', 'xm-cl', label));
+      x.appendChild(el('b', 'xm-cv', o ? o.word : 'no data'));
+      x.appendChild(el('p', 'xm-cw', o ? o.why : 'file not reached'));
+      if (o && extra) x.appendChild(el('p', 'xm-cw dim', extra));
+      x.appendChild(el('p', 'xm-src', o ? 'as of ' + (o.date || '-') + (o.t != null ? ' · ' + ageText(S.now() - o.t) : '') : ''));
+      g.appendChild(x); if (o) any = true;
+    }
+    var r = regime(S.lr);
+    chip('LIT regime', r, r && r.line);
+    var v = vixBand(S.brief);
+    chip('VIX band', v && { word: v.value.toFixed(2) + ' ' + v.band, tone: v.tone, why: v.why, date: v.date, t: parseT(v.date) }, v && v.vxn ? 'VXN (Nasdaq vol) ' + v.vxn.toFixed(2) : '');
+    var b = biasCard(S.bias, S.brief);
+    chip('Bias', b, '');
+    c.appendChild(g);
+    if (!any) c.appendChild(el('p', 'xm-none', 'No regime, VIX or bias file reached.'));
+    return c;
+  }
+
+  function weekCard(S) {
+    var days = week(S.wa, S.econ, S.cal, S.now(), S.evs);
+    var c = card('xm-week', 'Week ahead');
+    var strip = el('div', 'xm-strip');
+    days.forEach(function (d) {
+      var x = el('div', 'xm-day ' + d.market + (d.today ? ' today' : '') + (d.items.some(function (i) { return i.tone === 'bad'; }) ? ' hot' : ''));
+      var h = el('div', 'xm-dh'); h.appendChild(el('span', null, d.wd)); h.appendChild(el('b', null, String(d.dnum))); x.appendChild(h);
+      if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
+      d.items.slice(0, 4).forEach(function (i) { var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, i.icon)); p.appendChild(document.createTextNode(i.text)); x.appendChild(p); });
+      strip.appendChild(x);
+    });
+    c.appendChild(strip);
+    var hol = holidays(S.cal, S.now());
+    if (hol.length) { var hl = el('div', 'xm-hol'); hl.appendChild(el('b', null, 'CME calendar')); hol.forEach(function (h) { hl.appendChild(el('p', null, h.text)); }); c.appendChild(hl); }
+    var srcs = [];
+    if (S.wa) srcs.push('week plan ' + str(S.wa.made));
+    if (S.cal) srcs.push('December plan ' + str(S.cal.made) + ' (CME posts holiday hours ~2 weeks ahead)');
+    if (S.econ) srcs.push('calendar ' + str(S.econ.built));
+    c.appendChild(el('p', 'xm-src', srcs.length ? srcs.join(' · ') : 'weekahead.json / december.json not reached'));
+    return c;
+  }
+
+  function healthLine(S) {
+    var h = S.health; if (!isObj(h)) return null;
+    var p = el('p', 'xm-health ' + (str(h.status) || 'amber'));
+    p.appendChild(el('b', null, 'Data ' + (str(h.status) || '?').toUpperCase() + ': '));
+    p.appendChild(document.createTextNode(str(h.say) + ' (checked ' + str(h.built) + ')'));
+    return p;
+  }
+
+  // ------------------------------------------------------------------------------------------------ data
+  var FILES = { brief: 'brief.json', econ: 'econ_calendar.json', newsWeek: 'news_week.json', wa: 'weekahead.json', cal: 'december.json', lr: 'lit_regime.json', bias: 'bias.json', liq: 'hubs/liquidity.json', hubNews: 'hubs/news.json', health: 'data_health.json' };
+  function load(base) {
+    var early = window.NQ_EARLY && window.NQ_EARLY.json ? window.NQ_EARLY.json : {};
+    var keys = Object.keys(FILES), out = {};
+    return Promise.all(keys.map(function (k) {
+      var f = FILES[k], pre = early['./' + f];
+      var p = pre && typeof pre.then === 'function' ? pre : (typeof fetch === 'function' ? fetch(base + f, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null));
+      return p.then(function (j) { out[k] = isObj(j) ? j : null; }, function () { out[k] = null; });
+    })).then(function () { return out; });
+  }
+
+  // ------------------------------------------------------------------------------------------------ mount
+  function skeleton(root) {
+    clear(root);
+    var g = el('div', 'xm-grid');
+    for (var i = 0; i < 4; i += 1) { var s = el('section', 'xm-card xm-skel'); s.appendChild(el('i')); s.appendChild(el('i')); s.appendChild(el('i')); g.appendChild(s); }
+    root.appendChild(g);
+  }
+  function build(root, D, opt) {
+    var t0 = opt.now0, w0 = Date.now() / 1000;
+    var S = {
+      now: function () { return t0 != null ? t0 + (Date.now() / 1000 - w0) : Date.now() / 1000; },
+      brief: D.brief, econ: D.econ, newsWeek: D.newsWeek, wa: D.wa, cal: D.cal, lr: D.lr, bias: D.bias, liq: D.liq, hubNews: D.hubNews, health: D.health,
+      home: D.home || null, demo: !!opt.demo
+    };
+    S.econT = D.econ ? parseT(D.econ.built) : D.newsWeek ? parseT(D.newsWeek.built) : null;
+    S.evs = newsEvents(D.econ, D.newsWeek);
+    S.wins = botWindows(D.brief);
+    S.px = livePrice(D.feed || {}, D.liq, D.brief);
+    var now = S.now(); S.today = tradeDay(now); S.mk = marketNow(now, D.cal);
+    clear(root);
+    root.classList.add('xm-root');
+    var refs = {};
+    var head = el('header', 'xm-top');
+    var ht = el('h2', 'xm-title'); ht.appendChild(document.createTextNode('MARKET ')); ht.appendChild(el('b', null, 'DECK')); head.appendChild(ht);
+    if (S.demo) head.appendChild(pill('DEMO DATA', 'warn'));
+    root.appendChild(head);
+    banners(D.cal, D.wa, now).forEach(function (b) {
+      var x = el('div', 'xm-banner ' + b.tone + ' ' + b.k);
+      x.appendChild(el('b', null, b.title)); x.appendChild(el('span', null, b.text));
+      if (b.at) { refs.rollCd = x.appendChild(el('em', null, '')); refs.rollAt = b.at; }
+      root.appendChild(x);
+    });
+    refs.band = root.appendChild(el('div', 'xm-band', ''));
+    refs.band.setAttribute('role', 'status'); refs.band.setAttribute('aria-live', 'polite');
+    var grid = el('div', 'xm-grid');
+    grid.appendChild(clockCard(S, refs));
+    grid.appendChild(newsCard(S, refs));
+    grid.appendChild(levelsCard(S));
+    root.appendChild(grid);
+    // below the first screen: drawn when the main thread is free
+    var later = window.requestIdleCallback || function (f) { return setTimeout(f, 60); };
+    later(function () {
+      grid.appendChild(regimeCard(S));
+      grid.appendChild(weekCard(S));
+      var hl = healthLine(S); if (hl) root.appendChild(hl);
+      root.appendChild(el('p', 'xm-foot', 'Display only: nothing here places or changes a trade. Times ET. Every number shows its file and age.'));
+    });
+    function tick() {
+      var t = S.now(), p = et(t), mk = marketNow(t, D.cal);
+      refs.etNow.textContent = pad(p.h) + ':' + pad(p.mi) + ':' + pad(p.s);
+      refs.sessName.textContent = mk.open ? (mk.sess ? mk.sess.name : '') + ' session' : 'Closed: ' + mk.closedWhy;
+      refs.clockPill.textContent = (mk.open ? 'OPEN' : 'CLOSED') + ' · ET';
+      refs.clockPill.className = 'xm-pill ' + (mk.open ? 'ok' : 'bad');
+      refs.needle.setAttribute('transform', 'rotate(' + (ang(p.mod + p.s / 60) * 180 / Math.PI).toFixed(2) + ' ' + CX + ' ' + CY + ')');
+      var ns = nextSession(t, D.cal);
+      refs.nextSess.textContent = ns ? ns.name + ' in ' + dur(ns.at - t) + (ns.at - t > 72000 ? ' (' + dayLabel(et(ns.at).ymd) + ' ' + hmOf(et(ns.at).mod) + ')' : '') : '-';
+      var nw = nextWindow(t, S.wins, D.cal);
+      refs.nextWin.textContent = !nw ? 'no window data' : nw.state === 'open' ? nw.w.bot + ' open · ' + dur(nw.end - t) + ' left' : nw.w.bot + ' opens in ' + dur(nw.at - t) + ' (' + hmOf(nw.w.from) + ')';
+      refs.nextWin.className = 'v ' + (nw && nw.state === 'open' ? 'on' : '');
+      (refs.newsCd || []).forEach(function (x) {
+        var d = x.ev.at - t;
+        if (x.ev.tier.t === 1 && d <= RAPID_PRE && d > -RAPID_POST) { x.node.textContent = d > 0 ? 'IN THE WINDOW · out in ' + dur(d) : 'RELEASED · window ends in ' + dur(RAPID_POST + d); x.card.className = 'xm-n t1 live'; }
+        else if (d > 0) { x.node.textContent = 'in ' + dur(d); x.card.className = 'xm-n t' + x.ev.tier.t + (d < 900 ? ' soon' : ''); }
+        else { x.node.textContent = 'released ' + dur(-d) + ' ago'; x.card.className = 'xm-n t' + x.ev.tier.t + ' past'; }
+      });
+      var st = newsState(S.evs, t);
+      if (st.state === 'in') {
+        refs.band.className = 'xm-band in';
+        refs.band.textContent = 'NEWS WINDOW · ' + st.ev.title + ' ' + st.ev.hm + ' ET · ' + (st.to > 0 ? 'in ' + dur(st.to) : 'out ' + dur(-st.to)) + ' · Rapid funded flat; Zlarior + ATLAS trade through';
+      } else if (st.state === 'soon') {
+        refs.band.className = 'xm-band soon';
+        refs.band.textContent = 'News in ' + dur(st.to) + ' · ' + st.ev.title + ' ' + st.ev.hm + ' ET (' + st.ev.tier.label + ')';
+      } else { refs.band.className = 'xm-band'; refs.band.textContent = ''; }
+      if (refs.rollCd) refs.rollCd.textContent = refs.rollAt > t ? 'in ' + dur(refs.rollAt - t) : 'now';
+    }
+    tick();
+    var iv = setInterval(function () { if (!document.hidden) tick(); }, 1000);
+    return { stop: function () { clearInterval(iv); }, tick: tick, state: S };
+  }
+
+  // ------------------------------------------------------------------------------------------------ demo fixture (Fri Dec 4 2026, 08:28 ET)
+  function demoData() {
+    var ev = function (date, time, title, kind, impact) { return { date: date, time: time, title: title, kind: kind, impact: impact, src: 'demo' }; };
+    return {
+      brief: { v: 1, built_at: '2026-12-04T11:20:00Z', day: '2026-12-04', weekday: 'Fri',
+        market: { last: 26930.5, prior_day: { day: '2026-12-03', high: 27012.25, low: 26788.0, close: 26930.5 }, overnight: { high: 26975.75, low: 26862.5 },
+          vix: { value: 19.4, date: '2026-12-03', band: 'normal', day_move_pts: 329.1 }, vxn: { value: 26.8, date: '2026-12-03', band: 'elevated' },
+          levels: [{ name: 'PWH', price: 27144.0 }, { name: 'PDH', price: 27012.25 }, { name: 'PDL', price: 26788.0 }, { name: 'PWL', price: 26520.0 }] },
+        bias: { call: 'none', works: false, measured: { '2021-25': { n: 442, hit_pct: 47.1 } } },
+        bots: [{ id: 'lit', name: 'Zlarior (LIT)', windows: [{ from: '02:00', to: '15:30' }] }, { id: 'atlas_ema', name: 'ATLAS EMA', windows: [{ from: '03:00', to: '09:30' }] },
+          { id: 'atlas_sr', name: 'ATLAS S/R', windows: [{ from: '09:30', to: '12:00' }] }, { id: 'blitz', name: 'BLITZ', windows: [{ from: '09:30', to: '11:00' }] }] },
+      econ: { built: '2026-12-04 05:50 ET', to: '2026-12-15', events: [ev('2026-12-04', '08:30', 'Non-Farm Payrolls (jobs report)', 'nfp', 'high'), ev('2026-12-04', '10:00', 'Prelim UoM Consumer Sentiment', 'other', 'medium'),
+        ev('2026-12-08', '06:00', 'NFIB Small Business Index', 'other', 'medium'), ev('2026-12-09', '14:00', 'FOMC rate decision', 'fomc', 'high'), ev('2026-12-09', '14:30', 'FOMC press conference', 'fomc', 'high'),
+        ev('2026-12-10', '08:30', 'CPI (consumer inflation)', 'cpi', 'high'), ev('2026-12-10', '08:30', 'Jobless claims (weekly)', 'claims', 'medium')] },
+      newsWeek: null,
+      wa: { made: '2026-12-04 05:40 ET', days: [{ day: '2026-12-07', events: [{ emoji: '🔑', t: '15:33', what: 'Keep-alive window for any account whose 7-day clock is short' }] }],
+        reminders: [{ emoji: '🔄', day: '2026-12-10', what: 'Roll day: MNQ 12-26 -> 03-27, the bot switches by itself' }] },
+      cal: { made: '2026-12-01 05:38 UTC', summary: { roll_day: '2026-12-10' }, days: [{ day: '2026-12-10', market: 'open', roll: true }, { day: '2026-12-24', market: 'early', halt: '13:15' }, { day: '2026-12-25', market: 'closed' }] },
+      lr: { asof: '2026-12-03', built: '2026-12-04T10:30:00Z', atr_today: 31.2, atr_normal: 25.5, atr_ratio: 1.22, regime: 'normal', tpw: 2.4, design_lo: 2, design_hi: 4, line: 'Swings are in LIT\'s range: setups pass the 8-80 pt stop filter' },
+      bias: null,
+      liq: { asof: '2026-12-03T17:00:00-0500', price: 26930.5, levels: [{ price: 26905.0, name: 'prior-day VWAP', kind: 'VWAP' }, { price: 26960.0, name: 'high-volume node', kind: 'HVN' }, { price: 26850.0, name: 'prior-day value low', kind: 'D_VAL' }, { price: 27050.0, name: 'round number', kind: 'RND' }] },
+      hubNews: { asof: '2026-12-04T05:30 ET', today: [{ k: 'Fri Dec 04 08:30 ET - Jobs report (NFP)', why: '37 past releases. 60-min run p50 195 pts ($390/MNQ), p80 299 pts ($598/MNQ).' }] },
+      health: { status: 'green', say: '14 of 14 checks green (demo).', built: '2026-12-04 05:45 ET' },
+      home: { live: { pc: { glance: { t_ago_min: 2, bots: [{ id: 'lit', lv: [['Asia high', 26975.75, 38.5], ['London low', 26871.0, -66.25]] }, { id: 'atlas', lv: [['EMA 20', 26921.5, -15.75]] }] } } }, generated_t: null }
+    };
+  }
+  var DEMO_NOW = 1796390880;   // Fri 2026-12-04 08:28:00 ET (two minutes before the jobs report: the red band is on)
+
+  function mount(root, ctx) {
+    ctx = ctx || {};
+    if (!root) return null;
+    var base = str(ctx.base); if (base && !/\/$/.test(base)) base += '/';
+    var handle = { stop: function () {} };
+    if (ctx.demo) {
+      var d = demoData(); d.home.generated_t = DEMO_NOW; d.feed = { home: d.home };
+      var h = build(root, d, { demo: true, now0: num(ctx.now) != null ? num(ctx.now) : DEMO_NOW });
+      handle.stop = h.stop; handle.state = h.state; return handle;
+    }
+    skeleton(root);
+    load(base).then(function (D) {
+      var any = false; for (var k in D) if (D[k]) any = true;
+      var feed = isObj(ctx.feed) ? ctx.feed : {};
+      D.feed = feed; D.home = isObj(feed.home) ? feed.home : (feed.live ? feed : null);
+      if (!any && !D.home) {                     // nothing reached: the demo, clearly labelled, never a blank card
+        var dd = demoData(); dd.home.generated_t = DEMO_NOW; dd.feed = { home: dd.home };
+        var hd = build(root, dd, { demo: true, now0: DEMO_NOW });
+        root.insertBefore(el('p', 'xm-none', 'No market files reached: showing the demo. The real deck returns when the site files load.'), root.firstChild);
+        handle.stop = hd.stop; handle.state = hd.state; return;
+      }
+      var h = build(root, D, { demo: false, now0: num(ctx.now) });
+      handle.stop = h.stop; handle.state = h.state;
+    });
+    return handle;
+  }
+
+  NQX.market = { mount: mount, core: CORE, demoNow: DEMO_NOW };
+})();
