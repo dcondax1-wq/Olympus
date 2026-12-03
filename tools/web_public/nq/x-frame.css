@@ -451,3 +451,5 @@ html[data-nqf] #nqf-command > .banner .btn { width: 100%; }
 /* LCP (motion v7 runs): the hero number never changes size when a web font arrives (a swap redrew it 2x wider at ~2.2 s = a new, late LCP).
    The phone's own mono face, no swap; the rest of the numbers keep design's --x-data. */
 .xc-big { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; }
+/* motion v7: Command's tiles hold their final height before the lanes fill them (features' tiles ~150 px, brain's mini 84 px) */
+.xc-feat .xc-fbox { min-height: 150px; } .xc-brain .xc-mini { min-height: 120px; }
