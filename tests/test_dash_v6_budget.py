@@ -10,6 +10,7 @@ lane js <= 80 KB (3D <= 120); 0 console errors.
 
   python -X utf8 -m tests.test_dash_v6_budget                 the working tree as it is
   python -X utf8 -m tests.test_dash_v6_budget --heads         origin/dash-frame's page + every origin/dash-<lane> head's own files on top
+  python -X utf8 -m tests.test_dash_v6_budget --heads --base origin/pc --v7   v7: pc's web tree, then every lane head (dash7-<lane> wins over dash-<lane>)
   python -X utf8 -m tests.test_dash_v6_budget --url https://dcondax1-wq.github.io/nq/v5.html   the published page (real Pages gzip, real data)
   ... --q "?glmode=blit"  (default: x-gl picks its mode itself, as on a phone)   --no-throttle   --net none   --json out.json   --strict (exit 1 on any budget miss; default: report only, exit 1 only if it breaks)
 """
@@ -34,7 +35,7 @@ NQ = os.path.join(WEB, "nq")
 NQREL = "tools/web_public/nq/"
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
 BUDGET = {"first_kb": 600, "first_req": 40, "lcp_ms": 2000, "fps": 55, "long_ms": 120, "cls": 0.05, "gl": 1, "lane_kb": 80, "lane3d_kb": 120}
-LANES_3D = {"gl", "brain", "ports", "chart", "perf"}   # lanes allowed 120 KB (they draw 3D through x-gl)
+LANES_3D = {"gl", "brain", "ports", "chart", "perf", "worlds", "core", "film", "market", "journal", "system", "accounts"}   # v7: every 3D lane   # lanes allowed 120 KB (they draw 3D through x-gl)
 EXTRA = {"design": ["icons", "style"]}   # files a lane ships under another x- name
 SHARED = {"frame", "design", "gl", "motion"}            # whole-page layers: their files load on every section
 
@@ -45,11 +46,14 @@ def git(*a: str) -> str:
 
 def overlay_heads(tmp: str) -> dict:
     """origin/dash-frame's v5.html + x-frame.*, then each origin/dash-<lane>'s own nq/x-<lane>* / lab-<lane>.html / vendor files on top"""
-    git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*")
-    heads = sorted(r.strip().split("/", 1)[1] for r in git("branch", "-r", "--list", "origin/dash-*").split() if r.strip())
+    git("fetch", "-q", "origin", "+refs/heads/dash-*:refs/remotes/origin/dash-*", "+refs/heads/dash7-*:refs/remotes/origin/dash7-*")
+    pick: dict = {}   # lane -> branch: dash7-<lane> (v7) wins over dash-<lane>
+    for pre in ("dash-", "dash7-"):
+        for r in git("branch", "-r", "--list", f"origin/{pre}*").split():
+            br = r.strip().split("/", 1)[1]
+            pick[br[len(pre):]] = br
     got: dict = {}
-    for br in heads:
-        lane = br[len("dash-"):]
+    for lane, br in sorted(pick.items()):
         names = "|".join(re.escape(n) for n in [lane] + EXTRA.get(lane, []))
         own = re.compile(rf"^{re.escape(NQREL)}(x-(?:{names})[.-][^/]*|lab-{re.escape(lane)}\.html|{re.escape(lane)}/.*)$")
         frame_page = re.compile(rf"^{re.escape(NQREL)}(v5\.html|fixture\.json)$")
@@ -63,7 +67,7 @@ def overlay_heads(tmp: str) -> dict:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(dst, "wb") as fh:
                 fh.write(blob)
-        got[lane] = (sha, len(files))
+        got[lane if br.startswith("dash-") else lane + "(v7)"] = (sha, len(files))
     return got
 
 
@@ -118,8 +122,20 @@ class _H(http.server.SimpleHTTPRequestHandler):
             pass
 
 
+def base_tree(ref: str, dst: str) -> str:
+    """tools/web_public as it is on `ref` (e.g. origin/pc), unpacked into dst; returns the web root"""
+    git("fetch", "-q", "origin", ref.split("/", 1)[-1])
+    os.makedirs(dst, exist_ok=True)
+    a = subprocess.run(["git", "archive", ref, "tools/web_public"], cwd=ROOT, capture_output=True, check=True).stdout
+    subprocess.run(["tar", "-x", "-C", dst], input=a, check=True)
+    return os.path.join(dst, "tools", "web_public")
+
+
+ROOTWEB = [WEB]   # the web root served under the overlay (--base REF swaps it)
+
+
 def serve(over: str = ""):
-    h = functools.partial(type("H", (_H,), {"over": over}), directory=WEB)
+    h = functools.partial(type("H", (_H,), {"over": over}), directory=ROOTWEB[0])
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
@@ -133,7 +149,7 @@ def lane_of(url: str) -> str | None:
 def lane_files(over: str) -> dict:
     """raw KB of each lane's own js / css (overlay first, then the working tree)"""
     out: dict = {}
-    for base in (NQ, os.path.join(over, "nq") if over else None):
+    for base in (os.path.join(ROOTWEB[0], "nq"), os.path.join(over, "nq") if over else None):
         if not base or not os.path.isdir(base):
             continue
         for f in os.listdir(base):
@@ -173,8 +189,8 @@ def run(over: str, throttle: bool, net: str, q: str = "", live: str = "") -> dic
     from playwright.sync_api import sync_playwright
     if live:
         return run_live(live, throttle, net)
-    home = json.loads(open(os.path.join(over or WEB, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json"))
-                           else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
+    fx = os.path.join(over, "nq", "fixture.json") if over and os.path.isfile(os.path.join(over, "nq", "fixture.json")) else os.path.join(ROOTWEB[0], "nq", "fixture.json")
+    home = json.loads(open(fx if os.path.isfile(fx) else os.path.join(NQ, "fixture.json"), encoding="utf-8").read())["home"]
     srv, base = serve(over)
     return _browse(base, base + "/nq/v5.html" + q, home, srv, throttle, net)
 
@@ -375,6 +391,12 @@ def main() -> int:
     a = sys.argv[1:]
     tmp = tempfile.mkdtemp(prefix="v6bud-") if "--heads" in a else ""
     try:
+        if "--v7" in a:   # BUDGET v7 (dash7 brief): 700 KB / 45 requests, 3D lanes 140 KB
+            BUDGET.update(first_kb=700, first_req=45, lane3d_kb=140)
+        if "--base" in a:
+            bdir = tempfile.mkdtemp(prefix="v6base-")
+            ROOTWEB[0] = base_tree(a[a.index("--base") + 1], bdir)
+            print("base:", a[a.index("--base") + 1], git("rev-parse", "--short", a[a.index("--base") + 1]).strip())
         heads = overlay_heads(tmp) if tmp else None
         try:
             q = a[a.index("--q") + 1] if "--q" in a else ""   # x-gl picks its own mode, as on the phone (--q "?glmode=blit" forces copies)
@@ -396,6 +418,8 @@ def main() -> int:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+        if ROOTWEB[0] != WEB:
+            shutil.rmtree(ROOTWEB[0].rsplit(os.sep + "tools" + os.sep, 1)[0], ignore_errors=True)
 
 
 if __name__ == "__main__":
