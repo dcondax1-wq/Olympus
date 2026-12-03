@@ -114,6 +114,70 @@ def fleet_study():
     return None
 
 
+HUBS = os.path.join(ROOT, "tools", "web_public", "nq", "hubs")
+DISTRICT = os.path.join(ROOT, "tools", "web_public", "nq", "district.json")
+HUB_ORDER = [("dayplan", "Day plan"), ("news", "News brain"), ("liquidity", "Liquidity map"), ("intermarket", "Intermarket"),
+             ("orderflow", "Order flow"), ("edge", "Edge lab"), ("twins", "Twins")]
+
+
+STAT_ROW = {"intermarket": "Regime call", "orderflow": "Who was in control", "twins": "LIT twins say"}   # the row that says the most
+
+
+def _short(v, n=30):
+    """the first clause of a hub's own value text ('DOWN to 27,039.75 (equal lows (stops)) 32%' -> 'DOWN to 27,039.75 32%'):
+    brackets dropped, cut at ', ' / ';' / ':'; never a new number"""
+    s = str(v or "")
+    for _ in range(3):
+        s = re.sub(r"\([^()]*\)", "", s)
+    s = re.split(r",\s|;|:\s", s)[0]
+    return re.sub(r"\s+", " ", s).strip()[:n]
+
+
+def _stat(hid, h, today):
+    if hid == "news":   # "Next big one: Jobs report (NFP) Fri 08:30 ET - ..." -> the next big release, the hub's own words
+        m = re.match(r"Next big one:\s*(.+?)\s+-\s", str(h.get("headline") or ""))
+        if m:
+            return {"k": "next big release", "v": _short(re.sub(r"^[^(]*\((\w+)\)", r"\1", m.group(1)), 34)}
+    want = STAT_ROW.get(hid)
+    row = next((r for r in today if r.get("k") == want), None) if want else None
+    row = row or (today[0] if today else None)
+    return {"k": row["k"], "v": _short(row.get("v"))} if row else None
+
+
+def district(core):
+    """DASH v8 research district (dash8-core): one tower per research hub, from the hubs' own published outputs
+    (tools/web_public/nq/hubs/*.json, built nightly by tools/hubs/nightly.py) + the odds sims (core.json). Nothing computed here
+    except a hub's own hits / tries as a percent; a hub file that is missing is left out."""
+    towers = []
+    for hid, name in HUB_ORDER:
+        h = _load(os.path.join(HUBS, hid + ".json"))
+        if not isinstance(h, dict) or not h.get("headline"):
+            continue
+        today = [r for r in (h.get("today") or []) if isinstance(r, dict) and r.get("k")]
+        sc = h.get("score") if isinstance(h.get("score"), dict) else {}
+        hits, tries = _num(sc.get("hits")), _num(sc.get("tries"))
+        towers.append({
+            "id": hid, "name": name, "title": h.get("title") or name, "asof": h.get("asof"), "headline": h.get("headline"),
+            "status": h.get("status"),
+            "stat": _stat(hid, h, today),
+            "rows": [{"k": r.get("k"), "v": r.get("v"), "why": r.get("why")} for r in today[:5]],
+            "score": {"hits": hits, "tries": tries, "pct": round(100.0 * hits / tries, 1) if hits is not None and tries else None,
+                      "what": sc.get("what")} if tries else None,
+        })
+    b50 = next((a for a in core.get("accounts", []) if a.get("stage") == "eval"), None)
+    odds = {"id": "odds", "name": "Odds sims", "title": "The supercomputer: simulated futures", "asof": (b50 or {}).get("made"),
+            "headline": (f"{core.get('total'):,} futures simulated; {b50['name']}: {b50['pass_odds']}% pass odds, median "
+                         f"{round(b50['pass_median'])} trading days") if b50 and b50.get("pass_odds") is not None and core.get("total") else None,
+            "stat": {"k": (b50 or {}).get("name", "") + " pass odds", "v": f"{b50['pass_odds']}%"} if b50 and b50.get("pass_odds") is not None else None}
+    sc = _load(os.path.join(HUBS, "scores.json")) or {}
+    idx = _load(os.path.join(HUBS, "index.json")) or {}
+    return {"v": 1, "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "hubs_built": idx.get("asof"),
+            "towers": towers, "odds": odds,
+            "scores": {"text": sc.get("text"), "right": _num(sc.get("right")), "calls": _num(sc.get("calls")),
+                       "day": ((sc.get("days") or [{}])[-1] or {}).get("day")} if sc.get("text") else None,
+            "src": "nq/hubs/*.json (tools/hubs/nightly.py) + nq/core.json"}
+
+
 def build(out=OUT):
     pf = _load(PAYFAN)
     acc = accounts(pf)
@@ -135,4 +199,12 @@ if __name__ == "__main__":
     import sys
     dest = sys.argv[1] if len(sys.argv) > 1 else OUT          # tests write to a temp file (no churn in the published one)
     d = build(dest)
+    ddest = sys.argv[2] if len(sys.argv) > 2 else (DISTRICT if dest == OUT else None)
+    if ddest:
+        dd = district(d)
+        txt = json.dumps(dd, separators=(",", ":"))
+        assert "blitz" not in txt.lower()
+        with open(ddest, "w", encoding="utf-8") as f:
+            f.write(txt)
+        print("district.json:", len(dd["towers"]), "towers ->", ddest)
     print("core.json:", d["total"], "futures,", len(d["accounts"]), "accounts,", len(d["studies"]), "studies ->", dest)

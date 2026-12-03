@@ -385,6 +385,242 @@
     }, function () { return none; });
   }
 
+  /* ---------- v8: the RESEARCH DISTRICT (dash8-core) ----------
+   * One glowing tower per research hub (nq/district.json from tools/core_build.py <- nq/hubs/*.json, built nightly), around the
+   * compute core (the odds sims). Tower height = the hub's own out-of-sample track record (hits / tries, its score block); a hub
+   * without one is a short dim tower. Labels: name + the hub's headline stat + its age. Tap = the camera flies in and the hub opens.
+   * Shared engine only (NQX.gl.view); 3D off = an SVG poster of the same district. */
+  var DCAM = { pos: [0, 2.3, 8.4], look: [0, -0.35, -1.6], fov: 35 };
+  var DSLOT = [[-1.75, -0.35], [-1.6, -2.3], [-1.0, -3.9], [0, -4.6], [1.0, -3.9], [1.6, -2.3], [1.75, -0.35]];
+  var DCODE = { dayplan: 'DAY', news: 'NEWS', liquidity: 'LIQ', intermarket: 'XMKT', orderflow: 'FLOW', edge: 'EDGE', twins: 'TWIN' };   // x, z on the ground
+  var GROUND = -1.25, CORE_AT = [0, -0.45, -1.2];
+  function v3sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function v3dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function v3cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function v3norm(a) { var l = Math.sqrt(v3dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  /* the same pinhole the 3D camera uses: world point -> stage fractions (labels + poster line up with the 3D) */
+  function dproj(p, aspect, cam) {
+    cam = cam || DCAM;
+    var f = v3norm(v3sub(cam.look, cam.pos)), r = v3norm(v3cross(f, [0, 1, 0])), u = v3cross(r, f), d = v3sub(p, cam.pos);
+    var z = v3dot(d, f), t = Math.tan(cam.fov * Math.PI / 360);
+    return { fx: 0.5 + v3dot(d, r) / (z * t * aspect) / 2, fy: 0.5 - v3dot(d, u) / (z * t) / 2 };
+  }
+  function towerH(t) { var p = t.score && num(t.score.pct); return p == null ? 0.55 : 0.55 + 2.4 * p / 100; }
+  function ageChip(iso, fallbackText, stale) {   // design's shared age chip (trading-day STALE colour) when the kit has it
+    var D7 = w.NQX.design;
+    if (D7 && typeof D7.age === 'function' && iso) { try { var c = D7.age(iso, { tradingDay: true, lag: 1 }); if (c && c.nodeType) return c; } catch (e) { /* fall back */ } }
+    return el('span', 'xcore-chip' + (stale ? ' is-stale' : ''), (stale ? 'STALE \u00b7 ' : '') + fallbackText);
+  }
+  function isoOf(s) { var m = /(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || ''); return m ? m[1] + '-' + m[2] + '-' + m[3] + 'T' + (m[4] || '12') + ':' + (m[5] || '00') + ':00-05:00' : null; }
+  function hubAge(s) {   // '2026-12-02T21:09 ET' / '2026-12-02T09:25:00-05:00' -> 'Dec 2 21:09' + trading days behind
+    var m = /(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || '');
+    if (!m) return { txt: DASH, lag: null };
+    return { txt: MON[+m[2] - 1] + ' ' + (+m[3]) + (m[4] ? ' ' + m[4] + ':' + m[5] : ''), lag: tdBehind(m[1] + '-' + m[2] + '-' + m[3]) };
+  }
+
+  function districtGl(stage, D) {
+    var G = w.NQX.gl;
+    if (!G || typeof G.view !== 'function') return null;
+    var box = el('div', 'xcd-gl'); stage.insertBefore(box, stage.firstChild);
+    var S = { aspect: 1, fly: null, home: true };
+    var view = G.view(box, function (c) {
+      var T = c.THREE, h = c.h, scene = c.scene, cam = c.camera;
+      var camPos = DCAM.pos.slice(), camLook = DCAM.look.slice();
+      function aim() { cam.position.set(camPos[0], camPos[1], camPos[2]); cam.lookAt(camLook[0], camLook[1], camLook[2]); }
+      aim();
+      var back = new T.Mesh(new T.PlaneGeometry(80, 50), new T.MeshBasicMaterial({ color: 0x07040d, depthWrite: false }));
+      back.position.set(0, 0, -14); back.renderOrder = -10; scene.add(back);
+      // ground: a faint violet grid that fades with distance (one LineSegments)
+      var gl = [], N = 14;
+      for (var i = -N; i <= N; i++) { gl.push(i * 0.5, GROUND, 2.5, i * 0.5, GROUND, -9); gl.push(-7, GROUND, 2.5 - (i + N) * 0.42, 7, GROUND, 2.5 - (i + N) * 0.42); }
+      var gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(new Float32Array(gl), 3));
+      var grid = new T.LineSegments(gg, new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.32, depthWrite: false }));
+      scene.add(grid);
+      // towers: glass bodies (one InstancedMesh), bright edges (one LineSegments), beacons + rising window lights (one Points each)
+      var n = D.towers.length, body = new T.InstancedMesh(new T.BoxGeometry(0.36, 1, 0.36), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false }), n);
+      body.frustumCulled = false;
+      var edges = [], ecol = [], dm = new T.Object3D(), tops = [], gold = h.color('gold'), vio = h.color('violet'), mint = h.color('mint'), tmpc = new T.Color();
+      var ebox = new T.EdgesGeometry(new T.BoxGeometry(0.36, 1, 0.36)), ep = ebox.attributes.position.array;
+      D.towers.forEach(function (t, k) {
+        var s = DSLOT[k % DSLOT.length], ht = towerH(t), fresh = t.age.lag != null && t.age.lag <= 1, cc = t.score && num(t.score.pct) != null ? (t.score.pct >= 60 ? gold : vio) : vio;
+        dm.position.set(s[0], GROUND + ht / 2, s[1]); dm.scale.set(1, ht, 1); dm.updateMatrix(); body.setMatrixAt(k, dm.matrix);
+        tmpc.copy(cc).multiplyScalar(fresh ? 1 : 0.45); body.setColorAt(k, tmpc);
+        for (var q = 0; q < ep.length; q += 3) { edges.push(s[0] + ep[q], GROUND + ht / 2 + ep[q + 1] * ht, s[1] + ep[q + 2]); ecol.push(tmpc.r, tmpc.g, tmpc.b); }
+        tops.push({ p: [s[0], GROUND + ht + 0.12, s[1]], c: fresh ? (t.score && t.score.pct >= 60 ? gold : mint) : vio, ht: ht, base: [s[0], GROUND, s[1]], fresh: fresh });
+      });
+      scene.add(body);
+      var eg = new T.BufferGeometry(); eg.setAttribute('position', new T.BufferAttribute(new Float32Array(edges), 3)); eg.setAttribute('color', new T.BufferAttribute(new Float32Array(ecol), 3));
+      var edgeObj = new T.LineSegments(eg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+      edgeObj.frustumCulled = false; scene.add(edgeObj);
+      var map = h.glowSprite('violet', 1).material.map;
+      // beacons (tower tops) + window lights climbing each tower (the hub "computing"); fresh hubs climb, stale ones idle
+      var NW = 6, pts = new Float32Array((n + n * NW + 120) * 3), pcol = new Float32Array(pts.length), wl = [];
+      var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pts, 3)); pg.setAttribute('color', new T.BufferAttribute(pcol, 3));
+      var lights = new T.Points(pg, new T.PointsMaterial({ map: map, size: 0.2, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+      lights.frustumCulled = false; scene.add(lights);
+      for (var a = 0; a < n * NW; a++) wl.push({ k: a % n, t: Math.random() });
+      // data trails: particles flowing from each tower's base to the core (the hubs feed the brain), 120 total
+      var trail = []; for (var b = 0; b < 120; b++) trail.push({ k: b % n, t: Math.random(), sp: 0.15 + Math.random() * 0.25 });
+      // the core: the engine's plasma reactor when there (else a glow), floating between the towers = the odds sims
+      var core = new T.Group(); core.position.set(CORE_AT[0], CORE_AT[1], CORE_AT[2]); scene.add(core);
+      if (typeof h.plasmaCore === 'function') { try { var pl = h.plasmaCore({ radius: 0.36, color: 'violet', color2: '#f6f1ff', turbulence: 0.4, pulse: 0.3 }); core.add(pl); } catch (e) { core.add(h.glowSprite('violet', 1.4)); } }
+      else { core.add(new T.Mesh(new T.IcosahedronGeometry(0.3, 2), h.glowMat('violet', { power: 1.8, intensity: 1.8 }))); core.add(h.glowSprite('gold', 0.8)); }
+      var ring = new T.Mesh(new T.TorusGeometry(0.62, 0.008, 6, 96), new T.MeshBasicMaterial({ color: h.color('gold'), transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false }));
+      ring.rotation.x = 1.25; core.add(ring);
+      // gl v8 GPU particles when the engine has them: a gentle compute flow off the core ring, a burst when a hub opens
+      var em = null;
+      if (typeof h.emitter === 'function') {
+        try { em = h.emitter({ preset: 'liquidity', shape: 'ring', at: CORE_AT, radius: 0.6, rate: (w.NQX.gl.tier === 'low' || low()) ? 0 : 14 }); scene.add(em); } catch (e) { em = null; }
+      }
+      S.flyTo = function (k) {   // k = tower index, -1 = the core, null = home
+        var from = { p: camPos.slice(), l: camLook.slice() }, to;
+        if (k == null) to = { p: DCAM.pos.slice(), l: DCAM.look.slice() };
+        else { var tp = k < 0 ? CORE_AT : [tops[k].base[0], GROUND + tops[k].ht * 0.6, tops[k].base[2]]; to = { p: [tp[0] * 0.75, tp[1] + 0.55, tp[2] + 3.1], l: tp }; }
+        S.fly = { from: from, to: to, t0: 0, ms: low() ? 1 : 650 }; S.home = k == null; c.invalidate(800);
+        if (em && k != null && k >= 0 && !low()) { try { c.invalidate(em.burst(90, { color: tops[k].fresh ? 'gold' : 'violet', at: tops[k].p })); } catch (e) { /* old engine */ } }
+      };
+      S.aspect = Math.max(0.3, (stage.clientWidth || 358) / (stage.clientHeight || 440));
+      return {
+        update: function (dt, t) {
+          dt = Math.min(0.05, dt || 0.016);
+          if (S.fly) {
+            var fl = S.fly; if (!fl.t0) fl.t0 = t;
+            var k2 = Math.min(1, (t - fl.t0) * 1000 / fl.ms), e = k2 < 0.5 ? 4 * k2 * k2 * k2 : 1 - Math.pow(-2 * k2 + 2, 3) / 2;
+            for (var j = 0; j < 3; j++) { camPos[j] = fl.from.p[j] + (fl.to.p[j] - fl.from.p[j]) * e; camLook[j] = fl.from.l[j] + (fl.to.l[j] - fl.from.l[j]) * e; }
+            cam.fov = DCAM.fov + Math.sin(k2 * Math.PI) * 6; cam.updateProjectionMatrix();   // a small FOV kick mid-flight
+            aim(); if (k2 >= 1) S.fly = null;
+          } else if (S.home) {   // slow drift around home
+            camPos[0] = DCAM.pos[0] + Math.sin(t * 0.12) * 0.35; camPos[1] = DCAM.pos[1] + Math.sin(t * 0.09) * 0.08; aim();
+          }
+          ring.rotation.z += dt * 0.6;
+          var o = 0;
+          tops.forEach(function (tp) { var pu = tp.fresh ? 0.75 + 0.25 * Math.sin(t * 2.4 + tp.p[0]) : 0.35; pts.set(tp.p, o * 3); pcol.set([tp.c.r * pu, tp.c.g * pu, tp.c.b * pu], o * 3); o++; });
+          wl.forEach(function (x) {
+            var tp = tops[x.k]; if (tp.fresh) { x.t += dt * 0.22; if (x.t > 1) x.t -= 1; }
+            pts.set([tp.base[0], GROUND + tp.ht * x.t, tp.base[2] + 0.185], o * 3);
+            var br = (tp.fresh ? 0.9 : 0.25) * Math.sin(x.t * Math.PI); pcol.set([tp.c.r * br, tp.c.g * br, tp.c.b * br], o * 3); o++;
+          });
+          trail.forEach(function (x) {
+            var tp = tops[x.k]; x.t += dt * x.sp * (tp.fresh ? 1 : 0.35); if (x.t > 1) x.t -= 1;
+            var e2 = x.t, sx = tp.base[0], sz = tp.base[2], arc = Math.sin(e2 * Math.PI) * 0.5;
+            pts.set([sx + (CORE_AT[0] - sx) * e2, GROUND + 0.05 + (CORE_AT[1] - GROUND) * e2 + arc, sz + (CORE_AT[2] - sz) * e2], o * 3);
+            var br2 = 0.55 * Math.sin(e2 * Math.PI); pcol.set([0.85 * br2, 0.8 * br2, 1 * br2], o * 3); o++;
+          });
+          pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
+        },
+        resize: function (wd, ht) { S.aspect = Math.max(0.3, wd / (ht || 1)); }
+      };
+    }, { host: stage, poster: function () { return function () {}; }, fx: { bloom: 0.9, threshold: 0.5 } });
+    S.view = view;
+    return S;
+  }
+
+  function districtPoster(host, D, aspect) {
+    host.textContent = '';
+    var s = svgEl('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', class: 'xcd-poster__svg' });
+    host.appendChild(s);
+    D.towers.forEach(function (t, k) {
+      var sl = DSLOT[k % DSLOT.length], ht = towerH(t), b = dproj([sl[0], GROUND, sl[1]], aspect), tp = dproj([sl[0], GROUND + ht, sl[1]], aspect);
+      var wd = Math.abs(dproj([sl[0] + 0.18, GROUND, sl[1]], aspect).fx - b.fx) * 100;
+      var hot = t.age.lag != null && t.age.lag <= 1;
+      s.appendChild(svgEl('rect', { x: (b.fx * 100 - wd).toFixed(2), y: (tp.fy * 100).toFixed(2), width: (wd * 2).toFixed(2), height: ((b.fy - tp.fy) * 100).toFixed(2),
+        class: 'xcd-pt' + (hot ? '' : ' is-stale') + (t.score && t.score.pct >= 60 ? ' is-gold' : '') }));
+      s.appendChild(svgEl('line', { x1: (b.fx * 100).toFixed(2), y1: (b.fy * 100).toFixed(2), x2: (dproj(CORE_AT, aspect).fx * 100).toFixed(2), y2: (dproj(CORE_AT, aspect).fy * 100).toFixed(2), class: 'xcd-pl' }));
+    });
+  }
+
+  function mountDistrict(host, ctx, opts) {
+    var api = { D: null };
+    var head = el('header', 'xcore-head');
+    head.appendChild(el('div', 'xcore-kick', 'CORE · RESEARCH DISTRICT'));
+    var title = el('h2', 'xcore-title'); var tn = el('span', 'xcore-num', DASH); title.appendChild(tn); title.appendChild(d.createTextNode(' research hubs live'));
+    var sub = el('p', 'xcore-sub', 'Tower height = each hub’s own out-of-sample hit rate. Tap a tower to fly in.');
+    head.appendChild(title); head.appendChild(sub);
+    var stage = el('div', 'xcd-stage'), post = el('div', 'xcd-poster'), labels = el('div', 'xcd-labels');
+    var scoreChip = el('div', 'xcd-score');
+    stage.appendChild(post); stage.appendChild(labels); stage.appendChild(scoreChip);
+    var list = el('div', 'xcd-list'), sheet = el('section', 'xcd-sheet', null, { 'aria-live': 'polite' }); sheet.hidden = true;
+    [head, stage, sheet, list].forEach(function (x) { host.appendChild(x); });
+    var DZ = w.NQX.design;
+    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3, live: true }); } catch (e) { /* v6 kit */ } }
+    if (DZ && typeof DZ.parallax === 'function') { try { DZ.parallax(stage, 0.04); } catch (e) { /* v6 kit */ } }   // design's shared scroll/tilt depth (off under reduced motion)
+    var gl = null, sel = null;
+    function aspect() { return Math.max(0.3, (stage.clientWidth || 358) / (stage.clientHeight || 440)); }
+    function open(k) {
+      var D = api.D; if (!D) return;
+      if (k === -1) { if (gl && gl.flyTo) gl.flyTo(-1); stage.classList.add('is-flying'); setTimeout(function () { if (gl && gl.flyTo) gl.flyTo(null); stage.classList.remove('is-flying'); if (opts.onOdds) opts.onOdds(); }, low() ? 0 : 700); return; }
+      var t = D.towers[k]; if (!t) return;
+      sel = k; stage.classList.add('is-flying');
+      if (gl && gl.flyTo) gl.flyTo(k);
+      [].forEach.call(list.children, function (b, i) { b.classList.toggle('is-on', i === k); });
+      sheet.textContent = ''; sheet.hidden = false;
+      var top = el('div', 'xcd-sheet__top');
+      top.appendChild(el('span', 'xcore-kick', t.name.toUpperCase()));
+      top.appendChild(ageChip(isoOf(t.asof), t.age.txt, t.age.lag > 1));
+      var x = el('button', 'xcd-close', 'Back to the district', { type: 'button' });
+      x.addEventListener('click', function () { sel = null; sheet.hidden = true; stage.classList.remove('is-flying'); if (gl && gl.flyTo) gl.flyTo(null); [].forEach.call(list.children, function (b) { b.classList.remove('is-on'); }); });
+      sheet.appendChild(top); sheet.appendChild(el('h3', 'xcd-sheet__t', t.title || t.name)); sheet.appendChild(el('p', 'xcd-sheet__h', t.headline || DASH));
+      (t.rows || []).forEach(function (r) { var row = el('div', 'xcd-row'); row.appendChild(el('span', 'xcd-row__k', r.k)); var vv = el('b', 'xcd-row__v'); decode(vv, String(r.v == null ? DASH : r.v), true); row.appendChild(vv); if (r.why) row.appendChild(el('span', 'xcd-row__w', r.why)); sheet.appendChild(row); });
+      if (t.score) sheet.appendChild(el('p', 'xcd-sheet__s', 'Track record: ' + (num(t.score.hits) == null ? DASH : fmtInt(t.score.hits)) + ' of ' + fmtInt(t.score.tries) + ' right (' + pct(t.score.pct) + '). ' + (t.score.what || '')));
+      sheet.appendChild(el('p', 'xcore-foot', 'Source: nq/hubs/' + t.id + '.json (built ' + t.age.txt + '). Research, paper only; not a trade signal.'));
+      sheet.appendChild(x);
+      if (DZ && typeof DZ.holo === 'function' && !sheet._xholo) { try { DZ.holo(sheet, { z: 2 }); } catch (e) { /* v6 kit */ } }
+      if (sheet.scrollIntoView && !low()) setTimeout(function () { try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* old */ } }, 650);
+    }
+    function render(D) {
+      api.D = D;
+      D.towers.forEach(function (t) { t.age = hubAge(t.asof); });
+      decode(tn, String(D.towers.length), true);
+      scoreChip.textContent = D.scores && D.scores.text ? 'Nightly grade ' + day(D.scores.day) + ': ' + D.scores.text : '';
+      var asp = aspect();
+      districtPoster(post, D, asp);
+      labels.textContent = ''; list.textContent = '';
+      D.towers.forEach(function (t, k) {
+        var sl = DSLOT[k % DSLOT.length], p = dproj([sl[0], GROUND + towerH(t) + 0.28, sl[1]], asp), b = dproj([sl[0], GROUND, sl[1]], asp);
+        // on the tower: a short code + the tower's own height meaning (its hit rate); the full stat is in the list below
+        var lb = el('button', 'xcd-tag', null, { type: 'button', 'aria-label': t.name + ': ' + (t.stat ? t.stat.v : DASH) + (t.score ? ', hit rate ' + pct(t.score.pct) : '') });
+        lb.style.left = (p.fx * 100) + '%'; lb.style.top = 'calc(' + (p.fy * 100) + '% - 30px)'; lb.style.height = Math.max(44, 30 + (b.fy - p.fy) * (stage.clientHeight || 440)) + 'px';
+        lb.appendChild(el('span', 'xcd-tag__n', DCODE[t.id] || t.name)); lb.appendChild(el('b', 'xcd-tag__v', t.score ? pct(t.score.pct).replace('.0%', '%') : DASH));
+        lb.addEventListener('click', function () { open(k); }); labels.appendChild(lb);
+      });
+      // the list: its own tasks after a paint, 4 rows per slice (motion: no task over 120 ms at 4x CPU)
+      var rowsTodo = D.towers.map(function (t, k) { return [t, k]; });
+      function listSlice() {
+        rowsTodo.splice(0, 4).forEach(function (tk) { var t = tk[0], k = tk[1];
+        var row = el('button', 'xcd-item' + (t.age.lag > 1 ? ' is-stale' : ''), null, { type: 'button' });
+        row.appendChild(el('span', 'xcd-item__n', t.name));
+        var v = el('b', 'xcd-item__v'); decode(v, t.stat ? t.stat.v : DASH, true); row.appendChild(v);
+        row.appendChild(el('span', 'xcd-item__k', t.stat ? t.stat.k : ''));
+        row.appendChild(el('span', 'xcd-item__s', (t.score ? 'hit rate ' + pct(t.score.pct) + ' of ' + fmtInt(t.score.tries) : 'no track record yet') + ' · ' + (t.age.lag > 1 ? 'STALE ' : '') + t.age.txt));
+        row.addEventListener('click', function () { open(k); });
+        if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(row, { z: 1 }); } catch (e) { /* v6 kit */ } }
+        list.appendChild(row);
+        });
+        if (rowsTodo.length) later(listSlice);
+      }
+      later(listSlice);
+      if (D.odds) {
+        var cp = dproj(CORE_AT, asp), ob = el('button', 'xcd-tag xcd-tag--core', null, { type: 'button', 'aria-label': 'Odds sims: ' + (D.odds.stat ? D.odds.stat.v : DASH) });
+        ob.style.left = (cp.fx * 100) + '%'; ob.style.top = (cp.fy * 100 + 7) + '%';
+        ob.appendChild(el('span', 'xcd-tag__n', 'Odds sims')); ob.appendChild(el('b', 'xcd-tag__v', D.odds.stat ? D.odds.stat.v : DASH));
+        ob.addEventListener('click', function () { open(-1); }); labels.appendChild(ob);
+      }
+      idle(function () { if (!gl && w.NQX.gl) { try { gl = districtGl(stage, D); } catch (e) { gl = null; } } });
+    }
+    function idle(fn) { if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 900 }); else setTimeout(fn, 60); }
+    function later(fn) { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(fn, 0); }); }
+    var src = ctx.base.replace(/\/?$/, '/') + 'district.json';
+    var p = ctx.feed && typeof ctx.feed.json === 'function' ? ctx.feed.json(src) : null;
+    if (!p || typeof p.then !== 'function') p = fetch(src).then(function (r) { if (!r.ok) throw new Error('district ' + r.status); return r.json(); });
+    p.then(function (D) {
+      if (!D || !D.towers || !D.towers.length) throw new Error('empty');
+      D.towers = D.towers.filter(function (t) { return !/blitz/i.test(t.id + t.name); });
+      (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { render(D); }, 0); });
+    }).catch(function () { host.classList.add('is-empty'); sub.textContent = 'The research hubs file did not load: nothing shown (never stand-ins).'; });
+    api.open = open;
+    return api;
+  }
+
   /* ---------- mount ---------- */
   function mount(root, ctx) {
     ctx = ctx || {};
@@ -394,7 +630,7 @@
     root.textContent = '';
     var api = { cur: null, doc: null, views: [], key: null };
     var head = el('header', 'xcore-head');
-    var kick = el('div', 'xcore-kick', 'CORE · SUPERCOMPUTER');
+    var kick = el('div', 'xcore-kick', 'CORE · SUPERCOMPUTER · ODDS SIMS');
     var title = el('h2', 'xcore-title'); var tN = el('span', 'xcore-num', DASH); title.appendChild(tN); title.appendChild(d.createTextNode(' futures simulated'));
     var sub = el('p', 'xcore-sub', 'Every number is from a run we really did, with its date.');
     head.appendChild(kick); head.appendChild(title); head.appendChild(sub);
@@ -414,9 +650,13 @@
     var what = el('p', 'xcore-what');
     var grid = el('div', 'xcore-grid');
     var foot = el('p', 'xcore-foot');
-    [head, tabs, stage, what, grid, foot].forEach(function (n) { root.appendChild(n); });
+    // v8: the research district first, then the supercomputer's simulations (the district's core tower scrolls here)
+    var distHost = el('div', 'xcd'), sims = el('div', 'xcore-sims');
+    root.appendChild(distHost); root.appendChild(sims);
+    [head, tabs, stage, what, grid, foot].forEach(function (n) { sims.appendChild(n); });
+    try { api.district = mountDistrict(distHost, { base: base, feed: ctx.feed }, { onOdds: function () { try { sims.scrollIntoView({ behavior: low() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* old */ } } }); } catch (e) { distHost.textContent = ''; }
     var DZ = w.NQX.design;
-    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3, live: true }); root.classList.add('xcore--v7'); } catch (e) { /* v6 kit */ } }
+    if (DZ && typeof DZ.holo === 'function') { try { DZ.holo(stage, { z: 3 }); root.classList.add('xcore--v7'); } catch (e) { /* v6 kit */ } }   // design: 1 live edge per screen = the district
     stage.style.setProperty('--cx', (L.cx * 100) + '%'); stage.style.setProperty('--cy', (L.cy * 100) + '%');
 
     var gl = null;
@@ -445,7 +685,9 @@
       runline.appendChild(rc);
       if (v.asof) {
         var lag = tdBehind(v.asof);   // the run starts from these balances: more than 1 trading day old = its odds are out of date
-        runline.appendChild(el('span', 'xcore-chip' + (lag > 1 ? ' is-stale' : ''), (lag > 1 ? 'STALE · ' : '') + 'balances ' + day(v.asof)));
+        var bc = ageChip(isoOf(v.asof), 'balances ' + day(v.asof), lag > 1);
+        if (bc.className.indexOf('xcore-chip') < 0) { var wrap = el('span', 'xcore-chip xcore-chip--age', 'balances '); wrap.appendChild(bc); bc = wrap; }
+        runline.appendChild(bc);
       }
       var my = ++seq;
       function partB() {
