@@ -190,3 +190,5 @@
   .xc-plane, .xc-rail, .xc-bead, .xc-btag, .xc-lab, .xc-ring-arc, .xc-chev { transition: none; }
 }
 html.sun .xc-card { background: #000; box-shadow: none; }
+/* motion's odometer columns clip (overflow hidden): a glow inside them shows as a box mid-roll, so no glow there */
+.nqx-cockpit .nqm-col, .nqx-cockpit .nqm-strip, .nqx-cockpit .x-odo__d { text-shadow: none; }
