@@ -217,7 +217,7 @@ function priceChip(price, demo) {
   if (!price) { w.appendChild(h('span', 'xc-px-v', 'NQ -')); w.appendChild(h('span', 'xc-badge none', 'no price yet')); return w; }
   w.classList.toggle('stale', !!price.stale);
   const v = h('span', 'xc-px-v ag-num'); v.appendChild(h('small', '', 'NQ ')); v.appendChild(document.createTextNode(px(price.px))); w.appendChild(v);
-  w.appendChild(h('span', 'xc-badge ' + (price.stale ? 'stale' : 'live'), price.stale ? 'STALE' : demo ? 'DEMO' : 'LIVE'));
+  w.appendChild(h('span', 'xc-badge x-age ' + (price.stale ? 'stale x-age--stale' : demo ? 'live x-age--demo' : 'live x-age--fresh'), price.stale ? 'STALE' : demo ? 'DEMO' : 'LIVE'));
   const a = h('span', 'xc-age', ageShort(price.age)); a.setAttribute('data-age', ''); w.appendChild(a);
   w.appendChild(h('span', 'xc-src', `from ${price.srcText}${price.stale ? ' · frozen until a newer price comes' : ''}`));
   return w;
@@ -251,7 +251,7 @@ function ladder(c, price) {
 }
 
 function drawCard(c, M, demo) {
-  const s = h('article', `xc-card ${c.side === 'LONG' ? 'long' : 'short'}${c.sign ? ' is-' + c.sign : ''}`);
+  const s = h('article', `x-card xc-card ${c.side === 'LONG' ? 'long' : 'short'}${c.sign ? ' is-' + c.sign : ''}`);
   s.setAttribute('aria-label', `${c.bot} ${c.side} ${c.q} MNQ`);
   const hd = h('header', 'xc-hd');
   hd.appendChild(h('span', 'xc-pill side', c.side));
@@ -262,7 +262,7 @@ function drawCard(c, M, demo) {
   s.appendChild(priceChip(M.price, demo));
   // the money: open $ big, then R, then $ per account
   const big = h('div', 'xc-money');
-  big.appendChild(h('span', 'xc-k', 'OPEN P&L'));
+  big.appendChild(h('span', 'xc-k', c.accts.length > 1 ? `OPEN P&L · TOTAL OF ${c.accts.length} ACCOUNTS` : `OPEN P&L · ${c.accts[0].name}`));
   big.appendChild(h('b', 'xc-big ag-num ' + c.sign, c.openUsd == null ? '-' : moneyS(c.openUsd)));
   big.appendChild(h('span', 'xc-r ag-num ' + c.sign, c.nowR != null ? rTxt(c.nowR) : c.riskPts ? '-' : 'R: 1R not in the report'));
   if (c.accts.length > 1) {
@@ -292,12 +292,12 @@ function drawCard(c, M, demo) {
 }
 
 function drawFlat(M, demo) {
-  const s = h('article', 'xc-card flat');
+  const s = h('article', 'x-card xc-card flat');
   const hd = h('header', 'xc-hd'); hd.appendChild(h('span', 'xc-pill', 'FLAT')); hd.appendChild(h('b', 'xc-bot', 'No trade open')); s.appendChild(hd);
   s.appendChild(priceChip(M.price, demo));
   if (M.last) {
     const L = M.last, w = h('div', 'xc-money');
-    w.appendChild(h('span', 'xc-k', `LAST TRADE · ${L.bot} ${L.side} · ${L.why}`));
+    w.appendChild(h('span', 'xc-k', `LAST TRADE · ${L.bot} ${L.side} · ${L.why}${L.accts.length > 1 ? ` · TOTAL OF ${L.accts.length} ACCOUNTS` : ''}`));
     w.appendChild(h('b', 'xc-big ag-num ' + L.sign, moneyS(L.usd)));
     w.appendChild(h('span', 'xc-r ag-num ' + L.sign, `${L.r != null ? rTxt(L.r) + ' · ' : ''}closed ${L.when}${L.exit != null ? ' at ' + px(L.exit) : ''}`));
     if (L.accts.length > 1) { const per = h('div', 'xc-per'); for (const a of L.accts) { const x = h('span', 'xc-per-a'); x.appendChild(h('small', '', a.name)); x.appendChild(h('b', 'ag-num ' + sgn(a.usd), moneyS(a.usd))); per.appendChild(x); } w.appendChild(per); }
@@ -315,7 +315,7 @@ function draw(root, M, demo) {
   clear(root);
   const top = h('div', 'xc-top'); top.appendChild(h('h2', 'xc-title', 'Live trade cockpit'));
   top.appendChild(h('span', 'xc-cnt', M.state === 'open' ? `${M.cards.length} open` : M.state === 'flat' ? 'flat' : 'waiting'));
-  if (demo) top.appendChild(h('span', 'xc-badge demo', 'DEMO DATA'));
+  if (demo) top.appendChild(h('span', 'xc-badge demo x-age x-age--demo', 'DEMO DATA'));
   root.appendChild(top);
   if (M.state === 'none') {
     const s = h('article', 'xc-card none'); s.appendChild(h('p', 'xc-honest', 'No chart report from the PC yet, so no open trade can be shown. The PC posts its bars and open trades about every hour while the bots trade (01:50-16:10 ET) and right after each entry or exit.'));
@@ -350,7 +350,7 @@ export function mount(el, ctx0) {
   if (!el || el.__xc) return el && el.__xc;
   const ctx = isObj(ctx0) ? ctx0 : {}, base = String(ctx.base || ''), demo = !!ctx.demo;
   const kind = String(ctx.scenario || 'long');
-  el.classList.add('nqx-cockpit'); el.setAttribute('aria-live', 'polite');
+  el.classList.add('nqx-cockpit', 'x-root'); el.setAttribute('aria-live', 'polite');
   const st = { input: null, brief: null, M: null, timer: 0, sim: 0 };
   skeleton(el);
   const render = () => { if (!st.input) return; const inp = { ...st.input, brief: st.brief || st.input.brief }; st.M = model(inp, Date.now() / 1000); draw(el, st.M, demo); };
