@@ -76,7 +76,8 @@
       "press_mult": 1.0,
       "press_room": null,
       "protect_over": null,
-      "protect_keep": 0.0
+      "protect_keep": 0.0,
+      "min_days": 1
     },
     "eval_start": "2026-10-19",
     "modes": {

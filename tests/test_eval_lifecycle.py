@@ -46,9 +46,24 @@ def q_of(lsz, st, qty=13, trade=TR):
 
 # ------------------------------------------------------------------------------------------------ sizing (engine/sizing)
 def sizing_checks():
-    L = copy.deepcopy(LSZ)
-    # pass on session 1 (no prior P&L): session 2 = one 1-micro minimum-days trade, session 3 = nothing
+    # e1-mindays (lead 2026-12-02): MFFU's Builder 50K / 25K need ONE trading day (research/lit/mffu_rules.json
+    # builder_50k.eval.min_trading_days_eval = 1, confirmed; 25K guide "at least 1 trading day logged"): the LIVE config makes
+    # no 1-micro "minimum-days" trade after a pass on session 1 any more (fewer trades only)
     s2 = sz.eval_state({"2026-10-19": 3050.0}, 0.0, session=2, today="2026-10-20")
+    r = q_of(copy.deepcopy(LSZ), s2)
+    check("mindays: live config, passed on session 1 -> session 2 makes NO trade (MFFU needs 1 day)", r["qty"] == 0
+          and (LSZ.get("two_week") or {}).get("min_days") == 1, r)
+    from engine import multi_account as MAc
+    c25 = MAc.sizing_cfg(LSZ, {"preset": "mffu_builder_25k", "rules": MAc.PRESETS["mffu_builder_25k"]["rules"], "mode": "two_week"})
+    check("mindays: the Builder 25K #2 inherits min_days 1", c25["two_week"].get("min_days") == 1, c25["two_week"])
+    for pre in ("mffu_rapid_eod_25k", "mffu_rapid_eod_50k", "lucid_pro_50k", "fn_rapid_daily_50k", "mffu_rapid_50k"):
+        cp = MAc.sizing_cfg(LSZ, {"preset": pre, "rules": MAc.PRESETS[pre]["rules"], "mode": "two_week"})
+        check(f"mindays: {pre} keeps min_days 2 (unchanged: Rapid passes via pass_target, others unconfirmed)",
+              cp["two_week"].get("min_days") == 2, cp["two_week"].get("min_days"))
+    # the mechanism itself (an account whose firm needs 2 days): min_days 2 explicit
+    L = copy.deepcopy(LSZ)
+    L["two_week"] = {**L["two_week"], "min_days": 2}
+    # pass on session 1 (no prior P&L): session 2 = one 1-micro minimum-days trade, session 3 = nothing
     r = q_of(L, s2)
     check("pass day +1: MFFU minimum days -> one 1-micro trade", r["qty"] == 1, r)
     s2b = {**s2, "n_today": 1}
@@ -96,6 +111,10 @@ def sizing_checks():
 # ------------------------------------------------------------------------------------------------ views + pushes
 def view_checks():
     L = copy.deepcopy(LSZ)
+    v1l = EL.view({"2026-10-19": 3050.0}, "2026-10-19", "2026-10-20", L)
+    check("mindays: live view, passed on session 1 -> 0 minimum days left, 'no new trade'", v1l["min_days_left"] == 0
+          and v1l["trading"] == "passed: no new trade on this eval", v1l)
+    L["two_week"] = {**L["two_week"], "min_days": 2}       # the 2-day mechanism below
     v = EL.view({"0000-00-00": -100.0, "2026-10-19": 3100.0}, "2026-10-19", "2026-10-20", L)
     check("view: passed at balance $53,000", v["status"] == "passed" and v["balance"] == 53000.0 and v["min_days_left"] == 0, v)
     n = EL.notices(v, "MFFU 50K", T_WED)
@@ -153,7 +172,12 @@ def bot_checks(tmp):
     b, sent = bot({"2026-10-20": 3050.0}, {**L, "eval_prior_pnl": 0.0}, start="2026-10-20")
     b.cfg["eval_prior_pnl"] = 0.0
     q = b._equity_qty(T_WED, 13, p)
-    check("LiveBot pass day +1 with 1 traded day: the 1-micro minimum-days trade", q == 1, q)
+    check("LiveBot pass day +1 with 1 traded day: NO trade (e1-mindays: MFFU's Builder needs 1 day, the old 1-micro trade is gone)",
+          q == 0, q)
+    b, sent = bot({"2026-10-20": 3050.0}, {**L, "eval_prior_pnl": 0.0, "two_week": {**L["two_week"], "min_days": 2}}, start="2026-10-20")
+    b.cfg["eval_prior_pnl"] = 0.0
+    q = b._equity_qty(T_WED, 13, p)
+    check("LiveBot pass day +1 with min_days 2 (a firm needing 2 days): the 1-micro minimum-days trade", q == 1, q)
     b, sent = bot({"2026-10-05": -50.0, "2026-10-16": 3250.0}, {**L, "two_week_until": 10}, start="2026-10-05")
     q = b._equity_qty(T_WED, 13, p)
     check("LiveBot passed eval after session 10 (safe_eval): no trade", q == 0, q)
