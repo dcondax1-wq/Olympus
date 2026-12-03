@@ -38,12 +38,33 @@ def part_a():
           got == ["rapid2_25k", "rapid3_25k", "rapid25k", "atlas25", "z25k2", "z50k", "rapid2_25k", "rapid3_25k"], got)
     feed = {"at": {"a": [{"id": "rapid2", "tr": [[1796313000, 1796314000, 1, 2, 21000.0, 20990.0, 21030.0, "T", 40.2, 1.0]]},
                          {"id": "rapid3", "tr": [[1796313300, 1796314300, -1, 1, 21000.0, 21010.0, 20970.0, "T", 20.1, 1.0]]}]}}
+    check("a. money_audit: BLITZ on a Rapid (acctrb / acctrb2 / acct_rb3) is hidden BLITZ money, never booked to a Rapid",
+          [MA.acct_of(a, s) for a, s in (("rapid", "acctrb_x"), ("acctrb2", "acctrb2_x"), ("acct_rb3", ""))] == [None, None, None])
+    feed["mf"] = {"a": [{"id": "rapid2", "lt": "2026-12-03", "bd": ["2026-12-03", 88.0]}, {"id": "rapid3", "lt": "2026-12-03", "bd": ["2026-12-02", 50.0]}]}
+    mfr = [r for r in MA.live_rows(feed) if r["src"].startswith("PC post 'mf'")]
+    check("a. money_audit: the mf best-day fallback covers Rapid #2 / #3 (only when the best day is the last trade day)",
+          [(r["acct"], r["usd"]) for r in mfr] == [("rapid2_25k", 88.0)], mfr)
+    feed.pop("mf")
     rows = [r for r in MA.live_rows(feed) if r["src"] == "PC post 'at'"]
     check("a. money_audit: the PC post's 'at' rows of rapid2 / rapid3 -> rapid2_25k / rapid3_25k", sorted(r["acct"] for r in rows) == ["rapid2_25k", "rapid3_25k"], rows)
     lanes = {(x["lane"], x["acct"]): x for x in MA.LANES}
     check("a. money_audit: LIT + ATLAS lanes for the Rapid EOD 25K #2 and #3 (from Dec 3, the day they are bought)",
           all((ln, a) in lanes and lanes[(ln, a)]["from"] >= "2026-12-03" for ln in ("LIT", "ATLAS") for a in ("rapid2_25k", "rapid3_25k"))
           and lanes[("LIT", "rapid3_25k")]["name"] == "Rapid EOD 25K #3", sorted(lanes))
+    t0 = 1796313000
+    MA.NR = {"2026-12-03": [(t0 + 30, "[ATLAS Rapid ··0011] S/R LONG 2 NOT routed: room"), (t0 + 30, "[ATLAS Rapid ··0007] S/R LONG 1 NOT routed: cap"),
+                            (t0 + 31, "[ATLAS Rapid ··0004] S/R LONG 1 NOT routed: best day")]}
+    MA.NR_USED.clear()
+    MA.RAPID_L4.update({"rapid25k": "0004", "rapid2_25k": "0007", "rapid3_25k": "0011"})
+    tt = {"day": "2026-12-03", "entry_t": t0}
+    got = [MA.pc_reason({"lane": "ATLAS", "acct": a}, tt) for a in ("rapid3_25k", "rapid25k", "rapid2_25k")]
+    check("a. money_audit: the PC's '[ATLAS Rapid <acct>] ... NOT routed' line goes to the Rapid whose last 4 it names (#3 -> 0011, #1 -> 0004, #2 -> 0007)",
+          [g and g.split("] ")[0][-4:] for g in got] == ["0011", "0004", "0007"], got)
+    MA.NR_USED.clear(); MA.RAPID_L4.clear()
+    MA.NR = {"2026-12-03": [(t0 + 30, "[ATLAS Rapid ··0011] S/R LONG 2 NOT routed: room")]}
+    got = [MA.pc_reason({"lane": "ATLAS", "acct": a}, tt) for a in ("rapid25k", "rapid2_25k")]
+    check("a. money_audit: without the last 4 a Rapid line is used once (never the same line for two Rapids)", bool(got[0]) and got[1] is None, got)
+    MA.NR = None; MA.NR_USED.clear()
     t = {"risk": 40.0, "entry": 21000.0, "target": 21080.0, "entry_t": 1796313000, "day": "2026-12-03", "member": "EMA", "key": "ema_lon_vix"}
     q1, w1 = MA.size_atlas("ATLAS", "rapid25k", t, {})
     q3, w3 = MA.size_atlas("ATLAS", "rapid3_25k", t, {})
@@ -51,6 +72,7 @@ def part_a():
           q3 == q1 and q3 > 0 and "no sizing" not in " ".join(w3), (q1, w1, q3, w3))
     check("a. livegap: ACCTS knows the Rapid EOD 25K #2 / #3 (LIT + ATLAS, $25,000, from Dec 3)",
           all(k in G.ACCTS and G.ACCTS[k]["start_bal"] == 25000.0 and G.ACCTS[k]["bots"] == ["LIT", "ATLAS"] for k in ("rapid2_25k", "rapid3_25k")), sorted(G.ACCTS))
+    check("a. livegap.audit: the new-account section covers z25k2 + all 3 Rapids", G.NEW_ACCTS == ("z25k2", "rapid25k", "rapid2_25k", "rapid3_25k"), getattr(G, "NEW_ACCTS", None))
     got = [GD.acct_of_row(a, b) for a, b in (("rapid2", "LIT"), ("acctr3", "ATLAS"), ("rapid", "LIT"), ("b25k_2", "LIT"), ("zlarior", "LIT"), ("acctb", "ATLAS"), ("", "ATLAS"))]
     check("a. livegap_daily: a live row on a Rapid / the 25K #2 is that account (was: a Rapid LIT row = an EXTRA on the 50K)",
           got == ["rapid2_25k", "rapid3_25k", "rapid25k", "z25k2", "z50k", "atlas25", "atlas25"], got)

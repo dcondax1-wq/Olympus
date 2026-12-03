@@ -67,10 +67,12 @@ REFUSED = {("atlas25", 1793086200): {"q": 3, "why": "order REFUSED: every MFFU o
 RAPIDS = ("rapid25k", "rapid2_25k", "rapid3_25k")
 
 
-def acct_of(acct, src) -> str:
+def acct_of(acct, src) -> str | None:
     """A PC day-folder row (its account id, its order tag / src) -> the audit's account key. The 2nd / 3rd Rapid (LIT id rapid2 / rapid3,
     ATLAS tag acctr2_ / acctr3_) are their own accounts: before e6-rapid23 every "acctr*" row went to the 1st Rapid."""
     a, s = str(acct or "").lower(), str(src or "").lower()
+    if re.search(r"acct_?rb\d*(?![a-z])", a + " " + s):         # BLITZ on a Rapid (engine/rapid_blitz "acctrb*"): hidden BLITZ money, never a Rapid's
+        return None
     m = re.search(r"(?:acct_?r|rapid)([23])(?![0-9k])", a + " " + s)
     if m:
         return f"rapid{m.group(1)}_25k"
@@ -154,6 +156,8 @@ def live_rows(feed=None):
         for (acct, src, et_), r in ent.items():
             ex = next((x for x in rows if x.get("side") == "exit" and int(x.get("entry_t") or 0) == et_ and x.get("src") == src), {})
             a = acct_of(acct, src)
+            if a is None:
+                continue
             out.append({"acct": a, "bot": str(r.get("bot") or "").upper() or "LIT", "member": r.get("strategy"), "entry_t": et_,
                         "dir": 1 if str(r.get("side")).lower() in ("buy", "long") else -1, "q": r.get("qty"), "usd": ex.get("pnl"),
                         "e": r.get("entry"), "src": f"pc_days {os.path.basename(d)} ({src})",
@@ -169,8 +173,8 @@ def live_rows(feed=None):
                 out.append({"acct": "z50k", "bot": "ATLAS", "member": None, "entry_t": int(e[0]) - int(e[0]) % 300, "dir": 1 if "LONG" in e[3] else -1,
                             "q": None, "usd": None, "src": "PC Board combo_trade", "combo": True})
         for a in ((feed.get("mf") or {}).get("a") or []):        # the Rapid's +$304 today has no "at" row: mf's best day + last trade day
-            if a.get("id") == "rapid" and a.get("lt") and a.get("bd") and a["bd"][0] == a["lt"]:
-                out.append({"acct": "rapid25k", "bot": None, "member": None, "day": a["lt"], "entry_t": None, "dir": None, "q": None,
+            if a.get("id") in ("rapid", "rapid2", "rapid3") and a.get("lt") and a.get("bd") and a["bd"][0] == a["lt"]:
+                out.append({"acct": AF[a["id"]], "bot": None, "member": None, "day": a["lt"], "entry_t": None, "dir": None, "q": None,
                             "usd": a["bd"][1], "src": "PC post 'mf' (best day = its only trade day)"})
     seen, uniq = set(), []
     for r in out:
@@ -195,8 +199,11 @@ def not_routed():
 
 NR = None
 NR_USED = set()
-LANE_TAG = {("ATLAS", "atlas25"): "[ATLAS ...", ("ATLAS combo", "z25k2"): "25K #2", ("ATLAS", "rapid25k"): "Rapid", ("LIT", "z50k"): "Exit",
-            ("ATLAS", "rapid2_25k"): "Rapid EOD #2", ("ATLAS", "rapid3_25k"): "Rapid EOD #3",
+RAPID_L4 = {}                   # audit key -> the account's last 4 (the PC post's mf "l4"); set by audit(feed)
+# every Rapid's ATLAS lane logs "[ATLAS Rapid <account>] ... NOT routed" (engine/rapid RapidAtlas.label): which Rapid = the account's
+# last 4 (RAPID_L4, from the PC post's mf rows); without them a line goes to one Rapid only (NR_USED), never to two
+LANE_TAG = {("ATLAS", "atlas25"): "[ATLAS ...", ("ATLAS combo", "z25k2"): "25K #2", ("LIT", "z50k"): "Exit",
+            **{("ATLAS", k): "[ATLAS Rapid" for k in ("rapid25k", "rapid2_25k", "rapid3_25k")},
             ("ATLAS combo", "z50k"): "Zlarior 50K"}
 
 
@@ -206,10 +213,16 @@ def pc_reason(ln, t):
     if NR is None:
         NR = not_routed()
     tag = LANE_TAG.get((ln["lane"], ln["acct"]))
-    for tt, txt in NR.get(t["day"], []):
-        if tag and tag in txt and abs(tt - int(t["entry_t"])) <= 120:
-            NR_USED.add((t["day"], tt))
-            return txt
+    hits = [(tt, txt) for tt, txt in NR.get(t["day"], []) if tag and tag in txt and abs(tt - int(t["entry_t"])) <= 120]
+    if ln["acct"] in RAPIDS:
+        l4s = {k: v for k, v in RAPID_L4.items() if v}
+        own = l4s.get(ln["acct"])
+        hits = [h for h in hits if (own and own in h[1]) or (not own and not any(v in h[1] for v in l4s.values()))]
+        hits = [h for h in hits if (t["day"], h[0], h[1]) not in NR_USED]
+    for tt, txt in hits:
+        NR_USED.add((t["day"], tt, txt) if ln["acct"] in RAPIDS else (t["day"], tt))
+        NR_USED.add((t["day"], tt))
+        return txt
     return None
 
 
@@ -302,6 +315,10 @@ def audit(feed=None, twins=None):
             if t.get("src") and t["entry_t"] == 1795792200 and t.get("exit") == "TARGET":   # today's S/R: the order's own levels (feed "at")
                 t.update(entry=26289.5, stop=26210.75, target=26440.25, risk=78.75, r=round(150.75 / 78.75, 3))
     rows = live_rows(feed)
+    for a in (((feed or {}).get("mf") or {}).get("a") or []):        # which Rapid a "[ATLAS Rapid <acct>]" line is (its last 4)
+        k = {"rapid": "rapid25k", "rapid2": "rapid2_25k", "rapid3": "rapid3_25k"}.get(a.get("id"))
+        if k and a.get("l4"):
+            RAPID_L4[k] = str(a["l4"])[-4:]
     gaps = G.PC_GAPS + EXTRA_GAPS
     out = []
     # ---- LIT: livegap's eval path sizes on the 50K (its two_week rule); the other LIT lanes had no twin signal while on
