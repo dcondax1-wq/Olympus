@@ -8,7 +8,7 @@
   var I = NQX.ports && NQX.ports._i;
   if (!I) return;
   var RANK = I.RANK, LABEL = I.LABEL, PORTS = I.PORTS, evaluate = I.evaluate, score = I.score, loadShared = I.loadShared, streamsShared = I.streamsShared,
-    ago = I.ago, clock = I.clock, etMs = I.etMs, sparkFor = I.sparkFor;
+    ago = I.ago, clock = I.clock, etMs = I.etMs, sparkFor = I.sparkFor, demoRaw = I.demoRaw;
   // what each port feeds + why it matters (shown on tap; kept here so the Command screen never downloads it)
   var WHY = {
     pc: ['Command, Accounts, System: live money, armed state, the bot\'s verdict.', 'If it goes quiet, nothing on the phone is live: the PC may be off or asleep.'],
@@ -141,9 +141,16 @@
         };
       }, {
         host: cardEl, still: calm,
-        poster: function () { host.classList.remove('is-3d'); return function () { host.classList.add('is-3d'); }; }
+        poster: function () { host.classList.remove('is-3d'); return function () { check(0); }; }
       });
-      if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off' && box.isConnected) host.classList.add('is-3d'); });
+      // the SVG poster stays until the 3D has REALLY drawn: quality on AND frames > 0 (a view that fails / never draws = the poster, never a blank box)
+      var check = function (n) {
+        n = n || 0;
+        if (!box.isConnected) return;
+        var drawn = !!(v && v.frames > 0);
+        if (drawn && v.quality !== 'off') host.classList.add('is-3d'); else { host.classList.remove('is-3d'); if (n < 8) setTimeout(function () { check(n + 1); }, 700); }
+      };
+      if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality && r.quality !== 'off') check(0); });
       return { dispose: function () { try { v.remove(); } catch (e) { /* gone */ } if (box.parentNode) box.parentNode.removeChild(box); } };
     } catch (e) { if (box.parentNode) box.parentNode.removeChild(box); return null; }
   }
@@ -156,18 +163,23 @@
   var PILLS = { live: 'go', late: 'wait', warn: 'wait', stale: 'halt', down: 'halt', unknown: 'off' };
   function icon(name) { var d = DZ(); return d && d.icon ? d.icon(name) : null; }
   // the ONE age chip (design's), forced to this port's own verdict so chip and pill never disagree
-  function ageChip(p, now) {
+  function ageChip(p, now, demo) {
     var d = DZ(), ms = p.age != null ? now - p.age * 1000 : null;
+    if (demo) return d && d.age ? d.age(ms, { demo: true }).el : el('span', 'xp-age', 'DEMO');
     if (ms == null && p.day) ms = etMs(p.day, 16, 0);
     if (!d || !d.age) return el('span', 'xp-age', p.age != null ? ago(p.age) + ' old' : p.date || 'age —');
     if (p.state === 'down' || p.state === 'unknown') return d.age(null, { now: now }).el;
     var o = p.state === 'live' ? { fresh: 1e12, stale: 1e12 } : p.state === 'stale' ? { fresh: 0, stale: 0 } : { fresh: 0, stale: 1e12 };
     o.now = now;
     if (p.date) o.label = function (lvl) { return lvl === 'stale' ? 'STALE ' + p.date : lvl === 'live' ? 'LIVE' : p.age != null ? ago(p.age) : p.date; };   // words follow the level the chip shows
-    return d.age(ms, o).el;
+    var a = d.age(ms, o);
+    // an older x-design without {label}: put the same words on it ourselves (level + colour stay the helper's)
+    if (o.label && a.el && typeof o.label === 'function') { var want = o.label(a.level || a.el.getAttribute('data-age'), ms, now); if (want && a.el.textContent !== want) a.el.textContent = want; }
+    return a.el;
   }
   function pillOf(p) { var d = DZ(); return d && d.pill ? stamp(d.pill(PILLS[p.state] || 'off', LABEL[p.state], { sm: true }), p.state) : el('span', 'xp-tag is-' + p.state, p.label); }
 
+  function frame(f) { return W.requestAnimationFrame ? W.requestAnimationFrame(f) : setTimeout(f, 16); }
   function stamp(n, st) { n.classList.add('xp-pill', 'is-' + st); return n; }
 
   function render(root, list, state) {
@@ -178,7 +190,8 @@
     // the health score
     var big = el('div', 'xp-score');
     var n = el('span', 'xp-score-n x-num is-' + (sc.live === sc.total ? 'live' : sc.worst));
-    if (d && d.odometer) d.odometer(n, String(sc.live)); else n.textContent = String(sc.live);
+    if (d && d.odometer) d.odometer(n, String(sc.live));
+    if (n.textContent !== String(sc.live)) n.textContent = String(sc.live);   // an odometer that leaves 0-9 strips in the text: plain number instead
     n.setAttribute('data-n', String(sc.live)); n.setAttribute('aria-label', sc.live + ' of ' + sc.total + ' feeds live');
     big.appendChild(n); big.appendChild(el('span', 'xp-score-of', 'of ' + sc.total));
     big.appendChild(el('span', 'xp-score-t', 'feeds live'));
@@ -189,10 +202,10 @@
       chips.appendChild(d && d.pill ? stamp(d.pill(PILLS[k], t, { sm: true }), k) : el('span', 'xp-chip is-' + k, t));
     });
     if (!chips.childNodes.length) chips.appendChild(d && d.pill ? d.pill('go', 'every feed on time', { sm: true }) : el('span', 'xp-chip is-live', 'every feed on time'));
-    var asof = el('div', 'xp-asof', 'Checked ' + clock(now) + ' · each feed judged by its own date');
+    var asof = el('div', 'xp-asof', state.demo ? 'DEMO data: made-up feeds to show every state' : 'Checked ' + clock(now) + ' · each feed judged by its own date');
     var head;
-    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', body: [big, chips, asof] }).el; }
-    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
+    if (d) { head = d.card({ title: 'Feed health', icon: 'ports', tilt: true, cls: 'xp-head', demo: !!state.demo, body: [big, chips, asof] }).el; }
+    else { head = el('div', 'xp-head x-card'); head.appendChild(el('div', 'x-k xp-k', state.demo ? 'Data ports · DEMO' : 'Data ports')); head.appendChild(big); head.appendChild(chips); head.appendChild(asof); }
     root.appendChild(head);
     // the patch-bay
     var bayEl = el('div', 'xp-bay', null, { 'data-xp-bay': '1' });
@@ -202,7 +215,8 @@
     if (state.view && state.view.dispose) { try { state.view.dispose(); } catch (e) { /* gone */ } }
     var prev = state.prevStates || {}, changed = list.filter(function (p) { return prev[p.id] && (prev[p.id] !== p.state + p.value); }).map(function (p) { return p.id; });
     state.prevStates = {}; list.forEach(function (p) { state.prevStates[p.id] = p.state + p.value; });
-    state.view = gl3d(bayEl, bayCard, list, changed);
+    state.view = null;
+    frame(function () { if (state.gen === gen && bayEl.isConnected) state.view = gl3d(bayEl, bayCard, list, changed); });
     bayEl.addEventListener('click', function (e) {   // a jack opens its port card below
       var j = e.target && e.target.closest ? e.target.closest('[data-port]') : null, id = j && j.getAttribute('data-port');
       var card = id && root.querySelector('.xp-port[data-port="' + id + '"]'); if (!card) return;
@@ -210,17 +224,20 @@
       card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
     });
     // the ports, worst first
+    // motion round 2: the cards + bay first; the port rows over the next frames (one group per frame), never one long task
+    var gen = state.gen = (state.gen || 0) + 1, tasks = [];
     var GROUPS = [['down', 'Down'], ['stale', 'Stale'], ['late', 'Late or check'], ['unknown', 'No date'], ['live', 'Live']];
-    GROUPS.forEach(function (g) {
+    GROUPS.forEach(function (g) { tasks.push(function () {
       var ps = list.filter(function (p) { return g[0] === 'late' ? p.state === 'late' || p.state === 'warn' : p.state === g[0]; });
       if (!ps.length) return;
       var sec = el('div', 'xp-group is-' + g[0]);
       sec.appendChild(el('div', 'xp-group-h', g[1] + ' · ' + ps.length));
       var grid = el('div', 'xp-list', null, { role: 'list', 'aria-label': g[1] });
       ps.forEach(function (p) { grid.appendChild(portCard(p, now, state)); });
-      sec.appendChild(grid); root.appendChild(sec);
-    });
-    root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+      sec.appendChild(grid); root.insertBefore(sec, foot);
+    }); });
+    var foot = root.appendChild(el('p', 'xp-foot', 'LIVE on cadence · LATE one beat behind · STALE older, with its date · DOWN did not load.'));
+    (function next() { if (state.gen !== gen || !tasks.length) return; tasks.shift()(); if (tasks.length) frame(next); })();
   }
 
   // one 52 px row per port: icon · name (+ cadence) · the age chip · the state pill; the last value + why behind a tap
@@ -234,7 +251,7 @@
     nm.appendChild(el('span', 'xp-port-name', p.name));
     nm.appendChild(el('span', 'xp-cad', p.cadence));
     btn.appendChild(nm);
-    btn.appendChild(ageChip(p, now));
+    btn.appendChild(ageChip(p, now, state.demo));
     // the chip already says LIVE / STALE <date>; a pill only where it adds the state word (LATE, CHECK, DOWN, NO DATE): no doubled badges
     if (p.state !== 'live' && p.state !== 'stale') btn.appendChild(pillOf(p));
     c.appendChild(btn);
@@ -275,6 +292,7 @@
       if (!force && sig === state.sig) return;
       state.sig = sig; render(root, list, state);
     };
+    if (ctx.demo) { state.demo = true; state.raw = demoRaw(state.now()); draw(); return api(); }   // DEMO: no fetch at all
     if (ctx.raw) { state.raw = ctx.raw; draw(); return api(); }
     skeleton(root);
     loadShared(ctx).then(function (raw0) {

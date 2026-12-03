@@ -127,10 +127,11 @@
     box.appendChild(el('b', 'none', '—'));
     if (S.brain === 'wait' || !S.late) return;
     S.brain = 'wait';
-    var N = w.NQF, src = N.base ? N.base + 'x-brain-mini.js?v=1' : 'x-brain-mini.js?v=1';
+    var N = w.NQF, src = N.base ? N.base + 'x-brain-mini.js?v=2' : 'x-brain-mini.js?v=2';
     if (!N.have || !N.have('brain')) { S.brain = false; draw(); return; }
-    N.addJs(src, false).then(function () {
-      var B = w.NQX && w.NQX.brainMini; if (!B || typeof B.mini !== 'function') { S.brain = false; draw(); return; }
+    // brain's small file when the site ships it (data-have 'brainmini'), else the brain lane's own mini(): still after the first paint
+    (N.have('brainmini') ? N.addJs(src, false).then(function () { return w.NQX && w.NQX.brainMini; }) : N.need('brain')).then(function (B) {
+      if (!B || typeof B.mini !== 'function') { S.brain = false; draw(); return; }
       var host = el('div', 'xc-brainhost');
       try { var h = B.mini(host, N.ctx); S.brain = { el: host, h: h }; } catch (e) { S.brain = false; }
       draw();

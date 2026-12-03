@@ -336,3 +336,50 @@ html[data-nqf] #nqf-command > .banner .btext { display: none; }
 html[data-nqf] #nqf-command > .banner .btitle { flex: 1; margin: 0; font-size: 15px; line-height: 1.25; }
 html[data-nqf] #nqf-command > .banner .btn { flex: none; min-height: 44px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
 html[data-nqf] #nqf-command > .banner .btitle { font-family: "Space Grotesk", system-ui, -apple-system, sans-serif; font-weight: 700; }
+/* System's foot (critic round 1): a normal row link + one muted line; the rest behind a tap */
+.nqf-roomsln { justify-content: space-between !important; padding: 0 16px; border: 1px solid rgba(157, 89, 238, .32) !important; border-style: solid !important;
+  background: linear-gradient(180deg, rgba(28, 22, 40, .86), rgba(14, 11, 22, .9)); color: #ece6f7 !important; min-height: 52px !important; border-radius: 18px !important; }
+.nqf-roomsln i { font-style: normal; color: #f1c14b; font-size: 22px; }
+.nqf-about { margin: 2px 4px 8px; color: #8d82a3; font-size: 13px; }
+.nqf-about > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+.nqf-about > summary::-webkit-details-marker { display: none; }
+.nqf-about > summary::before { content: "i"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #6f6485; font: 700 11px/1 system-ui, sans-serif; color: #a99cc0; }
+.nqf-about .foot { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: #8d82a3; }
+/* live 12-03: the PC pill ran off the right edge at 390 ("PC 8m · 4 armed") behind the invisible day chip: no chip where the section shows the day itself,
+   the pill shrinks with an ellipsis. The old page's DEMO tag (it flashes while nq.js waits for home.json) only with ?demo=1: the deck labels demo itself. */
+html[data-nqf-tab="command"] #app > header.nqf-top > .tags > .nqf-day, html[data-nqf-tab="accounts"] #app > header.nqf-top > .tags > .nqf-day { display: none !important; }
+html[data-nqf] #app > header.nqf-top > .tags { min-width: 0; overflow: hidden; }
+.nqf-pcslot { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.nqf-pcslot .nqn-pill { max-width: 100%; min-width: 0; }
+.nqf-pcslot .nqn-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+html[data-nqf]:not(.nqf-demo) #demo { display: none !important; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; overflow: hidden; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot .nqn-pill { min-width: 0 !important; width: 100%; }
+@media (max-width: 430px) {   /* five slots on a 390 phone: the PC age keeps >= ~96 px ("PC 8m · 4…") */
+  html[data-nqf] #app > header.nqf-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  html[data-nqf] #app > header.nqf-top > .tags { gap: 6px; }
+  html[data-nqf] #app > header.nqf-top .brand img { width: 32px; height: 32px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-verdict { padding: 0 9px 0 8px !important; font-size: 13px !important; letter-spacing: .04em; gap: 6px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-day { padding: 0 8px !important; font-size: 14px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .oly-ask-btn { width: 40px !important; min-width: 40px; }
+  html[data-nqf] #app > header.nqf-top > .tags > .nqf-pcslot { min-width: 96px !important; }
+  .nqf-pcslot .nqn-pill { padding: 0 8px 0 9px !important; gap: 6px; }
+}
+/* ---- critic round 2: ONE bar at the top (the breadcrumb row hidden: the logo goes Home), the day $ inside the verdict pill, a compact PC chip ---- */
+html[data-nqf] body > .gn-row, html[data-nqf] body > .gn-facts { display: none !important; }
+html[data-nqf]:not(.framed) body { padding-top: 0 !important; }
+.nqf-home { display: inline-flex; border-radius: 12px; }
+.nqf-home:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+.nqf-verdict .nqf-day { display: inline-flex; align-items: baseline; gap: 4px; min-height: 0; padding: 0 9px 0 0; margin-right: 2px; border: 0; border-right: 1px solid rgba(157, 89, 238, .4);
+  border-radius: 0; background: none; font: 800 15px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.nqf-verdict .nqf-day[data-none="1"], html[data-nqf-tab="command"] .nqf-verdict .nqf-day, html[data-nqf-tab="accounts"] .nqf-verdict .nqf-day { display: none !important; }
+.nqf-verdict .nqf-day small { display: none; }
+.nqf-pc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; margin-left: auto; padding: 0 11px 0 10px; border-radius: 12px; flex: none;
+  border: 1px solid var(--nqf-line2); background: var(--nqf-card); color: #ece6f7; font: 700 13px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; cursor: pointer; }
+.nqf-pc i { width: 8px; height: 8px; border-radius: 50%; background: #6f6485; }
+.nqf-pc b { font-weight: 800; letter-spacing: .04em; color: #a99cc0; }
+.nqf-pc small { font: 700 13px/1 "Space Grotesk", system-ui, sans-serif; color: #ece6f7; }
+.nqf-pc[data-lv="ok"] i { background: #77db89; box-shadow: 0 0 8px #77db89; } .nqf-pc[data-lv="warn"] i { background: #f1c14b; } .nqf-pc[data-lv="bad"] { border-color: rgba(255, 107, 129, .6); } .nqf-pc[data-lv="bad"] i { background: #ff6b81; }
+.nqf-pc:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
+html[data-nqf] #app > header.nqf-top > .tags > .nqf-pc { flex: none !important; padding: 0 11px 0 10px !important; }
+@media (max-width: 430px) { html[data-nqf] #app > header.nqf-top { padding-left: 12px; padding-right: 12px; } }   /* the 12 px side gutter (critic round 2) */

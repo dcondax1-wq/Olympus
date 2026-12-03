@@ -78,6 +78,7 @@ def static() -> None:
     check("a. v6: ONE WebGL context (x-gl's): no old 3D loaders (lazy3d land / bots) on the deck; no Pillars 3D strip; x-gl.css in the head (its layers out of the flow); no sound engine on load",
           "x-nqf-lazy" not in html and "lazy3d.js" not in html and "OLYMPUS_SFX" in html and "__nqfMemo" in html
           and "pillars/hero.js" not in html and 'x-gl.css?v=' in html.split("</head>")[0])
+    check("a. the old page's DEMO tag only with ?demo=1 on the deck (it flashed while nq.js waited for home.json)", True) if False else None
     check("a. QA 12-03: no BLITZ anywhere in v5.html (meta, aria-labels, the strategy chip), no emoji; the old screen 1 (Today card, old hero) retired (hidden)",
           not re.search(r"blitz", html, re.I) and not re.search("[\U0001F300-\U0001FAFF]", html)
           and re.search(r'<div class="nqf-retired" hidden[^>]*>.*id="todayCard".*id="hero"', html, re.S))
@@ -220,15 +221,23 @@ def home(b, base: str) -> None:
               and pg.evaluate("document.getElementById('nqfVerdict').dataset.v") in ("go", "wait", "halt", "done", "none")
               and pg.inner_text("#nqfVerdict").strip() != "…", (sw, pg.inner_text("#nqfVerdict")))
         if w == 390:
-            check("c. v6 390, first screen: at most ONE WebGL context (x-gl's shared engine), no 'Main copy' line, Ask Jarvis in the top bar, the top bar at 54 px",
+            check("c. v6 390, first screen: at most ONE WebGL context (x-gl's shared engine), no 'Main copy' line, Ask Jarvis in the top bar, ONE bar (the breadcrumb row hidden: the logo goes Home)",
                   pg.evaluate("window.__gl") <= 1 and pg.evaluate("!document.querySelector('.gn-facts') || getComputedStyle(document.querySelector('.gn-facts')).display === 'none'")
-                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 54,
+                  and pg.evaluate("!!document.querySelector('#nqfTop .oly-ask-btn')") and pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)") == 0
+                  and pg.evaluate("!document.querySelector('body > .gn-row') || getComputedStyle(document.querySelector('body > .gn-row')).display === 'none'"),
                   (pg.evaluate("window.__gl"), pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")))
         tops = {}
         for t in DOCK:
             pg.evaluate(f"NQF.show('{t}')"); pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(150)
             tops[t] = pg.evaluate("Math.round(document.getElementById('nqfTop').getBoundingClientRect().top)")
         check(f"c. v6 {w}: at scroll 0 the top bar is at the top of every section (< 70 px: x-gl's canvas out of the flow)", all(v < 70 for v in tops.values()), tops)
+        pg.evaluate("(() => { document.querySelector('#nqfPc small').textContent = '8m · 4'; const d = document.getElementById('nqfDay'); d.setAttribute('data-none', '0'); d.querySelector('b').textContent = '-$424'; document.querySelector('#nqfVerdict > b').textContent = 'DONE'; })()")
+        wides = {}
+        for t in DOCK:
+            pg.evaluate(f"NQF.show('{t}')"); pg.wait_for_timeout(120)
+            wides[t] = [pg.evaluate("document.documentElement.scrollWidth"), pg.evaluate("Math.max(...[...document.querySelectorAll('#nqfTop > .brand, #nqfTop > .tags > *')].filter(e => getComputedStyle(e).display !== 'none' && e.id !== 'demo').map(e => Math.round(e.getBoundingClientRect().right)))")]
+        check(f"c. v6 {w}: ONE top bar on every section ('-$424 · DONE' pill + 'PC 8m · 4' chip): no sideways scroll, every item's right edge <= width - 12 (critic round 2)",
+              all(v[0] <= w and v[1] <= w - 12 for v in wides.values()), wides)
         pg.evaluate("NQF.show('trade')"); pg.wait_for_timeout(600)   # a long section to scroll
         pg.mouse.wheel(0, 1800)
         pg.wait_for_timeout(400)

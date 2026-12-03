@@ -175,12 +175,12 @@
       var src = slot.getAttribute('data-src');
       if ((w.NQX && w.NQX[lane]) || !src) { mountNow(slot); return; }
       if (!have(lane)) { done(slot, false); return; }   // not shipped: 'coming', no request
-      addJs(src, slot.hasAttribute('data-module')).then(function () { mountNow(slot); },
+      addJs(src, slot.hasAttribute('data-module')).then(function () { (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { mountNow(slot); }, 0); }); },   // mount after the frame (motion: x-brain onload 229 ms)
         function () { done(slot, false); if (w.console) console.warn('nqx: ' + lane + ' did not load'); });
     });
   }
   var io = w.IntersectionObserver ? new w.IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } });
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); var t = e.target; (w.requestAnimationFrame || setTimeout)(function () { setTimeout(function () { load(t); }, 0); }); } });   // the lane's mount runs after the frame (motion: no 250 ms task in the observer)
   }, { rootMargin: '1000px 0px' }) : null;
   function mountSlot(slot) {
     var lane = slot.getAttribute('data-nqx');
@@ -257,13 +257,14 @@
     S.tab = id;
     if (!all) IDS.forEach(function (k) { var p = panel(k); if (!p) return; var on = k === id; if (p.hidden === on) p.hidden = !on; });
     if (changed && S.ready && !reduce && !all) transition(from, panel(id), dir);
+    if (id !== 'command' && S.ready) later();
     paintBars();
     ss(id);
     if (o.url !== false) { try { w.history.replaceState(w.history.state, '', '#' + (o.target && o.target.id ? o.target.id : id)); } catch (e) { /* file:// */ } }
     mountPanel(id);
     if (changed) {
       try { w.dispatchEvent(new CustomEvent('nqx:tab', { detail: { tab: id } })); } catch (e) { /* old */ }
-      try { w.dispatchEvent(new Event('resize')); } catch (e) { /* old */ }
+      setTimeout(function () { try { w.dispatchEvent(new Event('resize')); } catch (e) { /* old */ } }, 60);   // after the tap's frame (motion: onTap 162 ms)
     }
     if (o.target) {
       var t = o.target;
@@ -393,7 +394,7 @@
       if (litDone) V.sub = atlasOn ? 'LIT · ATLAS on' : 'next ' + nextEntry();
     }
     S.verdict = V;
-    b.setAttribute('data-v', V.v); b.querySelector('b').textContent = V.word; b.querySelector('small').textContent = V.sub;
+    b.setAttribute('data-v', V.v); b.querySelector(':scope > b').textContent = V.word; b.querySelector(':scope > small').textContent = V.sub;
     b.setAttribute('aria-label', 'Bots verdict: ' + V.word + (V.sub ? ', ' + V.sub : '') + (demo ? ' (example numbers)' : '') + '. Tap for each account');
     try { w.dispatchEvent(new CustomEvent('nqf:verdict', { detail: V })); } catch (e) { /* old */ }
   }
@@ -406,6 +407,23 @@
     if (b) b.addEventListener('click', function () { tick(); show('trade', { target: d.getElementById('gateCard') }); });
   }
 
+  /** the top bar's PC chip (critic round 2: 'PC 6m · 4'): the report's age + how many bots are armed (nqnav's own rule, BLITZ never counted);
+   *  a tap opens nqnav's PC sheet (its pill stays hidden) */
+  function pcChip() {
+    var c = d.getElementById('nqfPc'); if (!c) return;
+    var paint = function () {
+      var F = w.NQ_FEED, lite = null; try { lite = F && F.cached ? F.cached() : null; } catch (e) { lite = null; }
+      var N = w.NQNAV, t = lite && isFinite(+lite.t) ? +lite.t : null, age = t == null ? null : Math.max(0, Date.now() / 1000 - t);
+      var arm = N && N.armedOf && lite ? N.armedOf(lite) : null;
+      var txt = age == null ? '…' : (N && N.ago ? N.ago(age) : Math.round(age / 60) + 'm') + (arm ? ' · ' + arm.length : '');
+      c.setAttribute('data-lv', age == null ? 'none' : age < 1200 ? 'ok' : age < 3600 ? 'warn' : 'bad');
+      c.querySelector('small').textContent = txt;
+      c.setAttribute('aria-label', age == null ? 'PC report: none yet. Tap for details' : 'PC report ' + txt.replace(' · ', ' ago, armed bots: ') + '. Tap for details');
+    };
+    paint(); setInterval(paint, 30000);
+    var F = w.NQ_FEED; if (F && F.on) try { F.on(paint); } catch (e) { /* the timer paints */ }
+    c.addEventListener('click', function () { tick(); var p = d.querySelector('[data-nq-pc-pill] .nqn-pill') || d.querySelector('.nqn-float'); if (p) p.click(); });
+  }
   function seatAsk() {
     var tags = d.querySelector('#nqfTop > .tags'); if (!tags) return;
     function move() { var b = d.querySelector('body > .oly-ask-btn'); if (!b) return false; tags.insertBefore(b, tags.firstChild); b.classList.add('nqf-ask'); return true; }
@@ -415,17 +433,30 @@
     setTimeout(function () { mo.disconnect(); }, 15000);
   }
 
+  /** the old cards' styles + scripts (#nqfLater): after the load event + idle, or at once when a section other than Command opens */
+  var laterDone = false;
+  function later() {
+    if (laterDone) return; laterDone = true;
+    var t = d.getElementById('nqfLater'); if (!t || !t.content) return;
+    [].forEach.call(t.content.childNodes, function (n) {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'SCRIPT') { var s = d.createElement('script'); if (n.getAttribute('type') === 'module') s.type = 'module'; else s.async = false; s.src = n.getAttribute('src'); d.body.appendChild(s); }
+      else d.head.appendChild(n.cloneNode(true));
+    });
+  }
   function ambient() {   // x-gl paints the page's ambient itself once loaded: load the kit (gl included) right after the first paint
-    var go = function () { kit(); };
+    var go = function () { kit(); (w.requestIdleCallback || function (f) { setTimeout(f, 800); })(later, { timeout: 3000 }); };
     if (d.readyState === 'complete') setTimeout(go, 0); else w.addEventListener('load', go, { once: true });
   }
   function start() {
     var html = d.documentElement;
     if (all) html.classList.add('nqf-all');
+    if (demo) html.classList.add('nqf-demo');
     buildBars();
     var first = tabOf(w.location.hash);
     var id = first && first.tab ? first.tab : (ss() && IDS.indexOf(ss()) >= 0 ? ss() : 'command');
     show(id, { url: !!(first && first.tab), target: first && first.tab ? first.target : null });
+    if (all || id !== 'command') later();
     if (all) IDS.forEach(mountPanel);
     S.ready = true;
     w.addEventListener('hashchange', function () { var t = tabOf(w.location.hash); if (t && t.tab) show(t.tab, { target: t.target, scroll: !t.target }); });
@@ -436,6 +467,7 @@
     });
     watchGates();
     seatAsk();
+    pcChip();
     var NC = w.NQCHART, cc = d.getElementById('chartCard');   // the chart lane has the old card's place: the old view (lightweight-charts 61 KB gz + nqchart.js) never loads
     if (NC && NC.S && cc && cc.getAttribute('data-nqx-moved') && !NC.S.viewLoad) { NC.S.viewLoad = true; S.heldView = true; }
     ambient();

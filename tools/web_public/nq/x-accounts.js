@@ -13,7 +13,7 @@ import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=9';
 import * as GM from './goals_model.js?v=1e6m';
-import * as ROI from './roicore.js?v=1';
+import * as ROI from './roicore.js?v=1e6';
 import { model as payModel, idleText, nice as payNice } from './payready.js?v=9';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -110,9 +110,15 @@ function consOf(kind, G, mf, pay) {
 
 /** the small first payout (owner 2026-11-23, ATLAS): the PC's tracker says so (mf f.fm / the coach's first_at_min) and no payout taken yet */
 function firstMin(mf, pay, G) {
+  if (G && G.first !== undefined) return !!G.first;   // the shared goals model decides (e6-minfirst, pc 47d98e1f)
   const f = mf && isObj(mf.f) ? mf.f : null, co = pay && pay.coach ? pay.coach : null;
   const taken = num(f && f.pn) || num(co && co.payouts_n) || 0;
   return !taken && G.earliestAt !== null && G.earliestAt < (G.goalAt || 0) && !!((f && f.fm) || (co && co.first_at_min));
+}
+/** the first ask / the next one: { ask, at, thenAsk, thenAt } from the shared model (first + thenAsk) or the older shape (earliestAt < goalAt) */
+function firstOf(G) {
+  if (G.first) return { ask: G.ask, at: G.goalAt, thenAsk: G.thenAsk, thenAt: G.thenAt };
+  return { ask: G.earliestAt - (G.goalAt - G.ask), at: G.earliestAt, thenAsk: G.ask, thenAt: G.goalAt };
 }
 /** ONE armed source for the page (lead 12-03, = the system lane x-system.js): the PC's `ar` block, per real account,
  *  [on, armed] keyed lit (the 50K) | atlas | b25k_2 | rapid | a new account's PC id. -> 'armed' | 'on' | 'off' | null (not sent) */
@@ -150,9 +156,10 @@ export function lifeAccounts(lite) {
 
 function tileOf(c, row, pay, lite, used, pcAgeS) {
   const ids = c.x.ids, funded = c.stage === 'Funded';
-  const G = GM.goal({ key: c.key, name: c.name, plan: c.plan, stage: c.stage, balance: c.balanceN });
+  const mf = mfRow(ids, lite), mff = mf && isObj(mf.f) ? mf.f : null, co = pay && pay.coach ? pay.coach : null;
+  const G = GM.goal({ key: c.key, name: c.name, plan: c.plan, stage: c.stage, balance: c.balanceN,
+    payouts: num(mff && mff.pn) ?? num(co && co.payouts_n), ...(co && co.first_at_min === false ? { firstAtMin: false } : {}) });
   const plan = G.plan, kind = `${plan}:${funded ? 'funded' : 'eval'}`;
-  const mf = mfRow(ids, lite);
   const ready = funded && pay && pay.status === 'ready';
   const stage = c.passed ? 'passed' : ready ? 'ready' : funded ? 'funded' : 'eval';
   const stageText = { passed: 'PASSED', ready: 'PAYOUT READY', funded: 'FUNDED', eval: 'EVAL' }[stage];
@@ -163,9 +170,9 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
   else if (firstMin(mf, pay, G) && G.profit !== null) {
     // owner 2026-11-23 (docs/ACCOUNT_RULES.md "Bot extras"): the FIRST payout at MFFU's minimum ($250 at $1,350 on a 25K), then the max
     // ($1,000 at $2,100). The $ = earliestAt - the SAME MFFU profit the board shows (G.profit from the card's balance), whole dollars.
-    const left = Math.max(0, Math.round(G.earliestAt - G.profit));
-    ring = { frac: Math.max(0, Math.min(1, G.profit / G.earliestAt)), big: left <= 0 ? 'Ready' : usd(left), unit: left <= 0 ? 'to ask' : '1st payout',
-      sub: `1st payout at MFFU's minimum: ${usd(G.earliestAt - (G.goalAt - G.ask))} at ${usd(G.earliestAt)} profit · then ${usd(G.ask)} at ${usd(G.goalAt)}`, made: G.profit, firstMin: true };
+    const F = firstOf(G), left = Math.max(0, Math.round(F.at - G.profit));
+    ring = { frac: Math.max(0, Math.min(1, G.profit / F.at)), big: left <= 0 ? 'Ready' : usd(left), unit: left <= 0 ? 'to ask' : '1st payout',
+      sub: `1st payout at MFFU's minimum: ${usd(F.ask)} at ${usd(F.at)} profit · then ${usd(F.thenAsk)} at ${usd(F.thenAt)}`, made: G.profit, firstMin: true };
   } else ring = { frac: G.frac, big: G.left === null ? '-' : G.left <= 0 ? 'Ready' : usd(G.left), unit: G.left === null ? 'no numbers yet' : G.left <= 0 ? 'to ask' : 'to payout',
     sub: G.ask !== null ? `ask ${usd(G.ask)} at ${usd(G.goalAt)}` : '', made: G.profit };
   ring.pct = ring.frac === null || ring.frac === undefined ? null : Math.round(Math.max(0, Math.min(1, ring.frac)) * 100);
@@ -398,7 +405,7 @@ const TONE = { up: 'var(--x-up)', warn: 'var(--x-gold)', dn: 'var(--x-dn-line)',
 function ring(o) {
   const w = el('div', 'xa-ring xa-t-' + (o.tone || 'up')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${o.label}: ${o.value}`);
   if (o.k) w.dataset.k = o.k;
-  w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up';
+  w.dataset.f = String(clamp01(o.frac)); w.dataset.tone = o.tone || 'up'; if (o.tick !== undefined && o.tick !== null) w.dataset.tick = String(clamp01(o.tick));
   const f = clamp01(o.frac), r = 26, C = 2 * Math.PI * r, id = `xag${++UID}`;
   const SZ = o.size || 84;
   const s = sv('svg', { viewBox: '0 0 64 64', width: SZ, height: SZ, class: 'xa-rsvg', 'aria-hidden': 'true' });   // fixed size: no layout shift
@@ -435,7 +442,7 @@ function glRings(row, specs) {
   if (!G) return null;
   try {
     return G.view(row, (c) => {
-      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid' }); c.scene.add(g); return g; });
+      const C = c.C || {}, gs = specs.map((sp) => { const g = c.h.ringGauge({ radius: 1, tube: 0.1, value: 0, segments: sp.big ? 96 : 48, color: C[GLC[sp.tone]] || GLC[sp.tone] || 'mint', track: 'violetMid', ...(sp.tick !== null ? { ticks: [{ at: sp.tick, color: 'gold' }] } : {}) }); c.scene.add(g); return g; });   // ticks = the rule line (gl 9c65b1c6)
       const place = (w, h) => {
         if (!w || !h) return;
         const vh = 2 * c.camera.position.z * Math.tan((c.camera.fov * Math.PI) / 360), upp = vh / h, svgs = [...row.querySelectorAll('.xa-ring .xa-rsvg')];
@@ -459,7 +466,8 @@ function glRings(row, specs) {
 function fleetHead(W, demo) {
   const D = DS(), f = W.fleet, box = el('section', 'xa-fleet'); box.setAttribute('aria-label', 'All accounts together');
   const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
-  cnt.textContent = `${f.n} · ${f.armed} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;
+  cnt.textContent = `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}`;   // critic r2: a chip, not '4 · 4 armed'
+  cnt.classList.add(f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
   cnt.setAttribute('aria-label', `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign
@@ -483,10 +491,11 @@ function fleetHead(W, demo) {
 export function pathOf(T) {
   if (!T.funded || T.G.profit === null || T.G.goalAt === null) return null;
   const P = T.G, first = !!T.ring.firstMin, steps = [{ k: 'now', label: 'Today', usd: P.profit, at: 0 }];
-  if (first) steps.push({ k: 'first', label: '1st payout', ask: P.earliestAt - (P.goalAt - P.ask), at: P.earliestAt });
-  steps.push({ k: 'max', label: first ? 'Then' : 'Payout', ask: P.ask, at: P.goalAt });
+  const F = first ? firstOf(P) : { thenAsk: P.ask, thenAt: P.goalAt };
+  if (first) steps.push({ k: 'first', label: '1st payout', ask: F.ask, at: F.at });
+  steps.push({ k: 'max', label: first ? 'Then' : 'Payout', ask: F.thenAsk, at: F.thenAt });
   const eta = T.pay && T.pay.proj && T.pay.proj.src === 'pc' && T.pay.proj.date ? T.pay.proj.date : null;
-  return { steps, frac: clamp01(P.profit / P.goalAt), eta };
+  return { steps, frac: clamp01(P.profit / F.thenAt), eta };
 }
 function pathEl(T) {
   const p = pathOf(T); if (!p) return null;
@@ -507,7 +516,7 @@ function pathEl(T) {
 // ---- one vault
 function vault(T, onOpen, demo, nowS) {
   const D = DS(), av = ARMED[T.armed.state] || ARMED.unknown;
-  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: true,
+  const C = D.card({ title: T.name, icon: T.funded ? 'trophy' : 'target', ts: T.source.ageS === null ? null : nowS - T.source.ageS, demo, ageOpts: AGE, tilt: !glOn(),
     cls: `xa-vault xa-st-${T.stage}` + (T.has ? '' : ' xa-nodata') });
   const art = C.el, inner = C.body;
   art.dataset.key = T.key; art.dataset.stage = T.stage; art.tabIndex = 0; art.setAttribute('role', 'button');
@@ -545,11 +554,11 @@ function vault(T, onOpen, demo, nowS) {
   if (!T.cons.none) side.appendChild(chip({ k: 'ring-cons', label: `Best day ≤${Math.round(T.cons.rule * 100)}%`, frac: T.cons.frac === null ? 0 : Math.min(1, T.cons.frac), tick: T.cons.rule,
     value: T.cons.frac === null ? '—' : `${Math.round(T.cons.frac * 100)}%`, dn: T.cons.ok === false, tone: T.cons.ok === false ? 'dn' : T.cons.frac === null ? 'none' : 'up' }));
   else side.appendChild(chip({ k: 'ring-days', label: 'Traded days', frac: T.days.need ? Math.min(1, (T.days.n || 0) / T.days.need) : T.days.n ? 1 : 0,
-    value: T.days.n === null ? '—' : String(T.days.n), sub: T.days.need ? `of ${T.days.need}` : '', tone: T.days.ok ? 'up' : 'warn' }));
+    value: T.days.n === null ? '—' : `${T.days.n} day${T.days.n === 1 ? '' : 's'}`, sub: T.days.n === null ? '' : T.days.need && !T.days.ok ? `of ${T.days.need} needed` : 'min days met',
+    tone: T.days.ok ? 'up' : 'warn' }));
   main.append(hr, side);
   inner.appendChild(main);
   main.dataset.k = 'rings';
-  requestAnimationFrame(() => glRings(main, [...main.querySelectorAll('.xa-ring')].map((r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up' }))));
   // foot: traded days (when the third ring is the rule) + the 7-day clock
   const ft = el('div', 'xa-vf');
   if (!T.cons.none && T.days.need !== null) { const d = el('span', 'xa-fi' + (T.days.ok ? ' xa-up' : ' xa-warn')); d.append(icon('cal'), el('span', 'x-num', `${T.days.n ?? '—'}/${T.days.need}`)); d.dataset.k = 'days'; d.title = T.days.text; ft.appendChild(d); }
@@ -629,15 +638,33 @@ function skeleton(host) {
   host.appendChild(s);
 }
 
+let GEN = 0;
+const ringSpec = (r) => ({ frac: +r.dataset.f || 0, tone: r.dataset.tone || 'up', big: r.classList.contains('xa-ring--hero'), tick: r.dataset.tick !== undefined ? +r.dataset.tick : null });
+/** the engine draws the rings in a canvas that does not tilt with the cards: the CSS tilt only when the engine is off (posters) */
+const glOn = () => { const G = typeof window !== 'undefined' && window.NQX && window.NQX.gl; if (!G || typeof G.view !== 'function' || REDUCED()) return false;
+  try { return !(G.stats && G.stats().quality === 'off'); } catch (_) { return true; } };
+const later = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(fn, 0)) : setTimeout(fn, 16));   // after the next paint
+const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 function render(host, W, demo, openTile, nowS) {
+  const gen = ++GEN;
   host.textContent = '';
   if (W.banner) { const b = el('div', 'xa-banner xa-' + W.banner.level); b.setAttribute('role', 'alert'); b.append(icon(W.banner.level === 'bad' ? 'warn' : 'clock'), el('b', null, W.banner.title), el('span', null, W.banner.text)); host.appendChild(b); }
   host.appendChild(fleetHead(W, demo));
   if (!W.tiles.length) { host.appendChild(el('p', 'xa-empty', '— no accounts yet')); return; }
   const g = el('div', 'xa-grid'); g.setAttribute('aria-label', 'Each account');
-  W.tiles.forEach((T, i) => { const v = vault(T, openTile, demo, nowS); v.style.setProperty('--i', String(i)); g.appendChild(v); });
+  const holes = W.tiles.map((T) => { const h = el('div', 'xa-sk0 ' + (!T.has ? 'xa-skm' : T.funded && pathOf(T) ? 'xa-skt2' : 'xa-skt')); h.setAttribute('aria-hidden', 'true'); g.appendChild(h); return h; });
   host.appendChild(g);
   if (demo) host.appendChild(el('p', 'xa-fine', 'DEMO numbers · not your accounts'));
+  const made = [];
+  const step = (i) => {
+    if (gen !== GEN || !host.isConnected) return;
+    if (i < W.tiles.length) { const v = vault(W.tiles[i], openTile, demo, nowS); v.style.setProperty('--i', String(i)); holes[i].replaceWith(v); made.push(v); later(() => step(i + 1)); return; }
+    host.dataset.ready = '1';
+    // ONE shared-engine view over the whole grid: every vault's gauges in one scene (one first draw), placed on each SVG poster
+    idle(() => { if (gen === GEN && host.isConnected) glRings(g, [...g.querySelectorAll('.xa-ring')].map(ringSpec)); });
+  };
+  host.dataset.ready = '';
+  step(0);
 }
 
 // ------------------------------------------------------------------------------------------------ loading
@@ -662,7 +689,7 @@ async function load0(base, feed) {
 export function mount(host, ctx) {
   const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
   host.classList.add('xacc', 'x-root', 'xa-v6');
-  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=6', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
+  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=7', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
   let timer = 0, alive = true, data = null, demo = !!C.demo, sh = null, lastW = null;
   const openTile = (T) => {
     const d = DS();
@@ -688,7 +715,7 @@ export function mount(host, ctx) {
   };
   skeleton(host);
   // the design kit is a deferred classic script on the page: wait for it briefly, then draw with whatever is there
-  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=6', base).href, () => !!KIT()));
+  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=7', base).href, () => !!KIT()));
   ready.then(refresh);
   if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
   return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };

@@ -109,6 +109,17 @@ function shortThought(t) {
   return line.length > 96 ? line.slice(0, 94).replace(/\s+\S*$/, '') + '…' : line;
 }
 
+/** the PC's state line in short words: 'LIT: done for today (STOP -1.02R, $-213); 1 trade a day' -> 'LIT · done · stop -$213 (-1.0R)' */
+export function plainState(ms, name) {
+  const t = clean(String(ms || '').replace(/^(LIT|ATLAS):\s*/i, ''), 200);
+  const d = /done for (?:the day|today)\s*\((TARGET|STOP|BE|BREAK-?EVEN|FLAT)[^,]*?(-?\d+(?:\.\d+)?)R,\s*(-?\$-?[\d,]+)\)/i.exec(t);
+  if (d) { const u = num(d[3].replace(/[$,]/g, '')), r = num(d[2]); return `${name} · done · ${d[1].toLowerCase().replace('break-even', 'BE')} ${usd(u, true)} (${fmtR(r)})`; }
+  if (/done for (the day|today)/i.test(t)) return `${name} · done today`;
+  const w = /^waiting for (.+?)(?:\s*\((.+)\))?$/i.exec(t);
+  if (w) return `${name} · waiting for ${w[1]}`;
+  return `${name} · ${shortThought(t)}`;
+}
+
 function glanceBots(lite, home) {
   const H = isObj(home) ? home : {}, L = isObj(lite) ? lite : {};
   const g = (isObj(H.live) && isObj(H.live.pc) && isObj(H.live.pc.glance) && H.live.pc.glance) || (isObj(L.pc) && isObj(L.pc.glance) && L.pc.glance) || (isObj(L.glance) && L.glance) || null;
@@ -197,7 +208,7 @@ export function model(lite, home, brief, nowS) {
   const ms = L && isObj(L.pc) && L.pc.model_state ? L.pc.model_state : L ? L.model_state : null;
   if (ms && !HIDE.test(String(ms)) && pcT !== null) {
     const b = /atlas/i.test(String(ms)) && !/^LIT/i.test(String(ms)) ? bots[1] : bots[0], p = etParts(pcT);
-    rows.push({ bot: b.id, name: b.name, tone: b.tone, hm: p ? p.hm : '', at: pcT, age: Math.max(0, now - pcT), text: shortThought(String(ms).replace(/^(LIT|ATLAS):\s*/i, '')), full: clean(ms, 300), k: eventOf(ms), now: true });
+    rows.push({ bot: b.id, name: b.name, tone: b.tone, hm: p ? p.hm : '', at: pcT, age: Math.max(0, now - pcT), text: plainState(String(ms), b.name), full: clean(ms, 300), k: eventOf(ms), now: true });
   }
   rows.sort((a, b) => (b.at || 0) - (a.at || 0));
   const seen = new Set(), stream = [];
@@ -210,7 +221,7 @@ export function model(lite, home, brief, nowS) {
   }).sort((a, b) => Math.abs(a.dist === null ? 1e9 : a.dist) - Math.abs(b.dist === null ? 1e9 : b.dist)).slice(0, 4);
   const any = bots.some((b) => b.nowK && b.nowK !== 'done');
   const XL = L && isObj(L.bx) && isObj(L.bx.lit) && Array.isArray(L.bx.lit.n) ? L.bx.lit.n : null, AB = L && isObj(L.ab) ? L.ab : null;
-  const setups = XL || AB ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
+  const setups = XL ? { seen: XL ? num(XL[0]) : null, blocked: XL ? num(XL[1]) || 0 : 0, skipped: bots.reduce((n, b) => n + b.skipped.length, 0), atlasSkipped: AB ? num(AB.hn) || 0 : 0 } : null;
   return { t: postT, age: postAge, setups, ageLv: ageLevel(postAge, 20 * 60, 60 * 60), price: px, bots, stream, levels, window: windowOf(now), vix: vixOf(brief, now), idle: !any, notes };
 }
 
@@ -245,7 +256,8 @@ const chip = (sec, warn, bad, demo) => {
   const D = DZ();
   if (D && D.age) { try { return D.age(sec === null || sec === undefined ? null : AGE.now - sec, { now: AGE.now, fresh: Math.min(warn, 120), stale: bad, demo: !!demo }).el; } catch (_) { /* ours */ } }
   if (demo) return h('span', 'xb-age xb-age-demo', 'DEMO');
-  const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec !== null && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c;
+  if (sec === null || sec === undefined) return h('span', 'xb-age xb-age-none', 'no data');
+  const lv = ageLevel(sec, warn, bad), c = h('span', `xb-age xb-age-${lv}`, lv === 'bad' && sec > bad ? `STALE ${ageText(sec)}` : ageText(sec)); if (lv === 'ok' && sec !== null && sec < 300) c.classList.add('xb-live'); return c;
 };
 /** a glass panel: design's card() when present, else our own glass section with the same parts */
 const panel = (o) => {
@@ -339,11 +351,12 @@ function gl3d(host, getM) {
       const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
         g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
         const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter; t.generateMipmaps = false; return t; })();
+      const coreGeo = new T.SphereGeometry(0.045, 10, 8);   // one geometry for all 18 neurons
       let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const lobes = [0, 1].map((i) => {
         const side = i ? 1 : -1, grp = new T.Group(); grp.position.x = side * 0.86; root.add(grp);
         // the cortex: a point cloud on a folded ellipsoid (gyri = sine folds), flat on the middle side, a sparse core inside
-        const N = hi ? 2600 : 1200, P = new Float32Array(N * 3);
+        const N = hi ? 1800 : 900, P = new Float32Array(N * 3);
         for (let k = 0; k < N; k++) {
           const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
           let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
@@ -354,25 +367,23 @@ function gl3d(host, getM) {
           P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z;
         }
         const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(P, 3));
-        const pm = new T.PointsMaterial({ color: COL[i], map: dotTex, size: hi ? 0.055 : 0.07, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
+        const pm = new T.PointsMaterial({ color: COL[i], map: dotTex, size: hi ? 0.062 : 0.075, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true });
         grp.add(new T.Points(pg, pm));
         let shell = null;
         if (H.glowMat) { shell = new T.Mesh(new T.SphereGeometry(1, 40, 28), H.glowMat(COL[i], { power: 2.4, intensity: 1.1, opacity: 0.55 })); shell.scale.set(0.62, 1.0, 0.92); shell.position.x = side * 0.17; grp.add(shell); }
         // neurons + synapses (world coords, so they sit on the front of the cortex)
         const dots = REGIONS.map((R) => {
-          const p = L3(i, R), core = new T.Mesh(new T.SphereGeometry(0.045, 12, 10), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 }));
+          const p = L3(i, R), core = new T.Mesh(coreGeo, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 }));
           core.position.set(p[0], p[1], p[2]); root.add(core);
           const glow = H.glowSprite ? H.glowSprite(COL[i], 0.5) : null; if (glow) { glow.position.copy(core.position); root.add(glow); }
-          const lab = H.textSprite ? H.textSprite(R.label, { height: 0.15, color: 'white', weight: 600 }) : null;
-          if (lab) { lab.position.set(p[0], p[1] + 0.17, p[2] + 0.05); lab.visible = false; root.add(lab); }
-          return { k: R.k, core, glow, lab, p };
+          return { k: R.k, label: R.label, core, glow, lab: null, p };   // the label sprite is made the first time the neuron lights (a canvas each)
         });
         const LP = new Float32Array(LINKS.length * 6);
         LINKS.forEach(([a, c], j) => { const A = dots.find((d) => d.k === a).p, C2 = dots.find((d) => d.k === c).p; LP.set(A, j * 6); LP.set(C2, j * 6 + 3); });
         const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(LP, 3));
         const lm = new T.LineBasicMaterial({ color: COL[i], transparent: true, opacity: 0.25, blending: T.AdditiveBlending, depthWrite: false });
         root.add(new T.LineSegments(lg, lm));
-        const sparks = LINKS.map(([a, c], j) => { const sp = H.glowSprite ? H.glowSprite(i ? '#ffe39a' : '#d9c2ff', 0.16) : null; if (sp) { sp.visible = false; root.add(sp); } return { a: dots.find((d) => d.k === a).p, c: dots.find((d) => d.k === c).p, ka: a, kc: c, sp, off: j * 0.37 }; });
+        const sparks = LINKS.map(([a, c], j) => ({ a: dots.find((d) => d.k === a).p, c: dots.find((d) => d.k === c).p, ka: a, kc: c, sp: null, off: j * 0.37, col: i ? '#ffe39a' : '#d9c2ff' }));   // a spark sprite is made when its path first goes hot
         const name = H.textSprite ? H.textSprite(i ? 'ATLAS' : 'LIT', { height: 0.2, color: COL[i], weight: 800 }) : null;
         if (name) { name.position.set(side * 0.86, 1.22, 0.2); root.add(name); }
         return { grp, pm, shell, dots, lm, sparks };
@@ -391,13 +402,15 @@ function gl3d(host, getM) {
               const v = b.heat[d.k] || 0, pulse = v >= 0.99 ? 0.75 + 0.25 * Math.sin(t * 4.2) : 1, s = 1 + v * 1.6 * pulse;
               d.core.scale.set(s, s, s); d.core.material.opacity = 0.25 + 0.75 * v;
               if (d.glow) { d.glow.material.opacity = v * pulse; const g = 0.25 + v * 0.75; d.glow.scale.set(g, g, 1); }
+              if (v >= 0.5 && !d.lab && H.textSprite) { d.lab = H.textSprite(d.label, { height: 0.16, color: 'white', weight: 700, glowColor: 'rgba(0,0,0,.98)' }); d.lab.position.set(d.p[0], d.p[1] + 0.2, d.p[2] + 0.12); d.lab.renderOrder = 10; root.add(d.lab); }
               if (d.lab) d.lab.visible = v >= 0.5;
               hot = Math.max(hot, v);
             }
             L.lm.opacity = 0.12 + 0.3 * hot;
             for (const S of L.sparks) {
-              if (!S.sp) continue;
               const v = Math.min(b.heat[S.ka] || 0, b.heat[S.kc] || 0) || ((b.heat[S.ka] || 0) >= 0.99 || (b.heat[S.kc] || 0) >= 0.99 ? 0.4 : 0);
+              if (v > 0.2 && !S.sp && H.glowSprite) { S.sp = H.glowSprite(S.col, 0.16); root.add(S.sp); }
+              if (!S.sp) continue;
               S.sp.visible = v > 0.2;
               if (!S.sp.visible) continue;
               const f = (t * 0.55 + S.off) % 1;
@@ -479,7 +492,7 @@ function sheet(root, M, id, hooks) {
   if (hooks && hooks.opened) hooks.opened(id);
 }
 
-function draw(root, M, S) {
+function draw(root, M, S, only1) {
   clear(root);
   AGE.now = S.nowS(); AGE.demo = S.demo;
   const D = DZ(), lead = M.stream[0];
@@ -491,7 +504,7 @@ function draw(root, M, S) {
   else { const sh = h('header', 'xb-sechead'); sh.appendChild(icon('brain', 22)); const t = h('div', ''); t.appendChild(h('h2', '', 'Brain')); t.appendChild(h('p', '', sub)); sh.appendChild(t); root.appendChild(sh); }
   if (S.demo) root.appendChild(h('div', 'xb-demo', 'DEMO · a real past post, not now'));
   // 1. the mind: the brain stage, the lobe tags, the one live thought
-  const mind = panel({ title: 'Mind', icon: 'sparkle', ts: M.t, demo: S.demo, cls: 'xb-mind' });
+  const mind = panel({ title: 'Brain', icon: 'brain', ts: M.t, demo: S.demo, cls: 'xb-mind' });
   if (!S.stage) { S.stage = h('div', 'xb-stage'); S.tilt = h('div', 'xb-tilt'); S.glEl = h('div', 'xb-gl', '', { 'aria-hidden': 'true' }); S.tilt.appendChild(S.glEl); S.stage.appendChild(S.tilt); }
   const stage = S.stage, tilt = S.tilt;
   for (const n of [].slice.call(stage.querySelectorAll('.xb-poster, .xb-tags'))) n.parentNode.removeChild(n);
@@ -511,6 +524,7 @@ function draw(root, M, S) {
   mind.body.appendChild(now);
   for (const n of M.notes.slice(lead ? 0 : 1, 2)) mind.body.appendChild(h('p', 'xb-note', n));
   root.appendChild(mind.el);
+  if (only1) return { stage, tilt, count: null, bar: null };
   // 2. the thought stream (the lead line above is its newest step)
   const ts = panel({ title: 'Thought stream', icon: 'layers', ts: M.stream.length ? M.stream[0].at : null, demo: S.demo, stale: 3 * 3600, cls: 'xb-stream' });
   const ol = h('ol', 'xb-list', '', { 'aria-label': 'The last steps the bots logged' });
@@ -570,7 +584,7 @@ function tiltOn(stage, tilt) {
 const cssOnce = () => {
   if (!HAS_DOM || document.querySelector('link[data-nqx-css="brain"], link[data-xb-css]')) return;
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-xb-css', '1');
-  try { l.href = new URL('./x-brain.css?v=2', import.meta.url).href; } catch (_) { l.href = 'x-brain.css?v=2'; }
+  try { l.href = new URL('./x-brain.css?v=3', import.meta.url).href; } catch (_) { l.href = 'x-brain.css?v=3'; }
   document.head.appendChild(l);
 };
 
@@ -606,26 +620,30 @@ export function mount(el, ctx) {
   let parts = null, view = null, untilt = () => {}, timer = 0, glTry = 0;
   const S = source(ctx, () => render());
   S.hooks = isObj(ctx) && ctx.hooks ? ctx.hooks : null;
-  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(6000); };
+  const want3d = () => { if (view || S.dead || !S.glEl) return; view = gl3d(S.glEl, () => S.M); if (view && view.invalidate) view.invalidate(700); };
   function render() {
     if (S.dead) return;
     S.M = S.model();
     const first = !parts;
-    parts = draw(el, S.M, S);
+    parts = draw(el, S.M, S, first);
     if (first) {
-      untilt = tiltOn(parts.stage, parts.tilt); want3d();
+      // motion: the first task draws the kicker + the Brain card (poster); the other cards next frame; the 3D scene when the phone is idle
+      const raf = HAS_DOM && window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : (f) => setTimeout(f, 16);
+      const idle = HAS_DOM && window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 600 }) : (f) => setTimeout(f, 120);
+      raf(() => { if (!S.dead && parts) { parts = draw(el, S.M, S); idle(want3d); } });
+      untilt = tiltOn(parts.stage, parts.tilt);
       // load order never matters: no engine yet = the poster now, the 3D the moment NQX.gl turns up (its ready promise, the page load, or a short poll)
-      if (!view && HAS_DOM) {
-        const G = window.NQX && window.NQX.gl;
-        if (G && G.ready && typeof G.ready.then === 'function') G.ready.then(want3d, () => {});
-        window.addEventListener('nqx-gl-ready', want3d, { once: true });
-        if (document.readyState !== 'complete') window.addEventListener('load', want3d, { once: true });
-        glTry = setInterval(() => { want3d(); if (view || S.dead || ++glTry > 40) clearInterval(glTry); }, 1500);
+      if (HAS_DOM) {   // load order never matters: the 3D the moment NQX.gl is there, always on an idle slice
+        const later = () => idle(want3d), G = window.NQX && window.NQX.gl;
+        if (G && G.ready && typeof G.ready.then === 'function') G.ready.then(later, () => {});
+        window.addEventListener('nqx-gl-ready', later, { once: true });
+        if (document.readyState !== 'complete') window.addEventListener('load', later, { once: true });
+        let n = 0; glTry = setInterval(() => { if (view || S.dead || ++n > 40) { clearInterval(glTry); return; } later(); }, 1500);
       }
-    } else if (view && view.invalidate) view.invalidate(6000);
+    } else if (view && view.invalidate) view.invalidate(700);
   }
   const live = () => !!(S.M && S.M.age !== null && S.M.age < 3600 && S.M.bots.some((b) => b.nowK && b.nowK !== 'done'));
-  const pulse = setInterval(() => { if (view && view.invalidate && live() && (!HAS_DOM || document.visibilityState !== 'hidden')) view.invalidate(2100); }, 2000);
+  const pulse = setInterval(() => { if (view && view.invalidate && live() && (!HAS_DOM || document.visibilityState !== 'hidden')) view.invalidate(750); }, 3000);   // one heartbeat (~half the neuron's 1.5 s pulse) every 3 s while a bot is live
   const onMotion = () => {
     if (motionLow()) { if (view && view.remove) { try { view.remove(); } catch (_) { /* gone */ } } view = null; if (S.stage) S.stage.classList.remove('xb-3d'); }
     else want3d();
