@@ -1,17 +1,9 @@
 // NQ FEED (night-nq-speed 2026-11-27): ONE fetch of the PC's signed status post for every widget, every NQ page, every tab.
 // Classic script (window.NQ_FEED), loaded right after ../pc_feed.js; CommonJS for node tests (tests/test_nq_speed.py). Spec + how to
 // use it: research/handoff/2026-11-27/speed/NQCORE_API.md.
-//   - starts the fetch the moment the page head runs (not after the module graph + home.json: that was 2-6 s on a phone)
-//   - stale-while-revalidate: the last VERIFIED post (pc_feed.js keepSigned already passed it) is kept in localStorage and handed out
-//     at once with its real report time "t", so a page shows numbers + their true age in the first paint, then the new post replaces it
-//   - one request in flight per page; across tabs / hub iframes a 8 s localStorage lease + BroadcastChannel: one tab fetches, all get it
-//   - the status_feed.json settings (topic, keys) are cached too: the ntfy poll starts without that extra round trip; revalidated each load
-//   - retries with backoff (20, 40, 60, 120, 300 s) while the page is visible, at once when the phone comes back online
-//   - while visible, a tiny "anything new?" poll every 60 s (ntfy since=<time>: empty answer = a few hundred bytes); only a new post
-//     triggers the full read, so a new report shows within ~1 minute instead of the pages' 5-minute refresh
-//   - wraps PC_FEED.fetchLatest on the page (data-wrap="0" on the tag turns that off): pages that already call it get all of the above
-//     with no code change. Never invents a post: no cache + no network = null, exactly as before.
-//   - [data-age-t="<epoch s>"] elements get "3 minutes ago" written into them and kept counting (one 15 s ticker for the page)
+//   head-start fetch; stale-while-revalidate (last VERIFIED post + its true t in localStorage); one flight per page, an 8 s lease +
+//   BroadcastChannel across tabs; cached status_feed.json settings; backoff 20-300 s; a 60 s "anything new?" probe; wraps
+//   PC_FEED.fetchLatest (data-wrap="0" = off); never invents a post; [data-age-t] ages kept counting (one 15 s ticker).
 (function (root) {
   'use strict';
   const V = 1, KEY = 'olympus.nqfeed.v1', CFG_KEY = 'olympus.nqfeed.cfg.v1', LEASE_KEY = 'olympus.nqfeed.lease', CH = 'olympus-nq-feed';

@@ -257,7 +257,15 @@
 
   // ---- what only the whole post knows (night-feedsB): the price, this week's real trades per bot, the extra accounts --------------
   let ETF = null;
+  // NY time without Intl (US DST 2007+ rule; == Intl, tests/test_nq_speed c1)
+  const sunUtc = (y, m, n) => { const d = new Date(Date.UTC(y, m, 1)); return Date.UTC(y, m, 1 + ((7 - d.getUTCDay()) % 7) + 7 * (n - 1)); };
+  const etFast = (t) => {
+    const ms = t * 1000, y = new Date(ms).getUTCFullYear(), dst = ms >= sunUtc(y, 2, 2) + 7 * 36e5 && ms < sunUtc(y, 10, 1) + 6 * 36e5;
+    const d = new Date(ms - (dst ? 4 : 5) * 36e5), p2 = (n) => String(n).padStart(2, '0');
+    return { day: `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, hm: `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}` };
+  };
   function etParts(t) {
+    if (okN(+t) && +t >= 1167609600 && +t < 4102444800) return etFast(+t);
     try {
       ETF = ETF || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
       const p = {};
@@ -575,7 +583,7 @@
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 
-  const API = { openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
+  const API = { etFast, openUsd, liveRoom, FRESH_S, EXT_KIND, EXT_MAX_S, parseLatest, merge, keepAliveDays, feedUrls, fetchLatest, mergeBoard, boardOver, weekOf, cmeDay, toLive, overlayHome,
     atTradesOf, daysOfTrades, accountsOver, eval50, payoutLines, homeOver, verifyText, keepSigned, canVerify, splitSig, feedKeys, keyCandidate, SKEW_S, MFFU, mffuView };
   root.PC_FEED = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
