@@ -788,7 +788,7 @@ export function load(base, feed) {
  *       tiles: [{ key, name, stage, today: $ | null, room: $ | null, roomPct 0-100 | null, roomLvl, goal: '$1,760' | 'Ready' | '—', goalPct | null, goalLabel }] } */
 export async function summary(base, nowS) {
   const t = num(nowS) || Date.now() / 1000, W = build(await load(base), t), f = W.fleet;
-  return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
+  return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
     n: f.n, armed: f.armed, on: f.on,
     tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
       roomLvl: x.room.lvl, goal: x.ring.big === '-' ? '—' : x.ring.big, goalPct: x.ring.pct, goalLabel: x.ring.firstMin ? '1st payout' : x.funded ? 'payout' : 'pass' })) };
@@ -818,7 +818,7 @@ export async function snapshot(base, nowS, opts) {
       dll: x.dll ? Object.freeze({ used: x.dll.used, of: x.dll.of, pct: Math.round(x.dll.frac * 100), lvl: x.dll.lvl }) : null,
       days: Object.freeze({ n: x.days.n, need: x.days.need }), source: x.source.kind, ageS: x.source.ageS, ts: x.source.ageS === null ? null : Math.round(t - x.source.ageS) });
   });
-  return Object.freeze({ t: Math.round(t), demo, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, Math.round(t - f.reportT)), n: f.n, armed: f.armed, accounts: Object.freeze(accounts) });
+  return Object.freeze({ t: Math.round(t), demo, today: f.today, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, Math.round(t - f.reportT)), n: f.n, armed: f.armed, accounts: Object.freeze(accounts) });
 }
 
 if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary, snapshot }; }
