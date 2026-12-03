@@ -55,7 +55,8 @@ async function loadFile() {
 // gl v7 (dash7-gl API.md): gl owns the world (camera, sky, fog, the horizon session clock, the price ridge). This lane feeds the ridge
 // (ambient.setPrices = the session's closes) and adds the volume RIVER through NQX.gl.world.add: a stream of light just in front of the
 // ridge, one bead per bar at the same x as its price, size + brightness = that bar's volume. No volume = no river.
-const TER = { width: 150, ridgeZ: -16, riverZ: -11.2, riverY: 1.7 };
+const TER = { width: 150, ridgeZ: -16, riverZ: -11.2, riverY: 0.2 };   // fallback y when gl has no height(): low on the front ground
+const RIVER_AT = /^(command|worlds)$/;   // gl r1: the river shows on these stations only (it read through see-through panels elsewhere)
 function amb() { return NS.gl && NS.gl.ambient && typeof NS.gl.ambient.setPrices === 'function' ? NS.gl.ambient : null; }
 function worldApi() { return NS.gl && NS.gl.world && typeof NS.gl.world.add === 'function' ? NS.gl.world : null; }
 const RIV = { handle: null, data: null, set: null };
@@ -71,11 +72,12 @@ function river(vol) {
       uniforms: { uT: { value: 0 }, uPx: { value: Math.min(2, window.devicePixelRatio || 1) }, uMint: { value: c.h.color('mint') }, uGold: { value: c.h.color('gold') } },
       vertexShader: 'attribute float aV; uniform float uT; uniform float uPx; varying float vV; varying float vF;'
         + 'void main(){ vV = aV; vF = 0.6 + 0.4 * sin(uT * 2.2 - position.x * 0.35); vec4 mv = modelViewMatrix * vec4(position, 1.0);'
-        + ' gl_PointSize = (2.0 + 14.0 * aV) * uPx * (30.0 / max(1.0, -mv.z)); gl_Position = projectionMatrix * mv; }',
+        + ' gl_PointSize = (1.5 + 7.0 * aV) * uPx * (30.0 / max(1.0, -mv.z)); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform vec3 uMint; uniform vec3 uGold; varying float vV; varying float vF;'
         + 'void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard; float a = smoothstep(0.5, 0.0, d);'
-        + ' gl_FragColor = vec4(mix(uMint, uGold, vV * vV) * a * (0.35 + 0.9 * vV) * vF, a); }' });
+        + ' gl_FragColor = vec4(mix(uMint, uGold, vV * vV) * a * (0.15 + 0.4 * vV) * vF, a * 0.35); }' });
     const pts = new T.Points(geo, mat); pts.frustumCulled = false; c.scene.add(pts);
+    pts.visible = !c.station || RIVER_AT.test(String(c.station));
     const set = (v) => {
       if (!v || !v.length) { geo.setDrawRange(0, 0); c.invalidate(); return; }
       let vm = 0; for (const x of v) if (x > vm) vm = x;
@@ -90,7 +92,7 @@ function river(vol) {
       geo.attributes.position.needsUpdate = true; geo.attributes.aV.needsUpdate = true; geo.setDrawRange(0, n); c.invalidate();
     };
     RIV.set = set; set(RIV.data);
-    return { update(dt, t) { mat.uniforms.uT.value = t; }, prices() { set(RIV.data); }, dispose() { RIV.set = null; } };   // the ground moves with the ridge
+    return { update(dt, t) { mat.uniforms.uT.value = t; }, station(name) { pts.visible = RIVER_AT.test(String(name)); c.invalidate(); }, prices() { set(RIV.data); }, dispose() { RIV.set = null; } };   // the ground moves with the ridge
   });
 }
 function push() {
