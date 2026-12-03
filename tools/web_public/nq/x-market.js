@@ -454,12 +454,16 @@
   function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); return e; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   var RM = false; try { RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { RM = false; }
-  /** a glass card that tilts a little under the finger (CSS 3D; off with reduced motion) */
-  function card(cls, title, pill, chip) {
-    var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h');
-    h.appendChild(el('h3', 'x-card__title', title));
+  function DS() { return window.NQX && window.NQX.design ? window.NQX.design : null; }
+  /** a design-system icon (NQX.icons via x-design), or a quiet glyph without it */
+  function ico(name, glyph) { var d = DS(); if (d && d.icon) { try { return d.icon(name, { size: 16 }); } catch (e) { /* fall through */ } } return el('i', 'xm-ico', glyph || ''); }
+  /** a glass card that tilts a little under the finger (x-design tilt(); our own CSS 3D without it; off with reduced motion) */
+  function card(cls, title, pill, chip, icon) {
+    var c = el('section', 'x-card xm-card ' + cls), h = el('header', 'x-card__head xm-h'), t = el('h3', 'x-card__title');
+    if (icon && DS()) t.appendChild(ico(icon)); t.appendChild(document.createTextNode(title)); h.appendChild(t);
     var r = el('span', 'xm-hr'); if (chip) r.appendChild(chip); if (pill) r.appendChild(pill); h.appendChild(r);
     c.appendChild(h);
+    if (DS() && DS().tilt) { DS().tilt(c); return c; }
     if (!RM) {
       c.addEventListener('pointermove', function (e) {
         var b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
@@ -470,11 +474,13 @@
     return c;
   }
   /** the data-age chip: x-age--fresh / --stale (with its date) / --none / --demo */
+  // the design's age-chip markup (x-age[data-age]); a daily file is 'min' while it is the current trading day's, 'stale' after
+  function chipEl(lvl, txt) { var V5 = { live: 'fresh', min: 'fresh', stale: 'stale', none: 'none', demo: 'demo' }, e = el('span', 'x-age x-age--' + V5[lvl], txt); e.setAttribute('data-age', lvl); e.setAttribute('role', 'status'); return e; }
   function ageChip(S, ymd) {
-    if (S.demo) return el('span', 'x-age x-age--demo', 'DEMO');
-    if (!ymd) return el('span', 'x-age x-age--none', 'NO DATE');
+    if (S.demo) return chipEl('demo', 'DEMO');
+    if (!ymd) return chipEl('none', 'no data');
     var b = behind(ymd, S.today);
-    return b ? el('span', 'x-age x-age--stale', 'STALE · ' + dayLabel(ymd)) : el('span', 'x-age x-age--fresh', 'CURRENT');
+    return b ? chipEl('stale', 'STALE · ' + dayLabel(ymd)) : chipEl('min', dayLabel(ymd));
   }
   function pill(text, tone) { return el('span', 'xm-pill ' + (tone || ''), text); }
   function noData(c, text) { c.appendChild(el('p', 'xm-none', text)); return c; }
@@ -592,7 +598,7 @@
 
   // ------------------------------------------------------------------------------------------------ the cards
   function clockCard(S, refs) {
-    var c = card('xm-clock', 'Session clock', refs.clockPill = pill('ET', 'mid'));
+    var c = card('xm-clock', 'Session clock', refs.clockPill = pill('ET', 'mid'), null, 'clock');
     var wrap = el('div', 'xm-ringwrap'), r = ring(S);
     wrap.appendChild(r.svg); refs.needle = r.needle; refs.arcs = r.arcs;
     var host = wrap.appendChild(el('div', 'xm-gl'));
@@ -623,7 +629,7 @@
     var up = S.evs.filter(function (e) { return e.at + RAPID_POST > S.now(); }).slice(0, 4);
     var cy = ymdOfT(S.econT), cb = behind(cy, S.today);
     var c = card('xm-news', 'Next news', pill(up.length ? String(up.length) : '0', up.length ? 'mid' : 'ok'),
-      S.demo ? ageChip(S, cy) : cb > 5 ? el('span', 'x-age x-age--stale', 'STALE · ' + dayLabel(cy)) : el('span', 'x-age x-age--fresh', 'CAL ' + (cy ? dayLabel(cy) : '?')));
+      S.demo ? ageChip(S, cy) : cb > 5 ? chipEl('stale', 'STALE · ' + dayLabel(cy)) : chipEl(cy ? 'min' : 'none', cy ? 'cal ' + dayLabel(cy) : 'no data'), 'news');
     refs.newsCd = [];
     if (!up.length) return noData(c, S.evs.length ? 'No release left in the calendar.' : 'No calendar file reached.');
     var list = el('div', 'xm-nlist');
@@ -660,7 +666,7 @@
     var px = S.px, rows = ladder(px, S.brief, S.liq, S.feed, S.now(), S.cal), skip = liqSkipped(S.liq, S.now());
     var live = px && px.t != null && S.now() - px.t < 1800;
     var c = card('xm-levels', 'Key levels', pill(px ? fmtPx(px.price) : 'no price', live ? 'ok' : 'warn'),
-      live ? el('span', 'x-age x-age--fresh', 'LIVE') : ageChip(S, px ? ymdOfT(px.t) : ''));
+      live ? (DS() && DS().age && !S.demo ? DS().age(px.t * 1000, { fresh: 120, stale: 1800 }).el : chipEl(S.demo ? 'demo' : 'live', S.demo ? 'DEMO' : 'LIVE')) : ageChip(S, px ? ymdOfT(px.t) : ''), 'target');
     if (!rows.length) return noData(c, 'No levels reached yet.');
     var lad = el('div', 'xm-ladder'); lad.setAttribute('role', 'list');
     var maxd = 1; rows.forEach(function (r) { if (r.dist != null) maxd = Math.max(maxd, Math.abs(r.dist)); });
@@ -718,9 +724,9 @@
     return x;
   }
   function regimeCard(S) {
-    var c = card('xm-regime', 'Regime and target');
+    var c = card('xm-regime', 'Regime and target', null, null, 'trendUp');
     var row = el('div', 'xm-dials'), why = [];
-    function chipFor(o) { return o ? ageChip(S, o.date) : el('span', 'x-age x-age--none', 'file not reached'); }
+    function chipFor(o) { return o ? ageChip(S, o.date) : chipEl('none', 'file not reached'); }
     var v = vixBand(S.brief);
     row.appendChild(dial('VIX band', v ? v.value.toFixed(1) : '—', v && v.move != null ? String.fromCharCode(177) + fmtUsd(v.move * MNQ) + ' target' : '', v ? v.value : null, 10, 40,
       [[16, '#77db89'], [25, '#f1c14b'], [40, '#ff6b81']], chipFor(v), v && behind(v.date, S.today) && !S.demo ? 'stale' : ''));
@@ -741,7 +747,7 @@
 
   function weekCard(S) {
     var days = week(S.wa, S.econ, S.cal, S.now(), S.evs);
-    var c = card('xm-week', 'Week ahead');
+    var c = card('xm-week', 'Week ahead', null, null, 'calendar');
     var strip = el('div', 'xm-strip'), all = [];
     days.forEach(function (d) {
       var x = el('div', 'xm-day ' + d.market + (d.today ? ' today' : '') + (d.items.some(function (i) { return i.tone === 'bad'; }) ? ' hot' : ''));
@@ -749,7 +755,7 @@
       if (!d.items.length) x.appendChild(el('p', 'xm-quiet', 'quiet'));
       d.items.slice(0, 3).forEach(function (i) {
         var tx = /^\d{2}:\d{2} /.test(i.text) ? i.text.slice(0, 6) + shortTitle(i.text.slice(6)) : i.text.length > 30 ? i.text.slice(0, 29) + '…' : i.text;
-        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, i.icon)); p.appendChild(document.createTextNode(tx)); x.appendChild(p);
+        var p = el('p', 'xm-it ' + i.tone); p.appendChild(el('i', null, /^[A-Z0-9]{1,3}$|^\u00bd$/.test(i.icon) ? i.icon : '\u2022'));   // no emoji (design rule 7) p.appendChild(document.createTextNode(tx)); x.appendChild(p);
       });
       d.items.forEach(function (i) { all.push(d.label + ': ' + i.text); });
       strip.appendChild(x);
@@ -799,15 +805,19 @@
     clear(root);
     root.classList.add('xm-root'); root.classList.add('x-root');
     var refs = {};
-    var head = el('header', 'xm-top x-sec__head');
-    var hw = el('div', 'xm-hw'); hw.appendChild(el('span', 'x-sec__kicker xm-kicker', 'Live context')); hw.appendChild(el('h2', 'x-sec__title xm-title', 'Market')); head.appendChild(hw);
-    if (S.demo) head.appendChild(pill('DEMO DATA', 'warn'));
-    root.appendChild(head);
+    var dpill = S.demo ? (DS() && DS().demoBadge ? DS().demoBadge() : pill('DEMO DATA', 'warn')) : null;
+    if (DS() && DS().sechead) root.appendChild(DS().sechead({ icon: 'market', kicker: 'Live context', title: 'Market', sub: 'Sessions, news and levels the bots watch', right: dpill || undefined }));
+    else {
+      var head = el('header', 'xm-top x-sec__head');
+      var hw = el('div', 'xm-hw'); hw.appendChild(el('span', 'x-sec__kicker xm-kicker', 'Live context')); hw.appendChild(el('h2', 'x-sec__title xm-title', 'Market')); head.appendChild(hw);
+      if (dpill) head.appendChild(dpill);
+      root.appendChild(head);
+    }
     // event rows (critic r0): icon · short label · tabular countdown; the full text behind a tap
     var evs = el('div', 'xm-evs');
     banners(D.cal, D.wa, now).forEach(function (b) {
       var x = el('details', 'xm-ev xm-banner ' + b.tone + ' ' + b.k), sm = el('summary');
-      sm.appendChild(el('i', 'xm-ico', b.k === 'roll' ? String.fromCharCode(8635) : b.k === 'half' ? String.fromCharCode(189) : String.fromCharCode(215)));
+      sm.appendChild(ico(b.k === 'roll' ? 'refresh' : b.k === 'half' ? 'clock' : 'warning', b.k === 'roll' ? String.fromCharCode(8635) : b.k === 'half' ? String.fromCharCode(189) : String.fromCharCode(215)));
       var m = /->\s*(?:MNQ\s*)?(\d{2}-\d{2})/.exec(b.text), dl = /^\S+ \S+ \S+ (\S+ \d+)/.exec(b.title);
       sm.appendChild(el('span', 'xm-evl', b.k === 'roll' ? 'Roll to ' + (m ? m[1] : 'Mar') + ' · ' + b.title.replace(/^CONTRACT ROLL /, '').replace(' evening', ' eve') : b.k === 'half' ? 'Half day ' + (dl ? dl[1] : '') : 'CME closed ' + (dl ? dl[1] : '')));
       var cd = sm.appendChild(el('em', 'xm-evc', ''));

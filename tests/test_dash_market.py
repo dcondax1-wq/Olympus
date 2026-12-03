@@ -47,7 +47,7 @@ def static():
     check("a. Rapid rule says it applies once a Rapid is funded", "applies once a Rapid is funded" in js)
     check("a. x-market.css: black, violet #9d59ee, gold #f1c14b, mint #77db89, reduced motion, 44 px rows",
           all(c in css for c in ("#000", "#9d59ee", "#f1c14b", "#77db89")) and "prefers-reduced-motion" in css and "min-height:44px" in css)
-    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=1", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-design.js?v=1", "x-market.js?v=1"])
+    check("a. lab-market.html: loads x-design (v5 design system), the PC feed reader, then x-market", re.findall(r'(?:src|href)="([^"]+)"', lab) == ["x-design.css?v=6", "x-gl.css?v=1", "x-market.css?v=1", "../pc_feed.js?v=n12", "x-gl.js?v=1", "x-icons.js?v=1", "x-design.js?v=6", "x-market.js?v=1"])
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -171,7 +171,7 @@ def page_checks(page, label, demo):
         check(f"c. {label}: roll banner", "Roll to 03-27 · Wed Dec 9 eve" in txt and "5d 9h" in txt, txt[:400])
         check(f"c. {label}: VIX band drives the target in $", "\u00b1$658 target" in txt, txt[-600:])
         check(f"c. {label}: the hub's usual move in $ first", "$390" in page.inner_text(".xm-news") and "usual 1st hr" in page.inner_text(".xm-news"))
-        check(f"c. {label}: DEMO label", "DEMO DATA" in txt)
+        check(f"c. {label}: DEMO label", bool(re.search(r"\bDEMO\b", txt)))
         a = page.inner_text(".xm-now"); page.wait_for_timeout(1300); b = page.inner_text(".xm-now")
         check(f"c. {label}: the clock ticks", a != b and a.startswith("08:2"), (a, b))
         page.wait_for_timeout(2500)
@@ -244,7 +244,7 @@ def browser():
             pg.route(re.compile(r".*\.json(\?.*)?$"), lambda r: r.fulfill(status=404, body=""))
             pg.goto(base); pg.wait_for_selector(".xm-week", timeout=8000)
             t = pg.inner_text("#deck")
-            check("c. no file reached -> the demo, labelled", "No market files reached" in t and "DEMO DATA" in t, t[:200])
+            check("c. no file reached -> the demo, labelled", "No market files reached" in t and bool(re.search(r"\bDEMO\b", t)), t[:200])
             pg.close()
             br.close()
     finally:
