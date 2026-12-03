@@ -372,7 +372,10 @@ function drawTrade(cv, t, F, p, mini) {
 const ICONS = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', close: 'M6 6l12 12M18 6L6 18', share: 'M12 3v12M7 8l5-5 5 5M5 13v6h14v-6',
   info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z', chev: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
   up: 'M12 5l7 12H5z', dn: 'M12 19L5 7h14z' };
+const DSI = { chev: 'forward', back: 'back', up: 'trendUp', dn: 'trendDown' };
 function icon(n) {
+  const I = typeof window !== 'undefined' && window.NQX && window.NQX.icons;     // x-design v6's one icon set when loaded
+  if (I && I.get) { try { const sv = I.get(DSI[n] || n, { size: n === 'up' || n === 'dn' ? 12 : 20 }); if (sv) { sv.classList.add('xj-i', `xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); return sv; } } catch (_) { /* mine below */ } }
   const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
   sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', `xj-i xj-i-${n}`); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', ICONS[n] || ''); sv.appendChild(pa); return sv;
 }
@@ -401,14 +404,16 @@ function mount(el, ctx) {
   const DS = window.NQX && window.NQX.design;   // the v5 design system (lane design) when the page loaded it: age chip + empty state
   // ------------------------------------------------ the frame (skeleton first: never blank). v6: hero number, a timeline strip, one filter row
   const head = h('header', 'xj-head');
-  const tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'JOURNAL'));
-  const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real'); tt.appendChild(badge);
-  head.appendChild(tt);
+  const badge = h('span', 'xj-badge', demo ? 'DEMO' : 'REAL'); badge.classList.add(demo ? 'demo' : 'real');
+  let tt = null;
+  try { if (DS && DS.sechead) tt = DS.sechead({ icon: 'journal', title: 'Journal', right: badge }); } catch (_) { tt = null; }
+  if (!tt) { tt = h('div', 'xj-title'); tt.appendChild(h('span', 'xj-kicker', 'JOURNAL')); tt.appendChild(badge); }
+  tt.classList.add('xj-sh'); head.appendChild(tt);
   const hero = h('div', 'xj-hero'); const heroV = h('b', 'xj-herov', '…'); const heroR = h('span', 'xj-heror', ' '); const heroK = h('small', 'xj-herok', 'net of the trades listed');
   hero.appendChild(heroV); hero.appendChild(heroR); hero.appendChild(heroK); head.appendChild(hero);
   const cov = h('p', 'xj-cov', ' '); head.appendChild(cov);
   const sum = h('div', 'xj-sum'); head.appendChild(sum);
-  for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat'); d.appendChild(h('small', '', k)); d.appendChild(h('b', '', '…')); sum.appendChild(d); }
+  for (const k of ['Win rate', 'PF', 'Avg R']) { const d = h('div', 'xj-stat x-tile'); d.appendChild(h('small', 'x-tile__k', k)); d.appendChild(h('b', 'x-tile__v x-num', '…')); sum.appendChild(d); }
   const tl = h('div', 'xj-tl'); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'Timeline: tap a month'); head.appendChild(tl);
   const foot0 = h('div', 'xj-hfoot');
   const rec = h('a', 'xj-rec', 'Full record'); rec.href = c.recordHref || 'pnl.html'; rec.appendChild(icon('chev')); foot0.appendChild(rec);
@@ -486,7 +491,7 @@ function mount(el, ctx) {
     heroK.textContent = `net of ${V.length} trade${V.length === 1 ? '' : 's'} listed`;
     const vals = [[V.length ? `${Math.round(w.length / V.length * 100)}%` : '—', ''], [gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? '∞' : '—', gl > 0 && gw / gl >= 1 ? 'pos' : gl > 0 ? 'neg' : ''],
       [rs.length ? rtxt(rs.reduce((s, v) => s + v, 0) / rs.length) : '—', '']];
-    [...sum.querySelectorAll('.xj-stat b')].forEach((b, i) => { b.textContent = vals[i][0]; b.className = vals[i][1]; });
+    [...sum.querySelectorAll('.xj-stat b')].forEach((b, i) => { b.textContent = vals[i][0]; b.className = `x-tile__v x-num ${vals[i][1]}`; });
   }
 
   // ------------------------------------------------ cards: glass, a CSS 3D flip (front: $ R chart; back: why, rule, time)
@@ -726,7 +731,8 @@ function mount(el, ctx) {
   // ------------------------------------------------ load
   /** the ONE chip: REAL / DEMO + the data's age; red when stale (the feed > 1 day, or only an upload > 3 days old) */
   function setBadge(text, level, full) {
-    badge.textContent = text; badge.className = `xj-badge ${S.demo ? 'demo' : level === 'old' ? 'old' : 'real'}`;
+    badge.textContent = text; badge.className = `xj-badge x-age ${S.demo ? 'demo' : level === 'old' ? 'old' : 'real'}`;
+    badge.setAttribute('data-age', S.demo ? 'demo' : level === 'old' ? 'stale' : level === 'live' ? 'live' : 'min');
     if (full) { badge.title = full; badge.setAttribute('aria-label', full); }
   }
   function gapMonths() { if (!S.gap) return []; const out = []; for (let m = monthKey(S.gap.from); m <= monthKey(S.gap.to); m = monthKey(addDays(`${m}-28`, 7))) out.push(m); return out; }

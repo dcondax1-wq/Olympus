@@ -176,7 +176,7 @@ def browser():
             bad = p.evaluate("""() => [...document.querySelectorAll('#journal button, #journal input, #journal textarea')].filter(e => {
               const r = e.getBoundingClientRect(); return r.width && (r.width < 43.5 || r.height < 43.5); }).map(e => e.className)""")
             check("d. taps >= 44 px", not bad, bad)
-            check("b/d. no console error, nothing off the origin", not errs and not off, (errs, off))
+            check("b/d. no console error, nothing off the origin (Google Fonts allowed by the brief)", not errs and not [u for u in off if not u.startswith("https://fonts.g")], (errs, off))
             ctx.close()
             # ---------------------------------------------------------------- c. real
             ctx, p, errs, seen, off = AK.page(br, origin)

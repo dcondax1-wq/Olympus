@@ -2,7 +2,7 @@
    tilted glass plane. Tokens from x-design (--x-*) with OLYMPUS NIGHT fallbacks: black, violet #9d59ee rims, gold #f1c14b accents, mint good,
    red bad. No WebGL here (CSS 3D only). Phone first 390 px, taps >= 44 px, reduced motion = no flip animation / tilt / glide. */
 .xj { --xj-l1: var(--x-line, #3e255e); --xj-l2: var(--x-line-2, #4d2e76); --xj-glow: var(--x-violet, #9d59ee); --xj-gold: var(--x-gold, #f1c14b);
-  --xj-mint: var(--x-up, #77db89); --xj-red: var(--x-dn, #f87171); --xj-ink: var(--x-text, #ebe9f1); --xj-dim: var(--x-muted, #9a95a8);
+  --xj-mint: var(--x-up, #77db89); --xj-red: var(--x-dn, #ff6b81); --xj-ink: var(--x-text, #ebe9f1); --xj-dim: var(--x-muted, #9a95a8);
   --xj-glass: linear-gradient(160deg, rgba(36, 28, 52, .72), rgba(8, 6, 14, .82)); --xj-rim: inset 0 1px 0 rgba(218, 203, 240, .10), inset 0 0 0 1px rgba(157, 89, 238, .22);
   color: var(--xj-ink); font: 15px/1.35 var(--x-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
   display: block; max-width: 1100px; margin: 0 auto; min-width: 0; }
@@ -18,22 +18,24 @@
   box-shadow: var(--xj-rim), 0 18px 48px rgba(0, 0, 0, .6), 0 0 40px rgba(157, 89, 238, .16); }
 .xj-head::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 0% 0%, rgba(157, 89, 238, .26), transparent 60%), radial-gradient(60% 50% at 100% 0%, rgba(241, 193, 75, .10), transparent 60%); }
 .xj-head > * { position: relative; }
+.xj-sh.x-sechead { margin: 0 0 2px; }
+.xj-sh .xj-badge { margin-left: auto; }
 .xj-title { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 .xj-kicker { font: 800 11px/1 var(--x-font, system-ui); letter-spacing: .24em; color: var(--xj-gold); }
 .xj-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px/1.2 system-ui, sans-serif; letter-spacing: .14em; border: 1px solid; }
 .xj-badge.real { color: var(--xj-mint); border-color: rgba(119, 219, 137, .5); } .xj-badge.demo { color: var(--xj-gold); border-color: rgba(241, 193, 75, .6); }
 .xj-badge { margin-left: auto; white-space: nowrap; } .xj-badge.old { color: var(--xj-red); border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .08); }
 .xj-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 2px; }
-.xj-herov { font: 800 var(--x-fs-3xl, clamp(36px, 10vw, 48px))/1 var(--x-font, system-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
+.xj-herov { font: 700 var(--x-fs-3xl, clamp(36px, 10vw, 48px))/1 var(--x-display, var(--x-font, system-ui)); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
 .xj-herov.pos { color: var(--xj-mint); text-shadow: 0 0 28px rgba(119, 219, 137, .35); } .xj-herov.neg { text-shadow: 0 0 28px rgba(248, 113, 113, .3); }
-.xj-heror { font: 700 17px system-ui, sans-serif; color: var(--xj-dim); font-variant-numeric: tabular-nums; }
+.xj-heror { padding: 3px 9px; border-radius: 999px; font: 700 14px var(--x-display, system-ui); color: var(--x-soft, #cfcadb); font-variant-numeric: tabular-nums; background: rgba(157, 89, 238, .14); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .35); align-self: center; }
 .xj-herok { width: 100%; font-size: 12px; letter-spacing: .04em; color: var(--xj-dim); }
 .xj-cov { margin: 4px 0 10px; min-height: 1.4em; font: 700 13px/1.35 system-ui, sans-serif; color: var(--x-soft, #cfcadb); }
 .xj-cov.partial { color: var(--xj-gold); }
 .xj-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .xj-stat { padding: 7px 10px; border-radius: 12px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .18); min-width: 0; }
 .xj-stat small { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--xj-dim); }
-.xj-stat b { display: block; font: 800 17px/1.25 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xj-stat b { display: block; font: 700 18px/1.25 var(--x-display, system-ui); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* timeline: one bar a day, hatched gap, months to tap */
 .xj-tl { margin-top: 12px; min-height: 90px; }
 .xj-tlbars { display: flex; align-items: flex-end; gap: 2px; height: 46px; padding: 0 2px; border-bottom: 1px solid rgba(157, 89, 238, .25); }
@@ -88,9 +90,10 @@
 .xj-when b { display: block; font: 800 15px/1.2 system-ui, sans-serif; color: #fff; }
 .xj-when span { font-size: 12px; color: var(--xj-dim); font-variant-numeric: tabular-nums; }
 .xj-pl { text-align: right; }
-.xj-pl b { display: block; font: 850 28px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.xj-pl b { display: block; font: 700 28px/1 var(--x-display, system-ui); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .xj-pl.pos b { text-shadow: 0 0 22px rgba(119, 219, 137, .4); }
-.xj-pl small { font: 700 13px system-ui, sans-serif; color: var(--xj-dim); font-variant-numeric: tabular-nums; }
+.xj-pl small { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font: 700 12px var(--x-display, system-ui); color: var(--x-soft, #cfcadb); font-variant-numeric: tabular-nums; background: rgba(157, 89, 238, .14); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .3); }
+.xj-pl small:empty { display: none; }
 .xj-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
 .xj-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font: 700 12px/1.3 system-ui, sans-serif; color: var(--xj-dim); background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(157, 89, 238, .22); }
 .xj-tag.acct { color: var(--xj-ink); }
