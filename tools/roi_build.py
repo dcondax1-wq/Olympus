@@ -23,18 +23,44 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "roi.json")
-PLANS = [  # key, name, owner's real price, MFFU funded cap, how many today's accounts use
-    ("mffu_builder_50k", "Builder 50K", 91.80, 1, 1),
-    ("mffu_builder_25k", "Builder 25K", 63.00, 2, 2),
-    ("mffu_rapid_eod_25k", "Rapid EOD 25K", 97.20, 3, 1),
-    ("mffu_rapid_eod_50k", "Rapid EOD 50K", 165.00, 3, 0),
+LEDGER = os.path.join(ROOT, "tools", "web_public", "nq", "roi_ledger.json")   # every account bought, with its stage (eval / funded)
+PLAN_OF = {"Builder 50K": "mffu_builder_50k", "Builder 25K": "mffu_builder_25k", "Rapid EOD 25K": "mffu_rapid_eod_25k", "Rapid EOD 50K": "mffu_rapid_eod_50k"}
+
+
+def held(path: str = LEDGER) -> tuple[int, dict]:
+    """(accounts held, {plan key: how many are SIM-FUNDED}) from the ledger's stages. e6-walk (lead 12-03): an EVAL uses no sim-funded slot;
+    only a funded account does (MFFU's own pages conflict on the funded limit: docs/ACCOUNT_RULES.md 'Open conflict')."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            acc = [a for a in (json.load(fh).get("accounts") or []) if isinstance(a, dict)]
+    except (OSError, ValueError):
+        return 0, {}
+    funded = {}
+    for a in acc:
+        if str(a.get("stage") or "").lower() == "funded" and PLAN_OF.get(a.get("plan")):
+            funded[PLAN_OF[a["plan"]]] = funded.get(PLAN_OF[a["plan"]], 0) + 1
+    return len(acc), funded
+
+
+HELD, FUNDED = held()
+
+
+def free_words(n: int) -> str:
+    return "your last free funded slot" if n == 1 else f"{n} free funded slots of MFFU's {TOTAL_CAP}"
+PLANS = [  # key, name, owner's real price, MFFU sim-funded cap, how many of today's accounts are FUNDED on it (the ledger's stages)
+    ("mffu_builder_50k", "Builder 50K", 91.80, 1, FUNDED.get("mffu_builder_50k", 0)),
+    ("mffu_builder_25k", "Builder 25K", 63.00, 2, FUNDED.get("mffu_builder_25k", 0)),
+    ("mffu_rapid_eod_25k", "Rapid EOD 25K", 97.20, 3, FUNDED.get("mffu_rapid_eod_25k", 0)),
+    ("mffu_rapid_eod_50k", "Rapid EOD 50K", 165.00, 3, FUNDED.get("mffu_rapid_eod_50k", 0)),
 ]
-TOTAL_CAP, USED_TOTAL = 5, 4
+TOTAL_CAP, USED_TOTAL = 5, sum(FUNDED.values())     # MFFU: 5 sim-funded in all; used = funded accounts only (evals use none)
 SESSIONS_A_MONTH = 21
 SPENT = [  # what the owner paid for today's accounts (docs/ACCOUNT_RULES.md, STATE.md); earlier failed evals are not recorded anywhere
     {"name": "Zlarior Builder 50K eval", "usd": 91.80, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Zlarior Builder 25K #2 eval", "usd": 63.00, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Rapid EOD 25K eval", "usd": 97.20, "src": "docs/ACCOUNT_RULES.md"},
+    {"name": "Rapid EOD 25K #2 eval", "usd": 97.20, "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"},
+    {"name": "Rapid EOD 25K #3 eval", "usd": 97.20, "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"},
     {"name": "ATLAS's Builder 25K eval (now funded)", "usd": 43.00, "usd_hi": 63.00, "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"},
 ]
 
@@ -77,14 +103,14 @@ def build() -> dict:
     spent_lo = round(sum(x["usd"] for x in SPENT), 2)
     spent_hi = round(sum(x.get("usd_hi", x["usd"]) for x in SPENT), 2)
     out = {"v": 1, "made": dt.date.today().isoformat(), "rows": rows, "spent": SPENT, "spent_lo": spent_lo, "spent_hi": spent_hi,
-           "slots": {"used": USED_TOTAL, "cap": TOTAL_CAP},
+           "slots": {"used": USED_TOTAL, "cap": TOTAL_CAP}, "held": HELD, "funded": USED_TOTAL,
            "markets": {"H2": "2026 Jul-Oct-like (the fair test)", "H1": "2026 Jan-Jun-like (good)", "REF": "2021-25 mix", "Y25": "2025-like"},
            "src": "research/plans/results.json + research/badcase/results.json + research/evalroi/rapid50_y25.json (1,000 runs each, real engine)",
            "consfix": "Builder runs predate the 2026-11-26 pass-count fix: their pass % / $ are slightly low (0.1-2.2 points, $4-145 a slot)"}
     if best:
         g, b = best["markets"]["H2"], best["markets"]["Y25"] or best["markets"]["REF"]
         out["best"] = {"key": best["key"], "name": best["name"], "price": best["price"],
-                       "line": (f"Best next buy: a {best['name']} at ${best['price']:,.2f} (your last free funded slot). In a 2026-like market it returns "
+                       "line": (f"Best next buy: a {best['name']} at ${best['price']:,.2f} ({free_words(TOTAL_CAP - USED_TOTAL)}). In a 2026-like market it returns "
                                 f"about ${g['per_dollar']:,.0f} per $1 of fees, ${g['net6']:,} in 6 months, first payout in about {g['first_pay_months']} months. "
                                 f"In a 2025-like market it loses about ${-b['net6']:,} in 6 months, so buy it only while LIT is trading like 2026."),
                        "card": "Decide the 'plan-rapid50k-max2-rebuys' card first (the fleet plan's #1 move)" if best["key"] == "mffu_rapid_eod_50k" else ""}

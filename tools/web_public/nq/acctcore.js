@@ -176,7 +176,10 @@ export function card(a, ctx) {
   const P = paydayRow(a, ids, payday);
   // QA #4: the date from the forecast, the $ from the ONE goals model (the plan's ask x the split: $800 on a Builder 25K), never two different $
   // find-site-paydate 2026-12-02: these dates are the replay research (business/payday.json), not the live pace: said so
-  const eta = P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
+  // e6-walk: PASSED = the PC's own eval status (engine/lifecycle "passed"), never "$ at the target": a Rapid also needs its best day <= 30%
+  // and 4 trading days. Then the replay dates ("Funded ~ / 1st payout ~") and the pass chance are for an account still trading to pass
+  const passed = !funded && !!a.has && /^passed$/i.test(String(a.status || ''));
+  const eta = passed ? 'Passed: stop this eval and ask MFFU for the funded account (the pass protocol)' : P ? 'Research: ' + (funded ? `1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'} (${money(G.toYou ?? P.first_pay_usd)} to you)`
     : `Funded ~${monDay(P.funded_med) || '?'} · 1st payout ~${monDay(P.first_pay_med) || 'not in 6 months'}`) + (P.like ? ` (like ${P.like})` : '') : '';
   return {
     key: String(a.key), name: safeName(PLAN_IDS[a.key] || !mf || !mf.nm ? a.name : mf.nm), plan: a.plan || '', stage: funded ? 'Funded' : 'Eval', l4, has: !!a.has, dot: a.dot, ageS,
@@ -185,7 +188,7 @@ export function card(a, ctx) {
     todayN: a.has ? num(a.today) : null, balanceN: a.has ? num(a.balance) : null, roomN: a.has ? (RN.counted ? RN.room : num(a.room)) : null,
     today: a.has ? money(a.today, true) : '-', todayLvl: num(a.today) === null ? 'none' : a.today > 0 ? 'ok' : a.today < 0 ? 'bad' : 'none',
     room: a.has ? money(RN.counted ? RN.room : a.room) : '-', roomOf: a.mll ? money(a.mll) : '', roomFrac, roomLvl, roomNote: RN.note,
-    goal, eta, etaNote: P ? 'estimate from 1,000 replays, not a promise' : '',
+    goal, eta, passed, etaNote: P && !passed ? 'estimate from 1,000 replays, not a promise' : '',
     bots: botsOf(a, ids, lite, isObj(lite) && isObj(lite.pc) ? lite.pc.glance : null), clock,
     ageText: a.has ? `PC ${ago(ageS)}` : a.dot === 'plan' ? 'plan only: no PC numbers yet' : 'no PC numbers yet',
     ntRow: isObj(a.ntRow) ? a.ntRow : null,   // day-nttruth: NinjaTrader's own row (nqdesk.ntRowFor); the page reads it with nqdesk.ntTruth
@@ -314,7 +317,7 @@ export function extras(c, ctx) {
   const nt = typeof ctx.ntTruth === 'function' && c.ntRow ? ctx.ntTruth(c.ntRow, { inTrade: live.state !== 'none' ? live.state === 'in' : null,
     side: pos && pos.side, openUsd: pos && pos.now, today: c.todayN }, lt) : null;
   if (nt && nt.todayUsd !== null) c.ntToday = nt.todayUsd;          // the strip's "Today, all accounts" counts NinjaTrader's (totals)
-  return { ids, live, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
+  return { ids, live, dll: c.has ? dllOf(ids, ctx.lite, null) : null, fc: c.passed ? null : forecastOf(c.key, ctx.forecast, funded), hist: historyOf(ids, ctx.lite),
     seg: k7Segments(c.clock), ring: ringDash(c.roomFrac, 34), nt };
 }
 
