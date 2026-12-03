@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>x-gl lab</title>
-<link rel="stylesheet" href="x-gl.css?v=1">
+<link rel="stylesheet" href="x-gl.css?v=2">
 <style>
   :root { --bg: #000; --card: rgba(22, 19, 30, .55); --rim: #3e255e; --rim2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --red: #ff5a6e; --ink: #f6f1ff; --mute: #a89cc0; }
   * { box-sizing: border-box; }
@@ -47,7 +47,7 @@
   <div class="spacer">— off-screen area —</div>
   <section class="card"><header><span>Far view (renders only when here)</span><em>DEMO</em></header><div class="v" id="vFar"></div></section>
 </main>
-<script src="x-gl.js?v=1"></script>
+<script src="x-gl.js?v=2"></script>
 <script>
 (function () {
   var gl = NQX.gl, $ = function (id) { return document.getElementById(id); };
@@ -60,10 +60,10 @@
   /* 1. ring gauge: a still view (renders only when told) */
   var ringApi = null;
   var ring = gl.view($('vRing'), function (c) {
-    var T = c.THREE, g = c.h.ringGauge({ radius: 1.05, tube: 0.07, color: 'gold' }), label = c.h.textSprite('$0', { height: 0.42 }), sub = c.h.textSprite('of $3,000 target', { height: 0.16, color: '#a89cc0', weight: 600, glow: false });
+    var T = c.THREE, g = c.h.ringGauge({ radius: 1.05, tube: 0.07, color: 'gold', ticks: [0.5] }), label = c.h.textSprite('$0', { height: 0.42 }), sub = c.h.textSprite('of $3,000 target', { height: 0.16, color: '#a89cc0', weight: 600, glow: false });
     sub.position.y = -0.36; c.scene.add(g, label, sub);
     var halo = c.h.glowSprite('violet', 3.4); halo.position.z = -0.5; c.scene.add(halo);
-    ringApi = { set: function (v) { label.setText('$' + Math.round(v * 3000).toLocaleString('en-US')); c.invalidate(g.set(v) + 100); }, burst: function () { c.invalidate(c.h.burst(c.scene, { at: [0, 1.05, 0.1], color: 'gold' }) + 50); } };
+    var gg = null; ringApi = { set: function (v) { label.setText('$' + Math.round(v * 3000).toLocaleString('en-US')); c.invalidate(g.set(v) + 100); }, burst: function () { c.invalidate(c.h.burst(c.scene, { at: [0, 1.05, 0.1], color: 'gold' }) + 50); } };
     ringApi.set(0.41);
     return { still: true, resize: function (w, h) { c.camera.position.z = w / h < 1 ? 7.5 : 5.2; } };
   }, { poster: function (el) { var s = document.createElement('div'); s.className = 'poster-num'; s.textContent = 'poster: $1,230 of $3,000 (DEMO)'; s.style.cssText = 'position:absolute;inset:auto 0 18px;text-align:center;color:#f1c14b;font-weight:700'; el.appendChild(s); return function () { el.removeChild(s); }; } });

@@ -46,10 +46,12 @@ def static():
           and not re.search("[\U0001F300-\U0001FAFF]", icons + js))
     v6 = ["x-sechead", "x-hero", "x-tile", "x-tilt", "x-odo", "x-glass", "x-expand", "x-ibtn", "x-demo", "x-ico", "x-hair"]
     check("a. v6 components are in the CSS (section header, hero, tile, tilt, odometer, glass, expand, icon button, DEMO badge, icon, hairline)",
-          all("." + c in core for c in v6), [c for c in v6 if "." + c not in core])
+          all("." + c in css for c in v6), [c for c in v6 if "." + c not in css])
     check("a. glass: cards are translucent with no per-card blur (gl: re-blurs every frame); real blur only on .x-glass--blur / dock / sheet; solid under low power",
           "@supports ((-webkit-backdrop-filter" in core and ".x-glass--blur {" in core and "html.x-lowpower" in core and "prefers-reduced-transparency" in core
           and "backdrop-filter" not in re.search(r"\n\.x-card \{[^}]*\}", core).group(0))
+    check("a. motion: no drop-shadow() filters (repaint every animated frame); loops pause off screen (.x-off)",
+          "drop-shadow" not in css and ".x-off *" in core and "function offscreen(" in js)
     check("a. 5 type roles + 2 radii tokens (critic round 0)", all(t in core for t in ("--x-t-caption: 11px", "--x-t-body: 14px", "--x-t-title: 18px", "--x-t-stat: 24px", "--x-t-hero:", "--x-r-card: 20px", "--x-r-tile: 14px")))
     toks = {"--x-bg0": "#000000", "--x-card-a": "#16131e", "--x-line": "#3e255e", "--x-line-2": "#4d2e76", "--x-violet": "#9d59ee",
             "--x-gold": "#f1c14b", "--x-up": "#77db89", "--x-dn": "#ff6b81", "--x-dn-line": "#ff4d6a"}
@@ -162,9 +164,29 @@ def browser():
                   return [c('.x-big.is-up .x-big__usd'), c('.x-big.is-dn .x-big__usd')]; }""") == ["rgb(119, 219, 137)", "rgb(255, 107, 129)"])
             p.click("[data-xl=tick]")
             p.wait_for_timeout(900)
-            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); return [u.classList.contains('x-odo'), u.getAttribute('aria-label'),
-                  [...u.children].map(c => c.classList.contains('x-odo__d') ? String(getComputedStyle(c.children[0]).getPropertyValue('--x-n')).trim() : c.textContent).join('')]; }""")
-            check(tag + " odometer: a tick rolls the hero digits to the exact new text (aria-label = the text)", odo[0] and odo[1] == odo[2] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); const sr = u.querySelector('.x-odo__t');
+                  return [u.classList.contains('x-odo'), sr && sr.textContent, u.textContent,
+                  [...u.querySelectorAll('.x-odo__d, .x-odo__c')].map(c => c.dataset.c || String(c.style.getPropertyValue('--x-n')).trim()).join('')]; }""")
+            check(tag + " odometer: digits roll to the exact new text; textContent = that text (no 0123456789 for readers / scans)",
+                  odo[0] and odo[1] == odo[2] == odo[3] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            td = p.evaluate("""() => { const A = (ts, now, o) => { const a = NQX.design.age(ts, Object.assign({now: now, tradingDay: true}, o || {})); return a.level + ':' + a.text; };
+                  return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
+                          A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'}),
+                          A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1}), A('2026-11-25T17:00:00Z', '2026-11-27T14:00:00Z', {lag: 1, holidays: ['2026-11-26']})]; }""")
+            hr = p.evaluate("""() => { const h = NQX.design.hero({usd: 120, r: null, ts: '2026-11-27T17:00:00Z', ageOpts: {tradingDay: true, lag: 1, now: '2026-11-30T14:00:00Z'}});
+                  return [h.el.querySelector('.x-big__r').hidden, h.age.level + ':' + h.age.text]; }""")
+            check(tag + " hero: passes ageOpts (tradingDay) to its chip; no R = no empty R pill", hr == [True, "min:Nov 27"], hr)
+            ser = p.evaluate("""async () => { const xd = document.querySelector('link[href^="x-design.css"]');   /* the page's order: the site kit first, x-design after */
+                  for (const h of ['../olympus/olympus.css', '../olympus/agora.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h;
+                    await new Promise(r => { l.onload = l.onerror = r; document.head.insertBefore(l, xd); }); }
+                  document.documentElement.setAttribute('data-nqf', ''); const probe = document.createElement('h3'); probe.textContent = 'probe'; document.body.appendChild(probe);
+                  const bad = [...document.querySelectorAll('.x-card__title, .x-sechead h2, .x-h1, .x-h2, .x-empty__t, .x-tile__k, .x-big__usd, body > h3')]
+                    .map(e => [e.className || e.tagName, getComputedStyle(e).fontFamily]).filter(x => /Iowan|Palatino|Georgia|serif\b/.test(x[1]) && !/sans-serif/.test(x[1].split(',').slice(-1)[0]));
+                  const ct = getComputedStyle(document.querySelector('.x-card__title')).fontFamily; probe.remove();
+                  if (/Space Grotesk/.test(ct)) bad.push(['card title should be the UI font', ct]); return bad.slice(0, 5); }""")
+            check(tag + " fonts: with the site kit (olympus.css + agora.css) loaded first, no deck title renders serif (critic round 2)", ser == [], ser)
+            check(tag + " age tradingDay: Friday's daily file on Monday is fine, same day = 'today', old = red 'STALE Nov 18'; label overrides the words only",
+                  td == ["min:Nov 27", "min:today", "stale:STALE Nov 18", "stale:no PC report", "stale:STALE Nov 25", "min:Nov 25"], td)
             # segmented: click + arrow keys
             p.click(".x-seg__btn:nth-of-type(3)")
             p.keyboard.press("ArrowRight")

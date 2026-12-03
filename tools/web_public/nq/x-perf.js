@@ -113,6 +113,18 @@
           side: +r[2] === -1 ? 'SHORT' : 'LONG', exit: r[7] || '', qty: okN(+r[3]) ? +r[3] : null, bot: tags[ak + '|' + Math.round(+r[0] / 60) + '|' + r2(r[8])] || null }, 'pc');
       });
     });
+    // one list with Journal: a book-only row (week_review) with the same entry minute (±2) + side + $ (±$1) as a PC fill / ledger row on another account is
+    // the same trade filed under the wrong account: keep the fill (the broker's account), drop the book row
+    order = order.filter(function (k) {
+      var t = map[k]; if (t.from.length !== 1 || t.from[0] !== 'wr' || !okN(t.t)) return true;
+      var m = Math.round(t.t / 60);
+      var hit = null;
+      order.forEach(function (k2) { var u = map[k2]; if (!hit && u !== t && (u.from.indexOf('pc') >= 0 || u.from.indexOf('trades') >= 0) && u.acct !== t.acct && okN(u.t) && Math.abs(Math.round(u.t / 60) - m) <= 2 && Math.abs(u.usd - t.usd) <= 1 && (!t.side || !u.side || String(t.side).toUpperCase() === String(u.side).toUpperCase())) hit = u; });
+      if (!hit) return true;
+      for (var f in t) if (hit[f] == null && t[f] != null && f !== 'acct') hit[f] = t[f];          // the book's bot tag / R carry over
+      hit.from.push('wr');
+      return false;
+    });
     var live = order.map(function (k) { return map[k]; });
     live.forEach(function (t) {
       var e = okN(t.t) ? et(t.t) : null;
@@ -253,8 +265,10 @@
     var out = { accts: accts, acct: filt, list: list, all: c.live, stats: s, equity: eq, months: months(eq), splits: splits(list),
       hist: { live: hl, bt: hb }, bots: bots, asof: asof, sources: srcAges(src, c, opt.now), seen: c.seen };
     var live = out.sources.filter(function (x) { return x.n && x.ageS != null; }).sort(function (a, b) { return a.ageS - b.ageS; })[0];
-    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age } : null;
+    out.age = live ? { to: asof.day, ageS: live.ageS, age: live.age, t: live.t } : null;
+    out.sumR = Math.round(list.reduce(function (a, t) { return a + (okN(t.r) ? t.r : 0); }, 0) * 100) / 100;
     out.nAccts = filt === 'all' ? accts.length : 1;
+    out.gaps = coverage(src, c.live, asof.day).gaps;
     return out;
   }
   function asOf(src, live) {
@@ -285,7 +299,12 @@
       out.push({ name: 'Trade ledger (trading site)', t: okN(tj.cloud_t) ? tj.cloud_t : null, to: up || lastDay('trades'), n: cnt('trades') }); }
     if (isObj(lite) && isObj(lite.at)) out.push({ name: 'PC fills (status post)', t: okN(+lite.at.t) ? +lite.at.t : okN(+lite.t) ? +lite.t : null, to: lastDay('pc'), n: cnt('pc') });
     if (isObj(e)) { var bt = Date.parse(e.built); out.push({ name: 'Edge check (backtest re-run)', t: isFinite(bt) ? bt / 1000 : null, to: isObj(e.bots) && isObj(e.bots.lit) ? e.bots.lit.to : null, n: null }); }
-    out.forEach(function (s) { s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS); });
+    var today = et(now);
+    out.forEach(function (s) {
+      s.ageS = s.t ? Math.max(0, now - s.t) : null; s.age = ageWord(s.ageS);
+      var b = s.t ? et(s.t) : null;              // the exact build date (ET): no "N days" rounding to argue about
+      s.built = !b ? 'build time unknown' : today && b.day === today.day ? 'updated ' + b.hm + ' ET' : 'updated ' + md(b.day);
+    });
     return out;
   }
 
@@ -296,9 +315,35 @@
     return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + '$' + s;
   }
   function fmtR(v) { return okN(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + 'R' : '–'; }
-  function ageWord(s) { if (!okN(s)) return 'age unknown'; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min old'; if (s < 129600) return Math.round(s / 3600) + ' h old'; var d = Math.round(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' old'; }
+  function ageWord(s) { if (!okN(s)) return 'age unknown'; if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min old'; if (s < 129600) return Math.round(s / 3600) + ' h old'; var d = Math.floor(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' old'; }
   function md(d) { if (!isDay(d)) return '–'; return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
   function mins(m) { if (!okN(m)) return '–'; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); }
+
+  /* ---------- coverage: which trading days some live source covers; a gap = days no source covers (then $/month, PF are "partial") ---------- */
+  function coverage(src, live, asofDay) {
+    var iv = [], tj = src && src.trades, wr = src && src.wr, lite = src && src.lite;
+    if (isObj(tj)) { var up = isObj(tj.upto) ? [tj.upto.live_lit, tj.upto.live_atlas].filter(isDay).sort() : []; var f0 = null;
+      arr(tj.trades).forEach(function (t) { if (isObj(t) && t.src === 'live' && isDay(t.day) && (!f0 || t.day < f0)) f0 = t.day; });
+      if (f0 && up.length) iv.push([f0, up[up.length - 1]]); }
+    if (isObj(wr) && isDay(wr.today)) { var ks = arr(wr.weeks).map(function (w) { return isObj(w) ? w.key : null; }).filter(isDay).sort(); if (ks.length) iv.push([ks[0], wr.today]); }
+    if (isObj(lite) && isObj(lite.at)) {
+      // the PC keeps the newest N fills per account: an account with a FULL list may have dropped older ones, so the post covers
+      // from the latest first-fill among full lists; a short list is the account's whole window and does not limit it
+      var lists = arr(lite.at.a).filter(isObj).map(function (a) { return arr(a.tr).filter(function (r) { return Array.isArray(r) && okN(+r[0]); }); });
+      var cap = Math.max.apply(null, [0].concat(lists.map(function (l) { return l.length; })));
+      var firsts = lists.filter(function (l) { return l.length && l.length >= cap; }).map(function (l) { var d = null; l.forEach(function (r) { var e = et(+r[0]); if (e) { var c = cmeDay(e); if (!d || c < d) d = c; } }); return d; }).filter(isDay).sort();
+      var tt = okN(+lite.at.t) ? et(+lite.at.t) : null;
+      if (firsts.length && tt) iv.push([firsts[firsts.length - 1], tt.day]);
+    }
+    var from = live.length ? live[0].day : null, to = asofDay; if (!from || !to) return { gaps: [] };
+    var gaps = [], cur = null, n = dayNum(from), end = dayNum(to);
+    for (; n <= end; n++) {
+      var d = new Date(n * 864e5).toISOString().slice(0, 10), w = dayDow(d); if (w === 0 || w === 6) continue;
+      var ok = iv.some(function (x) { return d >= x[0] && d <= x[1]; });
+      if (!ok) { if (!cur) { cur = [d, d]; gaps.push(cur); } else cur[1] = d; } else cur = null;
+    }
+    return { gaps: gaps };
+  }
 
   /* ---------- payouts (business/accounts.json accounts[].funded.payouts [{day, usd}]): gold markers on the equity ---------- */
   function payouts(src, R) {
@@ -314,7 +359,7 @@
     });
     return out;
   }
-  var core = { payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
+  var core = { coverage: coverage, payouts: payouts, collect: collect, stats: stats, equity: equity, months: months, splits: splits, hist: hist, verdict: verdict, room: room,
     money: money, fmtR: fmtR, ageWord: ageWord, md: md, et: et, acctKey: acctKey, INFO: INFO, MIN_N: MIN_N, BINS: BINS };
 
   /* =================================== VIEW =================================== */
@@ -333,7 +378,9 @@
   function getJSON(u) {
     return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
+  var FEEDJSON = null;                    // ctx.feed.json(url): the frame's shared memo (one trades.json for Perf + Journal)
   function early(rel, base) {             // the page head's NQ_EARLY promises (index.html), else a fresh GET
+    if (FEEDJSON) { try { var pj = FEEDJSON(rel); if (pj && typeof pj.then === 'function') return pj.then(function (x) { return x || getJSON(base + rel); }); } catch (e) { /* own GET */ } }
     var E = root.NQ_EARLY && root.NQ_EARLY.json;
     if (E && E[rel] && typeof E[rel].then === 'function') return E[rel].then(function (x) { return x || getJSON(base + rel); });
     return getJSON(base + rel);
@@ -342,11 +389,12 @@
 
   function load(ctx) {
     var base = ctx.base || './', f = isObj(ctx.feed) ? ctx.feed : {};
+    FEEDJSON = typeof f.json === 'function' ? f.json : null;
     if (ctx.demo) return getJSON(base + 'x-perf.fixture.json').then(function (x) { return { src: isObj(x) ? x : {}, demo: true }; });
     var F = root.NQ_FEED;
     return Promise.all([
       f.trades ? f.trades : early('../trading/trades.json', base),
-      f.wr ? f.wr : getJSON(base + 'week_review.json'),
+      f.wr ? f.wr : FEEDJSON ? early('week_review.json', base) : getJSON(base + 'week_review.json'),
       f.edge ? f.edge : early('../edge.json', base),
       f.biz ? f.biz : early('../business/accounts.json', base),
       f.lite ? f.lite : F && F.latest ? withTimeout(Promise.resolve().then(function () { return F.latest(); }).catch(function () { return null; }), 8000)
@@ -364,59 +412,90 @@
     var S = { acct: 'all', data: null, demo: !!ctx.demo, fellBack: false, scrub: null, cal: null };
     el.classList.add('xp'); el.classList.add('x-root');
     while (el.firstChild) el.removeChild(el.firstChild);
-    el.appendChild(skeleton());
+    ['head', 'rib', 'stats', 'bots', 'months', 'more', 'foot'].forEach(function (n) { el.appendChild(placeholder(n)); });
+    el.setAttribute('aria-busy', 'true');
     var started = false;
     function start() {
       if (started) return; started = true;
-      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; draw(); })
-        .catch(function () { S.data = {}; draw(); });
+      load(ctx).then(function (r) { S.data = r.src; S.demo = r.demo; S.fellBack = !!r.fellBack; el.removeAttribute('aria-busy'); draw(); })
+        .catch(function () { S.data = {}; el.removeAttribute('aria-busy'); draw(); });
     }
     if ('IntersectionObserver' in root && !ctx.eager) {
       var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
       io.observe(el);
     } else start();
+    try { root.addEventListener('nqx:motion', function () { if (S.data && el.isConnected) draw(); }); } catch (e) { /* old browser */ }
     if (root.NQ_FEED && root.NQ_FEED.on && !ctx.demo && !(ctx.feed && ctx.feed.lite)) {
       try { root.NQ_FEED.on(function (p) { if (!S.data || S.demo || !isObj(p)) return; var k = JSON.stringify([p.at && p.at.t]); if (k === S.liteKey) return; S.liteKey = k; S.data.lite = p; draw(); }); } catch (e) { /* history alone still draws */ }
     }
 
     /* ======================= v6: the PERF deck ======================= */
+    // design's kit (x-design v6) when the page has it; the room's own markup otherwise
+    function KIT() { var D = root.NQX && root.NQX.design; return D && D.card && D.tile && D.age ? D : null; }
+    // closed trades are a daily ledger: design's trading-day chip ("today" / "Nov 27", red "STALE Nov 27" past 1 trading day)
+    var AGE = { tradingDay: true, lag: 1 };
+    function ageEl(R) { var D = KIT(); if (D) return D.age(R.age ? R.age.t : null, { tradingDay: true, lag: 1, demo: S.demo }).el; return ageChip(R, S.demo); }
+    function box(R, title, icon, cls, body) {
+      var D = KIT();
+      if (D) { var k = D.card({ title: title, icon: icon, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, tilt: true, cls: cls, body: body }); return k.el; }
+      var c = h('section', 'xp-glass ' + cls), hd = h('div', 'xp-hd'); hd.appendChild(h('span', 'xp-tk', title)); hd.appendChild(ageChip(R, S.demo)); c.appendChild(hd);
+      [].concat(body).forEach(function (n) { if (n) c.appendChild(n); });
+      return c;
+    }
     function draw() {
       var R = core.room(S.data || {}, { acct: S.acct });
       R.payouts = core.payouts(S.data || {}, R);
       S.R = R;
       if (S.gl && S.gl.dispose) { try { S.gl.dispose(); } catch (e) { /* gone */ } }
       S.gl = null;
+      // one card per frame (no long task); each lands in a placeholder of its final height (no layout shift)
+      var gen = S.gen = (S.gen || 0) + 1, first = !S.drawn; S.drawn = true;
+      var parts = [['head', head]].concat(R.all.length ? [['rib', ribbonCard], ['stats', tiles], ['bots', ringsCard], ['months', monthsCard]] : [['empty', emptyCard]], [['more', moreCard], ['foot', footer]]);
+      var old = el.querySelectorAll('[data-xp]'), byName = {};
+      for (var o = 0; o < old.length; o++) byName[old[o].getAttribute('data-xp')] = old[o];
       while (el.firstChild) el.removeChild(el.firstChild);
-      el.appendChild(head(R));
-      if (!R.all.length) {
-        var c = h('section', 'xp-glass xp-empty');
-        c.appendChild(h('b', null, 'No closed live trade yet'));
-        c.appendChild(h('span', null, 'Fills in after the first close.'));
-        el.appendChild(c);
-      } else {
-        el.appendChild(ribbonCard(R));
-        el.appendChild(tiles(R));
-        el.appendChild(ringsCard(R));
-        el.appendChild(monthsCard(R));
+      var phs = parts.map(function (p) { var ph = byName[p[0]] || placeholder(p[0]); el.appendChild(ph); return ph; });
+      var i = 0;
+      function step() {
+        if (gen !== S.gen) return;
+        var t0 = Date.now();
+        while (i < parts.length) {
+          var node = parts[i][1](R); node.setAttribute('data-xp', parts[i][0]);
+          if (phs[i].parentNode === el) el.replaceChild(node, phs[i]); i++;
+          if (first && Date.now() - t0 > 6) break;
+        }
+        if (i < parts.length) { if (root.requestAnimationFrame) requestAnimationFrame(step); else setTimeout(step, 16); }
       }
-      el.appendChild(moreCard(R));
-      el.appendChild(footer(R));
+      step();
     }
+    function emptyCard() {
+      var c = h('section', 'xp-glass xp-empty');
+      c.appendChild(h('b', null, 'No closed live trade yet'));
+      c.appendChild(h('span', null, 'Fills in after the first close.'));
+      return c;
+    }
+    // placeholders at the cards' final heights (x-perf.css .xp-ph--*) hold the layout while the data loads
+    function placeholder(name) { var p = h('div', 'xp-ph xp-ph--' + name); p.setAttribute('data-xp', name); p.setAttribute('aria-hidden', 'true'); return p; }
 
     function head(R) {
       var w = h('header', 'xp-top');
-      if (S.demo) { var b = h('div', 'xp-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
-      var row = h('div', 'xp-toprow');
-      var tt = h('div', 'xp-tt'); tt.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
-      row.appendChild(tt); row.appendChild(ageChip(R, S.demo)); w.appendChild(row);
-      if (R.all.length) {
-        var lt = R.all[R.all.length - 1];
-        w.appendChild(h('p', 'xp-sub', R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day)));
+      if (S.demo) { var b = h('div', 'xp-demo x-demo', S.fellBack ? 'DEMO · live files did not load' : 'DEMO · example numbers'); b.setAttribute('role', 'status'); w.appendChild(b); }
+      var gapWord = R.gaps && R.gaps.length ? 'partial: no record ' + R.gaps.map(function (g) { return g[0] === g[1] ? md(g[0]) : md(g[0]) + '–' + (g[0].slice(0, 7) === g[1].slice(0, 7) ? String(+g[1].slice(8)) : md(g[1])); }).join(', ') : '';
+      var lt = R.all.length ? R.all[R.all.length - 1] : null, sub = lt ? R.all.length + ' trades · ' + md(R.all[0].day) + '–' + md(lt.day) + ' · last ' + DOW[dayDow(lt.day)] + ' ' + md(lt.day) : 'No closed trade yet';
+      var D = KIT();
+      if (gapWord) sub += ' · ' + gapWord;
+      if (D && D.sechead) { var sh = D.sechead({ icon: 'perf', title: 'Live vs backtest', sub: sub }); sh.classList.add('xp-sechead');
+        var sp = sh.querySelector('p'); if (sp) { sp.classList.add('xp-subrow'); var sx = h('span', 'xp-subtx', sub); sp.textContent = ''; sp.appendChild(sx); sp.appendChild(ageEl(R)); } else sh.appendChild(ageEl(R));
+        w.appendChild(sh); }
+      else {
+        w.appendChild(h('h2', 'xp-title', 'Live vs backtest'));
+        w.appendChild(h('p', 'xp-sub', sub));
+        var ag = ageChip(R, S.demo); ag.classList.add('xp-age-line'); w.appendChild(ag);
       }
       if (R.accts.length > 1) {
         var tabs = h('div', 'xp-tabs'); tabs.setAttribute('role', 'tablist');
         ['all'].concat(R.accts).forEach(function (a) {
-          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All ' + R.accts.length : (INFO[a] ? INFO[a].name : a));
+          var bt = h('button', 'xp-tab' + (S.acct === a ? ' on' : ''), a === 'all' ? 'All' : (INFO[a] ? INFO[a].name : a));
           bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', S.acct === a ? 'true' : 'false');
           bt.addEventListener('click', function () { S.acct = a; S.scrub = null; S.cal = null; draw(); });
           tabs.appendChild(bt);
@@ -428,11 +507,17 @@
 
     /* ----- the 3D equity ribbon (NQX.gl, one shared context) or its 2D poster ----- */
     function ribbonCard(R) {
-      var c = h('section', 'xp-glass xp-rib'), s = R.stats;
-      var top = h('div', 'xp-rib-top');
-      var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); top.appendChild(big);
-      top.appendChild(h('div', 'xp-big-l', S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '')));
-      c.appendChild(top);
+      var s = R.stats, D = KIT(), c, scope = S.acct === 'all' ? R.nAccts + ' accounts combined' : (INFO[S.acct] ? INFO[S.acct].name : '');
+      if (D && D.hero) {
+        var hr = D.hero({ k: 'Net live P&L', icon: 'dollar', usd: s.net, r: null, ts: R.age ? R.age.t : null, ageOpts: AGE, demo: S.demo, sub: scope });
+        c = hr.el; c.classList.add('xp-rib', 'xp-kit');
+      } else {
+        c = h('section', 'xp-glass xp-rib');
+        var top = h('div', 'xp-rib-top');
+        var big = h('div', 'xp-big ' + tone(s.net)); big.appendChild(odo(money(s.net, true))); top.appendChild(big);
+        top.appendChild(h('div', 'xp-big-l', scope));
+        c.appendChild(top);
+      }
       var stage = h('div', 'xp-stage'); stage.setAttribute('role', 'img');
       stage.setAttribute('aria-label', 'Equity ' + money(s.net, true) + ', worst drawdown ' + money(s.maxDD) + (R.payouts.length ? ', ' + R.payouts.length + ' payouts' : ''));
       c.appendChild(stage);
@@ -445,11 +530,10 @@
         if (!n) return; i = Math.max(0, Math.min(n - 1, i)); S.scrub = i;
         var p = pts[i];
         while (read.firstChild) read.removeChild(read.firstChild);
-        read.appendChild(h('b', null, DOW[dayDow(p.day)] + ' ' + md(p.day)));
-        read.appendChild(h('span', tone(p.usd), money(p.usd, true)));
-        read.appendChild(h('span', 'flat', 'total'));
-        read.appendChild(h('span', tone(p.cum), money(p.cum, true)));
-        if (p.dd < 0) read.appendChild(h('span', 'dn', 'DD ' + money(p.dd)));
+        var td = et(Date.now() / 1000), whole = function (v) { return money(Math.round(v), true); };
+        read.appendChild(h('b', null, td && td.day === p.day ? 'Today' : DOW[dayDow(p.day)] + ' ' + md(p.day)));
+        read.appendChild(h('span', tone(p.usd), whole(p.usd)));
+        if (p.dd < 0) read.appendChild(h('span', 'dn', '· DD ' + money(Math.round(p.dd))));
         if (S.gl && S.gl.mark) S.gl.mark(i);
         if (poster) poster.mark(i);
       }
@@ -463,9 +547,12 @@
       stage.tabIndex = 0;
       stage.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); show((S.scrub == null ? n - 1 : S.scrub) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
       var G = root.NQX && root.NQX.gl;
-      function drawPoster() { poster = posterRibbon(stage, pts, R.payouts); var mine = poster; return function () { if (mine.svg.parentNode) mine.svg.parentNode.removeChild(mine.svg); if (poster === mine) poster = null; }; }
-      if (G && typeof G.view === 'function') { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster); } catch (e) { S.gl = null; } }
-      if (!S.gl) drawPoster();
+      // the 2D poster shows at once and stays until the 3D view has really drawn a frame: never an empty hero
+      function dropPoster() { if (poster && poster.svg.parentNode) poster.svg.parentNode.removeChild(poster.svg); poster = null; }
+      function drawPoster() { if (!poster) { poster = posterRibbon(stage, pts, R.payouts); if (S.scrub != null) poster.mark(S.scrub); } return dropPoster; }
+      drawPoster();
+      var M = root.NQX && root.NQX.motion, low = !!(M && typeof M.low === 'function' && M.low());
+      if (G && typeof G.view === 'function' && !low) { try { S.gl = glRibbon(G, stage, pts, R.payouts, drawPoster, dropPoster); } catch (e) { S.gl = null; } }
       show(S.scrub == null ? n - 1 : S.scrub);
       return c;
     }
@@ -512,7 +599,7 @@
 
     // 3D: an extruded equity ribbon in the shared x-gl context (lane gl: NQX.gl.view(el, setup, {poster})). The engine owns the one WebGL
     // context, pauses off screen and runs the 2D poster when quality is 'off' (reduced motion, no WebGL, slow phone).
-    function glRibbon(G, stage, pts, pays, drawPoster) {
+    function glRibbon(G, stage, pts, pays, drawPoster, dropPoster) {
       var api = { idx: pts.length - 1, mark: function (i) { api.idx = i; if (api.inv) api.inv(400); } };
       var v = G.view(stage, function (c) {
         var T = c.THREE, C = c.C || {}, n = pts.length;
@@ -559,6 +646,7 @@
         };
         return {
           update: function (dt, t) {
+            if (dropPoster) { var dp = dropPoster; dropPoster = null; setTimeout(dp, 60); }   // the first 3D frame is on screen: the poster goes
             var s = (t || 0) / 1000; grp.rotation.y = -0.16 + Math.sin(s * 0.3) * 0.04;
             var i = api.idx; if (pts[i]) { cur.position.set(X(i), Y(pts[i].cum), Z / 2 + 0.03); if (halo) halo.position.copy(cur.position); }
           },
@@ -587,15 +675,24 @@
       return w;
     }
     function tiles(R) {
-      var s = R.stats, g = h('section', 'xp-tiles');
-      var pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
-      [['Net', money(s.net, true), tone(s.net)], ['$ / month', money(s.perMonth, true), tone(s.perMonth)], ['Max DD', money(s.maxDD), s.maxDD < 0 ? 'dn' : 'flat'],
-        ['PF', pf, 'flat'], ['Win', s.winPct + '%', 'flat'], ['Trades / wk', String(s.perWeek), 'flat']].forEach(function (k) {
-        var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k[0])); var v = h('b', 'xp-tv ' + k[2]); v.appendChild(odo(k[1])); t.appendChild(v); g.appendChild(t);
-      });
-      if (s.n < MIN_N) { var w = h('p', 'xp-early', s.n + ' trades · small sample'); g.appendChild(w); }
-      tilt(g);
-      return g;
+      var s = R.stats, D = KIT(), pf = s.pf == null ? (s.wins ? 'no loss' : '—') : s.pf.toFixed(2);
+      var mon = R.months.map(function (m) { return m.usd; }), dd = R.equity.map(function (p) { return p.dd; });
+      var part = R.gaps && R.gaps.length;
+      var T = [{ k: '$ / month', icon: 'calendar', v: money(s.perMonth, true), s: part ? 'partial' : null, tone: tone(s.perMonth), spark: mon },
+        { k: 'Per trade', icon: 'dollar', v: money(s.exp, true), s: fmtR(s.avgR), tone: tone(s.exp) },
+        { k: 'Max DD', icon: 'trendDown', v: money(s.maxDD), tone: s.maxDD < 0 ? 'dn' : 'flat', spark: dd },
+        { k: 'PF', icon: 'target', v: pf, s: part ? 'partial' : null }, { k: 'Win', icon: 'check', v: s.winPct + '%', s: s.wins + ' of ' + s.n },
+        { k: 'Trades / wk', icon: 'bolt', v: String(s.perWeek) }];
+      var g;
+      if (D) { g = h('div', 'x-grid xp-kgrid'); T.forEach(function (t) { g.appendChild(D.tile(t)); }); }
+      else {
+        g = h('div', 'xp-tiles');
+        T.forEach(function (k) { var t = h('div', 'xp-tile xp-tilt'); t.appendChild(h('span', 'xp-tk', k.k)); var v = h('b', 'xp-tv ' + (k.tone || 'flat')); v.appendChild(odo(k.v)); t.appendChild(v); g.appendChild(t); });
+        tilt(g);
+      }
+      var early = s.n < MIN_N ? h('p', 'xp-early', s.n + ' trades · small sample') : null;
+      var c = box(R, 'Stats', 'grid', 'xp-stats', [g, early]);
+      return c;
     }
     function tilt(box) {
       if (reduced()) return;
@@ -606,7 +703,7 @@
 
     /* ----- the bot split: two rings ----- */
     function ringsCard(R) {
-      var c = h('section', 'xp-glass xp-rings');
+      var c = h('div', 'xp-rings');
       R.bots.forEach(function (b) {
         var L = b.live, d = h('div', 'xp-ring xp-tilt');
         var S2 = 72, r = 30, C = 2 * Math.PI * r, wp = L.n ? L.winPct / 100 : 0;
@@ -627,14 +724,13 @@
       });
       var un = R.list.filter(function (t) { return t.bot === '?'; });
       if (un.length) { var u = h('p', 'xp-un', un.length + ' untagged (combo fills) · ' + money(un.reduce(function (a, t) { return a + t.usd; }, 0), true)); c.appendChild(u); }
-      tilt(c);
-      return c;
+      if (!KIT()) tilt(c);
+      return box(R, 'Bots', 'layers', 'xp-botcard', c);
     }
 
     /* ----- monthly bars ----- */
     function monthsCard(R) {
-      var c = h('section', 'xp-glass xp-months'), ms = R.months, W = 360, H = 120, P = { t: 18, b: 22 };
-      c.appendChild(h('div', 'xp-tk', 'By month'));
+      var ms = R.months, W = 360, H = 120, P = { t: 18, b: 22 };
       var max = 1; ms.forEach(function (m) { if (Math.abs(m.usd) > max) max = Math.abs(m.usd); });
       var anyNeg = ms.some(function (m) { return m.usd < 0; }), z = anyNeg ? P.t + (H - P.t - P.b) / 2 : H - P.b, sc = (anyNeg ? (H - P.t - P.b) / 2 : H - P.t - P.b) / max;
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'xp-mbars', role: 'img', 'aria-label': ms.map(function (m) { return m.label + ' ' + money(m.usd, true); }).join(', ') });
@@ -646,13 +742,12 @@
         var v = sv('text', { x: x + bw / 2, y: m.usd >= 0 ? y - 5 : y + hh + 12, 'text-anchor': 'middle', 'class': 'xp-mv ' + tone(m.usd) }); v.textContent = shortMoney(m.usd); svg.appendChild(v);
         var l = sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'xp-ax' }); l.textContent = m.label.slice(0, 3); svg.appendChild(l);
       });
-      c.appendChild(svg);
-      return c;
+      return box(R, 'By month', 'calendar', 'xp-months', svg);
     }
 
     /* ----- detail behind a tap: calendar, splits, R spread, live vs backtest table ----- */
     function moreCard(R) {
-      var d = h('details', 'xp-more'), sm = h('summary', 'xp-moresum', 'Details');
+      var d = h('details', 'xp-more x-expand'), sm = h('summary', 'xp-moresum', 'Details');
       d.appendChild(sm);
       var built = false;
       d.addEventListener('toggle', function () {
@@ -803,21 +898,13 @@
 
     function footer(R) {
       var f = h('footer', 'xp-foot');
-      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.age)); });
+      R.sources.forEach(function (x) { if (x.n === 0) return; f.appendChild(h('span', null, x.name.split(' (')[0] + (x.to ? ' · to ' + md(x.to) : '') + ' · ' + x.built)); });
       if (!R.sources.length) f.appendChild(h('span', null, 'No feed could be read.'));
       f.appendChild(h('span', 'xp-fine', S.demo ? 'DEMO fixture.' : 'Closed live trades only. Display only.'));
       return f;
     }
 
     function scopeWord(R) { return S.acct === 'all' ? 'Combined, ' + R.nAccts + ' account' + (R.nAccts === 1 ? '' : 's') : 'One account: ' + (INFO[S.acct] ? INFO[S.acct].name : ''); }
-    function skeleton() {
-      var s = h('div', 'x-card xp-skel'); s.setAttribute('aria-busy', 'true');
-      s.appendChild(h('div', 'xp-kick', 'Performance room'));
-      for (var i = 0; i < 4; i++) s.appendChild(h('div', 'x-skel xp-sk' + (i === 0 ? ' x-skel--big big' : ' x-skel--line')));
-      s.appendChild(h('p', 'xp-hint', 'Reading the trade feeds…'));
-      return s;
-    }
-
     var api = { redraw: function () { if (S.data) draw(); }, setAcct: function (a) { S.acct = a; if (S.data) draw(); }, state: S };
     if (reduced()) el.classList.add('xp-still');
     return api;

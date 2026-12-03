@@ -244,6 +244,24 @@ def part_i(br, origin):
     ctx.close()
 
 
+def part_j(br, origin):
+    """lead v7: NQX.accounts.snapshot() = the read-only numbers for worlds / features, the same build as the wall; lane names only"""
+    ctx, p, errs, off = lab(br, origin)
+    sn = p.evaluate("async () => JSON.parse(JSON.stringify(await NQX.accounts.snapshot('./', Date.now() / 1000, { demo: true })))")
+    A = {a["key"]: a for a in sn["accounts"]}
+    a = A.get("atlas", {})
+    check("j. snapshot(): 4 accounts by lane name, THE count (3 armed), ATLAS funded +$890, 1st payout $460 to go to $1,350 then $1,000 at $2,100, room $900 (90%), best 58% vs 50%, payouts 0",
+          sn["n"] == 4 and sn["armed"] == 3 and [x["name"] for x in sn["accounts"]] == ["Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"]
+          and a.get("balance") == 890 and a["progress"]["toGo"] == 460 and a["progress"]["target"] == 1350 and a["progress"]["then"] == {"ask": 1000, "at": 2100}
+          and a["room"]["usd"] == 900 and a["room"]["pct"] == 90 and a["best"]["pct"] == 58 and a["best"]["ok"] is False and a["payouts"]["n"] == 0 and sn["demo"], a)
+    z = A.get("zlarior", {})
+    check("j. snapshot(): Builder 50K eval $51,240, $1,760 to pass (target $3,000), armed; no ids / digits anywhere",
+          z.get("balance") == 51240 and z["progress"]["toGo"] == 1760 and z["progress"]["target"] == 3000 and z["armed"] == "armed"
+          and not re.search(r"mffu50k|b25k_2|acct|blitz|\d{4,}\b(?!\.)", json.dumps([x["key"] + x["name"] for x in sn["accounts"]]), re.I), z)
+    check("j. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -276,6 +294,7 @@ def main():
                 part_g(br, origin)
                 part_h(br, origin)
                 part_i(br, origin)
+                part_j(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()

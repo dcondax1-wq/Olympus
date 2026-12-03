@@ -196,6 +196,7 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     armed: { state: st, text: { armed: 'ARMED', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
     source, clock: c.clock ? { left: c.clock.left, lvl: c.clock.lvl, text: c.clock.leftText, hard: c.clock.hardText } : null,
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
+    payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },   // the PC's funded tracker: payouts taken, $ paid to you
   };
 }
 
@@ -686,7 +687,7 @@ async function load0(base, feed) {
 export function mount(host, ctx) {
   const C = isObj(ctx) ? ctx : {}, base = C.base ? new URL(C.base, location.href).href : new URL('./', import.meta.url).href;
   host.classList.add('xacc', 'x-root', 'xa-v6');
-  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=6', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
+  try { if (!document.querySelector('link[href*="x-design.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./x-design.css?v=7', base).href; document.head.appendChild(l); } } catch (_) { /* the page loads it */ }
   let timer = 0, alive = true, data = null, demo = !!C.demo, sh = null, lastW = null;
   const openTile = (T) => {
     const d = DS();
@@ -712,7 +713,7 @@ export function mount(host, ctx) {
   };
   skeleton(host);
   // the design kit is a deferred classic script on the page: wait for it briefly, then draw with whatever is there
-  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=6', base).href, () => !!KIT()));
+  const ready = KIT() ? Promise.resolve() : loadScript(new URL('./x-icons.js?v=1', base).href, () => !!(window.NQX && window.NQX.icons)).then(() => loadScript(new URL('./x-design.js?v=7', base).href, () => !!KIT()));
   ready.then(refresh);
   if (!C.demo) timer = setInterval(() => { if (!document.hidden) refresh(); }, 90000);
   return { refresh, model: () => lastW, destroy() { alive = false; clearInterval(timer); if (sh) sh.close(); host.textContent = ''; host.classList.remove('xacc'); } };
@@ -739,4 +740,30 @@ export async function summary(base, nowS) {
       roomLvl: x.room.lvl, goal: x.ring.big === '-' ? '—' : x.ring.big, goalPct: x.ring.pct, goalLabel: x.ring.firstMin ? '1st payout' : x.funded ? 'payout' : 'pass' })) };
 }
 
-if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary }; }
+/** snapshot(base?, nowS?, opts?): THE read-only account numbers for other lanes (worlds = planets, features = payout countdown / risk shield),
+ *  so one number lives in one place. The same build() as the wall. Frozen plain objects; never ids, digits or names (lane names only).
+ *  opts.demo = the labelled example. -> Promise<{ t, demo, reportT, ageS, n, armed, accounts: [{
+ *    key, name, stage ('eval'|'funded'|'ready'|'passed'), funded, has,
+ *    balance: $ (eval: the account balance; funded: MFFU's profit from $0) | null, today: $ | null,
+ *    progress: { kind: 'pass'|'payout', pct 0-100 | null, toGo: $ | null, label ('to pass'|'1st payout'|'to payout'), target: $ (profit to reach) | null, then: { ask, at } | null },
+ *    room: { usd | null, pct 0-100 | null, of: $ (the max loss) | null, lvl 'ok'|'warn'|'bad'|'none' },
+ *    payouts: { n | null, paid: $ | null }, armed: 'armed'|'on'|'off'|'unknown',
+ *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null },
+ *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
+export async function snapshot(base, nowS, opts) {
+  const t = num(nowS) || Date.now() / 1000, demo = !!(opts && opts.demo), W = build(demo ? demoFeed(t) : await load(base), t), f = W.fleet;
+  const fr = (x) => (x === null || x === undefined ? null : Math.round(Math.max(0, Math.min(1, x)) * 100));
+  const accounts = W.tiles.map((x) => {
+    const F = x.ring.firstMin ? firstOf(x.G) : null, toGo = x.funded ? (x.ring.firstMin ? Math.max(0, Math.round(F.at - (x.G.profit || 0))) : x.G.left) : x.G.left;
+    return Object.freeze({ key: x.key, name: x.name, stage: x.stage, funded: x.funded, has: x.has, balance: x.balanceN, today: x.today.usd,
+      progress: Object.freeze({ kind: x.funded ? 'payout' : 'pass', pct: fr(x.ring.frac), toGo: x.has ? toGo : null, label: x.ring.firstMin ? '1st payout' : x.funded ? 'to payout' : 'to pass',
+        target: x.funded ? (F ? F.at : x.G.goalAt) : x.G.goalAt, then: F ? Object.freeze({ ask: F.thenAsk, at: F.thenAt }) : null }),
+      room: Object.freeze({ usd: x.room.usd, pct: fr(x.room.frac), of: num(String(x.room.of || '').replace(/[$,]/g, '')), lvl: x.room.lvl }),
+      payouts: Object.freeze({ n: x.payouts ? x.payouts.n : null, paid: x.payouts ? x.payouts.paid : null }), armed: x.armed.state,
+      best: Object.freeze({ pct: x.cons.none || x.cons.frac === null || x.cons.frac === undefined ? null : Math.round(x.cons.frac * 100), rule: x.cons.none ? null : x.cons.rule, ok: x.cons.none ? null : x.cons.ok ?? null }),
+      days: Object.freeze({ n: x.days.n, need: x.days.need }), source: x.source.kind, ageS: x.source.ageS, ts: x.source.ageS === null ? null : Math.round(t - x.source.ageS) });
+  });
+  return Object.freeze({ t: Math.round(t), demo, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, Math.round(t - f.reportT)), n: f.n, armed: f.armed, accounts: Object.freeze(accounts) });
+}
+
+if (typeof window !== 'undefined') { window.NQX = window.NQX || {}; window.NQX.accounts = { mount, build, demoFeed, dateMath, load, summary, snapshot }; }
