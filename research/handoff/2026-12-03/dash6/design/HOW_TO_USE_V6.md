@@ -33,7 +33,8 @@ Cards are translucent with NO per-card blur, because blur over the animated x-gl
 
 ## Age chip markup (the only one)
 `NQX.design.age(ts, {fresh: 120, stale: 900})` gives `<span class="x-age" data-age="live|min|stale|none|demo" role="status">LIVE | 7 min | STALE 14:02 | no data | DEMO</span>`.
-fresh/stale are seconds; for a daily file use `{fresh: 3600, stale: 26 * 3600}`. Never build your own.
+fresh/stale are in seconds. For a DAILY file (calendar, VIX, regime, bias) use `age(ts, {tradingDay: true, lag: 1})`: it shows "today" or "Nov 28" while the file is at most `lag` trading days behind (Friday's file is fine on Monday), otherwise red "STALE Nov 18". `{label: 'text'}` or `{label: fn(level, ms, now)}` changes only the words; the level and colour stay the helper's. Never build your own chip.
+Odometer: digits are drawn by CSS, so `textContent` is the exact number (no "0123456789" for screen readers or text scans).
 
 ## Tokens (all `--x-*`, zero specificity)
 | Group | Tokens |

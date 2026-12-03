@@ -1,8 +1,4 @@
-/* NQ DASH v6 "OLYMPUS DECK" design system, core (art director lane "design", 2026-12-03). Every v5 class still works.
-   Depth: a deep background (x-gl), glass panels with a violet rim light and gold hairline on focus, raised hero numbers, CSS 3D tilt.
-   Palette: black depths, violet #9d59ee, gold #f1c14b accents only, mint #77db89 good, red #ff6b81 bad. Tokens --x-* at zero specificity.
-   Motion: transform/opacity only, 200-350 ms ease-out; reduced motion / html.x-lowpower stop it. Lazy half: x-design-more.css.
-   How to use: research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md */
+/* NQ DASH v6 OLYMPUS DECK design system, core (lane design). Every v5 class still works. How to use: research/handoff/2026-12-03/dash6/design/HOW_TO_USE_V6.md */
 /* 1. TOKENS */
 :where(:root) {
 --x-bg0: #000000; --x-bg1: #05040a; --x-bg2: #0b0912; --x-bg3: #14111c; --x-bg4: #1d1828;
@@ -118,9 +114,9 @@
 .x-hero.is-dn .x-hero__floor { background: radial-gradient(50% 60% at 50% 100%, rgba(var(--x-dn-rgb), .5), transparent); }
 /* odometer: each digit is a column of 0-9 moved by transform */
 .x-odo { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
-.x-odo__c { display: inline-block; height: 1em; }
-.x-odo__d { display: inline-flex; flex-direction: column; height: 1em; }
-.x-odo__d > span { display: block; height: 1em; line-height: 1; transform: translateY(calc(var(--x-n, 0) * -100%)); transition: transform var(--x-slow) var(--x-spring); }
+.x-odo__c { display: inline-block; height: 1em; } .x-odo__c::before { content: attr(data-c); }
+.x-odo__d { display: inline-block; height: 1em; overflow: hidden; }
+.x-odo__d::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; display: block; white-space: pre; line-height: 1; transform: translateY(calc(var(--x-n, 0) * -10%)); transition: transform var(--x-slow) var(--x-spring); }
 /* 6. STAT TILE + METRIC GRID */
 .x-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--x-2); }
 .x-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -230,7 +226,7 @@
   .x-live::after { opacity: .4; }
   .x-enter, .x-enter.is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
   .x-tilt, .x-tilt.is-tilting { transform: none !important; transition: none !important; } .x-tilt__sheen { display: none; }
-  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d > span, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
+  .x-bar__fill, .x-btn, .x-ibtn, .x-tab, .x-odo__d::before, .x-card::after, .x-expand > summary .x-ico { transition: none !important; }
 }
 html.x-calm .x-skel::after, html.x-calm .x-pill::after, html.x-calm .x-live::after, html.x-calm .x-dot, html.x-calm .x-age::before { animation: none !important; }
 html.x-lowpower .x-glass--blur, html.x-lowpower .x-tabbar, html[data-motion=low] .x-glass--blur, html[data-motion=low] .x-tabbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--x-glass-solid); }

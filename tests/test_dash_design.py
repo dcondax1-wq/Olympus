@@ -162,9 +162,16 @@ def browser():
                   return [c('.x-big.is-up .x-big__usd'), c('.x-big.is-dn .x-big__usd')]; }""") == ["rgb(119, 219, 137)", "rgb(255, 107, 129)"])
             p.click("[data-xl=tick]")
             p.wait_for_timeout(900)
-            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); return [u.classList.contains('x-odo'), u.getAttribute('aria-label'),
-                  [...u.children].map(c => c.classList.contains('x-odo__d') ? String(getComputedStyle(c.children[0]).getPropertyValue('--x-n')).trim() : c.textContent).join('')]; }""")
-            check(tag + " odometer: a tick rolls the hero digits to the exact new text (aria-label = the text)", odo[0] and odo[1] == odo[2] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            odo = p.evaluate("""() => { const u = document.querySelector('.x-hero .x-big__usd'); const sr = u.querySelector('.x-odo__t');
+                  return [u.classList.contains('x-odo'), sr && sr.textContent, u.textContent,
+                  [...u.querySelectorAll('.x-odo__d, .x-odo__c')].map(c => c.dataset.c || String(c.style.getPropertyValue('--x-n')).trim()).join('')]; }""")
+            check(tag + " odometer: digits roll to the exact new text; textContent = that text (no 0123456789 for readers / scans)",
+                  odo[0] and odo[1] == odo[2] == odo[3] and re.match(r"^[+-]?\$[\d,]+$", odo[1] or ""), odo)
+            td = p.evaluate("""() => { const A = (ts, now, o) => { const a = NQX.design.age(ts, Object.assign({now: now, tradingDay: true}, o || {})); return a.level + ':' + a.text; };
+                  return [A('2026-11-27T17:00:00Z', '2026-11-30T14:00:00Z'), A('2026-12-01T12:00:00Z', '2026-12-01T20:00:00Z'), A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z'),
+                          A('2026-11-18T17:00:00Z', '2026-12-01T14:00:00Z', {label: 'no PC report'})]; }""")
+            check(tag + " age tradingDay: Friday's daily file on Monday is fine, same day = 'today', old = red 'STALE Nov 18'; label overrides the words only",
+                  td == ["min:Nov 27", "min:today", "stale:STALE Nov 18", "stale:no PC report"], td)
             # segmented: click + arrow keys
             p.click(".x-seg__btn:nth-of-type(3)")
             p.keyboard.press("ArrowRight")

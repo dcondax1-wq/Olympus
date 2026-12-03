@@ -73,8 +73,20 @@
     return Math.floor(sec / 86400) + 'd ago';
   }
 
+  // ---------------------------------------------------------------- trading days (New York calendar; weekends skipped, holidays not)
+  function etYmd(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } }
+  function etDate(ms, short) { var d = etYmd(ms).split('-'), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return M[+d[1] - 1] + ' ' + (+d[2]); }
+  /* weekdays after the data's New York date, up to and including today's: Friday's file on Monday = 1 */
+  function tradingDaysBehind(ms, now) {
+    var a = etYmd(ms), b = etYmd(now), n = 0, d = new Date(a + 'T12:00:00Z'), end = new Date(b + 'T12:00:00Z');
+    for (var i = 0; i < 400 && d < end; i++) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+    return n;
+  }
+
   // ---------------------------------------------------------------- data-age chip (v6: live / min / STALE)
-  /* age(ts, {fresh: 120, stale: 900, now, demo}) -> {el, level, text, set(ts), update()}. ts = ISO / epoch s / epoch ms.
+  /* age(ts, {fresh: 120, stale: 900, now, demo, tradingDay, lag: 1, label}) -> {el, level, text, set(ts), update()}. ts = ISO / epoch s / epoch ms.
+     tradingDay: true = a DAILY file: "today" / "Nov 28" while <= lag trading days behind (Friday's file on Monday is fine), else red "STALE Nov 18".
+     label: a fixed text or fn(level, ms, now) to word it yourself (the level and colour stay the helper's).
      level (data-age): live (<= fresh s: pulsing mint dot, "LIVE") | min ("3 min", "2 h 05") | stale (> stale s: red "STALE 14:02", older days "STALE 12-02")
      | none ("no data") | demo ("DEMO"). The v5 classes x-age--fresh / --stale / --old stay on it too. Ticks itself every 15 s while on the page. */
   function age(ts, o) {
@@ -84,6 +96,11 @@
       var ms = toMs(ts), now = o.now != null ? toMs(o.now) : Date.now(), lvl, txt;
       if (o.demo) { lvl = 'demo'; txt = 'DEMO'; }
       else if (ms == null) { lvl = 'none'; txt = 'no data'; }
+      else if (o.tradingDay) {
+        var lag = tradingDaysBehind(ms, now), ok = o.lag == null ? 1 : o.lag;
+        lvl = lag <= ok ? 'min' : 'stale';
+        txt = lvl === 'stale' ? 'STALE ' + etDate(ms, true) : lag === 0 ? 'today' : etDate(ms, true);
+      }
       else {
         var s = Math.max(0, (now - ms) / 1000);
         lvl = s <= (o.fresh || 120) ? 'live' : s <= (o.stale || 900) ? 'min' : 'stale';
@@ -91,6 +108,7 @@
         else if (lvl === 'min') txt = s < 3600 ? Math.max(1, Math.floor(s / 60)) + ' min' : Math.floor(s / 3600) + ' h ' + ('0' + Math.floor(s % 3600 / 60)).slice(-2);
         else txt = 'STALE ' + (s < 72000 ? fmtClock(ms) : new Date(ms).toISOString().slice(5, 10));
       }
+      if (o.label) txt = typeof o.label === 'function' ? o.label(lvl, ms, now) : o.label;
       chip.className = 'x-age x-age--' + V5[lvl]; chip.setAttribute('data-age', lvl); chip.textContent = txt;
       chip.setAttribute('title', ms == null ? 'No time stamp' : 'Data time ' + fmtClock(ms) + ' ET (' + fmtAgo((now - ms) / 1000) + ')');
       api.level = lvl; api.text = txt;
@@ -178,28 +196,25 @@
   /* live(node, tone) - a breathing glow behind a live value */
   function live(node, t) { node.classList.add('x-live'); node.classList.remove('is-up', 'is-dn'); if (t === 'up' || t === 'dn') node.classList.add('is-' + t); return node; }
 
-  /* odometer(node, text) - each digit rolls to its new value (a column of 0-9 moved by transform); other characters stay. Plain text under reduced motion. */
+  /* odometer(node, text) - each digit rolls to its new value; the digits are drawn by CSS (::before), so textContent stays the exact text
+     (a hidden copy for screen readers + text scans). Other characters stay. Plain text under reduced motion. */
   function odometer(node, text) {
     text = String(text);
     if (reduced() || !W.requestAnimationFrame) { node.textContent = text; node._odo = null; return; }
     var prev = node._odo || node.textContent || '', shape = function (t) { return t.replace(/\d/g, '0'); };
     if (!node._odo || shape(prev) !== shape(text)) {
       while (node.firstChild) node.removeChild(node.firstChild);
-      node.classList.add('x-odo');
+      node.classList.add('x-odo'); node.appendChild(el('span', 'x-sr x-odo__t', text));
       for (var i = 0; i < text.length; i++) {
         var ch = text.charAt(i);
-        if (/\d/.test(ch)) {
-          var col = el('span', 'x-odo__d', '', { 'aria-hidden': 'true' }), from = /\d/.test(prev.charAt(i)) ? +prev.charAt(i) : 0;
-          for (var d = 0; d < 10; d++) col.appendChild(el('span', '', String(d)));
-          col.style.setProperty('--x-n', from); node.appendChild(col);
-        } else node.appendChild(el('span', 'x-odo__c', ch, { 'aria-hidden': 'true' }));
+        if (/\d/.test(ch)) { var col = el('span', 'x-odo__d', '', { 'aria-hidden': 'true' }); col.style.setProperty('--x-n', /\d/.test(prev.charAt(i)) ? +prev.charAt(i) : 0); node.appendChild(col); }
+        else node.appendChild(el('span', 'x-odo__c', '', { 'aria-hidden': 'true', 'data-c': ch }));
       }
     }
-    node._odo = text; node.setAttribute('aria-label', text);
+    node._odo = text; node.removeAttribute('aria-label');
+    node.querySelector('.x-odo__t').textContent = text;
     var cols = node.querySelectorAll('.x-odo__d'), digits = text.replace(/\D/g, '');
-    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () {
-      for (var k = 0; k < cols.length; k++) { var sp = cols[k].children; for (var m = 0; m < sp.length; m++) sp[m].style.setProperty('--x-n', digits.charAt(k)); }
-    }); });
+    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { for (var k = 0; k < cols.length; k++) cols[k].style.setProperty('--x-n', digits.charAt(k)); }); });
   }
   /* tilt(el, {max}) - CSS 3D tilt that follows the finger / pointer, with a soft sheen; springs back on release. No gyro (no permission prompt). Off under reduced motion. */
   function tilt(node, o) {
@@ -658,7 +673,7 @@
   }
 
   NQX.design = {
-    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
+    version: '6.0.0', mount: mount, more: more, icon: icon, odometer: odometer, tilt: tilt, tradingDaysBehind: tradingDaysBehind, sechead: sechead, hero: hero, tile: tile, expand: expand, ibtn: ibtn, demoBadge: demoBadge, el: el, svg: sv, reduced: reduced, tone: tone,
     fmtUsd: fmtUsd, fmtR: fmtR, fmtPct: fmtPct, fmtClock: fmtClock, fmtAgo: fmtAgo, toMs: toMs,
     age: age, card: card, skeleton: skeleton, big: big, countUp: countUp, flip: flip, flash: flash, live: live,
     ring: ring, bar: bar, pill: pill, spark: spark, seg: seg, tabbar: tabbar, sheet: sheet, toast: toast,
