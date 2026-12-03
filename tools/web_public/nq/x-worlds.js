@@ -36,13 +36,13 @@ function payoutsOf(T, src) {
   const row = lite && isObj(lite.mf) ? arr(lite.mf.a).find((r) => isObj(r) && ids.includes(String(r.id))) : null;
   return row && isObj(row.f) ? num(row.f.pn) : null;
 }
-/** wall model (NQX.accounts.build) -> planets. Size: sqrt of NinjaTrader's balance against a 50K (a 25K = 0.71 of a 50K). */
+/** wall model (NQX.accounts.build) -> planets. Size: NinjaTrader's balance against a 50K (a 25K = half a 50K; a funded account = start + MFFU profit). */
 export function planets(W, src) {
   const tiles = arr(W && W.tiles).filter((T) => isObj(T) && !HIDE.test(`${T.key} ${T.name}`));
   return tiles.map((T, i) => {
     const start = num(T.G && T.G.start), prof = num(T.profit), bal = num(T.balanceN);
     const nt = T.funded ? (start !== null && prof !== null ? start + prof : null) : bal;
-    const size = nt === null ? null : Math.max(0.45, Math.min(1.15, Math.sqrt(Math.max(0, nt) / 50000)));
+    const size = nt === null ? null : Math.max(0.4, Math.min(1.2, Math.max(0, nt) / 50000));
     const rf = num(T.room && T.room.frac), roomLvl = rf === null ? 'none' : rf > 0.5 ? 'ok' : rf > 0.25 ? 'warn' : 'bad';
     const moons = payoutsOf(T, src);
     return {
@@ -69,7 +69,7 @@ export function planetsFromSnap(S) {
     return {
       key: a.key, name: a.name, i, stage: a.stage, stageText, funded: !!a.funded, has: !!a.has,
       bal: { usd: bal, text: usd(bal), sub: a.funded ? 'MFFU profit (from $0)' : `start ${usd(start)}` },
-      size: nt === null ? null : Math.max(0.45, Math.min(1.15, Math.sqrt(Math.max(0, nt) / 50000))),
+      size: nt === null ? null : Math.max(0.4, Math.min(1.2, Math.max(0, nt) / 50000)),
       room: { frac: rf, usd: num(R.usd), of: num(R.of) === null ? '' : usd(R.of), lvl: R.lvl || 'none', note: '' },
       moons: isObj(a.payouts) ? num(a.payouts.n) : null, armed: a.armed || 'unknown',
       armedText: { armed: 'ARMED', on: 'ON', off: 'OFF' }[a.armed] || 'NOT REPORTED', today: num(a.today),
@@ -158,6 +158,25 @@ function poster(svgHost, PL, nq) {
 }
 
 // ------------------------------------------------------------------------------------------------ the 3D scene
+const PLANET_V = 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const PLANET_F = 'uniform vec3 uC; uniform vec3 uRim; uniform vec3 uL; uniform float uR; uniform float uT; varying vec3 vN; varying vec3 vP;'
+  + 'void main(){ vec3 n = normalize(vN); float lam = max(dot(n, normalize(uL)), 0.0); float term = smoothstep(-0.05, 0.35, dot(n, normalize(uL)));'
+  + ' float bands = 0.5 + 0.5 * sin(vP.y / uR * 9.0 + sin(vP.x / uR * 3.0 + uT * 0.2) * 1.2);'
+  + ' vec3 col = uC * (0.06 + 1.05 * lam) * (0.82 + 0.3 * bands) + uC * 0.25 * term;'
+  + ' float fr = pow(1.0 - max(n.z, 0.0), 2.6); col += uRim * fr * 1.1;'
+  + ' gl_FragColor = vec4(col, 1.0); }';
+/** a label plate: name over $ on a dark rounded backing (mono $), drawn once into a canvas sprite */
+function plate(T, name, val, valCol) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 300, H = 112; c.width = W; c.height = H;
+  x.fillStyle = 'rgba(10,6,20,.82)'; x.strokeStyle = 'rgba(157,89,238,.75)'; x.lineWidth = 3;
+  const rr = 22; x.beginPath(); x.moveTo(rr, 2); x.arcTo(W - 2, 2, W - 2, H - 2, rr); x.arcTo(W - 2, H - 2, 2, H - 2, rr); x.arcTo(2, H - 2, 2, 2, rr); x.arcTo(2, 2, W - 2, 2, rr); x.closePath(); x.fill(); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#f6f1ff'; x.font = "700 34px 'Space Grotesk', system-ui, sans-serif"; x.fillText(name, W / 2, 36, W - 24);
+  x.fillStyle = valCol; x.font = "700 36px 'JetBrains Mono', ui-monospace, Menlo, monospace"; x.fillText(val, W / 2, 78, W - 24);
+  const tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  sp.renderOrder = 20; sp.scale.set(1.25, 1.25 * H / W, 1); return sp;
+}
 function scene3d(view, PL, nqText, onPick) {
   const G = NS.gl; if (!G || typeof G.view !== 'function') return null;
   const pts = [];   // projected planet positions for taps: {x, y, r, i}
@@ -171,8 +190,7 @@ function scene3d(view, PL, nqText, onPick) {
     const wire = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(0.55, 14, 9)), new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.35, depthWrite: false }));
     const halo = h.glowSprite('violet', 3.4); halo.material.opacity = 0.55;
     const nqL = h.textSprite('NQ', { height: 0.36, color: 'gold', weight: 800 }); nqL.position.set(0, 0.02, 0.75);
-    const pxL = h.textSprite(nqText(), { height: 0.24, color: 'white', weight: 600 }); pxL.position.set(0, 0.95, 0);
-    root.add(halo, core, shell, wire, nqL, pxL);
+    root.add(halo, core, shell, wire, nqL);
     // orbits + planets
     const n = PL.length, P3 = [];
     PL.forEach((P, i) => {
@@ -180,20 +198,23 @@ function scene3d(view, PL, nqText, onPick) {
       const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(curve.getPoints(128).map((p) => new T.Vector3(p.x, 0, p.y))),
         new T.LineBasicMaterial({ color: h.color('violetMid'), transparent: true, opacity: 0.7, depthWrite: false }));
       root.add(line);
-      const g = new T.Group(), r = 0.18 + 0.2 * (P.size || 0.6);
-      const body = new T.Mesh(new T.SphereGeometry(r, 32, 20), new T.MeshBasicMaterial({ color: 0x1a0f30 }));
-      const rim = new T.Mesh(new T.SphereGeometry(r * 1.04, 32, 20), h.glowMat('violet', { power: 2.0, intensity: P.funded ? 1.6 : 1.2 }));
+      const g = new T.Group(), r = 0.1 + 0.3 * (P.size || 0.5);
+      const stc = P.armed === 'armed' ? 'gold' : P.armed === 'on' ? 'mint' : 'violet';
+      const mat = new T.ShaderMaterial({ vertexShader: PLANET_V, fragmentShader: PLANET_F,
+        uniforms: { uC: { value: h.color('violet') }, uRim: { value: h.color(stc) }, uL: { value: new T.Vector3(-0.6, 0.7, 0.5) }, uR: { value: r }, uT: { value: 0 } } });
+      const body = new T.Mesh(new T.SphereGeometry(r, 40, 28), mat);
+      const rim = new T.Mesh(new T.SphereGeometry(r * 1.08, 32, 20), h.glowMat(stc, { power: 3.0, intensity: 0.9 }));
       g.add(body, rim);
       const gc = glowOf(P.armed); let glow = null;
       if (gc) { glow = h.glowSprite(gc, r * 6); glow.material.opacity = 0.5; g.add(glow); }
-      const ring = h.ringGauge({ radius: r * 1.7, tube: 0.022, color: P.room.lvl === 'ok' ? 'mint' : P.room.lvl === 'warn' ? 'gold' : P.room.lvl === 'bad' ? 'red' : 'violetMid' });
-      if (P.room.frac !== null) ring.set(P.room.frac); g.add(ring);
+      const ring = h.ringGauge({ radius: r * 1.75, tube: 0.026, color: P.room.lvl === 'ok' ? 'mint' : P.room.lvl === 'warn' ? 'gold' : P.room.lvl === 'bad' ? 'red' : 'violetMid' });
+      if (P.room.frac !== null) ring.set(P.room.frac); ring.rotation.set(-1.2, 0.25, 0); g.add(ring);   // a tilted Saturn ring: lit = room left, the gap = room used
       const moons = [];
       for (let m = 0; m < Math.min(5, P.moons || 0); m += 1) { const mo = new T.Mesh(new T.SphereGeometry(0.045, 12, 8), new T.MeshBasicMaterial({ color: h.color('gold') })); g.add(mo); moons.push(mo); }
-      const lbl = h.textSprite(P.name, { height: 0.3, color: 'white', weight: 700 }); lbl.position.set(0, -r * 1.7 - 0.28, 0.3);
-      const val = h.textSprite(P.bal.text, { height: 0.27, color: P.funded ? 'gold' : 'mint', weight: 700 }); val.position.set(0, -r * 1.7 - 0.6, 0.3);
-      g.add(lbl, val); root.add(g);
-      P3.push({ g, o, r, ring, moons, glow, P, ang: o.phase });
+      const lab = plate(T, P.name, P.bal.text, P.funded ? COL.gold : COL.mint); root.add(g, lab);
+      const lead = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: h.color('violet'), transparent: true, opacity: 0.6, depthTest: false }));
+      lead.renderOrder = 19; lead.frustumCulled = false; root.add(lead);
+      P3.push({ g, o, r, ring, moons, glow, P, mat, lab, lead, ang: o.phase });
     });
     const tmp = new T.Vector3();
     return {
@@ -204,13 +225,16 @@ function scene3d(view, PL, nqText, onPick) {
         for (const q of P3) {
           q.ang += dt * q.o.speed;
           q.g.position.set(Math.cos(q.ang) * q.o.a, 0, Math.sin(q.ang) * q.o.b);
-          q.ring.quaternion.copy(cam.quaternion);
+          q.mat.uniforms.uT.value = t;
+          // the plate sits outside the orbit, away from the NQ world, joined by a leader line
+          const dx = Math.cos(q.ang), dz = Math.sin(q.ang), L = 0.55 + q.r;
+          q.lab.position.set(q.g.position.x + dx * L, 0.55 + q.r, q.g.position.z + dz * L * 0.8);
+          const lp = q.lead.geometry.attributes.position; lp.setXYZ(0, q.g.position.x + dx * q.r, q.r * 0.6, q.g.position.z + dz * q.r); lp.setXYZ(1, q.lab.position.x, q.lab.position.y - 0.2, q.lab.position.z); lp.needsUpdate = true;
           q.moons.forEach((m, k) => { const a = t * (0.9 + k * 0.15) + k * 1.26; m.position.set(Math.cos(a) * q.r * 2.2, Math.sin(a * 0.7) * q.r * 0.4, Math.sin(a) * q.r * 2.2); });
           if (q.glow) q.glow.material.opacity = 0.38 + 0.14 * Math.sin(t * 2 + q.o.phase);
           tmp.copy(q.g.position).project(cam);
           pts.push({ x: (tmp.x + 1) / 2 * w, y: (1 - tmp.y) / 2 * hh, r: Math.max(26, q.r * hh * 0.28), i: q.P.i });
         }
-        const nt = nqText(); if (nt !== pxL.text) pxL.setText(nt);
       },
       resize(w, hh) {   // fit the outer orbit (+ a planet and its label) to the width: tan(17.5 deg) = 0.315
         const R = orbitOf(n - 1, n).a + 0.6, d = Math.max(5.5, R / (0.315 * Math.max(0.3, Math.min(1.4, w / hh))) * 0.78);
@@ -237,8 +261,8 @@ export function mount(host, ctx) {
   view.setAttribute('aria-hidden', 'true'); stage.append(post, view);
   const nqLine = el('p', 'xw-nq', `NQ ${DASH}`);
   const list = el('div', 'xw-list'); list.setAttribute('role', 'list');
-  const legend = el('p', 'xw-legend', 'size = balance · ring = drawdown room left · moons = payouts · glow = armed');
-  host.append(head, stage, nqLine, list, legend);
+  const legend = el('p', 'xw-legend', 'Size = account size · ring = drawdown room left · moons = payouts · glow = bot armed');
+  host.append(head, nqLine, stage, list, legend);
   let alive = true, demo = !!C.demo, PL = [], s3 = null, sheet = null, timer = 0, sig = '', W = null;
 
   const nqText = () => { const L = LAND.state(); return L.last ? `${L.last.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${ago(Date.now() / 1000 - L.last.t)}` : DASH; };

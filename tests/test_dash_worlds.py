@@ -85,7 +85,12 @@ def browser() -> None:
             p.on("pageerror", lambda e: errs.append(str(e)))
             p.goto(base + "?demo=1")
             p.wait_for_function("() => document.querySelectorAll('.xw-planet').length >= 4", timeout=20000)
-            p.wait_for_timeout(7000)
+            try:
+                p.wait_for_selector(".xw-view.nqgl-drawn", state="attached", timeout=20000)
+            except Exception:
+                pass
+            p.wait_for_timeout(3000)
+            check("b. the 3D view drew (shared engine)", p.evaluate("() => !!document.querySelector('.xw-view.nqgl-drawn')"))
             m = p.evaluate("() => { const M = __worlds.model(); return { n: M.planets.length, demo: M.demo, names: M.planets.map(x => x.name), land: M.land,"
                            " sizes: M.planets.map(x => x.size), rooms: M.planets.map(x => x.room.frac), armed: M.planets.map(x => x.armed),"
                            " gl: NQX.gl && NQX.gl.stats ? NQX.gl.stats() : null, chip: document.querySelector('.xw-chip').textContent,"

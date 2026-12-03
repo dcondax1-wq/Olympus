@@ -22,8 +22,8 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 .xw-svg-l { font: 600 10px 'Space Grotesk', system-ui, sans-serif; fill: #f6f1ff; }
 .xw-nq { margin: 8px 4px 10px; font: 500 12px/1.4 'JetBrains Mono', ui-monospace, Menlo, monospace; color: var(--x-muted, #a89cc0); }
 .xw-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.xw-planet { position: relative; display: grid; grid-template-columns: 14px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left; min-height: 64px; padding: 10px 12px;
-  border-radius: 16px; border: 1px solid #3e255e; background: rgba(22, 19, 30, .78); color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.xw-planet { position: relative; display: grid; grid-template-columns: 12px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; text-align: left; min-height: 64px; padding: 10px 12px;
+  border-radius: 16px; border: 1px solid #4d2e76; background: linear-gradient(155deg, rgba(157, 89, 238, .16), rgba(22, 19, 30, .82) 45%, rgba(10, 6, 20, .9)); box-shadow: inset 0 1px 0 rgba(246, 241, 255, .08), 0 10px 26px rgba(0, 0, 0, .5), 0 0 18px rgba(157, 89, 238, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); overflow: hidden; color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .xw-planet:active { transform: scale(.98); }
 .xw-planet:focus-visible { outline: 2px solid #f1c14b; outline-offset: 2px; }
 .xw-planet[data-armed="armed"] { border-color: rgba(241, 193, 75, .55); box-shadow: 0 0 18px rgba(241, 193, 75, .18); }
@@ -49,3 +49,13 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 .xw-x { position: absolute; right: 10px; top: 10px; min-width: 44px; min-height: 44px; background: none; border: 0; color: #f6f1ff; font-size: 18px; }
 @media (min-width: 700px) { .xw-stage { height: 460px; } .xw-list { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .xw-planet, .xw-poster { transition: none; } }
+/* holo panel details (design v7): HUD corner bracket + a slow edge light; off with reduced motion */
+.xw-planet::before { content: ''; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border: 1.5px solid rgba(241, 193, 75, .6); border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+.xw-planet::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--xw-a, 0deg), transparent 0 80%, rgba(157, 89, 238, .9) 88%, rgba(241, 193, 75, .9) 92%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: xw-sweep 6s linear infinite; }
+@property --xw-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes xw-sweep { to { --xw-a: 360deg; } }
+.xw-nq { margin: 0 4px 10px; }
+.xw-legend { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .xw-planet::after { animation: none; opacity: .4; } }
