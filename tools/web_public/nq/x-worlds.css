@@ -63,7 +63,7 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 .xw-head { min-height: 30px; }
 .xw-chip { display: inline-block; min-width: 9em; text-align: center; white-space: nowrap; }
 .xw-nq { min-height: 2.8em; }
-.xw-list { min-height: 136px; align-content: start; }
+html.nqgl-off .xw-list { min-height: 136px; align-content: start; }
 .xw-legend { min-height: 2.8em; }
 @media (min-width: 700px) { .xw-list { min-height: 64px; } .xw-nq, .xw-legend { min-height: 1.4em; } }
 /* design v7 holo() draws the HUD brackets + edge light: ours stand down when it is there (no double brackets) */
@@ -80,5 +80,6 @@ html.nqgl-off .xw-poster { opacity: 1 !important; }
 .xw-more-p, .xw-more .xw-legend { margin: 0 0 6px; min-height: 0; font: 500 12px/1.45 var(--x-data); color: var(--x-muted); }
 .xw-stage { height: 440px; }
 /* with the 3D drawn, the plates carry name + $; the chips stay reachable for keyboards / screen readers only */
-.xw-3d:has(.xw-view.nqgl-drawn) ~ .xw-list { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.xw-3d:has(.xw-view.nqgl-drawn) ~ .xw-list:focus-within { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; }
+/* no layout jump: decided by 3D on/off, not by the first frame (html.nqgl-off = posters -> the tiles show) */
+html:not(.nqgl-off) .xw-list { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+html:not(.nqgl-off) .xw-list:focus-within { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; }
