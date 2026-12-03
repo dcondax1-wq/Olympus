@@ -148,7 +148,7 @@ export function lifeAccounts(lite) {
   return out;
 }
 
-function tileOf(c, row, pay, lite, used) {
+function tileOf(c, row, pay, lite, used, pcAgeS) {
   const ids = c.x.ids, funded = c.stage === 'Funded';
   const G = GM.goal({ key: c.key, name: c.name, plan: c.plan, stage: c.stage, balance: c.balanceN });
   const plan = G.plan, kind = `${plan}:${funded ? 'funded' : 'eval'}`;
@@ -175,7 +175,9 @@ function tileOf(c, row, pay, lite, used) {
   const st = armedOf(ids, lite) || (bots.length ? bots[0].state : 'unknown');
   const ntFresh = !!(c.x.nt && c.x.nt.fresh), src = row && row.src;
   const source = { kind: ntFresh || src === 'nt' ? 'nt' : src === 'bot' ? 'bot' : c.has ? 'pc' : 'none',
-    text: ntFresh || src === 'nt' ? 'NinjaTrader' : src === 'bot' ? 'Bot ledger' : c.has ? 'PC report' : 'No PC numbers', ageS: c.has ? num(c.ageS) : null };
+    text: ntFresh || src === 'nt' ? 'NinjaTrader' : src === 'bot' ? 'Bot ledger' : c.has ? 'PC report' : 'No PC numbers',
+    // critic r0: a row with numbers but NO known report time read "0s ago" in green (nqdesk's age falls back to 0): unknown stays unknown
+    ageS: c.has && (pcAgeS !== null && pcAgeS !== undefined || ntFresh) ? num(c.ageS) : null };
   source.age = source.ageS === null ? (c.planned ? 'plan only' : 'not reported') : A.ago(source.ageS);
   source.lvl = c.has ? ageLvl(source.ageS) : 'none';
   return {
@@ -243,7 +245,7 @@ export function build(src, t) {
     c.x = A.extras(c, ctx);
     if (c.x.ids.some((i) => HIDE.test(i))) continue;
     const p = c.stage === 'Funded' ? pay.find((q) => c.x.ids.includes(String(q.id))) || null : null;
-    const T0 = tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used);
+    const T0 = tileOf(c, accts.find((a) => a.key === c.key) || null, p, lite, used, M.pc.ageS);
     T0.trades = tradesOf(c.key, h, lite);
     tiles.push(T0);
   }
@@ -267,10 +269,10 @@ export function build(src, t) {
   };
   // acctcore's 7-day banner names accounts by their PC name: the same alert here with lane names only (public site)
   const risk = tiles.filter((x) => x.clock && x.clock.lvl === 'bad');
-  const banner = risk.length ? { level: 'bad', title: `7-DAY RULE: ${risk.length === 1 ? '1 account' : risk.length + ' accounts'} at risk`,
-    text: `${risk.map((x) => `${x.name} ${x.clock.left < 0 ? 'past' : x.clock.left === 0 ? 'today' : x.clock.text}`).join(' · ')} · one fill resets it`
+  const banner = risk.length ? { level: 'bad', title: `7-day rule: ${risk.length} at risk`,
+    text: `${risk.map((x) => x.name).join(', ')} · one fill resets it`
       + (M.pc.level !== 'ok' ? ` · PC ${M.pc.ageS === null ? 'silent' : A.ago(M.pc.ageS)}` : '') }
-    : M.banner && M.banner.level !== 'bad' ? M.banner : null;
+    : M.banner && M.banner.level !== 'bad' ? { level: 'warn', title: M.pc.ageS === null ? 'No PC report yet' : `PC silent · ${A.ago(M.pc.ageS)}`, text: 'last numbers shown' } : null;
   return { pc: M.pc, banner, tiles, fleet, ledgerAt: L ? String(S.ledger.updated || '') : '' };
 }
 
@@ -588,7 +590,7 @@ function skeleton(host) {
 
 function render(host, W, demo, openTile, nowS) {
   host.textContent = '';
-  if (W.banner) { const b = el('div', 'xa-banner xa-' + W.banner.level); b.setAttribute('role', 'alert'); b.append(el('b', null, W.banner.title), el('span', null, W.banner.text)); host.appendChild(b); }
+  if (W.banner) { const b = el('div', 'xa-banner xa-' + W.banner.level); b.setAttribute('role', 'alert'); b.append(icon('clock'), el('b', null, W.banner.title), el('span', null, W.banner.text)); host.appendChild(b); }
   host.appendChild(fleetHead(W, demo));
   if (!W.tiles.length) { host.appendChild(el('p', 'xa-empty', '— no accounts yet')); return; }
   const g = el('div', 'xa-grid'); g.setAttribute('aria-label', 'Each account');

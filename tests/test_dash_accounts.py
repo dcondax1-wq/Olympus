@@ -191,6 +191,21 @@ def part_e(br, origin):
     ctx.close()
 
 
+def part_g(br, origin):
+    """critic r0: numbers with NO known report time never read as a fresh green chip ("0s ago"); one-line banner"""
+    d = json.loads(AK.read(POST))
+    for k in ("t", "reporter"):
+        d.pop(k, None)
+    ctx, p, errs, off = lab(br, origin)
+    mount_with(p, json.dumps(d), AK.read(BIZ))
+    o = p.evaluate("""() => ({ chips: [...document.querySelectorAll('.xa-vault [data-k="src"] .x-age')].map((c) => [c.className, c.textContent]),
+      ban: document.querySelector('.xa-banner') ? Math.round(document.querySelector('.xa-banner').getBoundingClientRect().height) : 0 })""")
+    check("g. no report time -> no green / '0s ago' chip on any vault, the banner is one line (<= 40 px)",
+          o["chips"] and all("fresh" not in c and "0s" not in t for c, t in o["chips"]) and o["ban"] <= 40, o)
+    check("g. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -218,6 +233,7 @@ def main():
                 part_d(br, origin)
                 part_e(br, origin)
                 part_f(br, origin)
+                part_g(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()
