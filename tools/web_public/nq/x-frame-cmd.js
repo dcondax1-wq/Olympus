@@ -222,7 +222,7 @@
     E.age.setAttribute('aria-label', demo ? 'example numbers' : L ? 'loading' : !has ? 'no PC report from today' : 'PC report ' + ago(age));
     // loading = the static muted stand-in as wide as a number (no new, larger LCP); no report today = '—'
     E.big.className = 'xc-big ' + (has ? (F.todayLvl || 'none') : L ? 'none xc-stand' : 'none');
-    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : '—');
+    decode(E.big, has ? F.todayText : L ? '\u2212$\u2014\u2014\u2014' : 'no P&L yet today');   // design v8: words, never a filled bar
     var top = E.age.parentNode, want = !has && !L ? E.big.parentNode : S.root.querySelector('.xc-rx-top');   // no report: the chip sits under the '—'
     if (!has && !L) { if (E.big.nextSibling !== E.age) E.big.parentNode.insertBefore(E.age, E.big.nextSibling); }
     else if (top !== want && want) want.appendChild(E.age);

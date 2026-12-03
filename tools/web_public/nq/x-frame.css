@@ -551,3 +551,8 @@ html[data-nqf] .nqf-top .tags > .nqf-ask::after { content: "ASK"; font: 700 12px
 /* critic v8 r1: no report today: the '—' at true hero size (scaled, so the box and CLS don't change) */
 .xc-reactor[data-day="none"] .xc-big { transform: scale(1.7); transform-origin: 50% 60%; letter-spacing: -.02em; }
 html[data-nqf] .nqf-top .tags > .nqf-ask > *, html[data-nqf] .nqf-top .tags > .nqf-ask::before { display: none !important; }   /* the chip says ASK; the seal dot drew under the word */
+/* design v8 review: an empty number is never a filled block. Hero with no report today = words in the data face, muted, in the SAME box height
+   (no layout jump); empty tiles = a short muted dash at half size */
+.xc-reactor[data-day="none"] .xc-big { transform: none; font-size: 20px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--x-muted, #9d95b0) !important;
+  text-shadow: 0 0 14px rgba(157, 89, 238, .55) !important; display: flex; align-items: center; justify-content: center; min-height: clamp(54px, 16vw, 80px); line-height: 1; }
+.xc-mini > b.none, .xc-pv > b.none, .xc-fbox > b.none { font-size: 17px !important; font-weight: 600; color: var(--x-muted, #9d95b0) !important; letter-spacing: .1em; }

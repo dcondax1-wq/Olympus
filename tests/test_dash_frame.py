@@ -217,7 +217,7 @@ def home(b, base: str) -> None:
               pg.evaluate("[...document.querySelectorAll('[data-nqf-panel]')].filter(p => !p.hidden).map(p => p.id).join()") == "nqf-command"
               and pg.evaluate("document.querySelector('#nqfCmd .xc-reactor').getAttribute('href')") == "#accounts"
               and pg.evaluate("[...document.querySelectorAll('#nqfCmd .xc-tile')].map(a => a.getAttribute('href')).join()") == "#brain,#core,#ports,#trade,#accounts"
-              and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() == "—")
+              and (re.search(r"[+-]?\$[\d,]+", pg.inner_text("#nqfCmd .xc-big")) or pg.inner_text("#nqfCmd .xc-big").strip() in ("—", "NO P&L YET TODAY", "no P&L yet today"))   # v8 (design): words for no report today, never a bar
               and len(cmd.split()) <= 80, (len(cmd.split()), cmd[:200]))
         check(f"c. v5 {w}: no sideways scroll, a verdict from the real gate rows (never a stand-in)",
               sw <= w
