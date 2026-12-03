@@ -106,11 +106,12 @@
 
 
   // ------------------------------------------------------------------------------------------------ the rack units
-  function unit(id, label, lvl, val, age, more, fix) { return { id: id, label: label, lvl: lvl, val: val, age: age, more: more || '', fix: fix || null }; }
+  function unit(id, label, lvl, val, age, more, fix, fr, st) { return { id: id, label: label, lvl: lvl, val: val, age: age, more: more || '', fix: fix || null, fr: fr || MINT_S, st: st || GOLD_S }; }
   function lastEvent(L, kind) {
     var ev = isObj(L.brd) ? arr(L.brd.ev) : [];
     return ev.filter(function (e) { return Array.isArray(e) && e[1] === kind && num(e[0]) != null; }).sort(function (a, b) { return b[0] - a[0]; })[0] || null;
   }
+  var PORTS_NOW = null;   // NQX.ports.health(ctx) result while model() runs (its per-port list)
   function units(L, now, postAge) {
     var ck = isObj(L.ck) ? L.ck : {}, rep = isObj(L.reporter) ? L.reporter : {}, sh = isObj(L.sh) ? L.sh : null, al = isObj(L.al) ? L.al : {};
     var pv = isObj(L.pc_verdict) ? L.pc_verdict : null, out = [];
@@ -125,6 +126,8 @@
     var ntV = !nt ? (rep.nt === false ? 'closed' : rep.nt ? 'running' : '—') : nt[0] === 0 ? 'closed' : nt[1] === 0 ? 'not linked' : nt[2] === 0 ? 'no auto-login' : 'linked';
     var ntU = unit('nt', 'NinjaTrader', !nt ? (rep.nt === false ? 'red' : rep.nt ? 'mint' : 'grey') : nt[0] === 0 || nt[1] === 0 ? 'red' : nt[2] === 0 ? 'gold' : 'mint', ntV, null);
     ntU.link = '#ports'; ntU.info = true; out.push(ntU);
+    var PN = isObj(PORTS_NOW) ? arr(PORTS_NOW.ports).filter(function (x) { return isObj(x) && x.id === 'nt'; })[0] : null;
+    if (PN) { ntU.lvl = { live: 'mint', late: 'gold', warn: 'gold', stale: 'red', down: 'red' }[PN.state] || 'grey'; ntU.val = mask(PN.label || ntV); }   // Ports' words: one source
     // 3 one unit per account: armed? (public labels; a shared Rapid once)
     var k7 = isObj(L.k7) ? arr(L.k7.a) : [];
     accounts(L).forEach(function (a) {
@@ -141,11 +144,11 @@
     out.push(unit('update', 'Bot update', win.lvl === 'red' ? 'red' : !v ? 'grey' : up.p ? 'gold' : 'mint',
       win.lvl === 'red' ? 'HELD BACK' : up.p ? 'newer waiting' : v ? 'up to date' : '—', ut != null ? now - ut : null,
       (v ? 'Running ' + v + (up.p ? ', next ' + String(up.p).replace(/[^0-9a-z]/gi, '').slice(0, 7) : '') + '. ' : '') + fastLine(up) + ' ' + win.say.replace(/ Waiting: \w+\./, ''),
-      win.lvl === 'red' ? 'Send /update force in Telegram, or UPDATE.bat on the PC.' : null));
+      win.lvl === 'red' ? 'Send /update force in Telegram, or UPDATE.bat on the PC.' : null, 3 * 86400, 14 * 86400));
     // 5 disk
     var free = sh ? num(sh.free) : null, shAge = sh && num(sh.t) != null ? now - sh.t : null;
     out.push(unit('disk', 'Disk', free == null ? 'grey' : free < 8 ? 'red' : free < 15 ? 'gold' : 'mint', free == null ? '—' : free + ' GB free', shAge,
-      sh && num(sh.bot) != null ? 'Bot folder ' + num(sh.bot) + ' GB.' : '', free != null && free < 15 ? 'TRADE_HOME.bat, menu 14 (clean storage).' : null));
+      sh && num(sh.bot) != null ? 'Bot folder ' + num(sh.bot) + ' GB.' : '', free != null && free < 15 ? 'TRADE_HOME.bat, menu 14 (clean storage).' : null, 2 * 3600, 6 * 3600));
     // 6 CPU: the PC does not send it (honest "—", never a made-up %)
     var cpu = isObj(L.sys) ? num(L.sys.cpu) : null;
     out.push(unit('cpu', 'CPU', cpu == null ? 'grey' : cpu > 90 ? 'red' : cpu > 70 ? 'gold' : 'mint', cpu == null ? '—' : Math.round(cpu) + '%', cpu == null ? null : postAge,
@@ -156,7 +159,7 @@
       '', clk && !clk[0] ? 'Right-click FIX_CLOCK.bat > Run as administrator.' : null));
     // 8 last restart (the board's "bot started" event)
     var bs = lastEvent(L, 'bot_started');
-    out.push(unit('restart', 'Last restart', bs ? 'violet' : 'grey', bs ? etHM(bs[0]) : '—', bs ? now - bs[0] : null, bs ? 'The bot server started (info, not scored).' : 'No restart in the post.'));
+    out.push(unit('restart', 'Last restart', bs ? 'violet' : 'grey', bs ? etHM(bs[0]) : '—', bs ? now - bs[0] : null, bs ? 'The bot server started (info, not scored).' : 'No restart in the post.', null, 30 * 86400, 60 * 86400));
     // 9 alerts delivery: Telegram set up, the ntfy channel (last check, budget), the last answer, phone commands
     var df = isObj(L.df) ? L.df : null, rc = isObj(L.rc) ? L.rc : null;
     var p = df && Array.isArray(df.p) ? df.p : null, pAge = p && num(p[0]) != null ? now - p[0] : null;
@@ -184,8 +187,10 @@
     var L = isObj(post) ? post : null;
     if (!L) return { none: true, pulse: { lvl: 'red', age: null }, units: [], score: null, actions: [], updated: null };
     var t = postT(L), age = t != null ? now - t : null, lvl = lvlOfAge(age, MINT_S, GOLD_S), silent = lvl === 'red';
+    PORTS_NOW = ports || null;
     var us = units(L, now, age);
-    if (isObj(ports) && num(ports.total) != null) {   // the data feeds: ONE line from NQX.ports.health (the same numbers as the section), tap -> #ports
+    PORTS_NOW = null;
+    if (isObj(ports) && num(ports.total) != null && num(ports.live) != null) {   // the data feeds: ONE line from NQX.ports.health (the same numbers as the section), tap -> #ports
       var w = isObj(ports.worst) ? ports.worst : null, fu = unit('feeds', 'Data feeds', ports.live === ports.total ? 'mint' : w && /down|stale/i.test(w.state) ? 'red' : 'gold',
         ports.live + '/' + ports.total + ' live', null);
       fu.link = '#ports'; fu.info = true; us.push(fu);
@@ -211,7 +216,10 @@
   var AGE_CLS = { mint: 'fresh', gold: 'stale', red: 'old', grey: 'none', violet: 'fresh' };
   var SAMPLE = false;
   function short(s) { s = Math.max(0, Math.round(s)); return s < 90 ? s + 's' : s < 5400 ? Math.round(s / 60) + 'm' : s < 172800 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
-  function ageTag(s, lvl, compact) {   // compact = the rack rows (4m / 2h / 3d); demo = the dashed gold DEMO chip style
+  function D() { return root.NQX && root.NQX.design; }
+  function ageTag(s, lvl, compact, fr, stl) {   // v6: design's ONE age chip (LIVE / "7 min" / red STALE 14:02 / DEMO), our own as the fallback
+    var X = D();
+    if (X && X.age) return X.age(s == null ? null : Date.now() - s * 1000, { fresh: fr || MINT_S, stale: stl || GOLD_S, demo: SAMPLE }).el;
     if (SAMPLE) return el('span', 'x-age x-age--demo xs-age xs-demo', compact ? (s == null ? 'DEMO' : short(s)) : 'DEMO' + (s == null ? '' : ' · ' + ageText(s)));
     if (compact) return el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? '—' : short(s));
     return el('span', 'x-age x-age--' + (s == null ? 'none' : AGE_CLS[lvl || 'mint'] || 'none') + ' xs-age', s == null ? '—' : ageText(s));
@@ -240,7 +248,7 @@
       if (m.updated.v) u.appendChild(el('code', null, m.updated.v));
       r.appendChild(u);
     }
-    r.appendChild(ageTag(P.age, P.lvl));
+    r.appendChild(ageTag(P.age, P.lvl, false, MINT_S, GOLD_S));
     box.appendChild(r);
     return box;
   }
@@ -260,8 +268,10 @@
       var s = el('summary');
       s.appendChild(el('i', 'xs-led' + (u.lvl === 'red' ? ' blink' : '')));
       s.appendChild(el('span', 'xs-ul', u.label));
-      s.appendChild(el('span', 'xs-uv', (u.was ? 'was: ' : '') + u.val));
-      s.appendChild(ageTag(u.age, u.lvl, true));
+      var X = D();
+      if (X && X.pill && /^acc_/.test(u.id) && !u.was) { var pw = el('span', 'xs-uv xs-pw'); pw.appendChild(X.pill(u.val === 'armed' ? 'go' : u.val === 'off' ? 'off' : 'halt', u.val, { sm: true })); s.appendChild(pw); }
+      else s.appendChild(el('span', 'xs-uv', (u.was ? 'was: ' : '') + u.val));
+      s.appendChild(ageTag(u.age, u.lvl, true, u.fr, u.st));
       d.appendChild(s);
       var more = el('div', 'xs-more');
       var stl = el('div', 'xs-stl'); stl.appendChild(el('span', 'xs-st ' + u.lvl, u.was ? 'last post' : LVL_WORD[u.lvl])); stl.appendChild(el('span', null, u.age == null ? 'no time on it' : ago(u.age))); more.appendChild(stl);
@@ -276,7 +286,9 @@
 
   function drawNeeds(m) {
     var s = el('section', 'x-card xs-needs'), h = el('div', 'x-card__head');
-    h.appendChild(el('h3', 'x-card__title', 'Needs you')); h.appendChild(el('span', 'xs-n x-num', m.actions.length ? String(m.actions.length) : '0'));
+    var X = D(), tt = el('h3', 'x-card__title', 'Needs you');
+    if (X && X.icon) tt.insertBefore(X.icon('alert'), tt.firstChild);
+    h.appendChild(tt); h.appendChild(el('span', 'xs-n x-num', m.actions.length ? String(m.actions.length) : '0'));
     s.appendChild(h);
     if (!m.actions.length) { s.appendChild(el('p', 'xs-ok', m.none ? 'No PC post yet.' : 'Nothing. All quiet.')); return s; }
     m.actions.forEach(function (a) {
@@ -292,9 +304,11 @@
 
   // ------------------------------------------------------------------------------------------------ 3D: the rack in the shared engine
   // NQX.gl.view(el, setup) (lane gl): ONE WebGL context for the page; we never make our own. setup gets {scene, camera, THREE, el, quality}.
-  var HEX = { mint: 0x77db89, gold: 0xf1c14b, red: 0xf87171, grey: 0x4a4458, violet: 0x9d59ee };
+  var HEX = { mint: 0x77db89, gold: 0xf1c14b, red: 0xff5a6e, grey: 0x4a4458, violet: 0x9d59ee };
+  function hx(c, d) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); return m ? parseInt(m[1], 16) : typeof c === 'number' ? c : d; }
   function rackScene(getUnits) {
     return function (o) {
+      if (o.C) { HEX.mint = hx(o.C.mint, HEX.mint); HEX.gold = hx(o.C.gold, HEX.gold); HEX.red = hx(o.C.red, HEX.red); HEX.violet = hx(o.C.violet, HEX.violet); }
       var T = o.THREE, scene = o.scene, cam = o.camera, n = Math.max(1, getUnits().length), H = 0.26, top = n * H / 2;
       var grp = new T.Group(), leds = [], glows = [], made = [];
       function keep(x) { made.push(x); return x; }
@@ -365,19 +379,48 @@
     function want3d() {
       var G = root.NQX && root.NQX.gl;
       if (view || !G || !G.view) return;
-      try { view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; })); stage.classList.add('has-gl'); } catch (e) { view = null; }
+      try {
+        view = G.view(glHost, rackScene(function () { return st.m ? st.m.units : []; }), {
+          poster: function () { stage.classList.remove('has-gl'); return function () { stage.classList.add('has-gl'); }; }   // 3D off = our CSS-3D rack
+        });
+        stage.classList.add('has-gl');
+        if (G.ready && G.ready.then) G.ready.then(function (r) { if (r && r.quality === 'off') stage.classList.remove('has-gl'); });
+      } catch (e) { view = null; }
+    }
+    // the 3D switch (gl asked for it): Auto / High / Low / Off, NQX.gl.setQuality persists the owner's choice on this phone
+    function qualityBar() {
+      var G = root.NQX && root.NQX.gl;
+      if (!G || !G.setQuality) return null;
+      var cur = null; try { cur = localStorage.getItem('nqgl.q'); } catch (e) { cur = null; }
+      var bar = el('div', 'xs-q'), lab = el('span', 'xs-qk', '3D');
+      bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '3D quality'); bar.appendChild(lab);
+      [['auto', 'Auto'], ['high', 'High'], ['low', 'Low'], ['off', 'Off']].forEach(function (q) {
+        var b = el('button', 'xs-qb', q[1]); b.type = 'button'; b.setAttribute('aria-pressed', String((cur || 'auto') === q[0]));
+        b.addEventListener('click', function () {
+          if (q[0] === 'auto') { if (G.clearQuality) G.clearQuality(); } else G.setQuality(q[0], true);
+          Array.prototype.forEach.call(bar.querySelectorAll('.xs-qb'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        bar.appendChild(b);
+      });
+      var stt = G.stats ? G.stats() : null;
+      if (stt && stt.quality) bar.appendChild(el('span', 'xs-qs', 'now ' + stt.quality));
+      return bar;
     }
     function render() {
       SAMPLE = !!st.sample;
       var m = st.m = model(st.post, Date.now() / 1000, st.ports);
       var w = el('div', 'x-root xs' + (m.silent ? ' silent' : '') + (root.NQX && root.NQX.design ? ' x-on' : ''));
       w.style.setProperty('--ph', (-(Date.now() % 4800) / 1000).toFixed(2) + 's');
-      var top = el('div', 'xs-top'); top.appendChild(el('h2', 'xs-title', 'System')); top.appendChild(el('span', 'xs-ro', 'read only')); w.appendChild(top);
+      var X = D();
+      if (X && X.sechead) w.appendChild(X.sechead({ icon: 'system', title: 'System', sub: 'The trading PC', right: el('span', 'xs-ro', 'read only') }));
+      else { var top = el('div', 'xs-top'); top.appendChild(el('h2', 'xs-title', 'System')); top.appendChild(el('span', 'xs-ro', 'read only')); w.appendChild(top); }
       if (st.sample) w.appendChild(el('div', 'xs-banner sample', 'DEMO: a cleaned Nov 27 post, not your PC.'));
       if (m.silent) w.appendChild(el('div', 'xs-banner', 'PC SILENT ' + ageText(m.pulse.age) + ' · showing its last post'));
       w.appendChild(drawHead(m));
       if (m.units.length) {
-        stage.textContent = ''; stage.appendChild(glHost); stage.appendChild(drawRack(m)); w.appendChild(stage);
+        stage.textContent = ''; stage.appendChild(glHost); stage.appendChild(drawRack(m));
+        var qb = qualityBar(); if (qb) stage.appendChild(qb);
+        w.appendChild(stage);
       }
       if (!m.none) w.appendChild(drawNeeds(m));   // critic r0: with no post ONE empty state (the head card), not the same line 5 times
       host.textContent = ''; host.appendChild(w);
@@ -406,7 +449,7 @@
       }
     }
     var P = root.NQX && root.NQX.ports;   // the data feeds line: the Ports section's own health (shared cache)
-    if (P && P.health && !ctx.demo) P.health(ctx).then(function (h) { if (h && h.total != null) { st.ports = h; if (st.post) render(); } }, function () {});
+    if (P && P.health && !ctx.demo) P.health(ctx).then(function (h) { if (h && (h.total != null || Array.isArray(h.ports))) { st.ports = h; if (st.post) render(); } }, function () {});
     if (root.NQX && root.NQX.gl && root.NQX.gl.ready && root.NQX.gl.ready.then) root.NQX.gl.ready.then(want3d, function () {});
     st.timer = setInterval(function () { if (document.visibilityState !== 'hidden' && (st.post || st.sample)) render(); }, 15000);
     return { refresh: render, stop: function () { clearInterval(st.timer); if (view && view.remove) view.remove(); view = null; } };

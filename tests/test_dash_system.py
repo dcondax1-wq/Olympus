@@ -119,12 +119,14 @@ def part_c(shots: bool):
         return o + d if isinstance(o, (int, float)) and not isinstance(o, bool) and 1.7e9 < o < 2.2e9 else o
     silent = shift(fx["post"])
     has_design = os.path.exists(os.path.join(NQ, "x-design.css"))
-    runs = [("demo-390", 390, 844, "?demo=1", None, False), ("gl-390", 390, 844, "?demo=1&gl=lab", None, False),
-            ("demo-1440", 1440, 900, "?demo=1&gl=lab", None, False), ("silent-390", 390, 844, "", silent, False),
+    runs = [("demo-390", 390, 844, "?demo=1&gl=off", None, False), ("gl-390", 390, 844, "?demo=1&gl=high", None, False),
+            ("demo-1440", 1440, 900, "?demo=1&gl=high", None, False), ("silent-390", 390, 844, "", silent, False),
             ("none-390", 390, 844, "", None, False), ("reduced-390", 390, 844, "?demo=1", None, True)]
+    count = """(() => { window.__glCtx = 0; const g = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (k, o) { const c = g.call(this, k, o); if (c && /webgl/i.test(String(k)) && !this.__n) { this.__n = 1; window.__glCtx++; } return c; }; })();"""
     read = """() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, text: document.body.innerText,
       units: document.querySelectorAll('.xs-u').length, link: (document.querySelector('.xs-u[data-id=nt]') || {}).getAttribute ? document.querySelector('.xs-u[data-id=nt]').getAttribute('href') : null, banner: [...document.querySelectorAll('.xs-banner')].map((b) => b.textContent),
-      demo: document.querySelectorAll('.x-age--demo').length, gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
+      demo: document.querySelectorAll('.x-age--demo').length, qbar: document.querySelectorAll('.xs-qb').length, gl: window.__glCtx || 0, hasGl: !!document.querySelector('.xs-stage.has-gl'),
       green: [...document.querySelectorAll('.xs-u')].filter((u) => getComputedStyle(u.querySelector('.xs-led')).backgroundColor === 'rgb(119, 219, 137)').length,
       small: [...document.querySelectorAll('summary,a,button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length,
       anim: getComputedStyle(document.querySelector('.xs-pulse') || document.body).animationName })"""
@@ -138,10 +140,11 @@ def part_c(shots: bool):
             pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
             pg.on("console", lambda m, errs=errs: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
             pg.add_init_script("window.__LITE__ = " + json.dumps(lite) + ";")
+            pg.add_init_script(count)
             pg.route("**/ntfy.sh/**", lambda route: route.fulfill(status=200, content_type="application/x-ndjson", body=""))
             pg.goto(base + "/nq/lab-system.html" + q, wait_until="domcontentloaded")
             pg.wait_for_selector(".xs-none" if name == "none-390" else ".xs-head", timeout=15000)
-            pg.wait_for_timeout(2500 if "gl" in q else 1000)
+            pg.wait_for_timeout(3500 if "gl=high" in q else 1200)
             o = pg.evaluate(read)
             o["errs"] = errs
             out[name] = o
@@ -159,9 +162,9 @@ def part_c(shots: bool):
     D, G, S, N = out["demo-390"], out["gl-390"], out["silent-390"], out["none-390"]
     check("c. demo: 12 rack units, DEMO banner + DEMO chips on every age, NinjaTrader taps through to #ports", D["units"] == 12 and any("DEMO" in b for b in D["banner"]) and D["demo"] >= 11
           and D["link"] == "#ports", {k: D[k] for k in ("units", "banner", "demo", "link")})
-    check("c. demo without the engine: the CSS rack poster, no WebGL", not D["hasGl"] and D["gl"] == 0, D)
+    check("c. 3D off (?gl=off): the CSS-3D rack poster, no WebGL context", not D["hasGl"] and D["gl"] == 0, {k: D[k] for k in ("hasGl", "gl")})
     if G["gl"]:
-        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context", G["hasGl"] and G["gl"] == 1, G)
+        check("c. with the engine: the 3D rack renders through NQX.gl.view, exactly 1 WebGL context, the 3D switch shows", G["hasGl"] and G["gl"] == 1 and G["qbar"] == 4, {k: G[k] for k in ("hasGl", "gl", "qbar")})
     else:
         print("SKIP c. 3D: no WebGL in this browser")
     check("c. silent PC: red banner, no green LED, no DEMO chip", any("PC SILENT" in b for b in S["banner"]) and S["green"] == 0 and S["demo"] == 0, S)
