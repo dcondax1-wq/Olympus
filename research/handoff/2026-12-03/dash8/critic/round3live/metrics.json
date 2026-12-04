@@ -1,0 +1,2608 @@
+{
+ "pages": {
+  "command@390": {
+   "words": 212,
+   "longest": "Steps from docs/ADD_RAPID_25K.md. A tick appears only when the PC post shows it (added, armed, numbers, first trade); \"?\" = the purchase itself is not visible f",
+   "fonts": [
+    [
+     "11px",
+     16
+    ],
+    [
+     "12px",
+     12
+    ],
+    [
+     "10px",
+     10
+    ],
+    [
+     "12.5px",
+     10
+    ],
+    [
+     "9px",
+     7
+    ],
+    [
+     "15px",
+     4
+    ],
+    [
+     "13.5px",
+     3
+    ],
+    [
+     "40px",
+     2
+    ],
+    [
+     "10.5px",
+     2
+    ],
+    [
+     "9.5px",
+     2
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     32
+    ],
+    [
+     "\"Space Grotesk\"",
+     22
+    ],
+    [
+     "ui-monospace",
+     13
+    ],
+    [
+     "-apple-system",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "26px",
+     25
+    ],
+    [
+     "18px",
+     16
+    ],
+    [
+     "20px",
+     5
+    ],
+    [
+     "28px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "16px",
+     1
+    ],
+    [
+     "10px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(22, 17, 34, 0.62)",
+     3
+    ],
+    [
+     "rgba(157, 89, 238, 0.06)",
+     2
+    ],
+    [
+     "rgba(241, 193, 75, 0.08)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 7,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2235,
+   "slots": [
+    "nqx-updates:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "trade@390": {
+   "words": 68,
+   "longest": "PC sends 5m bars \u00b7 No volume from the PC yet \u00b7 hold for prices",
+   "fonts": [
+    [
+     "11px",
+     19
+    ],
+    [
+     "13px",
+     6
+    ],
+    [
+     "10px",
+     5
+    ],
+    [
+     "12px",
+     5
+    ],
+    [
+     "9px",
+     4
+    ],
+    [
+     "12.5px",
+     4
+    ],
+    [
+     "15px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "18px",
+     1
+    ],
+    [
+     "30px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     26
+    ],
+    [
+     "\"JetBrains Mono\"",
+     22
+    ],
+    [
+     "\"Space Grotesk\"",
+     3
+    ],
+    [
+     "system-ui",
+     2
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     11
+    ],
+    [
+     "16px",
+     2
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(0, 0, 0, 0.36)",
+     1
+    ],
+    [
+     "rgb(5, 3, 8)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 4,
+   "dashes": 0,
+   "stale": 1,
+   "height": 1249,
+   "slots": [
+    "nqx-cockpit:on",
+    "nqx-chart:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "accounts@390": {
+   "words": 97,
+   "longest": "1 funded \u00b7 above the floor",
+   "fonts": [
+    [
+     "11px",
+     36
+    ],
+    [
+     "14px",
+     18
+    ],
+    [
+     "10px",
+     14
+    ],
+    [
+     "18px",
+     9
+    ],
+    [
+     "23.4px",
+     4
+    ],
+    [
+     "9px",
+     4
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "54.6px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     48
+    ],
+    [
+     "-apple-system",
+     31
+    ],
+    [
+     "\"Space Grotesk\"",
+     11
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     28
+    ],
+    [
+     "14px",
+     8
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 29,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1845,
+   "slots": [
+    "nqx-accounts:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "worlds@390": {
+   "words": 49,
+   "longest": "Asia high (part) 27,560.75 \u00b7 taken 10:30",
+   "fonts": [
+    [
+     "10px",
+     13
+    ],
+    [
+     "13px",
+     10
+    ],
+    [
+     "16px",
+     10
+    ],
+    [
+     "11px",
+     9
+    ],
+    [
+     "18px",
+     2
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     28
+    ],
+    [
+     "\"Space Grotesk\"",
+     17
+    ]
+   ],
+   "radii": [
+    [
+     "16px",
+     27
+    ],
+    [
+     "22px",
+     5
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 4,
+   "smallTapEx": [
+    {
+     "t": "Builder 50K$51,867room 8",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "ATLAS 25K$883room 100%14",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "Rapid #1$25,369room 100%",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "25K #2$25,670room 79%14 ",
+     "w": 26,
+     "h": 64
+    }
+   ],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 8,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1404,
+   "slots": [
+    "nqx-city:on",
+    "nqx-worlds:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "brain@390": {
+   "words": 60,
+   "longest": "LIT \u00b7 waiting for London sweep",
+   "fonts": [
+    [
+     "12px",
+     23
+    ],
+    [
+     "10px",
+     8
+    ],
+    [
+     "13px",
+     3
+    ],
+    [
+     "9px",
+     2
+    ],
+    [
+     "26px",
+     2
+    ],
+    [
+     "15px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     20
+    ],
+    [
+     "\"JetBrains Mono\"",
+     11
+    ],
+    [
+     "system-ui",
+     5
+    ],
+    [
+     "\"Space Grotesk\"",
+     3
+    ],
+    [
+     "ui-monospace",
+     1
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     12
+    ],
+    [
+     "14px",
+     5
+    ],
+    [
+     "16px",
+     2
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 3,
+   "smallTapEx": [
+    {
+     "t": "ATLAS",
+     "w": 43,
+     "h": 44
+    },
+    {
+     "t": "Risk",
+     "w": 39,
+     "h": 43
+    },
+    {
+     "t": "News",
+     "w": 42,
+     "h": 45
+    }
+   ],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 1,
+   "dashes": 1,
+   "stale": 1,
+   "height": 999,
+   "slots": [
+    "nqx-brain:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "core@390": {
+   "words": 222,
+   "longest": "Sources: nq/payfan.json \u00b7 research/lab/montecarlo.json \u00b7 research/fleetplan-*/results.json \u00b7 core.json made 2026-12-03 23:45 UTC. 2026-like market (blocks of th",
+   "fonts": [
+    [
+     "10px",
+     26
+    ],
+    [
+     "12px",
+     10
+    ],
+    [
+     "9.5px",
+     10
+    ],
+    [
+     "9px",
+     9
+    ],
+    [
+     "11px",
+     8
+    ],
+    [
+     "13px",
+     7
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "18px",
+     4
+    ],
+    [
+     "17px",
+     3
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     57
+    ],
+    [
+     "-apple-system",
+     29
+    ],
+    [
+     "\"Space Grotesk\"",
+     2
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     55
+    ],
+    [
+     "20px",
+     8
+    ],
+    [
+     "10px",
+     3
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(10, 7, 16, 0.55)",
+     3
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 5,
+   "dashes": 0,
+   "stale": 7,
+   "height": 2035,
+   "slots": [
+    "nqx-core:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "market@390": {
+   "words": 538,
+   "longest": "Tier 1 (FOMC, minutes, jobs report, CPI): Zlarior + ATLAS (Builder) trade through with the normal stop. A Rapid funded account (applies once a Rapid is funded; ",
+   "fonts": [
+    [
+     "12.5px",
+     39
+    ],
+    [
+     "12px",
+     23
+    ],
+    [
+     "10px",
+     18
+    ],
+    [
+     "11px",
+     16
+    ],
+    [
+     "13.5px",
+     12
+    ],
+    [
+     "8px",
+     9
+    ],
+    [
+     "10.5px",
+     8
+    ],
+    [
+     "9px",
+     7
+    ],
+    [
+     "14px",
+     5
+    ],
+    [
+     "15px",
+     5
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     104
+    ],
+    [
+     "\"JetBrains Mono\"",
+     45
+    ],
+    [
+     "\"Space Grotesk\"",
+     9
+    ],
+    [
+     "ui-monospace",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     26
+    ],
+    [
+     "12px",
+     15
+    ],
+    [
+     "14px",
+     11
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(10, 8, 16, 0.7)",
+     4
+    ],
+    [
+     "rgb(15, 12, 22)",
+     2
+    ],
+    [
+     "rgba(10, 8, 16, 0.6)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 7,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2810,
+   "slots": [
+    "nqx-market:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "ports@390": {
+   "words": 159,
+   "longest": "LIVE on cadence \u00b7 LATE one beat behind \u00b7 STALE older, with its date \u00b7 DOWN did not load.",
+   "fonts": [
+    [
+     "10px",
+     24
+    ],
+    [
+     "11px",
+     22
+    ],
+    [
+     "15px",
+     16
+    ],
+    [
+     "10.5px",
+     15
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "50.7px",
+     1
+    ],
+    [
+     "20px",
+     1
+    ],
+    [
+     "13px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     40
+    ],
+    [
+     "\"JetBrains Mono\"",
+     30
+    ],
+    [
+     "\"Space Grotesk\"",
+     11
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     10
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 15,
+   "smallTapEx": [
+    {
+     "t": "PC",
+     "w": 31,
+     "h": 37
+    },
+    {
+     "t": "BARS",
+     "w": 47,
+     "h": 35
+    },
+    {
+     "t": "NT",
+     "w": 43,
+     "h": 32
+    },
+    {
+     "t": "TICKS",
+     "w": 66,
+     "h": 30
+    },
+    {
+     "t": "HOME",
+     "w": 61,
+     "h": 31
+    },
+    {
+     "t": "BRIEF",
+     "w": 66,
+     "h": 32
+    },
+    {
+     "t": "ECON",
+     "w": 54,
+     "h": 36
+    },
+    {
+     "t": "WEEK",
+     "w": 34,
+     "h": 40
+    }
+   ],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 0,
+   "dashes": 0,
+   "stale": 4,
+   "height": 1734,
+   "slots": [
+    "nqx-ports:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "journal@390": {
+   "words": 478,
+   "longest": "SRC upload \u00b7 review \u00b7 feed",
+   "fonts": [
+    [
+     "13px",
+     127
+    ],
+    [
+     "10px",
+     126
+    ],
+    [
+     "12px",
+     105
+    ],
+    [
+     "11px",
+     23
+    ],
+    [
+     "26px",
+     21
+    ],
+    [
+     "15px",
+     20
+    ],
+    [
+     "16px",
+     20
+    ],
+    [
+     "14px",
+     12
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "9px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     180
+    ],
+    [
+     "\"JetBrains Mono\"",
+     147
+    ],
+    [
+     "system-ui",
+     108
+    ],
+    [
+     "\"Space Grotesk\"",
+     21
+    ],
+    [
+     "ui-monospace",
+     3
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     40
+    ],
+    [
+     "12px",
+     20
+    ],
+    [
+     "20px",
+     8
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(4, 3, 10)",
+     20
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 25,
+   "dashes": 1,
+   "stale": 0,
+   "height": 6392,
+   "slots": [
+    "nqx-journal:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "perf@390": {
+   "words": 150,
+   "longest": "plan = 3 live accounts' estimates, accounts file Nov 20",
+   "fonts": [
+    [
+     "10px",
+     19
+    ],
+    [
+     "9.5px",
+     17
+    ],
+    [
+     "13px",
+     15
+    ],
+    [
+     "12px",
+     9
+    ],
+    [
+     "11px",
+     7
+    ],
+    [
+     "9px",
+     6
+    ],
+    [
+     "15.6px",
+     5
+    ],
+    [
+     "10.5px",
+     2
+    ],
+    [
+     "18px",
+     1
+    ],
+    [
+     "54.6px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     55
+    ],
+    [
+     "-apple-system",
+     24
+    ],
+    [
+     "\"Space Grotesk\"",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     26
+    ],
+    [
+     "18px",
+     2
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "10px 10px 4px 4px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(8, 6, 14, 0.6)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 10,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2047,
+   "slots": [
+    "nqx-perf:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "system@390": {
+   "words": 314,
+   "longest": "NQ reads the site's own published files and sends nothing. It cannot start, stop or change a bot, and it never places an order. The eval accounts are MyFundedFu",
+   "fonts": [
+    [
+     "10px",
+     30
+    ],
+    [
+     "11px",
+     16
+    ],
+    [
+     "13.5px",
+     12
+    ],
+    [
+     "9px",
+     11
+    ],
+    [
+     "12px",
+     9
+    ],
+    [
+     "14.5px",
+     8
+    ],
+    [
+     "12.5px",
+     8
+    ],
+    [
+     "13px",
+     5
+    ],
+    [
+     "9.5px",
+     3
+    ],
+    [
+     "22px",
+     3
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     53
+    ],
+    [
+     "-apple-system",
+     34
+    ],
+    [
+     "ui-monospace",
+     19
+    ],
+    [
+     "\"Space Grotesk\"",
+     7
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     10
+    ],
+    [
+     "12px",
+     7
+    ],
+    [
+     "22px",
+     5
+    ],
+    [
+     "50%",
+     2
+    ],
+    [
+     "8px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "2px",
+     1
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 2,
+   "dashes": 3,
+   "stale": 1,
+   "height": 2117,
+   "slots": [
+    "nqx-system:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "more@390": {
+   "words": 2427,
+   "longest": "NY open: one of the day's levels (yesterday's RTH high/low, overnight high/low, Asia/London box, last week, opening range) swept after an inducement, then a str",
+   "fonts": [
+    [
+     "12px",
+     199
+    ],
+    [
+     "15px",
+     165
+    ],
+    [
+     "14px",
+     103
+    ],
+    [
+     "13px",
+     93
+    ],
+    [
+     "16px",
+     35
+    ],
+    [
+     "17px",
+     24
+    ],
+    [
+     "13.5px",
+     22
+    ],
+    [
+     "12.5px",
+     20
+    ],
+    [
+     "18px",
+     16
+    ],
+    [
+     "19px",
+     6
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     525
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     111
+    ],
+    [
+     "\"Space Grotesk\"",
+     33
+    ],
+    [
+     "system-ui",
+     22
+    ],
+    [
+     "\"Iowan Old Style\"",
+     10
+    ]
+   ],
+   "radii": [
+    [
+     "12px",
+     29
+    ],
+    [
+     "22px",
+     24
+    ],
+    [
+     "14px",
+     14
+    ],
+    [
+     "18px",
+     10
+    ],
+    [
+     "8px",
+     7
+    ],
+    [
+     "16px",
+     6
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     9
+    ],
+    [
+     "rgb(12, 10, 18)",
+     8
+    ],
+    [
+     "rgba(157, 89, 238, 0.06)",
+     8
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     5
+    ],
+    [
+     "rgba(12, 10, 18, 0.78)",
+     4
+    ],
+    [
+     "rgb(18, 14, 26)",
+     2
+    ],
+    [
+     "rgb(0, 0, 0)",
+     2
+    ],
+    [
+     "rgb(13, 10, 20)",
+     2
+    ],
+    [
+     "rgba(27, 23, 19, 0.8)",
+     2
+    ],
+    [
+     "rgb(241, 193, 75)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 19,
+   "emojiWhere": [
+    [
+     "waCard",
+     "\ud83d\udcc5\ud83d\ude0c\ud83d\udd11\ud83d\ude0c\ud83d\ude0c\ud83d\udcf0\u26a1\ud83c\udfdb\ud83d\udd31\ud83d\udd04"
+    ],
+    [
+     "chartCard",
+     "\u2122\u00a9"
+    ],
+    [
+     "biasCard",
+     "\ud83e\udded\ud83d\udcc8\ud83c\udf19\ud83d\udca7\ud83c\udfaf\u26a0"
+    ],
+    [
+     "tradesCard",
+     "\u25b6"
+    ]
+   ],
+   "dollars": 39,
+   "dashes": 0,
+   "stale": 0,
+   "height": 15222,
+   "slots": [],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "command@1440": {
+   "words": 212,
+   "longest": "Steps from docs/ADD_RAPID_25K.md. A tick appears only when the PC post shows it (added, armed, numbers, first trade); \"?\" = the purchase itself is not visible f",
+   "fonts": [
+    [
+     "11px",
+     16
+    ],
+    [
+     "12px",
+     12
+    ],
+    [
+     "10px",
+     10
+    ],
+    [
+     "12.5px",
+     10
+    ],
+    [
+     "9px",
+     7
+    ],
+    [
+     "15px",
+     4
+    ],
+    [
+     "13.5px",
+     3
+    ],
+    [
+     "40px",
+     2
+    ],
+    [
+     "10.5px",
+     2
+    ],
+    [
+     "9.5px",
+     2
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     32
+    ],
+    [
+     "\"Space Grotesk\"",
+     22
+    ],
+    [
+     "ui-monospace",
+     13
+    ],
+    [
+     "-apple-system",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "26px",
+     25
+    ],
+    [
+     "18px",
+     16
+    ],
+    [
+     "20px",
+     5
+    ],
+    [
+     "28px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "16px",
+     1
+    ],
+    [
+     "10px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(22, 17, 34, 0.62)",
+     3
+    ],
+    [
+     "rgba(157, 89, 238, 0.06)",
+     2
+    ],
+    [
+     "rgba(241, 193, 75, 0.08)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 7,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1300,
+   "slots": [
+    "nqx-updates:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "trade@1440": {
+   "words": 68,
+   "longest": "PC sends 5m bars \u00b7 No volume from the PC yet \u00b7 hold for prices",
+   "fonts": [
+    [
+     "11px",
+     16
+    ],
+    [
+     "13px",
+     6
+    ],
+    [
+     "10px",
+     5
+    ],
+    [
+     "12px",
+     5
+    ],
+    [
+     "9px",
+     4
+    ],
+    [
+     "12.5px",
+     4
+    ],
+    [
+     "15px",
+     3
+    ],
+    [
+     "11.5px",
+     3
+    ],
+    [
+     "14px",
+     2
+    ],
+    [
+     "18px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     26
+    ],
+    [
+     "\"JetBrains Mono\"",
+     22
+    ],
+    [
+     "\"Space Grotesk\"",
+     3
+    ],
+    [
+     "system-ui",
+     2
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     11
+    ],
+    [
+     "16px",
+     2
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(0, 0, 0, 0.36)",
+     1
+    ],
+    [
+     "rgb(5, 3, 8)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 4,
+   "dashes": 0,
+   "stale": 1,
+   "height": 1386,
+   "slots": [
+    "nqx-cockpit:on",
+    "nqx-chart:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "accounts@1440": {
+   "words": 97,
+   "longest": "1 funded \u00b7 above the floor",
+   "fonts": [
+    [
+     "11px",
+     36
+    ],
+    [
+     "14px",
+     18
+    ],
+    [
+     "10px",
+     14
+    ],
+    [
+     "18px",
+     9
+    ],
+    [
+     "26px",
+     4
+    ],
+    [
+     "9px",
+     4
+    ],
+    [
+     "24px",
+     4
+    ],
+    [
+     "72px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     48
+    ],
+    [
+     "-apple-system",
+     31
+    ],
+    [
+     "\"Space Grotesk\"",
+     11
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     24
+    ],
+    [
+     "14px",
+     8
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 29,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1600,
+   "slots": [
+    "nqx-accounts:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "worlds@1440": {
+   "words": 52,
+   "longest": "Asia high (part) 27,560.75 \u00b7 taken 10:30",
+   "fonts": [
+    [
+     "10px",
+     13
+    ],
+    [
+     "13px",
+     10
+    ],
+    [
+     "16px",
+     10
+    ],
+    [
+     "11px",
+     9
+    ],
+    [
+     "18px",
+     2
+    ],
+    [
+     "12px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     28
+    ],
+    [
+     "\"Space Grotesk\"",
+     17
+    ]
+   ],
+   "radii": [
+    [
+     "16px",
+     24
+    ],
+    [
+     "22px",
+     8
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 4,
+   "smallTapEx": [
+    {
+     "t": "Builder 50K$51,867room 8",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "ATLAS 25K$883room 100%LI",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "Rapid #1$25,369room 100%",
+     "w": 26,
+     "h": 64
+    },
+    {
+     "t": "25K #2$25,670room 79%LIV",
+     "w": 26,
+     "h": 64
+    }
+   ],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 8,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1350,
+   "slots": [
+    "nqx-city:on",
+    "nqx-worlds:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "brain@1440": {
+   "words": 60,
+   "longest": "LIT \u00b7 waiting for London sweep",
+   "fonts": [
+    [
+     "12px",
+     23
+    ],
+    [
+     "10px",
+     8
+    ],
+    [
+     "13px",
+     3
+    ],
+    [
+     "9px",
+     2
+    ],
+    [
+     "26px",
+     2
+    ],
+    [
+     "15px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     20
+    ],
+    [
+     "\"JetBrains Mono\"",
+     11
+    ],
+    [
+     "system-ui",
+     5
+    ],
+    [
+     "\"Space Grotesk\"",
+     3
+    ],
+    [
+     "ui-monospace",
+     1
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     12
+    ],
+    [
+     "14px",
+     5
+    ],
+    [
+     "16px",
+     2
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 1,
+   "dashes": 1,
+   "stale": 1,
+   "height": 1165,
+   "slots": [
+    "nqx-brain:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "core@1440": {
+   "words": 222,
+   "longest": "Sources: nq/payfan.json \u00b7 research/lab/montecarlo.json \u00b7 research/fleetplan-*/results.json \u00b7 core.json made 2026-12-03 23:45 UTC. 2026-like market (blocks of th",
+   "fonts": [
+    [
+     "10px",
+     26
+    ],
+    [
+     "12px",
+     10
+    ],
+    [
+     "9.5px",
+     10
+    ],
+    [
+     "9px",
+     9
+    ],
+    [
+     "11px",
+     8
+    ],
+    [
+     "24px",
+     7
+    ],
+    [
+     "13px",
+     7
+    ],
+    [
+     "14px",
+     7
+    ],
+    [
+     "18px",
+     4
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     57
+    ],
+    [
+     "-apple-system",
+     29
+    ],
+    [
+     "\"Space Grotesk\"",
+     2
+    ]
+   ],
+   "radii": [
+    [
+     "14px",
+     55
+    ],
+    [
+     "20px",
+     8
+    ],
+    [
+     "10px",
+     3
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(10, 7, 16, 0.55)",
+     3
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 5,
+   "dashes": 0,
+   "stale": 7,
+   "height": 2020,
+   "slots": [
+    "nqx-core:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "market@1440": {
+   "words": 538,
+   "longest": "Tier 1 (FOMC, minutes, jobs report, CPI): Zlarior + ATLAS (Builder) trade through with the normal stop. A Rapid funded account (applies once a Rapid is funded; ",
+   "fonts": [
+    [
+     "12.5px",
+     39
+    ],
+    [
+     "12px",
+     23
+    ],
+    [
+     "10px",
+     18
+    ],
+    [
+     "11px",
+     16
+    ],
+    [
+     "13.5px",
+     12
+    ],
+    [
+     "8px",
+     9
+    ],
+    [
+     "10.5px",
+     8
+    ],
+    [
+     "9px",
+     7
+    ],
+    [
+     "14px",
+     5
+    ],
+    [
+     "15px",
+     5
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     104
+    ],
+    [
+     "\"JetBrains Mono\"",
+     45
+    ],
+    [
+     "\"Space Grotesk\"",
+     9
+    ],
+    [
+     "ui-monospace",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     26
+    ],
+    [
+     "12px",
+     15
+    ],
+    [
+     "14px",
+     10
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(10, 8, 16, 0.7)",
+     4
+    ],
+    [
+     "rgb(15, 12, 22)",
+     2
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 7,
+   "dashes": 0,
+   "stale": 0,
+   "height": 2344,
+   "slots": [
+    "nqx-market:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "ports@1440": {
+   "words": 159,
+   "longest": "LIVE on cadence \u00b7 LATE one beat behind \u00b7 STALE older, with its date \u00b7 DOWN did not load.",
+   "fonts": [
+    [
+     "10px",
+     24
+    ],
+    [
+     "11px",
+     22
+    ],
+    [
+     "15px",
+     16
+    ],
+    [
+     "10.5px",
+     15
+    ],
+    [
+     "9px",
+     1
+    ],
+    [
+     "64px",
+     1
+    ],
+    [
+     "20px",
+     1
+    ],
+    [
+     "13px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     40
+    ],
+    [
+     "\"JetBrains Mono\"",
+     30
+    ],
+    [
+     "\"Space Grotesk\"",
+     11
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     10
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 15,
+   "smallTapEx": [
+    {
+     "t": "PC",
+     "w": 34,
+     "h": 40
+    },
+    {
+     "t": "BARS",
+     "w": 52,
+     "h": 39
+    },
+    {
+     "t": "NT",
+     "w": 47,
+     "h": 35
+    },
+    {
+     "t": "TICKS",
+     "w": 72,
+     "h": 33
+    },
+    {
+     "t": "HOME",
+     "w": 67,
+     "h": 34
+    },
+    {
+     "t": "BRIEF",
+     "w": 72,
+     "h": 35
+    },
+    {
+     "t": "ECON",
+     "w": 60,
+     "h": 40
+    },
+    {
+     "t": "WEEK",
+     "w": 37,
+     "h": 44
+    }
+   ],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 0,
+   "dashes": 0,
+   "stale": 4,
+   "height": 1413,
+   "slots": [
+    "nqx-ports:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "journal@1440": {
+   "words": 478,
+   "longest": "SRC upload \u00b7 review \u00b7 feed",
+   "fonts": [
+    [
+     "13px",
+     127
+    ],
+    [
+     "10px",
+     126
+    ],
+    [
+     "12px",
+     105
+    ],
+    [
+     "11px",
+     23
+    ],
+    [
+     "26px",
+     21
+    ],
+    [
+     "15px",
+     20
+    ],
+    [
+     "16px",
+     20
+    ],
+    [
+     "14px",
+     12
+    ],
+    [
+     "18px",
+     3
+    ],
+    [
+     "9px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     180
+    ],
+    [
+     "\"JetBrains Mono\"",
+     147
+    ],
+    [
+     "system-ui",
+     108
+    ],
+    [
+     "\"Space Grotesk\"",
+     21
+    ],
+    [
+     "ui-monospace",
+     3
+    ]
+   ],
+   "radii": [
+    [
+     "18px",
+     40
+    ],
+    [
+     "12px",
+     20
+    ],
+    [
+     "20px",
+     8
+    ],
+    [
+     "16px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(4, 3, 10)",
+     20
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 25,
+   "dashes": 1,
+   "stale": 0,
+   "height": 4079,
+   "slots": [
+    "nqx-journal:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "perf@1440": {
+   "words": 150,
+   "longest": "plan = 3 live accounts' estimates, accounts file Nov 20",
+   "fonts": [
+    [
+     "10px",
+     19
+    ],
+    [
+     "9.5px",
+     17
+    ],
+    [
+     "13px",
+     15
+    ],
+    [
+     "12px",
+     9
+    ],
+    [
+     "11px",
+     7
+    ],
+    [
+     "9px",
+     6
+    ],
+    [
+     "17px",
+     5
+    ],
+    [
+     "10.5px",
+     2
+    ],
+    [
+     "18px",
+     1
+    ],
+    [
+     "72px",
+     1
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     55
+    ],
+    [
+     "-apple-system",
+     24
+    ],
+    [
+     "\"Space Grotesk\"",
+     5
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     26
+    ],
+    [
+     "18px",
+     2
+    ],
+    [
+     "16px",
+     2
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "10px 10px 4px 4px",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgba(8, 6, 14, 0.6)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 10,
+   "dashes": 0,
+   "stale": 0,
+   "height": 1703,
+   "slots": [
+    "nqx-perf:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "system@1440": {
+   "words": 358,
+   "longest": "NQ reads the site's own published files and sends nothing. It cannot start, stop or change a bot, and it never places an order. The eval accounts are MyFundedFu",
+   "fonts": [
+    [
+     "10px",
+     34
+    ],
+    [
+     "11px",
+     16
+    ],
+    [
+     "13.5px",
+     14
+    ],
+    [
+     "9px",
+     11
+    ],
+    [
+     "12px",
+     9
+    ],
+    [
+     "14.5px",
+     8
+    ],
+    [
+     "12.5px",
+     8
+    ],
+    [
+     "13px",
+     7
+    ],
+    [
+     "10.5px",
+     4
+    ],
+    [
+     "9.5px",
+     3
+    ]
+   ],
+   "families": [
+    [
+     "\"JetBrains Mono\"",
+     59
+    ],
+    [
+     "-apple-system",
+     38
+    ],
+    [
+     "ui-monospace",
+     19
+    ],
+    [
+     "\"Space Grotesk\"",
+     7
+    ]
+   ],
+   "radii": [
+    [
+     "20px",
+     10
+    ],
+    [
+     "22px",
+     5
+    ],
+    [
+     "50%",
+     2
+    ],
+    [
+     "12px",
+     2
+    ],
+    [
+     "8px",
+     1
+    ],
+    [
+     "14px",
+     1
+    ],
+    [
+     "2px",
+     1
+    ]
+   ],
+   "bgs": [],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 0,
+   "emojiWhere": [],
+   "dollars": 2,
+   "dashes": 3,
+   "stale": 2,
+   "height": 1488,
+   "slots": [
+    "nqx-system:on"
+   ],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  },
+  "more@1440": {
+   "words": 2427,
+   "longest": "NY open: one of the day's levels (yesterday's RTH high/low, overnight high/low, Asia/London box, last week, opening range) swept after an inducement, then a str",
+   "fonts": [
+    [
+     "12px",
+     199
+    ],
+    [
+     "15px",
+     165
+    ],
+    [
+     "14px",
+     103
+    ],
+    [
+     "13px",
+     93
+    ],
+    [
+     "16px",
+     35
+    ],
+    [
+     "17px",
+     24
+    ],
+    [
+     "13.5px",
+     22
+    ],
+    [
+     "12.5px",
+     20
+    ],
+    [
+     "18px",
+     16
+    ],
+    [
+     "19px",
+     6
+    ]
+   ],
+   "families": [
+    [
+     "-apple-system",
+     525
+    ],
+    [
+     "\"SF Pro Rounded\"",
+     111
+    ],
+    [
+     "\"Space Grotesk\"",
+     33
+    ],
+    [
+     "system-ui",
+     22
+    ],
+    [
+     "\"Iowan Old Style\"",
+     10
+    ]
+   ],
+   "radii": [
+    [
+     "22px",
+     24
+    ],
+    [
+     "12px",
+     23
+    ],
+    [
+     "14px",
+     14
+    ],
+    [
+     "18px",
+     10
+    ],
+    [
+     "8px",
+     7
+    ],
+    [
+     "16px",
+     6
+    ],
+    [
+     "10px",
+     4
+    ],
+    [
+     "50%",
+     1
+    ]
+   ],
+   "bgs": [
+    [
+     "rgb(22, 19, 30)",
+     9
+    ],
+    [
+     "rgb(12, 10, 18)",
+     8
+    ],
+    [
+     "rgba(157, 89, 238, 0.06)",
+     8
+    ],
+    [
+     "rgba(6, 4, 11, 0.6)",
+     5
+    ],
+    [
+     "rgba(12, 10, 18, 0.78)",
+     4
+    ],
+    [
+     "rgb(0, 0, 0)",
+     2
+    ],
+    [
+     "rgba(27, 23, 19, 0.8)",
+     2
+    ],
+    [
+     "rgb(241, 193, 75)",
+     1
+    ],
+    [
+     "rgba(6, 4, 11, 0.8)",
+     1
+    ]
+   ],
+   "smallTaps": 0,
+   "smallTapEx": [],
+   "emoji": 19,
+   "emojiWhere": [
+    [
+     "waCard",
+     "\ud83d\udcc5\ud83d\ude0c\ud83d\udd11\ud83d\ude0c\ud83d\ude0c\ud83d\udcf0\u26a1\ud83c\udfdb\ud83d\udd31\ud83d\udd04"
+    ],
+    [
+     "chartCard",
+     "\u2122\u00a9"
+    ],
+    [
+     "biasCard",
+     "\ud83e\udded\ud83d\udcc8\ud83c\udf19\ud83d\udca7\ud83c\udfaf\u26a0"
+    ],
+    [
+     "tradesCard",
+     "\u25b6"
+    ]
+   ],
+   "dollars": 39,
+   "dashes": 0,
+   "stale": 0,
+   "height": 10996,
+   "slots": [],
+   "sideways": false,
+   "gl": 1,
+   "errors": []
+  }
+ },
+ "labs": {},
+ "tabs": [
+  "command",
+  "trade",
+  "accounts",
+  "worlds",
+  "brain",
+  "core",
+  "market",
+  "ports",
+  "journal",
+  "perf",
+  "system",
+  "more"
+ ],
+ "dock390": [
+  "Command",
+  "Trade",
+  "Accounts",
+  "Worlds",
+  "Brain",
+  "Core",
+  "Market",
+  "Ports",
+  "Journal",
+  "Perf",
+  "System"
+ ],
+ "dock1440": [
+  "Command",
+  "Trade",
+  "Accounts",
+  "Worlds",
+  "Brain",
+  "Core",
+  "Market",
+  "Data Ports",
+  "Journal",
+  "Performance",
+  "System"
+ ],
+ "build": {
+  "live": "https://dcondax1-wq.github.io/nq/v5.html"
+ }
+}
