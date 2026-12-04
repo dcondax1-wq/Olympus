@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hand-Close Cost</title>
+<meta name="description" content="What closing trades by hand cost or saved you, against the bot's own stop and target.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<!-- HAND-CLOSE COST (night-handcost 2026-12-04): read only, GET ./handclose.json (tools/handclose_cost.py). Text only through textContent. -->
+<style>
+  :root { --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89;
+          --ink: #f3eefb; --soft: #c9bfdc; --muted: #9a8fb0; --red: #ff7a7a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 48px; }
+  a { color: var(--gold); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  h1 { margin: 6px 0 2px; font-size: 26px; color: var(--gold); text-shadow: 0 0 18px rgba(241, 193, 75, .25); }
+  .sub { margin: 0 0 12px; color: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0;
+          box-shadow: 0 0 0 1px rgba(77, 46, 118, .35), 0 0 22px rgba(157, 89, 238, .18); }
+  .card h2 { margin: 0 0 6px; font-size: 19px; }
+  .hero { text-align: center; }
+  .hero .big { font-size: 52px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(157, 89, 238, .5); }
+  .hero .lbl { color: var(--soft); font-size: 14px; }
+  .cost { color: var(--gold); } .save { color: var(--mint); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .grid div { border: 1px solid var(--line2); border-radius: 10px; padding: 6px 2px; text-align: center; font-variant-numeric: tabular-nums; }
+  .grid b { display: block; font-size: 15px; } .grid span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .row { border-top: 1px solid var(--line); padding: 10px 0; }
+  .row:first-child { border-top: 0; }
+  .row .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .row .nm { font-weight: 600; overflow-wrap: anywhere; }
+  .row .d { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row .sm { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .chip { display: inline-block; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line2); font-size: 12px; color: var(--soft); }
+  .note { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main id="app">
+  <a class="back" href="./">&larr; Business</a>
+  <h1>Hand-close cost</h1>
+  <p class="sub">What the bot's own stop or target would have made, against what you banked.</p>
+  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
+  <section class="card hero" aria-labelledby="hH">
+    <div class="lbl" id="hH">All settled hand closes</div>
+    <div class="big" id="total">--</div>
+    <div class="lbl" id="totalLbl"></div>
+    <p id="sum" class="sub"></p>
+    <div class="grid" id="win"></div>
+  </section>
+  <section class="card" aria-labelledby="sH">
+    <h2 id="sH">Where you beat the bot</h2>
+    <p class="note">Honest both ways: a hand close that got out before the bot's stop would have hit.</p>
+    <div class="big save" id="saved">--</div>
+    <div class="note" id="savedN"></div>
+  </section>
+  <section class="card" aria-labelledby="oH" id="openCard" hidden>
+    <h2 id="oH">Still open</h2>
+    <p class="note">Price has not hit the stop or target yet: marked at the last price, not in the total.</p>
+    <div id="open"></div>
+  </section>
+  <section class="card" aria-labelledby="tH">
+    <h2 id="tH">Trades</h2>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  function usd(x) { var n = Math.round(Math.abs(x)); return (x < 0 ? '-' : '') + '$' + n.toLocaleString('en-US'); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var WHY = { target: 'bot would have hit its target', stop: 'bot would have hit its stop', eod: 'bot would have flat at 3:55 pm',
+              open: 'open: marked at last price', nodata: 'no price data yet' };
+  function when(t) {
+    try { return new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; }
+    catch (e) { return ''; }
+  }
+  function row(r) {
+    var w = el('div', 'row'), top = el('div', 'top');
+    top.appendChild(el('span', 'nm', r.acct + ' ' + r.side + ' ' + r.qty));
+    var good = r.diff != null && r.diff < 0;
+    var d = el('span', 'd ' + (good ? 'save' : 'cost'), r.diff == null ? 'n/a' : (r.diff >= 0 ? 'cost ' : 'saved ') + usd(Math.abs(r.diff)));
+    top.appendChild(d); w.appendChild(top);
+    w.appendChild(el('div', 'sm', (r.kind === 'moved' ? 'stop moved by hand' : 'closed by hand') + ' ' + when(r.t_out) +
+      ' | you ' + usd(r.banked) + ' | bot ' + (r.cf == null ? 'n/a' : usd(r.cf))));
+    var c = el('span', 'chip', WHY[r.out] || r.out); w.appendChild(c);
+    return w;
+  }
+  fetch('handclose.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var t = d.totals || {}, a = t.all || {};
+    $('status').textContent = d.t ? 'Updated ' + when(d.t) : '';
+    var c = a.cost || 0;
+    $('total').textContent = usd(c); $('total').className = 'big ' + (c >= 0 ? 'cost' : 'save');
+    $('totalLbl').textContent = !a.n ? 'no settled hand closes yet' : (c >= 0 ? 'hand closes cost you, ' : 'hand closes saved you, ') + a.n + ' trades';
+    $('sum').textContent = d.summary || '';
+    [['today', 'Today'], ['d7', '7 days'], ['d30', '30 days'], ['all', 'All']].forEach(function (k) {
+      var x = t[k[0]] || {}, g = el('div'); var b = el('b', (x.cost || 0) >= 0 ? 'cost' : 'save', usd(x.cost || 0));
+      g.appendChild(b); g.appendChild(el('span', '', k[1])); $('win').appendChild(g);
+    });
+    $('saved').textContent = usd(a.saved || 0);
+    $('savedN').textContent = (a.saved_n || 0) + ' of ' + (a.n || 0) + ' hand closes beat the bot; the bot would have lost money on ' + (a.bot_lost_n || 0) + '.';
+    var tr = d.trades || [], op = tr.filter(function (r) { return r.out === 'open'; });
+    if (op.length) { $('openCard').hidden = false; op.forEach(function (r) { $('open').appendChild(row(r)); }); }
+    tr.filter(function (r) { return r.out !== 'open'; }).forEach(function (r) { $('list').appendChild(row(r)); });
+    if (!$('list').firstChild) $('list').appendChild(el('p', 'note', 'No hand closes yet.'));
+  }).catch(function () { $('status').textContent = 'No data yet.'; });
+})();
+</script>
+</body>
+</html>

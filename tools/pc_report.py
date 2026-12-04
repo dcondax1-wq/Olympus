@@ -3192,6 +3192,11 @@ def after_run(quiet: bool = True) -> None:
         _pps.tick()
     except Exception:
         pass
+    try:                           # night-handcost: what the hand closes cost vs the bot's own stop / target (data/handclose.json, read only)
+        from tools import handclose_cost as _hcc
+        _hcc.tick()
+    except Exception:
+        pass
     try:                           # e2-paydetect: a funded Rapid payout seen as NinjaTrader's cash drop, asked ONCE (YES records it)
         from engine import payout_detect as _pdt
         _pdt.tick()
