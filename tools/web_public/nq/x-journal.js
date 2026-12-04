@@ -96,6 +96,17 @@ export function acctKey(id, an, bot) {
   if (/25k\s*#?2/i.test(s)) return '25k2';
   return 'other';
 }
+/** the upload's own account, from its row id (live.<account>.<day>_...): its "acct" field is only the bot family (zlarior / atlas), so
+ *  z50k + 25K #2 (and Rapid + ATLAS) would share a key and merge into one row (QA 2026-12-03: Dec 2 02:30 counted $338 twice) */
+export function idKey(id) {
+  const s = String(id || '').split('.')[1] || '';
+  if (!s) return '';
+  if (/^(z50k|mffu50k|lit$)/i.test(s)) return '50k';
+  if (/25k_?2|^fresh25/i.test(s)) return '25k2';
+  const r = /^rapid(?:25)?[_-]?(\d)?x?$/i.exec(s); if (r) return 'rapid' + (r[1] && r[1] !== '1' ? r[1] : '');
+  if (/^atlas/i.test(s)) return 'atlas';
+  return '';
+}
 export function pubName(id, an, bot) {
   const n = C.nameOf(id); if (n.k !== 'other') return n.name;
   const s = String(an || '');
@@ -116,7 +127,7 @@ export function fromTradesJson(d) {
     if (HIDE.test(String(r.acct || '')) || HIDE.test(String(r.ak || '')) || HIDE.test(String(r.an || ''))) continue;
     const bot = /atlas/i.test(r.bot) ? 'ATLAS' : 'LIT', dir = /short/i.test(r.side) ? -1 : 1;
     out.push({ id: `tj.${r.id || r.t}`, t: num(r.t), xt: num(r.xt), dir, side: dir === 1 ? 'long' : 'short', bot, member: String(r.m || '').slice(0, 8),
-      k: acctKey(r.acct || r.ak, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
+      k: idKey(r.id) || acctKey(r.acct, r.an, bot), acct: '', qty: num(r.q), entry: num(r.e), stop: num(r.s), target: num(r.tg),
       exit: num(r.x), usd: num(r.usd), r: num(r.r), why: String(r.k || '').toUpperCase(), risk: num(r.risk), open: num(r.xt) === null,
       src: 'upload', srcDay: up[bot === 'ATLAS' ? 'live_atlas' : 'live_lit'] || r.day || '', srcT: built });
   }
@@ -1093,5 +1104,5 @@ function mount(el, ctx) {
 }
 
 window.NQX = window.NQX || {};
-window.NQX.journal = { mount, label, result, stages, stageAt, fromWeekReview, caption, botSaw, sawAge, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
+window.NQX.journal = { mount, idKey, label, result, stages, stageAt, fromWeekReview, caption, botSaw, sawAge, stepsFor, fromTradesJson, fromFeed, merge, finish, demoTrades, last: null };
 const _m = mount; window.NQX.journal.mount = (el, ctx) => (window.NQX.journal.last = _m(el, ctx));
