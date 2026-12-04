@@ -268,7 +268,7 @@
     var N = w.NQF, box = E.brainBox; if (!box || S.brain) return;
     if (!N.have || !N.have('brain')) { S.brain = false; dash(box); return; }
     S.brain = 'wait';
-    (N.have('brainmini') ? N.addJs(N.base + 'x-brain-mini.js?v=2', false).then(function () { return w.NQX && w.NQX.brainMini; }) : N.need('brain')).then(function (B) {
+    (N.have('brainmini') ? N.addJs(N.base + 'x-brain-mini.js?v=3', false).then(function () { return w.NQX && w.NQX.brainMini; }) : N.need('brain')).then(function (B) {
       if (!B || typeof B.mini !== 'function') { S.brain = false; dash(box); return; }
       box.textContent = ''; var host = el('div', 'xc-brainhost'); box.appendChild(host);
       try { S.brain = { h: B.mini(host, N.ctx) }; } catch (e) { S.brain = false; dash(box); }
