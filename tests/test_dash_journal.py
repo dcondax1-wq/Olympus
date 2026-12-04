@@ -260,6 +260,12 @@ def browser():
             check("c. [v8] bot card: R row = stop pts, $ risk, target R, result", "R=stop 50.00 pts \u00b7 $250 risk \u00b7 target 4.0R \u00b7 result +2.00R" in bs["a"], bs)
             check("c. [v8] bot card: missing fields are \u2014, never made up", bs["none"] == ["\u2014", "\u2014", "\u2014", "\u2014"], bs)
             check("c. [v8] bot card: the source + its age", bs["age"] == "upload 2026-11-26 · trade 3 d ago", bs)
+            # QA 2026-12-03: the upload's "acct" is only the bot family; the row id names the account, so same-minute fills never merge
+            mk = p.evaluate("""(() => { const J = NQX.journal, t = 1796196600, row = (id, acct, bot, q, usd) => ({ id, t, acct, bot, e: 27257.25, q, usd, src: 'live', side: 'LONG', k: 'TARGET' });
+              const up = J.fromTradesJson({ trades: [row('live.atlas25f.d', 'atlas', 'ATLAS', 2, 676.2), row('live.rapid25.d', 'atlas', 'ATLAS', 1, 338.1),
+                row('live.acctb25k_2x.d', 'zlarior', 'LIT', 1, 338.1), row('live.z50k.d', 'zlarior', 'LIT', 3, 1014.3)] });
+              const m = J.merge(up); return { keys: up.map(r => r.k), n: m.length, sum: Math.round(m.reduce((a, r) => a + r.usd, 0) * 10) / 10 }; })()""")
+            check("c. [v8] upload rows keyed by their id's account: 4 same-minute fills stay 4 ($2,366.70)", mk == {"keys": ["atlas", "rapid", "25k2", "50k"], "n": 4, "sum": 2366.7}, mk)
             txt = p.inner_text("#journal")
             check("c. still no account digits after the feed (l4 never shown)", not re.search(r"\b(999[123]|60(16|17|18))\b", txt))
             check("c. no console error", not errs, errs)
