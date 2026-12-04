@@ -48,6 +48,9 @@ MODEL = """(now) => { const X = window.NQX.cockpit, out = {};
   out.ms3 = X.model(ms3, now);
   out.ins = [X.insOf({ ins: 'NQ' }).pv, X.insOf({}).pv, X.insOf({}).unit];
   const nq = X.demoInput('short', now); nq.post.open[0].ins = 'NQ'; out.nq = X.model(nq, now).cards[0];
+  const off = X.demoInput('flat', now); off.lite.pc.running = false; off.lite.ar = { atlas: [0, 1], lit: [1, 1] }; out.off = X.model(off, now).bots;
+  const off2 = X.demoInput('flat', now); off2.lite.ar = { atlas: [0, 1] }; out.off2 = X.model(off2, now).bots;
+  const on = X.demoInput('flat', now); on.lite.ar = { atlas: [1, 1] }; out.on = X.model(on, now).bots;
   return JSON.parse(JSON.stringify(out)); }"""
 
 
@@ -86,6 +89,10 @@ def models(p):
           m["ms"]["next"].get("done") and m["ms"]["done"]["text"] == "LIT: done for today (STOP -1.02R, $-213); 1 trade a day" and "open now" not in m["ms"]["next"]["text"]
           and m["ms2"]["next"].get("done") and not m["ms3"]["next"].get("done"), [m["ms"]["next"], m["ms3"]["next"]])
     check("b19 NinjaTrader day $ for the same 2 accounts beside the bot's trade $ (+$2,229 vs +$2,232)", F["last"]["nt"] and F["last"]["nt"]["usd"] == 2229 and round(F["last"]["usd"]) == 2232, F["last"].get("nt"))
+    at = lambda bs: next(b for b in bs if b["id"] == "atlas")
+    check("b22 QA 12-03: ATLAS armed in config but the PC bot stopped (pc.running false) or ar.atlas [0,1] = off now, never a bare 'armed'; [1,1] + running = armed",
+          at(m["off"])["offNow"] and at(m["off"])["armed"] and not at(m["off"])["on"] and at(m["off2"])["offNow"] and not at(m["on"])["offNow"] and at(m["on"])["armed"],
+          [m["off"], m["off2"], m["on"]])
     check("b20 instrument: a row saying NQ = $20 a point, none = MNQ $2 (labelled)", m["ins"] == [20, 2, "micros (MNQ)"] and m["nq"]["unit"] == "minis (NQ)" and m["nq"]["accts"][0]["per"] == 60, m["ins"])
 
 
