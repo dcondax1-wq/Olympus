@@ -108,7 +108,12 @@ export function botStates(lite, nowS) {
   if (!g || t == null || nowS - t > 6 * 3600) return [];
   return arr(g.bots).filter((b) => isObj(b) && /^(lit|atlas)$/i.test(String(b.id || ''))).map((b) => {
     const id = String(b.id).toLowerCase(), d = doneToday(lite, id, nowS);
-    return { id, name: id === 'lit' ? 'LIT' : 'ATLAS', on: b.on == null ? null : !!b.on, armed: b.armed == null ? null : !!b.armed, done: !!d,
+    // ONE armed source (lead 12-03): the PC's ar block [on, armed] wins over the glance; armed in config but the PC bot stopped
+    // (pc.running false) or the lane off (ar[0] 0) = "armed · off now", never a bare "armed" (QA 12-03: NinjaTrader closed)
+    const a = isObj(lite.ar) && Array.isArray(lite.ar[id]) ? lite.ar[id] : null;
+    const on = a ? !!a[0] : b.on == null ? null : !!b.on, armed = a ? !!a[1] : b.armed == null ? null : !!b.armed;
+    const offNow = lite.pc.running === false || (a ? !a[0] : false);
+    return { id, name: id === 'lit' ? 'LIT' : 'ATLAS', on: offNow ? false : on, armed, offNow, done: !!d,
       wait: String(b.wait || b.stage || '').replace(/[<>]/g, '').slice(0, 90), age: Math.max(0, nowS - t) };
   });
 }
@@ -700,15 +705,15 @@ function botRings(M) {
   const bots = Array.isArray(M.bots) ? M.bots : []; if (!bots.length) return null;
   const row = h('div', 'xc-bots');
   for (const b of bots) {
-    const it = h('div', 'xc-bot-r ' + (b.done ? 'done' : b.armed ? 'armed' : b.on ? 'on' : 'off'));
+    const it = h('div', 'xc-bot-r ' + (b.done ? 'done' : b.offNow ? 'off' : b.armed ? 'armed' : b.on ? 'on' : 'off'));
     const sz = 44, r = 18, C = 2 * Math.PI * r, s = sv('svg', { viewBox: `0 0 ${sz} ${sz}`, 'aria-hidden': 'true' });
     s.appendChild(sv('circle', { cx: 22, cy: 22, r, class: 'tr' }));
-    const f = b.id === 'lit' ? Math.max(0, Math.min(1, ringFrac(M, M.at))) : (b.armed || b.on ? 1 : 0);
+    const f = b.offNow && !b.done ? 0 : b.id === 'lit' ? Math.max(0, Math.min(1, ringFrac(M, M.at))) : (b.armed || b.on ? 1 : 0);
     s.appendChild(sv('circle', { cx: 22, cy: 22, r, class: 'ar', 'stroke-dasharray': `${C}`, 'stroke-dashoffset': `${C * (1 - f)}`, transform: 'rotate(-90 22 22)' }));
     if (b.id === 'lit') it.__lit = true;
     it.appendChild(s);
     const tx = h('div', 'xc-bot-t'); tx.appendChild(h('b', '', b.name));
-    tx.appendChild(h('span', '', b.done ? 'done · 02:00 ET' : b.id === 'lit' ? (M.next.open ? `${M.next.label} window open` : 'next 02:00 ET') : b.armed ? 'armed' : b.on ? 'running, not armed' : 'off'));
+    tx.appendChild(h('span', '', b.done ? 'done · 02:00 ET' : b.offNow ? (b.armed ? 'armed · off now' : 'off') : b.id === 'lit' ? (M.next.open ? `${M.next.label} window open` : 'next 02:00 ET') : b.armed ? 'armed' : b.on ? 'running, not armed' : 'off'));
     if (b.id !== 'lit' && b.wait) tx.lastChild.title = b.wait;
     it.appendChild(tx); row.appendChild(it);
   }
