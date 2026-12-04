@@ -39,8 +39,11 @@ export function layout(C) {
   const B = C.bars, n = B.length;
   let lo = Infinity, hi = -Infinity, rmax = 0;
   for (const b of B) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; rmax = Math.max(rmax, b[2] - b[3]); }
-  const span = Math.max(1, hi - lo), mid = (hi + lo) / 2;
-  const pf = (p) => (p - mid) / span;                                   // -0.5 (session low) .. 0.5 (session high)
+  // critic live r3: one stray print (a gap, a roll, a bad tick) must not squeeze the city into a corner: the street spans the
+  // 2nd-98th percentile of the closes, anything beyond leans to the edge; the camera then aims at the towers' own centre
+  const cl = B.map((b) => b[4]).sort((a2, b2) => a2 - b2), q = (f) => cl[Math.min(cl.length - 1, Math.max(0, Math.round(f * (cl.length - 1))))];
+  const qlo = q(0.02), qhi = q(0.98), span = Math.max(1, qhi - qlo) * 1.08, mid = (qhi + qlo) / 2;
+  const pf0 = (p) => (p - mid) / span, pf = (p) => { const v = pf0(p); return Math.abs(v) <= 0.5 ? v : Math.sign(v) * (0.5 + Math.min(0.25, (Math.abs(v) - 0.5) * 0.25)); };
   const xP = (p) => pf(p) * DX;                                        // higher price = further right
   const fT = (i) => (n === 1 ? 1 : i / (n - 1));
   const zT = (i) => Z0 - LEN + fT(i) * LEN;                            // the open far away, now close to the camera
@@ -49,7 +52,8 @@ export function layout(C) {
   const lakes = C.levels.map((L) => { const q = pf(L.price), out = Math.abs(q) > 0.75; const qc = Math.max(-0.75, Math.min(0.75, q));
     return { ...L, p: qc, x: qc * DX, out, ix: L.at ? iOf(L.at) : null }; });
   const ships = C.trades.map((T) => { const i = iOf(T.t); return { ...T, i, f: fT(i), x: xP(T.e), z: zT(i), xs: T.sl === null ? null : xP(T.sl), xt: T.tp === null ? null : xP(T.tp) }; });
-  return { towers, lakes, ships, lo, hi, zT, xP, n, bw: Math.max(0.04, LEN / Math.max(1, n) * 0.8) };
+  let sx = 0; for (const t of towers) sx += t.x; const cx = towers.length ? sx / towers.length : 0;
+  return { towers, lakes, ships, lo, hi, zT, xP, n, cx, bw: Math.max(0.04, LEN / Math.max(1, n) * 0.8) };
 }
 
 // ------------------------------------------------------------------------------------------------ the poster (3D off): the same city, 2D
@@ -202,7 +206,7 @@ function scene3d(view, C, Lo, PL, demo, onPick) {
         if (!drag.down) { drag.v *= Math.pow(0.04, dt); drag.yaw += drag.v * dt; drag.yaw *= Math.pow(0.35, dt); }   // springy: flicks coast, then settle home
         par.x += (par.tx - par.x) * Math.min(1, dt * 4); par.y += (par.ty + par.sc - par.y) * Math.min(1, dt * 4);
         const yaw = Math.sin(t * 0.06) * 0.22 + drag.yaw + par.x * 0.18, dist = 18 - 5 * e, ht = 16 - 6.5 * e + par.y * 1.6, cz = Z0 - LEN * 0.35;   // fly in from high above, then a slow drift
-        cam.position.set(Math.sin(yaw) * dist, ht, cz + Math.cos(yaw) * dist); cam.lookAt(0, 0, cz - 7.5);
+        cam.position.set(Lo.cx + Math.sin(yaw) * dist, ht, cz + Math.cos(yaw) * dist); cam.lookAt(Lo.cx, 0, cz - 7.5);
         sky.material.uniforms.uT.value = t; mesh.material.uniforms.uT.value = t;
         lakes.forEach((L, i) => { L.mat.uniforms.uT.value = t; if (L.spark) L.spark.material.opacity = 0.5 + 0.4 * Math.sin(t * 3 + i); });
         ships.forEach((S2, i) => {
