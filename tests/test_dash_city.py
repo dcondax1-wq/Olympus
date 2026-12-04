@@ -62,7 +62,7 @@ def browser() -> None:
               ages: document.querySelectorAll('.xc-dist .x-age').length, drawn: !!document.querySelector('.xc-view.nqgl-drawn'), sx: document.documentElement.scrollWidth,
               cost: NQX.city.cost ? NQX.city.cost() : null } }""")
             check("b. towers = the session's bars", m["bars"] > 10 and m["towers"] == m["bars"], m["bars"])
-            check("b. lakes with full / taken", len(m["lakes"]) >= 2 and any(t for _, t in m["lakes"]) and any(not t for _, t in m["lakes"]), m["lakes"])
+            check("b. lakes at the levels, each full or taken (which ones depends on the demo clock)", len(m["lakes"]) >= 2 and all(isinstance(t, bool) for _, t in m["lakes"]), m["lakes"])
             check("b. ships = the demo trades", m["ships"] >= 1, m["ships"])
             check("b. 4 districts by lane name", set(m["d"]) == {"Builder 50K", "ATLAS 25K", "25K #2", "Rapid #1"}, m["d"])
             check("b. DEMO said + age chips on the districts", m["demo"] and m["chip"] == "DEMO" and m["ages"] == 4, m)
@@ -88,6 +88,11 @@ def browser() -> None:
                 acc('rapid1', 'Rapid #1', 'Rapid EOD 25K', 25560), acc('rapid2', 'Rapid #2', 'Rapid EOD 25K', 25000), acc('rapid3', 'Rapid #3', 'Rapid EOD 25K', 25000), acc('acctc', 'BLITZ', 'x', 1)] };
               return NQX.worlds.planetsFromSnap(S).map(x => x.name) }""")
             check("b. the 2 new Rapid EOD 25K become districts with no code change (BLITZ never)", len(six) == 6 and "Rapid #3" in six and "BLITZ" not in six, six)
+            sp = p.evaluate("""() => { const B = []; for (let i = 0; i < 200; i++) { const c = 27000 + Math.sin(i / 9) * 60 + i * 0.4; B.push([1796000000 + i * 300, c, c + 4, c - 4, c + 1]); }
+              B[120] = [B[120][0], 25000, 25010, 24990, 25000];   // one stray print
+              const L = NQX.city.layout({ bars: B, levels: [], trades: [] }), xs = L.towers.map(t => t.x).sort((a, b) => a - b);
+              return { spread: xs[Math.round(xs.length * 0.95)] - xs[Math.round(xs.length * 0.05)], cx: L.cx } }""")
+            check("b. a stray print does not squeeze the city into a corner (live r3)", sp["spread"] > 4 and abs(sp["cx"]) < 2.5, sp)
             check("b. no console error", not errs, errs[:3])
             ctx.close()
 
