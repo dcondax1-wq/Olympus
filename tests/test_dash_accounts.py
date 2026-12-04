@@ -397,6 +397,26 @@ def part_o(br, origin):
     ctx.close()
 
 
+def part_p(br, origin):
+    """qa 12-04 (live): ar = [on, armed]. Armed but not running ([0,1], or pc.running false) is never the green ARMED"""
+    d = json.loads(AK.read(POST))
+    d["ar"] = {k: [0, 1] for k in d.get("ar", {})} or {"lit": [0, 1], "atlas": [0, 1], "rapid": [0, 1], "b25k_2": [0, 1]}
+    d.setdefault("pc", {})["running"] = False
+    ctx, p, errs, off = lab(br, origin)
+    mount_with(p, json.dumps(d), AK.read(BIZ))
+    o = p.evaluate("""({ chip: document.querySelector('[data-k="count"]').textContent, go: document.querySelectorAll('.xa-a-go').length,
+      pills: [...document.querySelectorAll('.xa-vault [data-k="armed"]')].map((x) => x.textContent), n: document.querySelectorAll('.xa-vault').length })""")
+    n = o["n"]
+    check("p. all bots armed but off (pc.running false, ar [0,1]): chip '0 of N on · N armed', no green ARMED anywhere, pills 'ARMED · OFF NOW'",
+          o["chip"].startswith(f"0 of {n} on") and "armed" in o["chip"] and o["go"] == 0 and o["pills"] and all(x == "ARMED · OFF NOW" for x in o["pills"]), o)
+    d["pc"]["running"] = True; d["ar"] = {k: [1, 1] for k in d["ar"]}
+    mount_with(p, json.dumps(d), AK.read(BIZ))
+    o = p.evaluate("({ go: document.querySelectorAll('.xa-vault .xa-a-go').length, idle: document.querySelectorAll('.xa-a-idle').length })")
+    check("p. armed AND on ([1,1], running) = the green ARMED", o["go"] >= 1 and o["idle"] == 0, o)
+    check("p. no console error", not errs, errs[:3])
+    ctx.close()
+
+
 def part_f(br, origin):
     ctx, p, errs, off = lab(br, origin, reduced=True)
     p.mouse.move(150, 500)
@@ -435,6 +455,7 @@ def main():
                 part_m(br, origin)
                 part_n(br, origin)
                 part_o(br, origin)
+                part_p(br, origin)
         finally:
             srv.shutdown()
     return AK.finish()

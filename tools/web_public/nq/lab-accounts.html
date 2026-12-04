@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="x-design.css?v=7"><link rel="stylesheet" href="x-gl.css?v=1"><!-- the shared 3D engine (lane gl) --><!-- DASH v5 design kit (branch dash-design; the frame lane loads it on the page) -->
-<link rel="stylesheet" href="x-accounts.css?v=44">
+<link rel="stylesheet" href="x-accounts.css?v=45">
 <style>
   html, body { margin: 0; background: var(--x-bg0); }
   main { padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 1440px; margin: 0 auto; }
@@ -30,7 +30,7 @@
   <div id="wall" aria-label="Accounts wall"></div>
 </main>
 <script type="module">
-  import './x-accounts.js?v=48';
+  import './x-accounts.js?v=49';
   var q = new URLSearchParams(location.search), demo = q.get('demo') === '1';
   document.getElementById('labMode').textContent = 'lab · accounts · ' + (demo ? 'demo (EXAMPLE numbers)' : 'live');
   window.__wall = window.NQX.accounts.mount(document.getElementById('wall'), { base: './', demo: demo });

@@ -44,7 +44,7 @@
 .xa-st-ready .xa-stage, .xa-st-passed .xa-stage { color: var(--x-bg0); background: var(--x-up); border-color: var(--x-up); }
 .xa-arm { display: inline-flex; align-items: center; gap: 5px; font: 700 var(--x-t-caption)/1 var(--x-display); letter-spacing: .06em; }
 .xa-arm::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.xa-a-go { color: var(--x-up); } .xa-a-wait { color: var(--x-gold); } .xa-a-halt { color: var(--x-dn); } .xa-a-off { color: var(--x-muted); }
+.xa-a-go { color: var(--x-up); } .xa-a-wait { color: var(--x-gold); } .xa-a-halt { color: var(--x-dn); } .xa-a-off { color: var(--x-muted); } .xa-a-idle { color: var(--x-gold); opacity: .8; border-style: dashed; }
 .xa-src { margin-left: auto; font-size: var(--x-t-caption); color: var(--x-muted); letter-spacing: .06em; text-transform: uppercase; }
 .xa-vsub { display: flex; gap: var(--x-2); margin-top: var(--x-1); font-size: var(--x-t-body); color: var(--x-soft); }
 .xa-vsub > span + span::before { content: '·'; margin-right: var(--x-2); color: var(--x-muted); }
