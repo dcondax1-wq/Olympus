@@ -127,8 +127,11 @@ function firstOf(G) {
 function armedOf(ids, lite) {
   const ar = isObj(lite) && isObj(lite.ar) ? lite.ar : null; if (!ar) return null;
   const k = ids.includes('lit') || ids.includes('mffu50k_eval') ? 'lit' : ids.includes('atlas') || ids.includes('acct_b') ? 'atlas' : ids.find((i) => Array.isArray(ar[i]));
-  const a = k && Array.isArray(ar[k]) ? ar[k] : null;
-  return a ? (a[1] ? 'armed' : a[0] ? 'on' : 'off') : null;
+  const a = k && Array.isArray(ar[k]) ? ar[k] : null; if (!a) return null;
+  // qa 12-04 (live): ar = [on, armed] (tools/pc_report.py armed_core). ARMED only when it is armed AND on; armed in config but not running
+  // (NinjaTrader closed, PC bot stopped: pc.running false) = 'idle' ("ARMED · OFF NOW"), never the green ARMED
+  const run = !(isObj(lite.pc) && lite.pc.running === false), on = !!a[0] && run;
+  return a[1] ? (on ? 'armed' : 'idle') : on ? 'on' : 'off';
 }
 
 function tileOf(c, row, pay, lite, used, pcAgeS) {
@@ -170,7 +173,7 @@ function tileOf(c, row, pay, lite, used, pcAgeS) {
     room: { usd: c.roomN, text: c.room, of: c.roomOf, frac: c.roomFrac, lvl: c.roomLvl, note: c.roomNote || '' },
     ring, cons, days,
     today: { usd: todayN, text: todayN === null ? '-' : usd(todayN, true), lvl: todayN === null ? 'none' : todayN > 0 ? 'ok' : todayN < 0 ? 'bad' : 'none' },
-    armed: { state: st, text: { armed: 'ARMED', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
+    armed: { state: st, text: { armed: 'ARMED', idle: 'ARMED · OFF NOW', on: 'ON', off: 'OFF', unknown: 'NOT REPORTED' }[st] || 'NOT REPORTED', bots: bots.map((b) => b.name) },
     source, clock: c.clock ? { left: c.clock.left, lvl: c.clock.lvl, text: c.clock.leftText, hard: c.clock.hardText } : null,
     profit: G.profit, target: funded ? null : G.goalAt, eta: c.eta || '', pay: pay || null, G, seg: c.x.seg || null,
     payouts: { n: num(mff && mff.pn) ?? num(co && co.payouts_n), paid: num(mff && mff.pt) },
@@ -265,6 +268,7 @@ function build0(src, t) {
     // THE account count + armed status for the whole page (lead 12-03): real accounts (tiles), not lanes or bots
     n: tiles.length, nLive: tiles.filter((x) => x.has).length, armed: tiles.filter((x) => x.armed.state === 'armed').length,
     on: tiles.filter((x) => x.armed.state === 'on').length, off: tiles.filter((x) => x.armed.state === 'off').length,
+    idle: tiles.filter((x) => x.armed.state === 'idle').length,   // armed in config, not running now
     unknown: tiles.filter((x) => x.armed.state === 'unknown').length,
     reportT: M.pc.ageS === null ? null : t - M.pc.ageS,
   };
@@ -347,7 +351,7 @@ const DS = () => {
   }, FALLBACK);
 };
 const AGE = { fresh: A.PC_FRESH_S, stale: A.PC_OLD_S };   // the PC posts every 15 min: fresh <= 20 min, old > 60 min
-const ARMED = { armed: ['go', 'ARMED'], on: ['wait', 'ON'], off: ['halt', 'OFF'], unknown: ['off', '—'] };
+const ARMED = { armed: ['go', 'ARMED'], idle: ['idle', 'ARMED · OFF NOW'], on: ['wait', 'ON'], off: ['halt', 'OFF'], unknown: ['off', '—'] };
 
 const ICON_V6 = { shield: 'shield', target: 'target', coin: 'wallet', scale: 'dollar', bolt: 'bolt', cal: 'calendar', clock: 'clock', flag: 'trophy', vault: 'accounts', warn: 'warning', check: 'check', x: 'close' };
 // ---- icons (one line set, 24 px grid, stroke = currentColor; swapped for design's v6 set when NQX.design.icon exists)
@@ -446,7 +450,7 @@ function energy(o) {
 }
 /** v7 armed = a live shield chip (the PC's `ar` block); nothing when the PC did not send it */
 function shield(state) {
-  const v = { armed: ['go', 'ARMED'], on: ['wait', 'ON · NOT ARMED'], off: ['halt', 'OFF'] }[state]; if (!v) return null;
+  const v = { armed: ['go', 'ARMED'], idle: ['idle', 'ARMED · OFF NOW'], on: ['wait', 'ON · NOT ARMED'], off: ['halt', 'OFF'] }[state]; if (!v) return null;
   const c = el('span', 'xa-shield xa-a-' + v[0]); c.dataset.k = 'armed'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', `Bot ${v[1].toLowerCase()}`);
   c.append(icon('shield'), el('span', null, v[1])); return c;
 }
@@ -577,9 +581,13 @@ function fleetHead(W, demo) {
   const cnt = el('span', 'xa-count'); cnt.dataset.k = 'count';
   // critic r2: a chip. critic r3 / qa: the PC sent no armed state (no `ar`) = "armed —" grey, never "0 of 4" (that reads as "the bots are off")
   const known = f.n - f.unknown;
-  cnt.textContent = !known ? 'armed —' : `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}${f.unknown ? ` · ${f.unknown} —` : ''}`;
-  cnt.classList.add(!known ? 'xa-c-none' : f.armed === f.n ? 'xa-c-ok' : f.off ? 'xa-c-dn' : 'xa-c-warn');
-  cnt.setAttribute('aria-label', !known ? `${f.n} accounts, armed state not reported` : `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}${f.unknown ? `, ${f.unknown} not reported` : ''}`);
+  // qa 12-04: armed in config but not running (idle) -> lead with how many are ON: "0 of 4 on · 4 armed", amber, never "4 ARMED"
+  const idle = f.idle || 0, onN = f.armed + f.on;
+  cnt.textContent = !known ? 'armed —' : idle ? `${onN} of ${f.n} on · ${f.armed + idle} armed${f.unknown ? ` · ${f.unknown} —` : ''}`
+    : `${f.armed === f.n ? f.armed : `${f.armed} of ${f.n}`} armed${f.on ? ` · ${f.on} on` : ''}${f.off ? ` · ${f.off} off` : ''}${f.unknown ? ` · ${f.unknown} —` : ''}`;
+  cnt.classList.add(!known ? 'xa-c-none' : f.armed === f.n ? 'xa-c-ok' : f.off && !idle ? 'xa-c-dn' : 'xa-c-warn');
+  cnt.setAttribute('aria-label', !known ? `${f.n} accounts, armed state not reported` : idle ? `${f.n} accounts, ${onN} running, ${f.armed + idle} armed, ${idle} armed but off now`
+    : `${f.n} accounts, ${f.armed} armed${f.on ? `, ${f.on} on` : ''}${f.off ? `, ${f.off} off` : ''}${f.unknown ? `, ${f.unknown} not reported` : ''}`);
   box.appendChild(D.sechead({ icon: 'accounts', title: 'Accounts', right: cnt }));
   // the hero: one raised card, label + age chip, the giant $ (count-up then odometer); room is not a P&L: no sign
   const hc = D.card({ raise: true, tilt: true, z: 3, live: true, cls: 'x-hero xa-hero0', ts: f.reportT, demo, ageOpts: AGE, title: 'Funded room', icon: 'shield' });
@@ -902,7 +910,7 @@ async function loaded(base) {
 export async function summary(base, nowS) {
   const t = num(nowS) || Date.now() / 1000, W = build(await loaded(base), t), f = W.fleet;
   return { today: f.today, todayText: f.todayText, todayLvl: f.todayLvl, todayStale: !!f.todayStale, reportT: f.reportT, ageS: f.reportT === null ? null : Math.max(0, t - f.reportT),
-    n: f.n, armed: f.armed, on: f.on,
+    n: f.n, armed: f.armed, on: f.on, idle: f.idle,
     tiles: W.tiles.map((x) => ({ key: x.key, name: x.name, stage: x.stage, today: x.today.usd, room: x.room.usd, roomPct: x.room.frac === null ? null : Math.round(x.room.frac * 100),
       roomLvl: x.room.lvl, goal: x.ring.big === '-' ? '—' : x.ring.big, goalPct: x.ring.pct, goalLabel: x.ring.firstMin ? '1st payout' : x.funded ? 'payout' : 'pass' })) };
 }
@@ -914,7 +922,7 @@ export async function summary(base, nowS) {
  *    balance: $ (eval: the account balance; funded: MFFU's profit from $0) | null, today: $ | null,
  *    progress: { kind: 'pass'|'payout', pct 0-100 | null, toGo: $ | null, label ('to pass'|'1st payout'|'to payout'), target: $ (profit to reach) | null, then: { ask, at } | null },
  *    room: { usd | null, pct 0-100 | null, of: $ (the max loss) | null, lvl 'ok'|'warn'|'bad'|'none' },
- *    payouts: { n | null, paid: $ | null }, armed: 'armed'|'on'|'off'|'unknown',
+ *    payouts: { n | null, paid: $ | null }, armed: 'armed'|'idle' (armed, not running now)|'on'|'off'|'unknown',
  *    best: { pct | null, rule: 0.5|0.3|null, ok: bool|null }, days: { n | null, need | null }, dll: { used $, of $, pct, lvl } | null (daily loss used),
  *    source: 'nt'|'bot'|'pc'|'none', ageS | null, ts (epoch s) | null }] }> */
 export async function snapshot(base, nowS, opts) {
