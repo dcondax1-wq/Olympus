@@ -23,7 +23,7 @@
 <p class="lab">LAB · lane journal · <a href="?demo=1" style="color:#f1c14b">demo</a> · <a href="?" style="color:#f1c14b">real</a></p>
 <div id="journal"></div>
 <script type="module">
-  import './x-journal.js?v=1';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
+  import './x-journal.js?v=4';   // x-design.* (lane design, branch dash-design) is optional: without it the module keeps its own look
   const demo = /[?&]demo=1\b/.test(location.search);
   const boot = (feed) => window.NQX.journal.mount(document.getElementById('journal'), { feed, base: new URL('./', location.href).href, demo, title: true });
   boot(null);   // never blank: the uploads first, then again with the PC feed when it answers
