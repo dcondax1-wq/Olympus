@@ -1,5 +1,9 @@
 """NQ Liquidity Bot - API + dashboard server.   python server.py  ->  http://127.0.0.1:8765"""
 from __future__ import annotations
+try:  # no black console flashes from child processes on Windows (engine/nowindow.py)
+    import engine.nowindow  # noqa: F401
+except Exception:
+    pass
 
 import hashlib
 import hmac

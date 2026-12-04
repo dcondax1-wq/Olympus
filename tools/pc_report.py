@@ -45,6 +45,14 @@ soft (logged, exit 0). Tests: tests/test_bots_back.py (fake http, fake files, ne
 Local files (gitignored): data/pc_report/ (last.json, state.json, status.json, status_ext.json, live.json, bars.json, report_log.jsonl).
 """
 from __future__ import annotations
+try:  # no black console flashes from child processes on Windows (engine/nowindow.py)
+    import os as _nw_os, sys as _nw_sys
+    _nw_root = _nw_os.path.dirname(_nw_os.path.dirname(_nw_os.path.abspath(__file__)))
+    if _nw_root not in _nw_sys.path:
+        _nw_sys.path.append(_nw_root)
+    import engine.nowindow  # noqa: F401
+except Exception:
+    pass
 
 import argparse
 import datetime as dt

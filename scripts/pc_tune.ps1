@@ -479,6 +479,13 @@ function Install-Helpers([string]$TuneKind) {
             $pr = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
             Register-ScheduledTask -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
         } catch {
+            # Interactive runs in your session: wrap in tools\bat\hidden.vbs so the 15-min run never flashes a console
+            $vbsSrc = Join-Path (Split-Path -Parent (Split-Path -Parent $PSCommandPath)) 'tools\bat\hidden.vbs'
+            $vbs = Join-Path $home2 'hidden.vbs'
+            if (Test-Path -LiteralPath $vbsSrc) {
+                try { Copy-Item -LiteralPath $vbsSrc -Destination $vbs -Force -ErrorAction Stop
+                      $act = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\wscript.exe') -Argument ("//B //Nologo `"$vbs`" `"$ps`" " + $kArgs) } catch { }
+            }
             $pr = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
             Register-ScheduledTask -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
         }
