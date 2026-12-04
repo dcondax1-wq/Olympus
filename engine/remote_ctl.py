@@ -400,6 +400,9 @@ def status_sentence(bot) -> str:
         return "ℹ️ Bot status: unknown."
 
 
+LAST = None                          # the running RemoteControl (engine/nocmd.py: the phone page's Control list)
+
+
 class RemoteControl:
     """Daemon thread in server.py. hooks (server.py fills them; tests pass fakes):
       kill()      -> dict   the HOLD TO KILL path (auto-resume off, BOT.kill_switch, autostart cleared)
@@ -429,6 +432,8 @@ class RemoteControl:
         self._via_tg = False
         self._err_at = 0.0
         self.busy = False
+        global LAST
+        LAST = self
 
     # ---- helpers
     def _env(self):

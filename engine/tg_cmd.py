@@ -33,6 +33,13 @@ Telegram reply to the owner's message.
   YES / NO P7 [$]    the answer to "a payout? Reply YES P7" (engine/payout_detect, e2-paydetect 2026-12-03; the alert's stable code
                      is required, a plain yes is never taken): YES records the
                      detected Rapid funded payout (the slot's payouts + data/payout_ledger.json), NO forgets it. Answered here
+  /accounts          the accounts the bot knows, numbered (Names masked to the last 4), night-nocmd 2026-12-03 (engine/nocmd.py)
+  /remove <n>        take account n off: it asks, then tap /removeyes within 2 minutes. Refused while a position / armed setup is
+                     open. It never arms or starts anything
+  /keepalive [status|off]   the MFFU 7-day keep-alive: status, or OFF (stops orders). ON places a real order, so it is refused here:
+                     the owner types KEEP ALIVE ON on the Add account page's Control list
+  /alerts [on|off|test]     the alert bus on / off, or one test alert through every channel
+  /clock [status|sync]      the PC clock drift, or sync it now (w32tm / the OlympusClock task)
   /help              this list
 
 Never accepted from Telegram: kill, stop, flatten, start, add_account, switch, arming, anything about sizing or strategy. Unknown
@@ -55,13 +62,15 @@ POLL_S = 15.0
 BACK_AFTER_S = 90.0                     # the "PC is back up" receipt after a /restart or /update: this long after the server start
 BACK_MAX_S = 30 * 60                    # ... for a command at most this old
 MAX_TEXT = 80
-ALLOW = ("status", "today", "update", "restart", "pause", "resume", "help", "preview", "insta")
+ALLOW = ("status", "today", "update", "restart", "pause", "resume", "help", "preview", "insta",
+         "accounts", "remove", "removeyes", "keepalive", "alerts", "clock")
+RM_TTL_S = 120                          # /remove asks first; /removeyes works this long
 TO_CMD = {"status": "status", "update": "update", "restart": "restart", "pause": "pause", "resume": "resume_entries"}
 REFUSED_WORDS = ("kill", "stop", "flatten", "start", "arm", "add_account", "switch", "present", "buy", "sell", "long", "short")
 PAUSE_ARG = re.compile(r"^(tomorrow|\d{1,2}:\d{2}|\d{4}-\d{2}-\d{2})$")
 HELP = ("PC commands (reply here):\n/status - how the bot is doing\n/oflane on|off|status - order flow on the practice (Sim) "
         "account, no real money\n/blitzlane on|off|status - BLITZ on the practice (Sim) account, no real money\n/today - where are we: accounts, $ today, $ left, payouts, open trade, "
-        "setup, news\n/update - install the newest code now (outside 01:50-16:00 ET, "
+        "setup, news\n/accounts - the accounts, numbered\n/remove <n> - take one off (asks first, never while a trade is open)\n/keepalive [off] - 7-day keep-alive status / off\n/alerts [on|off|test] - phone alerts\n/clock [sync] - PC clock\n/update - install the newest code now (outside 01:50-16:00 ET, "
         "flat)\n/restart - restart the PC server (your eval comes back armed by itself)\n/pause [HH:MM|tomorrow] - no new entries "
         "until then\n/resume - lift the pause\n/preview - one example of each alert style\n/insta [YYYY-MM-DD] - a green day's Insta card again\nTrading, arming, stop and flatten are never done from Telegram.")
 
@@ -125,6 +134,26 @@ def parse_text(text: str) -> tuple:
         if len(args) > 1 or (args and args[0] not in ("on", "off", "status")):
             return None, "/blitzlane takes on, off or status. It only ever uses a practice (Sim) account: a real or MFFU account is never used."
         return {"cmd": "blitzlane", "arg": args[0] if args else "status"}, None
+    if head in ("accounts", "removeyes") and not args:
+        return {"cmd": head}, None
+    if head == "remove":
+        if len(args) != 1:
+            return None, "/remove takes one account: its number from /accounts, for example /remove 2"
+        return {"cmd": "remove", "arg": args[0]}, None
+    if head == "keepalive":
+        if len(args) > 1 or (args and args[0] not in ("status", "off", "on")):
+            return None, "/keepalive takes status or off. ON places a real order: type KEEP ALIVE ON on the Add account page (Control)."
+        return {"cmd": "keepalive", "arg": args[0] if args else "status"}, None
+    if head == "alerts":
+        if len(args) > 1 or (args and args[0] not in ("on", "off", "test")):
+            return None, "/alerts takes on, off or test."
+        return {"cmd": "alerts", "arg": args[0] if args else "test"}, None
+    if head == "clock":
+        if len(args) > 1 or (args and args[0] not in ("status", "sync")):
+            return None, "/clock takes status or sync."
+        return {"cmd": "clock", "arg": args[0] if args else "status"}, None
+    if head in ("accounts", "removeyes"):
+        return None, f"/{head} takes no words after it."
     if head not in ALLOW:
         if head in REFUSED_WORDS:
             return None, f"'{head}' is never done from Telegram (only /status /update /restart /pause /resume)."
@@ -184,6 +213,43 @@ def blitzlane_reply(arg: str, root: str | None = None, now=None) -> str:
         return blitz_lane.tg_text(arg, root or blitz_lane.ROOT, now)[:3500]
     except Exception as e:  # noqa: BLE001
         return f"/blitzlane: error {e.__class__.__name__} (nothing was changed)."
+
+
+def nocmd_reply(c: dict, st: dict, now) -> str:
+    """The answered-here phone commands (night-nocmd): /accounts /remove /removeyes /keepalive /alerts /clock. Never raises.
+    st = the Telegram state dict (the pending /remove lives in st["rm"] for RM_TTL_S)."""
+    try:
+        from . import nocmd
+        cmd, arg = c.get("cmd"), c.get("arg")
+        if cmd == "accounts":
+            return nocmd.accounts_text()[:3500]
+        if cmd == "remove":
+            inv = nocmd.rows()
+            r, why = nocmd.resolve(arg, inv)
+            if r is None:
+                return f"Not removed: {why}"
+            st["rm"] = {"name": r["name"], "t": int(now)}
+            return (f"Remove {nocmd.mask(r['name'])} ({r.get('stage')})? It takes it off the bot at the next START and is refused while a "
+                    f"trade is open. Tap /removeyes within {RM_TTL_S // 60} minutes to confirm, or ignore this.")
+        if cmd == "removeyes":
+            p = st.pop("rm", None)
+            if not isinstance(p, dict) or now - float(p.get("t") or 0) > RM_TTL_S:
+                return "Nothing to confirm (it expires after 2 minutes). Send /remove <number> again."
+            return nocmd.remove(p["name"])["say"][:900]
+        if cmd == "keepalive":
+            if arg == "off":
+                return nocmd.keepalive_set(False)["say"]
+            if arg == "on":
+                return ("Keep-alive ON can place a real 1-MNQ order, so it is not done from Telegram. Open the Add account page "
+                        "on your phone, Control, type KEEP ALIVE ON and tap Keep-alive ON.")
+            return nocmd.keepalive_status()
+        if cmd == "alerts":
+            return (nocmd.alerts_test() if arg == "test" else nocmd.alerts_switch(arg == "on"))["say"]
+        if cmd == "clock":
+            return (nocmd.clock_sync() if arg == "sync" else nocmd.clock_status(now))["say"]
+    except Exception as e:  # noqa: BLE001
+        return f"/{c.get('cmd')}: error {e.__class__.__name__} (nothing was changed)."
+    return "Not a command I take."
 
 
 def today_text() -> str:
@@ -425,6 +491,9 @@ class TgCommands:
                 continue
             if c.get("cmd") == "blitzlane":          # day-blitz-sim: BLITZ's Sim lane switch file, answered here, never the control path
                 send_reply(token, chat, blitzlane_reply(c["arg"], self.oflane_root, now), mid, self.http)
+                continue
+            if c.get("cmd") in ("accounts", "remove", "removeyes", "keepalive", "alerts", "clock"):   # night-nocmd: answered here
+                send_reply(token, chat, nocmd_reply(c, st, now), mid, self.http)
                 continue
             if c.get("cmd") == "insta":              # read-only: the saved card, answered here, never through the control path
                 insta_reply(token, chat, c.get("day"), mid, self.http)

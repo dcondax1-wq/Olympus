@@ -19,6 +19,11 @@ Claude never arms: only the owner's own typed phrase does.
   POST /add-account/add      {"plan": rapideod25 | rapideod | builder25k | builder50k | lucidpro50k, "name": "<NinjaTrader Name>", "confirm"?: phrase}
   POST /add-account/start    {"confirm": phrase} start trading every added account now (same Re-arm, waits for flat)
   POST /add-account/cancel   {} drop a waiting start
+  POST /add-account/remove   {"id": <the account's id from /status>}: take an account off (engine/nocmd.remove = `engine.accounts remove`);
+                             refused while a position / armed setup is open; never arms (night-nocmd 2026-12-03)
+  POST /add-account/control  {"op": status | update | restart | pause | resume | flatten | stop | kill | keepalive_off | keepalive_on
+                             (needs the typed phrase KEEP ALIVE ON) | alerts_test | alerts_on | alerts_off | clock_status | clock_sync}:
+                             the Control list = the same code as Telegram and the .bats (engine/nocmd.py). Never starts or arms.
 
 Every POST must pass check(): not cloud mode; the private link (engine/live_site.private_why: the PC itself, or a device signed in
 to the owner's tailnet; never the home WiFi, never Funnel / another tunnel); sent by this page (X-Add-Account: 1 header, JSON,
@@ -42,16 +47,18 @@ except Exception:  # noqa: BLE001
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PREFIX = "/add-account"
-ACTIONS = ("add", "start", "cancel")
+ACTIONS = ("add", "start", "cancel", "remove", "control")
 WAIT_MAX_S, WAIT_POLL_S = 8 * 3600, 30.0
 HEADER = "x-add-account"
 MAX_BODY = 2048
 RATE_N, RATE_S = 8, 600
+CTL_RATE_N = 40                       # the Control list has its own bucket (a status tap must not lock out Add)
 PLAN_ORDER = ("rapideod25", "rapideod", "builder25k", "builder50k", "lucidpro50k")   # lucidpro50k: the second firm (day-nqdash3 2026-11-22), held at START until Lucid's written OK
 _S: dict = {"installed": False, "log": None, "rearm": None, "flat": None, "running": None, "sleep": time.sleep}
 _W: dict = {"state": None, "t0": None, "said": None, "gen": 0}
 _LOCK = threading.Lock()
 _HITS: list = []
+_CHITS: list = []
 
 
 def _now() -> float:
@@ -81,13 +88,14 @@ def log(row: dict) -> None:
         pass
 
 
-def _rate_ok(now) -> bool:
+def _rate_ok(now, action=None) -> bool:
+    hits, cap = (_CHITS, CTL_RATE_N) if action == "control" else (_HITS, RATE_N)
     with _LOCK:
-        while _HITS and now - _HITS[0] > RATE_S:
-            _HITS.pop(0)
-        if len(_HITS) >= RATE_N:
+        while hits and now - hits[0] > RATE_S:
+            hits.pop(0)
+        if len(hits) >= cap:
             return False
-        _HITS.append(now)
+        hits.append(now)
         return True
 
 
@@ -145,7 +153,7 @@ def check(action, raw, headers, client, now=None) -> tuple:
         return 400, {"ok": False, "error": "that is not JSON"}
     if not isinstance(body, dict):
         return 400, {"ok": False, "error": "that is not JSON"}
-    if not _rate_ok(now):
+    if not _rate_ok(now, action):
         return 429, {"ok": False, "error": "too many taps in a row: wait a few minutes"}
     return None, body
 
@@ -219,6 +227,25 @@ def do_start(body: dict, local: bool) -> dict:
     return {"ok": False, "lines": [f"NOT STARTED: {err or 'the START step did not begin'}"]}
 
 
+def do_remove(body: dict) -> dict:
+    """Remove one account by its id (from /status). Same code as Telegram /remove (engine/nocmd.remove)."""
+    from engine import nocmd
+    ident = str(body.get("id") or "").strip()
+    if not ident:
+        return {"ok": False, "lines": ["[NOT REMOVED] Pick the account to remove."]}
+    inv = nocmd.rows()
+    r = next((x for x in inv if str(x.get("id") or "") == ident), None)
+    out = nocmd.remove(inv.index(r) + 1 if r else ident, inv=inv, flat_fn=_S.get("flat_why"), remove_fn=_S.get("remove_fn"))
+    return {"ok": out["ok"], "lines": [out["say"]]}
+
+
+def do_control(body: dict) -> dict:
+    from engine import nocmd
+    out = nocmd.control(body.get("op"), body, rc=_S.get("rc"))
+    body["phrase"] = None
+    return {"ok": out["ok"], "lines": [out["say"]]}
+
+
 def _running() -> bool:
     """The bot runs right now (engine/go.bot_running: the server's own /api/live/state; tests stub _S["running"]). An unknown
     answer is False: the wait below then drops (it never starts a bot it cannot see)."""
@@ -284,7 +311,7 @@ def bot_line() -> dict:
 
 
 def status_view() -> dict:
-    from engine import account_cli as ac
+    from engine import account_cli as ac, nocmd
     rows = ac.inventory()
     added = {r["name"] for r in rows}
     try:
@@ -305,9 +332,10 @@ def status_view() -> dict:
     short = {p["key"]: p for p in th.PLAN_MENU}
     plans = [{"id": k, "label": ac.PLANS[k]["label"], "price": ac.PLANS[k]["price"], "bots": ac.PLANS[k]["bots"],
               "short": (short.get(k) or {}).get("price") or "", "off": bool((short.get(k) or {}).get("off"))} for k in PLAN_ORDER]
-    accts = [{"name": mask(r["name"]), "plan": ac.PLANS.get(r["plan"], {}).get("label", str(r["plan"])), "stage": r["stage"],
+    accts = [{"id": str(r.get("id") or ""), "name": mask(r["name"]), "plan": ac.PLANS.get(r["plan"], {}).get("label", str(r["plan"])), "stage": r["stage"],
               "role": r["role"], "armed": r.get("armed"), "sim": r.get("sim")} for r in rows]
-    return {"ok": True, "plans": plans, "accounts": accts, "slots": ac.slots_text(rows), "nt_new": seen, **bot_line()}
+    return {"ok": True, "plans": plans, "accounts": accts, "slots": ac.slots_text(rows), "nt_new": seen, "control": [{"op": o, "confirm": o in nocmd.CONFIRM_OPS} for o in nocmd.CONTROL_OPS],
+            "keepalive": nocmd.keepalive_status(), **bot_line()}
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -336,15 +364,23 @@ a.tool{display:flex;align-items:center;justify-content:center;min-height:44px;bo
 <button id="cx" class="sec">Cancel waiting</button></div><div id="out"></div></div>
 <div class="c"><b>Bot</b><div id="bot"><small>…</small></div></div>
 <div class="c"><b>The bot knows</b><ul id="acc"><li><small>loading…</small></li></ul><small id="slots"></small></div>
+<div class="c"><b>Control</b><small id="ka"></small><div class="chips" id="ctl"></div>
+<label for="kp">Keep-alive ON places a real 1-MNQ order: type KEEP ALIVE ON first</label><input id="kp" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KEEP ALIVE ON"><div id="cout"></div></div>
 <p><a class="tool" href="/alerts/">Phone alerts: set up Telegram + test</a></p>
 </main><script>
 const $=id=>document.getElementById(id);
+const L={status:'Status',update:'Update now',restart:'Restart',pause:'Pause entries',resume:'Resume entries',flatten:'Flatten',stop:'Stop (when flat)',kill:'KILL',keepalive_off:'Keep-alive OFF',keepalive_on:'Keep-alive ON',alerts_test:'Test alert',alerts_on:'Alerts ON',alerts_off:'Alerts OFF',clock_status:'Clock check',clock_sync:'Sync clock'};
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function load(){try{const r=await fetch('status',{cache:'no-store'});const d=await r.json();
 if(!d.ok){$('acc').innerHTML='<li class="bad">'+esc(d.error||'not available')+'</li>';return}
 const keep=$('plan').value;$('plan').innerHTML=d.plans.map(p=>'<option value="'+p.id+'">'+esc(p.label)+(p.short?' - '+esc(p.short):'')+(p.off?' (OFF until a written yes)':'')+'</option>').join('');
 if(keep)$('plan').value=keep;
-$('acc').innerHTML=d.accounts.length?d.accounts.map(a=>'<li>'+esc(a.plan)+' '+esc(a.stage)+' '+esc(a.name)+(a.armed?' · armed':' · not armed')+'</li>').join(''):'<li><small>none yet</small></li>';
+$('acc').innerHTML=d.accounts.length?d.accounts.map(a=>'<li>'+esc(a.plan)+' '+esc(a.stage)+' '+esc(a.name)+(a.armed?' · armed':' · not armed')+(a.sim?'':' <button class="chip rm" data-id="'+esc(a.id)+'" data-n="'+esc(a.name)+'">Remove</button>')+'</li>').join(''):'<li><small>none yet</small></li>';
+document.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{if(!confirm('Remove '+b.dataset.n+'? The bot takes it off at the next START. Refused while a trade is open.'))return;press(b,()=>post('remove',{id:b.dataset.id}))});
+$('ka').textContent=d.keepalive||'';
+if(!$('ctl').children.length)$('ctl').innerHTML=(d.control||[]).map(c=>'<button class="chip ct" data-op="'+c.op+'" data-c="'+(c.confirm?1:'')+'">'+(L[c.op]||c.op)+'</button>').join('');
+document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{if(b.dataset.c&&!confirm((L[b.dataset.op]||b.dataset.op)+': are you sure?'))return;b.disabled=true;$('cout').innerHTML='<div><small>working…</small></div>';
+post('control',{op:b.dataset.op,phrase:$('kp').value}).then(d=>{$('cout').innerHTML=d.lines.map(l=>'<div class="'+(d.ok?'ok':'bad')+'">'+esc(l)+'</div>').join('');if(d.ok)$('kp').value='';b.disabled=false;load()}).catch(()=>{$('cout').innerHTML='<div class="bad">PC not reachable</div>';b.disabled=false})});
 $('slots').textContent=d.slots||'';
 $('seen').innerHTML=d.nt_new.length?'<small>NinjaTrader shows, not added yet (tap one):</small><div class="chips">'+d.nt_new.map(a=>
 '<button class="chip" data-n="'+esc(a.name)+'">'+esc(a.name)+(a.balance!=null?' · $'+Math.round(a.balance).toLocaleString():'')+'</button>').join('')+'</div>':'';
@@ -413,11 +449,13 @@ def install(app) -> dict:
         from engine import cloud_guard
         local = cloud_guard.local_only(request) is None
         try:
-            out = do_add(body, local) if action == "add" else do_start(body, local) if action == "start" else do_cancel()
+            out = (do_add(body, local) if action == "add" else do_start(body, local) if action == "start" else
+               do_remove(body) if action == "remove" else do_control(body) if action == "control" else do_cancel())
         except Exception as e:  # noqa: BLE001
             out = {"ok": False, "lines": [f"[NOT DONE] it did not run ({e.__class__.__name__}); use ADD_ACCOUNT.bat / START BOT."]}
         body.pop("confirm", None)
-        log({"t": int(_now()), "action": action, "plan": str(body.get("plan"))[:16], "name": mask(body.get("name")),
+        body.pop("phrase", None)
+        log({"t": int(_now()), "action": action, "plan": str(body.get("plan"))[:16], "name": mask(body.get("name")), "op": str(body.get("op") or "")[:16],
              "started": out.get("started"), "waiting": out.get("waiting"),
              "ok": bool(out.get("ok")), "why": "" if out.get("ok") else scrub((out.get("lines") or [""])[0])[:120]})
         return JSONResponse(out, status_code=200, headers=nostore)
