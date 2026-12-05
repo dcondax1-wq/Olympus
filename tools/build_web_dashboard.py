@@ -1250,6 +1250,19 @@ def build(state_path, chart_path, out, runs_dir=RUNS, writeups_dir=WRITEUPS):
                 elif os.path.isdir(os.path.join(src_dir, name)) and not name.startswith((".", "__")):
                     # a folder of the app's own files (olympus/three-addons/: the render core's vendored three.js addons)
                     shutil.copytree(os.path.join(src_dir, name), os.path.join(out, app, name), dirs_exist_ok=True)
+    try:                                                      # 2026-12-05: PC-local research cards ride the PC's own site (read only, soft)
+        for _src, _dst, _drop in (("handclose.json", "handclose.json", "all_rows"), (os.path.join("shadow", "phone_card.json"), "shadow.json", None)):
+            _p = os.path.join(ROOT, "data", _src)
+            if os.path.isfile(_p):
+                with open(_p, encoding="utf-8") as _f:
+                    _d = json.load(_f)
+                if _drop and isinstance(_d, dict):
+                    _d.pop(_drop, None)
+                os.makedirs(os.path.join(out, "business"), exist_ok=True)
+                with open(os.path.join(out, "business", _dst), "w", encoding="utf-8") as _f:
+                    json.dump(_d, _f)
+    except Exception as _hc_err:  # noqa: BLE001
+        print(f"[research cards] skipped: {_hc_err.__class__.__name__}: {_hc_err}")
     # PC fresh start (owner 2026-11-04, docs/MOVE_TO_MAIN_PC.md): <site>/pc/ holds plain files, not an app: FRESH_START.ps1 (the
     # one-line launcher, tools/web_public/pc/) and move_bot.ps1 (a copy of scripts/move_bot.ps1 it downloads and runs with -Fresh)
     try:
