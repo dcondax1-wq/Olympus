@@ -435,3 +435,6 @@ data/nt_recon.json
 data/payout_card.json
 data/payout_detect.json
 data/handclose.json
+
+# night-shadow 12-05: paper-shadow ledger/scorecard (PC-local)
+data/shadow/

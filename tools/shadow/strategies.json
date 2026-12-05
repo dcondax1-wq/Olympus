@@ -1,0 +1,216 @@
+{
+ "version": 1,
+ "frozen": "2026-12-04",
+ "forward_start_day": "2026-12-04",
+ "costs": {
+  "drive_rt_pts": 1.45,
+  "commission_usd": 1.9,
+  "slip_in_pts": 0.25,
+  "slip_out_pts": 0.5,
+  "note": "Drive family: 1.45 NQ pts round trip per micro. Breakout family: $1.90 commission + 1 tick in + 2 ticks out. 1 MNQ micro = $2/pt."
+ },
+ "strategies": {
+  "drive_base": {
+   "name": "Drive-T base",
+   "src": "strat/build1 + drive_manage V0",
+   "rules": {
+    "engine": "drive",
+    "thr": 0.15,
+    "stop_atr": 0.6,
+    "skip_rev": false,
+    "be_r": null,
+    "pyramid": false
+   },
+   "what": "10:00 ET market with the first-30-min move (>=0.15 daily ATR); stop 0.6 ATR; flat 15:55.",
+   "expect": {
+    "n": 618,
+    "pf": 1.284,
+    "mean_usd": 32.88,
+    "sd_usd": 363.96,
+    "win": 0.536,
+    "max_dd_usd": 3095.0,
+    "trades_per_wk": 2.42,
+    "usd_per_month": 346.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/drive_base.csv)"
+   }
+  },
+  "drive_s3": {
+   "name": "Drive-T S3",
+   "src": "strat/drive_manage S3",
+   "rules": {
+    "engine": "drive",
+    "thr": 0.15,
+    "stop_atr": 0.6,
+    "skip_rev": true,
+    "retr": 0.35,
+    "be_r": 1.0,
+    "pyramid": true
+   },
+   "what": "Drive-T + skip reversed drives + stop to entry at +1R + one pyramid unit after 10:30.",
+   "expect": {
+    "n": 488,
+    "pf": 1.5,
+    "mean_usd": 53.17,
+    "sd_usd": 409.63,
+    "win": 0.578,
+    "max_dd_usd": 2276.0,
+    "trades_per_wk": 1.91,
+    "usd_per_month": 442.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/drive_s3.csv)"
+   }
+  },
+  "sob_asia": {
+   "name": "Asia-open ATR breakout",
+   "src": "strat/anatomy_cands",
+   "rules": {
+    "engine": "sob",
+    "open_min": 1080,
+    "k": 1.5,
+    "win": 48,
+    "stop_atr1h": 2.0,
+    "trail_atr1h": 2.0
+   },
+   "what": "18:00 ET open +-1.5 x 1h ATR within 4h; stop 2 ATR, 2 ATR trail.",
+   "expect": {
+    "n": 183,
+    "pf": 1.983,
+    "mean_usd": 100.35,
+    "sd_usd": 460.53,
+    "win": 0.443,
+    "max_dd_usd": 2302.0,
+    "trades_per_wk": 0.69,
+    "usd_per_month": 302.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/sob_asia.csv)"
+   }
+  },
+  "sob_ny_f": {
+   "name": "NY-open ATR breakout (gap/range filter)",
+   "src": "strat/anatomy_cands",
+   "rules": {
+    "engine": "sob",
+    "open_min": 570,
+    "k": 1.5,
+    "win": 48,
+    "stop_atr1h": 2.0,
+    "trail_atr1h": 2.0,
+    "filter": {
+     "gap_ge": 0.25,
+     "rngpct_lt": 0.48
+    }
+   },
+   "what": "09:30 open +-1.5 x 1h ATR; only if gap with the trade >=0.25 daily ATR and prior range <48th pct.",
+   "expect": {
+    "n": 233,
+    "pf": 1.437,
+    "mean_usd": 30.2,
+    "sd_usd": 225.24,
+    "win": 0.451,
+    "max_dd_usd": 2084.0,
+    "trades_per_wk": 0.96,
+    "usd_per_month": 125.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/sob_ny_f.csv)"
+   }
+  },
+  "nr7_1h_f": {
+   "name": "1h NR7 squeeze, <3h from session open",
+   "src": "strat/anatomy_cands",
+   "rules": {
+    "engine": "nr7",
+    "W": 4,
+    "stop_atr1h": 1.5,
+    "trail_atr1h": 2.0,
+    "trend": 1,
+    "filter": {
+     "tso_lt": 3.0
+    }
+   },
+   "what": "Narrowest-of-7 1h bar, break within 4 bars, with 1h EMA100 trend, entry <3h after a session open.",
+   "expect": {
+    "n": 666,
+    "pf": 1.386,
+    "mean_usd": 35.64,
+    "sd_usd": 338.47,
+    "win": 0.41,
+    "max_dd_usd": 3223.0,
+    "trades_per_wk": 2.5,
+    "usd_per_month": 387.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/nr7_1h_f.csv)"
+   }
+  },
+  "lonny_f": {
+   "name": "London-range break past prior-day extreme",
+   "src": "strat/anatomy_cands",
+   "rules": {
+    "engine": "lonny",
+    "buf": 0.1,
+    "stop_atr1h": 1.5,
+    "trail_atr1h": 2.0,
+    "trend": 1,
+    "filter": {
+     "room_pd_lt": -0.04
+    }
+   },
+   "what": "03:00-09:30 range broken 09:30-12:00 (0.1 ATR buffer) with trend, price already beyond the prior-day high/low.",
+   "expect": {
+    "n": 364,
+    "pf": 1.373,
+    "mean_usd": 29.08,
+    "sd_usd": 259.36,
+    "win": 0.431,
+    "max_dd_usd": 4336.0,
+    "trades_per_wk": 1.38,
+    "usd_per_month": 174.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/lonny_f.csv)"
+   }
+  },
+  "asia_follow": {
+   "name": "Asia 18:00 follow",
+   "src": "strat/drive_manage relatives",
+   "rules": {
+    "engine": "window",
+    "w0": 1080,
+    "w1": 1110,
+    "xh": 565,
+    "thr": 0.05,
+    "stop_atr": 0.6
+   },
+   "what": "Follow the 18:00-18:30 ET move (>=0.05 daily ATR) at 18:30, stop 0.6 ATR, flat 09:25.",
+   "expect": {
+    "n": 520,
+    "pf": 1.247,
+    "mean_usd": 26.3,
+    "sd_usd": 339.05,
+    "win": 0.498,
+    "max_dd_usd": 2815.0,
+    "trades_per_wk": 2.04,
+    "usd_per_month": 234.0,
+    "note": "1 micro, whole backtest 2021-10..2026-12 (reference/asia_follow.csv)"
+   }
+  }
+ },
+ "kill_rules": {
+  "pf_floor": 0.8,
+  "pf_floor_after_trades": 40,
+  "dd_multiple": 2.0,
+  "dd_min_trades": 10,
+  "neg_months_in_row": 3,
+  "watch": {
+   "pf_below": 1.0,
+   "after_trades": 20,
+   "dd_multiple": 1.0,
+   "neg_months_in_row": 2
+  },
+  "cusum": {
+   "k_formula": "0.5*max(mu0/sd0,0.05)",
+   "h": 10,
+   "note": "lower CUSUM on z=(x-mu0)/sd0 per trade; alarm = WATCH (never auto-kill); h=10 -> ~200+ trades between false alarms"
+  }
+ },
+ "learning": {
+  "min_trades": 30,
+  "permutations": 2000,
+  "lead_p": 0.1,
+  "note": "forward trades only; max-|stat| permutation null across features; leads only, never auto-change"
+ },
+ "rules_sha256": "cfccd071e45312ce4b8d87105d3eef77abbe34a7cce7a07f693f372625ae5589"
+}

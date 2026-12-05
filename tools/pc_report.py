@@ -3197,6 +3197,11 @@ def after_run(quiet: bool = True) -> None:
         _hcc.tick()
     except Exception:
         pass
+    try:                           # night-shadow: paper-shadow research run, weekdays after 16:30 ET, once a day, detached (read only, never blocks)
+        from tools.shadow import run_daily as _shd
+        _shd.tick()
+    except Exception:
+        pass
     try:                           # e2-paydetect: a funded Rapid payout seen as NinjaTrader's cash drop, asked ONCE (YES records it)
         from engine import payout_detect as _pdt
         _pdt.tick()

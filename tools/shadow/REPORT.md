@@ -1,0 +1,14 @@
+# shadow REPORT (12-04): paper-shadow engine for the hunt's survivors
+Lane strat/shadow/. Paper only; no live files touched. Code: shadow.py (engine), shadow_report.py, shadow_learn.py, run_daily.py (one command), smoke_test.py, strategies.json (frozen v1), reference/*.csv, README.md.
+
+**Built.** Pure-stdlib engine (own CSV loader, no pandas/numpy). Seven frozen strategies: Drive-T base, Drive-T S3 (skip/BE/pyramid), Asia-open breakout, NY-open breakout (gap/range filter), 1h NR7 (<3h from open), London break beyond prior-day extreme, Asia 18:00 follow. Each run re-simulates deterministically, logs only trades that are CLOSED and start on/after 2026-12-04, append-only by id, so catch-up over missed days is automatic and re-runs add nothing. Rules sit in strategies.json with a sha256 that is verified every run (editing a rule makes the engine refuse).
+
+**Self-test passes exactly.** `shadow.py --replay` regenerates 2026 YTD (670 trades) and matches the backtest lists trade for trade, to the cent, for all 7 strategies (2 s). Full history 2021-26 also matches (2,873 trades, e.g. S3 $25,949, base $20,317). Drive/Asia-follow compare to the lane CSVs directly; the four breakout legs compare to the anatomy lane's own numba engine with the filter applied before the one-position rule (the live-correct order). Smoke test 8 s: replay, tamper guard, idempotent catch-up, open-trade guard, kill rules, report, learning.
+
+**Scorecard.** Per strategy: forward trades, PF, $/micro, max DD, vs frozen backtest PF and $/trade, status TOO EARLY / ON TRACK / WATCH / KILL. Kill: PF<0.8 after 40 trades, DD>2x backtest max, 3 losing months. Watch: PF<1 after 20, DD>backtest max, 2 losing months, or a lower-CUSUM alarm on per-trade $ (k = half the edge, h=10). Outputs SCORECARD.md, phone_card.json, decide.json.
+
+**Learning.** Monthly, forward trades only, needs 30 trades per strategy; 6 entry features (move/ATR, gap, VIX, weekday, overnight-extreme, econ-day), max-statistic permutation null (2000 shuffles). Leads go to the Decide list; rules are never changed automatically.
+
+**Honest limits.** The ledger is empty until the first forward session (data ends 2026-12-03 16:55 ET). Fills are bar-based, so they do not measure real MNQ slippage. Three filters were picked after seeing the hunt data, so forward PF should come in lower. Per-trade CUSUM needs roughly 40-100 trades to say anything. The econ flag needs news/events.csv kept current. Strategies are independent books; real LIT/ATLAS overlap blocking (31-49% of trades) is not modelled.
+
+**Lead wires (forbidden files, not touched):** run `tools/shadow/run_daily.py` after the PC's bar import (after 17:05 ET), publish phone_card.json to `tools/web_public/<app>/shadow_card.json` and add the tile in apps.js/build_web_dashboard.py, surface decide.json in STATE.md. See README.

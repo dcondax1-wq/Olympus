@@ -1,0 +1,79 @@
+{
+ "updated": null,
+ "version": 1,
+ "trades": 0,
+ "decide": 0,
+ "headline": "Waiting for the first paper trade",
+ "strategies": [
+  {
+   "id": "drive_base",
+   "name": "Drive-T base",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "drive_s3",
+   "name": "Drive-T S3",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "sob_asia",
+   "name": "Asia-open ATR breakout",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "sob_ny_f",
+   "name": "NY-open ATR breakout (gap/range filter)",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "nr7_1h_f",
+   "name": "1h NR7 squeeze, <3h from session open",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "lonny_f",
+   "name": "London-range break past prior-day extreme",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  },
+  {
+   "id": "asia_follow",
+   "name": "Asia 18:00 follow",
+   "status": "TOO EARLY",
+   "n": 0,
+   "pf": null,
+   "net": 0,
+   "dd": 0.0,
+   "words": "Only 0 forward trades so far; need 20 before any verdict."
+  }
+ ]
+}

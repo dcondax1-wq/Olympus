@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Shadow</title>
+<meta name="description" content="Forward paper trades of the research strategies, 1 micro each. Not real money.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<!-- PAPER SHADOW (night-shadow 2026-12-05): read only, GET ./shadow.json (written by tools/shadow, copied here by the lead's publish). Text only through textContent. No account ids. -->
+<style>
+  :root { --bg: #000; --card: #16131e; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89;
+          --ink: #f3eefb; --soft: #c9bfdc; --muted: #9a8fb0; --red: #ff7a7a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 48px; }
+  a { color: var(--gold); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  h1 { margin: 6px 0 2px; font-size: 26px; color: var(--gold); text-shadow: 0 0 18px rgba(241, 193, 75, .25); }
+  .sub { margin: 0 0 12px; color: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0;
+          box-shadow: 0 0 0 1px rgba(77, 46, 118, .35), 0 0 22px rgba(157, 89, 238, .18); }
+  .hero { text-align: center; }
+  .hero .big { font-size: 44px; font-weight: 800; line-height: 1.15; text-shadow: 0 0 24px rgba(157, 89, 238, .5); }
+  .row { border-top: 1px solid var(--line); padding: 10px 0; }
+  .row:first-child { border-top: 0; }
+  .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .nm { font-weight: 600; overflow-wrap: anywhere; }
+  .chip { display: inline-block; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line2); font-size: 12px; color: var(--soft); white-space: nowrap; }
+  .chip.ok { color: var(--mint); border-color: var(--mint); } .chip.watch { color: var(--gold); border-color: var(--gold); } .chip.kill { color: var(--red); border-color: var(--red); }
+  .nums { display: flex; gap: 14px; font-variant-numeric: tabular-nums; margin-top: 4px; font-size: 14px; }
+  .nums b { color: var(--ink); } .nums span { color: var(--muted); }
+  .sm, .note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .pos { color: var(--mint); } .neg { color: var(--red); }
+</style>
+</head>
+<body>
+<main id="app">
+  <a class="back" href="./">&larr; Business</a>
+  <h1>Paper shadow</h1>
+  <p class="sub">Research strategies traded on paper, 1 micro each. Not real money.</p>
+  <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
+  <section class="card hero" aria-labelledby="hH">
+    <div class="sub" id="hH">Forward paper trades</div>
+    <div class="big" id="total">0</div>
+    <div class="note" id="head">Waiting for the first paper trade</div>
+  </section>
+  <section class="card" aria-labelledby="sH">
+    <h2 id="sH" style="margin:0 0 6px;font-size:19px">Strategies</h2>
+    <div id="list"></div>
+    <p class="note" id="empty" hidden>No paper trades yet. The first ones appear after the next close on a trading day; a strategy needs 20 trades before it gets a verdict.</p>
+  </section>
+  <p class="note">Status words: TOO EARLY, ON TRACK, WATCH, KILL. Advice only; nothing changes by itself.</p>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function money(v) { v = Math.round(Number(v) || 0); return (v < 0 ? "-$" : "$") + Math.abs(v); }
+  function render(d) {
+    var rows = (d && d.strategies) || [], n = Number(d && d.trades) || 0;
+    $("total").textContent = String(n);
+    $("head").textContent = (d && d.headline) || "Waiting for the first paper trade";
+    $("status").textContent = d && d.updated ? "Updated " + d.updated : "No run yet.";
+    var L = $("list"); L.textContent = "";
+    $("empty").hidden = n > 0;
+    rows.forEach(function (s) {
+      var r = mk("div", "row"), top = mk("div", "top");
+      top.appendChild(mk("span", "nm", s.name || s.id || "?"));
+      var st = String(s.status || "TOO EARLY"), cls = st === "ON TRACK" ? "ok" : st === "WATCH" ? "watch" : st === "KILL" ? "kill" : "";
+      top.appendChild(mk("span", "chip " + cls, st)); r.appendChild(top);
+      var nums = mk("div", "nums"), net = Number(s.net) || 0;
+      [["trades", String(s.n || 0)], ["PF", s.pf == null ? "-" : String(s.pf)], ["$/micro", money(net)]].forEach(function (p) {
+        var c = mk("div"); var b = mk("b", p[0] === "$/micro" ? (net < 0 ? "neg" : net > 0 ? "pos" : "") : "", p[1]);
+        c.appendChild(b); c.appendChild(mk("span", "", " " + p[0])); nums.appendChild(c);
+      });
+      r.appendChild(nums); if (s.words) r.appendChild(mk("div", "sm", s.words)); L.appendChild(r);
+    });
+  }
+  fetch("shadow.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    render(d || {}); if (!d) $("status").textContent = "No card yet.";
+  }).catch(function () { render({}); $("status").textContent = "No card yet."; });
+})();
+</script>
+</body>
+</html>
