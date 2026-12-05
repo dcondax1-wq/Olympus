@@ -8,6 +8,8 @@
  *   data-dfx="roll"    the number counts up when it comes into view; the final text is restored exactly
  *   data-dfx="spark"   on an <svg>: its line glows, a violet gradient fills under it
  *   data-dfx="bar"     data-dfx-value (or data-value) 0..1: a glowing progress bar (violet, gold at 100%), scaled, no reflow
+ *   data-dfx="deep"    (dash9) real depth on a glass card: layered shadows, lit top edge, inner glow, a sheen that slides with the lean (CSS)
+ *   data-dfx="depth"   (dash9) the card leans back entering / leaving the screen, upright at the centre: a 3D stack while scrolling (phones too)
  *   data-dfx="bg"      on a box, or <body data-dfx-bg>: a cheap aurora + particles canvas behind the content (<= 60 dots, 30 fps)
  *   several in one attribute: data-dfx="glass tilt reveal"
  * API: window.OLYMPUS_DASHFX = { wire(scope), bar(el, v), theme({...}) -> palette, palette(), chart: { svg, canvas, lwc }, stats(), stop() }
@@ -77,8 +79,17 @@
     on(el, 'pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-      st.ry = ((e.clientX - r.left) / r.width - .5) * 12; st.rx = -((e.clientY - r.top) / r.height - .5) * 9; queueTilt();
+      st.ry = ((e.clientX - r.left) / r.width - .5) * 12; st.rx = -((e.clientY - r.top) / r.height - .5) * 9; st.el.style.setProperty('--dfx-sheen', (st.ry / 6).toFixed(2)); queueTilt();
     });
+    // dash9: a finger press leans the card toward the touch (the phone had no tilt at all: pointer only); a scroll cancels it at once
+    var press = function (e) {
+      if (e.pointerType !== 'touch') return;
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      st.ry = ((e.clientX - r.left) / r.width - .5) * 10; st.rx = -((e.clientY - r.top) / r.height - .5) * 8;
+      el.classList.add('dfx-tilt-ease'); el.style.setProperty('--dfx-sheen', (st.ry / 5).toFixed(2)); queueTilt();
+    };
+    var lift = function (e) { if (e.pointerType !== 'touch') return; st.rx = st.ry = 0; el.style.setProperty('--dfx-sheen', '0'); queueTilt(); setTimeout(function () { el.classList.remove('dfx-tilt-ease'); }, 520); };
+    on(el, 'pointerdown', press, { passive: true }); on(el, 'pointerup', lift, { passive: true }); on(el, 'pointercancel', lift, { passive: true });
     on(el, 'pointerleave', function () { st.rx = st.ry = 0; el.classList.add('dfx-tilt-ease'); queueTilt(); setTimeout(function () { el.classList.remove('dfx-tilt-ease'); }, 520); });
     if (!orient && window.DeviceOrientationEvent) {
       // never asks for permission: on iPhone the events only come if the owner already allowed motion for this site
@@ -86,7 +97,7 @@
         if (e.beta == null || e.gamma == null) return;
         if (!orient0) orient0 = { b: e.beta, g: e.gamma };
         var gx = Math.max(-1, Math.min(1, (e.gamma - orient0.g) / 25)), bx = Math.max(-1, Math.min(1, (e.beta - orient0.b) / 25));
-        for (var i = 0; i < tilts.length; i++) { tilts[i].ry = gx * 6; tilts[i].rx = -bx * 5; }
+        for (var i = 0; i < tilts.length; i++) { tilts[i].ry = gx * 6; tilts[i].rx = -bx * 5; tilts[i].el.style.setProperty('--dfx-sheen', gx.toFixed(2)); }
         queueTilt();
       };
       on(window, 'deviceorientation', orient, { passive: true });
@@ -98,6 +109,31 @@
       tiltRaf = 0;
       for (var i = 0; i < tilts.length; i++) { var s = tilts[i]; s.el.style.setProperty('--dfx-rx', s.rx.toFixed(2) + 'deg'); s.el.style.setProperty('--dfx-ry', s.ry.toFixed(2) + 'deg'); }
     });
+  }
+
+  // ------------------------------------------------------------------ depth (dash9): one passive scroll listener, one rAF, only cards on screen are measured
+  var depths = [], depthRaf = 0, depthOn = false;
+  function depthFrame() {
+    depthRaf = 0;
+    var vh = innerHeight || root.clientHeight || 800, t0 = performance.now();
+    for (var i = 0; i < depths.length; i++) {
+      var s = depths[i]; if (!s.vis) continue;
+      var r = s.el.getBoundingClientRect(), k = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2)));
+      var dx = (k * s.max).toFixed(2), dz = (-Math.abs(k) * 22).toFixed(1);
+      if (dx !== s.dx) { s.dx = dx; s.el.style.setProperty('--dfx-dx', dx + 'deg'); s.el.style.setProperty('--dfx-dz', dz + 'px'); if (!s.tilt) s.el.style.setProperty('--dfx-sheen', (k * 1.2).toFixed(2)); }
+    }
+    var ms = performance.now() - t0; stats.frames++; if (ms > stats.maxFrameMs) stats.maxFrameMs = ms;
+  }
+  function queueDepth() { if (!depthRaf && !stopped) depthRaf = requestAnimationFrame(depthFrame); }
+  function depth(el) {
+    if (reduced()) return;
+    var max = Math.max(2, Math.min(16, +el.getAttribute('data-dfx-depth') || 9));
+    var s = { el: el, vis: inView(el), dx: '', max: max, tilt: /(^|\s)tilt(\s|$)/.test(el.getAttribute('data-dfx') || '') };
+    depths.push(s);
+    undo.push(function () { el.style.removeProperty('--dfx-dx'); el.style.removeProperty('--dfx-dz'); el.style.removeProperty('--dfx-sheen'); });
+    seen(el, function (vis) { s.vis = vis; if (vis) queueDepth(); });
+    if (!depthOn) { depthOn = true; on(window, 'scroll', queueDepth, { passive: true }); on(window, 'resize', queueDepth, { passive: true }); }
+    queueDepth();
   }
 
   // ------------------------------------------------------------------ reveal: below-the-fold sections rise in; on-screen ones never hide
@@ -280,7 +316,7 @@
 
   // ------------------------------------------------------------------ wiring: data-dfx tokens, now and for elements added later
   function idle(f) { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 200); }
-  var EFFECTS = { glass: glass, tilt: tilt, reveal: reveal, roll: roll, spark: spark, bar: function (el) { bar(el); }, bg: function (el) { idle(function () { if (!stopped) bg(el); }); } };
+  var EFFECTS = { glass: glass, tilt: tilt, depth: depth, reveal: reveal, roll: roll, spark: spark, bar: function (el) { bar(el); }, bg: function (el) { idle(function () { if (!stopped) bg(el); }); } };
   function wireEl(el) {
     if (wired.has(el)) return; wired.set(el, true); stats.wired++;
     var toks = (el.getAttribute('data-dfx') || '').split(/\s+/);
@@ -305,8 +341,8 @@
   function stop() {
     stopped = true; mo.disconnect(); clearTimeout(moQ);
     var u = undo; undo = []; for (var i = u.length - 1; i >= 0; i--) { try { u[i](); } catch (e) { /* gone */ } }
-    tilts.forEach(function (s) { s.el.style.removeProperty('--dfx-rx'); s.el.style.removeProperty('--dfx-ry'); });
-    tilts = []; bgs = []; wired = new WeakMap(); orient = null; orient0 = null;
+    tilts.forEach(function (s) { s.el.style.removeProperty('--dfx-rx'); s.el.style.removeProperty('--dfx-ry'); s.el.style.removeProperty('--dfx-sheen'); });
+    tilts = []; depths = []; depthOn = false; if (depthRaf) cancelAnimationFrame(depthRaf); depthRaf = 0; bgs = []; wired = new WeakMap(); orient = null; orient0 = null;
     d.querySelectorAll('[data-dfx~="bar"]').forEach(function (e) { e.style.removeProperty('--dfx-v'); });
     d.querySelectorAll('.dfx-idle, .dfx-pre, .dfx-in, .dfx-anim, .dfx-full, .dfx-bg-host').forEach(function (e) { e.classList.remove('dfx-idle', 'dfx-pre', 'dfx-in', 'dfx-anim', 'dfx-full', 'dfx-bg-host'); });
   }

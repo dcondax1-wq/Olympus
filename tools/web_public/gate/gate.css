@@ -487,3 +487,8 @@ html:not(.g-more-open) #elseSec, html:not(.g-more-open) #now, html:not(.g-more-o
 .g-main .g-head:has(#todayStrip) .phero.band{margin-top:-2px}
 .g-main .g-head:has(#todayStrip) .phero.band .pc{min-height:44px}
 .g-main .g-head:has(#todayStrip) .phero.band .ph-stage{top:-68px}
+
+/* dash9 2026-12-05: the 6 arenas as 3D glass (the kit's dashfx "deep" + "depth"): the content sits above the sheen; the icon tile floats */
+.g-arena[data-dfx~="deep"] > * { position: relative; z-index: 1; }
+.g-arena[data-dfx~="deep"] .g-aic { box-shadow: 0 6px 16px -6px rgba(157, 89, 238, .8), 0 1px 0 rgba(218, 203, 240, .35) inset; transform: translateZ(18px); }
+@media (prefers-reduced-motion: reduce) { .g-arena[data-dfx~="deep"] .g-aic { transform: none; } }
