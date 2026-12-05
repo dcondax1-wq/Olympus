@@ -76,6 +76,7 @@
   function boot() {
     if (Q === 'css') { fetchSrc(function () { fallback('forced'); }); return; }
     if (!(window.WebGLRenderingContext || window.WebGL2RenderingContext)) { fetchSrc(function () { fallback('nowebgl'); }); return; }
+    try { var pc = document.createElement('canvas'), pg = pc.getContext('webgl2') || pc.getContext('webgl'); if (!pg) { fetchSrc(function () { fallback('nowebgl'); }); return; } var lx = pg.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (e) { fetchSrc(function () { fallback('nowebgl'); }); return; }   // QA: WebGL blocked -> CSS fallback without three.js's console error
     var go = function () { fetchSrc(function () { import(THREE_URL).then(function (m) { T = m; try { build(); } catch (e) { fallback('build:' + (e && e.message)); } }, function () { fallback('import'); }); }); };
     if (typeof IntersectionObserver !== 'function') { go(); return; }
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '240px' });

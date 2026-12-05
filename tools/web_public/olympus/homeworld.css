@@ -48,7 +48,7 @@ html.hw-flying{overflow:hidden}
 @media (prefers-reduced-motion:reduce){[data-homeworld] .hw-isle,[data-homeworld] .hw-isle::before,[data-homeworld] .hw-cloud{animation:none}}
 /* integrator (fx10): the Olympus Home grid (gate/index.html .g-agrid) is the container; the stage is the grid now */
 /* compact: all 6 tiles + More stay on the first 390 x 844 screen (tests.test_home_six) */
-.g-agrid[data-homeworld]{display:block;padding:4px 0 6px}
+.g-agrid[data-homeworld]{display:block;padding:4px 6px 6px}   /* 6px sides: the tilted islands' edges were clipped by overflow-x:clip (QA 12-05) */
 .g-agrid[data-homeworld] .hw-stage{gap:10px;padding:0}
 .g-agrid[data-homeworld] .g-arena.hw-isle{padding:0;gap:0;justify-content:space-between;min-height:0}
 .g-agrid[data-homeworld] .g-arena.hw-isle .g-amain{min-height:0;padding:10px 12px 4px}

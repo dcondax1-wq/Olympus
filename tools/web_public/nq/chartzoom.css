@@ -7,7 +7,7 @@
 .czm *, .czm *::before, .czm *::after { box-sizing: border-box; }
 .czm-head { display: flex; align-items: center; gap: 6px; padding: 0 2px 8px; }
 .czm-title { flex: 1; min-width: 0; font-weight: 800; letter-spacing: .02em; color: var(--cz-g); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.czm-title small { display: block; font-size: 12px; font-weight: 600; color: var(--cz-mu); letter-spacing: 0; }
+.czm-title small { display: block; white-space: normal; font-size: 12px; font-weight: 600; color: var(--cz-mu); letter-spacing: 0; }
 .czm-btn { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 14px; border: 1px solid rgba(157, 89, 238, .55); background: rgba(20, 12, 34, .75); color: var(--cz-t);
   font: 800 14px/1 inherit; font-family: inherit; cursor: pointer; touch-action: manipulation; transition: transform .15s, box-shadow .2s, background .2s; }
 .czm-btn:active { transform: scale(.93); }
