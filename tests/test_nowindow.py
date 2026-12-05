@@ -43,7 +43,7 @@ def check_wrapper():
 
 def check_entry_points():
     for f in ("server.py", "tools/pc_report.py", "tools/pc_publish.py", "tools/second_backup.py",
-              "scripts/ops_tick.py"):
+              "scripts/ops_tick.py", "engine/kalshi_publish.py", "agency/autopilot/__main__.py", "tools/make_room.py"):
         assert "import engine.nowindow" in open(os.path.join(ROOT, f), encoding="utf-8").read(), f
 
 

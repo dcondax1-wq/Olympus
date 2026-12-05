@@ -7,6 +7,16 @@ Pushes HEAD to dcondax1-wq/Olympus refs/heads/pc only (owner 2026-11-20: "Olympu
 URL is that repo, whatever its name (origin in a fresh clone, olympus on older checkouts). The old demetrades2000-coder/nq-liquidity-engine
 repo is never pushed to any more, even when a remote still points at it (docs/AUTO_UPDATE.md)."""
 from __future__ import annotations
+try:  # no black console flashes from its git children on Windows (engine/nowindow.py, night-noflash 2026-12-05)
+    import os as _nw_os, sys as _nw_sys
+    _nw_d = _nw_os.path.dirname(_nw_os.path.abspath(__file__))
+    while not _nw_os.path.isfile(_nw_os.path.join(_nw_d, "engine", "nowindow.py")) and _nw_os.path.dirname(_nw_d) != _nw_d:
+        _nw_d = _nw_os.path.dirname(_nw_d)
+    if _nw_d not in _nw_sys.path:
+        _nw_sys.path.append(_nw_d)
+    import engine.nowindow  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 
 import argparse
 import datetime as dt

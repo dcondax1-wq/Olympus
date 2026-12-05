@@ -7,6 +7,16 @@ branches; a separate working clone in %USERPROFILE%\\.olympus\\agency_inbox, nev
   sent/<id>.json     the PC writes: what it did with each draft {id, status: sent | held | refused, why, t}
 Plain git (clone / fetch / reset / commit / push); a refused push is re-fetched and retried once. Never force-pushes, never another branch."""
 from __future__ import annotations
+try:  # no black console flashes from its git children on Windows (engine/nowindow.py, night-noflash 2026-12-05)
+    import os as _nw_os, sys as _nw_sys
+    _nw_d = _nw_os.path.dirname(_nw_os.path.abspath(__file__))
+    while not _nw_os.path.isfile(_nw_os.path.join(_nw_d, "engine", "nowindow.py")) and _nw_os.path.dirname(_nw_d) != _nw_d:
+        _nw_d = _nw_os.path.dirname(_nw_d)
+    if _nw_d not in _nw_sys.path:
+        _nw_sys.path.append(_nw_d)
+    import engine.nowindow  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 
 import json
 import os
