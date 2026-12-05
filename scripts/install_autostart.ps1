@@ -31,7 +31,15 @@ if (-not $Python -or -not (Test-Path -LiteralPath $Python)) { throw "python not 
 if ($Python -like '*\WindowsApps\*') { Write-Warning "python resolves to the Microsoft Store alias ($Python); pass -Python with the real python.exe" }
 
 $argLine = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$RunBot`" -Port $Port -Python `"$Python`""
-$action = New-ScheduledTaskAction -Execute $PsExe -Argument $argLine -WorkingDirectory $Root
+# no console flash at sign-in / unlock (night-noflash 2026-12-05): powershell.exe shows its window for a moment before
+# -WindowStyle Hidden takes effect, so the task starts it through tools\bat\hidden.vbs (wscript, window style 0, waits)
+$Wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
+$HiddenVbs = Join-Path $Root 'tools\bat\hidden.vbs'
+if ((Test-Path -LiteralPath $Wscript) -and (Test-Path -LiteralPath $HiddenVbs)) {
+    $action = New-ScheduledTaskAction -Execute $Wscript -Argument ("//B //Nologo `"$HiddenVbs`" `"$PsExe`" " + $argLine) -WorkingDirectory $Root
+} else {
+    $action = New-ScheduledTaskAction -Execute $PsExe -Argument $argLine -WorkingDirectory $Root
+}
 $tLogon = New-ScheduledTaskTrigger -AtLogOn -User $User
 $cls = Get-CimClass -Namespace 'Root/Microsoft/Windows/TaskScheduler' -ClassName 'MSFT_TaskSessionStateChangeTrigger'
 $tUnlock = New-CimInstance -CimClass $cls -ClientOnly -Property @{ StateChange = [uint32]8; UserId = $User; Enabled = $true }  # 8 = SessionUnlock

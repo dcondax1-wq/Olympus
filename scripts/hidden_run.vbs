@@ -1,4 +1,4 @@
-' Runs a program with NO window at all (night-noflash 2026-12-05, scripts\no_flash.ps1 / NO_FLASH.bat).
+' Runs a program with NO window at all (night-noflash 2026-12-05, scripts\no_flash.ps1 / tools\bat\NO_FLASH.bat).
 ' Usage: wscript.exe //B //Nologo hidden_run.vbs <program> [args...]   (args with spaces are re-quoted)
 ' wscript never opens a console; window style 0 starts the program hidden from its first moment. Does not wait.
 Option Explicit

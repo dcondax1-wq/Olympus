@@ -56,10 +56,10 @@ function New-Hidden($A) {
     if ($A.WorkingDirectory) { $p['WorkingDirectory'] = [string]$A.WorkingDirectory }
     if ($n -eq 'python.exe' -or $n -eq 'py.exe' -or $n -eq 'python3.exe') {
         $dir = Split-Path -Parent $exe
-        $w = if ($dir) { Join-Path $dir $(if ($n -eq 'py.exe') { 'pyw.exe' } else { 'pythonw.exe' }) } else { 'pythonw.exe' }
-        if ((-not $dir) -or (Test-Path -LiteralPath $w)) {
+        $pyw = if ($dir) { Join-Path $dir $(if ($n -eq 'py.exe') { 'pyw.exe' } else { 'pythonw.exe' }) } else { 'pythonw.exe' }
+        if ((-not $dir) -or (Test-Path -LiteralPath $pyw)) {
             if ($A.Arguments) { $p['Argument'] = [string]$A.Arguments }
-            return New-ScheduledTaskAction -Execute $w @p
+            return New-ScheduledTaskAction -Execute $pyw @p
         }
     }
     $p['Argument'] = ("//B //Nologo `"$Vbs`" `"$exe`" " + [string]$A.Arguments).Trim()

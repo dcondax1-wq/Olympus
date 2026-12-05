@@ -34,6 +34,8 @@ CARE_TASK = "LiquidityEngine-WeeklyCare"
 # new here (only when you keep the hibernation): a wake with a do-nothing action
 SUN_WAKE_TASK = "OlympusWakeSunday"
 DAILY_WAKE_TASK = "OlympusWakeDaily"
+# its do-nothing action: tools\bat\hidden.vbs with no program (wscript: no window); was cmd.exe /c exit = a black flash each wake
+_HIDDEN_VBS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "bat", "hidden.vbs").replace("'", "''")
 
 SUN_ET = (17, 30)    # Sunday 17:30 ET (kept for wake_times(); no Sunday wake task: nothing trades before Monday 02:00 ET, lead 2026-11-21)
 # Why the weekend hibernation is fine (lead check 2026-11-21): every LIVE lane enters at 02:00 ET or later. LIT / Zlarior and the extra LIT
@@ -141,7 +143,7 @@ def plan(now: dt.datetime, tz, keep_hibernation: bool = False, have: set | None 
         dl = w["daily_local"]
         p.append({"cmd": _ps(
             f"Register-ScheduledTask -TaskName '{DAILY_WAKE_TASK}' -Force "
-            "-Action (New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c exit') "
+            f"-Action (New-ScheduledTaskAction -Execute 'wscript.exe' -Argument '//B //Nologo \\\"{_HIDDEN_VBS}\\\"') "
             f"-Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek {','.join(w['daily_local_days'])} -At '{dl.strftime('%H:%M')}') "
             "-Settings (New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries) | Out-Null"),
             "why": (f"wake the PC 01:15 ET ({dl.strftime('%H:%M')} on this PC) weekdays, 15 min before the "

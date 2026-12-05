@@ -15,6 +15,8 @@ What it does (a daemon thread of the bot server, started with the other watchers
      the keeper never send twice; when the task works, the keeper never runs anything.
   4. once per server start, on Windows: tools/task_audit.fix (night-tasks 2026-11-23: two schedulers posted the report
      every 15 min, 122 s apart): exactly one task runs the report; pc_report itself skips a full run within 5 min of the last.
+  4b. once per server start, on Windows: engine/task_hide.repair (night-noflash 2026-12-05, at most once a day): our own scheduled
+     tasks that would flash a console window are switched to a hidden launch (logs/task_hide.log).
   5. every 60 s (day-fastpost 2026-11-30): `tools/pc_report.py --tick --quiet`, the fast tick: an EVENT post on the public status
      topic at once when an account's position / today's $ / armed changed or the bot stopped (pc_report.fingerprint, debounced
      60 s, its own daily cap), else the hour's cadence post when due (RTH 09:25-16:10 ET: the core every 10 min). The phone
@@ -78,6 +80,7 @@ class Keeper:
         self.task_checked = False
         self.tested = False
         self.cleaned = False
+        self.hidden = False
         self.last: dict = {}
         self._stop = threading.Event()
         self._thread = None
@@ -139,6 +142,22 @@ class Keeper:
         except Exception as e:
             return {"ok": False, "why": f"{e.__class__.__name__}"}
 
+    def hide_tasks(self) -> dict:
+        """Once per server start (engine/task_hide, itself once a day): our own scheduled tasks that would flash a console in the
+        owner's session are switched to a hidden launch (pythonw / wscript hidden.vbs). Only on the real PC run (a test's fake
+        runner skips it). Soft."""
+        self.hidden = True
+        if not self.windows or self.run is not default_run:
+            return {"ok": False, "why": "skip"}
+        try:
+            from . import task_hide
+            r = task_hide.repair()
+            if r.get("fixed"):
+                self.log(f"[report keeper] no console flashes: {', '.join(r['fixed'])} now run hidden (logs/task_hide.log)")
+            return r
+        except Exception as e:
+            return {"ok": False, "why": f"{e.__class__.__name__}"}
+
     # ------------------------------------------------------------------ one tick
     def tick(self, now=None) -> dict:
         now = int(now or self.clock())
@@ -148,6 +167,8 @@ class Keeper:
                 res["task"] = self.ensure_task()
             if not self.cleaned:
                 res["tasks"] = (self.clean_tasks() or {}).get("report_tasks")
+            if not self.hidden:
+                res["hidden"] = (self.hide_tasks() or {}).get("fixed")
             if not self.tested:
                 res["topic"] = self.ensure_topic()
             age = self.report_age(now)

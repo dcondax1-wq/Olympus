@@ -293,7 +293,10 @@ FEED_EVERY_S_CONSOLE = 3 # the chart fix (live bars back): was 15 s
 def start_server(wait_s=120) -> bool:
     # hidden window (owner 2026-10-27 "I don't wanna use powershell at all"): the dashboard is the bot's face
     ps = _ps(RUN_BOT)
-    subprocess.Popen(["cmd", "/c", "start", "Liquidity Engine bot", "/min", *ps[:1], "-WindowStyle", "Hidden", *ps[1:]], cwd=ROOT)
+    # night-noflash 2026-12-05: no window at all (was `cmd /c start ... /min`: a minimized console blinked in the taskbar).
+    # CREATE_NO_WINDOW gives it its own invisible console (it outlives this window), NEW_PROCESS_GROUP keeps Ctrl+C here out
+    flags = (0x08000000 | 0x00000200) if os.name == "nt" else 0
+    subprocess.Popen([*ps[:1], "-WindowStyle", "Hidden", *ps[1:]], cwd=ROOT, creationflags=flags)
     t0 = _clock()
     while _clock() - t0 < wait_s:
         _sleep(SERVER_EVERY_S)

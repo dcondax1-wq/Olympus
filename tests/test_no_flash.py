@@ -86,7 +86,7 @@ def check_no_flash_kit():
     vbs = open(os.path.join(ROOT, "scripts", "hidden_run.vbs"), "rb").read()
     check("scripts/hidden_run.vbs runs window style 0 (hidden), CRLF", b"sh.Run Trim(cmd), 0, False" in vbs
           and vbs.count(b"\n") == vbs.count(b"\r\n"))
-    bat = open(os.path.join(ROOT, "tools", "bat", "NO_FLASH.bat"), "rb").read()
+    bat = open(os.path.join(ROOT, "tools/bat/NO_FLASH.bat"), "rb").read()
     check("tools/bat/NO_FLASH.bat: ASCII, CRLF, runs scripts\\no_flash.ps1, pauses",
           all(c < 128 for c in bat) and bat.count(b"\n") == bat.count(b"\r\n") and b"scripts\\no_flash.ps1" in bat and b"pause" in bat)
 

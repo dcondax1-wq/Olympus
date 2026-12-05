@@ -16,7 +16,10 @@ if /I "%~1"=="off" goto :off
 where python >nul 2>&1
 if errorlevel 1 goto :nopy
 if /I "%~1"=="run" goto :run
-schtasks /Create /SC ONLOGON /TN "OlympusMoneyInbox" /TR "\"%~f0\" run" /F >nul 2>&1
+rem the sign-in task runs this file through tools\bat\hidden.vbs (wscript): no black window flash at sign-in
+set "MI_TR=\"%~f0\" run"
+if exist "%LE_HOME%tools\bat\hidden.vbs" set "MI_TR=wscript.exe //B //Nologo \"%LE_HOME%tools\bat\hidden.vbs\" \"%~f0\" run"
+schtasks /Create /SC ONLOGON /TN "OlympusMoneyInbox" /TR "%MI_TR%" /F >nul 2>&1
 call :start
 if not exist "%TS%" if /I not "%TS%"=="tailscale" goto :nots
 "%TS%" serve --bg --yes --https=8443 http://127.0.0.1:8767

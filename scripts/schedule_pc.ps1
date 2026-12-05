@@ -66,8 +66,16 @@ $days = 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'
 
 $wakeArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Helper`" -Mode wake -Port $Port" + $(if ($NinjaTrader) { " -NinjaTrader `"$NinjaTrader`"" } else { "" })
 $sleepArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Helper`" -Mode sleep -Port $Port"
-$wakeAction = New-ScheduledTaskAction -Execute $PsExe -Argument $wakeArgs -WorkingDirectory $Root
-$sleepAction = New-ScheduledTaskAction -Execute $PsExe -Argument $sleepArgs -WorkingDirectory $Root
+# no console flash (night-noflash 2026-12-05): through tools\bat\hidden.vbs (wscript, window style 0, waits) when it is there
+$Wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
+$HiddenVbs = Join-Path $Root 'tools\bat\hidden.vbs'
+if ((Test-Path -LiteralPath $Wscript) -and (Test-Path -LiteralPath $HiddenVbs)) {
+    $wakeAction = New-ScheduledTaskAction -Execute $Wscript -Argument ("//B //Nologo `"$HiddenVbs`" `"$PsExe`" " + $wakeArgs) -WorkingDirectory $Root
+    $sleepAction = New-ScheduledTaskAction -Execute $Wscript -Argument ("//B //Nologo `"$HiddenVbs`" `"$PsExe`" " + $sleepArgs) -WorkingDirectory $Root
+} else {
+    $wakeAction = New-ScheduledTaskAction -Execute $PsExe -Argument $wakeArgs -WorkingDirectory $Root
+    $sleepAction = New-ScheduledTaskAction -Execute $PsExe -Argument $sleepArgs -WorkingDirectory $Root
+}
 $wakeTrig = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $wakeLocal
 $sleepTrig = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $sleepLocal
 $wakeSet = New-ScheduledTaskSettingsSet -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
