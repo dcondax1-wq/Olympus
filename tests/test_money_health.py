@@ -111,8 +111,8 @@ def node():
     except Exception as e:  # noqa: BLE001
         check("n. node run", False, (r.stderr or str(e))[:800]); return
     e = o["evalPd"]
-    check("n. eval gauge: $1,800 to pass, 40%, the payday plan's forecast (pass by Dec 31 58%, most likely Mon 12/28, lost first 32%) named as such",
-          e["kind"] == "pass" and e["text"] == "$1,800 to pass" and e["frac"] == 0.4 and "58%" in e["forecast"]["line"] and "12/28" in e["forecast"]["line"] and "32%" in e["forecast"]["line"]
+    check("n. eval gauge: $1,800 to pass, 40%, the payday plan's forecast (pass by Dec 31 78%, most likely Wed 12/16, lost first 14%) named as such",
+          e["kind"] == "pass" and e["text"] == "$1,800 to pass" and e["frac"] == 0.4 and "78%" in e["forecast"]["line"] and "12/16" in e["forecast"]["line"] and "14%" in e["forecast"]["line"]
           and "Payday plan" in e["forecast"]["src"] and "not landed" in e["forecast"]["src"] and e["forecast"]["sample"] is False, e)
     f = o["evalFc"]["forecast"]
     check("n. eval gauge with the forecaster's file: pass 61%, fail 27%, about 14 trading days, most likely Tue 12/15; its SAMPLE flag kept",

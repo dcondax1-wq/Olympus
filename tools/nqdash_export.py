@@ -34,7 +34,7 @@ def build(plan: dict) -> dict:
         rows[m] = {"accounts": {k: {f: acc[k].get(f) for f in KEEP if f in acc[k]} for k in ACCTS if isinstance(acc.get(k), dict)}}
     return {"v": 1, "src": "research/lab/payday_plan.json (tools/money/payday_plan.py), copied by tools/nqdash_export.py",
             "what": "ESTIMATES: the first payout date per account from 1,000 simulated runs of each market kind. Not a promise.",
-            "date": plan.get("date"), "n": plan.get("n"), "markets": plan.get("markets") or {}, "rows": rows}
+            "date": plan.get("date"), **({"note": plan["note"]} if plan.get("note") else {}), "n": plan.get("n"), "markets": plan.get("markets") or {}, "rows": rows}
 
 
 def news(path: str, today: dt.date) -> dict:

@@ -262,6 +262,14 @@ def gather(offline: bool = False, hb=None, lite=None, now=None) -> dict:
         notes.append(f"{stop}: the PC's account numbers are not used; the last LIVE ones are shown")   # room $1,771 vs the real $1,025)
         for k, v in live.items():
             v["stopped"] = stop
+    lite_age = now - (B._f(B._d(lite).get("t")) or 0) if lite else None
+    if stop and lite_age is not None and lite_age > B.STALE_S:
+        # night-hygiene 2026-12-05: the stopped flag of an OLD post is old news and the plan's balance is the cloud paper twin's ($49,193 vs the
+        # last PC-reported $51,927): where no PC live row exists, show the last PC-reported number (its age rides in "t"), STALE flag kept
+        for k, v in lite_live(lite, plan_doc.get("accounts")).items():
+            if k not in live and v.get("stage") in ("eval", "funded"):
+                live[k] = {**v, "src": "PC last report", "stopped": stop}
+        notes.append(f"{stop} and the PC's post is {int(lite_age // 60)} min old: accounts without a live row show the last PC-reported balance")
     for k, v in ({} if stop else lite_live(lite, plan_doc.get("accounts"))).items():   # the PC's live account numbers win over both
         if (B._f(v.get("t")) or 0) >= (B._f(B._d(live.get(k)).get("t")) or 0) or B._d(live.get(k)).get("src") == "PC board":
             live[k] = v

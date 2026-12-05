@@ -236,6 +236,13 @@ def part_d():
     head = T.lines(bs, now=NOW)[0]
     check("d. a stopped bot's paper numbers ($49,938, room $1,771) are not taken: the last LIVE ones ($49,192.78, room $1,024.58) stay, the header says 'BOT STOPPED: PAPER NUMBERS'",
           zs["balance"] == 49192.78 and zs["room"] == 1024.58 and "BOT STOPPED: PAPER NUMBERS" in head and T.bot_stopped(lite) == "", (zs, head))
+    # night-hygiene 2026-12-05: stopped + the PC's post older than 30 min + no live row: the last PC-reported balance, not the plan's paper twin
+    old_stp = {**stp, "t": NOW - 7200, "reporter": {"t": NOW - 7200},
+               "board": {"t": NOW - 7200, "lit": {"balance": 51927, "room": 1847, "to_target": 1073}}}
+    bo = T.gather(offline=False, hb={"present": False, "reason": "none"}, lite=old_stp, now=NOW)
+    zo = {r["key"]: r for r in bo["accounts"]}["zlarior"]
+    check("d. stopped + old PC post + no live row: the last PC-reported $51,927 shows (not the plan's paper twin), PC stays STALE",
+          zo["balance"] == 51927 and bo["pc"]["stale"], (zo, bo["pc"]))
     part_d_funded(T)
     shared = os.environ["LE_BOARD_SHARED"]
     T.write_note("ATLAS 26,946.10 passed, ends 7338 MFFUEVBLDR000007338", kind="owner_note", acct="atlas", src="owner", via="chat", now=NOW - 50)

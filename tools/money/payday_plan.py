@@ -44,8 +44,14 @@ A25_STATE = None                                                 # None = Nov 20
 # --asof: the board's numbers on a later day (the public status post, tools/board.fetch_lite). 2026-11-23 (night-payplan): Z50 $49,214,
 # $3,786 to pass, $1,046 room, session 26; N25 $25,024, session 4; ATLAS funded +$401 (days -$113, +$514; floor $24,401 = $1,000 room);
 # Rapid EOD 25K $25,000, session 2 (no trade yet).
+# 2026-12-07 (night-hygiene, from the PC post of Fri 2026-12-04 16:23 ET, the newest the cloud sees): Z50 $51,927, $1,073 to pass, $1,847 room;
+# 25K #2 $25,697 ($803 to pass; the seat takes a SESSION COUNT only, 12 done, so its balance is NOT replayed: it starts a fresh eval, understating it);
+# ATLAS funded $867 from $0 (the seat takes the balance; the cycle's per-day list is PC-only, so the cycle is ONE day of +$867: honest approximation);
+# Rapid EOD 25K #1 $25,386 / #2 $25,019: the R25 seat starts at $25,000 (no balance input), so both read as fresh. Session counts = trading days since Nov 20.
 ASOF = {"2026-11-23": {"zl": {"room": 1045.7, "to_go": 3786.1, "session": 25}, "n25_s0": 3,
-                       "a25": {"bal": 401.38, "cyc": [-113.0, 514.0], "peak": 401.38}}}
+                       "a25": {"bal": 401.38, "cyc": [-113.0, 514.0], "peak": 401.38}},
+        "2026-12-07": {"zl": {"room": 1847.0, "to_go": 1073.0, "session": 34}, "n25_s0": 12,
+                       "a25": {"bal": 867.0, "cyc": [867.0], "peak": 867.0}}}
 KEYS = ("Z50", "N25", "A25", "R25")
 NAMES = {"Z50": "Zlarior 50K (eval)", "N25": "Zlarior 25K #2 (eval)", "A25": "ATLAS 25K (funded)", "R25": "Rapid EOD 25K (eval)"}
 SPLIT = {"Z50": 0.8, "N25": 0.8, "A25": 0.8, "R25": 0.9}
