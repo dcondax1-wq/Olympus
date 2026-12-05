@@ -85,7 +85,7 @@ DEFAULTS = {
     "trade_routes": "both",
     "milestones_pct": [25, 50, 75, 100],
     "room_low_used_pct": [50, 75],
-    "daily_summary_at": "16:20",
+    "daily_summary_at": "16:10",          # night-tgsimple: the daily recap at the close (was 16:20)
     "morning_brief_at": "07:30",
     "pc_silent_after_min": 20,
     "pc_silent_remind_after_min": 120,
@@ -98,6 +98,12 @@ DEFAULTS = {
     "telegram_kinds": ["entry", "exit", "result"],
     "emergency_chat_fallback": True,
     "other_alerts": "updates",
+    # night-tgsimple 2026-12-05 (owner: "one notification that tells me which accounts, and how much will win / loss ... then a
+    # result one, nothing else"; + "a weekly result Friday at market close ... and a daily recap at market close", each with a
+    # picture): engine/tg_simple. Telegram carries ONLY: one ENTRY per signal (all accounts), one RESULT per signal, the DAILY
+    # recap, the Friday WEEKLY result, the owner's own command replies, and ONE "bot down with a trade open" alarm per incident.
+    # false = the w8-tgquiet behaviour above, exactly.
+    "tg_simple": True,
 }
 CHAT_CLASSES = ("entry", "exit", "result", "your_call", "emergency", "info", "all")
 OTHER_ALERTS = ("updates", "phone")
@@ -195,6 +201,8 @@ def merge(raw) -> dict:
         out["telegram_kinds"] = [str(x) for x in raw["telegram_kinds"] if str(x) in CHAT_CLASSES]
     if isinstance(raw.get("emergency_chat_fallback"), bool):
         out["emergency_chat_fallback"] = raw["emergency_chat_fallback"]
+    if isinstance(raw.get("tg_simple"), bool):
+        out["tg_simple"] = raw["tg_simple"]
     if str(raw.get("other_alerts") or "").strip().lower() in OTHER_ALERTS:
         out["other_alerts"] = str(raw["other_alerts"]).strip().lower()
     for k, lo, hi in (("pc_silent_after_min", 5, 240), ("pc_silent_remind_after_min", 30, 720)):

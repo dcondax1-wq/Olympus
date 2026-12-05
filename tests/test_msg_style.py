@@ -11,6 +11,7 @@ from __future__ import annotations
 import email.header
 import json
 import os
+os.environ.setdefault("LE_TG_SIMPLE", "0")   # night-tgsimple: these check the w8-tgquiet Telegram path (tg_simple off); tests/test_tg_simple checks the new one
 import re
 import sys
 import tempfile

@@ -698,6 +698,16 @@ def _one(ch: str, cfg: dict, ev: dict, title: str, body: str, silent: bool) -> t
                 from . import tg_pretty
                 if tg_pretty.is_paper(ev):
                     return "telegram:skipped (paper / sim / BLITZ never on Telegram)", "ok"
+            except Exception:
+                pass
+            if _simple():                                 # night-tgsimple: one message a signal, a picture with each
+                from . import tg_simple
+                k = tg_simple.kind(ev)
+                if not k:
+                    return "telegram:skipped (not a Telegram message: engine/tg_simple)", "ok"
+                return tg_simple.telegram(k, cfg, ev, title, body, silent)
+            try:
+                from . import tg_pretty
                 if _pretty_on() and not tg_pretty.allow(ev):
                     digest_add(title, body, key=str(ev.get("key") or ""))
                     return "telegram:later (rate limit: in the daily digest)", "ok"
@@ -846,8 +856,21 @@ def chat_kinds(s: dict | None = None) -> tuple:
         return TG_DEFAULT
 
 
+def _simple(s: dict | None = None) -> bool:
+    """night-tgsimple (engine/tg_simple): Telegram = one entry / one result per signal, the daily recap, the Friday week result,
+    the owner's command replies and ONE bot-down-in-a-trade alarm. Never raises."""
+    try:
+        from . import tg_simple
+        return tg_simple.on(s)
+    except Exception:
+        return False
+
+
 def chat_allows(cls: str, s: dict | None = None) -> bool:
-    """True = Telegram / Discord may carry this class (the old direct senders: engine/alerts, tools/cloud_monitor). Never raises."""
+    """True = Telegram / Discord may carry this class (the old direct senders: engine/alerts, tools/cloud_monitor). Never raises.
+    night-tgsimple: those old per-account direct senders carry nothing but the test / an answer (the bus groups the trades)."""
+    if _simple(s):
+        return cls in ("test", "asked")
     kinds = chat_kinds(s)
     if cls == "all_clear":
         cls = "emergency"                              # an emergency's all-clear goes wherever its alarm may go
@@ -863,7 +886,11 @@ def route(ev: dict, s: dict | None = None) -> str:
     """chat (every channel, as before) | phone (the private ntfy topic + the Olympus app, Telegram the last resort for an
     emergency) | updates (the dashboard's Updates spot only). Never raises."""
     try:
-        if chat_ok(ev, s):
+        if _simple(s):
+            from . import tg_simple
+            if tg_simple.kind(ev, s):
+                return "chat"
+        elif chat_ok(ev, s):
             return "chat"
         c = chat_class(ev)
         if c in ("emergency", "all_clear", "your_call", "entry", "exit", "result"):
@@ -958,8 +985,8 @@ def deliver(ev: dict, cfg: dict | None = None, path=None, log_path=None, now=Non
                         st.setdefault("keys", {})[res["key"]] = time.time() if now is None else now
                         _save_state(st, path, now)
                 return res
-            if chat_class(ev) == "emergency" and _fallback_on(s):
-                last_resort = [c for c in order if c in CHAT]
+            if chat_class(ev) == "emergency" and _fallback_on(s) and not _simple(s):
+                last_resort = [c for c in order if c in CHAT]      # night-tgsimple: only its one alarm type reaches Telegram
             order = [c for c in order if c not in CHAT]
             if chat_class(ev) == "emergency" and not ev.get("soft") and not ev.get("need"):
                 ev["need"] = len(order)                    # no Telegram receipt to lean on: BOTH no-secret channels, like send_critical

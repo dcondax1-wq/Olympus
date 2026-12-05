@@ -93,7 +93,7 @@ DLL_NEAR = 0.70
 QUIET_DAYS = 5
 MFFU_IDLE_DAYS = 7
 HB_FRESH_S = 900
-SUMMARY_FROM, SUMMARY_TO = 16 * 60 + 20, 17 * 60      # notify_settings.json daily_summary_at (16:20; half days 13:20) up to the 17:00 CME break
+SUMMARY_FROM, SUMMARY_TO = 16 * 60 + 10, 17 * 60      # notify_settings.json daily_summary_at (16:10 = the close, night-tgsimple; was 16:20; half days 13:20) up to the 17:00 CME break
 BOTS = ("lit", "atlas", "blitz")
 
 
@@ -561,7 +561,7 @@ def day_summary(snap: dict, now: int, sent: dict | None = None) -> list:
             + near_setups(snap) + clocks_line(snap, now) + news + evening_extra(e.date().isoformat()))
     card = {"type": "day", "date": f"{e:%a %b %d}".upper(), "total": tot, "rows": crows, "days": last_days(snap, now),
             "note": (near_setups(snap, 1).replace(" Close but no trade: ", "CLOSE BUT NO TRADE: ").rstrip(".") if snap else ""),
-            "tag": "LAST REPORT OLD" if stale else ("HALF DAY" if frm < SUMMARY_FROM else "16:20 ET")}
+            "tag": "LAST REPORT OLD" if stale else ("HALF DAY" if frm < SUMMARY_FROM else "MARKET CLOSE")}
     return [{"key": key, "title": head, "body": body, "priority": "default", "tags": "memo", "card": card}]
 
 
@@ -577,7 +577,7 @@ def last_days(snap: dict, now, n: int = 7) -> list:
         return []
 
 
-WEEK_FROM = 17 * 60                     # day-cards: the week report, Friday 17:00 ET (the CME weekly close); Saturday before noon catches up
+WEEK_FROM = 16 * 60 + 10               # night-tgsimple (owner: "a weekly result Friday at market close"): Friday 16:10 ET with the day recap (was 17:00); Saturday before noon catches up
 
 
 def weekly_report(snap: dict, now: int, sent: dict | None = None, reviews_path: str | None = None) -> list:
@@ -604,6 +604,15 @@ def weekly_report(snap: dict, now: int, sent: dict | None = None, reviews_path: 
         cs = owner_cards(snap)
         money_rows = [f"{label(k, c)} {signed(_f(c.get('week_pnl')))}" for k, c in cs if _f(c.get("week_pnl")) is not None]
         tot = sum(_f(c.get("week_pnl")) or 0.0 for k, c in cs)
+        xrows = []                    # night-tgsimple: the extra accounts (25K #2, the Rapid EOD lanes) in the week result too
+        try:
+            extra_lines(snap, now, xrows)
+        except Exception:
+            xrows = []
+        seen = {label(k, c) for k, c in cs}
+        xrows = [r for r in xrows if isinstance(r, dict) and r.get("name") not in seen and not r.get("sim") and _f(r.get("week")) is not None]
+        tot += sum(_f(r.get("week")) or 0.0 for r in xrows)
+        money_rows += [f"{r['name']} {signed(_f(r.get('week')))}" for r in xrows]
         if money_rows:
             parts.append("This week: " + ", ".join(money_rows) + ".")
         noticed, cbots = [], []
@@ -633,8 +642,11 @@ def weekly_report(snap: dict, now: int, sent: dict | None = None, reviews_path: 
             daily.append(((mon + dt.timedelta(days=i)).strftime("%a").upper(), round(sum(lv), 2) if lv else None,
                           round(sum(tv), 2) if tv else None))
         card = {"type": "week", "title": f"Week {mon:%b %d} - {(mon + dt.timedelta(days=4)):%b %d}".upper(), "total": tot,
-                "rows": [{"name": label(k, c), "week": _f(c.get("week_pnl"))} for k, c in cs if _f(c.get("week_pnl")) is not None],
+                "rows": [{"name": label(k, c), "week": _f(c.get("week_pnl"))} for k, c in cs if _f(c.get("week_pnl")) is not None]
+                + [{"name": r["name"], "week": _f(r.get("week"))} for r in xrows],
                 "bots": cbots, "daily": daily,
+                "wins": sum(int(b.get("wins_live") or 0) for b in cbots),
+                "losses": sum(max(0, int(b.get("live") or 0) - int(b.get("wins_live") or 0)) for b in cbots),
                 "note": notify.mask_ids(("LEARNING NOTICED: " + "; ".join(noticed)) if noticed else "")}
         return [{"key": key, "title": f"Week {mon:%b %d}-{(mon + dt.timedelta(days=4)):%b %d}: {signed(tot)}",
                  "body": notify.mask_ids(" ".join(parts))[:1500], "priority": "default", "tags": "bar_chart", "card": card}]

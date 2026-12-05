@@ -299,15 +299,17 @@ def _price(p) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ the trade card
-def render(bars, lines=(), marks=(), w: int = W0, h: int = H0, head=None, foot: str = "", zones=()) -> bytes | None:
-    """PNG bytes, or None when there is nothing to draw."""
+def render(bars, lines=(), marks=(), w: int = W0, h: int = H0, head=None, foot: str = "", zones=(), extra_h: int = 0,
+           after=None) -> bytes | None:
+    """PNG bytes, or None when there is nothing to draw. night-tgsimple: extra_h more pixels below the chart, filled by
+    after(canvas, y) (the account rows of a grouped entry / result card)."""
     try:
         B = [(int(t), float(o), float(hi), float(lo), float(cl)) for t, o, hi, lo, cl in bars or []]
         if len(B) < 2:
             return None
         head = head or {}
         X0, X1, Y0, Y1 = 52.0, w - 250.0, 168.0, h - 96.0
-        c = Canvas(w, h)
+        c = Canvas(w, h + max(0, int(extra_h or 0)))
         _frame(c, str(head.get("bot") or "TRADE"), str(head.get("tag") or ""), (X0 - 8, Y0 - 10, X1 + 8, Y1 + 10))
         # ---- header
         c.text(52, 78, str(head.get("account") or ""), 4, WHITE, max_px=560)
@@ -418,6 +420,81 @@ def render(bars, lines=(), marks=(), w: int = W0, h: int = H0, head=None, foot: 
                 c.circle(x, y, 3.2, INK)
         if foot:
             c.text(52, h - 52, foot, 2, SOFT, max_px=w - 104)
+        if after:
+            after(c, h - 20)
+        return c.png()
+    except Exception:
+        return None
+
+
+# ------------------------------------------------------------------------------------------------ night-tgsimple: one card a signal
+ROW_H = 70
+
+
+def _group_rows(c: Canvas, y: float, rows, total) -> None:
+    """The account rows of a grouped card: name left, $ right (red loss / mint win / gold total), big enough for a phone."""
+    w = c.w
+    for r in rows:
+        c.rrect(44, y, w - 44, y + ROW_H - 10, 14, fill=CARD2, line=EDGE, lw=1.0)
+        c.text(66, y + 18, str(r.get("name") or "")[:30], 3, WHITE, max_px=520)
+        if r.get("note"):
+            c.text(66 + min(520, F.width(str(r.get("name") or "")[:30], 3)) + 16, y + 22, str(r["note"])[:24], 2, LILAC)
+        x = w - 66
+        for key in ("right", "left"):
+            v = r.get(key)
+            if v is None or v == "":
+                continue
+            col = r.get(key + "_col") or (UP if key == "right" else DOWN)
+            x -= c.text(x, y + 16, str(v), 4, col, anchor="r") + 34
+        y += ROW_H
+    if total:
+        c.rrect(44, y, w - 44, y + ROW_H - 4, 14, fill=(26, 21, 12), line=GOLD, lw=2.0, glow=GOLD, glow_r=8, glow_a=0.35)
+        c.text(66, y + 18, str(total.get("name") or "TOTAL"), 3, GOLD)
+        x = w - 66
+        for key in ("right", "left"):
+            v = total.get(key)
+            if v is None or v == "":
+                continue
+            x -= c.text(x, y + 14, str(v), 5, total.get(key + "_col") or GOLD, anchor="r", glow=GOLD) + 34
+
+
+def render_group(spec: dict) -> bytes | None:
+    """ONE picture for a whole signal (night-tgsimple): the 5-minute NQ chart with entry / stop / target (+ the exit) when bars
+    are given, then one row per account ($ at risk / $ at target, or the result) and the gold total. No bars = the header, the
+    three levels and the rows (never no picture). spec {"bot", "account" (the headline), "side", "hero", "hero_col", "sub", "tag",
+    "bars", "lines", "marks", "zones", "rows": [{"name", "left", "right", "left_col", "right_col", "note"}], "total": {...}}."""
+    try:
+        spec = spec or {}
+        rows = [r for r in spec.get("rows") or [] if isinstance(r, dict)][:8]
+        total = spec.get("total") if isinstance(spec.get("total"), dict) else None
+        extra = ROW_H * len(rows) + (ROW_H + 10 if total else 0) + 30
+        head = {k: spec.get(k) for k in ("bot", "account", "side", "hero", "hero_col", "sub", "tag")}
+        bars = spec.get("bars") or []
+        if len(bars) >= 2:
+            png = render(bars, spec.get("lines") or (), spec.get("marks") or (), head=head, zones=spec.get("zones") or (),
+                         foot=str(spec.get("foot") or ""), extra_h=extra, after=lambda c, y: _group_rows(c, y, rows, total))
+            if png:
+                return png
+        w, top = W0, 250
+        c = Canvas(w, top + extra + 20)
+        _frame(c, str(head.get("bot") or "TRADE"), str(head.get("tag") or ""))
+        c.text(52, 78, str(head.get("account") or ""), 4, WHITE, max_px=640)
+        side = str(head.get("side") or "").upper()
+        if side:
+            c.pill(52, 120, side, 2, INK, UP if side == "LONG" else DOWN, pad=8)
+        if head.get("hero"):
+            hc = head.get("hero_col") or GOLD
+            c.text(w - 52, 66, str(head["hero"]), 7, hc, anchor="r", glow=hc)
+        if head.get("sub"):
+            c.text(w - 52, 124, str(head["sub"]), 2, SOFT, anchor="r", max_px=700)
+        x = 52
+        for L in spec.get("lines") or ():
+            if L[0] is None:
+                continue
+            lab = (f"{L[4]} " if len(L) > 4 and L[4] else "") + _price(L[0])
+            x0, x1 = c.pill(x, 170, lab, 3, INK, L[1], pad=10)
+            x = x1 + 18
+        _group_rows(c, top, rows, total)
         return c.png()
     except Exception:
         return None

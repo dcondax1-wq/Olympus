@@ -2154,6 +2154,15 @@ towards orders: none places, sizes, arms or routes anything, and none requests a
 - The private topic is made by tools/pc_report on its first real run (`ensure_topic`: random words + digits). Low-priority news ->
   `digest_add`; on a CME trading day the 16:15 day summary carries it (`digest_peek`), on other days `digest_flush` sends one silent post.
 
+### tg_simple (`engine/tg_simple.py`, night-tgsimple 2026-12-05; switch notify_settings.json `tg_simple`, default ON, LE_TG_SIMPLE=0 = off)
+- Telegram carries ONLY: one ENTRY per signal (same strategy + side filling within 90 s; the first fill waits 6 s, later fills edit
+  the same message, else one "joined" line), one RESULT per signal (when every account closed; still open after 20 min = listed
+  "still open"; a hand close says so), the DAILY recap (pc_guard 16:10 ET weekdays) and the Friday WEEKLY (16:10 ET), each a
+  sendPhoto (png_chart.render_group / render_day / render_week, text alone if the picture takes > 6 s), the owner's command
+  replies, TEST_ALERT, and ONE "bot / NinjaTrader down with a trade open" alarm per incident. Everything else: alert_bus.route ->
+  ntfy + the app / the Updates spot; no emergency last-resort to Telegram. ATLAS / keep-alive = own groups. State data/tg_simple.json.
+  Old Telegram-format tests run with LE_TG_SIMPLE=0; the new path: tests/test_tg_simple.py.
+
 ### payout_autopilot (`engine/payout_autopilot.py`, night-payout)
 - After MFFU's close (16:10 ET; half days at the halt), per funded account, ONE "Payout ready: <acct> can request $X now" with the
   MFFU dashboard steps (help-center wording only: left menu Payouts; first time KYC + Riseworks). Builders: funded_life.track +

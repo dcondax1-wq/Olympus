@@ -226,7 +226,7 @@ def summary():
           and "Tomorrow (Tue):" in d[0]["body"], d)
     _s, m = run(st, snap(day + 900, cards))
     check("once a day", not [x for x in m if ":day:" in x["key"]], m)
-    for label, t in (("15:55 ET", at(2026, 11, 16, 15, 55)), ("16:10 ET (before 16:15)", at(2026, 11, 16, 16, 10)), ("17:02 ET (CME break: too late)", at(2026, 11, 16, 17, 2)), ("Saturday", at(2026, 11, 21, 16, 10)),
+    for label, t in (("15:55 ET", at(2026, 11, 16, 15, 55)), ("16:05 ET (before the 16:10 close recap)", at(2026, 11, 16, 16, 5)), ("17:02 ET (CME break: too late)", at(2026, 11, 16, 17, 2)), ("Saturday", at(2026, 11, 21, 16, 10)),
                      ("Christmas Day (CME closed)", at(2026, 12, 25, 16, 10))):
         _s, m = run({}, snap(t, cards))
         check(f"no summary at {label}", not [x for x in m if ":day:" in x["key"]], (label, m))

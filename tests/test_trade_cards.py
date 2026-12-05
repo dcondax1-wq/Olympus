@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+os.environ.setdefault("LE_TG_SIMPLE", "0")   # night-tgsimple: these check the w8-tgquiet Telegram path (tg_simple off); tests/test_tg_simple checks the new one
 import shutil
 import struct
 import sys
@@ -247,8 +248,8 @@ def t_summary_cards(tmp):
 def t_day():
     print("5. the day summary: 16:20 ET (half days 13:20), week / month, trades, close setups, 7-day", flush=True)
     from tools import pc_guard as G
-    n1 = ts(2026, 11, 24, 16, 16)
-    check("16:16 ET -> not yet (16:20 now)", not G.day_summary(_snap(n1), n1, {}))
+    n1 = ts(2026, 11, 24, 16, 6)
+    check("16:06 ET -> not yet (16:10 now, night-tgsimple)", not G.day_summary(_snap(n1), n1, {}))
     n2 = ts(2026, 11, 24, 16, 21)
     m = G.day_summary(_snap(n2), n2, {})
     b = m[0]["body"] if m else ""
@@ -266,8 +267,8 @@ def t_day():
               and not G.day_summary(_snap(ts(2026, 11, 27, 12, 0)), ts(2026, 11, 27, 12, 0), {}))
     check("a sent day is not sent again", not G.day_summary(_snap(n2), n2, {m[0]["key"]: 1}) if m else False)
     from engine import notify
-    check("the default time is 16:20 (notify defaults + notify_settings.json)", notify.DEFAULTS["daily_summary_at"] == "16:20"
-          and json.load(open(os.path.join(ROOT, "notify_settings.json")))["daily_summary_at"] == "16:20")
+    check("the default time is 16:10 (notify defaults + notify_settings.json)", notify.DEFAULTS["daily_summary_at"] == "16:10"
+          and json.load(open(os.path.join(ROOT, "notify_settings.json")))["daily_summary_at"] == "16:10")
 
 
 def t_week(tmp):
