@@ -1,6 +1,8 @@
 """No console flashes on Windows (owner 2026-12-03 "black CMDs constantly pop up on my screen").
 
-`import engine.nowindow` once at the top of a BACKGROUND entry point (server.py, the pythonw scheduled-task scripts).
+Importing anything from engine runs auto() (engine/__init__.py): every BACKGROUND python process (pythonw, a detached child,
+a task, a hidden console) is covered; a visible console window (the owner's .bat menus) is left alone. Entry points outside
+engine/ (server.py, tools/*.py that run git) import engine.nowindow at the top.
 On Windows it wraps subprocess.Popen so a child started with no window flags (git, schtasks, tasklist, netsh,
 powershell, python ...) gets CREATE_NO_WINDOW: from a pythonw / hidden parent each such child otherwise opens its
 own black console for a moment. A call that asks for CREATE_NEW_CONSOLE (0x10) or DETACHED_PROCESS (0x8) is left
@@ -53,6 +55,29 @@ def install() -> bool:
         return False
 
 
+def _console_visible() -> bool:
+    """True only when this process sits in a console window the owner can SEE (a .bat / go.py menu window): its children
+    print there and never flash. No console (pythonw, DETACHED_PROCESS children, Task Scheduler) or a hidden one -> False."""
+    try:
+        import ctypes
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        return bool(hwnd) and bool(ctypes.windll.user32.IsWindowVisible(hwnd))
+    except Exception:
+        return False
+
+
+def auto() -> bool:
+    """night-noflash 2026-12-05 (owner: the flashing window is git.exe): install() for every BACKGROUND python process that
+    imports anything from engine (engine/__init__.py calls this), so a detached / pythonw process's git, schtasks, tasklist ...
+    never opens a console. Left off in a visible console window (the owner's .bat menus), where children print into it."""
+    try:
+        if not _is_nt() or _console_visible():
+            return False
+        return install()
+    except Exception:
+        return False
+
+
 def uninstall() -> None:
     """Undo install() (tests)."""
     try:
@@ -63,4 +88,4 @@ def uninstall() -> None:
         pass
 
 
-install()
+auto()

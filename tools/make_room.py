@@ -1179,4 +1179,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    try:  # no black console flashes from its git / mklink children (engine/self_heal starts it detached; night-noflash)
+        sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import engine.nowindow  # noqa: F401
+    except Exception:
+        pass
     raise SystemExit(main())

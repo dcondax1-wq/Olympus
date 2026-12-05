@@ -159,4 +159,8 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    try:  # no black console flashes from its git / ssh children on Windows (engine/nowindow.py, night-noflash)
+        import engine.nowindow  # noqa: F401
+    except Exception:
+        pass
     sys.exit(main())

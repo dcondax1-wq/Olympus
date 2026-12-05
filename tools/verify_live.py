@@ -18,6 +18,16 @@ What it checks (one row each, ONE table, then VERIFIED or PROBLEMS; exit code 0 
 Every request is retried twice with a short backoff; 4 at a time.
 """
 from __future__ import annotations
+try:  # no black console flashes from its git children on Windows (engine/nowindow.py, night-noflash 2026-12-05)
+    import os as _nw_os, sys as _nw_sys
+    _nw_d = _nw_os.path.dirname(_nw_os.path.abspath(__file__))
+    while not _nw_os.path.isfile(_nw_os.path.join(_nw_d, "engine", "nowindow.py")) and _nw_os.path.dirname(_nw_d) != _nw_d:
+        _nw_d = _nw_os.path.dirname(_nw_d)
+    if _nw_d not in _nw_sys.path:
+        _nw_sys.path.append(_nw_d)
+    import engine.nowindow  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 
 import argparse
 import json

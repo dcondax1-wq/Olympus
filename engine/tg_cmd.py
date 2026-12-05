@@ -63,14 +63,14 @@ BACK_AFTER_S = 90.0                     # the "PC is back up" receipt after a /r
 BACK_MAX_S = 30 * 60                    # ... for a command at most this old
 MAX_TEXT = 80
 ALLOW = ("status", "today", "update", "restart", "pause", "resume", "help", "preview", "insta",
-         "accounts", "remove", "removeyes", "keepalive", "alerts", "clock")
+         "accounts", "remove", "removeyes", "keepalive", "alerts", "clock", "flash")
 RM_TTL_S = 120                          # /remove asks first; /removeyes works this long
 TO_CMD = {"status": "status", "update": "update", "restart": "restart", "pause": "pause", "resume": "resume_entries"}
 REFUSED_WORDS = ("kill", "stop", "flatten", "start", "arm", "add_account", "switch", "present", "buy", "sell", "long", "short")
 PAUSE_ARG = re.compile(r"^(tomorrow|\d{1,2}:\d{2}|\d{4}-\d{2}-\d{2})$")
 HELP = ("PC commands (reply here):\n/status - how the bot is doing\n/oflane on|off|status - order flow on the practice (Sim) "
         "account, no real money\n/blitzlane on|off|status - BLITZ on the practice (Sim) account, no real money\n/today - where are we: accounts, $ today, $ left, payouts, open trade, "
-        "setup, news\n/accounts - the accounts, numbered\n/remove <n> - take one off (asks first, never while a trade is open)\n/keepalive [off] - 7-day keep-alive status / off\n/alerts [on|off|test] - phone alerts\n/clock [sync] - PC clock\n/update - install the newest code now (outside 01:50-16:00 ET, "
+        "setup, news\n/accounts - the accounts, numbered\n/remove <n> - take one off (asks first, never while a trade is open)\n/keepalive [off] - 7-day keep-alive status / off\n/alerts [on|off|test] - phone alerts\n/clock [sync] - PC clock\n/flash [fix] - which of our PC tasks flash a black window; fix = run them hidden\n/update - install the newest code now (outside 01:50-16:00 ET, "
         "flat)\n/restart - restart the PC server (your eval comes back armed by itself)\n/pause [HH:MM|tomorrow] - no new entries "
         "until then\n/resume - lift the pause\n/preview - one example of each alert style\n/insta [YYYY-MM-DD] - a green day's Insta card again\nTrading, arming, stop and flatten are never done from Telegram.")
 
@@ -152,6 +152,10 @@ def parse_text(text: str) -> tuple:
         if len(args) > 1 or (args and args[0] not in ("status", "sync")):
             return None, "/clock takes status or sync."
         return {"cmd": "clock", "arg": args[0] if args else "status"}, None
+    if head == "flash":                                       # night-noflash: engine/task_hide
+        if len(args) > 1 or (args and args[0] not in ("check", "fix")):
+            return None, "/flash takes nothing (the check) or fix."
+        return {"cmd": "flash", "arg": args[0] if args else "check"}, None
     if head in ("accounts", "removeyes"):
         return None, f"/{head} takes no words after it."
     if head not in ALLOW:
@@ -247,6 +251,9 @@ def nocmd_reply(c: dict, st: dict, now) -> str:
             return (nocmd.alerts_test() if arg == "test" else nocmd.alerts_switch(arg == "on"))["say"]
         if cmd == "clock":
             return (nocmd.clock_sync() if arg == "sync" else nocmd.clock_status(now))["say"]
+        if cmd == "flash":
+            from . import task_hide
+            return task_hide.text(task_hide.repair(force=True) if arg == "fix" else task_hide.check())
     except Exception as e:  # noqa: BLE001
         return f"/{c.get('cmd')}: error {e.__class__.__name__} (nothing was changed)."
     return "Not a command I take."
@@ -492,7 +499,7 @@ class TgCommands:
             if c.get("cmd") == "blitzlane":          # day-blitz-sim: BLITZ's Sim lane switch file, answered here, never the control path
                 send_reply(token, chat, blitzlane_reply(c["arg"], self.oflane_root, now), mid, self.http)
                 continue
-            if c.get("cmd") in ("accounts", "remove", "removeyes", "keepalive", "alerts", "clock"):   # night-nocmd: answered here
+            if c.get("cmd") in ("accounts", "remove", "removeyes", "keepalive", "alerts", "clock", "flash"):   # night-nocmd: answered here
                 send_reply(token, chat, nocmd_reply(c, st, now), mid, self.http)
                 continue
             if c.get("cmd") == "insta":              # read-only: the saved card, answered here, never through the control path

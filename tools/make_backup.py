@@ -10,6 +10,16 @@ version of a live_model*.json): a PC with that version would keep it as if the o
 python tools/model_versions.py, commit it, run this again. --no-model-check skips it (tools/second_backup.py: the PC's own weekly
 zip of the files it runs, whose list is the one its last code zip brought).
 """
+try:  # no black console flashes from its git children on Windows (engine/nowindow.py, night-noflash 2026-12-05)
+    import os as _nw_os, sys as _nw_sys
+    _nw_d = _nw_os.path.dirname(_nw_os.path.abspath(__file__))
+    while not _nw_os.path.isfile(_nw_os.path.join(_nw_d, "engine", "nowindow.py")) and _nw_os.path.dirname(_nw_d) != _nw_d:
+        _nw_d = _nw_os.path.dirname(_nw_d)
+    if _nw_d not in _nw_sys.path:
+        _nw_sys.path.append(_nw_d)
+    import engine.nowindow  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 import argparse, datetime, hashlib, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

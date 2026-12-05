@@ -80,3 +80,8 @@ side businesses, not the trading bot; PC / secrets, left alone.
 Telegram: `/accounts`, `/remove <n>` then `/removeyes`, `/keepalive [status|off]`, `/alerts [on|off|test]`, `/clock [status|sync]`.
 Page `/add-account/`: Remove button per account (refused while a trade or armed setup is open), a Control list (status, update, restart,
 pause, resume, flatten, stop, kill, keep-alive off / on with phrase, alerts test / on / off, clock check / sync). Nothing arms or starts.
+
+## No console flashes (night-noflash 2026-12-05)
+Telegram `/flash` lists our scheduled tasks (program, hidden or FLASH); `/flash fix` switches ours to a hidden launch (engine/task_hide,
+also once a day by itself from the bot server). Any python process that imports engine gets engine/nowindow (git.exe and friends never open
+a window). One-shot on the PC: tools/bat/NO_FLASH.bat (menu M -> 45; Run as administrator only when it says [ADMIN]).

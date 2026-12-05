@@ -42,6 +42,7 @@ OUR_TASKS = {
     "LiquidityEngineWake": "scripts/schedule_pc.ps1: Mon-Fri 01:30 ET wake",
     "LiquidityEngineSleep": "scripts/schedule_pc.ps1: Mon-Fri 16:35 ET hibernate",
     "OlympusWakeDaily": "tools/pc_always_on.py: daily wake",
+    "OlympusWakeSunday": "tools/pc_always_on.py (older versions): Sunday wake",
     "OlympusClock": "scripts/fix_clock.ps1 (FIX_CLOCK.bat): w32tm /resync every 15 min + boot (SYSTEM)",
     "OlympusWeeklyBackup": "scripts/backup_task.ps1: weekly backup",
     "OlympusAgencyMail": "scripts/agency_mail_task.ps1: agency mail",

@@ -3,7 +3,8 @@ set "LE_HOME=%~dp0"
 if not exist "%~dp0engine\" if exist "%~dp0..\..\engine\" for %%I in ("%~dp0..\..") do set "LE_HOME=%%~fI\"
 rem Liquidity Engine: MONEY ENGINE runner (paper only: it reads public data and writes JSON files, it never trades or touches the bot).
 rem Double-click once to run it now. To run it every 30 minutes with Windows Task Scheduler (one line, run once in a normal Command Prompt):
-rem   schtasks /Create /SC MINUTE /MO 30 /TN "LE Money Engine" /TR "\"C:\path\to\the bot folder\tools\bat\RUN_MONEY.bat\" auto" /F
+rem   schtasks /Create /SC MINUTE /MO 30 /TN "LE Money Engine" /TR "wscript.exe //B //Nologo \"C:\path\to\the bot folder\tools\bat\hidden.vbs\" \"C:\path\to\the bot folder\tools\bat\RUN_MONEY.bat\" auto" /F
+rem (through hidden.vbs: no black window every 30 minutes; the bot also switches an older "LE Money Engine" task to it by itself)
 rem Remove it again:  schtasks /Delete /TN "LE Money Engine" /F
 rem "auto" = no pause at the end (for the scheduler). The result is in money_out\index.json; the Mint page shows it.
 setlocal EnableExtensions
