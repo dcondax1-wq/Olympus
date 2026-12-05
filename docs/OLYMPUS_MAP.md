@@ -116,6 +116,12 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Argo | hera/ | Payout plan |
 | Labyrinth | pnyx/ | Rules and size calculator: eval sizing |
 
+## The NQ Today deck (dash9 2026-12-05)
+
+`nq/index.html` opens on `#tdeck` (`nq/todaydeck.js` + `todaydeck.css`): today's $ (big, counts up), the PC pill (live / slow / off + age), one 3D glass
+panel per account (balance, $ to pass / payout, room to the floor, open trade $ now / at stop / at target), the funded first-payout ring and the 7-day
+rule date. It reads only `window.NQ_DECK` (nq.js: hero / goals / pay / bots models, event `nq:deck`); 3D = the kit's dashfx `glass deep tilt depth`.
+
 ## The NQ home frame (DASH v5, dash-frame 2026-12-03)
 
 **PREVIEW**: `nq/v5.html` is the frame page (`<html data-nqf>`, noindex); `nq/index.html` stays the current page until the owner says "switch to v5".

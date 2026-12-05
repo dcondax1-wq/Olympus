@@ -1,0 +1,146 @@
+/* TODAY DECK (dash9 2026-12-05, owner: "3D effects, 3D dashboard, higher quality ... it looks very boring"): the NQ home's first screen.
+   Money first: today's $ (big, extruded, counts up) over a neon perspective floor, the PC's freshness, then every account as a 3D glass panel
+   (balance, $ to pass / payout, room to the floor, the open trade's $ at stop / at target), then the payout + 7-day rule strip.
+   The kit's dashfx.css does the glass / deep / tilt / depth; this file is the layout + the stage. In <head>: the size is held from the
+   first frame (CLS). Owner palette: black, violet #9d59ee outlines / glow, gold #f1c14b accents, mint #77db89; no brown / olive / cyan.
+   Reduced motion: everything still, final numbers. */
+.tdk {
+  --tdk-violet: #9d59ee; --tdk-gold: #f1c14b; --tdk-mint: #77db89; --tdk-red: #ef5a6a; --tdk-text: #ece8f6; --tdk-muted: #9a94ab;
+  position: relative; isolation: isolate; box-sizing: border-box; margin: 4px 0 18px; padding: 16px 14px 14px; border-radius: 26px;
+  min-height: 640px; overflow: hidden; color: var(--tdk-text);
+  background:
+    radial-gradient(130% 70% at 50% -10%, rgba(157, 89, 238, .30), transparent 60%),
+    radial-gradient(90% 50% at 50% 108%, rgba(157, 89, 238, .22), transparent 70%),
+    linear-gradient(180deg, #0d0817 0%, #050308 55%, #000 100%);
+  border: 1px solid rgba(157, 89, 238, .45);
+  box-shadow: 0 0 0 1px rgba(241, 193, 75, .06) inset, 0 1px 0 rgba(218, 203, 240, .18) inset, 0 24px 60px -24px rgba(157, 89, 238, .65), 0 0 90px -40px rgba(157, 89, 238, .7);
+}
+@media (min-width: 900px) { .tdk { min-height: 520px; padding: 22px 22px 18px; } }
+.tdk *, .tdk *::before, .tdk *::after { box-sizing: border-box; }
+
+/* the stage (CSS only, compositor animations): a neon floor in perspective, a glowing orb behind the number (all decoration, aria-hidden) */
+.tdk-stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.tdk-floor { position: absolute; left: -40%; right: -40%; top: 128px; height: 260px; transform-origin: 50% 0; overflow: hidden;
+  transform: perspective(260px) rotateX(64deg) translateY(var(--tdk-par, 0px)); opacity: .55;
+  -webkit-mask: linear-gradient(180deg, transparent 0%, #000 22%, #000 55%, transparent 100%); mask: linear-gradient(180deg, transparent 0%, #000 22%, #000 55%, transparent 100%); }
+/* the grid lines run toward the viewer: a transform on the inner layer (compositor only: no repaint per frame, the page stays idle) */
+.tdk-floor::before { content: ''; position: absolute; left: 0; right: 0; top: -42px; bottom: 0; will-change: transform;
+  background:
+    repeating-linear-gradient(90deg, rgba(157, 89, 238, .55) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(0deg, rgba(157, 89, 238, .45) 0 1px, transparent 1px 42px);
+  animation: tdk-run 3.6s linear infinite; }
+@keyframes tdk-run { from { transform: translateY(0); } to { transform: translateY(42px); } }
+.tdk-orb { position: absolute; left: 50%; top: 18px; width: 300px; height: 190px; margin-left: -150px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(157, 89, 238, .55), rgba(157, 89, 238, .16) 55%, transparent);
+  filter: blur(8px); animation: tdk-breathe 5s ease-in-out infinite; translate: 0 calc(var(--tdk-par, 0px) * -.6); }
+.tdk[data-tone="up"] .tdk-orb { background: radial-gradient(closest-side, rgba(119, 219, 137, .40), rgba(157, 89, 238, .20) 55%, transparent); }
+.tdk[data-tone="down"] .tdk-orb { background: radial-gradient(closest-side, rgba(239, 90, 106, .32), rgba(157, 89, 238, .18) 55%, transparent); }
+@keyframes tdk-breathe { 50% { transform: scale(1.08); opacity: .8; } }
+.tdk > :not(.tdk-stage) { position: relative; z-index: 1; }
+
+/* the top line: TODAY + the PC pill */
+.tdk-top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.tdk-k { margin: 0; font: 700 12px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .28em; text-transform: uppercase; color: #cdbdf0; text-shadow: 0 0 12px rgba(157, 89, 238, .8); }
+.tdk-pc { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font: 600 12px/1.1 var(--ag-sans, system-ui, sans-serif);
+  border: 1px solid rgba(157, 89, 238, .5); background: rgba(20, 12, 34, .72); color: var(--tdk-text); white-space: nowrap; max-width: 62%; overflow: hidden; text-overflow: ellipsis; }
+.tdk-pc::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tdk-muted); }
+.tdk-pc[data-lv="ok"] { border-color: rgba(119, 219, 137, .55); }
+.tdk-pc[data-lv="ok"]::before { background: var(--tdk-mint); box-shadow: 0 0 8px rgba(119, 219, 137, .9); animation: tdk-ping 2s ease-in-out infinite; }
+.tdk-pc[data-lv="warn"] { border-color: rgba(241, 193, 75, .6); color: #f6dc97; }
+.tdk-pc[data-lv="warn"]::before { background: var(--tdk-gold); }
+.tdk-pc[data-lv="bad"] { border-color: rgba(239, 90, 106, .65); color: #ffc0c8; background: rgba(48, 10, 18, .7); }
+.tdk-pc[data-lv="bad"]::before { background: var(--tdk-red); }
+@keyframes tdk-ping { 50% { opacity: .35; } }
+.tdk-tilt { flex: none; min-height: 44px; min-width: 44px; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(241, 193, 75, .55); background: rgba(241, 193, 75, .08); color: var(--tdk-gold);
+  font: 700 11px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .06em; cursor: pointer; }
+
+/* the money: one huge extruded number */
+.tdk-money { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 0 6px; min-height: 150px; }
+.tdk-big { display: block; font: 800 clamp(56px, 19vw, 92px)/1 var(--ag-num, ui-rounded, system-ui, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -.035em;
+  color: #f4f0ff; transform: perspective(500px) rotateX(14deg); transform-origin: 50% 100%;
+  text-shadow: 0 1px 0 #7d4ac2, 0 2px 0 #6a3dab, 0 3px 0 #573293, 0 4px 0 #45287a, 0 5px 0 #331d5d, 0 10px 18px rgba(0, 0, 0, .85), 0 0 34px rgba(157, 89, 238, .65); }
+.tdk[data-tone="up"] .tdk-big { color: #b9f5c4; text-shadow: 0 1px 0 #5cbf6f, 0 2px 0 #4aa55c, 0 3px 0 #3b8a4b, 0 4px 0 #2d6f3b, 0 5px 0 #1f532b, 0 10px 18px rgba(0, 0, 0, .85), 0 0 36px rgba(119, 219, 137, .6); }
+.tdk[data-tone="down"] .tdk-big { color: #ffc3ca; text-shadow: 0 1px 0 #c94757, 0 2px 0 #ad3a49, 0 3px 0 #8f2e3b, 0 4px 0 #71232e, 0 5px 0 #531921, 0 10px 18px rgba(0, 0, 0, .85), 0 0 34px rgba(239, 90, 106, .55); }
+.tdk[data-state="wait"] .tdk-big, .tdk-big.none { font-size: 34px; letter-spacing: 0; color: #cdbdf0; }
+.tdk[data-pc="bad"] .tdk-big { opacity: .62; filter: saturate(.6); }
+.tdk-sub { margin-top: 12px; font: 600 14px/1.35 var(--ag-sans, system-ui, sans-serif); color: #d7cdea; }
+.tdk-open { display: inline-flex; margin-top: 8px; padding: 6px 12px; border-radius: 999px; font: 800 14px/1 var(--ag-num, system-ui, sans-serif); font-variant-numeric: tabular-nums;
+  color: #1a1206; background: linear-gradient(180deg, #ffd978, var(--tdk-gold)); box-shadow: 0 0 22px rgba(241, 193, 75, .55), 0 1px 0 rgba(255, 255, 255, .5) inset; }
+.tdk-open[hidden] { display: none; }
+
+/* the accounts: a 2-column stack of 3D glass panels (an account in a trade takes the whole row) */
+.tdk-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; gap: 10px; margin-top: 10px; perspective: 900px; }
+.tdk-card { position: relative; min-width: 0; min-height: 124px; padding: 11px 11px 10px; border-radius: 18px; display: flex; flex-direction: column; gap: 4px;
+  background: linear-gradient(160deg, rgba(36, 22, 60, .92), rgba(10, 6, 18, .94) 60%, rgba(4, 2, 8, .96)); border: 1px solid rgba(157, 89, 238, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tdk-card > * { position: relative; z-index: 1; }
+/* every looping motion (the edge light, the floor, the orb, the live dot) waits until the page's own idle-time work is done: todaydeck.js adds
+   .fx with the kit ~1 s after load (looping paint starved the page's requestIdleCallback cards: the chart came 2 s late) */
+.tdk:not(.fx) .tdk-card::before, .tdk:not(.fx) .tdk-floor::before, .tdk:not(.fx) .tdk-orb, .tdk:not(.fx) .tdk-pc::before { animation-play-state: paused; }
+.tdk-card.tdk-in { grid-column: 1 / -1; border-color: rgba(241, 193, 75, .7); }
+.tdk-card.tdk-in::after { background: linear-gradient(115deg, transparent 32%, rgba(241, 193, 75, .10) 46%, transparent 58%) no-repeat; background-size: 260% 100%; }
+.tdk-card.old, .tdk-card.none { opacity: .78; }
+.tdk-card.plan { min-height: 0; border-style: dashed; border-color: rgba(157, 89, 238, .45); }
+.tdk-card.plan .tdk-goal { font-size: 12.5px; }
+.tdk-ct { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.tdk-dot { flex: none; margin-top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--tdk-muted); }
+.tdk-dot.live { background: var(--tdk-mint); box-shadow: 0 0 10px var(--tdk-mint); }
+.tdk-dot.stale { background: var(--tdk-gold); box-shadow: 0 0 8px var(--tdk-gold); }
+.tdk-dot.old, .tdk-dot.off { background: #6d6680; }
+.tdk-nm { font: 700 13.5px/1.15 var(--ag-sans, system-ui, sans-serif); color: #fff; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.tdk-stg { margin-left: auto; flex: none; padding: 2px 7px; border-radius: 999px; font: 800 9.5px/1.3 var(--ag-sans, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tdk-gold); border: 1px solid rgba(241, 193, 75, .5); }
+.tdk-bal { font: 800 22px/1.05 var(--ag-num, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: #fff; letter-spacing: -.01em; text-shadow: 0 0 16px rgba(157, 89, 238, .55); margin-top: 2px; }
+.tdk-bk { font: 500 10.5px/1.2 var(--ag-sans, system-ui, sans-serif); color: var(--tdk-muted); }
+.tdk-goal { font: 800 13px/1.2 var(--ag-num, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: var(--tdk-gold); text-shadow: 0 0 10px rgba(241, 193, 75, .35); }
+.tdk-goal.ready { color: var(--tdk-mint); text-shadow: 0 0 10px rgba(119, 219, 137, .45); }
+.tdk-room { margin-top: auto; }
+.tdk-rbar { position: relative; display: block; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(72, 48, 129, .45); box-shadow: 0 0 0 1px rgba(157, 89, 238, .3) inset; }
+.tdk-rbar > i { position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(var(--v, 0)); transition: transform 1.1s cubic-bezier(.2, .8, .2, 1);
+  background: linear-gradient(90deg, #3f8f52, var(--tdk-mint)); box-shadow: 0 0 10px rgba(119, 219, 137, .7); }
+.tdk-rbar.warn > i { background: linear-gradient(90deg, #b88a1f, var(--tdk-gold)); box-shadow: 0 0 10px rgba(241, 193, 75, .7); }
+.tdk-rbar.bad > i { background: linear-gradient(90deg, #a1293a, var(--tdk-red)); box-shadow: 0 0 10px rgba(239, 90, 106, .7); }
+.tdk-rt { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; font: 600 10.5px/1.2 var(--ag-sans, system-ui, sans-serif); color: var(--tdk-muted); font-variant-numeric: tabular-nums; }
+.tdk-rt b { color: #d9d2e8; font-weight: 700; }
+.tdk-tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.tdk-tr > span { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 12px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(157, 89, 238, .35);
+  font: 600 10px/1.1 var(--ag-sans, system-ui, sans-serif); color: var(--tdk-muted); text-transform: uppercase; letter-spacing: .06em; }
+.tdk-tr > span b { font: 800 15px/1.1 var(--ag-num, system-ui, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; color: #fff; }
+.tdk-tr .now b { color: var(--tdk-gold); }
+.tdk-tr .stop b { color: #ff9aa6; }
+.tdk-tr .tgt b { color: var(--tdk-mint); }
+.tdk-side { font: 800 10.5px/1 var(--ag-sans, system-ui, sans-serif); letter-spacing: .1em; color: var(--tdk-gold); }
+.tdk-none { font: 500 11.5px/1.3 var(--ag-sans, system-ui, sans-serif); color: var(--tdk-muted); }
+
+/* the payout + 7-day strip */
+.tdk-ms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.tdk-ms:empty { display: none; }
+.tdk-m { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 10px; border-radius: 16px; background: rgba(12, 7, 22, .85); border: 1px solid rgba(157, 89, 238, .45); }
+.tdk-m:only-child { grid-column: 1 / -1; }
+.tdk-m.warn { border-color: rgba(241, 193, 75, .7); box-shadow: 0 0 18px -6px rgba(241, 193, 75, .6); }
+.tdk-ring { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--tdk-gold) calc(var(--v, 0) * 1turn), rgba(72, 48, 129, .55) 0); -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 70%); mask: radial-gradient(closest-side, transparent 68%, #000 70%);
+  filter: drop-shadow(0 0 6px rgba(241, 193, 75, .55)); }
+.tdk-mi { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(157, 89, 238, .7); font: 800 15px/1 var(--ag-num, system-ui, sans-serif); color: #fff; box-shadow: 0 0 14px rgba(157, 89, 238, .5) inset; }
+.tdk-m.warn .tdk-mi { border-color: var(--tdk-gold); color: var(--tdk-gold); }
+.tdk-mt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font: 600 10px/1.2 var(--ag-sans, system-ui, sans-serif); color: var(--tdk-muted); letter-spacing: .05em; text-transform: uppercase; }
+.tdk-mt b { font: 800 13.5px/1.15 var(--ag-num, system-ui, sans-serif); font-variant-numeric: tabular-nums; color: #fff; letter-spacing: 0; text-transform: none; }
+.tdk-mt small { font: 500 10.5px/1.2 var(--ag-sans, system-ui, sans-serif); text-transform: none; letter-spacing: 0; color: #c9c0db; }
+.tdk-honest { margin: 10px 2px 0; font: 500 12px/1.4 var(--ag-sans, system-ui, sans-serif); color: #d7cdea; }
+.tdk-honest:empty { display: none; }
+
+/* the first load: the panels rise in one after another (transform + opacity only) */
+.tdk.in .tdk-card { animation: tdk-rise .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes tdk-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+/* the skeleton before the PC's report */
+.tdk-skel { min-height: 124px; border-radius: 18px; background: linear-gradient(100deg, rgba(36, 22, 60, .5) 30%, rgba(157, 89, 238, .18) 50%, rgba(36, 22, 60, .5) 70%); animation: tdk-shim 1.6s ease-in-out infinite; border: 1px solid rgba(157, 89, 238, .3); }
+@keyframes tdk-shim { 50% { opacity: .5; } }
+
+/* phones: the header above the deck stays one compact block (its subtitle is the deck's job now): the money reaches the first screen */
+@media (max-width: 520px) { main#app > header.top .brand .sub { display: none; } }
+@media (max-width: 360px) { .tdk-grid, .tdk-ms { grid-template-columns: 1fr; } .tdk-card.tdk-in { grid-column: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .tdk-floor::before, .tdk-orb, .tdk-pc[data-lv="ok"]::before, .tdk-skel, .tdk.in .tdk-card { animation: none; }
+  .tdk-rbar > i { transition: none; }
+}
+html.lite .tdk-floor::before, html.lite .tdk-orb { animation: none; }

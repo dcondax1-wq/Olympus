@@ -76,7 +76,7 @@ window.addEventListener('nq-refresh', () => refresh(true));
 const card = document.getElementById('chartCard');
 // day-poseidon: the card now sits right under the hero, so the view waits for the page's load (the hero's $ paints first: LCP)
 const watch = () => { if (card && typeof IntersectionObserver === 'function') {
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadView(); } }, { rootMargin: '400px 0px' });
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadView(); } }, { rootMargin: '1200px 0px' });   // dash9: the Today deck (~780 px) now sits above: the same "near" as before it
   io.observe(card);
 } };
 const watchIdle = () => (typeof requestIdleCallback === 'function' ? requestIdleCallback(watch, { timeout: 2500 }) : setTimeout(watch, 1500));   // idle: the effects kit (vault) gets its turn too

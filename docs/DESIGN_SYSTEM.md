@@ -105,14 +105,16 @@ the drawn vault. The 3D import waits for load + idle, so no long task over 200 m
 ## 7. Dashboard FX (olympus/dashfx.js)
 
 The one-tag "3D + glow" layer for every dashboard (owner 2026-11-20: "it needs some 3D, it needs some effects"): `dashfx.css` in `<head>` +
-`<script src="../olympus/dashfx.js?v=d1" defer>`, then data attributes. Palette **OLYMPUS NIGHT** (`--dfx-*`, zero specificity): black base,
+`<script src="../olympus/dashfx.js?v=d2" defer>`, then data attributes. Palette **OLYMPUS NIGHT** (`--dfx-*`, zero specificity): black base,
 near-black violet cards `#16131e -> #020204`, violet outlines `#3e255e`, violet glow `#9d59ee`, lavender `#dacbf0`, gold `#f1c14b` only as a small
 bright accent, mint `#77db89` profit, red `#ef4444` loss. Demo: `/olympus/dashfx-lab.html`; full guide: `research/handoff/2026-11-20/fx/DASHFX_API.md`.
 
 | `data-dfx` | Effect |
 |---|---|
 | `glass` | near-black violet card, slow violet / gold edge light (paused off screen) |
-| `tilt` | gentle 3D lean (pointer; the phone's tilt only if already allowed) |
+| `tilt` | gentle 3D lean (pointer; a finger press leans it toward the touch (dash9); the phone's tilt only if already allowed) |
+| `deep` | (dash9) real depth on a glass card: layered shadows, lit top edge, inner glow, a sheen that slides with the lean (CSS only) |
+| `depth` | (dash9) leans back entering / leaving the screen, upright at the centre: a 3D stack while scrolling (`data-dfx-depth` = max deg, default 9) |
 | `reveal` | below-the-fold sections rise in (translate + fade) |
 | `roll` | the number counts up when seen, final text exact |
 | `spark` | an SVG line glows with a gradient area under it |

@@ -428,7 +428,7 @@ function renderV4(home, file, nowS) {
     else if (!V4.payP) {
       V4.payP = true;
       window.addEventListener('nq-payready', () => { V4.pay = window.NQ_PAYREADY || null; if (S.ready) renderDesk(); }, { once: true });
-      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=7', import.meta.url).href; document.head.appendChild(t);
+      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=8', import.meta.url).href; document.head.appendChild(t);
     }
   }
   const rows = (S.lite && S.lite.mf && Array.isArray(S.lite.mf.a)) ? S.lite.mf.a : [], eq = {};
@@ -442,6 +442,8 @@ function renderV4(home, file, nowS) {
     const B = D.thinking(home, S.news, file, nowS, chart, S.brief);
     const H = D.hero(A, list, B, home, nowS, S.demo); window.NQ_HERO = H;   // BRIEF ME reads the hero's own model
     D.draw.hero($('hero'), H);
+    window.NQ_DECK = { hero: H, goals: list, pay, bots: B };   // dash9: the 3D Today deck (todaydeck.js) reads the SAME models, never a 2nd feed read
+    try { dispatchEvent(new CustomEvent('nq:deck')); } catch (_) { /* the deck asks again on its next tick */ }
     if (!S.scene3 && $('heroScene')) S.scene3 = D.heroScene($('heroScene'), heroBars) || true;
     else if (S.scene3 && S.scene3.redraw) S.scene3.redraw();
   } catch (_) { /* the rest of the page still draws */ }

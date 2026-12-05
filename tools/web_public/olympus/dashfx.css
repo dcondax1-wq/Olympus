@@ -69,6 +69,29 @@
 [data-dfx~="bar"].dfx-full > .dfx-bar-fill { background: linear-gradient(90deg, var(--dfx-glow), var(--dfx-gold)); box-shadow: 0 0 14px color-mix(in srgb, var(--dfx-gold) 60%, transparent); }
 [data-dfx~="bar"].dfx-anim > .dfx-bar-fill { transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
 
+/* ---------------------------------------------------------------- deep (dash9 2026-12-05): real depth on a glass card, CSS only. Layered shadows (contact + violet
+   lift + far glow), a lit top edge, an inner glow, and a specular sheen that slides with the card's lean (--dfx-ry / --dfx-dx from tilt / depth). */
+[data-dfx~="deep"] {
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, var(--dfx-hi) 22%, transparent) inset,
+    0 0 0 1px color-mix(in srgb, var(--dfx-glow) 30%, transparent) inset,
+    0 -18px 40px -26px color-mix(in srgb, var(--dfx-glow) 55%, transparent) inset,
+    0 2px 3px rgba(0, 0, 0, .55),
+    0 14px 28px -10px rgba(0, 0, 0, .8),
+    0 22px 44px -18px color-mix(in srgb, var(--dfx-glow) 55%, transparent);
+}
+[data-dfx~="deep"]::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: linear-gradient(115deg, transparent 32%, color-mix(in srgb, var(--dfx-hi) 9%, transparent) 46%, transparent 58%) no-repeat;
+  background-size: 260% 100%;
+  background-position: calc(50% - var(--dfx-sheen, 0) * 40%) 0;
+}
+
+/* ---------------------------------------------------------------- depth (dash9): the card leans back as it enters / leaves the screen and stands up at the centre,
+   so a column of cards reads as a 3D stack while scrolling (works on a phone: no pointer, no motion permission). dashfx.js sets --dfx-dx / --dfx-dz. */
+[data-dfx~="depth"] { transform: perspective(1000px) rotateX(var(--dfx-dx, 0deg)) translateZ(var(--dfx-dz, 0px)); transform-origin: 50% 50%; will-change: transform; }
+[data-dfx~="depth"][data-dfx~="tilt"] { transform: perspective(900px) rotateX(calc(var(--dfx-rx, 0deg) + var(--dfx-dx, 0deg))) rotateY(var(--dfx-ry, 0deg)) translateZ(var(--dfx-dz, 0px)); transform-style: preserve-3d; }
+
 /* ---------------------------------------------------------------- bg: the aurora / particle canvas behind the content */
 canvas.dfx-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
 canvas.dfx-bg.dfx-in-box { position: absolute; width: 100%; height: 100%; }
@@ -77,7 +100,8 @@ canvas.dfx-bg-aurora { filter: blur(6px); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-dfx~="glass"]::before { animation: none; }
-  [data-dfx~="tilt"] { transform: none; }
+  [data-dfx~="tilt"], [data-dfx~="depth"], [data-dfx~="depth"][data-dfx~="tilt"] { transform: none; }
+  [data-dfx~="deep"]::after { background-position: 50% 0; }
   [data-dfx~="reveal"].dfx-pre { opacity: 1; translate: none; }
   [data-dfx~="reveal"].dfx-in, [data-dfx~="bar"].dfx-anim > .dfx-bar-fill { transition: none; }
 }
