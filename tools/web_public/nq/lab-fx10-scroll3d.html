@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll 3D lab</title>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o7"><link rel="stylesheet" href="../olympus/dashfx.css?v=d2">
+<link rel="stylesheet" href="../olympus/scroll3d.css?v=1">
+<style>
+body{background:#000;color:#ece8f6;margin:0;font-family:-apple-system,system-ui,sans-serif;overflow-x:hidden}
+.w{padding:0 16px 80px;max-width:430px;margin:0 auto}
+.hero{height:560px;margin-top:12px;border-radius:26px;border:1px solid rgba(157,89,238,.5);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+ background:radial-gradient(120% 70% at 50% 0,rgba(157,89,238,.4),transparent 60%),linear-gradient(#0d0817,#000);box-shadow:0 24px 60px -24px rgba(157,89,238,.7)}
+.hero small{color:#9a94ab;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.big{font-size:64px;font-weight:800;color:#77db89;margin:10px 0;text-shadow:0 0 24px rgba(119,219,137,.5)}
+.sec{margin:26px 0;padding:20px;border-radius:22px;border:1px solid rgba(157,89,238,.45);background:linear-gradient(160deg,rgba(157,89,238,.16),rgba(0,0,0,.9));box-shadow:0 18px 40px -22px rgba(157,89,238,.8)}
+.sec h2{margin:0 0 6px;font-size:14px;color:#f1c14b;letter-spacing:.1em;text-transform:uppercase}
+.sec p{margin:0;color:#c9c2da;font-size:15px;line-height:1.5}
+.num{font-size:54px;font-weight:800;color:#f1c14b;line-height:1.1}
+.zone{text-align:center;padding:50px 0}
+.orb{width:180px;height:180px;margin:0 auto;border-radius:50%;background:radial-gradient(closest-side,rgba(157,89,238,.7),transparent)}
+</style></head><body>
+<div class="w" data-s3d-stage>
+ <div class="hero" data-s3d-hero><small>Today</small><div class="big">+$1,284</div><small>3 trades, all green</small></div>
+ <div class="zone"><div class="orb" data-s3d-depth="0.3"></div></div>
+ <div class="zone"><small style="color:#9a94ab;font-size:13px">NET THIS MONTH</small><br><span class="num" data-s3d-zoom="2.2">$8,940</span></div>
+ <div class="sec" data-s3d><h2>Builder 50K</h2><p>Balance $52,310. $1,690 to pass. Room to the floor $2,100.</p></div>
+ <div class="sec" data-s3d><h2>ATLAS 25K</h2><p>Balance $25,640. Payout window opens in 4 days.</p></div>
+ <div class="zone"><small style="color:#9a94ab;font-size:13px">WIN RATE</small><br><span class="num" style="color:#77db89" data-s3d-zoom>71%</span></div>
+ <div class="sec" data-s3d><h2>Last 7 days</h2><p>5 green, 1 red, 1 flat. Biggest win $612, biggest loss -$240.</p></div>
+ <div class="sec" data-s3d><h2>Next</h2><p>Payout rule check, then the Monday plan.</p></div>
+ <div class="sec" data-s3d><h2>Risk</h2><p>Stops sit 1 tick beyond the sweep extreme.</p></div>
+</div>
+<script>if(location.search.indexOf('nocss')>-1){var cs=CSS.supports.bind(CSS);CSS.supports=function(a){return /animation-timeline/.test(a)?false:cs.apply(null,arguments)}}</script>
+<script src="../olympus/scroll3d.js?v=1"></script></body></html>

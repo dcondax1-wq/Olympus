@@ -69,6 +69,7 @@
     var c = el('article', 'tdk-card' + (tr ? ' tdk-in' : '') + (a.has ? '' : ' none') + (a.old ? ' old' : ''));
     c.setAttribute('data-dfx', 'glass deep tilt depth'); c.setAttribute('data-dfx-depth', '7'); c.style.setProperty('--i', i);
     c.setAttribute('data-key', a.key || '');
+    c.setAttribute('data-zoom', ''); c.setAttribute('data-zoom-title', a.name || 'Account'); c.tabIndex = 0;   // fx10: a tap zooms the panel open (olympus/zoomnav.js)
     var top = el('div', 'tdk-ct'), dot = el('i', 'tdk-dot ' + (a.dot || 'off')); dot.setAttribute('aria-hidden', 'true');
     top.appendChild(dot); top.appendChild(el('b', 'tdk-nm', a.name || 'Account'));
     if (a.stage) top.appendChild(el('span', 'tdk-stg', a.stage));
@@ -100,7 +101,7 @@
     c.setAttribute('aria-label', (a.name || 'Account') + ': ' + (a.has ? (a.old ? 'last known ' : '') + (a.balKey || 'balance') + ' ' + (a.balText || '-') + ', ' + (a.goalText || 'no goal') +
       (num(a.room) !== null ? ', ' + usd(a.room) + ' room to the floor' : '') : 'no PC numbers yet') +
       (tr ? '; in a ' + (tr.side || '') + ' trade, ' + usd(tr.now, true) + ' now' + (tr.stop !== null ? ', ' + usd(tr.stop, true) + ' at the stop' : '') + (tr.tgt !== null ? ', ' + usd(tr.tgt, true) + ' at the target' : '') : ''));
-    c.setAttribute('role', 'group');
+    c.setAttribute('role', 'button');
     return c;
   }
 
@@ -142,7 +143,13 @@
     pcPill(H);
     var big = $('tdkBig');
     if (big) {
-      if (H.today === null || H.today === undefined) { S.shown = null; big.textContent = 'No report yet'; big.className = 'tdk-big none'; }
+      var N3 = window.OlyNum;
+      if (H.today === null || H.today === undefined) { S.shown = null; if (big.hasAttribute('data-num3d')) { big.removeAttribute('data-num3d'); big.__n3 = null; } big.textContent = 'No report yet'; big.className = 'tdk-big none'; }
+      else if (N3 && !still && !(N3.off && N3.off()) && num(H.today) !== null) {   // fx10: the odometer (olympus/num3d.js, loaded on idle): digits roll, mint up / red down
+        big.classList.remove('none'); big.classList.add('tdk-big'); S.shown = H.today;
+        big.setAttribute('data-num3d-sign', ''); big.setAttribute('data-num3d-dec', Math.round(H.today) === H.today ? '0' : '2'); N3.set(big, H.today);
+        if (!big.__n3w) N3.scan(big.parentNode);
+      }
       else { big.className = 'tdk-big'; countTo(big, H.today, H.todayText); }
     }
     var sub = $('tdkSub');

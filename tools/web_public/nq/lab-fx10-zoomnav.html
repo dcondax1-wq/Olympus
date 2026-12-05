@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zoomnav lab</title><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="../olympus/olympus.css?v=o7"><link rel="stylesheet" href="../olympus/agora.css?v=a11"><link rel="stylesheet" href="nq.css?v=a13">
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="todaydeck.css?v=1">
+<link rel="stylesheet" href="../olympus/zoomnav.css?v=1">
+<style>
+html,body{margin:0;background:#000;color:#ece8f6;font:15px/1.4 system-ui,sans-serif}
+main{padding:14px 14px 90px;max-width:430px;margin:0 auto}
+.s{margin:0 0 16px;padding:16px;border-radius:22px;border:1px solid rgba(157,89,238,.5);background:linear-gradient(180deg,#0f0919,#050308)}
+.s h2{margin:0 0 10px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#cdbdf0}
+.big{font:800 54px/1 ui-rounded,system-ui;letter-spacing:-.03em;color:#77db89;text-shadow:0 0 24px rgba(119,219,137,.4)}
+.acc{display:block;margin:10px 0 0;padding:14px;border-radius:18px;border:1px solid rgba(157,89,238,.55);background:rgba(20,12,34,.8);box-shadow:0 0 22px -6px rgba(157,89,238,.7)}
+.acc b{display:block;font-size:13px;color:#cdbdf0;letter-spacing:.06em}.acc span{font:800 28px/1.2 ui-rounded,system-ui}
+.up{color:#77db89}.dn{color:#ef5a6a}.gd{color:#f1c14b}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(157,89,238,.2)}
+.bar{height:10px;border-radius:6px;background:linear-gradient(90deg,#9d59ee,#f1c14b);margin:8px 0}
+</style></head>
+<body><main data-zoom-root>
+<section class="s" data-zoom-section="Today"><h2>Today</h2><div class="big">+$412</div><p style="color:#9a94ab;margin:8px 0 0">2 trades, both closed. PC fresh 2 min ago.</p></section>
+<section class="s" data-zoom-section="Accounts"><h2>Accounts</h2>
+ <div class="acc" data-zoom data-zoom-title="Builder 50K"><b>BUILDER 50K</b><span class="up">$51,208</span><div class="bar" style="width:72%"></div><small style="color:#9a94ab">$792 to pass</small>
+  <template data-zoom-detail><div class="s"><h2>Balance</h2><div class="big">$51,208</div></div><div class="s"><h2>Room to the floor</h2><div class="row"><span>Floor</span><b>$48,000</b></div><div class="row"><span>Room</span><b class="gd">$3,208</b></div></div><div class="s"><h2>Open trade</h2><div class="row"><span>At stop</span><b class="dn">-$180</b></div><div class="row"><span>At target</span><b class="up">+$1,440</b></div></div><div class="s"><h2>Last 5 days</h2><div class="row"><span>Mon</span><b class="up">+$220</b></div><div class="row"><span>Tue</span><b class="dn">-$140</b></div><div class="row"><span>Wed</span><b class="up">+$640</b></div></div></template></div>
+ <div class="acc" data-zoom data-zoom-title="ATLAS 25K"><b>ATLAS 25K</b><span class="gd">$25,640</span><div class="bar" style="width:40%"></div><small style="color:#9a94ab">$1,360 to payout</small>
+  <template data-zoom-detail><div class="s"><h2>Balance</h2><div class="big gd">$25,640</div></div><div class="s"><h2>Payout</h2><div class="row"><span>Needed</span><b>$1,360</b></div></div></template></div>
+</section>
+<section class="s" data-zoom-section="Week"><h2>This week</h2><div class="row"><span>Mon</span><b class="up">+$220</b></div><div class="row"><span>Tue</span><b class="dn">-$140</b></div><div class="row"><span>Wed</span><b class="up">+$640</b></div><div class="row"><span>Thu</span><b class="up">+$180</b></div></section>
+<section class="s" data-zoom-section="Rules"><h2>Payout rules</h2><div class="row"><span>7-day rule</span><b class="gd">4 of 7</b></div><div class="row"><span>Best day cap</span><b>30%</b></div><div class="bar" style="width:57%"></div></section>
+<section class="s" data-zoom-section="Plan"><h2>Plan</h2><p>Paper only. Next: pass the Builder 50K.</p></section>
+</main>
+<script src="../olympus/zoomnav.js?v=1"></script>
+</body></html>

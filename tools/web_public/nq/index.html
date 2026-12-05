@@ -66,14 +66,14 @@
   <!-- dash9 2026-12-05 (owner: "3D dashboard, higher quality ... it looks very boring"): TODAY DECK, the one "Today" screen, money first.
        todaydeck.js draws it from window.NQ_DECK (nq.js: the hero / goals / payout models of the page's ONE feed read); the kit's dashfx does the 3D. -->
   <section class="tdk" id="tdeck" aria-labelledby="tdkH" data-state="wait" data-tone="none">
-    <div class="tdk-stage" aria-hidden="true"><i class="tdk-orb"></i><i class="tdk-floor"></i></div>
+    <div class="tdk-stage" aria-hidden="true"><i class="tdk-orb"></i><i class="tdk-floor"></i><div class="h3d" data-hero3d="bg" aria-hidden="true"></div></div><!-- fx10: the 3D candle towers behind the money (nq/hero3d.js via olympus/fx10.js, only when on screen; never on LITE) -->
     <div class="tdk-top"><h2 class="tdk-k" id="tdkH">Today</h2><button type="button" class="tdk-tilt" id="tdkTilt" hidden>Tilt 3D</button><span class="tdk-pc" id="tdkPc" data-lv="wait" role="status">PC: checking...</span></div>
     <div class="tdk-money"><b class="tdk-big" id="tdkBig">Loading</b><span class="tdk-open" id="tdkOpen" hidden></span><span class="tdk-sub" id="tdkSub">Reading the PC's report...</span></div>
     <div class="tdk-grid" id="tdkGrid" role="group" aria-label="Each account: balance, $ to pass or payout, room to the floor, the open trade"><i class="tdk-skel"></i><i class="tdk-skel"></i><i class="tdk-skel"></i><i class="tdk-skel"></i></div>
     <div class="tdk-ms" id="tdkMs" role="group" aria-label="Payout and the 7-day rule"></div>
     <p class="tdk-honest" id="tdkHonest"></p>
   </section>
-  <script defer src="todaydeck.js?v=1"></script>
+  <script defer src="todaydeck.js?v=2"></script>
   <section class="opb" id="opBanner" role="alert" hidden></section>
   <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
        bar, the next entry window per bot, the Market Brain's range + 2 likeliest levels + next news (with their hit rate), one "what to do" line.
@@ -135,6 +135,7 @@
 
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <p id="src" class="note" data-truth="source"></p>
+  <div class="czm-slot" data-chartzoom data-title="NQ zoom chart" style="min-height:470px"></div><!-- fx10: the zoom chart (nq/chartzoom.js, loaded only near the screen): pinch / wheel / double-tap zoom, gold crosshair, 3D floor -->
   <section class="ag-card card bp" id="battle" aria-labelledby="battleH" hidden></section>
   <details class="nq-fold bp-drawer" id="alertsDrawer" hidden></details>
   <section class="ag-card card wa" id="waCard" aria-labelledby="waH" hidden></section>
@@ -307,6 +308,7 @@
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q9" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=4" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){import('../pillars/hero.js?v=c12e6m').catch(function(){})},400)})</script>
+<script defer src="../olympus/fx10.js?v=1" data-fx="atmos scroll3d zoomnav num3d hero3d chartzoom" data-page="nq"></script><!-- fx10 (owner 12-05 "more 3D, zoom in and out"): every module after load, on idle -->
 <script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=1" media="print" onload="this.media='all'"><script src="weekahead.js?v=2" defer></script>
 <link rel="stylesheet" href="biascard.css?v=2" media="print" onload="this.media='all'"><script defer src="biascard.js?v=2"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
 </body>

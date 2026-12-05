@@ -213,6 +213,7 @@
   var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=8'; ar.defer = true; d.body.appendChild(ar);   /* the 6 arenas' live lines + Everything else */
   var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; d.head.appendChild(dl);
   var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
+  var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */
 })();</script>
 <script>(function () { /* day-pillars2: the Four Pillars hero's look + live module (after the page; GATE_BASE = the site root here or at olympus-live.html) */
   var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'pillars/hero.css?v=c2'; d.head.appendChild(l);

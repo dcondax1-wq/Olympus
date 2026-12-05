@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Lab: chartzoom</title>
+<link rel="stylesheet" href="chartzoom.css?v=1">
+<style>html,body{margin:0;background:#000;color:#ece8f6;font-family:system-ui,-apple-system,sans-serif}main{max-width:520px;margin:0 auto;padding:14px 16px 40px}h1{font-size:18px;color:#f1c14b;margin:4px 0 10px}p{color:#9b8fb5;font-size:13px}</style>
+</head><body><main>
+<h1>Zoom chart (lab)</h1>
+<div data-chartzoom data-title="NQ 5-minute"></div>
+<p>Sample bars made up for this lab (a seeded random walk). On the real page the bars come from the NQ chart's own data.</p>
+</main>
+<script src="chartzoom.js?v=1"></script>
+<script>
+(function () {
+  var s = 7, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, c = [], p = 21040, t = Date.UTC(2026, 11, 3, 4, 0) / 1000;
+  for (var i = 0; i < 288; i++) { var o = p, d = (r() - 0.48) * 9 + Math.sin(i / 22) * 2.2, cl = o + d, h = Math.max(o, cl) + r() * 5, l = Math.min(o, cl) - r() * 5;
+    c.push({ time: t + i * 300, open: o, high: h, low: l, close: cl, volume: Math.round(300 + r() * 900 * (1 + (i % 96 < 20 || i % 96 > 80 ? 0 : 1.2))) }); p = cl; }
+  var last = c[c.length - 1].close;
+  CHARTZOOM.mount(); var el = document.querySelector('[data-chartzoom]');
+  el.chartzoom.setData({ sample: true, candles: c, lines: [{ kind: 'entry', price: last - 14, title: 'Entry' }, { kind: 'stop', price: last - 31, title: 'Stop' }, { kind: 'target', price: last + 38, title: 'Target' }] });
+  window.__cz = el.chartzoom;
+})();
+</script></body></html>

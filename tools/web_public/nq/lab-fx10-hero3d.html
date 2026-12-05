@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lab: hero3d</title>
+<link rel="stylesheet" href="../olympus/olympus.css?v=o7"><link rel="stylesheet" href="../olympus/agora.css?v=a11"><link rel="stylesheet" href="nq.css?v=a13">
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="todaydeck.css?v=1"><link rel="stylesheet" href="hero3d.css?v=1">
+<style>body{background:#000;margin:0}main{padding:12px 16px}</style>
+</head><body><main>
+  <section class="tdk" id="tdeck" style="min-height:0">
+    <div class="tdk-top"><h2 class="tdk-k">Today</h2><span class="tdk-pc" data-lv="ok">LAB · sample bars (worlds_bars.json)</span></div>
+    <div class="h3d" data-hero3d data-src="worlds_bars.json" id="h3"></div>
+    <p class="tdk-honest">Lab page: ?trade=1 draws a sample open trade, ?h3d=css forces the fallback, ?h3d=force skips the speed check.</p>
+  </section>
+</main>
+<script>
+// sample trade for the lab only (a real page gets it from window.NQ_DECK.bots[].inTrade)
+if (/trade=1/.test(location.search)) window.NQ_DECK = { bots: [{ id: 'lit', inTrade: { side: 'LONG', entry: 27320.5, stop: 27288, target: 27455 } }] };
+if (/idle=1/.test(location.search)) document.getElementById('h3').removeAttribute('data-src');
+</script>
+<script defer src="hero3d.js?v=1"></script>
+</body></html>

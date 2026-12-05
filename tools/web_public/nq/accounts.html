@@ -36,6 +36,7 @@
   <p class="ac-sum" id="sum"></p>
   <div class="ac-tot" id="tot" aria-label="All accounts together" hidden></div>
   <section class="pr-card" id="prCard" aria-label="Payout readiness: each account against every MFFU limit" hidden></section>
+  <div id="a3Host" class="a3-host" data-label="Accounts" hidden></div><!-- fx10: the 3D account carousel (olympus/acct3d.js via fx10.js, from NQ_ACCOUNTS' own model); swipe, tap the front card to zoom in -->
   <div id="cards" class="ac-cards" aria-label="Each account"></div>
 
   <section id="pnlcal" aria-label="P&L calendar"></section>
@@ -50,6 +51,7 @@
 </main>
 <script type="module" src="accounts.js?v=11e6m"></script><script type="module" src="pnlcal.js?v=1"></script><script type="module" src="payfan.js?v=3"></script><!-- team-payfan: payout fan chart per account (mounts itself above the ROI card) -->
 <script>addEventListener('load', function () { setTimeout(function () { import('../pillars/nightfx.js?v=h1').then(function (m) { m.mount(); }).catch(function () {}); import('../pillars/livefx.js?v=h1').then(function (m) { m.watch(); }).catch(function () {}); }, 700); });</script><!-- day-pillars2 quality pass: the particle field + number glow on change (after the page) -->
+<script defer src="../olympus/fx10.js?v=1" data-fx="zoomnav acct3d" data-page="accounts"></script>
 <script src="nqnav.js?v=7e6" defer></script>
 </body>
 </html>
