@@ -1495,6 +1495,10 @@ def run_switcher(br, url):
     p.mouse.click(cx, cy)
     p.wait_for_function("document.getElementById('nxRoot').classList.contains('on')", timeout=30000)
     p.wait_for_timeout(450)
+    try:  # 2026-12-06: the 3D globe makes the software-GL test browser slower; give the feed time to fill the NQ card
+        p.wait_for_function("(() => { const c = document.querySelector('#nxTrack .nx-card[data-nx=zenith] .nx-val'); return c && !/LINKING/.test(c.textContent); })()", timeout=15000)
+    except Exception:
+        pass
     cards = p.evaluate("""() => [...document.querySelectorAll('#nxTrack .nx-card')].map((c) => ({ id: c.dataset.nx || (c.dataset.nxAdd ? 'add' : ''),
       name: (c.querySelector('.nx-nm b') || {}).textContent, val: (c.querySelector('.nx-val') || {}).textContent || '', now: c.classList.contains('now'),
       lines: [...c.querySelectorAll('.nx-ln')].map((l) => l.textContent) }))""")
