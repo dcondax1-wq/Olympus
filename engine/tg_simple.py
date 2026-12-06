@@ -224,7 +224,11 @@ def _save(st: dict) -> None:
         tmp = p + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(st, fh)
-        os.replace(tmp, p)
+        try:
+            from . import fsutil
+        except ImportError:
+            import fsutil  # run from inside engine/ (no package)
+        fsutil.replace(tmp, p)
     except Exception:
         pass
 

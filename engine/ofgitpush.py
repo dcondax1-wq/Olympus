@@ -72,7 +72,11 @@ def _write_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, indent=1, sort_keys=True, default=str)
-    os.replace(tmp, path)
+    try:
+        from . import fsutil
+    except ImportError:
+        import fsutil  # run from inside engine/ (no package)
+    fsutil.replace(tmp, path)
 
 
 def log(text: str, work: str | None = None) -> None:

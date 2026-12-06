@@ -267,7 +267,11 @@ def _save_state(d: dict, path: str | None = None) -> None:
         tmp = fp + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(d, fh, indent=1)
-        os.replace(tmp, fp)
+        try:
+            from . import fsutil
+        except ImportError:
+            import fsutil  # run from inside engine/ (no package)
+        fsutil.replace(tmp, fp)
     except Exception:  # noqa: BLE001
         pass
 

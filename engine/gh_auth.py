@@ -105,7 +105,11 @@ def save_token(tok: str, env=None, root: str = ROOT) -> tuple:
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(tok + "\n")
-        os.replace(tmp, p)
+        try:
+            from . import fsutil
+        except ImportError:
+            import fsutil  # run from inside engine/ (no package)
+        fsutil.replace(tmp, p)
         try:
             os.chmod(p, 0o600)
         except Exception:

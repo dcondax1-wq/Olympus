@@ -73,9 +73,9 @@ def _wj(p, obj):
         json.dump(obj, fh, indent=1)
     try:
         from . import fsutil
-        fsutil.replace(tmp, p)
     except ImportError:
-        os.replace(tmp, p)
+        import fsutil  # run from inside engine/ (no package)
+    fsutil.replace(tmp, p)
 
 
 def _norm(bal, start):

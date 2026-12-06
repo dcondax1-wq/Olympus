@@ -1271,7 +1271,7 @@ def selftest() -> bool:
     C = {"mode": "two_week", "two_week": {"base": "need", "need_buf": 1.0, "room_f": 0.6, "wk": False, "dll_cap": True,
                                           "stop_at_target": True}, "eval_ref_stop": 25.0, "safe_cap": 0.6}
     fresh = eval_state({}, 0.0, session=1)
-    assert fresh == {"profit": 0.0, "cum": 0.0, "room": 2000.0, "session": 1, "n_today": 0, "days_traded": 0}, fresh
+    assert fresh == {"profit": 0.0, "cum": 0.0, "room": 2000.0, "peak_eod": 0.0, "session": 1, "n_today": 0, "days_traded": 0}, fresh
     # 40-pt stop, 200-pt target: ceil(3000 / 398.6) = 8; 60% room cap 1200 / 80 = 15, dll 1000 / 81.9 = 12 -> 8
     r = lit_qty(3, {"risk_pts": 40.0, "tgt_pts": 200.0}, C, state=fresh)
     assert r["qty"] == 8 and "one winner passes" in r["reasons"][0] and "fallback" not in r, r

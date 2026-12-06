@@ -61,9 +61,9 @@ def _save(d: dict, path=None) -> None:
         json.dump(d, fh, separators=(",", ":"), ensure_ascii=False)
     try:
         from . import fsutil
-        fsutil.replace(tmp, path)
-    except Exception:
-        os.replace(tmp, path)
+    except ImportError:
+        import fsutil  # run from inside engine/ (no package)
+    fsutil.replace(tmp, path)
 
 
 def short_key(k) -> str:

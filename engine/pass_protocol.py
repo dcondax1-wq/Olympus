@@ -86,9 +86,9 @@ def _wj(p, obj, indent=1):
         fh.write("\n")
     try:
         from . import fsutil
-        fsutil.replace(tmp, p)
     except ImportError:
-        os.replace(tmp, p)
+        import fsutil  # run from inside engine/ (no package)
+    fsutil.replace(tmp, p)
 
 
 def plan_of(label: str | None) -> str:
