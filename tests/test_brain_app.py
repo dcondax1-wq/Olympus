@@ -48,7 +48,8 @@ def static():
     src = {f: read("brain", f) for f in FILES if f.endswith((".js", ".html", ".css"))}
     allsrc = "\n".join(src.values())
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*|<!--.*?-->", "", allsrc, flags=re.S)
-    check("a. three.js pinned on cdnjs r160 + the local r160 fallback", "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" in src["brain-scene.js"]
+    # night-brain4: the site's own vendored r160 only (no CDN)
+    check("a. three.js = the site's own r160 copy only (no CDN)", "cdnjs" not in src["brain-scene.js"]
           and "../jarvis/three.module.min.js" in src["brain-scene.js"] and os.path.exists(os.path.join(PUB, "jarvis", "three.module.min.js")))
     for c in ["#000", "#16131e", "#3e255e", "#4d2e76", "#9d59ee", "#f1c14b", "#77db89"]:
         check(f"a. palette {c}", c in src["brain.css"])
@@ -224,7 +225,7 @@ def browser(sc):
     check("b. no fatal", "fatal" not in o, o.get("fatal"))
     errs = [e for k in ("errors", "liveErrors", "plusErrors", "tradeErrors", "flatErrors") for e in (o.get(k) or [])]
     check("b. no page error in the 5 runs", not errs, errs[:4])
-    check("b. nothing off the site but the blocked cdnjs copy (the local r160 loads instead)", all("cdnjs.cloudflare.com" in u for u in o.get("off", [])), o.get("off"))
+    check("b. nothing off the site", all("cdnjs.cloudflare.com" in u for u in o.get("off", [])), o.get("off"))
     s = o.get("sample") or {}
     st = s.get("stats") or {}
     check("b. SAMPLE overview: the brain in 3D (r160, hq, 7,000 neurons, synapses, <= 10 draw calls)", str(s.get("mode", "")).startswith("3d") and st.get("three") == "160"

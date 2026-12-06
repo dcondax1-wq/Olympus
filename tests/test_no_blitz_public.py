@@ -39,7 +39,7 @@ RX = re.compile(r"(?<![a-z])(?:blitz|acctc(?![a-z])|acctrb\d*(?![a-z]))", re.I)
 # c. per file: how many times the CODE names the hidden bot (renders it when the data has it / hides it). Never raise a number.
 CODE_BASELINE = {
     "aegis/aegis.js": 1, "aegis/aegiscore.js": 14, "blitz.js": 60, "blitzcore.js": 70, "board/board.js": 2,
-    "board/boardmodel.js": 4, "boardcore.js": 21, "brain.js": 3, "brain/brain-scene.js": 10, "brain/brain.js": 6,
+    "board/boardmodel.js": 4, "boardcore.js": 21, "brain.js": 3, "brain/brain-scene.js": 6, "brain/brain.js": 6,
     "brain/braincore.js": 14, "brain/learned.js": 5, "business/accounts.js": 2, "business/mffucenter.js": 1,
     "business/mffumodel.js": 3, "business/payoutcard.js": 1, "cities/athens-plan.js": 1, "cities/hub-pillars.js": 2,
     "cities/hub.css": 1, "cities/mind/mind.js": 1, "cities/mind/mindcore.js": 16, "cities/world/ow-core.js": 2, "clean.js": 56,
