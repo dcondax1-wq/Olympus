@@ -30,6 +30,11 @@ Updated 2026-11-16 ~04:00 ET (night teams A-E + W1 + W2 merged, shipped beaafb7;
 ## 2026-12-06 NQ "cinema" Today screen (owner picked look A; live le-public-v259)
 - nq/cinema.js + cinema.css: first screen = 3D NQ ribbon (today's closes), open-trade TARGET/ENTRY/STOP light planes, one glass tower per account (fill = way to pass/payout), tap a card or tower = camera flies in + sheet; ZOOM IN flies to the price. Reads window.NQ_DECK + NQ_HOME.bars only (no 2nd feed read). 2D canvas on LITE/3D Off/no WebGL; reduced motion = still.
 - Removed from screen 1: the dash9 Today deck (#tdeck; todaydeck.js/.css now unused) and the old hero's money + account rows (hero keeps share/brief/bots). Page header moved below the cinema. Tests: smoke 11/11, nq_chart 48, nq_today 60, nq_home 76, nq_desk 48, dash_frame 46.
+- 12-06 later (owner: "all just very bland, I want 3D stuff... 3D globe, 3D brain... red messages off... better 3D app logo"), live jarvis-v116 (pc c85358b08):
+  brain/ = new 64k-particle 3D brain (bloom, lightning, orbit/pinch, tap card; ?demo=1); jarvis/globe.js = 3D globe on Jarvis home (lazy land mask);
+  new gold-temple 3D icon on every app (owner must delete + re-add the Home Screen icon to see it); red 'No report from PC' / PC SILENT
+  messages now only while the market is open (closed = 'Market closed: nothing to do' / 'PC asleep'), red cards re-coloured violet.
+  Still red before this work (not ours): test_no_blitz_public (nq/x-*.js), test_bump_versions m, test_brain_app a (lead files).
 - Next: owner feedback on real PC data Monday; delete todaydeck.* + hero3d mount if he keeps A.
 
 ## 2026-12-02 landing "payout lock-in + Market Brain" (pc, gate SAME 2,304; PC applies 16:00-17:30 ET when flat, or 17:02)
