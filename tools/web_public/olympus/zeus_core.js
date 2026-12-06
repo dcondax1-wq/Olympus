@@ -48,8 +48,9 @@
     var pc = isObj(lite) && isObj(lite.pc) ? lite.pc : null;
     var stopped = !silent && !!pc && (pc.running === false || String(pc.adapter || '').toLowerCase() === 'paper');
     var hours = inHours(nowS);
-    return { silent: silent, stopped: stopped, level: silent ? 'bad' : stopped ? (hours ? 'bad' : 'warn') : 'good', age_s: age, mode: res ? res.mode : 'none',
+    return { silent: silent, stopped: stopped, level: silent ? (hours ? 'bad' : 'wait') : stopped ? (hours ? 'bad' : 'wait') : 'good', age_s: age, mode: res ? res.mode : 'none',   // owner 12-06: no red while the market is quiet
              text: !t ? 'PC SILENT: no report from your PC in the last 12 hours (off, asleep or offline?). The bots may not be running.'
+               : silent && !hours ? 'PC asleep: last report ' + ago(age) + ' (market quiet).'
                : silent ? 'PC SILENT: last report ' + ago(age) + '. On the PC: STOP BOT, then START BOT.'
                : stopped ? 'BOT STOPPED: PC reported ' + ago(age) + (hours ? ', the bot is not trading. On the PC: START BOT.' : ', the bot is off (market quiet).')
                : 'PC reported ' + ago(age) };

@@ -58,3 +58,9 @@ a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-
   .tdc-dot.live { animation: none; box-shadow: 0 0 8px rgba(119, 219, 137, .7); }
   .tdc-fill { transition: none; }
 }
+/* owner 12-06 ("those red messages off"): the what-to-do box is calm glass, a small coloured dot says how urgent */
+.tdc[data-todo="red"] { border-color: rgba(157, 89, 238, .35); }
+.tdc-do.red { border-color: rgba(157, 89, 238, .4); background: rgba(157, 89, 238, .08); }
+.tdc-do.red .tdc-doi { background: rgba(255, 255, 255, .08); color: var(--tdc-g); }
+.tdc-age.bad { color: var(--tdc-mu); border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+.tdc-mi.red { color: var(--tdc-t); }

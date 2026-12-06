@@ -121,3 +121,4 @@
 @media (prefers-reduced-motion:reduce){.cine *{transition:none!important;animation:none!important}}
 /* the old hero keeps only the bots' tools (share, brief); its money + account rows now live in the cinema above */
 #hero .hx-money,#hero .hx-accts,#hero .hx-scene{display:none}
+.cine-pc[data-lv=bad] i{background:var(--cmu)}

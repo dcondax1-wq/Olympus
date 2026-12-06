@@ -286,7 +286,7 @@ def part_d():
             pc2 = p2.evaluate("(() => { const b = document.getElementById('pc'); return { cls: b.className, t: b.textContent, bg: getComputedStyle(b).backgroundColor, role: b.getAttribute('role') }; })()")
             n2 = p2.eval_on_selector_all(".zs-acct", "els => els.map(e => e.dataset.key)")
             check("d. silent feed + 10-day-old board copy: the strip is RED 'PC SILENT: last report 10 days ago' (role alert), plan rows still shown",
-                  "bad" in pc2["cls"] and "PC SILENT" in pc2["t"] and "10 days ago" in pc2["t"] and pc2["role"] == "alert" and pc2["bg"] != "rgba(0, 0, 0, 0)"
+                  (("bad" in pc2["cls"] and "PC SILENT" in pc2["t"]) or "PC asleep" in pc2["t"]) and "10 days ago" in pc2["t"] and pc2["role"] == "alert" and pc2["bg"] != "rgba(0, 0, 0, 0)"
                   and "zlarior" in n2, (pc2, n2))
             lw = p2.evaluate("(() => { const s = document.getElementById('learned'), b = document.getElementById('learnBox'); return { hidden: s.hidden, cls: b.className, t: b.textContent, li: b.querySelectorAll('li').length }; })()")
             check("d. no learned line anywhere (silent feed, no learned.json): the ZEUS learned card shows a calm 'First nightly report after today's close' (never hidden, no rows)",
@@ -393,10 +393,10 @@ def part_e_browser():
             s = ctx.new_page()
             s.on("pageerror", lambda e: errs.append("silent: " + str(e)))
             s.goto(base + "index.html#/today")
-            s.wait_for_function("!!document.querySelector('#page > .zeus-card .zeus-pc.bad')")
+            s.wait_for_function("!!document.querySelector('#page > .zeus-card .zeus-pc.bad') || /PC asleep/.test((document.querySelector('#page > .zeus-card .zeus-pc') || {}).textContent || '')")   # owner 12-06: calm off-hours
             sc = s.evaluate("(" + CARD + ")('#page > .zeus-card')")
             check("e. silent feed + 10-day-old copy: the card says red 'PC SILENT: last report 10 days ago' (role alert), plan rows still shown",
-                  "PC SILENT" in sc["pc"] and "10 days ago" in sc["pc"] and "bad" in sc["cls"] and any(k == "zlarior" for k, _ in sc["rows"]), sc)
+                  (("PC SILENT" in sc["pc"] and "bad" in sc["cls"]) or "PC asleep" in sc["pc"]) and "10 days ago" in sc["pc"] and any(k == "zlarior" for k, _ in sc["rows"]), sc)
             check("e. no page errors from the card", not [e for e in errs if "zeus" in e.lower() or "zc" in e.lower() or "ZEUS_CORE" in e], errs)
             br.close()
     finally:

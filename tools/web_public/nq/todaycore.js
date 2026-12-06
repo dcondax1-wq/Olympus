@@ -219,8 +219,9 @@
   // ------------------------------------------------------------------------------------------------ the one "what to do" line
   function todo(lite, accts, wins, rep, now) {
     var acts = [];
-    if (!rep.t) acts.push({ lvl: 'red', text: 'No report from the PC yet: open PC health and check the PC is on.', href: 'pchealth.html' });
-    else if (rep.stale) acts.push({ lvl: 'red', text: 'PC report is ' + rep.ageText + ' old: check the PC is on and NinjaTrader is connected.', href: 'pchealth.html' });
+    var mkt = sessionOpen(now);   // owner 12-06 ("those red messages off"): a quiet PC while the market is closed is no action
+    if (!rep.t && mkt) acts.push({ lvl: 'red', text: 'No report from the PC yet: open PC health and check the PC is on.', href: 'pchealth.html' });
+    else if (rep.stale && mkt) acts.push({ lvl: 'red', text: 'PC report is ' + rep.ageText + ' old: check the PC is on and NinjaTrader is connected.', href: 'pchealth.html' });
     var op = isObj(lite.op) ? lite.op : {};
     Object.keys(op).forEach(function (lane) {
       var r = arr(op[lane]), t = num(r[0]);
@@ -238,7 +239,7 @@
     acts.sort(function (x, y) { return rank[x.lvl] - rank[y.lvl] || (y.t || 0) - (x.t || 0); });
     if (!acts.length) {
       var live = accts.filter(function (a) { return a.state === 'live'; }).length;
-      return { lvl: 'ok', text: live ? 'Nothing to do — bots are live.' : 'Nothing to do right now.', more: 0, all: [] };
+      return { lvl: 'ok', text: !mkt ? 'Market closed: nothing to do right now.' : live && !rep.stale ? 'Nothing to do — bots are live.' : 'Nothing to do right now.', more: 0, all: [] };
     }
     return { lvl: acts[0].lvl, text: acts[0].text, href: acts[0].href, more: acts.length - 1, all: acts };
   }

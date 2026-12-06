@@ -216,13 +216,13 @@ def run():
             ready(p)
             # 2026-11-18 (night-zcard): off the demo, the ZEUS card (olympus/zeus_core.js) is the first card and the NQ bots tile is gone (no second, different
             # bots line); Money + Today side by side. Nothing published = the card's red PC SILENT line
-            p.wait_for_function("document.querySelectorAll('#hfirst .tile:not(.sk)').length === 2 && !!document.querySelector('#zeusCard .zeus-pc.bad, #zeusCard .zeus-pc.good')", timeout=60000, polling=250)
+            p.wait_for_function("document.querySelectorAll('#hfirst .tile:not(.sk)').length === 2 && (!!document.querySelector('#zeusCard .zeus-pc.bad, #zeusCard .zeus-pc.good') || /PC asleep|PC SILENT/.test((document.querySelector('#zeusCard .zeus-pc') || {}).textContent || ''))", timeout=60000, polling=250)
             m = p.evaluate(MEASURE)
             if SHOTS:
                 p.screenshot(path=os.path.join(SHOTS, "v2_no_data.png"))
             # the ZEUS card (3 accounts + the edge light) takes the room the NQ bots tile had: it is on the first screen; Money + Today may start under the fold
             check("c. PC offline / nothing published, in plain words: the ZEUS card first says PC SILENT (never reported), then Money + Today; no doorway marked, nothing overlapping, the card starts on the first screen (its PC line seen)",
-                  "PC SILENT" in m["zeusText"] and m["parts"].get("zeus") and m["parts"]["zeus"][1] < m["parts"]["tile0"][1] and [t.split(" ")[0] for t in m["tileText"]] == ["Money", "Today"]
+                  ("PC SILENT" in m["zeusText"] or "PC asleep" in m["zeusText"]) and m["parts"].get("zeus") and m["parts"]["zeus"][1] < m["parts"]["tile0"][1] and [t.split(" ")[0] for t in m["tileText"]] == ["Money", "Today"]
                   and not m["overlaps"] and not [k for k in m["below"] if not k.startswith("tile") and k != "zeus"] and m["parts"]["zeus"][1] + 60 < m["home"][3] and all(n.endswith(":") or "warn" in n or "bad" in n for n in m["needs"]), (m["zeusText"], m["tileText"], m["overlaps"], m["below"], m["parts"], m["needs"]))
             check("c. the hero still says ONE sentence (what needs you, or that the bots have not reported: your accounts are not affected)", len(m["hero"]) > 12 and m["hero"].count(".") <= 2, m["hero"])
             n0 = sum(1 for u in seen if "/money/index.json" in u)
