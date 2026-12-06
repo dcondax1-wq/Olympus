@@ -240,10 +240,10 @@ def part_a():
     m = json.load(open(os.path.join(JV, "manifest.webmanifest"), encoding="utf-8"))
     # scope ../ = the whole site (owner phone 2026-11-21: ZEUS at ../hub/ opened in iOS's browser layer, an X + the web address on
     # top and buttons at the bottom, because it was outside the app's ./ scope); start_url and id stay ./ (Jarvis opens first)
-    check("a. manifest: Olympus, standalone, the whole site in scope (../), black like the old Jarvis, icons j5 (the gold temple, 2026-11-18)",
+    check("a. manifest: Olympus, standalone, the whole site in scope (../), black like the old Jarvis, icons j6 (the 3D gold temple, 2026-12-06)",
           m["name"] == "Olympus" and m["short_name"] == "Olympus" and m["display"] == "standalone" and m["scope"] == "../"
           and m["start_url"] == "./" and m["id"] == "./"
-          and m["theme_color"] == "#000000" and all(i["src"].endswith("?v=j5") for i in m["icons"]), m)
+          and m["theme_color"] == "#000000" and all(i["src"].endswith("?v=j6") for i in m["icons"]), m)
     b = open(os.path.join(ROOT, "tools", "build_web_dashboard.py"), encoding="utf-8").read()
     tup = re.search(r'for app in \(([^)]*)\):', b)
     published = set(re.findall(r'"([a-z0-9-]+)"', tup.group(1))) if tup else set()

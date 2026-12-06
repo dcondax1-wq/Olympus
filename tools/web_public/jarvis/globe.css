@@ -1,0 +1,60 @@
+/* The market globe card (2026-12-06, night-globe): the Jarvis home's hero, under the greeting. globe.js draws into it.
+   Owner's colours: black #050308, violet #9d59ee, gold #f1c14b, mint #77db89. The card's room (height) is held by the inline
+   rule in index.html from the first frame, so nothing below it moves when this file or the 3D arrives. */
+.mglobe { --mg-v: #9d59ee; --mg-g: #f1c14b; --mg-m: #77db89; --mg-bg: #050308;
+  position: relative; margin: 0 var(--gxr, 16px) 0 var(--gx, 16px); border-radius: 26px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 85% at 50% 42%, #140b24 0%, #08050f 48%, var(--mg-bg) 100%);
+  border: 1px solid rgba(157, 89, 238, .30);
+  box-shadow: 0 0 0 1px rgba(241, 193, 75, .06) inset, 0 18px 50px -18px rgba(157, 89, 238, .55), 0 2px 0 rgba(255, 255, 255, .04) inset;
+  color: #efe9ff; font-family: var(--fb, -apple-system, system-ui, sans-serif); }
+.mglobe::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 40% at 50% 0%, rgba(157, 89, 238, .20), transparent 70%), radial-gradient(40% 30% at 85% 100%, rgba(241, 193, 75, .08), transparent 70%); }
+.mg-stage { position: relative; z-index: 1; height: clamp(280px, 80vw, 400px); touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mg-stage:active { cursor: grabbing; }
+.mg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s ease; }
+.mglobe.mg-on .mg-stage canvas { opacity: 1; }
+/* before the 3D: a quiet painted planet, so the card is never an empty box */
+.mg-ph { position: absolute; left: 50%; top: 50%; width: min(64%, 250px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 36% 32%, rgba(241, 193, 75, .16), transparent 42%), radial-gradient(circle at 50% 50%, #120a20 0%, #0a0612 64%, #05030a 100%);
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .35), 0 0 40px 6px rgba(157, 89, 238, .30), inset -18px -14px 40px rgba(157, 89, 238, .25); transition: opacity .9s ease; }
+.mglobe.mg-on .mg-ph { opacity: 0; }
+
+.mg-top { position: absolute; z-index: 3; left: 16px; right: 16px; top: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; margin: 0; }
+.mg-k { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(239, 233, 255, .78); display: inline-flex; align-items: center; gap: 7px; }
+.mg-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--mg-v); box-shadow: 0 0 10px var(--mg-v); }
+.mglobe[data-mkt="open"] .mg-k i { background: var(--mg-m); box-shadow: 0 0 10px var(--mg-m); animation: mgPulse 2.2s ease-in-out infinite; }
+.mglobe[data-mkt="globex"] .mg-k i { background: var(--mg-g); box-shadow: 0 0 10px var(--mg-g); }
+.mg-clock { font-family: var(--fm, -apple-system, system-ui, sans-serif); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; color: var(--mg-g);
+  padding: 4px 9px; border-radius: 999px; background: rgba(5, 3, 8, .55); border: 1px solid rgba(241, 193, 75, .28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@keyframes mgPulse { 50% { opacity: .45; } }
+
+.mg-pins { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.mg-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .25s linear; will-change: transform; }
+.mg-tag { position: absolute; left: 13px; top: 0; transform: translateY(-50%); white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 4px 8px 4px; border-radius: 9px; background: rgba(8, 5, 14, .72); border: 1px solid rgba(157, 89, 238, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.mg-tag b { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f4efff; line-height: 1.1; }
+.mg-tag span { font-size: 10px; font-weight: 600; color: rgba(214, 196, 255, .8); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mg-pin[data-st="open"] .mg-tag { border-color: rgba(119, 219, 137, .6); box-shadow: 0 0 16px -2px rgba(119, 219, 137, .45), 0 4px 14px rgba(0, 0, 0, .45); }
+.mg-pin[data-st="open"] .mg-tag span { color: var(--mg-m); }
+.mg-pin[data-st="soon"] .mg-tag { border-color: rgba(241, 193, 75, .6); }
+.mg-pin[data-st="soon"] .mg-tag span { color: var(--mg-g); }
+.mg-pin[data-id="cme"] .mg-tag { left: auto; right: 13px; align-items: flex-end; }       /* Chicago sits west of New York: its tag on the left */
+
+.mg-cap { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; margin: 0; padding: 30px 16px 12px; pointer-events: none; text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(5, 3, 8, .82) 62%); font-size: 15px; font-weight: 600; letter-spacing: .01em; color: #f6f1ff; text-shadow: 0 1px 10px rgba(0, 0, 0, .7); }
+.mg-cap small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: rgba(214, 196, 255, .55); transition: opacity .6s; }
+.mglobe.mg-used .mg-cap small { opacity: 0; }
+
+.mg-sess { position: relative; z-index: 1; list-style: none; margin: 0; padding: 10px 10px 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  border-top: 1px solid rgba(157, 89, 238, .18); background: rgba(5, 3, 8, .55); }
+.mg-sess li { min-width: 0; padding: 7px 6px 6px; border-radius: 12px; text-align: center; background: rgba(157, 89, 238, .07); border: 1px solid rgba(157, 89, 238, .18); }
+.mg-sess b { display: block; font-size: 11px; font-weight: 700; color: #efe9ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-sess span { display: block; margin-top: 2px; font-size: 10.5px; color: rgba(214, 196, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.mg-sess li[data-st="open"] { background: rgba(119, 219, 137, .09); border-color: rgba(119, 219, 137, .42); }
+.mg-sess li[data-st="open"] span { color: var(--mg-m); }
+.mg-sess li[data-st="soon"] { border-color: rgba(241, 193, 75, .42); }
+.mg-sess li[data-st="soon"] span { color: var(--mg-g); }
+
+@media (min-width: 700px) { .mg-stage { height: 420px; } .mg-cap { font-size: 16px; } .mg-sess span { font-size: 11.5px; } .mg-sess b { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .mglobe[data-mkt="open"] .mg-k i { animation: none; } .mg-stage canvas, .mg-ph { transition: none; } }
