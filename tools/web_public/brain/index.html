@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Brain">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="brain.css?v=b6">
+<link rel="stylesheet" href="brain.css?v=n4a">
 <!-- THE BRAIN (day-brain-app 2026-11-24). Read only: it reads the PC's public status post (pc_feed.js), its chart post and the site's JSON; sends nothing, places nothing. -->
 <script src="../pc_feed.js?v=n14"></script>
-<script type="module" src="brain.js?v=b14e6m"></script>
+<script type="module" src="brain.js?v=n4a"></script>
 </head>
 <body>
 <header class="top">
@@ -31,6 +31,8 @@
   <canvas id="c" aria-hidden="true"></canvas>
   <div class="tags" id="tags"></div>
   <div class="flat" id="flat" hidden></div>
+  <p class="idle" id="idle" role="status" hidden></p>
+  <button type="button" class="focus" id="focus" hidden aria-label="This region's status: open its full card"></button>
   <p class="head" id="headline" aria-live="polite"></p>
 </section>
 

@@ -3,6 +3,8 @@
 // Reads the site's JSON + the PC's public status post (../pc_feed.js) and chart post (nq/nqbars.js), like the War Room. Until a PC post
 // arrives it shows the bundled fixture.json, always labelled SAMPLE. Deep links: brain/#lit #atlas #blitz #of #learn #risk.
 // Text only through textContent / createElement. Storage: none. Read only: GET requests; nothing is sent, armed or placed.
+// night-brain4: the scene is a particle brain (brain-scene.js); setLive(false) = no live PC feed, the brain idles in violet and the stage says so;
+// ?demo=1 lights it from the SAMPLE fixture (labelled DEMO). A tap / a region shows its real status card on the stage (#focus).
 // ?at=<ISO> pins the clock, ?lite=2d forces the flat brain, ?lite=1 the low tier, ?fx=hq pins hq (tests and screenshots). window.BRAIN = the test hook.
 import * as B from './braincore.js?v=b11e6m';
 import * as NB from '../nq/nqbars.js?v=b3';
@@ -12,6 +14,7 @@ const q = new URLSearchParams(location.search);
 const AT = (() => { const v = q.get('at'); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? t / 1000 : null; })();
 const T0 = Date.now() / 1000;
 const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
+const DEMO = q.get('demo') === '1';
 const REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 const S = { site: {}, lite: null, bars: null, fixture: null, model: null, sel: null, scene: null, chart: null, chartFor: null, seen: {}, first: true, typing: 0, tags: {} };
 
@@ -84,21 +87,48 @@ function drawFlat(M) {
   for (const r of M.regions) f.append(el('button', { type: 'button', 'data-r': r.id, style: `--c:${r.color};--p:${M.pulse[r.id]}`, 'aria-pressed': String(S.sel === r.id), onclick: () => go(r.id) },
     document.createTextNode(r.name), el('small', { text: r.status })));
 }
+/** what the 3D brain shows: live = the PC's real post (or ?demo=1 on the SAMPLE); hot = in a trade (2) / armed (1) / close (0.5) */
+const liveOf = (M) => M.mode === 'live' || (DEMO && M.sample);
+function hotOf(M) {
+  const h = {};
+  for (const r of M.regions) { const n = r.next; h[r.id] = !n ? 0 : n.inTrade ? 2 : n.word === 'Imminent' ? 1 : n.word === 'Close' ? 0.5 : 0; }
+  return h;
+}
+function feedScene(M) { if (!S.scene || !M) return; S.scene.setPulse(M.pulse); if (S.scene.setHot) S.scene.setHot(hotOf(M)); if (S.scene.setLive) S.scene.setLive(liveOf(M)); }
+function drawStage(M) {                              // the plain-words line on the stage + the focused region's real status card
+  const idle = $('idle'), live = liveOf(M);
+  idle.hidden = live && !DEMO;
+  idle.textContent = DEMO && M.sample ? 'DEMO: lit from SAMPLE data, not your PC' : M.sample ? 'No live feed from the PC yet: the brain is idling (violet). The cards below are a SAMPLE.' : M.mode === 'none' ? 'No data from the PC: the brain is idling.' : '';
+  if (!idle.textContent) idle.hidden = true;
+  const f = $('focus'), r = S.sel && S.scene ? B.region(M, S.sel) : null;
+  if (!S.scene) idle.hidden = true;
+  f.hidden = !r; $('headline').hidden = !!r;
+  if (!r) return;
+  f.style.setProperty('--c', r.color);
+  const n = r.next, top = r.think && r.think[0];
+  const rows = [el('span', { class: 'fn' }, el('b', { text: r.name }), el('em', { class: 'badge ' + r.level, text: String(r.status).split(' · ')[0] }))];
+  if (n && (r.id === 'lit' || r.id === 'atlas')) rows.push(el('span', { class: 'fw num', text: `${n.inTrade ? 'IN A TRADE' : n.word || ''} · ${n.pct || 0}% to a trade` }), el('span', { class: 'fs', text: n.setup || 'Nothing forming' }));
+  else rows.push(el('span', { class: 'fs', text: r.statusText || r.blurb }));
+  if (top && top.text) rows.push(el('span', { class: 'ft' }, el('i', { text: top.hm ? `${top.hm} ` : '' }), document.createTextNode(top.text)));
+  rows.push(el('span', { class: 'fm', text: `${M.sample ? 'SAMPLE · ' : ''}Full card below ↓` }));
+  f.replaceChildren(...rows);
+}
 async function startScene() {
   const mode2d = q.get('lite') === '2d';
   if (!mode2d) {
     try {
-      const mod = await import('./brain-scene.js?v=b4');
+      const mod = await import('./brain-scene.js?v=n4a');
       const low = mod.isLowPower(window);
       S.scene = await mod.create($('c'), B.REGIONS, { onPick: (id) => go(id), reduce: REDUCE, low, onFrame: placeTags });
     } catch (_) { S.scene = null; }
   }
   if (S.scene) {
     document.documentElement.dataset.mode = '3d-' + S.scene.stats().tier;
-    $('flat').hidden = true; S.scene.setPulse(S.model.pulse); S.scene.fly(S.sel);
+    $('flat').hidden = true; feedScene(S.model); S.scene.fly(S.sel);
   } else {
     document.documentElement.dataset.mode = '2d'; $('c').hidden = true; $('tags').hidden = true; $('flat').hidden = false; drawFlat(S.model);
   }
+  drawStage(S.model);
   if (S.sel) drawRoom(S.model, true);      // the chart can go 3D now
 }
 
@@ -266,7 +296,7 @@ function render() {
   $('sub').textContent = M.price !== null ? `NQ ${B.px(M.price)} · ${M.sample ? 'sample' : M.pc.text}` : 'every bot, thinking';
   drawTags(M); drawDock(M);
   if (!$('flat').hidden) drawFlat(M);
-  if (S.scene) S.scene.setPulse(M.pulse);
+  feedScene(M); drawStage(M);
   drawRoom(M, true);
   noteThink(M);
   $('srcs').textContent = `Reads: the PC's status + chart posts, pillars-data.json, nq/brief.json, brain/learn.json (${(S.site.learn && S.site.learn.sources || []).join(', ') || 'not loaded'}). Read only.`;
@@ -285,13 +315,14 @@ function crumbs(id) {                                   // Home › Pillars › 
 }
 function select(id) {
   S.sel = id; crumbs(id); if (S.scene) S.scene.fly(id);
-  if (S.model) { drawTags(S.model); drawDock(S.model); if (!$('flat').hidden) drawFlat(S.model); drawRoom(S.model, false); }
+  if (S.model) { drawTags(S.model); drawDock(S.model); drawStage(S.model); if (!$('flat').hidden) drawFlat(S.model); drawRoom(S.model, false); }
   if (id) setTimeout(() => { const r = $('room'); if (r && r.getBoundingClientRect().top > innerHeight * 0.8) r.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); }, 50);
 }
+$('focus').addEventListener('click', () => { const r = $('room'); if (r) r.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); });
 addEventListener('hashchange', () => select(B.IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : null));
 
 window.BRAIN = { ready: () => document.documentElement.dataset.ready === '1', model: () => S.model, stats: () => (S.scene ? S.scene.stats() : null), project: (id) => (S.scene ? S.scene.project(id) : null),
-  select: go, chartMode: () => (S.chart ? S.chart.mode : null) };
+  view: (v) => (S.scene && S.scene.view ? S.scene.view(v) : null), select: go, chartMode: () => (S.chart ? S.chart.mode : null) };
 
 (async function main() {
   S.sel = B.IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : null; crumbs(S.sel);
