@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="plan.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=12" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=11">
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="cinema.css?v=1"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="cinema.css?v=2"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="stratnav.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
@@ -93,7 +93,7 @@
   <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
        bar, the next entry window per bot, the Market Brain's range + 2 likeliest levels + next news (with their hit rate), one "what to do" line.
        GET only, textContent only; loaded after the page's load event with marketcore.js (off the eager-JS budget). -->
-  <link rel="stylesheet" href="todaycard.css?v=1" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
+  <link rel="stylesheet" href="todaycard.css?v=2" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
   <style>#todayCard{display:block;box-sizing:border-box;min-height:600px}@media (min-width:900px){#todayCard{min-height:540px}}</style><!-- landing 12-03: the Today card's space is held from the first paint (it draws after load; CLS < 0.05) -->
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
@@ -140,7 +140,7 @@
   <section class="bn" id="brainNow" data-link="1" aria-label="Market Brain now: what the forecast says against what NQ has done so far" hidden></section>
   <link rel="stylesheet" href="brainnow.css?v=1" media="print" onload="this.media='all'"><script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'marketcore.js?v=2';
     a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=2'; document.body.appendChild(b); today(); }; a.onerror = today; document.body.appendChild(a);
-    function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=1'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=1'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
+    function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=2'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=1'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
   <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
     <a href="strat.html?s=lit" style="--c:#f1c14b"><b>Zlarior</b><small>LIT · live</small></a>

@@ -1,5 +1,5 @@
 // Olympus phone notifications, the service-worker side (2026-11-19, owner: "I want notifications on my phone").
-// jarvis/sw.js imports it at the top:  try { importScripts('./push-sw.js?v=p1'); } catch (e) { /* notifications are optional */ }
+// jarvis/sw.js imports it at the top:  try { importScripts('./push-sw.js?v=p2'); } catch (e) { /* notifications are optional */ }
 // The PC (engine/push.py) sends Web Push straight to this phone with its own key (no cloud, no GitHub): every real-account entry and
 // exit ("Zlarior 50K: LONG opened", "Zlarior 50K: LONG closed +$605") and the important alerts of its 15-minute report.
 //   push               every push shows ONE notification (an iPhone drops the subscription of an app that stays silent). A trade has
@@ -14,7 +14,7 @@
 // Safari 16: plain ES2020, no optional chaining. Read only: nothing here can trade.
 (function (G) {
   'use strict';
-  const ICON = 'icon-192.png?v=j5';
+  const ICON = 'icon-192.png?v=j6';
   const APP_RX = /^[a-z][a-z0-9-]{0,23}$/;
   const TAG_RX = /^[A-Za-z0-9_.:-]{1,64}$/;
 
