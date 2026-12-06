@@ -20,8 +20,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <link rel="manifest" href="manifest.webmanifest?v=j8">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=j5">
-<link rel="icon" href="icon-192.png?v=j5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=j6">
+<link rel="icon" href="icon-192.png?v=j6">
 <!-- dark from the first paint, even before (or without) the stylesheet: never a white screen -->
 <style>html,body{background:#14110e;color:#f3ece0;margin:0}</style>
 <style>@view-transition{navigation:auto;types:oly-warp}</style><link rel="stylesheet" href="../olympus/warp.css?v=w3" media="print" onload="this.media='all'"><!-- the world-to-world jump (olympus/warp.js): this page opts in before any style is computed; the arrival sheet never holds the first frame -->
@@ -1066,7 +1066,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
           </div>
           <div class="court-rail" role="group" aria-label="The five districts of OLYMPUS"><button class="dgate" type="button" data-district="market" data-app="atlas" data-open="../atlas/?hub=j14#zone=market" aria-label="Market district. Opens the map"><i aria-hidden="true"></i><span>Market</span></button><button class="dgate" type="button" data-district="research" data-app="atlas" data-open="../atlas/?hub=j14#zone=research" aria-label="Research district. Opens the map"><i aria-hidden="true"></i><span>Research</span></button><button class="dgate" type="button" data-district="money" data-app="atlas" data-open="../atlas/?hub=j14#zone=risk" aria-label="Money district. Opens the map"><i aria-hidden="true"></i><span>Money</span></button><button class="dgate" type="button" data-district="command" data-app="atlas" data-open="../atlas/?hub=j14#zone=command" aria-label="Command district. Opens the map"><i aria-hidden="true"></i><span>Command</span></button><button class="dgate" type="button" data-district="life" data-app="atlas" data-open="../atlas/?hub=j14#zone=life" aria-label="Life district. Opens the map"><i aria-hidden="true"></i><span>Life</span></button></div>
         </div>
-        <p class="jtitle" aria-hidden="true"><img src="icon-192.png?v=j5" alt="" width="30" height="30"><span><small>OLYMPUS</small>J.A.R.V.I.S.</span></p>
+        <p class="jtitle" aria-hidden="true"><img src="icon-192.png?v=j6" alt="" width="30" height="30"><span><small>OLYMPUS</small>J.A.R.V.I.S.</span></p>
         <div class="hero-top">
           <h1 class="hero-h" id="hello">Hello</h1>
           <button class="sysbar" type="button" id="sysbar" aria-controls="p-system" title="Every system at a glance"><i class="sdot off" id="sysdot"></i><b id="sysv">CHECKING</b><span id="syst">Every system at a glance</span><span class="sysdots" id="sysdots" aria-hidden="true"></span></button>
@@ -1074,6 +1074,22 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
         <p class="hsub"><span id="when">&nbsp;</span></p>
         <div class="hero-line" id="heroLine" aria-live="polite"></div>
         <p class="hero-state" id="heroState" hidden></p>
+      </section>
+      <!-- THE MARKET GLOBE (2026-12-06, night-globe; owner: "3D stuff, like a 3D globe"): a 3D Earth with the live futures sessions (Tokyo,
+           London, New York, CME Globex) lit by the real ET clock, the day / night line, the hand-off arcs; drag to spin, pinch to zoom.
+           globe.js + globe.css (+ globe-core.js, globe-land.js); three.js only loads when the card nears the screen. The inline rule
+           holds the card's room from the first frame (no layout shift). -->
+      <style>html:root .home-in > #mktGlobe { order: 1; } .mglobe { margin: 0 var(--gxr, 16px) 0 var(--gx, 16px); border-radius: 26px; background: #050308; } .mg-stage { position: relative; height: clamp(280px, 80vw, 400px); }
+        .mg-sess { min-height: 58px; margin: 0; } @media (min-width: 700px) { .mg-stage { height: 420px; } }</style>
+      <section class="mglobe" id="mktGlobe" aria-labelledby="mgK" data-mkt="closed">
+        <div class="mg-stage" id="mgStage">
+          <i class="mg-ph" aria-hidden="true"></i>
+          <canvas id="mgCv" aria-hidden="true"></canvas>
+          <div class="mg-pins" id="mgPins" aria-hidden="true"></div>
+          <p class="mg-top"><span class="mg-k" id="mgK"><i aria-hidden="true"></i>Markets · live</span><span class="mg-clock" id="mgClock">ET</span></p>
+          <p class="mg-cap" id="mgCap" aria-live="polite"><span>&nbsp;</span><small>Drag to spin · pinch to zoom</small></p>
+        </div>
+        <ul class="mg-sess" id="mgSess" aria-label="Futures sessions by the New York clock"></ul>
       </section>
       <!-- ZEUS (2026-11-18, night-zcard): the first card of the home = ../olympus/zeus_core.js (the same matching as hub/zeus.html): PC reported X min ago
            (red PC SILENT), one line per real account (stage, balance, $ to pass / payout, today's $), the ZEUS edge chip; a tap opens ../hub/zeus.html.
@@ -1190,7 +1206,7 @@ html[data-bg3d="on"] .bgfx > .jposter { opacity: 0; }
       </section>
 
       <footer class="hfoot">
-        <div class="htop"><span class="sdot" id="dot" title="System online"></span><img src="icon-192.png?v=j5" alt="" width="40" height="40"><p class="title">OLYMPUS</p><span class="clock" id="clock">--:--:--</span></div>
+        <div class="htop"><span class="sdot" id="dot" title="System online"></span><img src="icon-192.png?v=j6" alt="" width="40" height="40"><p class="title">OLYMPUS</p><span class="clock" id="clock">--:--:--</span></div>
         <button class="hv-btn" type="button" id="hRefresh" data-hc="refresh"><span id="hUpdated">Not updated yet</span> · Refresh</button>
         <p class="foot">Read only: Jarvis never places a trade. The bots run on their own; Jarvis only shows them.</p>
       </footer>
@@ -3785,5 +3801,9 @@ if ('serviceWorker' in navigator) {
 <script type="module" src="./home-cards.js?v=hc3"></script>
 <script type="module" src="./copilot-card.js?v=cp3"></script>
 <script src="./push-ui.js?v=pu3" defer></script>
+<link rel="stylesheet" href="./globe.css?v=g1" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
+  var go = function () { import('./globe.js?v=g1').catch(function () { /* no globe: the card keeps its painted planet */ }); };
+  window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
+})();</script>
 </body>
 </html>
