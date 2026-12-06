@@ -1,0 +1,123 @@
+/* CINEMA (owner 12-06 picked look A): the NQ home's first screen = one 3D film set. cinema.js draws it; markup #cine in nq/index.html.
+   Black, violet glow #9d59ee, gold #f1c14b, mint #77db89 (the owner's colours). The 3D scene is behind; every number is real HTML on top. */
+.cine{--cv:#9d59ee;--cg:#f1c14b;--cm:#77db89;--cr:#ff5d6c;--ci:#f4f0fa;--cmu:rgba(236,228,250,.6);--cl:rgba(255,255,255,.09);
+  position:relative;display:block;box-sizing:border-box;height:min(780px,calc(100svh - 70px));min-height:600px;margin:0 -16px 18px;overflow:hidden;
+  background:#050308;color:var(--ci);border-radius:0 0 28px 28px;isolation:isolate;touch-action:pan-y;
+  font-family:"SF Pro Display",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+@media (min-width:760px){.cine{grid-column:1/-1;margin:0 0 22px;border-radius:28px;height:min(720px,calc(100svh - 90px))}
+  .cine-trade{right:auto;width:min(560px,46%);bottom:156px}.cine-accs{right:auto;max-width:60%}.cine-sheet{left:auto;width:min(460px,44%);right:14px}}
+.cine *{box-sizing:border-box}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine-vig{position:absolute;inset:0;pointer-events:none;z-index:1;background:
+  radial-gradient(120% 70% at 50% 42%,transparent 40%,rgba(5,3,8,.78) 100%),
+  linear-gradient(180deg,rgba(5,3,8,.9) 0,rgba(5,3,8,0) 28%,rgba(5,3,8,0) 52%,rgba(5,3,8,.96) 82%)}
+.cine-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
+.cine-ui button,.cine-ui a,.cine-acc,.cine-sheet{pointer-events:auto}
+.cine-top{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cine-k{font:600 12px/1 inherit;letter-spacing:.24em;text-transform:uppercase;color:var(--cmu);margin:0}
+.cine-pc{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--cmu);padding:7px 11px 7px 9px;border-radius:99px;
+  background:rgba(255,255,255,.05);border:1px solid var(--cl);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap}
+.cine-pc i{width:7px;height:7px;border-radius:50%;background:var(--cmu)}
+.cine-pc[data-lv=ok] i{background:var(--cm);animation:cinePing 2s infinite}
+.cine-pc[data-lv=warn] i{background:var(--cg)}
+.cine-pc[data-lv=bad] i{background:var(--cr)}
+@keyframes cinePing{0%{box-shadow:0 0 0 0 rgba(119,219,137,.55)}80%,100%{box-shadow:0 0 0 7px rgba(119,219,137,0)}}
+.cine-hero{position:absolute;left:18px;right:18px;top:50px;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.cine-big{display:block;font-weight:250;font-size:clamp(54px,17vw,84px);line-height:1;letter-spacing:-.045em;color:var(--ci);
+  text-shadow:0 0 40px rgba(157,89,238,.5),0 18px 50px rgba(0,0,0,.85)}
+.cine[data-tone=up] .cine-big{color:#eafff0;text-shadow:0 0 44px rgba(119,219,137,.45),0 18px 50px rgba(0,0,0,.85)}
+.cine[data-tone=down] .cine-big{color:#ffe3e6;text-shadow:0 0 44px rgba(255,93,108,.45),0 18px 50px rgba(0,0,0,.85)}
+.cine-big.none{font-size:clamp(34px,10vw,48px);color:var(--cmu)}
+.cine-sub{display:block;margin-top:10px;font-size:14px;line-height:1.4;color:var(--cmu);max-width:34em}
+.cine-sub b{font-weight:600;color:var(--cm)}.cine-sub b.neg{color:var(--cr)}
+.cine.fly .cine-big,.cine.fly .cine-sub{opacity:0;transition:opacity .5s}
+.cine.zoom .cine-hero{transform:translateY(-14px) scale(.6);transform-origin:0 0;opacity:0}
+/* the 3D labels */
+.cine-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cine-tag{position:absolute;left:0;top:0;transform:translate(-9999px,0);white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.04em;line-height:1;
+  padding:6px 9px;border-radius:8px;background:rgba(10,6,16,.66);border:1px solid var(--cl);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s}
+.cine-tag small{font-size:11px;opacity:.65;margin-right:6px;letter-spacing:.14em;font-weight:600}
+.cine-tag.t{color:var(--cg);border-color:rgba(241,193,75,.4)}
+.cine-tag.s{color:var(--cr);border-color:rgba(255,93,108,.4)}
+.cine-tag.e{color:#dcc6ff;border-color:rgba(157,89,238,.45)}
+.cine-tag.n{color:#06150a;background:var(--cm);border-color:var(--cm);box-shadow:0 0 24px rgba(119,219,137,.55)}
+.cine-tag.n.neg{color:#fff;background:var(--cr);border-color:var(--cr);box-shadow:0 0 24px rgba(255,93,108,.5)}
+.cine-tag.a{color:var(--ci);font-weight:500;letter-spacing:0;padding:5px 8px}
+.cine-tag.a.p{color:var(--cg)}
+.cine.zoom .cine-tag.lv{opacity:0}
+.cine-msg{position:absolute;left:18px;right:18px;top:46%;text-align:center;font-size:13px;color:var(--cmu)}
+/* the trade strip (or the bots' word when no trade is open) */
+.cine-trade{position:absolute;left:14px;right:14px;bottom:150px;padding:14px 16px 13px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(28,18,40,.58),rgba(12,8,18,.74));border:1px solid rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.cine.zoom .cine-trade{transform:translateY(40px);opacity:0;pointer-events:none}
+.cine-tr1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cine-tn{font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--cmu);text-transform:uppercase}
+.cine-tn b{color:var(--ci)}.cine-tn .long{color:var(--cm)}.cine-tn .short{color:var(--cr)}
+.cine-tp{font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--cm)}.cine-tp.neg{color:var(--cr)}
+.cine-rail{position:relative;height:6px;margin:14px 0 9px;border-radius:6px;
+  background:linear-gradient(90deg,rgba(255,93,108,.6) 0,rgba(255,93,108,.15) var(--e,20%),rgba(157,89,238,.3) var(--e,20%),rgba(119,219,137,.3) 70%,rgba(241,193,75,.65) 100%)}
+.cine-rail i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);left:var(--n,50%);
+  background:var(--cm);box-shadow:0 0 0 4px rgba(119,219,137,.18),0 0 18px var(--cm);transition:left 1s cubic-bezier(.2,.8,.2,1)}
+.cine-rail i.neg{background:var(--cr);box-shadow:0 0 0 4px rgba(255,93,108,.18),0 0 18px var(--cr)}
+.cine-lv{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.35;color:var(--cmu)}
+.cine-lv span:nth-child(2){text-align:center}.cine-lv span:last-child{text-align:right}
+.cine-lv b{display:block;font-size:13px;font-weight:600;color:var(--ci)}
+.cine-lv .r{color:var(--cr)}.cine-lv .g{color:var(--cg)}
+.cine-bots{display:flex;flex-direction:column;gap:8px}
+.cine-bot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cmu);min-width:0}
+.cine-bot b{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--ci)}
+.cine-bot b[data-tone=hot]{background:rgba(119,219,137,.16);color:var(--cm)}
+.cine-bot b[data-tone=warm]{background:rgba(241,193,75,.14);color:var(--cg)}
+.cine-bot b[data-tone=up]{color:var(--cm)}.cine-bot b[data-tone=down]{color:var(--cr)}
+.cine-bot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the accounts rail */
+.cine-accs{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:10px;padding:0 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s;pointer-events:auto}
+.cine-accs::-webkit-scrollbar{display:none}
+.cine.zoom .cine-accs{transform:translateY(30px);opacity:0;pointer-events:none}
+.cine-acc{flex:0 0 142px;min-height:120px;scroll-snap-align:start;text-align:left;font:inherit;color:inherit;padding:13px 13px 12px;border-radius:18px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;transition:transform .25s,border-color .25s}
+.cine-acc:active{transform:scale(.96)}
+.cine-acc:focus-visible{outline:2px solid var(--cg);outline-offset:2px}
+.cine-acc .nm{display:block;font-size:12px;color:var(--cmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cine-acc .bal{display:block;margin-top:7px;font-size:19px;font-weight:500;letter-spacing:-.02em}
+.cine-acc .bar{display:block;margin:10px 0 7px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.cine-acc .bar i{display:block;height:100%;border-radius:3px;width:var(--v,0%);background:linear-gradient(90deg,var(--cv),var(--cg));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.cine-acc.f .bar i{background:linear-gradient(90deg,var(--cm),var(--cg))}
+.cine-acc .tp{display:block;font-size:12px;color:var(--cmu)}
+.cine-acc .tp b{color:var(--cg);font-weight:600}
+.cine-acc .room{display:block;margin-top:4px;font-size:11px;color:var(--cmu)}
+.cine-acc .room.bad{color:var(--cr)}
+.cine-acc.in{border-color:rgba(119,219,137,.45);box-shadow:0 0 22px rgba(119,219,137,.15)}
+/* the account sheet (tap a tower or a card: the camera flies in) */
+.cine-sheet{position:absolute;left:10px;right:10px;bottom:12px;padding:20px 20px 18px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(30,19,44,.66),rgba(10,7,15,.86));border:1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 -10px 80px rgba(157,89,238,.2),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(120%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.cine.zoom .cine-sheet{transform:translateY(0)}
+.cine-sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cine-sn{font-size:15px;font-weight:600}
+.cine-st{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--cv);margin-top:5px;text-transform:uppercase}
+.cine-back{font:inherit;font-size:13px;font-weight:600;color:var(--ci);min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--cl);cursor:pointer}
+.cine-sb{margin:14px 0 4px;font-size:48px;font-weight:250;letter-spacing:-.04em;line-height:1}
+.cine-snote{font-size:13px;line-height:1.4;color:var(--cmu)}
+.cine-m{margin-top:16px}
+.cine-m .l{display:flex;justify-content:space-between;font-size:13px;color:var(--cmu);margin-bottom:8px}
+.cine-m .l b{color:var(--ci);font-weight:600}
+.cine-m .tr{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+.cine-m .tr i{display:block;height:100%;border-radius:8px;width:0;transition:width 1.2s .35s cubic-bezier(.2,.8,.2,1)}
+.cine-m.p i{background:linear-gradient(90deg,var(--cv),var(--cg));box-shadow:0 0 16px rgba(241,193,75,.5)}
+.cine-m.r i{background:linear-gradient(90deg,rgba(119,219,137,.6),var(--cm))}
+.cine-m.r.bad i{background:linear-gradient(90deg,rgba(255,93,108,.6),var(--cr))}
+.cine-hint{margin-top:12px;text-align:center;font-size:12px;color:rgba(236,228,250,.42)}
+/* the zoom button (fly into the price) */
+.cine-fly{position:relative;display:inline-block;margin-top:14px;min-height:44px;padding:0 14px;border-radius:99px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;
+  color:var(--ci);background:rgba(157,89,238,.18);border:1px solid rgba(157,89,238,.5);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cine-fly[aria-pressed=true]{background:rgba(241,193,75,.16);border-color:rgba(241,193,75,.55);color:var(--cg)}
+.cine.zoom .cine-fly{opacity:0;pointer-events:none}
+.cine-honest{position:absolute;left:18px;right:18px;bottom:270px;font-size:13px;color:var(--cmu);margin:0}
+@media (prefers-reduced-motion:reduce){.cine *{transition:none!important;animation:none!important}}
+/* the old hero keeps only the bots' tools (share, brief); its money + account rows now live in the cinema above */
+#hero .hx-money,#hero .hx-accts,#hero .hx-scene{display:none}

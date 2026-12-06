@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="plan.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=12" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=11">
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="todaydeck.css?v=1"><!-- dash9: the 3D Today deck (first screen): its size + glass from the first frame (CLS) -->
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d2"><link rel="stylesheet" href="cinema.css?v=1"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="stratnav.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
@@ -59,21 +59,36 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="glGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gl-g0"/><stop offset="1" class="gl-g1"/></linearGradient></defs></svg>
 <main id="app">
+  <!-- cinema 2026-12-06 (owner picked look A, "I honestly like the look of A"): the ONE Today screen. A 3D film set (cinema.js, three r160 lazy):
+       today's NQ ribbon, the open trade's TARGET / ENTRY / STOP light planes, one glass tower per account (tap = the camera flies to it).
+       Replaces the dash9 Today deck (#tdeck) and the old hero's money + account rows (same models: window.NQ_DECK, no 2nd feed read). -->
+  <section class="cine" id="cine" aria-labelledby="cineK" data-state="wait" data-tone="none">
+    <canvas id="cineGl" aria-hidden="true"></canvas><canvas id="cineFb" aria-hidden="true" hidden></canvas>
+    <div class="cine-vig" aria-hidden="true"></div>
+    <div class="cine-ui">
+      <div class="cine-top"><h2 class="cine-k" id="cineK">Today</h2><span class="cine-pc" id="cinePc" data-lv="wait" role="status"><i></i>PC: checking...</span></div>
+      <div class="cine-hero"><b class="cine-big" id="cineBig" aria-live="polite">Loading</b><span class="cine-sub" id="cineSub">Reading the PC's report...</span>
+        <button type="button" class="cine-fly" id="cineFly" aria-pressed="false" aria-label="Zoom the camera into today's price">ZOOM IN</button></div>
+      <div class="cine-tags" id="cineTags" aria-hidden="true"></div>
+      <p class="cine-msg" id="cineMsg"></p>
+      <p class="cine-honest" id="cineHonest"></p>
+      <div class="cine-trade" id="cineTrade" role="group" aria-label="The open trade or what the bots are doing"></div>
+      <div class="cine-accs" id="cineAccs" role="group" aria-label="Each account: tap to fly to it"></div>
+      <div class="cine-sheet" id="cineSheet" role="dialog" aria-modal="false" aria-labelledby="cineSn" aria-hidden="true">
+        <div class="cine-sh"><div><div class="cine-sn" id="cineSn"></div><div class="cine-st" id="cineSt"></div></div><button type="button" class="cine-back" id="cineBack">All accounts</button></div>
+        <div class="cine-sb" id="cineSb"></div>
+        <div class="cine-snote" id="cineSnote"></div>
+        <div class="cine-m p" id="cineMp"><div class="l"><span id="cineMpL">To pass</span><b id="cineMpR"></b></div><div class="tr"><i></i></div></div>
+        <div class="cine-m r" id="cineMr"><div class="l"><span>Room above the floor</span><b id="cineMrR"></b></div><div class="tr"><i></i></div></div>
+        <div class="cine-hint">Pull down or tap All accounts to zoom out</div>
+      </div>
+    </div>
+  </section>
+  <script defer src="cinema.js?v=1"></script>
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">NQ</h1><p class="sub">Are the bots on, and how much $ each account can still lose before it fails.</p></div></div>
     <div class="tags"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the pillars: LIT, ATLAS, ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">🔱 POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>
   </header>
-  <!-- dash9 2026-12-05 (owner: "3D dashboard, higher quality ... it looks very boring"): TODAY DECK, the one "Today" screen, money first.
-       todaydeck.js draws it from window.NQ_DECK (nq.js: the hero / goals / payout models of the page's ONE feed read); the kit's dashfx does the 3D. -->
-  <section class="tdk" id="tdeck" aria-labelledby="tdkH" data-state="wait" data-tone="none">
-    <div class="tdk-stage" aria-hidden="true"><i class="tdk-orb"></i><i class="tdk-floor"></i><div class="h3d" data-hero3d="bg" aria-hidden="true"></div></div><!-- fx10: the 3D candle towers behind the money (nq/hero3d.js via olympus/fx10.js, only when on screen; never on LITE) -->
-    <div class="tdk-top"><h2 class="tdk-k" id="tdkH">Today</h2><button type="button" class="tdk-tilt" id="tdkTilt" hidden>Tilt 3D</button><span class="tdk-pc" id="tdkPc" data-lv="wait" role="status">PC: checking...</span></div>
-    <div class="tdk-money"><b class="tdk-big" id="tdkBig">Loading</b><span class="tdk-open" id="tdkOpen" hidden></span><span class="tdk-sub" id="tdkSub">Reading the PC's report...</span></div>
-    <div class="tdk-grid" id="tdkGrid" role="group" aria-label="Each account: balance, $ to pass or payout, room to the floor, the open trade"><i class="tdk-skel"></i><i class="tdk-skel"></i><i class="tdk-skel"></i><i class="tdk-skel"></i></div>
-    <div class="tdk-ms" id="tdkMs" role="group" aria-label="Payout and the 7-day rule"></div>
-    <p class="tdk-honest" id="tdkHonest"></p>
-  </section>
-  <script defer src="todaydeck.js?v=2"></script>
   <section class="opb" id="opBanner" role="alert" hidden></section>
   <!-- f2-command 2026-12-03: TODAY, the command card (todaycore.js rules + todaycard.js/.css): each account armed / $ to pass or payout / room
        bar, the next entry window per bot, the Market Brain's range + 2 likeliest levels + next news (with their hit rate), one "what to do" line.
@@ -308,7 +323,7 @@
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q9" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=4" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){import('../pillars/hero.js?v=c12e6m').catch(function(){})},400)})</script>
-<script defer src="../olympus/fx10.js?v=1" data-fx="atmos scroll3d zoomnav num3d hero3d chartzoom" data-page="nq"></script><!-- fx10 (owner 12-05 "more 3D, zoom in and out"): every module after load, on idle -->
+<script defer src="../olympus/fx10.js?v=1" data-fx="atmos scroll3d zoomnav num3d chartzoom" data-page="nq"></script><!-- fx10 (owner 12-05 "more 3D, zoom in and out"): every module after load, on idle -->
 <script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=1" media="print" onload="this.media='all'"><script src="weekahead.js?v=2" defer></script>
 <link rel="stylesheet" href="biascard.css?v=2" media="print" onload="this.media='all'"><script defer src="biascard.js?v=2"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
 </body>
