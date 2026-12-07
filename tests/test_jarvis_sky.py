@@ -73,7 +73,9 @@ def browser():
             check("b. the poster is on screen from the first frame (CSS background, full opacity before the 3D)", "sky-poster.webp" in r["poster"] and r["bg"] == "", r)
             try:
                 p.wait_for_function("document.documentElement.dataset.bg3d === 'on'", timeout=120000)
-                p.wait_for_timeout(1200)
+                # the .9 s CSS fade runs on the page's frame clock: a machine busy with other browsers gives few frames a second, so wait
+                # for the fade itself (up to 15 s) instead of a fixed 1.2 s (day-olyperf 2026-12-07: 0.61 / 0.11 left at 1.2 s, load 20)
+                p.wait_for_function("+getComputedStyle(document.querySelector('.bgfx > .jposter')).opacity < 0.05", timeout=15000)
             except Exception:  # noqa: BLE001
                 pass
             r = p.evaluate(BD)

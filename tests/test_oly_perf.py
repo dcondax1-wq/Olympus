@@ -26,7 +26,7 @@ PERF = os.path.join(WEB, "olympus", "perf.js")
 RES: list = []
 # pages wired to OlyPerf in this branch: perf.js must come before their effect scripts
 WIRED = ["business/index.html", "business/accounts.html", "planner/index.html", "trading/index.html", "nq/index.html", "jarvis/index.html", "kalshi/index.html", "cities/index.html", "brain/index.html", "atlas/index.html",
-         "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html"]
+         "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html", "nq/market.html"]
 LAST = [os.path.join(ROOT, "scratch", "perf_lag_after.json"), os.path.join(ROOT, "docs", "perf", "perf_lag_after.json")]
 LIVE = ["business/mffu.html", "kalshi/"]      # the two pages that ran a 60/s loop while hidden on the base (re-measured live)
 
@@ -69,8 +69,9 @@ def test_static():
 
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>.bf { backdrop-filter: blur(9px); } html[data-x] .bf2::before { content: ''; backdrop-filter: blur(5px); }</style>
 <script src="/olympus/perf.js?v=t"></script><script src="/olympus/perf.js?v=t2"></script></head>
-<body style="margin:0"><div id="top" style="height:200px"></div><div style="height:4000px"></div><div id="far" style="height:50px">far</div>
+<body style="margin:0" data-x><div id="top" class="bf" style="height:200px"></div><div class="bf2"></div><div style="height:4000px"></div><div id="far" style="height:50px">far</div>
 <canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas></body></html>"""
 
 
@@ -123,9 +124,11 @@ def test_browser():
 
         ctx, pg = ctx_page()
         r = pg.evaluate("""() => ({ tier: OlyPerf.tier, html: document.documentElement.className, body: document.body.className, dpr: OlyPerf.dpr(),
-            twice: document.querySelectorAll('#olyPerfCss').length, attr: document.documentElement.getAttribute('data-oly-tier') })""")
+            twice: document.querySelectorAll('#olyPerfCss').length, attr: document.documentElement.getAttribute('data-oly-tier'),
+            bf: getComputedStyle(document.querySelector('.bf')).backdropFilter })""")
         check("b. strong device, nothing stored: tier full, oly-full on html + body, dpr capped at 2, loaded twice = one OlyPerf",
-              r["tier"] == "full" and "oly-full" in r["html"] and "oly-full" in r["body"] and r["dpr"] == 2 and r["twice"] == 1 and r["attr"] == "full", r)
+              r["tier"] == "full" and "oly-full" in r["html"] and "oly-full" in r["body"] and r["dpr"] == 2 and r["twice"] <= 1 and r["attr"] == "full"
+              and r["bf"] == "blur(9px)", r)
         r = pg.evaluate("""async () => { const seen = []; OlyPerf.on((t, why) => seen.push(t + ':' + why));
             localStorage.setItem('jfx', 'low'); OlyPerf.refresh(); const a = OlyPerf.tier, d = OlyPerf.dpr(), cls = document.body.className;
             localStorage.setItem('jfx', 'off'); OlyPerf.refresh(); const b = OlyPerf.tier;
@@ -139,11 +142,12 @@ def test_browser():
         # the shared loop: runs, sleeps while hidden (no frames at all), wakes on visibilitychange
         r = pg.evaluate("""async () => { const S = { n: 0, h: 0 }; window.__S = S;
             const w = (ms) => new Promise((r) => setTimeout(r, ms));
+            const until = async (f, ms) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await w(50); };   // a busy machine: wait for frames, not a fixed time
             const stop = OlyPerf.raf(() => { S.n++; if (document.hidden) S.h++; });
             OlyPerf.raf(() => { S.m = (S.m || 0) + 1; });
-            await w(600); const ran = S.n;
+            await until(() => S.n > 10 && S.m > 10, 8000); const ran = S.n;
             (%s)(true); const base = S.n; await w(800); const hiddenFrames = S.n - base;
-            (%s)(false); await w(600); const back = S.n - base - hiddenFrames;
+            (%s)(false); await until(() => S.n - base - hiddenFrames > 10, 8000); const back = S.n - base - hiddenFrames;
             stop(); const after = S.n; await w(300);
             return { ran, hiddenFrames, back, stopped: S.n - after, other: S.m > 10, subs: OlyPerf.stats().subs, sh: S.h }; }""" % (HIDE, HIDE))
         check("b. raf: one shared loop runs; NO frame while hidden; wakes on visibilitychange; stop() stops only that fn",
@@ -179,8 +183,12 @@ def test_browser():
         ctx.close()
 
         ctx, pg = ctx_page(init="Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>4,configurable:true});")
-        r = pg.evaluate("() => ({ tier: OlyPerf.tier, why: OlyPerf.why, bf: getComputedStyle(document.body).backdropFilter })")
-        check("b. deviceMemory 4 GB -> lite (why memory)", r["tier"] == "lite" and r["why"] == "memory", r)
+        document_html = "document.documentElement.setAttribute('data-x', '')"
+        r = pg.evaluate("() => { %s; return { tier: OlyPerf.tier, why: OlyPerf.why, bf: getComputedStyle(document.querySelector('.bf')).backdropFilter, "
+                        "bf2: getComputedStyle(document.querySelector('.bf2'), '::before').backdropFilter, "
+                        "uni: /\\*/.test((document.getElementById('olyPerfCss') || {}).textContent || '') }; }" % document_html)
+        check("b. deviceMemory 4 GB -> lite (why memory); the page's own blur rules (::before + html[...] too) read none, no universal * rule",
+              r["tier"] == "lite" and r["why"] == "memory" and r["bf"] == "none" and r["bf2"] == "none" and not r["uni"], r)
         ctx.close()
         ctx, pg = ctx_page(q="?oly-tier=lite")
         check("b. ?oly-tier=lite forces lite", pg.evaluate("OlyPerf.tier") == "lite")
@@ -192,6 +200,13 @@ def test_browser():
             stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
         check("b. measured fps < 45 over 3 s of animation -> lite (why fps)", r["tier"] == "lite" and r["why"] == "fps", r)
         ctx.close()
+        # a crawling page (frames 400 ms apart, e.g. a WebGL world on a weak phone) is slow, not paused: lite too
+        ctx, pg = ctx_page()
+        r = pg.evaluate("""async () => { const stop = OlyPerf.raf(() => { const t = performance.now(); while (performance.now() - t < 400) {} });
+            const t0 = performance.now(); while (OlyPerf.tier === 'full' && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 200));
+            stop(); return { tier: OlyPerf.tier, why: OlyPerf.why }; }""")
+        check("b. a crawling page (400 ms frames) -> lite too (frames up to 1 s apart count)", r["tier"] == "lite" and r["why"] == "fps", r)
+        ctx.close()
         br.close()
     srv.shutdown()
 
@@ -202,7 +217,9 @@ def test_budget():
     if p:
         rows = json.load(open(p, encoding="utf-8"))
         rows = rows.get("rows", rows) if isinstance(rows, dict) else rows
-        bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2]
+        # a LOOP while hidden is the fault; btn3d's one-off 40-frame probe (2.5 s after load) can land in the hidden window and is not a loop
+        probe = lambda r: [s for s, _ in (r.get("loops") or {}).get("hidden", [])] == ["olympus/btn3d.js:46"] and (r.get("raf_hidden") or 0) <= 16
+        bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2 and not probe(r)]
         check(f"c. the last sweep ({os.path.relpath(p, ROOT)}): no page runs a rAF loop while hidden", not bad and len(rows) >= 10, bad or len(rows))
     else:
         print("[SKIP] c. no perf_lag sweep json (python -X utf8 tools/perf_lag.py --json scratch/perf_lag_after.json)")

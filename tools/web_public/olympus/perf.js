@@ -1,9 +1,10 @@
 /* OlyPerf: the one performance governor of the Olympus phone site (day-olyperf 2026-12-07). Load EARLY in <head>, before any effect:
- *   <script src="../olympus/perf.js?v=p1"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
+ *   <script src="../olympus/perf.js?v=p2"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
  * tier 'full'|'lite'|'off' (html + body class oly-full/oly-lite/oly-off, html[data-oly-tier]); why = the reason.
  *   off: prefers-reduced-motion, localStorage jfx=off or oly.fx=off, html[data-oly-fx-ui=off]. jfx=ultra: always full.
  *   lite: jfx=low; deviceMemory <= 4; cores <= 4 (not on Apple: iOS caps the count, an iPhone is judged by frames); the shared loop
- *         under 45 fps over 3 s of animation (back to full after 10 s at >= 57 fps; after 2 drops it stays lite). ?oly-tier=x forces.
+ *         under 45 fps over 3 s of animation (frames up to 1 s apart count: a 3 fps page is slow, not paused; back to full after
+ *         10 s at >= 57 fps; after 2 drops it stays lite). ?oly-tier=x forces.
  * on(fn, now) -> unsub      fn(tier, why) on a change (now: once at once too)
  * raf(fn, {el, fps, always}) -> stop   ONE shared rAF loop: fn(t, dt); return false to stop; el = skip while off screen; fps = cap;
  *                           sleeps while the tab is hidden and on 'off' unless always; a throwing fn is dropped (OLYMPUS.covered: check it in fn)
@@ -13,7 +14,8 @@
  * gl(canvas, attrs, kind)  getContext webgl2|webgl, or NULL when 2 WebGL contexts already live on the page (or jfx=off): fall back
  *                          to 2D / CSS. glCount() = live contexts (every getContext on the page is counted).
  * A 3.2 s frame probe runs 5 s after load (CSS-only lag counts too); while lite by frames it re-probes every 20 s.
- * lite / off: one injected rule removes backdrop-filter everywhere (the classic iPhone lag); pages add .oly-lite rules for big blurs. */
+ * lite / off: every backdrop-filter rule of the page's stylesheets gets an html.oly-<tier> twin set to none (the classic iPhone lag;
+ *              scanned at the tier change, load, +3 s, +10 s); pages add .oly-lite rules for big filter blurs. */
 (function () {
   'use strict';
   var w = window, d = document;
@@ -61,20 +63,59 @@
     if (r[0] === tier && r[1] === why) return;
     var changed = r[0] !== tier;
     tier = r[0]; why = r[1];
-    paint();
+    paint(); leanCss();
     if (changed) {
       for (var i = 0; i < subs.length; i++) { try { subs[i](tier, why); } catch (e) {  } }
       wake();
     }
   }
-  var r0 = decide(); tier = r0[0]; why = r0[1]; paint();
-  if (!d.body) d.addEventListener('DOMContentLoaded', paint);
-  try {
-    var st = d.createElement('style'); st.id = 'olyPerfCss';
-    st.textContent = 'html.oly-lite *,html.oly-lite *::before,html.oly-lite *::after,html.oly-off *,html.oly-off *::before,html.oly-off *::after' +
-      '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
-    (d.head || root).appendChild(st);
-  } catch (e) {  }
+  // lite / off: the page's own backdrop-filter rules, found once in its stylesheets, each get an html.oly-<tier> twin that sets none
+  // (a universal *, *::before rule would make every element compute pseudo styles on every recalc, even on full: no universal rule)
+  var lean = null, leanKey = '';
+  function split(sel) {
+    var out = [], dep = 0, cur = '';
+    for (var i = 0; i < sel.length; i++) {
+      var c = sel.charAt(i);
+      if (c === '(' || c === '[') dep++; else if (c === ')' || c === ']') dep--;
+      if (c === ',' && !dep) { out.push(cur); cur = ''; } else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function twin(sel) {
+    var pre = 'html.oly-' + tier;
+    return split(sel).map(function (x) {
+      x = x.trim();
+      if (/^html(?![\w-])/i.test(x)) return pre + x.slice(4);
+      if (/^:root(?![\w-])/.test(x)) return pre + x.slice(5);
+      return pre + ' ' + x;
+    }).join(',');
+  }
+  function blurRules() {
+    var out = [], ss = d.styleSheets;
+    function walk(rs) {
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i], st = r.style;
+        if (!r.selectorText && r.cssRules) { try { walk(r.cssRules); } catch (e) {  } continue; }
+        if (!st || !r.selectorText) continue;
+        var v = st.getPropertyValue('backdrop-filter') || st.getPropertyValue('-webkit-backdrop-filter');
+        if (v && v !== 'none') out.push(r.selectorText);
+      }
+    }
+    for (var i = 0; i < ss.length; i++) { if (ss[i].ownerNode === lean) continue; try { walk(ss[i].cssRules || []); } catch (e) {  } }
+    return out;
+  }
+  function leanCss() {
+    try {
+      if (tier === 'full') { if (lean && lean.textContent) { lean.textContent = ''; leanKey = ''; } return; }
+      var sels = blurRules(), key = tier + '|' + sels.join('|');
+      if (key === leanKey) return; leanKey = key;
+      if (!lean) { lean = d.createElement('style'); lean.id = 'olyPerfCss'; (d.head || root).appendChild(lean); }
+      lean.textContent = sels.map(function (x) { return twin(x) + '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'; }).join('\n');
+    } catch (e) {  }
+  }
+  var r0 = decide(); tier = r0[0]; why = r0[1]; paint(); leanCss();
+  if (!d.body) d.addEventListener('DOMContentLoaded', function () { paint(); leanCss(); });
+  w.addEventListener('load', function () { leanCss(); setTimeout(leanCss, 3000); setTimeout(leanCss, 10000); });
   try { w.addEventListener('storage', function (e) { if (!e || e.key === 'jfx' || e.key === 'oly.fx' || e.key === null) update(); }); } catch (e) {  }
   try { var m = w.matchMedia('(prefers-reduced-motion: reduce)'); if (m.addEventListener) m.addEventListener('change', update); else if (m.addListener) m.addListener(update); } catch (e) {  }
   try { new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-oly-fx-ui'] }); } catch (e) {  }
@@ -114,9 +155,9 @@
   function hidden() { return d.hidden === true || d.visibilityState === 'hidden'; }
   function measure(t) {
     var dt = last ? t - last : 0; last = t;
-    if (!dt || dt > 250) { gaps = []; gapSum = 0; return; }
+    if (!dt || dt > 1000) { gaps = []; gapSum = 0; return; }
     gaps.push(dt); gapSum += dt;
-    while (gapSum > WIN && gaps.length > 1) gapSum -= gaps.shift();
+    while (gaps.length > 1 && gapSum - gaps[0] >= WIN) gapSum -= gaps.shift();     // keep >= 3 s in the window (slow frames too)
     if (gapSum < WIN * 0.95 || forced) return;
     var f = 1000 * gaps.length / gapSum;
     if (!fpsLow && !lockedLite && f < LOW_FPS) {
@@ -222,7 +263,7 @@
     raf: raf, frame: frame, visible: visible, isVisible: isVisible, dpr: dpr, gl: gl, fps: fps,
     glCount: alive, hidden: hidden, refresh: update,
     stats: function () { return { tier: tier, why: why, subs: loop.length, frames: frames, fps: fps(), gl: alive(), hidden: hidden(), running: running, drops: drops }; },
-    version: 'p1'
+    version: 'p2'
   };
   try {
     Object.defineProperty(api, 'tier', { get: function () { return tier; }, enumerable: true });

@@ -243,6 +243,8 @@ main { max-width: 560px; margin: 0 auto; padding: max(12px, env(safe-area-inset-
   .ac-card { transition: none; transform: none; }
   .rg-arc, .rg-glow { transition: none; }
 }
+/* day-olyperf: OlyPerf lite / off (olympus/perf.js on a slow phone): the endless card sheen repaints every card every frame - it rests */
+html.oly-lite .ac-card::after, html.oly-off .ac-card::after { animation: none; }
 /* day-nttruth: NinjaTrader's own line + the plain "differs" line (NinjaTrader is the truth) */
 .ac-nt { margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
 .ac-nt.old { color: var(--dim); }

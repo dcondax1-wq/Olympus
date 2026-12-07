@@ -1,0 +1,883 @@
+{
+ "when": "2026-12-07 18:22",
+ "cpu": 4,
+ "load1": 23.67431640625,
+ "rows": [
+  {
+   "page": "gate/",
+   "load_s": 2.0,
+   "fps_idle": 3.2,
+   "jank_idle": 16,
+   "raf_top": 11.0,
+   "fps_scroll": 4.4,
+   "jank_scroll": 13,
+   "raf_bottom": 11.5,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 640,
+   "tti": 14272,
+   "lt_load": 2997,
+   "lt_idle": 1229,
+   "lt_scroll": 0,
+   "lt_total": 10041,
+   "lt_n": 18,
+   "js_kb": 1363,
+   "css_kb": 179,
+   "block_kb": 158,
+   "block_n": 6,
+   "gl": 2,
+   "canvas": 3,
+   "frames": 1,
+   "heap_mb": 7.7,
+   "tier": "",
+   "errors": 0,
+   "blur": 9,
+   "anim": 19,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      8
+     ],
+     [
+      "olympus/home-fx.js:54",
+      8
+     ],
+     [
+      "olympus/homeworld.js:82",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/homeworld.js:82",
+      12
+     ],
+     [
+      "olympus/btn3d.js:46",
+      8
+     ],
+     [
+      "olympus/home-fx.js:54",
+      4
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [
+    [
+     "olympus/home-fx.js:63",
+     7,
+     18
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "jarvis/",
+   "load_s": 7.9,
+   "fps_idle": 1.8,
+   "jank_idle": 2,
+   "raf_top": 8.5,
+   "fps_scroll": 2.1,
+   "jank_scroll": 10,
+   "raf_bottom": 7.0,
+   "scrolled": false,
+   "raf_hidden": 0.4,
+   "fcp": 1852,
+   "tti": 35601,
+   "lt_load": 5483,
+   "lt_idle": 1076,
+   "lt_scroll": 3002,
+   "lt_total": 20235,
+   "lt_n": 84,
+   "js_kb": 3029,
+   "css_kb": 190,
+   "block_kb": 421,
+   "block_n": 3,
+   "gl": 3,
+   "canvas": 4,
+   "frames": 1,
+   "heap_mb": 18.1,
+   "tier": "",
+   "errors": 0,
+   "blur": 3,
+   "anim": 12,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      8
+     ],
+     [
+      "jarvis/home-motion.js:63",
+      4
+     ],
+     [
+      "jarvis/jfx.js:58",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/btn3d.js:46",
+      8
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "jarvis/:3715",
+     1000
+    ]
+   ],
+   "chains": [
+    [
+     "jarvis/:2161",
+     12,
+     350
+    ],
+    [
+     "olympus/a11y.js:226",
+     6,
+     120
+    ],
+    [
+     "jarvis/apps.js:652",
+     6,
+     5000
+    ],
+    [
+     "jarvis/data.js:494",
+     3,
+     0
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/",
+   "load_s": 6.0,
+   "fps_idle": 0.7,
+   "jank_idle": 4,
+   "raf_top": 4.5,
+   "fps_scroll": 2.1,
+   "jank_scroll": 8,
+   "raf_bottom": 10.0,
+   "scrolled": true,
+   "raf_hidden": 6.0,
+   "fcp": 6824,
+   "tti": 30966,
+   "lt_load": 4225,
+   "lt_idle": 4589,
+   "lt_scroll": 1379,
+   "lt_total": 17847,
+   "lt_n": 73,
+   "js_kb": 2205,
+   "css_kb": 300,
+   "block_kb": 317,
+   "block_n": 12,
+   "gl": 2,
+   "canvas": 5,
+   "frames": 1,
+   "heap_mb": 13.6,
+   "tier": "",
+   "errors": 0,
+   "blur": 24,
+   "anim": 37,
+   "loops": {
+    "top": [
+     [
+      "nq/cinema.js:436",
+      8
+     ]
+    ],
+    "bottom": [
+     [
+      "nq/cinema.js:436",
+      20
+     ]
+    ],
+    "hidden": [
+     [
+      "olympus/btn3d.js:46",
+      16
+     ]
+    ]
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "pillars/hero.js:105",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ],
+    [
+     "nq/nqchart.js:697",
+     5000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": [
+    [
+     "olympus/a11y.js:226",
+     2,
+     120
+    ]
+   ]
+  },
+  {
+   "page": "nq/live.html",
+   "load_s": 1.8,
+   "fps_idle": 54.0,
+   "jank_idle": 2,
+   "raf_top": 0.0,
+   "fps_scroll": 58.7,
+   "jank_scroll": 0,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1496,
+   "tti": 2211,
+   "lt_load": 557,
+   "lt_idle": 0,
+   "lt_scroll": 0,
+   "lt_total": 626,
+   "lt_n": 6,
+   "js_kb": 294,
+   "css_kb": 32,
+   "block_kb": 83,
+   "block_n": 4,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 1.9,
+   "tier": "",
+   "errors": 0,
+   "blur": 1,
+   "anim": 0,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "nq/live.js:386",
+     5000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/index.html#chartCard",
+   "load_s": 10.6,
+   "fps_idle": 0.7,
+   "jank_idle": 5,
+   "raf_top": 3.0,
+   "fps_scroll": 2.5,
+   "jank_scroll": 8,
+   "raf_bottom": 10.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 9056,
+   "tti": 28567,
+   "lt_load": 9413,
+   "lt_idle": 5491,
+   "lt_scroll": 442,
+   "lt_total": 20286,
+   "lt_n": 71,
+   "js_kb": 2199,
+   "css_kb": 300,
+   "block_kb": 317,
+   "block_n": 12,
+   "gl": 2,
+   "canvas": 5,
+   "frames": 1,
+   "heap_mb": 14.9,
+   "tier": "",
+   "errors": 0,
+   "blur": 24,
+   "anim": 39,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/btn3d.js:46",
+      20
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "pillars/hero.js:105",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ],
+    [
+     "nq/nqchart.js:697",
+     5000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/accounts.html",
+   "load_s": 2.0,
+   "fps_idle": 3.8,
+   "jank_idle": 16,
+   "raf_top": 5.5,
+   "fps_scroll": 6.3,
+   "jank_scroll": 13,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1648,
+   "tti": 14306,
+   "lt_load": 1183,
+   "lt_idle": 703,
+   "lt_scroll": 683,
+   "lt_total": 3271,
+   "lt_n": 35,
+   "js_kb": 335,
+   "css_kb": 59,
+   "block_kb": 104,
+   "block_n": 7,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 2.7,
+   "tier": "",
+   "errors": 0,
+   "blur": 1,
+   "anim": 4,
+   "loops": {
+    "top": [
+     [
+      "olympus/acct3d.js:126",
+      12
+     ]
+    ],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/orderflow.html",
+   "load_s": 2.9,
+   "fps_idle": 15.3,
+   "jank_idle": 33,
+   "raf_top": 0.0,
+   "fps_scroll": 15.4,
+   "jank_scroll": 16,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 2648,
+   "tti": 7923,
+   "lt_load": 1504,
+   "lt_idle": 722,
+   "lt_scroll": 629,
+   "lt_total": 3167,
+   "lt_n": 29,
+   "js_kb": 135,
+   "css_kb": 36,
+   "block_kb": 91,
+   "block_n": 5,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 2.5,
+   "tier": "",
+   "errors": 0,
+   "blur": 1,
+   "anim": 2,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/brains.html",
+   "load_s": 2.4,
+   "fps_idle": 38.3,
+   "jank_idle": 21,
+   "raf_top": 0.0,
+   "fps_scroll": 5.0,
+   "jank_scroll": 5,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1680,
+   "tti": 4114,
+   "lt_load": 1309,
+   "lt_idle": 0,
+   "lt_scroll": 1135,
+   "lt_total": 2523,
+   "lt_n": 20,
+   "js_kb": 543,
+   "css_kb": 135,
+   "block_kb": 287,
+   "block_n": 10,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 7.4,
+   "tier": "",
+   "errors": 0,
+   "blur": 2,
+   "anim": 0,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/pchealth.html",
+   "load_s": 1.8,
+   "fps_idle": 11.5,
+   "jank_idle": 38,
+   "raf_top": 0.0,
+   "fps_scroll": 10.3,
+   "jank_scroll": 23,
+   "raf_bottom": 0.0,
+   "scrolled": false,
+   "raf_hidden": 0.0,
+   "fcp": 3428,
+   "tti": 3319,
+   "lt_load": 1106,
+   "lt_idle": 58,
+   "lt_scroll": 194,
+   "lt_total": 1419,
+   "lt_n": 11,
+   "js_kb": 112,
+   "css_kb": 19,
+   "block_kb": 67,
+   "block_n": 4,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 1.9,
+   "tier": "",
+   "errors": 0,
+   "blur": 1,
+   "anim": 2,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "business/mffu.html",
+   "load_s": 3.1,
+   "fps_idle": 7.0,
+   "jank_idle": 32,
+   "raf_top": 8.5,
+   "fps_scroll": 6.1,
+   "jank_scroll": 15,
+   "raf_bottom": 5.0,
+   "scrolled": true,
+   "raf_hidden": 60.8,
+   "fcp": 1900,
+   "tti": 5081,
+   "lt_load": 1886,
+   "lt_idle": 0,
+   "lt_scroll": 52,
+   "lt_total": 2013,
+   "lt_n": 15,
+   "js_kb": 548,
+   "css_kb": 126,
+   "block_kb": 246,
+   "block_n": 9,
+   "gl": 0,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 3.6,
+   "tier": "",
+   "errors": 0,
+   "blur": 7,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      12
+     ],
+     [
+      "trading/panelfx.js:66",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "trading/panelfx.js:66",
+      12
+     ]
+    ],
+    "hidden": [
+     [
+      "trading/panelfx.js:66",
+      148
+     ]
+    ]
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "kalshi/",
+   "load_s": 3.0,
+   "fps_idle": 6.1,
+   "jank_idle": 25,
+   "raf_top": 17.5,
+   "fps_scroll": 12.4,
+   "jank_scroll": 14,
+   "raf_bottom": 18.5,
+   "scrolled": true,
+   "raf_hidden": 24.8,
+   "fcp": 1532,
+   "tti": 13002,
+   "lt_load": 2458,
+   "lt_idle": 1827,
+   "lt_scroll": 239,
+   "lt_total": 6846,
+   "lt_n": 52,
+   "js_kb": 1272,
+   "css_kb": 131,
+   "block_kb": 124,
+   "block_n": 3,
+   "gl": 2,
+   "canvas": 2,
+   "frames": 1,
+   "heap_mb": 7.2,
+   "tier": "",
+   "errors": 0,
+   "blur": 0,
+   "anim": 1,
+   "loops": {
+    "top": [
+     [
+      "kalshi/kalshi.js:1674",
+      36
+     ]
+    ],
+    "bottom": [
+     [
+      "kalshi/kalshi.js:1674",
+      36
+     ]
+    ],
+    "hidden": [
+     [
+      "kalshi/kalshi.js:1674",
+      60
+     ]
+    ]
+   },
+   "timers": [
+    [
+     "kalshi/kalshi.js:2672",
+     1000
+    ],
+    [
+     "kalshi/kalshi.js:1736",
+     1000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": [
+    [
+     "olympus/a11y.js:226",
+     2,
+     120
+    ]
+   ]
+  },
+  {
+   "page": "cities/",
+   "load_s": 1.9,
+   "fps_idle": 3.4,
+   "jank_idle": 18,
+   "raf_top": 13.0,
+   "fps_scroll": 27.6,
+   "jank_scroll": 8,
+   "raf_bottom": 48.0,
+   "scrolled": false,
+   "raf_hidden": 48.4,
+   "fcp": 1340,
+   "tti": 14256,
+   "lt_load": 2969,
+   "lt_idle": 839,
+   "lt_scroll": 666,
+   "lt_total": 9333,
+   "lt_n": 26,
+   "js_kb": 1609,
+   "css_kb": 110,
+   "block_kb": 270,
+   "block_n": 9,
+   "gl": 1,
+   "canvas": 3,
+   "frames": 1,
+   "heap_mb": 39.8,
+   "tier": "",
+   "errors": 0,
+   "blur": 8,
+   "anim": 1,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      24
+     ]
+    ],
+    "bottom": [
+     [
+      "cities/agoramap.js:313",
+      96
+     ]
+    ],
+    "hidden": [
+     [
+      "cities/agoramap.js:313",
+      120
+     ]
+    ]
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "brain/",
+   "load_s": 0.8,
+   "fps_idle": 3.6,
+   "jank_idle": 16,
+   "raf_top": 4.0,
+   "fps_scroll": 3.2,
+   "jank_scroll": 10,
+   "raf_bottom": 3.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 544,
+   "tti": 12081,
+   "lt_load": 2647,
+   "lt_idle": 513,
+   "lt_scroll": 178,
+   "lt_total": 4685,
+   "lt_n": 25,
+   "js_kb": 1075,
+   "css_kb": 17,
+   "block_kb": 64,
+   "block_n": 3,
+   "gl": 1,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 16.4,
+   "tier": "",
+   "errors": 0,
+   "blur": 5,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "brain/brain-scene.js:580",
+      8
+     ]
+    ],
+    "bottom": [
+     [
+      "brain/brain-scene.js:580",
+      8
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/brain.html",
+   "load_s": 3.5,
+   "fps_idle": 1.3,
+   "jank_idle": 7,
+   "raf_top": 4.0,
+   "fps_scroll": 0.9,
+   "jank_scroll": 8,
+   "raf_bottom": 1.0,
+   "scrolled": true,
+   "raf_hidden": 0.4,
+   "fcp": 0,
+   "tti": 6901,
+   "lt_load": 1427,
+   "lt_idle": 81,
+   "lt_scroll": 983,
+   "lt_total": 3042,
+   "lt_n": 26,
+   "js_kb": 766,
+   "css_kb": 150,
+   "block_kb": 346,
+   "block_n": 15,
+   "gl": 0,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 6.2,
+   "tier": "",
+   "errors": 0,
+   "blur": 3,
+   "anim": 6,
+   "loops": {
+    "top": [
+     [
+      "nq/brainmind.js:158",
+      8
+     ]
+    ],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "nq/brainmind.js:299",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "atlas/",
+   "load_s": 1.1,
+   "fps_idle": 35.0,
+   "jank_idle": 10,
+   "raf_top": 43.5,
+   "fps_scroll": 23.0,
+   "jank_scroll": 9,
+   "raf_bottom": 21.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1144,
+   "tti": 3846,
+   "lt_load": 1944,
+   "lt_idle": 0,
+   "lt_scroll": 0,
+   "lt_total": 1944,
+   "lt_n": 6,
+   "js_kb": 1020,
+   "css_kb": 34,
+   "block_kb": 118,
+   "block_n": 6,
+   "gl": 1,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 6.3,
+   "tier": "",
+   "errors": 0,
+   "blur": 0,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/dash3d-scenes.js:149",
+      88
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/dash3d-scenes.js:149",
+      40
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  }
+ ]
+}
