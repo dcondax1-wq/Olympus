@@ -14,7 +14,8 @@
  * gl(canvas, attrs, kind)  getContext webgl2|webgl, or NULL when 2 WebGL contexts already live on the page (or jfx=off): fall back
  *                          to 2D / CSS. glCount() = live contexts (every getContext on the page is counted).
  * A 3.2 s frame probe runs 5 s after load (CSS-only lag counts too); while lite by frames it re-probes every 20 s.
- * lite / off: one injected rule removes backdrop-filter everywhere (the classic iPhone lag); pages add .oly-lite rules for big blurs. */
+ * lite / off: every backdrop-filter rule of the page's stylesheets gets an html.oly-<tier> twin set to none (the classic iPhone lag;
+ *              scanned at the tier change, load, +3 s, +10 s); pages add .oly-lite rules for big filter blurs. */
 (function () {
   'use strict';
   var w = window, d = document;
@@ -62,20 +63,59 @@
     if (r[0] === tier && r[1] === why) return;
     var changed = r[0] !== tier;
     tier = r[0]; why = r[1];
-    paint();
+    paint(); leanCss();
     if (changed) {
       for (var i = 0; i < subs.length; i++) { try { subs[i](tier, why); } catch (e) {  } }
       wake();
     }
   }
-  var r0 = decide(); tier = r0[0]; why = r0[1]; paint();
-  if (!d.body) d.addEventListener('DOMContentLoaded', paint);
-  try {
-    var st = d.createElement('style'); st.id = 'olyPerfCss';
-    st.textContent = 'html.oly-lite *,html.oly-lite *::before,html.oly-lite *::after,html.oly-off *,html.oly-off *::before,html.oly-off *::after' +
-      '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
-    (d.head || root).appendChild(st);
-  } catch (e) {  }
+  // lite / off: the page's own backdrop-filter rules, found once in its stylesheets, each get an html.oly-<tier> twin that sets none
+  // (a universal *, *::before rule would make every element compute pseudo styles on every recalc, even on full: no universal rule)
+  var lean = null, leanKey = '';
+  function split(sel) {
+    var out = [], dep = 0, cur = '';
+    for (var i = 0; i < sel.length; i++) {
+      var c = sel.charAt(i);
+      if (c === '(' || c === '[') dep++; else if (c === ')' || c === ']') dep--;
+      if (c === ',' && !dep) { out.push(cur); cur = ''; } else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function twin(sel) {
+    var pre = 'html.oly-' + tier;
+    return split(sel).map(function (x) {
+      x = x.trim();
+      if (/^html(?![\w-])/i.test(x)) return pre + x.slice(4);
+      if (/^:root(?![\w-])/.test(x)) return pre + x.slice(5);
+      return pre + ' ' + x;
+    }).join(',');
+  }
+  function blurRules() {
+    var out = [], ss = d.styleSheets;
+    function walk(rs) {
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i], st = r.style;
+        if (!r.selectorText && r.cssRules) { try { walk(r.cssRules); } catch (e) {  } continue; }
+        if (!st || !r.selectorText) continue;
+        var v = st.getPropertyValue('backdrop-filter') || st.getPropertyValue('-webkit-backdrop-filter');
+        if (v && v !== 'none') out.push(r.selectorText);
+      }
+    }
+    for (var i = 0; i < ss.length; i++) { if (ss[i].ownerNode === lean) continue; try { walk(ss[i].cssRules || []); } catch (e) {  } }
+    return out;
+  }
+  function leanCss() {
+    try {
+      if (tier === 'full') { if (lean && lean.textContent) { lean.textContent = ''; leanKey = ''; } return; }
+      var sels = blurRules(), key = tier + '|' + sels.join('|');
+      if (key === leanKey) return; leanKey = key;
+      if (!lean) { lean = d.createElement('style'); lean.id = 'olyPerfCss'; (d.head || root).appendChild(lean); }
+      lean.textContent = sels.map(function (x) { return twin(x) + '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'; }).join('\n');
+    } catch (e) {  }
+  }
+  var r0 = decide(); tier = r0[0]; why = r0[1]; paint(); leanCss();
+  if (!d.body) d.addEventListener('DOMContentLoaded', function () { paint(); leanCss(); });
+  w.addEventListener('load', function () { leanCss(); setTimeout(leanCss, 3000); setTimeout(leanCss, 10000); });
   try { w.addEventListener('storage', function (e) { if (!e || e.key === 'jfx' || e.key === 'oly.fx' || e.key === null) update(); }); } catch (e) {  }
   try { var m = w.matchMedia('(prefers-reduced-motion: reduce)'); if (m.addEventListener) m.addEventListener('change', update); else if (m.addListener) m.addListener(update); } catch (e) {  }
   try { new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-oly-fx-ui'] }); } catch (e) {  }

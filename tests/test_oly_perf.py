@@ -69,8 +69,9 @@ def test_static():
 
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>.bf { backdrop-filter: blur(9px); } html[data-x] .bf2::before { content: ''; backdrop-filter: blur(5px); }</style>
 <script src="/olympus/perf.js?v=t"></script><script src="/olympus/perf.js?v=t2"></script></head>
-<body style="margin:0"><div id="top" style="height:200px"></div><div style="height:4000px"></div><div id="far" style="height:50px">far</div>
+<body style="margin:0" data-x><div id="top" class="bf" style="height:200px"></div><div class="bf2"></div><div style="height:4000px"></div><div id="far" style="height:50px">far</div>
 <canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas></body></html>"""
 
 
@@ -123,9 +124,11 @@ def test_browser():
 
         ctx, pg = ctx_page()
         r = pg.evaluate("""() => ({ tier: OlyPerf.tier, html: document.documentElement.className, body: document.body.className, dpr: OlyPerf.dpr(),
-            twice: document.querySelectorAll('#olyPerfCss').length, attr: document.documentElement.getAttribute('data-oly-tier') })""")
+            twice: document.querySelectorAll('#olyPerfCss').length, attr: document.documentElement.getAttribute('data-oly-tier'),
+            bf: getComputedStyle(document.querySelector('.bf')).backdropFilter })""")
         check("b. strong device, nothing stored: tier full, oly-full on html + body, dpr capped at 2, loaded twice = one OlyPerf",
-              r["tier"] == "full" and "oly-full" in r["html"] and "oly-full" in r["body"] and r["dpr"] == 2 and r["twice"] == 1 and r["attr"] == "full", r)
+              r["tier"] == "full" and "oly-full" in r["html"] and "oly-full" in r["body"] and r["dpr"] == 2 and r["twice"] <= 1 and r["attr"] == "full"
+              and r["bf"] == "blur(9px)", r)
         r = pg.evaluate("""async () => { const seen = []; OlyPerf.on((t, why) => seen.push(t + ':' + why));
             localStorage.setItem('jfx', 'low'); OlyPerf.refresh(); const a = OlyPerf.tier, d = OlyPerf.dpr(), cls = document.body.className;
             localStorage.setItem('jfx', 'off'); OlyPerf.refresh(); const b = OlyPerf.tier;
@@ -180,8 +183,12 @@ def test_browser():
         ctx.close()
 
         ctx, pg = ctx_page(init="Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>4,configurable:true});")
-        r = pg.evaluate("() => ({ tier: OlyPerf.tier, why: OlyPerf.why, bf: getComputedStyle(document.body).backdropFilter })")
-        check("b. deviceMemory 4 GB -> lite (why memory)", r["tier"] == "lite" and r["why"] == "memory", r)
+        document_html = "document.documentElement.setAttribute('data-x', '')"
+        r = pg.evaluate("() => { %s; return { tier: OlyPerf.tier, why: OlyPerf.why, bf: getComputedStyle(document.querySelector('.bf')).backdropFilter, "
+                        "bf2: getComputedStyle(document.querySelector('.bf2'), '::before').backdropFilter, "
+                        "uni: /\\*/.test((document.getElementById('olyPerfCss') || {}).textContent || '') }; }" % document_html)
+        check("b. deviceMemory 4 GB -> lite (why memory); the page's own blur rules (::before + html[...] too) read none, no universal * rule",
+              r["tier"] == "lite" and r["why"] == "memory" and r["bf"] == "none" and r["bf2"] == "none" and not r["uni"], r)
         ctx.close()
         ctx, pg = ctx_page(q="?oly-tier=lite")
         check("b. ?oly-tier=lite forces lite", pg.evaluate("OlyPerf.tier") == "lite")
