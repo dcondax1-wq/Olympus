@@ -171,7 +171,7 @@ html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; 
 .ox-vn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 11.5px/1.2 system-ui, sans-serif; color: #ebe9f1; }
 .ox-vd small { font: 600 10.5px/1.1 ui-monospace, Menlo, monospace; color: #9b8fb5; }
 .ox-vd.full .ox-varc { stroke: #77db89; filter: drop-shadow(0 0 5px rgba(119, 219, 137, .8)); } .ox-vd.full .ox-vp { color: #77db89; }
-.ox-vnone { margin: 0; font: 600 12px/1.35 ui-monospace, Menlo, monospace; color: #9b8fb5; font-style: italic; }
+[data-ox-vault]:not(.ox-von) { display: none !important; }   /* no goal bars on the page: no box (no placeholder) */
 
 /* svg chart crosshair (only on charts that had none) */
 .ox-xh { pointer-events: none; transition: opacity .15s; } .ox-xh line { stroke: rgba(218, 203, 240, .45); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }

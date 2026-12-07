@@ -80,7 +80,8 @@ function placeTags() {
   for (let i = 0; i < pos.length; i++) for (let j = 0; j < i; j++) {     // keep the tags apart: a tag that lands on another slides down
     const a = pos[j], b = pos[i]; if (Math.abs(a.x - b.x) < 96 && b.y - a.y < 46) b.y = a.y + 46;
   }
-  for (const p of pos) { p.t.style.left = `${p.x}px`; p.t.style.top = `${p.y}px`; p.t.style.visibility = p.vis ? 'visible' : 'hidden'; }
+  // olyfx 2026-12-07: moved with a transform, not left / top (a moving left / top is a layout shift every frame: CLS 0.12 on load, all from the tags)
+  for (const p of pos) { p.t.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%)`; p.t.style.visibility = p.vis ? 'visible' : 'hidden'; }
 }
 function drawFlat(M) {
   const f = $('flat'); f.replaceChildren();

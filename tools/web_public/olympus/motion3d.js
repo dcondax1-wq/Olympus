@@ -222,6 +222,8 @@
   function card(c) {
     if (!c || c.__oxC) return; c.__oxC = 1; nCards++;
     c.classList.add('ox-card');
+    // a link tile (<a>): its children are its label parts (pages and tests read them): the class only (the press scale), never a node inside it
+    if (c.tagName === 'A') return;
     if (getComputedStyle(c).position === 'static') c.classList.add('ox-rel');
     var s = el('span', 'ox-sheen'); s.setAttribute('aria-hidden', 'true');
     if (nSweep < 10) { s.appendChild(el('i')); nSweep++; }
@@ -831,11 +833,13 @@
   // (the fill's own width = the progress; the name = its card's heading; nothing invented). A ring fills once on first view; 100% glows gold.
   function goals() {
     var out = [], seen = {}, no = {};
-    d.querySelectorAll('.ox-fill,.m3-bar > :first-child,[class*="bar"] > i[style*="width"],[class*="bar"] > span[style*="width"]').forEach(function (f) {
+    // nq/accounts' goal bars carry their fill as the --w custom property (.ac-bar .fl), not a width
+    d.querySelectorAll('.ox-fill,.m3-bar > :first-child,[class*="bar"] > i[style*="width"],[class*="bar"] > span[style*="width"],[class*="bar"] > [style*="--w"],[class*="bar"] > * > [style*="--w"]').forEach(function (f) {
       if (out.length >= 4 || f.closest('[data-ox-vault],.ox-tick,nav')) return;
-      var w = /([\d.]+)%/.exec(f.style.width || ''); if (!w) return;
+      var w = /([\d.]+)%/.exec(f.style.width || f.style.getPropertyValue('--w') || ''); if (!w) return;
       var box = f.parentElement, near = '';
       for (var p = f.parentElement, k = 0; p && k < 3 && near.length < 4; p = p.parentElement, k++) { var pv = p.previousElementSibling; if (pv) near = (pv.textContent || '') + ' ' + near; near += ' ' + (p.getAttribute('aria-label') || ''); }
+      if (/[-\u2013\u2014]$/.test(near.trim())) return;   // the bar's value reads '-' (no number yet): no dial, never a made-up 0%
       var lab = /payout/i.test(near) ? 'to payout' : /\bpass\b/i.test(near) ? 'to pass' : null; if (!lab) return;
       var hd = null;   // its account: the last heading before the bar in the nearest box that has one
       for (var q = f.parentElement, j = 0; q && q !== d.body && j < 7 && !hd; q = q.parentElement, j++) {
@@ -857,8 +861,9 @@
     var G = goals(), sig = G.map(function (g) { return g.name + g.lab + g.frac.toFixed(3); }).join('|') || '-';
     if (host.__oxSig === sig) return; host.__oxSig = sig;
     host.classList.add('ox-vault'); host.textContent = '';
-    if (!G.length) { host.setAttribute('data-state', 'calm'); host.appendChild(el('p', 'ox-vnone', 'The vault dials fill from this page\'s own pass / payout bars once the PC reports them.')); return; }
-    host.setAttribute('data-state', 'live');
+    // no goal bar on the page = no box at all (never an empty card with a 'fills once...' line); motion3d.css keeps [data-ox-vault] hidden until .ox-von
+    if (!G.length) { host.classList.remove('ox-von'); host.setAttribute('data-state', 'none'); return; }
+    host.classList.add('ox-von'); host.setAttribute('data-state', 'live');
     var NS = 'http://www.w3.org/2000/svg', R = 24, L = 2 * Math.PI * R;
     G.forEach(function (g) {
       var it = el('div', 'ox-vd' + (g.frac >= 1 ? ' full' : '')), sv = d.createElementNS(NS, 'svg');
