@@ -1,0 +1,520 @@
+{
+ "n": 1000,
+ "sessions": 126,
+ "fleets": {
+  "V0 today (everyone the same signals: LIT, LIT, LIT+ATLAS, LIT+ATLAS)": [
+   "B09 LIT eval, LIT + ATLAS once funded",
+   "B01 LIT only",
+   "B03 LIT + ATLAS first-come",
+   "B03 LIT + ATLAS first-come"
+  ],
+  "V1 split: 50K LIT, 25K #2 ATLAS, Rapid #1 LIT, Rapid #2 ATLAS": [
+   "B09 LIT eval, LIT + ATLAS once funded",
+   "B02 ATLAS only",
+   "B01 LIT only",
+   "B02 ATLAS only"
+  ],
+  "V2 split: Builders LIT, both Rapids ATLAS only": [
+   "B09 LIT eval, LIT + ATLAS once funded",
+   "B01 LIT only",
+   "B02 ATLAS only",
+   "B02 ATLAS only"
+  ],
+  "V3 stagger size: 25K #2 + Rapid #2 at half size": [
+   "B09 LIT eval, LIT + ATLAS once funded",
+   "X LIT x0.5",
+   "B03 LIT + ATLAS first-come",
+   "X LIT+ATLAS x0.5"
+  ],
+  "V4 stagger size: every eval x0.75": [
+   "X LIT eval x0.75, LIT+ATLAS funded x0.75",
+   "X LIT x0.75",
+   "X LIT+ATLAS x0.75",
+   "X LIT+ATLAS x0.75"
+  ],
+  "V3b = V3, never below 1 micro": [
+   "B09 LIT eval, LIT + ATLAS once funded",
+   "X LIT x0.5 min1",
+   "B03 LIT + ATLAS first-come",
+   "X LIT+ATLAS x0.5 min1"
+  ],
+  "V4b = V4, never below 1 micro": [
+   "X LIT eval x0.75, LIT+ATLAS funded x0.75 min1",
+   "X LIT x0.75 min1",
+   "X LIT+ATLAS x0.75 min1",
+   "X LIT+ATLAS x0.75 min1"
+  ]
+ },
+ "rows": {
+  "V0 today (everyone the same signals: LIT, LIT, LIT+ATLAS, LIT+ATLAS)": {
+   "2026H1": {
+    "paid_mean": 31276,
+    "paid_se": 504.4,
+    "paid_p10": 10462,
+    "paid_p50": 31822,
+    "payouts": 29.26,
+    "deaths": 1.08,
+    "p_2dead_same_week": 25.3,
+    "p_2dead_within_5_sessions": 27.0,
+    "p_3dead_same_week": 1.4,
+    "p_2dead_same_day": 21.5,
+    "passes": 3.84,
+    "per_account": {
+     "Zlarior 50K eval": 4770,
+     "Zlarior 25K #2 eval": 1937,
+     "Rapid EOD 25K #1": 11627,
+     "Rapid EOD 25K #2": 10359
+    },
+    "atlas_funded": 2583
+   },
+   "2026H2": {
+    "paid_mean": 18098,
+    "paid_se": 314.7,
+    "paid_p10": 5085,
+    "paid_p50": 17542,
+    "payouts": 21.19,
+    "deaths": 1.35,
+    "p_2dead_same_week": 33.3,
+    "p_2dead_within_5_sessions": 35.0,
+    "p_3dead_same_week": 3.4,
+    "p_2dead_same_day": 30.2,
+    "passes": 3.74,
+    "per_account": {
+     "Zlarior 50K eval": 4856,
+     "Zlarior 25K #2 eval": 1649,
+     "Rapid EOD 25K #1": 4785,
+     "Rapid EOD 25K #2": 4369
+    },
+    "atlas_funded": 2441
+   },
+   "2021-25": {
+    "paid_mean": 491,
+    "paid_se": 34.3,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.69,
+    "deaths": 4.23,
+    "p_2dead_same_week": 82.0,
+    "p_2dead_within_5_sessions": 88.2,
+    "p_3dead_same_week": 18.5,
+    "p_2dead_same_day": 65.8,
+    "passes": 1.3,
+    "per_account": {
+     "Zlarior 50K eval": 96,
+     "Zlarior 25K #2 eval": 67,
+     "Rapid EOD 25K #1": 41,
+     "Rapid EOD 25K #2": 19
+    },
+    "atlas_funded": 268
+   }
+  },
+  "V1 split: 50K LIT, 25K #2 ATLAS, Rapid #1 LIT, Rapid #2 ATLAS": {
+   "2026H1": {
+    "paid_mean": 15376,
+    "paid_se": 217.8,
+    "paid_p10": 6315,
+    "paid_p50": 15176,
+    "payouts": 16.1,
+    "deaths": 0.59,
+    "p_2dead_same_week": 2.1,
+    "p_2dead_within_5_sessions": 2.9,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 1.3,
+    "passes": 3.52,
+    "per_account": {
+     "Zlarior 50K eval": 4770,
+     "Zlarior 25K #2 eval": 1837,
+     "Rapid EOD 25K #1": 2081,
+     "Rapid EOD 25K #2": 4105
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -15900,
+    "diff_se": 372.3
+   },
+   "2026H2": {
+    "paid_mean": 10775,
+    "paid_se": 156.0,
+    "paid_p10": 3603,
+    "paid_p50": 10929,
+    "payouts": 11.0,
+    "deaths": 0.77,
+    "p_2dead_same_week": 4.3,
+    "p_2dead_within_5_sessions": 4.9,
+    "p_3dead_same_week": 0.2,
+    "p_2dead_same_day": 3.6,
+    "passes": 3.48,
+    "per_account": {
+     "Zlarior 50K eval": 4856,
+     "Zlarior 25K #2 eval": 862,
+     "Rapid EOD 25K #1": 1626,
+     "Rapid EOD 25K #2": 991
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -7323,
+    "diff_se": 205.8
+   },
+   "2021-25": {
+    "paid_mean": 402,
+    "paid_se": 24.9,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.58,
+    "deaths": 3.77,
+    "p_2dead_same_week": 43.7,
+    "p_2dead_within_5_sessions": 57.8,
+    "p_3dead_same_week": 4.8,
+    "p_2dead_same_day": 22.5,
+    "passes": 1.13,
+    "per_account": {
+     "Zlarior 50K eval": 96,
+     "Zlarior 25K #2 eval": 6,
+     "Rapid EOD 25K #1": 25,
+     "Rapid EOD 25K #2": 7
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -89,
+    "diff_se": 16.7
+   }
+  },
+  "V2 split: Builders LIT, both Rapids ATLAS only": {
+   "2026H1": {
+    "paid_mean": 18777,
+    "paid_se": 315.2,
+    "paid_p10": 6979,
+    "paid_p50": 17497,
+    "payouts": 18.99,
+    "deaths": 0.61,
+    "p_2dead_same_week": 6.3,
+    "p_2dead_within_5_sessions": 7.2,
+    "p_3dead_same_week": 0.1,
+    "p_2dead_same_day": 4.9,
+    "passes": 3.62,
+    "per_account": {
+     "Zlarior 50K eval": 4770,
+     "Zlarior 25K #2 eval": 1937,
+     "Rapid EOD 25K #1": 5382,
+     "Rapid EOD 25K #2": 4105
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -12499,
+    "diff_se": 380.6
+   },
+   "2026H2": {
+    "paid_mean": 11122,
+    "paid_se": 168.4,
+    "paid_p10": 3200,
+    "paid_p50": 11387,
+    "payouts": 11.23,
+    "deaths": 0.8,
+    "p_2dead_same_week": 10.7,
+    "p_2dead_within_5_sessions": 12.1,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 9.8,
+    "passes": 3.6,
+    "per_account": {
+     "Zlarior 50K eval": 4856,
+     "Zlarior 25K #2 eval": 1649,
+     "Rapid EOD 25K #1": 1186,
+     "Rapid EOD 25K #2": 991
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -6976,
+    "diff_se": 214.7
+   },
+   "2021-25": {
+    "paid_mean": 460,
+    "paid_se": 27.2,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.65,
+    "deaths": 4.19,
+    "p_2dead_same_week": 78.3,
+    "p_2dead_within_5_sessions": 85.2,
+    "p_3dead_same_week": 12.2,
+    "p_2dead_same_day": 64.5,
+    "passes": 1.26,
+    "per_account": {
+     "Zlarior 50K eval": 96,
+     "Zlarior 25K #2 eval": 67,
+     "Rapid EOD 25K #1": 22,
+     "Rapid EOD 25K #2": 7
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -31,
+    "diff_se": 15.5
+   }
+  },
+  "V3 stagger size: 25K #2 + Rapid #2 at half size": {
+   "2026H1": {
+    "paid_mean": 21766,
+    "paid_se": 332.9,
+    "paid_p10": 7951,
+    "paid_p50": 22073,
+    "payouts": 21.27,
+    "deaths": 0.56,
+    "p_2dead_same_week": 0.8,
+    "p_2dead_within_5_sessions": 1.9,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 0.1,
+    "passes": 3.81,
+    "per_account": {
+     "Zlarior 50K eval": 4770,
+     "Zlarior 25K #2 eval": 90,
+     "Rapid EOD 25K #1": 11627,
+     "Rapid EOD 25K #2": 2697
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -9510,
+    "diff_se": 206.3
+   },
+   "2026H2": {
+    "paid_mean": 12395,
+    "paid_se": 194.2,
+    "paid_p10": 3290,
+    "paid_p50": 12431,
+    "payouts": 13.6,
+    "deaths": 0.66,
+    "p_2dead_same_week": 2.5,
+    "p_2dead_within_5_sessions": 4.3,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 1.3,
+    "passes": 3.8,
+    "per_account": {
+     "Zlarior 50K eval": 4856,
+     "Zlarior 25K #2 eval": 22,
+     "Rapid EOD 25K #1": 4785,
+     "Rapid EOD 25K #2": 293
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -5703,
+    "diff_se": 136.6
+   },
+   "2021-25": {
+    "paid_mean": 406,
+    "paid_se": 27.9,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.58,
+    "deaths": 2.87,
+    "p_2dead_same_week": 25.8,
+    "p_2dead_within_5_sessions": 34.1,
+    "p_3dead_same_week": 0.9,
+    "p_2dead_same_day": 12.9,
+    "passes": 1.15,
+    "per_account": {
+     "Zlarior 50K eval": 96,
+     "Zlarior 25K #2 eval": 0,
+     "Rapid EOD 25K #1": 41,
+     "Rapid EOD 25K #2": 2
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -85,
+    "diff_se": 10.8
+   }
+  },
+  "V4 stagger size: every eval x0.75": {
+   "2026H1": {
+    "paid_mean": 21012,
+    "paid_se": 313.2,
+    "paid_p10": 7460,
+    "paid_p50": 21221,
+    "payouts": 22.98,
+    "deaths": 0.06,
+    "p_2dead_same_week": 0.0,
+    "p_2dead_within_5_sessions": 0.0,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 0.0,
+    "passes": 3.85,
+    "per_account": {
+     "Zlarior 50K eval": 4171,
+     "Zlarior 25K #2 eval": 254,
+     "Rapid EOD 25K #1": 7585,
+     "Rapid EOD 25K #2": 6420
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -10264,
+    "diff_se": 334.6
+   },
+   "2026H2": {
+    "paid_mean": 12748,
+    "paid_se": 224.8,
+    "paid_p10": 3490,
+    "paid_p50": 12118,
+    "payouts": 15.26,
+    "deaths": 0.07,
+    "p_2dead_same_week": 0.4,
+    "p_2dead_within_5_sessions": 0.4,
+    "p_3dead_same_week": 0.0,
+    "p_2dead_same_day": 0.4,
+    "passes": 3.8,
+    "per_account": {
+     "Zlarior 50K eval": 3790,
+     "Zlarior 25K #2 eval": 139,
+     "Rapid EOD 25K #1": 3385,
+     "Rapid EOD 25K #2": 2993
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -5350,
+    "diff_se": 195.3
+   },
+   "2021-25": {
+    "paid_mean": 404,
+    "paid_se": 24.2,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.58,
+    "deaths": 3.3,
+    "p_2dead_same_week": 70.9,
+    "p_2dead_within_5_sessions": 75.6,
+    "p_3dead_same_week": 9.4,
+    "p_2dead_same_day": 64.1,
+    "passes": 0.99,
+    "per_account": {
+     "Zlarior 50K eval": 93,
+     "Zlarior 25K #2 eval": 2,
+     "Rapid EOD 25K #1": 29,
+     "Rapid EOD 25K #2": 12
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -87,
+    "diff_se": 25.6
+   }
+  },
+  "V3b = V3, never below 1 micro": {
+   "2026H1": {
+    "paid_mean": 25755,
+    "paid_se": 388.6,
+    "paid_p10": 9230,
+    "paid_p50": 26083,
+    "payouts": 25.31,
+    "deaths": 0.81,
+    "p_2dead_same_week": 5.2,
+    "p_2dead_within_5_sessions": 7.2,
+    "p_3dead_same_week": 0.2,
+    "p_2dead_same_day": 2.3,
+    "passes": 3.85,
+    "per_account": {
+     "Zlarior 50K eval": 4770,
+     "Zlarior 25K #2 eval": 1269,
+     "Rapid EOD 25K #1": 11627,
+     "Rapid EOD 25K #2": 5506
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -5521,
+    "diff_se": 166.3
+   },
+   "2026H2": {
+    "paid_mean": 15850,
+    "paid_se": 255.8,
+    "paid_p10": 4630,
+    "paid_p50": 15611,
+    "payouts": 18.62,
+    "deaths": 1.02,
+    "p_2dead_same_week": 12.0,
+    "p_2dead_within_5_sessions": 15.7,
+    "p_3dead_same_week": 1.4,
+    "p_2dead_same_day": 6.2,
+    "passes": 3.81,
+    "per_account": {
+     "Zlarior 50K eval": 4856,
+     "Zlarior 25K #2 eval": 1257,
+     "Rapid EOD 25K #1": 4785,
+     "Rapid EOD 25K #2": 2512
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -2249,
+    "diff_se": 89.4
+   },
+   "2021-25": {
+    "paid_mean": 418,
+    "paid_se": 28.4,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.6,
+    "deaths": 3.92,
+    "p_2dead_same_week": 50.4,
+    "p_2dead_within_5_sessions": 63.9,
+    "p_3dead_same_week": 7.3,
+    "p_2dead_same_day": 29.0,
+    "passes": 1.24,
+    "per_account": {
+     "Zlarior 50K eval": 96,
+     "Zlarior 25K #2 eval": 3,
+     "Rapid EOD 25K #1": 41,
+     "Rapid EOD 25K #2": 10
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -73,
+    "diff_se": 10.7
+   }
+  },
+  "V4b = V4, never below 1 micro": {
+   "2026H1": {
+    "paid_mean": 25938,
+    "paid_se": 381.3,
+    "paid_p10": 9312,
+    "paid_p50": 26626,
+    "payouts": 25.61,
+    "deaths": 0.63,
+    "p_2dead_same_week": 12.4,
+    "p_2dead_within_5_sessions": 13.4,
+    "p_3dead_same_week": 1.4,
+    "p_2dead_same_day": 10.0,
+    "passes": 3.89,
+    "per_account": {
+     "Zlarior 50K eval": 5214,
+     "Zlarior 25K #2 eval": 1554,
+     "Rapid EOD 25K #1": 8970,
+     "Rapid EOD 25K #2": 7616
+    },
+    "atlas_funded": 2583,
+    "diff_vs_V0": -5338,
+    "diff_se": 243.2
+   },
+   "2026H2": {
+    "paid_mean": 17366,
+    "paid_se": 256.8,
+    "paid_p10": 5746,
+    "paid_p50": 18040,
+    "payouts": 20.64,
+    "deaths": 0.76,
+    "p_2dead_same_week": 18.4,
+    "p_2dead_within_5_sessions": 19.8,
+    "p_3dead_same_week": 2.5,
+    "p_2dead_same_day": 16.0,
+    "passes": 3.88,
+    "per_account": {
+     "Zlarior 50K eval": 5142,
+     "Zlarior 25K #2 eval": 1576,
+     "Rapid EOD 25K #1": 4293,
+     "Rapid EOD 25K #2": 3914
+    },
+    "atlas_funded": 2441,
+    "diff_vs_V0": -732,
+    "diff_se": 143.1
+   },
+   "2021-25": {
+    "paid_mean": 441,
+    "paid_se": 29.6,
+    "paid_p10": 0,
+    "paid_p50": 0,
+    "payouts": 0.63,
+    "deaths": 4.0,
+    "p_2dead_same_week": 78.3,
+    "p_2dead_within_5_sessions": 85.3,
+    "p_3dead_same_week": 11.5,
+    "p_2dead_same_day": 62.6,
+    "passes": 1.18,
+    "per_account": {
+     "Zlarior 50K eval": 101,
+     "Zlarior 25K #2 eval": 22,
+     "Rapid EOD 25K #1": 33,
+     "Rapid EOD 25K #2": 17
+    },
+    "atlas_funded": 268,
+    "diff_vs_V0": -50,
+    "diff_se": 23.8
+   }
+  }
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "state": {
+  "ATLAS": {
+   "bal": 867.0,
+   "floor": -117.0,
+   "peak": 883.0
+  },
+  "evals": {
+   "Zlarior 50K eval": [
+    "B50",
+    "B09 LIT eval, LIT + ATLAS once funded",
+    1927.0,
+    2079.0,
+    79.0,
+    35,
+    20,
+    900.0
+   ],
+   "Zlarior 25K #2 eval": [
+    "B25",
+    "B01 LIT only",
+    697.0,
+    882.0,
+    -118.0,
+    15,
+    8,
+    400.0
+   ],
+   "Rapid EOD 25K #1": [
+    "R25",
+    "B03 LIT + ATLAS first-come",
+    386.0,
+    471.0,
+    -529.0,
+    10,
+    6,
+    304.0
+   ],
+   "Rapid EOD 25K #2": [
+    "R25",
+    "B03 LIT + ATLAS first-come",
+    19.0,
+    19.0,
+    -981.0,
+    3,
+    2,
+    19.0
+   ]
+  }
+ },
+ "rows": {
+  "2026": {
+   "windows": 202,
+   "ATLAS payout requestable by Fri (MFFU rule)": 31.7,
+   "ATLAS week literal (>= $483, 2+ days, best <= 50% of week)": 3.0,
+   "ATLAS blown": 0.0,
+   "ATLAS week net mean $": 310.8,
+   "ATLAS week net p10 / p50 / p90 $": [
+    -257,
+    191,
+    1038
+   ],
+   "ATLAS no trade all week": 2.5,
+   "Zlarior 50K eval pass": 44.6,
+   "Zlarior 50K eval fail": 0.0,
+   "Zlarior 50K eval week net mean $": 404.5,
+   "Zlarior 25K #2 eval pass": 37.6,
+   "Zlarior 25K #2 eval fail": 0.0,
+   "Zlarior 25K #2 eval week net mean $": 287.1,
+   "Rapid EOD 25K #1 pass": 0.5,
+   "Rapid EOD 25K #1 fail": 0.0,
+   "Rapid EOD 25K #1 week net mean $": 200.9,
+   "Rapid EOD 25K #2 pass": 0.0,
+   "Rapid EOD 25K #2 fail": 0.0,
+   "Rapid EOD 25K #2 week net mean $": 201.4,
+   "2+ accounts dead same week": 0.0,
+   "any good news (payout or a pass)": 63.9
+  },
+  "2026 roll weeks": {
+   "windows": 3,
+   "ATLAS payout requestable by Fri (MFFU rule)": 33.3,
+   "ATLAS week literal (>= $483, 2+ days, best <= 50% of week)": 0.0,
+   "ATLAS blown": 0.0,
+   "ATLAS week net mean $": 584.0,
+   "ATLAS week net p10 / p50 / p90 $": [
+    220,
+    223,
+    1093
+   ],
+   "ATLAS no trade all week": 0.0,
+   "Zlarior 50K eval pass": 33.3,
+   "Zlarior 50K eval fail": 0.0,
+   "Zlarior 50K eval week net mean $": 318.8,
+   "Zlarior 25K #2 eval pass": 33.3,
+   "Zlarior 25K #2 eval fail": 0.0,
+   "Zlarior 25K #2 eval week net mean $": 182.9,
+   "Rapid EOD 25K #1 pass": 0.0,
+   "Rapid EOD 25K #1 fail": 0.0,
+   "Rapid EOD 25K #1 week net mean $": 297.8,
+   "Rapid EOD 25K #2 pass": 0.0,
+   "Rapid EOD 25K #2 fail": 0.0,
+   "Rapid EOD 25K #2 week net mean $": 297.8,
+   "2+ accounts dead same week": 0.0,
+   "any good news (payout or a pass)": 66.7
+  },
+  "2021-25": {
+   "windows": 1073,
+   "ATLAS payout requestable by Fri (MFFU rule)": 13.0,
+   "ATLAS week literal (>= $483, 2+ days, best <= 50% of week)": 1.4,
+   "ATLAS blown": 0.0,
+   "ATLAS week net mean $": -57.9,
+   "ATLAS week net p10 / p50 / p90 $": [
+    -505,
+    -197,
+    566
+   ],
+   "ATLAS no trade all week": 0.1,
+   "Zlarior 50K eval pass": 19.5,
+   "Zlarior 50K eval fail": 0.0,
+   "Zlarior 50K eval week net mean $": 24.5,
+   "Zlarior 25K #2 eval pass": 12.0,
+   "Zlarior 25K #2 eval fail": 0.0,
+   "Zlarior 25K #2 eval week net mean $": 14.0,
+   "Rapid EOD 25K #1 pass": 0.1,
+   "Rapid EOD 25K #1 fail": 0.2,
+   "Rapid EOD 25K #1 week net mean $": -61.5,
+   "Rapid EOD 25K #2 pass": 0.0,
+   "Rapid EOD 25K #2 fail": 0.1,
+   "Rapid EOD 25K #2 week net mean $": -63.4,
+   "2+ accounts dead same week": 0.1,
+   "any good news (payout or a pass)": 29.5
+  },
+  "2021-25 roll weeks": {
+   "windows": 17,
+   "ATLAS payout requestable by Fri (MFFU rule)": 5.9,
+   "ATLAS week literal (>= $483, 2+ days, best <= 50% of week)": 0.0,
+   "ATLAS blown": 0.0,
+   "ATLAS week net mean $": -162.3,
+   "ATLAS week net p10 / p50 / p90 $": [
+    -502,
+    -249,
+    184
+   ],
+   "ATLAS no trade all week": 0.0,
+   "Zlarior 50K eval pass": 11.8,
+   "Zlarior 50K eval fail": 0.0,
+   "Zlarior 50K eval week net mean $": -30.3,
+   "Zlarior 25K #2 eval pass": 11.8,
+   "Zlarior 25K #2 eval fail": 0.0,
+   "Zlarior 25K #2 eval week net mean $": -3.3,
+   "Rapid EOD 25K #1 pass": 0.0,
+   "Rapid EOD 25K #1 fail": 0.0,
+   "Rapid EOD 25K #1 week net mean $": -188.6,
+   "Rapid EOD 25K #2 pass": 0.0,
+   "Rapid EOD 25K #2 fail": 0.0,
+   "Rapid EOD 25K #2 week net mean $": -196.3,
+   "2+ accounts dead same week": 0.0,
+   "any good news (payout or a pass)": 17.6
+  },
+  "all roll weeks 2021-26": {
+   "windows": 20,
+   "ATLAS payout requestable by Fri (MFFU rule)": 10.0,
+   "ATLAS week literal (>= $483, 2+ days, best <= 50% of week)": 0.0,
+   "ATLAS blown": 0.0,
+   "ATLAS week net mean $": -50.3,
+   "ATLAS week net p10 / p50 / p90 $": [
+    -470,
+    -194,
+    303
+   ],
+   "ATLAS no trade all week": 0.0,
+   "Zlarior 50K eval pass": 15.0,
+   "Zlarior 50K eval fail": 0.0,
+   "Zlarior 50K eval week net mean $": 22.1,
+   "Zlarior 25K #2 eval pass": 15.0,
+   "Zlarior 25K #2 eval fail": 0.0,
+   "Zlarior 25K #2 eval week net mean $": 24.6,
+   "Rapid EOD 25K #1 pass": 0.0,
+   "Rapid EOD 25K #1 fail": 0.0,
+   "Rapid EOD 25K #1 week net mean $": -115.6,
+   "Rapid EOD 25K #2 pass": 0.0,
+   "Rapid EOD 25K #2 fail": 0.0,
+   "Rapid EOD 25K #2 week net mean $": -122.2,
+   "2+ accounts dead same week": 0.0,
+   "any good news (payout or a pass)": 25.0
+  }
+ },
+ "roll_week_dates": [
+  "2021-12-06",
+  "2022-03-07",
+  "2022-06-06",
+  "2022-09-05",
+  "2022-12-05",
+  "2023-03-06",
+  "2023-06-05",
+  "2023-09-04",
+  "2023-12-04",
+  "2024-03-04",
+  "2024-06-10",
+  "2024-09-09",
+  "2024-12-09",
+  "2025-03-10",
+  "2025-06-09",
+  "2025-09-08",
+  "2025-12-08",
+  "2026-03-09",
+  "2026-06-08",
+  "2026-09-07"
+ ]
+}
