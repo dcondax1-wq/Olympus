@@ -111,6 +111,9 @@ AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --ni
 AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_health.py --page + nq/datahealth.html (browser part 390 + 1440)
 AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
 AREAS["nq"].append("motion3d")   # day-olymp3d 2026-12-07: nq/motion3d.js count-up 3D numbers, bars, activity strip, reduced motion
+AREAS["olympus"].append("oly_perf")    # day-olyperf 2026-12-07: OlyPerf governor (olympus/perf.js tier full/lite/off, one shared loop, gl budget)
+AREAS["olympus"].append("olyfx")       # day-olyfx 2026-12-07: the shared MOTION3D kit (olympus/motion3d.js, iPhone size)
+AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/map.html, gate-nav g17 breadcrumbs, OLYMPUS OS boot
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
 AREAS["pc"].append("wsbrain")          # day-wsbrain 2026-12-07: Wall Street pack (engine/xmkt.py), LE_DepthRec.cs + engine/depthrec.py, Market Brain brief (engine/wsbrain.py, nq/wsbrief.js)
