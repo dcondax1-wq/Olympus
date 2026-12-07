@@ -785,24 +785,27 @@
   // ------------------------------------------------------------------ payout / pass vault dials: one ring per goal bar the page already drew
   // (the fill's own width = the progress; the name = its card's heading; nothing invented). A ring fills once on first view; 100% glows gold.
   function goals() {
-    var out = [], seen = {};
+    var out = [], seen = {}, no = {};
     d.querySelectorAll('.ox-fill,.m3-bar > :first-child,[class*="bar"] > i[style*="width"],[class*="bar"] > span[style*="width"]').forEach(function (f) {
       if (out.length >= 4 || f.closest('[data-ox-vault],.ox-tick,nav')) return;
       var w = /([\d.]+)%/.exec(f.style.width || ''); if (!w) return;
       var box = f.parentElement, near = '';
       for (var p = f.parentElement, k = 0; p && k < 3 && near.length < 4; p = p.parentElement, k++) { var pv = p.previousElementSibling; if (pv) near = (pv.textContent || '') + ' ' + near; near += ' ' + (p.getAttribute('aria-label') || ''); }
       var lab = /payout/i.test(near) ? 'to payout' : /\bpass\b/i.test(near) ? 'to pass' : null; if (!lab) return;
-      if (/needs?\b|waiting|no data|not yet/i.test(near)) return;   // the page itself says it has no number yet ("To payoutNeeds the PC's balance", glued): no dial, never a made-up 0%
       var hd = null;   // its account: the last heading before the bar in the nearest box that has one
       for (var q = f.parentElement, j = 0; q && q !== d.body && j < 7 && !hd; q = q.parentElement, j++) {
         q.querySelectorAll('h2,h3,h4,.mf-name,.ac-name,[class*="-name"]').forEach(function (h) { if (h.compareDocumentPosition(f) & 4) hd = h; });
       }
       var name = clean(hd ? hd.textContent : '', 22) || 'Account';
       if (/blitz/i.test(name)) return;
-      var key = name + lab; if (seen[key]) return; seen[key] = 1;
+      var key = name + lab;
+      // the page itself says it has no number yet ("To payoutNeeds the PC's balance", glued): no dial for that account + goal at all,
+      // not even from another bar of the same card (never a made-up 0%)
+      if (/needs?\b|waiting|no data|not yet/i.test(near)) { no[key] = 1; return; }
+      if (seen[key]) return; seen[key] = 1;
       out.push({ name: name, lab: lab, frac: Math.max(0, Math.min(1, +w[1] / 100)) });
     });
-    return out;
+    return out.filter(function (g) { return !no[g.name + g.lab]; });
   }
   function vault(host) {
     if (!host) return;

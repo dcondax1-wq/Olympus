@@ -155,7 +155,8 @@ def browser():
                 const a = document.createElement('article'); a.className = 'ag-card card'; a.id = 'oxTestAcct';
                 a.innerHTML = '<h3>Zlarior 50K #9</h3><div class="mf-goal"><p class="mf-goal-h">To pass: make $3,000</p><div class="bar"><i style="width:62%"></i></div></div>'
                   + '<h3>BLITZ</h3><div class="mf-goal"><p>To payout</p><div class="bar"><i style="width:40%"></i></div></div>'
-                  + '<h3>Zlarior 25K #8</h3><div class="mf-goal"><p>To payoutNeeds the PC balance</p><div class="bar"><i style="width:0%"></i></div></div>';
+                  + '<h3>Zlarior 25K #8</h3><div class="mf-goal"><p>To payoutNeeds the PC balance</p><div class="bar"><i style="width:0%"></i></div></div>'
+                  + '<div class="mf-goal"><p>To payout: plan</p><div class="bar"><i style="width:30%"></i></div></div>';
                 document.querySelector('main').prepend(a); OlyM3.scan();
                 const v = document.querySelector('[data-ox-vault]'); return { goals: OlyM3.goals(), text: v ? v.innerText : '', state: v && v.getAttribute('data-state') }; }"""))["act"]
             check("b. vault dials: one ring per goal bar the page drew (its own width = the %), named from its card, never a hidden bot, none where the page says it needs the PC",
