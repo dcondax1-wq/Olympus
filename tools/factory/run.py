@@ -174,6 +174,7 @@ def main(argv=None):
     ap.add_argument("specs", nargs="+", help="spec files (globs ok)")
     ap.add_argument("--batch", default=None, help="batch tag: Holm across all specs + research/factory/_batch/<tag>.md")
     ap.add_argument("--placebo", type=int, default=K.PLACEBO_RUNS)
+    ap.add_argument("--registry", default=None, help="append one row per card to this experiments.jsonl (research/registry/SCHEMA.md)")
     a = ap.parse_args(argv)
     paths = []
     for s in a.specs:
@@ -209,7 +210,24 @@ def main(argv=None):
         print(f"batch -> research/factory/_batch/{a.batch}.md")
     for c in cards:
         print(f"  {c['name']}: {c['verdict']} (Holm p {c['holm_p']}) -> research/factory/{c['name']}/CARD.md")
+    if a.registry and cards:
+        reg = registry_module()
+        for c in cards:
+            try:
+                reg.append(reg.row_from_factory_card(c), a.registry)
+                print(f"  registry: +1 row {c['name']} -> {a.registry}")
+            except ValueError as e:   # duplicate id (same spec design, same day) or a bad row: report, never crash the batch
+                print(f"  registry: {c['name']} NOT added ({e})")
     return 1 if errors and not cards else 0
+
+
+def registry_module():
+    """research/registry/check.py (the experiment registry: validate + append)."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("registry_check", os.path.join(ROOT, "research", "registry", "check.py"))
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
 
 
 if __name__ == "__main__":

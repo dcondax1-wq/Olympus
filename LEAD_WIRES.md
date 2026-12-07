@@ -241,3 +241,37 @@ Commits on top of 044a7f543. Nothing in `tools/build_web_dashboard.py`, `jarvis/
    crumb drops the page's own name ("Home > Trading", its title is right below), and the fit runs again once the fonts have loaded.
 4. Rebase notes: the merge kept pc's perf.js / motion3d loader / dash3d d2 / brain.js n4p / home-fx x5 lines and added the gate-nav line
    after them (brain/index, cities/hub, nq/live, nq/orderflow).
+
+## day-ascC
+
+Research only (ASC-034 / 032 / 027 / 024, part of 031, then 035 + 026). Nothing live, no site file, no sizing changed. New area for `tests/run_area.py` (lead's file):
+
+```python
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry (~30 s, no data needed)
+AREAS["factory"].append("registry")                                       # tools/factory/run.py --registry appends one row per card
+```
+
+1. `research/kit/` (bars, sim, stats, mc, bayes, quant_round) is imported as `kit` with `sys.path.insert(0, "research")` (the repo root
+   has `research.py`, so `research.kit` cannot be a package path). Data folder: env `KIT_DATA` or `<repo>/data`.
+2. With data: `KIT_DATA=<data dir> KIT_QUANT=<12-07 scratch quant dir> python -X utf8 -m tests.test_research_kit` adds the kit == harness
+   parity (1,320 ORB trades, 800 mixed signals, placebo, DSR) and the 17-variant recompute; without them it runs the synthetic + golden part.
+3. Registry: `python research/registry/check.py` validates (exit 0). Suggest a ship/land step: a helper's manual study adds one row with
+   `check.append(row)`; the factory nightly can pass `--registry research/registry/experiments.jsonl` (off by default, nothing else changes).
+4. `research/lab/edge_post.json` (asof 2026-12-07) is ready for a Strategies card (not wired; site files untouched). Refresh:
+   `python research/kit/bayes.py` (~40 s). The forward trades are the backtest twin after 2026-10-14, not broker fills.
+5. Not done (follow-ups, not started so nothing half-wired): factory core still has its own simulator (ASC-034 "factory imports sim"),
+   the old MCs (engine/eval_mc.py, tools/fates/build.py, tools/money/fleet_plan.py and ~30 tools with their own paths) do not call
+   `kit/mc.py` yet (ASC-027 adapters). ASC-031 is only PART done: the 12-07 portfolio MC is re-run through Dec 4
+   (`research/handoff/2026-12-07/fresh/`: run.py, fresh.json with readout + limits, ext_trades.csv); payodds A/B, fleet_plan and the
+   factory books still end 2026-10-16 and need the units / books rebuild (ASC-087) first. The helper tool refused a REPORT.md file:
+   the old-vs-new table is in the day-ascC hand-back; write `fresh/REPORT.md` from it if wanted.
+6. Registry rows to keep in step: when ASC-031 / ASC-087 land their re-runs, add rows with `check.append` (ids must be new).
+7. ASC-035 + ASC-026 (the owner's "is LIT's slump normal or is the edge gone?"): `research/kit/decay.py` -> `research/lab/decay.json`
+   (forward bands, SPRT / CUSUM with simulated false-alarm and miss rates, current state, trades-to-alarm, plain-English `verdict`)
+   and `research/lab/forward_bands.json` (p5..p95 fans of cumulative R and base $ for N = 1..100 trades, both reference windows, plus
+   the forward line) for a Strategies chart (not wired; site files untouched). Refresh: `python research/kit/decay.py` (~40 s).
+   Tests: `python -X utf8 -m tests.test_decay` (~2 s). Registry row `2026-12-07-kit-decay-forward-bands` added.
+   **`research/handoff/2026-12-07/fresh/DECAY.md` was NOT written**: the helper tool refuses report .md files and I did not route
+   around that with a shell write; the DECAY.md text (verdict paragraph + tables) is in the day-ascC hand-back, ready to paste, and
+   the same verdict is `decay.json["verdict"]`. Preview of the fan chart (not in the repo): scratchpad `previews/asc/C_01_forward_fans.png`.
+   When the PC's real fills for Oct 15 - Dec 4 are in, append them as forward trades and re-run (the twin is not broker fills).
