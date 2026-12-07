@@ -26,7 +26,7 @@
      Read only: it reads home.json (through olympus/truth.js), kalshi.json, money/scoreboard.json, two status cards and the Planner's summary on this phone; it sends nothing.
      Served from the PC (/site/, tools/bat/LIVE_LINK.bat) it also reads the bot's /api/site/live.json through ../pc_feed.js, every minute. -->
 <style>html, body { background: var(--oly-th-n3, #14110e); color: var(--oly-th-n37, #f3ece0); margin: 0; }</style>
-<script src="../olympus/perf.js?v=p1"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
+<script src="../olympus/asof.js?v=1" defer></script><script src="../olympus/perf.js?v=p1"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
 <script>/* the OLYMPUS look from the first frame (olympus/themes.js FIRST PAINT: the look this page gets, from the engine's copy) */
 (function (P, W) { try {
   var d = document.documentElement, ls = window.localStorage, g = ls.getItem('olympus.theme') || 'agora', m = JSON.parse(ls.getItem('olympus.themeMix') || 'null'), on = [], k;
@@ -163,7 +163,7 @@
     <a class="g-btn primary" id="liveBtn" data-to="nq/live.html" href="nq/live.html">Live trades: where we're at</a><!-- day-livedash 2026-11-26: the NQ live screen --><!-- olympus2: the open trade, if any -->
     <div class="g-money" id="money" aria-label="Your accounts"><div class="g-mstrip"><i class="g-acct g-skel"></i><i class="g-acct g-skel"></i><i class="g-acct g-skel"></i></div></div><!-- cities3: the money row, every account one glance (gate.js drawMoney); the placeholders hold its height (CLS 0) -->
     <div class="g-facts" id="nowFacts" aria-hidden="true"><i class="g-fact g-skel"></i><i class="g-fact g-skel"></i><i class="g-fact g-skel"></i><i class="g-fact g-skel"></i></div><!-- perf v2: four calm placeholder tiles hold the space the facts take, so the hubs below never jump when the numbers arrive (CLS) -->
-    <div class="g-next" id="nowNext" hidden></div><!-- olympus2: the next thing to decide + Kalshi K8 today -->
+    <div class="g-next" id="nowNext" data-asof-src="business/decisions.json kalshi/k8.json" hidden></div><!-- olympus2: the next thing to decide + Kalshi K8 today -->
     <a class="g-btn primary" id="bringBack" data-to="nq/index.html?howto=1" href="nq/index.html?howto=1" hidden>Bring the bots back</a>
     <p class="g-nowfoot" id="nowFoot"></p>
   </section>

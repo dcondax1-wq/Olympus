@@ -1,0 +1,231 @@
+{
+ "breaches": 21,
+ "built": "2026-12-07T20:07:27Z",
+ "files": {
+  "archive/index.json": {
+   "age_h": 255.1,
+   "asof": "2026-11-21T04:59:00Z",
+   "label": "Archive",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "brain/learn.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "Brain learning",
+   "max_h": 156.0,
+   "status": "nodate",
+   "weekday": true
+  },
+  "business/decisions.json": {
+   "age_h": 87.1,
+   "asof": "2026-12-04T04:59:00Z",
+   "label": "Decisions",
+   "max_h": 312.0,
+   "status": "fresh",
+   "weekday": false
+  },
+  "business/fleet_plan.json": {
+   "age_h": 399.1,
+   "asof": "2026-11-21T04:59:00Z",
+   "label": "Fleet plan",
+   "max_h": 720.0,
+   "status": "fresh",
+   "weekday": false
+  },
+  "business/week.json": {
+   "age_h": 35.8,
+   "asof": "2026-12-04T08:19:00Z",
+   "label": "Week review",
+   "max_h": 156.0,
+   "status": "fresh",
+   "weekday": true
+  },
+  "colosseum/extra.json": {
+   "age_h": 255.1,
+   "asof": "2026-11-21T04:59:00Z",
+   "label": "Colosseum",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "colosseum/fixture.json": {
+   "age_h": 423.1,
+   "asof": "2026-11-12T04:59:00Z",
+   "label": "Colosseum",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "datacity/city.json": {
+   "age_h": 460.9,
+   "asof": "2026-11-10T15:15:59Z",
+   "label": "datacity",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "fates/fates.json": {
+   "age_h": 264.4,
+   "asof": "2026-11-20T19:43:31Z",
+   "label": "fates",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "jarvis/agents-now.json": {
+   "age_h": 643.0,
+   "asof": "2026-11-11T01:10:00Z",
+   "label": "Agents list",
+   "max_h": 24.0,
+   "status": "stale",
+   "weekday": false
+  },
+  "kalshi/k8.json": {
+   "age_h": 417.3,
+   "asof": "2026-11-20T10:51:08Z",
+   "label": "Kalshi K8",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": false
+  },
+  "kalshicity/edges.json": {
+   "age_h": 809.5,
+   "asof": "2026-11-04T02:39:03Z",
+   "label": "Kalshi edges",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": false
+  },
+  "kalshicity/hypotheses.json": {
+   "age_h": 809.5,
+   "asof": "2026-11-04T02:39:03Z",
+   "label": "kalshicity",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": false
+  },
+  "kalshicity/learning_log.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "kalshicity",
+   "max_h": 36.0,
+   "status": "nodate",
+   "weekday": false
+  },
+  "nq/bias.json": {
+   "age_h": 52.6,
+   "asof": "2026-12-03T15:32:12Z",
+   "label": "Daily bias",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "nq/brief.json": {
+   "age_h": 35.8,
+   "asof": "2026-12-04T08:19:19Z",
+   "label": "NQ brief",
+   "max_h": 36.0,
+   "status": "fresh",
+   "weekday": true
+  },
+  "nq/core.json": {
+   "age_h": 44.4,
+   "asof": "2026-12-03T23:45:00Z",
+   "label": "NQ core numbers",
+   "max_h": 156.0,
+   "status": "fresh",
+   "weekday": true
+  },
+  "nq/data_health.json": {
+   "age_h": 78.3,
+   "asof": "2026-12-02T13:48:00Z",
+   "label": "Data health",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "nq/strategies.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "Strategy research",
+   "max_h": 156.0,
+   "status": "sample",
+   "weekday": true
+  },
+  "nq/weekahead.json": {
+   "age_h": 52.6,
+   "asof": "2026-12-03T15:31:00Z",
+   "label": "Week ahead",
+   "max_h": 156.0,
+   "status": "fresh",
+   "weekday": true
+  },
+  "odeon/trades.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "ODEON reels",
+   "max_h": 156.0,
+   "status": "nodate",
+   "weekday": true
+  },
+  "olympus/people.json": {
+   "age_h": 399.1,
+   "asof": "2026-11-21T04:59:00Z",
+   "label": "People roster",
+   "max_h": 720.0,
+   "status": "fresh",
+   "weekday": false
+  },
+  "pantheon/pantheon.json": {
+   "age_h": 268.2,
+   "asof": "2026-11-20T15:52:50Z",
+   "label": "pantheon",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "pantheon/states.json": {
+   "age_h": 268.2,
+   "asof": "2026-11-20T15:52:50Z",
+   "label": "pantheon",
+   "max_h": 36.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "prometheus/forge.json": {
+   "age_h": 336.4,
+   "asof": "2026-11-17T19:43:00Z",
+   "label": "prometheus",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": true
+  },
+  "status_feed.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "PC status feed",
+   "max_h": 36.0,
+   "status": "nodate",
+   "weekday": true
+  },
+  "trading/trades.json": {
+   "age_h": null,
+   "asof": null,
+   "label": "Trades",
+   "max_h": 36.0,
+   "status": "nodate",
+   "weekday": true
+  },
+  "tree/tree.json": {
+   "age_h": 593.8,
+   "asof": "2026-11-03T02:20:00Z",
+   "label": "tree",
+   "max_h": 156.0,
+   "status": "stale",
+   "weekday": true
+  }
+ },
+ "v": 1
+}
