@@ -134,3 +134,9 @@ bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.cs
   net:         { label, state, usd = realized.total - spent.confirmed_total | null } }
 ```
 Never added together: open (sim) and projections are never in net. No account ids, no BLITZ (filtered by name), no email.
+
+**day-ascB tests (2026-12-07 ~16:30 ET, sparse worktree):** test_money_truth 33/33 (browser part included); test_numbers_audit part f 5/5
+(full suite 40/41 in a full-research overlay: the 1 red = 3 'mffu-dll' hits in docs/LUCID_SETUP.md, business/mffucenter.js, cities/world/world.json,
+untouched here); run_area olympus --only home_six,olympus_org 2/2; test_gate_page 91/92 (red = nq breadcrumb top row, nq/ + gate-nav untouched);
+decide 30/31 + business_pages 39/41 (same reds at base 044a7f543: decision sources with "(Card 2)" suffixes / MFFU view + doors);
+smoke 9/11 (no_yahoo, atlas_deep: data/ not in the sparse checkout); no_blitz_public OK; repo_secrets 13/14 (.claude hookify files, untouched).
