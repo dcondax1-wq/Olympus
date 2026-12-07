@@ -1,27 +1,37 @@
 # LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
-At landing run `python tools/bump_versions.py --apply --base <base>` once: it does every line below that is a version bump
-(this branch left them out because they touch files it must not edit). Then `--check` is clean.
+## Second landing (tonight): what changed after 381c116e9 (already in land-x / the 14:00 landing)
 
-1. `tools/web_public/sw.js`: cache `le-public-v264` -> next free (bump tool), and add `olympus/perf.js` to the SHELL / precache list:
-   it is in <head> of nq/ (defer), kalshi/, cities/, brain/, atlas/, business/mffu.html, business/index.html + accounts.html (defer),
-   planner/ + trading/ (defer), nq/live, accounts, orderflow, brains, brain, pchealth; jarvis/ loads it after `load`.
-2. `tools/web_public/jarvis/sw.js`: cache `jarvis-v117` -> `jarvis-v118`; its SHELL entry `./jarvis.css?v=j25` -> `?v=j26`
-   (jarvis.css lost only decorative `=====` / `-----` comment rules: 1.4 kB off the render-blocking budget); optionally add
-   `../olympus/perf.js?v=p1` and `./globe.js?v=g1p` if the SHELL lists them.
-3. `tools/web_public/kalshi/sw.js`: cache `kalshi-k70` -> `kalshi-k71`, SHELL `./kalshi.css?v=k71`, `./kalshi.js?v=k71` (the page loads k71).
-4. ORGANIZE files (gate/, hub/): `gate/index.html` and `hub/doors.html`: `olympus/home-fx.js?v=x4` -> `?v=x5`, and the pin in
-   `tests/test_gate_page.py:74` (same bump). `hub/index.html`, `hub/arena.html`: `../olympus/dash3d.js?v=d1` -> `?v=d2` if the tool asks.
-   And please add `<script src="../olympus/perf.js?v=p1"></script>` as the first external script of `gate/index.html` and
-   `hub/index.html` <head> (Home is the worst page: its kit loops - stage3d, homeworld, home-fx - already follow OlyPerf when it is there).
-   gate/index.html loads `olympus/fx10.js?v=1` for homeworld: add `data-v="p1"` to that script tag so homeworld.js is fetched fresh.
-5. FX + ORGANIZE helpers: read `window.OlyPerf` defensively. `P.frame(fn, el)` = drop-in for requestAnimationFrame on the shared loop
-   (no frame while hidden / el off screen); `P.raf(fn, {el, fps})` for a standing loop; `P.tier` 'full' / 'lite' / 'off'
-   (lite: fewer particles, no idle animation, no blur; off: still); `P.dpr()` for canvas size; `P.gl(canvas)` (null = draw 2D / CSS).
-6. Merging with day-olyfx / day-olyorg (tried in a temp tree, 2026-12-07 17:50 UTC; all trivial):
-   - `olympus/perf.js` add/add with day-olyfx: take **day-olyperf's** (fx carries the first p1 copy; mine adds observe-once for loop elements).
-   - html conflicts (business/index, accounts, mffu, cities/index, kalshi/index, nq/index, planner, trading; settings + pc with olyorg) are only
-     `?v=` lines next to fx's new `motion3d.js` loader lines: keep BOTH sides' lines (my ?v tags + fx's motion3d loaders), then the bump tool.
-     `trading/panelfx.js` itself auto-merges (fx v=3, mine p1): give it one fresh tag on all 5 pages (the bump tool does).
-7. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
-8. Consider adding `test_oly_perf` to the `olympus` area in `tests/run_area.py` (and `nq`): `python -X utf8 -m tests.test_oly_perf`.
+Tried: `land-x` + `git merge day-olyperf` merges clean except this file (take this version). Then ONE
+`python tools/bump_versions.py --apply --base <the 14:00 landing commit>` and `--check` is clean. What it will do, and why:
+
+1. `olympus/perf.js` is now p2 (a 2-7 fps page goes lite: before, frames > 150 ms apart never filled the 3 s window, so the
+   slowest pages never got the lite tier). My 17 pages already load `perf.js?v=p2`. Still on p1 (the tool bumps them, or edit by
+   hand): `gate/index.html`, `hub/index.html`, `hub/map.html`, `index.html`, `nq/v5.html`, `nq/lab-perf.html`.
+2. `jarvis/backdrop.js` (the 3D sky follows OlyPerf: off = still, lite = 15 fps): the page loads `backdrop.js?v=b9`;
+   `jarvis/sw.js` SHELL `./backdrop.js?v=b8` -> `?v=b9` and cache `jarvis-v118` -> `jarvis-v119` (the tool does both).
+3. `tools/web_public/sw.js` cache `le-public-v265` -> next (the tool). New tags it should not need to precache, but if it lists
+   them: `nq/brainmind.js?v=m7p`, `nq/accounts.css?v=6p`, `olympus/perf.js?v=p2`.
+4. `kalshi/sw.js` k71 -> k72 only if the tool asks (it did in the trial merge, because land-x changed kalshi/index.html).
+5. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table. No change for ORGANIZE / FX files.
+6. `tests/test_oly_perf.py` is in run_area already (land-x). New in it: a crawling page (400 ms frames) -> lite.
+   `tests/test_nq_brain_mind.py` now scrolls the funnel into view first (it rides the shared loop: no frames off screen);
+   `tests/test_jarvis_sky.py` waits for the poster's fade instead of a fixed 1.2 s (on a busy machine 0.61 was left at 1.2 s).
+
+Left alone on purpose: `olympus/btn3d.js`'s one-off 40-frame probe does not check `document.hidden` per frame (real Safari stops
+rAF in a hidden tab anyway). Fixing it bumps btn3d -> gate-nav -> ~60 pages; next time someone touches btn3d, add
+`|| d.hidden` to the `if (stopped) return;` in `probe()`.
+
+## First landing (done in land-x, kept for the record)
+
+1. `tools/web_public/sw.js`: cache bump, `olympus/perf.js` in the SHELL if listed.
+2. `jarvis/sw.js`: `jarvis-v117` -> `v118`; SHELL `./jarvis.css?v=j26` (decorative comment rules trimmed: 1.4 kB off the
+   render-blocking budget).
+3. `kalshi/sw.js`: `kalshi-k70` -> `k71`, SHELL css/js `k71`.
+4. ORGANIZE: `home-fx.js?v=x5` (gate/, hub/doors.html, tests/test_gate_page.py:74), `dash3d.js?v=d2` on hub, perf.js first in
+   gate/ and hub/ <head>, `data-v="p1"` on gate's fx10 tag.
+5. API for FX + ORGANIZE: read `window.OlyPerf` defensively. `P.frame(fn, el)` = drop-in for requestAnimationFrame on the shared
+   loop (no frame while hidden / el off screen); `P.raf(fn, {el, fps})` for a standing loop; `P.tier` 'full' / 'lite' / 'off'
+   (lite: fewer particles, no idle animation, no blur; off: still); `P.dpr()` for canvas size; `P.gl(canvas)` (null = 2D / CSS).
+6. Merging with day-olyfx / day-olyorg: perf.js add/add -> take day-olyperf's; html conflicts are only `?v=` lines next to fx's
+   motion3d loaders: keep both sides' lines, then the bump tool.

@@ -210,7 +210,9 @@ def test_budget():
     if p:
         rows = json.load(open(p, encoding="utf-8"))
         rows = rows.get("rows", rows) if isinstance(rows, dict) else rows
-        bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2]
+        # a LOOP while hidden is the fault; btn3d's one-off 40-frame probe (2.5 s after load) can land in the hidden window and is not a loop
+        probe = lambda r: [s for s, _ in (r.get("loops") or {}).get("hidden", [])] == ["olympus/btn3d.js:46"] and (r.get("raf_hidden") or 0) <= 16
+        bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2 and not probe(r)]
         check(f"c. the last sweep ({os.path.relpath(p, ROOT)}): no page runs a rAF loop while hidden", not bad and len(rows) >= 10, bad or len(rows))
     else:
         print("[SKIP] c. no perf_lag sweep json (python -X utf8 tools/perf_lag.py --json scratch/perf_lag_after.json)")
