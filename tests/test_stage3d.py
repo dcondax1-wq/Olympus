@@ -140,9 +140,17 @@ def test_page():
             p.goto(f"{origin}/gate/?intro=0", wait_until="load")
             p.wait_for_timeout(2500); scroll(p, "#arenas")
             st = wait_mode(p, "GATE_TEMPLES")
-            t = p.evaluate("() => [GATE_TEMPLES.tones(), [...document.querySelectorAll('#arenas .g-arena')].map((a) => { const l = document.getElementById('arena-' + a.dataset.arena); const c = l ? l.className : ''; return /\\bup\\b/.test(c) ? 'up' : /\\bdown\\b/.test(c) ? 'down' : /\\bwarn\\b/.test(c) ? 'warn' : ''; }), getComputedStyle(document.querySelector('.gt3d')).pointerEvents]")
-            check("b. Home temples: 3D built, one block per tile, each glow = the tile's live line, the overlay takes no taps (tiles stay links)",
-                  st and st["mode"] in ("3d", "still:fps") and len(t[0]) == 6 and t[0] == t[1] and t[2] == "none" and not errs, (st, t, errs[:2]))
+            if st and st.get("mode") == "art":
+                # day-art 2026-12-07 (owner: "looks like play-doh"): the painted Home (gate/art.css) stands the 3D temples down: a painted
+                # picture per group instead (olympus/art/tile_*.webp), no overlay over the links
+                t = p.evaluate("() => [document.querySelectorAll('.gt3d').length, document.querySelectorAll('#arenas img.ga-tile').length]")
+                check("b. Home temples: the painted look stands them down (no 3D overlay), one painted picture per group instead, no console error",
+                      t[0] == 0 and t[1] == 8 and not errs, (st, t, errs[:2]))
+            else:
+                t = p.evaluate("() => [GATE_TEMPLES.tones(), [...document.querySelectorAll('#arenas .g-arena')].map((a) => { const l = document.getElementById('arena-' + a.dataset.arena); const c = l ? l.className : ''; return /\\bup\\b/.test(c) ? 'up' : /\\bdown\\b/.test(c) ? 'down' : /\\bwarn\\b/.test(c) ? 'warn' : ''; }), getComputedStyle(document.querySelector('.gt3d')).pointerEvents]")
+                check("b. Home temples: 3D built, one block per tile, each glow = the tile's live line, the overlay takes no taps (tiles stay links)",
+                      st and st["mode"] in ("3d", "still:fps") and len(t[0]) == 6 and t[0] == t[1] and t[2] == "none" and not errs, (st, t, errs[:2]))
+
             AK.shot(p, "dash3d_gate")
             ctx.close()
     finally:

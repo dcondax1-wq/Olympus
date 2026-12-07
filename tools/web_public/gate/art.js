@@ -87,7 +87,7 @@
     moving = true;
     var pend = false, sy = 0;
     function apply() { pend = false; if (!P || P.tier !== 'full') { hero.style.removeProperty('--ga-py'); return; } hero.style.setProperty('--ga-py', Math.round(Math.min(sy, 400) * 0.22) + 'px'); }
-    function ask() { if (pend) return; pend = true; if (P.frame) P.frame(apply, hero); else w.requestAnimationFrame(apply); }
+    function ask() { if (pend) return; pend = true; if (P.frame) P.frame(apply, hero); else w.setTimeout(apply, 16); }
     w.addEventListener('scroll', function () { sy = w.pageYOffset || 0; ask(); }, { passive: true });
     var lean = function (x) { if (P.tier !== 'full') return; hero.style.setProperty('--ga-px', (Math.max(-1, Math.min(1, x)) * -6).toFixed(1) + 'px'); };
     w.addEventListener('touchstart', function (e) { var t = e.touches && e.touches[0]; if (t) lean(t.clientX / w.innerWidth * 2 - 1); }, { passive: true });
