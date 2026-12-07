@@ -1,0 +1,234 @@
+/* GATE ART (day-art 2026-12-07). Owner: our 3D / effects screens "look like play-doh"; his four mockups are the target (mock4 = Home).
+   How premium apps get that look: real painted ART for the scenery (olympus/art/*.webp, cropped from his mockups with no baked text or
+   numbers; swapping a file is the only change a new picture needs), live HTML text and numbers on top, and light motion.
+   Scope: html.g-art (added in <head> when the look is dark; a light look keeps the plain Home). Loaded LAST and render-blocking, so the
+   first frame already has the painted look (no flash, no layout shift: every <img> has width / height).
+   Motion only on OlyPerf 'full' (html[data-oly-tier="full"], olympus/perf.js): a slow Ken Burns + scroll / finger parallax on the hero, a
+   glow pulse, a few drifting motes, a shine across each group card, the live dot. 'lite' / 'off' / reduced motion = the still art.
+   Only transform and opacity animate. Colours: near-black, violet #9d59ee edges, gold #f1c14b titles, mint #77db89 profit. */
+
+html.g-art {
+  --ga-bg: #07050c; --ga-ink: #f5f0fb; --ga-soft: #cbc1dd; --ga-muted: #9c91b3; --ga-violet: #9d59ee; --ga-violet-hi: #c9a2ff; --ga-gold: #f1c14b;
+  --ga-gold-hi: #ffe3a1; --ga-mint: #77db89; --ga-rose: #ff7a86; --ga-glass: rgba(22, 14, 38, .62); --ga-glass2: rgba(10, 7, 18, .86);
+  --ga-edge: rgba(157, 89, 238, .62); --ga-edge-soft: rgba(157, 89, 238, .32); --ga-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --ga-sans: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--ga-bg);
+}
+html.g-art body { background: radial-gradient(120% 60% at 50% 0%, #170d2a 0%, var(--ga-bg) 58%) no-repeat, var(--ga-bg); color: var(--ga-ink); }
+html.g-art .g-amb { opacity: .55; }
+html.g-art #gate.g-main { gap: 14px; padding-top: calc(var(--ag-st) + 8px); }
+
+/* ------------------------------------------------------------------ 1. the header: avatar, laurels + gold title, bell, hero, status pill */
+html.g-art #gate .g-head { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; grid-template-areas: "av brand bell" "hero hero hero" "pill pill pill";
+  align-items: center; gap: 0; margin: 0; padding: 0; }
+html.g-art #gate .g-head .g-sub { display: none; }
+html.g-art #gate .g-wr.ga-av { grid-area: av; position: relative; inset: auto; z-index: 3; display: block; width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%; overflow: visible;
+  background: #120a1f; border: 1.5px solid rgba(201, 162, 255, .78); box-shadow: 0 0 0 3px rgba(157, 89, 238, .16), 0 0 18px rgba(157, 89, 238, .55); color: transparent; font-size: 0; text-decoration: none; }
+html.g-art #gate .ga-av .ga-avimg { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+html.g-art #gate .ga-av > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.g-art #gate .ga-av > i { display: none; }
+html.g-art #gate .ga-brand { grid-area: brand; position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding-top: 4px; }
+html.g-art #gate .ga-laurel { flex: none; width: 28px; height: auto; aspect-ratio: 61 / 94; filter: drop-shadow(0 0 6px rgba(241, 193, 75, .35)); }
+html.g-art #gate .ga-laurel.ga-lr { margin-left: 2px; }
+html.g-art #gate .ga-word { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+html.g-art #gate .g-head .g-title { margin: 0; font: 600 2rem/1 var(--ga-display); letter-spacing: .075em; text-transform: uppercase; white-space: nowrap; color: var(--ga-gold);
+  background: linear-gradient(180deg, #fff4cf 0%, #f6d47e 32%, #e0a93e 62%, #fbe3a0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(70, 40, 6, .9)) drop-shadow(0 0 12px rgba(241, 193, 75, .28)); }
+html.g-art #gate .g-head .g-title .hfx-l { background: linear-gradient(180deg, #fff4cf 0%, #f6d47e 32%, #e0a93e 62%, #fbe3a0 100%); -webkit-background-clip: text; background-clip: text; }
+html.g-art #gate .g-head .g-title::after { display: none; }
+html.g-art #gate .ga-tag { margin-top: 5px; color: #e6def3; font: 500 .5625rem/1 var(--ga-sans); letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; opacity: .92; }
+html.g-art #gate .ga-bell { grid-area: bell; justify-self: end; position: relative; z-index: 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(60, 38, 96, .85), rgba(14, 9, 24, .92)); border: 1px solid var(--ga-edge); box-shadow: 0 0 16px -2px rgba(157, 89, 238, .55), inset 0 1px 0 rgba(255, 255, 255, .1); }
+html.g-art #gate .ga-bell svg { width: 22px; height: 22px; fill: none; stroke: #f1eafc; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+
+html.g-art #gate .ga-hero { grid-area: hero; position: relative; z-index: 1; margin: -18px calc(-1 * (var(--ag-sr) + 16px)) 0 calc(-1 * (var(--ag-sl) + 16px)); height: clamp(118px, 32vw, 158px); overflow: hidden;   /* 32vw: the search stays in the top 200 px (test_gate_page) */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 80%, transparent 100%); }
+html.g-art #gate .ga-heroimg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transform-origin: 50% 46%; }
+html.g-art #gate .ga-glow { position: absolute; left: 30%; top: 10%; width: 40%; height: 46%; border-radius: 50%; pointer-events: none; opacity: .0;
+  background: radial-gradient(closest-side, rgba(255, 214, 120, .38), rgba(241, 193, 75, .1) 55%, transparent); mix-blend-mode: screen; }
+html.g-art #gate .ga-motes { position: absolute; inset: 0; pointer-events: none; }
+html.g-art #gate .ga-motes b { display: none; }
+
+html.g-art #gate .ga-pill { grid-area: pill; justify-self: center; position: relative; z-index: 4; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 248px; max-width: 100%; min-height: 44px; margin-top: -34px; padding: 0 30px; box-sizing: border-box; color: var(--ga-ink); font: 500 .9375rem/1.2 var(--ga-sans); text-decoration: none;
+  white-space: nowrap; filter: drop-shadow(0 0 9px rgba(157, 89, 238, .55)); -webkit-tap-highlight-color: transparent; }
+html.g-art #gate .ga-pill::before, html.g-art #gate .ga-pill::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
+html.g-art #gate .ga-pill::before { background: linear-gradient(90deg, #6a37c2 0%, #d2b0ff 50%, #6a37c2 100%); }
+html.g-art #gate .ga-pill::after { inset: 1.5px; clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 50%, calc(100% - 17px) 100%, 17px 100%, 0 50%);
+  background: linear-gradient(180deg, rgba(40, 24, 70, .96), rgba(13, 8, 24, .97) 70%); }
+html.g-art #gate .ga-pill span { overflow: hidden; text-overflow: ellipsis; }
+html.g-art #gate .ga-dot { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ga-muted); }
+html.g-art #gate .ga-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; }
+html.g-art #gate .ga-pill[data-state="live"] .ga-dot { background: var(--ga-mint); color: var(--ga-mint); box-shadow: 0 0 10px rgba(119, 219, 137, .8); }
+html.g-art #gate .ga-pill[data-state="trade"] .ga-dot { background: var(--ga-gold); color: var(--ga-gold); box-shadow: 0 0 10px rgba(241, 193, 75, .8); }
+html.g-art #gate .ga-pill[data-state="warn"] .ga-dot { background: var(--ga-gold); }
+html.g-art #gate .ga-pill[data-state="down"] .ga-dot { background: var(--ga-rose); box-shadow: 0 0 8px rgba(255, 122, 134, .7); }
+html.g-art #gate .ga-pill:active { transform: scale(.98); }
+
+/* ------------------------------------------------------------------ 2. search, the money strip, Right now, shortcuts */
+html.g-art #gate .g-search.g-big svg { stroke: var(--ga-violet-hi); }
+html.g-art #gate .g-search.g-big input { min-height: 50px; border-radius: 999px; border: 1px solid var(--ga-edge); background: linear-gradient(180deg, rgba(30, 19, 50, .78), rgba(12, 8, 22, .88));
+  color: var(--ga-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 18px -8px rgba(157, 89, 238, .8); }
+html.g-art #gate .g-search.g-big input::placeholder { color: var(--ga-muted); }
+html.g-art #gate .g-search.g-big input:focus { border-color: var(--ga-gold); }
+html.g-art #gate .g-azbtn { min-height: 50px; flex-basis: 52px; min-width: 52px; border-radius: 999px; border: 1px solid var(--ga-edge); color: var(--ga-ink);
+  background: linear-gradient(180deg, rgba(36, 22, 60, .85), rgba(12, 8, 22, .9)); box-shadow: 0 0 16px -6px rgba(157, 89, 238, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
+html.g-art #gate .g-azbtn.g-mapbtn i { color: var(--ga-gold); }
+
+/* the money strip (money/truth.json via olympus/moneytruth.js, the real four buckets; until it is there: "waiting for data"): mock4's gold capsule */
+html.g-art #gate #realMoney { display: block; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; background: none; color: var(--ga-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+html.g-art #gate #realMoney .g-rm-head { display: none; }
+html.g-art #gate #realMoney .g-rm-row { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 2px; height: 56px; margin: 0;
+  padding: 0 18px; filter: drop-shadow(0 0 7px rgba(241, 193, 75, .32)); }
+html.g-art #gate #realMoney .g-rm-row::before, html.g-art #gate #realMoney .g-rm-row::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+html.g-art #gate #realMoney .g-rm-row::before { background: linear-gradient(90deg, #9a6a1c, #ffe3a1 30%, #f1c14b 50%, #ffe3a1 70%, #9a6a1c); }
+html.g-art #gate #realMoney .g-rm-row::after { inset: 1.5px; clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+  background: linear-gradient(180deg, rgba(34, 24, 18, .95), rgba(10, 8, 12, .97)); }
+html.g-art #gate #realMoney .g-rm-c { position: relative; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+html.g-art #gate #realMoney .g-rm-c + .g-rm-c::before { content: ""; position: absolute; left: -1px; top: 50%; width: 1px; height: 24px; margin-top: -12px; background: linear-gradient(180deg, transparent, rgba(241, 193, 75, .55), transparent); }
+html.g-art #gate #realMoney .g-rm-c small { color: var(--ga-muted); font: 600 .5625rem/1.2 var(--ga-sans); letter-spacing: .1em; text-transform: uppercase; }
+html.g-art #gate #realMoney .g-rm-c b { font: 700 .9375rem/1.25 var(--ga-sans); font-variant-numeric: tabular-nums; color: var(--ga-ink); }
+html.g-art #gate #realMoney .mt-paid b { color: var(--ga-mint); }
+html.g-art #gate #realMoney .mt-spent b { color: var(--ga-gold); }
+html.g-art #gate #realMoney .mt-net[data-tone="up"] b { color: var(--ga-mint); }
+html.g-art #gate #realMoney .mt-net[data-tone="down"] b { color: var(--ga-rose); }
+html.g-art #gate #realMoney .mt-open b { color: var(--ga-mint); opacity: .82; }
+html.g-art #gate #realMoney .g-rm-c[data-wait] b { color: var(--ga-muted); font: 600 .625rem/1.15 var(--ga-sans); white-space: normal; opacity: 1; }
+html.g-art #gate #realMoney .g-rm-foot { display: block; height: 14px; margin-top: 4px; color: var(--ga-muted); font: 500 .6875rem/14px var(--ga-sans); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.g-art #gate #realMoney[data-stale] { filter: grayscale(1); opacity: .62; }
+
+/* Right now: three glass cells */
+html.g-art #gate .g-rnow { margin: 0; gap: 8px; }
+html.g-art #gate .g-rn { min-height: 74px; padding: 9px 11px; border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(34, 21, 56, .7), rgba(11, 8, 20, .88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 6px 20px -10px rgba(0, 0, 0, .8); color: var(--ga-ink); }
+html.g-art #gate .g-rn .g-reactor { display: none; }
+html.g-art #gate .g-rn small { color: var(--ga-muted); letter-spacing: .1em; font-size: .625rem; }
+html.g-art #gate .g-rn b { font-size: 1.0625rem; }
+html.g-art #gate .g-rn[data-tone="up"] b { color: var(--ga-mint); } html.g-art #gate .g-rn[data-tone="down"] b { color: var(--ga-rose); }
+html.g-art #gate .g-rn[data-tone="warn"] b, html.g-art #gate .g-rn[data-tone="live"] b { color: var(--ga-gold); }
+html.g-art #gate .g-rn[data-tone="live"] { border-color: rgba(241, 193, 75, .55); }
+
+/* section titles: small gold capitals with a fine rule */
+html.g-art #gate .g-h2 { display: flex; align-items: center; gap: 10px; margin: 2px 2px 8px; color: #e9c56a; font: 600 .75rem/1.2 var(--ga-display); letter-spacing: .22em; text-transform: uppercase; }
+html.g-art #gate .g-h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(241, 193, 75, .45), transparent); }
+html.g-art #gate .g-h2.g-vh::after { display: none; }
+
+/* Your shortcuts: compact glass chips (one tap each) */
+html.g-art #gate .g-tgrid { gap: 8px; }
+html.g-art #gate .g-t { flex-direction: row; align-items: center; gap: 8px; min-height: 52px; padding: 7px 9px; border-radius: 15px; border: 1px solid var(--ga-edge-soft);
+  background: linear-gradient(180deg, rgba(32, 20, 52, .66), rgba(11, 8, 20, .86)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); color: var(--ga-ink); }
+html.g-art #gate .g-t .g-ic { flex: none; width: 30px; height: 30px; border-radius: 10px; font-size: .9375rem; }
+html.g-art #gate .g-t b { font: 600 .78125rem/1.15 var(--ga-sans); color: var(--ga-ink); }
+html.g-art #gate .g-t small { display: none; }
+
+/* ------------------------------------------------------------------ 3. the 8 groups: painted glass cards */
+html.g-art #arenas .g-agrid, html.g-art #arenas .g-agrid[data-homeworld] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; perspective: none; overflow: visible; isolation: auto; }
+html.g-art #arenas .g-agrid[data-homeworld] .g-sl { min-height: 44px; min-width: 0; }
+html.g-art #arenas .g-arena { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 18px; isolation: isolate;
+  border: 1px solid rgba(178, 126, 255, .72); background: linear-gradient(180deg, #000 0%, #000 52%, #0d0818 78%, #0a0712 100%);
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .18), 0 0 20px -4px rgba(157, 89, 238, .6), inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 22px rgba(157, 89, 238, .16); transform: none; }
+html.g-art #arenas .g-arena::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 28%); }
+html.g-art #arenas .g-amain { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 0; height: auto; padding: 0 0 8px; overflow: hidden; z-index: auto; color: var(--ga-ink); text-decoration: none; }
+html.g-art #arenas .g-amain .g-aic { display: none; }
+html.g-art #arenas .ga-tile { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; object-position: 50% 42%; background: #000;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+html.g-art #arenas .g-amain b { position: relative; margin-top: -12px; padding: 0 6px; color: #fbf3e3; font: 600 1.0625rem/1.15 var(--ga-sans); letter-spacing: .01em; text-transform: none; text-align: center;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)); }
+html.g-art #arenas .g-amain b::after { content: ""; display: block; width: 44px; height: 2px; margin: 5px auto 0; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--ga-gold), transparent);
+  box-shadow: 0 0 8px rgba(241, 193, 75, .7); }
+html.g-art #arenas .g-aline { display: block; width: 100%; min-height: 0; margin-top: 5px; padding: 0 10px; box-sizing: border-box; color: var(--ga-soft); font-size: .6875rem; line-height: 1.3;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+html.g-art #arenas .g-aline.up { color: var(--ga-mint); } html.g-art #arenas .g-aline.down { color: var(--ga-rose); } html.g-art #arenas .g-aline.warn { color: var(--ga-gold); }
+/* the card's foot: its 2 short links + 'All N in <group>' on one glass shelf, each a 44 px tap */
+html.g-art #arenas .g-arena { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main main" "subs all"; }
+html.g-art #arenas .g-amain { grid-area: main; }
+html.g-art #arenas .g-subs { grid-area: subs; display: flex; gap: 0; min-width: 0; margin: 0; padding: 0 0 0 4px; border-top: 1px solid rgba(157, 89, 238, .28); }
+html.g-art #arenas .g-sl { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ga-soft);
+  font: 600 .6875rem/1 var(--ga-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.g-art #arenas .g-sl + .g-sl { border-left: 1px solid rgba(157, 89, 238, .22); }
+html.g-art #arenas .g-all { grid-area: all; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 0 9px 0 7px; border: 0; border-radius: 0;
+  border-top: 1px solid rgba(157, 89, 238, .28); border-left: 1px solid rgba(157, 89, 238, .22); background: none; color: var(--ga-gold); font: 600 .6875rem/1 var(--ga-sans); white-space: nowrap; }
+html.g-art #arenas .g-all[data-n] { font-size: 0; }
+html.g-art #arenas .g-all[data-n]::before { content: "All " attr(data-n) " \203A"; font: 600 .6875rem/1 var(--ga-sans); }
+html.g-art #arenas .g-arena:active { transform: scale(.985); }
+html.g-art #arenas .g-amain:focus-visible, html.g-art #arenas .g-sl:focus-visible, html.g-art #arenas .g-all:focus-visible { outline: 2px solid var(--ga-gold); outline-offset: -3px; }
+/* the plain-card layers of older FX passes step aside on a painted card (the picture is the depth now) */
+html.g-art #arenas .g-arena .dfx-glass, html.g-art #arenas .g-arena .dfx-sheen, html.g-art #arenas .g-arena .hfx-lit, html.g-art #arenas .g-arena .m3-glow, html.g-art #arenas .gt3d { display: none; }
+
+/* ------------------------------------------------------------------ 4. the glass tab bar */
+html.g-art .ga-tabs { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; gap: 2px;
+  padding: 6px calc(var(--ag-sr) + 8px) calc(max(var(--ag-sb), 16px) + 4px) calc(var(--ag-sl) + 8px); border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, rgba(26, 16, 44, .8), rgba(8, 6, 14, .94)); border-top: 1px solid rgba(178, 126, 255, .55);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .55), 0 -1px 14px -4px rgba(157, 89, 238, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+html.g-art .ga-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 14px; color: #a69bbe;
+  font: 500 .6875rem/1 var(--ga-sans); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+html.g-art .ga-tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html.g-art .ga-tab[aria-current="page"] { color: var(--ga-gold); }
+html.g-art .ga-tab[aria-current="page"] svg { filter: drop-shadow(0 0 6px rgba(241, 193, 75, .6)); }
+html.g-art .ga-tab[aria-current="page"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: -3px; height: 2px; border-radius: 2px; background: var(--ga-violet-hi); box-shadow: 0 0 8px var(--ga-violet); }
+html.g-art .ga-tab:active { transform: scale(.94); }
+html:not(.g-art) .ga-tabs, html.framed .ga-tabs { display: none; }
+html.g-art.oly-lite .ga-tabs, html.g-art[data-oly-lite="1"] .ga-tabs { background: rgba(10, 7, 18, .97); }
+
+/* ------------------------------------------------------------------ 5. motion: OlyPerf 'full' only (lite / off / reduced motion = the still art) */
+@keyframes ga-kb { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.085) translate3d(-1.6%, -1.2%, 0); } }
+@keyframes ga-pulse { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
+@keyframes ga-rise { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .9; } 80% { opacity: .55; } 100% { transform: translate3d(var(--dx, 8px), -120px, 0); opacity: 0; } }
+@keyframes ga-shine { 0%, 72% { transform: translate3d(-130%, 0, 0) skewX(-18deg); opacity: 0; } 76% { opacity: 1; } 100% { transform: translate3d(330%, 0, 0) skewX(-18deg); opacity: 0; } }
+@keyframes ga-ping { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+html.g-art[data-oly-tier="full"] #gate .ga-heroimg { animation: ga-kb 26s ease-in-out infinite alternate; translate: 0 var(--ga-py, 0px); }
+html.g-art[data-oly-tier="full"] #gate .ga-hero { translate: var(--ga-px, 0px) 0; transition: translate .6s cubic-bezier(.2, .7, .2, 1); }
+html.g-art[data-oly-tier="full"] #gate .ga-glow { animation: ga-pulse 6s ease-in-out infinite; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b { display: block; position: absolute; bottom: 8%; width: 3px; height: 3px; border-radius: 50%; background: #ffe3a1; box-shadow: 0 0 6px 1px rgba(241, 193, 75, .8);
+  opacity: 0; animation: ga-rise 11s linear infinite; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(1) { left: 12%; animation-delay: -1s; --dx: 10px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(2) { left: 27%; animation-delay: -6s; animation-duration: 13s; --dx: -6px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(3) { left: 41%; animation-delay: -3.5s; animation-duration: 9s; --dx: 12px; width: 2px; height: 2px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(4) { left: 56%; animation-delay: -8s; --dx: -10px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(5) { left: 68%; animation-delay: -2s; animation-duration: 14s; --dx: 6px; width: 2px; height: 2px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(6) { left: 81%; animation-delay: -9.5s; animation-duration: 12s; --dx: -8px; }
+html.g-art[data-oly-tier="full"] #gate .ga-motes b:nth-child(7) { left: 91%; animation-delay: -5s; animation-duration: 10s; --dx: 4px; width: 2px; height: 2px; }
+html.g-art[data-oly-tier="full"] #gate .ga-pill[data-state="live"] .ga-dot::after, html.g-art[data-oly-tier="full"] #gate .ga-pill[data-state="trade"] .ga-dot::after { animation: ga-ping 2.2s ease-out infinite; }
+html.g-art[data-oly-tier="full"] #arenas .g-amain::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 36%; pointer-events: none; z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent); opacity: 0; animation: ga-shine 9s ease-in-out infinite; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(2) .g-amain::after { animation-delay: 1.1s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(3) .g-amain::after { animation-delay: 2.2s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(4) .g-amain::after { animation-delay: 3.3s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(5) .g-amain::after { animation-delay: 4.4s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(6) .g-amain::after { animation-delay: 5.5s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(7) .g-amain::after { animation-delay: 6.6s; }
+html.g-art[data-oly-tier="full"] #arenas .g-arena:nth-child(8) .g-amain::after { animation-delay: 7.7s; }
+@media (prefers-reduced-motion: reduce) {
+  html.g-art #gate .ga-heroimg, html.g-art #gate .ga-glow, html.g-art #gate .ga-motes b, html.g-art #gate .ga-dot::after, html.g-art #arenas .g-amain::after { animation: none !important; }
+  html.g-art #gate .ga-motes b { display: none; }
+}
+
+/* ------------------------------------------------------------------ 6. wider screens */
+@media (min-width: 700px) {
+  html.g-art #gate .ga-hero { margin-left: 0; margin-right: 0; border-radius: 22px; }
+  html.g-art .ga-tabs { left: 50%; right: auto; width: min(560px, 100%); transform: translateX(-50%); }
+}
+@media (max-width: 359px) { html.g-art #gate .g-head .g-title { font-size: 1.625rem; } html.g-art #gate .ga-laurel { width: 22px; } html.g-art #gate .ga-pill { min-width: 0; padding: 0 24px; } }
+
+/* ------------------------------------------------------------------ 7. the rest of Home in the same glass (spacing, buttons, footer) */
+html.g-art #gate .g-top { margin: 4px 0 0; }
+html.g-art #gate #arenas { margin-top: 2px; }
+html.g-art #gate .g-btn { border-radius: 16px; border: 1px solid var(--ga-edge-soft); background: linear-gradient(180deg, rgba(32, 20, 52, .66), rgba(11, 8, 20, .88)); color: var(--ga-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 18px -10px rgba(157, 89, 238, .9); }
+html.g-art #gate .g-btn.primary { border-color: rgba(241, 193, 75, .7); background: linear-gradient(180deg, #f6d47e, #e0a93e); color: #1b1206; }
+html.g-art #gate .g-mapwide { border-color: rgba(241, 193, 75, .5); color: #f3dc9e; }
+html.g-art #gate .g-foot { color: var(--ga-muted); }
+/* the end of the page: 60 px under the footer (Jarvis's corner stays free inside its frame); alone, the glass tab bar's height on top */
+html.g-art #gate { padding-bottom: calc(var(--ag-sb) + 60px); }
+html.g-art:not(.framed) #gate { padding-bottom: calc(max(var(--ag-sb), 16px) + 112px); }
+html.g-art #gate .g-quiet { color: var(--ga-soft); }
+html.g-art #gate #arenasH, html.g-art #gate #topH { margin: 6px 2px 10px; }
+
+/* ------------------------------------------------------------------ 8. a light look (no html.g-art): the plain Home, the pictures step aside */
+html:not(.g-art) .ga-hero, html:not(.g-art) .ga-laurel, html:not(.g-art) .ga-tile, html:not(.g-art) .ga-avimg, html:not(.g-art) .ga-tag, html:not(.g-art) .ga-bell { display: none; }
+html:not(.g-art) .ga-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: .9375rem; text-decoration: none; }
+html:not(.g-art) .ga-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }

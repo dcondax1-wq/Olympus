@@ -11,6 +11,9 @@
   var D = document, W = window, K = W.OLY_STAGE3D;
   var grid = D.querySelector('#arenas .g-agrid'), sec = D.getElementById('arenas');
   if (!K || !grid || !sec || W.GATE_TEMPLES) return;
+  /* day-art 2026-12-07 (owner: the 3D blocks "look like play-doh"): painted group cards (gate/art.css, <nav data-art>) carry their own picture,
+     so no WebGL blocks over them; the API answers 'art' (no canvas, no loop) */
+  if (grid.hasAttribute('data-art') && D.documentElement.classList.contains('g-art')) { W.GATE_TEMPLES = { state: function () { return { mode: 'art' }; }, tones: function () { return []; } }; return; }
   var TONE = { up: 0x77db89, down: 0xff5d6c, warn: 0xf1c14b };
   var root = D.documentElement;
 
