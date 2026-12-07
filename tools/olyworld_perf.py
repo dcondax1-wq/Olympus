@@ -67,12 +67,13 @@ def run(secs=10.0):
             cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
             t0 = time.time()
             pg.goto(base + "/world/" + q)
-            pg.wait_for_function("document.documentElement.getAttribute('data-wd-frame')==='1'", timeout=240000)
-            pg.wait_for_function("OlyWorld.state.frames >= 3", timeout=240000)
+            pg.wait_for_function("document.documentElement.getAttribute('data-wd-frame')==='1'", timeout=240000, polling=500)
+            print("  %s: first frame after %.1f s" % (name, time.time() - t0), flush=True)
+            pg.wait_for_function("OlyWorld.state.frames >= 3", timeout=240000, polling=500)
             ff = pg.evaluate("OlyWorld.state.firstFrameMs")
             f0, w0 = pg.evaluate("OlyWorld.state.frames"), time.time()
             drop_at = None
-            while time.time() - w0 < secs:
+            while time.time() - w0 < (max(secs, 60) if name == "auto" else secs):   # auto: long enough for 8 slow frames
                 time.sleep(0.5)
                 if name == "auto" and drop_at is None and pg.evaluate("OlyWorld.state.tier") == "lite":
                     drop_at = round(time.time() - t0, 1)
@@ -89,7 +90,8 @@ def run(secs=10.0):
             out["rows"][name] = {"first_frame_ms": ff, "fps": round((f1 - f0) / (w1 - w0), 1), "olyperf_fps": st.get("fps"), "cpu_ms_median": st["cpuMsMedian"],
                                  "cpu_ms_p90": st["cpuMsP90"], "heap_mb": round(heap / 1048576, 1), "gpu_mb_est": round(gpu / 1048576), "calls": st["calls"],
                                  "tris": st["tris"], "buildings": st["buildings"], "bloom": st["bloom"], "tier_end": st["tier"], "dpr": dpr,
-                                 "dropped_to_lite_after_s": drop_at, "errors": errs[:3]}
+                                 "dropped_to_lite_after_s": drop_at, "stall_guard": st.get("selfLite"),
+                                 "tier_changes": pg.evaluate("OlyWorld.tierChanges || []"), "errors": errs[:3]}
             print(name, json.dumps(out["rows"][name]), flush=True)
             ctx.close()
     srv.shutdown()
@@ -99,7 +101,8 @@ def run(secs=10.0):
 def md(out):
     L = ["| tier | first frame | fps (SwiftShader) | JS ms/frame (median / p90) | heap | GPU est. | draw calls | towers | bloom | governor |", "|---|---|---|---|---|---|---|---|---|---|"]
     for k, r in out["rows"].items():
-        gov = ("dropped to lite after %ss" % r["dropped_to_lite_after_s"]) if r["dropped_to_lite_after_s"] else ("forced" if k != "auto" else "stayed " + r["tier_end"])
+        gov = (("dropped to lite after %ss" % r["dropped_to_lite_after_s"]) + (" (the world's stall guard)" if r.get("stall_guard") else " (OlyPerf)")
+               if r["dropped_to_lite_after_s"] else ("forced" if k != "auto" else "stayed " + r["tier_end"]))
         L.append(f"| {k} | {r['first_frame_ms']} ms | {r['fps']} | {r['cpu_ms_median']} / {r['cpu_ms_p90']} | {r['heap_mb']} MB | {r['gpu_mb_est']} MB | {r['calls']} | {r['buildings']} | {r['bloom']} | {gov} |")
     j = out["js"]
     L.append(f"\nJS: the world's own {j['world_raw_kb']} KB ({j['world_gzip_kb']} KB gzip) + three.js {j['three_raw_kb']} KB ({j['three_gzip_kb']} KB gzip, shared and cached); "

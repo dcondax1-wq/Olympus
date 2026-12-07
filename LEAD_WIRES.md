@@ -8,6 +8,11 @@ This is everything the lead (and ORGANIZE) wires so `world/` goes live. Order ma
 It is NOT committed on day-olyworld (it was copied in for testing only). Without it world.js falls back to a built-in stand-in
 (tier from the device only, no 45 fps drop to lite), so it still works, but land day-olyperf first.
 
+For PERF (not changed here, perf.js is theirs): `measure()` drops every frame gap over 250 ms as a hitch, so a page that only
+draws < 4 frames a second never reaches the 45 fps rule and keeps `full` for good (measured: 0.2 fps at 4x throttle, OlyPerf.fps() 0,
+tier stayed full). world.js has its own stall guard for that case (5 gaps > 250 ms in a row after the first 3 frames -> lite, not when
+the tier is forced); a shared fix in perf.js (count a run of long gaps as low fps) would cover every 3D page.
+
 ## 2. Publish the folder: `tools/build_web_dashboard.py` (~line 1243)
 Append `"world"` to the app tuple `for app in ("jarvis", "gate", ..., "warroom", "brain"):` (after `"brain"`).
 Without it the site build does not copy `world/` and the phone gets a 404.

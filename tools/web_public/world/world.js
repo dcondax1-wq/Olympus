@@ -177,7 +177,7 @@ function startScene() {
 }
 function stopLoop() { if (S.stop) { S.stop(); S.stop = null; } }
 function startLoop() {
-  stopLoop();
+  stopLoop(); S.lastTms = 0; S.slow = 0;
   S.stop = Perf.raf(frame, { el: canvas, fps: S.tier === 'lite' ? 30 : 60 });
 }
 let lastT = 0;
@@ -207,10 +207,21 @@ function frame(tms, dtms) {
   if (S.fadeIn != null) { S.fadeIn = Math.min(1, S.fadeIn + dt / 0.9); post.comp.uniforms.uFade.value = easeOut(S.fadeIn); if (S.fadeIn >= 1) S.fadeIn = null; }
   const cost = performance.now() - c0; S.frameCost.push(cost); if (S.frameCost.length > 240) S.frameCost.shift();
   lastT = T;
+  stallGuard(tms);
   return true;
 }
+// the stall guard: OlyPerf reads a frame gap over 250 ms as a hitch and skips it, so a phone that only manages a few frames a second
+// would keep the full city for good. 5 such frames in a row (after the first 3, while shaders compile) = this page goes lite itself.
+// Not when the tier is forced (?oly-tier=, jfx=ultra); the count restarts when the loop restarts or the page comes back from hidden.
+const FORCED = /[?&]oly-tier=(full|lite|off)\b/.test(w.location.search || '') || lsGet('jfx') === 'ultra';
+function stallGuard(tms) {
+  const gap = S.lastTms ? tms - S.lastTms : 0; S.lastTms = tms;
+  if (S.tier !== 'full' || FORCED || S.frames <= 3 || d.hidden) { S.slow = 0; return; }
+  S.slow = gap > 250 ? (S.slow || 0) + 1 : 0;
+  if (S.slow >= 5) { S.slow = 0; S.selfLite = true; applyTier('lite'); }
+}
 
-// tags follow their landmark; the nearer one wins a crowded spot (the other dims to its number)
+// tags follow their landmark; the nearer one wins a crowded spot (the other moves above / below / aside, or hides)
 const V3 = new THREE.Vector3();
 function placeTags() {
   const W = w.innerWidth, H = w.innerHeight, rects = [], B = S.band || { top: 66, bottom: H - 40 };
@@ -313,7 +324,8 @@ function go(id) {
   let yaw = Math.atan2(camera.position.x - L.x, camera.position.z - L.z);
   while (yaw - from.yaw > Math.PI) yaw -= Math.PI * 2;
   while (yaw - from.yaw < -Math.PI) yaw += Math.PI * 2;
-  const to = { tx: L.x, ty: L.top * 0.62, tz: L.z, yaw, pitch: id === 'gateway' ? 0.12 : 0.22, dist: id === 'gateway' ? 520 : 170 + L.top * 0.75 };
+  // a low landmark (Aegis, Athena, Reactor) is seen from higher up, so the camera never ends inside the towers around it
+  const to = { tx: L.x, ty: L.top * 0.62, tz: L.z, yaw, pitch: id === 'gateway' ? 0.12 : L.top < 250 ? 0.58 : 0.26, dist: id === 'gateway' ? 520 : L.top < 250 ? 360 + L.top : 170 + L.top * 0.75 };
   S.glide = { t0: null, dur: 1.15, from, to, done: () => {
     if (id === 'gateway') { S.busy = false; openList(); S.glide = { t0: null, dur: 1.4, from: Object.assign({}, S.rig), to: Object.assign({}, HOME_RIG, { yaw: S.rig.yaw }), done: () => {} }; return; }
     portal(id, open);
@@ -421,22 +433,24 @@ function boot() {
   refresh();
   setInterval(() => { if (!d.hidden && Date.now() - S.dataAt > 55000) refresh(); }, 15000);
   // the governor changed its mind (frames too slow / settings): rebuild the tier's look in place
-  Perf.on((tier) => {
-    if (tier === S.tier) return;
-    const was = S.tier; S.tier = tier; root.setAttribute('data-wd-tier', tier);
-    if (tier === 'off') { stopLoop(); poster('off'); return; }
-    if (S.mode !== 'scene') return;
-    city.setCount(tier === 'lite'); post.bloom = tier !== 'lite';
-    if (tier === 'lite' && S.intro) endIntro();
-    if (tier === 'lite') { S.glide = S.glide || { t0: null, dur: 1.0, from: Object.assign({}, S.rig), to: Object.assign({}, HOME_RIG), done: () => {} }; }
-    size(); startLoop();
-    API.tierChanges = (API.tierChanges || []).concat([was + '>' + tier]);
-  });
+  Perf.on((tier) => applyTier(tier === 'full' && S.selfLite ? 'lite' : tier));
+  d.addEventListener('visibilitychange', () => { S.lastTms = 0; S.slow = 0; });
+}
+function applyTier(tier) {
+  if (tier === S.tier) return;
+  const was = S.tier; S.tier = tier; root.setAttribute('data-wd-tier', tier);
+  if (tier === 'off') { stopLoop(); poster('off'); return; }
+  if (S.mode !== 'scene') return;
+  city.setCount(tier === 'lite'); post.bloom = tier !== 'lite';
+  if (tier === 'lite' && S.intro) endIntro();
+  if (tier === 'lite') { S.glide = S.glide || { t0: null, dur: 1.0, from: Object.assign({}, S.rig), to: Object.assign({}, HOME_RIG), done: () => {} }; }
+  size(); startLoop();
+  API.tierChanges = (API.tierChanges || []).concat([was + '>' + tier + (S.selfLite && tier === 'lite' ? ' (stall guard)' : '')]);
 }
 API.stats = () => {
   const fc = S.frameCost.slice().sort((a, b) => a - b);
   return { tier: S.tier, mode: S.mode, frames: S.frames, firstFrameMs: S.firstFrameMs, fps: Perf.fps ? Perf.fps() : 0, cpuMsMedian: fc.length ? +fc[fc.length >> 1].toFixed(2) : null,
     cpuMsP90: fc.length ? +fc[Math.floor(fc.length * 0.9)].toFixed(2) : null, buildings: city ? city.drawn() : 0, bloom: post ? post.bloom : false, perf: Perf.stats ? Perf.stats() : null,
-    calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, posterWhy: S.posterWhy || '' };
+    calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, posterWhy: S.posterWhy || '', selfLite: !!S.selfLite };
 };
 boot();

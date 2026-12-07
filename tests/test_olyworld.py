@@ -60,8 +60,10 @@ def test_static():
     imp = sorted({m for s in js.values() for m in re.findall(r"from '([^']*three[^']*)'", s)})
     check("a. three.js only from the vendored ../jarvis/three.module.min.js", imp == ["../jarvis/three.module.min.js"], imp)
     st = [f for f, s in js.items() if re.search(r"localStorage\.(setItem|getItem)\(", s) and f != "world.js"]
-    keys = set(re.findall(r"ls(?:Get|Set)\('([^']+)'", js["world.js"]))
-    check("a. storage: only the intro day ('oly.world.intro'), only in world.js", not st and keys == {"oly.world.intro"}, (st, keys))
+    sets = set(re.findall(r"lsSet\('([^']+)'", js["world.js"]))
+    gets = set(re.findall(r"lsGet\('([^']+)'", js["world.js"]))
+    check("a. storage: writes only the intro day ('oly.world.intro'), reads only that and the site's quality key jfx, only in world.js",
+          not st and sets == {"oly.world.intro"} and gets <= {"oly.world.intro", "jfx"}, (st, sets, gets))
     raf = [f for f, s in js.items() if "requestAnimationFrame" in s and f not in ("world.js", "heroes.js")]
     stand = js["world.js"].count("requestAnimationFrame")
     check("a. no requestAnimationFrame of its own (OlyPerf.raf; only the stand-in governor when perf.js is missing)", not raf and stand <= 3, (raf, stand))
@@ -73,6 +75,13 @@ def test_static():
     print(f"      JS weight: world {sum(v for k, v in kb.items() if k not in ('heroes.js', 'hero.js')):.0f} KB own + three {three} KB (shared, cached) "
           f"| heroes {kb.get('heroes.js')} KB + hero.js {kb.get('hero.js')} KB (lazy)")
     check("a. the world's own JS stays small (< 110 KB unminified, before gzip)", sum(v for k, v in kb.items() if k not in ("heroes.js", "hero.js")) < 110, kb)
+    # the perf proof script (by hand, browser): it loads, and its JS weight count agrees with the files
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("olyworld_perf", os.path.join(ROOT, "tools/olyworld_perf.py"))
+    pf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pf)
+    js = pf.js_kb()
+    check("a. tools/olyworld_perf.py loads and counts the world's JS (raw > gzip > 0)", js["world_raw_kb"] > js["world_gzip_kb"] > 0 and js["three_raw_kb"] > 500, js)
 
 
 # ------------------------------------------------------------------------------------------------ the browser part
@@ -160,8 +169,8 @@ def test_browser():
         check("b. no data -> every number waits, the city is calm, the status says so", m["wait"] == 0 and m["eact"] <= 0.1 and "Waiting for data" in m["status"], m)
         ctx.close()
 
-        # c. full tier with the fixture
-        ctx, pg, errs = page("?intro=0")
+        # c. full tier with the fixture (forced: SwiftShader here is slow enough for the stall guard to drop it, j. checks that)
+        ctx, pg, errs = page("?intro=0&oly-tier=full")
         frame(pg)
         pg.wait_for_function("document.documentElement.getAttribute('data-wd-data')==='ready'", timeout=60000)
         pg.wait_for_function("OlyWorld.state.frames >= 3", timeout=90000)
@@ -232,7 +241,7 @@ def test_browser():
         links = pg.evaluate("[...document.querySelectorAll('#wdList a')].map(a => a.getAttribute('href'))")
         check("e. the Gateway opens the list of every place (real pages)", len(links) >= 10 and "../nq/" in links and "../gate/" in links, links)
         ctx.close()
-        ctx, pg, errs = page("?intro=0")
+        ctx, pg, errs = page("?intro=0&oly-tier=full")
         frame(pg)
         pg.click('.wd-tag[data-place="athena"]')
         try:
@@ -282,7 +291,7 @@ def test_browser():
         ctx.close()
 
         # h. the intro
-        ctx, pg, errs = page("?intro=1", init="Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true});")
+        ctx, pg, errs = page("?intro=1&oly-tier=full", init="Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true});")
         frame(pg)
         r = pg.evaluate("({ on: document.documentElement.classList.contains('wd-intro-on'), skip: !document.getElementById('wdSkip').hidden, day: localStorage.getItem('oly.world.intro') })")
         pg.click("#wdSkip")
@@ -292,7 +301,7 @@ def test_browser():
             done = False
         check("h. ?intro=1: the fly-in plays (title, Skip), the New York day is kept", r["on"] and r["skip"] and bool(re.match(r"\d{4}-\d{2}-\d{2}$", r["day"] or "")), r)
         check("h. Skip ends it", done, "")
-        pg.goto(base + "/world/")
+        pg.goto(base + "/world/?oly-tier=full")
         frame(pg)
         again = pg.evaluate("!!OlyWorld.introRunning")
         check("h. once per day: the next visit opens straight on the city", not again, again)
@@ -334,12 +343,12 @@ def test_browser():
             cdp = ctx.new_cdp_session(pg)
             cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
             try:
-                pg.wait_for_function("OlyWorld.state.tier === 'lite' || (window.OlyPerf && OlyPerf.fps() >= 45 && OlyWorld.state.frames > 200)", timeout=120000)
+                pg.wait_for_function("OlyWorld.state.tier === 'lite' || (window.OlyPerf && OlyPerf.fps() >= 45 && OlyWorld.state.frames > 200)", timeout=120000, polling=500)
             except Exception:  # noqa: BLE001
                 pass
             r = pg.evaluate("({ tier: OlyWorld.state.tier, changes: OlyWorld.tierChanges || [], fps: OlyPerf.fps(), st: OlyWorld.stats() })")
-            check("j. under 45 fps the governor drops the world to lite (fewer towers, no bloom) by itself; at 45+ it stays full",
-                  (r["tier"] == "lite" and "full>lite" in r["changes"] and not r["st"]["bloom"]) or (r["tier"] == "full" and r["fps"] >= 45), r)
+            check("j. under 45 fps the governor (or, under 4 fps, the world's own stall guard) drops the world to lite (fewer towers, no bloom) by itself; at 45+ it stays full",
+                  (r["tier"] == "lite" and any(c.startswith("full>lite") for c in r["changes"]) and not r["st"]["bloom"]) or (r["tier"] == "full" and r["fps"] >= 45), r)
             ctx.close()
     srv.shutdown()
 
