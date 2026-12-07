@@ -139,16 +139,28 @@
       if (A) { K = S.crumbs; K.hub.textContent = A.name; K.hub.href = w.location.href; K.hub.setAttribute('aria-current', 'page'); K.s1.className = 'gn-sep'; fitCrumbs(); }
       return;
     }
-    if (X) { H = { name: X.arenaName, line: '' }; href = root + X.path; label = X.front ? '' : X.app; }
+    var P = spotHere(C), PA = P ? C.arena(P.arena) : null;   // day-olyorg: a page inside an app (Market Brain, My MFFU Accounts, Bot brains) reads Home > its group > its name, as on Home and the map
+    if (PA) { H = { name: PA.name, line: PA.line }; href = root + 'hub/arena.html?a=' + PA.id; label = P.label; }
+    else if (X) { H = { name: X.arenaName, line: '' }; href = root + X.path; label = X.front ? '' : X.app; }
     else if (appId === 'hub') { H = C.hub ? C.hub(hubParam()) : null; if (H) href = root + 'hub/index.html?h=' + H.id; }
     else if (C.crumbOf) { var c = C.crumbOf(appId); if (c) { H = C.hub(c.hub); href = root + c.path; label = c.app; } }
     if (!H) return;
     facts(C);
     K.hub.textContent = H.name; K.hub.href = href; K.hub.title = H.name + (H.line ? ': ' + H.line : ': every app in this arena');
     K.s1.className = 'gn-sep';
-    if (appId === 'hub' || !label) { fitCrumbs(); return; }
+    if ((appId === 'hub' && !PA) || !label) { fitCrumbs(); return; }
     K.cur.textContent = label; K.s2.className = 'gn-sep';
     fitCrumbs();
+  }
+  /* the spot this page is (gate-catalog SPOTS, a path without '#': nq/market.html, business/mffu.html, nq/brains.html ...), else null */
+  function spotHere(C) {
+    if (!C || !C.spots || !C.arena) return null;
+    try {
+      var p = new w.URL(w.location.href).pathname, r = new w.URL(root).pathname;
+      if (p.indexOf(r) !== 0) return null; p = p.slice(r.length);
+      for (var i = 0; i < C.spots.length; i++) if (C.spots[i].path === p) return C.spots[i];
+    } catch (e) { /* an old browser: the app's own crumb */ }
+    return null;
   }
   /* one place per fact (2026-11-21): a page that also shows the accounts / the payout / the 7-day clocks says where the one true copy lives */
   function facts(C) {

@@ -138,9 +138,9 @@ def reach(P, o):
     arena_links = set(re.findall(r'data-to="hub/arena\.html\?a=([a-z]+)"', g))
     want = set(o["arenas"]) if o else {"nq", "jarvis", "agency", "data", "money", "kalshi", "else"}
     check("c. Home links every arena's page (so every live app is <= 2 taps from Home)", want <= arena_links, sorted(want - arena_links))
-    a11y = text("olympus/a11y.js")
+    a11y = text("olympus/a11y.js")   # the gate-nav tag in it: any version (olyorg 2026-12-07: a g15 pin went stale at every gate-nav bump)
     check("c. a11y.js loads the breadcrumb (gate-nav.js) on every page that has neither it nor the AGORA shell; never on Home, in a frame or on the public pages",
-          "gate-nav.js?v=g15" in a11y and "agency\\/(demos|audit|showcase|factory|portal|f)" in a11y and "data-ag-nonav" in a11y and "window.top !== window" in a11y)
+          re.search(r"gate-nav\.js\?v=g\d+", a11y) is not None and "agency\\/(demos|audit|showcase|factory|portal|f)" in a11y and "data-ag-nonav" in a11y and "window.top !== window" in a11y)
     lost = []
     for p in P:
         if PUBLIC.match(p) or p == "gate/index.html":

@@ -177,7 +177,7 @@
   var FIRST = { cities: 60, kalshi: 60, nq: 60, jarvis: 60, agency: 30, business: 30, planner: 30 };
   var RETIRED = ['delphi', 'stoa', 'hestia', 'plutus', 'argo', 'mint', 'harmonia', 'kairos', 'chronos', 'lyceum', 'polis', 'atlascity',
     'gallery', 'mintcity', 'nike', 'arena', 'mind', 'symposium', 'herald', 'ergasterion', 'observatory', 'pheme', 'bridge', 'arbiter', 'hermes',
-    'hephaestus', 'datacity', 'kalshicity'];
+    'hephaestus', 'datacity', 'kalshicity', 'atlas'];   // + atlas (day-olyorg 2026-12-07): the old map of apps -> 'Where is everything?' (hub/map.html); 'atlas' now finds the ATLAS bot
   var RET = {}; RETIRED.forEach(function (id) { RET[id] = 1; });
   function retired(id) { return !!RET[id]; }
   /* ARCHIVED (day-site5 2026-11-26, lead: "list the ones nobody opens and move them to an Archive door, no deletions"; evidence:
@@ -428,7 +428,10 @@
   var REPLACE = { delphi: 'helios', stoa: 'compass', hestia: 'compass', plutus: 'hera', argo: 'hera', mint: 'business', harmonia: 'ledger', kairos: 'nq',
     chronos: 'nq', lyceum: 'planner', polis: 'cities', atlascity: 'cities', gallery: 'settings', mintcity: 'cities', nike: 'planner', arena: 'planner',
     mind: 'jarvis', symposium: 'jarvis', herald: 'helios', ergasterion: 'jarvis', observatory: 'archive', pheme: 'pythia', bridge: 'jarvis', arbiter: 'business',
-    hermes: 'ledger', hephaestus: 'archive', datacity: 'cities', kalshicity: 'dionysus' };
+    hermes: 'ledger', hephaestus: 'archive', datacity: 'cities', kalshicity: 'dionysus', atlas: 'map' };
+  /* 'map' = the 'Where is everything?' page (hub/map.html, day-olyorg): not an app, a place a retired app can open */
+  var MAP_PLACE = Object.freeze({ id: 'map', kind: 'page', path: 'hub/map.html', name: 'Where is everything?', label: 'Where is everything?',
+    line: 'Every group, app and page inside an app, A to Z', hub: 'help', section: '', words: 'map every app all where', rank: 0 });
   /* one place per fact (owner: "more organized"; lead 2026-11-21): fact -> [owner app, the anchor on it, the words, the apps that also show it] */
   var FACTS = {   // all three live on My MFFU Accounts (business/mffu.html: every account the way MFFU shows it, the payout tracker, the 7-day clocks)
     accounts: { app: 'business', path: 'business/mffu.html', name: 'My MFFU Accounts', label: 'Accounts', also: ['board', 'nq', 'aegis', 'demeter', 'widget', 'trading', 'today', 'ledger', 'hera', 'fates'] },
@@ -503,7 +506,7 @@
   }
   function arenaOf(id) { return ARN[AR[id]] || null; }
   function arena(id) { return id === 'archive' ? ARCHIVE_DOOR : ARN[id] || null; }
-  function replacementOf(id) { var r = RET[id] ? REPLACE[id] : ''; return r && BY[r] && !RET[r] ? BY[r] : null; }
+  function replacementOf(id) { var r = RET[id] ? REPLACE[id] : ''; return r === 'map' ? MAP_PLACE : r && BY[r] && !RET[r] ? BY[r] : null; }
   function factsOn(id) { var out = []; for (var k in FACTS) if (Object.prototype.hasOwnProperty.call(FACTS, k) && FACTS[k].also.indexOf(id) >= 0) out.push({ fact: k, label: FACTS[k].label, app: BY[FACTS[k].app], path: FACTS[k].path, name: FACTS[k].name }); return out; }
   function arenaCrumb(id) {
     var x = arenaOf(id), a = BY[id]; if (!x || !a) return null;
@@ -511,7 +514,7 @@
   }
   function archiveLayout() {      // the Archive door: folded-in duplicates, apps nobody opens, then the retired ones (each with where it lives now)
     var into = function (a, to, stay) { var t = BY[to]; return Object.freeze({ id: a.id, path: a.path, name: a.name, label: a.label, line: a.line, hub: a.hub, section: a.section,
-      words: a.words, fold: a.fold, rank: a.rank, stay: !!stay, instead: t ? { id: t.id, path: t.path, label: t.label } : null }); };
+      words: a.words, fold: a.fold, rank: a.rank, stay: !!stay, instead: to === 'map' ? { id: 'map', path: MAP_PLACE.path, label: MAP_PLACE.label } : t ? { id: t.id, path: t.path, label: t.label } : null }); };
     var dup = ARCHIVED.filter(function (id) { return BY[id] && ARCHIVE_INTO[id] !== 'archive'; }).map(function (id) { return into(BY[id], ARCHIVE_INTO[id]); });
     var unused = ARCHIVED.filter(function (id) { return BY[id] && ARCHIVE_INTO[id] === 'archive'; }).map(function (id) { return into(BY[id], ARCHIVE_INTO[id]); });
     var ret = RETIRED.filter(function (id) { return BY[id]; }).map(function (id) { var r = replacementOf(id); return into(BY[id], r ? r.id : '', true); });

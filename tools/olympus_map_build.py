@@ -226,7 +226,7 @@ def catalog():
 def arena_parts(apps, cat):
     names = {a[0]: a[1] for a in apps}
     lab = cat["label"]
-    nm = lambda i: lab.get(i) or names.get(i) or i  # noqa: E731
+    nm = lambda i: lab.get(i) or names.get(i) or ("Where is everything? (hub/map.html)" if i == "map" else i)  # noqa: E731
     sp = {s[0]: s for s in cat.get("spots", [])}
     out = ["", "## The arenas (the 8 groups)", "", "| Group | Front page (the Home card) | Live apps | Pages inside | Its page |", "|---|---|---|---|---|"]
     for x in cat["arenas"]:

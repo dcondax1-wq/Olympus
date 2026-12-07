@@ -213,7 +213,8 @@ def nav_checks(p, origin):
     az = p.evaluate("() => ({ open: !document.querySelector('#azSheet').hidden, rows: document.querySelectorAll('#azList a.g-row').length, letters: [...document.querySelectorAll('#azList .g-azl')].map((h) => h.textContent),"
                     " first: (document.querySelector('#azList a.g-row') || {}).dataset, h: Math.round(document.querySelector('#azList a.g-row').getBoundingClientRect().height) })")
     RET = {"datacity", "kalshicity", "delphi", "stoa", "hestia", "plutus", "argo", "mint", "harmonia", "kairos", "chronos", "lyceum", "polis", "atlascity", "gallery", "mintcity", "nike",
-           "arena", "mind", "symposium", "herald", "ergasterion", "observatory", "pheme", "bridge", "arbiter", "hermes", "hephaestus"}
+           "arena", "mind", "symposium", "herald", "ergasterion", "observatory", "pheme", "bridge", "arbiter", "hermes", "hephaestus",
+           "atlas"}   # + atlas (olyorg 2026-12-07): the old map of apps opens hub/map.html now
     ARCH = set((catalog() or {}).get("archived") or [])   # day-site5: the Archive door's apps leave A to Z too
     n_apps = len([a for a in cat_apps() if a["id"] not in RET and a["id"] not in ARCH and a["id"] != "prometheus"])   # every catalog app but the retired / archived ones and the Strategy forge (off the Home, lead 2026-11-20)
     check(f"c. the A-Z button opens All apps A to Z: every app ({n_apps}) in big rows (>= 56 px) under a letter each, the labs at the end under Workshop",

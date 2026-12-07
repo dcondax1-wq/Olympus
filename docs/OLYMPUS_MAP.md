@@ -35,7 +35,7 @@ Data: apps only read published JSON (and bundled `fixture.json` / demo fallbacks
 | **Jarvis** | Jarvis (`jarvis/`) | 4 | 0 | `hub/arena.html?a=jarvis` |
 | **Cities & Research** | Cities and Hellas (`cities/`) | 6 | 1 | `hub/arena.html?a=data` |
 | **Websites** | Website business (`agency/`) | 1 | 2 | `hub/arena.html?a=agency` |
-| **Settings & Help** | - | 11 | 8 | `hub/arena.html?a=else` |
+| **Settings & Help** | - | 10 | 8 | `hub/arena.html?a=else` |
 
 ## The 10 most-used places (one tap from Home)
 
@@ -99,6 +99,7 @@ Retired apps are not on Home, in search or in A to Z. Their old links open the r
 | Arbiter (`arbiter`) | All my businesses (`business`) |
 | Arena (`arena`) | Day and week plan (`planner`) |
 | Argo (`argo`) | 12-month money plan (`hera`) |
+| Atlas (`atlas`) | Where is everything? (hub/map.html) (`map`) |
 | atlascity (`atlascity`) | Cities and Hellas (`cities`) |
 | Bridge (`bridge`) | Jarvis (`jarvis`) |
 | Chronos (`chronos`) | Bots right now (`nq`) |
@@ -262,7 +263,7 @@ Not on Home, in search (their words find the page that holds them now) or in A t
 | Prometheus (`prometheus`) | Cities & Research | data | The Forge: strategies tested | `jarvis.json`, `forge.json` | `tests.test_prometheus` |
 | Daphne (`tree`) | Cities & Research | data | The strategy tree search | `jarvis.json`, `tree.json` | `tests.test_strategytree` |
 | Websites (`agency`) | Websites | web | Website business HQ: next step, leads, audits, 3D | `fixture.json`, `my_leads.json`, `leads.json`, `callrules.json`, `callscript.json`, ... | `tests.test_agency` |
-| Atlas (`atlas`) | Settings & Help | life | A fast map of every Olympus dashboard | bundled fixture / its own files | `tests.test_atlas2` |
+| Atlas (`atlas`) (retired) | Settings & Help | life | A fast map of every Olympus dashboard | bundled fixture / its own files | `tests.test_atlas2` |
 | Agora Gallery (`gallery`) (retired) | Settings & Help | life | Every 3D shape of the Agora on a | `fixture.json` | covered by `tests.test_olympus_kit` |
 | Settings (`settings`) | Settings & Help | life | Look, voice, storage and the tour | bundled fixture / its own files | `tests.test_settings_page` |
 

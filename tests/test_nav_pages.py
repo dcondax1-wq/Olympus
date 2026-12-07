@@ -221,8 +221,10 @@ def part_b(shots: bool):
                           return { n: t.length, lines: t.map((x) => (x.querySelector('.g-aline') || {}).textContent || ''), onfirst: t.every((x) => x.getBoundingClientRect().bottom <= vh + 1),
                                    elseN: document.querySelectorAll('#elseList .g-eapp').length, first: (document.querySelector('#elseList .g-eapp') || {}).textContent,
                                    forge: [...document.querySelectorAll('a')].some((x) => (x.getAttribute('href') || '').indexOf('prometheus/') >= 0) }; })()""")
-                        check(f"o. Home at 390 x 844: the 6 arenas each with a live line, all 6 on the first screen; Everything else holds {a['elseN']} apps (10), Planner first, no Strategy forge link anywhere on Home",
-                              a["n"] == 6 and all(a["lines"]) and a["onfirst"] and a["elseN"] == 10 and a["first"] == "Day and week plan" and not a["forge"], a)
+                        # olyorg 2026-12-07: 8 groups under search, Right now and the 6 shortcuts (tests/test_olympus_org.py checks that order), so not all on
+                        # the first screen any more; Everything else (in More) holds 9 since Atlas (the old map of apps) retired into hub/map.html
+                        check(f"o. Home at 390 x 844: the 8 groups each with a live line; Everything else holds {a['elseN']} apps (9), Planner first, no Strategy forge link anywhere on Home",
+                              a["n"] == 8 and all(a["lines"]) and a["elseN"] == 9 and a["first"] == "Day and week plan" and not a["forge"], a)
                     check(f"f. fx {url} [{'reduced motion' if still else 'motion'}]: Olympus Night (black), the aurora {'still' if still else 'moving'}, tilt {'off' if still else 'on'}, CLS {r['cls']:.3f} < 0.05, the real numbers final, no error", ok, (r, errs[:2]))
                     pg.close()
                 ctx.close()

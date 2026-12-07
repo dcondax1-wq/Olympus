@@ -48,7 +48,7 @@ Live apps reachable from Home: 52 (A to Z) + 39 retired / archived (Archive door
 | hub/doors.html, hub/index.html?h= (the 10 hubs) | old groupings; still open from old links |
 | 28 retired apps | redirect to a replacement (`?stay=1` keeps the page) |
 | 11 archived apps | Archive door (`hub/arena.html?a=archive`) |
-| atlas/ "the old map of apps" | superseded by `hub/map.html` (left live: own tests) |
+| atlas/ "the old map of apps" | RETIRED: opens `hub/map.html` (`?stay=1` keeps it); "atlas" in search now finds the ATLAS bot |
 
 ## 5. Navigation styles (base)
 
@@ -57,7 +57,7 @@ Live apps reachable from Home: 52 (A to Z) + 39 retired / archived (Archive door
 | AGORA shell "< Olympus" + gate-nav breadcrumb + Go to | trading, helios, ledger, settings, nq/brains.html |
 | a11y.js -> gate-nav slim row | hub/*, kalshi, business/mffu.html, jarvis (framed only) |
 | NQ app bottom tab bar (Home, Live, Chart, Accounts, Flow, Brain, PC) + own back | nq/*.html |
-| Own back link only, no Go to | nq/market.html, brain/, pillars/, warroom/ |
+| Own back link only, no Go to | brain/, pillars/, warroom/ (own back to Home); nq/market.html now has Home > Markets & Brain + Go to |
 | Floating header over a 3D scene | cities/world/ |
 
-Fix made: one top-level vocabulary everywhere (the 8 groups: Home cards, group pages, Go to, the map, the breadcrumb Home > group > app).
+Fix made: the breadcrumb names the group of a page inside an app (Home > Money on My MFFU Accounts). One top-level vocabulary everywhere (the 8 groups: Home cards, group pages, Go to, the map, the breadcrumb Home > group > app).
