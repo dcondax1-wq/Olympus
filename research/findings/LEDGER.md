@@ -82,3 +82,4 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 
 - 2026-12-07 09:30 ET finder round skipped: day landing (wsbrain + olymp3d + orbres) running in this session.
 - 2026-12-07 15:30 ET finder round skipped: 16:00 lag hotfix + 17:05 ASCENSION landing running in this session (hourly health watch stayed on: no [bad] line).
+- 2026-12-07 18:30 ET finder round skipped: ART phase 2 landing in flight (pc b5cb8432d pushed 17:40, publish waits for the 6/day cap reset at 19:01 ET).
