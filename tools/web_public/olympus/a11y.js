@@ -298,7 +298,7 @@
       var go = function () {
         var add = function () {
           if (window.OLYMPUS_BTN3D || document.querySelector('script[src*="btn3d.js"]')) return;
-          var s = document.createElement('script'); s.src = new URL('btn3d.js?v=b1', navSrc).href;   // a script added by code is async already
+          var s = document.createElement('script'); s.src = new URL('btn3d.js?v=b1p', navSrc).href;   // a script added by code is async already
           (document.head || root).appendChild(s);
         };
         if (window.requestIdleCallback) window.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200);

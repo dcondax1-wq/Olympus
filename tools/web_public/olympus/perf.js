@@ -6,11 +6,13 @@
  *         under 45 fps over 3 s of animation (back to full after 10 s at >= 57 fps; after 2 drops it stays lite). ?oly-tier=x forces.
  * on(fn, now) -> unsub      fn(tier, why) on a change (now: once at once too)
  * raf(fn, {el, fps, always}) -> stop   ONE shared rAF loop: fn(t, dt); return false to stop; el = skip while off screen; fps = cap;
- *                           sleeps while hidden / covered (OLYMPUS.hidden) and on 'off' unless always; a throwing fn is dropped
+ *                           sleeps while the tab is hidden and on 'off' unless always; a throwing fn is dropped (OLYMPUS.covered: check it in fn)
+ * frame(fn, el) -> cancel   drop-in for requestAnimationFrame(fn) (one call; re-arm it) on the shared loop: waits while hidden / el off screen
  * visible(el, cb, margin) -> stop      cb(isVisible, entry), shared IntersectionObserver; isVisible(el)
  * dpr()  devicePixelRatio capped 2 full / 1.25 lite / 1 off      fps()  measured fps      stats()  for tests / the sweep
  * gl(canvas, attrs, kind)  getContext webgl2|webgl, or NULL when 2 WebGL contexts already live on the page (or jfx=off): fall back
  *                          to 2D / CSS. glCount() = live contexts (every getContext on the page is counted).
+ * A 3.2 s frame probe runs 5 s after load (CSS-only lag counts too); while lite by frames it re-probes every 20 s.
  * lite / off: one injected rule removes backdrop-filter everywhere (the classic iPhone lag); pages add .oly-lite rules for big blurs. */
 (function () {
   'use strict';
@@ -18,11 +20,9 @@
   if (w.OlyPerf) return;
   var root = d.documentElement;
   var MAX_GL = 2, LOW_FPS = 45, OK_FPS = 57, WIN = 3000, UP_WIN = 10000;
-
   function ls(k) { try { return w.localStorage.getItem(k); } catch (e) { return null; } }
   function mq(q) { try { return !!(w.matchMedia && w.matchMedia(q).matches); } catch (e) { return false; } }
   function now() { return (w.performance && performance.now) ? performance.now() : Date.now(); }
-
   var forced = (function () { try { var m = /[?&]oly-tier=(full|lite|off)\b/.exec(w.location.search || ''); return m ? m[1] : ''; } catch (e) { return ''; } })();
   var apple = (function () { var ua = (w.navigator && navigator.userAgent) || ''; return /iP(hone|ad|od)|Macintosh/.test(ua) && !/Chrome|CriOS|Android/.test(ua); })();
   function hw() {
@@ -30,11 +30,10 @@
       var n = w.navigator || {}, dm = +n.deviceMemory || 0, hc = +n.hardwareConcurrency || 0;
       if (dm && dm <= 4) return 'memory';
       if (!apple && hc && hc <= 4) return 'cores';
-    } catch (e) { /* no signal */ }
+    } catch (e) {  }
     return '';
   }
   var hwWhy = hw(), fpsLow = false, drops = 0, lockedLite = false;
-
   function decide() {
     if (forced) return [forced, 'forced'];
     if (mq('(prefers-reduced-motion: reduce)')) return ['off', 'reduced-motion'];
@@ -48,7 +47,6 @@
     if (fpsLow || lockedLite) return ['lite', 'fps'];
     return ['full', ''];
   }
-
   var tier = 'full', why = '', subs = [];
   function paint() {
     var on = function (el) {
@@ -65,40 +63,34 @@
     tier = r[0]; why = r[1];
     paint();
     if (changed) {
-      for (var i = 0; i < subs.length; i++) { try { subs[i](tier, why); } catch (e) { /* a subscriber never breaks the rest */ } }
+      for (var i = 0; i < subs.length; i++) { try { subs[i](tier, why); } catch (e) {  } }
       wake();
     }
   }
   var r0 = decide(); tier = r0[0]; why = r0[1]; paint();
   if (!d.body) d.addEventListener('DOMContentLoaded', paint);
-
-  // lite / off: no backdrop-filter anywhere (one rule, no extra request)
   try {
     var st = d.createElement('style'); st.id = 'olyPerfCss';
     st.textContent = 'html.oly-lite *,html.oly-lite *::before,html.oly-lite *::after,html.oly-off *,html.oly-off *::before,html.oly-off *::after' +
       '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
     (d.head || root).appendChild(st);
-  } catch (e) { /* no style: the pages' own rules still apply */ }
-
-  // follow the owner's switches live: other tabs / the Jarvis frame (storage), reduced motion, OLYMPUS.setFx on this page, data-oly-fx-ui
-  try { w.addEventListener('storage', function (e) { if (!e || e.key === 'jfx' || e.key === 'oly.fx' || e.key === null) update(); }); } catch (e) { /* old */ }
-  try { var m = w.matchMedia('(prefers-reduced-motion: reduce)'); if (m.addEventListener) m.addEventListener('change', update); else if (m.addListener) m.addListener(update); } catch (e) { /* old */ }
-  try { new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-oly-fx-ui'] }); } catch (e) { /* old */ }
-
-  // ------------------------------------------------------------------ visibility (one IntersectionObserver per margin)
+  } catch (e) {  }
+  try { w.addEventListener('storage', function (e) { if (!e || e.key === 'jfx' || e.key === 'oly.fx' || e.key === null) update(); }); } catch (e) {  }
+  try { var m = w.matchMedia('(prefers-reduced-motion: reduce)'); if (m.addEventListener) m.addEventListener('change', update); else if (m.addListener) m.addListener(update); } catch (e) {  }
+  try { new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-oly-fx-ui'] }); } catch (e) {  }
   var ios = {}, seen = (typeof WeakMap === 'function') ? new WeakMap() : null;
   function isVisible(el) { if (!el || !seen) return true; var v = seen.get(el); return v === undefined ? true : v; }
   function visible(el, cb, margin) {
     if (!el) return function () {};
     margin = margin || '120px';
-    if (typeof w.IntersectionObserver !== 'function') { try { cb(true, null); } catch (e) { /* caller's */ } return function () {}; }
+    if (typeof w.IntersectionObserver !== 'function') { try { cb(true, null); } catch (e) {  } return function () {}; }
     var o = ios[margin];
     if (!o) {
       o = ios[margin] = { cbs: [], io: new w.IntersectionObserver(function (es) {
         for (var i = 0; i < es.length; i++) {
           var e = es[i], v = e.isIntersecting || e.intersectionRatio > 0;
           if (seen) seen.set(e.target, v);
-          for (var j = 0; j < o.cbs.length; j++) if (o.cbs[j][0] === e.target) { try { o.cbs[j][1](v, e); } catch (x) { /* caller's */ } }
+          for (var j = 0; j < o.cbs.length; j++) if (o.cbs[j][0] === e.target) { try { o.cbs[j][1](v, e); } catch (x) {  } }
         }
         wake();
       }, { rootMargin: margin }) };
@@ -108,20 +100,15 @@
     return function () {
       var i = o.cbs.indexOf(rec); if (i >= 0) o.cbs.splice(i, 1);
       for (var k = 0; k < o.cbs.length; k++) if (o.cbs[k][0] === el) return;
-      try { o.io.unobserve(el); } catch (e) { /* gone */ }
+      try { o.io.unobserve(el); } catch (e) {  }
     };
   }
-
-  // ------------------------------------------------------------------ the ONE shared frame loop
   var raf0 = (w.requestAnimationFrame || function (f) { return setTimeout(function () { f(now()); }, 16); }).bind(w);
-  var loop = [], running = false, sleepT = 0, frames = 0, last = 0, gaps = [], gapSum = 0, upSince = 0;
-  function hidden() {
-    if (d.hidden === true || d.visibilityState === 'hidden') return true;
-    try { var O = w.OLYMPUS; return !!(O && O.hidden && O.hidden()); } catch (e) { return false; }
-  }
+  var loop = [], running = false, inTick = false, again = false, frames = 0, last = 0, gaps = [], gapSum = 0, upSince = 0;
+  function hidden() { return d.hidden === true || d.visibilityState === 'hidden'; }
   function measure(t) {
     var dt = last ? t - last : 0; last = t;
-    if (!dt || dt > 250) { gaps = []; gapSum = 0; return; }          // a pause (hidden, a stall that is not animation): start over
+    if (!dt || dt > 250) { gaps = []; gapSum = 0; return; }
     gaps.push(dt); gapSum += dt;
     while (gapSum > WIN && gaps.length > 1) gapSum -= gaps.shift();
     if (gapSum < WIN * 0.95 || forced) return;
@@ -134,8 +121,9 @@
   }
   function tick(t) {
     running = false;
-    if (hidden()) { last = 0; sleep(); return; }
-    measure(t);
+    if (hidden()) { last = 0; return; }
+    inTick = true; again = false;
+    try { measure(t); } catch (e) {  }
     frames++;
     var list = loop.slice(), any = false;
     for (var i = 0; i < list.length; i++) {
@@ -147,35 +135,39 @@
       any = true;
       var dt = s.last ? t - s.last : 16.7; s.last = t;
       try { if (s.fn(t, dt) === false) s.stop(); } catch (e) {
-        s.stop(); try { console.warn('OlyPerf.raf: a frame fn threw and was stopped', e); } catch (x) { /* no console */ }
+        s.stop(); try { console.warn('OlyPerf.raf: a frame fn threw and was stopped', e); } catch (x) {  }
       }
     }
-    if (any) { running = true; raf0(tick); } else { last = 0; }
-  }
-  function sleep() {                                    // covered by a sheet: look again in 0.5 s; a hidden tab waits for visibilitychange
-    if (sleepT || !loop.length || d.hidden === true || d.visibilityState === 'hidden') return;
-    sleepT = setTimeout(function () { sleepT = 0; wake(); }, 500);
+    inTick = false;
+    if (any || again) { running = true; raf0(tick); } else { last = 0; }
   }
   function wake() {
+    if (inTick) { again = true; return; }
     if (running || !loop.length) return;
-    if (hidden()) { sleep(); return; }
+    if (hidden()) return;
     var go = false;
     for (var i = 0; i < loop.length; i++) { var s = loop[i]; if ((tier !== 'off' || s.always) && (!s.el || isVisible(s.el))) { go = true; break; } }
     if (go) { running = true; raf0(tick); }
   }
   d.addEventListener('visibilitychange', function () { last = 0; wake(); });
+  function probe() {
+    if (forced || tier === 'off' || hidden()) return;
+    var stop = raf(function () {  });
+    setTimeout(stop, 3200);
+  }
+  function probes() { setTimeout(probe, 5000); setInterval(function () { if (fpsLow && !lockedLite && !hidden()) probe(); }, 20000); }
+  if (d.readyState === 'complete') probes(); else w.addEventListener('load', probes);
   function raf(fn, o) {
     if (typeof fn !== 'function') return function () {};
     o = o || {};
     var s = { fn: fn, el: o.el || null, gap: o.fps ? 1000 / o.fps : 0, always: !!o.always, last: 0, dead: false, unvis: null };
     s.stop = function () { if (s.dead) return; s.dead = true; var i = loop.indexOf(s); if (i >= 0) loop.splice(i, 1); if (s.unvis) s.unvis(); };
-    if (s.el) s.unvis = visible(s.el, function () { /* wake() runs in the observer */ });
+    if (s.el) s.unvis = visible(s.el, function () {  });
     loop.push(s);
     wake();
     return s.stop;
   }
-
-  // ------------------------------------------------------------------ WebGL guard (count every live context on the page)
+  function frame(fn, el) { return raf(function (t) { fn(t); return false; }, { el: el || null, always: true }); }
   var cvs = [];
   function alive() {
     var n = 0;
@@ -189,41 +181,39 @@
   }
   function note(c, ctx) {
     if (!c || !ctx || c.__olyPerfCtx) return;
-    try { c.__olyPerfCtx = ctx; cvs.push(typeof w.WeakRef === 'function' ? new w.WeakRef(c) : c); } catch (e) { /* frozen canvas */ }
+    try { c.__olyPerfCtx = ctx; cvs.push(typeof w.WeakRef === 'function' ? new w.WeakRef(c) : c); } catch (e) {  }
   }
   try {
     var P = w.HTMLCanvasElement && HTMLCanvasElement.prototype, g0 = P && P.getContext;
     if (g0 && !g0.__olyPerf) {
       var g1 = function (kind) {
         var ctx = g0.apply(this, arguments);
-        try { if (ctx && /^(webgl2?|experimental-webgl)$/.test(String(kind))) note(this, ctx); } catch (e) { /* never in the way */ }
+        try { if (ctx && /^(webgl2?|experimental-webgl)$/.test(String(kind))) note(this, ctx); } catch (e) {  }
         return ctx;
       };
       g1.__olyPerf = true;
       P.getContext = g1;
     }
-  } catch (e) { /* no canvas */ }
+  } catch (e) {  }
   function gl(canvas, attrs, kind) {
     if (!canvas || !canvas.getContext) return null;
-    if (canvas.__olyPerfCtx) return canvas.__olyPerfCtx;       // its own context again: always fine
+    if (canvas.__olyPerfCtx) return canvas.__olyPerfCtx;
     if (ls('jfx') === 'off' || alive() >= MAX_GL) return null;
     var ctx = null, kinds = kind ? [kind] : ['webgl2', 'webgl'];
     for (var i = 0; i < kinds.length && !ctx; i++) { try { ctx = canvas.getContext(kinds[i], attrs || undefined); } catch (e) { ctx = null; } }
     if (ctx) note(canvas, ctx);
     return ctx;
   }
-
   function fps() { return gapSum > 500 ? Math.round(1000 * gaps.length / gapSum) : 0; }
   function dpr() { var r = +w.devicePixelRatio || 1; return Math.min(r, tier === 'full' ? 2 : tier === 'lite' ? 1.25 : 1); }
-
   var api = {
     on: function (fn, now_) {
       if (typeof fn !== 'function') return function () {};
       subs.push(fn);
-      if (now_) { try { fn(tier, why); } catch (e) { /* caller's */ } }
+      if (now_) { try { fn(tier, why); } catch (e) {  } }
       return function () { var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); };
     },
-    raf: raf, visible: visible, isVisible: isVisible, dpr: dpr, gl: gl, fps: fps,
+    raf: raf, frame: frame, visible: visible, isVisible: isVisible, dpr: dpr, gl: gl, fps: fps,
     glCount: alive, hidden: hidden, refresh: update,
     stats: function () { return { tier: tier, why: why, subs: loop.length, frames: frames, fps: fps(), gl: alive(), hidden: hidden(), running: running, drops: drops }; },
     version: 'p1'

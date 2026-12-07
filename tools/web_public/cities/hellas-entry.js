@@ -1,5 +1,7 @@
 // HELLAS entry: adds the "Enter Hellas" buttons to Cities and opens the world on demand (nothing heavy loads until then).
 // #hellas or ?hellas=1 opens it directly; ?demo=1 shows example data only; ?q=low is LITE. Read-only scenery: no order, no trade.
+// day-olyperf: the world's frame loop rides OlyPerf's ONE shared loop (olympus/perf.js): no callback at all while the tab is hidden
+const nextFrame = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f) : requestAnimationFrame(f); };
 let session = null;
 const O = () => window.OLYMPUS || null;
 const V = '?v=h1';
@@ -29,7 +31,7 @@ export async function openHellas() {
     const scene = new Hellas(ui.canvas, world, { tier, reduced }); S.scene = scene; ui.attach(scene); window.__hellas.scene = scene;
     addEventListener('resize', onResize);
     const loop = (now) => {
-      if (S.closed) return; S.raf = requestAnimationFrame(loop);
+      if (S.closed) return; S.raf = nextFrame(loop);
       const under = document.documentElement.classList.contains('athens-open'); if (S.under && !under && O() && O().covered) O().covered(true); S.under = under;
       if (document.hidden || under) return;
       const gap = Math.max(O() && O().frameGap ? O().frameGap() : 0, tier === 'low' ? 33 : 0);
@@ -37,7 +39,7 @@ export async function openHellas() {
       const dt = Math.min(.1, (now - (S.last || now)) / 1000); S.last = now;
       scene.frame(dt, now / 1000); ui.frame();
     };
-    S.raf = requestAnimationFrame(loop);
+    S.raf = nextFrame(loop);
   } catch (err) {
     window.__hellasError = String((err && err.stack) || err); ui.setWorld(world); ui.noGL('This device cannot draw the 3D world. The map, the search and every card still work.'); window.__hellas.ready = true; return S;
   }

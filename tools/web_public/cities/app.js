@@ -14,7 +14,7 @@ import { cityResultPage, planCityNetwork } from './network-layout.js?v=n2';
 import { openDistrictWorld } from './district-world.js?v=d3';
 import { insight } from './insight.js';
 import { randomSpec, seedDataset, newSeed, cleanSeed } from './procedural.js';
-import { AgoraMap } from './agoramap.js?v=g8';
+import { AgoraMap } from './agoramap.js?v=g8p';
 // Do not load/compile the 3D pipeline until this device has a usable context.
 let Stage, TIERS, BUDGETS, Rig, makePath, safeFlight, warmHex = (h) => h;
 

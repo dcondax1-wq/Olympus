@@ -25,7 +25,7 @@ WEB = os.path.join(ROOT, "tools", "web_public")
 PERF = os.path.join(WEB, "olympus", "perf.js")
 RES: list = []
 # pages wired to OlyPerf in this branch: perf.js must come before their effect scripts
-WIRED = ["nq/index.html", "jarvis/index.html", "kalshi/index.html", "cities/index.html", "brain/index.html", "atlas/index.html",
+WIRED = ["business/index.html", "business/accounts.html", "planner/index.html", "trading/index.html", "nq/index.html", "jarvis/index.html", "kalshi/index.html", "cities/index.html", "brain/index.html", "atlas/index.html",
          "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html"]
 LAST = [os.path.join(ROOT, "scratch", "perf_lag_after.json"), os.path.join(ROOT, "tools", "perf_lag_last.json")]
 
@@ -42,7 +42,7 @@ def read(p):
 
 def test_static():
     src = read(PERF)
-    check("a. perf.js is small (< 14 kB) and has no import / CDN / fetch", len(src.encode()) < 14_000 and not re.search(r"\bimport\b|https?://|fetch\(", src),
+    check("a. perf.js is small (< 16 kB) and has no import / CDN / fetch", len(src.encode()) < 16_000 and not re.search(r"\bimport\b|https?://|fetch\(", src),
           len(src.encode()))
     check("a. perf.js guards a second load and exposes the contract",
           "if (w.OlyPerf) return;" in src and all(k in src for k in ("raf:", "visible:", "dpr:", "gl:", "on:", "'tier'")))
@@ -143,6 +143,13 @@ def test_browser():
             return { off, on, bad, fps: OlyPerf.fps() }; }""")
         check("b. raf { el }: no frame while the element is off screen, frames once it is on; a throwing fn is dropped after 1 call",
               r["off"] <= 1 and r["on"] > 10 and r["bad"] == 1 and r["fps"] > 0, r)
+        r = pg.evaluate("""async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); window.scrollTo(0, 0); await w(200);
+            const ts = []; const go = (t) => { ts.push(t); if (ts.length < 30) OlyPerf.frame(go); }; OlyPerf.frame(go);
+            let far = 0; OlyPerf.frame(() => { far++; }, document.getElementById('far'));
+            let gone = 0; const cancel = OlyPerf.frame(() => { gone++; }); cancel();
+            await w(1200); return { n: ts.length, dup: ts.length - new Set(ts).size, far, gone, subs: OlyPerf.stats().subs }; }""")
+        check("b. frame(): a re-armed one-shot runs once per frame (never twice in one frame), waits while its element is off screen, cancel() works",
+              r["n"] >= 15 and r["dup"] == 0 and r["far"] == 0 and r["gone"] == 0, r)
         r = pg.evaluate("""() => { const a = OlyPerf.gl(document.getElementById('c1')), b = OlyPerf.gl(document.getElementById('c2'));
             const c = OlyPerf.gl(document.getElementById('c3')); const again = OlyPerf.gl(document.getElementById('c1')) === a;
             const n = OlyPerf.glCount(); a.getExtension('WEBGL_lose_context').loseContext();

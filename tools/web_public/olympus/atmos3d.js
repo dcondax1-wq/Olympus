@@ -18,9 +18,10 @@
     for (var i = 0; i < N; i++) P.push({ x: (Math.random() - 0.5) * 2.4, y: (Math.random() - 0.5) * 3.2, z: Math.random(), g: Math.random() < 0.22, s: 0.6 + Math.random() * 1.6, p: Math.random() * 6.28 });
   }
   function size() {
-    dpr = Math.min(2, W.devicePixelRatio || 1);
+    var nd = PF ? PF.dpr() : Math.min(2, W.devicePixelRatio || 1);
     var nw = innerWidth, nh = innerHeight;
-    if (nw === w && nh === h) return;
+    if (nw === w && nh === h && nd === dpr) return;
+    dpr = nd;
     w = nw; h = nh; cv.width = Math.round(w * dpr * 0.75); cv.height = Math.round(h * dpr * 0.75); // 0.75 render scale: cheap, it is soft anyway
   }
   function readMood() {
@@ -34,9 +35,16 @@
     tgt = MOODS[mood] || MOODS.calm;
     if (cv) cv.setAttribute('data-mood', mood);
   }
+  // day-olyperf: on OlyPerf's ONE shared loop (olympus/perf.js) at 30 fps (soft ambient: the same look for half the work; lite: one still
+  // frame with half the motes and a softer buffer); its own rAF without perf.js. Never a frame while hidden or off screen.
+  var PF = W.OlyPerf, stopPF = null;
+  function lite() { return !!(PF && PF.tier !== 'full'); }
   function frame(now) {
-    raf = 0; if (!run || !vis || d.hidden) return;
-    raf = requestAnimationFrame(frame);
+    if (PF) { if (!run || !vis || d.hidden) { stopPF = null; return false; } }
+    else { raf = 0; if (!run || !vis || d.hidden) return; raf = requestAnimationFrame(frame); }
+    draw(now);
+  }
+  function draw(now) {
     var t = (now - t0) / 1000;
     for (var k = 0; k < 3; k++) tint[k] += (tgt[k] - tint[k]) * 0.04;
     scrollY += ((W.pageYOffset || 0) - scrollY) * 0.1;
@@ -52,7 +60,7 @@
     blob(wd * (0.85 + 0.06 * Math.cos(t * 0.11)), ht * (0.7 + 0.06 * Math.sin(t * 0.09)), wd * 0.7, 241, 193, 75, mood === "loss" ? 0 : 0.12);
     if (mood === 'win') blob(wd * 0.5, ht * (0.05 + 0.02 * Math.sin(t * 0.6)), wd * 1.1, 119, 219, 137, 0.1 + pulse * 0.22); // aurora
     cx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < P.length; i++) {
+    for (var i = 0, nP = lite() ? P.length >> 1 : P.length; i < nP; i++) {
       var p = P[i], z = (p.z - dolly * 0.35 + 64) % 1, f = 1 / (0.12 + z * 1.1); // z 0 = near
       var sx = wd / 2 + (p.x + par.x * 0.5) * s * f * 0.35 + Math.sin(t * 0.2 + p.p) * 6;
       var sy = ht / 2 + (p.y + par.y * 0.5) * s * f * 0.35 + (mood === 'loss' ? -((t * 18 + p.p * 50) % 120) * (1 - z) : 0);
@@ -68,8 +76,13 @@
     gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
     cx.fillStyle = gr; cx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
-  function go() { if (run && vis && !d.hidden && !raf) raf = requestAnimationFrame(frame); }
-  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function go() {
+    if (!run || !vis || d.hidden) return;
+    if (PF && lite()) { draw(performance.now()); return; }          // lite / off: the field holds still (one frame); full: it drifts
+    if (PF) { if (!stopPF) stopPF = PF.raf(frame, { fps: 30 }); return; }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; if (stopPF) { stopPF(); stopPF = null; } }
 
   // light on glass cards: --lx/--ly (px inside the card), --la 0..1. rAF-batched, only cards near the pointer are written.
   var lit = [], lp = null, lraf = 0;
@@ -100,6 +113,7 @@
       addEventListener('resize', size, { passive: true });
       if ('IntersectionObserver' in W) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; vis ? go() : stop(); }).observe(cv);
       d.addEventListener('visibilitychange', function () { d.hidden ? stop() : go(); });
+      if (PF) PF.on(function () { stop(); size(); go(); });   // tier change: new frame cap, motes and buffer
       go();
     }
     addEventListener('pointermove', ptrMove, { passive: true });

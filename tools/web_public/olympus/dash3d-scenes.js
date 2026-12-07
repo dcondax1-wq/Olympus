@@ -85,7 +85,9 @@ function summary(el, text) {
 function core(el, ctx, opt) {
   const stage = el.querySelector('.d3-stage'); if (!stage) return null;
   const O = ctx.O || window.OLYMPUS || null;
-  let pr = Math.min(window.devicePixelRatio || 1, ctx.ultra ? 2 : 1.75);
+  // day-olyperf: OlyPerf (olympus/perf.js) caps the pixel ratio by tier and the loop rides its ONE shared loop (never while hidden / off screen)
+  const PF = window.OlyPerf, NEXT = PF && PF.frame ? (f) => PF.frame(f, stage) : (f) => requestAnimationFrame(f);
+  let pr = Math.min(window.devicePixelRatio || 1, ctx.ultra ? 2 : 1.75, PF ? PF.dpr() : 9);
   const canvas = document.createElement('canvas'); canvas.className = 'd3-cv'; canvas.setAttribute('aria-hidden', 'true');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: pr < 2, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }
@@ -134,19 +136,19 @@ function core(el, ctx, opt) {
 
   // ---- the loop
   function hidden() { try { return (O && O.hidden && O.hidden()) || document.hidden; } catch (e) { return document.hidden; } }
-  function kick() { if (!raf && !dead) raf = requestAnimationFrame(frame); }
+  function kick() { if (!raf && !dead) raf = NEXT(frame); }
   function frame(now) {
     raf = 0; if (dead) return;
     if (still) { if (dirty) { size(); run(0, now / 1000); renderer.render(scene, camera); dirty = false; drawn++; } return; }
     if (!onScreen || hidden()) return;          // woken again by the observer / visibilitychange
     kitGap = 0; try { if (O && O.frameGap) kitGap = O.frameGap() || 0; } catch (e) { /* kit optional */ }
     const gap = Math.max(minGap, kitGap);
-    if (gap && now - last < gap - 2) { raf = requestAnimationFrame(frame); return; }
+    if (gap && now - last < gap - 2) { raf = NEXT(frame); return; }
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now;
     run(dt, now / 1000);
     renderer.render(scene, camera); drawn++;
     watch(dt);
-    raf = requestAnimationFrame(frame);
+    raf = NEXT(frame);
   }
   function run(dt, t) {
     if (!drag) { yawV *= 0.92; yaw += yawV * 0.2; }
@@ -178,7 +180,7 @@ function core(el, ctx, opt) {
     start() { size(); dirty = true; kick(); },
     info() { return { w, h, pr, quality, drawn, still, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },
     dispose() {
-      dead = true; if (raf) cancelAnimationFrame(raf); raf = 0;
+      dead = true; if (raf) { if (typeof raf === 'function') raf(); else cancelAnimationFrame(raf); } raf = 0;
       if (ro) ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', vis);
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();

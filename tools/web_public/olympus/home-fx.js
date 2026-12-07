@@ -189,6 +189,8 @@
     if (W.MutationObserver) new MutationObserver(function () { hero.size(); kick(); }).observe(R, { attributes: true, attributeFilter: ['data-oly-scheme'] });   // a new look: new colours
     if (reduced()) { hero.still(MODE === 'still' ? 'setting' : FXL === 'off' ? 'fx-off' : 'reduced-motion'); return; }
     heroOn = true;
+    // day-olyperf: OlyPerf lite (the phone could not hold 45 fps, or the owner's Low) = the hero holds a still frame, like the slow guard
+    if (W.OlyPerf && W.OlyPerf.on) W.OlyPerf.on(function (t) { if (t !== 'full' && !ST.still) hero.still('oly-' + t); }, true);
     if (W.IntersectionObserver) new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; if (heroOn) { hero.reset(); kick(); } }).observe(host);
     var sy = 0, pend = false;
     W.addEventListener('scroll', function () { sy = W.pageYOffset || 0; if (!pend) { pend = true; W.requestAnimationFrame(function () { pend = false; hero.scroll(sy); hero.touch(); }); } }, { passive: true });

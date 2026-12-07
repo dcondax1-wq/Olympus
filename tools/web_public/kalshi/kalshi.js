@@ -1667,18 +1667,22 @@
       g.globalAlpha = 0.55 + (o.z + 1) * 0.22; g.fillStyle = gr; g.beginPath(); g.arc(o.x, o.y, r * 2.6, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     }
   }
+  // day-olyperf: the 2D orbit rides OlyPerf's shared loop (no callback while hidden or off screen); once the 3D orb took over it only
+  // looks again once a second (it used to spin an empty rAF 60 times a second, even scrolled away)
+  const k8Frame = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f, $('#k8fx')) : requestAnimationFrame(f); };
   function k8FxLoop(now) {
     if (!FXK.on) return;
     const h3 = $('#k8fx');
-    if (FXK.vis && !document.hidden && !(h3 && h3.getAttribute('data-s3d') === '3d')) k8FxDraw(now - FXK.t0);   // the 3D orb (k8orb3d.js) took over
-    FXK.raf = requestAnimationFrame(k8FxLoop);
+    if (h3 && h3.getAttribute('data-s3d') === '3d') { FXK.raf = 0; setTimeout(() => { if (FXK.on) FXK.raf = k8Frame(k8FxLoop); }, 1000); return; }   // the 3D orb (k8orb3d.js) took over
+    if (FXK.vis && !document.hidden) k8FxDraw(now - FXK.t0);
+    FXK.raf = k8Frame(k8FxLoop);
   }
   function k8FxStart() {
     if (FXK.on || !$('#k8fx-c')) return;
     FXK.on = true; FXK.t0 = performance.now();
     if (fxStill()) { FXK.on = false; k8FxDraw(1800); return; }
     try { new IntersectionObserver((es) => { FXK.vis = es.some((e) => e.isIntersecting); }).observe($('#k8fx')); } catch (_) { FXK.vis = true; }
-    FXK.raf = requestAnimationFrame(k8FxLoop);
+    FXK.raf = k8Frame(k8FxLoop);
     // the kit (rolls, bursts): after the hero, never on the first paint
     if (!window.OLYMPUS_NQFX) { const sc = document.createElement('script'); sc.src = '../olympus/nqfx.js?v=n7'; sc.async = true; sc.onload = () => { k8FxKit(); }; document.head.appendChild(sc); } else k8FxKit();
   }

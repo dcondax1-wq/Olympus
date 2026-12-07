@@ -3,7 +3,7 @@
  *
  *   <link rel="stylesheet" href="../olympus/dash3d.css?v=d1">
  *   <div class="d3-host" data-dash3d="emblem" data-d3-app="settings" data-d3-json="jarvis.json"></div>
- *   <script src="../olympus/dash3d.js?v=d1" defer></script>
+ *   <script src="../olympus/dash3d.js?v=d2" defer></script>
  *
  * Kinds (dash3d-scenes.js): city (Data City: every live feed a building, height = freshness), funnel (Websites: leads flowing through the
  * pipeline), ring (an arena's apps as a carousel / constellation; data-d3-arena = nq | data | ... | az), emblem (the shared header: the app's
@@ -59,7 +59,7 @@
   }
   function three(h) {
     h.mode = '3d'; h.el.setAttribute('data-d3-mode', still() ? 'still' : '3d');
-    return import(BASE + 'olympus/dash3d-scenes.js?v=d1').then(function (m) { return m.mount(h.el, ctx(h)); }).then(function (api) {
+    return import(BASE + 'olympus/dash3d-scenes.js?v=d1p').then(function (m) { return m.mount(h.el, ctx(h)); }).then(function (api) {
       if (!api) return flat(h, 'no WebGL');
       if (h.mode !== '3d') { try { api.dispose(); } catch (e) { /* stepped down meanwhile */ } return; }
       h.api = api; h.ok = true;

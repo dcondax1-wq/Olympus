@@ -1,10 +1,22 @@
-# LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor
+# LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
-1. `tools/web_public/sw.js`: bump the cache (`le-public-v264` -> next free) and add `olympus/perf.js` to its SHELL / precache list
-   (it is a render-blocking script in <head> of nq/, jarvis/, kalshi/, cities/, brain/, atlas/, business/mffu.html and the NQ tabs).
-2. `tools/web_public/jarvis/sw.js`: add `../olympus/perf.js?v=p1` (or the unversioned path the SHELL uses) to the Jarvis SHELL, bump its cache.
-3. ORGANIZE (gate/, hub/): add `<script src="../olympus/perf.js?v=p1"></script>` as the first external script in `gate/index.html`
-   and `hub/index.html` <head>, then use `OlyPerf.raf` / `OlyPerf.visible` for any loop there (gate/temple3d.js).
-4. FX (nq/motion3d.*, the motion kit): read `window.OlyPerf` defensively: `var P = window.OlyPerf;` `P ? P.raf(draw, { el: box }) : rAF loop`,
-   `P && P.tier === 'off'` = still, `'lite'` = fewer particles / no blur, `P.dpr()` for canvas size, `P.gl(canvas)` (null = draw 2D / CSS).
-5. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
+At landing run `python tools/bump_versions.py --apply --base <base>` once: it does every line below that is a version bump
+(this branch left them out because they touch files it must not edit). Then `--check` is clean.
+
+1. `tools/web_public/sw.js`: cache `le-public-v264` -> next free (bump tool), and add `olympus/perf.js` to the SHELL / precache list:
+   it is in <head> of nq/ (defer), kalshi/, cities/, brain/, atlas/, business/mffu.html, business/index.html + accounts.html (defer),
+   planner/ + trading/ (defer), nq/live, accounts, orderflow, brains, brain, pchealth; jarvis/ loads it after `load`.
+2. `tools/web_public/jarvis/sw.js`: cache `jarvis-v117` -> `jarvis-v118`; its SHELL entry `./jarvis.css?v=j25` -> `?v=j26`
+   (jarvis.css lost only decorative `=====` / `-----` comment rules: 1.4 kB off the render-blocking budget); optionally add
+   `../olympus/perf.js?v=p1` and `./globe.js?v=g1p` if the SHELL lists them.
+3. `tools/web_public/kalshi/sw.js`: cache `kalshi-k70` -> `kalshi-k71`, SHELL `./kalshi.css?v=k71`, `./kalshi.js?v=k71` (the page loads k71).
+4. ORGANIZE files (gate/, hub/): `gate/index.html` and `hub/doors.html`: `olympus/home-fx.js?v=x4` -> `?v=x5`, and the pin in
+   `tests/test_gate_page.py:74` (same bump). `hub/index.html`, `hub/arena.html`: `../olympus/dash3d.js?v=d1` -> `?v=d2` if the tool asks.
+   And please add `<script src="../olympus/perf.js?v=p1"></script>` as the first external script of `gate/index.html` and
+   `hub/index.html` <head> (Home is the worst page: its kit loops - stage3d, homeworld, home-fx - already follow OlyPerf when it is there).
+   gate/index.html loads `olympus/fx10.js?v=1` for homeworld: add `data-v="p1"` to that script tag so homeworld.js is fetched fresh.
+5. FX + ORGANIZE helpers: read `window.OlyPerf` defensively. `P.frame(fn, el)` = drop-in for requestAnimationFrame on the shared loop
+   (no frame while hidden / el off screen); `P.raf(fn, {el, fps})` for a standing loop; `P.tier` 'full' / 'lite' / 'off'
+   (lite: fewer particles, no idle animation, no blur; off: still); `P.dpr()` for canvas size; `P.gl(canvas)` (null = draw 2D / CSS).
+6. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
+7. Consider adding `test_oly_perf` to the `olympus` area in `tests/run_area.py` (and `nq`): `python -X utf8 -m tests.test_oly_perf`.

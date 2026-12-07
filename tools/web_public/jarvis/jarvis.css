@@ -4,7 +4,7 @@
    Effects levels on <html data-fx>: ultra / high (phone default) / low (static) / off. Nothing moves with scrolling.
    Safari 16 safe: no CSS nesting, no registered custom properties, prefixed backdrop-filter and masks. */
 
-/* ---------------------------------------------------------------- themes (the old app's own colour tokens) */
+/* ---- themes (the old app's own colour tokens) */
 :root, :root[data-theme="agora"] {
   --bg: var(--oly-th-n3, #14110e); --bg2: var(--oly-th-n4, #1d1914); --pr: var(--oly-th-n4-rgb, 29,25,20); --txt: var(--oly-th-n37, #f3ece0); --mut: var(--oly-th-n22, #9a8f7d); --dim: var(--oly-th-n5, #26211b); --dim2: var(--oly-th-n8, #3a3228); --dim3: var(--oly-th-a2, #5a4a30);
   --c: var(--oly-th-a8, #c8a24a); --c2: var(--oly-th-a5, #9c6b3c); --c3: var(--oly-th-warn, #e0b060); --cr: var(--oly-th-a8-rgb, 200,162,74); --cr2: var(--oly-th-a5-rgb, 156,107,60); --cr3: var(--oly-th-a13-rgb, 240,217,160); --tint: var(--oly-th-a14, #f3e3bd);
@@ -26,7 +26,7 @@
   color-scheme: dark;
 }
 
-/* ---------------------------------------------------------------- base and the backdrop (nebula, stars, grid, scanlines) */
+/* ---- base and the backdrop (nebula, stars, grid, scanlines) */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; background: var(--bg); color: var(--txt); font: 500 16px/1.4 var(--fb); -webkit-text-size-adjust: 100%; }
@@ -41,7 +41,7 @@ button { cursor: pointer; }
 .bgfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mono { font-family: var(--fm); }
 
-/* ---------------------------------------------------------------- the top bar: the mode switch (JARVIS · ZENITH · PLANNER · KALSHI · +) */
+/* ---- the top bar: the mode switch (JARVIS · ZENITH · PLANNER · KALSHI · +) */
 .bar { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top, 0px);
   padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
   background: linear-gradient(180deg, rgba(var(--oly-th-n3-rgb, 21,20,17),.94), rgba(var(--pr), .9)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
@@ -68,7 +68,7 @@ html:not([data-mode="jarvis"]) #addB { display: none; }            /* in a dashb
 .pm .ld.ok { background: var(--ok); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); } .pm .ld.warn { background: var(--warn); } .pm .ld.bad { background: var(--bad); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
 .hb { position: relative; flex: none; width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(var(--cr), .4); background: rgba(var(--pr), .6); color: var(--c3); display: grid; place-items: center; padding: 0; }
 
-/* ---------------------------------------------------------------- views */
+/* ---- views */
 .view { position: fixed; left: 0; right: 0; top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 1; }
 /* an app's frame runs to the screen's bottom edge (night-fitperf 2026-11-19, owner: "an empty black band under the dock on every screen"):
    a page inside a frame reads the screen's safe areas too (env(safe-area-inset-bottom) is the phone's, not 0), so each app already
@@ -91,7 +91,7 @@ html[data-switcher="module"]:not([data-mode="jarvis"]) .toast { display: none; }
 #zen { background: var(--bg); overflow: hidden; }
 #zen.zoff { visibility: hidden; pointer-events: none; }    /* never display:none: Zenith's frame keeps its size and scroll */
 
-/* ---------------------------------------------------------------- Jarvis mode */
+/* ---- Jarvis mode */
 /* the Jarvis screen scrolls above the fixed stack: the dock, the chip and the search button never cover what it shows */
 #home { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; bottom: var(--stack); }
 .home-in { position: relative; max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
@@ -314,7 +314,7 @@ button.panel:active { transform: translateY(1px) scale(.995); }
 .foot { margin: 6px 0 0; text-align: center; font: 500 12px/1.5 var(--fm); letter-spacing: .06em; color: var(--mut); }
 .money-hidden .m { filter: blur(7px); }
 
-/* ---------------------------------------------------------------- the floating glass command dock, the ⋯ menu, the search button, the next chip */
+/* ---- the floating glass command dock, the ⋯ menu, the search button, the next chip */
 .dock { position: fixed; z-index: 26; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
   bottom: var(--dock-b); padding: 8px; border-radius: 22px;
   background: linear-gradient(180deg, rgba(var(--pr), .84), rgba(var(--pr), .95)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -346,7 +346,7 @@ html:not([data-mode="jarvis"]) .dock, html:not([data-mode="jarvis"]) .fab, html:
 .dockfade { position: fixed; left: 0; right: 0; bottom: var(--stack); height: 36px; z-index: 2; pointer-events: none; background: linear-gradient(rgba(var(--oly-th-n3-rgb, 21,20,17),0), rgba(var(--oly-th-n3-rgb, 21,20,17),.72)); }
 html:not([data-mode="jarvis"]) .dockfade { display: none; }
 
-/* ---------------------------------------------------------------- sheets: their rules live in sheets.css (f2-budget: not render-blocking) */
+/* ---- sheets: their rules live in sheets.css (f2-budget: not render-blocking) */
 .seg3 button:disabled { opacity: .45; }
 .note { margin: 0; color: var(--mut); font: 500 13px/1.45 var(--fb); }
 .note.warnnote { margin: -2px 0 2px; padding: 0 4px; color: var(--warn); }
@@ -354,7 +354,7 @@ html:not([data-mode="jarvis"]) .dockfade { display: none; }
 .seg3 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .seg3 button { height: 44px; border: 1px solid rgba(var(--cr), .35); background: rgba(var(--pr), .6); color: var(--mut); font: 600 12px var(--fh); letter-spacing: .02em; border-radius: 10px; text-transform: none; }
 .seg3 button[aria-pressed="true"] { color: var(--oly-th-n37, #efeeeb); border-color: var(--c); background: rgba(var(--cr), .32); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); }
-/* ---------------------------------------------------------------- toasts, the boot screen, the slow-start note */
+/* ---- toasts, the boot screen, the slow-start note */
 .bootfx { position: fixed; inset: 0; z-index: 90; background: var(--oly-th-n3, #151411); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
   font: 12px/1.6 var(--fm); color: var(--c); letter-spacing: .02em; transition: opacity .35s; }
 .bootfx.out { opacity: 0; }
@@ -365,7 +365,7 @@ html:not([data-mode="jarvis"]) .dockfade { display: none; }
   background: rgba(var(--oly-th-n4-rgb, 26,23,20),.96); border: 1px solid rgba(var(--oly-th-a10-rgb, 211,181,121),.5); color: var(--oly-th-n37, #f5f0e6); font-size: 15px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .boot button { height: 38px; padding: 0 14px; border-radius: 11px; border: 0; background: var(--oly-th-a10, #d3b579); color: var(--oly-th-n37, #efeeeb); font-weight: 700; }
 
-/* ---------------------------------------------------------------- motion (effects level), tap ripple, scan sweep, press glare */
+/* ---- motion (effects level), tap ripple, scan sweep, press glare */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { transform: scale(1.07); box-shadow: 0 4px 14px rgba(var(--oly-th-n3-rgb, 21,20,17),.32); } }
 @keyframes tapR { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
@@ -400,7 +400,7 @@ html[data-fx="off"] .ocore, html[data-fx="off"] .orb svg { filter: none; }
   html:not([data-fx-set]) .edge::before, html:not([data-fx-set]) .sdot { animation: none !important; }
 }
 
-/* ---------------------------------------------------------------- small phones and wide screens */
+/* ---- small phones and wide screens */
 @media (max-width: 380px) {
   .pm { padding: 0 8px; letter-spacing: .05em; } .pm.main { padding: 0 10px; } .modes, .apps-in { gap: 3px; }
   .title { font-size: 17px; letter-spacing: .02em; }
@@ -409,7 +409,7 @@ html[data-fx="off"] .ocore, html[data-fx="off"] .orb svg { filter: none; }
 }
 @media (min-width: 700px) { .stage { width: 340px; } .says { font-size: 21px; } }
 
-/* ---------------------------------------------------------------- OLYMPUS home (2026-11-03): quick actions, today's timeline, satellites */
+/* ---- OLYMPUS home (2026-11-03): quick actions, today's timeline, satellites */
 .hapl { position: fixed; left: -200px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 .qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 2px 0 0; }
 .qa-t { position: relative; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 8px 4px;
@@ -511,7 +511,7 @@ html[data-fx="high"] .sat i, html[data-fx="ultra"] .sat i { animation: satSpin 9
 html[data-fx="off"] .hub-gate, html[data-fx="off"] .hub-gate-primary, html[data-fx="off"] .hub-gate-sky i, html[data-fx="off"] .hub-gate-sky span { box-shadow: none; }
 @media (max-width: 360px) { .hub-gate-copy, .hub-gate h2 { max-width: 84%; } .hub-gate-sky { opacity: .6; } .hub-directory summary span { display: none; } }
 
-/* ---------------------------------------------------------------- the OLYMPUS apps grid (2026-11-03): a pantheon of glowing tiles,
+/* ---- the OLYMPUS apps grid (2026-11-03): a pantheon of glowing tiles,
    one per app in its own colour (--ac / --acr, from apps.js), grouped TRADING / LIFE / MONEY. Light: no blur, no 3D, only opacity
    and transform; the stagger plays once (index.html renderGrid: .pre until the grid is in view, then .go) at High / Ultra only */
 .og { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 2px 0 0; }
@@ -549,7 +549,7 @@ html[data-fx="off"] .og-t, html[data-fx="off"] .og-ic, html[data-fx="off"] .og-v
 @media (min-width: 560px) { .og { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { html:not([data-fx-set]) .og .og-t { animation: none !important; opacity: 1 !important; } }
 
-/* ---------------------------------------------------------------- OLYMPUS light themes (Athena; ../olympus/themes.js scheme 'light')
+/* ---- OLYMPUS light themes (Athena; ../olympus/themes.js scheme 'light')
    The palette itself comes from the theme (painted on <html>); these are the few places the dark HUD hard-codes black or white:
    a marble page, white glass panels, ink text, soft shadows. The text pairs are WCAG AA (tests/test_olympus_themes.py). */
 html[data-oly-scheme="light"] { color-scheme: light; --ok: var(--oly-th-g8, #166534); --warn: var(--oly-th-warn, #92400e); --bad: var(--oly-th-r10, #be123c); }
@@ -577,7 +577,7 @@ html[data-oly-scheme="light"] .tl-now { background: var(--c); box-shadow: 0 4px 
 /* the reactor reads as a dark lens set into the marble: its glow needs a dark ground */
 html[data-oly-scheme="light"] .core-slot { border-radius: 50%; background: radial-gradient(circle, rgba(24,28,20,.94) 0 44%, rgba(24,28,20,.55) 56%, rgba(24,28,20,0) 69%); }
 
-/* ================================================================ AGORA (2026-11-09, docs/DESIGN_AGORA.md)
+/* ==== AGORA (2026-11-09, docs/DESIGN_AGORA.md)
    The classical look over the old HUD: marble panels, a thin gold rule, serif headings, no scanlines, no grid, no clipped corners,
    no glow. These rules come last on purpose; the old HUD rules above are neutralised (clip-path / glow / tracked capitals) and
    what is only decoration is hidden. Every colour is a token (--c gold, --c2 bronze, --txt ivory, --mut muted, --ok olive, --bad terracotta). */
@@ -749,14 +749,14 @@ html[data-fx="high"] .sdot, html[data-fx="ultra"] .sdot { animation-duration: 4s
 /* labels that the shell fills in capitals (the system verdict) read as sentences */
 .sysbar b, .sysbar #syst { text-transform: lowercase; } .sysbar b::first-letter, .sysbar #syst::first-letter { text-transform: uppercase; }
 
-/* ---------------------------------------------------------------- the "What's new" banner (2026-11-10): slim, in the flow, never covers content */
+/* ---- the "What's new" banner (2026-11-10): slim, in the flow, never covers content */
 .wnb { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 2px 2px 2px 12px; min-height: 44px; border-radius: 12px; background: var(--dim); border: 1px solid var(--dim2); color: var(--txt); font: 500 14px/1.3 var(--fb); }
 .wnb .wn-t { flex: 1; min-width: 0; color: var(--oly-th-n30, #cfc4b2); }
 .wnb .wn-t b { color: var(--c); font-weight: 600; font-family: var(--fh); }
 .wnb button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--c); font: 600 14px var(--fb); border-radius: 12px; }
 .wnb .wn-x { color: var(--mut); font-size: 22px; line-height: 1; }
 
-/* ---------------------------------------------------------------- the AGORA home cards (2026-11-10): home-cards.js into #htoday. Marble panels, a thin gold rule, serif headings, no glow */
+/* ---- the AGORA home cards (2026-11-10): home-cards.js into #htoday. Marble panels, a thin gold rule, serif headings, no glow */
 .hc { display: grid; gap: 12px; min-width: 0; }
 .hc h2 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(var(--oly-th-a8-rgb, 200,162,74),.55); font: 600 18px/1.2 var(--fh); letter-spacing: 0; color: var(--txt); display: flex; align-items: center; gap: 8px; }
 .hc-card { position: relative; min-width: 0; padding: 14px 14px 12px; border: 1px solid var(--dim2); border-radius: 16px; background: linear-gradient(180deg, var(--oly-th-n5, #2a241c), var(--bg2) 85%); box-shadow: 0 6px 18px rgba(0,0,0,.35); text-align: left; color: var(--txt); font: 500 15px/1.4 var(--fb); }
@@ -844,7 +844,7 @@ html .sysbar #syst { white-space: normal; overflow: visible; text-overflow: clip
 #addB.pm { min-width: 44px; }
 .srow .sn { flex-wrap: wrap; row-gap: 0; } .srow .sn small, .og-t small { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 
-/* ================================================================ JARVIS HOME v2 (2026-11-11): ONE first screen, nothing over anything.
+/* ==== JARVIS HOME v2 (2026-11-11): ONE first screen, nothing over anything.
    First screen = the hero (the courtyard, a serif greeting, one sentence of what matters now) + three tiles; under it the Ask bar and, in the row
    above the Ask bar, the next chip, the search button and the orb (switcher.js docks it there: html[data-orb-dock]). Everything else is a named
    section below the fold on a solid marble sheet. The 3D scene shows through the courtyard window only; text always sits on a scrim or a panel
@@ -861,7 +861,7 @@ html .sysbar #syst { white-space: normal; overflow: visible; text-overflow: clip
 .ptr[data-state="done"] .ptr-i { border-top-color: var(--c); }
 @keyframes hvSpin { to { transform: rotate(360deg); } }
 
-/* ---------------------------------------------------------------- the hero */
+/* ---- the hero */
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 0; padding-bottom: 14px;
   background: linear-gradient(180deg, rgba(var(--pr), .30) 0, rgba(var(--pr), 0) 56px, rgba(var(--pr), 0) calc(var(--court-h) - 60px), rgba(var(--pr), .90) var(--court-h), rgba(var(--pr), .92) 100%); }
 .court { position: relative; height: var(--court-h); margin: 0 calc(-1 * var(--gxr)) 8px calc(-1 * var(--gx)); display: grid; grid-template-rows: minmax(0, 1fr) 44px; }
@@ -901,7 +901,7 @@ html[data-bg3d="on"][data-court="3d"] .court-art { opacity: 0; }                
 .hero-state { margin: 4px 0 0; padding: 0 0 0 16px; color: var(--c3); font: 500 13.5px/1.4 var(--fb); }
 .hero-state.offline, .hero-state.stale { color: var(--oly-th-n30, #cfc4b2); }
 
-/* ---------------------------------------------------------------- the three tiles */
+/* ---- the three tiles */
 .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-bottom: 14px; background: rgba(var(--pr), .92); transition: opacity .25s ease-out; }
 .tiles[aria-busy="true"] .tile:not(.sk) { opacity: .72; }
 .tile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1px; width: 100%; min-height: 76px; margin: 0; padding: 8px 34px 9px 14px; text-align: left;
@@ -928,7 +928,7 @@ html[data-bg3d="on"][data-court="3d"] .court-art { opacity: 0; }                
 .tile:focus-visible, .hero-now:focus-visible, .hero-more:focus-visible, .dgate:focus-visible, .hv-btn:focus-visible { outline: 2px solid var(--c3); outline-offset: 2px; }
 .dgate:focus-visible { outline-offset: -3px; }
 
-/* ---------------------------------------------------------------- below the fold: named sections on a solid sheet */
+/* ---- below the fold: named sections on a solid sheet */
 .hbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 8px; padding-bottom: 30px; background: linear-gradient(180deg, rgba(var(--pr), .92) 0, var(--bg) 160px); }
 .hbody > .wnb { margin: 0; }
 .hbody .hc { gap: 26px; } .hbody .hc:empty { display: none; }
@@ -964,7 +964,7 @@ html[data-bg3d="on"][data-court="3d"] .court-art { opacity: 0; }                
 .hv-btn:disabled { opacity: .6; }
 .hfoot .foot { margin: 0; letter-spacing: 0; font: 500 13px/1.5 var(--fb); }
 
-/* ---------------------------------------------------------------- the bottom stack: a solid base; the search button makes room for the docked orb */
+/* ---- the bottom stack: a solid base; the search button makes room for the docked orb */
 .dockfade { height: 24px; }
 .dockfade::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--stack); background: var(--bg); border-top: 1px solid var(--dim2); }
 html[data-orb-dock="1"] .fab { right: calc(max(14px, env(safe-area-inset-right, 0px)) + 66px); }
@@ -979,7 +979,7 @@ html[data-orb-tip="1"] .fab, html[data-orb-tip="1"] .nextchip { visibility: hidd
   .dock.kb { right: max(8px, env(safe-area-inset-right, 0px)); }
   .ask:has(input:placeholder-shown) .key.send { display: none; }
 }
-/* ---------------------------------------------------------------- sizes: the courtyard window grows with the screen; a short phone starts at the greeting */
+/* ---- sizes: the courtyard window grows with the screen; a short phone starts at the greeting */
 @media (max-height: 739px) { .court { display: none; } .home-in[data-home="v2"] { --court-h: 0px; } .hero { padding-top: 6px; padding-bottom: 10px; gap: 2px; background: rgba(var(--pr), .90); } .hero-h { font-size: 28px; }
   .tile { min-height: 70px; padding-top: 6px; padding-bottom: 7px; } .tiles { gap: 6px; padding-bottom: 8px; } .hero-line { margin-top: 4px; } }
 @media (min-height: 740px) and (max-height: 819px) { .home-in[data-home="v2"] { --court-h: 104px; } }
@@ -996,7 +996,7 @@ html[data-oly-scheme="light"] .tile.is-press, html[data-oly-scheme="light"] .hc-
 /* the smallest iPhone (320 px): the numbers in the timeline and the project cards wrap instead of being cut */
 @media (max-width: 350px) { .kv strong, .tl-row strong { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } }
 
-/* ================================================================================================ style themes (olympus/themes.js 'style', 2026-11-14)
+/* ==== style themes (olympus/themes.js 'style', 2026-11-14)
    Only under <html data-oly-style> (a style theme is on): the page background (a gradient or a pattern), the cards' surface, border, shadow and
    blur, the titles' weight / case / tracking / italic and the primary button, from the --oly-th-* the engine paints. The default (AGORA) and the
    colour-only themes never set the attribute, so nothing here applies to them. */

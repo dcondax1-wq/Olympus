@@ -117,11 +117,11 @@ window.addEventListener('error', function (e) {
   if (!window.__jarvisErr) window.__jarvisErr = String(e.message || 'Script error') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '');
 }, true);
 </script>
-<link rel="stylesheet" id="jcss" href="jarvis.css?v=j25">
+<link rel="stylesheet" id="jcss" href="jarvis.css?v=j26">
 <link rel="stylesheet" id="jhome" href="home3d.css?v=h4">
 <link rel="stylesheet" id="jsheets" href="sheets.css?v=s1" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script src="../olympus/perf.js?v=p1"></script><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p1';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
 <link rel="stylesheet" id="jfx" href="jfx.css?v=3" media="print" onload="this.media='all'"><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
@@ -3803,7 +3803,7 @@ if ('serviceWorker' in navigator) {
 <script type="module" src="./copilot-card.js?v=cp3"></script>
 <script src="./push-ui.js?v=pu3" defer></script>
 <link rel="stylesheet" href="./globe.css?v=g1" media="print" onload="this.media='all'"><script>(function () {   /* the market globe: its code (globe.js, three.js after it) comes in an idle slice after the first paint, never eager */
-  var go = function () { import('./globe.js?v=g1').catch(function () { /* no globe: the card keeps its painted planet */ }); };
+  var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
 </body>

@@ -310,7 +310,7 @@ function build3D(T, land, canvas) {
   function size() {
     const r = canvas.getBoundingClientRect(); const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === W && h === Hh) return;
-    W = w; Hh = h; const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = w; Hh = h; const dpr = Math.min(2, window.devicePixelRatio || 1, PF() ? PF().dpr() : 9);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     U.uDpr.value = dpr; U.uH.value = Math.min(h, w * 1.1);
   }
@@ -393,21 +393,25 @@ function build2D(land, canvas) {
 
 // ---------------------------------------------------------------------------------------------------------------- the loop
 let raf = 0, last = 0, onScreen = false;
+// day-olyperf: OlyPerf (olympus/perf.js): the loop rides the ONE shared loop (never while hidden / off screen), lite = ~24 fps + DPR 1.25
+const PF = () => window.OlyPerf || null;
+const nextFrame = (f) => { const P = PF(); return P && P.frame ? P.frame(f, host) : requestAnimationFrame(f); };
+const cancelFrame = (r) => { if (typeof r === 'function') r(); else cancelAnimationFrame(r); };
 const homeEl = document.getElementById('home');
 const live = () => onScreen && !document.hidden && !(homeEl && homeEl.hidden);
 function frame(n) {
   raf = 0; if (!G || !live()) return;
-  if (root.getAttribute('data-fx') === 'low' && last && n - last < 40) { raf = requestAnimationFrame(frame); return; }   // effects Low: ~24 fps
+  if ((root.getAttribute('data-fx') === 'low' || (PF() && PF().tier === 'lite')) && last && n - last < 40) { raf = nextFrame(frame); return; }   // effects Low / lite: ~24 fps
   const dt = last ? Math.min(0.1, (n - last) / 1000) : 0.016; last = n;
   const moving = stepView(dt);
   view.t += dt;
   G.render(view.t);
   need = false;
-  if ((!reduced() && G.kind === '3d') || moving) raf = requestAnimationFrame(frame);
+  if ((!reduced() && G.kind === '3d') || moving) raf = nextFrame(frame);
   else last = 0;
 }
-function wake() { if (G && live() && !raf) { raf = requestAnimationFrame(frame); } }
-function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }
+function wake() { if (G && live() && !raf) { raf = nextFrame(frame); } }
+function stop() { if (raf) cancelFrame(raf); raf = 0; last = 0; }
 
 async function start() {
   if (state.mode !== 'idle') return;
@@ -419,7 +423,8 @@ async function start() {
     let T = null;
     try {
       const probe = document.createElement('canvas');
-      const ok = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+      const pg = probe.getContext('webgl2') || probe.getContext('webgl'), ok = !!pg;
+      try { const lx = pg && pg.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } catch (_) { /* the probe goes with GC */ }   // day-olyperf: no idle probe context
       if (ok) T = await import('./three.module.min.js');
     } catch (_) { T = null; }
     G = null;

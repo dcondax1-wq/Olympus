@@ -70,14 +70,17 @@
         three().then(function (T) { try { build(T); } catch (e) { S.err = String(e && e.message); fallback('build'); } }, function () { fallback('import'); });
       });
     }
+    // day-olyperf: OlyPerf (olympus/perf.js): the loop rides the ONE shared loop (never while hidden / off screen), DPR capped by tier
+    var PF = W.OlyPerf, NEXT = PF && PF.frame ? function (f) { return PF.frame(f, o.sizeEl || box); } : function (f) { return requestAnimationFrame(f); };
     function build(T) {
       try { T.ColorManagement.enabled = false; } catch (e) { /* older three */ }
       cv = o.canvas || D.createElement('canvas');
       if (!cv.parentNode) { cv.className = 's3d-cv'; cv.setAttribute('aria-hidden', 'true'); box.appendChild(cv); }
-      R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      R = new T.WebGLRenderer({ canvas: cv, antialias: !PF || PF.tier === 'full', alpha: true, powerPreference: 'high-performance' });
       try { R.outputColorSpace = T.LinearSRGBColorSpace; } catch (e) { /* older three */ }
       R.setClearColor(0x000000, 0);
-      S.dpr = Math.min(W.devicePixelRatio || 1, (W.innerWidth || 390) <= 500 && (W.devicePixelRatio || 1) > 2.5 ? 1.5 : 2);
+      S.dpr = Math.min(W.devicePixelRatio || 1, (W.innerWidth || 390) <= 500 && (W.devicePixelRatio || 1) > 2.5 ? 1.5 : 2)
+      if (PF) { S.dpr = Math.min(S.dpr, PF.dpr()); PF.on(function () { var nd = Math.min(S.dpr, PF.dpr()); if (nd !== S.dpr) { S.dpr = nd; size(); } }); }
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); fallback('lost'); });
       var k = { T: T, renderer: R, canvas: cv, box: box, still: still, tilt: tilt, W: 1, H: 1, kick: kick,
         dpr: function () { return S.dpr; }, tap: function (fn) { taps.push(fn); } };
@@ -117,11 +120,11 @@
         tilt.tx = Math.max(-1, Math.min(1, e.gamma / 30)); tilt.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 35)); if (S.onScreen) kick();
       }, { passive: true });
     }
-    function kick() { if (sc && R && !raf && S.onScreen && !D.hidden) raf = requestAnimationFrame(frame); }
-    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function kick() { if (sc && R && !raf && S.onScreen && !D.hidden) raf = NEXT(frame); }
+    function stop() { if (raf) { if (typeof raf === 'function') raf(); else cancelAnimationFrame(raf); } raf = 0; }
     function frame(now) {
       raf = 0;
-      if (S.cap && now - lastDraw < 1000 / S.cap - 2) { raf = requestAnimationFrame(frame); return; }
+      if (S.cap && now - lastDraw < 1000 / S.cap - 2) { raf = NEXT(frame); return; }
       lastDraw = now;
       var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
       tilt.x += (tilt.tx - tilt.x) * (still ? 1 : 0.06); tilt.y += (tilt.ty - tilt.y) * (still ? 1 : 0.06);
@@ -139,7 +142,7 @@
         }
       }
       var moving = Math.abs(tilt.tx - tilt.x) > 0.002 || Math.abs(tilt.ty - tilt.y) > 0.002 || (sc.busy && sc.busy());
-      if (S.onScreen && !D.hidden && (still ? (moving || S.frames < 3) : (more || moving))) raf = requestAnimationFrame(frame);
+      if (S.onScreen && !D.hidden && (still ? (moving || S.frames < 3) : (more || moving))) raf = NEXT(frame);
     }
 
     if (W.IntersectionObserver) {

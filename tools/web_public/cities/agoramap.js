@@ -310,8 +310,13 @@ export class AgoraMap {
   _tap(x, y) { this.touched = true; this.touchAt = performance.now(); this.onTap(this.pick(x, y), x, y); }
 
   // ---------------------------------------------------------------- loop
-  start() { if (this.running) return; this.running = true; this.last = 0; const tick = (now) => { if (!this.running) return; this.raf = requestAnimationFrame(tick); this._frame(now); }; this.raf = requestAnimationFrame(tick); }
-  stop() { this.running = false; cancelAnimationFrame(this.raf); }
+  // day-olyperf: the tick rides OlyPerf's ONE shared loop (olympus/perf.js): no callback while the tab is hidden or the map is off screen
+  start() {
+    if (this.running) return; this.running = true; this.last = 0;
+    const P = window.OlyPerf, next = (f) => (P && P.frame ? P.frame(f, this.cv) : requestAnimationFrame(f));
+    const tick = (now) => { if (!this.running) return; this.raf = next(tick); this._frame(now); }; this.raf = next(tick);
+  }
+  stop() { this.running = false; if (typeof this.raf === 'function') this.raf(); else cancelAnimationFrame(this.raf); }
   _frame(now) {
     if (document.hidden) return;
     // olympus2 perf: full speed while you touch or the camera flies; 3 s after the last touch the sea and the boats hold still (decoration) until the next touch

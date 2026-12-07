@@ -79,9 +79,14 @@
         S.rx += ((S.out ? 14 : 0) - 0) * 0; S.ty = 0; S.tx = 0; S.roll = 0;
       }
       apply(); drawStars(now);
-      if (!reduce || f) S.raf = requestAnimationFrame(frame);
+      // day-olyperf: lite (OlyPerf: this phone could not hold 45 fps) = once the stage has eased home and nothing is held or flying,
+      // the stars hold still until the next touch / tilt; full keeps the drift. The loop rides OlyPerf's shared loop (never off screen).
+      var rest = PF && PF.tier !== 'full' && !f && !S.drag && Math.abs(S.tz - S.z) < .002 && Math.abs(S.trx - S.rx) < .02 && Math.abs(S.try_ - S.ry) < .02;
+      if ((!reduce && !rest) || f) S.raf = NEXT(frame);
     }
-    function kick() { if (!S.raf && S.vis && !D.hidden) S.raf = requestAnimationFrame(frame); }
+    var PF = window.OlyPerf, NEXT = PF && PF.frame ? function (fn) { return PF.frame(fn, box); } : function (fn) { return requestAnimationFrame(fn); };
+    if (PF) PF.on(function () { kick(); });
+    function kick() { if (!S.raf && S.vis && !D.hidden) S.raf = NEXT(frame); }
 
     function go(f) {
       var url = f.url, W = window.OLYMPUS_WARP;

@@ -1,5 +1,7 @@
 // ATHENS entry: adds the "Enter Athens" buttons to Cities and opens the metropolis on demand (nothing heavy loads until then).
 // #athens or ?athens=1 opens it directly. Read-only scenery: no order, no trade.
+// day-olyperf: the world's frame loop rides OlyPerf's ONE shared loop (olympus/perf.js): no callback at all while the tab is hidden
+const nextFrame = (f) => { const P = window.OlyPerf; return P && P.frame ? P.frame(f) : requestAnimationFrame(f); };
 let session = null;
 const O = () => window.OLYMPUS || null;
 
@@ -28,14 +30,14 @@ export async function openAthens() {
     window.__athens = { scene, ui, nest: ui.nest, calls: () => scene.calls, tris: () => scene.trisDrawn, houses: scene.houseCount, tier };
     addEventListener('resize', onResize);
     const loop = (now) => {
-      if (session.closed) return; session.raf = requestAnimationFrame(loop);
+      if (session.closed) return; session.raf = nextFrame(loop);
       if (document.hidden) return;
       const gap = Math.max(O() && O().frameGap ? O().frameGap() : 0, tier === 'low' ? 33 : 0);
       if (now - session.last < gap) return;
       const dt = Math.min(.1, (now - (session.last || now)) / 1000); session.last = now;
       scene.frame(dt, now / 1000); ui.frame();
     };
-    session.raf = requestAnimationFrame(loop);
+    session.raf = nextFrame(loop);
   } catch (err) {
     // no WebGL: the map and the jump list still work
     ui.root.classList.add('nogl', 'bigmap'); ui.root.querySelector('#athLoad')?.remove(); ui.drawStatic(); ui.drawMini();

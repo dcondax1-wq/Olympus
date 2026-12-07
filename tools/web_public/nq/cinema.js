@@ -14,7 +14,9 @@
   var THREE_URL = new URL('../jarvis/three.module.min.js', SRC).href;
   var q = function (s) { return box.querySelector(s); };
   var still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* motion ok */ }
-  var O = window.OLYMPUS, flat = false;
+  var O = window.OLYMPUS, flat = false, PF = window.OlyPerf;   // OlyPerf (olympus/perf.js): shared loop, DPR cap, tier
+  // the frame loop rides OlyPerf's ONE shared loop (no frame while hidden or while the film set is off screen); plain rAF without it
+  var RAF = PF && PF.frame ? function (f) { return PF.frame(f, box); } : function (f) { return requestAnimationFrame(f); };
   try { if (O && O.fx && O.fx() === 'off') flat = true; if (O && O.lite && O.lite()) flat = true; } catch (e) { /* kit missing */ }
   try { if (localStorage.getItem('jfx') === 'off') flat = true; } catch (e) { /* private mode */ }
   var QS = ''; try { QS = new URLSearchParams(location.search).get('cine') || ''; } catch (e) { /* old */ }
@@ -211,7 +213,7 @@
     if (GL) { GL.data(c); kick(); return; }
     if (FB) { FB.data(c); return; }
   }
-  function kick() { if (GL && !raf && S.onScreen && !document.hidden) raf = requestAnimationFrame(GL.frame); }
+  function kick() { if (GL && !raf && S.onScreen && !document.hidden) raf = RAF(GL.frame); }
 
   function start() {
     if (start.done) return; start.done = 1;
@@ -247,8 +249,8 @@
 
   function build(T) {
     try { T.ColorManagement.enabled = false; } catch (e) { /* older three */ }
-    var cv = q('#cineGl'), W = 1, H = 1, DPR = Math.min(window.devicePixelRatio || 1, 2);
-    var r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    var cv = q('#cineGl'), W = 1, H = 1, DPR = PF ? PF.dpr() : Math.min(window.devicePixelRatio || 1, 2);
+    var r = new T.WebGLRenderer({ canvas: cv, antialias: !PF || PF.tier === 'full', alpha: false, powerPreference: 'high-performance' });
     try { r.outputColorSpace = T.LinearSRGBColorSpace; } catch (e) { /* older three */ }
     r.setClearColor(0x050308);
     var scene3 = new T.Scene(); scene3.fog = new T.FogExp2(0x07040c, 0.085);
@@ -399,11 +401,15 @@
       var x = (v.x * 0.5 + 0.5) * W + ox, y = (-v.y * 0.5 + 0.5) * H + oy, w = e._w || (e._w = e.offsetWidth);
       e.style.transform = 'translate(' + Math.max(10, Math.min(W - 10 - w, x)).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
     }
-    var last = performance.now(), fpsN = 0, fpsT = last, settle = 0, orbit = new T.Vector3();
+    var last = performance.now(), fpsN = 0, fpsT = last, settle = 0, orbit = new T.Vector3(), lastDraw = 0, calm = false;
+    // day-olyperf: once the intro is over and nothing flies, the ambient drift draws at 30 fps (same look, half the GPU work)
+    if (PF) PF.on(function () { var d = PF.dpr(); if (d !== DPR) { DPR = d; size(); } else kick(); });
     function frame(now) {
       raf = 0;
+      if (calm && now - lastDraw < 32 && S.onScreen && !document.hidden) { raf = RAF(frame); return; }
+      lastDraw = now;
       var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
-      fpsN++; if (now - fpsT > 1000) { S.fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; if (S.fps < 28 && DPR > 1) { DPR = 1; size(); } }
+      fpsN++; if (now - fpsT > 1000) { S.fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; if (S.fps < (calm ? 18 : 28) && DPR > 1) { DPR = 1; size(); } }
       var k = still ? 1 : 1 - Math.pow(0.0009, dt);
       camPos.lerp(tgtPos, k * 0.9); camLook.lerp(tgtLook, k * 0.9); yaw += (tyaw - yaw) * (still ? 1 : 0.08);
       var intro = still ? 0 : Math.max(0, 1 - t / 2.4), ie = intro * intro * (3 - 2 * intro);
@@ -432,8 +438,10 @@
       S.frames++;
       // keep running while anything moves; a still scene stops after it settles (reduced motion: a few frames only)
       var moving = camPos.distanceTo(tgtPos) > 0.002 || Math.abs(tyaw - yaw) > 0.001 || (!still && t < 3);
-      settle = moving ? 0 : settle + 1;
-      if (S.onScreen && !document.hidden && (!still || settle < 3)) raf = requestAnimationFrame(frame);
+      settle = moving ? 0 : settle + 1; calm = !moving && S.focus < 0;
+      // lite (this phone could not hold 45 fps): once the camera rests the film set holds still (a tap, a zoom or new data wakes it)
+      var rest = still || (PF && PF.tier !== 'full' && calm && t > 3);
+      if (S.onScreen && !document.hidden && (!rest || settle < 3)) raf = RAF(frame);
     }
     return { frame: frame, fly: fly, data: function (c) { setData(c); if (S.focus >= 0) fly(S.focus); else fly(S.zoom ? -2 : -1); }, renderer: r };
   }

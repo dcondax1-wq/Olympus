@@ -467,7 +467,7 @@ export async function create(canvas, regions, cfg) {
   }
   const size = () => {
     const w = canvas.clientWidth || 390, h = canvas.clientHeight || 420;
-    const dpr = q === 0 ? Math.min(2, window.devicePixelRatio || 1) : q === 1 ? Math.min(1.25, window.devicePixelRatio || 1) : 1;
+    const dpr = q === 0 ? Math.min(2, window.devicePixelRatio || 1, window.OlyPerf ? window.OlyPerf.dpr() : 9) : q === 1 ? Math.min(1.25, window.devicePixelRatio || 1) : 1;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 50 : 42; cam.updateProjectionMatrix();
     const was = homeRad; homeRad = fit(); if (!sel) want.rad = Math.max(RMIN, Math.min(RMAX, want.rad * homeRad / was));
@@ -531,13 +531,15 @@ export async function create(canvas, regions, cfg) {
   let raf = 0, last = performance.now(), t0 = last, slow = 0, frames = 0, visible = document.visibilityState !== 'hidden', onScreen = true, need = true, ema = 16;
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { onScreen = es.some((x) => x.isIntersecting); kick(); }) : null; if (io) io.observe(canvas);
   const vis = () => { visible = document.visibilityState !== 'hidden'; if (visible) last = performance.now(); kick(); }; document.addEventListener('visibilitychange', vis);
-  function kick() { need = true; if (!raf && visible && onScreen) raf = requestAnimationFrame(frame); }
+  // day-olyperf: the loop rides OlyPerf's ONE shared loop (olympus/perf.js; never while hidden / off screen), plain rAF without it
+  const nextFrame = (f) => (window.OlyPerf && window.OlyPerf.frame ? window.OlyPerf.frame(f, canvas) : requestAnimationFrame(f));
+  function kick() { need = true; if (!raf && visible && onScreen) raf = nextFrame(frame); }
   const ringQ = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), nrm = new THREE.Vector3();
   function frame(now) {
     raf = 0;
     if (!visible || !onScreen) return;
     const dt = Math.min(0.1, (now - last) / 1000), time = (now - t0) / 1000;
-    if (q >= 3 && now - last < 30 && !need) { raf = requestAnimationFrame(frame); return; }
+    if (q >= 3 && now - last < 30 && !need) { raf = nextFrame(frame); return; }
     if (frames > 20) ema += ((now - last) - ema) * 0.08;
     if (!pinned && frames > 40 && intro.t0 >= 0 && time - intro.t0 > intro.dur) {
       if (ema > 120 && q < 3) { setQ(3); ema = 33; slow = 0; }
@@ -577,7 +579,7 @@ export async function create(canvas, regions, cfg) {
     if (C.onFrame) C.onFrame();
     need = false;
     const moving = Math.abs(want.th - cur.th) + Math.abs(want.ph - cur.ph) + Math.abs(want.rad - cur.rad) + cur.t.distanceTo(want.t) > 0.002;
-    if (!C.reduce || moving || drag || pinch) raf = requestAnimationFrame(frame);
+    if (!C.reduce || moving || drag || pinch) raf = nextFrame(frame);
   }
   try { if (renderer.compileAsync) { cam.position.set(0, 0, cur.rad); cam.lookAt(cur.t); await Promise.race([renderer.compileAsync(scene, cam), new Promise((r) => setTimeout(r, 4000))]); } } catch (_) { /* compiled on the first frame */ }
   last = performance.now(); t0 = last;
@@ -595,7 +597,7 @@ export async function create(canvas, regions, cfg) {
     stats() { const nDrawn = q >= 3 ? Math.min(NLOW, B.n) : B.n; return { three: THREE.REVISION, tier: tierOf(), quality: ['hq', 'hq-dpr', 'nobloom', 'low'][q], bloom: q < 2, soft, neurons: nDrawn, particles: nDrawn,
       synapses: PA.paths, tracts: tractList.length * 2, dust: ND, calls: sceneCalls, layers: 6, dpr: renderer.getPixelRatio(), dof: 0, ema: Math.round(ema * 10) / 10, frames, sel,
       intro: Math.round(U.uIntro.value * 100) / 100, live, zoom: Math.round(cur.rad * 100) / 100 }; },
-    dispose() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', vis); canvas.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel);
+    dispose() { if (typeof raf === 'function') raf(); else cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); document.removeEventListener('visibilitychange', vis); canvas.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel);
       for (const r of [rtScene, ...BL, ...BT]) r && r.dispose(); for (const o of [occ, dust, glows, pts, paths, ring]) { o.geometry.dispose(); o.material.dispose(); } renderer.dispose(); },
   };
 }
