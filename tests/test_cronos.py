@@ -486,6 +486,29 @@ def _cron_ok(expr):
     return len(f) == 5 and all(x.replace("*", "").replace(",", "").replace("-", "").replace("/", "").isdigit() or x == "*" for x in f)
 
 
+def test_seed(tmp):
+    """ASC-097 (2026-12-07): a fresh cloud checkout seeds status.json from the published copy, and every run says published true."""
+    src = os.path.join(tmp, "seed_src.json")
+    wjson(src, {"v": 1, "published": True, "tasks": {"tree": {"ok": True, "inputs": {"fp": "abc"}}, "fates": {"ok": False, "error": "old"}}})
+    url = "file:///" + src.replace(os.sep, "/").lstrip("/")
+    out = os.path.join(tmp, "seed_out")
+    quiet = lambda *a: None  # noqa: E731
+    check("p. seed: an empty out folder takes the published task log (weekly entries survive a nightly-only run)",
+          run.seed_status(out, url, echo=quiet) and sorted(rjson(run.status_path(out))["tasks"]) == ["fates", "tree"])
+    wjson(run.status_path(out), {"v": 1, "tasks": {"mine": {}}})
+    check("p. seed: an existing status.json is never overwritten", not run.seed_status(out, url, echo=quiet) and list(rjson(run.status_path(out))["tasks"]) == ["mine"])
+    bad = os.path.join(tmp, "seed_bad.json")
+    wjson(bad, {"v": 1, "tasks": None})
+    out2 = os.path.join(tmp, "seed_out2")
+    check("p. seed: a published copy with no task log (the 'No job log yet' placeholder) or an unreachable url seeds nothing",
+          not run.seed_status(out2, "file:///" + bad.replace(os.sep, "/").lstrip("/"), echo=quiet)
+          and not run.seed_status(out2, "file:///no/such/file.json", echo=quiet) and not os.path.exists(run.status_path(out2)))
+    now = ts(2026, 12, 7, 23, 7)
+    st = run.run(["fates"], out2, now=now, runners={"fates": _writer(now)}, echo=quiet)
+    check("p. a run writes published: true into status.json (the site's EMPTY_STATUS says false)",
+          st.get("published") is True and rjson(run.status_path(out2)).get("published") is True)
+
+
 def test_workflows():
     try:
         import yaml  # noqa: F401
@@ -557,6 +580,7 @@ def main():
         test_fresh()
         test_site(tmp)
         test_optional(tmp)
+        test_seed(tmp)
         test_workflows()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

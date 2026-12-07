@@ -19,6 +19,8 @@ def main(argv=None) -> int:
     ap.add_argument("--saver", choices=("auto", "on", "off"), default="auto",
                     help="skip the heavy tasks in Actions saver mode (auto: the dashboard branch's budget.json)")
     ap.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY", ""), help="append a Markdown log here")
+    ap.add_argument("--seed-url", default="", help="when <out> has no status.json yet, start from this published copy (the site's cronos/status.json), "
+                                                   "so a nightly-only run keeps the weekly tasks' entries")
     ap.add_argument("--strict", action="store_true", help="exit 1 when a task failed (default: always 0, failures are in status.json)")
     a = ap.parse_args(argv)
     if a.list:
@@ -32,6 +34,8 @@ def main(argv=None) -> int:
             registry.get(n)
     else:
         names = list(registry.GROUPS["all" if a.all else a.group])
+    if a.seed_url:
+        run.seed_status(a.out, a.seed_url)
     saver = a.saver == "on" or (a.saver == "auto" and run.saver_mode())
     st = run.run(names, a.out, force=a.force, saver=saver)
     if a.summary:

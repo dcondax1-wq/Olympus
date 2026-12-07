@@ -275,3 +275,52 @@ AREAS["factory"].append("registry")                                       # tool
    around that with a shell write; the DECAY.md text (verdict paragraph + tables) is in the day-ascC hand-back, ready to paste, and
    the same verdict is `decay.json["verdict"]`. Preview of the fan chart (not in the repo): scratchpad `previews/asc/C_01_forward_fans.png`.
    When the PC's real fills for Oct 15 - Dec 4 are in, append them as forward trades and re-run (the twin is not broker fills).
+
+## day-ascD
+Branch `day-ascD` (base pc 044a7f543), committed, not pushed. No bot / live code, no sw.js, no APPS table touched. New files are tools + tests + one report.
+
+1. **ASC-124 history scan** (`tools/history_scan.py`, `tests/test_history_scan.py`, report `research/ops/history_scan.md`). One command:
+   `python -X utf8 tools/history_scan.py` (about 5 min on the full history, reads the object store, works on a sparse checkout; `--since N` for a quick run).
+   Result on 6,980 commits / 14.4 M added lines: **0 looks-live credentials, nothing to rotate**; 163 fixture hits (all under tests/ or marked
+   fake; private-key hits there are header lines only); 55 identity hits to judge (all masked): 12 broker account ids (all in files no longer at
+   HEAD, Oct 25-Nov 10), 1 tailnet name + 1 Tailscale address + 7 personal folder paths (all gone from HEAD), 34 e-mail strings (29 still at HEAD, in
+   agency lead files, workflow / helper scripts, a patch and update_source.json; not individually classified, listed masked with file + commits in the report). The commit author e-mails (3 non-noreply) are git
+   metadata. Lead: before the private flip read the "Identity" table once; no rotation is needed. Making the repo private does not erase old clones.
+   Re-run right before the flip (same command; exit code 1 only if a looks-live credential appears).
+2. **ASC-097 CRONOS revive** (`tools/cronos/run.py`, `__main__.py`, `tests/test_cronos.py` +4 checks, `docs/CRONOS.md` section). Measured in a full
+   checkout: `python -X utf8 -m tools.cronos --group nightly --out pub` = FATES 168 s, ODEON 3 s, PANTHEON 4 s, **~3 min, all 3 ok**, ~1 MB.
+   What was broken: (a) nothing in the home repo runs the workflows, and `tools/cronos/site.py` only reads branches in GitHub Actions, so the
+   published `cronos/status.json` says `published:false, tasks:null`; (b) a fresh cloud checkout has no previous `status.json`, so a nightly-only run
+   would drop the weekly tasks' entries. Fixes: `--seed-url` (seeds status.json from the published copy), `status.json` now carries `published: true`.
+   A sparse checkout fails FATES / ODEON / PANTHEON (missing `data/`, `research/`): the scheduled task must use a FULL clone of Olympus `pc`.
+   **Scheduled task, every weeknight after the CME close (~23:30 ET; cron `CRON_TZ=America/New_York 30 23 * * 1-5`), exact commands:**
+   ```
+   cd /home/user/olympus && git fetch -q origin pc && git checkout -q -B pc origin/pc
+   python -X utf8 -m tools.cronos --group nightly --out pub --seed-url https://dcondax1-wq.github.io/cronos/status.json
+   rm -rf /tmp/cronos_dir && mkdir -p /tmp/cronos_dir && ln -s "$PWD/pub" /tmp/cronos_dir/cronos
+   CRONOS_DIR=/tmp/cronos_dir python tools/gh_publish.py | tail -3
+   ```
+   Needs the Pages clone from the publish-site skill (`add_repo dcondax1-wq/dcondax1-wq.github.io access=push`, clone to
+   /home/user/dcondax1-wq.github.io). gh_publish is capped at 6 publishes a day and skips when nothing changed. Sundays add a second task with
+   `--group weekly` instead of nightly (tree + prometheus, up to 30 min each, skipped when their inputs did not change). A task failure is in
+   `pub/cronos/status.json` (card goes amber), the run still publishes. Check after the first run: `https://dcondax1-wq.github.io/cronos/status.json`
+   shows `published:true` and today's `last_run_t` for fates, odeon, pantheon. Verified here: the three real tasks + `site.apply` with CRONOS_DIR
+   (fates / odeon / pantheon cards "fresh"); NOT run here: the final `gh_publish.py` push (no Pages clone in this sandbox).
+   Optional later: an ODEON that sees the PC's newest bars needs `git fetch origin heartbeat` first (it works without, reels just lack the newest bars).
+3. **ASC-115 STATE compaction** (`tools/state_compact.py`, `tests/test_state_budget.py`). NOT applied to STATE.md. Today STATE.md = 164,993 B;
+   `python tools/state_compact.py --dry-run` (dated sections only: moves 23 of 24 -> 129,923 B because 'Live now' + 'Recent findings' alone are 95 KB);
+   `--dry-run --deep` (also moves the 158 oldest dated bullet items of Live now / Recent findings / Built waiting) -> **26,564 B**. The remaining
+   gap to 20 KB is the owner-facing standing sections themselves (head 3.3 K + Waiting 6.7 K + Next 2.9 K + Known reds 2.7 K + Pointers 4.5 K = 20 K),
+   so 20 KB needs a hand trim of those, or call the budget 28 KB. At landing: `python tools/state_compact.py --apply --deep` (history goes to
+   `docs/STATE_HISTORY.md`, verbatim, newest block on top; second run is a no-op). Then, if wanted, add `tests.test_state_budget --strict` (hard limit
+   30,000 B) to `tests/smoke.py` (lead's file, not edited here; without `--strict` the test only checks the tool and never fails on size).
+4. **ASC-068 roll report** (`tools/roll_report.py`, `tests/test_roll_report.py` 18 checks on fixtures: clean Dec 10 roll, old-contract order, chart
+   still on 12-26, ~250-pt gap, thin / partial / missing bundles, the past Sep 2026 roll). After Dec 10 17:05 ET the PC packs the day bundle; on
+   Fri Dec 11 evening (second session in) run in a cloud session: `python tools/data_pull.py && python -X utf8 tools/roll_report.py --days data/pc_days --roll 2026-12-10 --sessions 2 --board`
+   (exit 0 VERIFIED, 1 NOT VERIFIED with the failing check named, 2 WAITING; `--board` posts the one line as a Board note; `--json` for machines).
+   Before 17:05 ET Dec 10 / 11 it says WAITING. Add `AREAS["pc"]` entries for `history_scan`, `roll_report`, `state_budget` in `tests/run_area.py` (lead's file).
+
+Tests (all in the sparse worktree unless noted): `tests.test_history_scan` 11/11, `tests.test_roll_report` 18/18, `tests.test_state_budget` 14/14,
+`tests.test_cronos` 99/100 here (the 1 fail = "weekly inputs exist", needs `data/NQ_5m.csv`, absent in the sparse checkout; same at base) and 103/103
+in a full-data overlay, `tests.test_repo_secrets` 13/14 (b. "git author email" fails identically at base), smoke 9/11 (test_no_yahoo and
+test_atlas_deep: FileNotFoundError from the sparse checkout, not touched files).
