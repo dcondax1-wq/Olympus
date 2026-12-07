@@ -1,0 +1,197 @@
+{
+ "asof": "2026-12-07",
+ "what": "Bayesian edge tracker (monitor only): posterior of the mean net R per trade; $ at $800 risk a trade",
+ "method": "Normal-Inverse-Gamma prior from the 2021-10..2026-10-14 backtest worth k0 trades; Student-t posterior; Bayesian-bootstrap skew check; k0 = smallest of 10/20/30/50/100 with <= 5% false alarms on 2026-like sequences (1000 runs x 60 trades, burn-in 5)",
+ "forward_source": "research/handoff/2026-12-07/of/lit_atlas_sep_nov.json after 2026-10-14 = backtest twin on the bars after the prior window (not broker fills); no per-trade live ledger in this checkout",
+ "strategies": {
+  "LIT": {
+   "prior": {
+    "trades": 631,
+    "from": "2021-11-09",
+    "to": "2026-10-14",
+    "mean_r": 0.159,
+    "sd_r": 1.787,
+    "skew": 2.151,
+    "k0": 50,
+    "p_pos_prior_only": 0.733,
+    "mean_r_2026": 0.805,
+    "mean_r_2021_25": 0.007
+   },
+   "forward": {
+    "trades": 7,
+    "from": "2026-10-26",
+    "to": "2026-11-16",
+    "sum_r": -4.176,
+    "mean_r": -0.597
+   },
+   "posterior": {
+    "mean_r": 0.066,
+    "lo80_r": -0.226,
+    "hi80_r": 0.358,
+    "p_edge_pos": 0.614,
+    "usd_per_trade": 53,
+    "usd_per_trade_lo80": -181,
+    "usd_per_trade_hi80": 286,
+    "trades_per_month_backtest": 10.67,
+    "usd_per_month_at_800_risk": 562
+   },
+   "skew_check_bootstrap": {
+    "mean": 0.063,
+    "lo80": -0.205,
+    "hi80": 0.356,
+    "p_pos": 0.574
+   },
+   "calibration": [
+    {
+     "k0": 10,
+     "false_alarm": 0.266,
+     "stays_positive": 0.734,
+     "bad_crossed_share": 0.864,
+     "bad_median_delay": 4,
+     "good_end_p_pos_median": 0.992,
+     "bad_end_p_pos_median": 0.557
+    },
+    {
+     "k0": 20,
+     "false_alarm": 0.171,
+     "stays_positive": 0.829,
+     "bad_crossed_share": 0.754,
+     "bad_median_delay": 9,
+     "good_end_p_pos_median": 0.991,
+     "bad_end_p_pos_median": 0.596
+    },
+    {
+     "k0": 30,
+     "false_alarm": 0.09,
+     "stays_positive": 0.91,
+     "bad_crossed_share": 0.655,
+     "bad_median_delay": 14,
+     "good_end_p_pos_median": 0.991,
+     "bad_end_p_pos_median": 0.629
+    },
+    {
+     "k0": 50,
+     "false_alarm": 0.027,
+     "stays_positive": 0.973,
+     "bad_crossed_share": 0.456,
+     "bad_median_delay": 25,
+     "good_end_p_pos_median": 0.991,
+     "bad_end_p_pos_median": 0.682
+    },
+    {
+     "k0": 100,
+     "false_alarm": 0.002,
+     "stays_positive": 0.998,
+     "bad_crossed_share": 0.134,
+     "bad_median_delay": 43,
+     "good_end_p_pos_median": 0.991,
+     "bad_end_p_pos_median": 0.774
+    }
+   ],
+   "picked": {
+    "k0": 50,
+    "false_alarm": 0.027,
+    "stays_positive": 0.973,
+    "bad_crossed_share": 0.456,
+    "bad_median_delay": 25,
+    "good_end_p_pos_median": 0.991,
+    "bad_end_p_pos_median": 0.682
+   }
+  },
+  "ATLAS": {
+   "prior": {
+    "trades": 1288,
+    "from": "2021-10-19",
+    "to": "2026-10-13",
+    "mean_r": 0.153,
+    "sd_r": 2.093,
+    "skew": 2.436,
+    "k0": 50,
+    "p_pos_prior_only": 0.696,
+    "mean_r_2026": 0.834,
+    "mean_r_2021_25": 0.054
+   },
+   "forward": {
+    "trades": 20,
+    "from": "2026-10-20",
+    "to": "2026-11-20",
+    "sum_r": 10.726,
+    "mean_r": 0.536
+   },
+   "posterior": {
+    "mean_r": 0.262,
+    "lo80_r": -0.091,
+    "hi80_r": 0.616,
+    "p_edge_pos": 0.83,
+    "usd_per_trade": 210,
+    "usd_per_trade_lo80": -73,
+    "usd_per_trade_hi80": 493,
+    "trades_per_month_backtest": 21.54,
+    "usd_per_month_at_800_risk": 4519
+   },
+   "skew_check_bootstrap": {
+    "mean": 0.254,
+    "lo80": -0.071,
+    "hi80": 0.612,
+    "p_pos": 0.825
+   },
+   "calibration": [
+    {
+     "k0": 10,
+     "false_alarm": 0.246,
+     "stays_positive": 0.754,
+     "bad_crossed_share": 0.861,
+     "bad_median_delay": 3,
+     "good_end_p_pos_median": 0.993,
+     "bad_end_p_pos_median": 0.607
+    },
+    {
+     "k0": 20,
+     "false_alarm": 0.151,
+     "stays_positive": 0.849,
+     "bad_crossed_share": 0.763,
+     "bad_median_delay": 6,
+     "good_end_p_pos_median": 0.992,
+     "bad_end_p_pos_median": 0.633
+    },
+    {
+     "k0": 30,
+     "false_alarm": 0.083,
+     "stays_positive": 0.917,
+     "bad_crossed_share": 0.662,
+     "bad_median_delay": 10,
+     "good_end_p_pos_median": 0.991,
+     "bad_end_p_pos_median": 0.655
+    },
+    {
+     "k0": 50,
+     "false_alarm": 0.017,
+     "stays_positive": 0.983,
+     "bad_crossed_share": 0.509,
+     "bad_median_delay": 19,
+     "good_end_p_pos_median": 0.99,
+     "bad_end_p_pos_median": 0.691
+    },
+    {
+     "k0": 100,
+     "false_alarm": 0.0,
+     "stays_positive": 1.0,
+     "bad_crossed_share": 0.181,
+     "bad_median_delay": 37,
+     "good_end_p_pos_median": 0.988,
+     "bad_end_p_pos_median": 0.759
+    }
+   ],
+   "picked": {
+    "k0": 50,
+    "false_alarm": 0.017,
+    "stays_positive": 0.983,
+    "bad_crossed_share": 0.509,
+    "bad_median_delay": 19,
+    "good_end_p_pos_median": 0.99,
+    "bad_end_p_pos_median": 0.691
+   }
+  }
+ },
+ "readout": "LIT: 7 forward trades (-4.2R) on top of a backtest prior worth 50 trades -> P(edge > 0) 61% (prior alone 73%), mean +0.07R a trade = +$53 at $800 risk (80%: -$181 to +$286). ATLAS: 20 forward trades (+10.7R) on top of a backtest prior worth 50 trades -> P(edge > 0) 83% (prior alone 70%), mean +0.26R a trade = +$210 at $800 risk (80%: -$73 to +$493). How fast it notices: if trades turn 2021-25-like, the LIT read drops below 50% in 46% of 60-trade runs (median 25 trades), ATLAS in 51% (median 19); on 2026-like trades it wrongly drops below 50% in 3% / 2% of runs. Monitor only: the 2021-25 backtest itself averages +0.01R (LIT) and +0.05R (ATLAS) a trade, so 'edge gone' looks like a slow slide to ~50%, not a sharp break. Forward trades are the backtest twin, not broker fills."
+}
