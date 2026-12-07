@@ -1,0 +1,97 @@
+/* OLYMPUS HQ (day-olyworld 2026-12-07): black, metal, blue, violet, gold. The scene is the canvas; everything here is the glass on top. */
+:root {
+  --wd-bg: #03050a; --wd-ink: #eaf0ff; --wd-dim: #9aa8c6; --wd-gold: #ffcf7a; --wd-blue: #6fb2ff; --wd-violet: #a48bff;
+  --wd-glass: rgba(8, 12, 24, 0.62); --wd-line: rgba(150, 180, 255, 0.18); --wd-up: #7df0b4; --wd-down: #ff7a7a; --wd-warn: #ffbf5a;
+  --wd-safe-t: env(safe-area-inset-top, 0px); --wd-safe-b: env(safe-area-inset-bottom, 0px);
+}
+html, body { margin: 0; height: 100%; background: var(--wd-bg); color: var(--wd-ink); overflow: hidden; overscroll-behavior: none;
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.wd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wd { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(120% 80% at 50% 70%, #0d1426 0%, #05070e 55%, #020308 100%); }
+#wdCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+html.wd-boot #wdCanvas { opacity: 0; }
+#wdCanvas { transition: opacity 0.9s ease; }
+
+/* the top bar */
+.wd-hud { position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+  padding: calc(var(--wd-safe-t) + 10px) 14px 26px; background: linear-gradient(180deg, rgba(2, 4, 10, 0.86), rgba(2, 4, 10, 0.5) 60%, rgba(2, 4, 10, 0)); pointer-events: none; }
+.wd-hud > * { pointer-events: auto; }
+.wd-title { flex: 1; min-width: 0; text-align: center; }
+.wd-title b { display: block; font-size: 15px; letter-spacing: 0.32em; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(120, 170, 255, 0.55); }
+.wd-title b i { font-style: normal; color: var(--wd-gold); letter-spacing: 0.2em; }
+.wd-title span { display: block; font-size: 12px; color: var(--wd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.wd-title span[data-tone="up"] { color: var(--wd-up); } .wd-title span[data-tone="warn"] { color: var(--wd-warn); } .wd-title span[data-tone="down"] { color: var(--wd-down); }
+.wd-btn { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--wd-line);
+  background: var(--wd-glass); color: var(--wd-ink); font: 600 13px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.wd-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.wd-btn:active { transform: scale(0.96); }
+
+/* the landmark tags: a glass pill on a thin light line down to the building */
+.wd-tags { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.wd-tag { position: absolute; left: 0; top: 0; display: block; min-width: 92px; max-width: 168px; padding: 6px 10px 7px; border-radius: 12px; text-align: left;
+  border: 1px solid rgba(160, 190, 255, 0.28); background: linear-gradient(180deg, rgba(14, 22, 44, 0.78), rgba(6, 10, 22, 0.72)); color: var(--wd-ink);
+  font: inherit; cursor: pointer; pointer-events: auto; will-change: transform, opacity; transition: opacity 0.25s ease;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 22px rgba(90, 150, 255, 0.18); visibility: hidden; }
+.wd-tag[data-on="1"] { visibility: visible; }
+.wd-tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: var(--lead, 14px); background: linear-gradient(180deg, rgba(160, 200, 255, 0.8), rgba(160, 200, 255, 0)); }
+.wd-tag::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--wd-gold), transparent); opacity: 0.8; }
+.wd-tag-n { display: block; font-size: 9.5px; letter-spacing: 0.16em; color: var(--wd-gold); font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.wd-tag-n em { font-style: normal; color: var(--wd-dim); letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
+.wd-tag-v { display: block; font-size: 18px; font-weight: 750; letter-spacing: -0.01em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(120, 180, 255, 0.5); }
+.wd-tag-v[data-tone="up"] { color: var(--wd-up); } .wd-tag-v[data-tone="down"] { color: var(--wd-down); } .wd-tag-v[data-tone="warn"] { color: var(--wd-warn); }
+.wd-tag-s { display: block; font-size: 10.5px; color: var(--wd-dim); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-tag[data-wait="1"] .wd-tag-v { font-size: 12px; font-weight: 600; color: var(--wd-dim); text-shadow: none; }
+.wd-tag:active { transform: scale(0.97); }
+
+/* the intro title card */
+.wd-intro { position: absolute; left: 0; right: 0; top: 38%; z-index: 4; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
+.wd-intro.on { opacity: 1; }
+.wd-intro b { display: block; font-size: 34px; font-weight: 300; letter-spacing: 0.42em; padding-left: 0.42em; color: #fff; text-shadow: 0 0 30px rgba(110, 170, 255, 0.8); }
+.wd-intro span { display: block; margin-top: 6px; font-size: 12px; letter-spacing: 0.6em; padding-left: 0.6em; color: var(--wd-gold); }
+.wd-intro small { display: block; margin-top: 12px; font-size: 12px; color: var(--wd-dim); letter-spacing: 0.04em; }
+.wd-skip { position: absolute; left: 50%; bottom: calc(var(--wd-safe-b) + 26px); z-index: 6; transform: translateX(-50%); height: 36px; padding: 0 20px; border-radius: 18px;
+  border: 1px solid var(--wd-line); background: var(--wd-glass); color: var(--wd-ink); font: 600 13px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.1em; }
+
+.wd-legend { position: absolute; left: 0; right: 0; bottom: calc(var(--wd-safe-b) + 12px); z-index: 2; margin: 0; padding: 0 16px; text-align: center; font-size: 11.5px;
+  color: rgba(190, 205, 235, 0.72); text-shadow: 0 1px 6px #000; pointer-events: none; transition: opacity 0.4s; }
+html.wd-intro-on .wd-legend, html.wd-intro-on .wd-tags { opacity: 0; }
+.wd-tags { transition: opacity 0.6s ease; }
+
+/* the Gateway's list: every place */
+.wd-list { position: absolute; left: 10px; right: 10px; bottom: calc(var(--wd-safe-b) + 10px); z-index: 7; max-height: 72%; overflow: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 22px; border: 1px solid var(--wd-line); background: rgba(6, 9, 20, 0.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 -10px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(110, 140, 255, 0.12); padding: 6px 0 10px; }
+.wd-list header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; }
+.wd-list h2 { margin: 0; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--wd-gold); font-weight: 700; }
+.wd-x { width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--wd-line); background: transparent; color: var(--wd-ink); font-size: 20px; line-height: 1; }
+.wd-list ul { list-style: none; margin: 0; padding: 0 8px; }
+.wd-list li a { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px 10px; border-radius: 14px; color: var(--wd-ink); text-decoration: none; }
+.wd-list li a:active { background: rgba(120, 150, 255, 0.12); }
+.wd-list li + li a { border-top: 1px solid rgba(150, 180, 255, 0.08); }
+.wd-pl-n { font-weight: 650; font-size: 15px; }
+.wd-pl-n em { font-style: normal; font-size: 10px; letter-spacing: 0.16em; color: var(--wd-gold); margin-right: 6px; text-transform: uppercase; }
+.wd-pl-j { grid-column: 1; font-size: 12px; color: var(--wd-dim); }
+.wd-pl-v { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+.wd-pl-v small { display: block; font-weight: 500; font-size: 10.5px; color: var(--wd-dim); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-pl-v[data-tone="up"] { color: var(--wd-up); } .wd-pl-v[data-tone="down"] { color: var(--wd-down); } .wd-pl-v[data-tone="warn"] { color: var(--wd-warn); }
+.wd-pl-v[data-wait="1"] { color: var(--wd-dim); font-weight: 500; font-size: 12px; }
+.wd-more { margin-top: 6px !important; padding-top: 6px !important; border-top: 1px solid var(--wd-line) !important; }
+.wd-more li a { padding: 8px 10px; }
+.wd-note { margin: 8px 18px 0; font-size: 11px; color: var(--wd-dim); }
+
+/* the portal: a ring of light opens from the landmark and swallows the screen */
+.wd-portal { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #fff7e6 0, #ffd58a 6%, rgba(120, 160, 255, 0.95) 14%, #070b18 32%, #020308 60%);
+  clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); -webkit-clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); }
+.wd-portal.on { opacity: 1; animation: wdPortal 0.62s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+@keyframes wdPortal { from { clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); -webkit-clip-path: circle(0% at var(--px, 50%) var(--py, 50%)); }
+  to { clip-path: circle(150% at var(--px, 50%) var(--py, 50%)); -webkit-clip-path: circle(150% at var(--px, 50%) var(--py, 50%)); } }
+
+/* 'off' (reduced motion / effects off) and no WebGL: the poster stays, the list is the page */
+html.wd-poster .wd-legend { display: none; }
+html.wd-poster .wd-list { top: 46%; max-height: none; bottom: calc(var(--wd-safe-b) + 10px); }
+html.wd-poster #wdListX { display: none; }
+.wd-nojs { position: fixed; left: 16px; right: 16px; top: 45%; text-align: center; color: #ccd; }
+.wd-nojs a { color: var(--wd-gold); }
+@media (prefers-reduced-motion: reduce) { .wd-portal.on { animation: none; clip-path: none; -webkit-clip-path: none; } }
