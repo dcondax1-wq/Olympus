@@ -84,6 +84,17 @@ then the three sw.js edits reverted). `python tools/bump_versions.py --check --b
 11. Second landing (after 13:20, commits after fe747c125): `gate/gate.css?v=g31` (bumped past the landed g30 by
    `python tools/bump_versions.py --apply --base 0595739a0`; `--check --base fe747c125` is clean). gate/ is OTHER_APPS: no worker change for it.
 
+12. Every page has the way home (lead ask 13:40; `tests.test_olympus_nav` "c. every Olympus page has the way home" passes now, failed at base):
+   31 owner pages load `olympus/gate-nav.js?v=g17` (defer, in <head>): brain/ (+ learned), business/handclose|pass|shadow, cities/brain|hub|mind,
+   pc/control, pillars/ (+ data), warroom/, and 20 NQ pages (accounts, alerts, bias, datahealth, dol, live, orderflow(-live), payouts, pchealth,
+   playbook, pnl, ready, roi, share, strat, strategies, trading_home, week). The War Room loads it 300 ms after `load` instead (its eager-JS
+   budget in tests.test_warroom stays at base's 256.9 kB; its row is reserved, so nothing moves). The NQ tab bar and each page's own back stay. Seven pages with a
+   sticky flex header (brain, learned, warroom, pc/control, pillars, pillars/data, cities/hub) get a reserved `<div class="gn-row gn-own"
+   data-gn-slot>` above the header (min-height 44, CLS 0), so the row never squeezes into the header. `cities/mind/` says data-app="cities"
+   (its folder name 'mind' is a RETIRED app id: without it gate-nav would send the page to Jarvis). The 27 design labs `nq/lab-*.html` opt out
+   on purpose (`<html ... data-ag-nonav>`: workshop pages, kept bare). Checked at 390 x 844: no sideways scroll, nothing fixed over the row,
+   Go to tappable on every page (scratchpad olyorg_shots/navall/). All these folders are OTHER_APPS: no worker change.
+
 Suggested for `tests/run_area.py` (lead's file, not edited here): `AREAS["olympus"].append("olympus_org")` (browser, ~40 s).
 
 Test expectation changes made on purpose (the structure changed): `tests/test_olympus_nav.py`, `tests/test_home_six.py`, `tests/test_gate_page.py`,
