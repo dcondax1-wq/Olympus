@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" class="hq-boot" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olympus HQ City</title>
+<meta name="description" content="Olympus HQ City: the painted city of every bot, account and idea. Each building shows one live number; tap it to step inside.">
+<meta name="theme-color" content="#05030a">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus HQ">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j6">
+<script src="../olympus/perf.js?v=p3"></script>
+<link rel="preload" as="image" href="../olympus/art/hq_city_top.webp" fetchpriority="high">
+<link rel="stylesheet" href="hq.css?v=1">
+</head>
+<body>
+<!-- day-art 2026-12-07 (the owner's mockup mock2 + his clean painting): Olympus HQ as a painting. The picture is the scene (olympus/art/hq_city_*.webp);
+     every number on it is live HTML from world/worlddata.js (the same model as the 3D city: home.json + the PC post + research/hub.json) and the
+     Money Truth file (olympus/moneytruth.js). Nothing is baked into a picture; a missing source says "waiting for data". Tap a building:
+     the camera glides in and its room opens (olympus/art/room_*.webp) with that place's real numbers; its door opens the real page.
+     The 3D city stays one tap away (world/index.html, "3D"). Motion only on OlyPerf 'full'; lite / off = the still painting.
+     data-ag-nonav: the page's own top bar carries the way home (Home, like the 3D city); gate-nav's row would sit on the painting. -->
+<main class="hq" id="hq">
+  <h1 class="hq-sr">Olympus HQ City</h1>
+  <div class="hq-scene" id="hqScene">
+    <div class="hq-cam" id="hqCam">
+      <div class="hq-paint" id="hqPaint">
+        <img class="hq-art" src="../olympus/art/hq_city_top.webp" width="853" height="922" alt="" fetchpriority="high" decoding="async">
+        <img class="hq-art" src="../olympus/art/hq_city_bottom.webp" width="853" height="922" alt="" decoding="async">
+        <i class="hq-fx hq-brainglow" aria-hidden="true"></i>
+        <i class="hq-fx hq-reactor" aria-hidden="true"></i>
+        <i class="hq-fx hq-portal" aria-hidden="true"></i>
+        <i class="hq-fx hq-portal hq-portal2" aria-hidden="true"></i>
+        <i class="hq-fx hq-mist hq-mist1" aria-hidden="true"></i>
+        <i class="hq-fx hq-mist hq-mist2" aria-hidden="true"></i>
+        <span class="hq-fx hq-lights" aria-hidden="true"><b style="--x:6;--y:40.5;--d:0s"></b><b style="--x:12.5;--y:44;--d:1.3s"></b><b style="--x:23;--y:42;--d:2.1s"></b><b style="--x:29;--y:46;--d:.6s"></b><b style="--x:17;--y:11;--d:1.8s"></b><b style="--x:45;--y:20;--d:2.6s"></b><b style="--x:57;--y:22.5;--d:.9s"></b><b style="--x:78;--y:52;--d:1.6s"></b><b style="--x:90;--y:54;--d:3s"></b><b style="--x:21;--y:60;--d:2.3s"></b><b style="--x:33;--y:66;--d:.3s"></b><b style="--x:70;--y:66;--d:1.1s"></b><b style="--x:63;--y:31;--d:2.8s"></b><b style="--x:9;--y:56;--d:1.5s"></b></span>
+        <span class="hq-hit" data-place="prometheus" style="--x:30;--y:2;--w:42;--h:26" aria-hidden="true"></span>
+        <span class="hq-hit" data-place="aegis" style="--x:0;--y:14;--w:30;--h:17" aria-hidden="true"></span>
+        <span class="hq-hit" data-place="reactor" style="--x:72;--y:17;--w:28;--h:17" aria-hidden="true"></span>
+        <span class="hq-hit" data-place="athena" style="--x:0;--y:32;--w:40;--h:18" aria-hidden="true"></span>
+        <span class="hq-hit" data-place="titan" style="--x:56;--y:35;--w:44;--h:15" aria-hidden="true"></span>
+        <span class="hq-hit" data-place="gateway" style="--x:32;--y:54;--w:38;--h:18" aria-hidden="true"></span>
+        <nav class="hq-tags" aria-label="The buildings: tap one to step inside">
+          <button class="hq-tag" type="button" data-place="prometheus" style="--x:52;--y:16.5"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg></i><b class="hq-n">Brain</b><span class="hq-v" data-k="prometheus">…</span></button>
+          <button class="hq-tag" type="button" data-place="aegis" style="--x:17.5;--y:15.5"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></i><b class="hq-n">Vault</b><span class="hq-v" data-k="aegis">…</span></button>
+          <button class="hq-tag" type="button" data-place="reactor" style="--x:84;--y:16.5"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></svg></i><b class="hq-n">Reactor</b><span class="hq-v" data-k="reactor">…</span></button>
+          <button class="hq-tag" type="button" data-place="athena" style="--x:31;--y:38.5"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg></i><b class="hq-n">Archive</b><span class="hq-v" data-k="athena">…</span></button>
+          <button class="hq-tag" type="button" data-place="titan" data-below="" style="--x:81;--y:50.5"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M6 13l3-3 3 2 5-5M8 20h8"/></svg></i><b class="hq-n">Wall</b><span class="hq-v" data-k="titan">…</span></button>
+          <button class="hq-tag" type="button" data-place="gateway" style="--x:47;--y:55"><i class="hq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c0-2 2-3 3.5-2s1.5 4-1 5.5-6.5 1-7.5-2.5S8.5 5 12.5 4.5 20 7 20 12s-4 9-9 8.5"/></svg></i><b class="hq-n">Portal</b><span class="hq-v" data-k="gateway">…</span></button>
+        </nav>
+      </div>
+    </div>
+    <i class="hq-veil" id="hqVeil" aria-hidden="true"></i>
+  </div>
+
+  <header class="hq-top">
+    <a class="hq-btn hq-home" href="../gate/" aria-label="Back to Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Home</span></a>
+    <div class="hq-brand"><b>Olympus <i>HQ</i></b><small id="hqStatus" role="status" aria-live="polite">Reading the city…</small></div>
+    <a class="hq-btn hq-3d" href="index.html?intro=0" aria-label="The 3D city">3D</a>
+  </header>
+  <p class="hq-sample" id="hqSample" hidden>SAMPLE numbers (demo), not real</p>
+
+  <section class="hq-dock" aria-label="The city today">
+    <div class="hq-stats">
+      <a class="hq-stat" data-k="titan" href="../nq/"><small>Today</small><b>…</b></a>
+      <a class="hq-stat" data-k="aegis" href="../aegis/"><small>Room left</small><b>…</b></a>
+      <a class="hq-stat" data-k="market" href="../nq/market.html"><small>NQ market</small><b>…</b></a>
+    </div>
+    <div class="hq-acts">
+      <p class="hq-hint" id="hqHint">Tap a building to step inside</p>
+      <button class="hq-btn hq-listbtn" id="hqListBtn" type="button" aria-controls="hqList" aria-expanded="false">Every place</button>
+    </div>
+  </section>
+
+  <section class="hq-list" id="hqList" aria-labelledby="hqListH" hidden>
+    <header><h2 id="hqListH">Every place</h2><button class="hq-x" id="hqListX" type="button" aria-label="Close">×</button></header>
+    <ul id="hqPlaces"></ul>
+    <ul class="hq-more" id="hqMore"></ul>
+  </section>
+
+  <section class="hq-room" id="hqRoom" role="dialog" aria-modal="true" aria-labelledby="hqRoomH" hidden>
+    <div class="hq-rstage" id="hqRStage">
+      <img class="hq-rimg" id="hqRImg" alt="" width="720" height="1556" decoding="async">
+      <i class="hq-rfx" aria-hidden="true"></i>
+      <div class="hq-rlay" id="hqRLay"></div>
+      <div class="hq-rpanel" id="hqRPanel"></div>
+    </div>
+    <header class="hq-rtop">
+      <button class="hq-btn hq-back" id="hqBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>City</span></button>
+      <div class="hq-rtitle"><h2 id="hqRoomH">Room</h2><small id="hqRoomJob"></small></div>
+    </header>
+  </section>
+</main>
+<noscript><p class="hq-nojs">Olympus HQ needs JavaScript. <a href="../gate/">Open Home</a></p></noscript>
+<script src="../olympus/moneytruth.js?v=1" defer></script>
+<script type="module" src="hq.js?v=1"></script>
+</body>
+</html>

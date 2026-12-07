@@ -478,3 +478,28 @@ Never added together: open (sim) and projections are never in net. No account id
 untouched here); run_area olympus --only home_six,olympus_org 2/2; test_gate_page 91/92 (red = nq breadcrumb top row, nq/ + gate-nav untouched);
 decide 30/31 + business_pages 39/41 (same reds at base 044a7f543: decision sources with "(Card 2)" suffixes / MFFU view + doors);
 smoke 9/11 (no_yahoo, atlas_deep: data/ not in the sparse checkout); no_blitz_public OK; repo_secrets 13/14 (.claude hookify files, untouched).
+
+## day-art phase 2 (2026-12-07): Olympus HQ City as a painting, 6 rooms, the Money Truth skin
+
+1. New files (no wiring needed: `world/`, `business/`, `olympus/` are already app folders in OTHER_APPS and the publish tuple):
+   - `world/hq.html` + `world/hq.css?v=1` + `world/hq.js?v=1` (ES module, imports `./worlddata.js?v=1`, the 3D city's own model):
+     **Olympus HQ City**, the owner's painting (mock2) as the scene. 6 live labels (Brain = bot thoughts, Vault = room left,
+     Reactor = research new, Archive = ideas on file, Wall = today's $, Portal = places), every number real or "waiting for data".
+     Tap a building or label: the camera glides in (OlyPerf 'full' only) and its room opens (`#screens #brain #vault #archive
+     #reactor #portal`, so back works and rooms deep-link) with that place's real numbers and a door to its page. Wall of screens:
+     one screen per account ($ today), plus the bots' level and the CME clock. Vault: paid / spent / net from money/truth.json
+     (OlyMoneyTruth) + room left. "3D" (top right) = `world/index.html?intro=0`. `data-ag-nonav` (own Home button in its top bar).
+   - `business/truth-art.css?v=1` skins helper B's Money Truth page (mock3): the money hall behind it, each of the 4 boxes with its
+     own vault from the same picture, gold serif title. `business/truth.html` gets 4 lines in <head> (perf.js p3, which it lacked,
+     a preload of the hall, the stylesheet); no markup or number change.
+   - `olympus/art/`: hq_city_top / hq_city_bottom, room_brain / vault / portal / archive / reactor / screens, money_hall
+     (21 pictures, 1.27 MB in all, each file under 115 KB; budget 1.5 MB).
+   - `tests/test_art_pages.py` (static + browser, under a minute). Please add to tests/run_area.py:
+     `AREAS["olympus"].append("art_pages")       # day-art 2026-12-07: painted Home, HQ City + rooms, Money Truth skin`
+2. Home: your `.ga-herolink` is retargeted (same anchor, no second link): `data-to="world/hq.html" href="world/hq.html"`. In art mode it
+   now covers the whole painted hero and wears a small glass "HQ City ›" chip (end of gate/art.css); avatar, bell and the status pill
+   stay on top and tappable.
+3. `tests/test_stage3d.py`: the Home temples check now accepts the painted Home (`mode == "art"`: no `.gt3d`, 8 painted tiles).
+4. Map row suggestion (docs/OLYMPUS_MAP.md / hub map): `world/hq.html | Olympus HQ City | the painted city: 6 buildings, a live number each, rooms inside`.
+5. Not done on purpose: the NQ cockpit (mock1). The NQ first screen already is the 3D cinema look the owner picked; a painting behind
+   that WebGL would fight it, and the cockpit painting is not in the repo.

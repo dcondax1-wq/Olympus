@@ -1,0 +1,77 @@
+/* MONEY TRUTH, the painted look (day-art 2026-12-07, the owner's mockup mock3 + his clean painting of the money hall).
+   Skins helper B's page (business/truth.html + truth.js, numbers from money/truth.json through olympus/moneytruth.js) without touching its
+   markup or its numbers: the hall is the page's backdrop (olympus/art/money_hall.webp), each of the four boxes wears its own vault from the
+   same picture (gold = paid, green = open sim, red = spent, violet = estimates), gold serif titles, glass cards. No number is in a picture.
+   Motion (a slow drift of the hall) only on OlyPerf 'full'; lite / off / reduced motion = still. */
+:root {
+  --mta-ink: #f3eefc; --mta-soft: #c9bfdc; --mta-muted: #9a8fb0; --mta-violet: #9d59ee; --mta-violet-hi: #c99bff;
+  --mta-gold: #f1c14b; --mta-mint: #77db89; --mta-rose: #ff7a86;
+  --mta-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mta-hall: url("../olympus/art/money_hall.webp");
+}
+html { background: #05030a; }
+body { background: transparent; }   /* the hall (a fixed layer under the page) shows through */
+/* the hall behind everything: fixed (an element, not background-attachment, so iPhone keeps it still), dimmed toward the bottom */
+body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: #05030a var(--mta-hall) 50% 0 / cover no-repeat; opacity: .62; transform-origin: 50% 30%; }
+body::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 3, 10, .35) 0%, rgba(5, 3, 10, .2) 22%, rgba(5, 3, 10, .78) 46%, rgba(5, 3, 10, .93) 100%); }
+@media (min-width: 700px) { body::before { background-size: 760px auto; background-position: 50% 0; } }
+
+#app { position: relative; }
+#app .back { color: var(--mta-soft); }
+/* the title, in the hall's light */
+#app h1 { margin: 92px 0 0; text-align: center; font: 700 2.25rem/1.05 var(--mta-display); letter-spacing: .1em; text-transform: uppercase; color: var(--mta-gold);
+  background: linear-gradient(180deg, #fff1c4 0%, #f1c14b 52%, #b9832a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6)) drop-shadow(0 0 16px rgba(241, 193, 75, .35)); }
+#app h1 + .sub { margin: 8px auto 4px; max-width: 30em; text-align: center; color: var(--mta-soft); font-size: .875rem; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+#app #status { text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+
+/* the net line: a gold chevron like Home's money strip */
+#app .mt-net { position: relative; isolation: isolate; margin: 14px 0; padding: 12px 22px; border: 0; border-radius: 0; align-items: center; filter: drop-shadow(0 0 8px rgba(241, 193, 75, .3)); }
+#app .mt-net::before, #app .mt-net::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+#app .mt-net::before { background: linear-gradient(90deg, #9a6a1c, #ffe3a1 30%, #f1c14b 50%, #ffe3a1 70%, #9a6a1c); }
+#app .mt-net::after { inset: 1.5px; clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%); background: linear-gradient(180deg, rgba(34, 24, 18, .96), rgba(10, 8, 12, .98)); }
+#app .mt-net span { color: var(--mta-soft); font-weight: 600; }
+#app .mt-net b { font: 700 1.5rem/1.1 var(--mta-display); color: var(--mta-ink); }
+
+/* the four boxes: glass cards, each with its own vault from the hall */
+#app .mt-card { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "ic head" "ic what" "ic big" "list list" "sub sub" "drafts drafts" "src src";
+  column-gap: 14px; align-items: start; margin: 14px 0; padding: 14px; border-radius: 20px; border: 1px solid rgba(178, 126, 255, .7);
+  background: linear-gradient(180deg, rgba(26, 16, 46, .86), rgba(8, 5, 16, .94)); box-shadow: 0 0 26px -8px rgba(157, 89, 238, .85), inset 0 1px 0 rgba(255, 255, 255, .08); }
+#app .mt-card::before { content: ""; grid-area: ic; align-self: stretch; min-height: 88px; border-radius: 14px; border: 1px solid rgba(241, 193, 75, .28);
+  background: #07040c var(--mta-hall) no-repeat; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4), 0 0 14px -6px var(--mta-glow, rgba(157, 89, 238, .9)); }
+#app .mt-card::after { content: ""; position: absolute; left: 109px; top: 18px; bottom: auto; height: 84px; width: 1px; background: linear-gradient(180deg, transparent, rgba(241, 193, 75, .55), transparent); }
+#app .mt-card[data-bucket="realized"] { --mta-glow: rgba(241, 193, 75, .9); }
+#app .mt-card[data-bucket="realized"]::before { background-size: 217.4% auto; background-position: 3.7% 21.6%; }
+#app .mt-card[data-bucket="open"] { --mta-glow: rgba(119, 219, 137, .8); }
+#app .mt-card[data-bucket="open"]::before { background-size: 227.3% auto; background-position: 95.5% 22.6%; }
+#app .mt-card[data-bucket="spent"] { --mta-glow: rgba(255, 122, 134, .8); }
+#app .mt-card[data-bucket="spent"]::before { background-size: 212.8% auto; background-position: 5.7% 55.6%; }
+#app .mt-card[data-bucket="projections"]::before { background-size: 227.3% auto; background-position: 95.5% 56.5%; }
+#app .mt-card .mt-head { grid-area: head; align-items: center; }
+#app .mt-card .mt-title { font: 600 1.25rem/1.2 var(--mta-display); color: var(--mta-ink); }
+#app .mt-card .mt-tag { border-color: rgba(178, 126, 255, .45); color: var(--mta-soft); }
+#app .mt-card[data-bucket="projections"] .mt-tag { color: var(--mta-gold); border-color: var(--mta-gold); }
+#app .mt-card .mt-what { grid-area: what; margin: 2px 0 4px; font-size: .625rem; letter-spacing: .16em; color: var(--mta-muted); }
+#app .mt-card .mt-big { grid-area: big; font: 700 2rem/1.1 var(--mta-display); letter-spacing: .01em; }
+#app .mt-card .mt-big[data-wait] { font: 600 1rem/1.3 -apple-system, system-ui, sans-serif; color: var(--mta-muted); }
+#app .mt-card[data-bucket="realized"] .mt-big { color: var(--mta-mint); text-shadow: 0 0 14px rgba(119, 219, 137, .35); }
+#app .mt-card[data-bucket="spent"] .mt-big { color: var(--mta-rose); text-shadow: 0 0 14px rgba(255, 122, 134, .3); }
+#app .mt-card[data-bucket="open"] .mt-big { color: #b9f2c4; }
+#app .mt-card[data-bucket="projections"] .mt-big { color: var(--mta-gold); font: 600 .9375rem/1.3 -apple-system, system-ui, sans-serif; }
+#app .mt-card .mt-list:not(.mt-drafts) { grid-area: list; }
+#app .mt-card .mt-sub2 { grid-area: sub; }
+#app .mt-card .mt-drafts { grid-area: drafts; }
+#app .mt-card .mt-src { grid-area: src; }
+#app .mt-card .mt-list:not(:empty) { margin-top: 10px; padding: 2px 10px; border-radius: 12px; background: rgba(8, 5, 16, .6); border: 1px solid rgba(178, 126, 255, .18); }
+#app .mt-row { border-top-color: rgba(178, 126, 255, .18); }
+/* the projections box has no big number of its own: its list starts beside the vault */
+#app .mt-card[data-bucket="projections"] { grid-template-areas: "ic head" "ic what" "ic list" "src src"; }
+#app .mt-card[data-bucket="projections"] .mt-list:not(:empty) { margin-top: 4px; }
+#app[data-stale] .mt-card, #app[data-stale] .mt-net { filter: grayscale(1); opacity: .65; }
+
+/* motion: OlyPerf 'full' only */
+@keyframes mta-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translate3d(0, -1%, 0); } }
+html[data-oly-tier="full"] body::before { animation: mta-drift 40s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { html body::before { animation: none !important; } }
+@media (max-width: 359px) { #app .mt-card { grid-template-columns: 64px minmax(0, 1fr); column-gap: 10px; } #app .mt-card::after { left: 81px; } #app h1 { font-size: 1.75rem; } }
