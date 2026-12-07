@@ -73,7 +73,15 @@ export function fileTime(obj, fetchedAt) {
 export function srcTag(S, name, now) {
   const file = { home: 'home.json', money: 'money/index.json', odeon: 'odeon/trades_lite.json', rules: 'ledger/rules.json', pythia: 'pythia/events.json', kalshi: 'kalshi.json', kalshiEdges: 'kalshicity/edges.json', kalshiLog: 'kalshicity/learning_log.json', kalshiLedger: 'kalshicity/ledger.json', day: 'day/day.json (your calendars)', household: 'money/household.json', health: 'me/health.json (your Apple Watch)' }[name] || name;
   const t = S && isObj(S[name]) ? fileTime(S[name], S.at && S.at[name]) : null;
-  return { file, ms: t, text: `${file}, ${agoText(t, now)}` };
+  // ASC-074: every cited source carries its age, and the word "stale" once it is older than its limit (STALE_H hours; 48 h when no limit is set)
+  const stale = t != null && now != null && (now - t) / 3600000 > (STALE_H[name] != null ? STALE_H[name] : 48);
+  return { file, ms: t, stale, text: `${file}, ${agoText(t, now)}${stale ? ' (stale)' : ''}` };
+}
+/** the one formatter for a sourced answer: {value, src, t, stale} + the "From ..." line (ASC-074) */
+export function sourced(value, tags) {
+  const list = Array.isArray(tags) ? tags : [tags];
+  const known = list.filter((x) => x && x.ms != null).map((x) => x.ms);
+  return { value, src: list.map((x) => x.text).join('; '), t: known.length ? Math.min(...known) : null, stale: list.some((x) => x && x.stale), line: 'From ' + list.map((x) => x.text).join('; ') + '.' };
 }
 
 // ------------------------------------------------------------------------------------------------ loading
