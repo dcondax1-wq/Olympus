@@ -8,8 +8,9 @@ Tried: `land-x` + `git merge day-olyperf` merges clean except this file (take th
 1. `olympus/perf.js` is now p2 (a 2-7 fps page goes lite: before, frames > 150 ms apart never filled the 3 s window, so the
    slowest pages never got the lite tier). My 17 pages already load `perf.js?v=p2`. Still on p1 (the tool bumps them, or edit by
    hand): `gate/index.html`, `hub/index.html`, `hub/map.html`, `index.html`, `nq/v5.html`, `nq/lab-perf.html`.
-2. `jarvis/backdrop.js` (the 3D sky follows OlyPerf: off = still, lite = 15 fps): the page loads `backdrop.js?v=b9`;
-   `jarvis/sw.js` SHELL `./backdrop.js?v=b8` -> `?v=b9` and cache `jarvis-v118` -> `jarvis-v119` (the tool does both).
+2. `jarvis/backdrop.js` (the 3D sky follows OlyPerf: off = still, lite = 15 fps): the page loads `backdrop.js?v=b9`.
+   BY HAND (the tool leaves it, `tools/site_checks.py` flags it): `jarvis/sw.js` SHELL `./backdrop.js?v=b8` -> `./backdrop.js?v=b9`.
+   The tool does the cache `jarvis-v118` -> `jarvis-v119`. Trial merge + `--apply` + that one edit: site_checks clean.
 3. `tools/web_public/sw.js` cache `le-public-v265` -> next (the tool). New tags it should not need to precache, but if it lists
    them: `nq/brainmind.js?v=m7p`, `nq/accounts.css?v=6p`, `olympus/perf.js?v=p2`.
 4. `kalshi/sw.js` k71 -> k72 only if the tool asks (it did in the trial merge, because land-x changed kalshi/index.html).
