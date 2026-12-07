@@ -81,9 +81,14 @@ then the three sw.js edits reverted). `python tools/bump_versions.py --check --b
    the NQ tab bar and its own "<- NQ" stay. gate-nav's breadcrumb now names the group of a page inside an app (SPOTS: My MFFU Accounts ->
    Money, Bot brains -> Markets & Brain), the same as Home and the map.
 
+11. Second landing (after 13:20, commits after fe747c125): `gate/gate.css?v=g31` (bumped past the landed g30 by
+   `python tools/bump_versions.py --apply --base 0595739a0`; `--check --base fe747c125` is clean). gate/ is OTHER_APPS: no worker change for it.
+
 Suggested for `tests/run_area.py` (lead's file, not edited here): `AREAS["olympus"].append("olympus_org")` (browser, ~40 s).
 
 Test expectation changes made on purpose (the structure changed): `tests/test_olympus_nav.py`, `tests/test_home_six.py`, `tests/test_gate_page.py`,
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
-Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen). Pins updated by
-bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g30`.
+Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen),
+`tests/test_nav_pages.py` (8 groups, Everything else 9 since Atlas retired), `tests/test_gate_page.py` (Go to heading "Groups", atlas in its
+retired set, Home search: an exact app name still first). `tests/test_olympus_nav.py`: the a11y gate-nav pin is version-free now (it was a stale
+g15 at base). Pins updated by bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g31`.
