@@ -56,8 +56,8 @@ def static():
     check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 3)
     # lag hotfix 2026-12-07 (PERF: Market globe 42 / 31 fps, map scroll 14-24 fps, Live 47): every widget loop rides OlyPerf.raf(fn, {el: host}),
     # else IO-gated timer-paced rAF; no loop at all with nothing real to move; no hologram / lean / press on a card taller than 0.6 x the screen
-    check("a. lag: widget loops on OlyPerf.raf(fn, {el: host, fps}) (IO + rAF fallback, lite <= 30 fps); the globe / a calm net run no loop",
-          "{ el: host, fps: cap }" in js and "T === 'full' ? 60 : 30" in js and "function () { return nRead > 0; }" in js and "if (!B.live && !pulses.length) { draw(); return; }" in js
+    check("a. lag: widget loops on OlyPerf.raf(fn, {el: host, fps}) (IO + rAF fallback, lite <= 30 fps); the globe turns 3 s on its first read / 8 s on a change, a calm net runs no loop",
+          "{ el: host, fps: cap }" in js and "T === 'full' ? 60 : 30" in js and "return nRead > 0 && Date.now() < spinTo;" in js and "if (!B.live && !pulses.length) { draw(); return; }" in js
           and js.count("= job(") <= 2)
     check("a. lag: tall cards (> 0.6 screen) get no hologram / lean / press; a touch leans only when held (a scroll never moves a card); "
           "the svg dot breathes 4 times on view, not forever", "function tall(c, h)" in js and "ev.pointerType !== 'touch'" in js and "if (big && tall(t)) return;" in js
@@ -211,12 +211,13 @@ def browser():
                 return { loop: b.loop, frames: b.rafs - a, hidden: document.documentElement.classList.contains('ox-hidden') }; }"""))["act"]
             check("b. hidden page: the shared loop stops, no frame while hidden (html.ox-hidden pauses the css)", not hid["loop"] and hid["frames"] <= 1 and hid["hidden"], hid)
             # lag hotfix: the globe turns on screen (it has a read), asks no frame once scrolled off; a tall card gets no hologram
-            gl = run(br, "nq/market.html", wait=2500, act=lambda pg: pg.evaluate("""async () => {
-                const w = (ms) => new Promise((r) => setTimeout(r, ms)); const g = document.querySelector('.ox-globe');
-                const a = OlyM3.stats().hostFrames; await w(1500); const on = OlyM3.stats().hostFrames - a;
+            gl = run(br, "nq/market.html", wait=300, act=lambda pg: pg.evaluate("""async () => {
+                const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 200 && !(window.OlyM3 && document.querySelector('.ox-globe')); i++) await w(50);
+                const g = document.querySelector('.ox-globe');   // the first read turns it 3 s, then it holds still
+                const a = OlyM3.stats().hostFrames; await w(1200); const on = OlyM3.stats().hostFrames - a;
                 window.scrollTo(0, document.scrollingElement.scrollHeight); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
                 return { on, off: OlyM3.stats().hostFrames - b, read: g && g.getAttribute('data-state'), inview: g && g.classList.contains('ox-in') }; }"""))["act"]
-            check("b. lag: the market globe draws on screen (with a read), no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
+            check("b. lag: the market globe turns on screen right after its read, no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
             ho = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {
                 const m = document.querySelector('main') || document.body, big = document.createElement('section'), small = document.createElement('div');
                 big.className = 'm3-card'; big.style.cssText = 'height:1400px;border-radius:12px;background:#111'; small.className = 'm3-card'; small.style.cssText = 'height:120px;border-radius:12px;background:#111';

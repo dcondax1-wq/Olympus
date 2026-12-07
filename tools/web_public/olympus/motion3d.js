@@ -607,7 +607,7 @@
       if (stop) { stop(); stop = null; }
       fn(now(), true);
       if (!on || T !== 'full' || (want && !want())) return;
-      stop = hostLoop(host, function (t) { fn(t, false); return true; }, fps || 30);
+      stop = hostLoop(host, function (t) { if (want && !want()) { stop = null; return false; } fn(t, false); return true; }, fps || 30);
     }
     host.__oxVis = run; watch(host); RUNS.push({ host: host, run: run });
     return run;
@@ -707,7 +707,7 @@
     var C = canvasIn(host, 'ox-glcv'), lab = el('div', 'ox-gllab'); host.appendChild(lab);
     C.dpr = 1; C.cv.width = Math.round(C.w); C.cv.height = Math.round(C.h); C.ctx.setTransform(1, 0, 0, 1, 0, 0);
     var SPH = null, LBL = {};
-    var dirs = {}, rot = 0, i, dots = [], nRead = 0, kick = null;
+    var dirs = {}, rot = 0, i, dots = [], nRead = 0, kick = null, lastSig = '', spinTo = 0, born = Date.now();
     for (i = 0; i < 120; i++) { var u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u); dots.push([s * Math.cos(th), u, s * Math.sin(th)]); }
     function read() {
       var txt = '';
@@ -715,8 +715,11 @@
       d.querySelectorAll('main .card').forEach(function (b) { if (txt.length < 20000) txt += ' ' + (b.textContent || ''); });
       if (GL.im) txt += ' ' + GL.im;
       dirs = marketDirs(txt);
-      var n = MK.filter(function (m) { return dirs[m[0]]; }).length, had = nRead; nRead = n; host.setAttribute('data-state', n ? 'live' : 'calm');
-      if (kick && !had !== !n) kick(host.classList.contains('ox-in'));
+      var n = MK.filter(function (m) { return dirs[m[0]]; }).length, sig = MK.map(function (m) { return dirs[m[0]] || '-'; }).join(); nRead = n; host.setAttribute('data-state', n ? 'live' : 'calm');
+      if (n && sig !== lastSig) {   // the first read (the page's words + intermarket.json, the first 5 s): one 3 s turn; a market that changes later: 8 s; then still
+        var nw = Date.now(); spinTo = Math.max(spinTo, nw - born < 5000 ? born + 3000 : nw + 8000); if (kick) kick(host.classList.contains('ox-in'));
+      }
+      lastSig = sig;
       lab.textContent = '';
       lab.appendChild(el('b', null, 'MARKET GLOBE'));
       lab.appendChild(el('span', null, n ? n + ' of ' + MK.length + ' markets moved, in this page\'s own words · mint up, red down, grey no read' : 'no market moves on this page yet · grey = no read'));
@@ -757,7 +760,7 @@
       });
     }
     read(); draw(now());
-    kick = animate(host, function (t, first) { if (!first) rot += 0.008; draw(t); }, 15, function () { return nRead > 0; });   // turns only while it has a real read (no loop at all without one)
+    kick = animate(host, function (t, first) { if (!first) rot += 0.008; draw(t); }, 15, function () { return nRead > 0 && Date.now() < spinTo; });   // turns only right after a real read (3 s) or a change (8 s), else still: no loop
     GL.list.push({ read: read, draw: function () { draw(now()); } });
     if (!GL.asked) { GL.asked = 1; try { fetch(BASE + '../nq/hubs/intermarket.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return; GL.im = JSON.stringify(j.today || '') + ' ' + String(j.headline || ''); GL.list.forEach(function (g) { g.read(); g.draw(); }); }, function () {}); } catch (e) { /* none */ } }
     addEventListener('resize', function () { C.size(); C.dpr = 1; C.cv.width = Math.round(C.w); C.cv.height = Math.round(C.h); C.ctx.setTransform(1, 0, 0, 1, 0, 0); draw(now()); }, { passive: true });
