@@ -79,3 +79,5 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Quant hunt (wf_f2bf8285-2de): 66 ideas, 0 pass; filters on LIT/ATLAS all cut $. Kit at research/handoff/2026-12-07/quant/harness.py.
 - OF lab (of2): 7 OF strategies on 44 sessions, 4 dead, 3 pre-registered for the PC; OF filter on LIT rejected (2nd study).
 - Drive-T: paper shadow only; BLITZ: fails 2021-25, gate g3 (no-edge graduates 1.6% vs 21%).
+
+- 2026-12-07 09:30 ET finder round skipped: day landing (wsbrain + olymp3d + orbres) running in this session.
