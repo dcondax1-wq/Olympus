@@ -60,4 +60,4 @@ Live apps reachable from Home: 52 (A to Z) + 39 retired / archived (Archive door
 | Own back link only, no Go to | was: brain/, pillars/, warroom/, cities/brain|hub|mind, pc/control, business/handclose|pass|shadow and 21 NQ pages. NOW: all of them have Home > group > page + Go to (gate-nav); the 27 NQ design labs opt out (data-ag-nonav) |
 | Floating header over a 3D scene | cities/world/ |
 
-Fix made: the breadcrumb names the group of a page inside an app (Home > Money on My MFFU Accounts). One top-level vocabulary everywhere (the 8 groups: Home cards, group pages, Go to, the map, the breadcrumb Home > group > app).
+Fix made: the breadcrumb names the group of a page inside an app (Home > Money on My MFFU Accounts). One top-level vocabulary everywhere (the 8 groups: Home cards, group pages, Go to, the map, the breadcrumb Home > group > app). One trail per page: brain/, brain/learned, pillars/ and pillars/data hid their own small "Home > Pillars > ..." line once the row is there; the row never shows half words on a 393 px iPhone ("Home > Tradi... > Live trad..." became "Home > Trading").
