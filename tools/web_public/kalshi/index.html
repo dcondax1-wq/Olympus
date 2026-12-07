@@ -24,7 +24,7 @@
 <script>(function () { var d = document.documentElement; d.setAttribute('data-theme', 'kalshi');
   /* inside Jarvis (a frame under its bar) the notch is Jarvis's: no second top inset */
   try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
-<link rel="stylesheet" href="kalshi.css?v=k72">
+<link rel="stylesheet" href="kalshi.css?v=k73">
 <link rel="stylesheet" href="../olympus/a11y.css?v=a3"><!-- with a11y.js: in the head so the text never jumps when it arrives (CLS) -->
 <!-- OLYMPUS theme (../olympus/themes.js, key 'olympus.theme', picked on the Gate's Look row or in Jarvis's Look sheet): every colour of
      kalshi.css reads a theme slot with its AGORA colour as the fallback (tools/theme_tokenize.py), on the full 'page' palette since
@@ -146,13 +146,13 @@
   <div id="body" aria-busy="true" data-state="loading"><div class="sk sk1" aria-hidden="true"></div><div class="sk sk2" aria-hidden="true"></div><div class="sk sk3" aria-hidden="true"></div></div>
   <p class="foot" id="foot"></p>
 </main>
-<script src="../olympus/perf.js?v=p2"></script><script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json"></script>
+<script src="../olympus/perf.js?v=p3"></script><script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json"></script>
 <script src="../olympus/gate-nav.js?v=g18" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script src="../olympus/intro-app.js?v=i14" data-app="kalshi" data-name="Kalshi" data-glyph="K" data-color="#8fa07a" defer></script><!-- the app intro without the kit (olympus/intro-app.js) -->
 <!-- defer (night-bugsweep 2026-11-19): the page's own scripts run after the document is parsed, in this order, before DOMContentLoaded; they no
      longer hold the first paint (the phone budget: 300 kB / 9 render-blocking files; kalshi.js alone is 190 kB) -->
 <script src="kfx.js?v=k26" defer></script>
-<script src="kalshi.js?v=k72" defer></script>
+<script src="kalshi.js?v=k73" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the K8 orb in real 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=p1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'kalshi/k8orb3d.js?v=1'; d.body.appendChild(s); }; d.body.appendChild(a); }, 500); });</script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='kalshi';document.body.appendChild(s)},400)})</script><!-- olyfx -->
