@@ -24,7 +24,7 @@
     var out = { bots: { v: 'No data', s: 'PC not heard yet', tone: 'warn' }, day: { v: '-', s: 'all accounts', tone: '', n: null }, pay: { v: '-', s: '', pct: 0 }, cores: [], level: 'unknown' };
     if (!N || !N.has) return out;
     var cards = N.cards || [], open = N.open || [], age = num(N.pcAge), silent = age == null || age > STALE, quiet = !silent && age > QUIET;
-    var armed = cards.filter(function (c) { return c.armed === true; }).length;
+    var armed = N.armed && N.armed.n != null ? N.armed.n : cards.filter(function (c) { return c.armed === true; }).length;
     if (N.running === false) { out.bots = { v: 'OFF', s: 'the bot is stopped', tone: 'down' }; out.level = 'silent'; }
     else if (silent) { out.bots = { v: 'Silent', s: age == null ? 'no PC report' : 'PC quiet for hours', tone: 'down' }; out.level = 'silent'; }
     else if (open.length) {

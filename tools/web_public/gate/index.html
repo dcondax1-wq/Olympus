@@ -242,7 +242,7 @@
   var b = window.GATE_BASE || '', d = document;
   var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=4'; s.defer = true; d.body.appendChild(s);
   var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=10'; ar.defer = true; d.body.appendChild(ar);
-  var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=1'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
+  var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=2'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
   var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; d.head.appendChild(dl);
   var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
   var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); hw.setAttribute('data-v', 'p1'); d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */
