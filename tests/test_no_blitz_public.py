@@ -38,6 +38,8 @@ RX = re.compile(r"(?<![a-z])(?:blitz|acctc(?![a-z])|acctrb\d*(?![a-z]))", re.I)
 
 # c. per file: how many times the CODE names the hidden bot (renders it when the data has it / hides it). Never raise a number.
 CODE_BASELINE = {
+    # 2026-12-07 lead: the dash8 NQ modules name it only to HIDE it (filters /blitz/i, replace -> "a paper lane", comments)
+    "nq/x-accounts-day.js": 5, "nq/x-core.js": 4, "nq/x-features.js": 4, "nq/x-updates.js": 7, "nq/x-worlds-landm.js": 3, "nq/x-worlds-m.js": 6, "nq/hcmodel.js": 3,
     "aegis/aegis.js": 1, "aegis/aegiscore.js": 14, "blitz.js": 60, "blitzcore.js": 70, "board/board.js": 2,
     "board/boardmodel.js": 4, "boardcore.js": 21, "brain.js": 3, "brain/brain-scene.js": 6, "brain/brain.js": 6,
     "brain/braincore.js": 14, "brain/learned.js": 5, "business/accounts.js": 2, "business/mffucenter.js": 1,
