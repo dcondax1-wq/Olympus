@@ -18,5 +18,10 @@ At landing run `python tools/bump_versions.py --apply --base <base>` once: it do
 5. FX + ORGANIZE helpers: read `window.OlyPerf` defensively. `P.frame(fn, el)` = drop-in for requestAnimationFrame on the shared loop
    (no frame while hidden / el off screen); `P.raf(fn, {el, fps})` for a standing loop; `P.tier` 'full' / 'lite' / 'off'
    (lite: fewer particles, no idle animation, no blur; off: still); `P.dpr()` for canvas size; `P.gl(canvas)` (null = draw 2D / CSS).
-6. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
-7. Consider adding `test_oly_perf` to the `olympus` area in `tests/run_area.py` (and `nq`): `python -X utf8 -m tests.test_oly_perf`.
+6. Merging with day-olyfx / day-olyorg (tried in a temp tree, 2026-12-07 17:50 UTC; all trivial):
+   - `olympus/perf.js` add/add with day-olyfx: take **day-olyperf's** (fx carries the first p1 copy; mine adds observe-once for loop elements).
+   - html conflicts (business/index, accounts, mffu, cities/index, kalshi/index, nq/index, planner, trading; settings + pc with olyorg) are only
+     `?v=` lines next to fx's new `motion3d.js` loader lines: keep BOTH sides' lines (my ?v tags + fx's motion3d loaders), then the bump tool.
+     `trading/panelfx.js` itself auto-merges (fx v=3, mine p1): give it one fresh tag on all 5 pages (the bump tool does).
+7. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
+8. Consider adding `test_oly_perf` to the `olympus` area in `tests/run_area.py` (and `nq`): `python -X utf8 -m tests.test_oly_perf`.
