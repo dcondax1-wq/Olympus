@@ -235,3 +235,10 @@ html:not(.g-art) .ga-dot { width: 8px; height: 8px; border-radius: 50%; backgrou
 /* lead 2026-12-07: the painted hero opens Olympus HQ (world/); the link fills the hero's grid cell, its words stay for screen readers */
 html.g-art #gate .ga-herolink { grid-area: hero; position: relative; z-index: 2; display: block; min-height: 44px; color: transparent; font-size: 0; -webkit-tap-highlight-color: transparent; }
 html:not(.g-art) #gate .ga-herolink { display: inline-block; min-height: 44px; line-height: 44px; color: inherit; }
+/* day-art phase 2: the link covers the whole painted hero (not only a 44 px band) and wears a small glass chip, so the way into HQ City shows */
+html.g-art #gate .ga-herolink { align-self: stretch; margin: -18px calc(-1 * (var(--ag-sr) + 16px)) 0 calc(-1 * (var(--ag-sl) + 16px)); }
+html.g-art #gate .ga-herolink:focus-visible { outline: 2px solid var(--ga-gold); outline-offset: -4px; }
+html.g-art #gate .ga-herolink::after { content: "HQ City \203A"; position: absolute; right: calc(var(--ag-sr) + 18px); top: 40%; display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid rgba(201, 162, 255, .7); background: rgba(14, 8, 26, .72); color: var(--ga-ink); font: 700 10px/24px var(--ga-sans); letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 0 12px -2px rgba(157, 89, 238, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 700px) { html.g-art #gate .ga-herolink { margin-left: 0; margin-right: 0; } }
