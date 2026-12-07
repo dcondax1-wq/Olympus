@@ -5,6 +5,10 @@ win_pct, usd_1, max_dd, halves {h1_2026, h2_2026, dec_2025}}, books {first, one_
 Verdict rule (fixed here, before the year arrives): the 'first' book on the NEW (out-of-sample) days -> weak while n < 20; pass when
 mean_R > 0 and PF >= 1.3 and the 2026 H1 and H2 halves each have mean_R >= 0 (where they have >= 5 trades); else fail.
     python -X utf8 tools/of_oos_night.py [--force]
+night-of 2026-12-07: + the POSEIDON DRIVE-STACK lane (engine/of_drivestack.py: the 12-04 lead as one frozen, costed rule, verdict
+pre-registered there) on the same days -> research/orderflow/oos/drivestack.json + result.json "drivestack". THE ONE COMMAND the moment
+the order-flow year lands (branch of-store, from the PC's `python -X utf8 -m engine.ofgitpush --signin` or the ntfy last call):
+    python -X utf8 tools/of_oos_night.py --pull --force     # restore branch of-store + of-days into data/pc_days, then both checks
 """
 from __future__ import annotations
 
@@ -19,6 +23,7 @@ OOS = os.path.join(ROOT, "research", "orderflow", "oos")
 LANE = os.path.join(OOS, "lane_a.json")
 RESULT = os.path.join(OOS, "result.json")
 PC_DAYS = os.path.join(ROOT, "data", "pc_days")
+DRIVESTACK = os.path.join(OOS, "drivestack.json")
 RULE = "first book, new days: weak if n < 20; pass if mean_R > 0, PF >= 1.3, 2026 H1 + H2 mean_R >= 0 (each >= 5 trades); else fail"
 
 
@@ -65,6 +70,44 @@ def result_of(lane: dict) -> dict:
             "eval": f.get("eval")}
 
 
+def drivestack(pc_days: str = PC_DAYS, say=print, out: str = DRIVESTACK) -> dict | None:
+    """The drive-stack lane on every order-flow day here (engine/of_drivestack.run) -> drivestack.json; the compact block. Never raises."""
+    try:
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from engine import of_drivestack as D
+        r = D.run(pc_days, os.path.join(ROOT, "data", "NQ_1d.csv"))
+        if r.get("error"):
+            say(f"POSEIDON drive-stack: {r['error']}")
+            return None
+        r.pop("_S", None)
+        with open(out + ".tmp", "w", encoding="utf-8") as fh:
+            json.dump(r, fh, indent=1, default=str)
+        os.replace(out + ".tmp", out)
+        o, a = r.get("oos") or {}, r.get("all") or {}
+        line = (f"POSEIDON drive-stack: {r['verdict'].upper()} - {r['why']} | all {r['sessions']} sessions {r['first']}..{r['last']}: "
+                f"{a.get('n')} trades, {a.get('tpw')}/wk, PF {a.get('pf')}, ${a.get('net')} per micro (${a.get('per_month')}/mo), DD ${a.get('max_dd')}")
+        say(line)
+        return {"verdict": r["verdict"], "why": r["why"], "line": line, "sessions": r["sessions"], "first": r["first"], "last": r["last"],
+                "oos": o, "all": a, "ungated": r.get("ungated"), "halves": r.get("halves"), "forward": r.get("forward")}
+    except Exception as e:  # noqa: BLE001
+        say(f"POSEIDON drive-stack: error {e.__class__.__name__}: {str(e)[:160]}")
+        return None
+
+
+def pull(say=print) -> int:
+    """Restore branch of-store (+ seed of-days) into data/pc_days (tools/of_backfill.restore / seed). -> days here."""
+    try:
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from tools import of_backfill as BF
+        n, k = BF.restore(PC_DAYS), BF.seed(PC_DAYS)
+        say(f"pull: {n} day(s) from branch of-store, {k} from of-days; {day_count()} order-flow days here")
+    except Exception as e:  # noqa: BLE001
+        say(f"pull: error {e.__class__.__name__}: {str(e)[:120]}")
+    return day_count()
+
+
 def run(force: bool = False, say=print, runner=None) -> dict:
     """Re-run the check when data/pc_days holds more days than the last lane_a.json saw (or --force); write result.json. Never raises."""
     try:
@@ -79,11 +122,15 @@ def run(force: bool = False, say=print, runner=None) -> dict:
                                                 capture_output=True, text=True, timeout=3000)))()
         if getattr(r, "returncode", 0) != 0:
             say(f"POSEIDON oos: run.py failed: {(getattr(r, 'stderr', '') or '')[-300:]}")
+            drivestack(say=say)                       # the drive-stack lane does not depend on lane A's run.py
             return {"ran": False, "error": "run.py failed"}
         lane = _rj(LANE)
         if not lane:
             return {"ran": False, "error": "no lane_a.json"}
         res = result_of(lane)
+        ds = drivestack(say=say)
+        if ds:
+            res["drivestack"] = ds
         with open(RESULT + ".tmp", "w", encoding="utf-8") as fh:
             json.dump(res, fh, indent=1)
         os.replace(RESULT + ".tmp", RESULT)
@@ -95,4 +142,6 @@ def run(force: bool = False, say=print, runner=None) -> dict:
 
 
 if __name__ == "__main__":
+    if "--pull" in sys.argv:
+        pull()
     sys.exit(0 if not run(force="--force" in sys.argv).get("error") else 1)

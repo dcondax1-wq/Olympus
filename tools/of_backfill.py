@@ -416,18 +416,82 @@ def ask_and_collect(out_dir: str = OUT, wait_min: float = WAIT_MIN, pages: int =
     return res
 
 
-def lastcall_line(nr) -> str:
-    """When the PC's standing order sends (the hour before its ntfy reset) and until when to harvest (pages live 3 h)."""
+def next_utc_midnight(now=None) -> int:
+    """ntfy.sh's anonymous daily message count resets at 00:00 UTC (measured 2026-11-27, engine/ofbackfill): the next one."""
+    n = dt.datetime.fromtimestamp(int(now if now is not None else time.time()), dt.timezone.utc)
+    return int((n.replace(hour=0, minute=0, second=0, microsecond=0) + dt.timedelta(days=1)).timestamp())
+
+
+def lastcall_line(nr, now=None) -> str:
+    """When the PC's standing order sends (the hour before its ntfy reset) and until when to harvest (pages live 3 h).
+    night-of 2026-12-07: a fresh cloud session never holds the PC's "nr" (it lives in this session's gitignored mark file), so it
+    always printed "not known yet"; without it the window is the documented 00:00 UTC reset, marked "estimated"."""
+    est = not nr
+    if est:
+        nr = next_utc_midnight(now)
     try:
         from zoneinfo import ZoneInfo
         et = ZoneInfo("America/New_York")
         r = dt.datetime.fromtimestamp(int(nr), et)
         a = r - dt.timedelta(hours=1)
         z = r + dt.timedelta(hours=2)
-        return (f"the PC's ntfy day resets {r:%a %H:%M} ET: its pages go {a:%H:%M}-{r:%H:%M} ET (flat only); "
-                f"harvest by {z:%H:%M} ET (tools/of_backfill.py --harvest --push)")
+        return (f"the PC's ntfy day resets {r:%a %H:%M} ET{' (estimated: 00:00 UTC; no page from the PC yet)' if est else ''}: "
+                f"its pages go {a:%H:%M}-{r:%H:%M} ET (flat only); harvest by {z:%H:%M} ET (tools/of_backfill.py --harvest --push)")
     except (TypeError, ValueError, OSError):
         return "the PC's ntfy reset is not known yet (it comes with its first page)"
+
+
+OWNER_LINE = "python -X utf8 -m engine.ofgitpush --signin"
+
+
+def diagnose(remote: str = REMOTE, feed=None, ls_remote=None, poll=None) -> dict:
+    """night-of 2026-12-07: WHY no order-flow day reaches the cloud, from the cloud's side (read only, no ask, no message):
+    the git road (does branch of-store exist on the Olympus repo = has the PC ever pushed), the ntfy road (signed "bf" pages /
+    "held" lines on the data topic in ntfy's 12 h cache), what the PC holds (its status post "tr" block: tick days) and its own
+    drive-stack verdict ("ods", engine/of_drivestack). -> {"git", "ntfy", "pc", "ods", "blocker", "owner"}. Never raises."""
+    out = {"git": None, "ntfy": None, "pc": None, "ods": None}
+    try:
+        c, o, _e = (ls_remote or (lambda: _git(["ls-remote", remote, f"refs/heads/{BRANCH}", f"refs/heads/{SEED_BRANCH}"], timeout=60)))()
+        heads = o.decode("utf-8", "replace") if isinstance(o, bytes) else str(o)
+        out["git"] = {"reached": c == 0, "of_store": f"refs/heads/{BRANCH}" in heads, "of_days": f"refs/heads/{SEED_BRANCH}" in heads}
+    except Exception as e:  # noqa: BLE001
+        out["git"] = {"reached": False, "error": e.__class__.__name__}
+    try:
+        from engine import datafeed as DF
+        base, topic = DF.feed_cfg()
+        ok, msgs = (poll or (lambda: DF.poll(base, topic, "12h")))()
+        bf = held = asks = 0
+        for m in msgs if ok else []:
+            x = DF.parse_answer(m, int(time.time()), base)
+            if x and x.get("what") == "bf":
+                bf += 1 if x.get("days") else 0
+                held += 0 if x.get("days") else 1
+            elif '"bf"' in str(m.get("message") or ""):
+                asks += 1
+        out["ntfy"] = {"reached": bool(ok), "messages_12h": len(msgs) if ok else None, "bf_pages": bf, "held_lines": held, "asks": asks}
+    except Exception as e:  # noqa: BLE001
+        out["ntfy"] = {"reached": False, "error": e.__class__.__name__}
+    try:
+        if feed is None:
+            from tools import board as BD
+            feed = BD.fetch_lite() or {}
+        x = feed.get("x") if isinstance(feed.get("x"), dict) else feed
+        tr, ods = x.get("tr") if isinstance(x.get("tr"), dict) else None, x.get("ods") if isinstance(x.get("ods"), dict) else None
+        out["pc"] = {"tick_days": tr.get("d"), "oldest": tr.get("o"), "newest": tr.get("l"), "backfill": tr.get("bf")} if tr else None
+        out["ods"] = ods
+    except Exception as e:  # noqa: BLE001
+        out["pc"] = {"error": e.__class__.__name__}
+    g, n = out["git"] or {}, out["ntfy"] or {}
+    if g.get("of_store"):
+        out["blocker"] = "none on the git road: branch of-store exists (python tools/of_oos_night.py --pull --force)"
+        out["owner"] = None
+    else:
+        out["blocker"] = ("PC side: the PC has never pushed (no branch of-store on the Olympus repo: its git road is OFF until the owner's "
+                          "one-time GitHub sign-in), and the ntfy road sent " + (f"{n.get('bf_pages')} page(s)" if n.get("reached") else "nothing we could see")
+                          + " in ntfy's 12 h cache (its daily 250 messages are used up by the status posts; the PC is off on weekends, "
+                          "when the budget would be free)")
+        out["owner"] = OWNER_LINE + "   (on the PC, in the Olympus folder, in the evening when the bot is flat)"
+    return out
 
 
 def main(argv=None) -> int:
@@ -446,7 +510,8 @@ def main(argv=None) -> int:
         ds = of_days(a.out)
         mk = _mark(a.out)
         say(json.dumps({"days_here": len(ds), "first": ds[0] if ds else None, "last": ds[-1] if ds else None,
-                        "ask": {k: v for k, v in mk.items() if k != "seen"}, "last_call": lastcall_line(mk.get("nr"))}, indent=1))
+                        "ask": {k: v for k, v in mk.items() if k != "seen"}, "last_call": lastcall_line(mk.get("nr")),
+                        "diagnosis": diagnose()}, indent=1, default=str))
         return 0
     if not a.no_restore:
         n = restore(a.out, a.store)

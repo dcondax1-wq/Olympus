@@ -95,7 +95,10 @@ EXT_LAST = ("pr", "bf", "glog", "bx", "upd")   # pr: payout readiness (red-team 
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+# ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
+#   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
+#   FIRST thing _fit_core drops (never a money line)
 # nt (day-nttruth 2026-12-01): NinjaTrader's OWN word per account (engine/nt_truth.tiny: position, unrealized / cash / today's realized $,
 #   last 4 digits only, <= 360 bytes) in the CORE: the phone shows it next to the bot's record and says so when the two differ
 # ab (day-atlasmiss 2026-11-27): ATLAS's account B position record + today's skip reasons (engine/account_b.status_tiny, <= ~320 bytes)
@@ -704,6 +707,8 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     snap["research"] = [x for x in [read_json(os.path.join(root, "data", "orderflow_note.json"), None),
                                     read_json(os.path.join(root, "data", "orderflow_battery_note.json"), None)]   # day-ofmax: the battery's look line
                         if isinstance(x, dict) and x.get("key")]
+    snap["ods"] = read_json(os.path.join(root, "logs", "orderflow", "drivestack_tiny.json"), None)   # night-of 2026-12-07: POSEIDON drive-stack
+    # full-year verdict computed ON the PC (engine/of_drivestack.pc_nightly, ~140 B): reaches the cloud even while the tick year cannot
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
     try:                                    # the Kalshi rewards PAPER card (tools/kalshi_rewards_paper.py public summary, < 1 KB)
         from engine import live_publish as _lpk
@@ -1062,6 +1067,8 @@ def full(snap: dict) -> dict:
         out["zl"] = snap["zl"]
     if isinstance(snap.get("ofp"), dict):    # big-ofpipe: the OF pillar's PAPER bot (paper only, never a real trade): rides an ext post
         out["ofp"] = snap["ofp"]
+    if isinstance(snap.get("ods"), dict):    # night-of: POSEIDON drive-stack verdict on the PC's own order-flow days (v W/P/F, sd summary days,
+        out["ods"] = {k: snap["ods"].get(k) for k in ("v", "sd", "s", "n", "pf", "net", "pm", "dd", "fn", "fnet", "l", "t")}   # paper research
     if isinstance(snap.get("ofl"), dict):    # day-ofready2: the order-flow lane on the Sim account (the OF control room's "ofl")
         out["ofl"] = snap["ofl"]
     if isinstance(snap.get("bzl"), dict):    # day-blitz-sim: BLITZ practice (Sim) lane today + forward n / PF / net / DD / slip / gate state
@@ -1137,7 +1144,8 @@ def _life(b) -> dict | None:
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
-    steps = [lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
+    steps = [lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
+             lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
              lambda o: _d(o.get("board")).pop("lines", None),
              lambda o: [_d(_d(o.get("board")).get(k)).pop("waiting", None) for k in ("lit", "atlas", "blitz")],
              lambda o: [_d(_d(o.get("board")).get(k)).pop("window", None) for k in ("atlas", "blitz")],

@@ -630,6 +630,11 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
         except Exception as e:  # noqa: BLE001
             of_cl = {"error": e.__class__.__name__}
         of_ln = oflearn_kick(et)                        # day-oflearn: the nightly order-flow learner (DESIGN3, paper, once a day)
+        try:                                           # night-of 2026-12-07: POSEIDON drive-stack full-year test + paper forward log
+            from . import of_drivestack                # (engine/of_drivestack.py: read-only, paper, once an ET day; logs/orderflow)
+            of_ds = of_drivestack.pc_nightly(_base())
+        except Exception as e:  # noqa: BLE001
+            of_ds = {"error": e.__class__.__name__}
         want = None
         if len(days) >= STUDY_DAYS and not runs:
             want = "first look"
@@ -637,7 +642,7 @@ def autopilot(now: dt.datetime | None = None, study=None, nd: str | None = None)
                 and runs[-1]["days"] < KEEP_FOR_FINAL:       # day-pcdisk: engine/tick_retention keeps ~400 days; a first look at that many has nothing new to add
             want = "final look (backfill done)"
         out = {"ran": False, "ingest": {k: ing.get(k) for k in ("ok", "files", "rows")}, "nq_days": len(days),
-               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln}
+               "backfill": st.get("backfill"), "oldest": st.get("oldest"), "of_summaries": of_sum, "of_battery": of_bat, "of_journal": of_jr, "of_conflog": of_cl, "of_learn": of_ln, "of_drivestack": of_ds}
         if not want:
             out["why"] = "waiting: %d of %d NQ tick days" % (len(days), STUDY_DAYS) if len(days) < STUDY_DAYS else "already ran"
             return out
