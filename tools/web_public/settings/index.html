@@ -33,6 +33,7 @@
 <script src="../olympus/a11y.js?v=a8" defer></script>
 <script src="../olympus/agora-ui.js?v=13" defer></script><!-- the AGORA shell: back row, Go to, compact bar -->
 <link rel="stylesheet" href="../olympus/shell.css?v=s6">
+<link rel="stylesheet" href="../olympus/dash3d.css?v=d1"><script src="../olympus/dash3d.js?v=d1" defer></script><!-- night-dash3dB 2026-12-07: the moving 3D header (olympus/dash3d.js kind emblem) -->
 </head>
 <body>
 <main id="app">
@@ -40,6 +41,7 @@
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">Settings</h1><p class="sub">Look, text size and sound, for every app</p></div></div>
     <div class="tags"><span id="lite" class="tag" hidden>LITE</span><button type="button" class="tourbtn" id="tourBtn" data-oly-fx="ripple">Tour</button></div>
   </header>
+  <div class="d3-host" data-dash3d="emblem" data-d3-app="settings" data-d3-json="jarvis.json" role="group" aria-label="Settings in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
   <section class="ag-card hero card" id="hero">
     <p class="lead" id="lead">Tap a setting: it changes at once, on this phone only. Nothing here touches the bots or your money.</p>
   </section>

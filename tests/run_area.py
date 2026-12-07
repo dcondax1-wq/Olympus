@@ -74,6 +74,7 @@ AREAS["olympus"].append("pulse")         # day-arenas 2026-11-20: the shared pro
 AREAS["olympus"].append("archive_banners")  # day-archive 2026-11-20: the "Archived · data <date>, N days old -> live app" strip on every archived page (tools/archive_banners.py)
 AREAS["olympus"].append("olympus_nav")     # day-a11y 2026-11-21 ORGANIZE: link crawler (no 404), every app <= 2 taps from Home, Home > arena > app on every page, retired -> replacement
 AREAS["olympus"].append("home_six")        # day-a11y 2026-11-22: the app opens on the 6 main dashboards (gate/), More hides the rest, the installed app's launch lands on Home
+AREAS["olympus"].append("dash3d")         # night-dash3dB 2026-12-07: the 3D dashboards (olympus/dash3d*.js: Data City, the Websites funnel, the arena ring, the header emblem) + jarvis/home-motion.js
 AREAS["olympus"].insert(0, "site_sweep")  # night-siteqa 2026-11-20: every href / src of the main pages + doors.js points at a real file (no browser, 1 s); its own line
 AREAS["pc"].append("disk_clean")        # night-clean 2026-11-19: the weekly container clean (tools/disk_clean.py); its own line, no clash with the pc list
 AREAS["pc"].append("make_room")       # day-makeroom 2026-12-02: MAKE ROOM (tools/make_room.py, scripts/make_room.ps1, TRADE HOME 15)

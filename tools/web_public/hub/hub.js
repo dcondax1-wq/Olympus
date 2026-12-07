@@ -145,6 +145,9 @@
   function everyApp() {
     var box = el('section', 'hb-az'), list = el('div', 'hb-list');
     box.appendChild(el('h3', 'hb-h3', 'Every app, A to Z (' + C.apps.length + ')'));
+    var sky = el('div', 'd3-host'); sky.setAttribute('data-dash3d', 'ring'); sky.setAttribute('data-d3-arena', 'az');   // night-dash3dB: every app as a 3D constellation
+    sky.innerHTML = '<div class="d3-stage"></div><p class="d3-sum">&nbsp;</p>'; sky.setAttribute('role', 'group'); sky.setAttribute('aria-label', 'Every app as a 3D constellation'); box.appendChild(sky);
+    if (w.OLY_DASH3D) setTimeout(function () { w.OLY_DASH3D.mount(sky); }, 0);
     C.apps.slice().sort(function (x, y) { return x.label.toLowerCase() < y.label.toLowerCase() ? -1 : x.label.toLowerCase() > y.label.toLowerCase() ? 1 : 0; })
       .forEach(function (a) { var h = C.hubOf(a.id); list.appendChild(row(a, h ? 'In ' + h.name : '')); });
     box.appendChild(list); return box;

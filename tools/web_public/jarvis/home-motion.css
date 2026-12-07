@@ -1,0 +1,20 @@
+/* JARVIS HOME MOTION (jarvis/home-motion.js, night-dash3dB 2026-12-07): only under #home[data-hm="on"] (HD, motion allowed). Individual transform
+   properties (rotate / translate) so the cards' own transform (press states) is untouched. */
+@property --hm-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+#home[data-hm="on"] #hfirst, #home[data-hm="on"] #htoday, #home[data-hm="on"] #hcopilot, #home[data-hm="on"] #hfavs { perspective: 760px; }
+#home[data-hm="on"] .hm-card { transform-style: preserve-3d; transition: rotate .5s cubic-bezier(.2, .8, .2, 1), translate .5s cubic-bezier(.2, .8, .2, 1), opacity .5s ease-out; }
+#home[data-hm="on"] .hm-card:not(.hm-in) { opacity: 0; rotate: x 24deg; translate: 0 18px; }
+#home[data-hm="on"] .hm-card.hm-in { transition-delay: calc(var(--hm-i, 0) * 60ms); }
+#home[data-hm="on"] .hm-card.hm-lean { rotate: var(--hm-rot, x 0deg); transition: rotate .12s linear; }
+/* the first tiles: an idle float, staggered, and a status ring spinning round each in its own colour */
+#home[data-hm="on"] .hm-tile { position: relative; }
+#home[data-hm="on"] .hm-tile.hm-in:not(.hm-lean) { animation: hmFloat 6s ease-in-out infinite; animation-delay: calc(var(--hm-i, 0) * -2s); }
+@keyframes hmFloat { 0%, 100% { translate: 0 0; rotate: x 0deg; } 50% { translate: 0 -3px; rotate: x 3deg; } }
+.hm-ring { position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1; opacity: .9;
+  background: conic-gradient(from var(--hm-a), transparent 0 62%, var(--hm-c, #9d59ee) 80%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hmSpin 5.5s linear infinite; }
+[data-hm-tone="ok"] > .hm-ring { --hm-c: #77db89; }
+[data-hm-tone="warn"] > .hm-ring { --hm-c: #f1c14b; animation-duration: 3.6s; }
+[data-hm-tone="bad"] > .hm-ring { --hm-c: #ff6b5e; animation-duration: 2.2s; }
+@keyframes hmSpin { to { --hm-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { #home[data-hm] .hm-card, #home[data-hm] .hm-ring { animation: none !important; transition: none !important; opacity: 1 !important; rotate: none !important; translate: none !important; } }
