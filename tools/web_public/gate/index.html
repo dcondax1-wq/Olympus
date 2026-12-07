@@ -26,6 +26,7 @@
      Read only: it reads home.json (through olympus/truth.js), kalshi.json, money/scoreboard.json, two status cards and the Planner's summary on this phone; it sends nothing.
      Served from the PC (/site/, tools/bat/LIVE_LINK.bat) it also reads the bot's /api/site/live.json through ../pc_feed.js, every minute. -->
 <style>html, body { background: var(--oly-th-n3, #14110e); color: var(--oly-th-n37, #f3ece0); margin: 0; }</style>
+<script src="../olympus/perf.js?v=p1"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
 <script>/* the OLYMPUS look from the first frame (olympus/themes.js FIRST PAINT: the look this page gets, from the engine's copy) */
 (function (P, W) { try {
   var d = document.documentElement, ls = window.localStorage, g = ls.getItem('olympus.theme') || 'agora', m = JSON.parse(ls.getItem('olympus.themeMix') || 'null'), on = [], k;
@@ -51,7 +52,7 @@
      trip, ~0.5 s on 4G); preloading the exact URL fetches both at once and the @import takes it from the cache */
   var wp = d.createElement('link'); wp.rel = 'preload'; wp.as = 'style'; wp.href = b + 'olympus/warp.css?v=w3'; h.appendChild(wp);
   var k = d.createElement('link'); k.rel = 'stylesheet'; k.setAttribute('blocking', 'render'); k.href = b + 'olympus/agora.css?v=a11'; h.appendChild(k);
-  var l = d.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('blocking', 'render'); l.href = b + 'gate/gate.css?v=g28'; h.appendChild(l);
+  var l = d.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('blocking', 'render'); l.href = b + 'gate/gate.css?v=g30'; h.appendChild(l);
   var o = d.createElement('link'); o.rel = 'stylesheet'; o.setAttribute('blocking', 'render'); o.href = b + 'olympus/shell.css?v=s6'; h.appendChild(o);   /* night-revamp-main: the one design layer, last */
   var x = d.createElement('link'); x.rel = 'stylesheet'; x.setAttribute('blocking', 'render'); x.href = b + 'olympus/home-fx.css?v=x2'; h.appendChild(x);
   var nf = d.createElement('link'); nf.rel = 'stylesheet'; nf.setAttribute('blocking', 'render'); nf.href = b + 'hub/navfx.css?v=5'; h.appendChild(nf); d.documentElement.className += ' nfx';   /* NAV FX 2026-11-20: navy + cyan / blue / violet, no gold, from the first frame (no colour flash) */
@@ -63,26 +64,21 @@
     if (!again) localStorage.setItem('oly.homefx.day', dk);
   } } catch (e) { /* private mode: plain */ }
   var i = d.createElement('link'); i.rel = 'icon'; i.href = b + 'gate/icon.svg'; h.appendChild(i);
-  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv17', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g29', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
+  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g30', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
 })();</script>
-<script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=1';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
+<script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=2';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
 <script>(function () {   /* the Launch card + first-day checklist (gate/launch.js, docs/LAUNCH_DAY.md): only when the PC serves the site (/site/) */
   if (!/^\/site\//.test(location.pathname || '')) return;
   var d = document, s = d.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/launch.js?v=l2'; s.async = false; (d.head || d.documentElement).appendChild(s);
 })();</script>
 </head>
 <body>
+<div class="g-amb" aria-hidden="true"></div><!-- day-olyorg: the session ambient (gate/home3.js) -->
 <main id="gate" class="g-main">
   <header class="g-head">
     <h1 class="g-title">Olympus</h1>
     <a class="g-wr" data-to="warroom/" href="../warroom/" aria-label="Open the War Room: every bot, every step, live"><i></i>War Room</a>
-    <p class="g-sub">Your 6 dashboards. The rest: More.</p>
-      <section class="phero band" id="pillarsHero" data-auto="home" aria-label="The Pillars: LIT, ATLAS, POSEIDON (order flow)"><!-- day-pillars2 2026-11-24: the Four Pillars hero (pillars/hero.css + hero.js) -->
-      <div class="ph-head"><b>The Pillars<small>LIT · ATLAS · POSEIDON</small></b><span class="ph-acts"><a class="ph-open ph-brain" data-to="brain/" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" data-to="pillars/" href="../pillars/">Open</a></span></div>
-      <div class="ph-stage" aria-hidden="true"></div>
-      <nav class="ph-chips" aria-label="The pillars"><a class="pc" data-p="lit" data-to="pillars/#lit" href="../pillars/#lit" style="--c:#f1c14b"><b>LIT</b><span><i class="ok"></i>LIVE</span><small>Zlarior</small></a><a class="pc" data-p="atlas" data-to="pillars/#atlas" href="../pillars/#atlas" style="--c:#77db89"><b>ATLAS</b><span><i class="ok"></i>LIVE</span><small>EMA · MACD · S/R</small></a><a class="pc" data-p="of" data-to="pillars/#of" href="../pillars/#of" style="--c:#c9a7ff"><b>POSEIDON</b><span><i class="warn"></i>NOT READY</span><small>ticks</small></a></nav>
-    </section>
-      <nav class="g-today" id="todayStrip" aria-label="Today: $ today, the accounts, the open trade, the next setup" style="height:44px;margin:-2px 0 -26px"></nav><!-- day-pillars4: the Today strip (pillars/today.js); no height of its own -->
+    <p class="g-sub">Find it, see right now, then every group. <span class="g-sess" id="sessLine" hidden><i aria-hidden="true"></i><span id="sessName"></span></span></p>
   </header>
 
 
@@ -90,11 +86,34 @@
     <h2 class="g-h2 g-vh" id="findH"><label for="q">Find anything</label></h2>
     <div class="g-findrow">
       <div class="g-search g-big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        <input id="q" type="search" placeholder="Find anything: money, drawdown, news..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-describedby="findHint"></div>
-      <a class="g-azbtn" id="azBtn" data-to="gate/index.html#az" href="gate/index.html#az" aria-label="All apps A to Z">A–Z</a>
+        <input id="q" type="search" placeholder="Find anything, or > command: chart, payouts..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="results" aria-describedby="findHint"></div>
+      <a class="g-azbtn" id="azBtn" data-to="gate/index.html#az" href="gate/index.html#az" aria-label="All apps A to Z">A–Z</a><a class="g-azbtn g-mapbtn" id="mapBtn" data-to="hub/map.html" href="hub/map.html" aria-label="Where is everything? The map of every group and app"><i aria-hidden="true">⌖</i><span>Map</span></a>
     </div>
     <p class="g-hint g-vh" id="findHint">Apps, hub tabs and things to do, in plain words.</p>
     <div class="g-list" id="results" aria-live="polite"></div>
+  </section>
+
+  <!-- OLYORG (day-olyorg 2026-12-07, owner: "very unorganized, I don't know where anything is"): Home = search, RIGHT NOW (one line of
+       truth: the bots live / flat / off, today's $, the next payout; gate/home3.js from the numbers gate.js already loaded), YOUR SHORTCUTS (the six
+       places he opens most, olympus/gate-catalog.js TOP) and then EVERY GROUP as a big card (8, plain names). Every app <= 2 taps: card > group page > app. -->
+  <section class="g-rnow" id="rnow" aria-labelledby="rnowH" data-state="loading">
+    <h2 class="g-h2 g-vh" id="rnowH">Right now</h2>
+    <a class="g-rn m3-card" id="rnBots" data-to="nq/index.html" href="nq/index.html"><span class="g-reactor" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="c"></i></span><small>Bots</small><b id="rnBotsV">…</b><i id="rnBotsS">checking</i></a>
+    <a class="g-rn m3-card" id="rnDay" data-to="nq/index.html" href="nq/index.html"><small>Today</small><b class="m3-num" id="rnDayV" data-value="">…</b><i id="rnDayS">all accounts</i></a>
+    <a class="g-rn m3-card" id="rnPay" data-to="business/mffu.html" href="business/mffu.html"><small>Next payout</small><b id="rnPayV">…</b><i id="rnPayS">&nbsp;</i><span class="m3-bar" id="rnPayBar" aria-hidden="true"><span style="width:0%"></span></span></a>
+    <div class="g-cores" id="rnCores" aria-label="Each account right now" hidden></div>
+  </section>
+
+  <section class="g-top" id="topSec" aria-labelledby="topH">
+    <h2 class="g-h2" id="topH">Your shortcuts</h2>
+    <nav class="g-tgrid" id="top6" aria-labelledby="topH">
+      <a class="g-t m3-card" data-top="nq" data-to="nq/index.html" href="nq/index.html"><i class="g-ic g-tic" style="--ac:#9d59ee" aria-hidden="true">Ν</i><b>Bots &amp; accounts</b><small>On or off, room left, today</small></a>
+      <a class="g-t m3-card" data-top="spot-chart" data-to="nq/index.html#chartCard" href="nq/index.html#chartCard"><i class="g-ic g-tic" style="--ac:#77db89" aria-hidden="true">⌇</i><b>NQ chart</b><small>Live, with the bots' trades</small></a>
+      <a class="g-t m3-card" data-top="trading" data-to="trading/index.html" href="trading/index.html"><i class="g-ic g-tic" style="--ac:#f1c14b" aria-hidden="true">≡</i><b>Every trade</b><small>Today, calendar, stats</small></a>
+      <a class="g-t m3-card" data-top="spot-mffu" data-to="business/mffu.html" href="business/mffu.html"><i class="g-ic g-tic" style="--ac:#f1c14b" aria-hidden="true">$</i><b>Accounts &amp; payouts</b><small>My MFFU Accounts</small></a>
+      <a class="g-t m3-card" data-top="spot-market" data-to="nq/market.html" href="nq/market.html"><i class="g-ic g-tic" style="--ac:#77db89" aria-hidden="true">◎</i><b>Market Brain</b><small>Bias, levels, the brief</small></a>
+      <a class="g-t m3-card" data-top="jarvis" data-to="jarvis/index.html" href="jarvis/index.html"><i class="g-ic g-tic" style="--ac:#9d59ee" aria-hidden="true">◉</i><b>Jarvis</b><small>Ask anything</small></a>
+    </nav>
   </section>
 
   <!-- olympus2 2026-11-20 (owner: "money first on the home page"): Right now = the daily cockpit, right under the search, before the doors -->
@@ -102,17 +121,29 @@
        In his order: NQ Bot, Jarvis, Websites, Data City + Research, Money, Kalshi. Each tile = its dashboard + at most 2 short links. Plain links
        (they work without any script); gate/arenas.js writes one live line each. Everything else sits behind More (never the landing page). -->
   <section class="g-arenas" id="arenas" aria-labelledby="arenasH">
-    <h2 class="g-h2 g-vh" id="arenasH">Your 6 dashboards</h2>
+    <h2 class="g-h2" id="arenasH">Every group</h2>
     <nav class="g-agrid" aria-labelledby="arenasH">
-      <div class="g-arena" data-arena="nq" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="nq/index.html" href="nq/index.html"><i class="g-ic g-aic" style="--ac:#9d59ee" aria-hidden="true">Ν</i><b>NQ Bot</b><small class="g-aline" id="arena-nq">ZEUS: accounts, trades, brain</small></a><span class="g-subs"><a class="g-sl" data-to="trading/index.html" href="trading/index.html">Trades</a><a class="g-sl" data-to="nq/brain.html" href="nq/brain.html">Brain</a></span></div>
-      <div class="g-arena" data-arena="jarvis" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="jarvis/index.html" href="jarvis/index.html"><i class="g-ic g-aic" style="--ac:#a855f7" aria-hidden="true">◉</i><b>Jarvis</b><small class="g-aline" id="arena-jarvis">Ask anything</small></a><span class="g-subs"><a class="g-sl" data-to="helios/index.html" href="helios/index.html">Brief</a><a class="g-sl" data-to="inbox/index.html" href="inbox/index.html">Inbox</a></span></div>
-      <div class="g-arena" data-arena="agency" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="agency/index.html" href="agency/index.html"><i class="g-ic g-aic" style="--ac:#d946ef" aria-hidden="true">Ε</i><b>Websites</b><small class="g-aline" id="arena-agency">Leads, sites, calls</small></a><span class="g-subs"><a class="g-sl" data-to="agency/leads/index.html" href="agency/leads/index.html">Leads</a><a class="g-sl" data-to="agency/portal/index.html" href="agency/portal/index.html">Portal</a></span></div>
-      <div class="g-arena" data-arena="data" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="cities/world/index.html" href="cities/world/index.html"><i class="g-ic g-aic" style="--ac:#6366f1" aria-hidden="true">◈</i><b>Data City</b><small class="g-aline" id="arena-data">+ the Research hub</small></a><span class="g-subs"><a class="g-sl" data-to="clio/index.html" href="clio/index.html">Research</a><a class="g-sl" data-to="archive/index.html" href="archive/index.html">Tests</a></span></div>
-      <div class="g-arena" data-arena="money" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="business/mffu.html" href="business/mffu.html"><i class="g-ic g-aic" style="--ac:#3b82f6" aria-hidden="true">$</i><b>Money</b><small class="g-aline" id="arena-money">My MFFU Accounts, payouts</small></a><span class="g-subs"><a class="g-sl" data-to="business/plan.html#decide" href="business/plan.html#decide">Decide</a><a class="g-sl" data-to="business/pipeline.html" href="business/pipeline.html">Pipeline</a></span></div>
-      <div class="g-arena" data-arena="kalshi" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="kalshi/index.html" href="kalshi/index.html"><i class="g-ic g-aic" style="--ac:#14b8a6" aria-hidden="true">K</i><b>Kalshi</b><small class="g-aline" id="arena-kalshi">The K8 clock bets</small></a><span class="g-subs"><a class="g-sl" data-to="dionysus/index.html" href="dionysus/index.html">Desk</a></span></div>
+      <div class="g-arena" data-arena="nq" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="nq/index.html" href="nq/index.html"><i class="g-ic g-aic" style="--ac:#9d59ee" aria-hidden="true">Ν</i><b>Trading</b><small class="g-aline" id="arena-nq">The NQ bots: accounts, chart, trades, risk</small></a><span class="g-subs"><a class="g-sl" data-to="trading/index.html" href="trading/index.html">Trades</a><a class="g-sl" data-to="nq/brain.html" href="nq/brain.html">Brain</a></span><a class="g-all" data-to="hub/arena.html?a=nq" href="hub/arena.html?a=nq" data-all="nq">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="money" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="business/mffu.html" href="business/mffu.html"><i class="g-ic g-aic" style="--ac:#f1c14b" aria-hidden="true">$</i><b>Money</b><small class="g-aline" id="arena-money">My MFFU accounts, payouts, cash, taxes</small></a><span class="g-subs"><a class="g-sl" data-to="business/plan.html#decide" href="business/plan.html#decide">Decide</a><a class="g-sl" data-to="business/pipeline.html" href="business/pipeline.html">Pipeline</a></span><a class="g-all" data-to="hub/arena.html?a=money" href="hub/arena.html?a=money" data-all="money">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="markets" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="nq/market.html" href="nq/market.html"><i class="g-ic g-aic" style="--ac:#77db89" aria-hidden="true">◎</i><b>Markets &amp; Brain</b><small class="g-aline" id="arena-markets">Market Brain, the brief, news, brains</small></a><span class="g-subs"><a class="g-sl" data-to="nq/brains.html" href="nq/brains.html">Brains</a><a class="g-sl" data-to="helios/index.html" href="helios/index.html">Brief</a></span><a class="g-all" data-to="hub/arena.html?a=markets" href="hub/arena.html?a=markets" data-all="markets">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="kalshi" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="kalshi/index.html" href="kalshi/index.html"><i class="g-ic g-aic" style="--ac:#77db89" aria-hidden="true">K</i><b>Kalshi</b><small class="g-aline" id="arena-kalshi">The K8 clock bets and the edges</small></a><span class="g-subs"><a class="g-sl" data-to="dionysus/index.html" href="dionysus/index.html">Desk</a></span><a class="g-all" data-to="hub/arena.html?a=kalshi" href="hub/arena.html?a=kalshi" data-all="kalshi">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="jarvis" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="jarvis/index.html" href="jarvis/index.html"><i class="g-ic g-aic" style="--ac:#9d59ee" aria-hidden="true">◉</i><b>Jarvis</b><small class="g-aline" id="arena-jarvis">Ask anything, what to do, your day</small></a><span class="g-subs"><a class="g-sl" data-to="helios/index.html" href="helios/index.html">Brief</a><a class="g-sl" data-to="inbox/index.html" href="inbox/index.html">Inbox</a></span><a class="g-all" data-to="hub/arena.html?a=jarvis" href="hub/arena.html?a=jarvis" data-all="jarvis">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="data" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="cities/world/index.html" href="cities/world/index.html"><i class="g-ic g-aic" style="--ac:#9d59ee" aria-hidden="true">◈</i><b>Cities &amp; Research</b><small class="g-aline" id="arena-data">The 3D cities, everything we tested</small></a><span class="g-subs"><a class="g-sl" data-to="clio/index.html" href="clio/index.html">Research</a><a class="g-sl" data-to="archive/index.html" href="archive/index.html">Tests</a></span><a class="g-all" data-to="hub/arena.html?a=data" href="hub/arena.html?a=data" data-all="data">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="agency" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="agency/index.html" href="agency/index.html"><i class="g-ic g-aic" style="--ac:#f1c14b" aria-hidden="true">Ε</i><b>Websites</b><small class="g-aline" id="arena-agency">Leads, the site factory, calls</small></a><span class="g-subs"><a class="g-sl" data-to="agency/factory/index.html" href="agency/factory/index.html">Factory</a><a class="g-sl" data-to="agency/portal/index.html" href="agency/portal/index.html">Portal</a></span><a class="g-all" data-to="hub/arena.html?a=agency" href="hub/arena.html?a=agency" data-all="agency">Everything in it ›</a></div>
+      <div class="g-arena" data-arena="else" data-dfx="glass deep tilt depth" data-dfx-depth="6"><a class="g-amain" data-to="settings/index.html" href="settings/index.html"><i class="g-ic g-aic" style="--ac:#898497" aria-hidden="true">⚙</i><b>Settings &amp; Help</b><small class="g-aline" id="arena-else">Look, the PC, help, the manual</small></a><span class="g-subs"><a class="g-sl" data-to="pc/index.html" href="pc/index.html">PC</a><a class="g-sl" data-to="hub/manual.html" href="hub/manual.html">Manual</a></span><a class="g-all" data-to="hub/arena.html?a=else" href="hub/arena.html?a=else" data-all="else">Everything in it ›</a></div>
     </nav>
-    <button class="g-btn g-morebtn" id="moreBtn" type="button" aria-expanded="false" aria-controls="elseSec">More: every other app</button>
+  <div class="g-pillars" role="group" aria-label="The Pillars">
+      <section class="phero band" id="pillarsHero" data-auto="home" aria-label="The Pillars: LIT, ATLAS, POSEIDON (order flow)"><!-- day-pillars2 2026-11-24: the Four Pillars hero (pillars/hero.css + hero.js) -->
+      <div class="ph-head"><b>The Pillars<small>LIT · ATLAS · POSEIDON</small></b><span class="ph-acts"><a class="ph-open ph-brain" data-to="brain/" href="../brain/" aria-label="Open the Brain: every bot thinking, in 3D">Brain</a><a class="ph-open" data-to="pillars/" href="../pillars/">Open</a></span></div>
+      <div class="ph-stage" aria-hidden="true"></div>
+      <nav class="ph-chips" aria-label="The pillars"><a class="pc" data-p="lit" data-to="pillars/#lit" href="../pillars/#lit" style="--c:#f1c14b"><b>LIT</b><span><i class="ok"></i>LIVE</span><small>Zlarior</small></a><a class="pc" data-p="atlas" data-to="pillars/#atlas" href="../pillars/#atlas" style="--c:#77db89"><b>ATLAS</b><span><i class="ok"></i>LIVE</span><small>EMA · MACD · S/R</small></a><a class="pc" data-p="of" data-to="pillars/#of" href="../pillars/#of" style="--c:#c9a7ff"><b>POSEIDON</b><span><i class="warn"></i>NOT READY</span><small>ticks</small></a></nav>
+    </section>
+      <nav class="g-today" id="todayStrip" aria-label="Today: $ today, the accounts, the open trade, the next setup" style="height:44px;margin:-2px 0 -26px"></nav><!-- day-pillars4: the Today strip (pillars/today.js); no height of its own -->
+  </div>
+    <a class="g-btn g-mapwide" id="mapWide" data-to="hub/map.html" href="hub/map.html">Where is everything? The map + A to Z</a>
+    <button class="g-btn g-morebtn" id="moreBtn" type="button" aria-expanded="false" aria-controls="elseSec">More: today's details, pins, recent</button>
   </section>
+
 
   <!-- EVERYTHING ELSE: the 10 smaller apps he uses (lead 2026-11-20), then one button to the A to Z sheet (every live app) -->
   <section class="g-else" id="elseSec" aria-labelledby="elseH">
@@ -121,7 +152,7 @@
       <a class="g-eapp" data-to="planner/index.html" href="planner/index.html" data-app="planner">Day and week plan</a><a class="g-eapp" data-to="trading/index.html" href="trading/index.html" data-app="trading">Every trade</a><a class="g-eapp" data-to="ledger/index.html" href="ledger/index.html" data-app="ledger">Your real money</a><a class="g-eapp" data-to="board/index.html" href="board/index.html" data-app="board">Live board</a><a class="g-eapp" data-to="hera/index.html" href="hera/index.html" data-app="hera">12-month money plan</a><a class="g-eapp" data-to="inbox/index.html" href="inbox/index.html" data-app="inbox">Inbox</a><a class="g-eapp" data-to="widget/index.html" href="widget/index.html" data-app="widget">iPhone widget</a><a class="g-eapp" data-to="dionysus/index.html" href="dionysus/index.html" data-app="dionysus">Kalshi desk</a><a class="g-eapp" data-to="helios/index.html" href="helios/index.html" data-app="helios">Morning briefing</a><a class="g-eapp" data-to="settings/index.html" href="settings/index.html" data-app="settings">Settings</a>
     </nav>
     <!-- ORGANIZE 2026-11-21 (day-a11y): every app is 2 taps from Home: here > an arena's page (hub/arena.html, its apps grouped) > the app -->
-    <nav class="g-alinks" aria-label="Every app, by arena"><span>All apps in</span><a class="g-alink" data-to="hub/arena.html?a=nq" href="hub/arena.html?a=nq">NQ Bot</a><a class="g-alink" data-to="hub/arena.html?a=kalshi" href="hub/arena.html?a=kalshi">Kalshi</a><a class="g-alink" data-to="hub/arena.html?a=money" href="hub/arena.html?a=money">Money</a><a class="g-alink" data-to="hub/arena.html?a=agency" href="hub/arena.html?a=agency">Websites</a><a class="g-alink" data-to="hub/arena.html?a=jarvis" href="hub/arena.html?a=jarvis">Jarvis</a><a class="g-alink" data-to="hub/arena.html?a=data" href="hub/arena.html?a=data">Data City</a><a class="g-alink" data-to="hub/arena.html?a=else" href="hub/arena.html?a=else">Everything else</a></nav>
+    <nav class="g-alinks" aria-label="Every app, by group"><span>Everything in</span><a class="g-alink" data-to="hub/arena.html?a=nq" href="hub/arena.html?a=nq">Trading</a><a class="g-alink" data-to="hub/arena.html?a=money" href="hub/arena.html?a=money">Money</a><a class="g-alink" data-to="hub/arena.html?a=markets" href="hub/arena.html?a=markets">Markets &amp; Brain</a><a class="g-alink" data-to="hub/arena.html?a=kalshi" href="hub/arena.html?a=kalshi">Kalshi</a><a class="g-alink" data-to="hub/arena.html?a=jarvis" href="hub/arena.html?a=jarvis">Jarvis</a><a class="g-alink" data-to="hub/arena.html?a=data" href="hub/arena.html?a=data">Cities &amp; Research</a><a class="g-alink" data-to="hub/arena.html?a=agency" href="hub/arena.html?a=agency">Websites</a><a class="g-alink" data-to="hub/arena.html?a=else" href="hub/arena.html?a=else">Settings &amp; Help</a></nav>
     <a class="g-btn g-elsemore" id="elseAll" data-to="gate/index.html#az" href="gate/index.html#az">See all apps (A to Z)</a>
   </section>
 
@@ -210,7 +241,8 @@
 <script>(function () { /* NAV FX (2026-11-20, owner: "3D, effects, no gold"): glass icons, aurora, tilt, roll-ups; loaded after the first paint */
   var b = window.GATE_BASE || '', d = document;
   var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=4'; s.defer = true; d.body.appendChild(s);
-  var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=8'; ar.defer = true; d.body.appendChild(ar);   /* the 6 arenas' live lines + Everything else */
+  var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=9'; ar.defer = true; d.body.appendChild(ar);
+  var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=1'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
   var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; d.head.appendChild(dl);
   var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
   var hw = d.createElement('script'); hw.src = b + 'olympus/fx10.js?v=1'; hw.setAttribute('data-fx', 'homeworld'); hw.setAttribute('data-page', 'gate'); d.body.appendChild(hw);   /* fx10: the 6 tiles as floating 3D islands, a tap flies in (olympus/homeworld.js, on idle) */
@@ -219,7 +251,8 @@
   var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'pillars/hero.css?v=c2'; d.head.appendChild(l);
   addEventListener('load', function () { setTimeout(function () { import(b + 'pillars/hero.js?v=c12e6m').catch(function () {}); import(b + 'pillars/today.js?v=t11m').catch(function () {}); import(b + 'pillars/livefx.js?v=h1').then(function (m) { m.watch(); }).catch(function () {}); }, 200); });
 })();</script>
-<script src="install-hint.js?v=h1" defer></script>
+<script>(function () { /* day-olyorg: from the site root too (olympus-live.html), like every other Home script; the old relative src 404ed there */ var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/install-hint.js?v=h1'; s.defer = true; document.body.appendChild(s); })();</script>
 <script>addEventListener('load', function () { setTimeout(function () { var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the 6 tiles as 3D temple blocks, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'gate/temple3d.js?v=1'; d.body.appendChild(s); }; d.body.appendChild(a); }, 600); });</script>
+<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='gate';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
 </body>
 </html>

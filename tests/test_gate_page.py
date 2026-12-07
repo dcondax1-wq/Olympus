@@ -70,8 +70,8 @@ def test_static():
           '<html lang="en" data-theme="agora" data-oly-page="gate">' in html and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'name="color-scheme" content="dark"' in html
           and html.count("<h1") == 1 and 'role="status"' in html and 'aria-live="polite"' in html and 'role="dialog"' not in html)
     check("a. one base-path line: gate/ -> '../', the site root (olympus-live.html) -> ''; agora.css + gate.css, then themes, the catalog, hub-status and gate.js load from GATE_BASE, in order (async = false)",
-          r"/\/gate\/(index\.html)?$/.test(p) ? '../' : ''" in html and "window.GATE_BASE = b" in html and "b + 'gate/gate.css?v=g28'" in html and "b + 'olympus/agora.css" in html
-          and "['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv17', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g29', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js']" in html and "s.async = false" in html)
+          r"/\/gate\/(index\.html)?$/.test(p) ? '../' : ''" in html and "window.GATE_BASE = b" in html and "b + 'gate/gate.css?v=g30'" in html and "b + 'olympus/agora.css" in html
+          and "['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g30', 'olympus/home-fx.js?v=x4', 'olympus/a11y.js']" in html and "s.async = false" in html)
     tiles = re.findall(r'class="g-hub[^"]*" data-hub="(\w+)" data-to="hub/index.html\?h=(\w+)"', html)
     check("a. the hub tiles are plain links in the page (they work even if gate.js fails), in the owner's order (night A 2026-11-16): Bots & Evals (wide) and My Money (wide) first, Kalshi and Worlds near the end, Settings & Help last",
           [t[0] for t in tiles] == HUBS and all(a == b for a, b in tiles) and 'class="g-hub g-wide" data-hub="bots"' in html and 'class="g-hub g-wide" data-hub="money"' in html and html.count('class="g-hline"') == len(HUBS))
@@ -122,7 +122,7 @@ def test_static():
           css.count("min-height: 44px") >= 2 and "safe-area-inset" in css and "176px" in css and "prefers-reduced-motion: reduce" in css and 'data-oly-lite="1"' in css and "overflow-x: hidden" in css)
     # night-gate: gate-nav.js keeps its catalog URL ?v=nv2 (bumping it re-versions agora-ui.js in ~50 apps); the site worker bump refreshes the catalog on the phone
     check("a. gate-nav: one classic script, nothing when framed (inside Jarvis), the Home link + breadcrumb + 'Go to' (44 px), the catalog from its own folder (apps-list.js as a fallback)",
-          "if (framed) return;" in nav and "'Go to'" in nav and "min-height:44px" in nav and "olympus/gate-catalog.js?v=nv17" in nav and "olympus/apps-list.js" in nav and "aria-modal" in nav)
+          "if (framed) return;" in nav and "'Go to'" in nav and "min-height:44px" in nav and "olympus/gate-catalog.js?v=nv18" in nav and "olympus/apps-list.js" in nav and "aria-modal" in nav)
     tagged = {}
     for app in TEN:
         h = AK.read(os.path.join(AK.WEB, app, "index.html"))
@@ -213,7 +213,8 @@ def nav_checks(p, origin):
     az = p.evaluate("() => ({ open: !document.querySelector('#azSheet').hidden, rows: document.querySelectorAll('#azList a.g-row').length, letters: [...document.querySelectorAll('#azList .g-azl')].map((h) => h.textContent),"
                     " first: (document.querySelector('#azList a.g-row') || {}).dataset, h: Math.round(document.querySelector('#azList a.g-row').getBoundingClientRect().height) })")
     RET = {"datacity", "kalshicity", "delphi", "stoa", "hestia", "plutus", "argo", "mint", "harmonia", "kairos", "chronos", "lyceum", "polis", "atlascity", "gallery", "mintcity", "nike",
-           "arena", "mind", "symposium", "herald", "ergasterion", "observatory", "pheme", "bridge", "arbiter", "hermes", "hephaestus"}
+           "arena", "mind", "symposium", "herald", "ergasterion", "observatory", "pheme", "bridge", "arbiter", "hermes", "hephaestus",
+           "atlas"}   # + atlas (olyorg 2026-12-07): the old map of apps opens hub/map.html now
     ARCH = set((catalog() or {}).get("archived") or [])   # day-site5: the Archive door's apps leave A to Z too
     n_apps = len([a for a in cat_apps() if a["id"] not in RET and a["id"] not in ARCH and a["id"] != "prometheus"])   # every catalog app but the retired / archived ones and the Strategy forge (off the Home, lead 2026-11-20)
     check(f"c. the A-Z button opens All apps A to Z: every app ({n_apps}) in big rows (>= 56 px) under a letter each, the labs at the end under Workshop",
@@ -240,8 +241,8 @@ def nav_checks(p, origin):
     p.wait_for_timeout(400)
     g = p.evaluate("() => ({ secs: [...document.querySelectorAll('.gn-body .gn-sec')].map((h) => h.textContent), pinned: [...document.querySelectorAll('.gn-body .gn-list')][0] ? [...[...document.querySelectorAll('.gn-body .gn-list')][0].querySelectorAll('a[data-app]')].map((a) => a.dataset.app) : [],"
                    " pin: (document.querySelector('.gn-pin') || {}).textContent, az: (document.querySelector('a[data-gn=\"az\"]') || {}).href })")
-    check("c. Go to on NQ (empty box): Pinned first (Risk guard, Kalshi bot), a 'Pin this app' star for NQ, then the arenas, and All apps A to Z (-> gate/#az)",
-          g["secs"][:2] == ["Pinned", "Arenas"] and g["pinned"] == ["aegis", "kalshi"] and g["pin"] == "\u2606Pin this app to Home" and g["az"] == f"{origin}/gate/index.html#az", g)
+    check("c. Go to on NQ (empty box): Pinned first (Risk guard, Kalshi bot), a 'Pin this app' star for NQ, then the groups (olyorg 2026-12-07: Arenas -> Groups), and All apps A to Z (-> gate/#az)",
+          g["secs"][:2] == ["Pinned", "Groups"] and g["pinned"] == ["aegis", "kalshi"] and g["pin"] == "\u2606Pin this app to Home" and g["az"] == f"{origin}/gate/index.html#az", g)
     p.click(".gn-pin")
     p.wait_for_timeout(150)
     p.fill("#gnQ", "theme")
@@ -350,8 +351,10 @@ def test_page():
             # 2026-11-20 17:00 ET (owner: "I want like 6 arenas, that's it, then a separate area for the smaller stuff"): search, then the 6 arenas whole on the first screen; Right now (details) below
             # 2026-11-22 (owner: "when I open Olympus it goes to More with all the other dashboards. I want 6 main dashboards"): the app opens on the 6, in his
             # order; Right now and Everything else wait behind More (hidden until tapped, never remembered)
-            check("c. at 390 x 844 the search near the top, then the 6 dashboards (NQ Bot, Jarvis, Websites, Data City, Money, Kalshi) whole on the first screen with More under them; Right now + Everything else hidden until More",
-                  vis[0] < 160 and vis[1] < 260 and vis[2] <= 844 and vis[4] <= 844 and vis[5] == ["nq", "jarvis", "agency", "data", "money", "kalshi"] and vis[6] == "none" and vis[7] == "none", vis)
+            # day-olyorg 2026-12-07 (owner: "very unorganized, I don't know where anything is"): search on top, the Right now strip + Your shortcuts on the first
+            # screen, then the 8 groups (one scroll); the big details card + Everything else still wait behind More
+            check("c. at 390 x 844 the search on top, then (Right now strip + shortcuts) the 8 groups (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help) with More under them; the details card + Everything else hidden until More",
+                  vis[0] < 200 and vis[1] < vis[2] < vis[4] and vis[5] == ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"] and vis[6] == "none" and vis[7] == "none", vis)
             p.click("#moreBtn")
             p.wait_for_timeout(300)
             mv = p.evaluate("() => [getComputedStyle(document.querySelector('#now')).display, getComputedStyle(document.querySelector('#elseSec')).display, document.querySelector('#moreBtn').getAttribute('aria-expanded'),"
@@ -520,7 +523,7 @@ def test_page():
             s5.shutdown()
 
             # gate-nav on the apps: Home > ARENA > app (ORGANIZE 2026-11-21: the arena crumb opens hub/arena.html; an arena's front page shows no own name)
-            for app, sel, hub in (("nq", "header.top .ag-navback", "NQ Bot"), ("kalshi", "a.olyback", "Kalshi"), ("cities", "a.gn-back", "Data City"), ("polis", "a.gn-back", "Data City")):
+            for app, sel, hub in (("nq", "header.top .ag-navback", "Trading"), ("kalshi", "a.olyback", "Kalshi"), ("cities", "a.gn-back", "Cities & Research"), ("polis", "a.gn-back", "Cities & Research")):
                 ctx, p, errs, seen, off = AK.page(br, origin)
                 p.goto(f"{origin}/{app}/")
                 p.wait_for_function("window.OLYMPUS_GATE_NAV && window.OLYMPUS_GATE_NAV.placed() && document.querySelector('.gn-crumb') && document.querySelector('.gn-crumb').textContent", timeout=60000)
@@ -543,8 +546,8 @@ def test_page():
                     p.fill("#gnQ", "")
                     p.wait_for_timeout(150)
                     dl = p.evaluate("() => ({ hubs: [...document.querySelectorAll('.gn-dist')].map((a) => a.href.replace(location.origin, '')), first: document.querySelector('.gn-body .gn-sec').textContent, here: (document.querySelector('.gn-dist.gn-here') || {}).dataset })")
-                    ARENAS = ["nq", "jarvis", "agency", "data", "money", "kalshi", "else"]      # the same top level as Home (2026-11-22 order)
-                    check("c. Go to with an empty box: the ARENAS first (each opens its arena page), this app's arena marked", dl["hubs"] == [f"/hub/arena.html?a={h}" for h in ARENAS] and dl["first"] == "Arenas" and dl["here"] == {"arena": "nq"}, dl)
+                    ARENAS = ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"]      # the same top level as Home (day-olyorg 2026-12-07: the 8 groups)
+                    check("c. Go to with an empty box: the ARENAS first (each opens its arena page), this app's arena marked", dl["hubs"] == [f"/hub/arena.html?a={h}" for h in ARENAS] and dl["first"] == "Groups" and dl["here"] == {"arena": "nq"}, dl)
                     t = AK.taps(p)
                     check("c. the Go to sheet: every tap >= 44 px", not t, t[:4])
                     p.keyboard.press("Escape")

@@ -492,3 +492,123 @@ html:not(.g-more-open) #elseSec, html:not(.g-more-open) #now, html:not(.g-more-o
 .g-arena[data-dfx~="deep"] > * { position: relative; z-index: 1; }
 .g-arena[data-dfx~="deep"] .g-aic { box-shadow: 0 6px 16px -6px rgba(157, 89, 238, .8), 0 1px 0 rgba(218, 203, 240, .35) inset; transform: translateZ(18px); }
 @media (prefers-reduced-motion: reduce) { .g-arena[data-dfx~="deep"] .g-aic { transform: none; } }
+
+/* OLYORG tokens (day-olyorg): OLYMPUS NIGHT values here (zero specificity, the fallback block); a light look (Ivory ...) maps them onto the
+   AGORA tokens below, so the Right now strip, the shortcuts and the map buttons follow the chosen look like the rest of Home. */
+:where(:root) {
+  --gx-ink: #ebe9f1; --gx-band-ink: #f3eefc; --gx-soft: #b9b4c6; --gx-muted: #898497; --gx-line: #3e255e; --gx-line2: #4d2e76; --gx-lilac: #e4d4ff; --gx-white: #fff;
+  --gx-c1: #1a1524; --gx-c2: #110e17; --gx-t1: #1d1828; --gx-t2: #14111b; --gx-w2: #16131e;
+  --gx-gold: #f1c14b; --gx-gold-hi: #fff1c4; --gx-violet: #9d59ee; --gx-mint: #77db89; --gx-rose: #ff6b8a; --gx-rose-lo: #7a2a3c;
+  --gx-gold-ink: #f1c14b; --gx-mint-ink: #77db89; --gx-rose-ink: #ff6b8a;
+  --gx-violet-rgb: 157, 89, 238; --gx-gold-rgb: 241, 193, 75; --gx-rose-rgb: 255, 107, 138; --gx-mint-rgb: 119, 219, 137; --gx-white-rgb: 255, 255, 255;
+}
+html[data-oly-scheme="light"] { --gx-ink: var(--ag-text); --gx-soft: var(--ag-soft); --gx-muted: var(--ag-muted); --gx-line: var(--ag-line); --gx-line2: var(--ag-line-gold, var(--ag-line));
+  --gx-c1: var(--oly-th-card-bg, var(--ag-panel)); --gx-c2: var(--oly-th-card-bg, var(--ag-panel)); --gx-t1: var(--oly-th-card-bg, var(--ag-panel));
+  --gx-t2: var(--oly-th-card-bg, var(--ag-panel)); --gx-w2: var(--oly-th-card-bg, var(--ag-panel));
+  --gx-gold-ink: var(--ag-gold); --gx-mint-ink: var(--ag-olive-text, var(--ag-text)); --gx-rose-ink: var(--ag-terra-text, var(--ag-text)); }
+/* the group cards are dark glass in every look under hub/navfx.css (html.nfx): their names get a light ink there, not the page's (a dark name on
+   dark glass in Ivory, also at base) */
+html.nfx .g-agrid .g-amain b { color: var(--gx-band-ink); }
+
+/* OLYORG (day-olyorg 2026-12-07, owner: "very unorganized, I don't know where anything is"): Home = search, RIGHT NOW, YOUR SHORTCUTS,
+   EVERY GROUP (8 cards), the map. OLYMPUS NIGHT: black, violet var(--gx-violet) glow, gold var(--gx-gold), mint var(--gx-mint). FX contract: .m3-card (depth card),
+   .m3-num[data-value] (money numbers), .m3-bar (progress); the FX layer animates them, this file only gives the light transitions. */
+.g-azbtn.g-mapbtn { flex-direction: column; justify-content: center; gap: 1px; color: var(--gx-ink); border-color: var(--gx-line2); box-shadow: 0 0 16px rgba(var(--gx-violet-rgb), .25); text-decoration: none; }
+.g-mapbtn i { font-style: normal; color: var(--gx-gold-ink); font-size: 1.15rem; line-height: 1; }
+.g-mapbtn span { font: 700 .625rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.g-rnow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
+.g-rn { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 84px; padding: 10px 11px; box-sizing: border-box; border-radius: 16px;
+  border: 1px solid var(--gx-line); background: linear-gradient(180deg, var(--gx-c1), var(--gx-c2)); color: var(--gx-ink); text-decoration: none; overflow: hidden; }
+.g-rn small { color: var(--gx-muted); font: 600 .6875rem/1.2 var(--ag-sans, -apple-system, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.g-rn b { font: 700 1.25rem/1.15 var(--ag-sans, -apple-system, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.g-rn i { font-style: normal; color: var(--gx-soft); font-size: .75rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-rn[data-tone="up"] b { color: var(--gx-mint-ink); } .g-rn[data-tone="down"] b { color: var(--gx-rose-ink); } .g-rn[data-tone="warn"] b { color: var(--gx-gold-ink); } .g-rn[data-tone="live"] b { color: var(--gx-gold-ink); }
+.g-rn[data-tone="live"] { border-color: rgba(var(--gx-gold-rgb), .55); box-shadow: 0 0 18px rgba(var(--gx-gold-rgb), .18); }
+.g-rn[data-tone="down"] { border-color: rgba(var(--gx-rose-rgb), .45); }
+.m3-bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: rgba(var(--gx-violet-rgb), .22); overflow: hidden; }
+.m3-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gx-violet), var(--gx-gold)); }
+.g-cores { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.g-cores[hidden] { display: none; }
+.g-core { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--gx-line); background: var(--gx-c2);
+  color: var(--gx-ink); font: 600 .8125rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif); text-decoration: none; }
+.g-core i { width: 9px; height: 9px; border-radius: 50%; background: var(--gx-muted); flex: none; }
+.g-core[data-s="scan"] i { background: var(--gx-violet); box-shadow: 0 0 8px var(--gx-violet); }
+.g-core[data-s="trade"] { border-color: rgba(var(--gx-gold-rgb), .6); } .g-core[data-s="trade"] i { background: var(--gx-gold); box-shadow: 0 0 10px var(--gx-gold); }
+.g-core[data-s="off"] i { background: var(--gx-rose); }
+.g-core em { font-style: normal; color: var(--gx-soft); font-weight: 400; }
+.g-top { margin: 16px 0 6px; }
+.g-tgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.g-t { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; min-height: 104px; padding: 11px; box-sizing: border-box; border-radius: 18px;
+  border: 1px solid var(--gx-line); background: linear-gradient(180deg, var(--gx-t1), var(--gx-t2)); color: var(--gx-ink); text-decoration: none; }
+.g-t .g-ic { width: 36px; height: 36px; border-radius: 11px; font-size: 1.05rem; }
+.g-t b { font: 700 .9375rem/1.15 var(--ag-sans, -apple-system, system-ui, sans-serif); }
+.g-t small { color: var(--gx-muted); font-size: .75rem; line-height: 1.25; }
+#arenas .g-h2#arenasH { margin: 18px 0 30px; position: relative; z-index: 3; }   /* clear of the group band's 24 px bleed (homeworld stars, temple3d) */
+.g-all { flex: none; display: flex; align-items: center; min-height: 46px; box-sizing: border-box; margin: 0 8px 8px; padding: 0 10px; border-radius: 12px; color: var(--gx-gold); font: 600 .8125rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif);
+  text-decoration: none; border: 1px dashed rgba(var(--gx-gold-rgb), .35); position: relative; z-index: 1; }
+.g-mapwide { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 12px 0 0; box-sizing: border-box; border-radius: 16px;
+  border: 1px solid var(--gx-line2); background: linear-gradient(180deg, var(--gx-t1), var(--gx-w2)); color: var(--gx-ink); font-weight: 600; text-decoration: none; box-shadow: 0 0 22px rgba(var(--gx-violet-rgb), .18); }
+.g-pillars { margin: 40px 0 6px; }   /* under the band's 24 px bleed */
+.g-pillars + .g-mapwide { margin-top: 40px; }   /* the Today strip hangs 26 px lower than its box (its inline margin, pillars/today.js) */
+.g-pillars .phero.band { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .m3-card:active { transform: scale(.975); }
+}
+html.oly-off .m3-card { transition: none; }
+@media (max-width: 359px) { .g-tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-rnow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .g-tgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .g-agrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* SUPERCOMPUTER (day-olyorg 2026-12-07, owner: "super computer"): THE CORE REACTOR in the Bots tile: a pulsing core inside two 3D rings whose speed
+   follows the bots (html[data-oly-activity], gate/home3.js): in a trade = fast + gold, scanning = slow violet, idle = slower, PC silent / off = dim red,
+   still. Transform / opacity only (composited, no JS loop); none under reduced motion or OlyPerf 'off'; 'lite' keeps the pulse, drops the rings' spin. */
+.g-rn { position: relative; }
+.g-rn > :not(.g-reactor) { position: relative; z-index: 1; }
+.g-reactor { position: absolute; right: 2px; top: 2px; width: 46px; height: 46px; pointer-events: none; perspective: 240px; opacity: .9; --spd: 6s; --rc: var(--gx-violet); --rc2: var(--gx-gold); }
+.g-reactor i { position: absolute; border-radius: 50%; }
+.g-reactor .c { left: 15px; top: 15px; width: 16px; height: 16px; background: radial-gradient(circle at 38% 34%, var(--gx-white) 0, var(--gx-lilac) 22%, var(--rc) 58%, rgba(var(--gx-violet-rgb), 0) 72%);
+  box-shadow: 0 0 10px var(--rc), 0 0 22px rgba(var(--gx-violet-rgb), .35); }
+.g-reactor .r1 { inset: 3px; border: 1.5px solid var(--rc); border-top-color: transparent; border-bottom-color: rgba(var(--gx-white-rgb), .15); transform: rotateX(70deg); opacity: .8; }
+.g-reactor .r2 { inset: 9px; border: 1.5px solid var(--rc2); border-left-color: transparent; transform: rotateY(66deg); opacity: .65; }
+html[data-oly-activity="trade"] .g-reactor { --spd: 1.1s; --rc: var(--gx-gold); --rc2: var(--gx-gold-hi); }
+html[data-oly-activity="scan"] .g-reactor { --spd: 4.2s; }
+html[data-oly-activity="idle"] .g-reactor { --spd: 8s; opacity: .7; }
+html[data-oly-activity="silent"] .g-reactor { --rc: var(--gx-rose); --rc2: var(--gx-rose-lo); opacity: .38; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.oly-off) .g-reactor .c { animation: grPulse var(--spd) ease-in-out infinite; }
+  html:not(.oly-off):not(.oly-lite) .g-reactor .r1 { animation: grSpin1 var(--spd) linear infinite; }
+  html:not(.oly-off):not(.oly-lite) .g-reactor .r2 { animation: grSpin2 calc(var(--spd) * 1.4) linear infinite; }
+  html[data-oly-activity="silent"] .g-reactor i { animation: none !important; }
+  html:not(.oly-off) .g-core[data-s="scan"] i::after, html:not(.oly-off) .g-core[data-s="trade"] i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1.5px solid currentColor; animation: gcPing 2.4s ease-out infinite; }
+  html:not(.oly-off) .g-core[data-s="trade"] i::after { animation-duration: 1s; }
+}
+@keyframes grPulse { 0%, 100% { transform: scale(.86); opacity: .85; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes grSpin1 { from { transform: rotateX(70deg) rotateZ(0deg); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+@keyframes grSpin2 { from { transform: rotateY(66deg) rotateZ(0deg); } to { transform: rotateY(66deg) rotateZ(-360deg); } }
+.g-core i { position: relative; color: var(--gx-violet); }
+.g-core[data-s="trade"] i { color: var(--gx-gold); }
+@keyframes gcPing { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
+
+/* SESSION AMBIENT (day-olyorg): Home's background tint follows the market session (html[data-oly-session], gate/home3.js, New York time):
+   Asia = deep violet, London = gold, New York = mint, closed = no tint. A fixed layer, opacity only (a slow cross-fade, none under reduced motion). */
+.g-amb { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: none; }
+html[data-oly-session="asia"] .g-amb { opacity: 1; background: radial-gradient(120% 70% at 85% -10%, rgba(var(--gx-violet-rgb), .22), transparent 60%); }
+html[data-oly-session="london"] .g-amb { opacity: 1; background: radial-gradient(120% 70% at 85% -10%, rgba(var(--gx-gold-rgb), .16), transparent 60%), radial-gradient(90% 60% at 0% 0%, rgba(var(--gx-violet-rgb), .10), transparent 60%); }
+html[data-oly-session="ny"] .g-amb { opacity: 1; background: radial-gradient(120% 70% at 85% -10%, rgba(var(--gx-mint-rgb), .15), transparent 60%), radial-gradient(90% 60% at 0% 0%, rgba(var(--gx-violet-rgb), .12), transparent 60%); }
+@media (prefers-reduced-motion: no-preference) { .g-amb { transition: opacity 1.2s ease; } }
+.g-sess { display: inline-flex; align-items: center; gap: 6px; color: var(--gx-muted); font: 600 .6875rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.g-sess i { width: 7px; height: 7px; border-radius: 50%; background: var(--gx-muted); }
+html[data-oly-session="asia"] .g-sess i { background: var(--gx-violet); } html[data-oly-session="london"] .g-sess i { background: var(--gx-gold); } html[data-oly-session="ny"] .g-sess i { background: var(--gx-mint); }
+
+/* DEPTH PAGE TRANSITIONS (day-olyorg 2026-12-07, owner: "everything 3D, moving"): Home, the group pages and the map slide in depth into each other
+   (the View Transitions API across pages: Safari 18.2+ / Chrome 126+; elsewhere a short CSS entrance). Off under reduced motion and OlyPerf lite / off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: olyVtOut .3s cubic-bezier(.4, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) both; }
+  html.oly-lite::view-transition-old(root), html.oly-lite::view-transition-new(root), html.oly-off::view-transition-old(root), html.oly-off::view-transition-new(root) { animation: none; }
+  @supports not (view-transition-name: none) { html:not(.oly-lite):not(.oly-off) body > main { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) backwards; } }
+}
+@keyframes olyVtOut { to { opacity: 0; transform: perspective(900px) translateZ(-90px) scale(.95); } }
+@keyframes olyVtIn { from { opacity: 0; transform: perspective(900px) translateZ(70px) scale(1.04); } }

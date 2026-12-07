@@ -177,7 +177,7 @@
   var FIRST = { cities: 60, kalshi: 60, nq: 60, jarvis: 60, agency: 30, business: 30, planner: 30 };
   var RETIRED = ['delphi', 'stoa', 'hestia', 'plutus', 'argo', 'mint', 'harmonia', 'kairos', 'chronos', 'lyceum', 'polis', 'atlascity',
     'gallery', 'mintcity', 'nike', 'arena', 'mind', 'symposium', 'herald', 'ergasterion', 'observatory', 'pheme', 'bridge', 'arbiter', 'hermes',
-    'hephaestus', 'datacity', 'kalshicity'];
+    'hephaestus', 'datacity', 'kalshicity', 'atlas'];   // + atlas (day-olyorg 2026-12-07): the old map of apps -> 'Where is everything?' (hub/map.html); 'atlas' now finds the ATLAS bot
   var RET = {}; RETIRED.forEach(function (id) { RET[id] = 1; });
   function retired(id) { return !!RET[id]; }
   /* ARCHIVED (day-site5 2026-11-26, lead: "list the ones nobody opens and move them to an Archive door, no deletions"; evidence:
@@ -387,14 +387,25 @@
      The breadcrumb on every page is Home > arena > app (gate-nav.js), and hub/arena.html?a=<id> lists an arena's apps grouped by section.
      RETIRED apps redirect to REPLACE[id] (gate-nav.js; ?stay=1 keeps the old page). FACTS = the one page that owns each fact; the pages that
      also show it get a small "the one place: X" link (gate-nav.js). */
-  var ARENAS = [   // 2026-11-22 (owner: "6 main dashboards"): the Home's tiles in his order, then Everything else (= More)
-    { id: 'nq', name: 'NQ Bot', front: 'nq', line: 'ZEUS: the accounts, the trades, the brain', hubs: ['bots', 'today'], apps: ['today'], not: ['inbox', 'compass', 'stoa', 'hestia', 'helios', 'herald'] },
-    { id: 'jarvis', name: 'Jarvis', front: 'jarvis', line: 'Ask anything; today at a glance; your AI team', hubs: ['jarvis', 'me'], apps: ['inbox', 'compass', 'stoa', 'hestia', 'helios', 'herald'] },
-    { id: 'agency', name: 'Websites', front: 'agency', line: 'The website business: leads, the site factory, the caller portal', hubs: [], apps: ['agency'] },
-    { id: 'data', name: 'Data City', front: 'cities', frontPath: 'cities/world/index.html', line: 'Every idea tested as a city, and the Research hub', hubs: ['worlds', 'research'], not: ['kalshicity', 'tyche'] },
-    { id: 'money', name: 'Money', front: 'business', frontPath: 'business/mffu.html', line: 'My MFFU Accounts, payouts, decisions, taxes and the money plan', hubs: ['money', 'plan'], not: ['agency'] },
-    { id: 'kalshi', name: 'Kalshi', front: 'kalshi', line: 'The Kalshi bot, its bets and its edges', hubs: ['kalshi'], apps: ['kalshicity', 'tyche'] },
-    { id: 'else', name: 'Everything else', front: '', line: 'Settings, the PC, help and the workshop', hubs: ['settings'] }
+  /* OLYORG (day-olyorg 2026-12-07, owner: "Olympus as a whole is very unorganized, I don't know where anything is"; docs/OLYMPUS_MAP.md):
+     EIGHT GROUPS with plain names, in this order on Home (the big cards) and in Go to: Trading, Money, Markets & Brain, Kalshi, Jarvis,
+     Cities & Research, Websites, Settings & Help. The ids of the old arenas stay (old hub/arena.html?a= links keep working); 'markets' is new
+     (the Market Brain, the morning brief, the news calendar and the bots' brains used to hide inside NQ Bot and Jarvis). icon = the card's glyph,
+     tone = its accent (OLYMPUS NIGHT: violet / gold / mint only). A group's front may be a SPOT (a page inside an app, below). */
+  var ARENAS = [
+    { id: 'nq', name: 'Trading', front: 'nq', line: 'The NQ bots: accounts now, the chart, every trade, risk', icon: 'Ν', tone: '#9d59ee',
+      hubs: ['bots', 'today'], apps: ['today'], not: ['inbox', 'compass', 'stoa', 'hestia', 'helios', 'herald', 'pythia', 'oracle', 'pantheon', 'brain', 'pheme', 'delphi', 'forum'] },
+    { id: 'money', name: 'Money', front: 'business', frontPath: 'business/mffu.html', line: 'My MFFU accounts, payouts, real cash, taxes, the plan', icon: '$', tone: '#f1c14b',
+      hubs: ['money', 'plan'], not: ['agency', 'planner'] },
+    { id: 'markets', name: 'Markets & Brain', front: 'spot-market', line: 'Market Brain, the morning brief, news days, the bots’ brains', icon: '◎', tone: '#77db89',
+      hubs: [], apps: ['helios', 'herald', 'delphi', 'forum', 'pythia', 'pheme', 'oracle', 'pantheon', 'brain'] },
+    { id: 'kalshi', name: 'Kalshi', front: 'kalshi', line: 'The Kalshi bot, its K8 bets and its edges', icon: 'K', tone: '#77db89', hubs: ['kalshi'], apps: ['kalshicity', 'tyche'] },
+    { id: 'jarvis', name: 'Jarvis', front: 'jarvis', line: 'Ask anything; what to do next; your inbox and your day', icon: '◉', tone: '#9d59ee',
+      hubs: ['jarvis', 'me'], apps: ['inbox', 'compass', 'stoa', 'hestia', 'planner'] },
+    { id: 'data', name: 'Cities & Research', front: 'cities', frontPath: 'cities/world/index.html', line: 'The 3D cities and everything we ever tested', icon: '◈', tone: '#9d59ee',
+      hubs: ['worlds', 'research'], not: ['kalshicity', 'tyche'] },
+    { id: 'agency', name: 'Websites', front: 'agency', line: 'The website business: leads, the site factory, the caller portal', icon: 'Ε', tone: '#f1c14b', hubs: [], apps: ['agency'] },
+    { id: 'else', name: 'Settings & Help', front: '', line: 'Look, the PC, help, the manual and the labs', icon: '⚙', tone: '#898497', hubs: ['settings'] }
   ];
   var AR = {}, ARN = {};
   ARENAS.forEach(function (x) { ARN[x.id] = x; });
@@ -417,16 +428,85 @@
   var REPLACE = { delphi: 'helios', stoa: 'compass', hestia: 'compass', plutus: 'hera', argo: 'hera', mint: 'business', harmonia: 'ledger', kairos: 'nq',
     chronos: 'nq', lyceum: 'planner', polis: 'cities', atlascity: 'cities', gallery: 'settings', mintcity: 'cities', nike: 'planner', arena: 'planner',
     mind: 'jarvis', symposium: 'jarvis', herald: 'helios', ergasterion: 'jarvis', observatory: 'archive', pheme: 'pythia', bridge: 'jarvis', arbiter: 'business',
-    hermes: 'ledger', hephaestus: 'archive', datacity: 'cities', kalshicity: 'dionysus' };
+    hermes: 'ledger', hephaestus: 'archive', datacity: 'cities', kalshicity: 'dionysus', atlas: 'map' };
+  /* 'map' = the 'Where is everything?' page (hub/map.html, day-olyorg): not an app, a place a retired app can open */
+  var MAP_PLACE = Object.freeze({ id: 'map', kind: 'page', path: 'hub/map.html', name: 'Where is everything?', label: 'Where is everything?',
+    line: 'Every group, app and page inside an app, A to Z', hub: 'help', section: '', words: 'map every app all where', rank: 0 });
   /* one place per fact (owner: "more organized"; lead 2026-11-21): fact -> [owner app, the anchor on it, the words, the apps that also show it] */
   var FACTS = {   // all three live on My MFFU Accounts (business/mffu.html: every account the way MFFU shows it, the payout tracker, the 7-day clocks)
     accounts: { app: 'business', path: 'business/mffu.html', name: 'My MFFU Accounts', label: 'Accounts', also: ['board', 'nq', 'aegis', 'demeter', 'widget', 'trading', 'today', 'ledger', 'hera', 'fates'] },
     payout: { app: 'business', path: 'business/mffu.html', name: 'My MFFU Accounts', label: 'Payouts', also: ['board', 'nq', 'trading', 'hera', 'demeter', 'widget', 'ledger', 'chrysos'] },
     clocks: { app: 'business', path: 'business/mffu.html', name: 'My MFFU Accounts', label: '7-day clocks', also: ['board', 'nq', 'aegis'] }
   };
+  /* SPOTS (day-olyorg 2026-12-07): the pages INSIDE an app that the owner opens by name (the NQ chart, Market Brain, the bots' brains, My MFFU
+     Accounts, the payout tracker...). Not apps (no folder of their own): the Home shortcuts, the group pages and the 'Where is everything?' map
+     (hub/map.html) list them under their group. Row: [id, path from the site root, plain label, one line, group (an ARENAS id), extra search words] */
+  var SPOTS = [
+    ['spot-chart', 'nq/index.html#chartCard', 'NQ chart', 'The live NQ chart with every bot’s trades on it', 'nq', 'chart candles price levels live nq graph'],
+    ['spot-live', 'nq/live.html', 'Live trades', 'Where each open trade is at right now', 'nq', 'live open trade position now'],
+    ['spot-nqaccts', 'nq/accounts.html', 'NQ accounts wall', 'Each account: balance, room left, today', 'nq', 'accounts balance room drawdown'],
+    ['spot-strats', 'nq/strategies.html', 'Strategies', 'LIT, ATLAS and the others: live $ against the backtest', 'nq', 'strategies lit atlas strategy'],
+    ['spot-pnl', 'nq/pnl.html', 'P&L calendar (NQ)', 'Every trading day, in $', 'nq', 'pnl calendar days'],
+    ['spot-week', 'nq/week.html', 'Week in review', 'The week’s trades and what they taught', 'nq', 'week review'],
+    ['spot-replay', 'nq/replay.html', 'Replay theater', 'Replay any past trading day', 'nq', 'replay past day'],
+    ['spot-ready', 'nq/ready.html', 'Ready board', 'Each paper bot’s progress to going live', 'nq', 'ready graduation paper'],
+    ['spot-flow', 'nq/orderflow.html', 'Order flow', 'POSEIDON: the order-flow bot', 'nq', 'order flow poseidon ticks'],
+    ['spot-zeus', 'hub/zeus.html', 'PC status (ZEUS)', 'When the PC last reported, each account, the big buttons', 'nq', 'zeus pc status on off'],
+    ['spot-mffu', 'business/mffu.html', 'My MFFU Accounts', 'Every account, payout and 7-day clock: the main copy', 'money', 'mffu accounts payout payouts clocks eval funded'],
+    ['spot-payouts', 'nq/payouts.html', 'Payout tracker', 'Each payout: asked, paid, next', 'money', 'payout payouts paid tracker'],
+    ['spot-coach', 'business/accounts.html#coach', 'Payout coach', 'What you can ask MFFU for, and when', 'money', 'payout coach when how much'],
+    ['spot-decide', 'business/plan.html#decide', 'Decide cards', 'The yes / no questions waiting for you', 'money', 'decide decisions yes no'],
+    ['spot-taxes', 'business/taxes.html', 'Taxes', 'The 30% tax pot and the next due date', 'money', 'taxes tax irs'],
+    ['spot-roi', 'nq/roi.html', 'Eval economics', 'What each eval cost and returned', 'money', 'roi cost fees eval economics'],
+    ['spot-market', 'nq/market.html', 'Market Brain', 'The market today: bias, levels, the Wall Street brief', 'markets', 'market brain bias levels wall street brief today'],
+    ['spot-brains', 'nq/brains.html', 'Bot brains', 'Every bot’s brain: what it sees and waits for', 'markets', 'brains brain bots thinking'],
+    ['spot-bias', 'nq/bias.html', 'Bias machine', 'Up or down today, and why', 'markets', 'bias direction up down'],
+    ['spot-draws', 'nq/dol.html', 'Draws', 'Where NQ wants to go: the liquidity pools', 'markets', 'draws liquidity pools dol targets'],
+    ['spot-learned', 'brain/learned.html', 'What the bots learned', 'The lessons the bots took from their trades', 'markets', 'learned lessons learning'],
+    ['spot-k8', 'kalshi/index.html#k8d', 'Kalshi K8 today', 'Today’s gold and silver clock bets', 'kalshi', 'k8 gold silver clock bets today'],
+    ['spot-world', 'cities/world/index.html', 'The world city', 'Every idea tested, as a 3D city', 'data', 'cities city world 3d'],
+    ['spot-pipeline', 'business/pipeline.html', 'Website pipeline', 'Leads and deals, stage by stage', 'agency', 'pipeline leads deals'],
+    ['spot-portal', 'agency/portal/index.html', 'Caller portal', 'The cold-call list and script', 'agency', 'caller portal calls script'],
+    ['spot-pchealth', 'nq/pchealth.html', 'PC health', 'Is the PC well: disk, clock, feeds', 'else', 'pc health disk clock'],
+    ['spot-alerts', 'nq/alerts.html', 'Alerts center', 'Which phone alerts are on', 'else', 'alerts notifications push'],
+    ['spot-manual', 'hub/manual.html', 'Owner manual', 'Who is who, a normal day, every word explained', 'else', 'manual guide glossary words'],
+    ['spot-help', 'hub/help.html', 'How do I...?', 'Plain steps: payout, taxes, restart, pause', 'else', 'help how faq'],
+    ['spot-sos', 'hub/manual.html#sos', 'Emergency steps', 'PC off, stuck trade, disconnected: 3 steps each', 'else', 'emergency sos stuck broken'],
+    ['spot-setup', 'hub/setup.html', 'Set up your iPhone', 'Home Screen icons, the widget, notifications', 'else', 'setup iphone widget'],
+    ['spot-new', 'hub/whatsnew.html', 'What’s new', 'What changed, newest first', 'else', 'new changes updates'],
+    ['spot-steps', 'hub/steps.html', 'Your steps', 'What you still have to do, in order', 'else', 'steps todo']
+  ].map(function (r, i) { return Object.freeze({ kind: 'spot', id: r[0], path: r[1], label: r[2], name: r[2], line: r[3], arena: r[4], words: r[5], rank: 1000 + i }); });
+  var SP = {}; SPOTS.forEach(function (x) { SP[x.id] = x; });
+  /* the owner's TEN most-used places (lead 2026-12-07): bots / accounts now, the NQ chart, trades, payouts / MFFU accounts, Market Brain,
+     Kalshi, Jarvis, the brains, the cities, settings. The first SIX are Home's shortcuts; the rest sit on their group card (one tap).
+     tests/test_olympus_org.py walks every one from Home in <= 2 taps. Row: [app or spot id, short title] */
+  var TOP = [['nq', 'Bots & accounts'], ['spot-chart', 'NQ chart'], ['trading', 'Every trade'], ['spot-mffu', 'Accounts & payouts'], ['spot-market', 'Market Brain'],
+    ['jarvis', 'Jarvis'], ['kalshi', 'Kalshi'], ['spot-brains', 'Bot brains'], ['spot-world', 'Cities'], ['settings', 'Settings']];
+  function spot(id) { return SP[id] || null; }
+  function place(id) { return BY[id] || SP[id] || null; }    // an app or a spot
+  function spotsOf(xid) { return SPOTS.filter(function (x) { return x.arena === xid; }); }
+  /** the 'Where is everything?' map: every group with its live apps and its spots (front first) -> [{ arena, apps: [app], spots: [spot] }] */
+  function mapOf() {
+    return ARENAS.map(function (x) {
+      var list = apps.filter(function (a) { return AR[a.id] === x.id && !hidden(a.id); });
+      return { arena: x, apps: list, spots: spotsOf(x.id) };
+    });
+  }
+  /** a plain search over the apps AND the spots (the map page): every word starts a word of the label / name / line / words */
+  function findPlaces(q, n) {
+    var toks = toksOf(q); if (!toks.length) return [];
+    var out = [], pool = apps.filter(function (a) { return !hidden(a.id); }).concat(SPOTS);
+    pool.forEach(function (a) {
+      var label = norm(a.label + ' ' + a.name), text = norm(a.label + ' ' + a.name + ' ' + a.line + ' ' + a.words + ' ' + (a.kind === 'spot' ? '' : a.id)), s = 0;
+      for (var i = 0; i < toks.length; i++) { var t = toks[i]; if (wordStarts(label, t)) s += 3; else if (tokIn(text, t)) s += 1; else return; }
+      out.push({ a: a, s: s + (FIRST[a.id] ? 1 : 0) });
+    });
+    out.sort(function (x, y) { return y.s - x.s || x.a.rank - y.a.rank; });
+    return out.slice(0, n || 12).map(function (h) { return h.a; });
+  }
   function arenaOf(id) { return ARN[AR[id]] || null; }
   function arena(id) { return id === 'archive' ? ARCHIVE_DOOR : ARN[id] || null; }
-  function replacementOf(id) { var r = RET[id] ? REPLACE[id] : ''; return r && BY[r] && !RET[r] ? BY[r] : null; }
+  function replacementOf(id) { var r = RET[id] ? REPLACE[id] : ''; return r === 'map' ? MAP_PLACE : r && BY[r] && !RET[r] ? BY[r] : null; }
   function factsOn(id) { var out = []; for (var k in FACTS) if (Object.prototype.hasOwnProperty.call(FACTS, k) && FACTS[k].also.indexOf(id) >= 0) out.push({ fact: k, label: FACTS[k].label, app: BY[FACTS[k].app], path: FACTS[k].path, name: FACTS[k].name }); return out; }
   function arenaCrumb(id) {
     var x = arenaOf(id), a = BY[id]; if (!x || !a) return null;
@@ -434,7 +514,7 @@
   }
   function archiveLayout() {      // the Archive door: folded-in duplicates, apps nobody opens, then the retired ones (each with where it lives now)
     var into = function (a, to, stay) { var t = BY[to]; return Object.freeze({ id: a.id, path: a.path, name: a.name, label: a.label, line: a.line, hub: a.hub, section: a.section,
-      words: a.words, fold: a.fold, rank: a.rank, stay: !!stay, instead: t ? { id: t.id, path: t.path, label: t.label } : null }); };
+      words: a.words, fold: a.fold, rank: a.rank, stay: !!stay, instead: to === 'map' ? { id: 'map', path: MAP_PLACE.path, label: MAP_PLACE.label } : t ? { id: t.id, path: t.path, label: t.label } : null }); };
     var dup = ARCHIVED.filter(function (id) { return BY[id] && ARCHIVE_INTO[id] !== 'archive'; }).map(function (id) { return into(BY[id], ARCHIVE_INTO[id]); });
     var unused = ARCHIVED.filter(function (id) { return BY[id] && ARCHIVE_INTO[id] === 'archive'; }).map(function (id) { return into(BY[id], ARCHIVE_INTO[id]); });
     var ret = RETIRED.filter(function (id) { return BY[id]; }).map(function (id) { var r = replacementOf(id); return into(BY[id], r ? r.id : '', true); });
@@ -454,7 +534,7 @@
     });
     return out;
   }
-  var out = Object.freeze({ v: 3, arenas: ARENAS, arena: arena, ARCHIVE_DOOR: ARCHIVE_DOOR, ARCHIVED: ARCHIVED, ARCHIVE_INTO: ARCHIVE_INTO, archived: archived, hidden: hidden, arenaOf: arenaOf, arenaCrumb: arenaCrumb, arenaLayout: arenaLayout, REPLACE: REPLACE,
+  var out = Object.freeze({ v: 4, spots: Object.freeze(SPOTS), spot: spot, place: place, spotsOf: spotsOf, top: TOP, mapOf: mapOf, findPlaces: findPlaces, arenas: ARENAS, arena: arena, ARCHIVE_DOOR: ARCHIVE_DOOR, ARCHIVED: ARCHIVED, ARCHIVE_INTO: ARCHIVE_INTO, archived: archived, hidden: hidden, arenaOf: arenaOf, arenaCrumb: arenaCrumb, arenaLayout: arenaLayout, REPLACE: REPLACE,
     replacementOf: replacementOf, FACTS: FACTS, factsOn: factsOn, apps: Object.freeze(apps), districts: HUBS, hubs: HUBS, start: ['nq', 'today', 'jarvis'], actions: Object.freeze(ACTIONS), quick: QUICK,
     find: find, retired: retired, RETIRED: RETIRED, FIRST: FIRST, findHubs: findHubs, findActions: findActions, findTabs: findTabs, findAll: findAll, az: az, byId: byId, norm: norm, hub: hub, hubOf: hubOf, layout: layout, crumbOf: crumbOf, isBest: isBest, mixOf: function (id) { var h = hubOf(id); return h ? h.id : ''; } });
   g.OLYMPUS_GATE = out;

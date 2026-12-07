@@ -1,0 +1,66 @@
+/* WHERE IS EVERYTHING? (day-olyorg 2026-12-07): OLYMPUS NIGHT (black, violet #9d59ee glow, gold #f1c14b, mint #77db89), 390 px first, 44 px taps */
+:root { --bg: #000; --card: #16131e; --card2: #0c0a12; --line: #3e255e; --line2: #4d2e76; --glow: #9d59ee; --gold: #f1c14b; --mint: #77db89; --text: #ebe9f1; --muted: #898497; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 40px) calc(env(safe-area-inset-left, 0px) + 16px); }
+h1 { margin: 6px 0 2px; font: 600 1.75rem/1.15 "Iowan Old Style", Palatino, Georgia, serif; }
+h2 { margin: 26px 0 10px; font: 600 1.1rem/1.2 "Iowan Old Style", Palatino, Georgia, serif; color: var(--gold); }
+.mp-line { margin: 0 0 12px; color: var(--muted); }
+.mp-search { position: relative; margin: 0 0 8px; }
+.mp-search svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
+.mp-search input { width: 100%; min-height: 50px; padding: 0 14px 0 44px; border-radius: 16px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font: inherit; font-size: 1.0625rem; }
+.mp-search input:focus { outline: none; border-color: var(--glow); box-shadow: 0 0 0 3px rgba(157, 89, 238, .25); }
+.mp-hits:empty { display: none; }
+.mp-hits { display: flex; flex-direction: column; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.mp-hit { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 8px 14px; color: var(--text); text-decoration: none; border-top: 1px solid rgba(62, 37, 94, .7); }
+.mp-hit:first-child { border-top: 0; }
+.mp-hit b { font-weight: 600; } .mp-hit small { color: var(--muted); font-size: .8125rem; } .mp-hit em { font-style: normal; color: var(--gold); font-size: .75rem; }
+.mp-none { padding: 14px; color: var(--muted); }
+.mp-jump { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mp-jump::-webkit-scrollbar { display: none; }
+.mp-jump a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); color: var(--text); text-decoration: none; font-weight: 600; font-size: .875rem; white-space: nowrap; }
+.mp-islands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 10px; perspective: 1200px; }
+@media (min-width: 720px) { .mp-islands { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mp-island { position: relative; padding: 14px 14px 12px; border-radius: 22px; border: 1px solid var(--line2); scroll-margin-top: 12px;
+  background: radial-gradient(120% 90% at 20% 0%, rgba(157, 89, 238, .20), transparent 60%), linear-gradient(180deg, #1d1828, #110e17);
+  box-shadow: 0 18px 36px -18px rgba(157, 89, 238, .45), 0 2px 0 rgba(235, 233, 241, .06) inset; }
+.mp-island::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -10px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(157, 89, 238, .35), transparent); pointer-events: none; }
+.mp-ihead { display: grid; grid-template-columns: 48px 1fr; gap: 2px 12px; align-items: center; }
+.mp-ic { grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; font: 700 1.35rem/1 "Iowan Old Style", Palatino, Georgia, serif;
+  color: #fff; background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .28), transparent 55%), var(--ac, var(--glow)); box-shadow: 0 6px 16px -6px var(--ac, var(--glow)); }
+.mp-ihead h2 { margin: 0; font-size: 1.2rem; color: var(--text); }
+.mp-ihead p { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+.mp-front { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin: 12px 0 8px; padding: 8px 14px; border-radius: 14px;
+  border: 1px solid rgba(241, 193, 75, .45); background: rgba(241, 193, 75, .07); color: var(--text); text-decoration: none; }
+.mp-front b { font-weight: 700; } .mp-front small { display: block; color: var(--muted); font-size: .75rem; } .mp-front span { color: var(--gold); font-size: 1.4rem; }
+.mp-sub { margin: 10px 0 6px; color: var(--muted); font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.mp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(12, 10, 18, .8); color: var(--text); text-decoration: none; font-size: .875rem; }
+.mp-chip.mp-spot { border-color: rgba(119, 219, 137, .35); }
+.mp-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--gold); font-weight: 600; font-size: .875rem; text-decoration: none; }
+.mp-azlist { columns: 1; column-gap: 18px; }
+@media (min-width: 720px) { .mp-azlist { columns: 2; } }
+.mp-letter { margin: 12px 0 4px; color: var(--gold); font: 700 .875rem/1 "Iowan Old Style", Palatino, Georgia, serif; break-after: avoid; }
+.mp-azi { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 44px; padding: 10px 2px; border-bottom: 1px solid rgba(62, 37, 94, .55); color: var(--text); text-decoration: none; break-inside: avoid; }
+.mp-azi small { flex: none; color: var(--muted); font-size: .75rem; }
+.mp-foot { margin-top: 26px; } .mp-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+a:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mp-island { transition: transform .2s ease, box-shadow .2s ease; }
+  .mp-island:target { box-shadow: 0 0 0 2px var(--gold), 0 18px 36px -18px rgba(157, 89, 238, .6); }
+  .mp-chip, .mp-front { transition: transform .15s ease, border-color .15s ease; }
+  .mp-chip:active, .mp-front:active { transform: scale(.97); }
+}
+html.oly-off .mp-island, html.oly-off .mp-chip, html.oly-off .mp-front { transition: none; }
+
+/* DEPTH PAGE TRANSITIONS (day-olyorg 2026-12-07, owner: "everything 3D, moving"): Home, the group pages and the map slide in depth into each other
+   (the View Transitions API across pages: Safari 18.2+ / Chrome 126+; elsewhere a short CSS entrance). Off under reduced motion and OlyPerf lite / off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: olyVtOut .3s cubic-bezier(.4, 0, .2, 1) both; }
+  ::view-transition-new(root) { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) both; }
+  html.oly-lite::view-transition-old(root), html.oly-lite::view-transition-new(root), html.oly-off::view-transition-old(root), html.oly-off::view-transition-new(root) { animation: none; }
+  @supports not (view-transition-name: none) { html:not(.oly-lite):not(.oly-off) body > main { animation: olyVtIn .36s cubic-bezier(.2, .7, .2, 1) backwards; } }
+}
+@keyframes olyVtOut { to { opacity: 0; transform: perspective(900px) translateZ(-90px) scale(.95); } }
+@keyframes olyVtIn { from { opacity: 0; transform: perspective(900px) translateZ(70px) scale(1.04); } }

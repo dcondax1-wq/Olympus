@@ -50,7 +50,8 @@ def static():
         chips = re.findall(r'<a class="pc" data-p="(\w+)"[^>]*href="[^"]*pillars/#(\w+)"', m.group(0)) if m else []
         check(f"a. {k}: the static hero with 3 working chip links (LIT, ATLAS, ORDER FLOW; BLITZ hidden on the public site) before any script", [c[0] for c in chips] == ["lit", "atlas", "of"] and all(a == b for a, b in chips), chips)
         check(f"a. {k}: hero.js comes by a dynamic import after load, never an eager <script src>", "hero.js?v=" in h and not re.search(r'<script[^>]+src="[^"]*pillars/hero\.js', h))
-    check("a. Home: the hero is a band inside the header (the 6 dashboards stay on the first screen)", re.search(r'<header class="g-head">.*class="phero band".*</header>', pages["gate"], re.S) is not None)
+    # day-olyorg 2026-12-07 (owner: "very unorganized"): Home = search, Right now, shortcuts, groups; the hero band moved under the 8 group cards
+    check("a. Home: the hero is a band under the 8 group cards (search, Right now and the shortcuts come first)", re.search(r'<nav class="g-agrid".*?</nav>\s*<div class="g-pillars"[^>]*>\s*<section class="phero band"', pages["gate"], re.S) is not None)
     check("a. Zenith: hero.css loads without blocking the first paint; NQ: hero.js brings it (its frame waits hidden until styled)",
           'hero.css?v=c2" media="print" onload=' in pages["zenith"] and "hero.css" not in pages["nq"] and 'data-toast="0" aria-label="The Four Pillars" hidden>' in pages["nq"])
     check("a. NQ: no toast there (data-toast=0)", 'data-toast="0"' in pages["nq"])
@@ -121,7 +122,7 @@ def browser():
     check("b. Home: the hero band at the top (under the title), live, 3D, 4 chips to their pillars (BLITZ 'built · OFF': the owner's pillar), every tap >= 44 px",
           G.get("live") == "1" and G.get("top", 999) < 160 and G.get("mode") == "3d" and [c.split("|")[0] for c in G.get("chips", [])] == ["lit", "atlas", "blitz", "of"]
           and all("#" + c.split("|")[0] == c.split("|")[1] for c in G.get("chips", [])) and G.get("small") == 0, G)
-    check("b. Home: the 6 dashboards and More still on the first 390 x 844 screen; no sideways scroll", o.get("gateMore", 999) <= 844 and o.get("gateWide") is False, o.get("gateMore"))
+    check("b. Home: the search and the Right now strip on the first 390 x 844 screen (day-olyorg: the groups follow); no sideways scroll", o.get("gateNow", 999) <= 844 and o.get("gateWide") is False, (o.get("gateNow"), o.get("gateMore")))
     check("b. Home: the 'What's new: The Four Pillars' toast the first time, not the second", (o.get("toast1") or "").startswith("What's new: The Four Pillars") and o.get("toast2") is False, (o.get("toast1"), o.get("toast2")))
     Z = o.get("zen") or {}
     check("b. Zenith: the big hero on Today (live, 3D, 4 chips), hidden on another route, back on Today",

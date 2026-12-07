@@ -16,6 +16,7 @@ const out = {};
     let { p, errs } = await go(ctx, '/gate/?fx=3d', 4500);
     out.gate = await hero(p, '#pillarsHero');
     out.gateMore = await p.evaluate(() => Math.round(document.getElementById('moreBtn').getBoundingClientRect().bottom));
+    out.gateNow = await p.evaluate(() => { const e = document.getElementById('rnow'); return e ? Math.round(e.getBoundingClientRect().bottom) : 999; });   // day-olyorg: the Right now strip
     out.toast1 = await p.evaluate(() => { const t = document.getElementById('pillarsNew'); return t ? t.textContent : null; });
     out.gateWide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     if (SHOTS) await p.screenshot({ path: SHOTS + '/1_home_hero_toast.png' });

@@ -1,6 +1,6 @@
 /* OLYMPUS gate-nav (2026-11-12; v2 2026-11-14, docs/OLYMPUS_IA_V2.md): breadcrumbs back home and a "Go to..." sheet, on any app. One line in the app's <head>,
  * after agora-ui.js (agora-ui.js also adds it by itself to every AGORA-shell app):
- *     <script src="../olympus/gate-nav.js?v=g16" defer></script>
+ *     <script src="../olympus/gate-nav.js?v=g17" defer></script>
  * - Breadcrumbs: Home > Hub > app. The app's existing back link ("< Olympus" from the AGORA shell, or an own "Olympus" link) becomes "< Home" and opens the
  *   home (gate/); then the app's hub (a link to hub/?h=<hub>&t=<its tab>) and the app's plain name. A page with no back link gets a slim row (crumbs on the
  *   left, Go to on the right) above its header: in the page flow, never floating over its content. On a hub page (hub/?h=...): Home > Hub.
@@ -75,6 +75,7 @@
     '.gn-item b{display:block;font:600 1rem/1.25 inherit}',
     '.gn-item small{display:block;color:var(--ag-muted,var(--oly-th-n24, #a89c88));font-size:.8125rem;line-height:1.3}',
     '.gn-item.gn-gate{background:linear-gradient(180deg,var(--ag-s2,var(--oly-th-n5, #26211b)),var(--ag-s1,var(--oly-th-n4, #1d1914)))}',
+    '.gn-item.gn-mapi{background:linear-gradient(180deg,#1d1828,#16131e)}.gn-item.gn-mapi b{color:var(--ag-gold,var(--oly-th-a8, #c8a24a))}',
     '.gn-item.gn-gate b{font-family:var(--ag-serif,var(--oly-th-display, "Iowan Old Style",Palatino,Georgia,serif));font-size:1.125rem;color:var(--ag-gold,var(--oly-th-a8, #c8a24a))}',
     '.gn-dists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
     '.gn-dist{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 14px;border-radius:14px;border:1px solid var(--ag-line,var(--oly-th-n8, #3a3228));background:var(--ag-s2,var(--oly-th-n5, #26211b));color:var(--ag-text,var(--oly-th-n37, #f3ece0));text-decoration:none;font:600 1rem/1.2 var(--ag-serif,var(--oly-th-display, "Iowan Old Style",Palatino,Georgia,serif))}',
@@ -138,16 +139,28 @@
       if (A) { K = S.crumbs; K.hub.textContent = A.name; K.hub.href = w.location.href; K.hub.setAttribute('aria-current', 'page'); K.s1.className = 'gn-sep'; fitCrumbs(); }
       return;
     }
-    if (X) { H = { name: X.arenaName, line: '' }; href = root + X.path; label = X.front ? '' : X.app; }
+    var P = spotHere(C), PA = P ? C.arena(P.arena) : null;   // day-olyorg: a page inside an app (Market Brain, My MFFU Accounts, Bot brains) reads Home > its group > its name, as on Home and the map
+    if (PA) { H = { name: PA.name, line: PA.line }; href = root + 'hub/arena.html?a=' + PA.id; label = P.label; }
+    else if (X) { H = { name: X.arenaName, line: '' }; href = root + X.path; label = X.front ? '' : X.app; }
     else if (appId === 'hub') { H = C.hub ? C.hub(hubParam()) : null; if (H) href = root + 'hub/index.html?h=' + H.id; }
     else if (C.crumbOf) { var c = C.crumbOf(appId); if (c) { H = C.hub(c.hub); href = root + c.path; label = c.app; } }
     if (!H) return;
     facts(C);
     K.hub.textContent = H.name; K.hub.href = href; K.hub.title = H.name + (H.line ? ': ' + H.line : ': every app in this arena');
     K.s1.className = 'gn-sep';
-    if (appId === 'hub' || !label) { fitCrumbs(); return; }
+    if ((appId === 'hub' && !PA) || !label) { fitCrumbs(); return; }
     K.cur.textContent = label; K.s2.className = 'gn-sep';
     fitCrumbs();
+  }
+  /* the spot this page is (gate-catalog SPOTS, a path without '#': nq/market.html, business/mffu.html, nq/brains.html ...), else null */
+  function spotHere(C) {
+    if (!C || !C.spots || !C.arena) return null;
+    try {
+      var p = new w.URL(w.location.href).pathname, r = new w.URL(root).pathname;
+      if (p.indexOf(r) !== 0) return null; p = p.slice(r.length);
+      for (var i = 0; i < C.spots.length; i++) if (C.spots[i].path === p) return C.spots[i];
+    } catch (e) { /* an old browser: the app's own crumb */ }
+    return null;
   }
   /* one place per fact (2026-11-21): a page that also shows the accounts / the payout / the 7-day clocks says where the one true copy lives */
   function facts(C) {
@@ -230,7 +243,7 @@
     if (w.OLYMPUS_GATE && w.OLYMPUS_GATE.hubs) { S.cat = w.OLYMPUS_GATE; if (then) then(); return; }
     if (S.catTried) { if (then) then(); return; }
     S.catTried = true;
-    var s = el('script'); s.src = root + 'olympus/gate-catalog.js?v=nv17'; s.async = true;
+    var s = el('script'); s.src = root + 'olympus/gate-catalog.js?v=nv18'; s.async = true;
     s.onload = function () { S.cat = w.OLYMPUS_GATE || null; if (then) then(); else refresh(); };
     s.onerror = function () {
       var s2 = el('script'); s2.src = root + 'olympus/apps-list.js'; s2.async = true;
@@ -265,7 +278,7 @@
     var close = el('button', 'gn-close', 'Close'); close.type = 'button'; close.setAttribute('aria-label', 'Close');
     head.appendChild(h); head.appendChild(close);
     var box = el('div', 'gn-search'), inp = el('input'); inp.type = 'search'; inp.id = 'gnQ';
-    inp.setAttribute('placeholder', 'money, risk, kalshi, journal...'); inp.setAttribute('aria-label', 'Find an app'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('enterkeyhint', 'go');
+    inp.setAttribute('placeholder', 'chart, payouts, brain, kalshi... (or > payouts)'); inp.setAttribute('aria-label', 'Find an app'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('enterkeyhint', 'go');
     box.appendChild(searchIcon()); box.appendChild(inp);
     var body = el('div', 'gn-body'); body.setAttribute('aria-live', 'polite');
     sh.appendChild(head); sh.appendChild(box); sh.appendChild(body);
@@ -287,19 +300,26 @@
   }
   function refresh() {
     if (!S.el) return;
-    var body = S.el.body, q = (S.el.inp.value || '').replace(/^\s+|\s+$/g, ''), C = S.cat; clear(body);
+    var body = S.el.body, q = (S.el.inp.value || '').replace(/^\s+|\s+$/g, '').replace(/^>\s*/, ''), C = S.cat; clear(body);   // day-olyorg: '> payouts' works like a command line
     if (q) {
       var F = C && C.findAll ? C.findAll(q, 8) : { hubs: [], actions: [], apps: C ? C.find(q, 8) : [], tabs: [] }, hits = F.apps;
+      var SPT = C && C.findPlaces ? C.findPlaces(q, 8).filter(function (x) { return x.kind === 'spot'; }).slice(0, 3) : [];   // the pages inside apps (NQ chart, Market Brain, My MFFU Accounts)
       var plain = function (href, label, line, where, attr, val) { var r = el('a', 'gn-item'); r.href = href; r.setAttribute(attr, val); var t = el('span'); t.appendChild(el('b', '', label)); t.appendChild(el('small', '', line)); t.appendChild(el('span', 'gn-where', where)); r.appendChild(t); return r; };
-      if (hits.length || F.hubs.length || F.actions.length || F.tabs.length) {
+      if (hits.length || F.hubs.length || F.actions.length || F.tabs.length || SPT.length) {
         var l = el('div', 'gn-list');
+        var nz = function (s) { return C.norm ? C.norm(s || '') : String(s || '').toLowerCase(); }, nq = nz(q);   // a page named by the words typed comes first unless an app / hub / shortcut has that name; otherwise right after the best app (as on Home)
+        var named = F.hubs.concat(hits).some(function (a) { return nz(a.name).indexOf(nq) === 0; }) || F.actions.some(function (x) { return nz(x.label).indexOf(nq) === 0; });
+        var spotRow = function (x) { var g = C.arena ? C.arena(x.arena) : null; l.appendChild(plain(root + x.path, x.label, x.line, g ? 'in ' + g.name : 'a page', 'data-spot', x.id)); };
+        var first = named ? [] : SPT.filter(function (x) { return nz(x.label).indexOf(nq) === 0; }), later = SPT.filter(function (x) { return first.indexOf(x) < 0; });
+        first.forEach(spotRow);
         F.hubs.forEach(function (h) { l.appendChild(plain(root + 'hub/index.html?h=' + h.id, h.name, h.line, 'a hub', 'data-hub', h.id)); });
         F.actions.forEach(function (x) { l.appendChild(plain(root + x.path, x.label, x.line, 'a shortcut', 'data-act', x.id)); });
-        hits.forEach(function (a) { l.appendChild(item(a)); });
+        hits.forEach(function (a, i) { l.appendChild(item(a)); if (i === 0) later.forEach(spotRow); });
+        if (!hits.length) later.forEach(spotRow);
         F.tabs.forEach(function (t) { l.appendChild(plain(root + t.path, t.label, t.line, 'a hub tab', 'data-tab', t.id)); });
         body.appendChild(l);
       }
-      if (!(hits.length || F.hubs.length || F.actions.length || F.tabs.length)) body.appendChild(el('p', 'gn-empty', C ? 'Nothing found for "' + q + '". Try a plain word like money, risk or news.' : 'The app list did not load. Home below has every hub.'));
+      if (!(hits.length || F.hubs.length || F.actions.length || F.tabs.length || SPT.length)) body.appendChild(el('p', 'gn-empty', C ? 'Nothing found for "' + q + '". Try a plain word like money, risk or news.' : 'The app list did not load. Home below has every hub.'));
     }
     var home = function () { var g = el('div', 'gn-list'); g.style.marginTop = '12px'; g.appendChild(item({ id: 'gate', path: 'gate/', label: 'Home', name: '', line: 'Right now, and your arenas' }, 'gn-gate')); body.appendChild(g); };
     if (q) { home(); return; }
@@ -317,9 +337,14 @@
       }
     }
     var arenas = C && C.arenas ? C.arenas : [];
-    if (arenas.length) {   // ORGANIZE 2026-11-21: the same top level as Home: the 6 arenas + Everything else, each opens its page (hub/arena.html)
+    if (C && C.mapOf) {   // day-olyorg 2026-12-07: 'Where is everything?' (hub/map.html: every group, app and page) one tap from any page
+      var ml = el('div', 'gn-list'); ml.style.marginTop = '10px';
+      var mi = item({ id: 'map', path: 'hub/map.html', label: 'Where is everything?', name: '', line: 'The map: every group, app and page, A to Z' }, 'gn-mapi'); mi.removeAttribute('data-app'); mi.setAttribute('data-gn', 'map');
+      ml.appendChild(mi); body.appendChild(ml);
+    }
+    if (arenas.length) {   // ORGANIZE 2026-11-21 (day-olyorg 2026-12-07: the 8 groups): the same top level as Home, each opens its page (hub/arena.html)
       var hereA = appId === 'arena-page' ? ((/[?&]a=([a-z]+)/.exec(w.location.search || '') || [])[1] || '') : (C.arenaOf && C.arenaOf(appId) ? C.arenaOf(appId).id : '');
-      body.appendChild(el('h3', 'gn-sec', 'Arenas'));
+      body.appendChild(el('h3', 'gn-sec', 'Groups'));
       var dsa = el('div', 'gn-dists');
       arenas.forEach(function (x) {
         var a = el('a', 'gn-dist' + (x.id === hereA ? ' gn-here' : ''), x.name); a.href = root + 'hub/arena.html?a=' + x.id; a.setAttribute('data-arena', x.id);

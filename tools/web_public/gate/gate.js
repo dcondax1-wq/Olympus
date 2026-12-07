@@ -228,10 +228,19 @@
     prometheus: 1 };   // lead 2026-11-20 (owner 12:04: "the forges and stuff we don't need"): the Strategy forge off the Home too; its page stays
   function live(a) { return !!a && !RETIRED[a.id]; }
   function drawResults() {
-    var box = $('results'), q = ($('q').value || '').replace(/^\s+|\s+$/g, ''); clear(box);
+    var box = $('results'), q = ($('q').value || '').replace(/^\s+|\s+$/g, '').replace(/^>\s*/, ''); clear(box);   // day-olyorg: '> payouts' = a command
     if (!q || !C) return;
     var F = C.findAll ? C.findAll(q, 8) : { hubs: C.findHubs ? C.findHubs(q) : [], actions: [], apps: C.find(q, 8), tabs: [] };
-    if (!F.apps.length && !F.hubs.length && !F.actions.length && !F.tabs.length) { box.appendChild(el('p', 'g-empty', 'Nothing found for "' + q + '". Try a plain word like money, risk or news, or open All apps A to Z.')); return; }
+    /* day-olyorg: the pages inside apps (NQ chart, Market Brain, My MFFU Accounts, Bot brains): olympus/gate-catalog.js SPOTS. A page whose name
+       starts with the words typed comes first ("market brain", "chart") unless an app / hub / shortcut has that name; otherwise right after the best app */
+    var SPT = C.findPlaces ? C.findPlaces(q, 8).filter(function (x) { return x.kind === 'spot'; }).slice(0, 3) : [];
+    var nz = function (s) { return C.norm ? C.norm(s || '') : String(s || '').toLowerCase(); }, nq = nz(q);
+    var named = F.hubs.concat(F.apps).some(function (a) { return nz(a.name).indexOf(nq) === 0; }) || F.actions.some(function (x) { return nz(x.label).indexOf(nq) === 0; });
+    var spotRow = function (x) { var g = C.arena ? C.arena(x.arena) : null; box.appendChild(plainRow(base + x.path, x.label, x.line, g ? 'in ' + g.name : 'a page', '\u25ce', 'data-spot', x.id)); };
+    var first = named ? [] : SPT.filter(function (x) { return nz(x.label).indexOf(nq) === 0; }), later = SPT.filter(function (x) { return first.indexOf(x) < 0; });
+    if (!F.apps.length && !F.hubs.length && !F.actions.length && !F.tabs.length) {
+      if (SPT.length) { SPT.forEach(spotRow); return; } box.appendChild(el('p', 'g-empty', 'Nothing found for "' + q + '". Try a plain word like money, risk or news, or open All apps A to Z.')); return; }
+    first.forEach(spotRow);
     F.hubs.forEach(function (h) {   // a page hub (Me) has no app of its own: "health", "wifi", "cards" find the hub itself
       box.appendChild(plainRow(base + 'hub/index.html?h=' + h.id, h.name, h.line, 'a hub', h.name.charAt(0), 'data-hub', h.id));
     });
@@ -240,7 +249,9 @@
       if (x.id === 'act-az') r.addEventListener('click', function (e) { if (openAZ(r)) e.preventDefault(); });
       box.appendChild(r);
     });
-    F.apps.filter(live).forEach(function (a) { box.appendChild(withStar(row(a), a)); });
+    var LA = F.apps.filter(live);
+    LA.forEach(function (a, i) { box.appendChild(withStar(row(a), a)); if (i === 0) later.forEach(spotRow); });
+    if (!LA.length) later.forEach(spotRow);
     F.tabs.forEach(function (t) {   // a hub tab ("Bots & Evals > Risk"): every app for that job, best first
       box.appendChild(plainRow(base + t.path, t.label, t.line, 'a hub tab', '\u2261', 'data-tab', t.id));
     });

@@ -14,7 +14,7 @@
   var FIRST = { cities: 60, kalshi: 60, nq: 60, jarvis: 60, agency: 30, business: 30, planner: 30 };
   var RETIRED = ['delphi', 'stoa', 'hestia', 'plutus', 'argo', 'mint', 'harmonia', 'kairos', 'chronos', 'lyceum', 'polis', 'atlascity',
     'gallery', 'mintcity', 'nike', 'arena', 'mind', 'symposium', 'herald', 'ergasterion', 'observatory', 'pheme', 'bridge', 'arbiter', 'hermes',
-    'hephaestus', 'datacity', 'kalshicity'];
+    'hephaestus', 'datacity', 'kalshicity', 'atlas'];
   var RET = {}; RETIRED.forEach(function (id) { RET[id] = 1; });
   APPS = APPS.filter(function (a) { return !RET[a.id]; });
   function firstSort(list) { return list.map(function (a, i) { return [a, i]; }).sort(function (x, y) { return ((FIRST[y[0].id] || 0) - (FIRST[x[0].id] || 0)) || x[1] - y[1]; }).map(function (p) { return p[0]; }); }

@@ -12,12 +12,12 @@
      The arenas are DATA in olympus/gate-catalog.js (ARENAS + arenaLayout): the Home tile's app first ("Open the front page"), then the arena's live apps
      grouped by section, each with its plain name and one line; retired apps are not listed (their old links open the replacement). Breadcrumb
      Home > arena from olympus/gate-nav.js. Reads nothing else, stores nothing. Text only through textContent. OLYMPUS NIGHT look. -->
-<link rel="stylesheet" href="arena.css?v=2">
+<link rel="stylesheet" href="arena.css?v=3">
 <link rel="stylesheet" href="../olympus/dash3d.css?v=d1">
-<script src="../olympus/gate-catalog.js?v=nv17"></script>
+<script src="../olympus/gate-catalog.js?v=nv18"></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/gate-nav.js?v=g16" data-app="arena-page" defer></script>
-<script src="arena.js?v=3" defer></script>
+<script src="../olympus/gate-nav.js?v=g17" data-app="arena-page" defer></script>
+<script src="arena.js?v=5" defer></script>
 <script src="../olympus/dash3d.js?v=d1" defer></script>
 </head>
 <body>
@@ -31,9 +31,10 @@
   <a id="arFront" class="ar-front" href="../gate/index.html" hidden><b id="arFrontName"></b><small id="arFrontLine"></small><span aria-hidden="true">›</span></a>
   <div id="arList"></div>
   <nav class="ar-others" aria-labelledby="arOthersH">
-    <h2 id="arOthersH">The other arenas</h2>
+    <h2 id="arOthersH">The other groups</h2>
     <div id="arOthers" class="ar-chips"></div>
   </nav>
 </main>
+<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='arena';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
 </body>
 </html>

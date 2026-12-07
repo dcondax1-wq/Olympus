@@ -39,9 +39,9 @@ STATE = "window.__olySupercore ? JSON.parse(JSON.stringify(window.__olySupercore
 
 def test_static():
     js, js3, css, gate = AK.read(JS), AK.read(JS3), AK.read(CSS), AK.read(GATE)
-    n = gate.count("olympus/supercore.js?v=1")
-    line = next((ln for ln in gate.splitlines() if "supercore.js?v=1" in ln), "")
-    check("a. the Gate loads the film by ONE line (supercore.js?v=1)", n == 1 and sum("supercore" in ln for ln in gate.splitlines()) == 1, n)
+    n = gate.count("olympus/supercore.js?v=2")   # day-olyorg: v2 = the ~2.6 s OLYMPUS OS boot
+    line = next((ln for ln in gate.splitlines() if "supercore.js?v=2" in ln), "")
+    check("a. the Gate loads the film by ONE line (supercore.js?v=2)", n == 1 and sum("supercore" in ln for ln in gate.splitlines()) == 1, n)
     check("a. the loader's guards: webdriver unless ?intro=1, ?intro=0, reduced motion, jfx low / off, oly.intro off, the day class, a 2.5 s safety",
           all(k in line for k in ("navigator.webdriver&&!f", "intro=0", "prefers-reduced-motion", "j==='low'", "j==='off'", "oly.intro", "hfx-intro", "2500")))
     code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
@@ -84,7 +84,8 @@ def test_browser():
             film = p.evaluate("!!document.querySelector('.sc-film canvas')")
             s = wait_end(p)
             p.wait_for_timeout(300)
-            gl = p.evaluate("window.__glc.map((c) => c.isContextLost())")
+            # day-olyorg: the film is ~2.6 s now, so the Home's own 3D (stage3d temples, still on the page) may already run: only the film's canvases (removed at the end) count
+            gl = p.evaluate("window.__glc.filter((c) => !(c.canvas && c.canvas.isConnected)).map((c) => c.isContextLost())")
             check("b. ?intro=1: the film plays and ends by itself (done), the overlay and the cover are gone",
                   film and s["state"] == "done" and p.evaluate("!document.querySelector('.sc-film') && !document.documentElement.classList.contains('sc-on')"), s)
             check("b. the boot log typed true lines: apps online, data age, New York, market", any(x.startswith("APPS ONLINE ") for x in s["lines"])
@@ -93,8 +94,8 @@ def test_browser():
             check("b. WebGL: the 3D came on or stayed 2D cleanly; every context it made is lost (released) at the end",
                   s["gl"] in ("released", "skipped", "late", "failed") and all(gl), (s["gl"], gl, s.get("err")))
             p.wait_for_function("window.GATE && window.GATE.ready()", timeout=30000)
-            check("b. the Home is usable underneath: the 6 doors are there and the top element at a door is the door",
-                  p.evaluate("document.querySelectorAll('.g-arena').length === 6 && (() => { const a = document.querySelector('.g-arena .g-amain'), r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()"))
+            check("b. the Home is usable underneath: the 8 group cards are there (day-olyorg) and the top element at a shortcut is the shortcut",
+                  p.evaluate("document.querySelectorAll('.g-arena').length === 8 && (() => { const a = document.querySelector('#top6 .g-t'), r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()"))
             check("b. no console error, no page error", not errs, errs)
             ctx.close()
             # 1b. served by the PC (/site/): the live bot lines, and never a name, an id or a $
@@ -136,7 +137,7 @@ def test_browser():
             p.wait_for_timeout(500)
             check("b. a tap skips it within 1.5 s and does not land on the Home", s["state"] == "skipped" and time.time() - t0 < 1.5 * 3 and p.url == url,
                   (s["state"], round(time.time() - t0, 2), p.url))
-            check("b. after a skip the WebGL contexts are released too", all(p.evaluate("window.__glc.map((c) => c.isContextLost())")))
+            check("b. after a skip the WebGL contexts are released too", all(p.evaluate("window.__glc.filter((c) => !(c.canvas && c.canvas.isConnected)).map((c) => c.isContextLost())")))
             ctx.close()
             ctx, p, errs = open_page(br, origin, "?intro=1")
             p.wait_for_function("window.__olySupercore && window.__olySupercore.frames > 2", timeout=20000, polling=100)

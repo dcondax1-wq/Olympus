@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="agora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where is everything? · Olympus</title>
+<meta name="description" content="The map of Olympus: every group as an island with every app and page inside, then one A to Z list with search.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg">
+<!-- WHERE IS EVERYTHING? (day-olyorg 2026-12-07, owner: "very unorganized, I don't know where anything is"; docs/OLYMPUS_MAP.md).
+     One tap from Home (the header button + the button under the groups) and from Go to. Drawn ONLY from olympus/gate-catalog.js
+     (ARENAS = the 8 groups, the live apps, SPOTS = the pages inside them), so it never goes stale: a group is an island card (.m3-card, the FX
+     layer gives it depth), every app and page inside is one tap; then every place A to Z with a search. Reads nothing else, stores nothing. -->
+<script src="../olympus/perf.js?v=p1"></script>
+<link rel="stylesheet" href="map.css?v=1">
+<script src="../olympus/gate-catalog.js?v=nv18"></script>
+<script src="../olympus/a11y.js" defer></script>
+<script src="../olympus/gate-nav.js?v=g17" data-app="map-page" defer></script>
+<script src="map.js?v=1" defer></script>
+</head>
+<body>
+<main id="app">
+  <header class="mp-top">
+    <h1>Where is everything?</h1>
+    <p class="mp-line" id="mpLine">Olympus in 8 groups. Tap any name to open it.</p>
+  </header>
+  <div class="mp-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="mpQ" type="search" placeholder="Find: chart, payouts, brain, kalshi..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Find an app or a page" aria-controls="mpHits"></div>
+  <div id="mpHits" class="mp-hits" aria-live="polite"></div>
+  <nav class="mp-jump" id="mpJump" aria-label="Jump to a group"></nav>
+  <section id="mpIslands" class="mp-islands" aria-label="The groups"></section>
+  <section class="mp-az" aria-labelledby="mpAzH">
+    <h2 id="mpAzH">Every app and page, A to Z</h2>
+    <div id="mpAz" class="mp-azlist"></div>
+  </section>
+  <p class="mp-foot"><a href="arena.html?a=archive">Archive: old and retired apps (every old link still opens)</a></p>
+</main>
+<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='map';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
+</body>
+</html>

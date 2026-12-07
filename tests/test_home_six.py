@@ -19,7 +19,8 @@ sys.path.insert(0, ROOT)
 W = os.path.join(ROOT, "tools", "web_public")
 FAILS: list = []
 N = [0]
-ORDER = ["nq", "jarvis", "agency", "data", "money", "kalshi"]
+# day-olyorg 2026-12-07 (owner: "very unorganized, I don't know where anything is"): the 6 dashboards became 8 plain groups, in this order
+ORDER = ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"]
 
 
 def check(name, ok, info=""):
@@ -48,15 +49,16 @@ def static():
           and "location.hash" in head and "stay=1" in head and "location.replace('../gate/')" in head)
     h = text("gate/index.html")
     tiles = re.findall(r'<div class="g-arena" data-arena="([a-z]+)"[^>]*><a class="g-amain" data-to="([^"]+)"', h)
-    check("a. Home: exactly 6 tiles in the owner's order (NQ Bot, Jarvis, Websites, Data City, Money, Kalshi)", [t[0] for t in tiles] == ORDER, tiles)
-    want = {"nq": "nq/index.html", "jarvis": "jarvis/index.html", "agency": "agency/index.html", "data": "cities/world/index.html", "money": "business/mffu.html", "kalshi": "kalshi/index.html"}
+    check("a. Home: exactly 8 group cards in order (Trading, Money, Markets & Brain, Kalshi, Jarvis, Cities & Research, Websites, Settings & Help)", [t[0] for t in tiles] == ORDER, tiles)
+    want = {"nq": "nq/index.html", "jarvis": "jarvis/index.html", "agency": "agency/index.html", "data": "cities/world/index.html", "money": "business/mffu.html", "kalshi": "kalshi/index.html",
+            "markets": "nq/market.html", "else": "settings/index.html"}
     check("a. each tile opens its dashboard (Data City = the world city, Money = My MFFU Accounts) and the page exists",
           all(want[a] == u and os.path.isfile(os.path.join(W, u)) for a, u in tiles), tiles)
     subs = {}
     for m in re.finditer(r'data-arena="([a-z]+)".*?<span class="g-subs">(.*?)</span>', h):
         subs[m.group(1)] = re.findall(r'data-to="([^"#]+)(?:#[^"]*)?"', m.group(2))
     check("a. at most 2 short links per tile, each to a real page (trades + brain, brief + inbox, factory + portal, research + tests, Decide + pipeline, the desk)",
-          len(subs) == 6 and all(0 < len(v) <= 2 for v in subs.values()) and all(os.path.isfile(os.path.join(W, u)) for v in subs.values() for u in v)
+          len(subs) == 8 and all(0 < len(v) <= 2 for v in subs.values()) and all(os.path.isfile(os.path.join(W, u)) for v in subs.values() for u in v)
           and "agency/portal/index.html" in subs["agency"] and "business/pipeline.html" in subs["money"] and "clio/index.html" in subs["data"] and "nq/brain.html" in subs["nq"], subs)
     css, js = text("gate/gate.css"), text("gate/arenas.js")
     check("a. More: one button under the tiles; Right now / Everything else / pins / recent / look hidden until it is tapped; nothing stored about it; an old #more dropped",
@@ -132,7 +134,7 @@ def browser():
             p.goto(f"{origin}/jarvis/", wait_until="load")
             p.wait_for_url(re.compile(r"/gate/"), timeout=15000)
             p.wait_for_selector(".g-arena")
-            check("b. the installed app opened on the Jarvis page (its saved address) lands on Home with the 6", "/gate/" in p.url and p.locator(".g-arena").count() == 6, p.url)
+            check("b. the installed app opened on the Jarvis page (its saved address) lands on Home with the 8 groups", "/gate/" in p.url and p.locator(".g-arena").count() == 8, p.url)
             p.click(".g-arena[data-arena='jarvis'] .g-amain")
             p.wait_for_url(re.compile(r"/jarvis/"), timeout=15000)
             p.wait_for_timeout(1500)
@@ -166,9 +168,12 @@ def browser():
             r = p.evaluate("""() => ({ url: location.pathname + location.hash, open: document.documentElement.classList.contains('g-more-open'),
               now: getComputedStyle(document.getElementById('now')).display, tiles: [...document.querySelectorAll('.g-arena')].map((t) => [t.dataset.arena, Math.round(t.getBoundingClientRect().bottom)]),
               more: Math.round(document.getElementById('moreBtn').getBoundingClientRect().bottom), wide: document.documentElement.scrollWidth - innerWidth,
+              q: Math.round(document.getElementById('q').getBoundingClientRect().top), rnow: Math.round(document.getElementById('rnow').getBoundingClientRect().bottom),
+              top6: document.querySelectorAll('#top6 a').length, topY: Math.round(document.getElementById('top6').getBoundingClientRect().top),
               small: [...document.querySelectorAll('.g-arena a, #moreBtn')].map((e) => [e.textContent.trim().slice(0, 14), Math.round(e.getBoundingClientRect().height)]).filter((x) => x[1] < 43.5) })""")
-            check("b. Home opens on the 6 (an old #more address dropped, More closed, Right now hidden), all 6 and More on the first 390 x 844 screen",
-                  r["url"] == "/gate/" and not r["open"] and r["now"] == "none" and [t[0] for t in r["tiles"]] == ORDER and all(t[1] <= 844 for t in r["tiles"]) and r["more"] <= 844, r)
+            # day-olyorg 2026-12-07: the first screen = search, the Right now strip, the 6 shortcuts starting; the 8 group cards right below (one scroll)
+            check("b. Home opens on search + Right now + Your shortcuts (an old #more address dropped, More closed, the details card hidden), then the 8 groups in order",
+                  r["url"] == "/gate/" and not r["open"] and r["now"] == "none" and [t[0] for t in r["tiles"]] == ORDER and r["q"] < 300 and r["rnow"] <= 844 and r["top6"] == 6 and r["topY"] < 844, r)
             check("b. every tile, link and More >= 44 px; no sideways scroll; no page error", not r["small"] and r["wide"] <= 1 and not errs, (r["small"], r["wide"], errs))
             p.click("#moreBtn")
             p.wait_for_timeout(300)
