@@ -36,8 +36,8 @@
   var q = location.search, f = /[?&]intro=(1|again)(&|$)/.test(q), seen = false; try { seen = localStorage.getItem('oly.intro.d.nq') === t || sessionStorage.getItem('oly.intro.nq') === '1'; } catch (e) { /* private mode */ }
   if (f || !(seen || navigator.webdriver || /[?&](intro=0|q=off)(&|$)/.test(q))) { var s = document.createElement('script'); s.src = '../olympus/intro-app.js?v=i14'; document.head.appendChild(s); } })();</script><!-- fix-nqbudget: the daily intro film loads only when it will play (not seen today); its own rules still decide -->
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=15" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
-<script src="../olympus/gate-nav.js?v=g17" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
+<script src="../olympus/agora-ui.js?v=16" defer></script><!-- stays eager: its shell() adds the header back link (late = a layout jump) -->
+<script src="../olympus/gate-nav.js?v=g18" defer></script><!-- the way back to the Gate + Go to (olympus/gate-nav.js) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c8a24a'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
 <link rel="stylesheet" href="nq.css?v=a13">
 <link rel="stylesheet" href="../nqdeep.css?v=2" media="print" onload="this.media='all'"><!-- perf: the deep views (.nqd-*) are far below the first screen: not render-blocking -->
@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="plan.css?v=4" media="print" onload="this.media='all'"><link rel="stylesheet" href="december.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="ports.css?v=1" media="print" onload="this.media='all'"><link rel="stylesheet" href="story.css?v=3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqgoals.css?v=12" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="nqtheme.css?v=11">
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d2" media="print" onload="this.media='all'"><link rel="stylesheet" href="cinema.css?v=2"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d2" media="print" onload="this.media='all'"><link rel="stylesheet" href="cinema.css?v=3"><!-- cinema (look A): the first screen's size from the first frame (CLS) -->
 <link rel="stylesheet" href="stratnav.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the strategy-room links sit below the chart: not render-blocking -->
 <link rel="stylesheet" href="newsstrip.css?v=1" media="print" onload="this.media='all'"><!-- f2-budget: the JS-drawn cards' css (news strip, Brain now, week ahead, bias) never blocks the first paint: each card is hidden / made by its script after the css -->
 <script defer src="newsstrip.js?v=1"></script>
@@ -84,7 +84,7 @@
       </div>
     </div>
   </section>
-  <script defer src="cinema.js?v=p1"></script>
+  <script defer src="cinema.js?v=p2"></script>
   <header class="top">
     <div class="brand"><img src="icon.svg" alt="" width="44" height="44"><div><h1 class="ag-title">NQ</h1><p class="sub">Are the bots on, and how much $ each account can still lose before it fails.</p></div></div>
     <div class="tags"><a class="btn primary brainlink" href="live.html">Live</a><a class="btn brainlink" href="../warroom/" aria-label="Open the War Room: every bot, every step, live">War Room</a><a class="btn brainlink" href="../brain/" aria-label="Open the Brain: one living 3D brain of every bot">3D Brain</a><a class="btn brainlink" href="../pillars/" aria-label="Open the pillars: LIT, ATLAS, ORDER FLOW">Pillars</a><a class="btn brainlink" href="accounts.html" aria-label="Open every account on one screen">Accounts</a><a class="btn brainlink" href="orderflow.html" aria-label="Open POSEIDON, the order-flow room: levels, absorption reads, paper trades">🔱 POSEIDON</a><a class="btn brainlink" id="readyDoor" href="ready.html" aria-label="Open the Ready board: POSEIDON on its way to graduation, take-profit alert tally">Ready</a><!-- day-readyboard 12-01 --><a class="btn brainlink" id="dolDoor" href="dol.html" aria-label="Open the Draws hub: where NQ wants to go (liquidity pools and their chance), do draw exits beat live, what gets hit">Draws</a><!-- day-dolhub 12-01 --><a class="btn brainlink" id="stratDoor" href="strategies.html" aria-label="Open the Strategies hub: every strategy on one screen, live $ this week and month, backtest $ a month, win rate, best hours, state, last 5 trades">Strategies</a><a class="btn brainlink" id="marketDoor" href="market.html" aria-label="Open the Market Brain: what to expect today (bias, range, news, levels, and how often each part was right)">Market Brain</a><!-- day-strathub 12-02 --><a class="btn brainlink" href="week.html" aria-label="Open the Week in Review: $ per account, every trade, missed trades, grade">Week</a><a class="btn brainlink" href="story.html" aria-label="Open today's story: the session as a timeline">Story</a><a class="btn brainlink" href="roi.html" aria-label="Open eval economics: $ per $1 of fees, best next buy">Eval $</a><a class="btn brainlink" href="replay.html" aria-label="Replay any recent trading day with the bots' decisions">Replay</a><a class="btn brainlink" href="pchealth.html" aria-label="Open PC health: every check in one plain sentence">PC health</a><a class="btn brainlink" href="brain.html" aria-label="Open the bots' brains">Brain</a><span id="demo" class="tag demo" hidden>DEMO</span><span id="lite" class="tag" hidden>LITE</span></div>

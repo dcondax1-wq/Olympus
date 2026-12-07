@@ -26,7 +26,7 @@
      Read only: it reads home.json (through olympus/truth.js), kalshi.json, money/scoreboard.json, two status cards and the Planner's summary on this phone; it sends nothing.
      Served from the PC (/site/, tools/bat/LIVE_LINK.bat) it also reads the bot's /api/site/live.json through ../pc_feed.js, every minute. -->
 <style>html, body { background: var(--oly-th-n3, #14110e); color: var(--oly-th-n37, #f3ece0); margin: 0; }</style>
-<script src="../olympus/perf.js?v=p1"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
+<script src="../olympus/perf.js?v=p2"></script><!-- PERF (day-olyperf): window.OlyPerf tier full / lite / off, first -->
 <script>/* the OLYMPUS look from the first frame (olympus/themes.js FIRST PAINT: the look this page gets, from the engine's copy) */
 (function (P, W) { try {
   var d = document.documentElement, ls = window.localStorage, g = ls.getItem('olympus.theme') || 'agora', m = JSON.parse(ls.getItem('olympus.themeMix') || 'null'), on = [], k;
@@ -64,7 +64,7 @@
     if (!again) localStorage.setItem('oly.homefx.day', dk);
   } } catch (e) { /* private mode: plain */ }
   var i = d.createElement('link'); i.rel = 'icon'; i.href = b + 'gate/icon.svg'; h.appendChild(i);
-  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g30', 'olympus/home-fx.js?v=x5', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
+  ['olympus/themes.js?v=o11', 'pc_feed.js?v=n14', 'olympus/gate-catalog.js?v=nv18', 'olympus/hub-status.js?v=h11', 'age.js?v=1', 'business/payoutcoach.js?v=4', 'gate/gate.js?v=g31', 'olympus/home-fx.js?v=x5', 'olympus/a11y.js'].forEach(function (src) { var s = d.createElement('script'); s.src = b + src; s.async = false; h.appendChild(s); });
 })();</script>
 <script>/* SUPERCORE (day-supercore, olympus/supercore.js): the opening film, once per New York day (html.hfx-intro) or ?intro=1; a black cover from the first frame, gone in 2.5 s if the film never comes */(function(){try{var d=document,r=d.documentElement,q=location.search,f=/[?&]intro=1(&|$)/.test(q),L=window.localStorage,j=String(L.getItem('jfx')||'').replace(/"/g,'');if(/[?&]intro=0(&|$)/.test(q)||!(f||/(^| )hfx-intro( |$)/.test(r.className))||(navigator.webdriver&&!f)||j==='low'||j==='off'||L.getItem('oly.intro')==='off'||L.getItem('oly.homefx')==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var c=d.createElement('style');c.textContent='html.sc-on::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000}';d.head.appendChild(c);r.className+=' sc-on';var s=d.createElement('script');s.src=(window.GATE_BASE||'')+'olympus/supercore.js?v=2';d.head.appendChild(s);setTimeout(function(){if(!window.__olySupercore)r.classList.remove('sc-on');},2500);}catch(e){}})();</script>
 <script>(function () {   /* the Launch card + first-day checklist (gate/launch.js, docs/LAUNCH_DAY.md): only when the PC serves the site (/site/) */
@@ -241,7 +241,7 @@
 <script>(function () { /* NAV FX (2026-11-20, owner: "3D, effects, no gold"): glass icons, aurora, tilt, roll-ups; loaded after the first paint */
   var b = window.GATE_BASE || '', d = document;
   var s = d.createElement('script'); s.src = b + 'hub/navfx.js?v=4'; s.defer = true; d.body.appendChild(s);
-  var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=9'; ar.defer = true; d.body.appendChild(ar);
+  var ar = d.createElement('script'); ar.src = b + 'gate/arenas.js?v=10'; ar.defer = true; d.body.appendChild(ar);
   var h3 = d.createElement('script'); h3.src = b + 'gate/home3.js?v=1'; h3.defer = true; d.body.appendChild(h3);   /* day-olyorg: Right now, the bot cores, the group counts */   /* the 6 arenas' live lines + Everything else */
   var dl = d.createElement('link'); dl.rel = 'stylesheet'; dl.href = b + 'olympus/dashfx.css?v=d2'; d.head.appendChild(dl);
   var dx = d.createElement('script'); dx.src = b + 'olympus/dashfx.js?v=d2'; dx.defer = true; d.body.appendChild(dx);   /* DESIGN's glass on the arenas */
@@ -253,6 +253,6 @@
 })();</script>
 <script>(function () { /* day-olyorg: from the site root too (olympus-live.html), like every other Home script; the old relative src 404ed there */ var s = document.createElement('script'); s.src = (window.GATE_BASE || '') + 'gate/install-hint.js?v=h1'; s.defer = true; document.body.appendChild(s); })();</script>
 <script>addEventListener('load', function () { setTimeout(function () { var b = window.GATE_BASE || '', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the 6 tiles as 3D temple blocks, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'gate/temple3d.js?v=1'; d.body.appendChild(s); }; d.body.appendChild(a); }, 600); });</script>
-<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='gate';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
+<script>/* FX kit (day-olyfx olympus/motion3d.js): brings .m3-card / .m3-num / .m3-bar alive after load; respects OlyPerf + reduced motion */addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='gate';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script>
 </body>
 </html>

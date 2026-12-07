@@ -15,7 +15,7 @@ export async function accountsApi(src) {
   if (W.NQX && W.NQX.accounts && W.NQX.accounts.build) return (XA = W.NQX.accounts);
   let u = src || null;
   try { const sl = document.querySelector('[data-nqx="accounts"][data-src]'); if (!u && sl) u = sl.getAttribute('data-src'); } catch (_) { /* no frame */ }
-  XA = await import(new URL(u || './x-accounts.js?v=10', import.meta.url).href);
+  XA = await import(new URL(u || './x-accounts.js?v=50', import.meta.url).href);
   return XA;
 }
 

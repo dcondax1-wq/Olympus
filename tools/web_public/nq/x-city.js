@@ -7,7 +7,7 @@
   if (C.ready) return;
   var me = document.currentScript && document.currentScript.src;
   if (!me) { var s = document.querySelector('script[src*="x-city.js"]'); me = s ? s.src : location.href; }
-  C.ready = import(new URL('./x-city-m.js?v=15', me).href).catch(function (e) { try { console.warn('city: module did not load', e && e.message); } catch (_) {} return null; });
+  C.ready = import(new URL('./x-city-m.js?v=16', me).href).catch(function (e) { try { console.warn('city: module did not load', e && e.message); } catch (_) {} return null; });
   C.mount = function (el, ctx) {
     var real = null, dead = false;
     C.ready.then(function (M) {
