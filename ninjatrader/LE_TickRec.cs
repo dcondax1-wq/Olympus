@@ -52,6 +52,9 @@
 //    Every MarketDepth call goes through REFLECTION (type found by name, event bound with Delegate.CreateDelegate): if this
 //    NinjaTrader build has other member names, depth is simply "unavailable" in the status line and the add-on still COMPILES
 //    (a compile error would block F5 for every script). Status adds depth=on|off|unavailable,depth_rows=N.
+// DAY-WSBRAIN (2026-12-07): instruments.txt may also hold the Wall Street pack (ZN, 6E, CL, GC, RTY, YM, VX; engine/xmkt.py):
+//    they are recorded LIVE like NQ (<ROOT>_<day>.csv); the history backfill stays NQ / ES / MNQ / MES only (BackfillRoots).
+//    Depth: while LE_DepthRec runs (le_depth\enabled.txt exists) this add-on does not subscribe the book itself.
 #region Using declarations
 using System;
 using System.Collections.Generic;
@@ -69,7 +72,7 @@ namespace NinjaTrader.NinjaScript.AddOns
     {
         // day-handsfree 2026-11-25: the build id in the status line (",v=") lets the PC see whether NinjaTrader compiled THIS file
         // (engine/ns_sync.py). `python -m engine.ns_sync --stamp` writes it after every edit; tests.test_handsfree checks it.
-        public const string LE_BUILD = "167b434137";
+        public const string LE_BUILD = "b1b7f1912a";
         private static readonly object RunLock = new object();
         private static LE_TickRec running;
         private static readonly long EpochTicks = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).Ticks;
@@ -460,6 +463,10 @@ namespace NinjaTrader.NinjaScript.AddOns
             }
         }
 
+        // day-wsbrain 2026-12-07: only these roots get the 365-day history backfill; the other instruments in instruments.txt
+        // (engine/xmkt.py Wall Street pack) are recorded live only, so the disk stays small and no quarterly name is guessed for CL / GC.
+        private static readonly string[] BackfillRoots = new string[] { "NQ", "ES", "MNQ", "MES" };
+
         private List<string> Roots()
         {
             List<string> r = new List<string>();
@@ -469,6 +476,8 @@ namespace NinjaTrader.NinjaScript.AddOns
                 if (n.Length == 0)
                     continue;
                 string root = n.Split(' ')[0].ToUpperInvariant();
+                if (Array.IndexOf(BackfillRoots, root) < 0)
+                    continue;                                                   // day-wsbrain: the Wall Street pack (ZN, CL, ...) is live only
                 if (!r.Contains(root))
                     r.Add(root);
             }
@@ -828,6 +837,8 @@ namespace NinjaTrader.NinjaScript.AddOns
             {
                 if (File.Exists(Path.Combine(folder, "depth_off.txt")))
                     return false;
+                if (File.Exists(Path.Combine(Path.Combine(Path.GetDirectoryName(folder), "le_depth"), "enabled.txt")))
+                    return false;                                               // day-wsbrain: LE_DepthRec records the book: never twice
                 string p = Path.Combine(folder, "depth.txt");
                 string list = File.Exists(p) ? File.ReadAllText(p) : "NQ";
                 foreach (string raw in list.Split(new char[] { '\n', ',', ';' }))

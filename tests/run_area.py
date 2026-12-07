@@ -112,6 +112,7 @@ AREAS["nq"].append("datahealth_page")   # h5-datahealth 2026-12-02: tools/data_h
 AREAS["nq"].append("econ_calendar")   # h5-newscal 2026-12-02: tools/econ_calendar.py + the NQ home News today strip (browser part 390 + 1440)
 AREAS["nq"].append("hub_news")          # brain-news 2026-12-02: news reaction hub (tools/hubs/build_news.py + grade_news.py -> nq/hubs/news.json); its own line
 AREAS["pc"].append("tickrec")          # day-orderflow 2026-11-23: read-only tick recorder (engine/tickrec.py, ninjatrader/LE_TickRec.cs, OFF)
+AREAS["pc"].append("wsbrain")          # day-wsbrain 2026-12-07: Wall Street pack (engine/xmkt.py), LE_DepthRec.cs + engine/depthrec.py, Market Brain brief (engine/wsbrain.py, nq/wsbrief.js)
 AREAS["pc"].append("tickrec_auto_rt")   # red team 2026-11-23: no autopilot start 01:40-16:05 ET, study stopped before 02:00, an unfinished study never counts
 AREAS["nq"].append("nq_live")           # day-livedash 2026-11-26: the NQ live screen (nq/live.html + livecore.js); its own line
 AREAS["nq"].append("nq_home")           # night-nq-home 2026-11-27: Trading Home launcher tiles + PC Health page (nq/pchealth*); its own line

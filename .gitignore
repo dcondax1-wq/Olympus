@@ -367,6 +367,17 @@ data/of_confluence_log.jsonl
 data/of_confluence_log.jsonl.tmp
 data/tickrec_tiny.json
 data/tickrec_ingested.json
+# day-wsbrain 2026-12-07: Wall Street pack bars, depth recorder, Market Brain brief (all PC-written, per-PC)
+data/xmkt/
+data/xmkt_ingested.json
+data/depthrec.json
+data/depthrec_ingested.json
+data/depth_summary/
+data/depth_summary.json
+data/wsbrain.json
+data/wsbrain_tiny.json
+data/wsbrain_log.jsonl
+data/wsbrain.lock
 data/payout_tile.json
 data/payout_tile.json.tmp
 data/orderflow_*.json.tmp

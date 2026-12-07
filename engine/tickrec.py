@@ -29,6 +29,9 @@ nothing that can trade (no engine.ninjatrader, engine.live, engine.tradovate). I
                                                        Documents\\NinjaTrader 8\\le_ticks\\export)
   python -m engine.tickrec autopilot                   ingest + run the order-flow study at 60 NQ days (the PC's 15-min
                                                        report task starts it outside 02:00-16:05 ET; nothing to click)
+  python -m engine.tickrec instruments [--add-pack wallstreet | --remove-pack wallstreet]
+                                                       day-wsbrain: + ZN 6E CL GC RTY YM VX (engine/xmkt.py: front months, rolls,
+                                                       1-minute bars in data/xmkt, disk cap); prints what is recorded now
   python -m engine.tickrec selftest
 """
 from __future__ import annotations
@@ -116,6 +119,8 @@ def set_enabled(on: bool, roots=("NQ", "ES")) -> dict:
     roots = [r.upper() for r in roots if r.upper() in ROOTS_OK]
     os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
     cfg = {"enabled": bool(on), "roots": roots, "changed": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    if _cfg().get("pack"):
+        cfg["pack"] = _cfg()["pack"]                         # day-wsbrain: the Wall Street pack choice survives enable / disable
     with open(CFG_PATH, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
     nd = nt_dir()
@@ -125,7 +130,7 @@ def set_enabled(on: bool, roots=("NQ", "ES")) -> dict:
         flag = os.path.join(rd, "enabled.txt")
         if on:
             with open(os.path.join(rd, "instruments.txt"), "w", encoding="utf-8") as f:
-                f.write("\n".join(front_names(roots)) + "\n")
+                f.write("\n".join(front_names(roots) + _pack_names(nd)) + "\n")
             with open(flag, "w", encoding="utf-8") as f:
                 f.write("on " + cfg["changed"] + "\n")
         elif os.path.exists(flag):
@@ -321,6 +326,8 @@ def ingest_depth(nd: str | None = None) -> dict:
                 sig = "%d:%d" % (os.path.getsize(f), int(os.path.getmtime(f)))
             except OSError:
                 continue
+            if os.path.exists(os.path.join(nd, "le_depth", b)):
+                continue                                     # day-wsbrain: LE_DepthRec has this day (engine/depthrec stores it)
             if man.get(b) != sig:
                 try:
                     x = read_depth_csv(f)
@@ -352,6 +359,18 @@ def ingest_depth(nd: str | None = None) -> dict:
         return {"ok": False, "why": f"{e.__class__.__name__}: {str(e)[:80]}"}
 
 
+def _pack_names(nd: str | None, today: dt.date | None = None) -> list:
+    """day-wsbrain: the Wall Street pack's front contracts (engine/xmkt.py) while a pack is on AND the drive has room; else []."""
+    try:
+        from engine import xmkt
+        roots = xmkt.pack_roots()
+        if not roots or not xmkt.disk_ok(nd):
+            return []
+        return [xmkt.front_name(r, today) for r in roots]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def refresh_instruments(nd: str | None = None, today: dt.date | None = None) -> bool:
     """While recording: the live instrument list follows the front contract (red team 2026-11-23: written once at `enable`,
     so after the December roll the live recorder kept the expiring contract; the backfill already picks the contract per
@@ -363,7 +382,7 @@ def refresh_instruments(nd: str | None = None, today: dt.date | None = None) -> 
     if not os.path.exists(os.path.join(rd, "enabled.txt")):
         return False
     roots = [r for r in (_cfg().get("roots") or ["NQ", "ES"]) if str(r).upper() in ROOTS_OK]
-    want = "\n".join(front_names(roots, today)) + "\n"
+    want = "\n".join(front_names(roots, today) + _pack_names(nd, today)) + "\n"
     p = os.path.join(rd, "instruments.txt")
     try:
         if open(p, encoding="utf-8").read() == want:
@@ -383,8 +402,10 @@ def ingest(nd: str | None = None) -> dict:
     if not nd:
         return {"ok": False, "why": "no Documents\\NinjaTrader 8 folder here"}
     rd = os.path.join(nd, REC_DIR)
-    bf = sorted(glob.glob(os.path.join(rd, "bf_*_????-??-??.csv")))
-    live = sorted(f for f in glob.glob(os.path.join(rd, "*_????-??-??.csv")) if not os.path.basename(f).lower().startswith("bf_"))
+    from engine import xmkt                                 # day-wsbrain: the pack's files go to data/xmkt bars, never data/ticks
+    bf = sorted(f for f in glob.glob(os.path.join(rd, "bf_*_????-??-??.csv")) if not xmkt.is_pack_file(f))
+    live = sorted(f for f in glob.glob(os.path.join(rd, "*_????-??-??.csv"))
+                  if not os.path.basename(f).lower().startswith("bf_") and not xmkt.is_pack_file(f))
     done_keys = {os.path.basename(f)[3:-5] for f in glob.glob(os.path.join(rd, "bf_*_????-??-??.done"))}
     man_p = os.path.join(os.path.dirname(CFG_PATH), "tickrec_ingested.json")
     try:
@@ -447,8 +468,9 @@ def ingest(nd: str | None = None) -> dict:
         pass
     rolled = refresh_instruments(nd)
     dep = ingest_depth(nd)                                   # day-ofmax: market depth snapshots (never raises)
+    pk = xmkt.ingest_pack(nd)                                # day-wsbrain: Wall Street pack -> 1-minute bars (never raises)
     return {"ok": True, "files": n_bf + n_live, "backfill_files": n_bf, "live_files": n_live, "rows": rows, "written": sorted(written),
-            "removed_raw": removed, "instruments_rolled": rolled, "depth": dep}
+            "removed_raw": removed, "instruments_rolled": rolled, "depth": dep, "pack": pk}
 
 
 # ------------------------------------------------------------------------------------------------------------ autopilot
@@ -970,13 +992,28 @@ def selftest() -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m engine.tickrec", description="read-only NQ/ES tick recorder")
-    ap.add_argument("cmd", choices=["status", "enable", "disable", "ingest", "run", "import", "selftest", "autopilot"])
+    ap.add_argument("cmd", choices=["status", "enable", "disable", "ingest", "run", "import", "selftest", "autopilot", "instruments"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--root", default=None, help="default: from the file name (NQ 12-25.Last.txt -> NQ)")
     ap.add_argument("--roots", default="NQ,ES")
     ap.add_argument("--tz", default="UTC", help="NT8 exports are UTC; change only for other sources")
     ap.add_argument("--every", type=int, default=60)
+    ap.add_argument("--add-pack", default=None, help="instruments: add a futures pack (wallstreet = ZN 6E CL GC RTY YM VX)")
+    ap.add_argument("--remove-pack", default=None, help="instruments: remove a pack")
     a = ap.parse_args(argv)
+    if a.cmd == "instruments":                               # day-wsbrain (engine/xmkt.py): the recorder's instrument list + packs
+        from engine import xmkt
+        if a.add_pack or a.remove_pack:
+            print(json.dumps(xmkt.set_pack(a.add_pack or a.remove_pack, bool(a.add_pack)), indent=1))
+        nd = nt_dir()
+        cur = []
+        try:
+            cur = [x.strip() for x in open(os.path.join(nd, REC_DIR, "instruments.txt"), encoding="utf-8") if x.strip()] if nd else []
+        except OSError:
+            pass
+        print(json.dumps({"recording_now": cur,
+                          "pack": xmkt.status()}, indent=1, default=str))
+        return 0
     if a.cmd == "status":
         print(json.dumps(status(), indent=1))
     elif a.cmd == "enable":

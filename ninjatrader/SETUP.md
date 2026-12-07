@@ -467,6 +467,18 @@ reach NinjaTrader within milliseconds of each other; each account then waits for
    The log shows `[MFFU 25K Eval] LIVE ... ready`; if it says DISABLED it names the missing lock.
 4. Auto-resume for it too: `python -m engine.ninjatrader --enable-auto-resume --extra --account "<the 25K Name>" --confirm "<the live phrase>"`.
 
+## 12c. Data only: the order book + the Wall Street pack (day-wsbrain 2026-12-07; never trades)
+- **Order book (`LE_DepthRec.cs`, read-only AddOn).** Records the NQ top 10 bid / ask levels (a row at most every 250 ms, at once on a big
+  change) + the contracts added / removed between rows, to `Documents\NinjaTrader 8\le_depth\NQ_<day>.csv`. Off until
+  `python -m engine.depthrec enable`. Install once: `python -m engine.depthrec install` outside 01:50-16:00 ET (copies the file into
+  `bin\Custom\AddOns\`), then NinjaTrader > New > NinjaScript Editor > F5. It is an AddOn: nothing goes on a chart. Proof it runs:
+  `le_depth\le_depthrec_status.txt` says `depth=on,flow=ok` and its `v=` equals the file's LE_BUILD (`python -m engine.depthrec status`).
+  If F5 shows a red error in this file: delete it from AddOns\ and press F5 again; nothing else changes.
+- **Wall Street pack (`python -m engine.tickrec instruments --add-pack wallstreet`).** The tick recorder also records ZN, 6E, CL, GC,
+  RTY, YM, VX front months (live only, no history backfill; 1-minute bars in `data/xmkt/`). A market your data feed does not carry
+  records nothing. Paused automatically under 12 GB free.
+- Both feed the display-only Market Brain brief (`python -m engine.wsbrain show`); no strategy reads them.
+
 ## 13. Assumptions to verify on a real install
 
 1. The order-file format matches the official pages (it was checked against copies). Steps 5.2 and 5.3 prove it.

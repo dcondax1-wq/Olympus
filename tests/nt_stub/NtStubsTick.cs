@@ -120,7 +120,18 @@ namespace NinjaTrader.Data
     }
     // day-ofmax: market depth (the add-on finds these by NAME through reflection, as it would in NinjaTrader)
     public class MarketDepthRow { public double Price { get; set; } public long Volume { get; set; } }
-    public class MarketDepthEventArgs : EventArgs { public MarketDataType MarketDataType { get; set; } public int Position { get; set; } }
+    // day-wsbrain: + the OnMarketDepth fields LE_DepthRec reads by name (NT8 Help: MarketDepthEventArgs)
+    public enum Operation { Add, Remove, Update }
+    public class MarketDepthEventArgs : EventArgs
+    {
+        public MarketDataType MarketDataType { get; set; }
+        public int Position { get; set; }
+        public Operation Operation { get; set; }
+        public double Price { get; set; }
+        public long Volume { get; set; }
+        public DateTime Time { get; set; }
+        public bool IsReset { get; set; }
+    }
     public class MarketDepth<T> : IDisposable where T : MarketDepthRow
     {
         public static List<MarketDepth<T>> Made = new List<MarketDepth<T>>();
@@ -132,6 +143,7 @@ namespace NinjaTrader.Data
         public event EventHandler<MarketDepthEventArgs> Update;
         public bool HasHandler { get { return Update != null; } }
         public void Fire() { if (Update != null) Update(this, new MarketDepthEventArgs()); }
+        public void Fire(MarketDepthEventArgs e) { if (Update != null) Update(this, e); }
         public void Dispose() { Disposed = true; }
     }
     public class MarketData

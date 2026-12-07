@@ -42,7 +42,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # install() puts a missing one in (engine/roll_auto.py does that for LE_Feed + LE_BarFeed before a roll, in shadow mode first).
 SPEC = {"LE_TickRec.cs": ("AddOns", (os.path.join("le_ticks", "le_tickrec_status.txt"),)),
         "LE_Feed.cs": ("AddOns", (os.path.join("le_feed", "le_feed_status.txt"), os.path.join("le_feed", "shadow", "le_feed_status.txt"))),
-        "LE_BarFeed.cs": ("Indicators", ())}
+        "LE_BarFeed.cs": ("Indicators", ()),
+        # day-wsbrain 2026-12-07: the order-book recorder (read-only). Like the others it is only UPDATED once installed
+        # (`python -m engine.depthrec install` or the owner's copy + F5); its status line carries ",v=<LE_BUILD>".
+        "LE_DepthRec.cs": ("AddOns", (os.path.join("le_depth", "le_depthrec_status.txt"),))}
 FILES = tuple(SPEC)
 BUILD_RX = re.compile(r'(public\s+const\s+string\s+LE_BUILD\s*=\s*")([0-9a-f]*)(")')
 STATUS_REL = os.path.join("le_ticks", "le_tickrec_status.txt")

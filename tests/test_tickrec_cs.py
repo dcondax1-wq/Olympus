@@ -68,6 +68,8 @@ def py_part():
     ET = ZoneInfo("America/New_York")
     tmp = tempfile.mkdtemp(prefix="le_tickrec_py_")
     keep = (T.TICK_DIR, T.CFG_PATH, T.AUTO_PATH, T.NOTE_PATH)
+    keep_today = T._et_today
+    T._et_today = lambda: "2026-11-21"      # day-wsbrain: the fixture days are Nov 20; after Nov 27 the 7-day raw cleanup deleted them
     try:
         nd = os.path.join(tmp, "NinjaTrader 8"); rd = os.path.join(nd, "le_ticks"); os.makedirs(rd)
         T.TICK_DIR = os.path.join(tmp, "ticks"); T.CFG_PATH = os.path.join(tmp, "data", "tickrec.json")
@@ -159,6 +161,7 @@ def py_part():
            "pc_report never imports the tick code (subprocess only)")
     finally:
         T.TICK_DIR, T.CFG_PATH, T.AUTO_PATH, T.NOTE_PATH = keep
+        T._et_today = keep_today
         os.environ.pop("OLYMPUS_NT_DIR", None)
         shutil.rmtree(tmp, ignore_errors=True)
 

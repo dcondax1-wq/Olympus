@@ -95,10 +95,12 @@ EXT_LAST = ("pr", "hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120
                                   # bf: the Brain app feed (engine/brain_feed, day-brain-feed 2026-11-24; <= 2 KB, cut 1400/900, then out)     # red-team 2026-11-21: the Brain's long thought stream takes only the room every other block left (cut 5/3, then out)
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "day_pnl", "pc_verdict", "pc", "reporter",
-             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb")   # wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
+# wb (day-wsbrain 2026-12-07): the Market Brain brief (engine/wsbrain.tiny, <= 200 B: slot, session, range label + pts, risk, headline)
+#   in the CORE: DISPLAY ONLY (the bot never reads it); the ext is full, so the core is its only road; _fit_core drops it before ods
 # nt (day-nttruth 2026-12-01): NinjaTrader's OWN word per account (engine/nt_truth.tiny: position, unrealized / cash / today's realized $,
 #   last 4 digits only, <= 360 bytes) in the CORE: the phone shows it next to the bot's record and says so when the two differ
 # ab (day-atlasmiss 2026-11-27): ATLAS's account B position record + today's skip reasons (engine/account_b.status_tiny, <= ~320 bytes)
@@ -734,6 +736,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
                         if isinstance(x, dict) and x.get("key")]
     snap["ods"] = read_json(os.path.join(root, "logs", "orderflow", "drivestack_tiny.json"), None)   # night-of 2026-12-07: POSEIDON drive-stack
     # full-year verdict computed ON the PC (engine/of_drivestack.pc_nightly, ~140 B): reaches the cloud even while the tick year cannot
+    snap["wb"] = read_json(os.path.join(root, "data", "wsbrain_tiny.json"), None)   # day-wsbrain: the Market Brain brief (engine/wsbrain.tiny; plain JSON, no import)
     snap["tr"] = read_json(os.path.join(root, "data", "tickrec_tiny.json"), None)   # day-pillars 2026-11-24: the order-flow tick count (engine/tickrec.write_tiny; plain JSON, no import)
     try:                                    # the Kalshi rewards PAPER card (tools/kalshi_rewards_paper.py public summary, < 1 KB)
         from engine import live_publish as _lpk
@@ -1016,6 +1019,10 @@ def full(snap: dict) -> dict:
                 out["tpa"] = tpa
     except Exception:  # noqa: BLE001
         pass
+    if isinstance(snap.get("wb"), dict) and snap["wb"].get("h"):   # day-wsbrain: the Market Brain brief (core, <= 200 B, dropped first)
+        wb = {k: snap["wb"].get(k) for k in ("s", "d", "r", "x", "k", "h", "t") if snap["wb"].get(k) is not None}
+        if len(json.dumps(wb, separators=(",", ":"))) <= 220:
+            out["wb"] = wb
     if isinstance(snap.get("tr"), dict):     # the order-flow tick count (engine/tickrec.tiny): gathered since day-pillars but never posted
         out["tr"] = {k: snap["tr"].get(k) for k in ("on", "d", "of", "bf", "o", "l")}
         out["tr"].update({k: snap["tr"][k] for k in ("h", "e") if snap["tr"].get(k) is not None})   # day-ofready: tick-day holes, bf_errors
@@ -1171,7 +1178,8 @@ def _life(b) -> dict | None:
 def _fit_core(out: dict, max_bytes: int) -> dict:
     """The core post under max_bytes: board lines, waiting texts, windows go first; the accounts block only after them."""
     nt0 = out.get("nt")                            # day-nttruth: the last-resort core keeps NinjaTrader's rows (lean)
-    steps = [lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
+    steps = [lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes first of all
+             lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all
              lambda o: o.pop("df", None),              # red team #48: the data channel's health goes first (never the money lines)
              lambda o: _d(o.get("board")).pop("lines", None),
              lambda o: [_d(_d(o.get("board")).get(k)).pop("waiting", None) for k in ("lit", "atlas", "blitz")],
@@ -2626,6 +2634,41 @@ def tick_autopilot_kick(root: str = ROOT, now=None, popen=None) -> bool:
         return False
 
 
+def wsbrain_kick(root: str = ROOT, now=None, popen=None) -> bool:
+    """day-wsbrain: start `python -m engine.wsbrain build --slot pre|night` (DISPLAY-ONLY brief) once per slot: pre 07:45-09:20 ET
+    weekdays, night 17:20-23:30 ET Sun-Fri; its own low-priority process (this report never imports it); skipped when
+    data/wsbrain.json already has this slot or a build holds data/wsbrain.lock (< 20 min). LE_WSBRAIN=0 = off. True = started."""
+    try:
+        if str(os.environ.get("LE_WSBRAIN", "1")).strip() == "0":
+            return False
+        from zoneinfo import ZoneInfo
+        t = now if now is not None else now_s()
+        et = dt.datetime.fromtimestamp(t, ZoneInfo("America/New_York"))
+        m = et.hour * 60 + et.minute
+        if et.weekday() < 5 and 7 * 60 + 45 <= m < 9 * 60 + 20:
+            slot, sess = "pre", et.date()
+        elif et.weekday() in (6, 0, 1, 2, 3, 4) and 17 * 60 + 20 <= m < 23 * 60 + 30:
+            slot, sess = "night", et.date() + dt.timedelta(days=1)
+            while sess.weekday() >= 5:
+                sess += dt.timedelta(days=1)
+        else:
+            return False
+        key = f"{sess.isoformat()}:{slot}"
+        if str(_d(read_json(os.path.join(root, "data", "wsbrain.json"), {})).get("slot_key") or "") == key:
+            return False
+        lock = os.path.join(root, "data", "wsbrain.lock")
+        if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 20 * 60:
+            return False
+        import subprocess
+        kw = {"cwd": root, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL}
+        if os.name == "nt":
+            kw["creationflags"] = 0x00004000 | 0x08000000          # BELOW_NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW
+        (popen or subprocess.Popen)([sys.executable, "-m", "engine.wsbrain", "build", "--slot", slot], **kw)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _alert_app(m: dict, app_push, rec: dict, t) -> bool:
     """One report alert to the phone app (run_once): True = a phone took it. Never raises."""
     try:
@@ -2669,6 +2712,7 @@ def run_once(work: str = WORK_DEFAULT, dry: bool = False, http=None, env=None, n
     cfg = load_cfg(env, feed_path)
     if not dry and http is None:
         tick_autopilot_kick(root)
+        wsbrain_kick(root)
     snap = gather(now, root=root, env=env, http=http, port=port, feed_problem=feed_problem)
     probe_window(snap, work)                 # red team D1: the heartbeat vouches for a failed probe ~5 min at most
     if app_push is None and http is None:           # Olympus phone notifications, the real run: the PC's own push key (made once)

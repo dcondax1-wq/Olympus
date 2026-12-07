@@ -1,0 +1,7 @@
+/* WALL STREET BRIEF card (day-wsbrain 2026-12-07): rides market.css's .card / .chip look. */
+.wsb[hidden]{display:none}
+.wsb-h{margin:0 0 10px;font-size:18px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.chip.wsb-r.hot{color:var(--gold,#f1c14b);border-color:rgba(241,193,75,.7)}
+.chip.wsb-r.cool{color:var(--mint,#77db89);border-color:rgba(119,219,137,.6)}
+.chip.wsb-r.mid,.chip.wsb-k{color:var(--mut,#a79fba)}
+.wsb-n{margin:10px 0 0;color:var(--grey,#6f6884);font-size:13px;overflow-wrap:anywhere}
