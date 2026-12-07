@@ -87,3 +87,10 @@ Test expectation changes made on purpose (the structure changed): `tests/test_ol
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
 Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen). Pins updated by
 bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g30`.
+
+## day-ascA
+- sw.js: add `../olympus/asof.js` (new, loaded with ?v=1 by gate/index.html, nq/index.html, business/plan.html) and `olympus/sla.json` (fetched no-cache, optional: missing = no change) to the worker lists if those pages are precached. Not edited here.
+- Site build: add `python tools/freshness.py --write` (rewrites tools/web_public/olympus/sla.json; run it after the nightly files are copied, before publish). Nightly alarm: `python tools/freshness.py --check` (exit 1 = a breach). The committed sla.json is a snapshot of 2026-12-07 (21 of 28 files breach).
+- tests: `tests/test_freshness.py` is registered in run_area olympus.
+- ASC-099: real nq/strategies.json could NOT be built in the cloud (the research-strategy-learn export, with per-ATLAS-member regimes/streaks, does not exist; build_strats.py makes strats/<s>.json, a different shape). The page now hides every research number while the file says sample:true ("waiting for data"); live $ from the PC unchanged. The ASC-099 criterion (sample:false live) stays OPEN, owner/research export needed.
+- ?v= bump for strategies.js / strategies_core.js when landing (bump_versions.py).
