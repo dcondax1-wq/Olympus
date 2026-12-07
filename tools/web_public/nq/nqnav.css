@@ -72,7 +72,7 @@ html.nqnav-on { overscroll-behavior-y: contain; overflow-x: hidden; }   /* a pag
 @media (prefers-reduced-motion: no-preference) {
   .nqn-pill[data-lv="ok"] i { animation: nqn-beat 2.4s ease-in-out infinite; }
 }
-@keyframes nqn-beat { 0%, 100% { box-shadow: 0 0 4px var(--nqn-mint); } 50% { box-shadow: 0 0 12px var(--nqn-mint), 0 0 0 4px rgba(119, 219, 137, .14); } }
+@keyframes nqn-beat { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(1.25); } }   /* olyfx: opacity + transform (compositor), was box-shadow: a main-thread paint every frame on every NQ page */
 html.nqnav-on body { --nqnav-pill-room: 18px; }
 
 /* the sheet (tap the pill) */
@@ -150,3 +150,18 @@ html.nqnav-on body { padding-bottom: calc(var(--nqnav-h) + 64px) !important; }
 html.framed .nqn-dock, html.framed .nqn-float { display: none !important; }
 @media print { .nqn-dock, .nqn-float, .nqn-chip, .nqn-ptr { display: none !important; } }
 @media (forced-colors: active) { .nqn-tab.is-on { outline: 2px solid CanvasText; } }
+/* olyfx 2026-12-07 (owner, live data: the PC pill, the Ask ring and the grid button sat on the cards' "$X to pass" / "$1,847 room"):
+ * phone + tablet: the floaters live in ONE opaque rail right above the dock (nqnav.js adds .nqn-rail): Ask left, the PC pill in the
+ * middle, the grid button and the Home seat right, every tap 44 px, 20 px clear of the dock's tabs (QA N3). Content scrolls under the
+ * rail as under the dock, so no floater ever sits on readable text; the body's bottom padding (dock + 80 px) keeps the page's last line
+ * above it. No blur on the rail (lag). */
+.nqn-rail { display: none; }
+@media (max-width: 1239px) {
+  html.nqnav-on:not(.framed) .nqn-rail { display: block; position: fixed; left: 0; right: 0; bottom: var(--nqnav-h); height: 68px; z-index: 59;
+    background: #0e0b14; border-top: 1px solid rgba(77, 46, 118, .75); }   /* takes the taps too: nothing hidden behind it is tappable by accident */
+  html.nqnav-on:not(.framed) body { padding-bottom: calc(var(--nqnav-h) + 80px) !important; }
+  html.nqnav-on:not(.framed) .nqn-float { bottom: calc(var(--nqnav-h) + 20px); }
+  html.nqnav-on:not(.framed) .oly-ask-btn { bottom: calc(var(--nqnav-h) + 20px) !important; left: 8px !important; right: auto !important; }
+  html.nqnav-on:not(.framed) .oly-home { bottom: calc(var(--nqnav-h) + 20px) !important; right: 58px !important; left: auto !important; }
+  html.nqnav-on:not(.framed) .zn-fab { bottom: calc(var(--nqnav-h) + 20px) !important; right: 8px !important; left: auto !important; width: 44px !important; height: 44px !important; }
+}

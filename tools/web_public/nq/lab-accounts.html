@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,7 +30,7 @@
   <div id="wall" aria-label="Accounts wall"></div>
 </main>
 <script type="module">
-  import './x-accounts.js?v=49';
+  import './x-accounts.js?v=50';
   var q = new URLSearchParams(location.search), demo = q.get('demo') === '1';
   document.getElementById('labMode').textContent = 'lab · accounts · ' + (demo ? 'demo (EXAMPLE numbers)' : 'live');
   window.__wall = window.NQX.accounts.mount(document.getElementById('wall'), { base: './', demo: demo });

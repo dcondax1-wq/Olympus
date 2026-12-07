@@ -49,7 +49,7 @@
         var t = num(c.today); if (t != null) { day += t; has = true; }
         var r = num(c.room); if (r != null && c.kind !== 'funded') { evals++; if (room == null || r < room) { room = r; roomName = String(c.name || ''); } }
       });
-      var armed = cards.filter(function (c) { return c.armed === true; }).length;
+      var armed = N.armed && N.armed.n != null ? N.armed.n : cards.filter(function (c) { return c.armed === true; }).length;   // olyfx: the one armed count (gate.js N.armed)
       var bot = N.running === false ? ' · BOT OFF' : N.running === true ? ' · bot on' + (armed ? ', ' + armed + ' armed' : '') : '';
       out.nq = { text: (has ? 'Today ' + moneyS(day) : 'Today -') + (room != null ? ' · ' + money(room) + ' drawdown left' + (evals > 1 && roomName ? ' (' + roomName.slice(0, 24) + ')' : '') : '') + bot,
                  cls: N.running === false ? 'down' : has ? (day > 0.5 ? 'up' : day < -0.5 ? 'down' : '') : '' };

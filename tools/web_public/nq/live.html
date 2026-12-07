@@ -16,7 +16,8 @@
      Read only: ../home.json, ../business/accounts.json, ../business/payday.json, the PC's public status post (../pc_feed.js) and its chart post
      (nqbars.js), polled every 20 s while on screen. livecore.js = the pure rules (node-tested), live.js = the page. Text only through textContent. -->
 <link rel="stylesheet" href="live.css?v=5">
-<script src="../olympus/perf.js?v=p1"></script><script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
+<script src="../olympus/perf.js?v=p2"></script><script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
+<script src="../olympus/gate-nav.js?v=g18" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
 </head>
 <body>
 <main id="app" data-trade="0">
@@ -89,6 +90,6 @@
 </main>
 <script type="module" src="live.js?v=12e6m"></script>
 <script src="nqnav.js?v=7e6" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='nq-live';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

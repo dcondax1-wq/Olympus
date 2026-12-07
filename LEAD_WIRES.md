@@ -1,7 +1,6 @@
 # LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
-At landing run `python tools/bump_versions.py --apply --base <base>` once: it does every line below that is a version bump
-(this branch left them out because they touch files it must not edit). Then `--check` is clean.
+## Second landing (tonight): what changed after 381c116e9 (already in land-x / the 14:00 landing)
 
 1. `tools/web_public/sw.js`: cache `le-public-v264` -> next free (bump tool), and add `olympus/perf.js` to the SHELL / precache list:
    it is in <head> of nq/ (defer), kalshi/, cities/, brain/, atlas/, business/mffu.html, business/index.html + accounts.html (defer),
@@ -42,7 +41,7 @@ business/accounts, planner/index, trading/index (panelfx.js now also adds the ki
 `tools/web_public/olympus/perf.js` is committed byte-identical to day-olyperf 9f4fb4006 (a clean add/add merge); the kit only reads
 `window.OlyPerf` (tier / raf / on / dpr) and works without it.
 
-New test: `python -X utf8 -m tests.test_olyfx` (24 checks, browser, iPhone size). Consider adding it to the `olympus` (or `nq`) area in
+New test: `python -X utf8 -m tests.test_olyfx` (26 checks, browser, iPhone size). Consider adding it to the `olympus` (or `nq`) area in
 `tests/run_area.py`. `tests/test_motion3d.py` stays green (13/13; its "strip / sweep / scan animate" check flaked 1 run in ~6, timing).
 
 # LEAD_WIRES (day-olyorg, 2026-12-07)
@@ -81,12 +80,157 @@ then the three sw.js edits reverted). `python tools/bump_versions.py --check --b
    the NQ tab bar and its own "<- NQ" stay. gate-nav's breadcrumb now names the group of a page inside an app (SPOTS: My MFFU Accounts ->
    Money, Bot brains -> Markets & Brain), the same as Home and the map.
 
-Suggested for `tests/run_area.py` (lead's file, not edited here): `AREAS["olympus"].append("olympus_org")` (browser, ~40 s).
-
 Test expectation changes made on purpose (the structure changed): `tests/test_olympus_nav.py`, `tests/test_home_six.py`, `tests/test_gate_page.py`,
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
 Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen). Pins updated by
 bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g30`.
+Tried: `land-x` + `git merge day-olyperf` merges clean except this file (take this version). Then ONE
+`python tools/bump_versions.py --apply --base <the 14:00 landing commit>` and `--check` is clean. What it will do, and why:
+
+1. `olympus/perf.js` is now p2 (a 2-7 fps page goes lite: before, frames > 150 ms apart never filled the 3 s window, so the
+   slowest pages never got the lite tier). My 18 pages already load `perf.js?v=p2`. Still on p1 (the tool bumps them, or edit by
+   hand): `gate/index.html`, `hub/index.html`, `hub/map.html` (ORGANIZE files: only that tag changes). `index.html`'s
+   `perf.js?v=1`, `nq/lab-perf.html`'s and `nq/v5.html`'s `x-perf.js` are other files: leave them.
+   p2 also (bc07cbf25): the lite/off "no blur" CSS is no longer one universal `*, *::before, *::after` rule (that made every
+   element compute pseudo styles on every style recalc, even on full). perf.js now writes a twin of each real backdrop-filter
+   rule, prefixed `html.oly-lite` / `html.oly-off`, into `<style id="olyPerfCss">`, only when the tier is not full. Full tier:
+   no extra CSS at all. Any later perf.js change needs p3 (p2 ships with the 16:00 hotfix).
+1b. `nq/market.html` now loads `../olympus/perf.js?v=p2` (deferred, before pc_feed) (40fb7f824): the FX kit there rides the
+   shared loop and the tiers instead of its own rAF. Merging with day-olyfx: that file conflicts only on `?v=` lines next to
+   fx's motion3d loader: keep both lines (checked on a trial pc 044a7f543 + day-olyfx + day-olyperf).
+2. `jarvis/backdrop.js` (the 3D sky follows OlyPerf: off = still, lite = 15 fps): the page loads `backdrop.js?v=b9`.
+   BY HAND (the tool leaves it, `tools/site_checks.py` flags it): `jarvis/sw.js` SHELL `./backdrop.js?v=b8` -> `./backdrop.js?v=b9`.
+   The tool does the cache `jarvis-v118` -> `jarvis-v119`. Trial merge + `--apply` + that one edit: site_checks clean.
+3. `tools/web_public/sw.js` cache `le-public-v265` -> next (the tool). New tags it should not need to precache, but if it lists
+   them: `nq/brainmind.js?v=m7p`, `nq/accounts.css?v=6p`, `olympus/perf.js?v=p2`.
+4. `kalshi/sw.js` k71 -> k72 only if the tool asks (it did in the trial merge, because land-x changed kalshi/index.html).
+5. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table. No change for ORGANIZE / FX files.
+6. `tests/test_oly_perf.py` is in run_area already (land-x). New in it: a crawling page (400 ms frames) -> lite.
+   `tests/test_nq_brain_mind.py` now scrolls the funnel into view first (it rides the shared loop: no frames off screen);
+   `tests/test_jarvis_sky.py` waits for the poster's fade instead of a fixed 1.2 s (on a busy machine 0.61 was left at 1.2 s).
+
+hub/map.html scroll lag (156-330 ms long tasks while scrolling): the source is FX's `nq/motion3d.js` `holo()` (lines ~705-717,
+put on every `.m3-card` at ~196): it gives each ~1000 px tall island an inline perspective transform with a transition, and
+`back()` on pointercancel transitions it back over 0.5 s, so the whole 390x9024 page repaints (55-248 ms per paint). With that
+transform off: 0 ms long tasks, 11-24 ms paints. Not CSS, not hub/map.js: so no change from me; sent to FX (no holo on cards
+taller than ~0.6 x the screen, skip touch pointermove; the press scale at ~307 costs 16-35 ms too).
+
+Left alone on purpose: `olympus/btn3d.js`'s one-off 40-frame probe does not check `document.hidden` per frame (real Safari stops
+rAF in a hidden tab anyway). Fixing it bumps btn3d -> gate-nav -> ~60 pages; next time someone touches btn3d, add
+`|| d.hidden` to the `if (stopped) return;` in `probe()`.
+
+## First landing (done in land-x, kept for the record)
+
+1. `tools/web_public/sw.js`: cache bump, `olympus/perf.js` in the SHELL if listed.
+2. `jarvis/sw.js`: `jarvis-v117` -> `v118`; SHELL `./jarvis.css?v=j26` (decorative comment rules trimmed: 1.4 kB off the
+   render-blocking budget).
+3. `kalshi/sw.js`: `kalshi-k70` -> `k71`, SHELL css/js `k71`.
+4. ORGANIZE: `home-fx.js?v=x5` (gate/, hub/doors.html, tests/test_gate_page.py:74), `dash3d.js?v=d2` on hub, perf.js first in
+   gate/ and hub/ <head>, `data-v="p1"` on gate's fx10 tag.
+5. API for FX + ORGANIZE: read `window.OlyPerf` defensively. `P.frame(fn, el)` = drop-in for requestAnimationFrame on the shared
+   loop (no frame while hidden / el off screen); `P.raf(fn, {el, fps})` for a standing loop; `P.tier` 'full' / 'lite' / 'off'
+   (lite: fewer particles, no idle animation, no blur; off: still); `P.dpr()` for canvas size; `P.gl(canvas)` (null = 2D / CSS).
+6. Merging with day-olyfx / day-olyorg: perf.js add/add -> take day-olyperf's; html conflicts are only `?v=` lines next to fx's
+   motion3d loaders: keep both sides' lines, then the bump tool.
+## After the 14:00 landing (commits after 2b8af75db)
+
+Run the same tool against the landed commit: `python tools/bump_versions.py --apply --base <the landing commit>`. What it must do:
+1. `nq/index.html`: bump `cinema.js` and `cinema.css` (the helper changed both: the TARGET / ENTRY / STOP / NQ chips flip above the
+   trade card and never cover each other; on a phone the trade card ends above the round zoom-nav button). The helper did NOT hand-bump
+   them because day-olyperf already moved that line to `cinema.js?v=p1`: a hand bump here would conflict. Take p1 -> p2 (and css 2 -> 3).
+2. Root `sw.js` cache (business/mffu.html, nq/accounts.html got the vault slot), jarvis + kalshi as above if not done yet.
+
+Already bumped in this branch: the kit `olympus/motion3d.js?v=1 -> ?v=2` in all 16 loaders + `trading/panelfx.js` (it loads the kit),
+and `trading/panelfx.js?v=3 -> ?v=4` in business/index, business/mffu, business/accounts, planner/index, trading/index.
+
+Seen in previews, not the helper's code: a floating "PC 2m · 6 armed  saved" pill sits over page content (Live "ACCOUNTS 0 of 4 armed",
+Market "Bias: down", Brains system log) and says 6 armed where Live says 0 of 4; the round button bottom-left and the zoom-nav button
+cover parts of the NQ Today account row (third card's name).
+
+## Lag hotfix (16:00) + the one armed rule + floaters (commits after ead0fe28f)
+
+Kit (`olympus/motion3d.js` / `.css`, PERF's lag report on pc 044a7f543): widget loops (globe, neural net, header stream) ride
+`OlyPerf.raf(fn, {el: host, fps})` (else IO-gated timer-paced rAF; lite <= 30 fps); no loop with nothing real to move; no hologram /
+lean / press-scale on a card taller than 0.6 x the screen (the map islands: PERF's 156-172 ms paint tasks); a touch leans a card only
+when held 0.22 s (a scroll never moves a card); count-ups: max 6 at once, text at 30 fps; svg last-point dot breathes 4x on view.
+`nq/nqnav.css`: the PC pill's heartbeat dot animates opacity / transform (was box-shadow = a main-thread paint every frame, every NQ page).
+
+1. `python tools/bump_versions.py --apply --base <land commit>`. The kit is `?v=2` in this branch's 16 loaders; day-olyorg's 4 landed
+   loaders still say `?v=1` and MUST move too (the map lag lives in the kit): `gate/index.html`, `hub/index.html`, `hub/arena.html`,
+   `hub/map.html`. Also bump the tags of `nq/nqnav.js` (every page that loads it; nqnav.js loads `nqnav.css?v=5` itself),
+   `nq/acctcore.js` (its importers), `gate/gate.js`, `gate/arenas.js`, `pc_feed.js`. Root `sw.js` cache as usual.
+2. Hand edit (day-olyorg's `gate/home3.js` line 27, land-x only): the reactor's "N armed" reads the same count as everything else:
+   `var armed = N.armed && N.armed.n != null ? N.armed.n : cards.filter(function (c) { return c.armed === true; }).length;`
+3. `tests/test_no_blitz_public.py` CODE_BASELINE: this branch adds the same `"olympus/motion3d.js": 1` line as land-x (identical: merges
+   clean) and `"gate/gate.js": 1` at the dict end (the armed rule skips the hidden bot's "ar" entry: hides, never shows).
+
+## 17:15 landing: one armed count, floater rail, vault, Me tiles, brain CLS (commit after 87747a91e)
+
+4. Bumps for this commit (`bump_versions --apply`, base = the 16:00 landing, where every kit loader says `?v=2`; not hand-bumped
+   here so the tool moves them all): `olympus/motion3d.js` + `.css` (kit `?v=2` -> next in every loader: CHECK day-olyorg's 4,
+   gate/index, hub/index, hub/arena, hub/map, moved too, and `trading/panelfx.js`'s own kit line, then panelfx.js's loaders), `nq/nqnav.js` (every page that loads it; it loads `nqnav.css?v=5` itself), `nq/acctcore.js` (`?v=10` in accounts.js,
+   share.js, live.js, x-accounts.js, pillars/pillarsfeed.js), `nq/accounts.js` (accounts.html `?v=11e6m`), `gate/gate.js`,
+   `gate/arenas.js`, `pc_feed.js`, `brain/brain.js` + `brain/brain.css` (brain/index.html `?v=n4a`). Root `sw.js` cache as usual.
+5. Tests changed: `tests/test_nq_walk390.py` c (the Accounts line now reads '6 accounts · N armed', not 'N live from the PC');
+   `tests/test_olyfx.py` (39 checks: vault hide / --w dials, link tile, floaters over text on 4 pages, armedOf, brain CLS).
+
+Files of other helpers fixed here (coordinator's go-ahead): `gate/gate.js`, `gate/arenas.js` (Home: armed from the post's "ar"),
+`pc_feed.js` (overlayHome carries `live.ar`), `nq/acctcore.js` (`botsOf` reads "ar"; new `armedCount(cards)`), `nq/accounts.js`
+(the header '6 accounts · N armed' and the tile 'Armed now N of M' = the pill's count; were 'N live from the PC' = fresh numbers and
+'LIVE FROM THE PC 2 of 6' = has a balance), `nq/nqnav.js` + `nq/nqnav.css` (pill count; phone / tablet: one opaque 68 px rail right
+above the dock holds Ask left, the PC pill middle, the grid + Home right, 20 px clear of the tabs (QA N3); body padding dock + 80 px),
+`brain/brain.js` + `brain.css` (the 3D region tags move with a transform, not left / top: CLS 0.12 -> 0), `gate/home3.js` (item 2).
+Kit: the vault box is gone when no goal bar has a number (was an empty card 'dials fill ... once the PC reports them'), reads
+nq/accounts' `--w` goal bars (dials now show there), skips a '-' bar; a link tile (`<a>`) gets the class only, no node inside
+(tests.test_me_hub j 'without the file' counted 5 parts).
+Seen, not fixed (other helpers): nq/accounts' `#a3Host` (fx10 3D carousel) grows 284 -> 641 px seconds after load; with scroll
+anchoring that jumps the page while the owner reads, and makes test_nq_nav b '390: the PC pill ... back on a scroll up' flaky
+(fails on day-olyfx 87747a91e without this commit too; passes on most runs).
+
+The ONE armed field: the PC post's `ar` (tools/pc_report.armed_core: per account `[on, armed]`; armed = the live gate the owner opened
+with the live phrase + enabled + no disabled reason, on = enabled + bot running). Every screen: armed = on AND armed AND
+`pc.running !== false`; the hidden bot never. It says the bot WILL send real orders for that account on its next setup; it does not
+say the account traded today (that is the post's `at` rows).
+Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen),
+`tests/test_nav_pages.py` (8 groups, Everything else 9 since Atlas retired), `tests/test_gate_page.py` (Go to heading "Groups", atlas in its
+retired set, Home search: an exact app name still first). `tests/test_olympus_nav.py`: the a11y gate-nav pin is version-free now (it was a stale
+g15 at base). Pins updated by bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g31`.
+
+# LEAD_WIRES (day-olyorg, SECOND landing, 2026-12-07 evening; rebased on pc 044a7f543)
+
+Commits on top of 044a7f543. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table.
+
+0. AT LANDING, after merging (and after any other branch that lands with it), run ONCE:
+
+       python tools/bump_versions.py --apply --base 044a7f543
+
+   This branch changed `olympus/gate-nav.js` (item 3) but left its ?v bumps out on purpose (the PERF branch's way): they touch ~150 page
+   heads that other branches also edit, so they merge cleanly only when done last. `--check` lists exactly: `gate-nav.js?v=g17 -> g18` in
+   every page that loads it (kalshi g16 -> g18, nq/v5 g14 -> g18 too), `olympus/a11y.js?v=a10 -> a11` (index.html, atlas, settings),
+   `olympus/agora-ui.js?v=15 -> 16` in the AGORA pages + the `tests/test_hubs.py:86` pin, the Kalshi trio `kalshi.css` / `kalshi.js`
+   `?v=k71 -> k72` in kalshi/index.html + kalshi/sw.js, and the three workers: `sw.js` `le-public-v265 -> v266`,
+   `jarvis/sw.js` `jarvis-v118 -> v119`, `kalshi/sw.js` `kalshi-k71 -> k72`. Then `--check` is clean.
+1. `gate/gate.css?v=g31` (Home, already bumped with its pin in `tests/test_gate_page.py`): the Ivory look (Right now, shortcuts and map
+   buttons on tokens; group names readable on the dark glass, also broken at base) and the spacing fixes ("Every group" heading clear of
+   the band, the Pillars chips / Today strip off the band and the map button).
+2. Every page has the way home (lead ask 13:40). `tests.test_olympus_nav` "c. every Olympus page has the way home" passes now (it failed
+   at base and on the 14:00 landing). 31 owner pages load `olympus/gate-nav.js` (defer, in <head>): brain/ (+ learned),
+   business/handclose|pass|shadow, cities/brain|hub|mind, pc/control, pillars/ (+ data), and 20 NQ pages (accounts, alerts, bias,
+   datahealth, dol, live, orderflow(-live), payouts, pchealth, playbook, pnl, ready, roi, share, strat, strategies, trading_home, week).
+   The War Room loads it 300 ms after `load` instead (its eager-JS budget in tests.test_warroom stays at base's 256.9 kB; its row is
+   reserved, so nothing moves). The NQ tab bar and each page's own back stay. Seven pages with a sticky flex header (brain, learned,
+   warroom, pc/control, pillars, pillars/data, cities/hub) get a reserved `<div class="gn-row gn-own" data-gn-slot>` above the header
+   (min-height 44, CLS 0), so the row never squeezes into the header. On brain, learned, pillars and pillars/data the page's own small
+   "Home > Pillars > ..." line hides once the row is filled (one trail per page; inline CSS, CLS measured 0). `cities/mind/` says
+   data-app="cities" (its folder name 'mind' is a RETIRED app id: without it gate-nav would send the page to Jarvis); nq/accounts and
+   nq/payouts say data-app="nq" (their "Main copy" chip); the other NQ pages have no data-app (no chip). The 27 design labs
+   `nq/lab-*.html` opt out on purpose (`<html ... data-ag-nonav>`: workshop pages, kept bare). Checked at 390 x 844 and on the
+   iPhone 15 Pro profile: no sideways scroll, nothing fixed over the row, Go to tappable on all 31 pages.
+3. `olympus/gate-nav.js` (needs item 0): the breadcrumb no longer shows half words. On a 393 px iPhone the row read
+   "Home > Tradi... > Live trad..." (the old fit test allowed 1 px of overflow, and the text was cut by less than that); now any cut
+   crumb drops the page's own name ("Home > Trading", its title is right below), and the fit runs again once the fonts have loaded.
+4. Rebase notes: the merge kept pc's perf.js / motion3d loader / dash3d d2 / brain.js n4p / home-fx x5 lines and added the gate-nav line
+   after them (brain/index, cities/hub, nq/live, nq/orderflow).
 
 ## day-art (2026-12-07): the mockup look on the real Home (phase 1)
 

@@ -74,6 +74,7 @@ CODE_BASELINE = {
     "pro.js": 1, "realcore.js": 22, "statuscore.js": 21, "sw.js": 6, "trading/merged.js": 2, "trading/tradingcore.js": 5,
     "warroom/warcore.js": 23, "warroom/warroom.js": 1, "widget/nq-now.js": 3, "zenith.js": 2, "zenith_agora.css": 5,
     "zenith_money.js": 3, "zenith_nq.js": 1, "zenith_pages.js": 1,
+    "gate/gate.js": 1,   # day-olyfx 2026-12-07: the one armed rule skips the hidden bot's "ar" entry (hides, never shows)
 }
 
 # a. files a builder owns whose own test counts every row (research write-ups, archive runs, lessons ...): they stay what the

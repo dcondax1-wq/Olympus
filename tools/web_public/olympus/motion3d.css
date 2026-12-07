@@ -37,7 +37,7 @@ html.ox-full .ox-card.ox-holo > .ox-sheen { background: repeating-linear-gradien
 
 /* ---------- LIVE pills: a pulse ring */
 .ox-live > .ox-ring { position: absolute; inset: -3px; border-radius: 999px; border: 1.5px solid rgba(119, 219, 137, .7); opacity: 0; pointer-events: none; }
-html:not(.ox-off) .ox-live.ox-in > .ox-ring { animation: ox-ring 2.4s ease-out infinite; }
+html.ox-full .ox-live.ox-in > .ox-ring { animation: ox-ring 2.4s ease-out infinite; }
 @keyframes ox-ring { 0% { transform: scale(.9); opacity: .8; } 80%, 100% { transform: scale(1.15, 1.5); opacity: 0; } }
 
 /* ---------- skeleton shimmer ("Waiting for the PC" lines) */
@@ -56,7 +56,7 @@ html:not(.ox-off) .ox-skel.ox-in > .ox-sk::after, html:not(.ox-off) .ox-tick.ox-
   background: linear-gradient(180deg, transparent, rgba(157, 89, 238, .04) 70%, rgba(218, 203, 240, .16) 99%, transparent); transform: translate3d(0, -100%, 0); }
 @keyframes ox-scan { 0% { transform: translate3d(0, -100%, 0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(0, 290%, 0); opacity: 0; } }
 .ox-dot .ox-dotp { transform-box: fill-box; transform-origin: center; }
-html:not(.ox-off) .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out infinite; }
+html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; }   /* a few breaths on view, then still (an svg animation repaints every frame) */
 @keyframes ox-dotp { 0%, 100% { opacity: .12; transform: scale(.7); } 50% { opacity: .45; transform: scale(1.35); } }
 
 /* ---------- the terminal ticker (system log) */
@@ -80,7 +80,8 @@ html.ox-lite .ox-tv, html.ox-off .ox-tv { overflow-x: auto; -webkit-mask-image: 
 .ox-brain { position: relative; box-sizing: border-box; overflow: hidden; border-radius: 16px; border: 1px solid #3e255e;
   background: radial-gradient(70% 80% at 50% 45%, rgba(157, 89, 238, .16), rgba(0, 0, 0, 0) 70%), #050308; box-shadow: 0 2px 0 #1d1230, 0 16px 34px -18px rgba(157, 89, 238, .7); }
 .ox-brcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ox-brcap { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+.ox-brcap { position: absolute; z-index: 1; left: 6px; right: 6px; bottom: 5px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+  padding: 4px 8px; border-radius: 8px; background: rgba(8, 5, 14, .93);   /* a plate: no node runs through the words */
   font: 600 11.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc3e6; text-shadow: 0 1px 2px #000; }
 .ox-brcap b { flex: 0 0 auto; color: #77db89; letter-spacing: .1em; font-size: 10px; }
 .ox-brcap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,7 +113,8 @@ html.ox-off .ox-tiltc, body.oly-off .ox-tiltc { transform: none; transition: non
   background: linear-gradient(180deg, #0d0a14, #050308); box-shadow: 0 2px 0 #1d1230, 0 12px 28px -16px rgba(157, 89, 238, .6); }
 .ox-ckcv, .ox-glcv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ox-ekg { background: repeating-linear-gradient(90deg, rgba(157, 89, 238, .12) 0 1px, transparent 1px 16px), linear-gradient(180deg, #0d0a14, #050308); }
-.ox-eklab { position: absolute; left: 10px; top: 7px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+.ox-eklab { position: absolute; z-index: 1; left: 6px; top: 5px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
+  padding: 3px 7px; border-radius: 7px; background: rgba(8, 5, 14, .8);   /* the label sits on a dark plate: a spike never runs through the words */
   font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc3e6; text-shadow: 0 1px 2px #000; }
 .ox-eklab b { letter-spacing: .1em; font-size: 10.5px; color: #77db89; }
 .ox-ekg[data-state="slow"] .ox-eklab b { color: #f1c14b; } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
@@ -153,3 +155,24 @@ html.ox-full .ox-ekg.ox-in:not([data-state="dead"]) .ox-ekstrip { animation: ox-
 html.ox-hidden .ox-ekstrip { animation-play-state: paused !important; }
 html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ox-ekstrip { animation: none !important; } }
+
+/* payout / pass vault dials (from the page's own goal bars) */
+.ox-vault { display: flex; gap: 10px; align-items: center; box-sizing: border-box; overflow: hidden; padding: 8px 10px; border-radius: 14px; border: 1px solid #3e255e;
+  background: radial-gradient(80% 120% at 20% 0%, rgba(157, 89, 238, .14), transparent 60%), linear-gradient(180deg, #0d0a14, #050308); box-shadow: 0 2px 0 #1d1230, 0 12px 28px -16px rgba(157, 89, 238, .6); }
+.ox-vd { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.ox-vring { position: relative; width: 64px; height: 64px; }
+.ox-vring svg { display: block; overflow: visible; }
+.ox-vt { stroke: rgba(218, 203, 240, .35); stroke-width: 1; }
+.ox-vtr { fill: none; stroke: #241a33; stroke-width: 5; }
+.ox-varc { fill: none; stroke: #f1c14b; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(241, 193, 75, .55)); }
+.ox-vhub { transform-box: view-box; transform-origin: 32px 32px; }
+.ox-vhub circle { fill: #120d1b; stroke: rgba(157, 89, 238, .7); stroke-width: 1.2; } .ox-vhub line { stroke: rgba(157, 89, 238, .8); stroke-width: 1.4; stroke-linecap: round; }
+.ox-vp { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #f1c14b; pointer-events: none; }
+.ox-vn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 11.5px/1.2 system-ui, sans-serif; color: #ebe9f1; }
+.ox-vd small { font: 600 10.5px/1.1 ui-monospace, Menlo, monospace; color: #9b8fb5; }
+.ox-vd.full .ox-varc { stroke: #77db89; filter: drop-shadow(0 0 5px rgba(119, 219, 137, .8)); } .ox-vd.full .ox-vp { color: #77db89; }
+[data-ox-vault]:not(.ox-von) { display: none !important; }   /* no goal bars on the page: no box (no placeholder) */
+
+/* svg chart crosshair (only on charts that had none) */
+.ox-xh { pointer-events: none; transition: opacity .15s; } .ox-xh line { stroke: rgba(218, 203, 240, .45); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.ox-xh circle { fill: #f1c14b; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; }

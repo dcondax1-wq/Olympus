@@ -13,6 +13,9 @@ PROJECT ASCENSION: never fabricate activity, real data or calm).
        - OlyPerf lite: no header stream, numbers static
        - hidden page: the shared loop stops (no frame while hidden)
        - no page error, no sideways scroll
+       - the vault box: gone when no goal bar has a number (no placeholder), dials from nq/accounts' --w bars when they do
+       - a link tile (<a>) gets no node inside (the Me hub reads its parts); no floater over any text on nq index / live / market /
+         accounts (every screen); the one armed rule (NQNAV.armedOf on the post's "ar"); brain/index layout shift < 0.05
 Run: python -X utf8 -m tests.test_olyfx          (--no-browser skips b)
 """
 from __future__ import annotations
@@ -53,7 +56,15 @@ def static():
     check("a. tiers + reduced motion: js reads OlyPerf.tier / prefers-reduced-motion / oly.fx; css has ox-lite, ox-off, @media reduce, ox-hidden",
           all(x in js for x in ("OlyPerf", "prefers-reduced-motion: reduce", "oly.fx", "visibilitychange", "IntersectionObserver"))
           and all(x in css for x in ("html.ox-lite", "html.ox-off", "@media (prefers-reduced-motion: reduce)", "html.ox-hidden")))
-    check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 2)
+    check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 3)
+    # lag hotfix 2026-12-07 (PERF: Market globe 42 / 31 fps, map scroll 14-24 fps, Live 47): every widget loop rides OlyPerf.raf(fn, {el: host}),
+    # else IO-gated timer-paced rAF; no loop at all with nothing real to move; no hologram / lean / press on a card taller than 0.6 x the screen
+    check("a. lag: widget loops on OlyPerf.raf(fn, {el: host, fps}) (IO + rAF fallback, lite <= 30 fps); the globe turns 3 s on its first read / 8 s on a change, a calm net runs no loop",
+          "{ el: host, fps: cap }" in js and "T === 'full' ? 60 : 30" in js and "return nRead > 0 && Date.now() < spinTo;" in js and "if (!B.live && !pulses.length) { draw(); return; }" in js
+          and js.count("= job(") <= 2)
+    check("a. lag: tall cards (> 0.6 screen) get no hologram / lean / press; a touch leans only when held (a scroll never moves a card); "
+          "the svg dot breathes 4 times on view, not forever", "function tall(c, h)" in js and "ev.pointerType !== 'touch'" in js and "if (big && tall(t)) return;" in js
+          and "html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; }" in css)
     check("a. ASCENSION: no random thinking (no Math.random fire in the brain loop; the header stream needs a PC post)",
           "Math.random() < 0.02" not in js and "var L = post(); if (!L) return;" in js)
     miss = []
@@ -116,7 +127,7 @@ def browser():
         errs = []
         pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
         pg.route("**/ntfy.sh/**", lambda route: route.abort())
-        pg.goto(base + page, wait_until="load", timeout=40000)
+        pg.goto(base + page + ("" if (reduced or perf) else "?oly-tier=full"), wait_until="load", timeout=40000)   # a loaded test machine must not drop OlyPerf to lite
         pg.wait_for_function("() => window.OlyM3", timeout=20000)
         pg.wait_for_timeout(wait)
         o = pg.evaluate(READ)
@@ -151,15 +162,42 @@ def browser():
                 "() => [OlyM3.marketDirs('NQ/ES ratio 20-day falling; NQ lagged ES by 0.46%'), OlyM3.marketDirs('VIX 19.26 (15-20), +0.0% today'), OlyM3.marketDirs('the dollar higher, oil falls 2%, bonds bid')]"))["act"]
             check("b. market globe: a ratio / comparison is never read as a move; flat / up / down from a market's own words",
                   dirs[0].get("ES") is None and dirs[1].get("VIX") == "flat" and dirs[2].get("Dollar") == "up" and dirs[2].get("Oil") == "dn" and dirs[2].get("Bonds") == "up", dirs)
+            vd = run(br, "business/mffu.html", wait=1500, act=lambda pg: pg.evaluate("""() => {
+                const a = document.createElement('article'); a.className = 'ag-card card'; a.id = 'oxTestAcct';
+                a.innerHTML = '<h3>Zlarior 50K #9</h3><div class="mf-goal"><p class="mf-goal-h">To pass: make $3,000</p><div class="bar"><i style="width:62%"></i></div></div>'
+                  + '<h3>BLITZ</h3><div class="mf-goal"><p>To payout</p><div class="bar"><i style="width:40%"></i></div></div>'
+                  + '<h3>Zlarior 25K #8</h3><div class="mf-goal"><p>To payoutNeeds the PC balance</p><div class="bar"><i style="width:0%"></i></div></div>'
+                  + '<div class="mf-goal"><p>To payout: plan</p><div class="bar"><i style="width:30%"></i></div></div>';
+                document.querySelector('main').prepend(a); OlyM3.scan();
+                const v = document.querySelector('[data-ox-vault]'); return { goals: OlyM3.goals(), text: v ? v.innerText : '', state: v && v.getAttribute('data-state') }; }"""))["act"]
+            check("b. vault dials: one ring per goal bar the page drew (its own width = the %), named from its card, never a hidden bot, none where the page says it needs the PC",
+                  any(g["name"] == "Zlarior 50K #9" and g["lab"] == "to pass" and abs(g["frac"] - 0.62) < 1e-6 for g in vd["goals"]) and "62%" in vd["text"]
+                  and "BLITZ" not in vd["text"] and vd["state"] == "live" and not any(g["name"] == "Zlarior 25K #8" for g in vd["goals"]), vd)
+            cn = run(br, "nq/index.html", fix=False, wait=3000, act=lambda pg: pg.evaluate("""() => {
+                const c = document.querySelector('#cineTrade').getBoundingClientRect();
+                const T = [...document.querySelectorAll('.cine-tag')].filter(t => +getComputedStyle(t).opacity > 0.05 && t.getBoundingClientRect().left > -100)
+                  .map(t => [t.textContent.slice(0, 16), t.getBoundingClientRect()]);
+                const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, ov = [];
+                for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) if (hit(T[i][1], T[j][1])) ov.push([T[i][0], T[j][0]]);
+                return { n: T.length, on: T.filter(x => hit(x[1], c)).map(x => x[0]), ov, bottom: Math.round(c.bottom), fab: innerHeight - 224 }; }"""))["act"]
+            check("b. NQ Today (cinema, DEMO trade, 390 px): no price chip sits on the trade card or on another chip; the card ends above the zoom-nav button",
+                  cn["n"] >= 3 and not cn["on"] and not cn["ov"] and cn["bottom"] <= cn["fab"], cn)
             # milestone: an eval that passed fires once
             won = json.loads(json.dumps(post)); won["pr"]["a"][0]["ps"] = 0
             ctx = br.new_context(viewport={"width": 390, "height": 844})
             ctx.add_init_script("try{localStorage.setItem('olympus.nqfeed.v1'," + json.dumps(json.dumps({"v": 1, "at": now * 1000, "lite": won})) + ")}catch(e){};")
             pg = ctx.new_page(); pg.route("**/ntfy.sh/**", lambda route: route.abort())
             seen = []
-            for _ in range(2):
-                pg.goto(base + "nq/accounts.html", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000); pg.wait_for_timeout(900)
-                seen.append(pg.evaluate("() => [document.querySelectorAll('.ox-burst,.ox-btag').length, (document.querySelector('.ox-btag') || {}).textContent || '']"))
+            for i in range(2):
+                pg.goto(base + "nq/accounts.html?oly-tier=full", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000)
+                if i == 0:   # wait for the burst itself (a loaded machine is slow), not a fixed time
+                    try:
+                        pg.wait_for_function("() => document.querySelector('.ox-btag')", timeout=8000)
+                    except Exception:  # noqa: BLE001
+                        pass
+                else:
+                    pg.wait_for_timeout(2500)
+                seen.append(pg.evaluate("() => [document.querySelectorAll('.ox-burst,.ox-btag').length, (document.querySelector('.ox-btag') || {}).textContent || '', OlyM3.tier()]"))
             ctx.close()
             check("b. milestone: an eval passed (to pass $0) = one gold burst, named; the next visit does not repeat it",
                   seen[0][0] >= 1 and "Eval passed: Zlarior 50K" in seen[0][1] and seen[1][0] == 0, seen)
@@ -175,6 +213,76 @@ def browser():
                 const a = OlyM3.stats().rafs; await new Promise((r) => setTimeout(r, 1200)); const b = OlyM3.stats();
                 return { loop: b.loop, frames: b.rafs - a, hidden: document.documentElement.classList.contains('ox-hidden') }; }"""))["act"]
             check("b. hidden page: the shared loop stops, no frame while hidden (html.ox-hidden pauses the css)", not hid["loop"] and hid["frames"] <= 1 and hid["hidden"], hid)
+            # lag hotfix: the globe turns on screen (it has a read), asks no frame once scrolled off; a tall card gets no hologram
+            gl = run(br, "nq/market.html", wait=300, act=lambda pg: pg.evaluate("""async () => {
+                const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 200 && !(window.OlyM3 && document.querySelector('.ox-globe')); i++) await w(50);
+                const g = document.querySelector('.ox-globe');   // the first read turns it 3 s, then it holds still
+                const a = OlyM3.stats().hostFrames; await w(1200); const on = OlyM3.stats().hostFrames - a;
+                window.scrollTo(0, document.scrollingElement.scrollHeight); await w(700); const b = OlyM3.stats().hostFrames; await w(1500);
+                return { on, off: OlyM3.stats().hostFrames - b, read: g && g.getAttribute('data-state'), inview: g && g.classList.contains('ox-in') }; }"""))["act"]
+            check("b. lag: the market globe turns on screen right after its read, no frame once it is off screen", gl["off"] == 0 and (gl["on"] >= 3 or gl["read"] != "live") and not gl["inview"], gl)
+            ho = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {
+                const m = document.querySelector('main') || document.body, big = document.createElement('section'), small = document.createElement('div');
+                big.className = 'm3-card'; big.style.cssText = 'height:1400px;border-radius:12px;background:#111'; small.className = 'm3-card'; small.style.cssText = 'height:120px;border-radius:12px;background:#111';
+                m.appendChild(small); m.appendChild(big); OlyM3.scan(); await new Promise((r) => setTimeout(r, 300));
+                return { big: big.classList.contains('ox-holo'), small: small.classList.contains('ox-holo'), bigCard: big.classList.contains('ox-card') }; }"""))["act"]
+            check("b. lag: a card taller than 0.6 screen is a card but no hologram (no lean layer on a scroll); a small one keeps it", ho["bigCard"] and not ho["big"] and ho["small"], ho)
+            # the vault box: no goal bar with a number = no box at all (no placeholder); nq/accounts' own --w goal bars (.ac-bar .fl) = dials
+            VB = """() => { const v = document.querySelector('[data-ox-vault]'); if (!v) return null;
+                const bars = [...document.querySelectorAll('.ac-bar.goal')].map((b) => [b.querySelector('.lab').textContent, b.querySelector('.fl').style.getPropertyValue('--w')]);
+                return { disp: getComputedStyle(v).display, h: Math.round(v.getBoundingClientRect().height), text: v.textContent, dials: v.querySelectorAll('.ox-vd').length,
+                  state: v.getAttribute('data-state'), numbered: bars.filter((b) => !/-$/.test(b[0].trim())).length, bars }; }"""
+            vb = run(br, "nq/accounts.html", fix=False, wait=2600, act=lambda pg: pg.evaluate(VB))["act"]
+            check("b. vault, no PC numbers: no goal bar has a number = the box is gone (display none, 0 px, no 'dials fill...' placeholder)",
+                  vb and vb["numbered"] == 0 and vb["disp"] == "none" and vb["h"] == 0 and not vb["text"].strip() and vb["dials"] == 0, vb)
+            vb = run(br, "nq/accounts.html", wait=2600, act=lambda pg: pg.evaluate("""async () => {   // two cards the way accounts.js bar() draws them
+                const card = (nm, val, w) => '<div class="ac-card" style="border-radius:12px;background:#111"><div class="ac-head"><div class="ac-name"><h2>' + nm + '</h2></div></div>'
+                  + '<div class="ac-bar goal"><div class="lab"><span>To pass (target +$3,000)</span><b>' + val + '</b></div><div class="tr"><div class="fl" style="--w:' + w + '"></div></div></div></div>';
+                const box = document.createElement('div'); box.innerHTML = card('Zlarior 50K #9', '$1,073', '64%') + card('Zlarior 25K #8', '-', '0%');
+                (document.querySelector('main') || document.body).appendChild(box); OlyM3.scan(); await new Promise((r) => setTimeout(r, 300));
+                const v = document.querySelector('[data-ox-vault]');
+                return { disp: getComputedStyle(v).display, state: v.getAttribute('data-state'), text: v.textContent, goals: OlyM3.goals() }; }"""))["act"]
+            check("b. vault, nq/accounts' --w goal bars: a dial for a bar with a number (64%, named from its card), none for a '-' bar, the box shows",
+                  vb["disp"] != "none" and vb["state"] == "live" and "64%" in vb["text"] and "Zlarior 50K #9" in vb["text"] and "Zlarior 25K #8" not in vb["text"], vb)
+            # a link tile keeps its own children (the Me hub reads a tile's parts): the class, never a node inside it
+            lk = run(br, "nq/live.html", wait=1200, act=lambda pg: pg.evaluate("""async () => {
+                const m = document.querySelector('main') || document.body, a = document.createElement('a'); a.href = '#'; a.className = 'me-tile test-tile';
+                a.style.cssText = 'display:block;width:300px;height:90px;border-radius:12px;background:#111;margin:8px'; a.innerHTML = '<b>Money</b><span>Not connected</span><small>x</small><em>How to connect</em>';
+                m.prepend(a); OlyM3.scan(); await new Promise((r) => setTimeout(r, 1500)); return { card: a.classList.contains('ox-card'), kids: a.children.length }; }"""))["act"]
+            check("b. a link tile (<a>) becomes a card (press) but gets no node inside: its 4 parts stay 4", lk["kids"] == 4, lk)
+            # floaters (the PC pill, Ask, the grid / home buttons) sit in the rail above the dock: no text under any of them at 390x844
+            COVER = """() => { const F = '.nqn-float,.oly-ask-btn,.zn-fab,.oly-home', STOP = '.nqn-rail,.nqn-dock', out = [];
+              const textAt = (e, x, y) => { const r = document.createRange(); for (let n = e.firstChild; n; n = n.nextSibling) { if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+                  r.selectNodeContents(n); for (const b of r.getClientRects()) if (x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1) return n.nodeValue.trim().slice(0, 24); } return null; };
+              let n = 0;
+              for (const f of document.querySelectorAll(F)) {
+                const cs = getComputedStyle(f), b = f.getBoundingClientRect(); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || !b.width || b.bottom < 0 || b.top > innerHeight) continue;
+                n++;
+                for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const x = b.left + b.width * (i + 0.5) / 6, y = b.top + b.height * (j + 0.5) / 4;
+                  for (const e of document.elementsFromPoint(x, y)) { if (f.contains(e) || e === document.documentElement || e === document.body) continue; if (e.closest(STOP)) break;
+                    const t = textAt(e, x, y); if (t) { out.push(f.className.split(' ')[0] + ' over "' + t + '"'); break; } } }
+              }
+              return { n, covered: [...new Set(out)] }; }"""
+            for pgn in ("nq/index.html", "nq/live.html", "nq/market.html", "nq/accounts.html"):
+                cv = []
+                def walk(pg, cv=cv):
+                    H = pg.evaluate("document.scrollingElement.scrollHeight")
+                    for y in range(0, max(1, H), 420):   # every screen of the page, top to bottom
+                        pg.evaluate(f"window.scrollTo(0, {y})"); pg.wait_for_timeout(120); cv.append(pg.evaluate(COVER))
+                    return cv
+                run(br, pgn, wait=2200, act=walk)
+                check(f"b. {pgn} at 390x844: no floater (PC pill, Ask, grid, home) lies over any text, on every screen of the page",
+                      any(c["n"] for c in cv) and not any(c["covered"] for c in cv), [c for c in cv if c["covered"]][:2] or cv[:1])
+            # one armed rule: the post's "ar" [on, armed]; a stopped PC bot = 0 armed, enabled-only = not armed, the hidden bot never
+            ao = run(br, "nq/live.html", wait=600, act=lambda pg: pg.evaluate("""() => { const A = window.NQNAV.armedOf;
+                return [A({ ar: { lit: [1, 1], atlas: [1, 0], rapid: [0, 1], blitz: [1, 1] } }).length, A({ ar: { lit: [1, 1] }, pc: { running: false } }).length, A({}) === null]; }"""))["act"]
+            check("b. one armed rule (NQNAV.armedOf): ar [on, armed] both 1 = armed; [1, 0] = enabled only; a stopped PC = 0; the hidden bot never",
+                  ao == [1, 0, True], ao)
+            # brain/: the 3D region tags move with a transform (a moving left / top is a layout shift every frame)
+            cl = run(br, "brain/index.html", fix=False, wait=300, extra="""window.__cls = 0; window.__clsSrc = {}; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (e.hadRecentInput) continue; window.__cls += e.value;
+                       for (const s of e.sources || []) { const n = s.node, k = n && n.nodeType === 1 ? n.tagName + '.' + (typeof n.className === 'string' ? n.className : '') + '#' + n.id : String(n && n.nodeName); window.__clsSrc[k] = (window.__clsSrc[k] || 0) + e.value; } } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}""",
+                     act=lambda pg: (pg.wait_for_timeout(4000), pg.evaluate("() => [Math.round(window.__cls * 1000) / 1000, window.__clsSrc, document.documentElement.dataset.mode || '']"))[1])
+            check("b. brain/index: layout shift on load < 0.05 (the region tags move with a transform, not left / top)", cl["act"][0] < 0.05, cl["act"])
     finally:
         srv.shutdown()
 

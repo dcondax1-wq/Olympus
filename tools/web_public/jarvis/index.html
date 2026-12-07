@@ -121,7 +121,7 @@ window.addEventListener('error', function (e) {
 <link rel="stylesheet" id="jhome" href="home3d.css?v=h4">
 <link rel="stylesheet" id="jsheets" href="sheets.css?v=s1" media="print" onload="this.media='all'"><!-- f2-budget: the sheets + toasts (tap / event only): not render-blocking -->
 <!-- JARVIS FX (day-jarvis 2026-11-20, owner: "3D, effects, no gold"): after the first paint, never holding the start -->
-<link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p1';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
+<link rel="stylesheet" href="../olympus/dashfx.css?v=d1" media="print" onload="this.media='all'"><script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p2';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it --><script src="../olympus/dashfx.js?v=d1" async></script><!-- the DESIGN kit (OLYMPUS NIGHT glass); async, never defer: outside Jarvis's saved copy, a slow line must not hold the start -->
 <link rel="stylesheet" id="jfx" href="jfx.css?v=3" media="print" onload="this.media='all'"><script src="jfx.js?v=2" async></script>
 <!-- quiet-net (night-bugsweep 2026-11-19): Kalshi's state comes from the PC feed first (data.js: when the PC carries Kalshi, kalshi.json
      is not asked at all); the old kalshi-feed repo is on the suspended account and is never asked. data-fresh="site:kalshi.json"
@@ -3792,7 +3792,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <!-- the home backdrop and the portal jump on the OLYMPUS render core (docs/OLYMPUS_RENDER.md): each self-contained, each optional -->
-<script type="module" src="./backdrop.js?v=b8"></script>
+<script type="module" src="./backdrop.js?v=b9"></script>
 <script type="module" src="./portal.js?v=p3"></script>
 <script src="./welcome.js?v=w1" defer></script>
 <script type="module" src="./transitions.js?v=t9"></script>
@@ -3807,6 +3807,6 @@ if ('serviceWorker' in navigator) {
   var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=1';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>
 </html>

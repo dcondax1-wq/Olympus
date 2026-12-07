@@ -83,7 +83,7 @@ def test_static():
           "--ag-serif" in css and "tabular-nums" in css and not AK.BANNED_LOOK.search(css + js + hs) and css.count("min-height: 44px") >= 3
           and "safe-area-inset" in css and "176px" in css and "prefers-reduced-motion: reduce" in css and 'data-oly-lite="1"' in css)
     ui = AK.read(os.path.join(AK.WEB, "olympus", "agora-ui.js"))
-    check("a. agora-ui.js adds gate-nav.js?v=g15 next to itself on every AGORA app (never framed, never twice, data-ag-nonav opts out); every page loads agora-ui.js?v=15",
+    check("a. agora-ui.js adds gate-nav.js?v=g15 next to itself on every AGORA app (never framed, never twice, data-ag-nonav opts out); every page loads agora-ui.js?v=16",
           "new URL('gate-nav.js?v=g15', meSrc)" in ui and "if (framed || window.OLYMPUS_GATE_NAV" in ui and "data-ag-nonav" in ui and "script[src*=\"gate-nav.js\"]" in ui
           and not re.search(r"agora-ui\.js\?v=1\"", "".join(AK.read(os.path.join(AK.WEB, a, "index.html")) for a in os.listdir(AK.WEB) if os.path.isfile(os.path.join(AK.WEB, a, "index.html")))))
     check("a. gate-nav: breadcrumb (nav aria-label=Breadcrumb, aria-current on the last crumb), 'Home' instead of 'Gate', the nine hubs first in Go to",

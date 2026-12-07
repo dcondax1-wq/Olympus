@@ -580,6 +580,7 @@
     const nl = { ...live, pc };
     if (age < FRESH_S && isObj(lite.pc_verdict)) nl.pc_verdict = lite.pc_verdict;
     if (isObj(lite.reporter)) nl.reporter = lite.reporter;
+    if (isObj(lite.ar)) nl.ar = { ...lite.ar };   // olyfx 2026-12-07: per account [on, armed]: the ONE armed field every screen counts
     return { ...home, live: nl, board: boardOver(home.board, lite, now) };
   }
 

@@ -5,7 +5,7 @@
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=10';
+import * as A from './acctcore.js?v=11';
 import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
@@ -252,12 +252,13 @@ function render() {
   const bn = $('banner');
   if (M.banner) { bn.hidden = false; bn.dataset.level = M.banner.level; $('bannerTitle').textContent = M.banner.title; $('bannerText').textContent = M.banner.text; } else bn.hidden = true;
   const c = M.counts;
-  $('sum').textContent = `${c.all} account${c.all === 1 ? '' : 's'} · ${c.live} live from the PC` + (c.risk ? ` · ${c.risk} at risk (7-day)` : c.warn ? ` · ${c.warn} getting close (7-day)` : ' · every 7-day clock OK');
+  const AC = A.armedCount(M.cards);   // olyfx: the one armed count (the post's "ar", = the PC pill and Live), not "has a fresh number"
+  $('sum').textContent = `${c.all} account${c.all === 1 ? '' : 's'} · ${AC.n} armed` + (c.risk ? ` · ${c.risk} at risk (7-day)` : c.warn ? ` · ${c.warn} getting close (7-day)` : ' · every 7-day clock OK');
   const T = A.totals(M.cards), tt = $('tot');
   if (tt) {
     tt.textContent = '';
     const cell = (lab, val, cls) => { const d = el('div', 'tt-cell'); d.append(el('span', null, lab), el('b', cls || null, val)); return d; };
-    tt.append(cell('Today, all accounts', T.todayText, T.todayLvl), cell('Room left, all', T.roomText), cell('Live from the PC', `${T.n} of ${M.cards.length}`));
+    tt.append(cell('Today, all accounts', T.todayText, T.todayLvl), cell('Room left, all', T.roomText), cell('Armed now', `${AC.n} of ${AC.of}`));
     tt.hidden = !T.n;
   }
   const box = $('cards'); box.textContent = '';

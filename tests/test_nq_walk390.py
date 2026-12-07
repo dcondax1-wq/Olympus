@@ -133,7 +133,7 @@ def part_c():
                               "You hold 6 accounts (1 funded). If you buy again" in b and "in use" not in b, b)
                     if pg == "accounts.html":
                         row["sum"] = p.evaluate("document.getElementById('sum').textContent")
-                        check("c. NQ Accounts at 390 px: '6 accounts · 6 live from the PC'", row["sum"].startswith("6 accounts · 6 live"), row["sum"])
+                        check("c. NQ Accounts at 390 px: '6 accounts · N armed' (olyfx: the one armed count, = the PC pill)", row["sum"].startswith("6 accounts · ") and " armed" in row["sum"], row["sum"])
                 except Exception as e:  # noqa: BLE001
                     row = {"exc": str(e)[:200]}
                 if row.get("exc") or not row["side"] or row["over"] or row["errs"] or row["off"] or row["taps"]:

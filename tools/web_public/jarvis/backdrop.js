@@ -180,9 +180,10 @@ async function mount() {
   let raf = 0, last = 0, t = 0, drawn = false, scrolling = false, scrollT = 0;
   // revamp 2026-11-20 (owner: "lag"): Battery (low) is a still sky too, not a 30 fps one; a phone draws the sky at 20 fps; while a finger
   // scrolls, the sky holds its last frame (no WebGL frame under the moving, blurred panels) and comes back 250 ms after the scroll stops
-  const still = () => level() === 'off' || level() === 'low' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tierIs = (t) => { try { return !!window.OlyPerf && window.OlyPerf.tier === t; } catch (_) { return false; } };   // day-olyperf: the page governor
+  const still = () => level() === 'off' || level() === 'low' || tierIs('off') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  const fpsCap = () => (slowLvl >= 1 ? 15 : phone && level() !== 'ultra' ? 20 : FPS);
+  const fpsCap = () => (slowLvl >= 1 || tierIs('lite') ? 15 : phone && level() !== 'ultra' ? 20 : FPS);
   document.addEventListener('scroll', () => {
     if (!scrolling) { scrolling = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
     clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; kick(); }, 250);
@@ -248,7 +249,7 @@ async function mount() {
     const q = want();
     if (q !== rc.quality()) { rc.setQuality(q); state.quality = q; state.passes = rc.stats().passes; }
     theme(); kick();
-  }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-theme', 'data-oly-theme', 'data-mode', 'style'] });
+  }).observe(root, { attributes: true, attributeFilter: ['data-fx', 'data-theme', 'data-oly-theme', 'data-mode', 'style', 'data-oly-tier'] });
   const home = document.getElementById('home');
   if (home) new MutationObserver(kick).observe(home, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', kick);

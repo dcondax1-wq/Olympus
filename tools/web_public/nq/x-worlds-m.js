@@ -88,7 +88,7 @@ export function planetsFromSnap(S) {
 const REL = (b, p) => new URL(p, b).href;
 export async function accountsApi(base) {
   if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
-  try { await import(REL(base, './x-accounts.js?v=10')); } catch (_) { /* below */ }
+  try { await import(REL(base, './x-accounts.js?v=50')); } catch (_) { /* below */ }
   return NS.accounts && NS.accounts.build ? NS.accounts : null;
 }
 export function loadScript(src, ok) {

@@ -1,0 +1,871 @@
+{
+ "when": "2026-12-07 18:22",
+ "cpu": 4,
+ "load1": 23.67431640625,
+ "rows": [
+  {
+   "page": "gate/",
+   "load_s": 1.8,
+   "fps_idle": 3.0,
+   "jank_idle": 2,
+   "raf_top": 7.0,
+   "fps_scroll": 2.2,
+   "jank_scroll": 10,
+   "raf_bottom": 9.0,
+   "scrolled": true,
+   "raf_hidden": 1.6,
+   "fcp": 864,
+   "tti": 23978,
+   "lt_load": 2143,
+   "lt_idle": 323,
+   "lt_scroll": 438,
+   "lt_total": 17672,
+   "lt_n": 32,
+   "js_kb": 1364,
+   "css_kb": 179,
+   "block_kb": 158,
+   "block_n": 6,
+   "gl": 2,
+   "canvas": 3,
+   "frames": 1,
+   "heap_mb": 7.1,
+   "tier": "",
+   "errors": 0,
+   "blur": 9,
+   "anim": 19,
+   "loops": {
+    "top": [
+     [
+      "olympus/home-fx.js:54",
+      8
+     ],
+     [
+      "olympus/stage3d.js:74",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/home-fx.js:54",
+      8
+     ],
+     [
+      "olympus/homeworld.js:87",
+      4
+     ],
+     [
+      "olympus/btn3d.js:46",
+      4
+     ]
+    ],
+    "hidden": [
+     [
+      "olympus/btn3d.js:46",
+      4
+     ]
+    ]
+   },
+   "timers": [],
+   "chains": [
+    [
+     "olympus/home-fx.js:63",
+     3,
+     18
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "jarvis/",
+   "load_s": 11.6,
+   "fps_idle": 5.1,
+   "jank_idle": 10,
+   "raf_top": 6.5,
+   "fps_scroll": 1.5,
+   "jank_scroll": 9,
+   "raf_bottom": 2.5,
+   "scrolled": false,
+   "raf_hidden": 7.6,
+   "fcp": 3148,
+   "tti": 41236,
+   "lt_load": 9533,
+   "lt_idle": 1515,
+   "lt_scroll": 2943,
+   "lt_total": 27539,
+   "lt_n": 84,
+   "js_kb": 3031,
+   "css_kb": 189,
+   "block_kb": 420,
+   "block_n": 3,
+   "gl": 3,
+   "canvas": 4,
+   "frames": 1,
+   "heap_mb": 17.9,
+   "tier": "full",
+   "errors": 0,
+   "blur": 3,
+   "anim": 25,
+   "loops": {
+    "top": [
+     [
+      "jarvis/home-motion.js:63",
+      4
+     ],
+     [
+      "jarvis/:3384",
+      4
+     ],
+     [
+      "jarvis/:3379",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/btn3d.js:46",
+      4
+     ]
+    ],
+    "hidden": [
+     [
+      "olympus/btn3d.js:46",
+      20
+     ]
+    ]
+   },
+   "timers": [
+    [
+     "jarvis/:3715",
+     1000
+    ]
+   ],
+   "chains": [
+    [
+     "jarvis/apps.js:652",
+     12,
+     5000
+    ],
+    [
+     "jarvis/:2161",
+     12,
+     350
+    ],
+    [
+     "olympus/a11y.js:226",
+     4,
+     120
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/",
+   "load_s": 4.5,
+   "fps_idle": 0.9,
+   "jank_idle": 4,
+   "raf_top": 0.5,
+   "fps_scroll": 1.2,
+   "jank_scroll": 6,
+   "raf_bottom": 4.0,
+   "scrolled": true,
+   "raf_hidden": 6.4,
+   "fcp": 2780,
+   "tti": 32635,
+   "lt_load": 4874,
+   "lt_idle": 3216,
+   "lt_scroll": 1260,
+   "lt_total": 15386,
+   "lt_n": 69,
+   "js_kb": 2220,
+   "css_kb": 300,
+   "block_kb": 299,
+   "block_n": 10,
+   "gl": 2,
+   "canvas": 5,
+   "frames": 1,
+   "heap_mb": 14.1,
+   "tier": "full",
+   "errors": 0,
+   "blur": 24,
+   "anim": 29,
+   "loops": {
+    "top": [],
+    "bottom": [
+     [
+      "olympus/perf.js:148",
+      8
+     ]
+    ],
+    "hidden": [
+     [
+      "olympus/btn3d.js:46",
+      16
+     ]
+    ]
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "pillars/hero.js:105",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ],
+    [
+     "nq/nqchart.js:697",
+     5000
+    ]
+   ],
+   "chains": [
+    [
+     "olympus/a11y.js:226",
+     3,
+     120
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/live.html",
+   "load_s": 1.6,
+   "fps_idle": 55.2,
+   "jank_idle": 2,
+   "raf_top": 5.5,
+   "fps_scroll": 60.0,
+   "jank_scroll": 0,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1340,
+   "tti": 2275,
+   "lt_load": 653,
+   "lt_idle": 0,
+   "lt_scroll": 0,
+   "lt_total": 653,
+   "lt_n": 7,
+   "js_kb": 307,
+   "css_kb": 32,
+   "block_kb": 96,
+   "block_n": 5,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 1.9,
+   "tier": "full",
+   "errors": 0,
+   "blur": 1,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      8
+     ]
+    ],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "nq/live.js:386",
+     5000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/index.html#chartCard",
+   "load_s": 18.1,
+   "fps_idle": 1.3,
+   "jank_idle": 7,
+   "raf_top": 9.0,
+   "fps_scroll": 4.5,
+   "jank_scroll": 13,
+   "raf_bottom": 9.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 4832,
+   "tti": 27161,
+   "lt_load": 17484,
+   "lt_idle": 3246,
+   "lt_scroll": 727,
+   "lt_total": 23352,
+   "lt_n": 65,
+   "js_kb": 2213,
+   "css_kb": 300,
+   "block_kb": 299,
+   "block_n": 10,
+   "gl": 2,
+   "canvas": 5,
+   "frames": 1,
+   "heap_mb": 15.1,
+   "tier": "full",
+   "errors": 0,
+   "blur": 24,
+   "anim": 39,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      20
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/btn3d.js:46",
+      20
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "pillars/hero.js:105",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ],
+    [
+     "nq/nqchart.js:697",
+     5000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/accounts.html",
+   "load_s": 3.1,
+   "fps_idle": 6.9,
+   "jank_idle": 32,
+   "raf_top": 1.5,
+   "fps_scroll": 58.1,
+   "jank_scroll": 0,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1736,
+   "tti": 6598,
+   "lt_load": 2035,
+   "lt_idle": 372,
+   "lt_scroll": 0,
+   "lt_total": 2407,
+   "lt_n": 20,
+   "js_kb": 347,
+   "css_kb": 59,
+   "block_kb": 116,
+   "block_n": 8,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 2.5,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 0,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      4
+     ]
+    ],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/orderflow.html",
+   "load_s": 3.3,
+   "fps_idle": 12.2,
+   "jank_idle": 34,
+   "raf_top": 0.0,
+   "fps_scroll": 14.6,
+   "jank_scroll": 16,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1088,
+   "tti": 11523,
+   "lt_load": 2006,
+   "lt_idle": 1034,
+   "lt_scroll": 500,
+   "lt_total": 3781,
+   "lt_n": 38,
+   "js_kb": 147,
+   "css_kb": 36,
+   "block_kb": 104,
+   "block_n": 6,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 2.5,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 0,
+   "anim": 2,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/brains.html",
+   "load_s": 3.5,
+   "fps_idle": 44.1,
+   "jank_idle": 13,
+   "raf_top": 2.5,
+   "fps_scroll": 10.4,
+   "jank_scroll": 8,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1876,
+   "tti": 3512,
+   "lt_load": 1873,
+   "lt_idle": 0,
+   "lt_scroll": 669,
+   "lt_total": 2542,
+   "lt_n": 15,
+   "js_kb": 555,
+   "css_kb": 135,
+   "block_kb": 299,
+   "block_n": 11,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 6.2,
+   "tier": "full",
+   "errors": 0,
+   "blur": 2,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      4
+     ]
+    ],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/pchealth.html",
+   "load_s": 1.0,
+   "fps_idle": 18.9,
+   "jank_idle": 29,
+   "raf_top": 0.0,
+   "fps_scroll": 15.1,
+   "jank_scroll": 16,
+   "raf_bottom": 0.0,
+   "scrolled": false,
+   "raf_hidden": 0.0,
+   "fcp": 2224,
+   "tti": 1066,
+   "lt_load": 414,
+   "lt_idle": 73,
+   "lt_scroll": 0,
+   "lt_total": 549,
+   "lt_n": 5,
+   "js_kb": 125,
+   "css_kb": 19,
+   "block_kb": 79,
+   "block_n": 5,
+   "gl": 0,
+   "canvas": 0,
+   "frames": 1,
+   "heap_mb": 1.9,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 0,
+   "anim": 2,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "business/mffu.html",
+   "load_s": 2.1,
+   "fps_idle": 10.0,
+   "jank_idle": 31,
+   "raf_top": 15.5,
+   "fps_scroll": 14.1,
+   "jank_scroll": 14,
+   "raf_bottom": 16.5,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1888,
+   "tti": 3356,
+   "lt_load": 1277,
+   "lt_idle": 609,
+   "lt_scroll": 0,
+   "lt_total": 1937,
+   "lt_n": 15,
+   "js_kb": 561,
+   "css_kb": 126,
+   "block_kb": 246,
+   "block_n": 9,
+   "gl": 0,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 3.8,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 1,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      32
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/perf.js:148",
+      32
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "kalshi/",
+   "load_s": 2.9,
+   "fps_idle": 12.9,
+   "jank_idle": 29,
+   "raf_top": 13.0,
+   "fps_scroll": 31.8,
+   "jank_scroll": 5,
+   "raf_bottom": 1.5,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1060,
+   "tti": 14083,
+   "lt_load": 2842,
+   "lt_idle": 1362,
+   "lt_scroll": 54,
+   "lt_total": 5200,
+   "lt_n": 36,
+   "js_kb": 1285,
+   "css_kb": 131,
+   "block_kb": 124,
+   "block_n": 3,
+   "gl": 2,
+   "canvas": 2,
+   "frames": 1,
+   "heap_mb": 7.2,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 0,
+   "anim": 1,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      20
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/perf.js:156",
+      4
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "kalshi/kalshi.js:2676",
+     1000
+    ],
+    [
+     "kalshi/kalshi.js:1740",
+     1000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": [
+    [
+     "olympus/a11y.js:226",
+     3,
+     120
+    ]
+   ]
+  },
+  {
+   "page": "cities/",
+   "load_s": 0.9,
+   "fps_idle": 2.0,
+   "jank_idle": 3,
+   "raf_top": 2.0,
+   "fps_scroll": 1.4,
+   "jank_scroll": 7,
+   "raf_bottom": 11.0,
+   "scrolled": false,
+   "raf_hidden": 0.0,
+   "fcp": 644,
+   "tti": 12242,
+   "lt_load": 2390,
+   "lt_idle": 1002,
+   "lt_scroll": 1097,
+   "lt_total": 8162,
+   "lt_n": 24,
+   "js_kb": 1622,
+   "css_kb": 110,
+   "block_kb": 282,
+   "block_n": 10,
+   "gl": 1,
+   "canvas": 3,
+   "frames": 1,
+   "heap_mb": 37.9,
+   "tier": "full",
+   "errors": 0,
+   "blur": 8,
+   "anim": 1,
+   "loops": {
+    "top": [
+     [
+      "olympus/btn3d.js:46",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/btn3d.js:46",
+      24
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [
+    [
+     "cities/app.js:39",
+     8,
+     10
+    ]
+   ],
+   "chains_hidden": []
+  },
+  {
+   "page": "brain/",
+   "load_s": 1.4,
+   "fps_idle": 3.9,
+   "jank_idle": 13,
+   "raf_top": 3.0,
+   "fps_scroll": 2.5,
+   "jank_scroll": 10,
+   "raf_bottom": 5.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1092,
+   "tti": 6274,
+   "lt_load": 2725,
+   "lt_idle": 240,
+   "lt_scroll": 108,
+   "lt_total": 5958,
+   "lt_n": 25,
+   "js_kb": 1087,
+   "css_kb": 17,
+   "block_kb": 77,
+   "block_n": 4,
+   "gl": 1,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 14.2,
+   "tier": "full",
+   "errors": 0,
+   "blur": 5,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      4
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/perf.js:148",
+      12
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "nq/brain.html",
+   "load_s": 4.4,
+   "fps_idle": 25.0,
+   "jank_idle": 20,
+   "raf_top": 0.0,
+   "fps_scroll": 10.9,
+   "jank_scroll": 6,
+   "raf_bottom": 0.0,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 3172,
+   "tti": 4441,
+   "lt_load": 1924,
+   "lt_idle": 0,
+   "lt_scroll": 947,
+   "lt_total": 3179,
+   "lt_n": 14,
+   "js_kb": 780,
+   "css_kb": 150,
+   "block_kb": 359,
+   "block_n": 16,
+   "gl": 0,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 8.8,
+   "tier": "full",
+   "errors": 0,
+   "blur": 3,
+   "anim": 3,
+   "loops": {
+    "top": [],
+    "bottom": [],
+    "hidden": []
+   },
+   "timers": [
+    [
+     "olympus/sfx.js:1073",
+     700
+    ],
+    [
+     "nq/brainmind.js:333",
+     1000
+    ],
+    [
+     "olympus/olympus.js:572",
+     2000
+    ],
+    [
+     "olympus/olympus.js:222",
+     3000
+    ]
+   ],
+   "chains": [],
+   "chains_hidden": []
+  },
+  {
+   "page": "atlas/",
+   "load_s": 2.1,
+   "fps_idle": 13.4,
+   "jank_idle": 46,
+   "raf_top": 13.5,
+   "fps_scroll": 8.8,
+   "jank_scroll": 16,
+   "raf_bottom": 7.5,
+   "scrolled": true,
+   "raf_hidden": 0.0,
+   "fcp": 1504,
+   "tti": 11833,
+   "lt_load": 2364,
+   "lt_idle": 557,
+   "lt_scroll": 0,
+   "lt_total": 3832,
+   "lt_n": 16,
+   "js_kb": 1033,
+   "css_kb": 34,
+   "block_kb": 131,
+   "block_n": 7,
+   "gl": 1,
+   "canvas": 1,
+   "frames": 1,
+   "heap_mb": 6.3,
+   "tier": "lite",
+   "errors": 0,
+   "blur": 0,
+   "anim": 0,
+   "loops": {
+    "top": [
+     [
+      "olympus/perf.js:148",
+      28
+     ]
+    ],
+    "bottom": [
+     [
+      "olympus/perf.js:148",
+      16
+     ]
+    ],
+    "hidden": []
+   },
+   "timers": [],
+   "chains": [],
+   "chains_hidden": []
+  }
+ ]
+}

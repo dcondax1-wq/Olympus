@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ag-nonav>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,7 +22,7 @@
   <p class="lab-h">OLYMPUS 3000 · FEATURES LAB</p>
   <div id="xf"></div>
   <script type="module">
-    import './x-features.js?v=4';
+    import './x-features.js?v=5';
     const q = new URLSearchParams(location.search), only = q.get('w') || 'all';
     const host = document.getElementById('xf'), demo = q.get('demo') === '1';
     if (q.get('tile') === '1') {      // frame's Command row: two ~170 x 150 tiles
