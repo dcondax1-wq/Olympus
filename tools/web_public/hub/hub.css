@@ -49,7 +49,7 @@ a.hb-fact::after { content: ""; position: absolute; top: 12px; right: 11px; widt
 
 /* ------------------------------------------------------------------ tabs: chips that wrap (no hidden tab off the side of a phone) */
 .hb-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
-.hb-tab { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ag-line); background: var(--ag-s1); color: var(--ag-soft); font: 600 .9375rem/1 var(--ag-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hb-tab { min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ag-line); background: var(--ag-s1); color: var(--ag-soft); font: 600 .9375rem/1 var(--ag-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hb-tab[aria-selected="true"] { background: linear-gradient(180deg, var(--ag-gold-hi), var(--ag-gold)); border-color: var(--ag-gold-hi); color: var(--ag-on-gold); }
 
 /* ------------------------------------------------------------------ a tab: the job, the best app, the others, the folded duplicates */
