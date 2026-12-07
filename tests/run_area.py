@@ -809,6 +809,8 @@ AREAS["factory"].append("registry")          # day-ascC 2026-12-07: tools/factor
 AREAS["pc"] += ["history_scan", "roll_report", "state_budget"]   # day-ascD 2026-12-07: secrets/PII history scan, Dec 10 roll report, STATE size tool
 AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS cloud revive (--seed-url, published:true)
 AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
+AREAS["money"].append("money_truth")         # day-ascB 2026-12-07: money/truth.json (CHARON), Home money line, Money Truth page
+AREAS["olympus"].append("money_truth")
 
 
 if __name__ == "__main__":
