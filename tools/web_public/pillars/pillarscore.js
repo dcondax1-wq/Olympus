@@ -142,7 +142,7 @@ export const PILLAR_BASE = [
 ];
 /** OWNER CHOICE 2026-11-23 ("Orderflow and BLITZ alongside LIT and ATLAS"): BLITZ stays one of the pillars, shown only as
  *  "built · OFF" (no live BLITZ number), even while hidden_bots hides BLITZ everywhere else. false = BLITZ off the pillars too (one line). */
-export const SHOW_BLITZ_PILLAR = true;
+export const SHOW_BLITZ_PILLAR = false;   // owner 2026-12-07: retired (2021-25 PF 1.05 fails the proof) -> off the pillars
 /** the bots the owner's switch hides (dashboard_view.json "hidden_bots", stamped on home.json / pillars-data.json; the page's
  *  window.OLY_HIDDEN): a list there wins ([] = show all); nothing said on a page = BLITZ hidden (engine/hidden_bots.DEFAULT) */
 export function hiddenOf(data, ctx) {

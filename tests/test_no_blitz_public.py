@@ -269,9 +269,9 @@ console.log(JSON.stringify({ dflt: ids(data), stamped: ids({ ...data, hidden_bot
     except (ValueError, IndexError):
         check("e. pillarscore runs in node", False, (r.stdout + r.stderr)[-300:])
         return
-    check("e. pillarscore: the owner's BLITZ pillar (2026-11-23) stays as one switch, SHOW_BLITZ_PILLAR = true", o["flag"] is True, o)
-    check("e. pillarscore.build with the flag on: BLITZ is a pillar even while hidden, and only as 'built · OFF' (no live number)",
-          "blitz" in o["dflt"].split(",") and "blitz" in o["home"].split(",") and o["line"] == "built · OFF", json.dumps(o))
+    check("e. pillarscore: the owner's BLITZ pillar (2026-11-23) is ONE switch, now false (owner 2026-12-07: BLITZ retired)", o["flag"] is False and not o.get("line"), o)
+    check("e. pillarscore.build with the flag off (BLITZ retired 2026-12-07): no BLITZ pillar on a page while hidden",
+          "blitz" not in o["dflt"].split(",") and "blitz" not in o["home"].split(","), json.dumps(o))
 
 
 PAGE_JS = r"""
