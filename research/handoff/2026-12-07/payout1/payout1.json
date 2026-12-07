@@ -1,0 +1,89 @@
+{
+ "made": "2026-12-07 20:09",
+ "n": 1000,
+ "sessions": 126,
+ "account": "ATLAS Builder 25K (now: +$883)",
+ "state": {
+  "bal": 867.0,
+  "floor": -117.0,
+  "peak": 883.0
+ },
+ "prior_best_day": 634.0,
+ "spans": {
+  "H1": "2026 Jan-Jun",
+  "H2": "2026 Jul-Oct 16",
+  "REF": "2021-25 (bad-case reference)"
+ },
+ "rows": {
+  "A: $1,350 (today: ask the $250 minimum asap)": {
+   "H1": {
+    "p_first_payout_6m": 98.0,
+    "p_first_within_10_sessions": 59.8,
+    "p_first_within_20_sessions": 81.6,
+    "first_sessions_median": 8.0,
+    "first_to_owner_median": 441,
+    "p_dies_before_1st": 0.8,
+    "cash_6m_mean": 2583,
+    "cash_6m_p10": 1840
+   },
+   "H2": {
+    "p_first_payout_6m": 98.3,
+    "p_first_within_10_sessions": 40.5,
+    "p_first_within_20_sessions": 66.0,
+    "first_sessions_median": 14.0,
+    "first_to_owner_median": 495,
+    "p_dies_before_1st": 0.4,
+    "cash_6m_mean": 2441,
+    "cash_6m_p10": 1306
+   },
+   "REF": {
+    "p_first_payout_6m": 38.2,
+    "p_first_within_10_sessions": 20.5,
+    "p_first_within_20_sessions": 28.4,
+    "first_sessions_median": 10.0,
+    "first_to_owner_median": 472,
+    "p_dies_before_1st": 25.1,
+    "cash_6m_mean": 268,
+    "cash_6m_p10": 0
+   }
+  },
+  "B: $1,600 (ask once $500 sits above the buffer)": {
+   "H1": {
+    "p_first_payout_6m": 97.7,
+    "p_first_within_10_sessions": 45.0,
+    "p_first_within_20_sessions": 73.5,
+    "first_sessions_median": 11.0,
+    "first_to_owner_median": 651,
+    "p_dies_before_1st": 1.0,
+    "cash_6m_mean": 2731,
+    "cash_6m_p10": 2040,
+    "diff_vs_A_mean": 147,
+    "diff_vs_A_se": 10.9
+   },
+   "H2": {
+    "p_first_payout_6m": 98.3,
+    "p_first_within_10_sessions": 33.1,
+    "p_first_within_20_sessions": 59.2,
+    "first_sessions_median": 16.0,
+    "first_to_owner_median": 639,
+    "p_dies_before_1st": 0.4,
+    "cash_6m_mean": 2528,
+    "cash_6m_p10": 1399,
+    "diff_vs_A_mean": 87,
+    "diff_vs_A_se": 7.8
+   },
+   "REF": {
+    "p_first_payout_6m": 32.8,
+    "p_first_within_10_sessions": 13.5,
+    "p_first_within_20_sessions": 20.9,
+    "first_sessions_median": 13.5,
+    "first_to_owner_median": 690,
+    "p_dies_before_1st": 27.2,
+    "cash_6m_mean": 281,
+    "cash_6m_p10": 0,
+    "diff_vs_A_mean": 13,
+    "diff_vs_A_se": 5.0
+   }
+  }
+ }
+}
