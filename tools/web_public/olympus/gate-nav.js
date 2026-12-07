@@ -188,7 +188,9 @@
      too tight: drop the app's own name (its title is right below), still too tight: drop the hub too, so the row reads "< Home" */
   function fitCrumbs() {
     var K = S.crumbs, n = K && K.nav; if (!n) return;
-    var over = function () { return n.scrollWidth > n.clientWidth + 1 || (K.hub.textContent && K.hub.scrollWidth > K.hub.clientWidth + 1); };
+    // olyorg 2026-12-07: no 1 px slack (an iPhone 15 Pro still showed "Home > Tradi... > Live trad..."): a crumb cut by even 1 px counts, the page name too
+    var cut = function (e) { return !!(e && e.textContent && e.scrollWidth > e.clientWidth); };
+    var over = function () { return n.scrollWidth > n.clientWidth || cut(K.hub) || cut(K.cur); };
     n.classList.remove('gn-tight', 'gn-tight2');
     if (over()) { n.classList.add('gn-tight'); if (over()) n.classList.add('gn-tight2'); }
   }
@@ -236,6 +238,7 @@
     loadCatalog(function () { if (retire(S.cat)) return; fillCrumbs(); if (S.sheet) refresh(); });
     w.addEventListener('resize', function () { if (S.crumbs) fitCrumbs(); });
     w.setTimeout(function () { if (S.crumbs) fitCrumbs(); }, 1800);   // again once the page's own chips (DEMO / LITE / Refresh) have landed
+    try { if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (S.crumbs) fitCrumbs(); }); } catch (e) { /* old browsers */ }
   }
 
   /* ------------------------------------------------------------------------------------------ the catalog (the Gate's list; the generated apps list if it is missing) */
