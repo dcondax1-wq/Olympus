@@ -1,0 +1,191 @@
+"""OLYFX: the shared MOTION3D kit (olympus/motion3d.js + .css, day-olyfx 2026-12-07; owner: "everything 3D, moving ... it must not lag";
+PROJECT ASCENSION: never fabricate activity, real data or calm).
+
+  a. static: no CDN / external URL, textContent only, what moves is transform / opacity only (@keyframes), reduced motion + tiers in
+     the css and the js, one loop (OlyPerf.raf when present), every page loads the kit after its load event, the held slots carry a height
+  b. browser 390x844 (iPhone size, scale 2), the PC post fixture of tests/test_motion3d.py kept where NQ_FEED keeps it (localStorage):
+       - every enhanced number ends on its own final text (data-ox-show == textContent, data-ox-done, data-ox-to = the number)
+       - the system log shows the PC's real events / thoughts / last trade, never BLITZ or an account id
+       - the EKG says PC ALIVE with a fresh post, PC SILENT with none; the clock reads ET; the neural net is CALM with no post
+       - the market globe reads only a market's own move (never a ratio / comparison)
+       - a milestone burst fires once per real event (an eval passed), never again for the same one
+       - reduced motion: html.ox-off, no kit animation runs, the numbers are final at once
+       - OlyPerf lite: no header stream, numbers static
+       - hidden page: the shared loop stops (no frame while hidden)
+       - no page error, no sideways scroll
+Run: python -X utf8 -m tests.test_olyfx          (--no-browser skips b)
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import os
+import re
+import sys
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+WEB = os.path.join(ROOT, "tools", "web_public")
+OLY = os.path.join(WEB, "olympus")
+RESULTS = []
+PAGES = {"nq/live.html": "nq-live", "nq/accounts.html": "nq-accounts", "nq/orderflow.html": "nq-flow", "nq/brains.html": "nq-brains",
+         "nq/brain.html": "nq-brain", "nq/pchealth.html": "nq-pc", "nq/market.html": "nq-market", "business/mffu.html": "mffu",
+         "jarvis/index.html": "jarvis", "kalshi/index.html": "kalshi", "atlas/index.html": "atlas", "cities/index.html": "cities",
+         "brain/index.html": "brain", "settings/index.html": "settings", "nq/index.html": "nq-home"}
+
+
+def check(name, cond, info=""):
+    RESULTS.append(bool(cond))
+    print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   -> {info!r}"[:900]))
+
+
+def static():
+    js = open(os.path.join(OLY, "motion3d.js"), encoding="utf-8").read()
+    css = open(os.path.join(OLY, "motion3d.css"), encoding="utf-8").read()
+    check("a. no CDN / external URL in the kit", not re.search(r"https?://(?!www\.w3\.org/2000/svg)", js + css), re.findall(r"https?://\S+", js + css)[:3])
+    check("a. textContent only (no innerHTML / insertAdjacentHTML / document.write / eval)", not re.search(r"innerHTML|insertAdjacentHTML|document\.write|\beval\(", js))
+    kf = re.findall(r"@keyframes\s+[\w-]+\s*\{((?:[^{}]*\{[^}]*\})*)\s*\}", css)
+    bad = [k for k in kf if re.search(r"\b(?:width|height|left|top|right|bottom|margin|padding|background-position|box-shadow|filter)\s*:", k)]
+    check("a. every @keyframes moves transform / opacity only", kf and not bad, bad[:2])
+    check("a. tiers + reduced motion: js reads OlyPerf.tier / prefers-reduced-motion / oly.fx; css has ox-lite, ox-off, @media reduce, ox-hidden",
+          all(x in js for x in ("OlyPerf", "prefers-reduced-motion: reduce", "oly.fx", "visibilitychange", "IntersectionObserver"))
+          and all(x in css for x in ("html.ox-lite", "html.ox-off", "@media (prefers-reduced-motion: reduce)", "html.ox-hidden")))
+    check("a. one shared loop: OlyPerf.raf when the page has it, else ONE requestAnimationFrame chain", "P.raf(tick)" in js and js.count("requestAnimationFrame(") <= 2)
+    check("a. ASCENSION: no random thinking (no Math.random fire in the brain loop; the header stream needs a PC post)",
+          "Math.random() < 0.02" not in js and "var L = post(); if (!L) return;" in js)
+    miss = []
+    for p, page in PAGES.items():
+        s = open(os.path.join(WEB, p), encoding="utf-8").read()
+        if not re.search(r"addEventListener\('load',function\(\)\{setTimeout\(function\(\)\{var s=document\.createElement\('script'\);s\.src='\.\./olympus/motion3d\.js\?v=\d+';s\.dataset\.page='" + re.escape(page) + "'", s):
+            miss.append(p)
+        for m in re.finditer(r"<div data-ox-(?:tick|ekg|clock|globe|brain)\b[^>]*>", s):
+            if "height:" not in m.group(0):
+                miss.append(p + " slot without height")
+    pfx = open(os.path.join(WEB, "trading", "panelfx.js"), encoding="utf-8").read()
+    check("a. every page loads the kit after its load event (one line), every held slot has its height; business/ through panelfx.js",
+          not miss and "olympus/motion3d.js?v=" in pfx, miss)
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+READ = """() => { const q = (s) => [...document.querySelectorAll(s)], O = window.OlyM3;
+  const anims = document.getAnimations ? document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && ((t.className && String(t.className.baseVal != null ? t.className.baseVal : t.className).match(/(^|\\s)ox-/)) || (t.closest && t.closest('.ox-tick,.ox-card,.ox-fill,.ox-live,.ox-chart'))) && a.playState === 'running'; }).length : -1;
+  return { kit: !!O, tier: O && O.tier(), st: O && O.stats(), off: document.documentElement.classList.contains('ox-off'),
+    nums: q('.ox-cnt').map((e) => [e.textContent, e.getAttribute('data-ox-show'), e.getAttribute('data-ox-done'), e.getAttribute('data-ox-to')]),
+    tick: (document.querySelector('[data-ox-tick]') || {}).innerText || '', ekg: (document.querySelector('.ox-eklab') || {}).textContent || '',
+    clock: (document.querySelector('.ox-cklab') || {}).textContent || '', brain: (document.querySelector('.ox-brain') || { getAttribute: () => null }).getAttribute('data-state'),
+    brcap: (document.querySelector('.ox-brcap') || {}).textContent || '', amb: q('.ox-amb').length, burst: q('.ox-burst,.ox-btag').length,
+    anims, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
+
+
+def num_of(txt):
+    m = re.search(r"[+\-−]?\$(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?", txt) or re.search(r"(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?", txt)
+    return float(m.group(1).replace(",", "") + (m.group(2) or "")) if m else None
+
+
+def browser():
+    try:
+        from playwright.sync_api import sync_playwright
+        from tests import browser_kit as BK
+        from tests.test_motion3d import lite
+    except Exception as e:  # noqa: BLE001
+        print(f"SKIP b. browser part: {e.__class__.__name__}")
+        return
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=WEB))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}/"
+    now = int(time.time())
+    post = lite(now)
+
+    def run(pw_br, page, fix=True, reduced=False, perf=None, extra="", wait=2600, act=None):
+        ctx = pw_br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                                reduced_motion="reduce" if reduced else "no-preference")
+        init = "try{localStorage.setItem('nq.intro','1')}catch(e){};"
+        if fix:
+            init += "try{localStorage.setItem('olympus.nqfeed.v1'," + json.dumps(json.dumps({"v": 1, "at": now * 1000, "lite": fix if isinstance(fix, dict) else post})) + ")}catch(e){};"
+        if perf:
+            init += "window.OlyPerf={tier:'" + perf + "',raf:function(f){var on=1;(function g(t){if(!on)return;requestAnimationFrame(g);if(f(t,16)===false)on=0;})();return function(){on=0;};},on:function(){return function(){};}};"
+        ctx.add_init_script(init + extra)
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
+        pg.route("**/ntfy.sh/**", lambda route: route.abort())
+        pg.goto(base + page, wait_until="load", timeout=40000)
+        pg.wait_for_function("() => window.OlyM3", timeout=20000)
+        pg.wait_for_timeout(wait)
+        o = pg.evaluate(READ)
+        if act:
+            o["act"] = act(pg)
+        o["errs"] = errs
+        ctx.close()
+        return o
+
+    try:
+        with sync_playwright() as pw:
+            br = BK.launch(pw)
+            # numbers + ticker on the money pages
+            for p in ("nq/accounts.html", "business/index.html", "nq/live.html"):
+                o = run(br, p, wait=3200)
+                bad = [n for n in o["nums"] if not (n[1] == n[0] and n[2] == "1" and n[3] is not None and num_of(n[0]) == float(n[3]))]
+                check(f"b. {p}: every enhanced number ends on its own final text and value ({len(o['nums'])} numbers)", o["kit"] and not bad, bad[:3])
+                check(f"b. {p}: no page error, no sideways scroll", not o["errs"] and o["side"] <= 0, (o["errs"][:2], o["side"]))
+                if p != "business/index.html":
+                    check(f"b. {p}: the system log shows the PC's real lines, never BLITZ / an account id",
+                          "Bot running" in o["tick"] and "ATLAS EMA short target +$514" in o["tick"] and not re.search(r"blitz|MFFU|\d{6,}", o["tick"], re.I), o["tick"][:300])
+            o = run(br, "nq/live.html", wait=1500)
+            check("b. live: the EKG says PC ALIVE for a 90 s old post; the clock reads ET with the sessions",
+                  "PC ALIVE" in o["ekg"] and " ET" in o["clock"] and "New York 9:30a-4p" in o["clock"], (o["ekg"], o["clock"]))
+            o = run(br, "nq/pchealth.html", fix=False, wait=1500)
+            check("b. pc: no post = PC SILENT (flat red), the log waits calmly", "PC SILENT" in o["ekg"] and "waiting" in o["tick"], (o["ekg"], o["tick"]))
+            o = run(br, "nq/brains.html", fix=False, wait=1500)
+            check("b. brains, no post: the neural net is CALM (no made-up thinking), no header stream", o["brain"] == "calm" and o["amb"] == 0, (o["brain"], o["brcap"], o["amb"]))
+            o = run(br, "nq/brains.html", wait=1500)
+            check("b. brains, a post: THINKING with the bot's own latest thought", o["brain"] == "live" and "Zlarior 10:40" in o["brcap"], (o["brain"], o["brcap"]))
+            dirs = run(br, "nq/market.html", wait=800, act=lambda pg: pg.evaluate(
+                "() => [OlyM3.marketDirs('NQ/ES ratio 20-day falling; NQ lagged ES by 0.46%'), OlyM3.marketDirs('VIX 19.26 (15-20), +0.0% today'), OlyM3.marketDirs('the dollar higher, oil falls 2%, bonds bid')]"))["act"]
+            check("b. market globe: a ratio / comparison is never read as a move; flat / up / down from a market's own words",
+                  dirs[0].get("ES") is None and dirs[1].get("VIX") == "flat" and dirs[2].get("Dollar") == "up" and dirs[2].get("Oil") == "dn" and dirs[2].get("Bonds") == "up", dirs)
+            # milestone: an eval that passed fires once
+            won = json.loads(json.dumps(post)); won["pr"]["a"][0]["ps"] = 0
+            ctx = br.new_context(viewport={"width": 390, "height": 844})
+            ctx.add_init_script("try{localStorage.setItem('olympus.nqfeed.v1'," + json.dumps(json.dumps({"v": 1, "at": now * 1000, "lite": won})) + ")}catch(e){};")
+            pg = ctx.new_page(); pg.route("**/ntfy.sh/**", lambda route: route.abort())
+            seen = []
+            for _ in range(2):
+                pg.goto(base + "nq/accounts.html", wait_until="load"); pg.wait_for_function("() => window.OlyM3", timeout=20000); pg.wait_for_timeout(900)
+                seen.append(pg.evaluate("() => [document.querySelectorAll('.ox-burst,.ox-btag').length, (document.querySelector('.ox-btag') || {}).textContent || '']"))
+            ctx.close()
+            check("b. milestone: an eval passed (to pass $0) = one gold burst, named; the next visit does not repeat it",
+                  seen[0][0] >= 1 and "Eval passed: Zlarior 50K" in seen[0][1] and seen[1][0] == 0, seen)
+            # reduced motion / lite / hidden
+            o = run(br, "nq/accounts.html", reduced=True, wait=2500)
+            check("b. reduced motion: html.ox-off, no kit animation running, numbers final at once, no header stream",
+                  o["off"] and o["anims"] == 0 and all(n[2] == "1" and n[1] == n[0] for n in o["nums"]) and o["amb"] == 0 and not o["errs"], (o["off"], o["anims"], o["nums"][:3], o["amb"]))
+            o = run(br, "nq/accounts.html", perf="lite", wait=2500)
+            check("b. OlyPerf lite: tier lite, no header stream, numbers static (final at once)",
+                  o["tier"] == "lite" and o["amb"] == 0 and all(n[2] == "1" for n in o["nums"]), (o["tier"], o["amb"], o["nums"][:3]))
+            hid = run(br, "nq/live.html", wait=1500, act=lambda pg: pg.evaluate("""async () => {
+                Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange'));
+                const a = OlyM3.stats().rafs; await new Promise((r) => setTimeout(r, 1200)); const b = OlyM3.stats();
+                return { loop: b.loop, frames: b.rafs - a, hidden: document.documentElement.classList.contains('ox-hidden') }; }"""))["act"]
+            check("b. hidden page: the shared loop stops, no frame while hidden (html.ox-hidden pauses the css)", not hid["loop"] and hid["frames"] <= 1 and hid["hidden"], hid)
+    finally:
+        srv.shutdown()
+
+
+def main() -> int:
+    static()
+    if "--no-browser" not in sys.argv:
+        browser()
+    print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")
+    return 0 if RESULTS and all(RESULTS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
