@@ -1,5 +1,5 @@
 /* AGORA v2 behaviour (tools/web_public/olympus/agora-ui.js; docs/DESIGN_AGORA.md "v2"). Classic script, no dependencies, no network, no storage.
- * Load it deferred after the kit: <script src="../olympus/agora-ui.js?v=14" defer></script>. It exposes window.AGORA:
+ * Load it deferred after the kit: <script src="../olympus/agora-ui.js?v=15" defer></script>. It exposes window.AGORA:
  *   AGORA.icon(name, {cls, label})        one 24 px line icon (SVG element); AGORA.ICONS lists the names. [data-ag-icon="name"] elements get theirs on load.
  *   AGORA.chart(el, opts)                 one shared mini chart: {type: 'line' | 'area' | 'bar' | 'spark', values, labels, fmt, height, label, tone}
  *   AGORA.toast(text, {kind, ms, icon})   a short message above the bottom edge (kind ok | bad | info)
