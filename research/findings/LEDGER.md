@@ -81,3 +81,4 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 - Drive-T: paper shadow only; BLITZ: fails 2021-25, gate g3 (no-edge graduates 1.6% vs 21%).
 
 - 2026-12-07 09:30 ET finder round skipped: day landing (wsbrain + olymp3d + orbres) running in this session.
+- 2026-12-07 15:30 ET finder round skipped: 16:00 lag hotfix + 17:05 ASCENSION landing running in this session (hourly health watch stayed on: no [bad] line).
