@@ -289,12 +289,30 @@
       (document.head || root).appendChild(s);
     } catch (e) { /* the page works without it */ }
   }
+  /* FX3D (night-fx3d 2026-12-07, owner: "every dashboard, every button" 3D): load olympus/btn3d.js once, next to this file, after the page's
+     load event on idle (never in the first paint). Not on the public client pages, not when the page opts out (<html data-btn3d="off">). */
+  function fx3d() {
+    try {
+      if (!navSrc || window.OLYMPUS_BTN3D || root.getAttribute('data-btn3d') === 'off' || document.querySelector('script[src*="btn3d.js"]')) return;
+      if (/\/agency\/(demos|audit|showcase|factory|portal|f)\//.test(location.pathname || '')) return;
+      var go = function () {
+        var add = function () {
+          if (window.OLYMPUS_BTN3D || document.querySelector('script[src*="btn3d.js"]')) return;
+          var s = document.createElement('script'); s.src = new URL('btn3d.js?v=b1', navSrc).href; s.async = true;
+          (document.head || root).appendChild(s);
+        };
+        if (window.requestIdleCallback) window.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200);
+      };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    } catch (e) { /* the page works without it */ }
+  }
   function start() {
     try {
       load(); dt = probeDynamicType(); apply(); css(); scan(document); wire(); watch();
       root.setAttribute('data-oly-a11y', 'on');
     } catch (e) { /* the page works without this layer */ }
     nav();
+    fx3d();
   }
   // the saved choice is applied at once (no flash of small text), the rest when the body is there
   try { load(); root.setAttribute('data-oly-text', state.text); applyMode(); } catch (e) { /* later */ }

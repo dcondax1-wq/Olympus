@@ -368,4 +368,17 @@
 
   var go = function () { try { place(); } catch (e) { /* the app works without it */ } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+
+  // FX3D (night-fx3d 2026-12-07): pages that load gate-nav but not a11y.js (a11y.js loads it there) get olympus/btn3d.js too, after load, on idle
+  (function () {
+    try {
+      if (!me || !me.src || d.querySelector('script[src*="a11y.js"]') || d.documentElement.getAttribute('data-btn3d') === 'off') return;
+      var add = function () {
+        if (w.OLYMPUS_BTN3D || d.querySelector('script[src*="btn3d.js"]')) return;
+        var s = el('script', ''); s.src = new w.URL('btn3d.js?v=b1', me.src).href; s.async = true; (d.head || d.documentElement).appendChild(s);
+      };
+      var later = function () { if (w.requestIdleCallback) w.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200); };
+      if (d.readyState === 'complete') later(); else w.addEventListener('load', later, { once: true });
+    } catch (e) { /* the app works without it */ }
+  })();
 })();

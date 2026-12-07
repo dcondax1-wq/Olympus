@@ -1,0 +1,66 @@
+/* OLYMPUS BTN3D (night-fx3d 2026-12-07): the global 3D layer for buttons, chips and cards (olympus/btn3d.js). Palette OLYMPUS NIGHT:
+   violet #9d59ee, gold #f1c14b, lavender #dacbf0, mint #77db89 on black. Transforms / opacity only: never a size or layout change.
+   Tokens at zero specificity (a page's own --b3d-* wins). Reduced motion and html[data-b3d="still"] (3D Off) stop every animation. */
+:where(:root) {
+  --b3d-violet: #9d59ee; --b3d-gold: #f1c14b; --b3d-lav: #dacbf0; --b3d-mint: #77db89;
+  --b3d-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+/* a real spring where the browser has linear() (Safari 17.2+, Chrome 113+): one overshoot, a small settle */
+@supports (transition-timing-function: linear(0, 1)) {
+  :where(:root) {
+    --b3d-spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.078 30.1%,
+      1.049 32.5%, .985 38.3%, .962 41%, .952 43.4%, .954 46%, .964 48.5%, 1.004 59.4%, 1.01 64.6%, 1.002 79.4%, 1);
+  }
+}
+
+/* glare: the light under the finger, a violet glow edge and one gold / violet sweep (a temporary child; border-radius follows the host) */
+.b3d-glare {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; overflow: hidden; opacity: 0;
+  transition: opacity .22s ease-out; mix-blend-mode: screen;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .34), rgba(241, 193, 75, .16) 24%, rgba(157, 89, 238, .12) 46%, transparent 70%);
+  box-shadow: 0 0 0 1px rgba(157, 89, 238, .6), 0 0 16px rgba(157, 89, 238, .45), 0 0 30px rgba(241, 193, 75, .16);
+}
+.b3d-glare.on { opacity: 1; transition-duration: .08s; }
+.b3d-glare::after {
+  content: ""; position: absolute; inset: -30% -70%; pointer-events: none; transform: translateX(-72%);
+  background: linear-gradient(105deg, transparent 38%, rgba(241, 193, 75, .32) 46%, rgba(255, 255, 255, .38) 50%, rgba(157, 89, 238, .3) 54%, transparent 62%);
+}
+.b3d-glare.on::after { animation: b3d-sweep .72s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes b3d-sweep { to { transform: translateX(72%); } }
+
+/* the burst canvas (one per page, only while particles live) */
+.b3d-burst { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483000; contain: strict; }
+
+/* primary buttons: a turning conic border (gold / violet), masked to a 2 px ring; turns only on screen, on ultra / high */
+.b3d-ring {
+  position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none; opacity: .92;
+  background: conic-gradient(from var(--b3d-a, 0deg), var(--b3d-violet), var(--b3d-gold) 16%, rgba(157, 89, 238, .12) 34%,
+    var(--b3d-violet) 50%, var(--b3d-lav) 60%, rgba(241, 193, 75, .18) 78%, var(--b3d-violet));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-vis > .b3d-ring.b3d-prop { animation: b3d-turn 6s linear infinite; }
+@keyframes b3d-turn { to { --b3d-a: 360deg; } }
+
+/* icons: a coin turn now and then (only the <= 10 the script marks), a full flip on a tap. `rotate` composes with any transform the page has */
+html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-spin.b3d-vis { animation: b3d-coin 8s var(--b3d-delay, 0s) cubic-bezier(.45, 0, .2, 1) infinite; }
+@keyframes b3d-coin { 0%, 80% { rotate: y 0deg; } 100% { rotate: y 360deg; } }
+html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-flip { animation: b3d-flip .75s var(--b3d-spring) !important; }
+@keyframes b3d-flip { from { rotate: y 0deg; } to { rotate: y 360deg; } }
+
+/* the ambient layer (olympus/ambient3d.js): behind everything; the CSS gradient is the still / no-WebGL look */
+.b3d-amb {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block;
+  background: radial-gradient(70% 45% at 28% 18%, rgba(157, 89, 238, .3), transparent 70%),
+    radial-gradient(55% 35% at 78% 76%, rgba(241, 193, 75, .12), transparent 70%), #000;
+}
+body[data-fx-ambient] { background-color: transparent; }
+html:has(> body[data-fx-ambient]) { background-color: #000; }
+
+/* still: reduced motion, 3D Off, the page switch */
+@media (prefers-reduced-motion: reduce) {
+  .b3d-ring, .b3d-spin, .b3d-flip, .b3d-glare, .b3d-glare::after { animation: none !important; transition: none !important; }
+  .b3d-glare { display: none; }
+}
+html[data-b3d="still"] :is(.b3d-ring, .b3d-spin, .b3d-flip, .b3d-glare), html[data-b3d="still"] .b3d-glare::after { animation: none !important; transition: none !important; }
+html[data-b3d="still"] .b3d-glare { display: none; }
