@@ -90,10 +90,10 @@ bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.cs
 
 ## day-ascC
 
-Research only (ASC-034 / 032 / 027 / 024). Nothing live, no site file, no sizing changed. New area for `tests/run_area.py` (lead's file):
+Research only (ASC-034 / 032 / 027 / 024, part of 031, then 035 + 026). Nothing live, no site file, no sizing changed. New area for `tests/run_area.py` (lead's file):
 
 ```python
-AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge"]   # day-ascC 2026-12-07: research/kit + research/registry (~25 s, no data needed)
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry (~30 s, no data needed)
 AREAS["factory"].append("registry")                                       # tools/factory/run.py --registry appends one row per card
 ```
 
@@ -112,3 +112,12 @@ AREAS["factory"].append("registry")                                       # tool
    factory books still end 2026-10-16 and need the units / books rebuild (ASC-087) first. The helper tool refused a REPORT.md file:
    the old-vs-new table is in the day-ascC hand-back; write `fresh/REPORT.md` from it if wanted.
 6. Registry rows to keep in step: when ASC-031 / ASC-087 land their re-runs, add rows with `check.append` (ids must be new).
+7. ASC-035 + ASC-026 (the owner's "is LIT's slump normal or is the edge gone?"): `research/kit/decay.py` -> `research/lab/decay.json`
+   (forward bands, SPRT / CUSUM with simulated false-alarm and miss rates, current state, trades-to-alarm, plain-English `verdict`)
+   and `research/lab/forward_bands.json` (p5..p95 fans of cumulative R and base $ for N = 1..100 trades, both reference windows, plus
+   the forward line) for a Strategies chart (not wired; site files untouched). Refresh: `python research/kit/decay.py` (~40 s).
+   Tests: `python -X utf8 -m tests.test_decay` (~2 s). Registry row `2026-12-07-kit-decay-forward-bands` added.
+   **`research/handoff/2026-12-07/fresh/DECAY.md` was NOT written**: the helper tool refuses report .md files and I did not route
+   around that with a shell write; the DECAY.md text (verdict paragraph + tables) is in the day-ascC hand-back, ready to paste, and
+   the same verdict is `decay.json["verdict"]`. Preview of the fan chart (not in the repo): scratchpad `previews/asc/C_01_forward_fans.png`.
+   When the PC's real fills for Oct 15 - Dec 4 are in, append them as forward trades and re-run (the twin is not broker fills).
