@@ -96,6 +96,8 @@
   <link rel="stylesheet" href="todaycard.css?v=2" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
   <style>#todayCard{display:block;box-sizing:border-box;min-height:600px}@media (min-width:900px){#todayCard{min-height:540px}}</style><!-- landing 12-03: the Today card's space is held from the first paint (it draws after load; CLS < 0.05) -->
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
+  <!-- day-olymp3d: the activity strip (motion3d.js), height held (no CLS) -->
+  <div class="m3-tick" id="m3Tick" role="region" aria-label="Latest activity" style="box-sizing:border-box;height:36px;margin:0 0 12px;overflow:hidden"></div>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
   <section class="hx" id="hero" aria-labelledby="hxTitle" data-tone="none">
     <canvas class="hx-scene" id="heroScene" aria-hidden="true"></canvas>
@@ -148,7 +150,7 @@
     a.onload = function () { var b = document.createElement('script'); b.src = 'hccards.js?v=1'; document.body.appendChild(b); }; document.body.appendChild(a); }, 500); });</script>
   <link rel="stylesheet" href="brainnow.css?v=1" media="print" onload="this.media='all'"><script>addEventListener('load', function () { setTimeout(function () { var a = document.createElement('script'); a.src = 'marketcore.js?v=2';
     a.onload = function () { var b = document.createElement('script'); b.src = 'brainnow.js?v=2'; document.body.appendChild(b); today(); }; a.onerror = today; document.body.appendChild(a);
-    function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=2'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=1'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
+    function today() { var c = document.createElement('script'); c.src = 'todaycore.js?v=3'; c.onload = function () { var d = document.createElement('script'); d.src = 'todaycard.js?v=2'; document.body.appendChild(d); }; document.body.appendChild(c); } }, 300); });</script><!-- after load: off the eager-JS budget (f2-command: + todaycore / todaycard) -->
   <!-- day-strats 2026-11-27 (owner: "complete charts of each strategy"): the STRATEGY ROOMS (strat.html?s=...; a bot the hidden_bots switch hides has none), plain links (no script) -->
   <nav class="snav" id="stratNav" aria-label="Strategy rooms">
     <a href="strat.html?s=lit" style="--c:#f1c14b"><b>Zlarior</b><small>LIT · live</small></a>
@@ -326,7 +328,7 @@
 <script>addEventListener('load', function () { setTimeout(function () { var n = 1; ['../nqdeep.js?v=1'].forEach(function (u) { var s = document.createElement('script'); s.src = u;
   s.onload = s.onerror = function () { if (--n === 0 && window.NQ && NQ.lazy) NQ.lazy(); }; document.body.appendChild(s); }); }, 200); });</script><!-- fix-nqbudget: news week + fills line (nqdeep) after load: off the eager-JS budget; NQ.lazy re-renders -->
 <script type="module" src="nq.js?v=r54d9"></script>
-<script type="module" src="nqchartfeed.js?v=3d9"></script>
+<script type="module" src="nqchartfeed.js?v=m3d1"></script>
 <!-- QA round 6: the 3D loads after the first paint, and not at all on LITE (olympus/lazy3d.js) -->
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqscene.js?v=q9" data-near="#sceneCard" data-skip="lite" data-event="nq3d" defer></script>
 <script src="../olympus/lazy3d.js?v=l2" data-src="nqland.js?v=4" data-near="#landCard" data-skip="lite" data-event="nqland" defer></script>
@@ -334,6 +336,8 @@
 <script defer src="../olympus/fx10.js?v=1" data-fx="atmos scroll3d zoomnav num3d chartzoom" data-page="nq"></script><!-- fx10 (owner 12-05 "more 3D, zoom in and out"): every module after load, on idle -->
 <script src="nqnav.js?v=7e6" defer></script><link rel="stylesheet" href="weekahead.css?v=1" media="print" onload="this.media='all'"><script src="weekahead.js?v=2" defer></script>
 <link rel="stylesheet" href="biascard.css?v=2" media="print" onload="this.media='all'"><script defer src="biascard.js?v=2"></script><!-- team-biascard: bias card under the chart; "not a trade signal" (research rejected 11-28) -->
+<script>addEventListener('load', function () { setTimeout(function () { var d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'motion3d.css?v=1';
+  l.onload = function () { var s = d.createElement('script'); s.src = 'motion3d.js?v=1'; d.body.appendChild(s); }; l.onerror = l.onload; d.head.appendChild(l); }, 250); });</script><!-- day-olymp3d: MOTION3D after load -->
 <script>addEventListener('load', function () { setTimeout(function () { var b = '../', d = document, l = d.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'olympus/stage3d.css?v=1'; d.head.appendChild(l);   /* night-dash3dA: the accounts + trades strip in 3D, after the page (olympus/stage3d.js) */ var a = d.createElement('script'); a.src = b + 'olympus/stage3d.js?v=1'; a.onload = function () { var s = d.createElement('script'); s.src = b + 'nq/deck3d.js?v=1'; d.body.appendChild(s); }; d.body.appendChild(a); }, 700); });</script>
 </body>
 </html>

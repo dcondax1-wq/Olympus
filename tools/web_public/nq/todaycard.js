@@ -33,20 +33,37 @@
     var dot = el('i', 'tdc-dot ' + a.state); dot.setAttribute('aria-hidden', 'true'); top.appendChild(dot);
     top.appendChild(el('b', 'tdc-an', a.name));
     top.appendChild(el('span', 'tdc-st ' + a.state, a.stateText));
-    top.appendChild(el('span', 'tdc-goal' + (a.payNow ? ' pay' : ''), a.goal));
+    if (a.goal) { var gs = el('span', 'tdc-goal' + (a.payNow ? ' pay' : ''), a.goal); gs.setAttribute('data-m3-key', 'goal:' + a.id); top.appendChild(gs); }
     li.appendChild(top);
     var bar = el('div', 'tdc-bar ' + a.level); bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', a.name + ': ' + a.roomText + (a.level === 'red' ? ', under one stop' : a.level === 'amber' ? ', under half' : ''));
     var fill = el('i', 'tdc-fill'); var v = a.frac == null ? 0 : a.frac;
-    fill.style.setProperty('--v', still || S.drawn ? String(v) : '0'); bar.appendChild(fill); li.appendChild(bar);
-    if (!still && !S.drawn) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.setProperty('--v', String(v)); }); });
-    li.appendChild(el('p', 'tdc-room', a.roomText + (a.nt ? ' · NinjaTrader' : '') + (a.state === 'unarmed' && a.nar ? ' · ' + a.nar : '')));
+    var head = el('i', 'm3-head'); head.setAttribute('aria-hidden', 'true');   // day-olymp3d: the glowing head rides the fill (motion3d.css)
+    fill.style.setProperty('--v', still || S.drawn ? String(v) : '0'); head.style.setProperty('--v', still || S.drawn ? String(v) : '0');
+    bar.appendChild(fill); bar.appendChild(head); li.appendChild(bar);
+    if (!still && !S.drawn) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.setProperty('--v', String(v)); head.style.setProperty('--v', String(v)); }); });
+    li.appendChild(el('p', 'tdc-room' + (a.room == null ? ' wait' : ''), a.roomText + (a.nt ? ' · NinjaTrader' : '') + (a.state === 'unarmed' && a.nar ? ' · ' + a.nar : '')));
     return li;
   }
   function mline(label, text, cls) { var p = el('p', 'tdc-m ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + text)); return p; }
 
+  // day-olymp3d: the last numbers each account's row had (room, max loss, goal) with the post's time, so a later post that lacks them
+  // (the ext post trimmed, the glance late) shows "last known <age>" instead of "room unknown". This phone only; no account ids.
+  var MEMO_KEY = 'nq.todayMemo';
+  function memoGet() { if (FX) return FX.memo || {}; try { var m = JSON.parse(localStorage.getItem(MEMO_KEY) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+  function memoKeep(v) {
+    if (FX || !S.lite || !S.lite.t) return;
+    var m = memoGet(), ch = false;
+    v.accounts.forEach(function (a) {
+      if (a.asOf) return;   // the core already left out every hidden bot
+      var o = m[a.id] || {}, n = { room: a.room != null ? a.room : o.room, mll: a.mll != null ? a.mll : o.mll, goal: a.goal || o.goal, goalN: a.goal ? a.goalN : o.goalN, t: +S.lite.t };
+      if (a.room != null || a.goal) { m[a.id] = n; ch = true; }
+    });
+    if (ch) { try { localStorage.setItem(MEMO_KEY, JSON.stringify(m)); } catch (e) { /* private mode */ } }
+  }
   function draw() {
-    var v = C.build({ lite: S.lite, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS() });
+    var v = C.build({ lite: S.lite, ix: S.ix, hubs: S.hubs, M: window.MarketCore || null, now: nowS(), memo: memoGet() });
+    memoKeep(v);
     box.textContent = '';
     box.hidden = false;
     box.setAttribute('data-todo', v.todo.lvl);
@@ -86,6 +103,7 @@
     box.appendChild(mb);
     var go = el('a', 'tdc-go', 'Market Brain ›'); go.href = 'market.html'; box.appendChild(go);
     S.drawn = true;
+    if (window.Motion3D) { try { window.Motion3D.today(box); } catch (e) { /* the card stays as drawn */ } }   // day-olymp3d: 3D numbers, glass, tilt
   }
 
   if (FX) { S.lite = FX.lite || null; S.ix = FX.ix || null; S.hubs = FX.hubs || null; draw(); if (!FX.ix && !FX.hubs && FX.fetchHubs) loadHubs(); return; }

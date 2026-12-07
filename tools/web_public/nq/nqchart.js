@@ -439,6 +439,21 @@ function mk(id, cls, where, ref) {
   if (where === 'before') box.parentNode.insertBefore(e, box); else box.parentNode.insertBefore(e, ref || box.nextSibling);
   return e;
 }
+/** the last post's next line + thoughts are kept in memory while the page is open ({t: the post's time}; nothing stored: the chart's
+    only storage is the 2D / 3D choice); returns the kept copy (<= 3 days) when the live one lacks them */
+let LAST = {};
+function lastKnown(Lv) {
+  const m = LAST;
+  const t = S.lite && +S.lite.t ? +S.lite.t : Math.floor(Date.now() / 1000);
+  if (Lv && (Lv.next || (Lv.ticker && Lv.ticker.length))) {
+    const n = { t, next: Lv.next ? { bot: Lv.next.bot, side: Lv.next.side || null, text: String(Lv.next.text || '').slice(0, 200) } : m.next || null,
+      rows: Lv.ticker && Lv.ticker.length ? Lv.ticker.slice(0, 6).map((r) => ({ emoji: r.emoji, hm: r.hm, bot: r.bot, name: r.name, text: String(r.text || '').slice(0, 200) })) : m.rows || [] };
+    LAST = n;
+    return n;
+  }
+  return m && +m.t && Date.now() / 1000 - m.t < 3 * 86400 ? m : {};
+}
+function agoWords(t) { const s = Math.max(0, Date.now() / 1000 - (+t || 0)); return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; }
 function renderLive() {
   const Lv = S.live, m = S.model; if (!m) return;
   const top = mk('lcTop', 'lctop', 'before'), bot = mk('lcBelow', 'lcbelow', 'after');
@@ -462,13 +477,17 @@ function renderLive() {
   if (Lv && Lv.trades.length) for (const t of Lv.trades) chips.appendChild(h('span', 'lcchip gold', `${t.name} ${t.side} open${t.risk != null ? ' · risk $' + Math.round(Math.abs(t.risk)) : ''}${t.tgt != null ? ' · target $' + Math.round(Math.abs(t.tgt)) : ''}`));
   if (chips.firstChild) top.appendChild(chips);
   clear(bot);
-  const nx = Lv && Lv.next;
+  const mem = lastKnown(Lv);   // day-olymp3d: a post without them shows the last known line / thoughts with their age (never invented)
+  const nx = (Lv && Lv.next) || (mem.next && mem.next.text ? mem.next : null), nxOld = !(Lv && Lv.next) && !!nx;
   const nl = h('p', 'lcnext'); nl.id = 'lcNext';
   nl.appendChild(h('b', '', nx ? `Next trade if (${nx.bot}${nx.side ? ' ' + nx.side : ''}): ` : 'Next trade: '));
   nl.appendChild(h('span', '', nx ? nx.text : 'the PC has not said what it waits for yet.'));
+  if (nxOld) nl.appendChild(h('span', 'lcold', ` (last known, ${agoWords(mem.t)})`));
   bot.appendChild(nl);
   const ol = h('ol', 'lctick'); ol.id = 'lcTicker'; ol.setAttribute('aria-label', 'What the bots just thought, newest first');
-  const rows = (Lv && Lv.ticker) || [];
+  const live = (Lv && Lv.ticker) || [], rowsOld = !live.length && mem.rows && mem.rows.length > 0;
+  const rows = live.length ? live : rowsOld ? mem.rows : [];
+  if (rowsOld) ol.appendChild(h('li', 'lcnone lcold', `Not in the PC's last post: the bots' last known thoughts (${agoWords(mem.t)}).`));
   if (!rows.length) ol.appendChild(h('li', 'lcnone', S.lite ? 'No bot thoughts in the PC\'s last post.' : 'Waiting for the PC\'s post (the bots\' thoughts).'));
   rows.forEach((r, i) => {
     const li = h('li', i === 0 ? 'lcrow first' : 'lcrow');

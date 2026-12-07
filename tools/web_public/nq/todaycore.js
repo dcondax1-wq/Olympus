@@ -65,7 +65,19 @@
     if (p.dow === 5 && m >= 1020) return false;
     return !(m >= 1020 && m < 1080);
   }
-  var NAMES = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid EOD', b25k_2: 'Zlarior 25K #2' };
+  var NAMES = { lit: 'Zlarior', atlas: 'ATLAS', rapid: 'Rapid EOD', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2' };
+  /** day-olymp3d 2026-12-07: the owner's names per bot id from the post's own mf / k7 rows ({id, nm}; lit's account is mffu50k_eval) */
+  function ownerNames(lite) {
+    var o = {};
+    [isObj(lite.mf) ? lite.mf.a : null, isObj(lite.k7) ? lite.k7.a : null].forEach(function (list) {
+      arr(list).forEach(function (r) { if (isObj(r) && r.id && r.nm && !o[r.id]) o[r.id === 'mffu50k_eval' ? 'lit' : String(r.id)] = str(r.nm, 32); });
+    });
+    return o;
+  }
+  /** a pr row cut to {nm, lv, ln, s} (the ext post's last resort) still says its numbers in words: "floor $995 away", "$1,481 to pass" */
+  function lnNum(ln, re) { var m = re.exec(str(ln, 300)); return m ? +m[1].replace(/,/g, '') : null; }
+  /** the max loss of an account from its name when the post does not say: 50K = $2,000, 25K = $1,000 (MFFU's own; pc_feed.js MFFU) */
+  function mllByName(n) { var m = /\b(25|50)\s*k\b/i.exec(String(n || '')); return m ? (m[1] === '50' ? 2000 : 1000) : null; }
 
   // ------------------------------------------------------------------------------------------------ accounts
   function roomLevel(room, mll) {
@@ -74,9 +86,15 @@
     return { level: room < STOP_F * mll ? 'red' : room < AMBER_F * mll ? 'amber' : 'green', frac: f, stop: Math.round(STOP_F * mll) };
   }
   /** the pr row that belongs to a glance bot: the bot with the longest name that starts the row's name ("Zlarior 50K" -> Zlarior) */
-  function prFor(rows, bots) {
+  function prFor(rows, bots, own) {
     var map = {};
+    bots.forEach(function (b) {   // day-olymp3d: the exact owner's name first (rapid2 / rapid3 / the 25K #2 never borrow another's row)
+      var nm = own && own[b.id] ? norm(own[b.id]) : '';
+      var r = nm ? rows.filter(function (x) { return norm(x.nm) === nm; })[0] : null;
+      if (r) { map[b.id] = r; r.__taken = 1; }
+    });
     rows.forEach(function (r) {
+      if (r.__taken) return;
       var n = norm(r.nm), best = null;
       bots.forEach(function (b) { var bn = norm(b.name); if (bn && (n === bn || n.indexOf(bn + ' ') === 0) && (!best || bn.length > norm(best.name).length)) best = b; });
       if (!best && /rapid/.test(n)) best = bots.filter(function (b) { return /^rapid/.test(b.id); })[0] || null;
@@ -95,19 +113,31 @@
     var a = arr(lite.accounts).filter(function (x) { return isObj(x) && ids.indexOf(x.id) >= 0; })[0];
     return a && isObj(a.eval) ? a.eval : null;
   }
-  function accounts(lite, now) {
+  function agoText(s) { s = Math.max(0, s); return s < 3600 ? Math.max(1, Math.floor(s / 60)) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; }
+  function accounts(lite, now, I0) {
+    I0 = isObj(I0) ? I0 : {};
     var g = isObj(lite.pc) && isObj(lite.pc.glance) ? lite.pc.glance : null;
     var AR = isObj(lite.ar) ? lite.ar : null;   // the core post's {id: [on, armed]}: every post (~60 s), the glance rides the slower ext
     var bots = arr(g && g.bots).filter(function (b) { return isObj(b) && b.id; });
     if (!bots.length && AR) bots = Object.keys(AR).map(function (id) { return { id: id, name: NAMES[id] || id }; });
     bots = bots.filter(function (b) { return !HIDE.test(String(b.id)) && !/blitz/i.test(String(b.name || '')); });
-    var rows = arr(isObj(lite.pr) ? lite.pr.a : null).filter(isObj);
-    var prm = prFor(rows, bots);
+    var own = ownerNames(lite);
+    bots = bots.map(function (b) {   // a bare id for a name ("rapid2", the AR fallback) -> the owner's name
+      var nm = str(b.name, 30);
+      return !nm || nm === String(b.id) ? Object.assign({}, b, { name: own[b.id] || NAMES[b.id] || nm || String(b.id) }) : b;
+    });
+    var rows = arr(isObj(lite.pr) ? lite.pr.a : null).filter(isObj).map(function (r) { return Object.assign({}, r); });
+    var prm = prFor(rows, bots, own);
+    var memo = isObj(I0.memo) ? I0.memo : {};
     return bots.map(function (b) {
       var card = boardCard(lite, b.id), ev = acctEval(lite, b.id), pr = prm[b.id] || null;
       var nt = !!(card && card.src === 'nt');
       var room = nt && num(card.room) != null ? num(card.room) : pr && num(pr.rm) != null ? num(pr.rm) : num(b.room) != null ? num(b.room) : card && num(card.room) != null ? num(card.room) : ev ? num(ev.room) : null;
+      if (room == null && pr) room = lnNum(pr.ln, /floor \$([\d,]+) away/);
       var mll = num(b.mll) != null ? num(b.mll) : card && num(card.mll) != null ? num(card.mll) : ev ? num(ev.mll) : null;
+      var mem = isObj(memo[b.id]) ? memo[b.id] : null, asOf = null;   // the card's last known numbers (todaycard.js keeps them, with their time)
+      if (room == null && mem && num(mem.room) != null && now - num(mem.t) < 3 * 86400) { room = num(mem.room); asOf = num(mem.t); }
+      if (mll == null && room != null) mll = mem && num(mem.mll) != null ? num(mem.mll) : mllByName(own[b.id] || b.name);
       var funded = pr ? pr.s === 'funded' : card ? /funded/i.test(String(card.status || '') + ' ' + String(card.plan || '')) : /funded/i.test(String(b.what || ''));
       var goal = '', goalN = null, payNow = null;
       if (pr && funded) {
@@ -115,18 +145,23 @@
         goalN = num(pr.nx);
         goal = payNow ? usd(payNow) + ' payout ready' : goalN != null ? usd(goalN) + ' to the ' + (num(pr.pn) ? 'next' : 'first') + ' payout' : '';
       } else if (pr && !funded && num(pr.ps) != null) { goalN = num(pr.ps); goal = goalN <= 0 ? 'target reached' : usd(goalN) + ' to pass'; }
+      else if (pr && !funded && /PASSED/.test(str(pr.ln, 300))) { goalN = 0; goal = 'target reached'; }
+      else if (pr && !funded && lnNum(pr.ln, /\$([\d,]+) to pass/) != null) { goalN = lnNum(pr.ln, /\$([\d,]+) to pass/); goal = usd(goalN) + ' to pass'; }
       if (!goal) {
         var tt = card && num(card.to_target) != null ? num(card.to_target) : ev ? num(ev.to_target) : null;
         if (tt != null) { goalN = tt; goal = tt <= 0 ? (funded ? 'payout ready' : 'target reached') : usd(tt) + (funded ? ' to the first payout' : ' to pass'); }
       }
+      if (!goal && mem && num(mem.goalN) != null && str(mem.goal, 60) && now - num(mem.t) < 3 * 86400) { goalN = num(mem.goalN); goal = str(mem.goal, 60); asOf = asOf || num(mem.t); }
       var rl = roomLevel(room, mll);
       var ar = AR && Array.isArray(AR[b.id]) ? AR[b.id] : null;
       var on = ar ? !!ar[0] : b.on === true, armed = ar ? !!ar[1] : b.armed === true;
       var state = !on ? 'off' : armed ? 'live' : 'unarmed';
       return { id: String(b.id), name: str(b.name, 30) || 'Account', funded: funded, on: on, armed: armed, state: state,
         stateText: state === 'live' ? 'LIVE' : state === 'unarmed' ? 'NOT ARMED' : 'OFF', nar: b.nar ? plainNar(b.nar) : '',
-        goal: goal || 'no target in the report', goalN: goalN, payNow: payNow,
-        room: room, mll: mll, roomText: room == null ? 'room unknown' : usd(room) + ' room' + (mll != null ? ' of ' + usd(mll) : ''),
+        // day-olymp3d (owner 12-07: two red-ish warnings per row looked broken): nothing in the post -> no goal and ONE calm line
+        goal: goal, goalN: goalN, payNow: payNow, wait: room == null && !goal, asOf: asOf,
+        room: room, mll: mll, roomText: room == null ? (goal ? 'room: waiting for the PC\'s next report' : 'Waiting for the PC\'s next report')
+          : usd(room) + ' room' + (mll != null ? ' of ' + usd(mll) : '') + (asOf ? ' · last known ' + agoText(now - asOf) : ''),
         level: rl.level, frac: rl.frac, stop: rl.stop || null, nt: nt };
     });
   }
@@ -254,7 +289,7 @@
     var xt = num(lite.ext_t), xs = xt == null ? null : Math.max(0, now - xt);       // D7: the glance / payout rows ride the slower ext post
     rep.extAgeS = xs; rep.extStale = xs != null && xs > EXT_OLD_S;
     rep.extText = xs == null ? '' : xs < 3600 ? Math.floor(xs / 60) + ' min ago' : Math.floor(xs / 3600) + ' h ago';
-    var accts = accounts(lite, now), wins = windows(lite, accts, now);
+    var accts = accounts(lite, now, { memo: I.memo }), wins = windows(lite, accts, now);
     if (rep.extStale) accts.forEach(function (a) { a.roomText += ' · as of ' + rep.extText; a.old = true; });
     var mk = market(I.M || null, I.ix || null, I.hubs || null, lite, now);
     return { now: now, report: rep, accounts: accts, windows: wins, windowText: wins.filter(function (w) { return w.text; }).map(function (w) { return w.text; }).join(' · '), market: mk, todo: todo(lite, accts, wins, rep, now) };
