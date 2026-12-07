@@ -112,7 +112,12 @@ d1 = run(at(ids=("mffu50k_eval", "b25k_2", "weird_acct_77")), flat_bars(T_OUT, e
 txt = json.dumps(d1)
 check("names only", "weird_acct" not in txt and "1234" not in txt and "Account A" in txt and "Zlarior 50K" in txt, txt[:300])
 check("no digits-only ids", not re.search(r'"[0-9]{4,}"', txt) and not re.search(r"(?<![\d.,$:-])\b\d{4}\b(?![\d.,])", re.sub(r'"(t|t_in|t_out|px|cf|banked|diff)":-?[\d.]+', "", txt)), txt[:400])
-check("4 windows", set(d1["totals"]) == {"today", "d7", "d30", "all"})
+check("5 windows", set(d1["totals"]) == {"today", "d7", "d30", "month", "all"})
+# night-holdclose: "month" = the ET calendar month (a close on the 30th of last month is not in it, today's is)
+_m_old = H.totals([{"t_out": int(datetime(2026, 11, 30, 12, tzinfo=H.ET).timestamp()), "out": "target", "diff": 50.0, "cf": 60.0},
+                   {"t_out": int(datetime(2026, 12, 2, 12, tzinfo=H.ET).timestamp()), "out": "stop", "diff": 20.0, "cf": -10.0}],
+                  datetime(2026, 12, 7, 12, tzinfo=H.ET).timestamp())
+check("month window", _m_old["month"]["n"] == 1 and _m_old["month"]["cost"] == 20.0 and _m_old["d30"]["n"] == 2, _m_old)
 old = H.merge([], H.build_rows(at(), flat_bars(T_OUT, et(12, 0)) + [(et(12, 0), 27110.0, 27060.0, 27100.0)], et(13, 0)))
 new = H.merge(old, H.build_rows(at(), [], et(14, 0)))
 check("settled row kept", new[0]["out"] == "target", new)

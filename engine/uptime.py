@@ -222,3 +222,36 @@ def view(U: dict | None, now: int | None = None, parts=None, days=KEEP_DAYS) -> 
         f"All parts up. 30 days: worst {worst['label']} {worst['uptime']:.1f}%" if worst else "No status samples yet")
     return {"v": VERSION, "t": now, "parts": rows, "incidents": inc[:40], "text": text, "level": "bad" if down else "good" if watched else None,
             "window": "weekdays 01:30-16:30 ET", "last_t": U.get("last_t")}
+
+
+def month_down(U: dict | None, now: int | None = None) -> dict | None:
+    """night-holdclose (2026-12-07): this ET calendar month's downtime inside the trading window, in hours, from the PC's own store
+    (logs/uptime_pc.json; pc_hook: "surface" = the bot running, "feed" = NinjaTrader's bars fresh while it runs).
+      win_h   window hours since the store's first sample this month (weekdays 01:30-16:30 ET, up to now)
+      off_h   window hours with NO sample at all (the PC off / asleep / the server down: win - surface watched; one beat covers <= 10 min)
+      bot_h   watched hours with the server up but the bot not running        feed_h  bot running, NinjaTrader's bars stale
+    None when the store has no sample this month. Never raises."""
+    try:
+        now = int(now or time.time())
+        D = (U or {}).get("days") or {}
+        m = _et(now).strftime("%Y-%m")
+        days = sorted(d for d in D if d.startswith(m))
+        if not days:
+            return None
+        sw = su = fw = fu = 0
+        for d in days:
+            s, f = (D[d] or {}).get("surface") or [0, 0], (D[d] or {}).get("feed") or [0, 0]
+            su, sw, fu, fw = su + s[0], sw + s[1], fu + f[0], fw + f[1]
+        win, d0 = 0, dt.date.fromisoformat(days[0])
+        end = _et(now)
+        x = d0
+        while x <= end.date():
+            if x.weekday() < 5:
+                a = dt.datetime(x.year, x.month, x.day, WIN[0] // 60, WIN[0] % 60, tzinfo=ET)
+                b = min(dt.datetime(x.year, x.month, x.day, WIN[1] // 60, WIN[1] % 60, tzinfo=ET), end)
+                win += max(0, (b - a).total_seconds())
+            x += dt.timedelta(days=1)
+        h = lambda s: round(max(0.0, s) / 3600.0, 1)          # noqa: E731
+        return {"m": m, "win_h": h(win), "off_h": h(win - sw), "bot_h": h(sw - su), "feed_h": h(fw - fu)}
+    except Exception:  # noqa: BLE001
+        return None

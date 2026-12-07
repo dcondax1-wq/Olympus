@@ -85,7 +85,7 @@ EXT_ORDER = ("rc", "ck", "bzl", "op", "rd", "fl", "brd", "life", "mf", "k7", "bo
 # "bzl" rides right after "ck" (research-blitzlab 2026-12-02): it is ~120 B (~400 B once graduated), and in its old place near the end the
 # full 2-part ext dropped it from 8 of 12 posts on 2026-12-02 (from 08:26 ET on, all of them): the cloud never saw BLITZ's forward count
 # and engine.blitz_grad decide (card_from_feed) could never find a graduation. tests.test_blitz_lane f4.
-EXT_LAST = ("pr", "bf", "glog", "bx", "upd")   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
+EXT_LAST = ("pr", "hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): hand-close $ + downtime this month, after pr (leftover room)   # pr: payout readiness (red-team wave-mffurules-rt 2026-12-02: no phone card reads it yet, so it takes only the room
                                   # the other blocks leave; placed before "glance" it pushed ap / ofp / kalshi_live / abl / sg out of the real 11-30 posts)
                                   # upd (w8-tgquiet 2026-12-03): the dashboard's Updates spot (engine/updates_feed.public: newest first,
                                   # <= 15 lines {t, lvl, k, txt}, an 'ok' line on top when nothing is wrong); cut to 8 / 4 / 2 / 1 lines.
@@ -630,6 +630,30 @@ def order_problems(root: str = ROOT, now=None) -> dict | None:
         return None
 
 
+def hold_block(root: str = ROOT, now=None, op=None) -> dict | None:
+    """night-holdclose (2026-12-07): the NQ home's "Hold or close?" + "Missed $" cards' numbers, ~120 bytes, no ids:
+      hc  [settled $, still-open $, n] of this ET month's hand closes (data/handclose.json totals.month, tools/handclose_cost.py;
+          + = the hand closes cost money vs the bot's own stop / target)
+      dn  engine/uptime.month_down of the PC's own uptime store (logs/uptime_pc.json): {m, win_h, off_h, bot_h, feed_h} + ref = the
+          order problems this month among the last ones per lane ("op")
+    None when neither is there. Never raises."""
+    try:
+        now = int(now or time.time())
+        out = {}
+        mo = _d(_d(read_json(os.path.join(root, "data", "handclose.json"), {})).get("totals")).get("month")
+        if isinstance(mo, dict) and mo.get("cost") is not None:
+            out["hc"] = [round(num(mo.get("cost")) or 0.0), round(num(mo.get("open_cost")) or 0.0), int(num(mo.get("n")) or 0)]
+        from engine import uptime as _up
+        dn = _up.month_down(read_json(os.path.join(root, "logs", "uptime_pc.json"), None), now)
+        if dn:
+            m0 = _up._et(now).replace(day=1, hour=0, minute=0, second=0, microsecond=0).timestamp()
+            dn["ref"] = sum(1 for v in _d(op).values() if isinstance(v, list) and v and (num(v[0]) or 0) >= m0)
+            out["dn"] = dn
+        return out or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, feed_problem=None) -> dict:
     """One look at the PC. Never raises. feed_problem() -> None (fresh) or why (tests pass a fake; default
     engine/go.feed_problem reads LE_BarFeed's files)."""
@@ -671,6 +695,7 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
     snap["nt_folder"] = _nt_folder(root, env)     # day-nttruth: NinjaTrader's own files for the "nt" block (None = the real folder, "" = none)
     snap["tpa_path"] = os.path.join(root, "data", "tp_alerts.jsonl")   # day-tpalert: the "your call" alerts log (week block)
     snap["op"] = order_problems(root, now)   # day-atlasmiss: the last order problem per NinjaTrader lane (ext block "op")
+    snap["hd"] = hold_block(root, now, snap.get("op"))   # night-holdclose: hand-close $ + downtime this month (ext block "hd", ~120 B)
     snap["alerts_pc"] = _telegram_on(root)
     snap["alert_bus"] = _bus_active()       # Telegram / Discord through engine/alert_bus (ALERTS_SETUP.bat): a route of its own
     try:                                    # self-heal (engine/self_heal.py, night-selfheal): fixed / needs you + what grows on disk, <= 300 bytes
@@ -953,6 +978,8 @@ def full(snap: dict) -> dict:
         out["life"] = life
     if isinstance(snap.get("op"), dict) and snap["op"]:   # day-atlasmiss: {lane: [t, reason]} the last order problem per lane (ext)
         out["op"] = snap["op"]
+    if isinstance(snap.get("hd"), dict) and snap["hd"]:   # night-holdclose: the NQ home's Hold or close? / Missed $ cards (ext, EXT_LAST)
+        out["hd"] = snap["hd"]
     if isinstance(snap.get("sh"), dict):     # self-heal's one line (engine/self_heal.read_tiny): rides an ext post, after EXT_ORDER
         out["sh"] = snap["sh"]
     try:                                     # day-atlasmiss: account B's position record + today's skip reasons (core, every post)
@@ -1355,6 +1382,8 @@ def _news_of(k, v):
                 row = {**row, "tr": [(x[:8] if isinstance(x, list) and len(x) >= 2 and x[1] is None else x) for x in row.get("tr") or []]}
             a.append(row)
         return {**{x: y for x, y in v.items() if x != "t"}, "a": a}
+    if k == "hd" and isinstance(v, dict):                     # night-holdclose: a new hand close is news; the downtime hours (they grow every
+        return {"hc": v.get("hc")}                            # run) never are (ntfy's day quota)
     if k == "board_trades" and isinstance(v, list):
         return [({x: y for x, y in t.items() if x not in LIVE_KEYS} if isinstance(t, dict) and (t.get("open") is True or str(t.get("exit") or "").upper() == "OPEN") else t)
                 for t in v]
