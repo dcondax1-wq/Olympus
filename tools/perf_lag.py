@@ -283,6 +283,8 @@ def main(argv=None):
     ap.add_argument("--before", help="A/B: a second site folder (e.g. the base commit's tools/web_public) measured right before each page "
                                      "of --site, so machine load hits both the same; writes --before-json too")
     ap.add_argument("--before-json")
+    ap.add_argument("--rounds", type=int, default=1, help="measure each page N times (A/B alternating) and keep each side's best idle-fps row: "
+                                                         "the machine's other load only ever makes a run slower")
     a = ap.parse_args(argv)
     from playwright.sync_api import sync_playwright
     srv, base = PB.serve(a.site)
@@ -290,12 +292,16 @@ def main(argv=None):
     rows, rows0 = [], []
     with sync_playwright() as pw:
         br = PB.launch(pw)
+        best = lambda x, y: y if (x is None or x.get("error") or (not y.get("error") and y.get("fps_idle", 0) > x.get("fps_idle", 0))) else x
         for p in [x for x in a.pages.split(",") if x]:
+            r0 = r = None
+            for _ in range(max(1, a.rounds)):
+                if base0:
+                    r0 = best(r0, measure(br, base0, p, a.cpu))
+                r = best(r, measure(br, base, p, a.cpu))
             if base0:
-                r0 = measure(br, base0, p, a.cpu)
                 rows0.append(r0)
                 print("before " + json.dumps({k: v for k, v in r0.items() if k not in ("loops", "timers", "chains", "chains_hidden")}), flush=True)
-            r = measure(br, base, p, a.cpu)
             rows.append(r)
             print(("after " if base0 else "") + json.dumps({k: v for k, v in r.items() if k not in ("loops", "timers", "chains", "chains_hidden")}), flush=True)
         br.close()

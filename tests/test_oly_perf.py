@@ -41,7 +41,17 @@ def read(p):
         return fh.read()
 
 
+# the heavy loops this branch moved onto the shared loop (day-olyperf): each must keep using OlyPerf (frame / raf) when it is there
+LOOPS = ["nq/cinema.js", "olympus/atmos3d.js", "olympus/stage3d.js", "olympus/dash3d-scenes.js", "olympus/homeworld.js", "trading/panelfx.js",
+         "kalshi/kalshi.js", "cities/agoramap.js", "cities/athens-entry.js", "cities/hellas-entry.js", "jarvis/globe.js", "brain/brain-scene.js", "nq/brainmind.js"]
+
+
 def test_static():
+    for rel in LOOPS:
+        t = read(os.path.join(WEB, rel))
+        check(f"a. {rel} rides OlyPerf's shared loop when perf.js is there", "OlyPerf" in t and re.search(r"\.(frame|raf)\(", t), rel)
+    hf = read(os.path.join(WEB, "olympus", "home-fx.js"))
+    check("a. olympus/home-fx.js holds its hero still on OlyPerf lite", "OlyPerf.on" in hf and "hero.still('oly-'" in hf)
     src = read(PERF)
     check("a. perf.js is small (< 16 kB) and has no import / CDN / fetch", len(src.encode()) < 16_000 and not re.search(r"\bimport\b|https?://|fetch\(", src),
           len(src.encode()))

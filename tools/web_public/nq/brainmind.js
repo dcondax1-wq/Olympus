@@ -91,7 +91,9 @@ function drawPipeList(P) {
 function pipeCanvas(P) {
   const cv = $('mPipe'); if (!cv || !cv.getContext) return;
   const box = cv.parentElement, W = Math.max(280, box.clientWidth), H = Math.round(Math.min(560, Math.max(380, W * 1.05)));
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // OlyPerf tiers: full = 60 fps; lite = the same flow at ~30 fps (cheap now); off (or OLYMPUS lite) = one still frame
+  const PF = window.OlyPerf, lite = () => LITE || !!(PF && PF.tier === 'off'), half = () => !!(PF && PF.tier === 'lite');
+  const dpr = Math.min(2, window.devicePixelRatio || 1, PF ? PF.dpr() : 9);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = `${H}px`;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const top = 46, bot = H - 54, n = STATIONS.length, cx = W / 2;
@@ -106,8 +108,19 @@ function pipeCanvas(P) {
   const latest = P.latest.map((r) => ({ ...r, i: STATIONS.findIndex((s) => s.step === r.step) })).filter((r) => r.i >= 0);
   const per = {}; for (const r of latest) { r.k = per[r.i] = (per[r.i] || 0) + 1; }      // the k-th orb at its gate, spread round the ring
 
-  function frame(t) {
-    g.clearRect(0, 0, W, H);
+  // day-olyperf: the tube, the quiet rings and the words never move: drawn ONCE into a layer (same pixels), each frame copies it; the
+  // particles' glow comes from small pre-blurred sprites (shadowBlur on ~100 shapes a frame was the page's lag); same look
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr)); const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, x]; };
+  const SPR = {};
+  const sprite = (col, r, blur) => {
+    const k = col + '|' + r + '|' + blur; if (SPR[k]) return SPR[k];
+    const pad = Math.ceil(r + blur * 1.5), [c, x] = mk(pad * 2, pad * 2);
+    x.beginPath(); x.arc(pad, pad, r, 0, Math.PI * 2); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = blur; x.fill();
+    return (SPR[k] = { c, pad });
+  };
+  let layer = null;
+  function bake() { const [c, x] = mk(W, H); layer = c; paintStatic(x); }
+  function paintStatic(g) {
     // the tube: rings at each station + the glowing walls
     for (let k = 0; k < 2; k++) {
       g.beginPath();
@@ -117,49 +130,70 @@ function pipeCanvas(P) {
     }
     STATIONS.forEach((st, i) => {
       const y = yOf(i), w = wOf(y), live = P.live === i, taken = st.step === 8;
-      g.beginPath(); g.ellipse(cx, y, w, w * 0.22, 0, 0, Math.PI * 2);
-      g.strokeStyle = taken ? 'rgba(119,219,137,.9)' : live ? 'rgba(241,193,75,.95)' : 'rgba(157,89,238,.55)';
-      g.lineWidth = live || taken ? 2.4 : 1.3; g.shadowColor = taken ? '#77db89' : live ? '#f1c14b' : '#9d59ee'; g.shadowBlur = live ? 22 + 8 * Math.sin(t / 300) : 10; g.stroke(); g.shadowBlur = 0;
+      if (!live) {        // the live ring pulses: drawn each frame in frame()
+        g.beginPath(); g.ellipse(cx, y, w, w * 0.22, 0, 0, Math.PI * 2);
+        g.strokeStyle = taken ? 'rgba(119,219,137,.9)' : 'rgba(157,89,238,.55)';
+        g.lineWidth = taken ? 2.4 : 1.3; g.shadowColor = taken ? '#77db89' : '#9d59ee'; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+      }
       g.fillStyle = taken ? '#77db89' : live ? '#f1c14b' : '#dacbf0'; g.font = `${taken ? 700 : 600} 12px system-ui, sans-serif`; g.textAlign = 'left';
       const n = P.cnt[st.step] || 0;
       g.fillText(taken ? `TAKEN ${n.toLocaleString('en-US')}` : st.gate, 10, y - 4);
       if (!taken) { g.fillStyle = 'rgba(169,156,194,.9)'; g.font = '12px system-ui, sans-serif'; g.fillText(`-${n.toLocaleString('en-US')}`, 10, y + 11); }
       if (live) { g.fillStyle = '#f1c14b'; g.font = '700 12px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('NOW', W - 10, y - 4); }
     });
+    g.fillStyle = 'rgba(218,203,240,.9)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(`${(P.total || 0).toLocaleString('en-US')} setups since 2021 enter here`, cx, 18);
+  }
+  let lastT = 0;
+  function frame(t) {
+    S.raf = 0;
+    if (lastT && half() && t - lastT < 30 && !document.hidden) { S.raf = next(frame); return; }
+    const L = lite(), dtk = lastT ? Math.min(3, (t - lastT) / 16.67) : 1; lastT = t;     // motion per 60 Hz frame, whatever the frame rate
+    if (!layer) bake();
+    g.clearRect(0, 0, W, H);
+    g.drawImage(layer, 0, 0, W, H);
+    if (P.live != null && P.live >= 0 && P.live < n) {
+      const y = yOf(P.live), w = wOf(y);
+      g.beginPath(); g.ellipse(cx, y, w, w * 0.22, 0, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(241,193,75,.95)'; g.lineWidth = 2.4; g.shadowColor = '#f1c14b'; g.shadowBlur = 22 + 8 * Math.sin(t / 300); g.stroke(); g.shadowBlur = 0;
+    }
     // particles
     for (const p of S.parts) {
       const yStop = yOf(p.i);
-      if (!REDUCE && !LITE) {
-        if (p.y < yStop) p.y += p.v * 1.4;
-        else if (STATIONS[p.i].step === 8) { p.life -= 0.02; }
-        else { p.out += 0.9; p.life -= 0.016; }
-        p.a += 0.02;
+      if (!REDUCE && !L) {
+        if (p.y < yStop) p.y += p.v * 1.4 * dtk;
+        else if (STATIONS[p.i].step === 8) { p.life -= 0.02 * dtk; }
+        else { p.out += 0.9 * dtk; p.life -= 0.016 * dtk; }
+        p.a += 0.02 * dtk;
       } else if (p.y > yStop) p.y = yStop;
       const w = wOf(Math.min(Math.max(p.y, top), bot));
       const x = cx + Math.cos(p.a) * w * p.r + (p.out ? (Math.cos(p.a) >= 0 ? 1 : -1) * p.out * 1.6 : 0);
       const y = p.y + Math.sin(p.a) * w * 0.22 * p.r;
       const taken = STATIONS[p.i].step === 8 && p.y >= yStop;
       g.globalAlpha = Math.max(0, Math.min(1, p.life)) * (p.y < top ? 0.3 : 1);
-      g.beginPath(); g.arc(x, y, taken ? 2.8 : 1.8, 0, Math.PI * 2);
-      g.fillStyle = taken ? '#77db89' : p.out ? 'rgba(239,154,154,.9)' : '#c9a7ff'; g.shadowColor = g.fillStyle; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
+      const sp = sprite(taken ? '#77db89' : p.out ? 'rgba(239,154,154,.9)' : '#c9a7ff', taken ? 2.8 : 1.8, 8);
+      g.drawImage(sp.c, x - sp.pad, y - sp.pad, sp.pad * 2, sp.pad * 2);
       g.globalAlpha = 1;
       if (p.life <= 0) Object.assign(p, spawn());
     }
     // the latest analysed session's setups, parked at the gate that stopped them (gold orbs)
     latest.forEach((r, k) => {
-      const m = per[r.i], ang = Math.PI * (0.15 + 0.7 * ((r.k - 0.5) / m)) + (REDUCE || LITE ? 0 : t / 9000);
+      const m = per[r.i], ang = Math.PI * (0.15 + 0.7 * ((r.k - 0.5) / m)) + (REDUCE || L ? 0 : t / 9000);
       const w = wOf(yOf(r.i)), x = cx - Math.cos(ang) * w * 0.82, y = yOf(r.i) + Math.sin(ang) * w * 0.22 * 0.82;
       g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fillStyle = '#f1c14b'; g.shadowColor = '#f1c14b'; g.shadowBlur = 16 + (REDUCE ? 0 : 6 * Math.sin(t / 400 + k)); g.fill(); g.shadowBlur = 0;
       g.fillStyle = '#000'; g.font = '700 7px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(r.side[0], x, y + 2.5);
     });
-    g.fillStyle = 'rgba(218,203,240,.9)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
-    g.fillText(`${(P.total || 0).toLocaleString('en-US')} setups since 2021 enter here`, cx, 18);
     S.drawn++;
-    if (!REDUCE && !LITE && !document.hidden) S.raf = requestAnimationFrame(frame);
+    if (!REDUCE && !L && !document.hidden) S.raf = next(frame);
   }
-  cancelAnimationFrame(S.raf);
+  // the shared loop (olympus/perf.js): no frame while hidden or while the funnel is off screen; plain rAF without it
+  const next = (f) => (PF && PF.frame ? PF.frame(f, cv) : requestAnimationFrame(f));
+  const cancel = (r) => { if (typeof r === 'function') r(); else if (r) cancelAnimationFrame(r); };
+  cancel(S.raf); S.raf = 0;
   if (!P.F) { g.clearRect(0, 0, W, H); return; }
-  S.raf = requestAnimationFrame(frame);
+  S.kick = () => { if (!S.raf && !document.hidden) S.raf = next(frame); };
+  if (PF && !S.perfHooked) { S.perfHooked = true; PF.on(() => { if (S.kick) S.kick(); }); }
+  S.raf = next(frame);                                // back from a hidden tab: boot()'s visibilitychange redraws (drawPipe)
 }
 function drawPipe() {
   const P = pipeData();
@@ -296,7 +330,7 @@ function tick(force) {
 async function boot() {
   try { if (matchMedia('(min-width: 1100px)').matches) $('mPipeDet').open = true; } catch (_) { /* phone: folded */ }
   S.learn = await getJSON('../brain/learn.json');
-  setInterval(() => tick(false), 1000);
+  setInterval(() => { if (!document.hidden) tick(false); }, 1000);   // nothing to follow while the tab is hidden
   try {                                                // brain.js redraws (the PC's report arrived, a bot switch): follow at once
     const mo = new MutationObserver(() => tick(false));
     for (const id of ['bStatus', 'bNow', 'brainH']) { const e = $(id); if (e) mo.observe(e, { childList: true, characterData: true, subtree: true }); }

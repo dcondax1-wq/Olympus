@@ -94,6 +94,8 @@ def test_page():
             p.clock.set_fixed_time(dt.datetime.fromtimestamp(T.NOW, dt.timezone.utc))
             open_brain(p)
             p.wait_for_function("document.querySelector('#bStatus').textContent.startsWith('From your PC') && document.querySelectorAll('#mNowBody .mnrow').length === 2", timeout=30000)
+            # day-olyperf: the funnel rides OlyPerf's shared loop, which draws nothing while the canvas is off screen: look at it first
+            p.evaluate("document.getElementById('mPipe').scrollIntoView({block: 'center'})")
             p.wait_for_timeout(1200)
             s = p.evaluate(SNAP)
             p.wait_for_timeout(600)
