@@ -1,5 +1,12 @@
 # LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
+## Third landing (17:05): perf.js p3 (after land-x bb6573c26)
+
+`olympus/perf.js` p3: on lite / off, btn3d's idle coin spin (`.b3d-spin`, the gate-nav icon now on nq/live) rests. It is an SVG
+turned on Y, repainted every frame: ~300 ms/s of GPU on nq/live (land-x vs pc base: live's GPU +34% idle; with the coin resting
+lite drops below base). Full tier unchanged. BUMP: every `perf.js?v=p2` -> `?v=p3` (bump_versions.py does it from the file
+change; no loader is edited here on purpose). `tests/test_oly_perf.py` checks the coin: spins on full, rests on lite (48/48).
+
 ## Second landing (tonight): what changed after 381c116e9 (already in land-x / the 14:00 landing)
 
 1. `tools/web_public/sw.js`: cache `le-public-v264` -> next free (bump tool), and add `olympus/perf.js` to the SHELL / precache list:
