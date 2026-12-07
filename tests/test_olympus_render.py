@@ -267,7 +267,7 @@ def jarvis_gpu(br, origin, fx):
     p = ctx.new_page()
     errs: list = []
     p.on("pageerror", lambda e: errs.append(str(e)))
-    p.goto(origin + "/jarvis/")
+    p.goto(origin + "/jarvis/" + ("?oly-tier=full" if fx == "high" else ""))   # lead 12-07: OlyPerf p3 calls a 4-core non-Apple box lite (an iPhone is exempt); "high" measures the full-tier GPU budget
     if fx == "low":                                    # DESIGN 2026-11-21: effects Low builds no 3D sky at all (the poster stays)
         p.wait_for_function("() => window.__jarvisBackdrop && __jarvisBackdrop.state === 'off'", timeout=60000)
         p.wait_for_timeout(int(BK.limit_ms(2500, "gpu settle")))
