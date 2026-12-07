@@ -44,6 +44,7 @@ html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-vis > .b3d-ring.b3d-prop { a
 
 /* icons: a coin turn now and then (only the <= 10 the script marks), a full flip on a tap. `rotate` composes with any transform the page has */
 html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-spin.b3d-vis { animation: b3d-coin 8s var(--b3d-delay, 0s) cubic-bezier(.45, 0, .2, 1) infinite; }
+.gn-go .b3d-spin.b3d-vis { animation-iteration-count: 1; }   /* lead 2026-12-07: the gate-nav coin turns once, then rests (an idle spin repainted every frame: ~300 ms/s GPU on nq/live) */
 @keyframes b3d-coin { 0%, 80% { rotate: y 0deg; } 100% { rotate: y 360deg; } }
 html:is([data-b3d="ultra"], [data-b3d="high"]) .b3d-flip { animation: b3d-flip .75s var(--b3d-spring) !important; }
 @keyframes b3d-flip { from { rotate: y 0deg; } to { rotate: y 360deg; } }

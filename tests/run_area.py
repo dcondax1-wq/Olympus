@@ -797,6 +797,11 @@ AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_ac
 AREAS["nq"].append("dash_core")   # DASH v7 2026-12-03: the Core supercomputer (nq/x-core.js, lab-core.html, core.json from tools/core_build.py)
 
 AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry + decay bands (~30 s, no data needed)
+AREAS["factory"].append("registry")          # day-ascC 2026-12-07: tools/factory/run.py --registry appends one row per card
+AREAS["pc"] += ["history_scan", "roll_report", "state_budget"]   # day-ascD 2026-12-07: secrets/PII history scan, Dec 10 roll report, STATE size tool
+AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS cloud revive (--seed-url, published:true)
+AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
 
 
 if __name__ == "__main__":
