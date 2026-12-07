@@ -325,6 +325,7 @@
       + '. Page drawn ' + X.clock(now) + ' ET.';
     window.MFFU_PAGE.last = r;
     window.MFFU_PAGE.ready = true;
+    try { window.dispatchEvent(new CustomEvent('mffu:load')); } catch (e) { /* old browser: the vault (vault3d.js) reads MFFU_PAGE.last itself */ }
   }
 
   window.MFFU_PAGE = { load, last: null, ready: false, payday: null, forecast: null };

@@ -1,0 +1,47 @@
+/* OLYMPUS STAGE 3D (night-dash3dA 2026-12-07): the canvases and labels of the dashboard scenes (olympus/stage3d.js). OLYMPUS NIGHT:
+   black, violet #9d59ee, gold #f1c14b, mint #77db89. Loaded after the page with the kit; every box already has its height in the page. */
+.s3d-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.s3d-lb { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font: 600 .75rem/1.2 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; color: #f3ece0; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .9); will-change: transform; }
+
+/* Home: the temples over the 6 tiles (gate/temple3d.js); the overlay takes no touches, the tiles stay links */
+.gt3d { position: absolute; z-index: 4; pointer-events: none; }
+html.gt3d-on #arenas .g-arena .g-aic { background: transparent !important; border-color: transparent !important; box-shadow: none !important; color: transparent !important; }
+
+/* Money: the vault (business/vault3d.js) */
+.mv3d-stage { position: relative; height: 230px; overflow: hidden; border-radius: 14px;
+  background: radial-gradient(80% 90% at 50% 45%, rgba(157, 89, 238, .22), rgba(5, 3, 8, 0) 70%), #050308; }
+.mv3d-nm { color: #cfc4b2; font-weight: 500; font-size: .6875rem; }
+.mv3d-bl { color: #f3ece0; font-size: .8125rem; }
+.mv3d-bl.near { color: #f1c14b; }
+.mv3d-cap { min-height: 2.6em; margin: 8px 2px 0; }
+.mv3d-flat { position: absolute; inset: 12px 12px 8px; display: flex; gap: 8px; align-items: flex-end; }
+.mv3d-bar { flex: 1 1 0; min-width: 44px; height: 100%; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px;
+  padding: 0 0 4px; background: rgba(157, 89, 238, .06); border: 1px solid rgba(157, 89, 238, .3); border-radius: 10px; color: #f3ece0; font: inherit; cursor: pointer; }
+.mv3d-bar i { display: block; width: 60%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #c9a6ff, #9d59ee); }
+.mv3d-bar.f i { background: linear-gradient(180deg, #a8f0b6, #77db89); }
+.mv3d-bar.near { border-color: #f1c14b; }
+.mv3d-bar b { font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.mv3d-bar small { font-size: .6875rem; color: #cfc4b2; text-align: center; }
+
+/* Kalshi: the K8 orb (kalshi/k8orb3d.js) takes over kalshi.js's 2D orb canvas */
+.k8fx[data-s3d="3d"] #k8fx-c { visibility: hidden; }
+.k3d-lb { font-size: .6875rem; padding: 1px 6px; border-radius: 8px; background: rgba(5, 3, 8, .55); }
+.k3d-lb.w { color: #a8f0b6; } .k3d-lb.l { color: #ffb0b8; } .k3d-lb.o { color: #dacbf0; } .k3d-lb.sk { color: #a89c88; }
+.k3d-msg { color: #cfc4b2; }
+#k8top-legs li.k3d-hl { outline: 2px solid #f1c14b; outline-offset: 2px; border-radius: 8px; }
+
+/* NQ: the deck strip above the last trades (nq/deck3d.js) */
+.nqd3-stage { position: relative; height: 220px; overflow: hidden; border-radius: 14px;
+  background: radial-gradient(80% 90% at 50% 55%, rgba(157, 89, 238, .2), rgba(5, 3, 8, 0) 70%), #050308; }
+.nqd3-lb { font-size: .6875rem; color: #cfc4b2; }
+.nqd3-cap { min-height: 2.6em; margin: 8px 2px 0; }
+.nqd3-flat { position: absolute; inset: 10px; display: flex; gap: 4px; align-items: center; }
+.nqd3-bar { flex: 1 1 0; min-width: 24px; height: 100%; min-height: 44px; display: flex; flex-direction: column; padding: 0; background: none; border: 0; cursor: pointer; }
+.nqd3-bar span { flex: 1 1 50%; display: flex; justify-content: center; align-items: flex-end; }
+.nqd3-bar span + span { align-items: flex-start; border-top: 1px solid rgba(157, 89, 238, .35); }
+.nqd3-bar i { display: block; width: 70%; border-radius: 4px 4px 0 0; background: #77db89; }
+.nqd3-bar.neg i { background: #ff5d6c; border-radius: 0 0 4px 4px; }
+#trades li.d3-hl { outline: 2px solid #f1c14b; outline-offset: 2px; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .s3d-lb { transition: none; } }

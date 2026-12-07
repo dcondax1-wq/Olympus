@@ -131,6 +131,11 @@ def test_static():
 
 
 # ------------------------------------------------------------------------------------------------ b. the catalog
+    g3 = AK.read(os.path.join(AK.WEB, "gate", "temple3d.js"))
+    check("a. dash3d: the 6 tiles' 3D temples (gate/temple3d.js on olympus/stage3d.js) load after the load event, ES5, read only (no fetch / storage), an overlay without taps",
+          g3 and "gate/temple3d.js?v=" in html and "fetch(" not in g3 and "localStorage" not in g3 and "=>" not in strip_comments(g3) and "pointer-events: none" in AK.read(os.path.join(AK.WEB, "olympus", "stage3d.css")))
+
+
 def test_catalog():
     C = catalog()
     if C is None:

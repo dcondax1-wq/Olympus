@@ -248,3 +248,13 @@ function renderProp(p) {
 })().catch((e) => { READY = true; lift(); try { $('status').textContent = 'Something went wrong: ' + (e && e.message ? e.message : e); } catch (_) { /* no status line */ } });
 // day-arenas 2026-11-20: tell the kit the page is drawn, so the loading veil lifts at once (it waited its full 12 s before: no ready() call)
 function lift() { try { const O = window.OLYMPUS; if (O && typeof O.ready === 'function') O.ready(); } catch (_) { /* no kit */ } }
+// night-dash3dA 2026-12-07: the 3D vault (#vault3d: olympus/stage3d.js + vault3d.js, which draws dashkit's cockpit model), after the page has loaded
+function vault3d() {
+  setTimeout(() => {
+    const d = document, l = d.createElement('link'), a = d.createElement('script');
+    l.rel = 'stylesheet'; l.href = '../olympus/stage3d.css?v=1'; d.head.appendChild(l);
+    a.src = '../olympus/stage3d.js?v=1'; a.onload = a.onerror = () => { const b = d.createElement('script'); b.src = 'vault3d.js?v=1'; d.body.appendChild(b); };
+    d.body.appendChild(a);
+  }, 250);
+}
+if (document.readyState === 'complete') vault3d(); else addEventListener('load', vault3d);

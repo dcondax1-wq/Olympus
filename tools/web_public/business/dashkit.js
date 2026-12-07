@@ -153,6 +153,8 @@
     const d = await W.load({ site: '../', cached });
     box.replaceChildren();
     const m = d.m;
+    window.MONEY_DASH.last = m || { accounts: [] };   // night-dash3dA: the 3D vault (vault3d.js) draws the SAME model, never a 2nd read
+    try { window.dispatchEvent(new CustomEvent('money:accounts')); } catch (_) { /* old browser */ }
     const kind = !m ? 'OFFLINE' : m.src === 'PC' ? (m.stale ? 'STALE' : 'LIVE') : m.src === 'SITE' ? 'PAPER' : 'CACHED';   // STALE = the PC's post is over 20 min old
     head(box, 'Your accounts now', kind, m && m.t ? ago(d.now - m.t) : '', m ? m.pc.label + (m.src === 'PC' ? ' · from your PC' : '') : '');
     if (!m || !m.accounts.length) { empty(box, 'No account numbers yet: the PC has not posted and the site has none.'); return; }

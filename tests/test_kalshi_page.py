@@ -390,6 +390,9 @@ def part_a():
     html = open(os.path.join(KS, "index.html"), encoding="utf-8").read()
     js = open(os.path.join(KS, "kalshi.js"), encoding="utf-8").read()
     css = open(os.path.join(KS, "kalshi.css"), encoding="utf-8").read()
+    k3 = open(os.path.join(KS, "k8orb3d.js"), encoding="utf-8").read() if os.path.exists(os.path.join(KS, "k8orb3d.js")) else ""
+    check("a. dash3d: the K8 orb in real 3D (k8orb3d.js on olympus/stage3d.js, added after the load event) reads kalshi.js's legs (KALSHI_K8, 'kalshi:k8'); the 2D orb stays the fallback and stops drawing under it",
+          k3 and "k8orb3d.js?v=" in html and "addEventListener('load'" in html and "new CustomEvent('kalshi:k8')" in js and "getAttribute('data-s3d') === '3d'" in js and "fetch(" not in k3)
     sw = open(os.path.join(KS, "sw.js"), encoding="utf-8").read()
     code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
     check("a. the page keeps #body and #sub, loads kalshi.css + kalshi.js (versioned)",
