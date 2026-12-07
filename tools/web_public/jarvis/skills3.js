@@ -93,15 +93,24 @@ export function createV3(c) {
       return { name: pickS(a, ['name', 'agent', 'id', 'who', 'title'], 40), job: pickS(a, ['job', 'task', 'what', 'work', 'doing', 'brief', 'summary'], 140), status: pickS(a, ['status', 'state', 'phase'], 30).replace(/_/g, ' '), commit: msg.replace(/^[0-9a-f]{7,40}\s+/i, ''), ms };
     }).filter((r) => r.name && (r.job || r.status || r.commit));
   }
+  const AGENTS_FRESH_MS = 24 * 3600 * 1000, dayOf = (ms) => (ms != null && Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : '');
   async function agentsReply(now) {
     let got = null; try { got = typeof c.getAgents === 'function' ? await c.getAgents() : null; } catch (_) { got = null; }
     const rows = got && got.data ? agentRows(got.data) : [];
     if (!rows.length) return { ...c.MISSING('who is building what', 'ergasterion/builders.json (and the bundled jarvis/agents-now.json)'), intent: 'agents' };
-    const t = J.fileTime(isObj(got.data) ? got.data : null, got.at), src = `${got.file}, ${J.agoText(t, now)}`;
+    // ASC-072: an activity answer always carries the file's own date; with no date, or older than 24 h, it is not "working now"
+    const t = J.fileTime(isObj(got.data) ? got.data : null, null), day = dayOf(t), fresh = t != null && now - t <= AGENTS_FRESH_MS, src = `${got.file}, ${t != null ? J.agoText(t, now) : 'no date in the file'}`;
+    if (!fresh) {
+      const txt = t == null ? `No live agent list: ${got.file} carries no date, so I won't say who is working now.`
+        : `No live agent list: the last one I have is as of ${day} (${J.agoText(t, now)}), so I won't say who is working now.`;
+      const lines = [txt, 'Ergasterion shows the current builders when the PC publishes them.', 'From ' + src + '.'];
+      dlg.note({ intent: 'agents', args: {}, entity: 'agents', link: { open: 'ergasterion' }, text: lines.join('\n') }, now);
+      return c.reply(lines.join('\n'), { intent: 'agents', agents: [], stale: true, asof: day || null, sources: [src], speak: txt });
+    }
     const busy = rows.filter((r) => /work|build|run|busy|active|progress|test/i.test(r.status)).length;
-    const lines = [`${rows.length} ${rows.length === 1 ? 'agent' : 'agents'}${busy ? `, ${busy} working now` : ''}:`].concat(rows.slice(0, 12).map((r) => `• ${r.name}: ${r.job || 'no job written down'}${/[.!?]$/.test(r.job) || !r.job ? '' : '.'}${r.status ? ' Status: ' + r.status + '.' : ''}${r.commit ? ` Last commit: "${r.commit}"${r.ms ? ' (' + J.agoText(r.ms, now) + ')' : ''}.` : ' No commit yet.'}`), rows.length > 12 ? [`…and ${rows.length - 12} more in Ergasterion.`] : [], [got.file === 'jarvis/agents-now.json' ? 'This is the copy bundled at the last site build, so it can be behind.' : '', 'From ' + src + '.']).filter(Boolean);
+    const lines = [`As of ${day}: ${rows.length} ${rows.length === 1 ? 'agent' : 'agents'}${busy ? `, ${busy} working now` : ''}:`].concat(rows.slice(0, 12).map((r) => `• ${r.name}: ${r.job || 'no job written down'}${/[.!?]$/.test(r.job) || !r.job ? '' : '.'}${r.status ? ' Status: ' + r.status + '.' : ''}${r.commit ? ` Last commit: "${r.commit}"${r.ms ? ' (' + J.agoText(r.ms, now) + ')' : ''}.` : ' No commit yet.'}`), rows.length > 12 ? [`…and ${rows.length - 12} more in Ergasterion.`] : [], [got.file === 'jarvis/agents-now.json' ? 'This is the copy bundled at the last site build, so it can be behind.' : '', 'From ' + src + '.']).filter(Boolean);
     dlg.note({ intent: 'agents', args: {}, entity: 'agents', link: { open: 'ergasterion' }, text: lines.join('\n') }, now);
-    return c.reply(lines.join('\n'), { intent: 'agents', agents: rows, sources: [src], speak: `${rows.length} agents${busy ? ', ' + busy + ' working now' : ''}. ${rows.slice(0, 3).map((r) => r.name + (r.job ? ': ' + r.job : '')).join('. ')}.` });
+    return c.reply(lines.join('\n'), { intent: 'agents', agents: rows, sources: [src], speak: `As of ${day}, ${rows.length} agents${busy ? ', ' + busy + ' working now' : ''}. ${rows.slice(0, 3).map((r) => r.name + (r.job ? ': ' + r.job : '')).join('. ')}.` });
   }
 
   // ------------------------------------------------------------------------------------------------ the people (docs/PERSONA_API.md)
@@ -119,7 +128,7 @@ export function createV3(c) {
     try { got = typeof c.getAgents === 'function' ? await c.getAgents() : null; } catch (_) { got = null; }
     const rows = got && got.data ? agentRows(got.data) : [];
     const builders = rows.map((r) => ({ id: 'builder:' + norm(r.name).replace(/ /g, '-'), name: r.name, title: r.job, kind: 'builder', app: 'ergasterion' }));
-    return { k: k && kl.length ? k : null, list: buildRoster([kl, isObj(pj) ? pj.people : null, builders, PEOPLE_FALLBACK]), rows, got };
+    return { k: k && kl.length ? k : null, list: buildRoster([kl, isObj(pj) ? pj.people : null, builders, PEOPLE_FALLBACK]), rows, got, pjDay: isObj(pj) ? dayOf(J.fileTime(pj, null)) : '' };
   }
   const talkAction = (p) => ({ label: 'Talk to ' + p.name, open: 'people', id: p.id });
   const hallLink = (p) => { const known = c.appsList().map((a) => a.id); return { open: !known.length || known.includes('symposium') ? 'symposium' : (p && p.app && known.includes(p.app) ? p.app : 'ergasterion') }; };
@@ -127,7 +136,7 @@ export function createV3(c) {
     const R = await people(), k = R.k;
     if (a.type === 'list') {
       const by = {}; for (const p of R.list) (by[p.kind || 'other'] || (by[p.kind || 'other'] = [])).push(p.name);
-      const lines = [`You can talk to ${R.list.length} ${R.list.length === 1 ? 'person' : 'people'}:`].concat(Object.keys(by).map((kd) => `${PEOPLE_KIND[kd] || 'Others'}: ${by[kd].slice(0, 14).join(', ')}${by[kd].length > 14 ? ', and ' + (by[kd].length - 14) + ' more' : ''}.`), [k ? 'Say "talk to" and a name, or "stand-up" for one line from each.' : 'Say "talk to" and a name. ' + SYMPOSIUM]);
+      const lines = [`You can talk to ${R.list.length} ${R.list.length === 1 ? 'person' : 'people'}:`].concat(Object.keys(by).map((kd) => `${PEOPLE_KIND[kd] || 'Others'}: ${by[kd].slice(0, 14).join(', ')}${by[kd].length > 14 ? ', and ' + (by[kd].length - 14) + ' more' : ''}.`), [R.pjDay ? `Roster file as of ${R.pjDay}.` : '', k ? 'Say "talk to" and a name, or "stand-up" for one line from each.' : 'Say "talk to" and a name. ' + SYMPOSIUM].filter(Boolean));
       dlg.note({ intent: 'people', args: {}, entity: 'roster', link: hallLink(), text: lines.join('\n') }, now);
       return c.reply(lines.join('\n'), { intent: 'people', people: R.list.map((p) => ({ id: p.id, name: p.name, title: p.title, kind: p.kind })), kit: !!k, speak: `You can talk to ${R.list.length} people. ${R.list.slice(0, 5).map((p) => p.name).join(', ')}, and more on screen.` });
     }
@@ -155,8 +164,8 @@ export function createV3(c) {
       dlg.note({ intent: 'people', args: {}, entity: p.id, link: hallLink(p), text }, now);
       return c.reply(text, { intent: 'people', person: { id: p.id, name: p.name, title: p.title, kind: p.kind }, action: talkAction(p), kit: true, sources: src, followups: ans && Array.isArray(ans.followups) ? ans.followups.filter((s) => typeof s === 'string').slice(0, 4) : undefined });
     }
-    const row = R.rows.find((r) => r.name === p.name);
-    const lines = [row ? `${p.name}: ${row.job || 'no job written down'}${/[.!?]$/.test(row.job) || !row.job ? '' : '.'}${row.status ? ' Status: ' + row.status + '.' : ''}${row.commit ? ` Last commit: "${row.commit}"${row.ms ? ' (' + J.agoText(row.ms, now) + ')' : ''}.` : ''}` : `${p.name}: ${p.title || 'one of the workers'}${/[.!?]$/.test(p.title) || !p.title ? '' : '.'}`,
+    const row = R.rows.find((r) => r.name === p.name), gt = R.got && isObj(R.got.data) ? J.fileTime(R.got.data, null) : null;
+    const lines = [row ? `${p.name}: ${row.job || 'no job written down'}${/[.!?]$/.test(row.job) || !row.job ? '' : '.'}${gt != null && now - gt <= AGENTS_FRESH_MS ? (row.status ? ' Status: ' + row.status + '.' : '') : ''}${row.commit ? ` Last commit: "${row.commit}"${row.ms ? ' (' + J.agoText(row.ms, now) + ')' : ''}.` : ''} As of ${dayOf(gt) || 'an unknown date'}${gt != null && now - gt <= AGENTS_FRESH_MS ? '' : ' (no live status: that list is old)'}.` : `${p.name}: ${p.title || 'one of the workers'}${/[.!?]$/.test(p.title) || !p.title ? '' : '.'}`,
       `I can only read ${row ? 'the agents file' : 'the roster'} here, so I will not answer for ${p.name}. ${SYMPOSIUM}`, row && R.got ? `From ${R.got.file}.` : ''].filter(Boolean);
     dlg.note({ intent: 'people', args: {}, entity: p.id, link: hallLink(p), text: lines.join('\n') }, now);
     return c.reply(lines.join('\n'), { intent: 'people', person: { id: p.id, name: p.name, title: p.title, kind: p.kind }, action: talkAction(p), kit: false, sources: row && R.got ? [R.got.file] : [] });
