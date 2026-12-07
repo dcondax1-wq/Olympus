@@ -27,7 +27,8 @@ RES: list = []
 # pages wired to OlyPerf in this branch: perf.js must come before their effect scripts
 WIRED = ["business/index.html", "business/accounts.html", "planner/index.html", "trading/index.html", "nq/index.html", "jarvis/index.html", "kalshi/index.html", "cities/index.html", "brain/index.html", "atlas/index.html",
          "business/mffu.html", "nq/brains.html", "nq/brain.html", "nq/live.html", "nq/accounts.html", "nq/orderflow.html", "nq/pchealth.html"]
-LAST = [os.path.join(ROOT, "scratch", "perf_lag_after.json"), os.path.join(ROOT, "tools", "perf_lag_last.json")]
+LAST = [os.path.join(ROOT, "scratch", "perf_lag_after.json"), os.path.join(ROOT, "docs", "perf", "perf_lag_after.json")]
+LIVE = ["business/mffu.html", "kalshi/"]      # the two pages that ran a 60/s loop while hidden on the base (re-measured live)
 
 
 def check(name, ok, info=""):
@@ -186,15 +187,30 @@ def test_browser():
 
 
 def test_budget():
-    """c. the last perf_lag sweep: no page runs rAF while hidden"""
+    """c. no measured page runs rAF while hidden: the last perf_lag sweep (json) + a live run of LIVE (tools/perf_lag.py, iPhone 13, CPU x4)"""
     p = next((x for x in LAST if os.path.isfile(x)), None)
-    if not p:
-        print("[SKIP] c. no perf_lag sweep json yet (python -X utf8 tools/perf_lag.py --json scratch/perf_lag_after.json)")
-        return
-    rows = json.load(open(p, encoding="utf-8"))
-    rows = rows.get("rows", rows) if isinstance(rows, dict) else rows
-    bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2]
-    check(f"c. no measured page runs a rAF loop while hidden ({os.path.relpath(p, ROOT)})", not bad, bad)
+    if p:
+        rows = json.load(open(p, encoding="utf-8"))
+        rows = rows.get("rows", rows) if isinstance(rows, dict) else rows
+        bad = [(r.get("page"), r.get("raf_hidden")) for r in rows if (r.get("raf_hidden") or 0) > 2]
+        check(f"c. the last sweep ({os.path.relpath(p, ROOT)}): no page runs a rAF loop while hidden", not bad and len(rows) >= 10, bad or len(rows))
+    else:
+        print("[SKIP] c. no perf_lag sweep json (python -X utf8 tools/perf_lag.py --json scratch/perf_lag_after.json)")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import perf_lag as L  # noqa: E402
+    import phone_budget as PB  # noqa: E402
+    from playwright.sync_api import sync_playwright
+    srv, base = PB.serve(WEB)
+    try:
+        with sync_playwright() as pw:
+            br = PB.launch(pw)
+            for page in LIVE:
+                r = L.measure(br, base, page, 4)
+                check(f"c. live: {page} runs no rAF loop while hidden and has no page error", not r.get("error") and (r.get("raf_hidden") or 0) <= 2
+                      and not r.get("errors"), {k: r.get(k) for k in ("error", "raf_hidden", "errors", "loops")})
+            br.close()
+    finally:
+        srv.shutdown()
 
 
 def main(argv):

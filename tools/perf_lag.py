@@ -14,6 +14,7 @@ service workers blocked; ?welcome=0&intro=0):
                    page reported hidden (document.hidden = true + visibilitychange: what a loop that honours hidden sees)
   loops            the scripts behind those rAF callbacks (file:line, sampled stacks)
   timers           setInterval < 10 s and setTimeout chains re-armed >= 3 times in the idle window (file:line, ms)
+  blur / anim      boxes (> 2000 px2) with backdrop-filter or a filter blur >= 10 px / CSS animations running at the end (CSS lag)
   heap_mb          JS heap after the run
 Read-only. The page list: PAGES below (Home, Jarvis, NQ + its dock tabs, MFFU, Kalshi, Cities, the brains, Atlas).
 """
@@ -185,7 +186,10 @@ def measure(br, base, page, cpu=4, query=PB.QUERY):
             return { lt: L.lt, gl: L.gl, glc: L.glc, iv: L.iv.map((x) => [x[1], x[2]]), js, css, bk, bn,
                      heap: performance.memory ? performance.memory.usedJSHeapSize : 0 }; }""")
         frames_data = all_frames(pg, "() => ({ canvas: document.querySelectorAll('canvas').length, gl: window.__lag ? window.__lag.gl : 0, "
-                                     "iv: window.__lag ? window.__lag.iv.map((x) => [x[1], x[2]]) : [], tier: window.OlyPerf ? OlyPerf.tier : '' })")
+                                     "iv: window.__lag ? window.__lag.iv.map((x) => [x[1], x[2]]) : [], tier: window.OlyPerf ? OlyPerf.tier : '', "
+                                     "blur: (() => { let n = 0; for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e); "
+                                     "if ((c.backdropFilter && c.backdropFilter !== 'none') || /blur\\(([1-9]\\d)/.test(c.filter || '')) { const r = e.getBoundingClientRect(); if (r.width * r.height > 2000) n++; } } return n; })(), "
+                                     "anim: document.getAnimations ? document.getAnimations().filter((a) => a.playState === 'running').length : 0 })")
         lts = data["lt"]
         end_load = nav["load"] + 3000
         row.update({
@@ -195,7 +199,7 @@ def measure(br, base, page, cpu=4, query=PB.QUERY):
             "js_kb": round(data["js"] / 1024), "css_kb": round(data["css"] / 1024), "block_kb": round(data["bk"] / 1024), "block_n": data["bn"],
             "gl": sum(f["gl"] for f in frames_data), "canvas": sum(f["canvas"] for f in frames_data), "frames": len(frames_data),
             "heap_mb": round(data["heap"] / 1048576, 1), "tier": (frames_data[0] or {}).get("tier", "") if frames_data else "",
-            "errors": len(errs),
+            "errors": len(errs), "blur": sum(f.get("blur", 0) for f in frames_data), "anim": sum(f.get("anim", 0) for f in frames_data),
         })
         top = lambda s: sorted(s.items(), key=lambda kv: -kv[1])[:4]
         row["loops"] = {"top": top(s_top), "bottom": top(s_bot), "hidden": top(s_hid)}
@@ -216,7 +220,7 @@ def measure(br, base, page, cpu=4, query=PB.QUERY):
 COLS = [("page", "page"), ("fps_idle", "fps idle"), ("fps_scroll", "fps scroll"), ("lt_idle", "LT idle ms"), ("lt_load", "LT load ms"),
         ("fcp", "first paint ms"), ("tti", "interactive ms"), ("block_kb", "blocking kB"), ("block_n", "blocking files"), ("js_kb", "JS kB"),
         ("css_kb", "CSS kB"), ("gl", "WebGL"), ("canvas", "canvas"), ("raf_top", "rAF/s top"), ("raf_bottom", "rAF/s bottom"),
-        ("raf_hidden", "rAF/s hidden"), ("heap_mb", "heap MB")]
+        ("raf_hidden", "rAF/s hidden"), ("blur", "blur boxes"), ("anim", "CSS anims"), ("heap_mb", "heap MB")]
 
 
 def badness(r):
