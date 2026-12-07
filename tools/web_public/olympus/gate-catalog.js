@@ -94,6 +94,7 @@
     ['symposium', 'symposium/', 'Symposium', 'Meet your workers', 'Everyone who works for you; talk to them', 'jarvis', 'team', 'characters people agents talk hall', 'ergasterion'],
     // ---- Worlds: the 3D places (optional)
     ['polis', 'polis/', 'Polis', 'The city', 'Every app a building under the real sky', 'worlds', 'top', 'city 3d world acropolis buildings', ''],
+    ['world', 'world/', 'Olympus HQ', 'The city of every bot', 'Every bot a building, live: the HQ city', 'worlds', 'top', 'hq headquarters city world bots buildings live 3d olympus', ''],
     ['cities', 'cities/', 'Cities', 'Cities and Hellas', 'Athens and the city islands of your research', 'worlds', 'top', 'cities hellas athens islands 3d', ''],
     ['colosseum', 'colosseum/', 'Colosseum', 'Strategy duels', 'Strategies fight on real stored numbers', 'worlds', 'top', 'duel fight strategies battle', ''],
     ['kalshicity', 'kalshicity/', 'Kalshi City', 'Kalshi City', "The Kalshi bot's edges as a night city", 'worlds', 'views', 'kalshi city 3d', ''],
