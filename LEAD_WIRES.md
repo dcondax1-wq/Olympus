@@ -48,8 +48,11 @@ War Room, Trading, Money, Strategy forge, Jarvis).
   `aegis` (room left, vault door opens with it: Aegis / risk), `reactor` (research items dated in the last 14 days: Clio / research),
   `athena` (ideas on file: Archive), `gateway` (the portal: Home or Gateway).
 - `opts`: `{ caption: false, fps: 30, lazy: true (default: loads when the box nears the screen), model, demo }`.
-- Handle: `{ kind, still, set(model), stop(), stats() }`. One WebGL context per hero; OlyPerf refuses a 3rd live context on a page,
-  so that hero draws a still. Tier `off` (or no WebGL) = a 2D still. Never more than 2 heroes per page.
+- Handle: `{ kind, still, why, set(model), stop(), stats() }`.
+- One live 3D per page: a hero takes a WebGL context only when none is live on the page. Beside dash3d (or a second hero) it is a 2D
+  still; if dash3d starts after it, the hero gives its context back within ~1 s and keeps its last frame as the still. The hero always
+  yields: on an arena page that keeps the dash3d header emblem, the hero is a still; drop the emblem there if the hero should move.
+- Tier `lite` / `off` (or no WebGL) = the still, no context. The caption has its own dark backing (bottom ~40% of the box).
 - Gallery to look at all six: `world/heroes.html?k=<kind>&demo=1` (SAMPLE numbers).
 
 ## 6. Not needed

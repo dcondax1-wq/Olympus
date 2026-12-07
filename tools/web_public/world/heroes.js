@@ -254,11 +254,15 @@ const SCENES = {
   },
 };
 
-// --------------------------------------------------------------------------------------------------- the still (off / no WebGL)
-function still(el, kind) {
+// --------------------------------------------------------------------------------------------------- the still (lite / off / no WebGL)
+function still(el, kind, capOn, snap) {
   const c = d.createElement('canvas'), dpr = Math.min(2, w.devicePixelRatio || 1), W = el.clientWidth || 360, H = el.clientHeight || 200;
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
-  const g = c.getContext('2d'), cx = c.width / 2, cy = c.height * 0.48, r = Math.min(c.width, c.height) * 0.32;
+  c.className = 'oly-hero-still';
+  if (snap) {                                        // the last live frame, kept as a 2D picture (the WebGL context is gone)
+    try { c.getContext('2d').drawImage(snap, 0, 0, c.width, c.height); el.insertBefore(c, el.firstChild); return c; } catch (e) { /* fall through */ }
+  }
+  const g = c.getContext('2d'), cx = c.width / 2, cy = c.height * (capOn ? 0.38 : 0.48), r = Math.min(c.width, c.height) * (capOn ? 0.26 : 0.32);
   const col = { prometheus: '#5aa8ff', reactor: '#7fd2ff', aegis: '#ffc860', gateway: '#ffd890', titan: '#6fa8ff', athena: '#ffd27a' }[kind] || '#8ab4ff';
   let gr = g.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); gr.addColorStop(0, col + '55'); gr.addColorStop(1, '#03050a00');
   g.fillStyle = '#03050a'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
@@ -269,7 +273,7 @@ function still(el, kind) {
 }
 
 // --------------------------------------------------------------------------------------------------- mount
-/** mount(el, kind, opts) -> handle { kind, still, set(M), stop(), stats() }. opts: { model, caption (default true), fps (default 30), demo } */
+/** mount(el, kind, opts) -> handle { kind, still, why, set(M), stop(), stats() }. opts: { model, caption (default true), fps (default 30), demo } */
 export function mount(el, kind, opts) {
   const o = opts || {}, P = Perf();
   if (!el || SCENES[kind] == null) throw new Error('OlyWorld.hero: unknown kind ' + kind);
@@ -277,12 +281,18 @@ export function mount(el, kind, opts) {
   el.classList.add('oly-hero'); el.setAttribute('data-hero', kind);
   let cap = null;
   if (o.caption !== false) {
+    // the caption's backing: dark from the bottom edge (~40% of the box, solid where the text sits), so no geometry is ever behind its text;
+    // the 3D camera is also framed higher (setViewOffset) so the subject sits above it
+    const scrim = d.createElement('div'); scrim.className = 'oly-hero-scrim';
+    scrim.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:max(42%,96px);z-index:1;pointer-events:none;' +
+      'background:linear-gradient(0deg,rgba(3,5,10,.97) 0%,rgba(3,5,10,.92) 62%,rgba(3,5,10,0) 100%)';
+    el.appendChild(scrim);
     cap = d.createElement('div'); cap.className = 'oly-hero-cap';
-    cap.style.cssText = 'position:absolute;left:12px;bottom:10px;z-index:2;font:600 11px/1.3 -apple-system,system-ui,sans-serif;color:#cfe0ff;text-shadow:0 1px 6px #000;pointer-events:none;letter-spacing:.02em';
+    cap.style.cssText = 'position:absolute;left:12px;right:12px;bottom:10px;z-index:2;font:600 11px/1.3 -apple-system,system-ui,sans-serif;color:#cfe0ff;text-shadow:0 1px 6px #000;pointer-events:none;letter-spacing:.02em';
     cap.innerHTML = '<span style="display:block;color:#ffcf7a;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px"></span><b style="font-size:17px;color:#fff"></b> <span></span>';
     el.appendChild(cap);
   }
-  const H = { kind, still: false, frames: 0, stopped: false, M: null };
+  const H = { kind, still: false, why: '', frames: 0, stopped: false, M: null };
   const caption = (M) => {
     if (!cap) return;
     const p = M && M.places ? M.places[kind] : null, parts = cap.children;
@@ -292,37 +302,64 @@ export function mount(el, kind, opts) {
     cap.setAttribute('data-wait', !p || p.wait ? '1' : '0');
   };
   const tier = P ? P.tier : 'full';
+  // a hero is the page's ONLY live 3D: tier lite / off, another live WebGL context on the page (dash3d, a second hero) or no WebGL = the still
+  const busy = !!(P && P.glCount && P.glCount() > 0);
+  const why0 = tier === 'off' || tier === 'lite' ? tier : busy ? 'another 3D on the page' : '';
   const canvas = d.createElement('canvas'); canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
-  const ctx = tier === 'off' ? null : (P ? P.gl(canvas, { antialias: true, alpha: true, premultipliedAlpha: true }) : (canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true })));
-  let S = null, renderer = null, stopLoop = null;
-  if (!ctx) { H.still = true; still(el, kind); }
+  const ctx = why0 ? null : (P ? P.gl(canvas, { antialias: true, alpha: true, premultipliedAlpha: true }) : (canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true })));
+  let S = null, renderer = null, stopLoop = null, offTier = null;
+  const toStill = (why) => {                         // give the WebGL context back and show the 2D still (one-way until the page reloads)
+    if (H.still) return;
+    H.still = true; H.why = why;
+    if (stopLoop) { stopLoop(); stopLoop = null; }
+    let snap = null;
+    if (renderer && S && H.frames) { try { renderer.render(S.scene, S.camera); snap = canvas; } catch (e) { snap = null; } }   // drawn in this same task
+    const pic = snap ? still(el, kind, !!cap, snap) : null;
+    if (renderer) { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* gone */ } renderer = null; }
+    if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    if (H.size) { w.removeEventListener('resize', H.size); H.size = null; }
+    S = null;
+    if (!pic) still(el, kind, !!cap);
+    el.setAttribute('data-hero-still', why);
+  };
+  if (!ctx) toStill(why0 || 'no WebGL');
   else {
     el.insertBefore(canvas, el.firstChild);
     renderer = new THREE.WebGLRenderer({ canvas, context: ctx, antialias: true, alpha: true });
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor(0x000000, 0);
     const dpr = P ? P.dpr() : Math.min(2, w.devicePixelRatio || 1);
     S = SCENES[kind]({ dpr });
-    const size = () => { const W = el.clientWidth || 320, Hh = el.clientHeight || 180; renderer.setPixelRatio(P ? P.dpr() : dpr); renderer.setSize(W, Hh, false); S.camera.aspect = W / Hh; S.camera.updateProjectionMatrix(); };
+    const size = () => {
+      if (!S) return;
+      const W = el.clientWidth || 320, Hh = el.clientHeight || 180; renderer.setPixelRatio(P ? P.dpr() : dpr); renderer.setSize(W, Hh, false);
+      S.camera.aspect = W / Hh;
+      if (cap) S.camera.setViewOffset(W, Hh, 0, Math.round(Hh * 0.14), W, Hh); else S.camera.clearViewOffset();   // the subject above the caption
+      S.camera.updateProjectionMatrix();
+    };
     size(); w.addEventListener('resize', size);
+    H.size = size;
     let t0 = 0;
     const frame = (tms, dtms) => {
-      if (H.stopped) return false;
+      if (H.stopped || H.still || !S) return false;
       const t = tms / 1000; if (!t0) t0 = t;
       S.tick(t - t0, Math.min(0.1, (dtms || 16.7) / 1000)); renderer.render(S.scene, S.camera); H.frames++;
       if (H.frames === 1) el.setAttribute('data-hero-frame', '1');
+      // another live context appeared later (dash3d, a second hero): this hero gives its own back, one 3D stays on the page
+      if (P && P.glCount && H.frames % 30 === 0 && P.glCount() > 1) { toStill('another 3D on the page'); return false; }
       return true;
     };
-    if (P) stopLoop = P.raf(frame, { el, fps: o.fps || (tier === 'lite' ? 24 : 30) });
+    if (P) stopLoop = P.raf(frame, { el, fps: o.fps || 30 });
     else { let on = true; const loop = (t) => { if (!on) return; if (!d.hidden) frame(t, 16.7); w.requestAnimationFrame(loop); }; w.requestAnimationFrame(loop); stopLoop = () => { on = false; }; }
-    H.size = size;
+    if (P && P.on) offTier = P.on((t) => { if (t !== 'full') toStill(t); });   // the governor drops to lite / off: the still
   }
   H.set = (M) => { H.M = M; caption(M); if (S) S.set(M && M.places ? M.places[kind] : null, M); };
   H.stop = () => {
     H.stopped = true; if (stopLoop) stopLoop();
+    if (offTier) { try { offTier(); } catch (e) { /* fine */ } }
     if (renderer) { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* gone */ } }
     if (H.size) w.removeEventListener('resize', H.size);
   };
-  H.stats = () => ({ kind, still: H.still, frames: H.frames, tier });
+  H.stats = () => ({ kind, still: H.still, why: H.why, frames: H.frames, tier, gl: P && P.glCount ? P.glCount() : null });
   caption(null);
   if (o.model) H.set(o.model);
   else load({ demo: !!o.demo }).then((src) => H.set(model({ home: src.home, hub: src.hub, now: src.now })), () => H.set(model({})));

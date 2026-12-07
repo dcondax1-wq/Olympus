@@ -334,7 +334,39 @@ def test_browser():
         hp.wait_for_function("window.__hero && window.__hero.M", timeout=90000)
         cap = hp.evaluate("document.querySelector('.oly-hero-cap').innerText")
         check("i. a hero without data says waiting for data", "waiting for data" in cap, cap)
+        # the caption sits on a dark backing (no geometry behind its text): the scrim covers the caption box and is opaque at the bottom
+        sc = hp.evaluate("""() => { const c = document.querySelector('.oly-hero-cap').getBoundingClientRect(), s = document.querySelector('.oly-hero-scrim');
+          if (!s) return null; const r = s.getBoundingClientRect(), bg = getComputedStyle(s).backgroundImage;
+          return { covers: r.top <= c.top && r.bottom >= c.bottom && r.left <= c.left && r.right >= c.right, bg, z: getComputedStyle(s).zIndex }; }""")
+        check("i. the hero caption has its own dark backing under the text (scrim from the bottom edge)",
+              bool(sc) and sc["covers"] and "0.97" in sc["bg"] and sc["z"] == "1", sc)
+        hp.close()
         ctx.close()
+        if has_perf:
+            # lite / off = the still, no WebGL; one live 3D per page (a second hero or dash3d -> the still; a context that appears later
+            # makes a running hero give its own back)
+            ctx = br.new_context(viewport={"width": 390, "height": 600}, device_scale_factor=1, is_mobile=True, has_touch=True, user_agent=IPHONE)
+            ctx.add_init_script(STRONG)
+            for t in ("lite", "off"):
+                hp = ctx.new_page()
+                hp.goto(base + "/world/heroes.html?demo=1&k=aegis&oly-tier=" + t)
+                hp.wait_for_function("window.__hero && window.__hero.M", timeout=90000)
+                r = hp.evaluate("({ s: window.__hero.stats(), still: !!document.querySelector('#hero canvas.oly-hero-still'), gl: OlyPerf.glCount() })")
+                check(f"i. tier {t}: the hero is a still picture with no WebGL context", r["s"]["still"] and r["s"]["why"] == t and r["still"] and r["gl"] == 0, r)
+                hp.close()
+            hp = ctx.new_page()
+            hp.goto(base + "/world/heroes.html?demo=1&k=aegis&oly-tier=full")
+            hp.wait_for_function("document.getElementById('hero').getAttribute('data-hero-frame')==='1'", timeout=90000)
+            r = hp.evaluate("""async () => {
+              const a = window.__hero, d2 = document.createElement('div'); d2.style.height = '200px'; document.body.appendChild(d2);
+              const before = OlyPerf.glCount(), b = await OlyWorld.hero(d2, 'reactor', { lazy: false, demo: true });
+              const c = document.createElement('canvas'); c.width = c.height = 64; document.body.appendChild(c); OlyPerf.gl(c, {});
+              const t0 = performance.now(); while (!a.still && performance.now() - t0 < 90000) await new Promise((ok) => setTimeout(ok, 250));
+              return { before, second: b.stats(), first: a.stats(), after: OlyPerf.glCount() }; }""")
+            check("i. one live 3D per page: a second hero beside a live one is a still; a 3D that appears later (dash3d) makes the hero give its context back",
+                  r["before"] == 1 and r["second"]["still"] and r["second"]["why"] == "another 3D on the page" and r["first"]["still"]
+                  and r["first"]["why"] == "another 3D on the page" and r["after"] == 1, r)
+            ctx.close()
 
         # j. the governor: frames too slow -> lite by itself
         if has_perf:

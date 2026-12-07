@@ -3,9 +3,11 @@
  *   OlyWorld.hero(el, 'prometheus' | 'reactor' | 'aegis' | 'gateway' | 'titan' | 'athena', opts) -> Promise of a handle
  *     el     the header box (give it a height, e.g. 200px; the canvas fills it, a caption sits bottom-left)
  *     opts   { caption: false, fps: 30, model: <a world model>, demo: true (the SAMPLE numbers), lazy: true (default: wait until el is on screen) }
- *     handle { kind, still, set(model), stop(), stats() }    stop() frees its WebGL context (call it when the header goes away)
+ *     handle { kind, still, why, set(model), stop(), stats() }    stop() frees its WebGL context (call it when the header goes away)
  * The scene module (world/heroes.js + three) loads only on the first call, and with lazy only once el comes near the screen.
- * One WebGL context per hero; OlyPerf refuses a 3rd live one on a page: that hero then draws a still. 'off' tier = the still. */
+ * A hero is the page's ONLY live 3D: tier lite / off, no WebGL, or another live WebGL context already on the page (dash3d, a second
+ * hero) = a 2D still (no context). A context that appears later makes a running hero give its own back (it keeps its last frame).
+ * The caption sits on its own dark backing (bottom ~40%), and the 3D is framed above it. */
 (function () {
   'use strict';
   var w = window, OW = w.OlyWorld = w.OlyWorld || {};
