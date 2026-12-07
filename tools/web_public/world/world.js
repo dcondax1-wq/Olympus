@@ -84,6 +84,7 @@ function fillTags(M) {
     T.b.setAttribute('aria-label', p.name + ', ' + p.job + ': ' + (m.wait ? 'waiting for data' : m.v + ' ' + m.s) + '. ' + (p.id === 'gateway' ? 'Opens the list of every place.' : 'Opens ' + p.what + '.'));
     T.w = T.b.offsetWidth || 120; T.h = T.b.offsetHeight || 60;
   });
+  measureBand();
 }
 function buildList() {
   const ul = $('wdPlaces'), more = $('wdMore'); ul.textContent = ''; more.textContent = '';
@@ -143,6 +144,13 @@ function size() {
   camera.aspect = W / H; camera.fov = W < H ? 64 : 50; camera.updateProjectionMatrix();
   if (post) post.setSize(Math.round(W * dpr), Math.round(H * dpr));
   if (city) city.shared.uPx.value = dpr * Math.min(1.4, H / 800);
+  measureBand();
+}
+// the band the tags may use: under the top bar, above the bottom hint (safe areas included). Read on resize / data, never per frame.
+function measureBand() {
+  const H = w.innerHeight, hud = $('wdHud'), leg = $('wdLegend');
+  const top = hud ? hud.getBoundingClientRect().bottom : 60, bot = leg && leg.offsetParent !== null ? leg.getBoundingClientRect().top : H - 30;
+  S.band = { top: Math.round(top + 6), bottom: Math.round(Math.min(H, bot) - 6) };
 }
 function startScene() {
   const lite = S.tier === 'lite';
@@ -205,30 +213,32 @@ function frame(tms, dtms) {
 // tags follow their landmark; the nearer one wins a crowded spot (the other dims to its number)
 const V3 = new THREE.Vector3();
 function placeTags() {
-  const W = w.innerWidth, H = w.innerHeight, rects = [];
+  const W = w.innerWidth, H = w.innerHeight, rects = [], B = S.band || { top: 66, bottom: H - 40 };
   const order = PLACES.map((p) => { const L = LANDMARKS[p.id]; V3.set(L.x, L.top, L.z); return { p, dist: V3.distanceTo(camera.position), x: L.x, y: L.top, z: L.z }; }).sort((a, b) => a.dist - b.dist);
   for (const o of order) {
     const T = TAGS[o.p.id]; if (!T) continue;
     V3.set(o.x, o.y, o.z).project(camera);
     const on = V3.z < 1 && V3.x > -1.25 && V3.x < 1.25 && V3.y > -1.1 && V3.y < 1.2;
-    if (!on) { if (T.on !== false) { T.b.setAttribute('data-on', '0'); T.on = false; } continue; }
+    if (!on || B.bottom - T.h < B.top) { if (T.on !== false) { T.b.setAttribute('data-on', '0'); T.on = false; } continue; }
     const sx = (V3.x * 0.5 + 0.5) * W, sy = (-V3.y * 0.5 + 0.5) * H;
     const lead = 16;
-    const x = clamp(sx - T.w / 2, 6, W - T.w - 6), y0 = clamp(sy - T.h - lead, 66, H - T.h - 40);
-    const free = (yy) => { const r = [x, yy, x + T.w, yy + T.h]; return !rects.some((q) => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3])); };
-    // a crowded spot: lift the farther tag above (or drop it below) the nearer one; no room = it dims to its number
-    let y = y0, hit = false;
-    if (!free(y0)) {
-      const tries = [y0 - T.h - 8, y0 + T.h + 8, y0 - 2 * (T.h + 8)].filter((yy) => yy >= 66 && yy <= H - T.h - 40);
-      const ok = tries.find(free);
-      if (ok != null) y = ok; else hit = true;
+    const x0 = clamp(sx - T.w / 2, 6, W - T.w - 6), y0 = clamp(sy - T.h - lead, B.top, B.bottom - T.h);
+    const free = (xx, yy) => { const r = [xx, yy, xx + T.w, yy + T.h]; return !rects.some((q) => !(r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3])); };
+    // a crowded spot: lift the farther tag above (or drop it below, or beside) the nearer one; no room at all = it hides (never two tags
+    // drawn on top of each other: the landmark stays tappable and the Places list has every number)
+    let x = x0, y = y0;
+    if (!free(x0, y0)) {
+      const side = x0 + T.w / 2 < W / 2 ? 1 : -1;
+      const tries = [[x0, y0 - T.h - 8], [x0, y0 + T.h + 8], [x0 + side * (T.w + 8), y0], [x0 - side * (T.w + 8), y0], [x0, y0 - 2 * (T.h + 8)]]
+        .filter(([xx, yy]) => yy >= B.top && yy <= B.bottom - T.h && xx >= 6 && xx <= W - T.w - 6);
+      const ok = tries.find(([xx, yy]) => free(xx, yy));
+      if (!ok) { if (T.on !== false) { T.b.setAttribute('data-on', '0'); T.on = false; } continue; }
+      x = ok[0]; y = ok[1];
     }
     rects.push([x, y, x + T.w, y + T.h]);
     if (T.on !== true) { T.b.setAttribute('data-on', '1'); T.on = true; }
-    const dim = hit ? '1' : '0';
-    if (T.dim !== dim) { T.b.setAttribute('data-dim', dim); T.dim = dim; }
-    if (Math.abs(T.x - x) > 0.3 || Math.abs(T.y - y) > 0.3) { T.b.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; T.x = x; T.y = y; }
-    const ld = Math.max(0, Math.min(400, sy - (y + T.h)));
+    if (T.x == null || Math.abs(T.x - x) > 0.3 || Math.abs(T.y - y) > 0.3) { T.b.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; T.x = x; T.y = y; }
+    const ld = x === x0 ? Math.max(0, Math.min(400, sy - (y + T.h))) : 0;   // a tag moved aside has no leader line
     if (Math.abs((T.ld || 0) - ld) > 0.5) { T.b.style.setProperty('--lead', ld.toFixed(0) + 'px'); T.ld = ld; }
   }
 }
@@ -310,6 +320,8 @@ function go(id) {
   } };
 }
 API.go = go;
+/** where a landmark is on screen (CSS px), for the tests' taps */
+API.screenOf = (id) => (S.mode === 'scene' ? screenOf(id) : null);
 /** the screenshot suite: hold the fly-in at k (0..1) */
 API.pinIntro = (k) => { if (!S.intro && S.mode === 'scene') startIntro(); if (S.intro) S.intro.pin = clamp(+k || 0, 0, 1); };
 w.addEventListener('pageshow', (e) => { if (e.persisted) { $('wdPortal').classList.remove('on'); S.busy = false; S.glide = null; Object.assign(S.rig, HOME_RIG); } });

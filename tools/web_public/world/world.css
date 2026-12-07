@@ -42,8 +42,6 @@ html.wd-boot #wdCanvas { opacity: 0; }
 .wd-tag-v[data-tone="up"] { color: var(--wd-up); } .wd-tag-v[data-tone="down"] { color: var(--wd-down); } .wd-tag-v[data-tone="warn"] { color: var(--wd-warn); }
 .wd-tag-s { display: block; font-size: 10.5px; color: var(--wd-dim); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wd-tag[data-wait="1"] .wd-tag-v { font-size: 12px; font-weight: 600; color: var(--wd-dim); text-shadow: none; }
-.wd-tag[data-dim="1"] { opacity: 0.42; }
-.wd-tag[data-dim="1"] .wd-tag-s { display: none; }
 .wd-tag:active { transform: scale(0.97); }
 
 /* the intro title card */

@@ -1,17 +1,64 @@
-# LEAD_WIRES (day-olymp3d, 2026-12-07)
+# LEAD_WIRES: day-olyworld (Olympus HQ, `world/`), 2026-12-07
 
-Only the root service worker needs the lead; every ?v= in the HTML / JS this branch owns is already bumped.
+Helpers never edit `sw.js`, `tools/build_web_dashboard.py`, `jarvis/apps.js`, the `olympus.js` APPS table, or ORGANIZE's / FX's files.
+This is everything the lead (and ORGANIZE) wires so `world/` goes live. Order matters: 1 before 2.
 
-1. `tools/web_public/sw.js`: cache `le-public-v263` -> `le-public-v264` (or the next free number at landing).
-   Why: `nq/index.html`, `nq/nqchart.js`, `nq/nqchartfeed.js`, `nq/strat.html`, `nq/v5.html` changed (files the phone root caches without ?v=).
-   `python tools/bump_versions.py --check --base <base>` lists only this line after the branch.
-2. No SHELL list change: the new files `nq/motion3d.js` + `nq/motion3d.css` are loaded after the page's load event with ?v=1
-   (like hccards / todaycard); nothing to precache.
-3. Nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js` or the `olympus.js` APPS table (no new app).
+## 1. Land the governor first (day-olyperf)
+`world/index.html` and `world/hero.js` (through the page) expect `../olympus/perf.js?v=p1` (OlyPerf, branch `day-olyperf`, 381c116e9).
+It is NOT committed on day-olyworld (it was copied in for testing only). Without it world.js falls back to a built-in stand-in
+(tier from the device only, no 45 fps drop to lite), so it still works, but land day-olyperf first.
 
-Bumps already made in this branch (for the record):
-- `nq/index.html`: `todaycore.js?v=2 -> 3`, `todaycard.js?v=1 -> 2`, `nqchartfeed.js?v=3d9 -> m3d1`, new `motion3d.css?v=1` + `motion3d.js?v=1` loader, new `#m3Tick` slot
-- `nq/nqchartfeed.js`: VIEW `nqchart.js?v=d4e6 -> m3d1`
-- `nq/strat.html`: `nqchartfeed.js?v=1e6 -> m3d1`; `nq/v5.html`: `nqchartfeed.js?v=3 -> m3d1`
+## 2. Publish the folder: `tools/build_web_dashboard.py` (~line 1243)
+Append `"world"` to the app tuple `for app in ("jarvis", "gate", ..., "warroom", "brain"):` (after `"brain"`).
+Without it the site build does not copy `world/` and the phone gets a 404.
 
-New test: `python -X utf8 -m tests.test_motion3d` (browser, iPhone size). Consider adding it to the `nq` (or `trading`) area in `tests/run_area.py`.
+## 3. Root service worker: `tools/web_public/sw.js`
+- `OTHER_APPS`: append `'world/'` after `'brain/'` (network first + last good copy offline, like every app folder).
+- `CACHE`: `le-public-v264` -> `le-public-v265` (or the next free number when you land).
+- `SHELL`: no change (the city is not precached; it works offline after one visit through `le-apps-v1`).
+- If you use `tools/wire_new_apps.py` instead, note it also adds apps.js / olympus.js / intro / transitions rows; world/ does not need those (see 6).
+
+## 4. Home / Gateway entry point (ORGANIZE owns gate/, hub/, gate-nav.js, the map)
+Home (`gate/index.html`, next to the War Room link, ~line 78):
+```html
+<a class="g-wr" data-to="world/" href="../world/" aria-label="Open Olympus HQ: the city of every bot, live"><i></i>HQ</a>
+```
+The map / hub list (`hub/`, `docs/OLYMPUS_MAP.md`): one row `world/ | Olympus HQ | the 3D city: 6 landmarks, each with one live number, tap to enter`.
+`olympus_nav` wants every page <= 2 taps from Home, so the Home link (or an arena link) is needed before `world/` counts as reachable.
+Inside world/ the header already links back to `../gate/`, and the Gateway landmark opens the list of all places (6 landmarks + Home,
+War Room, Trading, Money, Strategy forge, Jarvis).
+
+## 5. Landmark heroes in the arena headers: `OlyWorld.hero`
+```html
+<script src="../olympus/perf.js?v=p1"></script>          <!-- every Olympus page has it first -->
+<script src="../world/hero.js?v=1" defer></script>
+<div id="arenaHero" style="height:200px"></div>
+<script>
+  addEventListener('DOMContentLoaded', () => OlyWorld.hero(document.getElementById('arenaHero'), 'prometheus')
+    .then((h) => { window.__arenaHero = h; }));            // h.stop() frees the WebGL context when the header goes away
+</script>
+```
+- Kinds and the number each one shows (all from the published data, "waiting for data" when missing):
+  `titan` (today's $ per real account: Trading / NQ header), `prometheus` (bot thoughts in the last 2 h: Brain / War Room),
+  `aegis` (room left, vault door opens with it: Aegis / risk), `reactor` (research items dated in the last 14 days: Clio / research),
+  `athena` (ideas on file: Archive), `gateway` (the portal: Home or Gateway).
+- `opts`: `{ caption: false, fps: 30, lazy: true (default: loads when the box nears the screen), model, demo }`.
+- Handle: `{ kind, still, set(model), stop(), stats() }`. One WebGL context per hero; OlyPerf refuses a 3rd live context on a page,
+  so that hero draws a still. Tier `off` (or no WebGL) = a 2D still. Never more than 2 heroes per page.
+- Gallery to look at all six: `world/heroes.html?k=<kind>&demo=1` (SAMPLE numbers).
+
+## 6. Not needed
+- `jarvis/apps.js` / the `olympus.js` APPS table: no change unless you want `world` in the app registry or search (gate-catalog).
+- No new data: `world/` reads `home.json` (+ the PC post via `olympus/truth.js?v=r20`) and `research/hub.json`, which are already published.
+  No account ids and no BLITZ reach the page (`worlddata.js` keeps names + $ only and drops BLITZ / paper / cloud rows).
+
+## 7. Tests
+- `tests/test_apps_list.py` a.: `world` joins the folders with no BUILT_INS row (`pc`, `atlascity`, `gate`, `hub`): it is a place reached
+  from Home, not a launcher tile. If you give it a BUILT_INS row instead, drop it from that tuple.
+- `tests/run_area.py`: `AREAS["olympus"].append("olyworld")  # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)`.
+  suite_map picks it up by itself (the suite names `tools/web_public/world/`).
+- Perf proof, by hand (takes the browser lock): `flock -w 2400 /tmp/olympus_browser.lock python -X utf8 tools/olyworld_perf.py --secs 10`.
+
+## 8. Version tags when world files change later
+`world/index.html`: `world.css?v=1`, `world.js?v=1`; `hero.js` loads `heroes.js?v=1`; pages embed `hero.js?v=1`.
+Bump the matching `?v=` (and the sw CACHE) when you change one of them.
