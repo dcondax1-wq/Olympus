@@ -1,0 +1,1062 @@
+{
+"account_b": {
+"basis": "closure",
+"tag": "live"
+},
+"account_box": {
+"basis": "name",
+"tag": "site"
+},
+"account_c": {
+"basis": "closure",
+"tag": "live"
+},
+"account_cli": {
+"basis": "default",
+"tag": "research"
+},
+"account_rename": {
+"basis": "name",
+"tag": "site"
+},
+"accounts": {
+"basis": "closure",
+"tag": "live"
+},
+"actions_budget": {
+"basis": "default",
+"tag": "research"
+},
+"advisor": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ai_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ai_watch": {
+"basis": "closure",
+"tag": "live"
+},
+"alert_bus": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"alert_check": {
+"basis": "name",
+"tag": "site"
+},
+"alert_map": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"alerts": {
+"basis": "closure",
+"tag": "live"
+},
+"alerts_box": {
+"basis": "name",
+"tag": "site"
+},
+"alerts_plus": {
+"basis": "closure",
+"tag": "live"
+},
+"analytics": {
+"basis": "name",
+"tag": "site"
+},
+"arm_report": {
+"basis": "name",
+"tag": "pc-report"
+},
+"atlas_exec": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"atlas_v2": {
+"basis": "closure",
+"tag": "live"
+},
+"audit_trail": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"autopilot": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"autoresume": {
+"basis": "closure",
+"tag": "live"
+},
+"autoupdate": {
+"basis": "name",
+"tag": "site"
+},
+"backtest": {
+"basis": "name",
+"tag": "research"
+},
+"bg_worker": {
+"basis": "closure",
+"tag": "live"
+},
+"biz_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"blitz": {
+"basis": "closure",
+"tag": "live"
+},
+"blitz_grad": {
+"basis": "default",
+"tag": "research"
+},
+"blitz_lane": {
+"basis": "default",
+"tag": "research"
+},
+"blitz_paper": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"blitz_preflight": {
+"basis": "docstring",
+"tag": "display"
+},
+"board_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"board_events": {
+"basis": "closure",
+"tag": "live"
+},
+"botctl": {
+"basis": "name",
+"tag": "site"
+},
+"brain": {
+"basis": "closure",
+"tag": "live"
+},
+"brain_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"brain_feed": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"brain_glance": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"brain_xray": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"broker_balance": {
+"basis": "closure",
+"tag": "live"
+},
+"buy_gate": {
+"basis": "docstring",
+"tag": "display"
+},
+"calendar_week": {
+"basis": "default",
+"tag": "research"
+},
+"chart_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"circuit_breaker": {
+"basis": "default",
+"tag": "research"
+},
+"clock7": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"cloud_guard": {
+"basis": "name",
+"tag": "site"
+},
+"cme_calendar": {
+"basis": "closure",
+"tag": "live"
+},
+"combo25": {
+"basis": "closure",
+"tag": "live"
+},
+"combo50k": {
+"basis": "closure",
+"tag": "live"
+},
+"confluence_search": {
+"basis": "name",
+"tag": "research"
+},
+"copy_accounts": {
+"basis": "closure",
+"tag": "live"
+},
+"costs": {
+"basis": "default",
+"tag": "research"
+},
+"cross_site": {
+"basis": "name",
+"tag": "site"
+},
+"daily_bias": {
+"basis": "default",
+"tag": "research"
+},
+"dash_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"dash_data": {
+"basis": "name",
+"tag": "site"
+},
+"dash_market": {
+"basis": "name",
+"tag": "site"
+},
+"dash_metrics": {
+"basis": "name",
+"tag": "site"
+},
+"dash_system": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"data": {
+"basis": "closure",
+"tag": "live"
+},
+"datafeed": {
+"basis": "name",
+"tag": "pc-report"
+},
+"datapipe": {
+"basis": "default",
+"tag": "research"
+},
+"day_inbox": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"depthrec": {
+"basis": "docstring",
+"tag": "research"
+},
+"discovery": {
+"basis": "name",
+"tag": "research"
+},
+"dol_map": {
+"basis": "default",
+"tag": "research"
+},
+"draw_learner": {
+"basis": "name",
+"tag": "research"
+},
+"entry_pause": {
+"basis": "default",
+"tag": "research"
+},
+"equity_filter": {
+"basis": "closure",
+"tag": "live"
+},
+"eval_fix": {
+"basis": "closure",
+"tag": "live"
+},
+"eval_life": {
+"basis": "closure",
+"tag": "live"
+},
+"eval_mc": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"extras_api": {
+"basis": "name",
+"tag": "site"
+},
+"fast_alarm": {
+"basis": "name",
+"tag": "pc-report"
+},
+"fast_entry": {
+"basis": "closure",
+"tag": "live"
+},
+"fault_note": {
+"basis": "closure",
+"tag": "live"
+},
+"feed_fills": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"feed_trades": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"fill_audit": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"firms": {
+"basis": "closure",
+"tag": "live"
+},
+"fleet": {
+"basis": "closure",
+"tag": "live"
+},
+"fleet_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"fleet_mgr": {
+"basis": "default",
+"tag": "research"
+},
+"fsutil": {
+"basis": "closure",
+"tag": "live"
+},
+"funded_life": {
+"basis": "closure",
+"tag": "live"
+},
+"gamma": {
+"basis": "name",
+"tag": "research"
+},
+"generated_files": {
+"basis": "closure",
+"tag": "live"
+},
+"gh_auth": {
+"basis": "default",
+"tag": "research"
+},
+"go": {
+"basis": "closure",
+"tag": "live"
+},
+"goals": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"golive": {
+"basis": "name",
+"tag": "site"
+},
+"guards": {
+"basis": "closure",
+"tag": "live"
+},
+"hand_hedge": {
+"basis": "closure",
+"tag": "live"
+},
+"hand_truth": {
+"basis": "closure",
+"tag": "live"
+},
+"handsoff": {
+"basis": "name",
+"tag": "site"
+},
+"hang_guard": {
+"basis": "name",
+"tag": "site"
+},
+"health_band": {
+"basis": "name",
+"tag": "pc-report"
+},
+"heartbeat": {
+"basis": "name",
+"tag": "pc-report"
+},
+"hidden_bots": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"holdclose": {
+"basis": "default",
+"tag": "research"
+},
+"holo_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"hub_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ict_features": {
+"basis": "default",
+"tag": "research"
+},
+"insight_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"insta_card": {
+"basis": "name",
+"tag": "display"
+},
+"instruments": {
+"basis": "closure",
+"tag": "live"
+},
+"kalshi_adapt": {
+"basis": "default",
+"tag": "research"
+},
+"kalshi_clock": {
+"basis": "default",
+"tag": "research"
+},
+"kalshi_legswitch": {
+"basis": "docstring",
+"tag": "display"
+},
+"kalshi_live": {
+"basis": "default",
+"tag": "research"
+},
+"kalshi_publish": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"kalshi_web": {
+"basis": "name",
+"tag": "site"
+},
+"keepalive": {
+"basis": "closure",
+"tag": "live"
+},
+"keepawake": {
+"basis": "name",
+"tag": "site"
+},
+"lab_adapter": {
+"basis": "closure",
+"tag": "live"
+},
+"lab_scope": {
+"basis": "name",
+"tag": "research"
+},
+"launch_check": {
+"basis": "closure",
+"tag": "live"
+},
+"launch_prep": {
+"basis": "default",
+"tag": "research"
+},
+"learn": {
+"basis": "closure",
+"tag": "live"
+},
+"learn_loop": {
+"basis": "docstring",
+"tag": "research"
+},
+"lifecycle": {
+"basis": "closure",
+"tag": "live"
+},
+"liquidity_map": {
+"basis": "default",
+"tag": "research"
+},
+"lit": {
+"basis": "closure",
+"tag": "live"
+},
+"lit25": {
+"basis": "closure",
+"tag": "live"
+},
+"lit_brief": {
+"basis": "name",
+"tag": "display"
+},
+"lit_dash": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"lit_entries": {
+"basis": "default",
+"tag": "research"
+},
+"lit_fills": {
+"basis": "closure",
+"tag": "live"
+},
+"lit_learn": {
+"basis": "closure",
+"tag": "live"
+},
+"lit_live": {
+"basis": "closure",
+"tag": "live"
+},
+"lit_markets": {
+"basis": "docstring",
+"tag": "research"
+},
+"lit_ob": {
+"basis": "default",
+"tag": "research"
+},
+"lit_retail": {
+"basis": "closure",
+"tag": "live"
+},
+"lit_watch": {
+"basis": "default",
+"tag": "research"
+},
+"lite": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"live": {
+"basis": "closure",
+"tag": "live"
+},
+"live_board": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"live_guard": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"live_learning": {
+"basis": "name",
+"tag": "research"
+},
+"live_publish": {
+"basis": "name",
+"tag": "pc-report"
+},
+"live_site": {
+"basis": "name",
+"tag": "site"
+},
+"live_vs_bt": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"livefp": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"liveview_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"market_learn": {
+"basis": "name",
+"tag": "research"
+},
+"markets": {
+"basis": "name",
+"tag": "site"
+},
+"memory": {
+"basis": "closure",
+"tag": "live"
+},
+"mffu_view": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"mind": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"model": {
+"basis": "closure",
+"tag": "live"
+},
+"monday": {
+"basis": "default",
+"tag": "research"
+},
+"money_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"money_goal": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"msg_style": {
+"basis": "name",
+"tag": "display"
+},
+"msg_throttle": {
+"basis": "closure",
+"tag": "live"
+},
+"mtf": {
+"basis": "closure",
+"tag": "live"
+},
+"multi_account": {
+"basis": "closure",
+"tag": "live"
+},
+"narrative": {
+"basis": "name",
+"tag": "display"
+},
+"narrator": {
+"basis": "closure",
+"tag": "live"
+},
+"new_accounts": {
+"basis": "default",
+"tag": "research"
+},
+"news": {
+"basis": "closure",
+"tag": "live"
+},
+"news_official": {
+"basis": "default",
+"tag": "research"
+},
+"next_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ninjatrader": {
+"basis": "closure",
+"tag": "live"
+},
+"nocmd": {
+"basis": "default",
+"tag": "research"
+},
+"nogithub": {
+"basis": "default",
+"tag": "research"
+},
+"notify": {
+"basis": "closure",
+"tag": "live"
+},
+"nowindow": {
+"basis": "name",
+"tag": "site"
+},
+"ns_sync": {
+"basis": "default",
+"tag": "research"
+},
+"nt_log": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"nt_money": {
+"basis": "default",
+"tag": "research"
+},
+"nt_recon": {
+"basis": "name",
+"tag": "pc-report"
+},
+"nt_socket": {
+"basis": "closure",
+"tag": "live"
+},
+"nt_truth": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_conflog": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_drivestack": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"of_grad": {
+"basis": "name",
+"tag": "research"
+},
+"of_lane": {
+"basis": "name",
+"tag": "research"
+},
+"of_paper": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ofbackfill": {
+"basis": "name",
+"tag": "research"
+},
+"ofgitpush": {
+"basis": "name",
+"tag": "research"
+},
+"oflive": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"ofpack": {
+"basis": "name",
+"tag": "research"
+},
+"ofsum": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"onboard": {
+"basis": "default",
+"tag": "research"
+},
+"ops_checks": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pass_protocol": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"payout_autopilot": {
+"basis": "closure",
+"tag": "live"
+},
+"payout_card": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"payout_coach": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"payout_detect": {
+"basis": "default",
+"tag": "research"
+},
+"payout_engine": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"payout_plan": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"payout_ready": {
+"basis": "default",
+"tag": "research"
+},
+"pc_backup": {
+"basis": "name",
+"tag": "pc-report"
+},
+"pc_cc_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pc_checklist": {
+"basis": "name",
+"tag": "pc-report"
+},
+"pc_dock": {
+"basis": "default",
+"tag": "research"
+},
+"pc_health": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pc_identity": {
+"basis": "default",
+"tag": "research"
+},
+"pc_selftest": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pcbars": {
+"basis": "closure",
+"tag": "live"
+},
+"pcdash_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pcops_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"pending_switch": {
+"basis": "default",
+"tag": "research"
+},
+"perf": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"phone_link": {
+"basis": "name",
+"tag": "site"
+},
+"phone_safety": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"playbook": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"png_chart": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"png_font": {
+"basis": "name",
+"tag": "display"
+},
+"poll_timing": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"post_update_check": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"preflight": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"presence": {
+"basis": "name",
+"tag": "pc-report"
+},
+"presence_api": {
+"basis": "name",
+"tag": "site"
+},
+"price_limit": {
+"basis": "closure",
+"tag": "live"
+},
+"push": {
+"basis": "closure",
+"tag": "live"
+},
+"rapid": {
+"basis": "closure",
+"tag": "live"
+},
+"rapid_blitz": {
+"basis": "closure",
+"tag": "live"
+},
+"readiness": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"recovery": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"remote_ctl": {
+"basis": "name",
+"tag": "site"
+},
+"report_keeper": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"risk_alarm": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"risk_policy": {
+"basis": "default",
+"tag": "research"
+},
+"robust": {
+"basis": "default",
+"tag": "research"
+},
+"roll_auto": {
+"basis": "default",
+"tag": "research"
+},
+"roll_watch": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"rulelog": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"scale_plan": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"second": {
+"basis": "closure",
+"tag": "live"
+},
+"second_scorecard": {
+"basis": "closure",
+"tag": "live"
+},
+"self_heal": {
+"basis": "default",
+"tag": "research"
+},
+"setup_progress": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"setup_score": {
+"basis": "docstring",
+"tag": "display"
+},
+"shadow_eval": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"shadow_leads": {
+"basis": "docstring",
+"tag": "research"
+},
+"sizing": {
+"basis": "closure",
+"tag": "live"
+},
+"start_api": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"state_pulse": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"state_safe": {
+"basis": "closure",
+"tag": "live"
+},
+"stophunt": {
+"basis": "default",
+"tag": "research"
+},
+"structure": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"task_hide": {
+"basis": "default",
+"tag": "research"
+},
+"tg_cmd": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"tg_pretty": {
+"basis": "name",
+"tag": "display"
+},
+"tg_simple": {
+"basis": "default",
+"tag": "research"
+},
+"thoughtlog": {
+"basis": "default",
+"tag": "research"
+},
+"tick_retention": {
+"basis": "default",
+"tag": "research"
+},
+"tickrec": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"today_brief": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"tp_alert": {
+"basis": "closure",
+"tag": "live"
+},
+"trade_card": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"trade_chart": {
+"basis": "closure",
+"tag": "live"
+},
+"trade_home": {
+"basis": "name",
+"tag": "display"
+},
+"tradovate": {
+"basis": "closure",
+"tag": "live"
+},
+"updates_feed": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"uptime": {
+"basis": "docstring",
+"tag": "pc-report"
+},
+"watchdog": {
+"basis": "closure",
+"tag": "live"
+},
+"wsbrain": {
+"basis": "docstring",
+"tag": "display"
+},
+"xmkt": {
+"basis": "default",
+"tag": "research"
+},
+"zeus_learn": {
+"basis": "name",
+"tag": "research"
+},
+"zeus_review": {
+"basis": "name",
+"tag": "display"
+}
+}
