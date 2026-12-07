@@ -190,7 +190,10 @@ above the dock holds Ask left, the PC pill middle, the grid + Home right, 20 px 
 Kit: the vault box is gone when no goal bar has a number (was an empty card 'dials fill ... once the PC reports them'), reads
 nq/accounts' `--w` goal bars (dials now show there), skips a '-' bar; a link tile (`<a>`) gets the class only, no node inside
 (tests.test_me_hub j 'without the file' counted 5 parts).
-Seen, not fixed (other helpers): nq/accounts' `#a3Host` (fx10 3D carousel) grows 284 -> 641 px seconds after load; with scroll
+Seen, not fixed (other helpers): `olympus/zoomnav.css` `.zn-root { will-change: transform, filter }` makes NQ Home's whole
+21,000 px `main#app` one permanent GPU layer (and the containing block of every fixed child); setting will-change only while the
+zoom runs would free it. Every NQ Home `.ag-card` also carries `will-change: transform, opacity` (`olympus/scroll3d.css`).
+Also seen, not fixed (other helpers): nq/accounts' `#a3Host` (fx10 3D carousel) grows 284 -> 641 px seconds after load; with scroll
 anchoring that jumps the page while the owner reads, and makes test_nq_nav b '390: the PC pill ... back on a scroll up' flaky
 (fails on day-olyfx 87747a91e without this commit too; passes on most runs).
 
