@@ -27,6 +27,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
 from tools import site_privacy as SP  # noqa: E402
 
 DEFAULT_OUT = os.path.join("research", "ops", "history_scan.md")
