@@ -1,0 +1,104 @@
+{
+ "LIT on Builder 50K": {
+  "2021-24": {
+   "pass_pct": 21.9,
+   "fail_pct": 72.8,
+   "med_days": 24,
+   "cost_per_pass": 419.0,
+   "funded_usd_mo": 100.0,
+   "blown_6mo_pct": 96.2
+  },
+  "2025": {
+   "pass_pct": 25.4,
+   "fail_pct": 59.3,
+   "med_days": 28,
+   "cost_per_pass": 361.0,
+   "funded_usd_mo": 109.0,
+   "blown_6mo_pct": 92.2
+  },
+  "2026H1": {
+   "pass_pct": 95.7,
+   "fail_pct": 2.5,
+   "med_days": 13,
+   "cost_per_pass": 96.0,
+   "funded_usd_mo": 823.0,
+   "blown_6mo_pct": 11.5
+  },
+  "2026Jul-Oct16": {
+   "pass_pct": 88.2,
+   "fail_pct": 10.2,
+   "med_days": 20,
+   "cost_per_pass": 104.0,
+   "funded_usd_mo": 545.0,
+   "blown_6mo_pct": 25.7
+  }
+ },
+ "ATLAS on Builder 25K": {
+  "2021-24": {
+   "pass_pct": 23.8,
+   "fail_pct": 76.2,
+   "med_days": 5,
+   "cost_per_pass": 265.0,
+   "funded_usd_mo": 51.0,
+   "blown_6mo_pct": 97.8
+  },
+  "2025": {
+   "pass_pct": 25.2,
+   "fail_pct": 74.8,
+   "med_days": 6,
+   "cost_per_pass": 250.0,
+   "funded_usd_mo": 69.0,
+   "blown_6mo_pct": 97.8
+  },
+  "2026H1": {
+   "pass_pct": 85.5,
+   "fail_pct": 14.5,
+   "med_days": 9,
+   "cost_per_pass": 74.0,
+   "funded_usd_mo": 385.0,
+   "blown_6mo_pct": 19.6
+  },
+  "2026Jul-Oct16": {
+   "pass_pct": 77.6,
+   "fail_pct": 21.7,
+   "med_days": 16,
+   "cost_per_pass": 81.0,
+   "funded_usd_mo": 254.0,
+   "blown_6mo_pct": 39.6
+  }
+ },
+ "LIT+ATLAS one Builder 50K": {
+  "2021-24": {
+   "pass_pct": 29.5,
+   "fail_pct": 70.5,
+   "med_days": 5,
+   "cost_per_pass": 311.0,
+   "funded_usd_mo": 130.0,
+   "blown_6mo_pct": 98.1
+  },
+  "2025": {
+   "pass_pct": 28.7,
+   "fail_pct": 71.3,
+   "med_days": 9,
+   "cost_per_pass": 320.0,
+   "funded_usd_mo": 153.0,
+   "blown_6mo_pct": 96.7
+  },
+  "2026H1": {
+   "pass_pct": 93.4,
+   "fail_pct": 6.6,
+   "med_days": 6,
+   "cost_per_pass": 98.0,
+   "funded_usd_mo": 814.0,
+   "blown_6mo_pct": 18.3
+  },
+  "2026Jul-Oct16": {
+   "pass_pct": 90.1,
+   "fail_pct": 9.9,
+   "med_days": 13,
+   "cost_per_pass": 102.0,
+   "funded_usd_mo": 548.0,
+   "blown_6mo_pct": 26.1
+  }
+ }
+}
