@@ -542,6 +542,8 @@ AREAS["pc"].append("of_asks")             # night-of-asks 2026-11-27: one order-
 AREAS["pc"].append("of_backfill")         # night-of-backfill 2026-11-27: the order-flow year by ntfy's own count (fake ntfy + fake git)
 AREAS["pc"].append("of_gitpush")          # wave-ofgit 2026-12-02: the order-flow year by git (branch of-store, fake remote)
 AREAS["pc"].append("of_drivestack")       # night-of 2026-12-07: POSEIDON drive-stack rule + PC nightly verdict ("ods" core) + transport diagnosis
+AREAS["pc"].append("of_cands")            # day-ofstrat 2026-12-07: the PC's nightly order-flow strategy test (of2 candidates + TRIDENT, "ods" -> "c")
+AREAS["pc"].append("of_strat")            # day-ofstrat 2026-12-07: TRIDENT rules on synthetic tick days (SPEC.md, paper, OFF)
 AREAS["pc"].append("of_lastcall")         # day-335-ofyear 2026-12-01: standing order + last call before ntfy's reset, OFP2, cloud harvest
 AREAS["pc"].append("of_paper")            # day-oflearn 2026-11-26: the Order Flow pillar PAPER bot (engine/of_paper.py; synthetic live CSVs, ~4 min)
 AREAS["pc"].append("of_paper_rt")   # red team 2026-11-26: the paper child BELOW_NORMAL
@@ -571,6 +573,13 @@ AREAS["pc"].append("ofpipe")              # big-ofpipe 2026-11-26: OF paper stat
 AREAS["cities"].append("research_hub2")   # night-hub2 2026-11-22: the Research Hub (cities/hub.html, data tools/build_research_hub.py); its own line
 AREAS["cities"].append("strategy_lab")    # day-mind 2026-11-23: Strategy Lab data (tools/build_strategy_lab.py) + the Research Hub tab
 AREAS["olympus"].append("brain3d")       # day-arenas 2026-11-21: the bot brain in 3D (olympus/brain3d.js + brain3d-scene.js, brain3d-lab.html); its own line
+AREAS["olympus"].append("freshness")   # day-ascA 2026-12-07: freshness SLA table (tools/freshness.py, olympus/sla.json) + the as-of expiry chips (olympus/asof.js)
+AREAS["olympus"].append("module_map")   # day-ascA 2026-12-07: engine module tags (tools/module_map.py, docs/ENGINE_MAP.md)
+AREAS["olympus"].append("data_catalog")   # day-ascA 2026-12-07: GAIA data catalog (tools/data_catalog.py, docs/data_catalog.json)
+AREAS["olympus"].append("risk_register")   # day-ascA 2026-12-07: PANDORA tail-risk register (research/ops/risks.json, docs/RISK_REGISTER.md)
+AREAS["olympus"].append("missed_audit")   # day-ascA 2026-12-07: missed-trade ledger (tools/missed_audit.py, research/lab/missed.json)
+AREAS["olympus"].append("compliance_audit")   # day-ascA 2026-12-07: prop-rule compliance ledger (tools/compliance_audit.py, research/lab/compliance/)
+AREAS["olympus"].append("perf_budget")   # day-ascA 2026-12-07: phone performance budget (tools/perf_budget.py, research/ops/perf_budget.json)
 
 AREAS["agency"].append("site_factory")   # day-cities3 2026-11-21: Website Factory (tools/site_factory.py -> agency/f/<id>/ + agency/factory/)
 AREAS["agency"].append("factory2")       # day-cities3 2026-11-21: agency launch site, client delivery, first 100 calls
@@ -797,6 +806,13 @@ AREAS["nq"] += [x for x in ("dash_design", "dash_system", "dash_chart", "dash_ac
 AREAS["nq"].append("dash_core")   # DASH v7 2026-12-03: the Core supercomputer (nq/x-core.js, lab-core.html, core.json from tools/core_build.py)
 
 AREAS["money"].append("payout_minfirst")   # e6-minfirst 2026-12-03: the first payout at MFFU minimum ($250 at $1,350) until payout #1, then the max
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry + decay bands (~30 s, no data needed)
+AREAS["factory"].append("registry")          # day-ascC 2026-12-07: tools/factory/run.py --registry appends one row per card
+AREAS["pc"] += ["history_scan", "roll_report", "state_budget"]   # day-ascD 2026-12-07: secrets/PII history scan, Dec 10 roll report, STATE size tool
+AREAS["pc"].append("cronos")                  # day-ascD 2026-12-07: CRONOS cloud revive (--seed-url, published:true)
+AREAS["olympus"].append("olyworld")           # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)
+AREAS["money"].append("money_truth")         # day-ascB 2026-12-07: money/truth.json (CHARON), Home money line, Money Truth page
+AREAS["olympus"].append("money_truth")
 
 
 if __name__ == "__main__":

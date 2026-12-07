@@ -15,9 +15,9 @@
 <!-- night-nq-of 2026-11-27 (owner: "make everything better, 3D, higher quality, effects, features"): the ORDER FLOW ROOM, phone first, OLYMPUS NIGHT.
      Read only: of_room.json (tools/build_of_room.py, cloud) + the PC's public status post (../pc_feed.js + the shared nqfeed.js: core "price", ext "ofp" = the paper bot
      today, engine/oflive.paper_tiny), polled every 30 s while on screen. Everything here is PAPER research: nothing trades. Text only via textContent. -->
-<link rel="stylesheet" href="orderflow.css?v=5">
+<link rel="stylesheet" href="orderflow.css?v=6">
 <link rel="stylesheet" href="ofstrip.css?v=1">
-<script src="../olympus/perf.js?v=p2"></script><script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
+<script src="../olympus/perf.js?v=p3"></script><script src="../pc_feed.js?v=n14"></script><script src="nqfeed.js?v=3"></script>
 <script src="../olympus/gate-nav.js?v=g18" defer></script><!-- olyorg: the way home (Home > group > page) + Go to; framed copies stay bare; no data-app: not the NQ app itself, so no "Main copy" chip -->
 </head>
 <body>
@@ -82,6 +82,14 @@
     <ul class="of-books" id="oosBooks"></ul>
   </section>
 
+  <!-- day-ofstrat 2026-12-07: the order-flow STRATEGY TEST on the PC's full tick year (status core "ods" -> "c", engine/of_cands) -->
+  <section class="of-card of-oos" id="ofc" data-pending="1" aria-labelledby="ofcH">
+    <div class="of-row"><h2 id="ofcH">Order-flow strategy test (PC, full year)</h2><span class="of-chip" id="ofcChip" data-level="warn">tonight</span></div>
+    <p class="of-oos-big" id="ofcBig">Runs tonight on the PC's full tick year</p>
+    <p class="of-note" id="ofcNote"></p>
+    <ol class="of-v5" id="ofcList"></ol>
+  </section>
+
   <section class="of-card" id="v5" aria-labelledby="v5H">
     <div class="of-row"><h2 id="v5H">v5: 8 new ideas tested</h2><span class="of-chip" id="v5Chip">no new edge</span></div>
     <p class="of-note" id="v5Line"></p>
@@ -134,7 +142,7 @@
   <p class="of-foot">Paper research only: nothing on this page places, sizes or changes a trade. Rules frozen before the data
     (research/orderflow/DESIGN_paper.md). <span id="made"></span></p>
 </main>
-<script type="module" src="orderflow.js?v=4"></script>
+<script type="module" src="orderflow.js?v=5"></script>
 <script src="nqnav.js?v=7e6" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=2';s.dataset.page='nq-flow';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 </body>

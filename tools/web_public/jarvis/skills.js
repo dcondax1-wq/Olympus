@@ -47,8 +47,9 @@ export function createSkills(opts) {
   const appsList = () => { try { const l = typeof o.apps === 'function' ? o.apps() : o.apps; return Array.isArray(l) ? l.filter((x) => x && x.id).map((x) => ({ id: x.id, name: x.name, purpose: x.purpose || x.sub || '' })) : []; } catch (_) { return []; } };
   const sources = async () => { try { const S = typeof o.getSources === 'function' ? await o.getSources() : null; return isObj(S) ? S : { at: {} }; } catch (_) { return { at: {} }; } };
   const reply = (text, extra) => ({ text, speak: (extra && extra.speak) || text.replace(/\n+/g, ' '), ...(extra || {}) });
-  const tag = (S, names, now) => { const t = names.map((n) => J.srcTag(S, n, now).text); return { sources: t, line: 'From ' + t.join('; ') + '.' }; };
-  const withSrc = (S, names, now, lines, extra) => { const t = tag(S, names, now); return reply(lines.filter(Boolean).join('\n') + '\n' + t.line, { sources: t.sources, ...(extra || {}) }); };
+  const tag = (S, names, now) => { const tags = names.map((n) => J.srcTag(S, n, now)), sv = J.sourced(null, tags); return { sources: tags.map((x) => x.text), line: sv.line, src: sv.src, t: sv.t, stale: sv.stale }; };
+  // ASC-074: {value (the text), src, t (oldest source time, ms), stale} on every sourced answer
+  const withSrc = (S, names, now, lines, extra) => { const t = tag(S, names, now); return reply(lines.filter(Boolean).join('\n') + '\n' + t.line, { sources: t.sources, src: t.src, t: t.t, stale: t.stale, ...(extra || {}) }); };
   const oneR = (S) => { const u = J.usualR(S); return u ? ` Your usual 1R is about ${usd(u)} (median of your last trades).` : ''; };
   const both = (v, S, sign) => J.both(v, S, sign);
 

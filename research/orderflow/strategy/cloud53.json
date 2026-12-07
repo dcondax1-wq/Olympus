@@ -1,0 +1,527 @@
+{
+ "what": "TRIDENT + of2 candidates on the cloud's 53 order-flow days (2026-09-27..11-26 = the DISCOVERY window: in-sample only, proves nothing)",
+ "spec": "research/orderflow/strategy/SPEC.md (0408bcdb2)",
+ "sessions": 44,
+ "first": "2026-09-28",
+ "last": "2026-11-26",
+ "no_context": 1,
+ "variants": {
+  "A": {
+   "usd_250": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 45,
+    "pf": 3.2,
+    "net": 2261,
+    "pm": 1113,
+    "dd": -495,
+    "mean_R": 0.985
+   },
+   "per_micro": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 45,
+    "pf": 2.87,
+    "net": 1299,
+    "pm": 640,
+    "dd": -392,
+    "mean_R": 0.985
+   }
+  },
+  "AL": {
+   "usd_250": {
+    "n": 5,
+    "tpw": 0.57,
+    "win": 60,
+    "pf": 3.0,
+    "net": 797,
+    "pm": 392,
+    "dd": -206,
+    "mean_R": 1.012
+   },
+   "per_micro": {
+    "n": 5,
+    "tpw": 0.57,
+    "win": 60,
+    "pf": 4.09,
+    "net": 614,
+    "pm": 303,
+    "dd": -103,
+    "mean_R": 1.012
+   }
+  },
+  "AB": {
+   "usd_250": {
+    "n": 27,
+    "tpw": 3.07,
+    "win": 30,
+    "pf": 1.44,
+    "net": 1918,
+    "pm": 945,
+    "dd": -1648,
+    "mean_R": 0.338
+   },
+   "per_micro": {
+    "n": 27,
+    "tpw": 3.07,
+    "win": 30,
+    "pf": 1.86,
+    "net": 1142,
+    "pm": 562,
+    "dd": -537,
+    "mean_R": 0.338
+   }
+  },
+  "A2R": {
+   "usd_250": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 55,
+    "pf": 2.52,
+    "net": 1255,
+    "pm": 618,
+    "dd": -495,
+    "mean_R": 0.61
+   },
+   "per_micro": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 55,
+    "pf": 2.08,
+    "net": 681,
+    "pm": 335,
+    "dd": -392,
+    "mean_R": 0.61
+   }
+  },
+  "APX": {
+   "usd_250": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 45,
+    "pf": 2.93,
+    "net": 2165,
+    "pm": 1066,
+    "dd": -590,
+    "mean_R": 0.985
+   },
+   "per_micro": {
+    "n": 11,
+    "tpw": 1.25,
+    "win": 45,
+    "pf": 2.98,
+    "net": 1326,
+    "pm": 653,
+    "dd": -365,
+    "mean_R": 0.985
+   }
+  }
+ },
+ "candidates_all_per_micro": {
+  "LF": {
+   "n": 21,
+   "tpw": 2.39,
+   "pf": 1.5,
+   "net": 455,
+   "per_month": 224,
+   "max_dd": -423,
+   "mean_R": -0.09
+  },
+  "DF": {
+   "n": 11,
+   "tpw": 1.25,
+   "pf": 2.08,
+   "net": 681,
+   "per_month": 335,
+   "max_dd": -392,
+   "mean_R": 0.61
+  },
+  "HC": {
+   "n": 16,
+   "tpw": 1.82,
+   "pf": 2.93,
+   "net": 2098,
+   "per_month": 1033,
+   "max_dd": -292,
+   "mean_R": 0.388
+  },
+  "HP": {
+   "n": 22,
+   "tpw": 2.5,
+   "pf": 3.25,
+   "net": 3142,
+   "per_month": 1547,
+   "max_dd": -387,
+   "mean_R": 0.468
+  }
+ },
+ "trades_A": [
+  {
+   "date": "2026-09-28",
+   "dir": 1,
+   "entry": 30571.25,
+   "stop": 30502.75,
+   "risk_pts": 68.5,
+   "tgt": 31119.25,
+   "banked": true,
+   "exit": "stop",
+   "micros": 1,
+   "usd1": -139.9,
+   "usd": -139.9,
+   "R": -1.0212
+  },
+  {
+   "date": "2026-10-02",
+   "dir": -1,
+   "entry": 31209.75,
+   "stop": 31259.75,
+   "risk_pts": 50.0,
+   "tgt": 30809.75,
+   "banked": true,
+   "exit": "stop",
+   "micros": 2,
+   "usd1": -102.9,
+   "usd": -205.8,
+   "R": -1.029
+  },
+  {
+   "date": "2026-10-05",
+   "dir": -1,
+   "entry": 31156.5,
+   "stop": 31229.75,
+   "risk_pts": 73.25,
+   "tgt": 30759.45,
+   "banked": false,
+   "exit": "stop",
+   "micros": 1,
+   "usd1": -149.4,
+   "usd": -149.4,
+   "R": -1.0198
+  },
+  {
+   "date": "2026-10-07",
+   "dir": 1,
+   "entry": 31213.75,
+   "stop": 31142.75,
+   "risk_pts": 71.0,
+   "tgt": 31781.75,
+   "banked": true,
+   "exit": "close",
+   "micros": 1,
+   "usd1": 367.6,
+   "usd": 367.6,
+   "R": 2.5887
+  },
+  {
+   "date": "2026-10-16",
+   "dir": 1,
+   "entry": 29640.75,
+   "stop": 29608.75,
+   "risk_pts": 32.0,
+   "tgt": 29896.75,
+   "banked": true,
+   "exit": "stop",
+   "micros": 3,
+   "usd1": -66.9,
+   "usd": -200.7,
+   "R": -1.0453
+  },
+  {
+   "date": "2026-10-23",
+   "dir": -1,
+   "entry": 29256.0,
+   "stop": 29326.25,
+   "risk_pts": 70.25,
+   "tgt": 28767.46,
+   "banked": false,
+   "exit": "close",
+   "micros": 1,
+   "usd1": 268.1,
+   "usd": 268.1,
+   "R": 1.9082
+  },
+  {
+   "date": "2026-10-28",
+   "dir": 1,
+   "entry": 29830.5,
+   "stop": 29767.0,
+   "risk_pts": 63.5,
+   "tgt": 30143.3,
+   "banked": false,
+   "exit": "close",
+   "micros": 1,
+   "usd1": 255.1,
+   "usd": 255.1,
+   "R": 2.0087
+  },
+  {
+   "date": "2026-11-02",
+   "dir": -1,
+   "entry": 28834.25,
+   "stop": 28891.5,
+   "risk_pts": 57.25,
+   "tgt": 28376.25,
+   "banked": true,
+   "exit": "target",
+   "micros": 2,
+   "usd1": 913.1,
+   "usd": 1826.2,
+   "R": 7.9747
+  },
+  {
+   "date": "2026-11-03",
+   "dir": -1,
+   "entry": 28406.0,
+   "stop": 28443.75,
+   "risk_pts": 37.75,
+   "tgt": 28104.0,
+   "banked": true,
+   "exit": "close",
+   "micros": 3,
+   "usd1": 190.6,
+   "usd": 571.8,
+   "R": 2.5245
+  },
+  {
+   "date": "2026-11-17",
+   "dir": 1,
+   "entry": 27269.5,
+   "stop": 27200.75,
+   "risk_pts": 68.75,
+   "tgt": 27708.95,
+   "banked": false,
+   "exit": "stop",
+   "micros": 1,
+   "usd1": -140.4,
+   "usd": -140.4,
+   "R": -1.0211
+  },
+  {
+   "date": "2026-11-19",
+   "dir": -1,
+   "entry": 27787.0,
+   "stop": 27833.5,
+   "risk_pts": 46.5,
+   "tgt": 27415.0,
+   "banked": true,
+   "exit": "stop",
+   "micros": 2,
+   "usd1": -95.9,
+   "usd": -191.8,
+   "R": -1.0312
+  }
+ ],
+ "trades_AB_B": [
+  {
+   "date": "2026-09-30",
+   "dir": 1,
+   "entry": 30765.25,
+   "stop": 30717.25,
+   "risk_pts": 48.0,
+   "tgt": 30967.02,
+   "exit": "close",
+   "micros": 2,
+   "usd1": -77.9,
+   "usd": -155.8,
+   "R": -0.8115
+  },
+  {
+   "date": "2026-10-01",
+   "dir": 1,
+   "entry": 30599.0,
+   "stop": 30592.0,
+   "risk_pts": 7.0,
+   "tgt": 30655.0,
+   "exit": "target",
+   "micros": 17,
+   "usd1": 109.1,
+   "usd": 1854.7,
+   "R": 7.7929
+  },
+  {
+   "date": "2026-10-08",
+   "dir": 1,
+   "entry": 30882.75,
+   "stop": 30873.5,
+   "risk_pts": 9.25,
+   "tgt": 30956.75,
+   "exit": "stop",
+   "micros": 13,
+   "usd1": -21.4,
+   "usd": -278.2,
+   "R": -1.1568
+  },
+  {
+   "date": "2026-10-09",
+   "dir": 1,
+   "entry": 31028.0,
+   "stop": 30990.75,
+   "risk_pts": 37.25,
+   "tgt": 31321.63,
+   "exit": "close",
+   "micros": 3,
+   "usd1": 152.1,
+   "usd": 456.3,
+   "R": 2.0416
+  },
+  {
+   "date": "2026-10-12",
+   "dir": -1,
+   "entry": 30960.75,
+   "stop": 30999.0,
+   "risk_pts": 38.25,
+   "tgt": 30854.34,
+   "exit": "target",
+   "micros": 3,
+   "usd1": 209.92,
+   "usd": 629.75,
+   "R": 2.744
+  },
+  {
+   "date": "2026-10-15",
+   "dir": 1,
+   "entry": 29822.25,
+   "stop": 29775.75,
+   "risk_pts": 46.5,
+   "tgt": 30194.25,
+   "exit": "stop",
+   "micros": 2,
+   "usd1": -95.9,
+   "usd": -191.8,
+   "R": -1.0312
+  },
+  {
+   "date": "2026-10-20",
+   "dir": -1,
+   "entry": 29876.0,
+   "stop": 29883.25,
+   "risk_pts": 7.25,
+   "tgt": 29818.0,
+   "exit": "stop",
+   "micros": 17,
+   "usd1": -17.4,
+   "usd": -295.8,
+   "R": -1.2
+  },
+  {
+   "date": "2026-10-21",
+   "dir": -1,
+   "entry": 30016.75,
+   "stop": 30029.0,
+   "risk_pts": 12.25,
+   "tgt": 29918.75,
+   "exit": "stop",
+   "micros": 10,
+   "usd1": -27.4,
+   "usd": -274.0,
+   "R": -1.1184
+  },
+  {
+   "date": "2026-10-22",
+   "dir": 1,
+   "entry": 29402.5,
+   "stop": 29396.5,
+   "risk_pts": 6.0,
+   "tgt": 29450.5,
+   "exit": "stop",
+   "micros": 20,
+   "usd1": -14.9,
+   "usd": -298.0,
+   "R": -1.2417
+  },
+  {
+   "date": "2026-10-30",
+   "dir": 1,
+   "entry": 28528.25,
+   "stop": 28512.5,
+   "risk_pts": 15.75,
+   "tgt": 28654.25,
+   "exit": "stop",
+   "micros": 7,
+   "usd1": -34.4,
+   "usd": -240.8,
+   "R": -1.0921
+  },
+  {
+   "date": "2026-11-03",
+   "dir": -1,
+   "entry": 28362.5,
+   "stop": 28380.5,
+   "risk_pts": 18.0,
+   "tgt": 28218.5,
+   "exit": "stop",
+   "micros": 6,
+   "usd1": -38.9,
+   "usd": -233.4,
+   "R": -1.0806
+  },
+  {
+   "date": "2026-11-11",
+   "dir": -1,
+   "entry": 28366.0,
+   "stop": 28378.0,
+   "risk_pts": 12.0,
+   "tgt": 28270.0,
+   "exit": "stop",
+   "micros": 10,
+   "usd1": -26.9,
+   "usd": -269.0,
+   "R": -1.1208
+  },
+  {
+   "date": "2026-11-16",
+   "dir": 1,
+   "entry": 27436.75,
+   "stop": 27428.75,
+   "risk_pts": 8.0,
+   "tgt": 27500.75,
+   "exit": "stop",
+   "micros": 15,
+   "usd1": -18.9,
+   "usd": -283.5,
+   "R": -1.1812
+  },
+  {
+   "date": "2026-11-18",
+   "dir": 1,
+   "entry": 27292.75,
+   "stop": 27238.5,
+   "risk_pts": 54.25,
+   "tgt": 27726.75,
+   "exit": "stop",
+   "micros": 2,
+   "usd1": -111.4,
+   "usd": -222.8,
+   "R": -1.0267
+  },
+  {
+   "date": "2026-11-20",
+   "dir": -1,
+   "entry": 26253.5,
+   "stop": 26315.25,
+   "risk_pts": 61.75,
+   "tgt": 26123.45,
+   "exit": "stop",
+   "micros": 2,
+   "usd1": -126.4,
+   "usd": -252.8,
+   "R": -1.0235
+  },
+  {
+   "date": "2026-11-25",
+   "dir": 1,
+   "entry": 25174.0,
+   "stop": 25167.0,
+   "risk_pts": 7.0,
+   "tgt": 25230.0,
+   "exit": "stop",
+   "micros": 17,
+   "usd1": -16.9,
+   "usd": -287.3,
+   "R": -1.2071
+  }
+ ],
+ "A_signals_skipped": {
+  "risk": 8
+ }
+}

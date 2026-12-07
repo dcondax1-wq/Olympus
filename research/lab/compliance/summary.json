@@ -1,0 +1,12 @@
+{
+ "days": 7,
+ "limits": "intraday open-trade drawdown, payouts that lower the balance, and the real payout cycle start are not measured",
+ "near_misses": 0,
+ "not_measured": [
+  "acctb25k_2x"
+ ],
+ "payout_hold_days": 3,
+ "rules_from": "docs/ACCOUNT_RULES.md",
+ "v": 1,
+ "violations": 0
+}

@@ -31,6 +31,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public")
 NQ = os.path.join(WEB, "nq")
 SAMPLE = os.path.join(NQ, "strategies.json")
+
+
+def real_text():
+    """the sample file with sample:false: the shape a real export has (research tiles render only from a non-sample file, ASC-099)"""
+    j = json.load(open(SAMPLE, encoding="utf-8"))
+    j["sample"] = False
+    return json.dumps(j)
 RESULTS = []
 ET = ZoneInfo("America/New_York")
 NOW = 1796220000          # 2026-12-02 09:00 ET (a Wednesday)
@@ -119,6 +126,7 @@ const S = require(process.argv[1]), now = +process.argv[2], file = JSON.parse(pr
 const cl = (x) => JSON.parse(JSON.stringify(x));
 out.v = S.view(file, lite, { now });
 out.nofile = S.view(null, lite, { now });
+out.sampled = S.view(Object.assign({}, file, { sample: true }), lite, { now });
 out.nolite = S.view(file, null, { now });
 out.empty = S.view({ v: 1 }, lite, { now });
 const old = cl(lite); old.t = now - 3 * 86400; out.old = S.view(file, old, { now });
@@ -144,7 +152,7 @@ def node():
     if not shutil.which("node"):
         print("SKIP b. node part: no node here")
         return
-    p = subprocess.run(["node", "-e", NODE, os.path.join(NQ, "strategies_core.js"), str(NOW), open(SAMPLE, encoding="utf-8").read(), json.dumps(post(NOW))],
+    p = subprocess.run(["node", "-e", NODE, os.path.join(NQ, "strategies_core.js"), str(NOW), real_text(), json.dumps(post(NOW))],
                        capture_output=True, text=True)
     if p.returncode:
         check("b. strategies_core runs under node", False, p.stderr[-800:])
@@ -187,8 +195,12 @@ def node():
           and lc["facts"][1]["text"] == "14% of trades run all the way to 8R; 38% of those come back to the entry price first."
           and lc["facts"][2]["text"].startswith("Moving the stop to breakeven by hand costs about $1,350 a month") and lc["facts"][2]["tone"] == "down", (lc["btPm"], lc["facts"]))
     check("b. a breakeven stop that did not cost (BLITZ -$40/mo) says so plainly", C["blitz"]["facts"][2]["text"] == "A breakeven stop did not cost money in the backtest (-$40/mo).", C["blitz"]["facts"])
-    check("b. sample: ok, SAMPLE, as of 'Dec 1, 4:00 PM ET', 17 h old, not old", v["ok"] and v["sample"] and v["asofText"] == "Dec 1, 4:00 PM ET" and v["ageText"] == "17 h ago" and not v["old"],
+    check("b. real file: ok, not SAMPLE, as of 'Dec 1, 4:00 PM ET', 17 h old, not old", v["ok"] and not v["sample"] and v["asofText"] == "Dec 1, 4:00 PM ET" and v["ageText"] == "17 h ago" and not v["old"],
           (v["asofText"], v["ageText"]))
+    sm = o["sampled"]
+    check("b. ASC-099 a sample:true file shows NO research number (tiles '-', no regimes, no facts), says waiting for data, live $ still there",
+          sm["sample"] and not sm["ok"] and "waiting for data" in sm["fileSay"] and all(c["btPm"] == "-" and c["winRate"] == "-" and c["avgR"] == "-" and c["hours"] == "-" and not c["regimes"] and not c["facts"] for c in sm["cards"])
+          and {c["id"]: c for c in sm["cards"]}["atlas_macd"]["week"]["text"] == "+$1,695", (sm["fileSay"], [c["btPm"] for c in sm["cards"]]))
     pc = {c["id"]: c for c in o["pct"]["cards"]}
     check("b. win rate / runner share given as % read the same as 0-1", pc["lit"]["winRate"] == "55%" and pc["lit"]["facts"][1]["text"] == lc["facts"][1]["text"])
     nf = o["nofile"]
@@ -238,7 +250,7 @@ def browser():
         cards: q('.strat').map((c) => ({ id: c.dataset.id, state: c.querySelector('.state').textContent, tiles: [...c.querySelectorAll('.tile b')].map((b) => b.textContent),
           last: [...c.querySelectorAll('.tr b')].map((b) => b.textContent), regs: c.querySelectorAll('.reg').length, room: c.querySelector('.room').getAttribute('href') })),
         small, text: document.body.innerText }; }"""
-    runs = [("full-390", 390, 844, post(t), True), ("full-1440", 1440, 900, post(t), True), ("nofile-390", 390, 844, post(t), False), ("nopost-390", 390, 844, None, True)]
+    runs = [("full-390", 390, 844, post(t), True), ("full-1440", 1440, 900, post(t), True), ("nofile-390", 390, 844, post(t), False), ("nopost-390", 390, 844, None, True), ("sample-390", 390, 844, post(t), "sample")]
     out = {}
     try:
         with sync_playwright() as pw:
@@ -255,6 +267,8 @@ def browser():
                          body=pc_feed + "\n;window.PC_FEED.fetchLatest=function(){return Promise.resolve(window.__LITE__);};"))
                 if not has_file:
                     pg.route("**/strategies.json*", lambda route: route.fulfill(status=404, body="no"))
+                elif has_file is True:
+                    pg.route("**/strategies.json*", lambda route: route.fulfill(content_type="application/json", body=real_text()))
                 pg.goto(base + "/nq/strategies.html", wait_until="domcontentloaded")
                 pg.wait_for_function("document.getElementById('say').textContent.indexOf('Loading') < 0 && document.getElementById('asof').textContent.indexOf('Loading') < 0", timeout=20000)
                 pg.wait_for_timeout(400)
@@ -280,11 +294,15 @@ def browser():
     for k in ("full-390", "full-1440"):
         s = out[k]
         C = {c["id"]: c for c in s["cards"]}
-        check(f"c. {k}: 5 cards (BLITZ hidden on the public page since publish 4), totals +$2,577, MACD +$1,695 week, LIT armed, regimes drawn, room links, SAMPLE banner, as-of line",
+        check(f"c. {k}: 5 cards (BLITZ hidden on the public page since publish 4), totals +$2,577, MACD +$1,695 week, LIT armed, regimes drawn, room links, no SAMPLE banner, as-of line",
               list(C) == ["lit", "atlas_ema", "atlas_macd", "atlas_sr", "poseidon"] and s["week"] == "+$2,577" and C["atlas_macd"]["tiles"][0] == "+$1,695"
               and C["atlas_macd"]["last"][0] == "+$1,695" and C["lit"]["state"] == "Armed · live" and "blitz" not in C and C["lit"]["regs"] == 4
-              and C["poseidon"]["room"] == "strat.html?s=poseidon" and s["sample"] and s["asof"].startswith("Research as of Dec 1, 4:00 PM ET") and s["pc"] == "PC reported 2 min ago",
+              and C["poseidon"]["room"] == "strat.html?s=poseidon" and not s["sample"] and s["asof"].startswith("Research as of Dec 1, 4:00 PM ET") and s["pc"] == "PC reported 2 min ago",
               (s["week"], [c["tiles"][:1] for c in s["cards"]], s["asof"], s["pc"]))
+    sp = out["sample-390"]
+    check("c. ASC-099 the published sample file at 390: banner + 'waiting for data' chip, research tiles '-', no regimes, live $ still +$2,577, no sideways scroll, no error",
+          sp["sample"] and sp["asof"].startswith("Research numbers: waiting for data") and sp["week"] == "+$2,577" and all(c["tiles"][2] == "-" and c["regs"] == 0 for c in sp["cards"])
+          and sp["side"] <= 0 and not sp["errs"] and "4,100" not in sp["text"] and "55%" not in sp["text"], (sp["asof"], [c["tiles"] for c in sp["cards"]][:2], sp["errs"]))
     n = out["nofile-390"]
     check("c. no research file: footer says so, no SAMPLE, research tiles '-', live $ still there",
           n["asof"].startswith("No research file yet") and not n["sample"] and n["week"] == "+$2,577" and n["cards"][0]["tiles"][2] == "-", (n["asof"], n["cards"][0]["tiles"]))

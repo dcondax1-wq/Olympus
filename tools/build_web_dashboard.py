@@ -1240,7 +1240,7 @@ def build(state_path, chart_path, out, runs_dir=RUNS, writeups_dir=WRITEUPS):
             _wr.write(_wr.build())
         except Exception as _wr_err:  # noqa: BLE001
             print(f"[weekly_review] skipped: {_wr_err.__class__.__name__}: {_wr_err}")
-    for app in ("jarvis", "gate", "hub", "kalshi", "datacity", "mind", "tree", "oracle", "odeon", "fates", "hermes", "prometheus", "tyche", "pantheon", "olympus", "assets", "arena", "bridge", "ares", "plutus", "athena", "forum", "labyrinth", "argus", "nemesis", "chronos", "hephaestus", "cities", "kalshicity", "settings", "inbox", "ledger", "journal", "observatory", "atlas", "atlascity", "pc", "delphi", "pnyx", "planner", "hestia", "demeter", "apollo", "hera", "dionysus", "clio", "mint", "mintcity", "mercury", "chrysos", "sibyl", "oikos", "arbiter", "stoa", "aegis", "lyceum", "nike", "kronos", "moirai", "epilogue", "argo", "kratos", "pythia", "gallery", "kairos", "compass", "pheme", "harmonia", "helios", "ergasterion", "archive", "pinakes", "colosseum", "nq", "pillars", "symposium", "herald", "polis", "agency", "business", "trading", "board", "why", "widget", "warroom", "brain"):
+    for app in ("jarvis", "gate", "hub", "kalshi", "datacity", "mind", "tree", "oracle", "odeon", "fates", "hermes", "prometheus", "tyche", "pantheon", "olympus", "assets", "arena", "bridge", "ares", "plutus", "athena", "forum", "labyrinth", "argus", "nemesis", "chronos", "hephaestus", "cities", "kalshicity", "settings", "inbox", "ledger", "journal", "observatory", "atlas", "atlascity", "pc", "delphi", "pnyx", "planner", "hestia", "demeter", "apollo", "hera", "dionysus", "clio", "mint", "mintcity", "mercury", "chrysos", "sibyl", "oikos", "arbiter", "stoa", "aegis", "lyceum", "nike", "kronos", "moirai", "epilogue", "argo", "kratos", "pythia", "gallery", "kairos", "compass", "pheme", "harmonia", "helios", "ergasterion", "archive", "pinakes", "colosseum", "nq", "pillars", "symposium", "herald", "polis", "agency", "business", "trading", "board", "why", "widget", "warroom", "brain", "world"):
         src_dir = os.path.join(WEB, app)
         if os.path.isdir(src_dir):
             os.makedirs(os.path.join(out, app), exist_ok=True)
@@ -1363,6 +1363,15 @@ def build(state_path, chart_path, out, runs_dir=RUNS, writeups_dir=WRITEUPS):
             print(f"  money: engine rc={r1.returncode}, publish rc={r2.returncode} -> money/*.json (sample data until the PC runs tools/bat/RUN_MONEY.bat)")
     except Exception as e:  # noqa: BLE001
         print(f"  money: skipped ({e})")
+    # CHARON money truth (ASC-001, day-ascB 2026-12-07): <site>/money/truth.json, 4 buckets never mixed (paid / spent / open sim /
+    # estimates); --live = the PC's numbers via tools/board.py. Never fatal: a failure leaves Home's money line on "waiting for data".
+    try:
+        import subprocess
+        rmt = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "money", "truth_build.py"), "--site", out, "--live"],
+                             capture_output=True, text=True, timeout=120)
+        print(f"  money/truth: rc={rmt.returncode}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  money/truth: skipped ({e})")
     # Jarvis brain v3: strategy facts + global search index (+ agents-now.json); NQ how-to copy; never fatal
     try:
         import subprocess
@@ -1408,6 +1417,15 @@ def build(state_path, chart_path, out, runs_dir=RUNS, writeups_dir=WRITEUPS):
         print(f"  pinakes: catalog rc={r4.returncode}")
     except Exception as e:  # noqa: BLE001
         print(f"  pinakes: skipped ({e})")
+    # ASC-185 freshness (day-ascA 2026-12-07): after every data writer, <site>/olympus/sla.json says how old each published file is
+    # (olympus/asof.js shows it next to the numbers). Never fatal: a failure leaves the committed copy.
+    try:
+        import subprocess
+        rfr = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "freshness.py"), "--root", out, "--write"],
+                             capture_output=True, text=True, timeout=120)
+        print(f"  freshness: rc={rfr.returncode}, {(rfr.stdout.strip().splitlines() or ['?'])[-1]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  freshness: skipped ({e})")
     # PRIVACY (team Q2, docs/PRIVACY.md): the last step, after every writer: broker account ids cut to their last 4 digits, personal
     # folders / emails / commit authors masked, a private file removed (tools/site_privacy.py). Not optional: if it cannot run, the
     # build fails and pc_publish keeps the last good site.

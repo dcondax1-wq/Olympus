@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olympus HQ heroes</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#03050a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="../olympus/perf.js?v=p3"></script>
+<style>
+  html, body { margin: 0; background: #03050a; color: #eaf0ff; font: 15px/1.4 -apple-system, system-ui, sans-serif; }
+  header { padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 8px; }
+  header a { color: #ffcf7a; text-decoration: none; font-weight: 600; font-size: 13px; }
+  h1 { margin: 6px 0 2px; font-size: 13px; letter-spacing: .3em; } p { margin: 0; color: #9aa8c6; font-size: 12px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; }
+  nav a { padding: 7px 11px; border-radius: 16px; border: 1px solid rgba(150,180,255,.22); color: #eaf0ff; text-decoration: none; font-size: 13px; }
+  nav a[aria-current="page"] { background: rgba(110,150,255,.2); border-color: #ffcf7a; }
+  .hero { height: 300px; margin: 6px 12px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(150,180,255,.18); background: radial-gradient(100% 90% at 50% 40%, #0d1630, #03050a); }
+  code { color: #cfe0ff; font-size: 12px; } .api { padding: 10px 16px 30px; color: #9aa8c6; font-size: 12px; }
+</style>
+</head>
+<body>
+<header><a href="./">← Olympus HQ</a><h1>LANDMARK INTERIORS</h1><p>The hero scenes the arena pages can embed. One at a time (each holds a WebGL context).</p></header>
+<nav id="kinds" aria-label="Heroes"></nav>
+<div class="hero" id="hero"></div>
+<div class="api"><code>OlyWorld.hero(el, '<span id="kindName"></span>')</code> · <span id="heroNote"></span></div>
+<script src="hero.js?v=1"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), k = q.get('k') || 'prometheus', nav = document.getElementById('kinds');
+  OlyWorld.heroKinds.forEach(function (x) { var a = document.createElement('a'); a.href = '?k=' + x + (q.get('demo') === '1' ? '&demo=1' : ''); a.textContent = x; if (x === k) a.setAttribute('aria-current', 'page'); nav.appendChild(a); });
+  document.getElementById('kindName').textContent = k;
+  document.getElementById('heroNote').textContent = q.get('demo') === '1' ? 'SAMPLE numbers (?demo=1), not the real accounts.' : 'Real numbers: the PC report and the research files; none = waiting for data.';
+  OlyWorld.hero(document.getElementById('hero'), k, { demo: q.get('demo') === '1', lazy: false }).then(function (h) { window.__hero = h; }, function (e) { document.getElementById('heroNote').textContent = 'Could not load: ' + e.message; });
+})();
+</script>
+</body>
+</html>

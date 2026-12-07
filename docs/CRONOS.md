@@ -69,3 +69,14 @@ Guard: when the monitor's `budget.json` (dashboard branch) says "saver" this mon
 it does not. They never take part in the all-or-nothing rule of `files` / `branch_files` (a missing required file still skips the whole app) and are only copied when
 the required set is on the branch. Kalshi City uses it for `whatif.json` and `forward.json`; `forward_card.json` and `forward_state.json` stay on the branch. The
 committed seed copy of `whatif.json` keeps serving when there is no branch (there is deliberately no seed `forward.json`: the tally's start date must come from its first run).
+
+## Running it from a Claude cloud session (ASC-097, 2026-12-07)
+The home repo's workflows never run (its default branch is README-only), so the nightly refresh runs as a scheduled cloud task in a full
+checkout of Olympus `pc` (it needs `data/` and `research/`, which a sparse checkout does not have). Measured on 2026-12-07 in a cloud
+session: `python -X utf8 -m tools.cronos --group nightly --out pub` = FATES 168 s + ODEON 3 s + PANTHEON 4 s, about 3 minutes, ~1 MB written
+(`pub/fates/`, `pub/odeon/`, `pub/pantheon/`, `pub/cronos/status.json`, which now says `"published": true`). The weekly group adds DAPHNE and
+PROMETHEUS (up to 30 min each, only when their inputs changed).
+- `--seed-url <the site's cronos/status.json>` starts a fresh `pub/` from the published task log, so a nightly-only run keeps the weekly tasks' entries.
+- The site build reads the result with `CRONOS_DIR=<dir>` where `<dir>/cronos` is the `pub` folder (the same layout the `cronos` branch had):
+  `tools/gh_publish.py` -> `pc_publish` -> `tools/build_web_dashboard.py` -> `tools/cronos/site.py` pulls it, stamps the cards, writes the site's `cronos/status.json`.
+- A task failure never stops the run (it is in `status.json`; the card goes amber). ODEON without the heartbeat branch exports reels without the PC's newest bars.

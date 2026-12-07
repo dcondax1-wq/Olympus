@@ -232,3 +232,6 @@ html.g-art #gate #arenasH, html.g-art #gate #topH { margin: 6px 2px 10px; }
 html:not(.g-art) .ga-hero, html:not(.g-art) .ga-laurel, html:not(.g-art) .ga-tile, html:not(.g-art) .ga-avimg, html:not(.g-art) .ga-tag, html:not(.g-art) .ga-bell { display: none; }
 html:not(.g-art) .ga-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: .9375rem; text-decoration: none; }
 html:not(.g-art) .ga-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* lead 2026-12-07: the painted hero opens Olympus HQ (world/); the link fills the hero's grid cell, its words stay for screen readers */
+html.g-art #gate .ga-herolink { grid-area: hero; position: relative; z-index: 2; display: block; min-height: 44px; color: transparent; font-size: 0; -webkit-tap-highlight-color: transparent; }
+html:not(.g-art) #gate .ga-herolink { display: inline-block; min-height: 44px; line-height: 44px; color: inherit; }

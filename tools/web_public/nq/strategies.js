@@ -79,7 +79,7 @@
     $('fileSay').hidden = !(gotFile && v.fileSay); $('fileSay').textContent = v.fileSay;
     var box = $('cards'); box.textContent = '';
     v.cards.forEach(function (c) { box.appendChild(card(c)); });
-    $('asof').textContent = !gotFile ? 'Loading...' : v.ok ? 'Research as of ' + (v.asofText || 'an unknown time') + ' (' + v.ageText + ')' + (v.old ? ': old, a newer file is due.' : '.')
+    $('asof').textContent = !gotFile ? 'Loading...' : v.sample ? 'Research numbers: waiting for data (placeholder file, not shown).' : v.ok ? 'Research as of ' + (v.asofText || 'an unknown time') + ' (' + v.ageText + ')' + (v.old ? ': old, a newer file is due.' : '.')
       : 'No research file yet (nq/strategies.json). Live $ and states still come from the PC.';
   }
 

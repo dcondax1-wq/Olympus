@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "reviewed": "2026-12-07",
+ "owner_note": "Each risk: trigger, $ impact (with basis, 'not measured' when unknown), response. Edit this file; docs/RISK_REGISTER.md is generated.",
+ "risks": [
+  {
+   "id": "R01",
+   "title": "Firm changes a drawdown or consistency rule",
+   "category": "firm rule change",
+   "trigger": "tools/rules_watch.py reports a changed MLL / DLL / consistency / buffer on a watched MFFU page (46 watched rules, daily).",
+   "impact_usd": "Eval fee per attempt at stake: $91.80 (Builder 50K), $63 / $43 (Builder 25K), $97.20 (Rapid EOD 25K). A funded account sized for the old rule can breach on day one: its remaining profit and the next payout are at stake (amount depends on the account, not measured here).",
+   "impact_basis": "owner's real prices (CLAUDE.md); docs/MFFU_RULES_RECHECK_2026-12-02.md",
+   "likelihood": "medium: 4 changes found in the 2026-11-26 and 2026-12-02 re-checks, none sizing-related",
+   "response": "Stop buying evals until docs/ACCOUNT_RULES.md is re-read; check live sizing against the new floor before the next session; change the rulebook, then run the sizing tests. Nothing sizes itself automatically.",
+   "rules_watch": [
+    "b25_mll",
+    "b50_mll",
+    "r25_mll",
+    "b25_cons",
+    "b50_cons",
+    "b25_buffer",
+    "b50_buffer",
+    "b25_dll",
+    "b50_dll"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R02",
+   "title": "A payout request is denied or delayed",
+   "category": "payout denial",
+   "trigger": "A request sits past MFFU's stated 6-12 business hours, or comes back denied (review, consistency, activity).",
+   "impact_usd": "Up to $2,000 per Builder 50K request (the bot waits for the max request at $4,100 MFFU profit); $500-$2,000 on the 50K, $250 minimum on the 25K. Delay, not loss, unless the account is closed.",
+   "impact_basis": "docs/ACCOUNT_RULES.md payout rows",
+   "likelihood": "low: payouts are approved instantly or within hours per MFFU's pages (2026-12-02)",
+   "response": "Do not trade the account harder to 'fix' it; read the denial reason, send support the request with the cycle's trade list, keep the other accounts' cadence unchanged. Log it on the Board.",
+   "rules_watch": [
+    "b25_pay_min",
+    "b25_pay_max",
+    "b50_pay_min",
+    "b50_pay_max",
+    "r25_pay_min"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R03",
+   "title": "MFFU restricts or bans automated trading",
+   "category": "automation ban",
+   "trigger": "MFFU's rules or support state that automated / bot execution is not allowed, or a risk-team notice names it.",
+   "impact_usd": "All income that runs on the bots. The fleet plan estimates about $1,969 a month for ONE Rapid EOD 50K (Jul-Oct-like market, an estimate), so the whole fleet is several times that; the exact total is not measured here. Fees already paid and accounts bought would be stranded.",
+   "impact_basis": "tools/web_public/business/businesscore.js (fleet_plan next_buy note, per account); owner's prices",
+   "likelihood": "unknown: MFFU's pages today allow it; this is the largest single exposure, so it is watched, not assumed",
+   "response": "Stop live arming the same day; switch the bots to alert-only (the owner places trades by hand if the rule allows); ask support in writing first; move to a firm whose rules allow automation (docs/FIRM2_RULES.md). Claude never arms live.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R04",
+   "title": "Data feed or bar outage",
+   "category": "data outage",
+   "trigger": "NinjaTrader bars stop for more than a few minutes in session, the PC heartbeat goes old, or a TradingView export has a hole (tools/data_catalog.py gaps).",
+   "impact_usd": "Not measured in $: a missed setup costs the trade's expected value (LIT 2-4 trades a week), a blind open position costs up to its stop risk. Waiting for a measured number.",
+   "impact_basis": "no fabricated figure; engine/heartbeat + tools/freshness.py show the age",
+   "likelihood": "medium: feeds do drop; data/ files carry gaps (docs/data_catalog.json)",
+   "response": "The bot must not trade on stale bars; check the PC card and the freshness table; if a position is open confirm its stop in NinjaTrader by hand; backfill bars before the next session and re-run the live-vs-backtest check.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R05",
+   "title": "Inactivity breach forfeits a funded account's profit",
+   "category": "firm rule change",
+   "trigger": "A sim-funded account has no trade for 7 consecutive calendar days (holiday week, bot parked).",
+   "impact_usd": "All profits on that account are forfeited (MFFU's inactivity page); the account's pending payout is the loss.",
+   "impact_basis": "docs/MFFU_RULES_RECHECK_2026-12-02.md (inactivity quote)",
+   "likelihood": "medium around holidays and any park of the bots",
+   "response": "Calendar the 5th idle day; place one minimal-size qualifying trade or tell support before a planned break; the dock/readiness page should show days idle per account.",
+   "rules_watch": [
+    "b25_idle",
+    "b50_idle"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R06",
+   "title": "The fifth sim payout moves an account to live and puts the others to sleep",
+   "category": "firm rule change",
+   "trigger": "A Builder account gets its 5th approved sim payout, or Rapid reaches $10,000 net in one day.",
+   "impact_usd": "Other sim accounts go dormant: their future payouts stop (estimate per Rapid EOD 50K about $1,969 a month, Jul-Oct-like); above $10,000 in one Rapid day is forfeited.",
+   "impact_basis": "docs/ACCOUNT_RULES.md sections 5-6",
+   "likelihood": "certain eventually: it is the plan; the risk is being surprised",
+   "response": "Count payouts per account on the money page; before the 4th request decide which account goes live and buy the replacements first (owner decision); cap a Rapid day below $10,000 by hand.",
+   "rules_watch": [
+    "b25_payouts",
+    "b50_payouts"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R07",
+   "title": "Accounts-per-user conflict: a second funded account is refused",
+   "category": "firm rule change",
+   "trigger": "MFFU enforces 'one Sim Funded Builder per user' when a passed 50K meets ATLAS (Builder 25K funded).",
+   "impact_usd": "The passed 50K's funded value and the eval fee ($91.80) if it cannot be activated; $921 of profit to go on the 50K at the last check.",
+   "impact_basis": "docs/MFFU_RULES_RECHECK_2026-12-02.md (the conflict) and docs/MFFU_SUPPORT_ASKS.md #1",
+   "likelihood": "open question: MFFU's pages disagree",
+   "response": "Ask support in writing before the 50K passes; do not pass it first and ask after. Keep the answer in docs/ACCOUNT_RULES.md.",
+   "rules_watch": [
+    "b25_accounts"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R08",
+   "title": "Discount code or prices change",
+   "category": "firm rule change",
+   "trigger": "Code CLUB stops working or MFFU changes the promo; the price check before a buy shows a new price.",
+   "impact_usd": "Builder 50K list $153 vs our $91.80 = +$61.20 per eval; Rapid EOD 25K list $162 vs $97.20 = +$64.80 per eval.",
+   "impact_basis": "docs/MFFU_RULES_RECHECK_2026-12-02.md prices table",
+   "likelihood": "medium: promos end",
+   "response": "The buy gate re-reads the price; if it is above plan the owner decides (never auto-buy); re-run the fleet plan's payback at the new price.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R09",
+   "title": "Holiday session: no auto-liquidation at the half-time close",
+   "category": "data outage",
+   "trigger": "A CME holiday / early close while a position is open.",
+   "impact_usd": "Not measured: the open position's stop risk stays on until the trader closes it.",
+   "impact_basis": "MFFU permitted-times page (2026-12-02 re-check)",
+   "likelihood": "low, calendar-known",
+   "response": "The bot flattens itself before the early close (confirm in the holiday calendar each year); owner checks NinjaTrader on the day.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R10",
+   "title": "The PC or NinjaTrader goes down in session",
+   "category": "data outage",
+   "trigger": "PC heartbeat older than 36 h on the cards, or NinjaTrader disconnected while a position is open.",
+   "impact_usd": "Not measured: bounded by the stop already placed; no new trades while down.",
+   "impact_basis": "no fabricated figure",
+   "likelihood": "medium",
+   "response": "Phone alert from the PC card; open NinjaTrader remotely and confirm the position and stop; restart with the owner; no re-arm by Claude.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R11",
+   "title": "Consistency rule (best day over 50% of a cycle) blocks a payout",
+   "category": "payout denial",
+   "trigger": "One big winner (a runner banked at 8R) is more than half of the cycle's profit.",
+   "impact_usd": "The request waits until more days are traded; the rule is not a breach.",
+   "impact_basis": "docs/ACCOUNT_RULES.md (best day <= 50%)",
+   "likelihood": "high after a big runner",
+   "response": "Trade more days (the bot's normal cadence) and request once the best day is under the line; do not shrink winners.",
+   "rules_watch": [
+    "b25_cons",
+    "b50_cons",
+    "r25_cons"
+   ],
+   "reviewed": "2026-12-07"
+  },
+  {
+   "id": "R12",
+   "title": "Stale numbers on the phone site look current",
+   "category": "data outage",
+   "trigger": "tools/freshness.py --check reports a breach (21 of 28 published files on 2026-12-07).",
+   "impact_usd": "A decision taken on an old number: not measurable; the guard is the grey 'as of' chip (olympus/asof.js).",
+   "impact_basis": "docs: freshness SLA table",
+   "likelihood": "high until the nightly jobs run",
+   "response": "Fix the producer or hide the card; never re-label old numbers as current.",
+   "rules_watch": [],
+   "reviewed": "2026-12-07"
+  }
+ ],
+ "changelog": [
+  {
+   "date": "2026-12-07",
+   "change": "First register: 12 risks (ASC-023)."
+  }
+ ]
+}

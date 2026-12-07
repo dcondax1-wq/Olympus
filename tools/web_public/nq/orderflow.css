@@ -163,6 +163,7 @@ main[data-state="live"] .of-orb { animation: orb 2.4s ease-in-out infinite; }
 .of-v5-v { margin-left: auto; font-size: 12.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); }
 .of-v5-v.no { color: var(--red); border-color: rgba(255, 93, 108, .45); } .of-v5-v.weak { color: var(--gold); border-color: rgba(241, 193, 75, .45); }
 .of-v5-v.few { color: var(--dim); }
+.of-v5-v.yes { color: var(--gold); border-color: rgba(241, 193, 75, .7); }   /* day-ofstrat: a PASS is a candidate: gold, never green */
 .of-v5-what { margin: 4px 0; font-size: 13px; color: var(--dim); }
 .of-v5-nums { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .of-v5-oos { margin: 6px 0 0; font-size: 13px; color: var(--gold); }

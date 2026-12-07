@@ -1,0 +1,29 @@
+{
+ "accounts": {
+  "atlas25f": {
+   "best_day_pct_of_profit": 119,
+   "cycle_note": "measured from the account's first recorded trade; the real payout cycle start is not measured",
+   "dll_used_pct": 19,
+   "flags": [
+    "payout hold: best day is 119% of the profit (limit 50%): not a breach, trade more days"
+   ],
+   "mll_room": 1410.28,
+   "mll_room_pct": 141,
+   "plan": "Builder 25K sim funded",
+   "pnl": -112.8,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.atlas25f.2026-11-18_0450_short_macd",
+     "max_micros": 20,
+     "q": 2,
+     "usd": -112.8
+    }
+   ]
+  }
+ },
+ "day": "2026-11-18",
+ "flags": [],
+ "near_misses": 0,
+ "violations": 0
+}

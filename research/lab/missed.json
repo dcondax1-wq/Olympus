@@ -1,0 +1,19 @@
+{
+ "built": "2026-12-07T20:26:14Z",
+ "by_reason": {},
+ "notes": [
+  "ATLAS: not measured. Real trades run 2026-11-06 to 2026-12-02; the replay twin ends 2026-10-13, before the real period.",
+  "LIT: not measured. Real trades run 2026-10-19 to 2026-12-03; the replay twin ends 2026-10-14, before the real period."
+ ],
+ "reasons_known": [
+  "feed_stale",
+  "disarmed",
+  "room",
+  "hedge_block",
+  "pc_off",
+  "not_measured"
+ ],
+ "rows": [],
+ "v": 1,
+ "what": "Replay-twin trades the real bot did not take. $ = the twin's result, not money lost."
+}

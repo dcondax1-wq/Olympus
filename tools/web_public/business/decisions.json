@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-decisions",
- "updated": "2026-12-03",
+ "updated": "2026-12-07",
  "note": "The Decide card (business/decide.js on the Board + ZEUS pages). Claude keeps this list. A tap only posts an owner note (POST /inbox/board on the PC link); Claude applies it next session by the CLAUDE.md rules, then sets status to yes / no / later / done. Nothing here changes a live setting.",
  "items": [
   {
@@ -933,6 +933,52 @@
    "recommend": "no",
    "recommend_why": "With LIT + ATLAS on the account the max comes fast (about 15-18 sessions), so the small first payout buys only 1-3 sessions and pays less at 90 days and at a year in both 2026 markets. Say yes only if you need the cash that week to buy an account.",
    "valued": "2026-12-03 research/payoutmax-2026-12-02/fan50k.py (payoutmax engine + paths; the LIT + ATLAS combo modelled like the shared Rapid lane; $ to you after MFFU's 80%; $ a month = the 90-day difference of both accounts / 3, Jul-Oct-like)",
+   "answered": null
+  },
+  {
+   "id": "atlas-first-payout",
+   "question": "ATLAS first payout: wait until $1,600 profit (ask $500) instead of today's $1,350 (ask the $250 minimum)?",
+   "why": "ATLAS is at +$867 (room $984). Today the first payout is asked at $1,350 ($483 to go). Waiting for $1,600 ($733 to go) makes the first request bigger; the later ones are the same.",
+   "impact": "6 months paid to you: $2,441 -> $2,528 Jul-Oct-like (+$87), $2,583 -> $2,731 Jan-Jun-like (+$147), $268 -> $281 2021-25-like (+$13). First payout within 2 weeks 40% -> 33% (Jul-Oct-like); median wait 14 -> 16 sessions; median first payout to you $495 -> $639.",
+   "impact_usd": 87,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/handoff/2026-12-07/payout1/CARD.md",
+   "applies": "YES = the ATLAS first-payout alert line moves from $1,350 to $1,600 (engine/funded_life / account_b first_at_min: push text only, never sizing or an order). The lead wires it after a yes. NO = nothing changes.",
+   "added": "2026-12-07",
+   "usd_month": 15,
+   "usd_month_by": {
+    "jan_jun": 25,
+    "jul_oct": 15,
+    "y2021_25": 2
+   },
+   "risk": "While waiting the account carries ~$250 more before any cash: no first payout at all 1.7% -> 1.7% (Jul-Oct-like), 2.0% -> 2.3% (Jan-Jun-like), 61.8% -> 67.2% (2021-25-like). What is lost then is the first payout A would already have banked (median ~$441-495 to you).",
+   "recommend_why": "Your call. $1,600 pays a little more in every market tested (about $15-25 a month in 2026-like markets) but the first cash comes 2-3 trading days later and, in a bad market, 5 in 100 more runs never reach a first payout. Keep $1,350 if you want the cash sooner to buy accounts (your Nov 23 reason).",
+   "valued": "2026-12-07 15:09 ET research/handoff/2026-12-07/payout1/payout1.py (payodds paysched engine, ATLAS only, 1,000 paired paths per market, 126 sessions, today's live sizing, costs in, $ to you after MFFU's 80%; start = today's board +$867 / floor -$117)",
+   "answered": null
+  },
+  {
+   "id": "confirm-purchases",
+   "question": "Are these your MFFU purchases since Oct 18? ATLAS Builder 25K Oct 26 $43; Zlarior 25K #2 Nov 18 $63; Rapid EOD 25K Nov 19 $97.20; Rapid EOD 25K #2 Dec 3 $97.20; and NO Rapid EOD 50K bought.",
+   "why": "Only the Builder 50K ($91.80, Oct 19) is in the expense log, so 'Spent' and 'Net' on Home count $91.80. The other four are drafted from STATE and the board; nothing is counted until you say yes.",
+   "impact": "On yes: Spent $91.80 -> $392.20 and Net real money -$91.80 -> -$392.20 (payouts so far $0). No live setting changes.",
+   "impact_usd": -300.4,
+   "options": [
+    "yes",
+    "no",
+    "later"
+   ],
+   "status": "open",
+   "source": "research/business/expenses_draft.csv",
+   "applies": "YES = Claude adds the 4 drafted rows with tools/business.py add-expense (research/business/expenses.csv) and the money truth counts them. NO = type what differs in a note (a date, a price such as the 25K #2 at $43, the Rapid 25K daily-loss version price, a Rapid EOD 50K that was bought, any reset).",
+   "added": "2026-12-07",
+   "risk": "None to trading. A wrong yes only makes the Spent number wrong until fixed.",
+   "recommend_why": "Answer from your MFFU order emails if you can: the dates and the 25K #2 / Rapid prices are Claude's best reading of the notes, not receipts.",
+   "valued": "2026-12-07 day-ascB (ASC-002): STATE.md, docs/STATE_HISTORY.md, docs/CLAUDE_REFERENCE.md prices, today's board",
    "answered": null
   }
  ],

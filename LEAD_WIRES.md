@@ -1,5 +1,12 @@
 # LEAD_WIRES (day-olyperf, 2026-12-07): OlyPerf, the performance governor + the lag fixes
 
+## Third landing (17:05): perf.js p3 (after land-x bb6573c26)
+
+`olympus/perf.js` p3: on lite / off, btn3d's idle coin spin (`.b3d-spin`, the gate-nav icon now on nq/live) rests. It is an SVG
+turned on Y, repainted every frame: ~300 ms/s of GPU on nq/live (land-x vs pc base: live's GPU +34% idle; with the coin resting
+lite drops below base). Full tier unchanged. BUMP: every `perf.js?v=p2` -> `?v=p3` (bump_versions.py does it from the file
+change; no loader is edited here on purpose). `tests/test_oly_perf.py` checks the coin: spins on full, rests on lite (48/48).
+
 ## Second landing (tonight): what changed after 381c116e9 (already in land-x / the 14:00 landing)
 
 1. `tools/web_public/sw.js`: cache `le-public-v264` -> next free (bump tool), and add `olympus/perf.js` to the SHELL / precache list:
@@ -183,7 +190,10 @@ above the dock holds Ask left, the PC pill middle, the grid + Home right, 20 px 
 Kit: the vault box is gone when no goal bar has a number (was an empty card 'dials fill ... once the PC reports them'), reads
 nq/accounts' `--w` goal bars (dials now show there), skips a '-' bar; a link tile (`<a>`) gets the class only, no node inside
 (tests.test_me_hub j 'without the file' counted 5 parts).
-Seen, not fixed (other helpers): nq/accounts' `#a3Host` (fx10 3D carousel) grows 284 -> 641 px seconds after load; with scroll
+Seen, not fixed (other helpers): `olympus/zoomnav.css` `.zn-root { will-change: transform, filter }` makes NQ Home's whole
+21,000 px `main#app` one permanent GPU layer (and the containing block of every fixed child); setting will-change only while the
+zoom runs would free it. Every NQ Home `.ag-card` also carries `will-change: transform, opacity` (`olympus/scroll3d.css`).
+Also seen, not fixed (other helpers): nq/accounts' `#a3Host` (fx10 3D carousel) grows 284 -> 641 px seconds after load; with scroll
 anchoring that jumps the page while the owner reads, and makes test_nq_nav b '390: the PC pill ... back on a scroll up' flaky
 (fails on day-olyfx 87747a91e without this commit too; passes on most runs).
 
@@ -232,6 +242,207 @@ Commits on top of 044a7f543. Nothing in `tools/build_web_dashboard.py`, `jarvis/
 4. Rebase notes: the merge kept pc's perf.js / motion3d loader / dash3d d2 / brain.js n4p / home-fx x5 lines and added the gate-nav line
    after them (brain/index, cities/hub, nq/live, nq/orderflow).
 
+## day-ascC
+
+Research only (ASC-034 / 032 / 027 / 024, part of 031, then 035 + 026). Nothing live, no site file, no sizing changed. New area for `tests/run_area.py` (lead's file):
+
+```python
+AREAS["kit"] = ["research_kit", "registry", "mc_engine", "bayes_edge", "decay"]   # day-ascC 2026-12-07: research/kit + research/registry (~30 s, no data needed)
+AREAS["factory"].append("registry")                                       # tools/factory/run.py --registry appends one row per card
+```
+
+1. `research/kit/` (bars, sim, stats, mc, bayes, quant_round) is imported as `kit` with `sys.path.insert(0, "research")` (the repo root
+   has `research.py`, so `research.kit` cannot be a package path). Data folder: env `KIT_DATA` or `<repo>/data`.
+2. With data: `KIT_DATA=<data dir> KIT_QUANT=<12-07 scratch quant dir> python -X utf8 -m tests.test_research_kit` adds the kit == harness
+   parity (1,320 ORB trades, 800 mixed signals, placebo, DSR) and the 17-variant recompute; without them it runs the synthetic + golden part.
+3. Registry: `python research/registry/check.py` validates (exit 0). Suggest a ship/land step: a helper's manual study adds one row with
+   `check.append(row)`; the factory nightly can pass `--registry research/registry/experiments.jsonl` (off by default, nothing else changes).
+4. `research/lab/edge_post.json` (asof 2026-12-07) is ready for a Strategies card (not wired; site files untouched). Refresh:
+   `python research/kit/bayes.py` (~40 s). The forward trades are the backtest twin after 2026-10-14, not broker fills.
+5. Not done (follow-ups, not started so nothing half-wired): factory core still has its own simulator (ASC-034 "factory imports sim"),
+   the old MCs (engine/eval_mc.py, tools/fates/build.py, tools/money/fleet_plan.py and ~30 tools with their own paths) do not call
+   `kit/mc.py` yet (ASC-027 adapters). ASC-031 is only PART done: the 12-07 portfolio MC is re-run through Dec 4
+   (`research/handoff/2026-12-07/fresh/`: run.py, fresh.json with readout + limits, ext_trades.csv); payodds A/B, fleet_plan and the
+   factory books still end 2026-10-16 and need the units / books rebuild (ASC-087) first. The helper tool refused a REPORT.md file:
+   the old-vs-new table is in the day-ascC hand-back; write `fresh/REPORT.md` from it if wanted.
+6. Registry rows to keep in step: when ASC-031 / ASC-087 land their re-runs, add rows with `check.append` (ids must be new).
+7. ASC-035 + ASC-026 (the owner's "is LIT's slump normal or is the edge gone?"): `research/kit/decay.py` -> `research/lab/decay.json`
+   (forward bands, SPRT / CUSUM with simulated false-alarm and miss rates, current state, trades-to-alarm, plain-English `verdict`)
+   and `research/lab/forward_bands.json` (p5..p95 fans of cumulative R and base $ for N = 1..100 trades, both reference windows, plus
+   the forward line) for a Strategies chart (not wired; site files untouched). Refresh: `python research/kit/decay.py` (~40 s).
+   Tests: `python -X utf8 -m tests.test_decay` (~2 s). Registry row `2026-12-07-kit-decay-forward-bands` added.
+   **`research/handoff/2026-12-07/fresh/DECAY.md` was NOT written**: the helper tool refuses report .md files and I did not route
+   around that with a shell write; the DECAY.md text (verdict paragraph + tables) is in the day-ascC hand-back, ready to paste, and
+   the same verdict is `decay.json["verdict"]`. Preview of the fan chart (not in the repo): scratchpad `previews/asc/C_01_forward_fans.png`.
+   When the PC's real fills for Oct 15 - Dec 4 are in, append them as forward trades and re-run (the twin is not broker fills).
+
+## day-ascD
+Branch `day-ascD` (base pc 044a7f543), committed, not pushed. No bot / live code, no sw.js, no APPS table touched. New files are tools + tests + one report.
+
+1. **ASC-124 history scan** (`tools/history_scan.py`, `tests/test_history_scan.py`, report `research/ops/history_scan.md`). One command:
+   `python -X utf8 tools/history_scan.py` (about 5 min on the full history, reads the object store, works on a sparse checkout; `--since N` for a quick run).
+   Result on 6,980 commits / 14.4 M added lines: **0 looks-live credentials, nothing to rotate**; 163 fixture hits (all under tests/ or marked
+   fake; private-key hits there are header lines only); 55 identity hits to judge (all masked): 12 broker account ids (all in files no longer at
+   HEAD, Oct 25-Nov 10), 1 tailnet name + 1 Tailscale address + 7 personal folder paths (all gone from HEAD), 34 e-mail strings (29 still at HEAD, in
+   agency lead files, workflow / helper scripts, a patch and update_source.json; not individually classified, listed masked with file + commits in the report). The commit author e-mails (3 non-noreply) are git
+   metadata. Lead: before the private flip read the "Identity" table once; no rotation is needed. Making the repo private does not erase old clones.
+   Re-run right before the flip (same command; exit code 1 only if a looks-live credential appears).
+2. **ASC-097 CRONOS revive** (`tools/cronos/run.py`, `__main__.py`, `tests/test_cronos.py` +4 checks, `docs/CRONOS.md` section). Measured in a full
+   checkout: `python -X utf8 -m tools.cronos --group nightly --out pub` = FATES 168 s, ODEON 3 s, PANTHEON 4 s, **~3 min, all 3 ok**, ~1 MB.
+   What was broken: (a) nothing in the home repo runs the workflows, and `tools/cronos/site.py` only reads branches in GitHub Actions, so the
+   published `cronos/status.json` says `published:false, tasks:null`; (b) a fresh cloud checkout has no previous `status.json`, so a nightly-only run
+   would drop the weekly tasks' entries. Fixes: `--seed-url` (seeds status.json from the published copy), `status.json` now carries `published: true`.
+   A sparse checkout fails FATES / ODEON / PANTHEON (missing `data/`, `research/`): the scheduled task must use a FULL clone of Olympus `pc`.
+   **Scheduled task, every weeknight after the CME close (~23:30 ET; cron `CRON_TZ=America/New_York 30 23 * * 1-5`), exact commands:**
+   ```
+   cd /home/user/olympus && git fetch -q origin pc && git checkout -q -B pc origin/pc
+   python -X utf8 -m tools.cronos --group nightly --out pub --seed-url https://dcondax1-wq.github.io/cronos/status.json
+   rm -rf /tmp/cronos_dir && mkdir -p /tmp/cronos_dir && ln -s "$PWD/pub" /tmp/cronos_dir/cronos
+   CRONOS_DIR=/tmp/cronos_dir python tools/gh_publish.py | tail -3
+   ```
+   Needs the Pages clone from the publish-site skill (`add_repo dcondax1-wq/dcondax1-wq.github.io access=push`, clone to
+   /home/user/dcondax1-wq.github.io). gh_publish is capped at 6 publishes a day and skips when nothing changed. Sundays add a second task with
+   `--group weekly` instead of nightly (tree + prometheus, up to 30 min each, skipped when their inputs did not change). A task failure is in
+   `pub/cronos/status.json` (card goes amber), the run still publishes. Check after the first run: `https://dcondax1-wq.github.io/cronos/status.json`
+   shows `published:true` and today's `last_run_t` for fates, odeon, pantheon. Verified here: the three real tasks + `site.apply` with CRONOS_DIR
+   (fates / odeon / pantheon cards "fresh"); NOT run here: the final `gh_publish.py` push (no Pages clone in this sandbox).
+   Optional later: an ODEON that sees the PC's newest bars needs `git fetch origin heartbeat` first (it works without, reels just lack the newest bars).
+3. **ASC-115 STATE compaction** (`tools/state_compact.py`, `tests/test_state_budget.py`). NOT applied to STATE.md. Today STATE.md = 164,993 B;
+   `python tools/state_compact.py --dry-run` (dated sections only: moves 23 of 24 -> 129,923 B because 'Live now' + 'Recent findings' alone are 95 KB);
+   `--dry-run --deep` (also moves the 158 oldest dated bullet items of Live now / Recent findings / Built waiting) -> **26,564 B**. The remaining
+   gap to 20 KB is the owner-facing standing sections themselves (head 3.3 K + Waiting 6.7 K + Next 2.9 K + Known reds 2.7 K + Pointers 4.5 K = 20 K),
+   so 20 KB needs a hand trim of those, or call the budget 28 KB. At landing: `python tools/state_compact.py --apply --deep` (history goes to
+   `docs/STATE_HISTORY.md`, verbatim, newest block on top; second run is a no-op). Then, if wanted, add `tests.test_state_budget --strict` (hard limit
+   30,000 B) to `tests/smoke.py` (lead's file, not edited here; without `--strict` the test only checks the tool and never fails on size).
+4. **ASC-068 roll report** (`tools/roll_report.py`, `tests/test_roll_report.py` 18 checks on fixtures: clean Dec 10 roll, old-contract order, chart
+   still on 12-26, ~250-pt gap, thin / partial / missing bundles, the past Sep 2026 roll). After Dec 10 17:05 ET the PC packs the day bundle; on
+   Fri Dec 11 evening (second session in) run in a cloud session: `python tools/data_pull.py && python -X utf8 tools/roll_report.py --days data/pc_days --roll 2026-12-10 --sessions 2 --board`
+   (exit 0 VERIFIED, 1 NOT VERIFIED with the failing check named, 2 WAITING; `--board` posts the one line as a Board note; `--json` for machines).
+   Before 17:05 ET Dec 10 / 11 it says WAITING. Add `AREAS["pc"]` entries for `history_scan`, `roll_report`, `state_budget` in `tests/run_area.py` (lead's file).
+
+Tests (all in the sparse worktree unless noted): `tests.test_history_scan` 11/11, `tests.test_roll_report` 18/18, `tests.test_state_budget` 14/14,
+`tests.test_cronos` 99/100 here (the 1 fail = "weekly inputs exist", needs `data/NQ_5m.csv`, absent in the sparse checkout; same at base) and 103/103
+in a full-data overlay, `tests.test_repo_secrets` 13/14 (b. "git author email" fails identically at base), smoke 9/11 (test_no_yahoo and
+test_atlas_deep: FileNotFoundError from the sparse checkout, not touched files).
+# LEAD_WIRES: day-olyworld (Olympus HQ, `world/`), 2026-12-07
+
+Helpers never edit `sw.js`, `tools/build_web_dashboard.py`, `jarvis/apps.js`, the `olympus.js` APPS table, or ORGANIZE's / FX's files.
+This is everything the lead (and ORGANIZE) wires so `world/` goes live. Order matters: 1 before 2.
+
+## 1. Land the governor first (day-olyperf)
+`world/index.html` and `world/hero.js` (through the page) expect `../olympus/perf.js?v=p1` (OlyPerf, branch `day-olyperf`, 381c116e9).
+It is NOT committed on day-olyworld (it was copied in for testing only). Without it world.js falls back to a built-in stand-in
+(tier from the device only, no 45 fps drop to lite), so it still works, but land day-olyperf first.
+
+For PERF (not changed here, perf.js is theirs): `measure()` drops every frame gap over 250 ms as a hitch, so a page that only
+draws < 4 frames a second never reaches the 45 fps rule and keeps `full` for good (measured: 0.2 fps at 4x throttle, OlyPerf.fps() 0,
+tier stayed full). world.js has its own stall guard for that case (5 gaps > 250 ms in a row after the first 3 frames -> lite, not when
+the tier is forced); a shared fix in perf.js (count a run of long gaps as low fps) would cover every 3D page.
+
+## 2. Publish the folder: `tools/build_web_dashboard.py` (~line 1243)
+Append `"world"` to the app tuple `for app in ("jarvis", "gate", ..., "warroom", "brain"):` (after `"brain"`).
+Without it the site build does not copy `world/` and the phone gets a 404.
+
+## 3. Root service worker: `tools/web_public/sw.js`
+- `OTHER_APPS`: append `'world/'` after `'brain/'` (network first + last good copy offline, like every app folder).
+- `CACHE`: `le-public-v264` -> `le-public-v265` (or the next free number when you land).
+- `SHELL`: no change (the city is not precached; it works offline after one visit through `le-apps-v1`).
+- If you use `tools/wire_new_apps.py` instead, note it also adds apps.js / olympus.js / intro / transitions rows; world/ does not need those (see 6).
+
+## 4. Home / Gateway entry point (ORGANIZE owns gate/, hub/, gate-nav.js, the map)
+Home (`gate/index.html`, next to the War Room link, ~line 78):
+```html
+<a class="g-wr" data-to="world/" href="../world/" aria-label="Open Olympus HQ: the city of every bot, live"><i></i>HQ</a>
+```
+The map / hub list (`hub/`, `docs/OLYMPUS_MAP.md`): one row `world/ | Olympus HQ | the 3D city: 6 landmarks, each with one live number, tap to enter`.
+`olympus_nav` wants every page <= 2 taps from Home, so the Home link (or an arena link) is needed before `world/` counts as reachable.
+Inside world/ the header already links back to `../gate/`, and the Gateway landmark opens the list of all places (6 landmarks + Home,
+War Room, Trading, Money, Strategy forge, Jarvis).
+
+## 5. Landmark heroes in the arena headers: `OlyWorld.hero`
+```html
+<script src="../olympus/perf.js?v=p1"></script>          <!-- every Olympus page has it first -->
+<script src="../world/hero.js?v=1" defer></script>
+<div id="arenaHero" style="height:200px"></div>
+<script>
+  addEventListener('DOMContentLoaded', () => OlyWorld.hero(document.getElementById('arenaHero'), 'prometheus')
+    .then((h) => { window.__arenaHero = h; }));            // h.stop() frees the WebGL context when the header goes away
+</script>
+```
+- Kinds and the number each one shows (all from the published data, "waiting for data" when missing):
+  `titan` (today's $ per real account: Trading / NQ header), `prometheus` (bot thoughts in the last 2 h: Brain / War Room),
+  `aegis` (room left, vault door opens with it: Aegis / risk), `reactor` (research items dated in the last 14 days: Clio / research),
+  `athena` (ideas on file: Archive), `gateway` (the portal: Home or Gateway).
+- `opts`: `{ caption: false, fps: 30, lazy: true (default: loads when the box nears the screen), model, demo }`.
+- Handle: `{ kind, still, why, set(model), stop(), stats() }`.
+- One live 3D per page: a hero takes a WebGL context only when none is live on the page. Beside dash3d (or a second hero) it is a 2D
+  still; if dash3d starts after it, the hero gives its context back within ~1 s and keeps its last frame as the still. The hero always
+  yields: on an arena page that keeps the dash3d header emblem, the hero is a still; drop the emblem there if the hero should move.
+- Tier `lite` / `off` (or no WebGL) = the still, no context. The caption has its own dark backing (bottom ~40% of the box).
+- Gallery to look at all six: `world/heroes.html?k=<kind>&demo=1` (SAMPLE numbers).
+
+## 6. Not needed
+- `jarvis/apps.js` / the `olympus.js` APPS table: no change unless you want `world` in the app registry or search (gate-catalog).
+- No new data: `world/` reads `home.json` (+ the PC post via `olympus/truth.js?v=r20`) and `research/hub.json`, which are already published.
+  No account ids and no BLITZ reach the page (`worlddata.js` keeps names + $ only and drops BLITZ / paper / cloud rows).
+
+## 7. Tests
+- `tests/test_apps_list.py` a.: `world` joins the folders with no BUILT_INS row (`pc`, `atlascity`, `gate`, `hub`): it is a place reached
+  from Home, not a launcher tile. If you give it a BUILT_INS row instead, drop it from that tuple.
+- `tests/run_area.py`: `AREAS["olympus"].append("olyworld")  # day-olyworld 2026-12-07: Olympus HQ world/ + OlyWorld.hero (tests/test_olyworld.py)`.
+  suite_map picks it up by itself (the suite names `tools/web_public/world/`).
+- Perf proof, by hand (takes the browser lock): `flock -w 2400 /tmp/olympus_browser.lock python -X utf8 tools/olyworld_perf.py --secs 10`.
+
+## 8. Version tags when world files change later
+`world/index.html`: `world.css?v=1`, `world.js?v=1`; `hero.js` loads `heroes.js?v=1`; pages embed `hero.js?v=1`.
+Bump the matching `?v=` (and the sw CACHE) when you change one of them.
+
+## day-ascB (PROJECT ASCENSION helper B, 2026-12-07: ASC-001 money truth, ASC-002 expense draft, ASC-184 Home money line, ASC-006 ATLAS first-payout card)
+
+1. **Wire the build (must, else the site shows "waiting for data"):** `tools/web_public/money/` is gitignored, so `money/truth.json` only
+   exists if the build writes it. In `tools/build_web_dashboard.py`, right after the `money_engine` / `money_publish` block (before Jarvis):
+   ```python
+   # CHARON money truth (ASC-001, day-ascB): <site>/money/truth.json, 4 buckets never mixed; --live = the PC's numbers via tools/board.py; never fatal
+   try:
+       import subprocess
+       rmt = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "money", "truth_build.py"), "--site", out, "--live"],
+                            capture_output=True, text=True, timeout=120)
+       print(f"  money/truth: rc={rmt.returncode}")
+   except Exception as e:  # noqa: BLE001
+       print(f"  money/truth: skipped ({e})")
+   ```
+   Without `--live` (no network) the open bucket says "waiting for data"; the other three still build from research/business/*.csv.
+2. **run_area (lead's file):** `AREAS["money"].append("money_truth")` and `AREAS["olympus"].append("money_truth")` (builder + node + static
+   ~3 s; browser part ~40 s, `MONEYTRUTH_NO_BROWSER=1` skips it). tests/test_numbers_audit.py has a new part f (money truth) too.
+3. **Version tags:** new tags only (`olympus/moneytruth.js?v=1`, `business/truth.js?v=1`); `gate/index.html` changed (inline style + markup
+   + one loader line), no existing `?v=` touched: run `tools/bump_versions.py` as usual. sw.js not touched (new files: `olympus/moneytruth.js`,
+   `business/truth.html`, `business/truth.js`; add them to the shell list if the PWA should cache them).
+4. **Catalog / search (lead):** the new page `business/truth.html` "Money Truth" (Money group): add it to `olympus/gate-catalog.js` / the map /
+   the Money arena subs if wanted (not edited here). Home's line already links to it.
+5. **Decide cards added** (`business/decisions.json`, status open): `atlas-first-payout` (ASC-006, owner yes/no; on YES the lead changes the
+   ATLAS first-payout ALERT line $1,350 -> $1,600 only: engine/funded_life / account_b first_at_min push text, never sizing) and
+   `confirm-purchases` (ASC-002; on YES run `python tools/business.py add-expense ...` for the 4 draft rows of
+   research/business/expenses_draft.csv, then mark them `confirmed` there; on NO apply the owner's note).
+6. **ART helper (restyle):** markup is semantic: Home `a#realMoney.g-realm[data-moneytruth=line]` > `.g-rm-head`, `.g-rm-row` >
+   `.g-rm-c.mt-paid|mt-spent|mt-net|mt-open` (each `[data-k]`, `[data-usd]` = the number, `[data-tone]` up/down/sim, `[data-wait]` when unknown)
+   > `small.mt-label` + `b.mt-value`, `.g-rm-foot`; `[data-stale]` on the line when the file is old. Its CSS is one inline `<style>` block right
+   above it in gate/index.html (fixed height 92px = CLS 0; keep a fixed height). Money Truth page: `section.mt-card[data-bucket=realized|open|spent|projections]`
+   > `.mt-title`, `.mt-tag`, `.mt-what`, `.mt-big[data-usd]`, `.mt-list` > `.mt-row[data-status][data-estimate]`; `#netV[data-usd]`; `main[data-stale]`.
+7. **Open (not done here):** ASC-001's "Ledger, Hera, My MFFU Accounts and the NQ hero read money only from truth.json" is NOT done: those 4
+   pages still use their own sources (test_numbers_audit part f prints them). Next: mount `[data-moneytruth="line"]` / OlyMoneyTruth on each.
+
+**truth.json schema (v1, kind "olympus-money-truth")**
+```
+{ v, kind, built (epoch s), asof (ISO ET), stale_after_h (36), rule,
+  realized:    { label, state "ok"|"waiting", total ($, cents) == sum(payouts.csv received_usd), n, items[{date, firm, requested, received, method}], source, asof },
+  spent:       { label, state, total == confirmed_total (expenses.csv only), n, items[{date, what, type, usd, status "confirmed"}],
+                 draft_total, drafts[{date, what, type, usd, status "draft: owner to confirm", note}],
+                 questions[{..., status "unknown: owner to say if bought"}], source, draft_source, asof, note },
+  open:        { label, sim: true, state "ok"|"waiting", total (whole $) | null, items[{name, plan, stage, start, balance, profit, asof}], asof, source, note },
+  projections: [{ id, label "ESTIMATE: ...", usd, range{bad_market, good_market}, basis, source, asof "YYYY-MM-DD" }],   <- never summed
+  net:         { label, state, usd = realized.total - spent.confirmed_total | null } }
+```
+Never added together: open (sim) and projections are never in net. No account ids, no BLITZ (filtered by name), no email.
 ## day-art (2026-12-07): the mockup look on the real Home (phase 1)
 
 1. New files, no service-worker wiring needed (`gate/` and `olympus/` are in the root sw.js OTHER_APPS, never cached by it):
@@ -248,3 +459,22 @@ Commits on top of 044a7f543. Nothing in `tools/build_web_dashboard.py`, `jarvis/
 6. Honest numbers: the pill reads gate.js's own model (PC report, its age, the bot switch, each bot's LIVE badge) + the CME Globex clock;
    no report / old report / bots off say so. No number is baked into any picture (the hero was painted over where the mockup had text).
 7. Smoke: the 2 BAD (test_no_yahoo, test_atlas_deep) are FileNotFoundError from the sparse checkout (no data/), not this branch.
+
+## day-ascA
+- sw.js: add `../olympus/asof.js` (new, loaded with ?v=1 by gate/index.html, nq/index.html, business/plan.html) and `olympus/sla.json` (fetched no-cache, optional: missing = no change) to the worker lists if those pages are precached. Not edited here.
+- Site build: add `python tools/freshness.py --write` (rewrites tools/web_public/olympus/sla.json; run it after the nightly files are copied, before publish). Nightly alarm: `python tools/freshness.py --check` (exit 1 = a breach). The committed sla.json is a snapshot of 2026-12-07 (21 of 28 files breach).
+- tests: `tests/test_freshness.py` is registered in run_area olympus.
+- ASC-099: real nq/strategies.json could NOT be built in the cloud (the research-strategy-learn export, with per-ATLAS-member regimes/streaks, does not exist; build_strats.py makes strats/<s>.json, a different shape). The page now hides every research number while the file says sample:true ("waiting for data"); live $ from the PC unchanged. The ASC-099 criterion (sample:false live) stays OPEN, owner/research export needed.
+- ?v= bump for strategies.js / strategies_core.js when landing (bump_versions.py).
+- Batch 2 (no sw.js / apps.js touched): jarvis/jdata.js + skills.js + copilot.js changed (answers carry src/t/stale): bump their ?v= at landing (bump_versions.py).
+- New tools to run in the nightly/monthly (optional): `python tools/data_catalog.py --data data --write` (docs/data_catalog.json), `python tools/module_map.py --check` (fails on an untagged new engine module), `python tools/risk_register.py --check --write` (research/ops/risks.json -> docs/RISK_REGISTER.md). Tests registered in run_area olympus: module_map, data_catalog, risk_register.
+- ASC-023 gaps for the lead: rules_watch alerts do not yet print the risk id (use `python tools/risk_register.py --for <rule_id>`; tools/rules_watch.py not edited); the monthly report should print the register's Changes section. ASC-083: research/kit/bars.py coverage assertion not added (research/kit is not in this checkout).
+- Pre-existing failures (same on base 044a7f543): test_jarvis_skills.mjs 4 (money district, datacity app, war room=Ares, help-example drift), test_jarvis_copilot.mjs 1 (pass $3,867), test_jarvis_brain3.mjs 1 (find the war room).
+- Batch 3: `tools/missed_audit.py` (research/lab/missed.json) and `tools/compliance_audit.py` (research/lab/compliance/<day>.json + summary.json) are read-only cloud tools over trading/trades.json; add to the nightly if wanted. missed.json is honestly empty today (the replay twin ends 2026-10-14, before the first real trade; no thought logs have been pulled yet: data/pc_days only holds order-flow bars): rows appear once day bundles carry thoughts.jsonl.gz. The Trading-page card (ASC-063) and the Aegis card + Board line on a violation (ASC-013) are NOT built (page files / Board wiring are the lead's); today's compliance ledger has 0 violations, 0 near misses, 3 payout-hold days (ATLAS funded: best day over 50% of the profit since its first recorded trade).
+- ASC-156: `python tools/perf_budget.py --check` (top 10 pages LCP/TBT vs research/ops/perf_budget.json; takes the browser lock). ship.py was NOT edited: add `perf_budget.py --check` as a warning step if wanted. Baseline is the cloud Chromium on 2026-12-07 (re-run `--baseline` on a quiet machine to tighten).
+
+**day-ascB tests (2026-12-07 ~16:30 ET, sparse worktree):** test_money_truth 33/33 (browser part included); test_numbers_audit part f 5/5
+(full suite 40/41 in a full-research overlay: the 1 red = 3 'mffu-dll' hits in docs/LUCID_SETUP.md, business/mffucenter.js, cities/world/world.json,
+untouched here); run_area olympus --only home_six,olympus_org 2/2; test_gate_page 91/92 (red = nq breadcrumb top row, nq/ + gate-nav untouched);
+decide 30/31 + business_pages 39/41 (same reds at base 044a7f543: decision sources with "(Card 2)" suffixes / MFFU view + doors);
+smoke 9/11 (no_yahoo, atlas_deep: data/ not in the sparse checkout); no_blitz_public OK; repo_secrets 13/14 (.claude hookify files, untouched).

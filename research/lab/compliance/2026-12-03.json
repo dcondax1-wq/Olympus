@@ -1,0 +1,42 @@
+{
+ "accounts": {
+  "z25k2": {
+   "dll_used_pct": 35,
+   "flags": [],
+   "mll_room": 787.2,
+   "mll_room_pct": 79,
+   "plan": "Builder 25K eval",
+   "pnl": -212.8,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.z25k2.2026-12-03_0429_long",
+     "max_micros": 20,
+     "q": 2,
+     "usd": -212.8
+    }
+   ]
+  },
+  "z50k": {
+   "dll_used_pct": 21,
+   "flags": [],
+   "mll_room": 1787.2,
+   "mll_room_pct": 89,
+   "plan": "Builder 50K eval",
+   "pnl": -212.8,
+   "trades": [
+    {
+     "flags": [],
+     "id": "live.z50k.2026-12-03_0429_long",
+     "max_micros": 40,
+     "q": 2,
+     "usd": -212.8
+    }
+   ]
+  }
+ },
+ "day": "2026-12-03",
+ "flags": [],
+ "near_misses": 0,
+ "violations": 0
+}

@@ -120,19 +120,19 @@ function prevWeekday(day) { const [y, m, d] = day.split('-').map(Number); let t 
 
 // ------------------------------------------------------------------------------------------------ sources: where each number came from, and how old
 function srcLine(S, names, now) {
-  const tags = [], h = homeOf(S);
+  const tags = [], h = homeOf(S), ts = []; let stale = false;   // ASC-074: ts = the source times (ms), stale = any source older than its limit
   for (const n of names) {
-    if (n === 'home' && h) { const ag = agesOf(h, now / 1000); tags.push(`home.json, ${agoText(srcTag(S, 'home', now).ms, now)} (${ag.pc.t != null ? 'PC report ' + ag.pc.words + ' old' : 'no PC report yet'})`); continue; }
+    if (n === 'home' && h) { const ag = agesOf(h, now / 1000), st = srcTag(S, 'home', now); if (st.ms != null) ts.push(st.ms); if (st.stale) stale = true; tags.push(`home.json, ${agoText(srcTag(S, 'home', now).ms, now)} (${ag.pc.t != null ? 'PC report ' + ag.pc.words + ' old' : 'no PC report yet'})`); continue; }
     if (n === 'fatesCard') { if (isObj(S && S.fatesCard)) { const t = num(S.fatesCard.t); tags.push(`fates/jarvis.json, ${agoText(t != null ? t * 1000 : S.at && S.at.fatesCard, now)}`); } continue; }
-    if (isObj(S && S[n])) tags.push(srcTag(S, n, now).text);
+    if (isObj(S && S[n])) { const st = srcTag(S, n, now); if (st.ms != null) ts.push(st.ms); if (st.stale) stale = true; tags.push(st.text); }
   }
-  return { tags, line: tags.length ? 'From ' + tags.join('; ') + '.' : '' };
+  return { tags, t: ts.length ? Math.min(...ts) : null, stale, line: tags.length ? 'From ' + tags.join('; ') + '.' : '' };
 }
 const NO_HOME = (what) => ({ text: `I don't have that: ${what}. home.json has not loaded, so I will not guess.`, speak: `I don't have that. home.json has not loaded.`, missing: true, sources: [] });
 function done(S, now, names, lines, extra) {
   const s = srcLine(S, names, now), body = lines.filter(Boolean).join('\n');
   const e = extra || {};
-  return { ...e, text: body + (s.line ? '\n' + s.line : ''), speak: sayMoney(e.speak || lines.filter(Boolean).slice(0, 2).join(' ')), sources: s.tags };
+  return { ...e, text: body + (s.line ? '\n' + s.line : ''), speak: sayMoney(e.speak || lines.filter(Boolean).slice(0, 2).join(' ')), sources: s.tags, src: s.tags.join('; '), t: s.t, stale: s.stale };
 }
 
 // ------------------------------------------------------------------------------------------------ 1. should I trade today?  GO / CAREFUL / SIT OUT

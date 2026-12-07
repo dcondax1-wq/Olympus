@@ -1,5 +1,5 @@
 /* OlyPerf: the one performance governor of the Olympus phone site (day-olyperf 2026-12-07). Load EARLY in <head>, before any effect:
- *   <script src="../olympus/perf.js?v=p2"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
+ *   <script src="../olympus/perf.js?v=p3"></script>      classic, no deps, safe to load twice; never throws; pages work without it.
  * tier 'full'|'lite'|'off' (html + body class oly-full/oly-lite/oly-off, html[data-oly-tier]); why = the reason.
  *   off: prefers-reduced-motion, localStorage jfx=off or oly.fx=off, html[data-oly-fx-ui=off]. jfx=ultra: always full.
  *   lite: jfx=low; deviceMemory <= 4; cores <= 4 (not on Apple: iOS caps the count, an iPhone is judged by frames); the shared loop
@@ -15,7 +15,8 @@
  *                          to 2D / CSS. glCount() = live contexts (every getContext on the page is counted).
  * A 3.2 s frame probe runs 5 s after load (CSS-only lag counts too); while lite by frames it re-probes every 20 s.
  * lite / off: every backdrop-filter rule of the page's stylesheets gets an html.oly-<tier> twin set to none (the classic iPhone lag;
- *              scanned at the tier change, load, +3 s, +10 s); pages add .oly-lite rules for big filter blurs. */
+ *              scanned at the tier change, load, +3 s, +10 s); pages add .oly-lite rules for big filter blurs.
+ *              p3: btn3d's coin spin rests on lite/off. */
 (function () {
   'use strict';
   var w = window, d = document;
@@ -72,6 +73,8 @@
   // lite / off: the page's own backdrop-filter rules, found once in its stylesheets, each get an html.oly-<tier> twin that sets none
   // (a universal *, *::before rule would make every element compute pseudo styles on every recalc, even on full: no universal rule)
   var lean = null, leanKey = '';
+  // repaints every frame: rests on lite / off
+  var REST = ['.b3d-spin'];
   function split(sel) {
     var out = [], dep = 0, cur = '';
     for (var i = 0; i < sel.length; i++) {
@@ -110,7 +113,8 @@
       var sels = blurRules(), key = tier + '|' + sels.join('|');
       if (key === leanKey) return; leanKey = key;
       if (!lean) { lean = d.createElement('style'); lean.id = 'olyPerfCss'; (d.head || root).appendChild(lean); }
-      lean.textContent = sels.map(function (x) { return twin(x) + '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'; }).join('\n');
+      lean.textContent = sels.map(function (x) { return twin(x) + '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'; })
+        .concat(REST.map(function (x) { return twin(x) + '{animation:none!important}'; })).join('\n');
     } catch (e) {  }
   }
   var r0 = decide(); tier = r0[0]; why = r0[1]; paint(); leanCss();
@@ -263,7 +267,7 @@
     raf: raf, frame: frame, visible: visible, isVisible: isVisible, dpr: dpr, gl: gl, fps: fps,
     glCount: alive, hidden: hidden, refresh: update,
     stats: function () { return { tier: tier, why: why, subs: loop.length, frames: frames, fps: fps(), gl: alive(), hidden: hidden(), running: running, drops: drops }; },
-    version: 'p2'
+    version: 'p3'
   };
   try {
     Object.defineProperty(api, 'tier', { get: function () { return tier; }, enumerable: true });

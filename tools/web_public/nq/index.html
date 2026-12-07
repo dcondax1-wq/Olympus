@@ -29,7 +29,8 @@
     return t; }); })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o7">
 <link rel="stylesheet" href="../olympus/agora.css?v=a11">
-<script defer src="../olympus/perf.js?v=p2"></script><script src="../olympus/themes.js?v=o11"></script>
+<script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o11"></script>
+<script>addEventListener("load",function(){var s=document.createElement("script");s.src="../olympus/asof.js?v=1";document.head.appendChild(s)})</script><!-- as-of chips after load (asof.js, eager-JS budget) -->
 <script defer src="../pc_feed.js?v=n14"></script><script defer src="nqfeed.js?v=3"></script><script defer src="prcore.js?v=2"></script><!-- e6-prop: the red order-problem banner ("op" < 24 h) --><script defer src="sharebtn.js?v=3"></script><!-- day-sharecard: "📸 Make Insta card" on green days --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o33" data-app="nq"></script>
 <script>(function () { var t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* old browser */ }
@@ -108,7 +109,7 @@
       </div>
       <p class="hx-story" data-hx="story" hidden></p>
       <div class="hx-tools" role="group" aria-label="Share today's P&L, hear the brief, or switch to the high-contrast outdoor look"><a class="btn hx-tool hx-share" id="shareDoor" href="share.html" aria-label="Share today's P&L: make the Instagram card"><span class="hx-cam" aria-hidden="true">📸</span><span class="hx-tl">Share today's P&amp;L</span></a><!-- day-cardfx 12-01 (owner: "a button on the main screen"): always here, static (no layout shift); sharebtn.js lights it on a green day --><button type="button" class="btn hx-tool" id="hxBrief" aria-pressed="false" aria-controls="hxBriefText"><i class="hx-ti" aria-hidden="true"></i><span class="hx-tl">Brief me</span></button><button type="button" class="btn hx-tool" id="hxSun" aria-pressed="false"><i class="hx-ti sun" aria-hidden="true"></i><span class="hx-tl">Sunlight</span></button></div>
-      <p class="hx-brief" id="hxBriefText" hidden></p>
+      <p class="hx-brief" id="hxBriefText" data-asof-src="nq/brief.json" hidden></p>
       <div class="hx-honestw" data-hx="honestw" hidden><p class="hx-honest" data-hx="honest"></p><button type="button" class="btn hx-how" data-howto aria-haspopup="dialog" aria-expanded="false">How to get the PC reporting again</button></div>
       <div class="hx-bots" data-hx="bots" role="group" aria-label="What LIT and ATLAS are doing now"></div>
       <div class="hx-accts" data-hx="accts" role="group" aria-label="Each account: the way to pass or to payout, and the room left"></div>

@@ -114,6 +114,23 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   r = await say('whats my win rate'); check('win rate', /60 trades/.test(r.text) && /profit factor/.test(r.text), r.text);
   r = await say('what can you do'); check('help lists examples', /drawdown/.test(r.text) && r.text.split('\n').length > 8);
 }
+// ASC-074: the 40-question set: every number Jarvis says carries {src, t, stale}, "From <file>, <age>", and the word stale when it is old
+{
+  const SOURCED = new Set(['drawdown_left', 'daily_loss_left', 'eval_progress', 'pnl_today', 'balance', 'weekday_worst', 'weekday_best', 'win_rate', 'last_trade', 'explain_trade', 'trades_count', 'next_event', 'can_trade_now', 'rules_limit', 'deals', 'sibyl_pick', 'streams', 'unrated', 'next_action']);
+  const Q = PH.filter(([, i]) => SOURCED.has(i)).slice(0, 40);
+  const { sk } = mkSk(mkS());
+  let okN = 0, bad = [];
+  for (const [t, i] of Q) {
+    const r = await sk.handle(t, null, { now: NOW });
+    const good = r && !r.missing && Array.isArray(r.sources) && r.sources.length > 0 && /From .*(ago|just now|age unknown)/.test(r.text) && typeof r.src === 'string' && r.src.length > 3 && 't' in r && typeof r.stale === 'boolean';
+    if (good) okN++; else bad.push(t + ' => ' + (r ? r.text.slice(-80) : 'null'));
+  }
+  check(`ASC-074: ${Q.length}/40 questions answer with a source file, an age, src/t/stale`, Q.length === 40 && okN === 40, bad.join(' | '));
+  const od = await sk.handle('what is my worst weekday', null, { now: NOW }), hm = await sk.handle('how much drawdown do I have left', null, { now: NOW });
+  check('ASC-074: the 14-day-old trades file says (stale) in the answer and stale:true; the 6-minute-old home.json does not', /odeon\/trades_lite\.json, 14 days ago \(stale\)/.test(od.text) && od.stale === true && !/stale/.test(hm.text) && hm.stale === false, od.text.slice(-120));
+  const so = D.sourced('x', [D.srcTag(mkS(), 'home', NOW), D.srcTag(mkS(), 'odeon', NOW)]);
+  check('ASC-074: the shared formatter: oldest t, stale if any source is, one From line', so.stale === true && so.t === D.srcTag(mkS(), 'odeon', NOW).ms && /^From home\.json, 6 min ago; odeon/.test(so.line) && so.src.includes('(stale)'), so.line);
+}
 // missing data: "I don't have that", never invented
 {
   const { sk } = mkSk({ at: {} });

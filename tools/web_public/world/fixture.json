@@ -1,0 +1,136 @@
+{
+ "_about": "SAMPLE only (world/?demo=1 and tests/test_olyworld.py): shaped like home.json + research/hub.json, never real numbers. The page labels it SAMPLE.",
+ "now": 1796658300,
+ "home": {
+  "built": "2026-12-07T15:30:00Z",
+  "live": {
+   "pc": {
+    "running": true,
+    "t": 1796658060,
+    "glance": {
+     "t": 1796658000,
+     "bots": [
+      {
+       "id": "lit",
+       "name": "Zlarior",
+       "think": [
+        [
+         "10:41",
+         "Checks 6 of 9 passed; stop 1 tick under the sweep extreme"
+        ],
+        [
+         "10:40",
+         "5m CISD closed through the level -> LONG setup forming"
+        ],
+        [
+         "10:31",
+         "Swept the London low by 12 pts -> waiting for displacement"
+        ],
+        [
+         "09:12",
+         "Mapping: 11 levels, nearest London low"
+        ]
+       ]
+      },
+      {
+       "id": "atlas",
+       "name": "ATLAS",
+       "think": [
+        [
+         "10:30",
+         "EMA stack up, MACD flat: no entry"
+        ],
+        [
+         "09:45",
+         "Waiting for the 10:00 window"
+        ]
+       ]
+      },
+      {
+       "id": "blitz",
+       "name": "BLITZ",
+       "think": [
+        [
+         "10:44",
+         "SAMPLE-HIDDEN-BOT thought that must never show"
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "board": {
+   "lit": {
+    "badge": "LIVE",
+    "source": "PC bot",
+    "room": 1025,
+    "mll": 2000,
+    "balance": 49192.78,
+    "floor": 48167.78,
+    "start_balance": 50000,
+    "target_balance": 53000,
+    "today_pnl": 212.5
+   },
+   "atlas": {
+    "badge": "LIVE",
+    "source": "PC bot",
+    "room": 640,
+    "mll": 1000,
+    "balance": 26640,
+    "floor": 26000,
+    "start_balance": 25000,
+    "today_pnl": -40,
+    "stage": "funded"
+   }
+  }
+ },
+ "hub": {
+  "v": 1,
+  "built": "2026-12-05",
+  "counts": {
+   "live": 2,
+   "decide": 11,
+   "lead": 49,
+   "rejected": 137
+  },
+  "items": [
+   {
+    "id": "a",
+    "title": "t",
+    "status": "lead",
+    "date": "2026-12-06"
+   },
+   {
+    "id": "b",
+    "title": "t",
+    "status": "lead",
+    "date": "2026-12-04"
+   },
+   {
+    "id": "c",
+    "title": "t",
+    "status": "rejected",
+    "date": "2026-12-01"
+   },
+   {
+    "id": "d",
+    "title": "t",
+    "status": "decide",
+    "date": "2026-11-24"
+   },
+   {
+    "id": "e",
+    "title": "t",
+    "status": "rejected",
+    "date": "2026-10-28"
+   },
+   {
+    "id": "f",
+    "title": "t",
+    "status": "live",
+    "date": "2026-10-28"
+   }
+  ]
+ }
+}
