@@ -396,3 +396,50 @@ War Room, Trading, Money, Strategy forge, Jarvis).
 ## 8. Version tags when world files change later
 `world/index.html`: `world.css?v=1`, `world.js?v=1`; `hero.js` loads `heroes.js?v=1`; pages embed `hero.js?v=1`.
 Bump the matching `?v=` (and the sw CACHE) when you change one of them.
+
+## day-ascB (PROJECT ASCENSION helper B, 2026-12-07: ASC-001 money truth, ASC-002 expense draft, ASC-184 Home money line, ASC-006 ATLAS first-payout card)
+
+1. **Wire the build (must, else the site shows "waiting for data"):** `tools/web_public/money/` is gitignored, so `money/truth.json` only
+   exists if the build writes it. In `tools/build_web_dashboard.py`, right after the `money_engine` / `money_publish` block (before Jarvis):
+   ```python
+   # CHARON money truth (ASC-001, day-ascB): <site>/money/truth.json, 4 buckets never mixed; --live = the PC's numbers via tools/board.py; never fatal
+   try:
+       import subprocess
+       rmt = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "money", "truth_build.py"), "--site", out, "--live"],
+                            capture_output=True, text=True, timeout=120)
+       print(f"  money/truth: rc={rmt.returncode}")
+   except Exception as e:  # noqa: BLE001
+       print(f"  money/truth: skipped ({e})")
+   ```
+   Without `--live` (no network) the open bucket says "waiting for data"; the other three still build from research/business/*.csv.
+2. **run_area (lead's file):** `AREAS["money"].append("money_truth")` and `AREAS["olympus"].append("money_truth")` (builder + node + static
+   ~3 s; browser part ~40 s, `MONEYTRUTH_NO_BROWSER=1` skips it). tests/test_numbers_audit.py has a new part f (money truth) too.
+3. **Version tags:** new tags only (`olympus/moneytruth.js?v=1`, `business/truth.js?v=1`); `gate/index.html` changed (inline style + markup
+   + one loader line), no existing `?v=` touched: run `tools/bump_versions.py` as usual. sw.js not touched (new files: `olympus/moneytruth.js`,
+   `business/truth.html`, `business/truth.js`; add them to the shell list if the PWA should cache them).
+4. **Catalog / search (lead):** the new page `business/truth.html` "Money Truth" (Money group): add it to `olympus/gate-catalog.js` / the map /
+   the Money arena subs if wanted (not edited here). Home's line already links to it.
+5. **Decide cards added** (`business/decisions.json`, status open): `atlas-first-payout` (ASC-006, owner yes/no; on YES the lead changes the
+   ATLAS first-payout ALERT line $1,350 -> $1,600 only: engine/funded_life / account_b first_at_min push text, never sizing) and
+   `confirm-purchases` (ASC-002; on YES run `python tools/business.py add-expense ...` for the 4 draft rows of
+   research/business/expenses_draft.csv, then mark them `confirmed` there; on NO apply the owner's note).
+6. **ART helper (restyle):** markup is semantic: Home `a#realMoney.g-realm[data-moneytruth=line]` > `.g-rm-head`, `.g-rm-row` >
+   `.g-rm-c.mt-paid|mt-spent|mt-net|mt-open` (each `[data-k]`, `[data-usd]` = the number, `[data-tone]` up/down/sim, `[data-wait]` when unknown)
+   > `small.mt-label` + `b.mt-value`, `.g-rm-foot`; `[data-stale]` on the line when the file is old. Its CSS is one inline `<style>` block right
+   above it in gate/index.html (fixed height 92px = CLS 0; keep a fixed height). Money Truth page: `section.mt-card[data-bucket=realized|open|spent|projections]`
+   > `.mt-title`, `.mt-tag`, `.mt-what`, `.mt-big[data-usd]`, `.mt-list` > `.mt-row[data-status][data-estimate]`; `#netV[data-usd]`; `main[data-stale]`.
+7. **Open (not done here):** ASC-001's "Ledger, Hera, My MFFU Accounts and the NQ hero read money only from truth.json" is NOT done: those 4
+   pages still use their own sources (test_numbers_audit part f prints them). Next: mount `[data-moneytruth="line"]` / OlyMoneyTruth on each.
+
+**truth.json schema (v1, kind "olympus-money-truth")**
+```
+{ v, kind, built (epoch s), asof (ISO ET), stale_after_h (36), rule,
+  realized:    { label, state "ok"|"waiting", total ($, cents) == sum(payouts.csv received_usd), n, items[{date, firm, requested, received, method}], source, asof },
+  spent:       { label, state, total == confirmed_total (expenses.csv only), n, items[{date, what, type, usd, status "confirmed"}],
+                 draft_total, drafts[{date, what, type, usd, status "draft: owner to confirm", note}],
+                 questions[{..., status "unknown: owner to say if bought"}], source, draft_source, asof, note },
+  open:        { label, sim: true, state "ok"|"waiting", total (whole $) | null, items[{name, plan, stage, start, balance, profit, asof}], asof, source, note },
+  projections: [{ id, label "ESTIMATE: ...", usd, range{bad_market, good_market}, basis, source, asof "YYYY-MM-DD" }],   <- never summed
+  net:         { label, state, usd = realized.total - spent.confirmed_total | null } }
+```
+Never added together: open (sim) and projections are never in net. No account ids, no BLITZ (filtered by name), no email.

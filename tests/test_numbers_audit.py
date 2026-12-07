@@ -9,6 +9,10 @@
   d. --check exits 1 on a 'wrong' and 0 on a clean tree; --json is valid; the table has file / line / found / expected / severity
   e. the REAL tree: its facts equal the sources of truth, the classes that must be clean (list prices, 7 of 10, job counts, MFFU figures, 2-week, sources) are
      clean, and the open items (the stale trio / headline copy) are printed so nobody forgets them
+  f. the ONE money truth (ASC-001 CHARON, day-ascB 2026-12-07, tools/money/truth_build.py -> money/truth.json): realized == sum(payouts.csv
+     received_usd), spent == the confirmed expenses.csv only, net == paid - spent (open sim profit and estimates never in it), every projection
+     labelled ESTIMATE + source + asof, no list price; the Home money line + the Money Truth page read money ONLY through olympus/moneytruth.js
+     (money/truth.json); the other money pages still on their own sources are printed as open items (Ledger, Hera, My MFFU Accounts, NQ hero)
 
     python -X utf8 -m tests.test_numbers_audit
 """
@@ -235,11 +239,41 @@ def part_real():
     check("e. REAL tree: the open items are only the stale funded / headline copy (nothing else is wrong)", all(o[0] in ("old-trio", "trio-month", "old-headline") for o in open_items), open_items[:5])
 
 
+def part_truth():
+    import csv
+    import re
+    from tools.money import truth_build as TB
+    T = TB.build(None)
+    with open(TB.PAYOUTS, encoding="utf-8") as fh:
+        rec = round(sum(float(r["received_usd"]) for r in csv.DictReader(fh) if (r.get("received_usd") or "").strip()), 2)
+    with open(TB.EXPENSES, encoding="utf-8") as fh:
+        exp = round(sum(float(r["amount_usd"]) for r in csv.DictReader(fh) if (r.get("amount_usd") or "").strip()), 2)
+    check("f. money truth: realized == sum(research/business/payouts.csv received_usd) (only money that reached the bank)", T["realized"]["total"] == rec, (T["realized"]["total"], rec))
+    check("f. money truth: spent == the confirmed expenses.csv only (drafts apart), net == paid - spent; open sim profit and estimates are never in net",
+          T["spent"]["confirmed_total"] == exp and T["net"]["usd"] == round(rec - exp, 2) and T["open"].get("sim") is True, (T["spent"]["confirmed_total"], exp, T["net"]))
+    pj = T["projections"]
+    check("f. money truth: every projection carries 'ESTIMATE' + its source + an asof date (never summed into a bucket)",
+          pj and all(p["label"].startswith("ESTIMATE") and p.get("source") and re.match(r"^\d{4}-\d{2}-\d{2}", str(p.get("asof") or "")) for p in pj), pj)
+    usd = {round(float(i["usd"]), 2) for i in T["spent"]["items"] + T["spent"]["drafts"] + T["spent"]["questions"]}
+    check("f. money truth: purchases at the owner's prices only, never a list price (Builder 50K $153, 25K $105, Rapid EOD 25K $162, 50K $275)",
+          not (usd & {153.0, 105.0, 162.0, 275.0}), usd)
+    web = os.path.join(ROOT, "tools", "web_public")
+    rd = lambda *p: open(os.path.join(web, *p), encoding="utf-8").read()  # noqa: E731
+    ld, home, page, pjs = rd("olympus", "moneytruth.js"), rd("gate", "index.html"), rd("business", "truth.html"), rd("business", "truth.js")
+    check("f. money truth: the Home money line + the Money Truth page read money only through olympus/moneytruth.js -> money/truth.json",
+          re.findall(r"'([^']*\.json)'", re.sub(r"/\*.*?\*/", "", ld, flags=re.S)) == ["money/truth.json"] and 'data-moneytruth="line"' in home
+          and "olympus/moneytruth.js" in home and "moneytruth.js" in page and ".json" not in re.sub(r"/\*.*?\*/", "", pjs, flags=re.S))
+    others = {"Ledger": ("ledger", "ledger.js"), "Hera": ("hera", "hera.js"), "My MFFU Accounts": ("business", "mffu.js"), "NQ hero": ("nq", "index.html")}
+    left = [k for k, p in others.items() if os.path.isfile(os.path.join(web, *p)) and "moneytruth" not in rd(*p)]
+    print(f"  [info] ASC-001 open item: money pages still on their own sources (move them to OlyMoneyTruth): {left}")
+
+
 def main():
     part_facts()
     part_rules()
     part_scope_and_cli()
     part_real()
+    part_truth()
     n = sum(RES)
     print(f"\nnumbers audit: {n}/{len(RES)} " + ("ALL PASS" if n == len(RES) else "FAILED"))
     return 0 if n == len(RES) else 1

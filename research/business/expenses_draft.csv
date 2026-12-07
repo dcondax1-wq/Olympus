@@ -1,0 +1,7 @@
+date,firm,account,type,description,amount_usd,code,note,status
+2026-10-19,MyFundedFutures (MFFU),mffu_50k,Eval purchase,"Zlarior: Builder 50K eval, one-time",91.80,owner's MFFU discount code,"$0 activation; already in expenses.csv",confirmed
+2026-10-26,MyFundedFutures (MFFU),mffu_25k_atlas,Eval purchase,"ATLAS: Builder 25K eval, one-time",43.00,owner's MFFU discount code,"date + price from CLAUDE_REFERENCE ('the ATLAS 25K of 2026-10-26 $43'); passed Nov 17, funded $0 activation",draft: owner to confirm
+2026-11-18,MyFundedFutures (MFFU),mffu_25k_2,Eval purchase,"Zlarior 25K #2: Builder 25K eval, one-time",63.00,CLUB,"STATE: started Nov 18 (bought Nov 17 or 18?); $63 CLUB or the $43 deal?",draft: owner to confirm
+2026-11-19,MyFundedFutures (MFFU),mffu_rapid25_1,Eval purchase,"Rapid EOD 25K #1 (daily-loss version), one-time",97.20,CLUB,"STATE_HISTORY: owner bought it 2026-11-19 20:15 ET, the DLL version ('get its $ amount from him': may be under $97.20)",draft: owner to confirm
+2026-12-03,MyFundedFutures (MFFU),mffu_rapid25_2,Eval purchase,"Rapid EOD 25K #2, one-time",97.20,CLUB,"STATE 12-03 20:32 ET: 'Owner buying ONE Rapid EOD 25K tonight ($97.20 CLUB)'; on the PC since then",draft: owner to confirm
+,MyFundedFutures (MFFU),mffu_rapid50_3,Eval purchase,"Rapid EOD 50K #3 (only if bought), one-time",165.00,CLUB,"the PC shows a Rapid EOD 50K slot at $50,000 with no trades; STATE calls it an empty slot to switch off. Bought or not?",unknown: did you buy it?
