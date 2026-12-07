@@ -1,0 +1,223 @@
+{
+ "made": "2026-12-07",
+ "data": {
+  "NQ_1m": "2025-12-28 .. 2026-12-03",
+  "NQ_5m": "2021-11-01 .. 2026-12-03"
+ },
+ "parity_1m": {
+  "engine": 397,
+  "library": 397,
+  "same_entries": 397
+ },
+ "spans": {
+  "2026 H1 (Jan-Jun)": {
+   "n": 221,
+   "per_week": 8.6,
+   "win_pct": 55.7,
+   "pf": 1.74,
+   "pf_plus1tick": 1.71,
+   "pf_lb90_plus1tick": 1.11,
+   "mean_R": 0.15,
+   "sd_R": 0.858,
+   "t_stat": 2.59,
+   "net_1micro": 5722,
+   "per_month_1micro": 939,
+   "max_dd_1micro": -1171,
+   "worst_day_1micro": -392,
+   "best_day_1micro": 1261,
+   "median_risk_1micro": 122,
+   "days_traded_pct": 46.9
+  },
+  "2026 H2 (Jul-Dec 3)": {
+   "n": 176,
+   "per_week": 7.9,
+   "win_pct": 53.4,
+   "pf": 1.36,
+   "pf_plus1tick": 1.34,
+   "pf_lb90_plus1tick": 0.98,
+   "mean_R": 0.129,
+   "sd_R": 0.845,
+   "t_stat": 2.02,
+   "net_1micro": 2972,
+   "per_month_1micro": 557,
+   "max_dd_1micro": -1254,
+   "worst_day_1micro": -662,
+   "best_day_1micro": 1698,
+   "median_risk_1micro": 141,
+   "days_traded_pct": 41.1
+  },
+  "2021-25 (5m)": {
+   "n": 1869,
+   "per_week": 8.7,
+   "win_pct": 50.3,
+   "pf": 1.05,
+   "pf_plus1tick": 1.02,
+   "pf_lb90_plus1tick": 0.92,
+   "mean_R": 0.016,
+   "sd_R": 0.875,
+   "t_stat": 0.78,
+   "net_1micro": 2949,
+   "per_month_1micro": 58,
+   "max_dd_1micro": -3788,
+   "worst_day_1micro": -447,
+   "best_day_1micro": 1560,
+   "median_risk_1micro": 80,
+   "days_traded_pct": 46.6
+  }
+ },
+ "years": {
+  "2022": {
+   "n": 461,
+   "pf": 1.16,
+   "pf_plus1tick": 1.13,
+   "mean_R": 0.062,
+   "per_month_1micro": 201,
+   "max_dd_1micro": -1123
+  },
+  "2023": {
+   "n": 433,
+   "pf": 1.05,
+   "pf_plus1tick": 1.01,
+   "mean_R": 0.022,
+   "per_month_1micro": 42,
+   "max_dd_1micro": -743
+  },
+  "2024": {
+   "n": 475,
+   "pf": 0.92,
+   "pf_plus1tick": 0.89,
+   "mean_R": -0.037,
+   "per_month_1micro": -104,
+   "max_dd_1micro": -1993
+  },
+  "2025": {
+   "n": 447,
+   "pf": 1.06,
+   "pf_plus1tick": 1.03,
+   "mean_R": 0.02,
+   "per_month_1micro": 86,
+   "max_dd_1micro": -2311
+  },
+  "2026": {
+   "n": 397,
+   "pf": 1.55,
+   "pf_plus1tick": 1.52,
+   "mean_R": 0.14,
+   "per_month_1micro": 761,
+   "max_dd_1micro": -1254
+  }
+ },
+ "fit": {
+  "2026 H1 (Jan-Jun)": {
+   "dd95_3mo_1micro": 1062,
+   "breach_Builder / Rapid 25K": 6.8,
+   "breach_Builder / Rapid 50K": 0.1
+  },
+  "2026 H2 (Jul-Dec 3)": {
+   "dd95_3mo_1micro": 2039,
+   "breach_Builder / Rapid 25K": 44.4,
+   "breach_Builder / Rapid 50K": 5.3
+  },
+  "2021-25 (5m)": {
+   "dd95_3mo_1micro": 1611,
+   "breach_Builder / Rapid 25K": 28.4,
+   "breach_Builder / Rapid 50K": 1.4
+  }
+ },
+ "recent": {
+  "since 2026-10-19": {
+   "n": 67,
+   "per_week": 9.9,
+   "win_pct": 50.7,
+   "pf": 1.33,
+   "pf_plus1tick": 1.31,
+   "pf_lb90_plus1tick": 0.56,
+   "mean_R": 0.06,
+   "sd_R": 0.892,
+   "t_stat": 0.55,
+   "net_1micro": 1258,
+   "per_month_1micro": 777,
+   "max_dd_1micro": -1254,
+   "worst_day_1micro": -662,
+   "best_day_1micro": 1698,
+   "median_risk_1micro": 154,
+   "days_traded_pct": 50.0
+  },
+  "last BLITZ trade day": "2026-11-20",
+  "Dec 1-3 trades": 0
+ },
+ "gates": {
+  "2026 edge": {
+   "g1 (old, 40 trades)": {
+    "shelved": 42.4,
+    "graduated": 57.2,
+    "collecting": 0.4
+   },
+   "g2 (2-look)": {
+    "graduated": 77.0,
+    "shelved": 23.0
+   },
+   "g3 sound, 25K": {
+    "shelved": 57.4,
+    "collecting": 40.4,
+    "graduated": 2.2
+   },
+   "g3 edge test alone": {
+    "shelved": 57.4,
+    "edge": 42.6
+   },
+   "g3 sound, 50K": {
+    "shelved": 57.4,
+    "graduated": 35.6,
+    "collecting": 7.0
+   }
+  },
+  "2021-25 edge": {
+   "g1 (old, 40 trades)": {
+    "shelved": 71.0,
+    "graduated": 27.8,
+    "collecting": 1.2
+   },
+   "g2 (2-look)": {
+    "shelved": 72.2,
+    "graduated": 27.8
+   },
+   "g3 sound, 25K": {
+    "shelved": 95.6,
+    "graduated": 1.6,
+    "collecting": 2.8
+   },
+   "g3 edge test alone": {
+    "shelved": 95.6,
+    "edge": 4.4
+   },
+   "g3 sound, 50K": {
+    "shelved": 95.6,
+    "graduated": 4.4
+   }
+  },
+  "no edge (2021-25 demeaned)": {
+   "g1 (old, 40 trades)": {
+    "shelved": 77.4,
+    "graduated": 21.2,
+    "collecting": 1.4
+   },
+   "g2 (2-look)": {
+    "shelved": 86.4,
+    "graduated": 13.6
+   },
+   "g3 sound, 25K": {
+    "shelved": 98.4,
+    "collecting": 1.6
+   },
+   "g3 edge test alone": {
+    "shelved": 98.4,
+    "edge": 1.6
+   },
+   "g3 sound, 50K": {
+    "shelved": 98.4,
+    "graduated": 1.6
+   }
+  }
+ }
+}

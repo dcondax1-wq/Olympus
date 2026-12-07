@@ -139,9 +139,19 @@ def pillars(glance, blitz, tr, running, bp=None, bl=None, og=None) -> list:
     pl = bp if isinstance(bp, dict) and bp.get("paper") and not bp.get("error") else None    # day-blitzready: the PAPER lane's own report
     sl = bl if isinstance(bl, dict) and bl.get("on") and bl.get("account") != "not Sim" else None   # day-blitz-sim: the Sim practice lane
     if sl:
-        out.append([LANE_LABEL, "paper", f"practice on {sl.get('account')}: {sl.get('n', 0)} trades today, {sl.get('f') or 0} of "
+        why0 = ""
+        if not sl.get("n") and not sl.get("o"):          # night-blitz2: say WHY there are 0 trades (rule sat out / lane silent / missed)
+            pr, m, age = sl.get("pr"), sl.get("m"), sl.get("age")
+            if isinstance(age, int) and age > 30 and running is not False:
+                why0 = f" (lane silent {age} min)"
+            elif isinstance(pr, (int, float)) and pr < 0.8:
+                why0 = " (quiet day: rule sits out)"
+            elif isinstance(m, int) and m > int(sl.get("sk") or 0):
+                why0 = f" ({m} model trades missed)"
+        out.append([LANE_LABEL, "paper", f"practice on {sl.get('account')}: {sl.get('n', 0)} trades today{why0}, {sl.get('f') or 0} of "
                                       f"{sl.get('need') or 40} to graduate" + (" (GRADUATED: Decide card)" if sl.get("g") == "graduated" else
-                                                                                " (shelved)" if sl.get("g") == "shelved" else "")])
+                                                                                " (shelved)" if sl.get("g") == "shelved" else
+                                                                                " (backtest says no)" if sl.get("bt") == 0 else "")])
     elif pl and bp.get("fresh"):
         out.append([LANE_LABEL, "paper", f"paper lane: {bp.get('today_n', 0)} trades today"])
     elif bz and not bz.get("off"):

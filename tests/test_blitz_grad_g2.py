@@ -3,7 +3,8 @@ defaults to the OLD 40-trade rule (the owner decides: "use the new BLITZ rule").
 
     python -X utf8 -m tests.test_blitz_grad_g2        (~20 s: the 4,000-run replay x 2 markets)
 
-  a. the switch: default = the old rule (n 40, PF 1.30 checked after every trade); "g2" only from cfg grad_rule or DEFAULT_RULE
+  a. the switch: night-blitz2 2026-12-07 the default is the sound rule "g3" (tests/test_blitz_grad_g3); "g1" (n 40, PF 1.30 checked
+     after every trade) and "g2" stay selectable by cfg grad_rule
   b. g2 on made-up streams: look 1 at exactly 80 (graduate mean >= +0.12R and PF >= 1.30; shelve mean <= -0.05R), look 2 at
      exactly 160 (graduate mean >= +0.08R and PF >= 1.20, else shelve), DD > 12R shelves any time, nothing decided between looks,
      slippage over budget holds a graduation (plumbing; never shelves by itself)
@@ -27,6 +28,7 @@ if ROOT not in sys.path:
 from engine import blitz_grad as G  # noqa: E402
 
 RES = []
+G1 = {"grad_rule": "g1"}
 
 
 def check(name, ok, info=""):
@@ -80,17 +82,18 @@ def replay(p, sims=4000, seed=3) -> dict:
 
 def main() -> int:
     # ---- a. the switch
-    check("a. default = the OLD rule (40 trades, PF 1.30)", G.DEFAULT_RULE == "g1" and G.rule_of({}) == "g1" and G.rule_of(None) == "g1")
-    check("a. cfg grad_rule g2 = the new rule; anything else = old", G.rule_of({"grad_rule": "g2"}) == "g2"
-          and G.rule_of({"grad_rule": "new?"}) == "g1")
+    check("a. default = the sound rule g3 (night-blitz2); g1 / g2 by grad_rule", G.DEFAULT_RULE == "g3" and G.rule_of({}) == "g3"
+          and G.rule_of(None) == "g3" and G.rule_of(G1) == "g1")
+    check("a. cfg grad_rule g2 = the 2-look rule; anything else = the default", G.rule_of({"grad_rule": "g2"}) == "g2"
+          and G.rule_of({"grad_rule": "new?"}) == "g3")
     good42 = trades(pattern(42, 1.0, -0.93, 3))
-    g = G.evaluate(good42, {}, None, 1_800_000_000)
+    g = G.evaluate(good42, G1, None, 1_800_000_000)
     check("a. old rule unchanged: 42 good trades graduate", g["state"] == "graduated" and g.get("rule") == "g1", (g["state"], g.get("rule")))
     g = G.evaluate(good42, {"grad_rule": "g2"}, None, 1_800_000_000)
     check("a. new rule: the same 42 trades are still collecting (first look at 80)", g["state"] == "collecting" and g["rule"] == "g2"
           and "80" in g["why"], (g["state"], g["why"]))
     check("a. the status block shows the next look (need 80) under g2, 40 under the old rule",
-          G.tiny(g)["need"] == 80 and G.tiny(G.evaluate(good42, {}, None))["need"] == 40, (G.tiny(g), G.tiny(G.evaluate(good42, {}, None))))
+          G.tiny(g)["need"] == 80 and G.tiny(G.evaluate(good42, G1, None))["need"] == 40, (G.tiny(g), G.tiny(G.evaluate(good42, G1, None))))
 
     # ---- b. g2 on made-up streams
     v = G.verdict_g2(pattern(80, 0.5, -0.4, 3), slip=0.5)        # mean (53 x 0.5 - 27 x 0.4) / 80 = +0.196R, PF 2.45
@@ -126,7 +129,7 @@ def main() -> int:
     print(f"   replay: 2026 edge {a}, no edge {n}")
 
     # ---- d. no carry-over between rules
-    prev = G.evaluate(good42, {}, None, 1_800_000_000)
+    prev = G.evaluate(good42, G1, None, 1_800_000_000)
     g = G.evaluate(good42, {"grad_rule": "g2"}, prev, 1_800_100_000)
     check("d. an old-rule graduation is not carried into g2 (re-scored on g2's looks)", g["state"] == "collecting" and not g.get("card"),
           (g["state"], g.get("rule")))
@@ -137,14 +140,14 @@ def main() -> int:
 
     # red team 2026-12-02 (lead): g1 shelved -> switch to g2 -> back to g1 + 40 winners must stay SHELVED (a reached state is kept per rule)
     bad16 = trades(pattern(16, 0.4, -0.93, 2))                       # PF < 0.90 after 15 trades: the old rule shelves
-    s1 = G.evaluate(bad16, {}, None, 1_800_000_000)
+    s1 = G.evaluate(bad16, G1, None, 1_800_000_000)
     s2 = G.evaluate(bad16, {"grad_rule": "g2"}, s1, 1_800_100_000)
-    s3 = G.evaluate(bad16 + trades(pattern(60, 1.0, -0.3, 5), start=1_900_000_000), {}, s2, 1_800_200_000)
+    s3 = G.evaluate(bad16 + trades(pattern(60, 1.0, -0.3, 5), start=1_900_000_000), G1, s2, 1_800_200_000)
     check("d. repro: g1 shelved -> g2 (collecting) -> back to g1 + winners: still SHELVED, no card",
           s1["state"] == "shelved" and s2["state"] == "collecting" and s3["state"] == "shelved" and not s3.get("card"),
           (s1["state"], s2["state"], s3["state"]))
     gg = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {"grad_rule": "g2"}, None, 1_800_000_000)
-    gb = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {}, gg, 1_800_100_000)
+    gb = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), G1, gg, 1_800_100_000)
     gc = G.evaluate(trades(pattern(80, 0.5, -0.4, 3)), {"grad_rule": "g2"}, gb, 1_800_200_000)
     check("d. a g2 graduation survives a round trip through g1 (card kept)", gc["state"] == "graduated" and gc.get("card")
           and gc.get("since") == gg.get("since"), (gb["state"], gc["state"]))
@@ -152,14 +155,14 @@ def main() -> int:
     # D7 re-RT: a damaged file (by_rule not a dict, or its entries not dicts) never raises: the tracker keeps scoring
     for bad in ([1, 2], "x", 7, {"g1": "shelved", "g2": [1]}, {"g1": None}):
         try:
-            gx = G.evaluate(good42, {}, {"state": "collecting", "rule": "g1", "by_rule": bad}, 1_800_000_000)
+            gx = G.evaluate(good42, G1, {"state": "collecting", "rule": "g1", "by_rule": bad}, 1_800_000_000)
             ok_ = gx["state"] == "graduated"
         except Exception as e:  # noqa: BLE001
             ok_, gx = False, f"{e.__class__.__name__}: {e}"
         check(f"d. by_rule = {bad!r} in the saved file: no error, scored normally", ok_, gx if not ok_ else "")
 
     try:
-        gx = G.evaluate(good42, {}, {"state": "shelved", "rule": ["g1"], "by_rule": []}, 1_800_000_000)
+        gx = G.evaluate(good42, G1, {"state": "shelved", "rule": ["g1"], "by_rule": []}, 1_800_000_000)
         ok_ = gx["state"] == "shelved"
     except Exception as e:  # noqa: BLE001
         ok_, gx = False, f"{e.__class__.__name__}: {e}"

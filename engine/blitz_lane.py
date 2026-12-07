@@ -687,7 +687,7 @@ def tick(now: float | None = None, root: str = ROOT, nd: str | None = None, ad=N
     S["line"] = line(S, cfg)
     try:
         from . import blitz_grad as G
-        g = G.evaluate(S["trades"], cfg, G.load(root), now)
+        g = G.evaluate(S["trades"], cfg, G.load(root), now, model=(S.get("paper") or {}).get("ledger"))
         G.save(root, g)
         S["grad_line"] = g["line"]
     except Exception as e:  # noqa: BLE001
@@ -758,11 +758,23 @@ def lane_tiny(root: str = ROOT, now: float | None = None) -> dict | None:
         out = {"on": cfg.get("on") is True, "account": acct if re.match(r"^(Sim|Playback)\d+$", acct) else "not Sim", "day": day,
                "n": len(done), "usd": round(sum(float(t["pnl"]) for t in done)), "o": sum(1 for t in tr if t.get("status") in OPEN),
                "sk": sum(1 for t in tr if t.get("status") == "refused")}
+        # night-blitz2 2026-12-07: tell "0 trades" (the rule sat out) from "blocked" (the lane is silent or refusing). pr = today's day
+        # filter ratio (yesterday's range / its 14-day mean; the rule trades only >= 0.8), m = the model's (paper twin's) trades today,
+        # age = minutes since the lane last ran (None = never). 0 trades with pr < 0.8 is the rule working; m > n + o + sk = a miss.
+        pap = S.get("paper") if isinstance(S.get("paper"), dict) else {}
+        eng = pap.get("eng") if isinstance(pap.get("eng"), dict) else {}
+        if eng.get("date") == day and isinstance(eng.get("prng"), (int, float)):
+            out["pr"] = round(float(eng["prng"]), 2)
+        out["m"] = sum(1 for r in pap.get("ledger") or [] if isinstance(r, dict) and r.get("day") == day)
+        if isinstance(S.get("t"), (int, float)) and S["t"] > 0:
+            out["age"] = max(0, int(((now or time.time()) - float(S["t"])) // 60))
         g = _rj(_p(root, "data", "blitz_grad.json"))
         if isinstance(g, dict):
             from . import blitz_grad as _G
             gt = _G.tiny(g) or {}
             out.update({"f": gt.get("n"), **{k: gt.get(k) for k in ("need", "pf", "net", "dd", "slip", "g")}})
+            if gt.get("bt") == 0:
+                out["bt"] = 0
             if gt.get("g") == "graduated":
                 out.update({"card": gt.get("card"), "pm": (g.get("stats") or {}).get("per_month"), "since": g.get("since"),
                             # wave-blitz-rt: public post (bzl + ck.bzg): never an account id / email typed into grad_account

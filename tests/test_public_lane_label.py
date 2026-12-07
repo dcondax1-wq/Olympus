@@ -79,7 +79,7 @@ def main() -> int:
     else:
         check("nq/strat.js blitzState found (node present)", False, (bool(fn), node))
     from engine import blitz_grad as G
-    g = G.evaluate([], {}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
+    g = G.evaluate([], {"grad_rule": "g1"}, {"state": "graduated", "since": "2027-01-20", "card": {"id": G.DECIDE_ID}})
     t = G.tiny(g) or {}
     check("the graduation card id riding the public bzl block is neutral (no BLITZ)", t.get("card") and "blitz" not in str(t["card"]).lower(), t)
 
