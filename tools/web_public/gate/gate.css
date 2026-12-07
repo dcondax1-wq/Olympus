@@ -543,12 +543,13 @@ html.nfx .g-agrid .g-amain b { color: var(--gx-band-ink); }
 .g-t .g-ic { width: 36px; height: 36px; border-radius: 11px; font-size: 1.05rem; }
 .g-t b { font: 700 .9375rem/1.15 var(--ag-sans, -apple-system, system-ui, sans-serif); }
 .g-t small { color: var(--gx-muted); font-size: .75rem; line-height: 1.25; }
-#arenas .g-h2#arenasH { margin: 18px 0 8px; }
+#arenas .g-h2#arenasH { margin: 18px 0 30px; position: relative; z-index: 3; }   /* clear of the group band's 24 px bleed (homeworld stars, temple3d) */
 .g-all { flex: none; display: flex; align-items: center; min-height: 46px; box-sizing: border-box; margin: 0 8px 8px; padding: 0 10px; border-radius: 12px; color: var(--gx-gold); font: 600 .8125rem/1 var(--ag-sans, -apple-system, system-ui, sans-serif);
   text-decoration: none; border: 1px dashed rgba(var(--gx-gold-rgb), .35); position: relative; z-index: 1; }
 .g-mapwide { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 12px 0 0; box-sizing: border-box; border-radius: 16px;
   border: 1px solid var(--gx-line2); background: linear-gradient(180deg, var(--gx-t1), var(--gx-w2)); color: var(--gx-ink); font-weight: 600; text-decoration: none; box-shadow: 0 0 22px rgba(var(--gx-violet-rgb), .18); }
-.g-pillars { margin: 20px 0 6px; }
+.g-pillars { margin: 40px 0 6px; }   /* under the band's 24 px bleed */
+.g-pillars + .g-mapwide { margin-top: 40px; }   /* the Today strip hangs 26 px lower than its box (its inline margin, pillars/today.js) */
 .g-pillars .phero.band { margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .m3-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
