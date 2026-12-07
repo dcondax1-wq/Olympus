@@ -107,4 +107,8 @@ AREAS["factory"].append("registry")                                       # tool
    `python research/kit/bayes.py` (~40 s). The forward trades are the backtest twin after 2026-10-14, not broker fills.
 5. Not done (follow-ups, not started so nothing half-wired): factory core still has its own simulator (ASC-034 "factory imports sim"),
    the old MCs (engine/eval_mc.py, tools/fates/build.py, tools/money/fleet_plan.py and ~30 tools with their own paths) do not call
-   `kit/mc.py` yet (ASC-027 adapters), ASC-031 (re-run through Dec 4) not started: it needs the units / books rebuild (ASC-087) first.
+   `kit/mc.py` yet (ASC-027 adapters). ASC-031 is only PART done: the 12-07 portfolio MC is re-run through Dec 4
+   (`research/handoff/2026-12-07/fresh/`: run.py, fresh.json with readout + limits, ext_trades.csv); payodds A/B, fleet_plan and the
+   factory books still end 2026-10-16 and need the units / books rebuild (ASC-087) first. The helper tool refused a REPORT.md file:
+   the old-vs-new table is in the day-ascC hand-back; write `fresh/REPORT.md` from it if wanted.
+6. Registry rows to keep in step: when ASC-031 / ASC-087 land their re-runs, add rows with `check.append` (ids must be new).
