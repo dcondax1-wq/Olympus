@@ -81,25 +81,35 @@ then the three sw.js edits reverted). `python tools/bump_versions.py --check --b
    the NQ tab bar and its own "<- NQ" stay. gate-nav's breadcrumb now names the group of a page inside an app (SPOTS: My MFFU Accounts ->
    Money, Bot brains -> Markets & Brain), the same as Home and the map.
 
-11. Second landing (after 13:20, commits after fe747c125): `gate/gate.css?v=g31` (bumped past the landed g30 by
-   `python tools/bump_versions.py --apply --base 0595739a0`; `--check --base fe747c125` is clean). gate/ is OTHER_APPS: no worker change for it.
-
-12. Every page has the way home (lead ask 13:40; `tests.test_olympus_nav` "c. every Olympus page has the way home" passes now, failed at base):
-   31 owner pages load `olympus/gate-nav.js?v=g17` (defer, in <head>): brain/ (+ learned), business/handclose|pass|shadow, cities/brain|hub|mind,
-   pc/control, pillars/ (+ data), warroom/, and 20 NQ pages (accounts, alerts, bias, datahealth, dol, live, orderflow(-live), payouts, pchealth,
-   playbook, pnl, ready, roi, share, strat, strategies, trading_home, week). The War Room loads it 300 ms after `load` instead (its eager-JS
-   budget in tests.test_warroom stays at base's 256.9 kB; its row is reserved, so nothing moves). The NQ tab bar and each page's own back stay. Seven pages with a
-   sticky flex header (brain, learned, warroom, pc/control, pillars, pillars/data, cities/hub) get a reserved `<div class="gn-row gn-own"
-   data-gn-slot>` above the header (min-height 44, CLS 0), so the row never squeezes into the header. `cities/mind/` says data-app="cities"
-   (its folder name 'mind' is a RETIRED app id: without it gate-nav would send the page to Jarvis). The 27 design labs `nq/lab-*.html` opt out
-   on purpose (`<html ... data-ag-nonav>`: workshop pages, kept bare). Checked at 390 x 844: no sideways scroll, nothing fixed over the row,
-   Go to tappable on every page (scratchpad olyorg_shots/navall/). All these folders are OTHER_APPS: no worker change.
-
-Suggested for `tests/run_area.py` (lead's file, not edited here): `AREAS["olympus"].append("olympus_org")` (browser, ~40 s).
-
 Test expectation changes made on purpose (the structure changed): `tests/test_olympus_nav.py`, `tests/test_home_six.py`, `tests/test_gate_page.py`,
 `tests/test_pillars_hero.py` + `tests/pillars_hero_browser.cjs`, `tests/test_olympus_map.py` (6 dashboards -> 8 groups, NQ Bot -> Trading,
 Data City -> Cities & Research, Everything else -> Settings & Help, the hero under the groups, Right now on the first screen),
 `tests/test_nav_pages.py` (8 groups, Everything else 9 since Atlas retired), `tests/test_gate_page.py` (Go to heading "Groups", atlas in its
 retired set, Home search: an exact app name still first). `tests/test_olympus_nav.py`: the a11y gate-nav pin is version-free now (it was a stale
 g15 at base). Pins updated by bump_versions: `tests/test_hubs.py` (agora-ui.js?v=15), catalog `nv18`, `gate.css?v=g31`.
+
+# LEAD_WIRES (day-olyorg, SECOND landing, 2026-12-07 evening; rebased on pc 044a7f543)
+
+Two commits on top of 044a7f543. One lead wire (the root worker); nothing in `tools/build_web_dashboard.py`, `jarvis/apps.js`, the
+`olympus.js` APPS table, `kalshi/sw.js` or `jarvis/sw.js`:
+
+1. `tools/web_public/sw.js`: cache `le-public-v265` -> `le-public-v266` (or the next free number at landing).
+   Why: `python tools/bump_versions.py --check --base 044a7f543` asks for exactly this one line ("phone root: app files without ?v=":
+   the 58 pages below changed their HTML). `python tools/bump_versions.py --apply --base 044a7f543` does it.
+2. `gate/gate.css?v=g31` (Home): the Ivory look (Right now, shortcuts and map buttons on tokens; group names readable on the dark glass,
+   also broken at base) and the spacing fixes ("Every group" heading clear of the band, the Pillars chips / Today strip off the band and
+   the map button). Already bumped (g30 -> g31) with its pin in `tests/test_gate_page.py`.
+3. Every page has the way home (lead ask 13:40). `tests.test_olympus_nav` "c. every Olympus page has the way home" passes now (it failed
+   at base and on the 14:00 landing). 31 owner pages load `olympus/gate-nav.js?v=g17` (defer, in <head>): brain/ (+ learned),
+   business/handclose|pass|shadow, cities/brain|hub|mind, pc/control, pillars/ (+ data), and 20 NQ pages (accounts, alerts, bias,
+   datahealth, dol, live, orderflow(-live), payouts, pchealth, playbook, pnl, ready, roi, share, strat, strategies, trading_home, week).
+   The War Room loads it 300 ms after `load` instead (its eager-JS budget in tests.test_warroom stays at base's 256.9 kB; its row is
+   reserved, so nothing moves). The NQ tab bar and each page's own back stay. Seven pages with a sticky flex header (brain, learned,
+   warroom, pc/control, pillars, pillars/data, cities/hub) get a reserved `<div class="gn-row gn-own" data-gn-slot>` above the header
+   (min-height 44, CLS 0), so the row never squeezes into the header. `cities/mind/` says data-app="cities" (its folder name 'mind' is
+   a RETIRED app id: without it gate-nav would send the page to Jarvis); nq/accounts and nq/payouts say data-app="nq" (their "Main copy"
+   chip); the other NQ pages have no data-app (no chip). The 27 design labs `nq/lab-*.html` opt out on purpose
+   (`<html ... data-ag-nonav>`: workshop pages, kept bare). Checked at 390 x 844 after the rebase: no sideways scroll, nothing fixed
+   over the row, Go to tappable on all 31 pages.
+4. Rebase notes: the merge kept pc's perf.js / motion3d loader / dash3d d2 / brain.js n4p / home-fx x5 lines and added the gate-nav line
+   after them (brain/index, cities/hub, nq/live, nq/orderflow).
