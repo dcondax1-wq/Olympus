@@ -664,3 +664,16 @@ const fx = OLYMPUS_FX.cineLaurel(scene, { position: [0, 3, 0] });
 fx.burst();   // another shower
 fx.stop();
 ```
+
+# BTN3D: the global 3D layer for buttons, chips and cards (olympus/btn3d.js, night-fx3d 2026-12-07)
+
+Every page that loads `a11y.js` (or `gate-nav.js`) gets it after load, on idle, with no page edit: a press tilts the button / card toward
+the finger in perspective, sinks it (translateZ), lights a glare + gold / violet sweep under the finger, springs back (CSS `linear()` spring)
+and bursts gold / violet particles from the tap point (one shared canvas). Primary buttons (`.ag-btn.primary`, `.btn.primary`, `.btn-primary`,
+`.big-btn`, `[data-fx~="primary"]` ...) get a turning conic gold / violet ring; icons in buttons turn like a coin (<= 10 on screen) and flip on a tap.
+`<body data-fx-ambient="nebula">` adds a WebGL nebula behind the page (`ambient3d.js`), `"field"` the atmos3d particle field.
+Tiers follow `OLYMPUS.fx()` (`jfx`): ultra / high everything, low (LITE / saver) press + glare + small burst, still (3D Off, reduced motion) nothing moves.
+Slow frames step it down one tier (never below low, never stored). Opt out: `data-fx="off"` (element / subtree), `<html data-btn3d="off">` (page).
+Elements with their own effect (`data-oly-fx`, `data-dfx`, `data-acct3d`, `data-hero3d`) are left alone. Lab: `olympus/btn3d-lab.html`.
+API `OLYMPUS_BTN3D = { tier, stats, burst(x, y), scan, stop }`. Test: `python -X utf8 -m tests.test_btn3d`. Research + shortlist:
+`research/handoff/2026-12-07/fx3d/EFFECTS.md`.

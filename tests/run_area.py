@@ -186,6 +186,7 @@ AREAS["board"].append("phone_fit")    # night-tradealerts 2026-11-20: ZEUS / MFF
 AREAS["board"].append("steps_page")   # night-ownersteps 2026-11-20: hub/steps.html "Your steps" (browser part under the lock); its own line
 AREAS["olympus"].append("home_fx")          # night-effects 2026-11-20: the living hero on the Gate + Doors (tests/test_home_fx.py)
 AREAS["olympus"].append("supercore")        # day-supercore 2026-12-03: the Home's opening film (olympus/supercore.js, tests/test_supercore.py)
+AREAS["olympus"].append("btn3d")            # night-fx3d 2026-12-07: the global 3D buttons / cards / ambient layer (olympus/btn3d.js, tests/test_btn3d.py)
 AREAS["nq"].append("nqdeep")                # night-nqdash2 2026-11-20: Trading deep dive / MFFU payout ranges / NQ news week
 AREAS["money"].append("business_taxes")
 AREAS["money"].append("account_rules")   # day-taxes 2026-11-20: bot constants = research/lit/mffu_rules.json (docs/ACCOUNT_RULES.md)   # day-taxes 2026-11-20: Taxes page + keep-the-most waterfall (tools/money/keep_most.py)

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D buttons lab</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<!-- OLYMPUS BTN3D lab (olympus/btn3d-lab.html, night-fx3d 2026-12-07): every kind of button, chip and card the global 3D layer upgrades, with no
+     per-element markup: a11y.js loads btn3d.js by itself. ?fx3d=ultra|high|low|off pins the tier, ?amb=nebula|field|none the ambient layer
+     (default nebula), ?nofx=1 = the page without the layer (the tests' baseline). tests/test_btn3d.py. -->
+<link rel="stylesheet" href="dashfx.css?v=d1">
+<link rel="stylesheet" href="a11y.css">
+<link rel="stylesheet" href="btn3d.css?v=b1">
+<style>
+html { background: #000; }
+body { margin: 0; color: #ebe9f1; font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; padding: 16px 16px calc(176px + env(safe-area-inset-bottom, 0px)); }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.0625rem; margin: 0 0 10px; }
+p { margin: 0; } .muted { color: #898497; }
+.grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); max-width: 680px; margin: 14px auto 0; }
+.card { padding: 16px; border-radius: 18px; border: 1px solid #3e255e; background: linear-gradient(180deg, #16131e, #020204); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 12px;
+  border: 1px solid #4d2e76; background: #16131e; color: #ebe9f1; font: 600 .9375rem/1 system-ui; text-decoration: none; cursor: pointer; }
+.btn.primary { background: linear-gradient(180deg, #f6d27a, #f1c14b); color: #1a1206; border-color: #f1c14b; }
+.btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #9d59ee; color: #dacbf0; background: transparent; font: 600 .875rem/1 system-ui; }
+.v { display: block; font: 800 1.75rem/1.15 -apple-system, system-ui, sans-serif; margin-top: 4px; }
+.good { color: #77db89; } .gold { color: #ebbf4f; }
+.tall { height: 520px; }
+.gn-row[data-gn-slot] { min-height: 44px; margin: 0 0 6px; }
+</style>
+<script>
+(function () {
+  var m = /[?&]amb=(nebula|field|none)/.exec(location.search), amb = m ? m[1] : 'nebula';
+  document.documentElement.setAttribute('data-amb', amb);
+  if (/[?&]nofx=1/.test(location.search)) document.documentElement.setAttribute('data-btn3d', 'off');
+})();
+</script>
+<script src="a11y.js" defer></script>
+</head>
+<body>
+<div class="gn-row" data-gn-slot></div>
+<main class="grid" id="lab">
+  <header>
+    <h1>3D buttons</h1>
+    <p class="muted">Press anything: it leans toward your finger, sinks in, springs back and bursts. Nothing here has its own effect markup.</p>
+  </header>
+
+  <section class="card" id="cardA">
+    <h2>Buttons</h2>
+    <div class="row">
+      <button class="btn primary" id="bPrimary" type="button">Start the bot</button>
+      <button class="btn" id="bPlain" type="button">Refresh</button>
+      <a class="btn" id="bLink" href="#lab">Open link</a>
+    </div>
+    <div class="row">
+      <button class="btn" id="bIcon" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/></svg></button>
+      <button class="btn" id="bIcon2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Pin</button>
+      <button class="btn" id="bDisabled" type="button" disabled>Disabled</button>
+    </div>
+  </section>
+
+  <section class="card" id="cardB">
+    <h2>Chips</h2>
+    <div class="row">
+      <button class="chip" id="c1" type="button">Today</button>
+      <button class="chip" id="c2" type="button">Week</button>
+      <span class="chip" role="button" tabindex="0" id="c3">Month</span>
+    </div>
+  </section>
+
+  <section class="card" id="cardC">
+    <h2>A card</h2>
+    <span class="muted">Today's money</span>
+    <b class="v good">+$412</b>
+  </section>
+
+  <section class="card" id="cardOff" data-fx="off">
+    <h2>Opted out (data-fx="off")</h2>
+    <div class="row">
+      <button class="btn primary" id="bOff" type="button">No 3D here</button>
+    </div>
+  </section>
+
+  <section class="card tall">
+    <h2>Scroll room</h2>
+    <p class="muted">The ambient layer stays behind the content; the rings and the spinning icons pause off screen.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var a = document.documentElement.getAttribute('data-amb');
+  if (a && a !== 'none') document.body.setAttribute('data-fx-ambient', a);
+})();
+</script>
+</body>
+</html>
